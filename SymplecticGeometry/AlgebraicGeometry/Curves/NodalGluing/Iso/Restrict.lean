@@ -133,10 +133,9 @@ theorem restrict_refl (S : Set ι) :
 
 /-- **The restriction of an inverse is the inverse of the restriction.** -/
 @[simp]
-theorem restrict_symm :
-    e.symm.restrict S' S (fun j ↦ by
-        rw [hS, vertexEquiv_symm, Equiv.apply_symm_apply]) =
-      (e.restrict S S' hS).symm :=
+theorem restrict_symm (hS : ∀ j, j ∈ S' ↔ e.symm.vertexEquiv j ∈ S) :
+    e.symm.restrict S' S hS =
+      (e.restrict S S' fun i ↦ by rw [hS, vertexEquiv_symm, Equiv.symm_apply_apply]).symm :=
   ext fun y ↦ by
     rw [eq_comm, symm_apply_eq, eq_comm, restrict_apply_eq_iff, sigmaMap_restrict_apply,
       apply_symm_apply]

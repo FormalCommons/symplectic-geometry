@@ -531,9 +531,9 @@ theorem segmentIso_trans (e : D.toTreeCurve.Iso D'.toTreeCurve)
 /-- **The restriction of an inverse to a segment is the inverse of the restriction.** -/
 @[simp]
 theorem segmentIso_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) (h : a < b)
-    {a' b' : Fin (D'.length + 2)} (h' : a' < b') (ha : (a' : ℕ) = a) (hb : (b' : ℕ) = b) :
-    segmentIso a' b' e.symm h' a b h ha.symm hb.symm = (segmentIso a b e h a' b' h' ha hb).symm :=
-  AuxiliaryIso.ext fun y ↦ EquivLike.injective (segmentIso a b e h a' b' h' ha hb) <|
+    {a' b' : Fin (D'.length + 2)} (h' : a' < b') (ha : (a : ℕ) = a') (hb : (b : ℕ) = b') :
+    segmentIso a' b' e.symm h' a b h ha hb = (segmentIso a b e h a' b' h' ha.symm hb.symm).symm :=
+  AuxiliaryIso.ext fun y ↦ EquivLike.injective (segmentIso a b e h a' b' h' ha.symm hb.symm) <|
     D'.injective_segmentIncl h' (by simp)
 
 end TrajectoryDomain
