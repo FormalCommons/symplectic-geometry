@@ -196,7 +196,8 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
     localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal] at hI
   rw [neg_eq_iff_eq_neg.mp hI.symm, TensorProduct.tmul_neg, _root_.map_neg, _root_.map_neg]
   set j := ContinuousMap.subtypeVal ((𝓡∂ 1).interior (normalIioOpens 1))
-  have hj : j ⁻¹' {(t : normalIioOpens 1)} ⊆ {t} := fun s hs ↦ Subtype.ext hs
+  have hj : j ⁻¹' {(t : normalIioOpens 1)} ⊆ {t} :=
+    (ContinuousMap.preimage_subtypeVal_singleton _ t).subset
   have hid : ContinuousMap.id ((𝓡∂ (m + 1 + 1)).boundary S) ⁻¹' {y} ⊆ {y} := subset_rfl
   -- Naturality of the local cross product for `id × j`.
   have hnat := ConcreteCategory.congr_hom

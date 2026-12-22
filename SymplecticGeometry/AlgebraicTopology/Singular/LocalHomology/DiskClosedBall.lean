@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundament
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StandardGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The disc generator and the sphere orientation on the closed unit ball
@@ -153,7 +154,8 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   set c : U := ⟨0, mem_ball_self one_pos⟩
   set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, EuclideanSpace ℝ (Fin (m + 1))) :=
     ContinuousMap.subtypeVal _
-  have hpre : j ⁻¹' {0} ⊆ {inclusion ball_subset_closedBall c} := fun _ hw ↦ Subtype.ext hw
+  have hpre : j ⁻¹' {0} ⊆ {inclusion ball_subset_closedBall c} :=
+    (ContinuousMap.preimage_subtypeVal_singleton _ (inclusion ball_subset_closedBall c)).subset
   have hpair : (diskBoundaryPairIsoClosedBall (m + 1)).hom ≫
       TopPair.ofSubsetMap (TopCat.ofHom j) (B' := ({0} : Set (EuclideanSpace ℝ (Fin (m + 1))))ᶜ)
         ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2
