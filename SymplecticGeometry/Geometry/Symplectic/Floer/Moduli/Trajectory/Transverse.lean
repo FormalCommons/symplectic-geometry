@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Div
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Arith
 import TauCeti.Analysis.Calculus.TangentCone.Basic
 
@@ -50,6 +51,12 @@ composed with either is onto exactly when its range and that kernel span the tan
 * `SymplecticGeometry.Floer.isTransverseAt_of_notMem` and
   `SymplecticGeometry.Floer.isTransverse_of_forall_notMem`: a map that misses `D` is transverse
   to it.
+* `SymplecticGeometry.Floer.isTransverseAt_iff_surjective_mfderiv`: for a differentiable map,
+  transversality at a point is the surjectivity of the derivative of the normal coordinates of
+  one chart composed with the map.
+* `SymplecticGeometry.Floer.isTransverse_halfLine_plane`: the planes `(a, b) ↦ ((t, a, b), θ)`
+  are transverse to the ray `[0, ∞) × {0}` of `ℝ³` times the circle, of `isDivisorModel_halfLine`;
+  for `t ≥ 0` they meet it, at a point of its essential boundary if `t = 0`.
 
 ## References
 
@@ -313,6 +320,22 @@ theorem isTransverseAt_iff (hz : f z ∈ simplexIncl M n '' D) (c : DivisorChart
   exact ⟨fun h ↦ h hz p c hc,
     fun h _ _ c' hc' ↦ (c.surjective_normalDeriv_comp_iff c' hz hc hc' _).1 h⟩
 
+/-- **Transversality through one chart, as a derivative.** At a point `z` where `f` is
+differentiable with `f z ∈ D`, for any chart `c` of `D` whose source contains `f z`, `f` is
+transverse to `D` at `z` exactly when the derivative at `z` of the normal coordinates of
+`c.chart ∘ f` is onto `ℝ × ℝ`. -/
+theorem isTransverseAt_iff_surjective_mfderiv (hz : f z ∈ simplexIncl M n '' D)
+    (c : DivisorChart I D p) (hc : f z ∈ c.chart.source)
+    (hf : MDifferentiableAt I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z) :
+    IsTransverseAt I_S I D f z ↔
+      Surjective (mfderiv I_S 𝓘(ℝ, ℝ × ℝ) (c.model.normalMap ∘ c.chart ∘ f) z) := by
+  rw [isTransverseAt_iff hz c hc, mfderiv_comp z c.model.normalMap.mdifferentiableAt
+      ((c.mdifferentiable.mdifferentiableAt hc).comp z hf),
+    mfderiv_comp z (c.mdifferentiable.mdifferentiableAt hc) hf,
+    ContinuousLinearMap.mfderiv_eq, DivisorChart.normalDeriv_def]
+  -- the two sides differ only by the associativity of composition
+  exact Iff.rfl
+
 /-- A map is transverse to `D` at a point that it does not send into `D`. -/
 theorem isTransverseAt_of_notMem (h : f z ∉ simplexIncl M n '' D) :
     IsTransverseAt I_S I D f z :=
@@ -328,6 +351,42 @@ theorem isTransverse_of_forall_notMem (h : ∀ z, f z ∉ simplexIncl M n '' D) 
 theorem isTransverse_empty : IsTransverse I_S I (∅ : Set (M × AddCircle (1 : ℝ) ×
     TauCeti.orderPolytope (Fin n))) f :=
   isTransverse_of_forall_notMem fun _ ↦ by simp
+
+/-! ### Example: planes and the ray times the circle -/
+
+/-- **A plane is transverse to the ray times the circle.** For `t : ℝ` and `θ ∈ S¹`, the plane
+`(a, b) ↦ ((t, a, b), θ)` of `ℝ³ × S¹ × ℝ⁰` is transverse to the divisor `[0, ∞) × {0} × S¹ × Δ⁰`
+of `isDivisorModel_halfLine`. The plane meets the divisor only for `t ≥ 0`, at `(a, b) = 0`: at a
+point with positive first coordinate if `t > 0`, and at a point of the essential boundary
+(`essBoundary_halfLine`) if `t = 0`. -/
+theorem isTransverse_halfLine_plane (t : ℝ) (θ : AddCircle (1 : ℝ)) :
+    IsTransverse 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
+      {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0) |
+        p.1.2 = 0 ∧ 0 ≤ p.1.1}
+      (fun w : ℝ × ℝ ↦ ((t, w.1, w.2), θ, (0 : Fin 0 → ℝ))) := by
+  set f : ℝ × ℝ → (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × (Fin 0 → ℝ) :=
+    fun w ↦ ((t, w.1, w.2), θ, 0) with hf_def
+  refine isTransverse_iff.2 fun z ↦ ?_
+  by_cases hz : f z ∈ simplexIncl (ℝ × ℝ × ℝ) 0 '' {p | p.1.2 = 0 ∧ 0 ≤ p.1.1}
+  · obtain ⟨q, hq, hqz⟩ := id hz
+    rw [simplexIncl_apply] at hqz
+    have hq₁ : q.1 = (t, z.1, z.2) := congrArg Prod.fst hqz
+    have hq₂ : q.2.1 = θ := congrArg (fun x ↦ x.2.1) hqz
+    set c := halfLineDivisorChart q hq
+    have hsrc : ∀ w, f w ∈ c.chart.source := fun w ↦ by
+      rw [halfLineDivisorChart_chart_source, hq₁, hq₂]
+      exact ⟨fun h ↦ h, mem_chart_source ℝ θ, mem_univ _⟩
+    have hdiff : MDifferentiable 𝓘(ℝ, ℝ × ℝ)
+        (𝓘(ℝ, ℝ × ℝ × ℝ).prod (𝓘(ℝ).prod 𝓘(ℝ, Fin 0 → ℝ))) f := fun w ↦
+      ((by fun_prop : Differentiable ℝ fun w : ℝ × ℝ ↦ (t, w.1, w.2)).mdifferentiable w).prodMk
+        mdifferentiableAt_const
+    have hid : c.model.normalMap ∘ c.chart ∘ f = id := funext fun w ↦ by
+      simp [c, halfLineDivisorChart_chart_apply_normal₁, halfLineDivisorChart_chart_apply_normal₂,
+        hf_def]
+    rw [isTransverseAt_iff_surjective_mfderiv hz c (hsrc z) (hdiff z), hid,
+      mfderiv_id]
+    exact surjective_id
+  · exact isTransverseAt_of_notMem hz
 
 end Charts
 
