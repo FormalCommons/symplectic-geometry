@@ -122,9 +122,10 @@ those of the other.
   `SymplecticGeometry.Floer.essBoundary_halfLine`: an example with charts of both kinds, the
   ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰` (`SymplecticGeometry.Floer.halfLine`), whose
   essential boundary is the set of its points over `0` (`mem_essBoundary_halfLine` gives one
-  inclusion). Its charts pair affine coordinates on `ℝ³` with the charts of Tau Ceti's atlas of
-  `AddCircle (1 : ℝ)`; `halfLineDivisorChart` is the chart at a point, whose normal coordinates
-  are `y₂` and `y₃`.
+  inclusion; by `mem_essBoundary_halfLine_iff`, a point of the ray is in it exactly when
+  its first coordinate is `0`). Its charts pair affine coordinates on `ℝ³` with the charts of
+  Tau Ceti's atlas of `AddCircle (1 : ℝ)`; `halfLineDivisorChart` is the chart at a point, whose
+  normal coordinates are `y₂` and `y₃`.
 
 ## References
 
@@ -1015,6 +1016,15 @@ theorem essBoundary_halfLine :
   · exact Prod.ext h.symm hp₂
   · have := c.isSome_extra_eq (halfLineDivisorChart p c.mem)
     simp [halfLineDivisorChart, halfLineModel, h, hc] at this
+
+/-- A point of the ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰` lies in its essential boundary
+exactly when its first coordinate is `0`. -/
+theorem mem_essBoundary_halfLine_iff
+    {q : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)} (hq : q ∈ halfLine) :
+    q ∈ essBoundary 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine ↔ q.1.1 = 0 := by
+  obtain ⟨h2, -⟩ := mem_halfLine_iff.1 hq
+  rw [essBoundary_halfLine, mem_ofPred_eq, Prod.ext_iff]
+  simp [h2]
 
 end HalfLine
 

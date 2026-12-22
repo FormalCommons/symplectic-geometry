@@ -57,9 +57,10 @@ composed with either is onto exactly when its range and that kernel span the tan
 * `SymplecticGeometry.Floer.isTransverse_halfLine_plane`: the planes `(a, b) ↦ ((t, a, b), θ)`
   are transverse to the ray `[0, ∞) × {0}` of `ℝ³` times the circle, `halfLine`; for `t ≥ 0`
   they meet it (`halfLine_plane_mem_image_simplexIncl_iff`), at a point of its essential boundary
-  exactly when `t = 0` (`mem_essBoundary_halfLine_iff_of_simplexIncl_eq`).
-* `SymplecticGeometry.Floer.not_isTransverse_halfLine_const`: a constant map onto a point of
-  `halfLine` is not transverse to it.
+  exactly when `t = 0` (`mem_essBoundary_halfLine_iff`).
+* `SymplecticGeometry.Floer.not_isTransverse_const`: a constant map from a nonempty manifold onto
+  a point at which `D` has a chart is not transverse to `D`;
+  `SymplecticGeometry.Floer.not_isTransverse_halfLine_const` is its case for `halfLine`.
 
 ## References
 
@@ -355,6 +356,19 @@ theorem isTransverse_empty : IsTransverse I_S I (∅ : Set (M × AddCircle (1 : 
     TauCeti.orderPolytope (Fin n))) f :=
   isTransverse_of_forall_notMem fun _ ↦ by simp
 
+/-- **A constant map onto a point of a divisor is not transverse to it.** If `D` has a chart `c`
+at `p`, then a constant map from a nonempty manifold onto `p` has zero derivative, so the normal
+coordinates of `c` composed with it are not onto `ℝ × ℝ`. -/
+theorem not_isTransverse_const [Nonempty S] (c : DivisorChart I D p) :
+    ¬IsTransverse I_S I D fun _ : S ↦ simplexIncl M n p := by
+  intro h
+  obtain ⟨z⟩ := ‹Nonempty S›
+  have hs := isTransverseAt_def.1 (h.isTransverseAt z) (mem_image_of_mem _ c.mem) p c
+    c.mem_source
+  rw [mfderiv_const, ContinuousLinearMap.comp_zero] at hs
+  obtain ⟨v, hv⟩ := hs (1, 0)
+  simpa using congrArg Prod.fst hv
+
 /-! ### Example: planes and the ray times the circle -/
 
 /-- The plane `(a, b) ↦ ((t, a, b), θ)` of `ℝ³ × S¹ × ℝ⁰` meets the divisor `halfLine` at `w`
@@ -365,25 +379,11 @@ theorem halfLine_plane_mem_image_simplexIncl_iff (t : ℝ) (θ : AddCircle (1 : 
   rw [image_simplexIncl_halfLine]
   simp [Prod.ext_iff]
 
-/-- A point of `halfLine` on the plane `(a, b) ↦ ((t, a, b), θ)` lies in the essential boundary of
-`halfLine` exactly when `t = 0`. -/
-theorem mem_essBoundary_halfLine_iff_of_simplexIncl_eq
-    {q : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)} (hq : q ∈ halfLine)
-    {t : ℝ} {θ : AddCircle (1 : ℝ)} {w : ℝ × ℝ}
-    (h : simplexIncl (ℝ × ℝ × ℝ) 0 q = ((t, w.1, w.2), θ, (0 : Fin 0 → ℝ))) :
-    q ∈ essBoundary 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine ↔ t = 0 := by
-  have hq₁ : q.1 = (t, w.1, w.2) := by simpa using congrArg Prod.fst h
-  obtain ⟨hq₂, -⟩ := mem_halfLine_iff.1 hq
-  rw [essBoundary_halfLine, mem_ofPred_eq, hq₁]
-  rw [hq₁] at hq₂
-  simp only [Prod.mk_eq_zero] at hq₂ ⊢
-  simp [hq₂]
-
 /-- **A plane is transverse to the ray times the circle.** For `t : ℝ` and `θ ∈ S¹`, the plane
 `(a, b) ↦ ((t, a, b), θ)` of `ℝ³ × S¹ × ℝ⁰` is transverse to the divisor `halfLine` of
-`isDivisorModel_halfLine`. By `halfLine_plane_mem_image_simplexIncl_iff` and
-`mem_essBoundary_halfLine_iff_of_simplexIncl_eq`, the plane meets the divisor only for `t ≥ 0`,
-at `(a, b) = 0`, and at a point of the essential boundary exactly when `t = 0`. -/
+`isDivisorModel_halfLine`. By `halfLine_plane_mem_image_simplexIncl_iff`, the plane meets the
+divisor only for `t ≥ 0`, at `(a, b) = 0`, and by `mem_essBoundary_halfLine_iff` the point where
+they meet lies in the essential boundary exactly when `t = 0`. -/
 theorem isTransverse_halfLine_plane (t : ℝ) (θ : AddCircle (1 : ℝ)) :
     IsTransverse 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine
       (fun w : ℝ × ℝ ↦ ((t, w.1, w.2), θ, (0 : Fin 0 → ℝ))) := by
@@ -411,18 +411,12 @@ theorem isTransverse_halfLine_plane (t : ℝ) (θ : AddCircle (1 : ℝ)) :
     exact surjective_id
   · exact isTransverseAt_of_notMem hz
 
-/-- **A constant map onto a point of the divisor is not transverse to it.** Its derivative
-vanishes, so the normal coordinates of a chart composed with it are not onto `ℝ × ℝ`. -/
+/-- A constant map from a nonempty manifold onto a point of `halfLine` is not transverse to
+`halfLine`. -/
 theorem not_isTransverse_halfLine_const [Nonempty S]
     {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)} (hp : p ∈ halfLine) :
-    ¬IsTransverse I_S 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine fun _ : S ↦ simplexIncl (ℝ × ℝ × ℝ) 0 p := by
-  intro h
-  obtain ⟨z⟩ := ‹Nonempty S›
-  have hs := isTransverseAt_def.1 (h.isTransverseAt z) (mem_image_of_mem _ hp) p
-    (halfLineDivisorChart p hp) (halfLineDivisorChart p hp).mem_source
-  rw [mfderiv_const, ContinuousLinearMap.comp_zero] at hs
-  obtain ⟨v, hv⟩ := hs (1, 0)
-  simpa using congrArg Prod.fst hv
+    ¬IsTransverse I_S 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine fun _ : S ↦ simplexIncl (ℝ × ℝ × ℝ) 0 p :=
+  not_isTransverse_const (halfLineDivisorChart p hp)
 
 end Charts
 
