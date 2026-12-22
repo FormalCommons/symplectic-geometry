@@ -10,6 +10,9 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 public import SymplecticGeometry.LinearAlgebra.Pi
+public import SymplecticGeometry.RepresentationTheory.SMulOfUnit
+import TauCeti.Algebra.Module.Equiv.Basic
+import SymplecticGeometry.LinearAlgebra.TensorProduct.SMulOfUnit
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.RepresentationTheory.Pi.External
 
@@ -34,6 +37,15 @@ commutative ring `k`, this file identifies the orientation line `k ⊗ o(E_J)` w
   and then `J ∖ I ⊆ K ∖ I`, agree up to the associator of the tensor product. The last factor of
   the second way is indexed by `(K ∖ I) ∖ (J ∖ I)`, a finite set equal to `K ∖ J` but not by
   definition, and is identified with `k ⊗ o(E_(K∖J))` along `LinearEquiv.piFinsetCongr`.
+* `Representation.orientationSplittingKoszul`: the signed splitting
+  `k ⊗ o(E_J) ≃ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))`, which follows `orientationSplitting` by the
+  exchange of the two factors (`Representation.TensorProduct.comm`) and by the scalar unit
+  `(-1)^(dim E_I · dim E_(J∖I))` (`Representation.Equiv.smulOfUnit`). It is again an equivalence
+  of representations of `Γ_J`, since a scalar commutes with every action.
+* `Representation.orientationSplittingKoszul_assoc`: its associativity law for `I ⊆ J ⊆ K`, which
+  holds without a further sign: both ways of splitting `k ⊗ o(E_K)` into
+  `k ⊗ o(E_(K∖J))`, `k ⊗ o(E_(J∖I))` and `k ⊗ o(E_I)` carry the sign `(-1)^(a b + a c + b c)`,
+  for `a`, `b`, `c` the dimensions of `E_I`, `E_(J∖I)` and `E_(K∖J)`.
 
 The equivariance holds because `g` acts on each orientation line by the sign of the determinant of
 its action (`Representation.baseChange_orientation_eq_sign_det_smul`), and determinants multiply
@@ -44,6 +56,9 @@ associativity and the naturality of the inverse of the cross identification
 `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor`), since both ways become the
 identification of orientation lines along one and the same linear equivalence
 `E_K ≃ E_I × (E_(J∖I) × E_(K∖J))`, followed by the inverse cross identifications.
+The signed law follows from it: its two sides are those of `orientationSplitting_assoc`, followed
+by one and the same permutation of the three factors and multiplied by signs whose exponents agree
+once `dim E_J = dim E_I + dim E_(J∖I)` and `dim E_(K∖I) = dim E_(J∖I) + dim E_(K∖J)` are used.
 
 ## References
 
@@ -162,5 +177,110 @@ theorem orientationSplitting_assoc (hIJ : I ⊆ J) (hJK : J ⊆ K) :
     ← LinearEquiv.orientationModuleEquiv_trans, ← LinearEquiv.orientationModuleEquiv_trans]
   congr 3
   ext x i <;> simp
+
+/-- **The Koszul-signed splitting of the orientation line of `E_J` along `I ⊆ J`**,
+`k ⊗ o(E_J) ≃ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))`: the splitting `orientationSplitting`, followed by
+the exchange of the two factors and by the sign `(-1)^(dim E_I · dim E_(J∖I))`, so that
+`x ↦ (-1)^(dim E_I · dim E_(J∖I)) • b ⊗ a` when `orientationSplitting` sends `x` to `a ⊗ b`.
+Like `orientationSplitting`, it is an equivalence of representations of `Γ_J`. -/
+def orientationSplittingKoszul (h : I ⊆ J) :
+    ((externalPi fun α : J ↦ ρ α).orientation.baseChange k).Equiv
+      (Representation.tprod
+        (((externalPi fun α : (J \ I : Finset A) ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset))
+        (((externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ h))) :=
+  ((orientationSplitting ρ k h).trans (TensorProduct.comm _ _)).trans
+    (Equiv.smulOfUnit _ ((-1 : kˣ) ^
+      (finrank ℝ (∀ α : I, E α) * finrank ℝ (∀ α : (J \ I : Finset A), E α))))
+
+/-- The Koszul-signed splitting sends `x` to `(-1)^(dim E_I · dim E_(J∖I))` times the exchange of
+the two factors of `orientationSplitting ρ k h x`. -/
+theorem orientationSplittingKoszul_apply (h : I ⊆ J)
+    (y : k ⊗[ℤ] orientationModule (∀ α : J, E α)) :
+    orientationSplittingKoszul ρ k h y =
+      ((-1 : kˣ) ^ (finrank ℝ (∀ α : I, E α) * finrank ℝ (∀ α : (J \ I : Finset A), E α))) •
+        _root_.TensorProduct.comm k _ _ (orientationSplitting ρ k h y) :=
+  by
+  rw [orientationSplittingKoszul, Equiv.trans_apply, Equiv.smulOfUnit_apply, Equiv.trans_apply,
+    ← Equiv.coe_toLinearMap, TensorProduct.toLinearMap_comm, LinearEquiv.coe_toLinearMap]
+
+/-- The Koszul-signed splitting, as a linear equivalence, is `orientationSplitting` followed by the
+exchange of the two factors and the scalar unit `(-1)^(dim E_I · dim E_(J∖I))`. -/
+theorem orientationSplittingKoszul_toLinearEquiv (h : I ⊆ J) :
+    (orientationSplittingKoszul ρ k h).toLinearEquiv =
+      (orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ _root_.TensorProduct.comm k _ _ ≪≫ₗ
+        LinearEquiv.smulOfUnit ((-1 : kˣ) ^
+          (finrank ℝ (∀ α : I, E α) * finrank ℝ (∀ α : (J \ I : Finset A), E α))) :=
+  LinearEquiv.ext (orientationSplittingKoszul_apply ρ k h)
+
+/-- **Associativity of the Koszul-signed splitting of orientation lines** for `I ⊆ J ⊆ K`.
+Splitting `k ⊗ o(E_K)` along `I ⊆ K` and then the first factor along `J ∖ I ⊆ K ∖ I`, and
+reassociating the tensor product, agrees with splitting along `J ⊆ K` and then the second factor
+along `I ⊆ J`; both land in `k ⊗ o(E_(K∖J)) ⊗ (k ⊗ o(E_(J∖I)) ⊗ k ⊗ o(E_I))`. As in
+`orientationSplitting_assoc`, the factor `k ⊗ o(E_((K∖I)∖(J∖I)))` of the first way is identified
+with `k ⊗ o(E_(K∖J))` along `LinearEquiv.piFinsetCongr`. No sign appears: with `a`, `b`, `c` the
+dimensions of `E_I`, `E_(J∖I)`, `E_(K∖J)`, both ways carry the sign `(-1)^(a b + a c + b c)`. -/
+theorem orientationSplittingKoszul_assoc (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    (orientationSplittingKoszul ρ k (hIJ.trans hJK)).toLinearEquiv ≪≫ₗ
+        ((orientationSplittingKoszul ρ k
+            (Finset.sdiff_subset_sdiff hJK subset_rfl)).toLinearEquiv ≪≫ₗ
+          ((LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)
+            ).orientationModuleEquiv.baseChange ℤ k _ _).rTensor _).rTensor _ ≪≫ₗ
+        _root_.TensorProduct.assoc k _ _ _ =
+      (orientationSplittingKoszul ρ k hJK).toLinearEquiv ≪≫ₗ
+        (orientationSplittingKoszul ρ k hIJ).toLinearEquiv.lTensor _ := by
+  have hJ : finrank ℝ (∀ α : J, E α) =
+      finrank ℝ (∀ α : I, E α) + finrank ℝ (∀ α : (J \ I : Finset A), E α) := by
+    rw [(LinearEquiv.piFinsetSdiff ℝ E hIJ).finrank_eq, Module.finrank_prod]
+  have hKI : finrank ℝ (∀ α : (K \ I : Finset A), E α) =
+      finrank ℝ (∀ α : (J \ I : Finset A), E α) +
+        finrank ℝ (∀ α : ((K \ I) \ (J \ I) : Finset A), E α) := by
+    rw [(LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK subset_rfl)).finrank_eq,
+      Module.finrank_prod]
+  have hKJ : finrank ℝ (∀ α : ((K \ I) \ (J \ I) : Finset A), E α) =
+      finrank ℝ (∀ α : (K \ J : Finset A), E α) :=
+    (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)).finrank_eq
+  -- Up to the signs, both sides are the two sides of `orientationSplitting_assoc` followed by
+  -- `p ⊗ (q ⊗ n) ↦ n ⊗ (q ⊗ p)`.
+  have hL {P Q R N' N : Type _} [AddCommMonoid P] [Module k P] [AddCommMonoid Q] [Module k Q]
+      [AddCommMonoid R] [Module k R] [AddCommMonoid N'] [Module k N'] [AddCommMonoid N]
+      [Module k N] (f : R ≃ₗ[k] Q ⊗[k] N') (c : N' ≃ₗ[k] N) (z : P ⊗[k] R) :
+      _root_.TensorProduct.assoc k N Q P ((c.rTensor Q).rTensor P
+          ((_root_.TensorProduct.comm k Q N').rTensor P
+            (f.rTensor P (_root_.TensorProduct.comm k P R z)))) =
+        (_root_.TensorProduct.comm k P Q).lTensor N (_root_.TensorProduct.comm k (P ⊗[k] Q) N
+          ((_root_.TensorProduct.assoc k P Q N).symm ((f ≪≫ₗ c.lTensor Q).lTensor P z))) := by
+    induction z using TensorProduct.inductionOn with
+    | add x y hx hy => simp only [map_add, hx, hy]
+    | tmul p r =>
+      simp only [_root_.TensorProduct.comm_tmul, LinearEquiv.rTensor_tmul,
+        LinearEquiv.lTensor_tmul, LinearEquiv.trans_apply]
+      induction f r using TensorProduct.inductionOn with
+      | add x y hx hy => simp only [map_add, TensorProduct.add_tmul, TensorProduct.tmul_add, hx, hy]
+      | tmul q n => simp
+  have hR {M P Q N : Type _} [AddCommMonoid M] [Module k M] [AddCommMonoid P] [Module k P]
+      [AddCommMonoid Q] [Module k Q] [AddCommMonoid N] [Module k N] (g : M ≃ₗ[k] P ⊗[k] Q)
+      (w : M ⊗[k] N) :
+      (_root_.TensorProduct.comm k P Q).lTensor N
+          (g.lTensor N (_root_.TensorProduct.comm k M N w)) =
+        (_root_.TensorProduct.comm k P Q).lTensor N (_root_.TensorProduct.comm k (P ⊗[k] Q) N
+          ((_root_.TensorProduct.assoc k P Q N).symm
+            (_root_.TensorProduct.assoc k P Q N (g.rTensor N w)))) := by
+    rw [LinearEquiv.symm_apply_apply, ← LinearEquiv.coe_toLinearMap (g.lTensor N),
+      LinearEquiv.coe_lTensor, LinearMap.lTensor_comm, ← LinearEquiv.coe_rTensor,
+      LinearEquiv.coe_toLinearMap]
+  have key := LinearEquiv.congr_fun (orientationSplitting_assoc ρ k hIJ hJK)
+  ext y
+  simp only [LinearEquiv.trans_apply] at key
+  simp only [LinearEquiv.trans_apply, orientationSplittingKoszul_toLinearEquiv,
+    LinearEquiv.rTensor_trans_apply, LinearEquiv.lTensor_trans_apply]
+  rw [LinearEquiv.rTensor_smulOfUnit, LinearEquiv.lTensor_smulOfUnit]
+  simp only [LinearEquiv.smulOfUnit_apply, map_smul]
+  rw [hL, hR, key, smul_smul, smul_smul]
+  congr 1
+  rw [hKI, hKJ, hJ, ← Units.val_mul, ← Units.val_mul, ← pow_add, ← pow_add]
+  congr 2
+  ring
 
 end Representation
