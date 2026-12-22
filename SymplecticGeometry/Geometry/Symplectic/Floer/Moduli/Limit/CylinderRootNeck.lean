@@ -6,11 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
-import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -54,11 +52,10 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
 ## Proof
 
-The outer collars and the annulus are bounded by
-`MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball` and
-`MeasureTheory.eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq`
-(`SymplecticGeometry/MeasureTheory/Integral/ConcentrationAnnulus.lean`), at the centres `0` and the
-scales `1`, for the energy densities of the `uₖ` and of `v`. The masses are a hypothesis of the
+The outer collars and the annulus are bounded by the library's
+`TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`), for the
+energy densities of the `uₖ` and of `v`. The masses are a hypothesis of the
 theorem on the trees; the energy density of `v` has period one in `t` and is integrable over the
 strip, so it is integrable near `z`; and the energy densities of the `uₖ` are continuous and
 nonnegative, as those of solutions of the Floer equation for the data of
@@ -77,16 +74,12 @@ scales tend to `0`. Tau Ceti's subsequence principle
 subsequence.
 
 The vanishing of the neck energy is the library's
-`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`) about the
-centres `s'ₖ`, with the outer scales `1` and the ratios `ε'ₖ`, fed with the three bounds above. Its
-data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt φ` at the parameters `rₖ`, uniform over `C × D`
-for a closed ball `D` about `0` whose interior holds `Z`
-(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`), with the open ball for the
-domains; the annuli eventually lie in that ball by the library's
-`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`
-(`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`). These choices follow the proof of the
-library's
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`), fed with
+the three bounds above. Its data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt φ` at the parameters
+`rₖ`, uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`
+(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`), with the open ball, which
+holds `z`, as the domain. These choices follow the proof of the library's
 `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Attachment.lean`).
 
@@ -216,20 +209,9 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
   have hscale : Tendsto ε' atTop (𝓝 0) := tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale
-  -- The general bounds at the centres `0` and the scales `1`, with `0 + 1 • z` and `1 * r`
-  -- simplified.
-  have h1 : ∀ᶠ _k : ℕ in atTop, (0 : ℝ) < 1 := .of_forall fun _ ↦ one_pos
-  have hout := fun (g : ℕ → ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) z m ↦
-    eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball (g := g) (f := f) (z := z)
-      (m := m) (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
-  have hann := fun (g : ℕ → ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) z m ↦
-    eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq (g := g) (f := f) (z := z)
-      (m := m) (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
-  simp only [zero_add, one_smul, one_mul, mul_one] at hout hann
-  refine ⟨hout _ _ _ _ h1 hf hmz hloc hcen,
-    fun η δ hmη hηδ ↦ hann _ _ _ _ h1 hf hmz hloc hcen hscale
-      (by simpa only [zero_add, one_smul, one_mul] using hc.eventually_setIntegral_ball_eq) hmη hηδ,
-      ?_⟩
+  obtain ⟨hout, hann⟩ :=
+    hc.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball hf hmz hloc
+  refine ⟨hout, fun η δ hmη hηδ ↦ hann hmη hηδ, ?_⟩
   -- The inner collars: the energy densities of the rescaled maps converge off `Z'`, since every
   -- subsequence has a further one along which the parameters converge.
   have hinner := hc.eventually_setIntegral_annulus_lt_atTop
@@ -389,37 +371,29 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylind
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
     exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
-    σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric
+    σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   refine ⟨δ₀, hδ₀, fun χ hχ z hz J₀ ε' s' Z' v' q' m' a hc η δ hmη hηδ hδ η' hη' ↦ ?_⟩
   obtain ⟨hout, hann, hin⟩ :=
     eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
       hvint hm hχ hz hc
-  -- For small `ρ`, the annuli `|w - s'ₖ| ≤ 2 ρ` eventually lie in the ball `ball 0 S`.
-  have hsub : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ k in atTop,
-      ∀ w ∈ {w : ℂ | 2 * (1 * ε' k) ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
-        ‖w - equivRealProdCLM.symm (s' k)‖ ≤ 2 * (ρ * 1)},
-        equivRealProdCLM w ∈ ball (0 : ℝ × ℝ) S := by
-    filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
-      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hc.tendsto_center
-        (isOpen_ball.mem_nhds (hS hz)))] with ρ hρ
-    filter_upwards [hρ] with k hk w hw
-    exact hk w (by simpa only [mul_one] using hw.2)
-  have h := hneck (p := r ∘ χ)
-    (u := fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
-    (Ω := fun _ ↦ ball 0 S) (σ := s') (κ := fun _ ↦ 1) (ε'' := ε') hc.tendsto_scale
-    (.of_forall fun _ ↦ one_pos) hδ (.of_forall fun k ↦ hrC (χ k))
-    (.of_forall fun _ ↦ isOpen_ball) (.of_forall fun _ ↦ ball_subset_closedBall)
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
+  have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
+      σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
+    funext fun k ↦ hKt (χ k)
+  have hc' := hc
+  rw [← hK] at hc'
+  have h := hneck (p := r ∘ χ) (U := ball 0 S) hc' hδ (.of_forall fun k ↦ hrC (χ k)) isOpen_ball
+    ball_subset_closedBall (hS hz)
     (.of_forall fun k ↦
       (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
-    ?_ hsub ?_ ?_ η' hη'
-  · simpa only [comp_apply, hKt, one_mul, mul_one] using h
-  · simpa only [comp_apply, hKt, mul_one] using hout
-  · filter_upwards [hann hmη hηδ] with ρ hρ
-    simpa only [comp_apply, hKt, one_mul, mul_one] using hρ
-  · simpa only [comp_apply, hKt, one_mul] using hin
+    ?_ ?_ ?_ η' hη'
+  · simpa only [comp_apply, hKt] using h
+  · simpa only [comp_apply, hKt] using hout
+  · simpa only [comp_apply, hKt] using hann hmη hηδ
+  · simpa only [comp_apply, hKt] using hin
 
 end SymplecticGeometry.Floer.Trajectory
 
