@@ -20,8 +20,8 @@ restriction of `isIsomorphicSetoid C`.
 
 Both come with the same API, stated with the arrows `x ⟶ y` of the groupoid: the class `mk` of an
 object, the criterion `mk_eq_mk_iff` for two classes to agree, the induction principle `ind`,
-the surjectivity of `mk`, and the functions `lift` on classes defined by functions on objects
-that are constant along arrows.
+the surjectivity of `mk`, the instances saying when there are no classes or some class, and the
+functions `lift` on classes defined by functions on objects that are constant along arrows.
 
 The criterion for the full quotient is Tau Ceti's `TauCeti.isomorphismClassesMk_eq_iff`.
 -/
@@ -66,6 +66,14 @@ theorem ind {motive : IsoClasses C → Prop} (h : ∀ x, motive (mk x)) (c : Iso
 /-- Every class is the class of an object. -/
 theorem mk_surjective : Function.Surjective (mk : C → IsoClasses C) :=
   Quotient.mk_surjective
+
+/-- A groupoid without objects has no classes. -/
+instance [IsEmpty C] : IsEmpty (IsoClasses C) :=
+  ⟨fun c ↦ c.ind isEmptyElim⟩
+
+/-- A groupoid with an object has a class. -/
+instance [Nonempty C] : Nonempty (IsoClasses C) :=
+  Nonempty.map mk ‹_›
 
 /-- **Functions on classes**, from functions on the objects that take the same value at the
 source and the target of each arrow. -/
@@ -116,6 +124,14 @@ theorem ind {motive : P.IsoClasses → Prop} (h : ∀ x hx, motive (mk x hx)) (c
 /-- Every class is the class of an object that satisfies `P`. -/
 theorem exists_mk_eq (c : P.IsoClasses) : ∃ x hx, mk x hx = c :=
   ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
+
+/-- If no object satisfies `P`, there are no classes. -/
+instance [IsEmpty {x // P x}] : IsEmpty P.IsoClasses :=
+  ⟨fun c ↦ c.ind fun x hx ↦ isEmptyElim (⟨x, hx⟩ : {x // P x})⟩
+
+/-- If some object satisfies `P`, there is a class. -/
+instance [Nonempty {x // P x}] : Nonempty P.IsoClasses :=
+  Nonempty.map (fun x : {x // P x} ↦ mk x.val x.property) ‹_›
 
 /-- **Functions on classes**, from functions on the objects satisfying `P` that take the same
 value at the source and the target of each arrow. -/
