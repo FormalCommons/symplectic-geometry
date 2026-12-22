@@ -158,17 +158,15 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
     intro w hw
     choose σ hσ hw using hw
     obtain ⟨u, e, hu0, he0, hu, he, hn, hlin⟩ := (isRegularAt_iff.1 h).2.2
-      (fun z ↦ (((J.pullbackComplexStructure (componentMap hu₀ z.1)).fiberEquiv z.2 :
-          _ →L[ℝ] ((componentMap hu₀ z.1 : C z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
-        (σ z.1 z.2) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)))
+      (fun z ↦ (J.fiberEquivComp (componentMap hu₀ z.1) (σ z.1 z.2) :
+        TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)))
       -- The general lemmas have the base point `componentMap hu₀ i y`, which is `u₀ ⟨i, y⟩` by
-      -- `componentMap_apply`. `fiberEquiv_comp_apply` types the composite into
-      -- `TangentSpace I (componentMap hu₀ i y)`, the composite above into `TangentSpace I (u₀ z)`:
-      -- `exact` unfolds `componentMap` to match them, which `rw` would not.
+      -- `componentMap_apply`. `fiberEquivComp` types the reading into
+      -- `TangentSpace I (componentMap hu₀ i y)`, the family above into `TangentSpace I (u₀ z)`:
+      -- the closing `rfl` of `rw` unfolds `componentMap` to match them.
       (fun i ↦ ((J.contMDiff_hom_pullback_fiberEquiv_comp_iff G (componentMap hu₀ i).contMDiff
           (σ i)).1 (σ i).contMDiff).congr fun v ↦ by
-        rw [componentMap_apply]
-        exact congrArg _ (J.fiberEquiv_comp_apply _ _ _))
+        rw [componentMap_apply])
       (fun z ↦ componentMap_apply hu₀ z.1 z.2 ▸
         (J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp _
           (componentMap hu₀ z.1) _).1 (hσ z.1 z.2))
@@ -183,9 +181,9 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
     rw [S.sobolevL_ofContMDiffSection A p k hkp hu0 he0 hu he hn hξ
       (σ := fun i ↦ ContMDiffSection.ofLE ENat.LEInfty.out (σ i))
       (fun i y v ↦ by
-        rw [hlin, ContMDiffSection.coe_ofLE, ← ContinuousLinearEquiv.coe_coe]
-        -- As above, the composite is typed into `TangentSpace I (u₀ ⟨i, y⟩)`.
-        exact (ContinuousLinearMap.comp_apply _ _ _).symm) i, hw i]
+        rw [hlin, ContMDiffSection.coe_ofLE]
+        -- As above, the reading is typed into `TangentSpace I (u₀ ⟨i, y⟩)`.
+        exact (J.fiberEquivComp_apply _ _ _).symm) i, hw i]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
   rw [← range_eq_univ, ← hclosed.closure_eq]
   exact eq_univ_of_univ_subset (hdense.closure_eq ▸ closure_mono hsub)

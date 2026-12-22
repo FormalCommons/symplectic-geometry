@@ -31,6 +31,9 @@ trajectories alike.
   extended to the normalization of its domain by a value `y₀`.
 * `SymplecticGeometry.Floer.PreTrajectory.isoOfIsotropy`: the self-isomorphism of a
   pre-trajectory given by an element of the isotropy group of its map.
+* `SymplecticGeometry.Floer.PreTrajectory.autMulEquivIsotropy`: the automorphism group of a
+  pre-trajectory in the groupoid of pre-trajectories is that isotropy group. The isomorphisms for
+  Floer trajectories and for thickened trajectories are derived from it.
 
 ## Main results
 
@@ -59,6 +62,8 @@ trajectories alike.
 
 ## Implementation notes
 
+The proof of `SymplecticGeometry.Floer.PreTrajectory.autMulEquivIsotropy` follows that of Tau
+Ceti's `TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`.
 The proof of `PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`
 adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
 fixing `0` and `∞`, and
@@ -200,6 +205,51 @@ theorem domainIso_isoOfIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytop
       (x.normalizationMap y₀)) :
     (x.isoOfIsotropy y₀ g).domainIso = g :=
   (rfl)
+
+/-! ### The automorphism group of a pre-trajectory -/
+
+section Aut
+
+open CategoryTheory
+
+/-- **The automorphisms of a pre-trajectory are its isotropy group**: an automorphism of a
+pre-trajectory in the groupoid of pre-trajectories is its automorphism of the domain, which lies in
+the isotropy group of the map `w` extended to the normalization by any value `y₀`
+(`mem_isotropy_normalizationMap_iff`); conversely an element of that group is the automorphism of
+the domain of exactly one automorphism (`isoOfIsotropy`). The product of automorphisms is the
+composite of their automorphisms of the domain, as for Tau Ceti's
+`NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy` on the map groupoid. -/
+def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    Aut x ≃* NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀) where
+  toFun g := ⟨Iso.domainIso g.asIso.hom,
+    (x.mem_isotropy_normalizationMap_iff y₀ _).2 (Iso.map_puncturedHomeomorph g.asIso.hom)⟩
+  invFun g := .of <| (Groupoid.isoEquivHom x x).symm (x.isoOfIsotropy y₀ g)
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext (x.domainIso_isoOfIsotropy y₀ _)
+  right_inv g := Subtype.ext (x.domainIso_isoOfIsotropy y₀ g)
+  map_mul' g g' := Subtype.ext <| by
+    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
+
+/-- The isotropy element of an automorphism of a pre-trajectory is its automorphism of the
+domain. -/
+@[simp]
+theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : Aut x) :
+    (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
+      Iso.domainIso g.asIso.hom :=
+  (rfl)
+
+/-- The automorphism of a pre-trajectory given by an isotropy element acts on the domain by that
+element. -/
+@[simp]
+theorem domainIso_autMulEquivIsotropy_symm_apply_hom
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀)) :
+    Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom = g :=
+  x.domainIso_isoOfIsotropy y₀ g
+
+end Aut
 
 namespace IsTrivialComponent
 
