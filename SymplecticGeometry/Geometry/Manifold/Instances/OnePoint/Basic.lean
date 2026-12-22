@@ -16,6 +16,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Analysis.InnerProductSpace.Euclidean.CoordinateHyperplane
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
+import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
@@ -29,6 +32,10 @@ reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compare
 * `OnePoint.mvfderiv_coe_apply`: the derivative at a finite point of a map from the sphere to a
   normed space is the derivative of its restriction to `ℂ`, since the derivative of the inclusion
   is the identity (Tau Ceti's `OnePoint.hasMFDerivAt_coe`);
+* `TauCeti.contMDiff_of_onePoint_of_forall_invChart_symm_eq`: a `Cⁿ` map of the sphere, read in
+  the chart at `∞` in the real coordinates of the plane, is `Cⁿ`. This is Tau Ceti's
+  `TauCeti.contMDiff_of_onePoint_of_forall_eq`, for the affine chart, composed with the Möbius
+  transformation `z ↦ 1 / z` (`OnePoint.invChart_symm_eq_smul`);
 * `OnePoint.contMDiff_equivProjectivization_real` and
   `OnePoint.contMDiff_equivProjectivization_symm_real`: Mathlib's identification
   `OnePoint.equivProjectivization` of `OnePoint ℂ` with `ℙ ℂ (Fin 2 → ℂ)` and its inverse are
@@ -217,6 +224,23 @@ theorem isOrientationPreservingAt_equivProjectivization (x : OnePoint ℂ) :
     exact key
 
 end OnePoint
+
+namespace TauCeti
+
+/-- A `Cⁿ` map `v` of the Riemann sphere, read in the chart at `∞` and in the real coordinates
+`Complex.equivRealProdCLM` as a map `u` of `ℝ × ℝ`, is `Cⁿ`. This is Tau Ceti's
+`TauCeti.contMDiff_of_onePoint_of_forall_eq` for the other chart. -/
+theorem contMDiff_of_onePoint_of_forall_invChart_symm_eq {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+    [ChartedSpace H M] {n : WithTop ℕ∞} {v : OnePoint ℂ → M} {u : ℝ × ℝ → M}
+    (hv : ContMDiff 𝓘(ℝ, ℂ) I n v)
+    (huv : ∀ z : ℂ, v (OnePoint.invChart.symm z) = u (Complex.equivRealProdCLM z)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I n u :=
+  -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
+  contMDiff_of_onePoint_of_forall_eq (v := fun x ↦ v (_ • x)) (hv.comp (contMDiff_const_smul _))
+    fun z ↦ by rw [← OnePoint.invChart_symm_eq_smul, huv]
+
+end TauCeti
 
 namespace OnePoint
 
