@@ -519,7 +519,7 @@ theorem dist_serreGraph_clutch_inl_inl (h₁ : (serreGraph d₁).IsTree)
     (serreGraph (d₁.clutch d₂ m₁ m₂)).dist (.inl u) (.inl w) = (serreGraph d₁).dist u w := by
   simpa only [serreGraphInlClutch_mapV] using
     (serreGraphInlClutch d₂ m₁ m₂).dist_mapV (serreGraphInlClutch_mapE_injective m₁ m₂)
-      h₁.isAcyclic (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) (h₁.nonempty_path u w)
+      (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) (h₁.nonempty_path u w)
 
 /-- Between components of the second curve, the distance in the clutching is the distance in the
 second curve. Here the Serre graph of the second curve is a tree, and that of the first is
@@ -529,7 +529,7 @@ theorem dist_serreGraph_clutch_inr_inr (h₁ : (serreGraph d₁).IsAcyclic)
     (serreGraph (d₁.clutch d₂ m₁ m₂)).dist (.inr u) (.inr w) = (serreGraph d₂).dist u w := by
   simpa only [serreGraphInrClutch_mapV] using
     (serreGraphInrClutch d₁ m₁ m₂).dist_mapV (serreGraphInrClutch_mapE_injective m₁ m₂)
-      h₂.isAcyclic (isAcyclic_serreGraph_clutch m₁ m₂ h₁ h₂.isAcyclic) (h₂.nonempty_path u w)
+      (isAcyclic_serreGraph_clutch m₁ m₂ h₁ h₂.isAcyclic) (h₂.nonempty_path u w)
 
 /-- From a component `u` of the first curve to a component `w` of the second, the distance in the
 clutching is the distance from `u` to the first glued mark, plus one for the new node, plus the
@@ -564,7 +564,7 @@ theorem isBetween_serreGraph_clutch_inl_inl_iff (h₁ : (serreGraph d₁).IsTree
       ∃ y, (serreGraph d₁).IsBetween u y w ∧ .inl y = x :=
   -- `serreGraphInlClutch` sends `y` to `.inl y` by definition.
   (serreGraphInlClutch d₂ m₁ m₂).isBetween_mapV_iff (serreGraphInlClutch_mapE_injective m₁ m₂)
-    h₁.isAcyclic (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) (h₁.nonempty_path u w)
+    (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) (h₁.nonempty_path u w)
 
 /-- Between components `u` and `w` of the second curve, the components between them in the
 clutching are the images of those between them in the second curve. Here the Serre graph of the
@@ -575,7 +575,7 @@ theorem isBetween_serreGraph_clutch_inr_inr_iff (h₁ : (serreGraph d₁).IsAcyc
       ∃ y, (serreGraph d₂).IsBetween u y w ∧ .inr y = x :=
   -- `serreGraphInrClutch` sends `y` to `.inr y` by definition.
   (serreGraphInrClutch d₁ m₁ m₂).isBetween_mapV_iff (serreGraphInrClutch_mapE_injective m₁ m₂)
-    h₂.isAcyclic (isAcyclic_serreGraph_clutch m₁ m₂ h₁ h₂.isAcyclic) (h₂.nonempty_path u w)
+    (isAcyclic_serreGraph_clutch m₁ m₂ h₁ h₂.isAcyclic) (h₂.nonempty_path u w)
 
 /-- From a component `u` of the first curve to a component `w` of the second, the components
 between them in the clutching are the images of those between `u` and the first glued mark in the
