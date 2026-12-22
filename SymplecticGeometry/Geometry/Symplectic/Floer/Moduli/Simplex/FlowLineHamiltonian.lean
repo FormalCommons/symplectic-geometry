@@ -30,6 +30,10 @@ Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`.
 * `Floer.JHSimplex.contMDiff_flowLineHamiltonian`: `G` is smooth jointly in `(s, t)` and the
   point of `M`, from the joint smoothness of `σ.H` on the simplex and the smoothness of the flow
   line (`Floer.SimplexFlowLine.contDiff`).
+* `Floer.JHSimplex.eventually_flowLineHamiltonian_eq_of_tendsto`: along any filter on which the
+  points `(ℓ a).curve (s a)` of a family of flow lines tend to a vertex, `G` along `ℓ a` at
+  `(s a, t)` is eventually minus the Hamiltonian of that vertex. The statements for one line at
+  `s = ±∞`, and those for families in `Simplex.FlowLineVariation`, are its special cases.
 * `Floer.JHSimplex.exists_flowLineHamiltonian_eq_neg_vertexH`: there is `c₀` such that
   `G (s, t)` is `-σ.vertexH ℓ.startVertex t` for `s ≤ -c₀` and `-σ.vertexH ℓ.endVertex t` for
   `c₀ ≤ s`, in the form of the hypotheses `hK₀`, `hK₁` of Tau Ceti's energy identity. It holds
@@ -99,21 +103,28 @@ theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLi
     contMDiff_snd).neg.congr fun p ↦ ?_
   rw [uncurry_apply_pair, flowLineHamiltonian_apply, comp_apply]
 
+/-- Along a filter on which the point at time `s a` of the flow line `ℓ a` tends to the vertex
+`i`, the Hamiltonian along `ℓ a` at `(s a, t)` is eventually minus the Hamiltonian of the vertex,
+at every time `t`. -/
+theorem eventually_flowLineHamiltonian_eq_of_tendsto (σ : JHSimplex ω n) {α : Type*}
+    {l : Filter α} {ℓ : α → SimplexFlowLine n} {s : α → ℝ} {i : Fin (n + 1)}
+    (h : Tendsto (fun a ↦ (ℓ a).curve (s a)) l (𝓝 (simplexVertexPt n i))) :
+    ∀ᶠ a in l, ∀ t, σ.flowLineHamiltonian (ℓ a) (s a, t) = -σ.vertexH i t := by
+  filter_upwards [σ.eventually_H_eq_vertexH_of_tendsto h] with a ha t
+  funext y
+  rw [flowLineHamiltonian_apply, ha, Pi.neg_apply]
+
 /-- Near `s = -∞` the Hamiltonian along a flow line is minus the Hamiltonian of its start
 vertex. -/
 theorem eventually_flowLineHamiltonian_eq_atBot (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
-    ∀ᶠ s in atBot, ∀ t, σ.flowLineHamiltonian ℓ (s, t) = -σ.vertexH ℓ.startVertex t := by
-  filter_upwards [ℓ.tendsto_curve_atBot.eventually (σ.eventually_H_eq ℓ.startVertex)] with s hs t
-  funext y
-  rw [flowLineHamiltonian_apply, hs, vertexH_def, Pi.neg_apply]
+    ∀ᶠ s in atBot, ∀ t, σ.flowLineHamiltonian ℓ (s, t) = -σ.vertexH ℓ.startVertex t :=
+  σ.eventually_flowLineHamiltonian_eq_of_tendsto (ℓ := fun _ ↦ ℓ) (s := id) ℓ.tendsto_curve_atBot
 
 /-- Near `s = ∞` the Hamiltonian along a flow line is minus the Hamiltonian of its end
 vertex. -/
 theorem eventually_flowLineHamiltonian_eq_atTop (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
-    ∀ᶠ s in atTop, ∀ t, σ.flowLineHamiltonian ℓ (s, t) = -σ.vertexH ℓ.endVertex t := by
-  filter_upwards [ℓ.tendsto_curve_atTop.eventually (σ.eventually_H_eq ℓ.endVertex)] with s hs t
-  funext y
-  rw [flowLineHamiltonian_apply, hs, vertexH_def, Pi.neg_apply]
+    ∀ᶠ s in atTop, ∀ t, σ.flowLineHamiltonian ℓ (s, t) = -σ.vertexH ℓ.endVertex t :=
+  σ.eventually_flowLineHamiltonian_eq_of_tendsto (ℓ := fun _ ↦ ℓ) (s := id) ℓ.tendsto_curve_atTop
 
 /-- For some `c₀`, the Hamiltonian along a flow line is minus the Hamiltonian of the start
 vertex for `s ≤ -c₀` and minus the Hamiltonian of the end vertex for `c₀ ≤ s`: the hypotheses
