@@ -410,9 +410,10 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
   rintro _ rfl
   simp only [eqToHom_refl, CategoryTheory.Functor.map_id, ObjectProperty.FullSubcategory.id_hom,
     NatTrans.id_app]
-  -- the `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` is an identity by definition
-  exact (whisker_eq _ (Category.id_comp _)).trans
-    ((relativeConeHomologyZeroKSheaf S hN).obj.toPresheaf_map_kRestrict (homOfLE hVU) _ _)
+  -- merge the inverse `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` with the next `eqToHom`, so
+  -- that no step reads it as an identity
+  rw [Category.id_comp, eqToHom_trans_assoc]
+  exact (relativeConeHomologyZeroKSheaf S hN).obj.toPresheaf_map_kRestrict (homOfLE hVU) _ _
 
 end KSheaf
 
