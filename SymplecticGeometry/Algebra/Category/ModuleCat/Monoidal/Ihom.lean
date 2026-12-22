@@ -25,14 +25,23 @@ without it, that domain is `Opposite.unop (Opposite.op M)`, which `simp` reduces
 goal before it looks up its lemmas, so a lemma stated that way never matches the terms that `simp`
 sees.
 
+For the same reason, a lemma that applies a linear map to an element `x : M` does not match where
+`M` is `ModuleCat.of R X`: `simp` reduces the type of `x` to `X`. So the `@[simp]` forms of the
+statements for `ihom M` and `MonoidalClosed.pre` are equalities of linear maps, such as
+`((ihom M).map f g).hom = f.hom ∘ₗ g.hom`, and `simp` then evaluates the composite on elements.
+An element of `(ihom M).obj N` and a morphism `M ⟶ N` are the same term with two types, and a
+lemma stated for one does not match the other, so each `@[simp]` lemma has a primed form for an
+element typed as a morphism.
+
 It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
 of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
 
 ## Main declarations
 
-* `ModuleCat.ihom_map_hom_apply`: `(ihom M).map f` sends `g : M ⟶ N` to `x ↦ f (g x)`.
-* `ModuleCat.pre_app_hom_apply`: `(MonoidalClosed.pre f).app N` sends `g : M' ⟶ N` to
-  `x ↦ g (f x)`.
+* `ModuleCat.ihom_map_hom`, `ModuleCat.ihom_map_hom_apply`: `(ihom M).map f` sends `g : M ⟶ N`
+  to `f ∘ₗ g`, that is, to `x ↦ f (g x)`.
+* `ModuleCat.pre_app_hom`, `ModuleCat.pre_app_hom_apply`: `(MonoidalClosed.pre f).app N` sends
+  `g : M' ⟶ N` to `g ∘ₗ f`, that is, to `x ↦ g (f x)`.
 * `ModuleCat.ihomCurry_hom_apply_hom_apply`: `MonoidalClosed.ihomCurry M N P` sends
   `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
 * `ModuleCat.ihomUncurry_hom_tmul`: `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)`
@@ -54,16 +63,45 @@ namespace ModuleCat
 variable {R : Type u} [CommRing R]
 
 /-- The internal hom functor `ihom M` maps `f : N ⟶ P` to postcomposition with `f`: the image of
+`g : M ⟶ N`, an element of `(ihom M).obj N`, is the linear map `f ∘ₗ g`. -/
+@[simp]
+theorem ihom_map_hom {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : (ihom M).obj N) :
+    Hom.hom (A := M) ((ihom M).map f g) = f.hom ∘ₗ Hom.hom (A := M) g :=
+  (rfl)
+
+/-- The internal hom functor `ihom M` maps `f : N ⟶ P` to postcomposition with `f`: the image of
+a morphism `g : M ⟶ N` is the linear map `f ∘ₗ g`. This is `ModuleCat.ihom_map_hom` for `g`
+typed as a morphism rather than as an element of `(ihom M).obj N`. -/
+@[simp]
+theorem ihom_map_hom' {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : M ⟶ N) :
+    Hom.hom (A := M) ((ihom M).map f g) = f.hom ∘ₗ g.hom :=
+  (rfl)
+
+/-- The internal hom functor `ihom M` maps `f : N ⟶ P` to postcomposition with `f`: the image of
 `g : M ⟶ N` sends `x` to `f (g x)`. This is `ModuleCat.ihom_map_apply` applied to `x`, with `g`
 an element of `(ihom M).obj N`. -/
-@[simp]
 theorem ihom_map_hom_apply {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : (ihom M).obj N) (x : M) :
     Hom.hom (A := M) ((ihom M).map f g) x = f (Hom.hom (A := M) g x) :=
   (rfl)
 
+/-- Precomposition `MonoidalClosed.pre f` with `f : M ⟶ M'`, at `N`, maps `g : M' ⟶ N`, an element
+of `(ihom M').obj N`, to the linear map `g ∘ₗ f`. -/
+@[simp]
+theorem pre_app_hom {M M' : ModuleCat.{u} R} (f : M ⟶ M') (N : ModuleCat.{u} R)
+    (g : (ihom M').obj N) :
+    Hom.hom (A := M) ((MonoidalClosed.pre f).app N g) = Hom.hom (A := M') g ∘ₗ f.hom :=
+  (rfl)
+
+/-- Precomposition `MonoidalClosed.pre f` with `f : M ⟶ M'`, at `N`, maps a morphism `g : M' ⟶ N`
+to the linear map `g ∘ₗ f`. This is `ModuleCat.pre_app_hom` for `g` typed as a morphism rather
+than as an element of `(ihom M').obj N`. -/
+@[simp]
+theorem pre_app_hom' {M M' : ModuleCat.{u} R} (f : M ⟶ M') (N : ModuleCat.{u} R) (g : M' ⟶ N) :
+    Hom.hom (A := M) ((MonoidalClosed.pre f).app N g) = g.hom ∘ₗ f.hom :=
+  (rfl)
+
 /-- Precomposition `MonoidalClosed.pre f` with `f : M ⟶ M'`, at `N`, maps `g : M' ⟶ N` to
 `g ∘ f`: the image of `g` sends `x` to `g (f x)`. -/
-@[simp]
 theorem pre_app_hom_apply {M M' : ModuleCat.{u} R} (f : M ⟶ M') (N : ModuleCat.{u} R)
     (g : (ihom M').obj N) (x : M) :
     Hom.hom (A := M) ((MonoidalClosed.pre f).app N g) x = Hom.hom (A := M') g (f x) :=
@@ -79,6 +117,15 @@ theorem ihomCurry_hom_apply_hom_apply {M N P : ModuleCat.{u} R} (f : (ihom (M �
       Hom.hom (A := M ⊗ N) f (m ⊗ₜ n) :=
   (rfl)
 
+/-- Internal currying `MonoidalClosed.ihomCurry M N P` sends a morphism `f : M ⊗ N ⟶ P` to the map
+that takes `n : N` to the linear map `m ↦ f (m ⊗ₜ n)`. This is
+`ModuleCat.ihomCurry_hom_apply_hom_apply` for `f` typed as a morphism rather than as an element of
+`(ihom (M ⊗ N)).obj P`. -/
+@[simp]
+theorem ihomCurry_hom_apply_hom_apply' {M N P : ModuleCat.{u} R} (f : M ⊗ N ⟶ P) (n : N) (m : M) :
+    Hom.hom (A := M) (Hom.hom (A := N) (MonoidalClosed.ihomCurry M N P f) n) m = f.hom (m ⊗ₜ n) :=
+  (rfl)
+
 /-- Internal uncurrying `MonoidalClosed.ihomUncurry M N P`, the inverse map of
 `MonoidalClosed.ihomCurryIso M N P`, sends `g : N ⟶ (M ⟶ P)` to the linear map on `M ⊗ N` that
 takes `m ⊗ₜ n` to `g n m`. -/
@@ -88,6 +135,46 @@ theorem ihomUncurry_hom_tmul {M N P : ModuleCat.{u} R} (g : (ihom N).obj ((ihom 
     Hom.hom (A := M ⊗ N) (MonoidalClosed.ihomUncurry M N P g) (m ⊗ₜ n) =
       Hom.hom (A := M) (Hom.hom (A := N) g n) m :=
   (rfl)
+
+/-- Internal uncurrying `MonoidalClosed.ihomUncurry M N P` sends a morphism `g : N ⟶ (M ⟶ P)` to
+the linear map on `M ⊗ N` that takes `m ⊗ₜ n` to `g n m`. This is `ModuleCat.ihomUncurry_hom_tmul`
+for `g` typed as a morphism rather than as an element of `(ihom N).obj ((ihom M).obj P)`. -/
+@[simp]
+theorem ihomUncurry_hom_tmul' {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
+    Hom.hom (A := M ⊗ N) (MonoidalClosed.ihomUncurry M N P g) (m ⊗ₜ n) =
+      Hom.hom (A := M) (g.hom n) m :=
+  (rfl)
+
+section Tests
+
+variable {X Y Z : Type u} [AddCommGroup X] [Module R X] [AddCommGroup Y] [Module R Y]
+  [AddCommGroup Z] [Module R Z]
+
+example (f : of R Y ⟶ of R Z) (g : (ihom (of R X)).obj (of R Y)) (x : X) :
+    ((ihom (of R X)).map f g).hom x = f (g.hom x) := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : M ⟶ N) (x : M) :
+    ((ihom M).map f g).hom x = f (g x) := by
+  simp
+
+example (f : of R X ⟶ of R Y) (g : (ihom (of R Y)).obj (of R Z)) (x : X) :
+    ((MonoidalClosed.pre f).app (of R Z) g).hom x = g.hom (f x) := by
+  simp
+
+example {M M' N : ModuleCat.{u} R} (f : M ⟶ M') (g : M' ⟶ N) (x : M) :
+    ((MonoidalClosed.pre f).app N g).hom x = g (f x) := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (f : M ⊗ N ⟶ P) (n : N) (m : M) :
+    ((MonoidalClosed.ihomCurry M N P f).hom n).hom m = f (m ⊗ₜ n) := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
+    (MonoidalClosed.ihomUncurry M N P g).hom (m ⊗ₜ n) = (g n).hom m := by
+  simp
+
+end Tests
 
 end ModuleCat
 
