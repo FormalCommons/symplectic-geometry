@@ -16,9 +16,9 @@ Let `ν : T → F₁ × F₂` be a normal coordinate (`SymplecticGeometry.IsNorm
 chart of `ν` at `x`. Cutting `C` out of `T` in two steps
 (`Geometry/Manifold/LocallyFlat/SliceOfSlice.lean`) gives the first slice `C₁ ⊇ C`, the chart
 `e₁` of the first step and the chart `e₂` of the second, which is a chart of the first slice; Tau
-Ceti's `Homeomorph.Set.preimageVal` identifies the second slice with `C`, by `φ`. Write `Ψ`,
-`Ψ₁`, `Ψ₂` for the product charts (`SymplecticGeometry.IsNormalSliceChart.productChart`) of `e`,
-`e₁` and `e₂`.
+Ceti's `Homeomorph.Set.preimageVal`, as `SymplecticGeometry.IsNormalCoordinate.sndSliceHomeomorph`,
+identifies the second slice with `C`, by `φ`. Write `Ψ`, `Ψ₁`, `Ψ₂` for the product charts
+(`SymplecticGeometry.IsNormalSliceChart.productChart`) of `e`, `e₁` and `e₂`.
 
 This file reads the isomorphism `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso`
 of `e`, which identifies the local homology of `(F₁ × F₂) × C` at `((0, 0), x)` with that of the
@@ -231,9 +231,9 @@ theorem localHomologyProductChartIso_chart_hom (x : C) (hxT : (x : T) ∈ I.inte
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁] in
 /-- **The second factor, through the product chart of the second step.** For a point `x` of `C`
 in the manifold interior of `T`, and a point `y` of the second slice `C₂` equal to `φ⁻¹ x`, with
-`φ` the homeomorphism `Homeomorph.Set.preimageVal` from `C₂` onto `C`, the map of local homology
-at `(0, x)` of `IsNormalCoordinate.sndSliceProductChartMap`, from `V ⊆ F₂ × C` to the first slice
-`C₁`, is excision along `V ⊆ F₂ × C`, the map of local homology of
+`φ` the homeomorphism `IsNormalCoordinate.sndSliceHomeomorph` from `C₂` onto `C`, the map of local
+homology at `(0, x)` of `IsNormalCoordinate.sndSliceProductChartMap`, from `V ⊆ F₂ × C` to the
+first slice `C₁`, is excision along `V ⊆ F₂ × C`, the map of local homology of
 `id × φ⁻¹ : F₂ × C → F₂ × C₂`, the change of degree, the isomorphism
 `localHomologyProductChartIso` of the chart of the second step at `y`, into the local homology of
 the manifold interior `C₁°` of `C₁`, and the map of local homology of the inclusion `C₁° → C₁`.

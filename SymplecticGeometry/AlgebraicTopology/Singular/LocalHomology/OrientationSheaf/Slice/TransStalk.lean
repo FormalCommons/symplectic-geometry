@@ -15,8 +15,10 @@ Let `ν : T → F₁ × F₂` be a normal coordinate (`SymplecticGeometry.IsNorm
 `C ⊆ T`, and cut `C` out of `T` in two steps (`Geometry/Manifold/LocallyFlat/SliceOfSlice.lean`):
 the first component `ν₁` of `ν` is a normal coordinate of the first slice `C₁ ⊇ C`, the second
 component `ν₂` is one of the second slice `C₂ = Subtype.val ⁻¹' C ⊆ C₁`, and Tau Ceti's
-`Homeomorph.Set.preimageVal` is a homeomorphism `φ : C₂ ≃ₜ C`. This file proves that at a point
-`x` of `C` in the manifold interior of `T` the stalk isomorphisms of the slices
+`Homeomorph.Set.preimageVal`, typed on `C₂` as
+`SymplecticGeometry.IsNormalCoordinate.sndSliceHomeomorph`, is a homeomorphism `φ : C₂ ≃ₜ C`.
+This file proves that at a point `x` of `C` in the manifold interior of `T` the stalk
+isomorphisms of the slices
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv`) compose:
 
 `(orientationSheaf T)_x ≃ (k ⊗ o_F₁) ⊗ (orientationSheaf C₁)_x`
@@ -79,8 +81,8 @@ variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
 /-- **The stalk isomorphism of a slice of a slice.** Let `ν : T → F₁ × F₂` be a normal coordinate
 of `C`, with its first slice `C₁` (`IsNormalCoordinate.fstSlice`), its second slice
 `C₂ = Subtype.val ⁻¹' C ⊆ C₁` (`IsNormalCoordinate.sndSlice`), and `φ : C₂ ≃ₜ C` the
-homeomorphism `Homeomorph.Set.preimageVal`, each slice with the charts that the steps give. At a
-point `x` of `C` in the manifold interior of `T`, the stalk isomorphism
+homeomorphism `IsNormalCoordinate.sndSliceHomeomorph`, each slice with the charts that the steps
+give. At a point `x` of `C` in the manifold interior of `T`, the stalk isomorphism
 `(orientationSheaf k T I)_x ≃ (k ⊗ o_(F₁ × F₂)) ⊗ (orientationSheaf k C I₂)_x` of `ν` is the
 composite of the stalk isomorphism of the first step, to `(k ⊗ o_F₁) ⊗ (orientationSheaf C₁)_x`;
 on the second factor, the stalk isomorphism of the second step, to
