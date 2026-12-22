@@ -39,6 +39,9 @@ finite set `s`, in the `Finset` form, which complement Tau Ceti's
 * `Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase`: a point of the intrinsic
   interior of a subset `C` of the closed simplex of `s` lies in the open simplex of `s` when `C`
   lies in no facet of it.
+* `Finset.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset`: if the closed simplex
+  of `τ` lies in that of `σ`, which has one more vertex, but in no facet of it, then the centroid
+  of `τ` lies in the open simplex of `σ`.
 
 ## References
 
@@ -198,5 +201,19 @@ theorem Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase [Deci
     · rw [sum_erase s hwv0, hw₁]
     · rw [sum_erase s (by rw [hwv0, zero_smul]), hwx]
   exact hF.subset_of_mem_intrinsicInterior hCs hxF hx
+
+/-- Let `σ` be an affinely independent finite set and `τ` a nonempty affinely independent finite
+set with one point fewer than `σ`, whose convex hull lies in that of `σ` but not in that of any
+`ρ ⊆ σ` with as many points as `τ`. Then the centroid of `τ` lies in the open simplex of `σ`. -/
+theorem Finset.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset {σ τ : Finset E}
+    (hσ : AffineIndependent ℝ ((↑) : σ → E)) (hτne : τ.Nonempty)
+    (hτ : AffineIndependent ℝ ((↑) : τ → E)) (hτσ : τ.card + 1 = σ.card)
+    (hτσ' : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (σ : Set E))
+    (hρ : ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
+    τ.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) := by
+  classical
+  exact mem_intrinsicInterior_convexHull_of_forall_not_subset_erase hσ hτσ'
+    (centroid_mem_intrinsicInterior_convexHull hτne hτ) fun v hv =>
+      hρ _ (erase_subset v σ) (by rw [card_erase_of_mem hv]; omega)
 
 end
