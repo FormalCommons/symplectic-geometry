@@ -11,10 +11,14 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import TauCeti.Combinatorics.PosetPolytope.Basic
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Coordinate
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Data.Set.Image
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
+import TauCeti.Analysis.Calculus.TangentCone.Basic
 
 /-!
 # The local models of the divisors of Floer thickening data
@@ -44,9 +48,19 @@ The number of corner coordinates, and whether `extra` is present, can be read of
 the largest linear subspace in the positive tangent cone at `0` of the ambient set has dimension
 `N - #corners`, and that of the divisor set has dimension `N - (#corners + 2 + #extra)`. A local
 diffeomorphism between two charts carries these cones into each other by its derivative at `0`,
-so these numbers do not depend on the chart. The bounds are those of
+so these numbers do not depend on the chart. The bounds, and the comparison
+`card_le_of_mapsTo_posTangentConeAt` of two such sets, are those of
 `SymplecticGeometry/Analysis/Calculus/TangentCone/Coordinate.lean`, which follow Tau Ceti's
-`ModelWithCorners.depthAt_eq_natCard_of_range_eq`.
+`ModelWithCorners.depthAt_eq_natCard_of_range_eq` and
+`ModelWithCorners.finrank_sub_depthAt_le_of_mapsTo`. The proofs of `card_corners_eq` and
+`isSome_extra_eq` adapt Tau Ceti's `ModelWithCorners.depthAt_extend_eq_depth`, and its step
+`ModelWithCorners.finrank_sub_depthAt_le_of_hasFDerivWithinAt`, from the range of a model with
+corners to the model sets: they compare two charts through the transitions in both directions.
+The transition between two charts at a point is an open partial homeomorphism that is
+differentiable both ways, so its derivative at `0` is injective
+(`OpenPartialHomeomorph.MDifferentiable.mfderiv_injective`), and by Tau Ceti's
+`HasFDerivWithinAt.mapsTo_posTangentConeAt` it carries the cones of the sets of one model into
+those of the other.
 
 ## Main definitions
 
@@ -85,7 +99,17 @@ so these numbers do not depend on the chart. The bounds are those of
   `SymplecticGeometry.Floer.DivisorModel.exists_subset_posTangentConeAt_divisorSet`: that of the
   divisor set has dimension `N - #divisorCoords`, where
   `#divisorCoords = #corners + 2 + #extra.toFinset` (`card_divisorCoords`).
+* `SymplecticGeometry.Floer.DivisorModel.card_corners_le_of_mapsTo` and
+  `SymplecticGeometry.Floer.DivisorModel.card_divisorCoords_le_of_mapsTo`: an injective linear
+  map carrying the cone at `0` of a set of one model into that of the other compares their
+  numbers of constrained coordinates. They rest on `nonneg_of_mem_divisorSet` and
+  `mem_divisorSet_of_forall_eq_zero`, which place the divisor set between the subspace where the
+  `divisorCoords` coordinates vanish and the quadrant where they are nonnegative.
+* `SymplecticGeometry.Floer.DivisorChart.mdifferentiable`: a chart is differentiable both ways.
 * `SymplecticGeometry.Floer.DivisorChart.mem`: a point at which `D` has a chart lies in `D`.
+* `SymplecticGeometry.Floer.DivisorChart.card_corners_eq` and
+  `SymplecticGeometry.Floer.DivisorChart.isSome_extra_eq`: two charts at one point have models
+  with as many corner coordinates, and of the same kind.
 * `SymplecticGeometry.Floer.DivisorModel.sub_mem_ambientSet_recenter_iff` and
   `SymplecticGeometry.Floer.DivisorModel.sub_mem_divisorSet_recenter_iff`: on `recenterSet z`, the
   sets of the model are the translates by `z` of those of the model recentred at `z`.
@@ -95,10 +119,10 @@ so these numbers do not depend on the chart. The bounds are those of
 * `SymplecticGeometry.Floer.essBoundary_subset_divisorBoundary` and
   `SymplecticGeometry.Floer.divisorBoundary_subset`.
 * `SymplecticGeometry.Floer.isDivisorModel_halfLine` and
-  `SymplecticGeometry.Floer.mem_essBoundary_halfLine`: an example with charts of both kinds, the
-  ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰`, whose points over `0` lie in its essential
-  boundary. Its charts pair affine coordinates on `ℝ³` with the charts of Tau Ceti's atlas of
-  `AddCircle (1 : ℝ)`.
+  `SymplecticGeometry.Floer.essBoundary_halfLine`: an example with charts of both kinds, the
+  ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰`, whose essential boundary is the set of its points
+  over `0` (`mem_essBoundary_halfLine` gives one inclusion). Its charts pair affine coordinates
+  on `ℝ³` with the charts of Tau Ceti's atlas of `AddCircle (1 : ℝ)`.
 
 ## References
 
@@ -110,7 +134,7 @@ so these numbers do not depend on the chart. The bounds are those of
 public section
 
 open Set Module
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry.Floer
 
@@ -257,28 +281,59 @@ theorem exists_subset_posTangentConeAt_ambientSet :
   simpa using exists_subset_posTangentConeAt_finrank_eq (s := m.ambientSet) (T := m.corners)
     fun _ hz i hi ↦ (hz i hi).ge
 
+/-- The `divisorCoords` coordinates are nonnegative on the divisor set. -/
+theorem nonneg_of_mem_divisorSet {z : Fin N → ℝ} (hz : z ∈ m.divisorSet) {i : Fin N}
+    (hi : i ∈ m.divisorCoords) : 0 ≤ z i := by
+  obtain ⟨hz, h₁, h₂, hc⟩ := mem_divisorSet_iff.1 hz
+  rcases mem_divisorCoords_iff.1 hi with hi | rfl | rfl | hi
+  exacts [mem_ambientSet_iff.1 hz i hi, h₁.ge, h₂.ge, hc i hi]
+
+/-- A vector whose `divisorCoords` coordinates vanish lies in the divisor set. -/
+theorem mem_divisorSet_of_forall_eq_zero {z : Fin N → ℝ} (hz : ∀ i ∈ m.divisorCoords, z i = 0) :
+    z ∈ m.divisorSet := by
+  simp only [mem_divisorCoords_iff] at hz
+  exact mem_divisorSet_iff.2 ⟨mem_ambientSet_iff.2 fun i hi ↦ (hz i (.inl hi)).ge,
+    hz _ (.inr (.inl rfl)), hz _ (.inr (.inr (.inl rfl))),
+    fun c hc ↦ (hz c (.inr (.inr (.inr hc)))).ge⟩
+
 /-- A linear subspace in the positive tangent cone at `0` of the divisor model has dimension at
 most `N - #divisorCoords`, which is `N - (#corners + 2)` without `extra` and
 `N - (#corners + 3)` with it. -/
 theorem finrank_le_of_subset_posTangentConeAt_divisorSet {V : Submodule ℝ (Fin N → ℝ)}
     (hV : (V : Set (Fin N → ℝ)) ⊆ posTangentConeAt m.divisorSet 0) :
     finrank ℝ V ≤ N - m.divisorCoords.card := by
-  refine (finrank_le_of_subset_posTangentConeAt (T := m.divisorCoords) ?_ hV).trans_eq (by simp)
-  rintro z ⟨hz, h₁, h₂, hc⟩ i hi
-  rcases mem_divisorCoords_iff.1 hi with hi | rfl | rfl | hi
-  exacts [hz i hi, h₁.ge, h₂.ge, hc i hi]
+  simpa using finrank_le_of_subset_posTangentConeAt (T := m.divisorCoords)
+    (fun _ hz _ hi ↦ m.nonneg_of_mem_divisorSet hz hi) hV
 
 /-- The positive tangent cone at `0` of the divisor model contains a linear subspace of dimension
 `N - #divisorCoords`, that of the vectors whose `divisorCoords` coordinates vanish. -/
 theorem exists_subset_posTangentConeAt_divisorSet :
     ∃ V : Submodule ℝ (Fin N → ℝ), (V : Set (Fin N → ℝ)) ⊆ posTangentConeAt m.divisorSet 0 ∧
       finrank ℝ V = N - m.divisorCoords.card := by
-  suffices h : ∀ z : Fin N → ℝ, (∀ i ∈ m.divisorCoords, z i = 0) → z ∈ m.divisorSet by
-    simpa using exists_subset_posTangentConeAt_finrank_eq h
-  intro z hz
-  simp only [mem_divisorCoords_iff] at hz
-  exact ⟨fun i hi ↦ (hz i (.inl hi)).ge, hz _ (.inr (.inl rfl)), hz _ (.inr (.inr (.inl rfl))),
-    fun c hc ↦ (hz c (.inr (.inr (.inr hc)))).ge⟩
+  simpa using exists_subset_posTangentConeAt_finrank_eq fun _ ↦ m.mem_divisorSet_of_forall_eq_zero
+
+variable {m}
+
+/-- An injective linear map that carries the positive tangent cone at `0` of the ambient set of
+`m` into that of `m'` shows that `m'` has at most as many corner coordinates as `m`. -/
+theorem card_corners_le_of_mapsTo {m' : DivisorModel N} {L : (Fin N → ℝ) →ₗ[ℝ] (Fin N → ℝ)}
+    (hL : Function.Injective L)
+    (h : MapsTo L (posTangentConeAt m.ambientSet 0) (posTangentConeAt m'.ambientSet 0)) :
+    m'.corners.card ≤ m.corners.card :=
+  card_le_of_mapsTo_posTangentConeAt (fun _ hz ↦ mem_ambientSet_iff.2 fun i hi ↦ (hz i hi).ge)
+    (fun _ hz ↦ mem_ambientSet_iff.1 hz) hL h
+
+/-- An injective linear map that carries the positive tangent cone at `0` of the divisor set of
+`m` into that of `m'` shows that `m'` constrains at most as many coordinates on its divisor set as
+`m`. -/
+theorem card_divisorCoords_le_of_mapsTo {m' : DivisorModel N}
+    {L : (Fin N → ℝ) →ₗ[ℝ] (Fin N → ℝ)} (hL : Function.Injective L)
+    (h : MapsTo L (posTangentConeAt m.divisorSet 0) (posTangentConeAt m'.divisorSet 0)) :
+    m'.divisorCoords.card ≤ m.divisorCoords.card :=
+  card_le_of_mapsTo_posTangentConeAt (fun _ ↦ m.mem_divisorSet_of_forall_eq_zero)
+    (fun _ hz _ hi ↦ m'.nonneg_of_mem_divisorSet hz hi) hL h
+
+variable (m)
 
 /-! ### Recentring a model at a point -/
 
@@ -532,6 +587,95 @@ theorem recenter_chart_target :
       (· - c.chart (simplexIncl M n p')) ''
         (c.chart.target ∩ c.model.recenterSet (c.chart (simplexIncl M n p'))) :=
   OpenPartialHomeomorph.symm_restrOpen_symm_transHomeomorph_target ..
+
+/-! ### Two charts at one point have models of the same kind -/
+
+/-- A chart at `p` sends `0` back to `p`. -/
+theorem chart_symm_zero (c : DivisorChart I D p) : c.chart.symm 0 = simplexIncl M n p := by
+  rw [← c.chart_apply, c.chart.left_inv c.mem_source]
+
+/-- A chart is differentiable in both directions on its source and target. -/
+theorem mdifferentiable (c : DivisorChart I D p) :
+    c.chart.MDifferentiable (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ)))
+      𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ) :=
+  ⟨c.contMDiffOn_chart.mdifferentiableOn (by simp),
+    c.contMDiffOn_chart_symm.mdifferentiableOn (by simp)⟩
+
+/-- The transition `c.chart.symm ≫ₕ c'.chart` between two charts at `p` is defined at `0`. -/
+private theorem zero_mem_transition_source (c c' : DivisorChart I D p) :
+    0 ∈ (c.chart.symm ≫ₕ c'.chart).source := by
+  rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source, mem_inter_iff,
+    mem_preimage, chart_symm_zero]
+  exact ⟨c.chart_apply ▸ c.chart.map_source c.mem_source, c'.mem_source⟩
+
+private theorem transition_zero (c c' : DivisorChart I D p) :
+    (c.chart.symm ≫ₕ c'.chart) 0 = 0 := by
+  rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, chart_symm_zero,
+    c'.chart_apply]
+
+private theorem hasFDerivAt_transition (c c' : DivisorChart I D p) :
+    HasFDerivAt (c.chart.symm ≫ₕ c'.chart) (fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0) 0 :=
+  (mdifferentiableAt_iff_differentiableAt.1
+    ((c.mdifferentiable.symm.trans c'.mdifferentiable).mdifferentiableAt
+      (zero_mem_transition_source c c'))).hasFDerivAt
+
+/-- The derivative at `0` of the transition between two charts at `p` is injective. -/
+private theorem injective_fderiv_transition (c c' : DivisorChart I D p) :
+    Function.Injective (fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0) := by
+  have h := (c.mdifferentiable.symm.trans c'.mdifferentiable).mfderiv_injective
+    (zero_mem_transition_source c c')
+  rwa [mfderiv_eq_fderiv] at h
+
+/-- The derivative at `0` of the transition between two charts at `p` carries the positive
+tangent cone at `0` of a model set of the first chart into that of the corresponding set of the
+second, where the two model sets are the images of the same set `A`. -/
+private theorem mapsTo_fderiv_transition (c c' : DivisorChart I D p)
+    {A : Set (M × AddCircle (1 : ℝ) × (Fin n → ℝ))} {S S' : Set (Fin (finrank ℝ E + 1 + n) → ℝ)}
+    (hS : c.chart '' (c.chart.source ∩ A) = c.chart.target ∩ S)
+    (hS' : c'.chart '' (c'.chart.source ∩ A) = c'.chart.target ∩ S') :
+    MapsTo (fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0) (posTangentConeAt S 0)
+      (posTangentConeAt S' 0) := by
+  intro v hv
+  rw [posTangentConeAt, ← tangentConeAt_inter_nhds
+    ((c.chart.symm ≫ₕ c'.chart).open_source.mem_nhds (zero_mem_transition_source c c'))] at hv
+  have h := (hasFDerivAt_transition c c').hasFDerivWithinAt.mapsTo_posTangentConeAt hv
+  rw [transition_zero] at h
+  refine posTangentConeAt_mono (image_subset_iff.2 ?_) h
+  rintro y ⟨hyS, hy⟩
+  rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source, mem_inter_iff,
+    mem_preimage] at hy
+  obtain ⟨hy, hy'⟩ := hy
+  obtain ⟨x, ⟨hx, hxA⟩, rfl⟩ := hS.ge ⟨hy, hyS⟩
+  rw [c.chart.left_inv hx] at hy'
+  rw [mem_preimage, OpenPartialHomeomorph.coe_trans, Function.comp_apply, c.chart.left_inv hx]
+  exact (hS'.le (mem_image_of_mem _ ⟨hy', hxA⟩)).2
+
+/-- Two charts at the same point have models with the same number of corner coordinates. -/
+theorem card_corners_eq (c c' : DivisorChart I D p) :
+    c.model.corners.card = c'.model.corners.card :=
+  le_antisymm
+    (DivisorModel.card_corners_le_of_mapsTo (L := fderiv ℝ (c'.chart.symm ≫ₕ c.chart) 0)
+      (injective_fderiv_transition c' c)
+      (mapsTo_fderiv_transition c' c c'.image_source_inter_range c.image_source_inter_range))
+    (DivisorModel.card_corners_le_of_mapsTo (L := fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0)
+      (injective_fderiv_transition c c')
+      (mapsTo_fderiv_transition c c' c.image_source_inter_range c'.image_source_inter_range))
+
+/-- Two charts at the same point have models of the same kind: both have an `extra` coordinate,
+or neither has. -/
+theorem isSome_extra_eq (c c' : DivisorChart I D p) :
+    c.model.extra.isSome = c'.model.extra.isSome := by
+  have h : c.model.divisorCoords.card = c'.model.divisorCoords.card :=
+    le_antisymm
+      (DivisorModel.card_divisorCoords_le_of_mapsTo (L := fderiv ℝ (c'.chart.symm ≫ₕ c.chart) 0)
+        (injective_fderiv_transition c' c)
+        (mapsTo_fderiv_transition c' c c'.image_source_inter_image c.image_source_inter_image))
+      (DivisorModel.card_divisorCoords_le_of_mapsTo (L := fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0)
+        (injective_fderiv_transition c c')
+        (mapsTo_fderiv_transition c c' c.image_source_inter_image c'.image_source_inter_image))
+  rw [DivisorModel.card_divisorCoords, DivisorModel.card_divisorCoords, card_corners_eq c c',
+    Nat.add_left_cancel_iff] at h
+  cases hc : c.model.extra <;> cases hc' : c'.model.extra <;> simp_all
 
 end DivisorChart
 
@@ -792,6 +936,21 @@ theorem mem_essBoundary_halfLine
       {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0) |
         p.1.2 = 0 ∧ 0 ≤ p.1.1} :=
   ⟨halfLineDivisorChart p (by simp [hp]), by simp [halfLineDivisorChart, halfLineModel, hp]⟩
+
+/-- The essential boundary of the ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰` is `{0} × S¹ × Δ⁰`.
+So the ray has points of both kinds: at a point with positive first coordinate, every chart is of
+the first kind, as the chart of the example there is. -/
+theorem essBoundary_halfLine :
+    essBoundary 𝓘(ℝ, ℝ × ℝ × ℝ)
+        {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0) |
+          p.1.2 = 0 ∧ 0 ≤ p.1.1} =
+      {p | p.1 = 0} := by
+  refine Subset.antisymm (fun p ⟨c, hc⟩ ↦ ?_) fun p hp ↦ mem_essBoundary_halfLine hp
+  obtain ⟨hp₂, hp₁⟩ := c.mem
+  rcases hp₁.eq_or_lt with h | h
+  · exact Prod.ext h.symm hp₂
+  · have := c.isSome_extra_eq (halfLineDivisorChart p c.mem)
+    simp [halfLineDivisorChart, halfLineModel, h, hc] at this
 
 end HalfLine
 
