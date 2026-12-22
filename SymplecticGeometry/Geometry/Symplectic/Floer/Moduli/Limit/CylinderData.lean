@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
@@ -81,6 +82,10 @@ one family of parameters then carries the data of every cylinder of every trajec
   over the compact simplex (`Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`,
   `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le`, in
   `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds`).
+* `Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`: the last two items together,
+  as the structure `TauCeti.SmoothTwoForm.IsNondegenerate.IsUniformFloerData` for the data `0`,
+  `σ.cylinderKt φ` and `σ.cylinderJ φ` on `U × ℝ²`, over every window of parameters in `U` and
+  of domain points, with one pair of constants for all windows.
 * `Floer.Trajectory.exists_mem_cylinderKt_eq`: if `φ` sends a set `C` onto the simplex, every
   shifted cylinder of a trajectory has a parameter `r ∈ C`, with `φ r` the starting point of its
   shifted flow line and its Hamiltonian the one at `r`.
@@ -322,6 +327,35 @@ theorem exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le [Compac
   have hK : σ.cylinderKt φ p z = -σ.H _ z.2 := funext (σ.cylinderKt_apply φ p z)
   rw [hK]
   exact h _ z.2 x
+
+/-- **The data along the shifted cylinders are uniformly tame and bounded.** On a compact manifold
+`M`, for a `C¹` map `e : M → F` into a normed space and a map `φ` that is `C²` on an open set
+`U` of parameters, there are constants `c` and `B` such that the data `σ.cylinderJ φ`, `0`,
+`σ.cylinderKt φ` satisfy `IsUniformFloerData` on `U × ℝ²` over the window `U × ℝ²`, and so,
+by `IsUniformFloerData.mono`, over every smaller window. -/
+theorem exists_isUniformFloerData_cylinderJ_cylinderKt [CompactSpace M] [NormedAddCommGroup P]
+    [NormedSpace ℝ P] (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U : Set P}
+    (hU : IsOpen U) (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U) {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
+    ∃ c B, σ.isNondegenerate.IsUniformFloerData e (σ.cylinderJ φ) (fun _ _ _ ↦ 0)
+      (σ.cylinderKt φ) (U ×ˢ univ) U univ c B := by
+  obtain ⟨c, hc, hJc⟩ :=
+    σ.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ σ.isNondegenerate φ he
+  obtain ⟨B, hB₀, hB⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le φ he
+  exact ⟨c, B,
+    { isOpen := hU.prod isOpen_univ
+      prod_subset := subset_rfl
+      contDiffOn_almostComplex := σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ hφ
+      contDiffOn_hamiltonianVectorField_s α :=
+        ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α
+      contDiffOn_hamiltonianVectorField_t :=
+        σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hφ
+      tames p _ z _ := σ.tames_symplecticFormAt_cylinderJ σ.isNondegenerate φ p z
+      pos := hc
+      mul_norm_sq_le p _ z _ := hJc p z
+      norm_le_s _ _ _ _ x :=
+        (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB₀
+      norm_le_t p _ z _ := hB p z }⟩
 
 end JHSimplex
 

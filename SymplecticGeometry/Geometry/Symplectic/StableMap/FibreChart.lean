@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Analysis.Normed.Module.FiniteDimension
+import TauCeti.Analysis.Complex.Beltrami.Isothermal
 
 /-!
 # Fibre charts of a family of nodal curves
@@ -52,6 +53,19 @@ diffeomorphisms over the base (`PartialDiffeomorph.mfderiv_mfderiv_apply_eq_fst`
 structure of a fibre in a chart, as in McDuff–Salamon [McDuffSalamon2012], and the same pullback
 as Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.chartPushforward`, here along a partial
 diffeomorphism from `B × ℂ` and for the vertical tangent spaces only.
+
+On vertical vectors, the differential of the fibre coordinate `Prod.snd ∘ σ.symm` is injective
+(`NodalCurveFamily.injective_snd_mfderiv_symm`) and carries the fibre structures to the field read
+in the chart (`NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`). Composing it with an
+isothermal chart of the plane for that field over one point of the base, from Tau Ceti's
+`TauCeti.Beltrami.exists_isothermal_chart_finite_order`, gives holomorphic coordinates along that
+fibre (`NodalCurveFamily.exists_fibreCoordinate`): a map to `ℂ`, differentiable near the point,
+injective on the fibre there, whose differential on the vertical spaces of the fibre is injective
+and complex linear for multiplication by `i`. The construction is adapted from Tau Ceti's
+`TauCeti.ContMDiffAlmostComplexStructure.exists_isothermal_chart`, which composes a chart of a
+surface with an isothermal chart for the structure read in it and gets complex linearity by the
+chain rule. Here the chart is a fibre chart from `B × ℂ` instead, the isothermal chart is taken
+for the field over a single point of the base, and only vertical vectors are considered.
 
 ## References
 
@@ -252,7 +266,123 @@ theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
   rw [e1, e2]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
+/-- **The fibre coordinate of a chart is complex linear on vertical vectors.** Along a partial
+diffeomorphism `σ` over the base, at a point `(b, w)` of its source, the differential of the
+fibre coordinate `Prod.snd ∘ σ.symm` at `σ (b, w)`, restricted to the vertical space, carries
+the vertical structure to the fibre structure read in `σ` at `(b, w)`. -/
+theorem isComplexLinear_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {b : B} {w : ℂ} (hq : (b, w) ∈ σ.source) :
+    TauCeti.IsComplexLinear (F.verticalStructure (σ (b, w))).toLinearMap
+      (F.verticalStructureInChart σ b w).toLinearMap
+      ((ContinuousLinearMap.snd ℝ E ℂ ∘L
+          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
+        (F.verticalSpace (σ (b, w))).subtype) := by
+  refine TauCeti.isComplexLinear_of_apply fun u ↦ ?_
+  set v := (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) u).2
+  have hu : (⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ : F.verticalSpace (σ (b, w))) = u :=
+    Subtype.ext <| σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
+      (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
+      ((mem_verticalSpace_iff F).1 u.property)
+  have h := verticalStructureInChart_apply hσ hq v
+  rw [hu] at h
+  exact h.symm
+
+/-- **The fibre coordinate of a chart is injective on vertical vectors.** Along a partial
+diffeomorphism `σ` over the base, at a point `(b, w)` of its source, the differential of the
+fibre coordinate `Prod.snd ∘ σ.symm` at `σ (b, w)` is injective on the vertical space. -/
+theorem injective_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {b : B} {w : ℂ} (hq : (b, w) ∈ σ.source) :
+    Function.Injective
+      ((ContinuousLinearMap.snd ℝ E ℂ ∘L
+          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
+        (F.verticalSpace (σ (b, w))).subtype) := by
+  refine (injective_iff_map_eq_zero _).2 fun u hu ↦ Subtype.ext ?_
+  -- `ContinuousLinearMap.snd` is composed with a map into the tangent space of `B × ℂ`, which is
+  -- `E × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not rewrite it.
+  change (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) u).2 = 0 at hu
+  exact σ.eq_zero_of_snd_mfderiv_symm_eq_zero hσ (by simp) hq
+    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
+    ((mem_verticalSpace_iff F).1 u.property) hu
+
 end InChart
+
+/-- **Holomorphic coordinates along the fibres of a family of nodal curves.** For a base modelled
+without boundary on a finite-dimensional space, around each point `y₀` of the smooth locus there
+are an open set `U ∋ y₀` and a map `ψ` to `ℂ`, differentiable on `U`, which is injective on the
+points of `U` in the fibre of `y₀`, and whose differential at each such point is, on the vertical
+space, injective and complex linear from the vertical structure to multiplication by `i`.
+
+The map is `e ∘ Prod.snd ∘ σ.symm` for a fibre chart `σ` (`exists_fibreChart`) and an isothermal
+chart `e` of the plane (Tau Ceti's `TauCeti.Beltrami.exists_isothermal_chart_finite_order`) for
+the fibre structure read in `σ` over the base point of `y₀`, as in Tau Ceti's
+`TauCeti.ContMDiffAlmostComplexStructure.exists_isothermal_chart` for a chart of a surface. -/
+theorem exists_fibreCoordinate [I.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ B]
+    (F : NodalCurveFamily I B X Y) (y₀ : Y) :
+    ∃ (U : Set Y) (ψ : Y → ℂ), IsOpen U ∧ y₀ ∈ U ∧
+      (∀ y ∈ U, MDifferentiableAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ y) ∧
+      InjOn ψ (U ∩ {y | F.proj (F.incl y) = F.proj (F.incl y₀)}) ∧
+      ∀ y ∈ U, F.proj (F.incl y) = F.proj (F.incl y₀) →
+        TauCeti.IsComplexLinear (F.verticalStructure y).toLinearMap
+          (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ y).toLinearMap ∘ₗ (F.verticalSpace y).subtype) ∧
+        Function.Injective
+          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ y).toLinearMap ∘ₗ (F.verticalSpace y).subtype) := by
+  obtain ⟨V, D, σ, -, hb₀, hD, hs, hy₀, hσ⟩ := F.exists_fibreChart y₀
+  set b₀ := F.proj (F.incl y₀)
+  have hmem {w : ℂ} (hw : w ∈ D) : (b₀, w) ∈ σ.source := hs ▸ ⟨hb₀, hw⟩
+  have hpre : (b₀, ·) ⁻¹' σ.source = D := by ext w; simp [hs, hb₀]
+  set w₀ := (σ.symm y₀).2
+  have hw₀ : w₀ ∈ D := (hs ▸ σ.map_target hy₀ : σ.symm y₀ ∈ V ×ˢ D).2
+  have hJ := contDiffOn_verticalStructureInChart hσ b₀
+  rw [hpre] at hJ
+  obtain ⟨e, hwe, -, he, hinv, hlin⟩ := TauCeti.Beltrami.exists_isothermal_chart_finite_order 0
+    ((hJ.contDiffAt (hD.mem_nhds hw₀)).of_le (by simp))
+    (Filter.eventually_of_mem (hD.mem_nhds hw₀) fun w hw v ↦
+      verticalStructureInChart_apply_apply hσ (hmem hw) v)
+  set U := σ.target ∩ σ.symm ⁻¹' (univ ×ˢ e.source)
+  -- The points of `U` in the fibre of `y₀` are the `σ (b₀, w)` with `w ∈ D ∩ e.source`.
+  have hU {y : Y} (hy : y ∈ U) (hyb : F.proj (F.incl y) = b₀) :
+      ∃ w ∈ D ∩ e.source, σ (b₀, w) = y := by
+    have h1 : (σ.symm y).1 = b₀ := (σ.fst_symm_apply (f := F.proj ∘ F.incl) hσ hy.1).trans hyb
+    refine ⟨(σ.symm y).2, ⟨(hs ▸ σ.map_target hy.1 : σ.symm y ∈ V ×ˢ D).2, hy.2.2⟩, ?_⟩
+    rw [← h1]
+    exact σ.apply_symm_apply hy.1
+  have hdiff {y : Y} (hy : y ∈ U) :
+      MDifferentiableAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) (Prod.snd ∘ σ.symm) y :=
+    mdifferentiableAt_snd.comp y (σ.symm.mdifferentiableAt (by simp) hy.1)
+  have he' {w : ℂ} (hw : w ∈ e.source) : DifferentiableAt ℝ e w :=
+    (he.contDiffAt (e.open_source.mem_nhds hw)).differentiableAt (by simp)
+  -- The differential of `e ∘ Prod.snd ∘ σ.symm` at a point `σ (b₀, w)`.
+  have hd {w : ℂ} (hw : w ∈ D ∩ e.source) :
+      mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) (e ∘ Prod.snd ∘ σ.symm) (σ (b₀, w)) =
+        fderiv ℝ e w ∘L ContinuousLinearMap.snd ℝ E ℂ ∘L
+          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b₀, w)) := by
+    have hl : (Prod.snd ∘ σ.symm) (σ (b₀, w)) = w := by
+      rw [Function.comp_apply, σ.symm_apply_apply (hmem hw.1)]
+    have hy : σ (b₀, w) ∈ σ.target := σ.map_source (hmem hw.1)
+    rw [mfderiv_comp_of_eq (he' hw.2).mdifferentiableAt
+      (mdifferentiableAt_snd.comp _ (σ.symm.mdifferentiableAt (by simp) hy)) hl,
+      mfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy),
+      mfderiv_snd, mfderiv_eq_fderiv, hl]
+    -- The tangent spaces of `ℂ` are `ℂ`, and `fromTangentSpace` is the identity.
+    rfl
+  refine ⟨U, e ∘ Prod.snd ∘ σ.symm,
+    σ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm (isOpen_univ.prod e.open_source),
+    ⟨hy₀, mem_univ _, hwe⟩, fun y hy ↦ ?_, ?_, ?_⟩
+  · exact (he' hy.2.2).mdifferentiableAt.comp y (hdiff hy)
+  · rintro y ⟨hy, hyb⟩ y' ⟨hy', hyb'⟩ h
+    obtain ⟨w, hw, rfl⟩ := hU hy hyb
+    obtain ⟨w', hw', rfl⟩ := hU hy' hyb'
+    simp only [Function.comp_apply, σ.symm_apply_apply (hmem hw.1),
+      σ.symm_apply_apply (hmem hw'.1)] at h
+    rw [e.injOn hw.2 hw'.2 h]
+  · intro y hy hyb
+    obtain ⟨w, hw, rfl⟩ := hU hy hyb
+    rw [hd hw, ContinuousLinearMap.toLinearMap_comp, LinearMap.comp_assoc]
+    refine ⟨TauCeti.IsComplexLinear.comp (TauCeti.isComplexLinear_of_apply fun v ↦ ?_)
+      (isComplexLinear_snd_mfderiv_symm hσ (hmem hw.1)), ?_⟩
+    · simpa using hlin w hw.2 v
+    · exact (hinv w hw.2).injective.comp (injective_snd_mfderiv_symm hσ (hmem hw.1))
 
 end NodalCurveFamily
 

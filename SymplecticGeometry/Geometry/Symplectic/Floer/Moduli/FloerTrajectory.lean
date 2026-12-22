@@ -273,24 +273,17 @@ open scoped ContDiff
 
 /-- **The map `w` of a trajectory on the normalization of its domain**, with the value `y₀` at
 the points whose classes are not in the punctured domain: the marks `x⁻` and `x⁺` and the points
-of the nodes between consecutive cylinders. At a point whose class lies in the punctured domain it
-is the map `w` at that class (`normalizationMap_of_mem`), and elsewhere it is `y₀`
-(`normalizationMap_of_notMem`). Tau Ceti's isotropy groups `NodalGluing.AuxiliaryAut.isotropy`
-take maps on the normalization, and the isotropy group of this map does not depend on `y₀`
-(`isotropy_normalizationMap_eq`). -/
-def normalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (z : Σ _ : x.domain.V, OnePoint ℂ) : M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
-  open Classical in
-  if h : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured then
-    x.map ⟨_, h⟩
-  else y₀
+of the nodes between consecutive cylinders. This is `TrajectoryDomain.normalizationMap` for the
+map `w`. At a point whose class lies in the punctured domain it is the map `w` at that class
+(`normalizationMap_of_mem`), and elsewhere it is `y₀` (`normalizationMap_of_notMem`). Tau Ceti's
+isotropy groups `NodalGluing.AuxiliaryAut.isotropy` take maps on the normalization, and the
+isotropy group of this map does not depend on `y₀` (`isotropy_normalizationMap_eq`). -/
+def normalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    (Σ _ : x.domain.V, OnePoint ℂ) → M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
+  x.domain.normalizationMap x.map y₀
 
 theorem normalizationMap_def (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    x.normalizationMap y₀ = fun z ↦
-      open Classical in
-      if h : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured then
-        x.map ⟨_, h⟩
-      else y₀ :=
+    x.normalizationMap y₀ = x.domain.normalizationMap x.map y₀ :=
   (rfl)
 
 /-- At a point whose class lies in the punctured domain, `normalizationMap y₀` is the map `w` at
@@ -300,7 +293,7 @@ theorem normalizationMap_of_mem (y₀ : M × AddCircle (1 : ℝ) × orderPolytop
     {z : Σ _ : x.domain.V, OnePoint ℂ}
     (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured) :
     x.normalizationMap y₀ z = x.map ⟨_, hz⟩ := by
-  simp [normalizationMap_def, hz]
+  rw [normalizationMap_def, TrajectoryDomain.normalizationMap_of_mem]
 
 /-- At a point whose class is not in the punctured domain, `normalizationMap y₀` is `y₀`. -/
 @[simp]
@@ -308,7 +301,7 @@ theorem normalizationMap_of_notMem (y₀ : M × AddCircle (1 : ℝ) × orderPoly
     {z : Σ _ : x.domain.V, OnePoint ℂ}
     (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∉ x.domain.punctured) :
     x.normalizationMap y₀ z = y₀ := by
-  simp [normalizationMap_def, hz]
+  rw [normalizationMap_def, TrajectoryDomain.normalizationMap_of_notMem _ _ _ hz]
 
 /-- **The isotropy group of a trajectory, on its punctured domain.** An automorphism `e` of the
 domain, fixing `x⁻` and `x⁺`, lies in the isotropy group of `normalizationMap y₀` exactly when it
