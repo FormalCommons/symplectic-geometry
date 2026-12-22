@@ -449,6 +449,28 @@ theorem IsParamChart.snd_fst_apply {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ :=
   fun τ hτ y hy v hv ↦ hP.snd_fst (τ, y, v) ⟨hτ, hy, hv⟩
 
+variable {D} in
+/-- A parametrization of chains through the first `k + 1` boxes (`BoxChainData.IsParamChart`)
+is still one after the entrance radius, the radius and the transition time of a later box
+`j > k` are updated. -/
+theorem IsParamChart.updateBox {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) {j : ℕ} (hkj : k < j) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).IsParamChart Γ k a S G P := by
+  have hr : (D.updateBox j ρ r T).r k = D.r k := D.r_updateBox_of_ne hkj.ne _ _ _
+  exact
+    { isCompact := hP.isCompact
+      pos := hP.pos
+      continuousOn := hr ▸ hP.continuousOn
+      injOn := hr ▸ hP.injOn
+      mem_paramChains := by
+        rw [hr, paramChains_updateBox D _ _ _ hkj]
+        exact hP.mem_paramChains
+      snd_fst := hr ▸ hP.snd_fst
+      image_eq := hr ▸ hP.image_eq
+      eq_zero_iff := hr ▸ hP.eq_zero_iff }
+
 /-- A parametrization `P` of a set `G` of chains by the corner cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) is a
 homeomorphism from `K` onto the closure of `G`. -/
@@ -490,6 +512,28 @@ structure HasChainExitGraphs {X Y : Type*} [TopologicalSpace X] [TopologicalSpac
       ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)
   apply_eq : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
     ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), μ (P (τ, y, v)) = m (τ, y)
+
+variable {D} in
+/-- Exit graphs along a parametrization of chains through the first `k + 1` boxes
+(`BoxChainData.HasChainExitGraphs`) are still exit graphs after the entrance radius, the radius
+and the transition time of a later box `j > k` are updated. -/
+theorem HasChainExitGraphs.updateBox {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {k : ℕ} {a : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {j : ℕ} (hkj : k < j)
+    (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).HasChainExitGraphs k a S P A m μ γ h T₀ := by
+  have hr : (D.updateBox j ρ r T).r k = D.r k := D.r_updateBox_of_ne hkj.ne _ _ _
+  have hρ : (D.updateBox j ρ r T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hkj.ne _ _ _
+  exact
+    { isCompact := hE.isCompact
+      nonneg := hE.nonneg
+      isBoxExitGraphs := hr ▸ hρ ▸ hE.isBoxExitGraphs
+      continuousOn := hE.continuousOn
+      mapsTo := hE.mapsTo
+      read_exit := hr ▸ hE.read_exit
+      apply_eq := hr ▸ hE.apply_eq }
 
 /-- The step through box `k + 1` once the data at the new box are given, in the form of the
 conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ` with the disc of box
@@ -736,11 +780,11 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
         (D.B (k + 1)).stable,
       ∃ P' : (Fin (k + 2) → ℝ) × (Y × V.comap (LinearMap.inl ℝ _ _)) × (D.B (k + 1)).unstable →
         Chains M (k + 2),
-        (D.updateρ₀ (k + 1) ρ₂).IsParamChart
+        (D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))).IsParamChart
           (Function.update Γ (k + 1) (D.succDisc μ Γ' pr)) (k + 1) a' (S ×ˢ closedBall 0 δ₁')
-          ((D.updateρ₀ (k + 1) ρ₂).succChains G
+          ((D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))).succChains G
             (Function.update Γ (k + 1) (D.succDisc μ Γ' pr)) a' δ₁' pr) P' ∧
-        (D.updateρ₀ (k + 1) ρ₂).HasChainExitGraphs
+        (D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))).HasChainExitGraphs
           (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
           (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
           (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
@@ -812,21 +856,35 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     have h0 := mem_closedBall_self (x := (0 : (D.B k).stable)) ((norm_nonneg z).trans hzδ.le)
     exact (D.B k).eq_of_negGradientFlow_read_eq (D.B (k + 1))
       (hread ⟨h0, mem_closedBall_zero_iff.2 hzδ.le⟩) (hread ⟨h0, hνr⟩) hPz' hT hflow
-  have hD : (D.updateρ₀ (k + 1) ρ₂).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateρ₀_self _ _
-  have hDk : (D.updateρ₀ (k + 1) ρ₂).ρ₀ k = D.ρ₀ k := D.ρ₀_updateρ₀_of_ne (by omega) _
+  -- Box `k + 1` gets the entrance radius `ρ₂` and keeps its radius and transition time.
+  set D' := D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))
+  have hD : D'.ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
+  have hr : D'.r (k + 1) = D.r (k + 1) := D.r_updateBox_self _ _ _ _
+  have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
+  have hT : D'.T (k + 1) = D.T (k + 1) := D.T_updateBox_self _ _ _ _
+  have hsd : D'.succDisc μ Γ' pr = D.succDisc μ Γ' pr := by
+    funext x₀ τ p t
+    rw [succDisc_apply, succDisc_apply, hT]
   -- The chains through the first `k + 1` boxes are the same for `D` and `D'`, and for `Γ` and
   -- the updated discs.
   have hPmem : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)),
-      P q ∈ (D.updateρ₀ (k + 1) ρ₂).paramChains
+      P q ∈ D'.paramChains
         (Function.update Γ (k + 1) (D.succDisc μ Γ' pr)) (Icc 0 a) (k + 1) := fun q hq ↦ by
-    rw [paramChains_update_ρ₀ D ρ₂ le_rfl, D.paramChains_update_of_le _ le_rfl]
+    rw [paramChains_updateBox D _ _ _ le_rfl, D.paramChains_update_of_le _ le_rfl]
     exact hP.mem_paramChains q hq
+  -- The radii and the time of the new data, in the hypotheses and the goal.
+  simp only [← hr] at hρ₂ hread' hSs hUu hΓr hh₁ hP'c hP'mem hP'h hP'e ⊢
+  simp only [← hrk] at hPmem hread
+  simp only [← hr, ← hrk] at hσm hinj
+  simp only [← hrk, ← hT] at hνA
   rw [← hD] at hνA hprA hΓr hh₁ hP'e
-  exact (D.updateρ₀ (k + 1) ρ₂).isParamChart_succ_aux ((readsFlow_update_ρ₀ D _ _).2 hΦ) ha'
+  have hP₁ := hP.updateBox (Nat.lt_succ_self k) ρ₂ (D.r (k + 1)) (D.T (k + 1))
+  exact D'.isParamChart_succ_aux (hΦ.updateBox le_rfl _ _) ha'
     haa haT₀ hT₁ haT₁ hδ₁'.1.le (hρ₂.1.le.trans_eq hD.symm) (hD.trans_le (le_min_iff.1 hρ₂.2).2)
-    hread hread' hSs hUu { hP with mem_paramChains := hPmem }
-    { hE with isBoxExitGraphs := hDk ▸ hE.isBoxExitGraphs } hA₁ hmc hm hνA hΓr hprA hh₁
-    (Function.update_self _ _ _) hσm hP'eq hP'c (hinj hP.injOn) hP'mem hP'h hP'e hνz
+    hread hread' hSs hUu { hP₁ with mem_paramChains := hPmem }
+    (hE.updateBox (Nat.lt_succ_self k) _ _ _) hA₁ hmc hm hνA hΓr hprA hh₁
+    ((Function.update_self _ _ _).trans hsd.symm) hσm hP'eq hP'c (hinj hP₁.injOn) hP'mem hP'h hP'e
+    hνz
 
 end BoxChainData
 
