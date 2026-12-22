@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.WeakSolution
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
 
@@ -54,12 +53,9 @@ theorems below, in the namespace `SymplecticGeometry.StableMap`, give `hd` and `
   `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv` it is
   enough that the derivatives of the slices of `f` read in charts are continuous. In the chart of
   `M` at `f (c₀, z₀)` the slice `f (c, ·)` is the second component of `G c ∘ ψ`, with `G c` the
-  graph coordinates in charts, so its derivative is given by the chain rule. Since the thickened
-  space is first countable (`SymplecticGeometry.StableMap.firstCountableTopology_thickened`), it
-  is enough to check the continuity of `(c, w) ↦ fderiv (G c) w` along sequences, where it follows
-  from the convergence in `C¹` of
-  `thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts` and Mathlib's
-  `TendstoUniformlyOn.tendsto_comp`.
+  graph coordinates in charts, so its derivative is given by the chain rule, and
+  `(c, w) ↦ fderiv (G c) w` is continuous by
+  `thickened.continuousAt_fderiv_graphCoordInCharts`.
 * `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`:
   the same for the lift of the normalization of a representative `x₀` of `c₀`, where `ψ` is
   smooth since the chart of `α` has an unfolding at `x₀.b α`
@@ -311,22 +307,12 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
   refine continuousAt_const.clm_comp (ContinuousAt.clm_comp ?_
     (((hψ'1.fderiv_right (m := 0) (by norm_num)).continuousAt).comp
       (f := fun q : thickened Jfam g n β A × E' ↦ q.2) (x := (c₀, u₀)) continuousAt_snd))
-  -- The derivatives of the graph coordinates converge along every sequence `(c k, u k)`.
-  have := firstCountableTopology_thickened (Jfam := Jfam) (g := g) (n := n) (β := β)
-    (Finset.ne_empty_of_mem α.property)
-  rw [ContinuousAt, tendsto_nhds_iff_seq_tendsto]
-  intro x hx
-  obtain ⟨U', hU', hwU', hC1, -, hD⟩ :=
-    thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts hJ hA hτ hR hw hγ hb hu
-      ((continuous_fst.tendsto _).comp hx)
-  have hψx : Filter.Tendsto (fun k ↦ ψ' (x k).2) Filter.atTop (𝓝[U'] (ψ z₀)) := by
-    have h := (hψ'u₀ ▸ hψ'1.continuousAt.tendsto).comp ((continuous_snd.tendsto _).comp hx)
-    exact tendsto_nhdsWithin_iff.2 ⟨h, h.eventually_mem (hU'.mem_nhds hwU')⟩
-  have hlim := hD.tendsto_comp
-    ((hC1.continuousOn_fderiv_of_isOpen hU' le_rfl).continuousWithinAt hwU') hψx
-  dsimp only
-  rw [hψ'u₀]
-  exact hlim
+  -- The derivatives of the graph coordinates in charts are jointly continuous.
+  exact ContinuousAt.comp_of_eq (g := fun p : thickened Jfam g n β A × ℂ ↦ fderiv ℝ (G p.1) p.2)
+    (thickened.continuousAt_fderiv_graphCoordInCharts hJ hA hτ hR hw hγ hb hu)
+    (continuousAt_fst.prodMk (hψ'1.continuousAt.comp
+      (f := fun q : thickened Jfam g n β A × E' ↦ q.2) (x := (c₀, u₀)) continuousAt_snd))
+    (Prod.ext rfl hψ'u₀)
 
 open scoped TauCeti.ComplexManifold in
 /-- **The map read in the chart along a fibre transport has continuous slice derivatives**, for
