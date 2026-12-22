@@ -357,12 +357,8 @@ theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart [IsManifold I
     hσq.continuousAt.preimage_mem_nhds (chart_source_mem_nhds (ModelProd H ℂ) (σ q₁)),
     hc.preimage_mem_nhds hA] with ⟨q, y⟩ hq hqc hqA
   have hslice (v : ℂ) : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (q.1, w)) q.2 v =
-      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) := by
-    have h2 : MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w : ℂ ↦ (q.1, w)) q.2 :=
-      mdifferentiableAt_const.prodMk mdifferentiableAt_id
-    rw [show (fun w ↦ σ (q.1, w)) = σ ∘ fun w ↦ (q.1, w) from rfl,
-      mfderiv_comp q.2 (σ.mdifferentiableAt (by simp) hq) h2]
-    exact congrArg _ (mfderiv_prodMk_right_apply (x := q.1) v)
+      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) :=
+    ((σ.mdifferentiableAt (by simp) hq).mfderiv_apply_zero_mk v).symm
   ext v
   simp only [Function.comp_apply, ContinuousLinearMap.comp_apply, inTangentCoordinates,
     ContinuousLinearMap.inCoordinates, TangentBundle.symmL_model_space,
