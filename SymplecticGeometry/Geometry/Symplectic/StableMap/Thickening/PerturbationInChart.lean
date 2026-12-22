@@ -58,7 +58,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart (α : Datum I
       (σ.source ×ˢ univ ×ˢ (chartAt H y₀).source) :=
   NodalCurveFamily.contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_linearMap hσ
     (L := (α.chart.perturbationForms I M).subtype ∘ₗ α.perturbation)
-    α.perturbation_mem_smoothRelativeForms y₀
+    (fun e ↦ α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property) y₀
 
 end StableMap.Datum
 
