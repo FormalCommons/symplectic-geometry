@@ -96,7 +96,7 @@ theorem eventually_apply_eq_one (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVerte
 to `0` at `τ₀` is `0` on every line near `τ₀`, at every time. -/
 theorem eventually_apply_eq_zero (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex)
     {k : Fin n} (hk : ℓ τ₀ 0 k = 0) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 0 := by
-  have h0 (τ : X) : 0 ≤ ℓ τ 0 k := ((mem_orderPolytope.1 ((ℓ τ).apply_mem_orderPolytope 0)).1 k).1
+  have h0 (τ : X) : 0 ≤ ℓ τ 0 k := ((ℓ τ).apply_mem_Icc 0 k).1
   filter_upwards [hs] with τ hτ s
   have h := startVertex_eq_startVertex_iff.1 hτ k
   rw [(h0 τ).lt_iff_ne', (h0 τ₀).lt_iff_ne', ne_eq, ne_eq, not_iff_not] at h
@@ -111,7 +111,7 @@ theorem tendsto_prod_atTop (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
       (𝓝 (simplexVertex n (ℓ τ₀).endVertex)) := by
   refine tendsto_pi_nhds.2 fun k ↦ ?_
   simp only [simplexVertex_apply, ← (ℓ τ₀).apply_eq_one_iff_le_endVertex_add 0 k]
-  have hk := (mem_orderPolytope.1 ((ℓ τ₀).apply_mem_orderPolytope 0)).1 k
+  have hk := (ℓ τ₀).apply_mem_Icc 0 k
   split_ifs with h
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [(eventually_apply_eq_one he h).prod_inl atTop] with p hp
@@ -125,11 +125,11 @@ theorem tendsto_prod_atTop (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     ((tendsto_simplexFlowCoord_atTop hy₁).comp tendsto_snd)
     (Eventually.of_forall fun p ↦
-      ((mem_orderPolytope.1 ((ℓ p.1).apply_mem_orderPolytope p.2)).1 k).1) ?_
+      ((ℓ p.1).apply_mem_Icc p.2 k).1) ?_
   filter_upwards [hnear.prod_inl atTop] with p hp
   rw [Function.comp_apply, apply_eq_simplexFlow (ℓ p.1) p.2, simplexFlow_apply]
   exact (strictMonoOn_simplexFlowCoord p.2).monotoneOn
-    ((mem_orderPolytope.1 ((ℓ p.1).apply_mem_orderPolytope 0)).1 k) ⟨hy₁.1, hy₁.2.le⟩ hp.le
+    ((ℓ p.1).apply_mem_Icc 0 k) ⟨hy₁.1, hy₁.2.le⟩ hp.le
 
 /-- **Uniform convergence to the start vertex.** If the points at time `0` of a family of flow
 lines depend continuously on the parameter at `τ₀`, and the start vertex is that at `τ₀` near
@@ -141,7 +141,7 @@ theorem tendsto_prod_atBot (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
       (𝓝 (simplexVertex n (ℓ τ₀).startVertex)) := by
   refine tendsto_pi_nhds.2 fun k ↦ ?_
   simp only [simplexVertex_apply, ← (ℓ τ₀).apply_pos_iff_le_startVertex_add 0 k]
-  have hk := (mem_orderPolytope.1 ((ℓ τ₀).apply_mem_orderPolytope 0)).1 k
+  have hk := (ℓ τ₀).apply_mem_Icc 0 k
   split_ifs with h
   swap
   · refine tendsto_const_nhds.congr' ?_
@@ -156,11 +156,11 @@ theorem tendsto_prod_atBot (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
     ((tendsto_simplexFlowCoord_atBot hy₀).comp tendsto_snd) tendsto_const_nhds ?_
     (Eventually.of_forall fun p ↦
-      ((mem_orderPolytope.1 ((ℓ p.1).apply_mem_orderPolytope p.2)).1 k).2)
+      ((ℓ p.1).apply_mem_Icc p.2 k).2)
   filter_upwards [hnear.prod_inl atBot] with p hp
   rw [Function.comp_apply, apply_eq_simplexFlow (ℓ p.1) p.2, simplexFlow_apply]
   exact (strictMonoOn_simplexFlowCoord p.2).monotoneOn ⟨hy₀.1.le, hy₀.2⟩
-    ((mem_orderPolytope.1 ((ℓ p.1).apply_mem_orderPolytope 0)).1 k) hp.le
+    ((ℓ p.1).apply_mem_Icc 0 k) hp.le
 
 /-- `tendsto_prod_atTop` for the lines as curves in the simplex. -/
 theorem tendsto_curve_prod_atTop (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
@@ -195,7 +195,7 @@ theorem hasDerivAt_apply_of_eventually_endVertex_eq {c' : Fin n → ℝ}
     HasDerivAt (fun τ ↦ ℓ τ s) (fun k ↦ deriv (simplexFlowCoord s) (ℓ τ₀ 0 k) * c' k) τ₀ := by
   refine hasDerivAt_pi.2 fun k ↦ ?_
   have hck : HasDerivAt (fun τ ↦ ℓ τ 0 k) (c' k) τ₀ := hasDerivAt_pi.1 hc k
-  have hk := (mem_orderPolytope.1 ((ℓ τ₀).apply_mem_orderPolytope 0)).1 k
+  have hk := (ℓ τ₀).apply_mem_Icc 0 k
   by_cases h : ℓ τ₀ 0 k = 1
   · have hev := eventually_apply_eq_one he h
     rw [hck.eq_zero_of_eventually_const (hev.mono fun _ hτ ↦ hτ 0), mul_zero]
@@ -215,7 +215,7 @@ theorem tendsto_deriv_apply_atTop (hc : DifferentiableAt ℝ (fun τ ↦ ℓ τ 
   refine Tendsto.congr (fun s ↦
     (hasDerivAt_apply_of_eventually_endVertex_eq hc.hasDerivAt he s).deriv.symm) ?_
   refine tendsto_pi_nhds.2 fun k ↦ ?_
-  have hk := (mem_orderPolytope.1 ((ℓ τ₀).apply_mem_orderPolytope 0)).1 k
+  have hk := (ℓ τ₀).apply_mem_Icc 0 k
   by_cases h : ℓ τ₀ 0 k = 1
   · simp [(hasDerivAt_pi.1 hc.hasDerivAt k).eq_zero_of_eventually_const
       ((eventually_apply_eq_one he h).mono fun _ hτ ↦ hτ 0)]
@@ -232,7 +232,7 @@ theorem tendsto_deriv_apply_atBot (hc : DifferentiableAt ℝ (fun τ ↦ ℓ τ 
   refine Tendsto.congr (fun s ↦
     (hasDerivAt_apply_of_eventually_endVertex_eq hc.hasDerivAt he s).deriv.symm) ?_
   refine tendsto_pi_nhds.2 fun k ↦ ?_
-  have hk := (mem_orderPolytope.1 ((ℓ τ₀).apply_mem_orderPolytope 0)).1 k
+  have hk := (ℓ τ₀).apply_mem_Icc 0 k
   have hck := hasDerivAt_pi.1 hc.hasDerivAt k
   by_cases h1 : ℓ τ₀ 0 k = 1
   · simp [hck.eq_zero_of_eventually_const ((eventually_apply_eq_one he h1).mono fun _ hτ ↦ hτ 0)]
@@ -264,10 +264,8 @@ near `τ₀` and `s` large. -/
 theorem eventually_J_eq_vertexJ_prod_atTop (σ : JHSimplex ω n)
     (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
     (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
-    ∀ᶠ p in 𝓝 τ₀ ×ˢ atTop, σ.J ((ℓ p.1).curve p.2) = σ.vertexJ (ℓ τ₀).endVertex := by
-  filter_upwards [(SimplexFlowLine.tendsto_curve_prod_atTop hc he).eventually
-    (σ.eventually_J_eq _)] with p hp
-  rw [hp, vertexJ_def]
+    ∀ᶠ p in 𝓝 τ₀ ×ˢ atTop, σ.J ((ℓ p.1).curve p.2) = σ.vertexJ (ℓ τ₀).endVertex :=
+  σ.eventually_J_eq_vertexJ_of_tendsto (SimplexFlowLine.tendsto_curve_prod_atTop hc he)
 
 /-- For a family of flow lines as in `SimplexFlowLine.tendsto_prod_atBot`, the almost complex
 structure of `σ` at the point at time `s` of the line at `τ` is that of the start vertex, for `τ`
@@ -275,10 +273,8 @@ near `τ₀` and `-s` large. -/
 theorem eventually_J_eq_vertexJ_prod_atBot (σ : JHSimplex ω n)
     (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
     (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
-    ∀ᶠ p in 𝓝 τ₀ ×ˢ atBot, σ.J ((ℓ p.1).curve p.2) = σ.vertexJ (ℓ τ₀).startVertex := by
-  filter_upwards [(SimplexFlowLine.tendsto_curve_prod_atBot hc hs).eventually
-    (σ.eventually_J_eq _)] with p hp
-  rw [hp, vertexJ_def]
+    ∀ᶠ p in 𝓝 τ₀ ×ˢ atBot, σ.J ((ℓ p.1).curve p.2) = σ.vertexJ (ℓ τ₀).startVertex :=
+  σ.eventually_J_eq_vertexJ_of_tendsto (SimplexFlowLine.tendsto_curve_prod_atBot hc hs)
 
 /-- For a family of flow lines as in `SimplexFlowLine.tendsto_prod_atTop`, the Hamiltonian along
 the line at `τ` at `(s, t)` is minus the Hamiltonian of the end vertex at `t`, for `τ` near `τ₀`
@@ -287,11 +283,9 @@ theorem eventually_flowLineHamiltonian_eq_prod_atTop (σ : JHSimplex ω n)
     (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
     (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
     ∀ᶠ p in 𝓝 τ₀ ×ˢ atTop, ∀ t,
-      σ.flowLineHamiltonian (ℓ p.1) (p.2, t) = -σ.vertexH (ℓ τ₀).endVertex t := by
-  filter_upwards [(SimplexFlowLine.tendsto_curve_prod_atTop hc he).eventually
-    (σ.eventually_H_eq _)] with p hp t
-  funext y
-  rw [flowLineHamiltonian_apply, hp, vertexH_def, Pi.neg_apply]
+      σ.flowLineHamiltonian (ℓ p.1) (p.2, t) = -σ.vertexH (ℓ τ₀).endVertex t :=
+  σ.eventually_flowLineHamiltonian_eq_of_tendsto (ℓ := fun p ↦ ℓ p.1) (s := Prod.snd)
+    (SimplexFlowLine.tendsto_curve_prod_atTop hc he)
 
 /-- For a family of flow lines as in `SimplexFlowLine.tendsto_prod_atBot`, the Hamiltonian along
 the line at `τ` at `(s, t)` is minus the Hamiltonian of the start vertex at `t`, for `τ` near
@@ -300,11 +294,9 @@ theorem eventually_flowLineHamiltonian_eq_prod_atBot (σ : JHSimplex ω n)
     (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
     (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
     ∀ᶠ p in 𝓝 τ₀ ×ˢ atBot, ∀ t,
-      σ.flowLineHamiltonian (ℓ p.1) (p.2, t) = -σ.vertexH (ℓ τ₀).startVertex t := by
-  filter_upwards [(SimplexFlowLine.tendsto_curve_prod_atBot hc hs).eventually
-    (σ.eventually_H_eq _)] with p hp t
-  funext y
-  rw [flowLineHamiltonian_apply, hp, vertexH_def, Pi.neg_apply]
+      σ.flowLineHamiltonian (ℓ p.1) (p.2, t) = -σ.vertexH (ℓ τ₀).startVertex t :=
+  σ.eventually_flowLineHamiltonian_eq_of_tendsto (ℓ := fun p ↦ ℓ p.1) (s := Prod.snd)
+    (SimplexFlowLine.tendsto_curve_prod_atBot hc hs)
 
 end Family
 

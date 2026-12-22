@@ -125,6 +125,10 @@ theorem apply_mem_orderPolytope (ℓ : SimplexFlowLine n) (s : ℝ) :
   obtain ⟨x, hx, h⟩ := ℓ.exists_eq_simplexFlow
   exact h s ▸ simplexFlow_mem_orderPolytope s hx
 
+/-- Every coordinate of a point of a flow line lies in `[0, 1]`. -/
+theorem apply_mem_Icc (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : ℓ s k ∈ Icc (0 : ℝ) 1 :=
+  (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k
+
 /-- A flow line is the flow line of its point at time `0`. -/
 theorem apply_eq_simplexFlow (ℓ : SimplexFlowLine n) (s : ℝ) :
     ℓ s = simplexFlow n s (ℓ 0) := by
@@ -261,8 +265,8 @@ theorem through_eq_vadd {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) {
 /-- Along a flow line, a coordinate is positive at one time exactly when it is positive at time
 `0`. -/
 theorem apply_pos_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : 0 < ℓ s k ↔ 0 < ℓ 0 k := by
-  have h0 := ((mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k).1
-  have h0' := ((mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k).1
+  have h0 := (ℓ.apply_mem_Icc s k).1
+  have h0' := (ℓ.apply_mem_Icc 0 k).1
   rw [h0.lt_iff_ne', h0'.lt_iff_ne', ne_eq, ne_eq, ℓ.apply_eq_simplexFlow s,
     simplexFlow_apply_eq_zero_iff s (ℓ.apply_mem_orderPolytope 0)]
 
@@ -354,7 +358,7 @@ theorem tendsto_atBot (ℓ : SimplexFlowLine n) :
   rw [ℓ.coe_eq_simplexFlow]
   simp only [simplexFlow_apply, simplexVertex_apply,
     ← ℓ.apply_pos_iff_le_startVertex_add 0 k]
-  have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k
+  have hk := ℓ.apply_mem_Icc 0 k
   split_ifs with h
   · exact tendsto_simplexFlowCoord_atBot ⟨h, hk.2⟩
   · rw [le_antisymm (not_lt.1 h) hk.1]
@@ -367,7 +371,7 @@ theorem tendsto_atTop (ℓ : SimplexFlowLine n) :
   rw [ℓ.coe_eq_simplexFlow]
   simp only [simplexFlow_apply, simplexVertex_apply,
     ← ℓ.apply_eq_one_iff_le_endVertex_add 0 k]
-  have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k
+  have hk := ℓ.apply_mem_Icc 0 k
   split_ifs with h
   · simp [h]
   · exact tendsto_simplexFlowCoord_atTop ⟨hk.1, lt_of_le_of_ne hk.2 h⟩
@@ -486,7 +490,7 @@ theorem ratio_vadd (a : ℝ) (ℓ : SimplexFlowLine n) : (a +ᵥ ℓ).ratio = �
 strictly increasing. -/
 theorem pi_mul_apply_div_two_mem_Ioo (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fin n}
     (h1 : ℓ s k ≠ 1) : π * ℓ s k / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
-  have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k
+  have hk := ℓ.apply_mem_Icc s k
   exact
     pi_mul_div_two_mem_Ioo_of_mem_Ioo ⟨neg_one_lt_zero.trans_le hk.1, lt_of_le_of_ne hk.2 h1⟩
 
@@ -556,7 +560,7 @@ theorem vadd_left_injective {ℓ : SimplexFlowLine n} (h : ℓ.startVertex ≠ �
   push Not at h
   obtain ⟨k, hk0, hk1⟩ := h (ℓ.apply_mem_orderPolytope 0)
   have hpos := ℓ.tan_pi_mul_apply_div_two_pos
-    (lt_of_le_of_ne ((mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k).1 (Ne.symm hk0))
+    (lt_of_le_of_ne (ℓ.apply_mem_Icc 0 k).1 (Ne.symm hk0))
     hk1
   have := congrArg (fun ℓ' : SimplexFlowLine n ↦ tan (π * ℓ' 0 k / 2)) htt'
   simp only [vadd_apply_zero] at this
@@ -575,8 +579,8 @@ private theorem vadd_eq_of_tan_eq {ℓ₁ ℓ₂ : SimplexFlowLine n}
     t +ᵥ ℓ₁ = ℓ₂ := by
   refine ext_apply_zero (funext fun k ↦ ?_)
   rw [vadd_apply_zero]
-  have hx₁ := ((mem_orderPolytope.1 (ℓ₁.apply_mem_orderPolytope t)).1 k)
-  have hx₂ := ((mem_orderPolytope.1 (ℓ₂.apply_mem_orderPolytope 0)).1 k)
+  have hx₁ := ℓ₁.apply_mem_Icc t k
+  have hx₂ := ℓ₂.apply_mem_Icc 0 k
   by_cases h1 : n ≤ ℓ₁.endVertex + k
   · rw [(ℓ₁.apply_eq_one_iff_le_endVertex_add t k).2 h1,
       (ℓ₂.apply_eq_one_iff_le_endVertex_add 0 k).2 (he ▸ h1)]
@@ -770,7 +774,7 @@ theorem deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) (s : ℝ) :
 /-- The derivative of a coordinate of a flow line is nonpositive. -/
 theorem deriv_apply_nonpos (ℓ : SimplexFlowLine n) (j : Fin n) (s : ℝ) :
     deriv (fun s ↦ ℓ s j) s ≤ 0 := by
-  have hj := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 j
+  obtain ⟨hj₀, hj₁⟩ := ℓ.apply_mem_Icc s j
   rw [ℓ.deriv_apply, neg_mul, neg_nonpos]
   exact mul_nonneg pi_pos.le (sin_nonneg_of_nonneg_of_le_pi (by nlinarith [pi_pos])
     (by nlinarith [pi_pos]))
