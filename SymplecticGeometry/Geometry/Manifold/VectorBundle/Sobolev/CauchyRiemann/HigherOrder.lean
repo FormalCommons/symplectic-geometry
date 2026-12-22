@@ -29,6 +29,8 @@ In the namespace `TauCeti.IsRealCauchyRiemannOperator`:
 * `exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection` (smooth range regularity): for
   `1 < p`, a Sobolev section of order `k + 1` that the realization sends to the Sobolev one-form
   of a smooth form `η` is the Sobolev section of a smooth section `s` with `D s = η`.
+* `sobolevSuccL_congr_of_eq`: equal operators have equal realizations at order `k + 1`, whatever
+  the proofs that they are smooth real Cauchy–Riemann operators.
 
 ## Implementation notes
 
@@ -54,6 +56,9 @@ order `k + 1` of `s` regarded as a section of order one, and
 
 The real vector bundle structure of `V` is the restriction of scalars of its complex one, the
 library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
+
+`sobolevSuccL_congr_of_eq` is Tau Ceti's `TauCeti.IsRealCauchyRiemannOperator.sobolevL_congr_of_eq`
+at order `k + 1`, with the same proof.
 
 ## References
 
@@ -133,5 +138,15 @@ theorem exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection (hp : 1 < 
   refine ⟨s, A.sectionChartData.toOrderOne_injective volume p k ?_, hsη⟩
   rw [hs, SobolevSection.toOrderOne_ofContMDiffSection]
   simp only [ContMDiffSection.coeFn_mk]
+
+/-- Equal operators have equal realizations at order `k + 1`; the proofs that they are smooth real
+Cauchy–Riemann operators do not matter. -/
+theorem sobolevSuccL_congr_of_eq
+    {D' : (Π x : M, V x) → Π x : M, TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] V x}
+    (hD' : IsRealCauchyRiemannOperator F (ofComplexManifold ℂ M) D')
+    (hD's : ContMDiffCovariantDerivativeOn F ∞ D' univ) (h : D' = D) :
+    hD'.sobolevSuccL A hD's μ p k = hD.sobolevSuccL A hDs μ p k := by
+  subst h
+  rfl
 
 end TauCeti.IsRealCauchyRiemannOperator

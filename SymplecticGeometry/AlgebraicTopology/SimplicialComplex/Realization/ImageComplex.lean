@@ -5,10 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 
 /-!
-# The coordinate complex of an abstract simplicial complex
+# The coordinate complex of an abstract simplicial complex and its subcomplexes
 
 For an abstract simplicial complex `K` on `ι`, sending each vertex `v` to the standard basis
 vector `Pi.single v 1` of `ι → ℝ` has an injective linear extension over the realization of `K`:
@@ -18,10 +19,19 @@ vectors is a geometric simplicial complex in `ι → ℝ`, the **coordinate comp
 coordinate vectors of the realization of `K`. It lets statements about the realization, read in
 barycentric coordinates, use the theory of geometric simplicial complexes and their subdivisions.
 
+A precomplex `M` spans a subcomplex of the coordinate complex, the **coordinate subcomplex**
+`AbstractSimplicialComplex.coordSubcomplex K M`, whose simplices come from the faces of `K` that
+are faces of `M`. Its underlying space is the polyhedron of `M` in the realization
+(`AbstractSimplicialComplex.realizationPolyhedron`) read in barycentric coordinates, so a
+subpolyhedron of the realization that a subcomplex spans, such as a closed stratum, becomes a
+geometric complex to which subdivisions of the coordinate complex can be restricted.
+
 ## Main definitions
 
 * `AbstractSimplicialComplex.coordComplex`: the geometric complex in `ι → ℝ` spanned by the
   standard basis vectors of the vertices of the simplices of `K`.
+* `AbstractSimplicialComplex.coordSubcomplex`: the subcomplex of the coordinate complex spanned
+  by the faces of `K` that are faces of a precomplex `M`.
 
 ## Main results
 
@@ -29,6 +39,9 @@ barycentric coordinates, use the theory of geometric simplicial complexes and th
   is the set of barycentric coordinate vectors of the realization.
 * `AbstractSimplicialComplex.finite_faces_coordComplex`: for a finite vertex type it has finitely
   many simplices.
+* `AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff`,
+  `AbstractSimplicialComplex.space_coordSubcomplex`: the underlying space of the coordinate
+  subcomplex spanned by `M` is the set of barycentric coordinate vectors of the polyhedron of `M`.
 
 ## Implementation notes
 
@@ -36,6 +49,13 @@ barycentric coordinates, use the theory of geometric simplicial complexes and th
 `AbstractSimplicialComplex.exists_space_eq_range_coe` constructs, which Tau Ceti states only as an
 existence statement. That the standard basis vectors have an injective linear extension is Tau
 Ceti's `AbstractSimplicialComplex.injective_linearExtension_single`.
+
+`coordSubcomplex` is Mathlib's `Geometry.SimplicialComplex.ofAffineIndependent` applied to the
+image of `K ⊓ M` under `v ↦ Pi.single v 1`; the proof that the standard basis vectors are affinely
+independent follows that of Mathlib's `Geometry.SimplicialComplex.onFinsupp`, with `ι → ℝ` in
+place of `ι →₀ ℝ`. `toPreAbstractSimplicialComplex_coordSubcomplex` states its faces for any
+decidable equality on `ι → ℝ`, as Tau Ceti's
+`AbstractSimplicialComplex.toPreAbstractSimplicialComplex_imageComplex` does for image complexes.
 -/
 
 public section
@@ -86,5 +106,119 @@ theorem vertices_coordComplex :
 theorem finite_faces_coordComplex [Finite ι] : K.coordComplex.faces.Finite := by
   rw [coordComplex_def, finite_faces_imageComplex_iff]
   exact K.toPreAbstractSimplicialComplex.finite_faces
+
+variable {K} in
+/-- The **coordinate subcomplex** of `K` spanned by a precomplex `M`: the simplices of the
+coordinate complex of `K` spanned by the standard basis vectors `Pi.single v 1` of the vertices
+of the faces of `K` that are faces of `M`. Its underlying space is the set of barycentric
+coordinate vectors of the points of the polyhedron of `M` in the realization of `K`
+(`AbstractSimplicialComplex.space_coordSubcomplex`). -/
+def coordSubcomplex (M : PreAbstractSimplicialComplex ι) :
+    Geometry.SimplicialComplex ℝ (ι → ℝ) :=
+  open Classical in
+  Geometry.SimplicialComplex.ofAffineIndependent
+    ((K.toPreAbstractSimplicialComplex ⊓ M).map fun v => Pi.single v (1 : ℝ)) <| by
+      classical
+      refine (Pi.linearIndependent_single_one ι ℝ).affineIndependent.range.mono fun x hx => ?_
+      simp only [mem_iUnion, Finset.mem_coe] at hx
+      obtain ⟨_, ⟨σ, -, rfl⟩, hx⟩ := hx
+      obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hx
+      exact mem_range_self v
+
+variable {K}
+
+open Classical in
+/-- The coordinate subcomplex spanned by `M` is Mathlib's geometric complex of the affinely
+independent precomplex that is the image of `K ⊓ M` under `v ↦ Pi.single v 1`. -/
+theorem coordSubcomplex_def (M : PreAbstractSimplicialComplex ι) (h) :
+    K.coordSubcomplex M = Geometry.SimplicialComplex.ofAffineIndependent
+      ((K.toPreAbstractSimplicialComplex ⊓ M).map fun v => Pi.single v (1 : ℝ)) h :=
+  (rfl)
+
+/-- The faces of the coordinate subcomplex spanned by `M` are the images of the faces of `K ⊓ M`
+under `v ↦ Pi.single v 1`. -/
+theorem toPreAbstractSimplicialComplex_coordSubcomplex [inst : DecidableEq (ι → ℝ)]
+    (M : PreAbstractSimplicialComplex ι) :
+    (K.coordSubcomplex M).toPreAbstractSimplicialComplex =
+      (K.toPreAbstractSimplicialComplex ⊓ M).map fun v => Pi.single v (1 : ℝ) := by
+  obtain rfl : inst = fun a b => Classical.propDecidable (a = b) := Subsingleton.elim _ _
+  rfl
+
+/-- The simplices of the coordinate subcomplex of `K` spanned by `M` are the images of the faces
+of `K` that are faces of `M` under `v ↦ Pi.single v 1`. -/
+@[simp]
+theorem mem_coordSubcomplex_faces {M : PreAbstractSimplicialComplex ι} {t : Finset (ι → ℝ)} :
+    t ∈ (K.coordSubcomplex M).faces ↔
+      ∃ σ ∈ M, σ ∈ K ∧ (fun v => Pi.single v (1 : ℝ)) '' (σ : Set ι) = t := by
+  classical
+  rw [PreAbstractSimplicialComplex.mem_faces, toPreAbstractSimplicialComplex_coordSubcomplex]
+  simp only [PreAbstractSimplicialComplex.mem_map_iff, PreAbstractSimplicialComplex.mem_inf,
+    ← Finset.coe_image, Finset.coe_inj]
+  exact ⟨fun ⟨σ, ⟨hσK, hσ⟩, h⟩ => ⟨σ, hσ, hσK, h⟩, fun ⟨σ, hσ, hσK, h⟩ => ⟨σ, ⟨hσK, hσ⟩, h⟩⟩
+
+/-- The coordinate subcomplex spanned by `M` is a subcomplex of the coordinate complex. -/
+theorem coordSubcomplex_le (M : PreAbstractSimplicialComplex ι) :
+    K.coordSubcomplex M ≤ K.coordComplex := fun _ ht => by
+  obtain ⟨σ, -, hσK, hσt⟩ := mem_coordSubcomplex_faces.mp ht
+  exact mem_coordComplex_faces.mpr ⟨σ, hσK, hσt⟩
+
+/-- The coordinate subcomplex is monotone in the precomplex that spans it. -/
+theorem coordSubcomplex_mono {M M' : PreAbstractSimplicialComplex ι} (h : M ≤ M') :
+    K.coordSubcomplex M ≤ K.coordSubcomplex M' := fun _ ht => by
+  obtain ⟨σ, hσ, hσK, hσt⟩ := mem_coordSubcomplex_faces.mp ht
+  exact mem_coordSubcomplex_faces.mpr ⟨σ, h hσ, hσK, hσt⟩
+
+/-- The coordinate subcomplex spanned by a precomplex containing `K` is the coordinate complex
+of `K`. -/
+theorem coordSubcomplex_eq_coordComplex {M : PreAbstractSimplicialComplex ι}
+    (h : K.toPreAbstractSimplicialComplex ≤ M) : K.coordSubcomplex M = K.coordComplex := by
+  refine le_antisymm (coordSubcomplex_le M) fun t ht => ?_
+  obtain ⟨σ, hσ, hσt⟩ := mem_coordComplex_faces.mp ht
+  exact mem_coordSubcomplex_faces.mpr ⟨σ, h hσ, hσ, hσt⟩
+
+/-- A point of the realization of `K` has its barycentric coordinate vector in the coordinate
+subcomplex spanned by `M` exactly when it lies in the polyhedron of `M`, that is, when its
+support is a face of `M`. -/
+theorem coe_mem_space_coordSubcomplex_iff {M : PreAbstractSimplicialComplex ι}
+    (y : Realization K) :
+    ⇑y.val ∈ (K.coordSubcomplex M).space ↔ y ∈ K.realizationPolyhedron M := by
+  rw [mem_realizationPolyhedron]
+  constructor
+  · intro hy
+    obtain ⟨t, ht, hyt⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hy
+    obtain ⟨σ, hσ, -, hσt⟩ := mem_coordSubcomplex_faces.mp ht
+    rw [← hσt] at hyt
+    -- The coordinates outside `σ` vanish on the convex hull of the basis vectors of `σ`.
+    have hconv : Convex ℝ {g : ι → ℝ | ∀ w ∉ σ, g w = 0} := fun g hg g' hg' a b _ _ _ =>
+      fun w hw => by simp [hg w hw, hg' w hw]
+    have hsupp := convexHull_min (fun g hg => by
+      obtain ⟨v, hv, rfl⟩ := hg
+      exact fun w hw => Pi.single_eq_of_ne (by rintro rfl; exact hw hv) _) hconv hyt
+    refine M.isRelLowerSet_faces.mem_of_le hσ (fun w hw => ?_) (support_nonempty K y)
+    by_contra hwσ
+    exact Finsupp.mem_support_iff.mp hw (hsupp w hwσ)
+  · intro hy
+    classical
+    refine Geometry.SimplicialComplex.mem_space_iff.mpr
+      ⟨y.val.support.image fun v => Pi.single v (1 : ℝ),
+        mem_coordSubcomplex_faces.mpr ⟨_, hy, support_mem K y, Finset.coe_image.symm⟩, ?_⟩
+    have h := mem_image_of_mem (Finsupp.lcoeFun (R := ℝ)) (mem_convexHull_carrier K y)
+    have hf : (⇑(Finsupp.lcoeFun (R := ℝ)) ∘ fun v : ι => Finsupp.single v (1 : ℝ)) =
+        fun v => Pi.single v 1 :=
+      funext fun v => by simp [Finsupp.coe_single]
+    simp only [LinearMap.image_convexHull, carrier_val, Finset.coe_image, ← image_comp, hf] at h
+    simpa using h
+
+/-- The underlying space of the coordinate subcomplex spanned by `M` is the set of barycentric
+coordinate vectors of the points of the polyhedron of `M` in the realization of `K`. -/
+theorem space_coordSubcomplex (M : PreAbstractSimplicialComplex ι) :
+    (K.coordSubcomplex M).space =
+      (fun y : Realization K => (y.val : ι → ℝ)) '' K.realizationPolyhedron M := by
+  ext x
+  refine ⟨fun hx => ?_, fun ⟨y, hy, hyx⟩ => hyx ▸ (coe_mem_space_coordSubcomplex_iff y).mpr hy⟩
+  have hx' := Geometry.SimplicialComplex.space_mono (coordSubcomplex_le M) hx
+  rw [space_coordComplex] at hx'
+  obtain ⟨y, rfl⟩ := hx'
+  exact ⟨y, (coe_mem_space_coordSubcomplex_iff y).mp hx, rfl⟩
 
 end AbstractSimplicialComplex

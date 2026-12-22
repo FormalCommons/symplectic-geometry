@@ -1245,8 +1245,8 @@ differentiated in the base.
    give a thickened map over `B` that restricts to a representative of
    `c`, with `e β = 0` for `β ∈ B \ A`: the thickened equation holds
    since `Datum.pullback` is linear in the vector, and the automorphism
-   group is finite since it is that of the restriction
-   (`endRestrictMulEquiv`). So the range is a neighbourhood of `c₀`, and
+   group is finite since it is trivial, `B` being nonempty
+   (`subsingleton_aut`). So the range is a neighbourhood of `c₀`, and
    it is open. Its class `s c` lies in the zero set, with `s c₀ = d`,
    and `s` is continuous at `c₀` (`thickened.continuousAt_extend`): its
    parameter, vectors and `A`-coordinates are those of `c`, and its
@@ -1503,13 +1503,14 @@ statements take. Nothing is asked of `Jfam` or `P`.
        (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber))
      (hs : Codisjoint (S₀.sobolevL A p 0 hkp).range
        (Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) '' s)))
-     (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y,
-       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y) =
-         η.toFun u₀ ⟨i, y⟩ e) :
+     (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y v,
+       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y ((σ i).val y v) =
+         η.toFun u₀ ⟨i, y⟩ e v) :
      Function.Surjective ((ofDelbarEqZero G h hη).sobolevL A p 0 hkp)`,
      with `hη` the hypothesis of `ofDelbarEqZero` and `S₀` the
      splitting `ofDelbarEqZero G h _` of the zero perturbation
-     `(0 : Perturbation C E J)`, whose hypothesis `hη` the lemma proves:
+     `(0 : Perturbation C E J)`, whose hypothesis `hη` is
+     `Perturbation.contMDiff_zero_toFun_comp` (`Linearization.lean`):
      the operator parts `D i` of the two splittings are the same
      linearized operators, so the range for `η` contains that for the
      zero perturbation and the Sobolev forms of every `K i e`, hence each
