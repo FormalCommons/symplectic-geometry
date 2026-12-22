@@ -111,7 +111,7 @@ theorem exists_isUniformFloerData_J_comp [CompactSpace M] (σ : JHSimplex ω n)
       norm_le_s _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x
       norm_le_t _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x }⟩
 
-/-- **The data of the sphere components over a compact set and a closed ball.** On a compact
+/-- **The data of the sphere components over a set of parameters and a closed ball.** On a compact
 manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that is `C²` on an open
 set `U` of parameters, a set `C ⊆ U` and a radius `S`, there are constants `c` and `B` such that
 the structures `σ.J (φ p)`, the same at every domain point, with the Hamiltonians
@@ -126,9 +126,9 @@ theorem exists_isUniformFloerData_J_comp_closedBall [CompactSpace M] (σ : JHSim
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU hφ he
   exact ⟨c, B, hF.mono hCU (subset_univ _)⟩
 
-/-- **The data of the sphere components over a compact set and a ball about a finite set.** On a
-compact manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that is `C²` on an
-open set `U` of parameters, a set `C ⊆ U` and a finite set `Z` of `ℝ²`, there are a radius
+/-- **The data of the sphere components over a set of parameters and a ball about a finite set.**
+On a compact manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that is `C²`
+on an open set `U` of parameters, a set `C ⊆ U` and a finite set `Z` of `ℝ²`, there are a radius
 `S > 0` with `Z ⊆ ball 0 S` and constants `c` and `B` such that the structures `σ.J (φ p)`, the
 same at every domain point, with the Hamiltonians `K_s = K_t = 0`, satisfy `IsUniformFloerData`
 on `U × ℝ²` over the window `C × closedBall 0 S`. The radius is positive even for `Z = ∅`, so
