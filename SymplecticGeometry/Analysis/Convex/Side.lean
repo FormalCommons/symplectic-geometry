@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Convex.Side
+import Mathlib.Analysis.Convex.Join
 
 /-!
 # Sides of an affine subspace
@@ -17,6 +18,8 @@ Complements to Mathlib's `Mathlib/Analysis/Convex/Side.lean`.
 * `AffineSubspace.sSameSide_or_sOppSide_of_mem_affineSpan_insert`: a point off a nonempty affine
   subspace `A` that lies in the affine span of `A` and a point `a` lies strictly on the side of
   `a` or strictly on the opposite side.
+* `AffineSubspace.sSameSide_of_mem_convexHull_insert`: a point off `s` in the convex hull of a
+  point `a` and a nonempty subset of `s` lies strictly on the side of `a`.
 -/
 
 public section
@@ -38,6 +41,29 @@ theorem sSameSide_or_sOppSide_of_mem_affineSpan_insert {A : AffineSubspace R P} 
   · exact Or.inr (sOppSide_smul_vsub_vadd_left ha hp hp₀ hr)
   · exact (hb (by simpa using hp₀)).elim
   · exact Or.inl (sSameSide_smul_vsub_vadd_left ha hp hp₀ hr)
+
+section Convex
+
+variable {𝕜 E : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [AddCommGroup E]
+  [Module 𝕜 E]
+
+/-- Let `T` be a nonempty subset of an affine subspace `s`. A point `y` of the convex hull of
+`insert a T` that does not lie in `s` lies strictly on the same side of `s` as `a`. -/
+theorem sSameSide_of_mem_convexHull_insert {s : AffineSubspace 𝕜 E} {T : Set E} {a y : E}
+    (hTs : T ⊆ s) (hT : T.Nonempty) (hy : y ∈ convexHull 𝕜 (insert a T)) (hys : y ∉ s) :
+    s.SSameSide y a := by
+  rw [convexHull_insert hT] at hy
+  obtain ⟨b, hb, p, hp, hyseg⟩ := mem_convexJoin.1 hy
+  rw [Set.mem_singleton_iff] at hb
+  subst hb
+  have hps : p ∈ s := convexHull_min hTs s.convex hp
+  rw [segment_symm, segment_eq_image_lineMap] at hyseg
+  obtain ⟨θ, hθ, rfl⟩ := hyseg
+  have ha : b ∉ s := fun ha => hys (AffineMap.lineMap_mem θ hps ha)
+  refine sSameSide_lineMap_left hps ha (hθ.1.lt_of_ne fun h => hys ?_)
+  rwa [← h, AffineMap.lineMap_apply_zero]
+
+end Convex
 
 end AffineSubspace
 
