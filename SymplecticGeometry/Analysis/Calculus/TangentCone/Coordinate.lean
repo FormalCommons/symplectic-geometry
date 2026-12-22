@@ -25,13 +25,17 @@ positive tangent cone of `s` at `0` lies in `K`, so has dimension at most `card 
 tangent cone of `s` at `0` (`Submodule.coe_subset_posTangentConeAt`). So if `s` lies between `K` and
 the quadrant `{z | ∀ i ∈ T, 0 ≤ z i}`, the largest linear subspace of its cone at `0` has
 dimension `card ι - #T`. A linear map that carries such cones into each other compares these
-numbers, which is how the number of corner coordinates of a local model is shown not to depend on
-the coordinates.
+numbers (`card_le_of_mapsTo_posTangentConeAt`), which is how the number of corner coordinates of a
+local model is shown not to depend on the coordinates.
 
 The argument follows Tau Ceti's `ModelWithCorners.depthAt_eq_natCard_of_range_eq`
 (`TauCeti/Geometry/Manifold/Corners/Depth.lean`), which computes the same number for the range
 of a model with corners on `EuclideanSpace ℝ ι`: Fermat's rule
 (`IsLocalMinOn.hasFDerivWithinAt_nonneg`) bounds the cone, and segments inside the set fill it.
+The comparison `card_le_of_mapsTo_posTangentConeAt` adapts Tau Ceti's
+`ModelWithCorners.finrank_sub_depthAt_le_of_mapsTo` from the same file, with the same steps: it
+takes a subspace of the largest dimension in the first cone, maps it by the injective map into the
+second cone, and bounds the dimension of the image there.
 
 ## References
 
@@ -88,3 +92,20 @@ theorem exists_subset_posTangentConeAt_finrank_eq [Fintype ι]
     Submodule.coe_subset_posTangentConeAt fun z hz ↦
       hs z fun i hi ↦ LinearMap.mem_ker_funLeft.1 hz ⟨i, hi⟩, ?_⟩
   rw [LinearMap.finrank_ker_funLeft_of_injective Subtype.val_injective, Fintype.card_coe]
+
+/-- Let `s` contain every vector whose coordinates in `T` vanish, and let the coordinates in `T'`
+be nonnegative on `s'`. If an injective linear map carries the positive tangent cone of `s` at `0`
+into that of `s'`, then `#T' ≤ #T`. -/
+theorem card_le_of_mapsTo_posTangentConeAt [Finite ι] {s' : Set (ι → ℝ)} {T' : Finset ι}
+    (hs : ∀ z : ι → ℝ, (∀ i ∈ T, z i = 0) → z ∈ s) (hs' : ∀ z ∈ s', ∀ i ∈ T', 0 ≤ z i)
+    {L : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)} (hL : Function.Injective L)
+    (h : MapsTo L (posTangentConeAt s 0) (posTangentConeAt s' 0)) : T'.card ≤ T.card := by
+  have := Fintype.ofFinite ι
+  obtain ⟨V, hV, hVd⟩ := exists_subset_posTangentConeAt_finrank_eq hs
+  have hW := finrank_le_of_subset_posTangentConeAt hs' (V := V.map L) <| by
+    rintro _ ⟨v, hv, rfl⟩
+    exact h (hV hv)
+  rw [← (Submodule.equivMapOfInjective L hL V).finrank_eq, hVd] at hW
+  have := T.card_le_univ
+  have := T'.card_le_univ
+  omega

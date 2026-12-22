@@ -32,6 +32,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `ContinuousMap.subtypeVal`.
 * `ContinuousMap.subtypeVal_apply_coe`: `ContinuousMap.subtypeVal s` sends `x` to `x.val`, also
   when `s` is the coercion of an open set.
+* `ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset`: for `y ∈ s`,
+  `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to `(a, y)`.
 
 ## Implementation notes
 
@@ -102,6 +104,13 @@ theorem mk_val_eq_subtypeVal {s : Set α} (h : Continuous (Subtype.val : s → �
 theorem subtypeVal_apply_coe {s : Set α} (x : s) :
     DFunLike.coe (F := no_index _) (α := no_index _) (β := no_index _) (subtypeVal s) x = x.val :=
   (rfl)
+
+/-- For `y : s`, the map `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to
+`(a, y)`. -/
+theorem preimage_id_prodMap_subtypeVal_singleton_subset {γ : Type*} [TopologicalSpace γ]
+    (s : Set α) (a : γ) (y : s) :
+    ⇑((ContinuousMap.id γ).prodMap (subtypeVal s)) ⁻¹' {(a, (y : α))} ⊆ {(a, y)} := by
+  simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff]
 
 section Opens
 
