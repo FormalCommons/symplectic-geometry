@@ -61,11 +61,10 @@ trajectories alike.
 
 The proof of `PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`
 adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
-fixing `0` and `∞`, and that of
-`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two` adapts Tau
-Ceti's private `TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
-`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup`, to a map that is
-not constant on the component. The proof of
+fixing `0` and `∞`, and
+`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two` follows from
+it by `TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_setOf_ofComponent_mem`. The
+proof of
 `PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent` is the step of Tau
 Ceti's `TauCeti.IsPrestableMap.finite_isotropy_iff` for a component on which the map is not
 constant.
@@ -292,9 +291,8 @@ theorem infinite_isotropy_of_encard_specialPoints_le_two {v : x.domain.V}
     (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard ≤ 2) :
     Infinite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :=
-  @Infinite.of_injective _ _ (h.infinite_setOf_ofComponent_mem_isotropy y₀ hs).to_subtype
-    (fun φ ↦ ⟨_, φ.property⟩) fun _ _ he ↦
-    Subtype.ext (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj he)))
+  NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_setOf_ofComponent_mem
+    (h.infinite_setOf_ofComponent_mem_isotropy y₀ hs)
 
 end IsTrivialComponent
 
