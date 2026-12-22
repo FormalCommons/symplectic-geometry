@@ -25,6 +25,10 @@ component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_r
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
+Flag-pair data can be carried along bijections `e i : X i ≃ Y i` of the components, keeping the
+components and the flag pairs and moving each flag point by `e i`
+(`TauCeti.NodalGluing.FlagPairData.mapComponents`, with its flag points
+`TauCeti.NodalGluing.FlagPairData.flagPoint_mapComponents`).
 Flag-pair data is determined by its flag points (`TauCeti.NodalGluing.FlagPairData.ext`) and a
 marking by its marks (`TauCeti.NodalGluing.Marking.ext`); relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
@@ -90,6 +94,61 @@ theorem FlagPairData.ext {d' : FlagPairData ι Flag X} (h : ∀ p, flagPoint d p
   congr
   · exact funext fun f ↦ eq_of_heq (h₁' f)
   · exact funext fun f ↦ eq_of_heq (h₂' f)
+
+namespace FlagPairData
+
+variable {Y : ι → Type*}
+
+/-- **Flag-pair data carried along bijections of the components.** The flag-pair data on the
+components `Y i` with the same flag pairs and the same components as `d`, whose flag points are
+the images under `e i : X i ≃ Y i` of those of `d`. -/
+def mapComponents (d : FlagPairData ι Flag X) (e : ∀ i, X i ≃ Y i) : FlagPairData ι Flag Y where
+  fst := d.fst
+  snd := d.snd
+  fstPt f := e _ (d.fstPt f)
+  sndPt f := e _ (d.sndPt f)
+  flagPointOf_injective' := by
+    have h (p : Flag × Bool) : flagPointOf d.fst d.snd (fun f ↦ e _ (d.fstPt f))
+        (fun f ↦ e _ (d.sndPt f)) p = Equiv.sigmaCongrRight e (flagPoint d p) := by
+      obtain ⟨f, _ | _⟩ := p <;> simp [fstPoint_def, sndPoint_def]
+    intro p q hpq
+    rw [h, h] at hpq
+    exact flagPoint_injective d ((Equiv.sigmaCongrRight e).injective hpq)
+
+variable (d : FlagPairData ι Flag X) (e : ∀ i, X i ≃ Y i)
+
+/-- Carrying flag-pair data along bijections of the components keeps the first components. -/
+@[simp]
+theorem fst_mapComponents : (d.mapComponents e).fst = d.fst :=
+  (rfl)
+
+/-- Carrying flag-pair data along bijections of the components keeps the second components. -/
+@[simp]
+theorem snd_mapComponents : (d.mapComponents e).snd = d.snd :=
+  (rfl)
+
+/-- The first point of a flag pair of the carried data is the image of its first point. -/
+@[simp]
+theorem fstPoint_mapComponents (f : Flag) :
+    fstPoint (d.mapComponents e) f = ⟨d.fst f, e _ (d.fstPt f)⟩ :=
+  -- `fstPoint` is not exposed; once unfolded, both sides agree by the definition above.
+  fstPoint_def _ f
+
+/-- The second point of a flag pair of the carried data is the image of its second point. -/
+@[simp]
+theorem sndPoint_mapComponents (f : Flag) :
+    sndPoint (d.mapComponents e) f = ⟨d.snd f, e _ (d.sndPt f)⟩ :=
+  sndPoint_def _ f
+
+/-- The flag point of a branch of the carried data is the image of its flag point in `d`. -/
+@[simp]
+theorem flagPoint_mapComponents (p : Flag × Bool) :
+    flagPoint (d.mapComponents e) p = ⟨(flagPoint d p).1, e _ (flagPoint d p).2⟩ := by
+  obtain ⟨f, _ | _⟩ := p
+  · rw [flagPoint_false, flagPoint_false, fstPoint_mapComponents, fstPoint_def]
+  · rw [flagPoint_true, flagPoint_true, sndPoint_mapComponents, sndPoint_def]
+
+end FlagPairData
 
 /-- When the flag pairs are finitely many and the components are T1 spaces without isolated
 points, the points of the normalization that are not flag points are dense. -/
