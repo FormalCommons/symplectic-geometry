@@ -94,6 +94,7 @@ place of two and continuity in place of smoothness.
   `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`: the same
   for a time `t ≤ 0`, with no condition on orbits, and
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
+  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: the same for
   the exit and the entrance of one piece.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg`,
@@ -457,6 +458,27 @@ theorem mk_negGradientFlow_snd_mem_segmentPieces_add (hΦ : D.ReadsFlow) {j : �
   rw [← D.readsFlow_def.1 hΦ j _ _ hs hseg₀, ← D.readsFlow_def.1 hΦ j _ _ hst (hseg w hw rfl),
     add_comm s t, Flow.map_add]
 
+/-- **Moving the exit of a piece back along its orbit.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s` along the entrance
+disc `γ'`, with any exit set. If `t ≤ 0` and `s + t ≥ 0`, then the entrance point of `q` followed
+by the image of its exit point under the flow for the time `t` is a piece of box `j` of box time
+`s + t`, along the same disc, with free exit. Unlike
+`BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`, no condition on orbits is needed:
+the new box time is shorter than the old one. -/
+theorem mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {s t : ℝ} (ht : t ≤ 0) (hst : 0 ≤ s + t) {q : M × M}
+    (hq : q ∈ D.segmentPieces j γ' X s) :
+    (q.1, negGradientFlow g hf t q.2) ∈ D.segmentPieces j γ' univ (s + t) := by
+  have hs : 0 ≤ s := by linarith
+  obtain ⟨w, hw, hseg, -, rfl⟩ := D.mem_segmentPieces.1 hq
+  have hseg' : ∀ u ∈ Icc 0 (s + t),
+      D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
+    fun u hu ↦ hseg u ⟨hu.1, by linarith [hu.2]⟩
+  refine D.mem_segmentPieces.2 ⟨w, hw, hseg', mem_univ _, ?_⟩
+  rw [← D.readsFlow_def.1 hΦ j _ _ hs hseg, ← D.readsFlow_def.1 hΦ j _ _ hst hseg',
+    ← Flow.map_add, add_comm t]
+
 /-- **Moving the entrance of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
 (`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0`, with any exit
 set. If `s - t ≥ 0` and the image of the entrance point `q.1` under the flow for the time `t` is
@@ -535,17 +557,10 @@ theorem snoc_negGradientFlow_snd_mem_paramChains_of_nonpos (hΦ : D.ReadsFlow) {
     rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
     ring
   have hst : 0 ≤ -Real.log b + t := hlog ▸ neg_nonneg.2 (Real.log_nonpos hbt.le hbt₁)
-  have hs : 0 ≤ -Real.log b := by linarith
   rw [D.boxPieces_of_pos hb] at hq
   refine D.mem_pieceChains_snoc.2 ⟨hx, hbtI, ?_, hfst⟩
   rw [D.boxPieces_of_pos hbt, hΓ, hlog]
-  obtain ⟨w, hw, hseg, -, rfl⟩ := D.mem_segmentPieces.1 hq
-  have hseg' : ∀ u ∈ Icc 0 (-Real.log b + t),
-      D.Φ k u (Γ k x₀ τ p b w, w) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) :=
-    fun u hu ↦ hseg u ⟨hu.1, by linarith [hu.2]⟩
-  refine D.mem_segmentPieces.2 ⟨w, hw, hseg', mem_univ _, ?_⟩
-  rw [← D.readsFlow_def.1 hΦ k _ _ hs hseg, ← D.readsFlow_def.1 hΦ k _ _ hst hseg',
-    ← Flow.map_add, add_comm t]
+  exact D.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos hΦ ht hst hq
 
 /-- **Moving the passage between two boxes along its orbit.** Let each `Φ j` read the flow in box
 `j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc (snoc τ a) b, snoc (snoc p q₁) q₂)` be a chain
@@ -786,14 +801,11 @@ private theorem HasChainExitGraphs.update_negGradientFlow_eq_of_read_eq (hΦ : D
       Fin.snoc (Fin.init x.2.2) (x.2.2 (Fin.last k))) ∈ D.paramChains Γ (Icc 0 a) (k + 1) := by
     rw [Fin.snoc_init_self, Fin.snoc_init_self, ← hx₂]
     exact hP.mem_paramChains (τ, y, v) ⟨hτI, hy, hv⟩
-  have hupd₁ (c : ℝ) : Fin.snoc (Fin.init τ) c = Function.update τ (Fin.last k) c :=
-    funext fun i ↦ Fin.lastCases (by simp) (fun i ↦ by simp [Fin.init]) i
-  have hupd₂ (c : M × M) :
-      Fin.snoc (Fin.init x.2.2) c = Function.update x.2.2 (Fin.last k) c :=
-    funext fun i ↦ Fin.lastCases (by simp) (fun i ↦ by simp [Fin.init]) i
   have hmove := D.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos hΦ hx hb ht (hta.trans ha₁)
     ⟨hbt.le, hta⟩ (hΓ _ _ _ _ _)
-  rw [hupd₁, hupd₂] at hmove
+  rw [← Fin.update_snoc_last (p := Fin.init τ) (x := τ (Fin.last k)),
+    ← Fin.update_snoc_last (p := Fin.init x.2.2) (x := x.2.2 (Fin.last k)), Fin.snoc_init_self,
+    Fin.snoc_init_self] at hmove
   refine D.eq_of_mem_paramChains_of_chainEnd_eq hΦ (Icc_subset_Icc_right ha₁) hmove
     (hP.mem_paramChains _ ⟨hτ''I, hy, hv''⟩) (hP.snd_fst_apply _ hτ''I y hy v'' hv'').symm ?_
     fun j hj ↦ absurd hj (hτ'' j trivial).1.ne'
