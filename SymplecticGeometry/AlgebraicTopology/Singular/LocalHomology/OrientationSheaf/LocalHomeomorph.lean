@@ -341,13 +341,12 @@ theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E))) := by
   have := ChartedSpace.locallyCompactSpace E N
   have := ChartedSpace.locallyCompactSpace E X
-  -- the goal is well typed only up to unfolding the inverse of `sheafEquivKSheaf`, so the steps
-  -- are chained by hand
-  refine (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc
-    (X := TopCat.of X) (f := TopCat.ofHom j) hj.injective
-    (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)
-    (TauCeti.orientationKSheafPullbackIso (M := X) (N := N) (ModuleCat.of k k) E
-      (j := j) hj).hom V L hL _).trans ?_
+  -- the statement has no `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` before the
+  -- component on `L`, the lemma below has one: it is put in first
+  rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) X E) ((Opens.map (TopCat.ofHom j)).obj V)
+      ((TauCeti.orientationKSheaf (ModuleCat.of k k) X E).obj.kRestrict _ L hL), Category.assoc,
+    TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc]
   refine (whisker_eq _ (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
     (M := X) (N := N) (ModuleCat.of k k) E (j := j) hj (Opposite.op L))).trans ?_
   -- both sides are `eqToHom`s between the same objects, up to `TopCat.KSheaf.pullback_obj_obj`

@@ -75,8 +75,15 @@ The construction has two steps.
   `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
-  (`NegGradientBoxChart.readStable_read`) and is continuous on the source of the chart
-  (`NegGradientBoxChart.continuousOn_readStable`).
+  (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
+  (`NegGradientBoxChart.readStable_self`), and is continuous on the source of the chart
+  (`NegGradientBoxChart.continuousOn_readStable`); a point of the source whose chart value lies
+  in the range of `P` is read as its stable coordinate paired with `0`
+  (`NegGradientBoxChart.read_readStable_zero`).
+* `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
+  forward orbit that converges to the critical point eventually lies in the source of the chart,
+  in the stable set read as the range of `P`, and in the open box of every radius, where the
+  chart reads it as `(readStable (φ t x), 0)`.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -572,12 +579,69 @@ theorem readStable_read
   rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, read_def, B.q.right_inv hy]
   exact Subtype.ext (B.P_addL y)
 
+/-- The critical point has stable coordinate `0` in a box chart. -/
+@[simp]
+theorem readStable_self : B.readStable c = 0 := by
+  ext
+  simp [B.apply_self]
+
+/-- A point `x` of the source of a box chart whose chart value lies in the range of `P` is the
+point that the chart reads as its stable coordinate paired with `0`. -/
+theorem read_readStable_zero {x : M} (hx : x ∈ B.q.source) (hP : B.q x ∈ range B.P) :
+    B.read (B.readStable x, 0) = x := by
+  have hPx : B.P (B.q x) = B.q x :=
+    (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap B.isIdempotentElem_P)).1 hP
+  rw [read_eq_symm_add, stableEquivRange_readStable, map_zero, ZeroMemClass.coe_zero, add_zero]
+  simp only [hPx, B.q.left_inv hx]
+
 /-- The stable coordinate of a box chart is continuous on the source of the chart `B.q`. -/
 theorem continuousOn_readStable :
     ContinuousOn B.readStable B.q.source :=
   (B.stableEquivRange.symm.continuous.comp (B.P.continuous.subtype_mk
     fun _ ↦ LinearMap.mem_range_self _ _)).comp_continuousOn
     B.q.continuousOn
+
+/-- **An orbit converging to the critical point eventually reads in every open box.** Let the
+forward orbit of `x` under the negative gradient flow `φ` converge to the critical point `c` of
+the box chart `B`, and let `ρ > 0` be a radius such that every point of the closed ball of radius
+`ρ` whose image under the inverse of the chart lies in the stable set of `c` is in the range of
+`P`. Then for every `δ > 0`, from some time on, the point `φ t x` lies in the source of the chart,
+its chart value has norm less than `min δ ρ` and lies in the range of `P`, its stable coordinate
+`B.readStable (φ t x)` has norm less than `δ`, and it is the point that `B` reads as
+`(B.readStable (φ t x), 0)`. -/
+theorem eventually_negGradientFlow_mem_box_of_tendsto
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {ρ : ℝ} (hρ : 0 < ρ)
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c → w ∈ range B.P)
+    {x : M} (hx : Tendsto (fun t ↦ negGradientFlow g hf t x) atTop (𝓝 c)) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ t in atTop, negGradientFlow g hf t x ∈ B.q.source ∧
+      ‖B.q (negGradientFlow g hf t x)‖ < min δ ρ ∧ B.q (negGradientFlow g hf t x) ∈ range B.P ∧
+      ‖B.readStable (negGradientFlow g hf t x)‖ < δ ∧
+      B.read (B.readStable (negGradientFlow g hf t x), 0) = negGradientFlow g hf t x := by
+  set φ := negGradientFlow g hf
+  have hsrc : ∀ᶠ t in atTop, φ t x ∈ B.q.source :=
+    hx (B.q.open_source.mem_nhds B.mem_source)
+  -- The chart value of the orbit tends to `B.q c = 0`, and its stable coordinate to `0`.
+  have hq : Tendsto (fun t ↦ B.q (φ t x)) atTop (𝓝 0) := by
+    rw [← B.apply_self]
+    exact ((B.q.continuousAt B.mem_source).tendsto).comp hx
+  have hball : ∀ᶠ t in atTop, ‖B.q (φ t x)‖ < min δ ρ :=
+    (by simpa using hq.norm : Tendsto (fun t ↦ ‖B.q (φ t x)‖) atTop (𝓝 0)).eventually_lt_const
+      (lt_min hδ hρ)
+  have hrs : Tendsto (fun t ↦ B.readStable (φ t x)) atTop (𝓝 0) := by
+    rw [← B.readStable_self]
+    exact ((B.continuousOn_readStable.continuousAt
+      (B.q.open_source.mem_nhds B.mem_source)).tendsto).comp hx
+  have hbox : ∀ᶠ t in atTop, ‖B.readStable (φ t x)‖ < δ :=
+    (by simpa using hrs.norm :
+      Tendsto (fun t ↦ ‖B.readStable (φ t x)‖) atTop (𝓝 0)).eventually_lt_const hδ
+  filter_upwards [hsrc, hball, hbox] with t hts htb hte
+  have hP : B.q (φ t x) ∈ range B.P := by
+    refine hS _ (mem_closedBall_zero_iff.2 (htb.le.trans (min_le_right _ _))) ?_
+    rw [B.q.left_inv hts]
+    exact (Flow.apply_mem_stableSet_iff φ t).2 (Flow.mem_stableSet.2 hx)
+  exact ⟨hts, htb, hP, hte, B.read_readStable_zero hts hP⟩
 
 end NegGradientBoxChart
 

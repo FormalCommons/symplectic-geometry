@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
@@ -413,8 +413,8 @@ point**: for a point `z₀` of the normalization of the curve over `b`, not a fl
 differential at `z` of `z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')`, read in the
 tangent coordinates of the normalization at `z₀` and of the smooth locus at the image of `z₀` for
 `y₀` (`inTangentCoordinates`), is smooth in `(y, z)` at `(y₀, z₀)`. This follows from the joint
-smoothness `Unfolding.contMDiffOn_normalizationLift_iso` by `ContMDiffAt.mfderiv`, with the pair
-`(y, z)` as parameter. -/
+smoothness `Unfolding.contMDiffAt_normalizationLift_iso` by `ContMDiffAt.mfderiv_right`, for the
+family of maps of `z'` with the marks `y` as parameter. -/
 theorem contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Unfolding b)
     {z₀ : Σ i, (c.fibre b).X i} (hz : z₀ ∉ flagPointSet (c.fibre b).data) (y₀ : w.U) :
     ContMDiffAt ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
@@ -425,11 +425,9 @@ theorem contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso (w :
         (fun p ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
           (fun z' ↦ c.normalizationLift (w.base p.1) ((w.iso p.1).toIso z')) p.2) (y₀, z₀))
       (y₀, z₀) :=
-  ContMDiffAt.mfderiv (m := ∞) (n := ∞)
-    (fun (p : w.U × (Σ i, (c.fibre b).X i)) (z' : Σ i, (c.fibre b).X i) ↦
-      c.normalizationLift (w.base p.1) ((w.iso p.1).toIso z')) Prod.snd
-    ((w.contMDiffAt_normalizationLift_iso hz y₀).comp ((y₀, z₀), z₀)
-      (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)) contMDiffAt_snd (by simp)
+  ContMDiffAt.mfderiv_right (m := ∞) (n := ∞)
+    (f := fun y (z' : Σ i, (c.fibre b).X i) ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z'))
+    (w.contMDiffAt_normalizationLift_iso hz y₀) (by simp)
 
 /-- **The differential of the lift along an unfolding depends smoothly on the marks**: for a
 point `z` of the normalization of the curve over `b`, not a flag point, the differential at `z`

@@ -61,7 +61,7 @@ theorem strictAnti_flow_of_isRegularValue (ha : IsRegularValue 𝓘(ℝ, E) 𝓘
   obtain ⟨t, ht⟩ := hx
   refine hX.strictAnti_flow_of_mfderiv_ne_zero ?_
   have h := hX.mfderiv_flow_ne_zero (ha.mfderiv_ne_zero ht) (-t)
-  rwa [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at h
+  rwa [Flow.map_neg_apply_map] at h
 
 /-- An orbit meets a regular level at most once. -/
 theorem subsingleton_setOfPred_apply_flow_eq (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (x : M) :
