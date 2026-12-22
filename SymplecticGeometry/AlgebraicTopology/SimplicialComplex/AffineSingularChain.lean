@@ -75,7 +75,8 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
   affine singular simplex of `c.face j`.
 * `TauCeti.affineSingularChainMap`: the chain map from ordered simplicial chains to singular
   chains of the realization, with its value on a multiple of a single cell
-  (`TauCeti.affineSingularChainMap_f_single`).
+  (`TauCeti.affineSingularChainMap_f_single`). Its target is the chain complex of the singular
+  simplicial set of `|K|`, which is `singularChains` by `TauCeti.singularChains_obj`.
 * `AbstractSimplicialComplex.RealizationCell.affineSingularSimplexOn`: the affine singular simplex
   of a cell in a subspace `S` of `|K|` that contains its closed simplex, with its face formula
   `AbstractSimplicialComplex.RealizationCell.δ_affineSingularSimplexOn` and its images under the
@@ -240,6 +241,14 @@ theorem d_comp_affineSingularChainLinearMap (n : ℕ) :
     map_smul]
   rw [← ModuleCat.comp_apply, SSet.ιChainComplex_d]
   simp [← Int.cast_smul_eq_zsmul R]
+
+/-- The singular chain complex `singularChains R` of a space `X` is the chain complex of its
+singular simplicial set, with coefficients in `R`: the form in which `affineSingularChainMap`
+below states its target. The two agree only after unfolding `singularChainComplexFunctor`, so a
+composite that passes from one form to the other goes through `eqToHom` of this equality. -/
+theorem singularChains_obj (X : TopCat.{u}) :
+    (singularChains R).obj X = (TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R) :=
+  (rfl)
 
 /-- The **affine singular chain map** of `K` with coefficients in `R`: the chain map from the
 ordered simplicial chains of `K` to the singular chains of its realization `|K|` that sends an

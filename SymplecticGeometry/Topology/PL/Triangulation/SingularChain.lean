@@ -56,11 +56,17 @@ singular chains of `M` that sends an ordered cell to its affine singular simplex
 realization of `s.K`, carried to `M` by the triangulation homeomorphism. -/
 def singularChainMap :
     orderedSimplicialChainComplex s.K R ⟶ (singularChains R).obj (TopCat.of M) :=
-  affineSingularChainMap s.K R ≫ (singularChains R).map (TopCat.ofHom s.e.toContinuousMap)
+  -- The identity `eqToHom` of `TauCeti.singularChains_obj` passes from the form of the target of
+  -- `TauCeti.affineSingularChainMap` to that of the source of the map of singular chains, so that
+  -- both sides of each composite in the lemmas below have the same form and `Category.assoc`
+  -- and `@[reassoc]` apply there.
+  affineSingularChainMap s.K R ≫ eqToHom (singularChains_obj R _).symm ≫
+    (singularChains R).map (TopCat.ofHom s.e.toContinuousMap)
 
 theorem singularChainMap_def :
-    s.singularChainMap R =
-      affineSingularChainMap s.K R ≫ (singularChains R).map (TopCat.ofHom s.e.toContinuousMap) :=
+    s.singularChainMap R = affineSingularChainMap s.K R ≫
+      eqToHom (singularChains_obj R _).symm ≫
+        (singularChains R).map (TopCat.ofHom s.e.toContinuousMap) :=
   (rfl)
 
 /-- In degree `n` the singular chain map is the affine singular chain map followed by the map of
@@ -68,48 +74,29 @@ singular chains of the triangulation homeomorphism. -/
 theorem singularChainMap_f (n : ℕ) :
     (s.singularChainMap R).f n =
       (affineSingularChainMap s.K R).f n ≫
-        ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n := by
-  -- `rw [HomologicalComplex.comp_f]` fails: the target of `affineSingularChainMap` is
-  -- `singularChains` only after unfolding.
-  exact HomologicalComplex.comp_f _ _ n
+        eqToHom (congrArg (·.X n) (singularChains_obj R _).symm) ≫
+          ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n := by
+  rw [singularChainMap_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    HomologicalComplex.eqToHom_f]
 
 /-- Read on ordered `n`-chains, through the identification
 `TauCeti.orderedSimplicialChainComplex_X`, the singular chain map in degree `n` is the linear map
 `TauCeti.affineSingularChainLinearMap` followed by the map of singular chains of the
 triangulation homeomorphism. -/
-@[simp]
+@[reassoc (attr := simp)]
 theorem eqToHom_comp_singularChainMap_f (n : ℕ) :
     eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (s.singularChainMap R).f n =
       ModuleCat.ofHom (affineSingularChainLinearMap s.K R n) ≫
-        ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n := by
-  -- `rw [eqToHom_comp_affineSingularChainMap_f_assoc]` fails here: the target of
-  -- `affineSingularChainMap` is `singularChains` only after unfolding, so the lemma is applied
-  -- with `exact`.
-  rw [singularChainMap_f]
-  exact eqToHom_comp_affineSingularChainMap_f_assoc ..
+        eqToHom (congrArg (·.X n) (singularChains_obj R _).symm) ≫
+          ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n := by
+  rw [singularChainMap_f, eqToHom_comp_affineSingularChainMap_f_assoc]
 
-/-- The form of `eqToHom_comp_singularChainMap_f` followed by a morphism `h`.
-
-It is stated by hand: `@[reassoc]` would leave its right side as `(_ ≫ _) ≫ h`, since the target
-of `ModuleCat.ofHom (affineSingularChainLinearMap s.K R n)` and the source of the map of singular
-chains agree only after unfolding `singularChainComplexFunctor`, so `Category.assoc` does not
-apply there. -/
-@[simp]
-theorem eqToHom_comp_singularChainMap_f_assoc (n : ℕ) {N : ModuleCat.{u} R}
-    (h : ((singularChains R).obj (TopCat.of M)).X n ⟶ N) :
-    eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (s.singularChainMap R).f n ≫ h =
-      ModuleCat.ofHom (affineSingularChainLinearMap s.K R n) ≫
-        ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n ≫ h := by
-  rw [← Category.assoc, eqToHom_comp_singularChainMap_f]
-  -- `rw [Category.assoc]` fails for the reason above; the two sides agree by `Category.assoc`
-  -- up to unfolding.
-  exact Category.assoc _ _ _
-
--- `simp` uses the lemma above on a longer composite.
+-- `simp` uses the `_assoc` form of the lemma above on a longer composite.
 example {n : ℕ} {N : ModuleCat.{u} R} (g : ((singularChains R).obj (TopCat.of M)).X n ⟶ N) :
     eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (s.singularChainMap R).f n ≫ g =
       ModuleCat.ofHom (affineSingularChainLinearMap s.K R n) ≫
-        ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n ≫ g := by
+        eqToHom (congrArg (·.X n) (singularChains_obj R _).symm) ≫
+          ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n ≫ g := by
   simp
 
 variable {R} in
@@ -122,7 +109,11 @@ theorem singularChainMap_f_eqToHom_apply {n : ℕ} (y : OrderedSimplicialChain s
       (((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom
         (affineSingularChainLinearMap s.K R n y) := by
   rw [← ModuleCat.comp_apply, eqToHom_comp_singularChainMap_f]
-  exact ModuleCat.comp_apply _ _ _
+  -- The sides agree by definition: the left one applies the identity `eqToHom` of
+  -- `TauCeti.singularChains_obj`, which `eqToHom_refl` does not remove since the two sides of that
+  -- equality agree only after unfolding, and `dsimp%` states the right one through
+  -- `SSet.chainComplexMap`, whose source is not syntactically that of `ModuleCat.comp_apply`.
+  rfl
 
 -- `simp` uses the lemma above.
 example {n : ℕ} (y : OrderedSimplicialChain s.K R n) :
