@@ -17,6 +17,8 @@ import Mathlib.Analysis.Normed.Operator.Prod
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameFamily
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PerturbationInChart
+import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.SliceCutoff
+import TauCeti.Analysis.Calculus.ContDiff.TendstoAt
 import TauCeti.Analysis.Calculus.IteratedFDeriv.SliceLimit
 
 /-!
@@ -89,7 +91,14 @@ their charts at `b₀ γ`, vectors `e γ` of the obstruction spaces, and a param
 * `SymplecticGeometry.StableMap.tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts` and
   `SymplecticGeometry.StableMap.tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts_of_tendsto`:
   along convergent parameters, or convergent points of the bases, vectors and parameters of
-  `Jfam`, its derivatives of every order converge uniformly on compact sets.
+  `Jfam`, its derivatives of every order converge uniformly on compact sets;
+* `SymplecticGeometry.StableMap.exists_contDiff_cutoff_skewStructureInCharts`: along convergent
+  parameters, near a compact set over whose points at the limit parameter the charts apply, the
+  skew structures agree with fields that are smooth on all of `(A → ℂ) × F` and square to `-1`
+  near that set, and whose derivatives of every order converge locally uniformly, also after
+  precomposition with `Prod.snd`. It cuts off the skew structures by
+  `ContDiffOn.exists_contDiff_cutoff_slice` and reads them through `Prod.snd` by Tau Ceti's
+  `tendstoLocallyUniformly_iteratedFDeriv_comp`.
 
 ## References
 
@@ -543,6 +552,59 @@ theorem tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts_of_tendsto [I.Bo
   refine tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts hσ hJ hK hKU
     (Tendsto.prodMk_nhds (tendsto_pi_nhds.2 fun γ ↦ ?_) (he.prodMk_nhds hp)) k
   exact (continuousAt_extChartAt' (by rw [extChartAt_source]; exact hb' γ)).tendsto.comp (hb γ)
+
+/-- **Cutting off the skew structure of the data read in charts along convergent parameters.**
+For a target modelled without boundary and a jointly smooth family `Jfam`, let `K` be a compact
+set of points with `(q₀, p)` in the set where the skew structure is read in charts for every
+`p ∈ K`, and let `q i → q₀` along `l`. Then there are an open neighbourhood `W` of `K` and
+fields `J₀` and `J i` on `(A → ℂ) × F`, all smooth on the whole space, such that `J₀` agrees with
+the skew structure of `q₀` on `W` and squares to `-1` there; eventually in `l`, each `J i` agrees
+with the skew structure of `q i` on `W` and squares to `-1` there; and, read as fields on
+`D × ((A → ℂ) × F)` that do not depend on the first factor, the derivatives of every order of
+the `J i` converge locally uniformly to those of `J₀`. For `D = ℂ`, these are fields of the form
+that Tau Ceti's compactness theorems for the Cauchy–Riemann equation take. -/
+theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
+    {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
+    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤,
+      K.freezeSmooth = Jfam)
+    {q₀ : ChartParameter A P} {K : Set ((A → ℂ) × F)} (hK : IsCompact K)
+    (hKU : ∀ p ∈ K, (q₀, p) ∈ chartsSource P σ b₀ y₀) {ι : Type*} {l : Filter ι}
+    {q : ι → ChartParameter A P} (hq : Tendsto q l (𝓝 q₀)) (D : Type*) [NormedAddCommGroup D]
+    [NormedSpace ℝ D] :
+    ∃ W : Set ((A → ℂ) × F), IsOpen W ∧ K ⊆ W ∧
+      ∃ (J₀ : (A → ℂ) × F → (A → ℂ) × F →L[ℝ] (A → ℂ) × F)
+        (J : ι → (A → ℂ) × F → (A → ℂ) × F →L[ℝ] (A → ℂ) × F),
+      ContDiff ℝ ∞ J₀ ∧ (∀ i, ContDiff ℝ ∞ (J i)) ∧
+      EqOn J₀ (skewStructureInCharts Jfam σ b₀ y₀ q₀) W ∧ (∀ p ∈ W, J₀ p * J₀ p = -1) ∧
+      (∀ᶠ i in l, EqOn (J i) (skewStructureInCharts Jfam σ b₀ y₀ (q i)) W ∧
+        ∀ p ∈ W, J i p * J i p = -1) ∧
+      ∀ k : ℕ, TendstoLocallyUniformly
+        (fun i ↦ iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J i z.2))
+        (iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J₀ z.2)) l := by
+  have hKU' : {q₀} ×ˢ K ⊆ chartsSource P σ b₀ y₀ := by
+    rintro ⟨a, p⟩ ⟨rfl, hp⟩
+    exact hKU p hp
+  obtain ⟨W, hW, hKW, J₀, J, hJ₀, hJi, hJ₀W, hJiW, hconv⟩ :=
+    ContDiffOn.exists_contDiff_cutoff_slice (n := ⊤) (contDiffOn_skewStructureInCharts hσ hJ)
+      isOpen_chartsSource hK hKU' hq
+  -- Shrink `W` into the slice of the charts' source over every parameter near `q₀`.
+  obtain ⟨N, V, hN, hV, hq₀N, hKV, hNV⟩ :=
+    generalized_tube_lemma isCompact_singleton hK isOpen_chartsSource hKU'
+  have hmem {a : ChartParameter A P} (ha : a ∈ N) {p : (A → ℂ) × F} (hp : p ∈ W ∩ V) :
+      (a, (p.1, p.2)) ∈ chartsSource P σ b₀ y₀ :=
+    hNV (mk_mem_prod ha hp.2)
+  refine ⟨W ∩ V, hW.inter hV, subset_inter hKW hKV, J₀, J, hJ₀, hJi,
+    hJ₀W.mono inter_subset_left, fun p hp ↦ ?_, ?_, fun k ↦ ?_⟩
+  · rw [hJ₀W hp.1]
+    exact skewStructureInCharts_mul_self hσ Jfam (hmem (hq₀N rfl) hp)
+  · filter_upwards [hJiW, hq (hN.mem_nhds (hq₀N rfl))] with i hi hiN
+    refine ⟨hi.mono inter_subset_left, fun p hp ↦ ?_⟩
+    rw [hi hp.1]
+    exact skewStructureInCharts_mul_self hσ Jfam (hmem hiN hp)
+  exact TauCeti.tendstoLocallyUniformly_iteratedFDeriv_comp (n := ⊤) isOpen_univ
+    (fun i ↦ (hJi i).contDiffOn) hJ₀.contDiffOn contDiff_snd (mapsTo_univ _ _)
+    (fun k _ ↦ tendstoLocallyUniformlyOn_univ.2
+      (hconv k (by exact_mod_cast le_top)).tendstoLocallyUniformly) k le_top
 
 end Data
 
