@@ -50,6 +50,8 @@ need not be asked.
   its base; `CurveChart.HasUnfoldings.unfolding` chooses one.
 * `SymplecticGeometry.StableMap.unfoldableCharts 𝒰 r`: the charts with `r` auxiliary marks of a
   family `𝒰` of charts that have unfoldings.
+* `SymplecticGeometry.StableMap.IsUnfoldingCover 𝒰`: every stable curve, with any number `r` of
+  auxiliary marks, is the class of a point of the base of a chart of `unfoldableCharts 𝒰 r`.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
   Deligne–Mumford spaces assumed here: charts with unfoldings cover the stable curves, the
   classifying maps of all charts are open, `curveModuli g n 0` is compact and Hausdorff,
@@ -76,6 +78,9 @@ need not be asked.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_auxiliaryAut`,
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_ordered`: under the
   Deligne–Mumford hypothesis, a stable curve has finitely many automorphisms.
+* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isUnfoldingCover_univ`: under the
+  Deligne–Mumford hypothesis, the family of all charts covers the stable curves by charts with
+  unfoldings.
 
 ## References
 
@@ -571,6 +576,24 @@ theorem mem_unfoldableCharts_iff {g n r : ℕ} {𝒰 : ∀ r, Set (CurveChart g 
     {c : CurveChart g n r} : c ∈ unfoldableCharts 𝒰 r ↔ c ∈ 𝒰 r ∧ c.HasUnfoldings :=
   Iff.rfl
 
+/-- A family `𝒰` of charts of stable curves, given for each number `r` of auxiliary marks, covers
+the stable curves by charts with unfoldings: for every `r`, every stable curve with `r` auxiliary
+marks is the class of a point of the base of a chart of `𝒰 r` that has unfoldings. -/
+def IsUnfoldingCover {g n : ℕ} (𝒰 : ∀ r, Set (CurveChart g n r)) : Prop :=
+  ∀ r (x : curveModuli g n r), ∃ c ∈ unfoldableCharts 𝒰 r, ∃ b : c.B, c.classify b = x
+
+theorem isUnfoldingCover_iff {g n : ℕ} {𝒰 : ∀ r, Set (CurveChart g n r)} :
+    IsUnfoldingCover 𝒰 ↔ ∀ r (x : curveModuli g n r),
+      ∃ c ∈ 𝒰 r, c.HasUnfoldings ∧ ∃ b : c.B, c.classify b = x := by
+  simp only [IsUnfoldingCover, mem_unfoldableCharts_iff, and_assoc]
+
+/-- A family of charts that contains a cover by charts with unfoldings is one. -/
+theorem IsUnfoldingCover.mono {g n : ℕ} {𝒰 𝒱 : ∀ r, Set (CurveChart g n r)}
+    (h𝒰 : IsUnfoldingCover 𝒰) (h : ∀ r, 𝒰 r ⊆ 𝒱 r) : IsUnfoldingCover 𝒱 := fun r x ↦
+  let ⟨c, hc, hx⟩ := h𝒰 r x
+  ⟨c, mem_unfoldableCharts_iff.2 ⟨h r (mem_unfoldableCharts_iff.1 hc).1,
+    (mem_unfoldableCharts_iff.1 hc).2⟩, hx⟩
+
 end StableMap
 
 /-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
@@ -632,6 +655,13 @@ theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQu
 /-- Under the Deligne–Mumford hypothesis, the range of the classifying map of a chart is open. -/
 theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
   (h.isOpenMap_classify c).isOpen_range
+
+/-- Under the Deligne–Mumford hypothesis, the family of all charts covers the stable curves by
+charts with unfoldings. -/
+theorem isUnfoldingCover_univ : IsUnfoldingCover fun r ↦ (Set.univ : Set (CurveChart g n r)) :=
+  isUnfoldingCover_iff.2 fun r x ↦
+    let ⟨c, hc, hx⟩ := h.exists_hasUnfoldings_classify_eq r x
+    ⟨c, Set.mem_univ c, hc, hx⟩
 
 /-- **Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many
 automorphisms**: it is isomorphic to the curve over a point of the base of some chart, given by
