@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.ChartRead
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Topology.UniformSpace.HeineCantor
 
 /-!
@@ -47,6 +50,29 @@ For the topology of the thickened space, from `thickened.continuousAt_graphPoint
   `thickened.snd_graphCoord_mem_smoothLocus`), this is the local uniform convergence of
   all the components of `W_c`; along a sequence `c k → c₀` it follows by composition with the
   sequence.
+
+The `γ`-coordinates are holomorphic, since the isomorphism `x.φ γ` of a representative is. For a
+chart `c` of stable curves, an isomorphism `φ` from a marked curve to the fibre of `c` over
+`b` and a partial diffeomorphism `σ` from `B × ℂ` to the smooth locus over the base, let
+`ψ z = (σ.symm (c.normalizationLift b (φ z))).2`; with `c = γ.val.chart`, `b = x.b γ` and
+`φ = x.φ γ` this is `v_γ` read on the normalization of `x`. Where `φ z` is not a flag point and
+its lift lies in the target of `σ`:
+
+* `SymplecticGeometry.CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp`: `ψ` is real
+  differentiable at `z`;
+* `SymplecticGeometry.CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift_comp`: its
+  differential is complex linear, from multiplication by `i` to the fibre structure read in `σ`
+  at `(b, ψ z)`, which `SymplecticGeometry.StableMap.fibreStructureInCharts` takes on the
+  `γ`-component;
+* `SymplecticGeometry.CurveChart.coe_verticalDeriv_mfderiv_eq_verticalDerivInChart`: the vertical
+  differential of the lift after `dφ` is that of `σ` at `(b, ψ z)` after `dψ`, and
+  `SymplecticGeometry.CurveChart.pullback_eq_relativeFormInChart_comp`: hence the pullback of a
+  relative form along `φ` is the form read in `σ` after `dψ`, which is how the perturbation term
+  of the thickened equation is read in fibre charts.
+
+These follow from the same statements for the lift alone, in `StableMap/NormalizationLift.lean`,
+and the complex linearity of the differential of `φ`
+(`TauCeti.NodalGluing.Iso.realMFDeriv_I_smul`).
 
 ## References
 
@@ -251,6 +277,116 @@ theorem thickened.tendstoUniformlyOn_snd_graphCoord (α : A) {V : Set α.val.cha
 end Continuity
 
 end StableMap
+
+namespace CurveChart
+
+/-! ### The coordinates of a curve in a fibre chart
+
+For a chart `c` of stable curves, an isomorphism `φ` from a marked curve to the fibre over `b`,
+and a partial diffeomorphism `σ` from `B × ℂ` to the smooth locus over the base, the coordinate
+`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` reads the curve in `σ`. For a thickened map `x`
+and a datum `γ`, with `c = γ.val.chart`, `b = x.b γ` and `φ = x.φ γ`, it is the coordinate
+`v_γ` of the graph coordinates. -/
+
+open TauCeti.NodalGluing
+
+variable {g n r : ℕ} {c : CurveChart g n r}
+  {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+    (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+  {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+  {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking} {z : Σ i, X i}
+
+/-- **The coordinate of a curve in a fibre chart is differentiable**: where `φ z` is not a flag
+point and its lift lies in the target of `σ`, the map
+`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is real differentiable at `z`. -/
+theorem mdifferentiableAt_snd_symm_normalizationLift_comp
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
+  (mdifferentiableAt_snd_symm_normalizationLift hz hzσ).comp z (φ.mdifferentiableAt_real z)
+
+/-- The differential of the coordinate of a curve in a fibre chart is that of the lift of the
+normalization read in the chart, after the differential of `φ`. -/
+theorem mfderiv_snd_symm_normalizationLift_comp
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) (φ z) ∘L
+        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :=
+  mfderiv_comp (g := fun z ↦ (σ.symm (c.normalizationLift b z)).2) z
+    (mdifferentiableAt_snd_symm_normalizationLift hz hzσ) (φ.mdifferentiableAt_real z)
+
+variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
+include hσ
+
+/-- **The coordinate of a curve in a fibre chart is holomorphic**: where `φ z` is not a flag
+point and its lift lies in the target of a partial diffeomorphism `σ` over the base, the
+differential at `z` of `ψ z = (σ.symm (c.normalizationLift b (φ z))).2` is complex linear, from
+multiplication by `i` to the fibre structure read in `σ` at `(b, ψ z)`. -/
+theorem isComplexLinear_mfderiv_snd_symm_normalizationLift_comp
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (c.family.verticalStructureInChart σ b (σ.symm (c.normalizationLift b (φ z))).2).toLinearMap
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+        (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z).toLinearMap := by
+  rw [mfderiv_snd_symm_normalizationLift_comp hz hzσ, ContinuousLinearMap.toLinearMap_comp]
+  refine (isComplexLinear_mfderiv_snd_symm_normalizationLift hσ hz hzσ).comp
+    (TauCeti.isComplexLinear_of_apply fun v ↦ ?_)
+  have h := φ.toIso.realMFDeriv_I_smul z v
+  rw [Iso.realMFDeriv_def, AuxiliaryIso.coe_toIso] at h
+  exact h
+
+/-- **The vertical differential of a curve in a fibre chart**: where `φ z` is not a flag point
+and its lift lies in the target of a partial diffeomorphism `σ` over the base, the vertical
+differential of the lift at `φ z` after the differential of `φ` is the vertical differential of
+`σ` at `(b, ψ z)` after the differential of `ψ z = (σ.symm (c.normalizationLift b (φ z))).2`.
+Both sides are read in the tangent space of the smooth locus, at the lift and at `σ (b, ψ z)`,
+which are the same point (`CurveChart.apply_mk_snd_symm_normalizationLift`). -/
+theorem coe_verticalDeriv_mfderiv_eq_verticalDerivInChart
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target)
+    (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    (c.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (c.normalizationLift b (φ z))) =
+      (c.family.verticalDerivInChart σ (b, (σ.symm (c.normalizationLift b (φ z))).2)
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z v) :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (σ (b, (σ.symm (c.normalizationLift b (φ z))).2))) := by
+  rw [mfderiv_snd_symm_normalizationLift_comp hz hzσ, ContinuousLinearMap.comp_apply]
+  exact coe_verticalDeriv_eq_verticalDerivInChart hσ hz hzσ _
+
+/-- **The pullback of a relative form in a fibre chart**: where `φ z` is not a flag point and its
+lift lies in the target of a partial diffeomorphism `σ` over the base, the pullback of a relative
+form `η` along `φ` at `z` is `η` read in `σ` at `(b, ψ z)` after the differential of
+`ψ z = (σ.symm (c.normalizationLift b (φ z))).2`. -/
+theorem pullback_eq_relativeFormInChart_comp {F H : Type} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace H] {I : ModelWithCorners ℝ F H} {M : Type}
+    [TopologicalSpace M] [ChartedSpace H M] (η : c.family.RelativeForms I M)
+    (u : (Σ i, X i) → M) (hz : φ z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    c.pullback η φ u z =
+      c.family.relativeFormInChart I M σ (b, (σ.symm (c.normalizationLift b (φ z))).2) (u z) η ∘ₗ
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+          (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z).toLinearMap := by
+  obtain ⟨hq, hy⟩ := c.apply_mk_snd_symm_normalizationLift hσ hz hzσ
+  -- The values of `η` at the lift and at `σ (b, w)`, the same point, on equal vectors.
+  have key : ∀ y (_ : σ (b, (σ.symm (c.normalizationLift b (φ z))).2) = y)
+      (a : c.family.verticalSpace y)
+      (a' : c.family.verticalSpace (σ (b, (σ.symm (c.normalizationLift b (φ z))).2))),
+      (a : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) y) =
+        (a' : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (σ (b, (σ.symm (c.normalizationLift b (φ z))).2))) →
+      η (y, u z) a = η (σ (b, (σ.symm (c.normalizationLift b (φ z))).2), u z) a' := by
+    rintro _ rfl a a' h
+    rw [Subtype.ext h]
+  ext v
+  rw [pullback_apply]
+  -- The right side is the composite applied to `v`, a vector of the tangent space at `z.2`, which
+  -- is that at `z` only by definition, so `LinearMap.comp_apply` does not rewrite it.
+  exact (key _ hy _ _ ((coe_verticalDeriv_mfderiv_eq_verticalDerivInChart hσ hz hzσ v).trans
+    (congrArg Subtype.val (NodalCurveFamily.verticalDerivInChart_apply hσ hq _)))).trans
+    (NodalCurveFamily.relativeFormInChart_apply hσ hq (u z) η _).symm
+
+end CurveChart
 
 end SymplecticGeometry
 
