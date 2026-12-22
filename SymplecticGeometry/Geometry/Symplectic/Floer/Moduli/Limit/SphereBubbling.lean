@@ -244,7 +244,7 @@ open scoped Classical in
 /-- **No energy is lost in the limit of pseudoholomorphic spheres.** Let `w_k` be smooth spheres,
 pseudoholomorphic for the complex structure of the Riemann sphere and `J k`, and `w₀` a smooth
 sphere, pseudoholomorphic for `J₀`. Write `D_s` for the Euclidean disc `|z| < s` in the real
-coordinates `Complex.equivRealProdCLM`, and let `1 < r < 2`. Let the energy densities of the
+coordinates `Complex.equivRealProdCLM`, and let `2⁻¹ < r < 2`. Let the energy densities of the
 readings of `w_k` in the affine chart converge locally uniformly on `D_2 \ Z`, for a finite set
 `Z` none of whose points has `|z| = r`, to the energy density of a map `v` that agrees with the
 reading of `w₀` there, and let every point `z` of `Z` in `D_r` carry a mass `m z`: for small
@@ -255,7 +255,8 @@ points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`.
 
 This is what `Floer.JHSimplex.exists_pos_forall_tendsto_onePoint_subseq_off_finset` and
 `Floer.JHSimplex.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset` give for a sequence
-of pseudoholomorphic spheres over the simplex, with `J k = σ.J (b k)` and `J₀ = σ.J b₀`. -/
+of pseudoholomorphic spheres `w k` over the simplex, along the subsequence `ψ` that the former
+chooses: applied to the spheres `w (ψ k)`, with `J k = σ.J (b (ψ k))` and `J₀ = σ.J b₀`. -/
 theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
     {J : ℕ → SmoothAlmostComplexStructure I M} {J₀ : SmoothAlmostComplexStructure I M}
     {w : ℕ → OnePoint ℂ → M} {w₀ : OnePoint ℂ → M}
@@ -265,7 +266,7 @@ theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
     (hw₀ : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀)
     (hhol₀ : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       J₀ w₀)
-    {r : ℝ} (hr1 : 1 < r) (hr2 : r < 2) {Z Z' : Finset (ℝ × ℝ)} {v v' : ℝ × ℝ → M}
+    {r : ℝ} (hr1 : 2⁻¹ < r) (hr2 : r < 2) {Z Z' : Finset (ℝ × ℝ)} {v v' : ℝ × ℝ → M}
     {m m' : ℝ × ℝ → ℝ}
     (hZr : ∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ r)
     (hZr' : ∀ z ∈ Z', ‖equivRealProdCLM.symm z‖ ≠ r⁻¹)
@@ -305,8 +306,8 @@ theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
             (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w₀ +
         ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
           ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
-  have hr0 : 0 < r := by linarith
-  have hr2' : r⁻¹ < 2 := (inv_lt_one_of_one_lt₀ hr1).trans one_lt_two
+  have hr0 : 0 < r := (inv_pos.2 two_pos).trans hr1
+  have hr2' : r⁻¹ < 2 := (inv_lt_comm₀ hr0 two_pos).2 hr1
   have hwu (u : OnePoint ℂ → M) (z : ℂ) : u z = (fun y ↦ u (equivRealProdCLM.symm y))
       (equivRealProdCLM z) := by
     simp only [ContinuousLinearEquiv.symm_apply_apply]

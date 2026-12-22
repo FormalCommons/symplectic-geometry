@@ -19,6 +19,7 @@ import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Pullback
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Regularity
 import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic.OnePoint
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Pseudoholomorphic spheres and holomorphic planes
@@ -88,9 +89,7 @@ over a set is that of the affine reading over the image of the set, off `0`, und
 (`TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_zero_eq_setIntegral_image_realChart_inv`).
 So parts of the two readings that do not overlap on the sphere, such as the Euclidean discs
 `|z| < r` in the affine chart and `|z| < r⁻¹` in the chart at `∞`, together carry at most the
-energy of `w` (`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy`
-and
-`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`),
+energy of `w` (`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy`),
 and the discs `|z| < r` and `|z| < r⁻¹`, which miss only the null circle `|z| = r`, carry all of it
 (`energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`).
 The proof of the change of variables follows that of Tau Ceti's
@@ -115,8 +114,7 @@ The proof of the change of variables follows that of Tau Ceti's
   the energy of either reading over any set is at most the energy of the sphere.
 * `TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_zero_eq_setIntegral_image_realChart_inv`:
   change of variables between the two readings.
-* `SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy`,
-  `SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`:
+* `SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy`:
   the energies of non-overlapping parts of the two readings add up to at most that of the sphere.
 * `SmoothTwoForm.energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`: the
   energy of the sphere is that of the two complementary discs.
@@ -486,34 +484,6 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy (hta
   exact htame.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq hw hhol hwv _
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- **The energy of a pseudoholomorphic sphere bounds that of two complementary discs.** Let `ω`
-tame `J₀`, and let `w` be a smooth pseudoholomorphic sphere which on the plane is a map
-`v : ℝ × ℝ → M`, and in the chart at `∞` a map `v' : ℝ × ℝ → M`, both read in the real
-coordinates `Complex.equivRealProdCLM`. Then for every `r`, the integral of the Floer energy
-density of `v` with zero data over the Euclidean disc `|z| < r`, plus that of `v'` over the
-Euclidean disc `|z| < r⁻¹`, is at most the energy of `w`: for `r > 0`, the two discs are the two
-sides of the circle `|z| = r` on the sphere. -/
-theorem Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy
-    (htame : ω.Tames J₀) (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      J₀ w) {v v' : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z))
-    (hwv' : ∀ z : ℂ, w (invChart.symm z) = v' (equivRealProdCLM z)) (r : ℝ) :
-    (∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
-      ∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r⁻¹,
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y ≤
-      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w := by
-  refine htame.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy hw hhol hwv hwv'
-    (Metric.isOpen_ball.preimage equivRealProdCLM.symm.continuous).measurableSet ?_
-  -- The inversion sends the punctured disc `|y| < r⁻¹` into the exterior `|z| > r`.
-  refine Set.disjoint_left.2 fun z hz ⟨y, ⟨hy, hy₀⟩, hyz⟩ ↦
-    mapsTo_inv_ball_diff_singleton_compl_closedBall (𝕜 := ℂ) r ⟨hy, by simpa using hy₀⟩ ?_
-  rw [Set.mem_preimage, ← hyz, Complex.equivRealProdCLM_symm_realChart] at hz
-  exact Metric.ball_subset_closedBall hz
-
-omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere splits over two complementary discs.** Let `w` be
 a smooth pseudoholomorphic sphere which on the plane is a map `v : ℝ × ℝ → M`, and in the chart
 at `∞` a map `v' : ℝ × ℝ → M`, both read in the real coordinates `Complex.equivRealProdCLM`. Then
@@ -551,13 +521,9 @@ theorem energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_
       exact mapsTo_inv_compl_closedBall_ball_diff_singleton (𝕜 := ℂ) hr hy
   -- The circle `|z| = r` is a null set.
   have hcircle : (equivRealProdCLM.symm ⁻¹' Metric.closedBall (0 : ℂ) r : Set (ℝ × ℝ)) =ᵐ[volume]
-      equivRealProdCLM.symm ⁻¹' Metric.ball 0 r := by
-    refine ae_eq_set.2 ⟨?_, ?_⟩
-    · rw [← Set.preimage_sdiff, Metric.closedBall_sdiff_ball]
-      exact (Complex.volume_preserving_equiv_real_prod.symm.measure_preimage
-        Metric.isClosed_sphere.measurableSet.nullMeasurableSet).trans
-        (Measure.addHaar_sphere volume 0 r)
-    · rw [Set.sdiff_eq_empty.2 (Set.preimage_mono Metric.ball_subset_closedBall), measure_empty]
+      equivRealProdCLM.symm ⁻¹' Metric.ball 0 r :=
+    Complex.volume_preserving_equiv_real_prod.symm.quasiMeasurePreserving.preimage_ae_eq
+      (volume.addHaar_closedBall_ae_eq_ball 0 r)
   have hB : MeasurableSet (equivRealProdCLM.symm ⁻¹' Metric.ball (0 : ℂ) r⁻¹) :=
     (Metric.isOpen_ball.preimage equivRealProdCLM.symm.continuous).measurableSet
   have hC : MeasurableSet (equivRealProdCLM.symm ⁻¹' Metric.closedBall (0 : ℂ) r) :=

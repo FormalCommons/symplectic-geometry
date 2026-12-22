@@ -9,7 +9,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-import TauCeti.MeasureTheory.Integral.Bochner.Convergence
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # Limits of integrals that concentrate at finitely many points
@@ -29,10 +30,11 @@ the limit after bubbling at finitely many points.
 ## Proof
 
 Fix one radius `ε` small enough that the balls `ball z ε` about the points of `Z` are pairwise
-disjoint, lie in `U` for the points in `U`, and miss `U` for the others, and that the masses are
-seen at `ε`. The rest of `U` lies in a compact subset of the closure of `U` off `Z`, where the
-convergence is uniform, so the integrals converge there (Tau Ceti's
-`TendstoUniformlyOn.tendsto_setIntegral_norm_sub_of_ae_eq_of_notMem`). On each ball the masses
+disjoint, lie in `U` for the points in `U`, and miss `U` for the others (Tau Ceti's
+`TauCeti.eventually_closedBall_subset_and_lt_dist`), and that the masses are seen at `ε`. The
+rest of `U` lies in a compact subset of the closure of `U` off `Z`, where the convergence is
+uniform, so the integrals converge there
+(`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`). On each ball the masses
 give the limit. Points have measure zero, so the punctures cost nothing.
 
 ## References
@@ -47,7 +49,8 @@ open Filter Function Metric Set Topology
 
 namespace MeasureTheory
 
-variable {X ι : Type*} [MetricSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
+variable {X ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MetricSpace X]
+  [MeasurableSpace X] [OpensMeasurableSpace X]
   {μ : Measure X} [IsFiniteMeasureOnCompacts μ] [NullSingletonClass μ] {l : Filter ι}
 
 open scoped Classical in
@@ -60,7 +63,7 @@ in that for every small `ε > 0` the integrals of `f k` over `ball z ε` converg
 integral of `F` over `ball z ε \ {z}`, then the integrals of `f k` over `U` converge to the
 integral of `F` over `U \ Z` plus the sum of the masses of the points of `Z` in `U`. -/
 theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X}
-    {Z : Finset X} {f : ι → X → ℝ} {F m : X → ℝ} (hU : IsOpen U)
+    {Z : Finset X} {f : ι → X → E} {F m : X → E} (hU : IsOpen U)
     (hUc : IsCompact (closure U)) (hZU : ∀ z ∈ Z, z ∈ closure U → z ∈ U)
     (hf : ∀ᶠ k in l, IntegrableOn (f k) U μ) (hF : IntegrableOn F U μ)
     (hlim : TendstoLocallyUniformlyOn f F l (closure U \ ↑Z))
@@ -70,33 +73,28 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X
       (𝓝 ((∫ y in U \ ↑Z, F y ∂μ) + ∑ z ∈ Z with z ∈ U, m z)) := by
   set Z₀ := Z.filter (· ∈ U)
   -- A radius at which the balls separate the points and see the masses.
-  have hsmall {z : X} {S : Set X} (hS : IsOpen S) (hz : z ∈ S) :
-      ∀ᶠ ε in 𝓝[>] (0 : ℝ), ball z ε ⊆ S := by
-    obtain ⟨δ, hδ, hδS⟩ := Metric.isOpen_iff.1 hS z hz
-    filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds hδ)] with ε hε
-    exact (ball_subset_ball hε.le).trans hδS
-  have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε ∧
-      (∀ z ∈ Z₀, Tendsto (fun k ↦ ∫ y in ball z ε, f k y ∂μ) l
-        (𝓝 (m z + ∫ y in ball z ε \ {z}, F y ∂μ))) ∧
-      (∀ z ∈ Z₀, ball z ε ⊆ U) ∧ (∀ z ∈ Z, z ∉ U → ball z ε ⊆ (closure U)ᶜ) ∧
-      (∀ z ∈ Z, ∀ z' ∈ Z, z ≠ z' → ε + ε ≤ dist z z') := by
-    refine (eventually_mem_nhdsWithin).and <| ((eventually_all_finset _).2 fun z hz ↦
-      hm z (Finset.mem_filter.1 hz).1 (Finset.mem_filter.1 hz).2).and <|
-      ((eventually_all_finset _).2 fun z hz ↦ hsmall hU (Finset.mem_filter.1 hz).2).and <|
-      ((eventually_all_finset _).2 fun z hz ↦ eventually_imp_distrib_left.2 fun hzU ↦
-        hsmall isClosed_closure.isOpen_compl fun h ↦ hzU (hZU z hz h)).and <|
-      (eventually_all_finset _).2 fun z _ ↦ (eventually_all_finset _).2 fun z' _ ↦
-        eventually_imp_distrib_left.2 fun hzz' ↦ ?_
-    filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (half_pos (dist_pos.2 hzz')))] with ε hε
-    linarith [mem_Iio.1 hε]
-  obtain ⟨ε, hε0, hT, hsub, hout, hsep⟩ := hev.exists
+  have hnhds : ∀ z ∈ (Z : Set X), (if z ∈ U then U else (closure U)ᶜ) ∈ 𝓝 z := fun z hz ↦ by
+    split_ifs with hzU
+    · exact hU.mem_nhds hzU
+    · exact isClosed_closure.isOpen_compl.mem_nhds fun h ↦ hzU (hZU z hz h)
+  obtain ⟨ε, hε0, hT, hball, hsep⟩ := (eventually_mem_nhdsWithin.and <|
+    ((eventually_all_finset Z₀).2 fun z hz ↦
+      hm z (Finset.mem_filter.1 hz).1 (Finset.mem_filter.1 hz).2).and <| nhdsWithin_le_nhds <|
+    TauCeti.eventually_closedBall_subset_and_lt_dist Z.finite_toSet hnhds).exists
+  have hsub : ∀ z ∈ Z₀, ball z ε ⊆ U := fun z hz ↦ by
+    obtain ⟨hz, hzU⟩ := Finset.mem_filter.1 hz
+    have := hball z hz
+    rw [ite_eq_left hzU] at this
+    exact ball_subset_closedBall.trans this
+  have hout : ∀ z ∈ Z, z ∉ U → ball z ε ⊆ (closure U)ᶜ := fun z hz hzU ↦ by
+    have := hball z hz
+    rw [ite_eq_right hzU] at this
+    exact ball_subset_closedBall.trans this
   -- The rest of `U` lies in a compact subset of `closure U \ Z`, where the convergence is uniform.
   set B : Set X := ⋃ z ∈ Z₀, ball z ε
   set K : Set X := closure U \ ⋃ z ∈ Z, ball z ε
   have hKc : IsCompact K :=
     hUc.diff (isOpen_biUnion fun _ _ ↦ isOpen_ball)
-  have hKm : MeasurableSet K :=
-    (isClosed_closure.sdiff (isOpen_biUnion fun _ _ ↦ isOpen_ball)).measurableSet
   have hKZ : K ⊆ closure U \ ↑Z := fun x hx ↦
     ⟨hx.1, fun hxZ ↦ hx.2 (mem_iUnion₂.2 ⟨x, hxZ, mem_ball_self hε0⟩)⟩
   have hBm : MeasurableSet B := (isOpen_biUnion fun _ _ ↦ isOpen_ball).measurableSet
@@ -107,21 +105,15 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X
     · exact hxB (mem_iUnion₂.2 ⟨z, Finset.mem_filter.2 ⟨hz, hzU⟩, hxz⟩)
     · exact hout z hz hzU hxz (subset_closure hxU)
   have hBU : B ⊆ U := iUnion₂_subset hsub
-  have hunif : TendstoUniformlyOn f F l K :=
-    (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1 (hlim.mono hKZ)
-  have hrest : Tendsto (fun k ↦ ∫ y in U \ B, f k y ∂μ) l (𝓝 (∫ y in U \ B, F y ∂μ)) := by
-    have h0 := hunif.tendsto_setIntegral_norm_sub_of_ae_eq_of_notMem (μ := μ) hKm
-      hKc.measure_lt_top.ne (s := fun _ ↦ U \ B) (Eventually.of_forall fun _ ↦
-        ae_restrict_of_forall_mem (hU.measurableSet.diff hBm) fun x hx hxK ↦ (hxK (hUB hx)).elim)
-    refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (Eventually.of_forall fun _ ↦
-      norm_nonneg _) ?_ h0)
-    filter_upwards [hf] with k hk
-    rw [← integral_sub (hk.mono_set sdiff_subset) (hF.mono_set sdiff_subset)]
-    exact norm_integral_le_integral_norm _
+  have hrest : Tendsto (fun k ↦ ∫ y in U \ B, f k y ∂μ) l (𝓝 (∫ y in U \ B, F y ∂μ)) :=
+    hlim.tendsto_setIntegral_of_subset_isCompact hKZ hKc hUB
+      ((measure_mono hUB).trans_lt hKc.measure_lt_top).ne
+      (hF.mono_set sdiff_subset).aestronglyMeasurable (hf.mono fun _ hk ↦ hk.mono_set sdiff_subset)
   -- Split `U` into the balls about the points of `Z` in `U` and the rest.
   have hdisj : (↑Z₀ : Set X).Pairwise (Disjoint on fun z ↦ ball z ε) := fun z hz z' hz' hzz' ↦
-    ball_disjoint_ball (hsep z (Finset.mem_filter.1 hz).1 z' (Finset.mem_filter.1 hz').1 hzz')
-  have hsplit {g : X → ℝ} (hg : IntegrableOn g U μ) :
+    ball_disjoint_ball <| by
+      linarith [hsep z (Finset.mem_filter.1 hz).1 z' (Finset.mem_filter.1 hz').1 hzz']
+  have hsplit {g : X → E} (hg : IntegrableOn g U μ) :
       ∫ y in U, g y ∂μ = (∫ y in U \ B, g y ∂μ) + ∑ z ∈ Z₀, ∫ y in ball z ε, g y ∂μ := by
     rw [← integral_inter_add_sdiff hBm hg, inter_eq_right.2 hBU, add_comm,
       integral_biUnion_finset _ (fun _ _ ↦ measurableSet_ball) hdisj
@@ -132,7 +124,7 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X
       (∫ y in U \ B, F y ∂μ) + ∑ z ∈ Z₀, (m z + ∫ y in ball z ε \ {z}, F y ∂μ) := by
     rw [setIntegral_congr_set (hnull U Z), hsplit hF, Finset.sum_add_distrib]
     simp only [← Finset.coe_singleton, setIntegral_congr_set (hnull _ {_})]
-    ring
+    abel
   rw [hlimit]
   refine (hrest.add (tendsto_finsetSum _ hT)).congr' ?_
   filter_upwards [hf] with k hk
