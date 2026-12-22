@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Conformal
 
 /-!
-# Derivatives into a product under restriction of scalars
+# Derivatives under restriction of scalars
 
 Let `A` be an algebra over the field `R`. Tau Ceti's
 `MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply` says that, where a map
@@ -22,6 +24,12 @@ and takes trivial models to trivial models (`modelWithCornersSelf_restrictScalar
 
 For instance, the real derivative of a holomorphic map into a product of complex manifolds is
 its complex derivative.
+
+Conversely, a map from a manifold modelled on `ℂ` that is real differentiable at a point is
+holomorphic there exactly when its real derivative commutes with multiplication by `i`
+(`MDifferentiableAt.mdifferentiableAt_complex_iff`). This is the Cauchy–Riemann equation in the
+charts, Mathlib's `differentiableAt_complex_iff_differentiableAt_real`, read through Tau Ceti's
+`TauCeti.mdifferentiableAt_iff_restrictScalars` with Mathlib's `ContinuousLinearMap.complexOfReal`.
 -/
 
 public section
@@ -53,5 +61,41 @@ theorem mfderiv_modelWithCornersSelf_prod_restrictScalars_apply {f : M → N × 
   exact h.trans (ContinuousLinearMap.restrictScalarsTangent_apply _ _)
 
 end MDifferentiableAt
+section CauchyRiemann
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M] {F : Type*} [NormedAddCommGroup F]
+  [NormedSpace ℂ F] {N : Type*} [TopologicalSpace N] [ChartedSpace F N]
+
+/-- **The Cauchy–Riemann equation on a complex curve.** A map `f` from a manifold modelled on `ℂ`
+to a manifold modelled on a complex normed space, real differentiable at `x`, is complex
+differentiable at `x` exactly when its real derivative sends `I` to `I` times its value at `1`.
+This is the manifold version of Mathlib's `differentiableAt_complex_iff_differentiableAt_real`. -/
+theorem MDifferentiableAt.mdifferentiableAt_complex_iff {f : M → N} {x : M}
+    (hf : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x) :
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ, F) f x ↔
+      @id (ℂ →L[ℝ] F) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x) Complex.I =
+        Complex.I • @id (ℂ →L[ℝ] F) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x) 1 := by
+  constructor
+  · intro h
+    have e1 := h.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ (1 : ℂ)
+    have eI := h.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ Complex.I
+    have hs := (mfderiv 𝓘(ℂ) 𝓘(ℂ, F) f x).map_smul Complex.I (1 : ℂ)
+    have hI : (Complex.I : ℂ) = Complex.I • (1 : ℂ) := by simp
+    exact eI.trans ((congrArg (mfderiv 𝓘(ℂ) 𝓘(ℂ, F) f x) hI).trans (hs.trans (congrArg _ e1.symm)))
+  · intro h1
+    refine (TauCeti.mdifferentiableAt_iff_restrictScalars ℝ
+      (by rwa [modelWithCornersSelf_restrictScalars, modelWithCornersSelf_restrictScalars])).2
+      ⟨@id (ℂ →L[ℂ] F) (ContinuousLinearMap.complexOfReal
+        (@id (ℂ →L[ℝ] F) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x)) h1), ?_⟩
+    -- The two models over `ℝ` are equal, so the two real derivatives agree.
+    have key : mfderiv (𝓘(ℂ).restrictScalars ℝ) (𝓘(ℂ, F).restrictScalars ℝ) f x =
+        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x := by
+      rw [modelWithCornersSelf_restrictScalars, modelWithCornersSelf_restrictScalars]
+    rw [key]
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    exact (ContinuousLinearMap.restrictScalarsTangent_apply _ v).trans
+      (congrFun (ContinuousLinearMap.coe_complexOfReal h1) v)
+
+end CauchyRiemann
 
 end
