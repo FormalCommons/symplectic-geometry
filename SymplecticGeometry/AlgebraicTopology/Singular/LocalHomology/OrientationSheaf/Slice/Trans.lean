@@ -91,6 +91,13 @@ and, for the last two steps,
 which reads the identification of `ψ^*` with the pushforward along `φ`, followed by the transport
 along `φ`, on stalks for any homeomorphism (`OrientationSheaf/Homeomorph.lean`).
 
+Since both lemmas read the stalk maps through the same stalk isomorphism of `ν`, and a morphism
+into an orientation sheaf is determined by its stalks at interior points
+(`SymplecticGeometry.orientationSheaf_hom_ext`), the slice isomorphism of `ν` in one step equals
+the two-step one:
+`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_eq_twoStepSliceOrientationSheafIso`
+is the transitivity law of the slice isomorphism of sheaves.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -859,6 +866,27 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
   exact stalkIso_linearMapEquivOfEquivTensor_sndSlice_congr h k y hy s _
     h.sndSliceChartedSpace_def.symm _ (h.sndSliceHomeomorph_symm_apply y)
     (h.sndSliceHomeomorph.apply_symm_apply y) (by simp [sndSliceHomeomorph_symm_apply]) _ _ _ _ _ _
+
+/-- **Transitivity of the slice isomorphism of sheaves.** Let `ν : T → F₁ × F₂` be a normal
+coordinate of `C`. The slice isomorphism `IsNormalCoordinate.sliceOrientationSheafIso` of `ν` in
+one step is the composite `twoStepSliceOrientationSheafIso` of the slice isomorphisms of the
+first slice `C₁` and of the second slice `C₂ ⊆ C₁`, with the twists curried, the pullbacks
+composed and the orientation sheaf transported along `IsNormalCoordinate.sndSliceHomeomorph`.
+
+Both are morphisms into an orientation sheaf, so by `orientationSheaf_hom_ext` it is enough to
+compare them on stalks at the points of the manifold interior of `C`, and there
+`stalkFunctor_map_sliceOrientationSheafIso_hom` and
+`stalkFunctor_map_twoStepSliceOrientationSheafIso_hom` read both through the same stalk
+isomorphism `IsNormalCoordinate.orientationSheafStalkEquiv` of `ν`. -/
+theorem sliceOrientationSheafIso_eq_twoStepSliceOrientationSheafIso :
+    letI := h.chartedSpace
+    h.sliceOrientationSheafIso k = h.twoStepSliceOrientationSheafIso k := by
+  let := h.chartedSpace
+  refine Iso.ext (orientationSheaf_hom_ext k C I₂ fun y ↦ ?_)
+  ext s
+  rw [stalkFunctor_map_sliceOrientationSheafIso_hom,
+    stalkFunctor_map_twoStepSliceOrientationSheafIso_hom h k y
+      ((h.mem_interior_iff _).1 y.property)]
 
 end IsNormalCoordinate
 
