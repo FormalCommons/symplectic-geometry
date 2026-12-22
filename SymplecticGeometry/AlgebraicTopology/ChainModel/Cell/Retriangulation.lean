@@ -264,8 +264,8 @@ theorem mem_pseudomanifoldBoundary_stratumComplex_iff {s : X.Idx}
   exact ⟨fun ⟨σ, ⟨t, hts, hσ⟩, hσρ⟩ => ⟨t, hts, σ, hσ, hσρ⟩,
     fun ⟨t, hts, σ, hσ, hσρ⟩ => ⟨σ, ⟨t, hts, hσ⟩, hσρ⟩⟩
 
-/-- The union of the closed simplices of the boundary subcomplex of the stratum complex of `s`, as
-a pseudomanifold of dimension `X.dim s`, is the union of the closed strata below `s`, in
+/-- Taken together, the convex hulls of the faces in the boundary subcomplex of the stratum complex
+of `s`, as a pseudomanifold of dimension `X.dim s`, cover exactly the closed strata below `s`, in
 barycentric coordinates. -/
 theorem biUnion_pseudomanifoldBoundary_stratumComplex (s : X.Idx) :
     ⋃ ρ ∈ (X.stratumComplex s).pseudomanifoldBoundary (X.dim s),
@@ -387,10 +387,9 @@ theorem IsCompatible.mem_realizationPolyhedron_stratumSubcomplex_iff
   rw [stratumSubcomplex_def, Geometry.SimplicialComplex.mem_realizationPolyhedron_restrict_iff
     Geometry.SimplicialComplex.restrictConvexHull_le, (hr s).space_eq]
 
-/-- For a retriangulation `r` compatible with the strata, a face of the vertex scheme of `r.complex`
-lies in the boundary subcomplex of the stratum subcomplex of `r` at `s`, as a pseudomanifold of
-dimension `X.dim s`, exactly when it lies in the stratum subcomplex of `r` at some stratum
-`t < s`. -/
+/-- For a retriangulation `r` compatible with the strata, a finite set of vertices of `r` lies in
+the boundary subcomplex of the stratum subcomplex of `r` at `s`, as a pseudomanifold of dimension
+`X.dim s`, exactly when it is a face of the stratum subcomplex of `r` at some stratum `t < s`. -/
 theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
     {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r) (s : X.Idx)
     {σ : Finset r.complex.vertices} :
