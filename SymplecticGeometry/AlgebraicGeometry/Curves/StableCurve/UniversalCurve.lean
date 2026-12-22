@@ -1227,7 +1227,7 @@ theorem isClosed_nodeLocus : IsClosed (nodeLocus L) := by
   simp only [ofPred_and, ofPred_forall]
   refine isClosed_const.inter (isClosed_const.inter ?_)
   repeat refine isClosed_iInter fun _ ↦ ?_
-  exact isClosed_eq ((continuous_apply _).comp continuous_subtypeVal) continuous_const
+  exact isClosed_eq (Moduli.continuous_coe_apply _) continuous_const
 
 end NodeLocus
 
