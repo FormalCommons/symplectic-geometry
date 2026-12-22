@@ -430,17 +430,18 @@ theorem complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuous
     complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap,
     one_apply_eq_self]
 
-/-- If the continuous complex-linear part of `F` is bounded below by `c`, so that
-`c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖` for all `v`, and its continuous
-complex-antilinear part has operator norm at most `b`, then `F` is bounded below by `c - b`. -/
+/-- If the continuous complex-linear part of `F` is bounded below by `c` at `v`, so that
+`c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖`, and its continuous
+complex-antilinear part has operator norm at most `b`, then `F` is bounded below by `c - b`
+at `v`: `(c - b) * ‖v‖ ≤ ‖F v‖`. -/
 theorem sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap {J : V →L[ℝ] V}
-    {J' : W →L[ℝ] W} {F : V →L[ℝ] W} {c b : ℝ}
-    (hc : ∀ v, c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖)
-    (hb : ‖complexAntilinearPartContinuousLinearMap J J' F‖ ≤ b) (v : V) :
+    {J' : W →L[ℝ] W} {F : V →L[ℝ] W} {c b : ℝ} {v : V}
+    (hc : c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖)
+    (hb : ‖complexAntilinearPartContinuousLinearMap J J' F‖ ≤ b) :
     (c - b) * ‖v‖ ≤ ‖F v‖ := by
   simpa only [
     complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
-    using ContinuousLinearMap.sub_mul_norm_le_norm_add_apply (hc v) hb
+    using ContinuousLinearMap.sub_mul_norm_le_norm_add_apply hc hb
 
 /-- When `J` and `J'` do not increase norms, the continuous complex-linear part
 `TauCeti.complexLinearPartContinuousLinearMap J J' F` has operator norm at most `‖F‖`. -/

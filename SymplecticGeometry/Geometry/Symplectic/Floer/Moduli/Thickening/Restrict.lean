@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 import SymplecticGeometry.Algebra.BigOperators.Subset
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stability
 
 /-!
 # Restricting a thickened trajectory to a subset of its data
@@ -25,6 +26,13 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
 * `ThickenedTrajectory.restrictHom`: an isomorphism of thickened trajectories gives an
   isomorphism of their restrictions, with the same isomorphism of pre-trajectories
   (`ThickenedTrajectory.val_hom_restrictHom`); it is functorial and injective.
+* `ThickenedTrajectory.IsStable.restrict`: the restriction of a stable thickened trajectory is
+  stable. It has the same pre-trajectory as `x`, so the same trivial components, and on `x`
+  each of them carries three or more special points
+  (`ThickenedTrajectory.IsStable.two_lt_encard_specialPoints`), which suffices
+  (`ThickenedTrajectory.isStable_of_forall_two_lt_encard_specialPoints`). The argument of the
+  stable-map counterpart, `SymplecticGeometry.StableMap.ThickenedMap.finite_aut_restrict`, does
+  not carry over, since the identification `φ α` of a datum sees only the segment of `α`.
 
 The construction follows `SymplecticGeometry.StableMap.ThickenedMap.restrict` and
 `SymplecticGeometry.StableMap.ThickenedMap.restrictHom`, its counterpart for thickened stable
@@ -203,6 +211,19 @@ theorem restrictHom_injective :
   fun f f' hff' ↦ InducedWideGroupoid.hom_ext <| by
     rw [← val_hom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f,
       ← val_hom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f', hff']
+
+/-! ### Stability of restrictions -/
+
+/-- **The restriction of a stable thickened trajectory is stable.** If a `B`-thickened trajectory
+`x` whose vectors vanish at the indices of `B \ A` has finitely many automorphisms, so does its
+restriction to `A`. -/
+theorem IsStable.restrict (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰 B}
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) (hst : x.IsStable) :
+    (x.restrict hAB hx).IsStable :=
+  -- The restriction has the pre-trajectory of `x` (`restrict_toPreTrajectory`), so its trivial
+  -- components are those of `x`.
+  (x.restrict hAB hx).isStable_of_forall_two_lt_encard_specialPoints fun _ _ hv ↦
+    IsStable.two_lt_encard_specialPoints x hst hv
 
 end ThickenedTrajectory
 

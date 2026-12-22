@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
+import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
 /-!
 # Purity of subdivisions of geometric simplicial complexes
@@ -59,6 +60,11 @@ subdivision lies in no edge.
   `k`-dimensional complex is pure of dimension `k`.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_mem_faces_card_eq`: it has a face with `k + 1`
   vertices if the subdivided complex has a face.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_coface_of_convexHull_subset`: a face of the
+  subdivision inside the convex hull of a `k`-simplex of the subdivided complex lies in a face
+  with `k + 1` vertices inside it.
+* `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_biUnion_card_eq`: the convex hull
+  of such a `k`-simplex is covered by the faces of the subdivision with `k + 1` vertices inside it.
 * `Geometry.SimplicialComplex.isPure_restrictConvexHull_convexHull`: the faces of a complex inside
   the convex hull of one of its `k`-simplices form a pure complex of dimension `k`.
 * `Geometry.SimplicialComplex.map_val_vertexScheme`: relabeling the faces of the vertex scheme
@@ -190,7 +196,7 @@ end Field
 section Real
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {s t : Finset E} {x : E} {k : ℕ}
+  {s t σ : Finset E} {x : E} {k : ℕ}
 
 /-- **Near a point of an open face, a locally finite complex is covered by the faces through that
 face.** If `L` is locally finite, `t` is a face of `L` and `x` lies in the intrinsic interior of
@@ -284,6 +290,54 @@ theorem IsSubdivision.exists_mem_faces_card_eq (h : L.IsSubdivision K)
   obtain ⟨s, hs, -⟩ := mem_iUnion₂.1 hxL
   obtain ⟨u, hu, -, hcard⟩ := (h.isPure hL hK).exists_coface hs
   exact ⟨u, hu, hcard⟩
+
+/-- **A face of a subdivision inside a `k`-simplex lies in a `k`-simplex inside it.** Let `L` be
+a locally finite subdivision of `K`, and `σ` a face of `K` with `k + 1` vertices. Every face `s`
+of `L` whose convex hull lies in that of `σ` is contained in a face of `L` with `k + 1` vertices
+whose convex hull also lies in that of `σ`. -/
+theorem IsSubdivision.exists_coface_of_convexHull_subset (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
+    (hσk : σ.card = k + 1) (hs : s ∈ L.faces)
+    (hsσ : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (σ : Set E)) :
+    ∃ t ∈ L.faces, s ⊆ t ∧ t.card = k + 1 ∧
+      convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by
+  -- The faces of `L` inside the convex hull of `σ` subdivide the faces of `K` inside it, which
+  -- form a pure complex of dimension `k`.
+  set A := K.restrictConvexHull (convexHull ℝ (σ : Set E))
+  have hσA : σ ∈ A.faces := mem_restrictConvexHull_faces.2 ⟨hσ, subset_rfl⟩
+  have hA : A.space ⊆ convexHull ℝ (σ : Set E) :=
+    space_restrictConvexHull_subset.trans inter_subset_right
+  obtain ⟨t, ht, hst, htk⟩ :=
+    ((h.restrictConvexHull restrictConvexHull_le).isPure
+      (locallyFinite_convexHull_of_le restrictConvexHull_le hL)
+      (isPure_restrictConvexHull_convexHull hσ hσk)).exists_coface
+      (mem_restrictConvexHull_faces.2 ⟨hs, hsσ.trans (convexHull_subset_space hσA)⟩)
+  obtain ⟨htL, htA⟩ := mem_restrictConvexHull_faces.1 ht
+  exact ⟨t, htL, hst, htk, htA.trans hA⟩
+
+/-- **The `k`-simplices of a subdivision cover a `k`-simplex.** Let `L` be a locally finite
+subdivision of `K`, and `σ` a face of `K` with `k + 1` vertices. Every point of the convex hull of
+`σ` lies in the convex hull of a face of `L` with `k + 1` vertices whose convex hull lies in that
+of `σ`. -/
+theorem IsSubdivision.convexHull_subset_biUnion_card_eq (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
+    (hσk : σ.card = k + 1) :
+    convexHull ℝ (σ : Set E) ⊆ ⋃ t ∈ {t ∈ L.faces | t.card = k + 1 ∧
+      convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)}, convexHull ℝ (t : Set E) := by
+  intro x hx
+  -- The faces of `L` inside the convex hull of `σ` cover it.
+  set A := K.restrictConvexHull (convexHull ℝ (σ : Set E))
+  have hσA : σ ∈ A.faces := mem_restrictConvexHull_faces.2 ⟨hσ, subset_rfl⟩
+  have hA : A.space ⊆ convexHull ℝ (σ : Set E) :=
+    space_restrictConvexHull_subset.trans inter_subset_right
+  have hxL : x ∈ (L.restrictConvexHull A.space).space := by
+    rw [(h.restrictConvexHull (A := A) restrictConvexHull_le).space_eq]
+    exact convexHull_subset_space hσA hx
+  obtain ⟨s, hs, hxs⟩ := mem_space_iff.1 hxL
+  obtain ⟨hsL, hsA⟩ := mem_restrictConvexHull_faces.1 hs
+  obtain ⟨t, htL, hst, htk, htσ⟩ :=
+    h.exists_coface_of_convexHull_subset hL hσ hσk hsL (hsA.trans hA)
+  exact mem_iUnion₂.2 ⟨t, ⟨htL, htk, htσ⟩, convexHull_mono (Finset.coe_subset.2 hst) hxs⟩
 
 end Real
 
