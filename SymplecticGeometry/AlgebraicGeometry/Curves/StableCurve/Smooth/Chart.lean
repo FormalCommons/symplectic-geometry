@@ -5,12 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
@@ -19,6 +21,8 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FirstJet
+import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 import TauCeti.Topology.Compactification.OnePoint.Division
@@ -66,6 +70,15 @@ sphere, in the order that `TreeCurve.ChartLabels.coordIndexEquiv` gives. All of 
 at the class `C.toModuli hC` of `C`, so `C.toModuli hC` lies in the open set
 `TreeCurve.crossRatioChartSource C hC` where they are finite, on which the chart is continuous.
 
+At gluing parameters `0` the plumbing `TreeCurve.plumb C hC s 0` is the point of the
+deformation of `C` along its stratum (`TreeCurve.plumb_eq_toModuli_stratumDeform`). When `s`
+vanishes at the triple points, these stay in place, so the cross ratio of a stratum coordinate
+`i` is the cross ratio of the fixed triple points of its component and of the moved special point
+of `i` (`TreeCurve.ChartLabels.crossRatios_stratumDeform_coordQuad_stratum`): a Möbius
+transformation of the position `stratumCoord C i.val + s i.val`, finite at `s = 0`. Read in the
+affine chart, its derivative there is nonzero
+(`OnePoint.deriv_affineChart_pgl_smul_coe_ne_zero`), so that coordinate depends only on `s i.val`,
+with nonzero derivative at `0` (`TreeCurve.exists_hasDerivAt_crossRatioChart_plumb_stratum`).
 To compare the chart with the plumbing of `Smooth/Plumbing.lean`, a point `y` of the coordinate
 space `Fin (card L - 3) → ℂ` gives parameters of the plumbing,
 `TreeCurve.ChartLabels.plumbParams`: each stratum coordinate becomes the stratum parameter of
@@ -130,6 +143,9 @@ nonzero constant, while its denominator does not vanish at `τ = 0`.
   `SymplecticGeometry.StableCurve.TreeCurve.isOpen_crossRatioChartSource`,
   `SymplecticGeometry.StableCurve.TreeCurve.continuousOn_crossRatioChart`: the chart is
   continuous on an open neighbourhood of the class of `C`.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_hasDerivAt_crossRatioChart_plumb_stratum`: at
+  gluing parameters `0` and stratum parameters that fix the triple points, a stratum coordinate
+  of the plumbing is a function of its own parameter with nonzero derivative at `0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_plumb_plumbParams`: the
   plumbing at these parameters is continuous near `0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbChart_coordIndexEquiv_eq_div`,
@@ -160,6 +176,7 @@ namespace StableCurve
 namespace TreeCurve
 
 open Filter Function OnePoint Set Topology
+open scoped MatrixGroups
 
 variable {L : Type*} {C : TreeCurve L}
 
@@ -641,6 +658,36 @@ theorem crossRatios_coordQuad_ne_infty (x : l.CoordIndex) :
     rw [crossRatios_coordQuad_node]
     exact coe_ne_infty 0
 
+/-- **The cross ratio of a stratum coordinate along the stratum.** For a parameter `s` along the
+stratum that vanishes at every triple point, the cross ratio of the deformation
+`C.stratumDeform s hs` at the quadruple of the stratum coordinate `i` is the cross ratio of the
+projections of the marks of the triple of its component in `C`, which do not move, and of the
+moved special point `C.stratumPoint s i.val`. -/
+theorem crossRatios_stratumDeform_coordQuad_stratum (i : l.StratumIndex)
+    {s : C.Flag × Bool ⊕ L → ℂ} (hs : s ∈ C.stratumParams)
+    (h0 : ∀ p, l.IsTriplePoint p → s p = 0) :
+    (C.stratumDeform s hs).crossRatios (l.coordQuad hC (.stratum i)) =
+      OnePoint.crossRatio (C.pointToward (C.marking.specialPoint i.val).1
+          (l.triple (C.marking.specialPoint i.val).1 0))
+        (C.pointToward (C.marking.specialPoint i.val).1
+          (l.triple (C.marking.specialPoint i.val).1 1))
+        (C.pointToward (C.marking.specialPoint i.val).1
+          (l.triple (C.marking.specialPoint i.val).1 2))
+        (C.stratumPoint s i.val) := by
+  set v := (C.marking.specialPoint i.val).1
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 (l.injective_pointToward_triple v)
+  -- The triple points do not move, and the special point of `i` moves to `stratumPoint s i.val`.
+  have hpt (k : Fin 3) :
+      (C.stratumDeform s hs).pointToward v (l.triple v k) = C.pointToward v (l.triple v k) := by
+    have hp := l.specialPoint_triplePointEquiv_symm (v, k)
+    rw [pointToward_stratumDeform s hs hp,
+      C.stratumPoint_of_eq_zero (h0 _ (l.triplePointEquiv.symm (v, k)).property), hp]
+  have hlabel : (C.stratumDeform s hs).pointToward v (i.label hC) = C.stratumPoint s i.val :=
+    pointToward_stratumDeform s hs
+      (Sigma.ext rfl (heq_of_eq (StratumIndex.pointToward_label hC i).symm))
+  rw [crossRatios_eq_crossRatio (C := C.stratumDeform s hs) (v := v)] <;>
+    simp [hpt, hlabel, h01, h02, h12, v]
+
 /-! ### The node coordinates where the gluing parameter vanishes -/
 
 /-- **The numerator of the cross ratio of a node vanishes with its gluing parameter.** At
@@ -741,6 +788,48 @@ theorem crossRatioChart_toModuli_node (f : C.Flag) :
       ((C.chartLabels hC).coordIndexEquiv (.node _ f)) = 0 := by
   rw [crossRatioChart_coordIndexEquiv, coe_toModuli,
     (C.chartLabels hC).crossRatios_coordQuad_node hC f, OnePoint.affineChart_coe]
+
+/-- **A stratum coordinate of the plumbing at gluing parameters `0`.** For a stratum coordinate
+`i` of the cross-ratio chart at a stable tree `C`, there are a function `g : ℂ → ℂ` and a
+nonzero `d` with `HasDerivAt g d 0` such that, for every parameter `s` along the stratum that
+vanishes at every triple point, the coordinate of index `i` of the plumbing `C.plumb hC s 0` is
+`g (s i.val)`. So along these parameters this coordinate depends only on the parameter of the
+special point of `i`, with nonzero derivative at `0`: it is a Möbius transformation of the
+position `stratumCoord C i.val + s i.val`, finite at `s = 0`. -/
+theorem exists_hasDerivAt_crossRatioChart_plumb_stratum (i : (C.chartLabels hC).StratumIndex) :
+    ∃ g : ℂ → ℂ, ∃ d : ℂ, d ≠ 0 ∧ HasDerivAt g d 0 ∧
+      ∀ s ∈ C.stratumParams, (∀ p, (C.chartLabels hC).IsTriplePoint p → s p = 0) →
+        C.crossRatioChart hC (C.plumb hC s 0)
+          ((C.chartLabels hC).coordIndexEquiv (.stratum i)) = g (s i.val) := by
+  set v := (C.marking.specialPoint i.val).1
+  set a : Fin 3 → OnePoint ℂ := fun k ↦ C.pointToward v ((C.chartLabels hC).triple v k)
+  obtain ⟨h01, h02, h12⟩ :=
+    Fin.injective_three_iff.1 ((C.chartLabels hC).injective_pointToward_triple v)
+  obtain ⟨k, hk0, hk1, hk2⟩ := exists_pgl_smul_eq_zero_one_infty h01 h02 h12
+  -- The cross ratio with the triple points of `v`, in the coordinate of `v`, is a Möbius
+  -- transformation `G`.
+  set G : PGL(2, ℂ) := k * Matrix.ProjectiveSpecialLinearGroup.toPGL (C.stratumChart v)⁻¹
+  have hG (z : ℂ) : OnePoint.crossRatio (a 0) (a 1) (a 2)
+      ((C.stratumChart v)⁻¹ • (z : OnePoint ℂ)) = G • (z : OnePoint ℂ) := by
+    rw [crossRatio_eq_smul _ hk0 hk1 hk2, mul_smul,
+      Matrix.ProjectiveSpecialLinearGroup.toPGL_smul]
+  -- At `s = 0` it is the cross ratio of `C` at the quadruple of `i`, which is finite.
+  have hfin : G • (C.stratumCoord i.val : OnePoint ℂ) ≠ ∞ := by
+    rw [← hG, coe_stratumCoord, inv_smul_smul,
+      ← (C.chartLabels hC).crossRatios_coordQuad_stratum hC i]
+    exact (C.chartLabels hC).crossRatios_coordQuad_ne_infty hC _
+  have hd := deriv_affineChart_pgl_smul_coe_ne_zero G hfin
+  refine ⟨fun z ↦ OnePoint.affineChart (G • ((C.stratumCoord i.val + z : ℂ) : OnePoint ℂ)), _, hd,
+    ?_, fun s hs h0 ↦ ?_⟩
+  · have h : HasDerivAt (fun w : ℂ ↦ OnePoint.affineChart (G • (w : OnePoint ℂ)))
+        (deriv (fun w : ℂ ↦ OnePoint.affineChart (G • (w : OnePoint ℂ))) (C.stratumCoord i.val))
+        (C.stratumCoord i.val + 0) := by
+      rw [add_zero]
+      exact (differentiableAt_of_deriv_ne_zero hd).hasDerivAt
+    exact h.comp_const_add (C.stratumCoord i.val) 0
+  · rw [crossRatioChart_coordIndexEquiv, C.plumb_eq_toModuli_stratumDeform hC s hs, coe_toModuli,
+      (C.chartLabels hC).crossRatios_stratumDeform_coordQuad_stratum hC i hs h0,
+      stratumPoint_def, hG]
 
 /-- **The cross ratio of a node vanishes with its gluing parameter.** Near `(0, 0)`, at the
 parameters `(s, t)` with `t f = 0`, the cross ratio of the plumbing at the quadruple of the node
