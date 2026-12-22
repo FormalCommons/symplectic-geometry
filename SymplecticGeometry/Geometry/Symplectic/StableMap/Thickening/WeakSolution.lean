@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Analysis.Complex.CauchyRiemann.Weak
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FibreRegularity
+import SymplecticGeometry.Analysis.Calculus.FDeriv.UniformConvergence
+import SymplecticGeometry.Analysis.Complex.CauchyRiemann.DerivativeBound
 import SymplecticGeometry.Analysis.Complex.CauchyRiemann.IsothermalChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -54,6 +56,16 @@ such chart, with `TauCeti.isWeakCauchyRiemannOn_comp_symm_of_isComplexLinear`, t
 in it is a weak solution; it is applied to `c₀` and to each `c (k + N)`. The uniform convergence
 on `T` is Tau Ceti's `TendstoUniformlyOn.comp_tendstoUniformlyOn`. Finitely many early terms of
 the sequence, for which the charts or the cut-off fields may not yet behave, are dropped.
+
+From these properties,
+`thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts` derives that the graph
+coordinates of the `c k` themselves converge in `C¹` near `w₀`. In the isothermal charts, the
+maps converge in `C¹` locally uniformly on `T`, by
+`TauCeti.tendstoLocallyUniformlyOn_fderiv_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`,
+with no passage to subsequences. On a closed disc around `w₀` the graph coordinates of `c k` are
+the maps in the charts after `ε k`, which for large `k` sends the disc into one compact subset of
+`T`; so their derivatives converge uniformly on the disc by the chain rule for moving inner maps,
+`TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn`.
 
 ## References
 
@@ -302,6 +314,102 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
     (F := fun k ↦ (es (k + N)).symm) (f := e.symm) (hconvK.comp_tendsto hshift)
     ((isCompact_closedBall w₀ r).uniformContinuousOn_of_continuous hG0) (hesS.comp_tendsto hshift)
     (Filter.Eventually.of_forall hsrc) hsrc₀
+
+/-- **The graph coordinates in charts converge in `C¹` along a sequence.** Under the hypotheses of
+`thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm`, with
+`c k → c₀` and `G c = thickened.graphCoordInCharts A α (σ α) R y₀ c`, there is an open set
+`U ∋ w₀` on which `G c₀` is `C¹` and on which the `G (c k)` converge to `G c₀` uniformly, and
+their derivatives converge uniformly to that of `G c₀`. -/
+theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
+    [FiniteDimensional ℝ F] [I.Boundaryless]
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
+      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
+    {R : (γ : A) → γ.val.chart.X → ℂ}
+    (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
+    {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
+    (hw : (thickened.chartBase A α c₀, w₀) ∈ (σ α).source)
+    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
+      γ.val.chart.family.incl '' (σ γ).target)
+    (hb : ∀ γ, thickened.chartBase A γ c₀ ∈
+      (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source)
+    {c : ℕ → thickened Jfam g n β A} (hc : Tendsto c atTop (𝓝 c₀)) :
+    ∃ U : Set ℂ, IsOpen U ∧ w₀ ∈ U ∧
+      ContDiffOn ℝ 1 (thickened.graphCoordInCharts A α (σ α) R y₀ c₀) U ∧
+      TendstoUniformlyOn (fun k ↦ thickened.graphCoordInCharts A α (σ α) R y₀ (c k))
+        (thickened.graphCoordInCharts A α (σ α) R y₀ c₀) atTop U ∧
+      TendstoUniformlyOn (fun k ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ (c k)))
+        (fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c₀)) atTop U := by
+  set G := thickened.graphCoordInCharts A α (σ α) R y₀
+  obtain ⟨N, ε₀, ε, hw₀, hε₀1, -, hεk, hεC, hεD, T, hT₀, -, -, -, -, -, -, J₀, J, -, hJk, hJt,
+      -, -, hsol, hsol2, -, huC⟩ :=
+    thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm hJ hA hσ hR hw hγ hb hu hc
+  -- The maps read in the isothermal charts converge in `C¹` on `T`.
+  obtain ⟨hu1, hu₀1, hDconv⟩ :=
+    tendstoLocallyUniformlyOn_fderiv_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn
+      (p := 3) (J := fun k _ ↦ J k) (J₀ := fun _ ↦ J₀) (by norm_num)
+      (fun k ↦ (hJk k).of_le (by exact_mod_cast le_top)) (fun i _ ↦ hJt i)
+      (fun k ↦ (MeasureTheory.ae_restrict_iff' T.isOpen.measurableSet).2 (.of_forall (hsol2 k)))
+      (fun k ↦ hsol k 3) huC.tendstoLocallyUniformlyOn
+  -- A closed disc `Q` around `w₀` that `ε₀` maps into `T`, and a compact `L ⊆ T` into which the
+  -- `ε k` map it for large `k`.
+  obtain ⟨r, hr0, hrS⟩ := Metric.nhds_basis_closedBall.mem_iff.1
+    ((ε₀.isOpen_inter_preimage T.isOpen).mem_nhds ⟨hw₀, hT₀⟩)
+  set Q := Metric.closedBall w₀ r
+  have hQ : IsCompact Q := isCompact_closedBall w₀ r
+  have hQs : Q ⊆ ε₀.source := fun x hx ↦ (hrS hx).1
+  have hε₀c : ContinuousOn ε₀ Q := ε₀.continuousOn.mono hQs
+  have hQ₀ : IsCompact (ε₀ '' Q) := hQ.image_of_continuousOn hε₀c
+  obtain ⟨L, hL, hQL, hLT⟩ := exists_compact_between hQ₀ T.isOpen
+    (image_subset_iff.2 fun x hx ↦ (hrS hx).2)
+  have hεQ := hεC.mono hQs
+  have hεL : ∀ᶠ k in atTop, MapsTo (ε k) Q L :=
+    hεQ.eventually_mapsTo (mapsTo_image _ _) hQ₀ (subset_interior_iff_mem_nhdsSet.1 hQL)
+  have hε₀L : MapsTo ε₀ Q L := fun x hx ↦ interior_subset (hQL (mem_image_of_mem _ hx))
+  have hdiff (e : OpenPartialHomeomorph ℂ ℂ) (he : ContDiffOn ℝ 1 e ε₀.source) {x : ℂ}
+      (hx : x ∈ Q) : DifferentiableAt ℝ e x :=
+    ((he.contDiffAt (ε₀.open_source.mem_nhds (hQs hx))).differentiableAt one_ne_zero)
+  have hdiffT {f : ℂ → (A → ℂ) × F} (hf : ContDiffOn ℝ 1 f T) {y : ℂ} (hy : y ∈ L) :
+      DifferentiableAt ℝ f y :=
+    (hf.contDiffAt (T.isOpen.mem_nhds (hLT hy))).differentiableAt one_ne_zero
+  -- Near a point of `Q`, the graph coordinates are the maps in the charts after the chart.
+  have heq (c' : thickened Jfam g n β A) (e : OpenPartialHomeomorph ℂ ℂ)
+      (hes : e.source = ε₀.source) {x : ℂ} (hx : x ∈ Q) : G c' =ᶠ[𝓝 x] (G c' ∘ e.symm) ∘ e :=
+    Filter.eventually_of_mem (e.open_source.mem_nhds (hes ▸ hQs hx)) fun y hy ↦ by
+      simp [e.left_inv hy]
+  have hval (c' : thickened Jfam g n β A) (e : OpenPartialHomeomorph ℂ ℂ)
+      (hes : e.source = ε₀.source) {x : ℂ} (hx : x ∈ Q) : G c' x = (G c' ∘ e.symm) (e x) :=
+    (heq c' e hes hx).eq_of_nhds
+  have hu₀d : ContinuousOn (fderiv ℝ (G c₀ ∘ ε₀.symm)) T :=
+    hu₀1.continuousOn_fderiv_of_isOpen T.isOpen le_rfl
+  -- Uniform convergence on `Q` of the maps, and of their derivatives.
+  have hC0 : TendstoUniformlyOn (fun k ↦ G (c (k + N))) (G c₀) atTop Q := by
+    refine (TendstoUniformlyOn.comp_tendstoUniformlyOn (huC.mono hLT)
+      (hL.uniformContinuousOn_of_continuous (hu₀1.continuousOn.mono hLT)) hεQ hεL hε₀L).congr
+      (.of_forall fun k x hx ↦ (hval _ _ (hεk k).1 hx).symm) |>.congr_right
+      fun x hx ↦ (hval _ _ rfl hx).symm
+  have hC1 :
+      TendstoUniformlyOn (fun k ↦ fderiv ℝ (G (c (k + N)))) (fderiv ℝ (G c₀)) atTop Q := by
+    refine (TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn
+      (u := fun k ↦ G (c (k + N)) ∘ (ε k).symm) (ε := fun k ↦ ε k) hL hQ
+      ((tendstoLocallyUniformlyOn_iff_forall_isCompact T.isOpen).1 hDconv L hLT hL)
+      (hu₀d.mono hLT) (.of_forall fun k _ hy ↦ hdiffT (hu1 k) hy) (fun _ hy ↦ hdiffT hu₀1 hy)
+      hεQ (hεD.mono hQs) ((hε₀1.continuousOn_fderiv_of_isOpen ε₀.open_source le_rfl).mono hQs)
+      (.of_forall fun k _ hx ↦ hdiff _ (hεk k).2.1 hx) (fun _ hx ↦ hdiff _ hε₀1 hx) hεL
+      hε₀L).congr (.of_forall fun k x hx ↦ (heq _ _ (hεk k).1 hx).fderiv_eq.symm) |>.congr_right
+      fun x hx ↦ (heq _ _ rfl hx).fderiv_eq.symm
+  refine ⟨Metric.ball w₀ r, Metric.isOpen_ball, Metric.mem_ball_self hr0, ?_, ?_, ?_⟩
+  · refine (hu₀1.comp (hε₀1.mono hQs) fun x hx ↦ hLT (hε₀L hx)).congr
+      (fun x hx ↦ hval _ _ rfl hx)
+      |>.mono Metric.ball_subset_closedBall
+  · rw [← map_add_atTop_eq_nat N]
+    exact tendstoUniformlyOn_map_iff.2 (hC0.mono Metric.ball_subset_closedBall)
+  · rw [← map_add_atTop_eq_nat N]
+    exact tendstoUniformlyOn_map_iff.2 (hC1.mono Metric.ball_subset_closedBall)
 
 end StableMap
 
