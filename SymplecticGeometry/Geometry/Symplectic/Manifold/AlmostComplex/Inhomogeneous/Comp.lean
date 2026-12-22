@@ -26,8 +26,7 @@ from Tau Ceti:
   when `g` is `C^{n+1}`.
 
 They are stated under their Tau Ceti names and namespace, with Tau Ceti's statements, proofs and
-docstrings. The changes are these: they are public, where Tau Ceti's are `private`, and
-`compField` is `@[expose]`, so that other files can evaluate it, since
+docstrings. The changes are these: they are public, where Tau Ceti's are `private`, since
 `SymplecticGeometry/Geometry/Symplectic/StableMap/Thickening/Equivariant.lean` reparametrizes
 hom sections that are not inhomogeneous terms; the variables of the section that they do not use
 are left out, and the imports are those that they need. Because of the first change, a move of
@@ -62,7 +61,7 @@ variable [FiniteDimensional ℝ EP] [FiniteDimensional ℝ EQ]
 
 /-- The field `(x, y) ↦ ν(g x, y) ∘ dg_x` underlying the reparametrization of an inhomogeneous
 term along `g`. -/
-@[expose] def compField (A : DomainDependentHomSection I M IP P n) (g : Q → P) (q : Q × M) :
+def compField (A : DomainDependentHomSection I M IP P n) (g : Q → P) (q : Q × M) :
     TangentSpace IQ q.1 →L[ℝ] TangentSpace I q.2 :=
   A.tangentHom (g q.1, q.2) ∘L mfderiv IQ IP g q.1
 

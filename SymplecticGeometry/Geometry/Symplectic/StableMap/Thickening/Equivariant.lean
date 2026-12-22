@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Comp
+import all SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Comp
 
 /-!
 # The action of the group of a chart on its smooth locus and its relative forms
@@ -56,6 +56,11 @@ forms `η (y, x) : T_y^v → T_x M` on the vertical tangent spaces, by transport
   moves the set near which a form vanishes, and so preserves the perturbation forms, which carry
   the restricted action (`SymplecticGeometry.CurveChart.instDistribMulActionPerturbationForms`).
 
+The value of a relative form of any nodal curve family depends only on the base point and on
+the vertical vector read in the tangent space
+(`SymplecticGeometry.NodalCurveFamily.relativeForms_apply_congr`); this moves values between
+fibres over points that are only propositionally equal, such as `γ⁻¹ • γ • y` and `y`.
+
 A smooth hom section over `Y × M` is moved along the action of `γ⁻¹` on the smooth locus by Tau
 Ceti's `TauCeti.InhomogeneousTerm.compField`, of which the library has a public copy.
 
@@ -71,6 +76,27 @@ open TauCeti.NodalGluing
 open scoped Manifold ContDiff Topology Pointwise
 
 namespace SymplecticGeometry
+
+namespace NodalCurveFamily
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {B : Type*} [TopologicalSpace B] [ChartedSpace H B]
+  {X : Type*} [TopologicalSpace X] {Y : Type*} [TopologicalSpace Y]
+  [ChartedSpace (ModelProd H ℂ) Y] [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y]
+  {F : NodalCurveFamily I B X Y}
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} {M : Type*} [TopologicalSpace M] [ChartedSpace H' M]
+
+/-- The value of a relative form at `(y, x)` on a vertical vector depends only on the point `y`
+and on the vertical vector read in the tangent space of the smooth locus. -/
+theorem relativeForms_apply_congr (η : F.RelativeForms I' M) {y y' : Y} (h : y = y') (x : M)
+    {v : F.verticalSpace y} {v' : F.verticalSpace y'}
+    (hv : (v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) y) = (v' : TangentSpace (I.prod 𝓘(ℝ, ℂ)) y')) :
+    η (y, x) v = η (y', x) v' := by
+  subst h
+  rw [Subtype.ext hv]
+
+end NodalCurveFamily
 
 namespace CurveChart
 
@@ -212,17 +238,6 @@ theorem coe_verticalMFDeriv_verticalMFDeriv (γ δ : c.Γ) (y : c.Y)
     ← mfderiv_comp_apply y ((c.contMDiff_smul_Y γ).mdifferentiableAt (by simp))
       ((c.contMDiff_smul_Y δ).mdifferentiableAt (by simp)), h]
 
-variable {c} in
-/-- The value of a relative form at `(y, x)` on a vertical vector depends only on the point `y`
-and on the vertical vector read in the tangent space of the smooth locus. -/
-theorem relativeForms_apply_congr (η : c.family.RelativeForms I M) {y y' : c.Y} (h : y = y')
-    (x : M) {v : c.family.verticalSpace y} {v' : c.family.verticalSpace y'}
-    (hv : (v : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) y) =
-      (v' : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) y')) :
-    η (y, x) v = η (y', x) v' := by
-  subst h
-  rw [Subtype.ext hv]
-
 /-- **The action of the group of a chart on its relative forms**, by transport along the action
 on the smooth locus: `(γ • η) (y, x)` is `η (γ⁻¹ • y, x)` composed with the differential of the
 action of `γ⁻¹` on vertical vectors. The group acts trivially on `M`. -/
@@ -231,12 +246,14 @@ instance instDistribMulActionRelativeForms :
   smul γ η q := (η (γ⁻¹ • q.1, q.2)).comp (c.verticalMFDeriv γ⁻¹ q.1)
   one_smul η := by
     funext q
-    refine LinearMap.ext fun w ↦ relativeForms_apply_congr η (by rw [inv_one, one_smul]) q.2 ?_
+    refine LinearMap.ext fun w ↦
+      NodalCurveFamily.relativeForms_apply_congr η (by rw [inv_one, one_smul]) q.2 ?_
     rw [inv_one]
     exact c.coe_verticalMFDeriv_one q.1 w
   mul_smul γ δ η := by
     funext q
-    refine LinearMap.ext fun w ↦ relativeForms_apply_congr η (by rw [mul_inv_rev, mul_smul]) q.2 ?_
+    refine LinearMap.ext fun w ↦
+      NodalCurveFamily.relativeForms_apply_congr η (by rw [mul_inv_rev, mul_smul]) q.2 ?_
     rw [mul_inv_rev]
     exact (c.coe_verticalMFDeriv_verticalMFDeriv δ⁻¹ γ⁻¹ q.1 w).symm
   smul_zero γ := by
@@ -251,6 +268,7 @@ variable {c}
 /-- **The action of the group of a chart on its relative forms**, at `q = (y, x)`: `γ • η` takes
 on a vertical vector `w` at `y` the value of `η` at `(γ⁻¹ • y, x)` on the image of `w` under the
 differential of `γ⁻¹`. -/
+@[simp]
 theorem smul_relativeForms_apply (γ : c.Γ) (η : c.family.RelativeForms I M) (q : c.Y × M)
     (w : c.family.verticalSpace q.1) :
     (γ • η) q w = η (γ⁻¹ • q.1, q.2) (c.verticalMFDeriv γ⁻¹ q.1 w) :=
@@ -260,9 +278,8 @@ theorem smul_relativeForms_apply (γ : c.Γ) (η : c.family.RelativeForms I M) (
 instance instSMulCommClassRelativeForms : SMulCommClass c.Γ ℝ (c.family.RelativeForms I M) where
   smul_comm γ t η := by
     funext q
-    exact LinearMap.ext fun w ↦ by
-      rw [smul_relativeForms_apply, Pi.smul_apply, Pi.smul_apply, LinearMap.smul_apply,
-        LinearMap.smul_apply, smul_relativeForms_apply]
+    ext w
+    simp
 
 /-- A relative form that vanishes near a set `S` of the total space is carried by `γ` to one that
 vanishes near `γ • S`. -/
@@ -290,7 +307,7 @@ theorem isInvariantPair_iff {γ : c.Γ} {η η' : c.family.RelativeForms I M} :
       (γ⁻¹ • q.1) q.2 (c.verticalMFDeriv γ⁻¹ q.1 w)
       (c.verticalMFDeriv γ (γ⁻¹ • q.1) (c.verticalMFDeriv γ⁻¹ q.1 w))
       (coe_verticalMFDeriv_apply ..)]
-    refine relativeForms_apply_congr η' (smul_inv_smul γ q.1).symm q.2 ?_
+    refine NodalCurveFamily.relativeForms_apply_congr η' (smul_inv_smul γ q.1).symm q.2 ?_
     rw [coe_verticalMFDeriv_verticalMFDeriv, mul_inv_cancel]
     exact (c.coe_verticalMFDeriv_one q.1 w).symm
   · rintro rfl
@@ -299,7 +316,7 @@ theorem isInvariantPair_iff {γ : c.Γ} {η η' : c.family.RelativeForms I M} :
       funext fun y ↦
         c.family.isOpenEmbedding_incl.injective ((hf y).trans (c.incl_smul_Y γ y).symm)
     rw [smul_relativeForms_apply]
-    refine relativeForms_apply_congr η (inv_smul_smul γ y) x ?_
+    refine NodalCurveFamily.relativeForms_apply_congr η (inv_smul_smul γ y) x ?_
     rw [coe_verticalMFDeriv_apply, hw, ← coe_verticalMFDeriv_apply,
       ← coe_verticalMFDeriv_apply, coe_verticalMFDeriv_verticalMFDeriv, inv_mul_cancel]
     exact c.coe_verticalMFDeriv_one y v
