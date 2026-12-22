@@ -840,8 +840,7 @@ theorem eq_of_forall_pointTowardPoint_eq {x y : GluedCurve C.data}
       Quotient.mk _ (flagPoint C.data (f, !b)) := by
     rw [← hz, mk_flagPoint, mk_flagPoint]
   have hd : (serreGraph C.data).dist (flagPoint C.data (f, !b)).1 u < n := by
-    rw [← hn, ← he.isBetween_tgt.dist_add_dist, he.dist_tgt, hs, serreGraph_tgt]
-    have := (serreGraph C.data).dist_self w
+    rw [← hn, ← hs, he.dist_src_eq, serreGraph_tgt]
     lia
   rw [hmk] at h ⊢
   exact ih _ hd _ _ h rfl
@@ -930,6 +929,16 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     rw [pointToward_of_fst_eq hi] at h
     exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
+
+/-- If the branch `e` lies on the path in the tree from its source to the component of the mark of
+`i`, then the projection of the mark onto the target of `e` is not the flag point of the reverse
+branch: the path from the target to the mark does not go back along `e`. -/
+theorem pointToward_tgt_ne_flagPoint_rev {i : L} {e : (serreGraph C.data).E}
+    (he : (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point i).1 e) :
+    C.pointToward ((serreGraph C.data).tgt e) i ≠
+      (flagPoint C.data ((serreGraph C.data).rev e)).2 := by
+  rw [Ne, pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
+  exact fun h ↦ he.not_crosses_right (SerreGraph.crosses_rev.1 h)
 
 /-- The flag point on a component `v` toward another component `x` is a special point of `v`. -/
 theorem flagPointToward_mem_specialPoints {v x : C.V} (hxv : x ≠ v) :

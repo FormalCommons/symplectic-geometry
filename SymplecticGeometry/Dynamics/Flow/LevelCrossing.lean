@@ -168,8 +168,7 @@ theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow 
   refine ⟨fun x hx ↦ ⟨hW _ hx.1, hτ x hx⟩, fun x hx y hy hxy ↦ ?_, fun z hz ↦ ?_⟩
   · -- `y` lies on the orbit of `x`, at a time when that orbit is in `S'`, as at the time `0`.
     have hyx : y = φ (τ x - τ y) x := by
-      rw [sub_eq_neg_add, φ.map_add, show φ (τ x) x = φ (τ y) y from hxy, ← φ.map_add,
-        neg_add_cancel, map_zero_apply]
+      rw [sub_eq_neg_add, φ.map_add, show φ (τ x) x = φ (τ y) y from hxy, φ.map_neg_apply_map]
     have h0 : τ x - τ y = 0 :=
       (hS' x hx.1).unique (hyx ▸ hy.2) (by rw [map_zero_apply]; exact hx.2)
     rw [hyx, h0, map_zero_apply]

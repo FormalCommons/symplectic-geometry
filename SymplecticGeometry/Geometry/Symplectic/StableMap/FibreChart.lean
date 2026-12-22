@@ -350,6 +350,19 @@ theorem contDiffOn_verticalStructureInChart_extChartAt_symm [IsManifold I ∞ B]
       {p | p.1 ∈ (extChartAt I b₀).target ∧ ((extChartAt I b₀).symm p.1, p.2) ∈ σ.source} :=
   (contMDiffOn_verticalStructureInChart hσ).contDiffOn_comp_extChartAt_symm_prodMap b₀
 
+/-- **The vertical differential of a chart inverts its fibre coordinate on vertical vectors.**
+Along a partial diffeomorphism `σ` over the base, at a point `q` of its source, the vertical
+differential of `σ` at `q`, applied to the fibre part of `dσ⁻¹ u`, gives back each vertical
+vector `u` at `σ q`. -/
+theorem verticalDerivInChart_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {q : B × ℂ} (hq : q ∈ σ.source) (u : F.verticalSpace (σ q)) :
+    F.verticalDerivInChart σ q
+      (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u).2 = u := by
+  rw [verticalDerivInChart_apply hσ hq]
+  exact Subtype.ext <| σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
+    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
+    ((mem_verticalSpace_iff F).1 u.property)
+
 /-- **The fibre coordinate of a chart is complex linear on vertical vectors.** Along a partial
 diffeomorphism `σ` over the base, at a point `(b, w)` of its source, the differential of the
 fibre coordinate `Prod.snd ∘ σ.symm` at `σ (b, w)`, restricted to the vertical space, carries
@@ -364,9 +377,7 @@ theorem isComplexLinear_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.i
   refine TauCeti.isComplexLinear_of_apply fun u ↦ ?_
   set v := (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) u).2
   have hu : (⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ : F.verticalSpace (σ (b, w))) = u :=
-    Subtype.ext <| σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
-      (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
-      ((mem_verticalSpace_iff F).1 u.property)
+    (verticalDerivInChart_apply hσ hq v).symm.trans (verticalDerivInChart_snd_mfderiv_symm hσ hq u)
   have h := verticalStructureInChart_apply hσ hq v
   rw [hu] at h
   exact h.symm
