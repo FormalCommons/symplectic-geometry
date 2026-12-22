@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Isotropy
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -19,7 +19,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import SymplecticGeometry.CategoryTheory.IsoClasses
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.InducedCategory
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 
 /-!
 # Floer trajectories
@@ -43,7 +42,10 @@ the cylinders and spheres, the map `w`, the loops over the punctures and the iso
 do not use the equations, are those of the underlying pre-trajectory, in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory`, and so are its
 trivial components (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`), in
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent`.
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent`. The extension
+`SymplecticGeometry.Floer.PreTrajectory.normalizationMap` of `w` to the normalization of the domain,
+whose isotropy group defines stability, and the symmetries of a trivial cylinder are in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Isotropy`.
 
 ## Main definitions
 
@@ -55,8 +57,6 @@ trivial components (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`)
   pre-trajectories (`SymplecticGeometry.Floer.Trajectory.id_hom`, `comp_hom`, `inv_hom`), and
   an arrow is determined by its isomorphism of domains
   (`SymplecticGeometry.Floer.Trajectory.hom_ext`).
-* `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
-  the normalization of its domain by a value `y₀` at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
   Ceti's isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of its map `w`.
 * `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`: the automorphism group of a
@@ -73,7 +73,7 @@ trivial components (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`)
   `PreTrajectory.sphereMap`.
   `SymplecticGeometry.Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderMap` writes
   the equation on a cylinder as complex linearity of the perturbed derivative.
-* `SymplecticGeometry.Floer.Trajectory.isotropy_normalizationMap_eq` and
+* `SymplecticGeometry.Floer.PreTrajectory.isotropy_normalizationMap_eq` and
   `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_isotropy`: the isotropy group, and so
   stability, does not depend on the value at the punctures.
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_aut`: a trajectory is stable exactly
@@ -105,13 +105,7 @@ The moduli space is the quotient of the stable objects of the groupoid by isomor
 moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation of automorphisms
 along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
 `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`. The proof of
-`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
-adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
-fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
-`TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
-`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup`, to a map that is
-not constant on the component.
+`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`.
 The proof of `Trajectory.isStable_of_forall_two_lt_encard_specialPoints` follows that of Tau Ceti's
 `TauCeti.IsPrestableMap.finite_isotropy_iff`, with the cylinders as a third kind of component, and
 that of `Trajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent` is its step for a
@@ -252,81 +246,13 @@ end Groupoid
 
 open scoped ContDiff
 
-/-- **The map `w` of a trajectory on the normalization of its domain**, with the value `y₀` at
-the points whose classes are not in the punctured domain: the marks `x⁻` and `x⁺` and the points
-of the nodes between consecutive cylinders. This is `TrajectoryDomain.normalizationMap` for the
-map `w`. At a point whose class lies in the punctured domain it is the map `w` at that class
-(`normalizationMap_of_mem`), and elsewhere it is `y₀` (`normalizationMap_of_notMem`). Tau Ceti's
-isotropy groups `NodalGluing.AuxiliaryAut.isotropy` take maps on the normalization, and the
-isotropy group of this map does not depend on `y₀` (`isotropy_normalizationMap_eq`). -/
-def normalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    (Σ _ : x.domain.V, OnePoint ℂ) → M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
-  x.domain.normalizationMap x.map y₀
-
-theorem normalizationMap_def (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    x.normalizationMap y₀ = x.domain.normalizationMap x.map y₀ :=
-  (rfl)
-
-/-- At a point whose class lies in the punctured domain, `normalizationMap y₀` is the map `w` at
-that class. -/
-@[simp]
-theorem normalizationMap_of_mem (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    {z : Σ _ : x.domain.V, OnePoint ℂ}
-    (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured) :
-    x.normalizationMap y₀ z = x.map ⟨_, hz⟩ := by
-  rw [normalizationMap_def, TrajectoryDomain.normalizationMap_of_mem]
-
-/-- At a point whose class is not in the punctured domain, `normalizationMap y₀` is `y₀`. -/
-@[simp]
-theorem normalizationMap_of_notMem (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    {z : Σ _ : x.domain.V, OnePoint ℂ}
-    (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∉ x.domain.punctured) :
-    x.normalizationMap y₀ z = y₀ := by
-  rw [normalizationMap_def, TrajectoryDomain.normalizationMap_of_notMem _ _ _ hz]
-
-/-- **The isotropy group of a trajectory, on its punctured domain.** An automorphism `e` of the
-domain, fixing `x⁻` and `x⁺`, lies in the isotropy group of `normalizationMap y₀` exactly when it
-intertwines the map `w` on the punctured domain: `w ∘ e = w` there. -/
-theorem mem_isotropy_normalizationMap_iff (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (e : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) :
-    e ∈ NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-        (x.normalizationMap y₀) ↔
-      ∀ z, x.map (TrajectoryDomain.puncturedHomeomorph e z) = x.map z := by
-  have key (w : Σ _ : x.domain.V, OnePoint ℂ) :
-      Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) (e w) ∈ x.domain.punctured ↔
-        Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w ∈ x.domain.punctured := by
-    simpa using TrajectoryDomain.gluedCurveHomeomorph_mem_punctured_iff e
-      (x := Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w)
-  have hpt (w : Σ _ : x.domain.V, OnePoint ℂ)
-      (hw : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w ∈ x.domain.punctured) :
-      TrajectoryDomain.puncturedHomeomorph e ⟨_, hw⟩ = ⟨_, (key w).2 hw⟩ :=
-    Subtype.ext (by simp)
-  rw [NodalGluing.AuxiliaryAut.mem_isotropy_iff_forall]
-  refine ⟨fun he ⟨z, hz⟩ ↦ ?_, fun he w ↦ ?_⟩
-  · obtain ⟨w, rfl⟩ := Quotient.exists_rep z
-    rw [hpt w hz, ← x.normalizationMap_of_mem y₀, ← x.normalizationMap_of_mem y₀]
-    exact he w
-  · by_cases hw : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w ∈ x.domain.punctured
-    · rw [x.normalizationMap_of_mem y₀ hw, x.normalizationMap_of_mem y₀ ((key w).2 hw),
-        ← he ⟨_, hw⟩, hpt w hw]
-    · rw [x.normalizationMap_of_notMem y₀ hw, x.normalizationMap_of_notMem y₀ (mt (key w).1 hw)]
-
-/-- **The isotropy group of a trajectory does not depend on the value at the punctures.** -/
-theorem isotropy_normalizationMap_eq (y₀ y₁ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-        (x.normalizationMap y₀) =
-      NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-        (x.normalizationMap y₁) := by
-  ext e
-  rw [mem_isotropy_normalizationMap_iff, mem_isotropy_normalizationMap_iff]
-
 /-- **A stable trajectory**: the isotropy group of its map `w`, Tau Ceti's
 `NodalGluing.AuxiliaryAut.isotropy` for the automorphisms of the domain that fix `x⁻` and `x⁺`, is
 finite. The map `w` is defined on the punctured domain only; it is extended to the normalization of
-the domain by an arbitrary value `y₀` at the other points (`normalizationMap`). The isotropy group
-does not depend on `y₀` (`isotropy_normalizationMap_eq`), so one value suffices
-(`isStable_iff_finite_isotropy`), and stability is the finiteness of the group of automorphisms of
-the trajectory (`isStable_iff_finite_aut`). -/
+the domain by an arbitrary value `y₀` at the other points (`PreTrajectory.normalizationMap`). The
+isotropy group does not depend on `y₀` (`PreTrajectory.isotropy_normalizationMap_eq`), so one value
+suffices (`isStable_iff_finite_isotropy`), and stability is the finiteness of the group of
+automorphisms of the trajectory (`isStable_iff_finite_aut`). -/
 def IsStable : Prop :=
   ∀ y₀, Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
     (x.normalizationMap y₀))
@@ -344,7 +270,7 @@ theorem isStable_iff_finite_isotropy (y₀ : M × AddCircle (1 : ℝ) × orderPo
         (x.normalizationMap y₀)) := by
   rw [isStable_def]
   refine ⟨fun h ↦ h y₀, fun h y₁ ↦ ?_⟩
-  rwa [isotropy_normalizationMap_eq x y₁ y₀]
+  rwa [x.isotropy_normalizationMap_eq y₁ y₀]
 
 /-- **The automorphisms of a trajectory are its isotropy group**: an automorphism of a
 trajectory is its automorphism of the domain, which lies in the isotropy group of the map `w`
@@ -358,9 +284,9 @@ def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n
     (x.mem_isotropy_normalizationMap_iff y₀ _).2
       (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom.hom)⟩
   invFun g := .of <| (Groupoid.isoEquivHom x x).symm
-    (InducedCategory.homMk ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩)
-  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
-  right_inv _ := rfl
+    (InducedCategory.homMk (x.isoOfIsotropy y₀ g))
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext (x.domainIso_isoOfIsotropy y₀ _)
+  right_inv g := Subtype.ext (x.domainIso_isoOfIsotropy y₀ g)
   map_mul' g g' := Subtype.ext <| by
     simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
 
@@ -380,7 +306,7 @@ theorem domainIso_autMulEquivIsotropy_symm_apply_hom
     (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :
     PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom.hom = g :=
-  (rfl)
+  x.domainIso_isoOfIsotropy y₀ g
 
 /-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has
 finitely many automorphisms. -/
@@ -402,9 +328,9 @@ theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) 
 /-- **The automorphisms of a cylinder that preserve `w` are translations in `s`.** Let `φ` be a
 diffeomorphism of the component of the cylinder `i` that fixes the special points of that
 component and preserves the map `w` there, extended to the normalization by any value `y₀`
-(`normalizationMap`). Then `φ` is the dilation `z ↦ e^{2πc} z` for some real `c`, the translation
-by `c` in `s`, and this translation preserves the map and the flow line of the cylinder. A
-rotation in `t` is ruled out by the second component of `w`, the coordinate `t`. -/
+(`PreTrajectory.normalizationMap`). Then `φ` is the dilation `z ↦ e^{2πc} z` for some real `c`,
+the translation by `c` in `s`, and this translation preserves the map and the flow line of the
+cylinder. A rotation in `t` is ruled out by the second component of `w`, the coordinate `t`. -/
 theorem exists_apply_coe_eq_exp_mul_of_normalizationMap_eq
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (i : Fin (x.domain.length + 1))
     (φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
@@ -472,114 +398,6 @@ theorem eq_one_of_normalizationMap_eq (y₀ : M × AddCircle (1 : ℝ) × orderP
     exact x.domain.infty_mem_specialPoints_cylinders i
   | coe z => simp [hc]
 
-/-- At the point of the cylinder `i` with cylindrical coordinates `(s, t)`, given by
-`z = e^{2π(s + i t)}`, the map `normalizationMap y₀` is the map `w` at the point
-`TrajectoryDomain.cylinderPoint i (s, t)` of the punctured domain. -/
-theorem normalizationMap_cylinderExp (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (i : Fin (x.domain.length + 1)) (s t : ℝ) :
-    x.normalizationMap y₀ ⟨x.domain.cylinders i,
-        ((Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ =
-      x.map (x.domain.cylinderPoint i (s, t)) := by
-  rw [x.normalizationMap_of_mem y₀ (x.domain.mk_coe_mem_punctured _
-    (Complex.cylinderExp_ne_zero _))]
-  exact congrArg x.map (Subtype.ext (x.domain.coe_cylinderPoint i (s, t)).symm)
-
-/-- At the point `z` of the sphere component `v`, the map `normalizationMap y₀` is the map `w` at
-the point `TrajectoryDomain.spherePoint hv z` of the punctured domain. -/
-theorem normalizationMap_spherePoint (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    x.normalizationMap y₀ ⟨v, z⟩ = x.map (x.domain.spherePoint hv z) := by
-  rw [x.normalizationMap_of_mem y₀ (x.domain.mk_mem_punctured_of_notMem_range hv z)]
-  exact congrArg x.map (Subtype.ext (x.domain.coe_spherePoint hv z).symm)
-
-end Trajectory
-
-namespace PreTrajectory.IsTrivialComponent
-
-open Trajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : Trajectory σ p q}
-
-open scoped ContDiff
-
-/-- **On a trivial cylinder, the dilations preserve `w`.** If the cylinder `i` is trivial, the
-dilation `z ↦ e^{2πc} z` of its component, the translation by `c` in `s`, preserves the map `w`
-extended to the normalization by any value `y₀`. -/
-theorem normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
-    (h : x.IsTrivialComponent (x.domain.cylinders i))
-    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (c : ℝ) (z : ℂ) :
-    x.normalizationMap y₀
-        ⟨x.domain.cylinders i, ((Real.exp (2 * Real.pi * c) * z : ℂ) : OnePoint ℂ)⟩ =
-      x.normalizationMap y₀ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩ := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · rw [mul_zero]
-  obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective (Complex.cylinderCoord z).2
-  set s := (Complex.cylinderCoord z).1
-  have hzst : z = Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) := by
-    rw [← Complex.cylinderExp_cylinderCoord hz]
-    exact congrArg Complex.cylinderExp (Prod.ext rfl ht.symm)
-  have hc : Complex.cylinderExp (c, 0) = Real.exp (2 * Real.pi * c) := by
-    rw [Complex.cylinderExp_def, AddCircle.toCircle_zero, Circle.coe_one, mul_one]
-  have hmul : (Real.exp (2 * Real.pi * c) : ℂ) * z =
-      Complex.cylinderExp (s + c, (t : AddCircle (1 : ℝ))) := by
-    rw [hzst, ← hc, mul_comm, ← Complex.cylinderExp_add, Prod.mk_add_mk, add_zero]
-  rw [hmul, hzst, normalizationMap_cylinderExp, normalizationMap_cylinderExp,
-    h.map_cylinderPoint_add]
-
-/-- **A trivial cylinder with two special points has infinitely many symmetries.** If the cylinder
-`i` is trivial and carries at most two special points, so that they are `0` and `∞`, the isotropy
-group of its map `w`, extended to the normalization by any value `y₀`, is infinite: it contains
-the dilations `z ↦ e^{2πc} z` of the cylinder, extended by the identity on the other components
-(Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), one for each real `c`. -/
-theorem infinite_isotropy_of_encard_specialPoints_le_two
-    {i : Fin (x.domain.length + 1)}
-    (h : x.IsTrivialComponent (x.domain.cylinders i))
-    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)).encard ≤ 2) :
-    Infinite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-      (x.normalizationMap y₀)) := by
-  set S := x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)
-  -- The special points of the cylinder are exactly `0` and `∞`.
-  have hS : ({((0 : ℂ) : OnePoint ℂ), OnePoint.infty} : Set (OnePoint ℂ)) = S := by
-    have h0 := x.domain.zero_mem_specialPoints_cylinders i
-    have hinf := x.domain.infty_mem_specialPoints_cylinders i
-    rw [← StableCurve.TreeCurve.specialPoints_markingSumEmpty] at h0 hinf
-    exact (Set.toFinite _).eq_of_subset_of_encard_le
-      (Set.insert_subset h0 (Set.singleton_subset_iff.2 hinf))
-      (hs.trans (Set.encard_pair (OnePoint.coe_ne_infty 0)).ge)
-  -- The dilation by `e^{2πc}`, as a diffeomorphism fixing the special points.
-  let a (c : ℝ) : ℂˣ := Units.mk0 (Real.exp (2 * Real.pi * c) : ℂ)
-    (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')
-  let φ (c : ℝ) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S :=
-    Subgroup.inclusion (Diffeomorph.fixingSubgroup_congr hS).le
-      (OnePoint.dilationFixingZeroInfty ℂ ∞ (a c))
-  have hmem (c : ℝ) : (NodalGluing.AuxiliaryAut.ofComponent
-      (m := x.domain.toTreeCurve.markingSumEmpty) (x.domain.cylinders i) (φ c)).val ∈
-        NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-          (x.normalizationMap y₀) := by
-    refine (NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy_iff _).2 fun z ↦ ?_
-    induction z using OnePoint.rec with
-    | infty => simp [φ]
-    | coe z =>
-      simp only [φ, a, Subgroup.coe_inclusion, OnePoint.dilationFixingZeroInfty_apply_coe,
-        Units.val_mk0, h.normalizationMap_exp_mul]
-  refine Infinite.of_injective (fun c ↦ ⟨_, hmem c⟩) fun c c' hcc' ↦ ?_
-  have := OnePoint.dilationFixingZeroInfty_injective (Subgroup.inclusion_injective _
-    (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj hcc'))))
-  simp only [a, Units.ext_iff, Units.val_mk0, Complex.ofReal_inj, Real.exp_eq_exp] at this
-  have hπ : (2 * Real.pi) ≠ 0 := by positivity
-  simpa [mul_assoc, hπ] using this
-
-end PreTrajectory.IsTrivialComponent
-
-namespace Trajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
-
-open scoped ContDiff
-
 /-- **On a stable trajectory, every trivial component carries three or more special points.** If
 the trajectory is stable, each component of its domain on which its data are trivial
 (`IsTrivialComponent`), sphere or cylinder, has more than two special points. On a sphere, `w` is
@@ -600,7 +418,7 @@ theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
         (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
   · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
       (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
-    simp [normalizationMap_spherePoint x y₀ hcyl, ← PreTrajectory.sphereMap_apply,
+    simp [x.normalizationMap_spherePoint y₀ hcyl, ← PreTrajectory.sphereMap_apply,
       (x.isTrivialComponent_iff_of_notMem_range hcyl).1 hv z z']
 
 /-- **On a sphere where `u` is not constant, finitely many symmetries preserve `w`.** On a
@@ -626,7 +444,7 @@ theorem finite_setOf_normalizationMap_eq_of_not_isTrivialComponent [I.Boundaryle
   · exact Subtype.ext <| Diffeomorph.ext fun z ↦ by simpa using DFunLike.congr_fun hφψ z
   · refine funext fun z ↦ ?_
     have := congrArg Prod.fst (hφ z)
-    simpa [normalizationMap_spherePoint x y₀ hv] using this
+    simpa [x.normalizationMap_spherePoint y₀ hv] using this
 
 /-- **A trajectory whose trivial components carry three or more special points is stable.** If
 every component of the domain on which the data of the trajectory are trivial
