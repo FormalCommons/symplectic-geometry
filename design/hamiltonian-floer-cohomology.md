@@ -612,8 +612,11 @@ trajectory to a point whose depth is its number of breaks.
   between levels carries them into the next box, where the Morse–Smale
   condition makes the limit transverse to the stable factor, so they are
   again entrance discs with uniform constants. By induction on `k`, the
-  closure of the glued chains is homeomorphic to $[0,r_0]^k\times S$, the
-  broken ones at the faces. Tau Ceti's two-box model
+  closure of the chains with box parameters near a trajectory broken `k`
+  times, between boxes at its two ends, is homeomorphic to
+  $[0,r_0]^k\times S$, the broken ones at the faces (*The base chart, the
+  induction and the closing off*, below; the fixed discs, the exit disc and
+  the level of `gluedChains` do not enter it). Tau Ceti's two-box model
   (`TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`)
   uses the strict derivative of the explicit passage map
   (`TauCeti.hasStrictFDerivAt_toLp_smul_smul`), which the nonlinear case
@@ -628,7 +631,8 @@ trajectory to a point whose depth is its number of breaks.
   model, by a criterion with `k` corner coordinates generalizing
   `TauCeti.exists_homeomorph_Ico_prod_ball_of_injOn` and
   `exists_homeomorph_Ico_prod_ball_of_injOn_quadrant`. Injectivity off
-  the stratum comes from `CornerModel.lean`: the glued chains read on the
+  the stratum comes from `CornerModel.lean`: the chains of
+  `BoxChainData.exists_homeomorph_brokenEndChains` read on the
   level $b_s$ form Lipschitz graphs over the stratum with constants tending
   to zero, and $\varphi_s$ is injective on them by the condition on its
   derivative. Main statements:
@@ -806,6 +810,172 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    two structures from the data that the step gives goes into a lemma of its
    own. The box hypotheses stay unbundled: bundling them would change
    `exists_continuousOn_mem_paramChains_succ` too, a refactor of its own.
+
+**The base chart, the induction and the closing off (#21283).** The
+theorem for every `k` puts a box at each critical point of the broken
+trajectory, its two ends included: for a trajectory from `x` to `y` broken
+at `k` critical points, box `0` sits at `c 1 = x`, boxes `1, …, k` at the
+breaks `c 2, …, c (k + 1)`, and box `k + 1` at `c (k + 2) = y`; `c 0` is
+not used. The chains start at the first box instead of on a level, so the
+conditions `f x₀ = a` and `x₀ ∈ unstableSet (c 0)` of `gluedChains` do not
+occur, and they are closed off at `y` by the face `τ (k + 1) = 0` instead of
+the exit disc `η`. The chains are those of `paramChains`; `gluedChains`,
+`closedChains` and `closedParamChains` stay in `CornerModel.lean` but the
+final theorem does not use them.
+
+1. *The base chart* (`BoxChainData.exists_isParamChart_zero`). Fix a
+   stable vector `y₀ ≠ 0` of box `0` with `‖y₀‖ ≤ D.r 0`, and give box `0`
+   the horizontal disc through it, `Γ 0 = fun _ _ _ _ _ ↦ y₀`. The
+   hypotheses are those of `exists_continuousOn_mem_boxPieces_univ` at box
+   `0`, the hypotheses `hS`, `hU` and the injectivity of `read` of
+   `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces` at box
+   `0`, and `D.ReadsFlow`. Apply `exists_continuousOn_mem_boxPieces_univ`
+   with `X = (D.B 0).stable`, `A = {y₀}` and `γ' y = fun _ ↦ y` (Lipschitz
+   with constant `0`); it gives `T`, `F`, `h`, `w`. Then, with
+   `Y = (D.B 0).stable`, `S = {y₀}`, `a = Real.exp (-T)`, `T₀ = T`,
+   `P (τ, y, v) = (negGradientFlow g hf (-D.T 0) (F (τ 0, y, v)).1, τ,
+   fun _ ↦ F (τ 0, y, v))`, `A = {y₀}`, `m q = q.2`,
+   `μ x = (D.B 0).readStable (x.2.2 0).1` and `γ y = fun _ ↦ y`, the
+   conclusion is `D.IsParamChart Γ 0 a {y₀} (D.paramChains Γ (Ioc 0 a) 1) P ∧
+   D.HasChainExitGraphs 0 a {y₀} P {y₀} m μ γ h T` together with the broken
+   chain `P (0, y₀, v) = (negGradientFlow g hf (-D.T 0) e, 0, fun _ ↦ (e,
+   (D.B 0).read (0, v)))`, `e = (D.B 0).read (y₀, 0)`. So the first point
+   is the image of the entrance point under the flow for time `-D.T 0`,
+   which makes the transition clause of `pieceChains` hold by definition.
+   The image of the positive part is all of `paramChains Γ (Ioc 0 a) 1` by
+   the clause of `exists_continuousOn_mem_boxPieces_univ` that reaches
+   every piece; injectivity reads `τ` from `snd_fst` and `v` from the exit
+   point, as `read` is injective on the box; the faces are
+   `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces`, which
+   needs `γ' y₀ 0 = y₀ ≠ 0`; `apply_eq` is `readStable_read`. About 200
+   lines, in a new file `Morse/Gradient/ParamChainBase.lean` that imports
+   `ParamChainChart.lean`.
+
+2. *The induction* (`BoxChainData.exists_isParamChart_of_brokenChain`, for
+   every `n`, in a new file `Morse/Gradient/ParamChainInduction.lean`). It
+   applies the base chart and then `IsParamChart.exists_succ` at the boxes
+   `0, …, n`. What it asks at box `j + 1`:
+   - the Morse data: `c (j + 1)`, `c (j + 2)` critical, the chart
+     hypotheses `hρq`, `hU` at box `j` and `hρq'`, `hS'` at box `j + 1`,
+     `hread`, `IsBoxSemiflow`, the continuity of `Φ`, and `hSs`, `hUu` at
+     box `j + 1`, as indexed families of hypotheses;
+   - the broken trajectory: a point of the orbit from `c (j + 1)` to
+     `c (j + 2)`, for each `j`. The induction picks on it the exit vector
+     `z j` of box `j`, the entrance vector `z' (j + 1)` and the time
+     `D.T (j + 1)` of the transition clause `hT`, close enough to the two
+     critical points for the bounds `hzδ`, `hzρ`, `hz'` and `hR` in the
+     radii it has chosen. The data `Ψ`, `V` are determined by their
+     equations and the complement `C` and `pr` are chosen by the
+     induction, so they are not hypotheses either;
+   - the box estimates of box `j + 1` in the form that
+     `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm` and
+     `exists_box_estimates_comp_negGradientFlow_one_comp_symm` give them:
+     for every slope bound `σ` there are constants with slope bound
+     `S₁ ≥ σ` and `r₀ > 0` such that the estimates hold on every box of
+     radius `r ∈ Ioc 0 r₀`. The step picks `L'` itself, and the estimates
+     at that slope only hold on small boxes, so the induction also picks
+     the radius `r (j + 1)` after `L'`.
+
+   This last point fixes an order of choices that the merged step does not
+   have: `IsParamChart.exists_succ` picks `L'` after the whole of `D`,
+   radius `D.r (j + 1)` included, while the box estimates for slope `L'`
+   need a radius chosen after `L'`. The slope bound comes from
+   `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`, which
+   does not see `D.r (j + 1)`, but it depends on the entrance vector
+   `z' (j + 1)`, and `hR` asks `‖z' (j + 1)‖ < D.r (j + 1)`. So the
+   induction needs a slope bound that serves every entrance vector on the
+   broken orbit near `c (j + 2)`: the tangent spaces of the unstable set of
+   `c (j + 1)` carried along the stable set of `c (j + 2)` towards it have
+   linear slices of bounded slope (the slope decreases under the linear
+   flow of the box). The first building part below proves this and states
+   `exists_succ` in the order `∃ L', ∀ r'`, with the radius of box `j + 1`
+   updated together with `ρ₀ (j + 1)`. The order at box `j + 1` is then:
+   the slope bound, the radius `r (j + 1)`, the time `D.T (j + 1)` long
+   enough that the orbit through `z j` (chosen before) enters that radius
+   at `z' (j + 1)`, the step, and the exit vector `z (j + 1)` on the next
+   orbit inside that radius.
+
+   How the data change from box to box: the step at box `j + 1` updates
+   `ρ₀ (j + 1)`, `r (j + 1)` and `T (j + 1)` of `D` (the definition of
+   #22682 for the entrance radius, and ones like it for the radius and the
+   time, if they are on `main`; the structure update otherwise) and `Γ` at
+   `j + 1` by `succDisc`; the boxes `i > j + 1` are not touched, and
+   `paramChains_update_ρ₀`, `paramChains_update_of_le` and the same lemmas
+   for the radius and the time say that the chains through the first
+   `j + 1` boxes do not change. The parameter
+   spaces are `Y 0 = (D.B 0).stable` and `Y (j + 1) = Y j × W j`, with `W j`
+   the slice space of box `j + 1`, all in the universe of `E`; the
+   statement quantifies `∃ Y : Type u` with `E : Type u`. The set of chains
+   is the iterate: `G 0 = paramChains Γ (Ioc 0 a) 1` of the base chart and
+   `G (j + 1)` the set `succChains (G j) Γ a' δ₁' pr` of the step, cut by
+   the hyperplane condition of point 3. The conclusion is, for the data
+   `D'`, `Γ'` at the end: `D'.IsParamChart Γ' n a S G P` and
+   `D'.HasChainExitGraphs n a S P …`, the broken chain at `τ = 0`, and
+   that `D'` agrees with `D` but for `ρ₀`, `r` and `T` at the boxes
+   `1, …, n`.
+   The field `a ≤ Real.exp (-T₀)` is not added to `HasChainExitGraphs`:
+   the base chart has `a = Real.exp (-T)` and the step gives
+   `a' ≤ Real.exp (-T₁)`, so the `min` in `a'` costs nothing.
+
+3. *The slices along the flow.* Each slice space `W j` contains the
+   direction of the field at the entrance point `z' (j + 1)`: the field is
+   tangent to both the unstable set of `c (j + 1)` and the stable set of
+   `c (j + 2)`. So the slices of one segment overcount by the shift along
+   the orbit, and the closure of `succChains` has one dimension more for
+   each slice space than the trajectories. The induction takes at box
+   `j + 1` the compact set `B j = closedBall 0 δ₁' ∩ H j` of slices, `H j`
+   a complement in `W j` of the line spanned by that direction, in place of
+   `closedBall 0 δ₁'`. This needs only that a chart restricts:
+   `IsParamChart.mono` and `HasChainExitGraphs.mono` (for a compact
+   `S₀ ⊆ S`, with `G` replaced by the image of the positive part over
+   `S₀`), in `ParamChainInduction.lean`.
+
+4. *The final theorem* (`BoxChainData.exists_homeomorph_brokenEndChains`,
+   in `ParamChainInduction.lean`). For the trajectory broken at
+   `c 2, …, c (k + 1)` between `x = c 1` and `y = c (k + 2)`, with
+   `manifoldMorseIndex 𝓘(ℝ, E) f x < Module.finrank ℝ E` and
+   `0 < manifoldMorseIndex 𝓘(ℝ, E) f y`
+   (a box at each end needs both factors, as
+   `exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow`
+   does), apply the induction with `n = k + 1` and restrict the
+   homeomorphism of `IsParamChart.exists_homeomorph` to the closed set of
+   the cube where `τ 0 = 0`, `τ (k + 1) = 0` and the last free coordinate
+   `v'` is `0`. Its image is the set of chains `x` of the closure with
+   `x.2.1 0 = 0`, `x.2.1 (Fin.last _) = 0` and last exit point `y`: the
+   first piece is broken at `x`, so the chain leaves the first box on the
+   unstable set of `x`, and the last piece is broken at `y`, so the chain
+   enters the last box on the stable set of `y`. The conclusion: there are
+   `a > 0`, a compact `S` and a homeomorphism `e` from
+   `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ S` onto that set, such that the
+   box parameters of `e (τ, s)` are `Fin.cons 0 (Fin.snoc τ 0)`, so that for
+   `τ j > 0` its piece `j + 1` is an orbit segment of box time
+   `-Real.log (τ j)` (`boxPieces_of_pos`), and `τ j = 0` exactly when that
+   piece is broken at `c (j + 2)` (the faces of `IsParamChart`). The case
+   of no break, `k = 0`, is covered: two boxes, the base chart and one step,
+   and `e` is a homeomorphism from `S` onto the unbroken chains from `x` to
+   `y` near the given one. The cases where `x` is a maximum or `y` a
+   minimum are not covered by this theorem.
+
+   Whether the image of `e` is a neighbourhood of the broken trajectory in
+   the space of chains (the question left open for `Corners.lean` by the
+   review of #22405) is not part of this theorem. The reachability clause
+   of `exists_continuousOn_mem_paramChains_succ` (every chain of `D'` that
+   continues a chain of `P` near the broken one is a value of `P'`) gives
+   it; `IsParamChart.exists_succ` drops that clause, and the induction
+   carries it in its conclusion for `Corners.lean` to use.
+
+5. *The split of #21283*, in this order, each about 150 to 400 lines:
+   - the order of choices of point 2: the slope bound along the broken
+     orbit, and `IsParamChart.exists_succ` with `L'` before the radius of
+     box `k + 1` (in `ParamChainChart.lean`, which then stays below 1000
+     lines, or in a new file next to it);
+   - the base chart of point 1 (`ParamChainBase.lean`);
+   - the restriction lemmas of point 3 and the induction of point 2
+     (`ParamChainInduction.lean`), blocked by the first two;
+   - the final theorem of point 4 (`ParamChainInduction.lean`, or a file of
+     its own if that one passes 800 lines), blocked by the third.
+   `CornerModel.lean` (1320 lines) and `ParamChainChart.lean` (844) take
+   none of it but the restated step.
 
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
 boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
