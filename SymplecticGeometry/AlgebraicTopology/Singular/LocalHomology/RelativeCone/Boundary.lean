@@ -497,7 +497,6 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
       -- `TopPair.singularHomologyMap` is `homologyMap` of `TopPair.singularChainComplexMap`
       rfl
 
-
 variable {N Z} in
 /-- **`relativeConeHomologyZeroδ_comp_singularHomologyMap` for given sets.** The comparison of
 `relativeConeHomologyZeroδ` with the connecting morphism of the triple `(M, M ∖ s, M ∖ t)`, for sets
@@ -525,6 +524,7 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap_of_eq {K L : Compact
   rw [eqToHom_refl, Category.id_comp]
   exact (relativeConeHomologyZeroδ_comp_singularHomologyMap R k hLK hL).trans (congrArg (_ ≫ ·)
     (eqToHom_comp_singularHomologyMap_relativeConeTripleInnerMap R k hLK hL hS subset_rfl _).symm)
+
 end General
 
 /-! ### The segment of a collar -/
