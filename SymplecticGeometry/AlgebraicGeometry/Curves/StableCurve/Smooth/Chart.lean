@@ -14,11 +14,9 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
@@ -1171,10 +1169,8 @@ theorem hasDerivAt_plumbChart_smul (w : Fin (Fintype.card L - 3) → ℂ)
     (x : Fin (Fintype.card L - 3)) :
     HasDerivAt (fun τ : ℂ ↦ C.plumbChart hC (τ • w) x)
       (fderiv ℂ (C.plumbChart hC) 0 w x) 0 := by
-  have hD := ((C.contDiffAt_plumbChart hC 1).differentiableAt one_ne_zero).hasFDerivAt
-  have h : HasDerivAt (fun τ : ℂ ↦ τ • w) w 0 := by
-    simpa using (hasDerivAt_id (0 : ℂ)).smul_const w
-  exact hasDerivAt_pi.1 (hD.comp_hasDerivAt_of_eq 0 h (zero_smul ℂ w).symm) x
+  simpa using hasDerivAt_pi.1
+    (((C.contDiffAt_plumbChart hC 1).differentiableAt one_ne_zero).hasFDerivAt.hasLineDerivAt w) x
 
 /-- **The node rows of the derivative of the chart of the plumbing.** The coordinate of a node
 `f` of the derivative at `0` of the chart of the plumbing of a stable tree is a nonzero multiple
@@ -1211,9 +1207,8 @@ theorem exists_fderiv_plumbChart_node (f : C.Flag) :
     filter_upwards [hγ.eventually (C.eventually_crossRatioChart_plumb_node_eq_zero hC f)]
       with τ hτ
     exact hτ (by simp [P, ← hx, hu0])
-  have hv : v = (v - v x • w₀) + v x • w₀ := by abel
-  rw [hv, map_add, _root_.map_smul, Pi.add_apply, Pi.smul_apply, hu, hw₀, zero_add, smul_eq_mul,
-    mul_comm, ← hv]
+  simp only [map_sub, _root_.map_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hw₀] at hu
+  linear_combination hu
 
 /-- **The stratum rows of the derivative of the chart of the plumbing.** On the vectors whose
 node coordinates vanish, the stratum coordinate `i` of the derivative at `0` of the chart of the
@@ -1232,10 +1227,8 @@ theorem exists_fderiv_plumbChart_stratum (i : (C.chartLabels hC).StratumIndex) :
   have hγ : Tendsto (fun τ : ℂ ↦ ((C.chartLabels hC).plumbParams (τ • v)).1) (𝓝 0) (𝓝 0) :=
     (continuous_fst.comp ((C.chartLabels hC).plumbParams.continuous.comp
       (continuous_id.smul continuous_const))).tendsto' 0 0 (by simp)
-  have hga : HasDerivAt (fun τ : ℂ ↦ g (τ * a)) (d * a) 0 := by
-    have h : HasDerivAt (fun τ : ℂ ↦ τ * a) a 0 := by
-      simpa using (hasDerivAt_id (0 : ℂ)).mul_const a
-    exact hg.comp_of_eq 0 h (zero_mul a).symm
+  have hga : HasDerivAt (fun τ : ℂ ↦ g (τ * a)) (d * a) 0 :=
+    hg.comp_of_eq 0 (hasDerivAt_mul_const a) (zero_mul a).symm
   refine (C.hasDerivAt_plumbChart_smul hC v _).unique (hga.congr_of_eventuallyEq ?_)
   filter_upwards [hγ.eventually C.stratumParams_mem_nhds] with τ hτ
   rw [plumbChart_def, hP₂, hgeq _ hτ fun p hp ↦ by simp [hp],
@@ -1276,6 +1269,11 @@ theorem coe_plumbChartFDerivEquiv :
     (C.plumbChartFDerivEquiv hC : (Fin (Fintype.card L - 3) → ℂ) →L[ℂ] _) =
       fderiv ℂ (C.plumbChart hC) 0 :=
   ContinuousLinearMap.ext fun v ↦ by simp [plumbChartFDerivEquiv]
+
+@[simp]
+theorem plumbChartFDerivEquiv_apply (v : Fin (Fintype.card L - 3) → ℂ) :
+    C.plumbChartFDerivEquiv hC v = fderiv ℂ (C.plumbChart hC) 0 v :=
+  congr($(C.coe_plumbChartFDerivEquiv hC) v)
 
 /-- **The chart of the plumbing has an invertible strict derivative at `0`.** -/
 theorem hasStrictFDerivAt_plumbChart :
