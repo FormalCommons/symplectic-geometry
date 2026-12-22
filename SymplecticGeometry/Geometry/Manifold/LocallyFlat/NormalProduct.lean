@@ -115,6 +115,14 @@ theorem productChart_source :
   simp [productChart, Homeomorph.coe_prodComm]
   tauto
 
+/-- A pair `(u, d)` lies in the source of the product chart exactly when `d` is an interior point
+of `T` in the source of `e` and `(u, (e d).2)` lies in the target of `e`. -/
+@[simp]
+theorem mem_productChart_source_iff {p : F × C} :
+    p ∈ he.productChart.source ↔
+      (p.2 : T) ∈ e.source ∩ I.interior T ∧ (p.1, (e p.2).2) ∈ e.target := by
+  rw [productChart_source, mem_ofPred_eq]
+
 /-- The first component of the inverse of the product chart is the first coordinate of `e`. -/
 @[simp]
 theorem productChart_symm_apply_fst (y : T) : (he.productChart.symm y).1 = (e y).1 := by
@@ -147,7 +155,7 @@ theorem productChart_target :
 /-- The product chart sends a point of its source into the source of `e`. -/
 theorem productChart_mem_source {p : F × C} (hp : p ∈ he.productChart.source) :
     he.productChart p ∈ e.source := by
-  rw [productChart_source] at hp
+  rw [mem_productChart_source_iff] at hp
   rw [productChart_apply]
   exact e.map_target hp.2
 
@@ -155,7 +163,7 @@ theorem productChart_mem_source {p : F × C} (hp : p ∈ he.productChart.source)
 the image of `(u, d)` is `u`. -/
 theorem apply_productChart_fst {p : F × C} (hp : p ∈ he.productChart.source) :
     (e (he.productChart p)).1 = p.1 := by
-  rw [productChart_source] at hp
+  rw [mem_productChart_source_iff] at hp
   rw [productChart_apply, e.right_inv hp.2]
 
 /-- The product chart sends a point `(0, d)` with `d` in the source of `e` to `d`. -/
@@ -167,7 +175,7 @@ theorem productChart_apply_zero {d : C} (hd : (d : T) ∈ e.source) :
 of `T` in the source of `e`. -/
 theorem mk_zero_mem_productChart_source_iff {d : C} :
     ((0 : F), d) ∈ he.productChart.source ↔ (d : T) ∈ e.source ∩ I.interior T := by
-  rw [productChart_source, mem_ofPred_eq, and_iff_left_iff_imp]
+  rw [mem_productChart_source_iff, and_iff_left_iff_imp]
   rintro ⟨hd, -⟩
   rw [he.mk_zero_snd_eq hd d.property]
   exact e.map_source hd
@@ -177,7 +185,7 @@ is decided by the second coordinate of `e`, which the product chart keeps from a
 interior. -/
 theorem productChart_mem_interior {p : F × C} (hp : p ∈ he.productChart.source) :
     he.productChart p ∈ I.interior T := by
-  rw [productChart_source] at hp
+  rw [mem_productChart_source_iff] at hp
   obtain ⟨⟨hs, hi⟩, ht⟩ := hp
   rw [productChart_apply, he.mem_interior_iff _ (e.map_target ht), e.right_inv ht]
   exact (he.mem_interior_iff _ hs).1 hi
@@ -200,7 +208,7 @@ theorem mem_productChart_source_homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ
     (hν : ∀ y, ν (φ y) = g (ν y)) (φC : C → C) (hφC : ∀ c, (φC c : T) = φ c) {p : F × C} :
     p ∈ (he.homeomorph_trans φ g hg hC hint hν).productChart.source ↔
       (g p.1, φC p.2) ∈ he.productChart.source := by
-  simp [productChart_source, hφC, hint]
+  simp [hφC, hint]
 
 /-- The product chart `(u, d) ↦ e.symm (u, (e d).2)` of a normal slice chart, as a continuous map
 from its source to the manifold interior of `T`. -/

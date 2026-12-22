@@ -319,7 +319,7 @@ private theorem chartHomotopy_zero [Nonempty C] {w : F × C}
   obtain ⟨⟨h1, h2⟩, h3⟩ := hw
   have hd := he.mk_zero_mem_productChart_source_iff.1 h1
   rw [he.productChart_apply_zero hd.1] at h2 h3 ⊢
-  rw [he₂.productChart_source, he₂.productChart_apply]
+  rw [he₂.mem_productChart_source_iff, he₂.productChart_apply]
   exact ⟨⟨⟨h2, hd.2⟩, h3⟩, rfl⟩
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
