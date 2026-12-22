@@ -83,18 +83,15 @@ transport along `1 • b = b`, is the identity arrow of the curve over `b`. -/
 @[simp]
 theorem fibreIso_one_comp_eqToHom (b : c.B) :
     c.fibreIso 1 b ≫ eqToHom (congrArg c.fibre (one_smul c.Γ b)) = 𝟙 (c.fibre b) := by
-  have h := c.stabilizerToAut_def b 1
-  rw [map_one, AuxiliaryAut.one_def, ← AuxiliaryMarkedCurve.id_def] at h
-  simp only [OneMemClass.coe_one] at h
-  exact h.symm
+  simpa [stabilizerToAut_def, AuxiliaryAut.one_def, ← AuxiliaryMarkedCurve.id_def] using
+    map_one (c.stabilizerToAut b)
 
 /-- The automorphism `stabilizerToAut b γ` permutes the auxiliary marks as `fibreIso γ b`
 does. -/
 @[simp]
 theorem perm_stabilizerToAut (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
     (c.stabilizerToAut b γ).perm = (c.fibreIso γ b).perm := by
-  rw [stabilizerToAut_def, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.perm_trans,
-    AuxiliaryMarkedCurve.perm_eqToHom, Equiv.trans_refl]
+  simp [stabilizerToAut_def, AuxiliaryMarkedCurve.comp_def]
 
 variable {c} (p : c.Γ →* Equiv.Perm (Fin r)) (hp : Function.Injective p)
   (hperm : ∀ γ b, (c.fibreIso γ b).perm = p γ)
@@ -117,11 +114,9 @@ theorem eq_of_perm_eq_refl {b b' : c.B} (f : c.fibre b ⟶ c.fibre b')
   obtain ⟨γ, hγ⟩ := (c.isIsomorphic_fibre_iff b b').mp ⟨asIso f⟩
   obtain ⟨σ, hσ⟩ := (c.bijective_stabilizerToAut b).2
     (f ≫ inv (c.fibreIso γ b ≫ eqToHom (congrArg c.fibre hγ)) : c.fibre b ⟶ c.fibre b)
-  have h := congrArg AuxiliaryIso.perm hσ
-  rw [perm_stabilizerToAut, hperm, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.perm_trans, hf,
-    ← Groupoid.inv_eq_inv, AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.perm_symm,
-    AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.perm_trans, AuxiliaryMarkedCurve.perm_eqToHom,
-    hperm, Equiv.trans_refl, Equiv.refl_trans, ← Equiv.Perm.inv_def, ← map_inv] at h
+  have h : p σ = p γ⁻¹ := by
+    simpa [perm_stabilizerToAut, hperm, hf, AuxiliaryMarkedCurve.comp_def, ← Groupoid.inv_eq_inv,
+      AuxiliaryMarkedCurve.inv_def, Equiv.Perm.inv_def] using congrArg AuxiliaryIso.perm hσ
   have hb : γ⁻¹ • b = b := hp h ▸ MulAction.mem_stabilizer_iff.mp σ.property
   exact (inv_smul_eq_iff.mp hb).trans hγ
 
