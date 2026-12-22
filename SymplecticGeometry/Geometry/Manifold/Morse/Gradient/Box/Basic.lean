@@ -65,7 +65,8 @@ The construction has two steps.
   and kernel in the tangent space at the critical point, which are complements
   (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
   of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
-  (`NegGradientBoxChart.addL`) under the inverse of the chart.
+  (`NegGradientBoxChart.addL`) under the inverse of the chart. Since the two subspaces are
+  complements, `B.addL` is a linear equivalence onto `E` (`NegGradientBoxChart.addEquiv`).
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
@@ -406,12 +407,47 @@ theorem addL_injective :
   Submodule.injective_coprod_subtype_of_disjoint B.isCompl_stable_unstable.disjoint
     ((tangentSpaceCastModel 𝓘(ℝ, E) c).injective (by simpa [addL_apply] using hxy))
 
+/-- The map `B.addL` as a continuous linear equivalence from `B.stable × B.unstable` onto the
+model space `E`: the sum of complementary subspaces of the tangent space at `c`, read in `E`. -/
+noncomputable def addEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
+  (Submodule.prodEquivOfIsCompl _ _ B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
+    (tangentSpaceCastModel 𝓘(ℝ, E) c)
+
+@[simp]
+theorem coe_addEquiv : (B.addEquiv : B.stable × B.unstable →L[ℝ] E) = B.addL := by
+  refine ContinuousLinearMap.ext fun x ↦ ?_
+  simp [addEquiv, addL_apply]
+
+@[simp]
+theorem addEquiv_apply (x : B.stable × B.unstable) : B.addEquiv x = B.addL x :=
+  congr($(B.coe_addEquiv) x)
+
+@[simp]
+theorem addL_addEquiv_symm_apply (v : E) : B.addL (B.addEquiv.symm v) = v := by
+  rw [← addEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
+
+@[simp]
+theorem addEquiv_symm_addL_apply (x : B.stable × B.unstable) : B.addEquiv.symm (B.addL x) = x := by
+  rw [← addEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
+
 /-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
 `B.addL y` under the inverse of the chart `B.q`. -/
 noncomputable def read (y : B.stable × B.unstable) : M :=
   B.q.symm (B.addL y)
 
 theorem read_def (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
+
+/-- A pair that `B.addL` maps into the target of the chart `B.q` reads as a point of its source. -/
+theorem read_mem_source {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    B.read y ∈ B.q.source := by
+  rw [read_def]
+  exact B.q.map_target hy
+
+/-- The chart `B.q` sends the reading of a pair that `B.addL` maps into its target back to the
+image of the pair under `B.addL`. -/
+theorem apply_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    B.q (B.read y) = B.addL y := by
+  rw [read_def, B.q.right_inv hy]
 
 /-- A box chart reads the origin as its critical point. -/
 @[simp]
@@ -552,7 +588,7 @@ theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRang
 coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
 theorem readStable_read
     {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) : B.readStable (B.read y) = y.1 := by
-  rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, read_def, B.q.right_inv hy]
+  rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, B.apply_read hy]
   exact Subtype.ext (B.P_addL y)
 
 /-- The critical point has stable coordinate `0` in a box chart. -/
