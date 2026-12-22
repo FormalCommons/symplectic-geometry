@@ -742,11 +742,11 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
         (D.B (k + 1)).stable,
       ∃ P' : (Fin (k + 2) → ℝ) × (Y × V.comap (LinearMap.inl ℝ _ _)) × (D.B (k + 1)).unstable →
         Chains M (k + 2),
-        ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).IsParamChart
+        (D.updateρ₀ (k + 1) ρ₂).IsParamChart
           (Function.update Γ (k + 1) (D.succDisc μ Γ' pr)) (k + 1) a' (S ×ˢ closedBall 0 δ₁')
-          (({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).succChains G
+          ((D.updateρ₀ (k + 1) ρ₂).succChains G
             (Function.update Γ (k + 1) (D.succDisc μ Γ' pr)) a' δ₁' pr) P' ∧
-        ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).HasChainExitGraphs
+        (D.updateρ₀ (k + 1) ρ₂).HasChainExitGraphs
           (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
           (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
           (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
@@ -818,20 +818,17 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     have h0 := mem_closedBall_self (x := (0 : (D.B k).stable)) ((norm_nonneg z).trans hzδ.le)
     exact (D.B k).eq_of_negGradientFlow_read_eq (D.B (k + 1))
       (hread ⟨h0, mem_closedBall_zero_iff.2 hzδ.le⟩) (hread ⟨h0, hνr⟩) hPz' hT hflow
-  have hD : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ (k + 1) =
-      ρ₂ := Function.update_self _ _ _
-  have hDk : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ k =
-      D.ρ₀ k := Function.update_of_ne (by omega) _ _
+  have hD : (D.updateρ₀ (k + 1) ρ₂).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateρ₀_self _ _
+  have hDk : (D.updateρ₀ (k + 1) ρ₂).ρ₀ k = D.ρ₀ k := D.ρ₀_updateρ₀_of_ne (by omega) _
   -- The chains through the first `k + 1` boxes are the same for `D` and `D'`, and for `Γ` and
   -- the updated discs.
   have hPmem : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)),
-      P q ∈ ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).paramChains
+      P q ∈ (D.updateρ₀ (k + 1) ρ₂).paramChains
         (Function.update Γ (k + 1) (D.succDisc μ Γ' pr)) (Icc 0 a) (k + 1) := fun q hq ↦ by
     rw [paramChains_update_ρ₀ D ρ₂ le_rfl, D.paramChains_update_of_le _ le_rfl]
     exact hP.mem_paramChains q hq
   rw [← hD] at hνA hprA hΓr hh₁ hP'e
-  exact ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } :
-    BoxChainData g hf).isParamChart_succ_aux ((readsFlow_def _).2 ((readsFlow_def D).1 hΦ)) ha'
+  exact (D.updateρ₀ (k + 1) ρ₂).isParamChart_succ_aux ((readsFlow_update_ρ₀ D _ _).2 hΦ) ha'
     haa haT₀ hT₁ haT₁ hδ₁'.1.le (hρ₂.1.le.trans_eq hD.symm) (hD.trans_le (le_min_iff.1 hρ₂.2).2)
     hread hread' hSs hUu { hP with mem_paramChains := hPmem }
     { hE with isBoxExitGraphs := hDk ▸ hE.isBoxExitGraphs } hA₁ hmc hm hνA hΓr hprA hh₁
