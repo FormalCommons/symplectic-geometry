@@ -10,8 +10,9 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 public import SymplecticGeometry.LinearAlgebra.Pi
-public import SymplecticGeometry.RepresentationTheory.SMulOfUnit
+import SymplecticGeometry.RepresentationTheory.SMulOfUnit
 import TauCeti.Algebra.Module.Equiv.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Basic
 import SymplecticGeometry.LinearAlgebra.TensorProduct.SMulOfUnit
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.RepresentationTheory.Pi.External
@@ -57,8 +58,9 @@ associativity and the naturality of the inverse of the cross identification
 identification of orientation lines along one and the same linear equivalence
 `E_K ≃ E_I × (E_(J∖I) × E_(K∖J))`, followed by the inverse cross identifications.
 The signed law follows from it: its two sides are those of `orientationSplitting_assoc`, followed
-by one and the same permutation of the three factors and multiplied by signs whose exponents agree
-once `dim E_J = dim E_I + dim E_(J∖I)` and `dim E_(K∖I) = dim E_(J∖I) + dim E_(K∖J)` are used.
+by Tau Ceti's `TensorProduct.outerComm`, which reverses the three factors, and multiplied by signs
+whose exponents agree once `dim E_J = dim E_I + dim E_(J∖I)` and
+`dim E_(K∖I) = dim E_(J∖I) + dim E_(K∖J)` are used.
 
 ## References
 
@@ -230,56 +232,41 @@ theorem orientationSplittingKoszul_assoc (hIJ : I ⊆ J) (hJK : J ⊆ K) :
         _root_.TensorProduct.assoc k _ _ _ =
       (orientationSplittingKoszul ρ k hJK).toLinearEquiv ≪≫ₗ
         (orientationSplittingKoszul ρ k hIJ).toLinearEquiv.lTensor _ := by
-  have hJ : finrank ℝ (∀ α : J, E α) =
-      finrank ℝ (∀ α : I, E α) + finrank ℝ (∀ α : (J \ I : Finset A), E α) := by
-    rw [(LinearEquiv.piFinsetSdiff ℝ E hIJ).finrank_eq, Module.finrank_prod]
-  have hKI : finrank ℝ (∀ α : (K \ I : Finset A), E α) =
-      finrank ℝ (∀ α : (J \ I : Finset A), E α) +
-        finrank ℝ (∀ α : ((K \ I) \ (J \ I) : Finset A), E α) := by
-    rw [(LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK subset_rfl)).finrank_eq,
-      Module.finrank_prod]
-  have hKJ : finrank ℝ (∀ α : ((K \ I) \ (J \ I) : Finset A), E α) =
-      finrank ℝ (∀ α : (K \ J : Finset A), E α) :=
-    (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)).finrank_eq
-  -- Up to the signs, both sides are the two sides of `orientationSplitting_assoc` followed by
-  -- `p ⊗ (q ⊗ n) ↦ n ⊗ (q ⊗ p)`.
-  have hL {P Q R N' N : Type _} [AddCommMonoid P] [Module k P] [AddCommMonoid Q] [Module k Q]
-      [AddCommMonoid R] [Module k R] [AddCommMonoid N'] [Module k N'] [AddCommMonoid N]
-      [Module k N] (f : R ≃ₗ[k] Q ⊗[k] N') (c : N' ≃ₗ[k] N) (z : P ⊗[k] R) :
-      _root_.TensorProduct.assoc k N Q P ((c.rTensor Q).rTensor P
-          ((_root_.TensorProduct.comm k Q N').rTensor P
-            (f.rTensor P (_root_.TensorProduct.comm k P R z)))) =
-        (_root_.TensorProduct.comm k P Q).lTensor N (_root_.TensorProduct.comm k (P ⊗[k] Q) N
-          ((_root_.TensorProduct.assoc k P Q N).symm ((f ≪≫ₗ c.lTensor Q).lTensor P z))) := by
-    induction z using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | tmul p r =>
-      simp only [_root_.TensorProduct.comm_tmul, LinearEquiv.rTensor_tmul,
-        LinearEquiv.lTensor_tmul, LinearEquiv.trans_apply]
-      induction f r using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, TensorProduct.add_tmul, TensorProduct.tmul_add, hx, hy]
-      | tmul q n => simp
-  have hR {M P Q N : Type _} [AddCommMonoid M] [Module k M] [AddCommMonoid P] [Module k P]
-      [AddCommMonoid Q] [Module k Q] [AddCommMonoid N] [Module k N] (g : M ≃ₗ[k] P ⊗[k] Q)
-      (w : M ⊗[k] N) :
-      (_root_.TensorProduct.comm k P Q).lTensor N
-          (g.lTensor N (_root_.TensorProduct.comm k M N w)) =
-        (_root_.TensorProduct.comm k P Q).lTensor N (_root_.TensorProduct.comm k (P ⊗[k] Q) N
-          ((_root_.TensorProduct.assoc k P Q N).symm
-            (_root_.TensorProduct.assoc k P Q N (g.rTensor N w)))) := by
-    rw [LinearEquiv.symm_apply_apply, ← LinearEquiv.coe_toLinearMap (g.lTensor N),
-      LinearEquiv.coe_lTensor, LinearMap.lTensor_comm, ← LinearEquiv.coe_rTensor,
-      LinearEquiv.coe_toLinearMap]
+  -- Without the signs, each side is Tau Ceti's `TensorProduct.outerComm`, which reverses the
+  -- three factors, applied to one side of `orientationSplitting_assoc` (`key`). The naturality
+  -- lemmas of `outerComm` give this as `hL` for the left side and `hR` for the right side; then
+  -- only the signs are left to compare, through the additivity of `finrank`.
   have key := LinearEquiv.congr_fun (orientationSplitting_assoc ρ k hIJ hJK)
+  simp only [LinearEquiv.trans_apply, LinearEquiv.lTensor_trans_apply] at key
+  set c := (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)
+    ).orientationModuleEquiv.baseChange ℤ k _ _
+  set S := (orientationSplitting ρ k (Finset.sdiff_subset_sdiff hJK subset_rfl)).toLinearEquiv
+  set S₁ := (orientationSplitting ρ k hIJ).toLinearEquiv
   ext y
-  simp only [LinearEquiv.trans_apply] at key
+  have hL := LinearMap.congr_fun (_root_.TensorProduct.outerComm_comp_lTensor
+    (M := k ⊗[ℤ] orientationModule (∀ α : I, E α)) (S ≪≫ₗ c.lTensor _).toLinearMap)
+    ((orientationSplitting ρ k (hIJ.trans hJK)).toLinearEquiv y)
+  have hR := LinearMap.congr_fun (_root_.TensorProduct.outerComm_comp_assoc_comp_rTensor
+    (Q := k ⊗[ℤ] orientationModule (∀ α : (K \ J : Finset A), E α)) S₁.toLinearMap)
+    ((orientationSplitting ρ k hJK).toLinearEquiv y)
+  -- Move the exchange of factors in `hL` past `c`, and write both as applications of linear
+  -- equivalences, as in the goal.
+  rw [LinearEquiv.coe_trans, LinearEquiv.coe_lTensor] at hL
+  simp only [← LinearMap.comp_assoc, ← LinearMap.rTensor_comp_comm] at hL
+  simp only [LinearMap.comp_apply, LinearMap.rTensor_comp, LinearMap.lTensor_comp,
+    LinearEquiv.coe_toLinearMap, ← LinearEquiv.coe_rTensor, ← LinearEquiv.coe_lTensor] at hL hR
+  rw [← key] at hL
+  -- Bring the goal to the same form, with the signs pulled out.
   simp only [LinearEquiv.trans_apply, orientationSplittingKoszul_toLinearEquiv,
     LinearEquiv.rTensor_trans_apply, LinearEquiv.lTensor_trans_apply]
   rw [LinearEquiv.rTensor_smulOfUnit, LinearEquiv.lTensor_smulOfUnit]
   simp only [LinearEquiv.smulOfUnit_apply, map_smul]
-  rw [hL, hR, key, smul_smul, smul_smul]
+  rw [← hL, hR, smul_smul, smul_smul]
   congr 1
-  rw [hKI, hKJ, hJ, ← Units.val_mul, ← Units.val_mul, ← pow_add, ← pow_add]
+  rw [Module.finrank_pi_finset_eq_add_sdiff ℝ E (Finset.sdiff_subset_sdiff hJK subset_rfl),
+    (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)).finrank_eq,
+    Module.finrank_pi_finset_eq_add_sdiff ℝ E hIJ, ← Units.val_mul, ← Units.val_mul, ← pow_add,
+    ← pow_add]
   congr 2
   ring
 

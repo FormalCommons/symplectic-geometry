@@ -6,14 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Map
-import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
 # Tensoring multiplication by a unit
 
 Over a commutative semiring `R`, tensoring the multiplication by a unit `u` of `R` on one factor
 with the identity on the other is multiplication by `u` on the tensor product:
-`LinearEquiv.rTensor_smulOfUnit` and `LinearEquiv.lTensor_smulOfUnit`.
+`LinearEquiv.rTensor_smulOfUnit` and `LinearEquiv.lTensor_smulOfUnit`. They state Mathlib's
+`LinearMap.rTensor_smul_action` and `LinearMap.lTensor_smul_action` for linear equivalences, and are
+proved from them; `simp` does not derive them from those lemmas by itself.
 -/
 
 public section
@@ -30,15 +31,13 @@ multiplication by `u` on `M ⊗ N`. -/
 @[simp]
 theorem rTensor_smulOfUnit :
     (smulOfUnit u : M ≃ₗ[R] M).rTensor N = smulOfUnit u :=
-  toLinearMap_injective <| TensorProduct.ext' fun m n ↦ by
-    simp [smulOfUnit_apply, TensorProduct.smul_tmul']
+  toLinearMap_injective (LinearMap.rTensor_smul_action N M (u : R))
 
 /-- The identity of `N` tensored with multiplication by a unit `u` on the right factor is
 multiplication by `u` on `N ⊗ M`. -/
 @[simp]
 theorem lTensor_smulOfUnit :
     (smulOfUnit u : M ≃ₗ[R] M).lTensor N = smulOfUnit u :=
-  toLinearMap_injective <| TensorProduct.ext' fun n m ↦ by
-    simp [smulOfUnit_apply]
+  toLinearMap_injective (LinearMap.lTensor_smul_action N M (u : R))
 
 end LinearEquiv
