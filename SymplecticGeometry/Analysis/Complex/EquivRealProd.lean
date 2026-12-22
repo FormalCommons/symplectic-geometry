@@ -20,19 +20,24 @@ square of radius `b + d` about any point `c` with `‖σ - c‖ < d`, and outsid
 `a / 2` about `σ`. In the other direction, the square of radius `b` about `c` minus the square of
 radius `a` about `σ` lies in the annulus `a ≤ |w - σ| ≤ 2 (b + d)`. For `κ > 0`, the annulus of
 radii `κ a` and `κ b` about `σ` is also the image of the annulus `Complex.closedAnnulus a b`
-about `0` under `y ↦ σ + κ y`.
+about `0` under `y ↦ σ + κ y`. Finally, if centres `sₖ` tend to `z` and `U` is a neighbourhood
+of `z`, then for all small enough `ρ > 0` the discs `|w - sₖ| ≤ ρ` eventually lie in `U`; this
+follows from Tau Ceti's `TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`, for discs of
+radii tending to `0`.
 
 ## Main results
 
 * `Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset`: that containment;
 * `Complex.ball_sdiff_ball_subset_preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le`: the
   containment in the other direction;
-* `Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image`: that image.
+* `Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image`: that image;
+* `Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`: discs about converging centres
+  eventually lie in a neighbourhood of the limit.
 -/
 
 public section
 
-open Metric
+open Filter Metric Topology
 
 namespace Complex
 
@@ -89,6 +94,24 @@ theorem preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image (σ : ℝ �
   · rintro ⟨x, ⟨h₁, h₂⟩, rfl⟩
     rw [map_add, add_sub_cancel_left, map_smul, norm_smul, Real.norm_of_nonneg hκ.le]
     exact ⟨mul_le_mul_of_nonneg_left h₁ hκ.le, mul_le_mul_of_nonneg_left h₂ hκ.le⟩
+
+/-- If the centres `s k` tend to `z` along `l` and `U` is a neighbourhood of `z`, then for every
+small enough `ρ > 0`, eventually along `l` the closed disc `|w - s k| ≤ ρ` of `ℂ`, read in the
+real coordinates, lies in `U`. This is Tau Ceti's
+`TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall` along `𝓝[>] 0 ×ˢ l`, with the radius
+as the first coordinate. -/
+theorem eventually_nhdsGT_eventually_forall_norm_sub_le_mem {ι : Type*} {l : Filter ι}
+    {s : ι → ℝ × ℝ} {z : ℝ × ℝ} {U : Set (ℝ × ℝ)} (hs : Tendsto s l (𝓝 z)) (hU : U ∈ 𝓝 z) :
+    ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ k in l, ∀ w : ℂ,
+      ‖w - equivRealProdCLM.symm (s k)‖ ≤ ρ → equivRealProdCLM w ∈ U := by
+  obtain ⟨r, hr, hrU⟩ := nhds_basis_closedBall.mem_iff.1 hU
+  have h := TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall
+    (l := 𝓝[>] (0 : ℝ) ×ˢ l) (p := fun x ↦ equivRealProdCLM.symm (s x.2)) (R := Prod.fst)
+    (by simp only [ContinuousLinearEquiv.apply_symm_apply]; exact hs.comp tendsto_snd)
+    (tendsto_fst.mono_right nhdsWithin_le_nhds) hr
+  filter_upwards [h.curry] with ρ hρ
+  filter_upwards [hρ] with k hk w hw
+  exact hrU (hk w hw)
 
 end Complex
 
