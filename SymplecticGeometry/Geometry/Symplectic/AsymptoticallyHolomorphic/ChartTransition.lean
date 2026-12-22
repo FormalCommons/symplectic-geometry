@@ -521,7 +521,7 @@ theorem stdForm_compatible_pushforwardAt (hJ : σ.Compatible J) {k : ℕ} (hk : 
     exact .of_tames ((SymplecticForm.invariant_iff _ _).2 fun a b ↦ by rw [h0 a, h0 b]; simp)
       fun a ha ↦ absurd (h0 a) ha
   · refine (hJ.smul (c := 2 * Real.pi * k) (by positivity)).compatible_pushforwardAt
-      (D.chart k x) (fun y hy u v ↦ ?_) hw
+      (D.chart k x) ⟨fun y hy u v ↦ ?_⟩ hw
     rw [SmoothForm.eval₂_smul, smul_eq_mul]
     exact D.eval₂_eq hk x y hy u v
 
