@@ -61,6 +61,7 @@ theorem mfderiv_modelWithCornersSelf_prod_restrictScalars_apply {f : M → N × 
   exact h.trans (ContinuousLinearMap.restrictScalarsTangent_apply _ _)
 
 end MDifferentiableAt
+
 section CauchyRiemann
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M] {F : Type*} [NormedAddCommGroup F]
@@ -73,6 +74,8 @@ This is the manifold version of Mathlib's `differentiableAt_complex_iff_differen
 theorem MDifferentiableAt.mdifferentiableAt_complex_iff {f : M → N} {x : M}
     (hf : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x) :
     MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ, F) f x ↔
+      -- The tangent spaces are `ℂ` and `F` by definition; `@id` reads the real derivative as a
+      -- map `ℂ →L[ℝ] F`, on which multiplication by `I` is defined.
       @id (ℂ →L[ℝ] F) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x) Complex.I =
         Complex.I • @id (ℂ →L[ℝ] F) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, F) f x) 1 := by
   constructor
