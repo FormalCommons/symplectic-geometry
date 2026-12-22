@@ -10,7 +10,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
-import TauCeti.Topology.Constructions.Pi
 
 /-!
 # The cross-ratio chart determines the normalized coordinates on the components
@@ -125,18 +124,6 @@ private theorem isChartFun_apply_coordQuad (x : (C.chartLabels hC).CoordIndex) :
   rw [crossRatioChart_coordIndexEquiv]
   exact (OnePoint.coe_affineChart_of_ne_infty ((mem_crossRatioChartSource_iff hC).1 hw x)).symm
 
-/-- Near the class of `C`, the normalized coordinates of three labels with respect to a triple
-stay distinct where they are distinct at `C`. -/
-private theorem eventually_injective_normalizedCoords {t s : Fin 3 ↪ L}
-    (h : Injective fun k ↦ normalizedCoords C.crossRatios t (s k)) :
-    ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC),
-      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
-  rw [← coe_toModuli C hC] at h
-  have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-      normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
-    fun_prop
-  exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
-
 /-- **Change of the normalizing triple, as functions of the chart.** If the marks of two
 triples `t` and `s` project onto a component `v` at pairwise distinct points, the coordinates
 of `s` with respect to `t` are functions of the chart, and so is the coordinate of `i` with
@@ -146,8 +133,7 @@ private theorem isChartFun_normalizedCoords_of_isChartFun {v : C.V} {t s : Fin 3
     (hst : ∀ k, IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k))
     {i : L} (hi : IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i) :
     IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) s i := by
-  have hinj := eventually_injective_normalizedCoords hC
-    ((injective_pointToward_iff_injective_normalizedCoords ht _).1 hs)
+  have hinj := eventually_injective_normalizedCoords hC ht hs
   refine (IsChartFun.crossRatio hC (hst 0) (hst 1) (hst 2) hi).congr hC ?_
   filter_upwards [hinj] with w hw
   exact (normalizedCoords_eq_crossRatio_normalizedCoords w.property hw i).symm
@@ -161,11 +147,8 @@ private theorem isChartFun_normalizedCoords_triple_of_rep {v : C.V} {j : L}
     IsChartFun hC fun w ↦
       normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).triple v) j := by
   set l := C.chartLabels hC
-  have h := C.pointToward_mem_specialPoints v j
-  rw [Marking.specialPoints_eq_image] at h
-  obtain ⟨p, hpv, hpx⟩ := h
-  beta_reduce at hpx
-  rw [mem_ofPred_eq] at hpv
+  obtain ⟨p, hpv, hpx⟩ :=
+    C.marking.mem_specialPoints_iff_exists_specialPoint.1 (C.pointToward_mem_specialPoints v j)
   subst hpv
   by_cases hT : l.IsTriplePoint p
   · obtain ⟨k, hk⟩ := (l.isTriplePoint_def p).1 hT
@@ -350,46 +333,44 @@ private theorem isChartFun_normalizedCoords_triple (v : C.V) (j : L) :
       · exact ⟨d, by simp [hdv, hjv], by simpa [← hc] using hcdu.symm⟩
       · exact ⟨c, by simp [hcv, hjv], by simpa using hc⟩
   -- The point that the mark of `j` projects to on `v` is named by a branch.
-  have h := C.pointToward_mem_specialPoints v j
-  rw [Marking.specialPoints_eq_image] at h
-  obtain ⟨p, hpv, hpx⟩ := h
-  beta_reduce at hpx
-  rw [mem_ofPred_eq] at hpv
+  obtain ⟨p, hpv, hpx⟩ :=
+    C.marking.mem_specialPoints_iff_exists_specialPoint.1 (C.pointToward_mem_specialPoints v j)
   rcases p with ⟨f, _ | _⟩ | i
   · -- The first end of the node `f`.
     simp only [Marking.specialPoint_inl, flagPoint_false, fstPoint_def] at hpv hpx
     subst hpv
-    have hjv : C.pointToward (C.data.fst f) j =
-        C.flagPointToward (C.data.fst f) (C.data.snd f) := by
-      rw [flagPointToward_data_fst_data_snd, fstPoint_def]
+    have hjv : C.pointToward (C.data.fst f) j = (fstPoint C.data f).2 := by
+      rw [fstPoint_def]
       exact hpx.symm
-    have hju : C.pointToward (C.data.snd f) j ≠
-        C.flagPointToward (C.data.snd f) (C.data.fst f) :=
+    have hju : C.pointToward (C.data.snd f) j ≠ (sndPoint C.data f).2 :=
       fun h ↦ not_pointToward_fst_eq_and_pointToward_snd_eq f j ⟨hjv, h⟩
     have hjc : j ≠ l.quad f 2 := by
       rintro rfl
       exact hj (by rw [hjv, ← l.quad_two_eq_rep])
-    exact isChartFun_normalizedCoords_triple_of_flag hC (data_fst_ne_data_snd f).symm
-      (l.coe_coordQuad_node f) (isChartFun_apply_coordQuad hC (.node l f))
-      (l.pointToward_fst_quad_zero_ne_flagPointToward f)
-      (l.pointToward_fst_quad_one_ne_flagPointToward f) (l.pointToward_fst_quad_zero_ne_one f)
+    -- `isChartFun_normalizedCoords_triple_of_flag` and `hlt` hold for any two components; at the
+    -- ends of a node, their flag points are the points of the node.
+    have key := isChartFun_normalizedCoords_triple_of_flag hC (data_fst_ne_data_snd f).symm
+      (j := j) (l.coe_coordQuad_node f) (isChartFun_apply_coordQuad hC (.node l f))
+    have hlt' := hlt (data_fst_ne_data_snd f).symm
+    simp only [flagPointToward_data_fst_data_snd, flagPointToward_data_snd_data_fst] at key hlt'
+    exact key
+      (l.pointToward_fst_quad_zero_ne_fstPoint f)
+      (l.pointToward_fst_quad_one_ne_fstPoint f) (l.pointToward_fst_quad_zero_ne_one f)
       (l.pointToward_fst_quad_two f) (l.pointToward_fst_quad_three f)
-      (l.pointToward_snd_quad_two_ne_flagPointToward f)
-      (l.pointToward_snd_quad_three_ne_flagPointToward f) (l.pointToward_snd_quad_two_ne_three f)
+      (l.pointToward_snd_quad_two_ne_sndPoint f)
+      (l.pointToward_snd_quad_three_ne_sndPoint f) (l.pointToward_snd_quad_two_ne_three f)
       (l.rep_pointToward_fst_quad_zero f) (l.rep_pointToward_fst_quad_one f)
       (l.rep_pointToward_fst_quad_two f) (l.rep_pointToward_snd_quad_zero f)
       (l.rep_pointToward_snd_quad_two f) (l.rep_pointToward_snd_quad_three f) hjv hju hjc
-      (ih _ (hlt (data_fst_ne_data_snd f).symm hjv hju (l.pointToward_fst_quad_two f)
+      (ih _ (hlt' hjv hju (l.pointToward_fst_quad_two f)
         (l.pointToward_fst_quad_three f) (l.pointToward_snd_quad_two_ne_three f)) _ _ rfl)
   · -- The second end of the node `f`: the quadruple of `f` with its pairs exchanged.
     simp only [Marking.specialPoint_inl, flagPoint_true, sndPoint_def] at hpv hpx
     subst hpv
-    have hjv : C.pointToward (C.data.snd f) j =
-        C.flagPointToward (C.data.snd f) (C.data.fst f) := by
-      rw [flagPointToward_data_snd_data_fst, sndPoint_def]
+    have hjv : C.pointToward (C.data.snd f) j = (sndPoint C.data f).2 := by
+      rw [sndPoint_def]
       exact hpx.symm
-    have hju : C.pointToward (C.data.fst f) j ≠
-        C.flagPointToward (C.data.fst f) (C.data.snd f) :=
+    have hju : C.pointToward (C.data.fst f) j ≠ (fstPoint C.data f).2 :=
       fun h ↦ not_pointToward_fst_eq_and_pointToward_snd_eq f j ⟨h, hjv⟩
     have hjc : j ≠ l.quad f 0 := by
       rintro rfl
@@ -400,16 +381,20 @@ private theorem isChartFun_normalizedCoords_triple (v : C.V) (j : L) :
       (isChartFun_apply_coordQuad hC (.node l f)).congr hC (.of_forall fun w ↦
         (apply_eq_apply_of_coe_eq_swap_pairs w.property (by
           rw [Function.Embedding.coeFn_mk, l.coe_coordQuad_node f]; rfl)).symm)
-    exact isChartFun_normalizedCoords_triple_of_flag hC (data_fst_ne_data_snd f) rfl hq₁
-      (l.pointToward_snd_quad_two_ne_flagPointToward f)
-      (l.pointToward_snd_quad_three_ne_flagPointToward f) (l.pointToward_snd_quad_two_ne_three f)
+    have key := isChartFun_normalizedCoords_triple_of_flag hC (data_fst_ne_data_snd f) (j := j)
+      rfl hq₁
+    have hlt' := hlt (data_fst_ne_data_snd f)
+    simp only [flagPointToward_data_fst_data_snd, flagPointToward_data_snd_data_fst] at key hlt'
+    exact key
+      (l.pointToward_snd_quad_two_ne_sndPoint f)
+      (l.pointToward_snd_quad_three_ne_sndPoint f) (l.pointToward_snd_quad_two_ne_three f)
       (l.pointToward_snd_quad_zero f) (l.pointToward_snd_quad_one f)
-      (l.pointToward_fst_quad_zero_ne_flagPointToward f)
-      (l.pointToward_fst_quad_one_ne_flagPointToward f) (l.pointToward_fst_quad_zero_ne_one f)
+      (l.pointToward_fst_quad_zero_ne_fstPoint f)
+      (l.pointToward_fst_quad_one_ne_fstPoint f) (l.pointToward_fst_quad_zero_ne_one f)
       (l.rep_pointToward_snd_quad_two f) (l.rep_pointToward_snd_quad_three f)
       (l.rep_pointToward_snd_quad_zero f) (l.rep_pointToward_fst_quad_two f)
       (l.rep_pointToward_fst_quad_zero f) (l.rep_pointToward_fst_quad_one f) hjv hju hjc
-      (ih _ (hlt (data_fst_ne_data_snd f) hjv hju (l.pointToward_snd_quad_zero f)
+      (ih _ (hlt' hjv hju (l.pointToward_snd_quad_zero f)
         (l.pointToward_snd_quad_one f) (l.pointToward_fst_quad_zero_ne_one f)) _ _ rfl)
   · -- A mark on `v`: only its own label projects to it, and that label is its representative.
     simp only [Marking.specialPoint_inr] at hpv hpx

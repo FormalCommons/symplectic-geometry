@@ -187,7 +187,7 @@ namespace StableCurve
 
 namespace TreeCurve
 
-open Filter Function OnePoint Set Topology
+open Filter Function OnePoint Set Topology TauCeti NodalGluing
 open scoped MatrixGroups
 
 variable {L : Type*} {C : TreeCurve L}
@@ -214,15 +214,15 @@ structure ChartLabels where
     C.pointToward (C.data.fst f) (quad f 0) ≠ C.pointToward (C.data.fst f) (quad f 1)
   /-- The mark of the second label of `f` does not project onto the first end at the flag point
   of `f`. -/
-  pointToward_fst_quad_one_ne_flagPointToward (f : C.Flag) :
-    C.pointToward (C.data.fst f) (quad f 1) ≠ C.flagPointToward (C.data.fst f) (C.data.snd f)
+  pointToward_fst_quad_one_ne_fstPoint (f : C.Flag) :
+    C.pointToward (C.data.fst f) (quad f 1) ≠ (fstPoint C.data f).2
   /-- The marks of the last two labels of `f` project to distinct points of the second end. -/
   pointToward_snd_quad_two_ne_three (f : C.Flag) :
     C.pointToward (C.data.snd f) (quad f 2) ≠ C.pointToward (C.data.snd f) (quad f 3)
   /-- The mark of the fourth label of `f` does not project onto the second end at the flag point
   of `f`. -/
-  pointToward_snd_quad_three_ne_flagPointToward (f : C.Flag) :
-    C.pointToward (C.data.snd f) (quad f 3) ≠ C.flagPointToward (C.data.snd f) (C.data.fst f)
+  pointToward_snd_quad_three_ne_sndPoint (f : C.Flag) :
+    C.pointToward (C.data.snd f) (quad f 3) ≠ (sndPoint C.data f).2
   /-- The representative of a point of a component: a label whose mark projects onto the
   component at that point, when the point is special. -/
   rep : C.V → OnePoint ℂ → L
@@ -234,26 +234,26 @@ structure ChartLabels where
   also the representative, on the second end, of the point that its mark projects to there. -/
   rep_pointToward_snd_rep_fst (f : C.Flag) :
     rep (C.data.snd f) (C.pointToward (C.data.snd f)
-        (rep (C.data.fst f) (C.flagPointToward (C.data.fst f) (C.data.snd f)))) =
-      rep (C.data.fst f) (C.flagPointToward (C.data.fst f) (C.data.snd f))
+        (rep (C.data.fst f) (fstPoint C.data f).2)) =
+      rep (C.data.fst f) (fstPoint C.data f).2
   /-- The representative of the flag point of the second end of a node toward the first end is
   also the representative, on the first end, of the point that its mark projects to there. -/
   rep_pointToward_fst_rep_snd (f : C.Flag) :
     rep (C.data.fst f) (C.pointToward (C.data.fst f)
-        (rep (C.data.snd f) (C.flagPointToward (C.data.snd f) (C.data.fst f)))) =
-      rep (C.data.snd f) (C.flagPointToward (C.data.snd f) (C.data.fst f))
+        (rep (C.data.snd f) (sndPoint C.data f).2)) =
+      rep (C.data.snd f) (sndPoint C.data f).2
   /-- The labels of the triple of `v` are representatives on `v`. -/
   rep_pointToward_triple (v : C.V) (k : Fin 3) :
     rep v (C.pointToward v (triple v k)) = triple v k
   /-- The first label of a node is the representative of the flag point of its second end. -/
   quad_zero_eq_rep (f : C.Flag) :
-    quad f 0 = rep (C.data.snd f) (C.flagPointToward (C.data.snd f) (C.data.fst f))
+    quad f 0 = rep (C.data.snd f) (sndPoint C.data f).2
   /-- The second label of a node is a representative on its first end. -/
   rep_pointToward_fst_quad_one (f : C.Flag) :
     rep (C.data.fst f) (C.pointToward (C.data.fst f) (quad f 1)) = quad f 1
   /-- The third label of a node is the representative of the flag point of its first end. -/
   quad_two_eq_rep (f : C.Flag) :
-    quad f 2 = rep (C.data.fst f) (C.flagPointToward (C.data.fst f) (C.data.snd f))
+    quad f 2 = rep (C.data.fst f) (fstPoint C.data f).2
   /-- The fourth label of a node is a representative on its second end. -/
   rep_pointToward_snd_quad_three (f : C.Flag) :
     rep (C.data.snd f) (C.pointToward (C.data.snd f) (quad f 3)) = quad f 3
@@ -264,53 +264,43 @@ variable (l : C.ChartLabels) (f : C.Flag)
 
 /-- The mark of the first label of a node does not project onto the first end at the flag point
 of the node. -/
-theorem pointToward_fst_quad_zero_ne_flagPointToward :
-    C.pointToward (C.data.fst f) (l.quad f 0) ≠
-      C.flagPointToward (C.data.fst f) (C.data.snd f) :=
+theorem pointToward_fst_quad_zero_ne_fstPoint :
+    C.pointToward (C.data.fst f) (l.quad f 0) ≠ (fstPoint C.data f).2 :=
   fun h ↦ not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨h, by
     rw [l.quad_zero_eq_rep]
-    exact l.pointToward_rep _ (flagPointToward_mem_specialPoints (data_fst_ne_data_snd f))⟩
+    exact l.pointToward_rep _ (C.marking.sndPoint_snd_mem_specialPoints f)⟩
 
 /-- The mark of the third label of a node does not project onto the second end at the flag point
 of the node. -/
-theorem pointToward_snd_quad_two_ne_flagPointToward :
-    C.pointToward (C.data.snd f) (l.quad f 2) ≠
-      C.flagPointToward (C.data.snd f) (C.data.fst f) :=
+theorem pointToward_snd_quad_two_ne_sndPoint :
+    C.pointToward (C.data.snd f) (l.quad f 2) ≠ (sndPoint C.data f).2 :=
   fun h ↦ not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨by
     rw [l.quad_two_eq_rep]
-    exact l.pointToward_rep _ (flagPointToward_mem_specialPoints (data_fst_ne_data_snd f).symm), h⟩
+    exact l.pointToward_rep _ (C.marking.fstPoint_snd_mem_specialPoints f), h⟩
 
 /-- The mark of the third label of a node projects onto the first end at the flag point of the
 node. -/
 theorem pointToward_fst_quad_two :
-    C.pointToward (C.data.fst f) (l.quad f 2) =
-      C.flagPointToward (C.data.fst f) (C.data.snd f) :=
-  pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
-    (l.pointToward_snd_quad_two_ne_flagPointToward f)
+    C.pointToward (C.data.fst f) (l.quad f 2) = (fstPoint C.data f).2 :=
+  pointToward_data_fst_eq_fstPoint_of_ne (l.pointToward_snd_quad_two_ne_sndPoint f)
 
 /-- The mark of the fourth label of a node projects onto the first end at the flag point of the
 node. -/
 theorem pointToward_fst_quad_three :
-    C.pointToward (C.data.fst f) (l.quad f 3) =
-      C.flagPointToward (C.data.fst f) (C.data.snd f) :=
-  pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
-    (l.pointToward_snd_quad_three_ne_flagPointToward f)
+    C.pointToward (C.data.fst f) (l.quad f 3) = (fstPoint C.data f).2 :=
+  pointToward_data_fst_eq_fstPoint_of_ne (l.pointToward_snd_quad_three_ne_sndPoint f)
 
 /-- The mark of the first label of a node projects onto the second end at the flag point of the
 node. -/
 theorem pointToward_snd_quad_zero :
-    C.pointToward (C.data.snd f) (l.quad f 0) =
-      C.flagPointToward (C.data.snd f) (C.data.fst f) :=
-  pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f)
-    (l.pointToward_fst_quad_zero_ne_flagPointToward f)
+    C.pointToward (C.data.snd f) (l.quad f 0) = (sndPoint C.data f).2 :=
+  pointToward_data_snd_eq_sndPoint_of_ne (l.pointToward_fst_quad_zero_ne_fstPoint f)
 
 /-- The mark of the second label of a node projects onto the second end at the flag point of the
 node. -/
 theorem pointToward_snd_quad_one :
-    C.pointToward (C.data.snd f) (l.quad f 1) =
-      C.flagPointToward (C.data.snd f) (C.data.fst f) :=
-  pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f)
-    (l.pointToward_fst_quad_one_ne_flagPointToward f)
+    C.pointToward (C.data.snd f) (l.quad f 1) = (sndPoint C.data f).2 :=
+  pointToward_data_snd_eq_sndPoint_of_ne (l.pointToward_fst_quad_one_ne_fstPoint f)
 
 /-- The first label of a node is a representative on its first end. -/
 theorem rep_pointToward_fst_quad_zero :
@@ -344,11 +334,11 @@ private theorem exists_rep [Fintype L] (hC : C.IsStable) :
     ∃ ρ : C.V → OnePoint ℂ → L,
       (∀ v {x}, x ∈ C.marking.specialPoints v → C.pointToward v (ρ v x) = x) ∧
       (∀ f : C.Flag, ρ (C.data.snd f) (C.pointToward (C.data.snd f)
-          (ρ (C.data.fst f) (C.flagPointToward (C.data.fst f) (C.data.snd f)))) =
-        ρ (C.data.fst f) (C.flagPointToward (C.data.fst f) (C.data.snd f))) ∧
+          (ρ (C.data.fst f) (fstPoint C.data f).2)) =
+        ρ (C.data.fst f) (fstPoint C.data f).2) ∧
       ∀ f : C.Flag, ρ (C.data.fst f) (C.pointToward (C.data.fst f)
-          (ρ (C.data.snd f) (C.flagPointToward (C.data.snd f) (C.data.fst f)))) =
-        ρ (C.data.snd f) (C.flagPointToward (C.data.snd f) (C.data.fst f)) := by
+          (ρ (C.data.snd f) (sndPoint C.data f).2)) =
+        ρ (C.data.snd f) (sndPoint C.data f).2 := by
   classical
   -- Take the least such label for an order on `L`. The labels that project, on the other end,
   -- to the point of the representative all lie behind the flag point, and the least element of a
@@ -383,10 +373,19 @@ private theorem exists_rep [Fintype L] (hC : C.IsStable) :
     rw [← hb] at hm ⊢
     rw [hmem]
     exact hside _ (hm.trans hb)
-  exact ⟨ρ, hρ, fun f ↦ hcons _ _ (data_fst_ne_data_snd f).symm fun c h h' ↦
-      not_pointToward_fst_eq_and_pointToward_snd_eq f c ⟨h, h'⟩,
-    fun f ↦ hcons _ _ (data_fst_ne_data_snd f) fun c h h' ↦
-      not_pointToward_fst_eq_and_pointToward_snd_eq f c ⟨h', h⟩⟩
+  -- `hcons` is stated for any two components; at the ends of a node, its flag points are the
+  -- points of the node.
+  refine ⟨ρ, hρ, fun f ↦ ?_, fun f ↦ ?_⟩
+  · rw [← flagPointToward_data_fst_data_snd]
+    refine hcons _ _ (data_fst_ne_data_snd f).symm fun c h h' ↦ ?_
+    rw [flagPointToward_data_fst_data_snd] at h
+    rw [flagPointToward_data_snd_data_fst] at h'
+    exact not_pointToward_fst_eq_and_pointToward_snd_eq f c ⟨h, h'⟩
+  · rw [← flagPointToward_data_snd_data_fst]
+    refine hcons _ _ (data_fst_ne_data_snd f) fun c h h' ↦ ?_
+    rw [flagPointToward_data_snd_data_fst] at h
+    rw [flagPointToward_data_fst_data_snd] at h'
+    exact not_pointToward_fst_eq_and_pointToward_snd_eq f c ⟨h', h⟩
 
 /-- **A stable tree has chart labels.** -/
 theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLabels := by
@@ -398,31 +397,27 @@ theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLab
     hρ v (C.pointToward_mem_specialPoints v a)
   have hidem v a : ρ v (C.pointToward v (ρ v (C.pointToward v a))) = ρ v (C.pointToward v a) :=
     by rw [hmem]
-  have hne (f : C.Flag) : C.data.fst f ≠ C.data.snd f := data_fst_ne_data_snd f
   -- The triples.
   choose t ht using exists_embedding_injective_pointToward hC
   have htinj v : Injective fun k ↦ C.pointToward v (ρ v (C.pointToward v (t v k))) := by
     simpa only [hmem] using ht v
   -- The quadruples.
   obtain ⟨q₀, hq₀⟩ : ∃ q₀ : C.Flag → L,
-      ∀ f, q₀ f = ρ (C.data.snd f) (C.flagPointToward (C.data.snd f) (C.data.fst f)) :=
+      ∀ f, q₀ f = ρ (C.data.snd f) (sndPoint C.data f).2 :=
     ⟨_, fun _ ↦ rfl⟩
   obtain ⟨q₂, hq₂⟩ : ∃ q₂ : C.Flag → L,
-      ∀ f, q₂ f = ρ (C.data.fst f) (C.flagPointToward (C.data.fst f) (C.data.snd f)) :=
+      ∀ f, q₂ f = ρ (C.data.fst f) (fstPoint C.data f).2 :=
     ⟨_, fun _ ↦ rfl⟩
-  have hq₀s f : C.pointToward (C.data.snd f) (q₀ f) =
-      C.flagPointToward (C.data.snd f) (C.data.fst f) :=
-    hq₀ f ▸ hρ _ (flagPointToward_mem_specialPoints (hne f))
-  have hq₂f f : C.pointToward (C.data.fst f) (q₂ f) =
-      C.flagPointToward (C.data.fst f) (C.data.snd f) :=
-    hq₂ f ▸ hρ _ (flagPointToward_mem_specialPoints (hne f).symm)
-  have hq₀f f (h : C.pointToward (C.data.fst f) (q₀ f) =
-      C.flagPointToward (C.data.fst f) (C.data.snd f)) : False :=
+  have hq₀s f : C.pointToward (C.data.snd f) (q₀ f) = (sndPoint C.data f).2 :=
+    hq₀ f ▸ hρ _ (C.marking.sndPoint_snd_mem_specialPoints f)
+  have hq₂f f : C.pointToward (C.data.fst f) (q₂ f) = (fstPoint C.data f).2 :=
+    hq₂ f ▸ hρ _ (C.marking.fstPoint_snd_mem_specialPoints f)
+  have hq₀f f (h : C.pointToward (C.data.fst f) (q₀ f) = (fstPoint C.data f).2) : False :=
     not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨h, hq₀s f⟩
   choose b₁ hb₁ hb₁' using fun f : C.Flag ↦ exists_pointToward_ne_and_ne hC (C.data.fst f)
-    (C.flagPointToward (C.data.fst f) (C.data.snd f)) (C.pointToward (C.data.fst f) (q₀ f))
+    (fstPoint C.data f).2 (C.pointToward (C.data.fst f) (q₀ f))
   choose b₃ hb₃ hb₃' using fun f : C.Flag ↦ exists_pointToward_ne_and_ne hC (C.data.snd f)
-    (C.flagPointToward (C.data.snd f) (C.data.fst f)) (C.pointToward (C.data.snd f) (q₂ f))
+    (sndPoint C.data f).2 (C.pointToward (C.data.snd f) (q₂ f))
   obtain ⟨q₁, hq₁⟩ : ∃ q₁ : C.Flag → L,
       ∀ f, q₁ f = ρ (C.data.fst f) (C.pointToward (C.data.fst f) (b₁ f)) := ⟨_, fun _ ↦ rfl⟩
   obtain ⟨q₃, hq₃⟩ : ∃ q₃ : C.Flag → L,
@@ -431,9 +426,8 @@ theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLab
     rw [hq₁, hmem]
   have hq₃s f : C.pointToward (C.data.snd f) (q₃ f) = C.pointToward (C.data.snd f) (b₃ f) := by
     rw [hq₃, hmem]
-  have hq₃f f : C.pointToward (C.data.fst f) (q₃ f) =
-      C.flagPointToward (C.data.fst f) (C.data.snd f) :=
-    pointToward_eq_flagPointToward_of_pointToward_ne (hne f).symm ((hq₃s f).trans_ne (hb₃ f))
+  have hq₃f f : C.pointToward (C.data.fst f) (q₃ f) = (fstPoint C.data f).2 :=
+    pointToward_data_fst_eq_fstPoint_of_ne ((hq₃s f).trans_ne (hb₃ f))
   have hq f : Injective ![q₀ f, q₁ f, q₂ f, q₃ f] := by
     have h01 : q₀ f ≠ q₁ f := fun h ↦ hb₁' f (by rw [← hq₁f, h])
     have h02 : q₀ f ≠ q₂ f := fun h ↦ hq₀f f (h ▸ hq₂f f)
@@ -447,9 +441,9 @@ theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLab
     injective_pointToward_triple := htinj
     quad f := ⟨_, hq f⟩
     pointToward_fst_quad_zero_ne_one f := by simpa [hq₁f] using (hb₁' f).symm
-    pointToward_fst_quad_one_ne_flagPointToward f := by simpa [hq₁f] using hb₁ f
+    pointToward_fst_quad_one_ne_fstPoint f := by simpa [hq₁f] using hb₁ f
     pointToward_snd_quad_two_ne_three f := by simpa [hq₃s] using (hb₃' f).symm
-    pointToward_snd_quad_three_ne_flagPointToward f := by simpa [hq₃s] using hb₃ f
+    pointToward_snd_quad_three_ne_sndPoint f := by simpa [hq₃s] using hb₃ f
     rep := ρ
     pointToward_rep := hρ
     rep_pointToward_snd_rep_fst := hcons₁
@@ -468,6 +462,22 @@ noncomputable def chartLabels [Fintype L] (hC : C.IsStable) : C.ChartLabels :=
 
 /-! ### Points near a stable tree -/
 
+/-- **Distinct normalized coordinates stay distinct near a stable tree.** If the marks of two
+triples `t` and `s` project onto a component `v` of a stable tree `C` at pairwise distinct
+points, then near `C.toModuli hC` the normalized coordinates of `s` with respect to `t` are
+pairwise distinct. -/
+theorem eventually_injective_normalizedCoords [Fintype L] (hC : C.IsStable) {v : C.V}
+    {t s : Fin 3 ↪ L} (ht : Injective fun k ↦ C.pointToward v (t k))
+    (hs : Injective fun k ↦ C.pointToward v (s k)) :
+    ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC),
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
+  have h := (injective_pointToward_iff_injective_normalizedCoords ht s).1 hs
+  rw [← coe_toModuli C hC] at h
+  have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
+      normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
+    fun_prop
+  exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
+
 /-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
 the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
 marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
@@ -481,21 +491,13 @@ theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq [Fintype L] (hC : C.IsS
   -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
   -- component that it sees, at `C` and hence nearby.
   have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
-      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
-    refine eventually_all.2 fun q ↦ ?_
-    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) :=
+    eventually_all.2 fun q ↦ eventually_injective_normalizedCoords hC (ht _)
       (injective_pointToward_median q)
-    rw [← coe_toModuli C hC] at h
-    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
-      fun_prop
-    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
   exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
     (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
 
 namespace ChartLabels
-
-open TauCeti NodalGluing
 
 variable (l : C.ChartLabels)
 
@@ -522,9 +524,9 @@ noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :
       (p.property.choose_spec.symm.trans ((congrArg (fun x : C.V × Fin 3 ↦
         C.pointToward x.1 (l.triple x.1 x.2)) h).trans q.property.choose_spec))),
       fun ⟨v, k⟩ ↦ ?_⟩
-    have h := C.pointToward_mem_specialPoints v (l.triple v k)
-    rw [Marking.specialPoints_eq_image] at h
-    obtain ⟨p, rfl, hp⟩ := h
+    obtain ⟨p, rfl, hp⟩ :=
+      C.marking.mem_specialPoints_iff_exists_specialPoint.1
+        (C.pointToward_mem_specialPoints v (l.triple v k))
     have hp' : l.IsTriplePoint p := ⟨k, hp.symm⟩
     exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _ (hp'.choose_spec.trans hp))⟩
 
@@ -711,25 +713,25 @@ noncomputable def coordIndexEquiv [Fintype L] : l.CoordIndex ≃ Fin (Fintype.ca
 path in the tree from the first end to the mark of the third label of `f`. -/
 theorem crosses_fst_quad_two (f : C.Flag) :
     (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 2)).1 (f, false) :=
-  (pointToward_data_fst_eq_flagPointToward_iff f _).1 (l.pointToward_fst_quad_two f)
+  (pointToward_data_fst_eq_fstPoint_iff f _).1 (l.pointToward_fst_quad_two f)
 
 /-- The branch `(f, false)`, from the first end of the node `f` to its second end, lies on the
 path in the tree from the first end to the mark of the fourth label of `f`. -/
 theorem crosses_fst_quad_three (f : C.Flag) :
     (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 3)).1 (f, false) :=
-  (pointToward_data_fst_eq_flagPointToward_iff f _).1 (l.pointToward_fst_quad_three f)
+  (pointToward_data_fst_eq_fstPoint_iff f _).1 (l.pointToward_fst_quad_three f)
 
 /-- The branch `(f, true)`, from the second end of the node `f` to its first end, lies on the
 path in the tree from the second end to the mark of the first label of `f`. -/
 theorem crosses_snd_quad_zero (f : C.Flag) :
     (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 0)).1 (f, true) :=
-  (pointToward_data_snd_eq_flagPointToward_iff f _).1 (l.pointToward_snd_quad_zero f)
+  (pointToward_data_snd_eq_sndPoint_iff f _).1 (l.pointToward_snd_quad_zero f)
 
 /-- The branch `(f, true)`, from the second end of the node `f` to its first end, lies on the
 path in the tree from the second end to the mark of the second label of `f`. -/
 theorem crosses_snd_quad_one (f : C.Flag) :
     (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 1)).1 (f, true) :=
-  (pointToward_data_snd_eq_flagPointToward_iff f _).1 (l.pointToward_snd_quad_one f)
+  (pointToward_data_snd_eq_sndPoint_iff f _).1 (l.pointToward_snd_quad_one f)
 
 /-- **Every component lies on one side of a node.** For each component `w`, either the branch
 `(f, false)` lies on the paths in the tree from `w` to the marks of the last two labels of `f`,
@@ -851,8 +853,8 @@ theorem crossRatios_coordQuad_node (f : C.Flag) :
   refine (crossRatios_eq_zero_iff_of_pairwise_ne (v := C.data.fst f) ?_ ?_ ?_).2 ?_ <;>
     simp only [coe_coordQuad_node, Matrix.cons_val, l.pointToward_fst_quad_two,
       l.pointToward_fst_quad_three]
-  · exact (l.pointToward_fst_quad_one_ne_flagPointToward f).symm
-  · exact (l.pointToward_fst_quad_zero_ne_flagPointToward f).symm
+  · exact (l.pointToward_fst_quad_one_ne_fstPoint f).symm
+  · exact (l.pointToward_fst_quad_zero_ne_fstPoint f).symm
   · exact (l.pointToward_fst_quad_zero_ne_one f).symm
 
 /-- **Every chosen cross ratio is finite at `C`.** -/

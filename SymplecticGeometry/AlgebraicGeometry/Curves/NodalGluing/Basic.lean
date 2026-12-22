@@ -29,7 +29,9 @@ those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimag
 When every component has the same type, each component carries as special points the positions
 of the indices that lie on it (`TauCeti.NodalGluing.Marking.specialPoints_eq_image`), and two
 indices on one component at the same position are equal
-(`TauCeti.NodalGluing.Marking.eq_of_specialPoint_snd_eq`).
+(`TauCeti.NodalGluing.Marking.eq_of_specialPoint_snd_eq`). Membership in the special points of a
+component then unfolds to an index on that component that names the point
+(`TauCeti.NodalGluing.Marking.mem_specialPoints_iff_exists_specialPoint`).
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
@@ -344,6 +346,18 @@ section ConstantFamily
 
 variable {Y : Type*} {d : FlagPairData ι Flag fun _ ↦ Y}
 
+/-- The point of a node on its first component is a special point of that component. -/
+theorem fstPoint_snd_mem_specialPoints (m : Marking d L) (f : Flag) :
+    (fstPoint d f).2 ∈ m.specialPoints (d.fst f) := by
+  simpa only [specialPoint_def, Sum.elim_inl, flagPoint_false, fstPoint_def] using
+    m.specialPoint_snd_mem_specialPoints (.inl (f, false))
+
+/-- The point of a node on its second component is a special point of that component. -/
+theorem sndPoint_snd_mem_specialPoints (m : Marking d L) (f : Flag) :
+    (sndPoint d f).2 ∈ m.specialPoints (d.snd f) := by
+  simpa only [specialPoint_def, Sum.elim_inl, flagPoint_true, sndPoint_def] using
+    m.specialPoint_snd_mem_specialPoints (.inl (f, true))
+
 /-- When all components have the same type, two indices of special points on the same component
 that name the same point are equal. -/
 theorem eq_of_specialPoint_snd_eq (m : Marking d L) {p q : Flag × Bool ⊕ L}
@@ -359,6 +373,12 @@ theorem specialPoints_eq_image (m : Marking d L) (v : ι) :
   rw [specialPoints_eq_preimage_range]
   refine ⟨fun ⟨p, hp⟩ ↦ ⟨p, congrArg Sigma.fst hp, by simp [hp]⟩, fun ⟨p, hp, hz⟩ ↦ ⟨p, ?_⟩⟩
   exact Sigma.ext hp (heq_of_eq hz)
+
+/-- When all components have the same type, a point of the component `v` is special exactly when
+some branch or label names a special point on `v` at that position. -/
+theorem mem_specialPoints_iff_exists_specialPoint (m : Marking d L) {v : ι} {z : Y} :
+    z ∈ m.specialPoints v ↔ ∃ p, (m.specialPoint p).1 = v ∧ (m.specialPoint p).2 = z := by
+  simp only [specialPoints_eq_image, mem_image, mem_ofPred_eq]
 
 end ConstantFamily
 
