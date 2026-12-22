@@ -39,9 +39,9 @@ suitable open sets, into the local homeomorphism
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioChart_plumb`: on the target of the chart,
-  the cross-ratio chart of the plumbing at the parameters given by the inverse of the chart of the
-  plumbing is the identity.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioChart_plumb`: on the target of the chart
+  of the plumbing, which contains the target of the chart, the cross-ratio chart of the plumbing at
+  the parameters given by the inverse of the chart of the plumbing is the identity.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumb_crossRatioChart`: on the source of the chart,
   the plumbing at the parameters given by the inverse of the chart of the plumbing, evaluated at
   the cross-ratio chart, is the identity.
@@ -78,22 +78,6 @@ theorem crossRatioChartInv_def (y : Fin (Fintype.card L - 3) → ℂ) :
       ((C.chartLabels hC).plumbParams ((C.plumbChartOpenPartialHomeomorph hC).symm y)).1
       ((C.chartLabels hC).plumbParams ((C.plumbChartOpenPartialHomeomorph hC).symm y)).2 :=
   (rfl)
-
-/-- The value of the cross-ratio chart at the class of `C` lies in the target of the chart of the
-plumbing. -/
-theorem crossRatioChart_toModuli_mem_plumbChartOpenPartialHomeomorph_target :
-    C.crossRatioChart hC (C.toModuli hC) ∈ (C.plumbChartOpenPartialHomeomorph hC).target := by
-  rw [← plumbChart_zero]
-  exact C.plumbChart_zero_mem_plumbChartOpenPartialHomeomorph_target hC
-
-/-- The inverse of the chart of the plumbing takes the value of the cross-ratio chart at the class
-of `C` to `0`. -/
-@[simp]
-theorem plumbChartOpenPartialHomeomorph_symm_crossRatioChart_toModuli :
-    (C.plumbChartOpenPartialHomeomorph hC).symm (C.crossRatioChart hC (C.toModuli hC)) = 0 := by
-  rw [← plumbChart_zero, ← coe_plumbChartOpenPartialHomeomorph]
-  exact (C.plumbChartOpenPartialHomeomorph hC).left_inv
-    (C.zero_mem_plumbChartOpenPartialHomeomorph_source hC)
 
 /-- The inverse of the cross-ratio chart is a right inverse of the chart on the target of the
 chart of the plumbing. -/
@@ -256,17 +240,17 @@ theorem crossRatioChartOpenPartialHomeomorph_target_subset :
   rw [crossRatioChartOpenPartialHomeomorph_target]
   exact inter_subset_left.trans (chartRange_subset hC)
 
-/-- **The cross-ratio chart of the plumbing.** On the target of the cross-ratio chart at `C`, the
-cross-ratio chart of the plumbing of `C` at the parameters given by the inverse of the chart of
-the plumbing is the identity. -/
+/-- **The cross-ratio chart of the plumbing.** On the target of the chart of the plumbing, which
+contains the target of the cross-ratio chart at `C`
+(`crossRatioChartOpenPartialHomeomorph_target_subset`), the cross-ratio chart of the plumbing of
+`C` at the parameters given by the inverse of the chart of the plumbing is the identity. -/
 theorem crossRatioChart_plumb {y : Fin (Fintype.card L - 3) → ℂ}
-    (hy : y ∈ (C.crossRatioChartOpenPartialHomeomorph hC).target) :
+    (hy : y ∈ (C.plumbChartOpenPartialHomeomorph hC).target) :
     C.crossRatioChart hC (C.plumb hC
       ((C.chartLabels hC).plumbParams ((C.plumbChartOpenPartialHomeomorph hC).symm y)).1
       ((C.chartLabels hC).plumbParams ((C.plumbChartOpenPartialHomeomorph hC).symm y)).2) = y := by
   rw [← crossRatioChartInv_def]
-  exact C.crossRatioChart_crossRatioChartInv hC
-    (C.crossRatioChartOpenPartialHomeomorph_target_subset hC hy)
+  exact C.crossRatioChart_crossRatioChartInv hC hy
 
 /-- **The plumbing at the cross-ratio chart.** On the source of the cross-ratio chart at `C`, the
 plumbing of `C` at the parameters given by the inverse of the chart of the plumbing, evaluated at
