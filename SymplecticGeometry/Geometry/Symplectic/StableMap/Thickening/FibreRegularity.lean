@@ -155,8 +155,9 @@ neighbourhood:
   near `z` and every nearby point is `ψ_α` of a point near `z`.
 
 For the thickened space itself, `SymplecticGeometry.StableMap.thickened.chartParameter A b₀ c` is
-the parameter `x.chartParameter b₀` of any representative `x` of `c`, continuous where the points
-`thickened.chartBase A γ c` lie in the charts at the `b₀ γ`
+made of the points `thickened.chartBase A γ c` read in charts, the Kuranishi maps and the
+parameter of `c`, so it is `x.chartParameter b₀` for any representative `x` of `c`. It is
+continuous where the points `thickened.chartBase A γ c` lie in the charts at the `b₀ γ`
 (`SymplecticGeometry.StableMap.thickened.continuousOn_chartParameter`).
 `SymplecticGeometry.StableMap.thickened.exists_eq_snd_symm_normalizationLift` finds, for a point
 `w` of the fibre chart whose graph coordinates lie in the fibre charts and the chart of `M`, a
@@ -1040,35 +1041,29 @@ theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInC
 
 variable (A) in
 /-- **The parameter in charts of a point of the thickened space.** For points `b₀ γ` of the bases
-of the charts of the data `γ`, the parameter `x.chartParameter b₀` of any thickened map `x` of the
-class (`thickened.chartParameter_mk`), which is well defined since arrows of thickened maps keep
-the points `x.b γ`, the vectors `x.e` and the parameter `x.p`. -/
-def thickened.chartParameter (b₀ : (γ : A) → γ.val.chart.B) :
-    thickened Jfam g n β A → ChartParameter A P :=
-  CategoryTheory.ObjectProperty.IsoClasses.lift (fun x _ ↦ x.chartParameter b₀)
-    fun _ _ _ _ f ↦ by
-      simp only [ThickenedMap.chartParameter_def, ThickenedMap.b_eq_of_hom f,
-        ThickenedMap.e_eq_of_hom f, ThickenedMap.p_eq_of_hom f]
+of the charts of the data `γ`, the coordinates of the points `thickened.chartBase A γ c` in the
+extended charts at `b₀ γ`, the values of the Kuranishi maps at `c` and the parameter of `c`. On a
+class it is the parameter `x.chartParameter b₀` of any representative `x`
+(`thickened.chartParameter_mk`). -/
+def thickened.chartParameter (b₀ : (γ : A) → γ.val.chart.B) (c : thickened Jfam g n β A) :
+    ChartParameter A P :=
+  ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (thickened.chartBase A γ c)),
+    (fun γ ↦ kuranishi A γ c), thickened.param A c)
+
+theorem thickened.chartParameter_def (b₀ : (γ : A) → γ.val.chart.B)
+    (c : thickened Jfam g n β A) :
+    thickened.chartParameter A b₀ c =
+      ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (thickened.chartBase A γ c)),
+        (fun γ ↦ kuranishi A γ c), thickened.param A c) :=
+  (rfl)
 
 @[simp]
 theorem thickened.chartParameter_mk (b₀ : (γ : A) → γ.val.chart.B) (x : ThickenedMap Jfam β A)
     (hx : Finite (CategoryTheory.Aut x)) :
     thickened.chartParameter A b₀ (CategoryTheory.ObjectProperty.IsoClasses.mk x hx) =
-      x.chartParameter b₀ :=
-  CategoryTheory.ObjectProperty.IsoClasses.lift_mk _ _ x hx
-
-/-- The parameter in charts of a point `c` of the thickened space is made of the coordinates of
-the points `thickened.chartBase A γ c` in the extended charts at `b₀ γ`, the values of the
-Kuranishi maps at `c` and the parameter of `c`. -/
-theorem thickened.chartParameter_eq (b₀ : (γ : A) → γ.val.chart.B)
-    (c : thickened Jfam g n β A) :
-    thickened.chartParameter A b₀ c =
-      ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (thickened.chartBase A γ c)),
-        (fun γ ↦ kuranishi A γ c), thickened.param A c) := by
-  induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with
-  | h x hx =>
-    simp only [thickened.chartParameter_mk, ThickenedMap.chartParameter_def,
-      thickened.chartBase_mk, kuranishi_mk, thickened.param_mk]
+      x.chartParameter b₀ := by
+  simp only [thickened.chartParameter_def, thickened.chartBase_mk, kuranishi_mk,
+    thickened.param_mk, ThickenedMap.chartParameter_def]
 
 /-- **The parameter in charts is continuous** on the points `c` of the thickened space of a set of
 data that is not empty whose points `thickened.chartBase A γ c` lie in the sources of the extended
@@ -1078,7 +1073,6 @@ theorem thickened.continuousOn_chartParameter [TopologicalSpace P] (hA : A ≠ �
     ContinuousOn (thickened.chartParameter (Jfam := Jfam) (β := β) A b₀)
       {c | ∀ γ, thickened.chartBase A γ c ∈
         (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source} := by
-  simp_rw [funext (thickened.chartParameter_eq (Jfam := Jfam) (β := β) b₀)]
   refine ContinuousOn.prodMk (continuousOn_pi.2 fun γ ↦ ?_)
     ((continuous_pi fun γ ↦ continuous_kuranishi γ).prodMk
       (thickened.continuous_param_of_ne_empty hA)).continuousOn
@@ -1143,7 +1137,8 @@ theorem thickened.exists_eq_snd_symm_normalizationLift {c : thickened Jfam g n �
     exact congrArg Prod.snd ((σ α).left_inv hw)
 
 /-- **The graph coordinates in charts are smooth and holomorphic near a point.** Let `c` be a point
-of the thickened space of data whose charts have unfoldings, `α` a datum, `σ γ` partial
+of the thickened space such that the chart of every datum `γ` has an unfolding at
+`thickened.chartBase A γ c`, `α` a datum, `σ γ` partial
 diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data `γ` over the
 base, `R`, `b₀` and `y₀` as in `thickened.isComplexLinear_fderiv_graphCoordInCharts`, with
 `thickened.chartBase A γ c` in the source of the extended chart at `b₀ γ` for every `γ`, and
@@ -1154,8 +1149,8 @@ at `(thickened.chartBase A α c, w')` to the skew structure of the data read in 
 (`SymplecticGeometry.StableMap.skewStructureInCharts`) at the parameter
 `thickened.chartParameter A b₀ c` and the point `G w'`. -/
 theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
-    [FiniteDimensional ℝ F] (hA : ∀ γ : A, γ.val.chart.HasUnfoldings)
-    (c : thickened Jfam g n β A) {α : A}
+    [FiniteDimensional ℝ F] (c : thickened Jfam g n β A)
+    (hA : ∀ γ : A, γ.val.chart.Unfolding (thickened.chartBase A γ c)) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
@@ -1182,7 +1177,7 @@ theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInC
   simp only [thickened.chartBase_mk] at hb ⊢
   rw [thickened.chartParameter_mk]
   exact thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts_mk x hx
-    (fun γ ↦ (hA γ).unfolding (x.b γ)) hσ hR hz hzσ hb hzu
+    (fun γ ↦ thickened.chartBase_mk γ x hx ▸ hA γ) hσ hR hz hzσ hb hzu
 
 end GraphCoordInCharts
 
