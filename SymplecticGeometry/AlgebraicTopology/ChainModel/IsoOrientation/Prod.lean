@@ -266,8 +266,8 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X'
     (TopPair.Hom.fst (f.closedStratumPairHom hs)) hf
     (TopPair.Hom.fst (g.closedStratumPairHom ht)) hg
   simp only [← TopPair.singularHomologyMap_comp]
-  rw [← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ _ hf,
-    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ _ hg,
+  rw [← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ (f.closedStratumPairHom hs),
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ (g.closedStratumPairHom ht),
     prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod f g hs ht h hf hg]
   simp only [TopPair.singularHomologyMap_comp]
   rw [← tensorHom_comp_tensorHom, Category.assoc, reassoc_of% nat,
