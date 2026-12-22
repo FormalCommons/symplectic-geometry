@@ -393,9 +393,12 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     `Floer.trajectoryModuli`;
   - for the class `c` of the constant loops of a component, the comparison
     `Floer.LoopCappedOrbit.toDiscCappedOrbit` with the merged
-    `DiscCappedOrbit` of `Orbit.lean`: injective, equivariant along
+    `DiscCappedOrbit` of `Orbit.lean`, taken with `-chernHomologyHom` and
+    `-closedFormHomologyPeriod ω'` as its Chern and area homomorphisms:
+    injective, equivariant along `h ↦ -h` on
     `torusClasses c ≤ sphericalClasses M 1`, preserving action and grading,
-    and bijective when `M` is path connected. Tau Ceti's
+    and bijective when `M` is path connected; see *Chern numbers and areas
+    of tori* below for the signs. Tau Ceti's
     `TauCeti.freeLoopTorusClassHom_map` and
     `TauCeti.freeLoopTorusClassHom_eq_hurewiczIntHom` identify the torus
     class of a self-cylinder of a constant loop with the Hurewicz class of
@@ -439,9 +442,9 @@ complex structure, on the torus `rectangleTrans (u ∘ Prod.map (1 - ·) id)
 u'`. The next subsection turns that number into the Chern homomorphism of
 the class of the glued torus, which is zero when `u` and `u'` represent the
 same class, by `homologyClass_chain_sub`. For `x̄ - h` in place of `x̄` the
-same law gives `grading_vadd`; its sign is the one of
-`DiscCappedOrbit.grading_vadd`, as it must be for `toDiscCappedOrbit` to be
-equivariant and to preserve the grading.
+same law gives `grading_vadd`. On spherical classes `chernHomologyHom` is
+minus the `chern` that `DiscCappedOrbit` is given, so `toDiscCappedOrbit`
+preserves the grading because it sends the action of `h` to that of `-h`.
 
 The other properties also come from Tau Ceti:
 
@@ -464,6 +467,17 @@ The other properties also come from Tau Ceti:
 Both homomorphisms are the real ones, from Tau Ceti; `LoopCappedOrbit.lean`
 takes no area or Chern homomorphism as an argument, unlike `Orbit.lean`.
 
+The convention: in the laws $a(hp)=a(p)+\langle\omega,h\rangle$ and
+$\operatorname{gr}(hp)=\operatorname{gr}(p)+2\langle c_1,h\rangle$ of
+`D7YBY@5`, the pairings on $H_2(M;\mathbb Z)$ are
+`closedFormHomologyPeriod ω'` and `chernHomologyHom`, and the torsor is the
+one of `CylinderClass.lean`, with the plan's orientation of cylinders.
+Tau Ceti's numbers of spheres, `firstChernHom` and `sphereIntegralHom`, are
+minus these pairings on Hurewicz classes. So the sign change sits only in the
+comparison with `DiscCappedOrbit`, which is given the negated
+homomorphisms and sends the action of `h` to that of `-h`; the grading
+and action laws on both sides force this map on the groups.
+
 - **Chern.** `grading_vadd` adds `2 * hω.isNondegenerate.chernHomologyHom h`,
   for `TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom :
   H₂(M; ℤ) →+ ℤ`, defined in `LoopCappedOrbit.lean` like Tau Ceti's
@@ -480,11 +494,15 @@ takes no area or Chern homomorphism as an argument, unlike `Orbit.lean`.
   Hurewicz and torus classes, and the grading only uses it on
   `torusClasses c`. The lemmas are
   `chernHomologyHom_freeLoopTorusClassHom` (the value above, for any tame
-  structure and any model) and `chernHomologyHom_hurewiczIntHom` (it is
-  `firstChernHom` on Hurewicz classes, through
-  `freeLoopTorusClassHom_eq_hurewiczIntHom` and
-  `TauCeti.torusClutchingNumber_eq_clutchingNumber`), which is the hypothesis
-  `hc` of `DiscCappedOrbit.grading` and so serves `toDiscCappedOrbit`. The
+  structure and any model) and `chernHomologyHom_hurewiczIntHom`: on the
+  Hurewicz class of `a` it is `-firstChernHom a`, through
+  `freeLoopTorusClassHom_eq_hurewiczIntHom`, which writes that class as the
+  torus class of the transposed square,
+  `TauCeti.torusClutchingNumber_comp_squareSwap`, by which transposing
+  negates the clutching number, and
+  `TauCeti.torusClutchingNumber_eq_clutchingNumber`. So `-chernHomologyHom`
+  satisfies the hypothesis `hc` of `DiscCappedOrbit.grading`, and it is the
+  `chern` of the comparison `toDiscCappedOrbit`. The
   bridge from the cylinder-change law is
   `torusClutchingNumber_rectangleTrans_eq_chernHomologyHom`: the clutching
   number of the torus glued from `u` reversed and `u'` is the Chern
@@ -509,8 +527,12 @@ takes no area or Chern homomorphism as an argument, unlike `Orbit.lean`.
   `TauCeti.closedFormHomologyPeriod_homologyMap_ι_homologyπ`, or through
   the torus lemma above, and fixes its sign there. For `toDiscCappedOrbit`,
   `closedFormHomologyPeriod_hurewiczIntHom` (on the Hurewicz class of a
-  sphere the period is Tau Ceti's `sphereIntegralHom`) makes the period
-  satisfy the hypothesis `harea` of `DiscCappedOrbit.action`; Tau Ceti
+  sphere the period is minus Tau Ceti's `sphereIntegralHom`, the same sign
+  as for the Chern number, since Tau Ceti identifies both homomorphisms on
+  Hurewicz classes through the same square; the issue checks this sign in
+  Lean) makes
+  `-closedFormHomologyPeriod ω'` satisfy the hypothesis `harea` of
+  `DiscCappedOrbit.action`; Tau Ceti
   `9417c6f053b8` has it only for the area form of the sphere, in private
   lemmas of `Geometry/Manifold/SmoothSingular/FundamentalClass.lean`.
 
