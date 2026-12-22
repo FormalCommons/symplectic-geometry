@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.LambdaLemma.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
@@ -187,7 +188,7 @@ theorem exists_nnnorm_le_and_map_range_prod_eq_of_flowBoxEstimates
     have hid : (((B.addEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
         (fderiv ℝ (B.q ∘ negGradientFlow g hf 0 ∘ B.q.symm) (B.addL x))).comp B.addL) =
         ContinuousLinearMap.id ℝ (B.stable × B.unstable) := by
-      rw [fderiv_comp_negGradientFlow_zero_comp_symm g hf hxq]
+      rw [(negGradientFlow g hf).fderiv_comp_zero_comp_symm hxq]
       ext w <;> simp [addEquiv_symm_addL_apply]
     rw [hid, ContinuousLinearMap.coe_id, Submodule.map_id]
   · -- The reading `y` of the orbit at time `u` lies in the open box, where `Φ v` agrees with the
