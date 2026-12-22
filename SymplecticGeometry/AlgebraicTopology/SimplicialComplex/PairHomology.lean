@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairCellularChain
+public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.AlgebraicTopology.Cellular.Comparison
 import SymplecticGeometry.AlgebraicTopology.Cellular.Naturality
 
@@ -60,6 +61,9 @@ with the relative cellular chains and the map of pairs of polyhedra in place of 
 * `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`: the
   identification carries the homology map of the relative chain map of `f` to the map of relative
   singular homology induced by `realizationPolyhedronPairMap f h h' hM hL`.
+* `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_inclusion`: the
+  same for the inclusion `C(M, L) ⟶ C(M', L')` of relative chain complexes, for `M ≤ M'` and
+  `L ≤ L'`, and the inclusion of pairs of polyhedra.
 * `TauCeti.homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom`: for
   the pair `(L, ⊥)`, the identification composed with the homology map of the quotient map
   `C(L) ⟶ C(L, ⊥)` is the comparison of the cellular homology of `|L|`, with its absolute CW
@@ -343,6 +347,30 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (hM 
     HomologicalComplex.homologyMap_comp_assoc, Category.assoc]
   -- `hpair` is stated with other proofs of the equalities of pairs inside its `eqToHom`s.
   exact _ ≫= hpair
+
+variable {R} in
+/-- **Naturality in inclusions of pairs.** For `M ≤ M'` and `L ≤ L'`, the identifications
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` of `(M, L)` and of `(M', L')` carry
+the homology map of the inclusion of relative chain complexes `C(M, L) ⟶ C(M', L')` to the map of
+relative singular homology induced by the inclusion of pairs of polyhedra
+`(|M|, |L|) ⟶ (|M'|, |L'|)`. -/
+@[reassoc]
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_inclusion
+    {L' M' : PreAbstractSimplicialComplex ι} (h' : L' ≤ M') (hM : M ≤ M') (hL : L ≤ L') (n : ℕ) :
+    HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexMap R hM hL) n ≫
+        (relativeOrderedSimplicialHomologyIsoSingularHomology K R h' n).hom =
+      (relativeOrderedSimplicialHomologyIsoSingularHomology K R h n).hom ≫
+        TopPair.singularHomologyMap
+          (TopPair.ofInclusionInclusion _ _ (realizationPolyhedron_mono hL)
+            (realizationPolyhedron_mono hM))
+          (ModuleCat.of R R) n := by
+  classical
+  rw [← relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R _ h h']
+  congr 2
+  refine TopPair.eq_ofInclusionInclusion _ _ _ fun x ↦ ?_
+  rw [coe_realizationPolyhedronPairMap_fst_apply,
+    PreAbstractSimplicialComplex.SimplicialMap.realizationMap_id, ContinuousMap.id_apply]
 
 end TauCeti
 
