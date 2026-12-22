@@ -652,7 +652,7 @@ the entry for `CornerModel.lean` runs on the chains with free last exit,
 `SymplecticGeometry.BoxChainData.paramChains`. The step from the first
 `k + 1` boxes to the first `k + 2` (#21546) assembles what
 `Morse/Gradient/ParamChainExits.lean` proves
-(`BoxChainData.exists_continuousOn_mem_paramChains_succ`,
+(`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`,
 `BoxChainData.exists_eq_of_mem_paramChains_succ`,
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`)
 with `ContinuousOn.exists_homeomorph_closure_image_of_injOn`
@@ -802,7 +802,8 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
    and the clause on the broken trajectory of point 3. So the conclusion
    has the form of the hypothesis at the next box. Its proof applies
-   `exists_continuousOn_mem_paramChains_succ` with `I = Icc 0 a` (and
+   `exists_continuousOn_mem_paramChains_succ_of_discs` with `I = Icc 0 a`
+   (and
    moves the chains to `Icc 0 a'` by a lemma that a chain of `pieceChains`
    with parameters in `I` whose parameters lie in `J` is a chain with
    parameters in `J`), the tie

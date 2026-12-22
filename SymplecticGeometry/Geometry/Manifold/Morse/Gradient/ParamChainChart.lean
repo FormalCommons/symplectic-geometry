@@ -42,7 +42,9 @@ since `K` is compact and lies in the closure of its positive part.
 `SymplecticGeometry.BoxChainData.HasChainExitGraphs` bundles the rest of that hypothesis: exit
 graphs of the last box along `P`, with the member maps they are taken over.
 
-`SymplecticGeometry.BoxChainData.IsParamChart.exists_succ` is the step itself. It applies
+`exists_continuousOn_mem_paramChains_succ_of_discs`, at the radius and the transition time of
+box `k + 1` and with the discs of
+`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`, with the disc
 `exists_continuousOn_mem_paramChains_succ` with the disc `succDisc` at box `k + 1`, which meets
 the hypothesis on the discs by `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`, and
 shows that the new family `P'` is again a parametrization, now of `succChains` of `G`, with exit
@@ -536,8 +538,8 @@ theorem HasChainExitGraphs.updateBox {X Y : Type*} [TopologicalSpace X] [Topolog
       apply_eq := hr ▸ hE.apply_eq }
 
 /-- The step through box `k + 1` once the data at the new box are given, in the form of the
-conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ` with the disc of box
-`k + 1` already `BoxChainData.succDisc μ Γ' pr`: the new family `P'` is a parametrization of
+conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` with the disc of
+box `k + 1` already `BoxChainData.succDisc μ Γ' pr`: the new family `P'` is a parametrization of
 `succChains` (`BoxChainData.IsParamChart`), it has exit graphs `h₁` along it
 (`BoxChainData.HasChainExitGraphs`), and at `τ' = 0` it continues `P (0, y, z)`. -/
 private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [TopologicalSpace X]
@@ -686,8 +688,10 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
 Let `P` parametrize a set `G` of chains through the first `k + 1` boxes by the cube
 `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`), with exit graphs `h`
 of box `k` along it for the member maps `m` and `μ` (`BoxChainData.HasChainExitGraphs`). Take the
-hypotheses of `BoxChainData.exists_continuousOn_mem_paramChains_succ` at the boxes `k` and
-`k + 1`, the hypotheses on box `k + 1` of
+hypotheses of `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` at
+the boxes `k` and `k + 1` with the transition time `D.T (k + 1)`, those of
+`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` at the radius `r (k + 1)`, the
+hypotheses on box `k + 1` of
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`, let the stable vector
 `w₀` of box `k + 1` read as `z'` lie in the open ball of radius `r (k + 1)` and differ from `0`,
 and let `pr` be the slice coordinate, the projection of `w - w₀` onto `W = V.comap inl` along
@@ -791,11 +795,21 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
         ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
           (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
             Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2 := by
-  obtain ⟨τ₀, hτ₀, L', δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, -, hΓ00, -, hν, hstep⟩ :=
-    D.exists_continuousOn_mem_paramChains_succ hMS hc hc' hρq hU hρq' hS' hzδ hzρ hz' hPz' hT hΨ
-      hV hC hΦ hread hread' hΦ' hΦc' hE.isCompact hE.nonneg hE.isBoxExitGraphs (I := Icc 0 a)
-      hP.continuousOn hE.continuousOn hE.mapsTo hE.read_exit
-  obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hρ⟩ := hstep hR
+  -- The discs at box `k + 1` from the transition, at a slope above that of the linear slices.
+  obtain ⟨σ, -, H⟩ :=
+    exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
+      (D.B (k + 1)) hρq hU hρq' hS' hE.isBoxExitGraphs.eventuallyFlatOn
+      hE.isBoxExitGraphs.continuousOn (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ
+        hread hE.nonneg hE.isBoxExitGraphs.image_eq) hzδ hzρ hz' hPz' hT hΨ hV hC
+  obtain ⟨L', hL'⟩ := exists_gt (‖(D.B (k + 1)).stableEquivRange.symm.toContinuousLinearMap‖₊ *
+    ‖σ‖₊ * ‖(D.B (k + 1)).unstableEquivKer.toContinuousLinearMap‖₊)
+  obtain ⟨τ₀, hτ₀, -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, -, -, -, hΓ00, hνc, hν,
+      hcover⟩ := H L' hL'
+  obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hρ⟩ :=
+    D.exists_continuousOn_mem_paramChains_succ_of_discs hΦ le_rfl hread' hΦ' hΦc' hE.isCompact
+      hE.isBoxExitGraphs hτ₀ hδ₁ hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR)
+      (pr := pr) (fun τ hτ p hp s hs v hv ↦ by rw [hpr]; exact (hslice τ hτ p hp s hs v hv).2)
+      hνc hν hcover (I := Icc 0 a) hP.continuousOn hE.continuousOn hE.mapsTo hE.read_exit
   refine ⟨L', δ₁', hδ₁'.1, δ₂', hδ₂'.1, fun ρ₂ hρ₂ {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {θ} hθ hθS hS ↦ ?_⟩
   obtain ⟨τ₃, hτ₃, ε', -, hrest⟩ := hρ ρ₂ hρ₂
   obtain ⟨T₁, hT₁, h₁, hA₁, hh₁, hball, hP'⟩ := hrest hLS hΦs hΦ₁ hκ hθ hθS hS
