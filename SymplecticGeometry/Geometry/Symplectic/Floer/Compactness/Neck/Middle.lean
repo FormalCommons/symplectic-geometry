@@ -28,9 +28,8 @@ the bubbling point, which is the bubble's limit at infinity, without a removal o
 
 The first is the inner counterpart of Tau Ceti's
 `TauCeti.SmoothTwoForm.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested`
-(of `TauCeti/Geometry/Symplectic/Floer/Compactness/Attachment.lean`, copied in
-`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Attachment.lean`): it uses the points
-`sₙ + εₙ · 2R` at the inner ends of the middles, as Tau Ceti's
+(a `private` lemma of `TauCeti/Geometry/Symplectic/Floer/Compactness/Attachment.lean`): it uses
+the points `sₙ + εₙ · 2R` at the inner ends of the middles, as Tau Ceti's
 `TauCeti.SmoothTwoForm.eq_of_forall_eventually_dist_lt_annulus_nested` does, where Tau Ceti's lemma
 uses points at their outer ends. The second adapts the step of
 `TauCeti.SmoothTwoForm.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested` that

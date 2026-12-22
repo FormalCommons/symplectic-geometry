@@ -14,7 +14,8 @@ For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom funct
 `ModuleCat R` sends `f : N ⟶ P` to postcomposition with `f`. Mathlib states this as
 `ModuleCat.ihom_map_apply`, with the element typed as a term of `ModuleCat.of R (M ⟶ N)`, so that
 `rw` finds it only where that element is given. This file states it for a term of
-`(ihom M).obj N`, applied to an element of `M`, as a `@[simp]` lemma.
+`(ihom M).obj N`, applied to an element of `M`, as a `@[simp]` lemma, and states in the same way
+that `MonoidalClosed.pre f` is precomposition with `f`.
 
 The statement fixes the domain of both linear maps to `M`. Elaborated without it, that domain is
 `Opposite.unop (Opposite.op M)`, which `simp` reduces to `M` in the goal before it looks up its
@@ -26,6 +27,8 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
 ## Main declarations
 
 * `ModuleCat.ihom_map_hom_apply`: `(ihom M).map f` sends `g : M ⟶ N` to `x ↦ f (g x)`.
+* `ModuleCat.pre_app_hom_apply`: `(MonoidalClosed.pre f).app N` sends `g : M' ⟶ N` to
+  `x ↦ g (f x)`.
 -/
 
 public section
@@ -44,6 +47,14 @@ an element of `(ihom M).obj N`. -/
 @[simp]
 theorem ihom_map_hom_apply {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : (ihom M).obj N) (x : M) :
     Hom.hom (A := M) ((ihom M).map f g) x = f (Hom.hom (A := M) g x) :=
+  (rfl)
+
+/-- Precomposition `MonoidalClosed.pre f` with `f : M ⟶ M'`, at `N`, maps `g : M' ⟶ N` to
+`g ∘ f`: the image of `g` sends `x` to `g (f x)`. -/
+@[simp]
+theorem pre_app_hom_apply {M M' : ModuleCat.{u} R} (f : M ⟶ M') (N : ModuleCat.{u} R)
+    (g : (ihom M').obj N) (x : M) :
+    Hom.hom (A := M) ((MonoidalClosed.pre f).app N g) x = Hom.hom (A := M') g (f x) :=
   (rfl)
 
 end ModuleCat

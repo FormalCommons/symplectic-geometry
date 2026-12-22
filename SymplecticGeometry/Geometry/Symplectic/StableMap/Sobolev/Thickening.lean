@@ -273,26 +273,18 @@ def linearizationSplitting :
         (f := componentMap x.contMDiff i) (J := Jfam x.p) (ν := x.frozenInhomogeneousTerm w i x.e)
         (hf := hf i)
     point := x.extraMarks
-    K i :=
-      { toFun q := ⟨_, ((Jfam x.p).contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G
-            (componentMap x.contMDiff i).contMDiff fun y ↦ x.splittingTerm w ⟨i, y⟩ q).2
-            ((x.contMDiff_splittingTerm w i q).congr fun v ↦ by rw [componentMap_apply])⟩
-        map_add' q q' := ContMDiffSection.ext fun y ↦ by
-          simp only [map_add]
-          exact ContinuousLinearMap.comp_add _ _ _
-        map_smul' c q := ContMDiffSection.ext fun y ↦ by
-          simp only [map_smul]
-          exact ContinuousLinearMap.ext fun v ↦ map_smul ((((Jfam x.p).pullbackComplexStructure
-            (componentMap x.contMDiff i)).fiberEquiv y).symm) c _ }
+    K i := (Jfam x.p).pullbackFormSectionₗ G (componentMap x.contMDiff i)
+      (fun y ↦ x.splittingTerm w ⟨i, y⟩)
+      fun q ↦ (x.contMDiff_splittingTerm w i q).congr fun v ↦ by rw [componentMap_apply]
     isZeroOneForm i q y :=
-      ((Jfam x.p).isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap x.contMDiff i)
-        _).2 (componentMap_apply x.contMDiff i y ▸ x.isComplexAntilinear_splittingTerm w ⟨i, y⟩ q)
+      (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSectionₗ_apply_iff _ q y).2
+        (componentMap_apply x.contMDiff i y ▸ x.isComplexAntilinear_splittingTerm w ⟨i, y⟩ q)
     linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
       rw [x.linearization_regPerturbation_eq w hu he hu0 he0
         (fun y' ↦ by rw [componentMap_apply, hu0]) hξ, map_add]
       congr 1
-      exact ((((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).fiberEquiv
-        y).apply_symm_apply _).symm }
+      exact (SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply
+        (T := fun y ↦ x.splittingTerm w ⟨i, y⟩) _ y v).symm }
 
 /-- The operators of `linearizationSplitting` are the linearized operators of the inhomogeneous
 equation of the frozen term at `x.e`, at the restrictions of `x.u`. -/
@@ -319,8 +311,8 @@ theorem fiberEquiv_linearizationSplitting_K_apply (i : x.curve.ι)
         ((x.linearizationSplitting G w).K i q y v) =
       x.splittingTerm w ⟨i, y⟩
         (fun z ↦ q.1 ⟨z, (x.linearizationSplitting_point G w).symm ▸ z.property⟩, q.2) v :=
-  (((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).fiberEquiv
-    y).apply_symm_apply _
+  SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply
+    (T := fun y ↦ x.splittingTerm w ⟨i, y⟩) q y v
 
 end ThickenedMap
 

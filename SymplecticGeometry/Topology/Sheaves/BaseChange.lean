@@ -54,7 +54,10 @@ germ of a section of `G` to the germ of the same section, read through the isomo
 `TopCat.Presheaf.stalkPushforward`.
 When `i` and `i'` are inducing, as the two inclusions of the main case are, these comparison maps
 are the isomorphisms `TopCat.Presheaf.stalkPushforwardIso`, so the morphism is an isomorphism on
-the stalks at the points `i' x'`; in the main case, at the points of `U`.
+the stalks at the points `i' x'`; in the main case, at the points of `U`. When moreover `i'` is
+surjective, as for a square whose horizontal maps are homeomorphisms, these are all the points of
+`X`, so the base change morphism is an isomorphism of sheaves, and gives a natural isomorphism
+`f^* i_* ≅ i'_* f'^*`.
 
 At an arbitrary point `x` of `X`, the morphism on stalks is described through the germs of the
 stalk of `i_* G` at `f x`: such a germ goes to the germ at `x` of its image under the unit of
@@ -122,6 +125,11 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   inducing, the base change morphism is an isomorphism on the stalks at the points `i' x'`;
   `TopologicalSpace.Opens.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app` is the case
   of the points of `U = f⁻¹ V`.
+* `TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app`: when moreover `i'` is surjective, the
+  base change morphism is an isomorphism of sheaves, and
+  `TopCat.Sheaf.pullbackPushforwardBaseChangeIso` is the resulting natural isomorphism
+  `f^* i_* ≅ i'_* f'^*`, with the base change morphism as its `hom`
+  (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom`).
 * `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackPushforwardBaseChange_app`:
   the base change morphism on germs, at any point of `X`.
 * In `TopologicalSpace.Opens`,
@@ -353,6 +361,39 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i =
     (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_inv _))
     (IsIso.comp_isIso' (Iso.isIso_inv _) (IsIso.comp_isIso'
       (Iso.isIso_hom _) (Iso.isIso_hom _))) e
+
+/-- For a commutative square `f' ≫ i = i' ≫ f` in which `i` is inducing and `i'` is a surjective
+inducing map, such as a square whose horizontal maps `i` and `i'` are homeomorphisms, the base
+change morphism `f^* i_* G ⟶ i'_* f'^* G` is an isomorphism of sheaves on `X`: every point of
+`X` is a point `i' x'`, where it is an isomorphism on the stalks. -/
+theorem isIso_pullbackPushforwardBaseChange_app (h : f' ≫ i = i' ≫ f)
+    (hi : Topology.IsInducing i) (hi' : Topology.IsInducing i') (hi's : Function.Surjective i')
+    (G : Y'.Sheaf A) :
+    IsIso ((pullbackPushforwardBaseChange A h).app G) := by
+  have : ∀ x, IsIso ((Presheaf.stalkFunctor A x).map
+      ((pullbackPushforwardBaseChange A h).app G).hom) := fun x ↦ by
+    obtain ⟨x', rfl⟩ := hi's x
+    exact isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app A h hi hi' G x'
+  exact Presheaf.isIso_of_stalkFunctor_map_iso _
+
+/-- For a commutative square `f' ≫ i = i' ≫ f` in which `i` is inducing and `i'` is a surjective
+inducing map, such as a square whose horizontal maps `i` and `i'` are homeomorphisms, the
+isomorphism `f^* i_* G ≅ i'_* f'^* G`, natural in the sheaf `G` on `Y'`, whose `hom` is the base
+change morphism `TopCat.Sheaf.pullbackPushforwardBaseChange`. -/
+noncomputable def pullbackPushforwardBaseChangeIso (h : f' ≫ i = i' ≫ f)
+    (hi : Topology.IsInducing i) (hi' : Topology.IsInducing i')
+    (hi's : Function.Surjective i') :
+    pushforward A i ⋙ pullback A f ≅ pullback A f' ⋙ pushforward A i' :=
+  have := isIso_pullbackPushforwardBaseChange_app A h hi hi' hi's
+  have := NatIso.isIso_of_isIso_app (pullbackPushforwardBaseChange A h)
+  asIso (pullbackPushforwardBaseChange A h)
+
+@[simp]
+theorem pullbackPushforwardBaseChangeIso_hom (h : f' ≫ i = i' ≫ f)
+    (hi : Topology.IsInducing i) (hi' : Topology.IsInducing i')
+    (hi's : Function.Surjective i') :
+    (pullbackPushforwardBaseChangeIso A h hi hi' hi's).hom = pullbackPushforwardBaseChange A h :=
+  (rfl)
 
 /-- The identity law of the base change morphism: for the square `𝟙 Y' ≫ i = i ≫ 𝟙 Y`, the base
 change morphism `(𝟙 Y)^* i_* ⟶ i_* (𝟙 Y')^*` is the isomorphism `(𝟙 Y)^* ≅ 𝟭` at `i_* G`
