@@ -31,8 +31,9 @@ An isomorphism `φ : Γ.Iso Δ` of Serre graphs carries paths to paths of the sa
 inverse does too. So two vertices are joined by a path exactly when their images are, the distance
 between the images is the distance between the vertices, and `φ` preserves the relations
 `TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`. A map that is only injective on
-darts, from a tree to an acyclic graph, still preserves `TauCeti.SerreGraph.Crosses`: it carries
-the reduced path between two vertices to the reduced path between their images.
+darts, from a tree to an acyclic graph, still preserves `TauCeti.SerreGraph.Crosses`, distances
+and `TauCeti.SerreGraph.IsBetween`: it carries the reduced path between two vertices to the
+reduced path between their images, of the same length and with the images of its vertices.
 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
 automorphisms to isomorphisms between two graphs, with the same proof.
@@ -66,8 +67,10 @@ dart `e` is.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
-* `TauCeti.SerreGraph.Hom.crosses_mapV_iff`: a map that is injective on darts, from a tree to an
-  acyclic graph, preserves crossings of darts.
+* `TauCeti.SerreGraph.Hom.crosses_mapV_iff`, `TauCeti.SerreGraph.Hom.dist_mapV` and
+  `TauCeti.SerreGraph.Hom.isBetween_mapV_iff`: a map that is injective on darts, from a tree to an
+  acyclic graph, preserves crossings of darts, distances and betweenness; and a vertex between two
+  images is an image (`TauCeti.SerreGraph.Hom.exists_mapV_eq_of_isBetween`).
 * `TauCeti.SerreGraph.dist_eq_one_iff`: vertices at distance one are distinct joined vertices with
   nothing else between them.
 * `TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`: in an acyclic graph, if `a` and
@@ -412,6 +415,48 @@ theorem crosses_mapV_iff (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ
     (Iff.trans ?_ (hΓ.isAcyclic.crosses_iff_mem_darts hp).symm)
   rw [Hom.darts_mapPath]
   exact List.mem_map_of_injective hf
+
+/-- **A map injective on darts from a tree to an acyclic graph preserves distances.** It carries
+the reduced path between two vertices to a reduced path of the same length between their
+images. -/
+theorem dist_mapV (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ : Δ.IsAcyclic)
+    (u w : Γ.V) : Δ.dist (f.mapV u) (f.mapV w) = Γ.dist u w := by
+  obtain ⟨p⟩ := hΓ.nonempty_path u w
+  have hp := Path.isReduced_reduce _ p
+  have h := hΔ.dist_eq_length (f.isReduced_mapPath (fun _ _ _ h ↦ hf h) _ hp)
+  rw [Prefunctor.length_mapPath, Hom.toPrefunctor_obj, Hom.toPrefunctor_obj] at h
+  rw [h, hΓ.isAcyclic.dist_eq_length hp]
+
+/-- A map injective on darts from a tree to an acyclic graph is injective on vertices. -/
+theorem mapV_injective (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ : Δ.IsAcyclic) :
+    Function.Injective f.mapV := fun u w h ↦ by
+  rw [← dist_eq_zero_iff (hΓ.nonempty_path u w), ← f.dist_mapV hf hΓ hΔ, h, dist_self]
+
+/-- **Between two images, only images.** For a map injective on darts from a tree to an acyclic
+graph, a vertex between `f u` and `f w` is the image of a vertex between `u` and `w`. -/
+theorem exists_mapV_eq_of_isBetween (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree)
+    (hΔ : Δ.IsAcyclic) {u w : Γ.V} {y : Δ.V} (hy : Δ.IsBetween (f.mapV u) y (f.mapV w)) :
+    ∃ x, Γ.IsBetween u x w ∧ f.mapV x = y := by
+  obtain ⟨p⟩ := hΓ.nonempty_path u w
+  have hp := Path.isReduced_reduce _ p
+  have h := hΔ.isBetween_iff_mem_vertices (x := y)
+    (f.isReduced_mapPath (fun _ _ _ h ↦ hf h) _ hp)
+  rw [Prefunctor.vertices_mapPath, Hom.toPrefunctor_obj, Hom.toPrefunctor_obj] at h
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 (h.1 hy)
+  exact ⟨x, (hΓ.isAcyclic.isBetween_iff_mem_vertices hp).2 hx, rfl⟩
+
+/-- **A map injective on darts from a tree to an acyclic graph preserves betweenness.** -/
+theorem isBetween_mapV_iff (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ : Δ.IsAcyclic)
+    {u x w : Γ.V} : Δ.IsBetween (f.mapV u) (f.mapV x) (f.mapV w) ↔ Γ.IsBetween u x w := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨x', hx', hxx'⟩ := f.exists_mapV_eq_of_isBetween hf hΓ hΔ h
+    rwa [← f.mapV_injective hf hΓ hΔ hxx']
+  · obtain ⟨p⟩ := hΓ.nonempty_path u w
+    have hp := Path.isReduced_reduce _ p
+    have h' := hΔ.isBetween_iff_mem_vertices (x := f.mapV x)
+      (f.isReduced_mapPath (fun _ _ _ h ↦ hf h) _ hp)
+    rw [Prefunctor.vertices_mapPath, Hom.toPrefunctor_obj, Hom.toPrefunctor_obj] at h'
+    exact h'.2 (List.mem_map_of_mem ((hΓ.isAcyclic.isBetween_iff_mem_vertices hp).1 h))
 
 end TauCeti.SerreGraph.Hom
 
