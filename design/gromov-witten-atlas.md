@@ -575,8 +575,8 @@ Stable maps and divisors. Imports Tau Ceti only; can start at once.
   `genus_eq`, `finite_isotropy`, `class_eq`.
 - The groupoid of stable maps: an arrow is an arrow of the map groupoid
   between stable maps with the same parameter.
-- `moduli Jfam g n β`, the quotient of the stable maps by
-  `CategoryTheory.isIsomorphicSetoid` of that groupoid, the set
+- `moduli Jfam g n β`, the isomorphism classes of that groupoid
+  (an abbreviation for `CategoryTheory.Groupoid.IsoClasses`), the set
   $\overline{\mathcal M}^\beta_{g,n}$; `moduli.param` to `P`;
   `moduli.eval : moduli → (Fin n → M)`, the values at the marks.
   Milestone line: *Thickened moduli spaces of stable maps* (`Q40JG`,
@@ -596,7 +596,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   every component satisfies $2g_i-2+n_i>0$, so that the dual graph is
   stable in the sense of `TauCeti.DualGraph.IsStable`), with compact connected
   components, a connected glued curve and arithmetic genus `g`, up to
-  isomorphism (`CategoryTheory.isIsomorphicSetoid`). Since an
+  isomorphism (an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`
+  of `IsStableDomainCurve g`). Since an
   `AuxiliaryIso` may permute the auxiliary marks, this is
   $\overline{\mathcal M}_{g,n+r}/S_r$ as a set, and $\overline{\mathcal
   M}_{g,n}$ for `r = 0`. Stability is combinatorial, as for
@@ -841,7 +842,7 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   `isEmbedding_graph`, `t2Space_thickened`, `act` and the continuity of
   `kuranishi` are in `Thickening/Topology.lean`.
 - `thickened.param I : thickened Jfam g n β I → P`, the parameter of a
-  class (`thickened.lift` of `x.p`), in `Thickening/Topology.lean`, with
+  class (`ObjectProperty.IsoClasses.lift` of `x.p`), in `Thickening/Topology.lean`, with
   `param_mk`, `param_act` (the action keeps it), `param_footprintMap`
   (footprint maps keep it) and `continuous_param`: for `I ≠ ∅` the first
   coordinate of `graph`, for `I = ∅` by `continuous_moduli_iff` and
@@ -1360,7 +1361,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
    (hC : IsStableDomainCurve g C) : ∃ c ∈ unfoldableCharts 𝒰 r, ∃ b : c.B,
    Nonempty (AuxiliaryIso 𝓘(ℂ) ∞ C.marking (c.fibre b).marking)`, by
-   `CurveChart.classify_def` and `curveModuli.mk_eq_mk_iff`, as in
+   `CurveChart.classify_def` and `ObjectProperty.IsoClasses.mk_eq_mk_iff`, as in
    `DeligneMumfordHypothesis.finite_auxiliaryAut`. It is applied to the
    domain of the stable map marked by the marking `m'` of
    `exists_divisor_stabilizes`; the field `two_mul_add_lt` of the datum
@@ -1482,7 +1483,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
    zero set of `A' ⊆ A`), and
    `thickenedEmptyEquiv_footprintMap_ofStableMap`: the footprint of its
    class in `thickened ∅`, read by `thickenedEmptyEquiv`, is
-   `moduli.mk x`; the footprint map forgets the data
+   `Groupoid.IsoClasses.mk x`; the footprint map forgets the data
    (`Thickening/FootprintMap.lean`), and what is left is
    `x.toThickenedMap` (`thickenedEmptyEquiv_symm_mk`).
 6. **The automorphism group.** In `Thickening.lean`, after
@@ -1497,7 +1498,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
    domain, as in `CurveChart.iso_ext`; an arrow of thickened maps is
    determined by its arrow `homToElements` of the map groupoid). A
    subsingleton group is finite, which is the hypothesis of
-   `thickened.mk`.
+   `ObjectProperty.IsoClasses.mk` for `thickened`.
 7. **Regularity.** Two declarations.
    - In `Sobolev/Regularity.lean`:
      `LinearizationSplitting.surjective_sobolevL_ofDelbarEqZero
@@ -1548,7 +1549,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
    `x'` is in the regular locus (step 6 and the regularity above), it is
    in the zero set (step 5), the datum lies in `UnfoldableDatum 𝒰` since
    its chart is in `unfoldableCharts 𝒰 α.r` (step 2), and its footprint
-   is `y` (step 5, with `moduli.mk` surjective).
+   is `y` (step 5, with `Groupoid.IsoClasses.mk` surjective).
 
 ### `ImplicitAtlas.lean`
 

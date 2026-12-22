@@ -64,7 +64,7 @@ For the topology of the thickened space, induced by the graph map:
 public noncomputable section
 
 open scoped Manifold ContDiff Topology
-open TauCeti
+open CategoryTheory TauCeti
 
 namespace SymplecticGeometry
 
@@ -81,25 +81,26 @@ variable (A) in
 space: the point `x.b α` of any thickened map `x` of its class (`thickened.chartBase_mk`), which
 is well defined since arrows of thickened maps keep it. -/
 def thickened.chartBase (α : A) : thickened Jfam g n β A → α.val.chart.B :=
-  thickened.lift (fun x _ ↦ x.b α) fun _ _ _ _ ⟨f⟩ ↦ ThickenedMap.b_eq_of_hom f.hom α
+  ObjectProperty.IsoClasses.lift (fun x _ ↦ x.b α) fun _ _ _ _ f ↦ ThickenedMap.b_eq_of_hom f α
 
 theorem thickened.chartBase_def (α : A) (c : thickened Jfam g n β A) :
     thickened.chartBase A α c =
-      thickened.lift (fun x _ ↦ x.b α) (fun _ _ _ _ ⟨f⟩ ↦ ThickenedMap.b_eq_of_hom f.hom α) c :=
+      ObjectProperty.IsoClasses.lift (fun x _ ↦ x.b α)
+        (fun _ _ _ _ f ↦ ThickenedMap.b_eq_of_hom f α) c :=
   (rfl)
 
 @[simp]
 theorem thickened.chartBase_mk (α : A) (x : ThickenedMap Jfam β A)
     (hx : Finite (CategoryTheory.Aut x)) :
-    thickened.chartBase A α (thickened.mk x hx) = x.b α :=
-  thickened.lift_mk _ _ x hx
+    thickened.chartBase A α (ObjectProperty.IsoClasses.mk x hx) = x.b α :=
+  ObjectProperty.IsoClasses.lift_mk _ _ x hx
 
 /-- **The image in the charts lies over the point of the base**: every point `q` of the image of
 `c` in the charts has its `α`-coordinate in the fibre over `thickened.chartBase A α c`. -/
 theorem thickened.proj_eq_chartBase_of_mem (α : A) {c : thickened Jfam g n β A}
     {q : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ (graph Jfam β A c).2.1) :
     α.val.chart.family.proj (q.2 α) = thickened.chartBase A α c := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [graph_mk] at hq
   obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
   rw [chartBase_mk]
@@ -110,7 +111,7 @@ as soon as the thickened space of `A` has a point: the image in the charts of a 
 a point. -/
 theorem thickened.nonempty_prod_pi (c : thickened Jfam g n β A) :
     Nonempty (M × ((γ : A) → γ.val.chart.X)) := by
-  induction c with | h x _ => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x _ => ?_
   obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
   exact ⟨(x.u w, fun γ ↦ x.chartPoint γ w)⟩
 
@@ -122,7 +123,7 @@ same points in the charts of all data. -/
 theorem thickened.eq_of_mem_graph_of_snd_eq (α : A) {c : thickened Jfam g n β A}
     {q q' : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ (graph Jfam β A c).2.1)
     (hq' : q' ∈ (graph Jfam β A c).2.1) (h : q.2 α = q'.2 α) : q = q' := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [graph_mk] at hq hq'
   obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
   obtain ⟨w', rfl⟩ := x.mem_chartImage_iff.mp hq'
@@ -178,7 +179,8 @@ the image in the charts of the class of `x` is `(x.u z, fun γ ↦ x.chartPoint 
 theorem thickened.graphPoint_mk (α : A) (x : ThickenedMap Jfam β A)
     (hx : Finite (CategoryTheory.Aut x)) {y : α.val.chart.Y} {z : Σ i, x.curve.X i}
     (h : x.chartPoint α z = α.val.chart.family.incl y) :
-    thickened.graphPoint A α (thickened.mk x hx) y = (x.u z, fun γ ↦ x.chartPoint γ z) :=
+    thickened.graphPoint A α (ObjectProperty.IsoClasses.mk x hx) y =
+      (x.u z, fun γ ↦ x.chartPoint γ z) :=
   thickened.graphPoint_eq_of_mem α (graph_mk x hx ▸ x.mk_mem_chartImage z) h
 
 variable (A) in
@@ -210,7 +212,7 @@ in the total space is the point `x.chartPoint α z` that `x` assigns to `z`. -/
 theorem thickened.chartRead_mk (α : A) (x : ThickenedMap Jfam β A)
     (hx : Finite (CategoryTheory.Aut x)) {y : α.val.chart.Y} {z : Σ i, x.curve.X i}
     (h : x.chartPoint α z = α.val.chart.family.incl y) :
-    thickened.chartRead A α (thickened.mk x hx) y = x.u z := by
+    thickened.chartRead A α (ObjectProperty.IsoClasses.mk x hx) y = x.u z := by
   rw [← fst_graphPoint, graphPoint_mk α x hx h]
 
 /-- **The map read in the chart at a point of the image in the charts**: if a point `q` of the
@@ -231,7 +233,7 @@ the fibre over `thickened.chartBase A α c`. -/
 theorem thickened.exists_mem_graph_of_proj_eq (α : A) (c : thickened Jfam g n β A)
     {p : α.val.chart.X} (hp : α.val.chart.family.proj p = thickened.chartBase A α c) :
     ∃ q ∈ (graph Jfam β A c).2.1, q.2 α = p := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [chartBase_mk] at hp
   obtain ⟨w, rfl⟩ := x.exists_chartPoint_eq α hp
   exact ⟨(x.u w, fun γ ↦ x.chartPoint γ w), graph_mk x hx ▸ x.mk_mem_chartImage w, rfl⟩
@@ -271,7 +273,7 @@ theorem thickened.continuous_chartBase (α : A) :
     rw [Function.comp_apply, Function.comp_apply, Function.comp_apply,
       TopologicalSpace.Compacts.coe_map, TopologicalSpace.Compacts.coe_singleton]
     refine (Set.eq_singleton_iff_nonempty_unique_mem.mpr ⟨Set.Nonempty.image _ ?_, ?_⟩).symm
-    · induction c with | h x hx => ?_
+    · induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
       obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
       rw [graph_mk]
       exact ⟨_, x.mk_mem_chartImage w⟩
