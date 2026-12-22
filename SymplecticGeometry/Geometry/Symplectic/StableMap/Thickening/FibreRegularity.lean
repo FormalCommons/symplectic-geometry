@@ -143,6 +143,28 @@ local diffeomorphism where the chart of `α` has an unfolding at `x.b α`
   (`TauCeti.IsComplexLinear.symm`); composed with the differential of `(v, u')`, no
   inhomogeneous term is left.
 
+Where the charts of all the data have unfoldings, `v` is smooth as well
+(`SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_fibreCoordinates`, and
+`SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_uInChart` for `u'`), and so on a whole
+neighbourhood:
+
+* `SymplecticGeometry.StableMap.thickened.contDiffAt_graphCoordInCharts`: the graph coordinates in
+  charts are smooth at `ψ_α z`;
+* `thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts_mk`:
+  near `ψ_α z` they are smooth with complex linear differential, since the hypotheses at `z` hold
+  near `z` and every nearby point is `ψ_α` of a point near `z`.
+
+For the thickened space itself, `SymplecticGeometry.StableMap.thickened.chartParameter A b₀ c` is
+the parameter `x.chartParameter b₀` of any representative `x` of `c`, continuous where the points
+`thickened.chartBase A γ c` lie in the charts at the `b₀ γ`
+(`SymplecticGeometry.StableMap.thickened.continuousOn_chartParameter`).
+`SymplecticGeometry.StableMap.thickened.exists_eq_snd_symm_normalizationLift` finds, for a point
+`w` of the fibre chart whose graph coordinates lie in the fibre charts and the chart of `M`, a
+point `z` of the normalization of any representative with `w = ψ_α z` where the hypotheses
+above hold, so that
+`thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts`
+states the result in terms of `c` alone.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -639,6 +661,31 @@ theorem mdifferentiableAt_prodMk_inCharts (x : ThickenedMap Jfam β A)
       (fun z ↦ (x.fibreCoordinates σ z, x.uInChart y₀ z)) z :=
   (x.mdifferentiableAt_fibreCoordinates hz hzσ).prodMk_space (x.mdifferentiableAt_uInChart hu)
 
+/-- **The coordinates of the curve in fibre charts are smooth** where the charts have unfoldings:
+with `σ` and `z` as in `ThickenedMap.mdifferentiableAt_fibreCoordinates`, the `σ γ` over the base,
+and an unfolding of the chart of every datum `γ` at `x.b γ`, the map `x.fibreCoordinates σ` is
+smooth at `z`. -/
+theorem contMDiffAt_fibreCoordinates (x : ThickenedMap Jfam β A)
+    (w : ∀ γ : A, γ.val.chart.Unfolding (x.b γ))
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
+      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
+    {z : Σ i, x.curve.X i}
+    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) :
+    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ) ∞ (x.fibreCoordinates σ) z :=
+  contMDiffAt_pi_module_iff.2 fun γ ↦
+    ((w γ).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ γ) (x.φ γ) (hz γ)
+      (hzσ γ)).contMDiffAt
+
+/-- **A thickened map read in a chart of `M` is smooth.** If `x.u z` lies in the source of the
+extended chart at `y₀`, then `x.uInChart y₀` is smooth at `z`. -/
+theorem contMDiffAt_uInChart (x : ThickenedMap Jfam β A) {y₀ : M}
+    {z : Σ i, x.curve.X i} (hu : x.u z ∈ (extChartAt I y₀).source) :
+    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) ∞ (x.uInChart y₀) z :=
+  (contMDiffAt_extChartAt' (by rwa [← extChartAt_source I])).comp z (x.contMDiff_u z)
+
 /-- **The coordinates of a thickened map in charts are holomorphic for the skew structure.** With
 the notation and hypotheses of
 `SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mvfderiv_add_perturbationInCharts`,
@@ -903,6 +950,239 @@ theorem thickened.isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional �
   -- The left side applies `mvfderiv` as a continuous linear map, the right side as a linear map,
   -- to a vector of a tangent space, where `rw [ContinuousLinearMap.coe_coe]` does not apply.
   exact (LinearMap.comp_apply _ _ a).symm
+
+/-- **The graph coordinates in charts are smooth.** Let `x` be a thickened map whose class is `c`,
+`α` a datum, `w` unfoldings of the charts of all the data `γ` at the points `x.b γ`, such as
+`CurveChart.HasUnfoldings.unfolding` gives, and `σ`, `R`, `y₀` and `z` as in
+`thickened.differentiableAt_graphCoordInCharts`, where now the condition on `σ γ` holds for every
+datum `γ`. Then the graph coordinates of `c` along `σ α` read in charts
+(`thickened.graphCoordInCharts`) are smooth at
+`ψ_α z = ((σ α).symm (normalizationLift (x.b α) (x.φ α z))).2`. -/
+theorem thickened.contDiffAt_graphCoordInCharts (x : ThickenedMap Jfam β A)
+    (hx : Finite (CategoryTheory.Aut x)) {α : A} (w : ∀ γ : A, γ.val.chart.Unfolding (x.b γ))
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
+      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
+    {R : (γ : A) → γ.val.chart.X → ℂ}
+    (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
+    {y₀ : M} {z : Σ i, x.curve.X i}
+    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hu : x.u z ∈ (extChartAt I y₀).source) :
+    ContDiffAt ℝ ∞
+      (thickened.graphCoordInCharts A α (σ α) R y₀
+        (CategoryTheory.ObjectProperty.IsoClasses.mk x hx))
+      ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 := by
+  have hψ := (w α).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α) (x.φ α) (hz α)
+    (hzσ α)
+  have hH : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F) ∞
+      (fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z')) z :=
+    (x.contMDiffAt_fibreCoordinates w hσ hz hzσ).prodMk_space (x.contMDiffAt_uInChart hu)
+  rw [← hψ.localInverse_left_inv hψ.localInverse_mem_target] at hH
+  rw [← contMDiffAt_iff_contDiffAt,
+    (thickened.graphCoordInCharts_eventuallyEq_comp_localInverse x hx α (hσ α) hR y₀ hz hzσ
+      hψ).contMDiffAt_iff]
+  exact hH.comp _ hψ.contMDiffAt_localInverse
+
+/-- **The graph coordinates in charts are smooth and holomorphic near `ψ_α z`.** With the notation
+and hypotheses of `thickened.contDiffAt_graphCoordInCharts` and of
+`thickened.isComplexLinear_fderiv_graphCoordInCharts`, at every point `w'` near
+`ψ_α z = ((σ α).symm (normalizationLift (x.b α) (x.φ α z))).2` the graph coordinates `G` of the
+class `c` of `x` along `σ α` read in charts (`thickened.graphCoordInCharts`) are smooth, and their
+differential at `w'` is complex linear, from the fibre structure read in `σ α` at `(x.b α, w')` to
+the skew structure of the data read in charts (`SymplecticGeometry.StableMap.skewStructureInCharts`)
+at the parameter `x.chartParameter b₀` and the point `G w'`. The point `w'` is `ψ_α z'`, with `z'`
+its image under the local inverse of `ψ_α`, near `z`, where the hypotheses at `z` still hold. -/
+theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts_mk
+    [FiniteDimensional ℝ F] (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x))
+    {α : A} (w : ∀ γ : A, γ.val.chart.Unfolding (x.b γ))
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
+      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
+    {R : (γ : A) → γ.val.chart.X → ℂ}
+    (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
+    {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {z : Σ i, x.curve.X i}
+    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hb : ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hu : x.u z ∈ (extChartAt I y₀).source) :
+    ∀ᶠ w' in 𝓝 ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2,
+      ContDiffAt ℝ ∞ (thickened.graphCoordInCharts A α (σ α) R y₀
+        (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)) w' ∧
+      IsComplexLinear (α.val.chart.family.verticalStructureInChart (σ α) (x.b α) w').toLinearMap
+        (skewStructureInCharts Jfam σ b₀ y₀ (x.chartParameter b₀)
+          (thickened.graphCoordInCharts A α (σ α) R y₀
+            (CategoryTheory.ObjectProperty.IsoClasses.mk x hx) w')).toLinearMap
+        (fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀
+          (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)) w').toLinearMap := by
+  have hψ := (w α).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α) (x.φ α) (hz α)
+    (hzσ α)
+  -- The hypotheses at `z` hold near `z`.
+  have hev : ∀ᶠ z' in 𝓝 z, (∀ γ, x.φ γ z' ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data ∧
+      γ.val.chart.normalizationLift (x.b γ) (x.φ γ z') ∈ (σ γ).target) ∧
+      x.u z' ∈ (extChartAt I y₀).source :=
+    (Filter.eventually_all.2 fun γ ↦
+      CurveChart.eventually_notMem_flagPointSet_and_normalizationLift_mem_target (hz γ)
+        (hzσ γ)).and
+      (x.contMDiff_u.continuous.continuousAt.preimage_mem_nhds
+        ((isOpen_extChartAt_source y₀).mem_nhds hu))
+  filter_upwards [hψ.tendsto_localInverse.eventually hev,
+    hψ.localInverse_open_source.mem_nhds hψ.localInverse_mem_source] with w' ⟨h1, h2⟩ h3
+  rw [← hψ.localInverse_right_inv h3]
+  exact ⟨thickened.contDiffAt_graphCoordInCharts x hx w hσ hR (fun γ ↦ (h1 γ).1)
+      (fun γ ↦ (h1 γ).2) h2,
+    thickened.isComplexLinear_fderiv_graphCoordInCharts x hx (w α) hσ hR (fun γ ↦ (h1 γ).1)
+      (fun γ ↦ (h1 γ).2) hb h2⟩
+
+/-! ### The graph coordinates in charts at the level of the thickened space -/
+
+variable (A) in
+/-- **The parameter in charts of a point of the thickened space.** For points `b₀ γ` of the bases
+of the charts of the data `γ`, the parameter `x.chartParameter b₀` of any thickened map `x` of the
+class (`thickened.chartParameter_mk`), which is well defined since arrows of thickened maps keep
+the points `x.b γ`, the vectors `x.e` and the parameter `x.p`. -/
+def thickened.chartParameter (b₀ : (γ : A) → γ.val.chart.B) :
+    thickened Jfam g n β A → ChartParameter A P :=
+  CategoryTheory.ObjectProperty.IsoClasses.lift (fun x _ ↦ x.chartParameter b₀)
+    fun _ _ _ _ f ↦ by
+      simp only [ThickenedMap.chartParameter_def, ThickenedMap.b_eq_of_hom f,
+        ThickenedMap.e_eq_of_hom f, ThickenedMap.p_eq_of_hom f]
+
+@[simp]
+theorem thickened.chartParameter_mk (b₀ : (γ : A) → γ.val.chart.B) (x : ThickenedMap Jfam β A)
+    (hx : Finite (CategoryTheory.Aut x)) :
+    thickened.chartParameter A b₀ (CategoryTheory.ObjectProperty.IsoClasses.mk x hx) =
+      x.chartParameter b₀ :=
+  CategoryTheory.ObjectProperty.IsoClasses.lift_mk _ _ x hx
+
+/-- The parameter in charts of a point `c` of the thickened space is made of the coordinates of
+the points `thickened.chartBase A γ c` in the extended charts at `b₀ γ`, the values of the
+Kuranishi maps at `c` and the parameter of `c`. -/
+theorem thickened.chartParameter_eq (b₀ : (γ : A) → γ.val.chart.B)
+    (c : thickened Jfam g n β A) :
+    thickened.chartParameter A b₀ c =
+      ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (thickened.chartBase A γ c)),
+        (fun γ ↦ kuranishi A γ c), thickened.param A c) := by
+  induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with
+  | h x hx =>
+    simp only [thickened.chartParameter_mk, ThickenedMap.chartParameter_def,
+      thickened.chartBase_mk, kuranishi_mk, thickened.param_mk]
+
+/-- **The parameter in charts is continuous** on the points `c` of the thickened space of a set of
+data that is not empty whose points `thickened.chartBase A γ c` lie in the sources of the extended
+charts at the `b₀ γ`. -/
+theorem thickened.continuousOn_chartParameter [TopologicalSpace P] (hA : A ≠ ∅)
+    (b₀ : (γ : A) → γ.val.chart.B) :
+    ContinuousOn (thickened.chartParameter (Jfam := Jfam) (β := β) A b₀)
+      {c | ∀ γ, thickened.chartBase A γ c ∈
+        (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source} := by
+  simp_rw [funext (thickened.chartParameter_eq (Jfam := Jfam) (β := β) b₀)]
+  refine ContinuousOn.prodMk (continuousOn_pi.2 fun γ ↦ ?_)
+    ((continuous_pi fun γ ↦ continuous_kuranishi γ).prodMk
+      (thickened.continuous_param_of_ne_empty hA)).continuousOn
+  exact (continuousOn_extChartAt (b₀ γ)).comp (thickened.continuous_chartBase γ).continuousOn
+    fun _ hc ↦ hc γ
+
+/-- **A point of the fibre chart is the fibre coordinate of a point of the curve.** Let `x` be a
+thickened map of the class `c`, `α` a datum, `σ γ` partial diffeomorphisms from `B × ℂ` to the
+smooth loci of the chart families of the data `γ`, with `σ α` over the base, `y₀` a point of `M`,
+and `w ∈ ℂ` with `(thickened.chartBase A α c, w)` in the source of `σ α`, such that the
+`γ`-coordinate of the graph coordinates `W_c w` lies in the image of the target of `σ γ` for
+every other datum `γ`, and their first coordinate lies in the source of the extended chart of `M`
+at `y₀`. Then `w = ψ_α z` for a point `z` of the normalization of `x` such that, for every `γ`,
+`x.φ γ z` is not a flag point and its lift lies in the target of `σ γ`, and such that `x.u z`
+lies in the source of the extended chart at `y₀`. -/
+theorem thickened.exists_eq_snd_symm_normalizationLift {c : thickened Jfam g n β A}
+    (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x))
+    (hc : CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c) {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ q ∈ (σ α).source, α.val.chart.family.proj (α.val.chart.family.incl (σ α q)) = q.1)
+    {y₀ : M} {w : ℂ} (hw : (thickened.chartBase A α c, w) ∈ (σ α).source)
+    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c w).2 γ ∈
+      γ.val.chart.family.incl '' (σ γ).target)
+    (hu : (thickened.graphCoord A α (σ α) c w).1 ∈ (extChartAt I y₀).source) :
+    ∃ z : Σ i, x.curve.X i,
+      (∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data) ∧
+      (∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) ∧
+      x.u z ∈ (extChartAt I y₀).source ∧
+      ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 = w := by
+  subst hc
+  have hy : α.val.chart.family.proj (α.val.chart.family.incl
+      (σ α (thickened.chartBase A α (CategoryTheory.ObjectProperty.IsoClasses.mk x hx), w))) =
+      thickened.chartBase A α (CategoryTheory.ObjectProperty.IsoClasses.mk x hx) :=
+    hσ _ hw
+  have hmem := thickened.graphCoord_mem α hy
+  have hα := thickened.snd_graphCoord_self α hy
+  rw [graph_mk] at hmem
+  obtain ⟨z, hz⟩ := x.mem_chartImage_iff.mp hmem
+  rw [← hz] at hα hγ hu
+  rw [thickened.chartBase_mk] at hα hw
+  dsimp only at hα hγ hu
+  -- `z` is not a flag point, since its point in the chart of `α` is not a node.
+  have hzf : z ∉ flagPointSet x.curve.data :=
+    (x.chartPoint_mem_smoothLocus_iff α z).mp
+      (α.val.chart.family.mem_smoothLocus_iff.mpr ⟨_, hα.symm⟩)
+  have hzγ : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data := fun γ ↦
+    (AuxiliaryIso.apply_mem_flagPointSet_iff _ _).not.mpr hzf
+  -- The lift of `x.φ γ z` is the point of the smooth locus over the point of `z` in the chart.
+  have hL : ∀ γ, γ.val.chart.family.incl (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z)) =
+      x.chartPoint γ z := fun γ ↦ by
+    rw [γ.val.chart.incl_normalizationLift (x.b γ) (hzγ γ), x.chartPoint_def]
+  have hLα : α.val.chart.normalizationLift (x.b α) (x.φ α z) = σ α (x.b α, w) :=
+    α.val.chart.family.isOpenEmbedding_incl.injective ((hL α).trans hα)
+  refine ⟨z, hzγ, fun γ ↦ ?_, hu, ?_⟩
+  · obtain rfl | hγα := eq_or_ne γ α
+    · rw [hLα]
+      exact (σ γ).map_source hw
+    · obtain ⟨y, hy, hyz⟩ := hγ γ hγα
+      rwa [γ.val.chart.family.isOpenEmbedding_incl.injective ((hL γ).trans hyz.symm)]
+  · rw [hLα]
+    exact congrArg Prod.snd ((σ α).left_inv hw)
+
+/-- **The graph coordinates in charts are smooth and holomorphic near a point.** Let `c` be a point
+of the thickened space of data whose charts have unfoldings, `α` a datum, `σ γ` partial
+diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data `γ` over the
+base, `R`, `b₀` and `y₀` as in `thickened.isComplexLinear_fderiv_graphCoordInCharts`, with
+`thickened.chartBase A γ c` in the source of the extended chart at `b₀ γ` for every `γ`, and
+`w ∈ ℂ` as in `thickened.exists_eq_snd_symm_normalizationLift`. Then at every point `w'` near `w`
+the graph coordinates `G` of `c` along `σ α` read in charts (`thickened.graphCoordInCharts`) are
+smooth, and their differential at `w'` is complex linear, from the fibre structure read in `σ α`
+at `(thickened.chartBase A α c, w')` to the skew structure of the data read in charts
+(`SymplecticGeometry.StableMap.skewStructureInCharts`) at the parameter
+`thickened.chartParameter A b₀ c` and the point `G w'`. -/
+theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
+    [FiniteDimensional ℝ F] (hA : ∀ γ : A, γ.val.chart.HasUnfoldings)
+    (c : thickened Jfam g n β A) {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
+      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
+    {R : (γ : A) → γ.val.chart.X → ℂ}
+    (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
+    {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {w : ℂ}
+    (hw : (thickened.chartBase A α c, w) ∈ (σ α).source)
+    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c w).2 γ ∈
+      γ.val.chart.family.incl '' (σ γ).target)
+    (hb : ∀ γ, thickened.chartBase A γ c ∈
+      (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hu : (thickened.graphCoord A α (σ α) c w).1 ∈ (extChartAt I y₀).source) :
+    ∀ᶠ w' in 𝓝 w,
+      ContDiffAt ℝ ∞ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w' ∧
+      IsComplexLinear (α.val.chart.family.verticalStructureInChart (σ α)
+          (thickened.chartBase A α c) w').toLinearMap
+        (skewStructureInCharts Jfam σ b₀ y₀ (thickened.chartParameter A b₀ c)
+          (thickened.graphCoordInCharts A α (σ α) R y₀ c w')).toLinearMap
+        (fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w').toLinearMap := by
+  induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  obtain ⟨z, hz, hzσ, hzu, rfl⟩ :=
+    thickened.exists_eq_snd_symm_normalizationLift x hx rfl (hσ α) hw hγ hu
+  simp only [thickened.chartBase_mk] at hb ⊢
+  rw [thickened.chartParameter_mk]
+  exact thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts_mk x hx
+    (fun γ ↦ (hA γ).unfolding (x.b γ)) hσ hR hz hzσ hb hzu
 
 end GraphCoordInCharts
 
