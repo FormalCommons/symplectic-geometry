@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Energy
 import TauCeti.Topology.Algebra.Order.Field
 
@@ -36,7 +37,11 @@ In the namespace `TauCeti.SmoothTwoForm`:
   little energy, once the collars at both ends do and the annulus between the radii `2 κₙ ε''ₙ`
   and `2 ρ κₙ` lies in the domain and carries energy below a threshold `δ ≤ δ₀`;
 * `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`:
-  the case of the neck between a level and a child level, whose scales give `ε''ₙ → 0⁺`.
+  the case of the neck between a level and a child level, whose scales give `ε''ₙ → 0⁺`;
+* `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one`:
+  the case of the neck between the identity rescaling and a level of the rescalings at the
+  centres `0` and the scales `1`, for solutions on a fixed open set about the root point of the
+  level, which eventually holds the annuli.
 
 ## Proof
 
@@ -47,6 +52,11 @@ centres `σₙ` with the child scales `8 κₙ ε''ₙ` and the outer scales `κ
 `8 ε''ₙ`, which tends to `0⁺`. With these scales the annulus of that theorem is the one of the
 bound `annulus`, its outer collars are those of the bound `outer`, and its inner collars at `R`
 are those of the bound `inner` at `8 R`; its necks at `R` are the necks above at `8 R`.
+
+For a level at the centres `0` and the scales `1`, the outer scales are `1`, the ratios are its
+scales, and the annuli eventually lie in a fixed open set about its root point since its centres
+converge to that point (`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`, in
+`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`).
 
 ## References
 
@@ -225,6 +235,76 @@ theorem
   exact ⟨δ₀, hδ₀, fun _ _ _ _ _ _ _ s s' s'' ε ε' _ _ _ _ _ _ _ _ hc ↦
     h (σ := fun n ↦ s n + ε n • s' n + (ε n * ε' n) • s'' n) (κ := fun n ↦ ε n * ε' n)
       hc.tendsto_scale⟩
+
+/-- **No energy is lost in the neck between the identity rescaling and a level, for Floer data at
+parameters in a compact window.** With the Floer data and `δ₀` of
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric`, let
+`IsBubbleLevel … u (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v' q' m' a` be a level for the data `K_{pₙ}`
+of the rescalings at the centres `0` and the scales `1`, such as the root level of a bubble tree
+whose parent is the sequence `uₙ` itself. Let the `uₙ` be eventually `C³` solutions of the Floer
+equation on an open set `U ⊆ D` that contains `z`, with eventually `pₙ ∈ C`. Suppose that, for
+annuli of `ℂ` about `s'ₙ`, the outer collars `r / 2 ≤ |w - s'ₙ| ≤ 3 r / 2` (for small `r > 0`)
+and the inner collars `R ε'ₙ / 2 ≤ |w - s'ₙ| ≤ 3 R ε'ₙ / 2` (for large `R`) eventually carry
+arbitrarily little energy, and that for small `ρ > 0` the annuli `2 ε'ₙ ≤ |w - s'ₙ| ≤ 2 ρ`
+eventually carry energy less than some `δ ≤ δ₀`. Then for every `η' > 0`, for large `R` and then
+small `r > 0`, the necks `R ε'ₙ ≤ |w - s'ₙ| ≤ r` eventually carry energy less than `η'`.
+
+Unlike in
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`,
+the annuli need not be assumed to lie in the domain: they eventually lie in `U`, since the centres
+`s'ₙ` tend to `z ∈ U`. -/
+theorem
+    IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃G : Type*⦄ [NormedAddCommGroup G] ⦃J₀ : SmoothAlmostComplexStructure I M⦄
+      ⦃e₀ : M → G⦄ ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃U : Set (ℝ × ℝ)⦄ ⦃z : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄
+      ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄
+      ⦃a δ : ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e₀ u (fun _ ↦ 0) (fun _ ↦ 1) z ε'
+        s' Z' v' q' m' a →
+      δ ≤ δ₀ → (∀ᶠ n in atTop, p n ∈ C) → IsOpen U → U ⊆ D → z ∈ U →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) U) →
+      (∀ᶠ n in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ η' > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | r / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * r / 2},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η') →
+      (∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | 2 * ε' n ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 2 * ρ},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < δ) →
+      (∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | R * ε' n / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * (R * ε' n) / 2},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η') →
+      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | R * ε' n ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ r},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η' := by
+  obtain ⟨δ₀, hδ₀, hneck⟩ :=
+    hω.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric he he_inj hC hD
+      hF
+  refine ⟨δ₀, hδ₀, fun _ _ _ _ p u U z ε' s' _ _ _ _ _ δ hc hδ hp hU hUD hzU hu hfl hout hann hin
+    η' hη' ↦ ?_⟩
+  -- For small `ρ`, the annuli `|w - s'ₙ| ≤ 2 ρ` eventually lie in `U`.
+  have hsub : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
+      ∀ w ∈ {w : ℂ | 2 * (1 * ε' n) ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+        ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 2 * (ρ * 1)}, equivRealProdCLM w ∈ U := by
+    filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
+      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hc.tendsto_center
+        (hU.mem_nhds hzU))] with ρ hρ
+    filter_upwards [hρ] with n hn w hw
+    exact hn w (by simpa only [mul_one] using hw.2)
+  have h := hneck (p := p) (u := u) (Ω := fun _ ↦ U) (σ := s') (κ := fun _ ↦ 1) (ε'' := ε')
+    hc.tendsto_scale (.of_forall fun _ ↦ one_pos) hδ hp (.of_forall fun _ ↦ hU)
+    (.of_forall fun _ ↦ hUD) hu hfl ?_ hsub ?_ ?_ η' hη'
+  · simpa only [one_mul, mul_one] using h
+  · simpa only [mul_one] using hout
+  · simpa only [one_mul, mul_one] using hann
+  · simpa only [one_mul] using hin
 
 end TauCeti.SmoothTwoForm
 

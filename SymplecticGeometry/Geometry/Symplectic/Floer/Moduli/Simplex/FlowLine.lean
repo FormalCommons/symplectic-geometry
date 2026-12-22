@@ -175,6 +175,10 @@ theorem ext_apply_zero {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ℓ₁ 0 = ℓ�
 theorem ext_apply_zero_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} : ℓ₁ = ℓ₂ ↔ ℓ₁ 0 = ℓ₂ 0 :=
   ⟨fun h ↦ h ▸ rfl, ext_apply_zero⟩
 
+/-- For `n = 0` the simplex is a point, and there is only one flow line. -/
+instance : Subsingleton (SimplexFlowLine 0) :=
+  ⟨fun _ _ ↦ ext_apply_zero (Subsingleton.elim _ _)⟩
+
 /-- The flow line of `simplexFlowField n` through a point `x` of the simplex, which is at `x` at
 time `0` (`through_apply_zero`). -/
 noncomputable def through (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) :
@@ -266,6 +270,10 @@ theorem apply_pos_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : 0 < ℓ 
 theorem apply_eq_one_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : ℓ s k = 1 ↔ ℓ 0 k = 1 := by
   rw [ℓ.apply_eq_simplexFlow s, simplexFlow_apply_eq_one_iff s (ℓ.apply_mem_orderPolytope 0)]
 
+/-- Along a flow line, a coordinate is `0` at one time exactly when it is `0` at time `0`. -/
+theorem apply_eq_zero_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : ℓ s k = 0 ↔ ℓ 0 k = 0 := by
+  rw [ℓ.apply_eq_simplexFlow s, simplexFlow_apply_eq_zero_iff s (ℓ.apply_mem_orderPolytope 0)]
+
 /-- The **start vertex** of a flow line on the simplex: the number of positive coordinates of its
 points, which does not depend on the point (`val_startVertex`). The line tends to the vertex
 `simplexVertex n ℓ.startVertex` as the time goes to `-∞` (`tendsto_atBot`). -/
@@ -305,6 +313,25 @@ theorem apply_eq_one_iff_le_endVertex_add (ℓ : SimplexFlowLine n) (s : ℝ) (k
     ℓ s k = 1 ↔ n ≤ ℓ.endVertex + k := by
   rw [val_endVertex ℓ s]
   exact apply_eq_one_iff_le_card_add (ℓ.apply_mem_orderPolytope s) k
+
+/-- Two flow lines have the same start vertex exactly when the same coordinates of their points
+at time `0` are positive. -/
+theorem startVertex_eq_startVertex_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
+    ℓ₁.startVertex = ℓ₂.startVertex ↔ ∀ k, (0 < ℓ₁ 0 k ↔ 0 < ℓ₂ 0 k) := by
+  refine ⟨fun h k ↦ by rw [apply_pos_iff_le_startVertex_add, apply_pos_iff_le_startVertex_add, h],
+    fun h ↦ Fin.ext ?_⟩
+  rw [val_startVertex ℓ₁ 0, val_startVertex ℓ₂ 0]
+  exact congrArg Finset.card (Finset.filter_congr fun k _ ↦ h k)
+
+/-- Two flow lines have the same end vertex exactly when the same coordinates of their points at
+time `0` are equal to `1`. -/
+theorem endVertex_eq_endVertex_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
+    ℓ₁.endVertex = ℓ₂.endVertex ↔ ∀ k, (ℓ₁ 0 k = 1 ↔ ℓ₂ 0 k = 1) := by
+  refine ⟨fun h k ↦ by
+      rw [apply_eq_one_iff_le_endVertex_add, apply_eq_one_iff_le_endVertex_add, h],
+    fun h ↦ Fin.ext ?_⟩
+  rw [val_endVertex ℓ₁ 0, val_endVertex ℓ₂ 0]
+  exact congrArg Finset.card (Finset.filter_congr fun k _ ↦ h k)
 
 /-- Each point of a flow line has a positive barycentric coordinate (`simplexCoordsToBary`) at the
 start vertex of the line. -/
@@ -404,6 +431,16 @@ theorem startVertex_eq_endVertex_iff_forall_apply_eq (ℓ : SimplexFlowLine n) :
     exact simplexVertex_injective n
       ((tendsto_nhds_unique tendsto_const_nhds hbot).symm.trans
         (tendsto_nhds_unique tendsto_const_nhds htop))
+
+/-- A constant flow line is the only flow line with its start and end vertices: a family of flow
+lines with fixed vertices through a constant line does not move. -/
+theorem eq_of_startVertex_eq_endVertex {ℓ₁ ℓ₂ : SimplexFlowLine n}
+    (h : ℓ₁.startVertex = ℓ₁.endVertex) (hs : ℓ₂.startVertex = ℓ₁.startVertex)
+    (he : ℓ₂.endVertex = ℓ₁.endVertex) : ℓ₂ = ℓ₁ := by
+  have h₂ : ℓ₂.startVertex = ℓ₂.endVertex := hs.trans (h.trans he.symm)
+  refine ext_apply_zero ?_
+  rw [← (ℓ₁.startVertex_eq_endVertex_iff_simplexVertex_eq 0).1 h,
+    ← (ℓ₂.startVertex_eq_endVertex_iff_simplexVertex_eq 0).1 h₂, hs]
 
 /-! #### The ratios of a flow line -/
 
