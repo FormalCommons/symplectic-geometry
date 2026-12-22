@@ -418,15 +418,18 @@ structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ
 
 attribute [instance] BubbleTreeSpheres.fintype
 
+attribute [simp] BubbleTreeSpheres.s_root BubbleTreeSpheres.ε_root BubbleTreeSpheres.w_root
+  BubbleTreeSpheres.sphere_coe BubbleTreeSpheres.sphere_infty
+
 /-- **No energy is lost on the necks of a bubble tree, with the spheres of its levels.** Under
 the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there is a
 `BubbleTreeSpheres` for `P`, the root `(s, ε, w₀)` and the mass `m` of the tree: finitely many
 levels of the data, indexed by a finite type `ι`, each with a root that has `P` and with its
-place in the tree recorded as there, whose spheres `Vᵢ` have energies
+place in the tree recorded as there, whose spheres `sphere i` have energies
 `TauCeti.SmoothTwoForm.energy` summing to `m`. The
-sphere `Vᵢ` of a level of map `vᵢ` and limit `qᵢ` at infinity is the smooth pseudoholomorphic
-map of the Riemann sphere `OnePoint ℂ` that is `vᵢ` on the plane, read in the real coordinates
-`Complex.equivRealProdCLM`, and `qᵢ` at `∞`
+sphere `sphere i` of a level of map `v i` and limit `q i` at infinity is the smooth
+pseudoholomorphic map of the Riemann sphere `OnePoint ℂ` that is `v i` on the plane, read in the
+real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`
 (`IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`).
 
 The statement takes the soft-rescaling hypotheses that

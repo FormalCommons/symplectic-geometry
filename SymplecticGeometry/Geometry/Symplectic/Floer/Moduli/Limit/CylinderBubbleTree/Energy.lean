@@ -89,10 +89,10 @@ the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these res
 
 * there are finitely many levels of these rescalings, indexed by a finite type `ι`, each with
   eventually positive converging scales and with centres whose point at the root tends to `z`;
-* one of them, `i₀`, has root centres `0`, root scales `1` and root point `z`, and every other one
+* one of them, `root`, has root centres `0`, root scales `1` and root point `z`, and every other one
   is the child, at a bubbling point of it, of another level;
-* their spheres `Vᵢ`, the smooth pseudoholomorphic maps of `OnePoint ℂ` that are the maps of the
-  levels on the plane and their limits at `∞`, have energies `TauCeti.SmoothTwoForm.energy`
+* their spheres `sphere i`, the smooth pseudoholomorphic maps of `OnePoint ℂ` that are the maps of
+  the levels on the plane and their limits at `∞`, have energies `TauCeti.SmoothTwoForm.energy`
   summing to `m z`.
 
 None of the soft-rescaling hypotheses of Tau Ceti's neck theorem
