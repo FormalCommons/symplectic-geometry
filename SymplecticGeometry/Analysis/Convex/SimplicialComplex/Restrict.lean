@@ -13,12 +13,14 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 /-!
 # Restrictions of geometric simplicial complexes to subcomplexes and images
 
-Two facts about Tau Ceti's `Geometry.SimplicialComplex.restrictConvexHull`, the simplices of a
+Facts about Tau Ceti's `Geometry.SimplicialComplex.restrictConvexHull`, the simplices of a
 geometric complex whose closed simplices lie in a given set, that Mathlib and Tau Ceti do not
 state.
 
 ## Main results
 
+* `Geometry.SimplicialComplex.restrictConvexHull_restrict_of_subset`: restricting by vertices to
+  a set `C` first does not change the restriction by closed simplices to a subset of `C`.
 * `Geometry.SimplicialComplex.restrictConvexHull_map`: the image of a complex under a map that is
   affine on each closed simplex and injective on its underlying space and on a set `B`,
   restricted to the image of `B`, is the image of the restriction to `B`.
@@ -31,6 +33,22 @@ public section
 open Set
 
 namespace Geometry.SimplicialComplex
+
+section Restrict
+
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  {K : SimplicialComplex 𝕜 E} {B C : Set E}
+
+/-- If `B ⊆ C`, the simplices of `K` whose vertices lie in `C` and whose closed simplices lie in
+`B` are the simplices of `K` whose closed simplices lie in `B`. -/
+theorem restrictConvexHull_restrict_of_subset (hBC : B ⊆ C) :
+    (K.restrict C).restrictConvexHull B = K.restrictConvexHull B := by
+  ext s
+  simp only [mem_restrictConvexHull_faces, mem_restrict_faces]
+  exact ⟨fun h => ⟨h.1.1, h.2⟩,
+    fun h => ⟨⟨h.1, (subset_convexHull 𝕜 _).trans (h.2.trans hBC)⟩, h.2⟩⟩
+
+end Restrict
 
 section Map
 
