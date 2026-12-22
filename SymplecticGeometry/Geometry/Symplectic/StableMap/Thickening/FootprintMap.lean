@@ -64,7 +64,7 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 /-- A point of the thickened space of `B` lies in the zero set of the Kuranishi maps of the data
 of `B \ A` exactly when the vectors at those data vanish. -/
 theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedMap Jfam β B} {hx : Finite (Aut x)} :
-    thickened.mk x hx ∈
+    ObjectProperty.IsoClasses.mk x hx ∈
         kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B ↔
       ∀ α : B, α.val ∉ A → x.e α = 0 := by
   simp only [mem_kuranishiZeroSet, kuranishi_mk]
@@ -72,34 +72,37 @@ theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedMap Jfam β B} {hx : Finite (A
 open Classical in
 /-- The class of the restriction to `A` of a `B`-thickened map whose vectors vanish at the data
 of `B \ A`, and nothing for the others; it depends only on the class of the map. -/
--- `thickened.lift` takes values in a fixed type, while the footprint map needs the vanishing
--- of the vectors of the representative; so the class goes to an `Option`, which is `some` on
--- the zero set (`isSome_restrictOption`).
+-- `ObjectProperty.IsoClasses.lift` takes values in a fixed type, while the footprint map needs
+-- the vanishing of the vectors of the representative; so the class goes to an `Option`, which is
+-- `some` on the zero set (`isSome_restrictOption`).
 private def restrictOption (h : A ⊆ B) :
     thickened Jfam g n β B → Option (thickened Jfam g n β A) :=
-  thickened.lift (fun x hx ↦ if hz : ∀ α : B, α.val ∉ A → x.e α = 0 then
-      some (thickened.mk (x.restrict h hz) (ThickenedMap.finite_aut_restrict h hz hx))
+  ObjectProperty.IsoClasses.lift (fun x hx ↦ if hz : ∀ α : B, α.val ∉ A → x.e α = 0 then
+      some (ObjectProperty.IsoClasses.mk (x.restrict h hz)
+        (ThickenedMap.finite_aut_restrict h hz hx))
     else none)
-    fun x _ y _ hxy ↦ by
-      obtain ⟨f⟩ := hxy
-      have he := ThickenedMap.e_eq_of_hom f.hom
+    fun x y _ _ f ↦ by
+      have he := ThickenedMap.e_eq_of_hom f
       by_cases hz : ∀ α : B, α.val ∉ A → x.e α = 0
       · have hz' : ∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
         rw [dite_eq_left_of_eq_true (eq_true hz), dite_eq_left_of_eq_true (eq_true hz'),
-          thickened.mk_eq_mk_iff.mpr (ThickenedMap.isIsomorphic_restrict ⟨f⟩)]
+          (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).mpr
+            (Groupoid.isIsomorphic_iff_nonempty_hom.mp (ThickenedMap.isIsomorphic_restrict
+              (Groupoid.isIsomorphic_iff_nonempty_hom.mpr ⟨f⟩)))]
       · have hz' : ¬∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
         rw [dite_eq_right_of_eq_false (eq_false hz), dite_eq_right_of_eq_false (eq_false hz')]
 
 private theorem restrictOption_mk (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : Finite (Aut x))
     (hz : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    restrictOption h (thickened.mk x hx) =
-      some (thickened.mk (x.restrict h hz) (ThickenedMap.finite_aut_restrict h hz hx)) := by
-  rw [restrictOption, thickened.lift_mk, dite_eq_left_of_eq_true (eq_true hz)]
+    restrictOption h (ObjectProperty.IsoClasses.mk x hx) =
+      some (ObjectProperty.IsoClasses.mk (x.restrict h hz)
+        (ThickenedMap.finite_aut_restrict h hz hx)) := by
+  rw [restrictOption, ObjectProperty.IsoClasses.lift_mk, dite_eq_left_of_eq_true (eq_true hz)]
 
 private theorem isSome_restrictOption (h : A ⊆ B) (c : thickened Jfam g n β B)
     (hc : c ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
     (restrictOption h c).isSome := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [restrictOption_mk h x hx (mk_mem_kuranishiZeroSet_iff.mp hc), Option.isSome_some]
 
 /-- **The footprint map** of finite sets `A ⊆ B` of thickening data ([Pardon2016],
@@ -114,10 +117,10 @@ def footprintMap (h : A ⊆ B) :
 /-- The footprint map sends the class of a thickened map to the class of its restriction. -/
 @[simp]
 theorem footprintMap_mk (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : Finite (Aut x))
-    (hc : thickened.mk x hx ∈
+    (hc : ObjectProperty.IsoClasses.mk x hx ∈
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
-    footprintMap h ⟨thickened.mk x hx, hc⟩ =
-      thickened.mk (x.restrict h (mk_mem_kuranishiZeroSet_iff.mp hc))
+    footprintMap h ⟨ObjectProperty.IsoClasses.mk x hx, hc⟩ =
+      ObjectProperty.IsoClasses.mk (x.restrict h (mk_mem_kuranishiZeroSet_iff.mp hc))
         (ThickenedMap.finite_aut_restrict h _ hx) :=
   Option.get_of_mem _ (restrictOption_mk h x hx _)
 
@@ -129,7 +132,7 @@ theorem kuranishi_footprintMap (h : A ⊆ B)
     (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) (α : A) :
     kuranishi A α (footprintMap h c) = kuranishi B ⟨α, h α.property⟩ c.val := by
   obtain ⟨c, hc⟩ := c
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [footprintMap_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.restrict_e]
 
 /-- **The graph map of the image of the footprint map** of `A ⊆ B`: the parameter, the image in
@@ -145,7 +148,7 @@ theorem graph_footprintMap (h : A ⊆ B)
         Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.E) h
           (graph Jfam β B c.val).2.2) := by
   obtain ⟨c, hc⟩ := c
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [footprintMap_mk, graph_mk, graph_mk, ThickenedMap.chartImage_restrict,
     ThickenedMap.restrict_p]
   exact congrArg (fun e ↦ (x.p, _, e)) (funext fun α ↦ ThickenedMap.restrict_e h x _ α)
@@ -154,9 +157,9 @@ theorem graph_footprintMap (h : A ⊆ B)
 @[simp]
 theorem footprintMap_self (A : Finset (Datum I M g n)) (c : thickened Jfam g n β A) :
     footprintMap (subset_refl A) ⟨c, mem_kuranishiZeroSet_self _ c⟩ = c := by
-  induction c with | h x hx => ?_
-  rw [footprintMap_mk, thickened.mk_eq_mk_iff, ThickenedMap.restrict_self]
-  exact ⟨Iso.refl x⟩
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  rw [footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff, ThickenedMap.restrict_self]
+  exact ⟨𝟙 x⟩
 
 /-- **The cocycle condition**: for `A ⊆ B ⊆ C`, the footprint map of `A ⊆ B` after that of
 `B ⊆ C` is the footprint map of `A ⊆ C`, where both are defined. -/
@@ -167,7 +170,7 @@ theorem footprintMap_footprintMap (hAB : A ⊆ B) (hBC : B ⊆ C)
     (hc' : c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A C) :
     footprintMap hAB ⟨footprintMap hBC c, hc⟩ = footprintMap (hAB.trans hBC) ⟨c, hc'⟩ := by
   obtain ⟨c, hcC⟩ := c
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   simp only [footprintMap_mk, ThickenedMap.restrict_restrict]
 
 /-- **The footprint map is equivariant**: for `γ` in the groups of the data of `B`, the footprint
@@ -179,9 +182,9 @@ theorem footprintMap_act (h : A ⊆ B) (γ : (α : B) → α.val.Γ)
     footprintMap h ⟨γ • c.val, hc⟩ =
       Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ • footprintMap h c := by
   obtain ⟨c, hcB⟩ := c
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   simp only [thickened.smul_mk, footprintMap_mk]
-  exact thickened.mk_eq_mk_of_iso (eqToIso (ThickenedMap.restrict_smul h γ x _))
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (eqToHom (ThickenedMap.restrict_smul h γ x _))
 
 /-- **The fibres of the footprint map are the orbits of the groups of the forgotten data**: two
 points of the zero set over `B` have the same image under the footprint map of `A ⊆ B` exactly
@@ -196,11 +199,14 @@ theorem footprintMap_eq_footprintMap_iff (h : A ⊆ B)
   refine ⟨fun hcc' ↦ ?_, fun ⟨γ, hγ, hcc'⟩ ↦ ?_⟩
   · obtain ⟨c, hc⟩ := c
     obtain ⟨c', hc'⟩ := c'
-    induction c with | h x hx => ?_
-    induction c' with | h y hy => ?_
-    rw [footprintMap_mk, footprintMap_mk, thickened.mk_eq_mk_iff] at hcc'
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
+    rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff,
+      ← Groupoid.isIsomorphic_iff_nonempty_hom] at hcc'
     obtain ⟨γ, hγ, hxy⟩ := ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict _ _ hcc'
-    exact ⟨γ, hγ, by rwa [thickened.smul_mk, thickened.mk_eq_mk_iff]⟩
+    exact ⟨γ, hγ, by
+      rwa [thickened.smul_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff,
+        ← Groupoid.isIsomorphic_iff_nonempty_hom]⟩
   · have := footprintMap_act h γ c (hcc' ▸ c'.property)
     rw [hγ, one_smul] at this
     rw [← this]
@@ -212,14 +218,15 @@ theorem range_footprintMap (h : A ⊆ B) :
     range (footprintMap (Jfam := Jfam) (β := β) h) =
       {c | ∃ (y : ThickenedMap Jfam β B) (hy : Finite (Aut y))
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
-        thickened.mk (y.restrict h hz) (ThickenedMap.finite_aut_restrict h hz hy) = c} := by
+        ObjectProperty.IsoClasses.mk (y.restrict h hz) (ThickenedMap.finite_aut_restrict h hz hy) =
+          c} := by
   ext c
   constructor
   · rintro ⟨⟨c', hc'⟩, rfl⟩
-    induction c' with | h y hy => ?_
+    induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
     exact ⟨y, hy, mk_mem_kuranishiZeroSet_iff.mp hc', (footprintMap_mk h y hy hc').symm⟩
   · rintro ⟨y, hy, hz, rfl⟩
-    exact ⟨⟨thickened.mk y hy, mk_mem_kuranishiZeroSet_iff.mpr hz⟩,
+    exact ⟨⟨ObjectProperty.IsoClasses.mk y hy, mk_mem_kuranishiZeroSet_iff.mpr hz⟩,
       footprintMap_mk h y hy _⟩
 
 /-- **The class of an `A`-thickened map is in the image of the footprint map** of `A ⊆ B` exactly
@@ -227,11 +234,12 @@ when the map extends, with vanishing vectors at the data of `B \ A`, to a `B`-th
 finite automorphism group: one whose restriction to `A` is isomorphic to it. -/
 theorem mk_mem_range_footprintMap_iff (h : A ⊆ B) {x : ThickenedMap Jfam β A}
     {hx : Finite (Aut x)} :
-    thickened.mk x hx ∈ range (footprintMap h) ↔
+    ObjectProperty.IsoClasses.mk x hx ∈ range (footprintMap h) ↔
       ∃ (y : ThickenedMap Jfam β B) (_ : Finite (Aut y))
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
         IsIsomorphic (y.restrict h hz) x := by
-  simp only [range_footprintMap, mem_ofPred_eq, thickened.mk_eq_mk_iff]
+  simp only [range_footprintMap, mem_ofPred_eq, ObjectProperty.IsoClasses.mk_eq_mk_iff,
+    ← Groupoid.isIsomorphic_iff_nonempty_hom]
 
 end StableMap
 
