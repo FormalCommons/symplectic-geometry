@@ -31,7 +31,8 @@ stable tree of spheres. The marks are labelled by `Fin 2 ⊕ Fin r`: the label `
 `l` of the trajectory (`x⁻` for `0`, `x⁺` for `1`), and the label `inr i` the `i`-th extra mark.
 The extra marks lie in the punctured domain (`MarkedTrajectory.markPoint`), and stability forces
 `1 ≤ r` (`MarkedTrajectory.one_le`): there are no marked trajectories, and no classes of them,
-without extra marks (the `IsEmpty` instances).
+without extra marks (the `IsEmpty` instance on `MarkedTrajectory σ p q 0`, which
+`CategoryTheory.Groupoid.IsoClasses` passes on to `markedModuli σ p q 0`).
 
 The domain with all marks, `MarkedTrajectory.markedDomain`, has the components, nodes and gluing
 data of the domain of the trajectory (`StableCurve.TreeCurve.withMarking`), and forgetting the
@@ -80,9 +81,9 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   `Iso.ofMarkedDomainIso` of an isomorphism of marked domains that intertwines the maps `w`.
   They are the arrows of a groupoid structure on marked trajectories, as for
   `SymplecticGeometry.Floer.Trajectory`.
-* `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, the
-  quotient by `CategoryTheory.isIsomorphicSetoid`, with `markedModuli.mk`, `markedModuli.ind`
-  and `markedModuli.lift`.
+* `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, an
+  abbreviation for `CategoryTheory.Groupoid.IsoClasses`, whose API (`mk`, `ind`, `lift`,
+  `mk_eq_mk_iff`) it uses.
 * `SymplecticGeometry.Floer.markedModuli.graph`: the graph of a class, for compact `M`, and the
   instance `TopologicalSpace (markedModuli σ p q r)` that it induces.
 * `SymplecticGeometry.Floer.forgetMarks`: the map from classes of marked trajectories to classes
@@ -111,8 +112,6 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   isomorphism between two marked trajectories, since a stable tree of spheres has no
   automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`); hence
   also `MarkedTrajectory.instSubsingletonHom` for the arrows of the groupoid.
-* `SymplecticGeometry.Floer.markedModuli.mk_eq_mk_iff`: two marked trajectories have the same
-  class exactly when they are isomorphic.
 * `SymplecticGeometry.Floer.markedModuli.graph_injective`: for compact Hausdorff `M`, a class is
   determined by its graph, so that `graph` is an embedding (`markedModuli.isEmbedding_graph`)
   and the moduli space is Hausdorff. For compact `M` it is also second countable
@@ -717,62 +716,21 @@ end MarkedTrajectory
 
 /-- **The moduli set of marked Floer trajectories** of type `(σ, p, q)` with `r` extra marks: the
 isomorphism classes of marked trajectories, whose underlying trajectories are stable: the quotient
-by isomorphism in their groupoid (`CategoryTheory.isIsomorphicSetoid`). It lives in `Type 1`, as
-`trajectoryModuli` does. -/
-def markedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+by isomorphism in their groupoid (`CategoryTheory.Groupoid.IsoClasses`), with the API of that
+construction. It lives in `Type 1`, as `trajectoryModuli` does. -/
+abbrev markedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1 :=
-  Quotient (isIsomorphicSetoid (MarkedTrajectory σ p q r))
+  Groupoid.IsoClasses (MarkedTrajectory σ p q r)
 
 namespace markedModuli
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
 
-/-- There are no classes of marked trajectories without extra marks. -/
-instance : IsEmpty (markedModuli σ p q 0) :=
-  inferInstanceAs (IsEmpty (Quotient _))
-
-/-- The class of a marked trajectory. -/
-def mk (x : MarkedTrajectory σ p q r) : markedModuli σ p q r :=
-  Quotient.mk _ x
-
-/-- **Equality of classes.** Two marked trajectories have the same class exactly when they are
-isomorphic. -/
-theorem mk_eq_mk_iff {x y : MarkedTrajectory σ p q r} : mk x = mk y ↔ Nonempty (x ⟶ y) :=
-  Quotient.eq.trans Groupoid.isIsomorphic_iff_nonempty_hom
-
-/-- Isomorphic marked trajectories have the same class. -/
-theorem mk_eq_mk_of_iso {x y : MarkedTrajectory σ p q r} (e : x ⟶ y) : mk x = mk y :=
-  mk_eq_mk_iff.2 ⟨e⟩
-
-/-- **Induction on classes**: a property of all classes holds once it holds for the class of each
-marked trajectory. -/
-@[elab_as_elim, induction_eliminator]
-theorem ind {motive : markedModuli σ p q r → Prop} (h : ∀ x, motive (mk x))
-    (c : markedModuli σ p q r) : motive c :=
-  Quotient.ind h c
-
-/-- Every class is the class of a marked trajectory. -/
-theorem exists_mk_eq (c : markedModuli σ p q r) : ∃ x, mk x = c :=
-  ind (fun x ↦ ⟨x, rfl⟩) c
-
 /-- A class of marked trajectories with `r` extra marks has at least three marks
 (`MarkedTrajectory.three_le_card`). -/
 theorem three_le_card (c : markedModuli σ p q r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
-  induction c with | h x => exact x.three_le_card
-
-/-- **Functions on the moduli set**, from functions on marked trajectories that take the same
-value at isomorphic ones. -/
-def lift {β : Sort*} (f : MarkedTrajectory σ p q r → β)
-    (hf : ∀ x y, (x ⟶ y) → f x = f y) : markedModuli σ p q r → β :=
-  Quotient.lift f fun x y ⟨e⟩ ↦ hf x y e.hom
-
-/-- The function `lift f hf` takes the value `f x` at the class of `x`. -/
-@[simp]
-theorem lift_mk {β : Sort*} (f : MarkedTrajectory σ p q r → β)
-    (hf : ∀ x y, (x ⟶ y) → f x = f y) (x : MarkedTrajectory σ p q r) :
-    lift f hf (mk x) = f x :=
-  (rfl)
+  induction c using Groupoid.IsoClasses.ind with | h x => exact x.three_le_card
 
 end markedModuli
 
@@ -851,6 +809,8 @@ namespace markedModuli
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} [CompactSpace M]
 
+open Groupoid.IsoClasses
+
 /-- **The graph of a class** of marked trajectories, for compact `M`: the graph of any of its
 marked trajectories (`graph_mk`), which does not depend on the choice
 (`MarkedTrajectory.Iso.graph_eq`). -/
@@ -868,8 +828,8 @@ theorem graph_mk (x : MarkedTrajectory σ p q r) : graph (mk x) = x.graph :=
 (`MarkedTrajectory.nonempty_iso_of_graph_eq`). -/
 theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli σ p q r → _) := by
   intro c c' h
-  induction c with | h x => ?_
-  induction c' with | h y => ?_
+  induction c using ind with | h x => ?_
+  induction c' using ind with | h y => ?_
   rw [graph_mk, graph_mk] at h
   exact mk_eq_mk_iff.2 (MarkedTrajectory.nonempty_iso_of_graph_eq h)
 
@@ -945,15 +905,16 @@ marks to the moduli space of trajectories that sends the class of a marked traje
 class of its trajectory, which is stable. It is well defined since an isomorphism of marked
 trajectories is an isomorphism of their trajectories. -/
 def forgetMarks (r : ℕ) : markedModuli σ p q r → trajectoryModuli σ p q :=
-  markedModuli.lift (fun x ↦ trajectoryModuli.mk x.toTrajectory x.isStable)
-    fun _ _ e ↦ trajectoryModuli.mk_eq_mk_of_iso _ _ (MarkedTrajectory.Iso.toHom e)
+  Groupoid.IsoClasses.lift (fun x ↦ ObjectProperty.IsoClasses.mk x.toTrajectory x.isStable)
+    fun _ _ e ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (MarkedTrajectory.Iso.toHom e)
 
 /-- Forgetting the marks of the class of a marked trajectory gives the class of its
 trajectory. -/
 @[simp]
 theorem forgetMarks_mk {r : ℕ} (x : MarkedTrajectory σ p q r) :
-    forgetMarks r (markedModuli.mk x) = trajectoryModuli.mk x.toTrajectory x.isStable :=
-  markedModuli.lift_mk ..
+    forgetMarks r (Groupoid.IsoClasses.mk x) =
+      ObjectProperty.IsoClasses.mk x.toTrajectory x.isStable :=
+  Groupoid.IsoClasses.lift_mk ..
 
 variable [CompactSpace M]
 
