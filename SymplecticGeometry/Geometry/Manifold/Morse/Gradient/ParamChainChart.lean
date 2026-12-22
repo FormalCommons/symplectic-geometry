@@ -84,6 +84,16 @@ place of two and continuity in place of smoothness.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`: the step through box `k + 1` turns
   a parametrization with exit graphs into one through one more box, with the slope bound of box
   `k + 1` chosen before its radius and its transition time.
+* `SymplecticGeometry.BoxChainData.snoc_snoc_negGradientFlow_mem_paramChains`: moving the
+  passage from box `k` to box `k + 1` of a chain of `paramChains` along its orbit by a time `t`,
+  with the parameters of the two boxes multiplied by `Real.exp (-t)` and `Real.exp t`, gives
+  again a chain of `paramChains`, when the moved orbit segments stay in their boxes and the moved
+  entrance point lies on the disc of box `k + 1`;
+  `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`: the same for the
+  last exit of a chain alone, and
+  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
+  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: the same for
+  the exit and the entrance of one piece.
 
 ## References
 
@@ -416,6 +426,136 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       hν hΓr hh₁ htie hP' hP'mem hP'h hP'e τ' hτ'c y hy s hsδ u hu' (x₀, τ', ps)
       (D.pieceChains_mono hI _ hx) rfl (by rw [hvν]; exact hxP)
     exact ⟨_, ⟨hτ', ⟨hy, hsδ⟩, hv'⟩, hxv'.symm⟩
+
+/-! ### Moving the passage between two boxes along its orbit -/
+
+/-- **Moving the exit of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0` along the
+entrance disc `γ'`. If `s + t ≥ 0` and the orbit of `Φ j` from each point `(γ' w, w)` of the disc
+read as the entrance point `q.1` stays in the box over `[0, s + t]`, then the entrance point of
+`q` followed by the image of its exit point under the flow for the time `t` is a piece of box `j`
+of box time `s + t`, along the same disc, with free exit. -/
+theorem mk_negGradientFlow_snd_mem_segmentPieces_add (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {s t : ℝ} (hs : 0 ≤ s) (hst : 0 ≤ s + t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X s)
+    (hseg : ∀ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j), (D.B j).read (γ' w, w) = q.1 →
+      ∀ u ∈ Icc 0 (s + t), D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
+    (q.1, negGradientFlow g hf t q.2) ∈ D.segmentPieces j γ' univ (s + t) := by
+  obtain ⟨w, hw, hseg₀, -, rfl⟩ := D.mem_segmentPieces.1 hq
+  refine D.mem_segmentPieces.2 ⟨w, hw, hseg w hw rfl, mem_univ _, ?_⟩
+  rw [← D.readsFlow_def.1 hΦ j _ _ hs hseg₀, ← D.readsFlow_def.1 hΦ j _ _ hst (hseg w hw rfl),
+    add_comm s t, Flow.map_add]
+
+/-- **Moving the entrance of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0`, with any exit
+set. If `s - t ≥ 0` and the image of the entrance point `q.1` under the flow for the time `t` is
+read from a point `(γ'' w, w)` of a disc `γ''`, `‖w‖ ≤ ρ₀ j`, whose orbit under `Φ j` stays in
+the box over `[0, s - t]`, then that image followed by the exit point of `q` is a piece of box
+`j` of box time `s - t` along `γ''`, with free exit. -/
+theorem mk_negGradientFlow_fst_mem_segmentPieces_sub (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' γ'' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {s t : ℝ} (hs : 0 ≤ s) (hst : 0 ≤ s - t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X s)
+    (he : ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+      (D.B j).read (γ'' w, w) = negGradientFlow g hf t q.1 ∧
+        ∀ u ∈ Icc 0 (s - t),
+          D.Φ j u (γ'' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
+    (negGradientFlow g hf t q.1, q.2) ∈ D.segmentPieces j γ'' univ (s - t) := by
+  obtain ⟨w, hw, he, hseg⟩ := he
+  refine D.mem_segmentPieces.2 ⟨w, hw, hseg, mem_univ _, ?_⟩
+  rw [← D.readsFlow_def.1 hΦ j _ _ hst hseg, he, ← Flow.map_add, sub_add_cancel,
+    D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hs hq]
+
+/-- **Moving the last exit of a chain along its orbit.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`), and let `(x₀, snoc τ a, snoc p q)` be a chain through the first
+`k + 1` boxes with box parameters in `I` along the discs `Γ` (`BoxChainData.paramChains`), with
+`0 < a ≤ 1`. Let `t` be a time with `a * Real.exp (-t) ∈ I` and `a * Real.exp (-t) ≤ 1`, such
+that the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `a` and
+`a * Real.exp (-t)`, and the orbit of `Φ k` from each point of that disc read as the entrance
+point `q.1` stays in the box over the new box time `-Real.log (a * Real.exp (-t))`. Then moving
+the exit point of box `k` by the flow for the time `t`, and the parameter of box `k` to
+`a * Real.exp (-t)`, gives again a chain of `D.paramChains Γ I (k + 1)`. -/
+theorem snoc_negGradientFlow_snd_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} {k : ℕ}
+    {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {a t : ℝ} {q : M × M}
+    (hx : (x₀, (Fin.snoc τ a : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
+      D.paramChains Γ I (k + 1))
+    (ha : 0 < a) (ha₁ : a ≤ 1) (hat₁ : a * Real.exp (-t) ≤ 1) (hatI : a * Real.exp (-t) ∈ I)
+    (hΓ : Γ k x₀ τ p (a * Real.exp (-t)) = Γ k x₀ τ p a)
+    (hseg : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.ρ₀ k),
+      (D.B k).read (Γ k x₀ τ p a w, w) = q.1 →
+        ∀ u ∈ Icc 0 (-Real.log (a * Real.exp (-t))),
+          D.Φ k u (Γ k x₀ τ p a w, w) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) :
+    (x₀, (Fin.snoc τ (a * Real.exp (-t)) : Fin (k + 1) → ℝ),
+      (Fin.snoc p (q.1, negGradientFlow g hf t q.2) : Fin (k + 1) → M × M)) ∈
+        D.paramChains Γ I (k + 1) := by
+  obtain ⟨hx, -, hq, hfst⟩ := D.mem_pieceChains_snoc.1 hx
+  have hat : 0 < a * Real.exp (-t) := mul_pos ha (Real.exp_pos _)
+  have hlog : -Real.log (a * Real.exp (-t)) = -Real.log a + t := by
+    rw [Real.log_mul ha.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  rw [D.boxPieces_of_pos ha] at hq
+  rw [hlog] at hseg
+  refine D.mem_pieceChains_snoc.2 ⟨hx, hatI, ?_, hfst⟩
+  rw [D.boxPieces_of_pos hat, hΓ, hlog]
+  exact D.mk_negGradientFlow_snd_mem_segmentPieces_add hΦ
+    (neg_nonneg.2 (Real.log_nonpos ha.le ha₁))
+    (hlog ▸ neg_nonneg.2 (Real.log_nonpos hat.le hat₁)) hq hseg
+
+/-- **Moving the passage between two boxes along its orbit.** Let each `Φ j` read the flow in box
+`j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc (snoc τ a) b, snoc (snoc p q₁) q₂)` be a chain
+through the first `k + 2` boxes with box parameters in `I` along the discs `Γ`
+(`BoxChainData.paramChains`), with `0 < a ≤ 1` and `0 < b ≤ 1`. Let `t` be a time with
+`a * Real.exp (-t)` and `b * Real.exp t` in `I` and `≤ 1`, such that:
+* the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `a` and
+  `a * Real.exp (-t)`, and the orbit of `Φ k` from each point of that disc read as the entrance
+  point `q₁.1` stays in the box over the new box time `-Real.log (a * Real.exp (-t))`;
+* the image of the entrance point `q₂.1` of box `k + 1` under the flow for the time `t` is read
+  from a point `(γ'' w, w)`, `‖w‖ ≤ ρ₀ (k + 1)`, of the disc `γ''` that `Γ (k + 1)` gives at the
+  parameter `b * Real.exp t` on the moved chain through the first `k + 1` boxes, and the orbit of
+  `Φ (k + 1)` from that point stays in the box over the new box time
+  `-Real.log (b * Real.exp t)`.
+
+Then the chain with the same first point and first `k` pieces, the exit point `q₁.2` of box `k`
+and the entrance point `q₂.1` of box `k + 1` moved by the flow for the time `t`, the exit point
+of box `k + 1` unchanged, and the parameters `a * Real.exp (-t)` and `b * Real.exp t` at boxes
+`k` and `k + 1`, is again a chain of `D.paramChains Γ I (k + 2)`. -/
+theorem snoc_snoc_negGradientFlow_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} {k : ℕ}
+    {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {a b t : ℝ} {q₁ q₂ : M × M}
+    (hx : (x₀, (Fin.snoc (Fin.snoc τ a) b : Fin (k + 2) → ℝ),
+      (Fin.snoc (Fin.snoc p q₁) q₂ : Fin (k + 2) → M × M)) ∈ D.paramChains Γ I (k + 2))
+    (ha : 0 < a) (ha₁ : a ≤ 1) (hat₁ : a * Real.exp (-t) ≤ 1) (hatI : a * Real.exp (-t) ∈ I)
+    (hb : 0 < b) (hb₁ : b ≤ 1) (hbt₁ : b * Real.exp t ≤ 1) (hbtI : b * Real.exp t ∈ I)
+    (hΓ : Γ k x₀ τ p (a * Real.exp (-t)) = Γ k x₀ τ p a)
+    (hseg : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.ρ₀ k),
+      (D.B k).read (Γ k x₀ τ p a w, w) = q₁.1 →
+        ∀ u ∈ Icc 0 (-Real.log (a * Real.exp (-t))),
+          D.Φ k u (Γ k x₀ τ p a w, w) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k))
+    (he : ∃ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+      (D.B (k + 1)).read (Γ (k + 1) x₀ (Fin.snoc τ (a * Real.exp (-t)))
+          (Fin.snoc p (q₁.1, negGradientFlow g hf t q₁.2)) (b * Real.exp t) w, w) =
+        negGradientFlow g hf t q₂.1 ∧
+      ∀ u ∈ Icc 0 (-Real.log (b * Real.exp t)),
+        D.Φ (k + 1) u (Γ (k + 1) x₀ (Fin.snoc τ (a * Real.exp (-t)))
+            (Fin.snoc p (q₁.1, negGradientFlow g hf t q₁.2)) (b * Real.exp t) w, w) ∈
+          closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) :
+    (x₀, (Fin.snoc (Fin.snoc τ (a * Real.exp (-t))) (b * Real.exp t) : Fin (k + 2) → ℝ),
+      (Fin.snoc (Fin.snoc p (q₁.1, negGradientFlow g hf t q₁.2))
+        (negGradientFlow g hf t q₂.1, q₂.2) : Fin (k + 2) → M × M)) ∈
+        D.paramChains Γ I (k + 2) := by
+  obtain ⟨hx, -, hq, hfst⟩ := D.mem_pieceChains_snoc.1 hx
+  have hbt : 0 < b * Real.exp t := mul_pos hb (Real.exp_pos _)
+  have hlog : -Real.log (b * Real.exp t) = -Real.log b - t := by
+    rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  rw [D.boxPieces_of_pos hb] at hq
+  rw [hlog] at he
+  refine D.mem_pieceChains_snoc.2 ⟨D.snoc_negGradientFlow_snd_mem_paramChains hΦ hx ha ha₁
+    hat₁ hatI hΓ hseg, hbtI, ?_, ?_⟩
+  · rw [D.boxPieces_of_pos hbt, hlog]
+    exact D.mk_negGradientFlow_fst_mem_segmentPieces_sub hΦ
+      (neg_nonneg.2 (Real.log_nonpos hb.le hb₁))
+      (hlog ▸ neg_nonneg.2 (Real.log_nonpos hbt.le hbt₁)) hq he
+  · simp only [chainEnd_succ, Fin.snoc_last] at hfst ⊢
+    rw [hfst, ← Flow.map_add, ← Flow.map_add, add_comm]
 
 /-- **A parametrization of chains by a corner cube.** The map `P` parametrizes the set `G` of
 chains through the first `k + 1` boxes along the discs `Γ` by the cube
