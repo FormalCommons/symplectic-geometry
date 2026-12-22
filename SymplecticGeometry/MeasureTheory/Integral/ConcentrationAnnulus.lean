@@ -51,7 +51,7 @@ The integral over such a part of a difference of nested balls is bounded with
 `MeasureTheory.setIntegral_le_sub_of_subset_sdiff`.
 
 The proof of the second bound adapts that of Tau Ceti's
-`TauCeti.SmoothTwoForm.eventually_setIntegral_ball_sdiff_ball_lt` (in
+`TauCeti.SmoothTwoForm.IsNondegenerate.eventually_setIntegral_ball_sdiff_ball_lt` (in
 `TauCeti/Geometry/Symplectic/Floer/Rescaling/Level.lean`), which bounds the energy of an annulus
 about a single bubbling point, to an annulus about converging centres at a scale `κₖ`: choose the
 radius so that the mass converges and the integral of `f` is small, bound the integral over the

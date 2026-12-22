@@ -158,6 +158,23 @@ theorem pullbackToPresheafFunctorIso_inv_app :
 
 end KPresheaf
 
+namespace KSheaf
+
+variable {C : Type u} [Category.{v} C] {X : TopCat.{w}} [T2Space X] (U : Opens X)
+  [LocallyCompactSpace U] (G : KSheaf C X)
+
+/-- For an open `U ⊆ X`, the value of the pullback of `G` along the inclusion of `U` on a compact
+`L ⊆ U` is the value of `G` on `L` seen as a compact subset of `X`. It is stated with
+`Subtype.val`, the map along which `kRestrict` takes the image of `L` in this file: through
+`eqToHom` of it, a component of a section of `G` on that image composes with a morphism out of
+the pullback at `L` without unfolding the pullback. -/
+theorem pullback_ofHom_subtypeVal_obj_obj_obj (L : Compacts U) :
+    ((pullback (ofHom U.subtypeVal) Subtype.val_injective).obj G).obj.obj (op L) =
+      G.obj.obj (op (L.map Subtype.val continuous_subtypeVal)) :=
+  (rfl)
+
+end KSheaf
+
 namespace Sheaf
 
 variable {C : Type u} [Category.{v} C] [HasLimitsOfSize.{w, w} C] [HasColimitsOfSize.{w, w} C]
