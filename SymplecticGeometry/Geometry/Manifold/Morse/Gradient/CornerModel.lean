@@ -853,6 +853,30 @@ theorem exists_apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
   obtain ⟨y, hy, -, hq⟩ := hq
   exact ⟨y, hy, hq⟩
 
+/-- **The entrance of a broken last piece is the centre of its disc.** In a chain through the
+first `k + 1` boxes with last box parameter `≤ 0`, let the entrance disc `γ'` that `Γ k` gives
+for the chain through the first `k` boxes map `closedBall 0 (ρ₀ k)` into `closedBall 0 (r k)`,
+with `0 ≤ ρ₀ k ≤ r k`, and let box `k` read its box of radius `r k` inside its chart. If the
+last piece enters box `k` at the point read as `(γ' u, u)` with `‖u‖ ≤ ρ₀ k`, then `u = 0`. -/
+theorem eq_zero_of_mem_paramChains_of_nonpos {I : Set ℝ} {k : ℕ}
+    {x : Chains M (k + 1)} (hx : x ∈ D.paramChains Γ I (k + 1)) (hτ : x.2.1 (Fin.last k) ≤ 0)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    (hρ₀ : 0 ≤ D.ρ₀ k) (hρr : D.ρ₀ k ≤ D.r k)
+    (hΓr : MapsTo (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)))
+      (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k)))
+    {u : (D.B k).unstable} (hu : u ∈ closedBall 0 (D.ρ₀ k))
+    (he : (x.2.2 (Fin.last k)).1 = (D.B k).read
+      (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) u, u)) : u = 0 := by
+  obtain ⟨-, -, hlast, -⟩ := D.mem_pieceChains_succ.1 hx
+  rw [D.boxPieces_of_nonpos hτ] at hlast
+  obtain ⟨_, -, -, hpiece⟩ := hlast
+  exact (Prod.mk.inj ((D.B k).injOn_read hread
+    ⟨hΓr hu, closedBall_subset_closedBall hρr hu⟩
+    ⟨hΓr (mem_closedBall_self hρ₀), mem_closedBall_self (hρ₀.trans hρr)⟩
+    (he.symm.trans (congrArg Prod.fst hpiece)))).2
+
 /-- **A piece of a box at a vanishing parameter, in the stable and unstable sets.** Suppose that
 the points that box `j` reads in its box of radius `r j` on the stable factor lie in the stable
 set of `c (j + 1)`, and those on the unstable factor in its unstable set, and that the entrance

@@ -438,6 +438,17 @@ structure IsParamChart
       τ j = 0 ↔ ((P (τ, y, v)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
         ((P (τ, y, v)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))
 
+variable {D} in
+/-- The chain `P (τ, y, v)` of a parametrization `P` (`BoxChainData.IsParamChart`) has box
+parameters `τ`, for every point `(τ, y, v)` of its cube. -/
+theorem IsParamChart.snd_fst_apply {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) :
+    ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ :=
+  fun τ hτ y hy v hv ↦ hP.snd_fst (τ, y, v) ⟨hτ, hy, hv⟩
+
 /-- A parametrization `P` of a set `G` of chains by the corner cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) is a
 homeomorphism from `K` onto the closure of `G`. -/
@@ -567,11 +578,8 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
   have ha₁ : a' ≤ 1 := haT₀.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hE.nonneg))
   have hΓr' : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
       (closedBall 0 (D.r (k + 1))) := fun q hq ↦ (hΓr q hq).mono_right sdiff_subset
-  have hPτ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
-      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ :=
-    fun τ hτ y hy v hv ↦ hP.snd_fst (τ, y, v) ⟨hτ, hy, hv⟩
-  have htie := D.apply_eq_of_eq_succDisc ha hρr hread' hPτ hE.read_exit hE.apply_eq hm hν hΓr'
-    hpr hΓ
+  have htie := D.apply_eq_of_eq_succDisc ha hρr hread' hP.snd_fst_apply hE.read_exit hE.apply_eq
+    hm hν hΓr' hpr hΓ
   have hinit : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
       Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a) := fun τ' hτ' ↦
     mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ Icc_subset_Icc_right ha) hτ'
@@ -588,8 +596,9 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
   · -- The positive part of the new cube parametrizes `succChains`.
     rw [← hP.image_eq]
     refine D.image_eq_succChains hΦ ha (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ha))
-      hE.nonneg haT₀ hT₁ he le_rfl hρr hread hread' hE.isBoxExitGraphs hE.mapsTo hPτ hE.read_exit
-      hE.apply_eq hm hν hΓr' hpr hh₁ hΓ hP' hP'mem hP'h fun τ' hτ' y hy s hs v' hv' ↦ ?_
+      hE.nonneg haT₀ hT₁ he le_rfl hρr hread hread' hE.isBoxExitGraphs hE.mapsTo hP.snd_fst_apply
+      hE.read_exit hE.apply_eq hm hν hΓr' hpr hh₁ hΓ hP' hP'mem hP'h
+      fun τ' hτ' y hy s hs v' hv' ↦ ?_
     obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
     exact ⟨u, hu, hσ, hΓr' _ (hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hu, hentr⟩
   · -- The member map on the new chains gives back the new member map.
@@ -602,7 +611,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
         Fin.init τ',
           (P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).2.2) =
         P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) :=
-      Prod.ext rfl (Prod.ext (hPτ _ (hinit τ' hτ') y hy _ hνr).symm rfl)
+      Prod.ext rfl (Prod.ext (hP.snd_fst_apply _ (hinit τ' hτ') y hy _ hνr).symm rfl)
     dsimp only
     rw [h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
       (hread' ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩), hpr _ hq u hu, hx,
@@ -616,23 +625,43 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
     obtain ⟨h1, h2, h3⟩ := hP' 0 ((y, 0), v')
     have hq := hm (x := (0, y, 0)) ⟨h0, hy, hs0⟩
     simp only [hinit0, Pi.zero_apply] at hσ hentr hq
-    -- The last piece is broken, so it enters at the centre `(Γ' 0 p 0 0, 0)` of its disc.
+    -- The last piece is broken, so it enters at the centre of its disc: `u = 0`.
     obtain ⟨hmem, hpar⟩ := hP'mem 0 h0 (y, 0) ⟨hy, hs0⟩ v' hv'
-    obtain ⟨-, -, hlast, -⟩ := D.mem_pieceChains_succ.1 hmem
     have hdisc : Γ (k + 1) (P' (0, (y, 0), v')).1 (Fin.init (P' (0, (y, 0), v')).2.1)
         (Fin.init (P' (0, (y, 0), v')).2.2) ((P' (0, (y, 0), v')).2.1 (Fin.last (k + 1))) =
         Γ' 0 (m (0, y)) 0 := by
       have := htie 0 (fun _ _ ↦ ⟨le_rfl, ha'.le⟩) y hy 0 hs0 u hu 0 ⟨le_rfl, ha'.le⟩
       rw [h1, h2, h3, hσ, hinit0]
       simpa only [Pi.zero_apply] using this
-    rw [hdisc, hpar, Pi.zero_apply, D.boxPieces_of_nonpos le_rfl] at hlast
-    obtain ⟨_, -, -, hpiece⟩ := hlast
-    have hu0 : u = 0 := (Prod.mk.inj ((D.B (k + 1)).injOn_read hread'
-      ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩
-      ⟨hΓr' _ hq (mem_closedBall_self hρ₀), mem_closedBall_self (hρ₀.trans hρr)⟩
-      (hentr.symm.trans (congrArg Prod.fst hpiece)))).2
+    have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
+      (by rw [hpar, Pi.zero_apply]) hread' hρ₀ hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
     rw [hσ, hu0, hνz _ (hE.mapsTo ⟨fun _ _ ↦ ⟨le_rfl, hP.pos.le⟩, hy⟩), hinit0] at h1 h3
     exact ⟨h1, h3⟩
+
+/-- **The exit coordinate of the broken trajectory between boxes `k` and `k + 1`.** Let the
+transition `negGradientFlow g hf (T (k + 1))` carry the point of the unstable subspace of box `k`
+with coordinate `z` to the point `z'` of the stable subspace of box `k + 1`, and let box `k` read
+its box of radius `r k` inside its chart. If the transition also carries the point that box `k`
+reads as `(0, v)`, with `‖v‖ ≤ r k`, to the point that box `k + 1` reads as `(w₀, 0)`, where `w₀`
+is the stable vector with value `z'`, then `v = z`. -/
+theorem eq_of_negGradientFlow_read_eq {k : ℕ}
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    {z v : (D.B k).unstable} (hz : z ∈ closedBall (0 : (D.B k).unstable) (D.r k))
+    (hv : v ∈ closedBall (0 : (D.B k).unstable) (D.r k)) {z' : E}
+    (hPz' : z' ∈ range (D.B (k + 1)).P)
+    (hT : negGradientFlow g hf (D.T (k + 1)) ((D.B k).q.symm ((D.B k).unstableEquivKer z)) =
+      (D.B (k + 1)).q.symm z')
+    (hflow : negGradientFlow g hf (D.T (k + 1)) ((D.B k).read (0, v)) =
+      (D.B (k + 1)).read ((D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩, 0)) : v = z := by
+  refine (Prod.mk.inj ((D.B k).injOn_read hread
+    ⟨mem_closedBall_self (nonneg_of_mem_closedBall hz), hv⟩
+    ⟨mem_closedBall_self (nonneg_of_mem_closedBall hz), hz⟩
+    (((negGradientFlow g hf).toHomeomorph (D.T (k + 1))).injective ?_))).2
+  rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hflow, (D.B (k + 1)).read_eq_symm_add,
+    (D.B k).read_eq_symm_add]
+  simpa using hT.symm
 
 /-- **The step of the gluing through one more box, as a parametrization of the next chains.**
 Let `P` parametrize a set `G` of chains through the first `k + 1` boxes by the cube
@@ -794,18 +823,16 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
   have hΓr : ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁', MapsTo (Γ' q.1 q.2.1 q.2.2)
       (closedBall 0 ρ₂) (closedBall 0 (D.r (k + 1)) \ {0}) := fun q hq ↦
     (hball q hq).mono_right (sdiff_subset_sdiff_left ball_subset_closedBall)
-  have hPτ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
-      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ :=
-    fun τ hτ y hy v hv ↦ hP.snd_fst (τ, y, v) ⟨hτ, hy, hv⟩
   -- The step with the disc `succDisc μ Γ' pr` at box `k + 1`.
   obtain ⟨σ, P', hP'e, -, hσm, hP'eq, hP'c, hP'mem, hmc, -, hP'h, hinj, -⟩ :=
     hP' haa (Icc_subset_Icc_right haa) ha3 haT₁
       (Γ := Function.update Γ (k + 1) (D.succDisc μ Γ' pr))
       (fun τ hτ y hy v hv ↦ ⟨by
         rw [D.paramChains_update_of_le _ le_rfl]
-        exact hP.mem_paramChains _ ⟨hτ, hy, hv⟩, hPτ τ hτ y hy v hv⟩)
-      (D.apply_eq_of_eq_succDisc haa (le_min_iff.1 hρ₂.2).2 hread' hPτ hE.read_exit hE.apply_eq hm
-        hνA (fun q hq ↦ (hΓr q hq).mono_right sdiff_subset) hprA (Function.update_self _ _ _))
+        exact hP.mem_paramChains _ ⟨hτ, hy, hv⟩, hP.snd_fst_apply τ hτ y hy v hv⟩)
+      (D.apply_eq_of_eq_succDisc haa (le_min_iff.1 hρ₂.2).2 hread' hP.snd_fst_apply hE.read_exit
+        hE.apply_eq hm hνA (fun q hq ↦ (hΓr q hq).mono_right sdiff_subset) hprA
+        (Function.update_self _ _ _))
   refine ⟨τ₁, hτ₁.1, a', ⟨ha', haa⟩, T₁, Γ', h₁, P', ?_⟩
   -- The exit coordinate of the broken trajectory is `z`.
   have hνz : ∀ p ∈ A, ν 0 p 0 0 = z := by
@@ -813,14 +840,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     obtain ⟨hνr, hflow⟩ := hν 0 ⟨le_rfl, hτ₀.le⟩ p hp 0 (mem_closedBall_self hδ₁.le) 0
       (mem_closedBall_self hδ₂.le)
     rw [hE.isBoxExitGraphs.apply_zero hp hνr, hΓ00 p hp] at hflow
-    have hz : z ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hzδ.le
-    refine (Prod.mk.inj ((D.B k).injOn_read hread
-      ⟨mem_closedBall_self (nonneg_of_mem_closedBall hz), hνr⟩
-      ⟨mem_closedBall_self (nonneg_of_mem_closedBall hz), hz⟩
-      (((negGradientFlow g hf).toHomeomorph (D.T (k + 1))).injective ?_))).2
-    rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hflow, (D.B (k + 1)).read_eq_symm_add,
-      (D.B k).read_eq_symm_add]
-    simpa using hT.symm
+    exact D.eq_of_negGradientFlow_read_eq hread (mem_closedBall_zero_iff.2 hzδ.le) hνr hPz' hT
+      hflow
   have hD : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ (k + 1) =
       ρ₂ := Function.update_self _ _ _
   have hDk : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ k =
