@@ -72,10 +72,8 @@ library's
 
 public section
 
-open Filter Function MeasureTheory Metric OnePoint Set Topology TauCeti
+open Filter Function MeasureTheory Metric Set Topology TauCeti
 open scoped Manifold TauCeti.ComplexManifold
-
-open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -86,27 +84,32 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
-attribute [local instance] Complex.finrank_real_complex_fact in
 /-- **No energy is lost on the necks of the bubble trees of shifted cylinders.** Under the
 hypotheses of `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap`, write
 `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` and
 `K_k (s, t) = σ.flowLineHamiltonian ℓ_k (c_k + s, t)`. There is `η₁ > 0` such that for every gap
 `η` with `0 < η ≤ η₁` there is one subsequence `χ` along which every `z ∈ Z` carries a bubble
 tree of mass `m z` with mass gap `η`, for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`, the energies of
-the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and:
+the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these rescalings have a
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres` for that root and that mass:
 
 * there are finitely many levels of these rescalings, indexed by a finite type `ι`, each with
   eventually positive converging scales and with centres whose point at the root tends to `z`;
-* each level has a mass; one of them, `i₀`, has root centres `0`, root scales `1`, root point `z`
-  and mass `m z`, and every other one is the child, at a bubbling point of another level, with the
-  mass of that bubbling point; conversely, every bubbling point of a listed level has such a child
-  among them;
+* one of them, `root`, has root centres `0`, root scales `1` and root point `z`, and every other one
+  is the child, at a bubbling point of it, of another level;
+* their spheres `sphere i`, the smooth pseudoholomorphic maps of `OnePoint ℂ` that are the maps of
+  the levels on the plane and their limits at `∞`, have energies `TauCeti.SmoothTwoForm.energy`
+  summing to `m z`.
+
+Moreover, there are masses `mᵢ i` of these levels such that:
+
+* the level `root` has mass `m z`, and every other level is the child, at a bubbling point of
+  another level, with the mass of that bubbling point; conversely, every bubbling point of a level
+  has such a child among them;
 * the masses of the bubbling points of each level lie between `η` and its mass minus `η`, and its
   mass is the area of its map plus the masses of its bubbling points;
 * each level whose map is constant has at least two bubbling points;
-* their spheres `Vᵢ`, the smooth pseudoholomorphic maps of `OnePoint ℂ` that are the maps of the
-  levels on the plane and their limits at `∞`, have as energies `TauCeti.SmoothTwoForm.energy`
-  the areas of the maps of the levels, and these energies sum to `m z`.
+* the energy of the sphere of each level is the area of its map.
 
 None of the soft-rescaling hypotheses of Tau Ceti's neck theorem
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`
@@ -136,42 +139,29 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
         (σ.J (ℓ.curve z.1)) e η
         (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
         (fun _ ↦ 1) z (m z) ∧
-      ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
-        (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
-        (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ) (mᵢ : ι → ℝ)
-        (Vᵢ : ι → OnePoint ℂ → M),
-        (∀ j, SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0)
-            (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
-            (σ.J (ℓ.curve z.1)) e
-            (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (sᵢ j) (εᵢ j) (wᵢ j)
-            (εᵢ' j) (sᵢ' j) (Zᵢ j) (vᵢ j) (qᵢ j) (mᵢ' j) (aᵢ j) ∧
-          ((∀ᶠ k in atTop, 0 < εᵢ j k) ∧ (∃ ε₀, Tendsto (εᵢ j) atTop (𝓝 ε₀)) ∧
-            Tendsto (fun k ↦ sᵢ j k + εᵢ j k • wᵢ j) atTop (𝓝 z))) ∧
-        (sᵢ i₀ = (fun _ ↦ 0) ∧ εᵢ i₀ = (fun _ ↦ 1) ∧ wᵢ i₀ = z ∧ mᵢ i₀ = m z) ∧
-        (∀ j ≠ i₀, ∃ j', wᵢ j ∈ Zᵢ j' ∧ sᵢ j = (fun k ↦ sᵢ j' k + εᵢ j' k • sᵢ' j' k) ∧
-          εᵢ j = (fun k ↦ εᵢ j' k * εᵢ' j' k) ∧ mᵢ j = mᵢ' j' (wᵢ j)) ∧
-        (∀ j', ∀ w ∈ Zᵢ j', ∃ j ≠ i₀, wᵢ j = w ∧
-          sᵢ j = (fun k ↦ sᵢ j' k + εᵢ j' k • sᵢ' j' k) ∧
-          εᵢ j = (fun k ↦ εᵢ j' k * εᵢ' j' k) ∧ mᵢ j = mᵢ' j' w) ∧
-        (∀ j, ∀ w ∈ Zᵢ j, η ≤ mᵢ' j w ∧ mᵢ' j w + η ≤ mᵢ j) ∧
-        (∀ j, mᵢ j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ j) y) +
-          ∑ w ∈ Zᵢ j, mᵢ' j w) ∧
-        (∀ j, (∀ y y', vᵢ j y = vᵢ j y') → 2 ≤ (Zᵢ j).card) ∧
-        (∀ j, (∀ w : ℂ, Vᵢ j w = vᵢ j (equivRealProdCLM w)) ∧ Vᵢ j ∞ = qᵢ j ∧
-          ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (Vᵢ j) ∧
-          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (σ.J (ℓ.curve z.1)) (Vᵢ j) ∧
-          ω.energy (σ.J (ℓ.curve z.1))
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-                (finCongr ((finrank_real_of_complex ℂ).symm.trans
-                  Complex.finrank_real_complex))) (Vᵢ j) =
-            ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ j) y) ∧
-        m z = ∑ j, ω.energy (σ.J (ℓ.curve z.1))
+      ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+          (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+          (σ.J (ℓ.curve z.1)) e
+          (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
+          (fun s ε w ↦ (∀ᶠ k in atTop, 0 < ε k) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+            Tendsto (fun k ↦ s k + ε k • w) atTop (𝓝 z))
+          (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
+        ∃ mᵢ : T.ι → ℝ, mᵢ T.root = m z ∧
+        (∀ j ≠ T.root, ∃ j', T.w j ∈ T.Z j' ∧ T.s j = (fun k ↦ T.s j' k + T.ε j' k • T.s' j' k) ∧
+          T.ε j = (fun k ↦ T.ε j' k * T.ε' j' k) ∧ mᵢ j = T.m' j' (T.w j)) ∧
+        (∀ j', ∀ w ∈ T.Z j', ∃ j ≠ T.root, T.w j = w ∧
+          T.s j = (fun k ↦ T.s j' k + T.ε j' k • T.s' j' k) ∧
+          T.ε j = (fun k ↦ T.ε j' k * T.ε' j' k) ∧ mᵢ j = T.m' j' w) ∧
+        (∀ j, ∀ w ∈ T.Z j, η ≤ T.m' j w ∧ T.m' j w + η ≤ mᵢ j) ∧
+        (∀ j, mᵢ j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v j) y) +
+          ∑ w ∈ T.Z j, T.m' j w) ∧
+        (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+        ∀ j, ω.energy (σ.J (ℓ.curve z.1))
             (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
               (finCongr ((finrank_real_of_complex ℂ).symm.trans
-                Complex.finrank_real_complex))) (Vᵢ j) := by
+                Complex.finrank_real_complex))) (T.sphere j) =
+          ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v j) y := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
@@ -219,14 +209,19 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
         ∑ w ∈ Zᵢ j, mᵢ' j w) ∧
       (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ j) y) ∧
       ∀ j, (∀ y y', vᵢ j y = vᵢ j y') → 2 ≤ (Zᵢ j).card by
-    obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, hlev, hroot, hpar, hclos,
-      hgap, hid, hsum, hghost⟩ := hlev
+    obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, hlev, ⟨hs, hε, hw, hmr⟩,
+      hpar, hclos, hgap, hid, hsum, hghost⟩ := hlev
     choose Vᵢ hVv hVq hV hVh hE using fun j ↦
       (hlev j).1.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
-    refine ⟨ι, inferInstance, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, Vᵢ, hlev, hroot,
-      hpar, hclos, hgap, hid, hghost, fun j ↦ ⟨hVv j, hVq j, hV j, hVh j, hE j⟩, ?_⟩
-    rw [hsum]
-    exact Finset.sum_congr rfl fun j _ ↦ (hE j).symm
+    exact ⟨{
+        ι, root := i₀, s := sᵢ, ε := εᵢ, w := wᵢ, ε' := εᵢ', s' := sᵢ', Z := Zᵢ, v := vᵢ,
+        q := qᵢ, m' := mᵢ', a := aᵢ, sphere := Vᵢ, isBubbleLevel j := (hlev j).1,
+        prop j := (hlev j).2, s_root := hs, ε_root := hε, w_root := hw,
+        exists_parent j hj := (hpar j hj).imp fun _ hj' ↦ ⟨hj'.1, hj'.2.1, hj'.2.2.1⟩,
+        sphere_coe := hVv, sphere_infty := hVq, contMDiff_sphere := hV,
+        isPseudoholomorphic_sphere := hVh,
+        eq_sum_energy := hsum.trans (Finset.sum_congr rfl fun j _ ↦ (hE j).symm) },
+      mᵢ, hmr, hpar, hclos, hgap, hid, hghost, hE⟩
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
