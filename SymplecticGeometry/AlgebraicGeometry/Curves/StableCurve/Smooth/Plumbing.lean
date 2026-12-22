@@ -35,10 +35,10 @@ parameter for each node. This file builds the first kind, writes the gluing in t
 that it gives by matrices polynomial in all the parameters, and defines the plumbing.
 
 The special points of `C` are indexed by `C.Flag × Bool ⊕ L`, the branches of its nodes and its
-labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Since every component is
-the same sphere, each component carries as special points the positions of the indices on it
-(`TreeCurve.specialPoints_eq_image`), and two indices on one component at the same position are
-equal (`TreeCurve.eq_of_specialPoint_snd_eq`).
+labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Each component carries as
+special points the positions of the indices on it, and two indices on one component at the same
+position are equal (`TreeCurve.specialPoints_eq_image` and
+`TreeCurve.eq_of_specialPoint_snd_eq`, in `StableCurve/Tree.lean`).
 
 Moving every special point within its component to new positions that stay pairwise distinct on
 each component gives a tree of spheres `TreeCurve.moveSpecialPoints C x hx` with the same
@@ -188,23 +188,6 @@ universe u
 namespace TreeCurve
 
 variable {L : Type u} (C : TreeCurve L)
-
-/-! ### The special points of a tree of spheres -/
-
-/-- Two indices of special points on the same component that name the same point are equal. -/
-theorem eq_of_specialPoint_snd_eq {p q : C.Flag × Bool ⊕ L}
-    (h₁ : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
-    (h₂ : (C.marking.specialPoint p).2 = (C.marking.specialPoint q).2) : p = q :=
-  C.marking.specialPoint_injective (Sigma.ext h₁ (heq_of_eq h₂))
-
-/-- On each component, the special points are the positions of the indices lying on it. -/
-theorem specialPoints_eq_image (v : C.V) :
-    C.marking.specialPoints v =
-      (fun p ↦ (C.marking.specialPoint p).2) '' {p | (C.marking.specialPoint p).1 = v} := by
-  ext z
-  rw [Marking.specialPoints_eq_preimage_range]
-  refine ⟨fun ⟨p, hp⟩ ↦ ⟨p, congrArg Sigma.fst hp, by simp [hp]⟩, fun ⟨p, hp, hz⟩ ↦ ⟨p, ?_⟩⟩
-  exact Sigma.ext hp (heq_of_eq hz)
 
 /-! ### Moving the special points -/
 

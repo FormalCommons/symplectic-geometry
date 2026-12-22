@@ -85,10 +85,9 @@ theorem ncard_cofacets_vertexScheme (K : SimplicialComplex 𝕜 E) (k : ℕ)
     (K.vertexScheme.toPreAbstractSimplicialComplex.cofacets k τ).ncard =
       (K.cofacets k (τ.map (Function.Embedding.subtype (· ∈ K.vertices)))).ncard := by
   classical
-  rw [vertexScheme_toPreAbstractSimplicialComplex, Finset.map_eq_image,
-    Function.Embedding.coe_subtype,
+  rw [Finset.map_eq_image, Function.Embedding.coe_subtype,
     ← PreAbstractSimplicialComplex.ncard_cofacets_map_image Subtype.val_injective,
-    PreAbstractSimplicialComplex.map_val_restrict fun _ hτ _ hx => mem_vertices_of_mem_faces hτ hx]
+    map_val_vertexScheme]
 
 end VertexScheme
 
