@@ -24,16 +24,18 @@ inclusion of an open subset. It is Mathlib's instance itself.
 
 In the other direction, for an open subset `U` of `X`, Mathlib's `Opens.sheafRestrict` writes the
 inclusion of `U` as `TopCat.ofHom` of `Subtype.val`, and instance search does not identify it with
-`U.inclusion'`. The file states that this map is an open embedding, by Mathlib's
-`TopologicalSpace.Opens.isOpenEmbedding`, and that its image functor is continuous, by Mathlib's
-`Topology.IsOpenEmbedding.functor_isContinuous`, as an instance in that form. As for `Opens.map`,
-the instance is stated for an open of `TopCat.of T` over a bare type `T`, and instance search then
-finds it for an open of any space.
+`U.inclusion'`. The file names this map `Opens.ofHomVal`, and states that it is an open
+embedding, by Mathlib's `TopologicalSpace.Opens.isOpenEmbedding`, and that its image functor is
+continuous, by Mathlib's `Topology.IsOpenEmbedding.functor_isContinuous`, as an instance in that
+form. As for `Opens.map`, the instance is stated for an open of `TopCat.of T` over a bare type
+`T`, and instance search then finds it for an open of any space.
 
 ## Main declarations
 
 * `TopologicalSpace.Opens.isContinuous_map_of_source_target`: for `f : TopCat.of S ⟶ TopCat.of T`,
   and so for every continuous map of spaces.
+* `TopologicalSpace.Opens.ofHomVal`: the inclusion `TopCat.of U ⟶ X` of an open `U`, in the form
+  that `Opens.sheafRestrict` uses.
 * `TopologicalSpace.Opens.isOpenEmbedding_ofHom_val`: the inclusion of an open `U`, in the form
   that `Opens.sheafRestrict` uses, is an open embedding.
 * `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHom_val`: its image functor is
@@ -64,10 +66,16 @@ section Inclusion
 
 variable (U : Opens X)
 
+/-- The inclusion `TopCat.of U ⟶ X` of an open subset `U`, written as `TopCat.ofHom` of
+`Subtype.val` as in the definition of `Opens.sheafRestrict`. Unlike Mathlib's `U.inclusion'`, its
+source is `TopCat.of U`. It is reducible, so that it unifies with the map inside
+`Opens.sheafRestrict`. -/
+abbrev ofHomVal : TopCat.of U ⟶ X :=
+  TopCat.ofHom ⟨_, continuous_subtypeVal⟩
+
 /-- The inclusion of an open subset `U` is an open embedding, with the inclusion written as
 `TopCat.ofHom` of `Subtype.val`, as in the definition of `Opens.sheafRestrict`. -/
-theorem isOpenEmbedding_ofHom_val :
-    Topology.IsOpenEmbedding (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) :=
+theorem isOpenEmbedding_ofHom_val : Topology.IsOpenEmbedding U.ofHomVal :=
   U.isOpenEmbedding
 
 end Inclusion

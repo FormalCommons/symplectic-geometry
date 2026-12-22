@@ -64,7 +64,9 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply`: what it
   does to a section.
 * `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app`: the
-  isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
+  isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`,
+  and (`..._of_comp_eq`) the same for a map `h` equal to `f ≫ g`, where the stalks at `h x` and
+  `g (f x)` are identified.
 * `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans`:
   the isomorphism `(g ∘ f)^* F ≅ f^* g^* F ≅ f^* G ≅ H` on stalks.
 * `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`: the
@@ -255,6 +257,24 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app (
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
     (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U)).trans
       (Category.assoc _ _ _))
+
+/-- On stalks, the isomorphism `h^* F ≅ f^* g^* F`, the inverse of
+`TopCat.Sheaf.pullbackCompIsoOfEq` at `F` for a map `h` equal to `f ≫ g`: read through
+`TopCat.Sheaf.stalkPullbackIso`, the stalk of `h^* F` at a point `x` of `X` is the stalk of `F` at
+`h x`, that of `f^* g^* F` is the stalk of `F` at `g (f x)`, and the map between them is the
+identification of the stalks of `F` at these equal points. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq
+    (f : X ⟶ Y) (g : Y ⟶ Z) {h : X ⟶ Z} (hfg : f ≫ g = h) (F : Z.Sheaf A) (x : X) :
+    (stalkPullbackIso _ h F x).hom ≫
+        (Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).inv.app F).hom =
+      eqToHom (congrArg F.presheaf.stalk
+          ((ConcreteCategory.congr_hom hfg x).symm.trans (TopCat.comp_app f g x))) ≫
+        (stalkPullbackIso _ g F (f x)).hom ≫
+          (stalkPullbackIso _ f ((pullback A g).obj F) x).hom := by
+  subst hfg
+  rw [eqToHom_refl, Category.id_comp]
+  exact stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app f g F x
 
 /-- For continuous maps `f : C(X, Y)` and `g : C(Y, Z)` of topological spaces, a sheaf `F` on `Z`
 and isomorphisms `α : g^* F ≅ G` and `β : f^* G ≅ H`, the isomorphism `(g ∘ f)^* F ≅ H` made of
