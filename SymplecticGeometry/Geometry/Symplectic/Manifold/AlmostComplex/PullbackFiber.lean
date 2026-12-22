@@ -30,11 +30,16 @@ directions:
 * `TauCeti.SmoothAlmostComplexStructure.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff`:
   for `f` smooth, a family of linear maps `T_x X → T_{f x} M`, read in `f^*(TM, J)` through the
   inverse of `fiberEquiv`, is a smooth one-form on `X` exactly when it is smooth as a map from
-  `TX` to `TM`;
-* `isZeroOneForm_pullback_fiberEquiv_symm_comp_iff`, in the same namespace: for an almost
-  complex structure `j` on `X`, a linear map `T_x X → T_{f x} M`, read in `f^*(TM, J)` through
-  the inverse of `fiberEquiv`, is a `(0,1)`-form exactly when it is complex antilinear from
-  `(T_x X, j)` to `(T_{f x} M, J)`. So, by
+  `TX` to `TM`; in the other direction,
+  `TauCeti.SmoothAlmostComplexStructure.contMDiff_hom_pullback_fiberEquiv_comp`: a smooth
+  one-form on `X` with values in `f^*(TM, J)`, read in `TM` through `fiberEquiv`, is smooth as a
+  map from `TX` to `TM`;
+* `isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp`, in the same namespace: for
+  an almost complex structure `j` on `X`, a linear map from `T_x X` to the fibre of `f^*(TM, J)`
+  is a `(0,1)`-form exactly when its reading in `TM` through `fiberEquiv` is complex antilinear
+  from `(T_x X, j)` to `(T_{f x} M, J)`; and `isZeroOneForm_pullback_fiberEquiv_symm_comp_iff`,
+  the same for a linear map `T_x X → T_{f x} M` read in `f^*(TM, J)` through the inverse of
+  `fiberEquiv`. So, by
   `TauCeti.SmoothAlmostComplexStructure.complexAntilinearPart_eq_self_of_fiberEquiv`, the reading
   in `TM` through `fiberEquiv` of a `(0,1)`-form with values in `f^*(TM, J)` is its own complex
   antilinear part.
@@ -161,28 +166,40 @@ theorem contMDiff_hom_pullback_fiberEquiv_symm_comp_iff
   refine congrArg (TotalSpace.mk' (EX →L[ℝ] E') y) (ContinuousLinearMap.ext fun v ↦ ?_)
   exact (((J.pullbackComplexStructure f).fiberEquiv y).apply_symm_apply (s y v)).symm
 
-/-- For an almost complex structure `j` on `X`, a continuous map `f : X → M` and a real linear map
-`s` from `T_x X` to `T_{f x} M`, the map `(fiberEquiv x)⁻¹ ∘ s` into the fibre of `f^*(TM, J)` at
-`x` is a `(0,1)`-form exactly when `s` is complex antilinear from `T_x X` with `j` to `T_{f x} M`
-with `J`. -/
-theorem isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
+/-- For a smooth map `f : X → M` and a smooth one-form `σ` on `X` with values in `f^*(TM, J)`,
+the reading of `σ` in `TM` through `fiberEquiv` is smooth as a map of total spaces from `TX` to
+`TM`: `v ↦ (f x, fiberEquiv x (σ x v))`, where `x` is the base point of `v`. -/
+theorem contMDiff_hom_pullback_fiberEquiv_comp
+    [FiniteDimensional ℝ E'] [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
+    [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] (J : SmoothAlmostComplexStructure I M)
+    {f : K} (hf : ContMDiff IX I ∞ f)
+    {σ : ∀ x, TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x}
+    (hσ : ContMDiff IX (IX.prod 𝓘(ℝ, EX →L[ℝ] G)) ∞ fun x ↦
+      TotalSpace.mk' (EX →L[ℝ] G)
+        (E := fun x ↦ TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x) x (σ x)) :
+    ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+      (⟨f v.proj, (J.pullbackComplexStructure f).fiberEquiv v.proj (σ v.proj v.snd)⟩ :
+        TangentBundle I M) := by
+  refine (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G hf fun x ↦
+    ((J.pullbackComplexStructure f).fiberEquiv x :
+      _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp (σ x)).1 (hσ.congr fun x ↦ ?_)
+  -- `fiberEquiv⁻¹ ∘ fiberEquiv ∘ σ x = σ x`.
+  refine congrArg (TotalSpace.mk' (EX →L[ℝ] G) x) (ContinuousLinearMap.ext fun v ↦ ?_)
+  exact ((J.pullbackComplexStructure f).fiberEquiv x).symm_apply_apply (σ x v)
+
+/-- For an almost complex structure `j` on `X` and a continuous map `f : X → M`, a real linear map
+`σ` from `T_x X` to the fibre of `f^*(TM, J)` at `x` is a `(0,1)`-form exactly when its reading
+`fiberEquiv x ∘ σ` in `TM` is complex antilinear from `T_x X` with `j` to `T_{f x} M` with `J`. -/
+theorem isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp
     [IsManifold IX ∞ X] (J : SmoothAlmostComplexStructure I M)
     (j : SmoothAlmostComplexStructure IX X) (f : K) {x : X}
-    (s : TangentSpace IX x →L[ℝ] TangentSpace I (f x)) :
-    j.IsZeroOneForm ((((J.pullbackComplexStructure f).fiberEquiv x).symm :
-        ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp
-          s) ↔
+    (σ : TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x) :
+    j.IsZeroOneForm σ ↔
       IsComplexAntilinear (j.almostComplexStructureAt x).toLinearMap
-        (J.almostComplexStructureAt (f x)).toLinearMap s.toLinearMap := by
-  set σ := (((J.pullbackComplexStructure f).fiberEquiv x).symm :
-    ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp s
-  -- Reading `σ` back through `fiberEquiv` gives `s`.
-  have hc : (((J.pullbackComplexStructure f).fiberEquiv x :
-      _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp σ :
-        TangentSpace IX x →L[ℝ] TangentSpace I (f x)) = s :=
-    ContinuousLinearMap.ext fun v ↦
-      ((J.pullbackComplexStructure f).fiberEquiv x).apply_symm_apply (s v)
-  rw [← hc]
+        (J.almostComplexStructureAt (f x)).toLinearMap
+        (((J.pullbackComplexStructure f).fiberEquiv x :
+          _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp σ :
+            TangentSpace IX x →L[ℝ] TangentSpace I (f x)).toLinearMap := by
   refine ⟨fun hσ ↦ ?_, fun hσ ↦ ?_⟩
   · have h :=
       ((J.pullbackComplexStructure f).isComplexLinear_fiberEquiv x).comp_isComplexAntilinear
@@ -201,6 +218,30 @@ theorem isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
     -- pull-back of `TM` at `x` or the tangent space at `f x`; both are `E'`.
     exact hv
 
+/-- For an almost complex structure `j` on `X`, a continuous map `f : X → M` and a real linear map
+`s` from `T_x X` to `T_{f x} M`, the map `(fiberEquiv x)⁻¹ ∘ s` into the fibre of `f^*(TM, J)` at
+`x` is a `(0,1)`-form exactly when `s` is complex antilinear from `T_x X` with `j` to `T_{f x} M`
+with `J`. -/
+theorem isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
+    [IsManifold IX ∞ X] (J : SmoothAlmostComplexStructure I M)
+    (j : SmoothAlmostComplexStructure IX X) (f : K) {x : X}
+    (s : TangentSpace IX x →L[ℝ] TangentSpace I (f x)) :
+    j.IsZeroOneForm ((((J.pullbackComplexStructure f).fiberEquiv x).symm :
+        ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp
+          s) ↔
+      IsComplexAntilinear (j.almostComplexStructureAt x).toLinearMap
+        (J.almostComplexStructureAt (f x)).toLinearMap s.toLinearMap := by
+  -- Reading `(fiberEquiv x)⁻¹ ∘ s` back through `fiberEquiv` gives `s`.
+  have hc : (((J.pullbackComplexStructure f).fiberEquiv x :
+      _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp
+        ((((J.pullbackComplexStructure f).fiberEquiv x).symm :
+          ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp
+            s) :
+        TangentSpace IX x →L[ℝ] TangentSpace I (f x)) = s :=
+    ContinuousLinearMap.ext fun v ↦
+      ((J.pullbackComplexStructure f).fiberEquiv x).apply_symm_apply (s v)
+  rw [J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp, hc]
+
 /-- **A `(0,1)`-form with values in `f^*(TM, J)` is its own antilinear part, read in `TM`.**
 Take `σ`, a `(0,1)`-form at `x` for `j` with values in the fibre of `f^*(TM, J)`, and its
 reading `s : T_x X → T_{f x} M` through `fiberEquiv`. Then the complex antilinear part of `s`,
@@ -212,13 +253,9 @@ theorem complexAntilinearPart_eq_self_of_fiberEquiv [IsManifold IX ∞ X]
     (hs : ∀ v, s v = (J.pullbackComplexStructure f).fiberEquiv x (σ v)) :
     complexAntilinearPart (j.almostComplexStructureAt x).toLinearMap
       (J.almostComplexStructureAt (f x)).toLinearMap s.toLinearMap = s.toLinearMap := by
-  -- Reading `s` back through the inverse of `fiberEquiv` gives `σ`.
-  have hσs : (((J.pullbackComplexStructure f).fiberEquiv x).symm :
-      ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp s =
-        σ :=
-    ContinuousLinearMap.ext fun v ↦ (congrArg _ (hs v)).trans
-      (((J.pullbackComplexStructure f).fiberEquiv x).symm_apply_apply (σ v))
-  exact ((J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff j f s).1 (hσs ▸ hσ)
+  obtain rfl : s = ((J.pullbackComplexStructure f).fiberEquiv x :
+      _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp σ := ContinuousLinearMap.ext hs
+  exact ((J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp j f σ).1 hσ
     ).complexAntilinearPart_eq (AlmostComplexStructure.square_neg _)
 
 variable [FiniteDimensional ℝ E'] [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
