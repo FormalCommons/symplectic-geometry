@@ -87,14 +87,9 @@ theorem affineSpan_eq_of_convexHull_subset {𝕜 F : Type*} [Field 𝕜] [Partia
     (hconv : convexHull 𝕜 (s : Set F) ⊆ convexHull 𝕜 (t : Set F)) :
     affineSpan 𝕜 (s : Set F) = affineSpan 𝕜 (t : Set F) := by
   have := finite_direction_affineSpan_of_finite 𝕜 t.finite_toSet
-  have := (L.indep hs).affineSpan_eq_of_le_of_card_eq_finrank_add_one
-    (sp := affineSpan 𝕜 (t : Set F))
-    (by
-      rw [Subtype.range_coe_subtype, Finset.setOfPred_mem]
-      exact affineSpan_le.2 ((subset_convexHull 𝕜 _).trans
-        (hconv.trans (convexHull_subset_affineSpan _))))
-    (by rw [Fintype.card_coe, hst, finrank_direction_affineSpan_add_one ht])
-  rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at this
+  exact (L.indep hs).affineSpan_eq_of_subset_of_card_eq_finrank_add_one
+    ((subset_convexHull 𝕜 _).trans (hconv.trans (convexHull_subset_affineSpan _)))
+    (by rw [hst, finrank_direction_affineSpan_add_one ht])
 
 /-- Let `L` be a locally finite subdivision of `K`, `σ` a maximal face of `K`, `τ` a face of `L`
 with one vertex fewer than `σ`, and `x` a point of the open simplex of `τ`. Every point `y` close
