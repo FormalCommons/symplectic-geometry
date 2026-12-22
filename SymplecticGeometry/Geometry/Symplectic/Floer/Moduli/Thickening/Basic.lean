@@ -476,7 +476,13 @@ It permutes no label ([Pardon2016], Definition 10.3.2): the arrows of `StableMap
 may permute the extra marks, through the isomorphisms `φ α` of that structure, but here each
 `φ α` keeps every label (`perm_φ_eq_one`), and the group `Γ_I` acts on thickened trajectories by
 relabelling the marks, not through their isomorphisms. An isomorphism does not record `b α` and
-`φ α`: it keeps them (`Iso.sigma_mk_b_trans_φ`, `Iso.b_eq`). -/
+`φ α`: it keeps them (`Iso.sigma_mk_b_trans_φ`, `Iso.b_eq`). Pardon asks for `φ α = φ' α ∘ ι`
+instead of the condition on the extra marks, which that equation implies and here gives back; and
+his segments are fixed by the breaking, where here `start α` and `stop α` are data, which the
+isomorphism keeps.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+isomorphisms of thickened trajectories. -/
 @[ext]
 structure Iso (x y : ThickenedTrajectory σ p q h 𝔰 A) : Type where
   /-- The isomorphism of the underlying pre-trajectories. -/
