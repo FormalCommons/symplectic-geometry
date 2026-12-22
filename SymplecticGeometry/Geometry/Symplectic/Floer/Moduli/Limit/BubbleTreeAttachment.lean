@@ -320,9 +320,10 @@ Under the hypotheses on the data of
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric`, there is `δ > 0` with the
 following property. Let `uₙ` be eventually `C³` solutions of the Floer equation for the data at
 parameters `pₙ`, eventually in `C`, on an open set `Ω ⊆ D`. Let a bubble tree of rescalings
-`w ↦ uₙ(sₙ + εₙ w)` at `w₀`, with eventually positive root scales `εₙ → ε₀` and root centres with
-`sₙ + εₙ w₀ → c₀ ∈ Ω`, have neck energy below a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`). Then
-every child level is attached to its parent, as `IsAttachedBubbleTree` says.
+`w ↦ uₙ(sₙ + εₙ w)` at `w₀`, whose root is an `IsConvergentRoot` for some `c₀ ∈ Ω` (eventually
+positive root scales `εₙ → ε₀` and root centres with `sₙ + εₙ w₀ → c₀`), have neck energy below
+a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`). Then every child level is attached to its parent, as
+`IsAttachedBubbleTree` says.
 
 The theorem takes the soft-rescaling hypotheses of Tau Ceti's
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the bounds of
@@ -334,30 +335,30 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
     (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∀ ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄
-      ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃η δ' m ε₀ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄,
+      ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃η δ' m : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄,
       IsBubbleTreeNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ' u s ε w₀ m →
       δ' ≤ δ → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
       (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
       (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
         (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
-      (∀ᶠ n in atTop, 0 < ε n) → Tendsto ε atTop (𝓝 ε₀) →
-      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀) →
+      IsConvergentRoot c₀ s ε w₀ →
       IsAttachedBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m := by
   obtain ⟨δ, hδ, hatt⟩ :=
     hω.exists_pos_forall_eq_of_isBubbleLevel_parametric (J₀ := J₀) he he_inj hC hD hF
-  refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m ε₀ c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hε hε₀ hsw ↦ ?_⟩
+  refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hr ↦ ?_⟩
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
   -- The roots that the induction keeps, `IsConvergentRoot c₀`: eventually positive converging
   -- scales, and centres whose point at the root tends to `c₀`. The root of each child tree has
   -- the same properties.
-  refine htree.imp_of_imp (IsConvergentRoot c₀) ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hl.tendsto_mul_scale_and_tendsto_add_smul hP).2.2 z)
+  refine htree.imp_of_imp (IsConvergentRoot c₀) hr
+    (fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z)
     fun s ε w₀ ε' s' Z v q m' a hlevel hP z _ hneck ↦
       isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_
   -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`, and the root of the child tree at `z` has
   -- the same properties as that of the level.
-  obtain ⟨hκ, -, hPc⟩ := hlevel.tendsto_mul_scale_and_tendsto_add_smul hP
+  have hκ := (hlevel.tendsto_mul_scale_and_tendsto_add_smul hP).1
+  have hPc := hlevel.isConvergentRoot hP
   obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
   -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
   -- of radii at most `2 ρ κₙ` eventually lie in `Ω`.
@@ -366,7 +367,7 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
         2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
     (Complex.eventually_forall_norm_sub_le_mem
-      (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2.1
+      (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2
       (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
       (hΩ.mem_nhds hc₀)).mono fun _ hn w hw ↦ hn w hw.2
   refine hatt hlevel hc hP.eventually_pos hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)

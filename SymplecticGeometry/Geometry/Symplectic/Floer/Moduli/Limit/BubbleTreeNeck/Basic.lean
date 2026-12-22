@@ -41,6 +41,7 @@ In the namespace `SymplecticGeometry`:
 
 * `IsConvergentRoot`: a root of rescalings with eventually positive converging scales, whose
   point at the root tends to a given `c₀`;
+* `IsConvergentRoot.zero_one`: the trivial root `(0, 1, z)` is a converging root about `z`;
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
@@ -62,8 +63,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
   `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto` is the third bound for such
   a level;
 * `IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`: below a level whose root is an
-  `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`, the composed centres tend to
-  `c₀`, and the root of every child is an `IsConvergentRoot` for `c₀`;
+  `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺` and the composed centres tend to
+  `c₀`; `IsBubbleLevel.isConvergentRoot`: the root of every child is an `IsConvergentRoot` for
+  `c₀` too;
 * `IsSmallNeck`: the three neck bounds above, with threshold `δ` for the annulus, between a level
   and every child level at one of its bubbling points;
   `IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn` proves them from the hypotheses of the
@@ -186,7 +188,7 @@ namespace SymplecticGeometry
 /-- **A converging root about a point.** The root `(sₙ, εₙ, w₀)` of the rescalings
 `w ↦ uₙ(sₙ + εₙ w)` has eventually positive scales `εₙ`, which converge, and its point
 `sₙ + εₙ w₀` tends to `c₀`. Below a level whose root has this property, the root of every child
-has it too (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). -/
+has it too (`TauCeti.SmoothTwoForm.IsBubbleLevel.isConvergentRoot`). -/
 structure IsConvergentRoot (c₀ : ℝ × ℝ) (s : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w₀ : ℝ × ℝ) : Prop where
   /-- The scales are eventually positive. -/
   eventually_pos : ∀ᶠ n in atTop, 0 < ε n
@@ -194,6 +196,11 @@ structure IsConvergentRoot (c₀ : ℝ × ℝ) (s : ℕ → ℝ × ℝ) (ε : �
   exists_tendsto : ∃ ε₀, Tendsto ε atTop (𝓝 ε₀)
   /-- The point at the root tends to `c₀`. -/
   tendsto : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
+
+/-- The trivial root `(0, 1, z)`, with constant centres `0` and constant scales `1`, is a
+converging root about its point `z`. -/
+theorem IsConvergentRoot.zero_one (z : ℝ × ℝ) : IsConvergentRoot z (fun _ ↦ 0) (fun _ ↦ 1) z :=
+  ⟨.of_forall fun _ ↦ one_pos, ⟨1, tendsto_const_nhds⟩, by simp⟩
 
 end SymplecticGeometry
 
@@ -484,22 +491,32 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boun
     (h.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ hK hW hXs hXt he he_inj hU
       hu huK hvK)
 
-/-- **The roots below a level about one point.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be
-a level whose root is an `IsConvergentRoot` for `c₀`: it has eventually positive scales
-`εₙ → ε₀` and centres with `sₙ + εₙ w₀ → c₀`. Then its composed scales `κₙ = εₙ ε'ₙ` tend to `0`
-from above, its composed centres `cₙ = sₙ + εₙ s'ₙ` tend to `c₀`, and for every point `z` the
-root `(cₙ, κₙ, z)` of a child at `z` is an `IsConvergentRoot` for `c₀` too. -/
+/-- **The scales and centres below a level about one point.** Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level whose root is an `IsConvergentRoot` for
+`c₀`: it has eventually positive scales `εₙ → ε₀` and centres with `sₙ + εₙ w₀ → c₀`. Then its
+composed scales `κₙ = εₙ ε'ₙ` tend to `0` from above, and its composed centres
+`cₙ = sₙ + εₙ s'ₙ` tend to `c₀`. -/
 theorem IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) {c₀ : ℝ × ℝ}
     (hP : IsConvergentRoot c₀ s ε w₀) :
     Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝[>] 0) ∧
-      Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) ∧
-      ∀ z, IsConvergentRoot c₀ (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z := by
+      Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) := by
+  obtain ⟨hε, ⟨_, hε₀⟩, hsw⟩ := hP
+  exact ⟨h.tendsto_mul_scale hε hε₀, tendsto_add_smul_of_tendsto_add_smul hε₀ hsw h.tendsto_center⟩
+
+/-- **The roots of the children of a level about one point.** Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level whose root is an `IsConvergentRoot` for
+`c₀`. Then for every point `z`, the root `(cₙ, κₙ, z)` of a child at `z`, with composed centres
+`cₙ = sₙ + εₙ s'ₙ` and composed scales `κₙ = εₙ ε'ₙ`, is an `IsConvergentRoot` for `c₀` too: the
+scales `κₙ` are eventually positive and tend to `0`, and `cₙ + κₙ z → c₀`. -/
+theorem IsBubbleLevel.isConvergentRoot
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) {c₀ : ℝ × ℝ}
+    (hP : IsConvergentRoot c₀ s ε w₀) (z : ℝ × ℝ) :
+    IsConvergentRoot c₀ (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z := by
   obtain ⟨hε, ⟨_, hε₀⟩, hsw⟩ := hP
   have hκ := h.tendsto_mul_scale hε hε₀
-  exact ⟨hκ, tendsto_add_smul_of_tendsto_add_smul hε₀ hsw h.tendsto_center, fun z ↦
-    ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩,
-      h.tendsto_add_smul hε₀ hsw z⟩⟩
+  exact ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩,
+    h.tendsto_add_smul hε₀ hsw z⟩
 
 /-! ### The necks of a whole bubble tree -/
 
@@ -746,22 +763,22 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_imp {η δ m : ℝ}
     fun _ _ _ _ _ _ _ hc ↦ ⟨hc.eventually_mul_pos (hP.pos hPc), hlocR hc hPc, hP.dens hc hPc⟩
 
 /-- **The necks of a bubble tree, from hypotheses at the levels about one point.** Let a bubble
-tree with mass gap `η < δ` have eventually positive root scales `εₙ → ε₀` and root centres with
-`sₙ + εₙ w₀ → c₀`. Then it has neck energy below `δ` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`),
-provided that the hypotheses of the fields `loc` and `dens` of `IsBubbleRootProperty` and the
-hypothesis `hlocR` of `IsBubbleTree.isBubbleTreeNeck_of_imp` hold at every level
-`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the data with eventually
-positive composed scales `κₙ = εₙ ε'ₙ → 0` and composed centres `sₙ + εₙ s'ₙ → c₀`, these
-conditions taking the place of the property `P` of the root there.
+tree with mass gap `η < δ` have a root that is an `IsConvergentRoot` for `c₀`: eventually positive
+root scales `εₙ → ε₀` and root centres with `sₙ + εₙ w₀ → c₀`. Then it has neck energy below `δ`
+(`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), provided that the hypotheses of the fields `loc` and
+`dens` of `IsBubbleRootProperty` and the hypothesis `hlocR` of
+`IsBubbleTree.isBubbleTreeNeck_of_imp` hold at every level
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the data with eventually positive composed scales
+`κₙ = εₙ ε'ₙ → 0` and composed centres `sₙ + εₙ s'ₙ → c₀`, these conditions taking
+the place of the property `P` of the root there.
 
 Every level of the tree is such a level. The hypotheses concern only the levels that concentrate
 at `c₀`, so that they can hold for maps `uₙ` defined only on a neighbourhood of `c₀`. The proof is
 `IsBubbleTree.isBubbleTreeNeck_of_imp`: the scales of each child tree are `κₙ → 0`, and its root
 centres `cₙ + κₙ z`, with `cₙ = sₙ + εₙ s'ₙ`, tend to `c₀`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_add_smul`). -/
-theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : ℝ × ℝ}
-    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hηδ : η < δ) (hε : ∀ᶠ n in atTop, 0 < ε n)
-    (hε₀ : Tendsto ε atTop (𝓝 ε₀)) (hsw : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀))
+theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m : ℝ} {c₀ : ℝ × ℝ}
+    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hηδ : η < δ) (hr : IsConvergentRoot c₀ s ε w₀)
     (hloc : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
       ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → (∀ᶠ n in atTop, 0 < ε n * ε' n) →
@@ -792,8 +809,8 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
     IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
-  -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`,
-  -- the composed centres tend to `c₀`, and the root of the child at every point is one too.
+  -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`
+  -- and the composed centres tend to `c₀`.
   have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
       (hl : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
       (hP : IsConvergentRoot c₀ s ε w₀) ↦
@@ -802,16 +819,16 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
   -- root is an `IsConvergentRoot` for `c₀`.
   have hP : IsBubbleRootProperty ω Ks Kt J₀ e u (IsConvergentRoot c₀) :=
     { pos := fun _ _ _ hP ↦ hP.eventually_pos
-      child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hlev hl hP).2.2 z
+      child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z
       loc := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-        hloc hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2.1
+        hloc hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2
           (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
       dens := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-        hdens hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2.1
+        hdens hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2
           (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) }
-  exact h.isBubbleTreeNeck_of_imp hP hηδ ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩
+  exact h.isBubbleTreeNeck_of_imp hP hηδ hr
     fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hlocR hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
-      (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
+      (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
 
 /-- **The energy densities on sets inside a neighbourhood.** Let the maps `uₙ` eventually solve
 the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures `Jₙ` on a set `U`, with
@@ -904,18 +921,18 @@ theorem eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_no
 * for all large `n`, `uₙ` is differentiable on `U`, solves there the Floer equation for the data
   `K_{s,pₙ}`, `K_{t,pₙ}` and the structure `Jₙ`, and has energy density integrable on `U`.
 
-Then a bubble tree of the `uₙ` with mass gap `η < δ`, eventually positive root scales `εₙ → ε₀`
-and root centres with `sₙ + εₙ w₀ → c₀`, has neck energy below `δ`
+Then a bubble tree of the `uₙ` with mass gap `η < δ` whose root is an `IsConvergentRoot` for
+`c₀`, with eventually positive root scales `εₙ → ε₀` and root centres with `sₙ + εₙ w₀ → c₀`, has
+neck energy below `δ`
 (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`). The trees of
 `IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
 of root scales `1` and root centres `0` at points `c₀` of an open set `U`, are such trees. -/
 theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpace M]
     {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {Ks Kt : P → ℝ × ℝ → M → ℝ}
     {J : ℕ → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
-    {p : ℕ → P} {p₀ : P} {η δ m ε₀ : ℝ} {c₀ : ℝ × ℝ}
+    {p : ℕ → P} {p₀ : P} {η δ m : ℝ} {c₀ : ℝ × ℝ}
     (h : IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m) (hηδ : η < δ)
-    (hε : ∀ᶠ n in atTop, 0 < ε n) (hε₀ : Tendsto ε atTop (𝓝 ε₀))
-    (hsw : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)) (hp : Tendsto p atTop (𝓝 p₀))
+    (hr : IsConvergentRoot c₀ s ε w₀) (hp : Tendsto p atTop (𝓝 p₀))
     (hω : ω.IsNondegenerate) (he : Continuous e) (he_inj : Injective e)
     {W : Set (P × (ℝ × ℝ))} (hW : W ∈ 𝓝 (p₀, c₀))
     (hXs : ∀ x, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Ks))
@@ -935,7 +952,7 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpa
       (hκ : Tendsto κ atTop (𝓝 0)) (z : ℝ × ℝ) (r : ℝ) :=
     eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
       (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hc hκ z r
-  refine h.isBubbleTreeNeck_of_tendsto hηδ hε hε₀ hsw
+  refine h.isBubbleTreeNeck_of_tendsto hηδ hr
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ z _ ↦ Eventually.of_forall fun r ↦ hball hc hκ z r)
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ ↦ Eventually.of_forall fun R ↦ ?_)
     (fun _ _ _ _ _ _ _ _ _ _ hl _ hc hκ ↦
@@ -1000,7 +1017,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
   refine ⟨J₀, hJ₀z, ?_⟩
   -- The tree at `z` is rooted at `0 + 1 • z = z`, inside the open set `U`.
   exact hTz.isBubbleTreeNeck_of_parametric (p := p ∘ φ) (J := fun n ↦ J (p (φ n))) (c₀ := z)
-    hηδ (.of_forall fun _ ↦ one_pos) tendsto_const_nhds (by simp) hpφ hω
+    hηδ (IsConvergentRoot.zero_one z) hpφ hω
     (continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt) he_inj
     (hFz.isOpen.mem_nhds (hFz.prod_subset ⟨mem_of_mem_nhds hC, rfl⟩))
     (fun x ↦ (hFz.contDiffOn_hamiltonianVectorField_s x).continuousOn)
