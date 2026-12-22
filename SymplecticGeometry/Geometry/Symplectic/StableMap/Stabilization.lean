@@ -63,9 +63,9 @@ the map does not send into `D`; Lemma 9.2.7 gives a divisor in the complement of
 map meets on that component, and its union with `D` (`SymplecticGeometry.StableMap.Divisor.union`)
 is again transverse. Three rounds over the unstable components give each of them at least three
 points sent into the divisor. Those points, numbered, are added as auxiliary marks
-(`TauCeti.NodalGluing.Marking.sumElim`); a component that was stable stays so, since its special
-points only grow, and an unstable one, of genus at most one, now has at least three special
-points.
+(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_and_range_eq`); a component that was stable
+stays so, since its special points only grow, and an unstable one, of genus at most one, now has
+at least three special points.
 
 ## Main results
 
@@ -311,47 +311,31 @@ theorem exists_divisor_stabilizes (x : StableMap Jfam g n β) :
         range (fun k ↦ m'.point (.inr k)) = transversePoints x.u D ∧
         IsStableDomainCurve g { x.curve with marking := m' } := by
   obtain ⟨D, hD, hb, h3⟩ := x.exists_divisor_le_ncard 3
-  have hfin := finite_transversePoints hD x.continuous_u
-  have := hfin.fintype
-  -- The points sent into `D`, numbered, become the auxiliary marks.
-  set e := Fintype.equivFin (transversePoints x.u D)
-  set y : Fin (Fintype.card (transversePoints x.u D)) → Σ i, x.curve.X i :=
-    fun k ↦ (e.symm k).val
-  have hy : range y = transversePoints x.u D :=
-    (e.symm.surjective.range_comp Subtype.val).trans Subtype.range_coe
-  have hs (k) : y k ∉ flagPointSet x.curve.data ∧
-      ∀ a, y k ≠ (x.curve.marking.reindex .inl).point a := by
-    have h := hD.notMem_flagPointSet_union_range (y k) (mem_transversePoints.1 (e.symm k).property)
-    simp only [mem_union, mem_range, not_or, not_exists] at h
-    exact ⟨h.1, fun a ha ↦ h.2 (.inl a)
-      (by rw [ha, Marking.point_reindex, Function.Embedding.inl_apply])⟩
-  set m' := (x.curve.marking.reindex .inl).sumElim y
-    (Subtype.val_injective.comp e.symm.injective) hs
-  have hsp (i : x.curve.ι) : m'.specialPoints i =
+  -- The points sent into `D` become the auxiliary marks.
+  obtain ⟨r, m', hm', hr, hsp⟩ := (x.curve.marking.reindex .inl).exists_reindex_inl_eq_and_range_eq
+    (finite_transversePoints hD x.continuous_u) fun z hz ↦ by
+      have h := hD.notMem_flagPointSet_union_range z (mem_transversePoints.1 hz)
+      simp only [mem_union, mem_range, not_or, not_exists] at h
+      exact ⟨h.1, fun a ha ↦ h.2 (.inl a)
+        (by rw [ha, Marking.point_reindex, Function.Embedding.inl_apply])⟩
+  have hsp' (i : x.curve.ι) : m'.specialPoints i =
       x.curve.marking.specialPoints i ∪ Sigma.mk i ⁻¹' transversePoints x.u D := by
-    rw [Marking.specialPoints_sumElim, hy, Marking.specialPoints_reindex_of_forall_notMem_range]
+    rw [hsp, Marking.specialPoints_reindex_of_forall_notMem_range]
     rintro (a | a) ha
     exacts [(ha ⟨a, rfl⟩).elim, a.elim]
-  refine ⟨D, hD, hb, _, m', fun a ↦ by simp [m'], by simpa [m'] using hy, ?_⟩
-  refine isStableDomainCurve_iff.2 ⟨.mk ?_, fun i ↦ ?_⟩
-  · -- Forgetting the auxiliary marks gives back the marking of `x`.
-    have hm : m'.reindex ((Function.Embedding.refl (Fin n)).sumMap Function.Embedding.ofIsEmpty) =
-        x.curve.marking := Marking.ext fun
-      | .inl a => by simp [m']
-      | .inr a => a.elim
-    -- `change`: the curve built with `m'` has the components of `x.curve` and the marks `m'`
-    change (dualGraph (fun i ↦ surfaceGenus (x.curve.X i)) m').arithmeticGenus = g
-    rw [← DualGraph.arithmeticGenus_reindex (e := (Function.Embedding.refl (Fin n)).sumMap
-      (Function.Embedding.ofIsEmpty (α := Empty))), ← dualGraph_reindex, hm, x.genus_eq]
-  · -- `change`: as above, the curve built with `m'` has the components of `x.curve`
-    change 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 + (m'.specialPoints i).ncard
-    have hf : (m'.specialPoints i).Finite := Marking.finite_specialPoints _ _
-    by_cases hi : 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
-        (x.curve.marking.specialPoints i).ncard
-    · have := ncard_le_ncard (hsp i ▸ subset_union_left) hf
-      omega
-    · have := (h3 i hi).trans (ncard_le_ncard (hsp i ▸ subset_union_right) hf)
-      omega
+  refine ⟨D, hD, hb, r, m', fun a ↦ ?_, hr,
+    isStableDomainCurve_iff.2 ⟨x.isPrestableDomain.replace_marking m', fun i ↦ ?_⟩⟩
+  · simpa only [Marking.point_reindex, Function.Embedding.inl_apply] using
+      congrArg (Marking.point · a) hm'
+  -- `change`: the curve built with `m'` has the components of `x.curve`
+  change 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 + (m'.specialPoints i).ncard
+  have hf : (m'.specialPoints i).Finite := Marking.finite_specialPoints _ _
+  by_cases hi : 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
+      (x.curve.marking.specialPoints i).ncard
+  · have := ncard_le_ncard (hsp' i ▸ subset_union_left) hf
+    omega
+  · have := (h3 i hi).trans (ncard_le_ncard (hsp' i ▸ subset_union_right) hf)
+    omega
 
 end Stabilizes
 

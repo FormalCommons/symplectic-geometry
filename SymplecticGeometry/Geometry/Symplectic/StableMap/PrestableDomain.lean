@@ -67,8 +67,12 @@ every stable map and every thickened map
   adapts Tau Ceti's `TauCeti.DualGraph.exists_iso_of_reflTransGen_labelledStabilizationStep`
   (`DualGraph/Stabilization.lean`) from labelled dual graphs to curves, by the same induction on
   the number of components in place of the number of vertices.
-* `SymplecticGeometry.IsPrestableDomain.forgetAuxiliary`: forgetting the auxiliary marks keeps a
-  prestable domain of genus `g`, and so does the stabilization
+* `SymplecticGeometry.IsPrestableDomain.replace_marking`: replacing the marking by any other
+  marking of the same nodal curve keeps a prestable domain of genus `g`. In particular forgetting
+  the auxiliary marks does (`SymplecticGeometry.IsPrestableDomain.forgetAuxiliary`), and a curve
+  is a prestable domain exactly when it is one once its auxiliary marks are forgotten
+  (`SymplecticGeometry.isPrestableDomain_forgetAuxiliary_iff`). The stabilization is a prestable
+  domain too
   (`SymplecticGeometry.IsPrestableDomain.stabilize`).
 * `SymplecticGeometry.IsPrestableDomain.nonempty_hom_stabilize`: in the stable range, every curve
   reached from a prestable domain, with its auxiliary marks forgotten, by contraction steps, and
@@ -289,14 +293,32 @@ theorem nonempty_iso_of_reflTransGen_contractionStep [Finite N] [Finite R]
     rfl
   exact ⟨a ≫ f' ≫ Groupoid.inv b⟩
 
-/-- **Forgetting the auxiliary marks keeps a prestable domain**: the components and their gluing
-are unchanged, and the dual graph changes only in its markings. -/
-theorem forgetAuxiliary {R' : Type} [IsEmpty R'] (h : IsPrestableDomain g C) :
-    IsPrestableDomain g (C.forgetAuxiliary R') := by
+/-- **Changing the marks keeps a prestable domain**: the curve `C` with its marking replaced by
+any marking `m` of the same nodal curve, with any labels, is a prestable domain of the same genus,
+since the components and their gluing are unchanged and the arithmetic genus of the dual graph
+does not depend on the marks (`TauCeti.NodalGluing.arithmeticGenus_dualGraph_eq`). -/
+theorem replace_marking {N' R' : Type} (h : IsPrestableDomain g C) (m : Marking C.data (N' ⊕ R')) :
+    IsPrestableDomain g { C with marking := m } := by
   obtain ⟨_, _, _, _, _, _, _, _, _, hg⟩ := h
-  exact ⟨_, _, _, _, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, by
-    rw [AuxiliaryMarkedCurve.forgetAuxiliary_marking, dualGraph_reindex,
-      DualGraph.arithmeticGenus_reindex, hg]⟩
+  exact ⟨_, _, _, _, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, (arithmeticGenus_dualGraph_eq _ _ _).trans hg⟩
+
+/-- **Forgetting the auxiliary marks keeps a prestable domain**: the components and their gluing
+are unchanged, and only the marks change. -/
+theorem forgetAuxiliary {R' : Type} [IsEmpty R'] (h : IsPrestableDomain g C) :
+    IsPrestableDomain g (C.forgetAuxiliary R') :=
+  h.replace_marking _
+
+end IsPrestableDomain
+
+/-- A curve is a prestable domain of genus `g` exactly when it is one once its auxiliary marks are
+forgotten. -/
+theorem isPrestableDomain_forgetAuxiliary_iff {R' : Type} [IsEmpty R'] :
+    IsPrestableDomain g (C.forgetAuxiliary R') ↔ IsPrestableDomain g C :=
+  -- `C` is the curve `C.forgetAuxiliary R'` with its marking replaced by that of `C`, by the eta
+  -- rule for structures.
+  ⟨fun h ↦ h.replace_marking C.marking, .forgetAuxiliary⟩
+
+namespace IsPrestableDomain
 
 section Stabilize
 

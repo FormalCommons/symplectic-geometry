@@ -7,17 +7,15 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.Analysis.Calculus.Gradient.Basic
-import TauCeti.Analysis.MvPolynomial.Jacobian
+import TauCeti.Analysis.MvPolynomial.PolynomialSpace
 
 /-!
-# The gradient of a real polynomial function
+# The norm of the gradient of a real polynomial function
 
 For a real polynomial `P` in the variables `ι`, read as a function on `EuclideanSpace ℝ ι`, the
-gradient at `x` is the vector of the formal partial derivatives of `P` evaluated at `x`
-(`MvPolynomial.gradient_eval`), so its norm is the square root of the sum of their squares
-(`MvPolynomial.norm_gradient_eval`). This refines Tau Ceti's
-`MvPolynomial.fderiv_eval_euclidean_single`, which computes the derivative in each coordinate
-direction.
+norm of the gradient at `x` is the square root of the sum of the squares of the formal partial
+derivatives of `P` evaluated at `x` (`MvPolynomial.norm_gradient_eval`). It follows from Tau
+Ceti's `MvPolynomial.gradient_polynomialEvalₗ`, which expands the gradient in the standard basis.
 -/
 
 public section
@@ -26,25 +24,15 @@ namespace MvPolynomial
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The gradient of a real polynomial function on Euclidean space is the vector of its formal
-partial derivatives, evaluated at the point. -/
-@[simp]
-theorem gradient_eval (P : MvPolynomial ι ℝ) (x : EuclideanSpace ℝ ι) :
-    gradient (fun y : EuclideanSpace ℝ ι ↦ eval y P) x =
-      WithLp.toLp 2 (fun i ↦ eval x (pderiv i P)) := by
-  classical
-  ext i
-  trans fderiv ℝ (fun y : EuclideanSpace ℝ ι ↦ eval y P) x (EuclideanSpace.single i 1)
-  · rw [← toDual_gradient, InnerProductSpace.toDual_apply_apply, real_inner_comm,
-      EuclideanSpace.inner_single_left]
-    simp
-  · simp
-
 /-- The norm of the gradient of a real polynomial function on Euclidean space is the square root
 of the sum of the squares of its formal partial derivatives, evaluated at the point. -/
 theorem norm_gradient_eval (P : MvPolynomial ι ℝ) (x : EuclideanSpace ℝ ι) :
     ‖gradient (fun y : EuclideanSpace ℝ ι ↦ eval y P) x‖ = √(∑ i, eval x (pderiv i P) ^ 2) := by
-  simp [gradient_eval, EuclideanSpace.norm_eq]
+  classical
+  have h : (fun y : EuclideanSpace ℝ ι ↦ eval y P) = TauCeti.polynomialEvalₗ ι P := by
+    ext y; exact (TauCeti.polynomialEvalₗ_apply ι P y).symm
+  rw [h, gradient_polynomialEvalₗ, EuclideanSpace.norm_eq]
+  simp [Pi.single_apply]
 
 end MvPolynomial
 
