@@ -48,13 +48,16 @@ only within a set of parameters, such as a family over a closed simplex.
   `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt` asks for
   regularity at every point of `U × M`, which for an open `U` is the same. It follows from the
   above and `ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.tames_iff_forall_associatedBilinFormInChartAt_pos`: at a
+  point of the chart target, `ω` tames the structure exactly when Tau Ceti's
+  `TauCeti.SmoothTwoForm.associatedBilinFormInChartAt` is positive on nonzero vectors there. Its
+  proof passes through the tangent coordinates of the chart as the proof of Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_mem_nhds_forall_mul_norm_mvfderiv_sq_le` does.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.isOpen_inter_setOf_tames_inChartAt`: taming is an open
   condition. On an open set of pairs of a parameter and a chart coordinate where the structures
-  read in the chart are continuous, those at which `ω` tames the structure form an open set. The
-  proof reads taming as positivity of Tau Ceti's
-  `TauCeti.SmoothTwoForm.associatedBilinFormInChartAt`, as the proof of Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_mem_nhds_forall_mul_norm_mvfderiv_sq_le` does, and
-  positive definiteness is open (`TauCeti.isOpen_setOf_forall_bilinear_apply_self_pos`).
+  read in the chart are continuous, those at which `ω` tames the structure form an open set. It
+  follows from the above, since positive definiteness is open
+  (`TauCeti.isOpen_setOf_forall_bilinear_apply_self_pos`).
 -/
 
 public section
@@ -146,6 +149,28 @@ theorem IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffO
     (fun p hp ↦ ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry (hK p hp) hp.1)
     α
 
+/-- **Taming read in a chart.** At a point `y` of the chart target at `α`, the structure `J(z, x)`
+at `x = (extChartAt I α).symm y` is tamed by `ω_x` if and only if the form `ω(·, J ·)` read in the
+chart is positive at `(z, y)` on every nonzero vector. -/
+theorem IsNondegenerate.tames_iff_forall_associatedBilinFormInChartAt_pos
+    (hω : ω.IsNondegenerate) {P : Type*}
+    (J : P → (x : M) → AlmostComplexStructure (TangentSpace I x)) (z : P) {y : E}
+    (hy : y ∈ (extChartAt I α).target) :
+    (hω.symplecticFormAt ((extChartAt I α).symm y)).Tames (J z ((extChartAt I α).symm y)) ↔
+      ∀ a, a ≠ 0 → 0 < ω.associatedBilinFormInChartAt α J (z, y) a a := by
+  set T := trivializationAt E (TangentSpace I) α
+  have hx : (extChartAt I α).symm y ∈ T.baseSet :=
+    TangentBundle.extChartAt_symm_mem_trivializationAt_baseSet hy
+  simp only [ω.associatedBilinFormInChartAt_apply J z hy, ← hω.symplecticFormAt_apply]
+  -- The tangent coordinates of the chart at `x` are a linear isomorphism.
+  refine ⟨fun h a ha ↦ h _ fun h0 ↦ ha ?_, fun h v hv ↦ ?_⟩
+  · have h1 := congrArg (T.continuousLinearMapAt ℝ ((extChartAt I α).symm y)) h0
+    rwa [Bundle.Trivialization.continuousLinearMapAt_symmL _ hx, map_zero] at h1
+  · have := h (T.continuousLinearMapAt ℝ _ v) fun h0 ↦ hv ?_
+    · rwa [Bundle.Trivialization.symmL_continuousLinearMapAt _ hx] at this
+    · have h1 := congrArg (T.symmL ℝ ((extChartAt I α).symm y)) h0
+      rwa [Bundle.Trivialization.symmL_continuousLinearMapAt _ hx, map_zero] at h1
+
 /-- **Taming is open in a chart.** Let the structures `J(z, x)`, read in the chart at `α`, be
 continuous on an open set `S` of pairs `(z, y)` of a parameter and a point of the chart target.
 Then the pairs of `S` at which `J(z, x)` is tamed by `ω_x`, at the point
@@ -160,20 +185,8 @@ theorem IsNondegenerate.isOpen_inter_setOf_tames_inChartAt (hω : ω.IsNondegene
   convert (continuousOn_associatedBilinFormInChartAt (ω := ω) hSt hJ).isOpen_inter_preimage hS
     isOpen_setOf_forall_bilinear_apply_self_pos using 1
   ext ⟨z, y⟩
-  refine and_congr_right fun hp ↦ ?_
-  set T := trivializationAt E (TangentSpace I) α
-  have hx : (extChartAt I α).symm y ∈ T.baseSet :=
-    TangentBundle.extChartAt_symm_mem_trivializationAt_baseSet (hSt _ hp)
-  simp only [mem_ofPred_eq, mem_preimage, ω.associatedBilinFormInChartAt_apply J z (hSt _ hp),
-    ← hω.symplecticFormAt_apply]
-  -- The tangent coordinates of the chart at `x` are a linear isomorphism.
-  refine ⟨fun h a ha ↦ h _ fun h0 ↦ ha ?_, fun h v hv ↦ ?_⟩
-  · have h1 := congrArg (T.continuousLinearMapAt ℝ ((extChartAt I α).symm y)) h0
-    rwa [Bundle.Trivialization.continuousLinearMapAt_symmL _ hx, map_zero] at h1
-  · have := h (T.continuousLinearMapAt ℝ _ v) fun h0 ↦ hv ?_
-    · rwa [Bundle.Trivialization.symmL_continuousLinearMapAt _ hx] at this
-    · have h1 := congrArg (T.symmL ℝ ((extChartAt I α).symm y)) h0
-      rwa [Bundle.Trivialization.symmL_continuousLinearMapAt _ hx, map_zero] at h1
+  exact and_congr_right fun hp ↦
+    hω.tames_iff_forall_associatedBilinFormInChartAt_pos J z (hSt _ hp)
 
 end SmoothTwoForm
 
