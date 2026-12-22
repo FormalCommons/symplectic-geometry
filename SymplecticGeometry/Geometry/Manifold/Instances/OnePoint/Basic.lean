@@ -32,10 +32,10 @@ reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compare
 * `OnePoint.mvfderiv_coe_apply`: the derivative at a finite point of a map from the sphere to a
   normed space is the derivative of its restriction to `ℂ`, since the derivative of the inclusion
   is the identity (Tau Ceti's `OnePoint.hasMFDerivAt_coe`);
-* `TauCeti.contMDiff_of_onePoint_of_forall_smul_eq`: a `Cⁿ` map of the sphere, read after a
-  Möbius transformation `g • ·` on the plane, in its real coordinates, is `Cⁿ`. This is Tau
-  Ceti's `TauCeti.contMDiff_of_onePoint_of_forall_eq`, for the affine chart, composed with
-  `g • ·`;
+* `TauCeti.contMDiff_of_onePoint_of_exists_forall_eq_smul`: a `Cⁿ` map of the sphere, read in
+  the restriction to the plane of a Möbius transformation `g • ·`, in real coordinates, is
+  `Cⁿ`. This is Tau Ceti's `TauCeti.contMDiff_of_onePoint_of_forall_eq`, for the affine chart,
+  composed with `g • ·`;
 * `TauCeti.contMDiff_of_onePoint_of_forall_invChart_symm_eq`: the same in the chart at `∞`, which
   on the plane is the Möbius transformation `z ↦ 1 / z` (`OnePoint.invChart_symm_eq_smul`);
 * `OnePoint.contMDiff_equivProjectivization_real` and
@@ -229,17 +229,20 @@ end OnePoint
 
 namespace TauCeti
 
-/-- A `Cⁿ` map `v` of the Riemann sphere, read after a Möbius transformation `g • ·` on the plane
-and in the real coordinates `Complex.equivRealProdCLM` as a map `u` of `ℝ × ℝ`, is `Cⁿ`. This is
-Tau Ceti's `TauCeti.contMDiff_of_onePoint_of_forall_eq` for the map `v ∘ (g • ·)`. -/
-theorem contMDiff_of_onePoint_of_forall_smul_eq {E H M : Type*} [NormedAddCommGroup E]
+/-- A `Cⁿ` map `v` of the Riemann sphere, read in a map `c : ℂ → OnePoint ℂ` that is the
+restriction to the plane of a Möbius transformation `g • ·`, such as the affine chart or the chart
+`OnePoint.invChart.symm` at `∞`, and in the real coordinates `Complex.equivRealProdCLM`, is `Cⁿ`
+on `ℝ × ℝ`. This is Tau Ceti's `TauCeti.contMDiff_of_onePoint_of_forall_eq` for the map
+`v ∘ (g • ·)`. -/
+theorem contMDiff_of_onePoint_of_exists_forall_eq_smul {E H M : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
-    [ChartedSpace H M] {n : WithTop ℕ∞} {v : OnePoint ℂ → M} {u : ℝ × ℝ → M}
-    (hv : ContMDiff 𝓘(ℝ, ℂ) I n v) (g : GL (Fin 2) ℂ)
-    (huv : ∀ z : ℂ, v (g • (z : OnePoint ℂ)) = u (Complex.equivRealProdCLM z)) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I n u :=
-  contMDiff_of_onePoint_of_forall_eq (v := fun x ↦ v (g • x)) (hv.comp (contMDiff_const_smul g))
-    huv
+    [ChartedSpace H M] {n : WithTop ℕ∞} {v : OnePoint ℂ → M} (hv : ContMDiff 𝓘(ℝ, ℂ) I n v)
+    {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I n fun y ↦ v (c (Complex.equivRealProdCLM.symm y)) := by
+  obtain ⟨g, hg⟩ := hc
+  exact contMDiff_of_onePoint_of_forall_eq (v := fun x ↦ v (g • x))
+    (hv.comp (contMDiff_const_smul g))
+    fun z ↦ by simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
 
 /-- A `Cⁿ` map `v` of the Riemann sphere, read in the chart at `∞` and in the real coordinates
 `Complex.equivRealProdCLM` as a map `u` of `ℝ × ℝ`, is `Cⁿ`. This is Tau Ceti's
@@ -249,10 +252,11 @@ theorem contMDiff_of_onePoint_of_forall_invChart_symm_eq {E H M : Type*} [Normed
     [ChartedSpace H M] {n : WithTop ℕ∞} {v : OnePoint ℂ → M} {u : ℝ × ℝ → M}
     (hv : ContMDiff 𝓘(ℝ, ℂ) I n v)
     (huv : ∀ z : ℂ, v (OnePoint.invChart.symm z) = u (Complex.equivRealProdCLM z)) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I n u :=
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I n u := by
+  obtain rfl : u = fun y ↦ v (OnePoint.invChart.symm (Complex.equivRealProdCLM.symm y)) :=
+    funext fun y ↦ by rw [huv, ContinuousLinearEquiv.apply_symm_apply]
   -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
-  contMDiff_of_onePoint_of_forall_smul_eq hv _
-    fun z ↦ by rw [← OnePoint.invChart_symm_eq_smul, huv]
+  exact contMDiff_of_onePoint_of_exists_forall_eq_smul hv ⟨_, OnePoint.invChart_symm_eq_smul⟩
 
 end TauCeti
 
