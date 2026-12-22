@@ -315,8 +315,7 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
   rw [← relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ k hE
       ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq hI) _ U x hx,
     ← orientationSheafRelativeConeIso_inv k hE hI, ← NatTrans.comp_app_assoc,
-    ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id,
-    ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app, Category.id_comp]
+    ObjectProperty.isoHom_inv_id_hom, NatTrans.id_app, Category.id_comp]
 
 /-- Along an equality of tame boundary subsets `N₁ = N₂`, the identification of the cohomology
 sheaves of the relative cone commutes with their germs at a point `p ∉ N₁`, read in
@@ -485,7 +484,19 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm U
     ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
     (hσU (IsCollar.apply_half_mem_collarSegment c z))
-  exact (reassoc_of% hG) _
+  -- `hG` ends its left side in the `eqToHom` that reads the compact set `{p}` as the set `{p}`,
+  -- and the collar lemmas above go from the compact set straight to the connecting morphism of
+  -- `collarSegmentTriple c z`. The two sets agree by definition (the singleton of `Compacts` is
+  -- built from the set `{p}`, and `Compacts.coeOrderHom` is the coercion), so that `eqToHom`
+  -- before the connecting morphism is the identity: the one step that uses this identification
+  have hδ : eqToHom (by rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton] :
+        localHomology (ModuleCat.of k k)
+            (Compacts.coeOrderHom (TopCat.of M) {c (z, CollarModel.half)}) (n + 1) =
+          localHomology (ModuleCat.of k k) ({c (z, CollarModel.half)} : Set M) (n + 1)) ≫
+        (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n =
+      (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n :=
+    Category.id_comp _
+  rw [← hδ, reassoc_of% hG]
 
 omit [T2Space M] [FiniteDimensional ℝ E] in
 /-- **A local collar of the boundary inside a neighbourhood.** For a boundary point `z` of `M`

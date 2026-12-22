@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 
 /-!
 # The cohomology sheaf of the relative cone on the interior of a manifold
@@ -308,16 +309,27 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_loca
     (relativeConeHomologyZeroKPresheafPullbackIso_hom_app_comp_localHomologyMap S hNI hN {x}) =≫
     localHomologyRestriction S hx (n + 1))).trans ?_
   refine (Category.assoc _ _ _).trans ?_
+  -- the last `eqToHom` on the right is the restriction from the compact set `{x.val}` to the set
+  -- `{x.val}`, and the restriction on the left factors through the compact set `{x.val}`
+  have hc : ({x.val} : Set M) = Compacts.coeOrderHom (TopCat.of M) {x.val} := by
+    rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton]
+  have hc' : (Compacts.coeOrderHom (TopCat.of M) {x.val} : Set M) ⊆
+      Subtype.val '' (({x} : Compacts (TopCat.of (I.interiorOpens M))) :
+        Set (I.interiorOpens M)) := by
+    rw [← hc]; exact hx
+  rw [← localHomologyRestriction_eq_eqToHom S hc, ← localHomologyRestriction_comp S hc.subset hc']
   -- `erw`, for the same reason
-  erw [← relativeConeHomologyZeroIsoOfDisjoint_hom_naturality S n
+  erw [← reassoc_of% relativeConeHomologyZeroIsoOfDisjoint_hom_naturality S n
     (Compacts.map_singleton continuous_subtypeVal x).ge
     (disjoint_map_subtypeVal_interiorOpens hNI {x})]
   rw [Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj S hN)]
   simp only [Functor.comp_map, homologyFunctor_map, eqToHom_trans_assoc, Category.assoc]
-  -- the remaining `eqToHom`s on the right are identities by definition: the first one's ends
-  -- differ only by `TopCat.of M` against `M`, the space of the K-sheaf against that of the
-  -- cone, and the last one's by `{x.val}` as a compact set against `{x.val}` as a set
-  exact (Category.id_comp _).symm
+  -- the remaining `eqToHom` on the right goes from the value of the K-sheaf to that of the cone,
+  -- whose ends differ only by `TopCat.of M` against `M`
+  rw [eqToHom_refl, Category.id_comp]
+  -- the two sides now agree term by term; they differ only in the source of the composite, the
+  -- value of the pulled-back K-presheaf against that of the cone, as in the term steps above
+  rfl
 
 end Interior
 
