@@ -303,6 +303,7 @@ theorem localHomologyMap_sndSliceProductChartMap (x : C) (hxT : (x : T) ∈ I.in
     ((localHomologyMap_comp _ _ _ _ _ _).symm.trans key.symm)
   exact (h.sndSliceProductChartMap_apply x p).trans
     (he₂.coe_productChartInterior_apply ⟨_, hUj p p.property⟩).symm
+
 end LocalHomology
 
 end IsNormalCoordinate
