@@ -26,12 +26,12 @@ isomorphism of sheaves of `k`-modules on `C°`
 
 `Hom_k(L, i°^* G) ≅ G_C`
 
-(`SymplecticGeometry.IsNormalCoordinate.twistedSliceIso`), with `TopCat.Sheaf.glueIso`. The
-sets `V_e` of these charts cover `C°`
+(`SymplecticGeometry.IsNormalCoordinate.twistedSliceIso`), with `TopCat.Sheaf.glueIsoOfStalkMap`.
+The sets `V_e` of these charts cover `C°`
 (`SymplecticGeometry.IsNormalCoordinate.isOpenCover_interiorSliceSource`). The local
-isomorphisms agree on the overlaps, by
-`TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq`: at a point `y` of `C°`, the stalk
-map of the local isomorphism of a chart `e` is the stalk isomorphism
+isomorphisms of all charts whose sets contain a point `y` of `C°` have the same stalk map at
+`y`, and the gluing takes that map at `y`: the stalk map at `y` of the local isomorphism of a
+chart `e` is the stalk isomorphism
 `SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y` with
 the invertible factor `L` cancelled (in `SymplecticGeometry.IsNormalSliceChart`,
 `orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk`), and that stalk isomorphism does
@@ -86,8 +86,9 @@ and `G_C` for the sheaves of the orientation K-sheaves of `T°` and `C°`, `i° 
 inclusion and `L = k ⊗ o_F`. Then `Hom_k(L, i°^* G)` is isomorphic to `G_C`, as sheaves of
 `k`-modules on `C°`.
 
-It is glued (`TopCat.Sheaf.glueIso`) from the isomorphisms `IsNormalSliceChart.twistedSliceIso`
-over the sets `V_e` of the normal slice charts `IsNormalCoordinate.chart` at the points of `C°`.
+It is glued (`TopCat.Sheaf.glueIsoOfStalkMap`) from the isomorphisms
+`IsNormalSliceChart.twistedSliceIso` over the sets `V_e` of the normal slice charts
+`IsNormalCoordinate.chart` at the points of `C°`.
 Its stalk maps are described by
 `IsNormalCoordinate.orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk`. -/
 def twistedSliceIso :
@@ -103,25 +104,35 @@ def twistedSliceIso :
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  TopCat.Sheaf.glueIso (h.isOpenCover_interiorSliceSource)
+  TopCat.Sheaf.glueIsoOfStalkMap (h.isOpenCover_interiorSliceSource)
     (fun y : I'.interior C ↦ haveI : Nonempty C := ⟨y⟩
       (h.isNormalSliceChart_chart (y : C)).twistedSliceIso h k)
-    (TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq fun y₁ y₂ x hx₁ hx₂ ↦
-      haveI : Nonempty C := ⟨y₁⟩
+    (fun y ↦ haveI : Nonempty C := ⟨y⟩
+      Opens.sheafRestrictStalkMap (X := TopCat.of (I'.interior C))
+        (h.interiorSliceSource (h.chart (y : C)))
+        ((h.isNormalSliceChart_chart (y : C)).twistedSliceIso h k).hom
+        ⟨y, (h.mem_interiorSliceSource_iff y).2 (h.mem_chart_source (y : C))⟩)
+    (fun y₁ x hx₁ ↦ haveI : Nonempty C := ⟨y₁⟩
       (h.isNormalSliceChart_chart (y₁ : C)).sheafRestrictStalkMap_twistedSliceIso_eq h k
-        (h.isNormalSliceChart_chart (y₂ : C)) x hx₁ hx₂)
+        (h.isNormalSliceChart_chart (x : C)) x hx₁
+        ((h.mem_interiorSliceSource_iff x).2 (h.mem_chart_source (x : C))))
 
 theorem twistedSliceIso_def :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-    h.twistedSliceIso k = TopCat.Sheaf.glueIso (h.isOpenCover_interiorSliceSource)
+    h.twistedSliceIso k = TopCat.Sheaf.glueIsoOfStalkMap (h.isOpenCover_interiorSliceSource)
       (fun y : I'.interior C ↦ haveI : Nonempty C := ⟨y⟩
         (h.isNormalSliceChart_chart (y : C)).twistedSliceIso h k)
-      (TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq fun y₁ y₂ x hx₁ hx₂ ↦
-        haveI : Nonempty C := ⟨y₁⟩
+      (fun y ↦ haveI : Nonempty C := ⟨y⟩
+        Opens.sheafRestrictStalkMap (X := TopCat.of (I'.interior C))
+          (h.interiorSliceSource (h.chart (y : C)))
+          ((h.isNormalSliceChart_chart (y : C)).twistedSliceIso h k).hom
+          ⟨y, (h.mem_interiorSliceSource_iff y).2 (h.mem_chart_source (y : C))⟩)
+      (fun y₁ x hx₁ ↦ haveI : Nonempty C := ⟨y₁⟩
         (h.isNormalSliceChart_chart (y₁ : C)).sheafRestrictStalkMap_twistedSliceIso_eq h k
-          (h.isNormalSliceChart_chart (y₂ : C)) x hx₁ hx₂) :=
+          (h.isNormalSliceChart_chart (x : C)) x hx₁
+          ((h.mem_interiorSliceSource_iff x).2 (h.mem_chart_source (x : C)))) :=
   (rfl)
 
 /-- **The stalks of the twisted slice isomorphism over `C°`.** Let `y` be a point of `C°`. Read
@@ -169,8 +180,8 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk
   have : Nonempty C := ⟨y⟩
   have hy : y ∈ h.interiorSliceSource (h.chart (y : C)) :=
     (h.mem_interiorSliceSource_iff y).2 (h.mem_chart_source (y : C))
-  rw [twistedSliceIso_def, TopCat.Sheaf.glueIso_hom,
-    TopCat.Sheaf.stalkFunctor_map_glueHom _ _ y hy,
+  rw [twistedSliceIso_def, TopCat.Sheaf.glueIsoOfStalkMap_hom,
+    TopCat.Sheaf.stalkFunctor_map_glueHomOfStalkMap,
     h.orientationSheafStalkEquiv_eq k (h.isNormalSliceChart_chart (y : C)) (y : C)
       (h.mem_chart_source (y : C))]
   exact (h.isNormalSliceChart_chart (y : C))
