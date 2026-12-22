@@ -26,6 +26,10 @@ The special points are indexed by the branches of the nodes and the labels
 (`TauCeti.NodalGluing.Marking.specialPoint`): distinct indices name distinct points
 (`TauCeti.NodalGluing.Marking.specialPoint_injective`), and the special points of a component are
 those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`).
+When every component has the same type, each component carries as special points the positions
+of the indices that lie on it (`TauCeti.NodalGluing.Marking.specialPoints_eq_image`), and two
+indices on one component at the same position are equal
+(`TauCeti.NodalGluing.Marking.eq_of_specialPoint_snd_eq`).
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
@@ -335,6 +339,28 @@ theorem specialPoint_snd_mem_specialPoints (m : Marking d L) (p : Flag × Bool �
     (m.specialPoint p).2 ∈ m.specialPoints (m.specialPoint p).1 := by
   rw [specialPoints_eq_preimage_range]
   exact ⟨p, rfl⟩
+
+section ConstantFamily
+
+variable {Y : Type*} {d : FlagPairData ι Flag fun _ ↦ Y}
+
+/-- When all components have the same type, two indices of special points on the same component
+that name the same point are equal. -/
+theorem eq_of_specialPoint_snd_eq (m : Marking d L) {p q : Flag × Bool ⊕ L}
+    (h₁ : (m.specialPoint p).1 = (m.specialPoint q).1)
+    (h₂ : (m.specialPoint p).2 = (m.specialPoint q).2) : p = q :=
+  m.specialPoint_injective (Sigma.ext h₁ (heq_of_eq h₂))
+
+/-- When all components have the same type, each component carries as special points the
+positions of the indices lying on it. -/
+theorem specialPoints_eq_image (m : Marking d L) (v : ι) :
+    m.specialPoints v = (fun p ↦ (m.specialPoint p).2) '' {p | (m.specialPoint p).1 = v} := by
+  ext z
+  rw [specialPoints_eq_preimage_range]
+  refine ⟨fun ⟨p, hp⟩ ↦ ⟨p, congrArg Sigma.fst hp, by simp [hp]⟩, fun ⟨p, hp, hz⟩ ↦ ⟨p, ?_⟩⟩
+  exact Sigma.ext hp (heq_of_eq hz)
+
+end ConstantFamily
 
 /-- Relabelling the marks along an embedding of labels does not change the special points of a
 component `i` on which no forgotten mark lies: every label outside the range of `e` has its mark
