@@ -132,6 +132,7 @@ theorem restrict_refl (S : Set ι) :
   ext fun x ↦ by rw [restrict_apply_eq_iff, refl_apply, refl_apply]
 
 /-- **The restriction of an inverse is the inverse of the restriction.** -/
+@[simp]
 theorem restrict_symm :
     e.symm.restrict S' S (fun j ↦ by
         rw [hS, vertexEquiv_symm, Equiv.apply_symm_apply]) =
