@@ -131,6 +131,15 @@ base under its group onto the stable curves of genus zero with `2 + r` marks. -/
 theorem bijective_classifyQuotient : Function.Bijective α.chart.classifyQuotient :=
   α.chart.bijective_classifyQuotient_iff.mpr α.surjective_classify
 
+/-- **The perturbation is equivariant**, as relative forms: for `γ` in the group of the chart,
+the perturbation of `α.ρ (α.permEquiv γ) e` is `γ` acting on the perturbation of `e`. -/
+theorem coe_perturbation_ρ_permEquiv (γ : α.chart.Γ) (e : α.E) :
+    (α.perturbation (α.ρ (α.permEquiv γ) e)).val = γ • (α.perturbation e).val := by
+  have h := α.isIntertwiningMap_perturbation.isIntertwining γ e
+  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    Representation.ofDistribMulAction_apply_apply] at h
+  rw [h, CurveChart.coe_smul_perturbationForms]
+
 /-- **The pullback of the perturbation is invariant under the group of the chart**: for `γ` in
 the group of the chart, the pullback of the perturbation of `α.ρ (α.permEquiv γ) e` along `φ`
 followed by the isomorphism `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over
@@ -145,10 +154,7 @@ theorem pullback_perturbation_trans_fibreIso {ι Flag : Type*} {X : ι → Type*
     α.chart.pullback (α.perturbation (α.ρ (α.permEquiv γ) e)).val
         (φ.trans (α.chart.fibreIso γ b)) u z =
       α.chart.pullback (α.perturbation e).val φ u z := by
-  have h := α.isIntertwiningMap_perturbation.isIntertwining γ e
-  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    Representation.ofDistribMulAction_apply_apply] at h
-  rw [h, CurveChart.coe_smul_perturbationForms]
+  rw [coe_perturbation_ρ_permEquiv]
   exact α.chart.pullback_trans_fibreIso γ _ φ u z
 
 /-- **The essential boundary of a datum**: that of its divisor (`Floer.essBoundary`), the points
