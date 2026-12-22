@@ -10,7 +10,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
-import TauCeti.Topology.Constructions.Pi
 
 /-!
 # The cross-ratio chart determines the normalized coordinates on the components
@@ -21,7 +20,8 @@ determines, for every component `v` of `C`, the normalized coordinates of a poin
 `Moduli L` with respect to the triple `l.triple v`
 (`TreeCurve.exists_mem_nhds_normalizedCoords_eq_of_crossRatioChart_eq`). Together with
 `TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq` this gives the injectivity of the
-chart near `C.toModuli hC`, as in McDuff–Salamon [McDuffSalamon2012], Appendix D.
+chart near `C.toModuli hC` (`TreeCurve.exists_mem_nhds_injOn_crossRatioChart`), as in
+McDuff–Salamon [McDuffSalamon2012], Appendix D.
 
 The proof shows, label by label, that near `C.toModuli hC` the normalized coordinate of a label
 `j` on `v` agrees with a function of the chart.
@@ -52,6 +52,8 @@ same point as `j`: on `u` the mark of `j` projects to a point that fewer labels 
   on a neighbourhood of the class of a stable tree, two points with the same value of the
   cross-ratio chart have the same normalized coordinates with respect to the triples of the
   chart labels.
+* `TreeCurve.exists_mem_nhds_injOn_crossRatioChart`: the cross-ratio chart is injective on a
+  neighbourhood of the class of a stable tree.
 
 ## References
 
@@ -122,18 +124,6 @@ private theorem isChartFun_apply_coordQuad (x : (C.chartLabels hC).CoordIndex) :
   rw [crossRatioChart_coordIndexEquiv]
   exact (OnePoint.coe_affineChart_of_ne_infty ((mem_crossRatioChartSource_iff hC).1 hw x)).symm
 
-/-- Near the class of `C`, the normalized coordinates of three labels with respect to a triple
-stay distinct where they are distinct at `C`. -/
-private theorem eventually_injective_normalizedCoords {t s : Fin 3 ↪ L}
-    (h : Injective fun k ↦ normalizedCoords C.crossRatios t (s k)) :
-    ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC),
-      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
-  rw [← coe_toModuli C hC] at h
-  have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-      normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
-    fun_prop
-  exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
-
 /-- **Change of the normalizing triple, as functions of the chart.** If the marks of two
 triples `t` and `s` project onto a component `v` at pairwise distinct points, the coordinates
 of `s` with respect to `t` are functions of the chart, and so is the coordinate of `i` with
@@ -143,8 +133,7 @@ private theorem isChartFun_normalizedCoords_of_isChartFun {v : C.V} {t s : Fin 3
     (hst : ∀ k, IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k))
     {i : L} (hi : IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i) :
     IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) s i := by
-  have hinj := eventually_injective_normalizedCoords hC
-    ((injective_pointToward_iff_injective_normalizedCoords ht _).1 hs)
+  have hinj := eventually_injective_normalizedCoords hC ht hs
   refine (IsChartFun.crossRatio hC (hst 0) (hst 1) (hst 2) hi).congr hC ?_
   filter_upwards [hinj] with w hw
   exact (normalizedCoords_eq_crossRatio_normalizedCoords w.property hw i).symm
@@ -158,11 +147,8 @@ private theorem isChartFun_normalizedCoords_triple_of_rep {v : C.V} {j : L}
     IsChartFun hC fun w ↦
       normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).triple v) j := by
   set l := C.chartLabels hC
-  have h := C.pointToward_mem_specialPoints v j
-  rw [Marking.specialPoints_eq_image] at h
-  obtain ⟨p, hpv, hpx⟩ := h
-  beta_reduce at hpx
-  rw [mem_ofPred_eq] at hpv
+  obtain ⟨p, hpv, hpx⟩ :=
+    C.marking.mem_specialPoints_iff_exists_specialPoint.1 (C.pointToward_mem_specialPoints v j)
   subst hpv
   by_cases hT : l.IsTriplePoint p
   · obtain ⟨k, hk⟩ := (l.isTriplePoint_def p).1 hT
@@ -347,11 +333,8 @@ private theorem isChartFun_normalizedCoords_triple (v : C.V) (j : L) :
       · exact ⟨d, by simp [hdv, hjv], by simpa [← hc] using hcdu.symm⟩
       · exact ⟨c, by simp [hcv, hjv], by simpa using hc⟩
   -- The point that the mark of `j` projects to on `v` is named by a branch.
-  have h := C.pointToward_mem_specialPoints v j
-  rw [Marking.specialPoints_eq_image] at h
-  obtain ⟨p, hpv, hpx⟩ := h
-  beta_reduce at hpx
-  rw [mem_ofPred_eq] at hpv
+  obtain ⟨p, hpv, hpx⟩ :=
+    C.marking.mem_specialPoints_iff_exists_specialPoint.1 (C.pointToward_mem_specialPoints v j)
   rcases p with ⟨f, _ | _⟩ | i
   · -- The first end of the node `f`.
     simp only [Marking.specialPoint_inl, flagPoint_false, fstPoint_def] at hpv hpx
@@ -430,6 +413,17 @@ theorem exists_mem_nhds_normalizedCoords_eq_of_crossRatioChart_eq :
   choose F hF using fun x : C.V × L ↦ isChartFun_normalizedCoords_triple hC x.1 x.2
   refine ⟨_, eventually_all.2 hF, fun w hw w' hw' h v ↦ funext fun j ↦ ?_⟩
   exact ((hw (v, j)).trans (by rw [h])).trans (hw' (v, j)).symm
+
+/-- **The cross-ratio chart is injective near a stable tree.** The cross-ratio chart
+`C.crossRatioChart hC` at a stable tree `C` is injective on some neighbourhood of the class
+`C.toModuli hC` in `Moduli L`. -/
+theorem exists_mem_nhds_injOn_crossRatioChart :
+    ∃ U ∈ 𝓝 (C.toModuli hC), InjOn (C.crossRatioChart hC) U := by
+  obtain ⟨U, hU, hUeq⟩ := exists_mem_nhds_normalizedCoords_eq_of_crossRatioChart_eq hC
+  obtain ⟨V, hV, hVeq⟩ := exists_mem_nhds_eq_of_forall_normalizedCoords_eq hC
+    (C.chartLabels hC).injective_pointToward_triple
+  exact ⟨U ∩ V, inter_mem hU hV, fun w hw w' hw' h ↦
+    hVeq w hw.2 w' hw'.2 (hUeq w hw.1 w' hw'.1 h)⟩
 
 end TreeCurve
 

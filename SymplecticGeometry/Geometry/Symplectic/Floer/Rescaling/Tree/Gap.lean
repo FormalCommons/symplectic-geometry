@@ -34,8 +34,9 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
 * `exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball`: the same at a bubbling
   point of the solutions themselves.
 * `exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`: for every
-  `η ∈ (0, η₁]`, one subsequence of solutions of a family carries bubble trees at all the points
-  of a finite set of bubbling points, with the one mass gap `η` for all of them.
+  `η ∈ (0, η₁]`, every subsequence of solutions of a family has a further subsequence that carries
+  bubble trees at all the points of a finite set of bubbling points, with the one mass gap `η`
+  for all of them.
 
 ## Proof
 
@@ -50,7 +51,8 @@ and the masses `m' z` of the level satisfy `δ ≤ m' z ≤ a`, hence `η ≤ m'
 The induction on `⌈m / η⌉` then goes through as in Tau Ceti, with the root of each child an
 `IsConvergentRoot` for `z₀` again (`TauCeti.SmoothTwoForm.IsBubbleLevel.isConvergentRoot`).
 For finitely many bubbling points, the thresholds of the discs about the points are chosen first,
-before any gap or subsequence, and the common threshold is the least of them and `1`.
+before any gap or subsequence, and the common threshold is the least of them and `1`; the
+extraction for a gap may then start from any subsequence.
 
 ## References
 
@@ -204,10 +206,11 @@ data.** Let the data satisfy `IsUniformFloerData` on `W` over `C × D` for every
 `D` of the open set `U`, with constants `c` and `B` that may depend on `D`, and let the
 solutions be as in
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_strictMono_forall_mem_exists_isBubbleTree_parametric`.
-Then there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `φ` along
-which every point `z` of the finite set `Z` of bubbling points carries a bubble tree of mass `m z`
-with mass gap `η`, for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z` and the energies of the data
-at the parameters `p_{φ n}`.
+Then there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` and every subsequence `ψ` there
+is one further subsequence `ψ ∘ φ` along which every point `z` of the finite set `Z` of bubbling
+points carries a bubble tree of mass `m z` with mass gap `η`, for the structure `J₀ = J_{p₀}(z, ·)`
+frozen at `z` and the energies of the data at the parameters `p_{ψ (φ n)}`. The threshold `η₁`
+does not depend on `ψ`, so it serves every subsequence of the solutions.
 
 Tau Ceti's theorem gives each point a gap of its own. Here a single gap serves every point of
 `Z`, and it may be any `η` with `0 < η ≤ η₁`. -/
@@ -228,10 +231,11 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_pa
       ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop
       (𝓝 (m z + ∫ y in ball z r \ {z}, f y)))
     (hm₀ : ∀ z ∈ Z, 0 < m z) :
-    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ z ∈ Z,
+    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∀ ψ : ℕ → ℕ, StrictMono ψ →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ z ∈ Z,
       ∃ J₀ : SmoothAlmostComplexStructure I M, (∀ x v, J p₀ z x v = J₀ x v) ∧
-        IsBubbleTree ω (fun n ↦ Ks (p (φ n))) (fun n ↦ Kt (p (φ n))) J₀ e η (u ∘ φ) (fun _ ↦ 0)
-          (fun _ ↦ 1) z (m z) := by
+        IsBubbleTree ω (fun n ↦ Ks (p ((ψ ∘ φ) n))) (fun n ↦ Kt (p ((ψ ∘ φ) n))) J₀ e η
+          (u ∘ (ψ ∘ φ)) (fun _ ↦ 0) (fun _ ↦ 1) z (m z) := by
   -- At each bubbling point, a threshold below which every gap is that of a tree along a further
   -- subsequence of any subsequence.
   have hpt (z : ℝ × ℝ) : ∃ η₁ > 0, z ∈ Z → ∃ J₀ : SmoothAlmostComplexStructure I M,
@@ -270,19 +274,19 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_pa
   choose η₁ hη₁ hT using hpt
   -- The common threshold: the least of `1` and the thresholds of the points of `Z`.
   refine ⟨Z.fold min 1 η₁, (Finset.lt_fold_min _).2 ⟨one_pos, fun z _ ↦ hη₁ z⟩,
-    fun η hη hηle ↦ ?_⟩
+    fun η hη hηle ψ hψ ↦ ?_⟩
   have hηZ (z : ℝ × ℝ) (hz : z ∈ Z) : η ≤ η₁ z := ((Finset.le_fold_min _).1 hηle).2 z hz
-  obtain ⟨φ, hφ, hφT⟩ := extraction_forall_mem_finset (s := Z)
-    (P := fun z ψ ↦ ∃ J₀ : SmoothAlmostComplexStructure I M, (∀ x v, J p₀ z x v = J₀ x v) ∧
-      IsBubbleTree ω (fun n ↦ Ks (p (ψ n))) (fun n ↦ Kt (p (ψ n))) J₀ e η (u ∘ ψ) (fun _ ↦ 0)
-        (fun _ ↦ 1) z (m z))
-    (fun z hz ψ hψ ↦ by
+  -- One further subsequence `φ` of the given `ψ` serves all the points of `Z`.
+  exact extraction_forall_mem_finset (s := Z)
+    (P := fun z χ ↦ ∃ J₀ : SmoothAlmostComplexStructure I M, (∀ x v, J p₀ z x v = J₀ x v) ∧
+      IsBubbleTree ω (fun n ↦ Ks (p ((ψ ∘ χ) n))) (fun n ↦ Kt (p ((ψ ∘ χ) n))) J₀ e η
+        (u ∘ (ψ ∘ χ)) (fun _ ↦ 0) (fun _ ↦ 1) z (m z))
+    (fun z hz χ hχ ↦ by
       obtain ⟨J₀, hJ₀z, htree⟩ := hT z hz
-      obtain ⟨ψ', hψ', hT'⟩ := htree hη (hηZ z hz) ψ hψ
-      exact ⟨ψ', hψ', J₀, hJ₀z, hT'⟩)
+      obtain ⟨χ', hχ', hT'⟩ := htree hη (hηZ z hz) (ψ ∘ χ) (hψ.comp hχ)
+      exact ⟨χ', hχ', J₀, hJ₀z, hT'⟩)
     -- Bubble trees pass to subsequences.
-    fun z _ ψ ψ' hψ' ⟨J₀, hJ₀z, hT'⟩ ↦ ⟨J₀, hJ₀z, hT'.comp_strictMono hψ'⟩
-  exact ⟨φ, hφ, hφT⟩
+    fun z _ χ χ' hχ' ⟨J₀, hJ₀z, hT'⟩ ↦ ⟨J₀, hJ₀z, hT'.comp_strictMono hχ'⟩
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 
