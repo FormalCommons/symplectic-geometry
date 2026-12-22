@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.Side
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Sides
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
@@ -137,11 +138,9 @@ theorem IsSubdivision.exists_insert_mem_faces_sSameSide [DecidableEq E] (h : L.I
       convexHull ℝ (insert a τ : Set E) ⊆ convexHull ℝ (σ : Set E) ∧
       (affineSpan ℝ (τ : Set E)).SSameSide c a := by
   -- Points of the open segment from the centroid `x` of `τ` to `c` close to `x` give the face.
-  have := (L.nonempty_of_mem_faces hτ).coe_sort
-  set x := Finset.univ.centroid ℝ ((↑) : τ → E)
-  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) := by
-    have h0 := (L.indep hτ).centroid_mem_intrinsicInterior_convexHull
-    rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h0
+  set x := τ.centroid ℝ id
+  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) :=
+    L.centroid_mem_intrinsicInterior_convexHull hτ
   have hxH : x ∈ affineSpan ℝ (τ : Set E) :=
     convexHull_subset_affineSpan _ (intrinsicInterior_subset hx)
   have hev := (AffineMap.tendsto_lineMap_zero (R := ℝ) x c).eventually
@@ -242,11 +241,9 @@ theorem IsSubdivision.encard_setOf_convexHull_subset_eq_two (h : L.IsSubdivision
     exact ⟨ht, hτt, by rw [htk, hτσ],
       (subset_convexHull ℝ _).trans (htσ.trans (convexHull_subset_affineSpan _))⟩
   -- The centroid `x` of `τ` lies in the open simplex of `σ`.
-  have := hτne.coe_sort
-  set x := Finset.univ.centroid ℝ ((↑) : τ → E)
-  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) := by
-    have h0 := (L.indep hτ).centroid_mem_intrinsicInterior_convexHull
-    rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h0
+  set x := τ.centroid ℝ id
+  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) :=
+    L.centroid_mem_intrinsicInterior_convexHull hτ
   have hxσ : x ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) :=
     Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase (K.indep hσ.prop) hτσ' hx
       fun v hv => hρ _ (Finset.erase_subset v σ) (by rw [Finset.card_erase_of_mem hv]; omega)
