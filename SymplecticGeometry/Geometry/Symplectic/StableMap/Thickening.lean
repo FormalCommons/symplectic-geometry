@@ -317,6 +317,16 @@ theorem chartPoint_eq_chartPoint_iff (x : ThickenedMap Jfam β A) (α : A)
     Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
     Iso.gluedRel_apply_iff]
 
+/-- The point that a thickened map assigns to `z` in the chart of a datum lies in the smooth locus
+of the family of the chart exactly when `z` is not a flag point of the curve: `φ α` and the
+homeomorphism of the glued curve with the fibre both match the nodes. -/
+theorem chartPoint_mem_smoothLocus_iff (x : ThickenedMap Jfam β A) (α : A)
+    (z : Σ i, x.curve.X i) :
+    x.chartPoint α z ∈ α.val.chart.family.smoothLocus ↔ z ∉ flagPointSet x.curve.data := by
+  rw [← Set.notMem_compl_iff, ← NodalCurveFamily.nodes_def, chartPoint_def,
+    α.val.chart.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet,
+    AuxiliaryIso.apply_mem_flagPointSet_iff]
+
 /-- An isomorphism `e` of the marked curves of thickened maps `x` and `y` with `y.u ∘ e = x.u`
 acts, at each datum `α`, as an element `δ` of the group of `α` on the charts: `δ` sends `x.b α`
 to `y.b α`, and the point that `y` assigns to `e w` in the chart of `α` is the image under `δ` of
