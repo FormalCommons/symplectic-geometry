@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
+public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
@@ -44,6 +45,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
   tree is listed once.
 * `BubbleTreeLevels.exists_parent`, `BubbleTreeLevels.exists_child`: the parent of each level
   other than the root, and the child at each bubbling point.
+* `BubbleTreeLevels.isAncestor_root`: the root is an ancestor of every level, in the sense of
+  Tau Ceti's `TauCeti.IsAncestor` for the parent map.
 * `BubbleTreeLevels.IsBalanced`: the masses of the bubbling points of each level of such a family
   lie between `η` and the mass of the level minus `η`, and the mass of each level is the area of
   its map plus the masses of its bubbling points.
@@ -379,6 +382,19 @@ theorem exists_child (j : L.ι) (z : ℝ × ℝ) (hz : z ∈ L.Z j) : ∃ i ≠ 
   refine ⟨i, fun h ↦ ?_, rfl, L.s_eq_of_parent_eq_some hi, L.ε_eq_of_parent_eq_some hi,
     L.mass_eq_of_parent_eq_some hi⟩
   simp [h, parent_root] at hi
+
+/-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
+steps from a level to its parent. -/
+theorem isAncestor_root (i : L.ι) : IsAncestor L.parent L.root i := by
+  -- The strict ancestor relation is transitive, and irreflexive since `wellFounded_parent` rules
+  -- out cycles, so it is well founded on the finite type of levels.
+  have : Std.Irrefl (Relation.TransGen fun j i ↦ L.parent i = Option.some j) :=
+    ⟨fun a h ↦ L.wellFounded_parent.transGen.irrefl.irrefl a (Relation.transGen_swap.1 h)⟩
+  refine (Finite.wellFounded_of_trans_of_irrefl
+    (Relation.TransGen fun j i ↦ L.parent i = Option.some j)).induction i fun i ih ↦ ?_
+  obtain h | ⟨j, hj⟩ := Option.eq_none_or_eq_some (L.parent i)
+  · rw [(L.parent_eq_none_iff i).1 h]
+  · exact (ih j (.single hj)).tail hj
 
 end BubbleTreeLevels
 
