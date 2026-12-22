@@ -712,7 +712,7 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    That is, the disc `Γ'` of the slice of the point to which the transition
    carries the exit of the chain. The disc family of the new chains is
    `Function.update Γ (k + 1) (D.succDisc μ Γ' pr)`; a lemma
-   `paramChains_update_of_le`, like `paramChains_update_ρ₀`, says that its
+   `paramChains_update_of_le`, like `paramChains_updateBox`, says that its
    chains through the first `j ≤ k + 1` boxes are those of `Γ`.
    - *The tie* (`succDisc_eq`): on a chain `P (τ, y, ν (τ k) (m (τ, y)) s u)`
      with `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`, the transition clause of `ν` carries
@@ -906,12 +906,10 @@ final theorem does not use them.
    orbit inside that radius.
 
    How the data change from box to box: the step at box `j + 1` updates
-   `ρ₀ (j + 1)`, `r (j + 1)` and `T (j + 1)` of `D` (the definition of
-   #22682 for the entrance radius, and ones like it for the radius and the
-   time, if they are on `main`; the structure update otherwise) and `Γ` at
-   `j + 1` by `succDisc`; the boxes `i > j + 1` are not touched, and
-   `paramChains_update_ρ₀`, `paramChains_update_of_le` and the same lemmas
-   for the radius and the time say that the chains through the first
+   `ρ₀ (j + 1)`, `r (j + 1)` and `T (j + 1)` of `D` (all three at once, by
+   `BoxChainData.updateBox`) and `Γ` at `j + 1` by `succDisc`; the boxes
+   `i > j + 1` are not touched, and `paramChains_updateBox` and
+   `paramChains_update_of_le` say that the chains through the first
    `j + 1` boxes do not change. The parameter
    spaces are `Y 0 = (D.B 0).stable` and `Y (j + 1) = Y j × W j`, with `W j`
    the slice space of box `j + 1`, all in the universe of `E`; the
