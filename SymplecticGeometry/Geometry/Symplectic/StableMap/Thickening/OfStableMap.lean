@@ -28,10 +28,8 @@ to the class of `x` in the moduli set, read through
 `SymplecticGeometry.StableMap.thickenedEmptyEquiv`
 (`thickenedEmptyEquiv_footprintMap_ofStableMap`).
 
-Its class in the thickened space needs its automorphism group to be finite
-(`finite_aut_ofStableMap`): that group is trivial when `A` is not empty
-(`ThickenedMap.subsingleton_aut`), and for `A = ∅` the thickened map is `x.toThickenedMap`, whose
-automorphism group is a copy of the isotropy group of `x` (`StableMap.finite_aut_toThickenedMap`).
+Its class in the thickened space uses the finiteness of its automorphism group,
+`ThickenedMap.finite_aut_ofStableMap` of `StableMap/Thickening.lean`.
 
 ## References
 
@@ -91,16 +89,6 @@ theorem ofStableMap_toStableMap
   revert hx
   rw [restrict_empty_ofStableMap]
   exact fun _ ↦ toThickenedMap_toStableMap x
-
-/-- The thickened map of a stable map has finite automorphism group, for every set `A` of data:
-the group is trivial if `A` is not empty, and has the isotropy group of `x` as a copy if
-`A = ∅`. -/
-theorem finite_aut_ofStableMap : Finite (Aut (ofStableMap x A hT m' hm₁ hm₂ b φ)) := by
-  obtain rfl | hA := A.eq_empty_or_nonempty
-  · rw [ofStableMap_empty]
-    exact x.finite_aut_toThickenedMap
-  · have := subsingleton_aut (ofStableMap x A hT m' hm₁ hm₂ b φ) hA
-    exact Finite.of_subsingleton
 
 /-- **The class of the thickened map of a stable map is in the zero set** of every `A' ⊆ A`:
 the Kuranishi maps of the data of `A` vanish at it. -/
