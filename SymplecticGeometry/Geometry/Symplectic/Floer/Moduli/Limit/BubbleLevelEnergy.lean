@@ -86,8 +86,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 
 /-- **Set integrals pass to locally uniform limits on compact sets.** If `gₙ → f` locally
 uniformly on a set `U`, and `S` is a set of finite measure contained in a compact set
-`K ⊆ U`, on which `f` is almost everywhere strongly measurable and the `gₙ` are eventually
-integrable, then `∫ y in S, gₙ y ∂μ → ∫ y in S, f y ∂μ`. -/
+`K ⊆ U`, such that `f` is almost everywhere strongly measurable on `S` and the `gₙ` are
+eventually integrable on `S`, then `∫ y in S, gₙ y ∂μ → ∫ y in S, f y ∂μ`. -/
 theorem _root_.TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact
     {X G ι : Type*} [TopologicalSpace X] [MeasurableSpace X] [NormedAddCommGroup G]
     [NormedSpace ℝ G] {μ : Measure X} {l : Filter ι} {g : ι → X → G} {f : X → G}
@@ -143,8 +143,8 @@ theorem IsBubbleLevel.tendsto_setIntegral_ball_mul
       ∫ y in ball 0 R, φ y = (∫ y in ball 0 R \ B, φ y) + ∑ z : Z, ∫ y in ball (z : ℝ × ℝ) r, φ y :=
     setIntegral_eq_setIntegral_sdiff_iUnion_add_sum (A := fun z : Z ↦ ball (z : ℝ × ℝ) r)
       (fun _ ↦ measurableSet_ball)
-      (fun z z' hzz ↦ ball_disjoint_ball (by
-        linarith [hsep z z.property z' z'.property (Subtype.coe_injective.ne hzz)]))
+      (pairwise_disjoint_ball_of_two_mul_le_dist fun z z' hzz ↦
+        (hsep z z.property z' z'.property (Subtype.coe_injective.ne hzz)).le)
       (fun z ↦ ball_subset_closedBall.trans (hrR z z.property)) hφ
   -- On the rest, which lies in a compact set off `Z`, the integrals of the rescaled densities
   -- converge.
