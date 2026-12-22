@@ -41,6 +41,9 @@ a tree; no statement about trees is needed.
 
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`: the map of
   a level, extended by its limit at infinity, is a smooth pseudoholomorphic sphere.
+* `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_infty_eq`:
+  when a second level, with limit `q''` at infinity, is attached to a first at `z`, `v z = q''`,
+  the sphere of the second takes at `∞` the value of the sphere of the first at `z`.
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`:
   its energy is the area of the map of the level over the plane.
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_isPseudoholomorphic_onePoint_sphereIntegral_eq`:
@@ -84,6 +87,32 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint
     h.isComplexLinearMap (h.contMDiffOn_inv.contMDiffAt
       ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).mem_nhds h0))
     (h.isComplexLinearMap_inv 0 h0)
+
+/-- **The spheres of two attached levels meet.** Let `v` be the map of a level of a bubble tree and
+`v''` that of a second level, with limit `q''` at infinity, and let the second be attached to the
+first at a point `z` of the plane, `v z = q''`, as the levels of
+`TauCeti.SmoothTwoForm.IsAttachedBubbleTree` are. Then the spheres `V` and `V''` of the two levels,
+as in `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, satisfy
+`V'' ∞ = V z`, `z` read in `ℂ` through `Complex.equivRealProdCLM`. -/
+theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_infty_eq
+    {Ks'' Kt'' : ℕ → ℝ × ℝ → M → ℝ} {J₀'' : SmoothAlmostComplexStructure I M}
+    {u'' : ℕ → ℝ × ℝ → M} {σ s'' : ℕ → ℝ × ℝ} {κ ε'' : ℕ → ℝ} {z : ℝ × ℝ}
+    {Z'' : Finset (ℝ × ℝ)} {v'' : ℝ × ℝ → M} {q'' : M} {m'' : ℝ × ℝ → ℝ} {a'' : ℝ}
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
+    (h'' : IsBubbleLevel ω Ks'' Kt'' J₀'' e u'' σ κ z ε'' s'' Z'' v'' q'' m'' a'')
+    (hz : v z = q'') :
+    ∃ V V'' : OnePoint ℂ → M, (∀ w : ℂ, V w = v (equivRealProdCLM w)) ∧ V ∞ = q ∧
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
+      (∀ w : ℂ, V'' w = v'' (equivRealProdCLM w)) ∧ V'' ∞ = q'' ∧
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V'' ∧
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀''
+        V'' ∧
+      V'' ∞ = V (equivRealProdCLM.symm z : ℂ) := by
+  obtain ⟨V, hVv, hVq, hV, hVh⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint
+  obtain ⟨V'', hVv'', hVq'', hV'', hVh''⟩ := h''.exists_contMDiff_isPseudoholomorphic_onePoint
+  refine ⟨V, V'', hVv, hVq, hV, hVh, hVv'', hVq'', hV'', hVh'', ?_⟩
+  rw [hVq'', hVv, ContinuousLinearEquiv.apply_symm_apply, hz]
 
 attribute [local instance] Complex.finrank_real_complex_fact in
 /-- **The energy of the sphere of a level of a bubble tree is the area of the level.** Let `ω` be
