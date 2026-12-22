@@ -124,7 +124,7 @@ is an isomorphism of trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`)
 
 public section
 
-open Filter TauCeti Topology
+open CategoryTheory Filter TauCeti Topology
 
 namespace SymplecticGeometry
 
@@ -137,6 +137,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
 namespace markedModuli
+
+open Groupoid.IsoClasses
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
@@ -221,7 +223,7 @@ theorem nonempty_iso_forget_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     {x : MarkedTrajectory σ p q m}
     (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 (mk x))) :
     Nonempty ((C.forget (markLabelEmbedding e)).Iso x.markedDomain) := by
-  rw [TreeCurve.nonempty_iso_iff_toModuli_eq (C.isStable_forget _ (mk x).three_le_card)
+  rw [TreeCurve.nonempty_iso_iff_toModuli_eq (C.isStable_forget _ x.three_le_card)
     x.isStable_markedDomain,
     toModuli_forget_eq_markedDomain hd hC hdC hc, markedDomain_mk]
 
@@ -324,8 +326,8 @@ forgotten, to the marked domain of `x`, and let the points `zs i` of the punctur
 `C.contraction (markLabelEmbedding e)` followed by `f` sends `z` to a point `z'` of the punctured
 domain of `x`, then `w` of `ys i` at `zs i` tends to `w` of `x` at `z'`. -/
 theorem tendsto_map_of_tendsto_toCurve_contraction
-    (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
-      (𝓝 (markedModuli.mk x)))
+    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (Groupoid.IsoClasses.mk x)))
     {zs : ∀ i, (ys i).domain.punctured}
     (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z)))
     {z' : x.domain.punctured}
@@ -341,8 +343,8 @@ theorem tendsto_map_of_tendsto_toCurve_contraction
 by `f` sends `z` to the puncture `j` of `x`, then every cluster point of `w` of `ys i` at `zs i`
 lies on the loop `PreTrajectory.punctureLoop j` of `x`. -/
 theorem mem_range_punctureLoop_of_mapClusterPt_contraction
-    (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
-      (𝓝 (markedModuli.mk x)))
+    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (Groupoid.IsoClasses.mk x)))
     {zs : ∀ i, (ys i).domain.punctured}
     (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z)))
     {j : Fin (x.domain.length + 2)}
@@ -364,8 +366,8 @@ of `w` of `ys i` at points `zs i` whose images on the universal curve tend to th
 that `C.contraction (markLabelEmbedding e)` sends to `P`. It is the value of `w` of `x` at the
 image of `P` if that is no puncture, and the loop over the puncture otherwise. -/
 theorem exists_isClosed_injOn_of_contraction_eq [l.NeBot]
-    (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
-      (𝓝 (markedModuli.mk x)))
+    (hx : Tendsto (fun i ↦ Groupoid.IsoClasses.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (Groupoid.IsoClasses.mk x)))
     (P : NodalGluing.GluedCurve (C.forget (markLabelEmbedding e)).data) :
     ∃ K : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)),
       IsClosed K ∧ K.InjOn (fun a ↦ a.2.1) ∧
@@ -408,10 +410,10 @@ theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTra
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
     {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
-    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (markedModuli.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (markedModuli.mk x₂)))
+    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₂)))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
@@ -510,10 +512,10 @@ theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ p q 
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
     {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
-    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (markedModuli.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (markedModuli.mk x₂)))
+    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₂)))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
@@ -538,10 +540,10 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
     {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
-    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (markedModuli.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (markedModuli.mk x₂)))
+    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₂)))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
@@ -594,18 +596,18 @@ theorem forgetMarks_mk_eq_forgetMarks_mk {ys : ℕ → MarkedTrajectory σ p q k
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
     {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
-    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
-      (𝓝 (markedModuli.mk x₁)))
-    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
-      (𝓝 (markedModuli.mk x₂)))
+    (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (Groupoid.IsoClasses.mk x₂)))
     {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
     (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
     (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) :
-    forgetMarks r (markedModuli.mk x₁) = forgetMarks s (markedModuli.mk x₂) := by
+    forgetMarks r (Groupoid.IsoClasses.mk x₁) = forgetMarks s (Groupoid.IsoClasses.mk x₂) := by
   rw [forgetMarks_mk, forgetMarks_mk]
-  exact trajectoryModuli.mk_eq_mk_of_iso _ _
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _
     (nonempty_hom_toTrajectory hys hys' hx₁ hx₂ hd f₁ f₂).some
 
 end MarkedTrajectory
