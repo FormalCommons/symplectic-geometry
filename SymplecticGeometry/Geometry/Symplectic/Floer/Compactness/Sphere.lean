@@ -90,7 +90,9 @@ So parts of the two readings that do not overlap on the sphere, such as the Eucl
 `|z| < r` in the affine chart and `|z| < r⁻¹` in the chart at `∞`, together carry at most the
 energy of `w` (`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy`
 and
-`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`).
+`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`),
+and the discs `|z| < r` and `|z| < r⁻¹`, which miss only the null circle `|z| = r`, carry all of it
+(`energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`).
 The proof of the change of variables follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integrableOn_and_setIntegral_le_of_eq_comp_inv`
 (`TauCeti.Geometry.Symplectic.Floer.Compactness.Infinity`), which compares the area of a map near
@@ -116,6 +118,8 @@ The proof of the change of variables follows that of Tau Ceti's
 * `SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy`,
   `SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`:
   the energies of non-overlapping parts of the two readings add up to at most that of the sphere.
+* `SmoothTwoForm.energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`: the
+  energy of the sphere is that of the two complementary discs.
 
 ## References
 
@@ -508,6 +512,61 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_
     mapsTo_inv_ball_diff_singleton_compl_closedBall (𝕜 := ℂ) r ⟨hy, by simpa using hy₀⟩ ?_
   rw [Set.mem_preimage, ← hyz, Complex.equivRealProdCLM_symm_realChart] at hz
   exact Metric.ball_subset_closedBall hz
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] in
+/-- **The energy of a pseudoholomorphic sphere splits over two complementary discs.** Let `w` be
+a smooth pseudoholomorphic sphere which on the plane is a map `v : ℝ × ℝ → M`, and in the chart
+at `∞` a map `v' : ℝ × ℝ → M`, both read in the real coordinates `Complex.equivRealProdCLM`. Then
+for every `r > 0`, the energy of `w` is the integral of the Floer energy density of `v` with zero
+data over the Euclidean disc `|z| < r` plus that of `v'` over the Euclidean disc `|z| < r⁻¹`. On
+the sphere, the two discs are the two sides of the circle `|z| = r`, a null set. -/
+theorem energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv
+    (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
+    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      J₀ w) {v v' : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z))
+    (hwv' : ∀ z : ℂ, w (invChart.symm z) = v' (equivRealProdCLM z)) {r : ℝ} (hr : 0 < r) :
+    ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w =
+      (∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r,
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
+      ∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r⁻¹,
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y := by
+  have hint := integrable_floerEnergyDensity_zero_of_forall_eq (ω := ω) hw hwv
+  -- The inversion sends the punctured disc `|y| < r⁻¹` onto the exterior `|z| > r`.
+  have himage : Complex.realChart (fun ζ ↦ ζ⁻¹) ''
+      (equivRealProdCLM.symm ⁻¹' Metric.ball 0 r⁻¹ \ {0}) =
+      (equivRealProdCLM.symm ⁻¹' Metric.closedBall 0 r)ᶜ := by
+    rw [Complex.realChart_inv_involutive.image_eq_preimage_symm]
+    ext y
+    have h0 : Complex.realChart (fun ζ : ℂ ↦ ζ⁻¹) y = 0 ↔ (equivRealProdCLM.symm y)⁻¹ = 0 := by
+      rw [← equivRealProdCLM.symm.injective.eq_iff, map_zero,
+        Complex.equivRealProdCLM_symm_realChart]
+    simp only [Set.mem_preimage, Set.mem_sdiff, Set.mem_singleton_iff, Set.mem_compl_iff, h0,
+      Complex.equivRealProdCLM_symm_realChart]
+    constructor
+    · rintro ⟨hy, hy0⟩
+      simpa using mapsTo_inv_ball_diff_singleton_compl_closedBall (𝕜 := ℂ) r ⟨hy, hy0⟩
+    · intro hy
+      exact mapsTo_inv_compl_closedBall_ball_diff_singleton (𝕜 := ℂ) hr hy
+  -- The circle `|z| = r` is a null set.
+  have hcircle : (equivRealProdCLM.symm ⁻¹' Metric.closedBall (0 : ℂ) r : Set (ℝ × ℝ)) =ᵐ[volume]
+      equivRealProdCLM.symm ⁻¹' Metric.ball 0 r := by
+    refine ae_eq_set.2 ⟨?_, ?_⟩
+    · rw [← Set.preimage_sdiff, Metric.closedBall_sdiff_ball]
+      exact (Complex.volume_preserving_equiv_real_prod.symm.measure_preimage
+        Metric.isClosed_sphere.measurableSet.nullMeasurableSet).trans
+        (Measure.addHaar_sphere volume 0 r)
+    · rw [Set.sdiff_eq_empty.2 (Set.preimage_mono Metric.ball_subset_closedBall), measure_empty]
+  have hB : MeasurableSet (equivRealProdCLM.symm ⁻¹' Metric.ball (0 : ℂ) r⁻¹) :=
+    (Metric.isOpen_ball.preimage equivRealProdCLM.symm.continuous).measurableSet
+  have hC : MeasurableSet (equivRealProdCLM.symm ⁻¹' Metric.closedBall (0 : ℂ) r) :=
+    (Metric.isClosed_closedBall.preimage equivRealProdCLM.symm.continuous).measurableSet
+  rw [setIntegral_floerEnergyDensity_zero_eq_setIntegral_image_realChart_inv hw hwv hwv' hB,
+    himage, setIntegral_compl hC hint, setIntegral_congr_set hcircle, add_sub_cancel,
+    energy_eq_integral_eval₂_of_forall_eq hw hhol hwv]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun y ↦
+    (floerEnergyDensity_zero ω v y).symm)
 
 end Charts
 

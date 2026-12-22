@@ -14,8 +14,8 @@ import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 /-!
 # Limits of integrals that concentrate at finitely many points
 
-Let `f k` converge to `F` locally uniformly on a set `Ω` off a finite set `Z`, and let `U`
-be an open set whose closure is compact and lies in `Ω`, with no point of `Z` on its boundary.
+Let `U` be an open set with compact closure, and let `f k` converge to `F` locally uniformly on
+the closure of `U` off a finite set `Z`, no point of which lies on the boundary of `U`.
 Suppose that every point `z` of `Z` in `U` carries a mass `m z`: for small `ε > 0`, the integrals
 of `f k` over the ball `ball z ε` converge to `m z` plus the integral of `F` over the punctured
 ball. Then the integrals of `f k` over `U` converge to the integral of `F` over `U \ Z` plus the
@@ -30,8 +30,8 @@ the limit after bubbling at finitely many points.
 
 Fix one radius `ε` small enough that the balls `ball z ε` about the points of `Z` are pairwise
 disjoint, lie in `U` for the points in `U`, and miss `U` for the others, and that the masses are
-seen at `ε`. The rest of `U` lies in a compact subset of `Ω \ Z`, where the convergence is
-uniform, so the integrals converge there (Tau Ceti's
+seen at `ε`. The rest of `U` lies in a compact subset of the closure of `U` off `Z`, where the
+convergence is uniform, so the integrals converge there (Tau Ceti's
 `TendstoUniformlyOn.tendsto_setIntegral_norm_sub_of_ae_eq_of_notMem`). On each ball the masses
 give the limit. Points have measure zero, so the punctures cost nothing.
 
@@ -51,19 +51,19 @@ variable {X ι : Type*} [MetricSpace X] [MeasurableSpace X] [OpensMeasurableSpac
   {μ : Measure X} [IsFiniteMeasureOnCompacts μ] [NullSingletonClass μ] {l : Filter ι}
 
 open scoped Classical in
-/-- **Integrals that converge off finitely many points of concentration.** Let `f k` converge to
-`F` locally uniformly on `Ω \ Z`, for a set `Ω` and a finite set `Z`, and let `U` be an open
-set whose closure is compact and contained in `Ω`, such that every point of `Z` in the closure of
-`U` lies in `U`. Let `f k` (eventually) and `F` be integrable on `U`. If every point `z` of `Z`
-in `U` carries a mass `m z`, in that for every small `ε > 0` the integrals of `f k` over
-`ball z ε` converge to `m z` plus the integral of `F` over `ball z ε \ {z}`, then the integrals of
-`f k` over `U` converge to the integral of `F` over `U \ Z` plus the sum of the masses of the
-points of `Z` in `U`. -/
-theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {Ω U : Set X}
+/-- **Integrals that converge off finitely many points of concentration.** Let `μ` be a measure
+that is finite on compact sets and gives every point measure zero. Let `U` be an open set
+with compact closure, `Z` a finite set such that every point of `Z` in the closure of `U` lies in
+`U`, and let `f k` converge to `F` locally uniformly on the closure of `U` off `Z`. Let `f k`
+(eventually) and `F` be integrable on `U`. If every point `z` of `Z` in `U` carries a mass `m z`,
+in that for every small `ε > 0` the integrals of `f k` over `ball z ε` converge to `m z` plus the
+integral of `F` over `ball z ε \ {z}`, then the integrals of `f k` over `U` converge to the
+integral of `F` over `U \ Z` plus the sum of the masses of the points of `Z` in `U`. -/
+theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X}
     {Z : Finset X} {f : ι → X → ℝ} {F m : X → ℝ} (hU : IsOpen U)
-    (hUc : IsCompact (closure U)) (hUΩ : closure U ⊆ Ω) (hZU : ∀ z ∈ Z, z ∈ closure U → z ∈ U)
+    (hUc : IsCompact (closure U)) (hZU : ∀ z ∈ Z, z ∈ closure U → z ∈ U)
     (hf : ∀ᶠ k in l, IntegrableOn (f k) U μ) (hF : IntegrableOn F U μ)
-    (hlim : TendstoLocallyUniformlyOn f F l (Ω \ ↑Z))
+    (hlim : TendstoLocallyUniformlyOn f F l (closure U \ ↑Z))
     (hm : ∀ z ∈ Z, z ∈ U → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε, f k y ∂μ) l
       (𝓝 (m z + ∫ y in ball z ε \ {z}, F y ∂μ))) :
     Tendsto (fun k ↦ ∫ y in U, f k y ∂μ) l
@@ -90,15 +90,15 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {Ω U : Se
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (half_pos (dist_pos.2 hzz')))] with ε hε
     linarith [mem_Iio.1 hε]
   obtain ⟨ε, hε0, hT, hsub, hout, hsep⟩ := hev.exists
-  -- The rest of `U` lies in a compact subset of `Ω \ Z`, where the convergence is uniform.
+  -- The rest of `U` lies in a compact subset of `closure U \ Z`, where the convergence is uniform.
   set B : Set X := ⋃ z ∈ Z₀, ball z ε
   set K : Set X := closure U \ ⋃ z ∈ Z, ball z ε
   have hKc : IsCompact K :=
     hUc.diff (isOpen_biUnion fun _ _ ↦ isOpen_ball)
   have hKm : MeasurableSet K :=
     (isClosed_closure.sdiff (isOpen_biUnion fun _ _ ↦ isOpen_ball)).measurableSet
-  have hKΩ : K ⊆ Ω \ ↑Z := fun x hx ↦
-    ⟨hUΩ hx.1, fun hxZ ↦ hx.2 (mem_iUnion₂.2 ⟨x, hxZ, mem_ball_self hε0⟩)⟩
+  have hKZ : K ⊆ closure U \ ↑Z := fun x hx ↦
+    ⟨hx.1, fun hxZ ↦ hx.2 (mem_iUnion₂.2 ⟨x, hxZ, mem_ball_self hε0⟩)⟩
   have hBm : MeasurableSet B := (isOpen_biUnion fun _ _ ↦ isOpen_ball).measurableSet
   have hUB : U \ B ⊆ K := by
     refine fun x ⟨hxU, hxB⟩ ↦ ⟨subset_closure hxU, fun hx ↦ ?_⟩
@@ -108,7 +108,7 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {Ω U : Se
     · exact hout z hz hzU hxz (subset_closure hxU)
   have hBU : B ⊆ U := iUnion₂_subset hsub
   have hunif : TendstoUniformlyOn f F l K :=
-    (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1 (hlim.mono hKΩ)
+    (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1 (hlim.mono hKZ)
   have hrest : Tendsto (fun k ↦ ∫ y in U \ B, f k y ∂μ) l (𝓝 (∫ y in U \ B, F y ∂μ)) := by
     have h0 := hunif.tendsto_setIntegral_norm_sub_of_ae_eq_of_notMem (μ := μ) hKm
       hKc.measure_lt_top.ne (s := fun _ ↦ U \ B) (Eventually.of_forall fun _ ↦
