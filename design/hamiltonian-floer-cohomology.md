@@ -878,12 +878,16 @@ final theorem does not use them.
      box `j + 1`, as indexed families of hypotheses;
    - the broken trajectory: a point of the orbit from `c (j + 1)` to
      `c (j + 2)`, for each `j`. The induction picks on it the exit vector
-     `z j` of box `j`, the entrance vector `z' (j + 1)` and the time
-     `D.T (j + 1)` of the transition clause `hT`, close enough to the two
-     critical points for the bounds `hzδ`, `hzρ`, `hz'` and `hR` in the
-     radii it has chosen. The data `Ψ`, `V` are determined by their
-     equations and the complement `C` and `pr` are chosen by the
-     induction, so they are not hypotheses either;
+     `z j` of box `j`, close enough to `c (j + 1)` for `hzδ` and `hzρ`,
+     and gives `hz`, that the orbit through `z j` tends to `c (j + 2)`.
+     It takes `L'` and `T₂` from `exists_succ`, chooses the radius
+     `r (j + 1)`, and then a time `T ≥ T₂` at which the entrance vector
+     `z' (j + 1)` has `‖z' (j + 1)‖ < ρ'` and meets `hR` at that radius;
+     the transition equation and these two bounds are premises inside the
+     conclusion of `exists_succ`, not its hypotheses. The data `Ψ`, `V`
+     are determined by their equations, and the complement `C` and `pr`
+     come out of the conclusion of `exists_succ`, so they are not
+     hypotheses either;
    - the box estimates of box `j + 1` in the form that
      `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm` and
      `exists_box_estimates_comp_negGradientFlow_one_comp_symm` give them:
