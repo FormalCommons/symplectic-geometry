@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.TendstoC1
+public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
