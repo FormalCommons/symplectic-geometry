@@ -129,12 +129,31 @@ def IsInvariantPair (γ : c.Γ) (η η' : c.family.RelativeForms I M) : Prop :=
           (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f y v →
       η' (f y, x) w = η (y, x) v
 
+variable {c} in
+omit [IsManifold I ∞ M] in
+theorem isInvariantPair_def {γ : c.Γ} {η η' : c.family.RelativeForms I M} :
+    c.IsInvariantPair γ η η' ↔
+      ∀ f : c.Y → c.Y, (∀ y, c.family.incl (f y) = γ • c.family.incl y) →
+        ∀ (y : c.Y) (x : M) (v : c.family.verticalSpace y) (w : c.family.verticalSpace (f y)),
+          (w : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (f y)) =
+            mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+              (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f y v →
+          η' (f y, x) w = η (y, x) v :=
+  Iff.rfl
+
 /-- **Equivariance of a perturbation**: a linear map `L` from a representation `ρ` of the group
 of a chart into the relative forms is equivariant when every `γ` carries `L e` to `L (ρ γ e)`
 (`CurveChart.IsInvariantPair`), for every `e`. -/
 def IsEquivariant {V : Type*} [AddCommGroup V] [Module ℝ V] (ρ : Representation ℝ c.Γ V)
     (L : V →ₗ[ℝ] c.family.RelativeForms I M) : Prop :=
   ∀ (γ : c.Γ) (e : V), c.IsInvariantPair γ (L e) (L (ρ γ e))
+
+variable {c} in
+omit [IsManifold I ∞ M] in
+theorem isEquivariant_def {V : Type*} [AddCommGroup V] [Module ℝ V] {ρ : Representation ℝ c.Γ V}
+    {L : V →ₗ[ℝ] c.family.RelativeForms I M} :
+    c.IsEquivariant ρ L ↔ ∀ (γ : c.Γ) (e : V), c.IsInvariantPair γ (L e) (L (ρ γ e)) :=
+  Iff.rfl
 
 omit [IsManifold I ∞ M] in
 /-- The zero map from any representation is equivariant. -/
