@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sets.VietorisTopology
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Action
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Marked
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
@@ -56,6 +56,13 @@ classes is Hausdorff. The Gromov topology on `Floer.thickenedModuli` is the
 finest topology that makes all the maps `thickenedModuli.forgetMarks r'` continuous, the supremum
 over `r'` of the topologies that they coinduce.
 
+A family `γ` of permutations of the extra marks of the data acts on marked thickened trajectories:
+on the thickened trajectory as `ThickenedTrajectory.smul` does, keeping the marked domain, and on
+the labels by `(γ • x).pos ⟨α, k⟩ = x.pos ⟨α, (γ α)⁻¹ k⟩`. Arrows go to arrows, so this descends
+to the classes, and on the pair of a class it composes the labels with this relabelling and moves
+the compact set by the representation `ρ (γ α)` on the obstruction space of each datum `α`
+(`markedThickenedModuli.graph_smul`); so it is an action by homeomorphisms.
+
 The construction follows that of `Floer.MarkedTrajectory`, `Floer.MarkedTrajectory.Iso`,
 `Floer.MarkedTrajectory.Iso.instSubsingleton`, `Floer.markedModuli` and `Floer.forgetMarks` in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology`, with the groupoid of
@@ -90,6 +97,8 @@ class. The proof that the pair determines the class follows
   `TopologicalSpace (markedThickenedModuli σ p q h 𝔰 A r')`.
 * `SymplecticGeometry.Floer.thickenedModuli.instTopologicalSpace`: the Gromov topology on the
   thickened space.
+* The actions of `(α : A) → Equiv.Perm (Fin α.val.2.r)` on marked thickened trajectories and on
+  their classes, `SymplecticGeometry.Floer.markedThickenedModuli.smul_mk`.
 
 ## Main results
 
@@ -119,6 +128,8 @@ class. The proof that the pair determines the class follows
   trajectories is open exactly when its preimage under every `forgetMarks r'` is, a map out of
   them is continuous exactly when its composite with every `forgetMarks r'` is, and these maps
   are continuous.
+* `SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`: the pair of `γ • c`, and the
+  instance `ContinuousConstSMul` on the classes of marked thickened trajectories that it gives.
 
 ## References
 
@@ -620,6 +631,94 @@ end GraphEq
 
 end MarkedThickenedTrajectory
 
+/-! ### The action of the symmetric groups on marked thickened trajectories -/
+
+namespace MarkedThickenedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
+
+/-- **The action of `Γ_A` on marked thickened trajectories.** A family `γ` of permutations of the
+extra marks of the data acts on the thickened trajectory (`ThickenedTrajectory.smul`) and keeps
+the marked domain; the extra mark `k` of the datum `α` of `γ • x` is the extra mark
+`(γ α)⁻¹ k` of `x`, so its label is `x.pos ⟨α, (γ α)⁻¹ k⟩` (`smul_pos`). -/
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTrajectory σ p q h 𝔰 A r')
+    where
+  smul γ x :=
+    { toThickenedTrajectory := γ • x.toThickenedTrajectory
+      isStable := (ThickenedTrajectory.isStable_smul_iff γ _).2 x.isStable
+      marks := x.marks
+      marks_point_inl := x.marks_point_inl
+      isStable_markedDomain := x.isStable_markedDomain
+      pos := fun l ↦ x.pos ⟨l.1, (γ l.1).symm l.2⟩
+      marks_point_inr_pos := fun α k ↦ by
+        -- `γ • x` has the domain, `start` and `stop` of `x` by definition
+        -- (`ThickenedTrajectory.smul_toPreTrajectory`, `smul_start`, `smul_stop`).
+        rw [x.marks_point_inr_pos, ThickenedTrajectory.point_smul_marking]
+        rfl }
+
+variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : MarkedThickenedTrajectory σ p q h 𝔰 A r')
+
+@[simp]
+theorem smul_toThickenedTrajectory :
+    (γ • x).toThickenedTrajectory = γ • x.toThickenedTrajectory :=
+  (rfl)
+
+/-- The action keeps the marked pre-trajectory: the domain, its marks and the map. -/
+@[simp]
+theorem smul_toMarkedPreTrajectory : (γ • x).toMarkedPreTrajectory = x.toMarkedPreTrajectory :=
+  (rfl)
+
+@[simp]
+theorem smul_pos (l : Σ α : A, Fin α.val.2.r) : (γ • x).pos l = x.pos ⟨l.1, (γ l.1).symm l.2⟩ :=
+  (rfl)
+
+/-- **The graph of `γ • x`** is the graph of `x` moved by the representation `ρ (γ α)` on the
+obstruction space of each datum `α`. -/
+theorem graph_smul :
+    (γ • x).graph = x.graph.map
+      (fun z ↦ (z.1, z.2.1, fun α : A ↦ α.val.2.ρ (γ α) (z.2.2 α)))
+      (by fun_prop (disch := exact LinearMap.continuous_of_finiteDimensional _)) := by
+  refine TopologicalSpace.NonemptyCompacts.ext ?_
+  rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, coe_graph, smul_toMarkedPreTrajectory,
+    Set.image_image, smul_toThickenedTrajectory,
+    funext (ThickenedTrajectory.smul_e γ x.toThickenedTrajectory)]
+
+/-- An arrow `x ⟶ y` of marked thickened trajectories gives the arrow `γ • x ⟶ γ • y`, with the
+same arrow of pre-trajectories (`ThickenedTrajectory.smulHom`). -/
+def smulHom {x y : MarkedThickenedTrajectory σ p q h 𝔰 A r'} (f : x ⟶ y) : γ • x ⟶ γ • y :=
+  ⟨InducedCategory.homMk (ThickenedTrajectory.smulHom γ f.val.hom),
+    mem_isoSubgroupoid_arrows_iff.2 (by
+      rw [InducedCategory.homMk_hom, ThickenedTrajectory.val_hom_smulHom]
+      exact mem_isoSubgroupoid_arrows_iff.1 f.property)⟩
+
+end MarkedThickenedTrajectory
+
+namespace markedThickenedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
+
+open Groupoid.IsoClasses
+
+/-- **The action of `Γ_A` on the classes of marked thickened trajectories**: `γ` sends the class
+of `x` to the class of `γ • x` (`smul_mk`). -/
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (markedThickenedModuli σ p q h 𝔰 A r')
+    where
+  smul γ := lift (fun x ↦ mk (γ • x)) fun _ _ f ↦
+    mk_eq_mk_of_hom (MarkedThickenedTrajectory.smulHom γ f)
+
+@[simp]
+theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : MarkedThickenedTrajectory σ p q h 𝔰 A r') : γ • mk x = mk (γ • x) :=
+  lift_mk ..
+
+end markedThickenedModuli
+
 /-! ### The topology on the classes of marked thickened trajectories -/
 
 namespace markedThickenedModuli
@@ -687,6 +786,35 @@ theorem isEmbedding_graph :
 Hausdorff. -/
 instance : T2Space (markedThickenedModuli σ p q h 𝔰 A r') :=
   isEmbedding_graph.t2Space
+
+/-- **The graph of `γ • c`**: its labels are those of `c` composed with `γ⁻¹` on the extra marks
+of each datum, and its compact set is that of `c` moved by the representation `ρ (γ α)` on the
+obstruction space of each datum `α` (`MarkedThickenedTrajectory.graph_smul`). -/
+theorem graph_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (c : markedThickenedModuli σ p q h 𝔰 A r') :
+    graph (γ • c) = ((fun l ↦ (graph c).1 ⟨l.1, (γ l.1).symm l.2⟩),
+      (graph c).2.map (fun z ↦ (z.1, z.2.1, fun α : A ↦ α.val.2.ρ (γ α) (z.2.2 α)))
+        (by fun_prop (disch := exact LinearMap.continuous_of_finiteDimensional _))) := by
+  induction c using ind with
+  | h x =>
+    rw [smul_mk, graph_mk, graph_mk, MarkedThickenedTrajectory.graph_smul]
+    exact Prod.ext (funext (MarkedThickenedTrajectory.smul_pos γ x)) rfl
+
+/-- **`Γ_A` acts by homeomorphisms** on the classes of marked thickened trajectories: through the
+graph, `γ` composes the labels with a permutation and moves the compact set by a continuous
+linear map (`graph_smul`). -/
+instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
+    (markedThickenedModuli σ p q h 𝔰 A r') where
+  continuous_const_smul γ := by
+    refine isInducing_graph.continuous_iff.2 ?_
+    simp only [Function.comp_def, graph_smul]
+    have hρ : Continuous fun v : (α : A) → α.val.2.E ↦ fun α : A ↦ α.val.2.ρ (γ α) (v α) :=
+      continuous_pi fun α ↦
+        (LinearMap.continuous_of_finiteDimensional (α.val.2.ρ (γ α))).comp (continuous_apply α)
+    exact (continuous_pi fun l ↦ (continuous_apply _).comp
+      (continuous_fst.comp continuous_graph)).prodMk
+      ((continuous_id.prodMap (continuous_id.prodMap hρ)).nonemptyCompacts_map.comp
+        (continuous_snd.comp continuous_graph))
 
 end markedThickenedModuli
 
