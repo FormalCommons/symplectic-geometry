@@ -363,10 +363,8 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
           (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)).symm ≫
         eqToHom (U.sheafRestrict_obj_obj_obj' _ V).symm := by
   -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
-  -- (`rw` cannot remove them, since each one changes the type of the composite)
-  refine Eq.trans ?_ (Category.assoc _ _ _)
-  refine Eq.trans ?_ (U.comp_eqToHom_sheafRestrict_obj_obj_obj'_symm _ V _).symm
-  refine Eq.trans ?_ (TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm _ G _ _).symm
+  rw [← Category.assoc, comp_eqToHom_sheafRestrict_obj_obj_obj'_symm,
+    TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm]
   exact U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
 
 section RestrictPreimage
@@ -455,7 +453,8 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
           (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
           (U.sheafRestrict.obj F) W).symm := by
   -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
-  -- (`rw` cannot remove them, since each one changes the type of the composite)
+  -- (`rw` does not find `?g ≫ eqToHom _`: the composite in the statement agrees with the
+  -- left-hand sides of the lemmas only up to unfolding)
   refine Eq.trans ?_ (Category.assoc _ _ _)
   refine Eq.trans ?_ (TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm _ _ W _).symm
   refine Eq.trans ?_ (U.comp_eqToHom_sheafRestrict_obj_obj_obj'_symm F _ _).symm
