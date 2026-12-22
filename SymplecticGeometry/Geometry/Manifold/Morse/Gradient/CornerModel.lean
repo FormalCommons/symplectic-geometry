@@ -809,18 +809,25 @@ theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable
   ite_eq_right hτ.not_gt
 
 variable {D} in
+/-- If the maps `Φ i` read the flow in their boxes, they still do after every radius is shrunk,
+whatever the new entrance radii and transition times: the reading is asked only along orbits
+that stay in the smaller boxes. -/
+theorem ReadsFlow.of_le (hΦ : D.ReadsFlow) {ρ₀ r T : ℕ → ℝ} (hr : ∀ j, r j ≤ D.r j) :
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).ReadsFlow := by
+  intro i t y ht hy
+  exact hΦ i t y ht fun u hu ↦
+    prod_mono (closedBall_subset_closedBall (hr i)) (closedBall_subset_closedBall (hr i)) (hy u hu)
+
+variable {D} in
 /-- If the maps `Φ i` read the flow in their boxes, they still do after box `j` is updated to a
 radius `r ≤ D.r j`, whatever its entrance radius and transition time: the reading is asked only
 along orbits that stay in the smaller box. -/
 theorem ReadsFlow.updateBox (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr : r ≤ D.r j) (ρ T : ℝ) :
-    (D.updateBox j ρ r T).ReadsFlow := by
-  intro i t y ht hy
-  refine hΦ i t y ht fun u hu ↦ ?_
-  have hri : (D.updateBox j ρ r T).r i ≤ D.r i := by
+    (D.updateBox j ρ r T).ReadsFlow :=
+  hΦ.of_le fun i ↦ by
     rcases eq_or_ne i j with rfl | hij
-    · rwa [r_updateBox_self]
-    · rw [r_updateBox_of_ne _ hij]
-  exact prod_mono (closedBall_subset_closedBall hri) (closedBall_subset_closedBall hri) (hy u hu)
+    · rwa [Function.update_self]
+    · rw [Function.update_of_ne hij]
 
 /-- The pieces of box `k` with a parameter do not depend on the entrance radius, the radius and
 the transition time of another box `j ≠ k`. -/
