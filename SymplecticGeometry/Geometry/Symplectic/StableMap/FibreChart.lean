@@ -439,10 +439,11 @@ theorem injective_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (�
 Let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus over the base, `(b₀, w₀)` a
 point of its source, `s` a neighbourhood of `w₀`, and `bs m → b₀` along a nontrivial filter.
 Then there are an open neighbourhood `V ⊆ s` of `w₀` and partial homeomorphisms `e`, `es m` of
-`ℂ` with source `V`, `C¹` there with invertible derivatives, whose derivatives carry the fibre
-structure read in `σ` over `b₀` (resp. eventually over `bs m`) to multiplication by `i`, such that
-`es m → e` and `d(es m) → de` uniformly on `V`; and an open neighbourhood `T` of `e w₀` inside
-the target of `e`, eventually inside that of each `es m`, on which the inverses are `C¹` and
+`ℂ` such that `e`, and eventually each `es m`, has source `V`, is `C¹` there with invertible
+derivatives, and has derivatives that carry the fibre structure read in `σ` over `b₀` (resp. over
+`bs m`) to multiplication by `i`; `es m → e` and `d(es m) → de` uniformly on `V`; and there
+is an open neighbourhood `T` of `e w₀` inside the target of `e`, and eventually inside that of
+each `es m`, on which `e⁻¹`, and eventually each `(es m)⁻¹`, is `C¹`, and on which
 `(es m)⁻¹ → e⁻¹` and `d(es m)⁻¹ → de⁻¹` uniformly.
 
 This is `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn_of_mul_self_eq_neg_one`
