@@ -211,7 +211,7 @@ theorem
       (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
-    (.of_forall fun _ ↦ one_pos) tendsto_const_nhds (by simp)
+    ⟨.of_forall fun _ ↦ one_pos, ⟨1, tendsto_const_nhds⟩, by simp⟩
 
 /-- **The root of each bubble tree is attached to the limit cylinder.** Under the hypotheses of
 `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap`,
