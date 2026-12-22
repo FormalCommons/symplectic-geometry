@@ -771,7 +771,7 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_of_normalTubeChart
     ← CategoryTheory.ConcreteCategory.comp_apply, localHomologyMap_comp]
   -- The tube after the chart of the total space is `κ` followed by the inclusion of the source.
   have hval : ((⟨Subtype.val, ψ.open_source.isOpenEmbedding_subtypeVal.continuous⟩ :
-      C(ψ.source, X)) ⁻¹' {f z}) ⊆ {x₀} := fun x hx ↦ Subtype.ext hx
+      C(ψ.source, X)) ⁻¹' {f z}) ⊆ {x₀} := (ContinuousMap.preimage_subtypeVal_singleton _ x₀).subset
   have hcomp : (f.tubeMap hn hdim Φ).comp ⟨e.localChart c S, hι.continuous⟩ =
       (⟨Subtype.val, ψ.open_source.isOpenEmbedding_subtypeVal.continuous⟩ :
         C(ψ.source, X)).comp κ :=

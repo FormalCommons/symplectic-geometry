@@ -187,21 +187,24 @@ lemma relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom (hE : Module.fin
 
 /-- **The isomorphism over `M° ∪ int N` restricts to the isomorphism on the interior.** Restricting
 `relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN` from `W = M° ∪ int N` to the
-interior `I.interiorOpens M`, the sheaves there being identified with the restrictions from `M` by
+interior `I.interior M`, the sheaves there being identified with the restrictions from `M` by
 Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`, gives
 `relativeConeHomologyZeroSheafRestrictIso`. -/
 theorem restrictAlongInclusion_relativeConeHomologyZeroSheafInteriorUnionRestrictIso
     (hE : Module.finrank ℝ E = n + 1) (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
     (hN : IsTameBoundarySubset n N) :
     (Opens.sheafRestrictionCompositionIso
+          (V := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
             N)).inv.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) ≫
         (Opens.restrictAlongInclusion
+          (V := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
             N)).map
           (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN).hom ≫
         (Opens.sheafRestrictionCompositionIso
+          (V := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
             N)).hom.app
           (orientationSheaf k M I) =
