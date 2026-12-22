@@ -470,9 +470,8 @@ theorem orientationSheafRestrictIso_inv_app_kRestrict_singleton (U : Opens (TopC
   have h := orientationSheafRestrictIso_hom_app_kRestrict k U (E := E) V {x}
     (Set.singleton_subset_iff.2 hx)
   refine (cancel_epi ((orientationSheafRestrictIso k U (E := E)).hom.hom.app (Opposite.op V))).1 ?_
-  rw [← Category.assoc, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
-    Iso.hom_inv_id]
-  erw [Category.id_comp]
+  rw [← Category.assoc, ← NatTrans.comp_app, ObjectProperty.isoHom_inv_id_hom, NatTrans.id_app,
+    Category.id_comp]
   rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ _
     (Compacts.map_singleton continuous_subtypeVal x)
     (Set.image_mono (Set.singleton_subset_iff.2 hx))]
