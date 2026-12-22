@@ -109,8 +109,8 @@ theorem addEquiv_symm_comp_fderiv_comp_negGradientFlow_add
   have hq : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
   have hyq : B.addL y ∈ B.q.target := hyx ▸ B.q.map_source hux
-  have hready : B.read y = negGradientFlow g hf u (B.read x) := by
-    rw [read_def, hyx, B.q.left_inv hux]
+  have hready : B.read y = negGradientFlow g hf u (B.read x) :=
+    B.read_eq_of_addL_eq_apply hux hyx
   have hvy : negGradientFlow g hf v (B.read y) ∈ B.q.source := by
     rwa [hready, ← Flow.map_add]
   have hchain := fderiv_comp_negGradientFlow_add_comp_symm g hf hq hq hq v u

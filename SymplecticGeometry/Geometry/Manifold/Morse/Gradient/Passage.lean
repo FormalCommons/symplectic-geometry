@@ -256,7 +256,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     filter_upwards [hchart] with δ hδ t x hx hxt
     obtain ⟨hmem, heq⟩ := hδ t x hx hxt
     refine ⟨hmem, ?_⟩
-    rw [B.read_def (Φ t x), heq, B.q.left_inv hmem]
+    exact (B.read_eq_of_addL_eq_apply hmem heq).symm
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
   obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩
