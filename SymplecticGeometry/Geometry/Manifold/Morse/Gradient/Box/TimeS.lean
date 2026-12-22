@@ -152,11 +152,10 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   have hPᵥi : IsIdempotentElem Pᵥ := hP.map κ.symm.conjContinuousAlgEquiv
   -- The splitting of `V` into the range and the kernel of `Pᵥ`, read in `E`.
   set j : (Pᵥ.range × Pᵥ.ker) ≃L[ℝ] E :=
-    (Submodule.prodEquivOfIsCompl _ _ (LinearMap.IsIdempotentElem.isCompl
-      (ContinuousLinearMap.IsIdempotentElem.toLinearMap hPᵥi))).toContinuousLinearEquiv.trans κ
+    (Submodule.prodEquivOfIsTopCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl hPᵥi)).trans κ
   have hj (p : Pᵥ.range × Pᵥ.ker) : j p = κ ((p.1 : V) + (p.2 : V)) := by
-    rw [ContinuousLinearEquiv.trans_apply, LinearEquiv.coe_toContinuousLinearEquiv',
-      Submodule.coe_prodEquivOfIsCompl']
+    rw [ContinuousLinearEquiv.trans_apply, Submodule.prodEquivOfIsTopCompl_apply]
   -- The radius: the derivative bound of the time maps, with the constants of `j`.
   set C : ℝ≥0 :=
     ‖(j.symm : E →L[ℝ] Pᵥ.range × Pᵥ.ker)‖₊ * ‖(j : Pᵥ.range × Pᵥ.ker →L[ℝ] E)‖₊ + 1

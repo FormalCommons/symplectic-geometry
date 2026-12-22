@@ -6,11 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.LinearAlgebra.Projection
 import TauCeti.Analysis.Normed.Operator.Exponential
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import Mathlib.Topology.Algebra.Module.Complement
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
@@ -21,13 +21,15 @@ Tau Ceti's `C¹` λ-lemma,
 `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`
 (`TauCeti.Dynamics.LambdaLemma.ContDiff`), is stated for a map `F` of a product `Eₛ × Eᵤ` that
 fixes `0`, is `C¹` there with derivative `S × T`, keeps both axes near `0`, and has
-`‖S‖₊ < 1 < ‖T⁻¹‖₊⁻¹`. This file derives these hypotheses for a map `Φ` of a finite-dimensional
-normed space `V` with derivative `L` at `0`, given an idempotent `P` commuting with `L` whose
-range and kernel `Φ` keeps near `0`, with `L` contracting the range of `P` and `L⁻¹` its kernel.
+`‖S‖₊ < 1 < ‖T⁻¹‖₊⁻¹`; it also asks that `Eᵤ` be a proper space. This file derives the other
+hypotheses for a map `Φ` of a real normed space `V` with derivative `L` at `0`, given an
+idempotent `P` commuting with `L` whose range and kernel `Φ` keeps near `0`, with `L` contracting
+the range of `P` and `L⁻¹` its kernel.
 The product is that of the range and the kernel of `P`, with the norm of `V` on each, through the
-splitting `Submodule.prodEquivOfIsCompl`. Both results are stated on the submodules `P.range` and
-`P.ker` themselves, so a caller whose subspaces are given otherwise identifies them with these
-first.
+splitting `Submodule.prodEquivOfIsTopCompl`. Both results are stated on the submodules `P.range`
+and `P.ker` themselves, so a caller whose subspaces are given otherwise identifies them with
+these first. The remaining hypothesis, that `P.ker` is a proper space, holds when `V` is
+finite-dimensional.
 
 The exponentials of an operator commuting with `P` restrict to the range and the kernel of `P`,
 by the same invariance that gives the restrictions of `L` here.
@@ -35,7 +37,8 @@ by the same invariance that gives the restrictions of `L` here.
 ## Main results
 
 * `ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem`: the map `Φ`, read on the range and
-  the kernel of `P`, satisfies the hypotheses of the `C¹` λ-lemma.
+  the kernel of `P`, satisfies the hypotheses of the `C¹` λ-lemma other than
+  `ProperSpace P.ker`, which holds when `V` is finite-dimensional.
 * `ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul`: for `A` commuting
   with `P`, `exp (t • A)` restricts to automorphisms of the range and the kernel of `P`.
 
@@ -76,18 +79,19 @@ theorem ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul {
   · rw [ContinuousLinearEquiv.ofSubmodules_apply, ContinuousLinearMap.expEquiv_apply]
   · rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearMap.expEquiv_symm_apply]
 
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- **A map at a hyperbolic fixed point, read on the factors of a projection.** Let `V` be a real
-normed space of finite dimension, `Φ : V → V` a map that is `C¹` at `0` with derivative `L` there,
-and `P` an idempotent commuting with `L`. Suppose that near `0`, `Φ` maps the range of `P` into
+normed space, `Φ : V → V` a map that is `C¹` at `0` with derivative `L` there, and `P` a
+continuous idempotent commuting with `L`. Suppose that near `0`, `Φ` maps the range of `P` into
 itself and the kernel of `P` into itself, that `L` contracts the range of `P` and `L⁻¹` the kernel
 of `P` by a factor `k < 1`, and that the kernel of `P` is nonzero. Write `Eₛ` and `Eᵤ` for the
 range and the kernel of `P`. Then the map `F : Eₛ × Eᵤ → Eₛ × Eᵤ` with
 `(F (x, y)).1 + (F (x, y)).2 = Φ (x + y)` is `C¹` at `0`, has derivative `S × T` there, where `S`
 and `T` are the restrictions of `L` to `Eₛ` and `Eᵤ`, keeps both axes near `0`, and has
 `‖S‖₊ < 1` and `1 < ‖T⁻¹‖₊⁻¹`: these are the hypotheses of the `C¹` λ-lemma
-`ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`. -/
+`ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, except that it
+also needs `Eᵤ` to be a proper space, which holds when `V` is finite-dimensional. -/
 theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
     (hΦ : ContDiffAt ℝ 1 Φ 0) {L : V ≃L[ℝ] V} (hΦ' : HasFDerivAt Φ (L : V →L[ℝ] V) 0)
     {P : V →L[ℝ] V} (hP : IsIdempotentElem P) (hLP : Commute (L : V →L[ℝ] V) P)
@@ -110,11 +114,11 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
   have hPᵤ (y : P.ker) : P y = 0 := y.property
   have hPP (v : V) : P (P v) = P v := congr($(hP.eq) v)
   -- The splitting of `V` into the range and the kernel of `P`.
-  let j :=
-    (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
-  have hj (p : P.range × P.ker) : j p = (p.1 : V) + p.2 := rfl
-  have hjs (w : V) : j.symm w = (⟨P w, ⟨w, rfl⟩⟩, ⟨w - P w, by simp [hPP]⟩) :=
+  let j := Submodule.prodEquivOfIsTopCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP)
+  have hj (p : P.range × P.ker) : j p = (p.1 : V) + p.2 :=
+    Submodule.prodEquivOfIsTopCompl_apply _ p
+  have hjs (w : V) : j.symm w =
+      (⟨P w, ⟨w, rfl⟩⟩, ⟨w - P w, ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker hP w⟩) :=
     j.symm_apply_eq.2 (by rw [hj, add_sub_cancel])
   have hjs₁ (w : V) : ((j.symm w).1 : V) = P w := by rw [hjs]
   have hjs₂ (w : V) : ((j.symm w).2 : V) = w - P w := by rw [hjs]

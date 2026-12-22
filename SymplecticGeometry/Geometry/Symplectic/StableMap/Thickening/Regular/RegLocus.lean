@@ -29,7 +29,7 @@ structures form a path.
 * `SymplecticGeometry.StableMap.mk_mem_regLocus_iff`: the class of a thickened map lies in the
   regular locus exactly when its automorphism group is trivial and it is regular for some family
   of unfoldings. The set is well defined on classes by
-  `ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic`.
+  `ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_hom`.
 * `SymplecticGeometry.StableMap.mem_regLocus_iff_forall`: when the chart of every datum of `A` has
   unfoldings (`SymplecticGeometry.CurveChart.HasUnfoldings`), the same with every family of
   unfoldings in place of some family, by `ThickenedMap.isRegularAt_regPerturbation_iff`.
@@ -81,10 +81,8 @@ def regLocus : Set (thickened Jfam g n β A) :=
   {c | ObjectProperty.IsoClasses.lift (fun x _ ↦ Subsingleton (Aut x) ∧
       ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e)
-    (fun _ _ _ _ f ↦ propext <| and_congr
-      (Iso.subsingleton_aut_iff ((Groupoid.isoEquivHom _ _).symm f))
-      (ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic
-        (Groupoid.isIsomorphic_iff_nonempty_hom.mpr ⟨f⟩))) c}
+    (fun _ _ _ _ f ↦ propext <| and_congr (Iso.subsingleton_aut_iff (asIso f))
+      (ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_hom f)) c}
 
 variable {Jfam β A}
 

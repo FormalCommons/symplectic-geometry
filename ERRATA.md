@@ -3362,7 +3362,7 @@ Palais1960.
   point of the base and its image have stabilizers of the same order. A
   point whose stabilizer has least order in a given open set has a
   neighbourhood on which the stabilizers are all equal and `classify` is
-  injective (`isIsomorphic_fibre_iff`, the finite group, and the base,
+  injective (`nonempty_hom_fibre_iff`, the finite group, and the base,
   which is Hausdorff since the projection from the Hausdorff total space
   is proper and onto). If its image had a stabilizer $H$ larger than $K$,
   `classify` would map an open set of $\mathbb R^d$ injectively and
