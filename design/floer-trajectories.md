@@ -267,39 +267,70 @@ contains.
 
 ### New files
 
+The Tau Ceti declarations of this subsection and the next two were checked
+against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
+
 - `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass.lean`, in the
-  namespace `SymplecticGeometry`: pure topology, for any topological space
-  `X` and loops `x y : C(AddCircle (1 : ℝ), X)`.
+  namespace `SymplecticGeometry`: pure topology, for `X : Type` (Tau Ceti's
+  torus API, `freeLoopTorusClassHom` and the lemmas of `ParameterTorus.lean`,
+  takes `Q : Type`) and loops `x y : C(AddCircle (1 : ℝ), X)`. Tau Ceti's
+  torus API reads loops on `Circle` and parametrizes the torus by
+  `UnitAddCircle`, which is `AddCircle (1 : ℝ)`; the lemmas that move a loop
+  or a loop of free loops between `AddCircle 1` and `Circle` through
+  `AddCircle.homeomorphCircle` stand together in one section at the top of
+  the file, and nothing else in the part restates them.
+  - The chains. The circuit chain of a loop is the push-forward of
+    `TauCeti.AddCircle.circuitSimplex`, with boundary zero by
+    `TauCeti.AddCircle.singularChains_d_circuitSimplex`. The chain of a
+    homotopy `w : ContinuousMap.Homotopy x y` is the ordered triangulation
+    `TauCeti.SingularCube.orderedChain` of its square, with the homotopy
+    parameter first and the loop coordinate second; by
+    `TauCeti.SingularCube.orderedChain_boundary` its boundary is the circuit
+    chain of `y` minus that of `x`.
   - `CylinderClass x y`: the quotient of `ContinuousMap.Homotopy x y` by
-    `w ~ w'` iff the cycle of `w` minus that of `w'` is zero in
-    $H_2(X;\mathbb Z)$, the chain of a homotopy being the ordered
-    triangulation `TauCeti.SingularCube.orderedChain` of its square, whose
-    boundary is the circuit chain of `y` minus that of `x`; so transitivity
-    is the additivity of homology. `CylinderClass.homologyClass_chain_sub` shows
-    that this class is the push-forward of
+    `w ~ w'` iff the cycle `chain w - chain w'` is zero in $H_2(X;\mathbb Z)$;
+    transitivity is the additivity of homology. Classes live in
+    `((singularChains ℤ).obj (TopCat.of X)).homology 2`, which is by
+    definition the object `H₂(X; ℤ)` of `singularHomologyFunctor` that Tau
+    Ceti's torus classes use; the file states that identification once, as
+    a lemma, and uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
+    `mk_eq_of_homotopicRel` (homotopies that are homotopic relative to the
+    two ends have one class), `CylinderClass.refl`, `CylinderClass.trans`
+    (the plan's concatenation, without notation, so that `+ᵥ` below is the
+    only operation written as a sum) with associativity and `refl` as unit,
+    `CylinderClass.symm` with `trans_symm`, and `CylinderClass.nonempty_iff`,
+    from `ContinuousMap.homotopic_iff_joined`: there is a cylinder from `x`
+    to `y` iff the two loops lie in the same class of
+    `ZerothHomotopy C(AddCircle 1, X)`. So a trajectory between solutions
+    in different classes has no class to carry, and there is none, as the
+    plan says.
+  - `CylinderClass.homologyClass_chain_sub`: the class of
+    `chain w - chain w'` is the push-forward of
     `TauCeti.addCircleProdFundamentalClass 1 1` along the torus glued from
-    `w` and the reversed `w'`, so that the relation is the plan's. API:
-    `mk`, `CylinderClass.trans` (written `+`, the plan's concatenation) with
-    associativity and `refl` as unit, and `CylinderClass.nonempty_iff`, from
-    `ContinuousMap.homotopic_iff_joined`: there is a cylinder from `x` to
-    `y` iff the two loops lie in the same class of
-    `ZerothHomotopy C(AddCircle 1, X)`. So a trajectory between solutions in
-    different classes has no class to carry, and there is none, as the plan
-    says.
+    `w` followed by `w'` reversed, read with the homotopy parameter first;
+    so the relation is the plan's. This fixes the sign used in the rest of
+    the part.
   - `torusClasses c`, for `c : ZerothHomotopy C(AddCircle 1, X)`: the
-    plan's $\Gamma_c$, defined as `(TauCeti.freeLoopTorusClassHom X γ).range`
-    for a representative of `c` read on `Circle` through
-    `AddCircle.homeomorphCircle`, so a subgroup with no further proof; the
-    one new lemma says that it does not depend on the representative. The
-    glued torus of a cylinder has the homotopy parameter first and the loop
-    coordinate second, while Tau Ceti's torus has the loop coordinate
-    first; the swap of the factors only changes the sign of the class, so
-    the subgroup is the same, and the torsor below uses the order of the
-    cylinders.
-    API: for loops `x y` in `c`, the equivalence
-    `CylinderClass.equivTorusClasses : CylinderClass x x ≃ torusClasses c`
-    (independence of `x` included), and the `AddTorsor (torusClasses c)
-    (CylinderClass x y)` with the plan's translation $\beta\mapsto\beta+h$;
+    plan's $\Gamma_c$, defined without a representative as the supremum
+    over the loops `γ` of `c` of the ranges of
+    `TauCeti.freeLoopTorusClassHom X γ` (with `γ` read on `Circle`), with
+    `mem_torusClasses_iff` and `torusClasses_eq_range`: for every loop of
+    `c` the supremum is the range at that loop. Tau Ceti has no lemma that
+    moves this range along a path of free loops; the file gets it from
+    cylinder classes instead: a class of cylinders from `x` to itself is a
+    loop of free loops at `x`, the class of its chain is minus its Tau Ceti
+    torus class (the glued torus has the homotopy parameter first and Tau
+    Ceti's the loop coordinate first, and
+    `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`
+    gives the sign of the swap), and conjugating by a cylinder from `x` to
+    `y` changes neither the chain class nor, so, the range.
+    API: for loops `x y` in `c`, `CylinderClass.equivTorusClasses :
+    CylinderClass x x ≃ torusClasses ⟦x⟧`, sending `mk w` to the class of
+    `chain w - chain (refl x)`, and the `AddTorsor (torusClasses ⟦x⟧)
+    (CylinderClass x y)` with the plan's translation $\beta\mapsto\beta+h$:
+    the class of `chain (h +ᵥ β) - chain β` is `h`. The torsor is indexed by
+    `torusClasses ⟦x⟧`; `torusClasses_congr` (equal classes give equal
+    subgroups) moves it to any `c` with `⟦x⟧ = c`.
     `torusClasses_const`: for the class of the constant loop at `m`, the
     group is the range of `TauCeti.hurewiczIntHom X m 1`, from
     `TauCeti.range_freeLoopTorusClassHom_const`, and `sphericalClasses X 1`
@@ -308,42 +339,186 @@ contains.
     for every class `c` over the component of `m`; and the plan's example
     on `AddCircle 1 × AddCircle 1`: $\Gamma_c=0$ for the constant loops
     and $\Gamma_c=H_2$ for the class of $t\mapsto(t,0)$.
-- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops M`, a choice for every
-  class `c` of a loop `loop c` in `c` and a symplectic frame along it, of
-  the kind that `TauCeti.SmoothTwoForm.frameConleyZehnderIndex` reads,
-  constant (loop and frame) when `c` contains a constant loop; and
-  `Floer.ReferenceLoops.nonempty`.
-- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops M` and a
-  class `c`, `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$:
-  pairs of a solution in `TauCeti.periodicSolutions X 1` whose loop lies in
-  `c` and a capping in `CylinderClass (R.loop c) x`. API:
-  - the action of `torusClasses c` by $h\cdot(x,\bar x)=(x,\bar x-h)$
-    (`vadd_fst`, `vadd_snd`), free, whose orbits are the solutions in `c`,
-    and `Floer.LoopCappedOrbit.finite_quotient` for nondegenerate $H$;
-  - `action`, $\int_0^1H_t(x(t))\,dt-\int\bar x^*\omega$ on smooth
-    representatives, with `action_vadd` (adds the area of $h$). It takes,
-    as `DiscCappedOrbit.action` does on spheres, an area homomorphism on
-    $H_2(M;\mathbb Z)$ that integrates $\omega$ over smooth tori, and uses
-    Tau Ceti's area of a swept cylinder;
-  - `grading`, from the Conley–Zehnder index of the linearized flow read
-    in the frame of `R` carried over a cylinder of class $\bar x$, with the
-    same normalization as `DiscCappedOrbit.grading`, `grading_vadd` (adds
-    $2\langle c_1,h\rangle$, for a Chern homomorphism that gives the first
-    Chern number of the pulled back bundle over smooth tori), and the
+  - Tau Ceti's closest analogues are its seamed covers,
+    `TauCeti.Floer.TorusClassCover` and `ReferenceCylinderCover`
+    (`Geometry/Symplectic/Floer/Seamed/`), `TauCeti.Floer.CapCover`
+    (`Geometry/Symplectic/Floer/Cap/Cover.lean`) and the covers of
+    `AlgebraicTopology/UniversalCover/Classification/AdditiveKer.lean`. They
+    are not reused: their tori are classes in $H_2$ of a mapping torus, and
+    their torsors are fibres of covering spaces, which need local path
+    connectedness. The module docstring names them, and credits them if a
+    proof follows one.
+- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops M`, a structure with,
+  for every `c : ZerothHomotopy C(AddCircle 1, M)`, a smooth loop `loop c`
+  with `mk_loop : ⟦loop c⟧ = c`, and a symplectic frame along it,
+  `frame c t : G ≃L[ℝ] TangentSpace I (loop c t)` for `t : unitInterval`,
+  with `TauCeti.SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm G)`
+  and `frame c 0 = frame c 1`, where
+  `G = EuclideanSpace ℂ (Fin (finrank ℝ E / 2))`, the model of Tau Ceti's
+  `IsSmoothBasedCap.conleyZehnderIndex`; and, when `c` contains a constant
+  loop, `loop c` and `frame c` are constant. `Floer.ReferenceLoops.nonempty`:
+  smooth loops come from Whitney approximation
+  (`ContinuousMap.exists_contMDiff_homotopic`,
+  `Geometry/Manifold/SmoothApprox/Basic.lean`), and periodic frames from
+  `TauCeti.SmoothTwoForm.Compatible.exists_continuous_unitary_frame_loop`
+  for a compatible structure from
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`. The file needs
+  only `ZerothHomotopy` and frames, not `CylinderClass.lean`.
+- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops M`, a class
+  `c`, and `X t = ω.hamiltonianVectorField (-(H t))` as in `Orbit.lean`,
+  `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$: pairs of a
+  solution `x` in `TauCeti.periodicSolutions X 1` whose loop lies in `c`
+  and a capping in `CylinderClass (R.loop c) x`. API:
+  - smooth representatives: `CylinderClass.exists_isSmoothCylinder`, every
+    class between two smooth loops is `mk` of a homotopy that is the
+    restriction of a `TauCeti.IsSmoothCylinder`, from the relative Whitney
+    approximation `ContinuousMap.exists_contMDiff_homotopicRel` and
+    `CylinderClass.mk_eq_of_homotopicRel`;
+  - the action of `torusClasses c` (through `torusClasses_congr` and
+    `R.mk_loop c`) by $h\cdot(x,\bar x)=(x,\bar x-h)$ (`vadd_fst`,
+    `vadd_snd`), free, whose orbits are the solutions in `c`, and
+    `Floer.LoopCappedOrbit.finite_quotient` for nondegenerate $H$;
+  - `action`, $\int_0^1H_t(x(t))\,dt-\int\bar x^*\omega$ on a smooth
+    representative, with `action_vadd`, which adds the period of $\omega$
+    on $h$; see *Chern numbers and areas of tori* below;
+  - `grading`, `n - round CZ` for the Conley–Zehnder index of the
+    linearized flow read in the frame of `R` carried over the cylinder; see
+    *The frame over a cylinder* below. It has the normalization of
+    `DiscCappedOrbit.grading`, `grading_vadd` (adds $2c_1(h)$), and the
     normalization for a $C^2$-small Morse function on the constant classes;
   - `Floer.LoopCappedOrbit.changeReference`: for two choices `R`, `R'`, a
     bijection that commutes with `torusClasses c`, adds a constant to the
-    action and an even constant to the grading;
+    action and an even constant to the grading. The refactor of
+    `Generators.lean` adds the lemma that it preserves
+    `Floer.trajectoryModuli`;
   - for the class `c` of the constant loops of a component, the comparison
     `Floer.LoopCappedOrbit.toDiscCappedOrbit` with the merged
     `DiscCappedOrbit` of `Orbit.lean`: injective, equivariant along
     `torusClasses c ≤ sphericalClasses M 1`, preserving action and grading,
-    and bijective when `M` is path connected. The normalization and the
-    old constant-orbit results are read through it.
+    and bijective when `M` is path connected. Tau Ceti's
+    `TauCeti.freeLoopTorusClassHom_map` and
+    `TauCeti.freeLoopTorusClassHom_eq_hurewiczIntHom` identify the torus
+    class of a self-cylinder of a constant loop with the Hurewicz class of
+    the sphere it closes up to. `Orbit.lean` stays, and the normalization
+    and the old constant-orbit results are read through this comparison.
 
-How the frame is carried over a cylinder, and which Chern number of a
-bundle over a torus `grading_vadd` uses, is left to the design issue of
-these files.
+### The frame over a cylinder
+
+Tau Ceti carries the frame itself
+(`Geometry/Symplectic/Manifold/ConleyZehnder/Cylinder.lean`). For a smooth
+cylinder `u` from a loop `γ` to a reference loop `γ₀`
+(`TauCeti.IsSmoothCylinder I γ γ₀ u`: `u (0, t) = γ t` for all `t`,
+`u (1, t) = γ₀ t` and `u (s, 1) = u (s, 0)` on the unit interval) and a
+periodic symplectic frame `φ₀` along `γ₀`, a frame of the cylinder extending
+`φ₀` (`TauCeti.SmoothTwoForm.IsCylinderFrame`) exists
+(`TauCeti.IsSmoothCylinder.exists_isCylinderFrame`), and
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex` is the index
+`TauCeti.SmoothTwoForm.frameConleyZehnderIndex` of a family `Φ` along `γ`
+read in its restriction to `γ`; it does not depend on that frame
+(`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq`). Nothing of this is
+redone here.
+
+The part's cappings run from `R.loop c` to `x`, and Tau Ceti's cylinders the
+other way. So `LoopCappedOrbit.grading` sends `(x, x̄)` to
+`n - round (hu.conleyZehnderIndex hω.isNondegenerate (R.isSymplecticFrame c)
+(R.frame_zero c) hΦ hΦσ)`, where `u` is a smooth representative of
+`CylinderClass.symm x̄` (from `exists_isSmoothCylinder`), `γ₀` the periodic
+extension of `R.loop c`, and `Φ = TauCeti.linearizedFlowAlong` along `x`,
+with `TauCeti.continuous_linearizedFlowAlong` and
+`TauCeti.SmoothTwoForm.eval₂_linearizedFlowAlong` for its hypotheses. As in
+`DiscCappedOrbit.grading`, the index is rounded before the function is shown
+to be well defined, and `n` is `finrank ℝ E / 2`.
+
+Why it depends only on the class: for two smooth cylinders `u`, `u'` from
+`x` to `γ₀`, Tau Ceti's cylinder-change law
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber`
+(`Geometry/Symplectic/Manifold/ConleyZehnder/Torus.lean`) says that the two
+indices differ by twice the torus clutching number
+`TauCeti.torusClutchingNumber` of the tangent bundle, for any tame almost
+complex structure, on the torus `rectangleTrans (u ∘ Prod.map (1 - ·) id)
+u'`. The next subsection turns that number into the Chern homomorphism of
+the class of the glued torus, which is zero when `u` and `u'` represent the
+same class, by `homologyClass_chain_sub`. For `x̄ - h` in place of `x̄` the
+same law gives `grading_vadd`; its sign is the one of
+`DiscCappedOrbit.grading_vadd`, as it must be for `toDiscCappedOrbit` to be
+equivariant and to preserve the grading.
+
+The other properties also come from Tau Ceti:
+
+- `changeReference` shifts the grading by twice the Maslov index of the loop
+  of changes of frame along `R.loop c` between the frame of `R` and the
+  frame of `R'` carried over a fixed cylinder from `R'.loop c` to
+  `R.loop c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`;
+  the shift does not depend on the orbit.
+- For a constant class, `R.loop c` and `R.frame c` are constant, and a
+  smooth based cap (`TauCeti.Floer.IsSmoothBasedCap`, which runs from the
+  loop to its centre as Tau Ceti's cylinders do) is a smooth cylinder to the
+  constant loop whose frames constant on the three other edges are
+  cylinder frames. So the two indices agree after the change of the constant
+  reference frame, whose Maslov index is zero; the lemma
+  `IsSmoothCylinder.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderIndex`
+  says this, and `toDiscCappedOrbit` preserves the grading by it.
+
+### Chern numbers and areas of tori
+
+Both homomorphisms are the real ones, from Tau Ceti; `LoopCappedOrbit.lean`
+takes no area or Chern homomorphism as an argument, unlike `Orbit.lean`.
+
+- **Chern.** `grading_vadd` adds `2 * hω.isNondegenerate.chernHomologyHom h`,
+  for `TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom :
+  H₂(M; ℤ) →+ ℤ`, defined in `LoopCappedOrbit.lean` like Tau Ceti's
+  `firstChernHom`: the clutching class `TauCeti.clutchingHomologyHom G F`
+  (`Topology/VectorBundle/Complex/ChernCocycle.lean`) of the tangent bundle
+  made complex by the compatible structure that `firstChernHom` chooses,
+  with model `G`. On torus classes it is the first Chern number of the
+  pulled back bundle on the torus: by
+  `TauCeti.clutchingHomologyHom_freeLoopTorusClassHom` its value on
+  `freeLoopTorusClassHom M γ a` is `TauCeti.freeLoopClutchingNumberHom G F γ a`,
+  the `torusClutchingNumber` of the swept torus, which
+  `TauCeti.torusClutchingNumber_fiber_eq_of_tames` makes independent of the
+  tame structure. Tau Ceti determines `clutchingHomologyHom` only on
+  Hurewicz and torus classes, and the grading only uses it on
+  `torusClasses c`. The lemmas are
+  `chernHomologyHom_freeLoopTorusClassHom` (the value above, for any tame
+  structure and any model) and `chernHomologyHom_hurewiczIntHom` (it is
+  `firstChernHom` on Hurewicz classes, through
+  `freeLoopTorusClassHom_eq_hurewiczIntHom` and
+  `TauCeti.torusClutchingNumber_eq_clutchingNumber`), which is the hypothesis
+  `hc` of `DiscCappedOrbit.grading` and so serves `toDiscCappedOrbit`. The
+  bridge from the cylinder-change law is
+  `torusClutchingNumber_rectangleTrans_eq_chernHomologyHom`: the clutching
+  number of the torus glued from `u` reversed and `u'` is the Chern
+  homomorphism of the class of the chain difference of the two cylinders,
+  read as a loop of free loops at `γ₀` through
+  `TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap`, with
+  `TauCeti.torusClutchingNumber_comp_squareSwap` for the order of the
+  coordinates and `homologyClass_chain_sub` for the class.
+- **Area.** `action_vadd` adds `TauCeti.closedFormHomologyPeriod ω' h`, the
+  period on $H_2(M;\mathbb Z)$ of `ω` as a closed form `ω'`
+  (`Geometry/Manifold/SmoothSingular/Period.lean`). On the push-forward of
+  the parameter torus along a smooth map it is the integral over the torus,
+  `TauCeti.closedFormHomologyPeriod_singularHomologyMap_addCircleProdFundamentalClass`
+  (`Geometry/Manifold/SmoothSingular/Torus.lean`). The action is defined on
+  a smooth representative `u` of `x̄` with Tau Ceti's
+  `rectangleIntegral` over the unit square, and is well defined by
+  `closedFormHomologyPeriod_homologyClass_chain_sub`: for smooth cylinders
+  `u`, `u'` between the same loops, the period on the class of
+  `chain u - chain u'` is the difference of their rectangle integrals. The
+  issue proves it either on smooth singular chains, whose simplices the
+  ordered triangulation of a smooth square are, with
+  `TauCeti.closedFormHomologyPeriod_homologyMap_ι_homologyπ`, or through
+  the torus lemma above, and fixes its sign there. For `toDiscCappedOrbit`,
+  `closedFormHomologyPeriod_hurewiczIntHom` (on the Hurewicz class of a
+  sphere the period is Tau Ceti's `sphereIntegralHom`) makes the period
+  satisfy the hypothesis `harea` of `DiscCappedOrbit.action`; Tau Ceti
+  `9417c6f053b8` has it only for the area form of the sphere, in private
+  lemmas of `Geometry/Manifold/SmoothSingular/FundamentalClass.lean`.
+
+Issues, in build order: one for `CylinderClass.lean`; one for
+`ReferenceLoop.lean`, which can start at once; and, after both, two for
+`LoopCappedOrbit.lean`: one for the smooth representatives, the type, the
+action of `torusClasses c`, `action` and `chernHomologyHom` with their
+lemmas, and one for `grading`, `changeReference` and `toDiscCappedOrbit`.
 
 ### What changes
 
@@ -1299,8 +1474,8 @@ refactor of *Gromov–Witten atlas* that its first issue makes. Of
 `Thickening/` takes, and the unfoldings and `StableMap.sectionDeriv` that
 `Regular/` takes.
 
-The files of *Classes of loops and of cylinders*: `CylinderClass.lean` can
-start at once; `ReferenceLoop.lean` follows it, and `LoopCappedOrbit.lean`
+The files of *Classes of loops and of cylinders*: `CylinderClass.lean` and
+`ReferenceLoop.lean` can start at once, and `LoopCappedOrbit.lean`
 follows both and `Orbit.lean`. The refactor of the merged files to the new
 index waits for `LoopCappedOrbit.lean`.
 
