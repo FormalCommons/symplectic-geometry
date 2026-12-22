@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainExits
+import SymplecticGeometry.Topology.Homeomorph.Closure
 
 /-!
-# The step of the gluing through one more box: its chains and its disc
+# The step of the gluing through one more box: its chains, its disc and its charts
 
 The gluing through several boxes of `SymplecticGeometry.BoxChainData` is built by induction on
 the number of boxes. `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`
@@ -28,6 +29,14 @@ uses, this disc is the disc `Γ'` that the step asks for, so that the family of 
 box `k + 1` by `succDisc` meets the hypothesis on the discs of
 `exists_continuousOn_mem_paramChains_succ`.
 
+The hypothesis that the step takes and gives back is
+`SymplecticGeometry.BoxChainData.IsParamChart`: a map `P` that parametrizes a set `G` of chains
+through the first `k + 1` boxes by a corner cube `K`, continuous and injective on `K`, with the
+faces of `K` at the broken chains. Then `P` is a
+homeomorphism from `K` onto the closure of `G` (`IsParamChart.exists_homeomorph`), by
+`ContinuousOn.exists_homeomorph_closure_image_of_injOn`, as `K` is the closure of its positive
+part.
+
 The step through one more box adapts the proof of Tau Ceti's two-box corner chart
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
 (`TauCeti/Analysis/Calculus/Morse/Gluing/Corner.lean`), with chains through several boxes in
@@ -40,11 +49,15 @@ place of two and continuity in place of smoothness.
   whose slice coordinate has norm at most `δ`.
 * `SymplecticGeometry.BoxChainData.succDisc`: the entrance disc of box `k + 1` on a chain
   through the first `k + 1` boxes.
+* `SymplecticGeometry.BoxChainData.IsParamChart`: a parametrization of a set of chains by a
+  corner cube.
 
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.succDisc_eq`: on a chain of `P` at the exit coordinate
   `ν (τ k) (m (τ, y)) s u`, the disc `succDisc` is `Γ' (τ k) (m (τ, y)) s`.
+* `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
+  a homeomorphism from the cube onto the closure of the chains.
 
 ## References
 
@@ -163,6 +176,51 @@ theorem succDisc_eq {X Y W : Type*} {k : ℕ} {a τ₀ δ₁ δ₂ : ℝ} {A : S
     NegGradientBoxChart.readStable_read _ hq]
   dsimp only
   rw [hΓ' _ hτk _ hmA _ hs _ hu]
+
+/-- **A parametrization of chains by a corner cube.** The map `P` parametrizes the set `G` of
+chains through the first `k + 1` boxes along the discs `Γ` by the cube
+`K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)`, with `S` compact and `0 < a`: `P` is continuous
+and injective on `K`, sends `K` into the chains with box parameters in `[0, a]`, and sends
+`(τ, y, v)` to a chain with box parameters `τ`; the image of the positive part
+`(0, a] ^ (k + 1) × S × closedBall 0 (r k)` of `K` is `G`; and the faces of the cube are the
+broken chains: on `K`, the box parameter `τ j` vanishes exactly when the piece `j` of the chain
+`P (τ, y, v)` enters box `j` on the stable set and leaves it on the unstable set of the critical
+point `c (j + 1)`. -/
+structure IsParamChart
+    (Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable)
+    {Y : Type*} [TopologicalSpace Y] (k : ℕ) (a : ℝ) (S : Set Y)
+    (G : Set (Chains M (k + 1)))
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) : Prop where
+  isCompact : IsCompact S
+  pos : 0 < a
+  continuousOn : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)))
+  injOn : InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)))
+  mem_paramChains : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)),
+    P q ∈ D.paramChains Γ (Icc 0 a) (k + 1)
+  snd_fst : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)), (P q).2.1 = q.1
+  image_eq : P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) = G
+  eq_zero_iff : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), ∀ j : Fin (k + 1),
+      τ j = 0 ↔ ((P (τ, y, v)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+        ((P (τ, y, v)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))
+
+/-- A parametrization `P` of a set `G` of chains by the corner cube
+`K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) is a
+homeomorphism from `K` onto the closure of `G`. -/
+theorem IsParamChart.exists_homeomorph {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) :
+    ∃ e : ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)) : Set _) ≃ₜ closure G,
+      ∀ q, (e q : Chains M (k + 1)) = P q.val := by
+  rw [← hP.image_eq]
+  refine hP.continuousOn.exists_homeomorph_closure_image_of_injOn hP.injOn
+    ((isCompact_univ_pi fun _ ↦ isCompact_Icc).prod
+      (hP.isCompact.prod (isCompact_closedBall _ _)))
+    (prod_mono (pi_mono fun _ _ ↦ Ioc_subset_Icc_self) subset_rfl) ?_
+  rw [closure_prod_eq, closure_pi_set]
+  refine prod_mono (pi_mono fun _ _ ↦ ?_) subset_closure
+  rw [closure_Ioc hP.pos.ne]
 
 end BoxChainData
 
