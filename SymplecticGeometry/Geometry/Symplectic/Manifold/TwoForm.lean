@@ -17,7 +17,9 @@ import TauCeti.Geometry.Symplectic.ExistsCompatible
 This file shows that a smooth two-form is nondegenerate exactly when it is nondegenerate on each
 tangent space, that a map pulling a form back to a nondegenerate one is an immersion, how the
 symplectic form at a point reads on differentials, that a manifold with a nondegenerate two-form
-has even dimension, and how pull-backs act on constant symplectic forms on vector spaces.
+has even dimension, and how pull-backs act on constant symplectic forms on vector spaces. It also
+defines when a map into a vector space pulls a constant symplectic form back to a given two-form on
+a set, the condition that Darboux charts satisfy on their source.
 
 A map that pulls `ω₁` back to a form `ω₀` at a point where `ω₀` is nondegenerate, with no
 assumption on `ω₁`, is an immersion there
@@ -25,6 +27,12 @@ assumption on `ω₁`, is an immersion there
 differential pairs to zero under `ω₀` with every vector. The proof is that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.injective_mvfderiv`, for maps into a manifold rather than
 a vector space.
+
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.IsConstPullbackOn σ form₀ φ s`: at every point `x` of `s`,
+  `σ_x v w = form₀ (dφ_x v) (dφ_x w)` for all tangent vectors `v` and `w` at `x`. It asks no
+  finite dimension of the target.
 
 ## Main results
 
@@ -90,6 +98,36 @@ theorem IsNondegenerate.even_finrank [Nonempty M₀] {ω₀ : SmoothTwoForm I₀
   by_cases hE : FiniteDimensional ℝ E₀
   · exact (hω₀.symplecticFormAt (Classical.arbitrary M₀)).even_finrank
   · simp [Module.finrank_of_infinite_dimensional hE]
+
+section IsConstPullbackOn
+
+variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- A map `φ` from `M` to a space `F` with a linear symplectic form `form₀` pulls the constant form
+`form₀` back to the two-form `σ` at the points of `s`: `σ_x v w = form₀ (dφ_x v) (dφ_x w)` for every
+`x ∈ s` and all tangent vectors `v` and `w` at `x`. A Darboux chart for `(σ, form₀)` is a partial
+diffeomorphism `chart` with `σ.IsConstPullbackOn form₀ chart chart.source`. -/
+structure IsConstPullbackOn (σ : SmoothTwoForm I M) (form₀ : SymplecticForm F) (φ : M → F)
+    (s : Set M) : Prop where
+  /-- At every point of `s`, `σ` is the pull-back of `form₀` along the derivative of `φ`. -/
+  eval₂_eq : ∀ x ∈ s, ∀ v w : TangentSpace I x,
+    σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w)
+
+variable {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : M → F} {s t : Set M}
+
+/-- `IsConstPullbackOn` unfolded. -/
+theorem isConstPullbackOn_iff : σ.IsConstPullbackOn form₀ φ s ↔ ∀ x ∈ s,
+    ∀ v w : TangentSpace I x, σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w) :=
+  ⟨fun h ↦ h.eval₂_eq, fun h ↦ ⟨h⟩⟩
+
+/-- The condition on a set implies it on every subset. -/
+theorem IsConstPullbackOn.mono (h : σ.IsConstPullbackOn form₀ φ s) (hts : t ⊆ s) :
+    σ.IsConstPullbackOn form₀ φ t :=
+  ⟨fun x hx ↦ h.eval₂_eq x (hts hx)⟩
+
+end IsConstPullbackOn
 
 end TauCeti.SmoothTwoForm
 

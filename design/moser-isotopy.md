@@ -389,8 +389,8 @@ The file has the name of Tau Ceti's file. It is in the namespace
 `form₀ : TauCeti.SymplecticForm F`. For the plan's statement, `F` is
 `StdSpace (Fin n)` and `form₀` is `stdForm (Fin n)`. A map `φ : M → F` pulls
 `form₀` back to `ω` at the points of `s` when `ω.IsConstPullbackOn form₀ φ s`,
-a structure defined in this file with the one field `eval₂_eq`; the
-statements of the file write their charts with it.
+a structure defined in `Geometry/Symplectic/Manifold/TwoForm.lean` with the one
+field `eval₂_eq`; the statements of the file write their charts with it.
 
 Milestone: *Darboux theorem with prescribed derivative*, stated as one
 theorem,
