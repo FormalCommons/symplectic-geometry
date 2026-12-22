@@ -485,7 +485,10 @@ variable {A}
 
 /-- On global sections, `constantSheafCompSheafRestrictIso` sends the restriction to `U` of the
 global section of the constant sheaf on `X` given by `M` to the global section of the constant
-sheaf on `U` given by `M`, both being the units of the adjunctions `constantSheafAdj`. -/
+sheaf on `U` given by `M`, both being the units of the adjunctions `constantSheafAdj`. The
+`eqToHom` of `sheafRestrict_obj_obj_obj'` reads the sections of the constant sheaf on `X` over
+the image of `U` as global sections of its restriction to `U`, so that the composite has the same
+type without unfolding `Opens.sheafRestrict`. -/
 @[reassoc]
 lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_hom (M : A) :
     (constantSheafAdj _ A Limits.isTerminalTop).unit.app M ≫
@@ -503,6 +506,8 @@ lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_
     sheafRestrictPushforwardAdjunction_unit_app_hom_app, Category.assoc,
     eqToHom_trans_assoc] at this
   rw [constantSheafCompSheafRestrictIso]
+  -- `this` is the goal with the preimage of `⊤` under the inclusion in place of `⊤`, which it is
+  -- by definition
   exact this
 
 end ConstantSheaf
