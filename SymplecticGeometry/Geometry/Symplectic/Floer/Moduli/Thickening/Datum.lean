@@ -1,0 +1,194 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Divisor
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
+public import TauCeti.Geometry.Manifold.TwoForm.Basic
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.EssBoundary
+
+/-!
+# Thickening data of Floer trajectories
+
+This file defines the thickening data of the implicit atlas on the moduli spaces of Floer
+trajectories over the `n`-simplex in a symplectic manifold `(M, ω)` ([Pardon2016],
+Definition 10.3.1), the elements of the index set `A^HF(Δⁿ)`.
+
+A datum `α : SymplecticGeometry.Floer.ThickeningDatum ω n` consists of
+
+* a compact set `divisor` in `M × S¹ × Δⁿ` that has a chart of one of the two local models at
+  each of its points (`SymplecticGeometry.Floer.IsDivisorModel`, in `Trajectory/Divisor.lean`);
+* a number `r ≥ 1` of extra marks;
+* a chart `chart : SymplecticGeometry.CurveChart 0 2 r` of genus-zero curves with two ordered and
+  `r` auxiliary marks, which is global and has the symmetric group: an isomorphism `permEquiv`
+  of its group with `Equiv.Perm (Fin r)` through which each `fibreIso γ b` permutes the auxiliary
+  marks, and a surjective classifying map. Then the classifying map induces a bijection from the
+  orbits of the base onto the stable curves (`ThickeningDatum.bijective_classifyQuotient`), so
+  the chart is a smooth model of the universal curve with its action of the symmetric group;
+* a finite-dimensional real normed space `E` with a representation `ρ` of `Equiv.Perm (Fin r)`;
+* a linear map `perturbation` from `E` into the perturbation forms of the chart
+  (`SymplecticGeometry.CurveChart.perturbationForms`: smooth, vanishing near the nodes and the
+  marks), equivariant for `ρ` read through `permEquiv`.
+
+The essential boundary of a datum, `ThickeningDatum.essBoundary`, is that of its divisor; it is
+closed (`ThickeningDatum.isClosed_essBoundary`) and is the closure of the points of the boundary
+of the divisor over the interior of the simplex (`ThickeningDatum.essBoundary_eq_closure`).
+
+The universal curve of the library's stable curves has no smooth structure, so a datum carries
+its own chart, as the thickening data of stable maps (`SymplecticGeometry.StableMap.Datum`) do;
+the perturbations are all real linear maps on the tangent spaces of the fibres, and only their
+antilinear parts for an almost complex structure enter the thickened equation.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition 10.3.1.
+-/
+
+public noncomputable section
+
+open scoped Manifold
+
+namespace SymplecticGeometry.Floer
+
+variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCorners ℝ F F}
+  {M : Type} [TopologicalSpace M] [ChartedSpace F M] [IsManifold I (⊤ : ℕ∞) M]
+
+/-- **A thickening datum of Floer trajectories** over the `n`-simplex in `(M, ω)`, an element of
+`A^HF(Δⁿ)` ([Pardon2016], Definition 10.3.1):
+
+* a compact set `divisor` in `M × S¹ × Δⁿ` with a chart of one of the two local models at each
+  of its points (`IsDivisorModel`);
+* a number `r ≥ 1` of extra marks;
+* a chart `chart` of genus-zero curves with two ordered and `r` auxiliary marks, with an
+  isomorphism `permEquiv` of its group with the symmetric group `Equiv.Perm (Fin r)` through which
+  each `fibreIso γ b` permutes the auxiliary marks, and with a surjective classifying map;
+* a finite-dimensional real normed space `E` with a representation `ρ` of `Equiv.Perm (Fin r)`;
+* a linear map `perturbation` from `E` into the perturbation forms of the chart, equivariant for
+  `ρ` through `permEquiv`.
+
+Pardon's perturbations are sections over the universal curve, antilinear for an almost complex
+structure of `M`. Here they live on a smooth chart chosen by the datum, and are all real linear
+maps from the tangent spaces of the fibres to `TM`; only their antilinear parts enter the
+thickened equation.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+thickening data. -/
+structure ThickeningDatum (ω : TauCeti.SmoothTwoForm I M) (n : ℕ) where
+  /-- The divisor of the datum, in `M × S¹ × Δⁿ`. -/
+  divisor : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))
+  /-- The divisor is compact. -/
+  isCompact_divisor : IsCompact divisor
+  /-- The divisor has a chart of one of the two local models at each of its points. -/
+  isDivisorModel_divisor : IsDivisorModel I divisor
+  /-- The number of extra marks, the points where a trajectory meets the divisor. -/
+  r : ℕ
+  /-- There is at least one extra mark. -/
+  one_le_r : 1 ≤ r
+  /-- The chart of genus-zero curves with two ordered and `r` auxiliary marks. -/
+  chart : CurveChart 0 2 r
+  /-- The group of the chart is the symmetric group on the auxiliary marks. -/
+  permEquiv : chart.Γ ≃* Equiv.Perm (Fin r)
+  /-- An element of the group of the chart permutes the auxiliary marks by its image under
+  `permEquiv`. -/
+  perm_fibreIso : ∀ γ b, (chart.fibreIso γ b).perm = permEquiv γ
+  /-- Every stable curve with `2 + r` marks is the curve over a point of the chart. -/
+  surjective_classify : Function.Surjective chart.classify
+  /-- The obstruction space. -/
+  E : Type
+  [normedAddCommGroup : NormedAddCommGroup E]
+  [normedSpace : NormedSpace ℝ E]
+  [finiteDimensional : FiniteDimensional ℝ E]
+  /-- The representation of the symmetric group on the obstruction space. -/
+  ρ : Representation ℝ (Equiv.Perm (Fin r)) E
+  /-- The perturbation that a vector of the obstruction space defines. -/
+  perturbation : E →ₗ[ℝ] chart.perturbationForms I M
+  /-- The perturbation is equivariant, for `ρ` read through `permEquiv`. -/
+  isEquivariant_perturbation : chart.IsEquivariant (ρ.comp permEquiv.toMonoidHom)
+    ((chart.perturbationForms I M).subtype ∘ₗ perturbation)
+
+namespace ThickeningDatum
+
+attribute [instance] normedAddCommGroup normedSpace finiteDimensional
+
+variable {ω : TauCeti.SmoothTwoForm I M} {n : ℕ} (α : ThickeningDatum ω n)
+
+variable [T2Space M] in
+/-- The divisor of a datum is closed. -/
+theorem isClosed_divisor : IsClosed α.divisor :=
+  α.isCompact_divisor.isClosed
+
+/-- **The classifying map of the chart of a datum induces a bijection** from the orbits of its
+base under its group onto the stable curves of genus zero with `2 + r` marks. -/
+theorem bijective_classifyQuotient : Function.Bijective α.chart.classifyQuotient :=
+  ⟨α.chart.injective_classifyQuotient, by
+    rw [← Set.range_eq_univ, CurveChart.range_classifyQuotient, Set.range_eq_univ]
+    exact α.surjective_classify⟩
+
+/-- The perturbation of a vector of the obstruction space is smooth. -/
+theorem perturbation_mem_smoothRelativeForms (e : α.E) :
+    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
+      α.chart.family.smoothRelativeForms I M :=
+  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).1
+
+/-- The perturbation of a vector of the obstruction space vanishes near the nodes and the marks
+of the fibres of the chart. -/
+theorem perturbation_mem_relativeFormsVanishingNear (e : α.E) :
+    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
+      α.chart.family.relativeFormsVanishingNear I M (α.chart.family.nodes ∪ α.chart.markSet) :=
+  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).2
+
+/-- **The pullback of the perturbation is invariant under the group of the chart**: for `γ` in
+the group of the chart, the pullback of the perturbation of `α.ρ (α.permEquiv γ) e` along `φ`
+followed by the isomorphism `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over
+`γ • b` is the pullback of the perturbation of `e` along `φ`. -/
+@[simp]
+theorem pullback_perturbation_trans_fibreIso {ι Flag : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+    {d : TauCeti.NodalGluing.FlagPairData ι Flag X} (γ : α.chart.Γ) (e : α.E)
+    {m : TauCeti.NodalGluing.Marking d (Fin 2 ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : TauCeti.NodalGluing.AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b).marking)
+    (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    α.chart.pullback (α.perturbation (α.ρ (α.permEquiv γ) e)).val
+        (φ.trans (α.chart.fibreIso γ b)) u z =
+      α.chart.pullback (α.perturbation e).val φ u z := by
+  simpa only [LinearMap.comp_apply, Submodule.subtype_apply, MonoidHom.coe_comp,
+    Function.comp_apply, MulEquiv.coe_toMonoidHom] using
+    α.isEquivariant_perturbation.pullback_trans_fibreIso γ e φ u z
+
+/-- **The essential boundary of a datum**: that of its divisor (`Floer.essBoundary`), the points
+of the divisor with a chart of the second local model. -/
+def essBoundary : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) :=
+  Floer.essBoundary I α.divisor
+
+theorem essBoundary_def : α.essBoundary = Floer.essBoundary I α.divisor :=
+  (rfl)
+
+/-- The essential boundary of a datum lies in its divisor. -/
+theorem essBoundary_subset : α.essBoundary ⊆ α.divisor := by
+  rw [essBoundary_def]
+  exact Floer.essBoundary_subset I α.divisor
+
+variable [T2Space M] in
+/-- The essential boundary of a datum is closed. -/
+theorem isClosed_essBoundary : IsClosed α.essBoundary := by
+  rw [essBoundary_def]
+  exact Floer.isClosed_essBoundary α.isDivisorModel_divisor α.isClosed_divisor
+
+variable [T2Space M] in
+/-- **The essential boundary of a datum is the closure** of the points of the boundary of its
+divisor (`Floer.divisorBoundary`) that lie over the interior of the simplex. -/
+theorem essBoundary_eq_closure :
+    α.essBoundary = closure {p ∈ divisorBoundary I α.divisor |
+      (p.2.2 : Fin n → ℝ) ∈ interior (TauCeti.orderPolytope (Fin n))} := by
+  rw [essBoundary_def]
+  exact Floer.essBoundary_eq_closure α.isDivisorModel_divisor α.isClosed_divisor
+
+end ThickeningDatum
+
+end SymplecticGeometry.Floer
+
+end
