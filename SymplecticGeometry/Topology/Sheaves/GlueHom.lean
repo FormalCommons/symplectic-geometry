@@ -305,6 +305,14 @@ section glueHomOfStalkMap
 variable (hU : IsOpenCover U) (ψ : ∀ x : X, F.presheaf.stalk x ⟶ G.presheaf.stalk x)
   (hψ : ∀ i (x : X) (hx : x ∈ U i), (U i).sheafRestrictStalkMap (φ i) ⟨x, hx⟩ = ψ x)
 
+include FC CC in
+/-- `glueHomOfStalkMap` is `glueHom`, with the agreement of the `φ i` on overlaps given by
+`agreeOnOverlaps_of_sheafRestrictStalkMap_eq`, since their stalk maps are all `ψ x`. -/
+theorem glueHomOfStalkMap_def :
+    glueHomOfStalkMap hU φ ψ hψ = glueHom hU φ (agreeOnOverlaps_of_sheafRestrictStalkMap_eq
+      fun i j x hi hj ↦ (hψ i x hi).trans (hψ j x hj).symm) :=
+  (rfl)
+
 /-- The restriction of `glueHomOfStalkMap` to each member `U i` of the cover is `φ i`. -/
 @[simp]
 theorem sheafRestrict_map_glueHomOfStalkMap (i : ι) :

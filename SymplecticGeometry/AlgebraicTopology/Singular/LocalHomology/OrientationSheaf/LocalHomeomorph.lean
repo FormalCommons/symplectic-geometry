@@ -57,8 +57,9 @@ with the side of `U` the germ lemma gives
 isomorphism on a point. Components on compact sets that are equal but not given in the same form,
 such as the image `j({x})` and `{j x}`, are compared by `TopCat.KPresheaf.kRestrict_comp_eqToHom`.
 
-When `f` is a local homeomorphism, `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`
-computes the map on stalks: read through `TopCat.Sheaf.stalkPullbackIso`,
+When `f` is a local homeomorphism,
+`SymplecticGeometry.sheafRestrictStalkMap_orientationSheafPullbackRestrictIso` computes the map
+on stalks: read through `TopCat.Sheaf.stalkPullbackIso`,
 `TopologicalSpace.Opens.sheafRestrictStalkIso` and `SymplecticGeometry.orientationKSheafStalkIso`,
 it is the inverse of Tau Ceti's local homology isomorphism
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph` at `x`, which does not depend on `U`
@@ -203,8 +204,9 @@ remains are identifications of iterated pushforwards
 * `stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom`:
   the map on stalks of the inverse of `orientationSheafRestrictIso` is the excision isomorphism of
   local homology.
-* `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`: for a local homeomorphism, the
-  map on stalks is the inverse of the local homology isomorphism of `f`.
+* `SymplecticGeometry.sheafRestrictStalkMap_orientationSheafPullbackRestrictIso`: for a local
+  homeomorphism, the map on stalks, read on the stalks of `M`, is the inverse of the local homology
+  isomorphism of `f`.
 * `SymplecticGeometry.orientationSheafPullbackIso_stalk`: the map on stalks of
   `orientationSheafPullbackIso` is the inverse of the local homology isomorphism of `f`.
 * `SymplecticGeometry.homEquiv_orientationSheafPullbackIso_hom`: for a homeomorphism, the
@@ -580,30 +582,35 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
   erw [reassoc_of% hN]
   exact Category.assoc _ _ _
 
-/-- The map on stalks of `orientationSheafPullbackRestrictIso`, for a local homeomorphism `f`. At a
-point `x` of `U`, read the stalk of `f^* O_N` at `x` as the stalk of `O_N` at `f x`
-(`TopCat.Sheaf.stalkPullbackIso`), the stalks of the restrictions to `U` as the stalks on `M`
-(`TopologicalSpace.Opens.sheafRestrictStalkIso`), and the stalks of the sheaves of orientation
-K-sheaves as local homology at points (`orientationKSheafStalkIso`): the map
-`Hₙ(N, N ∖ {f x}) → Hₙ(M, M ∖ {x})`, `n = dim E`, that it gives is the inverse of the local
-homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`. It does not
-depend on `U`. -/
-theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph f)
-    (U : Opens (TopCat.of M)) (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M))) (x : U) :
+/-- For a local homeomorphism `f`, the map on stalks at a point `x` of `U` of
+`orientationSheafPullbackRestrictIso`, read through
+`TopologicalSpace.Opens.sheafRestrictStalkMap`, is the map that does not depend on `U`: the
+stalk of `f^* O_N` at `x` read as the stalk of `O_N` at `f x` (`TopCat.Sheaf.stalkPullbackIso`),
+then as local homology `Hₙ(N, N ∖ {f x})`, `n = dim E` (`orientationKSheafStalkIso`), sent to
+`Hₙ(M, M ∖ {x})` by the inverse of the local homology isomorphism
+`TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`, and read as the stalk of `O_M` at
+`x`. -/
+theorem sheafRestrictStalkMap_orientationSheafPullbackRestrictIso (f : C(M, N))
+    (hf : IsLocalHomeomorph f) (U : Opens (TopCat.of M))
+    (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M))) (x : U) :
     haveI := ChartedSpace.locallyCompactSpace E M
     haveI := ChartedSpace.locallyCompactSpace E N
-    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f)
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
-          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x).hom ≫
-      (U.sheafRestrictStalkIso _ x).inv ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of U) x).map
-        (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom.hom ≫
-      (U.sheafRestrictStalkIso _ x).hom ≫
-      (orientationKSheafStalkIso k M (x : M) (E := E)).hom ≫
-      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom =
-      (orientationKSheafStalkIso k N (f x) (E := E)).hom := by
+    U.sheafRestrictStalkMap (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom x =
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f)
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x).inv ≫
+        (orientationKSheafStalkIso k N (f x) (E := E)).hom ≫
+        (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x
+          (finrank ℝ E)).inv ≫
+        (orientationKSheafStalkIso k M x (E := E)).inv := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
+  -- move the isomorphisms of the right side to the left, so that the map is read from the stalk
+  -- of `O_N` at `f x` to local homology at `f x`
+  rw [Opens.sheafRestrictStalkMap_def]
+  simp only [← Category.assoc]
+  rw [Iso.eq_comp_inv, Iso.eq_comp_inv, Iso.eq_inv_comp]
+  simp only [Category.assoc]
   -- split the stalk map into the steps of `orientationSheafPullbackRestrictIso`, keeping the two
   -- steps on the side of `N` together, as the excision stalk lemma has them
   rw [orientationSheafPullbackRestrictIso_def, Iso.trans_hom, ← Iso.trans_assoc, Iso.trans_hom,
@@ -622,33 +629,6 @@ theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHom
   -- the point `(f.comp (ContinuousMap.subtypeVal U)) x` is `f x` by definition, and it occurs in
   -- the type of the stalk, so it is not rewritten
   rfl
-
-/-- For a local homeomorphism `f`, the map on stalks at a point `x` of `U` of
-`orientationSheafPullbackRestrictIso`, read through
-`TopologicalSpace.Opens.sheafRestrictStalkMap`, is the map that does not depend on `U`: the
-stalk of `f^* O_N` at `x` read as the stalk of `O_N` at `f x` (`TopCat.Sheaf.stalkPullbackIso`),
-then as local homology at `f x` (`orientationKSheafStalkIso`), sent back by the local homology
-isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`, and read as the stalk of
-`O_M` at `x`. -/
-theorem sheafRestrictStalkMap_orientationSheafPullbackRestrictIso (f : C(M, N))
-    (hf : IsLocalHomeomorph f) (U : Opens (TopCat.of M))
-    (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M))) (x : U) :
-    haveI := ChartedSpace.locallyCompactSpace E M
-    haveI := ChartedSpace.locallyCompactSpace E N
-    U.sheafRestrictStalkMap (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom x =
-      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f)
-          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
-            (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x).inv ≫
-        (orientationKSheafStalkIso k N (f x) (E := E)).hom ≫
-        (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x
-          (finrank ℝ E)).inv ≫
-        (orientationKSheafStalkIso k M x (E := E)).inv := by
-  have := ChartedSpace.locallyCompactSpace E M
-  have := ChartedSpace.locallyCompactSpace E N
-  rw [Opens.sheafRestrictStalkMap_def,
-    ← orientationSheafPullbackRestrictIso_stalk k f hf U hU x (E := E)]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc,
-    Category.comp_id]
 
 /-- For Hausdorff spaces `M` and `N` charted on a finite-dimensional real normed space `E` and a
 local homeomorphism `f : M → N`, the sheaf pullback along `f` of the sheaf of the orientation
