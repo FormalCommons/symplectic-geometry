@@ -1159,12 +1159,13 @@ differentiated in the base.
    that the `α`-coordinates of `chartImage c` fill the fibre over
    `chartBase A α c`,
    since `chartImage c₀` is the graph of a continuous function on the
-   compact fibre. Also `thickened.eventually_preimage_subset`: for a
-   closed `S ⊆ M` and an open `W ⊆ α.val.chart.X` containing the
-   `α`-coordinates of the points of `chartImage c₀` over `S`, eventually
-   near `c₀` every point of `chartImage c` over `S` has its
-   `α`-coordinate in `W` (the upper half of the Vietoris topology,
-   applied to the complement of `S ×ˢ Wᶜ`).
+   compact fibre. Also `thickened.eventually_inter_subset`: for a
+   closed `S ⊆ M × ((γ : A) → γ.val.chart.X)` and an open
+   `W ⊆ α.val.chart.X` containing the `α`-coordinates of the points of
+   `chartImage c₀` in `S`, eventually near `c₀` every point of
+   `chartImage c` in `S` has its `α`-coordinate in `W` (the upper half of
+   the Vietoris topology, applied to the complement of the points of `S`
+   with `α`-coordinate off `W`).
 3. **Transverse intersections persist** (`thickened.eventually_isTransverse`,
    in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀`
    with a representative
