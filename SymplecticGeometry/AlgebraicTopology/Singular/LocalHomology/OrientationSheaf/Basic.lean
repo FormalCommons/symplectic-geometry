@@ -1060,18 +1060,32 @@ theorem orientationSheafInteriorStalkIso_def (x : I.interior M) :
 
 /-- `orientationSheafInteriorStalkIso` sends the germ at `x` of a section over an open set `U` of
 `M` to its component on `{x}`, in `Hₙ(M°, M° ∖ {x}; k)`: a section of the orientation sheaf over
-`U` is a section of the orientation sheaf of `M°` over `U ∩ M°`. -/
+`U` is a section of the orientation sheaf of `M°` over `U ∩ M°`. The `eqToHom`s are identities by
+definition (`orientationSheaf_def`, `TopCat.Sheaf.pushforward_obj_obj_obj`,
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, `TauCeti.orientationKSheaf_obj`,
+`TauCeti.localHomologyKPresheaf_obj`); with them, adjacent factors have the same objects without
+unfolding, so the composite reassociates. -/
 @[reassoc (attr := simp)]
 theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens M)
     (hx : x.val ∈ U) :
     (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafInteriorStalkIso k M I x).hom =
+      haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
       eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U)) (orientationSheaf_def k M I)) ≫
+      eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) U) ≫
+      eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)
+        ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U)) ≫
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
         ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U) {x}
         (Set.singleton_subset_iff.2 hx) ≫
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
-        (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) := by
+        (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
+      eqToHom (TauCeti.localHomologyKPresheaf_obj (ModuleCat.of k k) (I.interior M)
+        (Module.finrank ℝ E) (Opposite.op ({x} : Compacts (TopCat.of (I.interior M))))) := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   rw [orientationSheafInteriorStalkIso_def]
   -- a term, not `rw`: the lemmas below meet the same stalks and sections only up to unfolding
@@ -1346,8 +1360,9 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   rw [orientationRelBoundarySheafRestrictIso_def, Iso.trans_hom]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
     eqToIso.hom] at h ⊢
-  erw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app, TopCat.KPresheaf.toPresheaf_map_kRestrict,
-    eqToHom_refl, CategoryTheory.Functor.map_id] at h
+  rw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app] at h
+  simp only [eqToHom_trans_assoc] at h
+  erw [TopCat.KPresheaf.toPresheaf_map_kRestrict, eqToHom_refl, CategoryTheory.Functor.map_id] at h
   simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h
   erw [Category.id_comp] at h
   exact h

@@ -328,14 +328,12 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
   obtain ⟨hTa, -, -, hFz⟩ :=
     (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hzt hz't hT
   set F := q' ∘ negGradientFlow g hf T ∘ q.symm
-  set e := (Submodule.prodEquivOfIsCompl _ _
-    (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
-  set e' := (Submodule.prodEquivOfIsCompl _ _
-    (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).toContinuousLinearEquiv
-  have he : ∀ x, (e x : E) = x.1 + x.2 := fun x ↦ by
-    rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
+  set e := Submodule.prodEquivOfIsTopCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP)
+  set e' :=
+    Submodule.prodEquivOfIsTopCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')
+  have he : ∀ x, (e x : E) = x.1 + x.2 := Submodule.prodEquivOfIsTopCompl_apply _
   have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
-    rw [hΨ, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_toContinuousLinearEquiv']
+    rw [hΨ, Submodule.coe_symm_prodEquivOfIsTopCompl, Submodule.coe_prodEquivOfIsTopCompl]
   have ha : q.symm z ∈ q.source := q.map_target hzt
   have he₀ : e (0, ⟨z, hPz⟩) = z := by simp [he]
   obtain ⟨D, hD, -⟩ := exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm g hf hq hq' T ha
@@ -353,9 +351,8 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
     ?_, ?_, fun a b hab ↦ ?_, ?_⟩
   · rw [← he₀] at hD
     exact (funext hΨe) ▸ e'.symm.hasStrictFDerivAt.comp _ (hD.comp _ e.hasStrictFDerivAt)
-  · rw [hΨe, he₀, hFz]
-    exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl hP') ⟨z', hPz'⟩
+  · rw [hΨe, he₀, hFz, ContinuousLinearEquiv.symm_apply_eq,
+      Submodule.prodEquivOfIsTopCompl_apply, Submodule.coe_zero, add_zero]
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply] at hab
     exact (Prod.mk.inj (e.injective (D.injective (e'.symm.injective hab)))).2
   · rw [hV, hDf]

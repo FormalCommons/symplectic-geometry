@@ -5,14 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
+import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleLevelEnergy
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSphere
 
 /-!
@@ -40,6 +43,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   of the maps of its levels, listed with the place of each in the tree.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: it is the sum of the energies of their
   spheres.
+* `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`: the same
+  for trees of solutions for Floer data at parameters in a compact window, about a point `c₀`,
+  with a mass gap below a threshold that depends only on the data; it asks only for the
+  hypotheses at the root.
 
 ## Proof
 
@@ -70,6 +77,22 @@ map over `B_r(z) \ {z}`, which tends to `0` by Tau Ceti's
 `TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`. The levels of a tree are indexed
 by `Option (Σ z : Z, ιz)`: the top level, and the levels `ιz` of the child trees.
 
+For the parametric statement, the property of the roots is that of
+`TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeNeck_of_tendsto`, handed to the children by
+`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`, and the
+integrability and the
+convergence of the energy densities at the levels below the root come as in the proof of
+`TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeNeck_of_parametric` (both in
+`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`). The
+vanishing of the neck energy between a level and a child level is
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`), with the
+three bounds of `TauCeti.SmoothTwoForm.IsSmallNeck` from
+`TauCeti.SmoothTwoForm.IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`. The annuli of the
+bound `annulus` eventually lie in the domain `Ω` of the maps since the composed centres tend to
+`c₀ ∈ Ω` and the composed scales tend to `0` (Tau Ceti's
+`TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`).
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -87,6 +110,8 @@ open Complex (equivRealProdCLM
   setIntegral_preimage_equivRealProdCLM_symm)
 
 namespace TauCeti.SmoothTwoForm
+
+section Tree
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -358,6 +383,192 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
     hpar, fun i ↦ ⟨hVv i, hVq i, hV i, hVh i⟩, ?_⟩
   rw [hm]
   exact Finset.sum_congr rfl fun i _ ↦ (hE i).symm
+
+end Tree
+
+section Parametric
+
+variable {E H M F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ P]
+  {ω : SmoothTwoForm I M} {Ks Kt : P → ℝ × ℝ → M → ℝ}
+  {J : P → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+
+attribute [local instance] Complex.finrank_real_complex_fact in
+/-- **No energy is lost on the necks of a bubble tree of solutions for data at parameters in a
+compact window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window
+`C × D` of parameters and domain points, with `C` and `D` compact
+(`IsNondegenerate.IsUniformFloerData`). Then there is `δ₀ > 0`, depending only on the data, with
+the following property.
+
+Let `uₙ` be maps that, for all large `n`, are `C³` on an open set `Ω ⊆ D` and solve the Floer
+equation there for the data at parameters `pₙ → p₀`, eventually in `C`, with energy densities
+eventually integrable on `Ω`. Let a bubble tree of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀`, of
+mass `m` and with mass gap `η < δ₀`, have eventually positive root scales `εₙ → ε₀` and root
+centres with `sₙ + εₙ w₀ → c₀ ∈ Ω`. Suppose that at the root the mass `m` concentrates at `w₀`
+(`hg`, `hconc`, `hloc₀`) and the neck between the rescaling and every level at the root whose
+normalisation `a` has `m ≤ a + η` carries vanishing energy (`hneck₀`, an `IsNegligibleNeck`), as
+in `IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
+
+Then the conclusion of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` holds for the property of
+the roots of `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: eventually positive converging scales,
+and centres whose point at the root tends to `c₀`. That is, there are finitely many levels of the
+data, each with such a root and with its place in the tree recorded, whose spheres have energies
+`TauCeti.SmoothTwoForm.energy` summing to `m`.
+
+The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` are
+derived for that property. Of the soft-rescaling hypotheses of Tau Ceti's neck theorem
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`, the
+statement takes none directly: at the root it takes the vanishing of the neck energy `hneck₀`;
+below the root that vanishing comes from
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`, for
+the threshold `δ₀`, with the bounds `outer`, `annulus` and `inner` of `IsSmallNeck` proved at each
+pair of levels, and the annuli of the bound `annulus` eventually in `Ω`. -/
+theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
+    (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
+    (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄
+      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄
+      ⦃η m ε₀ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄ ⦃g : ℝ → ℝ⦄,
+      IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m → η < δ₀ →
+      Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
+      (∀ᶠ n in atTop, 0 < ε n) → Tendsto ε atTop (𝓝 ε₀) →
+      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀) →
+      Tendsto g (𝓝[>] 0) (𝓝 0) →
+      (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
+        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
+      (∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+        IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
+          (ball (s n + ε n • w₀) (ε n * r)) ∧
+        0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) →
+      IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
+      ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
+        (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
+        (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
+        (Vᵢ : ι → OnePoint ℂ → M),
+        (∀ i, IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u (sᵢ i) (εᵢ i) (wᵢ i)
+            (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i) (qᵢ i) (mᵢ' i) (aᵢ i) ∧
+          ((∀ᶠ n in atTop, 0 < εᵢ i n) ∧ (∃ ε₀, Tendsto (εᵢ i) atTop (𝓝 ε₀)) ∧
+            Tendsto (fun n ↦ sᵢ i n + εᵢ i n • wᵢ i) atTop (𝓝 c₀))) ∧
+        (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀) ∧
+        (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
+          εᵢ i = fun n ↦ εᵢ j n * εᵢ' j n) ∧
+        (∀ i, (∀ z : ℂ, Vᵢ i z = vᵢ i (equivRealProdCLM z)) ∧ Vᵢ i ∞ = qᵢ i ∧
+          ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (Vᵢ i) ∧
+          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀
+            (Vᵢ i)) ∧
+        m = ∑ i, ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+              (finCongr ((finrank_real_of_complex ℂ).symm.trans
+                Complex.finrank_real_complex))) (Vᵢ i) := by
+  obtain ⟨δ₀, hδ₀, hneckF⟩ :=
+    hω.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric he he_inj hC hD
+      hF
+  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hε hε₀
+    hsw hg hconc hloc₀ hneck₀ ↦ ?_⟩
+  have hU : Ω ∈ 𝓝 c₀ := hΩ.mem_nhds hc₀
+  obtain ⟨r₀, hr₀, hr₀Ω⟩ := Metric.isOpen_iff.1 hΩ c₀ hc₀
+  have hW : W ∈ 𝓝 (p₀, c₀) :=
+    hF.isOpen.mem_nhds (hF.prod_subset ⟨hC.isClosed.mem_of_tendsto hp hpC, hΩD hc₀⟩)
+  have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
+    hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
+  -- The roots that the induction keeps: eventually positive converging scales, and centres
+  -- whose point at the root tends to `c₀`.
+  set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
+    (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
+  -- At a level whose root is in `P`, the composed scales tend to `0⁺`, the composed centres tend
+  -- to `c₀`, and the root of the child at every point is in `P`.
+  have hlev : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+      P s ε w₀ → Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝[>] 0) ∧
+        Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) ∧
+        ∀ z, P (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z :=
+    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hl.tendsto_mul_scale_and_tendsto_add_smul hP
+  -- The hypotheses at the levels below the root, as in `IsBubbleTree.isBubbleTreeNeck_of_tendsto`
+  -- and `IsBubbleTree.isBubbleTreeNeck_of_parametric`.
+  have hball ⦃c : ℕ → ℝ × ℝ⦄ ⦃κ : ℕ → ℝ⦄ (hc : Tendsto c atTop (𝓝 c₀))
+      (hκ : Tendsto κ atTop (𝓝 0)) (z : ℝ × ℝ) (r : ℝ) :=
+    eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
+      (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hc hκ z r
+  have hloc : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+      P s ε w₀ → ∀ z ∈ Z, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+        IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
+          (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r)) ∧
+        0 ≤ᵐ[volume.restrict (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r))]
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) :=
+    fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ .of_forall fun r ↦
+      hball (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) z r
+  have hlocR : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+      P s ε w₀ → ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
+          (ball (s n + ε n • s' n) (ε n * ε' n * R)) :=
+    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ .of_forall fun R ↦ by
+      simpa using (hball (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
+        0 R).mono fun _ hn ↦ hn.1
+  have hdens : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+      P s ε w₀ → TendstoLocallyUniformlyOn
+        (fun n ↦ ω.floerEnergyDensity
+          (fun w x ↦ (ε n * ε' n) * Ks (p n) (s n + ε n • s' n + (ε n * ε' n) • w) x)
+          (fun w x ↦ (ε n * ε' n) * Kt (p n) (s n + ε n • s' n + (ε n * ε' n) • w) x)
+          (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
+        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ :=
+    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
+      hl.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp (hlev hl hP).2.1
+        (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) isCompact_univ hW
+        (fun x _ ↦ (hF.contDiffOn_hamiltonianVectorField_s x).continuousOn)
+        (fun x _ ↦ (hF.contDiffOn_hamiltonianVectorField_t x).continuousOn)
+        (MDifferentiable.continuous he).continuousOn he_inj.injOn hU
+        (hu.mono fun _ hn ↦ hn.mdifferentiableOn (by norm_num))
+        (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
+  -- The level hypotheses for `P`, with the vanishing of the neck energy below the root.
+  refine h.exists_eq_sum_energy_of_tendsto (P := P)
+    { pos := fun _ _ _ hP ↦ hP.1
+      child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hlev hl hP).2.2 z
+      loc := hloc
+      dens := hdens
+      neck := fun s ε w₀ ε' s' Z v q m' a hl hP z hz ↦
+        ⟨fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩ }
+    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ hg hconc hloc₀ hneck₀
+  -- The neck between a level and a child level whose unit disc keeps the mass up to `η`.
+  obtain ⟨hκ, -, hPc⟩ := hlev hl hP
+  -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`.
+  have hsn := hl.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hκ.eventually self_mem_nhdsWithin) hη
+    (hloc hl hP z hz) fun _ _ _ _ _ _ _ hc' ↦
+      ⟨hc'.eventually_mul_pos (hPc z).1, hlocR hc' (hPc z), hdens hc' (hPc z)⟩
+  -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
+  -- of radii at most `2 ρ κₙ` eventually lie in `Ω`.
+  have hAΩ : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ |
+      2 * (ε n * ε' n * ε'' n) ≤
+        ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
+      ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
+        2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
+    .of_forall fun ρ ↦ (TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall
+      (p := fun n ↦ equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n))
+      (by simpa only [ContinuousLinearEquiv.apply_symm_apply] using (hlev hc (hPc z)).2.1)
+      (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
+      (half_pos hr₀)).mono fun _ hn w hw ↦
+      hr₀Ω (closedBall_subset_ball (half_lt_self hr₀) (hn w hw.2))
+  exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
+    (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
+    (hsn.annulus hc hmη) (hsn.inner hc)
+
+end Parametric
 
 end TauCeti.SmoothTwoForm
 

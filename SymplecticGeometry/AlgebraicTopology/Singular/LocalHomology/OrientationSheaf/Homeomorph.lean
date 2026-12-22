@@ -402,14 +402,14 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInterior
     NatTrans.comp_app]
   simp only [TopCat.Sheaf.eqToHom_hom_app]
   -- the `eqToHom`s between the two descriptions of the sections of the orientation sheaves cancel
-  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans_assoc,
+  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_trans_assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   -- the component over `V` of the pushforward along `N° → N` is the component over `V ∩ N°`
   erw [orientationSheafPushforwardIso_hom_app_kRestrict_assoc k (E := E) (L := {x})]
   case hL => exact Set.singleton_subset_iff.2 hx
   case hKL => exact fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h)
-  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id]
+  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
+    Category.comp_id]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
 
