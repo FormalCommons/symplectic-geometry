@@ -67,6 +67,12 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
   isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`,
   and (`..._of_comp_eq`) the same for a map `h` equal to `f ≫ g`, where the stalks at `h x` and
   `g (f x)` are identified.
+* `TopCat.Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq`:
+  the isomorphism `f^* g^* F ≅ h^* F`, for a map `h` equal to `f ≫ g`, on stalks, read through
+  the inverses of `TopCat.Sheaf.stalkPullbackIso`.
+* `TopCat.Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv`
+  (with its `_assoc` form): for two factorizations `f₁ ≫ g₁ = h = f₂ ≫ g₂`, the isomorphism
+  `f₁^* g₁^* F ≅ f₂^* g₂^* F` through `h^* F` on stalks.
 * `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans`:
   the isomorphism `(g ∘ f)^* F ≅ f^* g^* F ≅ f^* G ≅ H` on stalks.
 * `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`: the
@@ -278,6 +284,54 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_o
   subst hfg
   rw [eqToHom_refl, Category.id_comp]
   exact stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app f g F x
+
+/-- On stalks, the isomorphism `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`,
+for a map `h` equal to `f ≫ g`: read through the inverses of `TopCat.Sheaf.stalkPullbackIso`,
+the stalk of `f^* g^* F` at a point `x` of `X` is the stalk of `F` at `g (f x)`, that of `h^* F` is
+the stalk of `F` at `h x`, and the map between them is the identification of the stalks of `F` at
+these equal points. -/
+@[reassoc]
+theorem stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq
+    (f : X ⟶ Y) (g : Y ⟶ Z) {h : X ⟶ Z} (hfg : f ≫ g = h) (F : Z.Sheaf A) (x : X) :
+    (Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).hom.app F).hom ≫
+        (stalkPullbackIso _ h F x).inv =
+      (stalkPullbackIso _ f ((pullback A g).obj F) x).inv ≫
+        (stalkPullbackIso _ g F (f x)).inv ≫
+          eqToHom (congrArg F.presheaf.stalk
+            ((TopCat.comp_app f g x).symm.trans (ConcreteCategory.congr_hom hfg x))) := by
+  rw [← cancel_epi ((Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).inv.app F).hom),
+    ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app,
+    ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp,
+    ← cancel_epi (stalkPullbackIso _ h F x).hom,
+    reassoc_of% (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq
+      f g hfg F x)]
+  simp
+
+/-- On stalks, two factorizations of one map. For `f₁ ≫ g₁ = h` and `f₂ ≫ g₂ = h`, the
+isomorphism `f₁^* g₁^* F ≅ h^* F ≅ f₂^* g₂^* F` made of `TopCat.Sheaf.pullbackCompIsoOfEq` for the
+first equality and the inverse of that for the second, read through
+`TopCat.Sheaf.stalkPullbackIso` on both sides, is the identification of the stalks of `F` at the
+equal points `g₁ (f₁ x)` and `g₂ (f₂ x)`. -/
+@[reassoc]
+theorem stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
+    {Y' : TopCat.{v}} (f₁ : X ⟶ Y) (g₁ : Y ⟶ Z) (f₂ : X ⟶ Y') (g₂ : Y' ⟶ Z) {h : X ⟶ Z}
+    (e₁ : f₁ ≫ g₁ = h) (e₂ : f₂ ≫ g₂ = h) (F : Z.Sheaf A) (x : X) :
+    (Presheaf.stalkFunctor A x).map
+        ((pullbackCompIsoOfEq A e₁).hom.app F ≫ (pullbackCompIsoOfEq A e₂).inv.app F).hom ≫
+      (stalkPullbackIso _ f₂ ((pullback A g₂).obj F) x).inv ≫
+        (stalkPullbackIso _ g₂ F (f₂ x)).inv =
+      (stalkPullbackIso _ f₁ ((pullback A g₁).obj F) x).inv ≫
+        (stalkPullbackIso _ g₁ F (f₁ x)).inv ≫
+          eqToHom (congrArg F.presheaf.stalk
+            (ConcreteCategory.congr_hom (e₁.trans e₂.symm) x)) := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc,
+    (Iso.eq_inv_comp _).2
+      (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq
+        f₂ g₂ e₂ F x)]
+  simp only [Category.assoc]
+  rw [reassoc_of% (stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq
+    f₁ g₁ e₁ F x)]
+  simp
 
 /-- For continuous maps `f : C(X, Y)` and `g : C(Y, Z)` of topological spaces, a sheaf `F` on `Z`
 and isomorphisms `α : g^* F ≅ G` and `β : f^* G ≅ H`, the isomorphism `(g ∘ f)^* F ≅ H` made of
