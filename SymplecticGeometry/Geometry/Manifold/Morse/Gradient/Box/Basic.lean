@@ -568,6 +568,17 @@ theorem coe_addLEquiv : (B.addLEquiv : B.stable × B.unstable →L[ℝ] E) = B.a
 theorem addLEquiv_apply (x : B.stable × B.unstable) : B.addLEquiv x = B.addL x := by
   rw [← coe_addLEquiv, ContinuousLinearEquiv.coe_coe]
 
+/-- The inverse of `B.addLEquiv` recovers a pair of a stable and an unstable vector from its sum
+`B.addL x`. -/
+@[simp]
+theorem addLEquiv_symm_addL (x : B.stable × B.unstable) : B.addLEquiv.symm (B.addL x) = x := by
+  rw [← addLEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- Summing the two parts that the inverse of `B.addLEquiv` gives for `v` returns `v`. -/
+@[simp]
+theorem addL_addLEquiv_symm (v : E) : B.addL (B.addLEquiv.symm v) = v := by
+  rw [← addLEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
+
 /-- The map `B.addL` is surjective: every vector of the model space is the sum of a stable and an
 unstable vector at the critical point. -/
 theorem addL_surjective : Function.Surjective B.addL := by
