@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
@@ -25,8 +26,8 @@ behaviour at `x.u`:
 * `SymplecticGeometry.StableMap.ThickenedMap.markDirection x α ys`: for values `ys k` of a map at
   the extra marks `x_k` of `α`, the motion of the auxiliary marks of the curve over `x.b α`. The
   displacement of `ys k` from `x.u x_k`, read in the extended chart of `M` at `x.u x_k` and cut
-  off there by a `SmoothBumpFunction` (`ThickenedMap.markDisplacement`), is sent to the tangent
-  space of the curve at `x_k` by minus the inverse of the transversality isomorphism
+  off there by a `SmoothBumpFunction` (`SymplecticGeometry.chartDisplacement`), is sent to the
+  tangent space of the curve at `x_k` by minus the inverse of the transversality isomorphism
   (`ThickenedMap.markCorrection`, from `IsTransverse.mfderivEquivQuotient`), so that the moved
   mark stays on the divisor to first order (`ThickenedMap.mfderiv_markCorrection_add_mem_range`),
   and then carried by the differential of `x.φ α`. It is smooth in `ys` and vanishes at the
@@ -61,8 +62,8 @@ of the derivative of the displacement of `u t x_k`
 (`ThickenedMap.eq_markCorrection_of_mfderiv_add_mem`, through
 `SymplecticGeometry.StableMap.IsTransverse.eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem`); the
 displacement has the identity as derivative at the mark
-(`ThickenedMap.hasMFDerivAt_markDisplacement`), so along `u` it has the derivative of
-`t ↦ u t x_k` (`ThickenedMap.hasMFDerivAt_markDisplacement_comp`). The derivative of
+(`SymplecticGeometry.hasMFDerivAt_chartDisplacement`), so along `u` it has the derivative of
+`t ↦ u t x_k` (`SymplecticGeometry.hasMFDerivAt_chartDisplacement_comp`). The derivative of
 `markDirection` along `u`, with its entries reindexed, is entrywise `markDirectionL` after the
 derivative of the displacement (`ThickenedMap.hasMFDerivAt_markDirection_comp`); given
 `u 0 = x.u`, its value on the unit vector is the tuple whose `j`-th entry is `markDirectionL` at
@@ -198,78 +199,18 @@ theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → �
 
 variable [FiniteDimensional ℝ F]
 
-/-- The cut-off at the `k`-th extra mark of a datum `α`: a smooth bump function of `M` at the
-image `x.u x_k` of the mark, supported in the chart of `M` there. -/
-def markBump (k : Fin α.val.r) : SmoothBumpFunction I (x.u ((x.marking α).point (.inr k))) :=
-  Classical.arbitrary _
-
-omit [FiniteDimensional ℝ F] in
-theorem markBump_def (k : Fin α.val.r) :
-    x.markBump α k =
-      Classical.arbitrary (SmoothBumpFunction I (x.u ((x.marking α).point (.inr k)))) :=
-  (rfl)
-
-/-- **The displacement from the `k`-th extra mark** of a datum `α`: for a point `q` of `M`, the
-difference of `q` and of the image `x.u x_k` of the mark in the extended chart of `M` at
-`x.u x_k`, cut off by `ThickenedMap.markBump`. -/
-def markDisplacement (k : Fin α.val.r) (q : M) : F :=
-  x.markBump α k q • (extChartAt I (x.u ((x.marking α).point (.inr k))) q -
-    extChartAt I (x.u ((x.marking α).point (.inr k))) (x.u ((x.marking α).point (.inr k))))
-
-theorem markDisplacement_def (k : Fin α.val.r) (q : M) :
-    x.markDisplacement α k q = x.markBump α k q •
-      (extChartAt I (x.u ((x.marking α).point (.inr k))) q -
-        extChartAt I (x.u ((x.marking α).point (.inr k))) (x.u ((x.marking α).point (.inr k)))) :=
-  (rfl)
-
-/-- The displacement from an extra mark vanishes at the image of the mark. -/
-@[simp]
-theorem markDisplacement_self (k : Fin α.val.r) :
-    x.markDisplacement α k (x.u ((x.marking α).point (.inr k))) = 0 := by
-  rw [markDisplacement_def, sub_self, smul_zero]
-
-variable {x α} in
-/-- **The displacement from an extra mark depends only on its image**: if the `k`-th extra mark
-of `x` for `α` and the `k'`-th one of `y` for `α'` have the same image in `M`, the displacements
-from them are the same function on `M`. -/
-theorem markDisplacement_eq_of_u_eq {y : ThickenedMap Jfam β A} {α' : A} {k : Fin α.val.r}
-    {k' : Fin α'.val.r}
-    (h : x.u ((x.marking α).point (.inr k)) = y.u ((y.marking α').point (.inr k'))) :
-    x.markDisplacement α k = y.markDisplacement α' k' := by
-  funext q
-  rw [markDisplacement_def, markDisplacement_def, markBump_def, markBump_def]
-  generalize x.u ((x.marking α).point (.inr k)) = p at h ⊢
-  subst h
-  rfl
-
-/-- **The displacement from an extra mark has the identity as derivative at the mark**: at the
-image `x.u x_k` of the `k`-th extra mark, the displacement from `x.u x_k` has the identity of `F`
-as derivative. Near `x.u x_k` the cut-off `ThickenedMap.markBump` is `1`, and the displacement is
-read in the extended chart of `M` at `x.u x_k`, whose derivative there is the identity. -/
-theorem hasMFDerivAt_markDisplacement (k : Fin α.val.r) :
-    HasMFDerivAt I 𝓘(ℝ, F) (x.markDisplacement α k) (x.u ((x.marking α).point (.inr k)))
-      (ContinuousLinearMap.id ℝ F) := by
-  set q := x.u ((x.marking α).point (.inr k))
-  have hev : x.markDisplacement α k =ᶠ[𝓝 q] fun p ↦ extChartAt I q p - extChartAt I q q := by
-    filter_upwards [(x.markBump α k).eventuallyEq_one] with p hp
-    rw [markDisplacement_def, hp, Pi.one_apply, one_smul]
-  have h := (mdifferentiableAt_extChartAt (I := I) (mem_chart_source H q)).hasMFDerivAt.sub
-    (hasMFDerivAt_const (I := I) (I' := 𝓘(ℝ, F)) (extChartAt I q q) q)
-  rw [mfderiv_extChartAt_self] at h
-  -- `TangentSpace I q` is `F` by definition, which `sub_zero` and the `_abuse` lemma use.
-  exact (h.congr_mfderiv (sub_zero _)).congr_of_eventuallyEq_abuse hev
-
 /-- **The motion of the extra marks** of a datum `α` for values `ys k` of a map at the extra marks:
 the tuple of tangent vectors at the auxiliary marks of the curve over `x.b α`, whose `k`-th entry
 is the correction (`ThickenedMap.markCorrection`) of the displacement of `ys k` from the image of
-the `k`-th extra mark (`ThickenedMap.markDisplacement`), carried by the differential of `x.φ α`. -/
+the `k`-th extra mark (`SymplecticGeometry.chartDisplacement`), carried by the differential of
+`x.φ α`. -/
 def markDirection (ys : Fin α.val.r → M) : Fin α.val.r → ℂ := fun k ↦
   mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k))
-    (x.markCorrection α k (x.markDisplacement α k (ys k)))
+    (x.markCorrection α k (chartDisplacement I (x.u ((x.marking α).point (.inr k))) (ys k)))
 
 theorem markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
     x.markDirection α ys k = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k))
-      (x.markCorrection α k (x.markDisplacement α k (ys k))) :=
+      (x.markCorrection α k (chartDisplacement I (x.u ((x.marking α).point (.inr k))) (ys k))) :=
   (rfl)
 
 /-- The linear map behind the `k`-th entry of the motion of the extra marks: the mark correction
@@ -288,14 +229,15 @@ theorem markDirectionL_apply (k : Fin α.val.r) (v : F) :
 /-- The `k`-th entry of the motion of the extra marks is `ThickenedMap.markDirectionL` applied to
 the displacement of `ys k`. -/
 theorem markDirection_apply_eq_markDirectionL (ys : Fin α.val.r → M) (k : Fin α.val.r) :
-    x.markDirection α ys k = x.markDirectionL α k (x.markDisplacement α k (ys k)) :=
+    x.markDirection α ys k =
+      x.markDirectionL α k (chartDisplacement I (x.u ((x.marking α).point (.inr k))) (ys k)) :=
   (x.markDirectionL_apply α k _).symm
 
 /-- At the values of `x.u` at the extra marks, the extra marks do not move. -/
 @[simp]
 theorem markDirection_u : x.markDirection α (fun k ↦ x.u ((x.marking α).point (.inr k))) = 0 := by
   funext k
-  simp only [markDirection_apply, markDisplacement_self, map_zero, Pi.zero_apply]
+  simp only [markDirection_apply, chartDisplacement_self, map_zero, Pi.zero_apply]
   exact map_zero (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)))
 
 /-- **The mark terms** of a datum `α`, for unfoldings `w` of the charts at the points `x.b α`, at
@@ -331,17 +273,12 @@ theorem markTerm_u (z : Σ i, x.curve.X i) (y : M) :
 
 variable [T2Space M]
 
-/-- The displacement from an extra mark is a smooth function on `M`. -/
-theorem contMDiff_markDisplacement (k : Fin α.val.r) :
-    ContMDiff I 𝓘(ℝ, F) ∞ (x.markDisplacement α k) :=
-  (x.markBump α k).contMDiff_smul (contMDiffOn_extChartAt.sub contMDiffOn_const)
-
 /-- The motion of the extra marks is smooth in the values at the marks. -/
 theorem contMDiff_markDirection :
     ContMDiff (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I) 𝓘(ℝ, Fin α.val.r → ℂ) ∞
       (x.markDirection α) := by
   refine contMDiff_pi_module_iff.2 fun k ↦ ?_
-  exact (((x.markDirectionL α k).contMDiff.comp (x.contMDiff_markDisplacement α k)).comp
+  exact (((x.markDirectionL α k).contMDiff.comp (contMDiff_chartDisplacement I _)).comp
     (contMDiff_apply (i := k))).congr fun ys ↦ x.markDirection_apply_eq_markDirectionL α ys k
 
 /-- The motion of the extra marks with its entries reindexed by a map `σ` of the indices is smooth
@@ -445,40 +382,24 @@ theorem delbar_add_regPerturbation_eq_zero (z : Σ i, x.curve.X i) :
 
 variable {x w α} {u : ℝ → (Σ i, x.curve.X i) → M}
 
-omit [T2Space M] in
-/-- **The displacement from an extra mark along a smooth family.** Let `u` be a smooth family of
-maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`. At `t = 0`, the
-displacement of `u t x_k` from the image of the `k`-th extra mark
-(`ThickenedMap.markDisplacement`) has the same derivative as `t ↦ u t x_k`, since the
-displacement has the identity as derivative at that image
-(`ThickenedMap.hasMFDerivAt_markDisplacement`). -/
-theorem hasMFDerivAt_markDisplacement_comp (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
-    (k : Fin α.val.r) :
-    HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, F)
-      (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0
-      (mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0) := by
-  have hg : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 :=
-    (hu.contMDiff_apply_left _).mdifferentiable (by simp) 0
-  have hd : HasMFDerivAt I 𝓘(ℝ, F) (x.markDisplacement α k) (u 0 ((x.marking α).point (.inr k)))
-      (ContinuousLinearMap.id ℝ F) := congrFun h0 _ ▸ x.hasMFDerivAt_markDisplacement α k
-  exact (hd.comp 0 hg.hasMFDerivAt).congr_mfderiv (ContinuousLinearMap.id_comp _)
-
 /-- **The motion of the extra marks along a smooth family.** Let `u` be a smooth family of maps
 from the normalization (`StableMap.IsSmoothFamily`) and `σ` a map of the indices of the extra
 marks of `α`. The motion of the marks (`ThickenedMap.markDirection`) of the values of `u t` at the
 extra marks, with its entries reindexed by `σ`, has at `t = 0` the derivative whose `j`-th entry
 is `ThickenedMap.markDirectionL α (σ j)` after the derivative at `0` of the displacement of
-`u t x_(σ j)` (`ThickenedMap.markDisplacement`). -/
+`u t x_(σ j)` from `x.u x_(σ j)` (`SymplecticGeometry.chartDisplacement`). -/
 theorem hasMFDerivAt_markDirection_comp (hu : IsSmoothFamily I u)
     (σ : Fin α.val.r → Fin α.val.r) :
     HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
       (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘ σ) 0
       (ContinuousLinearMap.pi fun j ↦ x.markDirectionL α (σ j) ∘L fderiv ℝ
-        (fun t ↦ x.markDisplacement α (σ j) (u t ((x.marking α).point (.inr (σ j))))) 0) := by
+        (fun t ↦ chartDisplacement I (x.u ((x.marking α).point (.inr (σ j))))
+          (u t ((x.marking α).point (.inr (σ j))))) 0) := by
   have hD (k : Fin α.val.r) :
-      DifferentiableAt ℝ (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0 :=
+      DifferentiableAt ℝ (fun t ↦ chartDisplacement I (x.u ((x.marking α).point (.inr k)))
+        (u t ((x.marking α).point (.inr k)))) 0 :=
     mdifferentiableAt_iff_differentiableAt.1 <|
-      ((x.contMDiff_markDisplacement α k).comp (hu.contMDiff_apply_left _)).mdifferentiable
+      ((contMDiff_chartDisplacement I _).comp (hu.contMDiff_apply_left _)).mdifferentiable
         (by simp) 0
   exact hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_pi.2 fun j ↦
     ((x.markDirectionL α (σ j)).hasFDerivAt.comp (0 : ℝ)
@@ -499,7 +420,9 @@ theorem mfderiv_markDirection_comp_apply_one (hu : IsSmoothFamily I u) (h0 : u 0
       fun j ↦ x.markDirectionL α (σ j) (variation I u ((x.marking α).point (.inr (σ j)))) := by
   rw [(hasMFDerivAt_markDirection_comp hu σ).mfderiv]
   funext j
-  have h := (hasMFDerivAt_markDisplacement_comp hu h0 (σ j)).mfderiv
+  have h := (hasMFDerivAt_chartDisplacement_comp I
+    (g := fun t ↦ u t ((x.marking α).point (.inr (σ j))))
+    ((hu.contMDiff_apply_left _).mdifferentiable (by simp) 0) (congrFun h0 _)).mfderiv
   rw [mfderiv_eq_fderiv] at h
   rw [variation_apply, Manifold.curveVelocity_apply, ← h]
   -- The vector `1` lies in `TangentSpace 𝓘(ℝ) 0`, which is `ℝ` only up to unfolding, so
@@ -515,7 +438,7 @@ theorem mfderiv_markDirection_comp_apply_one (hu : IsSmoothFamily I u) (h0 : u 0
 (`ThickenedMap.followedMarks`), whenever `u t` follows the marks, which it does for `t` near `0`
 (`ThickenedMap.eventually_followsMarks`). The derivative of `ζ` at `0` is the correction
 (`ThickenedMap.markCorrection`) of the derivative at `0` of the displacement of `u t x_k` from
-`x.u x_k` (`ThickenedMap.markDisplacement`).
+`x.u x_k` (`SymplecticGeometry.chartDisplacement`).
 
 The point `ζ t` is the transverse intersection point of `u t` with the divisor that continues
 `x_k`, by the implicit function theorem on the component of `x_k`
@@ -531,12 +454,14 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (hu : IsSmoothFamily 
       (∀ᶠ t in 𝓝 0, ∀ h : x.FollowsMarks w α (u t), followedMarks h k = ζ t) ∧
       ∀ v : ℝ, mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 v = x.markCorrection α k
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, F)
-          (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0 v) := by
+          (fun t ↦ chartDisplacement I (x.u ((x.marking α).point (.inr k)))
+            (u t ((x.marking α).point (.inr k)))) 0 v) := by
   obtain ⟨ζ, hζ0, hζs, hζd, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
   refine ⟨ζ, hζ0, hζs, ?_, fun v ↦ ?_⟩
   · filter_upwards [hζ] with t ⟨hN, hiff⟩ h
     exact (eq_followedMarks h hN ((hiff _ hN).2 rfl)).symm
-  rw [(hasMFDerivAt_markDisplacement_comp hu h0 k).mfderiv]
+  rw [(hasMFDerivAt_chartDisplacement_comp I (g := fun t ↦ u t ((x.marking α).point (.inr k)))
+    ((hu.contMDiff_apply_left _).mdifferentiable (by simp) 0) (congrFun h0 _)).mfderiv]
   refine x.eq_markCorrection_of_mfderiv_add_mem α k ?_
   rw [show mfderiv 𝓘(ℝ, ℂ) I x.u ((x.marking α).point (.inr k)) =
     mfderiv 𝓘(ℝ, ℂ) I (u 0) ((x.marking α).point (.inr k)) by rw [h0]]
