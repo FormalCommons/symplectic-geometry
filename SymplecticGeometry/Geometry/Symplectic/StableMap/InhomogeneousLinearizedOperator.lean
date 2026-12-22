@@ -36,10 +36,10 @@ of `M` at `u 0 ⟨i, x⟩`, and so is the chart formula of the operator.
   section of the complex bundle `f^*(TM, J)`, it is the operator applied to `ξ`, read in
   `f *ᵖ TM` through `fiberEquiv`;
 * `linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_add`: for a
-  perturbation term `η` whose value at the parameter `e 0` and at `⟨i, x⟩` is `ν(x, v ⟨i, x⟩)`
-  for every map `v`, the vertical linearization along `t ↦ (u t, e t)` is that operator applied to
-  `ξ` plus `η (u 0) ⟨i, x⟩ (∂_t e t)`. The term in `∂_t e t` comes from the linearity of `η` in
-  the parameter (`SymplecticGeometry.StableMap.linearization_eq_smul_add_smul`).
+  perturbation term `η` whose value at the parameter `e 0` and at `⟨i, x⟩` is `ν(x, w ⟨i, x⟩)`
+  for every map `w`, the vertical linearization along `t ↦ (u t, e t)` is that operator applied to
+  `ξ` plus `η (u 0) ⟨i, x⟩ (∂_t e t)`. The term in `∂_t e t` is split off by
+  `SymplecticGeometry.StableMap.linearization_eq_linearization_const_add`.
 
 The term `∂bar_J` is handled as in `SymplecticGeometry.StableMap.LinearizedOperator`, whose
 proof of `sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization` this file adapts,
@@ -160,6 +160,12 @@ theorem sectionDeriv_delbar_add_eq_inhomogeneousManifoldCauchyRiemannLinearizati
   have hd0 : deriv (fun t ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩)) 0 =
       Manifold.sectionCoord ℝ (F := E') (V := TangentSpace I) f ξ (u 0 ⟨i, x⟩) x := by
     simpa only [Function.comp_apply, extChartAt_to_inv] using hdir.self_of_nhds
+  -- The complex structure of `ℂ` is `Complex.I • id` in the derivative of `∂bar_J`, and
+  -- `lsmul ℝ ℂ Complex.I` in the chart formula of the linearization.
+  have hj : (ContinuousLinearMap.lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ) =
+      Complex.I • ContinuousLinearMap.id ℝ ℂ := by
+    ext v
+    simp
   have hw : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f =
       writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩ := by
     rw [funext hf]
@@ -171,7 +177,10 @@ theorem sectionDeriv_delbar_add_eq_inhomogeneousManifoldCauchyRiemannLinearizati
     hdir.normalizedCauchyRiemannDeriv_eq, hd0]
   ext v
   refine Eq.trans ?_ (inhomogeneousManifoldCauchyRiemannLinearization_apply f J ν ξ x v).symm
-  rw [hf x, hw]
+  rw [hf x, hw, hj]
+  -- The two sides now differ only in the types at which the sum and its value are elaborated:
+  -- maps between tangent spaces on the left, maps `ℂ →L[ℝ] E'` with values in the fibre of
+  -- `f *ᵖ TM` on the right, which are the same by definition of the tangent spaces.
   rfl
 
 /-- **The vertical linearization of `∂bar_J + ν` is the linearized operator.** Let `u` be a smooth
@@ -205,8 +214,8 @@ theorem sectionDeriv_delbar_add_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiema
 `t ↦ (u t, e t)` be a smooth family, `f` a smooth map that agrees with `u 0` on the component
 `C i`, `ξ` the section of the complex bundle `f^*(TM, J)` given by the variation `∂_t u t` at
 `t = 0` along `C i`, and `ν` an inhomogeneous term on `C i × M`, at least `C¹`. If, at the
-parameter `e 0`, the perturbation term `η` at a point `⟨i, x⟩` is `ν(x, v ⟨i, x⟩)` for every map
-`v`, then the vertical linearization of `η` along `t ↦ (u t, e t)` at `⟨i, x⟩` is the linearized
+parameter `e 0`, the perturbation term `η` at a point `⟨i, x⟩` is `ν(x, w ⟨i, x⟩)` for every map
+`w`, then the vertical linearization of `η` along `t ↦ (u t, e t)` at `⟨i, x⟩` is the linearized
 operator of the inhomogeneous equation at `f`, applied to `ξ` and read in `f *ᵖ TM` through
 `fiberEquiv`, plus `η (u 0) ⟨i, x⟩ (∂_t e t)`. -/
 theorem linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_add
@@ -223,10 +232,6 @@ theorem linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator
         ((J.pullbackComplexStructure f).fiberEquiv x
           (inhomogeneousLinearizedCauchyRiemannOperator f J ν ξ x v))
         (η.toFun (u 0) ⟨i, x⟩ (deriv e 0) v) := by
-  have hc : IsSmoothFamily I fun _ : ℝ ↦ u 0 := isSmoothFamily_const (hu.contMDiff_apply 0)
-  -- Split the variation into that of `t ↦ (u t, e 0)` and that of `t ↦ (u 0, e t)`.
-  rw [linearization_eq_smul_add_smul η 1 1 hu hu hc he contDiff_const he rfl rfl rfl rfl
-    (fun z ↦ by simp [variation_apply]) (by simp)]
   -- Along `t ↦ (u t, e 0)`, the perturbation term at `⟨i, x⟩` is `ν(x, u t ⟨i, x⟩)`.
   have h₁ : linearization η u (fun _ ↦ e 0) ⟨i, x⟩ v =
       (J.pullbackComplexStructure f).fiberEquiv x
@@ -234,14 +239,7 @@ theorem linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator
     rw [linearization_def]
     exact sectionDeriv_delbar_add_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator hn J
       ν hu hf hξ (.of_forall fun t ↦ hη (u t)) v
-  -- Along `t ↦ (u 0, e t)`, `∂bar_J` is constant and the perturbation term is linear in `e t`.
-  have h₂ : linearization η (fun _ ↦ u 0) e ⟨i, x⟩ = η.toFun (u 0) ⟨i, x⟩ (deriv e 0) := by
-    rw [linearization_eq_add η hc he, η.sectionDeriv_const_eq_toFun_deriv (u 0)
-      ((he.differentiable (by simp)) 0), sectionDeriv_const]
-    -- The derivative of the constant `∂bar_J (u 0)` is taken in `ℂ →L[ℝ] E'`.
-    exact (congrArg (· + η.toFun (u 0) ⟨i, x⟩ (deriv e 0))
-      (deriv_const (𝕜 := ℝ) (F := ℂ →L[ℝ] E') (0 : ℝ) _)).trans (zero_add _)
-  rw [one_smul, one_smul, IsAddApply.add_apply, h₁, h₂]
+  rw [linearization_eq_linearization_const_add η hu he, IsAddApply.add_apply, h₁]
 
 end StableMap
 

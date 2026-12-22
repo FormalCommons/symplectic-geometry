@@ -35,6 +35,14 @@ the existential:
   It follows from the first, applied to the families `t ↦ (u t, 0)` and `t ↦ (u 0, e t)`,
   and from the previous one.
 
+* `SymplecticGeometry.StableMap.linearization_const_eq_toFun_deriv`: along a constant family of
+  maps, the vertical linearization is `η u₀ z (∂_t e t)`.
+
+* `SymplecticGeometry.StableMap.linearization_eq_linearization_const_add`: the vertical
+  linearization along `t ↦ (u t, e t)` is that along `t ↦ (u t, e 0)` plus `η (u 0) z (∂_t e t)`.
+  It follows from `linearization_eq_smul_add_smul`, applied to the families `t ↦ (u t, e 0)` and
+  `t ↦ (u 0, e t)`, and from the previous one.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -151,6 +159,34 @@ theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J
       (a • D₁ + b • D₂) + (a • N₁ + b • N₂) = a • (D₁ + N₁) + b • (D₂ + N₂) := by
     module
   exact key _ _ _ _
+
+/-- **The vertical linearization along a moving parameter.** Along the constant family of maps
+`t ↦ u₀` and a smooth family of parameters `e`, the vertical linearization at `z` is
+`η u₀ z (∂_t e t)`: the term `∂bar_J u₀` does not move, and `η u₀ z` is linear in the parameter. -/
+theorem linearization_const_eq_toFun_deriv [I.Boundaryless] (η : Perturbation C E J)
+    (u₀ : (Σ i, C i) → M) (hc : IsSmoothFamily I fun _ : ℝ ↦ u₀) (he : ContDiff ℝ ∞ e)
+    (z : Σ i, C i) :
+    linearization η (fun _ ↦ u₀) e z = η.toFun u₀ z (deriv e 0) := by
+  rw [linearization_eq_add η hc he, η.sectionDeriv_const_eq_toFun_deriv u₀
+    ((he.differentiable (by simp)) 0), sectionDeriv_const]
+  -- The derivative of the constant `∂bar_J u₀` is taken in `ℂ →L[ℝ] E'`.
+  exact (congrArg (· + η.toFun u₀ z (deriv e 0))
+    (deriv_const (𝕜 := ℝ) (F := ℂ →L[ℝ] E') (0 : ℝ) _)).trans (zero_add _)
+
+/-- **The vertical linearization splits into a part along the maps and one along the parameter.**
+Along a smooth family `t ↦ (u t, e t)`, the vertical linearization at `z` is that along
+`t ↦ (u t, e 0)`, with the parameter frozen, plus `η (u 0) z (∂_t e t)`. -/
+theorem linearization_eq_linearization_const_add [I.Boundaryless] (η : Perturbation C E J)
+    (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e) (z : Σ i, C i) :
+    linearization η u e z =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (linearization η u (fun _ ↦ e 0) z) (η.toFun (u 0) z (deriv e 0)) := by
+  have hc : IsSmoothFamily I fun _ : ℝ ↦ u 0 := isSmoothFamily_const (hu.contMDiff_apply 0)
+  -- Split the variation into that of `t ↦ (u t, e 0)` and that of `t ↦ (u 0, e t)`.
+  rw [linearization_eq_smul_add_smul η 1 1 hu hu hc he contDiff_const he rfl rfl rfl rfl
+    (fun z ↦ by simp [variation_apply]) (by simp), one_smul, one_smul,
+    linearization_const_eq_toFun_deriv η (u 0) hc he]
 
 end StableMap
 
