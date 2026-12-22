@@ -10,6 +10,8 @@ public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
+import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 import TauCeti.Topology.Homotopy.Homotopic.With
 import TauCeti.Topology.PathComponent
 
@@ -26,7 +28,9 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `t ↦ x [t]` (`ContinuousMap.circuitChain_eq_pathChain`) and a cycle
   (`ContinuousMap.d_circuitChain`).
 * `ContinuousMap.Homotopy.cylinderSquare w`: the singular square `(s, t) ↦ w (s, [t])` of a
-  cylinder, the homotopy parameter first and the loop coordinate second, and
+  cylinder, the homotopy parameter first and the loop coordinate second, which is the
+  push-forward along `w` of the standard square `SymplecticGeometry.stdCylinderSquare` of
+  `I × AddCircle 1`, and
   `ContinuousMap.Homotopy.cylinderChain w`, its ordered triangulation
   `TauCeti.SingularCube.orderedChain` with integral coefficients. Its boundary is
   `y.circuitChain - x.circuitChain` (`ContinuousMap.Homotopy.d_cylinderChain`), by Tau Ceti's
@@ -36,14 +40,25 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `w.cylinderChain - w'.cylinderChain` in `((singularChains ℤ).obj (TopCat.of X)).homology 2`,
   which is by definition the group `H₂(X; ℤ)` of `singularHomologyFunctor`
   (`TauCeti.singularHomologyFunctor_obj_obj`). It is additive in the sense of
-  `ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass`.
+  `ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass`, and it vanishes for
+  two cylinders that are homotopic relative to their ends
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopicRel`): their chains differ
+  by a boundary (`ContinuousMap.Homotopy.exists_d_eq_cylinderChain_sub_of_homotopyRel`).
   These chain-level declarations are about Mathlib's loops and homotopies, so they live in the
   namespaces of those types.
 * `SymplecticGeometry.CylinderClass x y`: the quotient of the cylinders from `x` to `y` by the
   vanishing of `cylinderHomologyClass`, with `CylinderClass.mk`, `CylinderClass.mk_eq_mk_iff`,
   `CylinderClass.ind`, `CylinderClass.lift` and `CylinderClass.nonempty_iff`: there is a class
   from `x` to `y` exactly when the two loops lie in one path component of the free loop space,
-  by Tau Ceti's `ContinuousMap.homotopic_iff_joined`.
+  by Tau Ceti's `ContinuousMap.homotopic_iff_joined`. Two cylinders that are homotopic relative
+  to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`).
+
+The proof of that last fact sweeps the standard square along the homotopy into the singular
+`3`-cube `TauCeti.SingularCube.prism F.toHomotopy SymplecticGeometry.stdCylinderSquare`, whose
+two faces in the homotopy parameter are the squares of the cylinders, as Tau Ceti's
+`GenLoop.cubicalHurewicz_eq_of_homotopic` does for generalized loops. The faces at the ends of
+the cylinder are degenerate cycles, so their triangulations are boundaries
+(`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`).
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -64,6 +79,34 @@ open scoped unitInterval
 variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)}
 
 /-! ### The chains of a loop and of a cylinder -/
+
+namespace SymplecticGeometry
+
+/-- The standard square of the cylinder `I × AddCircle 1`: `(s, t) ↦ (s, [t])`, the singular
+square of which the squares of all cylinders are push-forwards. -/
+def stdCylinderSquare : SingularCube (I × AddCircle (1 : ℝ)) 2 :=
+  ⟨fun v ↦ (v 0, AddCircle.ofUnitInterval 1 (v 1)), by fun_prop⟩
+
+@[simp]
+theorem stdCylinderSquare_apply (v : Fin 2 → I) :
+    stdCylinderSquare v = (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
+  (rfl)
+
+/-- The two faces of the standard square across the seam `t = 0`, `t = 1` agree. -/
+theorem face_one_one_stdCylinderSquare :
+    SingularCube.face 1 1 stdCylinderSquare = SingularCube.face 1 0 stdCylinderSquare := by
+  ext v
+  · simp [Fin.insertNth_apply_below]
+  · simp [AddCircle.coe_period, Fin.insertNth_apply_below]
+
+/-- The faces of the standard square at the ends `s = 0`, `s = 1` lie in the end circles. -/
+theorem face_zero_stdCylinderSquare_apply (t : I) (v : Fin 1 → I) :
+    SingularCube.face 0 t stdCylinderSquare v = (t, AddCircle.ofUnitInterval 1 (v 0)) := by
+  simp [Fin.insertNth_zero']
+
+end SymplecticGeometry
+
+open SymplecticGeometry
 
 namespace ContinuousMap
 
@@ -97,10 +140,14 @@ theorem d_circuitChain (x : C(AddCircle (1 : ℝ), X)) :
 namespace Homotopy
 
 /-- The singular square of a cylinder `w` from `x` to `y`: `(s, t) ↦ w (s, [t])`, with the
-homotopy parameter `s` as first coordinate and the loop coordinate `t` as second. -/
+homotopy parameter `s` as first coordinate and the loop coordinate `t` as second; the
+push-forward of `stdCylinderSquare` along `w`. -/
 def cylinderSquare (w : Homotopy x y) : SingularCube X 2 :=
-  w.toContinuousMap.comp
-    ⟨fun v ↦ (v 0, AddCircle.ofUnitInterval 1 (v 1)), by fun_prop⟩
+  w.toContinuousMap.comp stdCylinderSquare
+
+theorem cylinderSquare_def (w : Homotopy x y) :
+    w.cylinderSquare = w.toContinuousMap.comp stdCylinderSquare :=
+  (rfl)
 
 @[simp]
 theorem cylinderSquare_apply (w : Homotopy x y) (v : Fin 2 → I) :
@@ -128,8 +175,8 @@ theorem d_cylinderChain (w : Homotopy x y) :
     (SingularCube.orderedChain_boundary (X := TopCat.of X) w.cylinderSquare (ModuleCat.of ℤ ℤ))
   -- The faces across the seam `t = 0`, `t = 1` of the square are the same path.
   have hseam : SingularCube.face 1 1 w.cylinderSquare = SingularCube.face 1 0 w.cylinderSquare := by
-    ext v
-    simp [AddCircle.coe_period, Fin.insertNth_apply_below]
+    rw [cylinderSquare_def, SingularCube.face_comp, SingularCube.face_comp,
+      face_one_one_stdCylinderSquare]
   rw [Fin.sum_univ_two, hseam, sub_self, smul_zero, add_zero, Fin.val_zero, pow_zero, one_smul,
     ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply] at h
   rw [cylinderChain_def]
@@ -191,6 +238,108 @@ theorem cylinderHomologyClass_swap (w w' : Homotopy x y) :
   rw [eq_neg_iff_add_eq_zero, add_comm, cylinderHomologyClass_add_cylinderHomologyClass,
     cylinderHomologyClass_self]
 
+/-! ### Cylinders homotopic relative to their ends -/
+
+section HomotopicRel
+
+variable {w w' : Homotopy x y}
+  (F : w.toContinuousMap.HomotopyRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1})
+
+/-- The faces of the cube `SingularCube.prism F.toHomotopy stdCylinderSquare` across the seam
+`t = 0`, `t = 1` agree. -/
+private theorem face_two_one_prism_stdCylinderSquare :
+    SingularCube.face 2 1 (SingularCube.prism F.toHomotopy stdCylinderSquare) =
+      SingularCube.face 2 0 (SingularCube.prism F.toHomotopy stdCylinderSquare) := by
+  rw [show (2 : Fin 3) = (1 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
+    SingularCube.face_succ_prism, face_one_one_stdCylinderSquare]
+
+/-- The faces of the cube at the ends `s = 0`, `s = 1` do not depend on `r`. -/
+private theorem face_one_prism_stdCylinderSquare_apply {t : I} (ht : t = 0 ∨ t = 1)
+    (v : Fin 2 → I) :
+    SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare) v =
+      w (t, AddCircle.ofUnitInterval 1 (v 1)) := by
+  rw [show (1 : Fin 3) = (0 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
+    SingularCube.prism_apply, face_zero_stdCylinderSquare_apply]
+  exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1))) ht
+
+private theorem isDegenerate_face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
+    SingularCube.IsDegenerate
+      (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) :=
+  SingularCube.isDegenerate_iff.2 ⟨0, SingularCube.isDegenerateAt_iff.2 fun v s ↦ by
+    rw [face_one_prism_stdCylinderSquare_apply F ht, face_one_prism_stdCylinderSquare_apply F ht,
+      Function.update_of_ne (by decide)]⟩
+
+/-- The faces of the cube at the ends are raw cubical cycles. -/
+private theorem d_face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
+    ((rawCubicalChainComplex ℤ).obj (TopCat.of X)).d 2 1
+      (rawCubicalChainOfCube
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare))) = 0 := by
+  have h0 : SingularCube.face 0 0
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) =
+      SingularCube.face 0 1
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) := by
+    ext v
+    simp [face_one_prism_stdCylinderSquare_apply F ht, Fin.insertNth_zero']
+  have h1 : SingularCube.face 1 0
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) =
+      SingularCube.face 1 1
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) := by
+    ext v
+    simp [face_one_prism_stdCylinderSquare_apply F ht, AddCircle.coe_period]
+  simp [Fin.sum_univ_two, h0, h1]
+
+include F in
+/-- **The chains of two cylinders homotopic relative to their ends differ by a boundary.** -/
+theorem exists_d_eq_cylinderChain_sub_of_homotopyRel :
+    ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
+      ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
+  set P := SingularCube.prism F.toHomotopy stdCylinderSquare
+  set T := (orderedTriangulationNatTrans ℤ).app (TopCat.of X)
+  set H := orderedTriangulationHomotopy ℤ (TopCat.of X)
+  have hT (c : SingularCube (TopCat.of X) 2) :
+      T.f 2 (rawCubicalChainOfCube c) = (SingularCube.orderedChain c (ModuleCat.of ℤ ℤ)).hom 1 := by
+    rw [orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube, Even.neg_one_pow (by decide)]
+    -- The scalar action is the module structure of the chains, which `one_smul` does not
+    -- synthesize, so the instance is left to unification.
+    exact @one_smul ℤ _ _ ?_ _
+  -- On the degenerate end faces, which are cycles, the triangulation is a boundary.
+  have hD {t : I} (ht : t = 0 ∨ t = 1) :
+      T.f 2 (rawCubicalChainOfCube (SingularCube.face 1 t P)) =
+        ((singularChains ℤ).obj (TopCat.of X)).d 3 2
+          (H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 t P))) :=
+    orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate (n := 1)
+      (isDegenerate_face_one_prism_stdCylinderSquare F ht) (d_face_one_prism_stdCylinderSquare F ht)
+  refine ⟨T.f 3 (rawCubicalChainOfCube P) +
+    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 0 P)) -
+    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 1 P)), ?_⟩
+  simp only [map_add, map_sub]
+  rw [← hD (.inl rfl), ← hD (.inr rfl), ← ConcreteCategory.comp_apply, T.comm,
+    ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube, cylinderChain_def,
+    cylinderChain_def, ← hT, ← hT]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, P,
+    SingularCube.face_zero_prism, SingularCube.face_one_prism, ← cylinderSquare_def,
+    face_two_one_prism_stdCylinderSquare, sub_self, smul_zero, add_zero, Fin.val_zero, Fin.val_one,
+    pow_zero, pow_one, neg_one_smul]
+  rw [← map_add, ← map_sub, ← map_sub]
+  congr 1
+  abel
+
+end HomotopicRel
+
+/-- **Cylinders homotopic relative to their ends have one class in `H₂`**: if two cylinders `w w'`
+from `x` to `y` are homotopic by a homotopy fixing the two ends `{0, 1} × AddCircle 1`, then
+`w.cylinderHomologyClass w' = 0`. -/
+theorem cylinderHomologyClass_eq_zero_of_homotopicRel {w w' : Homotopy x y}
+    (h : w.toContinuousMap.HomotopicRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1}) :
+    w.cylinderHomologyClass w' = 0 := by
+  obtain ⟨F⟩ := h
+  obtain ⟨b, hb⟩ := exists_d_eq_cylinderChain_sub_of_homotopyRel F
+  rw [cylinderHomologyClass_def]
+  exact (((singularChains ℤ).obj (TopCat.of X)).exact_inclusion_moduleCatKerHomologyClass _
+    (ChainComplex.prev ℕ 2) _).2
+      ⟨⟨_, b, rfl⟩, Subtype.ext ((Submodule.coe_inclusion _ _).trans
+        (hb.trans (coe_cylinderCycle w w').symm))⟩
+
 end Homotopy
 
 end ContinuousMap
@@ -242,6 +391,14 @@ theorem mk_surjective : Function.Surjective (mk : ContinuousMap.Homotopy x y →
 theorem mk_eq_mk_iff {w w' : ContinuousMap.Homotopy x y} :
     mk w = mk w' ↔ w.cylinderHomologyClass w' = 0 :=
   Quotient.eq (r := setoid x y)
+
+/-- **Cylinders homotopic relative to their ends have one class**: if two cylinders `w w'` from `x`
+to `y` are homotopic by a homotopy fixing the two ends `{0, 1} × AddCircle 1`, then
+`mk w = mk w'`. -/
+theorem mk_eq_of_homotopicRel {w w' : ContinuousMap.Homotopy x y}
+    (h : w.toContinuousMap.HomotopicRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1}) :
+    mk w = mk w' :=
+  mk_eq_mk_iff.2 (ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopicRel h)
 
 /-- To prove a property of all classes of cylinders, prove it for the class of each cylinder. -/
 @[elab_as_elim]
