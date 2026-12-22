@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
@@ -41,8 +42,7 @@ an open subset of `V × V` that carries `σ` at `y` to the standard symplectic f
 derivative at `chart y` of the component `μ^Z` read in the chart is `ω₀(dchart_y (Z_M(y)), ·)`. -/
 theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
     (chart : PartialDiffeomorph I' 𝓘(ℝ, V × V) M (V × V) ∞) {y : M} (hy : y ∈ chart.source)
-    (hform : ∀ v w : TangentSpace I' y,
-      σ.eval₂ y v w = stdSymplecticForm (mvfderiv I' chart y v) (mvfderiv I' chart y w))
+    (hform : σ.IsConstPullbackOn stdSymplecticForm chart {y})
     (Z : 𝔤) (w : V × V) :
     fderiv ℝ (fun z ↦ μ (chart.symm z) Z) (chart y) w =
       stdSymplecticForm (mfderiv I' 𝓘(ℝ, V × V) chart y (a Z y)) w := by
@@ -54,7 +54,7 @@ theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
   set u := mfderiv 𝓘(ℝ, V × V) I' chart.symm z w
   have h1 := chart.fderiv_comp_symm_apply (by simp) (fun x ↦ μ x Z) hz w
   have h5 := h.eval₂_apply Z (chart.symm z) u
-  have h6 := hform (a Z (chart.symm z)) u
+  have h6 := hform.eval₂_eq _ rfl (a Z (chart.symm z)) u
   have h7 : mvfderiv I' chart (chart.symm z) u = w :=
     chart.mvfderiv_apply_mfderiv_symm_apply (by simp) hz w
   rw [h7, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,

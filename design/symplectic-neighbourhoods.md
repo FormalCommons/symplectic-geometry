@@ -694,8 +694,8 @@ a smooth embedding `f : SmoothEmbedding J I ∞ Q M` (not necessarily with
 closed image), and `q₀ : Q`, each theorem gives a chart
 `e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞`
 with `f q₀ ∈ e.source`, `e (f q₀) = 0`,
-`ω.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)` on
-the source (the form of Tau Ceti's Darboux charts), and
+`ω.IsConstPullbackOn (stdForm (Fin n)) e e.source` (the predicate of
+`Manifold/Darboux.lean`), and
 `e.source ∩ Set.range f = e.source ∩ e ⁻¹' S`. Here `S` is the following
 set:
 
