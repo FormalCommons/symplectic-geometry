@@ -516,7 +516,8 @@ are rational in them.
       pairs `(b, y)` of a base point and a tuple `y : Fin r → c.Y`,
       containing `b₀` with the auxiliary marks over `b₀`, whose pairs
       with `y` in the fibre over `b`, pairwise distinct and off the
-      ordered marks (`CurveChart.auxiliaryTuples c`, a set of pairs, since
+      ordered marks (`CurveChart.newMarkPositions c r` of
+      `StableMap/Transition.lean`, a set of pairs, since
       for `r = 0` the tuple does not give the fibre; points of `Y` are off
       the nodes, so the marks are in the smooth locus), carry a base point
       `base (b, y) : c.B` and a map `move (b, y) : c.X → c.X` from the
@@ -620,7 +621,7 @@ except `GluingChart.lean`.
   `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14), the
   converse of the conversion that the file has.
 - `Geometry/Symplectic/StableMap/GluingChart.lean`:
-  `CurveChart.Remarking`, `CurveChart.auxiliaryTuples`,
+  `CurveChart.Remarking`,
   `CurveChart.IsGluingChart` (remarkings, gluing coordinates and smooth
   lifts `normalizationLift`), `CurveChart.IsGluingChart.hasUnfoldings`
   and `isGluingChart_threePointedSphereChart` (decision 15), in the

@@ -618,7 +618,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   nodes, mapping properly onto `B`, whose fibre over `b` is the glued curve of a curve
   `fibre b`, with the complex structures of the fibres smooth in `b`.
   At each node the family has the local model of a smoothed node
-  (`NodalCurveFamily.exists_nodeChart`, with `nodeModel`): over an open
+  (`NodalCurveFamily.exists_nodeChart`, with `nodeModel` of
+  `StableMap/NodeChart.lean`, which this file imports): over an open
   set $V$ of `B`, a neighbourhood of the node is homeomorphic to
   $\{(b,z,w) : b\in V,\ |z|<1,\ |w|<1,\ zw=t(b)\}$ for a smooth
   $t\colon V\to\mathbb C$, with the node at $z=w=0$, by a map whose
