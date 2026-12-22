@@ -332,7 +332,7 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
   have hflag : ∀ᶠ p : w.U × (Σ i, (α.chart.fibre b).X i) × M in 𝓝 p₀,
       p.2.1 ∉ flagPointSet (α.chart.fibre b).data :=
     (continuousAt_snd.fst (x := p₀)).preimage_mem_nhds
-      ((flagPointSet_finite (d := (α.chart.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz)
+      ((complFlagPointSet (α.chart.fibre b).data).isOpen.mem_nhds hz)
   refine hR.congr_of_eventuallyEq ?_
   filter_upwards [(hL.continuousAt.prodMk continuousAt_snd.snd).preimage_mem_nhds hA, hflag]
     with ⟨y, z, q⟩ hy hz'
