@@ -295,7 +295,7 @@ def smul : c.Unfolding (γ • b) where
     refine (hf.comp_contMDiffOn (w.contMDiffOn_normalizationLift_iso.comp
       ((ContMDiff.restrictPreimage (Groupoid.inv (c.fibreIso γ b)).contMDiff_mapPosition
           w.U).prodMap
-        (Groupoid.inv (c.fibreIso γ b)).toIso.contMDiff_real).contMDiffOn
+        (Groupoid.inv (c.fibreIso γ b)).contMDiff_real).contMDiffOn
       fun p hp ↦ ⟨trivial, ?_⟩)).congr fun p hp ↦ ?_
     · simpa [Iso.apply_mem_flagPointSet_iff] using hp.2
     · obtain ⟨y, z⟩ := p

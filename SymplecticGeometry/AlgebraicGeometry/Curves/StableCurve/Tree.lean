@@ -940,6 +940,21 @@ theorem pointToward_tgt_ne_flagPoint_rev {i : L} {e : (serreGraph C.data).E}
   rw [Ne, pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
   exact fun h ↦ he.not_crosses_right (SerreGraph.crosses_rev.1 h)
 
+/-- **The path to a mark away from a node does not cross it.** If the mark of `i` does not project
+onto the source of the branch `e₀` at the flag point of `e₀`, then no branch over the node of `e₀`
+lies on the path in the tree from that source to the component of the mark. -/
+theorem not_crosses_of_pointToward_ne_flagPoint {i : L} {e₀ e : (serreGraph C.data).E}
+    (hi : C.pointToward ((serreGraph C.data).src e₀) i ≠ (flagPoint C.data e₀).2)
+    (he : e.1 = e₀.1) :
+    ¬(serreGraph C.data).Crosses ((serreGraph C.data).src e₀) (C.marking.point i).1 e := by
+  intro hc
+  rcases serreGraph_eq_or_eq_rev_of_fst_eq he with rfl | rfl
+  · exact hi (pointToward_eq_flagPoint rfl hc)
+  · -- The reverse of `e₀` ends at the source of `e₀`, so it is not crossed from there.
+    have hd := hc.dist_tgt
+    rw [SerreGraph.tgt_rev, SerreGraph.dist_self] at hd
+    lia
+
 /-- The flag point on a component `v` toward another component `x` is a special point of `v`. -/
 theorem flagPointToward_mem_specialPoints {v x : C.V} (hxv : x ≠ v) :
     C.flagPointToward v x ∈ C.marking.specialPoints v := by

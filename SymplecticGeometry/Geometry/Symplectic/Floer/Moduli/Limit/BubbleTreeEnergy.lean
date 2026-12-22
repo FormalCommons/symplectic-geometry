@@ -39,10 +39,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.eq_integral_add_sum_of_tendsto`: that identity.
 * `BubbleTreeLevels`: a finite family of levels of the data, each with its mass and its place in
-  a tree.
+  a tree, with the child at each bubbling point of a level among them.
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
-  of the maps of its levels, listed as a `BubbleTreeLevels` with the child at each bubbling
-  point; the identity holds at each listed level.
+  of the maps of its levels, listed as a `BubbleTreeLevels`; the identity holds at each listed
+  level.
 * `BubbleTreeSpheres`: a `BubbleTreeLevels` with the sphere of each level, whose spheres have
   energies summing to a given mass.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
@@ -262,7 +262,9 @@ with the energies of the data `Ks`, `Kt`, the almost complex structure `J₀` an
 * the level `root` is at the root `(s₀, ε₀, w₀)` and has mass `m`, and every other level `i` is a
   child of another level `j`: its point `w i` is a bubbling point of `j`, its rescaling has the
   composed centres `s j + ε j • s' j` and scales `ε j * ε' j` of `j`, and its mass is the mass
-  `m' j (w i)` of that bubbling point.
+  `m' j (w i)` of that bubbling point;
+* every bubbling point `z ∈ Z j` of a level has a child in the family: a level `i ≠ root` with
+  `w i = z`, the composed centres and scales of `j`, and the mass `m' j z`.
 
 The theorem `IsBubbleTree.exists_eq_sum_integral_of_tendsto` gives such a family for a bubble
 tree of mass `m`, and `BubbleTreeSpheres` adds the spheres of the levels. -/
@@ -315,6 +317,10 @@ structure BubbleTreeLevels (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ 
   exists_parent (i : ι) : i ≠ root → ∃ j, w i ∈ Z j ∧
     s i = (fun n ↦ s j n + ε j n • s' j n) ∧ ε i = (fun n ↦ ε j n * ε' j n) ∧
     mass i = m' j (w i)
+  /-- Every bubbling point of a level has a child among the levels: a level other than `root`
+  found at that point, in the composed rescaling of the parent, with the mass of that point. -/
+  exists_child (j : ι) : ∀ z ∈ Z j, ∃ i ≠ root, w i = z ∧
+    s i = (fun n ↦ s j n + ε j n • s' j n) ∧ ε i = (fun n ↦ ε j n * ε' j n) ∧ mass i = m' j z
 
 attribute [instance] BubbleTreeLevels.fintype
 
@@ -338,11 +344,11 @@ energy, as in `IsBubbleLevel.eq_integral_add_sum_of_tendsto` (`hneck₀`).
 Then there is a `BubbleTreeLevels` `L` for `P`, the root `(s, ε, w₀)` and the mass `m`:
 finitely many levels of the data, each with a root that has `P`, a mass `L.mass i` and its place
 in the tree, the level `L.root` at the root `(s, ε, w₀)` with mass `m` and every other level a
-child of another at one of its bubbling points, with the mass of that point. Moreover, `m` is the
-sum of the areas of the maps of the levels; every bubbling point `z ∈ L.Z j` of a level has such
-a child `i ≠ L.root` with `L.w i = z` among the levels; the masses `L.m' i z` of the bubbling
-points of each level lie between `η` and `L.mass i - η`; and the mass of each level is the area of
-its map plus the masses of its bubbling points.
+child of another at one of its bubbling points, with the mass of that point, and every bubbling
+point `z ∈ L.Z j` of a level has such a child `i ≠ L.root` with `L.w i = z` among the levels.
+Moreover, `m` is the sum of the areas of the maps of the levels; the masses `L.m' i z` of the
+bubbling points of each level lie between `η` and `L.mass i - η`; and the mass of each level is
+the area of its map plus the masses of its bubbling points.
 
 At a child tree, the concentration of the mass is the field `tendsto_setIntegral_ball` of the
 parent level (`IsBubbleLevel.tendsto_setIntegral_ball_sdiff`). The hypotheses of
@@ -367,9 +373,6 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     ∃ L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m,
-      (∀ j, ∀ z ∈ L.Z j, ∃ i ≠ L.root, L.w i = z ∧
-        L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
-        L.mass i = L.m' j z) ∧
       (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
       (∀ i, L.mass i =
         (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) + ∑ z ∈ L.Z i, L.m' i z) ∧
@@ -384,7 +387,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       (tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos hlevel.integrable.integrableOn)
       (hlevel.tendsto_setIntegral_ball_sdiff z.prop) (hP.loc hlevel hPr z.val z.prop)
       (hP.neck hlevel hPr z.val z.prop)
-    choose L hclos hgap hid hsum using hsub
+    choose L hgap hid hsum using hsub
     -- The levels of the tree: the top level, and those of the child trees.
     refine ⟨{
         ι := Option (Σ z : Z, (L z).ι)
@@ -410,7 +413,8 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         ε_root := rfl
         w_root := rfl
         mass_root := rfl
-        exists_parent := ?_ }, ?_, ?_, ?_, ?_⟩
+        exists_parent := ?_
+        exists_child := ?_ }, ?_, ?_, ?_⟩
     · -- The parent of the top level of a child tree is the top level, and the parent of another
       -- level of a child tree is its parent in that child tree.
       rintro (_ | ⟨z, j⟩) hj
@@ -428,7 +432,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       rintro (_ | ⟨z, j⟩) z' hz' <;> simp only [Option.elim_none, Option.elim_some] at hz' ⊢
       · exact ⟨Option.some ⟨⟨z', hz'⟩, (L ⟨z', hz'⟩).root⟩, Option.some_ne_none _, by
           simp⟩
-      · obtain ⟨i, -, hi⟩ := hclos z j z' hz'
+      · obtain ⟨i, -, hi⟩ := (L z).exists_child j z' hz'
         exact ⟨Option.some ⟨z, i⟩, Option.some_ne_none _, by simpa only [Option.elim_some] using hi⟩
     · rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
       · exact hmass
@@ -447,7 +451,7 @@ attribute [local instance] Complex.finrank_real_complex_fact in
 with the energies of the data `Ks`, `Kt`, the almost complex structure `J₀` and the embedding
 `e`, a property `P` of roots, a root `(s₀, ε₀, w₀)` and a mass `m`, this is a
 `BubbleTreeLevels` for these data, that is, finitely many levels whose roots have `P`, each with
-its mass and its place in the tree, together with:
+its mass, its place in the tree and the child at each of its bubbling points, together with:
 
 * for each level, its sphere: the map of the Riemann sphere `OnePoint ℂ` that is `v i` on the
   plane, read in the real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`, smooth and
@@ -486,8 +490,8 @@ attribute [simp] BubbleTreeSpheres.sphere_coe BubbleTreeSpheres.sphere_infty
 the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there is a
 `BubbleTreeSpheres` for `P`, the root `(s, ε, w₀)` and the mass `m` of the tree: finitely many
 levels of the data, indexed by a finite type `ι`, each with a root that has `P` and with its
-mass and place in the tree recorded as there, whose spheres `sphere i` have energies
-`TauCeti.SmoothTwoForm.energy` summing to `m`. The
+mass, its place in the tree and the child at each of its bubbling points recorded as there,
+whose spheres `sphere i` have energies `TauCeti.SmoothTwoForm.energy` summing to `m`. The
 sphere `sphere i` of a level of map `v i` and limit `q i` at infinity is the smooth
 pseudoholomorphic map of the Riemann sphere `OnePoint ℂ` that is `v i` on the plane, read in the
 real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`
@@ -508,7 +512,7 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     Nonempty (BubbleTreeSpheres ω Ks Kt J₀ e u P s ε w₀ m) := by
-  obtain ⟨L, -, -, -, hm⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
+  obtain ⟨L, -, -, hm⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
   choose V hVv hVq hV hVh hE using fun i ↦
     (L.isBubbleLevel i).exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
   exact ⟨{
@@ -671,8 +675,8 @@ Then the conclusion of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` holds for 
 the roots of `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: eventually positive converging scales,
 and centres whose point at the root tends to `c₀`. That is, there is a `BubbleTreeSpheres` for
 that property, the root `(s, ε, w₀)` and the mass `m`: finitely many levels of the data, each
-with such a root and with its place in the tree recorded, whose spheres have energies
-`TauCeti.SmoothTwoForm.energy` summing to `m`.
+with such a root and with its place in the tree and the child at each of its bubbling points
+recorded, whose spheres have energies `TauCeti.SmoothTwoForm.energy` summing to `m`.
 
 The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` for
 that property are `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`. Of the

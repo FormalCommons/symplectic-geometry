@@ -15,7 +15,9 @@ Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
 have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
 `TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
-(`TauCeti.NodalGluing.serreGraph_rev_fst`); the two ends of a half-edge `(f, b)` as the components
+(`TauCeti.NodalGluing.serreGraph_rev_fst`), and the fact that two half-edges over the same node
+are equal or reverses of each other (`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`); the
+two ends of a half-edge `(f, b)` as the components
 `d.fst f` and `d.snd f` of its node (`TauCeti.NodalGluing.serreGraph_src_false` and its three
 siblings), stated as Tau Ceti's `TauCeti.SerreGraph.ofParent_src_true` states the ends of a
 half-edge of `TauCeti.SerreGraph.ofParent`; and the decidability of equality of half-edges when
@@ -39,6 +41,15 @@ theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d 
 @[simp]
 theorem serreGraph_rev_fst (e : (serreGraph d).E) : ((serreGraph d).rev e).1 = e.1 :=
   (rfl)
+
+/-- Two half-edges of the Serre graph over the same node are equal or reverses of each other. -/
+theorem serreGraph_eq_or_eq_rev_of_fst_eq {e e' : (serreGraph d).E} (h : e.1 = e'.1) :
+    e = e' ∨ e = (serreGraph d).rev e' := by
+  obtain ⟨f, b⟩ := e'
+  obtain ⟨g, b'⟩ := e
+  obtain rfl : g = f := h
+  rw [serreGraph_rev]
+  cases b <;> cases b' <;> first | exact .inl rfl | exact .inr rfl
 
 /-- The half-edge `(f, false)` of the Serre graph starts at the first component of the node `f`. -/
 theorem serreGraph_src_false (f : Flag) : (serreGraph d).src (f, false) = d.fst f := by

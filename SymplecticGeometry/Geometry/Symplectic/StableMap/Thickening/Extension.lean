@@ -144,8 +144,7 @@ theorem isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (w : c.Unfolding b)
     IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞
       (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z₀ := by
   have hg := w.isLocalDiffeomorphAt_snd_symm_normalizationLift hσ hz₀ hσz₀
-  rw [← AuxiliaryIso.coe_toIso] at hg ⊢
-  exact (φ.toIso.isLocalDiffeomorph_real z₀).comp (hg := hg)
+  exact (φ.isLocalDiffeomorph_real z₀).comp (hg := hg)
 
 end Unfolding
 

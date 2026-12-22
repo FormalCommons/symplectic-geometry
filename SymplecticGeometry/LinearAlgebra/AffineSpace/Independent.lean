@@ -19,6 +19,8 @@ Complements to Mathlib's `Mathlib/LinearAlgebra/AffineSpace/Independent.lean`.
 * `AffineIndependent.affineSpan_eq_of_subset_of_card_eq_finrank_add_one`: an affinely
   independent finite set inside an affine subspace whose direction has dimension one less than
   its cardinality spans that subspace.
+* `AffineIndependent.affineBasisOf`: an affinely independent family that spans an affine
+  subspace `S` is an affine basis of `S`.
 -/
 
 public section
@@ -47,5 +49,33 @@ theorem AffineIndependent.affineSpan_eq_of_subset_of_card_eq_finrank_add_one {k 
     (by rw [Subtype.range_coe_subtype, Finset.setOfPred_mem]; exact affineSpan_le.2 hsp)
     (by rw [Fintype.card_coe, hc])
   rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h
+
+namespace AffineIndependent
+
+variable {k V P ι : Type*} [Ring k] [AddCommGroup V] [Module k V] [AddTorsor V P]
+
+/-- An affinely independent family `p` of points of an affine subspace `S` that spans `S` is an
+affine basis of `S`. -/
+noncomputable def affineBasisOf {p : ι → P} (hp : AffineIndependent k p) (S : AffineSubspace k P)
+    [Nonempty S] (hpS : ∀ i, p i ∈ S) (hspan : affineSpan k (Set.range p) = S) :
+    AffineBasis ι k S :=
+  ⟨fun i => ⟨p i, hpS i⟩, AffineIndependent.of_comp S.subtype hp, by
+      subst hspan
+      have : Nonempty (Set.range p) := by
+        obtain ⟨x⟩ := ‹Nonempty (affineSpan k (Set.range p))›
+        exact ((affineSpan_nonempty (k := k)).1 ⟨(x : P), x.property⟩).to_subtype
+      convert affineSpan_coe_preimage_eq_top (k := k) (Set.range p)
+      ext x
+      simp only [Set.mem_range, Set.mem_preimage]
+      exact ⟨fun ⟨y, hy⟩ => ⟨y, by rw [← hy]⟩, fun ⟨y, hy⟩ => ⟨y, Subtype.ext hy⟩⟩⟩
+
+/-- The points of the affine basis `hp.affineBasisOf S hpS hspan` are those of `p`. -/
+@[simp]
+theorem coe_affineBasisOf {p : ι → P} (hp : AffineIndependent k p) (S : AffineSubspace k P)
+    [Nonempty S] (hpS : ∀ i, p i ∈ S) (hspan : affineSpan k (Set.range p) = S) :
+    ⇑(hp.affineBasisOf S hpS hspan) = fun i => ⟨p i, hpS i⟩ :=
+  (rfl)
+
+end AffineIndependent
 
 end
