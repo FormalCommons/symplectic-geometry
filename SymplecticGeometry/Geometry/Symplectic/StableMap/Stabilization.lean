@@ -236,8 +236,7 @@ private theorem exists_divisor_superset (x : StableMap Jfam g n β) {i : x.curve
     IsManifold.restrictScalars_of_ne_zero 1 (m := ∞) (by simp) inferInstance
   have : ∀ j, SecondCountableTopology (x.curve.X j) := fun j ↦
     ChartedSpace.secondCountable_of_sigmaCompact ℂ (x.curve.X j)
-  have hu : ContMDiff 𝓘(ℝ, ℂ) I 1 x.u :=
-    contMDiff_sigma_iff.2 fun j ↦ (x.contMDiff j).of_le (by simp)
+  have hu : ContMDiff 𝓘(ℝ, ℂ) I 1 x.u := x.contMDiff_u.of_le (by simp)
   -- A point of `X i` where the differential is injective and that is not sent into `D`.
   obtain ⟨z₀, -, hz₀⟩ := (dense_univ.sdiff_finite ((x.finite_setOf_not_injective_mfderiv hne).union
     ((finite_transversePoints hD x.continuous_u).preimage sigma_mk_injective.injOn))).nonempty
@@ -291,7 +290,7 @@ private theorem exists_divisor_le_ncard (x : StableMap Jfam g n β) (k : ℕ) :
     obtain ⟨D', hD', hb', hsub, hs⟩ := key Finset.univ
     refine ⟨D', hD', hb', fun i hi ↦ (hk i hi).trans_lt ?_⟩
     obtain ⟨z, hz, hzD⟩ := hs i (Finset.mem_univ i) hi
-    exact ncard_lt_ncard ⟨fun w hw ↦ mem_transversePoints.2 (hsub (mem_transversePoints.1 hw)),
+    exact ncard_lt_ncard ⟨preimage_mono (transversePoints_mono hsub),
       fun h ↦ hzD (mem_transversePoints.1 (h (mem_transversePoints.2 hz)))⟩
       ((finite_transversePoints hD' x.continuous_u).preimage sigma_mk_injective.injOn)
 
