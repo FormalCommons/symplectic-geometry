@@ -206,7 +206,6 @@ point to its component and to the index of the label of the triple of that compo
 projects onto it is a bijection onto `C.V × Fin 3`. -/
 noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :=
   Equiv.ofBijective (fun p ↦ ((C.marking.specialPoint p.val).1, p.property.choose)) <| by
-    -- A triple point is the special point at the projection of the mark of its label.
     let g (x : C.V × Fin 3) : Σ _ : C.V, OnePoint ℂ := ⟨x.1, C.pointToward x.1 (l.triple x.1 x.2)⟩
     have hg (p : {p // l.IsTriplePoint p}) :
         g ((C.marking.specialPoint p.val).1, p.property.choose) = C.marking.specialPoint p.val :=
@@ -222,24 +221,137 @@ noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :
     exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _
       (hp'.choose_spec.trans (congrArg Sigma.snd hp)))⟩
 
+/-- `triplePointEquiv` sends a triple point to its component. -/
+@[simp]
+theorem triplePointEquiv_apply_fst (p : {p // l.IsTriplePoint p}) :
+    (l.triplePointEquiv p).1 = (C.marking.specialPoint p.val).1 :=
+  (rfl)
+
+/-- A triple point is the projection, onto its component, of the mark of the label of the triple
+of that component whose index `triplePointEquiv` gives. -/
+theorem pointToward_triple_triplePointEquiv_snd (p : {p // l.IsTriplePoint p}) :
+    C.pointToward (C.marking.specialPoint p.val).1
+        (l.triple (C.marking.specialPoint p.val).1 (l.triplePointEquiv p).2) =
+      (C.marking.specialPoint p.val).2 :=
+  -- The second component of `triplePointEquiv p` is, by its definition, the chosen index.
+  ((l.isTriplePoint_def _).1 p.property).choose_spec
+
+/-- The triple point that `triplePointEquiv` gives for a component `v` and an index `k` is the
+special point on `v` at the projection of the mark of the label `l.triple v k`. -/
+@[simp]
+theorem specialPoint_triplePointEquiv_symm (x : C.V × Fin 3) :
+    C.marking.specialPoint (l.triplePointEquiv.symm x).val =
+      ⟨x.1, C.pointToward x.1 (l.triple x.1 x.2)⟩ := by
+  obtain ⟨p, rfl⟩ := l.triplePointEquiv.surjective x
+  rw [Equiv.symm_apply_apply]
+  refine Sigma.ext (l.triplePointEquiv_apply_fst p).symm (heq_of_eq ?_)
+  rw [← l.pointToward_triple_triplePointEquiv_snd p, triplePointEquiv_apply_fst]
+
 /-- The indices of the coordinates of the cross-ratio chart along the stratum of `C`: the special
 points of `C`, named by branches of nodes and labels, that are not triple points. On each
 component `v` they name the special points of `v` other than the three projections of the marks
 of the triple of `v` (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`). -/
-def StratumIndex : Type _ :=
+@[expose] def StratumIndex : Type _ :=
   {p : C.Flag × Bool ⊕ L // ¬ l.IsTriplePoint p}
+
+namespace StratumIndex
+
+variable {l}
+
+/-- The stratum index of a special point that is not a triple point. -/
+def mk (p : C.Flag × Bool ⊕ L) (hp : ¬ l.IsTriplePoint p) : l.StratumIndex :=
+  ⟨p, hp⟩
+
+/-- The special point that a stratum index names. -/
+protected def val (i : l.StratumIndex) : C.Flag × Bool ⊕ L :=
+  Subtype.val (p := fun p ↦ ¬ l.IsTriplePoint p) i
+
+/-- The special point that a stratum index names is not a triple point. -/
+theorem not_isTriplePoint (i : l.StratumIndex) : ¬ l.IsTriplePoint i.val :=
+  Subtype.property (p := fun p ↦ ¬ l.IsTriplePoint p) i
+
+@[simp]
+theorem val_mk (p : C.Flag × Bool ⊕ L) (hp : ¬ l.IsTriplePoint p) : (mk p hp).val = p :=
+  (rfl)
+
+@[simp]
+theorem mk_val (i : l.StratumIndex) : mk i.val i.not_isTriplePoint = i :=
+  (rfl)
+
+/-- Two stratum indices are equal when they name the same special point. -/
+@[ext]
+theorem ext {i j : l.StratumIndex} (h : i.val = j.val) : i = j :=
+  Subtype.ext (p := fun p ↦ ¬ l.IsTriplePoint p) h
+
+end StratumIndex
 
 /-- **The indices of the coordinates of the cross-ratio chart**: the special points of `C` other
 than the triple points, which move along the stratum of `C`, and the nodes, whose gluing
-parameters are read from the quadruples `l.quad`. -/
-def CoordIndex : Type _ :=
+parameters are read from the quadruples `l.quad`. Built by `CoordIndex.stratum` and
+`CoordIndex.node`, and identified with `l.StratumIndex ⊕ C.Flag` by `CoordIndex.equivSum`. -/
+@[expose] def CoordIndex : Type _ :=
   l.StratumIndex ⊕ C.Flag
+
+namespace CoordIndex
+
+/-- The coordinate along the stratum of `C` given by a special point that is not a triple
+point. -/
+def stratum {l : C.ChartLabels} (i : l.StratumIndex) : l.CoordIndex :=
+  Sum.inl i
+
+/-- The coordinate of a node: its gluing parameter. -/
+def node (f : C.Flag) : l.CoordIndex :=
+  Sum.inr f
+
+/-- The coordinates are the stratum coordinates and the nodes. -/
+def equivSum : l.CoordIndex ≃ l.StratumIndex ⊕ C.Flag :=
+  Equiv.refl _
+
+variable {l}
+
+@[simp]
+theorem equivSum_stratum (i : l.StratumIndex) : equivSum l (stratum i) = .inl i :=
+  (rfl)
+
+@[simp]
+theorem equivSum_node (f : C.Flag) : equivSum l (node l f) = .inr f :=
+  (rfl)
+
+@[simp]
+theorem equivSum_symm_inl (i : l.StratumIndex) : (equivSum l).symm (.inl i) = stratum i :=
+  (rfl)
+
+@[simp]
+theorem equivSum_symm_inr (f : C.Flag) : (equivSum l).symm (.inr f) = node l f :=
+  (rfl)
+
+/-- **Cases on a coordinate**: a coordinate is a stratum coordinate or a node. -/
+@[elab_as_elim, cases_eliminator, induction_eliminator]
+theorem ind {motive : l.CoordIndex → Prop} (stratum : ∀ i, motive (stratum i))
+    (node : ∀ f, motive (node l f)) (x : l.CoordIndex) : motive x :=
+  Sum.rec stratum node x
+
+theorem stratum_injective : Injective (stratum : l.StratumIndex → l.CoordIndex) :=
+  Sum.inl_injective
+
+theorem node_injective : Injective (node l) :=
+  Sum.inr_injective
+
+@[simp]
+theorem stratum_ne_node (i : l.StratumIndex) (f : C.Flag) : stratum i ≠ node l f :=
+  Sum.inl_ne_inr
+
+@[simp]
+theorem node_ne_stratum (i : l.StratumIndex) (f : C.Flag) : node l f ≠ stratum i :=
+  Sum.inr_ne_inl
+
+end CoordIndex
 
 instance [Finite L] : Finite l.StratumIndex :=
   inferInstanceAs (Finite {p : C.Flag × Bool ⊕ L // ¬ l.IsTriplePoint p})
 
 instance [Finite L] : Finite l.CoordIndex :=
-  inferInstanceAs (Finite (l.StratumIndex ⊕ C.Flag))
+  .of_equiv _ (CoordIndex.equivSum l).symm
 
 /-- **The cross-ratio chart has `card L - 3` coordinates.** The special points of `C` are the two
 branches of each node and the marks, and three of them on each component are triple points; a
@@ -250,7 +362,7 @@ theorem natCard_coordIndex [Fintype L] : Nat.card l.CoordIndex = Fintype.card L 
   have hsplit := Nat.card_congr (Equiv.sumCompl l.IsTriplePoint)
   have htree := natCard_add_one_of_isTree C.isTree
   rw [Nat.card_sum, Nat.card_congr l.triplePointEquiv] at hsplit
-  rw [CoordIndex, StratumIndex, Nat.card_sum]
+  rw [Nat.card_congr (CoordIndex.equivSum l), Nat.card_sum, StratumIndex]
   simp only [Nat.card_eq_fintype_card, Fintype.card_fin, Fintype.card_sum,
     Fintype.card_prod, Fintype.card_bool] at hsplit htree ⊢
   omega
@@ -258,7 +370,7 @@ theorem natCard_coordIndex [Fintype L] : Nat.card l.CoordIndex = Fintype.card L 
 /-- **The coordinates of the cross-ratio chart, counted**: an equivalence of the index type of
 the coordinates with `Fin (Fintype.card L - 3)`. -/
 noncomputable def coordIndexEquiv [Fintype L] : l.CoordIndex ≃ Fin (Fintype.card L - 3) :=
-  (Finite.equivFin _).trans (finCongr l.natCard_coordIndex)
+  Finite.equivFinOfCardEq l.natCard_coordIndex
 
 end ChartLabels
 
