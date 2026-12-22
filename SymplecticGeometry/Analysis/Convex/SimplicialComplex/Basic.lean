@@ -8,7 +8,10 @@ module
 public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 public import Mathlib.Topology.LocallyFinite
 public import SymplecticGeometry.Analysis.Convex.OpenSimplex
+import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import TauCeti.Analysis.Convex.Extreme
+import TauCeti.Analysis.Convex.SimplicialComplex.Basic
+import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
 # Basic facts about geometric simplicial complexes
@@ -21,6 +24,9 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   finitely many vertices.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_le`: a subcomplex of a complex whose
   simplices form a locally finite family has the same property.
+* `Geometry.SimplicialComplex.affineSpan_eq_of_convexHull_subset`: two faces of geometric
+  complexes with as many vertices as each other, the convex hull of one inside that of the other,
+  have the same affine span.
 * `Geometry.SimplicialComplex.centroid_mem_intrinsicInterior_convexHull`: the centroid of a face
   lies in the intrinsic interior of the face's convex hull. This is
   `Finset.centroid_mem_intrinsicInterior_convexHull`, which rests on Tau Ceti's
@@ -28,6 +34,12 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 * `Geometry.SimplicialComplex.subset_convexHull_of_mem_intrinsicInterior`: if a set `C` inside a
   face of a complex has a point of its intrinsic interior in the convex hull of a face `t`, then
   `C` lies in the convex hull of `t`.
+* `Geometry.SimplicialComplex.subset_of_mem_intrinsicInterior_of_convexHull_subset`: if the
+  convex hull of a face `s` of a complex lies in that of a face `t` of another, with as many
+  vertices, a face of the second complex whose convex hull meets the open simplex of `s`
+  contains `t`.
+* `Geometry.SimplicialComplex.eq_of_convexHull_subset_of_card_eq`: the convex hull of a face `s`
+  of a complex lies in that of at most one face of another complex with as many vertices.
 -/
 
 public section
@@ -53,10 +65,27 @@ theorem locallyFinite_convexHull_of_le [TopologicalSpace E] (hKL : K ≤ L)
 
 end Ring
 
+section Field
+
+/-- Let `s` be a face of `L` and `t` a face of `K`, for geometric complexes `K` and `L`, with as
+many vertices as each other. If the convex hull of `s` lies in that of `t`, then `s` and `t` have
+the same affine span. -/
+theorem affineSpan_eq_of_convexHull_subset {𝕜 F : Type*} [Field 𝕜] [PartialOrder 𝕜]
+    [AddCommGroup F] [Module 𝕜 F] {K L : SimplicialComplex 𝕜 F} {s t : Finset F}
+    (hs : s ∈ L.faces) (ht : t ∈ K.faces) (hst : s.card = t.card)
+    (hconv : convexHull 𝕜 (s : Set F) ⊆ convexHull 𝕜 (t : Set F)) :
+    affineSpan 𝕜 (s : Set F) = affineSpan 𝕜 (t : Set F) := by
+  have := finite_direction_affineSpan_of_finite 𝕜 t.finite_toSet
+  exact (L.indep hs).affineSpan_eq_of_subset_of_card_eq_finrank_add_one
+    ((subset_convexHull 𝕜 _).trans (hconv.trans (convexHull_subset_affineSpan _)))
+    (by rw [hst, finrank_direction_affineSpan_add_one ht])
+
+end Field
+
 section Real
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : SimplicialComplex ℝ E}
-  {s σ t : Finset E} {C : Set E} {x : E}
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
+  {s σ t t' : Finset E} {C : Set E} {x : E}
 
 /-- The centroid of a face of a geometric simplicial complex lies in the intrinsic interior of the
 face's convex hull. -/
@@ -76,6 +105,32 @@ theorem subset_convexHull_of_mem_intrinsicInterior (hσ : σ ∈ K.faces)
     exact ⟨hCσ (intrinsicInterior_subset hx), hxt⟩
   exact ((K.indep hσ).isExtreme_convexHull_inter (t : Set E)).subset_of_mem_intrinsicInterior hCσ
     hxσt hx |>.trans (convexHull_mono Set.inter_subset_right)
+
+/-- Let `s` be a face of `L` and `t` a face of `K`, for geometric complexes `K` and `L`, with as
+many vertices as each other and the convex hull of `s` inside that of `t`. If a point of the open
+simplex of `s` lies in the convex hull of a face `t'` of `K`, then `t ⊆ t'`. -/
+theorem subset_of_mem_intrinsicInterior_of_convexHull_subset (hs : s ∈ L.faces)
+    (ht : t ∈ K.faces) (ht' : t' ∈ K.faces) (hst : s.card = t.card)
+    (hconv : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E))
+    (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)))
+    (hxt' : x ∈ convexHull ℝ (t' : Set E)) : t ⊆ t' := by
+  refine subset_of_mem_intrinsicInterior_of_mem_convexHull ht ht' ?_ hxt'
+  refine TauCeti.intrinsicInterior_mono_of_affineSpan_eq hconv ?_ hx
+  rw [affineSpan_convexHull, affineSpan_convexHull]
+  exact affineSpan_eq_of_convexHull_subset hs ht hst hconv
+
+/-- Let `s` be a face of `L` and `t`, `t'` faces of `K`, for geometric complexes `K` and `L`, all
+three with the same number of vertices. If the convex hull of `s` lies in those of `t` and `t'`,
+then `t = t'`. -/
+theorem eq_of_convexHull_subset_of_card_eq (hs : s ∈ L.faces) (ht : t ∈ K.faces)
+    (ht' : t' ∈ K.faces) (hst : s.card = t.card) (hst' : s.card = t'.card)
+    (hconv : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E))
+    (hconv' : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t' : Set E)) : t = t' := by
+  have hx := L.centroid_mem_intrinsicInterior_convexHull hs
+  exact Finset.eq_of_subset_of_card_le
+    (subset_of_mem_intrinsicInterior_of_convexHull_subset hs ht ht' hst hconv hx
+      (hconv' (intrinsicInterior_subset hx)))
+    (by rw [← hst, ← hst'])
 
 end Real
 

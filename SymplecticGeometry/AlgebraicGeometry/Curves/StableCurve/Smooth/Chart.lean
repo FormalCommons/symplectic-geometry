@@ -285,12 +285,12 @@ point to its component and to the index of the label of the triple of that compo
 projects onto it is a bijection onto `C.V × Fin 3`. -/
 noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :=
   Equiv.ofBijective (fun p ↦ ((C.marking.specialPoint p.val).1, p.property.choose)) <| by
-    refine ⟨fun p q h ↦ Subtype.ext (C.eq_of_specialPoint_snd_eq (congrArg Prod.fst h)
+    refine ⟨fun p q h ↦ Subtype.ext (C.marking.eq_of_specialPoint_snd_eq (congrArg Prod.fst h)
       (p.property.choose_spec.symm.trans ((congrArg (fun x : C.V × Fin 3 ↦
         C.pointToward x.1 (l.triple x.1 x.2)) h).trans q.property.choose_spec))),
       fun ⟨v, k⟩ ↦ ?_⟩
     have h := C.pointToward_mem_specialPoints v (l.triple v k)
-    rw [specialPoints_eq_image] at h
+    rw [Marking.specialPoints_eq_image] at h
     obtain ⟨p, rfl, hp⟩ := h
     have hp' : l.IsTriplePoint p := ⟨k, hp.symm⟩
     exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _ (hp'.choose_spec.trans hp))⟩
@@ -324,7 +324,7 @@ theorem specialPoint_triplePointEquiv_symm (x : C.V × Fin 3) :
 /-- The indices of the coordinates of the cross-ratio chart along the stratum of `C`: the special
 points of `C`, named by branches of nodes and labels, that are not triple points. On each
 component `v` they name the special points of `v` other than the three projections of the marks
-of the triple of `v` (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`). -/
+of the triple of `v` (`TauCeti.NodalGluing.Marking.specialPoints_eq_image`). -/
 @[expose] def StratumIndex : Type _ :=
   {p : C.Flag × Bool ⊕ L // ¬ l.IsTriplePoint p}
 
