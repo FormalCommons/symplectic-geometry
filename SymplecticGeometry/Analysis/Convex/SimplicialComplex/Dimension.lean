@@ -60,9 +60,8 @@ theorem dimension_vertexScheme :
     K.vertexScheme.dimension = K.toPreAbstractSimplicialComplex.dimension := by
   classical
   rw [← AbstractSimplicialComplex.dimension_toPreAbstractSimplicialComplex,
-    vertexScheme_toPreAbstractSimplicialComplex,
     ← PreAbstractSimplicialComplex.dimension_map_of_injective Subtype.val Subtype.val_injective,
-    PreAbstractSimplicialComplex.map_val_restrict fun _ hτ _ hx => mem_vertices_of_mem_faces hτ hx]
+    map_val_vertexScheme]
 
 end VertexScheme
 
