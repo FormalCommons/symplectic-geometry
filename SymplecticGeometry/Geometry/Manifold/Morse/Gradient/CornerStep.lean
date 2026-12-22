@@ -685,7 +685,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       rw [hread, ← hφ, Flow.map_neg_apply_map]
     refine ⟨hback, ?_⟩
     dsimp only [ν]
-    rw [hback, NegGradientBoxChart.read_def, B.q.right_inv hvt, hπK,
+    rw [hback, B.apply_read hvt, hπK,
       ContinuousLinearEquiv.symm_apply_apply]
   have hν : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
       ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
@@ -697,7 +697,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     obtain ⟨ht, v', hv', hvt, hφ⟩ := hΓback τ hτ p hp s hs (eU v) (hmaps hv)
     obtain ⟨hback, hνv⟩ := hνeq τ p s v v' hvt hφ
     rw [hνv]
-    exact ⟨ht, by rw [hback, NegGradientBoxChart.read_def]; exact B.q.map_target hvt, hv',
+    exact ⟨ht, hback ▸ B.read_mem_source hvt, hv',
       by rw [hφ, hread]⟩
   have hνc : ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
       ν x.1.1 x.1.2 x.2.1 x.2.2) ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) := by
