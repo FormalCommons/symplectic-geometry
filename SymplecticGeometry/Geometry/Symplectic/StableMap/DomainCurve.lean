@@ -1483,6 +1483,12 @@ theorem continuous_classifyQuotient : Continuous c.classifyQuotient :=
 theorem range_classifyQuotient : Set.range c.classifyQuotient = Set.range c.classify :=
   Set.range_quot_lift _
 
+/-- The map induced on the orbits of the base is bijective iff `classify` is surjective. -/
+theorem bijective_classifyQuotient_iff :
+    Function.Bijective c.classifyQuotient ↔ Function.Surjective c.classify := by
+  rw [Function.Bijective, and_iff_right c.injective_classifyQuotient, ← Set.range_eq_univ,
+    range_classifyQuotient, Set.range_eq_univ]
+
 end CurveChart
 
 end Topology

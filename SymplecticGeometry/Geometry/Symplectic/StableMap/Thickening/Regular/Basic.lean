@@ -211,7 +211,8 @@ theorem isPointwiseTerm_complexAntilinearPart_pullback (e : α.E) :
       (AlmostComplexStructure.square_neg _) _
   contMDiffOn_continuousLinearMapAt_comp z y₀ :=
     (α.chart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback J
-      (α.perturbation_mem_smoothRelativeForms e) φ z y₀).of_le (by simp)
+      (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property) φ z
+        y₀).of_le (by simp)
 
 /-- **The perturbation term of a datum along an isomorphism** `φ` from a marked curve to a fibre
 of its chart, with parameters in the obstruction space `α.E`: its value at a map `u`, a point `z`
@@ -311,7 +312,8 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
     (w.contMDiffAt_normalizationLift_iso hz y₀).comp p₀ hπ
   -- Near `(L p₀, q₁)` the perturbation is the restriction of a smooth section `A`.
   obtain ⟨A, hA⟩ :=
-    NodalCurveFamily.mem_smoothRelativeForms_iff.mp (α.perturbation_mem_smoothRelativeForms e)
+    NodalCurveFamily.mem_smoothRelativeForms_iff.mp
+      (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
       (L p₀, q₁)
   set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
   -- The differential at `z` of the lift along `w.iso y`, read on the source at `z₀`.
@@ -545,7 +547,8 @@ theorem eventually_pullbackIsoDeriv_eq_zero :
       (α.chart.fibreHomeomorph b (Quotient.mk _ z) : α.chart.X) = x →
         ∀ q, α.pullbackIsoDeriv e w z q = 0 := by
   filter_upwards [(NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-    (α.perturbation_mem_relativeFormsVanishingNear e)).eventually_nhdsSet] with x hx z hz
+    (α.chart.perturbationForms_le_relativeFormsVanishingNear
+      (α.perturbation e).property)).eventually_nhdsSet] with x hx z hz
   exact pullbackIsoDeriv_eq_zero (hz ▸ hx)
 
 /-- The derivative in the marks of the pullback along an unfolding, at `z` and for the constant
