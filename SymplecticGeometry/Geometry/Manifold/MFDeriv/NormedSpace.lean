@@ -39,6 +39,9 @@ the self model of the target, as continuous linear maps. Tau Ceti's pointwise
 `mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply` passes through the identification
 `NormedSpace.fromTangentSpace` of the tangent spaces of `F` with `F`; this statement leaves that
 identification implicit, and its proof removes it with `NormedSpace.fromTangentSpace_apply`.
+`mvfderiv_extChartAt_comp` says that the differential of a map into a manifold, read in an
+extended chart at `y`, is its manifold differential followed by the tangent coordinates of the
+chart at `y`: the chain rule and Mathlib's `TangentBundle.continuousLinearMapAt_trivializationAt`.
 
 `mvfderiv_mul_eq_zero_of_mem_tsupport_imp` says that `f * g` has zero differential at `x` when
 `g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
@@ -135,6 +138,24 @@ theorem mvfderiv_eq_mfderiv (f : M → F) (x : M) :
   ContinuousLinearMap.ext fun v ↦
     (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply f x v).trans
       (NormedSpace.fromTangentSpace_apply _ _)
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+  {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' 1 M']
+
+/-- For a map `f` into a manifold, differentiable at `x`, with `f x` in the source of the extended
+chart at `y`, the differential of `f` read in that chart is the differential of `f` followed by
+the tangent coordinates of the chart at `y`. -/
+theorem mvfderiv_extChartAt_comp {f : M → M'} {x : M} {y : M'}
+    (hf : MDifferentiableAt I I' f x) (hx : f x ∈ (extChartAt I' y).source) :
+    mvfderiv I (extChartAt I' y ∘ f) x =
+      (trivializationAt E' (TangentSpace I') y).continuousLinearMapAt 𝕜 (f x) ∘L
+        mfderiv I I' f x := by
+  have hx' : f x ∈ (chartAt H' y).source := by rwa [← extChartAt_source I']
+  rw [mvfderiv_eq_mfderiv, mfderiv_comp x (mdifferentiableAt_extChartAt hx') hf,
+    TangentBundle.continuousLinearMapAt_trivializationAt hx']
+  -- The two sides differ only in the identification of `TangentSpace 𝓘(𝕜, E')` with `E'`.
+  rfl
 
 end ToMFDeriv
 

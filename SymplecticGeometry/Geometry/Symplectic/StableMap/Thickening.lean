@@ -104,7 +104,10 @@ for every `A` (`ThickenedMap.finite_aut_ofStableMap`): it is trivial when `A` is
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
 of `M`, and the same data serve every structure of a family; the thickened equation projects the
-perturbation onto its antilinear part for the structure at hand.
+perturbation onto its antilinear part for the structure at hand. Since the antilinear part is
+additive, the equation says that the derivative of the map plus the sum of the pullbacks of the
+perturbations is complex linear
+(`SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mfderiv_add_sum_pullback`).
 
 When `A` is not empty, the map of a thickened map has finite isotropy group
 (`SymplecticGeometry.StableMap.ThickenedMap.finite_isotropy`), whatever its vectors: an
@@ -228,6 +231,35 @@ theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = �
   have h := x.delbar_add_sum_eq_zero ⟨i, z⟩
   rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h
   exact ContinuousLinearMap.coe_injective h
+
+/-- **The thickened equation as complex linearity**: for a thickened map `x` and a point `z` of
+the normalization, the derivative at `z` of `x.u` on the component of `z` plus the sum over the
+data `α` of the pullbacks of the perturbations of `x.e α` along `x.φ α` is complex linear, from
+multiplication by `i` to `J_p` at `x.u z`. -/
+theorem isComplexLinear_mfderiv_add_sum_pullback (x : ThickenedMap Jfam β A)
+    (z : Σ i, x.curve.X i) :
+    IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      ((Jfam x.p).almostComplexStructureAt (x.u z)).toLinearMap
+      ((mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u ⟨z.1, y⟩) z.2).toLinearMap +
+        ∑ α : A, α.val.chart.pullback (α.val.perturbation (x.e α)).val (x.φ α) x.u z) := by
+  obtain ⟨i, w⟩ := z
+  have h : IsComplexLinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X i)).almostComplexStructureAt
+        w).toLinearMap
+      ((Jfam x.p).almostComplexStructureAt (x.u ⟨i, w⟩)).toLinearMap
+      ((mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u ⟨i, y⟩) w).toLinearMap +
+        ∑ α : A, α.val.chart.pullback (α.val.perturbation (x.e α)).val (x.φ α) x.u ⟨i, w⟩) := by
+    have h0 := x.delbar_add_sum_eq_zero ⟨i, w⟩
+    rw [delbar_def, toLinearMap_cauchyRiemannSection] at h0
+    rw [isComplexLinear_iff_complexAntilinearPart_eq_zero
+      ((Jfam x.p).almostComplexStructureAt (x.u ⟨i, w⟩)).square_neg, map_add, map_sum]
+    exact h0
+  refine isComplexLinear_of_apply fun v ↦ ?_
+  convert h.apply v using 2
+  refine congrArg _ ?_
+  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    ContinuousLinearMap.coe_coe]
+  exact (SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace (E := ℂ) w v).symm
 
 /-- An isomorphism `e` of the marked curves of thickened maps `x` and `y` with `y.u ∘ e = x.u`
 carries the points that `x.u` sends into the divisor of a datum `α` onto those that `y.u` sends
