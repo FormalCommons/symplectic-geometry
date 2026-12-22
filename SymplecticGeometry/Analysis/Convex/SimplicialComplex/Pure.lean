@@ -37,10 +37,14 @@ subdivision lies in no edge.
 
 * `PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le`: in a complex with a bound on
   the number of vertices of its faces, every face lies in a maximal face.
+* `PreAbstractSimplicialComplex.IsPure.maximal_of_card_eq`: in a pure complex of dimension `k`,
+  a face with `k + 1` vertices is maximal.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_card_le`: every face of a subdivision has at
   most as many vertices as some face of the subdivided complex.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le`: a face of a subdivision of a pure
   `k`-dimensional complex has at most `k + 1` vertices.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_convexHull_subset_card_eq`: the convex hull
+  of a face of such a subdivision lies in that of a `k`-simplex of the subdivided complex.
 * `Geometry.SimplicialComplex.biUnion_convexHull_mem_nhdsWithin_space`: near a point of
   the intrinsic interior of a face `t` of a locally finite complex, the space of the complex lies
   in the union of the faces containing `t`.
@@ -87,6 +91,11 @@ theorem exists_subset_maximal_of_card_le (hK : ∀ τ ∈ K, τ.card ≤ m) (hσ
       have hlt := Finset.card_lt_card ⟨hστ, hτσ⟩
       obtain ⟨ρ, hτρ, hρ⟩ := ih _ (by have := hK τ hτ; omega) hτ rfl
       exact ⟨ρ, hστ.trans hτρ, hρ⟩
+
+/-- In a pure complex of dimension `m`, a face with `m + 1` vertices is maximal. -/
+theorem IsPure.maximal_of_card_eq (hK : K.IsPure m) (hσ : σ ∈ K) (hσm : σ.card = m + 1) :
+    Maximal (· ∈ K) σ :=
+  ⟨hσ, fun _ hτ hστ => (Finset.eq_of_subset_of_card_le hστ (hσm ▸ hK.card_le hτ)).ge⟩
 
 end PreAbstractSimplicialComplex
 
@@ -136,6 +145,15 @@ theorem IsSubdivision.card_le (h : L.IsSubdivision K)
     (hK : K.IsPure k) (hs : s ∈ L.faces) : s.card ≤ k + 1 := by
   obtain ⟨t, ht, hst⟩ := h.exists_card_le hs
   exact hst.trans (hK.card_le ht)
+
+/-- In a subdivision `L` of a pure `k`-dimensional complex `K`, the convex hull of every face of
+`L` lies in that of a face of `K` with `k + 1` vertices. -/
+theorem IsSubdivision.exists_convexHull_subset_card_eq (h : L.IsSubdivision K)
+    (hK : K.IsPure k) (hs : s ∈ L.faces) :
+    ∃ t ∈ K.faces, t.card = k + 1 ∧ convexHull 𝕜 (s : Set E) ⊆ convexHull 𝕜 (t : Set E) := by
+  obtain ⟨t, ht, hst⟩ := h.exists_convexHull_subset hs
+  obtain ⟨t', ht', htt', hcard⟩ := hK.exists_coface ht
+  exact ⟨t', ht', hcard, hst.trans (convexHull_mono htt')⟩
 
 end Field
 
@@ -221,9 +239,8 @@ theorem IsSubdivision.isPure (h : L.IsSubdivision K)
   -- Every face of `L` lies in a maximal one, since the numbers of vertices are bounded.
   obtain ⟨u, hsu, hu⟩ :=
     PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le (fun _ => h.card_le hK) hs
-  obtain ⟨t, ht, hut⟩ := h.exists_convexHull_subset hu.prop
-  obtain ⟨t', ht', htt', hcard⟩ := hK.exists_coface ht
-  have hle := h.card_le_card_of_maximal hL hu ht' (hut.trans (convexHull_mono htt'))
+  obtain ⟨t', ht', hcard, hut'⟩ := h.exists_convexHull_subset_card_eq hK hu.prop
+  have hle := h.card_le_card_of_maximal hL hu ht' hut'
   exact ⟨u, hu.prop, hsu, le_antisymm (h.card_le hK hu.prop) (hcard ▸ hle)⟩
 
 /-- A locally finite subdivision of a nonempty pure `k`-dimensional complex has a face with

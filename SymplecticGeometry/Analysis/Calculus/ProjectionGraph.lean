@@ -12,7 +12,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # Regularity of graphs over the range of a projection

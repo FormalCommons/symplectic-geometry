@@ -12,7 +12,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import TauCeti.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # Contraction by a symmetric operator from a decay of its powers

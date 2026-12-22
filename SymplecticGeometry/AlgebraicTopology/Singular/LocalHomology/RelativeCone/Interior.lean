@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 
 /-!
 # The cohomology sheaf of the relative cone on the interior of a manifold
@@ -284,7 +285,8 @@ interior, the component at `{x}` of the isomorphism, followed by the map
 restriction of the K-sheaf `relativeConeHomologyZeroKSheaf S hN` from the image of `{x}` to
 `{x.val}`, which is the same compact set, followed by the identification
 `relativeConeHomologyZeroIsoOfDisjoint` of the cohomology in degree `0` of the cone at `{x.val}`
-with `H_(n+1)(M, M ∖ x)`. -/
+with `H_(n+1)(M, M ∖ x)`. The last `eqToHom` reads the compact set `{x.val}` there as the set
+`{x.val}`, so that both sides end at the same object. -/
 theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_localHomologyMap
     (hNI : N ⊆ I.boundary M) (hN : IsTameBoundarySubset n N) (x : I.interiorOpens M) :
     (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN).hom.app
@@ -294,7 +296,8 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_loca
       (relativeConeHomologyZeroKSheaf S hN).obj.map
           (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x.val})) (relativeConeHomologyZeroKSheaf_obj S hN)) ≫
-        (relativeConeHomologyZeroIsoOfDisjoint S n (disjoint_singleton_interior hNI x)).hom := by
+        (relativeConeHomologyZeroIsoOfDisjoint S n (disjoint_singleton_interior hNI x)).hom ≫
+        eqToHom (by rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton]) := by
   have hx : {x.val} ⊆ Subtype.val '' (({x} : Compacts (TopCat.of (I.interiorOpens M))) : Set _) :=
     Set.singleton_subset_iff.2 (Set.mem_image_of_mem Subtype.val (Set.mem_singleton x))
   -- term steps: the values of the pulled-back K-presheaf and those of the cone, and the local
@@ -306,15 +309,27 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_loca
     (relativeConeHomologyZeroKPresheafPullbackIso_hom_app_comp_localHomologyMap S hNI hN {x}) =≫
     localHomologyRestriction S hx (n + 1))).trans ?_
   refine (Category.assoc _ _ _).trans ?_
+  -- the last `eqToHom` on the right is the restriction from the compact set `{x.val}` to the set
+  -- `{x.val}`, and the restriction on the left factors through the compact set `{x.val}`
+  have hc : ({x.val} : Set M) = Compacts.coeOrderHom (TopCat.of M) {x.val} := by
+    rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton]
+  have hc' : (Compacts.coeOrderHom (TopCat.of M) {x.val} : Set M) ⊆
+      Subtype.val '' (({x} : Compacts (TopCat.of (I.interiorOpens M))) :
+        Set (I.interiorOpens M)) := by
+    rw [← hc]; exact hx
+  rw [← localHomologyRestriction_eq_eqToHom S hc, ← localHomologyRestriction_comp S hc.subset hc']
   -- `erw`, for the same reason
-  erw [← relativeConeHomologyZeroIsoOfDisjoint_hom_naturality S n
+  erw [← reassoc_of% relativeConeHomologyZeroIsoOfDisjoint_hom_naturality S n
     (Compacts.map_singleton continuous_subtypeVal x).ge
     (disjoint_map_subtypeVal_interiorOpens hNI {x})]
   rw [Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj S hN)]
   simp only [Functor.comp_map, homologyFunctor_map, eqToHom_trans_assoc, Category.assoc]
-  -- the remaining `eqToHom`s compose to an identity: their ends differ only by `TopCat.of M`
-  -- against `M`, the space of the K-sheaf against that of the cone, which agree by definition
-  exact (Category.id_comp _).symm
+  -- the remaining `eqToHom` on the right goes from the value of the K-sheaf to that of the cone,
+  -- whose ends differ only by `TopCat.of M` against `M`
+  rw [eqToHom_refl, Category.id_comp]
+  -- the two sides now agree term by term; they differ only in the source of the composite, the
+  -- value of the pulled-back K-presheaf against that of the cone, as in the term steps above
+  rfl
 
 end Interior
 
@@ -359,7 +374,8 @@ interior `M°`, the component at `{x}` of the isomorphism of K-sheaves, read in
 inclusion `M° → M` induces, is the restriction of `relativeConeHomologyZeroKSheaf S hN` from the
 image of `{x}` to `{x.val}`, followed by the identification
 `relativeConeHomologyZeroIsoOfDisjoint` of the cohomology in degree `0` of the cone at `{x.val}`
-with `H_(n+1)(M, M ∖ x)`. -/
+with `H_(n+1)(M, M ∖ x)`, and by the `eqToHom` that reads the compact set `{x.val}` there as the
+set `{x.val}`. -/
 theorem relativeConeHomologyZeroKSheafPullbackIso_hom_hom_app_singleton_comp_localHomologyMap
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) (x : I.interior M) :
@@ -375,7 +391,8 @@ theorem relativeConeHomologyZeroKSheafPullbackIso_hom_hom_app_singleton_comp_loc
       (relativeConeHomologyZeroKSheaf S hN).obj.map
           (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x.val})) (relativeConeHomologyZeroKSheaf_obj S hN)) ≫
-        (relativeConeHomologyZeroIsoOfDisjoint S n (disjoint_singleton_interior hNI x)).hom := by
+        (relativeConeHomologyZeroIsoOfDisjoint S n (disjoint_singleton_interior hNI x)).hom ≫
+        eqToHom (by rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton]) := by
   rw [relativeConeHomologyZeroKSheafPullbackIso_hom_hom, NatTrans.comp_app, eqToHom_app]
   -- `erw`: the `eqToHom` that `eqToHom_app` gives ends at the value of the orientation K-sheaf
   -- read as a K-presheaf on `I.interiorOpens M`, the next one starts at it read on
@@ -674,7 +691,9 @@ germ at `x` of the image of `s` under the comparison map
 `orientationSheafStalkIsoOfMemInterior` (the stalk iso to `H_(n+1)(M°, M° ∖ x)` followed by the
 map that the inclusion `M° → M` induces), is the germ of `s` at `x`, read in the cohomology in
 degree `0` of the cone at `{x}` (`relativeConeHomologyZeroSheafStalkIso`), which is
-`H_(n+1)(M, M ∖ x)` since `{x}` misses `N` (`relativeConeHomologyZeroIsoOfDisjoint`). -/
+`H_(n+1)(M, M ∖ x)` since `{x}` misses `N` (`relativeConeHomologyZeroIsoOfDisjoint`). On the
+right, an `eqToHom` reads the compact set `{x}` of that local homology as the set `{x}`, the
+form of the left side, so that `rw` sees both sides end at one object. -/
 theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) (U : Opens M) (x : I.interior M) (hx : x.val ∈ U) :
@@ -685,7 +704,8 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U x.val hx ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN x.val).hom ≫
         (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n
-          (disjoint_singleton_interior hNI x)).hom := by
+          (disjoint_singleton_interior hNI x)).hom ≫
+        eqToHom (by rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton]) := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have hL : (({x} : Compacts (I.interior M)) : Set (I.interior M)) ⊆
       (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U := by
@@ -701,10 +721,6 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
       (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op
       (Set.image_subset_iff.2 hL),
     relativeConeHomologyZeroKSheafPullbackIso_hom_hom_app_singleton_comp_localHomologyMap]
-  -- the two sides differ only in the target of their composites, `H_(n+1)(M, M ∖ x)` with
-  -- `{x.val}` as a set on the left and as the image of a compact set under
-  -- `Compacts.coeOrderHom` on the right, which agree once that order map is unfolded
-  rfl
 
 /-! ### The comparison map over `M° ∪ int N` -/
 

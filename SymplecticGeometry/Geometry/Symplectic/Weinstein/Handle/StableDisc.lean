@@ -44,7 +44,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import TauCeti.Geometry.Manifold.VectorField.Immersion
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # Stable sets of the flow of a Weinstein structure
