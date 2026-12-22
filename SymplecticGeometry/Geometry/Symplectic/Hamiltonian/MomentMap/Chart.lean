@@ -54,7 +54,7 @@ theorem fderiv_comp_symm_apply (h : σ.IsMomentMap a μ)
   set u := mfderiv 𝓘(ℝ, V × V) I' chart.symm z w
   have h1 := chart.fderiv_comp_symm_apply (by simp) (fun x ↦ μ x Z) hz w
   have h5 := h.eval₂_apply Z (chart.symm z) u
-  have h6 := hform.eval₂_eq _ rfl (a Z (chart.symm z)) u
+  have h6 := hform.eval₂_eq _ (Set.mem_singleton _) (a Z (chart.symm z)) u
   have h7 : mvfderiv I' chart (chart.symm z) u = w :=
     chart.mvfderiv_apply_mfderiv_symm_apply (by simp) hz w
   rw [h7, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
