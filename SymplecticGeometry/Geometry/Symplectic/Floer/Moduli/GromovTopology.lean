@@ -20,8 +20,8 @@ The Gromov topology on the moduli space of Floer trajectories is defined through
 with extra marked points: once the domain carries enough marks to be a stable curve, it is a
 fibre of the universal curve over the space of stable genus-zero curves, and trajectories can be
 compared through their graphs in the product of the universal curve with the target. This file
-introduces these marked trajectories, their graphs, their moduli space and its topology, and
-through them the Gromov topology on the moduli space of trajectories.
+introduces these marked trajectories, their moduli space and its topology, and through them the
+Gromov topology on the moduli space of trajectories.
 
 A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ p q r` is a stable Floer
 trajectory whose pre-trajectory is marked (`SymplecticGeometry.Floer.MarkedPreTrajectory`): it
