@@ -34,9 +34,12 @@ An element of `(ihom M).obj N` and a morphism `M ⟶ N` are the same term with t
 lemma stated for one does not match the other, so each `@[simp]` lemma has a primed form for an
 element typed as a morphism.
 
-The lemmas for `ihomCurry` and `ihomUncurry` still apply linear maps to elements of `M`, `N` and
-`M ⊗ N`, so `simp` does not use them on `ModuleCat.of` objects; Mathlib's own lemmas on elements
-of tensor products, such as `ModuleCat.MonoidalCategory.tensorHom_tmul`, behave the same way.
+The lemmas for `ihomCurry` and `ihomUncurry` apply linear maps to elements of `M`, `N` and
+`M ⊗ N`. Where `M` is `ModuleCat.of R X`, `simp` reduces `↑M` to `X` in the goal but not in the
+key of a lemma, so a lemma stated plainly, like Mathlib's
+`ModuleCat.MonoidalCategory.tensorHom_tmul`, does not match there. These lemmas therefore mark
+the types of each coercion `DFunLike.coe` and of `m ⊗ₜ n` with `no_index`, so that `simp` looks
+them up by the maps alone and uses them on `ModuleCat.of` objects too.
 
 It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
 of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
@@ -120,7 +123,9 @@ linear map `m ↦ f (m ⊗ₜ n)`. -/
 @[simp]
 theorem ihomCurry_hom_apply_hom_apply {M N P : ModuleCat.{u} R} (f : (ihom (M ⊗ N)).obj P)
     (n : N) (m : M) :
-    Hom.hom (A := M) (Hom.hom (A := N) (MonoidalClosed.ihomCurry M N P f) n) m =
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := M)
+      (DFunLike.coe (F := no_index _) (α := no_index _)
+        (Hom.hom (A := N) (MonoidalClosed.ihomCurry M N P f)) n)) m =
       Hom.hom (A := M ⊗ N) f (m ⊗ₜ n) :=
   (rfl)
 
@@ -130,7 +135,9 @@ that takes `n : N` to the linear map `m ↦ f (m ⊗ₜ n)`. This is
 `(ihom (M ⊗ N)).obj P`. -/
 @[simp]
 theorem ihomCurry_hom_apply_hom_apply' {M N P : ModuleCat.{u} R} (f : M ⊗ N ⟶ P) (n : N) (m : M) :
-    Hom.hom (A := M) (Hom.hom (A := N) (MonoidalClosed.ihomCurry M N P f) n) m = f.hom (m ⊗ₜ n) :=
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := M)
+      (DFunLike.coe (F := no_index _) (α := no_index _)
+        (Hom.hom (A := N) (MonoidalClosed.ihomCurry M N P f)) n)) m = f.hom (m ⊗ₜ n) :=
   (rfl)
 
 /-- Internal uncurrying `MonoidalClosed.ihomUncurry M N P`, the inverse map of
@@ -139,7 +146,9 @@ takes `m ⊗ₜ n` to `g n m`. -/
 @[simp]
 theorem ihomUncurry_hom_tmul {M N P : ModuleCat.{u} R} (g : (ihom N).obj ((ihom M).obj P))
     (m : M) (n : N) :
-    Hom.hom (A := M ⊗ N) (MonoidalClosed.ihomUncurry M N P g) (m ⊗ₜ n) =
+    DFunLike.coe (F := no_index _) (α := no_index _)
+      (Hom.hom (A := M ⊗ N) (MonoidalClosed.ihomUncurry M N P g))
+      (TensorProduct.tmul R (M := no_index _) (N := no_index _) m n) =
       Hom.hom (A := M) (Hom.hom (A := N) g n) m :=
   (rfl)
 
@@ -148,7 +157,9 @@ the linear map on `M ⊗ N` that takes `m ⊗ₜ n` to `g n m`. This is `ModuleC
 for `g` typed as a morphism rather than as an element of `(ihom N).obj ((ihom M).obj P)`. -/
 @[simp]
 theorem ihomUncurry_hom_tmul' {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
-    Hom.hom (A := M ⊗ N) (MonoidalClosed.ihomUncurry M N P g) (m ⊗ₜ n) =
+    DFunLike.coe (F := no_index _) (α := no_index _)
+      (Hom.hom (A := M ⊗ N) (MonoidalClosed.ihomUncurry M N P g))
+      (TensorProduct.tmul R (M := no_index _) (N := no_index _) m n) =
       Hom.hom (A := M) (g.hom n) m :=
   (rfl)
 
@@ -179,6 +190,36 @@ example {M N P : ModuleCat.{u} R} (f : M ⊗ N ⟶ P) (n : N) (m : M) :
 
 example {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
     (MonoidalClosed.ihomUncurry M N P g).hom (m ⊗ₜ n) = (g n).hom m := by
+  simp
+
+example (f : (ihom (of R X ⊗ of R Y)).obj (of R Z)) (x : X) (y : Y) :
+    ((MonoidalClosed.ihomCurry (of R X) (of R Y) (of R Z) f).hom y).hom x = f.hom (x ⊗ₜ y) := by
+  simp
+
+example (f : of R X ⊗ of R Y ⟶ of R Z) (x : X) (y : Y) :
+    ((MonoidalClosed.ihomCurry (of R X) (of R Y) (of R Z) f).hom y).hom x = f (x ⊗ₜ y) := by
+  simp
+
+example (g : (ihom (of R Y)).obj ((ihom (of R X)).obj (of R Z))) (x : X) (y : Y) :
+    (MonoidalClosed.ihomUncurry (of R X) (of R Y) (of R Z) g).hom (x ⊗ₜ y) = (g.hom y).hom x := by
+  simp
+
+example (g : of R Y ⟶ (ihom (of R X)).obj (of R Z)) (x : X) (y : Y) :
+    (MonoidalClosed.ihomUncurry (of R X) (of R Y) (of R Z) g).hom (x ⊗ₜ y) = (g y).hom x := by
+  simp
+
+example (f : (ihom (of R X ⊗ of R Y)).obj (of R Z)) (x : X) (y : Y) :
+    (((MonoidalClosed.ihomCurryIso (of R X) (of R Y) (of R Z)).hom f).hom y).hom x =
+      f.hom (x ⊗ₜ y) := by
+  simp
+
+example (g : (ihom (of R Y)).obj ((ihom (of R X)).obj (of R Z))) (x : X) (y : Y) :
+    ((MonoidalClosed.ihomCurryIso (of R X) (of R Y) (of R Z)).inv g).hom (x ⊗ₜ y) =
+      (g.hom y).hom x := by
+  simp
+
+example {M : ModuleCat.{u} R} (f : (ihom (M ⊗ of R Y)).obj (of R Z)) (m : M) (y : Y) :
+    ((MonoidalClosed.ihomCurry M (of R Y) (of R Z) f).hom y).hom m = f.hom (m ⊗ₜ y) := by
   simp
 
 end Tests

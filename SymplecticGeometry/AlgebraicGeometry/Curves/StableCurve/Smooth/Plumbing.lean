@@ -54,9 +54,11 @@ coordinate, affine in `s` (`TreeCurve.stratumChart_smul_stratumPoint`). The para
 which these points stay pairwise distinct on each component form an open neighbourhood
 `TreeCurve.stratumParams C` of `0` (`TreeCurve.stratumParams_mem_nhds`), and on it the moved tree
 is `TreeCurve.stratumDeform C s hs`. At `s = 0` it is `C` (`TreeCurve.stratumDeform_zero`), and
-it is stable when `C` is (`TreeCurve.isStable_stratumDeform_iff`). Taking `s p = 0` for some
-special points keeps them in place, so a chart can fix three special points on each component
-and use the positions of the others as coordinates along the stratum.
+it is stable when `C` is (`TreeCurve.isStable_stratumDeform_iff`). In the moved tree the
+projection of a mark onto a component is the moved special point at its projection in `C`
+(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`). Taking
+`s p = 0` for some special points keeps them in place, so a chart can fix three special points
+on each component and use the positions of the others as coordinates along the stratum.
 
 The gluing is written in these coordinates by 2×2 matrices, over any commutative ring, for
 positions `x p` of the special points and gluing parameters `t f`, one for each node. The
@@ -72,7 +74,9 @@ the component of the mark applied to `![x i, 1]`. All three commute with ring ho
 (`TreeCurve.map_transitionMatrix` and its siblings). So for the positions
 `stratumCoord C p + s p` they are polynomial in `(s, t)`: the evaluations at `(s, t)` of the same
 matrices over `MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ` with the parameters as variables
-(`TreeCurve.transitionMatrix_eq_map_eval`), at every `t`, `t f = 0` included.
+(`TreeCurve.transitionMatrix_eq_map_eval`), at every `t`, `t f = 0` included. The vector of a mark
+on `v` involves only the gluing parameters of the nodes on the path in the tree from `v` to the
+mark (`TreeCurve.markVector_congr_of_crosses`).
 
 Over a field, where every `t f` is nonzero, the transition matrices are invertible
 (`TreeCurve.det_transitionMatrix_ne_zero`). They compose along the tree only up to a nonzero
@@ -94,7 +98,8 @@ through the first branch `e` of the path (`TreeCurve.transitionMatrix_eq_mul_of_
 reverse of `e`. So at `(s, t) = (0, 0)` the vector spans the line of
 `stratumChart C v • C.pointToward v i` (`TreeCurve.mk_markVector_stratumCoord_zero`), and, its
 entries being polynomial, it stays nonzero near `(0, 0)`
-(`TreeCurve.eventually_markVector_ne_zero`).
+(`TreeCurve.eventually_markVector_ne_zero`). There the vectors of two marks with distinct
+projections onto `v` are independent (`TreeCurve.det_markVector_stratumCoord_zero_ne_zero`).
 
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
 projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
@@ -118,7 +123,11 @@ vector of the configuration (`TreeCurve.toModuli_ofConfig`). The plumbing
 `TreeCurve.plumb C hC s t` of a stable tree is the point with the cross ratios
 `TreeCurve.plumbCrossRatios C s t`, so near `(0, 0)` its cross ratios are quotients of polynomials
 in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`), and at `(0, 0)` it is
-`C.toModuli hC` (`TreeCurve.plumb_zero`).
+`C.toModuli hC` (`TreeCurve.plumb_zero`). More generally, at gluing parameters `0` and any `s`
+along the stratum, the vectors of the marks span the projections in the deformation along the
+stratum, so the cross ratios of the plumbing are those of `TreeCurve.stratumDeform C s hs`
+(`TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform`) and the plumbing is the point of that
+stable tree (`TreeCurve.plumb_eq_toModuli_stratumDeform`).
 
 ## Main definitions
 
@@ -171,6 +180,9 @@ in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`), and at 
   continuous near `(0, 0)`.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumb_zero`: the plumbing of a stable tree at
   parameters `(0, 0)` is its point.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform`,
+  `SymplecticGeometry.StableCurve.TreeCurve.plumb_eq_toModuli_stratumDeform`: at gluing
+  parameters `0` the plumbing is the point of the deformation along the stratum.
 
 ## References
 
@@ -307,6 +319,42 @@ theorem specialPoints_moveSpecialPoints (v : C.V) :
   refine exists_congr fun p ↦ ?_
   rw [specialPoint_moveSpecialPoints hx p]
   exact Iff.rfl
+
+/-- **The Serre graph after moving the special points**: the identity of components and branches
+is an isomorphism of Serre graphs, since each flag point stays on its component. -/
+private def serreGraphMoveSpecialPointsIso :
+    (serreGraph C.data).Iso (serreGraph (C.moveSpecialPoints x hx).data) where
+  equivV := Equiv.refl _
+  equivE := Equiv.refl _
+  -- The source of a branch is the component of its flag point, read through `serreGraph_src`.
+  map_src e := (congrArg Sigma.fst (flagPoint_data_moveSpecialPoints hx e) :)
+  map_rev _ := rfl
+
+/-- **The projections of the marks after moving the special points.** If the projection of the
+mark of `i` onto `v` is the special point `q` of `v`, then after moving the special points it is
+the new position `x q`. -/
+theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ L}
+    (hq : C.marking.specialPoint q = ⟨v, C.pointToward v i⟩) :
+    (C.moveSpecialPoints x hx).pointToward v i = x q := by
+  by_cases hi : (C.marking.point i).1 = v
+  · obtain rfl : q = .inr i := C.marking.eq_of_specialPoint_snd_eq
+      (by rw [hq, Marking.specialPoint_inr, hi])
+      (by rw [hq, Marking.specialPoint_inr, pointToward_of_fst_eq hi])
+    exact pointToward_of_fst_eq (C := C.moveSpecialPoints x hx) hi
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_fst_ne hi
+  have he₀ := C.marking.specialPoint_inl e
+  obtain rfl : q = .inl e := C.marking.eq_of_specialPoint_snd_eq
+    ((congrArg Sigma.fst hq).trans (hs.symm.trans ((serreGraph_src e).trans
+      (congrArg Sigma.fst he₀.symm))))
+    (((congrArg Sigma.snd hq).trans (pointToward_eq_flagPoint hs he)).trans
+      (congrArg Sigma.snd he₀.symm))
+  have hs' : (serreGraph (C.moveSpecialPoints x hx).data).src e = v :=
+    ((serreGraphMoveSpecialPointsIso hx).map_src e).trans hs
+  have he' : (serreGraph (C.moveSpecialPoints x hx).data).Crosses v
+      ((C.moveSpecialPoints x hx).marking.point i).1 e :=
+    (serreGraphMoveSpecialPointsIso hx).crosses_equivV_iff.2 he
+  rw [pointToward_eq_flagPoint hs' he']
+  exact congrArg Sigma.snd (flagPoint_data_moveSpecialPoints hx e)
 
 /-- **Moving the special points keeps stability**: every component carries as many special
 points as before. -/
@@ -499,6 +547,15 @@ theorem specialPoints_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s �
       C.stratumPoint s '' {p | (C.marking.specialPoint p).1 = v} :=
   specialPoints_moveSpecialPoints _ v
 
+/-- **The projections of the marks in the deformation along the stratum.** If the projection of
+the mark of `i` onto `v` is the special point `q` of `v`, then in the deformation along the
+stratum it is the moved special point `stratumPoint C s q`. -/
+theorem pointToward_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams)
+    {v : C.V} {i : L} {q : C.Flag × Bool ⊕ L}
+    (hq : C.marking.specialPoint q = ⟨v, C.pointToward v i⟩) :
+    (C.stratumDeform s hs).pointToward v i = C.stratumPoint s q :=
+  pointToward_moveSpecialPoints _ hq
+
 variable (C) in
 /-- **The deformation along the stratum at `0` is the tree itself.** -/
 theorem stratumDeform_zero : C.stratumDeform 0 C.zero_mem_stratumParams = C := by
@@ -666,6 +723,29 @@ theorem markVector_eq_mulVec_of_crosses (x : C.Flag × Bool ⊕ L → R) (t : C.
   refine (C.markVector_def x t _ i).trans ?_
   rw [C.transitionMatrix_eq_mul_of_crosses x t he, ← Matrix.mulVec_mulVec]
   exact congrArg _ (C.markVector_def x t _ i).symm
+
+/-- **The vector of a mark depends only on the gluing parameters along its path.** If `t` and
+`t'` agree at the node of every branch on the path in the tree from `v` to the component of the
+mark of `i`, the vectors of that mark on `v` for `t` and for `t'` are equal. -/
+theorem markVector_congr_of_crosses (x : C.Flag × Bool ⊕ L → R) {t t' : C.Flag → R} {v : C.V}
+    {i : L} (h : ∀ e, (serreGraph C.data).Crosses v (C.marking.point i).1 e → t e.1 = t' e.1) :
+    C.markVector x t v i = C.markVector x t' v i := by
+  induction hn : (serreGraph C.data).dist v (C.marking.point i).1
+    using Nat.strong_induction_on generalizing v with
+  | _ n ih =>
+  by_cases hv : (C.marking.point i).1 = v
+  · subst hv
+    rw [markVector_fst, markVector_fst]
+  obtain ⟨e, rfl, he⟩ := exists_crosses_of_fst_ne hv
+  -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
+  have hdist :
+      (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
+    rw [← hn, he.dist_src_eq]
+    lia
+  have ih' := ih _ hdist (v := (serreGraph C.data).tgt e)
+    (fun e' he' ↦ h e' (he.isBetween_tgt.crosses_of_crosses_right he')) rfl
+  rw [C.markVector_eq_mulVec_of_crosses x t he, C.markVector_eq_mulVec_of_crosses x t' he,
+    plumbingMatrix_def, plumbingMatrix_def, h e he, ih']
 
 /-- A ring homomorphism carries the vector of a mark to the vector of the mark for the images of
 the positions and of the gluing parameters. -/
@@ -901,6 +981,18 @@ theorem mk_markVector_stratumCoord_zero (v : C.V) (i : L) :
   rw [← hcoe, equivProjectivization_apply_coe, Projectivization.mk_eq_mk_iff']
   exact ⟨c, h.symm⟩
 
+/-- **At `(s, t) = (0, 0)` the vectors of two marks with distinct projections are
+independent**: for the positions `stratumCoord C p` and all gluing parameters `0`, if the marks of
+`i` and `j` project to distinct points of `v`, their vectors on `v` are the rows of a matrix of
+nonzero determinant. -/
+theorem det_markVector_stratumCoord_zero_ne_zero {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    (Matrix.of ![C.markVector C.stratumCoord 0 v i, C.markVector C.stratumCoord 0 v j]).det ≠
+      0 := by
+  rw [Ne, ← eq_iff_det_eq_zero (C.mk_markVector_stratumCoord_zero v i).symm
+    (C.mk_markVector_stratumCoord_zero v j).symm]
+  exact (MulAction.injective _).ne h
+
 /-- **The vectors of the marks are continuous in the parameters**, their entries being
 polynomials in `(s, t)` (`TreeCurve.markVector_eq_eval_comp`). -/
 theorem continuous_markVector (v : C.V) (i : L) :
@@ -1003,24 +1095,50 @@ theorem plumbCrossRatios_def (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → 
       projDiv ↑(eval (Sum.elim s t) (C.plumbNum q)) ↑(eval (Sum.elim s t) (C.plumbDen q)) :=
   (rfl)
 
-/-- **At `(0, 0)` the cross ratios of the plumbing are those of the tree**: there the vectors of
-the marks on a component span their projections onto it, in the coordinate of the component. -/
-theorem plumbCrossRatios_zero : C.plumbCrossRatios 0 0 = C.crossRatios := by
+/-- **At gluing parameters `0` the cross ratios of the plumbing are those of the deformation
+along the stratum**: for a parameter `s` along the stratum, the vectors of the marks on a
+component span their projections onto it in the deformation, in the coordinate of the
+component. -/
+theorem plumbCrossRatios_eq_crossRatios_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ)
+    (hs : s ∈ C.stratumParams) : C.plumbCrossRatios s 0 = (C.stratumDeform s hs).crossRatios := by
   ext q
   obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
   set w := C.plumbComponent q
-  have hv (k : Fin 4) : C.markVector C.stratumCoord 0 w (q k) ≠ 0 :=
-    C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) w (q k)
-  have hA := crossRatio_eq_det (p := fun k ↦ C.stratumChart w • C.pointToward w (q k))
-    (v := fun k ↦ C.markVector C.stratumCoord 0 w (q k)) hv
-    (fun k ↦ (C.mk_markVector_stratumCoord_zero w (q k)).symm)
-    ((MulAction.injective _).ne h01) ((MulAction.injective _).ne h02)
-    ((MulAction.injective _).ne h12)
-  simp only [crossRatio_psl_smul] at hA
-  rw [crossRatios_eq_crossRatio h01 h02 h12, hA, plumbCrossRatios_def, plumbNum_def,
-    plumbDen_def, map_mul, map_mul]
-  simp only [eval_det_plumbVector, Pi.zero_apply, add_zero]
+  set x : C.Flag × Bool ⊕ L → ℂ := fun p ↦ C.stratumCoord p + s p
+  choose r hr c _ hm using fun k ↦ C.exists_markVector_zero_eq_smul x hs w (q k)
+  have hfst (k : Fin 4) : (C.marking.specialPoint (r k)).1 = w := congrArg Sigma.fst (hr k)
+  -- In the coordinate of `w`, the projection of the mark of `q k` in the deformation is at
+  -- `x (r k)`.
+  have hpt (k : Fin 4) :
+      C.stratumChart w • (C.stratumDeform s hs).pointToward w (q k) = (x (r k) : OnePoint ℂ) := by
+    rw [pointToward_stratumDeform s hs (hr k), ← hfst k, stratumChart_smul_stratumPoint]
+  have hv (k : Fin 4) : C.markVector x 0 w (q k) ≠ 0 := C.markVector_zero_ne_zero x hs w (q k)
+  have hmk (k : Fin 4) : equivProjectivization ℂ (x (r k) : OnePoint ℂ) =
+      Projectivization.mk ℂ (C.markVector x 0 w (q k)) (hv k) := by
+    rw [equivProjectivization_apply_coe, eq_comm, Projectivization.mk_eq_mk_iff']
+    exact ⟨c k, (hm k).symm⟩
+  have hne {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
+      (x (r k) : OnePoint ℂ) ≠ x (r l) := fun he ↦ h <| by
+    have hrl := hs _ _ ((hfst k).trans (hfst l).symm) (OnePoint.coe_injective he)
+    exact (congrArg Sigma.snd (hr k)).symm.trans
+      (congrArg Sigma.snd ((congrArg _ hrl).trans (hr l)))
+  have hA := crossRatio_eq_det (p := fun k ↦ (x (r k) : OnePoint ℂ)) hv hmk (hne h01) (hne h02)
+    (hne h12)
+  have hD (k l : Fin 4) (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
+      (C.stratumDeform s hs).pointToward w (q k) ≠ (C.stratumDeform s hs).pointToward w (q l) :=
+    fun he ↦ hne h (by rw [← hpt, ← hpt, he])
+  rw [crossRatios_eq_crossRatio (hD 0 1 h01) (hD 0 2 h02) (hD 1 2 h12),
+    ← crossRatio_psl_smul (C.stratumChart w), hpt, hpt, hpt, hpt, hA, plumbCrossRatios_def,
+    plumbNum_def, plumbDen_def, map_mul, map_mul]
+  simp only [eval_det_plumbVector]
+  -- The two sides differ only by the local abbreviations `w` and `x`.
   rfl
+
+/-- **At `(0, 0)` the cross ratios of the plumbing are those of the tree**: there the vectors of
+the marks on a component span their projections onto it, in the coordinate of the component. -/
+theorem plumbCrossRatios_zero : C.plumbCrossRatios 0 0 = C.crossRatios := by
+  simpa only [stratumDeform_zero] using
+    C.plumbCrossRatios_eq_crossRatios_stratumDeform 0 C.zero_mem_stratumParams
 
 /-- The vectors of the marks at the parameters `st`. -/
 private abbrev mv (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) (v : C.V) (i : L) :
@@ -1044,9 +1162,8 @@ private theorem eventually_det_mv_ne_zero {v : C.V} {i j : L}
     (h : C.pointToward v i ≠ C.pointToward v j) :
     ∀ᶠ st in 𝓝 0, (of ![C.mv st v i, C.mv st v j]).det ≠ 0 := by
   refine (C.continuous_det_mv v i j).continuousAt.eventually_ne ?_
-  rw [mv_zero, mv_zero, Ne, ← eq_iff_det_eq_zero (C.mk_markVector_stratumCoord_zero v i).symm
-    (C.mk_markVector_stratumCoord_zero v j).symm]
-  exact (MulAction.injective _).ne h
+  rw [mv_zero, mv_zero]
+  exact C.det_markVector_stratumCoord_zero_ne_zero h
 
 /-- The conditions on the parameters under which the plumbing is computed. -/
 private def Good (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) : Prop :=
@@ -1238,6 +1355,17 @@ theorem eventually_coe_plumb (hC : C.IsStable) :
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
   simp [plumb_def, h]
 
+/-- **At gluing parameters `0` the plumbing of a stable tree is the point of its deformation
+along the stratum**, for every parameter `s` along the stratum. -/
+theorem plumb_eq_toModuli_stratumDeform (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ)
+    (hs : s ∈ C.stratumParams) :
+    C.plumb hC s 0 = (C.stratumDeform s hs).toModuli ((isStable_stratumDeform_iff s hs).2 hC) := by
+  have h : C.plumbCrossRatios s 0 ∈ moduliSet L := by
+    rw [C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs]
+    exact crossRatios_mem_moduliSet _ ((isStable_stratumDeform_iff s hs).2 hC)
+  refine Subtype.ext ?_
+  rw [plumb_def, dite_eq_left h, coe_toModuli]
+  exact C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs
 /-- **The plumbing is continuous near `(0, 0)`**: on a neighbourhood of `0`, its cross ratios
 are the quotients `TreeCurve.plumbCrossRatios` of polynomials in the parameters, which are
 continuous there. -/
@@ -1254,10 +1382,9 @@ theorem eventually_continuousAt_plumb (hC : C.IsStable) :
 
 /-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
 theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
-  refine Subtype.ext ?_
-  have h := (C.eventually_coe_plumb hC).self_of_nhds
-  rw [Prod.fst_zero, Prod.snd_zero] at h
-  rw [h, plumbCrossRatios_zero, coe_toModuli]
+  rw [C.plumb_eq_toModuli_stratumDeform hC 0 C.zero_mem_stratumParams]
+  congr 1
+  simp [stratumDeform_zero]
 
 /-- **The cross ratios of the plumbing are rational in the parameters.** For each quadruple `q`
 of labels there are polynomials `P` and `Q` in the parameters `(s, t)` such that, on a

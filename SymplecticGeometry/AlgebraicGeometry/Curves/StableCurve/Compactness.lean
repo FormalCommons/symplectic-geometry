@@ -17,6 +17,7 @@ import SymplecticGeometry.Logic.Embedding.Option
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
+import TauCeti.Topology.Constructions.Pi
 
 /-!
 # Compactness of the space of stable curves
@@ -40,6 +41,17 @@ sequences, where both sides are continuous at the limit. If the coordinates of a
 the Möbius map that sends those three to `0`, `1`, `∞`
 (`normalizedCoords_eq_crossRatio_normalizedCoords`). And `w` at `c, b, a, e` is the product of
 `w` at `c, b, a, d` and `w` at `c, d, a, e` when these two are finite (`apply_eq_coe_mul`).
+
+The value of `w` at a quadruple `q` is the normalized coordinate of `q 3` with respect to the
+first three labels of `q`. So by the change of triple, `w` is determined by its normalized
+coordinates with respect to a family of triples once every triple of labels has distinct
+coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`). Near the point of a
+stable tree `C`, take for each component the triple of a choice of three labels whose marks
+project onto it at distinct points: a triple of labels sees a component of `C`
+(`TreeCurve.median`), where its coordinates are distinct at `C`, and they stay distinct
+nearby. Hence on a neighbourhood of `C.toModuli hC` a point is determined by its normalized
+coordinates on the components
+(`TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`).
 
 When some normalized coordinates coincide, the labels whose coordinate is a given point `c` form
 a cluster. The limit lemmas of `Quadruple/Cluster.lean`, applied to normalized approximating
@@ -84,6 +96,12 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   normalized coordinates with respect to another triple, through a cross ratio.
 * `SymplecticGeometry.StableCurve.apply_eq_coe_mul`: the value of `w` at `c, b, a, e` is the
   product of its finite values at `c, b, a, d` and at `c, d, a, e`.
+* `SymplecticGeometry.StableCurve.eq_of_forall_normalizedCoords_eq`: a point of `moduliSet L` is
+  determined by its normalized coordinates with respect to a family of triples that separates
+  every triple of labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`:
+  near the point of a stable tree, a point of `Moduli L` is determined by its normalized
+  coordinates with respect to triples of labels that see the components of the tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_crossRatios_eq`: every point of `moduliSet L`
   is the vector of cross ratios of a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
@@ -268,6 +286,25 @@ theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduli
   simp only [crossRatios_apply, h₁, h₂, h, comp_apply] at hn₁ hn₂ ⊢
   exact (crossRatio_eq_coe_mul hn₁ hn₂).symm
 
+/-! ### Points determined by their normalized coordinates -/
+
+/-- **A point of `moduliSet L` is determined by normalized coordinates that separate every
+triple.** Let `t` be a family of triples of labels such that for every triple `q` of labels,
+the normalized coordinates of `q 0`, `q 1`, `q 2` with respect to some `t v` are distinct. If
+`w'` has the same normalized coordinates as `w` with respect to every `t v`, then `w = w'`: the
+value at a quadruple `q` is the normalized coordinate of `q 3` with respect to `q 0`, `q 1`,
+`q 2`, which the change of triple writes through the normalized coordinates with respect to
+`t v`. -/
+theorem eq_of_forall_normalizedCoords_eq {ι : Type*} {w w' : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) (hw' : w' ∈ moduliSet L) {t : ι → Fin 3 ↪ L}
+    (ht : ∀ q : Fin 3 ↪ L, ∃ v, Injective fun k ↦ normalizedCoords w (t v) (q k))
+    (h : ∀ v, normalizedCoords w (t v) = normalizedCoords w' (t v)) : w = w' := by
+  funext q
+  obtain ⟨v, hv⟩ := ht (Fin.Embedding.init q)
+  rw [← normalizedCoords_init_last w, ← normalizedCoords_init_last w',
+    normalizedCoords_eq_crossRatio_normalizedCoords hw hv,
+    normalizedCoords_eq_crossRatio_normalizedCoords hw' (h v ▸ hv), h v]
+
 /-! ### Every point of the space comes from a stable tree -/
 
 namespace TreeCurve
@@ -416,6 +453,33 @@ theorem exists_toModuli_eq (w : Moduli L) :
     ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w := by
   obtain ⟨C, hC, hCw⟩ := exists_crossRatios_eq w.property
   exact ⟨C, hC, Subtype.ext ((C.coe_toModuli hC).trans hCw)⟩
+
+/-! ### Points near a stable tree -/
+
+/-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
+the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
+marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
+`C.toModuli hC`, two points with the same normalized coordinates with respect to every `t v` are
+equal. -/
+theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq {C : TreeCurve L} (hC : C.IsStable)
+    {t : C.V → Fin 3 ↪ L} (ht : ∀ v, Injective fun k ↦ C.pointToward v (t v k)) :
+    ∃ U ∈ 𝓝 (C.toModuli hC), ∀ w ∈ U, ∀ w' ∈ U,
+      (∀ v, normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t v) = normalizedCoords w' (t v)) →
+        w = w' := by
+  -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
+  -- component that it sees, at `C` and hence nearby.
+  have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+    refine eventually_all.2 fun q ↦ ?_
+    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
+      (injective_pointToward_median q)
+    rw [← coe_toModuli C hC] at h
+    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
+        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+      fun_prop
+    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
+  exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
+    (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
 
 /-! ### Isomorphism classes of stable trees -/
 

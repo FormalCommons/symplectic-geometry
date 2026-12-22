@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleLevelEnergy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSphere
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
 
 /-!
 # No energy is lost on the necks of a bubble level or a bubble tree
@@ -45,6 +46,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   level.
 * `BubbleTreeSpheres`: a `BubbleTreeLevels` with the sphere of each level, whose spheres have
   energies summing to a given mass.
+* `BubbleTreeSpheres.energy_sphere`: the energy of the sphere of each level is the area of its
+  map.
+* `BubbleTreeLevels.exists_bubbleTreeSpheres`: a `BubbleTreeLevels` whose mass is the sum of the
+  areas of the maps of its levels extends to a `BubbleTreeSpheres`.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
   of the spheres of its levels, as a `BubbleTreeSpheres`.
 * `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`: the same
@@ -486,6 +491,36 @@ structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ
 
 attribute [simp] BubbleTreeSpheres.sphere_coe BubbleTreeSpheres.sphere_infty
 
+/-- **The energy of the sphere of a level.** The energy `TauCeti.SmoothTwoForm.energy` of the
+sphere of each level of a `BubbleTreeSpheres` is the area `∫ ω(∂ₛv, ∂ₜv)` of the map of that
+level. -/
+theorem BubbleTreeSpheres.energy_sphere {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+    (i : T.ι) :
+    ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
+        (T.sphere i) =
+      ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v i) y := by
+  simp only [floerEnergyDensity_zero]
+  exact energy_eq_integral_eval₂_of_forall_eq (T.contMDiff_sphere i)
+    (T.isPseudoholomorphic_sphere i) (T.sphere_coe i)
+
+/-- **The spheres of a family of levels.** If the mass `m` of a `BubbleTreeLevels` `L` is the
+sum of the areas `∫ ω(∂ₛv, ∂ₜv)` of the maps `L.v i` of its levels, then `L` extends to a
+`BubbleTreeSpheres`. -/
+theorem BubbleTreeLevels.exists_bubbleTreeSpheres [FiniteDimensional ℝ E] [I.Boundaryless]
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
+    (L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+    (hm : m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) :
+    ∃ T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m, T.toBubbleTreeLevels = L := by
+  choose V hVv hVq hV hVh hE using fun i ↦
+    (L.isBubbleLevel i).exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
+  exact ⟨{
+      toBubbleTreeLevels := L, sphere := V, sphere_coe := hVv, sphere_infty := hVq,
+      contMDiff_sphere := hV, isPseudoholomorphic_sphere := hVh,
+      eq_sum_energy := hm.trans (Finset.sum_congr rfl fun i _ ↦ (hE i).symm) }, rfl⟩
+
 /-- **No energy is lost on the necks of a bubble tree, with the spheres of its levels.** Under
 the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there is a
 `BubbleTreeSpheres` for `P`, the root `(s, ε, w₀)` and the mass `m` of the tree: finitely many
@@ -513,12 +548,8 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     Nonempty (BubbleTreeSpheres ω Ks Kt J₀ e u P s ε w₀ m) := by
   obtain ⟨L, -, -, hm⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
-  choose V hVv hVq hV hVh hE using fun i ↦
-    (L.isBubbleLevel i).exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
-  exact ⟨{
-      toBubbleTreeLevels := L, sphere := V, sphere_coe := hVv, sphere_infty := hVq,
-      contMDiff_sphere := hV, isPseudoholomorphic_sphere := hVh,
-      eq_sum_energy := hm.trans (Finset.sum_congr rfl fun i _ ↦ (hE i).symm) }⟩
+  obtain ⟨T, -⟩ := L.exists_bubbleTreeSpheres hm
+  exact ⟨T⟩
 
 end Tree
 
