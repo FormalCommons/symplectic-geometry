@@ -42,8 +42,10 @@ points, where the lift lies in the target of `σ`, its fibre coordinate
 `ψ z = (σ.symm (normalizationLift c b z)).2` is real differentiable
 (`CurveChart.mdifferentiableAt_snd_symm_normalizationLift`), with differential the vertical
 differential followed by that of `Prod.snd ∘ σ.symm`
-(`CurveChart.mfderiv_snd_symm_normalizationLift`). That differential is complex linear for the
-fibre structure read in `σ` at `(b, ψ z)`
+(`CurveChart.mfderiv_snd_symm_normalizationLift`). For `σ` over the base, that differential is
+injective (`CurveChart.injective_mfderiv_snd_symm_normalizationLift`), as the fibre part of
+`σ.symm` is injective on vertical vectors (`NodalCurveFamily.injective_snd_mfderiv_symm`), and
+it is complex linear for the fibre structure read in `σ` at `(b, ψ z)`
 (`CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift`, from
 `NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`), and the vertical differential of the lift is
 that of `σ` at `(b, ψ z)` after it (`CurveChart.coe_verticalDeriv_eq_verticalDerivInChart`).
@@ -193,6 +195,25 @@ theorem apply_mk_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b)
       (c.proj_incl_normalizationLift b hz)).symm rfl
   rw [hb]
   exact ⟨σ.map_target hzσ, σ.right_inv hzσ⟩
+
+/-- **The fibre coordinate of the lift of the normalization has injective differential**: off
+the flag points, where the lift lies in the target of a partial diffeomorphism `σ` over the base,
+the real differential of `z ↦ (σ.symm (normalizationLift c b z)).2` is injective. -/
+theorem injective_mfderiv_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) :
+    Function.Injective
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z) := by
+  -- The fibre part of `dσ⁻¹` is injective on the vertical space at the lift.
+  have hfib : Function.Injective
+      ((ContinuousLinearMap.snd ℝ (CurveChartModel g n r) ℂ ∘L
+          mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+            (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) σ.symm
+            (c.normalizationLift b z)).toLinearMap ∘ₗ
+        (c.family.verticalSpace (c.normalizationLift b z)).subtype) := by
+    rw [← σ.right_inv hzσ]
+    exact NodalCurveFamily.injective_snd_mfderiv_symm hσ (σ.map_target hzσ)
+  rw [← ContinuousLinearMap.coe_coe, mfderiv_snd_symm_normalizationLift hz hzσ]
+  exact hfib.comp (c.injective_verticalDeriv b hz)
 
 /-- **The lift of the normalization read in a fibre chart is holomorphic**: off the flag points,
 where the lift lies in the target of a partial diffeomorphism `σ` over the base, the
