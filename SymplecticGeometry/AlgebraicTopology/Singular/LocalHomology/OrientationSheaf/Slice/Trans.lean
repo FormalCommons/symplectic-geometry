@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.SliceOfSlice
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
 # The slice isomorphism of sheaves through a slice of a slice
@@ -340,6 +341,407 @@ theorem twoStepSliceOrientationSheafIso_hom :
         (orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂
           h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph).hom :=
   (rfl)
+
+omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₁]
+  [FiniteDimensional ℝ F₁] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂] in
+/-- The point of the first slice that matches a point `y` of `C`, through
+`IsNormalCoordinate.sndSliceHomeomorph` and the inclusion `C₂ → C₁`, is `y` in `T`. -/
+theorem coe_subtypeVal_sndSliceHomeomorph_symm_apply (y : C) :
+    ((TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+      (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y) : h.fstSlice) : T) = y := by
+  simp [sndSliceHomeomorph_symm_apply]
+
+open TopCat.Sheaf in
+omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₁]
+  [FiniteDimensional ℝ F₁] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂] in
+/-- On stalks at `y`, the inverses of the compositions of pullbacks
+`i^* ≅ ψ^* (i₁ ∘ i₂)^* ≅ ψ^* i₂^* i₁^*` of the first step of `twoStepSliceOrientationSheafIso`,
+read through `TopCat.Sheaf.stalkPullbackIso`, are the identity of the stalk of `F` at `y`. -/
+private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_trans
+    (F : (TopCat.of T).Sheaf (ModuleCat.{w} k)) (y : C) :
+    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
+      F y).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app F ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app F)).hom =
+      eqToHom (congrArg F.presheaf.stalk
+          (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal y).symm) ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice)) F
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))).hom ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj F)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).hom ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice)) ⋙
+            TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj F)
+          y).hom := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
+    ← TopCat.Sheaf.stalkPullbackIso_hom_naturality,
+    TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_assoc]
+
+omit [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁] [NormedSpace ℝ F₂]
+  [FiniteDimensional ℝ F₂] in
+/-- `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_trans` for the
+orientation sheaf of `T`, with the identifications of stalks inverted. -/
+private theorem stalkFunctor_map_pullbackCompIsoOfEq_inv_trans_comp_stalkPullbackIso_inv (y : C) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app (orientationSheaf k T I) ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app
+                  (orientationSheaf k T I))).hom ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice)) ⋙
+            TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj
+              (orientationSheaf k T I)) y).inv ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj (orientationSheaf k T I))
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).inv ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))
+          (orientationSheaf k T I) (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))).inv =
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
+        (orientationSheaf k T I) y).inv ≫
+        eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
+          (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal y).symm) := by
+  -- the inverses cancelled by a computation with variable objects, since the objects of the two
+  -- sides agree only up to unfolding `Functor.comp_obj` and the points of the stalks
+  have key {V V' W X Y Z : ModuleCat.{w} k} (d : V ≅ W) (E : V ⟶ V') (A : W ⟶ X) (a : Y ≅ X)
+      (b : Z ≅ Y) (c : V' ≅ Z) (e : d.hom ≫ A = E ≫ c.hom ≫ b.hom ≫ a.hom) :
+      A ≫ a.inv ≫ b.inv ≫ c.inv = d.inv ≫ E := by
+    rw [← cancel_epi d.hom, reassoc_of% e]; simp
+  exact key _ _ _ _ _ _
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_trans h k
+      (orientationSheaf k T I) y)
+
+open TopCat.Sheaf in
+omit [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂] in
+/-- On stalks at `y`, read as linear maps from `k ⊗ o_F₁` through `stalkCompIso` and the
+inverses of `stalkPullbackIso`, the twisted compositions of pullbacks and the comparisons
+`pullbackSheafComposeIso` for `k ⊗ o_F₁` along `ψ` and `i₂` change nothing. -/
+private theorem stalkFunctor_map_twistedPullbacks_comp_stalkCompIso_hom (y : C) :
+    letI := h.chartedSpace
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app
+                (orientationSheaf k T I) ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app
+                  (orientationSheaf k T I))) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) _ y).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).inv.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
+              (orientationSheaf k T I))).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)) _
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).inv ≫
+      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+        (X := TopCat.of h.fstSlice) (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
+            (orientationSheaf k T I)).presheaf).hom ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))).map
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice)) (orientationSheaf k T I)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))).inv =
+      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+          (X := TopCat.of C) y
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+              (orientationSheaf k T I)).presheaf).hom ≫
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))).map
+          ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) y).inv ≫
+            eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
+              (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
+                y).symm)) := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+  erw [stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv_assoc]
+  erw [stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv_assoc]
+  erw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc]
+  congr 1
+  erw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp]
+  congr 1
+  exact stalkFunctor_map_pullbackCompIsoOfEq_inv_trans_comp_stalkPullbackIso_inv h k y
+
+/-- On stalks at a point `y` of `C` in the manifold interior of `T`, the part of
+`twoStepSliceFstIso` twisted by `k ⊗ o_F₂` sends a germ, read as a linear map
+`k ⊗ o_F₁ → (orientationSheaf k T I)_y`, to the element that the stalk isomorphism of the first
+slice attaches to it. -/
+private theorem stalkPullbackIso_inv_stalkFunctor_map_twistedFstSliceIso_hom (y : C)
+    (hyT : letI := h.chartedSpace; letI := h.isNormalCoordinate_fstSlice.chartedSpace
+      ((TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y) : h.fstSlice) : T) ∈
+        I.interior T)
+    (hy : letI := h.chartedSpace; letI := h.isNormalCoordinate_fstSlice.chartedSpace
+      TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y) ∈
+        (𝓘(ℝ, F₂).prod I₂).interior h.fstSlice)
+    (t : letI := h.chartedSpace
+      ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).obj y)) :
+    letI := h.chartedSpace
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))
+        (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂))
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).inv
+      ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj
+          (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂))) y).inv
+      ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app
+                (orientationSheaf k T I) ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app
+                  (orientationSheaf k T I))) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ ≫
+            (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+              ((TopCat.Sheaf.pullbackSheafComposeIso
+                  (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+                  (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).inv.app _ ≫
+                (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                  (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).map
+                  (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom)).hom t)) =
+      Module.Invertible.linearMapEquivOfEquivTensor
+        (h.isNormalCoordinate_fstSlice.orientationSheafStalkEquiv k
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+            (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)) hyT hy)
+        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+            (X := TopCat.of C) y
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+                (orientationSheaf k T I)).presheaf).hom t ≫
+          (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) y).inv ≫
+          eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
+          (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
+            y).symm)).hom) := by
+  let := h.chartedSpace
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  have hM1 :
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app
+                (orientationSheaf k T I) ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app
+                  (orientationSheaf k T I))) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ ≫
+            (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+              ((TopCat.Sheaf.pullbackSheafComposeIso
+                  (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+                  (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).inv.app _ ≫
+                (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                  (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).map
+                  (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom)).hom ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) _ y).inv ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)) _
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).inv =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app
+                (orientationSheaf k T I) ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app
+                  (orientationSheaf k T I))) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) _ y).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).inv.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
+              (orientationSheaf k T I))).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)) _
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+            (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))).map
+        (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom.hom := by
+    simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+    erw [TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc,
+      TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc,
+      TopCat.Sheaf.stalkPullbackIso_inv_naturality]
+  refine (ConcreteCategory.congr_hom hM1 t).trans
+    ((h.isNormalCoordinate_fstSlice.stalkFunctor_map_sliceOrientationSheafIso_hom k ⟨_, hy⟩
+      _).trans
+      (congrArg _ (congrArg ModuleCat.Hom.hom ?_)))
+  exact ConcreteCategory.congr_hom
+    (stalkFunctor_map_twistedPullbacks_comp_stalkCompIso_hom h k y) t
+
+/-- **The first step of the slice isomorphism through a slice of a slice, on stalks.** At a point
+`y` of `C` in the manifold interior of `T`, read a germ of
+`Hom_k(k ⊗ o_(F₁ × F₂), i^* (orientationSheaf k T I))` at `y` as a linear map
+`f : k ⊗ o_(F₁ × F₂) → (orientationSheaf k T I)_y`, through `TopCat.Presheaf.stalkCompIso` and
+the inverse of `TopCat.Sheaf.stalkPullbackIso`, and read its image under `twoStepSliceFstIso`
+as a linear map `k ⊗ o_F₂ → (orientationSheaf k C₁)_y` in the same way, along `ψ` and then along
+the inclusion `C₂ → C₁`. That map sends `l₂` to the element that the stalk isomorphism of the
+first slice, `orientationSheafStalkEquiv` of `isNormalCoordinate_fstSlice` with the factor
+`k ⊗ o_F₁` cancelled (`Module.Invertible.linearMapEquivOfEquivTensor`), attaches to
+`l₁ ↦ f (c (l₁ ⊗ l₂))`, where `c = baseChangeOrientationModuleCrossEquiv k F₁ F₂`. -/
+theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom (y : C)
+    (hy : (y : T) ∈ I.interior T)
+    (s : letI := h.chartedSpace
+      ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (F₁ × F₂))))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).obj y)) :
+    letI := h.chartedSpace
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj
+          (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂))).presheaf).hom
+        ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) _ y).inv
+          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
+            (h.twoStepSliceFstIso k).hom.hom s)) ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))
+        (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂))
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y)).inv).hom =
+      (Module.Invertible.linearMapEquivOfEquivTensor
+          (h.isNormalCoordinate_fstSlice.orientationSheafStalkEquiv k
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice)
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))
+            ((h.coe_subtypeVal_sndSliceHomeomorph_symm_apply y).symm ▸ hy)
+            ((h.isNormalCoordinate_fstSlice.mem_interior_iff _).2
+              ((h.coe_subtypeVal_sndSliceHomeomorph_symm_apply y).symm ▸ hy)))).toLinearMap ∘ₗ
+        (TensorProduct.curry
+          ((((TopCat.Presheaf.stalkCompIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (F₁ × F₂)))) (X := TopCat.of C) y
+              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+                  (orientationSheaf k T I)).presheaf).hom s ≫
+            (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) y).inv ≫
+            eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
+              (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
+                y).symm)).hom) ∘ₗ
+            (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toLinearMap)).flip := by
+  let := h.chartedSpace
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  have key {P Q R S U : (TopCat.of C).Sheaf (ModuleCat.{w} k)} (a : P ⟶ Q) (b : Q ⟶ R)
+      (c : R ⟶ S) (d : S ⟶ U) (s) :
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map (a ≫ b ≫ c ≫ d).hom s =
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map d.hom
+          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map c.hom
+            ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map b.hom
+              ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map a.hom s))) := by
+    simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+      ConcreteCategory.comp_apply]
+  refine LinearMap.ext fun l₂ ↦ ?_
+  rw [twoStepSliceFstIso_hom]
+  erw [key]
+  have key2 {Fs : (TopCat.of h.sndSlice).Sheaf (ModuleCat.{w} k)}
+      {Q : (TopCat.of C).Sheaf (ModuleCat.{w} k)}
+      (Gm : Q ⟶ (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).obj Fs) (z)
+      (l₂ : ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)) :
+      ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
+        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y) Fs.presheaf).hom
+        ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) _ y).inv
+          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+            ((TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app Fs).hom
+            ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+              ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).map Gm).hom
+              z)))).hom l₂ =
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) Fs y).inv
+          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map Gm.hom
+            (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
+              y Q.presheaf).hom z).hom l₂)) := by
+    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+      TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv,
+      ConcreteCategory.comp_apply,
+      ← ConcreteCategory.comp_apply (g := (TopCat.Presheaf.stalkCompIso _ _ _).hom),
+      TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom]
+    simp only [ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply]
+  erw [ModuleCat.hom_comp, LinearMap.comp_apply]
+  erw [key2]
+  -- the first slice, through the pullbacks
+  erw [stalkPullbackIso_inv_stalkFunctor_map_twistedFstSliceIso_hom h k y]
+  refine congrArg _ (LinearMap.ext fun l₁ ↦ ?_)
+  refine congrArg (ConcreteCategory.hom ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) y).inv ≫
+    eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
+      (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal y).symm))) ?_
+  -- the currying, then the twist by `baseChangeOrientationModuleCrossEquiv`
+  have hB := fun z ↦ ConcreteCategory.congr_hom
+    (TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp
+      (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)) (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))
+      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+        (orientationSheaf k T I)) (x := y)) z
+  simp only [ConcreteCategory.comp_apply] at hB
+  refine (congrArg (fun φ ↦ ModuleCat.Hom.hom (ModuleCat.Hom.hom φ l₂) l₁) (hB _)).trans ?_
+  simp only [MonoidalClosed.ihomCurryIso_hom, ModuleCat.ihomCurry_hom_apply_hom_apply]
+  rw [sheafComposeMapIso_hom]
+  exact TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply
+    (X := TopCat.of C) y _
+    (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.hom
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+      (orientationSheaf k T I)) s (l₁ ⊗ₜ l₂)
 
 end IsNormalCoordinate
 
