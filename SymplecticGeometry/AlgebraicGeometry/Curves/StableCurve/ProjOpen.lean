@@ -99,7 +99,6 @@ theorem eq_mk_of_crossRatios_addMark_snoc_eq {v : C.V} {z : OnePoint ℂ}
   exact eq_mk_of_pointTowardPoint_eq hz
     ((OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 ht)).1 hy)
 
-
 /-- **Which marks the new mark meets, read on a component.** Let the marks of three labels `t`
 project onto a component `v` of `C` at pairwise distinct points. In the tree `C.addMark x`, the
 normalized coordinates with respect to `some (t 0)`, `some (t 1)`, `some (t 2)` of the label
