@@ -275,10 +275,16 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   torus API, `freeLoopTorusClassHom` and the lemmas of `ParameterTorus.lean`,
   takes `Q : Type`) and loops `x y : C(AddCircle (1 : ℝ), X)`. Tau Ceti's
   torus API reads loops on `Circle` and parametrizes the torus by
-  `UnitAddCircle`, which is `AddCircle (1 : ℝ)`; the lemmas that move a loop
-  or a loop of free loops between `AddCircle 1` and `Circle` through
-  `AddCircle.homeomorphCircle` stand together in one section at the top of
-  the file, and nothing else in the part restates them.
+  `UnitAddCircle`, which is `AddCircle (1 : ℝ)`; a loop moves between
+  `AddCircle 1` and `Circle` by Mathlib's `Homeomorph.arrowCongr` of
+  `AddCircle.homeomorphCircle one_ne_zero` and `Homeomorph.refl X`
+  (evaluated by `Homeomorph.arrowCongr_apply` and `Homeomorph.arrowCongr_symm`,
+  `Topology/CompactOpen.lean`), its path component by Tau Ceti's
+  `Homeomorph.zerothHomotopyCongr`, and a loop of free loops by composing
+  with that homeomorphism, whose swept torus
+  `TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`
+  (`AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`) evaluates;
+  nothing in the part restates them.
   - The chains. The circuit chain of a loop is the push-forward of
     `TauCeti.AddCircle.circuitSimplex`, with boundary zero by
     `TauCeti.AddCircle.singularChains_d_circuitSimplex`. The chain of a
@@ -292,8 +298,9 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     transitivity is the additivity of homology. Classes live in
     `((singularChains ℤ).obj (TopCat.of X)).homology 2`, which is by
     definition the object `H₂(X; ℤ)` of `singularHomologyFunctor` that Tau
-    Ceti's torus classes use; the file states that identification once, as
-    a lemma, and uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
+    Ceti's torus classes use; Tau Ceti's
+    `TauCeti.singularHomologyFunctor_obj_obj` states that identification,
+    and the part uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
     `mk_eq_of_homotopicRel` (homotopies that are homotopic relative to the
     two ends have one class), `CylinderClass.refl`, `CylinderClass.trans`
     (the plan's concatenation, without notation, so that `+ᵥ` below is the
@@ -348,34 +355,34 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     their torsors are fibres of covering spaces, which need local path
     connectedness. The module docstring names them, and credits them if a
     proof follows one.
-- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops M`, a structure with,
-  for every `c : ZerothHomotopy C(AddCircle 1, M)`, a smooth loop `loop c`
-  with `mk_loop : ⟦loop c⟧ = c`, and a symplectic frame along it,
-  `frame c t : G ≃L[ℝ] TangentSpace I (loop c t)` for `t : unitInterval`,
+- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops I ω`, a structure extending
+  `TauCeti.PathComponentBasepoints C(AddCircle 1, M)` with, for every
+  `c : ZerothHomotopy C(AddCircle 1, M)`, its basepoint `point c`
+  (`mk_point : ⟦point c⟧ = c`) smooth, and a symplectic frame along it,
+  `frame c t : G ≃L[ℝ] TangentSpace I (point c t)` for `t : unitInterval`,
   with `TauCeti.SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm G)`
-  and `frame c 0 = frame c 1`, where
+  and `frame_zero : ∀ v, frame c 0 v = frame c 1 v`, where
   `G = EuclideanSpace ℂ (Fin (finrank ℝ E / 2))`, the model of Tau Ceti's
   `IsSmoothBasedCap.conleyZehnderIndex`; and, when `c` contains a constant
-  loop, `loop c` and `frame c` are constant. `Floer.ReferenceLoops.nonempty`:
+  loop, `point c` and `frame c` are constant. `Floer.ReferenceLoops.nonempty`:
   smooth loops come from Whitney approximation
-  (`ContinuousMap.exists_contMDiff_homotopic`,
+  (`ContinuousMap.exists_contMDiff_homotopic_of_isCompact_closure_range`,
   `Geometry/Manifold/SmoothApprox/Basic.lean`), and periodic frames from
-  `TauCeti.SmoothTwoForm.Compatible.exists_continuous_unitary_frame_loop`
-  for a compatible structure from
-  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`. The file needs
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isSymplecticFrame_loop`,
+  which takes a periodic unitary frame for a compatible structure. The file needs
   only `ZerothHomotopy` and frames, not `CylinderClass.lean`.
-- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops M`, a class
+- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops I ω`, a class
   `c`, and `X t = ω.hamiltonianVectorField (-(H t))` as in `Orbit.lean`,
   `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$: pairs of a
   solution `x` in `TauCeti.periodicSolutions X 1` whose loop lies in `c`
-  and a capping in `CylinderClass (R.loop c) x`. API:
+  and a capping in `CylinderClass (R.point c) x`. API:
   - smooth representatives: `CylinderClass.exists_isSmoothCylinder`, every
     class between two smooth loops is `mk` of a homotopy that is the
     restriction of a `TauCeti.IsSmoothCylinder`, from the relative Whitney
     approximation `ContinuousMap.exists_contMDiff_homotopicRel` and
     `CylinderClass.mk_eq_of_homotopicRel`;
   - the action of `torusClasses c` (through `torusClasses_congr` and
-    `R.mk_loop c`) by $h\cdot(x,\bar x)=(x,\bar x-h)$ (`vadd_fst`,
+    `R.mk_point c`) by $h\cdot(x,\bar x)=(x,\bar x-h)$ (`vadd_fst`,
     `vadd_snd`), free, whose orbits are the solutions in `c`, and
     `Floer.LoopCappedOrbit.finite_quotient` for nondegenerate $H$;
   - `action`, $\int_0^1H_t(x(t))\,dt-\int\bar x^*\omega$ on a smooth
@@ -421,12 +428,12 @@ read in its restriction to `γ`; it does not depend on that frame
 (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq`). Nothing of this is
 redone here.
 
-The part's cappings run from `R.loop c` to `x`, and Tau Ceti's cylinders the
+The part's cappings run from `R.point c` to `x`, and Tau Ceti's cylinders the
 other way. So `LoopCappedOrbit.grading` sends `(x, x̄)` to
 `n - round (hu.conleyZehnderIndex hω.isNondegenerate (R.isSymplecticFrame c)
 (R.frame_zero c) hΦ hΦσ)`, where `u` is a smooth representative of
 `CylinderClass.symm x̄` (from `exists_isSmoothCylinder`), `γ₀` the periodic
-extension of `R.loop c`, and `Φ = TauCeti.linearizedFlowAlong` along `x`,
+extension of `R.point c`, and `Φ = TauCeti.linearizedFlowAlong` along `x`,
 with `TauCeti.continuous_linearizedFlowAlong` and
 `TauCeti.SmoothTwoForm.eval₂_linearizedFlowAlong` for its hypotheses. As in
 `DiscCappedOrbit.grading`, the index is rounded before the function is shown
@@ -449,11 +456,11 @@ preserves the grading because it sends the action of `h` to that of `-h`.
 The other properties also come from Tau Ceti:
 
 - `changeReference` shifts the grading by twice the Maslov index of the loop
-  of changes of frame along `R.loop c` between the frame of `R` and the
-  frame of `R'` carried over a fixed cylinder from `R'.loop c` to
-  `R.loop c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`;
+  of changes of frame along `R.point c` between the frame of `R` and the
+  frame of `R'` carried over a fixed cylinder from `R'.point c` to
+  `R.point c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`;
   the shift does not depend on the orbit.
-- For a constant class, `R.loop c` and `R.frame c` are constant, and a
+- For a constant class, `R.point c` and `R.frame c` are constant, and a
   smooth based cap (`TauCeti.Floer.IsSmoothBasedCap`, which runs from the
   loop to its centre as Tau Ceti's cylinders do) is a smooth cylinder to the
   constant loop whose frames constant on the three other edges are

@@ -33,6 +33,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   at infinity as the limit at `z` of any map to which these rescalings converge off `z`, under
   the soft-rescaling hypotheses on the neck about `c'ₙ + κₙ s''ₙ`, for a scale `k κₙ ε''ₙ` with any
   constant `k > 0`;
+* `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`: the case of the
+  first for the identity rescaling (centres `0`, scales `1`) as outer rescaling and `k = 8`,
+  under the root-neck bounds whose annulus starts at `2 ε'ₙ`, with the annulus in the domain
+  derived from the convergence of the centres;
 * `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric`: the attachment of a level
   to its parent for data at parameters in `C`, under these hypotheses about the composed centres
   `σₙ = cₙ + κₙ s''ₙ` of the child;
@@ -50,7 +54,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 ## Proof
 
-The first two theorems adapt the proof of Tau Ceti's
+The first and the third theorems adapt the proof of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` (in
 `TauCeti/Geometry/Symplectic/Floer/Rescaling/Tree/Attachment.lean`), which is the case of data
 that do not depend on `n` and `k = 1`. The first reads the level in the form of the library's
@@ -58,12 +62,13 @@ that do not depend on `n` and `k = 1`. The first reads the level in the form of 
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Attachment.lean`), in place of Tau
 Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested`: the bubble is
 the level at `c'ₙ + κₙ s''ₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`. The
-second applies the first with the parent at `cₙ` by `κₙ` as outer rescaling, which converges off
+third applies the first with the parent at `cₙ` by `κₙ` as outer rescaling, which converges off
 `Z` to `v`; since `v` is continuous at `z`, its limit there is `v z`.
 
 The constant `k` is there for the trees of `IsBubbleTreeNeck`, whose annulus bound starts at
-`2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`. The last theorem turns the
-neck bounds of such a tree into attachment (`IsBubbleTreeWith.imp_of_imp`): it applies the second
+`2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`, and for the root-neck bounds of
+the second theorem, whose annulus starts at `2 ε'ₙ`. The last theorem turns the
+neck bounds of such a tree into attachment (`IsBubbleTreeWith.imp_of_imp`): it applies the third
 with `k = 8` at each level, to every child level whose unit disc keeps the mass up to `η`; the
 unit condition of a child tree is this condition for its top level. Along the tree the composed
 scales tend to `0` and the composed centres to the limit `c₀` of the root
@@ -233,6 +238,78 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parame
     refine (hch.tendstoLocallyUniformlyOn.tendsto_at hw).congr fun n ↦ ?_
     simp only [comp_apply, map_add, map_smul, ContinuousLinearEquiv.apply_symm_apply, smul_smul]
     ring_nf
+
+/-- **A level of the rescalings at centres `0` and scales `1` is attached to the limit of the
+maps themselves, for data at parameters in a compact window.** With the Floer data and `δ₀` of
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`, let
+`IsBubbleLevel … u (fun _ ↦ 0) (fun _ ↦ 1) z ε' s' Z' v' q' m' a` be a level for the data `K_{pₙ}`
+of the rescalings at the centres `0` and the scales `1`, such as the root level of a bubble tree
+whose parent is the sequence `uₙ` itself. Let the `uₙ` be eventually `C³` solutions of the Floer
+equation on an open set `U ⊆ D` that contains `z`, with eventually `pₙ ∈ C`. Suppose that, for
+annuli of `ℂ` about `s'ₙ`, the outer collars `r / 2 ≤ |w - s'ₙ| ≤ 3 r / 2` (for small `r > 0`)
+and the inner collars `R ε'ₙ / 2 ≤ |w - s'ₙ| ≤ 3 R ε'ₙ / 2` (for large `R`) eventually carry
+arbitrarily little energy, that for small `ρ > 0` the annuli `2 ε'ₙ ≤ |w - s'ₙ| ≤ 2 ρ`
+eventually carry energy less than some `δ ≤ δ₀`, and that the `uₙ` converge through `e` to a map
+`f` at every point other than `z` near `z`. Then `f(y) → q'` as `y → z`, `y ≠ z`.
+
+These are the bounds that the root-neck estimates of the shifted cylinders of trajectories and of
+the readings of spheres give. The annulus bound starts at `2 ε'ₙ`, a quarter of `8 ε'ₙ`, so the
+theorem is the case `k = 8` of the outer rescaling with centres `0` and scales `1`. The annuli need
+not be assumed to lie in the domain: for small `ρ` they eventually lie in `U`, since the centres
+`s'ₙ` tend to `z ∈ U`. -/
+theorem IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄
+      ⦃U : Set (ℝ × ℝ)⦄ ⦃f : ℝ × ℝ → M⦄ ⦃z : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+      ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a δ : ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u (fun _ ↦ 0) (fun _ ↦ 1) z ε'
+        s' Z' v' q' m' a →
+      δ ≤ δ₀ → (∀ᶠ n in atTop, p n ∈ C) → IsOpen U → U ⊆ D → z ∈ U →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) U) →
+      (∀ᶠ n in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ η' > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | r / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * r / 2},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η') →
+      (∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | 2 * ε' n ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 2 * ρ},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < δ) →
+      (∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        ∫ w in {w : ℂ | R * ε' n / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * (R * ε' n) / 2},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η') →
+      (∀ᶠ y in 𝓝[≠] z, Tendsto (fun n ↦ e (u n y)) atTop (𝓝 (e (f y)))) →
+      Tendsto f (𝓝[≠] z) (𝓝 q') := by
+  obtain ⟨δ₀, hδ₀, hroot⟩ :=
+    hω.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric he he_inj hC hD hF
+  refine ⟨δ₀, hδ₀, fun J₀ p u U f z ε' s' Z' v' q' m' a δ hl hδ hp hU hUD hzU hu hfl hout hann
+    hin hf ↦ ?_⟩
+  -- The neck radius `ρ`, so small that the annuli of radius at most `2 ρ` eventually lie in `U`.
+  obtain ⟨ρ, hρE, hρ, hρU⟩ := (hann.and (eventually_mem_nhdsWithin.and
+    (eventually_nhdsGT_zero_mul_left two_pos
+      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hl.tendsto_center
+        (hU.mem_nhds hzU))))).exists
+  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
+  -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
+  -- off `z` is `f`, for the bubble scale `8 ε'ₙ`.
+  refine hroot (Ω := fun _ ↦ U) (k := 8) hl (.of_forall fun _ ↦ one_pos) (mem_Ioi.1 hρ)
+    (by norm_num) hp (.of_forall fun _ ↦ hU) (.of_forall fun _ ↦ hUD) hu hfl ?_ ?_
+    (fun η' hη' ↦ ?_) (fun η' hη' ↦ ?_) ?_
+  · filter_upwards [hρU] with n hn w hw
+    exact hn w (by simpa only [zero_add, one_smul, mul_one] using hw.2)
+  · filter_upwards [hρE] with n hn
+    simp only [zero_add, one_smul, one_mul, mul_one]
+    rw [show 8 * ε' n / 4 = 2 * ε' n by ring]
+    exact hn.trans_le hδ
+  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
+      (hin η' hη')] with R hR
+    simpa only [zero_add, one_smul, one_mul, h8, id] using hR
+  · simpa only [zero_add, one_smul, mul_one] using hout η' hη'
+  · simpa only [zero_add, one_smul] using hf
 
 /-- **A child level of a bubble tree is attached to its parent at its bubbling point, for data at
 parameters in a compact window.** Under the hypotheses on the data of

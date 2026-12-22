@@ -216,7 +216,7 @@ private theorem exists_continuousOn_extChartAt_sub_eq_zero {f : P × X → M} {�
       (hι.continuousAt.comp (x := ((), y₀)) continuousAt_snd)
       ((continuousAt_snd (p := ((), y₀))).eventually hιd) hy₀
     exact ((continuous_const.prodMk continuous_id).tendsto v₀).eventually h
-  have hAc : ContinuousAt A (p₀, u₀) := continuousAt_inTangentCoordinates_slice_extChartAt_symm hc
+  have hAc : ContinuousAt A (p₀, u₀) := continuousAt_comp_prodMk_extChartAt_symm_iff.2 hc
   have hBc : ContinuousAt B v₀ :=
     (hι.mfderiv_const (m := 0) le_rfl).continuousAt.comp_of_eq (continuousAt_extChartAt_symm y₀)
       (extChartAt_to_inv y₀)
@@ -283,7 +283,7 @@ theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N �
   have hιχ : ContinuousAt (fun v ↦ ι (χ.symm v)) v₀ :=
     hι.continuousAt.comp_of_eq (continuousAt_extChartAt_symm y₀) (extChartAt_to_inv y₀)
   have hfψ : ContinuousAt (fun q : P × E ↦ f (q.1, ψ.symm q.2)) (p₀, u₀) :=
-    hf.comp_of_eq (continuousAt_prodMk_extChartAt_symm p₀ z₀) (by simp [ψ, u₀])
+    continuousAt_comp_prodMk_extChartAt_symm_iff.2 hf
   have hsrc₀ : φ.source ∈ 𝓝 (ι (χ.symm v₀)) := by
     simp only [φ, χ, v₀, extChartAt_to_inv]
     exact extChartAt_source_mem_nhds _
