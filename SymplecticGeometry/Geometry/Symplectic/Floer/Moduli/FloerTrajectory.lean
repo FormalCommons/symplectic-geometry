@@ -19,6 +19,7 @@ import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import SymplecticGeometry.CategoryTheory.IsoClasses
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 
 /-!
@@ -49,7 +50,10 @@ do not use the equations, are those of the underlying pre-trajectory, in
 * The groupoid of trajectories of type `(σ, p, q)`, the full subgroupoid of that of
   pre-trajectories, Mathlib's `CategoryTheory.InducedCategory` along `toPreTrajectory`: an
   arrow `e` wraps an isomorphism `e.hom` (a `SymplecticGeometry.Floer.PreTrajectory.Iso`) of the
-  underlying pre-trajectories.
+  underlying pre-trajectories. Its identities, composites and inverses are those of
+  pre-trajectories (`SymplecticGeometry.Floer.Trajectory.id_hom`, `comp_hom`, `inv_hom`), and
+  an arrow is determined by its isomorphism of domains
+  (`SymplecticGeometry.Floer.Trajectory.hom_ext`).
 * `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
   the normalization of its domain by a value `y₀` at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
@@ -220,10 +224,35 @@ section Groupoid
 /-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
 groupoid of pre-trajectories, as Mathlib's `InducedCategory` along `toPreTrajectory`: an arrow
 `e : x ⟶ y` is an isomorphism `e.hom : x.toPreTrajectory ⟶ y.toPreTrajectory` of the underlying
-pre-trajectories, with their identities, composites and inverses (`InducedCategory.id_hom`,
-`InducedCategory.comp_hom` and `InducedCategory.hom_inv`). -/
+pre-trajectories, with their identities, composites and inverses (`id_hom`, `comp_hom` and
+`inv_hom`); an arrow is determined by its isomorphism of domains (`hom_ext`). -/
 instance : Groupoid.{0} (Trajectory σ p q) :=
   inferInstanceAs (Groupoid (InducedCategory (PreTrajectory σ p q) toPreTrajectory))
+
+/-- The isomorphism of pre-trajectories of the identity of a trajectory is the identity. -/
+@[simp]
+theorem id_hom : InducedCategory.Hom.hom (𝟙 x) = 𝟙 x.toPreTrajectory :=
+  (rfl)
+
+variable {x} {y z : Trajectory σ p q}
+
+/-- The isomorphism of pre-trajectories of a composite of arrows of trajectories is the composite
+of their isomorphisms. -/
+@[simp]
+theorem comp_hom (e : x ⟶ y) (e' : y ⟶ z) : (e ≫ e').hom = e.hom ≫ e'.hom :=
+  (rfl)
+
+/-- The isomorphism of pre-trajectories of the inverse of an arrow of trajectories is the inverse
+of its isomorphism. -/
+@[simp]
+theorem inv_hom (e : x ⟶ y) : (inv e).hom = inv e.hom :=
+  InducedCategory.hom_inv (F := toPreTrajectory) e
+
+/-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
+@[ext]
+theorem hom_ext {e e' : x ⟶ y}
+    (h : PreTrajectory.Iso.domainIso e.hom = PreTrajectory.Iso.domainIso e'.hom) : e = e' :=
+  InducedCategory.hom_ext (PreTrajectory.hom_ext h)
 
 end Groupoid
 
@@ -338,13 +367,10 @@ def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n
       (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom.hom)⟩
   invFun g := .of <| (Groupoid.isoEquivHom x x).symm
     (InducedCategory.homMk ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩)
-  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <|
-    InducedCategory.hom_ext <| PreTrajectory.hom_ext rfl
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
   right_inv _ := rfl
   map_mul' g g' := Subtype.ext <| by
-    -- `simp` does not find the map `F` of `InducedCategory.comp_hom` on trajectories by itself.
-    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def,
-      InducedCategory.comp_hom (F := toPreTrajectory)]
+    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
 
 /-- The isotropy element of an automorphism of a trajectory is its automorphism of the domain. -/
 @[simp]

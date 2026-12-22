@@ -505,7 +505,7 @@ theorem mem_isoSubgroupoid_arrows_iff
 /-- The identities keep the extra marks, so `isoSubgroupoid` is wide. -/
 theorem isWide_isoSubgroupoid : (isoSubgroupoid (σ := σ) (p := p) (q := q) (r := r)).IsWide :=
   ⟨fun _ ↦ mem_isoSubgroupoid_arrows_iff.2 ⟨fun _ ↦ by
-    rw [InducedCategory.id_hom, InducedCategory.id_hom]; simp⟩⟩
+    simp⟩⟩
 
 /-- **An isomorphism of marked trajectories** from `x` to `y`: an isomorphism of the underlying
 trajectories that keeps the extra marks (`KeepsExtraMarks`), an element of
@@ -651,7 +651,7 @@ instance instSubsingleton : Subsingleton (x.Iso y) where
     have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim e.markedDomainIso e'.markedDomainIso)
     rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
     exact Subtype.ext (InducedCategory.hom_ext
-      (InducedCategory.hom_ext (PreTrajectory.hom_ext (AuxiliaryIso.toIso_injective h))))
+      (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h)))
 
 end Iso
 
