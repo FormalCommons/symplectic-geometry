@@ -73,6 +73,10 @@ The construction has two steps.
   `B.addL` adds the images in the range and the kernel of `P`
   (`NegGradientBoxChart.addL_apply_eq_add`), so a point read in `B.stable × B.unstable` or in
   `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
+* `SymplecticGeometry.NegGradientBoxChart.addLEquiv`: `B.addL` as a continuous linear
+  equivalence `(B.stable × B.unstable) ≃L[ℝ] E` (`NegGradientBoxChart.coe_addLEquiv`), whose
+  inverse sends `v` to `P v` and `v - P v`, read in the stable and unstable subspaces
+  (`NegGradientBoxChart.addLEquiv_symm_apply`).
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
@@ -583,6 +587,66 @@ theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRang
       (B.stableEquivRange x.1).property
   have h2 : B.P (B.unstableEquivKer x.2 : E) = 0 := (B.unstableEquivKer x.2).property
   rw [addL_apply_eq_add, map_add, h1, h2, add_zero]
+
+/-- The map `B.addL` as a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`:
+since the stable and unstable subspaces of a box chart are complements, every vector of the model
+space is read as `x + y` for exactly one pair of a stable vector `x` and an unstable vector `y` at
+the critical point. -/
+noncomputable def addLEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
+  (B.stable.prodEquivOfIsCompl B.unstable B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
+    (tangentSpaceCastModel 𝓘(ℝ, E) c)
+
+@[simp]
+theorem coe_addLEquiv : (B.addLEquiv : B.stable × B.unstable →L[ℝ] E) = B.addL := by
+  ext x <;> simp [addLEquiv, addL_apply]
+
+@[simp]
+theorem addLEquiv_apply (x : B.stable × B.unstable) : B.addLEquiv x = B.addL x := by
+  rw [← coe_addLEquiv, ContinuousLinearEquiv.coe_coe]
+
+/-- The inverse of `B.addLEquiv` recovers a pair of a stable and an unstable vector from its sum
+`B.addL x`. -/
+@[simp]
+theorem addLEquiv_symm_addL (x : B.stable × B.unstable) : B.addLEquiv.symm (B.addL x) = x := by
+  rw [← addLEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- Summing the two parts that the inverse of `B.addLEquiv` gives for `v` returns `v`. -/
+@[simp]
+theorem addL_addLEquiv_symm (v : E) : B.addL (B.addLEquiv.symm v) = v := by
+  rw [← addLEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- The map `B.addL` is surjective: every vector of the model space is the sum of a stable and an
+unstable vector at the critical point. -/
+theorem addL_surjective : Function.Surjective B.addL := by
+  simpa [← coe_addLEquiv] using B.addLEquiv.surjective
+
+/-- The inverse of `B.addLEquiv` splits a vector `v` of the model space into its projection
+`P v` onto the range of `P`, read in the stable subspace, and `v - P v` in the kernel of `P`, read
+in the unstable subspace. -/
+theorem addLEquiv_symm_apply (v : E) :
+    B.addLEquiv.symm v =
+      (B.stableEquivRange.symm ⟨B.P v, LinearMap.mem_range_self _ _⟩,
+        B.unstableEquivKer.symm ⟨v - B.P v, by
+          rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
+            ← mul_apply_eq_comp, B.isIdempotentElem_P.eq, sub_self]⟩) := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, addLEquiv_apply, addL_apply_eq_add]
+  simp
+
+/-- The stable component of the inverse of `B.addLEquiv`: the projection `P v`, read in the
+stable subspace. -/
+@[simp]
+theorem coe_addLEquiv_symm_apply_fst (v : E) :
+    ((B.addLEquiv.symm v).1 : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (B.P v) := by
+  simp [addLEquiv_symm_apply]
+
+/-- The unstable component of the inverse of `B.addLEquiv`: the vector `v - P v`, read in the
+unstable subspace. -/
+@[simp]
+theorem coe_addLEquiv_symm_apply_snd (v : E) :
+    ((B.addLEquiv.symm v).2 : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v - B.P v) := by
+  simp [addLEquiv_symm_apply]
 
 /-- **The stable coordinate inverts the reading of a box chart**: the point `B.read y` has stable
 coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
