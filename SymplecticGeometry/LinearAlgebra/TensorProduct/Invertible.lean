@@ -31,6 +31,9 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
   `m ↦ e⁻¹ (m ⊗ n)`.
 * `Module.Invertible.apply_linearMapEquivOfEquivTensor`: a linear map `f : M → P` satisfies
   `e (f m) = m ⊗ n` for the element `n` that corresponds to it.
+* `Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_comp` and
+  `Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_refl_apply`: naturality in `M` and
+  in `N`.
 * `Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply`: through a decomposition
   `P ≃ M₁ ⊗ Q`, `Q ≃ M₂ ⊗ N`, the element attached to a linear map `f : M → P`, with
   `c : M₁ ⊗ M₂ ≃ M`, is obtained by currying `f ∘ c`, first in `M₁`, then in `M₂`.
@@ -70,6 +73,29 @@ theorem apply_linearMapEquivOfEquivTensor (e : P ≃ₗ[R] M ⊗[R] N) (f : M �
     e (f m) = m ⊗ₜ linearMapEquivOfEquivTensor e f := by
   conv_lhs => rw [← (linearMapEquivOfEquivTensor e).symm_apply_apply f]
   rw [linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.apply_symm_apply]
+
+/-- **Naturality in `M`.** For a linear equivalence `c : M' ≃ M` of invertible modules, the
+element attached to `f ∘ c` through `P ≃ M ⊗ N ≃ M' ⊗ N` is the one attached to `f` through
+`e`. -/
+theorem linearMapEquivOfEquivTensor_trans_congr_comp {M' : Type*} [AddCommMonoid M']
+    [Module R M'] [Module.Invertible R M'] (e : P ≃ₗ[R] M ⊗[R] N) (c : M' ≃ₗ[R] M)
+    (f : M →ₗ[R] P) :
+    linearMapEquivOfEquivTensor (e ≪≫ₗ TensorProduct.congr c.symm (LinearEquiv.refl R N))
+        (f ∘ₗ c.toLinearMap) =
+      linearMapEquivOfEquivTensor e f := by
+  rw [← LinearEquiv.eq_symm_apply]
+  ext m'
+  simp [← apply_linearMapEquivOfEquivTensor]
+
+/-- **Naturality in `N`.** For a linear equivalence `g : N ≃ N'`, the element attached to `f`
+through `P ≃ M ⊗ N ≃ M ⊗ N'` is the image under `g` of the one attached to `f` through `e`. -/
+theorem linearMapEquivOfEquivTensor_trans_congr_refl_apply {N' : Type*} [AddCommMonoid N']
+    [Module R N'] (e : P ≃ₗ[R] M ⊗[R] N) (g : N ≃ₗ[R] N') (f : M →ₗ[R] P) :
+    linearMapEquivOfEquivTensor (e ≪≫ₗ TensorProduct.congr (LinearEquiv.refl R M) g) f =
+      g (linearMapEquivOfEquivTensor e f) := by
+  rw [← LinearEquiv.eq_symm_apply]
+  ext m
+  simp [← apply_linearMapEquivOfEquivTensor]
 
 /-- **A decomposition in two steps.** Let `e₁ : P ≃ M₁ ⊗ Q` and `e₂ : Q ≃ M₂ ⊗ N`, with `M₁`
 and `M₂` invertible, and let `c : M₁ ⊗ M₂ ≃ M` with `M` invertible. Through the composite
