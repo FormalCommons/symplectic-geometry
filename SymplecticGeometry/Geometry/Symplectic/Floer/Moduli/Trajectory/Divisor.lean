@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import TauCeti.Combinatorics.PosetPolytope.Basic
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Coordinate
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Data.Set.Image
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
 
@@ -93,6 +94,11 @@ so these numbers do not depend on the chart. The bounds are those of
   recentred chart.
 * `SymplecticGeometry.Floer.essBoundary_subset_divisorBoundary` and
   `SymplecticGeometry.Floer.divisorBoundary_subset`.
+* `SymplecticGeometry.Floer.isDivisorModel_halfLine` and
+  `SymplecticGeometry.Floer.mem_essBoundary_halfLine`: an example with charts of both kinds, the
+  ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰`, whose points over `0` lie in its essential
+  boundary. Its charts pair affine coordinates on `ℝ³` with the charts of Tau Ceti's atlas of
+  `AddCircle (1 : ℝ)`.
 
 ## References
 
@@ -396,6 +402,11 @@ theorem range_simplexIncl :
     range (simplexIncl M n) = univ ×ˢ univ ×ˢ TauCeti.orderPolytope (Fin n) := by
   rw [simplexIncl, range_prodMap, range_prodMap, range_id, range_id, Subtype.range_coe]
 
+variable (M) in
+/-- For `n = 0`, `Δ⁰` is all of `ℝ⁰`, so the inclusion of `M × S¹ × Δ⁰` in `X` is onto. -/
+theorem range_simplexIncl_zero : range (simplexIncl M 0) = univ := by
+  rw [range_simplexIncl, TauCeti.orderPolytope_eq_univ, univ_prod_univ, univ_prod_univ]
+
 variable [TopologicalSpace M] [ChartedSpace E M]
 
 /-- A chart of a divisor `D ⊆ M × S¹ × Δⁿ` at a point `p`, where `M` is modelled on `E` through
@@ -585,6 +596,204 @@ theorem divisorBoundary_empty : divisorBoundary I (∅ : Set (M × AddCircle (1 
   subset_empty_iff.1 (divisorBoundary_subset I ∅)
 
 end Charts
+
+/-! ### Example: a ray times the circle in `ℝ³ × S¹`
+
+For `M = ℝ³` and `n = 0`, the divisor `[0, ∞) × {0} × S¹` is locally modelled on the divisor
+models. At a point with positive first coordinate its chart is of the first kind; at a point with
+first coordinate `0` it is of the second kind, with the first coordinate as `extra`. The charts are
+`(y, φ) ↦ (y - x, c (φ) - c (θ))` at `(x, θ)`, for the chart `c` of the circle at `θ`, restricted
+to `y₁ > 0` when `x₁ > 0`. -/
+
+section HalfLine
+
+private theorem finrank_halfLine : finrank ℝ (ℝ × ℝ × ℝ) + 1 + 0 = 4 := by
+  simp
+
+/-- The `i`-th coordinate of `ℝ^N`, `N = dim ℝ³ + 1 + 0 = 4`. -/
+private noncomputable def halfLineIdx (i : Fin 4) : Fin (finrank ℝ (ℝ × ℝ × ℝ) + 1 + 0) :=
+  Fin.cast finrank_halfLine.symm i
+
+private theorem halfLineIdx_ne {i j : Fin 4} (h : i ≠ j) : halfLineIdx i ≠ halfLineIdx j := by
+  simpa [halfLineIdx, Fin.ext_iff] using h
+
+/-- The linear coordinates `(y₁, y₂, y₃, t)` of `ℝ³ × ℝ × ℝ⁰` as a point of `ℝ^N`. -/
+private noncomputable def halfLineCoords :
+    ((ℝ × ℝ × ℝ) × ℝ × (Fin 0 → ℝ)) ≃L[ℝ] (Fin (finrank ℝ (ℝ × ℝ × ℝ) + 1 + 0) → ℝ) :=
+  LinearEquiv.toContinuousLinearEquiv
+    { toFun := fun v i ↦ ![v.1.1, v.1.2.1, v.1.2.2, v.2.1] (Fin.cast finrank_halfLine i)
+      invFun := fun z ↦
+        ((z (halfLineIdx 0), z (halfLineIdx 1), z (halfLineIdx 2)), z (halfLineIdx 3), 0)
+      map_add' := fun v w ↦ by
+        ext i; obtain ⟨j, rfl⟩ := (finCongr finrank_halfLine.symm).surjective i
+        fin_cases j <;> rfl
+      map_smul' := fun c v ↦ by
+        ext i; obtain ⟨j, rfl⟩ := (finCongr finrank_halfLine.symm).surjective i
+        fin_cases j <;> rfl
+      left_inv := fun v ↦ by
+        ext <;> try rfl
+        exact Fin.elim0 ‹_›
+      right_inv := fun z ↦ by
+        ext i; obtain ⟨j, rfl⟩ := (finCongr finrank_halfLine.symm).surjective i
+        fin_cases j <;> rfl }
+
+/-- The points of `ℝ³` with positive first coordinate if `x` has one, and all of `ℝ³` if not. -/
+private def halfLineSrc (x : ℝ × ℝ × ℝ) : Set (ℝ × ℝ × ℝ) :=
+  {y | 0 < x.1 → 0 < y.1}
+
+private theorem isOpen_halfLineSrc (x : ℝ × ℝ × ℝ) : IsOpen (halfLineSrc x) := by
+  by_cases hx : 0 < x.1
+  · simpa [halfLineSrc, hx] using isOpen_lt continuous_const continuous_fst
+  · simp [halfLineSrc, hx]
+
+/-- The product of the identity of `halfLineSrc x`, the chart of the circle at `θ` and the
+identity of `ℝ⁰`. -/
+private noncomputable def halfLineProdChart (x : ℝ × ℝ × ℝ) (θ : AddCircle (1 : ℝ)) :
+    OpenPartialHomeomorph ((ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × (Fin 0 → ℝ))
+      ((ℝ × ℝ × ℝ) × ℝ × (Fin 0 → ℝ)) :=
+  (OpenPartialHomeomorph.ofSet (halfLineSrc x) (isOpen_halfLineSrc x)).prod
+    ((chartAt ℝ θ).prod (OpenPartialHomeomorph.refl _))
+
+/-- The chart of the example at `(x, θ)`: `halfLineProdChart x θ` followed by `halfLineCoords`,
+translated so that `(x, θ)` goes to `0`. -/
+private noncomputable def halfLineChart (x : ℝ × ℝ × ℝ) (θ : AddCircle (1 : ℝ)) :
+    OpenPartialHomeomorph ((ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × (Fin 0 → ℝ))
+      (Fin (finrank ℝ (ℝ × ℝ × ℝ) + 1 + 0) → ℝ) :=
+  (halfLineProdChart x θ).transHomeomorph
+    (halfLineCoords.toHomeomorph.trans (Homeomorph.subRight (halfLineCoords (x, chartAt ℝ θ θ, 0))))
+
+private theorem halfLineChart_source (x : ℝ × ℝ × ℝ) (θ : AddCircle (1 : ℝ)) :
+    (halfLineChart x θ).source = halfLineSrc x ×ˢ (chartAt ℝ θ).source ×ˢ univ :=
+  (rfl)
+
+private theorem halfLineChart_apply (x : ℝ × ℝ × ℝ) (θ : AddCircle (1 : ℝ))
+    (q : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × (Fin 0 → ℝ)) (i : Fin 4) :
+    halfLineChart x θ q (halfLineIdx i) =
+      ![q.1.1, q.1.2.1, q.1.2.2, chartAt ℝ θ q.2.1] i - ![x.1, x.2.1, x.2.2, chartAt ℝ θ θ] i :=
+  (rfl)
+
+private theorem contMDiffOn_halfLineProdChart (x : ℝ × ℝ × ℝ) (θ : AddCircle (1 : ℝ)) :
+    ContMDiffOn (𝓘(ℝ, ℝ × ℝ × ℝ).prod (𝓘(ℝ).prod 𝓘(ℝ, Fin 0 → ℝ)))
+      𝓘(ℝ, (ℝ × ℝ × ℝ) × ℝ × (Fin 0 → ℝ)) ∞ (halfLineProdChart x θ)
+      (halfLineProdChart x θ).source := by
+  rw [modelWithCornersSelf_prod (E := ℝ × ℝ × ℝ) (F := ℝ × (Fin 0 → ℝ)),
+    ← chartedSpaceSelf_prod (H := ℝ × ℝ × ℝ) (H' := ℝ × (Fin 0 → ℝ))]
+  have h : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, Fin 0 → ℝ)) 𝓘(ℝ, ℝ × (Fin 0 → ℝ)) ∞
+      ((chartAt ℝ θ).prod (OpenPartialHomeomorph.refl (Fin 0 → ℝ)))
+      ((chartAt ℝ θ).prod (OpenPartialHomeomorph.refl (Fin 0 → ℝ))).source := by
+    rw [modelWithCornersSelf_prod (E := ℝ) (F := Fin 0 → ℝ),
+      ← chartedSpaceSelf_prod (H := ℝ) (H' := Fin 0 → ℝ)]
+    exact contMDiffOn_chart.prodMap contMDiffOn_id
+  exact contMDiffOn_id.prodMap h
+
+private theorem contMDiffOn_halfLineProdChart_symm (x : ℝ × ℝ × ℝ) (θ : AddCircle (1 : ℝ)) :
+    ContMDiffOn 𝓘(ℝ, (ℝ × ℝ × ℝ) × ℝ × (Fin 0 → ℝ))
+      (𝓘(ℝ, ℝ × ℝ × ℝ).prod (𝓘(ℝ).prod 𝓘(ℝ, Fin 0 → ℝ))) ∞ (halfLineProdChart x θ).symm
+      (halfLineProdChart x θ).target := by
+  rw [modelWithCornersSelf_prod (E := ℝ × ℝ × ℝ) (F := ℝ × (Fin 0 → ℝ)),
+    ← chartedSpaceSelf_prod (H := ℝ × ℝ × ℝ) (H' := ℝ × (Fin 0 → ℝ))]
+  have h : ContMDiffOn 𝓘(ℝ, ℝ × (Fin 0 → ℝ)) (𝓘(ℝ).prod 𝓘(ℝ, Fin 0 → ℝ)) ∞
+      ((chartAt ℝ θ).prod (OpenPartialHomeomorph.refl (Fin 0 → ℝ))).symm
+      ((chartAt ℝ θ).prod (OpenPartialHomeomorph.refl (Fin 0 → ℝ))).target := by
+    rw [modelWithCornersSelf_prod (E := ℝ) (F := Fin 0 → ℝ),
+      ← chartedSpaceSelf_prod (H := ℝ) (H' := Fin 0 → ℝ)]
+    exact contMDiffOn_chart_symm.prodMap contMDiffOn_id
+  exact contMDiffOn_id.prodMap h
+
+/-- The model of the chart at a point with first coordinate `x₁`: no corners, the normal
+coordinates `y₂` and `y₃`, and `y₁` as `extra` if `x₁ ≤ 0`. -/
+private noncomputable def halfLineModel (x : ℝ × ℝ × ℝ) :
+    DivisorModel (finrank ℝ (ℝ × ℝ × ℝ) + 1 + 0) where
+  corners := ∅
+  extra := if 0 < x.1 then none else some (halfLineIdx 0)
+  normal₁ := halfLineIdx 1
+  normal₂ := halfLineIdx 2
+  normal₁_ne_normal₂ := halfLineIdx_ne (by decide)
+  normal₁_notMem_corners := Finset.notMem_empty _
+  normal₂_notMem_corners := Finset.notMem_empty _
+  extra_notMem_corners _ _ := Finset.notMem_empty _
+  extra_ne_normal₁ c hc := by
+    split_ifs at hc
+    · simp at hc
+    · cases hc; exact halfLineIdx_ne (by decide)
+  extra_ne_normal₂ c hc := by
+    split_ifs at hc
+    · simp at hc
+    · cases hc; exact halfLineIdx_ne (by decide)
+
+/-- The divisor of the example, `[0, ∞) × {0} × S¹ × Δ⁰`. -/
+private abbrev halfLine : Set ((ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)) :=
+  {p | p.1.2 = 0 ∧ 0 ≤ p.1.1}
+
+private theorem image_simplexIncl_halfLine :
+    simplexIncl (ℝ × ℝ × ℝ) 0 '' halfLine = {q | q.1.2 = 0 ∧ 0 ≤ q.1.1} := by
+  ext ⟨y, φ, v⟩
+  constructor
+  · rintro ⟨p, hp, h⟩
+    rw [← h]
+    exact hp
+  · intro hq
+    exact ⟨(y, φ, ⟨v, (TauCeti.orderPolytope_eq_univ (P := Fin 0)) ▸ mem_univ v⟩), hq, rfl⟩
+
+/-- The chart of the example at a point `p` of the divisor. -/
+private noncomputable def halfLineDivisorChart
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)) (hp : p ∈ halfLine) :
+    DivisorChart 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine p where
+  model := halfLineModel p.1
+  chart := halfLineChart p.1 p.2.1
+  contMDiffOn_chart :=
+    ((halfLineCoords.contDiff.sub contDiff_const).contMDiff (n := ∞)).comp_contMDiffOn
+      (contMDiffOn_halfLineProdChart p.1 p.2.1)
+  contMDiffOn_chart_symm :=
+    (contMDiffOn_halfLineProdChart_symm p.1 p.2.1).comp
+      ((halfLineCoords.symm.contDiff.comp (contDiff_id.add contDiff_const)).contMDiff
+        (n := ∞)).contMDiffOn
+      fun _ h ↦ h
+  mem_source := by simp [halfLineChart_source, halfLineSrc]
+  chart_apply := by
+    ext i
+    obtain ⟨j, rfl⟩ := (finCongr finrank_halfLine.symm).surjective i
+    exact (halfLineChart_apply _ _ _ j).trans (sub_self _)
+  image_source_inter_range := by
+    rw [range_simplexIncl_zero, inter_univ,
+      (halfLineChart _ _).image_source_eq_target]
+    simp [halfLineModel, DivisorModel.ambientSet]
+  image_source_inter_image := by
+    rw [image_simplexIncl_halfLine]
+    refine OpenPartialHomeomorph.IsImage.image_eq fun q hq ↦ ?_
+    obtain ⟨hp₂, hp₁⟩ := hp
+    rw [halfLineChart_source] at hq
+    have hq₁ : 0 < p.1.1 → 0 < q.1.1 := hq.1
+    have h₁ := halfLineChart_apply p.1 p.2.1 q 0
+    have h₂ := halfLineChart_apply p.1 p.2.1 q 1
+    have h₃ := halfLineChart_apply p.1 p.2.1 q 2
+    simp only [hp₂, Prod.fst_zero, Prod.snd_zero, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, sub_zero] at h₁ h₂ h₃
+    simp only [DivisorModel.mem_divisorSet_iff, DivisorModel.mem_ambientSet_iff, halfLineModel,
+      Finset.notMem_empty, IsEmpty.forall_iff, implies_true, true_and, mem_ofPred_eq,
+      Prod.ext_iff, Prod.fst_zero, Prod.snd_zero, h₂, h₃]
+    split_ifs with hx
+    · simp [(hq₁ hx).le]
+    · simp [h₁, le_antisymm (not_lt.1 hx) hp₁, and_assoc]
+
+/-- The ray `[0, ∞) × {0}` of `ℝ³`, times the circle and the simplex `Δ⁰`, is locally modelled on
+the divisor models. -/
+theorem isDivisorModel_halfLine :
+    IsDivisorModel 𝓘(ℝ, ℝ × ℝ × ℝ)
+      {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0) |
+        p.1.2 = 0 ∧ 0 ≤ p.1.1} :=
+  fun p hp ↦ ⟨halfLineDivisorChart p hp⟩
+
+/-- The points of `{0} × S¹ × Δ⁰` lie in the essential boundary of the ray `[0, ∞) × {0}` of `ℝ³`
+times `S¹ × Δ⁰`. -/
+theorem mem_essBoundary_halfLine
+    {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)} (hp : p.1 = 0) :
+    p ∈ essBoundary 𝓘(ℝ, ℝ × ℝ × ℝ)
+      {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0) |
+        p.1.2 = 0 ∧ 0 ≤ p.1.1} :=
+  ⟨halfLineDivisorChart p (by simp [hp]), by simp [halfLineDivisorChart, halfLineModel, hp]⟩
+
+end HalfLine
 
 end SymplecticGeometry.Floer
 

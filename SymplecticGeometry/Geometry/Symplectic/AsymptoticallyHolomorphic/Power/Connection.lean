@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Associated.Circle.Power
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 public import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative
 import all TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative
@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.Curvature
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
 import TauCeti.Geometry.Manifold.MFDeriv.Inner
 public import SymplecticGeometry.Topology.FiberBundle.Circle
 

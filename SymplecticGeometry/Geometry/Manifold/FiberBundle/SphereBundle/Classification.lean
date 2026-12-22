@@ -16,7 +16,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDis
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Associated.Circle.Power
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.ChernNumber
 
 /-!

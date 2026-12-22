@@ -9,7 +9,8 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.OnePoint
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Duality
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Geometry.Manifold.Corners.RangeChart
@@ -57,15 +58,17 @@ homology of `N` that the purity of the relative cone K-presheaf
   `TauCeti.isZero_singularHomology_complSingleton_of_ne`.
 * `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isCompact` and
   `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed`: with coefficients
-  in a module, `Hₖ(N, N ∖ K)` vanishes for `k > n` when `K ⊆ N` is compact, and for `k > n + 1`
-  when `K` is only closed. The first is local, by Tau Ceti's
+  in a module, `Hₖ(N, N ∖ K)` vanishes for `k > n` when `K ⊆ N` is compact, and also when `K` is
+  only closed. The first is local, by Tau Ceti's
   `TauCeti.isZero_localHomology_of_isCompact_of_forall_mem_nhds`, and near a point it is Tau
   Ceti's `TauCeti.isZero_localHomology_of_subset_source_halfSpace` in a half-space model, or
-  `TauCeti.isZero_localHomology_of_isCompact` read in a chart to the whole space; the second is
-  Tau Ceti's `TauCeti.isZero_localHomology_of_isClosed`.
+  `TauCeti.isZero_localHomology_of_isCompact` read in a chart to the whole space. The second
+  follows from the first and the bound at points: the local chains along `K` on `OnePoint K` are
+  then pure, by Tau Ceti's `TauCeti.isPure_localChainKPresheaf_onePointPreimage_of_isZero`, and
+  `SymplecticGeometry.isZero_localHomology_of_isPure_localChainKPresheaf` concludes.
 * `SymplecticGeometry.IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed`: with
   coefficients in a module, the cohomology of the K-presheaf of relative chains of `N` along a
-  support map vanishes in degrees `≤ -1` on every compact set whose support is closed, through
+  support map vanishes in degrees `≤ 0` on every compact set whose support is closed, through
   Tau Ceti's `TauCeti.localChainComplex_extend_exactAt_iff`.
 
 ## References
@@ -289,16 +292,22 @@ theorem IsTameBoundarySubset.isZero_localHomology_of_isCompact (hN : IsTameBound
       φ.isZero_localHomology_of_isCompact_of_subset_source R
         (fun _ hK _ hk ↦ TauCeti.isZero_localHomology_of_isCompact R hE hK hk) hBc hB hk⟩
 
-/-- **Local homology of a tame boundary subset along closed sets vanishes above one more than
-its dimension.** For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary,
+/-- **Local homology of a tame boundary subset along closed sets vanishes above its
+dimension.** For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary,
 seen as a space of its own, and a closed `Z ⊆ N`, compact or not, `Hₖ(N, N ∖ Z)` vanishes for
-`k > n + 1`, with coefficients in a module. -/
+`k > n`, with coefficients in a module. The local chains along `Z` on `OnePoint Z` are pure
+(`TauCeti.isPure_localChainKPresheaf_onePointPreimage_of_isZero`, from the bounds at points and
+along compact sets), and `isZero_localHomology_of_isPure_localChainKPresheaf` turns that purity
+into the vanishing. -/
 theorem IsTameBoundarySubset.isZero_localHomology_of_isClosed (hN : IsTameBoundarySubset n N)
-    {Z : Set N} (hZ : IsClosed Z) {k : ℕ} (hk : n + 1 < k) : IsZero (localHomology R Z k) :=
+    {Z : Set N} (hZ : IsClosed Z) {k : ℕ} (hk : n < k) : IsZero (localHomology R Z k) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hN.isClosed.weaklyLocallyCompactSpace
-  TauCeti.isZero_localHomology_of_isClosed R
-    (fun _ hK _ hk ↦ hN.isZero_localHomology_of_isCompact R hK hk) hZ hk
+  have := hZ.weaklyLocallyCompactSpace
+  isZero_localHomology_of_isPure_localChainKPresheaf R
+    (isPure_localChainKPresheaf_onePointPreimage_of_isZero R hZ (m := n)
+      (fun x _ _ hk ↦ hN.isZero_localHomology_singleton R x hk)
+      fun _ hK _ hk ↦ hN.isZero_localHomology_of_isCompact R hK hk) hk
 
 end Bounds
 
@@ -312,12 +321,12 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
 
 /-- For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary, coefficients
 in a module and a monotone map `Z'` from the compact subsets of a space `Y` to the subsets of `N`,
-the cohomology of `K ↦ C_(n + 1 - •)(N, N ∖ Z' K)` vanishes in degrees `≤ -1` on every `K` with
-`Z' K` closed in `N`, since `Hₖ(N, N ∖ Z' K)` then vanishes for `k > n + 1`
+the cohomology of `K ↦ C_(n + 1 - •)(N, N ∖ Z' K)` vanishes in degrees `≤ 0` on every `K` with
+`Z' K` closed in `N`, since `Hₖ(N, N ∖ Z' K)` then vanishes for `k > n`
 (`IsTameBoundarySubset.isZero_localHomology_of_isClosed`). -/
 theorem IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed
     (hN : IsTameBoundarySubset n N) (Z' : Compacts Y →o Set N) (K : (Compacts Y)ᵒᵖ)
-    (hZ' : IsClosed (Z' K.unop)) {i : ℤ} (hi : i ≤ -1) :
+    (hZ' : IsClosed (Z' K.unop)) {i : ℤ} (hi : i ≤ 0) :
     ((localChainKPresheaf S Z' (n + 1)).obj K).ExactAt i :=
   (localChainComplex_extend_exactAt_iff S _ _ _).2 fun _ hk ↦
     hN.isZero_localHomology_of_isClosed S hZ' (by omega)

@@ -9,10 +9,9 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Local
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Orientation
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.Orientation.OpenSubset
 
 /-!
-# The orientation of the half-line and of its initial segments
+# The orientation of the half-line and of its initial segment `[0, 1)`
 
 Orient the half-line `EuclideanHalfSpace 1` by the standard basis of `ℝ¹`, as a constant
 orientation of the model (`TauCeti.Manifold.Orientation.model`), named
