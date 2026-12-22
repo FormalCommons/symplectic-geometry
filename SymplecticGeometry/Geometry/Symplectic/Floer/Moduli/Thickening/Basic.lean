@@ -163,9 +163,9 @@ stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ p q h`, for a fin
 `α.val.2` over the face `α.val.faceEmb` of `σ`: a pre-trajectory with domain `D`, map `u` and
 flow lines `ℓ i`, broken at least as `𝔰`, with, for each `α ∈ A`,
 
-* punctures `start α < stop α` at which the orbits are the first and the last end of the place of
-  `α`, read through `orbitGeneratorsSigmaEquiv`; the segment of `α` is
-  `D.segment (start α) (stop α) _`;
+* punctures `start α < stop α` at which the orbits are the last and the first end of the place of
+  `α`, read through `orbitGeneratorsSigmaEquiv`, since the orbits run from `q` at the puncture
+  `0` to `p` at the last one; the segment of `α` is `D.segment (start α) (stop α) _`;
 * a marking `marking α` of the segment by `Fin 2 ⊕ Fin r`, `r` the number of extra marks of the
   datum, whose marks `inl` are the two marks of the segment;
 * transversality to the divisor of the datum of the map `(u, t, ℓ)` on each component of the
@@ -188,7 +188,10 @@ the segment of `α`,
   terms there, vanishes.
 
 The marks of each datum are kept label by label: two data have their own markings, whose extra
-marks may coincide, and `φ α` permutes no label. -/
+marks may coincide, and `φ α` permutes no label.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the thickened
+trajectories. -/
 structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
     (h : n = 0 →
@@ -208,12 +211,14 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
   /-- The puncture at which the segment of a datum stops. -/
   stop (α : A) : Fin (domain.length + 2)
   start_lt_stop (α : A) : start α < stop α
-  /-- The orbit at the start of the segment of a datum is the first end of its place. -/
+  /-- The orbit at the start of the segment of a datum is the last end of its place, the generator
+  over its last vertex: the orbits run from `q` to `p`. -/
   orbit_start (α : A) : orbit (start α) =
-    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e 0, α.val.place.p⟩
-  /-- The orbit at the stop of the segment of a datum is the last end of its place. -/
-  orbit_stop (α : A) : orbit (stop α) =
     orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩
+  /-- The orbit at the stop of the segment of a datum is the first end of its place, the generator
+  over its first vertex. -/
+  orbit_stop (α : A) : orbit (stop α) =
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e 0, α.val.place.p⟩
   /-- The marking of the segment of a datum by its two marks and its extra marks. -/
   marking (α : A) :
     Marking (domain.segment (start α) (stop α) (start_lt_stop α)).data (Fin 2 ⊕ Fin α.val.2.r)
