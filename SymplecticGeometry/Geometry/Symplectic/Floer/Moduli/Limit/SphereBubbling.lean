@@ -433,9 +433,9 @@ along the subsequence,
 
 * off `Z`, the readings of the `w_k` in the affine chart converge to `v₀` pointwise, locally
   uniformly after `e`, and with the derivatives of their expressions in every chart of `M`; `v₀`
-  is `C¹` there and is the reading of `w₀`, and the energy densities of the readings converge
-  locally uniformly to that of `v₀`; and likewise in the chart `invChart.symm` at `∞`, off `Z'`,
-  with `v₀'`;
+  is `C¹` there and is the reading of `w₀`, its energy density is integrable there, and the energy
+  densities of the readings converge locally uniformly to it; and likewise in the chart
+  `invChart.symm` at `∞`, off `Z'`, with `v₀'`;
 * every point `z` of `Z` in `D_r` carries a mass `m z ≥ δ`: for small `ε > 0`, the energies of the
   affine readings of the `w_k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the
   punctured ball; and likewise every point of `Z'` in `D_{r⁻¹}`, with `m'` and `v₀'`;
@@ -473,6 +473,8 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
         TendstoLocallyC1On I e
           (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))) v₀
           atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         TendstoLocallyUniformlyOn
           (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
             (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))))
@@ -484,6 +486,8 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
           (fun k y ↦ (x (ψ k)).sphereMap (hv (ψ k))
             (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) v₀'
           atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+        MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀')
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         TendstoLocallyUniformlyOn
           (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
             (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
@@ -533,7 +537,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
       hr1) hr2 hZr hZr' hdens hdens' hw₀ hw₀' (fun z hz hzr ↦ (hm z hz hzr).2)
     (fun z hz hzr ↦ (hm' z hz hzr).2)
   exact ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', w₀, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol,
-    hw₀, hw₀', hv₀, hconv, hdens, hv₀', hconv', hdens', hm, hm',
+    hw₀, hw₀', hv₀, hconv, hint, hdens, hv₀', hconv', hint', hdens', hm, hm',
     hlim.congr fun k ↦ hwE (ψ k)⟩
 
 end SymplecticGeometry.Floer.Trajectory
