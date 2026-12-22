@@ -739,8 +739,17 @@ on the connection (`floerLinearization_eq_of_floerOperator_eq_zero`) and
 is the derivative of the operator along a family of maps, read in the
 trivialization of the tangent bundle at the point
 (`floerLinearization_eq_deriv_sectionCoord_of_floerOperator_eq_zero`,
-with Tau Ceti's `sectionCoord`). The regular locus uses the second form,
-so that no connection is chosen.
+with Tau Ceti's `sectionCoord`). These two lemmas do not apply at a
+thickened trajectory as they stand: there the Floer operator is minus the
+perturbation, not zero (`floerOperator_add_cylinder`), and the structure
+and the Hamiltonian move with `ℓ` along a family. The regular locus
+instead takes the `sectionCoord` derivative of the whole left side of
+`floerOperator_add_cylinder`, which is zero at `x`; the derivative of a
+section at a zero needs no connection, so this operator is intrinsic.
+How it relates to Tau Ceti's `floerLinearization` (that operator plus
+terms of order zero, from `floerLinearization_sub_floerLinearization`,
+the derivative of the perturbation in `u` and the direction of `ℓ`) is
+left to the design of `Regular/Sobolev/` (issue 9 below).
 
 - **Variations.** `Floer.ThickenedTrajectory.Variation x`
   (`Regular/Variation.lean`), a structure for a smooth family through `x`
@@ -898,7 +907,11 @@ so that no connection is chosen.
     decay included, and the two linearizations to each other;
   - `mk_mem_regLocus_iff`, and `mem_regLocus_iff_forall`: when every
     chart of `A` has unfoldings, a regular point is regular for every
-    family of unfoldings, by `CurveChart.unfolding_eventuallyEq`;
+    family of unfoldings. As for `StableMap.mem_regLocus_iff_forall`,
+    through `ThickenedMap.isRegularAt_regPerturbation_iff`, the proof
+    goes through Pardon's moving term: both linearizations are rewritten
+    by `deriv_movingPullback_eq`, and the moving terms of two families
+    agree near `x` by `CurveChart.unfolding_eventuallyEq`;
   - `act_mem_regLocus`, the field of `ImplicitAtlas.Core`: `γ • x` has
     `b α` moved by `permEquiv.symm (γ α)` and `φ α` composed with
     `fibreIso`, so its unfoldings are those of `x` composed with
@@ -932,7 +945,7 @@ Issues of the regular locus, in build order:
 7. `Regular/Invariance.lean`: `exists_isRegularAt_iff_of_hom`. Waits
    for 5.
 8. `Regular/RegLocus.lean`: `regLocus`, `mk_mem_regLocus_iff`,
-   `mem_regLocus_iff_forall`, `act_mem_regLocus`. Waits for 7.
+   `mem_regLocus_iff_forall`, `act_mem_regLocus`. Waits for 6 and 7.
 9. A design issue for `Regular/Sobolev/`, the comparison with Pardon's
    weighted Sobolev spaces, after a survey of the Tau Ceti files above.
    Waits for 5.
