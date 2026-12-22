@@ -206,8 +206,8 @@ def threePointedSphereChart : CurveChart 0 3 0 where
   fibreIso _ _ := 𝟙 _
   smul_fibreHomeomorph γ b z := by
     simp [AuxiliaryMarkedCurve.id_def]
-  isIsomorphic_fibre_iff b b' :=
-    ⟨fun _ ↦ ⟨(), Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _⟩, fun _ ↦ ⟨Iso.refl _⟩⟩
+  nonempty_hom_fibre_iff b b' :=
+    ⟨fun _ ↦ ⟨(), Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _⟩, fun _ ↦ ⟨𝟙 _⟩⟩
   bijective_fibreIso b := ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦
     ⟨⟨(), rfl⟩, Subsingleton.elim (α := AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) _ _⟩⟩
 
