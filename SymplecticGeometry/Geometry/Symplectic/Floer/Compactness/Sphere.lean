@@ -20,6 +20,7 @@ import TauCeti.Geometry.Symplectic.Floer.Manifold.Pullback
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Regularity
 import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic.OnePoint
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
+import TauCeti.MeasureTheory.Measure.Haar.Prod.Basic
 
 /-!
 # Pseudoholomorphic spheres and holomorphic planes
@@ -449,7 +450,6 @@ theorem setIntegral_floerEnergyDensity_zero_eq_setIntegral_image_realChart_inv
     ω.floerEnergyDensity_congr_of_eventuallyEq _ _ <| by
       filter_upwards [isOpen_compl_singleton.mem_nhds hy] with y' hy' using hv'v y' hy'
   -- The puncture `0` is a null set; change variables along `ι` on the rest.
-  have := Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ) (volume : Measure ℝ)
   have hS₀ : MeasurableSet (S \ {0}) := hS.diff (measurableSet_singleton 0)
   rw [← setIntegral_congr_set (sdiff_null_ae_eq_self (s := S) (measure_singleton 0)),
     ω.integral_floerEnergyDensity_image hS₀ (Complex.realChart_injective inv_injective).injOn
