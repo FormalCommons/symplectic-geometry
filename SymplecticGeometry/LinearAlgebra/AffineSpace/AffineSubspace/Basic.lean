@@ -9,14 +9,23 @@ public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Affine subspaces pulled back to an affine subspace
+# Complements on affine subspaces
+
+Complements to Mathlib's `Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean`.
 
 For affine subspaces `s` and `t` of an affine space, `t.comap s.subtype` is `t` read as an affine
 subspace of `s`. This file shows that pushing it forward again gives `s ⊓ t`, the affine analogue
 of Mathlib's `Submodule.map_comap_subtype`, and that it has the dimension of `s ⊓ t`.
 
+It also proves the exchange property of affine spans, the affine analogue of Mathlib's
+`mem_span_insert_exchange`.
+
 ## Main results
 
+* `mem_affineSpan_insert_exchange`: if `x` lies in the affine span of `insert y s` but not in that
+  of `s`, then `y` lies in the affine span of `insert x s`.
+* `affineSpan_insert_eq_of_mem_affineSpan_insert`: if `y` lies in the affine span of `insert x s`
+  but not in that of `s`, then `insert x s` and `insert y s` have the same affine span.
 * `AffineSubspace.map_comap_subtype`: `(t.comap s.subtype).map s.subtype = s ⊓ t`.
 * `AffineSubspace.finrank_direction_map_of_injective`: an injective affine map preserves the
   dimension of the direction of an affine subspace.
@@ -29,6 +38,39 @@ needs.
 -/
 
 public section
+
+section Exchange
+
+variable {k V P : Type*} [DivisionRing k] [AddCommGroup V] [Module k V] [AddTorsor V P]
+
+/-- The exchange property of affine spans: if `x` lies in the affine span of `insert y s` but not
+in the affine span of `s`, then `y` lies in the affine span of `insert x s`. -/
+theorem mem_affineSpan_insert_exchange {s : Set P} {x y : P} (hx : x ∈ affineSpan k (insert y s))
+    (hxs : x ∉ affineSpan k s) : y ∈ affineSpan k (insert x s) := by
+  rw [← affineSpan_insert_affineSpan] at hx ⊢
+  rcases (affineSpan k s).eq_bot_or_nonempty with hs | ⟨p, hp⟩
+  · rw [hs, AffineSubspace.bot_coe, ← Set.singleton_def,
+      AffineSubspace.mem_affineSpan_singleton] at hx
+    rw [hx]
+    exact mem_affineSpan k (Set.mem_insert y _)
+  obtain ⟨r, p₀, hp₀, rfl⟩ := (AffineSubspace.mem_affineSpan_insert_iff hp y x).1 hx
+  have hr : r ≠ 0 := by
+    rintro rfl
+    exact hxs (by simpa using hp₀)
+  refine (AffineSubspace.mem_affineSpan_insert_iff hp₀ _ y).2 ⟨r⁻¹, p, hp, ?_⟩
+  rw [vadd_vsub, smul_smul, inv_mul_cancel₀ hr, one_smul, vsub_vadd]
+
+/-- If `y` lies in the affine span of `insert x s` but not in the affine span of `s`, then
+`insert x s` and `insert y s` have the same affine span. -/
+theorem affineSpan_insert_eq_of_mem_affineSpan_insert {s : Set P} {x y : P}
+    (hy : y ∈ affineSpan k (insert x s)) (hys : y ∉ affineSpan k s) :
+    affineSpan k (insert x s) = affineSpan k (insert y s) := by
+  have key : ∀ {x y : P}, y ∈ affineSpan k (insert x s) →
+      affineSpan k (insert y s) ≤ affineSpan k (insert x s) := fun h =>
+    affineSpan_le.2 (Set.insert_subset h ((Set.subset_insert _ _).trans (subset_affineSpan k _)))
+  exact le_antisymm (key (mem_affineSpan_insert_exchange hy hys)) (key hy)
+
+end Exchange
 
 namespace AffineSubspace
 

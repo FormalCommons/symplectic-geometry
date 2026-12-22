@@ -663,6 +663,40 @@ theorem IsCoherentOrientation.mem_relativeTopCycles {n : ℕ}
     c ∈ K.relativeTopCycles ℤ (n + 1) :=
   (isCoherentOrientation_iff_mem_relativeTopCycles.mp hc).2
 
+/-- If two distinct `(n + 1)`-simplices `σ` and `σ'` of `K` contain an `n`-simplex `τ` that lies
+in exactly two `(n + 1)`-simplices, then the coefficient of `τ` in the boundary of an
+`(n + 1)`-chain `z` has only the two terms of `σ` and `σ'`. -/
+theorem boundary_apply_eq_add_of_ncard_cofacets_eq_two {n : ℕ}
+    (z : OrderedSimplicialChain (addSingletons ι K) R (n + 1))
+    {σ σ' : RealizationCell (addSingletons ι K) (n + 1)} (hne : σ ≠ σ')
+    {τ : RealizationCell (addSingletons ι K) n} (hσ : τ.val.val ⊆ σ.val.val)
+    (hσ' : τ.val.val ⊆ σ'.val.val) (h2 : (K.cofacets (n + 1) τ.val.val).ncard = 2) :
+    OrderedSimplicialChain.boundary R n z τ =
+      z σ * OrderedSimplicialChain.boundaryCell R σ τ +
+        z σ' * OrderedSimplicialChain.boundaryCell R σ' τ := by
+  have hcof (ρ : RealizationCell (addSingletons ι K) (n + 1)) (hρ : τ.val.val ⊆ ρ.val.val) :
+      ρ.val.val ∈ K.cofacets (n + 1) τ.val.val :=
+    ⟨val_val_mem_of_realizationCell_addSingletons ρ, ρ.property, hρ⟩
+  have hval {ρ ρ' : RealizationCell (addSingletons ι K) (n + 1)} (h : ρ ≠ ρ') :
+      ρ.val.val ≠ ρ'.val.val := fun h' => h (RealizationCell.ext h')
+  -- No third `(n + 1)`-simplex contains `τ`.
+  have hthird (ρ : RealizationCell (addSingletons ι K) (n + 1)) (h₁ : ρ ≠ σ) (h₂ : ρ ≠ σ') :
+      OrderedSimplicialChain.boundaryCell R ρ τ = 0 := by
+    refine OrderedSimplicialChain.boundaryCell_apply_eq_zero_of_not_subset R ρ τ fun hρ => ?_
+    have hfin : (K.cofacets (n + 1) τ.val.val).Finite := Set.finite_of_ncard_ne_zero (by omega)
+    have h3 : ({σ.val.val, σ'.val.val, ρ.val.val} : Set (Finset ι)).ncard = 3 :=
+      Set.ncard_eq_three.mpr ⟨_, _, _, hval hne, hval h₁.symm, hval h₂.symm, rfl⟩
+    have := Set.ncard_le_ncard (s := {σ.val.val, σ'.val.val, ρ.val.val})
+      (by simp [Set.insert_subset_iff, hcof σ hσ, hcof σ' hσ', hcof ρ hρ]) hfin
+    omega
+  rw [OrderedSimplicialChain.boundary_apply, Finsupp.sum, Finset.sum_eq_add σ σ' hne]
+  · intro ρ _ hρ
+    simp [hthird ρ hρ.1 hρ.2]
+  · intro h
+    simp [Finsupp.notMem_support_iff.mp h]
+  · intro h
+    simp [Finsupp.notMem_support_iff.mp h]
+
 /-- If two `(n + 1)`-simplices `σ` and `σ'` of `K` contain an `n`-simplex `τ` that lies in
 exactly two `(n + 1)`-simplices, then a relative top cycle has the same coefficient on `σ` and
 `σ'` up to sign: when `σ ≠ σ'`, `τ` is not in the boundary subcomplex, and its coefficient in the

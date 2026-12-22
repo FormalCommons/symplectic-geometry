@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Unfoldable
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import TauCeti.LinearAlgebra.Complex.LinearPart
@@ -18,14 +19,15 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Regularity
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.OfStableMap
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.FrozenTerm
 
 /-!
 # Stabilizing divisors for stable maps
 
 This file is about the divisors that stabilize the domain of a stable map
-([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemmas 9.2.7 and 9.2.8, and steps of the
-proof of Lemma 9.2.9.
+([Pardon2016], Lemmas 9.2.7–9.2.9), and proves the last of them, the covering axiom of the
+Gromov–Witten atlas.
 
 Let `u` be a `C¹` map from the normalization `Σ i, X i` of a marked nodal curve, with countably
 many second countable components, countably many flag points and countably many marks, to a
@@ -117,6 +119,16 @@ are a regular point of that term
 Sobolev realization for the zero perturbation does not depend on the parameter space, so the
 spanning set is chosen before the datum is built.
 
+The covering axiom (`SymplecticGeometry.StableMap.exists_datum_mem_footprint`) puts these
+together. For a stable map `x`, Lemma 9.2.8 gives a divisor and a marking that stabilizes the
+domain; a cover of the stable curves by charts with unfoldings gives a chart through the marked
+domain (`SymplecticGeometry.StableMap.IsUnfoldingCover.exists_auxiliaryIso`); and the datum is
+the one spanned by extensions to that chart of finitely many forms that span a cokernel for the
+zero perturbation. The thickened map of `x` over that one datum, with vanishing vectors, has
+trivial automorphism group and is regular, so its class lies in the regular locus
+(`SymplecticGeometry.StableMap.mk_mem_regLocus_iff`), in the zero set, and has the class of `x`
+as footprint.
+
 ## Main results
 
 * `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`: near a point
@@ -144,11 +156,14 @@ spanning set is chosen before the datum is built.
 * `SymplecticGeometry.StableMap.ThickenedMap.isRegularAt_regPerturbation_ofStableMap`: the
   thickened map of a stable map over data that contain such a datum, built from forms that span a
   cokernel, is a regular point of the perturbation term of the regular locus.
+* `SymplecticGeometry.StableMap.exists_datum_mem_footprint`: the covering axiom; every point of
+  the moduli set of stable maps is the footprint of a regular point of the zero set of a single
+  datum whose chart lies in a cover by charts with unfoldings.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Lemmas 9.2.7 and 9.2.8, and the proof of Lemma 9.2.9.
+  pseudo-holomorphic curves*][Pardon2016], Lemmas 9.2.7–9.2.9.
 -/
 
 public section
@@ -705,6 +720,108 @@ theorem isRegularAt_regPerturbation_ofStableMap [FiniteDimensional ℝ F] [T2Spa
 end ThickenedMap
 
 end CokernelDatum
+
+/-! ### The covering axiom -/
+
+section Covering
+
+open CategoryTheory
+open scoped UnfoldableDatum
+
+variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [SigmaCompactSpace M]
+  {P : Type} [TopologicalSpace P] {Jfam : P → SmoothAlmostComplexStructure I M} {g n m : ℕ}
+  {β : secondHomology M}
+
+/-- **The covering axiom.** On a σ-compact Hausdorff boundaryless manifold `M` of dimension `2m`,
+let `𝒰` be a family of charts of stable curves that covers them by charts with unfoldings
+(`StableMap.IsUnfoldingCover`). Then every point `y` of the moduli set of stable maps is the
+footprint of a point of the thickened space of a single datum `α` of the index type
+`UnfoldableDatum I M 𝒰`: a point `z` of the zero set of `{α}` that lies in the regular locus of
+`{α}`, whose image under the footprint map to the thickened space of no data is `y`, read in the
+moduli set by `thickenedEmptyEquiv`. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.exists_footprintMap_eq` for the witness `{α}`.
+
+The datum is built from a stable map `x` of class `y`: the divisor and the marking of
+`StableMap.exists_divisor_stabilizes`, a chart of `𝒰` through the curve so marked
+(`StableMap.IsUnfoldingCover.exists_auxiliaryIso`), and the obstruction space spanned by
+extensions to the chart (`CurveChart.zeroOneFormExtension`) of finitely many `(0,1)`-forms that
+span a cokernel of the linearization at `x`
+(`SymplecticGeometry.StableMap.LinearizationSplitting.exists_finite_span_cokernel`), as in
+`StableMap.Datum.ofPerturbationForms`. The point is the class of the thickened map of `x` with
+vanishing vectors (`ThickenedMap.ofStableMap`): its automorphism group is trivial
+(`ThickenedMap.subsingleton_aut`) and its map and vectors are a regular point
+(`ThickenedMap.isRegularAt_regPerturbation_ofStableMap`).
+
+This is [Pardon2016], Lemma 9.2.9, which also gives a single datum. The regularity here is that
+of `regLocus`, tested on smooth variations, and the forms span a cokernel of the Sobolev
+realization `W^{1,3} → L^3`. -/
+theorem exists_datum_mem_footprint (hF : finrank ℝ F = 2 * m)
+    {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : IsUnfoldingCover 𝒰) (y : moduli Jfam g n β) :
+    ∃ (α : UnfoldableDatum I M 𝒰) (z : 𝒵[Jfam, β] ∅ {α}),
+      z.val ∈ regLocus Jfam β (({α} : Finset _).map (Function.Embedding.subtype _)) ∧
+      thickenedEmptyEquiv Jfam g n β (unfoldableFootprintMap (Finset.empty_subset _) z) = y := by
+  classical
+  induction y using Groupoid.IsoClasses.ind with | h x => ?_
+  -- A divisor that stabilizes the domain, and a chart through the stabilized curve.
+  obtain ⟨D, hT, -, r, m', hm₁, hm₂, hC⟩ := x.exists_divisor_stabilizes
+  obtain ⟨c, hc, b, ⟨φ⟩⟩ := h𝒰.exists_auxiliaryIso hC
+  have hcu : c.HasUnfoldings := (mem_unfoldableCharts_iff.1 hc).2
+  -- Finitely many forms supported away from the flag points and the marks span a cokernel of the
+  -- Sobolev realization for the zero perturbation, in the complex model `Fin m → ℂ`.
+  have : Fact (finrank ℝ F = 2 * finrank ℂ (Fin m → ℂ)) := ⟨by simp [hF]⟩
+  have : Fact ((1 : ℝ≥0∞) ≤ 3) := ⟨by norm_num⟩
+  have Atl (i : x.curve.ι) : FiniteBundleAtlas ℂ (x.curve.X i) (Fin m → ℂ)
+      ((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).Fiber :=
+    Classical.choice FiniteBundleAtlas.nonempty
+  have hp : (2 : ℝ≥0∞) < 3 := by norm_num
+  obtain ⟨s, hsZ, hs⟩ := (LinearizationSplitting.ofDelbarEqZero (Fin m → ℂ) (d := x.curve.data)
+    x.isPrestableMap.delbar_eq_zero fun i ↦ Perturbation.contMDiff_zero_toFun_comp
+      (J := Jfam x.p) (E := ℝ) (x.contMDiff i)).exists_finite_span_cokernel Atl 3 hp (by simp)
+    (flagPointSet x.curve.data ∪ range m'.point)
+    ((flagPointSet_finite x.curve.data).union (finite_range _))
+  -- The datum spanned by extensions of these forms to the chart.
+  set η : s → c.perturbationForms I M := fun σ ↦
+    c.zeroOneFormExtension x.contMDiff (Jfam x.p) hcu φ σ.val (hsZ σ σ.property)
+  set α₀ := Datum.ofPerturbationForms D hC.two_lt_two_mul_add_add c η
+  set α : UnfoldableDatum I M 𝒰 := ⟨α₀, hc⟩
+  set A := ({α} : Finset _).map (Function.Embedding.subtype _)
+  have hα : α₀ ∈ A := Finset.mem_map_of_mem _ (Finset.mem_singleton_self α)
+  have hA (a : A) : a = ⟨α₀, hα⟩ := Subtype.ext (by simpa [A] using a.property)
+  -- The marking, point and isomorphism above, at the only datum of `A`.
+  let m'' (a : A) : Marking x.curve.data (Fin n ⊕ Fin a.val.r) := by
+    rw [hA a]; exact m'
+  let b' (a : A) : a.val.chart.B := by
+    rw [hA a]; exact b
+  let φ' (a : A) : AuxiliaryIso 𝓘(ℂ) ∞ (m'' a) (a.val.chart.fibre (b' a)).marking := by
+    obtain rfl := hA a; exact φ
+  have hT' (a : A) : IsTransverse x.curve.marking x.u a.val.divisor := by
+    obtain rfl := hA a; exact hT
+  have hm₁' (a : A) (i : Fin n) : (m'' a).point (.inl i) = x.curve.marking.point (.inl i) := by
+    obtain rfl := hA a; exact hm₁ i
+  have hm₂' (a : A) :
+      Set.range (fun k ↦ (m'' a).point (.inr k)) = transversePoints x.u a.val.divisor := by
+    obtain rfl := hA a; exact hm₂
+  have hu (a : A) : a.val.chart.HasUnfoldings := by
+    obtain rfl := hA a; exact hcu
+  set x' := ThickenedMap.ofStableMap x A hT' m'' hm₁' hm₂' b' φ'
+  have hfin := ThickenedMap.finite_aut_ofStableMap x A hT' m'' hm₁' hm₂' b' φ'
+  refine ⟨α, ⟨ObjectProperty.IsoClasses.mk x' hfin, ?_⟩, ?_, ?_⟩
+  · rw [kuranishiZeroSet_relabelKuranishi_liftKuranishi]
+    exact ThickenedMap.ofStableMap_mem_kuranishiZeroSet x A hT' m'' hm₁' hm₂' b' φ' _
+  · refine (mk_mem_regLocus_iff x' hfin).2 ⟨x'.subsingleton_aut ⟨α₀, hα⟩,
+      fun a ↦ (hu a).unfolding _, ?_⟩
+    -- At `⟨α₀, hα⟩` the transports `m''`, `b'` and `φ'` along `hA` are `m'`, `b` and `φ`, so the
+    -- pullbacks of the extensions along `φ' ⟨α₀, hα⟩` are those along `φ`.
+    exact ThickenedMap.isRegularAt_regPerturbation_ofStableMap x Atl hp s hs D
+      hC.two_lt_two_mul_add_add c η hT' m'' hm₁' hm₂' b' φ' hα
+      (fun σ ↦ c.pullback_zeroOneFormExtension x.contMDiff (Jfam x.p) hcu φ σ.val
+        (hsZ σ σ.property)) _
+  · rw [unfoldableFootprintMap_apply]
+    exact ThickenedMap.thickenedEmptyEquiv_footprintMap_ofStableMap x A hT' m'' hm₁' hm₂' b' φ'
+
+end Covering
 
 end StableMap
 
