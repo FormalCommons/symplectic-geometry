@@ -41,7 +41,7 @@ of the differential of `x.φ α` in tangent coordinates, which is smooth by Math
 `TauCeti.SmoothAlmostComplexStructure`. The tangent vector is read in the trivialization at `z₀`
 through the inclusion of the tangent bundle of the component into that of the curve
 (`TauCeti.contMDiff_sigmaMk_tangentBundle`). The proof of the joint statement follows that of
-the frozen term, `SymplecticGeometry.StableMap.Datum.contMDiff_pullback_tangentBundle`.
+the frozen term, `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle`.
 
 ## References
 
