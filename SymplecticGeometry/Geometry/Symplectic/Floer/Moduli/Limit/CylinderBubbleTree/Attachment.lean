@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Topology.Algebra.Order.Floor
 
 /-!
@@ -58,8 +57,10 @@ The shifted cylinder maps solve the Floer equation for the data `σ.cylinderJ φ
 simplex (`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`,
 `Floer.Trajectory.exists_mem_cylinderKt_eq`), and these data are uniform over `C × D` for every
 compact `D` (`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`). Take for `D` a
-closed ball about `0` whose interior holds `Z`; the threshold `δ₀` is a positive number below the
-thresholds, for these data and each of the finitely many structures `σ.J (ℓ (z.1))`, of the
+closed ball about `0` whose interior holds `Z`, as
+`Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall` does; the
+threshold `δ₀` is a positive number below the thresholds, for these data and each of the finitely
+many structures `σ.J (ℓ (z.1))`, of the
 library's `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`
 (in the namespace `TauCeti.SmoothTwoForm`). The trees and the root-neck bounds are those of
 `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_annulus_cylinderMap`;
@@ -180,12 +181,8 @@ theorem
               (equivRealProdCLM w) < η') := by
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset `C`,
   -- parameters of the shifted cylinders in `C`, and data uniform over `C × D`.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
-  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
-  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
-  have hF := hFU.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) S))
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
+    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   -- The attachment threshold for each of the finitely many frozen structures, and a threshold
   -- below all of them.
   have hatt (z : ℝ × ℝ) :=
@@ -278,16 +275,12 @@ theorem
         m z ≤ a + η → Tendsto v (𝓝[≠] z) (𝓝 q') := by
   -- The parametrization, the parameters and the uniform data, as in the proof of the theorem
   -- above.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
-  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
+    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   have hu (k : ℕ) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
       (fun w : ℝ × ℝ ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) :=
     (x k).contMDiff_cylinderMap (i k) |>.comp
       ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
-  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
-  have hF := hFU.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) S))
   -- The threshold for the attachment of a bubble to the limit of an outer rescaling, and the
   -- trees with neck energy below it and below the threshold of the child levels.
   obtain ⟨δr, hδr, hroot⟩ :=

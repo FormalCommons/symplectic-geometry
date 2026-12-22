@@ -328,12 +328,8 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross (f 
         localHomologyLinearCross k x' y' p q =
       localHomologyLinearCross k x y p q ≫ localHomologyMap (ModuleCat.of k k) (f.prodMap g)
         (Set.preimage_prodMap_singleton_subset hf hg) (p + q) := by
-  rw [localHomologyLinearCross_def, localHomologyLinearCross_def,
-    localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCrossProd_assoc, Category.assoc]
-  -- Both composites are the map of local homology induced by `f × g`, from `{x} × {y}` to
-  -- `{(x', y')}`.
-  exact congrArg _ ((localHomologyMap_comp_localHomologyRestriction _ _ _ _ _).trans
-    (localHomologyRestriction_comp_localHomologyMap _ _ _ _ _).symm)
+  simp only [localHomologyLinearCross_eq_localHomologyMulCrossAt]
+  exact localHomologyMap_tensorHom_localHomologyMap_localHomologyMulCrossAt _ f g hf hg p q _ rfl
 
 /-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`
 of a `T₁` space `X` with a chart to a finite-dimensional real normed space `E` and at any point
