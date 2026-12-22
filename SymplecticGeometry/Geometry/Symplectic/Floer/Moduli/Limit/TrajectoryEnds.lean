@@ -83,15 +83,15 @@ theorem eventually_flowLineHamiltonian_eq_atBot (i : Fin (x.domain.length + 1)) 
 the vertex of the orbit at its positive end. -/
 theorem eventually_J_curve_eq_atTop (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s in atTop, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.succ).1 := by
-  rw [x.fst_orbit_succ, JHSimplex.vertexJ_def]
-  exact (x.flowLine i).tendsto_curve_atTop.eventually (σ.eventually_J_eq _)
+  rw [x.fst_orbit_succ]
+  exact σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atTop
 
 /-- Near `s = -∞`, the almost complex structure along the flow line of the cylinder `i` is that of
 the vertex of the orbit at its negative end. -/
 theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s in atBot, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.castSucc).1 := by
-  rw [x.fst_orbit_castSucc, JHSimplex.vertexJ_def]
-  exact (x.flowLine i).tendsto_curve_atBot.eventually (σ.eventually_J_eq _)
+  rw [x.fst_orbit_castSucc]
+  exact σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atBot
 
 /-! ### Floer's equation at the ends -/
 
