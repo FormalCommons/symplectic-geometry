@@ -210,7 +210,7 @@ def TrajectoryActionLT (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH
 
 theorem trajectoryActionLT_def (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) :
-    TrajectoryActionLT hω harea σ p q =
+    TrajectoryActionLT hω harea σ p q ↔
       (n = 0 →
         DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
           (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
@@ -218,7 +218,7 @@ theorem trajectoryActionLT_def (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ
         DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
           (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
           harea q) :=
-  (rfl)
+  (Iff.rfl)
 
 /-- The **triple of a trajectory** of type `(σ, p, q)`: the triple of `orbitGenerators` with
 simplex `σ`, a family of Floer data over the `n`-simplex, and ends the capped orbit `p` of the
@@ -235,7 +235,7 @@ is a vertex, the action of `p` is less than that of `q` (`h`). -/
   q := cast (congrArg (DiscCappedOrbit ω) (vertexH_jhObjEquiv_vertex σ (Fin.last n)).symm) q
   lt hn :=
     (a_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ 0) _ (cast_heq _ p)).trans_lt
-      ((cast (trajectoryActionLT_def hω harea σ p q) h hn).trans_eq (a_orbitGenerators_eq_of_heq
+      (((trajectoryActionLT_def hω harea σ p q).1 h hn).trans_eq (a_orbitGenerators_eq_of_heq
         (vertexH_jhObjEquiv_vertex σ (Fin.last n)) _ (cast_heq _ q)).symm)
 
 variable {hω harea hc} (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
