@@ -1335,7 +1335,8 @@ The standing assumptions of the covering axiom are
 it) and `hF : Module.finrank ℝ F = 2 * m` of *Setting and conventions*,
 which gives the complex model `G := Fin m → ℂ` with
 `Fact (Module.finrank ℝ F = 2 * Module.finrank ℂ G)` that the Sobolev
-statements take. Nothing is asked of `Jfam` or `P`.
+statements take. `P` is a topological space, for the topology of the
+thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
 
 1. **The statement.** In `Stabilization.lean`, with `open scoped
    UnfoldableDatum`:
