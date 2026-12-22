@@ -1055,25 +1055,6 @@ theorem plumbCrossRatios_def (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → 
       projDiv ↑(eval (Sum.elim s t) (C.plumbNum q)) ↑(eval (Sum.elim s t) (C.plumbDen q)) :=
   (rfl)
 
-/-- **At `(0, 0)` the cross ratios of the plumbing are those of the tree**: there the vectors of
-the marks on a component span their projections onto it, in the coordinate of the component. -/
-theorem plumbCrossRatios_zero : C.plumbCrossRatios 0 0 = C.crossRatios := by
-  ext q
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
-  have hv (k : Fin 4) : C.markVector C.stratumCoord 0 w (q k) ≠ 0 :=
-    C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) w (q k)
-  have hA := crossRatio_eq_det (p := fun k ↦ C.stratumChart w • C.pointToward w (q k))
-    (v := fun k ↦ C.markVector C.stratumCoord 0 w (q k)) hv
-    (fun k ↦ (C.mk_markVector_stratumCoord_zero w (q k)).symm)
-    ((MulAction.injective _).ne h01) ((MulAction.injective _).ne h02)
-    ((MulAction.injective _).ne h12)
-  simp only [crossRatio_psl_smul] at hA
-  rw [crossRatios_eq_crossRatio h01 h02 h12, hA, plumbCrossRatios_def, plumbNum_def,
-    plumbDen_def, map_mul, map_mul]
-  simp only [eval_det_plumbVector, Pi.zero_apply, add_zero]
-  rfl
-
 /-- **At gluing parameters `0` the cross ratios of the plumbing are those of the deformation
 along the stratum**: for a parameter `s` along the stratum, the vectors of the marks on a
 component span their projections onto it in the deformation, in the coordinate of the
@@ -1112,6 +1093,12 @@ theorem plumbCrossRatios_eq_crossRatios_stratumDeform (s : C.Flag × Bool ⊕ L 
   simp only [eval_det_plumbVector]
   -- The two sides differ only by the local abbreviations `w` and `x`.
   rfl
+
+/-- **At `(0, 0)` the cross ratios of the plumbing are those of the tree**: there the vectors of
+the marks on a component span their projections onto it, in the coordinate of the component. -/
+theorem plumbCrossRatios_zero : C.plumbCrossRatios 0 0 = C.crossRatios := by
+  simpa only [stratumDeform_zero] using
+    C.plumbCrossRatios_eq_crossRatios_stratumDeform 0 C.zero_mem_stratumParams
 
 /-- The vectors of the marks at the parameters `st`. -/
 private abbrev mv (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) (v : C.V) (i : L) :
@@ -1329,13 +1316,6 @@ theorem eventually_coe_plumb (hC : C.IsStable) :
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
   simp [plumb_def, h]
 
-/-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
-theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
-  refine Subtype.ext ?_
-  have h := (C.eventually_coe_plumb hC).self_of_nhds
-  rw [Prod.fst_zero, Prod.snd_zero] at h
-  rw [h, plumbCrossRatios_zero, coe_toModuli]
-
 /-- **At gluing parameters `0` the plumbing of a stable tree is the point of its deformation
 along the stratum**, for every parameter `s` along the stratum. -/
 theorem plumb_eq_toModuli_stratumDeform (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ)
@@ -1347,6 +1327,12 @@ theorem plumb_eq_toModuli_stratumDeform (hC : C.IsStable) (s : C.Flag × Bool �
   refine Subtype.ext ?_
   rw [plumb_def, dite_eq_left h, coe_toModuli]
   exact C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs
+
+/-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
+theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
+  rw [C.plumb_eq_toModuli_stratumDeform hC 0 C.zero_mem_stratumParams]
+  congr 1
+  simp [stratumDeform_zero]
 
 /-- **The cross ratios of the plumbing are rational in the parameters.** For each quadruple `q`
 of labels there are polynomials `P` and `Q` in the parameters `(s, t)` such that, on a
