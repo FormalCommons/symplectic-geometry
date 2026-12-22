@@ -453,10 +453,16 @@ theorem apply_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
     B.q (B.read y) = B.addL y := by
   rw [read_def, B.q.right_inv hy]
 
+/-- A pair that `B.addL` maps to the image under the chart `B.q` of a point `p` of its source
+reads as `p`. -/
+theorem read_eq_of_addL_eq_apply {y : B.stable × B.unstable} {p : M} (hp : p ∈ B.q.source)
+    (h : B.addL y = B.q p) : B.read y = p := by
+  rw [read_def, h, B.q.left_inv hp]
+
 /-- A box chart reads the origin as its critical point. -/
 @[simp]
-theorem read_zero : B.read 0 = c := by
-  rw [read_def, map_zero, ← B.apply_self, B.q.left_inv B.mem_source]
+theorem read_zero : B.read 0 = c :=
+  B.read_eq_of_addL_eq_apply B.mem_source (by rw [map_zero, B.apply_self])
 
 /-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
