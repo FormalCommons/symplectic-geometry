@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 
 /-!
 # The chart pushforward of a smooth almost complex structure
@@ -293,8 +294,7 @@ every point `p` of the target of `ψ`, `σ₀` is compatible with the pushforwar
 `p`. -/
 theorem compatible_pushforwardAt {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
     (hσ : σ.Compatible J) {σ₀ : SymplecticForm G} (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞)
-    (hψ : ∀ x ∈ ψ.source, ∀ v w : TangentSpace I x,
-      σ.eval₂ x v w = σ₀ (mvfderiv I ψ x v) (mvfderiv I ψ x w))
+    (hψ : σ.IsConstPullbackOn σ₀ ψ ψ.source)
     {p : G} (hp : p ∈ ψ.target) :
     σ₀.Compatible (ψ.pushforwardAt J hp) := by
   obtain ⟨x, hx, rfl⟩ : ∃ x ∈ ψ.source, ψ x = p :=
@@ -302,7 +302,7 @@ theorem compatible_pushforwardAt {σ : SmoothTwoForm I M} {J : SmoothAlmostCompl
   have h := ψ.compatible_pushforwardAt J (SymplecticForm.isNondegenerate_constSmooth σ₀) hx
     (hσ.compatibleAt x) fun v w ↦ by
       rw [SymplecticForm.eval₂_constSmooth_mfderiv_eq,
-        SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, hψ x hx]
+        SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, hψ.eval₂_eq x hx]
   rwa [SymplecticForm.isNondegenerate_constSmooth_symplecticFormAt] at h
 
 end SmoothTwoForm.Compatible
@@ -444,8 +444,7 @@ theorem exists_compatible_chartPushforward_apply_eq [T2Space M] [SigmaCompactSpa
     {κ : Type*} (S : Finset κ) (χ : κ → PartialDiffeomorph I 𝓘(ℝ, G) M G ∞)
     (form₀ : κ → SymplecticForm G) (J₀ : κ → AlmostComplexStructure G)
     (hJ₀ : ∀ i ∈ S, (form₀ i).Compatible (J₀ i))
-    (hχ : ∀ i ∈ S, ∀ y ∈ (χ i).source, ∀ u v : TangentSpace I y,
-      σ.eval₂ y u v = form₀ i (mvfderiv I (χ i) y u) (mvfderiv I (χ i) y v))
+    (hχ : ∀ i ∈ S, σ.IsConstPullbackOn (form₀ i) (χ i) (χ i).source)
     {W K : κ → Set G} (hW : ∀ i ∈ S, IsOpen (W i)) (hWt : ∀ i ∈ S, W i ⊆ (χ i).target)
     (hS : (S : Set κ).PairwiseDisjoint fun i ↦ (χ i).symm '' W i)
     (hK : ∀ i ∈ S, IsCompact (K i)) (hKW : ∀ i ∈ S, K i ⊆ W i) :
@@ -461,7 +460,7 @@ theorem exists_compatible_chartPushforward_apply_eq [T2Space M] [SigmaCompactSpa
       exact hJ₀ i hi)
     (fun i hi p hp v w ↦ by
       have hpt := hWt i hi hp
-      exact (hχ i hi _ ((χ i).map_target hpt) _ _).trans (congrArg₂ (form₀ i)
+      exact ((hχ i hi).eval₂_eq _ ((χ i).map_target hpt) _ _).trans (congrArg₂ (form₀ i)
         ((χ i).mvfderiv_apply_mfderiv_symm_apply (by simp) hpt v)
         ((χ i).mvfderiv_apply_mfderiv_symm_apply (by simp) hpt w)))
     hK hKW

@@ -644,7 +644,7 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `NegGradientBoxChart.readStable x` is
    `B.stableEquivRange.symm ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩`,
    the stable coordinate of a point of `M` in a box chart, in
-   `LevelCrossing.lean` next to `stableEquivRange`, with
+   `Gradient/Box/Basic.lean` next to `stableEquivRange`, with
    `readStable_read (hy : B.addL y ∈ B.q.target) : B.readStable (B.read y) = y.1`.
    The step takes for `pr` the slice coordinate that the first clause of
    `exists_continuousOn_mem_paramChains_succ` reads,
