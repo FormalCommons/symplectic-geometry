@@ -36,7 +36,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.eq_integral_add_sum_of_tendsto`: that identity.
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
-  of the maps of finitely many levels of the data.
+  of the maps of its levels, listed with the place of each in the tree.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: it is the sum of the energies of their
   spheres.
 
@@ -226,20 +226,22 @@ theorem IsBubbleLevel.eq_integral_add_sum_of_tendsto
 with `cₙ = sₙ + εₙ s'ₙ`, has `P`. Let a bubble tree of mass `m` have a root with `P` and
 eventually positive scales `εₙ`, and suppose that:
 
-* at the root, the mass `m` concentrates at `w₀`, and the neck between the rescaling and the top
-  level carries vanishing energy, as in `IsBubbleLevel.eq_integral_add_sum_of_tendsto`
-  (`hg`, `hconc`, `hloc₀`, `hneck₀`);
+* at the root, the mass `m` concentrates at `w₀` (`hg`, `hconc`, `hloc₀`), and the neck between
+  the rescaling and every level at the root whose normalisation `a` has `m ≤ a + η` carries
+  vanishing energy, as in `IsBubbleLevel.eq_integral_add_sum_of_tendsto` (`hneck₀`);
 * at every level of the data whose root has `P`: `hloc`, at every `z ∈ Z` the energy densities
   are eventually integrable and almost everywhere nonnegative on the balls of radius `κₙ r` about
   `cₙ + κₙ z`, for small `r > 0`; `hneck`, the neck between the level and every child level at
-  `z ∈ Z`, of scales `ε''ₙ` and centres `s''ₙ`, the annulus
-  `R κₙ ε''ₙ ≤ |w - (cₙ + κₙ s''ₙ)| ≤ r κₙ` of `ℂ`, carries vanishing energy for large `R` and
-  then small `r > 0`; and `hdens`, off `Z`, the energy densities of the rescaled maps
+  `z ∈ Z`, of scales `ε''ₙ`, centres `s''ₙ` and normalisation `a''` with `m' z ≤ a'' + η`, the
+  annulus `R κₙ ε''ₙ ≤ |w - (cₙ + κₙ s''ₙ)| ≤ r κₙ` of `ℂ`, carries vanishing energy for large
+  `R` and then small `r > 0`; and `hdens`, off `Z`, the energy densities of the rescaled maps
   `w ↦ uₙ(cₙ + κₙ w)` converge locally uniformly to the area density of the map `v` of the level.
 
 Then there are finitely many levels of the data, indexed by a finite type `ι`, each with a root
-that has `P`, such that `m` is the sum of the areas of their maps. The statement records only
-that each is a level of the data whose root has `P`, not its place in the tree.
+that has `P`, such that `m` is the sum of the areas of their maps. The family records
+the place of each level in the tree: the index `i₀` is a level at the root `(s, ε, w₀)`, and
+every other index `i` has a parent `j` such that `wᵢ i ∈ Zᵢ j` is a bubbling point of `j` and the
+rescaling of `i` has the composed centres and scales of `j`.
 
 At a child tree, the concentration of the mass is the field `tendsto_setIntegral_ball` of the
 parent level (`IsBubbleLevel.tendsto_setIntegral_ball_sdiff`). The hypotheses `hchild`, `hloc` and
@@ -248,7 +250,10 @@ of Tau Ceti's neck theorem
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested` is taken
 directly: `hneck₀` and `hneck` are the vanishing of the neck energy in the form that
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`
-derives from them. -/
+derives from them. Like the bound `IsSmallNeck.annulus` that theorem uses, they are asked only
+of levels whose unit disc keeps the mass up to `η`, as every level of a bubble tree does (the
+field `unit` of `IsBubbleTree.intro`): for a level that misses a bubble of the tree, the neck
+contains that bubble, and its energy does not vanish. -/
 theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
     (P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop)
     (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hP : P s ε w₀) (hε : ∀ᶠ n in atTop, 0 < ε n)
@@ -261,7 +266,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄
       ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄, IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a →
-      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      m ≤ a + η → ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
         ∫ w in {w : ℂ | R * (ε n * ε' n) ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
             ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ r * ε n},
           ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
@@ -284,7 +289,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄
         ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
       IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-        Z'' v'' q'' m'' a'' →
+        Z'' v'' q'' m'' a'' → m' z ≤ a'' + η →
       ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
         ∫ w in {w : ℂ |
             R * (ε n * ε' n * ε'' n) ≤
@@ -301,16 +306,19 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
           (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
-    ∃ (ι : Type) (_ : Fintype ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ) (wᵢ : ι → ℝ × ℝ)
-      (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ)) (vᵢ : ι → ℝ × ℝ → M)
-      (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ),
+    ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
+      (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
+      (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ),
       (∀ i, IsBubbleLevel ω Ks Kt J₀ e u (sᵢ i) (εᵢ i) (wᵢ i) (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i)
           (qᵢ i) (mᵢ' i) (aᵢ i) ∧ P (sᵢ i) (εᵢ i) (wᵢ i)) ∧
-        m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y := by
+      (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀) ∧
+      (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
+        εᵢ i = fun n ↦ εᵢ j n * εᵢ' j n) ∧
+      m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y := by
   induction h generalizing g with
-  | @intro s ε w₀ m ε' s' Z v q m' a hlevel _ _ _ ih =>
-    -- The identity at the top level.
-    have hm := hlevel.eq_integral_add_sum_of_tendsto hε hg hconc hloc₀ (hneck₀ hlevel)
+  | @intro s ε w₀ m ε' s' Z v q m' a hlevel hunit _ _ ih =>
+    -- The identity at the top level, whose unit disc keeps the mass up to `η`.
+    have hm := hlevel.eq_integral_add_sum_of_tendsto hε hg hconc hloc₀ (hneck₀ hlevel hunit.2)
       (hdens hlevel hP)
     obtain ⟨hκ, hPc⟩ := hchild hlevel hP
     -- The identity at each child tree, with the concentration given by the level.
@@ -318,17 +326,29 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       (tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos hlevel.integrable.integrableOn)
       (hlevel.tendsto_setIntegral_ball_sdiff z.prop) (hloc hlevel hP z.val z.prop)
       (fun _ _ _ _ _ _ _ hc ↦ hneck hlevel hP z.val z.prop hc)
-    choose ι _ S E W E' S' ZZ V Q M' A hlev hsum using hsub
+    choose ι _ I₀ S E W E' S' ZZ V Q M' A hlev hroot hpar hsum using hsub
     -- The levels of the tree: the top level, and those of the child trees.
-    refine ⟨Option (Σ z : Z, ι z), inferInstance, fun i ↦ i.elim s fun j ↦ S j.fst j.snd,
+    refine ⟨Option (Σ z : Z, ι z), inferInstance, none, fun i ↦ i.elim s fun j ↦ S j.fst j.snd,
       fun i ↦ i.elim ε fun j ↦ E j.fst j.snd, fun i ↦ i.elim w₀ fun j ↦ W j.fst j.snd,
       fun i ↦ i.elim ε' fun j ↦ E' j.fst j.snd, fun i ↦ i.elim s' fun j ↦ S' j.fst j.snd,
       fun i ↦ i.elim Z fun j ↦ ZZ j.fst j.snd, fun i ↦ i.elim v fun j ↦ V j.fst j.snd,
       fun i ↦ i.elim q fun j ↦ Q j.fst j.snd, fun i ↦ i.elim m' fun j ↦ M' j.fst j.snd,
-      fun i ↦ i.elim a fun j ↦ A j.fst j.snd, ?_, ?_⟩
+      fun i ↦ i.elim a fun j ↦ A j.fst j.snd, ?_, ⟨rfl, rfl, rfl⟩, ?_, ?_⟩
     · rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
       · exact ⟨hlevel, hP⟩
       · exact hlev z j
+    · -- The parent of the top level of a child tree is the top level, and the parent of another
+      -- level of a child tree is its parent in that child tree.
+      rintro (_ | ⟨z, j⟩) hj
+      · exact absurd rfl hj
+      by_cases hj₀ : j = I₀ z
+      · subst hj₀
+        obtain ⟨hs, hε, hw⟩ := hroot z
+        refine ⟨none, ?_⟩
+        simpa only [Option.elim_none, Option.elim_some, hs, hε, hw, and_true] using z.prop
+      · obtain ⟨k, hk⟩ := hpar z j hj₀
+        refine ⟨Option.some ⟨z, k⟩, ?_⟩
+        simpa only [Option.elim_some] using hk
     · rw [Fintype.sum_option, Fintype.sum_sigma, hm]
       simp only [Option.elim_none, Option.elim_some]
       rw [← Finset.sum_coe_sort Z]
@@ -337,8 +357,9 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
 attribute [local instance] Complex.finrank_real_complex_fact in
 /-- **No energy is lost on the necks of a bubble tree, with the spheres of its levels.** Under
 the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there are finitely many
-levels of the data, indexed by a finite type `ι`, each with a root that has `P`, whose spheres
-`Vᵢ` have energies `TauCeti.SmoothTwoForm.energy` summing to the mass `m` of the tree. The
+levels of the data, indexed by a finite type `ι`, each with a root that has `P` and with its
+place in the tree recorded as there, whose spheres `Vᵢ` have energies
+`TauCeti.SmoothTwoForm.energy` summing to the mass `m` of the tree. The
 sphere `Vᵢ` of a level of map `vᵢ` and limit `qᵢ` at infinity is the smooth pseudoholomorphic
 map of the Riemann sphere `OnePoint ℂ` that is `vᵢ` on the plane, read in the real coordinates
 `Complex.equivRealProdCLM`, and `qᵢ` at `∞`
@@ -359,7 +380,7 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄
       ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄, IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a →
-      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      m ≤ a + η → ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
         ∫ w in {w : ℂ | R * (ε n * ε' n) ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
             ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ r * ε n},
           ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
@@ -382,7 +403,7 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
       ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄
         ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
       IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-        Z'' v'' q'' m'' a'' →
+        Z'' v'' q'' m'' a'' → m' z ≤ a'' + η →
       ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
         ∫ w in {w : ℂ |
             R * (ε n * ε' n * ε'' n) ≤
@@ -399,11 +420,15 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
           (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
-    ∃ (ι : Type) (_ : Fintype ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ) (wᵢ : ι → ℝ × ℝ)
-      (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ)) (vᵢ : ι → ℝ × ℝ → M)
-      (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ) (Vᵢ : ι → OnePoint ℂ → M),
+    ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
+      (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
+      (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
+      (Vᵢ : ι → OnePoint ℂ → M),
       (∀ i, IsBubbleLevel ω Ks Kt J₀ e u (sᵢ i) (εᵢ i) (wᵢ i) (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i)
           (qᵢ i) (mᵢ' i) (aᵢ i) ∧ P (sᵢ i) (εᵢ i) (wᵢ i)) ∧
+      (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀) ∧
+      (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
+        εᵢ i = fun n ↦ εᵢ j n * εᵢ' j n) ∧
       (∀ i, (∀ z : ℂ, Vᵢ i z = vᵢ i (equivRealProdCLM z)) ∧ Vᵢ i ∞ = qᵢ i ∧
         ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (Vᵢ i) ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀
@@ -412,12 +437,12 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
           ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
             (finCongr ((finrank_real_of_complex ℂ).symm.trans
               Complex.finrank_real_complex))) (Vᵢ i) := by
-  obtain ⟨ι, _, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, hlev, hm⟩ :=
+  obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, hlev, hroot, hpar, hm⟩ :=
     h.exists_eq_sum_integral_of_tendsto P hP hε hg hconc hloc₀ hneck₀ hchild hloc hneck hdens
   choose Vᵢ hVv hVq hV hVh hE using fun i ↦
     (hlev i).1.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
-  refine ⟨ι, inferInstance, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, Vᵢ, hlev,
-    fun i ↦ ⟨hVv i, hVq i, hV i, hVh i⟩, ?_⟩
+  refine ⟨ι, inferInstance, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, Vᵢ, hlev, hroot,
+    hpar, fun i ↦ ⟨hVv i, hVq i, hV i, hVh i⟩, ?_⟩
   rw [hm]
   exact Finset.sum_congr rfl fun i _ ↦ (hE i).symm
 
