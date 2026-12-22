@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.ProdPair
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.ProdPair
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.RelativeHomologyCross
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.RelativeTopHomology
 
@@ -50,6 +49,9 @@ simplicial–singular comparison in inclusions of pairs.
 
 * `SymplecticGeometry.PLCell.orientationEquivSingularHomology_orientationProd_tmul`: the class of
   the product orientation of `z` and `w` is the cross product of the classes of `z` and `w`.
+* `SymplecticGeometry.PLCell.singularHomologyCrossRelPair_realizationPolyhedronPairIso`: the
+  cross product of the pairs of polyhedra, carried to the pair of `(s, t)` through the product
+  triangulation, is the cross product of the pairs of closed strata.
 
 ## References
 
@@ -75,26 +77,100 @@ open TauCeti PreAbstractSimplicialComplex OrderedSimplicialChain
 
 variable {X Y : PLCell.{u}}
 
-/-- Moving the pair of polyhedra of a stratum to the closed stratum, and then reading its subspace
-inside the closed stratum, is the same as reading the subspace of the pair of polyhedra inside
-the polyhedron of the subcomplex, and then applying the triangulation homeomorphism. -/
-private theorem ofSubsetPreimageValIso_inv_comp_realizationPolyhedronPairIso (s : X.Idx) :
-    (TopPair.ofSubsetPreimageValIso
+/-- **The cross product of pairs read through the triangulations.** For strata `s` of `X` and `t`
+of `Y`, the cross product of the pairs of polyhedra of `s` and `t`, each read in the polyhedron of
+its subcomplex, followed by the unitor of the coefficients, by
+`orderedProdLexPolyhedronPairIso`, by the inclusion of pairs and by the triangulation
+identification `(X.prod Y).realizationPolyhedronPairIso (s, t)`, is the cross product of the pairs
+of closed strata of `s` and `t`, after the triangulation identifications
+`PLCell.realizationPolyhedronPairIso` of `s` and `t` read in the closed strata, followed by the
+unitor of the coefficients and by `PLCell.prodClosedStratumPairIso`. -/
+theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t : Y.Idx) :
+    (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso
         (X := TopCat.of (AbstractSimplicialComplex.Realization X.triangulation.K))
         (AbstractSimplicialComplex.realizationPolyhedron_mono
-          ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)))).inv ≫
-      TopPair.ofSubsetMap (X := TopCat.of (AbstractSimplicialComplex.realizationPolyhedron
-          X.triangulation.K (X.subcomplex s))) (Y := TopCat.of ↥(X.stratum ⁻¹' Iic s))
-        (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)
-        (by simpa only [TopPair.range_ofInclusion_map] using
-          TopPair.mapsTo_range_map (X.realizationPolyhedronPairIso s).hom) =
-    (X.realizationPolyhedronPairIso s).hom ≫
-      (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
-        (preimage_mono (f := X.stratum) Iio_subset_Iic_self)).inv :=
-  TopPair.hom_ext_of_fst _ <| by
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetPreimageValIso_inv_fst,
-      TopPair.ofSubsetPreimageValIso_inv_fst, TopPair.ofSubsetMap_fst, Category.id_comp,
-      Category.comp_id]
+          ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)))).inv
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) ⊗ₘ
+      TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso
+        (X := TopCat.of (AbstractSimplicialComplex.Realization Y.triangulation.K))
+        (AbstractSimplicialComplex.realizationPolyhedron_mono
+          ((Y.subcomplex t).pseudomanifoldBoundary_le (k := Y.dim t)))).inv
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t)) ≫
+      TopCat.singularHomologyCrossRelPair
+        (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+          (X.subcomplex s)))
+        (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
+          (Y.subcomplex t)))
+        (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+          ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
+        (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
+          ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+        (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl ≫
+      TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
+      TopPair.singularHomologyMap (X.triangulation.K.orderedProdLexPolyhedronPairIso
+        Y.triangulation.K (PreAbstractSimplicialComplex.finite_faces _)
+        ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))
+        ((Y.subcomplex t).pseudomanifoldBoundary_le (k := Y.dim t))).hom
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ ≫
+      TopPair.singularHomologyMap (TopPair.ofInclusionInclusion _ _
+        (X.realizationPolyhedron_orderedProdLex_sup_subset_prod_pseudomanifoldBoundary Y s t)
+        subset_rfl) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ ≫
+      TopPair.singularHomologyMap ((X.prod Y).realizationPolyhedronPairIso (s, t)).hom
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ((X.prod Y).dim (s, t)) =
+    ((TopPair.singularHomologyMap (X.realizationPolyhedronPairIso s).hom
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
+          (preimage_mono (f := X.stratum) Iio_subset_Iic_self)).inv
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s)) ⊗ₘ
+      (TopPair.singularHomologyMap (Y.realizationPolyhedronPairIso t).hom
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t) ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y)
+          (preimage_mono (f := Y.stratum) Iio_subset_Iic_self)).inv
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t))) ≫
+      TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X.stratum ⁻¹' Iic s))
+        (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s))
+        (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
+        ((X.prod Y).dim (s, t)) rfl ≫
+      TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
+      TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ := by
+  have hfX : MapsTo (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)
+      (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+        ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
+      (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) := by
+    simpa only [TopPair.range_ofInclusion_map] using
+      TopPair.mapsTo_range_map (X.realizationPolyhedronPairIso s).hom
+  have hfY : MapsTo (TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom)
+      (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
+        ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
+      (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) := by
+    simpa only [TopPair.range_ofInclusion_map] using
+      TopPair.mapsTo_range_map (Y.realizationPolyhedronPairIso t).hom
+  have nat := TopCat.singularHomologyCrossRelPair_naturality
+    (X' := TopCat.of ↥(X.stratum ⁻¹' Iic s)) (Y' := TopCat.of ↥(Y.stratum ⁻¹' Iic t))
+    (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+      (X.subcomplex s)))
+    (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
+      (Y.subcomplex t)))
+    (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+      ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
+    (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
+      ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
+    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+    (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl
+    (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom) hfX
+    (TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom) hfY
+  simp only [← TopPair.singularHomologyMap_comp]
+  rw [orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom,
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ _ hfX,
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ _ hfY]
+  simp only [TopPair.singularHomologyMap_comp]
+  rw [← tensorHom_comp_tensorHom, Category.assoc, reassoc_of% nat,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  -- the coefficients `ModuleCat.of (ULift ℤ) (ULift ℤ)` are the monoidal unit by definition
+  rfl
 
 /-- **Product orientations are cross products of pairs.** For strata `s` of `X` and `t` of `Y`
 and orientations `z` of `s` and `w` of `t`, the relative singular class
@@ -173,81 +249,8 @@ theorem orientationEquivSingularHomology_orientationProd_tmul (s : X.Idx) (t : Y
   rw [← singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology
     (PreAbstractSimplicialComplex.finite_faces _) hX hY]
   rw [hπa, hπb, orientationEquivSingularHomology_apply, orientationEquivSingularHomology_apply]
-  have hmor :
-      (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso
-          (X := TopCat.of (AbstractSimplicialComplex.Realization X.triangulation.K))
-          (AbstractSimplicialComplex.realizationPolyhedron_mono hX)).inv
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) ⊗ₘ
-        TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso
-          (X := TopCat.of (AbstractSimplicialComplex.Realization Y.triangulation.K))
-          (AbstractSimplicialComplex.realizationPolyhedron_mono hY)).inv
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t)) ≫
-        TopCat.singularHomologyCrossRelPair
-          (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-            (X.subcomplex s)))
-          (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
-            (Y.subcomplex t)))
-          (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-            ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
-          (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
-            ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl ≫
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
-        TopPair.singularHomologyMap (X.triangulation.K.orderedProdLexPolyhedronPairIso
-          Y.triangulation.K (PreAbstractSimplicialComplex.finite_faces _) hX hY).hom
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ ≫
-        TopPair.singularHomologyMap (TopPair.ofInclusionInclusion _ _
-          (X.realizationPolyhedron_orderedProdLex_sup_subset_prod_pseudomanifoldBoundary Y s t)
-          subset_rfl) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ ≫
-        TopPair.singularHomologyMap ((X.prod Y).realizationPolyhedronPairIso (s, t)).hom
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ((X.prod Y).dim (s, t)) =
-      ((TopPair.singularHomologyMap (X.realizationPolyhedronPairIso s).hom
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) ≫
-          TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
-            (preimage_mono (f := X.stratum) Iio_subset_Iic_self)).inv
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s)) ⊗ₘ
-        (TopPair.singularHomologyMap (Y.realizationPolyhedronPairIso t).hom
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t) ≫
-          TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y)
-            (preimage_mono (f := Y.stratum) Iio_subset_Iic_self)).inv
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t))) ≫
-        TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X.stratum ⁻¹' Iic s))
-          (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s))
-          (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
-          ((X.prod Y).dim (s, t)) rfl ≫
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
-        TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ := by
-    have nat2 := TopCat.singularHomologyCrossRelPair_naturality
-      (X' := TopCat.of ↥(X.stratum ⁻¹' Iic s)) (Y' := TopCat.of ↥(Y.stratum ⁻¹' Iic t))
-      (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        (X.subcomplex s)))
-      (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
-        (Y.subcomplex t)))
-      (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
-      (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
-        ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-      (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl
-      (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom) (by
-        simpa only [TopPair.range_ofInclusion_map] using
-          TopPair.mapsTo_range_map (X.realizationPolyhedronPairIso s).hom)
-      (TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom) (by
-        simpa only [TopPair.range_ofInclusion_map] using
-          TopPair.mapsTo_range_map (Y.realizationPolyhedronPairIso t).hom)
-    simp only [← TopPair.singularHomologyMap_comp]
-    rw [orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom,
-      ← ofSubsetPreimageValIso_inv_comp_realizationPolyhedronPairIso,
-      ← ofSubsetPreimageValIso_inv_comp_realizationPolyhedronPairIso]
-    simp only [TopPair.singularHomologyMap_comp]
-    rw [← tensorHom_comp_tensorHom, Category.assoc, reassoc_of% nat2,
-      TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
-    -- the coefficients `ModuleCat.of (ULift ℤ) (ULift ℤ)` are the monoidal unit by definition
-    rfl
-  have hmor' := fun u v ↦ ConcreteCategory.congr_hom hmor (u ⊗ₜ v)
+  have hmor' := fun u v ↦ ConcreteCategory.congr_hom
+    (singularHomologyCrossRelPair_realizationPolyhedronPairIso (X := X) (Y := Y) s t) (u ⊗ₜ v)
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hmor'
   exact hmor' _ _
 
