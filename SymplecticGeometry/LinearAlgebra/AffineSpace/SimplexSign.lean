@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.AffineSpace.Matrix
 public import Mathlib.Analysis.Convex.Side
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import TauCeti.LinearAlgebra.AffineSpace.Matrix
+import TauCeti.LinearAlgebra.AffineSpace.Independent
 
 /-!
 # The sign comparing two ordered simplices with the same affine span
@@ -215,6 +216,152 @@ theorem simplexSign_comp_perm_right {p : ι → P} (hp : AffineIndependent k p) 
     simp [eq_comm]
   rw [hM, Matrix.det_permutation]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
+
+/-- Reordering the vertices of the first simplex by a permutation `σ` multiplies the sign by the
+sign of `σ`. -/
+theorem simplexSign_comp_perm_left {p q : ι → P} (hp : AffineIndependent k p)
+    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
+    (σ : Equiv.Perm ι) :
+    simplexSign k (p ∘ σ) q = Equiv.Perm.sign σ * simplexSign k p q := by
+  have hpσ : AffineIndependent k (p ∘ σ) := hp.comp_embedding σ.toEmbedding
+  have hr : range (p ∘ σ) = range p := σ.surjective.range_comp p
+  rw [← simplexSign_mul_simplexSign hpσ hp hq (by rw [hr]) hpq,
+    simplexSign_comm hp hpσ (by rw [hr]), simplexSign_comp_perm_right hp]
+
+/-- Reordering the vertices of the second simplex by a permutation `σ` multiplies the sign by the
+sign of `σ`. -/
+theorem simplexSign_comp_perm_right' {p q : ι → P} (hp : AffineIndependent k p)
+    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
+    (σ : Equiv.Perm ι) :
+    simplexSign k p (q ∘ σ) = simplexSign k p q * Equiv.Perm.sign σ := by
+  have hqσ : AffineIndependent k (q ∘ σ) := hq.comp_embedding σ.toEmbedding
+  have hr : range (q ∘ σ) = range q := σ.surjective.range_comp q
+  rw [← simplexSign_mul_simplexSign hp hq hqσ hpq (by rw [hr]), simplexSign_comp_perm_right hq]
+
+section Facet
+
+variable {n : ℕ}
+
+omit [LinearOrder k] [IsStrictOrderedRing k] in
+/-- Let `b` be an affine basis of `S` whose points are those of `Fin.cons a t`, and `bt` one of
+`Q` whose points are those of `t`. A point `y` of `S` that lies in `Q` has barycentric coordinate
+`0` at the vertex `a`, and its other coordinates are those with respect to `bt`. -/
+private theorem coord_of_mem_facet {S Q : AffineSubspace k P} [Nonempty S] [Nonempty Q]
+    (b : AffineBasis (Fin (n + 2)) k S) (bt : AffineBasis (Fin (n + 1)) k Q)
+    (hbt : ∀ j, (bt j : P) = b j.succ) {y : P} (hyS : y ∈ S) (hyQ : y ∈ Q) :
+    b.coord 0 ⟨y, hyS⟩ = 0 ∧ ∀ j, b.coord j.succ ⟨y, hyS⟩ = bt.coord j ⟨y, hyQ⟩ := by
+  set c := fun j => bt.coord j ⟨y, hyQ⟩
+  have hc : ∑ j, c j = 1 := bt.sum_coord_apply_eq_one _
+  set s := (Finset.univ : Finset (Fin (n + 1))).map (Fin.succEmb (n + 1))
+  set w : Fin (n + 2) → k := Fin.cons 0 c
+  have hw : s.sum w = 1 := by simp [s, w, Finset.sum_map, hc]
+  have hy : (⟨y, hyS⟩ : S) = s.affineCombination k b w := by
+    apply Subtype.ext
+    have h₁ := Finset.map_affineCombination s (⇑b) w hw S.subtype
+    have h₂ := Finset.map_affineCombination Finset.univ (⇑bt) c hc Q.subtype
+    rw [AffineBasis.affineCombination_coord_eq_self] at h₂
+    simp only [AffineSubspace.subtype_apply] at h₁ h₂
+    have e₁ : (Q.subtype ∘ bt) = (S.subtype ∘ b) ∘ Fin.succEmb (n + 1) :=
+      funext fun j => by simp [hbt]
+    have e₂ : c = w ∘ Fin.succEmb (n + 1) := funext fun j => by simp [w]
+    rw [e₁, e₂, ← Finset.affineCombination_map, ← h₁] at h₂
+    exact h₂
+  refine ⟨?_, fun j => ?_⟩
+  · rw [hy, b.coord_apply_combination_of_notMem (by simp [s]) hw]
+  · rw [hy, b.coord_apply_combination_of_mem (by simp [s]) hw]
+    simp [w, c]
+
+/-- The core of the exchange across a facet: the barycentric coordinate `r` of `b` at the vertex
+`a`, with respect to `Fin.cons a t`, is nonzero, gives the sign, and its sign gives the side of
+the affine span of `t` on which `b` lies. -/
+private theorem exists_simplexSign_cons_cons {t : Fin (n + 1) → P} {a b : P}
+    (ha : AffineIndependent k (Fin.cons a t : Fin (n + 2) → P))
+    (hb : AffineIndependent k (Fin.cons b t : Fin (n + 2) → P))
+    (hab : affineSpan k (range (Fin.cons a t : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons b t : Fin (n + 2) → P))) :
+    ∃ r : k, r ≠ 0 ∧ simplexSign k (Fin.cons a t) (Fin.cons b t) = (if 0 < r then 1 else -1) ∧
+      (0 < r → (affineSpan k (range t)).SSameSide b a) ∧
+      (r < 0 → (affineSpan k (range t)).SOppSide b a) := by
+  set S := affineSpan k (range (Fin.cons a t : Fin (n + 2) → P))
+  set Q := affineSpan k (range t)
+  obtain ⟨ht, haQ⟩ := TauCeti.affineIndependent_fin_cons.1 ha
+  have hpS : ∀ i, (Fin.cons a t : Fin (n + 2) → P) i ∈ S :=
+    fun i => subset_affineSpan k _ (mem_range_self i)
+  have hqS : ∀ i, (Fin.cons b t : Fin (n + 2) → P) i ∈ S :=
+    fun i => hab ▸ subset_affineSpan k _ (mem_range_self i)
+  have htQ : ∀ j, t j ∈ Q := fun j => subset_affineSpan k _ (mem_range_self j)
+  let B := ha.affineBasisOf S hpS rfl
+  let Bb := hb.affineBasisOf S hqS hab.symm
+  let bt := ht.affineBasisOf Q htQ rfl
+  have hbS : b ∈ S := by simpa using hqS 0
+  have hq : (fun i => (⟨(Fin.cons b t : Fin (n + 2) → P) i, hqS i⟩ : S)) =
+      Function.update B 0 ⟨b, hbS⟩ := by
+    ext i
+    refine Fin.cases ?_ (fun j => ?_) i <;> simp [B]
+  set r := B.coord 0 ⟨b, hbS⟩
+  have hdet : (B.toMatrix fun i => (⟨(Fin.cons b t : Fin (n + 2) → P) i, hqS i⟩ : S)).det = r := by
+    rw [hq, AffineBasis.det_toMatrix_update, AffineBasis.toMatrix_self, Matrix.det_one, one_mul]
+  have hr0 : r ≠ 0 := by
+    rw [← hdet]
+    exact ((Matrix.isUnit_iff_isUnit_det _).1 (B.isUnit_toMatrix Bb)).ne_zero
+  -- write `b` as `r' • (a -ᵥ t 0) +ᵥ p₀` with `p₀ ∈ Q`, and identify `r'` with `r`
+  have hbins : b ∈ affineSpan k (insert a (Q : Set P)) := by
+    have : S ≤ affineSpan k (insert a (Q : Set P)) := by
+      rw [affineSpan_insert_affineSpan]
+      exact affineSpan_mono k (by rw [Fin.range_cons])
+    exact this hbS
+  obtain ⟨r', p₀, hp₀, hbr⟩ := (AffineSubspace.mem_affineSpan_insert_iff (htQ 0) a b).1 hbins
+  have hp₀S : p₀ ∈ S :=
+    affineSpan_mono k (by rw [Fin.range_cons]; exact subset_insert _ _) hp₀
+  have hrr : r = r' := by
+    have hsub : (⟨b, hbS⟩ : S) = r' • ((B 0 : S) -ᵥ B (Fin.succ 0)) +ᵥ (⟨p₀, hp₀S⟩ : S) := by
+      apply Subtype.ext
+      simp [B, hbr]
+    have h₀ := (coord_of_mem_facet B bt (fun _ => rfl) hp₀S hp₀).1
+    have h₁ : B.coord 0 (B (Fin.succ 0)) = 0 := B.coord_apply_ne (Fin.succ_ne_zero 0).symm
+    simp only [r, hsub, AffineMap.map_vadd, AffineMap.linear_apply_vsub, B.coord_apply_eq, h₁, h₀,
+      vsub_eq_sub, vadd_eq_add, map_smul, smul_eq_mul]
+    simp
+  refine ⟨r, hr0, ?_, fun hr => ?_, fun hr => ?_⟩
+  · rw [simplexSign_eq_of_affineBasis (p := Fin.cons a t) B (fun _ => rfl) hqS, hdet]
+  · rw [hbr]
+    exact AffineSubspace.sSameSide_smul_vsub_vadd_left haQ (htQ 0) hp₀ (hrr ▸ hr)
+  · rw [hbr]
+    exact AffineSubspace.sOppSide_smul_vsub_vadd_left haQ (htQ 0) hp₀ (hrr ▸ hr)
+
+/-- **Exchange across a facet.** Two simplices `Fin.cons a t` and `Fin.cons b t` with the same
+affine span, which share the facet `t`, have sign `-1` exactly when `a` and `b` lie strictly on
+opposite sides of the affine span of `t`. -/
+theorem simplexSign_cons_cons_eq_neg_one_iff {t : Fin (n + 1) → P} {a b : P}
+    (ha : AffineIndependent k (Fin.cons a t : Fin (n + 2) → P))
+    (hb : AffineIndependent k (Fin.cons b t : Fin (n + 2) → P))
+    (hab : affineSpan k (range (Fin.cons a t : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons b t : Fin (n + 2) → P))) :
+    simplexSign k (Fin.cons a t) (Fin.cons b t) = -1 ↔ (affineSpan k (range t)).SOppSide a b := by
+  obtain ⟨r, hr0, hs, hpos, hneg⟩ := exists_simplexSign_cons_cons ha hb hab
+  rw [hs]
+  rcases hr0.lt_or_gt with hr | hr
+  · simp [hr.not_gt, (hneg hr).symm]
+  · simp only [hr, ↓reduceIte]
+    exact ⟨fun h => absurd h (by decide), fun h => absurd h.symm (hpos hr).not_sOppSide⟩
+
+/-- **Exchange across a facet.** Two simplices `Fin.cons a t` and `Fin.cons b t` with the same
+affine span, which share the facet `t`, have sign `1` exactly when `a` and `b` lie strictly on the
+same side of the affine span of `t`. -/
+theorem simplexSign_cons_cons_eq_one_iff {t : Fin (n + 1) → P} {a b : P}
+    (ha : AffineIndependent k (Fin.cons a t : Fin (n + 2) → P))
+    (hb : AffineIndependent k (Fin.cons b t : Fin (n + 2) → P))
+    (hab : affineSpan k (range (Fin.cons a t : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons b t : Fin (n + 2) → P))) :
+    simplexSign k (Fin.cons a t) (Fin.cons b t) = 1 ↔ (affineSpan k (range t)).SSameSide a b := by
+  obtain ⟨r, hr0, hs, hpos, hneg⟩ := exists_simplexSign_cons_cons ha hb hab
+  rw [hs]
+  rcases hr0.lt_or_gt with hr | hr
+  · simp only [hr.not_gt, ↓reduceIte]
+    exact ⟨fun h => absurd h (by decide), fun h => absurd h.symm (hneg hr).not_sSameSide⟩
+  · simp [hr, (hpos hr).symm]
+
+end Facet
 
 end SymplecticGeometry
 
