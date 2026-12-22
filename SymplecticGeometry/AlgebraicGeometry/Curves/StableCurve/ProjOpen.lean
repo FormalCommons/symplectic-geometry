@@ -42,12 +42,28 @@ neighbourhood of `w` to a neighbourhood of `proj h w`: apply
 `IsClosedMap.image_mem_nhds_of_isClosed` to the closed set where the coordinate takes its value
 at `w`.
 
+The same coordinate is used by `uniqueCoordLocus t`, the set of points of `Moduli (Option L)`
+at which at most one label `i : L` has the normalized coordinate of `none` with respect to
+`some (t 0)`, `some (t 1)`, `some (t 2)`. It is open, being cut out by finitely many conditions
+on continuous coordinates, and it avoids the node locus. At the point of a stable tree `C` with
+the new mark at `x`, the coordinate of a label `i` agrees with that of `none` exactly when the
+mark of `i` and `x` project to the same point of a component `v` onto which the marks of `t`
+project at distinct points. On a stable tree at most one mark does so exactly when `x` is the
+image of a point of `v` that is not a flag point, since two marks lie beyond every branch out of
+`v` (`TreeCurve.subsingleton_setOf_pointToward_eq_iff`). So the points of the fibre in the set
+are those where `TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq` applies.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.image_proj_mem_nhds`: off the node locus, `proj` sends
   neighbourhoods to neighbourhoods.
 * `SymplecticGeometry.StableCurve.isOpenMap_proj_restrict_nodeLocusCompl`: the restriction of
   `proj` to the complement of the node locus is an open map.
+* `SymplecticGeometry.StableCurve.isOpen_uniqueCoordLocus`,
+  `SymplecticGeometry.StableCurve.uniqueCoordLocus_subset_compl_nodeLocus` and
+  `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff`: the open
+  set of points at which the new mark has the coordinate of at most one mark, and its points in
+  each fibre.
 
 ## References
 
@@ -82,6 +98,22 @@ theorem eq_mk_of_crossRatios_addMark_snoc_eq {v : C.V} {z : OnePoint ℂ}
     at hy
   exact eq_mk_of_pointTowardPoint_eq hz
     ((OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 ht)).1 hy)
+
+/-- **Which marks the new mark meets, read on a component.** Let the marks of three labels `t`
+project onto a component `v` of `C` at pairwise distinct points. In the tree `C.addMark x`, the
+normalized coordinates with respect to `some (t 0)`, `some (t 1)`, `some (t 2)` of the label
+`some i` and of the new mark `none` agree exactly when the mark of `i` and the point `x` project
+onto `v` at the same point. -/
+theorem normalizedCoords_crossRatios_addMark_some_eq_none_iff (x : GluedCurve C.data) {v : C.V}
+    {t : Fin 3 ↪ L} (ht : Function.Injective fun k ↦ C.pointToward v (t k)) (i : L) :
+    normalizedCoords (C.addMark x).crossRatios (t.trans Function.Embedding.some) (some i) =
+        normalizedCoords (C.addMark x).crossRatios (t.trans Function.Embedding.some) none ↔
+      C.pointToward v i = C.pointTowardPoint v x := by
+  obtain ⟨g, hg⟩ := C.exists_pointToward_addMark x
+  have ht' : Function.Injective fun k ↦
+      (C.addMark x).pointToward (g v) ((t.trans Function.Embedding.some) k) := by
+    simpa only [Function.Embedding.trans_apply, Function.Embedding.some_apply, (hg v).2] using ht
+  rw [← pointToward_eq_pointToward_iff_normalizedCoords_eq ht', (hg v).1, (hg v).2]
 
 end TreeCurve
 
@@ -143,6 +175,101 @@ theorem isOpenMap_proj_restrict_nodeLocusCompl (h : 3 ≤ Fintype.card L) :
     IsOpenMap ((nodeLocus L)ᶜ.domRestrict (proj h)) :=
   TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ ht ↦ image_proj_mem_nhds h hw
     (inter_mem ht (isClosed_nodeLocus.isOpen_compl.mem_nhds hw))
+
+/-! ### The locus where the new mark has the coordinate of at most one mark -/
+
+variable (t : Fin 3 ↪ L)
+
+/-- **The locus where the new mark has the coordinate of at most one mark.** For three distinct
+labels `t`, the set of points `w` of `Moduli (Option L)` at which at most one label `i : L` has
+the normalized coordinate of `some i` with respect to `some (t 0)`, `some (t 1)`, `some (t 2)`
+equal to that of `none`. The coordinate of `none` is the value of `w` at the quadruple
+`some (t 0), some (t 1), some (t 2), none`, and those of `some (t 0)`, `some (t 1)`,
+`some (t 2)` are `0`, `1`, `∞`. At the point of a stable tree with a new mark, these are the
+points where the new mark lies, on a component onto which the marks of `t` project at distinct
+points, at a point that is not a flag point
+(`TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff`). -/
+def uniqueCoordLocus : Set (Moduli (Option L)) :=
+  {w | {i : L | normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+      (t.trans Function.Embedding.some) (some i) =
+    normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
+      none}.Subsingleton}
+
+theorem uniqueCoordLocus_def : uniqueCoordLocus t =
+    {w : Moduli (Option L) | {i : L | normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (t.trans Function.Embedding.some) (some i) =
+      normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
+        none}.Subsingleton} :=
+  (rfl)
+
+/-- A point lies in `uniqueCoordLocus t` exactly when at most one label has the normalized
+coordinate of `none`. -/
+theorem mem_uniqueCoordLocus_iff {w : Moduli (Option L)} :
+    w ∈ uniqueCoordLocus t ↔ {i : L | normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (t.trans Function.Embedding.some) (some i) =
+      normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
+        none}.Subsingleton :=
+  .rfl
+
+/-- **The locus where the new mark has the coordinate of at most one mark is open**: its
+complement is the finite union, over pairs of distinct labels, of the closed sets where both
+have the coordinate of the new mark. -/
+theorem isOpen_uniqueCoordLocus : IsOpen (uniqueCoordLocus t) := by
+  set N : Moduli (Option L) → Option L → OnePoint ℂ := fun w ↦
+    normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
+  have hc (k : Option L) : Continuous fun w ↦ N w k :=
+    (continuous_apply k).comp ((continuous_normalizedCoords _).comp continuous_subtypeVal)
+  have heq : (uniqueCoordLocus t)ᶜ = ⋃ i : L, ⋃ j : L, ⋃ (_ : i ≠ j),
+      {w | N w (some i) = N w none} ∩ {w | N w (some j) = N w none} := by
+    ext w
+    simp only [mem_compl_iff, mem_uniqueCoordLocus_iff, Set.Subsingleton, mem_ofPred_eq,
+      mem_iUnion, mem_inter_iff, exists_prop, N]
+    push Not
+    exact ⟨fun ⟨i, hi, j, hj, hij⟩ ↦ ⟨i, j, hij, hi, hj⟩,
+      fun ⟨i, j, hij, hi, hj⟩ ↦ ⟨i, hi, j, hj, hij⟩⟩
+  rw [← isClosed_compl_iff, heq]
+  exact isClosed_iUnion_of_finite fun i ↦ isClosed_iUnion_of_finite fun j ↦
+    isClosed_iUnion_of_finite fun _ ↦
+      (isClosed_eq (hc _) (hc _)).inter (isClosed_eq (hc _) (hc _))
+
+/-- **The points of a fibre in the locus where the new mark has the coordinate of at most one
+mark.** For a stable tree `C` and a point `x` of its glued curve, the point of `C.addMark x`
+lies in `uniqueCoordLocus t` exactly when `x` is the image of a point `z` of a component `v` that
+is not a flag point, where the marks of `t` project onto `v` at pairwise distinct points. Such a
+point is the only point of its fibre with its value at the quadruple
+`some (t 0), some (t 1), some (t 2), none` (`TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq`). -/
+theorem TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff [DecidableEq L] {C : TreeCurve L}
+    (hC : C.IsStable) (x : GluedCurve C.data) :
+    (C.addMark x).toModuli (hC.addMark x) ∈ uniqueCoordLocus t ↔
+      ∃ (v : C.V) (z : OnePoint ℂ), (Function.Injective fun k ↦ C.pointToward v (t k)) ∧
+        (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data ∧ x = Quotient.mk _ ⟨v, z⟩ := by
+  have hset {v : C.V} (hv : Function.Injective fun k ↦ C.pointToward v (t k)) :
+      {i : L | normalizedCoords (C.addMark x).crossRatios (t.trans Function.Embedding.some)
+          (some i) =
+        normalizedCoords (C.addMark x).crossRatios (t.trans Function.Embedding.some) none} =
+      {i | C.pointToward v i = C.pointTowardPoint v x} :=
+    Set.ext fun i ↦ C.normalizedCoords_crossRatios_addMark_some_eq_none_iff x hv i
+  rw [mem_uniqueCoordLocus_iff, TreeCurve.coe_toModuli]
+  refine ⟨fun hs ↦ ?_, ?_⟩
+  · obtain ⟨v, hv⟩ := C.exists_injective_pointToward t
+    rw [hset hv] at hs
+    obtain ⟨z, hz, rfl⟩ := (C.subsingleton_setOf_pointToward_eq_iff hC v x).1 hs
+    exact ⟨v, z, hv, hz, rfl⟩
+  · rintro ⟨v, z, hv, hz, rfl⟩
+    rw [hset hv]
+    exact (C.subsingleton_setOf_pointToward_eq_iff hC v _).2 ⟨z, hz, rfl⟩
+
+/-- **The locus where the new mark has the coordinate of at most one mark avoids the node
+locus.** -/
+theorem uniqueCoordLocus_subset_compl_nodeLocus : uniqueCoordLocus t ⊆ (nodeLocus L)ᶜ := by
+  classical
+  intro w hw hwn
+  have h : 3 ≤ Fintype.card L := by simpa using Fintype.card_le_of_embedding t
+  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
+  obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
+  obtain ⟨v, z, -, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
+  rw [TreeCurve.toModuli_addMark_mem_nodeLocus_iff hC, ← mem_preimage, preimage_nodeSet] at hwn
+  exact hz hwn
 
 end SymplecticGeometry.StableCurve
 

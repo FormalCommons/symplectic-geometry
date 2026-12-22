@@ -261,7 +261,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint (σ : JHSim
   -- The trees of each reading, along further subsequences of any subsequence of `ψ₀`.
   obtain ⟨η₁, hη₁, htree⟩ := exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_reading
     σ he he_inj hU hφ (hCU hp₀C) hp₀ (w := fun k ↦ w (ψ₀ k)) (fun k ↦ hw _) (fun k ↦ hhol' _)
-    (c := fun z : ℂ ↦ (z : OnePoint ℂ)) ⟨1, fun z ↦ (one_smul _ _).symm⟩ hV hvint
+    (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul hV hvint
     (fun z hz hzV ↦ (hm z hz hzV).mono fun _ h ↦ h.comp hψ₀.tendsto_atTop) hm₀
   obtain ⟨η₁', hη₁', htree'⟩ :=
     exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_reading
@@ -319,7 +319,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint (σ : J
   exact ⟨χ, hχ,
     fun z hz hzV ↦ isBubbleTreeNeck_of_isBubbleTree σ he he_inj (b := b ∘ χ)
       (w := fun k ↦ w (χ k)) (fun k ↦ hw _) (fun k ↦ hhol _) (c := fun z : ℂ ↦ (z : OnePoint ℂ))
-      ⟨1, fun z ↦ (one_smul _ _).symm⟩ hηδ (hT z hz hzV),
+      exists_forall_coe_eq_smul hηδ (hT z hz hzV),
     fun z hz hzV ↦ isBubbleTreeNeck_of_isBubbleTree σ he he_inj (b := b ∘ χ)
       (w := fun k ↦ w (χ k)) (fun k ↦ hw _) (fun k ↦ hhol _) ⟨_, invChart_symm_eq_smul⟩ hηδ
       (hT' z hz hzV)⟩
