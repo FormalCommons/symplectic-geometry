@@ -103,8 +103,7 @@ theorem hasFDerivAt_of_addL_eq_comp_negGradientFlow
       ((fderiv ℝ (B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x)).comp B.addL)) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hF
-  have hq : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
+  have hq := B.mem_maximalAtlas_one
   have hdiff := (contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq hq s
     (B.read_mem_source hxq) hsx).differentiableAt one_ne_zero
   rw [B.apply_read hxq] at hdiff
@@ -139,8 +138,7 @@ theorem addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add
         (fderiv ℝ (B.q ∘ negGradientFlow g hf u ∘ B.q.symm) (B.addL x))) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hF
-  have hq : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
+  have hq := B.mem_maximalAtlas_one
   have hyq : B.addL y ∈ B.q.target := hyx ▸ B.q.map_source hux
   have hready : B.read y = negGradientFlow g hf u (B.read x) :=
     B.read_eq_of_addL_eq_apply hux hyx
