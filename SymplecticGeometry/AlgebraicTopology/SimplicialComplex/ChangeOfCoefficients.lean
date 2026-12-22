@@ -47,6 +47,13 @@ of scalars and is built with `ModuleCat.semilinearMapAddEquiv`.
   map of a simplicial map.
 * `TauCeti.orderedSimplicialChainComplexCoeffMap_f_apply`: read on ordered chains, the chain map
   of a change of coefficients applies the ring homomorphism to each coefficient.
+* `TauCeti.orderedSimplicialChainComplexCoeffMap_id`,
+  `TauCeti.orderedSimplicialChainComplexCoeffMap_comp`: the chain map of a change of coefficients
+  is the identity for the identity ring homomorphism and is compatible with composites, through
+  Mathlib's `ModuleCat.restrictScalarsId` and `ModuleCat.restrictScalarsComp`.
+* `TauCeti.orderedSimplicialChainComplexMap_comp_orderedSimplicialChainComplexCoeffMap`: the chain
+  map of a change of coefficients commutes with Tau Ceti's chain map
+  `TauCeti.orderedSimplicialChainComplexMap` of a simplicial map.
 * `TauCeti.OrderedSimplicialChain.mapRange_cast`: a change of coefficients commutes with moving a
   chain to an equal degree.
 * `PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`: an injective change of
@@ -214,6 +221,91 @@ example (f : R →+* S) (n : ℕ) (c : OrderedSimplicialChain K R n) :
           ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom c)) =
       Finsupp.mapRange f f.map_zero c := by
   simp
+
+/-- The change of coefficients along the identity of `S` is the identity chain map, once the
+restriction of scalars along `RingHom.id S` is identified with the identity functor by
+`ModuleCat.restrictScalarsId`. -/
+theorem orderedSimplicialChainComplexCoeffMap_id :
+    orderedSimplicialChainComplexCoeffMap K (RingHom.id S) ≫
+        (NatIso.mapHomologicalComplex (ModuleCat.restrictScalarsId S) _).hom.app _ ≫
+          (Functor.mapHomologicalComplexIdIso _ _).hom.app _ =
+      𝟙 _ := by
+  ext n : 1
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    orderedSimplicialChainComplexCoeffMap_f]
+  simp only [NatIso.mapHomologicalComplex_hom_app_f, Category.assoc]
+  rw [NatTrans.naturality_assoc, Functor.id_map]
+  have h : ModuleCat.semilinearMapAddEquiv (RingHom.id S) _
+      (ModuleCat.of S (OrderedSimplicialChain K S n))
+      (Finsupp.mapRange.linearMap (RingHom.id S).toSemilinearMap) ≫
+        (ModuleCat.restrictScalarsId S).hom.app _ = 𝟙 _ := by
+    refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_semilinearMapAddEquiv_apply]
+    exact Finsupp.mapRange_id c
+  rw [reassoc_of% h]
+  simp only [Functor.id_obj, Functor.mapHomologicalComplexIdIso_hom_app_f, Category.comp_id,
+    eqToHom_trans, eqToHom_refl, HomologicalComplex.id_f]
+
+/-- The change of coefficients along a composite `g.comp f` is the change of coefficients along
+`f` followed by the restriction of scalars along `f` of the change of coefficients along `g`, once
+the restriction of scalars along `g.comp f` is identified with the composite of those along `g`
+and `f` by `ModuleCat.restrictScalarsComp`. -/
+@[reassoc]
+theorem orderedSimplicialChainComplexCoeffMap_comp {T : Type (max u v)} [Ring T] (f : R →+* S)
+    (g : S →+* T) :
+    orderedSimplicialChainComplexCoeffMap K (g.comp f) ≫
+        (Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp f g).symm _).inv.app
+          _ =
+      orderedSimplicialChainComplexCoeffMap K f ≫
+        ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map
+          (orderedSimplicialChainComplexCoeffMap K g) := by
+  ext n : 1
+  simp only [Functor.comp_obj, Functor.mapHomologicalComplex_obj_X, HomologicalComplex.comp_f,
+    orderedSimplicialChainComplexCoeffMap_f, Functor.mapHomologicalComplexCompIso_inv_app_f,
+    Iso.symm_inv, ModuleCat.restrictScalarsComp'_hom_app, Category.assoc,
+    ModuleCat.restrictScalarsComp'App_hom_naturality, Functor.mapHomologicalComplex_map_f,
+    Functor.map_comp, eqToHom_map_comp_assoc, eqToHom_refl, CategoryTheory.Functor.map_id,
+    Category.id_comp]
+  congr 1
+  simp only [← Category.assoc]
+  congr 1
+  refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    ModuleCat.restrictScalars.map_apply, ModuleCat.hom_semilinearMapAddEquiv_apply,
+    ModuleCat.hom_semilinearMapAddEquiv_apply, ModuleCat.hom_semilinearMapAddEquiv_apply,
+    ModuleCat.restrictScalarsComp'App_hom_apply]
+  -- The two sides are equal as elements of the restrictions of scalars, whose carrier is that of
+  -- the chains with coefficients in `T`.
+  exact Finsupp.mapRange_comp g g.map_zero f f.map_zero (by simp) c
+
+/-- The change of coefficients along `f` commutes with the chain maps of a simplicial map
+`φ : K → L`: the chain map of `φ` with coefficients in `R` followed by the change of coefficients
+on `L` is the change of coefficients on `K` followed by the restriction of scalars along `f` of
+the chain map of `φ` with coefficients in `S`. -/
+@[reassoc]
+theorem orderedSimplicialChainComplexMap_comp_orderedSimplicialChainComplexCoeffMap {κ : Type u}
+    [LinearOrder κ] {L : _root_.AbstractSimplicialComplex κ}
+    (φ : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex) (f : R →+* S) :
+    orderedSimplicialChainComplexMap R φ ≫ orderedSimplicialChainComplexCoeffMap L f =
+      orderedSimplicialChainComplexCoeffMap K f ≫
+        ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map
+          (orderedSimplicialChainComplexMap S φ) := by
+  ext n : 1
+  simp only [Functor.mapHomologicalComplex_obj_X, HomologicalComplex.comp_f,
+    orderedSimplicialChainComplexMap_f, orderedSimplicialChainComplexCoeffMap_f, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Functor.mapHomologicalComplex_map_f,
+    Functor.map_comp, eqToHom_map_comp_assoc, CategoryTheory.Functor.map_id]
+  congr 1
+  simp only [← Category.assoc]
+  congr 1
+  refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    ModuleCat.restrictScalars.map_apply, ModuleCat.hom_semilinearMapAddEquiv_apply,
+    ModuleCat.hom_semilinearMapAddEquiv_apply]
+  -- The two sides are equal as elements of the restriction of scalars, whose carrier is that of
+  -- the chains on `L` with coefficients in `S`.
+  exact (OrderedSimplicialChain.map_mapRange φ f n c).symm
 
 end TauCeti
 
