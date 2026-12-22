@@ -169,8 +169,7 @@ theorem smul_markTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (z : Σ 
   set ε := α.val.chart.fibreIso (γ α) (x.b α)
   have hz : (γ • x).φ α z = ε.toIso (x.φ α z) := by
     rw [smul_φ, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
-  rw [markTerm_apply, markTerm_apply, hz, α.val.isIntertwiningMap_perturbation.isIntertwining,
-    Representation.ofDistribMulAction_apply_apply, CurveChart.coe_smul_perturbationForms,
+  rw [markTerm_apply, markTerm_apply, hz, α.val.coe_perturbation_ρ,
     CurveChart.pullbackIsoDeriv_smul_unfolding_apply (w α)
       (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e).property),
     mfderiv_mapPosition_inv_fibreIso_smul_markDirection, mfderiv_smul_φ,
