@@ -94,12 +94,8 @@ theorem encard_setOf_subset_le_two {P : AffineSubspace ℝ E} (hτ : τ.Nonempty
   have : FiniteDimensional ℝ P.direction :=
     Module.finite_of_finrank_pos (by rw [hP]; exact hτ.card_pos)
   set S := {s ∈ L.faces | τ ⊆ s ∧ s.card = τ.card + 1 ∧ (s : Set E) ⊆ P}
-  have hspan : ∀ s ∈ S, affineSpan ℝ (s : Set E) = P := by
-    rintro s ⟨hs, -, hcard, hsP⟩
-    have h := (L.indep hs).affineSpan_eq_of_le_of_card_eq_finrank_add_one (sp := P)
-      (by rw [Subtype.range_coe_subtype, Finset.setOfPred_mem]; exact affineSpan_le.2 hsP)
-      (by rw [Fintype.card_coe, hcard, hP])
-    rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h
+  have hspan : ∀ s ∈ S, affineSpan ℝ (s : Set E) = P := fun s ⟨hs, _, hcard, hsP⟩ =>
+    (L.indep hs).affineSpan_eq_of_subset_of_card_eq_finrank_add_one hsP (by rw [hcard, hP])
   have hvert : ∀ s ∈ S, ∃ a ∈ s, a ∉ τ := fun s ⟨_, hτs, hcard, _⟩ =>
     Finset.exists_of_ssubset (Finset.ssubset_iff_subset_ne.2 ⟨hτs, by
       rintro rfl; omega⟩)
