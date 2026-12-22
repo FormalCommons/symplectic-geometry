@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.TangentCone.Prod
-import Mathlib.Topology.UniformSpace.HeineCantor
+import SymplecticGeometry.Topology.UniformSpace.HeineCantor
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Prod
 
@@ -30,7 +30,7 @@ The first step is the convergence itself. By the tube lemma, `U` contains a box 
 derivatives of the slices are jointly continuous, by Tau Ceti's
 `ContDiffOn.continuousOn_iteratedFDerivWithin_prod_right`, and joint continuity on a product with
 the compact set `K` gives uniform convergence on `K` along parameters converging within `S`
-(`IsCompact.mem_uniformity_of_prod`). The proof adapts that of Tau Ceti's
+(`IsCompact.tendstoUniformlyOn_nhdsWithin_of_continuousOn`). The proof adapts that of Tau Ceti's
 `ContDiffOn.tendstoUniformlyOn_iteratedFDeriv_slice`, which is the case of an open domain and of
 parameters converging in all of `Q`.
 
@@ -93,10 +93,8 @@ theorem tendstoUniformlyOn_iteratedFDeriv_slice_of_uniqueDiffOn {f : P × E → 
   have hSN : 𝓝[S ∩ N] a₀ = 𝓝[S] a₀ :=
     nhdsWithin_inter_of_mem' (mem_nhdsWithin_of_mem_nhds (hN.mem_nhds ha₀N))
   have h : TendstoUniformlyOn (fun a ↦ iteratedFDeriv 𝕜 i fun z ↦ f (a, z))
-      (iteratedFDeriv 𝕜 i fun x ↦ f (a₀, x)) l K := fun u hu ↦ by
-    obtain ⟨v, hv, hvu⟩ := hK.mem_uniformity_of_prod hΦ ⟨ha₀, ha₀N⟩ (symm_le_uniformity hu)
-    rw [hSN] at hv
-    filter_upwards [hl hv] with a ha x hx using hvu a ha x hx
+      (iteratedFDeriv 𝕜 i fun x ↦ f (a₀, x)) l K :=
+    (hK.tendstoUniformlyOn_nhdsWithin_of_continuousOn hΦ ⟨ha₀, ha₀N⟩).mono' (hSN ▸ hl) subset_rfl
   refine h.congr ?_
   -- Eventually `a ∈ S ∩ N`, and then `g a` agrees with the slice of `f` on the open set `V`.
   filter_upwards [hl (hSN ▸ self_mem_nhdsWithin), hg] with a ha hga x hx
