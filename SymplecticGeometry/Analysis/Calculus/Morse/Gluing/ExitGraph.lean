@@ -51,6 +51,15 @@ the place of that derivative.
   of exits of a family of entrance discs.
 * `SymplecticGeometry.IsBoxExitGraphs.mapsTo_closedBall`: for `T ≥ 0`, exit graphs map the ball
   of radius `r` of `Eᵤ` into the ball of radius `r` of `Eₛ`.
+* `SymplecticGeometry.IsBoxExitGraphs.mk_mem_boxExits`,
+  `SymplecticGeometry.IsBoxExitGraphs.exists_eq_of_mem_boxExits`: for `0 < τ ≤ e ^ (-T)`, the
+  points of the exit graph at `τ` are exactly the exits at the transit time `-log τ`.
+* `SymplecticGeometry.IsBoxExitGraphs.exists_flow_eq`,
+  `SymplecticGeometry.IsBoxExitGraphs.exists_flow_eq_of_mul_exp`: the flow for time `t` carries
+  the exit graph at the parameter `τ` to the one at `τ * e ^ (-t)`, forward along orbit segments
+  that stay in the box, and backward from every point of the graph; both come from
+  `SymplecticGeometry.IsBoxSemiflow.flow_mem_boxExits` and
+  `SymplecticGeometry.IsBoxSemiflow.exists_mem_boxExits_and_flow_eq`.
 * `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`: the orbit segments from a
   continuous family of entrance discs to a free exit point, as pairs of points chosen continuously
   in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`. Their
@@ -344,6 +353,85 @@ theorem IsBoxExitGraphs.mapsTo_closedBall {P : Type*} [TopologicalSpace P] {ρ�
       exact mem_image_of_mem _ hz
     have hle : τ ≤ 1 := hτ.2.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hT))
     exact (boxExits_subset (neg_nonneg.2 (Real.log_nonpos hτ.1 hle)) _ hmem).1
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- For `0 < τ ≤ e ^ (-T)` and `‖z‖ ≤ r`, the point `(h p τ z, z)` of an exit graph is an exit at
+the transit time `-log τ`. -/
+theorem IsBoxExitGraphs.mk_mem_boxExits {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ}
+    {γ : P → Eᵤ → Eₛ} {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h)
+    {p : P} (hp : p ∈ Q) {τ : ℝ} (hτ : τ ∈ Ioc 0 (Real.exp (-T))) {z : Eᵤ}
+    (hz : z ∈ closedBall 0 r) : (h p τ z, z) ∈ boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
+  rw [← hh.image_eq τ hτ p hp]
+  exact mem_image_of_mem _ hz
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- For `0 < τ ≤ e ^ (-T)`, every exit at the transit time `-log τ` is a point `(h p τ z, z)` of
+the exit graph, for some `‖z‖ ≤ r`. -/
+theorem IsBoxExitGraphs.exists_eq_of_mem_boxExits {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ}
+    {γ : P → Eᵤ → Eₛ} {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h)
+    {p : P} (hp : p ∈ Q) {τ : ℝ} (hτ : τ ∈ Ioc 0 (Real.exp (-T))) {x : Eₛ × Eᵤ}
+    (hx : x ∈ boxExits Φ r ρ₀ (-Real.log τ) (γ p)) :
+    ∃ z ∈ closedBall (0 : Eᵤ) r, x = (h p τ z, z) := by
+  rw [← hh.image_eq τ hτ p hp] at hx
+  obtain ⟨z, hz, rfl⟩ := hx
+  exact ⟨z, hz, rfl⟩
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- **Exit graphs are carried forward along the flow.** Let `h` be exit graphs of a semiflow `Φ`
+on the box `‖x‖, ‖y‖ ≤ r`, for entrance discs `γ p` over the ball of radius `ρ₀ ≤ r` with values
+in the ball of radius `r`, with `T ≥ 0`. Let `p ∈ Q`, `0 < τ ≤ e ^ (-T)`, `t ≥ 0` and `‖z‖ ≤ r`.
+If the orbit segment of `(h p τ z, z)` over `[0, t]` lies in the box, then its image under `Φ t`
+is the point `(h p τ' z', z')` of the exit graph at the parameter `τ' = τ * e ^ (-t)`, for some
+`‖z'‖ ≤ r`: transit time `-log τ` followed by time `t` is transit time `-log τ'`. -/
+theorem IsBoxExitGraphs.exists_flow_eq {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ}
+    {γ : P → Eᵤ → Eₛ} {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h)
+    (hΦ : IsBoxSemiflow Φ r) (hρ₀r : ρ₀ ≤ r)
+    (hγr : ∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 r)) (hT : 0 ≤ T) {p : P}
+    (hp : p ∈ Q) {τ : ℝ} (hτ : τ ∈ Ioc 0 (Real.exp (-T))) {t : ℝ} (ht : 0 ≤ t) {z : Eᵤ}
+    (hz : z ∈ closedBall 0 r)
+    (hseg : ∀ u ∈ Icc 0 t, Φ u (h p τ z, z) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ∃ z' ∈ closedBall (0 : Eᵤ) r, Φ t (h p τ z, z) = (h p (τ * Real.exp (-t)) z', z') := by
+  have hτ' : τ * Real.exp (-t) ∈ Ioc 0 (Real.exp (-T)) :=
+    ⟨mul_pos hτ.1 (Real.exp_pos _), (mul_le_of_le_one_right hτ.1.le
+      (Real.exp_le_one_iff.2 (neg_nonpos.2 ht))).trans hτ.2⟩
+  have hlog : -Real.log (τ * Real.exp (-t)) = t + -Real.log τ := by
+    rw [Real.log_mul hτ.1.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  have hexit := hΦ.flow_mem_boxExits
+    (fun w hw ↦ ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩)
+    (hT.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)) ht (hh.mk_mem_boxExits hp hτ hz) hseg
+  rw [← hlog] at hexit
+  exact hh.exists_eq_of_mem_boxExits hp hτ' hexit
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- **Exit graphs are carried backward along the flow.** Let `h` be exit graphs of a semiflow `Φ`
+on the box `‖x‖, ‖y‖ ≤ r`, for entrance discs `γ p` over the ball of radius `ρ₀ ≤ r` with values
+in the ball of radius `r`, with `T ≥ 0`. Let `p ∈ Q`, `τ > 0`, `s ≥ 0` with
+`τ * e ^ s ≤ e ^ (-T)`, and `‖z‖ ≤ r`. Then `(h p τ z, z)` is the image under `Φ s` of a point
+`(h p τ' z', z')` of the exit graph at the parameter `τ' = τ * e ^ s`, for some `‖z'‖ ≤ r`, whose
+orbit segment over `[0, s]` lies in the box. -/
+theorem IsBoxExitGraphs.exists_flow_eq_of_mul_exp {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ}
+    {γ : P → Eᵤ → Eₛ} {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h)
+    (hΦ : IsBoxSemiflow Φ r) (hρ₀r : ρ₀ ≤ r)
+    (hγr : ∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 r)) (hT : 0 ≤ T) {p : P}
+    (hp : p ∈ Q) {τ s : ℝ} (hτ : 0 < τ) (hs : 0 ≤ s) (hτs : τ * Real.exp s ≤ Real.exp (-T))
+    {z : Eᵤ} (hz : z ∈ closedBall 0 r) :
+    ∃ z' ∈ closedBall (0 : Eᵤ) r,
+      (∀ u ∈ Icc 0 s, Φ u (h p (τ * Real.exp s) z', z') ∈
+        closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ s (h p (τ * Real.exp s) z', z') = (h p τ z, z) := by
+  have hτle : τ ≤ τ * Real.exp s := le_mul_of_one_le_right hτ.le (Real.one_le_exp hs)
+  have hτ' : τ * Real.exp s ∈ Ioc 0 (Real.exp (-T)) := ⟨hτ.trans_le hτle, hτs⟩
+  have hlog : -Real.log τ = s + -Real.log (τ * Real.exp s) := by
+    rw [Real.log_mul hτ.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  have hmem := hh.mk_mem_boxExits hp ⟨hτ, hτle.trans hτs⟩ hz
+  rw [hlog] at hmem
+  obtain ⟨y, hy, hseg, hyx⟩ := hΦ.exists_mem_boxExits_and_flow_eq
+    (fun w hw ↦ ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩)
+    (hT.trans (Real.le_neg_log_of_le_exp_neg hτ'.1 hτs)) hs hmem
+  obtain ⟨z', hz', rfl⟩ := hh.exists_eq_of_mem_boxExits hp hτ' hy
+  exact ⟨z', hz', hseg, hyx⟩
 
 /-- **The pairs of a box with free exit, continuously in the transit time, the entrance disc and
 the exit point.** Let `Φ` satisfy the hypotheses of the continuous-time λ-lemma

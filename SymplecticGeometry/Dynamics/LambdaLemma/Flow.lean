@@ -33,6 +33,11 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
 
 ## Main results
 
+* `SymplecticGeometry.IsBoxSemiflow.flow_mem_boxExits`,
+  `SymplecticGeometry.IsBoxSemiflow.exists_mem_boxExits_and_flow_eq`: for a semiflow on the box
+  and an entrance disc in the box, an exit after time `s` whose orbit stays in the box over
+  `[0, t]` is carried by `Φ t` to an exit after time `t + s`, and every exit after time `t + s`
+  arises so.
 * `SymplecticGeometry.FlowConeEstimates`, `SymplecticGeometry.FlowBoxEstimates`: the time-`s` maps,
   `0 < s ≤ 1`, satisfy the box estimates `SymplecticGeometry.BoxEstimates` with a common slope
   bound `S`; the first asks only what keeps the unstable cone, the second also what the λ-lemma
@@ -598,6 +603,40 @@ theorem boxExits_subset {ρ₀ t : ℝ} (ht : 0 ≤ t) (g : Eᵤ → Eₛ) :
   intro x hx
   obtain ⟨w, -, hseg, rfl⟩ := mem_boxExits.1 hx
   exact hseg t ⟨ht, le_rfl⟩
+
+/-- **Exits are carried forward along the flow.** For a semiflow `Φ` on the box whose entrance
+disc `{(g w, w)}` lies in the box, an exit `x` after the transit time `s ≥ 0` whose orbit segment
+over `[0, t]`, `t ≥ 0`, lies in the box is carried by `Φ t` to an exit after the transit time
+`t + s`. -/
+theorem IsBoxSemiflow.flow_mem_boxExits (hΦ : IsBoxSemiflow Φ r) {ρ₀ s t : ℝ} {g : Eᵤ → Eₛ}
+    (hg : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hs : 0 ≤ s) (ht : 0 ≤ t) {x : Eₛ × Eᵤ} (hx : x ∈ boxExits Φ r ρ₀ s g)
+    (hseg : ∀ u ∈ Icc 0 t, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    Φ t x ∈ boxExits Φ r ρ₀ (t + s) g := by
+  obtain ⟨w, hw, hseg₀, rfl⟩ := mem_boxExits.1 hx
+  have hs₀ := hseg₀ s ⟨hs, le_rfl⟩
+  refine mem_boxExits.2 ⟨w, hw, fun u hu ↦ ?_, hΦ.map_add t ht s hs _ (hg w hw) hs₀⟩
+  rcases le_total u s with hus | hus
+  · exact hseg₀ u ⟨hu.1, hus⟩
+  · rw [← sub_add_cancel u s, hΦ.map_add _ (sub_nonneg.2 hus) s hs _ (hg w hw) hs₀]
+    exact hseg _ ⟨sub_nonneg.2 hus, by linarith [hu.2]⟩
+
+/-- **Exits come from earlier exits along the flow.** For a semiflow `Φ` on the box whose
+entrance disc `{(g w, w)}` lies in the box, every exit `x` after the transit time `t + s`, with
+`s, t ≥ 0`, is the image under `Φ t` of an exit after the transit time `s` whose orbit segment over
+`[0, t]` lies in the box. -/
+theorem IsBoxSemiflow.exists_mem_boxExits_and_flow_eq (hΦ : IsBoxSemiflow Φ r) {ρ₀ s t : ℝ}
+    {g : Eᵤ → Eₛ}
+    (hg : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hs : 0 ≤ s) (ht : 0 ≤ t) {x : Eₛ × Eᵤ} (hx : x ∈ boxExits Φ r ρ₀ (t + s) g) :
+    ∃ y ∈ boxExits Φ r ρ₀ s g,
+      (∀ u ∈ Icc 0 t, Φ u y ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧ Φ t y = x := by
+  obtain ⟨w, hw, hseg₀, rfl⟩ := mem_boxExits.1 hx
+  have hs₀ := hseg₀ s ⟨hs, by linarith⟩
+  refine ⟨Φ s (g w, w), mem_boxExits.2 ⟨w, hw, fun u hu ↦ hseg₀ u ⟨hu.1, by linarith [hu.2]⟩,
+    rfl⟩, fun u hu ↦ ?_, (hΦ.map_add t ht s hs _ (hg w hw) hs₀).symm⟩
+  rw [← hΦ.map_add u hu.1 s hs _ (hg w hw) hs₀]
+  exact hseg₀ _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
 
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of

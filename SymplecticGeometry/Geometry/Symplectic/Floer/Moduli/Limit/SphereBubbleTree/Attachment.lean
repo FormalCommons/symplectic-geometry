@@ -152,11 +152,6 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
-  -- In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   -- The neck radius `ρ`, so small that the necks eventually lie in the ball `ball 0 S`.
   obtain ⟨ρ, hρE, hρ, hρS⟩ := ((hann hmη hηδ).and (eventually_mem_nhdsWithin.and
     (eventually_nhdsGT_zero_mul_left two_pos
@@ -177,12 +172,12 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
     (.of_forall fun _ ↦ one_pos) hρ (by norm_num) (.of_forall fun k ↦ hpC (χ k))
     (.of_forall fun _ ↦ isOpen_ball) (.of_forall fun _ ↦ ball_subset_closedBall)
     (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_forall_smul_eq (hw (χ k)) g (hwu (χ k))).of_le
+      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦ by
       simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω (hhol (χ k)) g
-          (hwu (χ k)) y)
+        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
+          (hhol (χ k)) hc y)
     ?_ ?_ (fun η' hη' ↦ ?_) (fun η' hη' ↦ ?_) ?_
   · simpa only [zero_add, one_smul, one_mul, mul_one] using hAΩ
   · filter_upwards [hρE] with k hk
@@ -232,19 +227,15 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
       (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S)
       (hF.mono hCU (subset_univ _))
   refine ⟨δ₀, hδ₀, fun c hc χ z hz η δ m htree hδ ↦ ?_⟩
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   exact hatt (p := p ∘ χ) htree hδ (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
     ball_subset_closedBall (hS hz)
     (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_forall_smul_eq (hw (χ k)) g (hwu (χ k))).of_le
+      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦ by
       simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω (hhol (χ k)) g
-          (hwu (χ k)) y)
+        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
+          (hhol (χ k)) hc y)
     (IsConvergentRoot.zero_one z)
 
 /-- **Attached bubble trees at the bubbling points of spheres over the simplex.** Under the
