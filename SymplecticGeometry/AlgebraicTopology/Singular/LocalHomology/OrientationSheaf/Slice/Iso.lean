@@ -39,6 +39,18 @@ steps (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_def`). Wr
   charts (`SymplecticGeometry.IsNormalCoordinate.twistedSliceIso`);
 * the identification of `j'_* G_C` with `orientationSheaf k C I'`.
 
+At a point `y` of `C°`,
+`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads the
+stalk map in the stalks of the two orientation sheaves: a germ of the twisted pullback, read as a
+linear map `L → (orientationSheaf k T I)_y`, goes to the element of
+`(orientationSheaf k C I')_y` that the stalk isomorphism
+`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv`, with the invertible factor `L`
+cancelled, attaches to it. Its proof puts together the stalk lemmas of the steps:
+`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_pullbackOrientationSheafIso_hom`,
+`TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp`,
+`TopCat.Presheaf.stalkPushforwardIso_hom_naturality` and
+`SymplecticGeometry.IsNormalCoordinate.orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -146,6 +158,9 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
   have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  -- The point `y` of `C°` is also written `(y : C)`, `j' y` and `i° y` below, and the stalks of
+  -- the pushforward and pullback sheaves are those of their presheaves; these agree only by
+  -- unfolding, so most rewrites below are `erw`, and some steps are closed as terms.
   -- the side of `T`: the base change isomorphism on stalks, read in the stalks of
   -- `orientationSheaf k T I`
   have hT : ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
@@ -231,6 +246,7 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
           (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) y
     erw [e1]
     erw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc]
+    -- the two sides differ only in how the point `y` is written
     rfl
   -- the side of `C`: the last two steps on stalks, read in the stalks over `C°`
   have hC : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
@@ -311,6 +327,7 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
   erw [hL', ModuleCat.ihom_map_apply, ModuleCat.ihom_map_apply]
   rw [← hT']
   simp only [Category.assoc]
+  -- the two sides agree up to associativity, and up to how the point `y` is written
   erw [Category.assoc, Category.assoc, Category.assoc]
 
 

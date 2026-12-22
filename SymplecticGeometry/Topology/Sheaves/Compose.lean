@@ -53,6 +53,8 @@ of `U`, the stalks of `G ∘ F|_U` and `(G ∘ F)|_U` are both `G(F_x)`, through
   `F ⋙ ihom L` of a presheaf of modules by a module.
 * `TopCat.Sheaf.sheafPushforwardContinuousCompSheafComposeIso_hom_comp_pushforwardObjObjIso_hom`:
   the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` on sections, with its form for the inverse.
+* `TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp`:
+  the same isomorphism on stalks, read through `TopCat.Presheaf.stalkPushforward`.
 * `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`:
   the isomorphism `G ∘ F|_U ≅ (G ∘ F)|_U` on stalks, and its form for the twist by a module,
   `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ_apply`.
