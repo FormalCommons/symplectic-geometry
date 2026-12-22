@@ -425,7 +425,8 @@ theorem fiberEquiv_pullbackFormSection_apply (x : X) (v : TangentSpace IX x) :
 @[simp]
 theorem fiberEquivComp_pullbackFormSection (x : X) :
     J.fiberEquivComp f (J.pullbackFormSection G f s hs x) = s x :=
-  J.fiberEquivComp_fiberEquiv_symm_comp f (s x)
+  ContinuousLinearMap.ext fun v ↦ by
+    rw [fiberEquivComp_apply, fiberEquiv_pullbackFormSection_apply]
 
 /-- A smooth form `σ` is `pullbackFormSection` of `s` exactly when `σ`, read in `TM` through
 `fiberEquiv`, is `s`. -/
