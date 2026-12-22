@@ -241,7 +241,7 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   have htop := map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top g hMS hf hc hc'
     B'.isIdempotentElem_P hq hq' hρq hU hρq' hS' hzρ (B.unstableEquivKer z).property
     (hb₀.trans_le (min_le_right _ _)) hP₀ (T := T₀) (B'.q.left_inv hs₀).symm
-  rw [← B.transportedTangent_eq_map_prodEquivOfIsCompl_symm] at htop
+  rw [← B'.rangeProdKerEquiv_def, ← B.transportedTangent_def] at htop
   obtain ⟨C₀, hC₀⟩ := Submodule.exists_isCompl ((B.transportedTangent B' T₀ z₁).comap
     (LinearMap.inl ℝ _ _))
   obtain ⟨σ₀, hσ₀, -⟩ := Submodule.existsUnique_linearMap_mem_and_prodMk_mem htop hC₀
