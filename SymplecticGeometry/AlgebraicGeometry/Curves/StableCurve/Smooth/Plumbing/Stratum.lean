@@ -192,12 +192,9 @@ positions of the special points on it. -/
 theorem specialPoints_moveSpecialPoints (v : C.V) :
     (C.moveSpecialPoints x hx).marking.specialPoints v =
       x '' {p | (C.marking.specialPoint p).1 = v} := by
-  rw [(C.moveSpecialPoints x hx).marking.specialPoints_eq_image v]
   ext z
-  simp only [mem_image, mem_ofPred_eq]
-  refine exists_congr fun p ↦ ?_
-  rw [specialPoint_moveSpecialPoints hx p]
-  exact Iff.rfl
+  rw [(C.moveSpecialPoints x hx).marking.mem_specialPoints_iff_exists_specialPoint (v := v)]
+  exact exists_congr fun p ↦ by rw [specialPoint_moveSpecialPoints hx p]; exact Iff.rfl
 
 /-- **The Serre graph after moving the special points**: the identity of components and branches
 is an isomorphism of Serre graphs, since each flag point stays on its component. -/
