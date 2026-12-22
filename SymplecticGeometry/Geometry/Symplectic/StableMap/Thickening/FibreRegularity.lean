@@ -127,7 +127,7 @@ theorem thickened.snd_graphPoint_mem_smoothLocus (α : A) {c : thickened Jfam g 
     (γ : A) : (thickened.graphPoint A α c y).2 γ ∈ γ.val.chart.family.smoothLocus := by
   have hmem := thickened.graphPoint_mem α hy
   have hα := thickened.snd_graphPoint_self α hy
-  induction c with | h x hx => ?_
+  induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [graph_mk] at hmem
   obtain ⟨z, hz⟩ := x.mem_chartImage_iff.mp hmem
   rw [← hz] at hα ⊢
