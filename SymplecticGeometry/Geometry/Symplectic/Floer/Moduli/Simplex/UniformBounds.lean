@@ -50,9 +50,9 @@ of nonzero `z : Fin (n + 1) → ℝ`, takes its values in the simplex, and maps 
 (`SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`, in
 `SymplecticGeometry.Analysis.Convex.OrderedSimplex`).
 
-The second bound takes no hypothesis of nondegeneracy on `ω`, since a family of Floer data gives
-it (`Floer.JHSimplex.isNondegenerate`); the first keeps one, as its statement is written with the
-linear symplectic forms of a nondegenerate `ω`.
+None of the bounds takes a hypothesis of nondegeneracy on `ω`, since a family of Floer data
+gives it (`Floer.JHSimplex.isNondegenerate`); the first states its conclusion with the linear
+symplectic forms of `σ.isNondegenerate`.
 
 ## References
 
