@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.Projection
 
 import Mathlib.Topology.Algebra.Module.FiniteDimension
+import SymplecticGeometry.LinearAlgebra.Prod
 import TauCeti.Analysis.Normed.Module.KadecSnobar
 
 /-!
@@ -27,8 +28,10 @@ qualifies, with the bound `√(dim F) + ε` uniform in the subspace
 Let `V` be a subspace of `M₁ × M₂` that contains the graph `{(τ z, z)}` of a linear map
 `τ : M₂ → M₁`, and let `C` be a complement in `M₁` of `W = {x | (x, 0) ∈ V}`. Composing `τ` with
 the projection onto `C` along `W` gives a map `σ` with `σ z ∈ C` and `(σ z, z) ∈ V` for every `z`
-(`Submodule.projection_apply_mem_and_prodMk_mem`): it is the slice map of
-`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`, when `V` is transverse to `M₁ × {0}`.
+(`Submodule.projection_apply_mem_and_prodMk_mem`, in `SymplecticGeometry.LinearAlgebra.Prod`).
+Since `V` contains a graph, `V ⊔ (M₁ × {0}) = M₁ × M₂`
+(`Submodule.sup_range_inl_eq_top_of_forall_prodMk_mem`), so `σ` is the unique such map
+(`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`).
 With `C` as above, its norm is at most `(√(dim M₁) + ε) ‖τ‖`
 (`Submodule.exists_isCompl_and_norm_le_sqrt_finrank_add_mul`).
 
@@ -43,26 +46,6 @@ public section
 open Module
 
 namespace Submodule
-
-section Algebraic
-
-variable {R M₁ M₂ : Type*} [Ring R] [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂]
-  [Module R M₂]
-
-/-- Let `V` be a submodule of `M₁ × M₂` that contains the graph `{(τ z, z)}` of a linear map
-`τ : M₂ → M₁`, and let `C` be a complement in `M₁` of `W = {x | (x, 0) ∈ V}`. Then the projection
-`σ z` of `τ z` onto `C` along `W` satisfies `σ z ∈ C` and `(σ z, z) ∈ V`. -/
-theorem projection_apply_mem_and_prodMk_mem {V : Submodule R (M₁ × M₂)} {C : Submodule R M₁}
-    (hC : IsCompl (V.comap (LinearMap.inl R M₁ M₂)) C) {τ : M₂ →ₗ[R] M₁}
-    (hτ : ∀ z, (τ z, z) ∈ V) (z : M₂) :
-    C.projection _ hC.symm (τ z) ∈ C ∧ (C.projection _ hC.symm (τ z), z) ∈ V := by
-  refine ⟨projection_apply_mem _ _, ?_⟩
-  have hW : LinearMap.inl R M₁ M₂ (τ z - C.projection _ hC.symm (τ z)) ∈ V :=
-    sub_projection_mem hC.symm (τ z)
-  convert V.sub_mem (hτ z) hW using 1
-  simp
-
-end Algebraic
 
 variable {𝕜 X F M₁ M₂ : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
@@ -101,8 +84,9 @@ theorem exists_isCompl_norm_projection_apply_le_sqrt_finrank_add (W : Submodule 
 contains the graph `{(τ z, z)}` of a continuous linear map `τ : M₂ → M₁`, and let `ε > 0`. Then
 `W = {x | (x, 0) ∈ V}` has a complement `C` in `M₁` and there is a continuous linear map
 `σ : M₂ → M₁` with `σ z ∈ C` and `(σ z, z) ∈ V` for every `z`, and `‖σ‖ ≤ (√(dim M₁) + ε) ‖τ‖`.
-When `V ⊔ (M₁ × {0}) = M₁ × M₂`, this `σ` is the unique such map
-(`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`). -/
+Since `V` contains a graph, `V ⊔ (M₁ × {0}) = M₁ × M₂`
+(`Submodule.sup_range_inl_eq_top_of_forall_prodMk_mem`), so for this `C` the map `σ` is the
+unique such map (`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`). -/
 theorem exists_isCompl_and_norm_le_sqrt_finrank_add_mul (V : Submodule 𝕜 (M₁ × M₂))
     (τ : M₂ →L[𝕜] M₁) (hτ : ∀ z, (τ z, z) ∈ V) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : Submodule 𝕜 M₁, IsCompl (V.comap (LinearMap.inl 𝕜 M₁ M₂)) C ∧
