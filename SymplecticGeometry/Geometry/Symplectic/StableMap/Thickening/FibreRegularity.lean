@@ -14,20 +14,15 @@ import SymplecticGeometry.Topology.UniformSpace.HeineCantor
 
 For a datum `α` of a nonempty finite set `A` of thickening data, a point `c` of the thickened space
 of `A` and a point `y` of the smooth locus of the family of the chart of `α` over
-`thickened.chartBase A α c`, the image of `c` in the charts has exactly one point whose
-`α`-coordinate is the image of `y` in the total space. This file names that point and studies how
-it moves with `c`, as a step of the `C¹` regularity along the chart in the proof of
-[Pardon2016], Theorem 9.2.10, which the library proves through fibre charts in place of the
-route of [Pardon2016], Proposition B.11.5.
+`thickened.chartBase A α c`, the image of `c` in the charts has exactly one point,
+`thickened.graphPoint A α c y` of `Thickening/ChartRead.lean`, whose `α`-coordinate is the image
+of `y` in the total space. This file studies how that point moves with `c` along a fibre chart,
+as a step of the `C¹` regularity along the chart in the proof of [Pardon2016], Theorem 9.2.10,
+which the library proves through fibre charts in place of the route of [Pardon2016],
+Proposition B.11.5.
 
-* `SymplecticGeometry.StableMap.thickened.graphPoint A α c y`: that point of
-  `M × ((γ : A) → γ.val.chart.X)`. Its first coordinate is `thickened.chartRead A α c y`
-  (`thickened.fst_graphPoint`), its `α`-coordinate is the image of `y`
-  (`thickened.snd_graphPoint_self`), and it is the only point of the image in the charts with that
-  `α`-coordinate (`thickened.graphPoint_eq_of_mem`, from
-  `thickened.eq_of_mem_graph_of_snd_eq`). For a representative `x`, it is computed from a point of
-  the normalization by `thickened.graphPoint_mk`. Over the base, no `γ`-coordinate is a node
-  (`thickened.snd_graphPoint_mem_smoothLocus`, from
+* `SymplecticGeometry.StableMap.thickened.snd_graphPoint_mem_smoothLocus`: over the base, no
+  `γ`-coordinate of `graphPoint A α c y` is a node (from
   `ThickenedMap.chartPoint_mem_smoothLocus_iff`).
 * `SymplecticGeometry.StableMap.thickened.graphCoord A α σ c w`: the graph coordinates `W_c w`
   along a fibre chart `σ : B × ℂ → Y` of the family of `α`, such as
@@ -38,14 +33,8 @@ route of [Pardon2016], Proposition B.11.5.
   fibre chart of that family reads them in `ℂ`. Where `σ (b, w)` lies over `b`, the
   `α`-coordinate is that point itself, which `σ` reads as `w` (`thickened.snd_graphCoord_self`).
 
-For the topology of the thickened space:
+For the topology of the thickened space, from `thickened.continuousAt_graphPoint`:
 
-* `SymplecticGeometry.StableMap.thickened.eventually_inter_subset`: the Vietoris argument of
-  `thickened.eventually_preimage_subset`, for any closed set of `M × ((γ : A) → γ.val.chart.X)` in
-  place of a closed set of `M`, so that it controls the `γ`-coordinates too.
-* `SymplecticGeometry.StableMap.thickened.continuousAt_graphPoint`: `graphPoint` is continuous
-  along continuous choices in the fibres, which upgrades `thickened.continuousAt_chartRead` from
-  the first coordinate to all of them.
 * `SymplecticGeometry.StableMap.thickened.continuousAt_graphCoord`: `(c, w) ↦ W_c w` is jointly
   continuous where `chartBase A α c` and `w` lie in the box of `σ`.
 * `SymplecticGeometry.StableMap.thickened.eventually_forall_graphCoord_mem` and
@@ -79,94 +68,6 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   [IsManifold I ∞ M] {g n : ℕ} {P : Type}
   {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
-
-/-- **The image in the charts is a graph over each chart**: two points of the image of `c` in the
-charts with the same `α`-coordinate are equal. For a representative `x`, they are the points of
-two points of the normalization with the same image in the glued curve
-(`ThickenedMap.chartPoint_eq_chartPoint_iff`), which have the same image under `x.u` and the
-same points in the charts of all data. -/
-theorem thickened.eq_of_mem_graph_of_snd_eq (α : A) {c : thickened Jfam g n β A}
-    {q q' : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ (graph Jfam β A c).2.1)
-    (hq' : q' ∈ (graph Jfam β A c).2.1) (h : q.2 α = q'.2 α) : q = q' := by
-  induction c with | h x hx => ?_
-  rw [graph_mk] at hq hq'
-  obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
-  obtain ⟨w', rfl⟩ := x.mem_chartImage_iff.mp hq'
-  have hww' := (x.chartPoint_eq_chartPoint_iff α).mp h
-  refine Prod.ext ?_ (funext fun γ ↦ (x.chartPoint_eq_chartPoint_iff γ).mpr hww')
-  dsimp only
-  rw [← TauCeti.NodalGluing.GluedCurve.lift_mk x.curve.data x.u x.apply_fstPoint, hww',
-    TauCeti.NodalGluing.GluedCurve.lift_mk]
-
-variable (A) in
-/-- **The point of the image in the charts over a point of the chart** of a datum `α` of `A`: at
-a point `y` of the smooth locus of the family of the chart of `α`, a point of the image of `c` in
-the charts whose `α`-coordinate is the image of `y` in the total space. Over
-`thickened.chartBase A α c` there is exactly one such point (`thickened.graphPoint_mem`,
-`thickened.snd_graphPoint_self`, `thickened.graphPoint_eq_of_mem`); elsewhere the value is a
-point fixed once for all. Its first coordinate is `thickened.chartRead A α c y`. -/
-def thickened.graphPoint (α : A) (c : thickened Jfam g n β A) (y : α.val.chart.Y) :
-    M × ((γ : A) → γ.val.chart.X) :=
-  @Classical.epsilon _ c.nonempty_prod_pi fun q ↦
-    q ∈ (graph Jfam β A c).2.1 ∧ q.2 α = α.val.chart.family.incl y
-
-theorem thickened.graphPoint_def (α : A) (c : thickened Jfam g n β A) (y : α.val.chart.Y) :
-    thickened.graphPoint A α c y =
-      @Classical.epsilon _ c.nonempty_prod_pi fun q ↦
-        q ∈ (graph Jfam β A c).2.1 ∧ q.2 α = α.val.chart.family.incl y :=
-  (rfl)
-
-/-- The first coordinate of the point over `y` of the image in the charts is the map read in the
-chart. -/
-@[simp]
-theorem thickened.fst_graphPoint (α : A) (c : thickened Jfam g n β A) (y : α.val.chart.Y) :
-    (thickened.graphPoint A α c y).1 = thickened.chartRead A α c y := by
-  rw [graphPoint_def, chartRead_def]
-
-/-- The point over `y` lies in the image in the charts and has `α`-coordinate the image of `y`,
-as soon as some point of the image in the charts does. -/
-theorem thickened.graphPoint_spec (α : A) {c : thickened Jfam g n β A}
-    {y : α.val.chart.Y}
-    (hex : ∃ q ∈ (graph Jfam β A c).2.1, q.2 α = α.val.chart.family.incl y) :
-    thickened.graphPoint A α c y ∈ (graph Jfam β A c).2.1 ∧
-      (thickened.graphPoint A α c y).2 α = α.val.chart.family.incl y := by
-  obtain ⟨q, hq, h⟩ := hex
-  rw [graphPoint_def]
-  exact Classical.epsilon_spec (p := fun q ↦
-    q ∈ (graph Jfam β A c).2.1 ∧ q.2 α = α.val.chart.family.incl y) ⟨q, hq, h⟩
-
-/-- **The point over `y` is the point of the image in the charts with that `α`-coordinate**: if
-a point `q` of the image of `c` in the charts has `α`-coordinate the image of `y` in the total
-space, then `thickened.graphPoint A α c y = q`. -/
-theorem thickened.graphPoint_eq_of_mem (α : A) {c : thickened Jfam g n β A}
-    {y : α.val.chart.Y} {q : M × ((γ : A) → γ.val.chart.X)}
-    (hq : q ∈ (graph Jfam β A c).2.1) (h : q.2 α = α.val.chart.family.incl y) :
-    thickened.graphPoint A α c y = q :=
-  have hp := thickened.graphPoint_spec α ⟨q, hq, h⟩
-  thickened.eq_of_mem_graph_of_snd_eq α hp.1 hq (hp.2.trans h.symm)
-
-/-- **The point over `y` is that of a representative**: for a thickened map `x`, if `x` assigns to
-a point `z` of the normalization the image of `y` in the chart of `α`, then the point over `y` of
-the image in the charts of the class of `x` is `(x.u z, fun γ ↦ x.chartPoint γ z)`. -/
-theorem thickened.graphPoint_mk (α : A) (x : ThickenedMap Jfam β A)
-    (hx : Finite (CategoryTheory.Aut x)) {y : α.val.chart.Y} {z : Σ i, x.curve.X i}
-    (h : x.chartPoint α z = α.val.chart.family.incl y) :
-    thickened.graphPoint A α (thickened.mk x hx) y = (x.u z, fun γ ↦ x.chartPoint γ z) :=
-  thickened.graphPoint_eq_of_mem α (graph_mk x hx ▸ x.mk_mem_chartImage z) h
-
-/-- The point over a point `y` of the fibre over `thickened.chartBase A α c` lies in the image of
-`c` in the charts. -/
-theorem thickened.graphPoint_mem (α : A) {c : thickened Jfam g n β A} {y : α.val.chart.Y}
-    (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = thickened.chartBase A α c) :
-    thickened.graphPoint A α c y ∈ (graph Jfam β A c).2.1 :=
-  (thickened.graphPoint_spec α (thickened.exists_mem_graph_of_proj_eq α c hy)).1
-
-/-- The `α`-coordinate of the point over a point `y` of the fibre over
-`thickened.chartBase A α c` is the image of `y` in the total space. -/
-theorem thickened.snd_graphPoint_self (α : A) {c : thickened Jfam g n β A} {y : α.val.chart.Y}
-    (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = thickened.chartBase A α c) :
-    (thickened.graphPoint A α c y).2 α = α.val.chart.family.incl y :=
-  (thickened.graphPoint_spec α (thickened.exists_mem_graph_of_proj_eq α c hy)).2
 
 /-- **No coordinate of the point over `y` is a node**: for `y` in the fibre over
 `thickened.chartBase A α c`, the `γ`-coordinate of the point over `y` lies in the smooth locus of
@@ -252,68 +153,6 @@ section Continuity
 /-! ### Continuity and uniform convergence -/
 
 variable [TopologicalSpace P]
-
-/-- **The image in the charts inside a closed set stays over an open set nearby.** Let `S` be a
-closed subset of `M × ((γ : A) → γ.val.chart.X)` and `W` an open subset of the total space of the
-chart of `α`. If every point of the image of `c₀` in the charts that lies in `S` has its
-`α`-coordinate in `W`, then the same holds for the image of every `c` in a neighbourhood of
-`c₀`. -/
-theorem thickened.eventually_inter_subset (α : A) {c₀ : thickened Jfam g n β A}
-    {S : Set (M × ((γ : A) → γ.val.chart.X))} (hS : IsClosed S) {W : Set α.val.chart.X}
-    (hW : IsOpen W)
-    (h : ((graph Jfam β A c₀).2.1 : Set (M × ((γ : A) → γ.val.chart.X))) ∩ S ⊆
-      (fun q ↦ q.2 α) ⁻¹' W) :
-    ∀ᶠ c in 𝓝 c₀, ((graph Jfam β A c).2.1 : Set (M × ((γ : A) → γ.val.chart.X))) ∩ S ⊆
-      (fun q ↦ q.2 α) ⁻¹' W := by
-  have hU : IsOpen (S ∩ (fun q : M × ((γ : A) → γ.val.chart.X) ↦ q.2 α) ⁻¹' Wᶜ)ᶜ :=
-    (hS.inter (hW.isClosed_compl.preimage
-      ((continuous_apply α).comp continuous_snd))).isOpen_compl
-  have hsub {K : Set (M × ((γ : A) → γ.val.chart.X))} :
-      K ⊆ (S ∩ (fun q : M × ((γ : A) → γ.val.chart.X) ↦ q.2 α) ⁻¹' Wᶜ)ᶜ ↔
-        K ∩ S ⊆ (fun q ↦ q.2 α) ⁻¹' W := by
-    simp only [Set.subset_def, Set.mem_compl_iff, Set.mem_inter_iff, Set.mem_preimage, not_and,
-      not_not, and_imp]
-  filter_upwards [(continuous_fst_snd_graph
-      (Finset.ne_empty_of_mem α.property)).continuousAt.preimage_mem_nhds
-    ((TopologicalSpace.Compacts.isOpen_subsets_of_isOpen hU).mem_nhds (hsub.mpr h))] with c hc
-  exact hsub.mp hc
-
-/-- **The point over `y` is continuous along continuous choices in the fibres.** Let `h` be a map
-to the thickened space of `A` and `y` a map to the smooth locus of the family of the chart of
-`α`, both continuous at `t₀`, with `y t` over `thickened.chartBase A α (h t)` for `t` near `t₀`.
-Then `t ↦ thickened.graphPoint A α (h t) (y t)` is continuous at `t₀`. -/
-theorem thickened.continuousAt_graphPoint (α : A) {T : Type*} [TopologicalSpace T]
-    {h : T → thickened Jfam g n β A} {y : T → α.val.chart.Y} {t₀ : T}
-    (hh : ContinuousAt h t₀) (hy : ContinuousAt y t₀)
-    (hb : ∀ᶠ t in 𝓝 t₀, α.val.chart.family.proj (α.val.chart.family.incl (y t)) =
-      thickened.chartBase A α (h t)) :
-    ContinuousAt (fun t ↦ thickened.graphPoint A α (h t) (y t)) t₀ := by
-  -- The points of the image of `h t₀` in the charts off `O` have their `α`-coordinates in a
-  -- compact set `K`, which misses the image of `y t₀` since the image in the charts is a graph
-  -- over the chart of `α` (`thickened.graphPoint_eq_of_mem`).
-  refine (nhds_basis_opens _).tendsto_right_iff.mpr fun O ⟨hmem, hO⟩ ↦ ?_
-  let K := (fun q : M × ((γ : A) → γ.val.chart.X) ↦ q.2 α) ''
-    (((graph Jfam β A (h t₀)).2.1 : Set (M × ((γ : A) → γ.val.chart.X))) ∩ Oᶜ)
-  have hK : IsCompact K :=
-    ((graph Jfam β A (h t₀)).2.1.isCompact.inter_right hO.isClosed_compl).image
-      ((continuous_apply α).comp continuous_snd)
-  have hp₀ : α.val.chart.family.incl (y t₀) ∉ K := by
-    rintro ⟨q, ⟨hq, hqO⟩, hqy⟩
-    exact hqO (thickened.graphPoint_eq_of_mem α hq hqy ▸ hmem)
-  obtain ⟨W, W', hW, hW', hKW, hpW', hWW'⟩ :=
-    SeparatedNhds.of_isCompact_isCompact hK isCompact_singleton
-      (Set.disjoint_singleton_right.mpr hp₀)
-  have hincl : ContinuousAt (fun t ↦ α.val.chart.family.incl (y t)) t₀ :=
-    α.val.chart.family.isOpenEmbedding_incl.continuous.continuousAt.comp hy
-  -- Near `t₀`, the points of the image of `h t` off `O` stay over `W`, while the image of `y t`
-  -- stays in `W'`, and some point of the image of `h t` lies over it.
-  filter_upwards [hh.eventually (thickened.eventually_inter_subset α hO.isClosed_compl hW
-      fun q hq ↦ hKW ⟨q, hq, rfl⟩),
-    hincl.preimage_mem_nhds (hW'.mem_nhds (hpW' rfl)), hb] with t ht htW' htb
-  obtain ⟨q, hq, hqy⟩ := thickened.exists_mem_graph_of_proj_eq α (h t) htb
-  rw [thickened.graphPoint_eq_of_mem α hq hqy]
-  by_contra hqO
-  exact Set.disjoint_left.mp hWW' (ht ⟨hq, hqO⟩) (show q.2 α ∈ W' from hqy ▸ htW')
 
 /-- **The graph coordinates are jointly continuous.** Let `σ : B × ℂ → Y` be continuous on a box
 `V ×ˢ D` of open sets and lie over the base there, as a fibre chart of

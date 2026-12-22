@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Closed
@@ -100,19 +101,8 @@ data that depend on a parameter. Tau Ceti's theorem asks the structures to be ta
 neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
 theorem IsNondegenerate.exists_pos_forall_tendsto_setIntegral_annulus_of_tendsto_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B) :
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
       ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃w₀ : ι → ℂ⦄ ⦃a b : ι → ℝ⦄, (∀ᶠ i in l, p i ∈ C) →
       (∀ᶠ i in l, 0 < a i) → (∀ᶠ i in l, a i ≤ b i) →
@@ -131,8 +121,9 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_setIntegral_annulus_of_tendsto
       Tendsto b l (𝓝 0) →
       Tendsto (fun i ↦ ∫ w in {w : ℂ | a i ≤ ‖w - w₀ i‖ ∧ ‖w - w₀ i‖ ≤ b i},
         ω.floerEnergyDensity (Ks (p i)) (Kt (p i)) (u i) (equivRealProdCLM w)) l (𝓝 0) := by
+  have hJt := hF.tames
   obtain ⟨δ, hδ, C', hC'⟩ := hω.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_parametric
-    he he_inj hW hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt
+    he he_inj hC hD hF
   refine ⟨δ, hδ, fun ι l p u Ω w₀ a b hp ha hab hΩ hΩD hu hfl hAΩ hE hEa hEb hb ↦ ?_⟩
   have hb2 : Tendsto (fun i ↦ b i ^ 2) l (𝓝 0) := by simpa using hb.pow 2
   have hsum := ((hEa.add hEb).add hb2).const_mul C'
@@ -159,19 +150,8 @@ data that depend on a parameter. Tau Ceti's theorem asks the structures to be ta
 neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
 theorem IsNondegenerate.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B) :
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
       ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃w₀ : ι → ℂ⦄ ⦃a b : ι → ℝ⦄, (∀ᶠ i in l, p i ∈ C) →
       (∀ᶠ i in l, 0 < a i) → (∀ᶠ i in l, a i ≤ b i) →
@@ -192,11 +172,10 @@ theorem IsNondegenerate.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_
         ∀ w₂ ∈ {w : ℂ | 2 * a i ≤ ‖w - w₀ i‖ ∧ ‖w - w₀ i‖ ≤ 3 * b i / 4},
           dist (e (u i (equivRealProdCLM w₁))) (e (u i (equivRealProdCLM w₂))) < ε := by
   obtain ⟨δ, hδ, hneck⟩ :=
-    hω.exists_pos_forall_tendsto_setIntegral_annulus_of_tendsto_parametric he he_inj hW hC hD
-      hCDW hJ hXs hXt hJt hc hJc hBs hBt
+    hω.exists_pos_forall_tendsto_setIntegral_annulus_of_tendsto_parametric he he_inj hC hD hF
   refine ⟨δ, hδ, fun ι l p u Ω w₀ a b hp ha hab hΩ hΩD hu hfl hAΩ hE hEa hEb hb ε hε ↦ ?_⟩
   obtain ⟨δ', hδ', hsmall⟩ := hω.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric he he_inj
-    hW hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hε
+    hC hD hF hε
   have hb2 : Tendsto (fun i ↦ (b i / 2) ^ 2) l (𝓝 0) := by simpa using (hb.div_const 2).pow 2
   -- The neck `a i ≤ |w - w₀ i| ≤ b i` is the annulus `4 a i / 4 ≤ |w - w₀ i| ≤ 2 (b i / 2)`.
   filter_upwards [hp, ha, hΩ, hΩD, hu, hfl, hAΩ,
@@ -233,19 +212,8 @@ for data that depend on a parameter. Tau Ceti's theorem asks the structures to b
 open neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
 theorem exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B) :
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
       ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃s c' : ι → ℂ⦄ ⦃ε κ : ι → ℝ⦄ ⦃ρ : ℝ⦄ ⦃z₀ : ℂ⦄ ⦃f : ℂ → M⦄ ⦃x : M⦄,
       Tendsto (fun n ↦ ε n / κ n) l (𝓝[>] 0) → (∀ᶠ n in l, 0 < κ n) → 0 < ρ →
@@ -272,12 +240,12 @@ theorem exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_
           dist (e (u n (equivRealProdCLM w))) (e x) < ε' := by
   obtain ⟨δ, hδ, hneck⟩ :=
     hω.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested_parametric he he_inj
-      hW hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt
+      hC hD hF
   refine ⟨δ, hδ, fun ι l p u Ω s c' ε κ ρ z₀ f x hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout hs hf
     hx ↦ forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested
       (MDifferentiable.continuous he) hεκ hκ hs hf hx fun ε' hε' ↦ ?_⟩
   obtain ⟨δ₁, hδ₁, hsmall⟩ := hω.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric he he_inj
-    hW hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hε'
+    hC hD hF hε'
   filter_upwards [hneck hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout δ₁ hδ₁,
     eventually_ge_atTop 1] with R hR hR1
   filter_upwards [hR, Ioo_mem_nhdsGT hρ, eventually_eventually_mul_sq_lt_of_annulus_subset
@@ -311,19 +279,8 @@ data that depend on a parameter. Tau Ceti's theorem asks the structures to be ta
 neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
 theorem exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B) :
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ [l.NeBot] ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
       ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃s c' : ι → ℂ⦄ ⦃ε κ : ι → ℝ⦄ ⦃ρ : ℝ⦄ ⦃z₀ : ℂ⦄ ⦃f : ℂ → M⦄ ⦃x : M⦄
       ⦃g : ℂ → M⦄ ⦃y : M⦄,
@@ -351,7 +308,7 @@ theorem exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric
       Tendsto g (cocompact ℂ) (𝓝 y) → x = y := by
   obtain ⟨δ, hδ, hneck⟩ :=
     hω.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested_parametric
-      he he_inj hW hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt
+      he he_inj hC hD hF
   exact ⟨δ, hδ, fun ι l _ p u Ω s c' ε κ ρ z₀ f x g y hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout
     hs hf hx hg hy ↦ eq_of_forall_eventually_dist_lt_annulus_nested
       (MDifferentiable.continuous he) he_inj hεκ hκ

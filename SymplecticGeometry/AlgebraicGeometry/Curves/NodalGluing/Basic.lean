@@ -34,6 +34,8 @@ to a marking of its target (`TauCeti.NodalGluing.Marking.map`), compatibly with 
 `L ⊕ Fin s` with the same marks of the labels in `L` are both relabellings of one marking labelled
 by `L ⊕ Fin k`, along embeddings `Fin r ↪ Fin k` and `Fin s ↪ Fin k` whose ranges cover `Fin k`
 (`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`).
+A relabelling is the marking whose marks are those it picks out
+(`TauCeti.NodalGluing.Marking.reindex_eq_iff`).
 A point of a component that is neither a flag point nor a mark carries a new mark labelled `none`
 (`TauCeti.NodalGluing.Marking.optionElim`), which adds it to the special points of its component
 (`TauCeti.NodalGluing.Marking.specialPoints_optionElim`) and which relabelling along
@@ -165,6 +167,12 @@ theorem reindex_refl (m : Marking d L) : m.reindex (Function.Embedding.refl L) =
 theorem reindex_reindex {L' L'' : Type*} (m : Marking d L) (e : L' ↪ L) (e' : L'' ↪ L') :
     (m.reindex e).reindex e' = m.reindex (e'.trans e) :=
   ext fun l ↦ by simp only [point_reindex, Function.Embedding.trans_apply]
+
+/-- A relabelling of `m` along `e` is the marking `m'` exactly when the mark of `e l` of `m` is
+the mark of `l` of `m'` for every label `l`. -/
+theorem reindex_eq_iff {L' : Type*} {m : Marking d L} {e : L' ↪ L} {m' : Marking d L'} :
+    m.reindex e = m' ↔ ∀ l, m.point (e l) = m'.point l :=
+  ⟨fun h l ↦ by rw [← h, point_reindex], fun h ↦ ext fun l ↦ by rw [point_reindex, h]⟩
 
 section Map
 
