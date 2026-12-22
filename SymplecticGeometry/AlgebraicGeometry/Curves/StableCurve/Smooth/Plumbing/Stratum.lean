@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 
