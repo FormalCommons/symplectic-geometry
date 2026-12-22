@@ -34,7 +34,8 @@ route of [Pardon2016], Proposition B.11.5.
   `(c₀, ψ z₀)` the graph coordinates in charts are smooth
   (`thickened.exists_isOpen_eventually_forall_graphCoordInCharts`, with the charts of
   `thickened.exists_fibreCharts_graphCoordInCharts`), and the graph coordinates are jointly
-  continuous (`thickened.continuousAt_graphCoord`), so `f (c, ·)` stays in the chart of `M`.
+  continuous (`thickened.continuousAt_graphCoord_of_mem_source`), so `f (c, ·)` stays in the
+  chart of `M`.
 * `SymplecticGeometry.StableMap.thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk`:
   the same for the lift `α.val.chart.normalizationLift (x₀.b α) ∘ x₀.φ α` on the normalization of
   a representative `x₀` of `c₀`, on an open set `Z` off the flag points that it maps into the
@@ -114,35 +115,31 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
   obtain ⟨U, hU, hwU, hev, -⟩ :=
     thickened.exists_isOpen_eventually_forall_graphCoordInCharts hA hτ hR hz₀ hγ hb hu
   set ψ : C → ℂ := fun z ↦ ((τ α).symm (lift z)).2
-  -- A box in the source of `τ α`, on which the graph coordinates are jointly continuous.
-  obtain ⟨V, D, hV, hD, hbV, hwD, hVD⟩ := isOpen_prod_iff.mp (τ α).open_source _ _ hz₀
-  have hσc : ContinuousOn (τ α) (V ×ˢ D) := (τ α).contMDiffOn.continuousOn.mono hVD
-  have hσV : ∀ q ∈ V ×ˢ D,
-      α.val.chart.family.proj (α.val.chart.family.incl (τ α q)) = q.1 :=
-    fun q hq ↦ hσ q (hVD hq)
-  have hW : ∀ {c : thickened Jfam g n β A} {z : C}, thickened.chartBase A α c ∈ V → ψ z ∈ D →
+  -- The graph coordinates are jointly continuous over the source of `τ α`.
+  have hW : ∀ {c : thickened Jfam g n β A} {z : C},
+      (thickened.chartBase A α c, ψ z) ∈ (τ α).source →
       ContinuousAt ψ z → ContinuousAt (fun q : thickened Jfam g n β A × C ↦
-        thickened.graphCoord A α (τ α) q.1 (ψ q.2)) (c, z) := fun hc hz hψz ↦
+        thickened.graphCoord A α (τ α) q.1 (ψ q.2)) (c, z) := fun hcz hψz ↦
     ContinuousAt.comp (g := fun p : thickened Jfam g n β A × ℂ ↦
         thickened.graphCoord A α (τ α) p.1 p.2)
-      (thickened.continuousAt_graphCoord α hV hD hσc hσV hc hz)
+      (thickened.continuousAt_graphCoord_of_mem_source α hσ hcz)
       (f := fun q : thickened Jfam g n β A × C ↦ (q.1, ψ q.2))
       (continuousAt_fst.prodMk (hψz.comp_of_eq continuousAt_snd rfl))
   have hψ₀ : ContinuousAt ψ z₀ := hψ.self_of_nhds.continuousAt
   -- Near `(c₀, z₀)`, the first coordinate stays in the chart of `M` at `y₀`.
   have hsrc : ∀ᶠ q in 𝓝 (c₀, z₀),
       (thickened.graphCoord A α (τ α) q.1 (ψ q.2)).1 ∈ (chartAt H y₀).source :=
-    (continuous_fst.continuousAt.comp (hW hbV hwD hψ₀)).preimage_mem_nhds
+    (continuous_fst.continuousAt.comp (hW hz₀ hψ₀)).preimage_mem_nhds
       ((chartAt H y₀).open_source.mem_nhds (by rwa [← extChartAt_source I]))
-  have hV' : ∀ᶠ q in 𝓝 (c₀, z₀), thickened.chartBase A α q.1 ∈ V :=
-    continuousAt_fst.eventually
-      ((thickened.continuous_chartBase α).continuousAt.eventually_mem (hV.mem_nhds hbV))
-  have hz' : ∀ᶠ q in 𝓝 (c₀, z₀), ψ q.2 ∈ U ∩ D ∧
-      MDifferentiableAt I' 𝓘(ℝ, ℂ) ψ q.2 :=
-    continuousAt_snd.eventually (p := fun z ↦ ψ z ∈ U ∩ D ∧ MDifferentiableAt I' 𝓘(ℝ, ℂ) ψ z)
-      ((hψ₀.eventually_mem ((hU.inter hD).mem_nhds ⟨hwU, hwD⟩)).and hψ)
-  filter_upwards [continuousAt_fst.eventually hev, hsrc, hV', hz'] with q hq hqs hqV hqz
-  obtain ⟨⟨hqU, hqD⟩, hψq⟩ := hqz
+  have hσ' : ∀ᶠ q in 𝓝 (c₀, z₀), (thickened.chartBase A α q.1, ψ q.2) ∈ (τ α).source :=
+    (((thickened.continuous_chartBase α).continuousAt.comp continuousAt_fst).prodMk
+      (hψ₀.comp_of_eq continuousAt_snd rfl)).preimage_mem_nhds
+      ((τ α).open_source.mem_nhds hz₀)
+  have hz' : ∀ᶠ q in 𝓝 (c₀, z₀), ψ q.2 ∈ U ∧ MDifferentiableAt I' 𝓘(ℝ, ℂ) ψ q.2 :=
+    continuousAt_snd.eventually (p := fun z ↦ ψ z ∈ U ∧ MDifferentiableAt I' 𝓘(ℝ, ℂ) ψ z)
+      ((hψ₀.eventually_mem (hU.mem_nhds hwU)).and hψ)
+  filter_upwards [continuousAt_fst.eventually hev, hsrc, hσ', hz'] with q hq hqs hqσ hqz
+  obtain ⟨hqU, hψq⟩ := hqz
   have hf : (fun z ↦ thickened.chartRead A α q.1
       ((τ α).fiberTransport (thickened.chartBase A α q.1) (lift z))) =
       fun z ↦ (thickened.graphCoord A α (τ α) q.1 (ψ z)).1 :=
@@ -154,7 +151,7 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
   refine (mdifferentiableAt_iff_target_of_mem_source (y := y₀)
     (by rw [thickened.chartRead_fiberTransport]; exact hqs)).2 ⟨?_, ?_⟩
   · rw [hf]
-    exact (continuous_fst.continuousAt.comp (hW hqV hqD hψq.continuousAt)).comp
+    exact (continuous_fst.continuousAt.comp (hW hqσ hψq.continuousAt)).comp
       (f := fun z : C ↦ (q.1, z)) (Continuous.prodMk_right q.1).continuousAt
   · rw [hfc]
     exact MDifferentiableAt.comp (f := ψ) q.2 (differentiable_snd.differentiableAt.comp (ψ q.2)
