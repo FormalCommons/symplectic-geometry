@@ -121,7 +121,7 @@ These facts make the derivative `D` of the chart of the plumbing at `0` injectiv
 (`TreeCurve.injective_fderiv_plumbChart`). A node row of `D` is a nonzero multiple of its own
 coordinate (`TreeCurve.exists_fderiv_plumbChart_node`): it vanishes on the vectors whose
 coordinate of that node vanishes, since along them the node coordinate of the plumbing stays
-`0`, and its last entry is the derivative in the gluing parameter of the node. On the vectors
+`0`, and its diagonal entry is the derivative in the gluing parameter of the node. On the vectors
 whose node coordinates all vanish, a stratum row of `D` is a nonzero multiple of its own
 coordinate (`TreeCurve.exists_fderiv_plumbChart_stratum`). So a vector in the kernel of `D` has
 node coordinates `0`, and then stratum coordinates `0`. In finite dimension `D` is then
