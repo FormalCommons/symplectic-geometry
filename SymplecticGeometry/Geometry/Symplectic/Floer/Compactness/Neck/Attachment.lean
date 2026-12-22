@@ -35,22 +35,18 @@ threshold below depends only on the data over `C × D`, not on the sequence.
   for a bubble formed at centres `sₙ` and scales `εₙ` inside an outer rescaling at centres `c'ₙ`
   and scales `κₙ`, the middles `2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4` of the necks have images through
   `e` of small diameter, for large `R` and then small `r`;
-* `exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested_parametric`,
-  in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
-  for a bubble formed at centres `sₙ` and scales `εₙ` inside an outer rescaling
-  `z ↦ uₙ(c'ₙ + κₙ z)` that converges off `z₀` through `e` to a map `f` with `f(z) → x` as
-  `z → z₀`, the middles `2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4` of the necks map close to `x`, for large
-  `R` and then small `r`;
-* `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric`: if
-  moreover the rescalings `w ↦ uₙ(sₙ + εₙ w)` converge through `e` near infinity to `g` with
-  `g(w) → y` as `w → ∞`, then `x = y`: the bubble is attached at its bubbling point;
 * `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric`:
-  under the same hypotheses but without the limit `x` of `f` at `z₀`, `f(z) → y` as `z → z₀`,
-  from the neck estimates and the point-set steps
+  if moreover the outer rescalings `z ↦ uₙ(c'ₙ + κₙ z)` converge off `z₀` through `e` to a map `f`,
+  and the rescalings `w ↦ uₙ(sₙ + εₙ w)` converge through `e` near infinity to `g` with
+  `g(w) → y` as `w → ∞`, then `f(z) → y` as `z → z₀`, from the neck estimates and the point-set
+  steps
   `SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale` and
   `SymplecticGeometry.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested` of
   `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Middle.lean`, without a removal
-  of singularities.
+  of singularities;
+* `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric`: if `f`
+  also has a limit `x` at `z₀`, then `x = y`: the bubble is attached at its bubbling point. This
+  follows from the previous theorem by the uniqueness of limits, read through `e`.
 
 These are the forms in which the neck estimates apply to consecutive levels of a bubble tree of
 maps that solve the Floer equation at parameters converging in `C`.
@@ -59,24 +55,21 @@ The proofs adapt those of Tau Ceti's
 `IsNondegenerate.exists_pos_forall_tendsto_setIntegral_annulus_of_tendsto` and
 `IsNondegenerate.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto` (in the namespace
 `TauCeti.SmoothTwoForm` of `TauCeti/Geometry/Symplectic/Floer/Compactness/Annulus/Closed.lean`),
-and of
+and the step on the diameters of the middles of
 `IsNondegenerate.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested`
-(whose step on the diameters of the middles is the first theorem on outer rescalings here)
-and `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested` (in the same
-namespace, of `TauCeti/Geometry/Symplectic/Floer/Compactness/Attachment.lean`). Those use the data
+(in the same namespace, of `TauCeti/Geometry/Symplectic/Floer/Compactness/Attachment.lean`).
+Those use the data
 only through the neck estimates in a closed manifold and through bounds for each map; here the
 neck estimates are the ones uniform over `C`,
 `IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric`,
 `IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_parametric` and
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested_parametric`,
-and the bounds for each map are applied with the data at `pₙ`. The point-set steps that Tau
-Ceti's proofs use as they stand,
-`TauCeti.SmoothTwoForm.eventually_eventually_mul_sq_lt_of_annulus_subset`,
-`TauCeti.SmoothTwoForm.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested` and
-`TauCeti.SmoothTwoForm.eq_of_forall_eventually_dist_lt_annulus_nested`, are copied from Tau Ceti
+and the bounds for each map are applied with the data at `pₙ`. The point-set step that Tau
+Ceti's proof uses as it stands,
+`TauCeti.SmoothTwoForm.eventually_eventually_mul_sq_lt_of_annulus_subset`, is copied from Tau Ceti
 in `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Attachment.lean`.
-The last theorem reads a limit through the closed embedding `e`, as Tau Ceti's
-`IsNondegenerate.exists_pos_forall_tendsto_of_tendsto_cobounded_of_floer` does.
+The theorem on the limit of `f` at `z₀` reads that limit through the closed embedding `e`, as Tau
+Ceti's `IsNondegenerate.exists_pos_forall_tendsto_of_tendsto_cobounded_of_floer` does.
 
 ## References
 
@@ -276,108 +269,6 @@ theorem exists_pos_forall_eventually_dist_lt_annulus_of_floer_nested_parametric
     hun hfln (fun w hw ↦ hAΩn w ⟨by linarith [hw.1], by linarith [hw.2]⟩) (by rwa [h4, h2]) hb2
     w₁ ⟨by linarith [hw₁.1], by linarith [hw₁.2]⟩ w₂ ⟨by linarith [hw₂.1], by linarith [hw₂.2]⟩
 
-/-- **The neck between a bubble of Floer solutions and its bubbling point in an outer rescaling
-maps close to the bubbling point, for data at parameters in a compact window.** Under the
-hypotheses on the data of
-`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested_parametric`,
-there is `δ > 0` with the following property. Let `uₙ`, `pₙ`, `Ωₙ`, `sₙ`, `κₙ`, `εₙ` and `ρ` satisfy
-the hypotheses of that theorem for this `δ`: eventually `C³` solutions on `Ωₙ ⊆ D` of the Floer
-equation for the data at `pₙ ∈ C`, with energy less than `δ` on the annuli
-`εₙ / 4 ≤ |w - sₙ| ≤ 2ρ κₙ` in `Ωₙ`, `εₙ / κₙ → 0⁺`, and inner and outer collars of small energy.
-Suppose moreover that the centres, read in the outer rescaling, tend to `z₀`,
-`κₙ⁻¹ (sₙ - c'ₙ) → z₀`, that the outer rescalings converge off `z₀` through `e`,
-`e (uₙ(c'ₙ + κₙ z)) → e (f(z))` for every `z ≠ z₀` near `z₀`, and that `f(z) → x` as `z → z₀`.
-Then for every `ε > 0`, for all large `R` and then all small `r > 0`, the middles
-`2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4` of the necks are eventually mapped into the `ε`-neighbourhood of
-`x`, measured through `e`. The threshold `δ` does not depend on the parameters.
-
-This is Tau Ceti's
-`IsNondegenerate.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested`
-for data that depend on a parameter. Tau Ceti's theorem asks the structures to be tamed on an
-open neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
-theorem exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested_parametric
-    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
-    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
-    ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
-      ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃s c' : ι → ℂ⦄ ⦃ε κ : ι → ℝ⦄ ⦃ρ : ℝ⦄ ⦃z₀ : ℂ⦄ ⦃f : ℂ → M⦄ ⦃x : M⦄,
-      Tendsto (fun n ↦ ε n / κ n) l (𝓝[>] 0) → (∀ᶠ n in l, 0 < κ n) → 0 < ρ →
-      (∀ᶠ n in l, p n ∈ C) → (∀ᶠ n in l, IsOpen (Ω n)) → (∀ᶠ n in l, Ω n ⊆ D) →
-      (∀ᶠ n in l, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) (Ω n)) →
-      (∀ᶠ n in l, ∀ y ∈ Ω n, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
-      (∀ᶠ n in l, ∀ w ∈ {w : ℂ | ε n / 4 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 2 * (ρ * κ n)},
-        equivRealProdCLM w ∈ Ω n) →
-      (∀ᶠ n in l, ∫ w in {w : ℂ | ε n / 4 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 2 * (ρ * κ n)},
-        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < δ) →
-      (∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in l,
-        ∫ w in {w : ℂ | R * ε n / 2 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (R * ε n) / 2},
-          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η) →
-      (∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in l,
-        ∫ w in {w : ℂ | r * κ n / 2 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (r * κ n) / 2},
-          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η) →
-      Tendsto (fun n ↦ (κ n)⁻¹ • (s n - c' n)) l (𝓝 z₀) →
-      (∀ᶠ z in 𝓝[≠] z₀,
-        Tendsto (fun n ↦ e (u n (equivRealProdCLM (c' n + κ n • z)))) l (𝓝 (e (f z)))) →
-      Tendsto f (𝓝[≠] z₀) (𝓝 x) →
-      ∀ ε' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in l,
-        ∀ w ∈ {w : ℂ | 2 * (R * ε n) ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (r * κ n) / 4},
-          dist (e (u n (equivRealProdCLM w))) (e x) < ε' := by
-  obtain ⟨δ, hδ, hdiam⟩ :=
-    hω.exists_pos_forall_eventually_dist_lt_annulus_of_floer_nested_parametric he he_inj hC hD hF
-  exact ⟨δ, hδ, fun ι l p u Ω s c' ε κ ρ z₀ f x hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout hs hf
-    hx ↦ forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested
-      (MDifferentiable.continuous he) hεκ hκ hs hf hx
-      (hdiam hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout)⟩
-
-/-- **A bubble of Floer solutions is attached at its bubbling point in an outer rescaling, for
-data at parameters in a compact window.** Under the hypotheses of
-`exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested_parametric`, with
-the same threshold `δ` and a nontrivial filter `l`, suppose moreover that the rescaled maps
-`w ↦ uₙ(sₙ + εₙ w)` converge through `e` near infinity to a map `g`, and that `g(w) → y` as
-`w → ∞`. Then `x = y`: the limit at infinity of the bubble is the value at the bubbling point `z₀`
-of the limit of the outer rescaling. The threshold `δ` does not depend on the parameters.
-
-This is Tau Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested` for
-data that depend on a parameter. Tau Ceti's theorem asks the structures to be tamed on an open
-neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
-theorem exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric
-    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
-    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
-    ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ [l.NeBot] ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
-      ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃s c' : ι → ℂ⦄ ⦃ε κ : ι → ℝ⦄ ⦃ρ : ℝ⦄ ⦃z₀ : ℂ⦄ ⦃f : ℂ → M⦄ ⦃x : M⦄
-      ⦃g : ℂ → M⦄ ⦃y : M⦄,
-      Tendsto (fun n ↦ ε n / κ n) l (𝓝[>] 0) → (∀ᶠ n in l, 0 < κ n) → 0 < ρ →
-      (∀ᶠ n in l, p n ∈ C) → (∀ᶠ n in l, IsOpen (Ω n)) → (∀ᶠ n in l, Ω n ⊆ D) →
-      (∀ᶠ n in l, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) (Ω n)) →
-      (∀ᶠ n in l, ∀ y ∈ Ω n, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
-      (∀ᶠ n in l, ∀ w ∈ {w : ℂ | ε n / 4 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 2 * (ρ * κ n)},
-        equivRealProdCLM w ∈ Ω n) →
-      (∀ᶠ n in l, ∫ w in {w : ℂ | ε n / 4 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 2 * (ρ * κ n)},
-        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < δ) →
-      (∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in l,
-        ∫ w in {w : ℂ | R * ε n / 2 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (R * ε n) / 2},
-          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η) →
-      (∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in l,
-        ∫ w in {w : ℂ | r * κ n / 2 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (r * κ n) / 2},
-          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η) →
-      Tendsto (fun n ↦ (κ n)⁻¹ • (s n - c' n)) l (𝓝 z₀) →
-      (∀ᶠ z in 𝓝[≠] z₀,
-        Tendsto (fun n ↦ e (u n (equivRealProdCLM (c' n + κ n • z)))) l (𝓝 (e (f z)))) →
-      Tendsto f (𝓝[≠] z₀) (𝓝 x) →
-      (∀ᶠ w in cocompact ℂ,
-        Tendsto (fun n ↦ e (u n (equivRealProdCLM (s n + ε n • w)))) l (𝓝 (e (g w)))) →
-      Tendsto g (cocompact ℂ) (𝓝 y) → x = y := by
-  obtain ⟨δ, hδ, hneck⟩ :=
-    hω.exists_pos_forall_eventually_dist_lt_annulus_of_tendsto_nhdsNE_of_floer_nested_parametric
-      he he_inj hC hD hF
-  exact ⟨δ, hδ, fun ι l _ p u Ω s c' ε κ ρ z₀ f x g y hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout
-    hs hf hx hg hy ↦ eq_of_forall_eventually_dist_lt_annulus_nested
-      (MDifferentiable.continuous he) he_inj hεκ hκ
-      (hneck hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout hs hf hx) hg hy⟩
-
 /-- **The limit of the outer rescaling of Floer solutions extends over the bubbling point by the
 bubble's limit at infinity, for data at parameters in a compact window.** Under the hypotheses on
 the data of
@@ -436,6 +327,55 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_para
     (SymplecticGeometry.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested hεκ hκ hs hf
       (SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale
         he' hεκ hκ (hdiam hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout) hg hy))
+
+/-- **A bubble of Floer solutions is attached at its bubbling point in an outer rescaling, for
+data at parameters in a compact window.** Under the hypotheses of
+`exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric`, with the same
+threshold `δ`, suppose moreover that `f(z) → x` as `z → z₀`. Then `x = y`: the limit at infinity
+of the bubble is the value at the bubbling point `z₀` of the limit of the outer rescaling. The
+threshold `δ` does not depend on the parameters.
+
+This is Tau Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested` for
+data that depend on a parameter. Tau Ceti's theorem asks the structures to be tamed on an open
+neighbourhood of `D`; here they are asked to be tamed on `C × D` only. -/
+theorem exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ > 0, ∀ ⦃ι : Type*⦄ ⦃l : Filter ι⦄ [l.NeBot] ⦃p : ι → P⦄ ⦃u : ι → ℝ × ℝ → M⦄
+      ⦃Ω : ι → Set (ℝ × ℝ)⦄ ⦃s c' : ι → ℂ⦄ ⦃ε κ : ι → ℝ⦄ ⦃ρ : ℝ⦄ ⦃z₀ : ℂ⦄ ⦃f : ℂ → M⦄ ⦃x : M⦄
+      ⦃g : ℂ → M⦄ ⦃y : M⦄,
+      Tendsto (fun n ↦ ε n / κ n) l (𝓝[>] 0) → (∀ᶠ n in l, 0 < κ n) → 0 < ρ →
+      (∀ᶠ n in l, p n ∈ C) → (∀ᶠ n in l, IsOpen (Ω n)) → (∀ᶠ n in l, Ω n ⊆ D) →
+      (∀ᶠ n in l, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) (Ω n)) →
+      (∀ᶠ n in l, ∀ y ∈ Ω n, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in l, ∀ w ∈ {w : ℂ | ε n / 4 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 2 * (ρ * κ n)},
+        equivRealProdCLM w ∈ Ω n) →
+      (∀ᶠ n in l, ∫ w in {w : ℂ | ε n / 4 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 2 * (ρ * κ n)},
+        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < δ) →
+      (∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in l,
+        ∫ w in {w : ℂ | R * ε n / 2 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (R * ε n) / 2},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η) →
+      (∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in l,
+        ∫ w in {w : ℂ | r * κ n / 2 ≤ ‖w - s n‖ ∧ ‖w - s n‖ ≤ 3 * (r * κ n) / 2},
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η) →
+      Tendsto (fun n ↦ (κ n)⁻¹ • (s n - c' n)) l (𝓝 z₀) →
+      (∀ᶠ z in 𝓝[≠] z₀,
+        Tendsto (fun n ↦ e (u n (equivRealProdCLM (c' n + κ n • z)))) l (𝓝 (e (f z)))) →
+      Tendsto f (𝓝[≠] z₀) (𝓝 x) →
+      (∀ᶠ w in cocompact ℂ,
+        Tendsto (fun n ↦ e (u n (equivRealProdCLM (s n + ε n • w)))) l (𝓝 (e (g w)))) →
+      Tendsto g (cocompact ℂ) (𝓝 y) → x = y := by
+  obtain ⟨δ, hδ, hlim⟩ :=
+    hω.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric
+      he he_inj hC hD hF
+  refine ⟨δ, hδ, fun ι l _ p u Ω s c' ε κ ρ z₀ f x g y hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout
+    hs hf hx hg hy ↦ he_inj ?_⟩
+  have he' : Continuous e := MDifferentiable.continuous he
+  -- Both `x` and `y` are limits of `f` at `z₀`, read through `e` in the Hausdorff space `F`.
+  exact tendsto_nhds_unique ((he'.tendsto x).comp hx)
+    ((he'.tendsto y).comp (hlim hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout hs hf hg hy))
 
 end IsNondegenerate
 

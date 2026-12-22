@@ -65,7 +65,7 @@ Ceti's `exists_pos_forall_exists_isBubbleTree_subseq_off_finset_translates_of_en
 namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
 (`TauCeti.Geometry.Symplectic.Floer.Trajectory.Compactness.Tree`), which does the same for fixed
 data of period one in `t`. The trees with mass gap alone are those trees, for the threshold
-`δ = η + 1`, without their neck bounds (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck.isBubbleTree`).
+`δ = η + 1`, without their neck bounds (`TauCeti.SmoothTwoForm.IsBubbleTreeWith.isBubbleTree`).
 
 ## References
 
