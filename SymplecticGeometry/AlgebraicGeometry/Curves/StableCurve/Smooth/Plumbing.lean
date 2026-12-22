@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
+public import TauCeti.Topology.Compactification.OnePoint.Division
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
@@ -21,6 +22,7 @@ import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Combinatorics.Quiver.Path.Weight
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
+import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 import TauCeti.LinearAlgebra.Projectivization.OnePoint
 import TauCeti.Topology.Constructions.Pi
 
@@ -100,19 +102,19 @@ projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vec
 of `q k` on it, over the polynomial ring of the parameters, and `[u, w]` the determinant of the
 matrix with rows `u` and `w`, the cross ratio `TreeCurve.plumbCrossRatios C s t q` is the
 quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.plumbDen C q =
-[v₀, v₁] [v₂, v₃]` at `(s, t)`, read in `OnePoint ℂ`. Where the first three vectors span distinct
-lines, which holds near `(0, 0)`, this is the cross ratio of the points that the four vectors
-span (`OnePoint.crossRatio_eq_det`), and no power of the `t f` has to be divided out. At `(0, 0)`
-it is `C.crossRatios` (`TreeCurve.plumbCrossRatios_zero`). Where moreover no `t f` vanishes, the
-vectors of the marks on any one component span pairwise distinct points, related to those on any
-other component by an invertible matrix, so the cross ratios are those of a configuration. Since
-such parameters are dense and the cross ratios are continuous near `(0, 0)`, they lie in the
-closed set `moduliSet L` near `(0, 0)` (`TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`),
-as in `TreeCurve.crossRatios_mem_moduliSet` of `Smoothing.lean`. The plumbing
-`TreeCurve.plumb C hC s t` of a stable tree is the point with these cross ratios, so near
-`(0, 0)` its cross ratios are quotients of polynomials in `(s, t)` that do not vanish together
-(`TreeCurve.crossRatios_plumb`), and `TreeCurve.plumb C hC 0 0 = C.toModuli hC`
-(`TreeCurve.plumb_zero`).
+[v₀, v₁] [v₂, v₃]` at `(s, t)`, taken in `OnePoint ℂ` by Tau Ceti's `OnePoint.projDiv`. Where
+the first three vectors span distinct lines, which holds near `(0, 0)`, this is the cross ratio
+of the points `OnePoint.ofHomogeneous` of the four vectors (`OnePoint.crossRatio_eq_det`),
+and no power of the `t f` has to be divided out. At `(0, 0)` it is `C.crossRatios`
+(`TreeCurve.plumbCrossRatios_zero`). Where moreover no `t f` vanishes, the vectors of
+the marks on any one component span pairwise distinct points, related to those on any other
+component by an invertible matrix, so the cross ratios are those of a configuration. Since such
+parameters are dense and the cross ratios are continuous near `(0, 0)`, they lie in the closed set
+`moduliSet L` near `(0, 0)` (`TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`), as in
+`TreeCurve.crossRatios_mem_moduliSet` of `Smoothing.lean`. The plumbing `TreeCurve.plumb C hC s t`
+of a stable tree is the point with these cross ratios, so near `(0, 0)` its cross ratios are
+quotients of polynomials in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`),
+and `TreeCurve.plumb C hC 0 0 = C.toModuli hC` (`TreeCurve.plumb_zero`).
 
 ## Main definitions
 
@@ -168,15 +170,6 @@ public noncomputable section
 
 open Set Filter Topology TauCeti NodalGluing OnePoint
 open scoped MatrixGroups
-
-open Matrix in
-/-- The determinant of the matrix with rows `a • (A *ᵥ u)` and `b • (A *ᵥ w)` is
-`a * b * A.det` times that of the matrix with rows `u` and `w`. -/
-theorem Matrix.det_of_smul_mulVec {R : Type*} [CommRing R] (A : Matrix (Fin 2) (Fin 2) R)
-    (a b : R) (u w : Fin 2 → R) :
-    (Matrix.of ![a • (A *ᵥ u), b • (A *ᵥ w)]).det = a * b * A.det * (Matrix.of ![u, w]).det := by
-  simp [Matrix.det_fin_two]
-  ring
 
 namespace SymplecticGeometry.StableCurve
 
@@ -1001,19 +994,17 @@ theorem eval_det_plumbVector (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → 
   simp [det_fin_two, plumbVector_def, markVector_eq_eval_comp]
 
 /-- **The cross ratios of the plumbing.** At the parameters `(s, t)`, the value at the quadruple
-`q` is the quotient of the numerator `TreeCurve.plumbNum C q` by the denominator
-`TreeCurve.plumbDen C q`, evaluated at `(s, t)`, read in `OnePoint ℂ`: `∞` where the denominator
+`q` is the quotient `projDiv` in `OnePoint ℂ` of the numerator `TreeCurve.plumbNum C q` by the
+denominator `TreeCurve.plumbDen C q`, evaluated at `(s, t)`: `∞` where the denominator
 vanishes. -/
 def plumbCrossRatios (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (q : Fin 4 ↪ L) :
     OnePoint ℂ :=
-  if eval (Sum.elim s t) (C.plumbDen q) = 0 then ∞
-  else ↑(eval (Sum.elim s t) (C.plumbNum q) / eval (Sum.elim s t) (C.plumbDen q))
+  projDiv ↑(eval (Sum.elim s t) (C.plumbNum q)) ↑(eval (Sum.elim s t) (C.plumbDen q))
 
 /-- The definition of the cross ratios of the plumbing. -/
 theorem plumbCrossRatios_def (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (q : Fin 4 ↪ L) :
     C.plumbCrossRatios s t q =
-      if eval (Sum.elim s t) (C.plumbDen q) = 0 then ∞
-      else ↑(eval (Sum.elim s t) (C.plumbNum q) / eval (Sum.elim s t) (C.plumbDen q)) :=
+      projDiv ↑(eval (Sum.elim s t) (C.plumbNum q)) ↑(eval (Sum.elim s t) (C.plumbDen q)) :=
   (rfl)
 
 /-- **At `(0, 0)` the cross ratios of the plumbing are those of the tree**: there the vectors of
@@ -1031,34 +1022,9 @@ theorem plumbCrossRatios_zero : C.plumbCrossRatios 0 0 = C.crossRatios := by
     ((MulAction.injective _).ne h12)
   simp only [crossRatio_psl_smul] at hA
   rw [crossRatios_eq_crossRatio h01 h02 h12, hA, plumbCrossRatios_def, plumbNum_def,
-    plumbDen_def,
-    map_mul, map_mul]
+    plumbDen_def, map_mul, map_mul]
   simp only [eval_det_plumbVector, Pi.zero_apply, add_zero]
   rfl
-
-
-/-- The point of the projective line with homogeneous coordinates `u`, and `∞` for `u = 0`. -/
-private def ptOf (u : Fin 2 → ℂ) : OnePoint ℂ :=
-  if u 1 = 0 then ∞ else ↑((u 1)⁻¹ * u 0)
-
-private theorem ptOf_eq (u : Fin 2 → ℂ) (hu : u ≠ 0) :
-    ptOf u = (equivProjectivization ℂ).symm (Projectivization.mk ℂ u hu) := by
-  rw [equivProjectivization_symm_apply_mk, ptOf]
-
-private theorem equivProjectivization_ptOf (u : Fin 2 → ℂ) (hu : u ≠ 0) :
-    equivProjectivization ℂ (ptOf u) = Projectivization.mk ℂ u hu := by
-  rw [ptOf_eq u hu, Equiv.apply_symm_apply]
-
-private theorem continuousAt_ptOf {u : Fin 2 → ℂ} (hu : u ≠ 0) : ContinuousAt ptOf u := by
-  have ho : IsOpen {u : Fin 2 → ℂ | u ≠ 0} := isOpen_ne
-  refine ContinuousOn.continuousAt ?_ (ho.mem_nhds hu)
-  rw [continuousOn_iff_continuous_domRestrict]
-  have : domRestrict {u : Fin 2 → ℂ | u ≠ 0} ptOf =
-      (equivProjectivization ℂ).symm ∘ Projectivization.mk' ℂ := by
-    ext ⟨u, hu⟩
-    exact ptOf_eq u hu
-  rw [this]
-  exact continuous_equivProjectivization_symm.comp Projectivization.continuous_mk'
 
 /-- The vectors of the marks at the parameters `st`. -/
 private abbrev mv (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) (v : C.V) (i : L) :
@@ -1112,24 +1078,35 @@ private theorem eventually_good : ∀ᶠ st in 𝓝 0, C.Good st := by
         (C.marking.point j).1))
     exact (C.eventually_det_mv_ne_zero hne).mono fun _ h _ ↦ h
 
+/-- On good parameters, the points of the marks of `q 0`, `q 1`, `q 2` on `plumbComponent C q`
+are pairwise distinct. -/
+private theorem ofHomogeneous_mv_ne {st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)}
+    (h : C.Good st) (q : Fin 4 ↪ L) :
+    ofHomogeneous (C.mv st (C.plumbComponent q) (q 0)) ≠
+        ofHomogeneous (C.mv st (C.plumbComponent q) (q 1)) ∧
+      ofHomogeneous (C.mv st (C.plumbComponent q) (q 0)) ≠
+        ofHomogeneous (C.mv st (C.plumbComponent q) (q 2)) ∧
+      ofHomogeneous (C.mv st (C.plumbComponent q) (q 1)) ≠
+        ofHomogeneous (C.mv st (C.plumbComponent q) (q 2)) := by
+  obtain ⟨-, hv, hq, -⟩ := h
+  obtain ⟨h01, h02, h12⟩ := hq q
+  exact ⟨(ofHomogeneous_eq_ofHomogeneous_iff (hv _ _) (hv _ _)).not.2 h01,
+    (ofHomogeneous_eq_ofHomogeneous_iff (hv _ _) (hv _ _)).not.2 h02,
+    (ofHomogeneous_eq_ofHomogeneous_iff (hv _ _) (hv _ _)).not.2 h12⟩
+
 /-- On good parameters the plumbing cross ratio is the cross ratio of the points of the marks on
 `plumbComponent`. -/
 private theorem plumbCrossRatios_eq_crossRatio {st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)}
     (h : C.Good st) (q : Fin 4 ↪ L) :
     C.plumbCrossRatios st.1 st.2 q =
-      crossRatio (ptOf (C.mv st (C.plumbComponent q) (q 0)))
-        (ptOf (C.mv st (C.plumbComponent q) (q 1))) (ptOf (C.mv st (C.plumbComponent q) (q 2)))
-        (ptOf (C.mv st (C.plumbComponent q) (q 3))) := by
-  obtain ⟨-, hv, hq, -⟩ := h
-  obtain ⟨h01, h02, h12⟩ := hq q
-  have hp (k : Fin 4) := equivProjectivization_ptOf _ (hv (C.plumbComponent q) (q k))
-  have hne {k l : Fin 4} (hkl : (of ![C.mv st (C.plumbComponent q) (q k),
-      C.mv st (C.plumbComponent q) (q l)]).det ≠ 0) :
-      ptOf (C.mv st (C.plumbComponent q) (q k)) ≠ ptOf (C.mv st (C.plumbComponent q) (q l)) :=
-    fun h ↦ hkl ((eq_iff_det_eq_zero (hp k) (hp l)).1 h)
-  rw [crossRatio_eq_det (p := fun k ↦ ptOf (C.mv st (C.plumbComponent q) (q k))) _ hp
-    (hne h01) (hne h02) (hne h12), plumbCrossRatios_def, plumbNum_def, plumbDen_def, map_mul,
-    map_mul]
+      crossRatio (ofHomogeneous (C.mv st (C.plumbComponent q) (q 0)))
+        (ofHomogeneous (C.mv st (C.plumbComponent q) (q 1)))
+        (ofHomogeneous (C.mv st (C.plumbComponent q) (q 2)))
+        (ofHomogeneous (C.mv st (C.plumbComponent q) (q 3))) := by
+  obtain ⟨h01, h02, h12⟩ := C.ofHomogeneous_mv_ne h q
+  rw [crossRatio_eq_det (p := fun k ↦ ofHomogeneous (C.mv st (C.plumbComponent q) (q k))) _
+    (fun k ↦ equivProjectivization_ofHomogeneous (h.2.1 _ (q k))) h01 h02 h12,
+    plumbCrossRatios_def, plumbNum_def, plumbDen_def, map_mul, map_mul]
   simp only [eval_det_plumbVector]
 
 /-- Near good parameters, the plumbing cross ratios are continuous. -/
@@ -1138,19 +1115,15 @@ private theorem continuousAt_plumbCrossRatios {st : (C.Flag × Bool ⊕ L → �
     ContinuousAt (fun st' : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
       C.plumbCrossRatios st'.1 st'.2 q) st := by
   have hst := h.self_of_nhds
-  obtain ⟨-, hv, hq, -⟩ := hst
-  obtain ⟨h01, h02, h12⟩ := hq q
+  obtain ⟨h01, h02, h12⟩ := C.ofHomogeneous_mv_ne hst q
   set w := C.plumbComponent q
-  have hp (k : Fin 4) := equivProjectivization_ptOf _ (hv w (q k))
-  have hne {k l : Fin 4} (hkl : (of ![C.mv st w (q k), C.mv st w (q l)]).det ≠ 0) :
-      ptOf (C.mv st w (q k)) ≠ ptOf (C.mv st w (q l)) :=
-    fun h ↦ hkl ((eq_iff_det_eq_zero (hp k) (hp l)).1 h)
-  have hpt : ContinuousAt (fun st' k ↦ ptOf (C.mv st' w (q k))) st :=
+  have hpt : ContinuousAt (fun st' k ↦ ofHomogeneous (C.mv st' w (q k))) st :=
     continuousAt_pi.2 fun k ↦
-      ContinuousAt.comp (f := fun st' ↦ C.mv st' w (q k)) (continuousAt_ptOf (hv w (q k)))
+      ContinuousAt.comp (f := fun st' ↦ C.mv st' w (q k))
+        (continuousAt_ofHomogeneous (hst.2.1 w (q k)))
         (C.continuous_markVector w (q k)).continuousAt
   have hc := (continuousAt_crossRatio_of_pairwise_ne
-    (p := fun k ↦ ptOf (C.mv st w (q k))) (hne h01) (hne h02) (hne h12)).comp hpt
+    (p := fun k ↦ ofHomogeneous (C.mv st w (q k))) h01 h02 h12).comp hpt
   refine hc.congr ?_
   filter_upwards [h] with st' h'
   exact (C.plumbCrossRatios_eq_crossRatio h' q).symm
@@ -1162,34 +1135,31 @@ private theorem plumbCrossRatios_mem_range {st : (C.Flag × Bool ⊕ L → ℂ) 
     C.plumbCrossRatios st.1 st.2 ∈ range (StableCurve.crossRatios (L := L)) := by
   obtain ⟨w₀⟩ := (inferInstance : Nonempty C.V)
   obtain ⟨-, hv, -, hij⟩ := id h
-  have hp (v : C.V) (i : L) := equivProjectivization_ptOf _ (hv v i)
   -- The vectors of a mark on two components correspond under the transition matrix.
   have hT (v w : C.V) (i : L) := C.exists_markVector_eq_smul_mulVec
     (x := fun p ↦ C.stratumCoord p + st.1 p) ht v w i
   have hdetT (v w : C.V) := C.det_transitionMatrix_ne_zero
     (x := fun p ↦ C.stratumCoord p + st.1 p) ht v w
-  have hinj : Function.Injective fun i ↦ ptOf (C.mv st w₀ i) := by
+  have hinj : Function.Injective fun i ↦ ofHomogeneous (C.mv st w₀ i) := by
     intro i j hpij
     by_contra hne
-    refine absurd ((eq_iff_det_eq_zero (hp w₀ i) (hp w₀ j)).1 hpij) ?_
+    refine absurd ((ofHomogeneous_eq_ofHomogeneous_iff (hv w₀ i) (hv w₀ j)).1 hpij) ?_
     obtain ⟨a, ha, hai⟩ := hT w₀ (C.marking.point i).1 i
     obtain ⟨b, hb, hbj⟩ := hT w₀ (C.marking.point i).1 j
     simp only [mv]
-    rw [hai, hbj, Matrix.det_of_smul_mulVec]
+    rw [hai, hbj, Matrix.det_of_smul_smul, Matrix.det_of_mulVec_mulVec, ← mul_assoc]
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero ha hb) (hdetT _ _)) (hij i j hne)
   refine ⟨⟨_, hinj⟩, funext fun q ↦ ?_⟩
   rw [StableCurve.crossRatios_apply, C.plumbCrossRatios_eq_crossRatio h q]
   -- The points of the marks on `plumbComponent q` are the images of those on `w₀` under the
   -- transition matrix.
   set w := C.plumbComponent q
-  let g : GL (Fin 2) ℂ := GeneralLinearGroup.mkOfDetNeZero _ (hdetT w w₀)
-  have hg (i : L) : ptOf (C.mv st w i) = g • ptOf (C.mv st w₀ i) := by
-    obtain ⟨c, -, hci⟩ := hT w w₀ i
-    rw [ptOf_eq _ (hv w i), Equiv.symm_apply_eq, equivProjectivization_smul, hp,
-      Projectivization.smul_mk, Projectivization.mk_eq_mk_iff']
-    exact ⟨c, hci.symm⟩
+  obtain ⟨g, hgT⟩ := (Matrix.isUnit_iff_isUnit_det _).2 (hdetT w w₀).isUnit
+  have hg (i : L) : ofHomogeneous (C.mv st w i) = g • ofHomogeneous (C.mv st w₀ i) := by
+    obtain ⟨c, hc, hci⟩ := hT w w₀ i
+    rw [← ofHomogeneous_gl_smul g (hv w₀ i), Units.smul_def, hgT, Matrix.smul_eq_mulVec,
+      show C.mv st w i = _ from hci, ofHomogeneous_smul_of_ne_zero hc]
   simp only [hg, crossRatio_gl_smul, Function.Embedding.coeFn_mk]
-
 
 /-- **The plumbing cross ratios lie in the space of stable curves** near `(0, 0)`, for a stable
 tree: they are limits of the cross ratios of configurations. -/
@@ -1224,12 +1194,19 @@ are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
   if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩ else C.toModuli hC
 
+open scoped Classical in
+/-- The definition of the plumbing of a stable tree of spheres. -/
+theorem plumb_def (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) :
+    C.plumb hC s t =
+      if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩ else C.toModuli hC :=
+  (rfl)
+
 /-- Near `(0, 0)` the cross ratios of the plumbing are `TreeCurve.plumbCrossRatios`. -/
 theorem eventually_coe_plumb (hC : C.IsStable) :
     ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) = C.plumbCrossRatios st.1 st.2 := by
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
-  simp [plumb, h]
+  simp [plumb_def, h]
 
 /-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
 theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
@@ -1241,36 +1218,33 @@ theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
 /-- **The cross ratios of the plumbing are rational in the parameters.** For each quadruple `q`
 of labels there are polynomials `P` and `Q` in the parameters `(s, t)` such that, on a
 neighbourhood of `0`, they do not vanish together and the cross ratio of `plumb C hC s t` at `q`
-is `P / Q`, read as `∞` where `Q` vanishes; at `(0, 0)` this quotient is `C.crossRatios q`. -/
+is their quotient `projDiv` in `OnePoint ℂ`, which is `∞` where `Q` vanishes; at `(0, 0)` this
+quotient is `C.crossRatios q`. -/
 theorem crossRatios_plumb (hC : C.IsStable) (q : Fin 4 ↪ L) :
     ∃ P Q : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ,
       (∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
         (eval (Sum.elim st.1 st.2) P ≠ 0 ∨ eval (Sum.elim st.1 st.2) Q ≠ 0) ∧
         (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) q =
-          if eval (Sum.elim st.1 st.2) Q = 0 then ∞
-          else ↑(eval (Sum.elim st.1 st.2) P / eval (Sum.elim st.1 st.2) Q)) ∧
-      (if eval (Sum.elim 0 0) Q = 0 then ∞
-        else ↑(eval (Sum.elim 0 0) P / eval (Sum.elim 0 0) Q)) = C.crossRatios q := by
+          projDiv ↑(eval (Sum.elim st.1 st.2) P) ↑(eval (Sum.elim st.1 st.2) Q)) ∧
+      projDiv ↑(eval (Sum.elim 0 0) P) ↑(eval (Sum.elim 0 0) Q) = C.crossRatios q := by
   refine ⟨C.plumbNum q, C.plumbDen q, ?_, by
     rw [← plumbCrossRatios_def, plumbCrossRatios_zero]⟩
   filter_upwards [C.eventually_coe_plumb hC, C.eventually_good] with st hcoe hg
   refine ⟨?_, by rw [hcoe, plumbCrossRatios_def]⟩
   -- If both vanished, the fourth point would be both the third and the first.
+  obtain ⟨-, h02, h12⟩ := C.ofHomogeneous_mv_ne hg q
   obtain ⟨-, hv, hq, -⟩ := hg
-  obtain ⟨h01, h02, h12⟩ := hq q
+  obtain ⟨h01, -, -⟩ := hq q
   set w := C.plumbComponent q
-  have hp (k : Fin 4) := equivProjectivization_ptOf _ (hv w (q k))
   have heq {k l : Fin 4} (h : (of ![C.mv st w (q k), C.mv st w (q l)]).det = 0) :
-      ptOf (C.mv st w (q k)) = ptOf (C.mv st w (q l)) :=
-    (eq_iff_det_eq_zero (hp k) (hp l)).2 h
+      ofHomogeneous (C.mv st w (q k)) = ofHomogeneous (C.mv st w (q l)) :=
+    (ofHomogeneous_eq_ofHomogeneous_iff (hv w (q k)) (hv w (q l))).2 h
   simp only [plumbNum_def, plumbDen_def, map_mul, eval_det_plumbVector]
   by_contra! h
   obtain ⟨hP, hQ⟩ := h
   have h23 := heq ((mul_eq_zero.1 hQ).resolve_left h01)
-  have h21 : (of ![C.mv st w (q 2), C.mv st w (q 1)]).det ≠ 0 :=
-    fun h ↦ h12 ((eq_iff_det_eq_zero (hp 1) (hp 2)).1 (heq h).symm)
-  have h03 := heq ((mul_eq_zero.1 hP).resolve_left h21)
-  exact h02 ((eq_iff_det_eq_zero (hp 0) (hp 2)).1 (h03.trans h23.symm))
+  have h21 : (of ![C.mv st w (q 2), C.mv st w (q 1)]).det ≠ 0 := fun h ↦ h12 (heq h).symm
+  exact h02 ((heq ((mul_eq_zero.1 hP).resolve_left h21)).trans h23.symm)
 
 end Plumb
 

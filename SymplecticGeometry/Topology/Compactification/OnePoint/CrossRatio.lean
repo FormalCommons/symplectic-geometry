@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TauCeti.LinearAlgebra.Projectivization.OnePoint
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Scalar
@@ -27,10 +28,10 @@ while `crossRatio b a a c = ∞` by convention.
 
 For homogeneous coordinates `v k` of four points `p k` of `OnePoint K` whose first three are
 pairwise distinct, the cross ratio is the quotient `[v₂, v₁] [v₀, v₃] / ([v₀, v₁] [v₂, v₃])` of
-determinants of `2 × 2` matrices, read as `∞` where the denominator vanishes
-(`OnePoint.crossRatio_eq_det`): the matrix `u ↦ ([v₂, v₁] [v₀, u], [v₀, v₁] [v₂, u])` sends the
-first three points to `0`, `1`, `∞`. The formula holds whatever the fourth point is, also where
-it equals one of the first three.
+determinants of `2 × 2` matrices, taken by Tau Ceti's `OnePoint.projDiv`, which is `∞` where the
+denominator vanishes (`OnePoint.crossRatio_eq_det`): the matrix
+`u ↦ ([v₂, v₁] [v₀, u], [v₀, v₁] [v₂, u])` sends the first three points to `0`, `1`, `∞`.
+The formula holds whatever the fourth point is, also where it equals one of the first three.
 
 ## References
 
@@ -68,15 +69,14 @@ theorem crossRatio_swap_pairs_of_ne {a b c d : OnePoint K} (hab : a ≠ b) (hac 
 
 /-- **The cross ratio in homogeneous coordinates.** If `v k` are homogeneous coordinates of the
 points `p k`, and `p 0`, `p 1`, `p 2` are pairwise distinct, then the cross ratio of the four points
-is `[v₂, v₁] [v₀, v₃] / ([v₀, v₁] [v₂, v₃])`, and `∞` where the denominator vanishes, writing
-`[u, w]` for the determinant of the matrix with rows `u` and `w`. -/
+is the quotient `projDiv` of `[v₂, v₁] [v₀, v₃]` by `[v₀, v₁] [v₂, v₃]`, which is `∞` where the
+denominator vanishes, writing `[u, w]` for the determinant of the matrix with rows `u` and `w`. -/
 theorem crossRatio_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K} (hv : ∀ k, v k ≠ 0)
     (hp : ∀ k, equivProjectivization K (p k) = Projectivization.mk K (v k) (hv k))
     (h01 : p 0 ≠ p 1) (h02 : p 0 ≠ p 2) (h12 : p 1 ≠ p 2) :
     crossRatio (p 0) (p 1) (p 2) (p 3) =
-      if (Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det = 0 then ∞
-      else ↑((Matrix.of ![v 2, v 1]).det * (Matrix.of ![v 0, v 3]).det /
-        ((Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det)) := by
+      projDiv ↑((Matrix.of ![v 2, v 1]).det * (Matrix.of ![v 0, v 3]).det)
+        ↑((Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det) := by
   open Matrix Projectivization in
   have hd {i j : Fin 4} (h : p i ≠ p j) : (of ![v i, v j]).det ≠ 0 :=
     fun h' ↦ h ((eq_iff_det_eq_zero (hp i) (hp j)).2 h')
@@ -119,8 +119,9 @@ theorem crossRatio_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
   rw [crossRatio_eq_gl_smul _ h0 h1 h2, hg]
   simp only [equivProjectivization_symm_apply_mk, hgv, hMv, cons_val_one, cons_val_zero]
   by_cases h : (of ![v 0, v 1]).det * (of ![v 2, v 3]).det = 0
-  · simp only [h, ite_true]
-  · simp only [h, ite_false]
+  · simp [h]
+  · rw [coe_projDiv_coe _ h]
+    simp only [h, ite_false]
     congr 1
     field_simp
 
