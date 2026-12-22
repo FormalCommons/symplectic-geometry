@@ -229,10 +229,7 @@ homology of the product chart restricted to `U`. -/
 theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le
     (x : C) (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) {U : Set (F × C)}
     (hU : IsOpen U) (hxU : ((0 : F), x) ∈ U)
-    (hUs : haveI : Nonempty C := ⟨x⟩; U ⊆ he.productChart.source)
-    (hpre : haveI : Nonempty C := ⟨x⟩
-      (he.productChartInterior.comp (ContinuousMap.inclusion hUs)) ⁻¹' {⟨x, hxT⟩} ⊆
-        {⟨((0 : F), x), hxU⟩}) :
+    (hUs : haveI : Nonempty C := ⟨x⟩; U ⊆ he.productChart.source) :
     haveI : Nonempty C := ⟨x⟩
     (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hU.isOpenEmbedding_subtypeVal
         ⟨((0 : F), x), hxU⟩ (finrank ℝ E)).hom ≫
@@ -240,7 +237,9 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_
         (he.finrank_eq_add hx)) ≫ (he.localHomologyProductChartIso k x hx hxT).hom =
       localHomologyMap (M := U) (N := I.interior T) (S := {⟨((0 : F), x), hxU⟩})
         (T := {⟨x, hxT⟩}) (ModuleCat.of k k)
-        (he.productChartInterior.comp (ContinuousMap.inclusion hUs)) hpre (finrank ℝ E) := by
+        (he.productChartInterior.comp (ContinuousMap.inclusion hUs))
+        (he.productChartInterior_comp_inclusion_preimage_singleton hx hxT hxU hUs)
+        (finrank ℝ E) := by
   have : Nonempty C := ⟨x⟩
   have hincl : ((ContinuousMap.inclusion hUs) : C(U, he.productChart.source)) ⁻¹'
       {⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩} ⊆
@@ -412,21 +411,15 @@ theorem localHomologyProductChartIso_eq (x : C) (hx : (x : T) ∈ e.source)
   have : Nonempty C := ⟨x⟩
   obtain ⟨U, hU, hxU, hU₁, hU₂, G, hG₀, hG₁, hGx⟩ :=
     he.exists_productChart_homotopy he₂ x hx hx₂ hxT
-  have hpre {e' : OpenPartialHomeomorph T (F × H')} (he' : IsNormalSliceChart I I' ν C e')
-      (hx' : (x : T) ∈ e'.source) (hU' : U ⊆ he'.productChart.source) :
-      (he'.productChartInterior.comp (ContinuousMap.inclusion hU')) ⁻¹'
-        {⟨x, hxT⟩} ⊆ {⟨((0 : F), x), hxU⟩} := fun w hw ↦ by
-    have h := mem_singleton_iff.1 (he'.productChartInterior_preimage_singleton hx' hxT hw)
-    exact Subtype.ext (congrArg Subtype.val h :)
   refine Iso.ext ?_
   rw [← cancel_epi ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
       hU.isOpenEmbedding_subtypeVal ⟨((0 : F), x), hxU⟩ (finrank ℝ E)).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
         (he.finrank_eq_add hx))), Category.assoc,
     localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le he k x
-      hx hxT hU hxU hU₁ (hpre he hx hU₁), Category.assoc,
+      hx hxT hU hxU hU₁, Category.assoc,
     localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le he₂ k x
-      hx₂ hxT hU hxU hU₂ (hpre he₂ hx₂ hU₂)]
+      hx₂ hxT hU hxU hU₂]
   refine (localHomologyMap_eq_of_homotopy (ModuleCat.of k k)
     { toContinuousMap := G, map_zero_left := hG₀, map_one_left := hG₁ }
     (fun t w hw hGw ↦ hw (Subtype.ext (hGx t w hGw))) _ _ _).symm
