@@ -14,8 +14,9 @@ Theorem 10.2.5, that a symplectic isotopy of a closed symplectic manifold
 with zero flux is homotopic to a Hamiltonian isotopy, so that the kernel of
 the endpoint flux is $\mathrm{Ham}$, is Tau Ceti's; the part only uses it.
 
-All declarations of Tau Ceti and Mathlib named below were checked against
-the then pinned Tau Ceti `1ecb9b509a56` and its Mathlib. Paths of Tau Ceti
+All declarations of Tau Ceti and Mathlib named below were checked, when
+they were added here, against the versions then pinned: at first Tau Ceti
+`1ecb9b509a56` and its Mathlib. Paths of Tau Ceti
 files are relative to `.lake/packages/TauCeti/TauCeti/`, and paths of the
 library's files relative to `SymplecticGeometry/`.
 

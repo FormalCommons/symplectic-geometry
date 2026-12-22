@@ -17,9 +17,9 @@ arXiv version 4 (arXiv:1309.2370) has the same numbers except in §A.6,
 where its counter runs one lower: the two results of §A.6 cited here,
 A.6.3 and A.6.4, are Lemmas A.6.2 and A.6.3 there.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-Tau Ceti `ee9a02b7a01f` pinned when this file was written, and the Mathlib
-it pins. Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`,
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`ee9a02b7a01f` and the Mathlib it pins. Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`,
 and paths of new files are under `SymplecticGeometry/`.
 
 ## What Tau Ceti already has

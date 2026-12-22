@@ -11,8 +11,8 @@ All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`.
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, as in
 `DESIGN.md`. All statements about Mathlib, Tau Ceti and the library were
-checked against the versions pinned when this file was written (Tau Ceti
-`c9d170eed5a8`).
+checked, when they were written, against the versions then pinned: at first
+Tau Ceti `c9d170eed5a8`.
 
 ## Setting and notation
 

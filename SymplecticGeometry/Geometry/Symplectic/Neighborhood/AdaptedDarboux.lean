@@ -213,7 +213,7 @@ private theorem exists_partialDiffeomorph_apply_eq_of_mpullback_eq {H : StdSpace
   set Λ := hH.localInverse
   obtain ⟨O, hOsub, hOo, h0O⟩ := mem_nhds_iff.1 hHpb
   have hOΛ : IsOpen (Λ.source ∩ Λ ⁻¹' O) := Λ.isOpen_inter_preimage hOo
-  refine ⟨Λ.restrOpen _ hOΛ, restrOpen_darbouxChart hOΛ fun x hx v w ↦ ?_, ?_⟩
+  refine ⟨Λ.restrOpen _ hOΛ, (restrOpen_darbouxChart hOΛ ⟨fun x hx v w ↦ ?_⟩).eval₂_eq, ?_⟩
   · -- `Λ` pulls `stdForm` back to `σ` at `x`, since `H^* σ = stdForm` at `Λ x`.
     obtain ⟨hxΛ, -, hxO⟩ := hx
     rw [SmoothBundleForm.eval₂_apply,
@@ -280,7 +280,7 @@ theorem exists_darbouxChart_inter_range_eq_of_chart (hσ : σ.IsNondegenerate)
     rwa [comp_apply, hcs0, map_zero] at h
   replace hUsub : U ⊆ e₀.source := by simpa using hUsub
   refine ⟨e₀.restrOpen U hUo, ?_, by rwa [PartialDiffeomorph.coe_restrOpen],
-    restrOpen_darbouxChart hUo fun x hx ↦ he₀σ x hx.1, ?_⟩
+    (restrOpen_darbouxChart hUo ⟨fun x hx ↦ he₀σ x hx.1⟩).eval₂_eq, ?_⟩
   · rw [PartialDiffeomorph.restrOpen_source]
     exact ⟨hUsub hU0, hU0⟩
   · rw [PartialDiffeomorph.restrOpen_source, PartialDiffeomorph.coe_restrOpen,

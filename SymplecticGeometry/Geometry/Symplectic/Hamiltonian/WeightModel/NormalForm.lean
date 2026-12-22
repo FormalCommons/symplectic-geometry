@@ -265,7 +265,7 @@ private theorem exists_weightChart_fundamentalVectorField_of_boundaryless [I'.Bo
   let A : StdSpace (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
     EuclideanSpace.sumEquivProd
   -- Compose Tau Ceti's chart with `A⁻¹`, a symplectomorphism onto the standard model.
-  obtain ⟨-, -, hderiv, hform'⟩ := SmoothTwoForm.trans_toDiffeomorph_darbouxChart hform A.symm
+  obtain ⟨-, -, hderiv, hform'⟩ := SmoothTwoForm.trans_toDiffeomorph_darbouxChart ⟨hform⟩ A.symm
     isSymplectomorphism_sumEquivProd.symm
   let chart' := chart.trans A.symm.toDiffeomorph.toPartialDiffeomorph
   let Φ := chart'.symm
@@ -305,7 +305,8 @@ private theorem exists_weightChart_fundamentalVectorField_of_boundaryless [I'.Bo
     have hd (u : StdSpace (Fin n)) :
         mvfderiv I' chart' (Φ z) (mfderiv 𝓘(ℝ, StdSpace (Fin n)) I' Φ z u) = u :=
       chart'.mvfderiv_apply_mfderiv_symm_apply (by simp) hz u
-    rw [SymplecticForm.constSmooth_apply (stdForm (Fin n)) z v w, hform' _ (hΦsrc hz), hd v, hd w]
+    rw [SymplecticForm.constSmooth_apply (stdForm (Fin n)) z v w,
+      hform'.eval₂_eq _ (hΦsrc hz), hd v, hd w]
   · intro z hz (ξ : E)
     -- Tau Ceti's chart sends `ξ_M` to the generator; `chart'` is that chart followed by
     -- `A⁻¹`, and `Φ` is the inverse of `chart'`. As in the moment map step below, `ξ` is

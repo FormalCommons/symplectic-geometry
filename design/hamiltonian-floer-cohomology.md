@@ -21,7 +21,8 @@ were compared with the arXiv source of arXiv:1309.2370.
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`;
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`. Tau Ceti
-declarations named below were checked at `ee9a02b7a01f`. The parts this
+declarations named below were checked, when they were added here, at the
+version then pinned: at first `ee9a02b7a01f`. The parts this
 part builds on (*Flow category diagrams*, *Circle actions on implicit
 atlases*, *Floer trajectories*) have no merged design file yet: what is
 used from them is named below by the file `DESIGN.md` gives and by what it
