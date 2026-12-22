@@ -10,8 +10,6 @@ import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
-import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -187,8 +185,7 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
       (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) := by
     rw [← hKt k]
-    exact σ.continuous_floerEnergyDensity_cylinderKt φ (r k)
-      (((x k).contMDiff_cylinderMap_comp_add (i k) (c k)).of_le (by simp))
+    exact (x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k) (c k)
   have hnn (k : ℕ) (y : ℝ × ℝ) : 0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0)
       (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y := by
@@ -210,13 +207,10 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
     .of_forall fun r ↦ .of_forall fun k ↦ ⟨hint (χ k) z r, .of_forall (hnn (χ k))⟩
   -- The energy density of the limit has period one in `t`, so it is integrable near `z`.
   have hf : IntegrableAtFilter
-      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) := by
-    refine ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem
-      (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2), ?_⟩
-    refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := volume) (s := univ) (a := 0)
-      (ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl)
-        (σ.flowLineHamiltonian_add_one ℓ) hvper) (by rwa [zero_add])).mono_set ?_
-    exact fun y hy ↦ ⟨mem_univ _, by simpa using Ioo_subset_Ico_self hy.2⟩
+      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) :=
+    ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem
+      (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2),
+      σ.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian ℓ hvper hvint⟩
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
   have hscale : Tendsto ε' atTop (𝓝 0) := tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale
