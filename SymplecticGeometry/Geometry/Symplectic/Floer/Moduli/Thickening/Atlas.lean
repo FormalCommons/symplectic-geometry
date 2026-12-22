@@ -39,6 +39,19 @@ of `A`: it sends the class of a stable `B`-thickened trajectory `x` to the class
 restriction `x.restrict h _` (`ThickenedTrajectory.restrict`), which is stable by
 `ThickenedTrajectory.IsStable.restrict` (`footprintMap_mk`).
 
+The footprint maps are continuous (`continuous_footprintMap`), with the subspace topology on the
+zero set. A marked thickened trajectory of `B` whose vectors vanish at the indices of `B \ A`
+restricts to one of `A` (`SymplecticGeometry.Floer.MarkedThickenedTrajectory.restrict`), with
+the same marks and the labels `pos` of the data of `A`; its graph is the image of the graph of the
+first under the projection of the obstruction spaces of `B` onto those of `A`
+(`MarkedThickenedTrajectory.graph_restrict`). So the restriction of the classes of marked
+thickened trajectories over the zero set
+(`SymplecticGeometry.Floer.markedThickenedModuli.restrict`) is continuous, and forgetting the
+marks takes it to the footprint map (`markedThickenedModuli.forgetMarks_restrict`). The zero set
+is closed (`isClosed_kuranishiZeroSet`), so continuity on it can be read on its preimages in the
+classes of marked thickened trajectories
+(`SymplecticGeometry.Floer.continuous_thickenedModuli_subtype_iff`).
+
 The maps have the types of the fields `kuranishi` and `footprintMap` of Tau Ceti's
 `TauCeti.ImplicitAtlas.Core`, and the compatibilities below are stated as its fields of the same
 names:
@@ -65,7 +78,9 @@ proofs follow theirs; the action and its lemmas follow the `MulAction` instance 
 `SymplecticGeometry.StableMap.footprintMap_act`; the continuity of the action and of the Kuranishi
 maps follows `SymplecticGeometry.StableMap.thickened.instContinuousConstSMul` and
 `SymplecticGeometry.StableMap.continuous_kuranishi`, through the marked thickened trajectories in
-place of the graph map of a thickened space.
+place of the graph map of a thickened space; the continuity of the footprint maps follows
+`SymplecticGeometry.StableMap.continuous_footprintMap` in reading the footprint map on graphs as
+a projection of the obstruction spaces, through the marked thickened trajectories too.
 
 ## References
 
@@ -80,8 +95,6 @@ open AlgebraicTopology CategoryTheory HomotopyGroup TauCeti Set
 namespace SymplecticGeometry
 
 namespace Floer
-
-namespace thickenedModuli
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
@@ -99,6 +112,8 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A B C : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+
+namespace thickenedModuli
 
 open ObjectProperty.IsoClasses
 
@@ -338,6 +353,192 @@ theorem mk_mem_range_footprintMap_iff (hAB : A ⊆ B) {x : ThickenedTrajectory �
       ∃ (y : ThickenedTrajectory σ p q h 𝔰 B) (_ : y.IsStable)
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0), Nonempty (y.restrict hAB hz ⟶ x) := by
   simp only [range_footprintMap, mem_ofPred_eq, mk_eq_mk_iff]
+
+end thickenedModuli
+
+/-! ### Restricting marked thickened trajectories -/
+
+namespace MarkedThickenedTrajectory
+
+variable {r' : ℕ}
+
+/-- **The restriction of a marked thickened trajectory** to a subset `A` of its indices `B`, when
+its vectors vanish at the indices of `B \ A`: the restriction of its thickened trajectory
+(`ThickenedTrajectory.restrict`), which has the same domain, with the same marks, and the labels
+`pos` of the extra marks of the data of `A`. -/
+-- Reducible, as `toMarkedPreTrajectory` is, so that its thickened trajectory is seen to be
+-- `x.toThickenedTrajectory.restrict hAB hx` in the types of the arrows of `restrictHom`.
+abbrev restrict (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q h 𝔰 B r')
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : MarkedThickenedTrajectory σ p q h 𝔰 A r' where
+  toThickenedTrajectory := x.toThickenedTrajectory.restrict hAB hx
+  isStable := x.isStable.restrict hAB hx
+  marks := x.marks
+  marks_point_inl := x.marks_point_inl
+  isStable_markedDomain := x.isStable_markedDomain
+  pos l := x.pos ⟨⟨l.1, hAB l.1.property⟩, l.2⟩
+  marks_point_inr_pos α k := x.marks_point_inr_pos ⟨α, hAB α.property⟩ k
+
+variable (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q h 𝔰 B r')
+  (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
+
+@[simp]
+theorem restrict_toThickenedTrajectory :
+    (x.restrict hAB hx).toThickenedTrajectory = x.toThickenedTrajectory.restrict hAB hx :=
+  (rfl)
+
+/-- The restriction keeps the marked pre-trajectory: the domain, its marks and the map. -/
+@[simp]
+theorem restrict_toMarkedPreTrajectory :
+    (x.restrict hAB hx).toMarkedPreTrajectory = x.toMarkedPreTrajectory :=
+  (rfl)
+
+@[simp]
+theorem restrict_pos (l : Σ α : A, Fin α.val.2.r) :
+    (x.restrict hAB hx).pos l = x.pos ⟨⟨l.1, hAB l.1.property⟩, l.2⟩ :=
+  (rfl)
+
+/-- **The graph of the restriction** is the image of the graph of `x` under the projection
+`Finset.restrict₂ hAB` of the product of the obstruction spaces of the data of `B` onto that of
+the data of `A`. -/
+theorem graph_restrict :
+    (x.restrict hAB hx).graph =
+      x.graph.map (Prod.map id (Prod.map id (Finset.restrict₂ (π := fun α ↦ α.2.E) hAB)))
+        (continuous_id.prodMap
+          (continuous_id.prodMap (Finset.continuous_restrict₂ (A := fun α ↦ α.2.E) hAB))) := by
+  refine TopologicalSpace.NonemptyCompacts.ext ?_
+  rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, coe_graph,
+    restrict_toMarkedPreTrajectory, Set.image_image]
+  refine Set.image_congr fun z _ ↦ ?_
+  simp only [Prod.map_apply, id_eq, Prod.mk.injEq, true_and, Finset.restrict₂_def]
+  exact funext fun α ↦ ThickenedTrajectory.restrict_e hAB x.toThickenedTrajectory hx α
+
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 B r'}
+  {hy : ∀ α : B, α.val ∉ A → y.e α = 0}
+
+variable (hy) in
+/-- An arrow `x ⟶ y` of marked thickened trajectories gives an arrow between their restrictions,
+with the same arrow of pre-trajectories (`ThickenedTrajectory.restrictHom`). -/
+def restrictHom (f : x ⟶ y) : x.restrict hAB hx ⟶ y.restrict hAB hy :=
+  ⟨InducedCategory.homMk (ThickenedTrajectory.restrictHom hAB hx hy f.val.hom),
+    mem_isoSubgroupoid_arrows_iff.2 (by
+      rw [InducedCategory.homMk_hom, ThickenedTrajectory.val_hom_restrictHom]
+      exact mem_isoSubgroupoid_arrows_iff.1 f.property)⟩
+
+end MarkedThickenedTrajectory
+
+namespace markedThickenedModuli
+
+variable {r' : ℕ}
+
+open Groupoid.IsoClasses
+
+/-- The class of a marked thickened trajectory of `B` lies over the zero set of the Kuranishi
+maps of the indices of `B \ A` exactly when its vectors at those indices vanish. -/
+theorem mk_mem_preimage_kuranishiZeroSet_iff {x : MarkedThickenedTrajectory σ p q h 𝔰 B r'} :
+    mk x ∈ thickenedModuli.forgetMarks r' ⁻¹'
+        kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B ↔
+      ∀ α : B, α.val ∉ A → x.e α = 0 := by
+  rw [mem_preimage, thickenedModuli.forgetMarks_mk, thickenedModuli.mk_mem_kuranishiZeroSet_iff]
+
+/-- **The restriction of the classes of marked thickened trajectories** to a subset `A` of the
+indices `B`, over the zero set of the Kuranishi maps of the indices of `B \ A`: the class of `x`
+goes to the class of its restriction (`restrict_mk`). Forgetting the marks takes it to the
+footprint map (`forgetMarks_restrict`). -/
+def restrict (hAB : A ⊆ B) (r' : ℕ) :
+    (thickenedModuli.forgetMarks r' ⁻¹'
+        kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B) →
+      markedThickenedModuli σ p q h 𝔰 A r' :=
+  liftSubtype (fun x hx ↦ mk (x.restrict hAB (mk_mem_preimage_kuranishiZeroSet_iff.1 hx)))
+    fun _ _ _ _ f ↦ mk_eq_mk_of_hom (MarkedThickenedTrajectory.restrictHom hAB _ _ f)
+
+@[simp]
+theorem restrict_mk (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q h 𝔰 B r')
+    (hx : mk x ∈ thickenedModuli.forgetMarks r' ⁻¹'
+        kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B) :
+    restrict hAB r' ⟨mk x, hx⟩ = mk (x.restrict hAB (mk_mem_preimage_kuranishiZeroSet_iff.1 hx)) :=
+  liftSubtype_mk ..
+
+/-- **Forgetting the marks of a restriction** is the footprint map of the class with its marks
+forgotten. -/
+theorem forgetMarks_restrict (hAB : A ⊆ B)
+    (c : thickenedModuli.forgetMarks r' ⁻¹'
+        kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B) :
+    thickenedModuli.forgetMarks r' (restrict hAB r' c) =
+      thickenedModuli.footprintMap hAB (Set.restrictPreimage _ _ c) := by
+  obtain ⟨c, hc⟩ := c
+  induction c using ind with | h x => ?_
+  have hc' := hc
+  rw [mem_preimage, thickenedModuli.forgetMarks_mk] at hc'
+  have : Set.restrictPreimage _ (thickenedModuli.forgetMarks r') ⟨mk x, hc⟩ =
+      ⟨ObjectProperty.IsoClasses.mk x.toThickenedTrajectory x.isStable, hc'⟩ :=
+    Subtype.ext (thickenedModuli.forgetMarks_mk x)
+  rw [restrict_mk, thickenedModuli.forgetMarks_mk, this, thickenedModuli.footprintMap_mk]
+
+/-- **The graph of a restriction**: its labels are those of the class at the extra marks of the
+data of `A`, and its compact set is the image of that of the class under the projection
+`Finset.restrict₂ hAB` of the product of the obstruction spaces
+(`MarkedThickenedTrajectory.graph_restrict`). -/
+theorem graph_restrict (hAB : A ⊆ B)
+    (c : thickenedModuli.forgetMarks r' ⁻¹'
+        kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B) :
+    graph (restrict hAB r' c) = ((fun l ↦ (graph c.val).1 ⟨⟨l.1, hAB l.1.property⟩, l.2⟩),
+      (graph c.val).2.map (Prod.map id (Prod.map id (Finset.restrict₂ (π := fun α ↦ α.2.E) hAB)))
+        (continuous_id.prodMap
+          (continuous_id.prodMap (Finset.continuous_restrict₂ (A := fun α ↦ α.2.E) hAB)))) := by
+  obtain ⟨c, hc⟩ := c
+  induction c using ind with | h x => ?_
+  rw [restrict_mk, graph_mk, graph_mk, MarkedThickenedTrajectory.graph_restrict]
+
+/-- **The restriction of the classes of marked thickened trajectories is continuous**: through
+the graph, it restricts the labels and moves the compact set by a continuous projection
+(`graph_restrict`). -/
+theorem continuous_restrict (hAB : A ⊆ B) (r' : ℕ) :
+    Continuous (restrict (σ := σ) (p := p) (q := q) (h := h) hAB r') := by
+  refine isInducing_graph.continuous_iff.2 ?_
+  simp only [Function.comp_def, graph_restrict]
+  have hg := continuous_graph.comp (continuous_subtypeVal (p := (· ∈
+    thickenedModuli.forgetMarks (σ := σ) (p := p) (q := q) (h := h) r' ⁻¹'
+      kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B)))
+  exact (continuous_pi fun l ↦ (continuous_apply _).comp (continuous_fst.comp hg)).prodMk
+    ((continuous_id.prodMap (continuous_id.prodMap
+      (Finset.continuous_restrict₂ (A := fun α ↦ α.2.E) hAB))).nonemptyCompacts_map.comp
+        (continuous_snd.comp hg))
+
+end markedThickenedModuli
+
+namespace thickenedModuli
+
+/-- **The zero sets of the Kuranishi maps are closed** in the thickened spaces, since the
+Kuranishi maps are continuous (`continuous_kuranishi`). -/
+theorem isClosed_kuranishiZeroSet :
+    IsClosed (kuranishiZeroSet (fun J α ↦ kuranishi (σ := σ) (p := p) (q := q) (h := h) J α)
+      A B) := by
+  have hZ : kuranishiZeroSet (fun J α ↦ kuranishi (σ := σ) (p := p) (q := q) (h := h) J α) A B =
+      ⋂ (α : B) (_ : α.val ∉ A), kuranishi B α ⁻¹' {0} := by
+    ext c
+    simp only [mem_kuranishiZeroSet, mem_iInter, mem_preimage, mem_singleton_iff]
+  rw [hZ]
+  exact isClosed_iInter fun α ↦ isClosed_iInter fun _ ↦
+    isClosed_singleton.preimage (continuous_kuranishi α)
+
+/-- **The footprint maps are continuous** for the Gromov topologies, on the zero set of the
+Kuranishi maps of the indices of `B \ A` with the subspace topology. The zero set is closed
+(`isClosed_kuranishiZeroSet`), so it suffices to check this on the classes of marked thickened
+trajectories over it (`continuous_thickenedModuli_subtype_iff`), where the footprint map is the
+restriction of the marks forgotten (`markedThickenedModuli.forgetMarks_restrict`), which is
+continuous (`markedThickenedModuli.continuous_restrict`). This is the form of the field
+`TauCeti.ImplicitAtlas.Core.continuous_footprintMap`.
+
+Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
+continuity of the footprint maps. -/
+theorem continuous_footprintMap (hAB : A ⊆ B) :
+    Continuous (footprintMap (σ := σ) (p := p) (q := q) (h := h) hAB) := by
+  refine (continuous_thickenedModuli_subtype_iff isClosed_kuranishiZeroSet).2 fun r' ↦ ?_
+  have hc : footprintMap hAB ∘ Set.restrictPreimage _ (forgetMarks r') =
+      forgetMarks r' ∘ markedThickenedModuli.restrict hAB r' :=
+    funext fun c ↦ (markedThickenedModuli.forgetMarks_restrict hAB c).symm
+  rw [hc]
+  exact (continuous_forgetMarks r').comp (markedThickenedModuli.continuous_restrict hAB r')
 
 end thickenedModuli
 

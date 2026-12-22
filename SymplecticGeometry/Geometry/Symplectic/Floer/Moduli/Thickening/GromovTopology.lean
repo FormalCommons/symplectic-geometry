@@ -135,6 +135,11 @@ class. The proof that the pair determines the class follows
   trajectories is open exactly when its preimage under every `forgetMarks r'` is, a map out of
   them is continuous exactly when its composite with every `forgetMarks r'` is, and these maps
   are continuous.
+* `SymplecticGeometry.Floer.isClosed_thickenedModuli_iff` and
+  `SymplecticGeometry.Floer.continuous_thickenedModuli_subtype_iff`: the same for closed sets,
+  and, on a closed set of a thickened space with the subspace topology, a map is continuous
+  exactly when its composites with the maps `forgetMarks r'`, restricted to the preimages of
+  that set, are.
 * `SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`: the pair of `γ • c`, and the
   instance `ContinuousConstSMul` on the classes of marked thickened trajectories that it gives.
 
@@ -887,6 +892,37 @@ theorem thickenedModuli.continuous_forgetMarks (r' : ℕ) :
     Continuous (forgetMarks r' : markedThickenedModuli σ p q h 𝔰 A r' →
       thickenedModuli σ p q h 𝔰 A) :=
   continuous_thickenedModuli_iff.1 continuous_id r'
+
+/-- **Closed sets of the Gromov topology on a thickened space.** A set of classes of thickened
+trajectories is closed exactly when, for every `r'`, its preimage under forgetting the marks is
+closed in the space of classes of marked thickened trajectories with `r'` extra marks. -/
+theorem isClosed_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)} :
+    IsClosed s ↔ ∀ r', IsClosed (thickenedModuli.forgetMarks r' ⁻¹' s) := by
+  simp only [← isOpen_compl_iff, isOpen_thickenedModuli_iff, preimage_compl]
+
+/-- **Continuous maps out of a closed set of a thickened space.** On a closed set `s` of classes
+of thickened trajectories, with the subspace topology, a map is continuous exactly when, for every
+`r'`, its composite with forgetting the marks is continuous on the preimage of `s` in the space of
+classes of marked thickened trajectories with `r'` extra marks. A set of `s` whose preimages are
+closed is closed in the thickened space (`isClosed_thickenedModuli_iff`), since the preimage of
+`s` is closed. -/
+theorem continuous_thickenedModuli_subtype_iff {s : Set (thickenedModuli σ p q h 𝔰 A)}
+    (hs : IsClosed s) {Y : Type*} [TopologicalSpace Y] {g : s → Y} :
+    Continuous g ↔ ∀ r', Continuous (g ∘ s.restrictPreimage (thickenedModuli.forgetMarks r')) := by
+  refine ⟨fun hg r' ↦ hg.comp (thickenedModuli.continuous_forgetMarks r').restrictPreimage,
+    fun hg ↦ continuous_iff_isClosed.2 fun t ht ↦ ?_⟩
+  have hc : IsClosed (Subtype.val '' (g ⁻¹' t)) := by
+    refine isClosed_thickenedModuli_iff.2 fun r' ↦ ?_
+    have hs' := hs.preimage (thickenedModuli.continuous_forgetMarks r')
+    convert hs'.isClosedMap_subtypeVal _ (ht.preimage (hg r'))
+    ext c
+    constructor
+    · rintro ⟨⟨_, hd'⟩, hd, rfl⟩
+      exact ⟨⟨c, hd'⟩, hd, rfl⟩
+    · rintro ⟨d, hd, rfl⟩
+      exact ⟨_, hd, rfl⟩
+  simpa [Subtype.val_injective.preimage_image] using
+    hc.preimage (continuous_subtypeVal (p := (· ∈ s)))
 
 end SymplecticGeometry.Floer
 
