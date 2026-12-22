@@ -74,7 +74,7 @@ variable {C : Type*} [Category* C] {X Y : TopCat.{u}}
 `f⁻¹ U`. The two objects are equal by definition; the isomorphism names the identification, so
 that statements that mix them typecheck without unfolding `TopCat.Sheaf.pushforward`. Its
 equation form is `pushforward_obj_obj_obj`, whose `eqToHom`s merge with others under
-`eqToHom_trans`. -/
+`eqToHom_trans` and `eqToHom_trans_assoc`. -/
 def pushforwardObjObjIso (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
     ((pushforward C f).obj F).obj.obj (op U) ≅ F.obj.obj (op ((Opens.map f).obj U)) :=
   Iso.refl _

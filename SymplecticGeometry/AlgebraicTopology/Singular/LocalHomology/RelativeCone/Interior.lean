@@ -599,12 +599,12 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
   rw [IsOpen.sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ObjectProperty.eqToHom_hom,
     eqToHom_app, Category.assoc, eqToHom_trans_assoc]
-  -- the last `eqToHom`, from `orientationSheaf_def` in the statement, ends at the sections of the
-  -- pushforward over `U`, where `kRestrict` on `V` starts at `TopCat.KPresheaf.toPresheafObj`;
-  -- these agree only by unfolding both, so `rw` does not match the composite of the `eqToHom`s
-  -- with `kRestrict`, and they cancel as terms
+  -- the `eqToHom` from `orientationSheaf_def` in the statement ends at the sections of the
+  -- pushforward over `U`, and the one before `kRestrict` in the restriction isomorphism lemma
+  -- starts at the sections of the sheaf of the orientation K-sheaf over `V`; these agree only by
+  -- unfolding the pushforward, so `rw [eqToHom_trans_assoc]` fails and they merge as terms
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
-    ((eqToHom_trans_assoc _ _ _).trans (Category.id_comp _))))))).trans ?_
+    (eqToHom_trans_assoc _ _ _)))))).trans ?_
   rw [relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict k hE hNI hN V L hL]
   -- in the composite left of the K-sheaf pullback isomorphism, a section of the restricted sheaf
   -- over `V` meets `kRestrict` in the same way, so it is reassociated as a term
