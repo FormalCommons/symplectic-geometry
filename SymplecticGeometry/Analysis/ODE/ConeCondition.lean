@@ -11,7 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import TauCeti.Algebra.Group.Semiconj
 import TauCeti.Analysis.Normed.Module.Dual.Basic
 
