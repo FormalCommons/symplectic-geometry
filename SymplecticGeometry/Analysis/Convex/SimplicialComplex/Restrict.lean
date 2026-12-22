@@ -19,9 +19,9 @@ state.
 
 ## Main results
 
-* `Geometry.SimplicialComplex.restrictConvexHull_map`: the image of a complex under an affine map
-  that is injective on its underlying space and on a set `B`, restricted to the image of `B`, is
-  the image of the restriction to `B`.
+* `Geometry.SimplicialComplex.restrictConvexHull_map`: the image of a complex under a map that is
+  affine on each closed simplex and injective on its underlying space and on a set `B`,
+  restricted to the image of `B`, is the image of the restriction to `B`.
 * `Geometry.SimplicialComplex.restrictConvexHull_space_of_le`: restricting a complex to the
   underlying space of a subcomplex gives that subcomplex back.
 -/
@@ -37,27 +37,29 @@ section Map
 variable {𝕜 E F : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [AddCommGroup E]
   [Module 𝕜 E] [AddCommGroup F] [Module 𝕜 F] {K : SimplicialComplex 𝕜 E} {B : Set E}
 
-/-- Let `f` be an affine map that is injective on `|K| ∪ B`. The simplices of the image of `K`
-under `f` whose closed simplices lie in `f '' B` are the images of the simplices of `K` whose
-closed simplices lie in `B`. -/
-theorem restrictConvexHull_map (f : E →ᵃ[𝕜] F) (hf : InjOn f (K.space ∪ B)) :
-    (K.map f (hf.mono subset_union_left) fun _ _ => ⟨f, eqOn_refl _ _⟩).restrictConvexHull
-        (f '' B) =
+/-- Let `f` be a map that is injective on `|K| ∪ B` and agrees with an affine map on each closed
+simplex of `K`. The simplices of the image of `K` under `f` whose closed simplices lie in `f '' B`
+are the images of the simplices of `K` whose closed simplices lie in `B`. -/
+theorem restrictConvexHull_map (f : E → F) (hf : InjOn f (K.space ∪ B))
+    (haff : ∀ s ∈ K.faces, ∃ g : E →ᵃ[𝕜] F, EqOn f g (convexHull 𝕜 (s : Set E))) :
+    (K.map f (hf.mono subset_union_left) haff).restrictConvexHull (f '' B) =
       (K.restrictConvexHull B).map f
         (hf.mono (space_restrictConvexHull_subset.trans (inter_subset_left.trans
           subset_union_left)))
-        fun _ _ => ⟨f, eqOn_refl _ _⟩ := by
+        fun s hs => haff s (mem_restrictConvexHull_faces.1 hs).1 := by
   ext t
   simp only [mem_restrictConvexHull_faces, mem_map_faces]
   constructor
   · rintro ⟨⟨s, hs, hst⟩, hsB⟩
     refine ⟨s, ⟨hs, ?_⟩, hst⟩
-    rw [← hst, ← f.image_convexHull] at hsB
+    obtain ⟨g, hg⟩ := haff s hs
+    rw [← hst, ← hg.image_convexHull] at hsB
     exact (hf.image_subset_image_iff ((convexHull_subset_space hs).trans subset_union_left)
       subset_union_right).1 hsB
   · rintro ⟨s, ⟨hs, hsB⟩, hst⟩
     refine ⟨⟨s, hs, hst⟩, ?_⟩
-    rw [← hst, ← f.image_convexHull]
+    obtain ⟨g, hg⟩ := haff s hs
+    rw [← hst, ← hg.image_convexHull]
     exact image_mono hsB
 
 end Map

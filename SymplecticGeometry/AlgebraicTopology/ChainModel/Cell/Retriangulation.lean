@@ -293,8 +293,7 @@ theorem face_coordComplex (s : X.Idx) :
     (X.face s).triangulation.K.coordComplex = (X.stratumComplex s).map
       (LinearMap.funLeft ℝ ℝ (X.faceVertexEmb s)).toAffineMap
       (X.leftInvOn_extendByZero_funLeft s).injOn fun _ _ => ⟨_, eqOn_refl _ _⟩ := by
-  rw [← stratumComplex_top, face_stratumComplex]
-  rfl
+  simp only [← stratumComplex_top, face_stratumComplex, coe_top_face]
 
 variable (X) in
 /-- The **complex induced on a face** by a retriangulation `r` of the triangulation of a cell `X`:
@@ -316,6 +315,15 @@ theorem faceComplex_def (r : X.triangulation.Retriangulation) (s : X.Idx) :
         (Geometry.SimplicialComplex.space_restrictConvexHull_subset.trans inter_subset_right))
       fun _ _ => ⟨_, eqOn_refl _ _⟩ :=
   (rfl)
+
+/-- The simplices of the complex induced by `r` on the face of `X` at `s` are the restrictions of
+coordinates of the simplices of `r` whose closed simplices lie in the closed stratum of `s`. -/
+theorem mem_faceComplex_faces {r : X.triangulation.Retriangulation}
+    {t : Finset ((X.face s).triangulation.ι → ℝ)} :
+    t ∈ (X.faceComplex r s).faces ↔ ∃ u ∈ r.complex.faces,
+      convexHull ℝ ↑u ⊆ (X.stratumComplex s).space ∧
+        LinearMap.funLeft ℝ ℝ (X.faceVertexEmb s) '' ↑u = t := by
+  simp [faceComplex_def, Geometry.SimplicialComplex.mem_map_faces, and_assoc]
 
 /-- **The induced complex in the coordinates of the cell.** Extended by zero along the inclusion
 of the vertices of the face of `X` at `s`, the complex induced by `r` on that face is the
@@ -363,6 +371,7 @@ theorem finite_faces_faceComplex (r : X.triangulation.Retriangulation) (s : X.Id
 
 /-- The complex induced by the trivial retriangulation on the face of `X` at `s` is the coordinate
 complex of the face. -/
+@[simp]
 theorem faceComplex_default (s : X.Idx) :
     X.faceComplex default s = (X.face s).triangulation.K.coordComplex := by
   have := Fintype.ofFinite X.triangulation.ι
@@ -409,20 +418,15 @@ theorem IsCompatible.faceRetriangulation_complex {r : X.triangulation.Retriangul
     (hr.faceRetriangulation s).complex = X.faceComplex r s :=
   (rfl)
 
-/-- A vertex of the retriangulation induced on a face, extended by zero, is a vertex of `r`. -/
-theorem IsCompatible.extendByZero_mem_vertices {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) {y : (X.face s).triangulation.ι → ℝ}
-    (hy : y ∈ (hr.faceRetriangulation s).complex.vertices) :
-    Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s) y ∈ r.complex.vertices := by
-  rw [IsCompatible.faceRetriangulation_complex] at hy
-  exact extendByZero_mem_vertices_of_mem_faceComplex hy
-
 /-- The vertices of the retriangulation induced on a face, in the order of its ordered
 triangulation, are ordered as their extensions by zero are ordered among the vertices of `r`. -/
 theorem IsCompatible.faceRetriangulation_le_iff {r : X.triangulation.Retriangulation}
     (hr : X.IsCompatible r) {y y' : (hr.faceRetriangulation s).toOrderedTriangulation.ι} :
-    y ≤ y' ↔ @LE.le r.toOrderedTriangulation.ι _ ⟨_, hr.extendByZero_mem_vertices y.property⟩
-      ⟨_, hr.extendByZero_mem_vertices y'.property⟩ :=
+    y ≤ y' ↔ @LE.le r.toOrderedTriangulation.ι _
+      ⟨_, extendByZero_mem_vertices_of_mem_faceComplex (r := r) (s := s) (y := y.val)
+        (hr.faceRetriangulation_complex s ▸ y.property)⟩
+      ⟨_, extendByZero_mem_vertices_of_mem_faceComplex (r := r) (s := s) (y := y'.val)
+        (hr.faceRetriangulation_complex s ▸ y'.property)⟩ :=
   Iff.rfl
 
 /-- The retriangulation induced on a face by a retriangulation compatible with the strata is
@@ -438,7 +442,7 @@ theorem IsCompatible.isCompatible_faceRetriangulation {r : X.triangulation.Retri
       (Geometry.SimplicialComplex.space_restrictConvexHull_subset.trans inter_subset_right) hts
   rw [IsCompatible.faceRetriangulation_complex, face_stratumComplex,
     Geometry.SimplicialComplex.space_map, faceComplex_def,
-    Geometry.SimplicialComplex.restrictConvexHull_map _ hinj]
+    Geometry.SimplicialComplex.restrictConvexHull_map _ hinj fun _ _ => ⟨_, eqOn_refl _ _⟩]
   simp only [Geometry.SimplicialComplex.restrictConvexHull_restrictConvexHull,
     inter_eq_right.2 hts]
   exact (hr t.val).map
@@ -448,8 +452,7 @@ complex of the face as its complex. -/
 theorem isCompatible_default_faceRetriangulation_complex (s : X.Idx) :
     ((isCompatible_default (X := X)).faceRetriangulation s).complex =
       (default : (X.face s).triangulation.Retriangulation).complex := by
-  rw [IsCompatible.faceRetriangulation_complex, faceComplex_default,
-    OrderedTriangulation.Retriangulation.default_complex]
+  simp
 
 end FaceCoordinates
 
