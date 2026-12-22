@@ -59,7 +59,9 @@ composed with either is onto exactly when its range and that kernel span the tan
   they meet it (`halfLine_plane_mem_image_simplexIncl_iff`), at a point of its essential boundary
   exactly when `t = 0` (`mem_essBoundary_halfLine_iff`).
 * `SymplecticGeometry.Floer.not_isTransverseAt_of_rank_mfderiv_le_one`: a map whose
-  derivative at a point sent into `D` has rank at most one is not transverse to `D` there.
+  derivative at a point sent into `D` has rank at most one is not transverse to `D` there;
+  `SymplecticGeometry.Floer.IsDivisorModel.not_isTransverseAt_of_rank_mfderiv_le_one` takes the
+  chart from `IsDivisorModel I D`.
 * `SymplecticGeometry.Floer.not_isTransverse_const`: a constant map from a nonempty manifold onto
   a point at which `D` has a chart is not transverse to `D`;
   `SymplecticGeometry.Floer.not_isTransverse_halfLine_const` is its case for `halfLine`.
@@ -373,6 +375,17 @@ theorem not_isTransverseAt_of_rank_mfderiv_le_one (hz : f z ∈ simplexIncl M n 
   rw [LinearMap.rank, ← ContinuousLinearMap.toLinearMap_comp, rank_range_of_surjective _ hs,
     rank_prod', rank_self, Cardinal.lift_one, Cardinal.lift_le_one_iff] at hle
   exact absurd hle (by norm_num)
+
+/-- **A map whose derivative has rank at most one is not transverse to a modelled divisor.** If
+`D` has a chart at each of its points, `f` sends `z` into `D`, and the derivative of `f` at `z`
+has rank at most one, then `f` is not transverse to `D` at `z`. -/
+theorem IsDivisorModel.not_isTransverseAt_of_rank_mfderiv_le_one (hD : IsDivisorModel I D)
+    (hz : f z ∈ simplexIncl M n '' D)
+    (hf : (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z).toLinearMap.rank ≤ 1) :
+    ¬IsTransverseAt I_S I D f z := by
+  obtain ⟨q, hq, hqf⟩ := hz
+  obtain ⟨c⟩ := isDivisorModel_iff.1 hD q hq
+  exact Floer.not_isTransverseAt_of_rank_mfderiv_le_one ⟨q, hq, hqf⟩ c (hqf ▸ c.mem_source) hf
 
 /-- **A constant map onto a point of a divisor is not transverse to it.** If `D` has a chart `c`
 at `p`, then a constant map from a nonempty manifold onto `p` has zero derivative, so the normal

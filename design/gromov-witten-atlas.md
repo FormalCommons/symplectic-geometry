@@ -298,7 +298,7 @@ Pardon's in general.
   tuple is not assumed, since it follows from the fields of `CurveChart`
   (`CurveChart.unfolding_eventuallyEq`). At a tuple `x` near the marks'
   tuple, the second `iso x` after the inverse of the first is an
-  isomorphism between two fibres, so by `isIsomorphic_fibre_iff` and
+  isomorphism between two fibres, so by `nonempty_hom_fibre_iff` and
   `bijective_fibreIso` it is `fibreIso γ` for some `γ`, and by
   `smul_fibreHomeomorph` the second lift at `(x, z)` is `γ` applied to
   the first. At the marks' tuple both unfoldings are the identity, and
@@ -435,7 +435,7 @@ would be vacuous.
   base together with the same number of points of the smooth part of the
   fibre to that moduli space is continuous, and injective near the
   transported centre: two points with the same class differ by an
-  element of the chart's group (`isIsomorphic_fibre_iff`,
+  element of the chart's group (`nonempty_hom_fibre_iff`,
   `bijective_fibreIso`), and no non-trivial element fixes the
   rigidified tuple near the centre. Near a curve without automorphisms
   the moduli space is a manifold of the dimension of the source of this
@@ -691,7 +691,7 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   Definitions 16.2–16.3, so the fibres converge by Theorem 16.6 there.
   Each `classify` is open by invariance of domain on the coarse space,
   with no lift of the chart to an orbifold chart $V/G$: by
-  `isIsomorphic_fibre_iff` and `bijective_fibreIso`, `classify` is
+  `nonempty_hom_fibre_iff` and `bijective_fibreIso`, `classify` is
   injective near a point whose stabilizer has least order nearby, and
   the order of a stabilizer is that of the automorphism group of the
   image; such a point maps to the dense connected manifold $R$ of curves
@@ -1265,7 +1265,7 @@ differentiated in the base.
    `CurveChart.unfolding_eventuallyEq`, nor a comparison of two choices
    is needed for the two theorems. Two choices of the isomorphisms
    `φ β` for `β ∈ B \ A` over one `c` differ by an element of `Γ β`:
-   by `isIsomorphic_fibre_iff` the two points of the base lie in one
+   by `nonempty_hom_fibre_iff` the two points of the base lie in one
    orbit, `γ • b = b'`, and by `bijective_fibreIso` the second
    isomorphism is the first followed by `fibreIso γ b` and an
    automorphism of the fibre that the stabilizer of `b'` induces. This

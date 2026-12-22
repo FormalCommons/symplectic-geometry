@@ -652,10 +652,9 @@ theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (F
     (hC : IsStableDomainCurve g C) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
   obtain ⟨c, -, b, hb⟩ := h.isUnfoldingCover_univ r (ObjectProperty.IsoClasses.mk C hC)
-  rw [CurveChart.classify_def, ObjectProperty.IsoClasses.mk_eq_mk_iff,
-    ← Groupoid.isIsomorphic_iff_nonempty_hom] at hb
+  rw [CurveChart.classify_def, ObjectProperty.IsoClasses.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
-  exact c.finite_auxiliaryAut_of_auxiliaryIso α.inv
+  exact c.finite_auxiliaryAut_of_auxiliaryIso (inv α)
 
 /-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
 fixing every mark. -/
