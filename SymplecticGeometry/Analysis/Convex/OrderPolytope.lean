@@ -26,7 +26,8 @@ Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ
 `CompactSpace` instance on it),
 and, for a finite partial order, that it has nonempty interior
 (`TauCeti.interior_orderPolytope_nonempty`). For `P = Fin n` it is the `n`-simplex in ordered
-coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`.
+coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`. For an empty `P` it is all of `P → ℝ`
+(`TauCeti.orderPolytope_eq_univ`).
 
 The coordinates of a point of the order polytope that are equal to `1`, and those that are
 positive, form upper sets of `P` (`TauCeti.isUpperSet_setOfPred_apply_eq_one`,
@@ -50,6 +51,10 @@ pointwise order, with the set of monotone functions. -/
 theorem orderPolytope_eq_Icc_inter : orderPolytope P = Icc 0 1 ∩ {f | Monotone f} := by
   ext f
   simp [mem_orderPolytope, Pi.le_def, forall_and]
+
+/-- Over an empty preorder, every function lies in the order polytope. -/
+theorem orderPolytope_eq_univ [IsEmpty P] : orderPolytope P = univ :=
+  eq_univ_of_forall fun _ ↦ mem_orderPolytope.2 ⟨isEmptyElim, fun a ↦ isEmptyElim a⟩
 
 theorem convex_orderPolytope : Convex ℝ (orderPolytope P) := by
   rw [orderPolytope_eq_Icc_inter]

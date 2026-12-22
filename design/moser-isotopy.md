@@ -387,7 +387,10 @@ extension*, for Moser's argument along a family.
 The file has the name of Tau Ceti's file. It is in the namespace
 `TauCeti.SmoothTwoForm`. `F` is a finite-dimensional real normed space with
 `form₀ : TauCeti.SymplecticForm F`. For the plan's statement, `F` is
-`StdSpace (Fin n)` and `form₀` is `stdForm (Fin n)`.
+`StdSpace (Fin n)` and `form₀` is `stdForm (Fin n)`. A map `φ : M → F` pulls
+`form₀` back to `ω` at the points of `s` when `ω.IsConstPullbackOn form₀ φ s`,
+a structure defined in this file with the one field `eval₂_eq`; the
+statements of the file write their charts with it.
 
 Milestone: *Darboux theorem with prescribed derivative*, stated as one
 theorem,
@@ -417,8 +420,7 @@ In the namespace `TauCeti.SymplecticForm`, so that it is reached from
 theorem apply_fderiv_transition_eq (form₀ : SymplecticForm F) {ω : SmoothTwoForm I M}
     {φ ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞} {x : M} (hxφ : x ∈ φ.source)
     (hxψ : x ∈ ψ.source)
-    (hφ : ∀ v w, ω.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w))
-    (hψ : ∀ v w, ω.eval₂ x v w = form₀ (mvfderiv I ψ x v) (mvfderiv I ψ x w))
+    (hφ : ω.IsConstPullbackOn form₀ φ {x}) (hψ : ω.IsConstPullbackOn form₀ ψ {x})
     (v w : F) :
     form₀ (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) v)
       (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) w) = form₀ v w

@@ -15,6 +15,7 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.Topology.Algebra.CliffordAlgebra.Spin.UniversalCover
 import TauCeti.Topology.Homotopy.DeformationRetract
+import TauCeti.Topology.Homotopy.Homotopic.Rel
 
 /-!
 # Diffeomorphisms of the round 2-sphere and Smale's theorem

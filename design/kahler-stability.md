@@ -21,7 +21,8 @@ Bochnak–Coste–Roy (*Real Algebraic Geometry*, Springer, 1998, §2.5–2.6).
 
 Paths of new files are under `SymplecticGeometry/`, Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`, and the Tau Ceti declarations
-named below were checked against the then pinned version `c9d170eed5a8`. The
+named below were checked, when they were added here, against the version
+then pinned: at first `c9d170eed5a8`. The
 statements below fix the mathematics and the names; the building issues may
 adjust implicit arguments and instance arguments to what elaborates.
 
