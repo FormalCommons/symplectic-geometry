@@ -124,22 +124,17 @@ theorem isClosed_divisor : IsClosed α.divisor :=
 /-- **The classifying map of the chart of a datum induces a bijection** from the orbits of its
 base under its group onto the stable curves of genus zero with `2 + r` marks. -/
 theorem bijective_classifyQuotient : Function.Bijective α.chart.classifyQuotient :=
-  ⟨α.chart.injective_classifyQuotient, by
-    rw [← Set.range_eq_univ, CurveChart.range_classifyQuotient, Set.range_eq_univ]
-    exact α.surjective_classify⟩
+  α.chart.bijective_classifyQuotient_iff.mpr α.surjective_classify
 
-/-- The perturbation of a vector of the obstruction space is smooth. -/
-theorem perturbation_mem_smoothRelativeForms (e : α.E) :
-    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
-      α.chart.family.smoothRelativeForms I M :=
-  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).1
-
-/-- The perturbation of a vector of the obstruction space vanishes near the nodes and the marks
-of the fibres of the chart. -/
-theorem perturbation_mem_relativeFormsVanishingNear (e : α.E) :
-    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
-      α.chart.family.relativeFormsVanishingNear I M (α.chart.family.nodes ∪ α.chart.markSet) :=
-  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).2
+/-- **The perturbation is equivariant**: every `γ` in the group of the chart carries the
+perturbation of `e` to the perturbation of `α.ρ (α.permEquiv γ) e`
+(`CurveChart.IsInvariantPair`). -/
+theorem isInvariantPair_perturbation (γ : α.chart.Γ) (e : α.E) :
+    α.chart.IsInvariantPair γ (α.perturbation e : α.chart.family.RelativeForms I M)
+      (α.perturbation (α.ρ (α.permEquiv γ) e)) := by
+  simpa only [LinearMap.comp_apply, Submodule.subtype_apply, MonoidHom.coe_comp,
+    Function.comp_apply, MulEquiv.coe_toMonoidHom] using
+    α.isEquivariant_perturbation.isInvariantPair γ e
 
 /-- **The pullback of the perturbation is invariant under the group of the chart**: for `γ` in
 the group of the chart, the pullback of the perturbation of `α.ρ (α.permEquiv γ) e` along `φ`
@@ -154,10 +149,8 @@ theorem pullback_perturbation_trans_fibreIso {ι Flag : Type*} {X : ι → Type*
     (u : (Σ i, X i) → M) (z : Σ i, X i) :
     α.chart.pullback (α.perturbation (α.ρ (α.permEquiv γ) e)).val
         (φ.trans (α.chart.fibreIso γ b)) u z =
-      α.chart.pullback (α.perturbation e).val φ u z := by
-  simpa only [LinearMap.comp_apply, Submodule.subtype_apply, MonoidHom.coe_comp,
-    Function.comp_apply, MulEquiv.coe_toMonoidHom] using
-    α.isEquivariant_perturbation.pullback_trans_fibreIso γ e φ u z
+      α.chart.pullback (α.perturbation e).val φ u z :=
+  α.chart.pullback_trans_fibreIso γ (α.isInvariantPair_perturbation γ e) φ u z
 
 /-- **The essential boundary of a datum**: that of its divisor (`Floer.essBoundary`), the points
 of the divisor with a chart of the second local model. -/

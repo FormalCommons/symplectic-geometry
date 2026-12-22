@@ -115,6 +115,19 @@ theorem mem_perturbationForms_iff {η : c.family.RelativeForms I M} :
 
 variable {I M}
 
+/-- The perturbation forms of a chart are smooth. -/
+theorem perturbationForms_le_smoothRelativeForms :
+    c.perturbationForms I M ≤ c.family.smoothRelativeForms I M := by
+  rw [perturbationForms_def]
+  exact inf_le_left
+
+/-- The perturbation forms of a chart vanish near the nodes and the marks of the fibres. -/
+theorem perturbationForms_le_relativeFormsVanishingNear :
+    c.perturbationForms I M ≤
+      c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) := by
+  rw [perturbationForms_def]
+  exact inf_le_right
+
 /-- **A pair of relative forms related by an element of the group of a chart**: `γ` carries
 `η` to `η'` when the following holds. Let `f` be a map of the smooth locus induced by `γ`
 (`CurveChart.exists_contMDiff_smul_incl`), let `(y, x)` be a point of `Y × M`, `v` a vertical
@@ -142,6 +155,15 @@ theorem isEquivariant_zero {V : Type*} [AddCommGroup V] [Module ℝ V]
     (ρ : Representation ℝ c.Γ V) :
     c.IsEquivariant ρ (0 : V →ₗ[ℝ] c.family.RelativeForms I M) :=
   fun _ _ _ _ _ _ _ _ _ ↦ rfl
+
+variable {c} in
+omit [IsManifold I ∞ M] in
+/-- For an equivariant linear map `L` from a representation `ρ`, every `γ` carries `L e` to
+`L (ρ γ e)` (`CurveChart.IsInvariantPair`). -/
+theorem IsEquivariant.isInvariantPair {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {ρ : Representation ℝ c.Γ V} {L : V →ₗ[ℝ] c.family.RelativeForms I M}
+    (hL : c.IsEquivariant ρ L) (γ : c.Γ) (e : V) : c.IsInvariantPair γ (L e) (L (ρ γ e)) :=
+  hL γ e
 
 end CurveChart
 
@@ -197,26 +219,13 @@ abbrev Γ (α : Datum I M g n) : Type :=
 
 variable (α : Datum I M g n)
 
-/-- The perturbation of a vector of the obstruction space is smooth. -/
-theorem perturbation_mem_smoothRelativeForms (e : α.E) :
-    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
-      α.chart.family.smoothRelativeForms I M :=
-  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).1
-
-/-- The perturbation of a vector of the obstruction space vanishes near the nodes and the marks
-of the fibres of the chart. -/
-theorem perturbation_mem_relativeFormsVanishingNear (e : α.E) :
-    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
-      α.chart.family.relativeFormsVanishingNear I M (α.chart.family.nodes ∪ α.chart.markSet) :=
-  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).2
-
 /-- **The perturbation is equivariant**: every `γ` in the group of the datum carries the
 perturbation of `e` to the perturbation of `α.ρ γ e` (`CurveChart.IsInvariantPair`). -/
 theorem isInvariantPair_perturbation (γ : α.Γ) (e : α.E) :
     α.chart.IsInvariantPair γ (α.perturbation e : α.chart.family.RelativeForms I M)
       (α.perturbation (α.ρ γ e)) := by
   simpa only [LinearMap.comp_apply, Submodule.subtype_apply] using
-    α.isEquivariant_perturbation γ e
+    α.isEquivariant_perturbation.isInvariantPair γ e
 
 end Datum
 
@@ -459,7 +468,7 @@ theorem IsEquivariant.pullback_trans_fibreIso {V : Type*} [AddCommGroup V] [Modu
     (hL : c.IsEquivariant ρ L) (γ : c.Γ) (e : V) {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i) :
     c.pullback (L (ρ γ e)) (φ.trans (c.fibreIso γ b)) u z = c.pullback (L e) φ u z :=
-  c.pullback_trans_fibreIso γ (hL γ e) φ u z
+  c.pullback_trans_fibreIso γ (hL.isInvariantPair γ e) φ u z
 
 /-- The pullback along an isomorphism depends on it only through its function on points: two
 isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
