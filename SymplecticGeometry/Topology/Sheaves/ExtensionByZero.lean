@@ -41,7 +41,8 @@ morphism `ψ : G → j^* F'`, it restricts on `U` to `e` followed by `ψ`
 
 The file also compares the sheaves `j_{V!} j_V^* F` for nested open subsets. For `V ≤ W`, the
 restriction to `V` of the counit `j_{W!} j_W^* F → F` is an isomorphism
-(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`), so is
+(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`, an instance
+for `V = W`), so is
 the counit on the sections over `V`
 (`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app_hom_app`) and, on the K-presheaves,
 on the compact subsets of `W`
@@ -124,6 +125,12 @@ theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X
   exact (NatIso.isIso_map_iff (sheafRestrictionCompositionIso h) _).1
     (inferInstanceAs (IsIso ((restrictAlongInclusion h).map (W.sheafRestrict.map _))))
 
+/-- The restriction to an open subset `U` of the counit `j_! j^* F → F` of extension by zero along
+`U` is an isomorphism. -/
+instance isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self (U : Opens X)
+    (F : X.Sheaf D) : IsIso (U.sheafRestrict.map ((U.extendByZeroAdjunction D).counit.app F)) :=
+  isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app le_rfl F
+
 /-- For open subsets `V ≤ W`, the counit `j_! j^* F → F` of extension by zero along `W` is an
 isomorphism on the sections over `V`. -/
 theorem isIso_extendByZeroAdjunction_counit_app_hom_app {V W : Opens X} (h : V ≤ W)
@@ -197,7 +204,6 @@ theorem isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app (F : X.Sheaf C)
     (hx : x ∈ U) :
     IsIso ((TopCat.Presheaf.stalkFunctor C x).map
       ((U.extendByZeroAdjunction C).counit.app F).hom) :=
-  have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app (le_refl U) F
   U.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ hx
 
 /-- On a compact subset `K` of `U`, the counit `j_! j^* F → F` of extension by zero along `U` is an
