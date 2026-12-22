@@ -374,11 +374,8 @@ theorem eventually_notMem_flagPointSet_and_normalizationLift_mem_target
     (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
     ∀ᶠ z' in 𝓝 z, φ z' ∉ flagPointSet (c.fibre b).data ∧
       c.normalizationLift b (φ z') ∈ σ.target := by
-  have hφ : Continuous φ := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact φ.toIso.continuous
   exact ((c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target).preimage
-    hφ).eventually_mem ⟨hz, hzσ⟩
+    φ.continuous).eventually_mem ⟨hz, hzσ⟩
 
 variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
 include hσ
