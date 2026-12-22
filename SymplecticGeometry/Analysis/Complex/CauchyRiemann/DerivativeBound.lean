@@ -27,6 +27,10 @@ Let `u n : ℂ → V` be weak solutions on `Ω`, for an exponent `p > 2`, of the
 `C¹` on compact sets, and square to `-1` along the maps. If the `u n` converge locally uniformly
 on `Ω`, then their derivatives are bounded on every compact subset of `Ω`, uniformly in `n`
 (`TauCeti.exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`).
+If the `u n` also map each compact subset of `Ω` into one compact set, these bounds feed Tau Ceti's
+`TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`,
+and the whole sequence converges in `C¹`, locally uniformly on `Ω`
+(`TauCeti.tendstoLocallyUniformlyOn_fderiv_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`).
 
 The hypothesis `J n (z, u n z)² = -1` cannot be dropped: for `J = 0` the maps
 `u n (s + i t) = sin (n² t) / n` solve the equation and tend to `0` uniformly, while their
