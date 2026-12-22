@@ -321,8 +321,8 @@ private def serreGraphMoveSpecialPointsIso :
     (serreGraph C.data).Iso (serreGraph (C.moveSpecialPoints x hx).data) where
   equivV := Equiv.refl _
   equivE := Equiv.refl _
-  map_src e := by
-    exact (congrArg Sigma.fst (flagPoint_data_moveSpecialPoints hx e) :)
+  -- The source of a branch is the component of its flag point, read through `serreGraph_src`.
+  map_src e := (congrArg Sigma.fst (flagPoint_data_moveSpecialPoints hx e) :)
   map_rev _ := rfl
 
 /-- **The projections of the marks after moving the special points.** If the projection of the
@@ -332,13 +332,13 @@ theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ 
     (hq : C.marking.specialPoint q = ⟨v, C.pointToward v i⟩) :
     (C.moveSpecialPoints x hx).pointToward v i = x q := by
   by_cases hi : (C.marking.point i).1 = v
-  · obtain rfl : q = .inr i := C.eq_of_specialPoint_snd_eq
+  · obtain rfl : q = .inr i := C.marking.eq_of_specialPoint_snd_eq
       (by rw [hq, Marking.specialPoint_inr, hi])
       (by rw [hq, Marking.specialPoint_inr, pointToward_of_fst_eq hi])
     exact pointToward_of_fst_eq (C := C.moveSpecialPoints x hx) hi
   obtain ⟨e, hs, he⟩ := exists_crosses_of_fst_ne hi
   have he₀ := C.marking.specialPoint_inl e
-  obtain rfl : q = .inl e := C.eq_of_specialPoint_snd_eq
+  obtain rfl : q = .inl e := C.marking.eq_of_specialPoint_snd_eq
     ((congrArg Sigma.fst hq).trans (hs.symm.trans ((serreGraph_src e).trans
       (congrArg Sigma.fst he₀.symm))))
     (((congrArg Sigma.snd hq).trans (pointToward_eq_flagPoint hs he)).trans
@@ -1099,9 +1099,8 @@ theorem plumbCrossRatios_eq_crossRatios_stratumDeform (s : C.Flag × Bool ⊕ L 
   have hne {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
       (x (r k) : OnePoint ℂ) ≠ x (r l) := fun he ↦ h <| by
     have hrl := hs _ _ ((hfst k).trans (hfst l).symm) (OnePoint.coe_injective he)
-    have := (congrArg Sigma.snd (hr k)).symm.trans (congrArg Sigma.snd ((congrArg _ hrl).trans
-      (hr l)))
-    exact this
+    exact (congrArg Sigma.snd (hr k)).symm.trans
+      (congrArg Sigma.snd ((congrArg _ hrl).trans (hr l)))
   have hA := crossRatio_eq_det (p := fun k ↦ (x (r k) : OnePoint ℂ)) hv hmk (hne h01) (hne h02)
     (hne h12)
   have hD (k l : Fin 4) (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
@@ -1111,6 +1110,7 @@ theorem plumbCrossRatios_eq_crossRatios_stratumDeform (s : C.Flag × Bool ⊕ L 
     ← crossRatio_psl_smul (C.stratumChart w), hpt, hpt, hpt, hpt, hA, plumbCrossRatios_def,
     plumbNum_def, plumbDen_def, map_mul, map_mul]
   simp only [eval_det_plumbVector]
+  -- The two sides differ only by the local abbreviations `w` and `x`.
   rfl
 
 /-- The vectors of the marks at the parameters `st`. -/
