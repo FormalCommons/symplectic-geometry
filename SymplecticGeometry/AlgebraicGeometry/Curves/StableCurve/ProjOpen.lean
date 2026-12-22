@@ -64,6 +64,8 @@ are those where `TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq` applies.
   `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff`: the open
   set of points at which the new mark has the coordinate of at most one mark, and its points in
   each fibre.
+* `SymplecticGeometry.StableCurve.eq_of_proj_eq_of_apply_snoc_eq`: a point of that set is the
+  only point of its fibre with its coordinate.
 
 ## References
 
@@ -270,6 +272,25 @@ theorem uniqueCoordLocus_subset_compl_nodeLocus : uniqueCoordLocus t ⊆ (nodeLo
   obtain ⟨v, z, -, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
   rw [TreeCurve.toModuli_addMark_mem_nodeLocus_iff hC, ← mem_preimage, preimage_nodeSet] at hwn
   exact hz hwn
+
+/-- **A point of the locus where the new mark has the coordinate of at most one mark is the only
+point of its fibre with its coordinate.** If `w` lies in `uniqueCoordLocus t`, then every point
+`w'` of `Moduli (Option L)` with the same image under `proj h` and the same value at the
+quadruple `some (t 0), some (t 1), some (t 2), none` is `w`. -/
+theorem eq_of_proj_eq_of_apply_snoc_eq (h : 3 ≤ Fintype.card L) {w w' : Moduli (Option L)}
+    (hw : w ∈ uniqueCoordLocus t) (hp : proj h w' = proj h w)
+    (hq : (w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
+      (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :
+    w' = w := by
+  classical
+  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
+  obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
+  obtain ⟨y, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC (hp.trans hCw.symm)
+  obtain ⟨v, z, hv, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
+  rw [TreeCurve.coe_toModuli, TreeCurve.coe_toModuli] at hq
+  simp only [TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq hz hv hq]
 
 end SymplecticGeometry.StableCurve
 
