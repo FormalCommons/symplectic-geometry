@@ -26,6 +26,9 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   simplices form a locally finite family has the same property.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite`: the simplices of a complex with
   finitely many faces form a locally finite family.
+* `Geometry.SimplicialComplex.not_convexHull_subset_of_subset_of_card_eq`: if the convex hull of a
+  nonempty finite set `τ` with `k` points lies in that of no face of a complex with `k` vertices,
+  it lies in that of no subset of a face with as many points as `τ`.
 * `Geometry.SimplicialComplex.affineSpan_eq_of_convexHull_subset`: two faces of geometric
   complexes with as many vertices as each other, the convex hull of one inside that of the other,
   have the same affine span.
@@ -42,13 +45,6 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   contains `t`.
 * `Geometry.SimplicialComplex.eq_of_convexHull_subset_of_card_eq`: the convex hull of a face `s`
   of a complex lies in that of at most one face of another complex with as many vertices.
-* `Geometry.SimplicialComplex.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset`:
-  if a face `τ` of a complex has one vertex fewer than a face `σ` of another, and its convex hull
-  lies in that of `σ` but in that of no facet of `σ`, then the centroid of `τ` lies in the open
-  simplex of `σ`.
-* `Geometry.SimplicialComplex.not_convexHull_subset_of_subset_of_card_eq`: if the convex hull of a
-  nonempty finite set `τ` with `k` points lies in that of no face of a complex with `k` vertices,
-  it lies in that of no subset of a face with as many points as `τ`.
 -/
 
 public section
@@ -58,7 +54,7 @@ namespace Geometry.SimplicialComplex
 section Ring
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
-  {K L : SimplicialComplex 𝕜 E}
+  {K L : SimplicialComplex 𝕜 E} {σ τ : Finset E} {k : ℕ}
 
 /-- A geometric simplicial complex with finitely many simplices has finitely many vertices. -/
 theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
@@ -78,6 +74,16 @@ theorem locallyFinite_convexHull_of_finite [TopologicalSpace E] (hK : K.faces.Fi
     LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
   haveI : Finite K.faces := hK.to_subtype
   locallyFinite_of_finite _
+
+/-- Let `τ` be a nonempty finite set with `k` points whose convex hull lies in that of no face of
+`K` with `k` vertices. Then its convex hull lies in that of no subset of a face `σ` of `K` with as
+many points as `τ`. -/
+theorem not_convexHull_subset_of_subset_of_card_eq (hσ : σ ∈ K.faces)
+    (hτ : τ.Nonempty) (hτk : τ.card = k)
+    (hρ : ∀ ρ ∈ K.faces, ρ.card = k → ¬convexHull 𝕜 (τ : Set E) ⊆ convexHull 𝕜 (ρ : Set E)) :
+    ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull 𝕜 (τ : Set E) ⊆ convexHull 𝕜 (ρ : Set E) :=
+  fun ρ hρσ hρτ =>
+    hρ ρ (K.down_closed hσ hρσ (Finset.card_pos.1 (hρτ ▸ hτ.card_pos))) (hρτ.trans hτk)
 
 end Ring
 
@@ -101,7 +107,7 @@ end Field
 section Real
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {s σ t t' τ : Finset E} {C : Set E} {x : E} {k : ℕ}
+  {s σ t t' : Finset E} {C : Set E} {x : E}
 
 /-- The centroid of a face of a geometric simplicial complex lies in the intrinsic interior of the
 face's convex hull. -/
@@ -147,29 +153,6 @@ theorem eq_of_convexHull_subset_of_card_eq (hs : s ∈ L.faces) (ht : t ∈ K.fa
     (subset_of_mem_intrinsicInterior_of_convexHull_subset hs ht ht' hst hconv hx
       (hconv' (intrinsicInterior_subset hx)))
     (by rw [← hst, ← hst'])
-
-/-- Let `σ` be a face of `K` and `τ` a face of `L` with one vertex fewer than `σ` whose convex hull
-lies in that of `σ` but not in that of any `ρ ⊆ σ` with as many points as `τ`. Then the centroid
-of `τ` lies in the open simplex of `σ`. -/
-theorem centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset (hσ : σ ∈ K.faces)
-    (hτ : τ ∈ L.faces) (hτσ : τ.card + 1 = σ.card)
-    (hτσ' : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (σ : Set E))
-    (hρ : ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
-    τ.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) := by
-  classical
-  exact Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase (K.indep hσ) hτσ'
-    (L.centroid_mem_intrinsicInterior_convexHull hτ) fun v hv =>
-      hρ _ (Finset.erase_subset v σ) (by rw [Finset.card_erase_of_mem hv]; omega)
-
-/-- Let `τ` be a nonempty finite set with `k` points whose convex hull lies in that of no face of
-`K` with `k` vertices. Then its convex hull lies in that of no subset of a face `σ` of `K` with as
-many points as `τ`. -/
-theorem not_convexHull_subset_of_subset_of_card_eq {σ : Finset E} (hσ : σ ∈ K.faces)
-    (hτ : τ.Nonempty) (hτk : τ.card = k)
-    (hρ : ∀ ρ ∈ K.faces, ρ.card = k → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
-    ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E) :=
-  fun ρ hρσ hρτ =>
-    hρ ρ (K.down_closed hσ hρσ (Finset.card_pos.1 (hρτ ▸ hτ.card_pos))) (hρτ.trans hτk)
 
 end Real
 

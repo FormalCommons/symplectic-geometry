@@ -229,7 +229,8 @@ theorem IsSubdivision.encard_setOf_convexHull_subset_eq_two (h : L.IsSubdivision
   have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) :=
     L.centroid_mem_intrinsicInterior_convexHull hτ
   have hxσ : x ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) :=
-    centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset hσ.prop hτ hτσ hτσ' hρ
+    Finset.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset (K.indep hσ.prop)
+      (L.indep hτ) hτσ hτσ' hρ
   have hxH : x ∈ H := convexHull_subset_affineSpan _ (intrinsicInterior_subset hx)
   -- A vertex `w` of `σ` off the affine span of `τ`; moving from `x` towards `w` or away from it
   -- gives points of the open simplex of `σ` on both sides of `τ`.
