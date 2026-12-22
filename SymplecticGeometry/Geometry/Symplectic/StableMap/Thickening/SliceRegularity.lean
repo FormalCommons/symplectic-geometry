@@ -8,6 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.WeakSolution
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
+import TauCeti.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
 # Regularity of the slices of the map read in a chart along a fibre transport
@@ -61,6 +64,20 @@ theorems below, in the namespace `SymplecticGeometry.StableMap`, give `hd` and `
   the same for the lift of the normalization of a representative `x₀` of `c₀`, where `ψ` is
   smooth since the chart of `α` has an unfolding at `x₀.b α`
   (`SymplecticGeometry.CurveChart.Unfolding.contMDiffAt_normalizationLift`).
+
+Transversality of the slices then passes to the representatives of the points of the thickened
+space:
+
+* `ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport`: for the lift of the
+  normalization of a representative `x₀`, a thickened map `x` of class `c` and points `z` of the
+  normalization of `x` and `z'` of that of `x₀`, off the flag points, such that `x` assigns to
+  `z` the transport of the lift of `z'`, the differential of `x.u` at `z` has the same range as
+  that of the slice `f (c, ·)` at `z'`. Near `z`, the map `x.u` is the map read in the chart at
+  `c` along `σ` over `x.b α`, after the fibre coordinate of `x` (`thickened.chartRead_mk`), and
+  `f (c, ·)` is the same map after the fibre coordinate of `x₀`; both fibre coordinates are local
+  diffeomorphisms off the flag points
+  (`SymplecticGeometry.CurveChart.Unfolding.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`),
+  so they do not change the range (Tau Ceti's `IsLocalDiffeomorphAt.range_mfderiv_comp`).
 
 ## References
 
@@ -359,6 +376,87 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
     (hZσ z hz)).of_le (by simp)).contMDiffWithinAt
 
 end Derivative
+
+/-- **A representative and the slice of the map read in the chart have differentials with the same
+range.** Let the chart of `α` have unfoldings, let `x₀` and `x` be thickened maps, `c` the class
+of `x`, and `σ` a partial diffeomorphism from `B × ℂ` to the smooth locus of the family of the
+chart of `α`, over the base. Let `z'` be a point of the normalization of `x₀` such that
+`x₀.φ α z'` is not a flag point and its lift `y` lies in the target of `σ`, with
+`(x.b α, (σ.symm y).2)` in the source of `σ`, and let `z` be a point of the normalization of `x`
+such that `x.φ α z` is not a flag point and `x.chartPoint α z` is the image of
+`σ.fiberTransport (x.b α) y`. Then the differential of `x.u` at `z` and that of the slice
+`w ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift w))` at `z'`,
+with `lift` the lift of the normalization of `x₀`, have the same range. -/
+theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {α : A}
+    (hα : α.val.chart.HasUnfoldings) (x₀ x : ThickenedMap Jfam β A)
+    (hx : Finite (CategoryTheory.Aut x))
+    {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
+    (hσ : ∀ q ∈ σ.source, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
+    {z' : Σ i, x₀.curve.X i}
+    (hz' : x₀.φ α z' ∉ flagPointSet (α.val.chart.fibre (x₀.b α)).data)
+    (hz'σ : α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z') ∈ σ.target)
+    (hb : (x.b α, (σ.symm (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z'))).2) ∈ σ.source)
+    {z : Σ i, x.curve.X i} (hz : x.φ α z ∉ flagPointSet (α.val.chart.fibre (x.b α)).data)
+    (h : x.chartPoint α z = α.val.chart.family.incl
+      (σ.fiberTransport (x.b α) (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z')))) :
+    (mfderiv 𝓘(ℝ, ℂ) I x.u z).range =
+      (mfderiv 𝓘(ℝ, ℂ) I (fun w ↦ thickened.chartRead A α
+        (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)
+        (σ.fiberTransport
+          (thickened.chartBase A α (CategoryTheory.ObjectProperty.IsoClasses.mk x hx))
+          (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w)))) z').range := by
+  set c : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x hx
+  -- The map read in the chart at `c` along `σ` over `x.b α`, and the two fibre coordinates.
+  set F : ℂ → M := fun t ↦ thickened.chartRead A α c (σ (x.b α, t)) with hF
+  set ψ : (Σ i, x.curve.X i) → ℂ :=
+    fun w ↦ (σ.symm (α.val.chart.normalizationLift (x.b α) (x.φ α w))).2 with hψ
+  set ψ₀ : (Σ i, x₀.curve.X i) → ℂ :=
+    fun w ↦ (σ.symm (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w))).2
+  -- The lift of `x.φ α z` is the point of `σ` over `x.b α` at `ψ₀ z'`.
+  have hLz : α.val.chart.normalizationLift (x.b α) (x.φ α z) = σ (x.b α, ψ₀ z') := by
+    apply α.val.chart.family.isOpenEmbedding_incl.injective
+    rw [α.val.chart.incl_normalizationLift (x.b α) hz, ← x.chartPoint_def, h,
+      σ.fiberTransport_def]
+  have hzσ : α.val.chart.normalizationLift (x.b α) (x.φ α z) ∈ σ.target :=
+    hLz ▸ σ.map_source hb
+  have hψz : ψ z = ψ₀ z' := by
+    rw [hψ]
+    dsimp only
+    rw [hLz]
+    have hb' : (x.b α, ψ₀ z') ∈ σ.source := hb
+    rw [PartialDiffeomorph.symm_toPartialEquiv, σ.left_inv hb']
+  -- Near `z`, the map of `x` is `F ∘ ψ`, and the slice is `F ∘ ψ₀`.
+  have hu : x.u =ᶠ[𝓝 z] F ∘ ψ := by
+    filter_upwards [CurveChart.eventually_notMem_flagPointSet_and_normalizationLift_mem_target
+      hz hzσ] with w hw
+    obtain ⟨-, hy⟩ := α.val.chart.apply_mk_snd_symm_normalizationLift hσ hw.1 hw.2
+    rw [Function.comp_apply, hF, hψ]
+    dsimp only
+    rw [hy]
+    refine (thickened.chartRead_mk α x hx ?_).symm
+    rw [x.chartPoint_def, α.val.chart.incl_normalizationLift (x.b α) hw.1]
+  have hf : (fun w ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c)
+      (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w)))) = F ∘ ψ₀ :=
+    funext fun w ↦ by rw [thickened.chartBase_mk, σ.fiberTransport_def]; rfl
+  have hψl : IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ψ z :=
+    (hα.unfolding (x.b α)).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ
+    (x.φ α) hz hzσ
+  have hψ₀l : IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ψ₀ z' :=
+    (hα.unfolding (x₀.b α)).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ
+    (x₀.φ α) hz' hz'σ
+  have e₁ : (mfderiv 𝓘(ℝ, ℂ) I x.u z).range = (mfderiv 𝓘(ℝ, ℂ) I (F ∘ ψ) z).range := by
+    -- Mathlib's congruence theorem inserts `tangentSpaceCast` from `(F ∘ ψ) z` to `x.u z`; the
+    -- two points agree, and the cast at one point is the identity.
+    rw [hu.mfderiv_eq, hu.eq_of_nhds, show (tangentSpaceCast I ((F ∘ ψ) z) ((F ∘ ψ) z) :
+        TangentSpace I ((F ∘ ψ) z) →L[ℝ] TangentSpace I ((F ∘ ψ) z)).comp
+          (mfderiv 𝓘(ℝ, ℂ) I (F ∘ ψ) z) = mfderiv 𝓘(ℝ, ℂ) I (F ∘ ψ) z from
+      ContinuousLinearMap.ext fun v ↦ TauCeti.tangentSpaceCast_self _]
+  have e₂ := hψl.range_mfderiv_comp (g := F) (I' := I) (by simp)
+  have e₃ := hψ₀l.range_mfderiv_comp (g := F) (I' := I) (by simp)
+  rw [hψz] at e₂
+  rw [hf]
+  exact e₁.trans (e₂.trans e₃.symm)
 
 end StableMap
 
