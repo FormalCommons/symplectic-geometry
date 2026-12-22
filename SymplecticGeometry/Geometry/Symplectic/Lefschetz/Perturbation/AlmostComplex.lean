@@ -97,9 +97,9 @@ theorem exists_compatible_chartPushforward_eq [T2Space M] [SigmaCompactSpace M]
   obtain ⟨J'', hJ'', hJK, hJU⟩ :=
     PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq h₀ S (D.chart k)
       (fun _ ↦ stdForm ι) (fun _ ↦ stdComplexStructure ι) (fun _ _ ↦ stdForm_compatible)
-      (fun x _ y hy v w ↦ by
+      (fun x _ ↦ ⟨fun y hy v w ↦ by
         rw [SmoothForm.eval₂_smul, smul_eq_mul]
-        exact D.eval₂_eq hk x y hy v w)
+        exact D.eval₂_eq hk x y hy v w⟩)
       (W := fun _ ↦ ball 0 r') (K := fun _ ↦ closedBall 0 r) (fun _ _ ↦ isOpen_ball)
       (fun x _ ↦ hb x) hS (fun _ _ ↦ isCompact_closedBall 0 r)
       (fun _ _ ↦ closedBall_subset_ball hrr')
