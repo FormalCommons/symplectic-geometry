@@ -17,7 +17,6 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.Complex.Analytic
-import TauCeti.Geometry.Manifold.Submersion.Basic
 import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
@@ -830,17 +829,8 @@ spaces of the fibres. -/
 theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
     mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z v ∈
-      c.family.verticalSpace (c.normalizationLift b z) := by
-  have hev : (c.family.proj ∘ c.family.incl) ∘ c.normalizationLift b =ᶠ[𝓝 z] fun _ ↦ b :=
-    Filter.eventually_of_mem
-      ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz)
-      fun _ hz' ↦ c.proj_incl_normalizationLift b hz'
-  have hcomp := mfderiv_comp z
-    (c.family.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
-    (c.mdifferentiableAt_normalizationLift b hz)
-  rw [hev.mfderiv_eq, mfderiv_const] at hcomp
-  rw [NodalCurveFamily.mem_verticalSpace_iff]
-  exact (congrArg (fun L ↦ L v) hcomp).symm
+      c.family.verticalSpace (c.normalizationLift b z) :=
+  (c.normalizationLift_spec b hz).2.2.fst v
 
 /-- **The vertical differential of the lift of the normalization** at a point `z` of the
 normalization of `c.fibre b`: off the flag points, the differential of
