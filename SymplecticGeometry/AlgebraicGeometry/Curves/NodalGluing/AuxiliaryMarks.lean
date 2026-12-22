@@ -67,8 +67,9 @@ groupoid has the inverse isomorphism of nodal curves
 real derivative at `e z` undoes that of the arrow at `z`
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`). The
 normalization of a curve is nonempty when its glued curve is
-(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). When the components are connected,
-an arrow carries the special points of each component onto those of its image
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). An arrow carries marks exactly to
+marks (`TauCeti.NodalGluing.AuxiliaryIso.apply_mem_range_point_iff`). When the components are
+connected, an arrow carries the special points of each component onto those of its image
 (`TauCeti.NodalGluing.AuxiliaryIso.image_specialPoints`), so the two components have the same
 number of special points (`TauCeti.NodalGluing.AuxiliaryIso.encard_specialPoints_vertexEquiv`).
 -/
@@ -102,6 +103,20 @@ theorem apply_mem_flagPointSet_iff (e : AuxiliaryIso I n m m') (x : Σ i, X i) :
     e x ∈ flagPointSet d' ↔ x ∈ flagPointSet d := by
   rw [← coe_toIso, Iso.apply_mem_flagPointSet_iff]
 
+-- High priority, as for `apply_mem_flagPointSet_iff`: `simp` removes the arrow before
+-- `Set.mem_range` unfolds the membership.
+/-- **An arrow carries marks exactly to marks**: the image of `x` under `e` is a mark of the
+target if and only if `x` is a mark of the source. -/
+@[simp high]
+theorem apply_mem_range_point_iff (e : AuxiliaryIso I n m m') (x : Σ i, X i) :
+    e x ∈ Set.range m'.point ↔ x ∈ Set.range m.point := by
+  refine ⟨fun ⟨l, hl⟩ ↦ ⟨Sum.map id e.perm.symm l, EquivLike.injective e ?_⟩,
+    fun ⟨l, hl⟩ ↦ ⟨Sum.map id e.perm l, ?_⟩⟩
+  · rw [apply_point, Sum.map_map, ← hl]
+    congr 1
+    cases l <;> simp
+  · rw [← hl, apply_point]
+
 end AuxiliaryIso
 
 /-! ### Special points of a component under an arrow -/
@@ -122,12 +137,7 @@ theorem componentDiffeomorph_mem_specialPoints_iff (e : AuxiliaryIso I n m m') (
       z ∈ m.specialPoints i := by
   simp only [Marking.mem_specialPoints_iff, Iso.mk_componentDiffeomorph_apply,
     Iso.apply_mem_flagPointSet_iff]
-  refine or_congr_right ⟨fun ⟨l, hl⟩ ↦ ⟨Sum.map id e.perm.symm l, EquivLike.injective e ?_⟩,
-    fun ⟨l, hl⟩ ↦ ⟨Sum.map id e.perm l, ?_⟩⟩
-  · rw [apply_point, Sum.map_map, ← coe_toIso, ← hl]
-    congr 1
-    cases l <;> simp
-  · rw [← hl, coe_toIso, apply_point]
+  simpa only [coe_toIso, Set.mem_range] using or_congr_right (e.apply_mem_range_point_iff ⟨i, z⟩)
 
 /-- **An arrow carries the special points of each component onto those of its image**: the
 diffeomorphism of the component `i` onto the component `e.toIso.vertexEquiv i` maps the special

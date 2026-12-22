@@ -706,7 +706,8 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
   rw [orientationSheafStalkIsoOfMemInterior_hom_comp_eqToHom k M I x hE,
     germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
     germ_orientationSheafInteriorStalkIso_hom_assoc]
-  simp only [eqToHom_trans_assoc]
+  rw [orientationKSheafKRestrictSingleton_def]
+  simp only [Category.assoc, eqToHom_trans_assoc]
   rw [relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict_assoc k hE hNI hN U {x} hL,
     TopCat.KSheaf.eqToHom_pullback_ofHom_subtypeVal_obj_obj_obj_symm_comp,
     ← (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict_map_assoc U

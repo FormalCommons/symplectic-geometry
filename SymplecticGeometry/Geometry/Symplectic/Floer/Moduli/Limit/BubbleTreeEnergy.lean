@@ -41,8 +41,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
   of the maps of its levels, listed with the place and the mass of each in the tree and with the
   child at each bubbling point; the identity holds at each listed level.
-* `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: it is the sum of the energies of their
-  spheres.
+* `BubbleTreeSpheres`: a finite family of levels of the data, each with its place in a tree
+  and its sphere, whose spheres have energies summing to a given mass.
+* `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
+  of the spheres of its levels, as a `BubbleTreeSpheres`.
 * `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`: the same
   for trees of solutions for Floer data at parameters in a compact window, about a point `c₀`,
   with a mass gap below a threshold that depends only on the data; it asks only for the
@@ -361,14 +363,100 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       exact congrArg _ (Finset.sum_congr rfl fun z _ ↦ hsum z)
 
 attribute [local instance] Complex.finrank_real_complex_fact in
+/-- **A finite family of levels of a bubble tree whose spheres carry its mass.** For maps `uₙ`
+with the energies of the data `Ks`, `Kt`, the almost complex structure `J₀` and the embedding
+`e`, a property `P` of roots, a root `(s₀, ε₀, w₀)` and a mass `m`, this is:
+
+* a finite type `ι` of levels with an index `root`, and for each `i : ι` the parameters
+  `s i`, `ε i`, `w i`, `ε' i`, `s' i`, `Z i`, `v i`, `q i`, `m' i`, `a i` of a level
+  `IsBubbleLevel … u (s i) (ε i) (w i) …` whose root `(s i, ε i, w i)` has `P`;
+* the level `root` is at the root `(s₀, ε₀, w₀)`, and every other level `i` is a child of
+  another level `j`: its point `w i` is a bubbling point of `j`, and its rescaling has the
+  composed centres `s j + ε j • s' j` and scales `ε j * ε' j` of `j`;
+* for each level, its sphere: the map of the Riemann sphere `OnePoint ℂ` that is `v i` on the
+  plane, read in the real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`, smooth and
+  pseudoholomorphic for `J₀`;
+* the mass `m` is the sum of the energies `TauCeti.SmoothTwoForm.energy` of these spheres.
+
+The theorems `IsBubbleTree.exists_eq_sum_energy_of_tendsto` and
+`IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` give such a
+family for a bubble tree of mass `m`. -/
+structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
+    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (u : ℕ → ℝ × ℝ → M)
+    (P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop) (s₀ : ℕ → ℝ × ℝ) (ε₀ : ℕ → ℝ) (w₀ : ℝ × ℝ)
+    (m : ℝ) where
+  /-- The index type of the levels. -/
+  ι : Type
+  [fintype : Fintype ι]
+  /-- The level at the root of the tree. -/
+  root : ι
+  /-- The centres of the rescaling in which a level is found. -/
+  s : ι → ℕ → ℝ × ℝ
+  /-- The scales of the rescaling in which a level is found. -/
+  ε : ι → ℕ → ℝ
+  /-- The point of that rescaling at which a level is found. -/
+  w : ι → ℝ × ℝ
+  /-- The scales of a level, relative to its rescaling. -/
+  ε' : ι → ℕ → ℝ
+  /-- The centres of a level, relative to its rescaling. -/
+  s' : ι → ℕ → ℝ × ℝ
+  /-- The bubbling points of a level. -/
+  Z : ι → Finset (ℝ × ℝ)
+  /-- The map of a level. -/
+  v : ι → ℝ × ℝ → M
+  /-- The limit at infinity of the map of a level. -/
+  q : ι → M
+  /-- The masses at the bubbling points of a level. -/
+  m' : ι → ℝ × ℝ → ℝ
+  /-- The normalisation of a level. -/
+  a : ι → ℝ
+  /-- The sphere of a level. -/
+  sphere : ι → OnePoint ℂ → M
+  /-- Each index is a level of a bubble tree of the maps `u`. -/
+  isBubbleLevel (i : ι) : IsBubbleLevel ω Ks Kt J₀ e u (s i) (ε i) (w i) (ε' i) (s' i) (Z i)
+    (v i) (q i) (m' i) (a i)
+  /-- The root of each level has the property `P`. -/
+  prop (i : ι) : P (s i) (ε i) (w i)
+  /-- The level `root` has the centres of the root of the tree. -/
+  s_root : s root = s₀
+  /-- The level `root` has the scales of the root of the tree. -/
+  ε_root : ε root = ε₀
+  /-- The level `root` is found at the point of the root of the tree. -/
+  w_root : w root = w₀
+  /-- Every level other than `root` is the child of a level at one of its bubbling points. -/
+  exists_parent (i : ι) : i ≠ root → ∃ j, w i ∈ Z j ∧
+    s i = (fun n ↦ s j n + ε j n • s' j n) ∧ ε i = fun n ↦ ε j n * ε' j n
+  /-- On the plane, the sphere of a level is its map, in real coordinates. -/
+  sphere_coe (i : ι) (z : ℂ) : sphere i z = v i (equivRealProdCLM z)
+  /-- At `∞`, the sphere of a level is the limit of its map. -/
+  sphere_infty (i : ι) : sphere i ∞ = q i
+  /-- The sphere of a level is smooth. -/
+  contMDiff_sphere (i : ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (sphere i)
+  /-- The sphere of a level is pseudoholomorphic for `J₀`. -/
+  isPseudoholomorphic_sphere (i : ι) :
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀
+      (sphere i)
+  /-- The mass is the sum of the energies of the spheres. -/
+  eq_sum_energy : m = ∑ i, ω.energy J₀
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+      (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
+    (sphere i)
+
+attribute [instance] BubbleTreeSpheres.fintype
+
+attribute [simp] BubbleTreeSpheres.s_root BubbleTreeSpheres.ε_root BubbleTreeSpheres.w_root
+  BubbleTreeSpheres.sphere_coe BubbleTreeSpheres.sphere_infty
+
 /-- **No energy is lost on the necks of a bubble tree, with the spheres of its levels.** Under
-the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there are finitely many
+the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there is a
+`BubbleTreeSpheres` for `P`, the root `(s, ε, w₀)` and the mass `m` of the tree: finitely many
 levels of the data, indexed by a finite type `ι`, each with a root that has `P` and with its
-place in the tree recorded as there, whose spheres `Vᵢ` have energies
-`TauCeti.SmoothTwoForm.energy` summing to the mass `m` of the tree. The
-sphere `Vᵢ` of a level of map `vᵢ` and limit `qᵢ` at infinity is the smooth pseudoholomorphic
-map of the Riemann sphere `OnePoint ℂ` that is `vᵢ` on the plane, read in the real coordinates
-`Complex.equivRealProdCLM`, and `qᵢ` at `∞`
+place in the tree recorded as there, whose spheres `sphere i` have energies
+`TauCeti.SmoothTwoForm.energy` summing to `m`. The
+sphere `sphere i` of a level of map `v i` and limit `q i` at infinity is the smooth
+pseudoholomorphic map of the Riemann sphere `OnePoint ℂ` that is `v i` on the plane, read in the
+real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`
 (`IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`).
 
 The statement takes the soft-rescaling hypotheses that
@@ -385,33 +473,20 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
       0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
-    ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
-      (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
-      (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
-      (Vᵢ : ι → OnePoint ℂ → M),
-      (∀ i, IsBubbleLevel ω Ks Kt J₀ e u (sᵢ i) (εᵢ i) (wᵢ i) (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i)
-          (qᵢ i) (mᵢ' i) (aᵢ i) ∧ P (sᵢ i) (εᵢ i) (wᵢ i)) ∧
-      (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀) ∧
-      (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
-        εᵢ i = fun n ↦ εᵢ j n * εᵢ' j n) ∧
-      (∀ i, (∀ z : ℂ, Vᵢ i z = vᵢ i (equivRealProdCLM z)) ∧ Vᵢ i ∞ = qᵢ i ∧
-        ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (Vᵢ i) ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀
-          (Vᵢ i)) ∧
-      m = ∑ i, ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-            (finCongr ((finrank_real_of_complex ℂ).symm.trans
-              Complex.finrank_real_complex))) (Vᵢ i) := by
-  obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, hlev,
-    ⟨hs, hε, hw, -⟩, hpar, -, -, -, hm⟩ :=
+    Nonempty (BubbleTreeSpheres ω Ks Kt J₀ e u P s ε w₀ m) := by
+  obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, hlev, ⟨hs, hε, hw, -⟩, hpar,
+    -, -, -, hm⟩ :=
     h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
   choose Vᵢ hVv hVq hV hVh hE using fun i ↦
     (hlev i).1.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
-  refine ⟨ι, inferInstance, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, Vᵢ, hlev,
-    ⟨hs, hε, hw⟩, fun i hi ↦ (hpar i hi).imp fun _ hj ↦ ⟨hj.1, hj.2.1, hj.2.2.1⟩,
-    fun i ↦ ⟨hVv i, hVq i, hV i, hVh i⟩, ?_⟩
-  rw [hm]
-  exact Finset.sum_congr rfl fun i _ ↦ (hE i).symm
+  exact ⟨{
+      ι, root := i₀, s := sᵢ, ε := εᵢ, w := wᵢ, ε' := εᵢ', s' := sᵢ', Z := Zᵢ, v := vᵢ,
+      q := qᵢ, m' := mᵢ', a := aᵢ, sphere := Vᵢ, isBubbleLevel i := (hlev i).1,
+      prop i := (hlev i).2, s_root := hs, ε_root := hε, w_root := hw,
+      exists_parent i hi := (hpar i hi).imp fun _ hj ↦ ⟨hj.1, hj.2.1, hj.2.2.1⟩,
+      sphere_coe := hVv, sphere_infty := hVq, contMDiff_sphere := hV,
+      isPseudoholomorphic_sphere := hVh,
+      eq_sum_energy := hm.trans (Finset.sum_congr rfl fun i _ ↦ (hE i).symm) }⟩
 
 end Tree
 
@@ -549,7 +624,6 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
     (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
     (hsn.annulus hc hmη) (hsn.inner hc)
 
-attribute [local instance] Complex.finrank_real_complex_fact in
 /-- **No energy is lost on the necks of a bubble tree of solutions for data at parameters in a
 compact window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window
 `C × D` of parameters and domain points, with `C` and `D` compact
@@ -567,8 +641,9 @@ in `IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
 
 Then the conclusion of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` holds for the property of
 the roots of `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: eventually positive converging scales,
-and centres whose point at the root tends to `c₀`. That is, there are finitely many levels of the
-data, each with such a root and with its place in the tree recorded, whose spheres have energies
+and centres whose point at the root tends to `c₀`. That is, there is a `BubbleTreeSpheres` for
+that property, the root `(s, ε, w₀)` and the mass `m`: finitely many levels of the data, each
+with such a root and with its place in the tree recorded, whose spheres have energies
 `TauCeti.SmoothTwoForm.energy` summing to `m`.
 
 The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` for
@@ -600,25 +675,9 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
       (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
-      ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
-        (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
-        (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
-        (Vᵢ : ι → OnePoint ℂ → M),
-        (∀ i, IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u (sᵢ i) (εᵢ i) (wᵢ i)
-            (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i) (qᵢ i) (mᵢ' i) (aᵢ i) ∧
-          ((∀ᶠ n in atTop, 0 < εᵢ i n) ∧ (∃ ε₀, Tendsto (εᵢ i) atTop (𝓝 ε₀)) ∧
-            Tendsto (fun n ↦ sᵢ i n + εᵢ i n • wᵢ i) atTop (𝓝 c₀))) ∧
-        (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀) ∧
-        (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
-          εᵢ i = fun n ↦ εᵢ j n * εᵢ' j n) ∧
-        (∀ i, (∀ z : ℂ, Vᵢ i z = vᵢ i (equivRealProdCLM z)) ∧ Vᵢ i ∞ = qᵢ i ∧
-          ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (Vᵢ i) ∧
-          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀
-            (Vᵢ i)) ∧
-        m = ∑ i, ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-              (finCongr ((finrank_real_of_complex ℂ).symm.trans
-                Complex.finrank_real_complex))) (Vᵢ i) := by
+      Nonempty (BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+        (fun s ε w ↦ (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+          Tendsto (fun n ↦ s n + ε n • w) atTop (𝓝 c₀)) s ε w₀ m) := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hε hε₀
     hsw hg hconc hneck₀ ↦ ?_⟩

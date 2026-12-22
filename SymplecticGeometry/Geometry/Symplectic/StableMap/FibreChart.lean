@@ -116,7 +116,10 @@ points of `K` it is, in tangent coordinates, a coordinate change of `TM` compose
 for the usual bump function, which would need `Y` and `M` to be Hausdorff. The section is read in
 tangent coordinates through `Bundle.Pullback.contMDiffAt_hom_section_iff_inCoordinates`, as Tau
 Ceti's `TauCeti.DomainDependentHomSection.ofContDiff` does through `contMDiffAt_hom_bundle` and
-`ContinuousLinearMap.inCoordinates_pullback_of_mem`.
+`ContinuousLinearMap.inCoordinates_pullback_of_mem`. When the total space is Hausdorff and
+`S (σ⁻¹ y) x` vanishes for `y` off a compact set `K` of `Y`, the form vanishes near every set of
+the total space that misses the image of `K`
+(`NodalCurveFamily.relativeFormOfChart_mem_relativeFormsVanishingNear`).
 
 ## References
 
@@ -850,6 +853,27 @@ theorem relativeFormOfChart_mem_smoothRelativeForms {m₀ : M} {S : B × ℂ →
     rfl
   · rw [relativeFormOfChart_of_notMem hq, homOfChart, ite_eq_right_of_eq_false _ _ (eq_false hq)]
     rfl
+
+/-- **A relative form given in a chart vanishes near the sets that its support misses.** Let the
+total space be Hausdorff. If, on the target of `σ` times the base set of the trivialization of
+`TM` at `m₀`, `S (σ⁻¹ y) x` vanishes for `y` off a compact set `K` of the smooth locus, then the
+relative form given in `σ` by `S` vanishes near every set `T` of the total space that misses the
+image of `K`. -/
+theorem relativeFormOfChart_mem_relativeFormsVanishingNear [T2Space X] {m₀ : M}
+    {S : B × ℂ → M → ℂ →L[ℝ] E'} {K : Set Y} (hK : IsCompact K)
+    (hS0 : ∀ y ∈ σ.target, ∀ x ∈ (trivializationAt E' (TangentSpace I') m₀).baseSet, y ∉ K →
+      S (σ.symm y) x = 0)
+    {T : Set X} (hT : Disjoint (F.incl '' K) T) :
+    F.relativeFormOfChart I' M σ m₀ S ∈ F.relativeFormsVanishingNear I' M T := by
+  rw [mem_relativeFormsVanishingNear_iff]
+  refine Filter.mem_of_superset ((hK.image F.isOpenEmbedding_incl.continuous).isClosed
+    |>.isOpen_compl.mem_nhdsSet.2 fun x hxT hxK ↦ disjoint_left.1 hT hxK hxT) ?_
+  rintro x hx q rfl
+  by_cases hq : q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet
+  · ext v
+    rw [relativeFormOfChart_apply hq, hS0 _ hq.1 _ hq.2 fun hK ↦ hx ⟨q.1, hK, rfl⟩]
+    simp
+  · exact relativeFormOfChart_of_notMem hq
 
 end RelativeFormOfChart
 

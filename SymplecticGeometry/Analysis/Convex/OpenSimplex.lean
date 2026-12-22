@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.Convex.Intrinsic
 public import Mathlib.Analysis.Convex.Side
 public import Mathlib.Analysis.Normed.Module.Basic
@@ -32,6 +33,9 @@ finite set `s`, in the `Finset` form, which complement Tau Ceti's
 * `Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide`: if `b` lies strictly
   on the side of `a` with respect to `affineSpan ℝ τ`, the open simplex of `insert a τ` meets the
   closed simplex of `insert b τ`.
+* `IsExtreme.subset_of_mem_intrinsicInterior`: an extreme subset `F` of `P` that contains a point
+  of the intrinsic interior of a subset `C` of `P` contains `C`. Tau Ceti's
+  `IsExtreme.eq_of_mem_intrinsicInterior` is the case `C = P`.
 * `Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase`: a point of the intrinsic
   interior of a subset `C` of the closed simplex of `s` lies in the open simplex of `s` when `C`
   lies in no facet of it.
@@ -161,6 +165,15 @@ theorem Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide [
   field_simp
   module
 
+/-- Let `F` be an extreme subset of `P` and `C ⊆ P`. If `F` contains a point of the intrinsic
+interior of `C`, then `C ⊆ F`. -/
+theorem IsExtreme.subset_of_mem_intrinsicInterior {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [TopologicalSpace V] [ContinuousAdd V] [ContinuousSMul ℝ V] {P F C : Set V} {x : V}
+    (hF : IsExtreme ℝ P F) (hCP : C ⊆ P) (hxF : x ∈ F) (hx : x ∈ intrinsicInterior ℝ C) :
+    C ⊆ F := fun y hy => by
+  obtain ⟨z, hz, hseg⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx hy
+  exact hF.left_mem_of_mem_openSegment (hCP hy) (hCP hz) hxF hseg
+
 /-- Let `C` be a subset of the closed simplex of an affinely independent finite set `s` and `x` a
 point of the intrinsic interior of `C`. If `C` lies in no facet `convexHull ℝ (s.erase v)`,
 `v ∈ s`, then `x` lies in the open simplex of `s`. -/
@@ -184,8 +197,6 @@ theorem Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase [Deci
     refine mem_convexHull'.2 ⟨w, fun y hy => hw₀ y (mem_of_mem_erase hy), ?_, ?_⟩
     · rw [sum_erase s hwv0, hw₁]
     · rw [sum_erase s (by rw [hwv0, zero_smul]), hwx]
-  intro y hy
-  obtain ⟨z, hz, hseg⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx hy
-  exact hF.left_mem_of_mem_openSegment (hCs hy) (hCs hz) hxF hseg
+  exact hF.subset_of_mem_intrinsicInterior hCs hxF hx
 
 end
