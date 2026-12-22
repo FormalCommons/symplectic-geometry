@@ -41,7 +41,7 @@ the identity rescaling as the outer one, as used in
 The proofs adapt those of
 `TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto` and
 `TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck.lean`) to the
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) to the
 identity rescaling, with the concentration of the mass `m` at `z` in place of the parent level.
 The integral of `f` over small punctured balls about `z` tends to `0`
 (`TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`). The outer collar lies in

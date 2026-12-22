@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Excision
+public import SymplecticGeometry.Data.Set.Function
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Category.TopPair
 
@@ -66,16 +67,16 @@ theorem isIso_singularCohomologyMap_ofSubsetMap_inclusion {Y : Type w} [Topologi
     IsIso (TopPair.singularCohomologyMap (R := R) (k := k) (M := M)
       (ofSubsetMap (X := TopCat.of O) (Y := TopCat.of B)
         (TopCat.ofHom (ContinuousMap.inclusion hOB))
-        (B := {⟨y, hy⟩}ᶜ) (B' := {⟨y, hOB hy⟩}ᶜ)
-        fun _ hw h ↦ hw (Set.inclusion_injective hOB h)) n) := by
+        (B := {Subtype.mk y hy}ᶜ) (B' := {Subtype.mk y (hOB hy)}ᶜ)
+        ((Set.inclusion_injective hOB).mapsTo_compl_singleton _)) n) := by
   -- `(B, B ∖ {y})` is excised to `(O, O ∖ {y})` along the open embedding `O ↪ B`. The instance is
   -- built first and then matched with the goal: elaborating it against the goal times out.
   have hf : Topology.IsOpenEmbedding (TopCat.ofHom (X := O) (Y := B)
       (ContinuousMap.inclusion hOB)) :=
     Topology.IsOpenEmbedding.inclusion hOB (hO.preimage continuous_subtypeVal)
   have h := isIso_singularCohomologyMap_ofSubsetMap_of_isOpenEmbedding (R := R) (k := k) (M := M)
-    hf (S := {⟨y, hy⟩}ᶜ) (T := {⟨y, hOB hy⟩}ᶜ)
-    (fun _ hw h ↦ hw (Set.inclusion_injective hOB h))
+    hf (S := {Subtype.mk y hy}ᶜ) (T := {Subtype.mk y (hOB hy)}ᶜ)
+    ((Set.inclusion_injective hOB).mapsTo_compl_singleton _)
     (fun _ hw h ↦ hw (congrArg (Set.inclusion hOB) h)) isClosed_singleton.isOpen_compl
     (fun _ hw ↦ ⟨⟨y, hy⟩, (of_not_not hw).symm⟩) n
   exact h
@@ -88,8 +89,8 @@ theorem injective_singularCohomologyMap_ofSubsetMap_inclusion {Y : Type w} [Topo
     Function.Injective (ConcreteCategory.hom (TopPair.singularCohomologyMap (R := R) (k := k)
       (M := M) (ofSubsetMap (X := TopCat.of O) (Y := TopCat.of B)
         (TopCat.ofHom (ContinuousMap.inclusion hOB))
-        (B := {⟨y, hy⟩}ᶜ) (B' := {⟨y, hOB hy⟩}ᶜ)
-        fun _ hw h ↦ hw (Set.inclusion_injective hOB h)) n)) :=
+        (B := {Subtype.mk y hy}ᶜ) (B' := {Subtype.mk y (hOB hy)}ᶜ)
+        ((Set.inclusion_injective hOB).mapsTo_compl_singleton _)) n)) :=
   have := isIso_singularCohomologyMap_ofSubsetMap_inclusion R k M hO hOB hy n
   ConcreteCategory.injective_of_mono_of_preservesPullback _
 
