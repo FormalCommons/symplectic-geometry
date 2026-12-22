@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+import SymplecticGeometry.Algebra.BigOperators.Subset
 
 /-!
 # Restricting a thickened trajectory to a subset of its data
@@ -91,15 +92,11 @@ point of the base and the identification with the fibre of `x`. -/
   perm_φ_eq_one α := x.perm_φ_eq_one ⟨α, hAB α.property⟩
   floerOperator_add_cylinder i z := by
     refine Eq.trans ?_ (x.floerOperator_add_cylinder i z)
-    rw [← Fintype.sum_of_injective (fun α : A ↦ (⟨α, hAB α.property⟩ : B))
-      (fun _ _ hαα' ↦ Subtype.ext (congrArg Subtype.val hαα' :)) _ _ (fun α hα ↦ ?_) fun _ ↦ rfl]
-    have hαA : α.val ∉ A := fun hαA ↦ hα ⟨⟨α, hαA⟩, rfl⟩
+    rw [← Finset.sum_coe_sort_of_subset hAB fun α hαA ↦ ?_]
     simp only [hx α hαA, ThickeningDatum.cylinderPerturbation_zero]
   cauchyRiemannSection_add_sphere v hv z := by
     refine Eq.trans ?_ (x.cauchyRiemannSection_add_sphere v hv z)
-    rw [← Fintype.sum_of_injective (fun α : A ↦ (⟨α, hAB α.property⟩ : B))
-      (fun _ _ hαα' ↦ Subtype.ext (congrArg Subtype.val hαα' :)) _ _ (fun α hα ↦ ?_) fun _ ↦ rfl]
-    have hαA : α.val ∉ A := fun hαA ↦ hα ⟨⟨α, hαA⟩, rfl⟩
+    rw [← Finset.sum_coe_sort_of_subset hAB fun α hαA ↦ ?_]
     simp only [hx α hαA, ThickeningDatum.spherePerturbation_zero, map_zero]
 
 section Fields
