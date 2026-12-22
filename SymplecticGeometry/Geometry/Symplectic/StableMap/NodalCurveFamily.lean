@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Submersion
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodeChart
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
@@ -33,7 +34,8 @@ Riemann surface `S` is an example; its fibre structures are the restrictions of 
 `ContMDiffSection.tangentProdMap` of the zero field of `B` and the complex structure of `S`.
 
 At each node the family has the local model `zw = t(b)` of a smoothed node
-(`SymplecticGeometry.nodeModel`). It is the form, near a node, of the pullback along a map of
+(`SymplecticGeometry.nodeModel`, with the node charts `SymplecticGeometry.IsNodeChart`, both in
+`StableMap/NodeChart.lean`). It is the form, near a node, of the pullback along a map of
 bases of a nodal family of [RobbinSalamon2006], §4. Their nodal families are holomorphic maps of
 complex manifolds, so that there `t` is a holomorphic coordinate of the base; here `t` is any
 smooth function on the base, and `z`, `w` are holomorphic on the fibres only. Without the model
@@ -45,7 +47,6 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
 
 ## Main definitions
 
-* `SymplecticGeometry.nodeModel V t`: the local model `zw = t b` of a smoothed node over `V`.
 * `SymplecticGeometry.NodalCurveFamily I B X Y`: a family of nodal curves over a manifold `B`, with
   total space `X` and smooth locus `Y`, with this local model at its nodes.
 * `SymplecticGeometry.NodalCurveFamily.fibre`, `SymplecticGeometry.NodalCurveFamily.nodes`,
@@ -89,27 +90,6 @@ open TauCeti
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
-
-section NodeModel
-
-variable {B : Type*}
-
-/-- **The local model of a smoothed node** over a set `V` of a base `B`, with smoothing
-parameter `t : B → ℂ`: the points `(b, z, w)` of `B × ℂ × ℂ` with `b ∈ V`, `‖z‖ < 1`, `‖w‖ < 1`
-and `z w = t b`. For `b ∈ V`, its fibre over `b` is the annulus `‖t b‖ < ‖z‖ < 1` (with
-`w = t b / z`) when `0 < ‖t b‖ < 1`, two discs meeting in the node `(b, 0, 0)` when `t b = 0`,
-and empty when `‖t b‖ ≥ 1`. -/
-def nodeModel (V : Set B) (t : B → ℂ) : Set (B × ℂ × ℂ) :=
-  {p | p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1}
-
-/-- A point `(b, z, w)` lies in `nodeModel V t` if and only if `b ∈ V`, `‖z‖ < 1`, `‖w‖ < 1`
-and `z w = t b`. -/
-@[simp]
-theorem mem_nodeModel_iff {V : Set B} {t : B → ℂ} {p : B × ℂ × ℂ} :
-    p ∈ nodeModel V t ↔ p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1 :=
-  Iff.rfl
-
-end NodeModel
 
 section NodalCurveFamily
 
@@ -177,21 +157,13 @@ structure NodalCurveFamily (X : Type*) [TopologicalSpace X] (Y : Type*) [Topolog
           y (J y)) U ∧
       ∀ y ∈ U, ∀ v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker,
         J y v = verticalStructure y v
-  /-- Each node `x` has the local model of a smoothed node: a map `φ` over the base, from an open
-  neighbourhood `U` of `x` onto `nodeModel V t` for an open set `V` and a smooth `t`, which is
-  a homeomorphism there, sends `x` to `(proj x, 0, 0)` and exactly the nodes in `U` to points
-  with `z = w = 0`, and whose coordinates `(z, w)` are smooth on the smooth locus and
-  holomorphic on its fibres. -/
+  /-- Each node `x` has the local model of a smoothed node (`IsNodeChart`): a map `φ` over the
+  base, from an open neighbourhood `U` of `x` onto `nodeModel V t` for an open set `V` and a
+  smooth `t`, which is a homeomorphism there, sends `x` to `(proj x, 0, 0)` and exactly the nodes
+  in `U` to points with `z = w = 0`, and whose coordinates `(z, w)` are smooth on the smooth locus
+  and holomorphic on its fibres. -/
   exists_nodeChart : ∀ x, x ∉ Set.range incl → ∃ (U : Set X) (V : Set B) (t : B → ℂ)
-      (φ : X → B × ℂ × ℂ), IsOpen U ∧ x ∈ U ∧ IsOpen V ∧ ContMDiffOn I 𝓘(ℝ, ℂ) ∞ t V ∧
-      Topology.IsEmbedding (U.domRestrict φ) ∧ φ '' U = nodeModel V t ∧
-      (∀ x' ∈ U, (φ x').1 = proj x') ∧ φ x = (proj x, 0, 0) ∧
-      (∀ x' ∈ U, x' ∉ Set.range incl ↔ (φ x').2 = 0) ∧
-      ContMDiffOn (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) ∞ (fun y ↦ (φ (incl y)).2) (incl ⁻¹' U) ∧
-      ∀ y ∈ incl ⁻¹' U, TauCeti.IsComplexLinear (verticalStructure y).toLinearMap
-        (DistribSMul.toLinearMap ℝ (ℂ × ℂ) Complex.I)
-        ((mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y).toLinearMap ∘ₗ
-          (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker.subtype)
+      (φ : X → B × ℂ × ℂ), IsNodeChart I proj incl verticalStructure x U V t φ
 
 namespace NodalCurveFamily
 
