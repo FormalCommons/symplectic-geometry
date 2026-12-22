@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # Isomorphisms of nodal curves from a matching of components, flag pairs and marks
@@ -33,6 +33,11 @@ branch `p` to that of `ψ p`, gives the isomorphism `Iso.ofBranchEquiv`, whose m
 `ψ` (`Iso.branchEquiv_ofBranchEquiv`). A matching of flag pairs determines such a bijection of
 branches, and `Iso.ofMatching` is defined as the isomorphism `Iso.ofBranchEquiv` that it gives.
 
+Diffeomorphisms `e i : X i ≃ₘ^n⟮I, I⟯ Y i` of the components give, through `Iso.ofMatching` with
+the identities of the components and of the flag pairs, an isomorphism of `d` onto the flag-pair
+data `TauCeti.NodalGluing.FlagPairData.mapComponents` carried along them
+(`TauCeti.NodalGluing.Iso.toMapComponents`).
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.Iso.ofMatching`: the isomorphism of nodal curves from a matching of
@@ -41,6 +46,8 @@ branches, and `Iso.ofMatching` is defined as the isomorphism `Iso.ofBranchEquiv`
   components and of branches.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`: the arrow with unordered auxiliary marks from a
   matching of components, of flag pairs and of marks.
+* `TauCeti.NodalGluing.Iso.toMapComponents`: the isomorphism onto flag-pair data carried along
+  diffeomorphisms of the components.
 
 ## References
 
@@ -275,6 +282,26 @@ theorem ofMatching_apply (x : Σ i, X i) :
   Iso.ofMatching_apply h x
 
 end AuxiliaryIso
+
+namespace Iso
+
+variable {Y : ι → Type*} [∀ i, TopologicalSpace (Y i)] [∀ i, ChartedSpace H (Y i)]
+
+/-- **The isomorphism onto flag-pair data carried along diffeomorphisms of the components.**
+Diffeomorphisms `e i : X i ≃ₘ^n⟮I, I⟯ Y i` of the components give an isomorphism of `d` onto the
+flag-pair data `d.mapComponents` carried along them, acting on each component by `e i`. -/
+def toMapComponents (e : ∀ i, X i ≃ₘ^n⟮I, I⟯ Y i) :
+    Iso I n d (d.mapComponents fun i ↦ (e i).toEquiv) :=
+  ofMatching (Equiv.refl ι) e (Equiv.refl Flag) fun p ↦ ⟨p.2, by simp⟩
+
+/-- The isomorphism onto the carried flag-pair data sends the point `x` of the component `i` to
+the point `e i x` of the component `i`. -/
+@[simp]
+theorem toMapComponents_apply (e : ∀ i, X i ≃ₘ^n⟮I, I⟯ Y i) (x : Σ i, X i) :
+    toMapComponents (d := d) e x = ⟨x.1, e x.1 x.2⟩ :=
+  ofMatching_apply ..
+
+end Iso
 
 end TauCeti.NodalGluing
 
