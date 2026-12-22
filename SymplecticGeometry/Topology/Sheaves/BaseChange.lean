@@ -92,8 +92,8 @@ along the inverse and the pushforward. On stalks it is the identity, by the desc
 change morphism at the points `i' x'` and the same statement for the two identifications
 (`TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`,
 `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`).
-It is the isomorphism that Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` gives for the
-adjunction `Opens.map H.hom ⊣ Opens.map H.inv` of the equivalence `Opens.mapMapIso H`. Both are
+It is the isomorphism that Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` gives for any
+adjunction `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`. Both are
 left adjoints of `H.inv_*`, so it is enough that ours carries
 the unit of `H.inv^* ⊣ H.inv_*` to that of `H.hom_* ⊣ H.inv_*`, which reduces, on sections, to
 two restrictions of the sheaf between the same opens.
@@ -165,7 +165,8 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   for its morphism and
   `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app`
   for its action on stalks; `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
-  identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso`.
+  identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
+  `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
@@ -451,7 +452,8 @@ naturally isomorphic to the pushforward along `H.hom : X ⟶ Y`. It is the inver
 `H.inv^* (𝟙 X)_* ≅ H.hom_* (𝟙 X)^*` of the square `𝟙 X ≫ 𝟙 X = H.hom ≫ H.inv`
 (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`), then `TopCat.Sheaf.pullbackIdIso`. This is the
 sheaf version of Mathlib's `TopCat.Presheaf.pullbackInvIsoPushforwardHom`. It equals Tau Ceti's
-`CategoryTheory.Adjunction.sheafPullbackIso` for the adjunction of opens of `Opens.mapMapIso H`
+`CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
+`Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`
 (`TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`); the construction here is the
 one that gives the description on stalks below. -/
 noncomputable def pullbackInvIsoPushforwardHom :
@@ -488,19 +490,13 @@ theorem pullbackInvIsoPushforwardHom_hom_app (F : X.Sheaf A) :
   simp
 
 /-- The isomorphism `H.inv^* ≅ H.hom_*` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` is Tau
-Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for the adjunction
-`Opens.map H.hom ⊣ Opens.map H.inv` of the equivalence `Opens.mapMapIso H` of the categories of
-opens. -/
-theorem pullbackInvIsoPushforwardHom_eq_sheafPullbackIso :
-    pullbackInvIsoPushforwardHom A H =
-      Adjunction.sheafPullbackIso (F := Opens.map H.hom) (G := Opens.map H.inv)
-        (Opens.mapMapIso H).toAdjunction A _ _ := by
-  -- names for the two adjunctions at the types `Opens.map` and `pushforward`: the terms of
-  -- `Opens.mapMapIso H` have them only up to unfolding, which `rw` does not do
-  let adj : Opens.map H.hom ⊣ Opens.map H.inv := (Opens.mapMapIso H).toAdjunction
+Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
+`Opens.map H.hom ⊣ Opens.map H.inv` of the categories of opens, such as that of the equivalence
+`Opens.mapMapIso H`. -/
+theorem pullbackInvIsoPushforwardHom_eq_sheafPullbackIso
+    (adj : Opens.map H.hom ⊣ Opens.map H.inv) :
+    pullbackInvIsoPushforwardHom A H = adj.sheafPullbackIso A _ _ := by
   let adj₂ : pushforward A H.hom ⊣ pushforward A H.inv := adj.sheafPushforwardContinuous _ _
-  -- `change`: the right side, with `adj` in place of the term of the statement
-  change _ = adj.sheafPullbackIso A _ _
   rw [Adjunction.sheafPullbackIso_eq_leftAdjointUniq]
   -- both are left adjoints of `H.inv_*`: compare their adjoint transposes
   refine Iso.ext (NatTrans.ext (funext fun F ↦ ?_))
