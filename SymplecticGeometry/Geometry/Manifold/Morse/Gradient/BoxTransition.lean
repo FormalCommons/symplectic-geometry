@@ -47,7 +47,8 @@ proves:
   (`SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransverseSlice`);
 * for a family of graphs over `ker P` near `z` that tend to `ker P` in the Lipschitz sense, the
   images under the transition, read in the two products, are cut into Lipschitz graphs over
-  balls of `ker P'`, the entrance discs at `c'`, by
+  balls of `ker P'`, the entrance discs at `c'`, with any Lipschitz constant above the norm of
+  the linear map whose graph is the slice of the image of `ker P` through `0`, by
   `SymplecticGeometry.exists_lipschitzOnWith_slice_image_graph`
   (`SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ImageSlice`). At the limit parameter the
   discs lie in `W^u(c)`, and their points on `range P'` lie in `W^s(c')` and are indexed
@@ -374,8 +375,10 @@ for `p ∈ A`, be continuous in `p` at each point of the closed ball of radius `
 for every `δ > 0`, `δ`-Lipschitz with sup norm at most `δ` on that ball for all `p ∈ A` near
 `p₀`.
 
-Then the images under `Ψ` of the graphs of the `k p` split into entrance discs at `c'`: there are
-a constant `L`, radii `ρ₀ ≤ R` and `δ`, a neighbourhood `U` of `p₀` and maps
+Then the images under `Ψ` of the graphs of the `k p` split into entrance discs at `c'`, with any
+slope above that of the linear slices: there is a linear map `σ : ker P' →L[ℝ] range P'`, with
+values in `C` and graph `{(σ w, w)}` in `V`, such that for every `L > ‖σ‖` there are radii
+`ρ₀ ≤ R` and `δ`, a neighbourhood `U` of `p₀` and maps
 `γ p s : ker P' → range P'`, for `s ∈ W`, with the properties of
 `exists_lipschitzOnWith_slice_image_graph` for `Ψ`: each `γ p s` is `L`-Lipschitz on the ball of
 radius `δ`, its graph lies in the image under `Ψ` of the graph of `k p` over the ball of radius
@@ -422,7 +425,9 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
       ContinuousOn (fun p ↦ k p u) A)
     (hk : EventuallyFlatOn (𝓝[A] p₀) (univ : Set Unit) (fun p _ ↦ k p)
       (closedBall ⟨z, hPz⟩ R)) :
-    ∃ L : ℝ≥0, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
+    ∃ σ : LinearMap.ker (P' : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E),
+    (∀ w, σ w ∈ C ∧ (σ w, w) ∈ V) ∧
+    ∀ L > ‖σ‖₊, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
       ∃ γ : X → V.comap (LinearMap.inl ℝ _ _) → LinearMap.ker (P' : E →ₗ[ℝ] E) →
         LinearMap.range (P' : E →ₗ[ℝ] E),
       (∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
@@ -477,11 +482,11 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
       have hu' := mem_closedBall.1 hu
       rw [Subtype.dist_eq] at hu'
       exact mem_ball.2 (hu'.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hr)))
-  obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ :=
-    exists_lipschitzOnWith_slice_image_graph hΨD hΨ₀ hDi hDV hVt hC hR₀
-      (fun u hu ↦ hkc u (hball hu))
-      (hk.mono subset_rfl hball)
-  refine ⟨L, ρ₀, hρ₀, hρ₀R.trans (min_le_left _ _), δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc,
+  obtain ⟨σ, hσ, H⟩ := exists_lipschitzOnWith_slice_image_graph hΨD hΨ₀ hDi hDV hVt hC hR₀
+    (fun u hu ↦ hkc u (hball hu)) (hk.mono subset_rfl hball)
+  refine ⟨σ, hσ, fun L hL ↦ ?_⟩
+  obtain ⟨ρ₀, hρ₀, hρ₀R, δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ := H L hL
+  refine ⟨ρ₀, hρ₀, hρ₀R.trans (min_le_left _ _), δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc,
     fun hp₀ s hs w hw ↦ ?_, hΦ⟩
   obtain ⟨_, ⟨u, hu, rfl⟩, hΨu⟩ := hγ₀ hp₀ s hs w hw
   obtain ⟨huρ, huq, huρ'⟩ := hmem u (closedBall_subset_closedBall hρ₀R hu)
@@ -510,7 +515,9 @@ as `τ → 0⁺`, uniformly in `p ∈ Q` (`SymplecticGeometry.EventuallyFlatOn`)
 all `τ ≥ 0` near `0`, every `k τ p` with `p ∈ Q` is `δ`-Lipschitz with sup norm at most `δ` on
 that ball. (So `k 0 p` vanishes on the ball for `p ∈ Q`.)
 
-Then there are one constant `L`, radii `ρ₀ ≤ R` and `δ`, a time `τ₀ > 0` and maps
+Then there is a linear map `σ : ker P' →L[ℝ] range P'`, with values in `C` and graph
+`{(σ w, w)}` in `V`, such that for every `L > ‖σ‖` there are radii `ρ₀ ≤ R` and `δ`, a time
+`τ₀ > 0` and maps
 `γ τ p s : ker P' → range P'`, for `s ∈ W = {x | (x, 0) ∈ V}`, such that for `τ ∈ [0, τ₀]` and
 `p ∈ Q` the maps `γ τ p` have, for the graph of `k τ p`, the properties of
 `exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm`: each `γ τ p s` is
@@ -563,7 +570,9 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
     (hkc : ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R,
       ContinuousOn (fun x : ℝ × X ↦ k x.1 x.2 u) (Icc 0 τ₁ ×ˢ Q))
     (hk : EventuallyFlatOn (𝓝[≥] 0) Q k (closedBall ⟨z, hPz⟩ R)) :
-    ∃ L : ℝ≥0, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ τ₀ > (0 : ℝ),
+    ∃ σ : LinearMap.ker (P' : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E),
+    (∀ w, σ w ∈ C ∧ (σ w, w) ∈ V) ∧
+    ∀ L > ‖σ‖₊, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ τ₀ > (0 : ℝ),
       ∃ γ : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → LinearMap.ker (P' : E →ₗ[ℝ] E) →
         LinearMap.range (P' : E →ₗ[ℝ] E),
       (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
@@ -627,9 +636,11 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
     filter_upwards [prod_mem_prod (hk.eventually_norm_le (half_pos hε)) (mem_principal_self Q)]
     rintro ⟨τ, p⟩ ⟨hτ, hp⟩
     simpa using (hτ p hp b b.property).trans_lt (half_lt_self hε)
-  obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hU₀, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ :=
+  obtain ⟨σ, hσ, H⟩ :=
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm g h hf hc hc' hP hP'
       hq hq' hρq hU hρq' hS' hz hPz hz' hPz' hT hΨ hV hC hR hkc' hkA
+  refine ⟨σ, hσ, fun L hL ↦ ?_⟩
+  obtain ⟨ρ₀, hρ₀, hρ₀R, δ, hδ, U, hU₀, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ := H L hL
   obtain ⟨t, ht, t', ht', htU⟩ := mem_prod_iff.1 (hιt hU₀)
   obtain ⟨ε, hε, hεt⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 ht
   have hτ₀ : 0 < min (ε / 2) τ₁ := lt_min (half_pos hε) hτ₁
@@ -644,7 +655,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
     image_congr fun u hu ↦ by rw [hk' τ p u (hρB hu)]
   have hA : ∀ p ∈ Q, ((0 : ℝ), (0 : B → LinearMap.range (P : E →ₗ[ℝ] E))) ∈ A := fun p hp ↦
     ⟨(0, p), ⟨left_mem_Icc.2 hτ₁.le, hp⟩, hι₀ p hp⟩
-  refine ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, min (ε / 2) τ₁, hτ₀, fun τ p ↦ γ (ι (τ, p)),
+  refine ⟨ρ₀, hρ₀, hρ₀R, δ, hδ, min (ε / 2) τ₁, hτ₀, fun τ p ↦ γ (ι (τ, p)),
     fun τ hτ p hp ↦ hγL _ (hUA τ hτ p hp),
     fun τ hτ p hp s hs w hw ↦ himg τ p ▸ hγ _ (hUA τ hτ p hp) s hs w hw,
     fun τ hτ p hp s hs u hu ↦ ?_, ?_, fun p hp p' hp' ↦ by

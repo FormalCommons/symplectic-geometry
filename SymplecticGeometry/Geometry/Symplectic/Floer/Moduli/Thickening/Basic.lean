@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Str
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Transverse
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
 # Thickened Floer trajectories
@@ -51,6 +52,17 @@ vanish off the segment of `α`.
   segment back (`Floer.ThickenedTrajectory.reindex_inl_markedSegment`).
 * `Floer.ThickenedTrajectory.equivTrajectoryOfEqEmpty`: for no data, the thickened trajectories
   are the Floer trajectories (`Floer.Trajectory`) broken at least as `𝔰`.
+* `Floer.ThickenedTrajectory.Iso x y`: the isomorphisms of thickened trajectories, the arrows of
+  a groupoid (`Floer.ThickenedTrajectory.toHom_id`, `Floer.ThickenedTrajectory.toHom_comp`,
+  `Floer.ThickenedTrajectory.toHom_inv`): isomorphisms of the pre-trajectories that keep
+  `start`, `stop` and `e`, and carry each extra mark to the extra mark of the same label.
+* `Floer.ThickenedTrajectory.Iso.markingIso e α` and `Floer.ThickenedTrajectory.Iso.markedSegmentIso
+  e α`: the restriction of an isomorphism to the segment of `α`, as an isomorphism of the curves
+  marked by `marking α` and as an isomorphism of the marked segments; forgetting the extra marks
+  gives the restriction of the isomorphism of domains
+  (`Floer.ThickenedTrajectory.Iso.toIso_reindex_inl_markedSegmentIso`).
+* `Floer.ThickenedTrajectory.Iso.sigma_mk_b_trans_φ` and `Floer.ThickenedTrajectory.Iso.b_eq`: an
+  isomorphism keeps `b α` and `φ α`, which it therefore does not record.
 
 ## Implementation notes
 
@@ -71,7 +83,7 @@ marks, not through their isomorphisms.
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup TauCeti TauCeti.NodalGluing Set
+open AlgebraicTopology CategoryTheory HomotopyGroup TauCeti TauCeti.NodalGluing Set
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
@@ -448,6 +460,269 @@ theorem toPreTrajectory_equivTrajectoryOfEqEmpty_symm
     (y : {y : Trajectory σ p q // y.toPreTrajectory.IsBrokenAtLeast 𝔰}) :
     (equivTrajectoryOfEqEmpty.symm y).toPreTrajectory = y.val.toPreTrajectory :=
   (rfl)
+
+/-! #### Isomorphisms -/
+
+variable {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+
+/-- **An isomorphism of thickened trajectories** `x ⟶ y`, an arrow of the groupoid of thickened
+trajectories: an isomorphism `toHom` of the underlying pre-trajectories (`PreTrajectory.Iso`)
+that keeps the punctures `start α` and `stop α` of each datum, so that it restricts to an
+isomorphism of the segments (`TrajectoryDomain.segmentIso`), keeps the vector `e α`, and carries
+the extra mark of each label `k` of `marking α` of `x` to the extra mark of the same label of
+`y`; it carries the two marks of the segment to those of `y` by itself.
+
+It permutes no label ([Pardon2016], Definition 10.3.2): the arrows of `StableMap.ThickenedMap`
+may permute the extra marks, through the isomorphisms `φ α` of that structure, but here each
+`φ α` keeps every label (`perm_φ_eq_one`), and the group `Γ_I` acts on thickened trajectories by
+relabelling the marks, not through their isomorphisms. An isomorphism does not record `b α` and
+`φ α`: it keeps them (`Iso.sigma_mk_b_trans_φ`, `Iso.b_eq`). Pardon asks for `φ α = φ' α ∘ ι`
+instead of the condition on the extra marks, which that equation implies and here gives back; and
+his segments are fixed by the breaking, where here `start α` and `stop α` are data, which the
+isomorphism keeps.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+isomorphisms of thickened trajectories. -/
+@[ext]
+structure Iso (x y : ThickenedTrajectory σ p q h 𝔰 A) : Type where
+  /-- The isomorphism of the underlying pre-trajectories. -/
+  toHom : x.toPreTrajectory ⟶ y.toPreTrajectory
+  /-- The isomorphism keeps the puncture at which the segment of each datum starts. -/
+  val_start (α : A) : (y.start α : ℕ) = x.start α
+  /-- The isomorphism keeps the puncture at which the segment of each datum stops. -/
+  val_stop (α : A) : (y.stop α : ℕ) = x.stop α
+  /-- The isomorphism keeps the vector of the obstruction space of each datum. -/
+  e_eq (α : A) : y.e α = x.e α
+  /-- The isomorphism carries each extra mark of each datum to the extra mark of `y` of the same
+  label. -/
+  domainIso_segmentIncl_marking_point_inr (α : A) (k : Fin α.val.2.r) :
+    PreTrajectory.Iso.domainIso toHom
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+          ((x.marking α).point (.inr k))) =
+      y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
+        ((y.marking α).point (.inr k))
+
+section Groupoid
+
+variable {x y z : ThickenedTrajectory σ p q h 𝔰 A}
+
+/-- **The groupoid of thickened trajectories**: its arrows `x ⟶ y` are the isomorphisms
+`ThickenedTrajectory.Iso x y`, with the identities, composites and inverses of the isomorphisms
+of the underlying pre-trajectories (`toHom_id`, `toHom_comp`, `toHom_inv`), which act on the
+domains by the identities, composites and inverses of the isomorphisms of domains
+(`PreTrajectory.domainIso_id`, `PreTrajectory.domainIso_comp`,
+`PreTrajectory.domainIso_inv`). -/
+instance : Groupoid.{0} (ThickenedTrajectory σ p q h 𝔰 A) where
+  Hom := Iso
+  id x := ⟨𝟙 x.toPreTrajectory, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ by simp⟩
+  comp e e' := ⟨e.toHom ≫ e'.toHom, fun α ↦ (e'.val_start α).trans (e.val_start α),
+    fun α ↦ (e'.val_stop α).trans (e.val_stop α), fun α ↦ (e'.e_eq α).trans (e.e_eq α),
+    fun α k ↦ by
+      rw [PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply,
+        e.domainIso_segmentIncl_marking_point_inr, e'.domainIso_segmentIncl_marking_point_inr]⟩
+  inv e := ⟨inv e.toHom, fun α ↦ (e.val_start α).symm, fun α ↦ (e.val_stop α).symm,
+    fun α ↦ (e.e_eq α).symm, fun α k ↦ by
+      rw [PreTrajectory.domainIso_inv, ← e.domainIso_segmentIncl_marking_point_inr,
+        AuxiliaryIso.symm_apply_apply]⟩
+  id_comp e := Iso.ext (Category.id_comp e.toHom)
+  comp_id e := Iso.ext (Category.comp_id e.toHom)
+  assoc e e' e'' := Iso.ext (Category.assoc e.toHom e'.toHom e''.toHom)
+  inv_comp e := Iso.ext (IsIso.inv_hom_id e.toHom)
+  comp_inv e := Iso.ext (IsIso.hom_inv_id e.toHom)
+
+/-- Two arrows of thickened trajectories are equal when they act in the same way on the domains:
+an arrow is determined by its isomorphism of pre-trajectories. -/
+@[ext]
+theorem hom_ext {e e' : x ⟶ y}
+    (h : PreTrajectory.Iso.domainIso (Iso.toHom e) = PreTrajectory.Iso.domainIso (Iso.toHom e')) :
+    e = e' :=
+  Iso.ext (PreTrajectory.hom_ext h)
+
+variable (x) in
+/-- The identity of a thickened trajectory is that of its pre-trajectory. -/
+@[simp]
+theorem toHom_id : Iso.toHom (𝟙 x) = 𝟙 x.toPreTrajectory :=
+  (rfl)
+
+/-- A composite of arrows of thickened trajectories is the composite of their isomorphisms of
+pre-trajectories. -/
+@[simp]
+theorem toHom_comp (e : x ⟶ y) (e' : y ⟶ z) :
+    Iso.toHom (e ≫ e') = Iso.toHom e ≫ Iso.toHom e' :=
+  (rfl)
+
+/-- The inverse of an arrow of thickened trajectories is the inverse of its isomorphism of
+pre-trajectories. -/
+@[simp]
+theorem toHom_inv (e : x ⟶ y) : Iso.toHom (inv e) = inv (Iso.toHom e) := by
+  rw [← Groupoid.inv_eq_inv]
+  -- `Groupoid.inv e` is the field `inv` of the instance above, whose `toHom` is the inverse.
+  rfl
+
+end Groupoid
+
+/-! #### The restriction of an isomorphism to the marked segments -/
+
+namespace Iso
+
+variable {x y z : ThickenedTrajectory σ p q h 𝔰 A}
+
+/-- **The restriction of an isomorphism of thickened trajectories to the segment of a datum**,
+as an isomorphism from the segment marked by `marking α` of `x` to the segment marked by
+`marking α` of `y`, which keeps the label of every mark: the restriction of the isomorphism of
+domains (`TrajectoryDomain.segmentIso`), with the identity permutation. -/
+def markingIso (e : x.Iso y) (α : A) :
+    AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (y.marking α) where
+  toIso := (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
+    (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
+    (y.start_lt_stop α) (e.val_start α) (e.val_stop α)).toIso
+  perm := Equiv.refl _
+  apply_inl' l := by
+    rw [x.marking_point_inl, y.marking_point_inl, AuxiliaryIso.coe_toIso]
+    exact StableCurve.TreeCurve.Iso.apply_point _ l
+  apply_inr' k := y.domain.injective_segmentIncl (y.start_lt_stop α) <| by
+    rw [AuxiliaryIso.coe_toIso, TrajectoryDomain.segmentIncl_segmentIso_apply,
+      e.domainIso_segmentIncl_marking_point_inr, Equiv.refl_apply]
+
+/-- The isomorphism of nodal curves of the restriction of an isomorphism to the segment of a datum
+is that of the restriction of the isomorphism of domains. -/
+theorem toIso_markingIso (e : x.Iso y) (α : A) :
+    (e.markingIso α).toIso = (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
+      (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
+      (y.start_lt_stop α) (e.val_start α) (e.val_stop α)).toIso :=
+  (rfl)
+
+/-- The restriction of an isomorphism to the segment of a datum acts as the restriction of the
+isomorphism of domains. -/
+theorem coe_markingIso (e : x.Iso y) (α : A) :
+    ⇑(e.markingIso α) = TrajectoryDomain.segmentIso (x.start α) (x.stop α)
+      (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
+      (y.start_lt_stop α) (e.val_start α) (e.val_stop α) :=
+  (rfl)
+
+/-- The restriction of an isomorphism to the segment of a datum keeps the label of every mark. -/
+@[simp]
+theorem perm_markingIso (e : x.Iso y) (α : A) : (e.markingIso α).perm = 1 :=
+  (rfl)
+
+/-- The restriction of an isomorphism to the segment of a datum carries the mark of each label
+of `marking α` of `x` to the mark of the same label of `y`. -/
+@[simp]
+theorem markingIso_apply_point (e : x.Iso y) (α : A) (l : Fin 2 ⊕ Fin α.val.2.r) :
+    e.markingIso α ((x.marking α).point l) = (y.marking α).point l := by
+  rw [AuxiliaryIso.apply_point, perm_markingIso, Equiv.Perm.coe_one, Sum.map_id_id, id]
+
+/-- **The restriction of an isomorphism to the segment of a datum agrees with the isomorphism of
+domains**, through the maps of normalizations of the two segments. -/
+@[simp]
+theorem segmentIncl_markingIso_apply (e : x.Iso y) (α : A)
+    (w : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) (e.markingIso α w) =
+      PreTrajectory.Iso.domainIso e.toHom
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) w) := by
+  rw [coe_markingIso, TrajectoryDomain.segmentIncl_segmentIso_apply]
+
+variable (x) in
+/-- The restriction of the identity to the segment of a datum is the identity. -/
+@[simp]
+theorem markingIso_id (α : A) :
+    Iso.markingIso (𝟙 x) α = AuxiliaryIso.refl _ _ _ :=
+  AuxiliaryIso.ext fun w ↦ x.domain.injective_segmentIncl (x.start_lt_stop α) (by simp)
+
+/-- The restriction of a composite to the segment of a datum is the composite of the
+restrictions. -/
+@[simp]
+theorem markingIso_comp (e : x ⟶ y) (e' : y ⟶ z) (α : A) :
+    Iso.markingIso (e ≫ e') α = (Iso.markingIso e α).trans (Iso.markingIso e' α) :=
+  AuxiliaryIso.ext fun w ↦ z.domain.injective_segmentIncl (z.start_lt_stop α) (by simp)
+
+/-- The restriction of an inverse to the segment of a datum is the inverse of the
+restriction. -/
+@[simp]
+theorem markingIso_inv (e : x ⟶ y) (α : A) :
+    Iso.markingIso (inv e) α = (Iso.markingIso e α).symm :=
+  AuxiliaryIso.ext fun w ↦ EquivLike.injective (Iso.markingIso e α) <|
+    y.domain.injective_segmentIncl (y.start_lt_stop α) (by simp)
+
+/-- **The restriction of an isomorphism to the marked segment of a datum**, as an isomorphism of
+tree curves `x.markedSegment α ≅ y.markedSegment α`: it carries the mark of each label of
+`marking α` to the mark of the same label. Forgetting the extra marks gives the restriction of
+the isomorphism of domains (`toIso_reindex_inl_markedSegmentIso`). -/
+def markedSegmentIso (e : x.Iso y) (α : A) : (x.markedSegment α).Iso (y.markedSegment α) :=
+  StableCurve.TreeCurve.Iso.mk' (e.markingIso α).toIso (e.markingIso_apply_point α)
+
+/-- The restriction of an isomorphism to the marked segment of a datum acts as its restriction
+to the segment. -/
+@[simp]
+theorem coe_markedSegmentIso (e : x.Iso y) (α : A) :
+    ⇑(e.markedSegmentIso α) = ⇑(e.markingIso α) :=
+  StableCurve.TreeCurve.Iso.coe_mk' ..
+
+/-- The isomorphism of nodal curves of the restriction to the marked segment of a datum is that
+of the restriction to the segment. -/
+@[simp]
+theorem toIso_markedSegmentIso (e : x.Iso y) (α : A) :
+    (e.markedSegmentIso α).toIso = (e.markingIso α).toIso :=
+  StableCurve.TreeCurve.Iso.toIso_mk' ..
+
+/-- **Forgetting the extra marks of the restriction to the marked segment** of a datum gives the
+restriction of the isomorphism of domains to the segment (`TrajectoryDomain.segmentIso`), as an
+isomorphism of nodal curves; the two tree curves agree by `reindex_inl_markedSegment`. -/
+theorem toIso_reindex_inl_markedSegmentIso (e : x.Iso y) (α : A) :
+    ((e.markedSegmentIso α).reindex .inl).toIso =
+      (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
+        (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
+        (y.start_lt_stop α) (e.val_start α) (e.val_stop α)).toIso := by
+  rw [StableCurve.TreeCurve.Iso.toIso_reindex, toIso_markedSegmentIso, toIso_markingIso]
+
+variable (x) in
+/-- The restriction of the identity to the marked segment of a datum is the identity. -/
+@[simp]
+theorem markedSegmentIso_id (α : A) :
+    Iso.markedSegmentIso (𝟙 x) α = AuxiliaryIso.refl _ _ _ :=
+  AuxiliaryIso.toIso_injective <| by
+    rw [toIso_markedSegmentIso, markingIso_id, AuxiliaryIso.toIso_refl, AuxiliaryIso.toIso_refl]
+
+/-- The restriction of a composite to the marked segment of a datum is the composite of the
+restrictions. -/
+@[simp]
+theorem markedSegmentIso_comp (e : x ⟶ y) (e' : y ⟶ z) (α : A) :
+    Iso.markedSegmentIso (e ≫ e') α =
+      (Iso.markedSegmentIso e α).trans (Iso.markedSegmentIso e' α) :=
+  AuxiliaryIso.toIso_injective <| by
+    rw [toIso_markedSegmentIso, markingIso_comp, AuxiliaryIso.toIso_trans,
+      AuxiliaryIso.toIso_trans, toIso_markedSegmentIso, toIso_markedSegmentIso]
+
+/-- The restriction of an inverse to the marked segment of a datum is the inverse of the
+restriction. -/
+@[simp]
+theorem markedSegmentIso_inv (e : x ⟶ y) (α : A) :
+    Iso.markedSegmentIso (inv e) α = (Iso.markedSegmentIso e α).symm :=
+  AuxiliaryIso.toIso_injective <| by
+    rw [toIso_markedSegmentIso, markingIso_inv, AuxiliaryIso.toIso_symm, AuxiliaryIso.toIso_symm,
+      toIso_markedSegmentIso]
+
+/-! #### An isomorphism keeps the points of the charts and the identifications -/
+
+/-- **An isomorphism keeps the point of the chart and the identification with its fibre** of each
+datum: the identification `φ α` of `y`, after the restriction of the isomorphism to the segment
+of `α`, is `φ α` of `x`, over the same point `b α`. Both keep the label of every mark, and a marked
+segment has only one such identification with a fibre of the chart
+(`CurveChart.sigma_mk_eq_of_perm_eq`). -/
+theorem sigma_mk_b_trans_φ (e : x.Iso y) (α : A) :
+    (⟨y.b α, (e.markingIso α).trans (y.φ α)⟩ :
+        Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (α.val.2.chart.fibre b).marking) =
+      ⟨x.b α, x.φ α⟩ :=
+  CurveChart.sigma_mk_eq_of_perm_eq α.val.2.permEquiv.toMonoidHom α.val.2.permEquiv.injective
+    α.val.2.perm_fibreIso (by
+      rw [AuxiliaryIso.perm_trans, perm_markingIso, y.perm_φ_eq_one, x.perm_φ_eq_one,
+        Equiv.Perm.one_def, Equiv.refl_trans])
+
+/-- **An isomorphism keeps the point of the chart** of each datum. -/
+theorem b_eq (e : x.Iso y) (α : A) : y.b α = x.b α :=
+  congrArg Sigma.fst (e.sigma_mk_b_trans_φ α)
+
+end Iso
 
 end ThickenedTrajectory
 
