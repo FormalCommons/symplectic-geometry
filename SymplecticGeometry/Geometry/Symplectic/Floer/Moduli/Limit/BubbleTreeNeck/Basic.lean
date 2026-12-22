@@ -150,9 +150,9 @@ eventually in `U` when `cₙ → c₀` and `κₙ → 0` (Tau Ceti's
 nonnegative for tame structures by Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg`
 (`eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg`, through
 `eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset`). When the scales `κₙ`
-are eventually positive and only converge, to some `κ₀`, the balls of radius `κₙ r` about `cₙ`
-lie eventually in `U` for all small `r > 0`, by Tau Ceti's
-`TauCeti.exists_mem_Ioc_eventually_ball_mul_subset_ball`
+only converge, to some `κ₀`, the balls of radius `κₙ r` about `cₙ` lie eventually in `U` for all
+small `r > 0`, by Tau Ceti's `TauCeti.exists_mem_Ioc_eventually_ball_mul_subset_ball`; where
+`κₙ ≤ 0` these balls are empty
 (`eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg`).
 
 The last theorem takes the subsequence and the trees of
