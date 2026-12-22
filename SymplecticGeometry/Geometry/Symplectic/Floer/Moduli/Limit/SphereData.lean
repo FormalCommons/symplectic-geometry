@@ -42,8 +42,9 @@ proof of the uniform bounds follows that of
 * `Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`: for a sequence
   `b_k` of points of the simplex and a finite set `Z` of `ℝ²`, a parametrization `φ` of the
   simplex with parameters `p_k` over `b_k` in a compact set `C`, and data `σ.J ∘ φ` uniform over
-  `C × closedBall 0 S` for a radius `S` with `Z ⊆ ball 0 S`. The files on the bubble trees of
-  spheres start from it, as those on the shifted cylinders start from
+  `C × closedBall 0 S` for a radius `S` with `Z ⊆ ball 0 S`. The proofs on spheres in
+  `Limit/SphereRootNeck.lean` and `Limit/SphereBubbleTree/Attachment.lean` start from it, as
+  those on the shifted cylinders start from
   `Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`.
 
 ## References
