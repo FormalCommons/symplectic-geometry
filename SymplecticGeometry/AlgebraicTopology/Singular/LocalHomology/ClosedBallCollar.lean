@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RadialCollar
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
@@ -97,8 +98,7 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
         ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 ⊆ closedBall 0 1))) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ContinuousMap.subtypeVal (closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1))
-        (S := {q}) (T := {(q : EuclideanSpace ℝ (Fin (n + 1)))}) (fun _ h ↦ Subtype.ext h)
-        (n + 1)
+        (ContinuousMap.preimage_subtypeVal_singleton _ q).subset (n + 1)
       (localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) hq (n + 1)
         (((HomologicalOrientation.euclideanSpace (n + 1)).comap
             (TopologicalSpace.Opens.isOpenEmbedding'
@@ -162,10 +162,8 @@ theorem localHomologyMap_subtypeVal_collarCrossDepthClass_closedBallComplCollar
     (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({w} : Set _) k) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ContinuousMap.subtypeVal (closedBall (0 : E) 1))
-        (S := {closedBallComplCollar (sphereHomeomorphComplRangeInclusionBall _ 1 w,
-          CollarModel.half)})
-        (T := {(closedBallComplCollar (sphereHomeomorphComplRangeInclusionBall _ 1 w,
-          CollarModel.half) : E)}) (fun _ h ↦ Subtype.ext h) (k + 1)
+        (ContinuousMap.preimage_subtypeVal_singleton _ (closedBallComplCollar
+          (sphereHomeomorphComplRangeInclusionBall _ 1 w, CollarModel.half))).subset (k + 1)
       (isCollar_closedBallComplCollar.collarCrossDepthClass
         (sphereHomeomorphComplRangeInclusionBall _ 1 w) k τ h₀ h₁
         (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -276,10 +274,11 @@ theorem localHomologyRestriction_fundamentalClassRel_closedBall_eq_collarCrossDe
   have hinj : ∀ q : closedBall (0 : E) 1, (q : E) ∈ ball (0 : E) 1 →
       Function.Injective (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ContinuousMap.subtypeVal (closedBall (0 : E) 1))
-        (S := {q}) (T := {(q : E)}) (fun _ h ↦ Subtype.ext h) (n + 1 + 1)) := fun _ hq ↦
+        (ContinuousMap.preimage_subtypeVal_singleton _ q).subset (n + 1 + 1)) := fun q hq ↦
     (ModuleCat.mono_iff_injective _).1 (@IsIso.mono_of_iso _ _ _ _ _
       (isIso_localHomologyMap_subtypeVal_of_mem_nhds (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (closedBall_mem_nhds_of_mem hq) (fun _ h ↦ Subtype.ext h) (n + 1 + 1)))
+        (closedBall_mem_nhds_of_mem hq)
+        (ContinuousMap.preimage_subtypeVal_singleton _ q).subset (n + 1 + 1)))
   obtain ⟨x, hx⟩ := hq rfl
   refine hinj _ (hx ▸ x.property)
     ((localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel_closedBall

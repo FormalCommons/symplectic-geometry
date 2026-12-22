@@ -288,8 +288,9 @@ Pardon's in general.
   every point of its base satisfies the predicate
   `CurveChart.HasUnfoldings c`, and
   `DeligneMumfordHypothesis g n` asks for it only of the charts that its
-  covering clause gives: `exists_hasUnfoldings_classify_eq` gives, for every curve, a
-  chart through it with `HasUnfoldings`. Pardon has this from the
+  covering clause gives: `isUnfoldingCover_univ`, which is `IsUnfoldingCover` for
+  the family of all charts, gives for every curve a chart through it with
+  `HasUnfoldings`. Pardon has this from the
   universality of the Deligne–Mumford family and the étaleness of its
   charts, which the open-map clause alone does not give. ERRATA entry:
   *The Deligne–Mumford spaces are a hypothesis*. That two unfoldings at
@@ -861,7 +862,8 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
   equality gives); a theorem from the fields of `CurveChart`, with the
   proof of *Moving marks*, and no hypothesis.
 - `CurveChart.HasUnfoldings c`: an unfolding at every point of the base.
-- `DeligneMumfordHypothesis g n`, with `exists_hasUnfoldings_classify_eq` giving a
+- `DeligneMumfordHypothesis g n`, with `isUnfoldingCover_univ :
+  IsUnfoldingCover fun _ ↦ Set.univ` giving, through every curve, a
   chart with `HasUnfoldings`, and otherwise the clauses of *Decisions*.
 - `StableMap.IsUnfoldingCover (𝒰 : ∀ r, Set (CurveChart g n r)) : Prop`
   (*Which charts*): for every `r` and every `x : curveModuli g n r` there
