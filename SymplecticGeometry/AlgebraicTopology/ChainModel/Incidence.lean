@@ -72,6 +72,9 @@ and of their chains without fixing a sign.
   `SymplecticGeometry.PLCell.incidence_apply`: the incidence map is the restricted boundary.
 * `SymplecticGeometry.PLCell.simplex_incidence`: for faces `V ⊂ W` of the standard simplex with
   `W = insert v V`, it sends the cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`.
+* `SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`: for a family of strata
+  below `s`, the parts of `∂z` on their subcomplexes add up to its part on their union, since
+  each face of `∂z` lies on exactly one stratum of codimension one in `s`.
 * `SymplecticGeometry.PLCell.incidence_comp_incidence`: the composites of incidence maps through
   the strata between two strata whose dimensions differ by two add up to zero, and
   `SymplecticGeometry.PLCell.incidence_comp_incidence_eq_neg`: where exactly two strata lie
@@ -290,6 +293,37 @@ theorem incidence_apply (hts : t < s) (hdim : X.dim s = X.dim t + 1) (z : X.orie
       else 0 := by
   rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_incidence, Finsupp.filter_apply]
 
+/-! ### The parts of the boundary on the strata of codimension one -/
+
+open Classical in
+/-- For `z` in the orientation module of `s` and a family of strata below `s`, the parts of the
+boundary `∂z`, computed by the face operator, on the subcomplexes of the strata of the family add
+up to its part on their union: each face of `∂z` lies on exactly one stratum of codimension one in
+`s` (`PLCell.existsUnique_lt_mem_subcomplex`). -/
+theorem sum_filter_flagFaceSum_toFinsetFinsupp {p : X.Idx → Prop} [Fintype {t // p t}]
+    (hp : ∀ t, p t → t < s) (z : X.orientation s) :
+    ∑ t : {t // p t}, (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
+        (· ∈ X.subcomplex t.val) =
+      (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
+        (fun σ => ∃ t : {t // p t}, σ ∈ X.subcomplex t.val) := by
+  have hz := mem_relativeTopCycles_iff_toFinsetFinsupp.mp ((orientation_def s).le z.property)
+  set F := IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)
+  ext σ
+  rw [_root_.sum_apply, Finsupp.filter_apply]
+  simp_rw [Finsupp.filter_apply]
+  by_cases hσ : F σ = 0
+  · simp [hσ]
+  have hσF := Finsupp.mem_support_iff.mpr hσ
+  obtain ⟨t', -, ht'⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσF)
+    (mem_and_card_of_mem_support_flagFaceSum _ hσF).2
+  by_cases hq : ∃ t : {t // p t}, σ ∈ X.subcomplex t.val
+  · obtain ⟨t, ht⟩ := hq
+    rw [ite_eq_left ⟨t, ht⟩, Finset.sum_eq_single t (fun b _ hb => ite_eq_right fun hb' => hb
+      (Subtype.ext ((ht' _ ⟨hp _ b.prop, hb'⟩).trans (ht' _ ⟨hp _ t.prop, ht⟩).symm)))
+      (fun h => absurd (mem_univ t) h), ite_eq_left ht]
+  · rw [ite_eq_right hq]
+    exact sum_eq_zero fun t _ => ite_eq_right fun h => hq ⟨t, h⟩
+
 /-! ### The relation in codimension two -/
 
 open Classical in
@@ -304,29 +338,14 @@ private theorem sum_flagFaceSum_filter_apply {r s : X.Idx} [Fintype (Set.Ioo r s
       ((IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
         (· ∈ X.subcomplex t.val)) ρ = 0 := by
   have hz := mem_relativeTopCycles_iff_toFinsetFinsupp.mp ((orientation_def s).le z.property)
-  set F := IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)
   have hρne : ρ.Nonempty := card_pos.mp (by omega)
+  -- The parts of `∂z` on the strata strictly between `r` and `s` add up to its part on their
+  -- union.
+  rw [← _root_.sum_apply, ← map_sum,
+    sum_filter_flagFaceSum_toFinsetFinsupp (p := (· ∈ Set.Ioo r s)) (fun _ ht => ht.2)]
+  set F := IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)
   -- The faces that lie on a stratum strictly between `r` and `s`.
   let q : Finset X.triangulation.ι → Prop := fun σ => ∃ t : Set.Ioo r s, σ ∈ X.subcomplex t.val
-  -- Each face of `∂z` lies on exactly one stratum of codimension one in `s`, so the parts of
-  -- `∂z` on the strata strictly between `r` and `s` add up to its part on their union.
-  have hsum : ∑ t : Set.Ioo r s, F.filter (· ∈ X.subcomplex t.val) = F.filter q := by
-    ext σ
-    rw [_root_.sum_apply, Finsupp.filter_apply]
-    simp_rw [Finsupp.filter_apply]
-    by_cases hσ : F σ = 0
-    · simp [hσ]
-    have hσF := Finsupp.mem_support_iff.mpr hσ
-    obtain ⟨t', -, ht'⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσF)
-      (mem_and_card_of_mem_support_flagFaceSum _ hσF).2
-    by_cases hq : q σ
-    · obtain ⟨t, ht⟩ := hq
-      rw [ite_eq_left ⟨t, ht⟩, Finset.sum_eq_single t (fun b _ hb => ite_eq_right fun hb' => hb
-        (Subtype.ext ((ht' _ ⟨b.prop.2, hb'⟩).trans (ht' _ ⟨t.prop.2, ht⟩).symm)))
-        (fun h => absurd (mem_univ t) h), ite_eq_left ht]
-    · rw [ite_eq_right hq]
-      exact sum_eq_zero fun t _ => ite_eq_right fun h => hq ⟨t, h⟩
-  rw [← _root_.sum_apply, ← map_sum, hsum]
   -- Every face of `∂z` that contains `ρ` lies on a stratum strictly between `r` and `s`.
   have h0 : ∀ σ ∈ F.support, ρ ⊆ σ → q σ := fun σ hσ hρσ => by
     have hσc := (mem_and_card_of_mem_support_flagFaceSum _ hσ).2
