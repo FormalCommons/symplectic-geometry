@@ -7,6 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDivisor
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
+public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
@@ -15,7 +20,8 @@ import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
 # Stabilizing divisors for stable maps
 
 This file is about the divisors that stabilize the domain of a stable map
-([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemmas 9.2.7 and 9.2.8.
+([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemmas 9.2.7 and 9.2.8, and a step of the
+proof of Lemma 9.2.9.
 
 Let `u` be a `C¹` map from the normalization `Σ i, X i` of a marked nodal curve, with countably
 many second countable components, countably many flag points and countably many marks, to a
@@ -67,6 +73,21 @@ points sent into the divisor. Those points, numbered, are added as auxiliary mar
 stays so, since its special points only grow, and an unstable one, of genus at most one, now has
 at least three special points.
 
+In the proof of Lemma 9.2.9, finitely many smooth `(0,1)`-forms supported away from the flag
+points and the marks span a cokernel of the linearized operator
+(`SymplecticGeometry.StableMap.LinearizationSplitting.exists_finite_span_cokernel`), and
+each of them must be reached by the perturbation term of a thickened map. A family `σ` of such
+forms, `σ i` with values in `(u|_{X i})^*(TM, J)`, is read in `TM` through `fiberEquiv`; that
+reading is smooth as a map `TX_i → TM`
+(`TauCeti.SmoothAlmostComplexStructure.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff`) and
+vanishes near the flag points and the marks, so it is the pullback of a perturbation form of a
+chart with unfoldings (`SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq`).
+The reading is complex antilinear
+(`TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff`), hence
+its own antilinear part (`TauCeti.IsComplexAntilinear.complexAntilinearPart_eq`), which is the
+form in which perturbation terms of data take the pullback
+(`SymplecticGeometry.StableMap.Datum.pullbackPerturbation_toFun_apply`).
+
 ## Main results
 
 * `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`: near a point
@@ -81,11 +102,17 @@ at least three special points.
 * `SymplecticGeometry.StableMap.exists_divisor_stabilizes`: a stable map has a divisor without
   boundary transverse to it whose preimage, made into auxiliary marks, makes the domain a stable
   curve.
+* `SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq_fiberEquiv`: a family
+  of smooth `(0,1)`-forms with values in `u^*(TM, J)`, with closed supports away from the flag
+  points and the marks, read in `TM`, is the pullback of a perturbation form of a chart with
+  unfoldings.
+* `SymplecticGeometry.CurveChart.complexAntilinearPart_pullback_eq_fiberEquiv`: such a pullback
+  is its own antilinear part.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Lemmas 9.2.7 and 9.2.8.
+  pseudo-holomorphic curves*][Pardon2016], Lemmas 9.2.7 and 9.2.8, and the proof of Lemma 9.2.9.
 -/
 
 public section
@@ -340,6 +367,106 @@ theorem exists_divisor_stabilizes (x : StableMap Jfam g n β) :
 end Stabilizes
 
 end StableMap
+
+/-! ### Forms of the cokernel as perturbation forms of a chart -/
+
+namespace CurveChart
+
+section CokernelForms
+
+open StableMap (componentMap)
+open scoped VectorBundle.ComplexToReal TauCeti.ComplexManifold
+
+variable {g n r : ℕ} (c : CurveChart g n r) {b : c.B}
+  {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+  [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] {d : FlagPairData ι Flag X}
+  {m : Marking d (Fin n ⊕ Fin r)} {u : (Σ i, X i) → M}
+  (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩) (J : SmoothAlmostComplexStructure I M)
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+
+/-- **Forms of `u^*(TM, J)` extend to perturbation forms of a chart.** Let the chart have
+unfoldings, `φ` be an isomorphism onto the fibre over `b` from a nodal curve, and `u` a map from
+the curve to `M`, smooth on each component. Let `σ i` be a smooth `(0,1)`-form on the component
+`X i` with values in the pulled back bundle `(u|_{X i})^*(TM, J)`, whose closed support misses the
+flag points and the marks on `X i`. Then there is a perturbation form `η` of the chart whose
+pullback along `φ` is the family `σ`, read in `TM` through `fiberEquiv`. -/
+theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional ℝ F] [T2Space M]
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (hc : c.HasUnfoldings)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
+    (hσ : ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point))) :
+    ∃ η ∈ c.perturbationForms I M, ∀ i y v,
+      c.pullback η φ u ⟨i, y⟩ v =
+        (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) := by
+  -- The family `σ`, read in `TM` through `fiberEquiv`.
+  set s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z) := fun z ↦
+    ((J.pullbackComplexStructure (componentMap hu z.1)).fiberEquiv z.2 :
+      (J.pullbackComplexStructure (componentMap hu z.1)).Fiber z.2 →L[ℝ]
+        ((componentMap hu z.1 : X z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
+        ((σ z.1).val z.2)
+  have hs (i : ι) : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
+        (⟨u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M) := by
+    refine ((J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G (componentMap hu i).contMDiff
+      fun y ↦ s ⟨i, y⟩).1 ((σ i).val.contMDiff.congr fun y ↦ ?_)).congr fun v ↦ by
+        rw [StableMap.componentMap_apply]
+    -- `fiberEquiv⁻¹ ∘ fiberEquiv ∘ σ i y = σ i y`.
+    refine congrArg (Bundle.TotalSpace.mk' (ℂ →L[ℝ] G) y) (ContinuousLinearMap.ext fun v ↦ ?_)
+    exact ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y).symm_apply_apply _
+  -- `s` vanishes near the flag points and the marks, which miss the closed supports of the `σ i`.
+  have hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0 := by
+    refine eventually_nhdsSet_iff_forall.2 ?_
+    rintro ⟨i, y⟩ hz
+    have hy : y ∉ (σ i).val.tsupport := fun h ↦ (hσ i).notMem_of_mem_left h hz
+    rw [← Topology.IsOpenEmbedding.sigmaMk.map_nhds_eq, Filter.eventually_map]
+    filter_upwards [(σ i).val.isClosed_tsupport.isOpen_compl.mem_nhds hy] with y' (hy' : y' ∉ _)
+    exact (congrArg _ ((σ i).val.eq_zero_of_notMem_tsupport hy')).trans
+      (ContinuousLinearMap.comp_zero _)
+  obtain ⟨η, hη, hηs⟩ := c.exists_mem_perturbationForms_pullback_eq hc φ hu s hs hZ
+  exact ⟨η, hη, fun i y v ↦ LinearMap.congr_fun (hηs ⟨i, y⟩) v⟩
+
+/-- **The antilinear part of a pullback that reads a `(0,1)`-form.** Let `σ i` be smooth
+`(0,1)`-forms on the components `X i` with values in `(u|_{X i})^*(TM, J)`, and let `η` be a
+relative form of the chart whose pullback along `φ` is the family `σ`, read in `TM` through
+`fiberEquiv`, as `CurveChart.exists_mem_perturbationForms_pullback_eq_fiberEquiv` provides. Then
+the complex antilinear part of that pullback at `⟨i, y⟩`, for the complex structure of `X i` and
+for `J` at `u ⟨i, y⟩`, is the same reading of `σ i`: a `(0,1)`-form is its own antilinear
+part. -/
+theorem complexAntilinearPart_pullback_eq_fiberEquiv [FiniteDimensional ℝ F]
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (η : c.family.RelativeForms I M)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
+    (hη : ∀ i y v, c.pullback η φ u ⟨i, y⟩ v =
+      (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v))
+    (i : ι) (y : X i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
+    complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)).almostComplexStructureAt
+          y).toLinearMap
+        (J.almostComplexStructureAt (u ⟨i, y⟩)).toLinearMap (c.pullback η φ u ⟨i, y⟩) v =
+      (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) := by
+  -- The reading of `σ i y` in `TM`, which is the pullback.
+  set s : TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (componentMap hu i y) :=
+    ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y :
+      (J.pullbackComplexStructure (componentMap hu i)).Fiber y →L[ℝ]
+        ((componentMap hu i : X i → M) *ᵖ (TangentSpace I)) y).comp ((σ i).val y)
+  have hs : c.pullback η φ u ⟨i, y⟩ = s.toLinearMap := LinearMap.ext (hη i y)
+  have hσ : (((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y).symm :
+      ((componentMap hu i : X i → M) *ᵖ (TangentSpace I)) y →L[ℝ] _).comp s = (σ i).val y :=
+    ContinuousLinearMap.ext fun v ↦
+      ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y).symm_apply_apply _
+  have ha := (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) (componentMap hu i) s).1
+      (hσ ▸ mem_smoothZeroOneSections_iff.1 (σ i).property y)
+  rw [StableMap.componentMap_apply] at ha
+  rw [hs, ha.complexAntilinearPart_eq (AlmostComplexStructure.square_neg _), ← hs]
+  exact hη i y v
+
+end CokernelForms
+
+end CurveChart
 
 end SymplecticGeometry
 
