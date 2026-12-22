@@ -57,6 +57,13 @@ the boundary at `τ` carry the factor `c σ`, and
 `SymplecticGeometry.neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide` shows that their
 signs are opposite.
 
+Together these show that the induced chain of a coherent orientation of the vertex scheme of `K`
+is a coherent orientation of the vertex scheme of `L`. Its coefficients are units. If its
+boundary is nonzero at an `n`-simplex `τ` of `L`, then `τ` lies in an `n`-simplex `ρ` of `K` at
+which the boundary of `c` is nonzero, so `ρ` is in the boundary subcomplex of `K`, and then `τ`
+is in that of `L`
+(`Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff`).
+
 This is the orientation of a subdivision used in the proof of [Pardon2016], Lemma 8.7.4.
 
 ## Main definitions
@@ -76,6 +83,10 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   `c` at `ρ`, times the sign comparing the two.
 * `Geometry.SimplicialComplex.boundary_subdivisionChain_apply_eq_zero`: on a finite subdivision of
   a pure complex, its boundary vanishes at the `n`-simplices lying in no `n`-simplex of `K`.
+* `Geometry.SimplicialComplex.isCoherentOrientation_subdivisionChain`: on a finite subdivision of
+  a pure complex, the induced chain of a coherent orientation is a coherent orientation, and
+  `Geometry.SimplicialComplex.IsSubdivision.exists_isCoherentOrientation`: such a subdivision of a
+  coherently oriented complex is coherently oriented.
 * `Geometry.SimplicialComplex.affineIndependent_vertexEmbedding_of_realizationCell`: the vertices
   of a cell of the vertex scheme, read as points, are affinely independent.
 * `Geometry.SimplicialComplex.map_subtype_mem_cofacets_of_realizationCell`: a cell of the vertex
@@ -596,6 +607,54 @@ theorem boundary_subdivisionChain_apply_eq_zero (h : L.IsSubdivision K) (hK : K.
     subdivisionChain_apply_of_convexHull_subset hL c t' _ (hsub t' hτt'), mul_assoc, mul_assoc,
     ← mul_add, simplexSign_mul_boundaryCell_add_eq_zero h hK hτ htt' hτt hτt' (hsub t hτt),
     mul_zero]
+
+/-- **The induced chain of a coherent orientation is coherent.** Let `L` be a finite subdivision
+of a geometric complex `K` that is pure of dimension `n + 1`. If `c` is a coherent orientation of
+the vertex scheme of `K`, then `subdivisionChain K L hL c` is a coherent orientation of the vertex
+scheme of `L`. -/
+theorem isCoherentOrientation_subdivisionChain (h : L.IsSubdivision K) (hK : K.IsPure (n + 1))
+    (hL : L.faces.Finite)
+    {c : TauCeti.OrderedSimplicialChain
+      (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1)}
+    (hc : K.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n c) :
+    L.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n
+      (subdivisionChain K L hL c) := by
+  have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
+    haveI : Finite L.faces := hL.to_subtype
+    locallyFinite_of_finite _
+  rw [isCoherentOrientation_iff] at hc ⊢
+  refine ⟨isUnit_subdivisionChain_apply h hK hL hc.1, fun τ hτ => ?_⟩
+  have hτ0 := Finsupp.mem_support_iff.1 hτ
+  -- `τ` lies in the convex hull of an `n`-simplex `ρ` of `K`, or the boundary vanishes at `τ`.
+  by_cases hρ : ∃ ρ ∈ K.faces, ρ.card = n + 1 ∧
+      convexHull ℝ (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+        convexHull ℝ (ρ : Set E)
+  · obtain ⟨ρ, hρK, hρk, hτρ⟩ := hρ
+    obtain ⟨ρ, hρ, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρK
+    rw [Finset.card_map] at hρk
+    set ρ' := addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hρ) hρk
+    have hρ'ρ : ρ'.val.val = ρ := addSingletonsCell_val_val _ hρk
+    rw [← hρ'ρ] at hτρ
+    rw [boundary_subdivisionChain_apply_of_convexHull_subset h hK hL c τ ρ' hτρ] at hτ0
+    -- `ρ` lies in the boundary subcomplex of `K`, as `c` is coherent, so `τ` lies in that of `L`.
+    have hρb := hc.2 ρ' (Finsupp.mem_support_iff.2 (left_ne_zero_of_mul hτ0))
+    rw [h.mem_pseudomanifoldBoundary_vertexScheme_iff hLf hK
+      (addSingletons_le_iff.2 le_rfl τ.val.property)]
+    exact hτρ.trans (Set.subset_biUnion_of_mem
+      (u := fun ρ : Finset K.vertices =>
+        convexHull ℝ (ρ.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E)) hρb)
+  · push Not at hρ
+    exact absurd (boundary_subdivisionChain_apply_eq_zero h hK hL c τ hρ) hτ0
+
+/-- **A subdivision of a coherently oriented complex is coherently oriented.** Let `L` be a finite
+subdivision of a geometric complex `K` that is pure of dimension `n + 1`. If the vertex scheme of
+`K` has a coherent orientation, so does the vertex scheme of `L`. -/
+theorem IsSubdivision.exists_isCoherentOrientation (h : L.IsSubdivision K)
+    (hK : K.IsPure (n + 1)) (hL : L.faces.Finite)
+    (hc : ∃ c, K.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n c) :
+    ∃ c, L.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n c :=
+  let ⟨_, hc⟩ := hc
+  ⟨_, isCoherentOrientation_subdivisionChain h hK hL hc⟩
 
 end Geometry.SimplicialComplex
 
