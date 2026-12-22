@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # Isomorphisms of nodal curves from a matching of components, flag pairs and marks
@@ -34,10 +33,9 @@ branch `p` to that of `ψ p`, gives the isomorphism `Iso.ofBranchEquiv`, whose m
 `ψ` (`Iso.branchEquiv_ofBranchEquiv`). A matching of flag pairs determines such a bijection of
 branches, and `Iso.ofMatching` is defined as the isomorphism `Iso.ofBranchEquiv` that it gives.
 
-Flag-pair data can also be carried along bijections `e i : X i ≃ Y i` of the components, keeping
-the components and the flag pairs (`TauCeti.NodalGluing.FlagPairData.mapComponents`, with the
-same Serre graph); when the `e i` are diffeomorphisms, `Iso.ofMatching` with the identities of
-the components and of the flag pairs is an isomorphism onto the carried data
+Diffeomorphisms `e i : X i ≃ₘ^n⟮I, I⟯ Y i` of the components give, through `Iso.ofMatching` with
+the identities of the components and of the flag pairs, an isomorphism of `d` onto the flag-pair
+data `TauCeti.NodalGluing.FlagPairData.mapComponents` carried along them
 (`TauCeti.NodalGluing.Iso.toMapComponents`).
 
 ## Main definitions
@@ -48,8 +46,6 @@ the components and of the flag pairs is an isomorphism onto the carried data
   components and of branches.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`: the arrow with unordered auxiliary marks from a
   matching of components, of flag pairs and of marks.
-* `TauCeti.NodalGluing.FlagPairData.mapComponents`: flag-pair data carried along bijections of
-  the components.
 * `TauCeti.NodalGluing.Iso.toMapComponents`: the isomorphism onto flag-pair data carried along
   diffeomorphisms of the components.
 
@@ -66,65 +62,6 @@ open scoped Manifold ContDiff
 namespace TauCeti.NodalGluing
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
-
-/-! ### Flag-pair data carried along maps of the components -/
-
-namespace FlagPairData
-
-variable {Y : ι → Type*}
-
-/-- **Flag-pair data carried along bijections of the components.** The flag-pair data on the
-components `Y i` with the same flag pairs and the same components as `d`, whose flag points are
-the images under `e i : X i ≃ Y i` of those of `d`. -/
-def mapComponents (d : FlagPairData ι Flag X) (e : ∀ i, X i ≃ Y i) : FlagPairData ι Flag Y where
-  fst := d.fst
-  snd := d.snd
-  fstPt f := e _ (d.fstPt f)
-  sndPt f := e _ (d.sndPt f)
-  flagPointOf_injective' := by
-    have h (p : Flag × Bool) : flagPointOf d.fst d.snd (fun f ↦ e _ (d.fstPt f))
-        (fun f ↦ e _ (d.sndPt f)) p = Equiv.sigmaCongrRight e (flagPoint d p) := by
-      obtain ⟨f, _ | _⟩ := p <;> simp [fstPoint_def, sndPoint_def]
-    intro p q hpq
-    rw [h, h] at hpq
-    exact flagPoint_injective d ((Equiv.sigmaCongrRight e).injective hpq)
-
-variable (d : FlagPairData ι Flag X) (e : ∀ i, X i ≃ Y i)
-
-/-- Carrying flag-pair data along bijections of the components keeps the first components. -/
-@[simp]
-theorem fst_mapComponents : (d.mapComponents e).fst = d.fst :=
-  (rfl)
-
-/-- Carrying flag-pair data along bijections of the components keeps the second components. -/
-@[simp]
-theorem snd_mapComponents : (d.mapComponents e).snd = d.snd :=
-  (rfl)
-
-/-- The first point of a flag pair of the carried data is the image of its first point. -/
-theorem fstPoint_mapComponents (f : Flag) :
-    fstPoint (d.mapComponents e) f = ⟨d.fst f, e _ (d.fstPt f)⟩ :=
-  -- `fstPoint` is not exposed; once unfolded, both sides agree by the definition above.
-  fstPoint_def _ f
-
-/-- The second point of a flag pair of the carried data is the image of its second point. -/
-theorem sndPoint_mapComponents (f : Flag) :
-    sndPoint (d.mapComponents e) f = ⟨d.snd f, e _ (d.sndPt f)⟩ :=
-  sndPoint_def _ f
-
-/-- The flag point of a branch of the carried data is the image of its flag point in `d`. -/
-theorem flagPoint_mapComponents (p : Flag × Bool) :
-    flagPoint (d.mapComponents e) p = ⟨(flagPoint d p).1, e _ (flagPoint d p).2⟩ := by
-  obtain ⟨f, _ | _⟩ := p
-  · rw [flagPoint_false, flagPoint_false, fstPoint_mapComponents, fstPoint_def]
-  · rw [flagPoint_true, flagPoint_true, sndPoint_mapComponents, sndPoint_def]
-
-/-- Carrying flag-pair data along bijections of the components does not change its Serre graph:
-the flag points stay on the same components. -/
-theorem serreGraph_mapComponents : serreGraph (d.mapComponents e) = serreGraph d := by
-  simp only [serreGraph, flagPoint_mapComponents]
-
-end FlagPairData
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
@@ -355,8 +292,7 @@ Diffeomorphisms `e i : X i ≃ₘ^n⟮I, I⟯ Y i` of the components give an iso
 flag-pair data `d.mapComponents` carried along them, acting on each component by `e i`. -/
 def toMapComponents (e : ∀ i, X i ≃ₘ^n⟮I, I⟯ Y i) :
     Iso I n d (d.mapComponents fun i ↦ (e i).toEquiv) :=
-  ofMatching (Equiv.refl ι) e (Equiv.refl Flag) fun p ↦
-    ⟨p.2, by simp [FlagPairData.flagPoint_mapComponents]⟩
+  ofMatching (Equiv.refl ι) e (Equiv.refl Flag) fun p ↦ ⟨p.2, by simp⟩
 
 /-- The isomorphism onto the carried flag-pair data sends the point `x` of the component `i` to
 the point `e i x` of the component `i`. -/

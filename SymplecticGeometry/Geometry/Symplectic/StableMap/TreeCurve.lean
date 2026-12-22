@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import TauCeti.Analysis.Complex.RiemannSurface.Genus
 
 /-!
@@ -53,7 +54,7 @@ the curve carried along these biholomorphisms
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1.
 * [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
-  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §3, for the genus of a nodal curve.
+  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], Remark 3.9, for the genus of a nodal curve.
 -/
 
 public section
