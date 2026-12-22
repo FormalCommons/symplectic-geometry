@@ -43,6 +43,8 @@ expression in every chart, and so does a smooth map from a normed space into a m
 * `ContMDiffOn.contDiffOn_comp_extChartAt_symm_prodMap`: on a product `M × E'` with a normed
   space `E'`, a map `C^n` on a set `s` is `C^n`, read in the chart `(y, v) ↦ (φ⁻¹ y, v)`, on the
   points that this chart sends into `s`.
+* `isOpen_setOf_extChartAt_symm_prodMk_mem`: for a model without boundary and an open `s`, that
+  set of points is open.
 * `ContMDiffAt.exists_contDiffOn_comp_extChartAt_symm_prodMap`: on a product `M × E'` with a
   normed space `E'`, a map `C¹` at `x` is `C¹`, read in the chart `(y, v) ↦ (φ⁻¹ y, v)`, on the
   part of a neighbourhood of the image of `x` in the range of the model. The chart formulas are
@@ -108,6 +110,21 @@ theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm_prodMap {E' : Type*}
       Set.mem_univ, and_true, Set.mem_preimage, TauCeti.extChartAt_prod_modelSpace_symm_apply,
       Set.mem_ofPred_eq]
   rwa [hg', hs] at h
+
+/-- On a manifold whose model has no boundary, for an open set `s` of `M × E'`, the points
+`(y, v)` of `E × E'` with `y` in the target of the extended chart `φ` of `M` at `x` and
+`(φ⁻¹ y, v) ∈ s` form an open set: the set of
+`ContMDiffOn.contDiffOn_comp_extChartAt_symm_prodMap`. -/
+theorem isOpen_setOf_extChartAt_symm_prodMk_mem [I.Boundaryless] {E' : Type*}
+    [TopologicalSpace E'] {s : Set (M × E')} (hs : IsOpen s) (x : M) :
+    IsOpen {p : E × E' | p.1 ∈ (extChartAt I x).target ∧ ((extChartAt I x).symm p.1, p.2) ∈ s} := by
+  have h := ((continuousOn_extChartAt_symm (I := I) x).prodMap
+    continuousOn_id).isOpen_inter_preimage
+    ((isOpen_extChartAt_target (I := I) x).prod isOpen_univ) hs
+  convert h using 1
+  ext p
+  simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_prod, Set.mem_univ, and_true,
+    Set.mem_preimage, Prod.map_apply', id_eq]
 
 /-- Let `g : M × E' → F` be `C¹` at `x`, for a normed space `E'`. In the chart
 `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x.1`, `g` is `C¹` on the part of

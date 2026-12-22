@@ -376,10 +376,8 @@ theorem exists_smul_ne_of_ne_one (b : c.B) {δ : c.Γ} (hδ : δ ≠ 1) :
     obtain ⟨u, hu⟩ := (c.fibreHomeomorph b).surjective ⟨q, hqb⟩
     obtain ⟨z, rfl⟩ := Quotient.exists_rep u
     have hz : z ∉ flagPointSet (c.fibre b).data := by
-      rw [← preimage_nodeSet]
-      intro hz
-      rw [Set.mem_preimage, ← c.fibreHomeomorph_mem_nodes_iff, hu, c.family.nodes_def] at hz
-      exact hz hq
+      rw [← c.fibreHomeomorph_mk_mem_smoothLocus_iff, hu]
+      exact hq
     simpa [hu] using h z hz
   have hδb : δ • b = b := by
     obtain ⟨y, hy⟩ := c.family.nonempty_fibre b

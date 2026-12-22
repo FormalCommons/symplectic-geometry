@@ -245,11 +245,17 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
     ((ObjectProperty.ι _).mapIso (orientationSheafIso k N (E := E))).inv_hom_id_app _
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
-  -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`
-  refine (whisker_eq _ (whisker_eq _
+  -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`, both read
+  -- through the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`; the objects of the
+  -- composite agree with those of the lemma only up to unfolding the pushforward, so it is applied
+  -- by hand
+  refine (whisker_eq _ (whisker_eq _ ((whisker_eq _
+    (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (orientationKSheaf (ModuleCat.of k k) N E) ((Opens.map i).obj U) _).symm).trans
     (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict
       (C := ModuleCat.{w} k) i hN.isClosed.isProperMap_subtypeVal
-      (orientationKSheaf (ModuleCat.of k k) N E) U K hKU))).trans ?_
+      (orientationKSheaf (ModuleCat.of k k) N E) U K hKU)))).trans ?_
+  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   -- the sheaf of a morphism of K-sheaves acts on components by that morphism
   rw [TopCat.sheafEquivKSheaf_inverse_map_hom, ObjectProperty.eqToHom_hom, eqToHom_app]
   exact whisker_eq _ (TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict

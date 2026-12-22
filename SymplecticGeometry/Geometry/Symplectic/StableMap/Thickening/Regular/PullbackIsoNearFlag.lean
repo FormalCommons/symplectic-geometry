@@ -101,10 +101,10 @@ value `q`, vanishes for every `q` and every `(y, z)` near `(y₀, z₀)`. -/
 theorem eventually_pullback_iso_eq_zero (y₀ : w.U) {z₀ : Σ i, (α.chart.fibre b).X i}
     (hz₀ : z₀ ∈ flagPointSet (α.chart.fibre b).data) :
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M,
-      α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 :=
-  eventually_pullback_iso_eq_zero_of_mem
-    (α.chart.fibreHomeomorph_mk_mem_nodes_union_markSet _
-      (.inl (by rwa [← preimage_nodeSet] at hz₀)))
+      α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
+  refine eventually_pullback_iso_eq_zero_of_mem (Or.inl ?_)
+  rw [α.chart.fibreHomeomorph_mk_mem_nodes_iff]
+  exact (Iso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀
 
 end Datum
 
