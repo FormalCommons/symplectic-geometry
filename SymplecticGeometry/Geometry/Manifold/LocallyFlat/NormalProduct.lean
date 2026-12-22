@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Geometry.Manifold.ModelDimension
-public import Mathlib.Topology.Sets.OpenCover
+public import TauCeti.Topology.Sets.OpenCover
 import Mathlib.Topology.LocalAtTarget
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Topology.Constructions.Basic
@@ -249,8 +249,7 @@ theorem isOpenCover_interiorSliceSource :
     letI := h.chartedSpace
     IsOpenCover fun y : I'.interior C ↦ h.interiorSliceSource (h.chart (y : C)) :=
   letI := h.chartedSpace
-  IsOpenCover.mk <| eq_top_iff.2 fun y _ ↦ Opens.mem_iSup.2
-    ⟨y, (h.mem_interiorSliceSource_iff y).2 (h.mem_chart_source (y : C))⟩
+  .of_forall_exists_mem fun y ↦ ⟨y, h.mem_chart_source (y : C)⟩
 
 end IsNormalCoordinate
 

@@ -76,11 +76,12 @@ product `orientationLineCross` of `l` and `u`.
 Finally, `orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk` compares the stalk map,
 read on the stalks over `C°` (`TopologicalSpace.Opens.sheafRestrictStalkMap`), with the stalk
 isomorphism `IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`,
-`(orientationSheaf k T I)_y ≃ L ⊗ (orientationSheaf k C I')_y`. Read the germ `t` as a linear
-map `L → (orientationSheaf k T I)_y`, and its image in `(orientationSheaf k C I')_y`, through
+`(orientationSheaf k T I)_y ≃ L ⊗ (orientationSheaf k C I')_y`. Read a germ `s` of
+`Hom_k(L, i°^* G)` at `y` as a linear map `L → (orientationSheaf k T I)_y`, and its image in
+`(orientationSheaf k C I')_y`, through
 `orientationSheafInteriorStalkIso`. Since `L` is invertible, a linear map `L → P` with
 `P ≃ L ⊗ N` amounts to an element of `N` (`Module.Invertible.linearMapEquivOfEquivTensor`), and
-the image of `t` is the element that the map of `t` gives. The proof puts
+the image of `s` is the element that the map of `s` gives. The proof puts
 `twistedSliceIso_stalk_apply` together with
 `IsNormalSliceChart.orientationSheafStalkEquiv_productChartInteriorSlice`, which reads the stalk
 isomorphism through the same product chart on `W'`. Since that stalk isomorphism does not depend
