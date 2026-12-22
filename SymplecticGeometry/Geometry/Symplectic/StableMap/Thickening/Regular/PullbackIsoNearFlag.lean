@@ -91,9 +91,8 @@ theorem eventually_pullback_iso_eq_zero_of_mem {y₀ : w.U} {z₀ : Σ i, (α.ch
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M,
       α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 :=
   eventually_pullback_iso_eq_zero_of_eventually <|
-    (NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-      (α.chart.perturbationForms_le_relativeFormsVanishingNear
-        (α.perturbation e).property)).filter_mono (nhds_le_nhdsSet h)
+    NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear
+      (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) h
 
 /-- **The pullback along an unfolding vanishes near the flag points, jointly in the marks and the
 point.** For a flag point `z₀` of the curve over `b` and a position `y₀ ∈ w.U` of the auxiliary
