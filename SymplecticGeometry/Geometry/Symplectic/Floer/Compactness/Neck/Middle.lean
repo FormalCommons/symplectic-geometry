@@ -16,10 +16,10 @@ rescaling at centres `c'ₙ` and scales `κₙ > 0`, `εₙ / κₙ → 0⁺`. T
 annuli `2 R εₙ ≤ |w - sₙ| ≤ 3 r κₙ / 4`, for large `R` and then small `r > 0`. This file proves two
 point-set steps about them, read through a map `e : M → F` to a metric space:
 
-* `TauCeti.SmoothTwoForm.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale`:
+* `SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale`:
   if the middles have small diameters, and the rescalings `w ↦ uₙ(sₙ + εₙ w)` converge near
   infinity to `g` with `g(w) → q` as `w → ∞`, then the middles are eventually mapped close to `q`;
-* `TauCeti.SmoothTwoForm.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested`: if the
+* `SymplecticGeometry.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested`: if the
   middles are eventually mapped close to `q`, and the outer rescalings `z ↦ uₙ(c'ₙ + κₙ z)`
   converge off the bubbling point `z₀` to `f`, then `f(z) → q` as `z → z₀`, through `e`.
 
@@ -47,7 +47,7 @@ public section
 
 open Complex Filter Metric Set Topology
 
-namespace TauCeti.SmoothTwoForm
+namespace SymplecticGeometry
 
 variable {M F : Type*} [MetricSpace F] {e : M → F} {ι : Type*} {l : Filter ι}
   {u : ι → ℝ × ℝ → M} {s : ι → ℂ} {ε κ : ι → ℝ}
@@ -84,7 +84,7 @@ theorem forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale
     eventually_ge_atTop 0] with R hR ⟨hRg, hRq⟩ hR0
   filter_upwards [hR, self_mem_nhdsWithin] with r hr (hr0 : 0 < r)
   filter_upwards [hr, hRg.eventually (ball_mem_nhds _ (by positivity : 0 < ε' / 3)),
-    hεκ self_mem_nhdsWithin, hκ, eventually_mul_le_mul_of_tendsto_div
+    hεκ self_mem_nhdsWithin, hκ, TauCeti.eventually_mul_le_mul_of_tendsto_div
       (tendsto_nhds_of_tendsto_nhdsWithin hεκ) hκ (2 * R) (by positivity : 0 < 3 * r / 4)]
     with n hn hcn (hεκn : 0 < ε n / κ n) hκn hRn w hw
   have hεn : 0 < ε n := (div_pos_iff_of_pos_right hκn).1 hεκn
@@ -127,7 +127,7 @@ theorem tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested [l.NeBot] {c'
   have hsz : ∀ᶠ n in l, ‖(κ n)⁻¹ • (s n - c' n) - z₀‖ < ‖z - z₀‖ / 2 :=
     (tendsto_iff_norm_sub_tendsto_zero.1 hs).eventually (gt_mem_nhds (by positivity))
   refine lt_of_le_of_lt (le_of_tendsto (hz.dist tendsto_const_nhds) ?_) (half_lt_self hε')
-  filter_upwards [hr, hsz, hκ, eventually_mul_le_mul_of_tendsto_div
+  filter_upwards [hr, hsz, hκ, TauCeti.eventually_mul_le_mul_of_tendsto_div
     (tendsto_nhds_of_tendsto_nhdsWithin hεκ) hκ (2 * R) (by positivity : 0 < ‖z - z₀‖ / 2)]
     with n hn hszn hκn hRn
   set a := (κ n)⁻¹ • (s n - c' n)
@@ -146,6 +146,6 @@ theorem tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested [l.NeBot] {c'
     constructor <;> nlinarith
   exact (hn _ hmem).le
 
-end TauCeti.SmoothTwoForm
+end SymplecticGeometry
 
 end

@@ -46,7 +46,9 @@ threshold below depends only on the data over `C × D`, not on the sequence.
   `g(w) → y` as `w → ∞`, then `x = y`: the bubble is attached at its bubbling point;
 * `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric`:
   under the same hypotheses but without the limit `x` of `f` at `z₀`, `f(z) → y` as `z → z₀`,
-  from the neck estimates and the point-set steps of
+  from the neck estimates and the point-set steps
+  `SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale` and
+  `SymplecticGeometry.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested` of
   `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Middle.lean`, without a removal
   of singularities.
 
@@ -431,9 +433,9 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_para
   have he' : Continuous e := MDifferentiable.continuous he
   -- `e` is a closed embedding, since `M` is compact, so the limit may be read through `e`.
   exact (he'.isClosedEmbedding he_inj).isInducing.tendsto_nhds_iff.2
-    (tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested hεκ hκ hs hf
-      (forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale he' hεκ hκ
-        (hdiam hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout) hg hy))
+    (SymplecticGeometry.tendsto_nhdsNE_of_forall_eventually_dist_lt_annulus_nested hεκ hκ hs hf
+      (SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale
+        he' hεκ hκ (hdiam hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout) hg hy))
 
 end IsNondegenerate
 
