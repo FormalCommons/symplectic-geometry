@@ -66,7 +66,8 @@ itself injects into the glued curve, and embeds as a closed subset when it is co
 (`TauCeti.NodalGluing.injective_mk_sigmaMk`, `TauCeti.NodalGluing.isClosedEmbedding_mk_sigmaMk`),
 and that the points of the
 normalization that are not flag points are dense when the components have no isolated points
-(`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`).
+(`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`), and that they form an open set
+when the components are T1 spaces (`TauCeti.NodalGluing.isOpen_compl_flagPointSet`).
 
 Finally, it defines the components that Tau Ceti's contractions of a marked nodal curve apply
 to: `TauCeti.NodalGluing.Marking.IsContractibleTail`, a tail, carrying a single flag point, with
@@ -164,6 +165,12 @@ theorem dense_compl_flagPointSet_of_perfectSpace [∀ i, TopologicalSpace (X i)]
     [∀ i, T1Space (X i)] [∀ i, PerfectSpace (X i)] [Finite Flag] (d : FlagPairData ι Flag X) :
     Dense (flagPointSet d)ᶜ :=
   (flagPointSet_finite d).dense_compl
+
+/-- When the flag pairs are finitely many and the components are T1 spaces, the points of the
+normalization that are not flag points form an open set. -/
+theorem isOpen_compl_flagPointSet [∀ i, TopologicalSpace (X i)] [∀ i, T1Space (X i)]
+    [Finite Flag] (d : FlagPairData ι Flag X) : IsOpen (flagPointSet d)ᶜ :=
+  (flagPointSet_finite d).isClosed.isOpen_compl
 
 /-- **The points glued to a flag point.** A point of the normalization has the same class in the
 glued curve as the flag point selected by `p` exactly when it is that flag point or the other point

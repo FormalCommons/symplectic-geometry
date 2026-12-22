@@ -168,7 +168,7 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
     (ContMDiffAt.comp (g := L) _ hL hpr).continuousAt.prodMk continuousAt_snd
   have hflag : IsOpen ((fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ φ ⟨i, p.1.proj⟩) ⁻¹'
       (flagPointSet (α.chart.fibre b).data)ᶜ) :=
-    (flagPointSet_finite (d := (α.chart.fibre b).data)).isClosed.isOpen_compl.preimage
+    (isOpen_compl_flagPointSet (α.chart.fibre b).data).preimage
       (hφ.continuous.comp hproj)
   have hT : IsOpen ((fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj) ⁻¹' T.baseSet) :=
     T.open_baseSet.preimage hproj
