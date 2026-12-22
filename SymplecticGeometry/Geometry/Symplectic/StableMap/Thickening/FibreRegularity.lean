@@ -46,7 +46,9 @@ Proposition B.11.5.
 For the topology of the thickened space, from `thickened.continuousAt_graphPoint`:
 
 * `SymplecticGeometry.StableMap.thickened.continuousAt_graphCoord`: `(c, w) ↦ W_c w` is jointly
-  continuous where `chartBase A α c` and `w` lie in the box of `σ`.
+  continuous where `chartBase A α c` and `w` lie in the box of `σ`, and
+  `SymplecticGeometry.StableMap.thickened.continuousAt_graphCoord_of_mem_source`: the same where
+  `(chartBase A α c, w)` lies in the source of a partial diffeomorphism `σ` over the base.
 * `SymplecticGeometry.StableMap.thickened.eventually_forall_graphCoord_mem` and
   `SymplecticGeometry.StableMap.thickened.tendstoUniformlyOn_graphCoord`: on a compact set `K` of
   the box, the maps `W_c` stay in any open set that contains `W_{c₀} '' K` for `c` near `c₀`, and
@@ -321,6 +323,22 @@ theorem thickened.continuousAt_graphCoord (α : A) {V : Set α.val.chart.B} {D :
       hT.continuousAt) ?_
   filter_upwards [hN] with q hq
   exact hσ _ hq
+
+/-- **The graph coordinates are jointly continuous at a point of the source of a partial
+diffeomorphism.** Let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus of the
+family of the chart of `α` that lies over the base on its source. Then
+`(c, w) ↦ thickened.graphCoord A α σ c w` is continuous at every `(c, w)` such that
+`(thickened.chartBase A α c, w)` lies in the source of `σ`. -/
+theorem thickened.continuousAt_graphCoord_of_mem_source (α : A)
+    {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
+    (hσ : ∀ q ∈ σ.source, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
+    {c : thickened Jfam g n β A} {w : ℂ} (hcw : (thickened.chartBase A α c, w) ∈ σ.source) :
+    ContinuousAt (fun q : thickened Jfam g n β A × ℂ ↦ thickened.graphCoord A α σ q.1 q.2)
+      (c, w) := by
+  obtain ⟨V, D, hV, hD, hcV, hwD, hVD⟩ := isOpen_prod_iff.mp σ.open_source _ _ hcw
+  exact thickened.continuousAt_graphCoord α hV hD (σ.contMDiffOn.continuousOn.mono hVD)
+    (fun q hq ↦ hσ q (hVD hq)) hcV hwD
 
 /-- **The graph coordinates stay close on compact sets.** With `σ` as in
 `thickened.continuousAt_graphCoord`, let `K ⊆ D` be compact and `thickened.chartBase A α c₀ ∈ V`.
@@ -1355,7 +1373,7 @@ theorem thickened.exists_isOpen_eventually_forall_graphCoordInCharts [Topologica
   have h0 : thickened.graphCoord A α (σ α) c₀ w₀ ∈ O :=
     hmemO.2 ⟨thickened.snd_graphCoord_mem_image_target hw (hσ α _ hw) hγ, hu⟩
   have hN : {w | thickened.graphCoord A α (σ α) c₀ w ∈ O} ∈ 𝓝 w₀ :=
-    ((thickened.continuousAt_graphCoord α hV hD hσc hσV hbV hwD).comp
+    ((thickened.continuousAt_graphCoord_of_mem_source α (hσ α) hw).comp
       (f := fun w : ℂ ↦ (c₀, w))
       (Continuous.prodMk_right c₀).continuousAt).preimage_mem_nhds (hO.mem_nhds h0)
   obtain ⟨r, hr0, hr⟩ := Metric.nhds_basis_closedBall.mem_iff.1

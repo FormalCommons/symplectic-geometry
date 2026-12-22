@@ -171,19 +171,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
   have hTz := (hT z hz).comp_strictMono hψ
   simp only [comp_def] at hTz
   refine ⟨hTz, ?_⟩
-  -- The levels of the tree at `z`, with their masses, the identity at each and the bound at its
-  -- ghost levels, and then the spheres of the levels.
-  suffices hlev : ∃ L : SmoothTwoForm.BubbleTreeLevels ω (fun _ _ _ ↦ 0)
-        (fun k w ↦ σ.flowLineHamiltonian ((x (χ₀ (ψ k))).flowLine (i (χ₀ (ψ k))))
-          (c (χ₀ (ψ k)) + w.1, w.2))
-        (σ.J (ℓ.curve z.1)) e
-        (fun k w ↦ (x (χ₀ (ψ k))).cylinderMap (i (χ₀ (ψ k))) (c (χ₀ (ψ k)) + w.1, w.2))
-        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z), L.IsBalanced η ∧
-      (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) ∧
-      ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
-    obtain ⟨L, hL, hsum, hghost⟩ := hlev
-    obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
-    exact ⟨T, hL, hghost⟩
+  simp only [comp_apply]
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=

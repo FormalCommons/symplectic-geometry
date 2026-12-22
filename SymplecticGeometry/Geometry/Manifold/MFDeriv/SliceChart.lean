@@ -26,7 +26,7 @@ differential of `f (p, ·)` at `(extChartAt I z₀).symm u` read in the tangent 
 `(p₀, z₀)` and `f (p₀, z₀)` (`SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`). If the
 differentials of the slices are continuous at `(p₀, z₀)` in these tangent coordinates, then `F'`
 is continuous at `(p₀, extChartAt I z₀ z₀)`
-(`SymplecticGeometry.continuousAt_inTangentCoordinates_slice_extChartAt_symm`), and at that point
+(`SymplecticGeometry.continuousAt_comp_prodMk_extChartAt_symm_iff`), and at that point
 it is the differential of `f (p₀, ·)` at `z₀`, by Mathlib's `extChartAt_to_inv` and Tau Ceti's
 `TauCeti.Manifold.inTangentCoordinates_eq_self_of_eq`. Conversely, if the derivatives of the
 slices `F (p, ·)` are continuous at `(p₀, extChartAt I z₀ z₀)`, then the differentials in tangent
@@ -43,10 +43,9 @@ A map `g : X → M` is the case of a family over a one-point parameter space.
   continuous at `(p₀, z₀)` if and only if its reading in the extended chart at `z₀` is.
 * `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`: the derivatives of the slices of a
   family read in charts.
-* `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_extChartAt_symm`: their continuity.
-* `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv`: conversely,
-  continuity of the derivatives of the slices read in charts gives that of the differentials in
-  tangent coordinates.
+* `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv`: continuity of
+  the derivatives of the slices read in charts gives that of the differentials in tangent
+  coordinates.
 * `SymplecticGeometry.eventually_continuousAt_extChartAt_slice`: continuity of the family read in
   charts in the parameter.
 
@@ -126,21 +125,8 @@ theorem eventually_hasFDerivAt_extChartAt_slice
     (by rwa [← extChartAt_source J])]
   exact h
 
-/-- If the differentials of the slices `f (p, ·)` of `f : P × X → M`, read in the tangent
-coordinates at `(p₀, z₀)` and `f (p₀, z₀)`, are continuous at `(p₀, z₀)`, then so is their reading
-at `(p, (extChartAt I z₀).symm u)` as a function of `(p, u)` at `(p₀, extChartAt I z₀ z₀)`. -/
-theorem continuousAt_inTangentCoordinates_slice_extChartAt_symm {f : P × X → M} {p₀ : P}
-    {z₀ : X} (hc : ContinuousAt (fun q ↦ inTangentCoordinates I J Prod.snd f
-      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀) q) (p₀, z₀)) :
-    ContinuousAt (fun q : P × E ↦ inTangentCoordinates I J Prod.snd f
-      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀)
-        (q.1, (extChartAt I z₀).symm q.2)) (p₀, extChartAt I z₀ z₀) :=
-  hc.comp_of_eq (continuousAt_prodMk_extChartAt_symm p₀ z₀)
-    (by rw [extChartAt_to_inv])
-
-/-- A converse of `continuousAt_inTangentCoordinates_slice_extChartAt_symm`. Let `f : P × X → M`
-be continuous at `(p₀, z₀)`, with `z₀` an interior point of `X`, and let the slices `f (p, ·)` be
-differentiable at `z` for `(p, z)` near `(p₀, z₀)`. If the derivative
+/-- Let `f : P × X → M` be continuous at `(p₀, z₀)`, with `z₀` an interior point of `X`, and let
+the slices `f (p, ·)` be differentiable at `z` for `(p, z)` near `(p₀, z₀)`. If the derivative
 `(p, u) ↦ fderiv 𝕜 (fun u ↦ F (p, u)) u` of the slices of the family read in charts,
 `F (p, u) = extChartAt J (f (p₀, z₀)) (f (p, (extChartAt I z₀).symm u))`, is continuous at
 `(p₀, extChartAt I z₀ z₀)`, then the differentials of the slices `f (p, ·)`, read in the tangent
