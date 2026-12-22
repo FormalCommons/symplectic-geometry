@@ -260,6 +260,12 @@ theorem moduliSet_eq_empty_iff : moduliSet L = ∅ ↔ Fintype.card L < 3 := by
     (Function.Embedding.ofIsEmpty : Empty ↪ L) (Function.Embedding.ofIsEmpty : Empty ↪ OnePoint ℂ)
   exact (h ▸ crossRatios_mem_moduliSet hL p : crossRatios p ∈ (∅ : Set _))
 
+/-- The cross ratio at a fixed quadruple of labels is a continuous function on `Moduli L`. -/
+@[fun_prop]
+theorem Moduli.continuous_coe_apply (q : Fin 4 ↪ L) :
+    Continuous fun w : Moduli L ↦ (w : (Fin 4 ↪ L) → OnePoint ℂ) q :=
+  (continuous_apply q).comp continuous_subtypeVal
+
 instance : CompactSpace (Moduli L) :=
   isCompact_iff_compactSpace.mp isClosed_moduliSet.isCompact
 
@@ -302,7 +308,7 @@ theorem forget_apply (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (w : Moduli L) (
 
 @[fun_prop]
 theorem continuous_forget (e : L' ↪ L) (h : 3 ≤ Fintype.card L') : Continuous (forget e h) :=
-  (continuous_pi fun q ↦ (continuous_apply (q.trans e)).comp continuous_subtypeVal).subtype_mk _
+  (continuous_pi fun q : Fin 4 ↪ L' ↦ Moduli.continuous_coe_apply (q.trans e)).subtype_mk _
 
 @[simp]
 theorem forget_refl (h : 3 ≤ Fintype.card L) : forget (.refl L) h = id := by
