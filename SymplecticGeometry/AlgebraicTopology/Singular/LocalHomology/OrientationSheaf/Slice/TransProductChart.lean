@@ -193,11 +193,12 @@ theorem localHomologyProductChartIso_chart_hom (x : C) (hxT : (x : T) ∈ I.inte
           (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
             (IsOpenEmbedding.id.prodMap V.isOpen.isOpenEmbedding_subtypeVal)
             ((0 : F₁), ⟨((0 : F₂), x), h.mk_zero_mem_sndSliceProductChartSource hxT⟩)
-            (finrank ℝ E)).hom := by
-      rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
-        localHomologyMap_comp]
-      exact (localHomologyMap_comp _ _ _ _ _ _).trans
-        (localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _)
+            (finrank ℝ E)).hom :=
+      localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap (ModuleCat.of k k)
+        U₀.isOpen.isOpenEmbedding_subtypeVal
+        (IsOpenEmbedding.id.prodMap V.isOpen.isOpenEmbedding_subtypeVal) _ _
+        (F := (Homeomorph.prodAssoc F₁ F₂ C).toContinuousMap) (fun _ ↦ rfl) hA
+        (fun _ hp ↦ (Homeomorph.prodAssoc F₁ F₂ C).injective (mem_singleton_iff.1 hp)) _
     rw [reassoc_of% hA', Iso.hom_inv_id_assoc, localHomologyMap_comp,
       localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp]
     -- by the definitions of `A` and `B`, both maps send `((u₁, u₂), c)` to `(u₁, g (u₂, c))`
