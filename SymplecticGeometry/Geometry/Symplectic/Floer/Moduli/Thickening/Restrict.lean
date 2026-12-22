@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Action
 import SymplecticGeometry.Algebra.BigOperators.Subset
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stability
 
@@ -23,6 +23,9 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
 
 * `ThickenedTrajectory.restrict_self` and `ThickenedTrajectory.restrict_restrict`: restricting to
   all the data is the identity, and restricting twice is restricting once; both are equalities.
+* `ThickenedTrajectory.restrict_smul`: restriction commutes with the action of the symmetric
+  groups (`ThickenedTrajectory.smul`), the group of `B` acting on the restriction through
+  `Finset.restrict₂`; an equality too.
 * `ThickenedTrajectory.restrictHom`: an isomorphism of thickened trajectories gives an
   isomorphism of their restrictions, with the same isomorphism of pre-trajectories
   (`ThickenedTrajectory.val_hom_restrictHom`); it is functorial and injective.
@@ -38,7 +41,8 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
 
 The construction follows `SymplecticGeometry.StableMap.ThickenedMap.restrict` and
 `SymplecticGeometry.StableMap.ThickenedMap.restrictHom`, its counterpart for thickened stable
-maps.
+maps, and `ThickenedTrajectory.restrict_smul` follows
+`SymplecticGeometry.StableMap.ThickenedMap.restrict_smul`.
 
 ## References
 
@@ -160,6 +164,14 @@ theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedTrajecto
         by_cases hαB : α.val ∈ B
         · exact hx' ⟨α, hαB⟩ hα
         · exact hx α hαB :=
+  (rfl)
+
+/-- **Restriction commutes with the action**: the restriction to `A` of `γ • x` is the
+restriction of `γ` to `A` acting on the restriction of `x`. -/
+theorem restrict_smul (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q h 𝔰 B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+    (γ • x).restrict hAB (fun α hα ↦ by rw [smul_e, hx α hα, map_zero]) =
+      Finset.restrict₂ (π := fun α ↦ Equiv.Perm (Fin α.2.r)) hAB γ • x.restrict hAB hx :=
   (rfl)
 
 /-! ### Isomorphisms of restrictions -/
