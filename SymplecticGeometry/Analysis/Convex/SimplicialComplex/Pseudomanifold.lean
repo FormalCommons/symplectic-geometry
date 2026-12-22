@@ -205,16 +205,6 @@ theorem IsSubdivision.ncard_cofacets_eq_of_convexHull_subset (h : L.IsSubdivisio
   · obtain ⟨σ, hσ, htσ⟩ := h.exists_mem_cofacets_convexHull_subset hK hτ hτk hρ hρk hτρ ht
     exact ⟨σ, hσ, ((hone σ hσ).choose_spec.2 t ⟨ht, htσ⟩).symm⟩
 
-/-- Let `τ` be a nonempty finite set with `k` points whose convex hull lies in that of no face of
-`K` with `k` vertices. Then its convex hull lies in that of no subset of a face `σ` of `K` with as
-many points as `τ`. -/
-theorem not_convexHull_subset_of_subset_of_card_eq {σ : Finset E} (hσ : σ ∈ K.faces)
-    (hτ : τ.Nonempty) (hτk : τ.card = k)
-    (hρ : ∀ ρ ∈ K.faces, ρ.card = k → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
-    ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E) :=
-  fun ρ hρσ hρτ =>
-    hρ ρ (K.down_closed hσ hρσ (Finset.card_pos.1 (hρτ ▸ hτ.card_pos))) (hρτ.trans hτk)
-
 /-- **Cofacets of a subdivision inside one top simplex.** Let `L` be a subdivision of a pure
 `k`-dimensional complex `K`, and `τ` a face of `L` with `k` vertices whose convex hull lies in
 that of no face of `K` with `k` vertices. Then there is a `k`-simplex `σ` of `K` whose convex hull
