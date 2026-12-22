@@ -23,14 +23,10 @@ spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and
 
 ## Main results
 
-* `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_eqRec`: for an equality of base points
-  `h : b = b'` and an unfolding `w` at `b'`, the derivative in the marks for the transport
-  `h.symm ▸ w` at a point `z` of the curve over `b` is the one for `w` at the image of `z` under
-  the arrow `eqToHom` given by `h`. After `subst h`, both the transport and `eqToHom` are
-  identities.
 * `SymplecticGeometry.StableMap.ThickenedMap.pullbackIsoDeriv_φ_hom`: the statement for an arrow
-  of thickened maps, where `ThickenedMap.φ_hom_apply` writes `y.φ α (ε z)` as the image of
-  `x.φ α z` under `eqToHom`.
+  of thickened maps. It is the transport along an equality of base points,
+  `SymplecticGeometry.CurveChart.pullbackIsoDeriv_eqRec`, once `ThickenedMap.φ_hom_apply` writes
+  `y.φ α (ε z)` as the image of `x.φ α z` under `eqToHom`.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTermIn_hom`: the mark terms in a fixed direction
   of the auxiliary marks (`ThickenedMap.markTermIn`), for the transported family of unfoldings,
   are related by the real derivative of `ε`, as the perturbation terms are in
@@ -57,24 +53,6 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {g n : ℕ}
 
-namespace Datum
-
-/-- **The derivative in the marks along a transported unfolding.** For an equality `h : b = b'`
-of base points of the chart of a datum `α` and an unfolding `w` at `b'`, the derivative in the
-marks of the pullback of the perturbation of `e` for the unfolding `h.symm ▸ w` at `b`, at a
-point `z` of the curve over `b`, is the one for `w` at the image of `z` under the arrow
-`eqToHom` from the curve over `b` to the curve over `b'`. -/
-theorem pullbackIsoDeriv_eqRec (α : Datum I M g n) (e : α.E) {b b' : α.chart.B} (h : b = b')
-    (w : α.chart.Unfolding b') (z : Σ i, (α.chart.fibre b).X i) (q : M) :
-    α.chart.pullbackIsoDeriv (α.perturbation e).val (h.symm ▸ w) z q =
-      α.chart.pullbackIsoDeriv (α.perturbation e).val w
-        (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ (α.chart.fibre b).marking
-          (α.chart.fibre b').marking) (eqToHom (congrArg α.chart.fibre h)) z) q := by
-  subst h
-  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply]
-
-end Datum
-
 namespace ThickenedMap
 
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
@@ -92,7 +70,7 @@ theorem pullbackIsoDeriv_φ_hom (f : x ⟶ y) (α : A) (e : α.val.E)
       α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val w
         (y.φ α (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
           (homToElements f).hom z)) q := by
-  rw [φ_hom_apply f, ← Datum.pullbackIsoDeriv_eqRec _ _ (b_eq_of_hom f α)]
+  rw [φ_hom_apply f, ← CurveChart.pullbackIsoDeriv_eqRec _ (b_eq_of_hom f α)]
 
 /-- **The mark terms in a given direction under an arrow of thickened maps.** For an arrow
 `f : x ⟶ y` of thickened maps with underlying isomorphism of curves `ε` and a family `w` of

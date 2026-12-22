@@ -61,7 +61,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeLevels.exists_bubbleTreeSpheres`: a `BubbleTreeLevels` whose mass is the sum of the
   areas of the maps of its levels extends to a `BubbleTreeSpheres`.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
-  of the spheres of its levels, as a `BubbleTreeSpheres`.
+  of the spheres of its levels, as a `BubbleTreeSpheres` that is `BubbleTreeLevels.IsBalanced`
+  for the mass gap.
 * `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`: the same
   for trees of solutions for Floer data at parameters in a compact window, about a point `c₀`,
   with a mass gap below a threshold that depends only on the data; it asks only for the
@@ -597,7 +598,10 @@ its mass, its place in the tree and the child at each of its bubbling points, to
 
 The theorems `IsBubbleTree.exists_eq_sum_energy_of_tendsto` and
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` give such a
-family for a bubble tree of mass `m`. -/
+family for a bubble tree of mass `m`, and
+`IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric` (in
+`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`) gives one with at
+least two bubbling points at each ghost level. -/
 structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
     (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (u : ℕ → ℝ × ℝ → M)
     (P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop) (s₀ : ℕ → ℝ × ℝ) (ε₀ : ℕ → ℝ) (w₀ : ℝ × ℝ)
@@ -662,7 +666,10 @@ whose spheres `sphere i` have energies `TauCeti.SmoothTwoForm.energy` summing to
 sphere `sphere i` of a level of map `v i` and limit `q i` at infinity is the smooth
 pseudoholomorphic map of the Riemann sphere `OnePoint ℂ` that is `v i` on the plane, read in the
 real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`
-(`IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`).
+(`IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`). As there, this family
+is `BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level lie
+between `η` and the mass of the level minus `η`, and the mass of each level is the area of its
+map plus the masses of its bubbling points.
 
 The statement takes the soft-rescaling hypotheses that
 `IsBubbleTree.exists_eq_sum_integral_of_tendsto` takes. -/
@@ -678,10 +685,10 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
       0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
-    Nonempty (BubbleTreeSpheres ω Ks Kt J₀ e u P s ε w₀ m) := by
-  obtain ⟨L, -, hm⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
-  obtain ⟨T, -⟩ := L.exists_bubbleTreeSpheres hm
-  exact ⟨T⟩
+    ∃ T : BubbleTreeSpheres ω Ks Kt J₀ e u P s ε w₀ m, T.IsBalanced η := by
+  obtain ⟨L, hL, hm⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
+  obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hm
+  exact ⟨T, hL⟩
 
 end Tree
 
@@ -833,7 +840,7 @@ positive converging scales, and centres whose point at the root tends to `c₀`.
 a `BubbleTreeSpheres` for that property, the root `(s, ε, w₀)` and the mass `m`: finitely many
 levels of the data, each with such a root and with its place in the tree and the child at each of
 its bubbling points recorded, whose spheres have energies `TauCeti.SmoothTwoForm.energy` summing
-to `m`.
+to `m`, and which is `BubbleTreeLevels.IsBalanced` for `η`.
 
 The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` for
 that property are `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`. Of the
@@ -862,8 +869,8 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
       (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
-      Nonempty (BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
-        (IsConvergentRoot c₀) s ε w₀ m) := by
+      ∃ T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+        (IsConvergentRoot c₀) s ε w₀ m, T.IsBalanced η := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hr hg hconc
     hneck₀ ↦ ?_⟩
@@ -873,8 +880,8 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
   have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
     (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀)
     (hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x) hfl hint hsw hε₀
-  exact h.exists_eq_sum_energy_of_tendsto (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint)
-    hr hg hconc hloc₀ hneck₀
+  exact h.exists_eq_sum_energy_of_tendsto (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint) hr hg hconc hloc₀
+    hneck₀
 
 end Parametric
 
