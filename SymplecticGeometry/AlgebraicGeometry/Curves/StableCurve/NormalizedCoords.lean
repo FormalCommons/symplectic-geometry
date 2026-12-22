@@ -55,6 +55,8 @@ coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`).
   normalized coordinates with respect to another triple, through a cross ratio.
 * `SymplecticGeometry.StableCurve.apply_eq_coe_mul`: the value of `w` at `c, b, a, e` is the
   product of its finite values at `c, b, a, d` and at `c, d, a, e`.
+* `SymplecticGeometry.StableCurve.apply_eq_apply_of_coe_eq_swap_pairs`: the value of `w` does
+  not change when the two pairs of a quadruple are exchanged.
 * `SymplecticGeometry.StableCurve.eq_of_forall_normalizedCoords_eq`: a point of `moduliSet L` is
   determined by its normalized coordinates with respect to a family of triples that separates
   every triple of labels.
@@ -177,6 +179,25 @@ theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduli
   filter_upwards [hu, hv] with n hn₁ hn₂
   simp only [crossRatios_apply, h₁, h₂, h, comp_apply] at hn₁ hn₂ ⊢
   exact (crossRatio_eq_coe_mul hn₁ hn₂).symm
+
+/-- **Exchanging the two pairs of a quadruple.** For `w ∈ moduliSet L`, the value of `w` at
+`q 2, q 3, q 0, q 1` is its value at `q`. For configurations this is the symmetry
+`OnePoint.crossRatio_swap_pairs_of_ne` of the cross ratio of four distinct points, and both sides
+are continuous in `w`. -/
+theorem apply_eq_apply_of_coe_eq_swap_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {q q' : Fin 4 ↪ L} (h : ⇑q' = ![q 2, q 3, q 0, q 1]) :
+    w q' = w q := by
+  have hcl : IsClosed {w : (Fin 4 ↪ L) → OnePoint ℂ | w q' = w q} :=
+    isClosed_eq (continuous_apply _) (continuous_apply _)
+  rw [moduliSet_def, mem_ofPred_eq] at hw
+  refine hcl.closure_subset_iff.2 ?_ hw.2
+  rintro _ ⟨p, rfl⟩
+  have hp := p.injective.comp q.injective
+  simp only [mem_ofPred_eq, crossRatios_apply, h, Matrix.cons_val]
+  exact crossRatio_swap_pairs_of_ne (hp.ne (by decide : (0 : Fin 4) ≠ 1))
+    (hp.ne (by decide : (0 : Fin 4) ≠ 2)) (hp.ne (by decide : (0 : Fin 4) ≠ 3))
+    (hp.ne (by decide : (1 : Fin 4) ≠ 2)) (hp.ne (by decide : (1 : Fin 4) ≠ 3))
+    (hp.ne (by decide : (2 : Fin 4) ≠ 3))
 
 /-! ### Points determined by their normalized coordinates -/
 
