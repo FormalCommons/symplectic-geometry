@@ -35,14 +35,14 @@ takes.
 * `TauCeti.CharacterLine.instContMDiffSMulIdZPow`: the circle acts smoothly on the line of the
   character `z ↦ zᵏ`.
 * `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
-  `TauCeti.CharacterLine.fundamentalVectorField_apply`: the fundamental vector field of `ξ₁` at
-  `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`, where `ξ₁*` is
-  `SymplecticGeometry.circlePeriodOneCoord`.
+  `TauCeti.CharacterLine.fundamentalVectorField_eq_two_pi_mul_circlePeriodOneCoord_smul`: the
+  fundamental vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`,
+  where `ξ₁*` is `SymplecticGeometry.circlePeriodOneCoord`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
   action of `r • ξ₀` is multiplication by `i k r`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul`: the same,
   for a vector `ξ` of the model space `ℝ¹`, with `r = circleGroupLieAlgebraEquiv ξ`.
-* `TauCeti.CharacterLine.fundamentalVectorField_zero`: the fundamental vector fields
+* `TauCeti.CharacterLine.fundamentalVectorField_apply_zero`: the fundamental vector fields
   vanish at the origin.
 -/
 
@@ -110,7 +110,8 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : 𝕃 k) :
 variable (k) in
 /-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
 `2πi k ξ₁*(ξ) z`, where `ξ₁*` is the coordinate along `circlePeriodOneGenerator`. -/
-theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : 𝕃 k) :
+theorem fundamentalVectorField_eq_two_pi_mul_circlePeriodOneCoord_smul
+    (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : 𝕃 k) :
     NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, 𝕃 k) ξ z) =
       (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
   rw [fundamentalVectorField_eq_circlePeriodOneCoord_smul, Pi.smul_apply, map_smul,
@@ -125,7 +126,8 @@ of Tau Ceti's `TauCeti.fundamentalLinearMap`. -/
 theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
     fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • circleLieGenerator) z =
       (I * k * r : ℂ) • z := by
-  rw [fundamentalLinearMap_apply_eq_fundamentalVectorField, fundamentalVectorField_apply, map_smul,
+  rw [fundamentalLinearMap_apply_eq_fundamentalVectorField,
+    fundamentalVectorField_eq_two_pi_mul_circlePeriodOneCoord_smul, map_smul,
     circlePeriodOneCoord_circleLieGenerator, smul_eq_mul]
   congr 1
   push_cast
@@ -154,7 +156,7 @@ variable (k) in
 /-- The fundamental vector fields of the action of weight `k` vanish at the origin, a fixed point
 of the action. -/
 @[simp]
-theorem fundamentalVectorField_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+theorem fundamentalVectorField_apply_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
     fundamentalVectorField (I := 𝓡 1) (G := Circle) 𝓘(ℝ, 𝕃 k) ξ (0 : 𝕃 k) =
       0 :=
   fundamentalVectorField_eq_zero_of_forall_smul_eq (fun g ↦ smul_zero g) ξ
