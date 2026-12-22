@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Convex.Intrinsic
 public import Mathlib.Analysis.Convex.Side
 public import Mathlib.Analysis.Normed.Module.Basic
+import TauCeti.Analysis.Convex.Extreme
 import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.OpenSimplex
 
@@ -31,6 +32,9 @@ finite set `s`, in the `Finset` form, which complement Tau Ceti's
 * `Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide`: if `b` lies strictly
   on the side of `a` with respect to `affineSpan ℝ τ`, the open simplex of `insert a τ` meets the
   closed simplex of `insert b τ`.
+* `Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase`: a point of the intrinsic
+  interior of a subset `C` of the closed simplex of `s` lies in the open simplex of `s` when `C`
+  lies in no facet of it.
 
 ## References
 
@@ -156,5 +160,32 @@ theorem Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide [
   simp only [AffineMap.lineMap_apply_module, v, smul_add, smul_sub, smul_smul]
   field_simp
   module
+
+/-- Let `C` be a subset of the closed simplex of an affinely independent finite set `s` and `x` a
+point of the intrinsic interior of `C`. If `C` lies in no facet `convexHull ℝ (s.erase v)`,
+`v ∈ s`, then `x` lies in the open simplex of `s`. -/
+theorem Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase [DecidableEq E]
+    {s : Finset E} (hs : AffineIndependent ℝ ((↑) : s → E)) {C : Set E}
+    (hCs : C ⊆ convexHull ℝ (s : Set E)) {x : E} (hx : x ∈ intrinsicInterior ℝ C)
+    (hC : ∀ v ∈ s, ¬C ⊆ convexHull ℝ (s.erase v : Set E)) :
+    x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) := by
+  obtain ⟨w, hw₀, hw₁, hwx⟩ := mem_convexHull'.1 (hCs (intrinsicInterior_subset hx))
+  by_cases hpos : ∀ y ∈ s, 0 < w y
+  · exact hwx ▸ sum_smul_mem_intrinsicInterior_convexHull hs hpos hw₁
+  push Not at hpos
+  obtain ⟨v, hv, hwv⟩ := hpos
+  have hwv0 : w v = 0 := le_antisymm hwv (hw₀ v hv)
+  refine absurd ?_ (hC v hv)
+  -- The closed simplex of `s.erase v` is a face of that of `s`, and it contains `x`.
+  have hF : IsExtreme ℝ (convexHull ℝ (s : Set E)) (convexHull ℝ (s.erase v : Set E)) := by
+    have h := hs.isExtreme_convexHull_inter (s := (s : Set E)) (s.erase v : Set E)
+    rwa [Set.inter_eq_right.2 (coe_subset.2 (erase_subset v s))] at h
+  have hxF : x ∈ convexHull ℝ (s.erase v : Set E) := by
+    refine mem_convexHull'.2 ⟨w, fun y hy => hw₀ y (mem_of_mem_erase hy), ?_, ?_⟩
+    · rw [sum_erase s hwv0, hw₁]
+    · rw [sum_erase s (by rw [hwv0, zero_smul]), hwx]
+  intro y hy
+  obtain ⟨z, hz, hseg⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx hy
+  exact hF.left_mem_of_mem_openSegment (hCs hy) (hCs hz) hxF hseg
 
 end
