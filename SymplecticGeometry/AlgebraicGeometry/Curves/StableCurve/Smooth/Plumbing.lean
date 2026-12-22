@@ -37,8 +37,8 @@ that it gives by matrices polynomial in all the parameters, and defines the plum
 The special points of `C` are indexed by `C.Flag × Bool ⊕ L`, the branches of its nodes and its
 labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Each component carries as
 special points the positions of the indices on it, and two indices on one component at the same
-position are equal (`TreeCurve.specialPoints_eq_image` and
-`TreeCurve.eq_of_specialPoint_snd_eq`, in `StableCurve/Tree.lean`).
+position are equal (`TauCeti.NodalGluing.Marking.specialPoints_eq_image` and
+`TauCeti.NodalGluing.Marking.eq_of_specialPoint_snd_eq`, in `NodalGluing/Basic.lean`).
 
 Moving every special point within its component to new positions that stay pairwise distinct on
 each component gives a tree of spheres `TreeCurve.moveSpecialPoints C x hx` with the same
@@ -286,10 +286,11 @@ theorem specialPoint_inl_moveSpecialPoints (e : C.Flag × Bool) :
 /-- Leaving every special point in place gives the tree back. -/
 theorem moveSpecialPoints_self :
     C.moveSpecialPoints (fun p ↦ (C.marking.specialPoint p).2)
-      (fun _ _ ↦ C.eq_of_specialPoint_snd_eq) = C := by
-  have hd : (C.moveSpecialPoints _ fun _ _ ↦ C.eq_of_specialPoint_snd_eq).data = C.data :=
+      (fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq) = C := by
+  have hd : (C.moveSpecialPoints _ fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq).data = C.data :=
     FlagPairData.ext fun e ↦
-      (flagPoint_data_moveSpecialPoints (C := C) (fun _ _ ↦ C.eq_of_specialPoint_snd_eq) e).trans
+      (flagPoint_data_moveSpecialPoints (C := C)
+        (fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq) e).trans
         (congrArg (Sigma.mk _) (congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ z.2)
           (C.marking.specialPoint_inl e)))
   have hm {d d' : FlagPairData C.V C.Flag fun _ ↦ OnePoint ℂ} (hd : d = d') (m : Marking d L)
@@ -307,7 +308,7 @@ positions of the special points on it. -/
 theorem specialPoints_moveSpecialPoints (v : C.V) :
     (C.moveSpecialPoints x hx).marking.specialPoints v =
       x '' {p | (C.marking.specialPoint p).1 = v} := by
-  rw [specialPoints_eq_image (C.moveSpecialPoints x hx) v]
+  rw [(C.moveSpecialPoints x hx).marking.specialPoints_eq_image v]
   ext z
   simp only [mem_image, mem_ofPred_eq]
   refine exists_congr fun p ↦ ?_
@@ -356,9 +357,9 @@ theorem isStable_moveSpecialPoints_iff [Fintype L] :
     (C.moveSpecialPoints x hx).IsStable ↔ C.IsStable := by
   rw [isStable_iff_forall_two_lt_encard, isStable_iff_forall_two_lt_encard]
   refine forall_congr' fun (v : C.V) ↦ ?_
-  rw [specialPoints_moveSpecialPoints, specialPoints_eq_image, InjOn.encard_image,
+  rw [specialPoints_moveSpecialPoints, Marking.specialPoints_eq_image, InjOn.encard_image,
     InjOn.encard_image]
-  · exact fun p hp q hq h ↦ C.eq_of_specialPoint_snd_eq (hp.trans hq.symm) h
+  · exact fun p hp q hq h ↦ C.marking.eq_of_specialPoint_snd_eq (hp.trans hq.symm) h
   · exact fun p hp q hq h ↦ hx p q (hp.trans hq.symm) h
 
 end Move
@@ -378,7 +379,7 @@ def stratumChart (v : C.V) : PSL(2, ℂ) :=
 theorem stratumChart_smul_ne_infty (p : C.Flag × Bool ⊕ L) :
     C.stratumChart (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 ≠ ∞ :=
   (exists_psl_smul_ne_infty _).choose_spec _ <| by
-    rw [Finite.mem_toFinset, specialPoints_eq_image]
+    rw [Finite.mem_toFinset, Marking.specialPoints_eq_image]
     exact ⟨p, rfl, rfl⟩
 
 /-- The position of the special point `p` in the coordinate `stratumChart` of its component. -/
@@ -444,7 +445,7 @@ theorem eq_of_stratumPoint_eq {s : C.Flag × Bool ⊕ L → ℂ} (hs : s ∈ C.s
 
 /-- The parameter `0` lies along the stratum. -/
 theorem zero_mem_stratumParams : 0 ∈ C.stratumParams := fun p q h₁ h₂ ↦ by
-  refine C.eq_of_specialPoint_snd_eq h₁ ?_
+  refine C.marking.eq_of_specialPoint_snd_eq h₁ ?_
   rw [Pi.zero_apply, Pi.zero_apply, add_zero, add_zero] at h₂
   have h := congrArg
     (fun z : ℂ ↦ (C.stratumChart (C.marking.specialPoint p).1)⁻¹ • (z : OnePoint ℂ)) h₂

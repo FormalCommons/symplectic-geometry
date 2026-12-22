@@ -13,7 +13,6 @@ import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Cofacets
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
-import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
@@ -58,12 +57,6 @@ by the first count.
 
 ## Main results
 
-* `Geometry.SimplicialComplex.subset_of_mem_intrinsicInterior_of_convexHull_subset`: if the
-  convex hull of a face `s` of a complex lies in that of a face `t` of another, with as many
-  vertices, a face of the second complex whose convex hull meets the open simplex of `s`
-  contains `t`.
-* `Geometry.SimplicialComplex.eq_of_convexHull_subset_of_card_eq`: the convex hull of a face `s`
-  of a complex lies in that of at most one face of another complex with as many vertices.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_eq_of_convexHull_subset`: the count
   when the convex hull of `τ` lies in that of a `(k - 1)`-simplex `ρ` of `K`.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_eq_two`: the count otherwise.
@@ -124,33 +117,7 @@ theorem mem_pseudomanifoldBoundary_vertexScheme_iff (K : SimplicialComplex 𝕜 
 end VertexScheme
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {s t t' τ ρ : Finset E} {x : E} {k : ℕ}
-
-/-- Let `s` be a face of `L` and `t` a face of `K`, for geometric complexes `K` and `L`, with as
-many vertices as each other and the convex hull of `s` inside that of `t`. If a point of the open
-simplex of `s` lies in the convex hull of a face `t'` of `K`, then `t ⊆ t'`. -/
-theorem subset_of_mem_intrinsicInterior_of_convexHull_subset (hs : s ∈ L.faces)
-    (ht : t ∈ K.faces) (ht' : t' ∈ K.faces) (hst : s.card = t.card)
-    (hconv : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E))
-    (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)))
-    (hxt' : x ∈ convexHull ℝ (t' : Set E)) : t ⊆ t' := by
-  refine subset_of_mem_intrinsicInterior_of_mem_convexHull ht ht' ?_ hxt'
-  refine TauCeti.intrinsicInterior_mono_of_affineSpan_eq hconv ?_ hx
-  rw [affineSpan_convexHull, affineSpan_convexHull]
-  exact affineSpan_eq_of_convexHull_subset hs ht hst hconv
-
-/-- Let `s` be a face of `L` and `t`, `t'` faces of `K`, for geometric complexes `K` and `L`, all
-three with the same number of vertices. If the convex hull of `s` lies in those of `t` and `t'`,
-then `t = t'`. -/
-theorem eq_of_convexHull_subset_of_card_eq (hs : s ∈ L.faces) (ht : t ∈ K.faces)
-    (ht' : t' ∈ K.faces) (hst : s.card = t.card) (hst' : s.card = t'.card)
-    (hconv : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E))
-    (hconv' : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t' : Set E)) : t = t' := by
-  have hx := L.centroid_mem_intrinsicInterior_convexHull hs
-  exact Finset.eq_of_subset_of_card_le
-    (subset_of_mem_intrinsicInterior_of_convexHull_subset hs ht ht' hst hconv hx
-      (hconv' (intrinsicInterior_subset hx)))
-    (by rw [← hst, ← hst'])
+  {s t τ ρ : Finset E} {k : ℕ}
 
 /-- **Cofacets of a subdivision over a codimension-one face.** Let `L` be a locally finite
 subdivision of a pure `k`-dimensional complex `K`, `τ` a face of `L` with `k` vertices, and `ρ` a

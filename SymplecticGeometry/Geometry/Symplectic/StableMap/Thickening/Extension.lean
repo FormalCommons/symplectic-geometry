@@ -215,17 +215,14 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   have hχb : χ b = 1 := χ.eventuallyEq_one.eq_of_nhds
   obtain ψ : SmoothBumpFunction I (u z₀) := Classical.arbitrary _
   have huc : Continuous u := continuous_sigma fun i ↦ (hu i).continuous
-  have hφc : Continuous φ := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact φ.toIso.continuous
   -- A compact neighbourhood `K₀` of `z₀` on which everything is defined.
   set U : Set (Σ i, X i) := {z | z ∈ h.target ∧ φ z ∉ flagPointSet (c.fibre b).data ∧
     L z ∈ σ.target ∧ u z ∈ Φ₀.baseSet ∧ ψ (u z) = 1}
   have hU : U ∈ 𝓝 z₀ :=
     (h.open_target.eventually_mem hf.localInverse_mem_target).and <|
-      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.preimage hφc
+      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.preimage φ.continuous
         |>.eventually_mem hz₀').and <|
-      (((c.normalizationLift_spec b hz₀').2.1.continuousAt.comp hφc.continuousAt)
+      (((c.normalizationLift_spec b hz₀').2.1.continuousAt.comp φ.continuous.continuousAt)
         |>.eventually_mem (σ.open_target.mem_nhds hy₀)).and <|
       (huc.continuousAt.eventually_mem
         (Φ₀.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (u z₀)))).and <|
