@@ -66,7 +66,7 @@ The construction has two steps.
   (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
   of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
   (`NegGradientBoxChart.addL`) under the inverse of the chart. Since the two subspaces are
-  complements, `B.addL` is a linear equivalence onto `E` (`NegGradientBoxChart.addEquiv`).
+  complements, `B.addL` is a linear equivalence onto `E` (`NegGradientBoxChart.addLEquiv`).
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
@@ -415,29 +415,6 @@ theorem addL_injective :
     Function.Injective B.addL := fun x y hxy ↦
   Submodule.injective_coprod_subtype_of_disjoint B.isCompl_stable_unstable.disjoint
     ((tangentSpaceCastModel 𝓘(ℝ, E) c).injective (by simpa [addL_apply] using hxy))
-
-/-- The map `B.addL` as a continuous linear equivalence from `B.stable × B.unstable` onto the
-model space `E`: the sum of complementary subspaces of the tangent space at `c`, read in `E`. -/
-noncomputable def addEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
-  (Submodule.prodEquivOfIsCompl _ _ B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
-    (tangentSpaceCastModel 𝓘(ℝ, E) c)
-
-@[simp]
-theorem coe_addEquiv : (B.addEquiv : B.stable × B.unstable →L[ℝ] E) = B.addL := by
-  refine ContinuousLinearMap.ext fun x ↦ ?_
-  simp [addEquiv, addL_apply]
-
-@[simp]
-theorem addEquiv_apply (x : B.stable × B.unstable) : B.addEquiv x = B.addL x :=
-  congr($(B.coe_addEquiv) x)
-
-@[simp]
-theorem addL_addEquiv_symm_apply (v : E) : B.addL (B.addEquiv.symm v) = v := by
-  rw [← addEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
-
-@[simp]
-theorem addEquiv_symm_addL_apply (x : B.stable × B.unstable) : B.addEquiv.symm (B.addL x) = x := by
-  rw [← addEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
 
 /-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
 `B.addL y` under the inverse of the chart `B.q`. -/
