@@ -42,7 +42,7 @@ the staircase product of the subcomplex of `s` with the full complex on `Fin 2`,
 of the simplex `σ` (`SymplecticGeometry.PLCell.cylinderSubcomplex`). Their pseudomanifold
 conditions are those of staircase products with simplices
 (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`,
-`PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff`), and each
+`PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex_simplex`), and each
 closed stratum is the closure of its open one by
 `Convexity.StdSimplex.closure_setOfPred_support_eq` and
 `AbstractSimplicialComplex.closure_setOf_support_eq`. A closed stratum is the set of points whose
@@ -429,8 +429,9 @@ theorem mem_pseudomanifoldBoundary_cylinderSubcomplex_iff (c : X.CylinderIdx)
   cases c with
   | interval s => exact mem_pseudomanifoldBoundary_cylinderSubcomplex_interval_iff s τ
   | atZero s =>
-    refine (mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (X.isPseudomanifold s).isPure
-      (V := {(0 : Fin 2)}) (l := 0) rfl).trans ⟨?_, ?_⟩
+    refine ((SetLike.ext_iff.mp (pseudomanifoldBoundary_orderedProdLex_simplex
+      (X.isPseudomanifold s).isPure (V := {(0 : Fin 2)}) (l := 0) rfl) τ).trans mem_sup).trans
+      ⟨?_, ?_⟩
     · rintro (hτ | hτ)
       · have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
         obtain ⟨t, ht, hτt⟩ := (X.mem_pseudomanifoldBoundary_iff s _).mp h.1
@@ -451,8 +452,8 @@ theorem mem_pseudomanifoldBoundary_cylinderSubcomplex_iff (c : X.CylinderIdx)
   | atOne ρ =>
     have hρ : ρ.val.card = ρ.val.card - 1 + 1 := (Nat.sub_add_cancel (Finset.card_pos.mpr
       (X.triangulation.K.isRelLowerSet_faces.prop_of_mem ρ.property))).symm
-    refine (mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (isPure_simplex hρ)
-      (V := {(1 : Fin 2)}) (l := 0) rfl).trans ⟨?_, ?_⟩
+    refine ((SetLike.ext_iff.mp (pseudomanifoldBoundary_orderedProdLex_simplex (isPure_simplex hρ)
+      (V := {(1 : Fin 2)}) (l := 0) rfl) τ).trans mem_sup).trans ⟨?_, ?_⟩
     · rintro (hτ | hτ)
       · have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
         rw [pseudomanifoldBoundary_simplex hρ, mem_simplexBoundary] at h
