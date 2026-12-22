@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Tra
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
@@ -490,7 +491,7 @@ def isoSubgroupoid : Subgroupoid
   arrows x y := {f | KeepsThickening x y f.hom}
   inv {_ _ f} hf := ⟨fun α ↦ (hf.val_start α).symm, fun α ↦ (hf.val_stop α).symm,
     fun α ↦ (hf.e_eq α).symm, fun α k ↦ by
-      rw [Groupoid.inv_eq_inv, InducedCategory.inv_hom, PreTrajectory.domainIso_inv,
+      rw [Groupoid.inv_eq_inv, InducedCategory.hom_inv, PreTrajectory.domainIso_inv,
         ← hf.domainIso_segmentIncl_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
   mul {_ _ _ f} hf g hg := ⟨fun α ↦ (hg.val_start α).trans (hf.val_start α),
     fun α ↦ (hg.val_stop α).trans (hf.val_stop α), fun α ↦ (hg.e_eq α).trans (hf.e_eq α),

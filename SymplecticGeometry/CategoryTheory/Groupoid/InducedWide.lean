@@ -27,10 +27,6 @@ pairs and not the elements of `C`. Mathlib puts the quiver of a subgroupoid on t
 themselves (`CategoryTheory.Subgroupoid.asWideQuiver`); `InducedWideGroupoid.groupoid S hS` is
 the groupoid with the same arrows. It also follows Mathlib's `CategoryTheory.InducedWideCategory`,
 whose arrows are the arrows of `D` with a condition, there a `MorphismProperty` of `D`.
-
-The file also proves that the arrow of `D` of an inverse in `InducedCategory D F` is the inverse
-(`CategoryTheory.InducedCategory.inv_hom`) when `D` is a groupoid; Mathlib states this for
-composites and identities only.
 -/
 
 @[expose] public section
@@ -40,13 +36,6 @@ namespace CategoryTheory
 universe v u₁ u₂
 
 variable {C : Type u₁} {D : Type u₂}
-
-/-- The arrow of `D` of the inverse of an arrow of the groupoid `InducedCategory D F` is the
-inverse of its arrow of `D`. -/
-@[simp]
-theorem InducedCategory.inv_hom [Groupoid.{v} D] {F : C → D} {x y : InducedCategory D F}
-    (f : x ⟶ y) : (inv f).hom = inv f.hom := by
-  simpa using (inducedFunctor F).map_inv f
 
 namespace InducedWideGroupoid
 

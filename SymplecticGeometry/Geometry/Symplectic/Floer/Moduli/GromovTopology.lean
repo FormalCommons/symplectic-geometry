@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Pun
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
@@ -489,7 +490,7 @@ def isoSubgroupoid :
     Subgroupoid (InducedCategory (Trajectory σ p q) (toTrajectory (r := r))) where
   arrows x y := {f | KeepsExtraMarks x y f.hom}
   inv {_ _ f} hf := ⟨fun i ↦ by
-    rw [Groupoid.inv_eq_inv, InducedCategory.inv_hom, Trajectory.hom_inv_def,
+    rw [Groupoid.inv_eq_inv, InducedCategory.hom_inv, Trajectory.hom_inv_def,
       PreTrajectory.domainIso_inv, ← hf.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
   mul {_ _ _ f} hf g hg := ⟨fun i ↦ by
     rw [InducedCategory.comp_hom, Trajectory.hom_comp_def, PreTrajectory.domainIso_comp,
