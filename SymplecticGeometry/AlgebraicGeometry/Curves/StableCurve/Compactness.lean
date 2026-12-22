@@ -53,8 +53,6 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.exists_tendsto_normalizedCoords_of_mem_moduliSet`: normalized
-  approximating configurations, stated label by label and quadruple by quadruple.
 * `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_eq`,
   `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_ne`,
   `SymplecticGeometry.StableCurve.apply_eq_crossRatioOfPair_of_normalizedCoords_eq`: the
@@ -85,21 +83,6 @@ variable {L : Type*}
 variable [Fintype L]
 
 /-! ### Clusters of normalized coordinates -/
-
-/-- Every point `w` of `moduliSet L` is approached by a sequence of configurations whose points
-tend to the normalized coordinates of `w` with respect to `t`, label by label, and whose cross
-ratio at each quadruple `q` of labels tends to `w q`. -/
-theorem exists_tendsto_normalizedCoords_of_mem_moduliSet {w : (Fin 4 ↪ L) → OnePoint ℂ}
-    (hw : w ∈ moduliSet L) (t : Fin 3 ↪ L) :
-    ∃ p : ℕ → L ↪ OnePoint ℂ,
-      (∀ i, Tendsto (fun n ↦ p n i) atTop (𝓝 (normalizedCoords w t i))) ∧
-      ∀ q : Fin 4 ↪ L, Tendsto (fun n ↦ crossRatio (p n (q 0)) (p n (q 1)) (p n (q 2))
-        (p n (q 3))) atTop (𝓝 (w q)) := by
-  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
-  have hc := tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
-    (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)
-  exact ⟨p, fun i ↦ tendsto_pi_nhds.1 hc i, fun q ↦ by
-    simpa only [crossRatios_apply] using tendsto_pi_nhds.1 hp q⟩
 
 /-- **Replacing a label of a cluster.** Let `w ∈ moduliSet L`, and let `q`, `q'` be quadruples of
 labels that agree away from the position `k`, such that the normalized coordinates of `q k` and
