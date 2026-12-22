@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.CatCommSq
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
+public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
 import SymplecticGeometry.CategoryTheory.Equivalence
 
@@ -29,7 +30,10 @@ components gives Tau Ceti's comparison followed by the counits of the two equiva
 set `K ⊆ Y`. On sections, the comparison and its inverse match the component on `K` of a section
 of the sheaf of `f_* F` with the component on `f⁻¹(K)` of a section of the sheaf of `F`
 (`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict` and its `_inv_`
-form).
+form). A section of `f_*` of the sheaf of `F` over `U` is read there as a section of the sheaf of
+`F` over `f⁻¹(U)` through the `eqToHom` of `TopCat.Sheaf.pushforward_obj_obj_obj`, so that both
+sides have the same objects without unfolding the pushforward, and `reassoc` gives their `_assoc`
+forms.
 
 Both comparisons are compatible with composition and identities:
 `TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_comp` and
@@ -128,17 +132,22 @@ section of `f_*` of the sheaf of `F` over an open `U ⊆ Y`, that is a section o
 over `f⁻¹(U)`, to the section of the sheaf of `f_* F` over `U` whose component on a compact
 `K ⊆ U` is the component of the given section on `f⁻¹(K)`. The sections of the sheaves of `F`
 and of `f_* F` are read as sections of their presheaves by
-`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`. -/
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, and a section of `f_*` of the sheaf of `F` over
+`U` as one of the sheaf of `F` over `f⁻¹(U)` by `TopCat.Sheaf.pushforward_obj_obj_obj`. -/
+@[reassoc]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf C X)
     (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) :
     ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom.app (op U) ≫
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y ((KSheaf.pushforward f hf).obj F) U) ≫
         ((KSheaf.pushforward f hf).obj F).obj.kRestrict U K h =
-      eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
+      eqToHom (pushforward_obj_obj_obj f ((sheafEquivKSheaf C X).inverse.obj F) U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
         F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
           (Set.preimage_mono h) := by
   rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  -- the `eqToHom` of `pushforward_obj_obj_obj` is an identity
+  refine Eq.trans ?_ (eqToHom_pushforward_obj_obj_obj_comp _ _ _ _).symm
   -- the component on `K` is the germ along `K` followed by the counit on `Y`
   refine (whisker_eq _ (KPresheaf.kGerm_toPresheafCounit_app _ K U h).symm).trans ?_
   refine (Presheaf.kGerm_toKPresheafFunctorMapApp_assoc
@@ -159,32 +168,18 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf 
   rw [sheafEquivKSheaf_counitIso_hom_app_hom]
   exact KPresheaf.kGerm_toPresheafCounit_app _ _ _ _
 
--- The source of the composite above is the pushforward sheaf at `U`, which agrees with the source
--- of the `eqToHom` on the right only by unfolding. So `reassoc` cannot reassociate the right
--- side, and the `_assoc` form is stated by hand.
-theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc (F : KSheaf C X)
-    (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) {Z : C}
-    (g : F.obj.obj (op (Compacts.properPreimage hf K)) ⟶ Z) :
-    ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom.app (op U) ≫
-        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y ((KSheaf.pushforward f hf).obj F) U) ≫
-        ((KSheaf.pushforward f hf).obj F).obj.kRestrict U K h ≫ g =
-      eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
-        F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
-          (Set.preimage_mono h) ≫ g :=
-  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
-    (congrArg (· ≫ g)
-      (sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict f hf F U K h)).trans
-    (Category.assoc _ _ _)
-
 /-- The inverse of a component of `sheafEquivKSheafInversePushforwardIso`, at a K-sheaf `F` on
 `X`, sends a section of the sheaf of `f_* F` over an open `U ⊆ Y` to a section of the sheaf of
 `F` over `f⁻¹(U)`, that is, by `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, of the presheaf of
 `F`, whose component on `f⁻¹(K)`, for a compact `K ⊆ U`, is the component of the given section on
-`K`, read through `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` for `f_* F`. -/
+`K`, read through `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` for `f_* F`. The image under the
+inverse, a section of `f_*` of the sheaf of `F` over `U`, is read as a section of the sheaf of
+`F` over `f⁻¹(U)` by `TopCat.Sheaf.pushforward_obj_obj_obj`. -/
 @[reassoc]
 theorem sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict (F : KSheaf C X)
     (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) :
     ((sheafEquivKSheafInversePushforwardIso f hf).inv.app F).hom.app (op U) ≫
+        eqToHom (pushforward_obj_obj_obj f ((sheafEquivKSheaf C X).inverse.obj F) U) ≫
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
         F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
           (Set.preimage_mono h) =

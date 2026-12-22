@@ -375,6 +375,15 @@ lemma sheafRestrict_obj_obj_obj' (F : Sheaf (Opens.grothendieckTopology X) A) (V
       F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) :=
   (rfl)
 
+/-- The `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` is an identity: followed by a morphism `g`
+out of the sections of `F` over the image of `V`, it gives `g`, now read as a morphism out of the
+sections of the restriction of `F` over `V`. -/
+lemma eqToHom_sheafRestrict_obj_obj_obj'_comp (F : Sheaf (Opens.grothendieckTopology X) A)
+    (V : Opens U) {Z : A}
+    (g : F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) ⟶ Z) :
+    eqToHom (U.sheafRestrict_obj_obj_obj' F V) ≫ g = g :=
+  (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
+
 end SheafRestrict
 
 section ConstantSheaf

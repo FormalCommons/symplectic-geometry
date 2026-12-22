@@ -446,6 +446,7 @@ theorem orientationSheafPushforwardIso_hom_app_kRestrict (f : C(M, N)) (hf : IsH
     ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
       (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)) U _)).symm.trans ?_
   rw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
+    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
     TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   rw [← TopCat.KPresheaf.kRestrict_map _ _
     (homOfLE (show Compacts.properPreimage hf.isProperMap K ≤ L from hKL)).op hL]
@@ -636,7 +637,10 @@ theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compact
       (TauCeti.orientationKSheaf (ModuleCat.of k k) U E) V
       ((TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj.kRestrict V L hL),
     orientationSheafRestrictIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc,
-    TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc]
+    TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_comp,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.KSheaf.eqToHom_pullback_ofHom_subtypeVal_obj_obj_obj_symm_comp]
   -- the composite of the K-sheaf isomorphism with the map of local homology ends the goal, so it
   -- is rewritten with the lemma itself, behind the map before it
   exact whisker_eq _ (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
@@ -1263,9 +1267,16 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
       eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) V) ≫
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL) key
-  exact h.trans
-    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL
-      φ.hom)
+  refine h.trans
+    ((TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL
+      φ.hom).trans ?_)
+  -- the lemma reads the section and its component through `eqToHom`s that are identities
+  rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_comp,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.KSheaf.eqToHom_pullback_ofHom_subtypeVal_obj_obj_obj_symm_comp]
+  -- the two sides differ only in implicit arguments that agree by definition: the inclusion of
+  -- the interior is written through `U` in the lemma and through `I.interior M` in `φ`
+  rfl
 
 end InteriorRestrict
 
