@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
 public import Mathlib.Data.Finset.Pi
 import SymplecticGeometry.Algebra.BigOperators.Subset
+import SymplecticGeometry.CategoryTheory.Conj
 
 /-!
 # Restricting a thickened map to a subset of its data
@@ -34,7 +35,9 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   element of the group of its chart given by `CurveChart.exists_smul_fibreHomeomorph_eq`.
 * `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
   map with finite automorphism group has finite automorphism group. For `A` not empty its
-  automorphism group is even trivial (`ThickenedMap.subsingleton_aut`).
+  automorphism group is even trivial (`ThickenedMap.subsingleton_aut`). Conversely, `x` has finite
+  automorphism group when its restriction has, since `restrictHom` is injective
+  (`ThickenedMap.finite_aut_restrict_iff`).
 
 ## References
 
@@ -227,6 +230,16 @@ theorem finite_aut_restrict (hx' : Finite (Aut x)) : Finite (Aut (x.restrict h h
       exact x.finite_isotropy hB
   · have := subsingleton_aut (x.restrict h hx) hA
     exact Finite.of_subsingleton
+
+variable (h hx) in
+/-- **A thickened map has finite automorphism group exactly when its restriction has.** For a
+`B`-thickened map `x` whose vectors vanish at the data of `B \ A`, the restriction to `A` has
+finite automorphism group if and only if `x` has. The restriction of arrows (`restrictHom`) is
+injective, which gives the converse of `finite_aut_restrict`. -/
+theorem finite_aut_restrict_iff : Finite (Aut (x.restrict h hx)) ↔ Finite (Aut x) := by
+  refine ⟨fun hx' ↦ ?_, finite_aut_restrict h hx⟩
+  rw [Groupoid.finite_aut_iff_finite_hom] at hx' ⊢
+  exact Finite.of_injective _ (restrictHom_injective (h := h) (hx := hx) (hy := hx))
 
 /-! ### Isomorphic restrictions -/
 
