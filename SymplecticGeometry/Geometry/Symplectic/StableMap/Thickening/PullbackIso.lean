@@ -235,7 +235,7 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
   have hL : ContMDiffAt (IU.prod (𝓘(ℝ, ℂ).prod I))
       (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞ L p₀ :=
     (w.contMDiffAt_normalizationLift_iso hz y₀).comp p₀ hπ
-  -- Near `(L p₀, q₁)` the perturbation is the restriction of a smooth section `A`.
+  -- Near `(L p₀, q₁)` the form `η` is the restriction of a smooth section `A`.
   obtain ⟨A, hA⟩ :=
     NodalCurveFamily.mem_smoothRelativeForms_iff.mp
       hη
