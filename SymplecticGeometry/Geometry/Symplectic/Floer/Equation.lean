@@ -21,6 +21,8 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg_of_floerOperator_eq_zero`: at a point where
   `u` solves the Floer equation for a structure tamed by `ω`, the Floer energy density of `u` is
   nonnegative.
+* `TauCeti.SmoothTwoForm.floerEnergyDensity_zero_fun_const`: a constant map has zero area
+  density.
 
 The proof of the nonnegativity of the energy density follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.floerEnergyDensity_zero_left_nonneg`, with the Floer
@@ -83,6 +85,16 @@ theorem floerEnergyDensity_nonneg_of_floerOperator_eq_zero {ω : SmoothTwoForm I
   have hω := htame.isNondegenerate
   refine ω.floerEnergyDensity_nonneg hω (hω.tames_iff.1 htame (u z)) ?_
   exact (ω.floerOperator_toEndomorphism_eq_zero_iff J Ks Kt hu).1 h
+
+omit [FiniteDimensional ℝ E] in
+/-- A constant map has zero area density: its Floer energy density for the zero perturbation
+vanishes. This is the case of the zero perturbation of Tau Ceti's
+`TauCeti.SymplecticForm.floerEnergyDensity_fun_const`, for a form on a manifold. -/
+theorem floerEnergyDensity_zero_fun_const (ω : SmoothTwoForm I M) (x : M) (z : ℝ × ℝ) :
+    ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ x) z = 0 := by
+  rw [floerEnergyDensity_zero, mfderiv_const]
+  -- `exact` rather than `rw`: `stdComplexLineReal` is typed in `ℝ × ℝ`, not `TangentSpace`.
+  exact (congrArg₂ _ (zero_apply _) (zero_apply _)).trans (SmoothBundleForm.eval₂_zero_left _ _ _)
 
 end SmoothTwoForm
 
