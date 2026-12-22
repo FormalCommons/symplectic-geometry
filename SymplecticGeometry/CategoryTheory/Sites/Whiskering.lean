@@ -9,7 +9,11 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
 
 /-!
-# Composing a sheaf with the internal hom out of the unit
+# Composing a sheaf with a functor: whiskering, and the internal hom out of the unit
+
+For a natural transformation `η : G ⟶ G'`, the morphism of sheaves
+`(sheafCompose_map J η).app F` is, on presheaves, `η` whiskered by `F`; Mathlib defines it so but
+states no lemma for it, and this file gives one.
 
 For a closed monoidal category `A` and a sheaf `F` with values in `A`, composing `F` with the
 internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomorphism
@@ -18,6 +22,8 @@ internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomo
 
 ## Main declarations
 
+* `CategoryTheory.sheafCompose_map_app_hom`: the presheaf morphism underlying
+  `(sheafCompose_map J η).app F` is `Functor.whiskerLeft F.obj η`.
 * `CategoryTheory.Sheaf.sheafComposeIhomUnitIso`: the isomorphism
   `(sheafCompose J (ihom (𝟙_ A))).obj F ≅ F`, with its action on sections of a sheaf of modules
   (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply`).
@@ -26,6 +32,19 @@ internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomo
 public section
 
 universe v u w
+
+namespace CategoryTheory
+
+/-- The morphism of sheaves `(sheafCompose_map J η).app F`, from `F` composed with `G` to `F`
+composed with `G'`, is `η` whiskered by the presheaf of `F`. -/
+@[simp]
+theorem sheafCompose_map_app_hom {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+    {A B : Type*} [Category A] [Category B] {G G' : A ⥤ B} [J.HasSheafCompose G]
+    [J.HasSheafCompose G'] (η : G ⟶ G') (F : Sheaf J A) :
+    ((sheafCompose_map J η).app F).hom = Functor.whiskerLeft F.obj η :=
+  (rfl)
+
+end CategoryTheory
 
 namespace CategoryTheory.Sheaf
 
