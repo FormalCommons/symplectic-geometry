@@ -8,6 +8,7 @@ module
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Iso
 public import TauCeti.Combinatorics.Graph.Serre.Induce
+public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 
 /-!
 # Betweenness in Serre graphs
@@ -18,7 +19,8 @@ consecutive distances are the source and the target of a dart crossed from `a` t
 vertices between `a` and `b`, ordered by their distance from `a`, run along the path from `a` to
 `b`. The darts of the reduced path lie on every path from `a` to `b`, so in an acyclic graph, when
 `a` and `b` are joined by a path, the darts crossed from `a` to `b` are those through which every
-path from `a` to `b` passes.
+path from `a` to `b` passes. In a tree, the tree path from `a` to `w` therefore begins with any dart
+out of `a` that is crossed from `a` to `w`.
 
 Reduced paths between vertices of a convex set lift to the subgraph induced on the set, which
 keeps their distances (Tau Ceti's `TauCeti.SerreGraph.IsConvex.dist_induce`), so betweenness and
@@ -70,6 +72,8 @@ dart `e` is.
 * `TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`: in an acyclic graph, if `a` and
   `b` are joined by a path, the darts crossed from `a` to `b` are those through which every path
   from `a` to `b` passes.
+* `TauCeti.SerreGraph.IsTree.path_eq_comp_of_crosses`: in a tree, the path in the tree from `a` to
+  `w` starts with each dart out of `a` that is crossed from `a` to `w`.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
   `a` and `b` exactly when the dart out of `x` towards `a` is not crossed from `x` to `b`.
 * `TauCeti.SerreGraph.crosses_iff_crosses_rev_of_forall_src_eq`: if `e` and `f` are the only
@@ -176,6 +180,22 @@ theorem IsAcyclic.crosses_iff_forall_mem_darts (h : Γ.IsAcyclic) (hab : Nonempt
     exact (h.darts_sublist (Path.isReduced_reduce Γ p) p).subset
       ((h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)).1 he)
   · exact (h.crosses_iff_mem_darts (Path.isReduced_reduce Γ hab.some)).2 (he _)
+
+/-- **The tree path starts with a crossed dart.** In a tree, if the arrow `f` from `a` to `b` is
+crossed from `a` to `w`, the path in the tree from `a` to `w` is `f` followed by the path in the
+tree from `b` to `w`. -/
+theorem IsTree.path_eq_comp_of_crosses (h : Γ.IsTree) {w : Γ.V} (f : Quiver.Hom a b)
+    (hf : Γ.Crosses a w f.val) :
+    h.spanningTree.path a w = f.toPath.comp (h.spanningTree.path b w) := by
+  -- Otherwise the tree path from `w` to `b` would end with `f`, so `f` would be crossed from `w`.
+  rcases h.spanningTree.path_eq_cons_or_path_eq_cons_reverse w (Quiver.reverse f) (by simp) with
+    hp | hp
+  · rw [← SpanningTree.reverse_path, hp, Quiver.Path.reverse, Quiver.reverse_reverse,
+      SpanningTree.reverse_path]
+  · rw [Quiver.reverse_reverse] at hp
+    refine absurd ?_ (hf.not_crosses_right (b := b))
+    rw [h.isAcyclic.crosses_iff_mem_darts (h.spanningTree.isReduced_path w b), hp]
+    simp
 
 /-- **The vertices beyond a vertex form a convex set.** In an acyclic graph, the vertices `x` such
 that `b` lies between `a` and `x` form a convex set: for `b ≠ a`, they are the vertices whose path

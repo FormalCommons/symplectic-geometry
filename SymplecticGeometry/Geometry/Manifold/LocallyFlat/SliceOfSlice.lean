@@ -345,13 +345,10 @@ theorem mem_productChart_sndSliceChart_source_iff (x c : C) (u₂ : F₂) :
       (c : T) ∈ (h.chart x).source ∩ I.interior T ∧
         ((0, u₂), (h.chart x c).2) ∈ (h.chart x).target := by
   let := h.isNormalCoordinate_fstSlice.chartedSpace
-  rw [IsNormalSliceChart.productChart_source, mem_ofPred_eq]
+  refine (h.isNormalSliceChart_sndSliceChart x).mem_productChart_source_iff.trans ?_
   simp only [sndSliceChart_source, mem_inter_iff, mem_preimage,
     h.isNormalCoordinate_fstSlice.mem_interior_iff, sndSliceChart_target, sndSliceChart_apply,
     mem_ofPred_eq, Homeomorph.Set.preimageVal_symm_apply]
-  -- `mem_ofPred_eq` does not rewrite the membership in the set-builder source of the product
-  -- chart of the second slice, so it is unfolded here
-  exact Iff.rfl
 
 /-- Where `((0, u₂), (e c).2)` lies in the target of the chart `e` of `ν` at `x`, the product chart
 of `e` read on the first slice sends `(u₂, c)`, with `c` carried to the second slice, to the point
@@ -397,10 +394,10 @@ theorem mem_productChart_fstSliceChart_source (x c : C) {u₁ : F₁}
       (h.isNormalSliceChart_fstSliceChart x).productChart.source := by
   let := h.isNormalCoordinate_fstSlice.chartedSpace
   have he := h.isNormalSliceChart_chart x
-  rw [he.productChart_source] at hc
+  rw [he.mem_productChart_source_iff] at hc
   obtain ⟨⟨hcs, hci⟩, hct⟩ := hc
   have hz := h.coe_productChart_sndSliceChart_apply x c hc₂
-  rw [IsNormalSliceChart.productChart_source, mem_ofPred_eq, hz, fstSliceChart_source,
+  rw [IsNormalSliceChart.mem_productChart_source_iff, hz, fstSliceChart_source,
     fstSliceChart_apply, fstSliceChart_target, mem_ofPred_eq, (h.chart x).right_inv hc₂]
   refine ⟨⟨(h.chart x).map_target hc₂, ?_⟩, hct⟩
   rw [he.mem_interior_iff _ ((h.chart x).map_target hc₂), (h.chart x).right_inv hc₂]
@@ -428,7 +425,7 @@ theorem mem_productChartSliceSource_iff (x : C) (p : (F₁ × F₂) × C) :
       p ∈ (h.isNormalSliceChart_chart x).productChart.source ∧
         ((0, p.1.2), (h.chart x p.2).2) ∈ (h.chart x).target := by
   refine and_congr_right fun hp ↦ ?_
-  rw [IsNormalSliceChart.productChart_source] at hp
+  rw [IsNormalSliceChart.mem_productChart_source_iff] at hp
   exact (h.mem_productChart_sndSliceChart_source_iff x p.2 p.1.2).trans
     (and_iff_right hp.1)
 
