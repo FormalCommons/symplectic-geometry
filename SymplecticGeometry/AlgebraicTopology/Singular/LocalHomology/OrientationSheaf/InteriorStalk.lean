@@ -116,25 +116,33 @@ theorem orientationSheafStalkIsoOfMemInterior_hom_comp_eqToHom (x : I.interior M
 sheaf of `M` over an open `U` containing the interior point `x`, the image of its germ at `x` in
 `Hₙ(M, M ∖ {x}; k)` is the image, under the map of local homology induced by the inclusion
 `M° → M`, of the component of `s` at `x` in `Hₙ(M°, M° ∖ {x}; k)`: its restriction to `{x}` as a
-section of the orientation K-sheaf of `M°`. -/
+section of the orientation K-sheaf of `M°`. The `eqToHom`s, identities by definition, are those
+of `germ_orientationSheafInteriorStalkIso_hom`. -/
 @[reassoc]
 theorem germ_orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) (U : Opens M)
     (hx : x.val ∈ U) :
     (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafStalkIsoOfMemInterior k M I x).hom =
+      haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
       eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U)) (orientationSheaf_def k M I)) ≫
+      eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
+          (orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) U) ≫
+      eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+        (orientationKSheaf (ModuleCat.of k k) (I.interior M) E)
+        ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U)) ≫
       (orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
         ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U) {x}
         (Set.singleton_subset_iff.2 hx) ≫
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
         (orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
+      eqToHom (localHomologyKPresheaf_obj (ModuleCat.of k k) (I.interior M)
+        (finrank ℝ E) (Opposite.op ({x} : Compacts (TopCat.of (I.interior M))))) ≫
       localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
         (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
         (finrank ℝ E) := by
   rw [orientationSheafStalkIsoOfMemInterior_hom, germ_orientationSheafInteriorStalkIso_hom_assoc]
-  -- `rw [Category.assoc]` fails here: the K-sheaf restriction and the `eqToHom`s meet only up to
-  -- unfolding the pushforward presheaf, which the motive of `rw` does not do
-  exact (Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))
 
 /-- Two morphisms of sheaves into the orientation sheaf of `M` are equal if their maps on the
 stalks at the points of the interior `M°` are equal: the orientation sheaf is a pushforward from
@@ -259,9 +267,12 @@ theorem stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom 
   rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc, Opens.germ_sheafRestrictStalkIso_hom_assoc,
     Opens.germ_sheafRestrictStalkIso_hom_assoc]
   -- `erw`: the opens of `M` in the germs are the images of `W` for the topology of `V` given in
-  -- two ways, which agree only up to unfolding
+  -- two ways, which agree only up to unfolding; and the statement of
+  -- `orientationRelBoundarySheafRestrictIso_hom_app_kRestrict` has a single `eqToHom` before the
+  -- component, so the identity `eqToHom`s of the pushforward and of the K-sheaf's sheaf go first
   erw [germ_orientationRelBoundarySheafStalkIso_hom,
     germ_orientationSheafStalkIsoOfMemInterior_hom,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, eqToHom_refl, Category.id_comp,
     orientationRelBoundarySheafRestrictIso_hom_app_kRestrict_assoc k M hf W {y}
       (Set.singleton_subset_iff.2 hx)]
   refine (Category.assoc (obj := ModuleCat.{w} k) _ _ _).trans

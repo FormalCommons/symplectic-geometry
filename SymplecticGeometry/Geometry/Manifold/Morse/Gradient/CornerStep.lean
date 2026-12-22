@@ -397,26 +397,21 @@ private theorem exists_eq_of_mem_closedBall_exits
   intro δ₁'' hδ₁'' ρ'' hρ''
   set z₁ : E := (B.unstableEquivKer z : E)
   obtain ⟨G, hG_def⟩ : ∃ G : E → LinearMap.range (B'.P : E →ₗ[ℝ] E) ×
-      LinearMap.ker (B'.P : E →ₗ[ℝ] E), G = fun y ↦ (Submodule.prodEquivOfIsCompl _ _
-        (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
+      LinearMap.ker (B'.P : E →ₗ[ℝ] E), G = fun y ↦ B'.rangeProdKerEquiv.symm
         (B'.q (φ T (B.q.symm y))) := ⟨_, rfl⟩
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
   obtain ⟨hTs, hFc, hF'c, hFz⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm
     hz₁t (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
   simp only [comp_apply] at hFz
-  have hsymm : Continuous (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :=
-    LinearMap.continuous_of_finiteDimensional ((Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-        E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))
   have hGc : ContinuousAt G z₁ := by
     rw [hG_def]
-    exact hsymm.continuousAt.comp (f := B'.q ∘ φ T ∘ B.q.symm) hF'c
+    exact B'.rangeProdKerEquiv.symm.continuous.continuousAt.comp
+      (f := B'.q ∘ φ T ∘ B.q.symm) hF'c
   have hG0 : G z₁ = (⟨z', hPz'⟩, 0) := by
     rw [hG_def]
     dsimp only
     rw [hFz]
-    exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _ _ ⟨z', hPz'⟩
+    exact B'.rangeProdKerEquiv_symm_apply_range ⟨z', hPz'⟩
   -- Near `z₁`, the transition is defined and its image is as close to `(z', 0)` as needed.
   have hP : Continuous (Submodule.projectionOnto _ C hC) :=
     LinearMap.continuous_of_finiteDimensional _
@@ -495,7 +490,7 @@ private theorem exists_eq_of_mem_closedBall_exits
   -- The transition sends the exit over `v` to `x`.
   have hΨx : Ψ (B.stableEquivRange (h p τ (B.unstableEquivKer.symm (B.unstableEquivKer v))),
       B.unstableEquivKer v) = x := by
-    rw [hx, hG_def, hΨ]
+    rw [hx, hG_def, hΨ, B'.coe_rangeProdKerEquiv_symm]
     simp only [comp_apply, ContinuousLinearEquiv.symm_apply_apply,
       Submodule.coe_prodEquivOfIsCompl', NegGradientBoxChart.addL_apply_eq_add]
   have hconv := hΓconv τ ⟨hτ.1, hτ.2.trans (min_le_left _ _)⟩ p hp s
@@ -507,10 +502,9 @@ private theorem exists_eq_of_mem_closedBall_exits
     mem_closedBall_zero_iff.2 hun, hνeq τ p s _ v hyt ?_⟩
   -- `φ T` sends the exit over `v` to the point `x` of the disc of `s`, read on `M`.
   rw [ContinuousLinearEquiv.apply_symm_apply, hconv, NegGradientBoxChart.read_def,
-    ← Submodule.coe_prodEquivOfIsCompl' _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P) x, hx, hG_def]
+    ← B'.rangeProdKerEquiv_apply x, hx, hG_def]
   dsimp only
-  rw [LinearEquiv.apply_symm_apply, B'.q.left_inv hys]
+  rw [ContinuousLinearEquiv.apply_symm_apply, B'.q.left_inv hys]
 
 /-- **The entrance discs at the next box, read in its box coordinates.** This is
 `exists_lipschitzOnWith_image_exits_comp_negGradientFlow`, under the same hypotheses, with the
@@ -665,16 +659,10 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   have hread : ∀ τ p s v, B'.read (eS (Γ τ p s (eU v)), v) =
       B'.q.symm ((Γ τ p s (eU v) : E) + eU v) := fun τ p s v ↦ by
     rw [NegGradientBoxChart.read_eq_symm_add, heS', ContinuousLinearEquiv.apply_symm_apply, heU']
-  -- The exit coordinate at box `c` of a disc point: the `ker B.P` component of the point that
+  -- The exit coordinate at box `c` of a disc point: the unstable component of the point that
   -- `B.q` reads at time `-T` before it.
-  set πK : E →ₗ[ℝ] LinearMap.ker (B.P : E →ₗ[ℝ] E) := Submodule.projectionOnto _ _
-    (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P).symm with hπK_def
-  have hπK : ∀ x, πK (B.addL x) = B.unstableEquivKer x.2 := fun x ↦ by
-    rw [NegGradientBoxChart.addL_apply_eq_add]
-    simp only [hπK_def, map_add, Submodule.projectionOnto_apply_right,
-      Submodule.projectionOnto_apply_left, zero_add]
   set ν : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → B'.unstable → B.unstable := fun τ p s v ↦
-    B.unstableEquivKer.symm (πK (B.q (φ (-T) (B'.read (eS (Γ τ p s (eU v)), v)))))
+    (B.addLEquiv.symm (B.q (φ (-T) (B'.read (eS (Γ τ p s (eU v)), v))))).2
   -- Where `φ T` carries an exit `B.read (h p τ v', v')`, with `B.addL (h p τ v', v')` in the
   -- target of `B.q`, to a disc point, the flow goes back to that exit and `ν` is `v'` there.
   have hνeq : ∀ τ p s v (v' : B.unstable), B.addL (h p τ v', v') ∈ B.q.target →
@@ -685,8 +673,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       rw [hread, ← hφ, Flow.map_neg_apply_map]
     refine ⟨hback, ?_⟩
     dsimp only [ν]
-    rw [hback, B.apply_read hvt, hπK,
-      ContinuousLinearEquiv.symm_apply_apply]
+    rw [hback, B.apply_read hvt, NegGradientBoxChart.addLEquiv_symm_addL]
   have hν : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
       ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
       (Γ τ p s (eU v) : E) + eU v ∈ B'.q.target ∧
@@ -710,8 +697,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
           B'.unstable ↦ (eU x.2.2 : E)).continuousOn)
         fun x hx ↦ (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).1
     have h2 := (φ.continuous_toFun (-T)).comp_continuousOn h1
-    exact (B.unstableEquivKer.symm.continuous.comp
-      (LinearMap.continuous_of_finiteDimensional πK)).comp_continuousOn
+    exact (continuous_snd.comp B.addLEquiv.symm.continuous).comp_continuousOn
       (B.q.continuousOn.comp h2 fun x hx ↦ (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).2.1)
   refine ⟨τ₀, hτ₀, ρ₁, hρ₁, δ₁, hδ₁, δ₂, hδ₂,
     fun τ p s v ↦ eS (Γ τ p s (eU v)), ν,
