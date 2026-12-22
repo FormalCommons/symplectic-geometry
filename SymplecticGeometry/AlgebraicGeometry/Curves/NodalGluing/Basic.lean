@@ -22,9 +22,17 @@ nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its i
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`),
 and more generally under a relabelling along an embedding that forgets only marks lying off the
 component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_range`).
+The special points are indexed by the branches of the nodes and the labels
+(`TauCeti.NodalGluing.Marking.specialPoint`): distinct indices name distinct points
+(`TauCeti.NodalGluing.Marking.specialPoint_injective`), and the special points of a component are
+those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`).
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
+Flag-pair data can be carried along bijections `e i : X i ≃ Y i` of the components, keeping the
+components and the flag pairs and moving each flag point by `e i`
+(`TauCeti.NodalGluing.FlagPairData.mapComponents`, with its flag points
+`TauCeti.NodalGluing.FlagPairData.flagPoint_mapComponents`).
 Flag-pair data is determined by its flag points (`TauCeti.NodalGluing.FlagPairData.ext`) and a
 marking by its marks (`TauCeti.NodalGluing.Marking.ext`); relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
@@ -90,6 +98,61 @@ theorem FlagPairData.ext {d' : FlagPairData ι Flag X} (h : ∀ p, flagPoint d p
   congr
   · exact funext fun f ↦ eq_of_heq (h₁' f)
   · exact funext fun f ↦ eq_of_heq (h₂' f)
+
+namespace FlagPairData
+
+variable {Y : ι → Type*}
+
+/-- **Flag-pair data carried along bijections of the components.** The flag-pair data on the
+components `Y i` with the same flag pairs and the same components as `d`, whose flag points are
+the images under `e i : X i ≃ Y i` of those of `d`. -/
+def mapComponents (d : FlagPairData ι Flag X) (e : ∀ i, X i ≃ Y i) : FlagPairData ι Flag Y where
+  fst := d.fst
+  snd := d.snd
+  fstPt f := e _ (d.fstPt f)
+  sndPt f := e _ (d.sndPt f)
+  flagPointOf_injective' := by
+    have h (p : Flag × Bool) : flagPointOf d.fst d.snd (fun f ↦ e _ (d.fstPt f))
+        (fun f ↦ e _ (d.sndPt f)) p = Equiv.sigmaCongrRight e (flagPoint d p) := by
+      obtain ⟨f, _ | _⟩ := p <;> simp [fstPoint_def, sndPoint_def]
+    intro p q hpq
+    rw [h, h] at hpq
+    exact flagPoint_injective d ((Equiv.sigmaCongrRight e).injective hpq)
+
+variable (d : FlagPairData ι Flag X) (e : ∀ i, X i ≃ Y i)
+
+/-- Carrying flag-pair data along bijections of the components keeps the first components. -/
+@[simp]
+theorem fst_mapComponents : (d.mapComponents e).fst = d.fst :=
+  (rfl)
+
+/-- Carrying flag-pair data along bijections of the components keeps the second components. -/
+@[simp]
+theorem snd_mapComponents : (d.mapComponents e).snd = d.snd :=
+  (rfl)
+
+/-- The first point of a flag pair of the carried data is the image of its first point. -/
+@[simp]
+theorem fstPoint_mapComponents (f : Flag) :
+    fstPoint (d.mapComponents e) f = ⟨d.fst f, e _ (d.fstPt f)⟩ :=
+  -- `fstPoint` is not exposed; once unfolded, both sides agree by the definition above.
+  fstPoint_def _ f
+
+/-- The second point of a flag pair of the carried data is the image of its second point. -/
+@[simp]
+theorem sndPoint_mapComponents (f : Flag) :
+    sndPoint (d.mapComponents e) f = ⟨d.snd f, e _ (d.sndPt f)⟩ :=
+  sndPoint_def _ f
+
+/-- The flag point of a branch of the carried data is the image of its flag point in `d`. -/
+@[simp]
+theorem flagPoint_mapComponents (p : Flag × Bool) :
+    flagPoint (d.mapComponents e) p = ⟨(flagPoint d p).1, e _ (flagPoint d p).2⟩ := by
+  obtain ⟨f, _ | _⟩ := p
+  · rw [flagPoint_false, flagPoint_false, fstPoint_mapComponents, fstPoint_def]
+  · rw [flagPoint_true, flagPoint_true, sndPoint_mapComponents, sndPoint_def]
+
+end FlagPairData
 
 /-- When the flag pairs are finitely many and the components are T1 spaces without isolated
 points, the points of the normalization that are not flag points are dense. -/
@@ -236,6 +299,36 @@ theorem finite_specialPoints [Finite Flag] [Finite L] (m : Marking d L) (i : ι)
   rw [specialPoints_def]
   exact ((flagPointSet_finite d).union (finite_range _)).preimage sigma_mk_injective.injOn
 
+/-- The special points of a marked nodal curve, indexed by its branches and its labels: the index
+`.inl p` names the flag point of the branch `p`, and `.inr l` the mark of `l`. -/
+def specialPoint (m : Marking d L) : Flag × Bool ⊕ L → Σ i, X i :=
+  Sum.elim (flagPoint d) m.point
+
+/-- The definition of the indexed special points. -/
+theorem specialPoint_def (m : Marking d L) : m.specialPoint = Sum.elim (flagPoint d) m.point :=
+  (rfl)
+
+/-- The special point of a branch is its flag point. -/
+@[simp]
+theorem specialPoint_inl (m : Marking d L) (p : Flag × Bool) :
+    m.specialPoint (.inl p) = flagPoint d p :=
+  (rfl)
+
+/-- The special point of a label is its mark. -/
+@[simp]
+theorem specialPoint_inr (m : Marking d L) (l : L) : m.specialPoint (.inr l) = m.point l :=
+  (rfl)
+
+/-- Distinct branches and labels name distinct special points. -/
+theorem specialPoint_injective (m : Marking d L) : Function.Injective m.specialPoint :=
+  (flagPoint_injective d).sumElim m.point_injective fun p l ↦ (m.point_ne_flagPoint l p).symm
+
+/-- The special points of the component `i` are the points of `X i` named by a branch or a
+label. -/
+theorem specialPoints_eq_preimage_range (m : Marking d L) (i : ι) :
+    m.specialPoints i = Sigma.mk i ⁻¹' range m.specialPoint := by
+  rw [specialPoints_def, specialPoint_def, Sum.elim_range, flagPointSet_eq_range]
+
 /-- Relabelling the marks along an embedding of labels does not change the special points of a
 component `i` on which no forgotten mark lies: every label outside the range of `e` has its mark
 on another component. -/
@@ -312,7 +405,7 @@ theorem point_optionElim_some (l : L) : (m.optionElim i x hx).point (some l) = m
 /-- Forgetting the new mark gives back the marks of `m`. -/
 @[simp]
 theorem reindex_some_optionElim : (m.optionElim i x hx).reindex Function.Embedding.some = m :=
-  ext fun l ↦ by rw [point_reindex, Function.Embedding.some_apply, point_optionElim_some]
+  reindex_eq_iff.2 fun _ ↦ point_optionElim_some ..
 
 /-- The special points of a component, after the new mark is added, are those before, with the
 point `x` added when the component is `i`. -/
@@ -372,7 +465,7 @@ theorem point_sumElim_inr (j : R) : (m.sumElim x hx hs).point (.inr j) = x j :=
 /-- Forgetting the new marks gives back the marks of `m`. -/
 @[simp]
 theorem reindex_inl_sumElim : (m.sumElim x hx hs).reindex .inl = m :=
-  ext fun l ↦ by rw [point_reindex, Function.Embedding.inl_apply, point_sumElim_inl]
+  reindex_eq_iff.2 fun _ ↦ point_sumElim_inl ..
 
 /-- The special points of a component, after the new marks are added, are those before, together
 with the points `x j` that lie on it. -/
