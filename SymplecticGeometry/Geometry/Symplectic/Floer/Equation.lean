@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
+public import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
+import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 
 /-!
 # Solutions of the Floer equation on a manifold
@@ -21,11 +23,18 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg_of_floerOperator_eq_zero`: at a point where
   `u` solves the Floer equation for a structure tamed by `ω`, the Floer energy density of `u` is
   nonnegative.
+* `TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`: for data and
+  a map of period one in `t`, the Floer energy density is integrable over the strip
+  `ℝ × (-1, 1)` once it is integrable over `ℝ × [0, 1)`.
 
 The proof of the nonnegativity of the energy density follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.floerEnergyDensity_zero_left_nonneg`, with the Floer
 equation written through `TauCeti.SmoothTwoForm.floerOperator`, which the first result turns
 into complex linearity of the perturbed derivative.
+
+The integrability over the strip of height two combines Tau Ceti's
+`TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`, which makes the density periodic,
+with `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`.
 
 The first result is Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff` with the
 structures given by their endomorphisms. The two families of endomorphisms agree only after
@@ -83,6 +92,22 @@ theorem floerEnergyDensity_nonneg_of_floerOperator_eq_zero {ω : SmoothTwoForm I
   have hω := htame.isNondegenerate
   refine ω.floerEnergyDensity_nonneg hω (hω.tames_iff.1 htame (u z)) ?_
   exact (ω.floerOperator_toEndomorphism_eq_zero_iff J Ks Kt hu).1 h
+
+omit [FiniteDimensional ℝ E] in
+/-- **The energy density of a periodic map, on the strip of height two.** Let the perturbation
+`Ks ds + Kt dt` and the map `u` have period one in `t`, and let the Floer energy density of `u`
+be integrable over the strip `ℝ × [0, 1)`. Then it is integrable over the strip `ℝ × (-1, 1)`,
+which is a neighbourhood of every point of `ℝ × [0, 1)`. -/
+theorem integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (ω : SmoothTwoForm I M)
+    {Ks Kt : ℝ × ℝ → M → ℝ} (hKs : ∀ s t, Ks (s, t + 1) = Ks (s, t))
+    (hKt : ∀ s t, Kt (s, t + 1) = Kt (s, t)) {u : ℝ × ℝ → M}
+    (hu : ∀ s t, u (s, t + 1) = u (s, t))
+    (h : MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u) (Set.univ ×ˢ Set.Ico 0 1)) :
+    MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u)
+      (Set.univ ×ˢ Set.Ioo (-1) 1) := by
+  refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := MeasureTheory.volume) (a := 0)
+    (ω.floerEnergyDensity_add_one_of_periodic hKs hKt hu) (by rwa [zero_add])).mono_set ?_
+  exact Set.prod_mono subset_rfl fun t ht ↦ by simpa using Set.Ioo_subset_Ico_self ht
 
 end SmoothTwoForm
 

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 
 /-!
@@ -186,8 +187,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
   have hg : Tendsto (fun r ↦ ∫ y in ball z r \ {z},
       ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) (𝓝[>] 0) (𝓝 0) :=
     tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ
-      ((σ.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian ℓ hvper
-        hvint).mono_set (sdiff_subset.trans hρsub))
+      ((ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
+        (σ.flowLineHamiltonian_add_one ℓ) hvper hvint).mono_set (sdiff_subset.trans hρsub))
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters.
   have hK : (fun k ↦ σ.cylinderKt φ (r (χ₀ (ψ k)))) = fun k w ↦
       σ.flowLineHamiltonian ((x (χ₀ (ψ k))).flowLine (i (χ₀ (ψ k)))) (c (χ₀ (ψ k)) + w.1, w.2) :=

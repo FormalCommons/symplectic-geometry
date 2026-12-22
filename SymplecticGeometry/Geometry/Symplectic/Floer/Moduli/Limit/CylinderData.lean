@@ -11,8 +11,6 @@ public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
-import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 
 /-!
 # The Floer data along the shifted cylinders of a trajectory
@@ -88,9 +86,6 @@ one family of parameters then carries the data of every cylinder of every trajec
   as the structure `TauCeti.SmoothTwoForm.IsNondegenerate.IsUniformFloerData` for the data `0`,
   `σ.cylinderKt φ` and `σ.cylinderJ φ` on `U × ℝ²`, over every window of parameters in `U` and
   of domain points, with one pair of constants for all windows.
-* `Floer.JHSimplex.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian`: the
-  energy density of a map of period one in `t`, integrable over the strip `ℝ × [0, 1)`, is
-  integrable over `ℝ × (-1, 1)`, by Tau Ceti's `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`.
 * `Floer.Trajectory.continuous_floerEnergyDensity_cylinderKt_cylinderMap`: the energy densities of
   the shifted cylinders are continuous.
 * `Floer.Trajectory.exists_mem_cylinderKt_eq`: if `φ` sends a set `C` onto the simplex, every
@@ -364,21 +359,6 @@ theorem exists_isUniformFloerData_cylinderJ_cylinderKt [CompactSpace M] [NormedA
       norm_le_s _ _ _ _ x :=
         (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB₀
       norm_le_t p _ z _ := hB p z }⟩
-
-/-- **The energy density of a map of period one, on the strip of height two.** Let `v` be a map
-of period one in `t` whose energy density with the perturbation `σ.flowLineHamiltonian ℓ dt` is
-integrable over the strip `ℝ × [0, 1)`. Then that density is integrable over the strip
-`ℝ × (-1, 1)`, which is a neighbourhood of every point of `ℝ × [0, 1)`. -/
-theorem integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian (σ : JHSimplex ω n)
-    (ℓ : SimplexFlowLine n) {v : ℝ × ℝ → M} (hvper : ∀ s t, v (s, t + 1) = v (s, t))
-    (hvint : MeasureTheory.IntegrableOn
-      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (univ ×ˢ Ico 0 1)) :
-    MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-      (univ ×ˢ Ioo (-1) 1) := by
-  refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := MeasureTheory.volume) (s := univ)
-    (a := 0) (ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl)
-      (σ.flowLineHamiltonian_add_one ℓ) hvper) (by rwa [zero_add])).mono_set ?_
-  exact fun y hy ↦ ⟨mem_univ _, by simpa using Ioo_subset_Ico_self hy.2⟩
 
 end JHSimplex
 
