@@ -594,11 +594,12 @@ New files under `AlgebraicGeometry/Curves/StableCurve/Smooth/`, unless
 another path is given, in the namespace `SymplecticGeometry.StableCurve`,
 except `GluingChart.lean`.
 
-- `Smooth/Plumbing.lean`: `TreeCurve.plumb C s t`, the plumbing of
+- `Smooth/Plumbing.lean`: `TreeCurve.plumb C hC s t`, the plumbing of
   decision 9 with stratum parameters `s` and gluing parameters
-  `t : C.Flag → ℂ` (one per node, constant on flag pairs), and
-  `TreeCurve.crossRatios_plumb`: its cross ratios as rational functions of
-  `(s, t)` near `0`, equal to `C.crossRatios` at `(0, 0)`.
+  `t : C.Flag → ℂ` (one per node, `C.Flag` being the type of nodes) of a
+  stable tree `C` (`hC : C.IsStable`), and `TreeCurve.crossRatios_plumb`: its
+  cross ratios as rational functions of `(s, t)` near `0`, equal to
+  `C.crossRatios` at `(0, 0)`.
 - `Smooth/Chart.lean`: `TreeCurve.chartLabels C` (the triples and
   quadruples of labels of decision 9), `crossRatioChart C : Moduli L → (Fin
   (card L - 3) → ℂ)`, and `crossRatioChart_plumb`,
