@@ -815,8 +815,9 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     obtain ⟨hνr, hflow⟩ := hν 0 ⟨le_rfl, hτ₀.le⟩ p hp 0 (mem_closedBall_self hδ₁.le) 0
       (mem_closedBall_self hδ₂.le)
     rw [hE.isBoxExitGraphs.apply_zero hp hνr, hΓ00 p hp] at hflow
-    exact (D.B k).eq_of_negGradientFlow_read_eq (D.B (k + 1)) hread
-      (mem_closedBall_zero_iff.2 hzδ.le) hνr hPz' hT hflow
+    have h0 := mem_closedBall_self (x := (0 : (D.B k).stable)) ((norm_nonneg z).trans hzδ.le)
+    exact (D.B k).eq_of_negGradientFlow_read_eq (D.B (k + 1))
+      (hread ⟨h0, mem_closedBall_zero_iff.2 hzδ.le⟩) (hread ⟨h0, hνr⟩) hPz' hT hflow
   have hD : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ (k + 1) =
       ρ₂ := Function.update_self _ _ _
   have hDk : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ k =
