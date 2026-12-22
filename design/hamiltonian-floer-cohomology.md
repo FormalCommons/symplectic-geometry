@@ -652,7 +652,7 @@ the entry for `CornerModel.lean` runs on the chains with free last exit,
 `SymplecticGeometry.BoxChainData.paramChains`. The step from the first
 `k + 1` boxes to the first `k + 2` (#21546) assembles what
 `Morse/Gradient/ParamChainExits.lean` proves
-(`BoxChainData.exists_continuousOn_mem_paramChains_succ`,
+(`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`,
 `BoxChainData.exists_eq_of_mem_paramChains_succ`,
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`)
 with `ContinuousOn.exists_homeomorph_closure_image_of_injOn`
@@ -783,11 +783,14 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
      `μ (P (τ, y, v)) = m (τ, y)` on `K`.
 
    The theorem `BoxChainData.IsParamChart.exists_succ` takes the
-   hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
-   `k`, `k + 1`, with the two structures in place of its hypotheses on `P`,
+   hypotheses of `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`
+   and of `exists_continuousOn_mem_paramChains_succ_of_discs` on the boxes
+   `k`, `k + 1`, at the time `D.T (k + 1)` and the radius `D.r (k + 1)`, with
+   the two structures in place of their hypotheses on `P`,
    `m`, `h` and `A`; the hypotheses `hS`, `hU` of the faces lemma (its `hread` follows from `hread'`)
    at box `k + 1`; and `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 (D.r (k + 1)) \ {0}`.
-   It keeps the order of choices of that theorem and hides the rest: there
+   It chooses `L'` after that time and radius; the order in which `L'`
+   comes first reaches it in #23249. It hides the rest: there
    are `L'`, `δ₁' > 0` and `δ₂' > 0` such that for every
    `ρ₂ ∈ Ioc 0 (min δ₂' (D.r (k + 1)))` and every box estimate at box
    `k + 1` with slope bound at least `L'`, there are `τ₁ > 0`, `a' ∈ Ioc 0 a`, `Γ'`,
@@ -802,7 +805,8 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
    and the clause on the broken trajectory of point 3. So the conclusion
    has the form of the hypothesis at the next box. Its proof applies
-   `exists_continuousOn_mem_paramChains_succ` with `I = Icc 0 a` (and
+   `exists_continuousOn_mem_paramChains_succ_of_discs` with `I = Icc 0 a`
+   (and
    moves the chains to `Icc 0 a'` by a lemma that a chain of `pieceChains`
    with parameters in `I` whose parameters lie in `J` is a chain with
    parameters in `J`), the tie

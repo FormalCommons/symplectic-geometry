@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import Mathlib.Analysis.Calculus.Deriv.Shift
@@ -66,12 +66,13 @@ point is determined by its normalized coordinates with respect to these triples
 The coordinates of the chart are indexed by `TreeCurve.ChartLabels.CoordIndex`. The special
 points of `C` are named by the branches of its nodes and by its labels, as in
 `TauCeti.NodalGluing.Marking.specialPoint`, the same names that the stratum parameters of the
-plumbing in `Smooth/Plumbing.lean` use. On each component, three of them sit at the projections
-of the marks of its triple: these are the triple points (`TreeCurve.ChartLabels.IsTriplePoint`),
-three for each component (`TreeCurve.ChartLabels.triplePointEquiv`). The coordinates are the
-other special points and the nodes. There are `2 #nodes + card L` special points and one more
-component than nodes in a tree (Tau Ceti's `TauCeti.NodalGluing.natCard_add_one_of_isTree`), so
-there are `card L - 3` coordinates.
+plumbing in `Smooth/Plumbing/Stratum.lean` use. On each component, three of them sit at the
+projections of the marks of its triple: these are the triple points
+(`TreeCurve.ChartLabels.IsTriplePoint`), three for each component
+(`TreeCurve.ChartLabels.triplePointEquiv`). The coordinates are the other special points and the
+nodes. There are `2 #nodes + card L` special points and one more component than nodes in a tree
+(Tau Ceti's `TauCeti.NodalGluing.natCard_add_one_of_isTree`), so there are `card L - 3`
+coordinates.
 
 Each coordinate reads a cross ratio at a quadruple of labels,
 `TreeCurve.ChartLabels.coordQuad`. For a special point `p` that is not a triple point, it is the
@@ -97,8 +98,8 @@ transformation of the position `stratumCoord C i.val + s i.val`, finite at `s = 
 affine chart, its derivative there is nonzero
 (`OnePoint.deriv_affineChart_pgl_smul_coe_ne_zero`), so that coordinate depends only on `s i.val`,
 with nonzero derivative at `0` (`TreeCurve.exists_hasDerivAt_crossRatioChart_plumb_stratum`).
-To compare the chart with the plumbing of `Smooth/Plumbing.lean`, a point `y` of the coordinate
-space `Fin (card L - 3) → ℂ` gives parameters of the plumbing,
+To compare the chart with the plumbing of `Smooth/Plumbing/CrossRatio.lean`, a point `y` of the
+coordinate space `Fin (card L - 3) → ℂ` gives parameters of the plumbing,
 `TreeCurve.ChartLabels.plumbParams`: each stratum coordinate becomes the stratum parameter of
 its special point, each triple point keeps the parameter `0`, and each node coordinate becomes
 the gluing parameter of its node. The chart of the plumbing `TreeCurve.plumbChart C hC` sends
