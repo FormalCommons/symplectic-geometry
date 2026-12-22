@@ -263,7 +263,8 @@ theorem simplexFlow_mem_orderPolytope (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ 
     simplexFlow n s x ∈ orderPolytope (Fin n) :=
   mem_orderPolytope.2
     ⟨fun i ↦ simplexFlowCoord_mem_Icc s (apply_mem_Icc_of_mem_orderPolytope hx i),
-      fun i j hij ↦ (simplexFlow_apply_le_apply_iff s hx i j).2 ((mem_orderPolytope.1 hx).2 hij)⟩
+      fun i j hij ↦
+        (simplexFlow_apply_le_apply_iff s hx i j).2 (monotone_of_mem_orderPolytope hx hij)⟩
 
 theorem mapsTo_simplexFlow (n : ℕ) (s : ℝ) :
     MapsTo (simplexFlow n s) (orderPolytope (Fin n)) (orderPolytope (Fin n)) :=
