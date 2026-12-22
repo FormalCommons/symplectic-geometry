@@ -36,7 +36,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.eq_integral_add_sum_of_tendsto`: that identity.
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
-  of finitely many levels, those of the tree.
+  of the maps of finitely many levels of the data.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: it is the sum of the energies of their
   spheres.
 
