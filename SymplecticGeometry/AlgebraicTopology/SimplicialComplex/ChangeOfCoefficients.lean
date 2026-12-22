@@ -178,7 +178,7 @@ theorem orderedSimplicialChainComplexCoeffMap_f (f : R →+* S) (n : ℕ) :
 /-- Through the identifications `orderedSimplicialChainComplex_X` of the objects with the modules
 of ordered chains, the change of coefficients along `f` in degree `n` is the morphism given by the
 `f`-semilinear map `Finsupp.mapRange.linearMap f.toSemilinearMap`. -/
-@[simp]
+@[reassoc (attr := simp)]
 theorem eqToHom_comp_orderedSimplicialChainComplexCoeffMap_f_comp (f : R →+* S) (n : ℕ) :
     eqToHom (orderedSimplicialChainComplex_X R n).symm ≫
         (orderedSimplicialChainComplexCoeffMap K f).f n ≫
