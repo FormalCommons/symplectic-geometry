@@ -5,19 +5,26 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.MvPolynomial.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+import TauCeti.Combinatorics.Quiver.Path.Weight
 import TauCeti.Topology.Constructions.Pi
 
 /-!
-# Plumbing a tree of spheres: the deformations along the stratum
+# Plumbing a tree of spheres: the deformations along the stratum, and the plumbing matrices
 
 The plumbing of a tree of spheres `C : TreeCurve L` near its point of the space of stable
 curves has two kinds of parameters, as in McDuff–Salamon's Appendix D: parameters that move the
 special points of each component, keeping the combinatorics of the tree, and one gluing
-parameter for each node. This file builds the first kind.
+parameter for each node. This file builds the first kind, and the matrices of the gluing in the
+coordinates that it gives.
 
 The special points of `C` are indexed by `C.Flag × Bool ⊕ L`, the branches of its nodes and its
 labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Since every component is
@@ -43,6 +50,31 @@ it is stable when `C` is (`TreeCurve.isStable_stratumDeform_iff`). Taking `s p =
 special points keeps them in place, so a chart can fix three special points on each component
 and use the positions of the others as coordinates along the stratum.
 
+The gluing is written in these coordinates by 2×2 matrices, over any commutative ring, for
+positions `x p` of the special points and gluing parameters `t f`, one for each node. The
+plumbing matrix `TreeCurve.plumbingMatrix C x t e` of a branch `e` over the node `f` is
+`!![a, t f - a * b; 1, -b]`, with `a` the position of the flag point of `e` and `b` that of its
+reverse: the matrix of `z ↦ a + t f / (z - b)`, of determinant `-t f`
+(`TreeCurve.det_plumbingMatrix`), whose product with the matrix of the reverse branch is
+`t f • 1` (`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev`). The transition matrix
+`TreeCurve.transitionMatrix C x t v w` is the weight of the path in the tree from `v` to `w` for
+these matrices, as `TreeCurve.transition` of `Smoothing.lean` is for the plumbing maps, and the
+vector `TreeCurve.markVector C x t v i` of the mark of `i` on `v` is the transition matrix from
+the component of the mark applied to `![x i, 1]`. All three commute with ring homomorphisms
+(`TreeCurve.map_transitionMatrix` and its siblings). So for the positions
+`stratumCoord C p + s p` they are polynomial in `(s, t)`: the evaluations at `(s, t)` of the same
+matrices over `MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ` with the parameters as variables
+(`TreeCurve.transitionMatrix_eq_map_eval`), at every `t`, `t f = 0` included.
+
+Over a field, where every `t f` is nonzero, the transition matrices are invertible
+(`TreeCurve.det_transitionMatrix_ne_zero`). They compose along the tree only up to a nonzero
+scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`), since a branch and its reverse
+give `t f • 1`: rescaling the matrices of the branches `(f, true)` by `(t f)⁻¹` makes them
+invertible matrices inverse on reversed branches, to which Tau Ceti's
+`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. The vectors of one mark on
+two components differ by the transition matrix between them, up to a nonzero scalar
+(`TreeCurve.exists_markVector_eq_smul_mulVec`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPoints`: the tree of spheres with the
@@ -50,6 +82,12 @@ and use the positions of the others as coordinates along the stratum.
 * `SymplecticGeometry.StableCurve.TreeCurve.stratumParams`: the parameters along the stratum.
 * `SymplecticGeometry.StableCurve.TreeCurve.stratumDeform`: the deformation of a tree of spheres
   along its stratum.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumbingMatrix`,
+  `SymplecticGeometry.StableCurve.TreeCurve.transitionMatrix`,
+  `SymplecticGeometry.StableCurve.TreeCurve.markVector`: the plumbing matrices, the transition
+  matrices and the vectors of the marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.stratumCoordPoly`: the positions of the moved special
+  points as polynomials in the parameters.
 
 ## Main results
 
@@ -59,6 +97,14 @@ and use the positions of the others as coordinates along the stratum.
   tree itself.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_stratumDeform_iff`: the deformation is
   stable exactly when the tree is.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumbingMatrix_eq_map_eval`,
+  `SymplecticGeometry.StableCurve.TreeCurve.transitionMatrix_eq_map_eval`,
+  `SymplecticGeometry.StableCurve.TreeCurve.markVector_eq_eval_comp`: the three are polynomial
+  in the parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_transitionMatrix_mul_transitionMatrix`,
+  `SymplecticGeometry.StableCurve.TreeCurve.exists_markVector_eq_smul_mulVec`: for nonzero gluing
+  parameters, the transition matrices compose, and the vectors of a mark on two components
+  correspond, up to nonzero scalars.
 
 ## References
 
@@ -411,6 +457,289 @@ theorem isStable_stratumDeform_iff [Fintype L] (s : C.Flag × Bool ⊕ L → ℂ
   rw [stratumDeform_def, isStable_moveSpecialPoints_iff]
 
 end Stratum
+
+/-! ### Plumbing matrices -/
+
+section Matrix
+
+open scoped Matrix
+
+variable {R S : Type*} [CommRing R] [CommRing S]
+
+/-- **The plumbing matrix of a branch.** For positions `x p` of the special points, in the
+coordinates of their components, and gluing parameters `t f`, one for each node, the matrix
+`!![a, t f - a * b; 1, -b]` of the branch `e` over the node `f`, where `a` is the position of the
+flag point of `e` and `b` that of its reverse. It is the matrix of the Möbius map
+`z ↦ a + t f / (z - b)`, from the coordinate of the target of `e` to that of its source. -/
+def plumbingMatrix (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (e : (serreGraph C.data).E) :
+    Matrix (Fin 2) (Fin 2) R :=
+  !![x (.inl e), t e.1 - x (.inl e) * x (.inl ((serreGraph C.data).rev e));
+    1, -x (.inl ((serreGraph C.data).rev e))]
+
+/-- The definition of the plumbing matrix. -/
+theorem plumbingMatrix_def (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    C.plumbingMatrix x t e =
+      !![x (.inl e), t e.1 - x (.inl e) * x (.inl ((serreGraph C.data).rev e));
+        1, -x (.inl ((serreGraph C.data).rev e))] :=
+  (rfl)
+
+/-- The determinant of the plumbing matrix of a branch is minus the gluing parameter of its
+node. -/
+@[simp]
+theorem det_plumbingMatrix (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) : (C.plumbingMatrix x t e).det = -t e.1 := by
+  rw [plumbingMatrix_def, Matrix.det_fin_two_of]
+  ring
+
+/-- **The plumbing matrices of a branch and of its reverse** multiply to the gluing parameter of
+their node times the identity. -/
+theorem plumbingMatrix_mul_plumbingMatrix_rev (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    C.plumbingMatrix x t e * C.plumbingMatrix x t ((serreGraph C.data).rev e) = t e.1 • 1 := by
+  rw [plumbingMatrix_def, plumbingMatrix_def, SerreGraph.rev_rev, serreGraph_rev_fst]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+  ring
+
+/-- A ring homomorphism carries the plumbing matrix to the plumbing matrix of the images of the
+positions and of the gluing parameters. -/
+theorem map_plumbingMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    φ.mapMatrix (C.plumbingMatrix x t e) = C.plumbingMatrix (φ ∘ x) (φ ∘ t) e := by
+  rw [plumbingMatrix_def, plumbingMatrix_def]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+/-- **The transition matrix between two components.** The weight of the path in the tree from
+`v` to `w` for the plumbing matrices of its branches: the matrix of the composite of the plumbing
+maps, from the coordinate of `w` to that of `v`. -/
+def transitionMatrix (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v w : C.V) :
+    Matrix (Fin 2) (Fin 2) R :=
+  (C.isTree.spanningTree.path v w).weight
+    fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦ C.plumbingMatrix x t e.val
+
+/-- The definition of the transition matrix. -/
+theorem transitionMatrix_def (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v w : C.V) :
+    C.transitionMatrix x t v w = (C.isTree.spanningTree.path v w).weight
+      fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦ C.plumbingMatrix x t e.val :=
+  (rfl)
+
+/-- The transition matrix from a component to itself is the identity. -/
+@[simp]
+theorem transitionMatrix_self (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v : C.V) :
+    C.transitionMatrix x t v v = 1 := by
+  rw [transitionMatrix_def]
+  exact (congrArg _ (SerreGraph.SpanningTree.path_self _ _)).trans (Quiver.Path.weight_nil _ _)
+
+/-- The transition matrix across one branch, from the coordinate of its target to that of its
+source, is the plumbing matrix of that branch. -/
+theorem transitionMatrix_src_tgt (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    C.transitionMatrix x t ((serreGraph C.data).src e) ((serreGraph C.data).tgt e) =
+      C.plumbingMatrix x t e := by
+  refine (C.transitionMatrix_def x t _ _).trans ?_
+  rw [SerreGraph.SpanningTree.path_src_tgt _ (by simp), Quiver.Path.weight_toPath,
+    SerreGraph.dart_val]
+
+/-- A ring homomorphism carries the transition matrix to the transition matrix of the images of
+the positions and of the gluing parameters. -/
+theorem map_transitionMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (v w : C.V) :
+    φ.mapMatrix (C.transitionMatrix x t v w) = C.transitionMatrix (φ ∘ x) (φ ∘ t) v w := by
+  rw [transitionMatrix_def, transitionMatrix_def]
+  exact (Quiver.Path.map_weight φ.mapMatrix _ _).trans (by simp only [map_plumbingMatrix])
+
+/-- The determinant of the transition matrix is the product, along the path in the tree, of
+minus the gluing parameters of its branches. -/
+theorem det_transitionMatrix (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v w : C.V) :
+    (C.transitionMatrix x t v w).det = (C.isTree.spanningTree.path v w).weight
+      fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦ -t e.val.1 := by
+  rw [transitionMatrix_def, ← Matrix.coe_detMonoidHom]
+  exact (Quiver.Path.map_weight _ _ _).trans
+    (by simp only [Matrix.coe_detMonoidHom, det_plumbingMatrix])
+
+/-- **The vector of a mark on a component.** The homogeneous coordinates `![x i, 1]` of the
+mark of `i` in the coordinate of its own component, carried to the coordinate of the component
+`v` by the transition matrix. -/
+def markVector (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v : C.V) (i : L) : Fin 2 → R :=
+  C.transitionMatrix x t v (C.marking.point i).1 *ᵥ ![x (.inr i), 1]
+
+/-- The definition of the vector of a mark. -/
+theorem markVector_def (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v : C.V) (i : L) :
+    C.markVector x t v i = C.transitionMatrix x t v (C.marking.point i).1 *ᵥ ![x (.inr i), 1] :=
+  (rfl)
+
+/-- On the component of the mark, its vector is `![x i, 1]`. -/
+@[simp]
+theorem markVector_fst (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (i : L) :
+    C.markVector x t (C.marking.point i).1 i = ![x (.inr i), 1] := by
+  rw [markVector_def, transitionMatrix_self, Matrix.one_mulVec]
+
+/-- A ring homomorphism carries the vector of a mark to the vector of the mark for the images of
+the positions and of the gluing parameters. -/
+theorem map_markVector (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v : C.V)
+    (i : L) : φ ∘ C.markVector x t v i = C.markVector (φ ∘ x) (φ ∘ t) v i := by
+  ext j
+  rw [Function.comp_apply, markVector_def, RingHom.map_mulVec, markVector_def,
+    ← RingHom.mapMatrix_apply, map_transitionMatrix]
+  congr 2
+  ext k
+  fin_cases k <;> simp
+
+end Matrix
+
+/-! ### Nonzero gluing parameters -/
+
+section Field
+
+open scoped Matrix
+
+variable {K : Type*} [Field K] {x : C.Flag × Bool ⊕ L → K} {t : C.Flag → K}
+
+/-- For nonzero gluing parameters, the transition matrices have nonzero determinant. -/
+theorem det_transitionMatrix_ne_zero (ht : ∀ f, t f ≠ 0) (v w : C.V) :
+    (C.transitionMatrix x t v w).det ≠ 0 := by
+  rw [det_transitionMatrix]
+  exact Quiver.Path.weight_ne_zero (fun e ↦ neg_ne_zero.2 (ht _)) _
+
+/-- The scalar by which the plumbing matrix of a branch is rescaled so that the matrices of a
+branch and of its reverse are inverse: `(t f)⁻¹` on the branch `(f, true)` and `1` on
+`(f, false)`. -/
+private def rescale (t : C.Flag → K) (e : (serreGraph C.data).E) : K :=
+  if e.2 then (t e.1)⁻¹ else 1
+
+private theorem rescale_ne_zero (ht : ∀ f, t f ≠ 0) (e : (serreGraph C.data).E) :
+    rescale C t e ≠ 0 := by
+  unfold rescale
+  split_ifs
+  · exact inv_ne_zero (ht _)
+  · exact one_ne_zero
+
+private theorem rescale_mul_rescale_rev (ht : ∀ f, t f ≠ 0) (e : (serreGraph C.data).E) :
+    rescale C t e * rescale C t ((serreGraph C.data).rev e) * t e.1 = 1 := by
+  obtain ⟨f, _ | _⟩ := e <;> simp [rescale, serreGraph, ht f]
+
+/-- The rescaled plumbing matrix, as an invertible matrix. -/
+private def rescaledPlumbing (ht : ∀ f, t f ≠ 0) (e : (serreGraph C.data).E) :
+    GL (Fin 2) K where
+  val := rescale C t e • C.plumbingMatrix x t e
+  inv := rescale C t ((serreGraph C.data).rev e) •
+    C.plumbingMatrix x t ((serreGraph C.data).rev e)
+  val_inv := by
+    rw [smul_mul_smul_comm, plumbingMatrix_mul_plumbingMatrix_rev, smul_smul,
+      rescale_mul_rescale_rev C ht, one_smul]
+  inv_val := by
+    have h := C.plumbingMatrix_mul_plumbingMatrix_rev x t ((serreGraph C.data).rev e)
+    have h' := rescale_mul_rescale_rev C ht ((serreGraph C.data).rev e)
+    rw [SerreGraph.rev_rev, serreGraph_rev_fst] at h h'
+    rw [smul_mul_smul_comm, h, smul_smul, h', one_smul]
+
+private theorem rescaledPlumbing_rev (ht : ∀ f, t f ≠ 0) (e : (serreGraph C.data).E) :
+    rescaledPlumbing C (x := x) ht ((serreGraph C.data).rev e) =
+      (rescaledPlumbing C (x := x) ht e)⁻¹ := by
+  refine Units.ext ?_
+  simp only [rescaledPlumbing, Units.inv_mk]
+
+/-- The weight along the path from `v` to `w` of the rescaled plumbing matrices is the weight of
+the scalars times the transition matrix. -/
+private theorem weight_rescaledPlumbing (ht : ∀ f, t f ≠ 0) (v w : C.V) :
+    (((C.isTree.spanningTree.path v w).weight fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦
+      rescaledPlumbing C (x := x) ht e.val : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
+      ((C.isTree.spanningTree.path v w).weight fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦
+        rescale C t e.val) • C.transitionMatrix x t v w := by
+  rw [← Units.coeHom_apply, transitionMatrix_def]
+  exact (Quiver.Path.map_weight _ _ _).trans (Quiver.Path.weight_smul _ _ _)
+
+/-- **The transition matrices compose along the tree up to a nonzero scalar**, for nonzero
+gluing parameters. The scalar cannot be dropped: the plumbing matrices of a branch and of its
+reverse multiply to `t f • 1`. -/
+theorem exists_transitionMatrix_mul_transitionMatrix (ht : ∀ f, t f ≠ 0) (u v w : C.V) :
+    ∃ c : K, c ≠ 0 ∧
+      C.transitionMatrix x t u v * C.transitionMatrix x t v w = c • C.transitionMatrix x t u w := by
+  set W : C.V → C.V → K := fun a b ↦ (C.isTree.spanningTree.path a b).weight
+    fun {c d : (serreGraph C.data).V} (e : c ⟶ d) ↦ rescale C t e.val
+  have hW0 (a b : C.V) : W a b ≠ 0 :=
+    Quiver.Path.weight_ne_zero
+      (fun {c d : (serreGraph C.data).V} (e : c ⟶ d) ↦ rescale_ne_zero C ht e.val) _
+  have h := congrArg (fun g : GL (Fin 2) K ↦ (g : Matrix (Fin 2) (Fin 2) K))
+    (C.isTree.spanningTree.weight_path_mul_weight_path (wt := rescaledPlumbing C (x := x) ht)
+      (fun e _ ↦ rescaledPlumbing_rev C ht e) u v w)
+  simp only [Units.val_mul, weight_rescaledPlumbing, smul_mul_smul_comm] at h
+  refine ⟨W u w / (W u v * W v w), div_ne_zero (hW0 u w) (mul_ne_zero (hW0 u v) (hW0 v w)), ?_⟩
+  rw [div_eq_inv_mul, mul_smul, ← h, smul_smul, inv_mul_cancel₀ (mul_ne_zero (hW0 u v) (hW0 v w)),
+    one_smul]
+
+/-- **The vectors of a mark on two components differ by the transition matrix** between them, up
+to a nonzero scalar, for nonzero gluing parameters. -/
+theorem exists_markVector_eq_smul_mulVec (ht : ∀ f, t f ≠ 0) (v w : C.V) (i : L) :
+    ∃ c : K, c ≠ 0 ∧
+      C.markVector x t v i = c • (C.transitionMatrix x t v w *ᵥ C.markVector x t w i) := by
+  obtain ⟨c, hc, h⟩ := C.exists_transitionMatrix_mul_transitionMatrix (x := x) ht v w
+    (C.marking.point i).1
+  refine ⟨c⁻¹, inv_ne_zero hc, ?_⟩
+  rw [markVector_def, markVector_def, Matrix.mulVec_mulVec, h, Matrix.smul_mulVec,
+    smul_smul, inv_mul_cancel₀ hc, one_smul]
+
+end Field
+
+/-! ### Polynomial dependence on the parameters -/
+
+section Polynomial
+
+variable [Finite L]
+
+open MvPolynomial
+
+/-- The positions of the moved special points as polynomials in the parameters: the special
+point `p` at `stratumCoord C p` plus the variable of `p`. The variables `Sum.inl p` are the
+parameters along the stratum, the variables `Sum.inr f` the gluing parameters. -/
+def stratumCoordPoly (p : C.Flag × Bool ⊕ L) : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
+  MvPolynomial.C (C.stratumCoord p) + X (.inl p)
+
+/-- The definition of the polynomial positions. -/
+theorem stratumCoordPoly_def (p : C.Flag × Bool ⊕ L) :
+    C.stratumCoordPoly p = MvPolynomial.C (C.stratumCoord p) + X (.inl p) :=
+  (rfl)
+
+/-- Evaluated at `(s, t)`, the polynomial position of the special point `p` is
+`stratumCoord C p + s p`. -/
+@[simp]
+theorem eval_stratumCoordPoly (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
+    (p : C.Flag × Bool ⊕ L) :
+    eval (Sum.elim s t) (C.stratumCoordPoly p) = C.stratumCoord p + s p := by
+  simp [stratumCoordPoly_def]
+
+/-- **The plumbing matrices are polynomial in the parameters**: for the positions
+`stratumCoord C p + s p`, the plumbing matrix at `(s, t)` is the evaluation at `(s, t)` of the
+plumbing matrix over the polynomial ring whose variables are the parameters, for every `t`,
+`t f = 0` included. -/
+theorem plumbingMatrix_eq_map_eval (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
+    (e : (serreGraph C.data).E) :
+    C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t e =
+      (eval (Sum.elim s t)).mapMatrix
+        (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)) e) := by
+  rw [map_plumbingMatrix]
+  congr 1 <;> ext <;> simp
+
+/-- **The transition matrices are polynomial in the parameters**, as the plumbing matrices are
+(`TreeCurve.plumbingMatrix_eq_map_eval`). -/
+theorem transitionMatrix_eq_map_eval (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (v w : C.V) :
+    C.transitionMatrix (fun p ↦ C.stratumCoord p + s p) t v w =
+      (eval (Sum.elim s t)).mapMatrix
+        (C.transitionMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)) v w) := by
+  rw [map_transitionMatrix]
+  congr 1 <;> ext <;> simp
+
+/-- **The vectors of the marks are polynomial in the parameters**, as the plumbing matrices are
+(`TreeCurve.plumbingMatrix_eq_map_eval`). -/
+theorem markVector_eq_eval_comp (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (v : C.V) (i : L) :
+    C.markVector (fun p ↦ C.stratumCoord p + s p) t v i =
+      eval (Sum.elim s t) ∘ C.markVector C.stratumCoordPoly (fun f ↦ X (.inr f)) v i := by
+  rw [map_markVector]
+  congr 1 <;> ext <;> simp
+
+end Polynomial
 
 end TreeCurve
 
