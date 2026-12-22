@@ -232,6 +232,22 @@ theorem normalizedCoords_crossRatios_of_eq {p : L ↪ OnePoint ℂ} {t : Fin 3 �
   ext i
   rw [normalizedCoords_crossRatios, h0, h1, h2, crossRatio_zero_one_infty]
 
+/-- **Restricting labels keeps the normalized coordinates.** For an embedding of labels
+`e : L' ↪ L`, the normalized coordinate of a label `x` with respect to `t`, for the vector of cross
+ratios `w` restricted to the quadruples of labels in `L'`, is that of `e x` with respect to
+`t.trans e` for `w`. -/
+theorem normalizedCoords_comp_trans (e : L' ↪ L) (w : (Fin 4 ↪ L) → OnePoint ℂ)
+    (t : Fin 3 ↪ L') (x : L') :
+    normalizedCoords (fun q ↦ w (q.trans e)) t x = normalizedCoords w (t.trans e) (e x) := by
+  by_cases hx : x ∈ range t
+  · obtain ⟨k, rfl⟩ := hx
+    rw [normalizedCoords_apply_self, ← Embedding.trans_apply, normalizedCoords_apply_self]
+  · have hex : e x ∉ range (t.trans e) := by
+      rintro ⟨k, hk⟩
+      exact hx ⟨k, e.injective hk⟩
+    rw [normalizedCoords_of_notMem _ hx, normalizedCoords_of_notMem _ hex]
+    exact congrArg w (DFunLike.ext' (by simp [Fin.Embedding.coe_snoc, Fin.comp_snoc]))
+
 variable (L) in
 /-- The space of stable genus-zero curves with marked points labelled by `L`, as a subset of the
 product of spheres indexed by the ordered quadruples of distinct labels: the closure of the set
@@ -313,6 +329,15 @@ theorem forget_apply (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (w : Moduli L) (
     (forget e h w : (Fin 4 ↪ L') → OnePoint ℂ) q = (w : (Fin 4 ↪ L) → OnePoint ℂ) (q.trans e) :=
   (rfl)
 
+/-- Forgetting the marks whose labels are not in the range of `e : L' ↪ L` keeps the normalized
+coordinates of the remaining labels: that of `x` with respect to `t` after forgetting is that of
+`e x` with respect to `t.trans e` before. -/
+@[simp]
+theorem normalizedCoords_forget (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (w : Moduli L)
+    (t : Fin 3 ↪ L') (x : L') :
+    normalizedCoords (forget e h w) t x = normalizedCoords w.val (t.trans e) (e x) :=
+  normalizedCoords_comp_trans e w.val t x
+
 @[fun_prop]
 theorem continuous_forget (e : L' ↪ L) (h : 3 ≤ Fintype.card L') : Continuous (forget e h) :=
   (continuous_pi fun q : Fin 4 ↪ L' ↦ Moduli.continuous_coe_apply (q.trans e)).subtype_mk _
@@ -390,6 +415,15 @@ theorem proj_apply (h : 3 ≤ Fintype.card L) (w : Moduli (Option L)) (q : Fin 4
     (proj h w : (Fin 4 ↪ L) → OnePoint ℂ) q =
       (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (q.trans .some) :=
   (rfl)
+
+/-- The normalized coordinates of the base point `proj h w` of a point `w` of the universal
+curve, with respect to a triple `t`, are those of `w` at the labels of `L`, with respect to the
+marks of `t`. -/
+@[simp]
+theorem normalizedCoords_proj (h : 3 ≤ Fintype.card L) (w : Moduli (Option L)) (t : Fin 3 ↪ L)
+    (x : L) :
+    normalizedCoords (proj h w) t x = normalizedCoords w.val (t.trans .some) (Option.some x) :=
+  normalizedCoords_forget _ h w t x
 
 @[fun_prop]
 theorem continuous_proj (h : 3 ≤ Fintype.card L) : Continuous (proj h) :=
