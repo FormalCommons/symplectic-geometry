@@ -1020,41 +1020,26 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
   have h₂ := productChartInteriorSlice_preimage_singleton h he (y : I'.interior C) hx
     ((h.mem_interior_iff _).1 (y : I'.interior C).property)
   -- the change of degree commutes with excision along `W'` and with the product chart
-  have key : ∀ (m : ℕ) (hm : finrank ℝ F + finrank ℝ E' = m)
-      (X : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-        ({((0 : F), (y : I'.interior C))} : Set (F × I'.interior C))
-        (finrank ℝ F + finrank ℝ E')),
-      (eqToHom (congrArg (localHomology (ModuleCat.of k k)
-          ({⟨((y : I'.interior C) : C), (h.mem_interior_iff _).1 (y : I'.interior C).property⟩} :
-            Set (I.interior T))) hm))
-        (localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ _
-          ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-            (productChartInteriorSource h he).isOpenEmbedding' ⟨((0 : F), y), hy⟩ _).inv X)) =
-      localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ m
-        ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          (productChartInteriorSource h he).isOpenEmbedding' ⟨((0 : F), y), hy⟩ m).inv
-          (eqToHom (congrArg (localHomology (ModuleCat.of k k)
-            ({((0 : F), (y : I'.interior C))} : Set (F × I'.interior C))) hm) X)) := by
-    rintro m rfl X
-    simp only [eqToHom_refl, ModuleCat.id_apply]
+  have hdeg := ConcreteCategory.congr_hom (eqToHom_naturality (fun m ↦
+    (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      (productChartInteriorSource h he).isOpenEmbedding' ⟨((0 : F), y), hy⟩ m).inv ≫
+      localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ m)
+    (he.finrank_eq_add hx).symm)
+  simp only [ConcreteCategory.comp_apply] at hdeg
   rw [← he.orientationSheafStalkEquiv_productChartInteriorSlice k h (y : I'.interior C) hx _ hy h₂,
-    ← key _ (he.finrank_eq_add hx).symm]
+    ← hdeg]
   refine congrArg _ ?_
   have hT := twistedSliceIso_stalk_apply h he k y t l
-  have hA := localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton_inv_comp
-    (ModuleCat.of k k)
-    (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he))
-    (productChartInteriorSlice h he) (x' := ⟨((0 : F), (y : I'.interior C)), hy⟩)
-    (Subtype.ext (coe_zeroSectionInteriorSlice_apply h he y))
-    (preimage_inclusion'_zeroSectionProd h he y) isClosed_singleton
-    (singleton_subset_iff.2 ⟨_, inclusion'_zeroSectionInteriorSlice h he y⟩)
-    (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
-      ((mem_singleton_iff.1 hx).trans
-        (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm)) h₂
-    (finrank ℝ F + finrank ℝ E')
-  have hA' := ConcreteCategory.congr_hom hA
-  simp only [ConcreteCategory.comp_apply] at hA'
-  exact congrArg _ (hT.trans (congrArg _ (hA' _))).symm
+  have hA := ConcreteCategory.congr_hom
+    (localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton_inv_comp (ModuleCat.of k k)
+      (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he))
+      (productChartInteriorSlice h he) (x' := ⟨((0 : F), (y : I'.interior C)), hy⟩)
+      (Subtype.ext (coe_zeroSectionInteriorSlice_apply h he y))
+      (preimage_inclusion'_zeroSectionProd h he y) isClosed_singleton
+      (singleton_subset_iff.2 ⟨_, inclusion'_zeroSectionInteriorSlice h he y⟩) h₂
+      (finrank ℝ F + finrank ℝ E'))
+  simp only [ConcreteCategory.comp_apply] at hA
+  exact congrArg _ (hT.trans (congrArg _ (hA _))).symm
 
 end Sheaves
 
