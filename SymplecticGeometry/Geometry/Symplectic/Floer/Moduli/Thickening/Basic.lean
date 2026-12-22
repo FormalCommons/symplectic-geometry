@@ -141,7 +141,7 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
 /-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, p, q)` over a
 stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ p q h`, for a finite set `A` of indices
 `α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
-`α.val.2` over the face `α.val.faceEmb` of `σ`: a pre-trajectory with domain `D`, map `u` and
+`α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory with domain `D`, map `u` and
 flow lines `ℓ i`, broken at least as `𝔰`, with, for each `α ∈ A`,
 
 * punctures `start α < stop α` at which the orbits are the last and the first end of the place of
@@ -211,25 +211,25 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
   isTransverse_cylinder (α : A) (i : Fin (domain.length + 1))
     (hi : domain.cylinders i ∈ domain.segmentSet (start α) (stop α)) :
     IsTransverse 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
-      fun z ↦ toPreTrajectory.faceMap α.val.faceEmb (domain.cylinderPoint i z)
+      fun z ↦ toPreTrajectory.faceMap α.val.fst.val.e (domain.cylinderPoint i z)
   /-- On a sphere of the segment of a datum, the map read through the face of its place is
   transverse to its divisor. -/
   isTransverse_sphere (α : A) (v : domain.V) (hv : v ∉ range domain.cylinders)
     (hvs : v ∈ domain.segmentSet (start α) (stop α)) :
     IsTransverse 𝓘(ℝ, ℂ) I α.val.2.divisor
-      fun z ↦ toPreTrajectory.faceMap α.val.faceEmb (domain.spherePoint hv z)
+      fun z ↦ toPreTrajectory.faceMap α.val.fst.val.e (domain.spherePoint hv z)
   /-- The points of the segment of a datum in the punctured domain that the map, read through
   the face of its place, sends into its divisor are exactly its extra marks. -/
   mem_divisor_iff (α : A) (z : domain.punctured)
     (hz : (z : GluedCurve domain.data) ∈ Quotient.mk (gluedRelSetoid domain.data) ''
       range (domain.segmentIncl (start α) (stop α) (start_lt_stop α))) :
-    toPreTrajectory.faceMap α.val.faceEmb z ∈ simplexIncl M _ '' α.val.2.divisor ↔
+    toPreTrajectory.faceMap α.val.fst.val.e z ∈ simplexIncl M _ '' α.val.2.divisor ↔
       ∃ k, (z : GluedCurve domain.data) = Quotient.mk (gluedRelSetoid domain.data)
         (domain.segmentIncl (start α) (stop α) (start_lt_stop α) ((marking α).point (.inr k)))
   /-- The closure of the image of the segment of a datum, read through the face of its place,
   misses its essential boundary. -/
   disjoint_closure_essBoundary (α : A) :
-    Disjoint (closure (toPreTrajectory.faceMap α.val.faceEmb ''
+    Disjoint (closure (toPreTrajectory.faceMap α.val.fst.val.e ''
         {z | (z : GluedCurve domain.data) ∈ Quotient.mk (gluedRelSetoid domain.data) ''
           range (domain.segmentIncl (start α) (stop α) (start_lt_stop α))}))
       (simplexIncl M _ '' α.val.2.essBoundary)
@@ -288,15 +288,14 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 /-! #### The marked segments -/
 
 /-- **The marked segment** of a datum `α`: the segment of `α` with the marks of `marking α`,
-its two marks and the extra marks of `α`, a tree curve with marks `Fin 2 ⊕ Fin r`. -/
-def markedSegment (α : A) : StableCurve.TreeCurve (Fin 2 ⊕ Fin α.val.2.r) :=
+its two marks and the extra marks of `α`, a tree curve with marks `Fin 2 ⊕ Fin r`. It is reducible
+so that its components and its glued curve are seen to be those of the segment. -/
+abbrev markedSegment (α : A) : StableCurve.TreeCurve (Fin 2 ⊕ Fin α.val.2.r) :=
   (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).toTreeCurve.withMarking
     (x.marking α)
 
-theorem markedSegment_def (α : A) :
-    x.markedSegment α =
-      (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).toTreeCurve.withMarking
-        (x.marking α) :=
+/-- The marks of the marked segment of a datum are the marks of its marking. -/
+theorem marking_markedSegment (α : A) : (x.markedSegment α).marking = x.marking α :=
   (rfl)
 
 /-- Forgetting the extra marks of the marking of a datum gives the marking of its segment. -/
@@ -374,21 +373,21 @@ def toThickenedTrajectory (y : Trajectory σ p q) (hy : y.toPreTrajectory.IsBrok
     ThickenedTrajectory σ p q h 𝔰 ∅ where
   toPreTrajectory := y.toPreTrajectory
   isBrokenAtLeast := hy
-  start α := absurd α.property (Finset.notMem_empty _)
-  stop α := absurd α.property (Finset.notMem_empty _)
-  start_lt_stop α := absurd α.property (Finset.notMem_empty _)
-  orbit_start α := absurd α.property (Finset.notMem_empty _)
-  orbit_stop α := absurd α.property (Finset.notMem_empty _)
-  marking α := absurd α.property (Finset.notMem_empty _)
-  marking_point_inl α := absurd α.property (Finset.notMem_empty _)
-  isTransverse_cylinder α := absurd α.property (Finset.notMem_empty _)
-  isTransverse_sphere α := absurd α.property (Finset.notMem_empty _)
-  mem_divisor_iff α := absurd α.property (Finset.notMem_empty _)
-  disjoint_closure_essBoundary α := absurd α.property (Finset.notMem_empty _)
-  e α := absurd α.property (Finset.notMem_empty _)
-  b α := absurd α.property (Finset.notMem_empty _)
-  φ α := absurd α.property (Finset.notMem_empty _)
-  perm_φ_eq_one α := absurd α.property (Finset.notMem_empty _)
+  start := isEmptyElim
+  stop := isEmptyElim
+  start_lt_stop := isEmptyElim
+  orbit_start := isEmptyElim
+  orbit_stop := isEmptyElim
+  marking := isEmptyElim
+  marking_point_inl := isEmptyElim
+  isTransverse_cylinder := isEmptyElim
+  isTransverse_sphere := isEmptyElim
+  mem_divisor_iff := isEmptyElim
+  disjoint_closure_essBoundary := isEmptyElim
+  e := isEmptyElim
+  b := isEmptyElim
+  φ := isEmptyElim
+  perm_φ_eq_one := isEmptyElim
   floerOperator_add_cylinder i z := by
     simpa using y.floerOperator_cylinder i z
   cauchyRiemannSection_add_sphere v hv z := by
@@ -423,17 +422,10 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 other data are indexed by the empty set. -/
 theorem ext_of_eq_empty {x y : ThickenedTrajectory σ p q h 𝔰 ∅}
     (hxy : x.toPreTrajectory = y.toPreTrajectory) : x = y := by
-  revert hxy
-  obtain ⟨P, _, s, t, _, _, _, m, _, _, _, _, _, e, b, φ, _, _, _⟩ := x
-  obtain ⟨P', _, s', t', _, _, _, m', _, _, _, _, _, e', b', φ', _, _, _⟩ := y
-  rintro rfl
-  obtain rfl : s = s' := funext fun α ↦ absurd α.property (Finset.notMem_empty _)
-  obtain rfl : t = t' := funext fun α ↦ absurd α.property (Finset.notMem_empty _)
-  obtain rfl : m = m' := funext fun α ↦ absurd α.property (Finset.notMem_empty _)
-  obtain rfl : e = e' := funext fun α ↦ absurd α.property (Finset.notMem_empty _)
-  obtain rfl : b = b' := funext fun α ↦ absurd α.property (Finset.notMem_empty _)
-  obtain rfl : φ = φ' := funext fun α ↦ absurd α.property (Finset.notMem_empty _)
-  rfl
+  cases x; cases y; cases hxy
+  congr <;> first
+    | (funext α; exact isEmptyElim α)
+    | (apply Function.hfunext rfl; intro α; exact isEmptyElim α)
 
 /-- **For no data, the thickened trajectories are the Floer trajectories broken at least as
 `𝔰`**: a thickened trajectory has its pre-trajectory, which solves the unperturbed equations,
