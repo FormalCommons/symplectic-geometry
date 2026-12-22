@@ -182,6 +182,24 @@ theorem vertexH_def (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     σ.vertexH i = σ.H (simplexVertexPt n i) :=
   (rfl)
 
+/-- Along a filter on which a map to the simplex tends to the vertex `i`, the almost complex
+structure of a family at the image is eventually that of the vertex. -/
+theorem eventually_J_eq_vertexJ_of_tendsto (σ : JHSimplex ω n) {α : Type*} {l : Filter α}
+    {f : α → orderPolytope (Fin n)} {i : Fin (n + 1)}
+    (h : Filter.Tendsto f l (𝓝 (simplexVertexPt n i))) :
+    ∀ᶠ a in l, σ.J (f a) = σ.vertexJ i := by
+  rw [vertexJ_def]
+  exact h.eventually (σ.eventually_J_eq i)
+
+/-- Along a filter on which a map to the simplex tends to the vertex `i`, the Hamiltonian of a
+family at the image is eventually that of the vertex. -/
+theorem eventually_H_eq_vertexH_of_tendsto (σ : JHSimplex ω n) {α : Type*} {l : Filter α}
+    {f : α → orderPolytope (Fin n)} {i : Fin (n + 1)}
+    (h : Filter.Tendsto f l (𝓝 (simplexVertexPt n i))) :
+    ∀ᶠ a in l, σ.H (f a) = σ.vertexH i := by
+  rw [vertexH_def]
+  exact h.eventually (σ.eventually_H_eq i)
+
 theorem compatible_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     ω.Compatible (σ.vertexJ i) :=
   σ.compatible i

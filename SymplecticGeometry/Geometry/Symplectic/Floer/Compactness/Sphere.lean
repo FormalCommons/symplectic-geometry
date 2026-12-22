@@ -12,11 +12,11 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
 import TauCeti.Analysis.Normed.Field.Inversion
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Pullback
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Regularity
 import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic.OnePoint
@@ -84,9 +84,8 @@ the reading of `w` there is the reading in the affine chart of `w` after that tr
 which has the same energy (`TauCeti.SmoothTwoForm.energy_comp_smul`). The same argument serves for
 the reading after any Möbius transformation `g • ·`, so each fact for the chart at `∞` is the case
 of one for `g • ·` (the lemmas `…_of_forall_smul_eq`). Two maps of the plane that agree on an open
-set have there the same density (`TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`), so a map
-that agrees with such a reading on an open set has there an integrable density too
-(`TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`).
+set have there the same density (`TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`, in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Equation`).
 
 The two readings are related by the inversion `ζ ↦ ζ⁻¹` of the plane, in real coordinates. The
 energy density with zero data is the area density, which changes by the Jacobian of a change of
@@ -384,23 +383,6 @@ theorem integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq
   -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
   integrable_floerEnergyDensity_zero_of_forall_smul_eq hw _
     fun z ↦ by rw [← invChart_symm_eq_smul, hwv]
-
-omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- If two maps `u`, `v` of the plane agree on an open set `O`, their Floer energy densities agree
-on `O`, for the same Hamiltonians, since there they only depend on the germs of the maps. -/
-theorem eqOn_floerEnergyDensity_of_eqOn {Ks Kt : ℝ × ℝ → M → ℝ} {u v : ℝ × ℝ → M}
-    {O : Set (ℝ × ℝ)} (hO : IsOpen O) (huv : Set.EqOn u v O) :
-    Set.EqOn (ω.floerEnergyDensity Ks Kt u) (ω.floerEnergyDensity Ks Kt v) O := fun _ hy ↦
-  floerEnergyDensity_congr_of_eventuallyEq ω Ks Kt (Filter.eventually_of_mem (hO.mem_nhds hy) huv)
-
-omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- If two maps `u`, `v` of the plane agree on an open set `O` and the Floer energy density of `u`
-is integrable on `O`, so is that of `v`, for the same Hamiltonians: the two densities agree on
-`O`, since there they only depend on the germs of the maps. -/
-theorem integrableOn_floerEnergyDensity_of_eqOn {Ks Kt : ℝ × ℝ → M → ℝ} {u v : ℝ × ℝ → M}
-    {O : Set (ℝ × ℝ)} (hO : IsOpen O) (hu : IntegrableOn (ω.floerEnergyDensity Ks Kt u) O)
-    (huv : Set.EqOn u v O) : IntegrableOn (ω.floerEnergyDensity Ks Kt v) O :=
-  hu.congr_fun (eqOn_floerEnergyDensity_of_eqOn hO huv) hO.measurableSet
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere bounds that of its plane chart.** Let `ω` tame

@@ -14,6 +14,7 @@ import TauCeti.Analysis.Complex.CauchyRiemann.Weak.Bootstrap
 import TauCeti.Analysis.Complex.CauchyRiemann.Weak.Compactness.Uniform
 import TauCeti.Analysis.Hofer
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Topology.UniformSpace.UniformConvergence.Bounded
 import TauCeti.Topology.Order.Compact
 import SymplecticGeometry.Analysis.Calculus.ContDiff.TendstoAt
 
@@ -26,6 +27,10 @@ Let `u n : ℂ → V` be weak solutions on `Ω`, for an exponent `p > 2`, of the
 `C¹` on compact sets, and square to `-1` along the maps. If the `u n` converge locally uniformly
 on `Ω`, then their derivatives are bounded on every compact subset of `Ω`, uniformly in `n`
 (`TauCeti.exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`).
+These bounds feed Tau Ceti's
+`TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`,
+and the whole sequence converges in `C¹`, locally uniformly on `Ω`
+(`TauCeti.tendstoLocallyUniformlyOn_fderiv_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`).
 
 The hypothesis `J n (z, u n z)² = -1` cannot be dropped: for `J = 0` the maps
 `u n (s + i t) = sin (n² t) / n` solve the equation and tend to `0` uniformly, while their
@@ -237,6 +242,51 @@ theorem exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniforml
     (fun n _ _ ↦ (((hu1 n).continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).mono hKΩ).norm)
     (hev.imp fun _ h ↦ h.mono fun _ hn _ _ ↦ hn)
   exact ⟨C, fun n z hz ↦ hC n () (mem_univ _) z hz⟩
+
+/-- **Convergence in `C¹` from locally uniform convergence.** Let `V` be a finite-dimensional
+real normed space and `p > 2`, and let `u n` be weak solutions on an open `Ω ⊆ ℂ` of the
+homogeneous Cauchy–Riemann equation `∂ₛu + J n (z, u) ∂ₜu = 0`, for structures `J n` of class
+`C¹` jointly in `(z, x)` that converge in `C¹`, locally uniformly, to some `J₀` and satisfy
+`J n (z, u n z)² = -1` for almost every `z ∈ Ω`. If the `u n` converge locally uniformly on `Ω`
+to `v`, then every `u n` and `v` are `C¹` on `Ω`, and the derivatives of the `u n` converge
+locally uniformly on `Ω` to that of `v`. -/
+theorem tendstoLocallyUniformlyOn_fderiv_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn
+    {p : ℝ≥0∞} (hp : 2 < p) {J : ℕ → ℂ → V → V →L[ℝ] V} {J₀ : ℂ → V → V →L[ℝ] V}
+    {u : ℕ → ℂ → V} {v : ℂ → V}
+    (hJ : ∀ n, ContDiff ℝ 1 (fun x : ℂ × V ↦ J n x.1 x.2))
+    (hJt : ∀ i ≤ 1, TendstoLocallyUniformly
+      (fun n ↦ iteratedFDeriv ℝ i (fun x : ℂ × V ↦ J n x.1 x.2))
+      (iteratedFDeriv ℝ i (fun x : ℂ × V ↦ J₀ x.1 x.2)) atTop)
+    (hJ2 : ∀ n, ∀ᵐ z ∂volume.restrict Ω, J n z (u n z) * J n z (u n z) = -1)
+    (hu : ∀ n, IsWeakCauchyRiemannOn p Ω (J n) 0 (u n))
+    (hv : TendstoLocallyUniformlyOn u v atTop Ω) :
+    (∀ n, ContDiffOn ℝ 1 (u n) Ω) ∧ ContDiffOn ℝ 1 v Ω ∧
+      TendstoLocallyUniformlyOn (fun n ↦ fderiv ℝ (u n)) (fderiv ℝ v) atTop Ω := by
+  have hu1 (n : ℕ) : ContDiffOn ℝ 1 (u n) Ω :=
+    contDiffOn_of_isWeakCauchyRiemannOn hp isOpen_univ (hJ n).contDiffOn
+      (by simpa using contDiffOn_const) (fun _ _ ↦ mem_univ _) (hJ2 n) (hu n)
+  -- On a compact `Q ⊆ Ω` the `u n` are uniformly bounded, so they map `Q` into one closed ball.
+  have hK (Q : Set ℂ) (hQΩ : Q ⊆ Ω) (hQ : IsCompact Q) :
+      ∃ K : Set V, IsCompact K ∧ ∀ n, MapsTo (u n) Q K := by
+    have hvQ : TendstoUniformlyOn u v atTop Q :=
+      (tendstoLocallyUniformlyOn_iff_forall_isCompact Ω.isOpen).1 hv Q hQΩ hQ
+    obtain ⟨C, hC⟩ :=
+      hvQ.exists_forall_norm_le_of_isCompact hQ fun n ↦ (hu1 n).continuousOn.mono hQΩ
+    exact ⟨Metric.closedBall 0 C, isCompact_closedBall 0 C,
+      fun n z hz ↦ mem_closedBall_zero_iff.2 (hC n z hz)⟩
+  -- Tau Ceti's convergence theorem runs at a finite exponent, here `min p 3 > 2`.
+  have h :=
+    forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn
+      (p := min p 3) (ℓ := 1) (η := 0) (η₀ := 0) (J₀ := J₀) (lt_min hp (by norm_num))
+      ((min_le_right _ _).trans_lt (by norm_num)).ne le_rfl (by exact_mod_cast hJ)
+      (by simpa using contDiff_const) (fun i hi ↦ hJt i (by exact_mod_cast hi))
+      (fun _ _ ↦ tendstoLocallyUniformly_const _) hJ2
+      (fun n ↦ (hu n).mono_exponent (min_le_left _ _)) hK
+      (exists_forall_hasWeakFDerivOn_eLpNorm_le_of_norm_fderiv_le hu1
+        (exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn hp hJ hJt
+          hJ2 hu hv)) hv
+  exact ⟨hu1, by exact_mod_cast h.2.1,
+    tendstoLocallyUniformlyOn_iteratedFDeriv_one_iff.1 (h.2.2.2 1 le_rfl)⟩
 
 end TauCeti
 
