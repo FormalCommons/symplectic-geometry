@@ -107,13 +107,13 @@ theorem injective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z').toLinearMap =
         ((mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ (L z')).toLinearMap ∘ₗ
           (c.family.verticalSpace (L z')).subtype) ∘ₗ c.verticalDeriv b z' := by
-    rw [mfderiv_comp z' (hψd _ hz'.2) (c.normalizationLift_spec b hz'.1).2.1]
+    rw [mfderiv_comp z' (hψd _ hz'.2) (c.mdifferentiableAt_normalizationLift b hz'.1)]
     ext v
     simp [L, c.coe_verticalDeriv_apply b hz'.1]
   have hhol : ∀ z' ∈ W, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ L) z' := by
     intro z' hz'
     have hr : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z' :=
-      (hψd _ hz'.2).comp z' (c.normalizationLift_spec b hz'.1).2.1
+      (hψd _ hz'.2).comp z' (c.mdifferentiableAt_normalizationLift b hz'.1)
     have hl : TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
         (DistribSMul.toLinearMap ℝ ℂ Complex.I)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z').toLinearMap := by
@@ -126,7 +126,7 @@ theorem injective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
     intro z₁ hz₁ z₂ hz₂ h
     have hL := hψi ⟨hz₁.2, hb hz₁⟩ ⟨hz₂.2, hb hz₂⟩ h
     refine c.eq_of_fibreHomeomorph_mk_eq hz₁.1 ?_
-    rw [← (c.normalizationLift_spec b hz₁.1).1, ← (c.normalizationLift_spec b hz₂.1).1]
+    rw [← c.incl_normalizationLift b hz₁.1, ← c.incl_normalizationLift b hz₂.1]
     exact congrArg c.family.incl hL
   -- An injective holomorphic function has multiplicity one, so its real differential is nonzero.
   have hev : ∀ᶠ z' in 𝓝 z, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ L) z' := eventually_of_mem hW hhol
@@ -175,7 +175,7 @@ theorem mdifferentiableAt_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c
     (hzσ : c.normalizationLift b z ∈ σ.target) :
     MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z :=
   mdifferentiableAt_snd.comp z ((σ.symm.mdifferentiableAt (by simp) hzσ).comp z
-    (c.normalizationLift_spec b hz).2.1)
+    (c.mdifferentiableAt_normalizationLift b hz))
 
 /-- **The differential of the lift read in a fibre chart**: off the flag points, where the lift
 lies in the target of `σ`, the differential of the fibre coordinate
@@ -190,7 +190,7 @@ theorem mfderiv_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).
             (c.normalizationLift b z)).toLinearMap ∘ₗ
         (c.family.verticalSpace (c.normalizationLift b z)).subtype) ∘ₗ c.verticalDeriv b z := by
   have hσd := σ.symm.mdifferentiableAt (by simp) hzσ
-  have hL := (c.normalizationLift_spec b hz).2.1
+  have hL := c.mdifferentiableAt_normalizationLift b hz
   rw [show (fun z ↦ (σ.symm (c.normalizationLift b z)).2) =
       Prod.snd ∘ σ.symm ∘ c.normalizationLift b from rfl,
     mfderiv_comp z mdifferentiableAt_snd (hσd.comp z hL), mfderiv_comp z hσd hL, mfderiv_snd]
