@@ -10,7 +10,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
-import TauCeti.Topology.Constructions.Pi
 
 /-!
 # The cross-ratio chart determines the normalized coordinates on the components
@@ -122,18 +121,6 @@ private theorem isChartFun_apply_coordQuad (x : (C.chartLabels hC).CoordIndex) :
   rw [crossRatioChart_coordIndexEquiv]
   exact (OnePoint.coe_affineChart_of_ne_infty ((mem_crossRatioChartSource_iff hC).1 hw x)).symm
 
-/-- Near the class of `C`, the normalized coordinates of three labels with respect to a triple
-stay distinct where they are distinct at `C`. -/
-private theorem eventually_injective_normalizedCoords {t s : Fin 3 ↪ L}
-    (h : Injective fun k ↦ normalizedCoords C.crossRatios t (s k)) :
-    ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC),
-      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
-  rw [← coe_toModuli C hC] at h
-  have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-      normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
-    fun_prop
-  exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
-
 /-- **Change of the normalizing triple, as functions of the chart.** If the marks of two
 triples `t` and `s` project onto a component `v` at pairwise distinct points, the coordinates
 of `s` with respect to `t` are functions of the chart, and so is the coordinate of `i` with
@@ -143,8 +130,7 @@ private theorem isChartFun_normalizedCoords_of_isChartFun {v : C.V} {t s : Fin 3
     (hst : ∀ k, IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k))
     {i : L} (hi : IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i) :
     IsChartFun hC fun w ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) s i := by
-  have hinj := eventually_injective_normalizedCoords hC
-    ((injective_pointToward_iff_injective_normalizedCoords ht _).1 hs)
+  have hinj := eventually_injective_normalizedCoords hC ht hs
   refine (IsChartFun.crossRatio hC (hst 0) (hst 1) (hst 2) hi).congr hC ?_
   filter_upwards [hinj] with w hw
   exact (normalizedCoords_eq_crossRatio_normalizedCoords w.property hw i).symm
@@ -158,11 +144,8 @@ private theorem isChartFun_normalizedCoords_triple_of_rep {v : C.V} {j : L}
     IsChartFun hC fun w ↦
       normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).triple v) j := by
   set l := C.chartLabels hC
-  have h := C.pointToward_mem_specialPoints v j
-  rw [Marking.specialPoints_eq_image] at h
-  obtain ⟨p, hpv, hpx⟩ := h
-  beta_reduce at hpx
-  rw [mem_ofPred_eq] at hpv
+  obtain ⟨p, hpv, hpx⟩ :=
+    C.marking.mem_specialPoints_iff_exists_specialPoint.1 (C.pointToward_mem_specialPoints v j)
   subst hpv
   by_cases hT : l.IsTriplePoint p
   · obtain ⟨k, hk⟩ := (l.isTriplePoint_def p).1 hT
@@ -347,11 +330,8 @@ private theorem isChartFun_normalizedCoords_triple (v : C.V) (j : L) :
       · exact ⟨d, by simp [hdv, hjv], by simpa [← hc] using hcdu.symm⟩
       · exact ⟨c, by simp [hcv, hjv], by simpa using hc⟩
   -- The point that the mark of `j` projects to on `v` is named by a branch.
-  have h := C.pointToward_mem_specialPoints v j
-  rw [Marking.specialPoints_eq_image] at h
-  obtain ⟨p, hpv, hpx⟩ := h
-  beta_reduce at hpx
-  rw [mem_ofPred_eq] at hpv
+  obtain ⟨p, hpv, hpx⟩ :=
+    C.marking.mem_specialPoints_iff_exists_specialPoint.1 (C.pointToward_mem_specialPoints v j)
   rcases p with ⟨f, _ | _⟩ | i
   · -- The first end of the node `f`.
     simp only [Marking.specialPoint_inl, flagPoint_false, fstPoint_def] at hpv hpx

@@ -468,6 +468,22 @@ noncomputable def chartLabels [Fintype L] (hC : C.IsStable) : C.ChartLabels :=
 
 /-! ### Points near a stable tree -/
 
+/-- **Distinct normalized coordinates stay distinct near a stable tree.** If the marks of two
+triples `t` and `s` project onto a component `v` of a stable tree `C` at pairwise distinct
+points, then near `C.toModuli hC` the normalized coordinates of `s` with respect to `t` are
+pairwise distinct. -/
+theorem eventually_injective_normalizedCoords [Fintype L] (hC : C.IsStable) {v : C.V}
+    {t s : Fin 3 ↪ L} (ht : Injective fun k ↦ C.pointToward v (t k))
+    (hs : Injective fun k ↦ C.pointToward v (s k)) :
+    ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC),
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
+  have h := (injective_pointToward_iff_injective_normalizedCoords ht s).1 hs
+  rw [← coe_toModuli C hC] at h
+  have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
+      normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (s k) := by
+    fun_prop
+  exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
+
 /-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
 the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
 marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
@@ -481,15 +497,9 @@ theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq [Fintype L] (hC : C.IsS
   -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
   -- component that it sees, at `C` and hence nearby.
   have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
-      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
-    refine eventually_all.2 fun q ↦ ?_
-    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) :=
+    eventually_all.2 fun q ↦ eventually_injective_normalizedCoords hC (ht _)
       (injective_pointToward_median q)
-    rw [← coe_toModuli C hC] at h
-    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
-      fun_prop
-    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
   exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
     (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
 
@@ -522,9 +532,9 @@ noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :
       (p.property.choose_spec.symm.trans ((congrArg (fun x : C.V × Fin 3 ↦
         C.pointToward x.1 (l.triple x.1 x.2)) h).trans q.property.choose_spec))),
       fun ⟨v, k⟩ ↦ ?_⟩
-    have h := C.pointToward_mem_specialPoints v (l.triple v k)
-    rw [Marking.specialPoints_eq_image] at h
-    obtain ⟨p, rfl, hp⟩ := h
+    obtain ⟨p, rfl, hp⟩ :=
+      C.marking.mem_specialPoints_iff_exists_specialPoint.1
+        (C.pointToward_mem_specialPoints v (l.triple v k))
     have hp' : l.IsTriplePoint p := ⟨k, hp.symm⟩
     exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _ (hp'.choose_spec.trans hp))⟩
 
