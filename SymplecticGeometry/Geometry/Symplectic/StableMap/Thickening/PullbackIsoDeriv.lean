@@ -1,0 +1,377 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
+
+/-!
+# The derivative in the marks of the pullback along an unfolding
+
+Let `c` be a chart of stable curves, `η` a relative form of its family and `w` an unfolding of
+`c` at `b`. This file studies the differential, at the present position of the auxiliary marks,
+of the map sending a position `y ∈ w.U` of the marks to the pullback
+`c.pullback η (w.iso y) (fun _ ↦ q) z` (`SymplecticGeometry.CurveChart.pullback`), for a point
+`z` of the normalization of the curve over `b` and the constant map with value `q : M`. The mark
+term of the regular locus of the thickened spaces of stable maps ([Pardon2016], Definition 9.2.5)
+applies it to the perturbation of a thickening datum.
+
+* `SymplecticGeometry.CurveChart.pullbackIsoDeriv c η w z q`: that differential, an `mfderiv`,
+  so it is defined for every relative form.
+* Vanishing. It vanishes when the pullback vanishes for the positions of the marks near the
+  present one (`CurveChart.pullbackIsoDeriv_eq_zero_of_eventually`), hence at the flag points
+  (`CurveChart.pullbackIsoDeriv_eq_zero_of_mem`), near a flag point when `η` vanishes near the
+  nodes (`CurveChart.eventually_pullbackIsoDeriv_eq_zero_of_mem`), where `η` vanishes near the
+  image of `z` (`CurveChart.pullbackIsoDeriv_eq_zero`), and near a set where `η` vanishes nearby
+  (`CurveChart.eventually_pullbackIsoDeriv_eq_zero`). These follow from the vanishing of the
+  pullback itself, jointly in the marks and the point
+  (`CurveChart.eventually_pullback_iso_eq_zero_of_eventually`).
+* Linearity. For a smooth relative form the pullback is smooth in the marks
+  (`CurveChart.contMDiff_pullback_iso`), so the derivative is linear on the smooth relative forms:
+  `CurveChart.pullbackIsoDerivₗ`, with `CurveChart.pullbackIsoDeriv_add`, `_smul` and `_sum` for
+  smooth forms, and `CurveChart.pullbackIsoDeriv_zero`.
+* Smoothness, for a smooth relative form that vanishes near the nodes. Read on the source in the
+  trivialization at a fixed point `z₀` and on the target in a trivialization of `TM`, the
+  derivative is smooth jointly in `z` and `q`
+  (`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`), by Tau Ceti's
+  `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at a fixed point
+  of a jointly smooth family, applied to the joint smoothness of the pullback with `(z, q)` as the
+  parameter (`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`); near a flag
+  point it vanishes. At a fixed point it is smooth in `q`
+  (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`), and the same holds for
+  its complex-antilinear part in each direction of the marks
+  (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`,
+  `CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv_comp`),
+  since the change of source coordinates commutes with taking that part.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1, 9.2.3 and 9.2.5.
+-/
+
+public noncomputable section
+
+open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
+
+namespace SymplecticGeometry
+
+open TauCeti TauCeti.NodalGluing
+
+variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {g n r : ℕ}
+
+namespace CurveChart
+
+variable (c : CurveChart g n r) (η : c.family.RelativeForms I M) {b : c.B} (w : c.Unfolding b)
+
+/-! ### The derivative and its vanishing -/
+
+/-- **The derivative of the pullback along an unfolding in the marks.** For a point `z` of the
+normalization of the curve over `b` and `q : M`, the differential, at the present position of the
+auxiliary marks, of the map that sends a position `y ∈ w.U` of the marks to the pullback of `η`
+at `z` along `w.iso y`, for the constant map with value `q`. Its value on a vector `v` of the
+space of tuples is a real linear map from the tangent space at `z` to `T_q M`. -/
+def pullbackIsoDeriv (z : Σ i, (c.fibre b).X i) (q : M) : (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F :=
+  mfderiv (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F)
+    (fun y : w.U ↦ LinearMap.toContinuousLinearMap
+      (c.pullback η (w.iso y) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q))
+    ⟨_, w.center_mem⟩
+
+omit [IsManifold I ∞ M] in
+theorem pullbackIsoDeriv_def (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDeriv η w z q =
+      mfderiv (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+        𝓘(ℝ, ℂ →L[ℝ] F)
+        (fun y : w.U ↦ LinearMap.toContinuousLinearMap
+          (c.pullback η (w.iso y) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q))
+        ⟨_, w.center_mem⟩ :=
+  (rfl)
+
+variable {c η w}
+
+omit [IsManifold I ∞ M] in
+/-- The derivative of the pullback along an unfolding vanishes when the pullback vanishes for the
+positions of the marks near their present position. -/
+theorem pullbackIsoDeriv_eq_zero_of_eventually {z : Σ i, (c.fibre b).X i} {q : M}
+    (h : ∀ᶠ y in 𝓝 (⟨_, w.center_mem⟩ : w.U),
+      c.pullback η (w.iso y) (fun _ ↦ q) z = 0) :
+    c.pullbackIsoDeriv η w z q = 0 := by
+  have h' : (fun y : w.U ↦ (LinearMap.toContinuousLinearMap
+      (c.pullback η (w.iso y) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q) : ℂ →L[ℝ] F))
+        =ᶠ[𝓝 (⟨_, w.center_mem⟩ : w.U)] fun _ ↦ 0 := by
+    filter_upwards [h] with y hy
+    ext v
+    exact LinearMap.congr_fun hy v
+  rw [pullbackIsoDeriv_def, h'.mfderiv_eq, mfderiv_const, ContinuousLinearMap.comp_zero]
+  -- `mfderiv_const` gives the zero map into the tangent space of `ℂ →L[ℝ] F` at `0`.
+  rfl
+
+variable (η w) in
+omit [IsManifold I ∞ M] in
+/-- The derivative of the pullback along an unfolding vanishes at the flag points, where the
+pullback vanishes for every position of the marks. -/
+theorem pullbackIsoDeriv_eq_zero_of_mem {z : Σ i, (c.fibre b).X i}
+    (hz : z ∈ flagPointSet (c.fibre b).data) (q : M) : c.pullbackIsoDeriv η w z q = 0 :=
+  pullbackIsoDeriv_eq_zero_of_eventually <| .of_forall fun y ↦
+    c.pullback_eq_zero_of_mem η (w.iso y) _ ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).mpr hz)
+
+variable (w) in
+omit [IsManifold I ∞ M] in
+/-- **The derivative of the pullback along an unfolding vanishes near a flag point** when the
+form vanishes near the nodes: for every `z` near a flag point `z₀`, and every `q`, it is zero. -/
+theorem eventually_pullbackIsoDeriv_eq_zero_of_mem
+    (hη : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
+    {z₀ : Σ i, (c.fibre b).X i} (hz₀ : z₀ ∈ flagPointSet (c.fibre b).data) :
+    ∀ᶠ z in 𝓝 z₀, ∀ q : M, c.pullbackIsoDeriv η w z q = 0 := by
+  have h := eventually_pullback_iso_eq_zero_of_mem_flagPointSet (w := w) hη ⟨_, w.center_mem⟩ hz₀
+  rw [nhds_prod_eq] at h
+  obtain ⟨P, hc, Q, hV, hcV⟩ := Filter.eventually_prod_iff.mp h
+  filter_upwards [hV] with z hz q
+  exact pullbackIsoDeriv_eq_zero_of_eventually (hc.mono fun y hy ↦ hcV hy hz _)
+
+omit [IsManifold I ∞ M] in
+/-- **The derivative of the pullback along an unfolding vanishes where the form vanishes near the
+point.** If `η` vanishes at every point of the smooth locus whose image in the total space is near
+the image of `z`, then the derivative at `z` is zero, for every `q`. -/
+theorem pullbackIsoDeriv_eq_zero {z : Σ i, (c.fibre b).X i}
+    (h : ∀ᶠ x in 𝓝 (c.fibreHomeomorph b (Quotient.mk _ z) : c.X), ∀ p : c.Y × M,
+      c.family.incl p.1 = x → η p = 0)
+    (q : M) : c.pullbackIsoDeriv η w z q = 0 := by
+  refine pullbackIsoDeriv_eq_zero_of_eventually ?_
+  rw [← w.fibreHomeomorph_iso_center z] at h
+  exact ((Continuous.prodMk_left z).continuousAt.eventually
+    (eventually_pullback_iso_eq_zero_of_eventually h)).mono fun _ hy ↦ hy q
+
+omit [IsManifold I ∞ M] in
+/-- **The derivative of the pullback along an unfolding vanishes near a set where the form
+vanishes nearby**: if `η` vanishes near a set `S` of the total space of the chart, then on a
+neighbourhood of `S` the derivative vanishes at every point `z` of the normalization of the curve
+over `b` whose image lies there, for every `q`. For a perturbation form, `S` is the set of nodes
+and marks (`CurveChart.perturbationForms_le_relativeFormsVanishingNear`). -/
+theorem eventually_pullbackIsoDeriv_eq_zero {S : Set c.X}
+    (hη : η ∈ c.family.relativeFormsVanishingNear I M S) :
+    ∀ᶠ x in 𝓝ˢ S, ∀ z : Σ i, (c.fibre b).X i,
+      (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) = x →
+        ∀ q, c.pullbackIsoDeriv η w z q = 0 := by
+  filter_upwards [(NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp hη).eventually_nhdsSet]
+    with x hx z hz
+  exact pullbackIsoDeriv_eq_zero (hz ▸ hx)
+
+/-! ### Linearity on the smooth relative forms -/
+
+variable (c I w) in
+/-- The derivative in the marks of the pullback along an unfolding, at `z` and for the constant
+map with value `q`, as a real linear map on the smooth relative forms:
+`η ↦ c.pullbackIsoDeriv η w z q`. -/
+def pullbackIsoDerivₗ (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.family.smoothRelativeForms I M →ₗ[ℝ] (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F where
+  toFun η := c.pullbackIsoDeriv η.val w z q
+  map_add' η η' := by
+    refine ((((c.contMDiff_pullback_iso η.property w z q).mdifferentiableAt
+      (by simp)).hasMFDerivAt.add
+      ((c.contMDiff_pullback_iso η'.property w z q).mdifferentiableAt (by simp)).hasMFDerivAt)
+        |>.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)).mfderiv
+    ext v
+    rw [Submodule.coe_add]
+    exact LinearMap.congr_fun (c.pullback_add _ _ (w.iso y) (fun _ ↦ q) z) v
+  map_smul' t η := by
+    refine ((((c.contMDiff_pullback_iso η.property w z q).mdifferentiableAt
+      (by simp)).hasMFDerivAt.const_smul t).congr_of_eventuallyEq
+        (.of_forall fun y ↦ ?_)).mfderiv
+    ext v
+    rw [Submodule.coe_smul]
+    exact LinearMap.congr_fun (c.pullback_smul t _ (w.iso y) (fun _ ↦ q) z) v
+
+/-- The bundled derivative at a smooth relative form `η` is the derivative of the pullback of
+`η`. -/
+@[simp]
+theorem pullbackIsoDerivₗ_apply (η : c.family.smoothRelativeForms I M)
+    (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDerivₗ I w z q η = c.pullbackIsoDeriv η.val w z q :=
+  (rfl)
+
+variable (c w) in
+/-- The derivative of the pullback of the zero form along an unfolding is zero. -/
+@[simp]
+theorem pullbackIsoDeriv_zero (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDeriv (0 : c.family.RelativeForms I M) w z q = 0 :=
+  map_zero (c.pullbackIsoDerivₗ I w z q)
+
+/-- The derivative of the pullback along an unfolding is additive on the smooth relative
+forms. -/
+theorem pullbackIsoDeriv_add (hη : η ∈ c.family.smoothRelativeForms I M)
+    {η' : c.family.RelativeForms I M} (hη' : η' ∈ c.family.smoothRelativeForms I M)
+    (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDeriv (η + η') w z q = c.pullbackIsoDeriv η w z q + c.pullbackIsoDeriv η' w z q :=
+  map_add (c.pullbackIsoDerivₗ I w z q) ⟨η, hη⟩ ⟨η', hη'⟩
+
+/-- The derivative of the pullback along an unfolding of a finite sum of smooth relative forms is
+the sum of the derivatives. -/
+theorem pullbackIsoDeriv_sum {κ : Type*} (s : Finset κ) {η : κ → c.family.RelativeForms I M}
+    (hη : ∀ k ∈ s, η k ∈ c.family.smoothRelativeForms I M) (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDeriv (∑ k ∈ s, η k) w z q = ∑ k ∈ s, c.pullbackIsoDeriv (η k) w z q := by
+  have h := map_sum (c.pullbackIsoDerivₗ I w z q)
+    (fun k : s ↦ (⟨η k, hη k k.property⟩ : c.family.smoothRelativeForms I M)) Finset.univ
+  simp only [pullbackIsoDerivₗ_apply, Submodule.coe_sum] at h
+  rw [← Finset.sum_coe_sort s, h, ← Finset.sum_coe_sort s]
+
+/-- The derivative of the pullback along an unfolding is homogeneous on the smooth relative
+forms. -/
+theorem pullbackIsoDeriv_smul (t : ℝ) (hη : η ∈ c.family.smoothRelativeForms I M)
+    (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDeriv (t • η) w z q = t • c.pullbackIsoDeriv η w z q :=
+  map_smul (c.pullbackIsoDerivₗ I w z q) t ⟨η, hη⟩
+
+/-! ### Smoothness in the point and the target point -/
+
+variable (c w) in
+/-- **The derivative of the pullback along an unfolding is smooth in the point and the target
+point.** Let `η` be a smooth relative form that vanishes near the nodes. For points `z₀` of the
+normalization of the curve over `b` and `q₀` of `M`, the derivative in the marks of the pullback
+of `η` at `z` along `w.iso y`, for the constant map with value `q`, read on the source in the
+trivialization of the tangent bundle of the normalization at `z₀` and on the target in the
+trivialization of the tangent bundle of `M` at `q₀`, is smooth in `(z, q)` at `(z₀, q₁)` for every
+`q₁` in the chart source at `q₀`.
+
+Off the flag points this follows from the joint smoothness in the marks, the point and the target
+point, `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`, by Tau Ceti's
+`TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry` with `(z, q)` as the parameter;
+near a flag point the derivative vanishes (`CurveChart.eventually_pullbackIsoDeriv_eq_zero_of_mem`).
+-/
+theorem contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp
+    (hη : η ∈ c.family.smoothRelativeForms I M)
+    (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
+    (z₀ : Σ i, (c.fibre b).X i) {q₀ q₁ : M} (hq₁ : q₁ ∈ (chartAt H q₀).source) :
+    ContMDiffAt (𝓘(ℝ, ℂ).prod I) 𝓘(ℝ, (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
+      (fun p : (Σ i, (c.fibre b).X i) × M ↦
+        ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
+            ((trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1) ∘L
+          ContinuousLinearMap.compL ℝ ℂ F F
+            ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2)) ∘L
+          c.pullbackIsoDeriv η w p.1 p.2)
+      (z₀, q₁) := by
+  set y₀ : w.U := ⟨_, w.center_mem⟩
+  by_cases hz₀ : z₀ ∈ flagPointSet (c.fibre b).data
+  · refine contMDiffAt_const (c := 0).congr_of_eventuallyEq ?_
+    filter_upwards [continuousAt_fst.preimage_mem_nhds
+      (eventually_pullbackIsoDeriv_eq_zero_of_mem w hη' hz₀)] with p hp
+    rw [hp, ContinuousLinearMap.comp_zero]
+  set T := trivializationAt F (TangentSpace I) q₀
+  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
+  -- The pullback along `w.iso y`, read through `Tz` and `T`, as a function of `(z, q)` and `y`.
+  set G : (Σ i, (c.fibre b).X i) × M → w.U → ℂ →L[ℝ] F := fun p y ↦
+    T.continuousLinearMapAt ℝ p.2 ∘L
+      LinearMap.toContinuousLinearMap
+        (c.pullback η (w.iso y) (fun _ ↦ p.2) p.1 : ℂ →ₗ[ℝ] TangentSpace I p.2) ∘L
+      Tz.symmL ℝ p.1
+  have hG : ContMDiffAt ((𝓘(ℝ, ℂ).prod I).prod (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)))
+      𝓘(ℝ, ℂ →L[ℝ] F) ∞ (Function.uncurry G) ((z₀, q₁), y₀) :=
+    (c.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp hη w hz₀ y₀ hq₁).comp
+      ((z₀, q₁), y₀) (contMDiffAt_snd.prodMk contMDiffAt_fst)
+  refine (TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
+    (by simp)).congr_of_eventuallyEq (.of_forall fun p ↦ ?_)
+  -- `G p` is the pullback followed by a fixed continuous linear map of `ℂ →L[ℝ] F`.
+  -- The `mfderiv` in `pullbackIsoDeriv` unfolds here to `mvfderiv`, its value in `ℂ →L[ℝ] F`.
+  exact (((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (Tz.symmL ℝ p.1) ∘L
+    ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ p.2)).mvfderiv_comp
+      ((c.contMDiff_pullback_iso hη w p.1 p.2).mdifferentiableAt (by simp))).symm
+
+variable (c w) in
+/-- **The derivative of the pullback along an unfolding is smooth in the target point.** Let `η`
+be a smooth relative form that vanishes near the nodes. For a point `z` of the normalization of
+the curve over `b`, the derivative in the marks of the pullback of `η` at `z` along `w.iso y`, for
+the constant map with value `q`, read in the trivialization of the tangent bundle of `M` at `q₀`,
+is smooth in `q` on the chart source at `q₀`.
+
+This is `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp` at the point
+`z`, where the source change is the identity (`TauCeti.Manifold.symmL_trivializationAt_self`). -/
+theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
+    (hη : η ∈ c.family.smoothRelativeForms I M)
+    (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
+    (z : Σ i, (c.fibre b).X i) (q₀ : M) :
+    ContMDiffOn I 𝓘(ℝ, (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
+      (fun q ↦ ContinuousLinearMap.compL ℝ ℂ F F
+        ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ q) ∘L
+          c.pullbackIsoDeriv η w z q)
+      (chartAt H q₀).source := by
+  intro q₁ hq₁
+  -- The joint statement at the point `z`, along `q ↦ (z, q)`; its source change at `z` is the
+  -- identity.
+  refine (((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp w hη hη' z hq₁).comp q₁
+      (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq
+      (.of_forall fun q ↦ ?_)).contMDiffWithinAt
+  ext v u
+  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := 𝓘(ℝ, ℂ)) z u).symm
+
+variable (c w) in
+/-- **The antilinear part of the derivative of the pullback along an unfolding is smooth in the
+target point.** Let `η` be a smooth relative form that vanishes near the nodes. For a point `z` of
+the normalization of the curve over `b` and a direction `v` of the space of tuples, the
+complex-antilinear part, for the complex structure of the component of `z` and for `J` at `q`, of
+the derivative in the marks at `v` of the pullback of `η` at `z`, for the constant map with value
+`q`, read in the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `q` on the
+chart source at `q₀`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv
+    (J : SmoothAlmostComplexStructure I M) (hη : η ∈ c.family.smoothRelativeForms I M)
+    (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
+    (z : Σ i, (c.fibre b).X i) (v : Fin r → ℂ) (q₀ : M) :
+    ContMDiffOn (M' := ℂ →L[ℝ] F) I 𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun q ↦ (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ q ∘L
+        LinearMap.toContinuousLinearMap (complexAntilinearPart
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+            ((c.fibre b).X z.1)).almostComplexStructureAt z.2).toLinearMap
+          (J.almostComplexStructureAt q).toLinearMap
+          ((c.pullbackIsoDeriv η w z q v : ℂ →ₗ[ℝ] F) : ℂ →ₗ[ℝ] TangentSpace I q)))
+      (chartAt H q₀).source :=
+  J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart _ _
+    (fun _ hq ↦ by simpa using hq)
+    ((c.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv w hη hη' z q₀).clm_apply
+      contMDiffOn_const)
+
+variable (c w) in
+/-- **The antilinear part of the derivative of the pullback along an unfolding is smooth in the
+point and the target point.** Let `η` be a smooth relative form that vanishes near the nodes. For
+points `z₀` of the normalization of the curve over `b` and `q₀` of `M`, and a direction `v` of the
+space of tuples, the complex-antilinear part, for the complex structure of the component of `z`
+and for `J` at `q`, of the derivative in the marks at `v` of the pullback of `η` at `z` along
+`w.iso y`, for the constant map with value `q`, read on the source in the trivialization of the
+tangent bundle of the normalization at `z₀` and on the target in the trivialization of the
+tangent bundle of `M` at `q₀`, is smooth in `(z, q)` at `(z₀, q₁)` for every `q₁` in the chart
+source at `q₀`.
+
+This follows from `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp` by
+`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`, as
+`CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso_comp` does:
+the change of source coordinates near `z₀` is complex linear, so it commutes with taking the
+antilinear part. -/
+theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv_comp
+    (J : SmoothAlmostComplexStructure I M) (hη : η ∈ c.family.smoothRelativeForms I M)
+    (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
+    (z₀ : Σ i, (c.fibre b).X i) (v : Fin r → ℂ) {q₀ q₁ : M} (hq₁ : q₁ ∈ (chartAt H q₀).source) :
+    ContMDiffAt (M' := ℂ →L[ℝ] F) (𝓘(ℝ, ℂ).prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun p : (Σ i, (c.fibre b).X i) × M ↦
+        (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2 ∘L
+          LinearMap.toContinuousLinearMap (complexAntilinearPart
+            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+              ((c.fibre b).X p.1.1)).almostComplexStructureAt p.1.2).toLinearMap
+            (J.almostComplexStructureAt p.2).toLinearMap
+            ((c.pullbackIsoDeriv η w p.1 p.2 v : ℂ →ₗ[ℝ] F) : ℂ →ₗ[ℝ] TangentSpace I p.2)) ∘L
+          (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1)
+      (z₀, q₁) := by
+  simp_rw [← SmoothAlmostComplexStructure.almostComplexStructureAt_ofComplexManifold_sigma]
+  exact J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
+    (continuousAt_fst (p := (z₀, q₁))) contMDiffAt_snd hq₁
+    ((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp w hη hη' z₀ hq₁).clm_apply
+      (contMDiffAt_const (c := v)))
+
+end CurveChart
+
+end SymplecticGeometry
+
+end

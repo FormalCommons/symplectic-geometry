@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
@@ -37,12 +38,13 @@ behaviour at `x.u`:
   `(x.φ α).perm k` of the fibre.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTermIn x w α z y d`: the linear map sending `e`
   to the antilinear part, for `Jfam x.p` at `y`, of the derivative in the marks of the pullback
-  (`Datum.pullbackIsoDeriv`) at `x.φ α z`, for the constant map with value `y`, in a direction
+  (`CurveChart.pullbackIsoDeriv`) at `x.φ α z`, for the constant map with value `y`, in a direction
   `d` of the auxiliary marks, composed with the differential of `x.φ α` at `z`; linear in `d`.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTerm x w α z y ys`: `markTermIn` in the direction
   `markDirection x α ys ∘ (x.φ α).perm.symm`, whose `j`-th entry is the one of the extra mark that
-  `x.φ α` carries to the `j`-th auxiliary mark of the fibre, the mark that `Datum.pullbackIsoDeriv`
-  moves in its `j`-th entry. These are multipoint terms (`ThickenedMap.isMultipointTerm_markTerm`),
+  `x.φ α` carries to the `j`-th auxiliary mark of the fibre, the mark that
+  `CurveChart.pullbackIsoDeriv` moves in its `j`-th entry. These are multipoint terms
+  (`ThickenedMap.isMultipointTerm_markTerm`),
   by the smoothness of the derivative in the target point.
 * `SymplecticGeometry.StableMap.ThickenedMap.markPerturbation x w`: the mark term, the sum over the
   data `α` of the perturbation terms of these (`Perturbation.ofMultipointLinear`), each read on
@@ -159,11 +161,13 @@ theorem eq_markCorrection_of_mfderiv_add_mem (k : Fin α.val.r) {a : ℂ}
 /-- **The mark terms of a datum in a given direction**: for a point `z`, a target point `y`, a
 direction `d` of the auxiliary marks of the curve over `x.b α` and a vector `e`, the antilinear
 part, for the structure of the curve at `z` and `Jfam x.p` at `y`, of the derivative in the marks
-along `d` of the pullback of the perturbation of `e` (`Datum.pullbackIsoDeriv`) at `x.φ α z`, for
-the constant map with value `y`, composed with the differential of `x.φ α` at `z`. -/
+along `d` of the pullback of the perturbation of `e` (`CurveChart.pullbackIsoDeriv`) at
+`x.φ α z`, for the constant map with value `y`, composed with the differential of `x.φ α` at `z`. -/
 def markTermIn (z : Σ i, x.curve.X i) (y : M) :
     (Fin α.val.r → ℂ) →ₗ[ℝ] α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
-  (((ContinuousLinearMap.coeLM ℝ).comp (α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y)).flip).compr₂
+  (((ContinuousLinearMap.coeLM ℝ).comp (α.val.chart.pullbackIsoDerivₗ I (w α) (x.φ α z) y ∘ₗ
+      Submodule.inclusion α.val.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
+      α.val.perturbation)).flip).compr₂
     (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap
@@ -173,7 +177,9 @@ def markTermIn (z : Σ i, x.curve.X i) (y : M) :
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap)
 
 theorem markTermIn_def (z : Σ i, x.curve.X i) (y : M) : x.markTermIn w α z y =
-    (((ContinuousLinearMap.coeLM ℝ).comp (α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y)).flip).compr₂
+    (((ContinuousLinearMap.coeLM ℝ).comp (α.val.chart.pullbackIsoDerivₗ I (w α) (x.φ α z) y ∘ₗ
+      Submodule.inclusion α.val.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
+      α.val.perturbation)).flip).compr₂
       (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
@@ -190,10 +196,11 @@ theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → �
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
       ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-        (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y d) : ℂ →ₗ[ℝ] F)) := by
+        (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) y d) :
+          ℂ →ₗ[ℝ] F)) := by
   simp only [markTermIn_def, LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.comp_apply,
-    ContinuousLinearMap.coeLM_apply, Datum.pullbackIsoDerivₗ_apply, LinearEquiv.coe_toLinearMap,
-    ContinuousLinearMap.coe_coe]
+    ContinuousLinearMap.coeLM_apply, CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion,
+    LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe]
   -- `LinearMap.comp_apply` misses the last composition: its middle space is typed in two ways.
   rfl
 
@@ -258,7 +265,7 @@ theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M)
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
       ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-        (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y
+        (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) y
           (x.markDirection α ys ∘ (x.φ α).perm.symm)) : ℂ →ₗ[ℝ] F)) := by
   rw [markTerm_def, markTermIn_apply]
 
@@ -292,8 +299,8 @@ theorem contMDiff_markDirection_comp (σ : Fin α.val.r → Fin α.val.r) :
 reading in a trivialization of the tangent bundle of `M` is smooth in the target point and the
 values at the extra marks, since the derivative of the pullback read in that trivialization is
 smooth in the target point
-(`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`) and the motion of the marks is
-smooth in the values, also after reindexing (`ThickenedMap.contMDiff_markDirection_comp`). -/
+(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`) and the motion of the marks
+is smooth in the values, also after reindexing (`ThickenedMap.contMDiff_markDirection_comp`). -/
 theorem isMultipointTerm_markTerm (e : α.val.E) :
     Perturbation.IsMultipointTerm (Jfam x.p) fun z y ys ↦ x.markTerm w α z y ys e where
   isComplexAntilinear z y ys :=
@@ -302,7 +309,10 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
   contMDiffOn_continuousLinearMapAt_comp z y₀ := by
     have h := ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).contMDiff.comp_contMDiffOn
-        (((α.val.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv e (w α)
+        (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv (w α)
+          (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e).property)
+          (α.val.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
+            (α.val.perturbation e).property)
           (x.φ α z) y₀).comp contMDiffOn_fst
             (Set.mapsTo_fst_prod (t := (Set.univ : Set (Fin α.val.r → M))))).clm_apply
             ((x.contMDiff_markDirection_comp α (x.φ α).perm.symm).comp
@@ -311,7 +321,8 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
       contMDiffOn_fst _ (fun p hp ↦ by simpa using hp.1) (h.congr fun p _ ↦ ?_)).of_le
         (by simp)
     ext v
-    simp only [LinearMap.flip_apply, LinearMap.comp_apply, Datum.pullbackIsoDerivₗ_apply]
+    simp only [LinearMap.flip_apply, LinearMap.comp_apply, CurveChart.pullbackIsoDerivₗ_apply,
+      Submodule.coe_inclusion]
     -- Both sides compose the same maps; `ContinuousLinearMap.flip_apply` does not fire, since
     -- the differential of `x.φ α` is typed by tangent spaces rather than by `ℂ →L[ℝ] ℂ`.
     rfl
