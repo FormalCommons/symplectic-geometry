@@ -122,10 +122,9 @@ theorem IsBubbleLevel.two_le_card_of_forall_eq
 `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a bubble tree of mass `m > 0` with mass gap
 `η > 0`, the conclusion of that theorem holds together with a bound at the ghost levels. That is,
 there is a `BubbleTreeLevels` `L` for `P`, the root `(s, ε, w₀)` and the mass `m`, finitely many
-levels of the data, each with its mass and its place in the tree, such that:
+levels of the data, each with its mass, its place in the tree and the child at each of its
+bubbling points, such that:
 
-* every bubbling point `z ∈ L.Z j` of a listed level has a child `i ≠ L.root` with `L.w i = z`,
-  with the composed centres and scales of `j` and the mass `L.m' j z`;
 * the masses of the bubbling points of each level lie between `η` and its mass minus `η`;
 * the mass of each level is the area of its map plus the masses of its bubbling points, and `m`
   is the sum of the areas of the maps of all of them;
@@ -143,15 +142,12 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     ∃ L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m,
-      (∀ j, ∀ z ∈ L.Z j, ∃ i ≠ L.root, L.w i = z ∧
-        L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
-        L.mass i = L.m' j z) ∧
       (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
       (∀ i, L.mass i =
         (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) + ∑ z ∈ L.Z i, L.m' i z) ∧
       (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
       ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
-  obtain ⟨L, hclos, hgap, hid, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀
+  obtain ⟨L, hgap, hid, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀
     hneck₀
   -- Every listed level has positive mass: the root has mass `m`, and every other level has the
   -- mass of a bubbling point of its parent, which is at least `η`.
@@ -160,7 +156,7 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
     · simpa [hi] using hm₀
     · obtain ⟨j, hj, -, -, hmj⟩ := L.exists_parent i hi
       exact hmj ▸ hη.trans_le (hgap j _ hj).1
-  exact ⟨L, hclos, hgap, hid, hsum, fun i hv ↦ two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv
+  exact ⟨L, hgap, hid, hsum, fun i hv ↦ two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv
     (hid i) (hpos i) fun z hz ↦ by linarith [(hgap i z hz).2]⟩
 
 end Tree
@@ -214,9 +210,6 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
       ∃ L : BubbleTreeLevels ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
           (fun s ε w ↦ (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
             Tendsto (fun n ↦ s n + ε n • w) atTop (𝓝 c₀)) s ε w₀ m,
-        (∀ j, ∀ z ∈ L.Z j, ∃ i ≠ L.root, L.w i = z ∧
-          L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
-          L.mass i = L.m' j z) ∧
         (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
         (∀ i, L.mass i =
           (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) +

@@ -346,19 +346,33 @@ theorem floerOperator_cylinder_of_eq_empty (hA : A = ∅) (i : Fin (x.domain.len
   subst hA
   simpa using x.floerOperator_add_cylinder i z
 
+/-- **Off the segments of the data, the map is pseudoholomorphic on a sphere**: on a sphere that
+lies in the segment of no datum, every perturbation term vanishes
+(`ThickeningDatum.spherePerturbation_of_notMem`), so the perturbed equation is the unperturbed
+one. -/
+theorem isPseudoholomorphic_sphere_of_forall_notMem {v : x.domain.V}
+    (hv : v ∉ range x.domain.cylinders)
+    (hvs : ∀ α : A, v ∉ x.domain.segmentSet (x.start α) (x.stop α)) :
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
+      fun z ↦ x.u (x.domain.spherePoint hv z) := by
+  refine (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
+    ((x.contMDiff_sphere v hv).mdifferentiable (by simp))).2 fun z ↦ ?_
+  have h0 := x.cauchyRiemannSection_add_sphere v hv z
+  rw [Finset.sum_eq_zero fun α _ ↦ by
+    rw [ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv (hvs α), map_zero],
+    add_zero] at h0
+  exact ContinuousLinearMap.coe_injective h0
+
 /-- For no data, the map is pseudoholomorphic on every sphere. -/
 theorem isPseudoholomorphic_sphere_of_eq_empty (hA : A = ∅) (v : x.domain.V)
     (hv : v ∉ range x.domain.cylinders) :
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
-      fun z ↦ x.u (x.domain.spherePoint hv z) := by
-  subst hA
-  refine (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
-    ((x.contMDiff_sphere v hv).mdifferentiable (by simp))).2 fun z ↦ ?_
-  have h0 := x.cauchyRiemannSection_add_sphere v hv z
-  rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h0
-  exact ContinuousLinearMap.coe_injective h0
+      fun z ↦ x.u (x.domain.spherePoint hv z) :=
+  x.isPseudoholomorphic_sphere_of_forall_notMem hv fun α ↦ absurd α.property (by simp [hA])
 
 /-- **For no data, a thickened trajectory is a Floer trajectory**: the Floer trajectory with the
 same pre-trajectory, which solves the unperturbed equations. -/

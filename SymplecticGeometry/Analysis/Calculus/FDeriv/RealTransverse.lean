@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.Normed.Operator.SmulAddSmulRight
 
 /-!
@@ -198,10 +199,11 @@ theorem IsRealTransverseOn.add_of_norm_le {t : E → F} (h : IsRealTransverseOn 
   have hη : 0 ≤ η := by linarith [(norm_nonneg _).trans (ht₀ z hz)]
   rw [Pi.add_apply] at hz'
   have hu' : ‖u z‖ ≤ η := by linarith [ht₀ z hz, norm_sub_le_norm_add (u z) (t z)]
-  have hDu := h z hz hu' v
-  have hDt : ‖fderiv ℝ t z v‖ ≤ η / 4 * ‖v‖ := (fderiv ℝ t z).le_of_opNorm_le (ht₁ z hz) v
-  rw [fderiv_add (hu z hz) (ht z hz), add_apply]
-  nlinarith [norm_nonneg v, norm_sub_le_norm_add (fderiv ℝ u z v) (fderiv ℝ t z v)]
+  rw [fderiv_add (hu z hz) (ht z hz)]
+  refine le_trans ?_ <|
+    ContinuousLinearMap.sub_mul_norm_le_norm_add_apply (h z hz hu' v) (ht₁ z hz)
+  gcongr
+  linarith
 
 end SymplecticGeometry
 
