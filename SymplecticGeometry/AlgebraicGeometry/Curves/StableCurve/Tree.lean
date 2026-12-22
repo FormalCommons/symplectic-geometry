@@ -1120,10 +1120,9 @@ theorem not_pointToward_fst_eq_and_pointToward_snd_eq (f : C.Flag) (i : L) :
   rintro ⟨h₁, h₂⟩
   rw [flagPointToward_data_fst_data_snd, ← flagPoint_false,
     pointToward_eq_flagPoint_iff (serreGraph_src_false f)] at h₁
-  rw [flagPointToward_data_snd_data_fst, ← flagPoint_true,
-    pointToward_eq_flagPoint_iff (serreGraph_src_true f)] at h₂
-  exact h₁.not_crosses_right ((SerreGraph.crosses_rev (Γ := serreGraph C.data)
-    (a := (C.marking.point i).1) (b := C.data.snd f) (e := (f, false))).1 h₂)
+  rw [flagPointToward_data_snd_data_fst, ← flagPoint_true] at h₂
+  exact pointToward_tgt_ne_flagPoint_rev (e := (f, false)) (by rwa [serreGraph_src_false])
+    (by rwa [serreGraph_tgt_false, serreGraph_rev])
 
 /-- **The part of the tree beyond a branch has a leaf.** For components `u ≠ v`, consider the
 components `u' ≠ v` whose flag point on `v` is the flag point on `v` toward `u`. One of them, `u'`,

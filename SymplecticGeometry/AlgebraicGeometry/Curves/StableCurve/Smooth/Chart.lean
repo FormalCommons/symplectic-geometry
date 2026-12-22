@@ -16,7 +16,6 @@ import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Analysis.Calculus.Deriv.Slope
@@ -217,10 +216,6 @@ structure ChartLabels where
   /-- The marks of the first two labels of `f` project to distinct points of the first end. -/
   pointToward_fst_quad_zero_ne_one (f : C.Flag) :
     C.pointToward (C.data.fst f) (quad f 0) ≠ C.pointToward (C.data.fst f) (quad f 1)
-  /-- The mark of the first label of `f` does not project onto the first end at the flag point
-  of `f`. -/
-  pointToward_fst_quad_zero_ne_flagPointToward (f : C.Flag) :
-    C.pointToward (C.data.fst f) (quad f 0) ≠ C.flagPointToward (C.data.fst f) (C.data.snd f)
   /-- The mark of the second label of `f` does not project onto the first end at the flag point
   of `f`. -/
   pointToward_fst_quad_one_ne_flagPointToward (f : C.Flag) :
@@ -228,10 +223,6 @@ structure ChartLabels where
   /-- The marks of the last two labels of `f` project to distinct points of the second end. -/
   pointToward_snd_quad_two_ne_three (f : C.Flag) :
     C.pointToward (C.data.snd f) (quad f 2) ≠ C.pointToward (C.data.snd f) (quad f 3)
-  /-- The mark of the third label of `f` does not project onto the second end at the flag point
-  of `f`. -/
-  pointToward_snd_quad_two_ne_flagPointToward (f : C.Flag) :
-    C.pointToward (C.data.snd f) (quad f 2) ≠ C.flagPointToward (C.data.snd f) (C.data.fst f)
   /-- The mark of the fourth label of `f` does not project onto the second end at the flag point
   of `f`. -/
   pointToward_snd_quad_three_ne_flagPointToward (f : C.Flag) :
@@ -274,6 +265,24 @@ structure ChartLabels where
 namespace ChartLabels
 
 variable (l : C.ChartLabels) (f : C.Flag)
+
+/-- The mark of the first label of a node does not project onto the first end at the flag point
+of the node. -/
+theorem pointToward_fst_quad_zero_ne_flagPointToward :
+    C.pointToward (C.data.fst f) (l.quad f 0) ≠
+      C.flagPointToward (C.data.fst f) (C.data.snd f) :=
+  fun h ↦ not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨h, by
+    rw [l.quad_zero_eq_rep]
+    exact l.pointToward_rep _ (flagPointToward_mem_specialPoints (data_fst_ne_data_snd f))⟩
+
+/-- The mark of the third label of a node does not project onto the second end at the flag point
+of the node. -/
+theorem pointToward_snd_quad_two_ne_flagPointToward :
+    C.pointToward (C.data.snd f) (l.quad f 2) ≠
+      C.flagPointToward (C.data.snd f) (C.data.fst f) :=
+  fun h ↦ not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨by
+    rw [l.quad_two_eq_rep]
+    exact l.pointToward_rep _ (flagPointToward_mem_specialPoints (data_fst_ne_data_snd f).symm), h⟩
 
 /-- The mark of the third label of a node projects onto the first end at the flag point of the
 node. -/
@@ -414,9 +423,6 @@ theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLab
   have hq₀f f (h : C.pointToward (C.data.fst f) (q₀ f) =
       C.flagPointToward (C.data.fst f) (C.data.snd f)) : False :=
     not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨h, hq₀s f⟩
-  have hq₂s f (h : C.pointToward (C.data.snd f) (q₂ f) =
-      C.flagPointToward (C.data.snd f) (C.data.fst f)) : False :=
-    not_pointToward_fst_eq_and_pointToward_snd_eq f _ ⟨hq₂f f, h⟩
   choose b₁ hb₁ hb₁' using fun f : C.Flag ↦ exists_pointToward_ne_and_ne hC (C.data.fst f)
     (C.flagPointToward (C.data.fst f) (C.data.snd f)) (C.pointToward (C.data.fst f) (q₀ f))
   choose b₃ hb₃ hb₃' using fun f : C.Flag ↦ exists_pointToward_ne_and_ne hC (C.data.snd f)
@@ -445,10 +451,8 @@ theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLab
     injective_pointToward_triple := htinj
     quad f := ⟨_, hq f⟩
     pointToward_fst_quad_zero_ne_one f := by simpa [hq₁f] using (hb₁' f).symm
-    pointToward_fst_quad_zero_ne_flagPointToward := hq₀f
     pointToward_fst_quad_one_ne_flagPointToward f := by simpa [hq₁f] using hb₁ f
     pointToward_snd_quad_two_ne_three f := by simpa [hq₃s] using (hb₃' f).symm
-    pointToward_snd_quad_two_ne_flagPointToward := hq₂s
     pointToward_snd_quad_three_ne_flagPointToward f := by simpa [hq₃s] using hb₃ f
     rep := ρ
     pointToward_rep := hρ
@@ -1089,6 +1093,19 @@ theorem plumbParams_snd (y : Fin (Fintype.card L - 3) → ℂ) (f : C.Flag) :
     (l.plumbParams y).2 f = y (l.coordIndexEquiv (.node l f)) := by
   simp [plumbParams]
 
+/-- **The plumbing parameters along the axis of a node.** On the coordinate axis of the node `f`,
+the plumbing parameters are the stratum parameters `0` and the gluing parameters that vanish away
+from `f`. -/
+theorem plumbParams_single_node (f : C.Flag) (τ : ℂ) :
+    l.plumbParams (Pi.single (l.coordIndexEquiv (.node l f)) τ) = (0, Pi.single f τ) := by
+  ext p <;> dsimp only
+  · by_cases hp : l.IsTriplePoint p
+    · rw [l.plumbParams_fst_of_isTriplePoint _ hp, Pi.zero_apply]
+    · rw [l.plumbParams_fst_of_not_isTriplePoint _ hp, Pi.zero_apply,
+        Pi.single_eq_of_ne (l.coordIndexEquiv.injective.ne (CoordIndex.stratum_ne_node _ f))]
+  · simp only [plumbParams_snd, Pi.single_apply, l.coordIndexEquiv.injective.eq_iff,
+      CoordIndex.node_inj]
+
 end ChartLabels
 
 variable (C) in
@@ -1294,32 +1311,34 @@ derivative at `τ = 0`. -/
 theorem exists_hasDerivAt_crossRatioChart_plumb_node (f : C.Flag) :
     ∃ d ≠ 0, HasDerivAt (fun τ : ℂ ↦ C.crossRatioChart hC (C.plumb hC 0 (Pi.single f τ))
       ((C.chartLabels hC).coordIndexEquiv (.node _ f))) d 0 := by
-  obtain ⟨K, hK, hN⟩ := exists_eval_plumbNum_coordQuad_node (C.chartLabels hC) f
-  set q := (C.chartLabels hC).coordQuad (.node _ f)
-  have hD : Continuous fun τ : ℂ ↦ eval (Sum.elim 0 (Pi.single f τ)) (C.plumbDen q) := by
-    refine (MvPolynomial.continuous_eval _).comp (continuous_pi fun x ↦ ?_)
-    cases x with
-    | inl p => exact continuous_const
-    | inr g => exact (continuous_apply g).comp (continuous_single (A := fun _ : C.Flag ↦ ℂ) f)
-  -- At `0` the denominator does not vanish, since the cross ratio of `C` at `q` is finite.
-  have hD0 : eval (Sum.elim 0 (Pi.single f 0)) (C.plumbDen q) ≠ 0 := by
-    have h := (C.eventually_eval_plumbDen_ne_zero
-      ((C.chartLabels hC).crossRatios_coordQuad_ne_infty (.node _ f))).self_of_nhds
-    rwa [Prod.fst_zero, Prod.snd_zero, ← Pi.single_zero f] at h
-  have hγ : Tendsto (fun τ : ℂ ↦ ((0 : C.Flag × Bool ⊕ L → ℂ), (Pi.single f τ : C.Flag → ℂ)))
-      (𝓝 0) (𝓝 0) := by
-    have h := (continuous_const (y := (0 : C.Flag × Bool ⊕ L → ℂ))).prodMk
-      (continuous_single (A := fun _ : C.Flag ↦ ℂ) f) |>.tendsto 0
-    rwa [Pi.single_zero, Prod.mk_zero_zero] at h
-  have hg : ContinuousAt (fun τ : ℂ ↦ K / eval (Sum.elim 0 (Pi.single f τ)) (C.plumbDen q)) 0 :=
-    continuousAt_const.div hD.continuousAt hD0
-  refine ⟨K / eval (Sum.elim 0 (Pi.single f 0)) (C.plumbDen q), div_ne_zero hK hD0, ?_⟩
+  set l := C.chartLabels hC
+  set i := l.coordIndexEquiv (.node l f)
+  set q := l.coordQuad (.node l f)
+  set P := l.plumbParams
+  obtain ⟨K, hK, hN⟩ := exists_eval_plumbNum_coordQuad_node l f
+  -- This line of the plumbing is the chart of the plumbing along the axis of `f`.
+  have hline (τ : ℂ) : C.crossRatioChart hC (C.plumb hC 0 (Pi.single f τ)) i =
+      C.plumbChart hC (Pi.single i τ) i := by
+    rw [plumbChart_def, l.plumbParams_single_node]
+  have hN' (τ : ℂ) :
+      eval (Sum.elim (P (Pi.single i τ)).1 (P (Pi.single i τ)).2) (C.plumbNum q) = τ * K := by
+    rw [l.plumbParams_single_node]
+    exact hN τ
+  set D := fun τ : ℂ ↦ eval (Sum.elim (P (Pi.single i τ)).1 (P (Pi.single i τ)).2) (C.plumbDen q)
+  have hs : Tendsto (fun τ : ℂ ↦ (Pi.single i τ : Fin (Fintype.card L - 3) → ℂ)) (𝓝 0) (𝓝 0) :=
+    (continuous_single i).tendsto' 0 0 (Pi.single_zero i)
+  -- Near `0` the chart of the plumbing is a quotient with a nonvanishing, continuous denominator.
+  have hdiv := hs.eventually (C.eventually_plumbChart_coordIndexEquiv_eq_div hC)
+  have hD0 : D 0 ≠ 0 := (hdiv.self_of_nhds (.node l f)).1
+  have hD : ContinuousAt D 0 :=
+    (C.analyticAt_eval_plumbParams hC (C.plumbDen q) _).continuousAt.comp
+      (continuous_single i).continuousAt
+  refine ⟨K / D 0, div_ne_zero hK hD0, ?_⟩
   -- Near `0` the coordinate is `τ` times the continuous function `K / D τ`.
-  refine (hasDerivAt_sub_smul_of_continuousAt hg).congr_of_eventuallyEq ?_
-  filter_upwards [hγ.eventually (C.eventually_coe_plumb hC), hD.continuousAt.eventually_ne hD0]
-    with τ hτ hDτ
-  rw [crossRatioChart_coordIndexEquiv, hτ, plumbCrossRatios_def, hN, coe_projDiv_coe _ hDτ,
-    OnePoint.affineChart_coe, mul_div_assoc, sub_zero, smul_eq_mul]
+  refine (hasDerivAt_sub_smul_of_continuousAt
+    (continuousAt_const.div hD hD0)).congr_of_eventuallyEq ?_
+  filter_upwards [hdiv] with τ hτ
+  rw [hline, (hτ (.node l f)).2, hN', mul_div_assoc, sub_zero, smul_eq_mul, Pi.div_apply]
 
 end NodeDeriv
 
