@@ -14,7 +14,6 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.Side
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Connected
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
@@ -65,14 +64,6 @@ which the boundary of `c` is nonzero, so `ρ` is in the boundary subcomplex of `
 is in that of `L`
 (`Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff`).
 
-With the other conditions carried over to subdivisions, purity
-(`Geometry.SimplicialComplex.IsSubdivision.isPure`), the count of cofacets
-(`Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_vertexScheme_eq_one_or_two`) and the
-connectedness of the top simplices
-(`Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj_vertexScheme`), this shows that
-the vertex scheme of a finite subdivision of a pseudomanifold is again a pseudomanifold of the
-same dimension (`Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme`).
-
 This is the orientation of a subdivision used in the proof of [Pardon2016], Lemma 8.7.4.
 
 ## Main definitions
@@ -96,9 +87,6 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   a pure complex, the induced chain of a coherent orientation is a coherent orientation, and
   `Geometry.SimplicialComplex.IsSubdivision.exists_isCoherentOrientation`: such a subdivision of a
   coherently oriented complex is coherently oriented.
-* `Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme`: a finite subdivision
-  of a pseudomanifold of dimension `k` is a pseudomanifold of dimension `k`, on the vertex
-  schemes.
 * `Geometry.SimplicialComplex.affineIndependent_vertexEmbedding_of_realizationCell`: the vertices
   of a cell of the vertex scheme, read as points, are affinely independent.
 * `Geometry.SimplicialComplex.map_subtype_mem_cofacets_of_realizationCell`: a cell of the vertex
@@ -667,27 +655,6 @@ theorem IsSubdivision.exists_isCoherentOrientation (h : L.IsSubdivision K)
     ∃ c, L.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n c :=
   let ⟨_, hc⟩ := hc
   ⟨_, isCoherentOrientation_subdivisionChain h hK hL hc⟩
-
-/-- **A finite subdivision of a pseudomanifold is a pseudomanifold.** Let `L` be a subdivision of
-a geometric complex `K` with finitely many faces. If the vertex scheme of `K` is a pseudomanifold
-of dimension `k`, so is the vertex scheme of `L`, for any linear orders on the vertices of `K` and
-of `L`. The complex `K` need not be finite. -/
-theorem IsSubdivision.isPseudomanifold_vertexScheme {k : ℕ} (h : L.IsSubdivision K)
-    (hL : L.faces.Finite)
-    (hK : K.vertexScheme.toPreAbstractSimplicialComplex.IsPseudomanifold k) :
-    L.vertexScheme.toPreAbstractSimplicialComplex.IsPseudomanifold k := by
-  have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
-    haveI : Finite L.faces := hL.to_subtype
-    locallyFinite_of_finite _
-  have hKp : K.IsPure k := isPure_vertexScheme_iff.1 hK.isPure
-  obtain ⟨σ, hσ, -⟩ := hK.exists_facet
-  refine ⟨isPure_vertexScheme_iff.2 (h.isPure hLf hKp),
-    exists_mem_vertexScheme_card_eq_iff.2
-      (h.exists_mem_faces_card_eq hLf hKp (mem_vertexScheme_iff.1 hσ)),
-    h.ncard_cofacets_vertexScheme_eq_one_or_two hLf hKp hK.ncard_cofacets,
-    h.reflTransGen_facetAdj_vertexScheme hLf hKp hK.facets_connected, ?_⟩
-  rintro n rfl
-  exact h.exists_isCoherentOrientation hKp hL (hK.exists_isCoherentOrientation n rfl)
 
 end Geometry.SimplicialComplex
 
