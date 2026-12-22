@@ -836,7 +836,7 @@ left to the design of `Regular/Sobolev/` (issue 9 below).
     coordinates (`DivisorChart.ker_normalDeriv_eq`).
   - `x.markCorrection α k`: the displacement at the `k`-th mark of the
     point of `M` (read in the extended chart at `x.u` of the mark and
-    cut off by a `SmoothBumpFunction`, as `ThickenedMap.markDisplacement`
+    cut off by a `SmoothBumpFunction`, as `chartDisplacement`
     does) and of the point of the flow line at the coordinate `s` of the
     mark (linear in `c`), sent to the tangent space of the curve at the
     mark by minus the inverse of `normalEquiv` after the normal
