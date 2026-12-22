@@ -129,6 +129,14 @@ def fiberEquivComp (J : SmoothAlmostComplexStructure I M) (f : K) {x : X}
   ((J.pullbackComplexStructure f).fiberEquiv x :
     _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp σ
 
+/-- `fiberEquivComp` is the composite of `fiberEquiv x` with `σ`, as a continuous linear map into
+the fibre of the pull-back of `TM` at `x`. -/
+theorem fiberEquivComp_def (J : SmoothAlmostComplexStructure I M) (f : K) {x : X}
+    (σ : V →L[ℝ] (J.pullbackComplexStructure f).Fiber x) :
+    J.fiberEquivComp f σ = ((J.pullbackComplexStructure f).fiberEquiv x :
+      _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp σ :=
+  (rfl)
+
 /-- `fiberEquivComp` sends `v` to `fiberEquiv x (σ v)`. -/
 @[simp]
 theorem fiberEquivComp_apply (J : SmoothAlmostComplexStructure I M) (f : K) {x : X}
@@ -150,6 +158,16 @@ theorem fiberEquivComp_fiberEquiv_symm_comp (J : SmoothAlmostComplexStructure I 
       ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp s) =
       s :=
   ContinuousLinearMap.ext fun _ ↦ ((J.pullbackComplexStructure f).fiberEquiv x).apply_symm_apply _
+
+/-- Composing `fiberEquivComp f σ` with the inverse of `fiberEquiv` gives back `σ`. -/
+@[simp]
+theorem fiberEquiv_symm_comp_fiberEquivComp (J : SmoothAlmostComplexStructure I M) (f : K)
+    {x : X} (σ : V →L[ℝ] (J.pullbackComplexStructure f).Fiber x) :
+    (((J.pullbackComplexStructure f).fiberEquiv x).symm :
+      ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp
+        (J.fiberEquivComp f σ) = σ :=
+  ContinuousLinearMap.ext fun v ↦
+    ((J.pullbackComplexStructure f).fiberEquiv x).symm_apply_apply (σ v)
 
 end FiberEquivComp
 
@@ -219,10 +237,8 @@ theorem contMDiff_hom_pullback_fiberEquiv_comp_iff
         (E := fun x ↦ TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x) x (σ x)) ↔
       ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
         (⟨f v.proj, J.fiberEquivComp f (σ v.proj) v.snd⟩ : TangentBundle I M) :=
-  -- `fiberEquiv⁻¹ ∘ fiberEquiv ∘ σ x = σ x`.
   Iff.trans (Eq.to_iff (congrArg _ (funext fun x ↦ congrArg (TotalSpace.mk' (EX →L[ℝ] G) x)
-      (ContinuousLinearMap.ext fun v ↦
-        (((J.pullbackComplexStructure f).fiberEquiv x).symm_apply_apply (σ x v)).symm))))
+      (J.fiberEquiv_symm_comp_fiberEquivComp f (σ x)).symm)))
     (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G hf fun x ↦ J.fiberEquivComp f (σ x))
 
 /-- For an almost complex structure `j` on `X` and a continuous map `f : X → M`, a real linear map
@@ -241,10 +257,13 @@ theorem isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp
         ((isZeroOneForm_iff_isComplexAntilinear σ).1 hσ)
     rw [pullbackComplexStructure_apply] at h
     rw [almostComplexStructureAt_toLinearMap, almostComplexStructureAt_toLinearMap]
-    -- `h` and the goal differ by `ContinuousLinearMap.coe_comp` only, which cannot be rewritten
-    -- here: `fiberEquivComp` types the composite into `TangentSpace I (f x)`, not the pullback
-    -- fibre.
-    exact h
+    refine isComplexAntilinear_of_apply fun v ↦ ?_
+    have hv := h.apply v
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at hv
+    rw [ContinuousLinearMap.coe_coe, fiberEquivComp_apply, fiberEquivComp_apply]
+    -- `hv` and the goal differ only in the type of the vector, the fibre of the pull-back of
+    -- `TM` at `x` or the tangent space at `f x`; both are `E'`.
+    exact hv
   · refine isZeroOneForm_iff.2 fun v ↦ (J.pullbackComplexStructure f).fiberEquiv x |>.injective ?_
     have hv := hσ.apply v
     rw [almostComplexStructureAt_toLinearMap, almostComplexStructureAt_toLinearMap,
