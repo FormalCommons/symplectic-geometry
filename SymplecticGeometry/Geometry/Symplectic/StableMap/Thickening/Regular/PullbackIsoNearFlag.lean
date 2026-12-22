@@ -79,7 +79,7 @@ theorem eventually_pullback_iso_eq_zero_of_eventually {y₀ : w.U}
   ext v
   exact (CurveChart.pullback_apply ..).trans (LinearMap.congr_fun
     (hp (α.chart.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2), q)
-      (α.chart.normalizationLift_spec _ hz).1) _)
+      (α.chart.incl_normalizationLift _ hz)) _)
 
 /-- **The pullback along an unfolding vanishes near the nodes and the marks, jointly in the marks
 and the point.** If the image of `z₀` under `w.iso y₀` in the total space of the chart is a node

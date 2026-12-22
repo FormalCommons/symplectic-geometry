@@ -30,6 +30,9 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
   zero `u₀` of `∂bar_J`, the Sobolev realization `W^{1,p} → L^p` of the splitting
   `ofDelbarEqZero` of a perturbation term `η` is onto if `η u₀` reaches finitely many smooth
   `(0,1)`-forms that span a cokernel of the realization for the zero perturbation.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.range_sobolevL_ofDelbarEqZero_zero_eq`: the
+  range of the realization of `ofDelbarEqZero` for the zero perturbation is the same for every
+  finite-dimensional parameter space, so a cokernel found for one parameter space serves for any.
 
 It first reads the variation of a smooth family through `u₀` in the bundles
 `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
@@ -323,6 +326,57 @@ section OfDelbarEqZero
 
 variable [I.Boundaryless]
 
+/-- **The range for the zero perturbation lies in every range.** Let `u₀` be pseudoholomorphic,
+`∂bar_J u₀ = 0`. The range of the Sobolev realization of the splitting `ofDelbarEqZero` of the
+zero perturbation over any finite-dimensional parameter space `E₀` is contained in the range of
+the Sobolev realization of the splitting `ofDelbarEqZero` of any perturbation term `η` over `E`.
+
+The two splittings have the same operators `D i`, and the part `K` of the splitting of `η`
+vanishes at a pair whose parameter variation is `0`, so a pair `(w, ė)` for the zero perturbation
+and the pair `(w, 0)` for `η` have the same image. -/
+theorem range_sobolevL_ofDelbarEqZero_zero_le {E₀ : Type*} [NormedAddCommGroup E₀]
+    [NormedSpace ℝ E₀] [FiniteDimensional ℝ E₀] (h : ∀ z, delbar J u₀ z = 0)
+    (hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M))
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    ((ofDelbarEqZero G (d := d) h fun i ↦
+        Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E₀) (hu₀ i)).sobolevL A p k
+          hkp).range ≤
+      ((ofDelbarEqZero G (d := d) h hη).sobolevL A p k hkp).range := by
+  set S := ofDelbarEqZero G (d := d) h hη
+  set S₀ := ofDelbarEqZero G (d := d) h
+    fun i ↦ Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E₀) (hu₀ i)
+  rintro _ ⟨x, rfl⟩
+  have hx := mem_sobolevDomain_iff.1 x.property
+  refine ⟨⟨((x : _ × E₀).1, 0), mem_sobolevDomain_iff.2 hx⟩, funext fun i ↦ Subtype.ext ?_⟩
+  rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, sobolevL_apply, sobolevL_apply,
+    Submodule.coe_add, Submodule.coe_add, coe_sobolevK, coe_sobolevK,
+    IsRealCauchyRiemannOperator.sobolevSuccL_congr_of_eq (A i) (S₀.isRealCauchyRiemannOperator i)
+      (S₀.contMDiffCovariantDerivativeOn i) volume p k (S.isRealCauchyRiemannOperator i)
+      (S.contMDiffCovariantDerivativeOn i) (by rw [ofDelbarEqZero_D, ofDelbarEqZero_D])]
+  rw [ofDelbarEqZero_K_apply_of_snd_eq_zero i rfl, ofDelbarEqZero_zero_K, LinearMap.zero_apply]
+
+/-- **The range for the zero perturbation does not depend on the parameter space.** Let `u₀` be
+pseudoholomorphic, `∂bar_J u₀ = 0`. The Sobolev realizations of the splittings `ofDelbarEqZero`
+of the zero perturbations over two finite-dimensional parameter spaces `E` and `E₀` have the same
+range in the Sobolev `(0,1)`-forms on the components.
+
+So a finite set of forms that spans a cokernel of one of them, such as the one that
+`SymplecticGeometry.StableMap.LinearizationSplitting.exists_finite_span_cokernel` provides, spans
+a cokernel of the other. -/
+theorem range_sobolevL_ofDelbarEqZero_zero_eq {E₀ : Type*} [NormedAddCommGroup E₀]
+    [NormedSpace ℝ E₀] [FiniteDimensional ℝ E₀] (h : ∀ z, delbar J u₀ z = 0)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    ((ofDelbarEqZero G (d := d) h fun i ↦
+        Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E) (hu₀ i)).sobolevL A p k
+          hkp).range =
+      ((ofDelbarEqZero G (d := d) h fun i ↦
+        Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E₀) (hu₀ i)).sobolevL A p k
+          hkp).range :=
+  le_antisymm (range_sobolevL_ofDelbarEqZero_zero_le A p k h _ hkp)
+    (range_sobolevL_ofDelbarEqZero_zero_le A p k h _ hkp)
+
 /-- **Surjectivity from forms reached by the perturbation.** Let `u₀` be pseudoholomorphic,
 `∂bar_J u₀ = 0`, with the perturbation term `η u₀ · e` smooth on each component, and let
 `2 < (0 + 1) p`, that is `2 < p`. Let `s` be a finite set of families of smooth `(0,1)`-forms,
@@ -356,17 +410,8 @@ theorem surjective_sobolevL_ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
   set S₀ := ofDelbarEqZero G (d := d) h
     fun i ↦ Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E) (hu₀ i)
   rw [← ContinuousLinearMap.coe_coe, ← LinearMap.range_eq_top]
-  -- `S₀` sends `(w, ė)` where `S` sends `(w, 0)`: the operators agree and `K` vanishes for `0`.
-  have h₀ : (S₀.sobolevL A p 0 hkp).range ≤ (S.sobolevL A p 0 hkp).range := by
-    rintro _ ⟨x, rfl⟩
-    have hx := mem_sobolevDomain_iff.1 x.property
-    refine ⟨⟨((x : _ × E).1, 0), mem_sobolevDomain_iff.2 hx⟩, funext fun i ↦ Subtype.ext ?_⟩
-    rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, sobolevL_apply, sobolevL_apply,
-      Submodule.coe_add, Submodule.coe_add, coe_sobolevK, coe_sobolevK,
-      IsRealCauchyRiemannOperator.sobolevSuccL_congr_of_eq (A i) (S₀.isRealCauchyRiemannOperator i)
-        (S₀.contMDiffCovariantDerivativeOn i) volume p 0 (S.isRealCauchyRiemannOperator i)
-        (S.contMDiffCovariantDerivativeOn i) (by rw [ofDelbarEqZero_D, ofDelbarEqZero_D])]
-    rw [ofDelbarEqZero_K_apply_of_snd_eq_zero i rfl, ofDelbarEqZero_zero_K, LinearMap.zero_apply]
+  have h₀ : (S₀.sobolevL A p 0 hkp).range ≤ (S.sobolevL A p 0 hkp).range :=
+    range_sobolevL_ofDelbarEqZero_zero_le A p 0 h hη hkp
   -- `S` sends `(0, e)` to the Sobolev forms of `K i (_, e)`, which are those of `σ`.
   have hσ : Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) ''
       (s : Set (∀ i,

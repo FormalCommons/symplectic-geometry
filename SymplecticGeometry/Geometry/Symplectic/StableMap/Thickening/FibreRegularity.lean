@@ -776,12 +776,12 @@ theorem thickened.graphCoordInCharts_comp_eventuallyEq (x : ThickenedMap Jfam β
         (x.u z', fun γ ↦ x.chartPoint γ z') := by
     rw [thickened.graphCoord_def, thickened.chartBase_mk, hy]
     refine thickened.graphPoint_mk α x hx ?_
-    rw [x.chartPoint_def, (α.val.chart.normalizationLift_spec (x.b α) (hz' α).1).1]
+    rw [x.chartPoint_def, α.val.chart.incl_normalizationLift (x.b α) (hz' α).1]
   rw [thickened.graphCoordInCharts_apply, hW, ThickenedMap.uInChart_apply]
   refine Prod.ext (funext fun γ ↦ ?_) rfl
   dsimp only
   rw [ThickenedMap.fibreCoordinates_apply, x.chartPoint_def,
-    ← (γ.val.chart.normalizationLift_spec (x.b γ) (hz' γ).1).1]
+    ← γ.val.chart.incl_normalizationLift (x.b γ) (hz' γ).1]
   exact hR γ _ (hz' γ).2
 
 /-- **The graph coordinates in charts are `(v, u')` after the local inverse of `ψ_α`.** With the

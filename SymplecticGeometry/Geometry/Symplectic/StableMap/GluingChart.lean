@@ -156,7 +156,7 @@ moduli spaces of maps asks of a chart, beyond its node charts.
   curve over `b` to the smooth locus is smooth off the flag points. There it is determined by the
   fibre homeomorphism, since the inclusion of the smooth locus is injective, so this does not
   depend on the choice made in `CurveChart.normalizationLift`. The fields of `CurveChart` make it
-  only differentiable there (`CurveChart.normalizationLift_spec`). -/
+  only differentiable there (`CurveChart.mdifferentiableAt_normalizationLift`). -/
 structure IsGluingChart : Prop where
   /-- The chart has a remarking at every point of its base. -/
   nonempty_remarking : ∀ b₀, Nonempty (c.Remarking b₀)
@@ -265,9 +265,9 @@ def toUnfolding : c.Unfolding b₀ where
       (Iso.apply_mem_flagPointSet_iff _ _).not.mpr hp.2
     refine c.family.isOpenEmbedding_incl.injective ?_
     dsimp only [Function.comp_apply]
-    rw [(c.normalizationLift_spec _ hz).1, R.fibreHomeomorph_iso,
+    rw [c.incl_normalizationLift _ hz, R.fibreHomeomorph_iso,
       R.incl_moveLift _ (R.mem_inter_newMarkPositions p.1) _
-        (c.proj_incl_normalizationLift b₀ hp.2), (c.normalizationLift_spec b₀ hp.2).1]
+        (c.proj_incl_normalizationLift b₀ hp.2), c.incl_normalizationLift b₀ hp.2]
   continuous_fibreHomeomorph_iso := by
     refine (R.continuousOn_move.comp_continuous
       ((continuous_const.prodMk ((R.contMDiff_normalizationLift_comp_val hl).continuous.comp

@@ -44,9 +44,17 @@ Both properties are tested in the two charts of the Riemann sphere
 (`TauCeti.SmoothTwoForm.contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero`); at `∞` the
 hypotheses give what is needed. A map of the plane is `J₀`-holomorphic at a point exactly when it is
 differentiable there and its derivative, the perturbed derivative with zero data, is complex linear
-(`TauCeti.SmoothTwoForm.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero`).
+(`TauCeti.SmoothTwoForm.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero`),
+so such a map, read in complex coordinates, is smooth and pseudoholomorphic at the point
+(`TauCeti.SmoothTwoForm.contMDiffAt_and_isPseudoholomorphicAt_comp_equivRealProdCLM`).
 
-The proof of the extension follows the end of the proof of Tau Ceti's
+The same test glues two discs into a sphere. Let `r > 1` and let `q q' : ℝ × ℝ → M` be smooth
+and `J₀`-holomorphic on the disc `|z| < r`, with `q z = q' z⁻¹` wherever both sides are read in
+the disc. The map of the Riemann sphere that is `q` on the disc of the affine chart and `q'`
+elsewhere, read through the inversion, is a smooth pseudoholomorphic sphere
+(`TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv`).
+
+The proofs of the extension and of the gluing follow the end of the proof of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_tendsto_cocompact_and_contMDiff_onePoint`
 (`TauCeti.Geometry.Symplectic.Floer.Compactness.Sphere`), which builds the same sphere once the
 singularity at infinity is removed, and the end of the proof of
@@ -95,6 +103,8 @@ The proof of the change of variables follows that of Tau Ceti's
 * `TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv`: a
   holomorphic plane that is smooth and holomorphic in the chart at infinity extends to a smooth
   pseudoholomorphic sphere.
+* `TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv`: two
+  holomorphic discs that agree on their overlap glue to a smooth pseudoholomorphic sphere.
 * `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq`,
   `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_invChart_symm_eq`: a
   pseudoholomorphic sphere, read in either chart, solves the unperturbed Floer equation.
@@ -139,6 +149,100 @@ theorem isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero
   exact ⟨fun hu ↦ ⟨hu.mdifferentiableAt, hu.mfderiv_isComplexLinear⟩, fun ⟨hd, hlin⟩ ↦
     isPseudoholomorphicAt_iff_isComplexLinearMap.2 ⟨_, hd.hasMFDerivAt, hlin⟩⟩
 
+/-- A map `q` of the plane that is smooth at `equivRealProdCLM z`, with complex linear derivative
+there for the standard complex structure of the plane and `J₀`, is, read in complex coordinates as
+`q ∘ equivRealProdCLM`, smooth and pseudoholomorphic at `z` for the complex structure of `ℂ` and
+`J₀`. -/
+theorem contMDiffAt_and_isPseudoholomorphicAt_comp_equivRealProdCLM (ω : SmoothTwoForm I M)
+    {q : ℝ × ℝ → M} {z : ℂ} (hq : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) q (equivRealProdCLM z))
+    (hhol : IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (q (equivRealProdCLM z)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) q (equivRealProdCLM z)).toLinearMap) :
+    ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (q ∘ equivRealProdCLM) z ∧
+      IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) J₀
+        (q ∘ equivRealProdCLM) z :=
+  ⟨hq.comp z (equivRealProdCLM.contDiff.contMDiff z),
+    (ω.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
+      ⟨hq.mdifferentiableAt (by simp), hhol⟩).comp
+      (isPseudoholomorphic_iff.1 isPseudoholomorphic_equivRealProdCLM z)⟩
+
+/-- **Two holomorphic discs that agree on their overlap glue to a pseudoholomorphic sphere.** Let
+`r > 1` and let `q q' : ℝ × ℝ → M` be smooth and `J₀`-holomorphic on the Euclidean disc `|z| < r`
+in the real coordinates `Complex.equivRealProdCLM`. Suppose that `q z = q' z⁻¹` whenever `z ≠ 0`
+and both `z` and `z⁻¹` lie in the disc. Then there is a smooth sphere `w : OnePoint ℂ → M`,
+pseudoholomorphic for the complex structure of the Riemann sphere and `J₀`, which on the disc is
+`q` in the affine chart and `q'` in the chart `invChart.symm` at `∞`. -/
+theorem exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv {r : ℝ} (hr : 1 < r)
+    {q q' : ℝ × ℝ → M}
+    (hq : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) q
+      (equivRealProdCLM.symm ⁻¹' Metric.ball (0 : ℂ) r))
+    (hqhol : ∀ y ∈ equivRealProdCLM.symm ⁻¹' Metric.ball (0 : ℂ) r,
+      IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (q y))
+        (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) q y).toLinearMap)
+    (hq' : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) q'
+      (equivRealProdCLM.symm ⁻¹' Metric.ball (0 : ℂ) r))
+    (hqhol' : ∀ y ∈ equivRealProdCLM.symm ⁻¹' Metric.ball (0 : ℂ) r,
+      IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (q' y))
+        (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) q' y).toLinearMap)
+    (hcompat : ∀ z : ℂ, z ≠ 0 → ‖z‖ < r → ‖z⁻¹‖ < r →
+      q (equivRealProdCLM z) = q' (equivRealProdCLM z⁻¹)) :
+    ∃ w : OnePoint ℂ → M, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ w ∧
+      (∀ z : ℂ, ‖z‖ < r → w z = q (equivRealProdCLM z)) ∧
+      (∀ z : ℂ, ‖z‖ < r → w (invChart.symm z) = q' (equivRealProdCLM z)) := by
+  set R : ℂ ≃L[ℝ] ℝ × ℝ := equivRealProdCLM
+  have hr0 : ‖(0 : ℂ)‖ < r := by rw [norm_zero]; linarith
+  set w : OnePoint ℂ → M := fun x ↦ x.elim (q' 0) fun z ↦ if ‖z‖ < r then q (R z) else q' (R z⁻¹)
+  have hw (z : ℂ) (hz : ‖z‖ < r) : w z = q (R z) := by simp [w, hz]
+  have hw' (ζ : ℂ) (hζ : ‖ζ‖ < r) : w (invChart.symm ζ) = q' (R ζ) := by
+    rcases eq_or_ne ζ 0 with rfl | hζ0
+    · simp [w, invChart_symm_zero]
+    · rw [invChart_symm_of_ne_zero hζ0]
+      by_cases h : ‖ζ⁻¹‖ < r
+      · rw [hw _ h, hcompat _ (inv_ne_zero hζ0) h (by rwa [inv_inv]), inv_inv]
+      · simp only [w, elim_some, h, ↓reduceIte, inv_inv]
+  -- Near a point of the disc, a map of the plane that reads `q` or `q'` there is smooth and
+  -- holomorphic.
+  have hloc {g : ℂ → M} {p : ℝ × ℝ → M}
+      (hpC : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) p (R.symm ⁻¹' Metric.ball (0 : ℂ) r))
+      (hphol : ∀ y ∈ R.symm ⁻¹' Metric.ball (0 : ℂ) r, IsComplexLinearMap
+        (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (p y))
+        (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) p y).toLinearMap)
+      (hgp : ∀ z, ‖z‖ < r → g z = p (R z)) (z : ℂ) (hz : ‖z‖ < r) :
+      ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) g z ∧
+        IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) J₀ g z := by
+    have hev : g =ᶠ[nhds z] p ∘ R :=
+      ((isOpen_lt continuous_norm continuous_const).eventually_mem hz).mono fun x hx ↦ hgp x hx
+    have hRz : R z ∈ R.symm ⁻¹' Metric.ball (0 : ℂ) r := by
+      rwa [Set.mem_preimage, R.symm_apply_apply, mem_ball_zero_iff]
+    have h := ω.contMDiffAt_and_isPseudoholomorphicAt_comp_equivRealProdCLM
+      (hpC.contMDiffAt ((Metric.isOpen_ball.preimage R.symm.continuous).mem_nhds hRz))
+      (hphol _ hRz)
+    exact ⟨h.1.congr_of_eventuallyEq hev, h.2.congr_of_eventuallyEq hev⟩
+  have hA := hloc hq hqhol hw
+  have hB := hloc hq' hqhol' hw'
+  -- Off the disc of the affine chart, a point of the plane is read in the chart at `∞`.
+  have hplane (z : ℂ) : ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (fun z : ℂ ↦ w z) z ∧
+      IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) J₀
+        (fun z : ℂ ↦ w z) z := by
+    by_cases hz : ‖z‖ < r
+    · exact hA z hz
+    have hz0 : z ≠ 0 := by rintro rfl; exact hz hr0
+    have hzi : ‖z⁻¹‖ < r := by
+      rw [norm_inv]
+      exact (inv_anti₀ (by linarith) (not_lt.1 hz)).trans_lt ((inv_lt_one_of_one_lt₀ hr).trans hr)
+    have hev : (fun z : ℂ ↦ w z) =ᶠ[nhds z] (w ∘ invChart.symm) ∘ (·⁻¹) :=
+      (eventually_ne_nhds hz0).mono fun p hp ↦ by
+        simp [invChart_symm_of_ne_zero (inv_ne_zero hp)]
+    have hinvh : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ)
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) (·⁻¹ : ℂ → ℂ) z :=
+      isPseudoholomorphicAt_ofComplexManifold_iff.2 (differentiableAt_inv hz0).mdifferentiableAt
+    exact ⟨((hB _ hzi).1.comp z (contDiffAt_inv ℝ hz0).contMDiffAt).congr_of_eventuallyEq hev,
+      ((hB _ hzi).2.comp hinvh).congr_of_eventuallyEq hev⟩
+  exact ⟨w, contMDiff_onePoint_iff.2 ⟨fun z ↦ (hplane z).1, (hB 0 hr0).1⟩,
+    isPseudoholomorphic_onePoint_iff.2
+      ⟨isPseudoholomorphic_iff.2 fun z ↦ (hplane z).2, (hB 0 hr0).2⟩, hw, hw'⟩
+
 variable [FiniteDimensional ℝ E] [I.Boundaryless]
 
 /-- **A holomorphic plane that is holomorphic at infinity is a pseudoholomorphic sphere.** Let
@@ -176,23 +280,14 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv {v : �
     · have hz' : equivRealProdCLM z ≠ 0 := (map_ne_zero_iff _ equivRealProdCLM.injective).2 hz
       simp only [comp_apply, invChart_symm_of_ne_zero hz, elim_some, g, update_of_ne hz',
         Complex.realChart_apply, ContinuousLinearEquiv.symm_apply_apply]
-  have hg₀ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) g (equivRealProdCLM 0) := by
-    rwa [map_zero]
-  have hgh₀ : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.product ℝ) J₀ g
-      (equivRealProdCLM 0) := by
-    rw [map_zero]
-    exact ω.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
-      ⟨hg.mdifferentiableAt (by simp), hgh⟩
-  have hRs : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ × ℝ) (⊤ : ℕ∞) equivRealProdCLM :=
-    equivRealProdCLM.contDiff.contMDiff
-  have hRe := isPseudoholomorphic_iff.1 isPseudoholomorphic_equivRealProdCLM
+  have h₀ := ω.contMDiffAt_and_isPseudoholomorphicAt_comp_equivRealProdCLM (q := g) (z := 0)
+    (by rwa [map_zero]) (by rwa [map_zero])
+  have hz (z : ℂ) :=
+    ω.contMDiffAt_and_isPseudoholomorphicAt_comp_equivRealProdCLM (z := z) (hvs _) (hhol _)
   exact ⟨fun x ↦ x.elim q fun z ↦ v (equivRealProdCLM z), fun _ ↦ rfl, rfl,
-    contMDiff_onePoint_iff.2 ⟨hvs.comp hRs, hgc ▸ hg₀.comp 0 (hRs 0)⟩,
+    contMDiff_onePoint_iff.2 ⟨fun z ↦ (hz z).1, hgc ▸ h₀.1⟩,
     isPseudoholomorphic_onePoint_iff.2
-      ⟨isPseudoholomorphic_iff.2 fun z ↦
-        (ω.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
-          ⟨(hvs _).mdifferentiableAt (by simp), hhol _⟩).comp (hRe z),
-        hgc ▸ hgh₀.comp (hRe 0)⟩⟩
+      ⟨isPseudoholomorphic_iff.2 fun z ↦ (hz z).2, hgc ▸ h₀.2⟩⟩
 
 /-! ### A pseudoholomorphic sphere read in the two charts of the Riemann sphere -/
 
