@@ -549,9 +549,9 @@ lines; the issues may move a declaration to the file of its topic.
    $M^\circ$ of $\mathcal G$ and of `orientationSheaf k M I`, the morphism
    $\mathcal G|_W\to\mathfrak o|_W$, and the isomorphism
    $\mathcal G|_W\cong\mathfrak o|_W$, with their lemmas. Their proofs do
-   not change. The first two, over $M^\circ$ = `I.interiorOpens M`, take
-   `N ⊆ I.boundary M` in place of the equality of interiors. Waits for
-   #18613 and #18615.
+   not change. The first two, over the open $M^\circ$ =
+   `⟨I.interior M, _⟩` of `M`, take `N ⊆ I.boundary M` in place of the
+   equality of interiors. Waits for #18613 and #18615.
 5. `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
    `orientationSheafRelativeConeIso : orientationSheaf k M I ≅ 𝒢`, the
    inverse of the comparison map of step 4 at $N=\partial M$ under step 2,
