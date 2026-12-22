@@ -7,26 +7,40 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
-# Composing a sheaf with a functor: whiskering, and the internal hom out of the unit
+# Composing a sheaf with a functor: whiskering, composites, and internal homs
 
 For a natural transformation `η : G ⟶ G'`, the morphism of sheaves
 `(sheafCompose_map J η).app F` is, on presheaves, `η` whiskered by `F`; Mathlib defines it so but
-states no lemma for it, and this file gives one.
+states no lemma for it, and this file gives one. An isomorphism `e : G ≅ G'` gives in the same way
+an isomorphism of functors `sheafCompose J G ≅ sheafCompose J G'`. Composing with `G ⋙ G'` is
+composing with `G` and then with `G'`, by an isomorphism that is the identity on presheaves.
 
 For a closed monoidal category `A` and a sheaf `F` with values in `A`, composing `F` with the
 internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomorphism
 `MonoidalClosed.unitNatIso : 𝟭 A ≅ ihom (𝟙_ A)`. For sheaves of modules over a commutative ring
 `R`, this identifies the sheaf `Hom(R, F)` with `F`, a section `φ : R ⟶ F(U)` going to `φ 1`.
+Composing with the internal hom out of a tensor product `x ⊗ y` is composing with `ihom x` and
+then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`).
 
 ## Main declarations
 
 * `CategoryTheory.sheafCompose_map_app_hom`: the presheaf morphism underlying
   `(sheafCompose_map J η).app F` is `Functor.whiskerLeft F.obj η`.
+* `CategoryTheory.GrothendieckTopology.HasSheafCompose.comp`: `G ⋙ G'` sends sheaves to sheaves
+  when `G` and `G'` do.
+* `CategoryTheory.sheafComposeMapIso`: the isomorphism `sheafCompose J G ≅ sheafCompose J G'`
+  given by an isomorphism `G ≅ G'`.
+* `CategoryTheory.sheafComposeCompIso`: the isomorphism
+  `sheafCompose J (G ⋙ G') ≅ sheafCompose J G ⋙ sheafCompose J G'`.
 * `CategoryTheory.Sheaf.sheafComposeIhomUnitIso`: the isomorphism
   `(sheafCompose J (ihom (𝟙_ A))).obj F ≅ F`, with its action on sections of a sheaf of modules
   (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply`).
+* `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`: the isomorphism of functors
+  `sheafCompose J (ihom (x ⊗ y)) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`, whose
+  component at a sheaf `F` and an object `U` is `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`.
 -/
 
 public section
@@ -43,6 +57,55 @@ theorem sheafCompose_map_app_hom {C : Type u} [Category.{v} C] (J : Grothendieck
     [J.HasSheafCompose G'] (η : G ⟶ G') (F : Sheaf J A) :
     ((sheafCompose_map J η).app F).hom = Functor.whiskerLeft F.obj η :=
   (rfl)
+
+section Comp
+
+variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) {A B D : Type*} [Category A]
+  [Category B] [Category D]
+
+/-- If `G` and `G'` send sheaves to sheaves, so does `G ⋙ G'`. -/
+instance GrothendieckTopology.HasSheafCompose.comp (G : A ⥤ B) (G' : B ⥤ D)
+    [J.HasSheafCompose G] [J.HasSheafCompose G'] : J.HasSheafCompose (G ⋙ G') where
+  isSheaf P hP := HasSheafCompose.isSheaf (F := G') (P ⋙ G) (HasSheafCompose.isSheaf P hP)
+
+/-- An isomorphism of functors `e : G ≅ G'` gives an isomorphism
+`sheafCompose J G ≅ sheafCompose J G'`, whose components are `e` whiskered by the presheaves. -/
+def sheafComposeMapIso {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasSheafCompose G'] (e : G ≅ G') :
+    sheafCompose J G ≅ sheafCompose J G' where
+  hom := sheafCompose_map J e.hom
+  inv := sheafCompose_map J e.inv
+  hom_inv_id := by rw [← sheafCompose_comp, e.hom_inv_id, sheafCompose_id]
+  inv_hom_id := by rw [← sheafCompose_comp, e.inv_hom_id, sheafCompose_id]
+
+@[simp]
+theorem sheafComposeMapIso_hom {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasSheafCompose G']
+    (e : G ≅ G') : (sheafComposeMapIso J e).hom = sheafCompose_map J e.hom :=
+  (rfl)
+
+@[simp]
+theorem sheafComposeMapIso_inv {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasSheafCompose G']
+    (e : G ≅ G') : (sheafComposeMapIso J e).inv = sheafCompose_map J e.inv :=
+  (rfl)
+
+variable (G : A ⥤ B) (G' : B ⥤ D) [J.HasSheafCompose G] [J.HasSheafCompose G']
+  [J.HasSheafCompose (G ⋙ G')]
+
+/-- Composing a sheaf with `G ⋙ G'` is composing it with `G` and then with `G'`. On underlying
+presheaves this isomorphism is the identity. -/
+def sheafComposeCompIso : sheafCompose J (G ⋙ G') ≅ sheafCompose J G ⋙ sheafCompose J G' :=
+  NatIso.ofComponents (fun F ↦ ObjectProperty.isoMk _ (Functor.associator F.obj G G').symm)
+
+@[simp]
+theorem sheafComposeCompIso_hom_app_hom (F : Sheaf J A) :
+    ((sheafComposeCompIso J G G').hom.app F).hom = 𝟙 (F.obj ⋙ G ⋙ G') :=
+  (rfl)
+
+@[simp]
+theorem sheafComposeCompIso_inv_app_hom (F : Sheaf J A) :
+    ((sheafComposeCompIso J G G').inv.app F).hom = 𝟙 (F.obj ⋙ G ⋙ G') :=
+  (rfl)
+
+end Comp
 
 end CategoryTheory
 
@@ -68,6 +131,36 @@ theorem sheafComposeIhomUnitIso_hom_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
   (rfl)
 
 end General
+
+section Tensor
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] (x y : A)
+  [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom y)] [J.HasSheafCompose (ihom (x ⊗ y))]
+
+/-- Composing sheaves with the internal hom out of `x ⊗ y` is composing them with `ihom x` and
+then with `ihom y`: the isomorphism of functors given by internal currying,
+`MonoidalClosed.ihomCurryNatIso x y : ihom (x ⊗ y) ≅ ihom x ⋙ ihom y`. -/
+def sheafComposeIhomTensorIso :
+    sheafCompose J (ihom (x ⊗ y)) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y) :=
+  sheafComposeMapIso J (MonoidalClosed.ihomCurryNatIso x y) ≪≫
+    sheafComposeCompIso J (ihom x) (ihom y)
+
+/-- The component of `sheafComposeIhomTensorIso x y` at a sheaf `F` and an object `U` is the
+internal currying isomorphism `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/
+theorem sheafComposeIhomTensorIso_hom_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIhomTensorIso x y).hom.app F).hom.app U =
+      (MonoidalClosed.ihomCurryIso x y (F.obj.obj U)).hom := by
+  simp [sheafComposeIhomTensorIso]
+
+/-- The component of the inverse of `sheafComposeIhomTensorIso x y` at a sheaf `F` and an object
+`U` is the inverse of the internal currying isomorphism
+`MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/
+theorem sheafComposeIhomTensorIso_inv_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIhomTensorIso x y).inv.app F).hom.app U =
+      (MonoidalClosed.ihomCurryIso x y (F.obj.obj U)).inv := by
+  simp [sheafComposeIhomTensorIso]
+
+end Tensor
 
 section ModuleCat
 
