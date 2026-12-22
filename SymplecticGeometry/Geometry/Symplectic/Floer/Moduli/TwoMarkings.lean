@@ -607,7 +607,7 @@ theorem forgetMarks_mk_eq_forgetMarks_mk {ys : ℕ → MarkedTrajectory σ p q k
     (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) :
     forgetMarks r (Groupoid.IsoClasses.mk x₁) = forgetMarks s (Groupoid.IsoClasses.mk x₂) := by
   rw [forgetMarks_mk, forgetMarks_mk]
-  exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
     (nonempty_hom_toTrajectory hys hys' hx₁ hx₂ hd f₁ f₂).some
 
 end MarkedTrajectory

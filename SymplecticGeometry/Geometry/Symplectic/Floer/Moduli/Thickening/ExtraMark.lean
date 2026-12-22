@@ -55,19 +55,6 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
-namespace PreTrajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : PreTrajectory σ p q)
-
-/-- The map of a pre-trajectory read through a face takes the same value at two points where the
-map `w` does: it is `w` with its simplex coordinate read in the face. -/
-theorem faceMap_eq_of_map_eq {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {z z' : x.domain.punctured}
-    (h : x.map z = x.map z') : x.faceMap e z = x.faceMap e z' := by
-  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, h]
-
-end PreTrajectory
-
 variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
