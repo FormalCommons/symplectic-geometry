@@ -29,7 +29,6 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
 import SymplecticGeometry.Analysis.InnerProductSpace.Symmetric.Contraction
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChartDerivative
 import TauCeti.Geometry.Manifold.Riemannian.Basic
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
