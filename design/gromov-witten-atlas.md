@@ -1245,8 +1245,8 @@ differentiated in the base.
    give a thickened map over `B` that restricts to a representative of
    `c`, with `e β = 0` for `β ∈ B \ A`: the thickened equation holds
    since `Datum.pullback` is linear in the vector, and the automorphism
-   group is finite since it is that of the restriction
-   (`endRestrictMulEquiv`). So the range is a neighbourhood of `c₀`, and
+   group is finite since it is trivial, `B` being nonempty
+   (`subsingleton_aut`). So the range is a neighbourhood of `c₀`, and
    it is open. Its class `s c` lies in the zero set, with `s c₀ = d`,
    and `s` is continuous at `c₀` (`thickened.continuousAt_extend`): its
    parameter, vectors and `A`-coordinates are those of `c`, and its
