@@ -30,6 +30,8 @@ target of `Λ`, not only at `x`.
 
 * `IsLocalDiffeomorphAt.isLocalDiffeomorphOn_localInverse_target`: a local diffeomorphism `f` at
   `x` is a local diffeomorphism on the target of `hf.localInverse`.
+* `IsLocalDiffeomorphAt.mfderivToContinuousLinearEquiv_symm_coe`: the inverse of the differential
+  of a local diffeomorphism `f` at `x` is the differential of its local inverse at `f x`.
 * `IsLocalDiffeomorphAt.tendsto_localInverse`: the local inverse of a local diffeomorphism `f`
   at `x` tends to `x` at `f x`.
 * `IsLocalDiffeomorphAt.comp_iff_left`: composing on the left with a local diffeomorphism at the
@@ -120,6 +122,18 @@ theorem isLocalDiffeomorphOn_localInverse_target (hf : IsLocalDiffeomorphAt I J 
     IsLocalDiffeomorphOn I J n f hf.localInverse.target := fun z ↦
   TauCeti.isLocalDiffeomorphAt_of_eqOn (Φ := hf.localInverse.symm) (by simp)
     (by simpa using hf.eqOn_localInverse_symm)
+
+/-- The inverse of the differential of a local diffeomorphism `f` at `x`, as a continuous linear
+equivalence, is the differential of the local inverse of `f` at `f x`. Mathlib states the forward
+map, as `IsLocalDiffeomorphAt.mfderivToContinuousLinearEquiv_coe`; Tau Ceti's
+`IsLocalDiffeomorphAt.mfderivToContinuousLinearEquiv_symm_apply` states this pointwise, for the
+inverse of any partial diffeomorphism that agrees with `f` on its source, which contains `x`. -/
+@[simp]
+theorem mfderivToContinuousLinearEquiv_symm_coe (hf : IsLocalDiffeomorphAt I J n f x)
+    (hn : n ≠ 0) :
+    ((hf.mfderivToContinuousLinearEquiv hn).symm : TangentSpace J (f x) →L[𝕜] TangentSpace I x) =
+      mfderiv J I hf.localInverse (f x) :=
+  (rfl)
 
 open Filter Topology in
 /-- The local inverse of a local diffeomorphism `f` at `x` tends to `x` at `f x`. -/
