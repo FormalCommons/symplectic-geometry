@@ -40,6 +40,12 @@ then the `φ i` agree on the overlaps (`TopCat.Sheaf.agreeOnOverlaps_of_sheafRes
 In any category with colimits, the stalk map of the glued morphism at a point of `U i`, read
 through the same isomorphisms, is that of `φ i` (`TopCat.Sheaf.stalkFunctor_map_glueHom`).
 
+For sheaves with values in such a concrete category, both combine when the stalk maps of the
+`φ i` at each point `x` are all one given map `ψ x`:
+`TopCat.Sheaf.glueHomOfStalkMap` and `TopCat.Sheaf.glueIsoOfStalkMap` glue the `φ i` from that
+hypothesis alone, and the stalk map of the glued morphism at `x` is `ψ x`
+(`TopCat.Sheaf.stalkFunctor_map_glueHomOfStalkMap`).
+
 ## Main definitions
 
 * `TopCat.Sheaf.AgreeOnOverlaps`: a family of morphisms of the restrictions to the members of an
@@ -48,6 +54,9 @@ through the same isomorphisms, is that of `φ i` (`TopCat.Sheaf.stalkFunctor_map
   members of an open cover that agree on the overlaps.
 * `TopCat.Sheaf.glueIso`: the isomorphism `F ≅ G` glued from isomorphisms of the restrictions to
   the members of an open cover whose morphisms agree on the overlaps.
+* `TopCat.Sheaf.glueHomOfStalkMap`, `TopCat.Sheaf.glueIsoOfStalkMap`: the morphism and the
+  isomorphism glued from morphisms or isomorphisms of the restrictions whose stalk maps at each
+  point `x` are a given map `ψ x`.
 
 ## Main results
 
@@ -61,6 +70,8 @@ through the same isomorphisms, is that of `φ i` (`TopCat.Sheaf.stalkFunctor_map
 * `TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq`: morphisms of the restrictions
   whose stalk maps agree at the points of the overlaps agree on the overlaps, for sheaves with
   values in a suitable concrete category.
+* `TopCat.Sheaf.stalkFunctor_map_glueHomOfStalkMap`: the stalk map of `glueHomOfStalkMap` at `x`
+  is `ψ x`.
 -/
 
 public section
@@ -274,6 +285,65 @@ theorem agreeOnOverlaps_of_sheafRestrictStalkMap_eq
   -- `exact` rather than `simp only [ConcreteCategory.comp_apply]`, for the same reason
   exact (ConcreteCategory.comp_apply _ _ s).symm.trans
     ((ConcreteCategory.congr_hom key s).trans (ConcreteCategory.comp_apply _ _ s))
+
+include FC CC in
+/-- The morphism `F ⟶ G` glued from morphisms `φ i` of the restrictions of `F` and `G` to the
+members of an open cover `U`, given a map `ψ x` on the stalks at each point `x` of `X` such that
+the stalk map of every `φ i` at every point `x` of `U i`, read through
+`TopologicalSpace.Opens.sheafRestrictStalkMap`, is `ψ x`. Its stalk map at `x` is `ψ x`
+(`TopCat.Sheaf.stalkFunctor_map_glueHomOfStalkMap`). -/
+noncomputable def glueHomOfStalkMap (hU : IsOpenCover U)
+    (φ : ∀ i, (U i).sheafRestrict.obj F ⟶ (U i).sheafRestrict.obj G)
+    (ψ : ∀ x : X, F.presheaf.stalk x ⟶ G.presheaf.stalk x)
+    (hψ : ∀ i (x : X) (hx : x ∈ U i), (U i).sheafRestrictStalkMap (φ i) ⟨x, hx⟩ = ψ x) :
+    F ⟶ G :=
+  glueHom hU φ (agreeOnOverlaps_of_sheafRestrictStalkMap_eq fun i j x hi hj ↦
+    (hψ i x hi).trans (hψ j x hj).symm)
+
+section glueHomOfStalkMap
+
+variable (hU : IsOpenCover U) (ψ : ∀ x : X, F.presheaf.stalk x ⟶ G.presheaf.stalk x)
+  (hψ : ∀ i (x : X) (hx : x ∈ U i), (U i).sheafRestrictStalkMap (φ i) ⟨x, hx⟩ = ψ x)
+
+/-- The restriction of `glueHomOfStalkMap` to each member `U i` of the cover is `φ i`. -/
+@[simp]
+theorem sheafRestrict_map_glueHomOfStalkMap (i : ι) :
+    (U i).sheafRestrict.map (glueHomOfStalkMap hU φ ψ hψ) = φ i :=
+  sheafRestrict_map_glueHom hU _ i
+
+/-- The stalk map of `glueHomOfStalkMap` at every point `x` is `ψ x`. -/
+@[simp, reassoc]
+theorem stalkFunctor_map_glueHomOfStalkMap (x : X) :
+    (Presheaf.stalkFunctor C x).map (glueHomOfStalkMap hU φ ψ hψ).hom = ψ x := by
+  obtain ⟨i, hx⟩ := hU.exists_mem x
+  exact (stalkFunctor_map_glueHom hU _ i hx).trans (hψ i x hx)
+
+/-- `glueHomOfStalkMap` is an isomorphism when every `φ i` is one. -/
+instance isIso_glueHomOfStalkMap [∀ i, IsIso (φ i)] : IsIso (glueHomOfStalkMap hU φ ψ hψ) :=
+  isIso_glueHom hU _
+
+end glueHomOfStalkMap
+
+include FC CC in
+/-- The isomorphism `F ≅ G` glued from isomorphisms `φ i` of the restrictions of `F` and `G` to
+the members of an open cover `U`, given a map `ψ x` on the stalks at each point `x` of `X` such
+that the stalk map of every `φ i` at every point `x` of `U i`, read through
+`TopologicalSpace.Opens.sheafRestrictStalkMap`, is `ψ x`. Its morphism is `glueHomOfStalkMap`
+(`TopCat.Sheaf.glueIsoOfStalkMap_hom`), whose stalk map at `x` is `ψ x`. -/
+noncomputable def glueIsoOfStalkMap (hU : IsOpenCover U)
+    (φ : ∀ i, (U i).sheafRestrict.obj F ≅ (U i).sheafRestrict.obj G)
+    (ψ : ∀ x : X, F.presheaf.stalk x ⟶ G.presheaf.stalk x)
+    (hψ : ∀ i (x : X) (hx : x ∈ U i), (U i).sheafRestrictStalkMap (φ i).hom ⟨x, hx⟩ = ψ x) :
+    F ≅ G :=
+  asIso (glueHomOfStalkMap hU (fun i ↦ (φ i).hom) ψ hψ)
+
+@[simp]
+theorem glueIsoOfStalkMap_hom (hU : IsOpenCover U)
+    (φ : ∀ i, (U i).sheafRestrict.obj F ≅ (U i).sheafRestrict.obj G)
+    (ψ : ∀ x : X, F.presheaf.stalk x ⟶ G.presheaf.stalk x)
+    (hψ : ∀ i (x : X) (hx : x ∈ U i), (U i).sheafRestrictStalkMap (φ i).hom ⟨x, hx⟩ = ψ x) :
+    (glueIsoOfStalkMap hU φ ψ hψ).hom = glueHomOfStalkMap hU (fun i ↦ (φ i).hom) ψ hψ :=
+  (rfl)
 
 end Stalks
 
