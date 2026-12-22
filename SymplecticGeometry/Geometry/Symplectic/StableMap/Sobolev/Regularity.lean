@@ -159,12 +159,13 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
           _ →L[ℝ] ((componentMap hu₀ z.1 : C z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
         (σ z.1 z.2) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)))
       -- The general lemmas have the base point `componentMap hu₀ i y`, which is `u₀ ⟨i, y⟩` by
-      -- `componentMap_apply`. The rest is `ContinuousLinearMap.comp_apply`, which cannot be
-      -- rewritten here: the composite above is typed into `TangentSpace I (u₀ z)`.
-      (fun i ↦ (J.contMDiff_hom_pullback_fiberEquiv_comp G (componentMap hu₀ i).contMDiff
-          (σ i).contMDiff).congr fun v ↦ by
+      -- `componentMap_apply`. `fiberEquiv_comp_apply` types the composite into
+      -- `TangentSpace I (componentMap hu₀ i y)`, the composite above into `TangentSpace I (u₀ z)`:
+      -- `exact` unfolds `componentMap` to match them, which `rw` would not.
+      (fun i ↦ ((J.contMDiff_hom_pullback_fiberEquiv_comp_iff G (componentMap hu₀ i).contMDiff
+          (σ i)).1 (σ i).contMDiff).congr fun v ↦ by
         rw [componentMap_apply]
-        rfl)
+        exact congrArg _ (J.fiberEquiv_comp_apply _ _ _))
       (fun z ↦ componentMap_apply hu₀ z.1 z.2 ▸
         (J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp _
           (componentMap hu₀ z.1) _).1 (hσ z.1 z.2))
