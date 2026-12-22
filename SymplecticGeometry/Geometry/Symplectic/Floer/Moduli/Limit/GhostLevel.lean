@@ -60,6 +60,8 @@ open Filter MeasureTheory Metric Set Topology
 open scoped Manifold
 open Complex (equivRealProdCLM)
 
+open SymplecticGeometry (IsConvergentRoot)
+
 namespace TauCeti.SmoothTwoForm
 
 section Tree

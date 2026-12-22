@@ -124,6 +124,8 @@ open Complex (equivRealProdCLM
   preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
   setIntegral_preimage_equivRealProdCLM_symm)
 
+open SymplecticGeometry (IsConvergentRoot)
+
 namespace TauCeti.SmoothTwoForm
 
 section Tree

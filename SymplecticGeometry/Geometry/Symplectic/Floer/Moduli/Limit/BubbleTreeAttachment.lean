@@ -83,6 +83,8 @@ public section
 open Complex Filter Function Metric Set Topology
 open scoped Manifold
 
+open SymplecticGeometry (IsConvergentRoot)
+
 namespace TauCeti.SmoothTwoForm
 
 section Tree

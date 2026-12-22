@@ -37,6 +37,11 @@ itself: the annuli of radii comparable to `R κₙ`, for large `R`, about its co
 
 ## Main results
 
+In the namespace `SymplecticGeometry`:
+
+* `IsConvergentRoot`: a root of rescalings with eventually positive converging scales, whose
+  point at the root tends to a given `c₀`;
+
 In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.eventually_mul_pos`: the composed scales `εₙ ε'ₙ` of a level are eventually
@@ -56,8 +61,6 @@ In the namespace `TauCeti.SmoothTwoForm`:
   energy densities of the rescaled maps converge off `Z` as the third bound asks;
   `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto` is the third bound for such
   a level;
-* `IsConvergentRoot`: a root of rescalings with eventually positive converging scales, whose
-  point at the root tends to a given `c₀`;
 * `IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`: below a level whose root is an
   `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`, the composed centres tend to
   `c₀`, and the root of every child is an `IsConvergentRoot` for `c₀`;
@@ -177,6 +180,24 @@ open scoped Manifold
 
 open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image
   setIntegral_preimage_equivRealProdCLM_symm)
+
+namespace SymplecticGeometry
+
+/-- **A converging root about a point.** The root `(sₙ, εₙ, w₀)` of the rescalings
+`w ↦ uₙ(sₙ + εₙ w)` has eventually positive scales `εₙ`, which converge, and its point
+`sₙ + εₙ w₀` tends to `c₀`. Below a level whose root has this property, the root of every child
+has it too (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). -/
+structure IsConvergentRoot (c₀ : ℝ × ℝ) (s : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w₀ : ℝ × ℝ) : Prop where
+  /-- The scales are eventually positive. -/
+  eventually_pos : ∀ᶠ n in atTop, 0 < ε n
+  /-- The scales converge. -/
+  exists_tendsto : ∃ ε₀, Tendsto ε atTop (𝓝 ε₀)
+  /-- The point at the root tends to `c₀`. -/
+  tendsto : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
+
+end SymplecticGeometry
+
+open SymplecticGeometry (IsConvergentRoot)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -462,18 +483,6 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boun
   h.eventually_setIntegral_annulus_lt_atTop hκ₀ hloc
     (h.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ hK hW hXs hXt he he_inj hU
       hu huK hvK)
-
-/-- **A converging root about a point.** The root `(sₙ, εₙ, w₀)` of the rescalings
-`w ↦ uₙ(sₙ + εₙ w)` has eventually positive scales `εₙ`, which converge, and its point
-`sₙ + εₙ w₀` tends to `c₀`. Below a level whose root has this property, the root of every child
-has it too (`IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). -/
-structure IsConvergentRoot (c₀ : ℝ × ℝ) (s : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w₀ : ℝ × ℝ) : Prop where
-  /-- The scales are eventually positive. -/
-  eventually_pos : ∀ᶠ n in atTop, 0 < ε n
-  /-- The scales converge. -/
-  exists_tendsto : ∃ ε₀, Tendsto ε atTop (𝓝 ε₀)
-  /-- The point at the root tends to `c₀`. -/
-  tendsto : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
 
 /-- **The roots below a level about one point.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be
 a level whose root is an `IsConvergentRoot` for `c₀`: it has eventually positive scales
