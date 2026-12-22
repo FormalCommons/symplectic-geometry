@@ -92,8 +92,9 @@ Over `W_IJ`, the sheaf `o_(X_J^reg) ⊗ o_(E_J)^∨` restricted from `Z_J` and t
 `ψ_IJ` of `o_(X_I^reg) ⊗ o_(E_I)^∨` are isomorphic:
 `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso`, with
 `regZeroSetSliceOrientationIso_def`. It splits the orientation line of `E_J` along `I ⊆ J`
-(`Representation.orientationSplitting`), cancels the factor `k ⊗ o(E_(J∖I))` against the normal
-directions of the slice by the slice isomorphism
+(`Representation.orientationSplitting`) and exchanges the two factors with the Koszul sign
+`(-1)^(dim E_I · dim E_(J∖I))`. Then `regZeroSetSliceNormalOrientationIso` cancels the factor
+`k ⊗ o(E_(J∖I))` against the normal directions of the slice by the slice isomorphism
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` for the normal coordinate
 `s_(J∖I)`, and identifies the orientation sheaf of the slice with the pullback of that of
 `X_I^reg` along the local homeomorphism `ψ_IJ`
@@ -579,56 +580,63 @@ theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I 
   exact ModuleCat.hom_ext_iff.trans
     (Eq.congr_left (EquivariantStructure.twist_iso_hom_app_apply _ _ g _ _))
 
-/-- **The isomorphism of the twisted orientation sheaves over the regular zeros**, for `I ⊆ J`.
-Write `W_IJ = regZeroSetSlice h ⊆ Z_J`, `w : W_IJ → Z_J` for the inclusion,
-`ψ = regZeroSetSliceFootprint h : W_IJ → Z_I`, and `𝓕_I` for the sheaf
-`o_(X_I^reg) ⊗ o_(E_I)^∨` on `Z_I` of `regZeroSetOrientationEquivariantStructure`, the twist by
-`k ⊗ o(E_I)` of `regZeroSetOrientationSheaf k I`. This is the isomorphism `w^* 𝓕_J ≅ ψ^* 𝓕_I`
-of sheaves of `k`-modules on `W_IJ`. With `C = regLocusSlice h` charted as the slice of the normal
+/-- **The slice comparison of orientation sheaves over the regular zeros**, for `I ⊆ J`. Write
+`W_IJ = regZeroSetSlice h ⊆ Z_J`, `w : W_IJ → Z_J` for the inclusion,
+`ψ = regZeroSetSliceFootprint h : W_IJ → Z_I`, and `𝓕_I = regZeroSetOrientationSheaf k I`, the
+restriction to `Z_I` of the orientation sheaf of `X_I^reg`. This is the isomorphism
+`Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J) ≅ ψ^* 𝓕_I` of sheaves of `k`-modules on `W_IJ`, where
+`E_(J∖I) = ∏_(α ∈ J∖I) E_α`. With `C = regLocusSlice h` charted as the slice of the normal
 coordinate `s_(J∖I)` (`isNormalCoordinate_regLocusSlice`), `r : W_IJ → C` the inclusion and
 `ψ_C = regLocusSliceFootprint h : C → X_I^reg`, it is the composite
-(`regZeroSetSliceOrientationIso_def`) of
+(`regZeroSetSliceNormalOrientationIso_def`) of
 
-* the twist moved past the pullback along `w` (`TopCat.Sheaf.pullbackSheafComposeIso`);
-* the splitting `k ⊗ o(E_J) ≅ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))`, that is
-  `Representation.orientationSplitting` followed by the symmetry of the tensor product, and the
-  currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which together make the twist by
-  `k ⊗ o(E_J)` the twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
-* inside the twist by `k ⊗ o(E_I)`: the pullbacks along `W_IJ → Z_J → X_J^reg` and
-  `W_IJ → C → X_J^reg` identified (`ofHom_subtypeVal_regZeroSetSlice_comp`), the twist by
-  `k ⊗ o(E_(J∖I))` moved past the pullback along `r`, `r^*` of the slice isomorphism
-  `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` followed by the inverse of
-  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the local
-  homeomorphism `ψ_C` (`isLocalHomeomorph_regLocusSliceFootprint`), and the pullbacks along
-  `W_IJ → C → X_I^reg` and `W_IJ → Z_I → X_I^reg` identified
-  (`ofHom_regZeroSetSliceFootprint_comp`);
-* the twist by `k ⊗ o(E_I)` moved back past the pullback along `ψ`.
+* the pullbacks along `W_IJ → Z_J → X_J^reg` and `W_IJ → C → X_J^reg` identified
+  (`ofHom_subtypeVal_regZeroSetSlice_comp`);
+* the twist by `k ⊗ o(E_(J∖I))` moved past the pullback along `r`
+  (`TopCat.Sheaf.pullbackSheafComposeIso`);
+* `r^*` of the slice isomorphism `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso`
+  followed by the inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
+  for the local homeomorphism `ψ_C` (`isLocalHomeomorph_regLocusSliceFootprint`);
+* the pullbacks along `W_IJ → C → X_I^reg` and `W_IJ → Z_I → X_I^reg` identified
+  (`ofHom_regZeroSetSliceFootprint_comp`).
 
 The line `k ⊗ o(F)` of the slice isomorphism is `k ⊗ o(E_(J∖I))` itself, since the target `F`
-of `TauCeti.kuranishiSdiff` is `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. Neither local orientability nor the
-invertibility of the orders of the groups `Γ_α` is assumed. -/
-def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
-    (Sheaf.pullback (ModuleCat.{w} k)
-        (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+of `TauCeti.kuranishiSdiff` is `E_(J∖I)`. -/
+def regZeroSetSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((Sheaf.pullback (ModuleCat.{w} k)
+          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
           (𝒜.regZeroSetOrientationSheaf k J)) ≅
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) :=
+        (𝒜.regZeroSetOrientationSheaf k I) :=
   letI := 𝒜.regLocusChartedSpace J
   letI := 𝒜.regLocusChartedSpace I
   letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
-      (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
-    (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-      ((Representation.orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ
-        TensorProduct.comm k _ _).symm.toModuleIso.op)).app _ ≪≫
-    (Sheaf.sheafComposeIhomTensorIso
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-      ((sheafCompose _ (ihom (ModuleCat.of k
+  (sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).app _ ≪≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).symm.app _) ≪≫
+    (Sheaf.pullbackSheafComposeIso
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (ofHom (𝒜.regZeroSetSliceInclusion h))).symm.app _ ≪≫
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceInclusion h))).mapIso
+      ((𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+          (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm) ≪≫
+    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
+    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+      (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _
+
+theorem regZeroSetSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetSliceNormalOrientationIso k h =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.regLocusChartedSpace I
+      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+      (sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).app _ ≪≫
@@ -644,43 +652,69 @@ def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
               (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm) ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _) ≪≫
+          (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _ :=
+  (rfl)
+
+/-- **The isomorphism of the twisted orientation sheaves over the regular zeros**, for `I ⊆ J`.
+Write `W_IJ = regZeroSetSlice h ⊆ Z_J`, `w : W_IJ → Z_J` for the inclusion,
+`ψ = regZeroSetSliceFootprint h : W_IJ → Z_I`, and `𝓕_I` for the sheaf
+`o_(X_I^reg) ⊗ o_(E_I)^∨` on `Z_I` of `regZeroSetOrientationEquivariantStructure`, the twist by
+`k ⊗ o(E_I)` of `regZeroSetOrientationSheaf k I`. This is the isomorphism `w^* 𝓕_J ≅ ψ^* 𝓕_I`
+of sheaves of `k`-modules on `W_IJ`. With `a = dim E_I` and `b = dim E_(J∖I)`, it is the
+composite (`regZeroSetSliceOrientationIso_def`) of
+
+* the twist moved past the pullback along `w` (`TopCat.Sheaf.pullbackSheafComposeIso`);
+* the twist along the splitting `k ⊗ o(E_J) ≅ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))`, which is
+  `Representation.orientationSplitting` followed by the exchange of the two factors with the
+  Koszul sign `(-1)^(a b)`, `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`; then the currying
+  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by `k ⊗ o(E_J)` the
+  twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
+* inside the twist by `k ⊗ o(E_I)`, the slice comparison
+  `regZeroSetSliceNormalOrientationIso`;
+* the twist by `k ⊗ o(E_I)` moved back past the pullback along `ψ`.
+
+Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is
+assumed. -/
+def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
+    (Sheaf.pullback (ModuleCat.{w} k)
+        (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k J)) ≅
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).obj
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)) :=
+  (Sheaf.pullbackSheafComposeIso
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+      (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
+    (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
+      ((Representation.orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ
+        TensorProduct.comm k _ _ ≪≫ₗ
+        LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (Module.finrank ℝ ((α : I) → E α) *
+          Module.finrank ℝ ((α : (J \ I : Finset A)) → E α)))).symm.toModuleIso.op)).app _ ≪≫
+    (Sheaf.sheafComposeIhomTensorIso
+      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+      (𝒜.regZeroSetSliceNormalOrientationIso k h) ≪≫
     (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
       (ofHom (𝒜.regZeroSetSliceFootprint h))).symm.app (𝒜.regZeroSetOrientationSheaf k I)
 
 theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceOrientationIso k h =
-      letI := 𝒜.regLocusChartedSpace J
-      letI := 𝒜.regLocusChartedSpace I
-      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
       (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
         (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
           ((Representation.orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ
-            TensorProduct.comm k _ _).symm.toModuleIso.op)).app _ ≪≫
+            TensorProduct.comm k _ _ ≪≫ₗ
+            LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (Module.finrank ℝ ((α : I) → E α) *
+              Module.finrank ℝ ((α : (J \ I : Finset A)) → E α)))).symm.toModuleIso.op)).app _ ≪≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-          ((sheafCompose _ (ihom (ModuleCat.of k
-              (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-                  (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).app _ ≪≫
-                (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).symm.app _) ≪≫
-            (Sheaf.pullbackSheafComposeIso
-              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-              (ofHom (𝒜.regZeroSetSliceInclusion h))).symm.app _ ≪≫
-            (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceInclusion h))).mapIso
-              ((𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
-                (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
-                  (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm) ≪≫
-            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
-            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-              (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _) ≪≫
+          (𝒜.regZeroSetSliceNormalOrientationIso k h) ≪≫
         (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
           (ofHom (𝒜.regZeroSetSliceFootprint h))).symm.app (𝒜.regZeroSetOrientationSheaf k I) :=
