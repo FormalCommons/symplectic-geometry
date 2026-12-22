@@ -44,8 +44,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
   bubbling point, has at least two bubbling points at each ghost level.
 * `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`: the same for
   trees of solutions for Floer data at parameters in a compact window, about a point `c₀`, with a
-  mass gap below a threshold that depends only on the data; it asks only for the hypotheses at the
-  root, the level hypotheses being
+  mass gap below a threshold that depends only on the data, with the levels extended to a
+  `BubbleTreeSpheres` by `BubbleTreeLevels.exists_bubbleTreeSpheres`; it asks only for the
+  hypotheses at the root, the level hypotheses being
   `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`.
 
 ## References
@@ -175,17 +176,20 @@ are stable.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame o
 (`IsNondegenerate.IsUniformFloerData`). Then there is `δ₀ > 0`, depending only on the data, such
 that, under the hypotheses of
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` for a bubble
-tree of mass `m > 0` with mass gap `0 < η < δ₀`, the conclusion of
-`IsBubbleTree.exists_two_le_card_of_tendsto` holds for the property of the roots of
-`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`, `IsConvergentRoot c₀`:
-eventually positive converging scales, and centres whose point at the root tends to `c₀`.
+tree of mass `m > 0` with mass gap `0 < η < δ₀`, there is a `BubbleTreeSpheres` `T` for the
+property of the roots of `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`,
+`IsConvergentRoot c₀` (eventually positive converging scales, and centres whose point at the root
+tends to `c₀`), the root `(s, ε, w₀)` and the mass `m`, such that:
 
-That is, there are finitely many levels of the data, each with such a root and a mass, with their
-places in the tree and the child at each bubbling point recorded, that are
-`BubbleTreeLevels.IsBalanced` for `η`: their bubbling points carry masses between `η` and the
-mass of their level minus `η`, and the mass of each level is the area of its map plus the masses
-of its bubbling points. Moreover, `m` is the sum of the areas of their maps, and each level whose
-map is constant has at least two bubbling points. -/
+* `T` is `BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level
+  lie between `η` and the mass of the level minus `η`, and the mass of each level is the area of
+  its map plus the masses of its bubbling points;
+* each level whose map is constant has at least two bubbling points.
+
+So there are finitely many levels of the data, each with such a root and a mass, with their
+places in the tree and the child at each bubbling point recorded, and with the sphere of each
+level; the energies of these spheres sum to `m` (`BubbleTreeSpheres.eq_sum_energy`), and the
+energy of the sphere of each level is the area of its map (`BubbleTreeSpheres.energy_sphere`). -/
 theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
@@ -205,10 +209,9 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
       (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
-      ∃ L : BubbleTreeLevels ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
-          (IsConvergentRoot c₀) s ε w₀ m, L.IsBalanced η ∧
-        (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
-        ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
+      ∃ T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+          (IsConvergentRoot c₀) s ε w₀ m, T.IsBalanced η ∧
+        ∀ i, (∀ y y', T.v i y = T.v i y') → 2 ≤ (T.Z i).card := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m c₀ g h hη₀ hη hm₀ hp hpC hΩ hΩD hc₀ hu hfl hint
     hr hg hconc hneck₀ ↦ ?_⟩
@@ -218,8 +221,10 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
   have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
     (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀)
     (hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x) hfl hint hsw hε₀
-  exact h.exists_two_le_card_of_tendsto (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint)
-    hr hη₀ hm₀ hg hconc hloc₀ hneck₀
+  obtain ⟨L, hL, hsum, hghost⟩ := h.exists_two_le_card_of_tendsto
+    (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint) hr hη₀ hm₀ hg hconc hloc₀ hneck₀
+  obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
+  exact ⟨T, hL, hghost⟩
 
 end Parametric
 
