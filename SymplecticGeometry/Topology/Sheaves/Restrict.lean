@@ -91,6 +91,9 @@ isomorphisms together.
   `eqToHom`s of `TopologicalSpace.Opens.sheafRestrict_obj_obj_obj'` and
   `TopCat.Sheaf.pushforward_obj_obj_obj` (from `Pushforward.lean`), so that composites with it
   reassociate without unfolding.
+  The unit is written the same way, as a restriction map of `F` followed by these two
+  `eqToHom`s (`IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`); its form for opens
+  cannot be, since the adjunction for opens is typed only up to unfolding.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -388,7 +391,14 @@ noncomputable def sheafRestrictPushforwardAdjunction :
 variable {A}
 
 /-- On an open `W` of `X`, the unit of `sheafRestrictPushforwardAdjunction` at a sheaf `F` is the
-restriction map of `F` from `W` to `W ∩ U`, the image of the preimage of `W` in `U`. -/
+restriction map of `F` from `W` to `W ∩ U`, the image of the preimage of `W` in `U`.
+
+The two sides have the same type only up to unfolding, and no right side can fix that: the
+adjunction composes `U.sheafRestrict`, whose sheaves live on `↥U`, with the pushforward along
+`U.inclusion'`, whose sheaves live on `(Opens.toTopCat X).obj U`, so the target of the unit is
+already a term that type-checks only by unfolding. Composites with this lemma therefore do not
+reassociate after a rewrite; `IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`, for the
+adjunction stated with the pushforward along `ContinuousMap.subtypeVal`, is the form that does. -/
 @[simp]
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
     (F : Sheaf (Opens.grothendieckTopology X) A) (W : Opens X) :
@@ -667,7 +677,7 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : 
   refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun W hxW ↦ ?_
   obtain ⟨V, hVW, hxV, hV⟩ := h W hxW
   refine ⟨V, hVW, hxV, ?_⟩
-  have e : F.presheaf.map (homOfLE (Set.image_preimage_subset _ _) :
+  have e : F.presheaf.map (homOfLE (U.isOpenEmbedding.isOpenMap.functor_obj_map_obj_le V) :
       U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj V) ⟶ V).op =
         F.presheaf.map (homOfLE inf_le_left).op ≫
           F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op := by
@@ -1083,12 +1093,23 @@ lemma functor_obj_map_obj_subtypeVal_le (W : Opens X) :
   (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor_obj_map_obj_le W
 
 /-- On an open `W` of `X`, the unit of `IsOpen.sheafRestrictPushforwardAdjunction` at a sheaf `F`
-is the restriction map of `F` from `W` to `W ∩ s`, the image of the preimage of `W` in `s`. -/
-@[simp]
+is the restriction map of `F` from `W` to `W ∩ s`, the image of the preimage `ι⁻¹(W)` in `s`. The
+sections of `F` over that image are those of `F|_s` over `ι⁻¹(W)` by
+`Opens.sheafRestrict_obj_obj_obj'`, and these are the sections of `ι_* (F|_s)` over `W` by
+`TopCat.Sheaf.pushforward_obj_obj_obj`; the two `eqToHom`s make both sides have the same type
+without unfolding `Opens.sheafRestrict` or the pushforward, so that composites with the unit
+reassociate after a rewrite. -/
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app (F : X.Sheaf A) (W : Opens X) :
     ((hs.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
-      F.obj.map (homOfLE (hs.functor_obj_map_obj_subtypeVal_le W)).op :=
-  Opens.sheafRestrictPushforwardAdjunction_unit_app_hom_app ⟨s, hs⟩ F W
+      F.obj.map (homOfLE (hs.functor_obj_map_obj_subtypeVal_le W)).op ≫
+        eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ F
+          ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W)).symm ≫
+        eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
+          ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F) W).symm := by
+  rw [eqToHom_trans]
+  -- the composite of the two `eqToHom`s is an identity by definition
+  exact (Opens.sheafRestrictPushforwardAdjunction_unit_app_hom_app ⟨s, hs⟩ F W).trans
+    (Category.comp_id _).symm
 
 /-- At a sheaf `G` on `s`, the counit of `IsOpen.sheafRestrictPushforwardAdjunction` is the
 isomorphism `IsOpen.sheafRestrictPushforwardIso G`. -/
@@ -1115,10 +1136,7 @@ lemma sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app (F : X.Sheaf A)
   rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     sheafRestrictPushforwardAdjunction_unit_app_hom_app, TopCat.Sheaf.pushforward_map,
     TopCat.Presheaf.pushforward_map_app']
-  -- the two sides differ by the `eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'` and
-  -- `TopCat.Sheaf.pushforward_obj_obj_obj`, identities by definition; `rw [eqToHom_refl]` does not
-  -- match them, since their two sides agree only by unfolding
-  exact congrArg (_ ≫ ·) ((Category.comp_id _).symm.trans (Category.id_comp _).symm)
+  simp
 
 /-- The counit of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism, so the
 pushforward of sheaves along `ContinuousMap.subtypeVal s` is fully faithful. -/
