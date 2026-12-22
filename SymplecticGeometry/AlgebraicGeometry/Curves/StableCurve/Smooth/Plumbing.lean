@@ -173,6 +173,8 @@ stable tree (`TreeCurve.plumb_eq_toModuli_stratumDeform`).
   same point.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_plumb`: near `(0, 0)` the cross ratios of
   the plumbing are quotients of polynomials in the parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_plumb`: the plumbing is
+  continuous near `(0, 0)`.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumb_zero`: the plumbing of a stable tree at
   parameters `(0, 0)` is its point.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform`,
@@ -1327,6 +1329,19 @@ theorem plumb_eq_toModuli_stratumDeform (hC : C.IsStable) (s : C.Flag × Bool �
   refine Subtype.ext ?_
   rw [plumb_def, dite_eq_left h, coe_toModuli]
   exact C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs
+/-- **The plumbing is continuous near `(0, 0)`**: on a neighbourhood of `0`, its cross ratios
+are the quotients `TreeCurve.plumbCrossRatios` of polynomials in the parameters, which are
+continuous there. -/
+theorem eventually_continuousAt_plumb (hC : C.IsStable) :
+    ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
+      ContinuousAt (fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦ C.plumb hC st.1 st.2)
+        st := by
+  filter_upwards [C.eventually_good.eventually_nhds, (C.eventually_coe_plumb hC).eventually_nhds]
+    with st hg hcoe
+  refine IsInducing.subtypeVal.continuousAt_iff.2 (continuousAt_pi.2 fun q ↦ ?_)
+  refine (C.continuousAt_plumbCrossRatios hg q).congr ?_
+  filter_upwards [hcoe] with st' h
+  exact (congrFun h q).symm
 
 /-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
 theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
