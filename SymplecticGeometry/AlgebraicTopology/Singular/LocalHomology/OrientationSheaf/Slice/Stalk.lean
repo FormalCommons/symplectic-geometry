@@ -189,8 +189,7 @@ theorem localHomologyMap_productChartInteriorSlice (h : IsNormalCoordinate I I' 
             ((h.mem_interiorSliceSource_iff y).2 hx)⟩ (finrank ℝ E)).hom ≫
         localHomologyMap (ModuleCat.of k k)
           ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C)))
-          (S := {((0 : F), y)}) (T := {((0 : F), (y : C))})
-          (by simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff])
+          (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset _ 0 y)
           (finrank ℝ E) ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), (y : C))} : Set (F × C)))
           (he.finrank_eq_add hx)) ≫
@@ -561,8 +560,7 @@ theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
     (l ⊗ₜ c)
   have hdeg := (eqToHom_naturality (fun d ↦ localHomologyMap (ModuleCat.of k k)
     ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C)))
-    (S := {((0 : F), y)}) (T := {((0 : F), (y : C))})
-    (by simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff]) d)
+    (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset _ 0 y) d)
     (he.finrank_eq_add hx).symm).symm
   rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply,
