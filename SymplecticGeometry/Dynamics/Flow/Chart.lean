@@ -32,8 +32,8 @@ that runs from the target of the first to the target of the second.
   gives the same for a set `B` described by backward orbits, as the kernel of that projection.
 * Let `Eₛ` and `Eᵤ` be complementary subspaces of a finite-dimensional target of `q` that the
   time maps, `|t| ≤ 1`, keep near `0`. Then `φ`, read on the product `Eₛ × Eᵤ` through the
-  splitting `Submodule.prodEquivOfIsCompl`, gives a map `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that satisfies
-  on every small box `closedBall 0 r ×ˢ closedBall 0 r` the hypotheses on the flow of the
+  splitting `Submodule.prodEquivOfIsTopCompl`, gives a map `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that
+  satisfies on every small box `closedBall 0 r ×ˢ closedBall 0 r` the hypotheses on the flow of the
   continuous-time λ-lemmas `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
   `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`
   (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`): `Φ 0` is the identity there, and `Φ` is a
@@ -224,12 +224,14 @@ theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
         φ t (q.symm (x.1 + x.2)) ∈ q.source ∧
           ((Φ t x).1 : V) + (Φ t x).2 = (q ∘ φ t ∘ q.symm) (x.1 + x.2) := by
   classical
-  -- The splitting of `V` into `Eₛ` and `Eᵤ`.
-  let j : (Eₛ × Eᵤ) ≃L[ℝ] V := (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv
-  have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := by
-    simp [j, LinearEquiv.coe_toContinuousLinearEquiv']
+  -- The splitting of `V` into `Eₛ` and `Eᵤ`; in finite dimension the complements are topological.
+  have hE' : Eₛ.IsTopCompl Eᵤ :=
+    Submodule.IsCompl.isTopCompl_of_isClosed_of_finiteDimensional hE
+      Eₛ.isClosed_of_finiteDimensional
+  let j : (Eₛ × Eᵤ) ≃L[ℝ] V := Submodule.prodEquivOfIsTopCompl Eₛ Eᵤ hE'
+  have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := Submodule.prodEquivOfIsTopCompl_apply hE' p
   have hjs (w : V) : j.symm w = (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).symm w := by
-    simp [j, LinearEquiv.coe_toContinuousLinearEquiv_symm']
+    rw [Submodule.coe_symm_prodEquivOfIsTopCompl]
   have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
   -- A point outside every small box, unless `Eₛ × Eᵤ` is zero.
   obtain ⟨J, hJ⟩ : ∃ J : Eₛ × Eᵤ, J ≠ 0 ∨ Subsingleton (Eₛ × Eᵤ) := by

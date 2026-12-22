@@ -12,7 +12,8 @@ import Mathlib.LinearAlgebra.Projection
 # Complements given by an idempotent continuous linear map
 
 An idempotent continuous linear map `P` splits its domain into its range and its kernel, which
-are complements. This file states that, and gives the kernel and the range of the complementary
+are complements, and `v - P v` is the component of a vector `v` in the kernel. This file states
+that, and gives the kernel and the range of the complementary
 idempotent `1 - P` as a continuous linear map: they are the range and the kernel of `P`.
 Mathlib states these for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
 `LinearMap.IsIdempotentElem.ker_eq_range_one_sub`,
@@ -22,6 +23,7 @@ Mathlib states these for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
 
 * `ContinuousLinearMap.IsIdempotentElem.isCompl`: the range and the kernel of an idempotent `P`
   are complements.
+* `ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker`: an idempotent `P` kills `v - P v`.
 * `ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub`: the kernel of an idempotent `P` is
   the range of `1 - P`.
 * `ContinuousLinearMap.IsIdempotentElem.range_eq_ker_one_sub`: the range of an idempotent `P` is
@@ -37,6 +39,12 @@ namespace ContinuousLinearMap.IsIdempotentElem
 theorem isCompl {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] [TopologicalSpace M]
     {P : M →L[R] M} (hP : IsIdempotentElem P) : IsCompl P.range P.ker :=
   LinearMap.IsIdempotentElem.isCompl (toLinearMap hP)
+
+/-- An idempotent continuous linear map `P` kills `v - P v`: this vector is the component of `v`
+in the kernel of `P`. -/
+theorem sub_apply_mem_ker {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    [TopologicalSpace M] {P : M →L[R] M} (hP : IsIdempotentElem P) (v : M) : v - P v ∈ P.ker := by
+  rw [LinearMap.mem_ker, coe_coe, map_sub, ← mul_apply_eq_comp, hP.eq, sub_self]
 
 section OneSub
 
