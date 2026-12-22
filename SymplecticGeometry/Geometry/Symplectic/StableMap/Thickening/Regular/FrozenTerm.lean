@@ -124,9 +124,8 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
       Or.inl ((α.chart.fibreHomeomorph_mk_mem_nodes_iff b _).2 hz)
     have h0 := CurveChart.eventually_pullback_eq_zero (c := α.chart)
       (η := (α.perturbation e).val) (φ := φ)
-      ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-        (α.chart.perturbationForms_le_relativeFormsVanishingNear
-          (α.perturbation e).property)).filter_mono (nhds_le_nhdsSet hN))
+      (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear
+        (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) hN)
     have hc : Continuous fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (⟨i, p.1.proj⟩ : Σ i, X i) :=
       continuous_sigmaMk.comp hproj
     refine ((contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).contMDiffAt
