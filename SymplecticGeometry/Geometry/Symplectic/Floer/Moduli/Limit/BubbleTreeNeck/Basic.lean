@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
-public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.PairCondition
 import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
@@ -56,14 +56,16 @@ In the namespace `TauCeti.SmoothTwoForm`:
   energy densities of the rescaled maps converge off `Z` as the third bound asks;
   `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto` is the third bound for such
   a level;
-* `IsBubbleTreeNeck`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) that also carries the
-  three neck bounds above, with threshold `δ` for the annulus, at every level, every bubbling point
-  and every child level there; `IsBubbleTreeNeck.isBubbleTree` forgets the bounds;
+* `IsSmallNeck`: the three neck bounds above, with threshold `δ` for the annulus, between a level
+  and every child level at one of its bubbling points;
+* `IsBubbleTreeNeck`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) with these bounds at
+  every level and every bubbling point, the instance of `TauCeti.SmoothTwoForm.IsBubbleTreeWith`
+  for `IsSmallNeck`; `IsBubbleTreeWith.isBubbleTree` forgets the bounds;
 * `IsBubbleTree.isBubbleTreeNeck_of_imp`: a bubble tree with mass gap `η < δ` is an
   `IsBubbleTreeNeck`, if the integrability and convergence hypotheses of the bounds above hold at
   every level of the data whose root has a property `P` that the root of the tree has and that
-  passes from a level to its children. The proof is an induction on the tree, in which the unit
-  condition of a child tree is the mass gap that the annulus bound needs;
+  passes from a level to its children. The proof is `IsBubbleTree.isBubbleTreeWith_of_imp`, in
+  which the unit condition of a child tree is the mass gap that the annulus bound needs;
 * `IsBubbleTree.isBubbleTreeNeck`: the case of trees with eventually positive root scales, with
   the hypotheses at every level of the data;
 * `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: the case of trees with eventually positive root
@@ -510,9 +512,9 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boun
 
 /-! ### The necks of a whole bubble tree -/
 
-/-- **A bubble tree with neck energy below `δ`.** A refinement of
-`TauCeti.SmoothTwoForm.IsBubbleTree` with mass gap `η` that also records, at every level of the
-tree and every bubbling point `z` of it, bounds on the energy of the neck between the level and
+/-- **Small energy on the neck between a level and a child.** Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level of a bubble tree with mass gap `η`, and `z`
+one of its bubbling points. This records bounds on the energy of the neck between the level and
 any child level at `z`, of scales `ε''ₙ`, centres `s''ₙ` and unit-disc energy `a''`. Write
 `κₙ = εₙ ε'ₙ` for the composed scales of the level and `σₙ = sₙ + εₙ s'ₙ + κₙ s''ₙ` for the
 composed centres of the child. For annuli of `ℂ` about `σₙ`, read through
@@ -525,69 +527,63 @@ composed centres of the child. For annuli of `ℂ` about `σₙ`, read through
 * `inner`: for every `η' > 0` and large `R`, the annuli
   `R κₙ ε''ₙ / 2 ≤ |w - σₙ| ≤ 3 R κₙ ε''ₙ / 2` eventually carry energy less than `η'`.
 
-The bounds are required for every child level at `z`, not only for the top level of the child
-tree, so that they apply to any pair of levels given explicitly. At the pairs of the tree, the
-condition `m' z ≤ a'' + η` of `annulus` is the unit condition of the child tree. With the child
-scale `8 κₙ ε''ₙ`, and `8 R` in place of `R` in `inner`, the bounds have the form of the
-hypotheses of Tau Ceti's
-`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`.
-`IsBubbleTreeNeck.isBubbleTree` forgets the bounds, and `IsBubbleTree.isBubbleTreeNeck` proves
-them from hypotheses on the levels. -/
-inductive IsBubbleTreeNeck (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
-    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η δ : ℝ) (u : ℕ → ℝ × ℝ → M) :
-    (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop
-  /-- A bubble tree with neck energy below `δ` is a level as in `IsBubbleTree`, with a bubble
-  tree with neck energy below `δ` at each of its bubbling points, and the neck bounds between the
-  level and every child level at each of them. -/
-  | intro {s : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} (ε' : ℕ → ℝ) (s' : ℕ → ℝ × ℝ)
-      (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M) (q : M) (m' : ℝ × ℝ → ℝ) (a : ℝ)
-      (level : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
-      (unit : 0 < a ∧ m ≤ a + η)
-      (mass : ∀ z ∈ Z, η ≤ m' z ∧ m' z + η ≤ m)
-      (child : ∀ z ∈ Z, IsBubbleTreeNeck ω Ks Kt J₀ e η δ u (fun n ↦ s n + ε n • s' n)
-        (fun n ↦ ε n * ε' n) z (m' z))
-      (outer : ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
-        ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
-        IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-          Z'' v'' q'' m'' a'' →
-        ∀ η' > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-          ∫ w in {w : ℂ |
-              r * (ε n * ε' n) / 2 ≤
-                ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-              ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-                3 * (r * (ε n * ε' n)) / 2},
-            ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
-      (annulus : ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
-        ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
-        IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-          Z'' v'' q'' m'' a'' → m' z ≤ a'' + η →
-        ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
-          ∫ w in {w : ℂ |
-              2 * (ε n * ε' n * ε'' n) ≤
-                ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-              ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-                2 * (ρ * (ε n * ε' n))},
-            ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ)
-      (inner : ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
-        ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
-        IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-          Z'' v'' q'' m'' a'' →
-        ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
-          ∫ w in {w : ℂ |
-              R * (ε n * ε' n * ε'' n) / 2 ≤
-                ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-              ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-                3 * (R * (ε n * ε' n * ε'' n)) / 2},
-            ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η') :
-      IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m
+The bounds are required for every child level at `z`, not only for the top level of a child tree,
+so that they apply to any pair of levels given explicitly. With the child scale `8 κₙ ε''ₙ`, and
+`8 R` in place of `R` in `inner`, they have the form of the hypotheses of Tau Ceti's
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`. -/
+structure IsSmallNeck (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
+    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η δ : ℝ) (u : ℕ → ℝ × ℝ → M)
+    (s : ℕ → ℝ × ℝ) (ε ε' : ℕ → ℝ) (s' : ℕ → ℝ × ℝ) (v : ℝ × ℝ → M) (m' : ℝ × ℝ → ℝ)
+    (z : ℝ × ℝ) : Prop where
+  /-- The outer collars of the neck eventually carry as little energy as asked. -/
+  outer : ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
+    ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
+    IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
+      Z'' v'' q'' m'' a'' →
+    ∀ η' > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ |
+          r * (ε n * ε' n) / 2 ≤
+            ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
+            3 * (r * (ε n * ε' n)) / 2},
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η'
+  /-- The neck eventually carries energy less than `δ`, for a child level whose unit disc keeps
+  the mass at `z` up to `η`. -/
+  annulus : ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
+    ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
+    IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
+      Z'' v'' q'' m'' a'' → m' z ≤ a'' + η →
+    ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ |
+          2 * (ε n * ε' n * ε'' n) ≤
+            ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
+            2 * (ρ * (ε n * ε' n))},
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ
+  /-- The inner collars of the neck eventually carry as little energy as asked. -/
+  inner : ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
+    ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
+    IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
+      Z'' v'' q'' m'' a'' →
+    ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ |
+          R * (ε n * ε' n * ε'' n) / 2 ≤
+            ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
+            3 * (R * (ε n * ε' n * ε'' n)) / 2},
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η'
 
-/-- A bubble tree with neck energy below `δ` is a bubble tree with the same mass gap. -/
-theorem IsBubbleTreeNeck.isBubbleTree {η δ m : ℝ}
-    (h : IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m) :
-    IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m := by
-  induction h with
-  | intro ε' s' Z v q m' a hlevel hunit hmass _ _ _ _ ih =>
-    exact .intro ε' s' Z v q m' a hlevel hunit hmass ih
+/-- **A bubble tree with neck energy below `δ`.** A bubble tree with mass gap `η`
+(`TauCeti.SmoothTwoForm.IsBubbleTree`) with the neck bounds of `IsSmallNeck`, with threshold `δ`
+for the annulus, at every level and every bubbling point `z` of it
+(`TauCeti.SmoothTwoForm.IsBubbleTreeWith`). At the pairs of the tree, the condition
+`m' z ≤ a'' + η` of the annulus bound is the unit condition of the child tree.
+`IsBubbleTreeWith.isBubbleTree` forgets the bounds, and `IsBubbleTree.isBubbleTreeNeck` proves
+them from hypotheses on the levels. -/
+abbrev IsBubbleTreeNeck (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
+    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η δ : ℝ) (u : ℕ → ℝ × ℝ → M) :
+    (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop :=
+  IsBubbleTreeWith ω Ks Kt J₀ e η u (IsSmallNeck ω Ks Kt J₀ e η δ u)
 
 /-- **The necks of a bubble tree, for a property of the roots kept by the tree.** Let `P` be a
 property of the roots `(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` such that, at every
@@ -642,19 +638,19 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_imp {η δ m : ℝ}
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
     IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
-  induction h with
-  | intro ε' s' Z v q m' a hlevel hunit hmass _ ih =>
-    obtain ⟨hκ, hPc⟩ := hchild hlevel hP
-    refine .intro ε' s' Z v q m' a hlevel hunit hmass (fun z hz ↦ ih z hz (hPc z hz))
-      (fun z hz _ _ _ _ _ _ _ hc ↦
+  refine h.isBubbleTreeWith_of_imp P hP (fun _ _ _ _ _ _ _ _ _ _ hl hPl ↦ (hchild hl hPl).2)
+    fun _ _ _ _ _ _ _ _ _ _ hlevel hPl z hz ↦ ?_
+  obtain ⟨hκ, hPc⟩ := hchild hlevel hPl
+  exact
+    { outer := fun _ _ _ _ _ _ _ hc ↦
         hlevel.eventually_setIntegral_annulus_lt_of_tendsto hz hκ hc.tendsto_center
-          (hloc hlevel hP z hz))
-      (fun z hz _ _ _ _ _ _ _ hc hmη ↦
+          (hloc hlevel hPl z hz)
+      annulus := fun _ _ _ _ _ _ _ hc hmη ↦
         hlevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel hz hκ hc hmη hηδ
-          (hloc hlevel hP z hz))
-      (fun z hz _ _ _ _ _ _ _ hc ↦ ?_)
-    exact hc.eventually_setIntegral_annulus_lt_atTop (hchild hc (hPc z hz)).1
-      (hlocR hc (hPc z hz)) (hdens hc (hPc z hz))
+          (hloc hlevel hPl z hz)
+      inner := fun _ _ _ _ _ _ _ hc ↦
+        hc.eventually_setIntegral_annulus_lt_atTop (hchild hc (hPc z hz)).1
+          (hlocR hc (hPc z hz)) (hdens hc (hPc z hz)) }
 
 /-- **The necks of a bubble tree.** A bubble tree with mass gap `η < δ` and eventually positive
 root scales `εₙ` has neck energy below `δ` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), provided
@@ -860,7 +856,7 @@ there is `η₁ > 0` such that for every threshold `δ` and every gap `η` with 
 points carries a bubble tree of mass `m z` with mass gap `η` and neck energy below `δ`
 (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z`
 and the energies of the data at the parameters `p_{φ n}`. The underlying bubble trees are given by
-`IsBubbleTreeNeck.isBubbleTree`. -/
+`IsBubbleTreeWith.isBubbleTree`. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric
     (hω : ω.IsNondegenerate)
     (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x) (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))}

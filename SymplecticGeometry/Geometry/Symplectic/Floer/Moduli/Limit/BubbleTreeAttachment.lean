@@ -33,10 +33,12 @@ In the namespace `TauCeti.SmoothTwoForm`:
   to its parent for data at parameters in `C`, under the soft-rescaling hypotheses on the neck
   about the composed centres `σₙ = cₙ + κₙ s''ₙ` of the child, for a child scale `k κₙ ε''ₙ`
   with any constant `k > 0`;
-* `IsAttachedBubbleTree`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) in which, at every
-  level and every bubbling point `z`, every child level at `z` whose unit disc keeps all but at most
-  `η` of the mass `m' z` is attached to the level at `z`; `IsAttachedBubbleTree.isBubbleTree`
-  forgets the attachment;
+* `IsAttachedChild`: at a bubbling point `z` of a level, every child level at `z` whose unit disc
+  keeps all but at most `η` of the mass `m' z` is attached to the level at `z`;
+* `IsAttachedBubbleTree`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) with this condition
+  at every level and every bubbling point, the instance of
+  `TauCeti.SmoothTwoForm.IsBubbleTreeWith` for `IsAttachedChild`;
+  `IsBubbleTreeWith.isBubbleTree` forgets the attachment;
 * `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`: a
   bubble tree with neck energy below a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`,
   `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) of
@@ -56,12 +58,13 @@ rescaling is the parent at `cₙ` by `κₙ`, converging off `Z` to `v`, and the
 `σₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`.
 
 The constant `k` is there for the trees of `IsBubbleTreeNeck`, whose annulus bound starts at
-`2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`. The second theorem is an
-induction on such a tree, which applies the first with `k = 8` at each level, to every child level
-whose unit disc keeps the mass up to `η`; the unit condition of a child tree is this condition for
-its top level. Along the tree the composed scales tend to `0` and the composed centres to the
-limit `c₀` of the root (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_add_smul`), so the necks
-eventually lie in the neighbourhood of `c₀` on which the maps are solutions
+`2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`. The second theorem turns the
+neck bounds of such a tree into attachment (`IsBubbleTreeWith.imp_of_imp`): it applies the first
+with `k = 8` at each level, to every child level whose unit disc keeps the mass up to `η`; the
+unit condition of a child tree is this condition for its top level. Along the tree the composed
+scales tend to `0` and the composed centres to the limit `c₀` of the root
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_add_smul`), so the necks eventually lie in the
+neighbourhood of `c₀` on which the maps are solutions
 (`TauCeti.eventually_ball_add_smul_subset_ball`).
 
 ## References
@@ -86,40 +89,41 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {u : ℕ → ℝ × ℝ → M} {s : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w₀ : ℝ × ℝ}
 
-/-- **A bubble tree whose levels are attached.** A bubble tree with mass gap `η`
-(`TauCeti.SmoothTwoForm.IsBubbleTree`) in which, at every level
-`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` and every bubbling point `z ∈ Z`, every child level at
+/-- **A child level attached to its parent.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a
+level of a bubble tree with mass gap `η`, and `z` one of its bubbling points. Every child level at
 `z`, of the rescalings at the composed centres `sₙ + εₙ s'ₙ` by the composed scales `εₙ ε'ₙ`, whose
 unit disc carries an energy `a''` with `m' z ≤ a'' + η`, has limit `q''` at infinity equal to the
-value `v z` of the parent at `z`. The top level of the child tree at `z` is such a child level, by
-the unit condition of that tree, so every parent/child pair of the tree is attached.
-`IsAttachedBubbleTree.isBubbleTree` forgets the attachment. -/
-inductive IsAttachedBubbleTree (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
-    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η : ℝ) (u : ℕ → ℝ × ℝ → M) :
-    (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop
-  /-- A bubble tree whose levels are attached is a level as in `IsBubbleTree`, with such a tree
-  at each of its bubbling points, and attached at each of them to every child level that keeps
-  the mass there up to `η`. -/
-  | intro {s : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} (ε' : ℕ → ℝ) (s' : ℕ → ℝ × ℝ)
-      (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M) (q : M) (m' : ℝ × ℝ → ℝ) (a : ℝ)
-      (level : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
-      (unit : 0 < a ∧ m ≤ a + η)
-      (mass : ∀ z ∈ Z, η ≤ m' z ∧ m' z + η ≤ m)
-      (child : ∀ z ∈ Z, IsAttachedBubbleTree ω Ks Kt J₀ e η u (fun n ↦ s n + ε n • s' n)
-        (fun n ↦ ε n * ε' n) z (m' z))
-      (attach : ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
-        ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
-        IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-          Z'' v'' q'' m'' a'' → m' z ≤ a'' + η → v z = q'') :
-      IsAttachedBubbleTree ω Ks Kt J₀ e η u s ε w₀ m
+value `v z` of the parent at `z`. -/
+def IsAttachedChild (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
+    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η : ℝ) (u : ℕ → ℝ × ℝ → M)
+    (s : ℕ → ℝ × ℝ) (ε ε' : ℕ → ℝ) (s' : ℕ → ℝ × ℝ) (v : ℝ × ℝ → M) (m' : ℝ × ℝ → ℝ)
+    (z : ℝ × ℝ) : Prop :=
+  ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄
+    ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
+    IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
+      Z'' v'' q'' m'' a'' → m' z ≤ a'' + η → v z = q''
 
-/-- A bubble tree whose levels are attached is a bubble tree with the same mass gap. -/
-theorem IsAttachedBubbleTree.isBubbleTree {η m : ℝ}
-    (h : IsAttachedBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) :
-    IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m := by
-  induction h with
-  | intro ε' s' Z v q m' a hlevel hunit hmass _ _ ih =>
-    exact .intro ε' s' Z v q m' a hlevel hunit hmass ih
+/-- The definition of `IsAttachedChild`. -/
+theorem isAttachedChild_def {η : ℝ} {ε' : ℕ → ℝ} {s' : ℕ → ℝ × ℝ} {v : ℝ × ℝ → M}
+    {m' : ℝ × ℝ → ℝ} {z : ℝ × ℝ} :
+    IsAttachedChild ω Ks Kt J₀ e η u s ε ε' s' v m' z ↔
+      ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄
+        ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
+        IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
+          Z'' v'' q'' m'' a'' → m' z ≤ a'' + η → v z = q'' :=
+  Iff.rfl
+
+/-- **A bubble tree whose levels are attached.** A bubble tree with mass gap `η`
+(`TauCeti.SmoothTwoForm.IsBubbleTree`) in which, at every level and every bubbling point `z` of it,
+every child level at `z` whose unit disc keeps the mass `m' z` up to `η` is attached to the level
+(`IsAttachedChild`): the instance of `TauCeti.SmoothTwoForm.IsBubbleTreeWith` for
+`IsAttachedChild`. The top level of the child tree at `z` is such a child level, by the unit
+condition of that tree, so every parent/child pair of the tree is attached.
+`IsBubbleTreeWith.isBubbleTree` forgets the attachment. -/
+abbrev IsAttachedBubbleTree (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
+    (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η : ℝ) (u : ℕ → ℝ × ℝ → M) :
+    (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop :=
+  IsBubbleTreeWith ω Ks Kt J₀ e η u (IsAttachedChild ω Ks Kt J₀ e η u)
 
 end Tree
 
@@ -282,40 +286,44 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 hΩ c₀ hc₀
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  revert hε hε₀ hsw
-  induction htree generalizing ε₀ with
-  | @intro s ε w₀ m ε' s' Z v q m' a hlevel hunit hmass _ houter hann hinner ih =>
-    intro hε hε₀ hsw
-    -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`.
-    have hκ := hlevel.tendsto_mul_scale hε hε₀
-    have hκpos : ∀ᶠ n in atTop, 0 < ε n * ε' n := hκ.eventually self_mem_nhdsWithin
-    have hκ0 := tendsto_nhds_of_tendsto_nhdsWithin hκ
-    refine .intro ε' s' Z v q m' a hlevel hunit hmass
-      (fun z hz ↦ ih z hz 0 hκpos hκ0 (hlevel.tendsto_add_smul hε₀ hsw z))
-      (fun z hz ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_)
-    obtain ⟨ρ, hρE, hρ⟩ := ((hann z hz hc hmη).and self_mem_nhdsWithin).exists
-    -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the necks about them
-    -- eventually lie in `Ω`.
-    have hσ := tendsto_add_smul_of_tendsto_add_smul hκ0 (hlevel.tendsto_add_smul hε₀ hsw z)
-      hc.tendsto_center
-    have hAΩ : ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (ε n * ε' n * ε'' n) / 4 ≤
-        ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-        ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-          2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω := by
-      filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hr hκ0 hσ 0 (3 * ρ), hκpos]
-        with n hn hκn w hw
-      refine hrΩ (hn ?_)
-      rw [smul_zero, add_zero, mem_ball, dist_eq_norm]
-      have : 2 * (ρ * (ε n * ε' n)) < ε n * ε' n * (3 * ρ) := by nlinarith
-      exact ((TauCeti.norm_equivRealProdCLM_sub_le w _).trans hw.2).trans_lt this
-    refine hatt hlevel hc hε hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
-      (.of_forall fun _ ↦ hΩD) hu hfl hAΩ ?_ (fun η' hη' ↦ ?_) (houter z hz hc)
-    · filter_upwards [hρE] with n hn
-      simp only [h84]
-      exact hn.trans_le hδ'
-    · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-        (hinner z hz hc η' hη')] with R hR
-      simpa only [h8, id] using hR
+  -- The roots that the induction keeps: eventually positive converging scales, and centres
+  -- whose point at the root tends to `c₀`.
+  refine htree.imp_of_imp (fun s ε w₀ ↦ (∀ᶠ n in atTop, 0 < ε n) ∧
+      (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧ Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀))
+    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ (fun _ _ _ _ _ _ _ _ _ _ hl ⟨hε, ⟨_, hε₀⟩, hsw⟩ z _ ↦ ?_)
+    fun s ε w₀ ε' s' Z v q m' a hlevel ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ z _ hneck ↦
+      isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_
+  · -- The root of each child tree has the same properties.
+    have hκ := hl.tendsto_mul_scale hε hε₀
+    exact ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩,
+      hl.tendsto_add_smul hε₀ hsw z⟩
+  -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`.
+  have hκ := hlevel.tendsto_mul_scale hε hε₀
+  have hκpos : ∀ᶠ n in atTop, 0 < ε n * ε' n := hκ.eventually self_mem_nhdsWithin
+  have hκ0 := tendsto_nhds_of_tendsto_nhdsWithin hκ
+  obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
+  -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the necks about them
+  -- eventually lie in `Ω`.
+  have hσ := tendsto_add_smul_of_tendsto_add_smul hκ0 (hlevel.tendsto_add_smul hε₀ hsw z)
+    hc.tendsto_center
+  have hAΩ : ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (ε n * ε' n * ε'' n) / 4 ≤
+      ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
+      ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
+        2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω := by
+    filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hr hκ0 hσ 0 (3 * ρ), hκpos]
+      with n hn hκn w hw
+    refine hrΩ (hn ?_)
+    rw [smul_zero, add_zero, mem_ball, dist_eq_norm]
+    have : 2 * (ρ * (ε n * ε' n)) < ε n * ε' n * (3 * ρ) := by nlinarith
+    exact ((TauCeti.norm_equivRealProdCLM_sub_le w _).trans hw.2).trans_lt this
+  refine hatt hlevel hc hε hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
+    (.of_forall fun _ ↦ hΩD) hu hfl hAΩ ?_ (fun η' hη' ↦ ?_) (hneck.outer hc)
+  · filter_upwards [hρE] with n hn
+    simp only [h84]
+    exact hn.trans_le hδ'
+  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
+      (hneck.inner hc η' hη')] with R hR
+    simpa only [h8, id] using hR
 
 end TauCeti.SmoothTwoForm
 
