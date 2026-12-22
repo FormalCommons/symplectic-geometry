@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCompactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
+import SymplecticGeometry.MeasureTheory.Measure.Prod
 import TauCeti.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.Discrete
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 
@@ -225,8 +226,6 @@ private theorem tendsto_setIntegral_floerEnergyDensity_zero_ball {u : ℕ → �
       (𝓝 ((∫ y in equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s,
           ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) u₀ y) +
         ∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s, m z)) := by
-  -- Instance search does not see `volume` on `ℝ × ℝ` as a product measure.
-  have : NullSingletonClass (volume : Measure (ℝ × ℝ)) := Measure.prod.instNullSingletonClass_fst
   set R : ℂ ≃L[ℝ] ℝ × ℝ := equivRealProdCLM
   set ρ : (ℝ × ℝ → M) → ℝ × ℝ → ℝ := ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
   have hopen (t : ℝ) : IsOpen (R.symm ⁻¹' ball (0 : ℂ) t) :=
@@ -240,13 +239,11 @@ private theorem tendsto_setIntegral_floerEnergyDensity_zero_ball {u : ℕ → �
       (isClosed_closedBall.preimage R.symm.continuous)
   have hsub : R.symm ⁻¹' ball (0 : ℂ) s \ ↑Z ⊆ R.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z :=
     sdiff_subset_sdiff_left (preimage_mono (ball_subset_ball hs.le))
-  have hnull : (R.symm ⁻¹' ball (0 : ℂ) s \ ↑Z : Set (ℝ × ℝ)) =ᵐ[volume]
-      R.symm ⁻¹' ball (0 : ℂ) s :=
-    sdiff_null_ae_eq_self (Z.finite_toSet.countable.measure_zero _)
-  have hint : IntegrableOn (ρ v) (R.symm ⁻¹' ball (0 : ℂ) s) := by
-    refine (integrableOn_congr_set_ae hnull).1 ?_
-    exact (hu₀.integrableOn.congr_fun (fun y hy ↦ hρ y (hsub hy))
-      ((hopen s).measurableSet.diff Z.finite_toSet.measurableSet))
+  -- Off the null set `Z`, the densities of `u₀` and `v` agree on `D_s`.
+  have hae : ∀ᵐ y, y ∈ R.symm ⁻¹' ball (0 : ℂ) s → ρ u₀ y = ρ v y :=
+    (Z.finite_toSet.countable.ae_notMem _).mono fun y hyZ hy ↦ hρ y (hsub ⟨hy, hyZ⟩)
+  have hint : IntegrableOn (ρ v) (R.symm ⁻¹' ball (0 : ℂ) s) :=
+    hu₀.integrableOn.congr_fun_ae ((ae_restrict_iff' (hopen s).measurableSet).2 hae)
   have hlim := tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset (hopen s)
     ((R.symm.toHomeomorph.isCompact_preimage.2 (isCompact_closedBall _ _)).of_isClosed_subset
       isClosed_closure hclosure)
@@ -255,8 +252,8 @@ private theorem tendsto_setIntegral_floerEnergyDensity_zero_ball {u : ℕ → �
     (Filter.Eventually.of_forall fun k ↦ (hu k).integrableOn) hint
     (hdens.mono (sdiff_subset_sdiff_left
       (hclosure.trans (preimage_mono (closedBall_subset_ball hs))))) hm
-  rwa [setIntegral_congr_fun ((hopen s).measurableSet.diff Z.finite_toSet.measurableSet)
-    (fun y hy ↦ (hρ y (hsub hy)).symm), setIntegral_congr_set hnull] at hlim
+  rwa [setIntegral_congr_ae (hopen s).measurableSet (hae.mono fun y hy hys ↦ (hy hys).symm)]
+    at hlim
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [CompactSpace M] in
 open scoped Classical in
