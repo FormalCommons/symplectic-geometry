@@ -10,7 +10,6 @@ public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import Mathlib.Topology.MetricSpace.ProperSpace
-import Mathlib.Topology.UniformSpace.UniformApproximation
 import SymplecticGeometry.Analysis.Calculus.ContDiff.TendstoAt
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem.Family
