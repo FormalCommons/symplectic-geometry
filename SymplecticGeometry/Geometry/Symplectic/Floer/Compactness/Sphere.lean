@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
+import SymplecticGeometry.MeasureTheory.Measure.Prod
 import TauCeti.Analysis.Normed.Field.Inversion
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
@@ -437,7 +438,6 @@ theorem setIntegral_floerEnergyDensity_zero_eq_setIntegral_image_realChart_inv
     ω.floerEnergyDensity_congr_of_eventuallyEq _ _ <| by
       filter_upwards [isOpen_compl_singleton.mem_nhds hy] with y' hy' using hv'v y' hy'
   -- The puncture `0` is a null set; change variables along `ι` on the rest.
-  have := Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ) (volume : Measure ℝ)
   have hS₀ : MeasurableSet (S \ {0}) := hS.diff (measurableSet_singleton 0)
   rw [← setIntegral_congr_set (sdiff_null_ae_eq_self (s := S) (measure_singleton 0)),
     ω.integral_floerEnergyDensity_image hS₀ (Complex.realChart_injective inv_injective).injOn
