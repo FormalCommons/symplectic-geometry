@@ -410,9 +410,13 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
   rintro _ rfl
   simp only [eqToHom_refl, CategoryTheory.Functor.map_id, ObjectProperty.FullSubcategory.id_hom,
     NatTrans.id_app]
-  -- merge the inverse `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` with the next `eqToHom`, so
-  -- that no step reads it as an identity
-  rw [Category.id_comp, eqToHom_trans_assoc]
+  -- merge the inverse `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` with the next `eqToHom`; the
+  -- merged one, and the one on the right, are then `eqToHom`s of
+  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, which its `_comp` lemma removes. The last step
+  -- uses the definition of `sheafEquivKSheaf.inverse` on maps.
+  rw [Category.id_comp, eqToHom_trans_assoc,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   exact (relativeConeHomologyZeroKSheaf S hN).obj.toPresheaf_map_kRestrict (homOfLE hVU) _ _
 
 end KSheaf
