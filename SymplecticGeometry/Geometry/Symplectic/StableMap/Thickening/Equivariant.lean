@@ -178,6 +178,8 @@ def verticalMFDeriv (γ : c.Γ) (y : c.Y) :
       (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (γ • · : c.Y → c.Y) y).toLinearMap.restrict
     fun _ hv ↦ c.mfderiv_smul_Y_mem_verticalSpace γ hv
 
+/-- The action of `γ` on a vertical vector, read in the tangent space of the smooth locus, is the
+differential of `γ • ·`. -/
 @[simp]
 theorem coe_verticalMFDeriv_apply (γ : c.Γ) (y : c.Y) (v : c.family.verticalSpace y) :
     (c.verticalMFDeriv γ y v : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
@@ -314,9 +316,8 @@ theorem isEquivariant_iff_isIntertwiningMap {V : Type*} [AddCommGroup V] [Module
 
 variable [IsManifold I ∞ M]
 
-/-- **The smooth relative forms are invariant under the group of the chart**: if `η` agrees near
-`(γ⁻¹ • y, x)` with a smooth hom section `A` over `Y × M`, then `γ • η` agrees near `(y, x)` with
-the reparametrization of `A` along the smooth action of `γ⁻¹` on the smooth locus. -/
+/-- **The smooth relative forms are invariant under the group of the chart**: each element of the
+group carries a smooth relative form to a smooth relative form. -/
 theorem smul_mem_smoothRelativeForms (γ : c.Γ) {η : c.family.RelativeForms I M}
     (hη : η ∈ c.family.smoothRelativeForms I M) : γ • η ∈ c.family.smoothRelativeForms I M := by
   rw [NodalCurveFamily.mem_smoothRelativeForms_iff] at hη ⊢
@@ -338,8 +339,8 @@ theorem smul_mem_smoothRelativeForms (γ : c.Γ) {η : c.family.RelativeForms I 
   unfold TauCeti.InhomogeneousTerm.compField
   rfl
 
-/-- **The perturbation forms are invariant under the group of the chart**: the smooth relative
-forms and the nodes and the marks of the family are. -/
+/-- **The perturbation forms are invariant under the group of the chart**: each element of the
+group carries a perturbation form to a perturbation form. -/
 theorem smul_mem_perturbationForms (γ : c.Γ) {η : c.family.RelativeForms I M}
     (hη : η ∈ c.perturbationForms I M) : γ • η ∈ c.perturbationForms I M := by
   rw [mem_perturbationForms_iff] at hη ⊢
