@@ -237,6 +237,10 @@ theorem finite_specialPoints [Finite Flag] [Finite L] (m : Marking d L) (i : ι)
 def specialPoint (m : Marking d L) : Flag × Bool ⊕ L → Σ i, X i :=
   Sum.elim (flagPoint d) m.point
 
+/-- The definition of the indexed special points. -/
+theorem specialPoint_def (m : Marking d L) : m.specialPoint = Sum.elim (flagPoint d) m.point :=
+  (rfl)
+
 /-- The special point of a branch is its flag point. -/
 @[simp]
 theorem specialPoint_inl (m : Marking d L) (p : Flag × Bool) :
@@ -256,7 +260,7 @@ theorem specialPoint_injective (m : Marking d L) : Function.Injective m.specialP
 label. -/
 theorem specialPoints_eq_preimage_range (m : Marking d L) (i : ι) :
     m.specialPoints i = Sigma.mk i ⁻¹' range m.specialPoint := by
-  rw [specialPoints_def, specialPoint, Sum.elim_range, flagPointSet_eq_range]
+  rw [specialPoints_def, specialPoint_def, Sum.elim_range, flagPointSet_eq_range]
 
 /-- Relabelling the marks along an embedding of labels does not change the special points of a
 component `i` on which no forgotten mark lies: every label outside the range of `e` has its mark
