@@ -75,7 +75,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff`: the punctured domain, by
   representatives.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`
-  says that the points outside the punctured domain are nodes or the marks `x⁻` and `x⁺`.
+  says that the points outside the punctured domain are nodes or the marks `x⁻` and `x⁺`; so a
+  mark of any other marking that is neither of these lies in the punctured domain
+  (`SymplecticGeometry.Floer.TrajectoryDomain.mk_point_mem_punctured`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.normalizationMap`: a map on the punctured domain,
   read on the normalization, with a given value at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
@@ -429,6 +431,20 @@ theorem mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured {x : GluedCurve D
       obtain ⟨e, he, -⟩ := D.exists_flagPoint_eq_cylinders j
       rw [← he, mk_flagPoint]
       exact .inl ((mem_nodeSet _ _).2 ⟨_, rfl⟩)
+
+/-- **Other marks lie in the punctured domain.** For a marking `m` of the domain by any labels, a
+mark of `m` that is neither of the marks `x⁻` and `x⁺` of the domain lies in the punctured
+domain: the points outside it are nodes and these two marks
+(`mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`), and a mark of `m` is no flag point,
+so it is glued to no other point. -/
+theorem mk_point_mem_punctured {L : Type*} (m : Marking D.data L) {l : L}
+    (hl : ∀ l', m.point l ≠ D.marking.point l') :
+    Quotient.mk (gluedRelSetoid D.data) (m.point l) ∈ D.punctured := by
+  by_contra h
+  obtain h | ⟨l', h⟩ := D.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured h
+  · rw [← mem_preimage, preimage_nodeSet] at h
+    exact m.point_notMem_flagPointSet l h
+  · exact hl l' (eq_of_mk_eq_of_notMem_flagPointSet (m.point_notMem_flagPointSet l) h)
 
 /-- The point `0` of a cylinder does not lie in the punctured domain. -/
 @[simp]
