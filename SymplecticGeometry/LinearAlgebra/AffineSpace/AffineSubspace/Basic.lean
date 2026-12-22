@@ -37,6 +37,7 @@ variable {k V₁ P₁ V₂ P₂ : Type*} [Ring k] [AddCommGroup V₁] [Module k 
 
 /-- Pulling an affine subspace `t` back to an affine subspace `s` and pushing it forward again
 gives `s ⊓ t`. -/
+@[simp]
 theorem map_comap_subtype (s t : AffineSubspace k P₁) [Nonempty s] :
     (t.comap s.subtype).map s.subtype = s ⊓ t := by
   ext x
