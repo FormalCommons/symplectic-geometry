@@ -13,6 +13,7 @@ public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 
 /-!
 # Stalks, pushforwards and restrictions of a sheaf composed with a functor
@@ -22,9 +23,9 @@ For a functor `G : A ⥤ B` and a presheaf `F` on a space `X` with values in `A`
 `x`, for instance when `G` preserves filtered colimits: the stalk of `F ⋙ G` is the colimit of
 `G` applied to the diagram whose colimit is `F_x`, and the isomorphism is Mathlib's
 `CategoryTheory.Limits.preservesColimitIso`. This file names it, with its germ lemma and its
-naturality in the presheaf. For a sheaf `F`, the underlying presheaf of Mathlib's composite
-`(CategoryTheory.sheafCompose _ G).obj F` is `F.obj ⋙ G`, so the same isomorphism gives its
-stalks.
+naturality in the presheaf and in the functor. For a sheaf `F`, the underlying presheaf of
+Mathlib's composite `(CategoryTheory.sheafCompose _ G).obj F` is `F.obj ⋙ G`, so the same
+isomorphism gives its stalks.
 
 The main example is the twist `Hom(L, F)` of a sheaf `F` of modules over a commutative ring `k`
 by a `k`-module `L`, the sheaf `(sheafCompose _ (ihom (ModuleCat.of k L))).obj F` whose sections
@@ -48,7 +49,11 @@ of `U`, the stalks of `G ∘ F|_U` and `(G ∘ F)|_U` are both `G(F_x)`, through
 ## Main declarations
 
 * `TopCat.Presheaf.stalkCompIso`: the isomorphism `(F ⋙ G)_x ≅ G(F_x)`, with its germ lemma
-  `TopCat.Presheaf.germ_stalkCompIso_hom` and its naturality.
+  `TopCat.Presheaf.germ_stalkCompIso_hom` and its naturality in the presheaf and in the functor
+  (`TopCat.Presheaf.stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom`, with its form for
+  `CategoryTheory.sheafCompose_map`).
+* `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`: its form
+  for precomposition `MonoidalClosed.pre u` with a morphism of modules.
 * `TopCat.Presheaf.stalkCompIso_ihom_hom_germ_apply`: the isomorphism on germs for the twist
   `F ⋙ ihom L` of a presheaf of modules by a module.
 * `TopCat.Sheaf.sheafPushforwardContinuousCompSheafComposeIso_hom_comp_pushforwardObjObjIso_hom`:
@@ -124,6 +129,34 @@ theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom
   -- the presheaf of `(sheafCompose _ G).obj F` is `F.presheaf ⋙ G` (`sheafCompose_obj_obj`)
   exact stalkCompIso_hom_naturality G x α.hom
 
+variable {G} in
+/-- The isomorphism `stalkCompIso` is natural in the functor: for a natural transformation
+`η : G ⟶ G'`, the stalk map at `x` of the whiskered morphism `F ⋙ G ⟶ F ⋙ G'` is `η` at the stalk
+of `F`. -/
+@[reassoc]
+theorem stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom {G' : A ⥤ B}
+    [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G'] (η : G ⟶ G') (F : X.Presheaf A) :
+    (stalkFunctor B x).map (Functor.whiskerLeft F η) ≫ (stalkCompIso G' x F).hom =
+      (stalkCompIso G x F).hom ≫ η.app (F.stalk x) := by
+  refine stalk_hom_ext (F ⋙ G) fun U hx ↦ ?_
+  rw [stalkFunctor_map_germ_assoc, Functor.whiskerLeft_app, germ_stalkCompIso_hom,
+    germ_stalkCompIso_hom_assoc, η.naturality]
+
+variable {G} in
+/-- `stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom` for sheaves composed with `G` and `G'`
+through Mathlib's `CategoryTheory.sheafCompose`: read through `stalkCompIso` for `G` and for `G'`,
+the stalk map at `x` of `(sheafCompose_map _ η).app F` is `η` at the stalk of `F`. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafCompose_map_app_hom_comp_stalkCompIso_hom {G' : A ⥤ B}
+    [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G']
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology X).HasSheafCompose G'] (η : G ⟶ G') (F : X.Sheaf A) :
+    (stalkFunctor B x).map ((sheafCompose_map _ η).app F).hom ≫
+        (stalkCompIso G' x F.presheaf).hom =
+      (stalkCompIso G x F.presheaf).hom ≫ η.app (F.presheaf.stalk x) := by
+  rw [sheafCompose_map_app_hom]
+  exact stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom x η F.presheaf
+
 section Ihom
 
 variable {k : Type u} [CommRing k] (L : ModuleCat.{u} k)
@@ -139,6 +172,23 @@ theorem stalkCompIso_ihom_hom_germ_apply (F : X.Presheaf (ModuleCat.{u} k)) (U :
       F.germ U x hx ((φ : L ⟶ F.obj (op U)).hom l) := by
   rw [← ConcreteCategory.comp_apply, germ_stalkCompIso_hom]
   exact ModuleCat.ihom_map_hom_apply _ φ l
+
+/-- For a morphism `u : L ⟶ L'` of `k`-modules and a sheaf `F` of `k`-modules, read the stalks of
+the twists `Hom(L', F)` and `Hom(L, F)` at `x` as `Hom(L', F_x)` and `Hom(L, F_x)` through
+`stalkCompIso`: then the stalk map at `x` of `(sheafCompose_map _ (MonoidalClosed.pre u)).app F`
+sends a linear map `g : L' ⟶ F_x` to `g ∘ u`. -/
+theorem stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply
+    {L' : ModuleCat.{u} k} [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L')]
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L')] (u : L ⟶ L')
+    (F : X.Sheaf (ModuleCat.{u} k)) (s : ↑(stalk (F.presheaf ⋙ ihom L') x))
+    (l : L) :
+    ((stalkCompIso (ihom L) x F.presheaf).hom
+        ((stalkFunctor _ x).map ((sheafCompose_map _ (MonoidalClosed.pre u)).app F).hom s)).hom l =
+      ((stalkCompIso (ihom L') x F.presheaf).hom s).hom (u l) := by
+  rw [← ConcreteCategory.comp_apply,
+    stalkFunctor_map_sheafCompose_map_app_hom_comp_stalkCompIso_hom, ConcreteCategory.comp_apply]
+  exact ModuleCat.pre_app_hom_apply u _ _ l
 
 end Ihom
 
