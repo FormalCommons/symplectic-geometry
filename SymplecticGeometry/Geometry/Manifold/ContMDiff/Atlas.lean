@@ -40,6 +40,9 @@ expression in every chart, and so does a smooth map from a normed space into a m
   of both maximal atlases. For the preferred chart at a point, Tau Ceti's
   `ContMDiffOn.contDiffOn_extChartAt_comp` is the form for a set that `g` maps into the source
   of the chart.
+* `ContMDiffOn.contDiffOn_comp_extChartAt_symm_prodMap`: on a product `M × E'` with a normed
+  space `E'`, a map `C^n` on a set `s` is `C^n`, read in the chart `(y, v) ↦ (φ⁻¹ y, v)`, on the
+  points that this chart sends into `s`.
 * `ContMDiffAt.exists_contDiffOn_comp_extChartAt_symm_prodMap`: on a product `M × E'` with a
   normed space `E'`, a map `C¹` at `x` is `C¹`, read in the chart `(y, v) ↦ (φ⁻¹ y, v)`, on the
   part of a neighbourhood of the image of `x` in the range of the model. The chart formulas are
@@ -84,6 +87,27 @@ theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm
     ContDiffOn 𝕜 n (f ∘ (extChartAt I x).symm)
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' s) :=
   contMDiffOn_iff_contDiffOn.mp (hf.comp' (contMDiffOn_extChartAt_symm x))
+
+/-- Let `g : M × E' → F` be `C^n` on a set `s`, for a normed space `E'`. In the chart
+`(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x`, `g` is `C^n` on the points
+`(y, v)` with `y` in the target of `φ` and `(φ⁻¹ y, v) ∈ s`. -/
+theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm_prodMap {E' : Type*}
+    [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {g : M × E' → F} {s : Set (M × E')}
+    (hg : ContMDiffOn (I.prod 𝓘(𝕜, E')) 𝓘(𝕜, F) n g s) (x : M) :
+    ContDiffOn 𝕜 n (fun p : E × E' ↦ g ((extChartAt I x).symm p.1, p.2))
+      {p | p.1 ∈ (extChartAt I x).target ∧ ((extChartAt I x).symm p.1, p.2) ∈ s} := by
+  have h := hg.contDiffOn_comp_extChartAt_symm (x, (0 : E'))
+  have hg' : g ∘ (extChartAt (I.prod 𝓘(𝕜, E')) (x, (0 : E'))).symm =
+      fun p : E × E' ↦ g ((extChartAt I x).symm p.1, p.2) :=
+    funext fun p ↦ by rw [Function.comp_apply, TauCeti.extChartAt_prod_modelSpace_symm_apply]
+  have hs : (extChartAt (I.prod 𝓘(𝕜, E')) (x, (0 : E'))).target ∩
+      (extChartAt (I.prod 𝓘(𝕜, E')) (x, (0 : E'))).symm ⁻¹' s =
+      {p | p.1 ∈ (extChartAt I x).target ∧ ((extChartAt I x).symm p.1, p.2) ∈ s} := by
+    ext p
+    simp only [TauCeti.extChartAt_prod_modelSpace_target, Set.mem_inter_iff, Set.mem_prod,
+      Set.mem_univ, and_true, Set.mem_preimage, TauCeti.extChartAt_prod_modelSpace_symm_apply,
+      Set.mem_ofPred_eq]
+  rwa [hg', hs] at h
 
 /-- Let `g : M × E' → F` be `C¹` at `x`, for a normed space `E'`. In the chart
 `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x.1`, `g` is `C¹` on the part of

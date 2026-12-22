@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -40,11 +41,17 @@ Read in such a chart, the fibre structures `NodalCurveFamily.verticalStructure` 
 of complex structures of the plane (`NodalCurveFamily.verticalStructureInChart`): at `(b, w)`,
 the endomorphism `j` of `ℂ` such that `dσ (0, j v)` is the vertical structure at `σ (b, w)`
 applied to `dσ (0, v)` (`NodalCurveFamily.mfderiv_verticalStructureInChart`). It squares to
-`-1` (`NodalCurveFamily.verticalStructureInChart_apply_apply`) and is smooth in `w`
-(`NodalCurveFamily.contDiffOn_verticalStructureInChart`): near each point it is
+`-1` (`NodalCurveFamily.verticalStructureInChart_apply_apply`) and is smooth jointly in
+`(b, w)` (`NodalCurveFamily.contMDiffAt_verticalStructureInChart`,
+`NodalCurveFamily.contMDiffOn_verticalStructureInChart`); hence smooth in `w` for fixed `b`
+(`NodalCurveFamily.contDiffOn_verticalStructureInChart`) and, read through a chart of the base,
+smooth in the chart coordinate and `w`
+(`NodalCurveFamily.contDiffOn_verticalStructureInChart_extChartAt_symm`). Near each point it is
 `snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for a smooth endomorphism field `J` that restricts to the fibre
-structures, which the family provides. Read in tangent coordinates, the differential of
-`w ↦ σ (b, w)` is smooth by Mathlib's `ContMDiffAt.mfderiv`, its composite with `J` by
+structures, which the family provides. Read in tangent coordinates, the differential
+`dσ_(b, w) ∘ inr` of `w ↦ σ (b, w)` is smooth in `(b, w)` by Mathlib's
+`ContMDiffAt.mfderiv`, applied to this family of maps on `ℂ` with `(b, w)` as parameter, so
+that only the tangent coordinates of `Y` enter; its composite with `J` is smooth by
 `ContMDiffAt.inTangentCoordinates_comp`, and the composite with the differential of
 `snd ∘ σ⁻¹` is then a smooth map into `ℂ →L[ℝ] ℂ` by
 `SymplecticGeometry.contMDiffAt_mvfderiv_comp_of_inTangentCoordinates`. That slice vectors go
@@ -232,46 +239,47 @@ theorem verticalStructureInChart_eq (hσ : ∀ q ∈ σ.source, F.proj (F.incl (
   -- Both sides are the same composite of linear maps applied to `v`.
   rfl
 
-/-- **The fibre structures read in a chart are smooth.** Along a partial diffeomorphism `σ` over
-the base, the fibre structure read in `σ` is smooth on the slice `{w | (b, w) ∈ σ.source}` of the
-source; for a fibre chart with source `V ×ˢ D` and `b ∈ V`, this slice is `D`. -/
-theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
-    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) (b : B) :
-    ContDiffOn ℝ ∞ (F.verticalStructureInChart σ b) ((b, ·) ⁻¹' σ.source) := by
-  intro w₀ hw₀
-  refine ContDiffAt.contDiffWithinAt ?_
-  set g : ℂ → B × ℂ := fun w ↦ (b, w)
-  have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ g := contMDiff_const.prodMk contMDiff_id
-  obtain ⟨U, hU, J, hJ, hJV⟩ := F.exists_contMDiffOn_restrict (σ (g w₀))
-  have hσg : ContMDiffAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ (σ ∘ g) w₀ :=
-    (σ.contMDiffAt hw₀).comp w₀ hg.contMDiffAt
-  -- The differential of `σ ∘ g`, then `J` along it, read in tangent coordinates.
-  have hA := ContMDiffAt.mfderiv (fun _ : ℂ ↦ σ ∘ g) id
-    (hσg.comp (w₀, w₀) contMDiffAt_snd) contMDiffAt_id (m := ∞) (n := ∞) (by simp)
+/-- **The fibre structures read in a chart are smooth jointly in the base point.** Along a
+partial diffeomorphism `σ` over the base, the fibre structure read in `σ` is smooth, as a function
+of `(b, w)`, at each point of the source. -/
+theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) {q₀ : B × ℂ} (hq₀ : q₀ ∈ σ.source) :
+    ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] ℂ) ∞
+      (fun q : B × ℂ ↦ F.verticalStructureInChart σ q.1 q.2) q₀ := by
+  obtain ⟨U, hU, J, hJ, hJV⟩ := F.exists_contMDiffOn_restrict (σ q₀)
+  have hσ₀ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) ∞ σ q₀ := σ.contMDiffAt hq₀
+  -- The differential of `σ` along the slices `{q.1} × ℂ`, then `J` along it, read in tangent
+  -- coordinates. Its source is the model space `ℂ`, so only the coordinates of `Y` enter.
+  have hA := ContMDiffAt.mfderiv (fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) Prod.snd
+    (hσ₀.comp (q₀, q₀.2) (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)) contMDiffAt_snd
+    (m := ∞) (n := ∞) (by simp)
   -- Stated through `inTangentCoordinates`, the form that `inTangentCoordinates_comp` expects;
   -- elaborating `contMDiffAt_hom_bundle` against this type directly does not finish.
-  have hK0 := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp w₀ hσg)).2
-  have hK : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E × ℂ →L[ℝ] E × ℂ) ∞
-      (inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ g) (σ ∘ g)
-        (fun w ↦ J ((σ ∘ g) w)) w₀) w₀ := hK0
-  have hJA := ContMDiffAt.inTangentCoordinates_comp 𝓘(ℝ, ℂ) hσg.continuousAt hK hA
+  have hK0 := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp q₀ hσ₀)).2
+  have hK : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, E × ℂ →L[ℝ] E × ℂ) ∞
+      (inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ σ (fun q ↦ J (σ q)) q₀) q₀ :=
+    hK0
+  have hJA := ContMDiffAt.inTangentCoordinates_comp 𝓘(ℝ, ℂ) hσ₀.continuousAt hK hA
   -- Composing with the differential of `snd ∘ σ⁻¹` lands in `ℂ →L[ℝ] ℂ`.
-  have hφ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (Prod.snd ∘ σ.symm) ((σ ∘ g) w₀) :=
-    contMDiffAt_snd.comp _ (σ.symm.contMDiffAt (σ.map_source hw₀))
-  have hM := contMDiffAt_mvfderiv_comp_of_inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) hφ hσg hJA
+  have hφ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (Prod.snd ∘ σ.symm) (σ q₀) :=
+    contMDiffAt_snd.comp _ (σ.symm.contMDiffAt (σ.map_source hq₀))
+  have hM := contMDiffAt_mvfderiv_comp_of_inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) hφ hσ₀ hJA
     (m := ∞) (n := ∞) (by simp)
-  refine (contMDiffAt_iff_contDiffAt.1 hM).congr_of_eventuallyEq ?_
-  filter_upwards [hg.continuous.continuousAt.preimage_mem_nhds (σ.open_source.mem_nhds hw₀),
-    hσg.continuousAt.preimage_mem_nhds hU] with w h1 h2
-  rw [verticalStructureInChart_eq hσ h1 (J (σ (g w))) (hJV _ h2)]
-  have hy : σ (g w) ∈ σ.target := σ.map_source h1
-  have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ g) w =
+  refine hM.congr_of_eventuallyEq ?_
+  filter_upwards [σ.open_source.mem_nhds hq₀, hσ₀.continuousAt.preimage_mem_nhds hU]
+    with ⟨b, w⟩ h1 h2
+  rw [verticalStructureInChart_eq hσ h1 (J (σ (b, w))) (hJV _ h2)]
+  have hy : σ (b, w) ∈ σ.target := σ.map_source h1
+  have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (b, w)) w =
       mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ := by
-    rw [mfderiv_comp w (σ.mdifferentiableAt (by simp) h1) (hg.mdifferentiableAt (by simp)),
-      mfderiv_prod_right]
+    have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ fun w : ℂ ↦ (b, w) :=
+      contMDiff_const.prodMk contMDiff_id
+    refine (mfderiv_comp w (σ.mdifferentiableAt (by simp) h1)
+      (hg.mdifferentiableAt (by simp))).trans ?_
+    rw [mfderiv_prod_right]
     -- The tangent spaces of `B` and `ℂ` are `E` and `ℂ` by definition.
     rfl
-  have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (g w)) =
+  have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (b, w)) =
       ContinuousLinearMap.snd ℝ E ℂ ∘L
         mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) := by
     rw [mvfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy)]
@@ -282,9 +290,42 @@ theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
     -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
     -- rewrite it.
     rfl
-  simp only [Function.comp_apply, id_eq]
+  dsimp only
   rw [e1, e2]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
+
+/-- **The fibre structures read in a chart are smooth jointly in the base point**, on the whole
+source of a partial diffeomorphism `σ` over the base. -/
+theorem contMDiffOn_verticalStructureInChart [IsManifold I ∞ B]
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) :
+    ContMDiffOn (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] ℂ) ∞
+      (fun q : B × ℂ ↦ F.verticalStructureInChart σ q.1 q.2) σ.source := fun _ hq ↦
+  (contMDiffAt_verticalStructureInChart hσ hq).contMDiffWithinAt
+
+/-- **The fibre structures read in a chart are smooth.** Along a partial diffeomorphism `σ` over
+the base, the fibre structure read in `σ` is smooth on the slice `{w | (b, w) ∈ σ.source}` of the
+source; for a fibre chart with source `V ×ˢ D` and `b ∈ V`, this slice is `D`. -/
+theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) (b : B) :
+    ContDiffOn ℝ ∞ (F.verticalStructureInChart σ b) ((b, ·) ⁻¹' σ.source) := by
+  have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ fun w : ℂ ↦ (b, w) :=
+    contMDiff_const.prodMk contMDiff_id
+  have h := (contMDiffOn_verticalStructureInChart hσ).comp hg.contMDiffOn
+    (s := (b, ·) ⁻¹' σ.source) fun _ h ↦ h
+  simp only [Function.comp_def] at h
+  exact contMDiffOn_iff_contDiffOn.1 h
+
+/-- **The fibre structures read in a chart, in a chart of the base, are smooth jointly.** Along a
+partial diffeomorphism `σ` over the base, the fibre structure read in `σ` at
+`((extChartAt I b₀).symm x, w)` is smooth in `(x, w)` on the set of the `(x, w)` with `x` in the
+target of the extended chart of `B` at `b₀` and `((extChartAt I b₀).symm x, w)` in the source of
+`σ`. -/
+theorem contDiffOn_verticalStructureInChart_extChartAt_symm [IsManifold I ∞ B]
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) (b₀ : B) :
+    ContDiffOn ℝ ∞
+      (fun p : E × ℂ ↦ F.verticalStructureInChart σ ((extChartAt I b₀).symm p.1) p.2)
+      {p | p.1 ∈ (extChartAt I b₀).target ∧ ((extChartAt I b₀).symm p.1, p.2) ∈ σ.source} :=
+  (contMDiffOn_verticalStructureInChart hσ).contDiffOn_comp_extChartAt_symm_prodMap b₀
 
 /-- **The fibre coordinate of a chart is complex linear on vertical vectors.** Along a partial
 diffeomorphism `σ` over the base, at a point `(b, w)` of its source, the differential of the
