@@ -637,10 +637,7 @@ restriction `Iso.restrict` to the complements of `v` and of its image. -/
 theorem coe_deleteComponent :
     ⇑(e.deleteComponent v) =
       ⇑(e.restrict {v}ᶜ {e.vertexEquiv v}ᶜ fun _ ↦ e.vertexEquiv.injective.ne_iff.symm) :=
-  -- The two `coe_toDiffeomorph` are taken at the types of their sides, which `simp` does not
-  -- identify.
-  (coe_toDiffeomorph _).symm.trans
-    ((congrArg DFunLike.coe (e.toDiffeomorph_deleteComponent v)).trans (coe_toDiffeomorph _))
+  congrArg DFunLike.coe (e.toDiffeomorph_deleteComponent v)
 
 /-- The restriction of an isomorphism to the components other than `v` acts as the isomorphism,
 on the points of these components. -/
