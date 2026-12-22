@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Bas
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
 
 /-!
-# The concatenation of two trajectory domains
+# The concatenation of two trajectory domains, and chains of cylinders
 
 For trajectory domains `D₁` and `D₂`, the concatenation `D₁.concat D₂` is the trajectory domain
 obtained by gluing the mark `x⁺` of `D₁` to the mark `x⁻` of `D₂` at a new node, and keeping the
@@ -35,6 +35,10 @@ those of `D₂`, and the new node joins the last cylinder of `D₁` to the first
 length is `D₁.length + D₂.length + 1`. A component of `D₁` or of `D₂` stays attached to the same
 cylinder, at the same point.
 
+Concatenating copies of `single` one after the other gives the chain of `k + 1` cylinders
+`SymplecticGeometry.Floer.TrajectoryDomain.chain`, a trajectory domain whose components are all
+cylinders.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.concat`: the concatenation of two trajectory domains.
@@ -42,6 +46,8 @@ cylinder, at the same point.
   `SymplecticGeometry.Floer.TrajectoryDomain.concatInl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.concatInr`: its components, as those of `D₁` and of
   `D₂`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.chain`: the chain of `k + 1` cylinders, with no
+  spheres.
 
 ## Main results
 
@@ -59,6 +65,9 @@ cylinder, at the same point.
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_concatInl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_concatInr`: the cylinder and the
   point to which a component is attached.
+* `SymplecticGeometry.Floer.TrajectoryDomain.length_chain`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_chain_bijective`: the chain of `k + 1`
+  cylinders has length `k`, and each of its components is a cylinder.
 
 ## References
 
@@ -408,6 +417,43 @@ theorem attachmentPoint_concatInr (v : D₂.V) :
     (D₁.concat D₂).attachmentPoint (D₁.concatInr D₂ v) = D₂.attachmentPoint v := by
   rw [attachmentPoint_def, attachmentPoint_def, attachedCylinder_concatInr,
     flagPointToward_concatInr_concatInr]
+
+/-! ### The chain of cylinders -/
+
+/-- **The chain of `k + 1` cylinders**: the trajectory domain with `k + 1` components, all of them
+cylinders (`cylinders_chain_bijective`), joined in a row by `k` nodes. It is `single` for `k = 0`,
+and the concatenation of the chain of `k` with `single` for `k + 1`. -/
+def chain : ℕ → TrajectoryDomain
+  | 0 => single
+  | k + 1 => (chain k).concat single
+
+@[simp]
+theorem chain_zero : chain 0 = single :=
+  (rfl)
+
+theorem chain_succ (k : ℕ) : chain (k + 1) = (chain k).concat single :=
+  (rfl)
+
+/-- **The chain of `k + 1` cylinders has length `k`.** -/
+@[simp]
+theorem length_chain (k : ℕ) : (chain k).length = k := by
+  induction k with
+  | zero => rw [chain_zero, length_single]
+  | succ k ih => rw [chain_succ, length_concat, ih, length_single]
+
+/-- **Every component of the chain of cylinders is a cylinder**: the cylinders of `chain k` are a
+bijection from their indices onto its components. -/
+theorem cylinders_chain_bijective (k : ℕ) : Function.Bijective (chain k).cylinders := by
+  refine ⟨cylinders_injective _, ?_⟩
+  induction k with
+  | zero => exact fun v ↦ ⟨0, Subsingleton.elim (α := single.V) _ _⟩
+  | succ k ih =>
+    intro v
+    rcases concatInl_or_concatInr (chain k) single v with ⟨w, rfl⟩ | ⟨w, rfl⟩
+    · obtain ⟨i, rfl⟩ := ih w
+      exact ⟨_, cylinders_concat_castAdd _ _ i⟩
+    · exact ⟨_, (cylinders_concat_natAdd _ _ 0).trans
+        (congrArg _ (Subsingleton.elim (α := single.V) _ _))⟩
 
 end TrajectoryDomain
 
