@@ -3790,9 +3790,14 @@ Palais1960.
   smooth variations and the source's on Sobolev completions.
   `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`
   shows the two readings equivalent for a perturbation that has a
-  splitting of its linearization, but the library does not yet build one
-  for `regPerturbation`, so for now it has not proved that `regLocus` is
-  the source's set.
+  splitting of its linearization.
+  `SymplecticGeometry.StableMap.ThickenedMap.linearizationSplitting` builds
+  one for `regPerturbation`, and
+  `SymplecticGeometry.StableMap.mk_mem_regLocus_iff_surjective_sobolevL`
+  reads `regLocus` as the surjectivity, for some family `w`, of its Sobolev
+  realization from order $k+1$ to order $k$, for $1<p<\infty$ and
+  $(k+1)p>2$; for $k=0$ this is the source's $W^{1,p}$ condition, for
+  the term `regPerturbation`.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
   e-print arXiv:1309.2370, Definition 9.2.5; and the plan's statement.
 - **Issue:** #17597.

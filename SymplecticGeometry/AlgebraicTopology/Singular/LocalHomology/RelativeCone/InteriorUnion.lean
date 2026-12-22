@@ -131,13 +131,7 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
           (hN.subset_boundary_of_interiorOpens_eq hI) hN) ≫
       (orientationSheafRestrictIsoPushforward k M I _ hle).hom) := by
     rw [sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_restrictIso]
-    -- the instances are given: the last two factors are stated for the restriction to the open
-    -- `⟨I.interior M, _⟩`, which the instance search does not identify with `I.interiorOpens M`
-    exact IsIso.comp_isIso' this (IsIso.comp_isIso' (Iso.isIso_hom _)
-      (Iso.isIso_hom ((TopCat.Sheaf.pushforward _
-        (TopCat.ofHom (ContinuousMap.inclusion hle))).mapIso
-          (relativeConeHomologyZeroSheafRestrictIso k hE
-            (hN.subset_boundary_of_interiorOpens_eq hI) hN))))
+    infer_instance
   exact IsIso.of_isIso_comp_right _
     (orientationSheafRestrictIsoPushforward k M I _ hle).hom
 

@@ -167,7 +167,8 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
   have hstd := TopPair.range_toSSetObjEquiv_δ_fullSimplex_subset hp
   -- The faces of the simplex read on `U` avoid `p`.
   have hσU := TopPair.range_toSSetObjEquiv_δ_subset_of_toSSet_map_app ι (S := {p'}) (T := {p})
-    (fun _ hz ↦ congrArg Subtype.val hz) (simplexOn hU) hstd
+    (ContinuousMap.preimage_subtypeVal_singleton (U : Set (EuclideanSpace ℝ (Fin 2))) p').superset
+    (simplexOn hU) hstd
   let oU := (Manifold.Orientation.euclideanSpace 2).restrict U
   -- The class of the simplex read on `U` is minus the local orientation of `U` at `p`.
   have hclass : (TopPair.ofSubset ({p'}ᶜ : Set (TopCat.of U))).relClass R (n := 1)
