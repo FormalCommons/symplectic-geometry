@@ -7,7 +7,9 @@ $L$, their universal curves and the maps that forget marked points, as
 compact metrizable spaces, and it identifies their points with isomorphism
 classes of stable trees of spheres. *Floer trajectories* (part 73) uses
 them in the Gromov topology (`96N76`, `4YYDM@2`) and in the Hausdorff
-property (`F4NH9`, `T14QM@1`). The construction by cross ratios follows
+property (`F4NH9`, `T14QM@1`). The last section, *Smooth structure and the charts
+`CurveChart 0 2 r`*, makes them smooth charts of genus-zero curves for
+*Hamiltonian Floer cohomology* (#22569). The construction by cross ratios follows
 McDuff–Salamon [McDuffSalamon2012], Appendix D, which the plan suggests for
 a formalization in the sources of *Gromov topology on the space of Floer
 trajectories* (`QKXJT`).
@@ -15,8 +17,10 @@ trajectories* (`QKXJT`).
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. Every Tau Ceti declaration
 named below was checked against Tau Ceti `ee9a02b7a01f`, the version pinned
-when this file was written. All new
-declarations are in the namespace `SymplecticGeometry.StableCurve`.
+when this file was written, and those of the last section against
+`9417c6f053b8`. All new
+declarations are in the namespace `SymplecticGeometry.StableCurve`, except
+where the last section gives another.
 
 ## Notation
 
@@ -203,8 +207,9 @@ the space with isomorphism classes of stable trees, and the universal curve.
    over which the contraction of a representing tree is injective (no
    component is contracted) is open. The metrics, graphs and Hausdorff
    distances of the Gromov topology are *Floer trajectories*' own.
-7. **Folder.** The spaces have no manifold structure in this part, so the
-   folder is not `Geometry/Manifold/`. They are built from Tau Ceti's
+7. **Folder.** The spaces are built without a manifold structure, and the
+   smooth structure of the last section is put on them afterwards, by
+   cross ratios, so the folder is not `Geometry/Manifold/`. They are built from Tau Ceti's
    `AlgebraicGeometry/Curves/NodalGluing/` and `DualGraph/`, whose analytic
    nodal curves they extend, so the part's folder is
    `AlgebraicGeometry/Curves/StableCurve/`, the place in Tau Ceti where the
@@ -328,7 +333,10 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 ## What the part uses
 
 Mathlib and Tau Ceti only (decisions 1–5): Tau Ceti's cross ratio, Möbius
-maps and `NodalGluing`. It uses no other part.
+maps and `NodalGluing`. It uses no other part, except in the last
+section, which uses the merged curve charts of *Gromov–Witten atlas*
+(`StableMap/DomainCurve.lean`, `StableMap/DeligneMumford.lean`,
+`StableMap/ThreePointedSphere.lean`).
 
 ## What other parts take from it
 
@@ -341,6 +349,10 @@ maps and `NodalGluing`. It uses no other part.
   $x^\pm$ and the points $P$, is a `TreeCurve (Fin 2 ⊕ Fin r)`, and its
   graph lies in `Moduli (Option (Fin 2 ⊕ Fin r))` times the target through
   `fiberHomeomorph`.
+- *Hamiltonian Floer cohomology* (`Cohomology/Atlas.lean`):
+  `genusZeroChart`, `genusZeroChartPermEquiv`,
+  `genusZeroChart_fibreIso_perm`, `surjective_classify_genusZeroChart`,
+  `isGluingChart_genusZeroChart` and `CurveChart.IsGluingChart`.
 - *Gromov–Witten atlas*: nothing of this part; it uses Tau Ceti's nodal
   curves in every genus, as decision 8 says.
 
@@ -363,6 +375,305 @@ curves*. Sizes are estimates.
 Issue 1 can start at once; issues 3 and 4 can run side by side once
 issue 2 is merged, and issue 6 once issue 3 is.
 
+## Smooth structure and the charts `CurveChart 0 2 r`
+
+This section extends the part for #22569: the Floer milestones of
+*Hamiltonian Floer cohomology* take no hypothesis on charts of genus-zero
+curves, so the library builds, for every `r ≥ 1`, the chart
+`CurveChart 0 2 r` given by the universal curve over
+$\overline{\mathcal M}_{0,2+r}$ with its action of $S_r$, and proves of it
+the two clauses of `Floer.GenusZeroChartHypothesis` (Decision 11 of
+`design/hamiltonian-floer-cohomology.md`). It builds only what those
+clauses and the structure `CurveChart` (`StableMap/DomainCurve.lean`) ask
+for: a smooth real manifold structure on the base, a smooth real manifold
+structure on the smooth locus of the total space adapted to the projection,
+the complex structures of the fibres and the node charts. No complex
+manifold structure on the base or on the total space is stated as a result,
+although the charts below are complex coordinates and their transition maps
+are rational in them.
+
+### Decisions
+
+9. **Charts by cross ratios, with independent gluing parameters.** Near
+   the class of a stable tree `C`, the coordinates of `Moduli L` are
+   cross ratios, as in McDuff–Salamon [McDuffSalamon2012], Appendix D:
+   for each component `v` of `C`, three special points normalize the
+   sphere of `v` (`normalizedCoords` of `Moduli.lean`, for a triple of
+   labels whose projections onto `v` are distinct), and the positions of
+   the other special points of `v` in that normalization are the
+   coordinates along the stratum; for each node `e`, with labels `a`,
+   `b` on one side of `e` and `c`, `d` on the other, its gluing
+   parameter `t_e` is the image of `d` under the Möbius map that sends
+   `a`, `b`, `c` to `∞`, `1`, `0` (a cross ratio of the four labels),
+   which vanishes exactly where the node persists. There are
+   `Fintype.card L - 3` of them in all (the stratum has complex dimension
+   `card L - 3 - #nodes`). The inverse of a chart is the *plumbing* of
+   `C` with independent parameters: the stratum coordinates move the
+   special points of each component, and each node `e` with `t_e ≠ 0` is
+   smoothed by the identification `z_e w_e = t_e` of discs around its two
+   flag points, while a node with `t_e = 0` stays. This extends
+   `Smoothing.lean`, which smooths every node with one common parameter
+   for a limit argument. The cross ratios of the plumbed curve are
+   rational functions of the parameters near `0`, with the values that
+   `TreeCurve.crossRatios` gives at `t_e = 0`; this formula gives both
+   that a chart is a homeomorphism of a neighbourhood of `C.toModuli` onto
+   an open set of `ℂ^(card L - 3)` and that the transition maps of two
+   charts are smooth, since each coordinate of one chart is a cross ratio,
+   hence a rational function of the coordinates of the other with a
+   denominator that does not vanish on the overlap. This is the route of
+   McDuff–Salamon, Appendix D, done in coordinates; it needs no
+   deformation theory.
+10. **The models are Euclidean.** `Moduli L` is a `ChartedSpace` over
+    `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`, through a fixed real
+    linear isometry of `Fin m → ℂ` with `EuclideanSpace ℝ (Fin (2 * m))`.
+    For `L = Fin 2 ⊕ Fin r` the dimension is equal, but not by definition,
+    to `curveChartDim 0 2 r`, so the base of the chart is charted over
+    `CurveChartModel 0 2 r` through the isometry that `finCongr` of that
+    equality induces (Mathlib's `LinearIsometryEquiv.piLpCongrLeft`). For
+    `card L = 3` the space is a point and the model is `ℝ⁰`.
+11. **The total space is only charted off the nodes.** `CurveChart` asks
+    for a Hausdorff total space `X` and a manifold `Y`, its smooth locus,
+    modelled on `ModelProd (CurveChartModel 0 2 r) ℂ`. The library takes
+    `X := Moduli (Option L)` with `proj` and `Y` the open complement of
+    `nodeLocus L` (`UniversalCurve.lean`), with charts of product form:
+    the chart of the base at `proj x` composed with `proj`, and one fibre
+    coordinate, the cross ratio of the new label `none` with three labels
+    whose projections onto the component of `x` are distinct. In these
+    charts `proj` is the first projection, so it is a smooth submersion,
+    and the transition maps are Möbius maps in the fibre coordinate with
+    coefficients smooth in the base, so the complex structure of the
+    fibres is multiplication by `i` on the second factor. No manifold
+    structure is put on `Moduli (Option L)` as a whole, though it is the
+    space of decision 10 for `Option L`; nothing needs the comparison.
+    At a point of `nodeLocus L` over a node `e` of the fibre, with the
+    labels `a`, `b`, `c`, `d` of `t_e`, let `z` be the image of
+    `none` under the Möbius map that sends `a`, `b`, `c` to `∞`, `1`,
+    `0`, and `w` its image under the one that sends `c`, `d`, `a` to
+    `∞`, `1`, `0`. In the plumbing these are the coordinates `u` and
+    `v = t_e / u` of the two discs, so `z w = t_e` on a neighbourhood: this is the node chart that
+    `NodalCurveFamily.exists_nodeChart` asks for, with the `t` of the
+    base chart of decision 9. It is the local model of a node that
+    Robbin–Salamon [RobbinSalamon2006] use in their construction of
+    universal unfoldings (the proof of Theorem 5.6, in their Section 15):
+    a base made of the stratum and one disc parameter per node, over
+    which the family is `x y = z` near that node.
+12. **The group acts by relabelling.** `Equiv.Perm (Fin r)` acts on
+    `Moduli (Fin 2 ⊕ Fin r)` by `γ • w := forgetHomeomorph (σ γ⁻¹) _ w`,
+    where `σ γ := Equiv.sumCongr (Equiv.refl _) γ`, and on
+    `Moduli (Option (Fin 2 ⊕ Fin r))` through `Equiv.optionCongr (σ γ⁻¹)`.
+    So the auxiliary marks of `γ • w` are those of `w` permuted, the mark
+    `i` going to `γ i`. A relabelling permutes the cross ratios, so in the
+    charts of decision 9 it is a rational map, and it is smooth on the
+    base and on `Y`. It need not be free: for `r = 2` the base is the
+    sphere and the swap is `z ↦ 1/z` in the coordinate of the marks
+    `(0, ∞, 1, z)`, with two fixed points; `CurveChart` allows this.
+13. **The fibres are the trees.** `CurveChart.fibre b` must be an
+    `AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 2) (Fin r)`. The library
+    takes a stable tree that represents `b` (`exists_toModuli_eq`,
+    `Compactness.lean`), read as a curve with the ordered marks `Fin 2`
+    and the auxiliary marks `Fin r` (`TreeCurve.toAuxiliaryMarkedCurve`, which
+    exists in `StableMap/TreeCurve.lean` with
+    `TreeCurve.IsStable.isStableDomainCurve`).
+    Its glued curve is the fibre by `TreeCurve.fiberHomeomorph`, and its
+    marks go to `markSection` (`fiberHomeomorph_mark`). The arrow
+    `fibreIso γ b` is the unique isomorphism of stable trees
+    (`TreeCurve.Iso.subsingleton_of_isStable`) from the tree of `b` with
+    its labels permuted by `σ γ` to the tree of `γ • b`, which exists by
+    `nonempty_iso_iff_toModuli_eq`. The two axioms of `CurveChart` on
+    orbits and stabilizers follow from that uniqueness: an isomorphism of
+    fibres that may permute the auxiliary marks by `γ` is an isomorphism
+    of labelled trees after relabelling by `σ γ`, so it exists exactly
+    when `γ • b = b'`, and it is unique for its permutation; hence the
+    map from the stabilizer of `b` to the automorphisms of the fibre is
+    bijective. A permutation that moves an auxiliary mark acts by a
+    nontrivial automorphism, as `exists_smul_ne_of_ne_one` of
+    `DeligneMumford.lean` needs, also at a fixed point of the base.
+14. **`classify` is onto by uniformization in genus zero.** A stable
+    curve of genus zero with these marks has arithmetic genus `0`, so its
+    dual graph is a tree and every component has `surfaceGenus` zero,
+    since Tau Ceti's arithmetic genus is the sum of the genera of the
+    components and the first Betti number of the graph
+    (`TauCeti.DualGraph.arithmeticGenus_def`); this is
+    Robbin–Salamon's Remark 3.9. Each component is then
+    biholomorphic to `OnePoint ℂ` by Tau Ceti's
+    `TauCeti.RiemannSurface.surfaceGenus_eq_zero_iff_nonempty_diffeomorph_onePoint`,
+    as the library already uses it in
+    `Analysis/Complex/RiemannSurface/Genus.lean`, so the curve is
+    isomorphic to the curve of a stable tree, whose class is a point of
+    the base. No new uniformization is needed. Surjectivity and the axiom
+    on orbits give the continuous bijection `classifyQuotient` onto
+    `curveModuli 0 2 r`; neither clause asks for a continuous inverse, and
+    the library does not prove one.
+15. **The gluing clause is a condition on the chart.**
+    `CurveChart.IsGluingChart c : Prop`, for `c : CurveChart g n r`, is
+    in `Geometry/Symplectic/StableMap/GluingChart.lean`, next to
+    `CurveChart.HasUnfoldings`, since it depends only on the chart; it
+    replaces the `Floer.IsGluingChart` of the former Decision 11. It
+    states what is new over the fields of `CurveChart`, where every chart
+    already has node charts `z w = t(b)` (`NodalCurveFamily.exists_nodeChart`):
+    - *Remarking.* For every `b₀ : c.B`, a remarking at `b₀`
+      (`CurveChart.Remarking c b₀`, a structure): an open set `U` of
+      tuples `Fin r → c.Y`, containing the auxiliary marks over `b₀`,
+      whose tuples in one fibre, pairwise distinct and off the ordered
+      marks (`CurveChart.auxiliaryTuples c`; points of `Y` are off the
+      nodes, so the marks are in the smooth locus), carry a base point
+      `base y : c.B` and a map `move y : c.X → c.X` from the fibre of the
+      tuple to the fibre over `base y`. On that set, `base` is smooth
+      (`ContMDiffOn` for the product manifold `Fin r → c.Y`); `move y`
+      restricted to the fibre is the homeomorphism of an arrow of curves,
+      from the curve with its auxiliary marks moved to `y` to
+      `c.fibre (base y)`, read through `fibreHomeomorph`; `move y x`,
+      lifted to `Y`, is smooth in `(y, x)` off the nodes, and continuous
+      in `(y, x)` through the nodes; and at the marks over `b₀`, `base`
+      is `b₀` and `move` the identity.
+    - *Gluing coordinates.* For every `b₀ : c.B`, with the nodes
+      `x₁, …, x_k` of its fibre, there are node charts at them, in the
+      form of `NodalCurveFamily.exists_nodeChart`, with functions `t_j`,
+      and a smooth map `s` from a neighbourhood of `b₀` to
+      `EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k))` such that the
+      map `b ↦ (s b, t₁ b, …, t_k b)` has a bijective `mfderiv` at `b₀`:
+      the gluing parameters, with coordinates along the stratum, are a
+      smooth chart of the base near `b₀`.
+    - *Smooth lifts.* For every `b : c.B`, `c.normalizationLift b` is
+      `ContMDiffOn` off `flagPointSet (c.fibre b).data`. The fields of
+      `CurveChart` make it only differentiable there
+      (`CurveChart.normalizationLift_spec`), and the library otherwise
+      gets its smoothness only from an unfolding
+      (`CurveChart.Unfolding.contMDiffAt_normalizationLift`).
+    `CurveChart.IsGluingChart.hasUnfoldings`: a chart with remarkings and
+    smooth lifts has unfoldings. A remarking at `b`, restricted to tuples
+    in the fibre over `b`, is precomposed with `normalizationLift b` on
+    positions in the normalization; by the third clause this composite is
+    smooth, which gives `contMDiff_base` and
+    `contMDiffOn_normalizationLift_iso` of `CurveChart.Unfolding`. So the
+    gluing proposition and the covering clause need no separate
+    `HasUnfoldings`. The predicate has its example in the same file:
+    `threePointedSphereChart` (`StableMap/ThreePointedSphere.lean`)
+    satisfies it, with no auxiliary marks and no nodes; its lift
+    `z ↦ (b, z)` is smooth.
+16. **The proofs for the universal curves are in coordinates.** Remarking
+    is a formula in cross ratios: for a tuple `y` in the fibre over `b`,
+    `base y` is the point of `Moduli (Fin 2 ⊕ Fin r)` whose cross ratio at
+    a quadruple of labels is the cross ratio, in the fibre over `b`, of
+    the ordered marks and the points `y` in place of the auxiliary marks;
+    `move y x` is the same with `x` as the mark `none`. In the charts of
+    decision 11 each of these cross ratios is a rational function of the
+    base coordinates of `b` and the fibre coordinates of the points, with
+    a nonvanishing denominator near `b₀`, so `base` and `move` are smooth
+    jointly off the nodes; continuity through the nodes is that of the
+    cross ratios in the node charts. The gluing coordinates are the charts
+    of decision 9, whose node coordinates are the `t` of the node charts
+    of decision 11. The smooth lifts hold because off the flag points the
+    lift is fixed by the fibre homeomorphism (the inclusion of the smooth
+    locus is injective), and in the product charts of decision 11 it is
+    the inclusion of the slice over `b`, with the coordinate of a
+    component as fibre coordinate. The library therefore does not use
+    Robbin–Salamon's theorems on universal unfoldings
+    ([RobbinSalamon2006], Theorems 5.4–5.6: an unfolding is universal
+    exactly when it is infinitesimally universal, a pseudomorphism into
+    such an unfolding is holomorphic, and a marked nodal curve has one
+    exactly when it is stable). In the analytic model they would give
+    the joint smoothness of the remarking from the universality of the
+    family. Their Example 6.7 says that the
+    projection from $\overline{\mathcal M}_{0,n+1}$ to
+    $\overline{\mathcal M}_{0,n}$, with the complex structure that the
+    cross ratios of McDuff–Salamon give, is a universal family, without
+    a proof in that paper; here that fact is replaced by the computation
+    above. From Robbin–Salamon the design takes Remark 3.9 (decision 14)
+    and the form of the base and of the family near a node (decision 11),
+    which decision 9 proves for the cross-ratio charts.
+
+### Files
+
+New files under `AlgebraicGeometry/Curves/StableCurve/Smooth/`, unless
+another path is given, in the namespace `SymplecticGeometry.StableCurve`,
+except `GluingChart.lean`.
+
+- `Smooth/Plumbing.lean`: `TreeCurve.plumb C s t`, the plumbing of
+  decision 9 with stratum parameters `s` and gluing parameters
+  `t : C.Flag → ℂ` (one per node, constant on flag pairs), and
+  `TreeCurve.crossRatios_plumb`: its cross ratios as rational functions of
+  `(s, t)` near `0`, equal to `C.crossRatios` at `(0, 0)`.
+- `Smooth/Chart.lean`: `TreeCurve.chartLabels C` (the triples and
+  quadruples of labels of decision 9), `crossRatioChart C : Moduli L → (Fin
+  (card L - 3) → ℂ)`, and `crossRatioChart_plumb`,
+  `plumb_crossRatioChart`: the chart is a homeomorphism of a neighbourhood
+  of `C.toModuli` onto an open set, with the plumbing as inverse.
+- `Smooth/Moduli.lean`: the `ChartedSpace` and `IsManifold 𝓘(ℝ, _) ∞`
+  instances on `Moduli L` (decision 10), with
+  `contMDiffOn_crossRatio`: every coordinate `w ↦ w q` is smooth where
+  it is finite, and `contMDiff_forgetHomeomorph`.
+- `Smooth/UniversalCurve.lean`: `curveSmoothLocus L`, the subtype of the
+  complement of `nodeLocus L`, with its product charts (decision 11),
+  `isSubmersion_proj_curveSmoothLocus`,
+  `contMDiff_markSection_curveSmoothLocus` (the sections land in it), the
+  vertical complex structure and its smoothness.
+- `Smooth/NodeChart.lean`: the node charts at `nodeLocus L`
+  (decision 11) and `nodalCurveFamily L : NodalCurveFamily _ (Moduli L)
+  (Moduli (Option L)) (curveSmoothLocus L)`.
+- `Smooth/Remark.lean`: `remarkBase`, `remarkMove` (decision 16), their
+  smoothness off the nodes and continuity through them.
+- `Geometry/Symplectic/StableMap/TreeCurve.lean`, which exists: add
+  `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14), the
+  converse of the conversion that the file has.
+- `Geometry/Symplectic/StableMap/GluingChart.lean`:
+  `CurveChart.Remarking`, `CurveChart.auxiliaryTuples`,
+  `CurveChart.IsGluingChart` (remarkings, gluing coordinates and smooth
+  lifts `normalizationLift`), `CurveChart.IsGluingChart.hasUnfoldings`
+  and `isGluingChart_threePointedSphereChart` (decision 15), in the
+  namespace `SymplecticGeometry`.
+- `Geometry/Symplectic/StableMap/GenusZeroChart/Basic.lean`:
+  `genusZeroChart r : CurveChart 0 2 r` for `1 ≤ r` (decisions 12 and
+  13), whose group is `Equiv.Perm (Fin r)`; the equivalence that the
+  covering clause asks for, `genusZeroChartPermEquiv r :
+  (genusZeroChart r).Γ ≃* Equiv.Perm (Fin r)`, with
+  `genusZeroChart_fibreIso_perm : ((genusZeroChart r).fibreIso γ b).perm =
+  genusZeroChartPermEquiv r γ`; and `surjective_classify_genusZeroChart`
+  (decision 14).
+- `Geometry/Symplectic/StableMap/GenusZeroChart/Gluing.lean`:
+  `isGluingChart_genusZeroChart` (decision 16), and with
+  `IsGluingChart.hasUnfoldings`, `hasUnfoldings_genusZeroChart`.
+
+The names may change in review where a statement reads better under
+another; the declarations of `GluingChart.lean` and `GenusZeroChart/`
+are the ones *Hamiltonian Floer cohomology* uses.
+
+### Building issues of the smooth charts
+
+In this order, as sub-issues of #22569. Sizes are estimates.
+
+| # | Issue | Files | Blocked by | Size |
+|---|---|---|---|---|
+| 9 | Plumbing of a stable tree with independent gluing parameters | `Smooth/Plumbing.lean` | — | 450 |
+| 10 | Cross-ratio charts and their inverses | `Smooth/Chart.lean` | 9 | 450 |
+| 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean` | 10 | 350 |
+| 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
+| 13 | Node charts and the family of nodal curves | `Smooth/NodeChart.lean` | 12 | 400 |
+| 14 | Stable genus-zero curves are trees | `StableMap/TreeCurve.lean` | — | 300 |
+| 15 | The gluing condition on charts | `StableMap/GluingChart.lean` | — | 300 |
+| 16 | The chart `genusZeroChart r` and its covering clause | `StableMap/GenusZeroChart/Basic.lean` | 13, 14 | 450 |
+| 17 | Remarking the universal curve | `Smooth/Remark.lean` | 12 | 400 |
+| 18 | The gluing condition for `genusZeroChart r` | `StableMap/GenusZeroChart/Gluing.lean` | 13, 15, 16, 17 | 350 |
+
+Issues 9, 14 and 15 can start at once. Two issues of *Hamiltonian Floer
+cohomology* use `CurveChart.IsGluingChart`, so they wait for issue 15:
+#17495 (`Gluing/LocalModel.lean`, row 8 of its table) and #17498
+(`Cohomology/Atlas.lean`, row 9). Row 23 of that table,
+`Floer.genusZeroCharts` and
+`Floer.genusZeroChartHypothesis_genusZeroCharts` in
+`Cohomology/Atlas.lean` (Decision 11 there), waits for issues 16 and 18
+and for #17498. The open issues that state the four Floer milestones in
+their final form wait for row 23: #17504 (`Cohomology/Basic.lean`),
+#17517 (`SmallHamiltonian.lean`), #17523 (`Calculation.lean`) and
+#17527 (`Floer/Arnold.lean`). No other building issue of *Hamiltonian
+Floer cohomology* waits for this part.
+
+The split of #22569 along this table also creates the issue of row 23,
+as a sub-issue of #22569: #17353 has already been split, and its job
+does not come back for that row. The split sets issue 15 as a blocker of
+#17495 and #17498, and the issue of row 23 as a blocker of #17504,
+#17517, #17523 and #17527.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic Curves and Symplectic Topology*,
@@ -372,3 +683,6 @@ issue 2 is merged, and issue 6 once issue 3 is.
   cycles on moduli spaces of pseudo-holomorphic curves*][Pardon2016],
   Section 9.2 (the use of Deligne–Mumford spaces in the atlas on stable
   maps).
+* [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford
+  orbifold*][RobbinSalamon2006], arXiv:math/0407090 (the local model of a
+  node and the gluing parameters as coordinates of the base).
