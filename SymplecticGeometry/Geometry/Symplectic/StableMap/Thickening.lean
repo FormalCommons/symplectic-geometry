@@ -78,6 +78,13 @@ the charts (`SymplecticGeometry.StableMap.ThickenedMap.chartImage_smul`,
 `SymplecticGeometry.StableMap.graph_smul`). The topology of the thickened spaces is not defined
 here.
 
+When `A` is not empty, there is at most one arrow between two thickened maps
+(`SymplecticGeometry.StableMap.ThickenedMap.subsingleton_hom`): an arrow keeps the points in the
+chart of a datum of `A`, which tell apart the points of the glued curve, and an isomorphism out
+of a prestable domain is determined by its action on the glued curve. So the automorphism group
+of such a thickened map is trivial (`ThickenedMap.subsingleton_aut`), and in particular finite,
+as in the proof of [Pardon2016], Lemma 9.2.9.
+
 For the empty set of data there is nothing to add to a map: a thickened map for no data is
 pseudoholomorphic, its arrows are those of the map groupoid between maps with the same parameter
 (`SymplecticGeometry.StableMap.ThickenedMap.homEquivOfEmpty`), and so its automorphism group is
@@ -108,7 +115,7 @@ curve marked by `y.marking α`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.3 and 9.2.4.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.3 and 9.2.4, Lemma 9.2.9.
 -/
 
 public noncomputable section
@@ -476,6 +483,25 @@ theorem chartPoint_map_hom_apply (f : x ⟶ y) (α : A) (w : Σ i, x.curve.X i) 
 theorem b_eq_of_hom (f : x ⟶ y) (α : A) : x.b α = y.b α := by
   obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
   rw [← x.proj_chartPoint α w, ← chartPoint_map_hom_apply f α w, proj_chartPoint]
+
+/-- **Thickened maps over a nonempty set of data have at most one arrow between them.** -/
+theorem subsingleton_hom (x y : ThickenedMap Jfam β A) (hA : A.Nonempty) :
+    Subsingleton (x ⟶ y) := by
+  -- For a datum `α`, two arrows send each point to points with the same chart point, hence to the
+  -- same point of the glued curve; an isomorphism out of a prestable domain is determined there.
+  obtain ⟨α⟩ := hA.coe_sort
+  refine ⟨fun f f' ↦ hom_ext (Functor.Elements.Hom.ext
+    (x.isPrestableDomain.gluedCurveHomeomorph_injective (Homeomorph.ext fun z ↦ ?_)))⟩
+  induction z using Quotient.ind with | _ w => ?_
+  simpa [Iso.gluedCurveHomeomorph_mk] using (y.chartPoint_eq_chartPoint_iff α).mp
+    ((chartPoint_map_hom_apply f α w).trans (chartPoint_map_hom_apply f' α w).symm)
+
+/-- **A thickened map over a nonempty set of data has trivial automorphism group**
+([Pardon2016], Lemma 9.2.9, the step that makes the automorphism groups of thickened maps finite).
+A subsingleton group is finite (`Finite.of_subsingleton`), which is what `thickened.mk` asks. -/
+theorem subsingleton_aut (x : ThickenedMap Jfam β A) (hA : A.Nonempty) : Subsingleton (Aut x) :=
+  have := subsingleton_hom x x hA
+  ⟨fun _ _ ↦ Aut.ext (Iso.ext (Subsingleton.elim _ _))⟩
 
 /-- **Arrows of thickened maps** from an arrow of the map groupoid between thickened maps with
 the same parameter and the same vectors that intertwines the isomorphisms to the charts. -/

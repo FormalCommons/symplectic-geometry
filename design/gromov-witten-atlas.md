@@ -1159,12 +1159,13 @@ differentiated in the base.
    that the `α`-coordinates of `chartImage c` fill the fibre over
    `chartBase A α c`,
    since `chartImage c₀` is the graph of a continuous function on the
-   compact fibre. Also `thickened.eventually_preimage_subset`: for a
-   closed `S ⊆ M` and an open `W ⊆ α.val.chart.X` containing the
-   `α`-coordinates of the points of `chartImage c₀` over `S`, eventually
-   near `c₀` every point of `chartImage c` over `S` has its
-   `α`-coordinate in `W` (the upper half of the Vietoris topology,
-   applied to the complement of `S ×ˢ Wᶜ`).
+   compact fibre. Also `thickened.eventually_inter_subset`: for a
+   closed `S ⊆ M × ((γ : A) → γ.val.chart.X)` and an open
+   `W ⊆ α.val.chart.X` containing the `α`-coordinates of the points of
+   `chartImage c₀` in `S`, eventually near `c₀` every point of
+   `chartImage c` in `S` has its `α`-coordinate in `W` (the upper half of
+   the Vietoris topology, applied to the complement of the points of `S`
+   with `α`-coordinate off `W`).
 3. **Transverse intersections persist** (`thickened.eventually_isTransverse`,
    in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀`
    with a representative
@@ -1442,10 +1443,10 @@ statements take. Nothing is asked of `Jfam` or `P`.
      `isInvariantPair_iff : c.IsInvariantPair γ η η' ↔ η' = γ • η`, and
      `smul_mem_perturbationForms`, from `smul_mem_smoothRelativeForms`
      and the invariance of the nodes and the marks of the family under
-     the group (`smul_mem_nodes_iff`, `smul_mem_markSet_iff`, from
-     `smul_fibreHomeomorph` and the fact that `fibreIso` preserves flag
-     points and marks). `perturbationForms` then carries the restricted
-     action.
+     the group (`smul_mem_nodes_iff`, from the action on the smooth locus,
+     and `smul_mem_markSet_iff`, from `smul_fibreHomeomorph` and the fact
+     that `fibreIso` preserves marks). `perturbationForms` then carries the
+     restricted action.
    - The representation $V\otimes\mathbb R[\Gamma]$ on `c.Γ → V`,
      `γ • f = fun δ ↦ f (γ⁻¹ * δ)`, is Tau Ceti's
      `(Representation.trivial ℝ c.Γ V).funLeft c.Γ`. For a normed `V`,
