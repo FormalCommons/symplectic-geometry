@@ -196,7 +196,7 @@ namespace Iso
 variable {x} {y z : MarkedTrajectory σ p q r}
 
 /-- The isomorphism of pre-trajectories of an isomorphism of marked trajectories keeps the extra
-marks; its isomorphism of marked domains is `e.keepsExtraMarks.markedDomainIso`
+marks; its isomorphism of marked domains is `(keepsExtraMarks e).markedDomainIso`
 (`MarkedPreTrajectory.KeepsExtraMarks.markedDomainIso`). -/
 theorem keepsExtraMarks (e : x.Iso y) :
     MarkedPreTrajectory.KeepsExtraMarks x.toMarkedPreTrajectory y.toMarkedPreTrajectory

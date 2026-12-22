@@ -210,7 +210,7 @@ namespace Iso
 variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
 /-- The isomorphism of pre-trajectories of an isomorphism of marked thickened trajectories keeps
-the extra marks; its isomorphism of marked domains is `e.keepsExtraMarks.markedDomainIso`
+the extra marks; its isomorphism of marked domains is `(keepsExtraMarks e).markedDomainIso`
 (`MarkedPreTrajectory.KeepsExtraMarks.markedDomainIso`). -/
 theorem keepsExtraMarks (e : x.Iso y) :
     MarkedPreTrajectory.KeepsExtraMarks x.toMarkedPreTrajectory y.toMarkedPreTrajectory
