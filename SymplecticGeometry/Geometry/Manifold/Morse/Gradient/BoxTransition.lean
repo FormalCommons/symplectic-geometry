@@ -269,7 +269,7 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_inf_range
 /-- **The transition is transverse to the stable factor, in the product form.** Under the
 hypotheses of `map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top`, with `P'`
 idempotent, read `E` as the product `range P' × ker P'` through the splitting that `P'` gives
-(`Submodule.prodEquivOfIsCompl`). Then the image there of `ker P` under the derivative at `z` of
+(`Submodule.prodEquivOfIsTopCompl`). Then the image there of `ker P` under the derivative at `z` of
 the transition `q' ∘ φ T ∘ q.symm` and the first factor `range P' × {0}` span the product. -/
 theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
     (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
@@ -286,13 +286,14 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
     {z z' : E} (hz : ‖z‖ < ρ) (hPz : P z = 0) (hz' : ‖z'‖ < ρ') (hPz' : z' ∈ range P') {T : ℝ}
     (hT : negGradientFlow g hf T (q.symm z) = q'.symm z') :
     ((LinearMap.ker (P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
-          E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)) ⊔
+        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).comap
+        ((Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).toLinearEquiv :
+          LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E) →ₗ[ℝ] E) ⊔
       LinearMap.range (LinearMap.inl ℝ (LinearMap.range (P' : E →ₗ[ℝ] E))
-        (LinearMap.ker (P' : E →ₗ[ℝ] E))) = ⊤ :=
-  (Submodule.map_prodEquivOfIsCompl_symm_sup_range_inl_eq_top_iff _ _).2 <|
+        (LinearMap.ker (P' : E →ₗ[ℝ] E))) = ⊤ := by
+  rw [Submodule.comap_equiv_eq_map_symm, Submodule.toLinearEquiv_prodEquivOfIsTopCompl]
+  exact (Submodule.map_prodEquivOfIsCompl_symm_sup_range_inl_eq_top_iff _ _).2 <|
     map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top g h hf hc hc' hq hq' hρq hU
       hρq' hS' hz hPz hz' hPz' hT
 
@@ -300,7 +301,7 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
 strictly differentiable at `(0, z)` and sends it to `(z', 0)`; its derivative is injective on
 the second factor, and sends that factor onto the image of `ker P` under the derivative of the
 transition, read in `range P' × ker P'`. -/
-private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm
+private theorem exists_hasStrictFDerivAt_prodEquivOfIsTopCompl_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {P P' : E →L[ℝ] E} (hP : IsIdempotentElem P)
     (hP' : IsIdempotentElem P') {q q' : OpenPartialHomeomorph M E}
     (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
@@ -309,16 +310,16 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
     (hT : negGradientFlow g hf T (q.symm z) = q'.symm z')
     {Ψ : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →
       LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)}
-    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm
-        ((q' ∘ negGradientFlow g hf T ∘ q.symm)
-          (Submodule.prodEquivOfIsCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isCompl hP) x)))
+    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsTopCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).symm
+        ((q' ∘ negGradientFlow g hf T ∘ q.symm) (Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP) x)))
     {V : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))}
     (hV : V = ((LinearMap.ker (P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
-          E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))) :
+        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).comap
+        ((Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).toLinearEquiv :
+          LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E) →ₗ[ℝ] E)) :
     ∃ Dt : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →L[ℝ]
         LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E),
       HasStrictFDerivAt Ψ Dt (0, ⟨z, hPz⟩) ∧ Ψ (0, ⟨z, hPz⟩) = (⟨z', hPz'⟩, 0) ∧
@@ -332,8 +333,6 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
   set e' :=
     Submodule.prodEquivOfIsTopCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')
   have he : ∀ x, (e x : E) = x.1 + x.2 := Submodule.prodEquivOfIsTopCompl_apply _
-  have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
-    rw [hΨ, Submodule.coe_symm_prodEquivOfIsTopCompl, Submodule.coe_prodEquivOfIsTopCompl]
   have ha : q.symm z ∈ q.source := q.map_target hzt
   have he₀ : e (0, ⟨z, hPz⟩) = z := by simp [he]
   obtain ⟨D, hD, -⟩ := exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm g hf hq hq' T ha
@@ -350,12 +349,12 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
   refine ⟨e'.symm.toContinuousLinearMap ∘L D.toContinuousLinearMap ∘L e.toContinuousLinearMap,
     ?_, ?_, fun a b hab ↦ ?_, ?_⟩
   · rw [← he₀] at hD
-    exact (funext hΨe) ▸ e'.symm.hasStrictFDerivAt.comp _ (hD.comp _ e.hasStrictFDerivAt)
-  · rw [hΨe, he₀, hFz, ContinuousLinearEquiv.symm_apply_eq,
+    exact (funext hΨ) ▸ e'.symm.hasStrictFDerivAt.comp _ (hD.comp _ e.hasStrictFDerivAt)
+  · rw [hΨ, he₀, hFz, ContinuousLinearEquiv.symm_apply_eq,
       Submodule.prodEquivOfIsTopCompl_apply, Submodule.coe_zero, add_zero]
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply] at hab
     exact (Prod.mk.inj (e.injective (D.injective (e'.symm.injective hab)))).2
-  · rw [hV, hDf]
+  · rw [hV, hDf, Submodule.comap_equiv_eq_map_symm]
     conv_rhs => rw [← hrange, ← Submodule.map_comp, ← Submodule.map_comp]
     exact congrArg (fun l ↦ (LinearMap.range (LinearMap.inr ℝ _ _)).map l)
       (LinearMap.ext fun x ↦ by simp [e'])
@@ -364,7 +363,7 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
 gradient of `f` be Morse–Smale, `c`, `c'` critical points of `f`, and `q`, `q'`, `P`, `P'`, `ρ`,
 `ρ'`, `z`, `z'`, `T` as in `map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top`, with
 `P` and `P'` idempotent. Read the source of the transition `q' ∘ φ T ∘ q.symm` as
-`range P × ker P` and its target as `range P' × ker P'` (`Submodule.prodEquivOfIsCompl`), and let
+`range P × ker P` and its target as `range P' × ker P'` (`Submodule.prodEquivOfIsTopCompl`), and let
 `Ψ` be the transition in these readings, so that `Ψ (0, z) = (z', 0)`. Let `V` be the image of
 `ker P` under the derivative of the transition at `z`, read in `range P' × ker P'`, let
 `W = {x | (x, 0) ∈ V}`, and `C` a complement of `W` in `range P'`. Let `k p : ker P → range P`,
@@ -404,16 +403,16 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
     (hT : negGradientFlow g hf T (q.symm z) = q'.symm z')
     {Ψ : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →
       LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)}
-    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm
-        ((q' ∘ negGradientFlow g hf T ∘ q.symm)
-          (Submodule.prodEquivOfIsCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isCompl hP) x)))
+    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsTopCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).symm
+        ((q' ∘ negGradientFlow g hf T ∘ q.symm) (Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP) x)))
     {V : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))}
     (hV : V = ((LinearMap.ker (P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
-          E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)))
+        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).comap
+        ((Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).toLinearEquiv :
+          LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E) →ₗ[ℝ] E))
     {C : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E))}
     (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C)
     {R : ℝ} (hR : 0 < R) {X : Type*} [TopologicalSpace X] {A : Set X} {p₀ : X}
@@ -452,7 +451,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
   have hzt : z ∈ q.target := hρq (mem_closedBall_zero_iff.2 hz.le)
   have hz't : z' ∈ q'.target := hρq' (mem_closedBall_zero_iff.2 hz'.le)
   obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV⟩ :=
-    exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm g hf hP hP' hq hq'
+    exists_hasStrictFDerivAt_prodEquivOfIsTopCompl_comp_negGradientFlow_comp_symm g hf hP hP' hq hq'
       hzt hz't hPz hPz' hT hΨ hV
   obtain ⟨hTa, hφc, hFc, hFz⟩ :=
     (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hzt hz't hT
@@ -489,8 +488,8 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
   obtain ⟨huρ, huq, huρ'⟩ := hmem u (closedBall_subset_closedBall hρ₀R hu)
   -- The point `(γ p₀ s w, w)` is `Ψ (0, u)`, the image of `q.symm u ∈ W^u(c)`.
   have hFu : F u = (γ p₀ s w : E) + w := by
-    rw [hΨ, LinearEquiv.symm_apply_eq] at hΨu
-    simpa [Submodule.coe_prodEquivOfIsCompl'] using hΨu
+    rw [hΨ, ContinuousLinearEquiv.symm_apply_eq] at hΨu
+    simpa [Submodule.prodEquivOfIsTopCompl_apply] using hΨu
   have hsymm : q'.symm ((γ p₀ s w : E) + w) = φ T (q.symm u) := by
     rw [← hFu]
     exact q'.left_inv huq
@@ -550,16 +549,16 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
     (hT : negGradientFlow g hf T (q.symm z) = q'.symm z')
     {Ψ : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →
       LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)}
-    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm
-        ((q' ∘ negGradientFlow g hf T ∘ q.symm)
-          (Submodule.prodEquivOfIsCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isCompl hP) x)))
+    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsTopCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).symm
+        ((q' ∘ negGradientFlow g hf T ∘ q.symm) (Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP) x)))
     {V : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))}
     (hV : V = ((LinearMap.ker (P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
-          E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)))
+        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).comap
+        ((Submodule.prodEquivOfIsTopCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP')).toLinearEquiv :
+          LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E) →ₗ[ℝ] E))
     {C : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E))}
     (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C)
     {R : ℝ} (hR : 0 < R) {X : Type*} [TopologicalSpace X] {Q : Set X} {τ₁ : ℝ} (hτ₁ : 0 < τ₁)

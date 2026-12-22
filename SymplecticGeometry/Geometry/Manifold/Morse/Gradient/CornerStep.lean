@@ -280,8 +280,8 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform g hMS hf
       hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P B.mem_maximalAtlas_one
       B'.mem_maximalAtlas_one hρq hU hρq' hS' hzρ hPz hz' hPz' hT
-      (Ψ := Ψ) (fun x ↦ by rw [hΨ, B'.coe_rangeProdKerEquiv_symm, B.coe_rangeProdKerEquiv])
-      (hV.trans (B.transportedTangent_eq_map_prodEquivOfIsCompl_symm B' T _)) hC hR
+      (Ψ := Ψ) (fun x ↦ by rw [hΨ, B'.rangeProdKerEquiv_def, B.rangeProdKerEquiv_def])
+      (by rw [hV, B.transportedTangent_def, B'.rangeProdKerEquiv_def]) hC hR
       (Real.exp_pos (-T₀)) hkc hk
   refine ⟨σ, hσ, fun L hL ↦ ?_⟩
   obtain ⟨ρ₁, hρ₁, hρ₁R, δ₁, hδ₁, τ₀, hτ₀, Γ, hΓL, hΓ, hΓconv, hΓc, hΓ0, hΓu, hΓhomeo⟩ :=
