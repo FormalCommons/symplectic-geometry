@@ -24,9 +24,7 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
   all the data is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedTrajectory.restrictHom`: an isomorphism of thickened trajectories gives an
   isomorphism of their restrictions, with the same isomorphism of pre-trajectories
-  (`ThickenedTrajectory.val_hom_restrictHom`); it is functorial and injective, so isomorphic
-  thickened trajectories have isomorphic restrictions
-  (`ThickenedTrajectory.isIsomorphic_restrict`).
+  (`ThickenedTrajectory.val_hom_restrictHom`); it is functorial and injective.
 
 The construction follows `SymplecticGeometry.StableMap.ThickenedMap.restrict` and
 `SymplecticGeometry.StableMap.ThickenedMap.restrictHom`, its counterpart for thickened stable
@@ -205,12 +203,6 @@ theorem restrictHom_injective :
   fun f f' hff' ↦ InducedWideGroupoid.hom_ext <| by
     rw [← val_hom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f,
       ← val_hom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f', hff']
-
-/-- Isomorphic thickened trajectories have isomorphic restrictions. -/
-theorem isIsomorphic_restrict (hxy : IsIsomorphic x y) :
-    IsIsomorphic (x.restrict hAB hx) (y.restrict hAB hy) :=
-  let ⟨f⟩ := hxy
-  ⟨(Groupoid.isoEquivHom _ _).symm (restrictHom hAB hx hy f.hom)⟩
 
 end ThickenedTrajectory
 

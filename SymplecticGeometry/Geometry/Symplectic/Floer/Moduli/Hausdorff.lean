@@ -509,7 +509,7 @@ def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) : marked
 theorem restrictMarks_mk {x : MarkedTrajectory σ p q r} (hc : mk x ∈ restrictMarksSet e) :
     restrictMarks ⟨mk x, hc⟩ = mk (x.restrictMarks e (mk_mem_restrictMarksSet_iff.1 hc)) := by
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hc.choose_spec.1
-  exact mk_eq_mk_of_iso (MarkedTrajectory.Iso.restrictMarks f _ _)
+  exact mk_eq_mk_of_hom (MarkedTrajectory.Iso.restrictMarks f _ _)
 
 /-- **Keeping some extra marks commutes with forgetting all of them.** -/
 @[simp]
@@ -740,7 +740,7 @@ theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ p q r) (c' : markedM
   refine ⟨k, e, e', mk z, mk_mem_restrictMarksSet hz, mk_mem_restrictMarksSet hz', ?_, ?_, he⟩
   · rw [restrictMarks_mk, hzx]
   · rw [restrictMarks_mk]
-    exact (mk_eq_mk_of_iso g).symm
+    exact (mk_eq_mk_of_hom g).symm
 
 end markedModuli
 

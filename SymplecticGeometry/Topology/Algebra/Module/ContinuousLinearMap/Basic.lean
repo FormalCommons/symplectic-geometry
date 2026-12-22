@@ -9,7 +9,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import Mathlib.Tactic.Abel
 
 /-!
-# Continuous linear maps: gluing, vanishing together, idempotents
+# Continuous linear maps: gluing, vanishing together
 
 For continuous linear maps `A B : M →L[R] M₂` and an endomorphism `P : M →L[R] M`, the map
 `A ∘L P + B ∘L (id - P)` is `A` on the vectors that `P` fixes, and it differs from `B` by
@@ -28,8 +28,7 @@ a form on a tangent space and `L` its reading in the chart.
 * `ContinuousLinearMap.comp_add_comp_id_sub_sub`: the difference with `B` is `(A - B) ∘L P`.
 * `ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`: `A = 0 ↔ L = 0` when `d`
   is surjective and `A v = 0 ↔ L (d v) = 0` for every `v`.
-* `ContinuousLinearMap.IsIdempotentElem.apply_apply`: an idempotent continuous linear map `p`
-  satisfies `p (p x) = p x` for every vector `x`.-/
+-/
 
 public section
 
@@ -59,17 +58,6 @@ theorem eq_zero_iff_of_apply_eq_zero_iff_of_surjective {A : V →L[S] F} {L : W 
   simp only [ContinuousLinearMap.ext_iff, zero_apply, hsurj.forall, h]
 
 end EqZero
-
-namespace IsIdempotentElem
-
-variable {S V : Type*} [Semiring S] [TopologicalSpace V] [AddCommMonoid V] [Module S V]
-  {p : V →L[S] V}
-
-/-- An idempotent continuous linear map fixes each of its values: `p (p x) = p x`. -/
-theorem apply_apply (hp : IsIdempotentElem p) (x : V) : p (p x) = p x := by
-  rw [← mul_apply_eq_comp, hp.eq]
-
-end IsIdempotentElem
 
 end ContinuousLinearMap
 
