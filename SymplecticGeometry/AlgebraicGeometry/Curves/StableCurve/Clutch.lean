@@ -193,8 +193,8 @@ theorem IsStable.clutch [Fintype L₁] [Fintype L₂] (h₁ : C₁.IsStable) (h�
 theorem isBetween_serreGraph_clutch_inl_inl_inl_iff {a x b : C₁.V} :
     (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) (.inl x) (.inl b) ↔
       (serreGraph C₁.data).IsBetween a x b :=
-  (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree
-    C₂.isTree.isAcyclic).trans
+  (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree.isAcyclic
+    C₂.isTree.isAcyclic (C₁.isTree.nonempty_path _ _)).trans
     ⟨fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy, fun h ↦ ⟨x, h, rfl⟩⟩
 
 /-- **The path from a component of `C₁` to a component of `C₂` runs through the glued mark.** In

@@ -135,8 +135,8 @@ tree. -/
 theorem exists_inl_eq_of_isBetween_attachTreeCurve {a b : D.V} {y : (D.attachTreeCurve hz T).V}
     (h : (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) y (.inl b)) :
     ∃ x : D.V, (serreGraph D.data).IsBetween a x b ∧ .inl x = y :=
-  (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree
-    T.isTree.isAcyclic).1 h
+  (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree.isAcyclic
+    T.isTree.isAcyclic (D.isTree.nonempty_path _ _)).1 h
 
 /-- **Betweenness among components of `D`** is the same in the attached tree as in `D`. -/
 theorem isBetween_attachTreeCurve_inl_iff {a x b : D.V} :
@@ -148,7 +148,8 @@ theorem isBetween_attachTreeCurve_inl_iff {a x b : D.V} :
 theorem dist_attachTreeCurve_inl (a b : D.V) :
     (serreGraph (D.attachTreeCurve hz T).data).dist (.inl a) (.inl b) =
       (serreGraph D.data).dist a b :=
-  dist_serreGraph_clutch_inl_inl (X := fun _ ↦ OnePoint ℂ) D.isTree T.isTree.isAcyclic a b
+  dist_serreGraph_clutch_inl_inl (X := fun _ ↦ OnePoint ℂ) D.isTree.isAcyclic T.isTree.isAcyclic
+    (D.isTree.nonempty_path a b)
 
 /-- **The path to a component of `T` runs through `v`.** From a component `a` of `D` to a
 component `w` of `T`, the dual tree of the attached tree passes through the component `v` that
@@ -281,8 +282,8 @@ theorem attachmentPoint_attachTree_inl {u : D.V} (hu : u ∉ range D.cylinders) 
       (D.markAt v z hz).marking T.marking (f, b)).trans (congrArg Sum.inl hs)
   have he' : (serreGraph (D.attachTreeCurve hz T).data).Crosses (.inl (D.attachedCylinder u))
       (.inl u) (some (.inl f), b) :=
-    (crosses_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree
-      T.isTree.isAcyclic).2 he
+    (crosses_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree.isAcyclic
+      T.isTree.isAcyclic (D.isTree.nonempty_path _ _)).2 he
   rw [← attachedCylinder_attachTree_inl D hz T] at hs' he'
   rw [attachmentPoint_eq_flagPoint _ hs' he', TreeCurve.flagPoint_clutch_some_inl]
 
@@ -317,8 +318,8 @@ theorem attachmentPoint_attachTree_inr_of_notMem_range (hv : v ∉ range D.cylin
       ((D.attachTree hz T).attachedCylinder (.inr w)) (.inr w) (some (.inl f), b) := by
     rw [attachedCylinder_attachTree_inr]
     exact (D.isBetween_attachTreeCurve_inl_inr hz T _ w).crosses_of_crosses_left
-      ((crosses_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree
-        T.isTree.isAcyclic).2 he)
+      ((crosses_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree.isAcyclic
+        T.isTree.isAcyclic (D.isTree.nonempty_path _ _)).2 he)
   rw [attachmentPoint_eq_flagPoint _ hs' he', TreeCurve.flagPoint_clutch_some_inl]
 
 /-! ### The glued curve of `D` in the attached domain -/
