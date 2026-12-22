@@ -64,9 +64,10 @@ thickened trajectories in place of that of trajectories.
   of the segment of a datum are those to which one of its extra marks is attached. Since the
   marked segment is stable (`ThickenedTrajectory.isStable_markedSegment`), each of its cylinders
   carries a special point other than `0` and `∞`, the projection of a mark
-  (`StableCurve.TreeCurve.exists_pointToward_eq`); the two marks of the segment, and the
-  components attached to other cylinders, project to `0` or `∞`
-  (`TrajectoryDomain.flagPointToward_cylinders_of_attachedIndex_lt`,
+  (`StableCurve.TreeCurve.exists_pointToward_eq`); the two marks of the segment project to
+  `0` and `∞` (`TrajectoryDomain.pointToward_cylinders_zero`,
+  `TrajectoryDomain.pointToward_cylinders_one`), and the components attached to other cylinders
+  to `0` or `∞` (`TrajectoryDomain.flagPointToward_cylinders_of_attachedIndex_lt`,
   `TrajectoryDomain.flagPointToward_cylinders_of_lt_attachedIndex`).
 
 ## References
@@ -197,33 +198,19 @@ theorem start_le_and_lt_stop_iff (α : A) (i : Fin (x.domain.length + 1)) :
       · exact .inl h0
       · exact .inr (H z hz h0)
   obtain ⟨l, hl⟩ := StableCurve.TreeCurve.exists_pointToward_eq (x.isStable_markedSegment α) hz
-  rw [StableCurve.TreeCurve.pointToward_def] at hl
   rcases l with m | k
   · -- The marks `inl` lie on the end cylinders, at `0` and `∞`.
     exfalso
-    simp only [x.marking_point_inl] at hl
-    have hs := Fin.lt_def.1 (x.start_lt_stop α)
+    have hw : (x.domain.segment _ _ (x.start_lt_stop α)).cylinders
+        ⟨i - x.start α, by rw [TrajectoryDomain.length_segment]; lia⟩ = w :=
+      Subtype.ext (TrajectoryDomain.cylinders_segment_sub (x.start_lt_stop α) hi)
+    rw [← hw, StableCurve.TreeCurve.pointToward_withMarking_of_point_eq _
+      (x.marking_point_inl α m)] at hl
     fin_cases m
-    · rw [Fin.zero_eta, TrajectoryDomain.marking_point_segment_zero] at hl
-      split_ifs at hl with h
-      · exact hz0 hl.symm
-      · rw [ThickenedTrajectory.flagPointToward_markedSegment] at hl
-        refine hz0 (hl.symm.trans
-          (x.domain.flagPointToward_cylinders_of_attachedIndex_lt ?_))
-        rw [TrajectoryDomain.attachedIndex_cylinders, Fin.lt_def, Fin.coe_castPred]
-        refine lt_of_le_of_ne hi.1 fun e ↦ h ?_
-        exact Subtype.ext (congrArg x.domain.cylinders
-          (Fin.ext (by rw [Fin.coe_castPred]; exact e)))
-    · rw [Fin.mk_one, TrajectoryDomain.marking_point_segment_one] at hl
-      split_ifs at hl with h
-      · exact hzi hl.symm
-      · rw [ThickenedTrajectory.flagPointToward_markedSegment] at hl
-        refine hzi (hl.symm.trans
-          (x.domain.flagPointToward_cylinders_of_lt_attachedIndex ?_))
-        rw [TrajectoryDomain.attachedIndex_cylinders, Fin.lt_def, Fin.val_pred]
-        refine lt_of_le_of_ne (by lia) fun e ↦ h ?_
-        exact Subtype.ext (congrArg x.domain.cylinders (Fin.ext (by rw [Fin.val_pred]; lia)))
+    · exact hz0 (hl.symm.trans (TrajectoryDomain.pointToward_cylinders_zero _ _))
+    · exact hzi (hl.symm.trans (TrajectoryDomain.pointToward_cylinders_one _ _))
   · -- An extra mark that projects onto the cylinder `i` away from `0` and `∞` is attached to it.
+    rw [StableCurve.TreeCurve.pointToward_def] at hl
     refine ⟨k, ?_⟩
     rw [x.marks_point_inr_pos]
     generalize (x.marking α).point (.inr k) = q at hl ⊢
