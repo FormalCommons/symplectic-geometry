@@ -238,8 +238,8 @@ eventually positive scales `εₙ`, and suppose that:
   `w ↦ uₙ(cₙ + κₙ w)` converge locally uniformly to the area density of the map `v` of the level.
 
 Then there are finitely many levels of the data, indexed by a finite type `ι`, each with a root
-that has `P`, such that `m` is the sum of the areas of their maps. They are the levels of the
-tree: its top level and, recursively, those of its child trees.
+that has `P`, such that `m` is the sum of the areas of their maps. The statement records only
+that each is a level of the data whose root has `P`, not its place in the tree.
 
 At a child tree, the concentration of the mass is the field `tendsto_setIntegral_ball` of the
 parent level (`IsBubbleLevel.tendsto_setIntegral_ball_sdiff`). The hypotheses `hchild`, `hloc` and
