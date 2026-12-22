@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
-import SymplecticGeometry.Data.Fin.Tuple.Injective
 
 /-!
 # Change of the fibre coordinate of the universal curve
@@ -19,21 +18,16 @@ and the projection `proj h` that forgets it. Over a point `w` of the universal c
 This file shows that the fibre coordinates of two triples `t` and `t'` differ by a Möbius map
 whose coefficients are read off the base point `proj h w`.
 
-Forgetting marks does not change the normalized coordinates of the remaining labels
-(`normalizedCoords_forget`); in particular, the normalized coordinates of the base point
-`proj h w` with respect to `t` are those of `w` at the labels of `L`
-(`normalizedCoords_proj`). With the change of the normalizing triple on `moduliSet`
-(`normalizedCoords_eq_crossRatio_normalizedCoords`), this gives the change of fibre coordinate
-(`normalizedCoords_none_eq_crossRatio_normalizedCoords_proj`): if the coordinates of the marks
-of `t'` with respect to `t` on the base are distinct, the fibre coordinate for `t'` is the cross
-ratio of these three coordinates with the fibre coordinate for `t`.
+The normalized coordinates of the base point `proj h w` with respect to `t` are those of `w` at
+the labels of `L` (`normalizedCoords_proj`, in `StableCurve/Moduli.lean`). With the change of the
+normalizing triple on `moduliSet` (`normalizedCoords_eq_crossRatio_normalizedCoords`), this gives
+the change of fibre coordinate (`normalizedCoords_none_eq_crossRatio_normalizedCoords_proj`): if
+the coordinates of the marks of `t'` with respect to `t` on the base are distinct, the fibre
+coordinate for `t'` is the cross ratio of these three coordinates with the fibre coordinate for
+`t`.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.normalizedCoords_forget`: forgetting marks keeps the
-  normalized coordinates of the other labels.
-* `SymplecticGeometry.StableCurve.normalizedCoords_proj`: the normalized coordinates of the base
-  point of a point of the universal curve.
 * `SymplecticGeometry.StableCurve.normalizedCoords_none_eq_crossRatio_normalizedCoords_proj`: the
   change of fibre coordinate between two triples of labels is a Möbius map.
 
@@ -51,34 +45,7 @@ namespace SymplecticGeometry
 
 namespace StableCurve
 
-variable {L L' : Type*} [Fintype L] [Fintype L']
-
-/-- **Forgetting marks keeps the normalized coordinates.** Forgetting the marks whose labels are
-not in the range of `e : L' ↪ L`, the normalized coordinate of a label `x` with respect to a triple
-`t` is that of `e x` with respect to `t.trans e` before forgetting. -/
-theorem normalizedCoords_forget (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (w : Moduli L)
-    (t : Fin 3 ↪ L') (x : L') :
-    normalizedCoords (forget e h w) t x = normalizedCoords w.val (t.trans e) (e x) := by
-  by_cases hx : x ∈ range t
-  · obtain ⟨k, rfl⟩ := hx
-    rw [normalizedCoords_apply_self, ← Embedding.trans_apply, normalizedCoords_apply_self]
-  · have hex : e x ∉ range (t.trans e) := by
-      rintro ⟨k, hk⟩
-      exact hx ⟨k, e.injective hk⟩
-    rw [normalizedCoords_of_notMem _ hx, normalizedCoords_of_notMem _ hex, forget_apply]
-    refine congrArg w.val ?_
-    refine DFunLike.ext' ?_
-    simp only [Embedding.coe_trans, Fin.Embedding.coe_snoc_three]
-    ext k
-    fin_cases k <;> simp
-
-/-- The normalized coordinates of the base point `proj h w` of a point `w` of the universal
-curve, with respect to a triple `t`, are those of `w` at the labels of `L`, with respect to the
-marks of `t`. -/
-theorem normalizedCoords_proj (h : 3 ≤ Fintype.card L) (w : Moduli (Option L)) (t : Fin 3 ↪ L)
-    (x : L) :
-    normalizedCoords (proj h w) t x = normalizedCoords w.val (t.trans .some) (Option.some x) :=
-  proj_def h ▸ normalizedCoords_forget _ h w t x
+variable {L : Type*} [Fintype L]
 
 /-- **The change of fibre coordinate of the universal curve is a Möbius map.** Let `w` be a point
 of the universal curve over `Moduli L`, and let `t`, `t'` be triples of labels in `L` such that
