@@ -53,10 +53,10 @@ theorem preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset {σ c : ℝ �
   constructor <;> linarith
 
 /-- The sup-norm ball of radius `b` about `c` minus the sup-norm ball of radius `a` about `σ`,
-for `‖σ - c‖ < d`, lies in the annulus `a ≤ |w - σ| ≤ 2 (b + d)` of `ℂ`, read in the real
+for `‖σ - c‖ ≤ d`, lies in the annulus `a ≤ |w - σ| ≤ 2 (b + d)` of `ℂ`, read in the real
 coordinates. -/
 theorem ball_sdiff_ball_subset_preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le
-    {σ c : ℝ × ℝ} {a b d : ℝ} (h : ‖σ - c‖ < d) :
+    {σ c : ℝ × ℝ} {a b d : ℝ} (h : ‖σ - c‖ ≤ d) :
     ball c b \ ball σ a ⊆ equivRealProdCLM.symm ⁻¹'
       {w : ℂ | a ≤ ‖w - equivRealProdCLM.symm σ‖ ∧
         ‖w - equivRealProdCLM.symm σ‖ ≤ 2 * (b + d)} := by

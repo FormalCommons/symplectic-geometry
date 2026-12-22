@@ -46,7 +46,8 @@ is integrable and nonnegative; this bounds `m` from above.
 This way of fitting an annulus of `ℂ` between squares of `ℝ × ℝ` follows the proof of
 `TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`), itself
-adapted from Tau Ceti's `TauCeti.SmoothTwoForm.eventually_setIntegral_ball_sdiff_ball_lt`.
+adapted from Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.eventually_setIntegral_ball_sdiff_ball_lt`.
 
 ## References
 
@@ -176,7 +177,7 @@ theorem IsBubbleLevel.eq_integral_add_sum_of_tendsto
         (sdiff_subset.trans (ball_subset_ball (by nlinarith)))
     have hCDN : C \ D ⊆ N := fun y hy ↦ by
       obtain ⟨h₁, h₂⟩ := ball_sdiff_ball_subset_preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le
-        hc hy
+        hc.le hy
       exact ⟨by linarith, by nlinarith⟩
     have hintC := hint.mono_set hC4
     have hnnC := ae_restrict_of_ae_restrict_of_subset hC4 hnn
