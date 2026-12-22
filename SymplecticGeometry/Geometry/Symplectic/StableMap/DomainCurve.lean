@@ -546,6 +546,21 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
+/-- The image in the total space of a point `z` of the normalization of `fibre b` is a node of
+the family exactly when `z` is a flag point. -/
+theorem fibreHomeomorph_mk_mem_nodes_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
+    (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.nodes ↔
+      z ∈ flagPointSet (c.fibre b).data := by
+  rw [c.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet]
+
+/-- The image in the total space of a point `z` of the normalization of `fibre b` lies in the
+smooth locus of the family exactly when `z` is not a flag point. -/
+theorem fibreHomeomorph_mk_mem_smoothLocus_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
+    (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.smoothLocus ↔
+      z ∉ flagPointSet (c.fibre b).data := by
+  rw [← c.fibreHomeomorph_mk_mem_nodes_iff, NodalCurveFamily.nodes_def, Set.mem_compl_iff,
+    not_not]
+
 /-- The base of a chart is Hausdorff: it is the image of the Hausdorff total space under the
 proper surjection `c.family.proj`. -/
 instance t2SpaceB : T2Space c.B :=

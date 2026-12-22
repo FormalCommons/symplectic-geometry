@@ -121,8 +121,7 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
   · -- Near a flag point the pullback vanishes, since the perturbation vanishes near the nodes.
     have hN : (α.chart.fibreHomeomorph b (Quotient.mk _ (φ ⟨i, v₀.proj⟩)) : α.chart.X) ∈
         α.chart.family.nodes ∪ α.chart.markSet :=
-      Or.inl ((α.chart.fibreHomeomorph_mem_nodes_iff b _).2 (by
-        rwa [← preimage_nodeSet] at hz))
+      Or.inl ((α.chart.fibreHomeomorph_mk_mem_nodes_iff b _).2 hz)
     have h0 := CurveChart.eventually_pullback_eq_zero (c := α.chart)
       (η := (α.perturbation e).val) (φ := φ)
       ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp

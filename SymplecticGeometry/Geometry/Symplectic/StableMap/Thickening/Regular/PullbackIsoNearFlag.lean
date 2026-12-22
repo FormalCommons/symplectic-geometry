@@ -104,7 +104,7 @@ theorem eventually_pullback_iso_eq_zero (y₀ : w.U) {z₀ : Σ i, (α.chart.fib
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M,
       α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   refine eventually_pullback_iso_eq_zero_of_mem (Or.inl ?_)
-  rw [α.chart.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet]
+  rw [α.chart.fibreHomeomorph_mk_mem_nodes_iff]
   exact (Iso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀
 
 end Datum
