@@ -202,9 +202,9 @@ theorem isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
     exact hv
 
 /-- **A `(0,1)`-form with values in `f^*(TM, J)` is its own antilinear part, read in `TM`.**
-Let `j` be an almost complex structure on `X`, `σ` a `(0,1)`-form at `x` with values in the fibre
-of `f^*(TM, J)`, and `s : T_x X → T_{f x} M` its reading through `fiberEquiv`. Then the complex
-antilinear part of `s`, from `T_x X` with `j` to `T_{f x} M` with `J`, is `s`. -/
+Take `σ`, a `(0,1)`-form at `x` for `j` with values in the fibre of `f^*(TM, J)`, and its
+reading `s : T_x X → T_{f x} M` through `fiberEquiv`. Then the complex antilinear part of `s`,
+from `T_x X` with `j` to `T_{f x} M` with `J`, is `s`. -/
 theorem complexAntilinearPart_eq_self_of_fiberEquiv [IsManifold IX ∞ X]
     (J : SmoothAlmostComplexStructure I M) (j : SmoothAlmostComplexStructure IX X) (f : K)
     {x : X} {σ : TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x}
