@@ -132,6 +132,9 @@ of `C` and those of `C.forget e`, are in `Forget/Components.lean`.
 * `SymplecticGeometry.StableCurve.TreeCurve.reindex_refl`,
   `SymplecticGeometry.StableCurve.TreeCurve.reindex_reindex`: forgetting no mark changes
   nothing, and forgetting marks twice is forgetting them along the composite embedding.
+* `SymplecticGeometry.StableCurve.TreeCurve.reindex_withMarking_of_point_eq`: forgetting the
+  marks of another marking of a tree of spheres outside the range of an embedding along which it
+  has the marks of the tree gives the tree back.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_reindex`: forgetting marks does not
   change the projections of the remaining marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_reindex`: forgetting marks does not change
@@ -240,6 +243,13 @@ theorem marking_reindex : (C.reindex e).marking = C.marking.reindex e :=
 @[simp]
 theorem marking_point_reindex (l : L') : (C.reindex e).marking.point l = C.marking.point (e l) :=
   (congrArg (·.point l) (marking_reindex C e)).trans (Marking.point_reindex _ _ _)
+
+/-- **Forgetting added marks.** If `m` is a marking of the gluing data of `C` by `L''` whose mark
+of `f l` is the mark of `l` of `C`, for an embedding of labels `f : L ↪ L''`, then forgetting the
+marks of `m` outside the range of `f` gives back `C`. -/
+theorem reindex_withMarking_of_point_eq {L'' : Type*} {m : Marking C.data L''} {f : L ↪ L''}
+    (h : ∀ l, m.point (f l) = C.marking.point l) : (C.withMarking m).reindex f = C := by
+  rw [reindex, marking_withMarking, Marking.reindex_eq_iff.2 h]
 
 /-- Forgetting marks does not change the flag point of a component toward another. -/
 @[simp]
