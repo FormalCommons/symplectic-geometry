@@ -335,6 +335,16 @@ theorem exists_pointToward_ne_ne [Fintype L] (hC : C.IsStable) (u : C.V) (x : On
   obtain ⟨j, hj⟩ := exists_pointToward_eq hC hz.1
   exact ⟨i, j, hi ▸ hj ▸ hyz, hi ▸ hy.2, hj ▸ hz.2⟩
 
+/-- **A mark away from two points of a component.** On a component `u` of a stable tree and for
+any two points `x` and `y` of the sphere, the mark of some label projects onto `u` at a point
+that is neither `x` nor `y`. -/
+theorem exists_pointToward_ne_and_ne [Fintype L] (hC : C.IsStable) (u : C.V) (x y : OnePoint ℂ) :
+    ∃ i : L, C.pointToward u i ≠ x ∧ C.pointToward u i ≠ y := by
+  obtain ⟨i, j, hij, hi, hj⟩ := exists_pointToward_ne_ne hC u x
+  by_cases h : C.pointToward u i = y
+  · exact ⟨j, hj, fun h' ↦ hij (h.trans h'.symm)⟩
+  · exact ⟨i, hi, h⟩
+
 /-- **A tree is stable exactly when every component is seen by three labels.** A tree of spheres
 is stable exactly when, for each component `v`, the marks of three distinct labels project onto
 `v` to pairwise distinct points. -/
