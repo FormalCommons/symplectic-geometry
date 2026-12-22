@@ -20,9 +20,10 @@ evaluates sums, negations, differences and scalar multiples of elements of `(iho
 the zero element, at a point, and says what the currying isomorphism
 `MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does
 on elements. Every `@[simp]` lemma of the file is stated on elements. The equalities of linear
-maps `ModuleCat.ihom_map_hom` and `ModuleCat.pre_app_hom` are not `@[simp]`, and `rw` finds them
-only where `g` is typed as an element of `(ihom M).obj N`; for a morphism `g : M ⟶ N`, use
-`exact ihom_map_hom f g`, or `ext` and `simp`.
+maps `ModuleCat.ihom_map_hom` and `ModuleCat.pre_app_hom` are not `@[simp]`. A bare
+`rw [ihom_map_hom]` or `rw [pre_app_hom]` finds only an element `g` typed as a term of an internal
+hom such as `(ihom M).obj N`. For a morphism `g`, give `g` explicitly, as in
+`rw [ihom_map_hom f g]` or `rw [pre_app_hom f N g]`, or use `ext` and `simp`.
 
 The statements fix the domain of each linear map, such as `M` for `g : (ihom M).obj N`. Elaborated
 without it, that domain is `Opposite.unop (Opposite.op M)`, which `simp` reduces to `M` in the
@@ -37,9 +38,8 @@ there. These lemmas therefore mark the types of each coercion `DFunLike.coe` and
 too. An element of `(ihom M).obj N` and a morphism `M ⟶ N` are the same term with two types, and a
 lemma stated for one does not match the other, so the `@[simp]` lemmas for `ihom M`,
 `MonoidalClosed.pre`, `ihomCurry` and `ihomUncurry` have primed forms for an element typed as a
-morphism. For a
-morphism, Mathlib's `ModuleCat.hom_add`, `ModuleCat.hom_smul` and their neighbours already
-evaluate sums and scalar multiples.
+morphism. For a morphism, Mathlib's `ModuleCat.hom_add`, `ModuleCat.hom_smul` and their
+neighbours already evaluate sums and scalar multiples.
 
 It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
 of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
