@@ -110,8 +110,8 @@ theorem exists_eq_eqToHom_of_perm_eq_refl {b b' : c.B} (f : c.fibre b ⟶ c.fibr
     rw [map_one, Equiv.Perm.one_def]
     simpa [AuxiliaryMarkedCurve.comp_def, hperm] using hf
   refine ⟨(one_smul c.Γ b).symm, ?_⟩
-  rw [← cancel_mono (eqToHom (congrArg c.fibre (one_smul c.Γ b))), Category.assoc,
-    eqToHom_trans, fibreIso_one_comp_eqToHom, eqToHom_trans, eqToHom_refl]
+  rw [← cancel_mono (eqToHom (congrArg c.fibre (one_smul c.Γ b)))]
+  simp
 
 /-- **An arrow between curves of the chart that fixes each auxiliary mark lies over one point**,
 when each arrow `fibreIso γ b` permutes the auxiliary marks by `p γ`, for an injective
@@ -142,8 +142,7 @@ theorem sigma_mk_eq_of_perm_eq {ι Flag : Type*} {X : ι → Type*}
     (φ.symm.trans φ' : c.fibre b ⟶ c.fibre b')
     (by rw [AuxiliaryIso.perm_trans, AuxiliaryIso.perm_symm, h, Equiv.symm_trans_self])
   rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def] at he
-  rw [← AuxiliaryIso.trans_refl φ, ← he, ← AuxiliaryIso.trans_assoc,
-    AuxiliaryIso.self_trans_symm, AuxiliaryIso.refl_trans]
+  simpa [← AuxiliaryIso.trans_assoc] using (congrArg φ.trans he).symm
 
 /-- **Two isomorphisms onto a curve of the chart that permute the auxiliary marks alike are
 equal**, when each arrow `fibreIso γ b` permutes the auxiliary marks by `p γ`, for an injective
