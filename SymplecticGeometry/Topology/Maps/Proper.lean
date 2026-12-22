@@ -11,12 +11,15 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.Normed.Group.Real
 import TauCeti.Topology.Maps.Proper.CompactlyGenerated
+import SymplecticGeometry.Topology.Maps.Closed
 
 /-!
 # Proper maps into orders, and closed images of half-lines
 
 This file collects facts about proper maps and maps tending to infinity. A continuous map that
-agrees with a proper map outside a compact set is proper (`IsProperMap.congr_cocompact`).
+agrees with a proper map outside a compact set is proper (`IsProperMap.congr_cocompact`). The
+image of a Hausdorff space under a proper surjection is Hausdorff (`IsProperMap.t2Space`), by
+`IsClosedMap.t2Space`.
 
 ## Sublevel sets of proper maps bounded below
 
@@ -77,6 +80,11 @@ theorem IsProperMap.congr_cocompact [T2Space α] {f g : X → α} (hf : IsProper
   · have hc : Kᶜ ∈ 𝒰 := Ultrafilter.compl_mem_iff_notMem.2 hKU
     obtain ⟨x, -, hx⟩ := hf.2 (hy.congr' (Filter.eventually_of_mem hc fun z hz ↦ hKs hz))
     exact ⟨x, tendsto_nhds_unique ((hg.tendsto x).comp hx) hy, hx⟩
+
+/-- The image of a Hausdorff space under a proper surjection is Hausdorff. -/
+theorem IsProperMap.t2Space [T2Space X] {f : X → α} (hf : IsProperMap f)
+    (hs : Function.Surjective f) : T2Space α :=
+  hf.isClosedMap.t2Space hs fun _ ↦ hf.isCompact_preimage isCompact_singleton
 
 /-- The pointwise minimum of two proper maps into a linear order with a closed order topology is
 proper. -/

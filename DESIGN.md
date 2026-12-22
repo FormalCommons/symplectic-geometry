@@ -4343,12 +4343,18 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   $\overline{\mathcal M}_{0,N}$ of stable genus-zero curves with their
   universal curves and the maps that forget marked points, as compact
   metrizable spaces (built with cross ratios, after McDuff–Salamon
-  [McDuffSalamon2012], Appendix D). The Deligne–Mumford spaces
+  [McDuffSalamon2012], Appendix D), and the smooth charts `CurveChart 0 2 r`
+  given by their universal curves (`StableCurve/Smooth/`,
+  `Geometry/Symplectic/StableMap/GluingChart.lean` and
+  `Geometry/Symplectic/StableMap/GenusZeroChart/`). The Deligne–Mumford spaces
   $\overline{\mathcal M}_{g,n}$ of higher genus are not built: *Gromov–Witten
   atlas* takes their charts as given, on Tau Ceti's nodal curves.
-- **Builds on:** Mathlib and Tau Ceti only. Neither has these spaces; Tau
-  Ceti's `AlgebraicGeometry/Curves/` treats nodal curves algebraically and
-  is checked by the design file before it defines anything.
+- **Builds on:** Mathlib and Tau Ceti; the smooth charts also on the merged
+  curve charts of *Gromov–Witten atlas* (`StableMap/DomainCurve.lean`,
+  `StableMap/DeligneMumford.lean`). Neither Mathlib nor Tau Ceti has these
+  spaces; Tau Ceti's `AlgebraicGeometry/Curves/` treats nodal curves
+  algebraically and is checked by the design file before it defines
+  anything.
 - **Milestones:** none; the genus-zero spaces are used by *Floer
   trajectories*.
 
@@ -4413,7 +4419,11 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `LinearAlgebra/Dimension/HomologyRank.lean` (the rank of the homology
   of a free module with a differential).
 - **Builds on:** *Flow category diagrams*, *Circle actions on implicit
-  atlases*, *Floer trajectories*; Tau Ceti's Morse theory
+  atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts:
+  `StableMap/GluingChart.lean` for `Gluing/LocalModel.lean` and
+  `Cohomology/Atlas.lean`, and `StableMap/GenusZeroChart/` for
+  `Floer.genusZeroChartHypothesis_genusZeroCharts` and the four Floer
+  milestones); Tau Ceti's Morse theory
   (`Geometry/Manifold/Morse/`) for the gradient flow lines.
   `HomologyRank.lean` can start at once: its first statement is Mathlib's
   strong rank condition for commutative rings (`le_of_fin_injective` with
@@ -4528,7 +4538,7 @@ behind.
 | 0 | *Almost complex spheres* | — (it uses only merged files of *Chern classes*) |
 | 0 | *Symplectic h-principle* | — (it uses merged files of *Smooth families*, *Moser isotopy* and *Symplectic vector bundles*) |
 | 0 | *Homotopy K-sheaves* | — |
-| 0 | *Stable curves* | — |
+| 0 | *Stable curves* | — (its smooth charts use only merged files of *Gromov–Witten atlas*) |
 | 1 | *Unitary group topology* | *Symplectic group* (only the file on $\mathrm{Sp}(2n)$; the other files can start at once) |
 | 1 | *Symplectic vector spaces* | *Standard model*, *Symplectic group* |
 | 1 | *Lagrangian Grassmannian* | *Standard model*, *Symplectic vector spaces* (only `Subspace.lean`, which is merged) |
@@ -4578,7 +4588,7 @@ behind.
 | 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory/` and the files after it), *Flow category diagrams* (only `Module.lean`, the files under `Stratum/` and `Basic.lean`, for `Compactness.lean`, and `Stratum/AtlasIndex.lean`, for `Thickening/`), *Gromov–Witten atlas* (only its merged curve charts, for `Thickening/`); `Simplex/Basic.lean` and `Orbit.lean` can start at once |
 | 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`: `Basic.lean` and `ImplicitAtlas.lean` for `ChainModel.lean`, `Homology.lean` for `Circle/Partition.lean` and `Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
-| 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
+| 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts: `StableMap/GluingChart.lean` for `Gluing/LocalModel.lean` and `Cohomology/Atlas.lean`, `StableMap/GenusZeroChart/` for the statements of the four Floer milestones); `HomologyRank.lean` can start at once |
 
 The design issues of the parts marked as needing one can start at once, in
 parallel with the level-0 parts.

@@ -181,7 +181,8 @@ lemma relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology_def
 `relativeConeHomologyIsoCompactCoverCechCohomology`, the cohomology in degree `p` of the global
 sections of the relative cone `relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` on
 `OnePoint X` is isomorphic to the Čech cohomology with compact supports in degree `p` of the sheaf
-`i^* j_! j^* 𝔬` on `X` (with `j_! j^* 𝔬 = interiorUnionOrientationSheaf n N I k`), the colimit
+`i^* j_! j^* 𝔬` on `X` (with `j_! j^* 𝔬 = extendByZeroOrientationSheaf k M I W`, where
+`W = M° ∪ int N`), the colimit
 over the compact subsets of `X` of Čech cohomology with supports in them.
 
 This is [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4)]. -/
@@ -191,7 +192,8 @@ def relativeConeHomologyIsoCompactSupportCechCohomology (hE : Module.finrank ℝ
     ((relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)).obj (op ⊤)).homology p ≅
       (compactSupportCechCohomology (TopCat.of X) (ModuleCat.{w} k) p).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-          (interiorUnionOrientationSheaf n N I k)).presheaf :=
+          (extendByZeroOrientationSheaf k M I
+            ((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)))).presheaf :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
   relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology k hE hI hX hN p ≪≫
