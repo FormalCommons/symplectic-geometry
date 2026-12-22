@@ -292,8 +292,9 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     transitivity is the additivity of homology. Classes live in
     `((singularChains ℤ).obj (TopCat.of X)).homology 2`, which is by
     definition the object `H₂(X; ℤ)` of `singularHomologyFunctor` that Tau
-    Ceti's torus classes use; the file states that identification once, as
-    a lemma, and uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
+    Ceti's torus classes use; Tau Ceti's
+    `TauCeti.singularHomologyFunctor_obj_obj` states that identification,
+    and the part uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
     `mk_eq_of_homotopicRel` (homotopies that are homotopic relative to the
     two ends have one class), `CylinderClass.refl`, `CylinderClass.trans`
     (the plan's concatenation, without notation, so that `+ᵥ` below is the
