@@ -548,26 +548,34 @@ theorem IsCompatible.toPLCell_dim (s : hr.toPLCell.Idx) : hr.toPLCell.dim s = X.
   (rfl)
 
 /-- The isomorphism of cells from `X` to the cell triangulated by a compatible retriangulation
-`r`: the identity of the underlying space, piecewise linear from the triangulation of `X` to `r`
-(`OrderedTriangulation.Retriangulation.isPLMap_id_symm`), and the identity of the strata. -/
-def IsCompatible.isoToPLCell : Iso X hr.toPLCell where
-  toPLHomeomorph :=
-    { toHomeomorph := Homeomorph.refl X
-      isPLMap := r.isPLMap_id_symm }
+`r`: the identity of the underlying space, as the inverse of
+`OrderedTriangulation.Retriangulation.toPLHomeomorph`, and the identity of the strata. -/
+noncomputable def IsCompatible.isoToPLCell : Iso X hr.toPLCell where
+  toPLHomeomorph := r.toPLHomeomorph.symm
   idxIso := OrderIso.refl X.Idx
-  stratum_apply' _ := (rfl)
+  stratum_apply' x := by simp
+
+/-- The piecewise-linear homeomorphism underlying the isomorphism from `X` to the cell
+triangulated by a compatible retriangulation `r` is the inverse of the identity of the underlying
+space from `r` to the triangulation of `X`. -/
+@[simp]
+theorem IsCompatible.isoToPLCell_toPLHomeomorph :
+    hr.isoToPLCell.toPLHomeomorph = r.toPLHomeomorph.symm :=
+  (rfl)
 
 /-- The isomorphism from `X` to the cell triangulated by a compatible retriangulation maps a point
 to itself. -/
 @[simp]
-theorem IsCompatible.isoToPLCell_apply (x : X) : hr.isoToPLCell x = x :=
-  (rfl)
+theorem IsCompatible.isoToPLCell_apply (x : X) : hr.isoToPLCell x = x := by
+  rw [← Iso.coe_toPLHomeomorph, isoToPLCell_toPLHomeomorph,
+    OrderedTriangulation.Retriangulation.coe_toPLHomeomorph_symm, id]
 
 /-- The inverse of the isomorphism from `X` to the cell triangulated by a compatible
-retriangulation maps a point to itself. It is not a `simp` lemma: `simp` reduces the type of the
-point to `X` first, so that its left side no longer matches. -/
-theorem IsCompatible.isoToPLCell_symm_apply (x : hr.toPLCell) : hr.isoToPLCell.symm x = x :=
-  hr.isoToPLCell.symm_apply_apply x
+retriangulation maps a point to itself. -/
+@[simp]
+theorem IsCompatible.isoToPLCell_symm_apply (x : X) :
+    DFunLike.coe (α := X) hr.isoToPLCell.symm x = x := by
+  simpa using hr.isoToPLCell.symm_apply_apply x
 
 /-- The isomorphism from `X` to the cell triangulated by a compatible retriangulation maps the
 stratum of index `s` to that of index `s`. -/
