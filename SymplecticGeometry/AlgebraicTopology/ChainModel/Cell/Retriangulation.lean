@@ -399,6 +399,33 @@ theorem finite_faces_mapExtendByZero_iff
   rw [mapExtendByZero_def]
   exact Geometry.SimplicialComplex.finite_faces_map_iff
 
+/-- Carrying complexes on the face of `X` at `s` into the coordinates of `X` preserves
+subdivision. -/
+theorem _root_.Geometry.SimplicialComplex.IsSubdivision.mapExtendByZero
+    {K K' : Geometry.SimplicialComplex ℝ ((X.face s).triangulation.ι → ℝ)}
+    (h : K'.IsSubdivision K) : (X.mapExtendByZero s K').IsSubdivision (X.mapExtendByZero s K) := by
+  rw [mapExtendByZero_def, mapExtendByZero_def]
+  exact h.map
+
+/-- Restricting a complex on the face of `X` at `s`, carried into the coordinates of `X`, to the
+simplices whose convex hulls lie in the extension by zero of a set `B` gives the carried
+restriction of the complex to `B`. -/
+theorem restrictConvexHull_mapExtendByZero
+    (K : Geometry.SimplicialComplex ℝ ((X.face s).triangulation.ι → ℝ))
+    (B : Set ((X.face s).triangulation.ι → ℝ)) :
+    (X.mapExtendByZero s K).restrictConvexHull
+        (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s) '' B) =
+      X.mapExtendByZero s (K.restrictConvexHull B) := by
+  -- `Geometry.SimplicialComplex.restrictConvexHull_map` takes the image under the affine map.
+  have hB : Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s) '' B =
+      (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap '' B := by
+    rw [LinearMap.coe_toAffineMap]
+  rw [mapExtendByZero_def, mapExtendByZero_def, hB]
+  exact Geometry.SimplicialComplex.restrictConvexHull_map
+    (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap
+    (Function.ExtendByZero.linearMap_injective ℝ (M := ℝ) (X.faceVertexEmb s).injective).injOn
+    fun _ _ => ⟨_, eqOn_refl _ _⟩
+
 /-- **The induced complex in the coordinates of the cell.** Extended by zero along the inclusion
 of the vertices of the face of `X` at `s`, the complex induced by `r` on that face is the
 complex of the simplices of `r` whose closed simplices lie in the closed stratum of `s`. -/
@@ -541,8 +568,8 @@ theorem mapExtendByZero_face_coordComplex :
 by zero along the inclusion of the vertices of the face, subdivides the stratum complex of `s`. -/
 theorem mapExtendByZero_isSubdivision (ρ : (X.face s).triangulation.Retriangulation) :
     (X.mapExtendByZero s ρ.complex).IsSubdivision (X.stratumComplex s) := by
-  rw [← mapExtendByZero_face_coordComplex, mapExtendByZero_def, mapExtendByZero_def]
-  exact ρ.isSubdivision.map
+  rw [← mapExtendByZero_face_coordComplex]
+  exact ρ.isSubdivision.mapExtendByZero
 
 /-- Let `ρ` be a retriangulation of the face of `X` at `s` compatible with the strata of the face,
 carried into the coordinates of `X` by extension by zero. For a stratum `u` of the face, the
@@ -553,19 +580,9 @@ theorem IsCompatible.mapExtendByZero_restrictConvexHull_isSubdivision
     (u : (X.face s).Idx) :
     ((X.mapExtendByZero s ρ.complex).restrictConvexHull
       (X.stratumComplex u.val).space).IsSubdivision (X.stratumComplex u.val) := by
-  have hinj := Function.ExtendByZero.linearMap_injective ℝ (M := ℝ) (X.faceVertexEmb s).injective
-  have h := (hρ u).map (f := (Function.ExtendByZero.linearMap ℝ ℝ
-    (X.faceVertexEmb s)).toAffineMap) (hf := hinj.injOn) (haff := fun _ _ => ⟨_, eqOn_refl _ _⟩)
-  rw [← mapExtendByZero_def, ← mapExtendByZero_def, mapExtendByZero_face_stratumComplex] at h
-  have hspace : (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap ''
-      ((X.face s).stratumComplex u).space = (X.stratumComplex u.val).space := by
-    rw [LinearMap.coe_toAffineMap, ← space_mapExtendByZero, mapExtendByZero_face_stratumComplex]
-  have e := Geometry.SimplicialComplex.restrictConvexHull_map (K := ρ.complex)
-    (B := ((X.face s).stratumComplex u).space)
-    (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap hinj.injOn
-    fun _ _ => ⟨_, eqOn_refl _ _⟩
-  rw [hspace, ← mapExtendByZero_def, ← mapExtendByZero_def] at e
-  rwa [e]
+  rw [← mapExtendByZero_face_stratumComplex u, space_mapExtendByZero,
+    restrictConvexHull_mapExtendByZero]
+  exact (hρ u).mapExtendByZero
 
 end FaceCoordinates
 
