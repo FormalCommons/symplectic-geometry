@@ -435,17 +435,13 @@ theorem orientationSheafPushforwardIso_hom_app_kRestrict (f : C(M, N)) (hf : IsH
   -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
   -- only by unfolding the full subcategory of sheaves
   erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  -- the composites below are well typed only up to unfolding the sheaf of a K-sheaf, which `rw`
-  -- does not do, so they are reassociated by hand and rewritten with `erw`
-  refine (Category.assoc _ _ _).trans ?_
-  erw [TopCat.sheafEquivKSheaf_inverse_map_hom,
-    TopCat.KPresheaf.toPresheafFunctorMap_app, TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict]
-  -- the component on `K` of the sheaf of the pushforward K-sheaf is read through the `eqToHom` of
-  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, as the comparison of pushforwards states it
-  refine (whisker_eq _ (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
-    ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)) U _)).symm.trans ?_
-  rw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
+  -- the sheaf of a morphism of K-sheaves acts on components by that morphism, read through the
+  -- `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`
+  rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) U
+      ((TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict U K hK),
+    Category.assoc, TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict,
+    TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
     TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   rw [← TopCat.KPresheaf.kRestrict_map _ _
     (homOfLE (show Compacts.properPreimage hf.isProperMap K ≤ L from hKL)).op hL]
