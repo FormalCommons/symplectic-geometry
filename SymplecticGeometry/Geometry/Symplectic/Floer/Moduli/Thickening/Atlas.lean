@@ -91,8 +91,7 @@ thickened trajectory goes to its vector `e α` of the obstruction space of the d
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the Kuranishi
 maps. -/
 def kuranishi (α : A) : thickenedModuli σ p q h 𝔰 A → obsSpace α.val :=
-  lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦
-    ((ThickenedTrajectory.Iso.keepsThickening f).e_eq α).symm
+  lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦ congrFun (ThickenedTrajectory.e_eq_of_hom f) α
 
 @[simp]
 theorem kuranishi_mk (α : A) (x : ThickenedTrajectory σ p q h 𝔰 A) (hx : x.IsStable) :
@@ -108,38 +107,6 @@ theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ p q h 𝔰 B} {h
 
 /-! ### The footprint maps -/
 
-open Classical in
-/-- The class of the restriction to `A` of a stable `B`-thickened trajectory whose vectors vanish
-at the indices of `B \ A`, and nothing for the others; it depends only on the class. -/
--- `ObjectProperty.IsoClasses.lift` takes values in a fixed type, while the footprint map needs
--- the vanishing of the vectors of the representative; so the class goes to an `Option`, which is
--- `some` on the zero set (`isSome_restrictOption`).
-private def restrictOption (hAB : A ⊆ B) :
-    thickenedModuli σ p q h 𝔰 B → Option (thickenedModuli σ p q h 𝔰 A) :=
-  lift (fun x hx ↦ if hz : ∀ α : B, α.val ∉ A → x.e α = 0 then
-      some (mk (x.restrict hAB hz) (hx.restrict hAB hz))
-    else none)
-    fun x y _ _ f ↦ by
-      have he : x.e = y.e :=
-        funext fun α ↦ ((ThickenedTrajectory.Iso.keepsThickening f).e_eq α).symm
-      by_cases hz : ∀ α : B, α.val ∉ A → x.e α = 0
-      · have hz' : ∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
-        rw [dite_eq_left_of_eq_true (eq_true hz), dite_eq_left_of_eq_true (eq_true hz'),
-          mk_eq_mk_of_hom _ _ (ThickenedTrajectory.restrictHom hAB hz hz' f)]
-      · have hz' : ¬∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
-        rw [dite_eq_right_of_eq_false (eq_false hz), dite_eq_right_of_eq_false (eq_false hz')]
-
-private theorem restrictOption_mk (hAB : A ⊆ B) (x : ThickenedTrajectory σ p q h 𝔰 B)
-    (hx : x.IsStable) (hz : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    restrictOption hAB (mk x hx) = some (mk (x.restrict hAB hz) (hx.restrict hAB hz)) := by
-  rw [restrictOption, lift_mk, dite_eq_left_of_eq_true (eq_true hz)]
-
-private theorem isSome_restrictOption (hAB : A ⊆ B) (c : thickenedModuli σ p q h 𝔰 B)
-    (hc : c ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B) :
-    (restrictOption hAB c).isSome := by
-  induction c using ind with | h x hx => ?_
-  rw [restrictOption_mk hAB x hx (mk_mem_kuranishiZeroSet_iff.mp hc), Option.isSome_some]
-
 /-- **The footprint map** of finite sets `A ⊆ B` of indices ([Pardon2016], Definition 9.2.4): on
 the points of the thickened space of `B` at which the Kuranishi maps of the indices of `B \ A`
 vanish, the class of a stable `B`-thickened trajectory goes to the class of its restriction to `A`
@@ -150,7 +117,9 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`),
 maps. -/
 def footprintMap (hAB : A ⊆ B) :
     kuranishiZeroSet (fun J α ↦ kuranishi J α) A B → thickenedModuli σ p q h 𝔰 A :=
-  fun c ↦ (restrictOption hAB c.val).get (isSome_restrictOption hAB c.val c.property)
+  liftSubtype (fun x hx hc ↦ mk (x.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc))
+      (hx.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc)))
+    fun _ _ _ _ _ _ f ↦ mk_eq_mk_of_hom _ _ (ThickenedTrajectory.restrictHom hAB _ _ f)
 
 /-- The footprint map sends the class of a thickened trajectory to the class of its
 restriction. -/
@@ -160,7 +129,7 @@ theorem footprintMap_mk (hAB : A ⊆ B) (x : ThickenedTrajectory σ p q h 𝔰 B
     footprintMap hAB ⟨mk x hx, hc⟩ =
       mk (x.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc))
         (hx.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc)) :=
-  Option.get_of_mem _ (restrictOption_mk hAB x hx _)
+  liftSubtype_mk _ _ x hx hc
 
 /-- **The Kuranishi maps commute with the footprint maps**: the Kuranishi map of an index of `A`
 at the image of a point under the footprint map of `A ⊆ B` is the Kuranishi map of the same index
