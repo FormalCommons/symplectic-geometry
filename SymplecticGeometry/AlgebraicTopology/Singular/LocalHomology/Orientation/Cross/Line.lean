@@ -375,28 +375,6 @@ theorem coe_orientationLineCrossEquiv [T1Space Y] (y : Y) (a : ℕ) :
     ⇑(orientationLineCrossEquiv k F y a) = orientationLineCross k F y a :=
   (rfl)
 
-/-- **Naturality of the cross product with the orientation line in `Y`.** For a continuous map
-`g : Y → Y'` with `g ⁻¹' {y'} ⊆ {y}`, the map of local homology induced by `id × g` after the
-cross product at `y` is the cross product at `y'` after the map of local homology induced by `g`
-on the second factor. -/
-theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
-    (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
-    (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
-        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
-        (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
-      orientationLineCross k F y' a ∘ₗ
-        (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _ := by
-  have h0 : localHomologyMap (ModuleCat.of k k) (ContinuousMap.id F) (S := {(0 : F)})
-      (T := {(0 : F)}) (fun _ h ↦ h) (finrank ℝ F) = 𝟙 _ :=
-    localHomologyMap_eq_id _ rfl _ _
-  have nat := localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross k
-    (ContinuousMap.id F) g (x := 0) (x' := 0) (fun _ h ↦ h) hg (finrank ℝ F) a
-  rw [h0, id_tensorHom] at nat
-  refine TensorProduct.ext' fun u β ↦ ?_
-  have key := ConcreteCategory.congr_hom nat
-    (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ β)
-  simpa [orientationLineCross_tmul] using key.symm
-
 /-- **Naturality of the cross product with the orientation line under `L × g`.** For a linear
 automorphism `L` of `F` and a continuous map `g : Y → Y'` with `g⁻¹ {y'} ⊆ {y}`, the map of local
 homology induced by `L × g : F × Y → F × Y'` carries the cross product with the orientation line at
@@ -404,10 +382,10 @@ homology induced by `L × g : F × Y → F × Y'` carries the cross product with
 factor: `L` acts on `H_b(F, F ∖ {0}; k)` by the sign of its determinant
 (`TauCeti.localHomologyMap_continuousLinearMap_eq_sign_det_smul`). -/
 theorem localHomologyMap_prodMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
-    (L : F ≃L[ℝ] F) (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y})
-    (hP : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g ⁻¹' {((0 : F), y')} ⊆
-      {((0 : F), y)}) (a : ℕ) :
-    (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g) hP
+    (L : F ≃L[ℝ] F) (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
+    (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
+        (Set.preimage_prodMap_singleton_subset (x := (0 : F))
+          (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hg)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
         (orientationLineCross k F y' a ∘ₗ
@@ -423,6 +401,29 @@ theorem localHomologyMap_prodMap_comp_orientationLineCross {Y' : Type w} [Topolo
   have key := ConcreteCategory.congr_hom nat
     (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ β)
   simpa [orientationLineCross_tmul] using key.symm
+
+/-- **Naturality of the cross product with the orientation line in `Y`.** For a continuous map
+`g : Y → Y'` with `g ⁻¹' {y'} ⊆ {y}`, the map of local homology induced by `id × g` after the
+cross product at `y` is the cross product at `y'` after the map of local homology induced by `g`
+on the second factor. -/
+theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
+    (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
+    (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
+        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+        (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
+      orientationLineCross k F y' a ∘ₗ
+        (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _ := by
+  have hj : (ContinuousMap.id F).prodMap g =
+      (ContinuousMap.ofClass
+        ((ContinuousLinearEquiv.refl ℝ F : F ≃L[ℝ] F) : F →L[ℝ] F)).prodMap g :=
+    ContinuousMap.ext fun _ ↦ rfl
+  refine (congrArg (fun f ↦ f.hom ∘ₗ orientationLineCross k F y a)
+    (localHomologyMap_congr (ModuleCat.of k k) hj
+      (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+      (finrank ℝ F + a))).trans ?_
+  simpa [ContinuousLinearMap.det] using localHomologyMap_prodMap_comp_orientationLineCross k F
+    (ContinuousLinearEquiv.refl ℝ F) g hg a
+
 /-- **The cross product with the orientation line commutes with restriction to a subspace.** For
 a subspace `U` of `Y` and a point `y ∈ U`, the maps of local homology induced by the inclusions
 `U → Y` and `F × U → F × Y` carry the cross product at `y` in `U` to the cross product at `y` in

@@ -13,7 +13,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 # The stalk isomorphism of a slice under maps linear in the normal coordinate
 
 Let `ν : T → F` be a normal coordinate of the slice `C ⊆ T`
-(`SymplecticGeometry.IsNormalCoordinate`), and give `C` the charts
+(`SymplecticGeometry.IsNormalCoordinate`), and give `C` any charts on `H'`, such as
 `SymplecticGeometry.IsNormalCoordinate.chartedSpace`. Let `φ : T ≃ₜ T` map `C` onto `C`, with
 restriction `φ_C : C ≃ₜ C`, and let `L : F ≃L[ℝ] F` satisfy `ν (φ t) = L (ν t)`. At a point `x`
 of the manifold interior of `C`, this file shows that the stalk isomorphism
@@ -91,15 +91,18 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
       (e.trans
         (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)).source)
     (hφxT : (φC x : T) ∈ I.interior T)
-    (hrpre : r ⁻¹' {⟨φC x, hφxT⟩} ⊆ {⟨x, hxT⟩})
-    (hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC ⁻¹' {((0 : F), φC x)} ⊆
-      {((0 : F), x)}) :
+    (hrpre : r ⁻¹' {⟨φC x, hφxT⟩} ⊆ {⟨x, hxT⟩}) (hφCpre : φC ⁻¹' {φC x} ⊆ {x}) :
     ((he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν).localHomologyProductChartIso
         k x hx' hxT).hom ≫
       localHomologyMap (ModuleCat.of k k) r hrpre (finrank ℝ E) =
-    localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC) hmpre
+    localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC)
+        (Set.preimage_prodMap_singleton_subset (x := (0 : F))
+          (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hφCpre)
         (finrank ℝ F + finrank ℝ E') ≫
       (he.localHomologyProductChartIso k (φC x) hx hφxT).hom := by
+  have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC ⁻¹' {((0 : F), φC x)} ⊆
+      {((0 : F), x)} := Set.preimage_prodMap_singleton_subset
+    (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hφCpre
   set he' := he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν
   have : Nonempty C := ⟨x⟩
   have hsrc := fun p ↦ he.mem_productChart_source_homeomorph_trans φ L.toHomeomorph (map_zero L)
@@ -138,39 +141,38 @@ variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  {ν : T → F} {C : Set T} (h : IsNormalCoordinate I I' ν C)
+  {ν : T → F} {C : Set T} [ChartedSpace H' C] (h : IsNormalCoordinate I I' ν C)
 include h
 
 variable (k : Type w) [CommRing k]
 
 /-- **The stalk isomorphism of a slice under a map linear in the normal coordinate.** Let
 `φ : T ≃ₜ T` map `C` onto `C`, with restriction `φ_C : C ≃ₜ C`, and let `L : F ≃L[ℝ] F` satisfy
-`ν (φ t) = L (ν t)`. At a point `x` of the manifold interior of `C` (for the charts
-`IsNormalCoordinate.chartedSpace`), the stalk isomorphism
+`ν (φ t) = L (ν t)`. At a point `x` of the manifold interior of `C`, the stalk isomorphism
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` at `φ x` sends the image of `s`
 under the stalk isomorphism of `φ` to the sign of `det L` times the image, under the stalk
 isomorphism of `φ_C` on the second factor, of the stalk isomorphism at `x` of `s`. -/
 theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     (φ : T ≃ₜ T) (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (L : F ≃L[ℝ] F) (hν : ∀ y, ν (φ y) = L (ν y))
-    (x : C) (hxT : (x : T) ∈ I.interior T)
-    (hxC : x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
-    (hφxT : φ x ∈ I.interior T)
-    (hφxC : φ.subtype (fun y ↦ (hC y).symm) x ∈
-      @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (x : C) (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
-    letI := h.chartedSpace
-    h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x) hφxT hφxC
+    h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
+        ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
+        (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
+          I' I' rfl _).2 hxC)
         ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
         TensorProduct.map LinearMap.id
           (orientationSheafStalkIsoOfIsHomeomorph k I' I'
             (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
           (h.orientationSheafStalkEquiv k x hxT hxC s) := by
-  let := h.chartedSpace
   set φC := φ.subtype (fun y ↦ (hC y).symm)
   have hφC : ∀ c, (φC c : T) = φ c := fun _ ↦ rfl
   have hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T :=
     φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl
+  have hφxT : (φC x : T) ∈ I.interior T := (hint x).2 hxT
+  have hφxC : φC x ∈ I'.interior C :=
+    (φC.isLocalHomeomorph.mem_modelWithCorners_interior_iff I' I' rfl _).2 hxC
   set e := h.chart (φC x)
   have he := h.isNormalSliceChart_chart (φC x)
   have hx : (φC x : T) ∈ e.source := h.mem_chart_source _
@@ -186,14 +188,12 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   set r := (φ.isHomeomorph.homeomorph φ.toContinuousMap).restrictModelWithCornersInterior I I rfl
   have hr : ∀ y, (r y : T) = φ y := fun _ ↦ rfl
   have hrpre : r.toContinuousMap ⁻¹' {⟨φC x, hφxT⟩} ⊆ {⟨x, hxT⟩} :=
-    fun _ hy ↦ r.injective (mem_singleton_iff.1 hy)
-  have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC.toContinuousMap ⁻¹'
-      {((0 : F), φC x)} ⊆ {((0 : F), x)} := fun p hp ↦ by
-    simp only [mem_preimage, mem_singleton_iff, ContinuousMap.prodMap_apply, Prod.map,
-      Prod.mk.injEq] at hp ⊢
-    exact Prod.ext (L.injective (hp.1.trans (map_zero L).symm)) (φC.injective hp.2)
+    r.preimage_singleton_subset_of_apply_eq rfl
   have hφCpre : φC.toContinuousMap ⁻¹' {φC x} ⊆ {x} :=
-    fun _ hy ↦ φC.injective (mem_singleton_iff.1 hy)
+    φC.preimage_singleton_subset_of_apply_eq rfl
+  have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC.toContinuousMap ⁻¹'
+      {((0 : F), φC x)} ⊆ {((0 : F), x)} := Set.preimage_prodMap_singleton_subset
+    (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hφCpre
   -- the cross product, after the stalk isomorphism of `C` at a point, is injective
   set Φ := orientationLineCross k F (φC x) a ∘ₗ TensorProduct.map LinearMap.id
     (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
@@ -219,7 +219,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
         φ.toContinuousMap φ.isHomeomorph ⟨x, hxT⟩) s
   -- the product charts of `e'` and `e` differ by `L × φ_C`
   have hb := he.localHomologyProductChartIso_hom_comp_localHomologyMap k φ L hC hint hν
-    φC.toContinuousMap hφC r.toContinuousMap hr x hx hxT hx' hφxT hrpre hmpre
+    φC.toContinuousMap hφC r.toContinuousMap hr x hx hxT hx' hφxT hrpre hφCpre
   have hb' : ∀ w, (he.localHomologyProductChartIso k (φC x) hx hφxT).inv
       (localHomologyMap (ModuleCat.of k k) r.toContinuousMap hrpre (finrank ℝ E) w) =
       localHomologyMap (ModuleCat.of k k)
@@ -235,7 +235,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
       (Iso.hom_inv_id_apply _ _)
   -- the cross product with the orientation line under `L × φ_C`
   have hc := LinearMap.congr_fun (localHomologyMap_prodMap_comp_orientationLineCross k F L
-    φC.toContinuousMap hφCpre hmpre a)
+    φC.toContinuousMap hφCpre a)
   -- the stalk isomorphism of `φ_C` on `C` is the map of local homology of `φ_C`
   have hd :=
     orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom k I'
@@ -302,20 +302,17 @@ action of `L` on the orientation line: as
 `L`, the identification `o_F ≃ o_F` along `L`. -/
 theorem orientationSheafStalkEquiv_homeomorph_apply
     (φ : T ≃ₜ T) (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (L : F ≃L[ℝ] F) (hν : ∀ y, ν (φ y) = L (ν y))
-    (x : C) (hxT : (x : T) ∈ I.interior T)
-    (hxC : x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
-    (hφxT : φ x ∈ I.interior T)
-    (hφxC : φ.subtype (fun y ↦ (hC y).symm) x ∈
-      @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (x : C) (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
-    letI := h.chartedSpace
-    h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x) hφxT hφxC
+    h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
+        ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
+        (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
+          I' I' rfl _).2 hxC)
         ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
       TensorProduct.map (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap
         (orientationSheafStalkIsoOfIsHomeomorph k I' I'
           (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
         (h.orientationSheafStalkEquiv k x hxT hxC s) := by
-  let := h.chartedSpace
   have hbc : (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.id := by
     have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det := rfl
@@ -328,7 +325,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
       exact map_zsmul (TensorProduct.mk ℤ k (orientationModule F) a) _ u
     | add w₁ w₂ h₁ h₂ => simp only [map_add, h₁, h₂]
   refine (h.orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul k φ hC L
-    hν x hxT hxC hφxT hφxC s).trans ?_
+    hν x hxT hxC s).trans ?_
   set g := (orientationSheafStalkIsoOfIsHomeomorph k I' I'
     (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
   have hmap : TensorProduct.map
