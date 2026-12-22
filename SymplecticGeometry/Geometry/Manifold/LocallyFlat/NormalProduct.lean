@@ -185,7 +185,6 @@ theorem productChart_mem_interior {p : F × C} (hp : p ∈ he.productChart.sourc
 /-- The product chart of a normal slice chart transported along a homeomorphism `φ`
 (`SymplecticGeometry.IsNormalSliceChart.homeomorph_trans`), followed by `φ`, is the product chart
 of the original chart after `g × φ_C`, where `φ_C : C → C` is the restriction of `φ`. -/
-@[simp]
 theorem apply_productChart_homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ F) (hg : g 0 = 0)
     (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T)
     (hν : ∀ y, ν (φ y) = g (ν y)) (φC : C → C) (hφC : ∀ c, (φC c : T) = φ c) (p : F × C) :

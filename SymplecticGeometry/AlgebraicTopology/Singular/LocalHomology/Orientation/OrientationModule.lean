@@ -77,12 +77,15 @@ theorem orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[ℝ] E) (x :
       Orientation.localHomologyIso_neg_hom] at key
     -- `f_* ω = -ω`, whose isomorphism with `ℤ` is the negative of that of `ω`
     have h : i (f.orientationModuleEquiv x) = i (-x) := by
-      rw [map_neg]
+      rw [map_neg, CategoryTheory.Iso.toLinearEquiv_apply, CategoryTheory.Iso.toLinearEquiv_apply]
       exact neg_eq_iff_eq_neg.1 key
     rw [sign_neg hneg, i.injective h]
     simp
   · rw [hmap, (ω.map_eq_iff_det_pos f (by simp)).2 hpos] at key
-    rw [sign_pos hpos, i.injective key]
+    have h : i (f.orientationModuleEquiv x) = i x := by
+      rw [CategoryTheory.Iso.toLinearEquiv_apply, CategoryTheory.Iso.toLinearEquiv_apply]
+      exact key
+    rw [sign_pos hpos, i.injective h]
     simp
 
 end LinearEquiv

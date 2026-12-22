@@ -207,7 +207,9 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     exact LinearEquiv.injective _
   refine hinj ?_
   simp only [Φ, LinearMap.comp_apply]
-  -- the stalk isomorphism of `φ` on `T` is the map of local homology of `φ` on `T°`
+  -- the stalk isomorphism of `φ` on `T` is the map of local homology of `φ` on `T°`; the point
+  -- `r x` of `T°` is `⟨φ x, _⟩` only by unfolding `restrictModelWithCornersInterior`, so the
+  -- general lemma is applied by a term
   have hT : (orientationSheafInteriorStalkIso k T I ⟨φC x, hφxT⟩).hom
       ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
       localHomologyMap (ModuleCat.of k k) r.toContinuousMap hrpre (finrank ℝ E)
@@ -227,6 +229,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     intro w
     have hbw := ConcreteCategory.congr_hom hb ((he'.localHomologyProductChartIso k x hx' hxT).inv w)
     simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply] at hbw
+    -- `exact`: `hbw` is stated at the point `φC.toContinuousMap x`, which is `φC x` only by
+    -- unfolding the coercion
     exact (congrArg (he.localHomologyProductChartIso k (φC x) hx hφxT).inv.hom hbw).trans
       (Iso.hom_inv_id_apply _ _)
   -- the cross product with the orientation line under `L × φ_C`
@@ -287,6 +291,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
               (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom z)) := hc _
       _ = _ := by
         rw [hz]
+        -- `exact`: the composite applied to `w` is the composite of the two maps only by unfolding
         exact (map_zsmul (orientationLineCross k F (φC x) a ∘ₗ TensorProduct.map LinearMap.id
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom) _ _).symm
 
