@@ -259,7 +259,7 @@ theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length +
         area ↑(x.attachedSphereClass i) -
         ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.hamiltonianCurvature (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (x.flowLine i)) z (x.cylinderMap i z) := by
-  have hω : ω.IsSymplectic := ⟨(SmoothForm.isClosed_def ω).2 hdσ, σ.isNondegenerate⟩
+  have hω : ω.IsClosed := (SmoothForm.isClosed_def ω).2 hdσ
   -- The Hamiltonian along the flow line is that of a vertex outside `[-c₀, c₀]`.
   obtain ⟨c₀, hK₀, hK₁⟩ := σ.exists_flowLineHamiltonian_eq_neg_vertexH (x.flowLine i)
   rw [← x.fst_orbit_castSucc] at hK₀
@@ -270,7 +270,7 @@ theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length +
     (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) contMDiff_const
     ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp)) hK₀ hK₁ (x.contMDiff_cylinderMap i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2) (fun _ ↦ rfl)
-    (x.integrableOn_floerEnergyDensity_cylinderMap hω.isClosed i)
+    (x.integrableOn_floerEnergyDensity_cylinderMap hω i)
     (σ.integrableOn_hamiltonianCurvature_flowLineHamiltonian _
       ((x.contMDiff_cylinderMap i).of_le (by simp))) (x.tendsto_cylinderMap_atBot i)
     (x.tendsto_cylinderMap_atTop i) (x.tendstoLoopC1_cylinderMap_atBot hω i)

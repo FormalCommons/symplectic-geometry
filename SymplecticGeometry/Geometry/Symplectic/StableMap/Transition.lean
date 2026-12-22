@@ -105,8 +105,8 @@ theorem fibreHomeomorph_mk_fibrePoint :
 /-- The point of the normalization over a point of the smooth locus is not a flag point. -/
 theorem fibrePoint_notMem_flagPointSet :
     c.fibrePoint b y hy ∉ flagPointSet (c.fibre b).data := by
-  rw [← preimage_nodeSet, Set.mem_preimage, ← c.fibreHomeomorph_mem_nodes_iff,
-    fibreHomeomorph_mk_fibrePoint, c.family.mem_nodes_iff]
+  rw [← c.fibreHomeomorph_mk_mem_nodes_iff, fibreHomeomorph_mk_fibrePoint,
+    c.family.mem_nodes_iff]
   exact fun h ↦ h y rfl
 
 /-- The lift `CurveChart.normalizationLift` sends the point of the normalization over `y` back

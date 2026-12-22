@@ -11,7 +11,6 @@ import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
 import TauCeti.Geometry.Symplectic.Floer.Manifold
-import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.MeasureTheory.Integral.ShrinkingAffineImage
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
@@ -19,6 +18,7 @@ import TauCeti.Topology.Algebra.Module.AddSMul
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 
 /-!
@@ -104,12 +104,11 @@ For the third bound, the inner collar is the image of the annulus
 `ζ ↦ sₙ + εₙ s'ₙ + κₙ ζ` (`Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image`),
 so by the change of variables `TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_rescale` its
 energy is that of the rescaled map over this annulus. For large `R` the annulus is a compact set
-that avoids `Z`, so the rescaled densities converge uniformly on it, and their integrals converge
-to the area of `v` over the annulus (`tendsto_integral_of_L1`, with Tau Ceti's
-`TendstoUniformlyOn.tendsto_setLIntegral_enorm_sub`). That area is at most the integral of the
-absolute value of the area density of `v` outside the ball of radius `R / 4`, which tends to `0`
-as `R → ∞` since the density is integrable (`TauCeti.tendsto_setIntegral_compl_ball`). For data
-with converging parameters, Tau Ceti's
+that avoids `Z`, so the integrals of the rescaled densities over it converge to the area of `v`
+over the annulus (`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`).
+That area is at most the integral of the absolute value of the area density of `v` outside the
+ball of radius `R / 4`, which tends to `0` as `R → ∞` since the density is integrable
+(`TauCeti.tendsto_setIntegral_compl_ball`). For data with converging parameters, Tau Ceti's
 `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric` turns
 the `C¹` convergence of the level into the convergence of the rescaled densities.
 
@@ -280,12 +279,10 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
   filter_upwards [hRZ, hRA, (tendsto_id.const_mul_atTop two_pos).eventually hloc,
     eventually_gt_atTop 0] with R hRZ hRA hloc2 hR0
   simp only [id] at hloc2
-  -- The annulus is compact and lies off `Z`, so the rescaled densities converge uniformly on it.
+  -- The annulus is compact and lies off `Z`.
   have hAc : IsCompact (A R) :=
     equivRealProdCLM.symm.toHomeomorph.isCompact_preimage.2 (Complex.isCompact_closedAnnulus _ _)
   have hAZ : A R ⊆ (↑Z)ᶜ := fun y hy hyZ ↦ (hRZ y hyZ).not_ge (Complex.mem_closedAnnulus.1 hy).1
-  have hunif := (tendstoLocallyUniformlyOn_iff_forall_isCompact
-    Z.finite_toSet.isClosed.isOpen_compl).1 hdens (A R) hAZ hAc
   -- The rescaled densities are eventually integrable on the annulus.
   have hint : ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity
       (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
@@ -298,9 +295,9 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
     have h2 : ‖equivRealProdCLM.symm y‖ ≤ 3 * R / 2 := (Complex.mem_closedAnnulus.1 hy).2
     rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hκn.le]
     exact mul_lt_mul_of_pos_left (by linarith) hκn
-  have hlim := tendsto_integral_of_L1 (μ := volume.restrict (A R)) f
-    h.integrable.integrableOn.aestronglyMeasurable hint
-    (hunif.tendsto_setLIntegral_enorm_sub hAc.measure_lt_top.ne)
+  -- So the integrals of the rescaled densities over the annulus converge.
+  have hlim := hdens.tendsto_setIntegral_of_subset_isCompact hAZ hAc subset_rfl
+    hAc.measure_lt_top.ne h.integrable.integrableOn.aestronglyMeasurable hint
   filter_upwards [hκ, hlim.eventually (gt_mem_nhds hRA)] with n hκn hn
   -- The energy of the collar is that of the rescaled map over the annulus.
   have hset : {w : ℂ |
