@@ -31,11 +31,11 @@ An isomorphism `φ : Γ.Iso Δ` of Serre graphs carries paths to paths of the sa
 inverse does too. So two vertices are joined by a path exactly when their images are, the distance
 between the images is the distance between the vertices, and `φ` preserves the relations
 `TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`. A map that is only injective on
-darts, from a tree to an acyclic graph, still preserves `TauCeti.SerreGraph.Crosses`: it carries
-the reduced path between two vertices to the reduced path between their images. So, into an
-acyclic graph, such a map also preserves the distance between two joined vertices, and the
-vertices between their images are the images of the vertices between them; its source is then
-acyclic too (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.comap`).
+darts, into an acyclic graph, carries the reduced path between two joined vertices to the reduced
+path between their images; its source is acyclic too (Tau Ceti's
+`TauCeti.SerreGraph.IsAcyclic.comap`). So such a map preserves the crossings of darts from one of
+the two vertices to the other and the distance between them, and the vertices between their images
+are the images of the vertices between them.
 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
 automorphisms to isomorphisms between two graphs, with the same proof.
