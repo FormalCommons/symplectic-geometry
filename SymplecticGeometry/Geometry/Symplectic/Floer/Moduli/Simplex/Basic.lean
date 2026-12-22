@@ -198,19 +198,18 @@ complex structures of the family. -/
 theorem isNondegenerate (σ : JHSimplex ω n) : ω.IsNondegenerate :=
   (σ.tames (simplexVertexPt n 0)).isNondegenerate
 
-/-- At each point of `M`, the linear symplectic form of a nondegenerate `ω` tames the almost
-complex structure of a family at any point of the simplex. -/
-theorem tames_symplecticFormAt_J (σ : JHSimplex ω n) (h : ω.IsNondegenerate)
-    (b : orderPolytope (Fin n)) (y : M) :
-    (h.symplecticFormAt y).Tames ((σ.J b).almostComplexStructureAt y) :=
-  h.tames_iff.1 (σ.tames b) y
+/-- At each point of `M`, the linear symplectic form of `ω`, which is nondegenerate by
+`JHSimplex.isNondegenerate`, tames the almost complex structure of a family at any point of the
+simplex. -/
+theorem tames_symplecticFormAt_J (σ : JHSimplex ω n) (b : orderPolytope (Fin n)) (y : M) :
+    (σ.isNondegenerate.symplecticFormAt y).Tames ((σ.J b).almostComplexStructureAt y) :=
+  σ.isNondegenerate.tames_iff.1 (σ.tames b) y
 
-/-- At each point of `M`, the linear symplectic form of a nondegenerate `ω` tames the almost
-complex structure of a family at a vertex. -/
-theorem tames_symplecticFormAt_vertexJ (σ : JHSimplex ω n) (h : ω.IsNondegenerate)
-    (i : Fin (n + 1)) (y : M) :
-    (h.symplecticFormAt y).Tames ((σ.vertexJ i).almostComplexStructureAt y) :=
-  σ.vertexJ_def i ▸ σ.tames_symplecticFormAt_J h _ y
+/-- At each point of `M`, the linear symplectic form of `ω`, which is nondegenerate by
+`JHSimplex.isNondegenerate`, tames the almost complex structure of a family at a vertex. -/
+theorem tames_symplecticFormAt_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) (y : M) :
+    (σ.isNondegenerate.symplecticFormAt y).Tames ((σ.vertexJ i).almostComplexStructureAt y) :=
+  σ.vertexJ_def i ▸ σ.tames_symplecticFormAt_J _ y
 
 section Smooth
 
