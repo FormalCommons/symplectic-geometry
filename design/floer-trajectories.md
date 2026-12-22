@@ -348,23 +348,22 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     their torsors are fibres of covering spaces, which need local path
     connectedness. The module docstring names them, and credits them if a
     proof follows one.
-- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops M`, a structure with,
+- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops I ω`, a structure with,
   for every `c : ZerothHomotopy C(AddCircle 1, M)`, a smooth loop `loop c`
   with `mk_loop : ⟦loop c⟧ = c`, and a symplectic frame along it,
   `frame c t : G ≃L[ℝ] TangentSpace I (loop c t)` for `t : unitInterval`,
   with `TauCeti.SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm G)`
-  and `frame c 0 = frame c 1`, where
+  and `frame_zero : ∀ v, frame c 0 v = frame c 1 v`, where
   `G = EuclideanSpace ℂ (Fin (finrank ℝ E / 2))`, the model of Tau Ceti's
   `IsSmoothBasedCap.conleyZehnderIndex`; and, when `c` contains a constant
   loop, `loop c` and `frame c` are constant. `Floer.ReferenceLoops.nonempty`:
   smooth loops come from Whitney approximation
   (`ContinuousMap.exists_contMDiff_homotopic`,
   `Geometry/Manifold/SmoothApprox/Basic.lean`), and periodic frames from
-  `TauCeti.SmoothTwoForm.Compatible.exists_continuous_unitary_frame_loop`
-  for a compatible structure from
-  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`. The file needs
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isSymplecticFrame_loop`,
+  which takes a periodic unitary frame for a compatible structure. The file needs
   only `ZerothHomotopy` and frames, not `CylinderClass.lean`.
-- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops M`, a class
+- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops I ω`, a class
   `c`, and `X t = ω.hamiltonianVectorField (-(H t))` as in `Orbit.lean`,
   `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$: pairs of a
   solution `x` in `TauCeti.periodicSolutions X 1` whose loop lies in `c`
