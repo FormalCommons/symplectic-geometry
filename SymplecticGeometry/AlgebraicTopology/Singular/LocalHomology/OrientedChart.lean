@@ -16,6 +16,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Local orientations of a manifold in its charts
@@ -288,7 +289,8 @@ theorem localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul
   have key := φ.localHomologyMap_restrict_localOrientationOfOrientedChart ω hE χ f haφ haχ
     isOpen_univ (Set.mem_univ a) (fun _ _ hz ↦ h hz) hf hdet
   have h' := isOpen_univ.isOpenEmbedding_subtypeVal.localHomologyMap_localOrientationEquiv_symm
-    ⟨a, Set.mem_univ a⟩ (φ.localOrientationOfOrientedChart haφ ω hE) fun _ hz ↦ Subtype.ext hz
+    ⟨a, Set.mem_univ a⟩ (φ.localOrientationOfOrientedChart haφ ω hE)
+    (ContinuousMap.preimage_subtypeVal_singleton _ ⟨a, Set.mem_univ a⟩).subset
   rw [← h', ← ConcreteCategory.comp_apply]
   exact (ConcreteCategory.congr_hom (localHomologyMap_comp _ _ f _ h (n + 1)) _).trans key
 
