@@ -61,11 +61,14 @@ of the derivative of the displacement of `u t x_k`
 (`ThickenedMap.eq_markCorrection_of_mfderiv_add_mem`, through
 `SymplecticGeometry.StableMap.IsTransverse.eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem`); the
 displacement has the identity as derivative at the mark
-(`ThickenedMap.hasMFDerivAt_markDisplacement`). Carried to the fibre by `x.φ α`, the tuple of
-followed marks is then smooth near `t = 0` as a position of the auxiliary marks of the fibre, and
-its derivative at `0` is that of `markDirection` at the values of `u t` at the extra marks, with
-the entries reindexed by the permutation of `x.φ α`, since `mapPosition` puts the image of the
-`k`-th mark at the place `(x.φ α).perm k`
+(`ThickenedMap.hasMFDerivAt_markDisplacement`), so along `u` it has the derivative of
+`t ↦ u t x_k` (`ThickenedMap.hasMFDerivAt_markDisplacement_comp`). The derivative of
+`markDirection` along `u`, with its entries reindexed, is entrywise `markDirectionL` after the
+derivative of the displacement (`ThickenedMap.hasMFDerivAt_markDirection_comp`). Carried to the
+fibre by `x.φ α`, the tuple of followed marks is then smooth near `t = 0` as a position of the
+auxiliary marks of the fibre, and its derivative at `0` is that of `markDirection` at the values
+of `u t` at the extra marks, with the entries reindexed by the permutation of `x.φ α`, since
+`mapPosition` puts the image of the `k`-th mark at the place `(x.φ α).perm k`
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, by Tau Ceti's
 `TauCeti.hasMFDerivAt_pi`). This reindexed tuple is the direction in which the mark term moves
 the auxiliary marks of the fibre.
@@ -439,6 +442,46 @@ theorem delbar_add_regPerturbation_eq_zero (z : Σ i, x.curve.X i) :
 
 variable {x w α} {u : ℝ → (Σ i, x.curve.X i) → M}
 
+omit [T2Space M] in
+/-- **The displacement from an extra mark along a smooth family.** Let `u` be a smooth family of
+maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`. At `t = 0`, the
+displacement of `u t x_k` from the image of the `k`-th extra mark
+(`ThickenedMap.markDisplacement`) has the same derivative as `t ↦ u t x_k`, since the
+displacement has the identity as derivative at that image
+(`ThickenedMap.hasMFDerivAt_markDisplacement`). -/
+theorem hasMFDerivAt_markDisplacement_comp (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+    (k : Fin α.val.r) :
+    HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, F)
+      (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0
+      (mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0) := by
+  have hg : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 :=
+    (hu.contMDiff_apply_left _).mdifferentiable (by simp) 0
+  have hd : HasMFDerivAt I 𝓘(ℝ, F) (x.markDisplacement α k) (u 0 ((x.marking α).point (.inr k)))
+      (ContinuousLinearMap.id ℝ F) := congrFun h0 _ ▸ x.hasMFDerivAt_markDisplacement α k
+  exact (hd.comp 0 hg.hasMFDerivAt).congr_mfderiv (ContinuousLinearMap.id_comp _)
+
+/-- **The motion of the extra marks along a smooth family.** Let `u` be a smooth family of maps
+from the normalization (`StableMap.IsSmoothFamily`) and `σ` a map of the indices of the extra
+marks of `α`. The motion of the marks (`ThickenedMap.markDirection`) of the values of `u t` at the
+extra marks, with its entries reindexed by `σ`, has at `t = 0` the derivative whose `j`-th entry
+is `ThickenedMap.markDirectionL α (σ j)` after the derivative at `0` of the displacement of
+`u t x_(σ j)` (`ThickenedMap.markDisplacement`). -/
+theorem hasMFDerivAt_markDirection_comp (hu : IsSmoothFamily I u)
+    (σ : Fin α.val.r → Fin α.val.r) :
+    HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
+      (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘ σ) 0
+      (ContinuousLinearMap.pi fun j ↦ x.markDirectionL α (σ j) ∘L fderiv ℝ
+        (fun t ↦ x.markDisplacement α (σ j) (u t ((x.marking α).point (.inr (σ j))))) 0) := by
+  have hD (k : Fin α.val.r) :
+      DifferentiableAt ℝ (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0 :=
+    mdifferentiableAt_iff_differentiableAt.1 <|
+      ((x.contMDiff_markDisplacement α k).comp (hu.contMDiff_apply_left _)).mdifferentiable
+        (by simp) 0
+  exact hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_pi.2 fun j ↦
+    ((x.markDirectionL α (σ j)).hasFDerivAt.comp (0 : ℝ)
+      (hD (σ j)).hasFDerivAt).congr_of_eventuallyEq
+        (.of_forall fun t ↦ x.markDirection_apply_eq_markDirectionL α _ (σ j)))
+
 /-- **The followed marks move smoothly, with their derivative given by the mark correction.** Let
 `u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
 `u 0 = x.u`, and let `x_k` be the `k`-th extra mark of `α`. Then there is a map `ζ`, smooth near
@@ -467,15 +510,7 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (hu : IsSmoothFamily 
   refine ⟨ζ, hζ0, hζs, ?_, fun v ↦ ?_⟩
   · filter_upwards [hζ] with t ⟨hN, hiff⟩ h
     exact (eq_followedMarks h hN ((hiff _ hN).2 rfl)).symm
-  have hg : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 :=
-    (hu.contMDiff_apply_left _).mdifferentiable (by simp) 0
-  have hd : HasMFDerivAt I 𝓘(ℝ, F) (x.markDisplacement α k) (u 0 ((x.marking α).point (.inr k)))
-      (ContinuousLinearMap.id ℝ F) := congrFun h0 _ ▸ x.hasMFDerivAt_markDisplacement α k
-  have hc : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, F)
-      (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0
-      (mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0) :=
-    (hd.comp 0 hg.hasMFDerivAt).congr_mfderiv (ContinuousLinearMap.id_comp _)
-  rw [hc.mfderiv]
+  rw [(hasMFDerivAt_markDisplacement_comp hu h0 k).mfderiv]
   refine x.eq_markCorrection_of_mfderiv_add_mem α k ?_
   rw [show mfderiv 𝓘(ℝ, ℂ) I x.u ((x.marking α).point (.inr k)) =
     mfderiv 𝓘(ℝ, ℂ) I (u 0) ((x.marking α).point (.inr k)) by rw [h0]]
@@ -522,24 +557,11 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
     exact contMDiffAt_pi_iff.2 fun j ↦
       ((x.φ α).contMDiff_real _).comp t (ht ((x.φ α).perm.symm j))
   set σ := (x.φ α).perm.symm
-  set D : Fin α.val.r → ℝ → F :=
-    fun k t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))
-  have hD (k : Fin α.val.r) : DifferentiableAt ℝ (D k) 0 :=
-    mdifferentiableAt_iff_differentiableAt.1 <|
-      ((x.contMDiff_markDisplacement α k).comp (hu.contMDiff_apply_left _)).mdifferentiable
-        (by simp) 0
-  have hG : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
-      (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘ σ) 0
-      (ContinuousLinearMap.pi fun j ↦ x.markDirectionL α (σ j) ∘L fderiv ℝ (D (σ j)) 0) := by
-    refine hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_pi.2 fun j ↦
-      ((x.markDirectionL α (σ j)).hasFDerivAt.comp (0 : ℝ)
-        (hD (σ j)).hasFDerivAt).congr_of_eventuallyEq
-          (.of_forall fun t ↦ x.markDirection_apply_eq_markDirectionL α _ (σ j)))
   have hφd (k : Fin α.val.r) : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ k 0)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) : ℂ →L[ℝ] ℂ) := by
     rw [hζ0]
     exact ((x.φ α).mdifferentiableAt_real _).hasMFDerivAt
-  rw [hG.mfderiv]
+  rw [(hasMFDerivAt_markDirection_comp hu σ).mfderiv]
   refine hasMFDerivAt_pi fun j ↦ ((hφd _).comp 0
     ((hζs _).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
       (ContinuousLinearMap.ext fun v ↦ ?_)
