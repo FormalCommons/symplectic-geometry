@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.GromovTopology
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Restrict
+public import SymplecticGeometry.Topology.Homeomorph.SMul
 public import TauCeti.Topology.ImplicitAtlas.Basic
 
 /-!
@@ -19,9 +21,16 @@ stable `A`-thickened trajectory to its vector `e α` in the obstruction space
 
 The action of `Γ_A = (α : A) → Equiv.Perm (Fin α.val.2.r)` on the `A`-thickened trajectories
 (`ThickenedTrajectory.smul`) descends to a `MulAction` on the thickened space of `A`
-(`SymplecticGeometry.Floer.thickenedModuli.smul_mk`), and `thickenedModuli.act` is this action as
-a homomorphism to the permutations of the thickened space (`act_mk`); the topology of the thickened
-spaces will make it a homomorphism to their homeomorphisms.
+(`SymplecticGeometry.Floer.thickenedModuli.smul_mk`). For the Gromov topology of the thickened
+spaces (`SymplecticGeometry.Floer.thickenedModuli.instTopologicalSpace`) it is an action by
+homeomorphisms (a `ContinuousConstSMul` instance): forgetting the marks intertwines it with the
+action on the classes of marked thickened trajectories (`forgetMarks_smul`), which acts on their
+graphs by relabelling the extra marks and by the representations of the data
+(`SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`). So `thickenedModuli.act`, this
+action as a homomorphism to the homeomorphisms of the thickened space (`act_mk`), has the type of
+the field `act` of `TauCeti.ImplicitAtlas.Core`. The Kuranishi maps are continuous
+(`continuous_kuranishi`): on the classes of marked thickened trajectories, the Kuranishi map of
+`α` reads the vector `e α` off the graph.
 
 For `A ⊆ B`, the footprint map `SymplecticGeometry.Floer.thickenedModuli.footprintMap h`
 ([Pardon2016], Definition 9.2.4, in the setting of Definition 10.3.2) goes from the zero set
@@ -53,7 +62,10 @@ The construction follows `SymplecticGeometry.StableMap.kuranishi` and
 proofs follow theirs; the action and its lemmas follow the `MulAction` instance of
 `SymplecticGeometry.StableMap.thickened` (`SymplecticGeometry.StableMap.thickened.smul_mk`),
 `SymplecticGeometry.StableMap.act`, `SymplecticGeometry.StableMap.kuranishi_act` and
-`SymplecticGeometry.StableMap.footprintMap_act`.
+`SymplecticGeometry.StableMap.footprintMap_act`; the continuity of the action and of the Kuranishi
+maps follows `SymplecticGeometry.StableMap.thickened.instContinuousConstSMul` and
+`SymplecticGeometry.StableMap.continuous_kuranishi`, through the marked thickened trajectories in
+place of the graph map of a thickened space.
 
 ## References
 
@@ -138,22 +150,45 @@ theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTr
     γ • mk x hx = mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx) :=
   ObjectProperty.IsoClasses.smul_mk _ _ γ x hx
 
+/-- Forgetting the marks intertwines the actions of `Γ_A` on the classes of marked thickened
+trajectories and on the thickened space. -/
+theorem forgetMarks_smul {r' : ℕ} (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (c : markedThickenedModuli σ p q h 𝔰 A r') :
+    forgetMarks r' (γ • c) = γ • forgetMarks r' c := by
+  induction c using Groupoid.IsoClasses.ind with | h x => ?_
+  rw [markedThickenedModuli.smul_mk, forgetMarks_mk, forgetMarks_mk, smul_mk]
+  simp only [MarkedThickenedTrajectory.smul_toThickenedTrajectory]
+
+/-- **`Γ_A` acts by homeomorphisms** on the thickened space, with the Gromov topology: forgetting
+the marks intertwines the action with the action on the classes of marked thickened trajectories
+(`forgetMarks_smul`), which is by homeomorphisms. -/
+instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
+    (thickenedModuli σ p q h 𝔰 A) where
+  continuous_const_smul γ := continuous_thickenedModuli_iff.2 fun r' ↦ by
+    have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (p := p) (q := q) (h := h)
+        (A := A) r' ∘ (γ • ·) :=
+      funext fun c ↦ (forgetMarks_smul γ c).symm
+    rw [hγ]
+    exact (continuous_forgetMarks r').comp (continuous_const_smul γ)
+
 /-- **The action of `Γ_A` on the thickened space** of `A`, as a homomorphism to the group of
-permutations of the thickened space: `act γ c = γ • c`. This is the datum `act` of
-`TauCeti.ImplicitAtlas.Core`, without the topology of the thickened spaces.
+homeomorphisms of the thickened space: `act γ c = γ • c`. This is the form of the datum `act` of
+`TauCeti.ImplicitAtlas.Core`.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action on
-the thickened spaces. -/
-def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →* Equiv.Perm (thickenedModuli σ p q h 𝔰 A) :=
-  MulAction.toPermHom _ _
+the thickened spaces; *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`),
+the continuity of the action. -/
+def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →*
+    (thickenedModuli σ p q h 𝔰 A ≃ₜ thickenedModuli σ p q h 𝔰 A) :=
+  Homeomorph.smulHom _ _
 
-theorem act_def : act (σ := σ) (p := p) (q := q) (h := h) (A := A) = MulAction.toPermHom _ _ :=
+theorem act_def : act (σ := σ) (p := p) (q := q) (h := h) (A := A) = Homeomorph.smulHom _ _ :=
   (rfl)
 
 @[simp]
 theorem act_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (c : thickenedModuli σ p q h 𝔰 A) :
     act γ c = γ • c := by
-  rw [act_def, MulAction.toPermHom_apply, MulAction.toPerm_apply]
+  rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
 
 /-- The action sends the class of a stable thickened trajectory `x` to the class of `γ • x`. -/
 theorem act_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
@@ -178,6 +213,35 @@ theorem kuranishi_act (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (c : thickenedModuli σ p q h 𝔰 A) :
     kuranishi A α (act γ c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
   rw [act_apply, kuranishi_smul]
+
+/-- **The Kuranishi maps are continuous** for the Gromov topology: on the classes of marked
+thickened trajectories, the Kuranishi map of `α` is the coordinate `α` of the single point of the
+image of the graph in the product of the obstruction spaces. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.continuous_kuranishi`.
+
+Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
+continuity of the Kuranishi maps. -/
+@[fun_prop]
+theorem continuous_kuranishi (α : A) :
+    Continuous (kuranishi (σ := σ) (p := p) (q := q) (h := h) A α) := by
+  refine continuous_thickenedModuli_iff.2 fun r' ↦ ?_
+  have he : Continuous fun c : markedThickenedModuli σ p q h 𝔰 A r' ↦
+      ({fun β : A ↦ kuranishi A β (forgetMarks r' c)} :
+        TopologicalSpace.NonemptyCompacts ((β : A) → obsSpace β.val)) := by
+    have hm : Continuous fun c : markedThickenedModuli σ p q h 𝔰 A r' ↦
+        (markedThickenedModuli.graph c).2.map (fun z ↦ z.2.2) (by fun_prop) :=
+      (continuous_snd.comp continuous_snd).nonemptyCompacts_map.comp
+        (continuous_snd.comp markedThickenedModuli.continuous_graph)
+    refine hm.congr fun c ↦ ?_
+    induction c using Groupoid.IsoClasses.ind with | h x => ?_
+    refine TopologicalSpace.NonemptyCompacts.ext ?_
+    rw [markedThickenedModuli.graph_mk, TopologicalSpace.NonemptyCompacts.coe_map,
+      MarkedThickenedTrajectory.coe_graph, Set.image_image,
+      x.toMarkedPreTrajectory.graph.nonempty.image_const,
+      TopologicalSpace.NonemptyCompacts.coe_singleton, forgetMarks_mk]
+    simp only [kuranishi_mk]
+  exact (continuous_apply α).comp
+    (TopologicalSpace.NonemptyCompacts.isEmbedding_singleton.continuous_iff.2 he)
 
 /-! ### The footprint maps -/
 

@@ -39,6 +39,10 @@ proof of the uniform bounds follows that of
 * `Floer.JHSimplex.exists_isUniformFloerData_J_comp`: on a compact `M`, for a `C¹` map
   `e : M → F` and `φ` that is `C²` on an open set `U`, the data `σ.J ∘ φ`, `0`, `0` satisfy
   `IsUniformFloerData` on `U × ℝ²` over the window `U × ℝ²`.
+* `Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall` and
+  `Floer.JHSimplex.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall`: for such a `φ`
+  and a set `C ⊆ U`, the same data over the window `C × closedBall 0 S`, for a given radius `S`,
+  or for a radius `S > 0` whose open ball holds a given finite set `Z`.
 * `Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`: for a sequence
   `b_k` of points of the simplex and a finite set `Z` of `ℝ²`, a parametrization `φ` of the
   simplex with parameters `p_k` over `b_k` in a compact set `C`, and data `σ.J ∘ φ` uniform over
@@ -107,6 +111,40 @@ theorem exists_isUniformFloerData_J_comp [CompactSpace M] (σ : JHSimplex ω n)
       norm_le_s _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x
       norm_le_t _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x }⟩
 
+/-- **The data of the sphere components over a set of parameters and a closed ball.** On a compact
+manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that is `C²` on an open
+set `U` of parameters, a set `C ⊆ U` and a radius `S`, there are constants `c` and `B` such that
+the structures `σ.J (φ p)`, the same at every domain point, with the Hamiltonians
+`K_s = K_t = 0`, satisfy `IsUniformFloerData` on `U × ℝ²` over the window `C × closedBall 0 S`. -/
+theorem exists_isUniformFloerData_J_comp_closedBall [CompactSpace M] (σ : JHSimplex ω n)
+    {φ : P → orderPolytope (Fin n)} {U C : Set P} (hU : IsOpen U) (hCU : C ⊆ U)
+    (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U) {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (S : ℝ) :
+    ∃ c B, σ.isNondegenerate.IsUniformFloerData e
+      (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0)
+      (U ×ˢ univ) C (closedBall 0 S) c B := by
+  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU hφ he
+  exact ⟨c, B, hF.mono hCU (subset_univ _)⟩
+
+/-- **The data of the sphere components over a set of parameters and a ball about a finite set.**
+On a compact manifold `M`, for a `C¹` map `e : M → F` into a normed space, a map `φ` that is `C²`
+on an open set `U` of parameters, a set `C ⊆ U` and a finite set `Z` of `ℝ²`, there are a radius
+`S > 0` with `Z ⊆ ball 0 S` and constants `c` and `B` such that the structures `σ.J (φ p)`, the
+same at every domain point, with the Hamiltonians `K_s = K_t = 0`, satisfy `IsUniformFloerData`
+on `U × ℝ²` over the window `C × closedBall 0 S`. The radius is positive even for `Z = ∅`, so
+the window is not empty when `C` is not. -/
+theorem exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall [CompactSpace M]
+    (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U C : Set P} (hU : IsOpen U)
+    (hCU : C ⊆ U) (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U) {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e)
+    (Z : Finset (ℝ × ℝ)) :
+    ∃ S c B, 0 < S ∧ (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧ σ.isNondegenerate.IsUniformFloerData e
+      (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0)
+      (U ×ˢ univ) C (closedBall 0 S) c B := by
+  obtain ⟨S, hS, hZS⟩ := Z.finite_toSet.isBounded.subset_ball_lt 0 (0 : ℝ × ℝ)
+  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp_closedBall hU hCU hφ he S
+  exact ⟨S, c, B, hS, hZS, hF⟩
+
 /-- **Uniform data of the sphere components over a ball about a finite set.** Let `M` be a
 compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a `C¹` map
 into a normed space. For points `b_k` of the simplex and a finite set `Z` of `ℝ²`, there are a
@@ -132,9 +170,9 @@ theorem exists_isCompact_forall_eq_isUniformFloerData_closedBall [CompactSpace M
         C (closedBall 0 S) c B := by
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
   choose p hpC hφp using fun k ↦ hφC (b k)
-  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by simp)) he
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
-  exact ⟨C, φ, p, S, c, B, _, hC, hpC, hφp, hS, hF.mono hCU (subset_univ _)⟩
+  obtain ⟨S, c, B, -, hS, hF⟩ :=
+    σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by simp)) he Z
+  exact ⟨C, φ, p, S, c, B, _, hC, hpC, hφp, hS, hF⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
