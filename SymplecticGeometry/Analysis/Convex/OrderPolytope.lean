@@ -20,8 +20,9 @@ import TauCeti.Data.Fintype.Sort
 Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ` with values in
 `[0, 1]`. It is first written as `Icc 0 1 ∩ {f | Monotone f}` in the pointwise order
 (`TauCeti.orderPolytope_eq_Icc_inter`), the form that Tau Ceti's
-`TauCeti.volume_Icc_inter_setOf_monotone` uses; from it, this file shows that it is convex
-(`TauCeti.convex_orderPolytope`), closed and compact in the product topology
+`TauCeti.volume_Icc_inter_setOf_monotone` uses, and each coordinate of one of its points lies in
+`[0, 1]` (`TauCeti.apply_mem_Icc_of_mem_orderPolytope`). From the first form, this file shows
+that it is convex (`TauCeti.convex_orderPolytope`), closed and compact in the product topology
 (`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`, and the
 `CompactSpace` instance on it), that it contains each constant function with value in `[0, 1]`
 (`TauCeti.const_mem_orderPolytope`), so that it is nonempty, since it contains `0`
@@ -58,6 +59,11 @@ theorem orderPolytope_eq_Icc_inter : orderPolytope P = Icc 0 1 ∩ {f | Monotone
 theorem orderPolytope_eq_univ [IsEmpty P] : orderPolytope P = univ :=
   eq_univ_of_forall fun _ ↦ mem_orderPolytope.2 ⟨isEmptyElim, fun a ↦ isEmptyElim a⟩
 
+/-- Every coordinate of a point of the order polytope lies in `[0, 1]`. -/
+theorem apply_mem_Icc_of_mem_orderPolytope {x : P → ℝ} (hx : x ∈ orderPolytope P) (p : P) :
+    x p ∈ Icc 0 1 :=
+  (mem_orderPolytope.1 hx).1 p
+
 theorem convex_orderPolytope : Convex ℝ (orderPolytope P) := by
   rw [orderPolytope_eq_Icc_inter]
   exact (convex_Icc 0 1).inter fun f hf g hg a b ha hb _ ↦
@@ -92,7 +98,7 @@ instance : Nonempty (orderPolytope P) :=
 /-- The coordinates equal to `1` of a point of the order polytope form an upper set. -/
 theorem isUpperSet_setOfPred_apply_eq_one {x : P → ℝ} (hx : x ∈ orderPolytope P) :
     IsUpperSet {p | x p = 1} := fun _ q hpq hp ↦
-  le_antisymm ((mem_orderPolytope.1 hx).1 q).2 (hp ▸ (mem_orderPolytope.1 hx).2 hpq)
+  le_antisymm (apply_mem_Icc_of_mem_orderPolytope hx q).2 (hp ▸ (mem_orderPolytope.1 hx).2 hpq)
 
 /-- The positive coordinates of a point of the order polytope form an upper set. -/
 theorem isUpperSet_setOfPred_apply_pos {x : P → ℝ} (hx : x ∈ orderPolytope P) :
