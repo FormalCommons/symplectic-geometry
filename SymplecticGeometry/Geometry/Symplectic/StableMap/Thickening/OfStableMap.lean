@@ -81,14 +81,11 @@ theorem restrict_empty_ofStableMap :
 
 /-- **The stable map of the thickened map of a stable map** is that stable map: the restriction of
 `ofStableMap x …` to the empty set of data, at which its vectors vanish, has the stable map `x`. -/
-theorem ofStableMap_toStableMap
-    (hx : Finite (Aut ((ofStableMap x A hT m' hm₁ hm₂ b φ).restrict (Finset.empty_subset _)
-      fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α))) :
+theorem ofStableMap_toStableMap :
     ((ofStableMap x A hT m' hm₁ hm₂ b φ).restrict (Finset.empty_subset _)
-      fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α).toStableMap hx = x := by
-  revert hx
-  rw [restrict_empty_ofStableMap]
-  exact fun _ ↦ toThickenedMap_toStableMap x
+      fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α).toStableMap
+        (finite_aut_restrict _ _ (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ)) = x := by
+  simp only [restrict_empty_ofStableMap, toThickenedMap_toStableMap]
 
 /-- **The class of the thickened map of a stable map is in the zero set** of every `A' ⊆ A`:
 the Kuranishi maps of the data of `A` vanish at it. -/
