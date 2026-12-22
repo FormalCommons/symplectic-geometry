@@ -151,8 +151,9 @@ in that universe; every curve of the source is isomorphic to one of them.
   the sense of Tau Ceti.
 * `SymplecticGeometry.StableMap.class_mem_effectiveClasses`: the class of a stable map is
   effective.
-* `SymplecticGeometry.StableMap.isIsomorphic_iff`: two stable maps are isomorphic exactly when
-  their parameters agree and their underlying maps are isomorphic in the map groupoid.
+* `SymplecticGeometry.StableMap.nonempty_hom_iff`: there is an arrow between two stable maps
+  exactly when their parameters agree and there is one between their underlying maps in the map
+  groupoid.
 * `SymplecticGeometry.StableMap.isTransverse_of_forall_notMem`: a map that misses a divisor is
   transverse to it.
 * `SymplecticGeometry.StableMap.isTransverse_iff_of_range_eq`: transversality to a divisor can be
@@ -412,12 +413,11 @@ theorem hom_ext {f f' : x ⟶ y} (h : homToElements f = homToElements f') :
     f = f' :=
   InducedCategory.hom_ext (Prod.ext (Subsingleton.elim _ _) h)
 
-/-- Two stable maps are isomorphic exactly when they have the same parameter and isomorphic
-underlying maps in the map groupoid. -/
-theorem isIsomorphic_iff :
-    IsIsomorphic x y ↔ x.p = y.p ∧ IsIsomorphic x.toElements y.toElements :=
-  ⟨fun ⟨e⟩ ↦ ⟨p_eq_of_hom e.hom, ⟨(Groupoid.isoEquivHom _ _).symm (homToElements e.hom)⟩⟩,
-    fun ⟨h, ⟨e⟩⟩ ↦ ⟨(Groupoid.isoEquivHom _ _).symm (homMk h e.hom)⟩⟩
+/-- There is an arrow between two stable maps exactly when they have the same parameter and there
+is an arrow between their underlying maps in the map groupoid. -/
+theorem nonempty_hom_iff :
+    Nonempty (x ⟶ y) ↔ x.p = y.p ∧ Nonempty (x.toElements ⟶ y.toElements) :=
+  ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f, ⟨homToElements f⟩⟩, fun ⟨h, ⟨f⟩⟩ ↦ ⟨homMk h f⟩⟩
 
 /-! ### The moduli set -/
 
