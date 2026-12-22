@@ -207,7 +207,6 @@ the comparison `sheafEquivKSheafInverseSheafRestrictIso` with the morphism of sh
 gives sends a section over an open `V ⊆ U` to a section of the sheaf of `G`, that is, by
 `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, of the presheaf of `G`, whose component on a
 compact `L ⊆ V` is the component of the given section on `j(L)` followed by `φ` on `L`. -/
-@[reassoc]
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
     (φ : (KSheaf.pullback (ofHom U.subtypeVal)
       Subtype.val_injective).obj F ⟶ G) :
@@ -225,6 +224,23 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
     (sheafEquivKSheaf_inverse_map_hom C _ φ)).trans
     (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom V L hL))).trans ?_
   exact KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _
+
+-- The source of the composite above is the sheaf restricted to `V`, which agrees with the source
+-- of `F.obj.kRestrict` only by unfolding. So `reassoc` cannot reassociate the right side, and
+-- the `_assoc` form is stated by hand.
+theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc
+    (φ : (KSheaf.pullback (ofHom U.subtypeVal)
+      Subtype.val_injective).obj F ⟶ G) {Z : C} (h : G.obj.obj (op L) ⟶ Z) :
+    ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
+        (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C (TopCat.of U) G V) ≫
+        G.obj.kRestrict V L hL ≫ h =
+      F.obj.kRestrict (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
+        (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.app (op L) ≫ h :=
+  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
+    (congrArg (· ≫ h)
+      (sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL φ)).trans
+    (Category.assoc _ _ _)
 
 end Sheaf
 

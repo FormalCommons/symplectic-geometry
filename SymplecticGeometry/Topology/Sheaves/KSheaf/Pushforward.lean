@@ -129,7 +129,6 @@ over `f⁻¹(U)`, to the section of the sheaf of `f_* F` over `U` whose componen
 `K ⊆ U` is the component of the given section on `f⁻¹(K)`. The sections of the sheaves of `F`
 and of `f_* F` are read as sections of their presheaves by
 `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`. -/
-@[reassoc]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf C X)
     (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) :
     ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom.app (op U) ≫
@@ -159,6 +158,23 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf 
   refine (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc f hf _ K U h _).trans ?_
   rw [sheafEquivKSheaf_counitIso_hom_app_hom]
   exact KPresheaf.kGerm_toPresheafCounit_app _ _ _ _
+
+-- The source of the composite above is the pushforward sheaf at `U`, which agrees with the source
+-- of the `eqToHom` on the right only by unfolding. So `reassoc` cannot reassociate the right
+-- side, and the `_assoc` form is stated by hand.
+theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc (F : KSheaf C X)
+    (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) {Z : C}
+    (g : F.obj.obj (op (Compacts.properPreimage hf K)) ⟶ Z) :
+    ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom.app (op U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y ((KSheaf.pushforward f hf).obj F) U) ≫
+        ((KSheaf.pushforward f hf).obj F).obj.kRestrict U K h ≫ g =
+      eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
+        F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
+          (Set.preimage_mono h) ≫ g :=
+  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
+    (congrArg (· ≫ g)
+      (sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict f hf F U K h)).trans
+    (Category.assoc _ _ _)
 
 /-- The inverse of a component of `sheafEquivKSheafInversePushforwardIso`, at a K-sheaf `F` on
 `X`, sends a section of the sheaf of `f_* F` over an open `U ⊆ Y` to a section of the sheaf of
