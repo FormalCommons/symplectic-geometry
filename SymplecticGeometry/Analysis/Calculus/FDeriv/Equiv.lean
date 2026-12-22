@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import TauCeti.Analysis.Calculus.FDeriv.Equiv
 
+import Mathlib.Analysis.Normed.Operator.Mul
 import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
@@ -32,6 +34,11 @@ continuous linear equivalence.
 * `LinearIsometryEquiv.comp_right_fderiv`: the derivative of `f ∘ iso`, for a linear isometry
   equivalence `iso`, is that of `f` composed with `iso`; Mathlib's
   `LinearIsometryEquiv` API has only the left-composition form `comp_fderiv`.
+* `ContinuousLinearEquiv.tendstoUniformlyOn_fderiv_comp_right`,
+  `ContinuousLinearEquiv.tendstoUniformlyOn_fderiv_comp`: uniform convergence of derivatives is
+  preserved by precomposition and by postcomposition with a fixed continuous linear equivalence,
+  by the chain rules `ContinuousLinearEquiv.comp_right_fderiv` and
+  `ContinuousLinearEquiv.comp_fderiv`.
 -/
 
 public section
@@ -109,5 +116,41 @@ theorem comp_right_fderiv (iso : E ≃ₗᵢ[𝕜] F) {f : F → G} {x : E} :
   iso.toContinuousLinearEquiv.comp_right_fderiv
 
 end LinearIsometryEquiv
+
+
+namespace ContinuousLinearEquiv
+
+variable {𝕜 D E F G : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup D] [NormedSpace 𝕜 D] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {ι : Type*} {l : Filter ι} {f : ι → E → F} {f₀ : E → F} {s : Set E}
+
+/-- Precomposition with a fixed continuous linear equivalence `σ` preserves uniform convergence
+of derivatives: if `fderiv (f i) → fderiv f₀` uniformly on `s`, then
+`fderiv (f i ∘ σ) → fderiv (f₀ ∘ σ)` uniformly on `σ ⁻¹' s`. -/
+theorem tendstoUniformlyOn_fderiv_comp_right (σ : D ≃L[𝕜] E)
+    (h : TendstoUniformlyOn (fun i ↦ fderiv 𝕜 (f i)) (fderiv 𝕜 f₀) l s) :
+    TendstoUniformlyOn (fun i ↦ fderiv 𝕜 (f i ∘ σ)) (fderiv 𝕜 (f₀ ∘ σ)) l (σ ⁻¹' s) := by
+  have hd (g : E → F) : fderiv 𝕜 (g ∘ σ) =
+      (ContinuousLinearMap.compL 𝕜 D E F).flip (σ : D →L[𝕜] E) ∘ fderiv 𝕜 g ∘ σ :=
+    funext fun _ ↦ σ.comp_right_fderiv
+  simp only [hd]
+  exact ((ContinuousLinearMap.compL 𝕜 D E F).flip (σ : D →L[𝕜] E)).uniformContinuous
+    |>.comp_tendstoUniformlyOn (h.comp σ)
+
+/-- Postcomposition with a fixed continuous linear equivalence `τ` preserves uniform convergence
+of derivatives: if `fderiv (f i) → fderiv f₀` uniformly on `s`, then
+`fderiv (τ ∘ f i) → fderiv (τ ∘ f₀)` uniformly on `s`. -/
+theorem tendstoUniformlyOn_fderiv_comp (τ : F ≃L[𝕜] G)
+    (h : TendstoUniformlyOn (fun i ↦ fderiv 𝕜 (f i)) (fderiv 𝕜 f₀) l s) :
+    TendstoUniformlyOn (fun i ↦ fderiv 𝕜 (τ ∘ f i)) (fderiv 𝕜 (τ ∘ f₀)) l s := by
+  have hd (g : E → F) : fderiv 𝕜 (τ ∘ g) =
+      ContinuousLinearMap.compL 𝕜 E F G (τ : F →L[𝕜] G) ∘ fderiv 𝕜 g :=
+    funext fun _ ↦ τ.comp_fderiv
+  simp only [hd]
+  exact (ContinuousLinearMap.compL 𝕜 E F G (τ : F →L[𝕜] G)).uniformContinuous
+    |>.comp_tendstoUniformlyOn h
+
+end ContinuousLinearEquiv
 
 end
