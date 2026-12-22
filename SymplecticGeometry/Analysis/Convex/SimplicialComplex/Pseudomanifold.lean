@@ -13,11 +13,13 @@ import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Cofacets
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
+import TauCeti.Analysis.Convex.Extreme
 import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
+import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
 /-!
-# Cofacet counts in subdivisions of pure complexes
+# Cofacet counts and boundaries in subdivisions of pure complexes
 
 Let `L` be a locally finite subdivision of a geometric simplicial complex `K` that is pure of
 dimension `k`, and let `τ` be a `(k - 1)`-simplex of `L`, a face with `k` vertices. This file
@@ -42,6 +44,19 @@ whose convex hull contains theirs, and the counts inside one `k`-simplex of `K` 
 case, a point of the open simplex of `τ` lies in the open simplex of the one `k`-simplex of `K`
 that receives the cofacets, and it receives two.
 
+The boundary subcomplex of `L`, as a pseudomanifold of dimension `k`
+(`PreAbstractSimplicialComplex.pseudomanifoldBoundary`), is then read off that of `K`: a face of
+`L` lies in it exactly when its convex hull lies in the union of the convex hulls of the faces of
+the boundary subcomplex of `K`. No condition on the cofacet counts of `K` is needed. A face of
+`L` with `k` vertices and one cofacet has its convex hull in that of a face of `K` with `k`
+vertices, by the second count, and that face has one cofacet, by the first. Conversely, if the
+convex hull of a face `s` of `L` lies in that union, then the centroid of `s`, and so all of its
+convex hull, lies in the convex hull of a face `ρ` of `K` with `k` vertices and one cofacet. The
+faces of `L` inside the convex hull of `ρ` subdivide the faces of `K` inside it
+(Tau Ceti's `IsSubdivision.restrictConvexHull`), which form a pure complex of dimension `k - 1`, so
+by `IsSubdivision.isPure` the face `s` lies in one of them with `k` vertices, which has one cofacet
+by the first count.
+
 ## Main results
 
 * `Geometry.SimplicialComplex.subset_of_mem_intrinsicInterior_of_convexHull_subset`: if the
@@ -57,6 +72,16 @@ that receives the cofacets, and it receives two.
   `(k - 1)`-simplex of `L` lies in one or two `k`-simplices if those of `K` do.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_vertexScheme_eq_one_or_two`: the same
   on the vertex schemes.
+* `Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_of_mem_intrinsicInterior`: if a
+  point of the open simplex of a face of a subdivision lies in the convex hull of a face of the
+  subdivided complex, so does the whole convex hull of the first face.
+* `Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_iff`: the faces of the
+  boundary subcomplex of `L` are those whose convex hulls lie in the underlying space of the
+  boundary subcomplex of `K`.
+* `Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff`: the boundary
+  subcomplex of the vertex scheme of a geometric complex is that of the complex.
+* `Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff`: the
+  description of the boundary subcomplex of `L` on the vertex schemes.
 
 ## References
 
@@ -89,6 +114,17 @@ theorem ncard_cofacets_vertexScheme (K : SimplicialComplex 𝕜 E) (k : ℕ)
     Function.Embedding.coe_subtype,
     ← PreAbstractSimplicialComplex.ncard_cofacets_map_image Subtype.val_injective,
     PreAbstractSimplicialComplex.map_val_restrict fun _ hτ _ hx => mem_vertices_of_mem_faces hτ hx]
+
+/-- A face of the vertex scheme of a geometric complex `K` lies in the boundary subcomplex of the
+vertex scheme exactly when the corresponding face of `K` lies in the boundary subcomplex of `K`. -/
+theorem mem_pseudomanifoldBoundary_vertexScheme_iff (K : SimplicialComplex 𝕜 E) (k : ℕ)
+    {σ : Finset K.vertices} :
+    σ ∈ K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k ↔
+      σ.map (Function.Embedding.subtype (· ∈ K.vertices)) ∈ K.pseudomanifoldBoundary k := by
+  rw [vertexScheme_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict fun _ hv =>
+      Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv),
+    PreAbstractSimplicialComplex.mem_restrict_iff_map]
 
 end VertexScheme
 
@@ -236,6 +272,113 @@ theorem IsSubdivision.ncard_cofacets_vertexScheme_eq_one_or_two (h : L.IsSubdivi
   obtain ⟨ρ', hρ', rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρ
   rw [← ncard_cofacets_vertexScheme]
   exact hK' ρ' hρ' (by rwa [Finset.card_map] at hρk)
+
+/-- Let `L` be a subdivision of `K`, `s` a face of `L` and `t` a face of `K`. If a point of the
+open simplex of `s` lies in the convex hull of `t`, then the whole convex hull of `s` does. -/
+theorem IsSubdivision.convexHull_subset_of_mem_intrinsicInterior (h : L.IsSubdivision K)
+    (hs : s ∈ L.faces) (ht : t ∈ K.faces) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)))
+    (hxt : x ∈ convexHull ℝ (t : Set E)) :
+    convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E) := by
+  obtain ⟨σ, hσ, hsσ⟩ := h.exists_convexHull_subset hs
+  -- `x` lies in the open simplex of a face `σ'` of `σ`, and `σ' ⊆ t`.
+  obtain ⟨σ', hσ', hσ'σ, hxσ'⟩ :=
+    exists_mem_faces_subset_mem_intrinsicInterior hσ (hsσ (intrinsicInterior_subset hx))
+  have hσ't := subset_of_mem_intrinsicInterior_of_mem_convexHull hσ' ht hxσ' hxt
+  -- The convex hull of `σ'` is an extreme subset of that of `σ` containing `x`.
+  have hF : IsExtreme ℝ (convexHull ℝ (σ : Set E)) (convexHull ℝ (σ' : Set E)) := by
+    simpa [Set.inter_eq_right.2 (Finset.coe_subset.2 hσ'σ)] using
+      AffineIndependent.isExtreme_convexHull_inter (K.indep hσ) (σ' : Set E)
+  refine fun y hy => convexHull_mono (Finset.coe_subset.2 hσ't) ?_
+  obtain ⟨z, hz, hxyz⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx hy
+  exact hF.left_mem_of_mem_openSegment (hsσ hy) (hsσ hz) (intrinsicInterior_subset hxσ') hxyz
+
+/-- **The pseudomanifold boundary of a subdivision.** Let `L` be a locally finite subdivision of a
+pure `k`-dimensional complex `K`. A face of `L` lies in the boundary subcomplex of `L`, as a
+pseudomanifold of dimension `k`, exactly when its convex hull lies in the underlying space of the
+boundary subcomplex of `K`, the union of the convex hulls of its faces. -/
+theorem IsSubdivision.mem_pseudomanifoldBoundary_iff (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    (hs : s ∈ L.faces) :
+    s ∈ L.pseudomanifoldBoundary k ↔
+      convexHull ℝ (s : Set E) ⊆ ⋃ ρ ∈ K.pseudomanifoldBoundary k, convexHull ℝ (ρ : Set E) := by
+  rw [PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary]
+  constructor
+  · -- A face of `L` with `k` vertices and one cofacet has its convex hull in that of a face of
+    -- `K` with `k` vertices, which has one cofacet too.
+    rintro ⟨-, τ, hτ, hτk, hτ1, hsτ⟩
+    by_cases hρ : ∃ ρ ∈ K.faces, ρ.card = k ∧
+        convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)
+    · obtain ⟨ρ, hρ, hρk, hτρ⟩ := hρ
+      have hρ1 := h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk hτρ
+      refine (convexHull_mono (Finset.coe_subset.2 hsτ)).trans <| hτρ.trans ?_
+      exact subset_biUnion_of_mem (u := fun ρ : Finset E => convexHull ℝ (ρ : Set E))
+        (PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary.2
+          ⟨K.nonempty_of_mem_faces hρ, ρ, hρ, hρk, hρ1 ▸ hτ1, subset_rfl⟩)
+    · push Not at hρ
+      have := h.ncard_cofacets_eq_two hL hK hτ hτk hρ
+      omega
+  · intro hsub
+    -- The centroid of `s` lies in the convex hull of a face `ρ` of `K` with `k` vertices and one
+    -- cofacet, hence so does the convex hull of `s`.
+    have hx := L.centroid_mem_intrinsicInterior_convexHull hs
+    obtain ⟨ρ', hρ', hxρ'⟩ := mem_iUnion₂.1 (hsub (intrinsicInterior_subset hx))
+    obtain ⟨-, ρ, hρ, hρk, hρ1, hρ'ρ⟩ :=
+      PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary.1 hρ'
+    have hsρ := h.convexHull_subset_of_mem_intrinsicInterior hs hρ hx
+      (convexHull_mono (Finset.coe_subset.2 hρ'ρ) hxρ')
+    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
+      Nat.exists_eq_add_one.2 (hρk ▸ (K.nonempty_of_mem_faces hρ).card_pos)
+    -- The faces of `L` inside the convex hull of `ρ` subdivide the simplex `ρ`, so they form a
+    -- pure complex of dimension `j`.
+    set A := K.restrictConvexHull (convexHull ℝ (ρ : Set E))
+    have hρA : ρ ∈ A.faces := mem_restrictConvexHull_faces.2 ⟨hρ, subset_rfl⟩
+    have hA : A.space ⊆ convexHull ℝ (ρ : Set E) :=
+      space_restrictConvexHull_subset.trans inter_subset_right
+    have hN : A.IsPure j := by
+      refine PreAbstractSimplicialComplex.isPure_iff.2 fun t ht => ?_
+      obtain ⟨ht, htB⟩ := mem_restrictConvexHull_faces.1 ht
+      have hc := K.centroid_mem_intrinsicInterior_convexHull ht
+      have htρ := subset_of_mem_intrinsicInterior_of_mem_convexHull ht hρ hc
+        (htB (intrinsicInterior_subset hc))
+      exact ⟨ρ, hρA, htρ, hρk⟩
+    have hM : LocallyFinite fun f : (L.restrictConvexHull A.space).faces =>
+        convexHull ℝ (f : Set E) :=
+      hL.comp_injective (g := Set.inclusion fun _ ht => (mem_restrictConvexHull_faces.1 ht).1)
+        (Set.inclusion_injective _)
+    obtain ⟨τ, hτ, hsτ, hτk⟩ :=
+      ((h.restrictConvexHull restrictConvexHull_le).isPure hM hN).exists_coface
+        (mem_restrictConvexHull_faces.2 ⟨hs, hsρ.trans (convexHull_subset_space hρA)⟩)
+    obtain ⟨hτ, hτA⟩ := mem_restrictConvexHull_faces.1 hτ
+    refine ⟨L.nonempty_of_mem_faces hs, τ, hτ, hτk, ?_, hsτ⟩
+    rw [h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk (hτA.trans hA), hρ1]
+
+/-- **The pseudomanifold boundary of a subdivision, on the vertex schemes.** Let `L` be a locally
+finite subdivision of a pure `k`-dimensional complex `K`. A face of the vertex scheme of `L` lies
+in its boundary subcomplex, as a pseudomanifold of dimension `k`, exactly when its convex hull lies
+in the union of the convex hulls of the faces of the boundary subcomplex of the vertex scheme of
+`K`. -/
+theorem IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    {σ : Finset L.vertices} (hσ : σ ∈ L.vertexScheme) :
+    σ ∈ L.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k ↔
+      convexHull ℝ (σ.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+        ⋃ ρ ∈ K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k,
+          convexHull ℝ (ρ.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) := by
+  rw [Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff,
+    h.mem_pseudomanifoldBoundary_iff hL hK (mem_vertexScheme_iff.1 hσ)]
+  -- The faces of the boundary subcomplex of `K` are those of the vertex scheme, read as points.
+  suffices hU : (⋃ ρ ∈ K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k,
+      convexHull ℝ (ρ.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E)) =
+      ⋃ ρ ∈ K.pseudomanifoldBoundary k, convexHull ℝ (ρ : Set E) by rw [hU]
+  refine Subset.antisymm (iUnion₂_subset fun ρ hρ => ?_) (iUnion₂_subset fun ρ hρ => ?_)
+  · exact subset_biUnion_of_mem (u := fun ρ : Finset E => convexHull ℝ (ρ : Set E))
+      ((Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff K k).1 hρ)
+  · obtain ⟨ρ', -, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1
+      (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ k hρ)
+    exact subset_biUnion_of_mem
+      (u := fun ρ : Finset K.vertices =>
+        convexHull ℝ (ρ.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E))
+      ((Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff K k).2 hρ)
 
 end Geometry.SimplicialComplex
 
