@@ -596,7 +596,7 @@ These conventions serve parts 67–75.
   action functional and the way the differential runs are taken from the
   plan's definition of trajectories (`D7YBY`). *Floer trajectories* compares them with Tau
   Ceti's Floer files before it uses them.
-- **Classes of loops.** A free homotopy class of loops in $M$ is a point
+- **Classes of loops.** A class of loops in $M$ up to free homotopy is a point
   of `ZerothHomotopy C(AddCircle (1 : ℝ), M)`; Tau Ceti states its free
   loop results for `C(Circle, M)`, and Mathlib's `AddCircle.homeomorphCircle`
   carries them over. The classes of cylinders between loops and the

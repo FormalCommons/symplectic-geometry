@@ -44,8 +44,9 @@ $\mathbb Q[[\Gamma_c]]$ in place of $\mathbb Q[[\pi]]$.
 
 - **`Cohomology/Diagram.lean`, `Atlas.lean`, `Orientation.lean`,
   `Degenerate.lean`.** `Floer.trajectoryDiagram ω R c`, the
-  $\Gamma_c$-equivariant flow category diagram $\overline{\mathcal M}_c$
-  over $\mathcal{JH}$ on the generators `Floer.orbitGenerators R c`, with
+  flow category diagram $\overline{\mathcal M}_c$, equivariant under
+  $\Gamma_c$, over $\mathcal{JH}$ on the generators
+  `Floer.orbitGenerators R c`, with
   its $\Gamma_c$-equivariant atlas and $\Gamma_c$-invariant coherent
   orientations. The flow spaces are the capped spaces of *Floer
   trajectories*, which depend only on $(\sigma,x,y,\beta)$, so the
@@ -65,8 +66,8 @@ $\mathbb Q[[\Gamma_c]]$ in place of $\mathbb Q[[\pi]]$.
   milestone line of `PW3VE` names `6XYWZ@2`.
 - **`SmallHamiltonian/`.** `SmallHamiltonian/Generators.lean`: for small
   $\varepsilon$, `LoopCappedOrbit R H c` is empty when `c` contains no
-  constant loop, and for the class of the constant loops of a component
-  $M_0$ it is $\operatorname{Crit}(H|_{M_0})\times\Gamma_c$, with the
+  constant loop; for the class that the constant loops of a component
+  $M_0$ form, it is $\operatorname{Crit}(H|_{M_0})\times\Gamma_c$, with the
   grading of $(x,h)$ the Morse index plus $2\langle c_1,h\rangle$.
   `Circle.lean`, `Regular.lean`, `Thickening.lean`, `Atlas.lean`: the
   circle action, its fixed points (empty between different classes of
