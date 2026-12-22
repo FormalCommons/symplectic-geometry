@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Marked
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
@@ -12,12 +13,12 @@ import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
 
 /-!
-# Marked thickened Floer trajectories
+# Marked thickened Floer trajectories and the Gromov topology
 
 The Gromov topology on a thickened space `Floer.thickenedModuli σ p q h 𝔰 A` is defined, as on
 the moduli space of trajectories, through trajectories with extra marks whose domains are stable
 curves. This file introduces these marked thickened trajectories, their isomorphisms and their
-isomorphism classes.
+isomorphism classes, their graphs, and the topologies that these graphs define.
 
 A marked thickened trajectory `SymplecticGeometry.Floer.MarkedThickenedTrajectory σ p q h 𝔰 A r'`
 is a stable thickened trajectory (`Floer.ThickenedTrajectory`) together with a marking `marks`
@@ -37,10 +38,27 @@ domain is a stable tree of spheres, there is at most one
 `Floer.markedThickenedModuli σ p q h 𝔰 A r'` map to the thickened space by forgetting the marks
 (`Floer.thickenedModuli.forgetMarks`).
 
+The graph of a marked thickened trajectory, `MarkedThickenedTrajectory.graph`, is the graph of its
+marked pre-trajectory times the point `e` of the obstruction spaces of the data, a nonempty
+compact subset of the product of the universal curve, `M × S¹ × Δⁿ` and these spaces. It does not
+see the labels `pos`, so a class of marked thickened trajectories is sent to the pair of its labels
+`pos` and its graph (`markedThickenedModuli.graph`): isomorphic marked thickened trajectories have
+the same graph and the same labels (`MarkedThickenedTrajectory.Iso.graph_eq`,
+`MarkedThickenedTrajectory.Iso.pos_eq`). The topology on `Floer.markedThickenedModuli` is induced
+by this pair from the product of the discrete topology on the labels, a finite set, and the
+Vietoris topology on nonempty compact sets. The Gromov topology on `Floer.thickenedModuli` is the
+finest topology that makes all the maps `thickenedModuli.forgetMarks r'` continuous, the supremum
+over `r'` of the topologies that they coinduce.
+
 The construction follows that of `Floer.MarkedTrajectory`, `Floer.MarkedTrajectory.Iso`,
 `Floer.MarkedTrajectory.Iso.instSubsingleton`, `Floer.markedModuli` and `Floer.forgetMarks` in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology`, with the groupoid of
-thickened trajectories in place of that of trajectories.
+thickened trajectories in place of that of trajectories. The graphs and the topologies follow
+`Floer.markedModuli.graph`, `Floer.markedModuli.graph_mk`, `Floer.markedModuli.isInducing_graph`,
+`Floer.markedModuli.continuous_graph`, `Floer.trajectoryModuli.instTopologicalSpace`,
+`Floer.isOpen_trajectoryModuli_iff`, `Floer.continuous_trajectoryModuli_iff` and
+`Floer.continuous_forgetMarks` in the same file, with the labels `pos` added to the graph of a
+class.
 
 ## Main definitions
 
@@ -54,6 +72,12 @@ thickened trajectories in place of that of trajectories.
   for `CategoryTheory.Groupoid.IsoClasses`.
 * `SymplecticGeometry.Floer.thickenedModuli.forgetMarks`: the map from these classes to the
   thickened space that forgets the marks.
+* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.graph`: the graph of a marked thickened
+  trajectory, and `SymplecticGeometry.Floer.markedThickenedModuli.graph`, the pair of the labels
+  `pos` and the graph of a class, which induces the instance
+  `TopologicalSpace (markedThickenedModuli σ p q h 𝔰 A r')`.
+* `SymplecticGeometry.Floer.thickenedModuli.instTopologicalSpace`: the Gromov topology on the
+  thickened space.
 
 ## Main results
 
@@ -69,11 +93,23 @@ thickened trajectories in place of that of trajectories.
   `TrajectoryDomain.pointToward_cylinders_one`), and the components attached to other cylinders
   to `0` or `∞` (`TrajectoryDomain.flagPointToward_cylinders_of_attachedIndex_lt`,
   `TrajectoryDomain.flagPointToward_cylinders_of_lt_attachedIndex`).
+* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso.graph_eq` and
+  `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso.pos_eq`: isomorphic marked thickened
+  trajectories have the same graph and the same labels `pos`.
+* `SymplecticGeometry.Floer.isOpen_thickenedModuli_iff`,
+  `SymplecticGeometry.Floer.continuous_thickenedModuli_iff` and
+  `SymplecticGeometry.Floer.thickenedModuli.continuous_forgetMarks`: a set of classes of thickened
+  trajectories is open exactly when its preimage under every `forgetMarks r'` is, a map out of
+  them is continuous exactly when its composite with every `forgetMarks r'` is, and these maps
+  are continuous.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 10.2.3 and 10.3.2.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 10.2.3 and 10.3.2, and the
+  description after Definition 9.1.3, for the Gromov topology.
+* [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Definition 2.23,
+  for the analogous Gromov topology in that setting.
 -/
 
 public noncomputable section
@@ -359,6 +395,184 @@ theorem forgetMarks_mk {r' : ℕ} (x : MarkedThickenedTrajectory σ p q h 𝔰 A
   Groupoid.IsoClasses.lift_mk ..
 
 end thickenedModuli
+
+/-! ### The graph of a marked thickened trajectory -/
+
+namespace MarkedThickenedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
+  (x : MarkedThickenedTrajectory σ p q h 𝔰 A r')
+
+/-- **The graph of a marked thickened trajectory**: the graph of its marked pre-trajectory
+(`MarkedPreTrajectory.graph`) times the point `e` of the product `(α : A) → α.val.2.E` of the
+obstruction spaces of the data, a nonempty compact subset of the product of the universal curve,
+`M × S¹ × Δⁿ` and that product (`coe_graph`, `mem_graph_iff`). It does not see `pos`. -/
+def graph : TopologicalSpace.NonemptyCompacts
+    (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) :=
+  x.toMarkedPreTrajectory.graph.map (fun c ↦ (c.1, c.2, x.e)) (by fun_prop)
+
+/-- The graph of a marked thickened trajectory, as a set, is the image of the graph of its marked
+pre-trajectory under `(c, y) ↦ (c, y, e)`. -/
+theorem coe_graph :
+    (x.graph : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E))) =
+      (fun c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (c.1, c.2, x.e)) ''
+          x.toMarkedPreTrajectory.graph :=
+  TopologicalSpace.NonemptyCompacts.coe_map _ _
+
+/-- **The points of the graph.** A point `(c, y, v)` lies in the graph of a marked thickened
+trajectory exactly when `(c, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
+@[simp]
+theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
+    {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} {v : (α : A) → α.val.2.E} :
+    (c, y, v) ∈ x.graph ↔ (c, y) ∈ x.toMarkedPreTrajectory.graph ∧ v = x.e := by
+  rw [← SetLike.mem_coe, coe_graph]
+  constructor
+  · rintro ⟨⟨c', y'⟩, hc, he⟩
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨rfl, rfl, rfl⟩ := he
+    exact ⟨hc, rfl⟩
+  · rintro ⟨hc, rfl⟩
+    exact ⟨(c, y), hc, rfl⟩
+
+namespace Iso
+
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
+
+/-- **Isomorphic marked thickened trajectories have the same graph**: their marked
+pre-trajectories have the same graph (`MarkedPreTrajectory.KeepsExtraMarks.graph_eq`), and their
+vectors `e` agree (`ThickenedTrajectory.e_eq_of_hom`). -/
+theorem graph_eq (f : x ⟶ y) : x.graph = y.graph := by
+  refine TopologicalSpace.NonemptyCompacts.ext ?_
+  rw [coe_graph, coe_graph, (keepsExtraMarks f).graph_eq,
+    ThickenedTrajectory.e_eq_of_hom f.val.hom]
+
+/-- **Isomorphic marked thickened trajectories have the same labels `pos`.** An isomorphism `f`
+carries the extra mark `inr k` of each datum `α` of `x`, which is the mark `inr (pos ⟨α, k⟩)` of
+`x` (`marks_point_inr_pos`), to that of `y`
+(`ThickenedTrajectory.KeepsThickening.domainIso_segmentIncl_marking_point_inr`), which is the
+mark `inr (pos ⟨α, k⟩)` of `y`; and it carries each mark of `x` to the mark of `y` of the same
+label (`apply_marks_point`). The marks of `y` are pairwise distinct. -/
+theorem pos_eq (f : x ⟶ y) : x.pos = y.pos := by
+  funext ⟨α, k⟩
+  refine Sum.inr_injective (y.marks.point_injective ?_)
+  rw [← apply_marks_point f, x.marks_point_inr_pos,
+    (ThickenedTrajectory.Iso.keepsThickening f.val.hom).domainIso_segmentIncl_marking_point_inr,
+    y.marks_point_inr_pos]
+
+end Iso
+
+end MarkedThickenedTrajectory
+
+/-! ### The topology on the classes of marked thickened trajectories -/
+
+namespace markedThickenedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
+
+open Groupoid.IsoClasses
+
+/-- **The graph of a class** of marked thickened trajectories: the pair of the labels `pos` and
+the graph (`MarkedThickenedTrajectory.graph`) of any of its marked thickened trajectories
+(`graph_mk`), which does not depend on the choice (`MarkedThickenedTrajectory.Iso.pos_eq`,
+`MarkedThickenedTrajectory.Iso.graph_eq`). -/
+def graph : markedThickenedModuli σ p q h 𝔰 A r' →
+    ((Σ α : A, Fin α.val.2.r) → Fin r') × TopologicalSpace.NonemptyCompacts
+      (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) :=
+  lift (fun x ↦ (x.pos, x.graph)) fun _ _ f ↦
+    Prod.ext (MarkedThickenedTrajectory.Iso.pos_eq f) (MarkedThickenedTrajectory.Iso.graph_eq f)
+
+/-- The graph of the class of a marked thickened trajectory is the pair of its labels `pos` and
+its graph. -/
+@[simp]
+theorem graph_mk (x : MarkedThickenedTrajectory σ p q h 𝔰 A r') :
+    graph (mk x) = (x.pos, x.graph) :=
+  lift_mk ..
+
+/-- **The Gromov topology on marked thickened trajectories**: the topology induced by `graph` from
+the product of the topology of the labels `pos`, which is discrete since they form a finite set,
+and the Vietoris topology on the nonempty compact subsets of the product of the universal curve,
+`M × S¹ × Δⁿ` and the obstruction spaces of the data. -/
+instance : TopologicalSpace (markedThickenedModuli σ p q h 𝔰 A r') :=
+  .induced graph inferInstance
+
+/-- The topology on the classes of marked thickened trajectories is induced by `graph`. -/
+theorem isInducing_graph : Topology.IsInducing (graph : markedThickenedModuli σ p q h 𝔰 A r' → _) :=
+  ⟨rfl⟩
+
+/-- The graph of a class of marked thickened trajectories depends continuously on it. -/
+@[fun_prop]
+theorem continuous_graph : Continuous (graph : markedThickenedModuli σ p q h 𝔰 A r' → _) :=
+  isInducing_graph.continuous
+
+end markedThickenedModuli
+
+/-! ### The Gromov topology on the thickened spaces -/
+
+namespace thickenedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+
+/-- **The Gromov topology on the thickened space**: the finest topology for which forgetting the
+marks is continuous on the classes of marked thickened trajectories with `r'` extra marks, for
+every `r'`. A set is open exactly when its preimage in each of these spaces is open
+(`isOpen_thickenedModuli_iff`). The space with `r' = 0` is empty, since a marked thickened
+trajectory has at least one extra mark, so only `1 ≤ r'` counts.
+
+Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
+topology on the thickened spaces. -/
+instance instTopologicalSpace : TopologicalSpace (thickenedModuli σ p q h 𝔰 A) :=
+  ⨆ r', .coinduced (forgetMarks r') inferInstance
+
+/-- The Gromov topology on a thickened space is the supremum over `r'` of the topologies
+coinduced by forgetting the marks. -/
+theorem topologicalSpace_def :
+    (instTopologicalSpace : TopologicalSpace (thickenedModuli σ p q h 𝔰 A)) =
+      ⨆ r', .coinduced (forgetMarks r') inferInstance :=
+  (rfl)
+
+end thickenedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+
+/-- **Open sets of the Gromov topology on a thickened space.** A set of classes of thickened
+trajectories is open exactly when, for every `r'`, its preimage under forgetting the marks is open
+in the space of classes of marked thickened trajectories with `r'` extra marks. -/
+theorem isOpen_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)} :
+    IsOpen s ↔ ∀ r', IsOpen (thickenedModuli.forgetMarks r' ⁻¹' s) := by
+  rw [thickenedModuli.topologicalSpace_def, isOpen_iSup_iff]
+  exact forall_congr' fun _ ↦ isOpen_coinduced
+
+/-- **Continuous maps out of the Gromov topology on a thickened space.** A map out of a thickened
+space is continuous exactly when, for every `r'`, its composite with forgetting the marks is
+continuous on the space of classes of marked thickened trajectories with `r'` extra marks. -/
+theorem continuous_thickenedModuli_iff {Y : Type*} [TopologicalSpace Y]
+    {g : thickenedModuli σ p q h 𝔰 A → Y} :
+    Continuous g ↔ ∀ r', Continuous (g ∘ thickenedModuli.forgetMarks r') := by
+  rw [thickenedModuli.topologicalSpace_def, continuous_iSup_dom]
+  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+
+/-- Forgetting the marks is continuous for the Gromov topologies. -/
+@[fun_prop]
+theorem thickenedModuli.continuous_forgetMarks (r' : ℕ) :
+    Continuous (forgetMarks r' : markedThickenedModuli σ p q h 𝔰 A r' →
+      thickenedModuli σ p q h 𝔰 A) :=
+  continuous_thickenedModuli_iff.1 continuous_id r'
 
 end SymplecticGeometry.Floer
 
