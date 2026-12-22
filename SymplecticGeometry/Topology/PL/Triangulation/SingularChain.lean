@@ -82,10 +82,35 @@ theorem eqToHom_comp_singularChainMap_f (n : ℕ) :
     eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (s.singularChainMap R).f n =
       ModuleCat.ofHom (affineSingularChainLinearMap s.K R n) ≫
         ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n := by
-  -- `rw [← Category.assoc]` fails here: the target of `affineSingularChainMap` is
-  -- `singularChains` only after unfolding, so the composite is checked with `exact`.
-  rw [singularChainMap_f, ← eqToHom_comp_affineSingularChainMap_f]
-  exact (Category.assoc _ _ _).symm
+  -- `rw [eqToHom_comp_affineSingularChainMap_f_assoc]` fails here: the target of
+  -- `affineSingularChainMap` is `singularChains` only after unfolding, so the lemma is applied
+  -- with `exact`.
+  rw [singularChainMap_f]
+  exact eqToHom_comp_affineSingularChainMap_f_assoc ..
+
+/-- The form of `eqToHom_comp_singularChainMap_f` followed by a morphism `h`.
+
+It is stated by hand: `@[reassoc]` would leave its right side as `(_ ≫ _) ≫ h`, since the target
+of `ModuleCat.ofHom (affineSingularChainLinearMap s.K R n)` and the source of the map of singular
+chains agree only after unfolding `singularChainComplexFunctor`, so `Category.assoc` does not
+apply there. -/
+@[simp]
+theorem eqToHom_comp_singularChainMap_f_assoc (n : ℕ) {N : ModuleCat.{u} R}
+    (h : ((singularChains R).obj (TopCat.of M)).X n ⟶ N) :
+    eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (s.singularChainMap R).f n ≫ h =
+      ModuleCat.ofHom (affineSingularChainLinearMap s.K R n) ≫
+        ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n ≫ h := by
+  rw [← Category.assoc, eqToHom_comp_singularChainMap_f]
+  -- `rw [Category.assoc]` fails for the reason above; the two sides agree by `Category.assoc`
+  -- up to unfolding.
+  exact Category.assoc _ _ _
+
+-- `simp` uses the lemma above on a longer composite.
+example {n : ℕ} {N : ModuleCat.{u} R} (g : ((singularChains R).obj (TopCat.of M)).X n ⟶ N) :
+    eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (s.singularChainMap R).f n ≫ g =
+      ModuleCat.ofHom (affineSingularChainLinearMap s.K R n) ≫
+        ((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n ≫ g := by
+  simp
 
 variable {R} in
 /-- The singular chain map sends an ordered `n`-chain `y` to the image, under the map of singular

@@ -97,7 +97,9 @@ set (`SymplecticGeometry.StableMap.thickenedEmptyEquiv`). More generally, a stab
 marking, a point of the base and an isomorphism to a fibre for each datum of a set `A` whose
 divisors it meets transversally gives the `A`-thickened map
 `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`, with vanishing vectors; `toThickenedMap`
-is its case `A = ∅` (`ThickenedMap.ofStableMap_empty`).
+is its case `A = ∅` (`ThickenedMap.ofStableMap_empty`). Its automorphism group is finite
+for every `A` (`ThickenedMap.finite_aut_ofStableMap`): it is trivial when `A` is not empty
+(`subsingleton_aut`), and it is that of `toThickenedMap` when `A = ∅`.
 
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
@@ -1221,6 +1223,22 @@ theorem toThickenedMap_p (x : StableMap Jfam g n β) : x.toThickenedMap.p = x.p 
 group being finite. -/
 theorem finite_aut_toThickenedMap (x : StableMap Jfam g n β) : Finite (Aut x.toThickenedMap) :=
   ThickenedMap.finite_aut_iff_of_empty (x := x.toThickenedMap) |>.mpr x.finite_isotropy
+
+/-- The thickened map of a stable map has finite automorphism group, for every finite set `A` of
+data: the group is trivial if `A` is not empty, and is that of `x.toThickenedMap` if `A = ∅`. -/
+theorem ThickenedMap.finite_aut_ofStableMap (x : StableMap Jfam g n β)
+    (A : Finset (Datum I M g n)) (hT : ∀ α : A, IsTransverse x.curve.marking x.u α.val.divisor)
+    (m' : ∀ α : A, Marking x.curve.data (Fin n ⊕ Fin α.val.r))
+    (hm₁ : ∀ α i, (m' α).point (.inl i) = x.curve.marking.point (.inl i))
+    (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints x.u α.val.divisor)
+    (b : ∀ α : A, α.val.chart.B)
+    (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking) :
+    Finite (Aut (ThickenedMap.ofStableMap x A hT m' hm₁ hm₂ b φ)) := by
+  obtain rfl | hA := A.eq_empty_or_nonempty
+  · rw [ThickenedMap.ofStableMap_empty]
+    exact x.finite_aut_toThickenedMap
+  · have := ThickenedMap.subsingleton_aut (ThickenedMap.ofStableMap x A hT m' hm₁ hm₂ b φ) hA
+    exact Finite.of_subsingleton
 
 /-- A stable map is the stable map of its thickened map for no data. -/
 @[simp]
