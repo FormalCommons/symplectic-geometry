@@ -6,14 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import TauCeti.Geometry.Manifold.Flow.Complete
-import TauCeti.Geometry.Manifold.Flow.HittingTime
+public import TauCeti.Geometry.Manifold.Flow.HittingTime
 
 /-!
 # The unique small flow time to a slice transverse to the field
 
-Let `Φ` be the flow of a complete `C¹` vector field `v` on a boundaryless manifold `M`, let
-`π : M → W` be `C¹` at a point `z`, with values in a finite-dimensional space, and let
+Let `Φ` be the flow of a `C¹` vector field `v` on a boundaryless manifold `M`, let `π : M → W`
+be `C¹` at a point `z`, with values in a finite-dimensional space, and let
 `w = dπ_z (v z)` be the derivative of `π` along the field at `z`. If `w ≠ 0`, `π z` lies in a
 subspace `K` complementary to the line `ℝ ∙ w`, so that `π ⁻¹' K` is near `z` a hypersurface
 transverse to the field, then there are `ε > 0` and an open neighbourhood `U` of `z` such that
@@ -23,19 +22,12 @@ is continuous on `U` with `τ z = 0` (`Flow.exists_continuousOn_apply_flow_mem_o
 The slice is near `z` the zero level of `ℓ ∘ π`, where `ℓ` is the linear form with kernel `K`
 and `ℓ w = 1`. Its derivative along the field at `z` is `1`, so Tau Ceti's hitting time
 `TauCeti.flowHittingTime v (ℓ ∘ π) 0 z` of that level is, near `(0, z)`, exactly the time at
-which the orbits meet it (`TauCeti.eventually_eq_flowHittingTime_iff`). Tau Ceti gives the
-continuity of the hitting time at `z` only (`TauCeti.continuousAt_flowHittingTime`); the
-continuity on a neighbourhood follows from the uniqueness alone: a time that is locally the only
-solution of an equation that is continuous in the time and the point, and that is continuous at
-one point, is continuous near it (`ContinuousAt.exists_isOpen_continuousOn_of_eventually_iff`),
-since its cluster values are again solutions.
+which the orbits meet it (`TauCeti.eventually_eq_flowHittingTime_iff`). That time is `C¹` at `z`
+(`TauCeti.contMDiffAt_one_flowHittingTime`), hence `C¹`, and so continuous, at every point of a
+neighbourhood of `z`.
 
 ## Main results
 
-* `ContinuousAt.exists_isOpen_continuousOn_of_eventually_iff`: a time that is near `(0, z)` the
-  unique solution of `F (t, x) = c`, with `F` continuous there, and that is continuous at `z` and
-  vanishes there, is the unique small solution on an open neighbourhood of `z`, and continuous on
-  it.
 * `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`: the unique small flow time to a slice
   `π ⁻¹' K` transverse to the field, continuous in the point.
 
@@ -50,52 +42,6 @@ public section
 open Filter Set
 open scoped Manifold Topology
 
-/-- **A locally unique solution is continuous near a point of continuity.** Let `F (t, x) = c` be
-an equation with `F` continuous near `(0, z)`, whose solutions near `(0, z)` are exactly the points
-`(h x, x)`, and let `h` be continuous at `z` with `h z = 0`. Then there are `ε > 0` and an open
-neighbourhood `U` of `z` such that for each `x ∈ U` the time `h x` is the only `t` with `|t| < ε`
-and `F (t, x) = c`, and `h` is continuous on `U`. -/
-theorem ContinuousAt.exists_isOpen_continuousOn_of_eventually_iff {X Y : Type*}
-    [TopologicalSpace X] [TopologicalSpace Y] [T1Space Y] {F : ℝ × X → Y} {c : Y} {h : X → ℝ}
-    {z : X} (hh : ContinuousAt h z) (hz : h z = 0)
-    (hF : ∀ᶠ p in 𝓝 ((0 : ℝ), z), ContinuousAt F p)
-    (hFh : ∀ᶠ p in 𝓝 ((0 : ℝ), z), F p = c ↔ p.1 = h p.2) :
-    ∃ ε > 0, ∃ U : Set X, IsOpen U ∧ z ∈ U ∧ ContinuousOn h U ∧
-      ∀ x ∈ U, |h x| < ε ∧ F (h x, x) = c ∧ ∀ t, |t| < ε → F (t, x) = c → t = h x := by
-  -- A box `(-ε, ε) × U₀` on which `F` is continuous and its solutions are the graph of `h`.
-  obtain ⟨A, hA, U₀, hU₀, hAU⟩ := mem_nhds_prod_iff.1 (hF.and hFh)
-  obtain ⟨ε, hε, hεA⟩ := Metric.mem_nhds_iff.1 hA
-  obtain ⟨U₁, hU₁U₀, hU₁, hzU₁⟩ := mem_nhds_iff.1 hU₀
-  have hbox {t : ℝ} {x : X} (ht : |t| < ε) (hx : x ∈ U₁) :
-      ContinuousAt F (t, x) ∧ (F (t, x) = c ↔ t = h x) :=
-    hAU (mk_mem_prod (hεA (by rwa [Metric.mem_ball, Real.dist_eq, sub_zero])) (hU₁U₀ hx))
-  -- Near `z`, the values of `h` lie well inside `(-ε, ε)`.
-  have hsmall : ∀ᶠ x in 𝓝 z, |h x| < ε / 2 := by
-    filter_upwards [hh.eventually (Metric.ball_mem_nhds _ (half_pos hε))] with x hx
-    rwa [Real.dist_eq, hz, sub_zero] at hx
-  obtain ⟨V, hVsmall, hV, hzV⟩ := mem_nhds_iff.1 hsmall
-  have hε2 : ε / 2 < ε := half_lt_self hε
-  have hmem {x : X} (hx : x ∈ U₁ ∩ V) : |h x| < ε ∧ F (h x, x) = c :=
-    ⟨(hVsmall hx.2).trans hε2, (hbox ((hVsmall hx.2).trans hε2) hx.1).2.2 rfl⟩
-  refine ⟨ε, hε, U₁ ∩ V, hU₁.inter hV, ⟨hzU₁, hzV⟩, fun x₀ hx₀ ↦ ?_, fun x hx ↦
-    ⟨(hmem hx).1, (hmem hx).2, fun t ht htc ↦ (hbox ht hx.1).2.1 htc⟩⟩
-  -- Every cluster value `s` of `h` at `x₀` solves the equation at `x₀`, so it is `h x₀`.
-  refine ContinuousAt.continuousWithinAt ?_
-  refine (isCompact_closedBall (0 : ℝ) (ε / 2)).tendsto_nhds_of_unique_mapClusterPt
-    ?_ fun s hs hcl ↦ ?_
-  · filter_upwards [hV.mem_nhds hx₀.2] with x hx
-    rw [Metric.mem_closedBall, Real.dist_eq, sub_zero]
-    exact (hVsmall hx).le
-  have hsε : |s| < ε := by
-    rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at hs
-    exact hs.trans_lt hε2
-  refine (hbox hsε hx₀.1).2.1 (by_contra fun hne ↦ ?_)
-  obtain ⟨A', hA', B', hB', hAB'⟩ :=
-    mem_nhds_prod_iff.1 ((hbox hsε hx₀.1).1.eventually_ne hne)
-  obtain ⟨x, hxA, hxB, hxU⟩ := ((hcl.frequently hA').and_eventually
-    (inter_mem hB' ((hU₁.inter hV).mem_nhds hx₀))).exists
-  exact hAB' (mk_mem_prod hxA hxB) (hmem hxU).2
-
 namespace Flow
 
 open TauCeti
@@ -106,14 +52,14 @@ variable {E H M W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteS
   [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
 
 /-- **The unique small flow time to a slice transverse to the field.** Let `Φ` be the flow of a
-complete `C¹` vector field `v` on a boundaryless manifold, and let `π : M → W`, into a
-finite-dimensional space, be `C¹` at `z`, with nonzero derivative `w = dπ_z (v z)` along the field.
-If `π z` lies in a subspace `K` complementary to the line `ℝ ∙ w`, then there are `ε > 0`, an open
-neighbourhood `U` of `z` and a function `τ`, continuous on `U` and vanishing at `z`, such that for
-each `x ∈ U` the time `τ x` is the only `t` with `|t| < ε` and `π (Φ t x) ∈ K`. -/
+`C¹` vector field `v` on a boundaryless manifold, and let `π : M → W`, into a finite-dimensional
+space, be `C¹` at `z`, with nonzero derivative `w = dπ_z (v z)` along the field. If `π z` lies in
+a subspace `K` complementary to the line `ℝ ∙ w`, then there are `ε > 0`, an open neighbourhood
+`U` of `z` and a function `τ`, continuous on `U` and vanishing at `z`, such that for each `x ∈ U`
+the time `τ x` is the only `t` with `|t| < ε` and `π (Φ t x) ∈ K`. -/
 theorem exists_continuousOn_apply_flow_mem_of_isCompl {v : (x : M) → TangentSpace I x}
     {Φ : Flow ℝ M} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
-    (hcomplete : IsCompleteVectorField v) (hΦ : flowOf v = ⇑Φ) {π : M → W} {z : M}
+    (hΦ : flowOf v = ⇑Φ) {π : M → W} {z : M}
     (hπ : ContMDiffAt I 𝓘(ℝ, W) 1 π z) {K : Submodule ℝ W} (hzK : π z ∈ K)
     (hw : mvfderiv I π z (v z) ≠ 0) (hK : IsCompl (ℝ ∙ mvfderiv I π z (v z)) K) :
     ∃ ε > 0, ∃ U : Set M, IsOpen U ∧ z ∈ U ∧ ∃ τ : M → ℝ, τ z = 0 ∧ ContinuousOn τ U ∧
@@ -136,36 +82,35 @@ theorem exists_continuousOn_apply_flow_mem_of_isCompl {v : (x : M) → TangentSp
     rw [flowOf_zero]
     exact ℓ.contMDiff.contMDiffAt.comp z hπ
   have hgv : mvfderiv I (ℓ ∘ π) (flowOf v 0 z) (v (flowOf v 0 z)) ≠ 0 := by
-    rw [flowOf_zero, mvfderiv_comp_apply z ℓ.mdifferentiableAt
-      (hπ.mdifferentiableAt one_ne_zero)]
-    rw [mvfderiv_eq_fderiv, ℓ.fderiv]
-    -- `mvfderiv` is `mfderiv` followed by the identification of the tangent space of `W` with `W`.
-    simp only [w, mvfderiv, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hℓw
-    simp [hℓw]
-  have hT := hcomplete.mem_flowDomain 0 z
+    rw [flowOf_zero, ℓ.mvfderiv_comp_apply (hπ.mdifferentiableAt one_ne_zero), hℓw]
+    exact one_ne_zero
+  have hT := mem_flowDomain_zero (hv z)
   have hℓz : (ℓ ∘ π) (flowOf v 0 z) = 0 := by
     rw [flowOf_zero, Function.comp_apply, hℓK]
     exact hzK
-  -- Near `(0, z)`, the solutions of `ℓ (π (Φ t x)) = 0` are the hitting times of the level.
-  have hFh : ∀ᶠ p in 𝓝 ((0 : ℝ), z),
-      ℓ (π (Φ p.1 p.2)) = 0 ↔ p.1 = flowHittingTime v (ℓ ∘ π) 0 z p.2 := by
+  set τ := flowHittingTime v (ℓ ∘ π) 0 z
+  -- Near `(0, z)`, the solutions of `ℓ (π (Φ t x)) = 0` are the hitting times of the level,
+  -- so on a box `(-ε, ε) × U₀`.
+  have hFh : ∀ᶠ p in 𝓝 ((0 : ℝ), z), ℓ (π (Φ p.1 p.2)) = 0 ↔ p.1 = τ p.2 := by
     filter_upwards [eventually_eq_flowHittingTime_iff hv hT hg hgv] with p hp
     rwa [hℓz, Function.comp_apply, hΦ] at hp
-  -- `π` is continuous near `z`, so `(t, x) ↦ ℓ (π (Φ t x))` is continuous near `(0, z)`.
-  have hcΦ : Continuous fun p : ℝ × M ↦ Φ p.1 p.2 := Φ.continuous continuous_fst continuous_snd
-  have hF : ∀ᶠ p in 𝓝 ((0 : ℝ), z), ContinuousAt (fun p : ℝ × M ↦ ℓ (π (Φ p.1 p.2))) p := by
-    have hπz := (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hπ
-    rw [← Φ.map_zero_apply z] at hπz
-    filter_upwards [hcΦ.continuousAt.eventually hπz] with p hp
-    exact ℓ.continuous.continuousAt.comp
-      (hp.continuousAt.comp (f := fun p : ℝ × M ↦ Φ p.1 p.2) hcΦ.continuousAt)
-  obtain ⟨ε, hε, U, hU, hzU, hcont, hunique⟩ :=
-    continuousAt_flowHittingTime.exists_isOpen_continuousOn_of_eventually_iff
-      (flowHittingTime_self v (ℓ ∘ π) 0 z) hF hFh
-  refine ⟨ε, hε, U, hU, hzU, flowHittingTime v (ℓ ∘ π) 0 z, flowHittingTime_self v _ 0 z, hcont,
-    fun x hx ↦ ?_⟩
-  obtain ⟨hlt, hmem, huniq⟩ := hunique x hx
-  exact ⟨hlt, (hℓK _).1 hmem, fun t ht htK ↦ huniq t ht ((hℓK _).2 htK)⟩
+  obtain ⟨A, hA, U₀, hU₀, hAU⟩ := mem_nhds_prod_iff.1 hFh
+  obtain ⟨ε, hε, hεA⟩ := Metric.mem_nhds_iff.1 hA
+  -- Near `z`, the hitting time takes values in `(-ε, ε)`, and it is `C¹`.
+  have hsmall : ∀ᶠ x in 𝓝 z, |τ x| < ε := by
+    filter_upwards [(continuousAt_flowHittingTime (I := I)).eventually
+      (Metric.ball_mem_nhds _ hε)] with x hx
+    rwa [Real.dist_eq, flowHittingTime_self, sub_zero] at hx
+  have hC1 := (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1
+    (contMDiffAt_one_flowHittingTime (I := I) (v := v) (g := ℓ ∘ π) (T := 0) (p := z))
+  obtain ⟨U, hUsub, hU, hzU⟩ := mem_nhds_iff.1 (inter_mem (inter_mem hU₀ hsmall) hC1)
+  have hbox {t : ℝ} {x : M} (ht : |t| < ε) (hx : x ∈ U) : ℓ (π (Φ t x)) = 0 ↔ t = τ x :=
+    hAU (mk_mem_prod (hεA (by rwa [Metric.mem_ball, Real.dist_eq, sub_zero]))
+      (hUsub hx).1.1)
+  refine ⟨ε, hε, U, hU, hzU, τ, flowHittingTime_self v _ 0 z,
+    fun x hx ↦ (hUsub hx).2.continuousAt.continuousWithinAt, fun x hx ↦ ?_⟩
+  have hτx : |τ x| < ε := (hUsub hx).1.2
+  exact ⟨hτx, (hℓK _).1 ((hbox hτx hx).2 rfl), fun t ht htK ↦ (hbox ht hx).1 ((hℓK _).2 htK)⟩
 
 end Flow
 
