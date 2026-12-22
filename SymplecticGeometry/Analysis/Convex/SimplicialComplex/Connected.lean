@@ -120,11 +120,10 @@ theorem IsSubdivision.reflTransGen_facetAdj (h : L.IsSubdivision K)
   -- A segment between the open simplices of `t₁` and `t₂` that misses the affine spans of the
   -- faces of `L` inside `σ` with fewer than `k` vertices.
   set S := {s ∈ L.faces | s.card < k ∧ convexHull ℝ (s : Set E) ⊆ convexHull ℝ (σ : Set E)}
-  let ι := ↥S
-  have : Countable ι := (hfin.subset fun s (hs : s ∈ S) =>
+  have : Countable S := (hfin.subset fun s (hs : s ∈ S) =>
     mem_restrictConvexHull_faces.2 ⟨hs.1, hs.2.2⟩).countable.to_subtype
   have : FiniteDimensional ℝ P.direction := finite_direction_affineSpan_of_finite ℝ σ.finite_toSet
-  have : ∀ s : ι, FiniteDimensional ℝ (affineSpan ℝ (s.val : Set E)).direction := fun s =>
+  have : ∀ s : S, FiniteDimensional ℝ (affineSpan ℝ (s.val : Set E)).direction := fun s =>
     finite_direction_affineSpan_of_finite ℝ s.val.finite_toSet
   have hPk : Module.finrank ℝ P.direction + 1 = k + 1 :=
     (finrank_direction_affineSpan_add_one hσ).trans hσk
@@ -132,7 +131,7 @@ theorem IsSubdivision.reflTransGen_facetAdj (h : L.IsSubdivision K)
     (hsub t₁ ht₁T) (hsub t₂ ht₂T) (hopen t₁ ht₁T) (hopen t₂ ht₂T)
     ⟨_, L.centroid_mem_intrinsicInterior_convexHull ht₁⟩
     ⟨_, L.centroid_mem_intrinsicInterior_convexHull ht₂⟩
-    (fun s : ι => affineSpan ℝ (s.val : Set E)) fun s _ => by
+    (fun s : S => affineSpan ℝ (s.val : Set E)) fun s _ => by
       have := finrank_direction_affineSpan_add_one s.property.1
       have := s.property.2.1
       omega
