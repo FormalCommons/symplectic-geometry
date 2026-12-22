@@ -7,13 +7,12 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # The box estimates for derivatives
@@ -34,11 +33,12 @@ another such linear map. This is the step of the λ-lemma that follows the tange
 * `SymplecticGeometry.BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt`: under the
   conditions `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, the derivative keeps the cone
   `‖v.1‖ ≤ S ‖v.2‖` and multiplies the norm of the unstable part of its vectors by at least `m`.
-* `SymplecticGeometry.exists_nnnorm_le_and_map_range_prod_eq`: a linear map of `Eₛ × Eᵤ`, with `Eᵤ`
-  finite-dimensional, that keeps that cone and is injective on the unstable parts of its vectors
-  maps the graph of a linear map of norm at most `S` onto the graph of another.
-* `SymplecticGeometry.BoxEstimates.exists_nnnorm_le_and_map_range_prod_eq_of_hasFDerivAt`: the
-  derivative of `F` at a point of the open box does so, when moreover `0 < m`.
+* `SymplecticGeometry.BoxEstimates.exists_nnnorm_le_and_map_range_prod_eq_of_hasFDerivAt`: when
+  `Eᵤ` is finite-dimensional and `0 < m`, the derivative of `F` at a point of the open box maps the
+  graph of a linear map of norm at most `S` onto the graph of another. It applies
+  `ContinuousLinearMap.exists_nnnorm_le_and_map_range_prod_eq`, which gives this for every linear
+  map of `Eₛ × Eᵤ` that keeps that cone and sends no vector `v` of it with `v.2 ≠ 0` to one with
+  `(D v).2 = 0`.
 
 ## Implementation notes
 
@@ -121,43 +121,6 @@ theorem BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt (hF : BoxEst
   have h := hF.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v
   mul_norm_snd_le_and_norm_fst_le hmS hS h.1 h.2 hv
 
-/-- Let `Eᵤ` be finite-dimensional, and let `D` be a linear map of `Eₛ × Eᵤ` that maps the cone
-`‖v.1‖ ≤ S ‖v.2‖` into itself and sends no vector of that cone with `v.2 ≠ 0` to one with
-`(D v).2 = 0`. Then `D` maps the graph `{(τ u, u)}` of a linear map `τ : Eᵤ →L[ℝ] Eₛ` with
-`‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ S`. -/
-theorem exists_nnnorm_le_and_map_range_prod_eq [FiniteDimensional ℝ Eᵤ] {S : ℝ≥0}
-    (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)
-    (hD₁ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → ‖(D v).1‖ ≤ S * ‖(D v).2‖)
-    (hD₂ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → (D v).2 = 0 → v.2 = 0)
-    {τ : Eᵤ →L[ℝ] Eₛ} (hτ : ‖τ‖₊ ≤ S) :
-    ∃ τ' : Eᵤ →L[ℝ] Eₛ, ‖τ'‖₊ ≤ S ∧
-      Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
-        (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
-          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
-  set L := D ∘L τ.prod (.id ℝ Eᵤ)
-  have hcone (u : Eᵤ) : ‖(τ.prod (.id ℝ Eᵤ) u).1‖ ≤ S * ‖(τ.prod (.id ℝ Eᵤ) u).2‖ := by
-    simpa using τ.le_of_opNorm_le (by exact_mod_cast hτ) u
-  -- The unstable part `A` of `L` is injective, hence a linear equivalence `e` of `Eᵤ`.
-  set A := ContinuousLinearMap.snd ℝ Eₛ Eᵤ ∘L L
-  have hA : Function.Injective A := (injective_iff_map_eq_zero A).2 fun u hu ↦ by
-    simpa [A, L] using hD₂ _ (hcone u) (by simpa [A, L] using hu)
-  set e : Eᵤ ≃L[ℝ] Eᵤ := (LinearEquiv.ofInjectiveEndo (A : Eᵤ →ₗ[ℝ] Eᵤ) hA).toContinuousLinearEquiv
-  have he (u : Eᵤ) : e u = (L u).2 := by simp [e, A]
-  set τ' := (ContinuousLinearMap.fst ℝ Eₛ Eᵤ ∘L L) ∘L (e.symm : Eᵤ →L[ℝ] Eᵤ)
-  refine ⟨τ', ?_, ?_⟩
-  · rw [← NNReal.coe_le_coe, coe_nnNorm]
-    refine τ'.opNorm_le_bound S.coe_nonneg fun w ↦ ?_
-    calc ‖τ' w‖ = ‖(L (e.symm w)).1‖ := by simp [τ']
-      _ ≤ S * ‖(L (e.symm w)).2‖ := hD₁ _ (hcone (e.symm w))
-      _ = S * ‖w‖ := by rw [← he, e.apply_symm_apply]
-  · have hL : (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
-        (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (e : Eᵤ →ₗ[ℝ] Eᵤ) := by
-      ext u
-      · simp [τ', L]
-      · simp [he, L]
-    rw [← LinearMap.range_comp, hL,
-      LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range e.toLinearEquiv)]
-
 /-- **The derivative keeps graphs of slope at most `S`.** Let `Eᵤ` be finite-dimensional, let `F`
 satisfy the box estimates with `0 < m`, `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `D`
 be its derivative at a point of the open box. Then `D` maps the graph `{(τ u, u)}` of a linear map
@@ -171,7 +134,7 @@ theorem BoxEstimates.exists_nnnorm_le_and_map_range_prod_eq_of_hasFDerivAt [Fini
       Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
         (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
           LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
-  refine exists_nnnorm_le_and_map_range_prod_eq D
+  refine D.exists_nnnorm_le_and_map_range_prod_eq
     (fun v hv ↦ (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).2)
     (fun v hv h0 ↦ ?_) hτ
   have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).1
