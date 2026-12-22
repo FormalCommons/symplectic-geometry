@@ -980,7 +980,7 @@ instance : SMul ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
     (fun x hx ↦ (ObjectProperty.IsoClasses.mk (γ • x)
       ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) : thickened Jfam g n β A))
     fun _ _ _ _ e ↦
-      ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ ((ThickenedMap.smulFunctor γ).map e)
+      ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ ((ThickenedMap.smulFunctor γ).map e)
 
 @[simp]
 theorem thickened.smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
@@ -995,11 +995,11 @@ instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
   one_smul c := by
     induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
     rw [thickened.smul_mk]
-    exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.oneSmulHom x)
+    exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.oneSmulHom x)
   mul_smul γ δ c := by
     induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
     rw [thickened.smul_mk, thickened.smul_mk, thickened.smul_mk]
-    exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.mulSmulHom γ δ x)
+    exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.mulSmulHom γ δ x)
 
 /-- **The Kuranishi map is equivariant**: the Kuranishi map of a datum `α` of `A` intertwines the
 action of a family `γ` on the thickened space with the representation of `γ α` on the obstruction
