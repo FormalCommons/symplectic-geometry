@@ -245,7 +245,7 @@ theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
   · exact c.pullback_eq_zero_of_mem η φ u hφz
   ext v
   exact (pullback_apply ..).trans (LinearMap.congr_fun
-    (hz (c.normalizationLift b (φ z), u z) (c.normalizationLift_spec b hφz).1) _)
+    (hz (c.normalizationLift b (φ z), u z) (c.incl_normalizationLift b hφz)) _)
 
 variable {c} in
 /-- **The pullback vanishes where the form vanishes nearby.** If `η` vanishes near a set `S` of

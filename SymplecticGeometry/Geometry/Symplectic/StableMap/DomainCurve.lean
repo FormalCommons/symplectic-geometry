@@ -798,17 +798,31 @@ theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
               (c.normalizationLift b) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) :=
   (c.exists_normalizationLift b).choose_spec z hz
 
+/-- Off the flag points, the lift of the normalization, followed by the inclusion of the smooth
+locus, is the quotient map onto the glued curve followed by `c.fibreHomeomorph b`. -/
+theorem incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    c.family.incl (c.normalizationLift b z) = c.fibreHomeomorph b (Quotient.mk _ z) :=
+  (c.normalizationLift_spec b hz).1
+
+/-- **The lift of the normalization is real differentiable off the flag points.** -/
+theorem mdifferentiableAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+      (c.normalizationLift b) z :=
+  (c.normalizationLift_spec b hz).2.1
+
 /-- **The lift of the normalization is continuous off the flag points**, since it is
 differentiable there. -/
 theorem continuousOn_normalizationLift (b : c.B) :
     ContinuousOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ :=
-  fun _ hz ↦ (c.normalizationLift_spec b hz).2.1.continuousAt.continuousWithinAt
+  fun _ hz ↦ (c.mdifferentiableAt_normalizationLift b hz).continuousAt.continuousWithinAt
 
 /-- Off the flag points, the lift of the normalization lands in the fibre over `b`. -/
 theorem proj_incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     c.family.proj (c.family.incl (c.normalizationLift b z)) = b := by
-  rw [(c.normalizationLift_spec b hz).1, NodalCurveFamily.proj_coe_fibre]
+  rw [c.incl_normalizationLift b hz, NodalCurveFamily.proj_coe_fibre]
 
 /-- **The differential of the lift of the normalization is vertical** off the flag points: the
 lift stays in one fibre near such a point, so its differential takes values in the tangent
@@ -823,7 +837,7 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibr
       fun _ hz' ↦ c.proj_incl_normalizationLift b hz'
   have hcomp := mfderiv_comp z
     (c.family.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
-    (c.normalizationLift_spec b hz).2.1
+    (c.mdifferentiableAt_normalizationLift b hz)
   rw [hev.mfderiv_eq, mfderiv_const] at hcomp
   rw [NodalCurveFamily.mem_verticalSpace_iff]
   exact (congrArg (fun L ↦ L v) hcomp).symm
@@ -875,7 +889,7 @@ theorem coe_verticalDeriv_mfderiv_apply (b : c.B) {E H M : Type*} [NormedAddComm
       mfderiv I (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
         (c.normalizationLift b ∘ f) z v := by
   rw [c.coe_verticalDeriv_apply b hz]
-  exact (mfderiv_comp_apply z (c.normalizationLift_spec b hz).2.1 hf v).symm
+  exact (mfderiv_comp_apply z (c.mdifferentiableAt_normalizationLift b hz) hf v).symm
 
 /-- At the flag points, the vertical differential is zero. -/
 theorem verticalDeriv_of_mem (b : c.B) {z : Σ i, (c.fibre b).X i}
@@ -893,7 +907,7 @@ theorem normalizationLift_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
   have hz' : (c.fibreIso γ b).toIso z ∉ flagPointSet (c.fibre (γ • b)).data :=
     (Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz
   apply c.family.isOpenEmbedding_incl.injective
-  rw [(c.normalizationLift_spec (γ • b) hz').1, hf, (c.normalizationLift_spec b hz).1,
+  rw [c.incl_normalizationLift (γ • b) hz', hf, c.incl_normalizationLift b hz,
     c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk]
 
 /-- **The vertical differential of the lift of the normalization commutes with the action of the
@@ -923,9 +937,10 @@ theorem coe_verticalDeriv_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
       ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz)
       fun _ hz'' ↦ c.normalizationLift_fibreIso γ b hf hz''
   have h := hev.mfderiv_eq (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-  rw [mfderiv_comp z (c.normalizationLift_spec (γ • b) hz').2.1 (ψ.mdifferentiableAt_real z),
+  rw [mfderiv_comp z (c.mdifferentiableAt_normalizationLift (γ • b) hz')
+      (ψ.mdifferentiableAt_real z),
     mfderiv_comp z ((c.contMDiff_of_incl_eq_smul γ hf).mdifferentiableAt (by simp))
-      (c.normalizationLift_spec b hz).2.1] at h
+      (c.mdifferentiableAt_normalizationLift b hz)] at h
   rw [c.coe_verticalDeriv_apply _ hz', c.coe_verticalDeriv_apply _ hz]
   exact congrArg (fun L ↦ L v) h
 
