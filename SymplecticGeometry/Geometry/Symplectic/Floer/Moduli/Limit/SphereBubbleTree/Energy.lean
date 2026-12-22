@@ -137,13 +137,12 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
           (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧ ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
   -- Data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU hφ he
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  obtain ⟨S, c₀, B, -, hS, hF⟩ :=
+    σ.exists_pos_subset_ball_isUniformFloerData_J_comp_closedBall hU hCU hφ he Z
   -- The thresholds of the sum over a tree and of the neck at the root.
   obtain ⟨δa, hδa, hsum⟩ :=
     σ.isNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S)
-      (hF.mono hCU (subset_univ _))
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint (b := φ ∘ p) he
       he_inj hw hhol hc hV hvint hm
