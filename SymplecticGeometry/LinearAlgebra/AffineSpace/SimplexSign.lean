@@ -18,10 +18,11 @@ import SymplecticGeometry.Analysis.Convex.Side
 Let `p q : ι → P` be affinely independent families of points of an affine space over a linearly
 ordered field, indexed by the same finite type, with the same affine span `S`. Then `p` is an
 affine basis of `S` (`AffineIndependent.affineBasisOf`), and the matrix of barycentric coordinates
-of the points `q i` with respect to it (`AffineBasis.toMatrix`) is invertible; up to sign, its
-determinant is that of the change of basis between the frames `q i -ᵥ q i₀` and `p i -ᵥ p i₀` of
-the direction of `S`, by the usual reduction of a matrix of barycentric coordinates. The sign of its
-determinant, `SymplecticGeometry.simplexSign k p q : ℤˣ`, is `1` when the ordered simplices `p`
+of the points `q i` with respect to it (`AffineBasis.toMatrix`) is invertible. By the usual
+row reduction of a matrix of barycentric coordinates, which this file does not formalize, its
+determinant has the sign of the change of basis from the frame `p i -ᵥ p i₀` of the direction of
+`S` to the frame `q i -ᵥ q i₀`. The sign of the barycentric determinant,
+`SymplecticGeometry.simplexSign k p q : ℤˣ`, is `1` when the ordered simplices `p`
 and `q` have the same orientation, and `-1` otherwise.
 
 ## Main results
@@ -48,7 +49,7 @@ These are the facts behind the orientation induced on a subdivision in the proof
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016]
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
 -/
 
 public section
