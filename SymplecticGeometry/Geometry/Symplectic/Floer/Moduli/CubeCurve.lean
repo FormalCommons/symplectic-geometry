@@ -495,7 +495,7 @@ theorem cubeCurve_eq_image {x : Fin (n - 1) → ℝ} (hx : ∀ j, x j ∈ Icc 0 
     cubeCurve x = cubeCurvePoint x '' Icc 0 (n : ℝ) := by
   refine Subset.antisymm (fun y hy ↦ ⟨∑ i, y i, ?_, cubeCurvePoint_sum (fun j ↦ (hx j).1) hy⟩) ?_
   · -- The coordinates of a point of the simplex lie in `[0, 1]`.
-    have hb := (mem_orderPolytope.1 (cubeCurve_subset_orderPolytope x hy)).1
+    have hb := apply_mem_Icc_of_mem_orderPolytope (cubeCurve_subset_orderPolytope x hy)
     refine ⟨Finset.sum_nonneg fun i _ ↦ (hb i).1, ?_⟩
     simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ (hb i).2
   · rintro _ ⟨c, hc, rfl⟩
