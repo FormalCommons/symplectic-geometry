@@ -505,8 +505,8 @@ the disc `x̄` that the cap sweeps from its centre to `x`
 (`SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`).
 
 The action functional of Floer theory is the case `σ = ω` of a closed `ω`, with
-`hσ := (SmoothForm.isSmoothForm ω).of_le …`; for another closed form `σ` the function obeys
-the same recapping law but takes other values.
+`hσ := SmoothForm.isSmoothForm_of_leInfty ω 1`; for another closed form `σ` the function
+obeys the same recapping law but takes other values.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action of
 the capped orbits. -/
@@ -561,8 +561,9 @@ theorem action_congr_heq {H' : ℝ → M → ℝ}
 
 /-- **The action of a smooth cap.** On the disc class of a smooth based cap `u` of the orbit `x`,
 the action is `∫₀¹ H_t(x(t)) dt - ∫ x̄^* σ`, for the disc `x̄ = u ∘ (1 - s, t)` swept by `u` from
-its centre to `x`. For `σ = ω`, with `ω` closed and `hσ := (SmoothForm.isSmoothForm ω).of_le …`,
-this is the action functional `∫₀¹ H_t(x(t)) dt - ∫ x̄^* ω` of Floer theory. -/
+its centre to `x`. For `σ = ω`, with `ω` closed and
+`hσ := SmoothForm.isSmoothForm_of_leInfty ω 1`, this is the action functional
+`∫₀¹ H_t(x(t)) dt - ∫ x̄^* ω` of Floer theory. -/
 theorem action_mk_disc
     {x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1}
     {u : ℝ × ℝ → M} (hu : IsSmoothBasedCap I (orbitLoop x) u) :
