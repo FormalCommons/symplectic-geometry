@@ -38,7 +38,7 @@ quotient of analytic functions of `y` with a nonvanishing denominator.
 * `TreeCurve.eventually_coe_crossRatioChartInv`: near that value,
   the cross ratios of the inverse of the cross-ratio chart are the plumbing cross ratios at the
   parameters `plumbParams (G.symm y)`.
-* `TreeCurve.exists_contDiffOn_crossRatio`: a restriction of the
+* `TreeCurve.exists_openPartialHomeomorph_contDiffOn_crossRatio`: a restriction of the
   cross-ratio chart at `C` to an open neighbourhood of the class of `C`, as a local
   homeomorphism, whose inverse has every cross ratio analytic where it is finite.
 
@@ -56,7 +56,7 @@ namespace StableCurve
 
 namespace TreeCurve
 
-open Set Filter Topology OnePoint MvPolynomial
+open Set Filter Topology OnePoint
 open scoped ContDiff
 
 variable {L : Type*} [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
@@ -95,16 +95,6 @@ theorem eventually_coe_crossRatioChartInv :
   rw [crossRatioChartInv_def]
   exact hy
 
-/-- Near a point where the inverse of the chart of the plumbing is analytic, a polynomial in the
-plumbing parameters, evaluated at the parameters `plumbParams (G.symm y)`, is analytic in `y`. -/
-private theorem contDiffAt_eval_plumbParams_symm (p : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ)
-    {y : Fin (Fintype.card L - 3) → ℂ}
-    (hy : ContDiffAt ℂ ω (C.plumbChartOpenPartialHomeomorph hC).symm y) :
-    ContDiffAt ℂ ω (fun y ↦ eval (Sum.elim
-      ((C.chartLabels hC).plumbParams ((C.plumbChartOpenPartialHomeomorph hC).symm y)).1
-      ((C.chartLabels hC).plumbParams ((C.plumbChartOpenPartialHomeomorph hC).symm y)).2) p) y :=
-  (C.analyticAt_eval_plumbParams hC p _).contDiffAt.comp y hy
-
 /-- At a point `y` near which the inverse of the chart of the plumbing is analytic and the cross
 ratios of `crossRatioChartInv C hC` are the plumbing cross ratios, each cross ratio that is finite
 at `y` is analytic at `y`, read in `ℂ`. -/
@@ -118,29 +108,19 @@ private theorem contDiffAt_affineChart_crossRatioChartInv {y : Fin (Fintype.card
     (hq : (C.crossRatioChartInv hC y : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ (∞ : OnePoint ℂ)) :
     ContDiffAt ℂ ω
       (fun y ↦ affineChart ((C.crossRatioChartInv hC y : (Fin 4 ↪ L) → OnePoint ℂ) q)) y := by
-  set G := C.plumbChartOpenPartialHomeomorph hC
-  set P := (C.chartLabels hC).plumbParams
-  set N := fun y ↦ eval (Sum.elim (P (G.symm y)).1 (P (G.symm y)).2) (C.plumbNum q)
-  set D := fun y ↦ eval (Sum.elim (P (G.symm y)).1 (P (G.symm y)).2) (C.plumbDen q)
-  have hN : ContDiffAt ℂ ω N y := C.contDiffAt_eval_plumbParams_symm hC _ hG
-  have hD : ContDiffAt ℂ ω D y := C.contDiffAt_eval_plumbParams_symm hC _ hG
-  -- The denominator does not vanish at `y`, since the cross ratio is finite there.
-  have hD0 : D y ≠ 0 := fun h ↦ hq <| by
-    rw [congrFun hy.self_of_nhds q, plumbCrossRatios_def]
-    simp only [D] at h
-    rw [h, coe_projDiv_coe_zero]
-  refine (hN.div hD hD0).congr_of_eventuallyEq ?_
-  filter_upwards [hy, hD.continuousAt.eventually_ne hD0] with y' hy' hD'
-  rw [congrFun hy' q, plumbCrossRatios_def, coe_projDiv_coe _ hD', affineChart_coe, Pi.div_apply]
+  rw [congrFun hy.self_of_nhds q] at hq
+  refine ((C.analyticAt_affineChart_plumbCrossRatios_plumbParams hC q hq).contDiffAt.comp y
+    hG).congr_of_eventuallyEq ?_
+  filter_upwards [hy] with y' hy'
+  rw [Function.comp_apply, congrFun hy' q]
 
-variable (C) in
 /-- **The cross-ratio chart has a smooth inverse in every cross ratio.** The cross-ratio chart
 `C.crossRatioChart hC` at a stable tree `C` restricts to a local homeomorphism `e` whose source is
 an open neighbourhood of the class `C.toModuli hC`, inside the set where the cross ratios that
 the chart reads are finite, and whose inverse is `crossRatioChartInv C hC`, such that for every
 quadruple `q` of labels the cross ratio at `q` of the inverse, read in `ℂ` by the affine chart, is
 analytic on the set of points of the target of `e` where it is finite. -/
-theorem exists_contDiffOn_crossRatio :
+theorem exists_openPartialHomeomorph_contDiffOn_crossRatio :
     ∃ e : OpenPartialHomeomorph (Moduli L) (Fin (Fintype.card L - 3) → ℂ),
       C.toModuli hC ∈ e.source ∧ e.source ⊆ C.crossRatioChartSource hC ∧
         ⇑e = C.crossRatioChart hC ∧ ⇑e.symm = C.crossRatioChartInv hC ∧
