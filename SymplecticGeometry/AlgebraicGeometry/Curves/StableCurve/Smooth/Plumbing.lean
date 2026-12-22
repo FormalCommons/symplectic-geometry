@@ -11,7 +11,9 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Combinatorics.Quiver.Path.Weight
@@ -75,6 +77,19 @@ invertible matrices inverse on reversed branches, to which Tau Ceti's
 two components differ by the transition matrix between them, up to a nonzero scalar
 (`TreeCurve.exists_markVector_eq_smul_mulVec`).
 
+At gluing parameters `0` the plumbing matrix of a branch has rank one: it sends `![y, 1]` to
+`(y - b) • ![a, 1]` (`TreeCurve.plumbingMatrix_zero_mulVec`). When the positions are distinct on
+each component, induction along the path in the tree from `v` to the component of a mark, as in
+`TreeCurve.tendsto_plumbingCoord` of `Smoothing.lean`, shows that the vector of the mark on `v` is
+then a nonzero multiple of `![x q, 1]`, for the special point `q` of `v` at the projection
+`C.pointToward v i` of the mark (`TreeCurve.exists_markVector_zero_eq_smul`): each step goes
+through the first branch `e` of the path (`TreeCurve.transitionMatrix_eq_mul_of_crosses`), and
+`y - b` is nonzero since the projection onto the target of `e` is not the flag point of the
+reverse of `e`. So at `(s, t) = (0, 0)` the vector spans the line of
+`stratumChart C v • C.pointToward v i` (`TreeCurve.mk_markVector_stratumCoord_zero`), and, its
+entries being polynomial, it stays nonzero near `(0, 0)`
+(`TreeCurve.eventually_markVector_ne_zero`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPoints`: the tree of spheres with the
@@ -105,6 +120,9 @@ two components differ by the transition matrix between them, up to a nonzero sca
   `SymplecticGeometry.StableCurve.TreeCurve.exists_markVector_eq_smul_mulVec`: for nonzero gluing
   parameters, the transition matrices compose, and the vectors of a mark on two components
   correspond, up to nonzero scalars.
+* `SymplecticGeometry.StableCurve.TreeCurve.mk_markVector_stratumCoord_zero`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eventually_markVector_ne_zero`: at `(s, t) = (0, 0)`
+  the vector of a mark spans the line of its projection, and near `(0, 0)` it does not vanish.
 
 ## References
 
@@ -358,6 +376,12 @@ theorem zero_mem_stratumParams : 0 ∈ C.stratumParams := fun p q h₁ h₂ ↦ 
     (fun z : ℂ ↦ (C.stratumChart (C.marking.specialPoint p).1)⁻¹ • (z : OnePoint ℂ)) h₂
   simpa only [coe_stratumCoord, h₁, inv_smul_smul] using h
 
+/-- Two special points of one component at the same position `stratumCoord` are equal. -/
+theorem eq_of_stratumCoord_eq {p q : C.Flag × Bool ⊕ L}
+    (h₁ : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
+    (h₂ : C.stratumCoord p = C.stratumCoord q) : p = q :=
+  C.zero_mem_stratumParams p q h₁ (by simpa using h₂)
+
 /-- The parameters along the stratum are those for which, on each component `v`, the moved
 positions of the special points on `v` form an injective family. -/
 theorem stratumParams_eq_iInter_preimage :
@@ -502,6 +526,15 @@ theorem plumbingMatrix_mul_plumbingMatrix_rev (x : C.Flag × Bool ⊕ L → R) (
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
   ring
 
+/-- **At gluing parameter `0` the plumbing matrix has rank one**: it sends `![y, 1]` to
+`(y - b) • ![a, 1]`, with `a` the position of the flag point of the branch and `b` that of its
+reverse. -/
+theorem plumbingMatrix_zero_mulVec (x : C.Flag × Bool ⊕ L → R) (e : (serreGraph C.data).E)
+    (y : R) : C.plumbingMatrix x 0 e *ᵥ ![y, 1] =
+      (y - x (.inl ((serreGraph C.data).rev e))) • ![x (.inl e), 1] := by
+  ext k
+  fin_cases k <;> simp [plumbingMatrix_def] <;> ring
+
 /-- A ring homomorphism carries the plumbing matrix to the plumbing matrix of the images of the
 positions and of the gluing parameters. -/
 theorem map_plumbingMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
@@ -542,6 +575,20 @@ theorem transitionMatrix_src_tgt (x : C.Flag × Bool ⊕ L → R) (t : C.Flag �
   rw [SerreGraph.SpanningTree.path_src_tgt _ (by simp), Quiver.Path.weight_toPath,
     SerreGraph.dart_val]
 
+/-- **The transition matrix starts with a branch on the path.** If the branch `e` is crossed from
+its source to `w`, the transition matrix from the source of `e` to `w` is the plumbing matrix of
+`e` times the transition matrix from the target of `e` to `w`. -/
+theorem transitionMatrix_eq_mul_of_crosses (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    {w : C.V} {e : (serreGraph C.data).E}
+    (he : (serreGraph C.data).Crosses ((serreGraph C.data).src e) w e) :
+    C.transitionMatrix x t ((serreGraph C.data).src e) w =
+      C.plumbingMatrix x t e * C.transitionMatrix x t ((serreGraph C.data).tgt e) w := by
+  refine (C.transitionMatrix_def x t _ _).trans ((congrArg _ (C.isTree.path_eq_comp_of_crosses
+    ((serreGraph C.data).dart e) (by simpa using he))).trans ?_)
+  refine (Quiver.Path.weight_comp _ _ _).trans
+    (congrArg₂ (· * ·) ?_ (C.transitionMatrix_def x t _ _).symm)
+  exact (Quiver.Path.weight_toPath _ _).trans (by rw [SerreGraph.dart_val])
+
 /-- A ring homomorphism carries the transition matrix to the transition matrix of the images of
 the positions and of the gluing parameters. -/
 theorem map_transitionMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
@@ -575,6 +622,18 @@ theorem markVector_def (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v : 
 theorem markVector_fst (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (i : L) :
     C.markVector x t (C.marking.point i).1 i = ![x (.inr i), 1] := by
   rw [markVector_def, transitionMatrix_self, Matrix.one_mulVec]
+
+/-- If the branch `e` is crossed from its source to the component of the mark of `i`, the vector
+of the mark on the source of `e` is the plumbing matrix of `e` applied to its vector on the target
+of `e`. -/
+theorem markVector_eq_mulVec_of_crosses (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) {i : L}
+    {e : (serreGraph C.data).E}
+    (he : (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point i).1 e) :
+    C.markVector x t ((serreGraph C.data).src e) i =
+      C.plumbingMatrix x t e *ᵥ C.markVector x t ((serreGraph C.data).tgt e) i := by
+  refine (C.markVector_def x t _ i).trans ?_
+  rw [C.transitionMatrix_eq_mul_of_crosses x t he, ← Matrix.mulVec_mulVec]
+  exact congrArg _ (C.markVector_def x t _ i).symm
 
 /-- A ring homomorphism carries the vector of a mark to the vector of the mark for the images of
 the positions and of the gluing parameters. -/
@@ -683,6 +742,66 @@ theorem exists_markVector_eq_smul_mulVec (ht : ∀ f, t f ≠ 0) (v w : C.V) (i 
 
 end Field
 
+/-! ### Gluing parameters zero -/
+
+section Zero
+
+variable {K : Type*} [Field K]
+
+/-- **The vectors of the marks at gluing parameters zero.** For positions `x` of the special
+points that are pairwise distinct on each component and all gluing parameters `0`, the vector of
+the mark of `i` on `v` is a nonzero multiple of `![x q, 1]`, where `q` is the special point of `v`
+at the projection `C.pointToward v i` of that mark onto `v`: the mark itself when it lies on `v`,
+otherwise the flag point of the first branch of the path in the tree from `v` to it. -/
+theorem exists_markVector_zero_eq_smul (x : C.Flag × Bool ⊕ L → K)
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+    (v : C.V) (i : L) :
+    ∃ q, C.marking.specialPoint q = ⟨v, C.pointToward v i⟩ ∧
+      ∃ c : K, c ≠ 0 ∧ C.markVector x 0 v i = c • ![x q, 1] := by
+  induction hn : (serreGraph C.data).dist v (C.marking.point i).1
+    using Nat.strong_induction_on generalizing v with
+  | _ n ih =>
+  by_cases hv : (C.marking.point i).1 = v
+  · subst hv
+    exact ⟨.inr i, by rw [Marking.specialPoint_inr, pointToward_fst], 1, one_ne_zero,
+      by rw [markVector_fst, one_smul]⟩
+  obtain ⟨e, rfl, he⟩ := exists_crosses_of_fst_ne hv
+  -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
+  have hdist :
+      (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
+    have h1 := he.isBetween_tgt.dist_add_dist
+    have h2 := he.dist_tgt
+    have h3 := SerreGraph.dist_self (Γ := serreGraph C.data) ((serreGraph C.data).src e)
+    omega
+  obtain ⟨q, hq, c, hc, hm⟩ := ih _ hdist _ rfl
+  -- The projection onto the target of `e` is not the flag point of the reverse of `e`, so their
+  -- positions differ.
+  have hne : x q - x (.inl ((serreGraph C.data).rev e)) ≠ 0 := by
+    refine sub_ne_zero.2 fun h ↦ he.not_crosses_right
+      (b := (serreGraph C.data).tgt e) (SerreGraph.crosses_rev.1 ?_)
+    rw [← pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
+    have hq' := hx _ _ ((congrArg Sigma.fst hq).trans <|
+      ((SerreGraph.src_rev _ e).symm.trans (serreGraph_src _)).trans
+        (congrArg Sigma.fst (C.marking.specialPoint_inl _).symm)) h
+    rw [hq'] at hq
+    exact (congrArg Sigma.snd hq).symm.trans (congrArg Sigma.snd (C.marking.specialPoint_inl _))
+  refine ⟨.inl e, ?_, c * (x q - x (.inl ((serreGraph C.data).rev e))), mul_ne_zero hc hne, ?_⟩
+  · exact (C.marking.specialPoint_inl e).trans
+      (Sigma.ext (serreGraph_src e).symm (heq_of_eq (pointToward_eq_flagPoint rfl he).symm))
+  · refine (C.markVector_eq_mulVec_of_crosses x 0 he).trans ?_
+    rw [hm, Matrix.mulVec_smul, plumbingMatrix_zero_mulVec, smul_smul]
+
+/-- **The vectors of the marks do not vanish at gluing parameters zero**, for positions of the
+special points that are pairwise distinct on each component. -/
+theorem markVector_zero_ne_zero (x : C.Flag × Bool ⊕ L → K)
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+    (v : C.V) (i : L) : C.markVector x 0 v i ≠ 0 := by
+  obtain ⟨q, -, c, hc, h⟩ := C.exists_markVector_zero_eq_smul x hx v i
+  rw [h, Ne, smul_eq_zero, not_or]
+  exact ⟨hc, fun h ↦ one_ne_zero (congrFun h 1)⟩
+
+end Zero
+
 /-! ### Polynomial dependence on the parameters -/
 
 section Polynomial
@@ -738,6 +857,37 @@ theorem markVector_eq_eval_comp (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag �
       eval (Sum.elim s t) ∘ C.markVector C.stratumCoordPoly (fun f ↦ X (.inr f)) v i := by
   rw [map_markVector]
   congr 1 <;> ext <;> simp
+
+/-- **The vectors of the marks at `(s, t) = (0, 0)` span the projections.** For the positions
+`stratumCoord C p` of the special points and all gluing parameters `0`, the line spanned by the
+vector of the mark of `i` on `v` is the point `stratumChart C v • C.pointToward v i` of the
+projective line: the projection of the mark onto `v`, in the coordinate of `v`. -/
+theorem mk_markVector_stratumCoord_zero (v : C.V) (i : L) :
+    Projectivization.mk ℂ (C.markVector C.stratumCoord 0 v i)
+        (C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) v i) =
+      equivProjectivization ℂ (C.stratumChart v • C.pointToward v i) := by
+  obtain ⟨q, hq, c, -, h⟩ :=
+    C.exists_markVector_zero_eq_smul _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) v i
+  have hcoe := C.coe_stratumCoord q
+  rw [hq] at hcoe
+  rw [← hcoe, equivProjectivization_apply_coe, Projectivization.mk_eq_mk_iff']
+  exact ⟨c, h.symm⟩
+
+/-- **The vectors of the marks do not vanish near `(s, t) = (0, 0)`**: for the positions
+`stratumCoord C p + s p` and the gluing parameters `t`, the vector of the mark of `i` on `v` is
+nonzero for all `(s, t)` in a neighbourhood of `0`. -/
+theorem eventually_markVector_ne_zero (v : C.V) (i : L) :
+    ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
+      C.markVector (fun p ↦ C.stratumCoord p + st.1 p) st.2 v i ≠ 0 := by
+  -- The entries of the vector are polynomials in `(s, t)`.
+  have hc : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
+      C.markVector (fun p ↦ C.stratumCoord p + st.1 p) st.2 v i := by
+    simp only [markVector_eq_eval_comp]
+    have hse : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦ Sum.elim st.1 st.2 :=
+      continuous_pi fun k ↦ by cases k <;> simp only [Sum.elim_inl, Sum.elim_inr] <;> fun_prop
+    exact continuous_pi fun j ↦ (MvPolynomial.continuous_eval _).comp hse
+  refine hc.continuousAt.eventually_ne ?_
+  simpa using C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) v i
 
 end Polynomial
 
