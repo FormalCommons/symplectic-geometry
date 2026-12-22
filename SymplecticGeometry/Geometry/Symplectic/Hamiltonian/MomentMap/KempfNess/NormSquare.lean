@@ -369,7 +369,8 @@ theorem integrableOn_Ioi_momentNormSq_maximalIntegralCurve [CompactSpace M]
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
-  obtain ⟨hI, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p
+  have hI := Ici_subset_maximalIntegralCurveInterval_neg_mgradient (x := p) isCompact_univ
+    (mapsTo_univ _ _) hf
   obtain ⟨-, hKs, hKpos⟩ := B.leftInverse_and_symm_and_posDef_of_rightInverse hBs hBp
     fun ν ↦ LinearMap.ext (B.apply_toDual_symm_apply (hB := hB) ν)
   obtain ⟨c, hc, hL⟩ := hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos
@@ -947,11 +948,9 @@ theorem momentNormSq_limit_eq_iInf (h : IsComplexifiedAction C J) (hσc : σ.IsC
     rw [momentNormSq_neg'] at hI hy
     obtain ⟨u, rfl⟩ :=
       exists_smul_limit_eq_of_mem_orbit h hσc hσ hσG hμ hgm hBs hBp hBG g₀ hx hy
-    have hμG (v : G) (z : M) : μ (v • z) = Lie.coadjointRepresentation ℝ I G v (μ z) := by
-      rw [← h.toHom_smul, h.moment_toHom_smul hμ]
-    rw [← momentNormSq_smul (ρ := Lie.adjointRepresentation ℝ I G)
-      (by simpa only [Lie.coadjointRepresentation_def] using hμG) (hBG.toDual_symm_dual_apply hB)
-      u x]
+    have hu := hμ.momentNormSq_smul (hBG.toDual_symm_coadjointRepresentation_apply hB) u x
+    rw [momentNormSq_neg'] at hu
+    rw [← hu]
     -- `‖μ‖²` does not increase along the flow from `g₀ • p`.
     simpa only [maximalIntegralCurve_zero] using
       TauCeti.le_comp_maximalIntegralCurve_neg_mgradient hf hI hy.mapClusterPt le_rfl
