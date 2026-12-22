@@ -32,13 +32,16 @@ The proof combines three comparisons:
 
 * in top-degree relative homology, the image of `z ⊗ w` under `orientationProd` is the class of
   the relative staircase product of the cycles of `z` and `w`
-  (`PreAbstractSimplicialComplex.IsPseudomanifold.relativeTopCyclesEquivHomology_relativeTopCyclesTensorEquiv_tmul`);
+  (`IsPseudomanifold.relativeTopCyclesEquivHomology_relativeTopCyclesTensorEquiv_tmul`, in
+  `PreAbstractSimplicialComplex`);
 * the simplicial–singular comparison carries the relative staircase product to the cross product
   of pairs of the polyhedra
-  (`TauCeti.OrderedSimplicialChain.singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology`);
+  (`singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology`, in
+  `TauCeti.OrderedSimplicialChain`);
 * read through the product triangulation, the pair of polyhedra of the staircase product is the
   product of the pairs of `s` and `t`
-  (`SymplecticGeometry.PLCell.orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom`);
+  (`orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom`, in
+  `SymplecticGeometry.PLCell`);
 
 together with the naturality of the cross product of pairs in maps of pairs and of the
 simplicial–singular comparison in inclusions of pairs.
@@ -68,7 +71,7 @@ namespace SymplecticGeometry
 
 namespace PLCell
 
-open TauCeti PreAbstractSimplicialComplex
+open TauCeti PreAbstractSimplicialComplex OrderedSimplicialChain
 
 variable {X Y : PLCell.{u}}
 
@@ -76,7 +79,8 @@ variable {X Y : PLCell.{u}}
 inside the closed stratum, is the same as reading the subspace of the pair of polyhedra inside
 the polyhedron of the subcomplex, and then applying the triangulation homeomorphism. -/
 private theorem ofSubsetPreimageValIso_inv_comp_realizationPolyhedronPairIso (s : X.Idx) :
-    (TopPair.ofSubsetPreimageValIso (X := TopCat.of (AbstractSimplicialComplex.Realization X.triangulation.K))
+    (TopPair.ofSubsetPreimageValIso
+        (X := TopCat.of (AbstractSimplicialComplex.Realization X.triangulation.K))
         (AbstractSimplicialComplex.realizationPolyhedron_mono
           ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)))).inv ≫
       TopPair.ofSubsetMap (X := TopCat.of (AbstractSimplicialComplex.realizationPolyhedron
@@ -158,14 +162,15 @@ theorem orientationEquivSingularHomology_orientationProd_tmul (s : X.Idx) (t : Y
     ((relativeOrderedSimplicialChainComplex (X.triangulation.K.orderedProdLex Y.triangulation.K)
       (ULift.{u} ℤ) ((X.subcomplex s).orderedProdLex (Y.subcomplex t))
       (((X.subcomplex s).pseudomanifoldBoundary (X.dim s)).orderedProdLex (Y.subcomplex t) ⊔
-        (X.subcomplex s).orderedProdLex ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))).homologyπ
+        (X.subcomplex s).orderedProdLex
+          ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))).homologyπ
       (X.dim s + Y.dim t)
       (OrderedSimplicialChain.relativeStaircaseProdCycles _ _ _ _ _ (X.dim s) (Y.dim t) _ rfl
         (CX.moduleCatCyclesMk yX _ rfl hyX) (CY.moduleCatCyclesMk yY _ rfl hyY)))
   simp only [ConcreteCategory.comp_apply] at nat
   -- as for `key`
   erw [nat]
-  rw [← OrderedSimplicialChain.singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology
+  rw [← singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology
     (PreAbstractSimplicialComplex.finite_faces _) hX hY]
   rw [hπa, hπb, orientationEquivSingularHomology_apply, orientationEquivSingularHomology_apply]
   have hmor :
