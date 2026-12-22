@@ -454,14 +454,8 @@ theorem d_singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx) (z : X.o
       ((((X.closedStratumPair s).singularChainComplexπ
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
         (X.fundamentalSingularChainOn s z)) = 0 := by
-  by_cases hj : (ComplexShape.down ℕ).Rel (X.dim s) j
-  · obtain rfl := (ComplexShape.down ℕ).next_eq' hj
-    have hx := (mem_range_relativeTopCyclesToRelativeChain_iff (R := ULift.{u} ℤ)
-      (X.subcomplex_le s) _).mp ⟨(X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm
-        (X.dim s) (LinearEquiv.ofEq _ _ (orientation_def s) z), rfl⟩
-    rw [singularChainComplexπ_fundamentalSingularChainOn, HomologicalComplex.Hom.comm_apply,
-      HomologicalComplex.Hom.comm_apply, hx, map_zero, map_zero]
-  · rw [HomologicalComplex.shape _ _ _ hj, ModuleCat.hom_zero, LinearMap.zero_apply]
+  rw [singularChainComplexπ_fundamentalSingularChainOn, HomologicalComplex.Hom.comm_apply,
+    HomologicalComplex.Hom.comm_apply, d_relativeTopCyclesToRelativeChain, map_zero, map_zero]
 
 /-- **The fundamental singular chain represents the orientation class.** The class in the
 singular homology of `X.closedStratumPair s` of the relative cycle given by the fundamental
@@ -477,9 +471,9 @@ theorem homologyπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) 
           (X.fundamentalSingularChainOn s z)) _ rfl
         (d_singularChainComplexπ_fundamentalSingularChainOn s z _)) =
       X.orientationEquivSingularHomology s z := by
-  have hx := (mem_range_relativeTopCyclesToRelativeChain_iff (R := ULift.{u} ℤ)
-    (X.subcomplex_le s) _).mp ⟨(X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm
-      (X.dim s) (LinearEquiv.ofEq _ _ (orientation_def s) z), rfl⟩
+  have hx := d_relativeTopCyclesToRelativeChain (X.subcomplex_le s)
+    ((ComplexShape.down ℕ).next (X.dim s)) ((X.subcomplex s).relativeTopCyclesAddEquiv
+      ULift.ringEquiv.symm (X.dim s) (LinearEquiv.ofEq _ _ (orientation_def s) z))
   rw [orientationEquivSingularHomology_apply,
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
     ← homologyπ_eq_relativeTopCyclesEquivHomology (X.subcomplex_le s)
