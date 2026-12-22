@@ -243,8 +243,7 @@ theorem stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom 
       (orientationRelBoundarySheafStalkIso k M hf x.val).hom := by
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
   have := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
-  let V : Opens (TopCat.of M) := ⟨(f.halfSpaceModelWithCorners hf).interior M,
-    (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩
+  let V : Opens (TopCat.of M) := (f.halfSpaceModelWithCorners hf).interiorOpens M
   let y : V := x
   have hT : ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).interior M) ''
       {x} = {x.val} :=
