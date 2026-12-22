@@ -105,7 +105,9 @@ sheaves of abelian groups, and the proof follows it.
   when `g` is one on the stalks at the points of the range of `f`.
 * `TopCat.Presheaf.stalkIsoOfPushforwardIso`: for an inducing map `f` and an isomorphism
   `α : f_* F ≅ G`, the isomorphism `F_x ≅ G_{f x}`, with its germ lemma
-  `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom` and its identity and composition laws.
+  `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom`, its identity and composition laws, and
+  `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`, which reads `f_* S ≫ α` on
+  stalks for a morphism `S` into `F`.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
@@ -199,6 +201,20 @@ theorem stalkIsoOfPushforwardIso_def {f : X ⟶ Y} (hf : IsInducing f) {F : X.Pr
     stalkIsoOfPushforwardIso hf α x =
       (stalkPushforwardIso hf F x).symm ≪≫ (stalkFunctor C (f x)).mapIso α :=
   (rfl)
+
+/-- For an inducing map `f : X ⟶ Y`, an isomorphism `α : f_* F ≅ G'` and a morphism of presheaves
+`S : G ⟶ F` on `X`, the stalk map at `f x` of `f_* S` followed by `α` is the comparison map
+`stalkPushforward` from the stalk of `f_* G` at `f x` to that of `G` at `x`, followed by the
+stalk map of `S` at `x` and `stalkIsoOfPushforwardIso` at `x`. -/
+@[reassoc]
+theorem stalkFunctor_map_pushforward_map_comp_iso_hom {f : X ⟶ Y} (hf : IsInducing f)
+    {F G : X.Presheaf C} {G' : Y.Presheaf C} (α : f _* F ≅ G') (S : G ⟶ F) (x : X) :
+    (stalkFunctor C (f x)).map ((pushforward C f).map S ≫ α.hom) =
+      G.stalkPushforward C f x ≫ (stalkFunctor C x).map S ≫
+        (stalkIsoOfPushforwardIso hf α x).hom := by
+  rw [Functor.map_comp, ← stalkPushforward_naturality_assoc, stalkIsoOfPushforwardIso_def,
+    Iso.trans_hom, Iso.symm_hom, ← stalkPushforwardIso_hom hf, Iso.hom_inv_id_assoc,
+    Functor.mapIso_hom]
 
 /-- `stalkIsoOfPushforwardIso` sends the germ at `x` of a section of `F` over the preimage `f⁻¹ V`
 of an open set `V` of `Y` to the germ at `f x` of its image under `α` over `V`. Since `f` is
