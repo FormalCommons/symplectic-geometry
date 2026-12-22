@@ -36,7 +36,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 Both take the integrability of the energy densities of the `uₙ` on the discs `ball cₙ (κₙ R)`
 and the locally uniform convergence off `Z` of the rescaled energy densities to the area density
 of `v`: the hypotheses `hlocR` and `hdens` of `IsBubbleTree.isBubbleTreeNeck_of_imp`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck.lean`).
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`).
 
 ## Proof
 
@@ -55,8 +55,9 @@ Adding up, the radius `r` drops out. Finally the area of `v` outside `ball 0 R` 
 `R → ∞` (`TauCeti.tendsto_setIntegral_compl_ball`), since the area density of `v` is integrable.
 
 The proof follows that of `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop` in
-`BubbleTreeNeck.lean`, which treats an annulus of the level in the same way, with the union of the
-small balls about the bubbling points added.
+`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`, which
+treats an annulus of the level in the same way, with the union of the small balls about the
+bubbling points added.
 
 ## References
 
