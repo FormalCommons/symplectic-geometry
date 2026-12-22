@@ -16,7 +16,6 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Topology.UniformSpace.HeineCantor
-import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 
 /-!
 # Graph coordinates along a fibre chart
@@ -99,12 +98,14 @@ linear, from multiplication by `i` to `J_p` at `x.u z`.
 Together these say that the pair `(v, u')` is holomorphic for the skew structure of the data:
 
 * `SymplecticGeometry.StableMap.ThickenedMap.mdifferentiableAt_prodMk_inCharts`: `z ↦ (v z, u' z)`
-  is real differentiable at such a point `z`;
+  is real differentiable at such a point `z`, as `v` and `u'` are
+  (`SymplecticGeometry.StableMap.ThickenedMap.mdifferentiableAt_fibreCoordinates` and
+  `SymplecticGeometry.StableMap.ThickenedMap.mdifferentiableAt_extChartAt_comp_u`);
 * `SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mvfderiv_skewStructureInCharts`: its
   differential is complex linear, from multiplication by `i` to
   `SymplecticGeometry.StableMap.skewStructureInCharts` at the parameter of the `x.b γ`, `x.e` and
-  `x.p` and the point `(v z, u' z)`. The skew structure is Tau Ceti's skew product there, so
-  this splits into the two statements above
+  `x.p` and the point `(v z, u' z)`. Complex linearity into the skew structure
+  splits into the two statements above
   (`SymplecticGeometry.StableMap.isComplexLinear_skewStructure_iff`). This is Gromov's graph
   construction ([McDuffSalamon2012], Section 8.1), with the coordinates `v` of the curve in the
   place of the identity of a Riemann surface.
@@ -449,6 +450,30 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
 
+/-- **The coordinates of the curve in fibre charts are differentiable.** Let `x` be a thickened
+map, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the
+data `γ`, and `z` a point of the normalization such that, for every `γ`, `x.φ γ z` is not a
+flag point and its lift lies in the target of `σ γ`. Then `v` is real differentiable at `z`,
+where `v z = (ψ_γ z)_γ` with `ψ_γ z = ((σ γ).symm (normalizationLift (x.b γ) (x.φ γ z))).2`. -/
+theorem mdifferentiableAt_fibreCoordinates (x : ThickenedMap Jfam β A)
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    {z : Σ i, x.curve.X i}
+    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ)
+      (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) z :=
+  mdifferentiableAt_pi_space.2 fun γ ↦
+    CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
+
+/-- **A thickened map read in a chart of `M` is differentiable.** If `x.u z` lies in the source
+of the extended chart at `y₀`, then `extChartAt I y₀ ∘ x.u` is real differentiable at `z`. -/
+theorem mdifferentiableAt_extChartAt_comp_u (x : ThickenedMap Jfam β A) {y₀ : M}
+    {z : Σ i, x.curve.X i} (hu : x.u z ∈ (extChartAt I y₀).source) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) (fun z ↦ extChartAt I y₀ (x.u z)) z :=
+  (mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp z
+    (x.contMDiff_u.mdifferentiableAt (by simp))
+
 /-- **The thickened equation in fibre charts and a chart of `M`.** Let `x` be a thickened map,
 `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data
 `γ` over the base, `b₀ γ` points of their bases and `y₀` a point of `M`. Let `z` be a point of
@@ -482,10 +507,7 @@ theorem isComplexLinear_mvfderiv_add_perturbationInCharts
           (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2)
           z).toLinearMap := by
   set T := (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ (x.u z)
-  have hv : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ)
-      (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) z :=
-    mdifferentiableAt_pi_space.2 fun γ ↦
-      CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
+  have hv := x.mdifferentiableAt_fibreCoordinates hz hzσ
   -- The operator of the statement is `T` after `du` plus the sum of the pullbacks, and `T` carries
   -- `J_p` at `x.u z` to its reading in the chart at `y₀`.
   refine (congrArg (IsComplexLinear _ _) ?_).mpr
@@ -528,10 +550,8 @@ theorem mdifferentiableAt_prodMk_inCharts (x : ThickenedMap Jfam β A)
     MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F)
       (fun z ↦ ((fun γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2),
         extChartAt I y₀ (x.u z))) z :=
-  (mdifferentiableAt_pi_space.2 fun γ ↦
-      CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)).prodMk_space
-    ((mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp z
-      (x.contMDiff_u.mdifferentiableAt (by simp)))
+  (x.mdifferentiableAt_fibreCoordinates hz hzσ).prodMk_space
+    (x.mdifferentiableAt_extChartAt_comp_u hu)
 
 /-- **The coordinates of a thickened map in charts are holomorphic for the skew structure.** With
 the notation and hypotheses of
@@ -561,29 +581,11 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
       (mvfderiv 𝓘(ℝ, ℂ)
         (fun z ↦ ((fun γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2),
           extChartAt I y₀ (x.u z))) z).toLinearMap := by
-  have hv : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ)
-      (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) z :=
-    mdifferentiableAt_pi_space.2 fun γ ↦
-      CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
-  have hu' : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) (fun z ↦ extChartAt I y₀ (x.u z)) z :=
-    (mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp z
-      (x.contMDiff_u.mdifferentiableAt (by simp))
-  -- The points `(x.b γ, ψ_γ z)` lie in the sources of the fibre charts.
-  have hw : ∀ γ, ((extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).symm
-      (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.b γ)),
-      ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) ∈ (σ γ).source :=
-    fun γ ↦ by
-      rw [PartialEquiv.left_inv _ (hb γ)]
-      exact (CurveChart.apply_mk_snd_symm_normalizationLift (hσ γ) (hz γ) (hzσ γ)).1
-  let J₀ := AlmostComplexStructure.ofComplexModule ℂ
-  have hJ₀ : J₀.toLinearMap = DistribSMul.toLinearMap ℝ ℂ Complex.I :=
-    LinearMap.ext AlmostComplexStructure.ofComplexModule_apply
-  rw [skewStructureInCharts_def, ← hJ₀]
-  refine (isComplexLinear_skewStructure_iff J₀ ?_ ?_).2 ⟨?_, ?_⟩
-  · exact fibreStructureInCharts_mul_self hσ hw
-  · exact Floer.almostComplexInChartAt_comp_self (PartialEquiv.map_source _ hu) _
-  · rw [hJ₀]
-    refine isComplexLinear_of_apply fun a ↦ funext fun γ ↦ ?_
+  have hv := x.mdifferentiableAt_fibreCoordinates hz hzσ
+  have hu' := x.mdifferentiableAt_extChartAt_comp_u hu
+  rw [skewStructureInCharts_def]
+  refine (isComplexLinear_skewStructure_iff _).2 ⟨?_, ?_⟩
+  · refine isComplexLinear_of_apply fun a ↦ funext fun γ ↦ ?_
     -- The `γ`-component of the derivative is the derivative of `ψ_γ`.
     have e : ∀ a, (mvfderiv 𝓘(ℝ, ℂ)
         (fun z ↦ ((fun γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2),
@@ -598,8 +600,7 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
     rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, fibreStructureInCharts_apply,
       PartialEquiv.left_inv _ (hb γ)]
     exact congrArg _ (e a).symm
-  · rw [hJ₀]
-    refine (congrArg (IsComplexLinear _ _) (LinearMap.ext fun a ↦ ?_)).mpr
+  · refine (congrArg (IsComplexLinear _ _) (LinearMap.ext fun a ↦ ?_)).mpr
       (x.isComplexLinear_mvfderiv_add_perturbationInCharts hσ hz hzσ hb hu)
     -- Both sides are the second component of the derivative plus the perturbation term after the
     -- first, applied to a vector of the tangent space at `z`, which is `ℂ` only by definition.
