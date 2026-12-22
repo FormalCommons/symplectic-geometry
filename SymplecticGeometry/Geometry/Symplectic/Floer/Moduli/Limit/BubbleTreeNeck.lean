@@ -11,6 +11,7 @@ import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
 import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
+import TauCeti.MeasureTheory.Integral.ShrinkingAffineImage
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -116,7 +117,12 @@ parameters `((pₙ, cₙ), κₙ) → ((p₀, c₀), 0)`, whose Hamiltonian vect
 differentiable only near `c₀`, the rescaled maps are differentiable on a ball `ball 0 R` once
 `cₙ + κₙ • ball 0 R` lies in that neighbourhood. Tau Ceti's theorem then applies on
 `ball 0 R \ Z` to the sequence shifted past that index, and local uniform convergence on the union
-`(↑Z)ᶜ` of these open sets follows (`tendstoLocallyUniformlyOn_iUnion`).
+`(↑Z)ᶜ` of these open sets follows (`tendstoLocallyUniformlyOn_iUnion`). The index past which
+`cₙ + κₙ • ball 0 R` lies in the neighbourhood comes from Tau Ceti's
+`IsCompact.eventually_forall_add_smul_mem_of_tendsto`. This proof adapts that of Tau Ceti's
+`TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_indicator_floerEnergyDensity_of_eventually_subset`
+(in `TauCeti/Geometry/Symplectic/Floer/Compactness/MovingDomain.lean`), with balls about the
+origin that eventually lie in the domain of the rescaled maps in place of the moving domains.
 
 ## References
 
@@ -466,24 +472,10 @@ theorem IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto [I
   rw [hZ]
   refine tendstoLocallyUniformlyOn_iUnion hS fun R ↦ ?_
   -- Eventually, the rescaling sends `ball 0 R` into `U`.
-  obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 hU
   have hev : ∀ᶠ n in atTop, ∀ w ∈ ball (0 : ℝ × ℝ) R,
-      s n + ε n • s' n + (ε n * ε' n) • w ∈ U := by
-    have hR : (0 : ℝ) < R + 1 := by positivity
-    filter_upwards [hc.eventually (ball_mem_nhds c₀ (half_pos hδ)),
-      hκ.eventually (ball_mem_nhds 0 (div_pos (half_pos hδ) hR))] with n hcn hκn w hw
-    simp only [mem_ball, dist_eq_norm, sub_zero] at hcn hκn hw
-    refine hδU (mem_ball_iff_norm.2 ?_)
-    rw [add_sub_right_comm]
-    refine (norm_add_le _ _).trans_lt ?_
-    rw [norm_smul]
-    have : ‖ε n * ε' n‖ * ‖w‖ < δ / 2 := by
-      calc ‖ε n * ε' n‖ * ‖w‖ ≤ ‖ε n * ε' n‖ * (R + 1) := by
-            gcongr
-            linarith
-        _ < δ / 2 / (R + 1) * (R + 1) := by gcongr
-        _ = δ / 2 := div_mul_cancel₀ _ hR.ne'
-    linarith
+      s n + ε n • s' n + (ε n * ε' n) • w ∈ U :=
+    ((isCompact_closedBall 0 _).eventually_forall_add_smul_mem_of_tendsto hc hκ hU).mono
+      fun _ h w hw ↦ h w (ball_subset_closedBall hw)
   obtain ⟨N, hN⟩ := eventually_atTop.1 hev
   rw [← map_add_atTop_eq_nat N, TauCeti.tendstoLocallyUniformlyOn_map_iff]
   have hNt := tendsto_add_atTop_nat N
