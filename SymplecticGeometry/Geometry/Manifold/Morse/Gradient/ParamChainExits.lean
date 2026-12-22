@@ -1026,12 +1026,16 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
               ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
                 ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
                   x = P' (τ', (y, s), v')) := by
-  obtain ⟨τ₀, hτ₀, L', -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
-      hνc, hν, hcover⟩ :=
+  obtain ⟨σ, -, H⟩ :=
     exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
       (D.B (k + 1)) hρq hU hρq' hS' hh.eventuallyFlatOn hh.continuousOn
       (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz'
       hPz' hT hΨ hV hC
+  -- Any slope above the bound that the linear slices, read in box `k + 1`, give.
+  obtain ⟨L', hL'⟩ := exists_gt (‖(D.B (k + 1)).stableEquivRange.symm.toContinuousLinearMap‖₊ *
+    ‖σ‖₊ * ‖(D.B (k + 1)).unstableEquivKer.toContinuousLinearMap‖₊)
+  obtain ⟨τ₀, hτ₀, -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
+      hνc, hν, hcover⟩ := H L' hL'
   refine ⟨τ₀, hτ₀, L', δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, hΓ0, hΓ00, hνc, hν, fun hR ↦ ?_⟩
   -- The discs over the compact set of members are entrance discs of box `k + 1` that miss the
   -- critical point, since the disc of `s = 0` at `τ = 0` passes over `0` through a point `≠ 0`.

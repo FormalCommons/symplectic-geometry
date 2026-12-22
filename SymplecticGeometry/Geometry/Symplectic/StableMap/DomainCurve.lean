@@ -546,6 +546,23 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
+/-- The image in the total space of a point `z` of the normalization of `fibre b` is a node of
+the family exactly when `z` is a flag point. -/
+@[simp]
+theorem fibreHomeomorph_mk_mem_nodes_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
+    (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.nodes ↔
+      z ∈ flagPointSet (c.fibre b).data := by
+  rw [c.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet]
+
+/-- The image in the total space of a point `z` of the normalization of `fibre b` lies in the
+smooth locus of the family exactly when `z` is not a flag point. -/
+@[simp]
+theorem fibreHomeomorph_mk_mem_smoothLocus_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
+    (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.smoothLocus ↔
+      z ∉ flagPointSet (c.fibre b).data := by
+  rw [← c.fibreHomeomorph_mk_mem_nodes_iff, NodalCurveFamily.nodes_def, Set.mem_compl_iff,
+    not_not]
+
 /-- The base of a chart is Hausdorff: it is the image of the Hausdorff total space under the
 proper surjection `c.family.proj`. -/
 instance t2SpaceB : T2Space c.B :=
@@ -643,11 +660,11 @@ theorem iso_ext {b b' : c.B} {e e' : Iso 𝓘(ℂ) ∞ (c.fibre b).data (c.fibre
     (c.isStableDomainCurve_fibre b).isPrestableDomain.dense_compl_flagPointSet <|
       Homeomorph.ext fun z ↦ (c.fibreHomeomorph b').injective (Subtype.ext (h z))
 
-/-- An automorphism of the curve over `b` is determined by its action on the fibre of the
-family over `b`. -/
-theorem aut_ext {b : c.B} {e e' : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking}
-    (h : ∀ z, (c.fibreHomeomorph b (e.toIso.gluedCurveHomeomorph z) : c.X) =
-      c.fibreHomeomorph b (e'.toIso.gluedCurveHomeomorph z)) : e = e' :=
+/-- An arrow from the curve over `b` to the curve over `b'` is determined by where it sends the
+points of the fibre over `b` in the total space. -/
+theorem hom_ext {b b' : c.B} {f f' : c.fibre b ⟶ c.fibre b'}
+    (h : ∀ z, (c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) : c.X) =
+      c.fibreHomeomorph b' (f'.toIso.gluedCurveHomeomorph z)) : f = f' :=
   AuxiliaryIso.toIso_injective (c.iso_ext h)
 
 /-- **A map between fibres of a chart that fixes the total space lies over one point**: if a map
@@ -681,7 +698,7 @@ def stabilizerToAut (b : c.B) :
     MulAction.stabilizer c.Γ b →* AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
   MonoidHom.mk' (fun γ ↦
     c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property)))
-    fun γ δ ↦ c.aut_ext fun z ↦ by
+    fun γ δ ↦ c.hom_ext fun z ↦ by
       rw [← c.smul_fibreHomeomorph_of_mem_stabilizer']
       simp [AuxiliaryAut.mul_def, ← c.smul_fibreHomeomorph_of_mem_stabilizer', mul_smul]
 
@@ -706,7 +723,7 @@ theorem stabilizerToAut_eq_iff (b : c.B) (γ : MulAction.stabilizer c.Γ b)
     c.stabilizerToAut b γ = e ↔
       ∀ z, (γ : c.Γ) • (c.fibreHomeomorph b z : c.X) =
         c.fibreHomeomorph b (e.toIso.gluedCurveHomeomorph z) := by
-  refine ⟨?_, fun h ↦ c.aut_ext fun z ↦ ?_⟩
+  refine ⟨?_, fun h ↦ c.hom_ext fun z ↦ ?_⟩
   · rintro rfl
     exact c.smul_fibreHomeomorph_of_mem_stabilizer b γ
   · rw [← h, c.smul_fibreHomeomorph_of_mem_stabilizer]

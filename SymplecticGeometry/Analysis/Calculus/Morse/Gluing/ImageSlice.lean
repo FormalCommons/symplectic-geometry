@@ -34,10 +34,11 @@ next box; the slices are the entrance discs of that box.
 ## Main results
 
 * `SymplecticGeometry.exists_lipschitzOnWith_slice_image_graph`: the slicing of the images of the
-  graphs, with a uniform Lipschitz constant, the description of each image as the union of the
-  slices, the continuity in `(p, s, z)`, the slices of the image of the unstable factor itself,
-  and the homeomorphism that indexes, by a ball of `W`, the points of that image on the stable
-  factor.
+  graphs, with a uniform Lipschitz constant that may be any constant above the norm of the linear
+  map whose graph is the slice of `V` through `0`, the description of each image as the union
+  of the slices, the continuity in `(p, s, z)`, the slices of the image of the unstable factor
+  itself, and the homeomorphism that indexes, by a ball of `W`, the points of that image on the
+  stable factor.
 
 ## Implementation notes
 
@@ -134,9 +135,10 @@ private theorem mapsTo_and_lipschitzOnWith_image_graph_sub {Ψ : Eₛ × Eᵤ �
 stable factor `Eₛ' × {0}` span `Eₛ' × Eᵤ'`; let `W = {x | (x, 0) ∈ V}` and `C` be a complement of
 `W` in `Eₛ'`. Let `h p : Eᵤ → Eₛ`, for `p ∈ A`, be continuous in `p` at each point of the closed
 ball of radius `R` around `u₀`, and, for every `δ > 0`, `δ`-Lipschitz with sup norm at most `δ`
-on that ball for all `p ∈ A` near `p₀`. Then there are a constant `L`, radii `ρ`, `δ > 0` with
-`ρ ≤ R`, a neighbourhood `U` of `p₀` and maps `γ p s : Eᵤ' → Eₛ'`, for `s ∈ W`, such that for
-`p ∈ U ∩ A` and `‖s‖ ≤ δ`:
+on that ball for all `p ∈ A` near `p₀`. Then there is a linear map `σ : Eᵤ' →L[ℝ] Eₛ'`, with
+values in `C` and graph `{(σ z, z)}` in `V` (so that this graph is `V ∩ (C × Eᵤ')`), such that
+for every `L > ‖σ‖` there are radii `ρ`, `δ > 0` with `ρ ≤ R`, a neighbourhood `U` of `p₀` and maps
+`γ p s : Eᵤ' → Eₛ'`, for `s ∈ W`, such that for `p ∈ U ∩ A` and `‖s‖ ≤ δ`:
 * `γ p s` is `L`-Lipschitz on the closed ball of radius `δ` of `Eᵤ'`;
 * its graph `{(γ p s z, z)}` over that ball lies in the image under `Ψ` of the graph
   `{(h p u, u)}` over the closed ball of radius `ρ` around `u₀`, and in the affine subspace
@@ -164,7 +166,8 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     {R : ℝ} (hR : 0 < R) {P : Type*} [TopologicalSpace P] {A : Set P} {p₀ : P}
     {h : P → Eᵤ → Eₛ} (hhc : ∀ u ∈ closedBall u₀ R, ContinuousOn (fun p ↦ h p u) A)
     (hh : EventuallyFlatOn (𝓝[A] p₀) (univ : Set Unit) (fun p _ ↦ h p) (closedBall u₀ R)) :
-    ∃ L : ℝ≥0, ∃ ρ > (0 : ℝ), ρ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
+    ∃ σ : Eᵤ' →L[ℝ] Eₛ', (∀ z, σ z ∈ C ∧ (σ z, z) ∈ V) ∧
+    ∀ L > ‖σ‖₊, ∃ ρ > (0 : ℝ), ρ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
       ∃ γ : P → V.comap (LinearMap.inl ℝ Eₛ' Eᵤ') → Eᵤ' → Eₛ',
       (∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) δ,
         LipschitzOnWith L (γ p s) (closedBall 0 δ)) ∧
@@ -184,8 +187,9 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
           {x : Eₛ' | (x, 0) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ) ∧
             ‖Submodule.projectionOnto _ C hC (x - s₀)‖ ≤ δ},
         ∀ s, (Φ s : Eₛ') = γ p₀ s 0) := by
-  obtain ⟨σ, -, H⟩ := exists_lipschitzOnWith_slice hV hC
-  obtain ⟨ε, hε, δ₁, hδ₁, H⟩ := H (‖σ‖₊ + 1) (lt_add_one _)
+  obtain ⟨σ, hσ, H⟩ := exists_lipschitzOnWith_slice hV hC
+  refine ⟨σ, hσ, fun L hL ↦ ?_⟩
+  obtain ⟨ε, hε, δ₁, hδ₁, H⟩ := H L hL
   -- The inverse `Kf` of `u ↦ D (0, u)` on `V`, of norm `K`, whose inverse has norm `K'`.
   have hr : LinearMap.range ((D ∘L ContinuousLinearMap.inr ℝ Eₛ Eᵤ : Eᵤ →L[ℝ] Eₛ' × Eᵤ') :
       Eᵤ →ₗ[ℝ] Eₛ' × Eᵤ') = V := by
@@ -319,7 +323,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     fun hp₀ s hs z hz ↦ by
       obtain ⟨⟨_, ⟨u, hu, rfl⟩, hΨu⟩, -⟩ := hgraph p₀ ⟨mem_of_mem_nhds hU, hp₀⟩ s hs z hz
       exact ⟨_, ⟨u, hu, by simp [hh0 hp₀ u (closedBall_subset_closedBall hρR hu)]⟩, hΨu⟩
-  refine ⟨‖σ‖₊ + 1, ρ, hρ, hρR, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
+  refine ⟨ρ, hρ, hρR, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
     fun p hp s hs ↦ ?_, hgraph, hγu', continuousOn_const.add hγc, hγ₀, fun hp₀ ↦ ?_⟩
   · exact lipschitzOnWith_iff_norm_sub_le.2 fun x hx y hy ↦ by
       simpa only [add_sub_add_left_eq_sub] using
