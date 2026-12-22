@@ -18,6 +18,8 @@ Complements to Mathlib's `Mathlib/Analysis/Convex/Side.lean`.
 * `AffineSubspace.sSameSide_or_sOppSide_of_mem_affineSpan_insert`: a point off a nonempty affine
   subspace `A` that lies in the affine span of `A` and a point `a` lies strictly on the side of
   `a` or strictly on the opposite side.
+* `AffineSubspace.WSameSide.mem_affineSpan_insert`: a point weakly on the same side of `s` as a
+  point `x` off `s` lies in the affine span of `s` and `x`.
 * `AffineSubspace.SSameSide.affineSpan_insert_eq`: two points strictly on the same side of `s`
   span, each together with `s`, the same affine subspace.
 * `AffineSubspace.sSameSide_of_mem_convexHull_insert`: a point off `s` in the convex hull of a
@@ -44,11 +46,11 @@ theorem sSameSide_or_sOppSide_of_mem_affineSpan_insert {A : AffineSubspace R P} 
   · exact (hb (by simpa using hp₀)).elim
   · exact Or.inl (sSameSide_smul_vsub_vadd_left ha hp hp₀ hr)
 
-/-- A point `y` strictly on the same side of an affine subspace `s` as a point `x` lies in the
-affine span of `s` and `x`. -/
-theorem SSameSide.mem_affineSpan_insert {s : AffineSubspace R P} {x y : P} (h : s.SSameSide x y) :
-    y ∈ affineSpan R (insert x (s : Set P)) := by
-  obtain ⟨⟨p₁, hp₁, p₂, hp₂, hxy⟩, hx, -⟩ := h
+/-- A point `y` weakly on the same side of an affine subspace `s` as a point `x` not in `s` lies
+in the affine span of `s` and `x`. -/
+theorem WSameSide.mem_affineSpan_insert {s : AffineSubspace R P} {x y : P} (h : s.WSameSide x y)
+    (hx : x ∉ s) : y ∈ affineSpan R (insert x (s : Set P)) := by
+  obtain ⟨p₁, hp₁, p₂, hp₂, hxy⟩ := h
   obtain ⟨r, -, hr⟩ := hxy.exists_nonneg_left (vsub_ne_zero.2 fun e => hx (e ▸ hp₁))
   exact (mem_affineSpan_insert_iff hp₁ x y).2 ⟨r, p₂, hp₂, by rw [hr, vsub_vadd]⟩
 
@@ -58,7 +60,7 @@ theorem SSameSide.affineSpan_insert_eq {s : AffineSubspace R P} {x y : P} (h : s
     affineSpan R (insert x (s : Set P)) = affineSpan R (insert y (s : Set P)) := by
   have key : ∀ {x y : P}, s.SSameSide x y →
       affineSpan R (insert y (s : Set P)) ≤ affineSpan R (insert x (s : Set P)) := fun h =>
-    affineSpan_le.2 (Set.insert_subset h.mem_affineSpan_insert
+    affineSpan_le.2 (Set.insert_subset (h.wSameSide.mem_affineSpan_insert h.left_notMem)
       ((Set.subset_insert _ _).trans (subset_affineSpan R _)))
   exact le_antisymm (key h.symm) (key h)
 
