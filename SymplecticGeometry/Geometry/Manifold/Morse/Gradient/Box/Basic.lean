@@ -762,6 +762,14 @@ theorem readStable_self : B.readStable c = 0 := by
   ext
   simp [B.apply_self]
 
+/-- For a point `x` whose chart value lies in the range of `P`, that chart value, read as a
+stable vector, is the stable coordinate of `x`. -/
+theorem stableEquivRange_symm_mk_eq_readStable {x : M} (hP : B.q x ∈ range B.P) :
+    B.stableEquivRange.symm ⟨B.q x, hP⟩ = B.readStable x := by
+  rw [readStable_def]
+  congr 2
+  exact (ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P ⟨_, hP⟩).symm
+
 /-- A point `x` whose chart value lies in the range of `P` has chart value `B.addL` of its stable
 coordinate paired with `0`. -/
 theorem addL_readStable_zero {x : M} (hP : B.q x ∈ range B.P) :
