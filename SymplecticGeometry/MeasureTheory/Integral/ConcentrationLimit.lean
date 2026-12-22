@@ -19,7 +19,7 @@ Let `U` be an open set with compact closure, and let `f k` converge to `F` local
 the closure of `U` off a finite set `Z`, no point of which lies on the boundary of `U`.
 Suppose that every point `z` of `Z` in `U` carries a mass `m z`: for small `ε > 0`, the integrals
 of `f k` over the ball `ball z ε` converge to `m z` plus the integral of `F` over the punctured
-ball. Then the integrals of `f k` over `U` converge to the integral of `F` over `U \ Z` plus the
+ball. Then the integrals of `f k` over `U` converge to the integral of `F` over `U` plus the
 masses of the points of `Z` in `U`
 (`MeasureTheory.tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset`): no mass is lost
 on `U` apart from the masses at the points of `Z`.
@@ -61,7 +61,7 @@ with compact closure, `Z` a finite set such that every point of `Z` in the closu
 (eventually) and `F` be integrable on `U`. If every point `z` of `Z` in `U` carries a mass `m z`,
 in that for every small `ε > 0` the integrals of `f k` over `ball z ε` converge to `m z` plus the
 integral of `F` over `ball z ε \ {z}`, then the integrals of `f k` over `U` converge to the
-integral of `F` over `U \ Z` plus the sum of the masses of the points of `Z` in `U`. -/
+integral of `F` over `U` plus the sum of the masses of the points of `Z` in `U`. -/
 theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X}
     {Z : Finset X} {f : ι → X → E} {F m : X → E} (hU : IsOpen U)
     (hUc : IsCompact (closure U)) (hZU : ∀ z ∈ Z, z ∈ closure U → z ∈ U)
@@ -70,7 +70,7 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X
     (hm : ∀ z ∈ Z, z ∈ U → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε, f k y ∂μ) l
       (𝓝 (m z + ∫ y in ball z ε \ {z}, F y ∂μ))) :
     Tendsto (fun k ↦ ∫ y in U, f k y ∂μ) l
-      (𝓝 ((∫ y in U \ ↑Z, F y ∂μ) + ∑ z ∈ Z with z ∈ U, m z)) := by
+      (𝓝 ((∫ y in U, F y ∂μ) + ∑ z ∈ Z with z ∈ U, m z)) := by
   set Z₀ := Z.filter (· ∈ U)
   -- A radius at which the balls separate the points and see the masses.
   have hnhds : ∀ z ∈ (Z : Set X), (if z ∈ U then U else (closure U)ᶜ) ∈ 𝓝 z := fun z hz ↦ by
@@ -118,12 +118,10 @@ theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X
     rw [← integral_inter_add_sdiff hBm hg, inter_eq_right.2 hBU, add_comm,
       integral_biUnion_finset _ (fun _ _ ↦ measurableSet_ball) hdisj
         fun z hz ↦ hg.mono_set (hsub z hz)]
-  have hnull (S : Set X) (T : Finset X) : (S \ ↑T : Set X) =ᵐ[μ] S :=
-    sdiff_null_ae_eq_self (T.finite_toSet.countable.measure_zero μ)
-  have hlimit : (∫ y in U \ ↑Z, F y ∂μ) + ∑ z ∈ Z₀, m z =
+  have hlimit : (∫ y in U, F y ∂μ) + ∑ z ∈ Z₀, m z =
       (∫ y in U \ B, F y ∂μ) + ∑ z ∈ Z₀, (m z + ∫ y in ball z ε \ {z}, F y ∂μ) := by
-    rw [setIntegral_congr_set (hnull U Z), hsplit hF, Finset.sum_add_distrib]
-    simp only [← Finset.coe_singleton, setIntegral_congr_set (hnull _ {_})]
+    rw [hsplit hF, Finset.sum_add_distrib]
+    simp only [setIntegral_congr_set (sdiff_null_ae_eq_self (measure_singleton (μ := μ) _))]
     abel
   rw [hlimit]
   refine (hrest.add (tendsto_finsetSum _ hT)).congr' ?_
