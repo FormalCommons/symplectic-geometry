@@ -43,8 +43,8 @@ multiplication of the coefficients
 cross product of pairs in maps of pairs, the maps of pairs move to the end of both sides, where
 the associativity of pairs applies; the remaining maps of pairs agree because the associator of
 `TopCat` is that homeomorphism (`TopCat.tensorObjIsoProd_hom_whiskerRight_comp_ofHom_prodAssoc`).
-Both the cross product of local homology classes
-(`SymplecticGeometry.localHomologyCrossAt_assoc`) and the cross product of local homology at the
+Both the cross product of local homology at points
+(`SymplecticGeometry.localHomologyMulCrossAt_assoc`) and the cross product of local homology at the
 origin of a vector space (`TauCeti.singularHomologyComplZeroPairCross_assoc`) are derived from
 these.
 
