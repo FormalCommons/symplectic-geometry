@@ -16,11 +16,11 @@ For a thickened Floer trajectory `x` and a datum `α`, each extra mark `k` of `�
 segment of `α` that does not lie over a puncture
 (`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), and the map of `x`,
 read through the face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the
-divisor of `α` (`Floer.ThickenedTrajectory.faceMap_mem_divisor`). There the map is transverse to
-the divisor, so the derivative there of any map transverse to the divisor that takes this value
-has rank at least two (`Floer.ThickenedTrajectory.not_rank_mfderiv_le_one_of_isTransverseAt`, by
-`Floer.not_isTransverseAt_of_rank_mfderiv_le_one`). The map read through a face takes the same
-value at two points where the map `w` does (`Floer.PreTrajectory.faceMap_eq_of_map_eq`).
+divisor of `α` (`Floer.ThickenedTrajectory.faceMap_mem_divisor`). That divisor has a chart at each
+of its points, so a map whose derivative there has rank at most one is not transverse to it
+(`Floer.IsDivisorModel.not_isTransverseAt_of_rank_mfderiv_le_one`). The map read through a
+face takes the same value at two points where the map `w` does
+(`Floer.PreTrajectory.faceMap_eq_of_map_eq`).
 
 The component that carries the mark is therefore not trivial in the sense of
 `Floer.Trajectory.IsTrivialComponent`:
@@ -30,7 +30,8 @@ The component that carries the mark is therefore not trivial in the sense of
   (`Floer.ThickenedTrajectory.not_forall_sphereMap_eq_of_marking_inr`);
 * on a cylinder whose flow line is constant and whose map does not depend on `s`, the map read
   through the face depends only on `t`, so its derivative has rank at most one
-  (Tau Ceti's `TauCeti.mfderiv_comp_snd`,
+  at each `cylinderPoint`, which every point of the punctured cylinder is
+  (`Floer.TrajectoryDomain.exists_cylinderPoint_eq`; Tau Ceti's `TauCeti.mfderiv_comp_snd`,
   `Floer.ThickenedTrajectory.not_trivial_cylinder_of_marking_inr`).
 
 `Floer.ThickenedTrajectory.not_trivial_component_marking_inr` puts the two cases together, with
@@ -105,26 +106,6 @@ theorem faceMap_mem_divisor (α : A) (k : Fin α.val.2.r) :
       simplexIncl M _ '' α.val.2.divisor :=
   (x.mem_divisor_iff α _ ⟨_, mem_range_self _, rfl⟩).2 ⟨k, rfl⟩
 
-/-- **The map has rank at least two at an extra mark.** If a map `f` from a manifold takes at `z`
-the value of the map of `x`, read through the face of the place of `α`, at the extra mark `k` of
-`α`, and is transverse there to the divisor of `α`, then its derivative at `z` does not have rank
-at most one. -/
-theorem not_rank_mfderiv_le_one_of_isTransverseAt {E_S H_S : Type*} [NormedAddCommGroup E_S]
-    [NormedSpace ℝ E_S] [TopologicalSpace H_S] {I_S : ModelWithCorners ℝ E_S H_S} {S : Type*}
-    [TopologicalSpace S] [ChartedSpace H_S S] (α : A) (k : Fin α.val.2.r)
-    {f : S → M × AddCircle (1 : ℝ) × (Fin α.val.fst.val.k → ℝ)} {z : S}
-    (hf : f z = x.faceMap α.val.fst.val.e
-      ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩)
-    (ht : IsTransverseAt I_S I α.val.2.divisor f z) :
-    ¬(mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ))) f z).toLinearMap.rank ≤
-      1 := by
-  intro hr
-  have hD := x.faceMap_mem_divisor α k
-  rw [← hf] at hD
-  obtain ⟨q, hq, hqf⟩ := hD
-  have c := (isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor q hq).some
-  exact not_isTransverseAt_of_rank_mfderiv_le_one ⟨q, hq, hqf⟩ c (hqf ▸ c.mem_source) hr ht
-
 /-- **No extra mark lies on a sphere where `u` is constant.** If the extra mark `k` of a datum `α`
 lies on a component `v` that is not a cylinder, then the map of the sphere `v` is not constant:
 otherwise the map read through the face would be constant on `v`, and could not be transverse to
@@ -148,8 +129,12 @@ theorem not_forall_sphereMap_eq_of_marking_inr (α : A) (k : Fin α.val.2.r) {v 
         ← PreTrajectory.sphereMap_apply, ← PreTrajectory.sphereMap_apply, hconst z P.2]
   have hs := TrajectoryDomain.fst_segmentIncl_mem_segmentSet (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
-  refine x.not_rank_mfderiv_le_one_of_isTransverseAt α k (f := f) (z := P.2) (congrArg _ hy.symm)
-    ((x.isTransverse_sphere α v hv (hk ▸ hs)).isTransverseAt P.2) ?_
+  have hz : f P.2 ∈ simplexIncl M _ '' α.val.2.divisor := by
+    rw [show f P.2 = _ from congrArg (x.faceMap α.val.fst.val.e) hy.symm]
+    exact x.faceMap_mem_divisor α k
+  have ht := (x.isTransverse_sphere α v hv (hk ▸ hs)).isTransverseAt P.2
+  refine α.val.2.isDivisorModel_divisor.not_isTransverseAt_of_rank_mfderiv_le_one
+    (n := α.val.fst.val.k) hz ?_ ht
   rw [hfc, mfderiv_const, ContinuousLinearMap.toLinearMap_zero, LinearMap.rank_zero]
   exact zero_le_one
 
@@ -169,19 +154,9 @@ theorem not_trivial_cylinder_of_marking_inr (α : A) (k : Fin α.val.2.r)
   set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
   have hPeq : P = ⟨x.domain.cylinders i, P.2⟩ := Sigma.ext hk .rfl
-  have h0 := x.domain.mk_mem_punctured_iff.1 hp i
-  obtain ⟨ζ, hζ⟩ := OnePoint.ne_infty_iff_exists.1 fun h ↦
-    h0.2 (hPeq.trans (congrArg (Sigma.mk _) h))
-  have hζ0 : ζ ≠ 0 := by
-    rintro rfl
-    exact h0.1 (hPeq.trans (congrArg (Sigma.mk _) hζ.symm))
-  obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective (Complex.cylinderCoord ζ).2
-  have hy : x.domain.cylinderPoint i ((Complex.cylinderCoord ζ).1, t) = ⟨_, hp⟩ := by
-    refine Subtype.ext ?_
-    rw [TrajectoryDomain.coe_cylinderPoint]
-    refine congrArg _ (hPeq.trans (congrArg (Sigma.mk _) (hζ.symm.trans ?_))).symm
-    rw [show ((t : ℝ) : AddCircle (1 : ℝ)) = (Complex.cylinderCoord ζ).2 from ht,
-      Prod.mk.eta, Complex.cylinderExp_cylinderCoord hζ0]
+  obtain ⟨y, hy⟩ := x.domain.exists_cylinderPoint_eq (hPeq ▸ hp)
+  replace hy : x.domain.cylinderPoint i y = ⟨_, hp⟩ :=
+    hy.trans (Subtype.ext (congrArg (Quotient.mk _) hPeq.symm))
   set f := fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)
   have hfs : f = (fun t ↦ f (0, t)) ∘ Prod.snd := funext fun z ↦
     x.faceMap_eq_of_map_eq _ <| by
@@ -191,9 +166,12 @@ theorem not_trivial_cylinder_of_marking_inr (α : A) (k : Fin α.val.2.r)
         rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.coe_curve_apply, hℓ z.1 0])))
   have hs := TrajectoryDomain.fst_segmentIncl_mem_segmentSet (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
-  refine x.not_rank_mfderiv_le_one_of_isTransverseAt α k (f := f)
-    (z := ((Complex.cylinderCoord ζ).1, t)) (congrArg _ hy)
-    ((x.isTransverse_cylinder α i (hk ▸ hs)).isTransverseAt _) ?_
+  have hz : f y ∈ simplexIncl M _ '' α.val.2.divisor := by
+    rw [show f y = _ from congrArg (x.faceMap α.val.fst.val.e) hy]
+    exact x.faceMap_mem_divisor α k
+  have ht := (x.isTransverse_cylinder α i (hk ▸ hs)).isTransverseAt y
+  refine α.val.2.isDivisorModel_divisor.not_isTransverseAt_of_rank_mfderiv_le_one
+    (n := α.val.fst.val.k) hz ?_ ht
   rw [← mfderiv_prod_modelWithCornersSelf_source, hfs, TauCeti.mfderiv_comp_snd,
     ContinuousLinearMap.toLinearMap_comp]
   exact (LinearMap.rank_comp_le_left _ _).trans
