@@ -202,13 +202,7 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`),
 trajectories. -/
 structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (h : n = 0 →
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea p <
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea q)
+    (h : TrajectoryActionLT hω harea σ p q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1
     extends PreTrajectory σ p q where
@@ -791,13 +785,7 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`),
 spaces, as sets without their topology. -/
 abbrev thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (h : n = 0 →
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea p <
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea q)
+    (h : TrajectoryActionLT hω harea σ p q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1 :=
   ObjectProperty.IsoClasses
@@ -822,7 +810,7 @@ least as `𝔰` (`range_toTrajectoryModuli`). -/
 def toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → trajectoryModuli σ p q :=
   lift (fun x hx ↦ mk (x.toTrajectoryOfEqEmpty rfl)
       ((x.isStable_iff_of_eq_empty).1 hx))
-    fun x y _ _ e ↦ mk_eq_mk_of_iso _ _ (x.homEquivOfEqEmpty y e)
+    fun x y _ _ e ↦ mk_eq_mk_of_hom _ _ (x.homEquivOfEqEmpty y e)
 
 @[simp]
 theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ p q h 𝔰 ∅) (hx : x.IsStable) :

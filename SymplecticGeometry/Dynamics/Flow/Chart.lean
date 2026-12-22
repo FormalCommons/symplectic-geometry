@@ -261,8 +261,6 @@ theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
       Eₛ.isClosed_of_finiteDimensional
   let j : (Eₛ × Eᵤ) ≃L[ℝ] V := Submodule.prodEquivOfIsTopCompl Eₛ Eᵤ hE'
   have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := Submodule.prodEquivOfIsTopCompl_apply hE' p
-  have hjs (w : V) : j.symm w = (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).symm w := by
-    rw [Submodule.coe_symm_prodEquivOfIsTopCompl]
   have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
   -- A point outside every small box, unless `Eₛ × Eᵤ` is zero.
   obtain ⟨J, hJ⟩ : ∃ J : Eₛ × Eᵤ, J ≠ 0 ∨ Subsingleton (Eₛ × Eᵤ) := by
@@ -331,10 +329,12 @@ theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
     exact (j.symm.continuous.comp_continuousOn (q.continuousOn.comp hφ
       fun p hp ↦ ((hr hp.2).2 p.1 hp.1).1)).congr fun p hp ↦ hΦ ((hr hp.2).2 p.1 hp.1).1
   · have h := (hr (hax₁ hy)).2 s hs
-    rw [hΦ h.1, hjs, Submodule.prodEquivOfIsCompl_symm_apply_fst_eq_zero]
+    rw [hΦ h.1, Submodule.coe_symm_prodEquivOfIsTopCompl,
+      Submodule.prodEquivOfIsCompl_symm_apply_fst_eq_zero]
     exact h.2.2 (by simp [hj])
   · have h := (hr (hax₂ hx)).2 s hs
-    rw [hΦ h.1, hjs, Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero]
+    rw [hΦ h.1, Submodule.coe_symm_prodEquivOfIsTopCompl,
+      Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero]
     exact h.2.1 (by simp [hj])
   · rw [hΦ ((hr hx).2 s hs).1, ← hj, j.apply_symm_apply, ← hj x, comp_apply, comp_apply]
   · -- Where `Φ t x` lies in the box, there is no cut-off at time `t`.

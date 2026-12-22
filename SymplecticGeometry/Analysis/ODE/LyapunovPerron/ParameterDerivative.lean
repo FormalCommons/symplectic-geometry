@@ -8,7 +8,7 @@ module
 import TauCeti.Analysis.ODE.LyapunovPerron.Local
 import TauCeti.Analysis.ODE.LyapunovPerron.VectorField
 import SymplecticGeometry.Analysis.ODE.LyapunovPerron.VectorField
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 public import TauCeti.Analysis.ODE.LyapunovPerron.Smooth
 import SymplecticGeometry.Topology.ContinuousMap.Bounded.Normed
 
