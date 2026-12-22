@@ -246,7 +246,6 @@ theorem marking_point_reindex (l : L') : (C.reindex e).marking.point l = C.marki
 
 /-- Forgetting marks of a tree of spheres with another marking `m` gives the tree of spheres with
 the marking `m` relabelled along `f`. -/
-@[simp]
 theorem reindex_withMarking {L'' : Type*} (m : Marking C.data L'') (f : L' ↪ L'') :
     (C.withMarking m).reindex f = C.withMarking (m.reindex f) :=
   (rfl)
