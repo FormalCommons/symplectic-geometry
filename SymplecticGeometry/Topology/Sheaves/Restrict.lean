@@ -57,8 +57,9 @@ isomorphisms together.
 * `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`: for an open embedding `f`, Mathlib's
   naive pullback `IsOpenEmbedding.sheafPullback` followed by the pushforward along the
   homeomorphism `X ≅ f(X)` is isomorphic to restriction to `f(X)`, with its components on opens.
-* `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: its case `f = U.inclusion'`, the
-  composite of the pushforward of sheaves along `U.inclusion'` with `U.sheafRestrict`.
+* `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: its case of the inclusion
+  `TopCat.of U ⟶ X`, written as `TopCat.ofHom` of `Subtype.val` as in `Opens.sheafRestrict`: the
+  composite of the pushforward of sheaves along it with `U.sheafRestrict`.
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIso`: its component at a sheaf `G` on `U`, with
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
   `sheafRestrictPushforwardIso_inv_hom_app`).
@@ -67,7 +68,10 @@ isomorphisms together.
   isomorphic to restriction to `f⁻¹(U)` followed by the pushforward along `f⁻¹(U) → U`, with its
   components on opens (`pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app`).
 * `TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`: restriction of sheaves to `U` is left
-  adjoint to the pushforward along the inclusion of `U`; its counit is
+  adjoint to the pushforward along the inclusion `TopCat.of U ⟶ X`, so that both functors meet in
+  the sheaves on `TopCat.of U`. On an open `W` of `X`, its unit is a restriction map of `F`
+  followed by two `eqToHom`s (`sheafRestrictPushforwardAdjunction_unit_app_hom_app`), so that
+  composites with it reassociate without unfolding. Its counit is
   `pushforwardCompSheafRestrictIso` (`sheafRestrictPushforwardAdjunction_counit`), so the
   restriction to `U` of the morphism `F ⟶ ι_* G` that it attaches to a morphism of restrictions to
   `U` gives that morphism back
@@ -82,9 +86,9 @@ isomorphisms together.
   `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion`, with the lemmas above about them: the
   same for an open subset `s` given as a set with `hs : IsOpen s`, restricting to the open
   `⟨s, hs⟩` and pushing forward along `TopCat.ofHom (ContinuousMap.subtypeVal s)` in place of
-  `Opens.inclusion'`. The first two are the declarations for `⟨s, hs⟩`, as their `_def` lemmas
-  say; the third, like the one for opens, is `sheafRestrictPushforwardIso` of `V` at the
-  pushforward along `s → V`, as its `_def` lemma says.
+  `TopCat.ofHom` of `Subtype.val` on `⟨s, hs⟩`. The first two are the declarations for `⟨s, hs⟩`,
+  as their `_def` lemmas say; the third, like the one for opens, is `sheafRestrictPushforwardIso`
+  of `V` at the pushforward along `s → V`, as its `_def` lemma says.
   On an open `W` of `X`, the morphism that `IsOpen.sheafRestrictPushforwardAdjunction` attaches to
   `α : F|_s ⟶ G` is a restriction map of `F` followed by a component of `α`
   (`IsOpen.sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app`), written with the
@@ -92,8 +96,7 @@ isomorphisms together.
   `TopCat.Sheaf.pushforward_obj_obj_obj` (from `Pushforward.lean`), so that composites with it
   reassociate without unfolding.
   The unit is written the same way, as a restriction map of `F` followed by these two
-  `eqToHom`s (`IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`); its form for opens
-  cannot be, since the adjunction for opens is typed only up to unfolding.
+  `eqToHom`s (`IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`), as for opens.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -281,15 +284,18 @@ variable {X : TopCat.{u}} (U : Opens X) (A : Type v) [Category.{w} A]
 /-- Restricting to an open subset `U` the pushforward of a sheaf on `U` along the inclusion gives
 back that sheaf, naturally in the sheaf. -/
 noncomputable def pushforwardCompSheafRestrictIso :
-    TopCat.Sheaf.pushforward A U.inclusion' ⋙ U.sheafRestrict ≅ 𝟭 ((TopCat.of U).Sheaf A) :=
-  U.isOpenEmbedding.pushforwardCompSheafPushforwardIso A
+    TopCat.Sheaf.pushforward A (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ⋙
+      U.sheafRestrict ≅ 𝟭 ((TopCat.of U).Sheaf A) :=
+  U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso A
 
 variable {A}
 
 /-- The restriction to an open subset `U` of the pushforward of a sheaf `G` on `U` along the
 inclusion is isomorphic to `G`. -/
 noncomputable def sheafRestrictPushforwardIso (G : (TopCat.of U).Sheaf A) :
-    U.sheafRestrict.obj ((TopCat.Sheaf.pushforward A U.inclusion').obj G) ≅ G :=
+    U.sheafRestrict.obj
+        ((TopCat.Sheaf.pushforward A
+          (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj G) ≅ G :=
   (U.pushforwardCompSheafRestrictIso A).app G
 
 /-- On an open `V` of `U`, the isomorphism `sheafRestrictPushforwardIso` is the restriction map of
@@ -382,30 +388,36 @@ section ConstantSheaf
 variable {X : TopCat.{u}} (U : Opens X) (A : Type v) [Category.{w} A]
 
 /-- Restriction of sheaves to an open subset `U` is left adjoint to the pushforward along the
-inclusion `U.inclusion'` of `U`. This is Mathlib's `Adjunction.sheafPushforwardContinuous` applied
-to the adjunction `IsOpenMap.adjunction` between taking images and taking preimages of opens. -/
+inclusion `TopCat.of U ⟶ X`, written as `TopCat.ofHom` of `Subtype.val` as in the definition of
+`Opens.sheafRestrict`, so that both functors meet in the category of sheaves on `TopCat.of U`. This
+is Mathlib's `Adjunction.sheafPushforwardContinuous` applied to the adjunction
+`IsOpenMap.adjunction` between taking images and taking preimages of opens. -/
 noncomputable def sheafRestrictPushforwardAdjunction :
-    U.sheafRestrict ⊣ TopCat.Sheaf.pushforward A U.inclusion' :=
+    U.sheafRestrict ⊣
+      TopCat.Sheaf.pushforward A (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) :=
   U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
 
 variable {A}
 
 /-- On an open `W` of `X`, the unit of `sheafRestrictPushforwardAdjunction` at a sheaf `F` is the
-restriction map of `F` from `W` to `W ∩ U`, the image of the preimage of `W` in `U`.
-
-The two sides have the same type only up to unfolding, and no right side can fix that: the
-adjunction composes `U.sheafRestrict`, whose sheaves live on `↥U`, with the pushforward along
-`U.inclusion'`, whose sheaves live on `(Opens.toTopCat X).obj U`, so the target of the unit is
-already a term that type-checks only by unfolding. Composites with this lemma therefore do not
-reassociate after a rewrite; `IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app`, for the
-adjunction stated with the pushforward along `ContinuousMap.subtypeVal`, is the form that does. -/
-@[simp]
+restriction map of `F` from `W` to `W ∩ U`, the image of the preimage `ι⁻¹(W)` in `U`. The sections
+of `F` over that image are those of `F|_U` over `ι⁻¹(W)` by `sheafRestrict_obj_obj_obj'`, and these
+are the sections of `ι_* (F|_U)` over `W` by `TopCat.Sheaf.pushforward_obj_obj_obj`; the two
+`eqToHom`s make both sides have the same type without unfolding `Opens.sheafRestrict` or the
+pushforward, so that composites with the unit reassociate after a rewrite. -/
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
     (F : Sheaf (Opens.grothendieckTopology X) A) (W : Opens X) :
     ((U.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
-      F.obj.map (homOfLE (U.isOpenEmbedding.isOpenMap.functor_obj_map_obj_le W)).op := by
-  exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app
-    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)
+      F.obj.map (homOfLE (U.isOpenEmbedding_ofHom_val.isOpenMap.functor_obj_map_obj_le W)).op ≫
+        eqToHom (U.sheafRestrict_obj_obj_obj' F
+          ((Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj W)).symm ≫
+        eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj
+          (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
+          (U.sheafRestrict.obj F) W).symm := by
+  rw [eqToHom_trans]
+  -- the composite of the two `eqToHom`s is an identity by definition
+  exact (Adjunction.sheafPushforwardContinuous_unit_app_hom_app
+    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)).trans (Category.comp_id _).symm
 
 variable (A) in
 /-- The counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
@@ -415,12 +427,11 @@ lemma sheafRestrictPushforwardAdjunction_counit :
     (U.sheafRestrictPushforwardAdjunction A).counit =
       (U.pushforwardCompSheafRestrictIso A).hom := by
   ext G V
-  rw [sheafRestrictPushforwardAdjunction]
-  -- `exact` rather than `rw`: the counit lives on sheaves on `(toTopCat X).obj U`, the lemma on
-  -- sheaves on `TopCat.of U`, whose category instances agree only up to unfolding
-  exact (Adjunction.sheafPushforwardContinuous_counit_app_hom_app
-    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ G V).trans
-    (U.isOpenEmbedding.pushforwardCompSheafPushforwardIso_hom_app_hom_app G (unop V)).symm
+  rw [sheafRestrictPushforwardAdjunction, Adjunction.sheafPushforwardContinuous_counit_app_hom_app,
+    pushforwardCompSheafRestrictIso,
+    Topology.IsOpenEmbedding.pushforwardCompSheafPushforwardIso_hom_app_hom_app]
+  -- both are restriction maps of `G` between the same opens
+  congr 2
 
 /-- At a sheaf `G` on `U`, the counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
 `sheafRestrictPushforwardIso G`. -/
@@ -428,10 +439,7 @@ lemma sheafRestrictPushforwardAdjunction_counit :
 lemma sheafRestrictPushforwardAdjunction_counit_app (G : (TopCat.of U).Sheaf A) :
     (U.sheafRestrictPushforwardAdjunction A).counit.app G =
       (U.sheafRestrictPushforwardIso G).hom := by
-  rw [sheafRestrictPushforwardAdjunction_counit, sheafRestrictPushforwardIso]
-  -- `exact` rather than `rw`: `Iso.app` is typed with sheaves on `(toTopCat X).obj U`, the
-  -- statement with sheaves on `TopCat.of U`, whose category instances agree only up to unfolding
-  exact (Iso.app_hom _ _).symm
+  rw [sheafRestrictPushforwardAdjunction_counit, sheafRestrictPushforwardIso, Iso.app_hom]
 
 /-- The counit of `sheafRestrictPushforwardAdjunction` is an isomorphism, so the pushforward of
 sheaves along the inclusion of `U` is fully faithful. -/
@@ -471,9 +479,13 @@ lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_
   rw [Adjunction.comp_unit_app (constantSheafAdj _ A Limits.isTerminalTop)
     (U.sheafRestrictPushforwardAdjunction A), Category.assoc] at this
   simp only [Functor.flip_obj_map, ObjectProperty.ι_map,
-    sheafRestrictPushforwardAdjunction_unit_app_hom_app] at this
+    sheafRestrictPushforwardAdjunction_unit_app_hom_app, Category.assoc,
+    eqToHom_trans_assoc] at this
   rw [constantSheafCompSheafRestrictIso]
-  exact this
+  refine Eq.trans ?_ this
+  -- the `eqToHom` that the unit lemma leaves is one between terms equal by definition, so it is
+  -- the identity by definition
+  exact congrArg (_ ≫ _ ≫ ·) (Category.id_comp _).symm
 
 end ConstantSheaf
 
@@ -487,7 +499,9 @@ attaches to the composite of a morphism `f : F|_U ⟶ (ι_* G)|_U` with the isom
 lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom (F : X.Sheaf A)
     (G : (TopCat.of U).Sheaf A)
     (f : U.sheafRestrict.obj F ⟶
-      U.sheafRestrict.obj ((TopCat.Sheaf.pushforward A U.inclusion').obj G)) :
+      U.sheafRestrict.obj
+        ((TopCat.Sheaf.pushforward A
+          (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj G)) :
     U.sheafRestrict.map ((U.sheafRestrictPushforwardAdjunction A).homEquiv F G
       (f ≫ (U.sheafRestrictPushforwardIso G).hom)) = f := by
   have h := ((U.sheafRestrictPushforwardAdjunction A).homEquiv_counit
@@ -501,7 +515,9 @@ variable {U} {V : Opens X} (h : U ≤ V)
 /-- For opens `U ≤ V` of `X`, restricting to `V` the pushforward of a sheaf `G` on `U` along the
 inclusion `U → X` gives the pushforward of `G` along the inclusion `U → V`. -/
 noncomputable def sheafRestrictPushforwardIsoPushforwardInclusion (G : (TopCat.of U).Sheaf A) :
-    V.sheafRestrict.obj ((TopCat.Sheaf.pushforward A U.inclusion').obj G) ≅
+    V.sheafRestrict.obj
+        ((TopCat.Sheaf.pushforward A
+          (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj G) ≅
       (TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.inclusion h) :
         TopCat.of U ⟶ TopCat.of V)).obj G :=
   -- the pushforward along `U → X` is the pushforward along `U → V` followed by that along
@@ -523,7 +539,9 @@ lemma sheafRestrictPushforwardIsoPushforwardInclusion_def (G : (TopCat.of U).She
 @[reassoc]
 lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
     {G G' : (TopCat.of U).Sheaf A} (g : G ⟶ G') :
-    V.sheafRestrict.map ((TopCat.Sheaf.pushforward A U.inclusion').map g) ≫
+    V.sheafRestrict.map
+          ((TopCat.Sheaf.pushforward A
+            (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).map g) ≫
         (sheafRestrictPushforwardIsoPushforwardInclusion h G').hom =
       (sheafRestrictPushforwardIsoPushforwardInclusion h G).hom ≫
         (TopCat.Sheaf.pushforward A
@@ -619,8 +637,12 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   simp only [NatTrans.comp_app, Category.assoc,
     ObjectProperty.FullSubcategory.comp_hom, TopCat.Sheaf.pushforward_map]
   congr 1
-  exact congrArg (· ≫ _)
-    (sheafRestrictPushforwardAdjunction_unit_app_hom_app U _ ((Opens.map f).obj V)).symm
+  have hu := sheafRestrictPushforwardAdjunction_unit_app_hom_app U
+    ((TopCat.Sheaf.pullback C f).obj F) ((Opens.map f).obj V)
+  rw [eqToHom_trans] at hu
+  -- the `eqToHom` left in `hu` is one between terms equal by definition, so it is the identity by
+  -- definition
+  exact congrArg (· ≫ _) ((Category.comp_id _).symm.trans hu.symm)
 
 variable (C) in
 /-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
@@ -677,15 +699,18 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : 
   refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun W hxW ↦ ?_
   obtain ⟨V, hVW, hxV, hV⟩ := h W hxW
   refine ⟨V, hVW, hxV, ?_⟩
-  have e : F.presheaf.map (homOfLE (U.isOpenEmbedding.isOpenMap.functor_obj_map_obj_le V) :
-      U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj V) ⟶ V).op =
+  have e : F.presheaf.map
+        (homOfLE (U.isOpenEmbedding_ofHom_val.isOpenMap.functor_obj_map_obj_le V)).op =
         F.presheaf.map (homOfLE inf_le_left).op ≫
           F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op := by
     rw [← Functor.map_comp, ← op_comp]
     congr 2
   have : IsIso (F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op) := inferInstance
+  have : IsIso (F.presheaf.map
+      (homOfLE (U.isOpenEmbedding_ofHom_val.isOpenMap.functor_obj_map_obj_le V)).op) :=
+    e ▸ IsIso.comp_isIso' hV this
   rw [sheafRestrictPushforwardAdjunction_unit_app_hom_app]
-  exact e ▸ IsIso.comp_isIso' hV this
+  infer_instance
 
 /-- A morphism of sheaves, valued in a concrete category whose forgetful functor reflects
 isomorphisms and preserves limits and filtered colimits, that induces isomorphisms on the stalks at
@@ -1021,14 +1046,14 @@ namespace IsOpen
 
 The isomorphisms and the adjunction above, for an open subset `s` of `X` given as a set with
 `hs : IsOpen s`, with the pushforward along `TopCat.ofHom (ContinuousMap.subtypeVal s)` in place
-of the pushforward along `Opens.inclusion'` of the open `⟨s, hs⟩`. The two inclusions agree by
-definition (`Opens.inclusion'` is exposed), so `IsOpen.sheafRestrictPushforwardIso` and
+of the pushforward along `TopCat.ofHom` of `Subtype.val` on the open `⟨s, hs⟩`. The two inclusions
+agree by definition, so `IsOpen.sheafRestrictPushforwardIso` and
 `IsOpen.sheafRestrictPushforwardAdjunction` are the ones for `⟨s, hs⟩`, as their `_def` lemmas
 say, while `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion`, like the one for opens, is
 `sheafRestrictPushforwardIso` of `V`, as its `_def` lemma says. Each lemma is the one for
-`⟨s, hs⟩`, whose statement Lean matches with this one by unfolding `Opens.inclusion'`. Stated
-for `ContinuousMap.subtypeVal`, they can be rewritten with in goals about a sheaf pushed forward
-along it, where `rw` does not unfold `Opens.inclusion'`. -/
+`⟨s, hs⟩`, whose statement Lean matches with this one by unfolding `ContinuousMap.subtypeVal`.
+Stated for `ContinuousMap.subtypeVal`, they can be rewritten with in goals about a sheaf pushed
+forward along it, where `rw` does not unfold it. -/
 
 variable {X : TopCat.{u}} {s : Set X} (hs : IsOpen s) {A : Type v} [Category.{w} A]
 
@@ -1105,11 +1130,8 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app (F : X.Sheaf A) (W : O
         eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ F
           ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W)).symm ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
-          ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F) W).symm := by
-  rw [eqToHom_trans]
-  -- the composite of the two `eqToHom`s is an identity by definition
-  exact (Opens.sheafRestrictPushforwardAdjunction_unit_app_hom_app ⟨s, hs⟩ F W).trans
-    (Category.comp_id _).symm
+          ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F) W).symm :=
+  Opens.sheafRestrictPushforwardAdjunction_unit_app_hom_app ⟨s, hs⟩ F W
 
 /-- At a sheaf `G` on `s`, the counit of `IsOpen.sheafRestrictPushforwardAdjunction` is the
 isomorphism `IsOpen.sheafRestrictPushforwardIso G`. -/
