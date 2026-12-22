@@ -870,8 +870,8 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    rest: there are `δ₁' > 0` and `δ₂' > 0` such that for every
    `ρ₂ ∈ Ioc 0 (min δ₂' r')` and every box estimate at box
    `k + 1` of radius `r'` with slope bound at least `L'`, there are `τ₁ > 0`,
-   `a' ∈ Ioc 0 a`, `Γ'`, `P'`, `h₁`, `T₁` with `a' ≤ Real.exp (-T₁)` and
-   `ε' > 0` such that, for `D' = D.updateBox (k + 1) ρ₂ r' T` and
+   `a' ∈ Ioc 0 a`, `Γ'`, `P'`, `h₁`, `T₁` with `a' ≤ Real.exp (-T₁)`,
+   `ε' > 0` and `ν` such that, for `D' = D.updateBox (k + 1) ρ₂ r' T` and
    `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`:
    `D'.IsParamChart Γ₁ (k + 1) a' S' (D'.succChains G Γ₁ a' δ₁' pr) P'`;
    `D'.HasChainExitGraphs (k + 1) a' S' P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') m' μ' γ' h₁ T₁`,
@@ -880,7 +880,11 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    and `μ' x` the triple of `x.2.1 (Fin.last k).castSucc`,
    `μ (x.1, Fin.init x.2.1, Fin.init x.2.2)` and
    `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
-   the clause on the broken trajectory of point 3; and the reachability
+   the clause on the broken trajectory of point 3; the transition clause of
+   `ν` and the slice clause `pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2` for
+   `q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`; the covering of
+   `closedBall z ε'` by `ν τ p` over `‖s‖ ≤ δ₁'`, `‖u‖ ≤ ρ₂` for
+   `τ ∈ Icc 0 a'` and `p ∈ A`; and the reachability
    clause of `exists_continuousOn_mem_paramChains_succ` for the chains of
    `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`. So the conclusion
    has the form of the hypothesis at the next box. Its proof applies

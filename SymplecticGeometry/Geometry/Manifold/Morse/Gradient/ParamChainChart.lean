@@ -751,8 +751,9 @@ radius `r'`, there are `δ₁', δ₂' > 0` such that, for every entrance radius
 `ρ₂ ∈ (0, min δ₂' r']` and all box estimates at box `k + 1` of radius `r'` with slope bound at
 least `L'`, there are `τ₁ > 0`,
 `a' ∈ (0, a]`, `T₁` with `a' ≤ e ^ (-T₁)`, discs `Γ'`, exit graphs `h₁`, a map `P'`, `ε' > 0`
-and an exit coordinate `ν` with the following properties, where `D'` is `D` with entrance radius `ρ₂`, radius `r'` and
-transition time `T` at box `k + 1` (`BoxChainData.updateBox`) and `Γ₁` is `Γ` with disc
+and an exit coordinate `ν` with the following properties, where `D'` is `D` with entrance
+radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1` (`BoxChainData.updateBox`) and
+`Γ₁` is `Γ` with disc
 `D'.succDisc μ Γ' pr` at box `k + 1`:
 * `P'` parametrizes the chains `D'.succChains G Γ₁ a' δ₁' pr` by the cube
   `[0, a'] ^ (k + 2) × (S × closedBall 0 δ₁') × closedBall 0 r'`;
