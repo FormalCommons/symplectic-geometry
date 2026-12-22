@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Topology.UniformSpace.HeineCantor
+import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 
 /-!
 # Graph coordinates along a fibre chart
@@ -509,9 +510,10 @@ theorem isComplexLinear_mvfderiv_add_perturbationInCharts
     mvfderiv_eq_mfderiv]
   -- The same: `LinearMap.comp_apply` does not rewrite the composite applied to `w`.
   rfl
+
 /-- **The coordinates of a thickened map in charts are differentiable.** Let `x` be a thickened
-map, `σ γ` partial diffeomorphisms from `B × ℂ` to the total spaces of the chart families of the
-data `γ`, `y₀` a point of `M`, and `z` a point of the normalization such that, for every `γ`,
+map, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of
+the data `γ`, `y₀` a point of `M`, and `z` a point of the normalization such that, for every `γ`,
 `x.φ γ z` is not a flag point and its lift lies in the target of `σ γ`, and such that `x.u z`
 lies in the source of the extended chart at `y₀`. Then `z ↦ (v z, u' z)` is real differentiable
 at `z`, where `v z = (ψ_γ z)_γ` with
@@ -537,12 +539,9 @@ the notation and hypotheses of
 the differential at `z` of `z ↦ (v z, u' z)` is complex linear, from multiplication by `i` to the
 skew structure of the data read in charts
 (`SymplecticGeometry.StableMap.skewStructureInCharts`) at the parameter `q` and the point
-`(v z, u' z)`. Its first component is holomorphic by
-`CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift_comp`, and its second, plus the
-perturbation term after the first, by the thickened equation in charts; the skew structure is
-Tau Ceti's skew product (`SymplecticGeometry.StableMap.isComplexLinear_skewStructure_iff`). This
-is the graph construction of Gromov, as in [McDuffSalamon2012], Section 8.1, for the curve and
-its coordinates in fibre charts in place of the graph of a map on a Riemann surface. -/
+`(v z, u' z)`. This is the graph construction of Gromov, as in [McDuffSalamon2012], Section
+8.1, for the coordinates of the curve in fibre charts in place of the identity of a Riemann
+surface. -/
 theorem isComplexLinear_mvfderiv_skewStructureInCharts
     [FiniteDimensional ℝ F] (x : ThickenedMap Jfam β A)
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
@@ -576,10 +575,9 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
     fun γ ↦ by
       rw [PartialEquiv.left_inv _ (hb γ)]
       exact (CurveChart.apply_mk_snd_symm_normalizationLift (hσ γ) (hz γ) (hzσ γ)).1
-  let J₀ : AlmostComplexStructure ℂ :=
-    .ofLinearMap (DistribSMul.toLinearMap ℝ ℂ Complex.I) fun v ↦ by simp [← mul_assoc]
+  let J₀ := AlmostComplexStructure.ofComplexModule ℂ
   have hJ₀ : J₀.toLinearMap = DistribSMul.toLinearMap ℝ ℂ Complex.I :=
-    LinearMap.ext (AlmostComplexStructure.ofLinearMap_apply _ _)
+    LinearMap.ext AlmostComplexStructure.ofComplexModule_apply
   rw [skewStructureInCharts_def, ← hJ₀]
   refine (isComplexLinear_skewStructure_iff J₀ ?_ ?_).2 ⟨?_, ?_⟩
   · exact fibreStructureInCharts_mul_self hσ hw
