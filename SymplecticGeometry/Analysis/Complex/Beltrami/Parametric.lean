@@ -84,8 +84,6 @@ open Complex Filter Metric Topology
 open scoped ComplexConjugate
 open scoped NNReal
 
-universe u
-
 namespace TauCeti.Beltrami
 
 /-- Let `J` be a family of fields of almost complex structures on the plane, parametrized by a
@@ -157,7 +155,7 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames {B : 
     {w₀ : ℂ}
     (hJ : ContDiffAt ℝ 1
       (fun p : B × ℂ ↦ LinearMap.toContinuousLinearMap (J p.1 p.2).toLinearMap) (b₀, w₀))
-    (hJ₀ : stdComplexSymplecticForm.Tames (J b₀ w₀)) {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type u}
+    (hJ₀ : stdComplexSymplecticForm.Tames (J b₀ w₀)) {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*}
     {l : Filter ι} {bs : ι → B} (hbs : Tendsto bs l (𝓝 b₀)) :
     ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
       ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : ι → OpenPartialHomeomorph ℂ ℂ),
@@ -172,43 +170,29 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames {B : 
           (∀ᶠ m in l, T ⊆ (es m).target ∧ ContDiffOn ℝ 1 (es m).symm T) ∧
           TendstoUniformlyOn (fun m ↦ ⇑(es m).symm) e.symm l T ∧
           TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m).symm) (fderiv ℝ e.symm) l T := by
-  -- The statement along a nontrivial filter; along `⊥`, a constant family satisfies it.
-  have main {κ : Type u} (l' : Filter κ) [l'.NeBot] (bs' : κ → B) (hbs' : Tendsto bs' l' (𝓝 b₀)) :
-      ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
-        ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : κ → OpenPartialHomeomorph ℂ ℂ),
-          e.source = V ∧ ContDiffOn ℝ 1 e V ∧ (∀ z ∈ V, (fderiv ℝ e z).IsInvertible) ∧
-          (∀ z ∈ V, ∀ v, fderiv ℝ e z (J b₀ z v) = I * fderiv ℝ e z v) ∧
-          (∀ᶠ m in l', (es m).source = V ∧ ContDiffOn ℝ 1 (es m) V ∧
-            (∀ z ∈ V, (fderiv ℝ (es m) z).IsInvertible) ∧
-            ∀ z ∈ V, ∀ v, fderiv ℝ (es m) z (J (bs' m) z v) = I * fderiv ℝ (es m) z v) ∧
-          TendstoUniformlyOn (fun m ↦ ⇑(es m)) e l' V ∧
-          TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m)) (fderiv ℝ e) l' V ∧
-          ∃ T : Set ℂ, IsOpen T ∧ e w₀ ∈ T ∧ T ⊆ e.target ∧ ContDiffOn ℝ 1 e.symm T ∧
-            (∀ᶠ m in l', T ⊆ (es m).target ∧ ContDiffOn ℝ 1 (es m).symm T) ∧
-            TendstoUniformlyOn (fun m ↦ ⇑(es m).symm) e.symm l' T ∧
-            TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m).symm) (fderiv ℝ e.symm) l' T := by
-    obtain ⟨ρ, hρ, K, μ, hJρ, hμ₀, hμs, hK, hconv⟩ :=
-      exists_lipschitzOnWith_tendstoUniformlyOn_coefficient hJ hJ₀ hbs'
-    -- Shrink the disc into `s`; the charts then have their source inside `s`.
-    obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhds_iff.mp hs
-    have hρδ : ball w₀ (min ρ δ) ⊆ ball w₀ ρ := ball_subset_ball (min_le_left _ _)
-    obtain ⟨V, hVo, hw₀V, hVρ, e, es, heV, he1, heinv, heiso, hes, hconvV, hconvD⟩ :=
-      exists_isothermal_charts_tendstoUniformlyOn (Js := fun m ↦ J (bs' m))
-        (μs := fun m ↦ μ (bs' m)) one_pos le_rfl (lt_min hρ hδ) (fun z hz ↦ hJρ z (hρδ hz))
-        (fun z hz ↦ hμ₀ z (hρδ hz)) (hμs.mono fun _ h z hz ↦ h z (hρδ hz))
-        (hK.mono fun _ h ↦ (h.mono hρδ).holderOnWith) (hconv.mono hρδ)
-    exact ⟨V, hVo, hw₀V, hVρ.trans ((ball_subset_ball (min_le_right _ _)).trans hδs), e, es,
-      heV, he1, heinv, heiso, hes, hconvV, hconvD,
-      e.exists_tendstoUniformlyOn_symm hVo hw₀V heV.symm.subset he1
-        (hes.mono fun _ h ↦ ⟨h.1.symm.subset, h.2.1⟩) hconvV.tendstoLocallyUniformlyOn
-        hconvD.tendstoLocallyUniformlyOn (heinv w₀ hw₀V)⟩
-  rcases l.eq_or_neBot with rfl | _
-  · obtain ⟨V, hVo, hw₀V, hVs, e, -, heV, he1, heinv, heiso, -, -, -, T, hTo, hT, hTe, heT, -⟩ :=
-      main (⊤ : Filter PUnit) (fun _ ↦ b₀) tendsto_const_nhds
+  -- Tau Ceti's family theorem needs a nontrivial filter; along `⊥`, a constant family works.
+  wlog hl : l.NeBot generalizing ι l bs with H
+  · obtain rfl := not_neBot.1 hl
+    obtain ⟨V, hVo, hw₀V, hVs, e, -, heV, he1, heinv, heiso, -, -, -, T, hTo, hT, hTe, heT, -⟩ :=
+      H (l := (⊤ : Filter PUnit)) (bs := fun _ ↦ b₀) tendsto_const_nhds inferInstance
     exact ⟨V, hVo, hw₀V, hVs, e, fun _ ↦ e, heV, he1, heinv, heiso, eventually_bot,
       fun _ _ ↦ eventually_bot, fun _ _ ↦ eventually_bot, T, hTo, hT, hTe, heT, eventually_bot,
       fun _ _ ↦ eventually_bot, fun _ _ ↦ eventually_bot⟩
-  · exact main l bs hbs
+  obtain ⟨ρ, hρ, K, μ, hJρ, hμ₀, hμs, hK, hconv⟩ :=
+    exists_lipschitzOnWith_tendstoUniformlyOn_coefficient hJ hJ₀ hbs
+  -- Shrink the disc into `s`; the charts then have their source inside `s`.
+  obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhds_iff.mp hs
+  have hρδ : ball w₀ (min ρ δ) ⊆ ball w₀ ρ := ball_subset_ball (min_le_left _ _)
+  obtain ⟨V, hVo, hw₀V, hVρ, e, es, heV, he1, heinv, heiso, hes, hconvV, hconvD⟩ :=
+    exists_isothermal_charts_tendstoUniformlyOn (Js := fun m ↦ J (bs m))
+      (μs := fun m ↦ μ (bs m)) one_pos le_rfl (lt_min hρ hδ) (fun z hz ↦ hJρ z (hρδ hz))
+      (fun z hz ↦ hμ₀ z (hρδ hz)) (hμs.mono fun _ h z hz ↦ h z (hρδ hz))
+      (hK.mono fun _ h ↦ (h.mono hρδ).holderOnWith) (hconv.mono hρδ)
+  exact ⟨V, hVo, hw₀V, hVρ.trans ((ball_subset_ball (min_le_right _ _)).trans hδs), e, es,
+    heV, he1, heinv, heiso, hes, hconvV, hconvD,
+    e.exists_tendstoUniformlyOn_symm hVo hw₀V heV.symm.subset he1
+      (hes.mono fun _ h ↦ ⟨h.1.symm.subset, h.2.1⟩) hconvV.tendstoLocallyUniformlyOn
+      hconvD.tendstoLocallyUniformlyOn (heinv w₀ hw₀V)⟩
 
 /-- **Isothermal charts of a `C¹` family, with their inverses.** The conclusion of
 `exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames` without the hypothesis that
