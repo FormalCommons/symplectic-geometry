@@ -10,9 +10,8 @@ public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
 public import TauCeti.Topology.PathComponent
-import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import SymplecticGeometry.Geometry.Manifold.SmoothApprox.ZerothHomotopy
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chern
-import TauCeti.Topology.Homotopy.Homotopic.With
 
 /-!
 # Reference loops with symplectic frames
@@ -38,9 +37,9 @@ A free homotopy class of loops is a path component
 
 `SymplecticGeometry.Floer.ReferenceLoops.nonempty` shows that such a choice exists for a
 fiberwise nondegenerate two-form `ω` when `M` is Hausdorff, σ-compact and boundaryless: a smooth
-loop in each class comes from Tau Ceti's Whitney approximation
-`ContinuousMap.exists_contMDiff_homotopic_of_isCompact_closure_range`, which applies since the
-circle is compact, and a periodic frame along it from Tau Ceti's
+loop in each class comes from `ZerothHomotopy.exists_contMDiff_mk_eq`, a consequence of Tau
+Ceti's Whitney approximation that applies since the circle is compact, and a periodic frame
+along it from Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isSymplecticFrame_loop`, which takes a periodic
 unitary frame for a compatible almost complex structure.
 
@@ -146,11 +145,8 @@ private theorem exists_loop_frame (hω : ω.IsNondegenerate)
       hφ.comp (g := fun _ : unitInterval ↦ (0 : unitInterval)) continuous_const,
       fun _ ↦ rfl, fun _ ↦ ⟨fun _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
   · -- A smooth loop homotopic to `f`, with a periodic frame.
-    obtain ⟨g, hg, hfg⟩ :=
-      ContinuousMap.exists_contMDiff_homotopic_of_isCompact_closure_range (I := 𝓘(ℝ)) (J := I) ⊤
-        f (isCompact_range f.continuous).closure
-    have hgf : ZerothHomotopy.mk g = ZerothHomotopy.mk f :=
-      ZerothHomotopy.mk_eq_mk_iff.2 (ContinuousMap.homotopic_iff_joined.1 hfg).symm
+    obtain ⟨g, hg, hgf⟩ :=
+      ZerothHomotopy.exists_contMDiff_mk_eq (I := 𝓘(ℝ)) (J := I) ⊤ (ZerothHomotopy.mk f)
     obtain ⟨φ, hφ, hφ₀₁⟩ := hω.exists_isSymplecticFrame_loop
       (ω₀ := imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) hW
       (f := fun t : unitInterval ↦ g (t : ℝ))

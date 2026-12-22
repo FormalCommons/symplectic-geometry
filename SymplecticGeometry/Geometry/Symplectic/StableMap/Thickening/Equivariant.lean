@@ -364,6 +364,13 @@ theorem perturbationForms_le_relativeFormsVanishingNear :
   rw [perturbationForms_def]
   exact inf_le_right
 
+variable (c) in
+/-- The perturbation forms of a chart vanish near the nodes of the fibres. -/
+theorem perturbationForms_le_relativeFormsVanishingNear_nodes :
+    c.perturbationForms I M ≤ c.family.relativeFormsVanishingNear I M c.family.nodes :=
+  (c.perturbationForms_le_relativeFormsVanishingNear).trans
+    (NodalCurveFamily.relativeFormsVanishingNear_anti _ _ _ Set.subset_union_left)
+
 /-- **The smooth relative forms are invariant under the group of the chart**: each element of the
 group carries a smooth relative form to a smooth relative form. -/
 theorem smul_mem_smoothRelativeForms (γ : c.Γ) {η : c.family.RelativeForms I M}
