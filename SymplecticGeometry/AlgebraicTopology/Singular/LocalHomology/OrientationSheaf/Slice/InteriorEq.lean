@@ -11,14 +11,24 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
-# The slice isomorphisms of one normal coordinate for two models of the slice
+# Normal coordinates under a change of charts with the same manifold interior
+
+This file compares the isomorphisms that a normal coordinate gives when the charts change but the
+manifold interior does not. Two kinds of change are treated:
+
+* a change of the model of the slice `C`, where the slice isomorphisms of the two models agree
+  through the equality of the two orientation sheaves of `C`;
+* a change of the charted structure of the ambient space, where the product chart isomorphisms of
+  two normal slice charts agree after excision and a change of degree.
+
+## Two models of the slice
 
 Let `ν : T → F` be a normal coordinate of a slice `C ⊆ T` for two models with corners of the
 slice: `I₁` on `E₁` and `I₂` on `E₂`, which may be different vector spaces. So `C` is charted in
 two ways, on `H₁` and on `H₂`. Where the two charted structures have the same manifold interior,
 they give the same orientation sheaf of `C`, since `dim E₁ = dim E₂`
-(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). This file shows that the
-slice isomorphisms that the two models give agree through that equality:
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). The slice isomorphisms
+that the two models give agree through that equality:
 
 * on stalks, for normal slice charts `e` of `(ν, C)` for `I₁` and `e₂` for `I₂`: the stalk
   isomorphism of `e₂` is that of `e` followed, on the second factor, by the identification of the
@@ -33,18 +43,6 @@ slice isomorphisms that the two models give agree through that equality:
   (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom`). Here
   `dim E₁ = dim E₂` is a hypothesis, so that the statement holds for an empty slice too.
 
-The ambient space may change its charts as well. Let `T'` be charted in two ways, for models `J₁`
-on `E₀₁` and `J₂` on `E₀₂`, with the same manifold interior and `dim E₀₁ = dim E₀₂`, and let `e₁`
-and `e₂` be normal slice charts of one pair `(ν', C')` for the first and for the second. Their
-product chart isomorphisms land in local homology of the manifold interior of `T'` in the two
-degrees `dim E₀₁` and `dim E₀₂`; after excision into `T'` and the change of degree, they agree
-(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_eqToHom_of_interior_eq`).
-Read for the first charted structure (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`),
-`e₂` is compared with `e₁` by `IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`;
-what is left is the one chart `e₂` read for the two charted structures, where on the source of the
-product chart for the first, which lies in that for the second, both sides are the map of local
-homology of the same map into `T'`, in the two degrees.
-
 For the stalk statement, the cross product with the orientation line of `F` is injective, so it
 suffices to compare the two sides after it. There three changes of degree compare them: that of
 the stalks of the two orientation sheaves of `C` with local homology
@@ -56,6 +54,21 @@ follows the proof of `IsNormalCoordinate.sliceOrientationSheafIso_continuousLine
 `SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
 through the stalk isomorphisms, which the stalk statement compares.
+
+## Two charted structures on the ambient space
+
+Let `T'` be charted in two ways, for models `J₁` on `E₀₁` and `J₂` on `E₀₂`, with the same
+manifold interior and `dim E₀₁ = dim E₀₂`, and let `e₁` and `e₂` be normal slice charts of one pair
+`(ν', C')` for the first and for the second. Their product chart isomorphisms land in local
+homology of the manifold interior of `T'` in the two degrees `dim E₀₁` and `dim E₀₂`; after
+excision into `T'` and the change of degree, they agree
+(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_eqToHom_of_interior_eq`).
+
+Read for the first charted structure (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`),
+`e₂` is compared with `e₁` by `IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`;
+what is left is the one chart `e₂` read for the two charted structures, where on the source of the
+product chart for the first, which lies in that for the second, both sides are the map of local
+homology of the same map into `T'`, in the two degrees.
 
 ## References
 
