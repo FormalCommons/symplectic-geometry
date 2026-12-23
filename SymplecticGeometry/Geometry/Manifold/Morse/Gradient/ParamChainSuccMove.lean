@@ -61,7 +61,7 @@ times.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a'`, `ν` through box `k + 1`
 signs and continuous backward orbits, whose time-`(-s)` maps, `0 < s ≤ 1`, keep the stable axis
 on the box. Suppose there is room in box `k + 1`: for `‖w‖ ≤ ρ₂`, the point
 `(D'.succDisc μ Γ' pr x₀ τ p b w, w)` of the entrance disc lies in the open box of radius `r'`
-(so `ρ₂ < r'`).
+(so `ρ₂ < r'` when the unstable space of box `k + 1` is nontrivial).
 
 Then the orbit hypotheses of that lemma hold for every time `t ≤ 0` close enough to `0`, so its
 conclusion holds with none of them left: for every such `t` with
