@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import TauCeti.Topology.Maps.LocalSections
 import SymplecticGeometry.Topology.Sets.VietorisTopology
+import Mathlib.Topology.Maps.Strict.Basic
 
 /-!
 # Local sections of the footprint maps
@@ -53,6 +55,14 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   of `B \ A`. Its image in the charts is that of the class, with the coordinates at `B \ A` read
   through the continuous maps of the transitions, so it varies continuously by
   `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`.
+* `SymplecticGeometry.StableMap.isOpenMap_footprintMap_of_ne_empty`: so the footprint map is an
+  open map, for `A ≠ ∅`.
+* `SymplecticGeometry.StableMap.isOpen_range_footprintMap_of_ne_empty` and
+  `SymplecticGeometry.StableMap.isQuotientMap_footprintMap_of_ne_empty`: the homeomorphism axiom
+  for `A ≠ ∅`, in the form of the fields `isOpen_range_footprintMap` and
+  `isQuotientMap_footprintMap` of `TauCeti.ImplicitAtlas.Core`: the range of the footprint map is
+  open, and the footprint map is a quotient map onto it, being continuous and open
+  (`IsOpenMap.isStrictMap`).
 
 ## References
 
@@ -522,6 +532,59 @@ theorem thickened.continuousAt_extend
     exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext
       (Subtype.ext (Subtype.ext (Prod.ext (hH.2.symm.trans hq₁) rfl))) rfl))
   exact h₁.prodMk (h₂.prodMk h₃)
+
+/-- **The footprint maps are open for `A ≠ ∅`.** Let `Jfam` be the freezing of a smooth family of
+almost complex structures, let `A ≠ ∅` be a finite set of data whose charts have unfoldings, let
+`A ⊆ B`, and let `𝒰` be a family of charts with transitions that contains the charts of the data
+of `B \ A`. Then the footprint map of `A ⊆ B` is an open map from the zero set of the Kuranishi
+maps of the data of `B \ A` to the thickened space of `A`.
+
+Each point `d` of the zero set has a section of the footprint map near its image that passes
+through `d` and is continuous there (`thickened.continuousAt_extend`), so the footprint map is
+open by `IsOpenMap.of_local_sections`.
+
+This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
+theorem isOpenMap_footprintMap_of_ne_empty
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
+    (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
+    (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
+    IsOpenMap (footprintMap (Jfam := Jfam) (β := β) h) := by
+  obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hA₀
+  refine IsOpenMap.of_local_sections fun d ↦ ?_
+  obtain ⟨O, hO, hdO, s, hs, hsO, hcont⟩ :=
+    thickened.continuousAt_extend hJ hA ⟨α, hα⟩ h h𝒰 hB d
+  exact ⟨s, hcont, hs, Filter.mem_of_superset (hO.mem_nhds hdO) hsO⟩
+
+/-- **The range of a footprint map is open for `A ≠ ∅`**: under the hypotheses of
+`isOpenMap_footprintMap_of_ne_empty`, the image of the footprint map of `A ⊆ B` is open in the
+thickened space of `A`. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.isOpen_range_footprintMap`, for `A ≠ ∅`.
+
+This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
+theorem isOpen_range_footprintMap_of_ne_empty
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
+    (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
+    (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
+    IsOpen (Set.range (footprintMap (Jfam := Jfam) (β := β) h)) :=
+  (isOpenMap_footprintMap_of_ne_empty hJ hA hA₀ h h𝒰 hB).isOpen_range
+
+/-- **A footprint map is a quotient map onto its range for `A ≠ ∅`**: under the hypotheses of
+`isOpenMap_footprintMap_of_ne_empty`, the footprint map of `A ⊆ B`, as a map onto its image, is
+a quotient map, since it is continuous (`continuous_footprintMap`) and open. This is the form of
+the field `TauCeti.ImplicitAtlas.Core.isQuotientMap_footprintMap`, for `A ≠ ∅`.
+
+This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
+theorem isQuotientMap_footprintMap_of_ne_empty
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
+    (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
+    (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
+    Topology.IsQuotientMap (Set.rangeFactorization (footprintMap (Jfam := Jfam) (β := β) h)) :=
+  Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.mp
+    ((isOpenMap_footprintMap_of_ne_empty hJ hA hA₀ h h𝒰 hB).isStrictMap
+      (continuous_footprintMap h))
 
 end StableMap
 
