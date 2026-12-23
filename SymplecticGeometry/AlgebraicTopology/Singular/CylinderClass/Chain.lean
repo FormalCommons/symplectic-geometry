@@ -52,11 +52,12 @@ theorem cast_cast (hx : x = x') (hy : y = y') (hx' : x' = x'') (hy' : y' = y'')
   by subst hx hy hx' hy'; rfl
 
 /-- Transport along `x = x'` and `y = y'` is concatenation with the classes `CylinderClass.ofEq`
-of the constant cylinders: from `x'` back to `x` before `c`, and from `y` to `y'` after it. -/
+of the constant cylinders: `ofEq hx.symm` from `x'` to `x` before `c`, and `ofEq hy` from `y` to
+`y'` after it. -/
 theorem cast_eq_trans_ofEq (hx : x = x') (hy : y = y') (c : CylinderClass x y) :
-    c.cast hx hy = (ofEq hx).symm.trans (c.trans (ofEq hy)) := by
+    c.cast hx hy = (ofEq hx.symm).trans (c.trans (ofEq hy)) := by
   subst hx hy
-  rw [cast_rfl, ofEq_rfl, symm_refl, refl_trans, ofEq_rfl, trans_refl]
+  simp
 
 /-! ### Concatenation along a chain of loops -/
 
