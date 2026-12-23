@@ -1,0 +1,205 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+
+/-!
+# Coproducts of MF-sets
+
+The **coproduct** `SymplecticGeometry.MFSet.sigma Y` of a family of MF-sets indexed by a type
+`α : Type u` has as indices the pairs `⟨a, i⟩` of `a : α` and an index `i` of `Y a`, with the
+cells, face indices and face identifications of `Y a`. It has the inclusions
+`SymplecticGeometry.MFSet.sigmaι`, which are the identity on cells, and the morphism
+`SymplecticGeometry.MFSet.sigmaDesc` given by a morphism out of each summand. These form a
+colimit cofan, `SymplecticGeometry.MFSet.isColimitSigmaCofan`, so the category of MF-sets has
+coproducts indexed by `Type u`. The coproduct `SymplecticGeometry.MFSet.sigmaMap` of a family of
+morphisms is injective on indices when each of them is.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.sigma`, `SymplecticGeometry.MFSet.sigmaι`,
+  `SymplecticGeometry.MFSet.sigmaDesc`, `SymplecticGeometry.MFSet.sigmaMap`: the coproduct of a
+  family of MF-sets, its inclusions, the morphism out of it given by a family of morphisms, and
+  the coproduct of a family of morphisms.
+* `SymplecticGeometry.MFSet.sigmaCofan`: the cofan of the inclusions.
+
+## Main results
+
+* `SymplecticGeometry.MFSet.sigmaι_sigmaDesc`, `SymplecticGeometry.MFSet.sigma_hom_ext`: the
+  morphism out of the coproduct restricts to the given ones, and is determined by them.
+* `SymplecticGeometry.MFSet.isColimitSigmaCofan`: the cofan of the inclusions is a colimit, and
+  the instance `SymplecticGeometry.MFSet.instHasCoproducts`.
+* `SymplecticGeometry.MFSet.sigmaMap_injective`: a coproduct of morphisms injective on indices is
+  injective on indices.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory
+
+namespace SymplecticGeometry
+
+namespace MFSet
+
+universe u
+
+section Sigma
+
+variable {α : Type u} (Y : α → MFSet.{u})
+
+/-- The **coproduct** of a family of MF-sets `Y : α → MFSet`: its indices are the pairs of
+`a : α` and an index of `Y a`, with the cells, face indices and face identifications of
+`Y a`. -/
+@[expose, reducible]
+def sigma : MFSet.{u} where
+  ι := Σ a, (Y a).ι
+  cell i := (Y i.1).cell i.2
+  faceIdx i s := ⟨i.1, (Y i.1).faceIdx i.2 s⟩
+  faceIso i s := (Y i.1).faceIso i.2 s
+  faceIdx_top i := congrArg (Sigma.mk i.1) ((Y i.1).faceIdx_top i.2)
+  faceIso_top i := (Y i.1).faceIso_top i.2
+  faceIdx_faceIdx i s t := congrArg (Sigma.mk i.1) ((Y i.1).faceIdx_faceIdx i.2 s t)
+  faceIso_faceIso i s t := (Y i.1).faceIso_faceIso i.2 s t
+
+@[simp]
+theorem sigma_ι : (sigma Y).ι = Σ a, (Y a).ι :=
+  (rfl)
+
+@[simp]
+theorem sigma_cell (i : (sigma Y).ι) : (sigma Y).cell i = (Y i.1).cell i.2 :=
+  (rfl)
+
+@[simp]
+theorem sigma_faceIdx (i : (sigma Y).ι) (s : ((sigma Y).cell i).Idx) :
+    (sigma Y).faceIdx i s = ⟨i.1, (Y i.1).faceIdx i.2 s⟩ :=
+  (rfl)
+
+theorem sigma_faceIso (i : (sigma Y).ι) (s : ((sigma Y).cell i).Idx) :
+    (sigma Y).faceIso i s = (Y i.1).faceIso i.2 s :=
+  (rfl)
+
+/-- The inclusion of a summand into the coproduct of MF-sets: an index `i` of `Y a` goes to
+`⟨a, i⟩`, through the identity of its cell. -/
+@[expose, reducible]
+def sigmaι (a : α) : Y a ⟶ sigma Y where
+  map i := ⟨a, i⟩
+  iso i := 𝟙 ((Y a).cell i)
+  map_faceIdx i s := congrArg (Sigma.mk a) ((Hom.id (Y a)).map_faceIdx i s)
+  faceIso_comp_iso i s := (Hom.id (Y a)).faceIso_comp_iso i s
+
+@[simp]
+theorem sigmaι_map (a : α) (i : (Y a).ι) : (sigmaι Y a).map i = ⟨a, i⟩ :=
+  (rfl)
+
+@[simp]
+theorem sigmaι_iso (a : α) (i : (Y a).ι) : (sigmaι Y a).iso i = 𝟙 ((Y a).cell i) :=
+  (rfl)
+
+variable {Y} {Z : MFSet.{u}}
+
+/-- The morphism out of the coproduct of MF-sets given by a morphism out of each summand: the
+index `⟨a, i⟩` goes where `g a` sends `i`, through the isomorphism of cells of `g a` at `i`. -/
+@[expose, reducible]
+def sigmaDesc (g : ∀ a, Y a ⟶ Z) : sigma Y ⟶ Z where
+  map i := (g i.1).map i.2
+  iso i := (g i.1).iso i.2
+  map_faceIdx i s := (g i.1).map_faceIdx i.2 s
+  faceIso_comp_iso i s := (g i.1).faceIso_comp_iso i.2 s
+
+@[simp]
+theorem sigmaDesc_map (g : ∀ a, Y a ⟶ Z) (i : (sigma Y).ι) :
+    (sigmaDesc g).map i = (g i.1).map i.2 :=
+  (rfl)
+
+@[simp]
+theorem sigmaDesc_iso (g : ∀ a, Y a ⟶ Z) (i : (sigma Y).ι) :
+    (sigmaDesc g).iso i = (g i.1).iso i.2 :=
+  (rfl)
+
+/-- The morphism out of the coproduct given by morphisms out of the summands restricts to each of
+them. -/
+@[reassoc (attr := simp)]
+theorem sigmaι_sigmaDesc (g : ∀ a, Y a ⟶ Z) (a : α) : sigmaι Y a ≫ sigmaDesc g = g a :=
+  hom_ext (fun _ => rfl) fun _ =>
+    (Category.id_comp _ =≫ _).trans <| (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+
+/-- Morphisms out of the coproduct of MF-sets are equal when their restrictions to the summands
+are. -/
+theorem sigma_hom_ext {f g : sigma Y ⟶ Z} (h : ∀ a, sigmaι Y a ≫ f = sigmaι Y a ≫ g) : f = g := by
+  refine hom_ext (fun i => Hom.congr_map (h i.1) i.2) fun ⟨a, i⟩ => ?_
+  have := Hom.congr_iso (h a) i
+  simp only [comp_iso, Category.id_comp] at this
+  rw [this]
+  exact (Category.assoc _ _ _).trans
+    ((congrArg _ (eqToHom_trans _ _)).trans
+      ((congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)))
+
+variable (Y) in
+/-- The cofan of the inclusions of the summands into the coproduct of MF-sets. -/
+@[expose, reducible]
+def sigmaCofan : Limits.Cofan Y :=
+  Limits.Cofan.mk (sigma Y) (sigmaι Y)
+
+variable (Y) in
+/-- The cofan of the inclusions into the coproduct of MF-sets is a colimit: `sigma Y` is the
+coproduct of the family `Y` in the category of MF-sets. -/
+def isColimitSigmaCofan : Limits.IsColimit (sigmaCofan Y) :=
+  Limits.Cofan.IsColimit.mk _ (fun s => sigmaDesc s.inj) (fun s a => sigmaι_sigmaDesc s.inj a)
+    fun s _ hm => sigma_hom_ext fun a => (hm a).trans (sigmaι_sigmaDesc s.inj a).symm
+
+/-- The morphism out of the coproduct that `isColimitSigmaCofan` gives for a cofan `s` is
+`sigmaDesc` of the legs of `s`. -/
+@[simp]
+theorem isColimitSigmaCofan_desc (s : Limits.Cofan Y) :
+    (isColimitSigmaCofan Y).desc s = sigmaDesc s.inj :=
+  (rfl)
+
+/-- The category of MF-sets has coproducts indexed by `Type u`. -/
+instance instHasCoproducts : Limits.HasCoproducts.{u} MFSet.{u} :=
+  Limits.hasCoproducts_of_colimit_cofans sigmaCofan isColimitSigmaCofan
+
+variable {Z : α → MFSet.{u}}
+
+/-- The coproduct of a family of morphisms of MF-sets `g a : Y a ⟶ Z a`: the index `⟨a, i⟩` goes
+to `⟨a, (g a).map i⟩`, through the isomorphism of cells of `g a` at `i`. -/
+@[expose]
+def sigmaMap (g : ∀ a, Y a ⟶ Z a) : sigma Y ⟶ sigma Z :=
+  sigmaDesc fun a => g a ≫ sigmaι Z a
+
+@[simp]
+theorem sigmaMap_map (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
+    (sigmaMap g).map i = ⟨i.1, (g i.1).map i.2⟩ :=
+  (rfl)
+
+@[simp]
+theorem sigmaMap_iso (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
+    (sigmaMap g).iso i =
+      (g i.1).iso i.2 ≫ eqToHom (congrArg (sigma Z).cell (sigmaMap_map g i).symm) :=
+  congrArg (_ ≫ ·) (eqToHom_refl _ _).symm
+
+/-- The coproduct of morphisms of MF-sets that are injective on indices is injective on
+indices. -/
+theorem sigmaMap_injective {g : ∀ a, Y a ⟶ Z a} (hg : ∀ a, Function.Injective (g a).map) :
+    Function.Injective (sigmaMap g).map := by
+  rintro ⟨a, i⟩ ⟨a', i'⟩ h
+  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp h
+  exact congrArg (Sigma.mk a) (hg a (eq_of_heq h))
+
+end Sigma
+
+end MFSet
+
+end SymplecticGeometry
+
+end
