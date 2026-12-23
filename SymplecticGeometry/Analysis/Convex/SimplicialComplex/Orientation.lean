@@ -70,7 +70,8 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
 
 ## Main definitions
 
-* `Geometry.SimplicialComplex.subdivisionChain`: the induced chain.
+* `Geometry.SimplicialComplex.subdivisionChain`: the induced chain, as a `ℤ`-linear map in `c`,
+  so that it is additive and `ℤ`-linear by `map_add` and `map_smul`.
 
 ## Main results
 
@@ -78,6 +79,8 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   `t` for any `(n + 1)`-simplex `σ` of `K` whose convex hull contains that of `t`;
   `Geometry.SimplicialComplex.subdivisionChain_apply_of_forall_not_subset`: it is `0` where there
   is none.
+* `Geometry.SimplicialComplex.exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain`:
+  each simplex of its support lies in the convex hull of a simplex of the support of `c`.
 * `Geometry.SimplicialComplex.isUnit_subdivisionChain_apply`: on a finite subdivision of a pure
   complex, its coefficients are units when those of `c` are.
 * `Geometry.SimplicialComplex.boundary_subdivisionChain_apply_of_convexHull_subset`: its boundary
@@ -311,25 +314,39 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (K L : Simplicia
 
 open scoped Classical in
 /-- The `(n + 1)`-chain of the vertex scheme of a finite geometric complex `L` induced by an
-`(n + 1)`-chain `c` of the vertex scheme of a geometric complex `K`. Its coefficient at an
-`(n + 1)`-simplex `t` of `L` is `c σ` times the sign comparing the vertices of `t` with those of
-`σ`, each in increasing order, for an `(n + 1)`-simplex `σ` of `K` whose convex hull contains that
-of `t`; it is `0` if there is no such `σ`. When `L` subdivides `K` and `K` is pure of dimension
-`n + 1`, this `σ` exists and is unique. -/
-noncomputable def subdivisionChain (hL : L.faces.Finite)
-    (c : TauCeti.OrderedSimplicialChain
-      (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1)) :
+`(n + 1)`-chain `c` of the vertex scheme of a geometric complex `K`, as a `ℤ`-linear map in `c`.
+Its coefficient at an `(n + 1)`-simplex `t` of `L` is `c σ` times the sign comparing the vertices
+of `t` with those of `σ`, each in increasing order, for an `(n + 1)`-simplex `σ` of `K` whose
+convex hull contains that of `t`; it is `0` if there is no such `σ`. When `L` subdivides `K` and
+`K` is pure of dimension `n + 1`, this `σ` exists and is unique. -/
+noncomputable def subdivisionChain (hL : L.faces.Finite) :
     TauCeti.OrderedSimplicialChain
-      (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1) :=
+        (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1) →ₗ[ℤ]
+      TauCeti.OrderedSimplicialChain
+        (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1) :=
   haveI : Finite L.vertices := (finite_vertices hL).to_subtype
-  Finsupp.equivFunOnFinite.symm fun t =>
-    if h : ∃ σ : RealizationCell
-        (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
-        convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-          convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) then
-      c h.choose * simplexSign ℝ (fun i => (t.vertexEmbedding i : E))
-        (fun i => (h.choose.vertexEmbedding i : E))
-    else 0
+  { toFun := fun c => Finsupp.equivFunOnFinite.symm fun t =>
+      if h : ∃ σ : RealizationCell
+          (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
+          convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+            convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) then
+        c h.choose * simplexSign ℝ (fun i => (t.vertexEmbedding i : E))
+          (fun i => (h.choose.vertexEmbedding i : E))
+      else 0
+    map_add' := fun c c' => by
+      ext t
+      rw [add_apply, Finsupp.coe_equivFunOnFinite_symm,
+        Finsupp.coe_equivFunOnFinite_symm, Finsupp.coe_equivFunOnFinite_symm]
+      split_ifs
+      · rw [add_apply, add_mul]
+      · rw [add_zero]
+    map_smul' := fun a c => by
+      ext t
+      rw [RingHom.id_apply, smul_apply, Finsupp.coe_equivFunOnFinite_symm,
+        Finsupp.coe_equivFunOnFinite_symm]
+      split_ifs
+      · rw [smul_apply, smul_eq_mul, smul_eq_mul, mul_assoc]
+      · rw [smul_zero] }
 
 open scoped Classical in
 /-- The coefficient of `subdivisionChain K L hL c` at an `(n + 1)`-simplex `t` of `L`, as the
@@ -405,6 +422,23 @@ theorem subdivisionChain_apply_of_forall_not_subset (hL : L.faces.Finite)
         convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E)) :
     subdivisionChain K L hL c t = 0 := by
   rw [subdivisionChain_def, dite_eq_right_of_eq_false (eq_false fun h => ht _ h.choose_spec)]
+
+/-- Each `(n + 1)`-simplex `t` of `L` in the support of `subdivisionChain K L hL c` has its convex
+hull in that of an `(n + 1)`-simplex of `K` in the support of `c`. -/
+theorem exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain
+    (hL : L.faces.Finite)
+    {c : TauCeti.OrderedSimplicialChain
+      (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1)}
+    {t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      (n + 1)}
+    (ht : t ∈ (subdivisionChain K L hL c).support) :
+    ∃ σ ∈ c.support,
+      convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+        convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) := by
+  rw [Finsupp.mem_support_iff, subdivisionChain_def] at ht
+  split_ifs at ht with h
+  · exact ⟨h.choose, Finsupp.mem_support_iff.2 (left_ne_zero_of_mul ht), h.choose_spec⟩
+  · exact absurd rfl ht
 
 /-- **The induced chain has unit coefficients.** Let `L` be a finite subdivision of a geometric
 complex `K` that is pure of dimension `n + 1`. If every coefficient of an `(n + 1)`-chain `c` of
