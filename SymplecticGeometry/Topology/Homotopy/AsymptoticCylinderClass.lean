@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
-import SymplecticGeometry.Analysis.SpecialFunctions.Sigmoid
+import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
 import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 
@@ -66,10 +66,9 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   (`SymplecticGeometry.CylinderClass.ofAsymptotic_clamp_eq_mk`): its free homotopy runs through
   the loop at the height `max (min (log (r / (1 - r))) b) a` at the time `r`, which is that of
   `cylinderSegmentHomotopy` at the time `ρ r` for a continuous self-map `ρ` of `[0, 1]` fixing
-  `0` and `1` (`Real.exists_reparam_eq_clamp_log_div_one_sub`). Its proof clamps `r` to
-  `[sigmoid a, sigmoid b]` by `Set.projIcc`, as Tau Ceti's
-  `TauCeti.exists_trans_eq_reparamTime_of_cut` clamps its times, and uses that the logit is
-  continuous and increasing there. The hypotheses on the clamped cylinders
+  `0` and `1`: Tau Ceti's `TauCeti.Floer.logitClamp`, which clamps `r` to
+  `[sigmoid a, sigmoid b]`, takes the logit and moves `[a, b]` affinely onto `[0, 1]`
+  (`TauCeti.Floer.add_mul_logitClamp`). The hypotheses on the clamped cylinders
   come from those on `w` by `Filter.Tendsto.congr'` with `Filter.EventuallyEq.prodMap` and by
   `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`.
 
@@ -433,10 +432,12 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b)
   -- The free homotopy of the clamped cylinder runs through the loop of `w` at the logit of `r`
   -- clamped to `[a, b]` at the time `r`; so it is `cylinderSegmentHomotopy` with its time
   -- reparametrized.
-  obtain ⟨ρ, hρ, hρ₀, hρ₁, hρs⟩ := Real.exists_reparam_eq_clamp_log_div_one_sub hab
+  set ρ := TauCeti.Floer.logitClamp hab
+  have hρ₀ : ρ 0 = 0 := TauCeti.Floer.logitClamp_zero hab
+  have hρ₁ : ρ 1 = 1 := TauCeti.Floer.logitClamp_one hab
   rw [ofAsymptotic_def]
-  refine (mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.of_reparam ρ hρ hρ₀ hρ₁
-    fun s θ ↦ ?_)).symm
+  refine (mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.of_reparam ρ
+    (TauCeti.Floer.continuous_logitClamp hab) hρ₀ hρ₁ fun s θ ↦ ?_)).symm
   rcases eq_or_ne (s : ℝ) 0 with hs | hs
   · rw [show s = 0 from Subtype.ext hs, hρ₀, ContinuousMap.Homotopy.apply_zero,
       ContinuousMap.Homotopy.apply_zero]
@@ -445,10 +446,12 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b)
       ContinuousMap.Homotopy.apply_one]
   have hsI : (s : ℝ) ∈ Set.Ioo 0 1 :=
     ⟨lt_of_le_of_ne s.property.1 (Ne.symm hs), lt_of_le_of_ne s.property.2 hs'⟩
+  have hρs : a + ρ s * (b - a) = max (min (Real.log (s / (1 - s))) b) a := by
+    rw [mul_comm, TauCeti.Floer.add_mul_logitClamp hab hsI.1 hsI.2, max_comm]
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   rw [ContinuousMap.Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
     ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul,
     TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hsI, mul_one,
-    cylinderSegmentHomotopy_apply_coe, hρs s hsI]
+    cylinderSegmentHomotopy_apply_coe, hρs]
 
 end SymplecticGeometry.CylinderClass

@@ -47,7 +47,7 @@ smoothness), and the area of the class is minus its rectangle integral
 (`SymplecticGeometry.CylinderClass.area_eq`, `SymplecticGeometry.CylinderClass.area_symm`).
 These integrals tend to `0` by `TauCeti.tendsto_rectangleIntegral_comp_lineMap`, since the loops
 converge with their velocities in the tangent bundle
-(`SymplecticGeometry.Floer.tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist`).
+(`SymplecticGeometry.Floer.TendstoLoopC1.tendsto_tangentBundle`).
 
 The proof adapts that of Tau Ceti's
 `TauCeti.Floer.RawCap.tendsto_rectangleIntegral_atBot_transportAlong_asymptoticLoopHomotopy`,
@@ -232,15 +232,13 @@ theorem tendsto_area_ofAsymptotic_min_atBot (σ : closedForms I M 2) {w : ℝ ×
     {h₁ : ∀ b (t : unitInterval), Tendsto (fun z : ℝ × ℝ ↦ w (min z.1 b, z.2)) (atTop ×ˢ 𝓝 (t : ℝ))
       (𝓝 ((y b).toLoop t))} :
     Tendsto (fun b ↦ area σ (ofAsymptotic (hv b) (hloop b) (h₀ b) (h₁ b))) atBot (𝓝 0) := by
-  -- The loops converge with their velocities in the tangent bundle, and so pointwise.
+  -- The loops converge with their velocities in the tangent bundle, and pointwise.
   have hvel (t : ℝ) : Tendsto (fun p : ℝ × ℝ ↦
       (⟨w p, Manifold.curveVelocity I (fun t ↦ w (p.1, t)) p.2⟩ : TangentBundle I M))
-      (atBot ×ˢ 𝓝 t) (𝓝 ⟨x t, Manifold.curveVelocity I (fun t : ℝ ↦ x t) t⟩) := by
-    obtain ⟨ρ, hρ, hsrc, hc⟩ := tendstoLoopC1_iff.1 hconv t
-    exact tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ (hw.of_le (by simp))
-      (hx.of_le (by simp)) hsrc hc
+      (atBot ×ˢ 𝓝 t) (𝓝 ⟨x t, Manifold.curveVelocity I (fun t : ℝ ↦ x t) t⟩) :=
+    hconv.tendsto_tangentBundle (hw.of_le (by simp)) (hx.of_le (by simp)) t
   have hpt (t : ℝ) : Tendsto w (atBot ×ˢ 𝓝 t) (𝓝 (x t)) :=
-    ((FiberBundle.continuous_proj E (TangentSpace I)).tendsto _).comp (hvel t)
+    hconv.tendsto hx.continuous.continuousAt
   -- Below some height `b₀`, the cylinder lies in a Euclidean tube around `x`.
   have hwp (z : ℝ × ℝ) : w (z.1, z.2 + 1) = w z := by
     rw [← hy, ← hy, AddCircle.coe_add_period]

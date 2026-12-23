@@ -31,6 +31,10 @@ the class of `w'` against `w`: there is a cylinder from `y` to itself that is th
 the unit square and whose class against the constant cylinder is `w'.cylinderHomologyClass w`
 (`ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`).
 
+On classes of cylinders, the first identification says that the class of the glued map is the
+concatenation `(mk w).trans (mk w')` of the two classes
+(`SymplecticGeometry.CylinderClass.exists_mk_eq_trans_rectangleTrans`).
+
 The proof is Tau Ceti's `TauCeti.rectangleTrans_apply_eq_ite`, read through Mathlib's
 `ContinuousMap.Homotopy.trans_apply`. It adapts the private lemmas `trans_reparam_apply` and
 `fromDoubleLoop_trans_reparam_apply` of Tau Ceti's
@@ -106,5 +110,33 @@ theorem exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq (w w' :
     by rw [cylinderHomologyClass_reparamTime_left, cylinderHomologyClass_symm_trans_refl]⟩
 
 end ContinuousMap.Homotopy
+
+namespace SymplecticGeometry.CylinderClass
+
+variable {M : Type} [TopologicalSpace M] {x y z : C(AddCircle (1 : ℝ), M)}
+
+/-- **Gluing two representatives.** Let `w` be a cylinder from `x` to `y` that is the map
+`u : ℝ × ℝ → M` on `[0, 1] × ℝ`, and `w'` a cylinder from `y` to `z` that is the map `v` there.
+Then `u (1, t) = v (0, t)` for every `t`, and `TauCeti.rectangleTrans u v`, which glues them along
+that edge, is on `[0, 1] × ℝ` a cylinder `W` from `x` to `z` whose class is
+`(mk w).trans (mk w')`. -/
+theorem exists_mk_eq_trans_rectangleTrans {u v : ℝ × ℝ → M} {w : ContinuousMap.Homotopy x y}
+    {w' : ContinuousMap.Homotopy y z} (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), w' (s, t) = v (s, t)) :
+    (∀ t : ℝ, u (1, t) = v (0, t)) ∧ ∃ W : ContinuousMap.Homotopy x z,
+      (∀ (s : unitInterval) (t : ℝ), W (s, t) = TauCeti.rectangleTrans u v (s, t)) ∧
+        mk W = (mk w).trans (mk w') := by
+  have h₀ (t : ℝ) : u (1, t) = v (0, t) := by
+    have h : w (1, t) = w' (0, t) := by simp
+    simpa using (hw 1 t).symm.trans (h.trans (hw' 0 t))
+  refine ⟨h₀, (w.trans w').reparamTime (Path.transReparam id id)
+    Path.continuous_transReparam_id_id (Path.transReparam_zero le_rfl)
+    (Path.transReparam_one le_rfl), fun s t ↦
+      ContinuousMap.Homotopy.reparamTime_trans_apply_eq_rectangleTrans _ _ h₀ (hw · t) (hw' · t) s,
+    ?_⟩
+  rw [← mk_trans, mk_eq_mk_iff, ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left,
+    ContinuousMap.Homotopy.cylinderHomologyClass_self]
+
+end SymplecticGeometry.CylinderClass
 
 end
