@@ -369,9 +369,8 @@ theorem attachedCylinder_concatInr (v : D₂.V) :
     rw [marking_point_reindex_none_right]
     exact D₂.isBetween_fst_marking_attachedCylinder v 0
   · rw [marking_point_concat_one, concatInr_eq_inr, concatInr_eq_inr, concatInr_eq_inr]
-    exact (isBetween_serreGraph_clutch_inr_inr_iff D₁.isTree.isAcyclic D₂.isTree.isAcyclic
-      (D₂.isTree.nonempty_path _ _)).2
-      ⟨_, D₂.isBetween_fst_marking_attachedCylinder v 1, rfl⟩
+    exact (TreeCurve.isBetween_serreGraph_clutch_inr_inr_inr_iff _ _).2
+      (D₂.isBetween_fst_marking_attachedCylinder v 1)
 
 /-- **The index of the cylinder to which a component of `D₁` is attached** in the concatenation
 is its index in `D₁`. -/

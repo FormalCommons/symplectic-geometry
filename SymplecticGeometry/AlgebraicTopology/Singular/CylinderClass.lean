@@ -10,12 +10,11 @@ public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
+public import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
 import SymplecticGeometry.Topology.CompactOpen
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
-import TauCeti.Topology.Homotopy.Homotopic.Homotopy
-import TauCeti.Topology.Homotopy.Homotopic.Rel
 import TauCeti.Topology.Homotopy.Homotopic.With
 import TauCeti.Topology.PathComponent
 
@@ -46,7 +45,7 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   (`TauCeti.singularHomologyFunctor_obj_obj`). It is additive in the sense of
   `ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass`, and it vanishes for
   two cylinders that are homotopic relative to their ends
-  (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopicRel`): their chains differ
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopic`): their chains differ
   by a boundary (`ContinuousMap.Homotopy.exists_d_eq_cylinderChain_sub_of_homotopyRel`). It
   vanishes exactly when the two chains differ by a boundary
   (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff`).
@@ -67,12 +66,15 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `CylinderClass.ind`, `CylinderClass.lift` and `CylinderClass.nonempty_iff`: there is a class
   from `x` to `y` exactly when the two loops lie in one path component of the free loop space,
   by Tau Ceti's `ContinuousMap.homotopic_iff_joined`. Two cylinders that are homotopic relative
-  to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`). The class
+  to their ends, in the sense of Tau Ceti's `ContinuousMap.Homotopy.Homotopic`, have one class
+  (`CylinderClass.mk_eq_mk_of_homotopic`). The class
   `CylinderClass.refl x` of the constant cylinder and the concatenation `CylinderClass.trans`,
   induced by `ContinuousMap.Homotopy.trans`, are associative (`CylinderClass.trans_assoc`) with
   `refl` as unit (`CylinderClass.refl_trans`, `CylinderClass.trans_refl`). The reverse
   `CylinderClass.symm`, induced by `ContinuousMap.Homotopy.symm`, is an inverse for
-  concatenation (`CylinderClass.trans_symm`, `CylinderClass.symm_trans`).
+  concatenation (`CylinderClass.trans_symm`, `CylinderClass.symm_trans`). These four laws are
+  Tau Ceti's `Homotopic.trans_assoc`, `Homotopic.refl_trans`, `Homotopic.trans_refl` and
+  `Homotopic.trans_symm`, passed to classes by `CylinderClass.mk_eq_mk_of_homotopic`.
 * Push-forward and the glued torus: classes of cylinders are natural under continuous maps
   (`ContinuousMap.Homotopy.singularHomologyMap_cylinderHomologyClass`), and the class of two
   cylinders `w w'` from `x` to `y` is the push-forward of Tau Ceti's class
@@ -419,7 +421,7 @@ theorem exists_d_eq_cylinderChain_of_face
 section HomotopicRel
 
 variable {w w' : Homotopy x y}
-  (F : w.toContinuousMap.HomotopyRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1})
+  (F : w.toContinuousMap.HomotopyRel w'.toContinuousMap ({0, 1} ×ˢ Set.univ))
 
 /-- The faces of the cube `SingularCube.prism F.toHomotopy stdCylinderSquare` across the seam
 `t = 0`, `t = 1` agree. -/
@@ -431,14 +433,15 @@ private theorem face_two_one_prism_stdCylinderSquare :
 
 /-- The faces of the cube at the ends `s = 0`, `s = 1` do not depend on `r`: they are the squares
 of the constant cylinders at the loops `w.curry t`. -/
-private theorem face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
+private theorem face_one_prism_stdCylinderSquare {t : I} (ht : t ∈ ({0, 1} : Set I)) :
     SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare) =
       (Homotopy.refl (w.curry t)).cylinderSquare := by
   ext v
   rw [show (1 : Fin 3) = (0 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
     SingularCube.prism_apply, face_zero_stdCylinderSquare_apply, cylinderSquare_apply, refl_apply,
     curry_apply]
-  exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1))) ht
+  exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1)))
+    (Set.mk_mem_prod ht (Set.mem_univ _))
 
 include F in
 /-- **The chains of two cylinders homotopic relative to their ends differ by a boundary.** -/
@@ -452,7 +455,7 @@ theorem exists_d_eq_cylinderChain_sub_of_homotopyRel :
     (SingularCube.prism F.toHomotopy stdCylinderSquare) w w' (.refl (w.curry 0))
     (.refl (w.curry 1)) (by rw [SingularCube.face_zero_prism, cylinderSquare_def])
     (by rw [SingularCube.face_one_prism, cylinderSquare_def])
-    (face_one_prism_stdCylinderSquare F (.inl rfl)) (face_one_prism_stdCylinderSquare F (.inr rfl))
+    (face_one_prism_stdCylinderSquare F (by simp)) (face_one_prism_stdCylinderSquare F (by simp))
     (face_two_one_prism_stdCylinderSquare F)
   refine ⟨b + b₀ - b₁, ?_⟩
   rw [map_sub, map_add, hb, hb₀, hb₁]
@@ -463,10 +466,9 @@ end HomotopicRel
 /-- **Cylinders homotopic relative to their ends have one class in `H₂`**: if two cylinders `w w'`
 from `x` to `y` are homotopic by a homotopy fixing the two ends `{0, 1} × AddCircle 1`, then
 `w.cylinderHomologyClass w' = 0`. -/
-theorem cylinderHomologyClass_eq_zero_of_homotopicRel {w w' : Homotopy x y}
-    (h : w.toContinuousMap.HomotopicRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1}) :
-    w.cylinderHomologyClass w' = 0 :=
-  let ⟨F⟩ := h
+theorem cylinderHomologyClass_eq_zero_of_homotopic {w w' : Homotopy x y}
+    (h : w.Homotopic w') : w.cylinderHomologyClass w' = 0 :=
+  let ⟨F⟩ := homotopic_def.1 h
   cylinderHomologyClass_eq_zero_iff.2 (exists_d_eq_cylinderChain_sub_of_homotopyRel F)
 
 /-! ### Concatenation of cylinders -/
@@ -579,8 +581,8 @@ theorem cylinderHomologyClass_trans_trans (w₁ w₂ : Homotopy x y) (v₁ v₂ 
 the reversed cylinders `w.symm w'.symm` is that of `w' w`. -/
 theorem cylinderHomologyClass_symm_symm (w w' : Homotopy x y) :
     w.symm.cylinderHomologyClass w'.symm = w'.cylinderHomologyClass w := by
-  have h₀ (v : Homotopy x y) := cylinderHomologyClass_eq_zero_of_homotopicRel
-    (HomotopicRel.mono (homotopic_def.1 (Homotopic.trans_symm v)) fun _ hp ↦ by simpa using hp)
+  have h₀ (v : Homotopy x y) := cylinderHomologyClass_eq_zero_of_homotopic
+    (Homotopic.trans_symm v)
   have h := cylinderHomologyClass_trans_trans w w' w.symm w'.symm
   rw [← cylinderHomologyClass_add_cylinderHomologyClass _ (Homotopy.refl x), h₀,
     cylinderHomologyClass_swap, h₀, neg_zero, add_zero, eq_comm] at h
@@ -689,8 +691,7 @@ theorem cylinderHomologyClass_eq_singularHomologyMap (w w' : Homotopy x y)
       f (AddCircle.ofUnitInterval 1 s, t) = w.trans w'.symm (s, t)) :
     w.cylinderHomologyClass w' =
       ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
-  have h₀ := cylinderHomologyClass_eq_zero_of_homotopicRel
-    (HomotopicRel.mono (homotopic_def.1 (Homotopic.trans_symm w')) fun _ hp ↦ by simpa using hp)
+  have h₀ := cylinderHomologyClass_eq_zero_of_homotopic (Homotopic.trans_symm w')
   have h := cylinderHomologyClass_trans_trans w w' w'.symm w'.symm
   rw [cylinderHomologyClass_self, add_zero] at h
   rw [← h, ← add_zero ((w.trans w'.symm).cylinderHomologyClass (w'.trans w'.symm)), ← h₀,
@@ -754,10 +755,9 @@ theorem mk_eq_mk_iff {w w' : ContinuousMap.Homotopy x y} :
 /-- **Cylinders homotopic relative to their ends have one class**: if two cylinders `w w'` from `x`
 to `y` are homotopic by a homotopy fixing the two ends `{0, 1} × AddCircle 1`, then
 `mk w = mk w'`. -/
-theorem mk_eq_of_homotopicRel {w w' : ContinuousMap.Homotopy x y}
-    (h : w.toContinuousMap.HomotopicRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1}) :
+theorem mk_eq_mk_of_homotopic {w w' : ContinuousMap.Homotopy x y} (h : w.Homotopic w') :
     mk w = mk w' :=
-  mk_eq_mk_iff.2 (ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopicRel h)
+  mk_eq_mk_iff.2 (ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopic h)
 
 /-- To prove a property of all classes of cylinders, prove it for the class of each cylinder. -/
 @[elab_as_elim]
@@ -819,39 +819,22 @@ theorem trans_assoc {x' : C(AddCircle (1 : ℝ), X)} (c : CylinderClass x y) (c'
   induction c using ind with | h w =>
   induction c' using ind with | h v =>
   induction c'' using ind with | h u =>
-  rw [← mk_trans, ← mk_trans, ← mk_trans, ← mk_trans, mk_eq_mk_iff,
-    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff]
-  obtain ⟨b₁, hb₁⟩ := (w.trans v).exists_d_eq_cylinderChain_trans_sub u
-  obtain ⟨b₂, hb₂⟩ := w.exists_d_eq_cylinderChain_trans_sub v
-  obtain ⟨b₃, hb₃⟩ := w.exists_d_eq_cylinderChain_trans_sub (v.trans u)
-  obtain ⟨b₄, hb₄⟩ := v.exists_d_eq_cylinderChain_trans_sub u
-  refine ⟨b₁ + b₂ - b₃ - b₄, ?_⟩
-  rw [map_sub, map_sub, map_add, hb₁, hb₂, hb₃, hb₄]
-  abel
+  rw [← mk_trans, ← mk_trans, ← mk_trans, ← mk_trans]
+  exact mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.trans_assoc w v u)
 
 /-- **The class of the constant cylinder is a left unit** for concatenation. -/
 @[simp]
 theorem refl_trans (c : CylinderClass x y) : (refl x).trans c = c := by
   induction c using ind with | h w =>
-  rw [← mk_refl, ← mk_trans, mk_eq_mk_iff,
-    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff]
-  obtain ⟨b₁, hb₁⟩ := (ContinuousMap.Homotopy.refl x).exists_d_eq_cylinderChain_trans_sub w
-  obtain ⟨b₂, hb₂⟩ := ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl x
-  refine ⟨b₁ + b₂, ?_⟩
-  rw [map_add, hb₁, hb₂]
-  abel
+  rw [← mk_refl, ← mk_trans]
+  exact mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.refl_trans w)
 
 /-- **The class of the constant cylinder is a right unit** for concatenation. -/
 @[simp]
 theorem trans_refl (c : CylinderClass x y) : c.trans (refl y) = c := by
   induction c using ind with | h w =>
-  rw [← mk_refl, ← mk_trans, mk_eq_mk_iff,
-    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff]
-  obtain ⟨b₁, hb₁⟩ := w.exists_d_eq_cylinderChain_trans_sub (ContinuousMap.Homotopy.refl y)
-  obtain ⟨b₂, hb₂⟩ := ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl y
-  refine ⟨b₁ + b₂, ?_⟩
-  rw [map_add, hb₁, hb₂]
-  abel
+  rw [← mk_refl, ← mk_trans]
+  exact mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.trans_refl w)
 
 /-! ### Reversal of classes -/
 
@@ -886,10 +869,7 @@ theorem symm_refl : (refl x).symm = refl x := by
 theorem trans_symm (c : CylinderClass x y) : c.trans c.symm = refl x := by
   induction c using ind with | h w =>
   rw [← mk_symm, ← mk_trans, ← mk_refl]
-  exact mk_eq_of_homotopicRel
-    (ContinuousMap.HomotopicRel.mono
-      (ContinuousMap.Homotopy.homotopic_def.1 (ContinuousMap.Homotopy.Homotopic.trans_symm w))
-      fun _ hp ↦ by simpa using hp)
+  exact mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.trans_symm w)
 
 /-- **The reverse of a class followed by the class is the class of the constant cylinder** at its
 end. -/
