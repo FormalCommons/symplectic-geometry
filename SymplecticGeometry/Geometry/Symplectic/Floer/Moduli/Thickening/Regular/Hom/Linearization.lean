@@ -208,13 +208,7 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   set φ := ε.toIso.componentDiffeomorph a
   set ha' := mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 ha
   set j := SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
-  have hJ : (ℓ (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1 =
-      (ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
-        (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1 := by
-    rw [TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv _ ha,
-      PreTrajectory.Iso.cylinderCoord_cylinderScaling, Prod.fst_add,
-      TrajectoryDomain.attachedIndex_vertexEquiv, ← SimplexFlowLine.curve_vadd, hℓ]
+  have hJ := PreTrajectory.Iso.curve_attachmentPoint_vertexEquiv f.val.hom hℓ ha
   have hu : (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) =
       (fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ :=
     funext fun z ↦ by
