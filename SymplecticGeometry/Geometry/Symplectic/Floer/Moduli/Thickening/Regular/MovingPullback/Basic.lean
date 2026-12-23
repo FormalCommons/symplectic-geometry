@@ -67,7 +67,10 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   outside a given neighbourhood of the mark that is sent into the divisor. The closure is
   compact, and the variation read through a face is jointly continuous
   (`Floer.ThickenedTrajectory.Variation.continuous_uncurry_faceMap`). The continuation of an
-  extra mark uses it away from the mark.
+  extra mark uses it away from the mark, through
+  `ThickenedTrajectory.Variation.eventually_mem_markNbhd_and_mem_divisorPoints_iff`: a path from
+  the mark that is, for `τ` near `0`, the only point of some neighbourhood of the mark sent into
+  the divisor is then the only such point of the whole of `markNbhd`.
 
 As on the stable-map side (`SymplecticGeometry.StableMap.ThickenedMap.exists_markNbhd`), the
 neighbourhoods of the marks come from `exists_isOpen_nhds_pi_separating`, here with closures
@@ -208,6 +211,21 @@ theorem mem_divisorPoints_iff {u : x.domain.punctured → M} {s : x.domain.punct
         (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
       x.domain.faceMap u s α.val.fst.val.e ⟨_, hz⟩ ∈ simplexIncl M _ '' α.val.2.divisor :=
   Iff.rfl
+
+/-- If a point `q` of the punctured domain lies under a point `z` of the normalization of the
+segment of `α`, then `z` lies in `x.divisorPoints α u s` exactly when the triple of `u`, the circle
+coordinate of the domain and `s` read in the face of the place of `α` lies in the divisor of `α`
+at `q`. -/
+theorem mem_divisorPoints_iff_of_coe_eq {u : x.domain.punctured → M}
+    {s : x.domain.punctured → Fin n → ℝ}
+    {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
+    {q : x.domain.punctured} (hq : (q : GluedCurve x.domain.data) =
+      Quotient.mk _ (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z)) :
+    z ∈ x.divisorPoints α u s ↔
+      x.domain.faceMap u s α.val.fst.val.e q ∈ simplexIncl M _ '' α.val.2.divisor := by
+  obtain ⟨q, hp⟩ := q
+  subst hq
+  exact ⟨fun ⟨_, hd⟩ ↦ hd, fun hd ↦ ⟨hp, hd⟩⟩
 
 /-- **The extra marks are points of the divisor** for the map and the simplex coordinate of `x`:
 the `k`-th extra mark of `α` lies in
@@ -584,6 +602,31 @@ theorem eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints (k : Fi
   filter_upwards [hU]
   rintro _ ⟨⟨τ, z', hz'⟩, hF', rfl⟩ hzD
   exact hF' ((x.mem_divisorPoints_iff α).1 hzD).2
+
+/-- **From a neighbourhood of an extra mark to the whole of `markNbhd`, along a variation**: let
+`Q` be a path in the normalization of the segment of `α`, continuous at `0` and starting at the
+`k`-th extra mark, and let `N` be a neighbourhood of that mark such that, for `τ` near `0`, `Q τ`
+lies in `N` and is the only point of `N` that `v.u τ` and the simplex coordinate of
+`v.flowLine τ` send into the divisor of `α`. Then, for `τ` near `0`, `Q τ` lies in
+`x.markNbhd w α k` and is the only point of `x.markNbhd w α k` sent into that divisor
+(`Variation.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints`). -/
+theorem eventually_mem_markNbhd_and_mem_divisorPoints_iff (k : Fin α.val.2.r)
+    {Q : ℝ → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
+    (hQ : ContinuousAt Q 0) (hQ₀ : Q 0 = (x.marking α).point (.inr k))
+    {N : Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)}
+    (hN : N ∈ 𝓝 ((x.marking α).point (.inr k)))
+    (hQN : ∀ᶠ τ in 𝓝 (0 : ℝ), Q τ ∈ N ∧ ∀ z ∈ N,
+      z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔ z = Q τ) :
+    ∀ᶠ τ in 𝓝 (0 : ℝ), Q τ ∈ x.markNbhd w α k ∧ ∀ z ∈ x.markNbhd w α k,
+      z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔ z = Q τ := by
+  filter_upwards [hQN, v.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints w α k hN,
+    hQ.preimage_mem_nhds ((x.isOpen_markNbhd w α k).mem_nhds
+      (hQ₀ ▸ x.point_inr_mem_markNbhd w α k))] with τ ⟨hτN, hiff⟩ hτK hτM
+  refine ⟨hτM, fun z hz ↦ ⟨fun hzD ↦ ?_, fun h ↦ (hiff _ (h ▸ hτN)).2 h⟩⟩
+  have hzN : z ∈ interior N := by
+    by_contra h
+    exact hτK z ⟨subset_closure hz, h⟩ hzD
+  exact (hiff z (interior_subset hzN)).1 hzD
 
 end Variation
 
