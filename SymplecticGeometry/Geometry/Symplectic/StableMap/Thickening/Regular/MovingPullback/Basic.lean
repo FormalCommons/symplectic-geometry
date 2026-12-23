@@ -223,8 +223,7 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
         (mfderiv α.val.divisor.exists_parametrization.choose.J I
           α.val.divisor.exists_parametrization.choose.ι
           (x.u_marking_inr_mem_range α k).choose).range) ∧
-      ∀ᶠ t in 𝓝 0, ζ t ∈ x.markNbhd w α k ∧
-        ∀ z ∈ x.markNbhd w α k, z ∈ transversePoints (u t) α.val.divisor ↔ z = ζ t := by
+      ∀ᶠ t in 𝓝 0, x.markNbhd w α k ∩ transversePoints (u t) α.val.divisor = {ζ t} := by
   set D := α.val.divisor
   set p := D.exists_parametrization.choose
   have hp : Set.range p.ι = D.carrier := D.exists_parametrization.choose_spec.1
@@ -292,15 +291,15 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
       (hZ0 ▸ (w α).point_inr_mem_markNbhd _ _ k : Z 0 ∈ x.markNbhd w α k))]
     with t htV htK htN
   obtain ⟨-, hζr, hζu⟩ := hζ t htV
-  refine ⟨htN, fun z hz ↦ ⟨fun hzt ↦ ?_, fun hzt ↦ ?_⟩⟩
+  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨htN, ?_⟩, fun z ⟨hz, hzt⟩ ↦ ?_⟩
+  · rw [mem_transversePoints, ← hp]
+    exact hζr
   · have hzW : z ∈ interior (Sigma.mk m.1 '' W) := by
       by_contra h
       exact htK z ⟨subset_closure hz, h⟩ (mem_transversePoints.1 hzt)
     obtain ⟨z', hz'W, rfl⟩ := interior_subset hzW
     rw [mem_transversePoints, ← hp] at hzt
     exact congrArg (Sigma.mk m.1) (hζu z' hz'W hzt)
-  · rw [hzt, mem_transversePoints, ← hp]
-    exact hζr
 
 variable {x w α}
 
@@ -322,8 +321,7 @@ theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0
       ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t :=
   (w α).exists_continuousAt_followedMarks_eq _ _ fun k ↦
     let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
-    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ.mono fun _ ⟨hm, h⟩ ↦
-      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
+    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ⟩
 
 /-- **Small perturbations follow the extra marks**: along a smooth family `u` of maps from the
 normalization with `u 0 = x.u`, the map `u t` follows the extra marks of `α` for `t` near `0`.
@@ -334,8 +332,7 @@ theorem eventually_followsMarks (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
     ∀ᶠ t in 𝓝 0, x.FollowsMarks w α (u t) :=
   (w α).eventually_followsMarks _ _ fun k ↦
     let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
-    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ.mono fun _ ⟨hm, h⟩ ↦
-      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
+    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ⟩
 
 end MovingPullback
 

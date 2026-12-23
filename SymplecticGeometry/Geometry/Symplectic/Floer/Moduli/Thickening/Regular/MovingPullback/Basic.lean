@@ -74,7 +74,7 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   compact, and the variation read through a face is jointly continuous
   (`Floer.ThickenedTrajectory.Variation.continuous_uncurry_faceMap`). The continuation of an
   extra mark uses it away from the mark, through
-  `ThickenedTrajectory.Variation.eventually_mem_markNbhd_and_mem_divisorPoints_iff`: a path from
+  `ThickenedTrajectory.Variation.eventually_markNbhd_inter_divisorPoints_eq`: a path from
   the mark that is, for `τ` near `0`, the only point of some neighbourhood of the mark sent into
   the divisor is then the only such point of the whole of `markNbhd`.
 
@@ -351,22 +351,23 @@ theorem eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints (k : Fi
 `Q` be a path in the normalization of the segment of `α`, continuous at `0` and starting at the
 `k`-th extra mark, and let `N` be a neighbourhood of that mark such that, for `τ` near `0`, `Q τ`
 lies in `N` and is the only point of `N` that `v.u τ` and the simplex coordinate of
-`v.flowLine τ` send into the divisor of `α`. Then, for `τ` near `0`, `Q τ` lies in
-`x.markNbhd w α k` and is the only point of `x.markNbhd w α k` sent into that divisor
+`v.flowLine τ` send into the divisor of `α`. Then, for `τ` near `0`, the only point of
+`x.markNbhd w α k` sent into that divisor is `Q τ`
 (`Variation.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints`). -/
-theorem eventually_mem_markNbhd_and_mem_divisorPoints_iff (k : Fin α.val.2.r)
+theorem eventually_markNbhd_inter_divisorPoints_eq (k : Fin α.val.2.r)
     {Q : ℝ → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
     (hQ : ContinuousAt Q 0) (hQ₀ : Q 0 = (x.marking α).point (.inr k))
     {N : Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)}
     (hN : N ∈ 𝓝 ((x.marking α).point (.inr k)))
     (hQN : ∀ᶠ τ in 𝓝 (0 : ℝ), Q τ ∈ N ∧ ∀ z ∈ N,
       z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔ z = Q τ) :
-    ∀ᶠ τ in 𝓝 (0 : ℝ), Q τ ∈ x.markNbhd w α k ∧ ∀ z ∈ x.markNbhd w α k,
-      z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔ z = Q τ := by
+    ∀ᶠ τ in 𝓝 (0 : ℝ),
+      x.markNbhd w α k ∩ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) =
+        {Q τ} := by
   filter_upwards [hQN, v.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints w α k hN,
     hQ.preimage_mem_nhds (((w α).isOpen_markNbhd _ _ k).mem_nhds
       (hQ₀ ▸ (w α).point_inr_mem_markNbhd _ _ k))] with τ ⟨hτN, hiff⟩ hτK hτM
-  refine ⟨hτM, fun z hz ↦ ⟨fun hzD ↦ ?_, fun h ↦ (hiff _ (h ▸ hτN)).2 h⟩⟩
+  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨hτM, (hiff _ hτN).2 rfl⟩, fun z ⟨hz, hzD⟩ ↦ ?_⟩
   have hzN : z ∈ interior N := by
     by_contra h
     exact hτK z ⟨subset_closure hz, h⟩ hzD
