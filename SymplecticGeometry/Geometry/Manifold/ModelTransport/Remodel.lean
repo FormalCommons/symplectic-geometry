@@ -75,7 +75,14 @@ when it is so read into or on `Remodel Φ M`
 derivatives of composites follow from Tau Ceti's
 `Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`,
 `Diffeomorph.mfderiv_diffeomorph_comp`, `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff` and
-`IsLocalDiffeomorphAt.mfderiv_comp`.
+`IsLocalDiffeomorphAt.mfderiv_comp`. Likewise, for `m ≤ n`, a map into or out of `M` is `C^m`
+exactly when it is so read into or on `Remodel Φ M`
+(`SymplecticGeometry.contMDiff_remodelHomeomorph_comp_iff`,
+`SymplecticGeometry.contMDiff_comp_remodelHomeomorph_symm_iff`), by Mathlib's
+`Diffeomorph.contMDiff_diffeomorph_comp_iff` and `Diffeomorph.contMDiff_comp_diffeomorph_iff`;
+Tau Ceti's `Diffeomorph.contMDiff_chartedSpaceComp_iff` and
+`Diffeomorph.contMDiff_chartedSpaceComp_left_iff` state the case `m = n` for the atlas
+`Φ.toHomeomorph.chartedSpaceComp M` on `M` itself.
 
 The derivatives are computed in the extended charts, as in Tau Ceti's
 `TauCeti.BoundarylessModel.mfderiv_source` and `TauCeti.BoundarylessModel.mfderiv_target` for
@@ -508,6 +515,27 @@ theorem mfderiv_comp_remodelHomeomorph_symm (hn : n ≠ 0)
     mfderiv_remodelDiffeomorph_symm hΦ]
 
 end Derivatives
+
+section ContMDiff
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
+  {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+  {m : ℕ∞ω} {Φ M}
+
+/-- For `m ≤ n`, a map `f : N → M` followed by the identity `M → Remodel Φ M` is `C^m` exactly
+when `f` is. -/
+theorem contMDiff_remodelHomeomorph_comp_iff (hm : m ≤ n) {f : N → M} :
+    ContMDiff J I' m (remodelHomeomorph Φ M ∘ f) ↔ ContMDiff J I m f := by
+  rw [← coe_remodelDiffeomorph]
+  exact (remodelDiffeomorph Φ M).contMDiff_diffeomorph_comp_iff hm
+
+/-- For `m ≤ n`, a map `g : M → N` read on `Remodel Φ M` is `C^m` exactly when `g` is. -/
+theorem contMDiff_comp_remodelHomeomorph_symm_iff (hm : m ≤ n) {g : M → N} :
+    ContMDiff I' J m (g ∘ (remodelHomeomorph Φ M).symm) ↔ ContMDiff I J m g := by
+  rw [← coe_remodelDiffeomorph_symm]
+  exact (remodelDiffeomorph Φ M).symm.contMDiff_comp_diffeomorph_iff hm
+
+end ContMDiff
 
 end SymplecticGeometry
 
