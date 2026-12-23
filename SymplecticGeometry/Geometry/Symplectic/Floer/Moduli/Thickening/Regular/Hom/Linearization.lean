@@ -9,82 +9,70 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
-import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
 # The thickened operators and their linearizations under an isomorphism
 
-TODO
+Let `f : x ⟶ y` be an isomorphism of thickened Floer trajectories, with isomorphism of domains
+`ε = PreTrajectory.Iso.domainIso f.val.hom` and homeomorphism of punctured domains
+`ι = TrajectoryDomain.puncturedHomeomorph ε`, and let `w` be a family of unfoldings at the points
+`y.b α`, carried to the points `x.b α` along `ThickenedTrajectory.Iso.b_eq`. This file shows that
+the thickened operators of `Regular/Linearization.lean`, and their linearizations along a
+variation, correspond under `f`. On a cylinder `f` is the translation by
+`PreTrajectory.Iso.cylinderShift f.val.hom i` in `s`, so the flow lines are translated with it; on
+a sphere component `a` it is the biholomorphism `ε.toIso.componentDiffeomorph a`, so the
+operators are composed with its real differential. This is the step, on the side of the
+operators, of the invariance of the regular locus under isomorphisms ([Pardon2016], §10 and
+Appendix C); the step on the side of the variations is `ThickenedTrajectory.Variation.map`.
+
+## Main results
+
+* `SymplecticGeometry.Floer.ThickenedTrajectory.cylinderOperator_comp_puncturedHomeomorph`: the
+  thickened operator of `x` on the cylinder `i` at `z`, for a map `u ∘ ι` and flow lines `ℓ`, is
+  that of `y` for `u` and flow lines `ℓ'` at `(z.1 + cylinderShift f i, z.2)`, when each `ℓ' i`
+  translated by `cylinderShift f i` is `ℓ i`. The Floer operator is moved by
+  `TauCeti.SmoothTwoForm.floerOperator_comp_add_right`, the simplex coordinate by
+  `PreTrajectory.Iso.simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd`, and the regular
+  terms by `ThickenedTrajectory.regCylinderTerm_comp_puncturedHomeomorph`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.sphereOperator_comp_puncturedHomeomorph`: the
+  thickened operator of `x` at the point `z` of a component `a` that is not a cylinder is that of
+  `y` at `ε.toIso.componentDiffeomorph a z`, composed with the real differential of that
+  biholomorphism at `z`. The structure of the sphere is that of the flow line at its point of
+  attachment, which `TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv` moves by the
+  same translation; the Cauchy–Riemann section is moved by Tau Ceti's
+  `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right`, the antilinear parts of the
+  regular terms by `TauCeti.IsComplexLinear.complexAntilinearPart_comp_right` and
+  `ThickenedTrajectory.regSphereTerm_comp_puncturedHomeomorph`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.cylinderLinearization_map`: the linearization of
+  `y` along `Variation.map f v` on the cylinder `i` at `(s + cylinderShift f i, t)` is that of `x`
+  along `v` at `(s, t)`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.sphereLinearization_map`: the linearization of
+  `y` along `Variation.map f v` at `ε.toIso.componentDiffeomorph a z`, composed with the real
+  differential of that biholomorphism at `z`, is that of `x` along `v` at `z`.
+
+The proofs on the spheres adapt `SymplecticGeometry.StableMap.delbar_comp_iso` and
+`SymplecticGeometry.StableMap.linearization_comp_iso`, the same steps for an isomorphism of nodal
+curves, to one sphere component and to a structure that moves with the flow lines. Unlike
+`SymplecticGeometry.StableMap.sectionDeriv_comp`, the derivative on a sphere asks for no
+differentiability of the family in the parameter: composing with the differential of a
+biholomorphism is a continuous linear equivalence, which commutes with the derivative
+(`ContinuousLinearEquiv.comp_fderiv`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, the regular loci of thickened moduli spaces of
+  Floer trajectories, and Appendix C, the regular locus of the setup for gluing.
 -/
 
 public noncomputable section
 
-open AlgebraicTopology Bundle CategoryTheory Filter HomotopyGroup Set TauCeti TauCeti.NodalGluing
+open AlgebraicTopology CategoryTheory Filter HomotopyGroup Set TauCeti
 open scoped Manifold Topology TauCeti.ComplexManifold
 
-namespace TauCeti.SmoothTwoForm
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
-
-/-- **The Floer operator commutes with translations of the domain**: translating the map and the
-data by `v` translates the Floer operator by `v`. -/
-theorem floerOperator_comp_add_right (ω : SmoothTwoForm I M)
-    (J : ℝ × ℝ → ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x)
-    (Ks Kt : ℝ × ℝ → M → ℝ) (u : ℝ × ℝ → M) (v z : ℝ × ℝ) :
-    ω.floerOperator (fun w ↦ J (w + v)) (fun w ↦ Ks (w + v)) (fun w ↦ Kt (w + v))
-        (fun w ↦ u (w + v)) z =
-      ω.floerOperator J Ks Kt u (z + v) := by
-  have hs : Manifold.curveVelocity I (fun s ↦ u ((s, z.2) + v)) z.1 =
-      Manifold.curveVelocity I (fun s ↦ u (s, (z + v).2)) (z + v).1 :=
-    Manifold.curveVelocity_comp_add_right I (fun s ↦ u (s, (z + v).2)) z.1 v.1
-  have ht : Manifold.curveVelocity I (fun t ↦ u ((z.1, t) + v)) z.2 =
-      Manifold.curveVelocity I (fun t ↦ u ((z + v).1, t)) (z + v).2 :=
-    Manifold.curveVelocity_comp_add_right I (fun t ↦ u ((z + v).1, t)) z.2 v.2
-  rw [floerOperator_def, floerOperator_def, hs, ht]
-
-end TauCeti.SmoothTwoForm
-
 namespace SymplecticGeometry.Floer
-
-namespace PreTrajectory.Iso
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x y : PreTrajectory σ p q}
-
-/-- **Translated flow lines give the same simplex coordinate through an isomorphism.** For an
-isomorphism `e : x ⟶ y` of pre-trajectories and flow lines `ℓ` of the cylinders of `x` and `ℓ'` of
-those of `y` such that `ℓ' i`, translated by `cylinderShift e i`, is `ℓ i`, the simplex coordinate
-of `ℓ'` at the image of a point of the punctured domain of `x` is that of `ℓ` at the point. -/
-theorem simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd (e : x ⟶ y)
-    {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
-    {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
-    (hℓ : ∀ i, e.cylinderShift i +ᵥ
-      ℓ' (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) = ℓ i)
-    (w : x.domain.punctured) :
-    y.domain.simplexCoord ℓ' (TrajectoryDomain.puncturedHomeomorph e.domainIso w) =
-      x.domain.simplexCoord ℓ w := by
-  obtain ⟨w, hw⟩ := w
-  induction w using Quotient.inductionOn with
-  | h z =>
-    have hw' := (TrajectoryDomain.puncturedHomeomorph e.domainIso ⟨_, hw⟩).property
-    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, Iso.gluedCurveHomeomorph_mk] at hw'
-    rw [TrajectoryDomain.simplexCoord_def, TrajectoryDomain.simplexCoord_def]
-    dsimp only
-    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply]
-    dsimp only
-    rw [TrajectoryDomain.alongCylinders_mk_eq _ _ hw, Iso.gluedCurveHomeomorph_mk,
-      TrajectoryDomain.alongCylinders_mk_eq _ _ hw', ← Iso.gluedCurveHomeomorph_mk,
-      TrajectoryDomain.cylinderCoord_gluedCurveHomeomorph_mk _ hw, ← hℓ]
-    rw [SimplexFlowLine.curve_vadd, ← TrajectoryDomain.attachedIndex_vertexEquiv, Iso.fst_apply,
-      cylinderCoord_cylinderScaling, Prod.fst_add]
-
-end PreTrajectory.Iso
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
