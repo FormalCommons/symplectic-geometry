@@ -354,7 +354,8 @@ theorem eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints (k : Fi
 lies in `N` and is the only point of `N` that `v.u τ` and the simplex coordinate of
 `v.flowLine τ` send into the divisor of `α`. Then, for `τ` near `0`, the only point of
 `x.markNbhd w α k` sent into that divisor is `Q τ`
-(`Variation.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints`). -/
+(`Variation.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints`,
+`CurveChart.Unfolding.markNbhd_inter_eq_singleton_of_forall_mem_closure_diff`). -/
 theorem eventually_markNbhd_inter_divisorPoints_eq (k : Fin α.val.2.r)
     {Q : ℝ → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
     (hQ : ContinuousAt Q 0) (hQ₀ : Q 0 = (x.marking α).point (.inr k))
@@ -368,11 +369,8 @@ theorem eventually_markNbhd_inter_divisorPoints_eq (k : Fin α.val.2.r)
   filter_upwards [hQN, v.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints w α k hN,
     hQ.preimage_mem_nhds (((w α).isOpen_markNbhd _ _ k).mem_nhds
       (hQ₀ ▸ (w α).point_inr_mem_markNbhd _ _ k))] with τ ⟨hτN, hiff⟩ hτK hτM
-  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨hτM, (hiff _ hτN).2 rfl⟩, fun z ⟨hz, hzD⟩ ↦ ?_⟩
-  have hzN : z ∈ interior N := by
-    by_contra h
-    exact hτK z ⟨subset_closure hz, h⟩ hzD
-  exact (hiff z (interior_subset hzN)).1 hzD
+  exact (w α).markNbhd_inter_eq_singleton_of_forall_mem_closure_diff _ _ hτM ((hiff _ hτN).2 rfl)
+    (fun z hz ↦ (hiff z hz).1) hτK
 
 end Variation
 
