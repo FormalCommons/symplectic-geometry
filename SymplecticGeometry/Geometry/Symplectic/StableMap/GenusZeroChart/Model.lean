@@ -9,6 +9,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Rel
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.NodeChart.Family
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.RemodelFamily
 
 /-!
 # The moduli space of genus-zero curves with `2 + r` marks over the model of a curve chart
@@ -27,7 +29,10 @@ This file re-models both spaces along the linear isometry `genusZeroModelEquiv r
 equality of dimensions induces (`LinearIsometryEquiv.piLpCongrLeft` of `finCongr`), as type
 synonyms through `SymplecticGeometry.Remodel`, and carries the smoothness of the relabellings, of
 the sections of the marks and of the projection over to them, as well as derivatives of maps into
-the smooth locus.
+the smooth locus. It then moves the universal curve `nodalCurveFamily (Fin 2 ⊕ Fin r)` to these
+models with `NodalCurveFamily.remodel`, which gives a family of nodal curves over
+`GenusZeroBase r` with total space `Moduli (Option (Fin 2 ⊕ Fin r))` and smooth locus
+`GenusZeroSmoothLocus r`, the family that a curve chart asks for.
 
 ## Main definitions
 
@@ -37,6 +42,9 @@ the smooth locus.
   on `CurveChartModel 0 2 r`.
 * `SymplecticGeometry.GenusZeroSmoothLocus r`: `curveSmoothLocus (Fin 2 ⊕ Fin r)`, as a smooth
   manifold modelled on `ModelProd (CurveChartModel 0 2 r) ℂ`, for `1 ≤ r`.
+* `SymplecticGeometry.genusZeroNodalCurveFamily r`: the universal curve over
+  `Moduli (Fin 2 ⊕ Fin r)` as a family of nodal curves over `GenusZeroBase r` with smooth locus
+  `GenusZeroSmoothLocus r`, for `1 ≤ r`.
 
 ## Main results
 
@@ -53,11 +61,22 @@ the smooth locus.
   `SymplecticGeometry.mfderiv_genusZeroSmoothLocus_comp`: a map into `curveSmoothLocus` is
   differentiable at a point exactly when it is so as a map into `GenusZeroSmoothLocus r`, and its
   derivative there is the old one with `genusZeroModelEquiv r` applied to the first component.
+* `SymplecticGeometry.genusZeroNodalCurveFamily_proj`,
+  `SymplecticGeometry.genusZeroNodalCurveFamily_incl`,
+  `SymplecticGeometry.genusZeroNodalCurveFamily_nodes`: the projection of the family is `proj`,
+  its smooth locus is included by `Subtype.val`, and its nodes are the points of the node locus.
+* `SymplecticGeometry.mem_genusZeroNodalCurveFamily_verticalSpace_iff`,
+  `SymplecticGeometry.genusZeroNodalCurveFamily_verticalStructure_apply`: a tangent vector is
+  vertical for the family exactly when it is so for `nodalCurveFamily` once
+  `(genusZeroModelEquiv r).symm` is applied to its first component, and the complex structures of
+  the fibres correspond under this change of coordinates.
 
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Appendix D.
+* [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
+  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §4.
 -/
 
 public section
@@ -246,6 +265,130 @@ theorem mfderiv_genusZeroSmoothLocus_comp (f : N → curveSmoothLocus (Fin 2 ⊕
   -- `tangentSpaceCastModel` sends each vector to itself by definition, and Mathlib states no
   -- lemma for its values.
   rfl
+
+/-! ### The universal curve over the model of a curve chart -/
+
+/-- The derivative of the identity `GenusZeroSmoothLocus r → curveSmoothLocus (Fin 2 ⊕ Fin r)`
+applies `(genusZeroModelEquiv r).symm` to the first component of a tangent vector. -/
+theorem mfderiv_genusZeroSmoothLocus_symm_apply (y : GenusZeroSmoothLocus r)
+    (v : TangentSpace (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) y) :
+    mfderiv (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+        (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
+        (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y v =
+      ((genusZeroModelEquiv r).symm v.1, v.2) := by
+  rw [mfderiv_remodelDiffeomorph_symm
+    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ ∞),
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.prodCongr_symm,
+    ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.refl_symm,
+    ContinuousLinearEquiv.refl_apply]
+  -- `tangentSpaceCastModel` sends each vector to itself by definition, and Mathlib states no
+  -- lemma for its values.
+  rfl
+
+variable (r) in
+/-- **The universal curve over the model of a curve chart.** The universal curve
+`nodalCurveFamily (Fin 2 ⊕ Fin r)` over `Moduli (Fin 2 ⊕ Fin r)`, moved with
+`NodalCurveFamily.remodel` to a family of nodal curves over `GenusZeroBase r`, modelled on
+`CurveChartModel 0 2 r`, with total space `Moduli (Option (Fin 2 ⊕ Fin r))` and smooth locus
+`GenusZeroSmoothLocus r`. -/
+def genusZeroNodalCurveFamily :
+    NodalCurveFamily 𝓘(ℝ, CurveChartModel 0 2 r) (GenusZeroBase r)
+      (Moduli (Option (Fin 2 ⊕ Fin r))) (GenusZeroSmoothLocus r) :=
+  (nodalCurveFamily (Fin 2 ⊕ Fin r)).remodel (genusZeroBaseModelDiffeomorph r)
+    (genusZeroSmoothLocusModelDiffeomorph r)
+
+variable (r) in
+theorem genusZeroNodalCurveFamily_def :
+    genusZeroNodalCurveFamily r = (nodalCurveFamily (Fin 2 ⊕ Fin r)).remodel
+      (genusZeroBaseModelDiffeomorph r) (genusZeroSmoothLocusModelDiffeomorph r) :=
+  (rfl)
+
+variable (r) in
+/-- The projection of `genusZeroNodalCurveFamily r` is `proj`, read in `GenusZeroBase r`. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_proj :
+    (genusZeroNodalCurveFamily r).proj =
+      remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘ proj hr.out := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_proj, nodalCurveFamily_proj]
+
+variable (r) in
+/-- The smooth locus `GenusZeroSmoothLocus r` of `genusZeroNodalCurveFamily r` is included in
+`Moduli (Option (Fin 2 ⊕ Fin r))` by `Subtype.val`. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_incl :
+    (genusZeroNodalCurveFamily r).incl =
+      ((↑) : curveSmoothLocus (Fin 2 ⊕ Fin r) → Moduli (Option (Fin 2 ⊕ Fin r))) ∘
+        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_incl, nodalCurveFamily_incl]
+
+variable (r) in
+/-- The smooth locus of `genusZeroNodalCurveFamily r` is the complement of the node locus. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_smoothLocus :
+    (genusZeroNodalCurveFamily r).smoothLocus = (nodeLocus (Fin 2 ⊕ Fin r))ᶜ := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_smoothLocus,
+    nodalCurveFamily_smoothLocus]
+
+variable (r) in
+/-- The nodes of `genusZeroNodalCurveFamily r` are the points of the node locus. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_nodes :
+    (genusZeroNodalCurveFamily r).nodes = nodeLocus (Fin 2 ⊕ Fin r) := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_nodes, nodalCurveFamily_nodes]
+
+/-- The fibre of `genusZeroNodalCurveFamily r` over a point `b` is the fibre of
+`nodalCurveFamily (Fin 2 ⊕ Fin r)` over the same point of `Moduli (Fin 2 ⊕ Fin r)`. -/
+@[simp]
+theorem genusZeroNodalCurveFamily_fibre (b : GenusZeroBase r) :
+    (genusZeroNodalCurveFamily r).fibre b =
+      (nodalCurveFamily (Fin 2 ⊕ Fin r)).fibre
+        ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b) := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_fibre]
+
+/-- A tangent vector `v` of `GenusZeroSmoothLocus r` at `y` is vertical for
+`genusZeroNodalCurveFamily r` exactly when the vector `((genusZeroModelEquiv r).symm v.1, v.2)`
+at the same point of `curveSmoothLocus (Fin 2 ⊕ Fin r)` is vertical for `nodalCurveFamily`. -/
+theorem mem_genusZeroNodalCurveFamily_verticalSpace_iff {y : GenusZeroSmoothLocus r}
+    {v : TangentSpace (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) y} :
+    v ∈ (genusZeroNodalCurveFamily r).verticalSpace y ↔
+      ((genusZeroModelEquiv r).symm v.1, v.2) ∈ (nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalSpace
+        ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y) := by
+  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.mem_remodel_verticalSpace_iff,
+    mfderiv_genusZeroSmoothLocus_symm_apply]
+  exact Iff.rfl
+
+/-- The complex structure of the fibres of `genusZeroNodalCurveFamily r` is that of
+`nodalCurveFamily (Fin 2 ⊕ Fin r)` in the new coordinates: on a vertical vector `v`, it is the
+structure of `nodalCurveFamily` on `((genusZeroModelEquiv r).symm v.1, v.2)`, with
+`genusZeroModelEquiv r` applied to the first component of the result. -/
+theorem genusZeroNodalCurveFamily_verticalStructure_apply (y : GenusZeroSmoothLocus r)
+    (v : (genusZeroNodalCurveFamily r).verticalSpace y) :
+    ((genusZeroNodalCurveFamily r).verticalStructure y v :
+        TangentSpace (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) y) =
+      (genusZeroModelEquiv r ((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure _
+          ⟨_, mem_genusZeroNodalCurveFamily_verticalSpace_iff.1 v.property⟩ :
+          TangentSpace
+            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
+            ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y)).1,
+        ((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure _
+          ⟨_, mem_genusZeroNodalCurveFamily_verticalSpace_iff.1 v.property⟩ :
+          TangentSpace
+            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
+            ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y)).2) := by
+  have h := NodalCurveFamily.mfderiv_remodel_verticalStructure_apply
+    (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
+    (genusZeroSmoothLocusModelDiffeomorph r) y v
+  rw [mfderiv_genusZeroSmoothLocus_symm_apply] at h
+  -- `h` is stated for `remodel`, which `genusZeroNodalCurveFamily r` is by definition; `v` lies in
+  -- a vertical space of both, so the family cannot be rewritten in `h`, and `rfl` closes the goal
+  -- that `convert` leaves for it. The other goal compares the vectors that the two sides act on.
+  refine Prod.ext ?_ ?_
+  · rw [← LinearIsometryEquiv.symm_apply_eq]
+    convert congrArg Prod.fst h using 4
+    all_goals first | rfl | simp only [mfderiv_genusZeroSmoothLocus_symm_apply]
+  · convert congrArg Prod.snd h using 4
+    all_goals first | rfl | simp only [mfderiv_genusZeroSmoothLocus_symm_apply]
 
 end SymplecticGeometry
 
