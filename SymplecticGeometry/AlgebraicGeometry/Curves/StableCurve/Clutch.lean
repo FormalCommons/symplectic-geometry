@@ -53,6 +53,10 @@ cross ratios of the clutching are read off from those of the two trees:
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inr`: the nodes of the two trees
   stay where they are.
+* `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inl_inl_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inr`: between two
+  components of `C₁` lie those between them in `C₁`, and the path from a component of `C₁` to one
+  of `C₂` runs through the component of the glued mark of `C₁`.
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_clutch_inl_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_clutch_inr_inr`: between components of
   one tree, the flag points of the clutching are those of that tree.
@@ -189,6 +193,25 @@ theorem IsStable.clutch [Fintype L₁] [Fintype L₂] (h₁ : C₁.IsStable) (h�
     (C₁.clutch C₂).IsStable :=
   (isStable_clutch_iff C₁ C₂).2 ⟨h₁, h₂⟩
 
+
+/-! ### The dual tree of the clutching -/
+
+/-- **Betweenness among components of `C₁`** is the same in the clutching as in `C₁`. -/
+theorem isBetween_serreGraph_clutch_inl_inl_inl_iff {a x b : C₁.V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) (.inl x) (.inl b) ↔
+      (serreGraph C₁.data).IsBetween a x b :=
+  (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree.isAcyclic
+    C₂.isTree.isAcyclic (C₁.isTree.nonempty_path _ _)).trans
+    ⟨fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy, fun h ↦ ⟨x, h, rfl⟩⟩
+
+/-- **The path from a component of `C₁` to a component of `C₂` runs through the glued mark.** In
+the dual tree of the clutching, the component of the mark `none` of `C₁` lies between `.inl a`
+and `.inr w`. -/
+theorem isBetween_serreGraph_clutch_inl_inr (a : C₁.V) (w : C₂.V) :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) (.inl (C₁.marking.point none).1)
+      (.inr w) :=
+  (isBetween_serreGraph_clutch_inl_inr_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree C₂.isTree).2
+    (.inl ⟨_, SerreGraph.isBetween_right (C₁.isTree.nonempty_path _ _), rfl⟩)
 
 /-! ### Projections of the marks in the clutching -/
 
