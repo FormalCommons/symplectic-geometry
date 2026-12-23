@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-import Mathlib.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
@@ -586,10 +585,7 @@ theorem sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp
     exact ContinuousLinearMap.id_comp _
   have hself : (fun p ↦ Φ (p, q₀)) = fun p ↦ Jp p q₀ := by
     funext p
-    ext v
-    -- `Φ (p, q₀)` is `Jp p q₀` conjugated by `τ` at its own base point.
-    exact (Manifold.continuousLinearMapAt_trivializationAt_self q₀ _).trans
-      (congrArg (Jp p q₀) (Manifold.symmL_trivializationAt_self q₀ v))
+    exact inCoordinates_tangentSpace_self q₀ q₀ (Jp p q₀)
   have hJd : (mfderiv IP 𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Φ (p, q₀)) (y 0)
       (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) : E' →L[ℝ] E') = mfderiv (M' := E' →L[ℝ] E') IP
         𝓘(ℝ, E' →L[ℝ] E') (fun p ↦ Jp p q₀) (y 0) (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) := by

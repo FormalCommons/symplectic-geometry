@@ -18,10 +18,14 @@ rule gives `f' * f x + f x * f' = 0`. For `F' = E →L[𝕜] E`, whose product i
 almost complex structure read in a trivialization and moving with a parameter, anticommutes with
 the structure.
 
-This is the manifold analogue of Tau Ceti's `TauCeti.mul_fderiv_add_fderiv_mul_eq_zero`, for maps
-on a normed space, and its proof follows that one: Mathlib's product rule `HasMFDerivAt.mul'` for
-maps into a normed algebra, with the uniqueness of derivatives. On a manifold, such as a space of
-parameters on which an almost complex structure depends, the derivative is `mfderiv`.
+`mul_mfderiv_add_mfderiv_mul_eq_zero` says the same for `mfderiv`, with no differentiability
+hypothesis, since `mfderiv` is `0` where `f` is not differentiable.
+
+These are the manifold analogues of Tau Ceti's `TauCeti.mul_fderiv_add_fderiv_mul_eq_zero`, for
+maps on a normed space, and their proofs follow that one: Mathlib's product rule
+`HasMFDerivAt.mul'` for maps into a normed algebra, with the uniqueness of derivatives, and for
+the `mfderiv` form a case split on differentiability. On a manifold, such as a space of parameters
+on which an almost complex structure depends, the derivative is `mfderiv`.
 -/
 
 public section
@@ -46,9 +50,21 @@ theorem HasMFDerivAt.apply_mul_eq_neg_mul_apply {f : M → F'} {x : M} {c : F'}
   -- of `f * f` at `x`.
   have hmul := hf.mul' hf
   have hc : HasMFDerivAt I 𝓘(𝕜, F') (f * f) x 0 :=
-    (hasMFDerivAt_const c x).congr_of_eventuallyEq (h.mono fun y hy ↦ hy)
+    (hasMFDerivAt_const c x).congr_of_eventuallyEq h
   have h0 := congrArg (fun L ↦ L v) (hmul.mfderiv.symm.trans hc.mfderiv)
-  -- `h0` is the claim up to `add_apply`, `smul_apply` and `op_smul_eq_mul`, which `simp`
-  -- does not apply here, since `f'` is a map on the tangent space at `x`, not on `E`.
-  have h1 : f x * f' v + f' v * f x = 0 := h0
-  exact eq_neg_of_add_eq_zero_left ((add_comm _ _).trans h1)
+  simp only [Pi.mul_apply, zero_apply] at h0
+  exact eq_neg_of_add_eq_zero_left ((add_comm _ _).trans h0)
+
+/-- **The derivative of a square root of a constant anticommutes with it**, for `mfderiv`. If
+`f : M → F'`, into a normed algebra, satisfies `f y * f y = c` for `y` near `x`, then
+`f x * mfderiv f x v + mfderiv f x v * f x = 0` for every tangent vector `v` at `x`. No
+differentiability is assumed: where `f` is not differentiable, `mfderiv` is `0`. -/
+theorem mul_mfderiv_add_mfderiv_mul_eq_zero {f : M → F'} {x : M} {c : F'}
+    (h : ∀ᶠ y in 𝓝 x, f y * f y = c) (v : TangentSpace I x) :
+    f x * (show F' from mfderiv I 𝓘(𝕜, F') f x v) +
+      (show F' from mfderiv I 𝓘(𝕜, F') f x v) * f x = 0 := by
+  by_cases hf : MDifferentiableAt I 𝓘(𝕜, F') f x
+  · exact (add_comm _ _).trans
+      (eq_neg_iff_add_eq_zero.1 (hf.hasMFDerivAt.apply_mul_eq_neg_mul_apply h v))
+  · rw [mfderiv_zero_of_not_mdifferentiableAt hf]
+    exact (congrArg₂ (· + ·) (mul_zero (f x)) (zero_mul (f x))).trans (add_zero 0)
