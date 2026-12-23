@@ -26,8 +26,9 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul`). It is the descent
   `ContinuousMap.liftAddCircle` of `F` with its coordinates exchanged, whose ends agree since each
   map that `F` passes through is a loop. The constant free homotopy gives the constant homotopy
-  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl`), and the reversed one the reversed one
-  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm`).
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl`), the reversed one the reversed one
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm`), and a concatenation the concatenation
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans`).
 * `SymplecticGeometry.CylinderClass.ofAsymptotic`: for loops `x y : C(AddCircle 1, X)` and a
   cylinder `w` whose loops converge, jointly with the angle, to the loop `x.toLoop` as `s → -∞`
   and to `y.toLoop` as `s → +∞` (the hypotheses of `TauCeti.asymptoticLoopHomotopy`), the class
@@ -124,6 +125,19 @@ theorem toAddCircleHomotopy_symm
   ext ⟨s, θ⟩
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   simp
+
+/-- The concatenation of two free homotopies gives the concatenation of the homotopies of circle
+maps. -/
+@[simp]
+theorem toAddCircleHomotopy_trans {c : X} {γ₂ : Path c c}
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1)
+    (G : HomotopyWith γ₁.toContinuousMap γ₂.toContinuousMap fun g ↦ g 0 = g 1) :
+    (F.trans G).toAddCircleHomotopy p =
+      (F.toAddCircleHomotopy p).trans (G.toAddCircleHomotopy p) := by
+  ext ⟨s, θ⟩
+  obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
+  simp only [AddCircle.ofUnitInterval_apply, toAddCircleHomotopy_apply_mul, trans_apply,
+    Homotopy.trans_apply]
 
 end ContinuousMap.HomotopyWith
 

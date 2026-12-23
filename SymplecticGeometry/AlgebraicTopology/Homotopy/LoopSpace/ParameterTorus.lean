@@ -6,7 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
+public import TauCeti.Topology.Homotopy.HurewiczFibration.Basic
+public import TauCeti.Topology.MappingSpace.Evaluation
 import SymplecticGeometry.Topology.CompactOpen
+import TauCeti.Topology.Circle.Loop
+import TauCeti.Topology.MappingSpace.Fibration
 
 /-!
 # The torus swept by a loop of free loops on `AddCircle 1`
@@ -30,11 +34,16 @@ become free loops on `Circle` through the homeomorphism
 * `AddCircle.freeLoopHomeomorphCircle_apply`, `AddCircle.freeLoopHomeomorphCircle_symm_apply`:
   how it and its inverse evaluate.
 * `AddCircle.freeLoopHomeomorphCircle_const`: it sends a constant loop to a constant loop.
+* `AddCircle.isHurewiczFibration_mappingSpaceEval_zero`: evaluation of free loops on
+  `AddCircle (1 : ℝ)` at `0` is a Hurewicz fibration, read off Tau Ceti's
+  `TauCeti.isHurewiczFibration_mappingSpaceEval_one` for `Circle` through this homeomorphism.
 * `TauCeti.freeLoopTorusMap_comp_freeLoopHomeomorphCircle`: the torus of the transported loop
   of free loops is `(t, s) ↦ ℓ s t`.
 -/
 
 public section
+
+universe w
 
 namespace AddCircle
 
@@ -68,6 +77,20 @@ the constant loop at `m` on `Circle`. -/
 theorem freeLoopHomeomorphCircle_const (m : X) :
     freeLoopHomeomorphCircle X (ContinuousMap.const _ m) = ContinuousMap.const Circle m := by
   ext; simp
+
+/-- **Evaluation of free loops on `AddCircle (1 : ℝ)` is a Hurewicz fibration.** Evaluation
+`C(AddCircle (1 : ℝ), X) → X` at `0` is evaluation `C(Circle, X) → X` at `1` after
+`AddCircle.freeLoopHomeomorphCircle X`, and the latter is a Hurewicz fibration
+(`TauCeti.isHurewiczFibration_mappingSpaceEval_one`). -/
+theorem isHurewiczFibration_mappingSpaceEval_zero :
+    TauCeti.IsHurewiczFibration.{w}
+      (TauCeti.mappingSpaceEval (X := X) (0 : AddCircle (1 : ℝ))) := by
+  convert TauCeti.isHurewiczFibration_mappingSpaceEval_one.comp_homeomorph
+    (freeLoopHomeomorphCircle X) using 1
+  funext γ
+  have h := TauCeti.homeomorphCircle_symm_unitToCircle 0
+  rw [TauCeti.unitToCircle_zero] at h
+  simp [h]
 
 end AddCircle
 
