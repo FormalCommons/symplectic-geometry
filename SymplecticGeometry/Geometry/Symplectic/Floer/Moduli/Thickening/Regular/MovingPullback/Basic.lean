@@ -193,7 +193,7 @@ theorem marking_point_inr_mem_divisorPoints (k : Fin α.val.2.r) :
   have hp : x.extraMarkPoint α k = ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩ :=
     Subtype.ext (x.coe_extraMarkPoint α k)
   refine x.mem_divisorPoints_iff α |>.2 ⟨x.mk_segmentIncl_marking_point_inr_mem_punctured α k, ?_⟩
-  rw [← hp]
+  rw [← hp, PreTrajectory.snd_snd_map]
   exact (x.faceMap_mem_divisor_iff α _).1 (x.faceMap_mem_divisor α k)
 
 /-- **A pair `(u, s)` follows the extra marks** of a datum `α`, for a map `u` and a simplex
@@ -218,6 +218,7 @@ theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
     (hu : z ∈ x.divisorPoints α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) :
     z = (x.marking α).point (.inr k) := by
   obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
+  rw [PreTrajectory.snd_snd_map] at hu
   obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1
     ((x.faceMap_mem_divisor_iff α ⟨_, hp⟩).2 hu)
   have hzj : z = (x.marking α).point (.inr j) :=
