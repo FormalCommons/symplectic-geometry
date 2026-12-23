@@ -591,7 +591,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   pseudomanifold conditions given there; `PLCell.face`, `.prod` (in
   `ChainModel/Cell/Prod/Basic.lean`),
   `.cylinder` (the stratification of $M\times[0,1]$ that refines the top
-  end by the simplices; in `ChainModel/Cylinder.lean`), `.simplex n` (in
+  end by the simplices; in `ChainModel/Cylinder/Basic.lean`), `.simplex n` (in
   `ChainModel/Cell/StdSimplex.lean`), `.circle` (the model circle with
   one stratum); isomorphisms of cells, PL homeomorphisms that keep the
   strata; the orientation module of a stratum, free of rank one, and the
