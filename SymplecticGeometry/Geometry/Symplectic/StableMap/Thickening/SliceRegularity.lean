@@ -214,8 +214,8 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk
     (hZσ : ∀ z ∈ Z, α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z) ∈ σ.target)
     {z₀ : Σ i, x₀.curve.X i} (hz₀ : z₀ ∈ Z) :
     ∀ᶠ q in 𝓝 (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀),
-      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ (q.1.toPresented A).chartRead α
-        (σ.fiberTransport ((q.1.toPresented A).b α)
+      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ (thickened.toPresented A q.1).chartRead α
+        (σ.fiberTransport ((thickened.toPresented A q.1).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2 := by
   refine thickened.eventually_mdifferentiableAt_chartRead_fiberTransport α hσ ?_
     (Filter.mem_of_superset (hZ.mem_nhds hz₀) fun z hz ↦
@@ -276,7 +276,10 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
       ((hψ z hz).contMDiffAt (hZ.mem_nhds hz)).mdifferentiableAt one_ne_zero
   have hd := thickened.eventually_mdifferentiableAt_chartRead_fiberTransport α hσ hw hψd
   refine ⟨hd, ?_⟩
-  obtain ⟨hf, -⟩ := thickened.continuousAt_chartRead_fiberTransport α hV hc₀ hs hσ hZ hlift hZσ hz₀
+  obtain ⟨hf, -⟩ :=
+    PresentedMap.continuousAt_chartRead_fiberTransport α hV hc₀ hs hσ hZ hlift hZσ hz₀
+  replace hf := hf.comp (x := (c₀, z₀)) (((thickened.continuous_toPresented
+    (Finset.ne_empty_of_mem α.property)).prodMap continuous_id).continuousAt)
   refine continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv hf hd hz₀' ?_
   -- Charts for the graph coordinates in charts at `(c₀, ψ z₀)`, with `σ` at `α`, read in the
   -- chart of `M` at `f (c₀, z₀)`.
@@ -354,15 +357,15 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
     (hZσ : ∀ z ∈ Z, α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z) ∈ σ.target)
     {z₀ : Σ i, x₀.curve.X i} (hz₀ : z₀ ∈ Z) :
     (∀ᶠ q in 𝓝 (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀),
-      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ (q.1.toPresented A).chartRead α
-        (σ.fiberTransport ((q.1.toPresented A).b α)
+      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ (thickened.toPresented A q.1).chartRead α
+        (σ.fiberTransport ((thickened.toPresented A q.1).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2) ∧
     ContinuousAt (fun q ↦ inTangentCoordinates 𝓘(ℝ, ℂ) I Prod.snd
       (fun q : thickened Jfam g n β A × (Σ i, x₀.curve.X i) ↦ (q.1.toPresented A).chartRead α
-        (σ.fiberTransport ((q.1.toPresented A).b α)
+        (σ.fiberTransport ((thickened.toPresented A q.1).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α q.2))))
-      (fun q ↦ mfderiv 𝓘(ℝ, ℂ) I (fun z ↦ (q.1.toPresented A).chartRead α
-        (σ.fiberTransport ((q.1.toPresented A).b α)
+      (fun q ↦ mfderiv 𝓘(ℝ, ℂ) I (fun z ↦ (thickened.toPresented A q.1).chartRead α
+        (σ.fiberTransport ((thickened.toPresented A q.1).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2)
       (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀) q)
       (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀) := by
@@ -401,8 +404,8 @@ theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {
     (h : x.chartPoint α z = α.val.chart.family.incl
       (σ.fiberTransport (x.b α) (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z')))) :
     (mfderiv 𝓘(ℝ, ℂ) I x.u z).range =
-      (mfderiv 𝓘(ℝ, ℂ) I (fun w ↦ (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).chartRead α
-        
+      (mfderiv 𝓘(ℝ, ℂ) I (fun w ↦
+        (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).chartRead α
         (σ.fiberTransport
           ((thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w)))) z').range := by
@@ -434,7 +437,11 @@ theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {
     rw [Function.comp_apply, hF, hψ]
     dsimp only
     rw [hy]
-    refine (thickened.chartRead_mk α x hx ?_).symm
+    refine (PresentedMap.chartRead_eq_of_mem (q := (x.u w, fun γ ↦ x.chartPoint γ w)) _ α
+      ?_ ?_).symm
+    · rw [thickened.chartImage_toPresented_mk]
+      exact x.mk_mem_chartImage w
+    dsimp only
     rw [x.chartPoint_def, α.val.chart.incl_normalizationLift (x.b α) hw.1]
   have hf : (fun w ↦ (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α)
       (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w)))) = F ∘ ψ₀ :=
