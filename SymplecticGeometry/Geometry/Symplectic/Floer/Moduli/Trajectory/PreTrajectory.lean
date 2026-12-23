@@ -643,6 +643,14 @@ theorem u_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
     y.u (TrajectoryDomain.puncturedHomeomorph e.domainIso w) = x.u w := by
   rw [← fst_map, e.map_puncturedHomeomorph, fst_map]
 
+/-- An isomorphism of pre-trajectories intertwines their simplex coordinates
+(`TrajectoryDomain.simplexCoord`). -/
+@[simp]
+theorem simplexCoord_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
+    y.domain.simplexCoord y.flowLine (TrajectoryDomain.puncturedHomeomorph e.domainIso w) =
+      x.domain.simplexCoord x.flowLine w := by
+  rw [← snd_snd_map, e.map_puncturedHomeomorph, snd_snd_map]
+
 end Iso
 
 section Groupoid
@@ -793,9 +801,9 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
         (z.1 + e.cylinderShift i, z.2) := by
   ext1
-  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint,
-    coe_cylinderScaling_eq_cylinderExp, ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add,
-    add_comm (e.cylinderShift i)]
+  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint,
+    ← TrajectoryDomain.componentDiffeomorph_cylinders_coe,
+    componentDiffeomorph_cylinders_cylinderExp, TrajectoryDomain.coe_cylinderPoint]
 
 /-- The translation in `s` by which an isomorphism of pre-trajectories acts on the `i`-th cylinder
 is the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
