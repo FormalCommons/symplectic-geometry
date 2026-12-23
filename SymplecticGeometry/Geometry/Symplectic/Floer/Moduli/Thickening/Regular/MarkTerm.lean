@@ -537,6 +537,17 @@ theorem markTerm_def (e : α.val.2.E) (u : x.domain.punctured → M)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) :=
   (rfl)
 
+/-- The values of the mark term at equal points of the segment and equal target points agree. The
+mark terms at `z` and `z'` act on tangent spaces at `z.2` and `z'.2`, and land in tangent spaces
+at `y` and `y'`, which `rw` does not identify; both are `ℂ` and `E`. -/
+theorem markTerm_apply_congr (e : α.val.2.E) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    {z z' : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
+    (hz : z = z') {y y' : M} (hy : y = y') (V : ℂ) :
+    (x.markTerm w α e u s z y V : E) = x.markTerm w α e u s z' y' V := by
+  subst hz hy
+  rfl
+
 /-- Where `u` and `s` agree with `x` at the extra marks, the mark term vanishes, since the
 extra marks do not move (`ThickenedTrajectory.markDirection_eq_zero`). -/
 theorem markTerm_eq_zero (e : α.val.2.E) {u : x.domain.punctured → M}
