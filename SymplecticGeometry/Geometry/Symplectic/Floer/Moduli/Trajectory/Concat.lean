@@ -27,7 +27,7 @@ concatenations such as `(D₁.concat D₂).concat D₃`.
 
 The components between the two marks of the concatenation are those between the marks of `D₁`
 and those between the marks of `D₂`
-(`TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inr_iff`, in `NodalGluing/Clutching.lean`),
+(`SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inr_iff`),
 and the marks project onto them as in `D₁` and `D₂`
 (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_clutch_inl_inl` and its siblings), which
 makes the concatenation a trajectory domain. Its cylinders are the cylinders of `D₁` followed by
@@ -128,7 +128,7 @@ def concat : TrajectoryDomain :=
     rw [TreeCurve.marking_point_reindex, TreeCurve.marking_point_reindex, e0, e1,
       TreeCurve.fst_marking_point_clutch_inl, TreeCurve.fst_marking_point_clutch_inr,
       TreeCurve.marking_point_reindex, TreeCurve.marking_point_reindex, f0, g1] at hv
-    rcases (isBetween_serreGraph_clutch_inl_inr_iff D₁.isTree D₂.isTree).1 hv with
+    rcases (TreeCurve.isBetween_serreGraph_clutch_inl_inr_iff _ _).1 hv with
       ⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩
     · have h := congrArg Sigma.fst
         (TreeCurve.marking_point_reindex D₁.toTreeCurve finSuccEquivLast.symm.toEmbedding none)
@@ -268,7 +268,7 @@ node. -/
 theorem length_concat : (D₁.concat D₂).length = D₁.length + D₂.length + 1 := by
   rw [length_def, marking_point_concat_zero, marking_point_concat_one, concatInl_eq_inl,
     concatInr_eq_inr]
-  refine (dist_serreGraph_clutch_inl_inr D₁.isTree D₂.isTree _ _).trans ?_
+  refine (TreeCurve.dist_serreGraph_clutch_inl_inr _ _ _ _).trans ?_
   rw [marking_point_reindex_none_left, marking_point_reindex_none_right, length_def, length_def]
   -- The relabelled trees have the gluing data of `D₁` and `D₂` (`TreeCurve.data_reindex`), which
   -- `rw` cannot use, as the components are typed by it.
@@ -291,7 +291,7 @@ theorem cylinders_concat_castAdd (i : Fin (D₁.length + 1)) :
   refine cylinders_eq_of_isBetween _ ?_ ?_
   · rw [marking_point_concat_zero, marking_point_concat_one, concatInl_eq_inl, concatInl_eq_inl,
       concatInr_eq_inr]
-    refine (isBetween_serreGraph_clutch_inl_inr_iff D₁.isTree D₂.isTree).2 (.inl ⟨_, ?_, rfl⟩)
+    refine (TreeCurve.isBetween_serreGraph_clutch_inl_inl_inr_iff _ _).2 ?_
     rw [marking_point_reindex_none_left]
     exact D₁.isBetween_cylinders i
   · rw [marking_point_concat_zero, Fin.val_cast, Fin.val_castAdd, concatInl_eq_inl,
@@ -309,12 +309,12 @@ theorem cylinders_concat_natAdd (j : Fin (D₂.length + 1)) :
   refine cylinders_eq_of_isBetween _ ?_ ?_
   · rw [marking_point_concat_zero, marking_point_concat_one, concatInl_eq_inl, concatInr_eq_inr,
       concatInr_eq_inr]
-    refine (isBetween_serreGraph_clutch_inl_inr_iff D₁.isTree D₂.isTree).2 (.inr ⟨_, ?_, rfl⟩)
+    refine (TreeCurve.isBetween_serreGraph_clutch_inl_inr_inr_iff _ _).2 ?_
     rw [marking_point_reindex_none_right]
     exact D₂.isBetween_cylinders j
   · rw [marking_point_concat_zero, Fin.val_cast, Fin.val_natAdd, concatInl_eq_inl,
       concatInr_eq_inr]
-    refine (dist_serreGraph_clutch_inl_inr D₁.isTree D₂.isTree _ _).trans ?_
+    refine (TreeCurve.dist_serreGraph_clutch_inl_inr _ _ _ _).trans ?_
     rw [marking_point_reindex_none_left, marking_point_reindex_none_right, length_def]
     -- As in `length_concat`, the relabelled trees have the gluing data of `D₁` and `D₂`.
     exact congrArg (_ + 1 + ·) (D₂.dist_cylinders j)
@@ -342,14 +342,14 @@ theorem attachedCylinder_concatInl (v : D₁.V) :
   refine attachedCylinder_eq_of_isBetween _ ?_ ?_ ?_
   · rw [marking_point_concat_zero, marking_point_concat_one, concatInl_eq_inl, concatInl_eq_inl,
       concatInr_eq_inr]
-    refine (isBetween_serreGraph_clutch_inl_inr_iff D₁.isTree D₂.isTree).2 (.inl ⟨_, ?_, rfl⟩)
+    refine (TreeCurve.isBetween_serreGraph_clutch_inl_inl_inr_iff _ _).2 ?_
     rw [marking_point_reindex_none_left]
     exact D₁.isBetween_attachedCylinder v
   · rw [marking_point_concat_zero, concatInl_eq_inl, concatInl_eq_inl, concatInl_eq_inl]
     exact (TreeCurve.isBetween_serreGraph_clutch_inl_inl_inl_iff _ _).2
       (D₁.isBetween_fst_marking_attachedCylinder v 0)
   · rw [marking_point_concat_one, concatInl_eq_inl, concatInl_eq_inl, concatInr_eq_inr]
-    refine (isBetween_serreGraph_clutch_inr_inl_iff D₁.isTree D₂.isTree).2 (.inr ⟨_, ?_, rfl⟩)
+    refine (TreeCurve.isBetween_serreGraph_clutch_inr_inl_inl_iff _ _).2 ?_
     rw [marking_point_reindex_none_left]
     exact D₁.isBetween_fst_marking_attachedCylinder v 1
 
@@ -361,11 +361,11 @@ theorem attachedCylinder_concatInr (v : D₂.V) :
   refine attachedCylinder_eq_of_isBetween _ ?_ ?_ ?_
   · rw [marking_point_concat_zero, marking_point_concat_one, concatInl_eq_inl, concatInr_eq_inr,
       concatInr_eq_inr]
-    refine (isBetween_serreGraph_clutch_inl_inr_iff D₁.isTree D₂.isTree).2 (.inr ⟨_, ?_, rfl⟩)
+    refine (TreeCurve.isBetween_serreGraph_clutch_inl_inr_inr_iff _ _).2 ?_
     rw [marking_point_reindex_none_right]
     exact D₂.isBetween_attachedCylinder v
   · rw [marking_point_concat_zero, concatInl_eq_inl, concatInr_eq_inr, concatInr_eq_inr]
-    refine (isBetween_serreGraph_clutch_inl_inr_iff D₁.isTree D₂.isTree).2 (.inr ⟨_, ?_, rfl⟩)
+    refine (TreeCurve.isBetween_serreGraph_clutch_inl_inr_inr_iff _ _).2 ?_
     rw [marking_point_reindex_none_right]
     exact D₂.isBetween_fst_marking_attachedCylinder v 0
   · rw [marking_point_concat_one, concatInr_eq_inr, concatInr_eq_inr, concatInr_eq_inr]
