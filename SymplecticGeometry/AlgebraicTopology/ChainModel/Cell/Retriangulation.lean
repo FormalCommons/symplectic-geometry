@@ -138,6 +138,9 @@ codimension-one one, since there are finitely many strata.
   in the stratum complex of `s`.
 * `SymplecticGeometry.PLCell.IsCompatible.isPseudomanifold_stratumSubcomplex`: for a compatible
   retriangulation, the stratum subcomplex of `s` is a pseudomanifold of dimension `X.dim s`.
+* `SymplecticGeometry.PLCell.singleton_mem_stratumSubcomplex`: if `{v}` is a face of the
+  subcomplex of `s`, the vertex of a retriangulation at `Pi.single v 1` is a face of its stratum
+  subcomplex at `s`.
 * `SymplecticGeometry.PLCell.mem_pseudomanifoldBoundary_stratumComplex_iff`: the boundary
   subcomplex of the stratum complex of `s` is the union of the stratum complexes below `s`.
 * `SymplecticGeometry.PLCell.IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff`: for
@@ -536,6 +539,20 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
         hτr hx hxτ).trans hτt⟩⟩
   · rintro ⟨t, hts, hσt⟩
     exact fun x hx => mem_iUnion₂.2 ⟨t, hts, (mem_stratumSubcomplex_iff.1 hσt).2 hx⟩
+
+/-- If the vertex `v` of the triangulation of `X` is a face of the subcomplex of `s`, a vertex `w`
+of a retriangulation `r` at the point `Pi.single v 1` is a face of the stratum subcomplex of `r`
+at `s`. -/
+theorem singleton_mem_stratumSubcomplex {r : X.triangulation.Retriangulation} {s : X.Idx}
+    {v : X.triangulation.ι} (hv : {v} ∈ X.subcomplex s) {w : Vertex r.complex}
+    (hw : w.val = Pi.single v 1) : {w} ∈ stratumSubcomplex r s := by
+  rw [mem_stratumSubcomplex_iff, Finset.map_singleton, Function.Embedding.coeFn_mk,
+    Finset.coe_singleton, convexHull_singleton, Set.singleton_subset_iff]
+  refine ⟨Geometry.SimplicialComplex.mem_vertices.1 w.property,
+    Geometry.SimplicialComplex.mem_space_iff.2 ⟨{Pi.single v 1},
+      mem_stratumComplex_faces.2 ⟨{v}, hv, by simp⟩, ?_⟩⟩
+  rw [hw]
+  exact subset_convexHull ℝ _ (by simp)
 
 /-! ### The cell triangulated by a compatible retriangulation -/
 
