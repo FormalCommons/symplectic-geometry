@@ -108,15 +108,15 @@ theorem cylinderOperator_comp_puncturedHomeomorph (f : x ⟶ y)
     (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α)) (u : y.domain.punctured → M)
     (e : ∀ α : A, α.val.2.E) {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
     {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
-    (hℓ : ∀ i, f.val.hom.cylinderShift i +ᵥ ℓ' (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) = ℓ i)
+    (hℓ : ∀ i, f.val.hom.cylinderShift i +ᵥ
+      ℓ' (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i) = ℓ i)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderOperator (fun α ↦ Iso.b_eq f α ▸ w α)
         (u ∘ TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso) e ℓ i z =
       y.cylinderOperator w u e ℓ'
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
+        (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
         (z.1 + f.val.hom.cylinderShift i, z.2) := by
-  set i' := Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i
+  set i' := TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i
   set c := f.val.hom.cylinderShift i
   have hs : x.domain.simplexCoord ℓ =
       y.domain.simplexCoord ℓ' ∘ TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso :=
@@ -157,7 +157,7 @@ along `Iso.b_eq` along `v`, on the cylinder `i` at `(s, t)`. -/
 theorem cylinderLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α))
     (v : x.Variation) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     y.cylinderLinearization w (v.map f)
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
+        (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
         (s + f.val.hom.cylinderShift i, t) =
       x.cylinderLinearization (fun α ↦ Iso.b_eq f α ▸ w α) v i (s, t) := by
   have hu (τ : ℝ) : (v.map f).u τ ∘ TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso =
@@ -165,7 +165,7 @@ theorem cylinderLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.
     funext (Variation.map_u_puncturedHomeomorph f v τ)
   have hop : (fun τ ↦ y.cylinderOperator w ((v.map f).u τ) ((v.map f).e τ)
       ((v.map f).flowLine τ)
-      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
+      (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
       (s + f.val.hom.cylinderShift i, t)) =
       fun τ ↦ x.cylinderOperator (fun α ↦ Iso.b_eq f α ▸ w α) (v.u τ) (v.e τ) (v.flowLine τ) i
         (s, t) := by
@@ -173,7 +173,7 @@ theorem cylinderLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.
     rw [← hu τ, cylinderOperator_comp_puncturedHomeomorph f w _ _
       (Variation.cylinderShift_vadd_flowLine_map f v τ), Variation.map_e]
   have hγ : (fun τ ↦ (v.map f).u τ (y.domain.cylinderPoint
-      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
+      (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
       (s + f.val.hom.cylinderShift i, t))) = fun τ ↦ v.u τ (x.domain.cylinderPoint i (s, t)) :=
     funext fun τ ↦ Variation.map_u_cylinderPoint f v τ i s t
   rw [cylinderLinearization_def, cylinderLinearization_def, hop, hγ]
@@ -194,8 +194,8 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
     (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α)) (u : y.domain.punctured → M)
     (e : ∀ α : A, α.val.2.E) {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
     {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
-    (hℓ : ∀ i, f.val.hom.cylinderShift i +ᵥ ℓ' (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) = ℓ i)
+    (hℓ : ∀ i, f.val.hom.cylinderShift i +ᵥ
+      ℓ' (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i) = ℓ i)
     {a : x.domain.V} (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
     x.sphereOperator (fun α ↦ Iso.b_eq f α ▸ w α)
         (u ∘ TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso) e ℓ ha z =

@@ -817,7 +817,7 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
     (z : ℝ × ℝ) :
     TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i z) =
       y.domain.cylinderPoint
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
+        (TrajectoryDomain.cylinderIndexEquiv e.domainIso i)
         (z.1 + e.cylinderShift i, z.2) := by
   ext1
   rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint,
@@ -855,7 +855,7 @@ translations of the two isomorphisms, the second one at the image of that cylind
 theorem cylinderShift_comp (e : x ⟶ y) (e' : y ⟶ z) (i : Fin (x.domain.length + 1)) :
     cylinderShift (e ≫ e') i = e.cylinderShift i +
       e'.cylinderShift
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
+        (TrajectoryDomain.cylinderIndexEquiv e.domainIso i) := by
   simp [cylinderShift_def, Complex.cylinderCoord_mul]
 
 /-- The inverse of an isomorphism of pre-trajectories translates the `j`-th cylinder of `y` by the
@@ -863,9 +863,11 @@ negative of the translation of the isomorphism on the cylinder of `x` that it co
 @[simp]
 theorem cylinderShift_inv (e : x ⟶ y) (j : Fin (y.domain.length + 1)) :
     cylinderShift (inv e) j = -e.cylinderShift
-      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)).symm j) := by
+      ((TrajectoryDomain.cylinderIndexEquiv e.domainIso).symm j) := by
   have h := cylinderShift_comp (inv e) e j
-  rw [IsIso.inv_hom_id, cylinderShift_id] at h
+  rw [IsIso.inv_hom_id, cylinderShift_id,
+    TrajectoryDomain.cylinderIndexEquiv_congr (inv e).domainIso e.domainIso.symm,
+    TrajectoryDomain.cylinderIndexEquiv_symm] at h
   linarith
 
 /-- **An isomorphism of pre-trajectories carries the flow lines along the translation in `s`**: the
@@ -873,7 +875,7 @@ flow line of the `i`-th cylinder of `y`, translated by `cylinderShift e i`, is t
 @[simp]
 theorem cylinderShift_vadd_flowLine (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     e.cylinderShift i +ᵥ
-      y.flowLine (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) =
+      y.flowLine (TrajectoryDomain.cylinderIndexEquiv e.domainIso i) =
       x.flowLine i := by
   ext1 s
   have h := congrArg (fun w ↦ w.2.2) (e.map_puncturedHomeomorph (x.domain.cylinderPoint i (s, 0)))
@@ -908,7 +910,7 @@ theorem curve_attachmentPoint_vertexEquiv (e : x ⟶ y)
 @[simp]
 theorem cylinderMap_add_cylinderShift (e : x ⟶ y) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     y.cylinderMap
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
+        (TrajectoryDomain.cylinderIndexEquiv e.domainIso i)
         (s + e.cylinderShift i, t) = x.cylinderMap i (s, t) := by
   rw [cylinderMap_apply, cylinderMap_apply, ← u_puncturedHomeomorph e,
     puncturedHomeomorph_cylinderPoint]
@@ -921,7 +923,7 @@ theorem simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd (e : x ⟶ y)
     {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
     {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
     (hℓ : ∀ i, e.cylinderShift i +ᵥ
-      ℓ' (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) = ℓ i)
+      ℓ' (TrajectoryDomain.cylinderIndexEquiv e.domainIso i) = ℓ i)
     (w : x.domain.punctured) :
     y.domain.simplexCoord ℓ' (TrajectoryDomain.puncturedHomeomorph e.domainIso w) =
       x.domain.simplexCoord ℓ w := by
