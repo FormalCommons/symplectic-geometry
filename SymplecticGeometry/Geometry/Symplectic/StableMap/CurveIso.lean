@@ -134,7 +134,7 @@ from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e
 `linearization_comp_iso`. If `(u', p)` is a regular point for `η'` on the curve `d'`, then
 `(u' ∘ e, p)` is a regular point for `η` on the curve `d`. The converse is
 `isRegularAt_comp_iso_iff`. -/
-theorem IsRegularAt.comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
+theorem IsRegularAt.comp_iso {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
     {η' : Perturbation C' E J}
     (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
@@ -179,7 +179,7 @@ theorem perturbation_comp_iso_symm {E : Type*} [NormedAddCommGroup E] [NormedSpa
 nodal curves from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e` as in
 `linearization_comp_iso`. Then `(u' ∘ e, p)` is a regular point for `η` on the curve `d` exactly
 when `(u', p)` is a regular point for `η'` on the curve `d'`. -/
-theorem isRegularAt_comp_iso_iff [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
+theorem isRegularAt_comp_iso_iff {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
     {η' : Perturbation C' E J}
     (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
