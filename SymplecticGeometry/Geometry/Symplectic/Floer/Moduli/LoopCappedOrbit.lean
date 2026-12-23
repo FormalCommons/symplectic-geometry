@@ -19,6 +19,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
@@ -83,7 +84,7 @@ classes, since putting a class in front keeps differences of cappings
 since areas add under concatenation (`SymplecticGeometry.CylinderClass.area_trans`). For the
 grading, the reversed capping from `R'` is the reversed capping from `R` followed by a smooth
 cylinder `v` representing `δ.symm`, glued to it by
-`SymplecticGeometry.CylinderClass.exists_mk_eq_trans_of_rectangleTrans`. The index through the
+`SymplecticGeometry.CylinderClass.exists_mk_eq_trans_rectangleTrans`. The index through the
 glued cylinder, in the frame of `R'`, is the index through the first one in the frame of `R'`
 carried over `v`
 (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`), and Tau Ceti's
@@ -777,7 +778,7 @@ theorem grading_changeReference {R' : ReferenceLoops I ω}
   obtain ⟨x, β⟩ := p
   obtain ⟨u, w, hu, hw, hβ⟩ := CylinderClass.exists_isSmoothCylinder
     (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c) β.symm
-  obtain ⟨huv, W, hW, hWβ⟩ := CylinderClass.exists_mk_eq_trans_of_rectangleTrans hv hw hwv
+  obtain ⟨huv, W, hW, hWβ⟩ := CylinderClass.exists_mk_eq_trans_rectangleTrans hw hwv
   rw [hβ, hδ, ← CylinderClass.trans_symm_rev] at hWβ
   rw [changeReference_mk, grading_mk hX hω hH x _ (hu.trans hv huv) (fun s t _ ↦ hW s t) hWβ,
     grading_mk hX hω hH x β hu (fun s t _ ↦ hw s t) hβ, cylinderConleyZehnderIndex_def,

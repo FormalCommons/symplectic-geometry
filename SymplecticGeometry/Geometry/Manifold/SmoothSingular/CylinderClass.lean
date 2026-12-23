@@ -275,7 +275,7 @@ theorem area_trans (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun 
     area σ (β.trans β') = area σ β + area σ β' := by
   obtain ⟨u₁, w₁, hu₁, hw₁, rfl⟩ := exists_isSmoothCylinder hx hy β
   obtain ⟨u₂, w₂, hu₂, hw₂, rfl⟩ := exists_isSmoothCylinder hy hz β'
-  obtain ⟨h₀, w, hw, hwβ⟩ := exists_mk_eq_trans_of_rectangleTrans hu₂ hw₁ hw₂
+  obtain ⟨h₀, w, hw, hwβ⟩ := exists_mk_eq_trans_rectangleTrans hw₁ hw₂
   have hφ : IsSmoothForm I 0 σ.val.val := σ.val.isSmoothForm.of_le (by simp)
   rw [area_eq σ (hu₁.trans hu₂ h₀) hw hwβ, area_eq σ hu₁ hw₁ rfl,
     area_eq σ hu₂ hw₂ rfl, rectangleIntegral_rectangleTrans hφ (hu₁.contMDiff.of_le (by simp))
