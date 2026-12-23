@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
@@ -20,6 +21,9 @@ the radius of the new box after the slope bound, the transition time after the r
 cut of the slices to a complement of the direction of the flow. Last, it iterates the step from
 the chart at box `0` of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`, choosing at
 each box the exit vector on the next orbit of the broken trajectory inside the radius just chosen.
+The maps that it builds have their first pieces determined by the entrance point of their last
+piece: at box `0` by `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`
+(`ParamChainMove.lean`), and at each later box by the step.
 
 ## Main results
 
@@ -168,6 +172,8 @@ updated at `k + 1` by `D'.succDisc μ Γ' pr` and the compact set
 * `P'` parametrizes along `Γ₁` the image of the positive part of its cube over `S'`;
 * it has the exit graphs `h₁` of box `k + 1` along it over `S'`, with the member maps of
   `BoxChainData.IsParamChart.exists_succ`;
+* over `S'`, its first point and first `k + 1` pieces are determined by the entrance point of
+  its last piece (`BoxChainData.IsDeterminedByLastEntrance`);
 * at `τ' = 0`, for `y ∈ S` and every `v'`, the chain `P' (0, (y, 0), v')` has the first point and
   the first `k + 1` pieces of the broken chain `P (0, y, z)`;
 * for every member `q = (τ, p, s)` of `[0, τ₁] × A × closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`, the
@@ -272,6 +278,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
         (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
           pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
         (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
+      (D.updateBox (k + 1) ρ₂ r' T).IsDeterminedByLastEntrance (k + 1) a'
+        (S ×ˢ (closedBall 0 δ₁' ∩ H)) P' ∧
       (∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
         (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
           Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2) ∧
@@ -318,8 +326,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR
   -- The entrance radius `ρ₂`.
   set ρ₂ := min δ₂' r'
-  obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, haT₁, haτ₁, hP', hE', hbroken, hν,
-    hcov, hreach⟩ :=
+  obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, haT₁, haτ₁, hP', hE', hdet, hbroken,
+    hν, hcov, hreach⟩ :=
     Hs ρ₂ ⟨lt_min hδ₂' hr'.1, le_rfl⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
   -- The complement `H` of the line of the velocity of the slice coordinate; the cut to `H` is
   -- by `IsParamChart.mono` and `HasChainExitGraphs.mono`.
@@ -329,7 +337,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     ε', hε', ν, ⟨lt_min hδ₂' hr'.1, min_le_right _ _⟩, hr'.1, hr'.2, haT₁, haτ₁,
     hP'.mono (hP.isCompact.prod ((isCompact_closedBall _ _).inter_right
       H.isClosed_of_finiteDimensional)) (prod_mono subset_rfl inter_subset_left),
-    hE'.mono (prod_mono subset_rfl inter_subset_left), hbroken, hν, hcov, hreach⟩
+    hE'.mono (prod_mono subset_rfl inter_subset_left),
+    hdet.mono (prod_mono subset_rfl inter_subset_left), hbroken, hν, hcov, hreach⟩
 
 /-- **The gluing through the first `n + 1` boxes.** Let the critical points `c 1, …, c (n + 1)`
 of `D` be joined by the orbits of a broken trajectory: for `j < n`, the point `x j` lies in the
@@ -348,7 +357,9 @@ and `ρ₀' j ∈ (0, r' j]` for `1 ≤ j ≤ n`, and, for the data `D'` of `D` 
 `Γ'`, a type `Y` of parameters in the universe of `E` with a compact set `S'`, a map `ι` from the
 stable vectors of box `0` to `Y`, a map `P` and exit graphs such that `P` parametrizes chains of
 `D'` through the first `n + 1` boxes (`BoxChainData.IsParamChart`) with exit graphs along it
-(`BoxChainData.HasChainExitGraphs`). For `y ∈ S` and `‖v‖ ≤ r' n`, `ι y ∈ S'` and the chain
+(`BoxChainData.HasChainExitGraphs`), whose first point and first `n` pieces are determined by
+the entrance point of the last piece (`BoxChainData.IsDeterminedByLastEntrance`). For `y ∈ S`
+and `‖v‖ ≤ r' n`, `ι y ∈ S'` and the chain
 `P (0, ι y, v)` is broken along the given trajectory: it starts at the point that the transition
 into box `0` carries to the point read from `(y, 0)` and enters box `0` there, its piece `j < n`
 leaves box `j` at a point of the orbit through `x j`, and its last piece leaves box `n` at the
@@ -417,6 +428,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsParamChart Γ' n a S' G P ∧
         ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).HasChainExitGraphs
           n a S' P A m μ γ h T₀ ∧
+        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsDeterminedByLastEntrance
+          n a S' P ∧
         ∀ y ∈ S, ι y ∈ S' ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
           (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
           ((P (0, ι y, v)).2.2 0).1 = (D.B 0).read (y, 0) ∧
@@ -429,7 +442,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r (hSs 0 le_rfl) (hUu 0 le_rfl) hSc hS0 hSr hΓ
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩, fun j hj ↦ ?_, fun _ ↦ le_rfl,
       fun j hj hj' ↦ absurd hj' (by omega), Γ, _, _, S, id, _, _, P, _, _, _, _, _, _, _, _, hP,
-      hE, fun y hy ↦ ⟨hy, fun v hv ↦ ?_⟩⟩
+      hE, D.isDeterminedByLastEntrance_zero hP.mem_paramChains, fun y hy ↦ ⟨hy, fun v hv ↦ ?_⟩⟩
     · rw [Nat.le_zero.1 hj]
       exact hρ₀.trans_le hρ₀r
     · rw [id, hbr y hy v hv]
@@ -437,7 +450,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
   | succ k ih =>
     -- The chart through the boxes `0, …, k`, from the families restricted to `j < k`.
     obtain ⟨ρ₀k, rk, Tk, hagree, hpos, hle, hρ₀k, Γk, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ, h,
-      T₀, hP, hE, hbr⟩ := ih (fun j hj ↦ hc j (by omega)) (fun j hj ↦ hnd j (by omega))
+      T₀, hP, hE, -, hbr⟩ := ih (fun j hj ↦ hc j (by omega)) (fun j hj ↦ hnd j (by omega))
         (fun j hj ↦ hind j (by omega)) (fun j hj ↦ hind' j (by omega))
         (fun j hj ↦ hρ j (by omega)) (fun j hj ↦ hρ' j (by omega)) (fun j hj ↦ hρq j (by omega))
         (fun j hj ↦ hU j (by omega)) (fun j hj ↦ hρq' j (by omega))
@@ -453,7 +466,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (hpos k (by omega))
     -- The step at box `k + 1`, applied to the data with the boxes `1, …, k` already changed.
     obtain ⟨ρ₂, r'', T, C, hC, pr, -, H, -, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', -, -,
-      hρ₂, hr''0, hr''le, -, -, hP', hE', hbroken, -, -, -⟩ :=
+      hρ₂, hr''0, hr''le, -, -, hP', hE', hdet, hbroken, -, -, -⟩ :=
       IsParamChart.exists_succ_of_brokenChain (D := { D with ρ₀ := ρ₀k, r := rk, T := Tk }) hMS
         (hc k (by omega)) (hc (k + 1) le_rfl) (hnd k (by omega)) (hind k (by omega))
         (hind' k (by omega)) (hρ' k (by omega)) (hρq k (by omega)) (hU k (by omega))
@@ -467,7 +480,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun y hy ↦ hUu (k + 1) le_rfl y (hy.trans hk1.le)) (hest k (by omega)) hP hE
     refine ⟨Function.update ρ₀k (k + 1) ρ₂, Function.update rk (k + 1) r'',
       Function.update Tk (k + 1) T, fun j hj ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_, fun j hj hj' ↦ ?_,
-      _, _, _, _, fun y ↦ (ι y, 0), _, _, P', _, _, _, _, _, _, _, _, hP', hE', fun y hy ↦ ?_⟩
+      _, _, _, _, fun y ↦ (ι y, 0), _, _, P', _, _, _, _, _, _, _, _, hP', hE', hdet, fun y hy ↦ ?_⟩
     -- The new fields: they agree with the old ones away from box `k + 1`, and their bounds.
     · have hne : j ≠ k + 1 := by omega
       rw [Function.update_of_ne hne, Function.update_of_ne hne, Function.update_of_ne hne]

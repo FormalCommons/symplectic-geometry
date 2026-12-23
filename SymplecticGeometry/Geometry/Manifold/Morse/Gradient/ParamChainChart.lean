@@ -41,6 +41,9 @@ faces of `K` at the broken chains. Then `P` is a homeomorphism from `K` onto the
 since `K` is compact and lies in the closure of its positive part.
 `SymplecticGeometry.BoxChainData.HasChainExitGraphs` bundles the rest of that hypothesis: exit
 graphs of the last box along `P`, with the member maps they are taken over.
+`SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance` says that two values of `P` with
+the same parameter `y` and the same first `k` box parameters whose last pieces enter box `k` at
+the same point agree up to their last piece.
 
 `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ` is the step itself. It applies
 `exists_continuousOn_mem_paramChains_succ` (`ParamChainSlope.lean`), which chooses the slope bound
@@ -49,7 +52,8 @@ graphs of the last box along `P`, with the member maps they are taken over.
 discs by `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`, and shows that the new family
 `P'` is again a parametrization, now of `succChains` of `G`, with exit graphs along it, with the
 broken chain of `P` at the corner `τ' = 0`, and reaching every chain that continues a chain of
-`P` near the broken one. It also returns the exit coordinate `ν` of the discs `Γ'`: the transport
+`P` near the broken one, and whose first pieces are determined by the entrance point of the last
+one. It also returns the exit coordinate `ν` of the discs `Γ'`: the transport
 of the exits of box `k` onto the discs, the slices of the disc points, and the covering of the
 exit vectors near `z` by `ν`. It keeps the order of choices of that theorem.
 
@@ -69,6 +73,9 @@ place of two and continuity in place of smoothness.
   corner cube.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs`: exit graphs of the last box along such a
   parametrization.
+* `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance`: the first point and the first
+  `k` pieces of a value of `P` are determined by `y`, the first `k` box parameters and the
+  entrance point of the last piece.
 
 ## Main results
 
@@ -712,6 +719,41 @@ theorem IsParamChart.exists_homeomorph {Y : Type*} [TopologicalSpace Y] {k : ℕ
   refine prod_mono (pi_mono fun _ _ ↦ ?_) subset_closure
   rw [closure_Ioc hP.pos.ne]
 
+/-- **A map to chains whose first pieces are determined by the last entrance point.** On the
+cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`, two values `P (τ, y, v)` and `P (τ', y, v')`
+with `Fin.init τ = Fin.init τ'` whose last pieces enter box `k` at the same point have the same
+first point and the same first `k` pieces. -/
+def IsDeterminedByLastEntrance {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) : Prop :=
+  ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+    Fin.init τ = Fin.init τ' → ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+      ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        ((P (τ, y, v)).2.2 (Fin.last k)).1 = ((P (τ', y, v')).2.2 (Fin.last k)).1 →
+          (P (τ, y, v)).1 = (P (τ', y, v')).1 ∧
+            Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ', y, v')).2.2
+
+theorem isDeterminedByLastEntrance_def {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) :
+    D.IsDeterminedByLastEntrance k a S P ↔
+      ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+        ∀ τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+        Fin.init τ = Fin.init τ' → ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+          ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+            ((P (τ, y, v)).2.2 (Fin.last k)).1 = ((P (τ', y, v')).2.2 (Fin.last k)).1 →
+              (P (τ, y, v)).1 = (P (τ', y, v')).1 ∧
+                Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ', y, v')).2.2 :=
+  Iff.rfl
+
+variable {D} in
+/-- The property `BoxChainData.IsDeterminedByLastEntrance` passes to a smaller set of parameters
+`y`. -/
+theorem IsDeterminedByLastEntrance.mono {Y : Type*} {k : ℕ} {a : ℝ} {S S₀ : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsDeterminedByLastEntrance k a S P) (hS : S₀ ⊆ S) :
+    D.IsDeterminedByLastEntrance k a S₀ P :=
+  (D.isDeterminedByLastEntrance_def k a S₀ P).2 fun τ hτ τ' hτ' hinit y hy ↦
+    (D.isDeterminedByLastEntrance_def k a S P).1 hP τ hτ τ' hτ' hinit y (hS hy)
+
 /-- **Exit graphs along a parametrization of chains.** Over the cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization `P` of chains through the
 first `k + 1` boxes, the last exit of the chain `P (τ, y, v)` is read in box `k` from
@@ -934,7 +976,9 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg (hΦ : D.R
 conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` with the disc of
 box `k + 1` already `BoxChainData.succDisc μ Γ' pr`: the new family `P'` is a parametrization of
 `succChains` (`BoxChainData.IsParamChart`), it has exit graphs `h₁` along it
-(`BoxChainData.HasChainExitGraphs`), and at `τ' = 0` it continues `P (0, y, z)`. -/
+(`BoxChainData.HasChainExitGraphs`), its first pieces are determined by the entrance point of
+its last piece (`BoxChainData.IsDeterminedByLastEntrance`), and at `τ' = 0` it continues
+`P (0, y, z)`. -/
 private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [SeminormedAddCommGroup W] [ProperSpace W] {k : ℕ}
     {a a' δ₁' T₀ T₁ : ℝ} (ha' : 0 < a') (ha : a' ≤ a) (haT₀ : a' ≤ Real.exp (-T₀))
@@ -1011,6 +1055,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
         (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
           pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
         (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
+      D.IsDeterminedByLastEntrance (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' ∧
       ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
           Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2 := by
@@ -1028,7 +1073,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
       (fun τ' x ↦ ⟨(hP' τ' x).1, (hP' τ' x).2.2⟩) hP'mem hS hU ((D.B (k + 1)).injOn_read hread')
       hρ₀ hρr (fun τ' hτ' y hy s hs ↦ hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hΓr
       (fun τ' hτ' y hy s hs v' hv' ↦ (hP'e τ' hτ' y hy s hs v' hv').imp fun _ h ↦ ⟨h.1, h.2.1⟩)
-      htie⟩, ⟨hA₁, hT₁, hh₁, hmc, hm, hP'h, ?_⟩, ?_⟩
+      htie⟩, ⟨hA₁, hT₁, hh₁, hmc, hm, hP'h, ?_⟩, ?_, ?_⟩
   · -- The new chains have box parameters in `[0, a']`.
     obtain ⟨hmem, hpar⟩ := hP'mem τ' hq.1 x hq.2.1 v' hq.2.2
     exact D.mem_pieceChains_of_forall_mem hmem fun j ↦ by rw [hpar]; exact hq.1 j (mem_univ j)
@@ -1055,6 +1100,23 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
     rw [h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
       (hread' ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩), hpr _ hq u hu, hx,
       hE.apply_eq _ (hinit τ' hτ') y hy _ hνr]
+  · -- Two values with the same `Fin.init τ'` and `(y, s)` whose last pieces enter at the same
+    -- point have the same `u`, since box `k + 1` reads its box injectively, so the same `σ`.
+    refine (D.isDeterminedByLastEntrance_def _ _ _ _).2 ?_
+    rintro τ hτ τ' hτ' hinit ⟨y, s⟩ ⟨hy, hs⟩ v hv v' hv' he
+    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ hτ y hy s hs v hv
+    obtain ⟨u', hu', hσ', hentr'⟩ := hP'e τ' hτ' y hy s hs v' hv'
+    have hlast : τ (Fin.last k).castSucc = τ' (Fin.last k).castSucc := by
+      simpa only [Fin.init_def] using congrFun hinit (Fin.last k)
+    rw [hentr, hentr', ← hinit, ← hlast] at he
+    have hq := hm (x := (τ, y, s)) ⟨hτ, hy, hs⟩
+    have huu : u = u' := (Prod.mk.inj ((D.B (k + 1)).injOn_read hread'
+      ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩
+      ⟨hΓr' _ hq hu', closedBall_subset_closedBall hρr hu'⟩ he)).2
+    obtain ⟨h1, -, h3⟩ := hP' τ ((y, s), v)
+    obtain ⟨h1', -, h3'⟩ := hP' τ' ((y, s), v')
+    rw [h1, h3, h1', h3', hσ, hσ', huu, hinit, hlast]
+    exact ⟨rfl, rfl⟩
   · -- At `τ' = 0` the new chains continue the chains of `P` at `τ = 0` and `v = z`.
     intro y hy v' hv'
     have h0 : (0 : Fin (k + 2) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' := fun _ _ ↦ ⟨le_rfl, ha'.le⟩
@@ -1136,6 +1198,9 @@ radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1` (`BoxChainDat
   `[0, τ₁] × A × closedBall 0 δ₁'` of members, for the member maps
   `(τ', y, s) ↦ (τ' k, m (Fin.init τ', y), s)` and
   `x ↦ (x.2.1 k, μ (initial part of x), pr (readStable (entrance of the last piece of x)))`;
+* two values `P' (τ, x, v)` and `P' (τ', x, v')` with `Fin.init τ = Fin.init τ'` whose last
+  pieces enter box `k + 1` at the same point have the same first point and the same first
+  `k + 1` pieces (`BoxChainData.IsDeterminedByLastEntrance`);
 * at `τ' = 0`, for `y ∈ S`, `s = 0` and every `v'`, the chain `P' (0, (y, 0), v')` has the first
   point and the first `k + 1` pieces of the broken chain `P (0, y, z)`;
 * for every member `q = (τ, p, s)` of `[0, τ₁] × A × closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`, the
@@ -1246,6 +1311,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
           (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
             pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
           (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
+        (D.updateBox (k + 1) ρ₂ r' T).IsDeterminedByLastEntrance (k + 1) a'
+          (S ×ˢ closedBall 0 δ₁') P' ∧
         (∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
           (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
             Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2) ∧
@@ -1331,9 +1398,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
   have hρr : D'.ρ₀ (k + 1) ≤ D'.r (k + 1) := hD.trans_le ((le_min_iff.1 hρ₂.2).2.trans_eq hr.symm)
   have hP₁ := hP.updateBox (Nat.lt_succ_self k) ρ₂ r' T
   have hE₁ := hE.updateBox (Nat.lt_succ_self k) ρ₂ r' T
-  rw [← hr] at hread' hSs hUu hh₁
-  rw [← hD] at hh₁
-  rw [← hrk] at hread
+  simp only [← hr, ← hrk] at hread hread' hSs hUu
+  rw [← hr, ← hD] at hh₁
   -- The step with the disc `D'.succDisc μ Γ' pr` at box `k + 1`.
   obtain ⟨σ, P', hP'e, -, hσm, hP'eq, hP'c, hP'mem, hmc, -, hP'h, hinj, hreach⟩ :=
     hP' haa (Icc_subset_Icc_right haa) ha3 haT₁
@@ -1350,16 +1416,15 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
   simp only [← hr] at hP'c hP'mem hP'h hP'e ⊢
   simp only [← hr, ← hrk] at hσm hinj
   rw [← hD] at hP'e
-  obtain ⟨h1, h2, h3⟩ := D'.isParamChart_succ_aux (hΦ.updateBox hr' _ _) ha'
+  obtain ⟨h1, h2, h3, h4⟩ := D'.isParamChart_succ_aux (hΦ.updateBox hr' _ _) ha'
     haa haT₀ hT₁ haT₁ hδ₁'.1.le (hρ₂.1.le.trans_eq hD.symm) hρr hread hread' hSs hUu
     (hP₁.update_of_lt k.lt_succ_self _) hE₁ hA₁ hmc hm (fun q hq u hu ↦ (hνA q hq u hu).1) hΓr
     (fun q hq u hu ↦ (hνA q hq u hu).2) hh₁
     (Function.update_self _ _ _) hσm hP'eq hP'c (hinj hP₁.injOn) hP'mem hP'h hP'e hνz
-  refine ⟨h1, h2, h3, hνT, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
+  refine ⟨h1, h2, h3, h4, hνT, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
     fun τ' hτ' y hy v hv x hx hxτ hPx ↦ ?_⟩
   -- A chain with box parameters in `[0, a']` is one with box parameters in `[0, a]`.
-  rw [hr]
-  exact hreach τ' hτ' y hy v hv x
+  exact hr ▸ hreach τ' hτ' y hy v hv x
     (D'.pieceChains_mono (Icc_subset_Icc_right haa) _ hx) hxτ hPx
 
 end BoxChainData
