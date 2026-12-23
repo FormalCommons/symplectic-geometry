@@ -43,6 +43,10 @@ chart at `x` reads `y ↦ (e y).2` (`SymplecticGeometry.IsNormalCoordinate.chart
 the manifold interior and boundary of `C` are the traces on `C` of those of `T`
 (`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), and the inclusion of the
 interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`.
+The same holds for an open subset of `C`, charted as such
+(`SymplecticGeometry.IsNormalCoordinate.mem_interior_opens_iff`), and for the slice of a normal
+coordinate on an open set of `T`
+(`SymplecticGeometry.IsNormalCoordinate.mem_interior_iff_of_opens`).
 The charts of `T` enter a normal slice chart only through the manifold interior of `T`, so a
 normal slice chart for one charted structure on `T` is one for any other with the same manifold
 interior (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`).
@@ -308,6 +312,15 @@ theorem coe_interiorInclusion_apply
     (h.interiorInclusion x : T) = x :=
   (rfl)
 
+/-- A point of an open subset `U` of the slice, charted as an open subset of the slice with its
+charts `chartedSpace`, lies in the manifold interior of `U` exactly when it lies in the manifold
+interior of `T`. -/
+theorem mem_interior_opens_iff (U : Opens C) (x : U) :
+    letI := h.chartedSpace
+    x ∈ I'.interior U ↔ ((x : C) : T) ∈ I.interior T := by
+  let := h.chartedSpace
+  rw [ModelWithCorners.interior_open, mem_preimage, h.mem_interior_iff]
+
 end IsNormalCoordinate
 
 /-! ### Pulling a normal coordinate back along a local homeomorphism -/
@@ -401,6 +414,16 @@ theorem restrict (h : IsNormalCoordinate I I' ν C) (U : Opens T) :
     IsNormalCoordinate I I' (ν ∘ Subtype.val : U → F) (Subtype.val ⁻¹' C) :=
   h.comp U.isOpenEmbedding'.isLocalHomeomorph fun _ ↦ by
     rw [ModelWithCorners.interior_open, mem_preimage]
+
+/-- **The interior of a slice of an open set.** Let `U` be an open set of `T`, charted as an open
+subset, and `ν'` a normal coordinate of `C' ⊆ U`, such as the restriction of a normal coordinate
+of `T` (`IsNormalCoordinate.restrict`). For the charts `chartedSpace` of `C'`, a point of `C'`
+lies in its manifold interior exactly when it lies in the manifold interior of `T`. -/
+theorem mem_interior_iff_of_opens {U : Opens T} {ν' : U → F} {C' : Set U}
+    (h : IsNormalCoordinate I I' ν' C') (x : C') :
+    letI := h.chartedSpace
+    x ∈ I'.interior C' ↔ ((x : U) : T) ∈ I.interior T := by
+  rw [h.mem_interior_iff, ModelWithCorners.interior_open, mem_preimage]
 
 /-- **The restriction to the slices respects their interiors.** Let `f : T' → T` send a point to
 the manifold interior of `T` exactly when the point lies in that of `T'`, and let `ν` and `ν ∘ f`
