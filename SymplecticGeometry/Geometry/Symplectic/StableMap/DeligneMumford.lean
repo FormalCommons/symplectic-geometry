@@ -66,11 +66,9 @@ need not be asked.
 
 * `SymplecticGeometry.CurveChart.Unfolding.base_center`: an unfolding at `b` sends the present
   position of the auxiliary marks to `b`.
-* `SymplecticGeometry.CurveChart.Unfolding.contMDiffAt_normalizationLift`: if the chart has an
-  unfolding at `b`, the lift `CurveChart.normalizationLift b` of the normalization of the curve
-  over `b` to the smooth locus is smooth off the flag points: near such a point it is the lift
-  along the unfolding at the present position of the marks
-  (`CurveChart.Unfolding.normalizationLift_iso_center`).
+* `SymplecticGeometry.CurveChart.Unfolding.normalizationLift_iso_center`: off the flag points,
+  the lift along an unfolding at the present position of the marks is the lift
+  `CurveChart.normalizationLift b` itself.
 * `SymplecticGeometry.CurveChart.unfolding_eventuallyEq`: two unfoldings of any chart at one
   point have the same base point and the same arrow near the present position of the auxiliary
   marks. Uniqueness is not assumed: it follows from the finiteness of the group, the Hausdorff
@@ -520,23 +518,6 @@ theorem normalizationLift_iso_center (w : c.Unfolding b) {z : Σ i, (c.fibre b).
   c.family.isOpenEmbedding_incl.injective <|
     (c.incl_normalizationLift _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).trans
       ((w.fibreHomeomorph_iso_center z).trans (c.incl_normalizationLift b hz).symm)
-
-/-- **The lift of the normalization is smooth off the flag points when the chart has an
-unfolding.** If `w` is an unfolding of the chart at `b`, the lift `c.normalizationLift b` of the
-normalization of the curve over `b` to the smooth locus is smooth at every point `z` that is not
-a flag point: near `z` it is the lift along `w` at the present position of the marks
-(`Unfolding.normalizationLift_iso_center`), which is smooth
-(`Unfolding.contMDiffAt_normalizationLift_iso`). The chart alone only makes it differentiable
-there (`CurveChart.mdifferentiableAt_normalizationLift`). -/
-theorem contMDiffAt_normalizationLift (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
-    (hz : z ∉ flagPointSet (c.fibre b).data) :
-    ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-      (c.normalizationLift b) z := by
-  refine ((w.contMDiffAt_normalizationLift_iso hz ⟨_, w.center_mem⟩).comp z
-    (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq ?_
-  filter_upwards [(complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz]
-    with z' hz'
-  exact (w.normalizationLift_iso_center hz').symm
 
 end Unfolding
 
