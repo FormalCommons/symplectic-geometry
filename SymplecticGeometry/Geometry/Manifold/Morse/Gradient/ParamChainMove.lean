@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 
 /-!
@@ -29,13 +30,13 @@ point. Two cases give this:
   `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains_of_chainEnd_eq` then gives the rest of
   the chain (`SymplecticGeometry.BoxChainData.IsParamChart.fst_eq_and_init_eq_of_fst_last_eq`);
 * the first `k` box parameters may vanish, and `P` has the property
-  `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance` (`ParamChainChart.lean`).
+  `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance` (`ParamChainChart/Basic.lean`).
 
 Neither case puts a condition on how the disc `Γ k` depends on its box parameter.
 
 When the last box parameter vanishes, the last piece enters box `k` at a point that depends on
 the first point and the first `k` pieces, and leaves it at the point read from `(0, v)`. For
-this case `ParamChainChart.lean` defines a second property of `P`,
+this case `ParamChainChart/Basic.lean` defines a second property of `P`,
 `SymplecticGeometry.BoxChainData.IsIndependentOfExitAtBrokenLast`: the first point and the first
 `k` pieces do not depend on `v`. The chart at box `0` has it. Under it, moving the exit point
 along its orbit only moves `v`: forward, the flow of box `k` keeps the unstable axis
@@ -62,8 +63,6 @@ change either.
   `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg`:
   the same for `τ ∈ [0, a] ^ (k + 1)` with `0 < τ k`, under the property
   `IsDeterminedByLastEntrance`.
-* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snd_last_eq_read_zero`: when the last box
-  parameter vanishes, the last exit point of `P (τ, y, v)` is the point read from `(0, v)`.
 * `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonneg`,
   `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`:
   the same moves for `τ k = 0`, the last box parameter staying `0`, under
@@ -501,22 +500,6 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg (hΦ : D.R
     (fun _ h₁ e₁ _ h₂ e₂ _ hv₁ _ hv₂ ↦ hP.fst_eq_and_init_eq_of_fst_last_eq hΦ ha₁ h₁ h₂
       (e₁.trans e₂.symm) (e₁ ▸ fun j ↦ by simpa only [Fin.init] using (hτ _ trivial).1) hy hv₁
       hv₂) hv ht hseg
-
-variable {D} in
-/-- **The last exit at a broken last box.** Along a parametrization of chains with exit graphs
-(`BoxChainData.HasChainExitGraphs`), if `τ ∈ [0, a] ^ (k + 1)` has last box parameter
-`τ k = 0`, then the chain `P (τ, y, v)` leaves box `k` at the point read from `(0, v)`: the exit
-graphs vanish at the parameter `0`. -/
-theorem HasChainExitGraphs.snd_last_eq_read_zero {X Y : Type*} [TopologicalSpace X]
-    [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
-    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
-    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {τ : Fin (k + 1) → ℝ}
-    (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hb : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
-    {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) :
-    ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (0, v) := by
-  rw [hE.read_exit τ hτ y hy v hv, hb, hE.isBoxExitGraphs.apply_zero (hE.mapsTo ⟨hτ, hy⟩) hv]
 
 variable {D} in
 /-- The common step of

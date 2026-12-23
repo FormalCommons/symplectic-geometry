@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 
 /-!
 # The chart of the gluing at the first box

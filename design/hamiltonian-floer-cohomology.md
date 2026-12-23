@@ -723,7 +723,7 @@ trajectory to a point whose depth is its number of breaks.
   trajectories are dense, the depth-zero points of a quadrant being dense).
   About 600 lines.
 
-**The step through one more box (`ParamChainChart.lean`).** The induction of
+**The step through one more box (`ParamChainChart/`).** The induction of
 the entry for `CornerModel.lean` runs on the chains with free last exit,
 `SymplecticGeometry.BoxChainData.paramChains`. The step from the first
 `k + 1` boxes to the first `k + 2` (#21546) assembles what
@@ -732,8 +732,8 @@ the entry for `CornerModel.lean` runs on the chains with free last exit,
 `BoxChainData.exists_eq_of_mem_paramChains_succ`,
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`)
 with `ContinuousOn.exists_homeomorph_closure_image_of_injOn`
-(`Topology/Homeomorph/Closure.lean`). It goes in a new file
-`Morse/Gradient/ParamChainChart.lean` that imports `ParamChainExits.lean`,
+(`Topology/Homeomorph/Closure.lean`). It goes in new files under
+`Morse/Gradient/ParamChainChart/` that build on `ParamChainExits.lean`,
 since that file and `CornerModel.lean` are past 1000 lines. Below,
 `Chains n` is `M × (Fin n → ℝ) × (Fin n → M × M)`, the initial part of a
 chain `x` is `(x.1, Fin.init x.2.1, Fin.init x.2.2)`, the data `z`, `z'`,
@@ -947,7 +947,7 @@ final theorem does not use them.
    `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces`, which
    needs `γ' y₀ 0 = y₀ ≠ 0`; `apply_eq` is `readStable_read`. About 200
    lines, in a new file `Morse/Gradient/ParamChainBase.lean` that imports
-   `ParamChainChart.lean`.
+   `ParamChainChart/Succ.lean`.
 
 2. *The induction* (`BoxChainData.exists_isParamChart_of_brokenChain`, for
    every `n`, in a new file `Morse/Gradient/ParamChainInduction.lean`). It
@@ -1026,9 +1026,10 @@ final theorem does not use them.
    `j + 1` the compact set `B j = closedBall 0 δ₁' ∩ H j` of slices, `H j`
    a complement in `W j` of the line spanned by that direction, in place of
    `closedBall 0 δ₁'`. This needs only that a chart restricts:
-   `IsParamChart.mono` and `HasChainExitGraphs.mono` (for a compact
+   `IsParamChart.mono` (for a compact
    `S₀ ⊆ S`, with `G` replaced by the image of the positive part over
-   `S₀`), in `ParamChainInduction.lean`. The chains left out are those
+   `S₀`), in `ParamChainInduction.lean`, and `HasChainExitGraphs.mono`, in
+   `ParamChainChart/ExitGraphs.lean`. The chains left out are those
    whose slice coordinate is moved along the flow out of `H j`; point 4
    says how the induction accounts for them.
 
@@ -1106,8 +1107,8 @@ final theorem does not use them.
    - the order of choices of point 2: the slope bound along the broken
      orbit, and `IsParamChart.exists_succ` with `L'` before the radius of
      box `k + 1`, keeping the reachability clause of
-     `exists_continuousOn_mem_paramChains_succ` (in `ParamChainChart.lean`,
-     which then stays below 1000 lines, or in a new file next to it);
+     `exists_continuousOn_mem_paramChains_succ` (in
+     `ParamChainChart/Succ.lean`);
    - the base chart of point 1 (`ParamChainBase.lean`);
    - the restriction lemmas of point 3 and the induction of point 2, with
      the reachability up to the move along the flow of point 4
@@ -1115,7 +1116,7 @@ final theorem does not use them.
    - the final theorem of point 4, with its four kinds of ends and the
      neighbourhood of broken trajectories (`ParamChainInduction.lean`, or
      a file of its own if that one passes 800 lines), blocked by the third.
-   `CornerModel.lean` (1320 lines) and `ParamChainChart.lean` (844) take
+   `CornerModel.lean` (1320 lines) and `ParamChainChart/` take
    none of it but the restated step.
 
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact

@@ -15,8 +15,9 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
 The gluing through several boxes of `SymplecticGeometry.BoxChainData` is built by induction on
 the number of boxes, by the step `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`. At
 each box the induction keeps only a compact part of the slices that the step produces. This
-file shows that the hypotheses that the induction carries restrict to a compact set `S₀ ⊆ S` of
-slices. It then puts the step together with the choices that the induction makes at one box:
+file shows that a parametrization restricts to a compact set `S₀ ⊆ S` of slices, as exit graphs
+do by `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono`. It then puts the step together
+with the choices that the induction makes at one box:
 the radius of the new box after the slope bound, the transition time after the radius, the
 cut of the slices to a complement of the direction of the flow. Last, it iterates the step from
 the chart at box `0` of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`, choosing at
@@ -32,8 +33,6 @@ by the step.
 * `SymplecticGeometry.BoxChainData.IsParamChart.mono`: a parametrization of chains by the cube
   `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` restricts, for a compact `S₀ ⊆ S`, to one by
   `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of the image of the positive part of that cube.
-* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono`: exit graphs along a
-  parametrization over `S` are exit graphs along it over any `S₀ ⊆ S`.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ_of_brokenChain`: from a
   parametrization with exit graphs through the first `k + 1` boxes and an exit vector of box `k`
   on the broken trajectory, the same through the first `k + 2` boxes, with the slices cut
@@ -94,23 +93,6 @@ theorem IsParamChart.mono {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
       snd_fst := fun q hq ↦ hP.snd_fst q (hK hq)
       image_eq := rfl
       eq_zero_iff := fun τ hτ y hy ↦ hP.eq_zero_iff τ hτ y (hS hy) }
-
-/-- Exit graphs along a parametrization of chains over the set of slices `S`
-(`BoxChainData.HasChainExitGraphs`) are exit graphs along it over any `S₀ ⊆ S`, with the same
-compact set, member maps, discs, graphs and bound. -/
-theorem HasChainExitGraphs.mono {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {k : ℕ} {a : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
-    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {S₀ : Set Y} (hS : S₀ ⊆ S) :
-    D.HasChainExitGraphs k a S₀ P A m μ γ h T₀ where
-  isCompact := hE.isCompact
-  nonneg := hE.nonneg
-  isBoxExitGraphs := hE.isBoxExitGraphs
-  continuousOn := hE.continuousOn.mono (prod_mono subset_rfl hS)
-  mapsTo := hE.mapsTo.mono_left (prod_mono subset_rfl hS)
-  read_exit := fun τ hτ y hy ↦ hE.read_exit τ hτ y (hS hy)
-  apply_eq := fun τ hτ y hy ↦ hE.apply_eq τ hτ y (hS hy)
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The point `B.q.symm v` of an exit vector `z` of box `k` (`v` its image in the kernel of `P`)

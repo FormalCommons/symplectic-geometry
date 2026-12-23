@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 
 /-!
 # Moving the passage between two boxes along its orbit
@@ -28,7 +28,7 @@ read in the broken box.
 
 The four two-box moves are put together from one-box steps: moving the exit of the last box,
 positive (`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`, in
-`ParamChainChart.lean`) or broken
+`ParamChainChart/Basic.lean`) or broken
 (`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`), and
 moving the entrance of the last box while the chain before it is replaced by one whose last point
 is moved by the same time, for a positive and for a broken last box.
