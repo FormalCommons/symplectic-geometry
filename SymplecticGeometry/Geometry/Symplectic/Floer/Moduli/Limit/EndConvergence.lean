@@ -22,7 +22,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
 import Mathlib.Geometry.Manifold.WhitneyEmbedding
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import TauCeti.Geometry.Symplectic.Floer.Tameness
-import SymplecticGeometry.Order.Filter.Prod
 
 /-!
 # `C¹` convergence in local charts at the ends of a finite-energy Floer half-cylinder
@@ -509,7 +508,7 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
       ((Eventually.prod_inl hlU (𝓝 t₀)).mono fun p hp ↦
         (hu.contMDiffAt (hUo.mem_nhds ⟨hp, mem_univ _⟩)).mdifferentiableAt one_ne_zero)
       (Eventually.of_forall fun p ↦ (hxs p).mdifferentiableAt one_ne_zero)
-      (hsrc.prod_of_forall_mem hI)
+      (mem_prod_iff_right.2 ⟨_, hI, hsrc⟩)
       ((hx.continuous.tendsto t₀).comp tendsto_snd) (hBc.congr' (hdex.mono fun _ h ↦ h.symm))
       ((tendsto_loopC1Dist_prod_nhds hI hconv).congr' (hdex.mono fun p h ↦ by
         rw [loopC1Dist_def, Prod.mk.eta, ← h]; rfl))
