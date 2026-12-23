@@ -1019,10 +1019,9 @@ theorem eq_zero_of_mem_paramChains_of_nonpos {I : Set ℝ} {k : ℕ}
   obtain ⟨-, -, hlast, -⟩ := D.mem_pieceChains_succ.1 hx
   rw [D.boxPieces_of_nonpos hτ] at hlast
   obtain ⟨_, -, -, hpiece⟩ := hlast
-  exact (Prod.mk.inj ((D.B k).injOn_read hread
-    ⟨hΓr hu, closedBall_subset_closedBall hρr hu⟩
-    ⟨hΓr (mem_closedBall_self hρ₀), mem_closedBall_self (hρ₀.trans hρr)⟩
-    (he.symm.trans (congrArg Prod.fst hpiece)))).2
+  exact (D.B k).eq_zero_of_read_eq_read_mk_zero hread (hΓr hu)
+    (closedBall_subset_closedBall hρr hu) (hΓr (mem_closedBall_self hρ₀))
+    (he.symm.trans (congrArg Prod.fst hpiece))
 
 /-- **A piece of a box at a vanishing parameter, in the stable and unstable sets.** Suppose that
 the points that box `j` reads in its box of radius `r j` on the stable factor lie in the stable
