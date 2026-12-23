@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.EqToHom
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex
 
 /-!
@@ -314,44 +314,42 @@ theorem simplicial_faceIso (n : ℕ) (V : (PLCell.simplex n).Idx) :
 
 section Pushout
 
-variable {X : MFSet.{u}} (f : X ⟶ Y) (g : X ⟶ Z)
+/-- The indices of the pushout of `f : X ⟶ Y` and of a morphism `X ⟶ Z`: those of `Y` outside the
+range of `f.map`, and those of `Z`. -/
+abbrev PushoutIdx {X : MFSet.{u}} (f : X ⟶ Y) (Z : MFSet.{u}) : Type u :=
+  {j : Y.ι // j ∉ Set.range f.map} ⊕ Z.ι
 
-/-- The indices of the pushout of `f : X ⟶ Y` and `g : X ⟶ Z`: those of `Z`, and those of `Y`
-outside the range of `f.map`. -/
-abbrev PushoutIdx : Type u :=
-  Z.ι ⊕ {j : Y.ι // j ∉ Set.range f.map}
-
-variable {f}
-
-/-- The cell of an index of the pushout: the cell of `Z` or of `Y` that it comes from. It is
-reducible, so that the cell of `.inl k` unfolds to `Z.cell k` and that of `.inr j` to
-`Y.cell j.val` when implicit arguments are unified. -/
+/-- The cell of an index of the pushout: the cell of `Y` or of `Z` that it comes from. It is
+reducible, so that the cell of `.inl j` unfolds to `Y.cell j.val` and that of `.inr k` to
+`Z.cell k` when implicit arguments are unified. -/
 @[expose, reducible]
-def pushoutCell : PushoutIdx (Z := Z) f → PLCell.{u}
-  | .inl k => Z.cell k
-  | .inr j => Y.cell j.val
+def pushoutCell {X : MFSet.{u}} (f : X ⟶ Y) (Z : MFSet.{u}) : PushoutIdx f Z → PLCell.{u}
+  | .inl j => Y.cell j.val
+  | .inr k => Z.cell k
 
-variable (f)
+variable {X : MFSet.{u}} (f : X ⟶ Y) (g : X ⟶ Z)
 
 open Classical in
 /-- The index in the pushout of an index `j` of `Y`, with the isomorphism of cells from the cell of
-`j` to its cell: for `j = f.map x`, the index of `g.map x`, through the inverse of `f.iso x`
-followed by `g.iso x`; for `j` outside the range of `f.map`, the index `j` itself, through the
-identity. -/
-def pushoutInlData (j : Y.ι) : Σ p : PushoutIdx (Z := Z) f, Y.cell j ⟶ pushoutCell p :=
+`j` to its cell. For `j` in the range of `f.map`, with a chosen preimage `x`, it is the index of
+`g.map x`, through the inverse of `f.iso x` followed by `g.iso x`; the preimage is unique when
+`f.map` is injective. For `j` outside the range of `f.map`, it is the index `j` itself, through
+the identity. -/
+def pushoutInlData (j : Y.ι) : Σ p : PushoutIdx f Z, Y.cell j ⟶ pushoutCell f Z p :=
   if h : j ∈ Set.range f.map then
-    ⟨.inl (g.map h.choose),
+    ⟨.inr (g.map h.choose),
       eqToHom (congrArg Y.cell h.choose_spec.symm) ≫ inv (f.iso h.choose) ≫ g.iso h.choose⟩
-  else ⟨.inr ⟨j, h⟩, 𝟙 _⟩
+  else ⟨.inl ⟨j, h⟩, 𝟙 _⟩
 
 /-- When `f.map` is injective, the index `f.map x` goes to the index of `g.map x` in the pushout,
 through the inverse of `f.iso x` followed by `g.iso x`. -/
+@[simp]
 theorem pushoutInlData_map (hf : Function.Injective f.map) (x : X.ι) :
-    pushoutInlData f g (f.map x) = ⟨.inl (g.map x), inv (f.iso x) ≫ g.iso x⟩ := by
+    pushoutInlData f g (f.map x) = ⟨.inr (g.map x), inv (f.iso x) ≫ g.iso x⟩ := by
   have key : ∀ c (e : f.map c = f.map x),
-      (⟨.inl (g.map c), eqToHom (congrArg Y.cell e.symm) ≫ inv (f.iso c) ≫ g.iso c⟩ :
-        Σ p : PushoutIdx (Z := Z) f, Y.cell (f.map x) ⟶ pushoutCell p) =
-        ⟨.inl (g.map x), inv (f.iso x) ≫ g.iso x⟩ := by
+      (⟨.inr (g.map c), eqToHom (congrArg Y.cell e.symm) ≫ inv (f.iso c) ≫ g.iso c⟩ :
+        Σ p : PushoutIdx f Z, Y.cell (f.map x) ⟶ pushoutCell f Z p) =
+        ⟨.inr (g.map x), inv (f.iso x) ≫ g.iso x⟩ := by
     intro c e
     obtain rfl := hf e
     simp
@@ -360,59 +358,70 @@ theorem pushoutInlData_map (hf : Function.Injective f.map) (x : X.ι) :
   exact key _ h.choose_spec
 
 /-- An index outside the range of `f.map` goes to itself in the pushout, through the identity. -/
+@[simp]
 theorem pushoutInlData_of_notMem {j : Y.ι} (h : j ∉ Set.range f.map) :
-    pushoutInlData f g j = ⟨.inr ⟨j, h⟩, 𝟙 _⟩ := by
+    pushoutInlData f g j = ⟨.inl ⟨j, h⟩, 𝟙 _⟩ := by
   rw [pushoutInlData, dite_eq_right h]
 
 /-- The identity of the cell of an index `j` of `Y` outside the range of `f.map`, read as an
 isomorphism to the cell of `j` in the pushout, is the identity on strata. -/
-theorem pushoutCell_inr_idxIso_id {j : Y.ι} (h : j ∉ Set.range f.map) (s : (Y.cell j).Idx) :
-    PLCell.Iso.idxIso (X := Y.cell j) (Y := pushoutCell (Z := Z) (.inr ⟨j, h⟩)) (𝟙 (Y.cell j)) s =
+private theorem pushoutCell_inl_idxIso_id {j : Y.ι} (h : j ∉ Set.range f.map)
+    (s : (Y.cell j).Idx) :
+    PLCell.Iso.idxIso (X := Y.cell j) (Y := pushoutCell f Z (.inl ⟨j, h⟩)) (𝟙 (Y.cell j)) s =
       s :=
   DFunLike.congr_fun (PLCell.id_idxIso (Y.cell j)) s
 
 /-- When `pushoutInlData f g j = ⟨p, φ⟩`, its isomorphism of cells is `φ`, followed by the
 isomorphism `eqToHom` along the equality of the indices. -/
-theorem pushoutInlData_snd_eq {j : Y.ι} {p : PushoutIdx (Z := Z) f}
-    {φ : Y.cell j ⟶ pushoutCell p} (h : pushoutInlData f g j = ⟨p, φ⟩) :
-    (pushoutInlData f g j).2 = φ ≫ eqToHom (congrArg pushoutCell (congrArg Sigma.fst h).symm) := by
+theorem pushoutInlData_snd_eq {j : Y.ι} {p : PushoutIdx f Z}
+    {φ : Y.cell j ⟶ pushoutCell f Z p} (h : pushoutInlData f g j = ⟨p, φ⟩) :
+    (pushoutInlData f g j).2 =
+      φ ≫ eqToHom (congrArg (pushoutCell f Z) (congrArg Sigma.fst h).symm) := by
   generalize pushoutInlData f g j = d at h ⊢
   subst h
   simp
 
-/-- The isomorphisms of cells of `pushoutInlData` at equal indices `j = j'` agree, up to the
-isomorphisms `eqToHom` along the equalities of cells. -/
-theorem pushoutInlData_snd_congr {j j' : Y.ι} (e : j = j') :
-    (pushoutInlData f g j).2 = eqToHom (congrArg Y.cell e) ≫ (pushoutInlData f g j').2 ≫
-        eqToHom (congrArg (fun j => pushoutCell (pushoutInlData f g j).1) e.symm) := by
-  subst e
-  simp
-
-/-- The face index in the pushout: that of `Z` at an index of `Z`, and at an index `j` of `Y` the
-index in the pushout of the face index of `j` in `Y`. -/
+/-- The face index in the pushout: at an index `j` of `Y`, the index in the pushout of the face
+index of `j` in `Y`, and that of `Z` at an index of `Z`. -/
 @[expose]
-def pushoutFaceIdx : (p : PushoutIdx (Z := Z) f) → (pushoutCell p).Idx → PushoutIdx (Z := Z) f
-  | .inl k, s => .inl (Z.faceIdx k s)
-  | .inr j, s => (pushoutInlData f g (Y.faceIdx j.val s)).1
+def pushoutFaceIdx : (p : PushoutIdx f Z) → (pushoutCell f Z p).Idx → PushoutIdx f Z
+  | .inl j, s => (pushoutInlData f g (Y.faceIdx j.val s)).1
+  | .inr k, s => .inr (Z.faceIdx k s)
 
-/-- The face identification in the pushout: that of `Z` at an index of `Z`, and at an index `j` of
-`Y` that of `Y`, followed by the isomorphism of cells of `pushoutInlData` at its face index. -/
+/-- The face identification in the pushout: at an index `j` of `Y`, that of `Y` followed by the
+isomorphism of cells of `pushoutInlData` at its face index, and that of `Z` at an index of `Z`. -/
 @[expose]
-def pushoutFaceIso : (p : PushoutIdx (Z := Z) f) → (s : (pushoutCell p).Idx) →
-    PLCell.Iso ((pushoutCell p).face s) (pushoutCell (pushoutFaceIdx f g p s))
-  | .inl k, s => Z.faceIso k s
-  | .inr j, s => Y.faceIso j.val s ≫ (pushoutInlData f g (Y.faceIdx j.val s)).2
+def pushoutFaceIso : (p : PushoutIdx f Z) → (s : (pushoutCell f Z p).Idx) →
+    PLCell.Iso ((pushoutCell f Z p).face s) (pushoutCell f Z (pushoutFaceIdx f g p s))
+  | .inl j, s => Y.faceIso j.val s ≫ (pushoutInlData f g (Y.faceIdx j.val s)).2
+  | .inr k, s => Z.faceIso k s
 
-/-- The face identifications of the pushout at equal strata `s = t` agree, up to the isomorphisms
-`eqToHom` along the equalities of the faces and of the face indices. -/
-@[reassoc]
-theorem eqToHom_comp_pushoutFaceIso (p : PushoutIdx (Z := Z) f) {s t : (pushoutCell p).Idx}
-    (h : s = t) :
-    eqToHom (congrArg (pushoutCell p).face h) ≫ pushoutFaceIso f g p t =
-      pushoutFaceIso f g p s ≫
-        eqToHom (congrArg pushoutCell (congrArg (pushoutFaceIdx f g p) h)) := by
-  subst h
-  simp
+/-- In the pushout, the face index of an index `j` of `Y` at `s` is the index in the pushout of
+the face index of `j` in `Y`. -/
+@[simp]
+theorem pushoutFaceIdx_inl (j : {j : Y.ι // j ∉ Set.range f.map}) (s : (Y.cell j.val).Idx) :
+    pushoutFaceIdx f g (.inl j) s = (pushoutInlData f g (Y.faceIdx j.val s)).1 :=
+  (rfl)
+
+/-- In the pushout, the face index of an index `k` of `Z` at `s` is that of `Z`. -/
+@[simp]
+theorem pushoutFaceIdx_inr (k : Z.ι) (s : (Z.cell k).Idx) :
+    pushoutFaceIdx f g (.inr k) s = .inr (Z.faceIdx k s) :=
+  (rfl)
+
+/-- In the pushout, the face identification of an index `j` of `Y` at `s` is that of `Y`,
+followed by the isomorphism of cells of `pushoutInlData` at its face index. -/
+@[simp]
+theorem pushoutFaceIso_inl (j : {j : Y.ι // j ∉ Set.range f.map}) (s : (Y.cell j.val).Idx) :
+    pushoutFaceIso f g (.inl j) s =
+      Y.faceIso j.val s ≫ (pushoutInlData f g (Y.faceIdx j.val s)).2 :=
+  (rfl)
+
+/-- In the pushout, the face identification of an index `k` of `Z` at `s` is that of `Z`. -/
+@[simp]
+theorem pushoutFaceIso_inr (k : Z.ι) (s : (Z.cell k).Idx) :
+    pushoutFaceIso f g (.inr k) s = Z.faceIso k s :=
+  (rfl)
 
 /-- The indices given by `pushoutInlData` are compatible with the face indices: the face index in
 the pushout of the index of `j`, at the image of `s`, is the index of the face index of `j` at
@@ -427,7 +436,7 @@ theorem pushoutFaceIdx_inlData (hf : Function.Injective f.map) (j : Y.ι) (s : (
     simp [pushoutFaceIdx]
   · rw [pushoutInlData_of_notMem f g h]
     exact congrArg (fun u => (pushoutInlData f g (Y.faceIdx j u)).1)
-      (pushoutCell_inr_idxIso_id f (Z := Z) h s)
+      (pushoutCell_inl_idxIso_id f h s)
 
 /-- The isomorphisms of cells given by `pushoutInlData` are compatible with the face
 identifications, up to the cast along the equality of `pushoutFaceIdx_inlData`. -/
@@ -437,7 +446,7 @@ theorem pushoutFaceIso_inlData (hf : Function.Injective f.map) (j : Y.ι) (s : (
     Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2 =
       (pushoutInlData f g j).2.face s ≫
         pushoutFaceIso f g (pushoutInlData f g j).1 ((pushoutInlData f g j).2.idxIso s) ≫
-          eqToHom (congrArg pushoutCell h) := by
+          eqToHom (congrArg (pushoutCell f Z) h) := by
   by_cases hj : j ∈ Set.range f.map
   · obtain ⟨x, rfl⟩ := hj
     obtain ⟨s, rfl⟩ := (f.iso x).idxIso.surjective s
@@ -447,7 +456,7 @@ theorem pushoutFaceIso_inlData (hf : Function.Injective f.map) (j : Y.ι) (s : (
     intro h
     -- Move `f.iso` across the face identifications of `Y`, cancel it with its inverse, and move
     -- `g.iso` across those of `Z`.
-    rw [pushoutInlData_snd_congr f g (f.map_faceIdx x s).symm,
+    rw [dcongr_arg (fun j => (pushoutInlData f g j).2) (f.map_faceIdx x s).symm,
       pushoutInlData_snd_eq f g (pushoutInlData_map f g hf _)]
     have key : Y.faceIso (f.map x) ((f.iso x).idxIso s) ≫
         eqToHom (congrArg Y.cell (f.map_faceIdx x s).symm) =
@@ -457,7 +466,7 @@ theorem pushoutFaceIso_inlData (hf : Function.Injective f.map) (j : Y.ι) (s : (
     simp only [Category.assoc, IsIso.hom_inv_id_assoc]
     rw [reassoc_of% g.faceIso_comp_iso, PLCell.Iso.face_comp, PLCell.Iso.face_inv]
     simp only [Category.assoc]
-    rw [PLCell.Iso.eqToHom_comp_face_assoc (g.iso x)
+    rw [← eqToHom_naturality_assoc (C := PLCell.{u}) (fun s => PLCell.Iso.face (g.iso x) s)
       (by simp : s = PLCell.Iso.idxIso (inv (C := PLCell.{u}) (f.iso x)) ((f.iso x).idxIso s))]
     simp only [eqToHom_trans_assoc]
     rw [Z.eqToHom_comp_faceIso_assoc (g.map x)
@@ -471,87 +480,88 @@ theorem pushoutFaceIso_inlData (hf : Function.Injective f.map) (j : Y.ι) (s : (
     rw [pushoutInlData_of_notMem f g hj]
     intro h
     simp only [PLCell.Iso.face_id]
-    -- `pushoutFaceIso` at `.inr ⟨j, hj⟩` and `s` is `Y.faceIso j s ≫ (pushoutInlData f g _).2` by
+    -- `pushoutFaceIso` at `.inl ⟨j, hj⟩` and `s` is `Y.faceIso j s ≫ (pushoutInlData f g _).2` by
     -- definition; the `eqToHom` are compared by `exact`, as their types are written differently.
-    exact ((eqToHom_comp_pushoutFaceIso_assoc f g (.inr ⟨j, hj⟩)
-      (pushoutCell_inr_idxIso_id f hj s).symm _).trans ((congrArg _
+    exact ((eqToHom_naturality_assoc (C := PLCell.{u}) (pushoutFaceIso f g (.inl ⟨j, hj⟩))
+      (pushoutCell_inl_idxIso_id f hj s).symm _).symm.trans ((congrArg _
         ((eqToHom_trans _ _).trans (eqToHom_refl _ _))).trans (Category.comp_id _))).symm
 
-/-- The face identification of the pushout at the greatest stratum of an index of `Y` outside the
-range of `f.map`. -/
-theorem pushoutFaceIso_inlData_top (j : {j : Y.ι // j ∉ Set.range f.map}) :
-    Y.faceIso j.val ⊤ ≫ (pushoutInlData f g (Y.faceIdx j.val ⊤)).2 =
-      (Y.cell j.val).faceTopIso ≫
-        eqToHom (congrArg pushoutCell
-          (show Sum.inr j = (pushoutInlData f g (Y.faceIdx j.val ⊤)).1 by
-            rw [faceIdx_top, pushoutInlData_of_notMem f g j.property])) := by
-  rw [pushoutInlData_snd_congr f g (Y.faceIdx_top j.val),
-    pushoutInlData_snd_eq f g (pushoutInlData_of_notMem f g j.property), Y.faceIso_top]
-  simp only [Category.id_comp, Category.assoc, eqToHom_trans]
-
-/-- The face index of a face index in the pushout, at an index of `Y`. -/
-theorem pushoutFaceIdx_inlData_faceIdx (hf : Function.Injective f.map) (j : Y.ι)
-    (s : (Y.cell j).Idx) (t : ((Y.cell j).face s).Idx) :
-    pushoutFaceIdx f g (pushoutInlData f g (Y.faceIdx j s)).1
-        ((Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2).idxIso t) =
-      (pushoutInlData f g (Y.faceIdx j t.val)).1 := by
-  rw [PLCell.comp_idxIso, OrderIso.trans_apply, pushoutFaceIdx_inlData f g hf,
-    Y.faceIdx_faceIdx]
-
-/-- The strict transitivity of the face identifications of the pushout, at an index of `Y`. -/
-theorem pushoutFaceIso_inlData_faceIso (hf : Function.Injective f.map) (j : Y.ι)
-    (s : (Y.cell j).Idx) (t : ((Y.cell j).face s).Idx) :
-    (Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2).face t ≫
-        pushoutFaceIso f g (pushoutInlData f g (Y.faceIdx j s)).1
-          ((Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2).idxIso t) ≫
-        eqToHom (congrArg pushoutCell (pushoutFaceIdx_inlData_faceIdx f g hf j s t)) =
-      (Y.cell j).faceFaceIso s t ≫ Y.faceIso j t.val ≫
-        (pushoutInlData f g (Y.faceIdx j t.val)).2 := by
-  set m := Y.faceIdx j s
-  set t' := (Y.faceIso j s).idxIso t
-  have key : (pushoutInlData f g m).2.face t' ≫
-      pushoutFaceIso f g (pushoutInlData f g m).1 ((pushoutInlData f g m).2.idxIso t') =
-        Y.faceIso m t' ≫ (pushoutInlData f g (Y.faceIdx m t')).2 ≫
-          eqToHom (congrArg pushoutCell (pushoutFaceIdx_inlData f g hf m t').symm) := by
-    rw [reassoc_of% pushoutFaceIso_inlData f g hf m t' (pushoutFaceIdx_inlData f g hf m t')]
-    simp
-  rw [PLCell.Iso.face_comp]
-  simp only [Category.assoc]
-  rw [eqToHom_comp_pushoutFaceIso_assoc f g _ (by rw [PLCell.comp_idxIso, OrderIso.trans_apply] :
-      (pushoutInlData f g m).2.idxIso t' = (Y.faceIso j s ≫ (pushoutInlData f g m).2).idxIso t),
-    reassoc_of% key, pushoutInlData_snd_congr f g (Y.faceIdx_faceIdx j s t)]
-  simp only [Category.assoc]
-  rw [reassoc_of% (Y.faceIso_faceIso j s t)]
-  simp
-
 /-- The **pushout** of morphisms of MF-sets `f : X ⟶ Y` and `g : X ⟶ Z` with `f.map` injective:
-the MF-set obtained by gluing `Y` onto `Z` along `X`. Its indices are those of `Z` and those of
-`Y` outside the range of `f.map`, each with its cell; the face identifications are those of `Z`,
-and those of `Y` followed, at a face index `f.map x`, by the inverse of `f.iso x` and by
-`g.iso x`.
+the MF-set obtained by gluing `Y` onto `Z` along `X`. Its indices are those of `Y` outside the
+range of `f.map` and those of `Z`, each with its cell; the face identifications are those of `Y`
+followed, at a face index `f.map x`, by the inverse of `f.iso x` and by `g.iso x`, and those of
+`Z`.
 
 It is reducible, so that its indices and cells unfold to `PushoutIdx` and `pushoutCell` when
 implicit arguments are unified. -/
 @[expose, reducible]
 def pushout (hf : Function.Injective f.map) : MFSet.{u} where
-  ι := PushoutIdx (Z := Z) f
-  cell := pushoutCell
+  ι := PushoutIdx f Z
+  cell := pushoutCell f Z
   faceIdx := pushoutFaceIdx f g
   faceIso := pushoutFaceIso f g
   faceIdx_top
-    | .inl k => congrArg Sum.inl (Z.faceIdx_top k)
-    | .inr j => by
+    | .inl j => by
       dsimp only [pushoutFaceIdx, pushoutCell]
       rw [faceIdx_top, pushoutInlData_of_notMem f g j.property]
+    | .inr k => congrArg Sum.inr (Z.faceIdx_top k)
   faceIso_top
-    | .inl k => Z.faceIso_top k
-    | .inr j => pushoutFaceIso_inlData_top f g j
+    | .inl j => by
+      have h : Y.faceIso j.val ⊤ ≫ (pushoutInlData f g (Y.faceIdx j.val ⊤)).2 =
+          (Y.cell j.val).faceTopIso ≫
+            eqToHom (congrArg (pushoutCell f Z)
+              (show Sum.inl j = (pushoutInlData f g (Y.faceIdx j.val ⊤)).1 by
+                rw [faceIdx_top, pushoutInlData_of_notMem f g j.property])) := by
+        rw [dcongr_arg (fun j => (pushoutInlData f g j).2) (Y.faceIdx_top j.val),
+          pushoutInlData_snd_eq f g (pushoutInlData_of_notMem f g j.property), Y.faceIso_top]
+        simp only [Category.id_comp, Category.assoc, eqToHom_trans]
+      exact h
+    | .inr k => Z.faceIso_top k
   faceIdx_faceIdx
-    | .inl k, s, t => congrArg Sum.inl (Z.faceIdx_faceIdx k s t)
-    | .inr j, s, t => pushoutFaceIdx_inlData_faceIdx f g hf j.val s t
+    | .inl j, s, t => by
+      have h : pushoutFaceIdx f g (pushoutInlData f g (Y.faceIdx j.val s)).1
+            ((Y.faceIso j.val s ≫ (pushoutInlData f g (Y.faceIdx j.val s)).2).idxIso t) =
+          (pushoutInlData f g (Y.faceIdx j.val t.val)).1 := by
+        rw [PLCell.comp_idxIso, OrderIso.trans_apply, pushoutFaceIdx_inlData f g hf,
+          Y.faceIdx_faceIdx]
+      exact h
+    | .inr k, s, t => congrArg Sum.inr (Z.faceIdx_faceIdx k s t)
   faceIso_faceIso
-    | .inl k, s, t => Z.faceIso_faceIso k s t
-    | .inr j, s, t => pushoutFaceIso_inlData_faceIso f g hf j.val s t
+    | .inl ⟨j, hj⟩, s, t => by
+      -- Move the isomorphism of cells of `pushoutInlData` at the face index of `j` at `s` across
+      -- the face identifications of the pushout, then use the strict transitivity in `Y`.
+      have e : pushoutFaceIdx f g (pushoutInlData f g (Y.faceIdx j s)).1
+            ((Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2).idxIso t) =
+          (pushoutInlData f g (Y.faceIdx j t.val)).1 := by
+        rw [PLCell.comp_idxIso, OrderIso.trans_apply, pushoutFaceIdx_inlData f g hf,
+          Y.faceIdx_faceIdx]
+      have h : (Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2).face t ≫
+            pushoutFaceIso f g (pushoutInlData f g (Y.faceIdx j s)).1
+              ((Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2).idxIso t) ≫
+            eqToHom (congrArg (pushoutCell f Z) e) =
+          (Y.cell j).faceFaceIso s t ≫ Y.faceIso j t.val ≫
+            (pushoutInlData f g (Y.faceIdx j t.val)).2 := by
+        set m := Y.faceIdx j s
+        set t' := (Y.faceIso j s).idxIso t
+        have key : (pushoutInlData f g m).2.face t' ≫
+            pushoutFaceIso f g (pushoutInlData f g m).1 ((pushoutInlData f g m).2.idxIso t') =
+              Y.faceIso m t' ≫ (pushoutInlData f g (Y.faceIdx m t')).2 ≫
+                eqToHom (congrArg (pushoutCell f Z) (pushoutFaceIdx_inlData f g hf m t').symm) := by
+          rw [reassoc_of% pushoutFaceIso_inlData f g hf m t' (pushoutFaceIdx_inlData f g hf m t')]
+          simp
+        rw [PLCell.Iso.face_comp]
+        simp only [Category.assoc]
+        rw [← eqToHom_naturality_assoc (C := PLCell.{u})
+            (pushoutFaceIso f g (pushoutInlData f g m).1)
+            (by rw [PLCell.comp_idxIso, OrderIso.trans_apply] :
+              (pushoutInlData f g m).2.idxIso t' =
+                (Y.faceIso j s ≫ (pushoutInlData f g m).2).idxIso t),
+          reassoc_of% key, dcongr_arg (fun j => (pushoutInlData f g j).2) (Y.faceIdx_faceIdx j s t)]
+        simp only [Category.assoc]
+        rw [reassoc_of% (Y.faceIso_faceIso j s t)]
+        simp
+      exact h
+    | .inr k, s, t => Z.faceIso_faceIso k s t
 
 namespace pushout
 
@@ -569,11 +579,11 @@ def inl (hf : Function.Injective f.map) : Y ⟶ pushout f g hf where
 itself, through the identity of its cell. -/
 @[expose, reducible]
 def inr (hf : Function.Injective f.map) : Z ⟶ pushout f g hf where
-  map k := .inl k
+  map k := .inr k
   iso k := 𝟙 (Z.cell k)
-  -- The face indices and identifications of the pushout at `.inl k` are those of `Z` at `k`, so
+  -- The face indices and identifications of the pushout at `.inr k` are those of `Z` at `k`, so
   -- the axioms are those of the identity of `Z`.
-  map_faceIdx k s := congrArg Sum.inl ((Hom.id Z).map_faceIdx k s)
+  map_faceIdx k s := congrArg Sum.inr ((Hom.id Z).map_faceIdx k s)
   faceIso_comp_iso k s := (Hom.id Z).faceIso_comp_iso k s
 
 @[simp]
@@ -588,7 +598,7 @@ theorem inl_iso (hf : Function.Injective f.map) (j : Y.ι) :
 
 @[simp]
 theorem inr_map (hf : Function.Injective f.map) (k : Z.ι) :
-    (inr f g hf).map k = .inl k :=
+    (inr f g hf).map k = .inr k :=
   (rfl)
 
 @[simp]
@@ -608,19 +618,18 @@ end pushout
 variable {V : MFSet.{u}} (a : Y ⟶ V) (b : Z ⟶ V)
 
 /-- The map of indices of the morphism out of the pushout given by `a : Y ⟶ V` and `b : Z ⟶ V`:
-`b.map` on the indices of `Z`, and `a.map` on the other indices of `Y`. -/
+`a.map` on the indices of `Y`, and `b.map` on those of `Z`. -/
 @[expose]
-def pushoutDescMap : PushoutIdx (Z := Z) f → V.ι
-  | .inl k => b.map k
-  | .inr j => a.map j.val
+def pushoutDescMap : PushoutIdx f Z → V.ι
+  | .inl j => a.map j.val
+  | .inr k => b.map k
 
 /-- The isomorphisms of cells of the morphism out of the pushout given by `a : Y ⟶ V` and
-`b : Z ⟶ V`: `b.iso` on the indices of `Z`, and `a.iso` on the other indices of `Y`. -/
+`b : Z ⟶ V`: `a.iso` on the indices of `Y`, and `b.iso` on those of `Z`. -/
 @[expose]
-def pushoutDescIso :
-    (p : PushoutIdx (Z := Z) f) → pushoutCell p ⟶ V.cell (pushoutDescMap f a b p)
-  | .inl k => b.iso k
-  | .inr j => a.iso j.val
+def pushoutDescIso : (p : PushoutIdx f Z) → pushoutCell f Z p ⟶ V.cell (pushoutDescMap f a b p)
+  | .inl j => a.iso j.val
+  | .inr k => b.iso k
 
 variable {f g}
 
@@ -633,7 +642,7 @@ theorem pushoutDescMap_inlData (hf : Function.Injective f.map) (w : f ≫ a = g 
     rw [pushoutInlData_map f g hf]
     exact (congrArg (fun φ : X ⟶ V => φ.map x) w).symm
   · rw [pushoutInlData_of_notMem f g h]
-    -- `pushoutDescMap` at `.inr ⟨j, h⟩` is `a.map j` by definition.
+    -- `pushoutDescMap` at `.inl ⟨j, h⟩` is `a.map j` by definition.
     rfl
 
 /-- When `f ≫ a = g ≫ b`, the isomorphism of cells of `pushoutInlData` at `j`, followed by that of
@@ -658,36 +667,55 @@ theorem pushoutDescIso_inlData (hf : Function.Injective f.map) (w : f ≫ a = g 
     dsimp only [pushoutDescIso, pushoutDescMap, pushoutCell]
     simp
 
-/-- The compatibility of the morphism out of the pushout with the face identifications, at an
-index of `Y`. -/
-theorem pushoutDescIso_faceIso_inlData (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b)
-    (j : Y.ι) (s : (Y.cell j).Idx) :
-    (Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2) ≫
-        pushoutDescIso f a b (pushoutInlData f g (Y.faceIdx j s)).1 =
-      (a.iso j).face s ≫ V.faceIso (a.map j) ((a.iso j).idxIso s) ≫
-        eqToHom (congrArg V.cell
-          ((pushoutDescMap_inlData a b hf w _).trans (a.map_faceIdx j s)).symm) := by
-  rw [Category.assoc, pushoutDescIso_inlData a b hf w _ (pushoutDescMap_inlData a b hf w _),
-    reassoc_of% a.faceIso_comp_iso]
-  simp
-
 variable (f g) in
 /-- The morphism out of the pushout of `f` and `g` given by morphisms `a : Y ⟶ V` and `b : Z ⟶ V`
-with `f ≫ a = g ≫ b`: it is `b` on the indices of `Z`, and `a` on the other indices of `Y`. -/
+with `f ≫ a = g ≫ b`: it is `a` on the indices of `Y` outside the range of `f.map`, and `b` on
+those of `Z`. -/
 @[expose]
 def pushout.desc (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) : pushout f g hf ⟶ V where
   map := pushoutDescMap f a b
   iso := pushoutDescIso f a b
   map_faceIdx
-    | .inl k, s => b.map_faceIdx k s
-    | .inr j, s => (pushoutDescMap_inlData a b hf w _).trans (a.map_faceIdx j.val s)
+    | .inl j, s => (pushoutDescMap_inlData a b hf w _).trans (a.map_faceIdx j.val s)
+    | .inr k, s => b.map_faceIdx k s
   faceIso_comp_iso
-    | .inl k, s => b.faceIso_comp_iso k s
-    | .inr j, s => pushoutDescIso_faceIso_inlData a b hf w j.val s
+    | .inl ⟨j, _⟩, s => by
+      have h : (Y.faceIso j s ≫ (pushoutInlData f g (Y.faceIdx j s)).2) ≫
+            pushoutDescIso f a b (pushoutInlData f g (Y.faceIdx j s)).1 =
+          (a.iso j).face s ≫ V.faceIso (a.map j) ((a.iso j).idxIso s) ≫
+            eqToHom (congrArg V.cell
+              ((pushoutDescMap_inlData a b hf w _).trans (a.map_faceIdx j s)).symm) := by
+        rw [Category.assoc, pushoutDescIso_inlData a b hf w _ (pushoutDescMap_inlData a b hf w _),
+          reassoc_of% a.faceIso_comp_iso]
+        simp
+      exact h
+    | .inr k, s => b.faceIso_comp_iso k s
 
 namespace pushout
 
 variable {a b}
+
+@[simp]
+theorem desc_map_inl (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b)
+    (j : {j : Y.ι // j ∉ Set.range f.map}) :
+    (desc f g a b hf w).map (.inl j) = a.map j.val :=
+  (rfl)
+
+@[simp]
+theorem desc_map_inr (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) (k : Z.ι) :
+    (desc f g a b hf w).map (.inr k) = b.map k :=
+  (rfl)
+
+@[simp]
+theorem desc_iso_inl (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b)
+    (j : {j : Y.ι // j ∉ Set.range f.map}) :
+    (desc f g a b hf w).iso (.inl j) = a.iso j.val :=
+  (rfl)
+
+@[simp]
+theorem desc_iso_inr (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) (k : Z.ι) :
+    (desc f g a b hf w).iso (.inr k) = b.iso k :=
+  (rfl)
 
 @[reassoc (attr := simp)]
 theorem inl_desc (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) :
@@ -709,19 +737,17 @@ theorem inr_desc (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) :
 
 /-- Two morphisms out of the pushout are equal when their composites with `inl` and with `inr`
 are. -/
+@[ext 1100]
 theorem hom_ext (hf : Function.Injective f.map) {φ ψ : pushout f g hf ⟶ V}
     (hl : inl f g hf ≫ φ = inl f g hf ≫ ψ) (hr : inr f g hf ≫ φ = inr f g hf ≫ ψ) : φ = ψ := by
   have hmap : ∀ p, φ.map p = ψ.map p
-    | .inl k => congrArg (fun χ : Z ⟶ V => χ.map k) hr
-    | .inr j => by
+    | .inl j => by
       have := congrArg (fun χ : Y ⟶ V => χ.map j.val) hl
-      simp only [comp_map] at this
-      rwa [pushoutInlData_of_notMem f g j.property] at this
+      simp only [comp_map, pushoutInlData_of_notMem f g j.property] at this
+      exact this
+    | .inr k => congrArg (fun χ : Z ⟶ V => χ.map k) hr
   refine MFSet.hom_ext hmap fun p => ?_
-  rcases p with k | j
-  · have := Hom.iso_comp_eqToHom_of_eq hr k
-    simp only [comp_iso, Category.id_comp] at this
-    exact this
+  rcases p with j | k
   · have key : ∀ h : φ.map (pushoutInlData f g j.val).1 = ψ.map (pushoutInlData f g j.val).1,
         (pushoutInlData f g j.val).2 ≫ φ.iso (pushoutInlData f g j.val).1 ≫
           eqToHom (congrArg V.cell h) =
@@ -731,6 +757,9 @@ theorem hom_ext (hf : Function.Injective f.map) {φ ψ : pushout f g hf ⟶ V}
       exact (Category.assoc _ _ _).symm.trans this
     rw [pushoutInlData_of_notMem f g j.property] at key
     exact (Category.id_comp _).symm.trans ((key (hmap _)).trans (Category.id_comp _))
+  · have := Hom.iso_comp_eqToHom_of_eq hr k
+    simp only [comp_iso, Category.id_comp] at this
+    exact this
 
 variable (f g) in
 /-- The pushout cocone of `f : X ⟶ Y` and `g : X ⟶ Z` with `f.map` injective, with the morphisms
@@ -746,6 +775,12 @@ def isColimit (hf : Function.Injective f.map) : Limits.IsColimit (cocone f g hf)
     (fun s => inl_desc hf s.condition) (fun s => inr_desc hf s.condition)
     (fun s _ hl hr => hom_ext hf (hl.trans (inl_desc hf s.condition).symm)
       (hr.trans (inr_desc hf s.condition).symm))
+
+variable (f g) in
+/-- The square of `f : X ⟶ Y`, `g : X ⟶ Z`, `inl` and `inr`, with `f.map` injective, is a pushout
+square in the category of MF-sets. -/
+theorem isPushout (hf : Function.Injective f.map) : IsPushout f g (inl f g hf) (inr f g hf) :=
+  IsPushout.of_isColimit (isColimit f g hf)
 
 end pushout
 

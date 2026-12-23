@@ -243,15 +243,6 @@ theorem face_comp (f : X ⟶ Y) (g : Y ⟶ Z) (s : X.Idx) :
   refine Iso.ext fun x => Subtype.ext ?_
   simp
 
-/-- The faces of an isomorphism of cells at equal strata `s = t` agree, up to the isomorphisms
-`eqToHom` along the equalities of the faces. -/
-@[reassoc]
-theorem eqToHom_comp_face (f : X ⟶ Y) {s t : X.Idx} (h : s = t) :
-    eqToHom (congrArg X.face h) ≫ face f t =
-      face f s ≫ eqToHom (congrArg Y.face (congrArg (Iso.idxIso f) h)) := by
-  subst h
-  simp
-
 /-- The face of the inverse of `f` at the image `f.idxIso s` of `s` is the inverse of the face of
 `f` at `s`, followed by the isomorphism `eqToHom` between the faces of `X` at `s` and at
 `f.symm.idxIso (f.idxIso s)`, which are equal. -/
