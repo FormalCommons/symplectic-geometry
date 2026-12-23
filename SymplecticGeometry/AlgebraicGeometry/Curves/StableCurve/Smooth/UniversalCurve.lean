@@ -66,7 +66,9 @@ trivializations of a fibre bundle. The charts over the model space are then the 
 `curveSmoothLocusFibreChart x` followed by the chart of `Moduli L` at `proj h x` on the first
 factor (`chartAt_curveSmoothLocus`). In these charts the projection is the first projection,
 so it is a submersion, and a section of a mark has the base point as first coordinate and as
-fibre coordinate a constant or a cross ratio of the base point, so it is smooth. As in
+fibre coordinate a constant or a cross ratio of the base point, so it is smooth. The fibre
+coordinate for any triple `t` is smooth where it is defined, since near each point it is a cross
+ratio of the fibre coordinate of the chart there. As in
 `Smooth/Moduli.lean`, the instances on the base are scoped, and the structure on
 `curveSmoothLocus L` is given directly rather than through charts of `Moduli (Option L)`. The
 hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the smooth locus is a single
@@ -131,6 +133,9 @@ of nodal curves (`SymplecticGeometry.NodalCurveFamily`).
   projection.
 * `SymplecticGeometry.StableCurve.contMDiff_markSection_curveSmoothLocus`: the sections of the
   marks are smooth maps into the smooth locus.
+* `SymplecticGeometry.StableCurve.contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus`: the
+  fibre coordinate of every product chart `fibreCoordChart h t` is smooth on the part of the smooth
+  locus in its source, also where the charts of the manifold structure use another triple.
 * `SymplecticGeometry.StableCurve.exists_tangentCoordChange_curveSmoothLocus_zero_prod`: the
   changes of product chart are complex linear on the vertical vectors.
 * `SymplecticGeometry.StableCurve.mem_ker_mfderiv_proj_curveSmoothLocus_iff`: the vertical tangent
@@ -629,6 +634,51 @@ theorem contMDiff_markSection_curveSmoothLocus (i : L) :
     obtain ⟨a, b, ha, hb⟩ := t.snocNone.exists_eq_none_eq_some_of_not_injective_getD hq
     simp only [markSection_apply_of_eq_none_of_eq_some i _ ha hb]
     exact contMDiffAt_const
+
+/-- **The fibre coordinate of each product chart is smooth.** For three distinct labels `t`, the
+value at the quadruple `some (t 0), some (t 1), some (t 2), none`, read in `ℂ`, is a smooth
+function on the points of the smooth locus in the source of `fibreCoordChart` for `t`; it is the
+second component of that chart (`fibreCoordChart_apply`). The triple `t` need not be the triple of
+the product chart at the point: near a point `y`, this function is a cross ratio of the fibre
+coordinate for the triple of `y` whose coefficients are normalized coordinates of the base point
+(`coe_snd_fibreCoordChart_eq_crossRatio`). -/
+theorem contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus (t : Fin 3 ↪ L) :
+    ContMDiffOn (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun y : curveSmoothLocus L ↦
+        OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
+          t.snocNone))
+      {y | (y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source} := by
+  set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
+  have hopen (t' : Fin 3 ↪ L) : IsOpen {y : curveSmoothLocus L |
+      (y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t').source} :=
+    (fibreCoordChart hL.out t').open_source.preimage continuous_subtypeVal
+  refine fun y hy ↦ ContMDiffAt.contMDiffWithinAt ?_
+  set s := curveSmoothLocusTriple y
+  have hys := mem_fibreCoordChart_curveSmoothLocusTriple_source y
+  -- The fibre coordinate for `s` is the second coordinate of the product chart at `y`.
+  have hsnd : ContMDiffAt I 𝓘(ℝ, ℂ) ∞
+      (fun y' : curveSmoothLocus L ↦ (fibreCoordChart hL.out s y').2) y := by
+    have h := (contDiff_snd.contMDiff.contMDiffAt).comp y
+      ((contMDiffOn_extChartAt (I := I) (n := ∞) (x := y)).contMDiffAt
+        ((chartAt _ y).open_source.mem_nhds (mem_chart_source _ y)))
+    refine h.congr_of_eventuallyEq (Eventually.of_forall fun y' ↦ ?_)
+    simp [I, s]
+  have hF : ContMDiffAt I I ∞
+      (fun y' : curveSmoothLocus L ↦ (proj hL.out y', (fibreCoordChart hL.out s y').2)) y :=
+    (isSubmersion_proj_curveSmoothLocus L).contMDiff.contMDiffAt.prodMk hsnd
+  -- At `y`, the cross ratio that gives the fibre coordinate for `t` is finite.
+  have hfin : OnePoint.crossRatio (normalizedCoords (proj hL.out y) s (t 0))
+      (normalizedCoords (proj hL.out y) s (t 1)) (normalizedCoords (proj hL.out y) s (t 2))
+      (fibreCoordChart hL.out s y).2 ≠ OnePoint.infty := by
+    rw [← coe_snd_fibreCoordChart_eq_crossRatio hL.out hys hy]
+    exact OnePoint.coe_ne_infty _
+  have hG := (Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords s t).contMDiffAt
+    ((Moduli.isOpen_setOf_crossRatio_normalizedCoords_ne_infty s t).mem_nhds
+      (x := (proj hL.out y, (fibreCoordChart hL.out s y).2)) hfin)
+  refine (hG.comp y hF).congr_of_eventuallyEq ?_
+  filter_upwards [(hopen t).mem_nhds hy, (hopen s).mem_nhds hys] with y' h1 h2
+  rw [Function.comp_apply, ← coe_snd_fibreCoordChart_eq_crossRatio hL.out h2 h1,
+    OnePoint.affineChart_coe, fibreCoordChart_apply]
 
 /-! ### The complex structure of the fibres -/
 
