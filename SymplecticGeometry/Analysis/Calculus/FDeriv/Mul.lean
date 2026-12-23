@@ -25,9 +25,18 @@ multiplication `ContinuousLinearMap.mul 𝕜 𝔸`, written for curried second d
 It also bounds the derivative of the inverse of a function into a normed division algebra:
 `‖D(f⁻¹)(x)‖ ≤ ‖(f x)⁻¹‖² ‖Df(x)‖` where `f x ≠ 0` (`SymplecticGeometry.norm_fderiv_inv_le`),
 from Mathlib's `fderiv_inv'`.
+
+Finally, a derivative within a set of a family whose square is constant on the set anticommutes
+with the family, where derivatives within the set are unique
+(`HasFDerivWithinAt.mul_apply_add_apply_mul_eq_zero`). It is the version within a set of Tau
+Ceti's `TauCeti.mul_fderiv_add_fderiv_mul_eq_zero`, whose proof it adapts; for a family of
+almost complex structures over a closed set of parameters, such as a simplex, it says that the
+derivatives of the family anticommute with it.
 -/
 
 public section
+
+open scoped Topology
 
 namespace SymplecticGeometry
 
@@ -65,5 +74,21 @@ theorem norm_fderiv_inv_le {R : Type*} [NormedDivisionRing R] [NormedAlgebra �
   exact ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le 𝕜 R _ _
 
 end SymplecticGeometry
+
+/-- **Derivatives of a family with constant square anticommute with it, within a set.** If
+`f y * f y = c` for `y ∈ s` near `x ∈ s`, `f` has derivative `f'` within `s` at `x`, and
+derivatives within `s` at `x` are unique, then `f x * f' v + f' v * f x = 0` for every `v`. -/
+theorem HasFDerivWithinAt.mul_apply_add_apply_mul_eq_zero {𝕜 E 𝔸 : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedRing 𝔸]
+    [NormedAlgebra 𝕜 𝔸] {f : E → 𝔸} {f' : E →L[𝕜] 𝔸} {s : Set E} {x : E} {c : 𝔸}
+    (hf : HasFDerivWithinAt f f' s x) (hs : UniqueDiffWithinAt 𝕜 s x) (hx : x ∈ s)
+    (h : ∀ᶠ y in 𝓝[s] x, f y * f y = c) (v : E) :
+    f x * f' v + f' v * f x = 0 := by
+  -- The square has derivative `f x • f' + f' <• f x` by the product rule, and `0` since it is
+  -- constant near `x` within `s`.
+  have hc : HasFDerivWithinAt (fun y ↦ f y * f y) (0 : E →L[𝕜] 𝔸) s x :=
+    (Filter.EventuallyEq.hasFDerivWithinAt_iff_of_mem (f₁ := fun _ ↦ c) h hx).2
+      (hasFDerivWithinAt_const c x s)
+  simpa using congrArg (fun L : E →L[𝕜] 𝔸 ↦ L v) (hs.eq (hf.mul' hf) hc)
 
 end
