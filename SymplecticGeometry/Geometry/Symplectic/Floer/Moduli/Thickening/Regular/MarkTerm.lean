@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
-import TauCeti.Geometry.Manifold.MFDeriv.Translation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Periodic
 
 /-!
 # The regular locus of thickened Floer trajectories: the mark corrections
@@ -52,7 +52,7 @@ not depend on the cylinder or the coordinates of the mark that are used
 (`markCorrection_eq_of_cylinderPoint_eq`): two coordinates of the mark differ by an integer in
 `t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`), and both the map read
 through the face and `(s, t) ↦ e^{2π(s + i t)}` are invariant under that translation, so their
-derivatives at the two coordinates agree (Tau Ceti's `TauCeti.mfderiv_comp_add_right`).
+derivatives at the two coordinates agree (`Function.Periodic.mfderiv`).
 
 The construction adapts `SymplecticGeometry.StableMap.ThickenedMap.markCorrection`, with its
 first-order statement `StableMap.ThickenedMap.mfderiv_markCorrection_add_mem_range` and its
@@ -367,17 +367,17 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
       mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
         (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose z))
           y := by
-    rw [hyδ, ← TauCeti.mfderiv_comp_add_right]
-    exact mfderiv_congr (funext fun w ↦ by
-      rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)])
+    rw [hyδ]
+    exact Function.Periodic.mfderiv (fun w ↦ by
+      rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)]) y
   have hexp : mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
       (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
         OnePoint ℂ)) y' =
       mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
         (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
           OnePoint ℂ)) y := by
-    rw [hyδ, ← TauCeti.mfderiv_comp_add_right]
-    exact mfderiv_congr (funext fun w ↦ by rw [(hδ w).1, (hδ w).2])
+    rw [hyδ]
+    exact Function.Periodic.mfderiv (fun w ↦ by rw [(hδ w).1, (hδ w).2]) y
   -- by uniqueness, the corrections at the two points of coordinates agree
   obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
   obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
