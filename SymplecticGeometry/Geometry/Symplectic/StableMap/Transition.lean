@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 import TauCeti.Geometry.Manifold.Submersion.Basic
+import TauCeti.Topology.Constructions.Pi
 
 /-!
 # Transitions of charts of stable curves
@@ -269,7 +270,7 @@ theorem exists_contMDiffOn_mem_newMarkPositions {b₀ : c.B} {y₀ : Fin r' → 
       ∀ k a, s k b ≠ c.markSection (.inl a) b := by
     refine Filter.eventually_and.2 ⟨hU₀, Filter.eventually_and.2 ⟨?_, ?_⟩⟩
     · exact (continuousAt_pi.2 hcont).preimage_mem_nhds
-        (TauCeti.isOpen_setOf_injective.mem_nhds (funext hs₀ ▸ hinj))
+        (TauCeti.isOpen_setOf_injective.mem_nhds (by rwa [funext hs₀]))
     · refine Filter.eventually_all.2 fun k ↦ Filter.eventually_all.2 fun a ↦ ?_
       refine ((hcont k).ne_iff_eventually_ne
         (c.contMDiff_markSection (.inl a)).continuous.continuousAt).1 ?_
