@@ -79,12 +79,12 @@ coordinates there, is a cross ratio of these coordinates near that point, hence 
 finite. When the three marks other than the new mark share one coordinate, the cross ratio is,
 near that point, a product of a cross ratio of the base point and one of the previous kind. When
 the four marks form two pairs of equal coordinates instead, such a cross ratio, if finite, is near
-the point a product of two cross ratios of the former kind, through a mark of the triple whose
-coordinate differs from both (`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). As in
-`Smooth/Moduli.lean`, the instances on the base are scoped, and the structure on
-`curveSmoothLocus L` is given directly rather than through charts of `Moduli (Option L)`. The
-hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the smooth locus is a single
-point, which has no chart of this model.
+the point a product of two cross ratios, each with three marks of distinct coordinates, through
+a mark of the triple whose coordinate differs from both
+(`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). As in `Smooth/Moduli.lean`, the
+instances on the base are scoped, and the structure on `curveSmoothLocus L` is given directly
+rather than through charts of `Moduli (Option L)`. The hypothesis `3 ≤ Fintype.card L` is a `Fact`
+instance: for two labels the smooth locus is a single point, which has no chart of this model.
 
 The complex structure of the fibres comes last. In the product chart at a point `y` and the chart
 of `Moduli L` at `proj y`, the projection is the first projection, so its differential at `y` is
