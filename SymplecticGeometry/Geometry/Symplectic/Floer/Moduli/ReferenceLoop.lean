@@ -55,6 +55,8 @@ unitary frame for a compatible almost complex structure.
   σ-compact manifold without boundary with a fiberwise nondegenerate two-form.
 * `SymplecticGeometry.Floer.ReferenceLoops.contMDiff_point_coe`: the periodic extension
   `s ↦ point c s` of a reference loop to `ℝ` is smooth.
+* `SymplecticGeometry.Floer.ReferenceLoops.point_eq_const`: on a class that contains a constant
+  loop, the reference loop is constant.
 
 ## References
 
@@ -115,6 +117,13 @@ theorem contMDiff_point_coe (R : ReferenceLoops I ω)
     (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) :
     ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun s : ℝ ↦ R.point c s :=
   (R.contMDiff_point c).comp (AddCircle.contMDiff_coe 1 _)
+
+/-- On a class `c` that contains a constant loop, the reference loop of `c` is the constant loop at
+its value at `0`. -/
+theorem point_eq_const (R : ReferenceLoops I ω) {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = c) :
+    R.point c = ContinuousMap.const _ (R.point c 0) :=
+  ContinuousMap.ext (R.point_apply_eq_of_const c hc)
 
 variable [FiniteDimensional ℝ E] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M]
 
