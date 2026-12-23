@@ -11,6 +11,7 @@ public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
@@ -44,8 +45,6 @@ of `C^n` functions.
 
 ## Main results
 
-* `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra`: local
-  `C^n` homogeneous coordinates of a point of the projective line that moves `C^n`.
 * `OnePoint.contMDiffAt_affineChart_crossRatio`: the affine reading of a cross ratio is `C^n` in
   points that move `C^n`, where it is finite.
 * `OnePoint.contDiffAt_affineChart_crossRatio`: the affine reading of a cross ratio is `C^n` over
@@ -70,51 +69,6 @@ variable {𝕜 𝕜' E H M : Type*} [NontriviallyNormedField 𝕜] [Nontrivially
   [ProperSpace 𝕜'] [DecidableEq 𝕜'] [NormedAlgebra 𝕜 𝕜']
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
-
-omit [NormedAlgebra 𝕜 𝕜'] in
-/-- A point of the projective line other than `0` has the homogeneous coordinates `[1 : w]`, where
-`w` is its inverted coordinate. -/
-theorem equivProjectivization_eq_mk_invChart {x : OnePoint 𝕜'}
-    (hx : x ≠ ((0 : 𝕜') : OnePoint 𝕜')) :
-    equivProjectivization 𝕜' x = Projectivization.mk 𝕜' ![1, invChart x] (by simp) := by
-  induction x using OnePoint.rec with
-  | infty => simp
-  | coe z =>
-    have hz : z ≠ 0 := by
-      rintro rfl
-      exact hx rfl
-    rw [equivProjectivization_apply_coe, Projectivization.mk_eq_mk_iff']
-    exact ⟨z, by ext i; fin_cases i <;> simp [hz]⟩
-
-/-- **Local homogeneous coordinates of a moving point of the projective line.** If
-`f : M → OnePoint 𝕜'` is `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, then near `x₀`
-the point `f x` has nonzero homogeneous coordinates that are `C^n` at `x₀`. The parameter space is
-a manifold over a field `𝕜` over which `𝕜'` is a normed algebra. -/
-theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra
-    {f : M → OnePoint 𝕜'} {x₀ : M} (hf : ContMDiffAt I 𝓘(𝕜, 𝕜') n f x₀) :
-    ∃ v : M → Fin 2 → 𝕜', ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n v x₀ ∧
-      ∀ᶠ x in 𝓝 x₀, ∃ h : v x ≠ 0,
-        equivProjectivization 𝕜' (f x) = Projectivization.mk 𝕜' (v x) h := by
-  obtain ⟨hf, hf'⟩ := contMDiffAt_iff_target.1 hf
-  simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp] at hf'
-  rcases eq_or_ne (f x₀) ∞ with h | h
-  · rw [h, chartAt_infty] at hf'
-    refine ⟨fun x ↦ ![1, invChart (f x)], ?_, ?_⟩
-    · refine contMDiffAt_pi_module_iff.2 fun i ↦ ?_
-      fin_cases i
-      · exact contMDiffAt_const
-      · exact hf'
-    · filter_upwards [hf.eventually_ne (by simp [h] : f x₀ ≠ ((0 : 𝕜') : OnePoint 𝕜'))]
-        with x hx
-      exact ⟨by simp, equivProjectivization_eq_mk_invChart hx⟩
-  · rw [← coe_affineChart_of_ne_infty h, chartAt_coe] at hf'
-    refine ⟨fun x ↦ ![affineChart (f x), 1], ?_, ?_⟩
-    · refine contMDiffAt_pi_module_iff.2 fun i ↦ ?_
-      fin_cases i
-      · exact hf'
-      · exact contMDiffAt_const
-    · filter_upwards [hf.eventually_ne h] with x hx
-      exact ⟨by simp, by rw [← equivProjectivization_apply_coe, coe_affineChart_of_ne_infty hx]⟩
 
 /-- **The affine reading of a cross ratio is `C^n` in moving points.** Let `a`, `b`, `c` be maps
 from a manifold over `𝕜` to the projective line `OnePoint 𝕜'`, modelled on `𝓘(𝕜, 𝕜')`, and let
