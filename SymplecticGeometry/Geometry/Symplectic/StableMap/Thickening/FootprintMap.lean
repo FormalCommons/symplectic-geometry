@@ -41,7 +41,10 @@ the data of `B \ A`; equivalently (`mk_mem_range_footprintMap_iff`), the classes
 `C ⊆ B`, a point of the zero set of the data of `B \ C` lies in that of the data of `B \ A`
 exactly when its footprint over `C` lies in the zero set of the data of `C \ A`. Its proof
 follows that of Tau Ceti's `TauCeti.ImplicitAtlas.Core.mem_kuranishiZeroSet_iff_footprintMap_mem`,
-for an implicit atlas, with `kuranishi_footprintMap` in place of the atlas's field.
+for an implicit atlas, with `kuranishi_footprintMap` in place of the atlas's field. So for
+`A ⊆ C ⊆ B` the footprint map of `C ⊆ B` restricts to a map `footprintMapZeroSet` from the zero
+set of the data of `B \ A` to that of the data of `C \ A`, after which the footprint map of
+`A ⊆ C` is that of `A ⊆ B` (`footprintMap_footprintMapZeroSet`).
 
 For the case `A = ∅` of the homeomorphism axiom ([Pardon2016], proof of Theorem 9.2.10),
 `mem_range_footprintMap_of_footprintMap_mem_range`: a point of the zero set over one datum `α`
@@ -236,6 +239,37 @@ theorem mem_kuranishiZeroSet_iff_footprintMap_mem {C B : Finset (Datum I M g n)}
   · by_cases hγC : γ.val ∈ C
     · rw [← hw ⟨γ, hγC⟩ hγ, kuranishi_footprintMap]
     · exact mem_kuranishiZeroSet.mp w.property γ hγC
+
+/-- **The footprint map between zero sets.** For `A ⊆ C ⊆ B`, the footprint map of `C ⊆ B` sends
+a point of the zero set of the Kuranishi maps of the data of `B \ A` to a point of the zero set
+of those of `C \ A` (`mem_kuranishiZeroSet_iff_footprintMap_mem`). -/
+def footprintMapZeroSet (hAC : A ⊆ C) (hCB : C ⊆ B) :
+    kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B →
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A C := fun w ↦
+  ⟨footprintMap hCB ⟨w.val, kuranishiZeroSet_mono _ hAC B w.property⟩,
+    (mem_kuranishiZeroSet_iff_footprintMap_mem hCB _).mp w.property⟩
+
+theorem footprintMapZeroSet_def (hAC : A ⊆ C) (hCB : C ⊆ B) :
+    footprintMapZeroSet (Jfam := Jfam) (β := β) hAC hCB = fun w ↦
+      ⟨footprintMap hCB ⟨w.val, kuranishiZeroSet_mono _ hAC B w.property⟩,
+        (mem_kuranishiZeroSet_iff_footprintMap_mem hCB _).mp w.property⟩ :=
+  (rfl)
+
+@[simp]
+theorem coe_footprintMapZeroSet (hAC : A ⊆ C) (hCB : C ⊆ B)
+    (w : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    (footprintMapZeroSet hAC hCB w : thickened Jfam g n β C) =
+      footprintMap hCB ⟨w.val, kuranishiZeroSet_mono _ hAC B w.property⟩ := by
+  rw [footprintMapZeroSet_def]
+
+/-- **The cocycle condition through the footprint map between zero sets**: for `A ⊆ C ⊆ B`, the
+footprint map of `A ⊆ C` after `footprintMapZeroSet` is the footprint map of `A ⊆ B`. -/
+@[simp]
+theorem footprintMap_footprintMapZeroSet (hAC : A ⊆ C) (hCB : C ⊆ B)
+    (w : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    footprintMap hAC (footprintMapZeroSet hAC hCB w) = footprintMap (hAC.trans hCB) w := by
+  rw [footprintMapZeroSet_def]
+  exact footprintMap_footprintMap hAC hCB _ _ w.property
 
 /-- **A point over one datum whose footprint is that of a point over `B` extends.** Let `α` be a
 datum and `B` a finite set of data. A point of the zero set of the Kuranishi map of `α` whose
