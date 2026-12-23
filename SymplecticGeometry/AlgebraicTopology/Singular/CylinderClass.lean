@@ -925,10 +925,19 @@ theorem cylinderHomologyClass_refl_eq_neg_of_transpose (w : Homotopy x x) (v : H
     (h : ∀ s t : I, v (s, AddCircle.ofUnitInterval 1 t) = w (t, AddCircle.ofUnitInterval 1 s)) :
     v.cylinderHomologyClass (refl y) = -w.cylinderHomologyClass (refl x) := by
   obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq (p := 1)
+  -- `ContinuousMap.singularHomologyMap_comp` and
+  -- `singularHomologyMap_prodSwap_addCircleProdFundamentalClass` are equations in `homology 2`, so
+  -- `key` is proved there; the `exact key` below moves it to the group of
+  -- `singularHomologyFunctor`, which agrees with `homology 2` by definition
+  -- (`TauCeti.singularHomologyFunctor_obj_obj`).
+  have key : ContinuousMap.singularHomologyMap ℤ 2 (f.comp prodSwap)
+        (addCircleProdFundamentalClass 1 1) =
+      -ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
+    rw [ContinuousMap.singularHomologyMap_comp,
+      singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg]
   rw [cylinderHomologyClass_refl_eq_singularHomologyMap w f hf,
-    cylinderHomologyClass_refl_eq_singularHomologyMap v (f.comp prodSwap) fun s t ↦ ?_,
-    ContinuousMap.singularHomologyMap_comp,
-    singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg]
+    cylinderHomologyClass_refl_eq_singularHomologyMap v (f.comp prodSwap) fun s t ↦ ?_]
+  · exact key
   obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
   rw [ContinuousMap.comp_apply, prodSwap_apply, hf, h]
 
