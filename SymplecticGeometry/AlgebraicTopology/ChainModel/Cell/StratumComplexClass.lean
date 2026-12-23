@@ -25,9 +25,9 @@ The proof applies
 the trivial retriangulation `default`, for which the complex of the simplices in the closed stratum
 of `s` is `K`
 (`SymplecticGeometry.PLCell.default_complex_restrictConvexHull_space_stratumComplex`). It moves
-back from the cell triangulated by `default` to `X` as
-`SymplecticGeometry.PLCell.IsCompatible.homologyπ_fundamentalSingularChainOn` does. What remains is
-to see that the image of the chain in the orientation module of `s` in that cell is the transport
+back from the cell triangulated by `default` to `X` by
+`IsCompatible.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`. What remains is to
+see that the image of the chain in the orientation module of `s` in that cell is the transport
 of `z`: both are compared as functions on finite sets of vertices, through
 `SymplecticGeometry.PLCell.toFinsetFinsupp_stratumComplexChain_apply` and
 `SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`, as in
@@ -154,13 +154,8 @@ private theorem orientationEquivSingularHomology_eq_of_eq
   subst hL
   have h₁ := isCompatible_default.orientationEquivSingularHomology_stratumOrientationMap s c
   rw [stratumOrientationMap_default_eq f hf hfm z c hc] at h₁
-  have h₂ := Iso.orientationEquivSingularHomology_orientationEquiv
-    isCompatible_default.isoToPLCell (t := s)
-    (by rw [IsCompatible.isoToPLCell_idxIso, OrderIso.refl_apply]) rfl rfl z
-  rw [IsCompatible.closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h₂
-  simp only [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_inv,
-    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply] at h₂
-  exact h₂.symm.trans h₁
+  exact (isCompatible_default.orientationEquivSingularHomology_isoToPLCell_orientationEquiv
+    s z).symm.trans h₁
 
 variable (s)
 
@@ -169,7 +164,8 @@ variable (s)
 `X.closedStratumPair s` is the image, under the map of pairs `PLCell.subdivisionPairHom` of the
 trivial subdivision of the stratum complex `K` of `s`, of the relative singular class of the affine
 singular chain of `stratumComplexChain s z` (with coefficients moved from `ℤ` to `ULift ℤ`) in the
-pair of polyhedra of `K.vertexScheme` and its boundary subcomplex. -/
+pair of polyhedra of `K.vertexScheme` and its boundary subcomplex. The vertices of `K` are ordered
+by `stratumComplexVerticesLinearOrder s`, which fixes the sign of the chain. -/
 theorem orientationEquivSingularHomology_stratumComplexChain (z : X.orientation s) :
     letI := stratumComplexVerticesLinearOrder s
     X.orientationEquivSingularHomology s z =
@@ -181,7 +177,8 @@ theorem orientationEquivSingularHomology_stratumComplexChain (z : X.orientation 
             (relativeAffineSingularChainMap (ULift.{u} ℤ)
               (pseudomanifoldBoundary_le _ (X.dim s))) (X.dim s)).hom
           (relativeTopCyclesEquivHomology le_rfl
-            (fun _ hσ ↦ card_le_of_mem_stratumComplex_vertexScheme s hσ)
+            (fun _ ↦ (Geometry.SimplicialComplex.isPure_vertexScheme_iff.2
+              (isPure_stratumComplex s)).card_le)
             (relativeTopCyclesAddEquiv _ ULift.ringEquiv.symm (X.dim s)
               (stratumComplexChain s z)))) := by
   let := stratumComplexVerticesLinearOrder s
