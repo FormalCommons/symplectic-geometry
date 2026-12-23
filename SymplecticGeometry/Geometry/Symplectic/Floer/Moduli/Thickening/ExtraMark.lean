@@ -34,7 +34,8 @@ the normalization of the segment is `Floer.ThickenedTrajectory.cylinderMarkPoint
 the mark lies on the cylinder `i`, this point lies over the point of coordinates `y` of the
 cylinder (`coe_cylinderPoint_eq_mk_segmentIncl_cylinderMarkPoint`), it is the mark at the
 coordinates of the mark (`cylinderMarkPoint_eq_point_inr`), and `y ↦ cylinderMarkPoint x α k y` is
-continuous and open, since `(s, t) ↦ e^{2π(s + i t)}` is (`Complex.isOpenMap_cylinderExp`).
+smooth (`contMDiff_cylinderMarkPoint`), continuous and open, since `(s, t) ↦ e^{2π(s + i t)}` is
+(`Complex.isOpenMap_cylinderExp`).
 
 The divisor has a chart at each of its points, so a map whose derivative there has rank
 at most one is not transverse to it
@@ -252,10 +253,17 @@ theorem snd_cylinderMarkPoint (y : ℝ × ℝ) :
       ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
   rw [cylinderMarkPoint_def]
 
-@[fun_prop]
-theorem continuous_cylinderMarkPoint : Continuous (x.cylinderMarkPoint α k) := by
+/-- The map `(s, t) ↦ e^{2π(s + i t)}` into the component of an extra mark is `C^m` for every
+`m`, since the map `(s, t) ↦ e^{2π(s + i t)}` into the Riemann sphere is
+(`OnePoint.contMDiff_coe_cylinderExp_mk`). -/
+theorem contMDiff_cylinderMarkPoint {m : WithTop ℕ∞} :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) m (x.cylinderMarkPoint α k) := by
   simp_rw [funext (x.cylinderMarkPoint_def α k)]
-  exact continuous_sigmaMk.comp (OnePoint.contMDiff_coe_cylinderExp_mk (n := 0)).continuous
+  exact (contMDiff_sigmaMk _).comp OnePoint.contMDiff_coe_cylinderExp_mk
+
+@[fun_prop]
+theorem continuous_cylinderMarkPoint : Continuous (x.cylinderMarkPoint α k) :=
+  (x.contMDiff_cylinderMarkPoint α k (m := 0)).continuous
 
 /-- The map `(s, t) ↦ e^{2π(s + i t)}` into the component of an extra mark is open. -/
 theorem isOpenMap_cylinderMarkPoint : IsOpenMap (x.cylinderMarkPoint α k) := by

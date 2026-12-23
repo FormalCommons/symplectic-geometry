@@ -205,17 +205,6 @@ theorem continuousOn_normalizationLift_comp :
     (c.continuousOn_normalizationLift b).comp (continuous_apply j).continuousOn fun _ hx ↦
       (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
 
-/-- **Lifting positions of the auxiliary marks is smooth** where the lift of the normalization is
-smooth off the flag points. -/
-theorem contMDiffOn_normalizationLift_comp
-    (hl : ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-      (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ) :
-    ContMDiffOn (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, ℂ))
-      (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-      (fun x : Fin r' → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
-      (c.fibre b).marking.auxiliaryPositions :=
-  contMDiffOn_pi_iff.2 fun j ↦ hl.comp contMDiffOn_apply fun _ hx ↦
-    (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
 end FibrePoint
 
 /-! ### New marks on a fibre -/
