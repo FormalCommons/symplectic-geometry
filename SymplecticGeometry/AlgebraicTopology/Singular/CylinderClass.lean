@@ -43,7 +43,15 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass`, and it vanishes for
   two cylinders that are homotopic relative to their ends
   (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopicRel`): their chains differ
-  by a boundary (`ContinuousMap.Homotopy.exists_d_eq_cylinderChain_sub_of_homotopyRel`).
+  by a boundary (`ContinuousMap.Homotopy.exists_d_eq_cylinderChain_sub_of_homotopyRel`). It
+  vanishes exactly when the two chains differ by a boundary
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff`).
+* Concatenation and constant cylinders, for cylinders with different ends: the chain of the
+  constant cylinder `Homotopy.refl z` is a boundary
+  (`ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl`), and the chain of `w.trans w'` is
+  the sum of the chains of `w` and `w'` up to a boundary
+  (`ContinuousMap.Homotopy.exists_d_eq_cylinderChain_trans_sub`), so that concatenation adds
+  classes (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans`).
   These chain-level declarations are about Mathlib's loops and homotopies, so they live in the
   namespaces of those types.
 * `SymplecticGeometry.CylinderClass x y`: the quotient of the cylinders from `x` to `y` by the
@@ -51,14 +59,24 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `CylinderClass.ind`, `CylinderClass.lift` and `CylinderClass.nonempty_iff`: there is a class
   from `x` to `y` exactly when the two loops lie in one path component of the free loop space,
   by Tau Ceti's `ContinuousMap.homotopic_iff_joined`. Two cylinders that are homotopic relative
-  to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`).
+  to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`). The class
+  `CylinderClass.refl x` of the constant cylinder and the concatenation `CylinderClass.trans`,
+  induced by `ContinuousMap.Homotopy.trans`, are associative (`CylinderClass.trans_assoc`) with
+  `refl` as unit (`CylinderClass.refl_trans`, `CylinderClass.trans_refl`).
 
 The proof of that last fact sweeps the standard square along the homotopy into the singular
 `3`-cube `TauCeti.SingularCube.prism F.toHomotopy SymplecticGeometry.stdCylinderSquare`, whose
 two faces in the homotopy parameter are the squares of the cylinders, as Tau Ceti's
 `GenLoop.cubicalHurewicz_eq_of_homotopic` does for generalized loops. The faces at the ends of
-the cylinder are degenerate cycles, so their triangulations are boundaries
-(`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`).
+the cylinder are squares of constant cylinders, degenerate cycles whose triangulations are
+boundaries (`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`).
+
+The additivity under concatenation follows Tau Ceti's proof of `GenLoop.cubicalHurewicz_transAt`
+(`TauCeti/AlgebraicTopology/Homotopy/Hurewicz/Cubical/Basic.lean`), which relates a concatenation
+of generalized loops to its two halves by its `3`-cube `addCube`: here the concatenation
+`w.trans w'` is pushed along the same reparametrization `(r, s) ↦ r / 2 + s (1 - r / 2)` of the
+homotopy parameter, a `3`-cube whose faces are the squares of `w.trans w'`, `w'`, `w` and of
+the constant cylinder at the far end, the last two seam faces cancelling.
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -76,7 +94,7 @@ noncomputable section
 open CategoryTheory TauCeti
 open scoped unitInterval
 
-variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)}
+variable {X : Type} [TopologicalSpace X] {x y z : C(AddCircle (1 : ℝ), X)}
 
 /-! ### The chains of a loop and of a cylinder -/
 
@@ -103,6 +121,35 @@ theorem face_one_one_stdCylinderSquare :
 theorem face_zero_stdCylinderSquare_apply (t : I) (v : Fin 1 → I) :
     SingularCube.face 0 t stdCylinderSquare v = (t, AddCircle.ofUnitInterval 1 (v 0)) := by
   simp [Fin.insertNth_zero']
+
+/-- The `3`-cube `(r, s, t) ↦ (r / 2 + s (1 - r / 2), [t])` of the cylinder `I × AddCircle 1`,
+whose push-forward along a concatenation of two cylinders relates its chain to theirs. Its faces
+are the standard square at `r = 0`, its upper half `s ↦ (1 + s) / 2` at `r = 1`, its lower half
+`r ↦ r / 2` at `s = 0`, and the end circle `{1} × AddCircle 1` at `s = 1`. -/
+private def stdTransCube : SingularCube (I × AddCircle (1 : ℝ)) 3 :=
+  have hmem (v : Fin 3 → I) : (v 0 : ℝ) / 2 + v 1 * (1 - v 0 / 2) ∈ I := by
+    constructor <;> nlinarith [(v 0).property.1, (v 0).property.2, (v 1).property.1,
+      (v 1).property.2, mul_nonneg (v 1).property.1 (v 0).property.1]
+  ⟨fun v ↦ (⟨_, hmem v⟩, AddCircle.ofUnitInterval 1 (v 2)),
+    ((by fun_prop : Continuous fun v : Fin 3 → I ↦ (v 0 : ℝ) / 2 + v 1 * (1 - v 0 / 2)).subtype_mk
+      hmem).prodMk (by fun_prop)⟩
+
+@[simp]
+private theorem coe_stdTransCube_apply_fst (v : Fin 3 → I) :
+    ((stdTransCube v).1 : ℝ) = v 0 / 2 + v 1 * (1 - v 0 / 2) :=
+  (rfl)
+
+@[simp]
+private theorem stdTransCube_apply_snd (v : Fin 3 → I) :
+    (stdTransCube v).2 = AddCircle.ofUnitInterval 1 (v 2) :=
+  (rfl)
+
+/-- The two faces of `stdTransCube` across the seam `t = 0`, `t = 1` agree. -/
+private theorem face_two_one_stdTransCube :
+    SingularCube.face 2 1 stdTransCube = SingularCube.face 2 0 stdTransCube := by
+  ext v
+  · simp [Fin.insertNth_apply_below]
+  · simp [AddCircle.coe_period]
 
 end SymplecticGeometry
 
@@ -154,6 +201,12 @@ theorem cylinderSquare_apply (w : Homotopy x y) (v : Fin 2 → I) :
     w.cylinderSquare v = w (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
   (rfl)
 
+/-- The two faces of the square of a cylinder across the seam `t = 0`, `t = 1` are the same path. -/
+theorem face_one_one_cylinderSquare (w : Homotopy x y) :
+    SingularCube.face 1 1 w.cylinderSquare = SingularCube.face 1 0 w.cylinderSquare := by
+  rw [cylinderSquare_def, SingularCube.face_comp, SingularCube.face_comp,
+    face_one_one_stdCylinderSquare]
+
 /-- The singular `2`-chain of a cylinder `w`: the ordered triangulation of its square, the
 square on its lower staircase triangle minus the square on its left one
 (`TauCeti.SingularCube.orderedChain_two`). -/
@@ -173,17 +226,50 @@ theorem d_cylinderChain (w : Homotopy x y) :
       y.circuitChain - x.circuitChain := by
   have h := congrArg (fun g ↦ g.hom (1 : ℤ))
     (SingularCube.orderedChain_boundary (X := TopCat.of X) w.cylinderSquare (ModuleCat.of ℤ ℤ))
-  -- The faces across the seam `t = 0`, `t = 1` of the square are the same path.
-  have hseam : SingularCube.face 1 1 w.cylinderSquare = SingularCube.face 1 0 w.cylinderSquare := by
-    rw [cylinderSquare_def, SingularCube.face_comp, SingularCube.face_comp,
-      face_one_one_stdCylinderSquare]
-  rw [Fin.sum_univ_two, hseam, sub_self, smul_zero, add_zero, Fin.val_zero, pow_zero, one_smul,
-    ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply] at h
+  rw [Fin.sum_univ_two, face_one_one_cylinderSquare, sub_self, smul_zero, add_zero, Fin.val_zero,
+    pow_zero, one_smul, ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub,
+    LinearMap.sub_apply] at h
   rw [cylinderChain_def]
   refine h.trans ?_
   rw [SingularCube.orderedChain_one, SingularCube.orderedChain_one, circuitChain_eq_pathChain,
     circuitChain_eq_pathChain]
   congr 5 <;> ext t <;> simp
+
+/-- The ordered triangulation of the raw chain of the square of a cylinder is its chain. -/
+private theorem orderedTriangulation_cylinderSquare (w : Homotopy x y) :
+    ((orderedTriangulationNatTrans ℤ).app (TopCat.of X)).f 2
+      (rawCubicalChainOfCube (X := TopCat.of X) w.cylinderSquare) = w.cylinderChain :=
+  orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube_of_even (by decide) _
+
+/-! ### The chain of a constant cylinder -/
+
+/-- The square of the constant cylinder `Homotopy.refl z` does not depend on its first
+coordinate. -/
+private theorem isDegenerate_cylinderSquare_refl (z : C(AddCircle (1 : ℝ), X)) :
+    (Homotopy.refl z).cylinderSquare.IsDegenerate :=
+  SingularCube.isDegenerate_iff.2 ⟨0, SingularCube.isDegenerateAt_iff.2 fun v s ↦ by
+    rw [cylinderSquare_apply, cylinderSquare_apply, refl_apply, refl_apply,
+      Function.update_of_ne (show (1 : Fin 2) ≠ 0 by decide)]⟩
+
+/-- The square of the constant cylinder `Homotopy.refl z` is a raw cubical cycle. -/
+private theorem d_rawCubicalChainOfCube_cylinderSquare_refl (z : C(AddCircle (1 : ℝ), X)) :
+    ((rawCubicalChainComplex ℤ).obj (TopCat.of X)).d 2 1
+      (rawCubicalChainOfCube (X := TopCat.of X) (Homotopy.refl z).cylinderSquare) = 0 := by
+  have h0 : SingularCube.face 0 0 (Homotopy.refl z).cylinderSquare =
+      SingularCube.face 0 1 (Homotopy.refl z).cylinderSquare := by
+    ext v
+    simp [Fin.insertNth_zero']
+  simp [Fin.sum_univ_two, h0, face_one_one_cylinderSquare]
+
+/-- **The chain of a constant cylinder is a boundary**: the chain of `Homotopy.refl z`, whose
+square does not depend on the homotopy parameter, is the boundary of a singular `3`-chain. -/
+theorem exists_d_eq_cylinderChain_refl (z : C(AddCircle (1 : ℝ), X)) :
+    ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
+      ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = (Homotopy.refl z).cylinderChain :=
+  ⟨_, ((orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate (n := 1)
+    (isDegenerate_cylinderSquare_refl z)
+      (d_rawCubicalChainOfCube_cylinderSquare_refl z)).symm.trans
+        (orderedTriangulation_cylinderSquare _))⟩
 
 /-! ### The homology class of two cylinders -/
 
@@ -238,6 +324,16 @@ theorem cylinderHomologyClass_swap (w w' : Homotopy x y) :
   rw [eq_neg_iff_add_eq_zero, add_comm, cylinderHomologyClass_add_cylinderHomologyClass,
     cylinderHomologyClass_self]
 
+/-- **The class of two cylinders vanishes exactly when their chains differ by a boundary.** -/
+theorem cylinderHomologyClass_eq_zero_iff {w w' : Homotopy x y} :
+    w.cylinderHomologyClass w' = 0 ↔
+      ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
+        ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
+  rw [cylinderHomologyClass_def, HomologicalComplex.moduleCatKerHomologyClass_apply,
+    HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
+      (ChainComplex.prev ℕ 2),
+    HomologicalComplex.iCycles_moduleCatCyclesMk, coe_cylinderCycle]
+
 /-! ### Cylinders homotopic relative to their ends -/
 
 section HomotopicRel
@@ -253,40 +349,16 @@ private theorem face_two_one_prism_stdCylinderSquare :
   rw [show (2 : Fin 3) = (1 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
     SingularCube.face_succ_prism, face_one_one_stdCylinderSquare]
 
-/-- The faces of the cube at the ends `s = 0`, `s = 1` do not depend on `r`. -/
-private theorem face_one_prism_stdCylinderSquare_apply {t : I} (ht : t = 0 ∨ t = 1)
-    (v : Fin 2 → I) :
-    SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare) v =
-      w (t, AddCircle.ofUnitInterval 1 (v 1)) := by
+/-- The faces of the cube at the ends `s = 0`, `s = 1` do not depend on `r`: they are the squares
+of the constant cylinders at the loops `w.curry t`. -/
+private theorem face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
+    SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare) =
+      (Homotopy.refl (w.curry t)).cylinderSquare := by
+  ext v
   rw [show (1 : Fin 3) = (0 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
-    SingularCube.prism_apply, face_zero_stdCylinderSquare_apply]
+    SingularCube.prism_apply, face_zero_stdCylinderSquare_apply, cylinderSquare_apply, refl_apply,
+    curry_apply]
   exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1))) ht
-
-private theorem isDegenerate_face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
-    SingularCube.IsDegenerate
-      (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) :=
-  SingularCube.isDegenerate_iff.2 ⟨0, SingularCube.isDegenerateAt_iff.2 fun v s ↦ by
-    rw [face_one_prism_stdCylinderSquare_apply F ht, face_one_prism_stdCylinderSquare_apply F ht,
-      Function.update_of_ne (by decide)]⟩
-
-/-- The faces of the cube at the ends are raw cubical cycles. -/
-private theorem d_face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
-    ((rawCubicalChainComplex ℤ).obj (TopCat.of X)).d 2 1
-      (rawCubicalChainOfCube
-        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare))) = 0 := by
-  have h0 : SingularCube.face 0 0
-        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) =
-      SingularCube.face 0 1
-        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) := by
-    ext v
-    simp [face_one_prism_stdCylinderSquare_apply F ht, Fin.insertNth_zero']
-  have h1 : SingularCube.face 1 0
-        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) =
-      SingularCube.face 1 1
-        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) := by
-    ext v
-    simp [face_one_prism_stdCylinderSquare_apply F ht, AddCircle.coe_period]
-  simp [Fin.sum_univ_two, h0, h1]
 
 include F in
 /-- **The chains of two cylinders homotopic relative to their ends differ by a boundary.** -/
@@ -294,33 +366,21 @@ theorem exists_d_eq_cylinderChain_sub_of_homotopyRel :
     ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
       ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
   set P := SingularCube.prism F.toHomotopy stdCylinderSquare
-  set T := (orderedTriangulationNatTrans ℤ).app (TopCat.of X)
-  set H := orderedTriangulationHomotopy ℤ (TopCat.of X)
-  have hT (c : SingularCube (TopCat.of X) 2) :
-      T.f 2 (rawCubicalChainOfCube c) = (SingularCube.orderedChain c (ModuleCat.of ℤ ℤ)).hom 1 := by
-    rw [orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube, Even.neg_one_pow (by decide)]
-    -- The scalar action is the module structure of the chains, which `one_smul` does not
-    -- synthesize, so the instance is left to unification.
-    exact @one_smul ℤ _ _ ?_ _
-  -- On the degenerate end faces, which are cycles, the triangulation is a boundary.
-  have hD {t : I} (ht : t = 0 ∨ t = 1) :
-      T.f 2 (rawCubicalChainOfCube (SingularCube.face 1 t P)) =
-        ((singularChains ℤ).obj (TopCat.of X)).d 3 2
-          (H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 t P))) :=
-    orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate (n := 1)
-      (isDegenerate_face_one_prism_stdCylinderSquare F ht) (d_face_one_prism_stdCylinderSquare F ht)
-  refine ⟨T.f 3 (rawCubicalChainOfCube P) +
-    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 0 P)) -
-    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 1 P)), ?_⟩
-  simp only [map_add, map_sub]
-  rw [← hD (.inl rfl), ← hD (.inr rfl), ← ConcreteCategory.comp_apply, T.comm,
-    ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube, cylinderChain_def,
-    cylinderChain_def, ← hT, ← hT]
+  -- The end faces are squares of constant cylinders, whose chains are boundaries.
+  obtain ⟨b₀, hb₀⟩ := exists_d_eq_cylinderChain_refl (w.curry 0)
+  obtain ⟨b₁, hb₁⟩ := exists_d_eq_cylinderChain_refl (w.curry 1)
+  refine ⟨((orderedTriangulationNatTrans ℤ).app (TopCat.of X)).f 3 (rawCubicalChainOfCube P) +
+    b₀ - b₁, ?_⟩
+  rw [map_sub, map_add, hb₀, hb₁, ← ConcreteCategory.comp_apply, HomologicalComplex.Hom.comm,
+    ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube,
+    ← orderedTriangulation_cylinderSquare w, ← orderedTriangulation_cylinderSquare w',
+    ← orderedTriangulation_cylinderSquare (Homotopy.refl (w.curry 0)),
+    ← orderedTriangulation_cylinderSquare (Homotopy.refl (w.curry 1))]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, P,
     SingularCube.face_zero_prism, SingularCube.face_one_prism, ← cylinderSquare_def,
+    face_one_prism_stdCylinderSquare F (.inl rfl), face_one_prism_stdCylinderSquare F (.inr rfl),
     face_two_one_prism_stdCylinderSquare, sub_self, smul_zero, add_zero, Fin.val_zero, Fin.val_one,
-    pow_zero, pow_one, neg_one_smul]
-  rw [← map_add, ← map_sub, ← map_sub]
+    pow_zero, pow_one, neg_one_smul, ← map_add, ← map_sub]
   congr 1
   abel
 
@@ -331,14 +391,120 @@ from `x` to `y` are homotopic by a homotopy fixing the two ends `{0, 1} × AddCi
 `w.cylinderHomologyClass w' = 0`. -/
 theorem cylinderHomologyClass_eq_zero_of_homotopicRel {w w' : Homotopy x y}
     (h : w.toContinuousMap.HomotopicRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1}) :
-    w.cylinderHomologyClass w' = 0 := by
-  obtain ⟨F⟩ := h
-  obtain ⟨b, hb⟩ := exists_d_eq_cylinderChain_sub_of_homotopyRel F
-  rw [cylinderHomologyClass_def]
-  exact (((singularChains ℤ).obj (TopCat.of X)).exact_inclusion_moduleCatKerHomologyClass _
-    (ChainComplex.prev ℕ 2) _).2
-      ⟨⟨_, b, rfl⟩, Subtype.ext ((Submodule.coe_inclusion _ _).trans
-        (hb.trans (coe_cylinderCycle w w').symm))⟩
+    w.cylinderHomologyClass w' = 0 :=
+  let ⟨F⟩ := h
+  cylinderHomologyClass_eq_zero_iff.2 (exists_d_eq_cylinderChain_sub_of_homotopyRel F)
+
+/-! ### Concatenation of cylinders -/
+
+section Trans
+
+variable (w : Homotopy x y) (w' : Homotopy y z)
+
+/-- The value of the concatenation `w.trans w'` at the point of `stdTransCube` over `v`. -/
+private theorem trans_comp_stdTransCube_apply (v : Fin 3 → I) :
+    (w.trans w').toContinuousMap.comp stdTransCube v = w.trans w' (stdTransCube v) :=
+  (rfl)
+
+private theorem face_zero_zero_trans_comp_stdTransCube :
+    SingularCube.face 0 0 ((w.trans w').toContinuousMap.comp stdTransCube) =
+      (w.trans w').cylinderSquare := by
+  ext v
+  rw [SingularCube.face_apply, trans_comp_stdTransCube_apply, cylinderSquare_apply]
+  congr 1
+  refine Prod.ext (Subtype.ext ?_) ?_
+  · simp [Fin.insertNth_zero']
+  · rw [stdTransCube_apply_snd, Fin.insertNth_zero', ← Fin.succ_one_eq_two, Fin.cons_succ]
+
+private theorem face_zero_one_trans_comp_stdTransCube :
+    SingularCube.face 0 1 ((w.trans w').toContinuousMap.comp stdTransCube) = w'.cylinderSquare := by
+  ext v
+  rw [SingularCube.face_apply, trans_comp_stdTransCube_apply, cylinderSquare_apply, trans_apply]
+  split_ifs with h
+  · -- The point lies on the middle circle, where `w` ends and `w'` starts.
+    have hv : v 0 = 0 := by
+      simp [Fin.insertNth_zero'] at h
+      exact Subtype.ext (by rw [Set.Icc.coe_zero]; linarith [(v 0).property.1])
+    rw [hv, apply_zero, ← apply_one w]
+    congr 2
+    ext
+    simp [Fin.insertNth_zero', hv]
+  · congr 2
+    ext
+    simp [Fin.insertNth_zero']
+    ring
+
+private theorem face_one_zero_trans_comp_stdTransCube :
+    SingularCube.face 1 0 ((w.trans w').toContinuousMap.comp stdTransCube) = w.cylinderSquare := by
+  ext v
+  rw [SingularCube.face_apply, trans_comp_stdTransCube_apply, cylinderSquare_apply, trans_apply]
+  split_ifs with h
+  · congr 2
+    ext
+    simp [Fin.insertNth_apply_below]
+    ring
+  · simp [Fin.insertNth_apply_below] at h
+    linarith [(v 0).property.2]
+
+private theorem face_one_one_trans_comp_stdTransCube :
+    SingularCube.face 1 1 ((w.trans w').toContinuousMap.comp stdTransCube) =
+      (Homotopy.refl z).cylinderSquare := by
+  ext v
+  rw [SingularCube.face_apply, trans_comp_stdTransCube_apply, cylinderSquare_apply, trans_apply]
+  split_ifs with h
+  · simp at h
+    norm_num at h
+  · rw [refl_apply, ← apply_one w']
+    congr 2
+    ext
+    simp
+    ring
+
+/-- **The chain of a concatenation is the sum of the chains up to a boundary**: for cylinders `w`
+from `x` to `y` and `w'` from `y` to `z`, the chain of `w.trans w'` minus those of `w` and `w'` is
+the boundary of a singular `3`-chain. -/
+theorem exists_d_eq_cylinderChain_trans_sub :
+    ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
+      ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b =
+        (w.trans w').cylinderChain - w.cylinderChain - w'.cylinderChain := by
+  set K := (w.trans w').toContinuousMap.comp stdTransCube
+  -- The face at `s = 1` is the square of the constant cylinder at `z`, whose chain is a boundary.
+  obtain ⟨b, hb⟩ := exists_d_eq_cylinderChain_refl z
+  refine ⟨((orderedTriangulationNatTrans ℤ).app (TopCat.of X)).f 3
+    (rawCubicalChainOfCube (X := TopCat.of X) K) - b, ?_⟩
+  have hseam : SingularCube.face 2 1 K = SingularCube.face 2 0 K := by
+    rw [SingularCube.face_comp, SingularCube.face_comp, face_two_one_stdTransCube]
+  rw [map_sub, hb, ← ConcreteCategory.comp_apply, HomologicalComplex.Hom.comm,
+    ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube,
+    ← orderedTriangulation_cylinderSquare (w.trans w'), ← orderedTriangulation_cylinderSquare w,
+    ← orderedTriangulation_cylinderSquare w', ← orderedTriangulation_cylinderSquare (.refl z)]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, K,
+    face_zero_zero_trans_comp_stdTransCube, face_zero_one_trans_comp_stdTransCube,
+    face_one_zero_trans_comp_stdTransCube, face_one_one_trans_comp_stdTransCube, hseam, sub_self,
+    smul_zero, add_zero, Fin.val_zero, Fin.val_one, pow_zero, pow_one, neg_one_smul, ← map_sub]
+  congr 1
+  abel
+
+end Trans
+
+/-- **Concatenation is additive on classes**: for cylinders `w₁ w₂` from `x` to `y` and `v₁ v₂`
+from `y` to `z`, the class of the concatenations `w₁.trans v₁` and `w₂.trans v₂` is the sum of the
+class of `w₁ w₂` and that of `v₁ v₂`. -/
+theorem cylinderHomologyClass_trans_trans (w₁ w₂ : Homotopy x y) (v₁ v₂ : Homotopy y z) :
+    (w₁.trans v₁).cylinderHomologyClass (w₂.trans v₂) =
+      w₁.cylinderHomologyClass w₂ + v₁.cylinderHomologyClass v₂ := by
+  obtain ⟨b₁, hb₁⟩ := exists_d_eq_cylinderChain_trans_sub w₁ v₁
+  obtain ⟨b₂, hb₂⟩ := exists_d_eq_cylinderChain_trans_sub w₂ v₂
+  rw [← sub_eq_zero, cylinderHomologyClass_def, cylinderHomologyClass_def,
+    cylinderHomologyClass_def, ← map_add, ← map_sub,
+    HomologicalComplex.moduleCatKerHomologyClass_apply,
+    HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
+      (ChainComplex.prev ℕ 2),
+    HomologicalComplex.iCycles_moduleCatCyclesMk]
+  refine ⟨b₁ - b₂, ?_⟩
+  rw [map_sub, hb₁, hb₂, Submodule.coe_sub, Submodule.coe_add, coe_cylinderCycle,
+    coe_cylinderCycle, coe_cylinderCycle]
+  abel
 
 end Homotopy
 
@@ -424,6 +590,75 @@ theorem nonempty_iff :
     Nonempty (CylinderClass x y) ↔ ZerothHomotopy.mk x = ZerothHomotopy.mk y := by
   rw [ZerothHomotopy.mk_eq_mk_iff, ← ContinuousMap.homotopic_iff_joined]
   exact ⟨fun ⟨c⟩ ↦ ind (fun w ↦ ⟨w⟩) c, fun ⟨w⟩ ↦ ⟨mk w⟩⟩
+
+/-! ### Concatenation of classes -/
+
+variable (x) in
+/-- The class of the constant cylinder `Homotopy.refl x` from `x` to itself. -/
+def refl : CylinderClass x x :=
+  mk (ContinuousMap.Homotopy.refl x)
+
+/-- The class of the constant cylinder at `x` is `refl x`. -/
+@[simp]
+theorem mk_refl : mk (ContinuousMap.Homotopy.refl x) = refl x :=
+  (rfl)
+
+/-- The concatenation of a class of cylinders from `x` to `y` with one from `y` to `z`, induced
+by `ContinuousMap.Homotopy.trans`; it is well defined because the chain of a concatenation is the
+sum of the chains up to a boundary
+(`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans`). -/
+def trans (c : CylinderClass x y) (c' : CylinderClass y z) : CylinderClass x z :=
+  Quotient.map₂ (sa := setoid x y) (sb := setoid y z) (sc := setoid x z)
+    ContinuousMap.Homotopy.trans (fun _ _ hw _ _ hv ↦ setoid_r.2 (by
+      rw [ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans, setoid_r.1 hw, setoid_r.1 hv,
+        add_zero]))
+    c c'
+
+/-- The class of a concatenation of two cylinders is the concatenation of their classes. -/
+@[simp]
+theorem mk_trans (w : ContinuousMap.Homotopy x y) (w' : ContinuousMap.Homotopy y z) :
+    mk (w.trans w') = (mk w).trans (mk w') :=
+  (rfl)
+
+/-- **Concatenation of classes of cylinders is associative.** -/
+theorem trans_assoc {x' : C(AddCircle (1 : ℝ), X)} (c : CylinderClass x y) (c' : CylinderClass y z)
+    (c'' : CylinderClass z x') : (c.trans c').trans c'' = c.trans (c'.trans c'') := by
+  induction c using ind with | h w =>
+  induction c' using ind with | h v =>
+  induction c'' using ind with | h u =>
+  rw [← mk_trans, ← mk_trans, ← mk_trans, ← mk_trans, mk_eq_mk_iff,
+    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff]
+  obtain ⟨b₁, hb₁⟩ := (w.trans v).exists_d_eq_cylinderChain_trans_sub u
+  obtain ⟨b₂, hb₂⟩ := w.exists_d_eq_cylinderChain_trans_sub v
+  obtain ⟨b₃, hb₃⟩ := w.exists_d_eq_cylinderChain_trans_sub (v.trans u)
+  obtain ⟨b₄, hb₄⟩ := v.exists_d_eq_cylinderChain_trans_sub u
+  refine ⟨b₁ + b₂ - b₃ - b₄, ?_⟩
+  rw [map_sub, map_sub, map_add, hb₁, hb₂, hb₃, hb₄]
+  abel
+
+/-- **The class of the constant cylinder is a left unit** for concatenation. -/
+@[simp]
+theorem refl_trans (c : CylinderClass x y) : (refl x).trans c = c := by
+  induction c using ind with | h w =>
+  rw [← mk_refl, ← mk_trans, mk_eq_mk_iff,
+    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff]
+  obtain ⟨b₁, hb₁⟩ := (ContinuousMap.Homotopy.refl x).exists_d_eq_cylinderChain_trans_sub w
+  obtain ⟨b₂, hb₂⟩ := ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl x
+  refine ⟨b₁ + b₂, ?_⟩
+  rw [map_add, hb₁, hb₂]
+  abel
+
+/-- **The class of the constant cylinder is a right unit** for concatenation. -/
+@[simp]
+theorem trans_refl (c : CylinderClass x y) : c.trans (refl y) = c := by
+  induction c using ind with | h w =>
+  rw [← mk_refl, ← mk_trans, mk_eq_mk_iff,
+    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_iff]
+  obtain ⟨b₁, hb₁⟩ := w.exists_d_eq_cylinderChain_trans_sub (ContinuousMap.Homotopy.refl y)
+  obtain ⟨b₂, hb₂⟩ := ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl y
+  refine ⟨b₁ + b₂, ?_⟩
+  rw [map_add, hb₁, hb₂]
+  abel
 
 end CylinderClass
 
