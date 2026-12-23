@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.Geometry.Manifold.Flow.Periodic
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Path
 public import TauCeti.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
 
@@ -33,6 +34,12 @@ the class of `t` to `γ t`; read on the real line it solves the equation of `γ`
 loop read back on the unit interval by Tau Ceti's `ContinuousMap.toLoop` is Tau Ceti's
 `TauCeti.orbitLoop` (`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
 `Function.Periodic.toLoop_toAddCircle_apply`.
+
+For a complete field, moving the constant path at `γ r` by the flow from time `r` gives the loop
+of a `1`-periodic solution `γ` of any class on the unit interval
+(`TauCeti.timeDependentFlowPathHomeomorph_const_eq_toLoop_periodicSolutionLoop`). This is Tau
+Ceti's `TauCeti.timeDependentFlowPathHomeomorph_const_eq_orbitLoop`, with the same proof, for
+solutions that need not be contractible.
 -/
 
 public section
@@ -126,5 +133,27 @@ theorem toLoop_periodicSolutionLoop_apply_eq_orbitLoop (γ : contractiblePeriodi
       orbitLoop γ t := by
   rw [periodicSolutionLoop_def, Function.Periodic.toLoop_toAddCircle_apply,
     Function.Periodic.loop_apply, zero_add, mul_one, orbitLoop_apply]
+
+section Path
+
+variable [CompleteSpace E] (hc : IsCompleteVectorField (timeDependentSuspensionField X))
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+    (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+
+/-- **The loop of a periodic solution as a path moved by the flow.** For a `1`-periodic solution
+`γ` of a complete field `X`, contractible or not, moving the constant path at `γ r` by the flow
+from time `r` gives the loop of `γ` on the unit interval: the point `γ r` flows to `γ t` at every
+time `t`. -/
+theorem timeDependentFlowPathHomeomorph_const_eq_toLoop_periodicSolutionLoop (r : ℝ)
+    (γ : periodicSolutions X 1) :
+    timeDependentFlowPathHomeomorph hc hX r (ContinuousMap.const unitInterval (γ.val r)) =
+      (periodicSolutionLoop γ).toLoop.toContinuousMap :=
+  ContinuousMap.ext fun t ↦ by
+    rw [timeDependentFlowPathHomeomorph_apply, ContinuousMap.const_apply, Path.coe_toContinuousMap,
+      ContinuousMap.toLoop_apply, mul_one, periodicSolutionLoop_coe]
+    exact timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX
+      (mem_periodicSolutions.1 γ.property).1 r t
+
+end Path
 
 end TauCeti

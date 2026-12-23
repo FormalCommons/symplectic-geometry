@@ -17,7 +17,7 @@ Let `σ` be a symplectic form on a finite-dimensional boundaryless manifold `M`,
 structures tamed by `σ`, continuous in the time and the point in every chart. Let `u : ℝ × ℝ → M`
 be a `C²` map, `1`-periodic in `t`, that solves Floer's equation
 `∂ₛ u + J_t(u) (∂ₜ u - X_{H t}(u)) = 0` for `s ≥ s₀`, and whose loops `u (s, ·)` converge uniformly
-as `s → ∞` to the loop of a contractible `1`-periodic orbit `x` of `X_H`. Then the Floer energy
+as `s → ∞` to the loop of a `1`-periodic orbit `x` of `X_H`. Then the Floer energy
 density of `u` is integrable on the half-strip `[s₀, ∞) × [0, 1]`
 (`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc`).
 
@@ -66,7 +66,7 @@ vector fields are jointly `C²` with a complete suspension. Let `J_t`, `t ∈ [0
 complex structures tamed by `σ` and continuous on `[0, 1] ×` the chart target in the chart at
 every point. Let `u : ℝ × ℝ → M` be `C²` with `u (s, t + 1) = u (s, t)`, solving Floer's equation
 `∂ₛ u + J_t(u) (∂ₜ u - X_{H t}(u)) = 0` at `(s, t)` for `s ≥ s₀` and `t ∈ [0, 1]`, and let its
-loops converge as `s → ∞`, uniformly, to the loop of a contractible `1`-periodic orbit `x` of
+loops converge as `s → ∞`, uniformly, to the loop of a `1`-periodic orbit `x` of
 `X_H`. Then the Floer energy density of `u` for the perturbation `H_t dt` is integrable on
 `[s₀, ∞) × [0, 1]`. -/
 theorem integrableOn_floerEnergyDensity_Ici_prod_Icc (hσ : σ.IsSymplectic) (hP : Periodic H 1)
@@ -84,8 +84,9 @@ theorem integrableOn_floerEnergyDensity_Ici_prod_Icc (hσ : σ.IsSymplectic) (hP
     (huJ : ∀ s ∈ Ici s₀, ∀ t ∈ Icc (0 : ℝ) 1,
       IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J t (u (s, t)))
         (σ.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
-    (x : contractiblePeriodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
-    (hlim : Tendsto (cylinderLoops u hu.continuous) atTop (𝓝 (orbitLoop x).toContinuousMap)) :
+    (x : periodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
+    (hlim : Tendsto (cylinderLoops u hu.continuous) atTop
+      (𝓝 (periodicSolutionLoop x).toLoop.toContinuousMap)) :
     IntegrableOn (σ.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u) (Ici s₀ ×ˢ Icc 0 1) := by
   have hX₁ := hX.of_le (m := 1) one_le_two
   set v := untwist σ H u
@@ -97,7 +98,7 @@ theorem integrableOn_floerEnergyDensity_Ici_prod_Icc (hσ : σ.IsSymplectic) (hP
     (timeDependentFlowDiffeomorph hc one_le_two hX 1 0).contMDiff.congr
       fun y ↦ (timeDependentFlowDiffeomorph_apply hc one_le_two hX 1 0 y).symm
   have hψp : ψ p = p := timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions hX₁
-    (contractiblePeriodicSolutions_subset x.property)
+    x.property
   have hψσ : ∀ᶠ y in 𝓝 p, mpullback I I ψ σ.val y = σ.val y :=
     Eventually.of_forall fun y ↦ by
       rw [hσ.mpullback_timeDependentFlowOf_hamiltonianVectorField hH hc hX₁ 1 0]
@@ -119,7 +120,7 @@ vector fields are jointly `C²` with a complete suspension. Let `J_t`, `t ∈ [0
 complex structures tamed by `σ` and continuous on `[0, 1] ×` the chart target in the chart at
 every point. Let `u : ℝ × ℝ → M` be `C²` with `u (s, t + 1) = u (s, t)`, solving Floer's equation
 `∂ₛ u + J_t(u) (∂ₜ u - X_{H t}(u)) = 0` at `(s, t)` for `s ≤ s₀` and `t ∈ [0, 1]`, and let its
-loops converge as `s → -∞`, uniformly, to the loop of a contractible `1`-periodic orbit `x` of
+loops converge as `s → -∞`, uniformly, to the loop of a `1`-periodic orbit `x` of
 `X_H`. Then the Floer energy density of `u` for the perturbation `H_t dt` is integrable on
 `(-∞, s₀] × [0, 1]`. -/
 theorem integrableOn_floerEnergyDensity_Iic_prod_Icc (hσ : σ.IsSymplectic) (hP : Periodic H 1)
@@ -137,8 +138,9 @@ theorem integrableOn_floerEnergyDensity_Iic_prod_Icc (hσ : σ.IsSymplectic) (hP
     (huJ : ∀ s ∈ Iic s₀, ∀ t ∈ Icc (0 : ℝ) 1,
       IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J t (u (s, t)))
         (σ.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
-    (x : contractiblePeriodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
-    (hlim : Tendsto (cylinderLoops u hu.continuous) atBot (𝓝 (orbitLoop x).toContinuousMap)) :
+    (x : periodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
+    (hlim : Tendsto (cylinderLoops u hu.continuous) atBot
+      (𝓝 (periodicSolutionLoop x).toLoop.toContinuousMap)) :
     IntegrableOn (σ.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u) (Iic s₀ ×ˢ Icc 0 1) := by
   have hX₁ := hX.of_le (m := 1) one_le_two
   set v := untwist σ H u
@@ -152,7 +154,7 @@ theorem integrableOn_floerEnergyDensity_Iic_prod_Icc (hσ : σ.IsSymplectic) (hP
       fun y ↦ (timeDependentFlowDiffeomorph_apply hc one_le_two hX 0 1 y).symm
   have hψp : φ 0 1 p = p :=
     (congrArg (φ 0 1) (timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions hX₁
-      (contractiblePeriodicSolutions_subset x.property))).symm.trans
+      x.property)).symm.trans
       (timeDependentFlowOf_symm hc hX₁ 1 0 p)
   have hψσ : ∀ᶠ y in 𝓝 p, mpullback I I (φ 0 1) σ.val y = σ.val y :=
     Eventually.of_forall fun y ↦ by

@@ -67,7 +67,7 @@ theorem tendstoLoopC1_cylinderMap_atTop [CompactSpace M] [T2Space M] [I.Boundary
     (σ.contMDiff_uncurry_vertexH _).neg
     ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2.1
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
     (x.tendsto_cylinderMap_atTop_nhds i)
 
 /-- **`C¹` convergence at the negative end of a cylinder of a trajectory.** On a closed manifold
@@ -82,7 +82,7 @@ theorem tendstoLoopC1_cylinderMap_atBot [CompactSpace M] [T2Space M] [I.Boundary
     (σ.contMDiff_uncurry_vertexH _).neg
     ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2.1
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i)
 
 end Trajectory
