@@ -356,31 +356,31 @@ def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
 /-- **The action of `γ` on automorphism groups**: the functor `smulFunctor γ` is full and
 faithful, so it maps the automorphism group of `x` isomorphically onto that of `γ • x`. -/
 def autSmulMulEquiv (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : Aut x ≃* Aut (γ • x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Aut x ≃* Aut (γ • x) :=
   (fullyFaithfulSmulFunctor γ).autMulEquivOfFullyFaithful x
 
 @[simp]
 theorem autSmulMulEquiv_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (f : Aut x) :
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (f : Aut x) :
     autSmulMulEquiv γ x f = (smulFunctor γ).mapAut x f :=
   (rfl)
 
 @[simp]
 theorem autSmulMulEquiv_symm_apply_hom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (g : Aut (γ • x)) :
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (g : Aut (γ • x)) :
     ((autSmulMulEquiv γ x).symm g).asIso.hom = homOfSmulHom γ g.asIso.hom :=
   (rfl)
 
 /-- **The action keeps the finiteness of the automorphism group**: `γ • x` has a finite
 automorphism group exactly when `x` has. -/
 theorem finite_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
   (autSmulMulEquiv γ x).toEquiv.finite_iff.symm
 
 /-- **The action keeps the triviality of the automorphism group**: `γ • x` has a trivial
 automorphism group exactly when `x` has. -/
 theorem subsingleton_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
   (autSmulMulEquiv γ x).toEquiv.subsingleton_congr.symm
 
 /-- **The action keeps stability**: `γ • x` is stable exactly when `x` is, since `smulFunctor γ`
