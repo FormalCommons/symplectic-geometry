@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Add
+import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Geometry.Symplectic.JHolomorphic.Line
 
 /-!
@@ -39,8 +40,11 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
 * `loopC1Dist_add_one`: for a cylinder and a loop of period one in `t`, the distance has period
   one in `t`, and `tendstoUniformlyOn_loopC1Dist_Icc_add_one` carries its uniform convergence
   to `0` from `[a, b]` over to `[a + 1, b + 1]`.
+* `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
-  points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it.
+  points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it, and
+  `TendstoLoopC1.comp_neg_fst` turns convergence as `s → +∞` into that of the reflected cylinder
+  as `s → -∞`.
 * `tendsto_of_tendstoUniformlyOn_loopC1Dist`, `TendstoLoopC1.tendsto`: this convergence, in one
   chart or in the charts at all the points of `x`, makes `u (s, t)` tend to `x t₀` as `t → t₀`.
 
@@ -174,6 +178,13 @@ theorem tendstoUniformlyOn_loopC1Dist_Icc_add_one (hu : ∀ s t, u (s, t + 1) = 
   have := h.comp (· - 1)
   rwa [hF, Pi.zero_comp, Set.preimage_sub_const_Icc] at this
 
+/-- Reflecting the cylinder in `s` reflects the `C¹` distance: the distance between the cylinder
+`(s, t) ↦ u (-s, t)` and `x` at `(s, t)` is that between `u` and `x` at `(-s, t)`. -/
+theorem loopC1Dist_comp_neg_fst (s t : ℝ) :
+    loopC1Dist φ (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x s t = loopC1Dist φ u x (-s) t := by
+  rw [loopC1Dist_def, loopC1Dist_def]
+  exact congrArg _ (TauCeti.norm_fderiv_comp_neg_fst_sub_snd_smulRight (u := φ ∘ u) (z := (s, t)) _)
+
 /-! ### Convergence in `C¹` in the charts at the points of the limit loop -/
 
 section TendstoLoopC1
@@ -199,6 +210,20 @@ theorem tendstoLoopC1_iff {I : ModelWithCorners ℝ E H} {l : Filter ℝ} :
       TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
         (Set.Icc (t₀ - ρ) (t₀ + ρ)) :=
   Iff.rfl
+
+/-- **Convergence in `C¹` of the reflected cylinder.** If the loops of `u` converge to `x` in `C¹`
+in local charts along `l`, then those of the cylinder `(s, t) ↦ u (-s, t)` converge to `x` along
+every filter `l'` that `s ↦ -s` sends to `l`; so convergence as `s → +∞` becomes convergence as
+`s → -∞`. -/
+theorem TendstoLoopC1.comp_neg_fst {I : ModelWithCorners ℝ E H} {l l' : Filter ℝ}
+    (h : TendstoLoopC1 I u x l) (hl : Tendsto Neg.neg l' l) :
+    TendstoLoopC1 I (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x l' := by
+  intro t₀
+  obtain ⟨ρ, hρ, hsrc, hc⟩ := h t₀
+  refine ⟨ρ, hρ, hl.eventually hsrc, fun U hU ↦ ?_⟩
+  filter_upwards [hl.eventually (hc U hU)] with s hs t ht
+  rw [loopC1Dist_comp_neg_fst]
+  exact hs t ht
 
 open scoped Topology in
 /-- **`C¹` convergence of loops in a chart gives convergence of their points.** Suppose that, as
