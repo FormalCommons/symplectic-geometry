@@ -381,9 +381,8 @@ variable {D} in
 /-- **Moving the last exit of a chain of a parametrization back along its orbit, with earlier
 boxes that may be broken.** Under the hypotheses of
 `BoxChainData.HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos` on `Φ`, `P`, `h`
-and `m`, but with no condition on how the disc `Γ k` depends on its box parameter, let the first
-point and the first `k` pieces of a value of `P` be determined by the entrance point of its last
-piece (`BoxChainData.IsDeterminedByLastEntrance`).
+and `m`, let the first point and the first `k` pieces of a value of `P` be determined by the
+entrance point of its last piece (`BoxChainData.IsDeterminedByLastEntrance`).
 
 Let `τ ∈ [0, a] ^ (k + 1)` with `0 < τ k`, `y ∈ S`, `‖v‖ ≤ r k`, and let `t ≤ 0` be a time with
 `τ k * Real.exp (-t) ≤ a` and `τ k * Real.exp (-t) ≤ Real.exp (-T₀)`. Then there is `‖v''‖ ≤ r k`
@@ -471,8 +470,8 @@ read the flow in box `j` (`BoxChainData.ReadsFlow`), let `P` be a parametrizatio
 through the first `k + 1` boxes (`BoxChainData.IsParamChart`) with exit graphs `h` along it over
 the member map `m` (`BoxChainData.HasChainExitGraphs`), where `Φ k` is a semiflow on the box of
 radius `r k`, `ρ₀ k ≤ r k` and the discs `γ p`, `p ∈ A`, map the ball of radius `ρ₀ k` into that
-of radius `r k`. Suppose that `a ≤ 1`, that `m (τ, y)` does not change when the last box
-parameter `τ k` does, and that the disc `Γ k` does not depend on its box parameter.
+of radius `r k`. Suppose that `a ≤ 1` and that `m (τ, y)` does not change when the last box
+parameter `τ k` does.
 
 Let `τ ∈ (0, a] ^ (k + 1)`, `y ∈ S`, `‖v‖ ≤ r k`, and let `t ≤ 0` be a time with
 `τ k * Real.exp (-t) ≤ a` and `τ k * Real.exp (-t) ≤ Real.exp (-T₀)`. Then there is `‖v''‖ ≤ r k`
@@ -516,7 +515,7 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos (hΦ : D.R
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization forward along its orbit.** Under the
 hypotheses of `BoxChainData.HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos` on
-`Φ`, `P`, `h`, `m` and `Γ`, let `τ ∈ (0, a] ^ (k + 1)` with `τ k ≤ Real.exp (-T₀)`, `y ∈ S`,
+`Φ`, `P`, `h` and `m`, let `τ ∈ (0, a] ^ (k + 1)` with `τ k ≤ Real.exp (-T₀)`, `y ∈ S`,
 `‖v‖ ≤ r k`, and let `t ≥ 0` be a time such that the orbit of `(h (m (τ, y)) (τ k) v, v)` under
 `Φ k` stays in the box over `[0, t]`. Then there is `‖v''‖ ≤ r k` such that the image of that
 point under `Φ k t` is `(h (m (τ, y)) (τ k * Real.exp (-t)) v'', v'')`, so that `v''` is its
