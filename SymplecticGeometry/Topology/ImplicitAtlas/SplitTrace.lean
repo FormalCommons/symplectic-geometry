@@ -54,8 +54,8 @@ them need not repeat their construction:
   `regLocusSliceFootprintSplitTraceHomeomorph`: `C_IK` is homeomorphic to each of these two
   subsets of `W`, by maps `φ₁`, `φ₂` that keep each point of `X_K^reg`. Followed by the
   restrictions of `g₁` and `g₂`, they are the inverse of
-  `SymplecticGeometry.IsNormalCoordinate.sndSliceHomeomorph` and
-  `regLocusSlicePreimageHomeomorph`; followed by the inclusions of the two subsets, both are the
+  `SymplecticGeometry.IsNormalCoordinate.sndSliceHomeomorph` of `h`, and
+  `regLocusSlicePreimageHomeomorph` itself; followed by the inclusions of the two subsets, both are the
   inclusion `regLocusSliceToRegLocusSplitTrace` of `C_IK` into `W`. These are the equations that
   the lemma of `SymplecticGeometry.IsNormalCoordinate`
   `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'`
