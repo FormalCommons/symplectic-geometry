@@ -251,7 +251,7 @@ theorem uniqueCoordLocus_subset_compl_nodeLocus : uniqueCoordLocus t ⊆ (nodeLo
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
   obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
   obtain ⟨v, z, -, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
-  rw [TreeCurve.toModuli_addMark_mem_nodeLocus_iff hC, ← mem_preimage, preimage_nodeSet] at hwn
+  rw [TreeCurve.toModuli_addMark_mem_nodeLocus_iff hC, mk_mem_nodeSet_iff] at hwn
   exact hz hwn
 
 /-- **A point of the locus where the new mark has the coordinate of at most one mark is the only
@@ -304,8 +304,8 @@ theorem exists_mem_uniqueCoordLocus_of_notMem_nodeLocus (h : 3 ≤ Fintype.card 
   -- point.
   have hxn : x ∉ nodeSet C.data := (TreeCurve.toModuli_addMark_mem_nodeLocus_iff hC x).not.1 hw
   obtain ⟨⟨v, z⟩, rfl⟩ := Quotient.exists_rep x
-  have hz : (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data := by
-    rwa [← preimage_nodeSet]
+  have hz : (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data :=
+    mk_mem_nodeSet_iff.not.1 hxn
   -- Three labels whose marks project onto `v` at distinct points.
   obtain ⟨t, ht⟩ := TreeCurve.exists_embedding_injective_pointToward hC v
   exact ⟨t, (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC _).2 ⟨v, z, ht, hz, rfl⟩⟩
