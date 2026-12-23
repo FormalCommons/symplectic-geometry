@@ -42,7 +42,8 @@ step's output, whatever the parameter of box `k + 1`.
   `τ'' ∈ [0, a'] ^ (k + 1)` and `v''` in the ball of radius `ε'` about `z`, whether `b > 0` or
   `b = 0`; for `b = 0` the entrance point `q.1` is asked to lie on the stable axis of the box.
 * `BoxChainData.mem_boxPieces_of_read_eq`: a piece of a box along one disc is a piece along any
-  other disc of the box through its entrance point, when `Φ j 0` is the identity.
+  other disc of the box through its entrance point, when `Φ j 0` is the identity, the parameter
+  is at most `1` and, for a broken piece, the entrance point lies on the stable axis.
 
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
