@@ -329,13 +329,11 @@ private theorem continuousAt_plumbCrossRatios {st : (C.Flag × Bool ⊕ L → �
   have hst := h.self_of_nhds
   obtain ⟨h01, h02, h12⟩ := C.ofHomogeneous_mv_ne hst q
   set w := C.plumbComponent q
-  have hpt : ContinuousAt (fun st' k ↦ ofHomogeneous (C.mv st' w (q k))) st :=
-    continuousAt_pi.2 fun k ↦
-      ContinuousAt.comp (f := fun st' ↦ C.mv st' w (q k))
-        (continuousAt_ofHomogeneous (hst.2.1 w (q k)))
-        (C.continuous_markVector w (q k)).continuousAt
-  have hc := (continuousAt_crossRatio_of_pairwise_ne
-    (p := fun k ↦ ofHomogeneous (C.mv st w (q k))) h01 h02 h12).comp hpt
+  have hpt (k : Fin 4) : ContinuousAt (fun st' ↦ ofHomogeneous (C.mv st' w (q k))) st :=
+    ContinuousAt.comp (f := fun st' ↦ C.mv st' w (q k))
+      (continuousAt_ofHomogeneous (hst.2.1 w (q k)))
+      (C.continuous_markVector w (q k)).continuousAt
+  have hc := (hpt 0).crossRatio (hpt 1) (hpt 2) (hpt 3) h01 h02 h12
   refine hc.congr ?_
   filter_upwards [h] with st' h'
   exact (C.plumbCrossRatios_eq_crossRatio h' q).symm
