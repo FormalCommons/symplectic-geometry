@@ -129,9 +129,7 @@ theorem map_subdivisionChain_single_apply_of_not_subset {A M : SimplicialComplex
     rw [map_addSingletonsMap_vertexSchemeInclusion_apply_of_map_subtype_eq hML hmono _ hs,
       ← Finsupp.notMem_support_iff]
     intro ht
-    obtain ⟨σ, hσ, hsub⟩ :=
-      exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain hM ht
-    obtain rfl := Finset.mem_singleton.1 (Finsupp.support_single_subset hσ)
+    have hsub := convexHull_subset_of_mem_support_subdivisionChain_single hM ht
     exact hτρ (by rwa [hs] at hsub)
   · exact map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero hML _ hτM
 
