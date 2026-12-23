@@ -534,7 +534,7 @@ and action laws on both sides force this map on the groups.
   (`Geometry/Manifold/SmoothSingular/Torus.lean`). The action is defined on
   a smooth representative `u` of `x̄` with Tau Ceti's
   `rectangleIntegral` over the unit square, and is well defined by
-  `closedFormHomologyPeriod_homologyClass_chain_sub`: for smooth cylinders
+  `ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass`: for smooth cylinders
   `u`, `u'` between the same loops, the period on the class of
   `chain u - chain u'` is the difference of their rectangle integrals. The
   issue proves it either on smooth singular chains, whose simplices the
