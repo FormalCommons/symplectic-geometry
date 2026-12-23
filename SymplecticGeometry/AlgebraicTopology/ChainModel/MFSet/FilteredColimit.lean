@@ -71,14 +71,9 @@ variable {F} (c : Limits.Cocone F)
 have the same image under the legs of a cocone. -/
 theorem map_eq_map_of_ιColimitType_eq {j j' : J} {i : (F.obj j).ι} {i' : (F.obj j').ι}
     (h : (F ⋙ indexFunctor).ιColimitType j i = (F ⋙ indexFunctor).ιColimitType j' i') :
-    (c.ι.app j).map i = (c.ι.app j').map i' := by
-  let c' : (F ⋙ indexFunctor).CoconeTypes :=
-    { pt := c.pt.ι
-      ι j := (c.ι.app j).map
-      ι_naturality f := funext fun i => Hom.congr_map (c.w f) i }
-  have e := congrArg ((F ⋙ indexFunctor).descColimitType c') h
-  rwa [Functor.descColimitType_ιColimitType_apply,
-    Functor.descColimitType_ιColimitType_apply] at e
+    (c.ι.app j).map i = (c.ι.app j').map i' :=
+  congrArg ((F ⋙ indexFunctor).descColimitType
+    ((F ⋙ indexFunctor).coconeTypesEquiv.symm (indexFunctor.mapCocone c))) h
 
 /-- The isomorphism of cells along a morphism `f : j ⟶ k` of the index category, followed by the
 isomorphism of cells of the leg of a cocone at `k`, is the isomorphism of cells of the leg at `j`,
@@ -212,6 +207,13 @@ def filteredColimit.isColimit : Limits.IsColimit (filteredColimitCocone F) where
   desc c := desc F c
   fac c j := filteredColimitι_desc F c j
   uniq c _ hm := hom_ext fun j => (hm j).trans (filteredColimitι_desc F c j).symm
+
+/-- The morphism that the colimit cocone `filteredColimit.isColimit F` gives to the point of a
+cocone `c` is `filteredColimit.desc F c`. -/
+@[simp]
+theorem filteredColimit.isColimit_desc (c : Limits.Cocone F) :
+    (filteredColimit.isColimit F).desc c = filteredColimit.desc F c :=
+  (rfl)
 
 /-- The category of MF-sets has colimits of shape `J` for every filtered category `J : Type u`. -/
 instance hasColimitsOfShape_of_isFiltered : Limits.HasColimitsOfShape J MFSet.{u} where
