@@ -23,7 +23,6 @@ import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Topology.Maps.Proper
-import SymplecticGeometry.Topology.Perfect
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 
 /-!
@@ -370,10 +369,10 @@ theorem exists_marking_point_inl_eq_and_isStableDomainCurve {R : Type}
       (∀ a, m.point (.inl a) = C.marking.point (.inl a)) ∧
         IsStableDomainCurve g { C with marking := m } := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h
-  -- The components are infinite: they are nonempty, Hausdorff and have no isolated point.
+  -- The components are infinite: they are nonempty and have no isolated point.
   have (i : C.ι) : Infinite (C.X i) :=
     have : PerfectSpace (C.X i) := ChartedSpace.perfectSpace (H := ℂ)
-    PerfectSpace.infinite
+    Set.infinite_univ_iff.mp (infinite_of_mem_nhds (Classical.arbitrary _) Filter.univ_mem)
   obtain ⟨r, m, hm, hsp⟩ :=
     (C.marking.reindex .inl).exists_reindex_inl_eq_le_encard_specialPoints 3
   refine ⟨r, m, fun a ↦ ?_, isStableDomainCurve_iff.2 ⟨h.replace_marking m, fun i ↦ ?_⟩⟩
