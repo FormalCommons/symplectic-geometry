@@ -138,9 +138,7 @@ theorem toLoop_loop_eq_orbitLoop
     {c : Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)} (hc : sigmaSolution σ c = x.orbit j)
     (t : unitInterval) : (x.loop j).toLoop t = orbitLoop c.2.1 t := by
   obtain ⟨v, c⟩ := c
-  have hsol : c.solution = ⟨c.1.val, contractiblePeriodicSolutions_subset c.1.property⟩ :=
-    Subtype.ext (DiscCappedOrbit.coe_solution c)
-  rw [loop_def, ← hc, sigmaSolution_mk, hsol]
+  rw [loop_def, ← hc, sigmaSolution_mk, DiscCappedOrbit.solution_def]
   exact toLoop_periodicSolutionLoop_apply_eq_orbitLoop c.1 t
 
 variable (x : PreTrajectory σ p.solution q.solution β)

@@ -582,6 +582,12 @@ def solution (p : DiscCappedOrbit ω H) :
 theorem coe_solution (p : DiscCappedOrbit ω H) : (p.solution : ℝ → M) = p.1 :=
   (rfl)
 
+/-- The solution of a capped orbit is its orbit, as an element of the set of all `1`-periodic
+solutions. -/
+theorem solution_def (p : DiscCappedOrbit ω H) :
+    p.solution = ⟨p.1.val, contractiblePeriodicSolutions_subset p.1.property⟩ :=
+  (rfl)
+
 /-- Translating a capped orbit by a spherical class does not change its solution. -/
 @[simp]
 theorem solution_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
