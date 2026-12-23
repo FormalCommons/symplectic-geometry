@@ -26,13 +26,16 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
   circle maps, by `Path.Homotopic.toCircle` composed with `AddCircle.homeomorphCircle`. Hence
   circle maps whose loops, read at a common point, are homotopic are themselves homotopic
   (`ContinuousMap.homotopic_of_homotopic_toLoop`).
-* `AddCircle.isQuotientMap_ofUnitInterval_prodMap`: for every space `Y`, the map
+* `AddCircle.isQuotientMap_prodMap_ofUnitInterval_id`: for every space `Y`, the map
   `ofUnitInterval p × id` from `I × Y` onto `AddCircle p × Y` is a quotient map, as a proper
   surjection. Tau Ceti's `TauCeti.isQuotientMap_prodMap_id_circleLoop` proves the same for the
   parametrization `circleLoop` of the circle in `ℝ²`, and its proof is adapted here. Through it a
   homotopy from a map `f₀ : C(Y, X)` to itself closes up to a single map out of `AddCircle p × Y`
   (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), as Tau Ceti's
-  `GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops.
+  `GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops. The rest of that proof, the
+  descent of the homotopy along `ofUnitInterval p × id`, adapts the descent along
+  `AddCircle.ofUnitInterval` in the proof of Tau Ceti's
+  `ContinuousMap.nullhomotopic_iff_homotopic_refl`.
 
 ## Main definitions
 
@@ -45,7 +48,7 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
 * `ContinuousMap.toAddCircle_toLoop`: a map `f : C(AddCircle p, X)` is recovered from its loop.
 * `Path.Homotopic.toAddCircle`, `ContinuousMap.homotopic_of_homotopic_toLoop`: a homotopy of
   loops relative to their ends gives a free homotopy of circle maps.
-* `AddCircle.isQuotientMap_ofUnitInterval_prodMap`: `ofUnitInterval p × id` is a quotient map.
+* `AddCircle.isQuotientMap_prodMap_ofUnitInterval_id`: `ofUnitInterval p × id` is a quotient map.
 * `ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`: a homotopy from a map to itself is
   traced by a map out of `AddCircle p × Y`.
 -/
@@ -67,7 +70,7 @@ variable (p Y) in
 for every space `Y`: it is onto, and proper as a product of proper maps. So a map out of `I × Y`
 that takes the same value at `(0, y)` and `(1, y)`, for every `y`, descends to
 `AddCircle p × Y`. -/
-theorem isQuotientMap_ofUnitInterval_prodMap :
+theorem isQuotientMap_prodMap_ofUnitInterval_id :
     Topology.IsQuotientMap ((ofUnitInterval p).prodMap (ContinuousMap.id Y)) :=
   ((ofUnitInterval p).continuous.isProperMap.prodMap isProperMap_id).isClosedMap.isQuotientMap
     (by fun_prop) (surjective_ofUnitInterval.prodMap Function.surjective_id)
@@ -191,7 +194,7 @@ from `f₀ : C(Y, X)` to itself, there is a map `f : AddCircle p × Y → X` wit
 theorem exists_apply_ofUnitInterval_eq [Fact (0 < p)] {f₀ : C(Y, X)} (w : Homotopy f₀ f₀) :
     ∃ f : C(AddCircle p × Y, X),
       ∀ (s : I) (t : Y), f (AddCircle.ofUnitInterval p s, t) = w (s, t) := by
-  have hQ := AddCircle.isQuotientMap_ofUnitInterval_prodMap p Y
+  have hQ := AddCircle.isQuotientMap_prodMap_ofUnitInterval_id p Y
   have hF : Function.FactorsThrough w.toContinuousMap
       ((AddCircle.ofUnitInterval p).prodMap (ContinuousMap.id Y)) := by
     rintro ⟨s, t⟩ ⟨s', t'⟩ h
