@@ -32,6 +32,12 @@ integral. On the Riemann sphere `OnePoint ℂ`, the Fubini–Study form has inte
 standard sphere (`OnePoint.sphereIntegral_fubiniStudyForm_riemannSphereSquare`), which forces
 `k = -1`.
 
+The sign depends on how `[I²]` is oriented. Both triangles of the square class are positively
+oriented in the coordinate order `(z₀, z₁)` of the square, while `GenLoop.hurewicz` uses Tau
+Ceti's generator `singularHomologyCubeBoundaryPairIso`, which orients the square with its two
+coordinates exchanged; this exchange is the sign (see
+`TauCeti.closedFormHomologyPeriod_hurewiczIntHom`).
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 4.2, for the Hurewicz map.
@@ -47,7 +53,9 @@ namespace GenLoop
 /-- **The square class is minus the Hurewicz class.** For a generalized loop `p : I² → X` at `x`,
 the class in `H₂(X; ℤ)` of the triangulated cycle of `p`, made of the affine triangles of the
 unit square with vertices `(0, 0), (1, 0), (1, 1)` and `(0, 0), (1, 1), (0, 1)`, is minus the
-Hurewicz class `p_*[I²]` of `[p] ∈ π₂(X, x)`. -/
+Hurewicz class `p_*[I²]` of `[p] ∈ π₂(X, x)`. Here `[I²]` is the generator that
+`GenLoop.hurewicz` uses, which orients the square with its two coordinates exchanged, the opposite
+of the orientation of the two triangles (see `TauCeti.closedFormHomologyPeriod_hurewiczIntHom`). -/
 theorem squareClass_eq_neg_hurewicz {X : Type} [TopologicalSpace X] {x : X}
     (p : Ω^ (Fin 2) X x) :
     squareClass p = -(hurewicz (ModuleCat.of ℤ ℤ) p).hom 1 := by
@@ -56,8 +64,7 @@ theorem squareClass_eq_neg_hurewicz {X : Type} [TopologicalSpace X] {x : X}
   -- The Fubini–Study form of the Riemann sphere, as a closed form, and a smooth sphere `v` in the
   -- class of the standard sphere, over which it has integral `1`.
   let φ : closedForms 𝓘(ℝ, ℂ) (OnePoint ℂ) 2 :=
-    ⟨OnePoint.fubiniStudyForm, (mem_closedForms _ _).2
-      ((SmoothForm.isClosed_def _).1 OnePoint.isSymplectic_fubiniStudyForm.isClosed)⟩
+    ⟨_, OnePoint.isSymplectic_fubiniStudyForm.isClosed.mem_closedForms⟩
   have hφ := SmoothForm.isSmoothForm_of_leInfty φ.val 1
   have hdφ := (mem_closedForms _ _).mp φ.property
   obtain ⟨v, hv, ha⟩ := exists_isSmoothSphere (I := 𝓘(ℝ, ℂ))
@@ -84,8 +91,8 @@ theorem squareClass_eq_neg_hurewicz {X : Type} [TopologicalSpace X] {x : X}
     -- The two sides differ only in the spelling of `H₂`, as the homology of `singularChains ℤ` in
     -- degree `2` or as the singular homology functor in degree `1 + 1`, so `rw` does not apply.
     exact map_zsmul (closedFormHomologyPeriod φ) k _
-  rw [hsq, hhur, zsmul_eq_mul, mul_neg_one, eq_neg_iff_add_eq_zero] at h
-  exact_mod_cast (eq_neg_of_add_eq_zero_right h)
+  rw [hsq, hhur, zsmul_eq_mul] at h
+  exact_mod_cast (by linarith : (k : ℝ) = -1)
 
 end GenLoop
 
