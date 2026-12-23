@@ -1139,7 +1139,7 @@ section at a zero needs no connection, so this operator is intrinsic.
 How it relates to Tau Ceti's `floerLinearization` (that operator plus
 terms of order zero, from `floerLinearization_sub_floerLinearization`,
 the derivative of the perturbation in `u` and the direction of `ℓ`) is
-left to the design of `Regular/Sobolev/` (issue 9 below).
+in *The comparison with weighted Sobolev spaces*, below.
 
 - **Variations.** `Floer.ThickenedTrajectory.Variation x`
   (`Regular/Variation.lean`), a structure for a smooth family through `x`
@@ -1347,6 +1347,247 @@ Issues of the regular locus, in build order:
 9. A design issue for `Regular/Sobolev/`, the comparison with Pardon's
    weighted Sobolev spaces, after a survey of the Tau Ceti files above.
    Waits for 5.
+
+#### The comparison with weighted Sobolev spaces (`Thickening/Regular/Sobolev/`)
+
+This subsection is the design that issue 9 above asked for. It plans
+`Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`: a class
+is in `regLocus` exactly when its automorphism group is trivial and, for
+some family of unfoldings `w`, a continuous linear map `x.sobolevL …`
+between weighted Sobolev spaces is onto. The form is that of
+`StableMap.mk_mem_regLocus_iff_surjective_sobolevL`: a realization of the
+linearization as an elliptic part plus a part of finite rank, its
+Fredholm property, and regularity in both directions.
+
+**What Tau Ceti has, and what it lacks.** At `9417c6f` the Sobolev
+theory of the Floer operator on the cylinder is for maps into a
+finite-dimensional space. `TauCeti.CylinderSobolev.W1p V p` and
+`TauCeti.jetOperator p stripMeasure a`, for a coefficient field `a` on
+jets, give the operators of order one, for $1\le p<\infty$; the weight
+$e^{\kappa(s)}$ enters by conjugation, as the shift of `a` by
+$-\kappa'(s)$ on values (`TauCeti.SymplecticForm.floerWeightedSobolevOperator`,
+with `p = 2`). For a coefficient field whose principal part is that of
+two invertible models, and which tends to them at the ends, the cylinder
+parametrix gives the Fredholm property
+(`TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible`,
+`Analysis/Sobolev/Cylinder/Parametrix.lean`). The models
+$\partial_s+i(\partial_t-T_t)$ are invertible on `W1p` for $2\le p<\infty$
+when $T$ is an infinitesimally symplectic loop whose return map has no
+eigenvalue one
+(`TauCeti.SymplecticForm.exists_loop_isInvertible_jetOperator_stationaryJetCoeff`,
+`Floer/Sobolev/UnitaryFrame.lean`), and
+`TauCeti.SymplecticForm.isFredholm_floerWeightedSobolevOperator_of_cylindrical_of_compatible`
+(`Floer/Sobolev/FrameFredholm.lean`) applies this, in unitary frames
+(`TauCeti.SymplecticForm.exists_unitaryFrame`), to the weighted operator,
+the weight shifting the loops at the ends by $\mp\delta J$. Weak solutions
+of a first-order equation with principal part $\partial_s+i\partial_t$
+and smooth lower-order terms are smooth
+(`TauCeti.CylinderSobolev.contDiff_add_continuousValue_of_ae_eq_zero`),
+and elements of `W1p` for $p>2$ have bounded continuous representatives
+(`TauCeti.CylinderSobolev.continuousValue`). For maps into `M` Tau Ceti
+has only the pieces: the reading of the covariant linearization in a
+frame along the map as $\partial_s+J'\partial_t+S$
+(`TauCeti.SmoothTwoForm.floerLinearization_apply_apply`,
+`Floer/CovariantLinearization.lean`), its reading in a chart
+(`CovariantLinearization/Chart.lean`) and in a unitary frame along an
+orbit (`CovariantLinearization/UnitaryFrame.lean`), and exponential
+convergence of a Floer half-cylinder at a nondegenerate orbit in a chart
+(`ExponentialDecay/Manifold.lean`). There is no Sobolev space of
+sections along a map of a cylinder into `M`, and no exponential decay of
+solutions of the linear equation.
+
+**Choices.**
+
+- **Cylinders are read in frames.** Along the cylinder `i` of `x` the
+  sections are read in a unitary frame `Φ` along
+  `z ↦ x.u (x.domain.cylinderPoint i z)` for the structure of the flow
+  line `x.flowLine i`, so that a section is `Φ ζ` with `ζ` valued in a
+  complex inner product space `F`, `Module.finrank ℝ E = 2 * Module.finrank ℂ F`.
+  In such a frame the principal part is $\partial_s+i\partial_t$, the
+  principal part of Tau Ceti's models, so the parametrix applies with no
+  deformation of the structure, as in `FrameFredholm.lean`. The frame is
+  an argument of the theorem, as the bundle atlases of the spheres are
+  for stable maps, and its existence is a lemma of its own.
+- **Exponent and order.** The spaces are of order one, as Tau Ceti's
+  cylinder spaces are, with an exponent $2<p<\infty$: then the sections
+  are continuous, so the domain can ask them to agree at the nodes
+  between spheres and at the points of attachment of spheres to
+  cylinders, which order one and $p=2$ would not allow. The spheres take
+  the spaces of the stable-map case for `k = 0`:
+  `TauCeti.SobolevSection (𝒜 a) volume p 1` and
+  `TauCeti.zeroOneSobolevSections (𝒜 a) volume p 0`, for finite bundle
+  atlases `𝒜 a` of the complex bundles
+  `(J_a).pullbackComplexStructure (x.u on a)`, `J_a` the structure of the
+  flow line at the point of attachment of `a`.
+- **The weight.** A smooth `κ : ℝ → ℝ` with `deriv κ s = -δ` for
+  `s ≤ -R` and `deriv κ s = δ` for `s ≥ R`, so $e^{\kappa}$ is
+  comparable to $e^{\delta|s|}$; a section `Φ η` is in the weighted space
+  when $\zeta=e^{\kappa}\eta$ is in `W1p F p`, and on `ζ` the operator is
+  the frame coefficient field shifted by `-deriv κ s` on values. Following
+  the approving review of #23419, `δ` is taken below the spectral gaps
+  of the asymptotic operators at the orbits of the ends, and below the
+  decay rates of the terms of finite rank, those of the pulled-back
+  perturbations and of the simplex flow (`IsAdmissibleWeight`, below).
+- **The parameters.** The directions of the flow lines are the vectors
+  `ċ i : Fin n → ℝ` that keep the coordinates of `x.flowLine i 0` equal
+  to `0` and to `1` (the face of `Variation.c`), and the directions of
+  the vectors are `ė : ∀ α : A, α.val.2.E`; both are finite-dimensional.
+  The domain is the closed subspace, of finite codimension, of
+  $\prod_i$ `W1p F p` $\times\prod_a$ `SobolevSection (𝒜 a) volume p 1`
+  $\times$ (directions `ċ`) $\times$ (directions `ė`) of the elements whose
+  sections agree at the nodes, the value on a cylinder at the point of
+  attachment `z₀` being `Φ z₀ (exp (-κ z₀.1) • continuousValue ζ z₀)`.
+- **The comparison with Tau Ceti's linearization** is one lemma on the
+  cylinders, as the same review asks, and one on the spheres: the
+  thickened linearization is the covariant one plus a term of order zero
+  plus a term of finite rank, which carries the derivative in the
+  direction of the flow line, which is not a derivative in `u`.
+
+**Files**, all in `Thickening/Regular/Sobolev/`:
+
+- `Comparison.lean`. For a torsion-free connection `cov` on `M`:
+  - `x.cylinderZeroOrder w cov i z : E →L[ℝ] E`: the sum of
+    `cov.difference` applied to the Floer operator of `x.u` on the cylinder,
+    which is minus the sum of the regular terms
+    (`floerOperator_add_regCylinderTerm`), and of the covariant derivative
+    in the target point of those terms, the structure applied to the
+    second one included;
+  - `x.cylinderFiniteTerm w i z`, a linear map from the vectors at the
+    extra marks, the directions `ċ` and the directions `ė` to `E`: the
+    derivative of `x.cylinderOperator w` at fixed `x.u` along
+    `(c, e)`, which is a plain derivative since the base point does not
+    move, through the structure and the Hamiltonian of the flow line
+    (`σ.J`, `σ.flowLineHamiltonian`), the factor `J` and the simplex
+    coordinate read at the marks, plus the derivative through the values
+    of the map at the extra marks;
+  - `x.cylinderLinearization_eq_floerLinearization_add`: along every
+    variation `v`, `x.cylinderLinearization w v i z` is Tau Ceti's
+    `ω.floerLinearization cov` for the structure and the Hamiltonian of
+    `x.flowLine i`, applied to `v.cylinderVariation i` at `z`, plus
+    `x.cylinderZeroOrder w cov i z (v.cylinderVariation i z)` plus
+    `x.cylinderFiniteTerm w i z` of the variation at the extra marks,
+    `deriv v.c 0 i` and `deriv v.e 0`. It is built on
+    `TauCeti.SmoothTwoForm.floerLinearization_sub_floerLinearization`,
+    since the Floer operator of `x.u` does not vanish, and its
+    estimate in a chart is
+    `TauCeti.SymplecticForm.norm_floerLinearization_sub_floerLinearization_le`;
+  - `x.exists_norm_cylinderFiniteTerm_le_exp`: there are `C` and
+    `λ > 0` with `‖x.cylinderFiniteTerm w i z‖ ≤ C * exp (-λ * |z.1|)`;
+    the part from the flow line vanishes for `|s|` large, since the
+    structure and the Hamiltonian are constant there along the families
+    of `Simplex/FlowLineVariation.lean`.
+- `SphereComparison.lean`: `x.sphereLinearization_eq_add`, on each
+  sphere the derivative at the fixed structure `J_a` is a smooth real
+  Cauchy–Riemann operator on `(J_a).pullbackComplexStructure (x.u on a)`
+  (`TauCeti.IsRealCauchyRiemannOperator`), as in
+  `ThickenedMap.linearizationSplitting`, whose steps at a fixed
+  structure are used as they stand, plus a term of finite rank: the
+  derivative through `J_a` in the direction `ċ` of the flow line at the
+  point of attachment, the directions `ė` and the extra marks. Its values
+  are smooth `(0,1)`-forms, as `LinearizationSplitting.isZeroOneForm`
+  asks.
+- `Frame.lean`: `Floer.ThickenedTrajectory.CylinderFrame x i F`, a
+  structure with `toFun : ℝ × ℝ → F →L[ℝ] E`, invertible values, smooth
+  as a map into the tangent bundle on each vector, of period one in `t`,
+  carrying `Complex.I` to the structure of `x.flowLine i` at `x.u` and
+  `Im ⟪·, ·⟫` to `ω`, and asymptotic at `±∞` to loops of unitary frames
+  along the orbits of the ends, uniformly in `t` with the first
+  derivatives (read through Tau Ceti's `sectionCoord`). API:
+  `frameCoeff Φ`, the coefficient field on jets of
+  $\Phi^{-1}(D+Z)\Phi$, with `D` the covariant linearization and `Z` the
+  term of order zero of `Comparison.lean`, from
+  `floerLinearization_apply_apply`; it does not depend on `cov`
+  (`floerLinearization_sub_floerLinearization` and the definition of
+  `cylinderZeroOrder`); its principal part is $\partial_s+i\partial_t$,
+  it has period one in `t`, and it tends at `±∞` to the stationary fields
+  $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoop ±`,
+  infinitesimally symplectic, whose return maps are conjugate to the
+  derivatives of the return maps of the orbits, as in
+  `CovariantLinearization/UnitaryFrame.lean`.
+- `FrameExists.lean`: `x.exists_cylinderFrame`. A frame along the loop
+  `t ↦ x.u (x.domain.cylinderPoint i (0, t))`, which closes up because
+  the bundle is oriented by `ω` and the oriented frames of a fibre form
+  a connected set; carried along the lines of fixed `t` by parallel
+  transport for a torsion-free connection, the linear equation
+  `alongCurve` equal to zero, solved in charts, since Tau Ceti has no
+  parallel transport on manifolds; then made unitary for `ω` and the
+  structure of the flow line at each point by a smooth Gram–Schmidt
+  process. The frames converge at the ends because `∂ₛu` decays
+  exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
+  chart around each orbit).
+- `Decay.lean`: linear exponential decay in a frame. If `ζ` is smooth,
+  tends to zero at `+∞` uniformly in `t`, and the operator of
+  `frameCoeff Φ` on `ζ` is at most `C exp (-λ s)`, then for every
+  `μ < λ` below the spectral gap of the limit model, `ζ` and its first
+  derivatives are at most `C' exp (-μ s)`; the same at `-∞`. The proof is
+  the differential inequality for the slice norms of the energy argument
+  of `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay`, for the linear
+  equation. Consequence: `Variation.memW1p_weighted`, the cylinder
+  variation of a variation whose linearizations are of compact support is
+  in the weighted space, for an admissible weight.
+- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
+  `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
+  `Φ.limitLoop ± ∓ δ' • Complex.I` have return maps with no eigenvalue one;
+  and `δ` is less than the rate `λ` of
+  `exists_norm_cylinderFiniteTerm_le_exp`; the spheres are compact and
+  need no rate. `exists_isAdmissibleWeight`: every `δ > 0` small enough is
+  admissible, since the return maps depend continuously on `δ'` and are
+  nondegenerate at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  `isClosed_sobolevDomain`, the codomain
+  $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
+  `zeroOneSobolevSections (𝒜 a) volume p 0`, and
+  `x.sobolevL w Φ 𝒜 κ p : x.sobolevDomain Φ 𝒜 κ p →L[ℝ] …`, on the
+  cylinder `i` the operator of `frameCoeff Φ - deriv κ • fst` plus
+  $e^{\kappa}\Phi^{-1}$ of the finite term, on the sphere `a` the
+  `sobolevSuccL` of the Cauchy–Riemann operator plus the finite term;
+  `sobolevL_apply`, and `sobolevL_of_variation`: on a variation whose
+  cylinder variations are in the weighted space, `sobolevL` gives the
+  weighted readings of the two linearizations.
+- `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
+  `2 < p < ∞`: on each cylinder from
+  `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models
+  being invertible by `exists_loop_isInvertible_jetOperator_stationaryJetCoeff`
+  for the shifted loops; on each sphere from Tau Ceti's
+  `isFredholm_sobolevSuccL`; then the product, the node subspace of
+  finite codimension and the term of finite rank, as
+  `StableMap.LinearizationSplitting.isFredholm_sobolevL` does with the
+  library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`.
+- `Regularity.lean`: `x.isRegularAt_iff_surjective_sobolevL` for an
+  admissible weight and `2 < p < ∞`, and
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`, from
+  it and `mk_mem_regLocus_iff`. If `sobolevL` is onto, a weighted
+  preimage of smooth targets of compact support is smooth
+  (`contDiff_add_continuousValue_of_ae_eq_zero` on the cylinders, the
+  library's `exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection`
+  on the spheres), its cylinder sections tend to zero since
+  $e^{-\kappa}$ does and `continuousValue` is bounded, and it is the
+  variation of the family `τ ↦ F (τ, ξ)` of
+  `exists_contMDiff_tangentBundle_curves`, with the flow lines through
+  `c + τ ċ` and the vectors `e + τ ė`, as in
+  `StableMap.isRealizedAt_of_contMDiff`. Conversely, if `x` is regular,
+  the range of `sobolevL` is closed (`Fredholm.lean`) and contains the
+  smooth targets of compact support, by `Variation.memW1p_weighted` and
+  `sobolevL_of_variation`, which are dense in the codomain
+  (`TauCeti.denseRange_smoothZeroOneSectionsToSobolev` on the spheres and
+  smooth functions of compact support in `Lp` on the cylinders).
+
+Of the plan's condition, unweighted $W^{k,p}$ with $k$ large (`KS994@1`,
+to which `D7YBY@5` defers), this design proves neither the higher orders
+nor the case without weight; `ERRATA.md` records how they relate
+(*Regular loci of thickened Floer trajectories ask for smooth decaying
+variations*).
+
+Issues of the comparison, in build order:
+
+1. `Sobolev/Comparison.lean`. Needs nothing new.
+2. `Sobolev/SphereComparison.lean`. Needs nothing new.
+3. `Sobolev/Frame.lean`. Waits for 1.
+4. `Sobolev/FrameExists.lean`. Waits for 3; split again if it is large.
+5. `Sobolev/Decay.lean`. Waits for 3.
+6. `Sobolev/Weighted.lean`. Waits for 2 and 5.
+7. `Sobolev/Fredholm.lean`. Waits for 6.
+8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
+   locus (`Regular/RegLocus.lean`).
 
 ### `GromovTopology.lean`: the Gromov topology
 
@@ -1592,7 +1833,7 @@ index waits for `LoopCappedOrbit.lean`.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli
   spaces of pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20
-  (2016), §10.
+  (2016), §10 and Appendix C.
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019],
   J. Amer. Math. Soc. 32 (2019), §2.
 * [F. Bourgeois, Y. Eliashberg, H. Hofer, K. Wysocki, E. Zehnder,
