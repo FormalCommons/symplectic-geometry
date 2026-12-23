@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Topology.Constructions.Subtype
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
@@ -22,7 +23,7 @@ cancelled on the left (`IsLocalDiffeomorphAt.comp_iff_left`). Continuity of `g` 
 assumed, since either side gives it, `W` carrying the subspace topology. So a map `f` that is a
 local diffeomorphism at `x`, with `f x` in `W`, lifts, near `x`, to a map into `W` that is one
 too (`IsLocalDiffeomorphAt.exists_subtypeVal_comp_eventuallyEq`): `f` is continuous at `x`, so it
-maps a neighbourhood of `x` into `W`; take `f y` where it lies in `W`, and `f x` elsewhere. The
+lifts near `x` to a map into `W` (`ContinuousAt.exists_subtypeVal_comp_eventuallyEq`). The
 domain of `g` is any manifold, for instance a nested open subset; for open subsets `U ≤ W` of `M`,
 Tau Ceti's `TauCeti.isLocalDiffeomorph_inclusion` makes the inclusion `U → W` a `C^n` local
 diffeomorphism. A map that is a local diffeomorphism at each point of an open subset `U`, and
@@ -169,13 +170,8 @@ composite with the inclusion `W → N` agrees with `f` near `x`. -/
 theorem exists_subtypeVal_comp_eventuallyEq {W : Opens N} {f : M → N} {x : M}
     (hf : IsLocalDiffeomorphAt I J n f x) (hW : f x ∈ W) :
     ∃ g : M → W, IsLocalDiffeomorphAt I J n g x ∧ Subtype.val ∘ g =ᶠ[𝓝 x] f := by
-  classical
-  have hW' : ∀ᶠ y in 𝓝 x, f y ∈ W :=
-    hf.contMDiffAt.continuousAt.preimage_mem_nhds (W.isOpen.mem_nhds hW)
-  let g : M → W := fun y ↦ if h : f y ∈ W then ⟨f y, h⟩ else ⟨f x, hW⟩
-  have hg : Subtype.val ∘ g =ᶠ[𝓝 x] f := by
-    filter_upwards [hW'] with y hy
-    simp only [g, Function.comp_apply, dite_eq_left hy]
+  obtain ⟨g, -, hg⟩ :=
+    hf.contMDiffAt.continuousAt.exists_subtypeVal_comp_eventuallyEq (W.isOpen.mem_nhds hW)
   exact ⟨g, IsLocalDiffeomorphAt.subtypeVal_comp_iff.1 (hf.congr_of_eventuallyEq hg), hg⟩
 
 end IsLocalDiffeomorphAt

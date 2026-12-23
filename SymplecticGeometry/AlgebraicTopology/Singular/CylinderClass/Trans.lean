@@ -5,13 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 
 /-!
 # Concatenation of classes of cylinders and the action of the torus classes
 
 The torus classes of the class of a loop `x` act on the classes of cylinders from `x`
-(`SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Basic.lean`). This file shows how
+(`SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Torsor.lean`). This file shows how
 that action meets the concatenation `SymplecticGeometry.CylinderClass.trans` of classes:
 
 * `SymplecticGeometry.CylinderClass.trans_symm_rev`: reversing a concatenation concatenates the
