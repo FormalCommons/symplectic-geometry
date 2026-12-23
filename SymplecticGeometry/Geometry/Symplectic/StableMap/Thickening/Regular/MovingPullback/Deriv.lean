@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
@@ -35,13 +34,12 @@ For a fixed vector `f`, near `t = 0` the map `u t` follows the marks
 (`ThickenedMap.eventually_followsMarks`), and the moving term at `z` is `G (y t) (u t z)`, where
 `y t` is the image in the fibre of the followed marks and `G y q` the antilinear part of the
 pullback along the arrow of the unfolding at `y`, for the constant map with value `q`, after the
-differential of `x.φ α` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). The frozen
-term is `G` at the centre of the unfolding (`CurveChart.Unfolding.pullback_eq_comp_iso_center`). The
-position `y t` has derivative `D` at `0`
-(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), as a path in the open set of the
-unfolding (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G` is smooth jointly
-(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
-the two partial derivatives
+differential of `x.φ α`, with `y` a path in the open set of the unfolding that has derivative `D`
+at `0` (`CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp`, from
+`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`). The frozen term is `G` at the
+centre of the unfolding (`CurveChart.Unfolding.pullback_eq_comp_iso_center`), and `G` is smooth
+jointly (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the
+derivative splits into the two partial derivatives
 (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`); the one in `y` is
 `CurveChart.pullbackIsoDeriv` (`CurveChart.hasMFDerivAt_pullback_iso`), and both chart readings are
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
@@ -62,8 +60,6 @@ public noncomputable section
 open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
 
 namespace SymplecticGeometry
-
-open CurveChart.Unfolding (mapPosition_followedMarks_mem)
 
 namespace StableMap
 
@@ -115,13 +111,9 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
   classical
   obtain ⟨ζ, hζ0, hζf, hζd⟩ :=
     exists_hasMFDerivAt_mapPosition_followedMarks (x := x) (w := w) (α := α) hu h0
-  have hY0 : (x.φ α).mapPosition (ζ 0) = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
-    rw [hζ0]
-    exact AuxiliaryIso.mapPosition_point_comp_inr _
   -- The image in the fibre of the followed marks, as a path in the open set of the unfolding.
-  obtain ⟨y, hy0, hyY, hyd⟩ :=
-    hζd.exists_subtypeVal_comp_eventuallyEq (U := (w α).U) (hY0 ▸ (w α).center_mem)
-  replace hy0 : y 0 = ⟨_, (w α).center_mem⟩ := hy0.trans (Subtype.ext hY0)
+  obtain ⟨y, hy0, hyd, hyG⟩ :=
+    CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp (I := I) (M := M) hζ0 hζf hζd
   have hy := hyd.mdifferentiableAt
   have hyv := congrArg (fun L ↦ L 1) hyd.mfderiv
   -- The moving term through the unfolding at a position `p` and a target point `q`.
@@ -161,11 +153,8 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
       (x.movingPullback w α f (u t) z))) t z = G (y t) (u t z) := by
-    filter_upwards [eventually_followsMarks (w := w) (α := α) hu h0, hζf, hyY] with t ht hft hyt
-    have hyt' : y t = ⟨_, mapPosition_followedMarks_mem ht⟩ :=
-      Subtype.ext (hyt.trans (congrArg (x.φ α).mapPosition (hft ht).symm))
-    rw [hyt']
-    simp only [CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks _ ht (u t) z]
+    filter_upwards [eventually_followsMarks (w := w) (α := α) hu h0, hyG] with t ht hyt
+    simp only [(hyt ht).2 _ (u t) z]
     -- The two sides are the body of `G` at `y t`.
     rfl
   have hs₀ : ∀ᶠ t in 𝓝 0, (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart

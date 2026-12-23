@@ -33,7 +33,9 @@ image of `transportAlong F D -ᵥ D` is, with the sign `+1`, the class in `H₂(
 of `F` against the constant cylinder (`ContinuousMap.Homotopy.cylinderHomologyClass`). Last, for
 two free homotopies `F` and `F'` from the constant loop at `m` to a loop `γ` at `y`, the caps
 carried along them differ by an element of `π₂(X, y)`, whose Hurewicz image is, with the same
-sign, the class of the two cylinders of `F'` and `F`.
+sign, the class of the two cylinders of `F'` and `F`. The same holds for two homotopies of circle
+maps from the constant map at `m`, read as free homotopies of loops
+(`ContinuousMap.Homotopy.toLoopHomotopy`).
 
 ## Main results
 
@@ -65,6 +67,9 @@ sign, the class of the two cylinders of `F'` and `F`.
   (two cylinders): for free homotopies `F` and `F'` from the constant loop at `m` to a loop `γ`
   and a raw cap `D` of the constant loop, the Hurewicz class of
   `transportAlong F' D -ᵥ transportAlong F D` is the class of the cylinders of `F'` and `F`.
+* `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_toLoopHomotopy_vsub`: the same for two
+  homotopies `w` and `w'` of circle maps from the constant map at `m`, as the class
+  `w'.cylinderHomologyClass w`.
 
 ## Proofs
 
@@ -114,7 +119,9 @@ along the self-cylinder `F'.trans F.symm` of the constant loop and then along `F
 `TauCeti.Floer.RawCap.transportAlong_symm_transportAlong`. Carrying two caps along `F` keeps the
 Hurewicz class of their difference, so the case of any seam applies, and
 `ContinuousMap.Homotopy.cylinderHomologyClass_trans_symm_refl` turns the class of
-`F'.trans F.symm` against the constant cylinder into the class of `F'` and `F`.
+`F'.trans F.symm` against the constant cylinder into the class of `F'` and `F`. For two
+homotopies of circle maps, reading them as free homotopies of loops and back gives them again
+(`ContinuousMap.Homotopy.toAddCircleHomotopy_toLoopHomotopy`), so this case applies.
 
 ## References
 
@@ -385,6 +392,23 @@ theorem hurewiczIntHom_transportAlong_vsub_transportAlong_eq_cylinderHomologyCla
     hurewiczIntHom_transportAlong_vsub_eq_cylinderHomologyClass,
     HomotopyWith.toAddCircleHomotopy_trans_cast _ _ _ rfl, HomotopyWith.toAddCircleHomotopy_symm,
     Homotopy.cast_symm, Homotopy.cylinderHomologyClass_trans_symm_refl]
+
+/-- **Carrying a raw cap along two cylinders of circle maps from a constant loop.** Let `w` and
+`w'` be homotopies of circle maps from the constant map at `m` to a map `g` of `AddCircle 1`
+that is the circle map of a loop `γ` at `y`, and `D` a raw cap of the constant loop at `m`. Read
+`w` and `w'` as free homotopies of loops from the constant loop to `γ`
+(`ContinuousMap.Homotopy.toLoopHomotopy`). Then the Hurewicz class of the difference of the caps
+carried along them is, with the sign `+1`, the class `w'.cylinderHomologyClass w` in
+`H₂(X; ℤ)`. -/
+theorem hurewiczIntHom_transportAlong_toLoopHomotopy_vsub {y : X} {γ : Ω X y}
+    {g : C(AddCircle (1 : ℝ), X)} (hg : γ.toAddCircle 1 = g)
+    (w w' : Homotopy (ContinuousMap.const _ m) g) (D : RawCap (Path.refl m)) :
+    hurewiczIntHom X y 1 (transportAlong (w'.toLoopHomotopy (Path.toAddCircle_refl m) hg) D -ᵥ
+        transportAlong (w.toLoopHomotopy (Path.toAddCircle_refl m) hg) D) =
+      w'.cylinderHomologyClass w := by
+  subst hg
+  rw [hurewiczIntHom_transportAlong_vsub_transportAlong_eq_cylinderHomologyClass,
+    Homotopy.toAddCircleHomotopy_toLoopHomotopy, Homotopy.toAddCircleHomotopy_toLoopHomotopy]
 
 end Const
 

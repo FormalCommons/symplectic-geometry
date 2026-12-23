@@ -5,12 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Topology.ContinuousMap.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 
 /-!
 # Chains of an MF-set: generators, faces and the differential over `ℤ`
@@ -32,8 +35,16 @@ is the isomorphism of orientation modules `SymplecticGeometry.MFSet.faceCoeff`: 
 the strata of codimension one of its cell, of the summands of its faces through their
 coefficients.
 
-This file works over `ℤ`, in which the orientation modules and the incidence maps are defined,
-and does not prove that the differential squares to zero.
+A face of a face of a generator is a face: for strata `t < s < ⊤` of codimensions two and one of
+the cell of a generator, the face at `t` of the face at `s` is the face of the generator at `t`
+(`SymplecticGeometry.MFSet.Generator.faceAt`), by `MFSet.faceIdx_faceIdx` and
+`MFSet.faceIso_faceIso`, and the composite of the coefficients is the composite of the incidence
+maps from `⊤` to `s` and from `s` to `t`, followed by the transport of orientations
+`SymplecticGeometry.MFSet.faceOrientationEquiv` [Pardon2016, §8.7.1]. The sum over `s` and `t`
+of these composites vanishes by `PLCell.finsum_finsum_incidence_comp_incidence`, so the
+differential squares to zero, and the chains form a complex of `ℤ`-modules.
+
+This file works over `ℤ`, in which the orientation modules and the incidence maps are defined.
 
 ## Main definitions
 
@@ -46,6 +57,11 @@ and does not prove that the differential squares to zero.
   the orientation modules of the generators.
 * `SymplecticGeometry.MFSet.intChainsLof`: the inclusion of the summand of a generator.
 * `SymplecticGeometry.MFSet.intDifferential`: the differential, from degree `n + 1` to degree `n`.
+* `SymplecticGeometry.MFSet.Generator.faceAt`: the face of a generator at a stratum of any
+  dimension.
+* `SymplecticGeometry.MFSet.faceOrientationEquiv`: the transport of orientations from a stratum of
+  a cell to the greatest stratum of the cell of its face.
+* `SymplecticGeometry.MFSet.intChainComplex`: the complex of `ℤ`-modules of chains.
 
 ## Main results
 
@@ -56,6 +72,14 @@ and does not prove that the differential squares to zero.
 * `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
   equal generators differ by the transport of orientations along the isomorphism `eqToHom` of
   their cells.
+* `SymplecticGeometry.MFSet.Generator.face_face_map_apply`,
+  `SymplecticGeometry.MFSet.orientationEquiv_faceCoeff_faceCoeff`,
+  `SymplecticGeometry.MFSet.intChainsLof_face_face`: a face of a face of a generator is a face of
+  the generator, with the composite of the incidence maps as coefficient.
+* `SymplecticGeometry.MFSet.intDifferential_comp_intDifferential`: the differential squares to
+  zero.
+* `SymplecticGeometry.MFSet.intChainComplex_d_intChainsLof`: the differential of the complex of
+  chains on the summand of a generator.
 
 ## References
 
@@ -117,50 +141,99 @@ theorem dim_top_faceIdx (i : Y.ι) (s : (Y.cell i).Idx) :
   rw [← (Y.faceIso i s).idxIso.map_top, PLCell.Iso.dim_idxIso, PLCell.face_dim,
     PLCell.coe_top_face]
 
+/-- The face identification of `Y` at a stratum `s` of `Y.cell i` preserves the dimension of the
+strata of the face at `s`. -/
+theorem dim_idxIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (u : ((Y.cell i).face s).Idx) :
+    (Y.cell (Y.faceIdx i s)).dim ((Y.faceIso i s).idxIso u) = (Y.cell i).dim u.val := by
+  rw [PLCell.Iso.dim_idxIso, PLCell.face_dim]
+
+/-- The transport of orientations from a stratum `t` of `Y.cell i` to the greatest stratum of
+`Y.cell (Y.faceIdx i t)`: the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of
+the face at `t`, followed by `PLCell.Iso.orientationEquiv` along `Y.faceIso i t`. -/
+def faceOrientationEquiv (i : Y.ι) (t : (Y.cell i).Idx) :
+    (Y.cell i).orientation t ≃ₗ[ℤ] (Y.cell (Y.faceIdx i t)).orientation ⊤ :=
+  ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans <|
+    (Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top
+
+/-- `SymplecticGeometry.MFSet.faceOrientationEquiv` unfolded. -/
+theorem faceOrientationEquiv_def (i : Y.ι) (t : (Y.cell i).Idx) :
+    Y.faceOrientationEquiv i t =
+      ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans
+        ((Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top) :=
+  (rfl)
+
 /-- The **coefficient of the face** of `Y.cell i` at a stratum `s` of codimension one: the
 isomorphism from the orientation module of the greatest stratum of `Y.cell i` to that of
 `Y.cell (Y.faceIdx i s)` that is the incidence map `PLCell.incidence` from `⊤` to `s`, followed
-by the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of the face at `s`, and by
-the transport of orientations `PLCell.Iso.orientationEquiv` along `Y.faceIso i s`. -/
+by the transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at `s`. -/
 def faceCoeff (i : Y.ι) (s : (Y.cell i).Idx) (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
     (Y.cell i).orientation ⊤ ≃ₗ[ℤ] (Y.cell (Y.faceIdx i s)).orientation ⊤ :=
   -- `s < ⊤`, since the dimensions differ.
-  ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans <|
-    ((Y.cell i).faceOrientationEquiv s ⊤).symm.trans <|
-      (Y.faceIso i s).orientationEquiv (Y.faceIso i s).idxIso.map_top
+  ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
+    (Y.faceOrientationEquiv i s)
 
-/-- `SymplecticGeometry.MFSet.faceCoeff` unfolded. -/
+/-- `SymplecticGeometry.MFSet.faceCoeff` unfolded: the incidence map followed by the transport of
+orientations `SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
 theorem faceCoeff_def (i : Y.ι) (s : (Y.cell i).Idx)
     (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
     Y.faceCoeff i s hs =
       ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
-        (((Y.cell i).faceOrientationEquiv s ⊤).symm.trans
-          ((Y.faceIso i s).orientationEquiv (Y.faceIso i s).idxIso.map_top)) :=
+        (Y.faceOrientationEquiv i s) :=
   (rfl)
 
 namespace Generator
 
+/-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
+of degree `n` with index `Y.faceIdx g.idx t`, whose map is that of `g` on the face at `t`, read
+through the inverse of the face identification `Y.faceIso g.idx t`. -/
+@[expose]
+def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
+  idx := Y.faceIdx g.idx t
+  dim_top := by rw [dim_top_faceIdx, ht]
+  map := ⟨fun x => g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx t)) ((Y.cell g.idx).face t))
+      (inv (C := PLCell) (Y.faceIso g.idx t)) x).val,
+    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx t)) ((Y.cell g.idx).face t))
+      (inv (C := PLCell) (Y.faceIso g.idx t))))⟩
+
+/-- The index of the face of a generator at `t` is the face index of its index at `t`. -/
+@[simp]
+theorem faceAt_idx {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : (g.faceAt t ht).idx = Y.faceIdx g.idx t :=
+  (rfl)
+
+/-- The map of the face of a generator at `t` is the map of the generator, read on the face at
+`t` through the inverse of the face identification. -/
+@[simp]
+theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
+    (g.faceAt t ht).map x = g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx t)) ((Y.cell g.idx).face t))
+      (inv (C := PLCell) (Y.faceIso g.idx t)) x).val :=
+  (rfl)
+
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
-cell: the generator of degree `n` with index `Y.faceIdx g.idx s`, whose map is that of `g` on the
-face at `s`, read through the inverse of the face identification `Y.faceIso g.idx s`. -/
+cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
 @[expose]
 def face {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
-    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n where
-  idx := Y.faceIdx g.idx s
-  dim_top := by have := g.dim_top; rw [dim_top_faceIdx]; omega
-  map := ⟨fun x => g.map (DFunLike.coe
-      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
-      (inv (C := PLCell) (Y.faceIso g.idx s)) x).val,
-    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous
-      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
-      (inv (C := PLCell) (Y.faceIso g.idx s))))⟩
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n :=
+  g.faceAt s (by have := g.dim_top; omega)
+
+/-- The face of a generator at a stratum of codimension one is its face at that stratum, as a
+stratum of dimension `n`. -/
+theorem face_eq_faceAt {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
+    g.face s hs = g.faceAt s (by have := g.dim_top; omega) :=
+  (rfl)
 
 /-- The index of the face of a generator at `s` is the face index of its index at `s`. -/
 @[simp]
 theorem face_idx {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
-    (g.face s hs).idx = Y.faceIdx g.idx s :=
-  (rfl)
+    (g.face s hs).idx = Y.faceIdx g.idx s := by
+  rw [face_eq_faceAt, faceAt_idx]
 
 /-- The map of the face of a generator at `s` is the map of the generator, read on the face at
 `s` through the inverse of the face identification. -/
@@ -170,7 +243,7 @@ theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx)
     (g.face s hs).map x = g.map (DFunLike.coe
       (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
       (inv (C := PLCell) (Y.faceIso g.idx s)) x).val :=
-  (rfl)
+  faceAt_map_apply g s _ x
 
 end Generator
 
@@ -247,7 +320,243 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
   obtain rfl := Generator.ext hidx hmap
   simp
 
+/-! ### Faces of faces -/
+
+/-- The **coefficient of a face of a face**: for a stratum `u` of codimension one of the face at
+`s` of `Y.cell i`, where `s` has codimension one, the composite of the coefficients of the faces at
+`s` and at the image of `u` under `Y.faceIso i s`, followed by the transport of orientations along
+the isomorphism `eqToHom` of cells along `SymplecticGeometry.MFSet.faceIdx_faceIdx`, is the
+composite of the incidence maps from `⊤` to `s` and from `s` to `u.val`, followed by
+`SymplecticGeometry.MFSet.faceOrientationEquiv` at `u.val`. -/
+theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) (u : ((Y.cell i).face s).Idx)
+    (hut : u.val < s) (hdim : (Y.cell i).dim s = (Y.cell i).dim u.val + 1)
+    (z : (Y.cell i).orientation ⊤) :
+    PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s u)))
+        (PLCell.Iso.idxIso _).map_top
+        (Y.faceCoeff (Y.faceIdx i s) ((Y.faceIso i s).idxIso u)
+          (by rw [dim_top_faceIdx, PLCell.Iso.dim_idxIso, PLCell.face_dim, hdim])
+          (Y.faceCoeff i s hs z)) =
+      Y.faceOrientationEquiv i u.val
+        ((Y.cell i).incidence hut hdim
+          ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs z)) := by
+  -- The strata `u < ⊤` of the face at `s`, and their images in `Y.cell (Y.faceIdx i s)`.
+  have hsl : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
+  have hlt : u < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; exact hut.ne rfl)
+  have hd : ((Y.cell i).face s).dim ⊤ = ((Y.cell i).face s).dim u + 1 := by
+    rw [PLCell.face_dim, PLCell.face_dim]; exact hdim
+  have hlt' : (Y.faceIso i s).idxIso u < ⊤ :=
+    ((Y.faceIso i s).idxIso.lt_iff_lt.mpr hlt).trans_eq (Y.faceIso i s).idxIso.map_top
+  have hd' : (Y.cell (Y.faceIdx i s)).dim ⊤ =
+      (Y.cell (Y.faceIdx i s)).dim ((Y.faceIso i s).idxIso u) + 1 := by
+    rw [dim_top_faceIdx, PLCell.Iso.dim_idxIso, PLCell.face_dim, hdim]
+  -- The incidence map of `Y.cell (Y.faceIdx i s)` is that of the face at `s`, transported.
+  have hA := PLCell.Iso.orientationEquiv_incidence (Y.faceIso i s) rfl
+    (Y.faceIso i s).idxIso.map_top hlt hd hlt' hd'
+    (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z))
+  -- The incidence map of the face at `s` is that of `Y.cell i`.
+  have hB : ((Y.cell i).face s).incidence hlt hd
+      (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z)) =
+      ((Y.cell i).faceOrientationEquiv s u).symm
+        ((Y.cell i).incidence hut hdim ((Y.cell i).incidence hsl hs z)) :=
+    (LinearEquiv.eq_symm_apply _).mpr <|
+      ((Y.cell i).faceOrientationEquiv_incidence hlt hd _).trans
+        (congrArg _ (LinearEquiv.apply_symm_apply _ _))
+  -- Faces of `Y.faceIso i s` and of `Y.cell (Y.faceIdx i s)`.
+  have hC := LinearEquiv.congr_fun
+    (PLCell.Iso.orientationEquiv_face_trans_faceOrientationEquiv (Y.faceIso i s) u
+      (u := ⊤) (t := ⊤) (OrderIso.map_top _) rfl)
+  -- Faces of faces of `Y.cell i`.
+  have hD := LinearEquiv.congr_fun
+    (PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (Y.cell i) s u ⊤)
+  -- The orientation of the greatest stratum of the face at `u` of the face at `s` that both
+  -- sides transport.
+  set r := (Y.cell i).incidence hut hdim ((Y.cell i).incidence hsl hs z)
+  set x := (((Y.cell i).face s).faceOrientationEquiv u ⊤).symm
+    (((Y.cell i).faceOrientationEquiv s u).symm r)
+  have h₁ : PLCell.Iso.orientationEquiv (Y.faceIso (Y.faceIdx i s) ((Y.faceIso i s).idxIso u))
+      (OrderIso.map_top _)
+      (((Y.cell (Y.faceIdx i s)).faceOrientationEquiv ((Y.faceIso i s).idxIso u) ⊤).symm
+        ((Y.cell (Y.faceIdx i s)).incidence hlt' hd'
+          ((Y.faceIso i s).orientationEquiv (OrderIso.map_top _)
+            (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z))))) =
+      PLCell.Iso.orientationEquiv (Y.faceIso (Y.faceIdx i s) ((Y.faceIso i s).idxIso u))
+        (OrderIso.map_top _)
+        (PLCell.Iso.orientationEquiv ((Y.faceIso i s).face u) (OrderIso.map_top _) x) := by
+    refine congrArg _ ((LinearEquiv.symm_apply_eq _).mpr ?_)
+    refine hA.symm.trans ?_
+    refine (congrArg _ hB).trans ?_
+    refine Eq.trans ?_ (hC x).symm
+    exact congrArg _ (LinearEquiv.apply_symm_apply _ _).symm
+  have h₂ : ((Y.cell i).faceOrientationEquiv u.val ⊤).symm r =
+      PLCell.Iso.orientationEquiv ((Y.cell i).faceFaceIso s u) (t := ⊤)
+        (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) x := by
+    refine (LinearEquiv.symm_apply_eq _).mpr ?_
+    refine Eq.trans ?_ (hD x).symm
+    exact ((congrArg _ (LinearEquiv.apply_symm_apply _ _)).trans
+      (LinearEquiv.apply_symm_apply _ _)).symm
+  refine (congrArg (PLCell.Iso.orientationEquiv
+    (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s u))) (PLCell.Iso.idxIso _).map_top)
+      h₁).trans ?_
+  refine ((PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ _).trans
+    (PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ x)).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (Y.faceIso_faceIso i s u) _
+    (OrderIso.map_top _)) x).trans ?_
+  exact (PLCell.Iso.orientationEquiv_comp_apply _ _
+    (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) (OrderIso.map_top _) x).symm.trans
+    (congrArg _ h₂.symm)
+
+namespace Generator
+
+/-- The map of a face of a face of a generator: for a stratum `u` of the face at `s` of the cell
+of `g`, the map of the face of `g.face s hs` at the image of `u` under `Y.faceIso g.idx s` is
+that of the face of `g` at `u.val`, through the isomorphism `eqToHom` of cells along
+`SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem face_face_map_apply {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (u : ((Y.cell g.idx).face s).Idx)
+    (hu : (Y.cell (Y.faceIdx g.idx s)).dim ⊤ =
+      (Y.cell (Y.faceIdx g.idx s)).dim ((Y.faceIso g.idx s).idxIso u) + 1)
+    (ht : (Y.cell g.idx).dim u.val = n) (x : Y.cell (Y.faceIdx _ ((Y.faceIso g.idx s).idxIso u))) :
+    ((g.face s hs).face ((Y.faceIso g.idx s).idxIso u) hu).map x =
+      (g.faceAt u.val ht).map
+        (ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx g.idx s u))) x) := by
+  dsimp only [face, faceAt, ContinuousMap.coe_mk]
+  refine congrArg g.map ?_
+  obtain ⟨y, rfl⟩ : ∃ y, Y.faceIso _ ((Y.faceIso g.idx s).idxIso u)
+      (PLCell.Iso.face (Y.faceIso g.idx s) u y) = x :=
+    ⟨DFunLike.coe (F := PLCell.Iso _ _) (inv (C := PLCell) (PLCell.Iso.face (Y.faceIso g.idx s) u))
+      (DFunLike.coe (F := PLCell.Iso _ _) (inv (C := PLCell) (Y.faceIso _ _)) x), by
+      simp only [PLCell.hom_def, PLCell.Iso.apply_inv_apply]⟩
+  have hy := ConcreteCategory.congr_hom (Y.faceIso_faceIso g.idx s u) y
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hy
+  rw [PLCell.Iso.inv_apply_apply, PLCell.Iso.face_apply_coe, PLCell.hom_def,
+    PLCell.Iso.inv_apply_apply]
+  simp only [PLCell.hom_def] at hy ⊢
+  rw [hy, PLCell.Iso.inv_apply_apply]
+  exact (PLCell.faceFaceIso_apply_coe _ s u y).symm
+
+end Generator
+
+/-- The **face of a face** of a generator, with its coefficient: for a stratum `u` of
+codimension one of the face at `s` of the cell of `g`, where `s` has codimension one, the summand
+of the face of `g.face s hs` at the image of `u` under `Y.faceIso g.idx s`, through the composite
+of the coefficients of both faces, is the summand of the face of `g` at `u.val`, through the
+incidence maps from `⊤` to `s` and from `s` to `u.val` followed by
+`SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
+theorem intChainsLof_face_face {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (u : ((Y.cell g.idx).face s).Idx)
+    (hut : u.val < s) (hdim : (Y.cell g.idx).dim s = (Y.cell g.idx).dim u.val + 1)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intChainsLof ((g.face s hs).face ((Y.faceIso g.idx s).idxIso u)
+        ((Y.dim_top_faceIdx g.idx s).trans
+          (hdim.trans (congrArg (· + 1) (Y.dim_idxIso_faceIso g.idx s u).symm))))
+      (Y.faceCoeff (Y.faceIdx g.idx s) ((Y.faceIso g.idx s).idxIso u)
+        (by rw [dim_top_faceIdx, PLCell.Iso.dim_idxIso, PLCell.face_dim, hdim])
+        (Y.faceCoeff g.idx s hs z)) =
+      Y.intChainsLof (g.faceAt u.val (by have := g.dim_top; omega))
+        (Y.faceOrientationEquiv g.idx u.val ((Y.cell g.idx).incidence hut hdim
+          ((Y.cell g.idx).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs z))) :=
+  (Y.intChainsLof_eq_of_idx_eq (Y.faceIdx_faceIdx g.idx s u)
+    (Generator.face_face_map_apply g s hs u _ _) _).trans
+    (congrArg _ (Y.orientationEquiv_faceCoeff_faceCoeff g.idx s hs u hut hdim z))
+
+/-- The differential on the summand of the face of a generator `g` at a stratum `s` of
+codimension one: the sum, over the strata `t < s` of codimension one in `s`, of the summands of
+the faces of `g` at `t`, through the incidence maps from `⊤` to `s` and from `s` to `t` followed
+by `SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
+theorem intDifferential_intChainsLof_face {n : ℕ} (g : Y.Generator X (n + 2))
+    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intDifferential X n (Y.intChainsLof (g.face s hs) (Y.faceCoeff g.idx s hs z)) =
+      ∑ᶠ t : {t : (Y.cell g.idx).Idx // t < s ∧ (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1},
+        Y.intChainsLof (g.faceAt t.val (by have := g.dim_top; have := t.property.2; omega))
+          (Y.faceOrientationEquiv g.idx t.val ((Y.cell g.idx).incidence t.property.1
+            t.property.2 ((Y.cell g.idx).incidence
+              (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs z))) := by
+  have hdim (t' : (Y.cell (Y.faceIdx g.idx s)).Idx) :
+      (Y.cell (Y.faceIdx g.idx s)).dim t' =
+        (Y.cell g.idx).dim ((Y.faceIso g.idx s).idxIso.symm t').val :=
+    (congrArg _ (OrderIso.apply_symm_apply _ t').symm).trans (Y.dim_idxIso_faceIso _ _ _)
+  have htop := Y.dim_top_faceIdx g.idx s
+  -- The strata of codimension one of the cell of `g.face s` are those of the face at `s`.
+  let e : {t : (Y.cell g.idx).Idx // t < s ∧
+        (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1} ≃
+      {t' : (Y.cell (Y.faceIdx g.idx s)).Idx // (Y.cell (Y.faceIdx g.idx s)).dim ⊤ =
+        (Y.cell (Y.faceIdx g.idx s)).dim t' + 1} :=
+    { toFun t := ⟨(Y.faceIso g.idx s).idxIso ⟨t.val, t.property.1.le⟩,
+        htop.trans (t.property.2.trans
+          (congrArg (· + 1) (Y.dim_idxIso_faceIso _ _ ⟨t.val, t.property.1.le⟩).symm))⟩
+      invFun t' := ⟨((Y.faceIso g.idx s).idxIso.symm t'.val).val,
+        lt_of_le_of_ne ((Y.faceIso g.idx s).idxIso.symm t'.val).property fun h => by
+          have h₁ := hdim t'.val; have := t'.property; rw [h] at h₁; omega,
+        by have := hdim t'.val; have := t'.property; omega⟩
+      left_inv t := Subtype.ext (congrArg (fun v : ((Y.cell g.idx).face s).Idx => v.val)
+        ((Y.faceIso g.idx s).idxIso.symm_apply_apply ⟨t.val, t.property.1.le⟩))
+      right_inv t' := Subtype.ext ((Y.faceIso g.idx s).idxIso.apply_symm_apply t'.val) }
+  refine (intDifferential_intChainsLof _ _).trans <|
+    (finsum_comp_equiv e).symm.trans (finsum_congr fun t => ?_)
+  exact intChainsLof_face_face g s hs ⟨t.val, t.property.1.le⟩ t.property.1
+    t.property.2 z
+
+/-- The **differential squares to zero**: the composite of the differentials of the chains of an
+MF-set over `ℤ`, from degree `n + 2` to degree `n`, vanishes. -/
+theorem intDifferential_comp_intDifferential (n : ℕ) :
+    Y.intDifferential X n ∘ₗ Y.intDifferential X (n + 1) = 0 := by
+  refine intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.zero_comp, LinearMap.zero_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
+  -- The strata of codimension one of the cell of `g` lie below `⊤`.
+  let e : {s : (Y.cell g.idx).Idx // s < ⊤ ∧ (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
+      {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
+    Equiv.subtypeEquivRight fun s =>
+      ⟨And.right, fun hs => ⟨lt_top_iff_ne_top.mpr (by rintro rfl; omega), hs⟩⟩
+  refine (finsum_comp_equiv e).symm.trans <| (finsum_congr fun s =>
+    Y.intDifferential_intChainsLof_face g (e s).val (e s).property z).trans ?_
+  have hg := g.dim_top
+  refine Eq.trans (finsum_congr fun s => finsum_congr fun t => ?_)
+    ((Y.cell g.idx).finsum_finsum_incidence_comp_incidence (M := Y.intChains X n)
+      (fun t ht => Y.intChainsLof (g.faceAt (n := n) t (by omega)) ∘ₗ
+        (Y.faceOrientationEquiv g.idx t).toLinearMap) z)
+  exact (LinearMap.comp_apply _ _ _).symm
+
 end Differential
+
+/-! ### The complex of chains -/
+
+variable (Y X) in
+/-- The **complex of chains** of an MF-set `Y` on a space `X` over `ℤ`: the `ℤ`-modules of
+chains `SymplecticGeometry.MFSet.intChains`, with the differential
+`SymplecticGeometry.MFSet.intDifferential` from degree `n + 1` to degree `n`. -/
+@[expose]
+def intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ :=
+  ChainComplex.of (fun n => ModuleCat.of ℤ (Y.intChains X n))
+    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) fun n => by
+      rw [← ModuleCat.ofHom_comp, intDifferential_comp_intDifferential]
+      rfl
+
+/-- The module of the complex of chains in degree `n` is the module of chains of degree `n`. -/
+theorem intChainComplex_X (n : ℕ) :
+    (Y.intChainComplex X).X n = ModuleCat.of ℤ (Y.intChains X n) :=
+  (rfl)
+
+/-- The differential of the complex of chains from degree `n + 1` to degree `n` is
+`SymplecticGeometry.MFSet.intDifferential`. -/
+@[simp]
+theorem intChainComplex_d (n : ℕ) :
+    (Y.intChainComplex X).d (n + 1) n = ModuleCat.ofHom (Y.intDifferential X n) :=
+  ChainComplex.of_d (fun n => ModuleCat.of ℤ (Y.intChains X n))
+    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) n
+
+/-- The differential of the complex of chains on the summand of a generator `g`: the sum, over the
+strata `s` of codimension one of its cell, of the inclusions of the summands of the faces of `g`
+at `s` after their coefficients. -/
+theorem intChainComplex_d_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((Y.intChainComplex X).d (n + 1) n).hom (Y.intChainsLof g z) =
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+        Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
+  rw [intChainComplex_d]
+  exact Y.intDifferential_intChainsLof g z
 
 end MFSet
 

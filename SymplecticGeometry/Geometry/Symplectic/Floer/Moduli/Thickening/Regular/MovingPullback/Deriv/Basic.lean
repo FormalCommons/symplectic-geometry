@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Following
@@ -51,11 +50,10 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
 
 For a fixed vector, near `τ = 0` the pair of `v.u τ` and of the simplex coordinate of
 `v.flowLine τ` follows the marks (`Variation.eventually_followsMarks`), and the moving term is
-`G (y τ) (γ τ)` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`), where `y τ` is
-the image in the fibre of the followed marks, as a path in the open set of the unfolding
-(`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G p q` the pullback along
-the arrow of the unfolding at `p`, for the constant map with value `q`, after the differential
-of `x.φ α`. The frozen term is `G` at the centre
+`G (y τ) (γ τ)`, where `y τ` is the image in the fibre of the followed marks, as a path in the
+open set of the unfolding (`CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp`),
+and `G p q` the pullback along the arrow of the unfolding at `p`, for the constant map with
+value `q`, after the differential of `x.φ α`. The frozen term is `G` at the centre
 (`CurveChart.Unfolding.pullback_eq_comp_iso_center`). The map `G` is smooth jointly, read in the
 trivialization (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and `y` has
 velocity the derivative of `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`
@@ -91,8 +89,6 @@ open AlgebraicTopology HomotopyGroup Set TauCeti TauCeti.NodalGluing Filter
 open scoped Manifold Topology TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
-
-open CurveChart.Unfolding (mapPosition_followedMarks_mem)
 
 namespace Floer
 
@@ -221,17 +217,8 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
   set dφ := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z
   -- The image in the fibre of the followed marks, as a point of the open set of the unfolding.
   obtain ⟨ζ, hζ0, hζf, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
-  have hY0 : (x.φ α).mapPosition (ζ 0) =
-      (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
-    rw [hζ0]
-    exact AuxiliaryIso.mapPosition_point_comp_inr _
-  obtain ⟨y, hy0, hyY, hy⟩ :=
-    hζd.exists_subtypeVal_comp_eventuallyEq (U := (w α).U) (hY0 ▸ (w α).center_mem)
-  replace hy0 : y 0 = ⟨_, (w α).center_mem⟩ := hy0.trans (Subtype.ext hY0)
-  have hyf : ∀ᶠ τ in 𝓝 0, ∀ hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)),
-      y τ = ⟨_, mapPosition_followedMarks_mem hf⟩ := by
-    filter_upwards [hζf, hyY] with τ hft hyt hf
-    exact Subtype.ext (hyt.trans (congrArg (x.φ α).mapPosition (hft hf).symm))
+  obtain ⟨y, hy0, hy, hyG⟩ :=
+    CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp (I := I) (M := M) hζ0 hζf hζd
   -- The pullback through the unfolding at a position `p` and a target point `q`, read in the
   -- trivialization at `γ 0`.
   let G : (w α).U → ∀ q : M, ℂ →L[ℝ] TangentSpace I q := fun p q ↦
@@ -253,9 +240,8 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
   have hm : ∀ᶠ τ in 𝓝 0, T (γ τ) ∘L LinearMap.toContinuousLinearMap
       (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)) =
         Φ (y τ, γ τ) := by
-    filter_upwards [v.eventually_followsMarks w α, hyf] with τ ht hyt
-    rw [hyt ht]
-    simp only [CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks _ ht]
+    filter_upwards [v.eventually_followsMarks w α, hyG] with τ ht hyt
+    simp only [(hyt ht).2]
     -- The two sides are the body of `Φ` at `y τ`.
     rfl
   have hfr : ∀ τ, T (γ τ) ∘L LinearMap.toContinuousLinearMap
