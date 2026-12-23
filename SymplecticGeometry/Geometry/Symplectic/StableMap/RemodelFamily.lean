@@ -7,11 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalCurveFamily
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
-public import TauCeti.Geometry.Symplectic.Transport
+import TauCeti.Geometry.Symplectic.Transport
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
-import TauCeti.Geometry.Manifold.Diffeomorph.Endomorphism
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.Submersion.Split
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Endomorphism
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 
 /-!
@@ -44,15 +45,13 @@ over a base modelled on `E` to one over a base modelled on `E'` (the `example` a
   `Remodel Ψ Y → Y` is vertical for `F`.
 * `SymplecticGeometry.NodalCurveFamily.mfderiv_remodel_verticalStructure_apply`: that derivative
   carries the fibre structures of the new family to those of `F`.
-* `TauCeti.IsComplexLinear.comp_transport_symm`: complex linearity for an almost complex
-  structure passes to its transport along a linear equivalence.
 
 ## Implementation notes
 
-The smoothness of the new endomorphism fields comes from Tau Ceti's
-`Diffeomorph.contMDiffAt_of_mfderiv_apply_eq`, applied as Tau Ceti's
-`TauCeti.ContMDiffAlmostComplexStructure.pullback` applies it, and the complex structures on the
-new vertical tangent spaces are transported with Tau Ceti's
+The new endomorphism fields are those of `F` conjugated by the derivatives of the identity
+`Remodel Ψ Y → Y`, smooth by `Diffeomorph.contMDiffAt_inverse_mfderiv_comp_comp`. The vertical
+tangent spaces of `F` and of the new family are identified by `Diffeomorph.mfderivKerEquiv`, and
+the complex structures on the new ones are transported along it with Tau Ceti's
 `TauCeti.AlmostComplexStructure.transport`. The submersion property of the new projection comes
 from Tau Ceti's `Manifold.IsSubmersion.comp_diffeomorph` and
 `Manifold.IsSubmersion.diffeomorph_comp`; the first needs a model without boundary.
@@ -70,19 +69,6 @@ noncomputable section
 open TauCeti
 open scoped Manifold ContDiff
 
-namespace TauCeti
-
-/-- A map that is complex linear for an almost complex structure `J` on its source stays complex
-linear for the transport of `J` along a linear equivalence `e`, once precomposed with `e.symm`. -/
-theorem IsComplexLinear.comp_transport_symm {V V' W : Type*} [AddCommGroup V] [Module ℝ V]
-    [AddCommGroup V'] [Module ℝ V'] [AddCommGroup W] [Module ℝ W] {J : AlmostComplexStructure V}
-    {A : W →ₗ[ℝ] W} {f : V →ₗ[ℝ] W} (hf : IsComplexLinear J.toLinearMap A f) (e : V ≃ₗ[ℝ] V') :
-    IsComplexLinear (J.transport e).toLinearMap A (f ∘ₗ e.symm.toLinearMap) :=
-  hf.comp ((isComplexLinearMap_iff_isComplexLinear _ _ _).1
-    (J.isComplexLinearMap_symm_transport e))
-
-end TauCeti
-
 namespace SymplecticGeometry
 
 namespace NodalCurveFamily
@@ -99,13 +85,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (F : NodalCurveFamily I B X Y) (Φ : H ≃ₘ⟮I, I'⟯ H')
   (Ψ : ModelProd H ℂ ≃ₘ⟮I.prod 𝓘(ℝ, ℂ), I'.prod 𝓘(ℝ, ℂ)⟯ ModelProd H' ℂ)
 
-/-- The derivative at `y` of the identity `Remodel Ψ Y → Y`, as a linear equivalence of tangent
-spaces. -/
-private abbrev remodelTangentEquiv (y : Remodel Ψ Y) :
-    TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y ≃L[ℝ]
-      TangentSpace (I.prod 𝓘(ℝ, ℂ)) ((remodelDiffeomorph Ψ Y).symm y) :=
-  (remodelDiffeomorph Ψ Y).symm.mfderivToContinuousLinearEquiv (by simp) y
-
 /-- The map `F.proj ∘ F.incl` read on the new models is the old one between the two identities. -/
 private theorem comp_remodel_eq :
     (remodelHomeomorph Φ B ∘ F.proj) ∘ (F.incl ∘ (remodelHomeomorph Ψ Y).symm) =
@@ -121,91 +100,41 @@ private theorem preimage_remodel_proj (b : Remodel Φ B) :
   ext x
   exact (remodelHomeomorph Φ B).toEquiv.eq_symm_apply.symm
 
-/-- The vertical tangent spaces of the family on the new models are the images of the old ones
-under the inverse of the derivative of the identity `Remodel Ψ Y → Y`. -/
+/-- The vertical tangent spaces of the family on the new models are those of
+`(F.proj ∘ F.incl) ∘ (remodelDiffeomorph Ψ Y).symm`: reading the base in `Remodel Φ B` does not
+change them. -/
 private theorem ker_mfderiv_comp_remodel (y : Remodel Ψ Y) :
     (mfderiv (I'.prod 𝓘(ℝ, ℂ)) I'
         ((remodelHomeomorph Φ B ∘ F.proj) ∘ (F.incl ∘ (remodelHomeomorph Ψ Y).symm)) y).ker =
-      (F.verticalSpace ((remodelDiffeomorph Ψ Y).symm y)).map
-        ((remodelTangentEquiv Ψ y).symm : _ →ₗ[ℝ] _) := by
+      (mfderiv (I'.prod 𝓘(ℝ, ℂ)) I ((F.proj ∘ F.incl) ∘ (remodelDiffeomorph Ψ Y).symm) y).ker := by
   have hf : MDifferentiableAt (I'.prod 𝓘(ℝ, ℂ)) I
       ((F.proj ∘ F.incl) ∘ (remodelDiffeomorph Ψ Y).symm) y :=
     (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp)).comp y
       ((remodelDiffeomorph Ψ Y).symm.mdifferentiable (by simp) y)
   rw [comp_remodel_eq,
-    ((remodelDiffeomorph Φ B).isLocalDiffeomorph _).ker_mfderiv_comp (by simp) hf,
-    ((remodelDiffeomorph Ψ Y).symm.isLocalDiffeomorph y).mfderiv_comp (by simp),
-    ← Diffeomorph.mfderivToContinuousLinearEquiv_coe (hn := by simp),
-    ContinuousLinearMap.toLinearMap_comp, LinearMap.ker_comp]
-  exact Submodule.comap_equiv_eq_map_symm (remodelTangentEquiv Ψ y).toLinearEquiv _
+    ((remodelDiffeomorph Φ B).isLocalDiffeomorph _).ker_mfderiv_comp (by simp) hf]
 
 /-- The vertical tangent spaces of `F` and of the family on the new models, as linearly
-equivalent spaces. -/
+equivalent spaces: the inverse of the derivative of the identity `Remodel Ψ Y → Y`, restricted to
+vertical spaces. -/
 private abbrev verticalSpaceEquiv (y : Remodel Ψ Y) :
     F.verticalSpace ((remodelDiffeomorph Ψ Y).symm y) ≃ₗ[ℝ]
       (mfderiv (I'.prod 𝓘(ℝ, ℂ)) I'
         ((remodelHomeomorph Φ B ∘ F.proj) ∘ (F.incl ∘ (remodelHomeomorph Ψ Y).symm)) y).ker :=
-  (remodelTangentEquiv Ψ y).symm.toLinearEquiv.ofSubmodules _ _
-    (ker_mfderiv_comp_remodel F Φ Ψ y).symm
+  ((LinearEquiv.ofEq _ _ (ker_mfderiv_comp_remodel F Φ Ψ y)).trans
+    ((remodelDiffeomorph Ψ Y).symm.mfderivKerEquiv I (by simp) rfl y).toLinearEquiv).symm
 
-/-- The inverse of `verticalSpaceEquiv` acts on tangent vectors as the derivative of the identity
-`Remodel Ψ Y → Y`. -/
+/-- The inverse of `verticalSpaceEquiv` is the derivative of the identity `Remodel Ψ Y → Y`, on
+vertical vectors. -/
 private theorem coe_verticalSpaceEquiv_symm_apply (y : Remodel Ψ Y)
     (v : (mfderiv (I'.prod 𝓘(ℝ, ℂ)) I'
       ((remodelHomeomorph Φ B ∘ F.proj) ∘ (F.incl ∘ (remodelHomeomorph Ψ Y).symm)) y).ker) :
     ((verticalSpaceEquiv F Φ Ψ y).symm v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) _) =
-      mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm y v := by
-  rw [← Diffeomorph.mfderivToContinuousLinearEquiv_apply (hn := by simp)]
-  simp [verticalSpaceEquiv]
-
-/-- The derivative of the identity `Remodel Ψ Y → Y` carries the transported fibre structure to
-that of `F`. -/
-private theorem mfderiv_transport_apply (y : Remodel Ψ Y)
-    (v : (mfderiv (I'.prod 𝓘(ℝ, ℂ)) I'
-      ((remodelHomeomorph Φ B ∘ F.proj) ∘ (F.incl ∘ (remodelHomeomorph Ψ Y).symm)) y).ker) :
-    mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm y
-        ((F.verticalStructure ((remodelDiffeomorph Ψ Y).symm y)).transport
-          (verticalSpaceEquiv F Φ Ψ y) v) =
-      F.verticalStructure ((remodelDiffeomorph Ψ Y).symm y)
-        ((verticalSpaceEquiv F Φ Ψ y).symm v) := by
-  rw [AlmostComplexStructure.transport_apply, LinearEquiv.ofSubmodules_apply,
-    ContinuousLinearEquiv.coe_toLinearEquiv,
-    ← Diffeomorph.mfderivToContinuousLinearEquiv_apply (hn := by simp),
-    ContinuousLinearEquiv.apply_symm_apply]
-
-/-- The endomorphism field of the tangent bundle of `Remodel Ψ Y` that a field `J` of `Y`
-induces: conjugation by the derivatives of the identity. -/
-private abbrev remodelEndomorphism
-    (J : ∀ y : Y, TangentSpace (I.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) y)
-    (y : Remodel Ψ Y) :
-    TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y :=
-  ((remodelTangentEquiv Ψ y).symm : _ →L[ℝ] _) ∘L J ((remodelDiffeomorph Ψ Y).symm y) ∘L
-    (remodelTangentEquiv Ψ y : _ →L[ℝ] _)
-
-variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
-/-- The induced endomorphism field is smooth at each point where `J` is smooth. -/
-private theorem contMDiffAt_remodelEndomorphism
-    {J : ∀ y : Y, TangentSpace (I.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) y}
-    {y : Remodel Ψ Y}
-    (hJ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) ((I.prod 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, (E × ℂ) →L[ℝ] (E × ℂ))) ∞
-      (fun y ↦ TotalSpace.mk' ((E × ℂ) →L[ℝ] (E × ℂ))
-        (E := fun y : Y ↦ TangentSpace (I.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) y)
-        y (J y)) ((remodelDiffeomorph Ψ Y).symm y)) :
-    ContMDiffAt (I'.prod 𝓘(ℝ, ℂ)) ((I'.prod 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, (E' × ℂ) →L[ℝ] (E' × ℂ))) ∞
-      (fun y ↦ TotalSpace.mk' ((E' × ℂ) →L[ℝ] (E' × ℂ))
-        (E := fun y : Remodel Ψ Y ↦
-          TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y)
-        y (remodelEndomorphism Ψ J y)) y := by
-  have h := (remodelDiffeomorph Ψ Y).symm.contMDiffAt_of_mfderiv_apply_eq (m := ∞) le_rfl
-    (P := Remodel Ψ Y) (IP := I'.prod 𝓘(ℝ, ℂ)) (Q := Y) (IQ := I.prod 𝓘(ℝ, ℂ))
-    (g := (remodelDiffeomorph Ψ Y).symm) (A := fun _ ↦ remodelEndomorphism Ψ J)
-    (B := fun _ ↦ J) (p := y) (x := y)
-    (.of_forall fun r v ↦ by
-      rw [← Diffeomorph.mfderivToContinuousLinearEquiv_coe (hn := by simp)]
-      exact (remodelTangentEquiv Ψ r.2).apply_symm_apply _)
-    ((remodelDiffeomorph Ψ Y).symm.contMDiff.contMDiffAt)
-    (hJ.comp ((remodelDiffeomorph Ψ Y).symm y, (remodelDiffeomorph Ψ Y).symm y) contMDiffAt_snd)
-  exact h.comp (f := fun y : Remodel Ψ Y ↦ (y, y)) y (contMDiffAt_id.prodMk contMDiffAt_id)
+      mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm y v :=
+  -- `(verticalSpaceEquiv F Φ Ψ y).symm v` is `mfderivKerEquiv` applied to `v`, read in the
+  -- kernel that `ker_mfderiv_comp_remodel` gives.
+  (remodelDiffeomorph Ψ Y).symm.coe_mfderivKerEquiv_apply (IB := I) (by simp) rfl y
+    (LinearEquiv.ofEq _ _ (ker_mfderiv_comp_remodel F Φ Ψ y) v)
 
 /-- A node chart of `F` is a node chart of the family on the new models, once its first
 coordinate is read in `Remodel Φ B`. -/
@@ -245,15 +174,10 @@ private theorem isNodeChart_remodel {x : X} {U : Set X} {V : Set B} {t : B → �
       fun _ hb ↦ hb
   · exact ((remodelHomeomorph Φ B).prodCongr (Homeomorph.refl (ℂ × ℂ))).isEmbedding.comp
       h.isEmbedding
-  · rw [Set.image_comp, h.image_eq]
-    ext ⟨b, z, w⟩
-    constructor
-    · rintro ⟨⟨b', z', w'⟩, hq, hp⟩
-      simp only [Prod.map_apply, id_eq, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl, rfl⟩ := hp
-      simpa using hq
-    · intro hp
-      exact ⟨((remodelHomeomorph Φ B).symm b, z, w), by simpa using hp, by simp⟩
+  · rw [Set.image_comp, h.image_eq, ← Homeomorph.refl_apply (ℂ × ℂ), ← Homeomorph.coe_prodCongr,
+      Homeomorph.image_eq_preimage_symm]
+    ext p
+    simp
   · rw [hsnd, hU]
     exact h.contMDiffOn_snd.comp (remodelDiffeomorph Ψ Y).symm.contMDiff.contMDiffOn
       fun _ hy ↦ hy
@@ -262,7 +186,9 @@ private theorem isNodeChart_remodel {x : X} {U : Set X} {V : Set B} {t : B → �
     have hD := (mfderiv_congr (I := I'.prod 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, ℂ × ℂ)) (x := y) hsnd).trans
       (((remodelDiffeomorph Ψ Y).symm.isLocalDiffeomorph y).mfderiv_comp (by simp)
         (fun y ↦ (φ (F.incl y)).2))
-    convert (h.isComplexLinear _ hy).comp_transport_symm (verticalSpaceEquiv F Φ Ψ y) using 1
+    convert (h.isComplexLinear _ hy).comp ((isComplexLinearMap_iff_isComplexLinear _ _ _).1
+      ((F.verticalStructure _).isComplexLinearMap_symm_transport (verticalSpaceEquiv F Φ Ψ y)))
+      using 1
     refine LinearMap.ext fun v ↦ ?_
     -- The two sides agree up to the identification of `TangentSpace 𝓘(ℝ, ℂ × ℂ) _` with `ℂ × ℂ`.
     refine (DFunLike.congr_fun hD (v : TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y)).trans (congrArg
@@ -303,14 +229,19 @@ def remodel [I'.Boundaryless] : NodalCurveFamily I' (Remodel Φ B) X (Remodel Ψ
     obtain ⟨U, hU, J, hJ, hJU⟩ := F.exists_contMDiffOn_restrict ((remodelDiffeomorph Ψ Y).symm y₀)
     refine ⟨(remodelDiffeomorph Ψ Y).symm ⁻¹' interior U,
       (remodelDiffeomorph Ψ Y).symm.continuous.continuousAt.preimage_mem_nhds
-        (interior_mem_nhds.2 hU), remodelEndomorphism Ψ J,
-      fun y hy ↦ (contMDiffAt_remodelEndomorphism Ψ
+        (interior_mem_nhds.2 hU),
+      fun y ↦
+        (mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm y).inverse ∘L
+          J ((remodelDiffeomorph Ψ Y).symm y) ∘L
+            mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm y,
+      fun y hy ↦ ((remodelDiffeomorph Ψ Y).symm.contMDiffAt_inverse_mfderiv_comp_comp le_rfl
         (hJ.contMDiffAt (mem_interior_iff_mem_nhds.1 hy))).contMDiffWithinAt, fun y hy v ↦ ?_⟩
-    rw [AlmostComplexStructure.transport_apply, LinearEquiv.ofSubmodules_apply,
-      ContinuousLinearEquiv.coe_toLinearEquiv, ← hJU _ (interior_subset hy),
+    rw [AlmostComplexStructure.transport_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.comp_apply, ← coe_verticalSpaceEquiv_symm_apply,
+      hJU _ (interior_subset hy)]
+    conv_lhs => rw [← (verticalSpaceEquiv F Φ Ψ y).symm_apply_apply (F.verticalStructure _ _),
       coe_verticalSpaceEquiv_symm_apply,
-      ← Diffeomorph.mfderivToContinuousLinearEquiv_apply (hn := by simp)]
-    simp only [remodelEndomorphism, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
+      ((remodelDiffeomorph Ψ Y).symm.isInvertible_mfderiv (by simp)).inverse_apply_self]
   exists_nodeChart x hx := by
     rw [(remodelHomeomorph Ψ Y).symm.surjective.range_comp] at hx
     obtain ⟨U, V, t, φ, h⟩ := F.exists_nodeChart x hx
@@ -353,9 +284,15 @@ theorem mem_remodel_verticalSpace_iff {y : Remodel Ψ Y}
     v ∈ (F.remodel Φ Ψ).verticalSpace y ↔
       mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm y v ∈
         F.verticalSpace ((remodelDiffeomorph Ψ Y).symm y) := by
-  rw [verticalSpace_def, remodel_proj, remodel_incl, ker_mfderiv_comp_remodel,
-    ← Diffeomorph.mfderivToContinuousLinearEquiv_apply (hn := by simp)]
-  exact Submodule.mem_map_equiv (e := (remodelTangentEquiv Ψ y).symm.toLinearEquiv) _
+  rw [verticalSpace_def, remodel_proj, remodel_incl, ker_mfderiv_comp_remodel]
+  refine ⟨fun hv ↦ ?_, fun hw ↦ ?_⟩
+  · simpa using
+      ((remodelDiffeomorph Ψ Y).symm.mfderivKerEquiv I (by simp) rfl y ⟨v, hv⟩).property
+  · have := (((remodelDiffeomorph Ψ Y).symm.mfderivKerEquiv I (by simp) rfl y).symm
+      ⟨_, hw⟩).property
+    simp only [Diffeomorph.coe_mfderivKerEquiv_symm_apply] at this
+    rwa [← Diffeomorph.mfderivToContinuousLinearEquiv_apply (hn := by simp),
+      ContinuousLinearEquiv.symm_apply_apply] at this
 
 /-- The vertical tangent spaces of the family on the new models are the preimages of those of `F`
 under the derivative of the identity `Remodel Ψ Y → Y`. -/
@@ -377,10 +314,13 @@ theorem mfderiv_remodel_verticalStructure_apply (y : Remodel Ψ Y)
   have hv : (verticalSpaceEquiv F Φ Ψ y).symm v =
       ⟨_, (F.mem_remodel_verticalSpace_iff Φ Ψ).1 v.property⟩ :=
     Subtype.ext (coe_verticalSpaceEquiv_symm_apply F Φ Ψ y v)
-  rw [← hv]
   -- The fibre structure of `F.remodel Φ Ψ` is, by definition, that of `F` transported along
   -- `verticalSpaceEquiv`.
-  exact mfderiv_transport_apply F Φ Ψ y v
+  have hJ : ((F.remodel Φ Ψ).verticalStructure y v : TangentSpace (I'.prod 𝓘(ℝ, ℂ)) y) =
+      verticalSpaceEquiv F Φ Ψ y
+        (F.verticalStructure _ ((verticalSpaceEquiv F Φ Ψ y).symm v)) :=
+    congrArg Subtype.val (AlmostComplexStructure.transport_apply _ _ _)
+  rw [← hv, hJ, ← coe_verticalSpaceEquiv_symm_apply, LinearEquiv.symm_apply_apply]
 
 end API
 
