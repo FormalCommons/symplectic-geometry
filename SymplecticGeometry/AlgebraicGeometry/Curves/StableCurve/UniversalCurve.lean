@@ -1260,6 +1260,46 @@ section NodeLocus
 
 variable {L : Type*} {C : TreeCurve L} [Fintype L]
 
+omit [Fintype L] in
+/-- **Cross ratios of the node locus from projections onto a component.** On a component `v` of a
+tree with labels `Option L`, let the marks of the labels in `A` project to `P₁`, those of the
+other labels to `P₂ ≠ P₁`, and the mark `none` to neither. Then the cross ratio at
+`(none, some b, some a, some a')` is `∞` whenever `a` and `a'` lie on one side of `A` and `b` on
+the other: on `v` the last two points agree and the first three are distinct. -/
+theorem crossRatios_optionQuad_eq_infty_of_pointToward {D : TreeCurve (Option L)} {v : D.V}
+    {A : Set L} {P₁ P₂ : OnePoint ℂ} (hP : P₁ ≠ P₂) (h₁ : D.pointToward v none ≠ P₁)
+    (h₂ : D.pointToward v none ≠ P₂) (hA : ∀ e ∈ A, D.pointToward v (some e) = P₁)
+    (hAc : ∀ e ∉ A, D.pointToward v (some e) = P₂) {b a a' : L} (hba : b ≠ a) (hba' : b ≠ a')
+    (haa' : a ≠ a') (ha' : a' ∈ A ↔ a ∈ A) (hb : b ∈ A ↔ a ∉ A) :
+    D.crossRatios (optionQuad b a a' hba hba' haa') = OnePoint.infty := by
+  have hn (e : L) : D.pointToward v none ≠ D.pointToward v (some e) := by
+    by_cases he : e ∈ A
+    · rw [hA e he]; exact h₁
+    · rw [hAc e he]; exact h₂
+  have hside : D.pointToward v (some a') = D.pointToward v (some a) ∧
+      D.pointToward v (some b) ≠ D.pointToward v (some a) := by
+    by_cases haA : a ∈ A
+    · rw [hA a haA, hA a' (ha'.2 haA), hAc b fun h ↦ hb.1 h haA]
+      exact ⟨rfl, hP.symm⟩
+    · rw [hAc a haA, hAc a' (mt ha'.1 haA), hA b (hb.2 haA)]
+      exact ⟨rfl, hP⟩
+  simp only [crossRatios_eq_infty_iff_of_pairwise_ne (v := v), coe_optionQuad, Matrix.cons_val,
+    hn, hside, ne_eq, not_false_eq_true]
+
+/-- **A point of the universal curve read off a component is in the node locus.** For a stable
+tree `D` with labels `Option L` and a component `v`, let the marks of the labels in `A` project to
+`P₁`, those of the other labels to `P₂ ≠ P₁`, and the mark `none` to neither, with at least two
+labels in `A` and two outside it. Then the point of `D` lies in `nodeLocus L`. -/
+theorem toModuli_mem_nodeLocus_of_pointToward {D : TreeCurve (Option L)} (hD : D.IsStable)
+    {v : D.V} {A : Set L} {P₁ P₂ : OnePoint ℂ} (hP : P₁ ≠ P₂) (h₁ : D.pointToward v none ≠ P₁)
+    (h₂ : D.pointToward v none ≠ P₂) (hA : ∀ e ∈ A, D.pointToward v (some e) = P₁)
+    (hAc : ∀ e ∉ A, D.pointToward v (some e) = P₂) (hA₂ : ∃ a ∈ A, ∃ a' ∈ A, a ≠ a')
+    (hAc₂ : ∃ b ∉ A, ∃ b' ∉ A, b ≠ b') :
+    D.toModuli hD ∈ nodeLocus L := by
+  refine mem_nodeLocus_iff.2 ⟨A, hA₂, hAc₂, fun b a a' hba hba' haa' ha' hb ↦ ?_⟩
+  rw [coe_toModuli]
+  exact crossRatios_optionQuad_eq_infty_of_pointToward hP h₁ h₂ hA hAc hba hba' haa' ha' hb
+
 open Classical in
 /-- **The new mark at a node lies in the node locus**, with the labels split by the two sides of
 the node. -/
@@ -1269,8 +1309,12 @@ private theorem toModuli_bubbleNode_mem_nodeLocus (hC : C.IsStable) (f : C.Flag)
   have hp (j : L) : (C.bubbleNode f).pointToward none (some j) =
       if j ∈ A then ((0 : ℂ) : OnePoint ℂ) else OnePoint.infty :=
     pointToward_bubbleNode_none_some f j
-  rw [mem_nodeLocus_iff, coe_toModuli]
-  refine ⟨A, ?_, ?_, ?_⟩
+  -- On the new sphere the new mark sits at `1`, the labels of `A` at `0` and the others at `∞`.
+  refine toModuli_mem_nodeLocus_of_pointToward _ (v := none) (A := A)
+    (P₁ := ((0 : ℂ) : OnePoint ℂ)) (P₂ := OnePoint.infty) (OnePoint.coe_ne_infty _)
+    (by rw [pointToward_bubbleNode_none_none]; simp)
+    (by rw [pointToward_bubbleNode_none_none]; exact OnePoint.coe_ne_infty _)
+    (fun j hj ↦ by rw [hp, ite_eq_left hj]) (fun j hj ↦ by rw [hp, ite_eq_right hj]) ?_ ?_
   · -- Two marks lie beyond the branch `(f, true)`, on the side of `C.data.fst f`.
     obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, true)
     rw [serreGraph_src_true] at hi hj
@@ -1288,34 +1332,6 @@ private theorem toModuli_bubbleNode_mem_nodeLocus (hC : C.IsStable) (f : C.Flag)
       rw [hp, ite_eq_left hkA] at h
       exact OnePoint.coe_ne_infty _ h
     exact ⟨i, hnmem hi, j, hnmem hj, hij⟩
-  · intro b a a' hba hba' haa' ha' hb
-    have e0 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 0) =
-        ((1 : ℂ) : OnePoint ℂ) := by
-      rw [coe_optionQuad, Matrix.cons_val_zero]
-      exact pointToward_bubbleNode_none_none f
-    by_cases ha : a ∈ A
-    · have e1 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 1) =
-          OnePoint.infty := by
-        simp [hp, show b ∉ A from fun h ↦ hb.1 h ha]
-      have e2 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 2) =
-          ((0 : ℂ) : OnePoint ℂ) := by
-        simp [hp, ha]
-      have e3 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 3) =
-          ((0 : ℂ) : OnePoint ℂ) := by
-        simp [hp, ha'.2 ha]
-      exact (crossRatios_eq_infty_iff_of_pairwise_ne (v := none) (by rw [e0, e1]; simp)
-        (by rw [e0, e2]; simp) (by rw [e1, e2]; simp)).2 (e3.trans e2.symm)
-    · have e1 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 1) =
-          ((0 : ℂ) : OnePoint ℂ) := by
-        simp [hp, hb.2 ha]
-      have e2 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 2) =
-          OnePoint.infty := by
-        simp [hp, ha]
-      have e3 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 3) =
-          OnePoint.infty := by
-        simp [hp, show a' ∉ A from fun h ↦ ha (ha'.1 h)]
-      exact (crossRatios_eq_infty_iff_of_pairwise_ne (v := none) (by rw [e0, e1]; simp)
-        (by rw [e0, e2]; simp) (by rw [e1, e2]; simp)).2 (e3.trans e2.symm)
 
 variable [DecidableEq L]
 

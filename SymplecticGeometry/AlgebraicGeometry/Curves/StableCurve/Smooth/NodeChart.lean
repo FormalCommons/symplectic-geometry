@@ -288,87 +288,55 @@ theorem mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
   -- The marks of the other labels project onto `v` away from the moving point.
   have hm (e : L) : D.pointToward v (Option.some e) ≠ D.pointToward v none :=
     (TreeCurve.fst_marking_point_eq_iff hD).1 rfl _ (Option.some_ne_none e)
-  -- A vanishing coordinate for a triple `t` gives a component `u ≠ v`, such that each label apart
-  -- from `t 0` in the frame `t` projects onto `v` at the flag point toward `u`.
-  have key (t : Fin 3 ↪ L)
-      (ht : (D.toModuli hD : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone = (0 : ℂ)) :
-      ∃ u, ∀ e, normalizedCoords (proj h (D.toModuli hD)) t e ≠
-          normalizedCoords (proj h (D.toModuli hD)) t (t 0) →
-        D.pointToward v (Option.some e) = D.flagPointToward v u := by
-    obtain ⟨u, hu⟩ := D.exists_injective_pointToward (t.trans Function.Embedding.some)
-    obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hu
-    simp only [Function.Embedding.trans_apply, Function.Embedding.some_apply] at h01 h02 h12
-    rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_eq_zero_iff_of_pairwise_ne (v := u)
-      (by simpa using h01) (by simpa using h02) (by simpa using h12)] at ht
-    simp only [Function.Embedding.snocNone_three, Function.Embedding.snocNone_zero] at ht
-    have huv : u ≠ v := by
-      rintro rfl
-      exact hm (t 0) ht.symm
-    refine ⟨u, fun e he ↦ TreeCurve.pointToward_eq_flagPointToward_of_pointToward_ne huv ?_⟩
-    rw [← TreeCurve.pointToward_of_fst_ne (Ne.symm huv), ht]
-    rw [normalizedCoords_proj, normalizedCoords_proj, TreeCurve.coe_toModuli] at he
-    exact fun h' ↦ he ((TreeCurve.pointToward_eq_pointToward_iff_normalizedCoords_eq hu _ _).1 h')
-  obtain ⟨u₁, hu₁⟩ := key (l.nodeTripleFst f) hz
-  obtain ⟨u₂, hu₂⟩ := key (l.nodeTripleSnd f) hw
+  rw [nodeCoordFst_def, TreeCurve.coe_toModuli] at hz
+  rw [nodeCoordSnd_def, TreeCurve.coe_toModuli] at hw
+  obtain ⟨u₁, -, hu₁⟩ :=
+    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hD hz
+  obtain ⟨u₂, -, hu₂⟩ :=
+    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hD hw
   set P₁ := D.flagPointToward v u₁
   set P₂ := D.flagPointToward v u₂
-  simp only [coe_nodeTripleFst, coe_nodeTripleSnd, Matrix.cons_val_zero] at hu₁ hu₂
-  have hP (e : L) :
-      D.pointToward v (Option.some e) = P₁ ∨ D.pointToward v (Option.some e) = P₂ :=
-    (hy e).imp (hu₁ e) (hu₂ e)
+  have hself (t : Fin 3 ↪ L) (k : Fin 3) :
+      normalizedCoords D.crossRatios (t.trans .some) (Option.some (t k)) =
+        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] k := by
+    simpa using normalizedCoords_apply_self D.crossRatios (t.trans .some) k
   -- `a`, `b` project onto `v` at `P₁`, and `c`, `d` at `P₂`.
   have hP₁ (k : Fin 3) (hk : k ≠ 0) :
       D.pointToward v (Option.some (l.nodeTripleFst f k)) = P₁ :=
     hu₁ _ <| by
-      rw [show l.quad f 2 = l.nodeTripleFst f 0 by simp, normalizedCoords_apply_self,
-        normalizedCoords_apply_self]
-      fin_cases k <;> simp_all
+      rw [hself, hself]
+      fin_cases k <;> simp at hk ⊢
   have hP₂ (k : Fin 3) (hk : k ≠ 0) :
       D.pointToward v (Option.some (l.nodeTripleSnd f k)) = P₂ :=
     hu₂ _ <| by
-      rw [show l.quad f 0 = l.nodeTripleSnd f 0 by simp, normalizedCoords_apply_self,
-        normalizedCoords_apply_self]
-      fin_cases k <;> simp_all
+      rw [hself, hself]
+      fin_cases k <;> simp at hk ⊢
   simp only [coe_nodeTripleFst, coe_nodeTripleSnd] at hP₁ hP₂
   have ha := hP₁ 2 (by decide)
   have hb := hP₁ 1 (by decide)
   have hc := hP₂ 2 (by decide)
   have hd := hP₂ 1 (by decide)
   simp only [Matrix.cons_val] at ha hb hc hd
+  -- By the condition on the base point, every label projects onto `v` at `P₁` or at `P₂`.
+  simp only [normalizedCoords_proj, TreeCurve.coe_toModuli] at hy
+  rw [show l.nodeTripleFst f 0 = l.quad f 2 by simp] at hu₁
+  rw [show l.nodeTripleSnd f 0 = l.quad f 0 by simp] at hu₂
+  have hP (e : L) :
+      D.pointToward v (Option.some e) = P₁ ∨ D.pointToward v (Option.some e) = P₂ :=
+    (hy e).imp (hu₁ e) (hu₂ e)
   -- The two flag points differ: otherwise the marks would project onto `v` at two points only.
   have hP₁₂ : P₁ ≠ P₂ := by
     intro hPP
-    have hall (e : L) : D.pointToward v (Option.some e) = P₁ :=
-      (hP e).elim id (·.trans hPP.symm)
-    obtain ⟨i, j, hij, hi, hj⟩ := TreeCurve.exists_pointToward_ne_ne hD v (D.pointToward v none)
+    obtain ⟨i, hi, hi'⟩ := TreeCurve.exists_pointToward_ne_and_ne hD v (D.pointToward v none) P₁
     cases i with
     | none => exact hi rfl
-    | some i =>
-      cases j with
-      | none => exact hj rfl
-      | some j => exact hij ((hall i).trans (hall j).symm)
-  set A : Set L := {e | D.pointToward v (Option.some e) = P₁}
-  have hA (e : L) (he : e ∉ A) : D.pointToward v (Option.some e) = P₂ := (hP e).resolve_left he
-  refine mem_nodeLocus_iff.2 ⟨A, ⟨l.quad f 0, ha, l.quad f 1, hb,
-    (l.quad f).injective.ne (by decide)⟩, ⟨l.quad f 2, ?_, l.quad f 3, ?_,
-    (l.quad f).injective.ne (by decide)⟩, fun b a a' hba hba' haa' ha' hb ↦ ?_⟩
-  · exact fun h' ↦ hP₁₂ ((h' : _ = P₁).symm.trans hc)
-  · exact fun h' ↦ hP₁₂ ((h' : _ = P₁).symm.trans hd)
-  have hne : D.pointToward v (Option.some b) ≠ D.pointToward v (Option.some a) := by
-    by_cases haA : a ∈ A
-    · rw [hA b fun h' ↦ hb.1 h' haA, (haA : _ = P₁)]
-      exact hP₁₂.symm
-    · rw [(hb.2 haA : _ = P₁), hA a haA]
-      exact hP₁₂
-  rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_eq_infty_iff_of_pairwise_ne (v := v)]
-  · simp only [coe_optionQuad, Matrix.cons_val]
-    by_cases haA : a ∈ A
-    · exact (ha'.2 haA : _ = P₁).trans (haA : _ = P₁).symm
-    · rw [hA a' (mt ha'.1 haA), hA a haA]
-  all_goals simp only [coe_optionQuad, Matrix.cons_val]
-  · exact (hm b).symm
-  · exact (hm a).symm
-  · exact hne
+    | some i => exact hi' ((hP i).elim id (·.trans hPP.symm))
+  exact TreeCurve.toModuli_mem_nodeLocus_of_pointToward hD (v := v)
+    (A := {e | D.pointToward v (Option.some e) = P₁}) hP₁₂ (fun h' ↦ hm _ (ha.trans h'.symm))
+    (fun h' ↦ hm _ (hc.trans h'.symm)) (fun _ he ↦ he) (fun e he ↦ (hP e).resolve_left he)
+    ⟨l.quad f 0, ha, l.quad f 1, hb, (l.quad f).injective.ne (by decide)⟩
+    ⟨l.quad f 2, fun h' ↦ hP₁₂ (h'.symm.trans hc), l.quad f 3, fun h' ↦ hP₁₂ (h'.symm.trans hd),
+      (l.quad f).injective.ne (by decide)⟩
 
 /-- **Near the node, where both node coordinates vanish, the point is in the node locus.** At the
 point of the universal curve over the class of a stable tree `C` given by the node of `f`, every
@@ -383,9 +351,8 @@ theorem eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
   set x : Moduli (Option L) := (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L))
   have hx : proj h x = C.toModuli hC := proj_fiberHomeomorph hC _
   have hcont (t : Fin 3 ↪ L) (e : L) :
-      Continuous fun y : Moduli (Option L) ↦ normalizedCoords (proj h y) t e :=
-    (continuous_apply e).comp ((continuous_normalizedCoords t).comp
-      (continuous_subtypeVal.comp (continuous_proj h)))
+      Continuous fun y : Moduli (Option L) ↦ normalizedCoords (proj h y) t e := by
+    fun_prop
   have hall : ∀ᶠ y in 𝓝 x, ∀ e : L,
       normalizedCoords (proj h y) (l.nodeTripleFst f) e ≠
           normalizedCoords (proj h y) (l.nodeTripleFst f) (l.quad f 2) ∨
