@@ -142,6 +142,8 @@ def map (f : x ⟶ y) (v : x.Variation) : y.Variation where
 
 variable (f : x ⟶ y) (v : x.Variation)
 
+/-- The maps of a variation carried along `f` are those of the variation composed with the
+homeomorphism of punctured domains of the inverse of `f`. -/
 theorem map_u (τ : ℝ) :
     (v.map f).u τ = v.u τ ∘ TrajectoryDomain.puncturedHomeomorph (inv f.val.hom).domainIso :=
   (rfl)
