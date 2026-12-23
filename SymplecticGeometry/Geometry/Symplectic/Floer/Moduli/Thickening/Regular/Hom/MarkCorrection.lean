@@ -217,7 +217,9 @@ theorem mfderiv_φ_eq_comp_markingIso (e : x.Iso y) (α : A)
         ((e.markingIso α).toIso.realMFDeriv z) := by
   -- `x.φ α` is `e.markingIso α` followed by `y.φ α`, over the same point of the base
   -- (`Iso.sigma_mk_b_trans_φ`); the real derivative at `z`, read in `ℂ →L[ℝ] ℂ`, depends only on
-  -- the dependent pair.
+  -- the dependent pair. `@id (ℂ →L[ℝ] ℂ)` gives the derivatives of all pairs one type: each is
+  -- typed by tangent spaces at points that depend on the pair, which are `ℂ` only once
+  -- `TangentSpace` is unfolded, and a type ascription does not do that here.
   refine (congrArg (fun s : Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α)
       (α.val.2.chart.fibre b).marking ↦ @id (ℂ →L[ℝ] ℂ) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) s.2 z))
     (e.sigma_mk_b_trans_φ α)).symm.trans ?_
