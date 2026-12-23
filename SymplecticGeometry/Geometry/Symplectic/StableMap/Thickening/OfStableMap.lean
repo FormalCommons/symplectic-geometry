@@ -118,23 +118,9 @@ theorem extend_toThickenedMap :
     x.toThickenedMap.extend (Finset.empty_subset A) (fun γ _ ↦ hT γ) (fun γ _ ↦ m' γ)
         (fun γ _ ↦ hm₁ γ) (fun γ _ ↦ hm₂ γ) (fun γ _ ↦ b γ) (fun γ _ ↦ φ γ) =
       ofStableMap x A hT m' hm₁ hm₂ b φ := by
-  -- `extend_ofStableMap` does not apply as it is: its thickened map for `∅` carries the
-  -- restrictions of `m'`, `b` and `φ`, which are not those of `x.toThickenedMap` by `rfl`, and
-  -- the other arguments of `extend` depend on that map, so `ofStableMap_empty` cannot rewrite it.
-  -- The proof is that of `extend_ofStableMap`, with no datum in `∅`.
-  have hd (γ : A) : extendFibreData x.toThickenedMap (fun γ _ ↦ m' γ) (fun γ _ ↦ b γ)
-      (fun γ _ ↦ φ γ) γ = ⟨m' γ, b γ, φ γ⟩ :=
-    extendFibreData_of_notMem _ _ _ _ γ (Finset.notMem_empty _)
-  dsimp only [extend, toThickenedMap, ofStableMap]
+  rw [← extend_ofStableMap x A hT m' hm₁ hm₂ b φ (Finset.empty_subset A)]
   congr 1
-  · exact funext fun γ ↦ congrArg Sigma.fst (hd γ)
-  · exact proof_irrel_heq _ _
-  · exact proof_irrel_heq _ _
-  · exact funext fun γ ↦ congrArg (fun d ↦ d.2.1) (hd γ)
-  · refine Function.hfunext rfl fun γ γ' hγ ↦ ?_
-    cases eq_of_heq hγ
-    exact congr_arg_heq (fun d ↦ d.2.2) (hd γ)
-  · exact proof_irrel_heq _ _
+  exact (ofStableMap_empty x ..).symm
 
 /-- The restriction of the thickened map of a stable map `x` to the empty set of data is the
 thickened map of `x` for no data. -/
