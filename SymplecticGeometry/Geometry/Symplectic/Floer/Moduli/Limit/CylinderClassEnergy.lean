@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderClassArea
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
+import SymplecticGeometry.Topology.Homotopy.CylinderLoops.Integral
 import TauCeti.Geometry.Symplectic.Floer.CylinderAction
 import TauCeti.MeasureTheory.Integral.IntegralEqImproper
-import TauCeti.MeasureTheory.Integral.IntervalIntegral.JointConvergence
 import TauCeti.Topology.Constructions.SumProd
 
 /-!
@@ -30,8 +30,6 @@ sign `+`: it is the limit of the rectangle integrals `∫_{[-T, T] × [0, 1]} u^
 
 ## Main results
 
-* `SymplecticGeometry.tendsto_intervalIntegral_of_tendsto_toLoop`: the Hamiltonian terms of the
-  loops of a cylinder converge to the Hamiltonian term of their limit loop.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`: the
   energy identity above.
 
@@ -48,7 +46,9 @@ its private step `tendsto_setIntegral_floerEnergyDensity_Icc_prod`), with the sa
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_Icc_prod`).
 The limit of the area term is the area of the class of `u`
 (`SymplecticGeometry.CylinderClass.tendsto_rectangleIntegral_ofAsymptotic`), in place of the
-change of area of a cap class carried along `u`.
+change of area of a cap class carried along `u`. The Hamiltonian terms at the ends converge by
+`SymplecticGeometry.tendsto_intervalIntegral_of_tendsto_toLoop`
+(`Topology/Homotopy/CylinderLoops/Integral.lean`).
 
 ## References
 
@@ -62,28 +62,6 @@ public section
 
 open Set Function MeasureTheory Filter Topology
 open scoped Manifold
-
-namespace SymplecticGeometry
-
-/-- **The Hamiltonian terms of the loops of an asymptotic cylinder converge.** Let `w` be a
-continuous cylinder whose values converge, near every `t ∈ [0, 1]` and along a countably
-generated filter `l` in `s`, to the loop `x : C(AddCircle 1, X)` at `t`. Then for a continuous
-time-dependent function `H`, the integrals `∫₀¹ H t (w (s, t)) dt` converge along `l` to
-`∫₀¹ H t (x t) dt`. -/
-theorem tendsto_intervalIntegral_of_tendsto_toLoop {X F : Type*} [TopologicalSpace X]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {H : ℝ → X → F} (hH : Continuous (uncurry H))
-    {w : ℝ × ℝ → X} (hw : Continuous w) {l : Filter ℝ} [l.IsCountablyGenerated]
-    {x : C(AddCircle (1 : ℝ), X)}
-    (h : ∀ t : unitInterval, Tendsto w (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))) :
-    Tendsto (fun s ↦ ∫ t in (0 : ℝ)..1, H t (w (s, t))) l
-      (𝓝 (∫ t in (0 : ℝ)..1, H t (x t))) := by
-  refine TauCeti.tendsto_intervalIntegral_comp_of_tendsto_prod (γ := fun s t ↦ w (s, t)) hH
-    (Eventually.of_forall fun s ↦ (by fun_prop : Continuous fun t : ℝ ↦ w (s, t)).continuousOn)
-    fun t ht ↦ ?_
-  rw [uIcc_of_le zero_le_one] at ht
-  simpa using (h ⟨t, ht⟩).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
-
-end SymplecticGeometry
 
 namespace TauCeti.SmoothTwoForm.IsNondegenerate
 
