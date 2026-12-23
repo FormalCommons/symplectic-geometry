@@ -102,10 +102,11 @@ theorem mfderiv_smul_φ (z : Σ i, x.curve.X i) :
     mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ((γ • x).φ α) z =
       ((α.val.chart.fibreIso (γ α) (x.b α)).toIso.realMFDeriv (x.φ α z)).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) := by
-  set ε := α.val.chart.fibreIso (γ α) (x.b α)
-  rw [smul_φ, ← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso, ← Iso.realMFDeriv_def,
-    ← Iso.realMFDeriv_def, AuxiliaryIso.toIso_trans]
-  exact Iso.realMFDeriv_trans (x.φ α).toIso ε.toIso z
+  rw [smul_φ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+  -- so the two sides agree only once `TangentSpace` is unfolded.
+  rfl
 
 variable [FiniteDimensional ℝ F]
 
