@@ -47,6 +47,12 @@ chart at `y`: the chain rule and Mathlib's `TangentBundle.continuousLinearMapAt_
 `g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
 product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `x` off it.
 
+`mvfderiv_eq_of_hasMFDerivAt_sub_zero` says that two maps into a normed space whose difference
+has derivative zero at `x` have the same differential there, with no differentiability asked of
+either: one is differentiable at `x` exactly when the other is, by Mathlib's
+`MDifferentiableAt.sub`, so either Mathlib's sum rule `mvfderiv_fun_add` applies or both
+differentials are zero (`mvfderiv_zero_of_not_mdifferentiableAt`).
+
 `mfderiv_apply_mem_ker_of_const_line` says that if `g ∘ f` is constant along the line through
 `z` in the direction `w`, for a map `f` on a normed space and a map `g` differentiable at `f z`,
 then `df_z w` lies in the kernel of `dg_(f z)`. It combines Tau Ceti's
@@ -176,6 +182,32 @@ theorem mvfderiv_mul_eq_zero_of_mem_tsupport_imp {f g : M → 𝕜} {x : M}
   · exact mvfderiv_of_notMem_tsupport fun h ↦ hx (tsupport_mul_subset_left h)
 
 end MulTsupport
+
+section SubZero
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- If the difference of two maps `g` and `h` into a normed space has derivative zero at `x`,
+then `g` and `h` have the same differential at `x`. Neither map need be differentiable there:
+`g` is differentiable at `x` exactly when `h` is, and otherwise both differentials are zero. -/
+theorem mvfderiv_eq_of_hasMFDerivAt_sub_zero {g h : M → F} {x : M}
+    (hgh : HasMFDerivAt I 𝓘(𝕜, F) (fun y ↦ g y - h y) x 0) :
+    mvfderiv I g x = mvfderiv I h x := by
+  have h0 : mvfderiv I (fun y ↦ g y - h y) x = 0 :=
+    TauCeti.mvfderiv_eq_zero_iff.2 hgh.mfderiv
+  by_cases hh : MDifferentiableAt I 𝓘(𝕜, F) h x
+  · have hg : (fun y ↦ (g y - h y) + h y) = g := funext fun y ↦ sub_add_cancel (g y) (h y)
+    rw [← hg, mvfderiv_fun_add hgh.mdifferentiableAt hh, h0, zero_add]
+  · have hg : ¬MDifferentiableAt I 𝓘(𝕜, F) g x := fun hg ↦ hh <| by
+      have he : g - (fun y ↦ g y - h y) = h := funext fun y ↦ sub_sub_cancel (g y) (h y)
+      exact he ▸ hg.sub hgh.mdifferentiableAt
+    rw [mvfderiv_zero_of_not_mdifferentiableAt hg, mvfderiv_zero_of_not_mdifferentiableAt hh]
+
+end SubZero
 
 section ConstLine
 

@@ -78,6 +78,8 @@ open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
+open CurveChart.Unfolding (eq_followedMarks followedMarks)
+
 namespace Floer
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -258,7 +260,7 @@ theorem exists_continuation_extraMark_mfderiv_eq_markCorrection (k : Fin α.val.
 /-- **The followed marks move by the mark corrections.** For the `k`-th extra mark of a datum
 `α`, there is a path `ζ` in the normalization of the segment of `α`, smooth near `0`, with
 `ζ 0` the mark, such that for `τ` near `0` the `k`-th followed mark of the pair of `v.u τ` and
-the simplex coordinate of `v.flowLine τ` (`ThickenedTrajectory.followedMarks`) is `ζ τ`, whenever
+the simplex coordinate of `v.flowLine τ` (`CurveChart.Unfolding.followedMarks`) is `ζ τ`, whenever
 that pair follows the marks, which it does for `τ` near `0` (`Variation.eventually_followsMarks`).
 The velocity of `ζ` at `0` is the mark correction (`ThickenedTrajectory.markCorrection`) of the
 velocity at `0` of the displacement of the variation at the mark (`Variation.displacement`). -/
@@ -306,7 +308,7 @@ theorem hasMFDerivAt_markDirection :
 /-- **The followed marks, carried to the fibre, move as `markDirection` says.** There is a tuple
 `ζ τ` of points of the normalization of the segment of a datum `α`, starting at the extra marks,
 such that for `τ` near `0` the followed marks of the pair of `v.u τ` and the simplex coordinate
-of `v.flowLine τ` (`ThickenedTrajectory.followedMarks`) are `ζ τ`, whenever that pair follows the
+of `v.flowLine τ` (`CurveChart.Unfolding.followedMarks`) are `ζ τ`, whenever that pair follows the
 marks, which it does for `τ` near `0` (`Variation.eventually_followsMarks`). The tuple
 `(x.φ α).mapPosition (ζ τ)` of positions of the auxiliary marks of the fibre over `x.b α` is
 smooth near `0`, and its derivative at `0` is that of the motion of the marks

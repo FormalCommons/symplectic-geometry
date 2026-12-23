@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndArea
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import TauCeti.Geometry.Symplectic.Hamiltonian.ContractibleAction.NearbyLoops
 
