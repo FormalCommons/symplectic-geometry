@@ -578,8 +578,9 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   -- The chain bounds its parameters, and so the moved ones, but for the upper bound on the
   -- parameter of box `k`, which grows when `t ≤ 0`.
-  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
-    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
+  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a :=
+    (D.updateBox (k + 1) ρ₂ r' T).param_mem_pi_of_snoc_mem_pieceChains hx
+      (Icc_subset_Icc_right ha')
   have hb : b ∈ Icc 0 a' := ((D.updateBox (k + 1) ρ₂ r' T).mem_pieceChains_snoc.1 hx).2.1
   have hτk : 0 ≤ τ (Fin.last k) := (hτ _ trivial).1
   have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
@@ -706,8 +707,9 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   -- The chain puts `τ` in `[0, a'] ^ (k + 1)`, and `a' ≤ a`.
-  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
-    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
+  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a :=
+    (D.updateBox (k + 1) ρ₂ r' T).param_mem_pi_of_snoc_mem_pieceChains hx
+      (Icc_subset_Icc_right ha')
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall_of_nonpos hread hτ hy
     (mem_closedBall_zero_iff.2 hv.le) hvz hε] with t hclose ht htT
   exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
