@@ -48,7 +48,7 @@ of the flow line at `τ` applied to `D τ (0, 1)`. Off the segment of a datum bo
 vanish; on a cylinder of the segment the regular term is the frozen term plus the mark term
 (`regCylinderTerm_of_mem`), and the moving term minus these, read in the trivialization at the
 point `γ 0` of `M`, where `γ τ` is the value of `v.u τ` at the point, vanishes at `τ = 0` and has
-derivative zero there (`Variation.hasDerivAt_movingPullback_sub_comp` at the point
+derivative zero there (`Variation.hasDerivAt_movingPullback_sub` at the point
 `Complex.cylinderExp z` of the segment, with the linear map `OnePoint.cylinderExpDeriv z`).
 The structure read in tangent coordinates is continuous in `τ`
 (`Variation.continuousAt_inCoordinates_toEndomorphism_J_flowLine`). So the reading of the
@@ -161,7 +161,7 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
     by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
     · -- `OnePoint.cylinderExpDeriv z` lands in the tangent space of `OnePoint ℂ` at the point,
       -- which is `ℂ`; the `show` gives it the type that the shared lemma asks for.
-      obtain ⟨hd, h0⟩ := v.hasDerivAt_movingPullback_sub_comp w α
+      obtain ⟨hd, h0⟩ := v.hasDerivAt_movingPullback_sub w α
         ((v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp))
         ⟨(⟨x.domain.cylinders i, hi⟩ : x.domain.segmentSet (x.start α) (x.stop α)),
           ((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩

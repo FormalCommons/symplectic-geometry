@@ -52,7 +52,7 @@ difference of the two readings (`sphereOperatorOfTerms_sub`). Off the segment of
 its terms vanish; on a sphere of the segment the regular term is the frozen term plus the mark
 term (`regSphereTerm_of_mem`), and the moving term minus these, read in the trivialization at
 `γ 0`, vanishes at `τ = 0` and has derivative zero there
-(`Variation.hasDerivAt_movingPullback_sub_comp`, with the identity of `ℂ`).
+(`Variation.hasDerivAt_movingPullback_sub`, with the identity of `ℂ`).
 The trivialization carries the structure at `γ τ` of the flow line at `τ` to that structure read
 in the chart (`TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt`), which
 is continuous in `τ` (`Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`). So the
@@ -180,7 +180,7 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
       x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ha z)
   have hDα (α : A) : HasDerivAt (Dα α) 0 0 ∧ Dα α 0 = 0 := by
     by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
-    · obtain ⟨hd, h0⟩ := v.hasDerivAt_movingPullback_sub_comp w α
+    · obtain ⟨hd, h0⟩ := v.hasDerivAt_movingPullback_sub w α
         ((v.contMDiff_u_apply (x.domain.spherePoint ha z)).mdifferentiableAt (by simp))
         ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩ (.id ℝ ℂ)
       simp only [Dα, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs,
