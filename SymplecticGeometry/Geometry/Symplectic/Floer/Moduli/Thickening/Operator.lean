@@ -30,9 +30,13 @@ map `u` on the punctured domain, flow lines `ℓ` of the cylinders and any finit
   antilinear parts of the terms `S α`.
 
 The thickened trajectories (`Floer.ThickenedTrajectory`) ask that both vanish for the perturbation
-terms of their data; their regular, moving and frozen readings take other terms in the same
-operators. The difference of two operators for the same map and flow lines depends only on the
-differences of the terms (`cylinderOperatorOfTerms_sub`, `sphereOperatorOfTerms_sub`).
+terms of their data; the regular and the moving terms give operators of the same form, which
+the regularity of a thickened trajectory uses. Each operator depends on the terms only through
+their sum (`cylinderOperatorOfTerms_congr_sum`, `sphereOperatorOfTerms_congr_sum`), is the
+unperturbed operator for zero terms (`cylinderOperatorOfTerms_zero`,
+`sphereOperatorOfTerms_zero`), and the difference of two operators for the same map and flow lines
+depends only on the differences of the terms (`cylinderOperatorOfTerms_sub`,
+`sphereOperatorOfTerms_sub`).
 
 ## References
 

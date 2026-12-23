@@ -456,6 +456,7 @@ theorem markCorrection_of_notMem_range
 
 
 /-! ### The regular terms -/
+
 end ThickenedTrajectory
 
 namespace ThickenedTrajectory
