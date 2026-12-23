@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Logic.Equiv.Option
 public import Mathlib.Topology.Algebra.ConstMulAction
-import SymplecticGeometry.Logic.Embedding.Option
 
 /-!
 # Relabelling the marks of stable genus-zero curves
@@ -47,8 +46,6 @@ where Mathlib lets that group act on both summands.
 ## Main results
 
 * `SymplecticGeometry.StableCurve.coe_smul_apply`: the cross ratios of a relabelled curve.
-* `SymplecticGeometry.StableCurve.forget_optionMap_markSection`: forgetting marks along
-  `e.optionMap` takes the section of the mark `e i` to that of `i`.
 * `SymplecticGeometry.StableCurve.proj_smul`, `SymplecticGeometry.StableCurve.smul_markSection`,
   `SymplecticGeometry.StableCurve.smul_mem_nodeLocus_iff`: the relabelling of the universal curve
   is compatible with its projection, its sections and its node locus.
@@ -65,33 +62,7 @@ open Function
 
 namespace SymplecticGeometry.StableCurve
 
-variable {L L' : Type*} [Fintype L] [Fintype L']
-
-/-! ### Forgetting marks and the sections of the universal curve -/
-
-/-- **Forgetting marks takes sections to sections.** Forgetting the marks outside the range of an
-embedding `e : L' ↪ L`, while keeping the moving point `none` (`e.optionMap`), takes the section of
-the mark `e i` over `w` to the section of the mark `i` over the forgotten curve. -/
-theorem forget_optionMap_markSection (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (i : L')
-    (w : Moduli L) :
-    forget e.optionMap (Fintype.le_card_option_of_le_card h) (markSection (e i) w) =
-      markSection i (forget e h w) := by
-  ext q
-  rw [forget_apply]
-  by_cases hq : Injective fun k ↦ (q k).getD i
-  · have hq' : Injective fun k ↦ ((q.trans e.optionMap) k).getD (e i) := by
-      convert e.injective.comp hq using 2 with k
-      simp only [Embedding.trans_apply, comp_apply]
-      cases q k <;> simp
-    rw [markSection_apply_of_injective _ _ hq', markSection_apply_of_injective _ _ hq,
-      forget_apply]
-    refine congrArg _ (Embedding.ext fun k ↦ ?_)
-    simp only [Embedding.trans_apply, Embedding.coeFn_mk]
-    cases q k <;> simp
-  · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD hq
-    rw [markSection_apply_of_eq_none_of_eq_some _ _ ha hb,
-      markSection_apply_of_eq_none_of_eq_some (a := a) (b := b) _ _ (by simp [ha])
-        (by simp [hb])]
+variable {L : Type*} [Fintype L]
 
 /-! ### The action on `Moduli L` -/
 
