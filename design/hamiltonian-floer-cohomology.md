@@ -683,7 +683,7 @@ trajectory to a point whose depth is its number of breaks.
   that is not linear, with $e^{-t}$ as gluing parameter. The contraction of
   Tau Ceti's proof stays; the exit point comes from the λ-lemma instead of
   `splitPassage_toLp_smul`.
-- `CornerModel.lean`: gluing through `k` boxes. The exits of the glued
+- `CornerModel/`: gluing through `k` boxes. The exits of the glued
   segments of one box, together with the unstable set at $t=\infty$, form
   a family of Lipschitz graphs whose constants tend to zero; the flow
   between levels carries them into the next box, where the Morse–Smale
@@ -709,7 +709,7 @@ trajectory to a point whose depth is its number of breaks.
   model, by a criterion with `k` corner coordinates generalizing
   `TauCeti.exists_homeomorph_Ico_prod_ball_of_injOn` and
   `exists_homeomorph_Ico_prod_ball_of_injOn_quadrant`. Injectivity off
-  the stratum comes from `CornerModel.lean`: the chains of
+  the stratum comes from `CornerModel/`: the chains of
   `BoxChainData.exists_homeomorph_brokenEndChains` read on the
   level $b_s$ form Lipschitz graphs over the stratum with constants tending
   to zero, and $\varphi_s$ is injective on them by the condition on its
@@ -725,7 +725,7 @@ trajectory to a point whose depth is its number of breaks.
   About 600 lines.
 
 **The step through one more box (`ParamChainChart/`).** The induction of
-the entry for `CornerModel.lean` runs on the chains with free last exit,
+the entry for `CornerModel/` runs on the chains with free last exit,
 `SymplecticGeometry.BoxChainData.paramChains`. The step from the first
 `k + 1` boxes to the first `k + 2` (#21546) assembles what
 `Morse/Gradient/ParamChainExits.lean` proves
@@ -735,7 +735,7 @@ the entry for `CornerModel.lean` runs on the chains with free last exit,
 with `ContinuousOn.exists_homeomorph_closure_image_of_injOn`
 (`Topology/Homeomorph/Closure.lean`). It goes in new files under
 `Morse/Gradient/ParamChainChart/` that build on `ParamChainExits.lean`,
-since that file and `CornerModel.lean` are past 1000 lines. Below,
+since that file is past 1000 lines, as `CornerModel.lean` was. Below,
 `Chains n` is `M × (Fin n → ℝ) × (Fin n → M × M)`, the initial part of a
 chain `x` is `(x.1, Fin.init x.2.1, Fin.init x.2.2)`, the data `z`, `z'`,
 `V`, `C`, `hC`, `A`, `m`, `h`, `ν`, `Γ'`, `h₁`, `τ₀`, `τ₁`, `δ₁'`, `ρ₂` are
@@ -922,7 +922,7 @@ first box instead of on a level, so the conditions `f x₀ = a` and
 `x₀ ∈ unstableSet (c 0)` of `gluedChains` do not occur, and they are
 closed off at `y` by the face `τ (k + 1) = 0` instead of the exit disc
 `η`. The chains are those of `paramChains`; `gluedChains`,
-`closedChains` and `closedParamChains` stay in `CornerModel.lean` but the
+`closedChains` and `closedParamChains` stay in `CornerModel/` but the
 final theorem does not use them.
 
 1. *The base chart* (`BoxChainData.exists_isParamChart_zero`). Fix a
@@ -1131,7 +1131,7 @@ final theorem does not use them.
    - the final theorem of point 4, with its four kinds of ends and the
      neighbourhood of broken trajectories (`ParamChainInduction.lean`, or
      a file of its own if that one passes 800 lines), blocked by the third.
-   `CornerModel.lean` (1320 lines) and `ParamChainChart/` take
+   `CornerModel/` and `ParamChainChart/` take
    none of it but the restated step.
 
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
