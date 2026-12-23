@@ -283,8 +283,7 @@ theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h 
   exact Subtype.ext (Subtype.ext (Prod.ext hyb rfl))
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
-  [TopologicalSpace.PseudoMetrizableSpace M]
-  [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X] [T2Space M]
+  [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
 
 open scoped TauCeti.ComplexManifold in
 /-- **Near the image of a point of the zero set, the footprint map has a section.** Let `Jfam`,
