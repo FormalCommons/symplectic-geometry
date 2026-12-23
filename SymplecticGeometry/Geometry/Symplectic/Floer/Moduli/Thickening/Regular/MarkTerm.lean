@@ -47,6 +47,10 @@ uniqueness also gives `cylinderMarkCorrection_eq_of_mfderiv_eq`: two marks, poss
 trajectories, have equal corrections where the maps read through the face have equal values and
 derivatives.
 
+Through all charts of the divisor at once, the correction is the one vector that keeps the normal
+coordinates against the displacement read through the face (`Floer.PreservesNormalAt`;
+`preservesNormalAt_cylinderMarkCorrection`, `eq_cylinderMarkCorrection_of_preservesNormalAt`).
+
 `Floer.ThickenedTrajectory.markCorrection x α k` puts the two together as a tangent vector of the
 component `OnePoint ℂ` of the curve at the mark, as `StableMap.ThickenedMap.markCorrection` does
 for stable maps: on a cylinder, the correction in `(s, t)` is carried by the derivative of
@@ -227,6 +231,28 @@ theorem eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker {a : TangentSpace 𝓘(
   rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
   exact (x.isTransverseAt_cylinder_extraMark hk).eq_normalCorrection_of_add_mem_ker _ _ _ c hsrc had
 
+/-- The correction of an extra mark on a cylinder keeps the normal coordinates of the divisor to
+first order against the displacement read through the face. -/
+theorem preservesNormalAt_cylinderMarkCorrection
+    (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
+    PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y
+      (x.cylinderMarkCorrection hk hy d) (x.markDisplacement α (x.domain.cylinderPoint i y) d) := by
+  rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
+  exact (x.isTransverseAt_cylinder_extraMark hk).preservesNormalAt_normalCorrection _ _ _ _
+
+/-- A vector of `ℝ × ℝ` that keeps the normal coordinates of the divisor to first order against a
+displacement `d` read through the face, on the cylinder `i` at a point `y` of coordinates of the
+mark, is the correction of `d`. -/
+theorem eq_cylinderMarkCorrection_of_preservesNormalAt {a : TangentSpace 𝓘(ℝ, ℝ × ℝ) y}
+    {d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)}
+    (h : PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y a
+      (x.markDisplacement α (x.domain.cylinderPoint i y) d)) :
+    a = x.cylinderMarkCorrection hk hy d := by
+  rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
+  exact h.eq_normalCorrection _ _ _ _
+
 include hk hy in
 /-- **The corrections of two marks on cylinders agree** when the maps read through the face of the
 place of `α`, on the cylinder `i` of `x` and on the cylinder `i'` of a second trajectory `x'`, take
@@ -245,18 +271,16 @@ theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q
         (fun z ↦ x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' z)) y')
     (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
     (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) = x'.cylinderMarkCorrection hk' hy' d := by
-  obtain ⟨p₀, hp₀, hFp₀⟩ := x'.faceMap_cylinderPoint_mem_divisor hy'
-  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
-  have hsrc : x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' y') ∈ c.chart.source :=
-    hFp₀ ▸ c.mem_source
-  refine x'.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker hk' hy' c hsrc ?_
+  refine x'.eq_cylinderMarkCorrection_of_preservesNormalAt hk' hy'
+    (preservesNormalAt_def.2 fun _ c hsrc ↦ ?_)
   have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c (hval ▸ hsrc) d
   rw [hmf] at h0
-  rw [← hval]
   obtain ⟨v, w⟩ := d
-  -- the two displacements are `(v, 0, L w)`, read in tangent spaces at points of equal value
-  convert h0 using 2
-  exact (x'.markDisplacement_apply α _ v w).trans (x.markDisplacement_apply α _ v w).symm
+  -- `rw` cannot rewrite the two displacements, whose tangent spaces are typed through the
+  -- dimension of the divisor; `simp` turns both into `(v, 0, L w)`, and these agree at points
+  -- of equal value
+  simp only [markDisplacement_apply] at h0 ⊢
+  exact hval ▸ h0
 
 end Cylinder
 

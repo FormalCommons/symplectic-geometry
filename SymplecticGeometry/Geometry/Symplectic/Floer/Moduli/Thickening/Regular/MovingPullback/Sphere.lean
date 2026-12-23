@@ -207,7 +207,7 @@ private theorem exists_continuation_extraMark_sphere (v : x.Variation) {α : A} 
           (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
             (fun τ ↦ f (τ, z₀)) 0 1) ∈ (c.normalDeriv (g z₀)).ker := by
       rintro g rfl hs
-      exact hder p' c hs 1
+      exact preservesNormalAt_def.1 (hder 1) p' c hs
     exact key _ hf0.symm hsrc
 
 /-- **Continuing an extra mark on a sphere along a variation.** Let `v` be a variation of `x`,
