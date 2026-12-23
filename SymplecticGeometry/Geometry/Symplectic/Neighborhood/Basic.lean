@@ -38,7 +38,8 @@ Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible` gives almos
 structures `J₀`, `J₁` compatible with `ω₀`, `ω₁`. It asks the manifold to be σ-compact, so `J₁`
 is taken on an open neighbourhood `U` of `f₁ (Q)` in `M₁` only: `Q` embeds in the second
 countable `M₀`, so its image has a second countable neighbourhood
-(`IsLindelof.exists_opens_secondCountableTopology`), and `M₁` need not be second countable.
+(`IsLindelof.exists_opens_secondCountableTopology_of_chartedSpace`), and `M₁` need not be second
+countable.
 With them, `TauCeti.SmoothEmbedding.smoothExtendAlong`, for `f₀` and `f₁` with image restricted
 to `U`, is a smooth family of linear symplectomorphisms `A q` with `A q ∘ df₀ = df₁` that agrees
 with `L` modulo `W₁` on `W₀^ω` (`TauCeti.SmoothEmbedding.contMDiff_smoothExtendAlong`). Read
@@ -130,7 +131,8 @@ theorem exists_symplectomorphism_extension [SecondCountableTopology M₀]
   have : SecondCountableTopology Q := f₀.isEmbedding.secondCountableTopology
   have : SecondCountableTopology H₁ := I₁.secondCountableTopology
   obtain ⟨U, hfU, -, hU⟩ := (isLindelof_range f₁.contMDiff.continuous
-    ).exists_opens_secondCountableTopology (H := H₁) isOpen_univ (Set.subset_univ _)
+    ).exists_opens_secondCountableTopology_of_chartedSpace (H := H₁) isOpen_univ
+      (Set.subset_univ _)
   have := Manifold.locallyCompact_of_finiteDimensional (M := U) I₁
   obtain ⟨Jc₁, hc₁⟩ := (hω₁.mpullback_subtype_val U).isNondegenerate.exists_compatible
   -- The data along `g`, which is `f₁` with image in `U`.

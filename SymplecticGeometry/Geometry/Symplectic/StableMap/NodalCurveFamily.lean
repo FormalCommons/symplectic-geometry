@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
 import TauCeti.Geometry.Manifold.Distribution.Submersion
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # Families of nodal curves
@@ -70,6 +71,8 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
 * `SymplecticGeometry.NodalCurveFamily.isClosed_nodes`,
   `SymplecticGeometry.NodalCurveFamily.isOpen_smoothLocus`: the nodes form a closed set, and the
   smooth locus is open.
+* `SymplecticGeometry.NodalCurveFamily.locallyCompactSpace`: over a base modelled on a
+  finite-dimensional space, an R₁ total space is locally compact.
 * `SymplecticGeometry.NodalCurveFamily.finite_nodes_inter_fibre`,
   `SymplecticGeometry.NodalCurveFamily.fibre_subset_closure_smoothLocus_inter`: each fibre has
   finitely many nodes, and its smooth points are dense in it.
@@ -198,6 +201,15 @@ theorem nonempty_fibre (b : B) : (F.fibre b).Nonempty :=
 /-- The projection is continuous. -/
 theorem continuous_proj : Continuous F.proj :=
   F.isProperMap_proj.continuous
+
+include F in
+/-- If the model vector space `E` of the base is finite-dimensional and the total space `X` is R₁
+(for instance Hausdorff), then `X` is locally compact: the projection is proper and the base is
+locally compact. -/
+theorem locallyCompactSpace [FiniteDimensional ℝ E] [R1Space X] : LocallyCompactSpace X :=
+  have := Manifold.locallyCompact_of_finiteDimensional (M := B) I
+  have := F.isProperMap_proj.weaklyLocallyCompactSpace
+  inferInstance
 
 /-- The smooth locus of the family, the image of `F.incl` in the total space. -/
 def smoothLocus : Set X :=

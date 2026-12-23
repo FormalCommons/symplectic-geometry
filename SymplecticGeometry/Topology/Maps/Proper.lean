@@ -19,7 +19,9 @@ import SymplecticGeometry.Topology.Maps.Closed
 This file collects facts about proper maps and maps tending to infinity. A continuous map that
 agrees with a proper map outside a compact set is proper (`IsProperMap.congr_cocompact`). The
 image of a Hausdorff space under a proper surjection is Hausdorff (`IsProperMap.t2Space`), by
-`IsClosedMap.t2Space`.
+`IsClosedMap.t2Space`. The domain of a proper map into a weakly locally compact space is weakly
+locally compact (`IsProperMap.weaklyLocallyCompactSpace`): the preimage of a compact
+neighbourhood is one.
 
 ## Sublevel sets of proper maps bounded below
 
@@ -85,6 +87,13 @@ theorem IsProperMap.congr_cocompact [T2Space α] {f g : X → α} (hf : IsProper
 theorem IsProperMap.t2Space [T2Space X] {f : X → α} (hf : IsProperMap f)
     (hs : Function.Surjective f) : T2Space α :=
   hf.isClosedMap.t2Space hs fun _ ↦ hf.isCompact_preimage isCompact_singleton
+
+/-- The domain of a proper map into a weakly locally compact space is weakly locally compact. -/
+theorem IsProperMap.weaklyLocallyCompactSpace [WeaklyLocallyCompactSpace α] {f : X → α}
+    (hf : IsProperMap f) : WeaklyLocallyCompactSpace X where
+  exists_compact_mem_nhds x := by
+    obtain ⟨K, hK, hKx⟩ := exists_compact_mem_nhds (f x)
+    exact ⟨f ⁻¹' K, hf.isCompact_preimage hK, hf.continuous.continuousAt.preimage_mem_nhds hKx⟩
 
 /-- The pointwise minimum of two proper maps into a linear order with a closed order topology is
 proper. -/
