@@ -116,6 +116,9 @@ retriangulations have a common refinement.
   agreement being read on closed simplices.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`: two
   retriangulations have a common refinement.
+* `OrderedTriangulation.Retriangulation.coe_default_e_symm_apply`: the barycentric coordinates
+  of a point in the trivial retriangulation are its coordinates in `s`, moved along
+  `v ↦ Pi.single v 1`.
 
 ## Implementation notes
 
@@ -1124,6 +1127,32 @@ theorem default_mk_single_le_mk_single_iff {v w : s.ι}
     @LE.le (default : s.Retriangulation).toOrderedTriangulation.ι _ ⟨_, hv⟩ ⟨_, hw⟩ ↔ v ≤ w :=
   defaultVerticesOrderIso.symm.le_iff_le.symm.trans <| by
     rw [defaultVerticesOrderIso_symm_mk_single, defaultVerticesOrderIso_symm_mk_single]
+
+/-- The barycentric coordinates of a point `x` of `M` in the trivial retriangulation are its
+barycentric coordinates in `s`, moved along `defaultVerticesOrderIso`: the coefficient of the
+vertex `Pi.single v 1` is that of `v`. -/
+theorem coe_default_e_symm_apply (x : M) :
+    ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val =
+      Finsupp.mapDomain defaultVerticesOrderIso (s.e.symm x).val := by
+  classical
+  have h := coe_e_symm_homeomorph_apply default ((default : s.Retriangulation).homeomorph.symm x)
+  rw [Homeomorph.apply_symm_apply, Geometry.SimplicialComplex.realizationToAmbient_apply] at h
+  rw [← AbstractSimplicialComplex.linearExtension_single_apply,
+    AbstractSimplicialComplex.linearExtension_apply] at h
+  -- The vertex type of `default.toOrderedTriangulation` is that of `default.complex` by
+  -- definition; `change` states `h` on the former, where the coordinates of `x` live.
+  change Finsupp.linearCombination ℝ (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) _ =
+    Finsupp.linearCombination ℝ
+      (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι => (v.val : s.ι → ℝ))
+      ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val at h
+  have hv : (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι =>
+      (v.val : s.ι → ℝ)) = (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘
+        defaultVerticesOrderIso.symm :=
+    funext fun v => by
+      simpa using coe_defaultVerticesOrderIso_apply (defaultVerticesOrderIso.symm v)
+  rw [hv, ← Finsupp.linearCombination_mapDomain] at h
+  rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp]
+  simp
 
 /-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
 coordinates it is the linear map sending each vertex of the retriangulation to its position in

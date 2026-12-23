@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 
 /-!
 # Generators of orientation lines along linear equivalences
@@ -21,7 +22,9 @@ trivialization of `ω` sends to `a` to the element that the trivialization of `f
 (`LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm`). In
 particular it carries the generator selected by `ω` to the one selected by `f_* ω`. For a linear
 automorphism `f` of `E`, the identification is multiplication by the sign of `det f`
-(`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`).
+(`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`). Hence the orientation representation
+of a real representation `ρ` acts by `g` as the identification along `ρ g`
+(`Representation.orientation_eq_orientationModuleEquiv`).
 
 ## Main results
 
@@ -30,6 +33,9 @@ automorphism `f` of `E`, the identification is multiplication by the sign of `de
   trivializations selected by orientations.
 * `LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`: along a linear automorphism, the
   identification is multiplication by the sign of the determinant.
+* `Representation.orientation_eq_orientationModuleEquiv`,
+  `Representation.baseChange_orientation_inv_eq_symm`: the orientation representation through
+  these identifications.
 
 ## References
 
@@ -89,5 +95,35 @@ theorem orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[ℝ] E) (x :
     simp
 
 end LinearEquiv
+
+namespace Representation
+
+variable {G : Type*} [Group G] {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] (k : Type w) [CommRing k]
+
+/-- The orientation representation of a finite-dimensional real representation `ρ` acts by `g`
+as the identification of orientation lines along the linear automorphism `ρ g`. -/
+theorem orientation_eq_orientationModuleEquiv (ρ : Representation ℝ G E) (g : G) :
+    ρ.orientation g = (ρ.toContinuousLinearEquiv g).toLinearEquiv.orientationModuleEquiv := by
+  refine LinearMap.ext fun x ↦ ?_
+  rw [orientation_apply_eq_sign_det_smul, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul]
+  simp
+
+/-- On the orientation line `k ⊗ o_E`, the inverse `g⁻¹` acts as the inverse of the base change
+of the identification of orientation lines along `ρ g`. -/
+theorem baseChange_orientation_inv_eq_symm (ρ : Representation ℝ G E) (g : G) :
+    ρ.orientation.baseChange k g⁻¹ =
+      ((ρ.toContinuousLinearEquiv g).toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _
+        _).symm.toLinearMap := by
+  refine LinearMap.ext fun y ↦ (LinearEquiv.eq_symm_apply _).2 ?_
+  have h : ((ρ.toContinuousLinearEquiv g).toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _
+      _).toLinearMap = ρ.orientation.baseChange k g := by
+    rw [baseChange_apply, orientation_eq_orientationModuleEquiv]
+    simp
+  rw [← LinearEquiv.coe_toLinearMap, h, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+    one_apply_eq_self]
+
+end Representation
 
 end
