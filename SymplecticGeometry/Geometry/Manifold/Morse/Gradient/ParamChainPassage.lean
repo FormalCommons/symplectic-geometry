@@ -39,6 +39,9 @@ is moved by the same time, for a positive and for a broken last box.
   the exit point of the last box, positive or broken.
 * `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: moving the
   entrance point of one piece along its orbit.
+* `SymplecticGeometry.BoxChainData.read_eq_negGradientFlow_read_of_nonpos`,
+  `SymplecticGeometry.BoxChainData.exists_read_zero_eq_negGradientFlow_of_nonneg`: the flow read
+  backward in one box, and the forward flow of one box keeping its stable axis.
 * `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains`,
   `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos`: moving
   the entrance point of the last box, positive or broken, over a moved prefix.
@@ -153,6 +156,36 @@ theorem mk_negGradientFlow_fst_mem_segmentPieces_sub (hΦ : D.ReadsFlow) {j : �
   refine D.mem_segmentPieces.2 ⟨w, hw, hseg, mem_univ _, ?_⟩
   rw [← D.readsFlow_def.1 hΦ j _ _ hst hseg, he, ← Flow.map_add, sub_add_cancel,
     D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hs hq]
+
+/-- **The flow read backward in a box.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`). For `t ≤ 0`, if the orbit of `w` under `Φ j` stays in the box over
+`[0, -t]`, then the point read from `w` is the image under the flow for the time `t` of the point
+read from `Φ j (-t) w`. -/
+theorem read_eq_negGradientFlow_read_of_nonpos (hΦ : D.ReadsFlow) {j : ℕ} {t : ℝ} (ht : t ≤ 0)
+    {w : (D.B j).stable × (D.B j).unstable}
+    (hseg : ∀ u ∈ Icc 0 (-t), D.Φ j u w ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
+    (D.B j).read w = negGradientFlow g hf t ((D.B j).read (D.Φ j (-t) w)) := by
+  rw [← D.readsFlow_def.1 hΦ j _ _ (neg_nonneg.2 ht) hseg, ← Flow.map_add, add_neg_cancel,
+    Flow.map_zero_apply]
+
+/-- **The forward flow of a box keeps its stable axis, read on the manifold.** If `Φ j` is a
+semiflow on box `j` whose time-`s` maps, `0 < s ≤ 1`, keep the stable axis, and `Φ` reads the
+flow (`BoxChainData.ReadsFlow`), then for `‖z‖ ≤ r j` and `t ≥ 0` such that the orbit of `(z, 0)`
+under `Φ j` stays in the box over `[0, t]`, the image of the point read from `(z, 0)` under the
+flow for the time `t` is read from a point `(z', 0)` with `‖z'‖ ≤ r j`. -/
+theorem exists_read_zero_eq_negGradientFlow_of_nonneg (hΦ : D.ReadsFlow) {j : ℕ}
+    (hΦj : IsBoxSemiflow (D.Φ j) (D.r j))
+    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+      closedBall (0 : (D.B j).unstable) (D.r j), q.2 = 0 → (D.Φ j s q).2 = 0)
+    {z : (D.B j).stable} (hz : z ∈ closedBall 0 (D.r j)) {t : ℝ} (ht : 0 ≤ t)
+    (hseg : ∀ u ∈ Icc 0 t, D.Φ j u (z, 0) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
+    ∃ z' ∈ closedBall (0 : (D.B j).stable) (D.r j),
+      (D.B j).read (z', 0) = negGradientFlow g hf t ((D.B j).read (z, 0)) := by
+  have hr : 0 ≤ D.r j := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
+  have h0 := snd_flow_eq_zero_of_forall_flow_mem hΦj hax ⟨hz, mem_closedBall_self hr⟩ rfl ht hseg
+  refine ⟨_, (hseg t ⟨ht, le_rfl⟩).1, ?_⟩
+  rw [D.readsFlow_def.1 hΦ j t _ ht hseg]
+  exact congrArg _ (Prod.ext rfl h0.symm)
 
 /-- **Moving the entrance of a positive last box along its orbit, over a moved prefix.** Let each
 `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`), let `(x₀, snoc τ b, snoc p q)` be a

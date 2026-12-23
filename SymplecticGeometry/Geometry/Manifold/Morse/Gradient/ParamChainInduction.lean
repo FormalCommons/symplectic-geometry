@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
