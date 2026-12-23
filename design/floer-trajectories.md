@@ -1244,8 +1244,10 @@ left to the design of `Regular/Sobolev/` (issue 9 below).
     direction of the corrections carried to the fibre by the differential
     of `φ α`; since `(φ α).perm = 1`, the `k`-th correction moves the
     `k`-th auxiliary mark, and no reindexing as in `ThickenedMap.markTerm`
-    is needed. At `(x.u, c 0, x.e)` they are the frozen terms, so the
-    thickened equation holds for them.
+    is needed. They take the map and the simplex coordinate on the
+    punctured domain, read at the marks; at `x.u`, the simplex coordinate
+    of `x.map` and `x.e` they are the frozen terms, so the thickened
+    equation holds for them.
   - `x.movingPullback w α` (`Regular/MovingPullback.lean`), Pardon's
     term: the pullback along `iso y` after `φ α`, `y` the points near the
     marks where `(u τ, t, ℓ τ)` meets the divisor, carried to the fibre;
