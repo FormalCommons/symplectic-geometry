@@ -35,13 +35,15 @@ over `X_I^reg` (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_mem_re
 which gives the continuous map
 `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprintRestrict` between the two slices. It
 satisfies the cocycle condition `ψ_IJ ∘ ψ_JK = ψ_IK` of the atlas
-(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict`,
-and `ofHom_regLocusSliceFootprintRestrict_comp` for morphisms of `TopCat`), and so is a local
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_regLocusSliceFootprintRestrict`
+pointwise, `regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict` for continuous maps and
+`ofHom_regLocusSliceFootprintRestrict_comp` for morphisms of `TopCat`), and so is a local
 homeomorphism (`isLocalHomeomorph_regLocusSliceFootprintRestrict`), by Mathlib's
-`IsLocalHomeomorph.of_comp`. On the slice of `X_K^reg` over `X_J^reg`, `s_(J ∖ I) ∘ ψ_JK` is the
+`IsLocalHomeomorph.of_comp`. For any implicit atlas, on `Z_JK`, `s_(J ∖ I) ∘ ψ_JK` is the
 component of `s_(K ∖ I)` along `E_(J ∖ I)` for the splitting `LinearEquiv.piFinsetSdiff`
-(`TauCeti.ImplicitAtlasWithBoundary.kuranishiSdiff_regLocusSliceFootprint`), from Tau Ceti's
-field `TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`.
+(`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_footprintMap`, from Tau Ceti's field
+`TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`); on the slice of `X_K^reg` over `X_J^reg`
+this is `TauCeti.ImplicitAtlasWithBoundary.kuranishiSdiff_regLocusSliceFootprint`.
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J^reg` and
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
@@ -74,6 +76,28 @@ public section
 open Set Topology TopologicalSpace SymplecticGeometry CategoryTheory
 
 universe w
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
+
+/-- For `J ⊆ K` and any `I`, at a point `x` of `Z_JK`, the extra obstruction `s_(J ∖ I)` at the
+footprint `ψ_JK(x)` is the component along `E_(J ∖ I)` of `s_(K ∖ I)(x)`, for the splitting
+`E_(K ∖ I) ≃ E_(J ∖ I) × E_((K ∖ I) ∖ (J ∖ I))` of `LinearEquiv.piFinsetSdiff`. -/
+theorem kuranishiSdiff_footprintMap (I : Finset A) {J K : Finset A} (hJK : J ⊆ K)
+    (x : kuranishiZeroSet 𝒜.kuranishi J K) :
+    kuranishiSdiff 𝒜.kuranishi I J (𝒜.footprintMap hJK x) =
+      (LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))
+        (kuranishiSdiff 𝒜.kuranishi I K x)).1 := by
+  ext α
+  simp [𝒜.kuranishi_footprintMap]
+
+end TauCeti.ImplicitAtlas.Core
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -199,13 +223,22 @@ theorem coe_regLocusSliceFootprintRestrict_apply {I J K : Finset A} (hIJ : I ⊆
 
 /-- **The cocycle condition on the slices.** For `I ⊆ J ⊆ K`, on the slice of `X_K^reg` over
 `X_I^reg`, the footprint maps satisfy `ψ_IJ ∘ ψ_JK = ψ_IK`. -/
+@[simp]
+theorem regLocusSliceFootprint_regLocusSliceFootprintRestrict {I J K : Finset A}
+    (hIJ : I ⊆ J) (hJK : J ⊆ K) (y : 𝒜.regLocusSlice (hIJ.trans hJK)) :
+    𝒜.regLocusSliceFootprint hIJ (𝒜.regLocusSliceFootprintRestrict hIJ hJK y) =
+      𝒜.regLocusSliceFootprint (hIJ.trans hJK) y := by
+  ext
+  simp only [coe_regLocusSliceFootprint_apply]
+  exact 𝒜.footprintMap_footprintMap_mk hIJ hJK _ (𝒜.mem_regLocusSlice.1 y.property).fst
+
+/-- The cocycle condition on the slices, `ψ_IJ ∘ ψ_JK = ψ_IK` for `I ⊆ J ⊆ K`, as an equality of
+continuous maps from the slice of `X_K^reg` over `X_I^reg` to `X_I^reg`. -/
 theorem regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict {I J K : Finset A}
     (hIJ : I ⊆ J) (hJK : J ⊆ K) :
     (𝒜.regLocusSliceFootprint hIJ).comp (𝒜.regLocusSliceFootprintRestrict hIJ hJK) =
-      𝒜.regLocusSliceFootprint (hIJ.trans hJK) := by
-  ext y
-  simp only [ContinuousMap.comp_apply, coe_regLocusSliceFootprint_apply]
-  exact 𝒜.footprintMap_footprintMap_mk hIJ hJK _ (𝒜.mem_regLocusSlice.1 y.property).fst
+      𝒜.regLocusSliceFootprint (hIJ.trans hJK) :=
+  ContinuousMap.ext (𝒜.regLocusSliceFootprint_regLocusSliceFootprintRestrict hIJ hJK)
 
 /-- The cocycle condition on the slices, `ψ_IJ ∘ ψ_JK = ψ_IK` for `I ⊆ J ⊆ K`, as an equality of
 morphisms of topological spaces from the slice of `X_K^reg` over `X_I^reg` to `X_I^reg`. -/
@@ -246,8 +279,8 @@ theorem kuranishiSdiff_regLocusSliceFootprint (I : Finset A) {J K : Finset A} (h
     kuranishiSdiff 𝒜.kuranishi I J (𝒜.regLocusSliceFootprint hJK y : T J) =
       (LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))
         (kuranishiSdiff 𝒜.kuranishi I K ((y : 𝒜.regLocus K) : T K))).1 := by
-  ext α
-  simp [𝒜.kuranishi_footprintMap]
+  rw [coe_regLocusSliceFootprint_apply]
+  exact ImplicitAtlas.Core.kuranishiSdiff_footprintMap _ I hJK _
 
 /-- A product chart `e : X_J → HalfSpaceOrSelf n × E_(J ∖ I)` of the atlas, whose second factor is
 `s_(J ∖ I)`, cut down to an open set `W` over which the footprints of `Z_IJ` are regular and to
