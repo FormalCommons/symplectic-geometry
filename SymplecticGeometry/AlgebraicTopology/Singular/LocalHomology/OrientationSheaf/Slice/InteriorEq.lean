@@ -45,17 +45,9 @@ that the two models give agree through that equality:
   (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom`). Here
   `dim E₁ = dim E₂` is a hypothesis, so that the statement holds for an empty slice too.
 
-For the stalk statement, the cross product with the orientation line of `F` is injective, so it
-suffices to compare the two sides after it. There three changes of degree compare them: that of
-the stalks of the two orientation sheaves of `C` with local homology
-(`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq`), its
-commuting with the cross product (`SymplecticGeometry.orientationLineCross_lTensor_eqToHom`),
-and the independence of the product chart isomorphism of the model of the slice
-(`IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`). The statement for sheaves
-follows the proof of `IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`:
-`SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
-`IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
-through the stalk isomorphisms, which the stalk statement compares.
+These three statements are the special cases, for one charted structure on the ambient space, of
+the statements for two charted structures below, where the identification of the two
+orientation sheaves of the ambient space is the identity; they are proved from those.
 
 ## Two charted structures on the ambient space
 
@@ -76,16 +68,27 @@ With `C'` charted twice with the same manifold interior, and the two orientation
 and of `C'` identified as above, the stalk isomorphisms of `e₁` and `e₂` agree
 (`IsNormalSliceChart.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq`), and so do those
 of a normal coordinate `ν'` of `C'` for both charted structures
-(`IsNormalCoordinate.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq`). The proof is that
-of the stalk statement for two models of the slice, with the stalks of the orientation sheaf of
-`T'` read in local homology of `T'` itself, where the two charted structures can be compared
-(`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq`), and
-with the comparison of product chart isomorphisms above. On sheaves, for the charts
-`IsNormalCoordinate.chartedSpace` of `C'` that `ν'` gives for the two charted structures, the
-slice isomorphisms agree through the two equalities of orientation sheaves
-(`IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq`), by the proof of
-`IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom`. The dimension equations are
-hypotheses there, so that the statement holds for an empty slice too.
+(`IsNormalCoordinate.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq`). For the charts,
+the cross product with the orientation line of `F` is injective, so it suffices to compare the two
+sides after it. There changes of degree compare them: that of the stalks of the two orientation
+sheaves of `C'` with local homology
+(`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq`), its
+commuting with the cross product (`SymplecticGeometry.orientationLineCross_lTensor_eqToHom`), the
+same comparison for the stalks of the two orientation sheaves of `T'`, read in local homology of
+`T'` itself, and the comparison of product chart isomorphisms above.
+
+On sheaves, for the charts `IsNormalCoordinate.chartedSpace` of `C'` that `ν'` gives for the two
+charted structures, the slice isomorphisms agree through the two equalities of orientation sheaves
+(`IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq`). The dimension
+equations are hypotheses there, so that the statement holds for an empty slice too. The proof
+follows that of `IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`:
+`SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
+`IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
+through the stalk isomorphisms, which the stalk statement compares, and
+`TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply` reads the
+twist of the pullback of the equality of the orientation sheaves of `T'` as postcomposition with
+the identification of their stalks.
+
 
 ## References
 
@@ -114,119 +117,6 @@ variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {H₂ : Type*} [TopologicalSpace H₂] {I₂ : ModelWithCorners ℝ E₂ H₂}
   {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {ν : T → F} {C : Set T} (k : Type w) [CommRing k]
-
-namespace IsNormalSliceChart
-
-/-- **The stalk isomorphisms of normal slice charts for two models of the slice.** Let `e` and
-`e₂` be normal slice charts of `(ν, C)` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, and
-let `C` be charted on `H₁` and on `H₂` with the same manifold interior. At a point `x` of `C` in
-both sources, in the manifold interior of `T` and in that of `C`, the stalk isomorphism of `e₂`
-sends `s` to the image of that of `e` under the identification, on the second factor, of the
-stalks of the two orientation sheaves of `C`
-(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`, with `dim E₁ = dim E₂`
-from `IsNormalSliceChart.finrank_eq_add`). -/
-theorem orientationSheafStalkEquiv_apply_eq_of_interior_eq
-    {e : OpenPartialHomeomorph T (F × H₁)} (he : IsNormalSliceChart I I₁ ν C e)
-    {e₂ : OpenPartialHomeomorph T (F × H₂)} (he₂ : IsNormalSliceChart I I₂ ν C e₂)
-    [c₁ : ChartedSpace H₁ C] [c₂ : ChartedSpace H₂ C] (h : I₁.interior C = I₂.interior C)
-    (x : C) (hx : (x : T) ∈ e.source) (hx₂ : (x : T) ∈ e₂.source)
-    (hxT : (x : T) ∈ I.interior T) (hx₁C : x ∈ I₁.interior C) (hx₂C : x ∈ I₂.interior C)
-    (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
-    he₂.orientationSheafStalkEquiv k x hx₂ hxT hx₂C s =
-      (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
-        G.presheaf.stalk x) (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂
-          (Nat.add_left_cancel ((he.finrank_eq_add hx).symm.trans (he₂.finrank_eq_add hx₂)))
-          h))).hom.lTensor _
-        (he.orientationSheafStalkEquiv k x hx hxT hx₁C s) := by
-  have hq := (he.finrank_eq_add hx).symm.trans (he₂.finrank_eq_add hx₂)
-  have hE := Nat.add_left_cancel hq
-  have hinj := (orientationLineCrossStalkEquiv k F I₂ ⟨x, hx₂C⟩).injective
-  rw [← LinearEquiv.coe_toLinearMap, toLinearMap_orientationLineCrossStalkEquiv] at hinj
-  refine hinj ?_
-  simp only [LinearMap.comp_apply]
-  rw [← LinearMap.comp_apply (LinearMap.lTensor _ _), ← LinearMap.lTensor_comp,
-    ← ModuleCat.hom_comp,
-    eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁ I₂ hE h (x : C)
-      hx₁C hx₂C, ModuleCat.hom_comp, LinearMap.lTensor_comp, LinearMap.comp_apply,
-    orientationLineCross_lTensor_eqToHom k F (x : C) hE,
-    he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hx₁C s,
-    he₂.orientationLineCross_map_orientationSheafStalkEquiv k x hx₂ hxT hx₂C s]
-  -- the product chart isomorphisms of `e` and `e₂` differ by the change of degree
-  have hI : eqToIso (congrArg
-        (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C))) hq) ≪≫
-      he₂.localHomologyProductChartIso k x hx₂ hxT =
-      he.localHomologyProductChartIso k x hx hxT :=
-    Iso.ext (he.eqToHom_comp_localHomologyProductChartIso_hom k he₂ x hx hx₂ hxT)
-  have hinv : (he₂.localHomologyProductChartIso k x hx₂ hxT).inv =
-      (he.localHomologyProductChartIso k x hx hxT).inv ≫ eqToHom (congrArg
-        (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C))) hq) := by
-    simp [← hI]
-  rw [hinv, ConcreteCategory.comp_apply]
-
-end IsNormalSliceChart
-
-namespace IsNormalCoordinate
-
-/-- **The stalk isomorphisms of a normal coordinate for two models of the slice.** Let `ν` be a
-normal coordinate of `C` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, and let `C` be
-charted on `H₁` and on `H₂` with the same manifold interior. At a point `x` of `C` in the
-manifold interior of `T` and in that of `C`, the stalk isomorphism of `ν` for `I₂` sends `s` to
-the image of that for `I₁` under the identification, on the second factor, of the stalks of the
-two orientation sheaves of `C`
-(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`, with `dim E₁ = dim E₂`
-from `IsNormalSliceChart.finrank_eq_add`). -/
-theorem orientationSheafStalkEquiv_apply_eq_of_interior_eq (h₁ : IsNormalCoordinate I I₁ ν C)
-    (h₂ : IsNormalCoordinate I I₂ ν C) [c₁ : ChartedSpace H₁ C] [c₂ : ChartedSpace H₂ C]
-    (h : I₁.interior C = I₂.interior C) (x : C) (hxT : (x : T) ∈ I.interior T)
-    (hx₁C : x ∈ I₁.interior C) (hx₂C : x ∈ I₂.interior C)
-    (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
-    h₂.orientationSheafStalkEquiv k x hxT hx₂C s =
-      (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
-        G.presheaf.stalk x) (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂
-          (Nat.add_left_cancel
-            (((h₁.isNormalSliceChart_chart x).finrank_eq_add (h₁.mem_chart_source x)).symm.trans
-              ((h₂.isNormalSliceChart_chart x).finrank_eq_add (h₂.mem_chart_source x))))
-          h))).hom.lTensor _
-        (h₁.orientationSheafStalkEquiv k x hxT hx₁C s) := by
-  rw [h₂.orientationSheafStalkEquiv_eq k (h₂.isNormalSliceChart_chart x) x (h₂.mem_chart_source x)
-      hxT hx₂C,
-    h₁.orientationSheafStalkEquiv_eq k (h₁.isNormalSliceChart_chart x) x (h₁.mem_chart_source x)
-      hxT hx₁C]
-  exact (h₁.isNormalSliceChart_chart x).orientationSheafStalkEquiv_apply_eq_of_interior_eq k
-    (h₂.isNormalSliceChart_chart x) h x (h₁.mem_chart_source x) (h₂.mem_chart_source x) hxT hx₁C
-    hx₂C s
-
-/-- **The slice isomorphisms of sheaves of a normal coordinate for two models of the slice.** Let
-`ν` be a normal coordinate of `C` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, with
-`dim E₁ = dim E₂`, and write `Λ = k ⊗ o_F` and `i : C → T` for the inclusion. The charts
-`IsNormalCoordinate.chartedSpace` of `C` that `ν` gives for `I₁` and for `I₂` have the same
-manifold interior, so they give the same orientation sheaf of `C`
-(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). Through this equality,
-the slice isomorphism `Hom(Λ, i^* (orientationSheaf k T I)) ≅ orientationSheaf k C I₂` for `I₂`
-is that for `I₁`. -/
-theorem sliceOrientationSheafIso_hom_comp_eqToHom (h₁ : IsNormalCoordinate I I₁ ν C)
-    (h₂ : IsNormalCoordinate I I₂ ν C) (hE : finrank ℝ E₁ = finrank ℝ E₂) :
-    (letI := h₂.chartedSpace; (h₂.sliceOrientationSheafIso k).hom) ≫
-        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₂ I₁
-          (c₁ := h₂.chartedSpace) (c₂ := h₁.chartedSpace) hE.symm
-          (h₂.interior_eq.trans h₁.interior_eq.symm)) =
-      (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) := by
-  let c₁ := h₁.chartedSpace
-  let c₂ := h₂.chartedSpace
-  refine orientationSheaf_hom_ext k C I₁ fun y ↦ ?_
-  have hyT : (y : T) ∈ I.interior T := (h₁.mem_interior_iff _).1 y.property
-  have hy₂ : (y : C) ∈ I₂.interior C := (h₂.mem_interior_iff _).2 hyT
-  refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ModuleCat.hom_comp,
-    LinearMap.comp_apply]
-  rw [stalkFunctor_map_sliceOrientationSheafIso_hom h₁ k y,
-    stalkFunctor_map_sliceOrientationSheafIso_hom h₂ k ⟨(y : C), hy₂⟩,
-    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
-  exact (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _ LinearMap.id _
-    (fun t ↦ h₂.orientationSheafStalkEquiv_apply_eq_of_interior_eq k h₁
-      (h₂.interior_eq.trans h₁.interior_eq.symm) y hyT hy₂ y.property t) _).symm
-
-end IsNormalCoordinate
 
 section AmbientInteriorEq
 
@@ -459,35 +349,6 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq [T2Space T']
   let d₂ := h₂.chartedSpace
   have hC : I₁.interior C' = I₂.interior C' :=
     h₁.interior_eq.trans ((congrArg (Subtype.val ⁻¹' ·) h).trans h₂.interior_eq.symm)
-  -- on stalks, the twist of the pullback of an equality of sheaves on `T'` is the identification
-  -- of the stalks at the image point
-  have hpull : ∀ {G₁ G₂ : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of T')} (hG : G₁ = G₂) (y : C')
-      (s : ↑(TopCat.Presheaf.stalk (X := TopCat.of C')
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj G₁)).obj y)),
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (X := TopCat.of C') y
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj G₂).presheaf).hom
-          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') y).map
-            ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
-              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-                (TopCat.ofHom (ContinuousMap.subtypeVal C'))).map (eqToHom hG))).hom s) ≫
-          (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C')) G₂ y).inv =
-        ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (X := TopCat.of C') y
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj G₁).presheaf).hom s ≫
-          (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C')) G₁ y).inv) ≫
-          eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of T') ↦
-            G.presheaf.stalk (y : T')) hG) := by
-    rintro G₁ _ rfl y s
-    simp only [eqToHom_refl, ObjectProperty.FullSubcategory.id_hom,
-      CategoryTheory.Functor.map_id, ModuleCat.hom_id, LinearMap.id_apply]
-    exact (Category.comp_id _).symm
   refine orientationSheaf_hom_ext k C' I₁ fun y ↦ ?_
   have hyT : (y : T') ∈ J₁.interior T' := (h₁.mem_interior_iff _).1 y.property
   have hy₂ : (y : C') ∈ I₂.interior C' := (h₂.mem_interior_iff _).2 (h ▸ hyT)
@@ -496,19 +357,124 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq [T2Space T']
     LinearMap.comp_apply]
   rw [stalkFunctor_map_sliceOrientationSheafIso_hom h₁ k y,
     stalkFunctor_map_sliceOrientationSheafIso_hom h₂ k ⟨(y : C'), hy₂⟩,
-    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, hpull]
-  refine (congrArg _ (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _ _ _
-    (h₁.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq k h₂ h hE₀ hC y hyT y.property
-      hy₂) _)).trans ?_
-  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans, eqToHom_refl, ModuleCat.hom_id,
-    LinearMap.id_apply]
-  -- the map `f` that `linearMapEquivOfEquivTensor_comp` took is written with the field `hom'`
-  -- of `ModuleCat.Hom`, which `ModuleCat.Hom.hom` projects to
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+  -- on stalks, the twist of the pullback of the equality of the orientation sheaves of `T'` is
+  -- postcomposition with the identification of their stalks
+  have hM : ModuleCat.Hom.hom
+      ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+          (X := TopCat.of C') (y : C') ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+              (orientationSheaf k T' J₂)).presheaf).hom
+          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') (y : C')).map
+            ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom (ContinuousMap.subtypeVal C'))).map
+                (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE₀ h)))).hom
+            s) ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' J₂) (y : C')).inv) =
+      (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of T') ↦
+          G.presheaf.stalk (y : T'))
+            (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE₀ h))).hom ∘ₗ
+        ModuleCat.Hom.hom
+          ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+              (X := TopCat.of C') (y : C') ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+                  (orientationSheaf k T' J₁)).presheaf).hom s ≫
+            (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' J₁)
+                (y : C')).inv) := LinearMap.ext fun l ↦
+    -- the composites `_ ≫ (stalkPullbackIso _ _ _ _).inv`, as in the statement of
+    -- `stalkFunctor_map_sliceOrientationSheafIso_hom`, compose an element of an internal hom as a
+    -- morphism, so `ModuleCat.hom_comp` does not rewrite them; they are applied to `l` by
+    -- definition
+    (TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
+      _ _ _ _ _ l).trans
+      (congrArg (fun φ ↦ ModuleCat.Hom.hom φ _) (TopCat.Sheaf.stalkFunctor_map_eqToHom_hom _ _))
+  rw [hM, Module.Invertible.linearMapEquivOfEquivTensor_comp _ _ _ _
+    (h₁.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq k h₂ h hE₀ hC y
+      hyT y.property hy₂), ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans,
+    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
+  -- the two sides differ only in implicit arguments: the charted structure of `C'` is the local
+  -- definition `d₁` on the left and its value `h₁.chartedSpace` on the right
   rfl
 
 end IsNormalCoordinate
 
 end AmbientInteriorEq
+
+namespace IsNormalSliceChart
+
+/-- **The stalk isomorphisms of normal slice charts for two models of the slice.** Let `e` and
+`e₂` be normal slice charts of `(ν, C)` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, and
+let `C` be charted on `H₁` and on `H₂` with the same manifold interior. At a point `x` of `C` in
+both sources, in the manifold interior of `T` and in that of `C`, the stalk isomorphism of `e₂`
+sends `s` to the image of that of `e` under the identification, on the second factor, of the
+stalks of the two orientation sheaves of `C`
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`, with `dim E₁ = dim E₂`
+from `IsNormalSliceChart.finrank_eq_add`). -/
+theorem orientationSheafStalkEquiv_apply_eq_of_interior_eq
+    {e : OpenPartialHomeomorph T (F × H₁)} (he : IsNormalSliceChart I I₁ ν C e)
+    {e₂ : OpenPartialHomeomorph T (F × H₂)} (he₂ : IsNormalSliceChart I I₂ ν C e₂)
+    [c₁ : ChartedSpace H₁ C] [c₂ : ChartedSpace H₂ C] (h : I₁.interior C = I₂.interior C)
+    (x : C) (hx : (x : T) ∈ e.source) (hx₂ : (x : T) ∈ e₂.source)
+    (hxT : (x : T) ∈ I.interior T) (hx₁C : x ∈ I₁.interior C) (hx₂C : x ∈ I₂.interior C)
+    (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
+    he₂.orientationSheafStalkEquiv k x hx₂ hxT hx₂C s =
+      (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
+        G.presheaf.stalk x) (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂
+          (Nat.add_left_cancel ((he.finrank_eq_add hx).symm.trans (he₂.finrank_eq_add hx₂)))
+          h))).hom.lTensor _
+        (he.orientationSheafStalkEquiv k x hx hxT hx₁C s) := by
+  simpa using he.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq k he₂ rfl rfl h x hx hx₂
+    hxT hx₁C hx₂C s
+
+end IsNormalSliceChart
+
+namespace IsNormalCoordinate
+
+/-- **The stalk isomorphisms of a normal coordinate for two models of the slice.** Let `ν` be a
+normal coordinate of `C` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, and let `C` be
+charted on `H₁` and on `H₂` with the same manifold interior. At a point `x` of `C` in the
+manifold interior of `T` and in that of `C`, the stalk isomorphism of `ν` for `I₂` sends `s` to
+the image of that for `I₁` under the identification, on the second factor, of the stalks of the
+two orientation sheaves of `C`
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`, with `dim E₁ = dim E₂`
+from `IsNormalSliceChart.finrank_eq_add`). -/
+theorem orientationSheafStalkEquiv_apply_eq_of_interior_eq (h₁ : IsNormalCoordinate I I₁ ν C)
+    (h₂ : IsNormalCoordinate I I₂ ν C) [c₁ : ChartedSpace H₁ C] [c₂ : ChartedSpace H₂ C]
+    (h : I₁.interior C = I₂.interior C) (x : C) (hxT : (x : T) ∈ I.interior T)
+    (hx₁C : x ∈ I₁.interior C) (hx₂C : x ∈ I₂.interior C)
+    (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
+    h₂.orientationSheafStalkEquiv k x hxT hx₂C s =
+      (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
+        G.presheaf.stalk x) (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂
+          (Nat.add_left_cancel
+            (((h₁.isNormalSliceChart_chart x).finrank_eq_add (h₁.mem_chart_source x)).symm.trans
+              ((h₂.isNormalSliceChart_chart x).finrank_eq_add (h₂.mem_chart_source x))))
+          h))).hom.lTensor _
+        (h₁.orientationSheafStalkEquiv k x hxT hx₁C s) := by
+  simpa using h₁.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq k h₂ rfl rfl h x hxT hx₁C
+    hx₂C s
+
+/-- **The slice isomorphisms of sheaves of a normal coordinate for two models of the slice.** Let
+`ν` be a normal coordinate of `C` for models `I₁` on `E₁` and `I₂` on `E₂` of the slice, with
+`dim E₁ = dim E₂`, and write `Λ = k ⊗ o_F` and `i : C → T` for the inclusion. The charts
+`IsNormalCoordinate.chartedSpace` of `C` that `ν` gives for `I₁` and for `I₂` have the same
+manifold interior, so they give the same orientation sheaf of `C`
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). Through this equality,
+the slice isomorphism `Hom(Λ, i^* (orientationSheaf k T I)) ≅ orientationSheaf k C I₂` for `I₂`
+is that for `I₁`. -/
+theorem sliceOrientationSheafIso_hom_comp_eqToHom (h₁ : IsNormalCoordinate I I₁ ν C)
+    (h₂ : IsNormalCoordinate I I₂ ν C) (hE : finrank ℝ E₁ = finrank ℝ E₂) :
+    (letI := h₂.chartedSpace; (h₂.sliceOrientationSheafIso k).hom) ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₂ I₁
+          (c₁ := h₂.chartedSpace) (c₂ := h₁.chartedSpace) hE.symm
+          (h₂.interior_eq.trans h₁.interior_eq.symm)) =
+      (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) := by
+  simpa using h₁.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq k h₂ rfl rfl hE
+
+end IsNormalCoordinate
 
 end SymplecticGeometry
 
