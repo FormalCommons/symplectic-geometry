@@ -22,9 +22,10 @@ vectors `x.e α` and `y.e α` agree (`ThickenedTrajectory.e_eq_of_hom`).
   form along `x.φ α` at a point `z` of the segment of `α` is the pullback along `y.φ α` at the
   image of `z` under the restriction `Iso.markingIso f α` of `f` to the segment, after the
   differential of that restriction. The isomorphisms `x.φ α` and `y.φ α` land in the fibres over
-  `x.b α` and `y.b α`, which agree only propositionally; `Iso.sigma_mk_b_trans_φ` identifies
-  `x.φ α` with `Iso.markingIso f α` followed by `y.φ α`, as a dependent pair with its point of the
-  base, and `CurveChart.pullback_trans_apply` splits off the differential.
+  `x.b α` and `y.b α`, which agree only propositionally: by `Iso.φ_markingIso_apply`,
+  `Iso.markingIso f α` followed by `y.φ α` is `x.φ α` followed by an `eqToHom` between the fibres,
+  which `CurveChart.pullback_comp_eqToHom` drops, and `CurveChart.pullback_trans_apply` splits off
+  the differential.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.spherePerturbation_comp_puncturedHomeomorph`: the
   term of `x` on a sphere `v` at `z` is the term of `y` on the sphere `ε.toIso.vertexEquiv v` at
   `ε.toIso.componentDiffeomorph v z`, composed with the real differential of
@@ -36,7 +37,9 @@ vectors `x.e α` and `y.e α` agree (`ThickenedTrajectory.e_eq_of_hom`).
   cylinder `i` at `(s + PreTrajectory.Iso.cylinderShift f.val.hom i, t)`. On the cylinder, `ε` is
   the translation by the shift in `s`, and so is its differential in the coordinates
   (`PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp`,
-  `PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp`).
+  `PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp`); the cylinder `i` lies in
+  the segment of `α` in `x` exactly when that of `y` does
+  (`ThickenedTrajectory.Iso.cylinders_mem_segmentSet_iff`).
 * In both, `CurveChart.pullback_const_congr` compares the pullbacks along `y.φ α` at points and
   vectors that agree only propositionally.
 
@@ -93,14 +96,17 @@ theorem pullback_φ_apply (e : x.Iso y) (α : A) (η : α.val.2.chart.family.Rel
     α.val.2.chart.pullback η (x.φ α) w z V =
       α.val.2.chart.pullback η (y.φ α) (fun _ ↦ w z) (e.markingIso α z)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.markingIso α) z V) := by
-  -- `x.φ α` is `e.markingIso α` followed by `y.φ α`, over the same point of the base
-  -- (`sigma_mk_b_trans_φ`); generalize the point to compare the two pullbacks.
-  have key : ∀ s : Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α)
-      (α.val.2.chart.fibre b).marking, s = ⟨x.b α, x.φ α⟩ →
-      α.val.2.chart.pullback η s.2 w z V = α.val.2.chart.pullback η (x.φ α) w z V := by
-    rintro _ rfl
-    rfl
-  rw [← key _ (e.sigma_mk_b_trans_φ α)]
+  -- `e.markingIso α` followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` of
+  -- `x.b α = y.b α` (`Iso.φ_markingIso_apply`), which does not change the pullback
+  -- (`CurveChart.pullback_comp_eqToHom`).
+  have hc := α.val.2.chart.pullback_comp_eqToHom η (e.b_eq α).symm
+    (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) w z
+  rw [AuxiliaryMarkedCurve.comp_def] at hc
+  have h : (e.markingIso α).trans (y.φ α) = (x.φ α).trans
+      (CategoryTheory.eqToHom (congrArg α.val.2.chart.fibre (e.b_eq α).symm)) :=
+    AuxiliaryIso.ext fun z ↦ by
+      rw [AuxiliaryIso.trans_apply, φ_markingIso_apply e α, AuxiliaryIso.trans_apply]
+  rw [← LinearMap.congr_fun hc V, ← h]
   exact α.val.2.chart.pullback_trans_apply η _ _ w z V
 
 end Iso
@@ -159,13 +165,8 @@ theorem cylinderPerturbation_comp_puncturedHomeomorph (f : x ⟶ y) (α : A) (e 
           (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso f.val.hom))) i)
         (p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2) := by
   set ε := PreTrajectory.Iso.domainIso f.val.hom
-  set i' := Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso ε)) i
-  have hi_iff : y.domain.cylinders i' ∈ y.domain.segmentSet (y.start α) (y.stop α) ↔
-      x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α) := by
-    rw [← TrajectoryDomain.vertexEquiv_cylinders ε i]
-    exact Iso.vertexEquiv_mem_segmentSet_iff f α
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · have hi' := hi_iff.2 hi
+  · have hi' := (Iso.cylinders_mem_segmentSet_iff f α i).2 hi
     refine LinearMap.ext fun V ↦ ?_
     rw [ThickeningDatum.cylinderPerturbation_def, ThickeningDatum.cylinderPerturbation_def,
       TrajectoryDomain.segmentCylinderTerm_of_mem _ hi,
@@ -179,7 +180,7 @@ theorem cylinderPerturbation_comp_puncturedHomeomorph (f : x ⟶ y) (α : A) (e 
         (heq_of_eq (PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp f.val.hom i p))
     · rw [Iso.mfderiv_markingIso_mk]
       exact PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp f.val.hom i p V
-  · have hi' := mt hi_iff.1 hi
+  · have hi' := mt (Iso.cylinders_mem_segmentSet_iff f α i).1 hi
     rw [ThickeningDatum.cylinderPerturbation_of_notMem _ _ _ _ _ hi,
       ThickeningDatum.cylinderPerturbation_of_notMem _ _ _ _ _ hi']
     -- the two zeros are typed by the tangent spaces of `M` at two points that agree only
