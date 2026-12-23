@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Torsor.Sigma
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
@@ -25,13 +25,13 @@ sense of `SymplecticGeometry.CylinderClass`. The torus classes `SymplecticGeomet
 act on the cappings, and so on these capped solutions, freely and with the solutions in `c` as
 orbits.
 
-The torsor of `CylinderClass.lean` on the classes of cylinders from `R.point c` is indexed by
-`torusClasses (ZerothHomotopy.mk (R.point c))`; it is moved to `torusClasses c` along
+The torsor of `CylinderClass/Basic.lean` on the classes of cylinders from `R.point c` is
+indexed by `torusClasses (ZerothHomotopy.mk (R.point c))`; it is moved to `torusClasses c` along
 `SymplecticGeometry.torusClasses_congr` and `R.mk_point c`. A torus class `h` acts by
 `h +ᵥ (x, x̄) = (x, x̄ - h)`, that is, by the translation by `-h` of the torsor: its difference
 with `x̄` is `-h` (`SymplecticGeometry.Floer.LoopCappedOrbit.coe_vadd_snd_vsub_snd`). Ginzburg and
-Gürel identify cappings by a coarser relation than that of `CylinderClass.lean`; that file says
-how the two differ.
+Gürel identify cappings by a coarser relation than that of `CylinderClass/Basic.lean`; that file
+says how the two differ.
 
 `LoopCappedOrbit R H c` is a structure, not a sigma type, so that Mathlib's fibrewise action on
 a sigma type, by `+h` and of the torus classes of `R.point c`, is not an instance on it. It is
