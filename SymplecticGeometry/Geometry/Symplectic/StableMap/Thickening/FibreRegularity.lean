@@ -1141,7 +1141,7 @@ theorem thickened.exists_eq_snd_symm_normalizationLift {c : thickened Jfam g n �
   have hmem := thickened.graphCoord_mem α hy
   have hα := thickened.snd_graphCoord_self α hy
   have hγ' := thickened.snd_graphCoord_mem_image_target hw hy hγ
-  rw [graph_mk, PresentedMap.graph_def] at hmem
+  rw [graph_mk, PresentedMap.fst_snd_graph] at hmem
   obtain ⟨z, hz⟩ := x.mem_chartImage_iff.mp hmem
   rw [← hz] at hα hγ' hu
   rw [thickened.b_toPresented_mk] at hα hw

@@ -94,8 +94,7 @@ theorem continuous_graph : Continuous (graph (Jfam := Jfam) (β := β) (A := A))
 presented map. -/
 @[fun_prop]
 theorem continuous_chartImage : Continuous (chartImage (Jfam := Jfam) (β := β) (A := A)) :=
-  ((continuous_fst.comp continuous_snd).comp continuous_graph).congr fun x ↦ by
-    rw [Function.comp_apply, Function.comp_apply, graph_def]
+  ((continuous_fst.comp continuous_snd).comp continuous_graph).congr fst_snd_graph
 
 /-- **The point of the base of the chart depends continuously on the presented map**: the image
 of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
@@ -195,7 +194,7 @@ theorem graph_toPresented (c : thickened Jfam g n β A) :
 point, the second coordinate of its graph. -/
 theorem chartImage_toPresented (c : thickened Jfam g n β A) :
     (toPresented A c).chartImage = (graph Jfam β A c).2.1 := by
-  rw [← graph_toPresented, PresentedMap.graph_def]
+  rw [← graph_toPresented, PresentedMap.fst_snd_graph]
 
 variable [TopologicalSpace P]
 

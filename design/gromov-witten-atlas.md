@@ -2088,9 +2088,9 @@ In order; each names what it waits for.
     `Thickening/FootprintSection.lean` drop
     `[∀ γ : A, PseudoMetrizableSpace γ.val.chart.X]`, with every use.
     Waits for 8h.
-8m. `Thickening/Presented.lean`: `PresentedMap` with its graph and
+8m. `Thickening/Presented.lean`: `PresentedMap`'s
     topology, `firstCountableTopology` and `thickened.toPresented`, with
-    `PresentedMap` and its points and image in the charts in
+    `PresentedMap`, its points, image in the charts and graph in
     `Thickening.lean`, extended by `ThickenedMap`, and
     `firstCountableTopology_thickened` moved here and proved through them
     (*Every Gromov neighbourhood contains one of Pardon's sets*, step 3).

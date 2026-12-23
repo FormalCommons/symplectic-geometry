@@ -302,6 +302,21 @@ def graph (x : PresentedMap Jfam β A) :
 theorem graph_def (x : PresentedMap Jfam β A) : x.graph = (x.p, x.chartImage, x.e) :=
   (rfl)
 
+/-- The first coordinate of the graph of a presented map is its parameter. -/
+@[simp]
+theorem fst_graph (x : PresentedMap Jfam β A) : x.graph.1 = x.p :=
+  (rfl)
+
+/-- The second coordinate of the graph of a presented map is its image in the charts. -/
+@[simp]
+theorem fst_snd_graph (x : PresentedMap Jfam β A) : x.graph.2.1 = x.chartImage :=
+  (rfl)
+
+/-- The third coordinate of the graph of a presented map is its family of vectors. -/
+@[simp]
+theorem snd_snd_graph (x : PresentedMap Jfam β A) : x.graph.2.2 = x.e :=
+  (rfl)
+
 end PresentedMap
 
 /-! ### Thickened maps -/

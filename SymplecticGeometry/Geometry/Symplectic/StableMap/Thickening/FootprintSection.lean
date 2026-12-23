@@ -555,8 +555,8 @@ theorem thickened.continuousAt_extend
     filter_upwards [hOn] with c hc
     obtain ⟨y, hy, hz, hyc, hys, hQ⟩ := hcl c hc
     have hgc : (graph Jfam β A c).2.1 = (y.restrict h hz).chartImage := by
-      rw [← hyc, graph_mk, PresentedMap.graph_def]
-    rw [← hys, graph_mk, PresentedMap.graph_def,
+      rw [← hyc, graph_mk, PresentedMap.fst_snd_graph]
+    rw [← hys, graph_mk, PresentedMap.fst_snd_graph,
       ThickenedMap.coe_chartImage_eq_image_restrict h y hz α hQ.1 (Ψ' c) ?_,
       hgc]
     intro q hq
