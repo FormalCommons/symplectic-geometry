@@ -281,9 +281,7 @@ the twists `Hom(L', F)` and `Hom(L, F)` at `x` as `Hom(L', F_x)` and `Hom(L, F_x
 sends a linear map `g : L' ⟶ F_x` to `g ∘ u`. -/
 theorem stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply
     {L' : ModuleCat.{u} k} [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L')]
-    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
-    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L')] (u : L ⟶ L')
-    (F : X.Sheaf (ModuleCat.{u} k)) (s : ↑(stalk (F.presheaf ⋙ ihom L') x))
+    (u : L ⟶ L') (F : X.Sheaf (ModuleCat.{u} k)) (s : ↑(stalk (F.presheaf ⋙ ihom L') x))
     (l : L) :
     ((stalkCompIso (ihom L) x F.presheaf).hom
         ((stalkFunctor _ x).map ((sheafCompose_map _ (MonoidalClosed.pre u)).app F).hom s)).hom l =
@@ -303,10 +301,6 @@ variable {k : Type u} [CommRing k] {L L' M : Type u} [AddCommGroup L] [Module k 
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k L))]
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k L'))]
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k M))]
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k L))]
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k L'))]
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k L ⊗ ModuleCat.of k L'))]
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k M))]
 
 /-- For a linear equivalence `e : L ⊗ L' ≃ M` of `k`-modules and a sheaf `F` of `k`-modules, take
 the twist `Hom(M, F) ≅ Hom(L ⊗ L', F)` by precomposition with `e`, followed by the currying
@@ -813,8 +807,6 @@ end Stalk
 section Ihom
 
 variable {X : TopCat.{u}} (U : Opens X) (x : U) {k : Type u} [CommRing k] (L : ModuleCat.{u} k)
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
-  [(Opens.grothendieckTopology (TopCat.of U)).HasSheafCompose (ihom L)]
   [PreservesColimitsOfShape (OpenNhds (X := TopCat.of U) x)ᵒᵖ (ihom L)]
   [PreservesColimitsOfShape (OpenNhds (x : X))ᵒᵖ (ihom L)]
 
