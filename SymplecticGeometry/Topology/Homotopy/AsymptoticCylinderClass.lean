@@ -148,6 +148,13 @@ theorem toAddCircleHomotopy_apply_mul
   rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy]
   simp
 
+/-- At the time `s`, the homotopy `F.toAddCircleHomotopy p` sends the point
+`AddCircle.ofUnitInterval p t` of the circle to `F (s, t)`. -/
+theorem toAddCircleHomotopy_apply_ofUnitInterval
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) (s t : I) :
+    F.toAddCircleHomotopy p (s, AddCircle.ofUnitInterval p t) = F (s, t) := by
+  rw [AddCircle.ofUnitInterval_apply, toAddCircleHomotopy_apply_mul]
+
 /-- The constant free homotopy of a loop gives the constant homotopy of its circle map. -/
 @[simp]
 theorem toAddCircleHomotopy_refl (γ : Path a a) (h : γ.toContinuousMap 0 = γ.toContinuousMap 1) :
@@ -176,8 +183,7 @@ theorem toAddCircleHomotopy_trans {c : X} {γ₂ : Path c c}
       (F.toAddCircleHomotopy p).trans (G.toAddCircleHomotopy p) := by
   ext ⟨s, θ⟩
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
-  simp only [AddCircle.ofUnitInterval_apply, toAddCircleHomotopy_apply_mul, trans_apply,
-    Homotopy.trans_apply]
+  simp only [toAddCircleHomotopy_apply_ofUnitInterval, trans_apply, Homotopy.trans_apply]
 
 end ContinuousMap.HomotopyWith
 
@@ -376,8 +382,8 @@ theorem ofAsymptotic_comp_add (a : ℝ) :
   simp only [ContinuousMap.HomotopyWith.symm_apply, ContinuousMap.HomotopyWith.reparamTime_apply,
     unitInterval.symm_symm] at hst
   rw [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.cast_apply,
-    AddCircle.ofUnitInterval_apply, ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul,
-    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul, hst]
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval,
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval, hst]
 
 /-- **Cutting a cylinder at a height.** The class of a cylinder `w` from `x` to `y` is the
 concatenation of the classes of its two halves below and above the height `b`: the cylinder
@@ -414,10 +420,9 @@ theorem ofAsymptotic_eq_trans (b : ℝ) :
   have hst := DFunLike.congr_fun h (s, t)
   rw [ContinuousMap.HomotopyWith.reparamTime_apply, ContinuousMap.HomotopyWith.trans_apply] at hst
   rw [ContinuousMap.Homotopy.trans_apply, ContinuousMap.Homotopy.cast_apply,
-    AddCircle.ofUnitInterval_apply, ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul,
-    ← hst]
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval, ← hst]
   split_ifs <;> rw [ContinuousMap.Homotopy.cast_apply,
-    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul]
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval]
 
 /-- **The class of the part of a cylinder between two heights.** For heights `a < b`, the class of
 the cylinder `(s, t) ↦ w (max (min s b) a, t)`, which runs from the loop of `w` at the height `a`
