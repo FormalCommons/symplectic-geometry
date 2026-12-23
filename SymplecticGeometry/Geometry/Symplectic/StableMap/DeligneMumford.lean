@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryM
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
@@ -67,9 +66,6 @@ need not be asked.
 
 * `SymplecticGeometry.CurveChart.Unfolding.base_center`: an unfolding at `b` sends the present
   position of the auxiliary marks to `b`.
-* `SymplecticGeometry.CurveChart.Unfolding.exists_eventuallyEq_of_hasMFDerivAt`: a path of
-  positions of the marks through the present one, with a derivative there, is near it a path in
-  the open set of an unfolding, with the same derivative.
 * `SymplecticGeometry.CurveChart.unfolding_eventuallyEq`: two unfoldings of any chart at one
   point have the same base point and the same arrow near the present position of the auxiliary
   marks. Uniqueness is not assumed: it follows from the finiteness of the group, the Hausdorff
@@ -260,33 +256,6 @@ the curve over `b` into the total space of the family. -/
 theorem fibreMap_center (z : Σ i, (c.fibre b).X i) :
     w.fibreMap (⟨_, w.center_mem⟩, z) = c.fibreHomeomorph b (Quotient.mk _ z) :=
   w.fibreMap_of_coe_eq _ rfl z
-
-/-! ### Paths of positions of the marks -/
-
-/-- **A path of positions of the marks through the present one, as a path in `w.U`.** Let `Y`
-be a path of tuples of points of the normalization of the curve over `b` that passes at `t₀`
-through the present position of the auxiliary marks and has the derivative `Y'` there. Then
-there is a path `y` in the open set `w.U` of the unfolding that is the present position at
-`t₀`, agrees with `Y` near `t₀`, and has the derivative `Y'` at `t₀`. -/
-theorem exists_eventuallyEq_of_hasMFDerivAt {Y : ℝ → Fin r → Σ i, (c.fibre b).X i} {t₀ : ℝ}
-    {Y' : ℝ →L[ℝ] Fin r → ℂ} (hY₀ : Y t₀ = (c.fibre b).marking.point ∘ Sum.inr)
-    (hY : HasMFDerivAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) Y t₀ Y') :
-    ∃ y : ℝ → w.U, y t₀ = ⟨_, w.center_mem⟩ ∧ Subtype.val ∘ y =ᶠ[𝓝 t₀] Y ∧
-      HasMFDerivAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) y t₀ Y' := by
-  classical
-  have hYU : ∀ᶠ t in 𝓝 t₀, Y t ∈ w.U :=
-    hY.continuousAt.preimage_mem_nhds (w.U.isOpen.mem_nhds (hY₀ ▸ w.center_mem))
-  let y : ℝ → w.U := fun t ↦ if h : Y t ∈ w.U then ⟨_, h⟩ else ⟨_, w.center_mem⟩
-  have hyY : (Subtype.val ∘ y) =ᶠ[𝓝 t₀] Y := by
-    filter_upwards [hYU] with t ht
-    simp only [Function.comp_apply, y, ht, dite_true]
-  have hYd := hY.congr_of_eventuallyEq hyY
-  refine ⟨y, Subtype.ext (by simp only [y, hYU.self_of_nhds, dite_true]; exact hY₀), hyY,
-    (TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff.1
-      hYd.mdifferentiableAt).hasMFDerivAt.congr_mfderiv
-        (ContinuousLinearMap.ext fun v ↦ ?_)⟩
-  exact (TauCeti.Manifold.mfderiv_subtype_val_comp_apply v).symm.trans
-    (congrArg (fun L ↦ L v) hYd.mfderiv)
 
 /-! ### Moving an unfolding by the group of the chart -/
 

@@ -25,6 +25,8 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
   in `T ⊆ s` where `f` takes none in `s`, then `g ⁻¹' T = f ⁻¹' T`.
 * `Set.InjOn.ne_of_eq_of_compl_singleton`: if `f` is injective off `i` and `f i = f j` for
   `j ≠ i`, then `f m ≠ f n` for all distinct `m`, `n` other than the pair `i`, `j`.
+* `Set.InjOn.injective_of_compl_singleton`: a map that is injective off `k`, with a value at `k`
+  that it takes nowhere else, is injective.
 * `Function.Injective.mapsTo_compl_singleton`: an injective map sends the complement of `{a}`
   into the complement of `{f a}`.
 
@@ -76,6 +78,13 @@ theorem InjOn.ne_of_eq_of_compl_singleton {ι α : Type*} {f : ι → α} {i j m
   · subst hn
     exact h₂.resolve_right (not_not.2 rfl) (hinj hm (Ne.symm hij) (h.trans hp))
   exact hmn (hinj hm hn h)
+
+/-- A map `f` that is injective off `k`, and takes at `k` a value that it takes nowhere else, is
+injective. -/
+theorem InjOn.injective_of_compl_singleton {ι α : Type*} {f : ι → α} {k : ι}
+    (hf : InjOn f {k}ᶜ) (hk : ∀ j, j ≠ k → f k ≠ f j) : Function.Injective f := by
+  rw [← injOn_univ, ← union_compl_self {k}, singleton_union, injOn_insert (notMem_compl_iff.2 rfl)]
+  exact ⟨hf, fun ⟨j, hj, h⟩ ↦ hk j hj h.symm⟩
 
 /-- An injective map `f` sends every point other than `a` to a point other than `f a`. -/
 theorem _root_.Function.Injective.mapsTo_compl_singleton {α β : Type*} {f : α → β}
