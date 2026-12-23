@@ -761,14 +761,19 @@ theorem incl_markSection_mem_markSet (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.incl (c.markSection k b) ∈ c.markSet :=
   c.mem_markSet_iff.mpr ⟨k, b, rfl⟩
 
-/-- The marks of the fibres of a chart form a closed subset of its total space: each section
+/-- The values of one mark of a chart form a closed subset of its total space: the section
 `incl ∘ markSection k` has the continuous left inverse `proj`, so its image is closed since the
 total space is Hausdorff. -/
+theorem isClosed_range_incl_markSection (k : Fin n ⊕ Fin r) :
+    IsClosed (Set.range (c.family.incl ∘ c.markSection k)) :=
+  Function.LeftInverse.isClosed_range (c.proj_incl_markSection k) c.family.continuous_proj
+    (c.family.isOpenEmbedding_incl.continuous.comp (c.contMDiff_markSection k).continuous)
+
+/-- The marks of the fibres of a chart form a closed subset of its total space, a finite union of
+the closed sets `CurveChart.isClosed_range_incl_markSection`. -/
 theorem isClosed_markSet : IsClosed c.markSet := by
   rw [markSet_def]
-  exact isClosed_iUnion_of_finite fun k ↦
-    Function.LeftInverse.isClosed_range (c.proj_incl_markSection k) c.family.continuous_proj
-      (c.family.isOpenEmbedding_incl.continuous.comp (c.contMDiff_markSection k).continuous)
+  exact isClosed_iUnion_of_finite c.isClosed_range_incl_markSection
 
 section NormalizationLift
 
