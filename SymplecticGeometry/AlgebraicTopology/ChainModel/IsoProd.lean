@@ -119,8 +119,7 @@ theorem prod_idxIso (f : X ⟶ X') (g : Y ⟶ Y') :
   (rfl)
 
 theorem coe_prod (f : X ⟶ X') (g : Y ⟶ Y') : ⇑(f.prod g) = Prod.map f g := by
-  rw [← coe_toPLHomeomorph, toPLHomeomorph_hom, prod_toPLHomeomorph,
-    OrderedTriangulation.PLHomeomorph.coe_prod, ← toPLHomeomorph_hom f, ← toPLHomeomorph_hom g,
+  rw [← coe_toPLHomeomorph, prod_toPLHomeomorph, OrderedTriangulation.PLHomeomorph.coe_prod,
     coe_toPLHomeomorph, coe_toPLHomeomorph]
 
 /-- The product of isomorphisms of cells at a pair: `f.prod g (x, y) = (f x, g y)`, the analogue of
@@ -349,9 +348,8 @@ groupoid. -/
 @[simp]
 theorem Iso.hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
     ConcreteCategory.hom (C := PLCell) (X := X.prod Y) (Y := X'.prod Y') (Iso.prod f g) p =
-      (f p.1, g p.2) := by
-  rw [hom_def, hom_def f, hom_def g]
-  exact Prod.ext (Iso.fst_prod_apply f g p) (Iso.snd_prod_apply f g p)
+      (f p.1, g p.2) :=
+  Prod.ext (Iso.fst_prod_apply f g p) (Iso.snd_prod_apply f g p)
 
 /-- **Naturality of the associator** of cells in isomorphisms of cells: for `f : X ⟶ X'`,
 `g : Y ⟶ Y'` and `h : Z ⟶ Z'`, `((f × g) × h) ≫ α = α ≫ (f × (g × h))`. -/

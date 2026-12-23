@@ -78,11 +78,11 @@ def closedStratumPairHom (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s =
     X.closedStratumPair s ⟶ Y.closedStratumPair t :=
   TopPair.ofInclusionMap _ _
     ⟨fun x ↦ ⟨e x, by
-      simpa only [mem_preimage, mem_Iic, stratum_apply, idxIso_hom, ← h, OrderIso.le_iff_le] using
+      simpa only [mem_preimage, mem_Iic, stratum_apply, ← h, OrderIso.le_iff_le] using
         x.property⟩,
       by fun_prop⟩
     fun x hx ↦ by
-      simpa only [mem_preimage, mem_Iio, ContinuousMap.coe_mk, stratum_apply, idxIso_hom, ← h,
+      simpa only [mem_preimage, mem_Iio, ContinuousMap.coe_mk, stratum_apply, ← h,
         OrderIso.lt_iff_lt] using hx
 
 /-- On ambient spaces, `PLCell.Iso.closedStratumPairHom` is the homeomorphism of the isomorphism

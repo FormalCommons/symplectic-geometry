@@ -51,10 +51,10 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   the base that they give, continuous near `c₀`. At `c₀` the section takes the given
   representative of `d`; elsewhere it takes the extension of the class given by
   `thickened.exists_restrict_eq_transition`.
-* `SymplecticGeometry.StableMap.thickened.continuous_fibreMap_chartBase`: the map of a transition
-  from the chart of a datum `α ∈ A`, at a position of new marks over
-  `thickened.chartBase A α c` that varies continuously with `c`, is continuous in `c` and in the
-  point of the chart of `α` over `thickened.chartBase A α c` that it is applied to.
+* `SymplecticGeometry.StableMap.thickened.continuous_fibreMap_b_toPresented`: the map of a
+  transition from the chart of a datum `α ∈ A`, at a position of new marks over
+  `(c.toPresented A).b α` that varies continuously with `c`, is continuous in `c` and in the
+  point of the chart of `α` over `(c.toPresented A).b α` that it is applied to.
 * `SymplecticGeometry.StableMap.thickened.continuousAt_extend`: this section is continuous at
   `c₀`. Its parameter and its vectors are those of the class at the data of `A` and `0` at those
   of `B \ A`. Its image in the charts is that of the class, with the coordinates at `B \ A` read
@@ -300,24 +300,24 @@ theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h 
 /-- **Reading the images in the charts through a transition is continuous.** Let `α ∈ A`, let `t`
 be a transition from the chart of `α` to a chart `c'` with `r` extra marks, and let `ζ` be
 continuous on a set `O` of the thickened space of `A`, such that for `c ∈ O` the new marks `ζ c`
-over `thickened.chartBase A α c` form a position of new marks that lies in the open set of `t`.
+over `(c.toPresented A).b α` form a position of new marks that lies in the open set of `t`.
 Then the map of `t` at this position, applied to the `α`-coordinate of `q`, is continuous in the
-pairs `(c, q)` with `c ∈ O` and the `α`-coordinate of `q` over `thickened.chartBase A α c`. -/
-theorem thickened.continuous_fibreMap_chartBase [TopologicalSpace P] (α : A) {r : ℕ}
+pairs `(c, q)` with `c ∈ O` and the `α`-coordinate of `q` over `(c.toPresented A).b α`. -/
+theorem thickened.continuous_fibreMap_b_toPresented [TopologicalSpace P] (α : A) {r : ℕ}
     {c' : CurveChart g n r} {b₀ : α.val.chart.B} {y₀ : Fin r → α.val.chart.Y}
     {h₀ : (b₀, y₀) ∈ α.val.chart.newMarkPositions r} {b'₀ : c'.B}
     {ψ₀ : α.val.chart.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀}
     (t : α.val.chart.Transition c' b₀ y₀ h₀ b'₀ ψ₀) {O : Set (thickened Jfam g n β A)}
     {ζ : thickened Jfam g n β A → Fin r → α.val.chart.Y} (hζ : ContinuousOn ζ O)
-    (hp : ∀ c ∈ O, (thickened.chartBase A α c, ζ c) ∈ α.val.chart.newMarkPositions r)
+    (hp : ∀ c ∈ O, ((c.toPresented A).b α, ζ c) ∈ α.val.chart.newMarkPositions r)
     (ht : ∀ c (hc : c ∈ O), ⟨_, hp c hc⟩ ∈ t.O) :
     Continuous fun q : {q : thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X)) //
-        q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = thickened.chartBase A α q.1} ↦
+        q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = (q.1.toPresented A).b α} ↦
       t.fibreMap ⟨(⟨⟨_, hp _ q.property.1⟩, ht _ q.property.1⟩, q.val.2.2 α), q.property.2⟩ := by
   have h₁ : Continuous fun q : {q : thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X)) //
-      q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = thickened.chartBase A α q.1} ↦ q.val.1 :=
+      q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = (q.1.toPresented A).b α} ↦ q.val.1 :=
     continuous_fst.comp continuous_subtypeVal
-  have h₂ := (((thickened.continuous_chartBase α).comp h₁).prodMk
+  have h₂ := (((thickened.continuous_b_toPresented α).comp h₁).prodMk
     (hζ.comp_continuous h₁ fun q ↦ q.property.1)).subtype_mk (fun q ↦ hp _ q.property.1)
   exact t.continuous_fibreMap.comp (((h₂.subtype_mk fun q ↦ ht _ q.property.1).prodMk
     ((continuous_apply α).comp (continuous_snd.comp (continuous_snd.comp
@@ -461,7 +461,7 @@ vectors at the data of `A` are those of `c`, and its vectors at the data of `B \
 image in the charts is the image of that of `c` under a map that keeps the coordinates at the data
 of `A` and reads those at `B \ A` through the continuous maps of the transitions
 (`ThickenedMap.coe_chartImage_eq_image_restrict`), at the positions of new marks given by
-`thickened.chartBase A α c` and the maps `ζ γ k`, which are continuous near `c₀`.
+`(c.toPresented A).b α` and the maps `ζ γ k`, which are continuous near `c₀`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.continuousAt_extend
@@ -508,18 +508,18 @@ theorem thickened.continuousAt_extend
     · rw [dite_eq_right hγ, snd_snd_graph, mem_kuranishiZeroSet.mp (s c).property γ hγ]
   -- The image in the charts of `s c` is the image of that of `c` under a map `Ψ'` that is
   -- continuous on the set `S` of pairs `(c, q)` with `c ∈ O` and `q` over
-  -- `thickened.chartBase A α c`.
+  -- `(c.toPresented A).b α`.
   have hb (c) (hc : c ∈ O) (γ : B) (hγ : γ.val ∉ A) :
-      ∃ (hp : (thickened.chartBase A α c, fun k ↦ ζ γ hγ k c) ∈
+      ∃ (hp : ((c.toPresented A).b α, fun k ↦ ζ γ hγ k c) ∈
         α.val.chart.newMarkPositions γ.val.r), ⟨_, hp⟩ ∈ (t γ hγ).O := by
     obtain ⟨y, hy, hz, hyc, -, hQ⟩ := hcl c hc
     obtain ⟨hp, hO', -⟩ := ThickenedMap.followsTransitions_def.mp hQ.1 γ hγ
-    have hyb : thickened.chartBase A α c = y.b ⟨α, h α.property⟩ := by
-      rw [← hyc, thickened.chartBase_mk, ThickenedMap.restrict_b]
+    have hyb : (c.toPresented A).b α = y.b ⟨α, h α.property⟩ := by
+      rw [← hyc, thickened.b_toPresented_mk, ThickenedMap.restrict_b]
     rw [hyb]
     exact ⟨hp, hO'⟩
   let S : Set (thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X))) :=
-    {p | p.1 ∈ O ∧ α.val.chart.family.proj (p.2.2 α) = thickened.chartBase A α p.1}
+    {p | p.1 ∈ O ∧ α.val.chart.family.proj (p.2.2 α) = (p.1.toPresented A).b α}
   let Ψ : S → M × ((γ : B) → γ.val.chart.X) := fun p ↦ (p.val.2.1, fun γ ↦
     if hγ : γ.val ∈ A then p.val.2.2 ⟨γ.val, hγ⟩ else
       (t γ hγ).fibreMap ⟨(⟨⟨_, (hb _ p.property.1 γ hγ).fst⟩, (hb _ p.property.1 γ hγ).snd⟩,
@@ -532,13 +532,14 @@ theorem thickened.continuousAt_extend
       exact (continuous_apply _).comp
         (continuous_snd.comp (continuous_snd.comp continuous_subtypeVal))
     · simp only [hγ, ↓reduceDIte]
-      exact thickened.continuous_fibreMap_chartBase α (t γ hγ) (ζ := fun c k ↦ ζ γ hγ k c)
+      exact thickened.continuous_fibreMap_b_toPresented α (t γ hγ) (ζ := fun c k ↦ ζ γ hγ k c)
         (continuousOn_pi.mpr (hζ γ hγ)) (fun c hc ↦ (hb c hc γ hγ).fst)
         (fun c hc ↦ (hb c hc γ hγ).snd)
   -- `Ψ` extended to all pairs.
   let Ψ' (c : thickened Jfam g n β A) (q : M × ((a : A) → a.val.chart.X)) :
       M × ((γ : B) → γ.val.chart.X) :=
-    if hp : (c, q) ∈ S then Ψ ⟨(c, q), hp⟩ else Classical.choice (thickened.nonempty_prod_pi d.val)
+    if hp : (c, q) ∈ S then Ψ ⟨(c, q), hp⟩ else Classical.choice
+      ((d.val.toPresented B).nonempty_prod_pi)
   have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
     continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
       by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
@@ -546,7 +547,8 @@ theorem thickened.continuousAt_extend
   have h₂ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).2.1) c₀ := by
     have hS : ∀ᶠ c in 𝓝 c₀, ∀ q ∈ (graph Jfam β A c).2.1, (c, q) ∈ S := by
       filter_upwards [hOn] with c hc q hq
-      exact ⟨hc, thickened.proj_eq_chartBase_of_mem α hq⟩
+      exact ⟨hc, PresentedMap.proj_eq_b_of_mem _ α
+        ((thickened.chartImage_toPresented c).symm ▸ hq)⟩
     refine TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt
       ((continuous_fst_snd_graph hA').continuousAt) hS
       (fun q hq ↦ hΨ'.continuousWithinAt (hS.self_of_nhds q hq)) ?_
@@ -558,11 +560,12 @@ theorem thickened.continuousAt_extend
       hgc]
     intro q hq
     have hq' : q ∈ (graph Jfam β A c).2.1 := hgc ▸ hq
-    have hH : (c, q) ∈ S := ⟨hc, thickened.proj_eq_chartBase_of_mem α hq'⟩
+    have hH : (c, q) ∈ S :=
+      ⟨hc, PresentedMap.proj_eq_b_of_mem _ α ((thickened.chartImage_toPresented c).symm ▸ hq')⟩
     rw [show Ψ' c q = Ψ ⟨(c, q), hH⟩ from dite_eq_left hH]
     refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hp hO' hq₁ ↦ ?_⟩
     simp only [Ψ, hγ, ↓reduceDIte]
-    -- The two positions of new marks agree: `thickened.chartBase A α c` is the base point of `y`.
+    -- The two positions of new marks agree: `(c.toPresented A).b α` is the base point of `y`.
     exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext
       (Subtype.ext (Subtype.ext (Prod.ext (hH.2.symm.trans hq₁) rfl))) rfl))
   exact h₁.prodMk (h₂.prodMk h₃)
