@@ -5,13 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.LinearAlgebra.AffineSpace.SimplexSign
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
+public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import SymplecticGeometry.Analysis.Convex.Side
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
@@ -88,7 +90,13 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   `Geometry.SimplicialComplex.IsSubdivision.exists_isCoherentOrientation`: such a subdivision of a
   coherently oriented complex is coherently oriented.
 * `Geometry.SimplicialComplex.exists_realizationCell_map_subtype_eq`: every face of a complex is,
-  read as points, the vertex set of a cell of its vertex scheme.
+  read as points, the vertex set of a cell of its vertex scheme, the cell
+  `Geometry.SimplicialComplex.realizationCellOfMemFaces`.
+* `Geometry.SimplicialComplex.map_addSingletonsMap_vertexSchemeInclusion_apply_of_map_subtype_eq`,
+  `Geometry.SimplicialComplex.map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero`: for a
+  subcomplex whose vertex order makes the inclusion of vertices strictly monotone, such as the
+  order `Geometry.SimplicialComplex.subcomplexLinearOrder`, the coefficients of the image of a
+  chain under the chain map of the inclusion.
 * `Geometry.SimplicialComplex.affineIndependent_vertexEmbedding_of_realizationCell`: the vertices
   of a cell of the vertex scheme, read as points, are affinely independent.
 * `Geometry.SimplicialComplex.map_subtype_mem_cofacets_of_realizationCell`: a cell of the vertex
@@ -118,17 +126,142 @@ theorem map_subtype_mem_faces_of_realizationCell {𝕜 E : Type*} [Ring 𝕜] [P
     t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces :=
   mem_vertexScheme_iff.1 (addSingletons_le_iff.2 le_rfl t.val.property)
 
+/-- A face `ρ` of a geometric complex `L` with `k + 1` vertices, as a `k`-cell of the vertex
+scheme of `L`. -/
+noncomputable def realizationCellOfMemFaces {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
+    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {k : ℕ} {ρ : Finset E}
+    (hρ : ρ ∈ L.faces) (hρk : ρ.card = k + 1) :
+    RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) k :=
+  addSingletonsCell (mem_toPreAbstractSimplicialComplex.2
+    (L.vertexSchemeFaceEquiv.symm ⟨ρ, hρ⟩).property)
+    (by rw [← Finset.card_map, map_vertexSchemeFaceEquiv_symm_apply_coe, hρk])
+
+/-- The cell `realizationCellOfMemFaces hρ hρk` has, read as points, the vertices of `ρ`. -/
+@[simp]
+theorem map_subtype_realizationCellOfMemFaces {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
+    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {k : ℕ} {ρ : Finset E}
+    (hρ : ρ ∈ L.faces) (hρk : ρ.card = k + 1) :
+    (realizationCellOfMemFaces hρ hρk).val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) =
+      ρ := by
+  rw [realizationCellOfMemFaces, addSingletonsCell_val_val,
+    map_vertexSchemeFaceEquiv_symm_apply_coe]
+
 /-- Every face of a geometric complex `L` with `k + 1` vertices is, read as points, the vertex
 set of a `k`-cell of the vertex scheme of `L`. -/
 theorem exists_realizationCell_map_subtype_eq {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
     [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {k : ℕ} {ρ : Finset E}
     (hρ : ρ ∈ L.faces) (hρk : ρ.card = k + 1) :
     ∃ t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
-      k, t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) = ρ := by
-  obtain ⟨σ, hσ, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρ
-  rw [Finset.card_map] at hρk
-  exact ⟨addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hσ) hρk,
-    by rw [addSingletonsCell_val_val]⟩
+      k, t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) = ρ :=
+  ⟨_, map_subtype_realizationCellOfMemFaces hρ hρk⟩
+
+section Subcomplex
+
+/-! ### Subcomplexes and their vertex schemes -/
+
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  {L M : SimplicialComplex 𝕜 E}
+
+/-- The linear order on the vertices of a subcomplex `M ≤ L` pulled back from that of `L`, so that
+the inclusion of vertices is strictly monotone (`strictMono_inclusion_subcomplexLinearOrder`). -/
+noncomputable abbrev subcomplexLinearOrder [LinearOrder L.vertices] (hML : M ≤ L) :
+    LinearOrder M.vertices :=
+  LinearOrder.lift' (Set.inclusion (vertices_mono hML)) (Set.inclusion_injective _)
+
+/-- For the order `subcomplexLinearOrder hML` on the vertices of `M`, the inclusion of vertices
+of `M ≤ L` is strictly monotone. -/
+theorem strictMono_inclusion_subcomplexLinearOrder [LinearOrder L.vertices] (hML : M ≤ L) :
+    letI := subcomplexLinearOrder hML
+    StrictMono (Set.inclusion (vertices_mono hML)) :=
+  fun _ _ h => h
+
+/-- The image of a cell under the inclusion of vertex schemes of a subcomplex `M ≤ L` has the same
+points. -/
+theorem map_subtype_map_addSingletonsMap_vertexSchemeInclusion [DecidableEq L.vertices]
+    (hML : M ≤ L) {k : ℕ}
+    (s : RealizationCell (addSingletons M.vertices M.vertexScheme.toPreAbstractSimplicialComplex)
+      k)
+    (hs : Set.InjOn (addSingletonsMap (vertexSchemeInclusion hML)
+      (vertexSchemeInclusion hML).map_le) (s.val.val : Set M.vertices)) :
+    (s.map (addSingletonsMap (vertexSchemeInclusion hML) (vertexSchemeInclusion hML).map_le)
+      hs).val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) =
+        s.val.val.map (Function.Embedding.subtype (· ∈ M.vertices)) := by
+  ext x
+  simp only [Finset.mem_map, RealizationCell.val_val_map, Finset.mem_image, coe_addSingletonsMap,
+    coe_vertexSchemeInclusion, Function.Embedding.coe_subtype]
+  constructor
+  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+    exact ⟨a, ha, rfl⟩
+  · rintro ⟨a, ha, rfl⟩
+    exact ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+
+variable [LinearOrder L.vertices] [LinearOrder M.vertices]
+
+/-- Let `M ≤ L` be a subcomplex whose vertex order makes the inclusion of vertices strictly
+monotone. A cell `s` of the vertex scheme of `M` and a cell `t` of that of `L` with the same points
+have the same vertices, read as points, in the same order. -/
+theorem coe_vertexEmbedding_eq_of_strictMono (hML : M ≤ L)
+    (hmono : StrictMono (Set.inclusion (vertices_mono hML))) {k : ℕ}
+    (s : RealizationCell (addSingletons M.vertices M.vertexScheme.toPreAbstractSimplicialComplex)
+      k)
+    (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      k)
+    (hst : s.val.val.map (Function.Embedding.subtype (· ∈ M.vertices)) =
+      t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))) (i : Fin (k + 1)) :
+    (s.vertexEmbedding i : E) = (t.vertexEmbedding i : E) := by
+  have hf := strictMono_addSingletonsMap (by rwa [coe_vertexSchemeInclusion])
+    (vertexSchemeInclusion hML).map_le
+  obtain rfl : t = s.map _ hf.injective.injOn := RealizationCell.ext
+    (Finset.map_injective (Function.Embedding.subtype _)
+      (by rw [map_subtype_map_addSingletonsMap_vertexSchemeInclusion, hst]))
+  rw [RealizationCell.vertexEmbedding_map s _ (hf.strictMonoOn _), Function.comp_apply,
+    coe_addSingletonsMap, coe_vertexSchemeInclusion]
+
+/-- Let `M ≤ L` be a subcomplex whose vertex order makes the inclusion of vertices strictly
+monotone. The chain map of the inclusion sends a chain `c` of the vertex scheme of `M` to a chain
+whose coefficient at a cell `t` is that of `c` at the cell `s` with the same points. -/
+theorem map_addSingletonsMap_vertexSchemeInclusion_apply_of_map_subtype_eq {R : Type*} [Ring R]
+    (hML : M ≤ L) (hmono : StrictMono (Set.inclusion (vertices_mono hML))) {k : ℕ}
+    (c : TauCeti.OrderedSimplicialChain
+      (addSingletons M.vertices M.vertexScheme.toPreAbstractSimplicialComplex) R k)
+    {s : RealizationCell (addSingletons M.vertices M.vertexScheme.toPreAbstractSimplicialComplex)
+      k}
+    {t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      k}
+    (hst : s.val.val.map (Function.Embedding.subtype (· ∈ M.vertices)) =
+      t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))) :
+    TauCeti.OrderedSimplicialChain.map R (addSingletonsMap (vertexSchemeInclusion hML)
+      (vertexSchemeInclusion hML).map_le) k c t = c s := by
+  have hf := strictMono_addSingletonsMap (by rwa [coe_vertexSchemeInclusion])
+    (vertexSchemeInclusion hML).map_le
+  have ht : t = s.map _ hf.injective.injOn := RealizationCell.ext
+    (Finset.map_injective (Function.Embedding.subtype _)
+      (by rw [map_subtype_map_addSingletonsMap_vertexSchemeInclusion, hst]))
+  rw [TauCeti.OrderedSimplicialChain.map_eq_lmapDomain_of_strictMonoOn R _
+    (fun _ _ => hf.strictMonoOn _), Finsupp.lmapDomain_apply, ht]
+  exact Finsupp.mapDomain_apply_of_injective (RealizationCell.map_injective hf.injective) _ s
+
+/-- The chain map of the inclusion of vertex schemes of a subcomplex `M ≤ L`, whose vertex order
+makes the inclusion of vertices strictly monotone, has coefficient `0` at a cell of the vertex
+scheme of `L` whose points do not form a face of `M`. -/
+theorem map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero {R : Type*} [Ring R]
+    (hML : M ≤ L) (hmono : StrictMono (Set.inclusion (vertices_mono hML))) {k : ℕ}
+    (c : TauCeti.OrderedSimplicialChain
+      (addSingletons M.vertices M.vertexScheme.toPreAbstractSimplicialComplex) R k)
+    {t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      k}
+    (ht : t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∉ M.faces) :
+    TauCeti.OrderedSimplicialChain.map R (addSingletonsMap (vertexSchemeInclusion hML)
+      (vertexSchemeInclusion hML).map_le) k c t = 0 := by
+  have hf := strictMono_addSingletonsMap (by rwa [coe_vertexSchemeInclusion])
+    (vertexSchemeInclusion hML).map_le
+  rw [TauCeti.OrderedSimplicialChain.map_eq_lmapDomain_of_strictMonoOn R _
+    (fun _ _ => hf.strictMonoOn _), Finsupp.lmapDomain_apply]
+  refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨s, hs⟩ => ht ?_
+  rw [← hs, map_subtype_map_addSingletonsMap_vertexSchemeInclusion]
+  exact map_subtype_mem_faces_of_realizationCell s
+
+end Subcomplex
 
 /-- The vertices of a cell of the vertex scheme of a geometric complex `L`, listed in increasing
 order and read as points, are affinely independent. -/
