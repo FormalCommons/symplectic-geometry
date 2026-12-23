@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.CategoryTheory.Limits.HasLimits
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 
@@ -27,6 +28,16 @@ with the face identifications and a morphism of cocones. Uniqueness holds since 
 indices is the image of its representative
 (`SymplecticGeometry.MFSet.filteredColimit.hom_ext`).
 
+When the morphisms of the diagram are injective on indices, so are the morphisms
+`SymplecticGeometry.MFSet.filteredColimitι` into the filtered colimit
+(`SymplecticGeometry.MFSet.filteredColimitι_map_injective`). This follows from the same statement
+for filtered colimits of types, `CategoryTheory.Functor.ιColimitType_injective_of_isFiltered`, a
+consequence of Mathlib's `CategoryTheory.Functor.ιColimitType_eq_iff_of_isFiltered'`. In
+particular, each term of a sequence of morphisms injective on indices has a morphism injective on
+indices into the colimit of the sequence
+(`SymplecticGeometry.MFSet.filteredColimitι_ofSequence_map_injective`). That sequence is indexed
+by `ULift ℕ`, so that it is a diagram of MF-sets in every universe.
+
 Pardon uses such colimits, along injections, to build saturated MF-sets [Pardon2016, §8.7].
 
 ## Main definitions
@@ -42,6 +53,10 @@ Pardon uses such colimits, along injections, to build saturated MF-sets [Pardon2
 * `SymplecticGeometry.MFSet.filteredColimitι_desc`: `desc` is a morphism of cocones.
 * `SymplecticGeometry.MFSet.hasColimitsOfShape_of_isFiltered`: the category of MF-sets has
   colimits of shape `J` for every filtered `J : Type u`.
+* `SymplecticGeometry.MFSet.filteredColimitι_map_injective`: along morphisms injective on indices,
+  the morphisms into the filtered colimit are injective on indices.
+* `SymplecticGeometry.MFSet.filteredColimitι_ofSequence_map_injective`: the same for the colimit of
+  a sequence of morphisms injective on indices.
 
 ## References
 
@@ -54,6 +69,20 @@ public section
 noncomputable section
 
 open CategoryTheory
+
+namespace CategoryTheory.Functor
+
+variable {J : Type*} [Category* J] [IsFiltered J] (F : J ⥤ Type*)
+
+/-- In a filtered diagram of types whose maps are injective, the maps into the colimit of the
+types are injective. -/
+theorem ιColimitType_injective_of_isFiltered
+    (hF : ∀ ⦃j k : J⦄ (f : j ⟶ k), Function.Injective (F.map f)) (j : J) :
+    Function.Injective (F.ιColimitType j) := fun _ _ h => by
+  obtain ⟨_, f, h⟩ := (F.ιColimitType_eq_iff_of_isFiltered' _ _).1 h
+  exact hF f h
+
+end CategoryTheory.Functor
 
 namespace SymplecticGeometry
 
@@ -219,7 +248,50 @@ theorem filteredColimit.isColimit_desc (c : Limits.Cocone F) :
 instance hasColimitsOfShape_of_isFiltered : Limits.HasColimitsOfShape J MFSet.{u} where
   has_colimit F := ⟨⟨⟨filteredColimitCocone F, filteredColimit.isColimit F⟩⟩⟩
 
+variable {F} in
+/-- In a filtered diagram of MF-sets whose morphisms are injective on indices, the morphisms into
+the filtered colimit are injective on indices. -/
+theorem filteredColimitι_map_injective
+    (hF : ∀ ⦃j k : J⦄ (f : j ⟶ k), Function.Injective (F.map f).map) (j : J) :
+    Function.Injective (filteredColimitι F j).map := fun a b h => by
+  rw [filteredColimitι_map, filteredColimitι_map] at h
+  refine (F ⋙ indexFunctor).ιColimitType_injective_of_isFiltered
+    (fun _ _ f x y hxy => hF f ?_) j h
+  rwa [Functor.comp_map, indexFunctor_map_apply, indexFunctor_map_apply] at hxy
+
 end FilteredColimit
+
+section Sequence
+
+variable {Y : ℕ → MFSet.{u}} (f : ∀ n, Y n ⟶ Y (n + 1))
+
+/-- In the diagram of a sequence of morphisms of MF-sets that are injective on indices, every
+morphism is injective on indices. -/
+theorem ofSequence_map_injective (hf : ∀ n, Function.Injective (f n).map) {m n : ℕ}
+    (g : m ⟶ n) : Function.Injective ((Functor.ofSequence f).map g).map := by
+  rw [Subsingleton.elim g (homOfLE (leOfHom g))]
+  induction n, leOfHom g using Nat.le_induction with
+  | base =>
+    rw [Subsingleton.elim (homOfLE _) (𝟙 m), CategoryTheory.Functor.map_id]
+    exact fun a b h => by rwa [id_map, id_map] at h
+  | succ n hmn ih =>
+    rw [← homOfLE_comp hmn (Nat.le_add_right n 1), CategoryTheory.Functor.map_comp,
+      Functor.ofSequence_map_homOfLE_succ]
+    intro a b h
+    rw [comp_map, comp_map] at h
+    exact ih (homOfLE hmn) (hf n h)
+
+/-- For a sequence of morphisms of MF-sets that are injective on indices, the morphism from each
+term to the colimit of the sequence is injective on indices. The sequence is indexed by
+`ULift ℕ`, so that it is a diagram in the universe of the MF-sets. -/
+theorem filteredColimitι_ofSequence_map_injective (hf : ∀ n, Function.Injective (f n).map)
+    (n : ℕ) :
+    Function.Injective (filteredColimitι
+      (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩).map :=
+  filteredColimitι_map_injective
+    (fun _ _ g => by rw [Functor.comp_map]; exact ofSequence_map_injective f hf _) _
+
+end Sequence
 
 end MFSet
 
