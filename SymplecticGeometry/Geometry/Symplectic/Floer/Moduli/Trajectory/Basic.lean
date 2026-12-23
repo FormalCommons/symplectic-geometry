@@ -502,6 +502,21 @@ theorem mk_coe_mem_punctured (v : D.V) {z : ℂ} (hz : z ≠ 0) :
     ⟨fun h ↦ hz (OnePoint.coe_injective (eq_of_heq (Sigma.mk.inj h).2)),
       fun h ↦ OnePoint.coe_ne_infty z (eq_of_heq (Sigma.mk.inj h).2)⟩
 
+/-- **The punctured domain, by a component and a point.** The class of the point `z` of the
+component `v` lies in the punctured domain exactly when, if `v` is a cylinder, `z` is neither its
+point `0` nor its point `∞`. -/
+theorem mk_sigma_mem_punctured_iff {v : D.V} {z : OnePoint ℂ} :
+    Quotient.mk (gluedRelSetoid D.data) ⟨v, z⟩ ∈ D.punctured ↔
+      (v ∈ range D.cylinders → z ≠ ((0 : ℂ) : OnePoint ℂ) ∧ z ≠ ∞) := by
+  rw [mk_mem_punctured_iff]
+  refine ⟨?_, fun h i ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩⟩
+  · rintro h ⟨i, rfl⟩
+    exact ⟨fun hz ↦ (h i).1 (by rw [hz]), fun hz ↦ (h i).2 (by rw [hz])⟩
+  · obtain ⟨hv, hz⟩ := Sigma.mk.inj_iff.1 hx
+    exact (h ⟨i, hv.symm⟩).1 (eq_of_heq hz)
+  · obtain ⟨hv, hz⟩ := Sigma.mk.inj_iff.1 hx
+    exact (h ⟨i, hv.symm⟩).2 (eq_of_heq hz)
+
 /-- **Points that are not special lie in the punctured domain.** The class of a point `z` of a
 component `v` that is neither a node point nor a mark lies in the punctured domain, since the
 points `0` and `∞` of every cylinder are special. -/
