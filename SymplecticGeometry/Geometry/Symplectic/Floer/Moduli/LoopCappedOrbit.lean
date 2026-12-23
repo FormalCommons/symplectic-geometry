@@ -18,6 +18,9 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Action.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
+import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 
@@ -73,6 +76,22 @@ is rounded before the grading is shown not to depend on the cylinder. The cylind
 homomorphism of the difference of their classes; this gives both that independence and the
 recapping law `grading_vadd`.
 
+Another choice `R'` of reference loops gives the same capped solutions up to a bijection
+`SymplecticGeometry.Floer.LoopCappedOrbit.changeReference δ`, for a class `δ` of cylinders from
+`R'.point c` to `R.point c`: it puts `δ` in front of every capping. It commutes with the torus
+classes, since putting a class in front keeps differences of cappings
+(`SymplecticGeometry.CylinderClass.trans_vadd`). It lowers the action by the area of `ω` on `δ`,
+since areas add under concatenation (`SymplecticGeometry.CylinderClass.area_trans`). For the
+grading, the reversed capping from `R'` is the reversed capping from `R` followed by a smooth
+cylinder `v` representing `δ.symm`, glued to it by
+`SymplecticGeometry.CylinderClass.exists_mk_eq_trans_rectangleTrans`. The index through the
+glued cylinder, in the frame of `R'`, is the index through the first one in the frame of `R'`
+carried over `v`
+(`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`), and Tau Ceti's
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex` compares that frame with the frame
+of `R` along `R.point c`; so the grading drops by twice a Maslov index that depends on `v` and its
+frame only.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the one-periodic solutions whose loops lie in
@@ -88,6 +107,8 @@ recapping law `grading_vadd`.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex`: the Conley–Zehnder index
   of a periodic solution through a smooth cylinder to the reference loop.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading`: the grading of a capped solution.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.changeReference`: the bijection between the capped
+  solutions for two choices of reference loops.
 
 ## Main results
 
@@ -110,6 +131,12 @@ recapping law `grading_vadd`.
   representative of the reversed capping.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading_vadd`: a torus class `h` raises the grading by
   `2 * chernHomologyHom h`.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.changeReference_vadd`,
+  `SymplecticGeometry.Floer.LoopCappedOrbit.action_changeReference` and
+  `SymplecticGeometry.Floer.LoopCappedOrbit.grading_changeReference`: the change of reference loops
+  commutes with the torus classes, lowers the action by the area of `δ`, and lowers the grading by
+  twice a Maslov index that does not depend on the solution
+  (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_grading_changeReference`).
 
 ## References
 
@@ -348,6 +375,93 @@ theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManif
     (H := fun t ↦ -H t) hH.neg hnd).to_subtype
   exact .of_equiv _ (addOrbitRelQuotientEquiv R H c).symm
 
+/-! ### Change of reference loops -/
+
+section changeReference
+
+variable {R' : ReferenceLoops I ω}
+
+/-- **Change of reference loops.** For two choices `R`, `R'` of reference loops and a class `δ` of
+cylinders from the reference loop `R'.point c` to `R.point c`, the bijection between the
+solutions of `c` capped from `R.point c` and those capped from `R'.point c` that keeps the
+solution and puts `δ` in front of the capping: `(x, x̄) ↦ (x, δ.trans x̄)`. Its inverse puts
+`δ.symm` in front.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the bijection
+given by another choice of reference loops and frames. -/
+def changeReference (δ : CylinderClass (R'.point c) (R.point c)) :
+    LoopCappedOrbit R H c ≃ LoopCappedOrbit R' H c where
+  toFun p := ⟨p.fst, δ.trans p.snd⟩
+  invFun q := ⟨q.fst, δ.symm.trans q.snd⟩
+  left_inv := fun ⟨x, β⟩ ↦ by
+    dsimp only
+    rw [← CylinderClass.trans_assoc, CylinderClass.symm_trans, CylinderClass.refl_trans]
+  right_inv := fun ⟨x, β⟩ ↦ by
+    dsimp only
+    rw [← CylinderClass.trans_assoc, CylinderClass.trans_symm, CylinderClass.refl_trans]
+
+/-- The change of reference loops keeps the solution `x` and sends the capping `β` to
+`δ.trans β`. -/
+@[simp]
+theorem changeReference_mk (δ : CylinderClass (R'.point c) (R.point c))
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
+    changeReference δ (⟨x, β⟩ : LoopCappedOrbit R H c) = ⟨x, δ.trans β⟩ :=
+  (rfl)
+
+/-- The change of reference loops keeps the solution. -/
+@[simp]
+theorem changeReference_apply_fst (δ : CylinderClass (R'.point c) (R.point c))
+    (p : LoopCappedOrbit R H c) : (changeReference δ p).fst = p.fst :=
+  (rfl)
+
+/-- The change of reference loops along `δ` keeps the solution of `p` and puts `δ` in front of
+its capping. -/
+theorem changeReference_apply (δ : CylinderClass (R'.point c) (R.point c))
+    (p : LoopCappedOrbit R H c) : changeReference δ p = ⟨p.fst, δ.trans p.snd⟩ :=
+  (rfl)
+
+/-- The inverse of the change of reference loops from `R` to `R'` along `δ` is the change from
+`R'` to `R` along `δ.symm`. -/
+@[simp]
+theorem changeReference_symm (δ : CylinderClass (R'.point c) (R.point c)) :
+    (changeReference δ).symm = (changeReference δ.symm : LoopCappedOrbit R' H c ≃ _) := by
+  ext1 ⟨x, β⟩
+  rw [Equiv.symm_apply_eq, changeReference_mk, changeReference_mk, ← CylinderClass.trans_assoc,
+    CylinderClass.trans_symm, CylinderClass.refl_trans]
+
+/-- Changing the reference loops from `R` to `R'` along `δ` and then from `R'` to `R''` along `δ'`
+is the change from `R` to `R''` along `δ'.trans δ`. -/
+theorem changeReference_trans {R'' : ReferenceLoops I ω}
+    (δ : CylinderClass (R'.point c) (R.point c)) (δ' : CylinderClass (R''.point c) (R'.point c)) :
+    (changeReference δ).trans (changeReference δ') =
+      (changeReference (δ'.trans δ) : LoopCappedOrbit R H c ≃ _) := by
+  ext1 ⟨x, β⟩
+  simp [CylinderClass.trans_assoc]
+
+/-- Changing the reference loops from `R` to itself along the constant class is the identity. -/
+@[simp]
+theorem changeReference_refl :
+    changeReference (CylinderClass.refl (R.point c)) = Equiv.refl (LoopCappedOrbit R H c) := by
+  ext1 ⟨x, β⟩
+  rw [changeReference_mk, CylinderClass.refl_trans, Equiv.refl_apply]
+
+/-- **The change of reference loops commutes with the torus classes**: for a torus class `h` of
+`c`, acting on the solutions capped from `R.point c` and on those capped from `R'.point c`,
+`changeReference δ (h +ᵥ p) = h +ᵥ changeReference δ p`.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change
+of reference loops commutes with the torus classes. -/
+theorem changeReference_vadd (δ : CylinderClass (R'.point c) (R.point c)) (h : torusClasses c)
+    (p : LoopCappedOrbit R H c) : changeReference δ (h +ᵥ p) = h +ᵥ changeReference δ p := by
+  obtain ⟨x, β⟩ := p
+  rw [vadd_mk, changeReference_mk, changeReference_mk, vadd_mk, CylinderClass.trans_vadd δ (by
+    rw [AddSubgroup.coe_neg, AddSubgroup.coe_neg, ReferenceLoops.coe_torusClassesEquiv_apply,
+      ReferenceLoops.coe_torusClassesEquiv_apply])]
+
+end changeReference
+
 
 section action
 
@@ -444,6 +558,23 @@ theorem action_vadd [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (h : 
       ∫ t in (0 : ℝ)..1, H t (p.fst.val.val t) := by
     rw [vadd_fst]
   rw [hint]
+  ring
+
+/-- **The change of reference loops shifts the action by a constant.** For a closed `ω` and a
+class `δ` of cylinders from `R'.point c` to `R.point c`, changing the reference loops from `R` to
+`R'` along `δ` lowers the action of every capped solution by the area
+`SymplecticGeometry.CylinderClass.area` of `ω` on `δ`, which does not depend on the solution.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change
+of reference loops adds a constant to the action. -/
+theorem action_changeReference [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2)
+    {R' : ReferenceLoops I ω} (δ : CylinderClass (R'.point c) (R.point c))
+    (p : LoopCappedOrbit R H c) :
+    action hX (changeReference δ p) = action hX p - CylinderClass.area ⟨ω, hω⟩ δ := by
+  obtain ⟨x, β⟩ := p
+  rw [changeReference_mk, action_eq_sub_area hX hω, action_eq_sub_area hX hω,
+    CylinderClass.area_trans ⟨ω, hω⟩ (R'.contMDiff_point_coe c) (R.contMDiff_point_coe c)
+      (contMDiff_periodicSolutionLoop_coe hX x.val)]
   ring
 
 end action
@@ -616,6 +747,66 @@ theorem grading_vadd (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [Fin
       ((2 * hω.isNondegenerate.chernHomologyHom G h : ℤ) : ℝ) := by push_cast; ring
   rw [this, round_sub_intCast]
   ring
+
+/-- **The change of reference loops shifts the grading by an even constant.** Let `δ` be a class
+of cylinders from `R'.point c` to `R.point c`, `v` a smooth cylinder from `R.point c` to
+`R'.point c` whose restriction `wv` to the unit square represents `δ.symm`, and `χ` a frame of
+`v` extending the frame `R'.frame c` (`TauCeti.SmoothTwoForm.IsCylinderFrame`). Then changing the
+reference loops from `R` to `R'` along `δ` lowers the grading of every capped solution by twice
+the Maslov index of the loop of changes of frame `t ↦ (R.frame c t)⁻¹ ∘ χ (0, t)` along
+`R.point c` (`TauCeti.SmoothTwoForm.transitionLoop`), which does not depend on the solution. -/
+theorem grading_changeReference {R' : ReferenceLoops I ω}
+    {δ : CylinderClass (R'.point c) (R.point c)} {v : ℝ × ℝ → M}
+    (hv : IsSmoothCylinder I (fun t : ℝ ↦ R.point c t) (fun t : ℝ ↦ R'.point c t) v)
+    {wv : ContinuousMap.Homotopy (R.point c) (R'.point c)}
+    (hwv : ∀ (s : unitInterval) (t : ℝ), wv (s, t) = v (s, t)) (hδ : CylinderClass.mk wv = δ.symm)
+    {χ : ∀ z : unitInterval × unitInterval,
+      EuclideanSpace ℂ (Fin (finrank ℝ E / 2)) ≃L[ℝ] TangentSpace I (v (z.1, z.2))}
+    (hχ : SmoothTwoForm.IsCylinderFrame ω
+      (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) v (R'.frame c) χ)
+    (p : LoopCappedOrbit R H c) :
+    grading hX hω hH (changeReference δ p) = grading hX hω hH p -
+      2 * (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))).maslovIndex
+        (SmoothTwoForm.transitionLoop (R.isSymplecticFrame c).continuous
+          (hχ.isSymplecticFrame_apply_zero hv).continuous
+          (SmoothTwoForm.trans_symm_zero_eq_trans_symm_one (χ' := fun t ↦ χ (0, t))
+            (R.frame_zero c) fun w ↦ (hχ.periodic 0 w).symm))
+        (SmoothTwoForm.apply_transitionLoop_apply (R.isSymplecticFrame c)
+          (hχ.isSymplecticFrame_apply_zero hv)
+          (SmoothTwoForm.trans_symm_zero_eq_trans_symm_one (χ' := fun t ↦ χ (0, t))
+            (R.frame_zero c) fun w ↦ (hχ.periodic 0 w).symm)) := by
+  obtain ⟨x, β⟩ := p
+  obtain ⟨u, w, hu, hw, hβ⟩ := CylinderClass.exists_isSmoothCylinder
+    (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c) β.symm
+  obtain ⟨huv, W, hW, hWβ⟩ := CylinderClass.exists_mk_eq_trans_rectangleTrans hw hwv
+  rw [hβ, hδ, ← CylinderClass.trans_symm_rev] at hWβ
+  rw [changeReference_mk, grading_mk hX hω hH x _ (hu.trans hv huv) (fun s t _ ↦ hW s t) hWβ,
+    grading_mk hX hω hH x β hu (fun s t _ ↦ hw s t) hβ, cylinderConleyZehnderIndex_def,
+    cylinderConleyZehnderIndex_def, hu.conleyZehnderIndex_trans_of_isCylinderFrame
+      hω.isNondegenerate hv huv (R'.isSymplecticFrame c) (R'.frame_zero c) hχ,
+    hu.conleyZehnderIndex_eq_add_maslovIndex hω.isNondegenerate (R.isSymplecticFrame c)
+      (R.frame_zero c) (hχ.isSymplecticFrame_apply_zero hv) fun w ↦ (hχ.periodic 0 w).symm,
+    ← Int.cast_ofNat, ← Int.cast_mul, round_add_intCast]
+  ring
+
+/-- **The change of reference loops shifts the grading by an even constant**: for a class `δ` of
+cylinders from `R'.point c` to `R.point c` there is an integer `k` such that changing the
+reference loops from `R` to `R'` along `δ` adds `2 * k` to the grading of every capped solution
+(`SymplecticGeometry.Floer.LoopCappedOrbit.grading_changeReference` gives `k`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change
+of reference loops adds an even constant to the grading. -/
+theorem exists_grading_changeReference {R' : ReferenceLoops I ω}
+    (δ : CylinderClass (R'.point c) (R.point c)) :
+    ∃ k : ℤ, ∀ p : LoopCappedOrbit R H c,
+      grading hX hω hH (changeReference δ p) = grading hX hω hH p + 2 * k := by
+  obtain ⟨v, wv, hv, hwv, hδ⟩ :=
+    CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c) (R'.contMDiff_point_coe c)
+      δ.symm
+  obtain ⟨χ, hχ⟩ :=
+    hv.exists_isCylinderFrame hω.isNondegenerate (R'.isSymplecticFrame c) (R'.frame_zero c)
+  have h := grading_changeReference hX hω hH hv hwv hδ hχ
+  exact ⟨-_, fun p ↦ by rw [h p]; ring⟩
 
 end SymplecticGeometry.Floer.LoopCappedOrbit
 
