@@ -662,13 +662,15 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.Re
   exact hT _ hseg u hu
 
 /-- **The orbit in the last box moved back for a short time, at a positive parameter,
-uniformly over a compact set.** Let `D`, `Φ j` and the chart of box `j` be as in
-`BoxChainData.eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos`, let `K` be a compact
-subset of the open box of radius `r j`, and let `(s, y) ↦ Φ j (-s) y` be continuous on
-`[0, 1] ×ˢ K`.
+uniformly over a compact set.** Let `D` read the flow in its boxes, let the chart of box `j`
+read its box of radius `r j`, let `Φ j` be a semiflow on that box with the group law across
+signs, let `K` be a compact subset of the open box of radius `r j`, and let
+`(s, y) ↦ Φ j (-s) y` be continuous on `[0, 1] ×ˢ K`.
 
 Then one neighbourhood of `0` serves every chain: for every time `t ≤ 0` close enough to `0`,
-the conclusion of that lemma holds for every chain `(x₀, snoc τ b, snoc p q)` of
+the conclusion of
+`BoxChainData.eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos` at `t` holds for
+every chain `(x₀, snoc τ b, snoc p q)` of
 `D.paramChains Γ I (j + 1)` with `b > 0` whose entrance-disc points `(Γ j x₀ τ p b w, w)`,
 `‖w‖ ≤ ρ₀ j`, lie in `K`. -/
 theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact
@@ -714,12 +716,14 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompac
   exact hT _ hseg u hu
 
 /-- **The orbit in the last box moved back for a short time, at the parameter `0`, uniformly
-over a compact set.** Let `Φ j` and the chart of box `j` be as in
-`BoxChainData.eventually_exists_flow_eq_of_read_eq_of_zero`, let `K` be a compact subset of the
-open box of radius `r j`, and let `(s, y) ↦ Φ j (-s) y` be continuous on `[0, 1] ×ˢ K`.
+over a compact set.** Let `Φ j` be a semiflow on the box of radius `r j` with the group law
+across signs, whose time-`(-s)` maps, `0 < s ≤ 1`, keep the stable axis on the box, let the
+chart of box `j` read that box, let `K` be a compact subset of the open box of radius `r j`, and
+let `(s, y) ↦ Φ j (-s) y` be continuous on `[0, 1] ×ˢ K`.
 
 Then one neighbourhood of `0` serves every chain: for every time `t ≤ 0` close enough to `0`,
-the conclusion of that lemma holds for every chain `(x₀, snoc τ 0, snoc p q)` of
+the conclusion of `BoxChainData.eventually_exists_flow_eq_of_read_eq_of_zero` at `t` holds for
+every chain `(x₀, snoc τ 0, snoc p q)` of
 `D.paramChains Γ I (j + 1)` whose point `(Γ j x₀ τ p 0 0, 0)` of the entrance disc lies in
 `K`. -/
 theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
