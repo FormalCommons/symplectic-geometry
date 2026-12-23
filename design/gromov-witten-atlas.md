@@ -1139,9 +1139,9 @@ differentiated in the base.
      `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
      `StableMap/NodalCurveFamily.lean`, for a base modelled on a
      finite-dimensional space (as `CurveChartModel g n r` is) and, for
-     the first, `[T2Space X]` (a field of `CurveChart`): the total space
-     is locally compact, since `proj` is proper and the base is locally
-     compact; and each point has a second countable open neighbourhood:
+     the first, `[R1Space X]` (given by `[T2Space X]`, a field of
+     `CurveChart`): the total space is locally compact, since `proj`
+     is proper and the base is locally compact; and each point has a second countable open neighbourhood:
      at a smooth point, the image under `incl` of a chart domain of `Y`;
      at a node, the part of the domain of a node chart
      (`exists_nodeChart`) over a chart domain of the base, which the
