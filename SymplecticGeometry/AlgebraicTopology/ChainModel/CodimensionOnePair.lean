@@ -199,9 +199,7 @@ theorem closedStratumPairToLowerStrataPair_eq {t s : X.Idx} (hts : t < s)
           (realizationPolyhedron_mono (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts))
           (realizationPolyhedron_mono (X.subcomplex_le_pseudomanifoldBoundary hts)) ≫
         (lowerStrataPolyhedronPairIso hdim).hom := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   simp [TopPair.Hom.fst_comp]
 
 variable {X} in
