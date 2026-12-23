@@ -146,9 +146,6 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
-    (hΓc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
-        Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
-      ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂))
     (hzr : ‖z‖ < D.r k) (hε' : 0 < ε') {H : Submodule ℝ W} {x₁ : M}
     (hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 (fun x ↦ pr ((D.B (k + 1)).readStable x)) x₁)
     (hx₁ : pr ((D.B (k + 1)).readStable x₁) ∈ H)
@@ -184,7 +181,7 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
   obtain ⟨ε₀m, hε₀m, a₀, ha₀, ηm, hηm, hmove⟩ :=
     hs.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt hP hE hdet hind hρ₂0 hρ₂ ha'0
       ha' hΦ hΦk hΦkc hax hadd hcont hax' hexp hρr hγr ha₁ hm hread hΦk₁ hFB hadd₁ hcont₁ hax₁
-      hread' hΓc hzr hε' hε₁
+      hread' hzr hε' hε₁
   set η := min ηm ε
   have hη : 0 < η := lt_min hηm hε
   -- The orbits near `x₁` reach the slice `pr ∘ readStable ∈ H` in a time `|t| < η`.

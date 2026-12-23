@@ -79,6 +79,7 @@ less than `ρ'`, and for the entrance vector `z'`, the
 transition `Ψ` and the tangent space `V` that `T` gives, there are a complement `C` of the slice
 space `W = V.comap (LinearMap.inl ℝ _ _)`, `τ₀, δ₁, δ₂ > 0`, discs `Γ'` and a map `ν` as in
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` at time `T`,
+both jointly continuous on `([0, τ₀] × A) × closedBall 0 δ₁ × closedBall 0 δ₂`,
 such that for every radius `r' ≤ D.r (k + 1)` of box `k + 1` at which the chart of box `k + 1`
 reads its box and `Φ (k + 1)` is a continuous box semiflow, and that contains the stable vector
 read as `z'`, which is not `0`, the conclusion of
@@ -156,6 +157,9 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
             ((D.B (k + 1)).stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩) = s) ∧
       (∀ p ∈ A, ∀ p' ∈ A, Γ' 0 p = Γ' 0 p') ∧
       (∀ p ∈ A, Γ' 0 p 0 0 = (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩) ∧
+      ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × (D.B (k + 1)).unstable ↦
+          Γ' x.1.1 x.1.2 x.2.1 x.2.2)
+        ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
       ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × (D.B (k + 1)).unstable ↦
           ν x.1.1 x.1.2 x.2.1 x.2.2)
         ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
@@ -263,7 +267,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
   refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hTz {Ψ} hΨ {V} hV ↦ ?_⟩
   obtain ⟨C, hC, τ₀, hτ₀, -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
       hνc, hν, hcover⟩ := H hz' hPz' hTz hΨ hV
-  refine ⟨C, hC, τ₀, hτ₀, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, hΓ0, hΓ00, hνc, hν,
+  refine ⟨C, hC, τ₀, hτ₀, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, hΓ0, hΓ00, hΓc, hνc, hν,
     fun r' hr' hread' hΦ' hΦc' hR ↦ ?_⟩
   -- The step at the radius `r'` and the time `T`, with the slice of a disc point its projection
   -- onto the slice space along `C`.
