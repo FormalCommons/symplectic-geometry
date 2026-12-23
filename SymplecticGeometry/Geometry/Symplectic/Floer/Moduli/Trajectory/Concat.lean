@@ -35,6 +35,12 @@ those of `D₂`, and the new node joins the last cylinder of `D₁` to the first
 length is `D₁.length + D₂.length + 1`. A component of `D₁` or of `D₂` stays attached to the same
 cylinder, at the same point.
 
+The glued curves of `D₁` and of `D₂` embed in that of the concatenation by Tau Ceti's inclusions
+`TauCeti.NodalGluing.inlClutchMap` and `TauCeti.NodalGluing.inrClutchMap` of the two curves of a
+clutching, and they meet only at the new node. That node is the image of the mark `x⁺` of `D₁`
+and of the mark `x⁻` of `D₂`, which are punctures, so the punctured domain of the concatenation
+is the disjoint union of the images of the punctured domains of `D₁` and of `D₂`.
+
 Concatenating copies of `single` one after the other gives the chain of `k + 1` cylinders
 `SymplecticGeometry.Floer.TrajectoryDomain.chain`, a trajectory domain whose components are all
 cylinders.
@@ -46,6 +52,12 @@ cylinders.
   `SymplecticGeometry.Floer.TrajectoryDomain.concatInl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.concatInr`: its components, as those of `D₁` and of
   `D₂`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.concatInlMap`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.concatInrMap`: the glued curves of `D₁` and of `D₂`
+  in that of the concatenation.
+* `SymplecticGeometry.Floer.TrajectoryDomain.concatInlPunctured`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.concatInrPunctured`: their restrictions to the
+  punctured domains.
 * `SymplecticGeometry.Floer.TrajectoryDomain.chain`: the chain of `k + 1` cylinders, with no
   spheres.
 
@@ -65,6 +77,12 @@ cylinders.
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_concatInl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_concatInr`: the cylinder and the
   point to which a component is attached.
+* `SymplecticGeometry.Floer.TrajectoryDomain.isEmbedding_concatInlPunctured`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.isEmbedding_concatInrPunctured`,
+  `range_concatInlPunctured_union_range_concatInrPunctured` and
+  `disjoint_range_concatInlPunctured_range_concatInrPunctured` (in the same namespace):
+  the punctured domains of `D₁` and of `D₂` embed in that of the concatenation, which is the
+  disjoint union of their images.
 * `SymplecticGeometry.Floer.TrajectoryDomain.length_chain`,
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_chain_bijective`: the chain of `k + 1`
   cylinders has length `k`, and each of its components is a cylinder.
@@ -79,7 +97,7 @@ cylinders.
 
 public noncomputable section
 
-open Set TauCeti NodalGluing SymplecticGeometry.StableCurve
+open Set TauCeti NodalGluing SymplecticGeometry.StableCurve Topology
 open scoped OnePoint
 
 namespace SymplecticGeometry.Floer
@@ -417,6 +435,196 @@ theorem attachmentPoint_concatInr (v : D₂.V) :
     (D₁.concat D₂).attachmentPoint (D₁.concatInr D₂ v) = D₂.attachmentPoint v := by
   rw [attachmentPoint_def, attachmentPoint_def, attachedCylinder_concatInr,
     flagPointToward_concatInr_concatInr]
+
+/-! ### The glued curves of the two pieces -/
+
+/-- A component of `D₁` is a cylinder of the concatenation exactly when it is a cylinder of
+`D₁`. -/
+theorem concatInl_mem_range_cylinders_iff {v : D₁.V} :
+    D₁.concatInl D₂ v ∈ range (D₁.concat D₂).cylinders ↔ v ∈ range D₁.cylinders := by
+  refine ⟨fun ⟨k, hk⟩ ↦ ?_, fun ⟨i, hi⟩ ↦ ⟨_, (cylinders_concat_castAdd D₁ D₂ i).trans ?_⟩⟩
+  · obtain ⟨k, rfl⟩ := (finCongr (length_concat_add_one D₁ D₂).symm).surjective k
+    rw [finCongr_apply] at hk
+    induction k using Fin.addCases with
+    | left i =>
+      exact ⟨i, D₁.concatInl_injective D₂ ((cylinders_concat_castAdd D₁ D₂ i).symm.trans hk)⟩
+    | right j =>
+      exact (D₁.concatInl_ne_concatInr D₂ v _
+        ((cylinders_concat_natAdd D₁ D₂ j).symm.trans hk).symm).elim
+  · rw [hi]
+
+/-- A component of `D₂` is a cylinder of the concatenation exactly when it is a cylinder of
+`D₂`. -/
+theorem concatInr_mem_range_cylinders_iff {v : D₂.V} :
+    D₁.concatInr D₂ v ∈ range (D₁.concat D₂).cylinders ↔ v ∈ range D₂.cylinders := by
+  refine ⟨fun ⟨k, hk⟩ ↦ ?_, fun ⟨j, hj⟩ ↦ ⟨_, (cylinders_concat_natAdd D₁ D₂ j).trans ?_⟩⟩
+  · obtain ⟨k, rfl⟩ := (finCongr (length_concat_add_one D₁ D₂).symm).surjective k
+    rw [finCongr_apply] at hk
+    induction k using Fin.addCases with
+    | left i =>
+      exact (D₁.concatInl_ne_concatInr D₂ _ v
+        ((cylinders_concat_castAdd D₁ D₂ i).symm.trans hk)).elim
+    | right j =>
+      exact ⟨j, D₁.concatInr_injective D₂ ((cylinders_concat_natAdd D₁ D₂ j).symm.trans hk)⟩
+  · rw [hj]
+
+/-- **The glued curve of `D₁` in that of the concatenation**: Tau Ceti's inclusion
+`TauCeti.NodalGluing.inlClutchMap` of the first curve into the clutching. -/
+def concatInlMap : GluedCurve D₁.data → GluedCurve (D₁.concat D₂).data :=
+  inlClutchMap (X := fun _ ↦ OnePoint ℂ)
+    (D₂.toTreeCurve.reindex (finSuccEquiv 1).symm.toEmbedding).data
+    (D₁.toTreeCurve.reindex finSuccEquivLast.symm.toEmbedding).marking
+    (D₂.toTreeCurve.reindex (finSuccEquiv 1).symm.toEmbedding).marking
+
+/-- **The glued curve of `D₂` in that of the concatenation**: Tau Ceti's inclusion
+`TauCeti.NodalGluing.inrClutchMap` of the second curve into the clutching. -/
+def concatInrMap : GluedCurve D₂.data → GluedCurve (D₁.concat D₂).data :=
+  inrClutchMap (X := fun _ ↦ OnePoint ℂ)
+    (D₁.toTreeCurve.reindex finSuccEquivLast.symm.toEmbedding).data
+    (D₁.toTreeCurve.reindex finSuccEquivLast.symm.toEmbedding).marking
+    (D₂.toTreeCurve.reindex (finSuccEquiv 1).symm.toEmbedding).marking
+
+/-- The class of the point `z` of a component `v` of `D₁` goes to the class of the point `z` of
+`v` in the concatenation. -/
+@[simp]
+theorem concatInlMap_mk (v : D₁.V) (z : OnePoint ℂ) :
+    D₁.concatInlMap D₂ (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨D₁.concatInl D₂ v, z⟩ :=
+  inlClutchMap_mk _
+
+/-- The class of the point `z` of a component `v` of `D₂` goes to the class of the point `z` of
+`v` in the concatenation. -/
+@[simp]
+theorem concatInrMap_mk (v : D₂.V) (z : OnePoint ℂ) :
+    D₁.concatInrMap D₂ (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨D₁.concatInr D₂ v, z⟩ :=
+  inrClutchMap_mk _
+
+/-- The glued curve of `D₁` embeds in that of the concatenation. -/
+theorem isEmbedding_concatInlMap : IsEmbedding (D₁.concatInlMap D₂) :=
+  isEmbedding_inlClutchMap
+
+/-- The glued curve of `D₂` embeds in that of the concatenation. -/
+theorem isEmbedding_concatInrMap : IsEmbedding (D₁.concatInrMap D₂) :=
+  isEmbedding_inrClutchMap
+
+/-- The glued curve of `D₁` maps continuously into that of the concatenation. -/
+@[continuity, fun_prop]
+theorem continuous_concatInlMap : Continuous (D₁.concatInlMap D₂) :=
+  continuous_inlClutchMap
+
+/-- The glued curve of `D₂` maps continuously into that of the concatenation. -/
+@[continuity, fun_prop]
+theorem continuous_concatInrMap : Continuous (D₁.concatInrMap D₂) :=
+  continuous_inrClutchMap
+
+/-- **The glued curve of a concatenation** is covered by those of the two pieces. -/
+theorem range_concatInlMap_union_range_concatInrMap :
+    range (D₁.concatInlMap D₂) ∪ range (D₁.concatInrMap D₂) = univ :=
+  range_inlClutchMap_union_range_inrClutchMap
+
+/-- **The glued curves of the two pieces meet only at the new node**: a point of `D₁` and a point
+of `D₂` have the same image in the concatenation exactly when they are the mark `x⁺` of `D₁` and
+the mark `x⁻` of `D₂`. -/
+theorem concatInlMap_eq_concatInrMap_iff (a : GluedCurve D₁.data) (b : GluedCurve D₂.data) :
+    D₁.concatInlMap D₂ a = D₁.concatInrMap D₂ b ↔
+      a = Quotient.mk _ (D₁.marking.point 1) ∧ b = Quotient.mk _ (D₂.marking.point 0) := by
+  rw [← marking_point_reindex_none_left, ← marking_point_reindex_none_right]
+  exact inlClutchMap_eq_inrClutchMap_iff (X := fun _ ↦ OnePoint ℂ)
+    (m₁ := (D₁.toTreeCurve.reindex finSuccEquivLast.symm.toEmbedding).marking)
+    (m₂ := (D₂.toTreeCurve.reindex (finSuccEquiv 1).symm.toEmbedding).marking) a b
+
+/-- A point of the glued curve of `D₁` goes into the punctured domain of the concatenation exactly
+when it lies in the punctured domain of `D₁`. -/
+@[simp]
+theorem concatInlMap_mem_punctured_iff {a : GluedCurve D₁.data} :
+    D₁.concatInlMap D₂ a ∈ (D₁.concat D₂).punctured ↔ a ∈ D₁.punctured := by
+  induction a using Quotient.inductionOn with | _ x => ?_
+  rw [concatInlMap_mk, mk_sigma_mem_punctured_iff, mk_sigma_mem_punctured_iff,
+    concatInl_mem_range_cylinders_iff]
+
+/-- A point of the glued curve of `D₂` goes into the punctured domain of the concatenation exactly
+when it lies in the punctured domain of `D₂`. -/
+@[simp]
+theorem concatInrMap_mem_punctured_iff {b : GluedCurve D₂.data} :
+    D₁.concatInrMap D₂ b ∈ (D₁.concat D₂).punctured ↔ b ∈ D₂.punctured := by
+  induction b using Quotient.inductionOn with | _ x => ?_
+  rw [concatInrMap_mk, mk_sigma_mem_punctured_iff, mk_sigma_mem_punctured_iff,
+    concatInr_mem_range_cylinders_iff]
+
+/-! ### The punctured domains of the two pieces -/
+
+/-- **The punctured domain of `D₁` in that of the concatenation**: the restriction of
+`concatInlMap` (`concatInlMap_mem_punctured_iff`). -/
+def concatInlPunctured : D₁.punctured → (D₁.concat D₂).punctured :=
+  MapsTo.restrict (D₁.concatInlMap D₂) _ _ fun _ ↦ (D₁.concatInlMap_mem_punctured_iff D₂).2
+
+/-- **The punctured domain of `D₂` in that of the concatenation**: the restriction of
+`concatInrMap` (`concatInrMap_mem_punctured_iff`). -/
+def concatInrPunctured : D₂.punctured → (D₁.concat D₂).punctured :=
+  MapsTo.restrict (D₁.concatInrMap D₂) _ _ fun _ ↦ (D₁.concatInrMap_mem_punctured_iff D₂).2
+
+/-- The map of punctured domains from `D₁` acts as `concatInlMap`. -/
+@[simp]
+theorem coe_concatInlPunctured (a : D₁.punctured) :
+    (D₁.concatInlPunctured D₂ a : GluedCurve (D₁.concat D₂).data) = D₁.concatInlMap D₂ a :=
+  (rfl)
+
+/-- The map of punctured domains from `D₂` acts as `concatInrMap`. -/
+@[simp]
+theorem coe_concatInrPunctured (b : D₂.punctured) :
+    (D₁.concatInrPunctured D₂ b : GluedCurve (D₁.concat D₂).data) = D₁.concatInrMap D₂ b :=
+  (rfl)
+
+/-- The map of punctured domains from `D₁`, on the class of the point `z` of a component `v`. -/
+theorem coe_concatInlPunctured_mk (v : D₁.V) (z : OnePoint ℂ)
+    (h : Quotient.mk (gluedRelSetoid D₁.data) ⟨v, z⟩ ∈ D₁.punctured) :
+    (D₁.concatInlPunctured D₂ ⟨_, h⟩ : GluedCurve (D₁.concat D₂).data) =
+      Quotient.mk _ ⟨D₁.concatInl D₂ v, z⟩ := by
+  rw [coe_concatInlPunctured, concatInlMap_mk]
+
+/-- The map of punctured domains from `D₂`, on the class of the point `z` of a component `v`. -/
+theorem coe_concatInrPunctured_mk (v : D₂.V) (z : OnePoint ℂ)
+    (h : Quotient.mk (gluedRelSetoid D₂.data) ⟨v, z⟩ ∈ D₂.punctured) :
+    (D₁.concatInrPunctured D₂ ⟨_, h⟩ : GluedCurve (D₁.concat D₂).data) =
+      Quotient.mk _ ⟨D₁.concatInr D₂ v, z⟩ := by
+  rw [coe_concatInrPunctured, concatInrMap_mk]
+
+/-- The punctured domain of `D₁` embeds in that of the concatenation. -/
+theorem isEmbedding_concatInlPunctured : IsEmbedding (D₁.concatInlPunctured D₂) :=
+  (D₁.isEmbedding_concatInlMap D₂).restrict _
+
+/-- The punctured domain of `D₂` embeds in that of the concatenation. -/
+theorem isEmbedding_concatInrPunctured : IsEmbedding (D₁.concatInrPunctured D₂) :=
+  (D₁.isEmbedding_concatInrMap D₂).restrict _
+
+/-- The map of punctured domains from `D₁` is continuous. -/
+@[continuity, fun_prop]
+theorem continuous_concatInlPunctured : Continuous (D₁.concatInlPunctured D₂) :=
+  (D₁.isEmbedding_concatInlPunctured D₂).continuous
+
+/-- The map of punctured domains from `D₂` is continuous. -/
+@[continuity, fun_prop]
+theorem continuous_concatInrPunctured : Continuous (D₁.concatInrPunctured D₂) :=
+  (D₁.isEmbedding_concatInrPunctured D₂).continuous
+
+/-- **The punctured domain of a concatenation** is covered by those of the two pieces. -/
+theorem range_concatInlPunctured_union_range_concatInrPunctured :
+    range (D₁.concatInlPunctured D₂) ∪ range (D₁.concatInrPunctured D₂) = univ := by
+  refine eq_univ_of_forall fun ⟨x, hx⟩ ↦ ?_
+  obtain ⟨a, rfl⟩ | ⟨b, rfl⟩ := (D₁.range_concatInlMap_union_range_concatInrMap D₂ ▸ mem_univ x :
+    x ∈ range (D₁.concatInlMap D₂) ∪ range (D₁.concatInrMap D₂))
+  exacts [.inl ⟨⟨a, (D₁.concatInlMap_mem_punctured_iff D₂).1 hx⟩, rfl⟩,
+    .inr ⟨⟨b, (D₁.concatInrMap_mem_punctured_iff D₂).1 hx⟩, rfl⟩]
+
+/-- **The punctured domains of the two pieces do not meet** in the concatenation: they meet only
+at the new node, which glues the marks `x⁺` of `D₁` and `x⁻` of `D₂`, and these lie in neither. -/
+theorem disjoint_range_concatInlPunctured_range_concatInrPunctured :
+    Disjoint (range (D₁.concatInlPunctured D₂)) (range (D₁.concatInrPunctured D₂)) := by
+  rw [Set.disjoint_iff]
+  rintro _ ⟨⟨⟨a, ha⟩, rfl⟩, b, hb⟩
+  have h := congrArg Subtype.val hb
+  rw [coe_concatInlPunctured, coe_concatInrPunctured] at h
+  obtain ⟨rfl, -⟩ := (D₁.concatInlMap_eq_concatInrMap_iff D₂ a b).1 h.symm
+  exact D₁.mk_marking_point_notMem_punctured 1 ha
 
 /-! ### The chain of cylinders -/
 
