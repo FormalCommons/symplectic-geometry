@@ -311,14 +311,15 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
     hν x hxT hxC s).trans ?_
   set g := (orientationSheafStalkIsoOfIsHomeomorph k I' I'
     (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
+  have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det :=
+    congrArg LinearMap.det (LinearMap.ext fun v ↦ by simp)
   have hmap : TensorProduct.map
       (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap g =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.lTensor _ g :=
     TensorProduct.ext' fun w v ↦ by
       rw [TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
         LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul, LinearMap.smul_apply,
-        LinearMap.lTensor_tmul]
-      exact map_zsmul ((TensorProduct.mk k _ _).flip (g v)) _ w
+        hdet, LinearMap.lTensor_tmul, TensorProduct.zsmul_tmul]
   exact (LinearMap.congr_fun hmap _).symm
 
 end IsNormalCoordinate

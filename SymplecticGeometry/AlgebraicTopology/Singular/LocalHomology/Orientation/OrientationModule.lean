@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
+public import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 
 /-!
@@ -112,10 +113,7 @@ theorem baseChange_orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[�
       (SignType.sign (LinearMap.det (f : E →ₗ[ℝ] E)) : ℤ) • x := by
   induction x using TensorProduct.inductionOn with
   | tmul a u =>
-    rw [baseChange_tmul, orientationModuleEquiv_apply_eq_sign_det_smul]
-    -- not `TensorProduct.tmul_smul`, whose `ℤ`-action instances do not match these syntactically
-    simpa only [TensorProduct.mk_apply] using
-      map_zsmul (TensorProduct.mk ℤ k (orientationModule E) a) _ u
+    rw [baseChange_tmul, orientationModuleEquiv_apply_eq_sign_det_smul, TensorProduct.tmul_zsmul]
   | add x y hx hy => rw [map_add, hx, hy, smul_add]
 
 end LinearEquiv
