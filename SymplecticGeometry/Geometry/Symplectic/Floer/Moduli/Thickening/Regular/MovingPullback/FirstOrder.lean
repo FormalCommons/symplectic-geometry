@@ -47,8 +47,9 @@ is the first-order part of the moving term of [Pardon2016], §10 and Appendix C.
   `k`-th followed mark is a path, smooth near `0`, starting at the extra mark, whose velocity at
   `0` is the mark correction of that of the displacement.
 * `Floer.ThickenedTrajectory.Variation.hasMFDerivAt_markDirection`: the derivative at `0` of
-  `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`, entry by entry the
-  differential of `x.φ α` after the mark correction of the velocity of the displacement.
+  `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`, entry by entry
+  `Floer.ThickenedTrajectory.markDirectionL` (the differential of `x.φ α` after the mark
+  correction) of the velocity of the displacement.
 * `Floer.ThickenedTrajectory.Variation.exists_hasMFDerivAt_mapPosition_followedMarks`: carried to
   the fibre over `x.b α` by `x.φ α`, the followed marks have at `0` the velocity of
   `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`. As `x.φ α` keeps every
@@ -287,26 +288,21 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (k : Fin α.val.2.r) 
 
 /-- **The motion of the marks along a variation.** The motion of the marks of a datum `α`
 (`ThickenedTrajectory.markDirection`) of `v.u τ` and of the simplex coordinate of
-`v.flowLine τ` has at `τ = 0` the derivative whose `j`-th entry is the mark correction
-(`ThickenedTrajectory.markCorrection`) followed by the differential of `x.φ α` at the `j`-th extra
-mark, after the derivative at `0` of the displacement of the variation at that mark
-(`Variation.displacement`). -/
+`v.flowLine τ` has at `τ = 0` the derivative whose `j`-th entry is
+`ThickenedTrajectory.markDirectionL α j` (the mark correction followed by the differential of
+`x.φ α` at the `j`-th extra mark) after the derivative at `0` of the displacement of the variation
+at that mark (`Variation.displacement`). -/
 theorem hasMFDerivAt_markDirection :
     HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
       (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0
       (ContinuousLinearMap.pi fun j ↦
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) : ℂ →L[ℝ] ℂ) ∘L
-          LinearMap.toContinuousLinearMap (x.markCorrection α j : E × (Fin n → ℝ) →ₗ[ℝ] ℂ) ∘L
-            fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) :=
+        x.markDirectionL α j ∘L fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) :=
   hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_pi.2 fun j ↦
-    (((mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) : ℂ →L[ℝ] ℂ) ∘L
-      LinearMap.toContinuousLinearMap (x.markCorrection α j :
-        E × (Fin n → ℝ) →ₗ[ℝ] ℂ)).hasFDerivAt.comp (0 : ℝ)
+    ((x.markDirectionL α j).hasFDerivAt.comp (0 : ℝ)
       ((v.contDiff_displacement _).differentiable (by simp) 0).hasFDerivAt).congr_of_eventuallyEq
-        -- the two sides agree up to `Function.comp_apply`, `ContinuousLinearMap.comp_apply`,
-        -- `LinearMap.coe_toContinuousLinearMap'` and `Variation.displacement_def`, which hold by
-        -- definition; `rw` cannot use them, as the values lie in a tangent space of `ℂ`
-        (.of_forall fun τ ↦ x.markDirection_apply α j _ _))
+        (.of_forall fun τ ↦ by
+          beta_reduce
+          rw [x.markDirection_apply_eq_markDirectionL, Function.comp_apply, displacement_def]))
 
 /-- **The followed marks, carried to the fibre, move as `markDirection` says.** There is a tuple
 `ζ τ` of points of the normalization of the segment of a datum `α`, starting at the extra marks,
@@ -358,8 +354,10 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
       (ContinuousLinearMap.ext fun a ↦ ?_)
   have h := hζd j a
   rw [mfderiv_eq_fderiv] at h
-  exact congrArg
-    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) : ℂ →L[ℝ] ℂ) h
+  refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
+  -- `NormedSpace.fromTangentSpace` in `h` is the identity of `ℝ` and of `E × (Fin n → ℝ)`; the
+  -- goal's type mentions `ζ j 0`, so `rw` cannot rewrite in it
+  exact ((ContinuousLinearMap.comp_apply _ _ _).trans (x.markDirectionL_apply α j _)).symm
 
 end Variation
 
