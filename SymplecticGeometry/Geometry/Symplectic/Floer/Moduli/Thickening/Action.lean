@@ -42,13 +42,18 @@ The perturbed equations still hold, since the perturbation terms do not change
   `ThickenedTrajectory.homOfSmulHom`.
 * `ThickenedTrajectory.oneSmulHom` and `ThickenedTrajectory.mulSmulHom`: the action laws hold up
   to arrows that are the identity of the pre-trajectory.
-* `ThickenedTrajectory.isStable_smul_iff`: the action keeps stability.
+* `ThickenedTrajectory.autSmulMulEquiv γ x : Aut x ≃* Aut (γ • x)`, from the full and faithful
+  functor `smulFunctor γ`; so the action keeps the finiteness and the triviality of automorphism
+  groups (`ThickenedTrajectory.finite_aut_smul_iff`,
+  `ThickenedTrajectory.subsingleton_aut_smul_iff`), and stability
+  (`ThickenedTrajectory.isStable_smul_iff`).
 
 The construction follows the action of the groups of the data on thickened stable maps,
 `SymplecticGeometry.StableMap.ThickenedMap.smulHom`,
 `SymplecticGeometry.StableMap.ThickenedMap.oneSmulHom`,
-`SymplecticGeometry.StableMap.ThickenedMap.mulSmulHom` and
-`SymplecticGeometry.StableMap.ThickenedMap.homOfSmulHom`, whose proofs these follow; there the
+`SymplecticGeometry.StableMap.ThickenedMap.mulSmulHom`,
+`SymplecticGeometry.StableMap.ThickenedMap.homOfSmulHom` and
+`SymplecticGeometry.StableMap.ThickenedMap.autSmulMulEquiv`, whose proofs these follow; there the
 group acts through the isomorphisms `φ α`, here it relabels the marks.
 
 ## References
@@ -346,13 +351,43 @@ def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
   map_preimage := smulHom_homOfSmulHom γ
   preimage_map := homOfSmulHom_smulHom γ
 
+/-- **The action of `γ` on automorphism groups**: the functor `smulFunctor γ` is full and
+faithful, so it maps the automorphism group of `x` isomorphically onto that of `γ • x`. -/
+def autSmulMulEquiv (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q h 𝔰 A) : Aut x ≃* Aut (γ • x) :=
+  (fullyFaithfulSmulFunctor γ).autMulEquivOfFullyFaithful x
+
+@[simp]
+theorem autSmulMulEquiv_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q h 𝔰 A) (f : Aut x) :
+    autSmulMulEquiv γ x f = (smulFunctor γ).mapAut x f :=
+  (rfl)
+
+@[simp]
+theorem autSmulMulEquiv_symm_apply_hom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q h 𝔰 A) (g : Aut (γ • x)) :
+    ((autSmulMulEquiv γ x).symm g).asIso.hom = homOfSmulHom γ g.asIso.hom :=
+  (rfl)
+
+/-- **The action keeps the finiteness of the automorphism group**: `γ • x` has a finite
+automorphism group exactly when `x` has. -/
+theorem finite_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
+  (autSmulMulEquiv γ x).toEquiv.finite_iff.symm
+
+/-- **The action keeps the triviality of the automorphism group**: `γ • x` has a trivial
+automorphism group exactly when `x` has. -/
+theorem subsingleton_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q h 𝔰 A) : Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
+  (autSmulMulEquiv γ x).toEquiv.subsingleton_congr.symm
+
 /-- **The action keeps stability**: `γ • x` is stable exactly when `x` is, since `smulFunctor γ`
-identifies their groups of automorphisms. -/
+identifies their groups of automorphisms (`finite_aut_smul_iff`). -/
 @[simp]
 theorem isStable_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (x : ThickenedTrajectory σ p q h 𝔰 A) : (γ • x).IsStable ↔ x.IsStable := by
   rw [isStable_def, isStable_def]
-  exact ((fullyFaithfulSmulFunctor γ).autMulEquivOfFullyFaithful x).toEquiv.finite_iff.symm
+  exact finite_aut_smul_iff γ x
 
 end Arrows
 
