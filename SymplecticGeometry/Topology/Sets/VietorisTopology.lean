@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.MetricSpace.Closeds
 public import Mathlib.Topology.Sets.VietorisTopology
+import Mathlib.Topology.OpenPartialHomeomorph.Continuity
 
 /-!
 # The Vietoris topology on `NonemptyCompacts`: continuity of images, Hausdorff distance
@@ -17,6 +18,14 @@ for the Vietoris topology (`TopologicalSpace.NonemptyCompacts.continuousOn_of_co
 The proof restricts to the subtypes `S` and `K` and applies Mathlib's
 `Continuous.nonemptyCompacts_map'` to the constant family `⊤ : NonemptyCompacts K`. When `β` is
 an emetric space, the Vietoris topology is the topology of the Hausdorff distance.
+
+A pointwise form holds for compact sets that move, under a map continuous only near them: if
+`K : X → Compacts α` is continuous at `x₀` and `F` is continuous on an open set `D ⊆ X × α`
+containing `{x₀} ×ˢ K x₀`, then a family `G : X → Compacts β` with `G x = F x '' K x` near `x₀` is
+continuous at `x₀` (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image`). Its proof adapts
+that of Mathlib's `Continuous.compacts_map'`, which writes `G x` as the image of `{x} ×ˢ K x`; here
+those sets are pulled back to the subtype `D` through the open embedding that the inclusion of `D`
+induces on compact sets (`Topology.IsOpenEmbedding.compacts_map`).
 
 More generally, for any uniform structure on a topological space `Y` that induces its topology,
 the neighbourhoods of a nonempty compact set in the Vietoris topology are those of the Hausdorff
@@ -159,6 +168,43 @@ end Fibres
 end TopologicalSpace.NonemptyCompacts
 
 namespace TopologicalSpace.Compacts
+
+/-- Let `K : X → Compacts α` be continuous at `x₀`, and let `F : X → α → β` be continuous, as a
+function of two variables, on an open set `D ⊆ X × α` that contains `{x₀} ×ˢ K x₀`. A family `G`
+of compact sets with `G x = F x '' K x` for `x` near `x₀` is continuous at `x₀`. -/
+theorem continuousAt_of_coe_eq_image {X α β : Type*} [TopologicalSpace X] [TopologicalSpace α]
+    [TopologicalSpace β] {K : X → Compacts α} {x₀ : X} (hK : ContinuousAt K x₀)
+    {F : X → α → β} {D : Set (X × α)} (hD : IsOpen D)
+    (hF : ContinuousOn (Function.uncurry F) D) (hKD : {x₀} ×ˢ (K x₀ : Set α) ⊆ D)
+    {G : X → Compacts β} (hG : ∀ᶠ x in 𝓝 x₀, (G x : Set β) = F x '' K x) :
+    ContinuousAt G x₀ := by
+  -- Near `x₀`, the compact sets `P x = {x} ×ˢ K x` lie in `D`, so they are the images of compact
+  -- sets `Q x` of the subtype `D`; and `Q` is continuous at `x₀`, since the inclusion of `D`
+  -- induces an open embedding of the spaces of compact sets.
+  let P : X → Compacts (X × α) := fun x ↦ {x} ×ˢ K x
+  have hP : ContinuousAt P x₀ :=
+    continuous_prod.continuousAt.comp (continuous_singleton.continuousAt.prodMk hK)
+  have he : IsOpenEmbedding (Compacts.map ((↑) : D → X × α) continuous_subtypeVal) :=
+    hD.isOpenEmbedding_subtypeVal.compacts_map
+  have hrange : ∀ L : Compacts (X × α), (L : Set (X × α)) ⊆ D →
+      L ∈ range (Compacts.map ((↑) : D → X × α) continuous_subtypeVal) := by
+    intro L hL
+    rw [range_map hD.isOpenEmbedding_subtypeVal.isInducing]
+    simpa using hL
+  have hPD : (P x₀ : Set (X × α)) ⊆ D := by simpa [P] using hKD
+  let e := he.toOpenPartialHomeomorph _
+  have hQ : ContinuousAt (fun x ↦ e.symm (P x)) x₀ :=
+    (e.continuousAt_symm (by simpa [e] using hrange _ hPD)).comp hP
+  have hf : Continuous fun p : D ↦ Function.uncurry F p := hF.domRestrict
+  refine (hf.compacts_map.continuousAt.comp hQ).congr_of_eventuallyEq ?_
+  filter_upwards [hG, hP ((isOpen_subsets_of_isOpen hD).mem_nhds hPD)] with x hGx hPx
+  have h := congrArg ((↑) : Compacts (X × α) → Set (X × α))
+    (he.toOpenPartialHomeomorph_right_inv _ (hrange (P x) hPx))
+  apply Compacts.ext
+  rw [coe_map] at h
+  rw [hGx, Function.comp_apply, coe_map,
+    ← image_image (g := Function.uncurry F) (f := Subtype.val), h]
+  simp [P, singleton_prod, image_image]
 
 /-- **The compact subsets of a pseudo-metrizable space form a pseudo-metrizable space** for the
 Vietoris topology: for any pseudo-metric inducing the topology of `α`, the Hausdorff uniform
