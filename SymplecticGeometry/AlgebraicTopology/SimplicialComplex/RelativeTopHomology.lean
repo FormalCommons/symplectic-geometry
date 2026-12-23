@@ -58,6 +58,9 @@ from a lift.
   `PreAbstractSimplicialComplex.mem_range_relativeTopCyclesToRelativeChain_iff`: a relative top
   cycle is determined by its class, and the classes of the relative top cycles are exactly the
   relative `k`-chains that are cycles.
+* `PreAbstractSimplicialComplex.d_relativeTopCyclesToRelativeChain`,
+  `PreAbstractSimplicialComplex.relativeBoundary_relativeTopCyclesToRelativeChain`: the class of a
+  relative top cycle is killed by the differential, and so by the relative boundary.
 * `PreAbstractSimplicialComplex.homologyπ_eq_relativeTopCyclesEquivHomology`: the image of a
   relative top cycle is the homology class of the cycle given by its class as a relative chain.
 * `PreAbstractSimplicialComplex.triple_δ_relativeTopCyclesEquivHomology`: the connecting morphism
@@ -181,6 +184,28 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
     rw [relativeTopCyclesToRelativeChain_apply] at hw
     exact eq_of_mk_map_inclusion_eq hKA _ _ hw ▸ w.property
 
+/-- The class of a relative top cycle is a cycle of the relative ordered chain complex of the pair
+`(K, K.pseudomanifoldBoundary k)` in `A`: every differential out of degree `k` kills it. -/
+@[simp]
+theorem d_relativeTopCyclesToRelativeChain (hKA : K ≤ A.toPreAbstractSimplicialComplex) {k : ℕ}
+    (j : ℕ) (z : K.relativeTopCycles R k) :
+    ((relativeOrderedSimplicialChainComplex A R K (K.pseudomanifoldBoundary k)).d k j).hom
+      (relativeTopCyclesToRelativeChain hKA k z) = 0 := by
+  by_cases hj : (ComplexShape.down ℕ).Rel k j
+  · obtain rfl := (ComplexShape.down ℕ).next_eq' hj
+    exact (mem_range_relativeTopCyclesToRelativeChain_iff hKA _).mp ⟨z, rfl⟩
+  · rw [HomologicalComplex.shape _ _ _ hj, ModuleCat.hom_zero, LinearMap.zero_apply]
+
+/-- The relative boundary of the class of a relative top cycle of dimension `n + 1` is zero. This
+is `d_relativeTopCyclesToRelativeChain` in degree `n + 1` in the form that `simp` reaches once
+`relativeOrderedSimplicialChainComplex_d_hom_apply` has rewritten the differential. -/
+@[simp]
+theorem relativeBoundary_relativeTopCyclesToRelativeChain
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex) (n : ℕ) (z : K.relativeTopCycles R (n + 1)) :
+    relativeBoundary K (K.pseudomanifoldBoundary (n + 1)) n
+      (relativeTopCyclesToRelativeChain hKA (n + 1) z) = 0 := by
+  simpa using d_relativeTopCyclesToRelativeChain hKA n z
+
 /-- The relative top cycles of `K`, as a pseudomanifold of dimension `k` inside an abstract
 simplicial complex `A`, are the homology in degree `k` of the relative ordered chain complex of
 the pair `(K, K.pseudomanifoldBoundary k)` in `A`, provided that `K` has no face with more than
@@ -287,13 +312,11 @@ theorem triple_δ_relativeTopCyclesEquivHomology {S : Type v} [Ring S] (e : ℤ 
     with hx₃def
   set x' := relativeTopCyclesToRelativeChain hLA m (L.relativeTopCyclesAddEquiv e m w)
     with hx'def
-  have hx₃ := (mem_range_relativeTopCyclesToRelativeChain_iff hKA x₃).mp ⟨_, rfl⟩
-  have hx' := (mem_range_relativeTopCyclesToRelativeChain_iff hLA x').mp ⟨_, rfl⟩
   rw [← homologyπ_eq_relativeTopCyclesEquivHomology hKA hK
-      (C₃.iCycles_moduleCatCyclesMk _ x₃ _ rfl hx₃),
+      (C₃.iCycles_moduleCatCyclesMk _ x₃ _ rfl (d_relativeTopCyclesToRelativeChain _ _ _)),
     ← homologyπ_eq_relativeTopCyclesEquivHomology hLA
       (fun _ hσ ↦ card_le_of_mem_pseudomanifoldBoundary (hLK hσ))
-      (C'.iCycles_moduleCatCyclesMk _ x' _ rfl hx'),
+      (C'.iCycles_moduleCatCyclesMk _ x' _ rfl (d_relativeTopCyclesToRelativeChain _ _ _)),
     HomologicalComplex.moduleCat_homologyMap_homologyπ]
   refine ShortComplex.ShortExact.moduleCat_δ_homologyπ _ _ _ _ _
     (Submodule.Quotient.mk ⟨_, map_inclusion_mem_supportedOn_of_mem_relativeTopCycles hιK
