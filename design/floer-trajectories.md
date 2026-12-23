@@ -1231,8 +1231,10 @@ left to the design of `Regular/Sobolev/` (issue 9 below).
     point of `M` (read in the extended chart at `x.u` of the mark and
     cut off by a `SmoothBumpFunction`, as `chartDisplacement`
     does) and of the point of the flow line at the coordinate `s` of the
-    mark (linear in `c`), sent to the tangent space of the curve at the
-    mark by minus the inverse of `normalEquiv` after the normal
+    mark (a vector of `ℝⁿ`, read in the face by the linear part of
+    `simplexFaceRetract`; the flow is not linear in `c`), sent to the
+    tangent space of the curve at the mark by minus the inverse of
+    `normalEquiv` after the normal
     coordinates, so that the moved mark stays on the divisor to first
     order.
   - `x.regCylinderTerm w α` and `x.regSphereTerm w α`: the terms
