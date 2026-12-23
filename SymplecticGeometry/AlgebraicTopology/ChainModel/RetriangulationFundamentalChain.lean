@@ -42,6 +42,13 @@ isomorphisms of cells
 this class is `X.orientationEquivSingularHomology s z`, the class of the fundamental singular
 chain of `z` in `X`: the two chains are homologous relative to the strata below `s`.
 
+For the trivial retriangulation `default`, the coordinate complex of the triangulation of `X`,
+the isomorphism `hr.isoToPLCell` is realized in barycentric coordinates by the map of vertices
+`v ↦ Pi.single v 1`, which is increasing for the order of `default`. So the fundamental chain of
+`z` for `default`, read as a function on finite sets of vertices, is that of `z` with each face
+`σ` replaced by its image under this map
+(`SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_default`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.IsCompatible.fundamentalChain`: the fundamental chain of a stratum
@@ -63,6 +70,9 @@ chain of `z` in `X`: the two chains are homologous relative to the strata below 
   `X.orientationEquivSingularHomology s z`.
 * `IsCompatible.homologyπ_fundamentalSingularChainOn_eq_homologyπ_fundamentalSingularChainOn`:
   it is homologous, relative to the strata below `s`, to the fundamental singular chain of `z`.
+* `SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_default`: for the
+  trivial retriangulation, the fundamental chain of `z`, on finite sets of vertices, is the chain
+  of `z` with each vertex `v` replaced by `Pi.single v 1`.
 
 ## References
 
@@ -243,6 +253,26 @@ theorem homologyπ_fundamentalSingularChainOn_eq_homologyπ_fundamentalSingularC
           (X.fundamentalSingularChainOn s z)) _ rfl
         (PLCell.d_singularChainComplexπ_fundamentalSingularChainOn s z _)) := by
   rw [homologyπ_fundamentalSingularChainOn, PLCell.homologyπ_fundamentalSingularChainOn]
+
+/-! ### The trivial retriangulation -/
+
+open OrderedTriangulation.Retriangulation in
+/-- **The fundamental chain for the trivial retriangulation.** As a function on finite sets of
+vertices, the fundamental chain of `z` for the trivial retriangulation `default`, the coordinate
+complex of the triangulation of `X`, is the function of `z` moved along the map of vertices
+`v ↦ Pi.single v 1` (`OrderedTriangulation.Retriangulation.defaultVerticesOrderIso`): the
+coefficient of each face `σ` of the subcomplex of `s` goes to the face of the vectors
+`Pi.single v 1` for `v ∈ σ`. -/
+theorem toFinsetFinsupp_fundamentalChain_default (s : X.Idx) (z : X.orientation s) :
+    toFinsetFinsupp ℤ (X.dim s) ((isCompatible_default (X := X)).fundamentalChain s z) =
+      Finsupp.mapDomain (Finset.map defaultVerticesOrderIso.toEmbedding)
+        (toFinsetFinsupp ℤ (X.dim s) z.val) := by
+  rw [fundamentalChain_apply]
+  refine (PLCell.toFinsetFinsupp_fundamentalChain (X := isCompatible_default.toPLCell) s _).trans
+    (Iso.toFinsetFinsupp_orientationEquiv_apply _ (fun x ↦ ?_)
+      (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z)
+  rw [isoToPLCell_apply]
+  exact coe_default_e_symm_apply x
 
 end IsCompatible
 

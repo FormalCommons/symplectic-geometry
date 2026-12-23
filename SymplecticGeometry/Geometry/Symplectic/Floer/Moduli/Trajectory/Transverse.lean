@@ -445,6 +445,63 @@ theorem IsTransverseAt.normalEquiv_symm_normalDeriv_eq (c' : DivisorChart I D p'
 
 end NormalEquiv
 
+/-! ### The normal correction of a transverse map from a surface -/
+
+section NormalCorrection
+
+variable (hD : IsDivisorModel I D) (h : IsTransverseAt I_S I D f z)
+  (hz : f z ∈ simplexIncl M n '' D) (hS : finrank ℝ E_S = 2)
+
+/-- **The normal correction of a transverse map from a surface.** If `D` has a chart at each of its
+points, `S` is modelled on a real space of dimension two and `f` is transverse to `D` at a point
+`z` that it sends into `D`, the normal correction sends a tangent vector `v` of `X` at `f z` to
+minus the inverse of `IsTransverseAt.normalEquiv` applied to the normal coordinates of `v`, for a
+chart of `D` at the point `f z`. It does not depend on the chart
+(`IsTransverseAt.normalCorrection_apply`), and it is the one tangent vector `a` of `S` at `z` for
+which `mfderiv f z a + v` lies in the kernel of the normal coordinates
+(`IsTransverseAt.mfderiv_normalCorrection_add_mem_ker`,
+`IsTransverseAt.eq_normalCorrection_of_add_mem_ker`). -/
+noncomputable def IsTransverseAt.normalCorrection :
+    TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z) →ₗ[ℝ] TangentSpace I_S z :=
+  let c := (isDivisorModel_iff.1 hD _ hz.choose_spec.1).some;
+  -(LinearEquiv.toLinearMap
+      (h.normalEquiv hz c (hz.choose_spec.2.subst (motive := (· ∈ c.chart.source)) c.mem_source)
+        hS).symm ∘ₗ
+    (c.normalDeriv (f z)).toLinearMap)
+
+/-- The normal correction through any chart `c` of `D` whose source contains `f z`: minus the
+inverse of the `normalEquiv` of `c` applied to the normal coordinates of `c`. -/
+theorem IsTransverseAt.normalCorrection_apply (c : DivisorChart I D p)
+    (hc : f z ∈ c.chart.source) (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    h.normalCorrection hD hz hS v = -(h.normalEquiv hz c hc hS).symm (c.normalDeriv (f z) v) := by
+  rw [normalCorrection, LinearMap.neg_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    ContinuousLinearMap.coe_coe, h.normalEquiv_symm_normalDeriv_eq hz _ _ hS c hc]
+
+/-- **The normal correction keeps the point on the divisor to first order**: for a tangent vector
+`v` of `X` at `f z`, the derivative of `f` at `z` applied to the normal correction of `v`, plus
+`v`, lies in the kernel of the normal coordinates of every chart of `D` whose source contains
+`f z`. -/
+theorem IsTransverseAt.mfderiv_normalCorrection_add_mem_ker (c : DivisorChart I D p)
+    (hc : f z ∈ c.chart.source) (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z (h.normalCorrection hD hz hS v) + v ∈
+      (c.normalDeriv (f z)).ker := by
+  rw [h.normalCorrection_apply hD hz hS c hc, map_neg, neg_add_eq_sub, ← neg_sub]
+  exact Submodule.neg_mem _ (h.mfderiv_normalEquiv_symm_normalDeriv_sub_mem_ker hz c hc hS v)
+
+/-- **The normal correction is the only such vector**: a tangent vector `a` of `S` at `z` such that
+`mfderiv f z a + v` lies in the kernel of the normal coordinates of a chart of `D` whose source
+contains `f z` is the normal correction of `v`. -/
+theorem IsTransverseAt.eq_normalCorrection_of_add_mem_ker (c : DivisorChart I D p)
+    (hc : f z ∈ c.chart.source) {a : TangentSpace I_S z}
+    {v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)}
+    (hav : mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z a + v ∈
+      (c.normalDeriv (f z)).ker) :
+    a = h.normalCorrection hD hz hS v :=
+  (h.eq_neg_normalEquiv_symm_normalDeriv_of_add_mem_ker hz c hc hS hav).trans
+    (h.normalCorrection_apply hD hz hS c hc v).symm
+
+end NormalCorrection
+
 /-- A map is transverse to `D` at a point that it does not send into `D`. -/
 theorem isTransverseAt_of_notMem (h : f z ∉ simplexIncl M n '' D) :
     IsTransverseAt I_S I D f z :=
