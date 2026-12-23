@@ -47,6 +47,13 @@ orientation line of `F` (`TauCeti.orientationModule`). Write `n = dim E`, `b = d
   local homology of the interior (`SymplecticGeometry.orientationSheafInteriorStalkIso`) and then
   of the manifold, by excision along the open interior.
 
+The last two steps, read forwards, need no slice: at an interior point `x` of any manifold `M`,
+applying `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the second factor of
+`(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x` and then the cross product with the orientation line is
+bijective (`SymplecticGeometry.bijective_orientationLineCross_comp_stalkIsoOfMemInterior`). The
+proofs about the slice isomorphism in `Slice/Equivariant.lean`, `Slice/LocalHomeomorph.lean` and
+`Slice/TransStalk.lean` use its injectivity.
+
 The source `W` of the product chart is the set of `(u, d)` with `d` an interior point of `T` in
 the source of `e` and `(u, (e d).2)` in the target of `e`, so its second coordinates lie in `C°`
 when `C` has the charts `IsNormalCoordinate.chartedSpace`.
@@ -129,7 +136,7 @@ point `x` of the manifold interior of `M`, read the stalk at `x` of the orientat
 as `Hₐ(M, M ∖ {x}; k)`, `a = dim E`, by `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`
 on the second factor of `(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x`, and then take the cross product
 with the orientation line of `F` (`SymplecticGeometry.orientationLineCross`). The composite, to
-`H_(b+a)(F × M, F × M ∖ {(0, x)}; k)`, is bijective. -/
+`H_(b+a)(F × M, F × M ∖ {(0, x)}; k)` with `b = dim F`, is bijective. -/
 theorem bijective_orientationLineCross_comp_stalkIsoOfMemInterior
     (x : I.interior M) :
     Function.Bijective (orientationLineCross k F (x : M) (finrank ℝ E) ∘ₗ
