@@ -332,11 +332,9 @@ theorem pullback_trans_apply (η : c.family.RelativeForms I M) {ι' Flag' : Type
     exact (c.pullback_apply η ψ (fun _ ↦ u z) (φ z) _).symm
   rw [pullback_apply]
   refine key _ (AuxiliaryIso.trans_apply φ ψ z) _ ?_
-  rw [← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso,
-    ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def, AuxiliaryIso.toIso_trans]
   -- The chain rule, applied to `v`. `ContinuousLinearMap.comp_apply` cannot be rewritten here:
   -- the tangent spaces of the composite and of its factors differ in their dependent types.
-  exact DFunLike.congr_fun (Iso.realMFDeriv_trans φ.toIso ψ.toIso z) v
+  exact DFunLike.congr_fun (AuxiliaryIso.mfderiv_trans φ ψ z) v
 
 /-- **The pullback along a composite**, as linear maps: for an arrow `φ` from a marked curve to
 another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of `η`

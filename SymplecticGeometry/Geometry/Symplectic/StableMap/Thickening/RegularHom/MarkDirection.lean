@@ -142,15 +142,13 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val
   have key : ∀ p, ε z = p → mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) p
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z c) = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z c := by
     rintro _ rfl
-    have hcomp : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ε.toIso.trans (y.φ α).toIso) z =
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (ε z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z) := by
-      rw [← AuxiliaryIso.coe_toIso (y.φ α), ← AuxiliaryIso.coe_toIso ε, ← Iso.realMFDeriv_def,
-        ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def]
-      exact Iso.realMFDeriv_trans _ _ z
+    -- Read `ε` as the arrow `markingIso ε hu α` to the curve marked by `y.marking α`, the source
+    -- of `y.φ α`, so that the chain rule for arrows applies.
+    rw [← coe_markingIso ε hu α]
     refine (ContinuousLinearMap.comp_apply _ _ _).symm.trans ?_
-    rw [← hcomp]
+    rw [← AuxiliaryIso.mfderiv_trans]
     exact hfib _ (b_eq_of_hom f α) _ fun w ↦ by
-      rw [Iso.trans_apply, AuxiliaryIso.coe_toIso, AuxiliaryIso.coe_toIso, φ_hom_apply]
+      rw [AuxiliaryIso.trans_apply, coe_markingIso, φ_hom_apply]
   rw [Function.comp_apply, Equiv.symm_apply_apply, Function.comp_apply, hσ, markDirection_apply,
     markDirection_apply, Function.comp_apply, ← u_marking_point_inr_eq ε hu α k,
     ← mfderiv_markCorrection ε hu α k]
