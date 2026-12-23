@@ -93,7 +93,7 @@ theorem mem_divisorPoints_iff_cylinderFaceMap_mem (v : x.Variation) (α : A) (τ
         x.domain.punctured) = x.domain.cylinderPoint i y :=
     Subtype.ext hz.symm
   -- the dimension of the face and that of the triple of the place type the two sides, which
-  -- agree only up to unfolding, so a plain `rw` with the bridge fails
+  -- agree only up to unfolding, so `rw [cylinderFaceMap_eq_faceMap]` fails
   have hF := congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
     (v.cylinderFaceMap_eq_faceMap α.val.fst.val.e i τ y)
   dsimp only at hF
