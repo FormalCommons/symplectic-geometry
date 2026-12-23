@@ -125,6 +125,10 @@ and `TangentBundle.mem_chart_source_iff`.
   `(t, x)`, near `x` the `s`-derivative at `t` of the reading of `f s y` in a chart is the
   manifold derivative of `s ↦ f s y` carried by the derivative of the chart. Pointwise it is Tau
   Ceti's `ContinuousAt.fderiv_extChartAt_comp_apply`; the joint regularity makes it hold near `x`.
+* `MDifferentiableAt.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice`: on a boundaryless manifold
+  modelled on a product `E₁ × E₂`, the differential at `y` of a map into a normed space, on a
+  vector of the form `(0, w)`, is the derivative at the chart image of `y` of its slice in the
+  second factor, read in the extended chart at `y`, applied to `w`.
 
 ## References
 
@@ -598,5 +602,42 @@ theorem ContMDiffAt.eventually_deriv_extChartAt_apply_eq [IsManifold I 1 M] [IsM
   exact hy.curry_left.continuousAt.fderiv_extChartAt_comp_apply hs 1
 
 end Family
+
+section Slice
+
+/-! ### Vertical vectors on a manifold modelled on a product -/
+
+open Filter Topology
+
+variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [NormedAddCommGroup E₂]
+  [NormedSpace 𝕜 E₂] {J : ModelWithCorners 𝕜 (E₁ × E₂) H}
+
+/-- On a boundaryless manifold modelled on a product `E₁ × E₂`, let `g` be a map into a normed
+space, differentiable at `y`, and let `p` be the image of `y` in the extended chart at `y`. If,
+near `p.2`, the slice `u ↦ g ((extChartAt J y).symm (p.1, u))` agrees with a map `m`
+differentiable at `p.2`, then the differential of `g` at `y` sends a vector `v` with `v.1 = 0` to
+the derivative of `m` at `p.2` applied to `v.2`. -/
+theorem MDifferentiableAt.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice [J.Boundaryless]
+    [IsManifold J 1 M] {g : M → F} (hg : MDifferentiableAt J 𝓘(𝕜, F) g y) {m : E₂ → F}
+    (hm : DifferentiableAt 𝕜 m (extChartAt J y y).2)
+    (heq : (fun u ↦ g ((extChartAt J y).symm ((extChartAt J y y).1, u))) =ᶠ[𝓝 (extChartAt J y y).2]
+      m)
+    (v : E₁ × E₂) (hv : v.1 = 0) :
+    mfderiv J 𝓘(𝕜, F) g y v = fderiv 𝕜 m (extChartAt J y y).2 v.2 := by
+  set p := extChartAt J y y
+  have h0 : fderiv 𝕜 (g ∘ (extChartAt J y).symm) p = mfderiv J 𝓘(𝕜, F) g y := by
+    refine (SymplecticGeometry.fderiv_comp_extChartAt_symm (mem_extChartAt_source y)).trans
+      (ContinuousLinearMap.ext fun u ↦ ?_)
+    exact congrArg (mfderiv J 𝓘(𝕜, F) g y) (tangentCoordChange_self (I := J) (v := u)
+      (mem_extChartAt_source y))
+  have hd : DifferentiableAt 𝕜 (g ∘ (extChartAt J y).symm) p := by
+    have := hg.differentiableWithinAt_writtenInExtChartAt
+    rwa [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ] at this
+  have h1 := hd.hasFDerivAt.comp p.2 (hasFDerivAt_prodMk_right (𝕜 := 𝕜) p.1 p.2)
+  have h2 := hm.hasFDerivAt.congr_of_eventuallyEq heq
+  rw [← h0, show v = (0, v.2) from Prod.ext hv rfl]
+  exact congrArg (· v.2) (h1.unique h2)
+
+end Slice
 
 end
