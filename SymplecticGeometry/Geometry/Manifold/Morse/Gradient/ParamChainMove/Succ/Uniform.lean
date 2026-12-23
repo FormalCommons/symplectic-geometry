@@ -27,10 +27,9 @@ compact subset of the open box `k + 1`, which the moves backward along the orbit
 * `BoxChainData.IsSuccChart.exists_succDisc_eq`: on a chain that continues `P (τ, y, v)` with
   `‖v - z‖ ≤ ε'`, the entrance disc `succDisc μ Γ' pr` of box `k + 1` is a disc
   `Γ' (τ k) (m (τ, y)) s` of the step, with `(τ k, m (τ, y), s)` in its compact set of members.
-* `BoxChainData.IsSuccChart.exists_isCompact_forall_succDisc_mem`: if `ρ₂ < r'` and `Γ'` is
-  jointly continuous on its members and the closed ball of radius `ρ₂`, a compact subset of the
-  open box of radius `r'` contains the points `(succDisc μ Γ' pr x₀ τ p b w, w)`, `‖w‖ ≤ ρ₂`, of
-  all those chains.
+* `BoxChainData.IsSuccChart.exists_isCompact_forall_succDisc_mem`: if `ρ₂ < r'`, a compact
+  subset of the open box of radius `r'` contains the points `(succDisc μ Γ' pr x₀ τ p b w, w)`,
+  `‖w‖ ≤ ρ₂`, of all those chains, since the step's discs are jointly continuous.
 * `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg`: for
   every `ε > 0` there are `ε₀ > 0`, `a₀ > 0` and `η > 0` such that every chain of the updated data
   that continues `P (τ, y, v)` with `‖v - z‖ < ε₀` and `τ k < a₀` can be moved forward along its
@@ -39,8 +38,7 @@ compact subset of the open box `k + 1`, which the moves backward along the orbit
 * `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos`: the
   same for the backward move, with `ε₀ > 0` and `η > 0`, for every time `t ∈ (-η, 0]` that keeps
   the new parameter `τ k * Real.exp (-t)` of box `k` at most `a'` and `Real.exp (-T₀)`. It needs
-  `ρ₂ < r'`, the continuity of `Γ'` above, and joint continuity of the backward orbits of
-  `Φ (k + 1)`.
+  `ρ₂ < r'` and joint continuity of the backward orbits of `Φ (k + 1)`.
 
 The proof of the forward move applies the one-time move
 `BoxChainData.IsSuccChart.…_of_nonneg_of_forall_norm_sub_lt` of `ParamChainMove/Succ/Basic.lean`
@@ -299,8 +297,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
 `D' = D.updateBox (k + 1) ρ₂ r' T` and the discs
 `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)` be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`, with
-`ρ₂ < r'`, and let `(q, w) ↦ Γ' q.1 q.2.1 q.2.2 w` be continuous on
-`([0, τ₁] × A × closedBall 0 δ₁') × closedBall 0 ρ₂`.
+`ρ₂ < r'`.
 
 Then there is a compact set `K` inside the open box `ball 0 r' ×ˢ ball 0 r'` of box `k + 1` that
 contains the point `(D'.succDisc μ Γ' pr x₀ τ p b w, w)` for every `‖w‖ ≤ ρ₂` and every chain
@@ -324,10 +321,7 @@ theorem IsSuccChart.exists_isCompact_forall_succDisc_mem
     (hρ₂ : ρ₂ < r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
-      (D.B (k + 1)).q.target)
-    (hΓc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
-        Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
-      ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂)) :
+      (D.B (k + 1)).q.target) :
     ∃ K : Set ((D.B (k + 1)).stable × (D.B (k + 1)).unstable), IsCompact K ∧
       K ⊆ ball (0 : (D.B (k + 1)).stable) r' ×ˢ ball 0 r' ∧
       ∀ {x₀ : M} {τ : Fin (k + 1) → ℝ} {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M},
@@ -342,7 +336,7 @@ theorem IsSuccChart.exists_isCompact_forall_succDisc_mem
   refine ⟨(fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦ (Γ' x.1.1 x.1.2.1 x.1.2.2 x.2, x.2)) ''
       ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂),
     (hs.hasChainExitGraphs.isCompact.prod (isCompact_closedBall _ _)).image_of_continuousOn
-      (hΓc.prodMk continuousOn_snd), ?_, ?_⟩
+      (hs.continuousOn_disc.prodMk continuousOn_snd), ?_, ?_⟩
   · rintro _ ⟨x, ⟨hq, hw⟩, rfl⟩
     exact ⟨(hs.mapsTo_disc _ hq hw).1,
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hw).trans_lt hρ₂)⟩
@@ -360,9 +354,7 @@ charts be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem_ball`,
 with `0 ≤ ρ₂ < r'` and `a' ≤ a`, except that the backward orbits of `Φ (k + 1)` are asked to be
 jointly continuous: `(s, w) ↦ Φ (k + 1) (-s) w` is continuous on `[0, 1]` times the box of radius
-`r'`. Let `(q, w) ↦ Γ' q.1 q.2.1 q.2.2 w` be continuous on
-`([0, τ₁] × A × closedBall 0 δ₁') × closedBall 0 ρ₂`, let the exit vector `z` of the broken chain
-have `‖z‖ < r k`, let `ε' > 0` and let `ε > 0`.
+`r'`. Let the exit vector `z` of the broken chain have `‖z‖ < r k`, let `ε' > 0` and let `ε > 0`.
 
 Then there are `ε₀ > 0` and `η > 0` with the following property. Let `(x₀, snoc τ b, snoc p q)`
 be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first point and first `k + 1` pieces
@@ -430,9 +422,6 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
-    (hΓc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
-        Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
-      ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂))
     (hzr : ‖z‖ < D.r k) (hε' : 0 < ε') {ε : ℝ} (hε : 0 < ε) :
     ∃ ε₀ > (0 : ℝ), ∃ η > (0 : ℝ), ∀ {x₀ : M} {τ : Fin (k + 1) → ℝ}
       {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M},
@@ -466,7 +455,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   have hε₀ : 0 < ε₀ := lt_min (by linarith) (by linarith)
   have hε₀' : ε₀ < ε' := (min_le_left _ _).trans_lt (by linarith)
   -- One compact set in the open box `k + 1` for the entrance discs of all these chains.
-  obtain ⟨K, hK, hKr, hKmem⟩ := hs.exists_isCompact_forall_succDisc_mem hP hE hρ₂ hread' hΓc
+  obtain ⟨K, hK, hKr, hKmem⟩ := hs.exists_isCompact_forall_succDisc_mem hP hE hρ₂ hread'
   have hKb : K ⊆ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall 0 r' :=
     hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
   have hcK : ∀ w ∈ K, ContinuousWithinAt
