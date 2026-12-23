@@ -1127,13 +1127,13 @@ differentiated in the base.
      pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`),
      hence first countable.
    - `IsCompact.exists_isOpen_superset_metrizableSpace`, in the new file
-     `Topology/Metrizable/Urysohn.lean`: in a locally compact Hausdorff
-     space where each point has a second countable open neighbourhood,
-     each compact set `K` lies in a metrizable open set `U`. Finitely
-     many such neighbourhoods cover `K`; their union `U` is second
-     countable (Tau Ceti's `TauCeti.secondCountableTopology_union`, by
-     induction) and regular, as an open subset of a locally compact
-     Hausdorff space, so metrizable (Mathlib's
+     `Topology/Metrizable/Urysohn.lean`: in a `T3Space` (such as a
+     locally compact Hausdorff space) where each point of `K` has a
+     second countable open neighbourhood, the compact set `K` lies in a
+     metrizable open set `U`. Finitely many such neighbourhoods
+     cover `K`; their union `U` is second countable (Mathlib's
+     `TopologicalSpace.secondCountableTopology_of_countable_cover`)
+     and, as a subspace, regular and Hausdorff, so metrizable (Mathlib's
      `metrizableSpace_of_t3_secondCountable`).
    - `NodalCurveFamily.locallyCompactSpace` and
      `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
