@@ -38,9 +38,9 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   to its divisor, a marking by the points sent into the divisor, a point of the base and an
   isomorphism to the fibre over it; its vectors there are `0`
   (`ThickenedMap.extend_e_of_notMem`), so it restricts back to the given map
-  (`ThickenedMap.restrict_extend`), and its automorphism group is finite, indeed trivial, when
-  `B` is not empty (`ThickenedMap.finite_aut_extend`). This is the step of the proof of
-  [Pardon2016], Theorem 9.2.10, that adds data with vanishing vectors.
+  (`ThickenedMap.restrict_extend`); when `B` is not empty, its automorphism group is finite,
+  indeed trivial, as for every thickened map (`ThickenedMap.finite_aut`). This is the step of the
+  proof of [Pardon2016], Theorem 9.2.10, that adds data with vanishing vectors.
 * `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
   map with finite automorphism group has finite automorphism group. For `A` not empty its
   automorphism group is even trivial (`ThickenedMap.subsingleton_aut`). Conversely, `x` has finite
@@ -193,7 +193,7 @@ open Classical in
 /-- The marking, the point of the base and the isomorphism to the fibre that the extension of
 `x` by the data of `B \ A` carries at a datum `γ` of `B`: those of `x` if `γ` lies in `A`, the
 given ones otherwise. -/
-@[expose] def extendFibreData (γ : B) :
+def extendFibreData (γ : B) :
     (m' : Marking x.curve.data (Fin n ⊕ Fin γ.val.r)) × (b' : γ.val.chart.B) ×
       AuxiliaryIso 𝓘(ℂ) ∞ m' (γ.val.chart.fibre b').marking :=
   if hγ : γ.val ∈ A then ⟨x.marking ⟨γ, hγ⟩, x.b ⟨γ, hγ⟩, x.φ ⟨γ, hγ⟩⟩
@@ -331,19 +331,20 @@ theorem extend_φ_of_notMem (γ : B) (hγ : γ.val ∉ A) :
   -- As in `extend_φ_of_mem`.
   congr_arg_heq (fun d ↦ d.2.2) (extendFibreData_of_notMem x m b φ γ hγ)
 
+/-- The point that the extension assigns to `z` in the chart of a datum `γ` is the image of `z`
+under the isomorphism of `extendFibreData x m b φ γ`, in the fibre over its point of the base. -/
+theorem chartPoint_extend (γ : B) (z : Σ i, x.curve.X i) :
+    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
+      γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
+        (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) :=
+  chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z
+
 /-- The point that the extension assigns to `z` in the chart of a datum of `A` is the point that
 `x` assigns to it. -/
 @[simp]
 theorem chartPoint_extend_of_mem (γ : B) (hγ : γ.val ∈ A) (z : Σ i, x.curve.X i) :
     (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z = x.chartPoint ⟨γ, hγ⟩ z := by
-  rw [chartPoint_def x]
-  refine (chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z).trans ?_
-  -- The point of the base and the isomorphism of the extension are the last two components of
-  -- `extendFibreData x m b φ γ` (`extend_b`, `extend_φ`); the type of the isomorphism depends on
-  -- the point, so these lemmas cannot rewrite it, and the left side is restated through them.
-  change (γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
-    (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) : γ.val.chart.X) = _
-  rw [extendFibreData_of_mem x m b φ γ hγ]
+  rw [chartPoint_extend, extendFibreData_of_mem x m b φ γ hγ, chartPoint_def]
 
 /-- The point that the extension assigns to `z` in the chart of a datum `γ` of `B \ A` is the
 image of `φ γ z` in the fibre over `b γ`. -/
@@ -351,11 +352,7 @@ image of `φ γ z` in the fibre over `b γ`. -/
 theorem chartPoint_extend_of_notMem (γ : B) (hγ : γ.val ∉ A) (z : Σ i, x.curve.X i) :
     (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
       γ.val.chart.fibreHomeomorph (b γ hγ) (Quotient.mk _ (φ γ hγ z)) := by
-  refine (chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z).trans ?_
-  -- As in `chartPoint_extend_of_mem`.
-  change (γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
-    (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) : γ.val.chart.X) = _
-  rw [extendFibreData_of_notMem x m b φ γ hγ]
+  rw [chartPoint_extend, extendFibreData_of_notMem x m b φ γ hγ]
 
 /-- **Restricting an extension gives back the thickened map.** -/
 @[simp]
@@ -375,12 +372,6 @@ theorem restrict_extend :
     exact congr_arg_heq (fun d ↦ d.2.2)
       (extendFibreData_of_mem _ m b φ ⟨α, h α.property⟩ α.property)
   · exact proof_irrel_heq _ _
-
-/-- **The extension of a thickened map to a nonempty set of data has finite automorphism
-group**, indeed a trivial one (`subsingleton_aut`). -/
-theorem finite_aut_extend (hB : B.Nonempty) : Finite (Aut (x.extend h hT m hm₁ hm₂ b φ)) :=
-  have := subsingleton_aut (x.extend h hT m hm₁ hm₂ b φ) hB
-  Finite.of_subsingleton
 
 end Extend
 
