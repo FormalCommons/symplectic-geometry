@@ -142,8 +142,7 @@ def orientationLineCrossStalkEquiv (x : I.interior M) :
     (k ⊗[ℤ] orientationModule F) ⊗[k] (orientationSheaf k M I).presheaf.stalk (x : M) ≃ₗ[k]
       localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({((0 : F), (x : M))} : Set (F × M))
         (finrank ℝ F + finrank ℝ E) :=
-  TensorProduct.congr (LinearEquiv.refl k _)
-      (orientationSheafStalkIsoOfMemInterior k M I x).toLinearEquiv ≪≫ₗ
+  (orientationSheafStalkIsoOfMemInterior k M I x).toLinearEquiv.lTensor _ ≪≫ₗ
     orientationLineCrossEquiv k F (x : M) (finrank ℝ E)
 
 /-- The linear map underlying `SymplecticGeometry.orientationLineCrossStalkEquiv` is
@@ -152,9 +151,8 @@ cross product with the orientation line (`SymplecticGeometry.orientationLineCros
 theorem toLinearMap_orientationLineCrossStalkEquiv (x : I.interior M) :
     (orientationLineCrossStalkEquiv k F I x : _ →ₗ[k] _) =
       orientationLineCross k F (x : M) (finrank ℝ E) ∘ₗ
-        TensorProduct.map LinearMap.id (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom :=
-  TensorProduct.ext' fun u v ↦ by
-    simp [orientationLineCrossStalkEquiv, TensorProduct.congr_tmul]
+        (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom.lTensor _ :=
+  TensorProduct.ext' fun u v ↦ by simp [orientationLineCrossStalkEquiv]
 
 /-- `SymplecticGeometry.orientationLineCrossStalkEquiv` sends `z` to the cross product with the
 orientation line of the image of `z` under
@@ -164,8 +162,7 @@ theorem orientationLineCrossStalkEquiv_apply (x : I.interior M)
     (z : (k ⊗[ℤ] orientationModule F) ⊗[k] (orientationSheaf k M I).presheaf.stalk (x : M)) :
     orientationLineCrossStalkEquiv k F I x z =
       orientationLineCross k F (x : M) (finrank ℝ E)
-        (TensorProduct.map LinearMap.id
-          (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom z) :=
+        ((orientationSheafStalkIsoOfMemInterior k M I x).hom.hom.lTensor _ z) :=
   LinearMap.congr_fun (toLinearMap_orientationLineCrossStalkEquiv k F I x) z
 
 end CrossStalk
@@ -564,8 +561,7 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv (x : C) (hx : (x : T
     (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
     orientationLineCross k F x (finrank ℝ E')
-        (TensorProduct.map LinearMap.id
-          (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
+        ((orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom.lTensor _
           (he.orientationSheafStalkEquiv k x hx hxT hxC s)) =
       (he.localHomologyProductChartIso k x hx hxT).inv
         ((orientationSheafInteriorStalkIso k T I ⟨x, hxT⟩).hom s) := by
@@ -586,8 +582,7 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv_germ (x : C)
     (U : Opens T) (hxU : (x : T) ∈ U)
     (s : (orientationSheaf k T I).presheaf.obj (Opposite.op U)) :
     orientationLineCross k F x (finrank ℝ E')
-        (TensorProduct.map LinearMap.id
-          (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
+        ((orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom.lTensor _
           (he.orientationSheafStalkEquiv k x hx hxT hxC
             ((orientationSheaf k T I).presheaf.germ U x hxU s))) =
       (he.localHomologyProductChartIso k x hx hxT).inv
@@ -681,7 +676,7 @@ theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
   -- move `id × Subtype.val` across the cross product, and cancel the cross product
   simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul] at hcross
   rw [hcross, LinearEquiv.symm_apply_eq, orientationLineCrossStalkEquiv_apply,
-    TensorProduct.map_tmul, LinearMap.id_apply]
+    LinearMap.lTensor_tmul]
   -- on the second factor, `orientationSheafStalkIsoOfMemInterior` is
   -- `orientationSheafInteriorStalkIso` followed by `Subtype.val_*`
   congr 2
