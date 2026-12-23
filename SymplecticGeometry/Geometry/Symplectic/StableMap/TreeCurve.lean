@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import TauCeti.Analysis.Complex.RiemannSurface.Genus
@@ -138,7 +139,8 @@ theorem exists_treeCurve_iso_of_isStableDomainCurve {n r : ℕ}
       data := C.data.mapComponents fun i ↦ (e i).toEquiv
       marking := C.marking.map f
       isTree := (FlagPairData.serreGraph_mapComponents _ _).symm ▸ hP.isTree_serreGraph }
-  refine ⟨T, ?_, ⟨f, 1, fun a ↦ by simp [T], fun j ↦ by simp [T]⟩, rfl⟩
+  refine ⟨T, ?_, AuxiliaryIso.ofMap f C.marking,
+    (AuxiliaryIso.perm_ofMap f C.marking).trans Equiv.Perm.one_def.symm⟩
   -- The instance of `TreeCurve` is not found through the `let`.
   have : ConnectedSpace (GluedCurve T.data) :=
     connectedSpace_gluedCurve_of_connected T.isTree.connected
