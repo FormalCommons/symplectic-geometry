@@ -10,7 +10,7 @@ public import TauCeti.Topology.VectorBundle.Complex.FreeLoop
 /-!
 # The Chern transgression of loops of based loops
 
-Let `E` be a complex vector bundle over a space `X`, with finite-dimensional model fibre `F`. A
+Throughout, `E` is a complex vector bundle on `X` whose model fibre `F` is finite-dimensional. A
 class `a ∈ π₂(X, x)` is a loop of based loops at the constant loop
 (`TauCeti.freeLoopHomotopyGroupHom x 0 a`), and Tau Ceti's Chern transgression
 `TauCeti.freeLoopClutchingNumberHom` evaluates the first Chern number of `E` on the torus it sweeps
