@@ -222,6 +222,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`:
   `fiberHomeomorph` commutes with isomorphisms of stable trees.
 * `SymplecticGeometry.StableCurve.isClosed_nodeLocus`: the node locus is closed.
+* `SymplecticGeometry.StableCurve.markSection_notMem_nodeLocus`: the sections of the marks avoid
+  the node locus.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_nodeLocus_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`: the new mark at a
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
@@ -1223,6 +1225,32 @@ theorem isClosed_nodeLocus : IsClosed (nodeLocus L) := by
   refine isClosed_const.inter (isClosed_const.inter ?_)
   repeat refine isClosed_iInter fun _ ↦ ?_
   exact isClosed_eq (Moduli.continuous_coe_apply _) continuous_const
+
+/-- **The sections of the marks avoid the node locus.** For a set `A` of labels as in
+`nodeLocus L`, take a second label `a'` on the side of `i` and a label `b` on the other side: the
+cross ratio of `markSection i w` at `(none, some b, some i, some a')` is `1`, not `∞`. -/
+theorem markSection_notMem_nodeLocus (i : L) (w : Moduli L) : markSection i w ∉ nodeLocus L := by
+  intro hmem
+  obtain ⟨A, ⟨a₁, ha₁, a₂, ha₂, ha⟩, ⟨b₁, hb₁, b₂, hb₂, hb⟩, hA⟩ := mem_nodeLocus_iff.1 hmem
+  -- A label `a'` on the side of `i` other than `i`, and a label `b` on the other side.
+  obtain ⟨a', b, hia', ha', hb⟩ :
+      ∃ a' b : L, i ≠ a' ∧ (a' ∈ A ↔ i ∈ A) ∧ (b ∈ A ↔ i ∉ A) := by
+    by_cases hi : i ∈ A
+    · obtain ⟨a', ha'A, hia'⟩ : ∃ a' ∈ A, i ≠ a' := by
+        by_cases h : i = a₁
+        · exact ⟨a₂, ha₂, h ▸ ha⟩
+        · exact ⟨a₁, ha₁, h⟩
+      exact ⟨a', b₁, hia', by simp [hi, ha'A], by simp [hi, hb₁]⟩
+    · obtain ⟨a', ha'A, hia'⟩ : ∃ a' ∉ A, i ≠ a' := by
+        by_cases h : i = b₁
+        · exact ⟨b₂, hb₂, h ▸ hb⟩
+        · exact ⟨b₁, hb₁, h⟩
+      exact ⟨a', a₁, hia', by simp [hi, ha'A], by simp [hi, ha₁]⟩
+  have hbi : b ≠ i := by rintro rfl; tauto
+  have hba' : b ≠ a' := by rintro rfl; tauto
+  have h := hA b i a' hbi hba' hia' ha' hb
+  rw [markSection_apply_of_eq_none_of_eq_some i w (a := 0) (b := 2) (by simp) (by simp)] at h
+  simp at h
 
 end NodeLocus
 

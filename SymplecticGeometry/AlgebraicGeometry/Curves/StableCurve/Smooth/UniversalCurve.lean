@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
+public import Mathlib.Geometry.Manifold.Submersion
 public import TauCeti.Geometry.Manifold.ContMDiff.Groupoid
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.FibreCoordinate
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.FibreCoordinate
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import TauCeti.Geometry.Manifold.Submersion.Basic
 import TauCeti.Topology.Maps.DomRestrict
 
 /-!
@@ -55,10 +57,13 @@ follows Tau Ceti's `TauCeti.ContMDiffFiberBundle.hasGroupoid`, which does this f
 trivializations of a fibre bundle. The charts over the model space are then the composites
 `ChartedSpace.comp`: the chart at `x` is the product chart `curveSmoothLocusChart x`, the chart
 `curveSmoothLocusFibreChart x` followed by the chart of `Moduli L` at `proj h x` on the first
-factor (`chartAt_curveSmoothLocus`). As in `Smooth/Moduli.lean`, the instances on the base are
-scoped, and the structure on `curveSmoothLocus L` is given directly rather than through charts of
-`Moduli (Option L)`. The hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the
-smooth locus is a single point, which has no chart of this model.
+factor (`chartAt_curveSmoothLocus`). In these charts the projection is the first projection,
+so it is a submersion, and a section of a mark has the base point as first coordinate and as
+fibre coordinate a constant or a cross ratio of the base point, so it is smooth. As in
+`Smooth/Moduli.lean`, the instances on the base are scoped, and the structure on
+`curveSmoothLocus L` is given directly rather than through charts of `Moduli (Option L)`. The
+hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the smooth locus is a single
+point, which has no chart of this model.
 
 ## Main definitions
 
@@ -92,6 +97,11 @@ smooth locus is a single point, which has no chart of this model.
   `SymplecticGeometry.StableCurve.curveSmoothLocusChart_source`: the product chart at a point.
 * `SymplecticGeometry.StableCurve.isManifold_curveSmoothLocus`: the smooth locus is a smooth
   manifold modelled on `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ`.
+* `SymplecticGeometry.StableCurve.isSubmersion_proj_curveSmoothLocus`: on the smooth locus, the
+  projection to `Moduli L` is a smooth submersion; in the product charts it is the first
+  projection.
+* `SymplecticGeometry.StableCurve.contMDiff_markSection_curveSmoothLocus`: the sections of the
+  marks are smooth maps into the smooth locus.
 
 ## References
 
@@ -105,7 +115,7 @@ open Set Filter Topology
 
 namespace SymplecticGeometry.StableCurve
 
-open TauCeti NodalGluing
+open TauCeti NodalGluing Manifold
 
 variable {L : Type*} [Fintype L]
 
@@ -447,6 +457,63 @@ instance isManifold_curveSmoothLocus :
   letI := curveSmoothLocusChartedSpace (L := L)
   haveI := hasGroupoid_curveSmoothLocus (L := L)
   isManifold_of_hasGroupoid_contMDiffGroupoid _ ∞ (curveSmoothLocus L)
+
+/-! ### The projection and the sections on the smooth locus -/
+
+variable (L) in
+/-- **The universal curve is a submersion off the nodes.** The projection `proj` restricted to
+the smooth locus `curveSmoothLocus L` is a smooth submersion to `Moduli L`: in the product chart
+at `x` and the chart of `Moduli L` at `proj x` it is the first projection. -/
+theorem isSubmersion_proj_curveSmoothLocus :
+    IsSubmersion (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ∞
+      (proj hL.out ∘ ((↑) : curveSmoothLocus L → Moduli (Option L))) := by
+  refine IsSubmersionOfComplement.isSubmersion (F := ℂ)
+    (isSubmersionOfComplement_iff.2 fun x ↦ ?_)
+  refine IsSubmersionAtOfComplement.mk_of_continuousAt
+    ((continuous_proj hL.out).comp continuous_subtypeVal).continuousAt
+    (ContinuousLinearEquiv.refl ℝ _) (chartAt _ x) (chartAt _ (proj hL.out x))
+    (mem_chart_source _ x) (mem_chart_source _ _) (IsManifold.chart_mem_maximalAtlas x)
+    (IsManifold.chart_mem_maximalAtlas _) fun p hp ↦ ?_
+  simp only [mfld_simps, ContinuousLinearEquiv.coe_refl'] at hp ⊢
+  have hp' := congrArg Prod.fst ((curveSmoothLocusChart x).right_inv hp)
+  rwa [curveSmoothLocusChart_apply] at hp'
+
+/-- **The sections of the marks are smooth.** For a label `i`, the section `markSection i` is a
+smooth map from `Moduli L` into the smooth locus of the universal curve, which it does not leave
+(`markSection_notMem_nodeLocus`). In the product chart at
+a point of the section its first coordinate is the chart of `Moduli L` (`proj_markSection`), and
+its fibre coordinate is either constant, if `i` is one of the labels of the chart, or a cross
+ratio of the base point (`Moduli.contMDiffAt_affineChart_coe`). -/
+theorem contMDiff_markSection_curveSmoothLocus (i : L) :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞
+      (Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)) := by
+  intro w
+  set s := Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)
+  set t := curveSmoothLocusTriple (s w)
+  have hsrc := (mem_fibreCoordChart_source_iff hL.out t).1
+    (mem_fibreCoordChart_curveSmoothLocusTriple_source (s w))
+  refine contMDiffAt_iff_target.2 ⟨((continuous_markSection i).codRestrict _).continuousAt, ?_⟩
+  -- In the product chart, the section reads as the chart of `Moduli L` and the fibre coordinate.
+  have h : extChartAt ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
+      (s w) ∘ s =
+      fun w' ↦ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) w w',
+        OnePoint.affineChart ((markSection i w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
+          t.snocNone)) := by
+    ext1 w'
+    simp [fibreCoordChart_apply, s, t]
+  rw [h]
+  refine (contMDiffAt_extChartAt).prodMk_space ?_
+  by_cases hq : Function.Injective fun k ↦ (t.snocNone k).getD i
+  · simp only [markSection_apply_of_injective i _ hq]
+    refine Moduli.contMDiffAt_affineChart_coe ?_
+    rw [← markSection_apply_of_injective i w hq]
+    exact hsrc.2
+  · -- The label `i` is a label `t k` of the chart, and the fibre coordinate is constant.
+    obtain ⟨a, b, ha, hb⟩ := t.snocNone.exists_eq_none_eq_some_of_not_injective_getD hq
+    simp only [markSection_apply_of_eq_none_of_eq_some i _ ha hb]
+    exact contMDiffAt_const
 
 end SymplecticGeometry.StableCurve
 

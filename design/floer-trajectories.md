@@ -311,7 +311,7 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     `ZerothHomotopy C(AddCircle 1, X)`. So a trajectory between solutions
     in different classes has no class to carry, and there is none, as the
     plan says.
-  - `CylinderClass.homologyClass_chain_sub`: the class of
+  - `ContinuousMap.Homotopy.cylinderHomologyClass_eq_singularHomologyMap`: the class of
     `chain w - chain w'` is the push-forward of
     `TauCeti.addCircleProdFundamentalClass 1 1` along the torus glued from
     `w` followed by `w'` reversed, read with the homotopy parameter first;
@@ -448,7 +448,7 @@ indices differ by twice the torus clutching number
 complex structure, on the torus `rectangleTrans (u ∘ Prod.map (1 - ·) id)
 u'`. The next subsection turns that number into the Chern homomorphism of
 the class of the glued torus, which is zero when `u` and `u'` represent the
-same class, by `homologyClass_chain_sub`. For `x̄ - h` in place of `x̄` the
+same class, by `cylinderHomologyClass_eq_singularHomologyMap`. For `x̄ - h` in place of `x̄` the
 same law gives `grading_vadd`. On spherical classes `chernHomologyHom` is
 minus the `chern` that `DiscCappedOrbit` is given, so `toDiscCappedOrbit`
 preserves the grading because it sends the action of `h` to that of `-h`.
@@ -517,7 +517,7 @@ and action laws on both sides force this map on the groups.
   read as a loop of free loops at `γ₀` through
   `TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap`, with
   `TauCeti.torusClutchingNumber_comp_squareSwap` for the order of the
-  coordinates and `homologyClass_chain_sub` for the class.
+  coordinates and `cylinderHomologyClass_eq_singularHomologyMap` for the class.
 - **Area.** `action_vadd` adds `TauCeti.closedFormHomologyPeriod ω' h`, the
   period on $H_2(M;\mathbb Z)$ of `ω` as a closed form `ω'`
   (`Geometry/Manifold/SmoothSingular/Period.lean`). On the push-forward of
