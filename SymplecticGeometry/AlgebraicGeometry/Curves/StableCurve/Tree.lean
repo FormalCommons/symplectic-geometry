@@ -1130,6 +1130,24 @@ theorem pointToward_eq_flagPointToward_of_pointToward_ne {a x : C.V} {i : L} (hx
   rw [flagPointToward_eq_flagPoint hfs hf]
   exact (pointToward_eq_flagPoint_or he hes hf hfs i).resolve_left hi
 
+/-- **A point not beyond the branch toward `a` lies beyond `u` as seen from `a`.** For components
+`u ≠ a` and a point `x` of the glued curve, if `x` does not project onto `u` at the flag point
+toward `a`, then it projects onto `a` at the flag point toward `u`. -/
+theorem pointTowardPoint_eq_flagPointToward_of_pointTowardPoint_ne {a u : C.V}
+    {x : GluedCurve C.data} (hua : u ≠ a) (hx : C.pointTowardPoint u x ≠ C.flagPointToward u a) :
+    C.pointTowardPoint a x = C.flagPointToward a u := by
+  obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
+  by_cases hwa : w = a
+  · subst hwa
+    exact absurd (pointTowardPoint_mk_of_ne C hua.symm z) hx
+  rw [pointTowardPoint_mk_of_ne C hwa]
+  by_cases hwu : w = u
+  · rw [hwu]
+  rw [pointTowardPoint_mk_of_ne C hwu] at hx
+  -- `u` lies between `w` and `a`, so from `a` the components `w` and `u` lie in one direction.
+  exact flagPointToward_eq_of_isBetween hua.symm
+    ((isBetween_iff_flagPointToward_ne (Ne.symm hwu) hua).2 hx).symm
+
 /-- **A mark lies on one side of a node.** Its projections onto the two ends of a node `f` are
 not both the point of `f`. -/
 theorem not_pointToward_fst_eq_and_pointToward_snd_eq (f : C.Flag) (i : L) :
