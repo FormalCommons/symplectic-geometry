@@ -580,14 +580,10 @@ theorem exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd
     exact coe_ne_infty _
   -- A factor of the gluing parameter is smooth where the other factor is smooth and not `0`.
   have hdiv {A B : curveSmoothLocus L → ℂ} (hA : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) A y) (hA0 : A y ≠ 0)
-      (hAB : ∀ᶠ y' in 𝓝 y, A y' * B y' = G y') : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) B y := by
-    have hq : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℂ × ℂ ↦ p.1 * p.2⁻¹) (G y, A y) :=
-      contDiffAt_fst.mul ((contDiffAt_inv ℝ hA0).comp (G y, A y) contDiffAt_snd)
-    refine (hq.comp_contMDiffAt (f := fun y' ↦ (G y', A y'))
-      (hG.prodMk_space hA)).congr_of_eventuallyEq ?_
-    filter_upwards [hAB, hA.continuousAt.eventually_ne hA0] with y' h₁ h₂
-    simp only [Function.comp_apply, ← h₁]
-    rw [mul_comm (A y'), mul_inv_cancel_right₀ h₂]
+      (hAB : ∀ᶠ y' in 𝓝 y, A y' * B y' = G y') : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) B y :=
+    (hG.div₀ hA hA0).congr_of_eventuallyEq <| by
+      filter_upwards [hAB, hA.continuousAt.eventually_ne hA0] with y' h₁ h₂
+      simp [← h₁, h₂]
   -- The value in `ℂ` of a node coordinate that is not `0` is not `0`.
   have hne {p : OnePoint ℂ} (hp : p ≠ OnePoint.infty) (h0 : p ≠ (0 : ℂ)) : affineChart p ≠ 0 :=
     fun h' ↦ h0 (by rw [← coe_affineChart_of_ne_infty hp, h'])
