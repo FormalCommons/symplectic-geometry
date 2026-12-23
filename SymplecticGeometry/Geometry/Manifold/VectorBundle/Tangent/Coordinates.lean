@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic
 public import TauCeti.Geometry.Manifold.Instances.Sigma
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
@@ -24,6 +25,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.VectorBundle.Trivialization
+import TauCeti.Topology.VectorBundle.Hom
 
 /-!
 # Families of linear maps in tangent coordinates
@@ -43,7 +45,11 @@ tangent coordinate change from the chart at `x` to the chart at `x₀`
 `inTangentCoordinates_eq` as a conjugate of `J₀` by tangent coordinate changes and cancels them.
 It follows that of the private lemma `inTangentCoordinates_I_smul_id` of Tau Ceti's
 `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Basic.lean`, the case of multiplication by
-`i` on a complex model space.
+`i` on a complex model space. In the other direction, the endomorphism of `T_x M` whose
+reading in the trivialization at `x₀` of the bundle of endomorphisms of the tangent spaces is a
+fixed `A` is `A` conjugated by the tangent coordinate changes between the charts at `x` and at
+`x₀` (`symmL_hom_trivializationAt_tangentSpace_apply`), by Tau Ceti's
+`Bundle.Trivialization.continuousLinearMap_symmL`.
 
 For a family of maps from a model space into the tangent spaces, the coordinates on the source
 play no role (`inTangentCoordinates_model_space_source`): in tangent coordinates the family is
@@ -159,6 +165,21 @@ theorem inTangentCoordinates_const (J₀ : E →L[𝕜] E) {x₀ x : M} (hx : x 
   simp only [ContinuousLinearMap.comp_apply]
   exact (h _).trans
     (congrArg J₀ (TauCeti.tangentCoordChange_tangentCoordChange (by simp [hx]) (by simp) _))
+
+/-- Let `x` be in the source of the chart at `x₀`. The endomorphism of `T_x M` whose reading in
+the trivialization at `x₀` of the bundle of endomorphisms of the tangent spaces is `A` is `A`
+conjugated by the tangent coordinate changes between the charts at `x` and at `x₀`. -/
+theorem symmL_hom_trivializationAt_tangentSpace_apply (A : E →L[𝕜] E) {x₀ x : M}
+    (hx : x ∈ (chartAt H x₀).source) (v : TangentSpace I x) :
+    (trivializationAt (E →L[𝕜] E) (fun x ↦ TangentSpace I x →L[𝕜] TangentSpace I x) x₀).symmL 𝕜
+        x A v = tangentCoordChange I x₀ x x (A (tangentCoordChange I x x₀ x v)) := by
+  simp only [hom_trivializationAt]
+  rw [Bundle.Trivialization.continuousLinearMap_symmL,
+    TangentBundle.symmL_trivializationAt_eq_core hx,
+    TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hx]
+  -- `tangentCoordChange` is the coordinate change of `tangentBundleCore`, and `TangentSpace I x`
+  -- is `E`, by definition; the composite is then applied to `v` by definition.
+  rfl
 
 /-- Read in the tangent coordinates at `x₀`, a family of maps `ϕ x` from a model space `G` into
 the tangent spaces `T_(g x) M` is, at each `x` with `g x` in the source of the chart at `g x₀`,
