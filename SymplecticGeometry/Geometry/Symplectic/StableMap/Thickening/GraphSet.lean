@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topolo
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
-import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -31,12 +30,9 @@ Pardon's sets around a stable map are neighbourhoods of its class.
   vectors vanish, with a transition from the chart of one of its data to a chart `c'`, gives a
   datum in `c'` of its stable map, whose points in `c'` are those of the thickened map in the
   chart of the datum, read through the map of the transition.
-* `SymplecticGeometry.StableMap.isOpen_preimage_graphSet`: for a family `𝒰` of charts with
-  transitions (`SymplecticGeometry.StableMap.HasTransitions`), a chart `c ∈ 𝒰 ℓ` and an open set
-  `N` of graphs in `c`, the preimage of `graphSet Jfam β c N` under the footprint map of
-  `∅ ⊆ {α}`, followed by `thickenedEmptyEquiv`, is open in the zero set of `{α}`.
-* `SymplecticGeometry.StableMap.isOpen_graphSet`: under the same hypotheses, `graphSet Jfam β c N`
-  is open in the moduli space.
+* `SymplecticGeometry.StableMap.isOpen_graphSet`: for a family `𝒰` of charts with transitions
+  (`SymplecticGeometry.StableMap.HasTransitions`), a chart `c ∈ 𝒰 ℓ` and an open set `N` of
+  graphs in `c`, `graphSet Jfam β c N` is open in the moduli space.
 * `SymplecticGeometry.StableMap.graphSet_mem_nhds`: for a datum `d` in `c` of a stable map `x`
   and a neighbourhood `N` of its graph, `graphSet Jfam β c N` is a neighbourhood of the class of
   `x`.
@@ -302,7 +298,7 @@ the footprint map of `∅ ⊆ {α}` followed by `thickenedEmptyEquiv`, lies in P
 `graphSet Jfam β c N` form an open set.
 
 The datum of a point need not be rigid, and the chart of `α` need not lie in `𝒰`. -/
-theorem isOpen_preimage_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
+private theorem isOpen_preimage_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     {ℓ : ℕ} {c : CurveChart g n ℓ} (hc : c ∈ 𝒰 ℓ) (α : Datum I M g n)
     {N : Set (P × TopologicalSpace.Compacts (M × c.X))} (hN : IsOpen N) :
     IsOpen ((fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {α}) z)) ⁻¹'
@@ -339,8 +335,7 @@ open in the moduli space of stable maps. -/
 theorem isOpen_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰) {ℓ : ℕ}
     {c : CurveChart g n ℓ} (hc : c ∈ 𝒰 ℓ) {N : Set (P × TopologicalSpace.Compacts (M × c.X))}
     (hN : IsOpen N) : IsOpen (graphSet Jfam β c N) :=
-  (isOpen_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def).mpr fun α ↦
-    isOpen_preimage_graphSet h𝒰 hc α hN
+  isOpen_moduli_iff.mpr fun α ↦ isOpen_preimage_graphSet h𝒰 hc α hN
 
 /-- **Pardon's sets are neighbourhoods in the Gromov topology.** Let `𝒰` be a family of charts of
 curves with transitions, `c ∈ 𝒰 ℓ` a chart with `ℓ` extra marks, `x` a stable map and `d` a datum
