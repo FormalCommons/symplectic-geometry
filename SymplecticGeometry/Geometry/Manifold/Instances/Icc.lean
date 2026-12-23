@@ -315,7 +315,7 @@ theorem mfderiv_apply_zero_one_of_eq_add_smul_Icc {E H M F : Type*} [NormedAddCo
   have hslice : (fun s ↦ Φ (p, s)) = (fun r : ℝ ↦ a + r • v) ∘ Subtype.val := funext h
   refine (hΦ.mfderiv_apply_zero_mk 1).trans ?_
   rw [hslice]
-  exact (DFunLike.congr_fun (mvfderiv_eq_mfderiv (F := F) _ _) _).symm.trans
+  exact (mvfderiv_eq_mfderiv_apply (F := F) _ _ _).symm.trans
     hd.mvfderiv_comp_subtypeVal_Icc_one
 
 /-- Two continuous linear maps on a tangent space of a closed interval `[x, y]`, `x < y`, are equal
@@ -342,7 +342,7 @@ theorem mfderiv_convexComb_one (s t : Icc x y) (u : unitInterval) :
   have hd : HasDerivAt (fun r : ℝ ↦ (1 - r) * s + r * t) ((t : ℝ) - s) (u : ℝ) :=
     funext (AffineMap.lineMap_apply_ring (s : ℝ) t) ▸ AffineMap.hasDerivAt_lineMap
   rw [hval]
-  exact (DFunLike.congr_fun (mvfderiv_eq_mfderiv (F := ℝ) _ _) _).symm.trans
+  exact (mvfderiv_eq_mfderiv_apply (F := ℝ) _ _ _).symm.trans
     hd.mvfderiv_comp_subtypeVal_Icc_one
 
 end Set.Icc

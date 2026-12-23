@@ -712,7 +712,7 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
     rw [h.normalMap_apply]
     -- `d%` is `mfderiv` into `E`.
     exact congrArg (fun b ↦ (L.symm b).2)
-      (DFunLike.congr_fun (mvfderiv_eq_mfderiv _ _) _)
+      (mvfderiv_eq_mfderiv_apply _ _ _)
   have hvF {y : F} (hy : y ∈ e.source) (hz : ι y ∈ (chartAt E z).source) : ContinuousAt vF y :=
     continuousAt_tangentCoordChange_mfderiv_apply ℝ (hι hy) hY.continuousAt hz
   have hγF {y : F} (hy : y ∈ e.source) (hU' : h.tangentialCoord (ι y) ∈ U) :

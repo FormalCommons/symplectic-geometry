@@ -276,7 +276,7 @@ theorem mvfderiv_compatibleCLM_apply (J : 𝒥) (a : ω.compatibleModel) :
       (2 : ℝ) • (ω.compatibleCLM ω.compatibleBase *
         Ring.inverse (1 - (ω.cayleyChart J : V →L[ℝ] V)) * (a : V →L[ℝ] V) *
           Ring.inverse (1 - (ω.cayleyChart J : V →L[ℝ] V))) := by
-  refine (DFunLike.congr_fun (mvfderiv_eq_mfderiv _ J) a).trans ?_
+  refine (mvfderiv_eq_mfderiv_apply _ J a).trans ?_
   rw [(hasMFDerivAt_compatibleCLM J).mfderiv]
   -- `a` is now read as a tangent vector, so the computation is made for a vector of the model.
   have h (b : ω.compatibleModel) : ((2 : ℝ) • (ContinuousLinearMap.mulLeftRight ℝ (V →L[ℝ] V)
@@ -321,7 +321,7 @@ theorem mfderiv_compatibleCLM_mem (J : 𝒥) (a : ω.compatibleModel) :
   -- The goal is stated in the tangent space of `V →L[ℝ] V`, so the formula for the differential
   -- is substituted through `congrArg` rather than rewritten.
   refine (congrArg (· ∈ ω.compatibleTangentSpaceCLM J.val)
-    ((DFunLike.congr_fun (mvfderiv_eq_mfderiv _ _) _).symm.trans
+    ((mvfderiv_eq_mfderiv_apply _ _ _).symm.trans
       (mvfderiv_compatibleCLM_apply J a))).mpr ?_
   rw [chartAt_eq] at hmem
   rw [mem_compatibleTangentSpaceCLM]
