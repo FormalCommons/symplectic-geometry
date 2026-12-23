@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
@@ -95,17 +96,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
     (hP : D.IsParamChart Γ k a S G P) (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -171,6 +162,14 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   rcases (hτ (Fin.last k) trivial).1.eq_or_lt with hτk | hτk
   · -- Box `k` is broken: its parameter stays `0`, and the exit graphs vanish there.
     have hτk' := hτk.symm
+    -- The forms of the clauses of `IsBoxFlow` that the moves at a broken box `k` take.
+    have hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+        closedBall (0 : (D.B k).unstable) (D.r k),
+        ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1) :=
+      fun _ hq ↦ hΦk.continuousOn_apply_neg hq
+    have hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+        closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖ :=
+      fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq
     have hupd : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) = τ := by
       rw [hτk', zero_mul]; exact Function.update_eq_self_iff.2 hτk'.symm
     have hh : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -182,7 +181,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-          hΦ hE hP hΦk.map_zero hadd hcont hax hexp hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx
+          hΦ hE hP hΦk.map_zero hΦk.map_add hcont hΦk.fst_apply_neg_eq_zero hexp
+          hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx
           hvz (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hclose ht
           (hback rfl)
       refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hvr]; exact hΦeq, ?_, hP''⟩
@@ -191,7 +191,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       obtain ⟨v'', hv''v, hlt, -, hΦeq, hx'', hP''⟩ :=
         hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-          hΦ hE hP hΦk.map_zero hadd hcont hax hexp hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb
+          hΦ hE hP hΦk.map_zero hΦk.map_add hcont hΦk.fst_apply_neg_eq_zero hexp
+          hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb
           hb₁ hcov₀ hclose ht hbtI (hseg hb)
       have hv'' : v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
         mem_closedBall_zero_iff.2 (hv''v.trans hv.le)
@@ -201,12 +202,12 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   · rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         hdet.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-          hΦ hE hP hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hvz hcov hclose
-          ht hta htT htI (hback rfl)
+          hΦ hE hP hΦk.isBoxSemiflow hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hvz
+          hcov hclose ht hta htT htI (hback rfl)
       exact ⟨v'', hv'', hlt, hΦeq, by rwa [zero_mul], hP''⟩
     · exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-        hΦ hE hP hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hb hb₁ hcov hclose
-        ht hta htT htI hbtI (hseg hb)
+        hΦ hE hP hΦk.isBoxSemiflow hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hb hb₁
+        hcov hclose ht hta htT htI hbtI (hseg hb)
 
 end HasChainExitGraphs
 
@@ -216,9 +217,8 @@ step, for all box parameters.** Let `P` be a parametrization of chains through t
 boxes (`BoxChainData.IsParamChart`) along the discs `Γ`, with exit graphs `h` over the member map
 `m` (`BoxChainData.HasChainExitGraphs`), whose first pieces are determined by the last entrance
 point (`BoxChainData.IsDeterminedByLastEntrance`) and do not depend on the exit at a broken last
-box (`BoxChainData.IsIndependentOfExitAtBrokenLast`). Let `Φ k` be a semiflow on box `k` with
-the hypotheses of
-`BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`, let
+box (`BoxChainData.IsIndependentOfExitAtBrokenLast`). Let `Φ k` be a flow on box `k`, forward
+and backward in time (`SymplecticGeometry.IsBoxFlow`), let
 `ρ₀ k`, the discs `γ` and `a` be as in
 `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonpos`, let
 `m` not depend on the last box parameter, let the charts of boxes `k` and `k + 1` read their
@@ -260,17 +260,7 @@ theorem HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
     {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
     (hP : D.IsParamChart Γ k a S G P) (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -333,7 +323,7 @@ theorem HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall_of_nonpos hread hτ hy
     (mem_closedBall_zero_iff.2 hv.le) hvz hε] with t hclose ht hta htT
   exact hE.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt hΦ hP hdet
-    hind hΦk hadd hcont hax hexp hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hy hv hPx hb hb₁
+    hind hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hy hv hPx hb hb₁
     (mem_closedBall_iff_norm.2 hvz.le) hcov (hclose ht htT) ht hta htT
 
 namespace HasChainExitGraphs
