@@ -50,6 +50,9 @@ open CategoryTheory
 
 namespace SymplecticGeometry
 
+open CurveChart.Unfolding (eq_followedMarks followedMarks followedMarks_mem
+  mapPosition_followedMarks_mem)
+
 namespace StableMap
 
 open TauCeti TauCeti.NodalGluing
@@ -78,7 +81,7 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
   have hN : Set.univ.pi (x.markNbhd w' α) ∈ 𝓝 (ζ 0) := by
     rw [hζ0]
     exact set_pi_mem_nhds Set.finite_univ fun k _ ↦
-      (x.isOpen_markNbhd w' α k).mem_nhds (x.point_inr_mem_markNbhd w' α k)
+      ((w' α).isOpen_markNbhd _ _ k).mem_nhds ((w' α).point_inr_mem_markNbhd _ _ k)
   -- Carried to the fibre, the tuple `ζ 0` is the present position of the auxiliary marks.
   have hcen : (x.φ α).mapPosition (ζ 0) =
       (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
@@ -93,7 +96,7 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
   -- The followed marks for `w'` are those for `w`: the only points of the neighbourhoods for `w'`
   -- that `u t` sends into the divisor.
   have hζ' : followedMarks h' = ζ t := funext fun k ↦
-    (eq_followedMarks h' (hN' k trivial) (hζt ▸ followedMarks_mem_transversePoints h k)).symm
+    (eq_followedMarks h' (hN' k trivial) (hζt ▸ followedMarks_mem h k)).symm
   rw [x.movingPullback_of_followsMarks w α e h, x.movingPullback_of_followsMarks w' α e h']
   funext z
   ext v

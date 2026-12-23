@@ -49,6 +49,8 @@ open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
+open CurveChart.Unfolding (eq_followedMarks followedMarks)
+
 namespace Floer
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -94,7 +96,7 @@ theorem exists_continuousAt_followedMarks_eq :
     continuousAt_pi.2 fun k ↦ (hQ k).self_of_nhds.1.continuousAt, ?_⟩
   filter_upwards [eventually_all.2 fun k ↦ (hQ k).mono fun _ h ↦ h.2] with τ hτ
   have hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) :=
-    (x.followsMarks_iff w α _ _).2 fun k ↦ ⟨Q k τ, ⟨(hτ k).1, ((hτ k).2 _ (hτ k).1).2 rfl⟩,
+    ((w α).followsMarks_iff _ _ _).2 fun k ↦ ⟨Q k τ, ⟨(hτ k).1, ((hτ k).2 _ (hτ k).1).2 rfl⟩,
       fun z hz ↦ ((hτ k).2 z hz.1).1 hz.2⟩
   exact ⟨hf, funext fun k ↦ (eq_followedMarks hf (hτ k).1 (((hτ k).2 _ (hτ k).1).2 rfl)).symm⟩
 
