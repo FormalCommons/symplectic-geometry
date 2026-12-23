@@ -33,7 +33,8 @@ applies it to the perturbation of a thickening datum.
   pullback itself, jointly in the marks and the point
   (`CurveChart.eventually_pullback_iso_eq_zero_of_eventually`).
 * Linearity. For a smooth relative form the pullback is smooth in the marks
-  (`CurveChart.contMDiff_pullback_iso`), so the derivative is linear on the smooth relative forms:
+  (`CurveChart.contMDiff_pullback_iso`), so it has the derivative `pullbackIsoDeriv`
+  (`CurveChart.hasMFDerivAt_pullback_iso`), which is linear on the smooth relative forms:
   `CurveChart.pullbackIsoDerivₗ`, with `CurveChart.pullbackIsoDeriv_add`, `_smul` and `_sum` for
   smooth forms, and `CurveChart.pullbackIsoDeriv_zero`.
 * Smoothness, for a smooth relative form. Read on the source in the trivialization at a fixed
@@ -180,6 +181,19 @@ theorem eventually_pullbackIsoDeriv_eq_zero {S : Set c.X}
 
 /-! ### Linearity on the smooth relative forms -/
 
+/-- **The derivative in the marks is a derivative.** For a smooth relative form `η`, the map that
+sends a position `y ∈ w.U` of the marks to the pullback of `η` at `z` along `w.iso y`, for the
+constant map with value `q`, has the derivative `c.pullbackIsoDeriv η w z q` at the present
+position of the marks. The map is smooth (`CurveChart.contMDiff_pullback_iso`). -/
+theorem hasMFDerivAt_pullback_iso (hη : η ∈ c.family.smoothRelativeForms I M)
+    (z : Σ i, (c.fibre b).X i) (q : M) :
+    HasMFDerivAt (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      𝓘(ℝ, ℂ →L[ℝ] F)
+      (fun y : w.U ↦ LinearMap.toContinuousLinearMap
+        (c.pullback η (w.iso y) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q))
+      ⟨_, w.center_mem⟩ (c.pullbackIsoDeriv η w z q) :=
+  ((c.contMDiff_pullback_iso hη w z q).mdifferentiableAt (by simp)).hasMFDerivAt
+
 variable (c I w) in
 /-- The derivative in the marks of the pullback along an unfolding, at `z` and for the constant
 map with value `q`, as a real linear map on the smooth relative forms:
@@ -188,16 +202,14 @@ def pullbackIsoDerivₗ (z : Σ i, (c.fibre b).X i) (q : M) :
     c.family.smoothRelativeForms I M →ₗ[ℝ] (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F where
   toFun η := c.pullbackIsoDeriv η.val w z q
   map_add' η η' := by
-    refine ((((c.contMDiff_pullback_iso η.property w z q).mdifferentiableAt
-      (by simp)).hasMFDerivAt.add
-      ((c.contMDiff_pullback_iso η'.property w z q).mdifferentiableAt (by simp)).hasMFDerivAt)
+    refine ((hasMFDerivAt_pullback_iso η.property z q).add
+      (hasMFDerivAt_pullback_iso η'.property z q)
         |>.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)).mfderiv
     ext v
     rw [Submodule.coe_add]
     exact LinearMap.congr_fun (c.pullback_add _ _ (w.iso y) (fun _ ↦ q) z) v
   map_smul' t η := by
-    refine ((((c.contMDiff_pullback_iso η.property w z q).mdifferentiableAt
-      (by simp)).hasMFDerivAt.const_smul t).congr_of_eventuallyEq
+    refine (((hasMFDerivAt_pullback_iso η.property z q).const_smul t).congr_of_eventuallyEq
         (.of_forall fun y ↦ ?_)).mfderiv
     ext v
     rw [Submodule.coe_smul]
@@ -511,8 +523,8 @@ theorem pullbackIsoDeriv_smul_unfolding_apply (hη : η ∈ c.family.smoothRelat
     Subtype.ext (AuxiliaryIso.mapPosition_point_comp_inr (Groupoid.inv ε))
   have hG : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F) G
       (m y₀) (c.pullbackIsoDeriv η w z q) := by
-    rw [hc, pullbackIsoDeriv_def]
-    exact ((c.contMDiff_pullback_iso hη w z q).mdifferentiable (by simp) _).hasMFDerivAt
+    rw [hc]
+    exact hasMFDerivAt_pullback_iso hη z q
   have hmd : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
       (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) m y₀
       (mfderiv (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))

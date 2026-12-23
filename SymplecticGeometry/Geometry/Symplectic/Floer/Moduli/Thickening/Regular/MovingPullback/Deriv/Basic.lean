@@ -48,17 +48,19 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
 For a fixed vector, near `τ = 0` the pair of `v.u τ` and of the simplex coordinate of
 `v.flowLine τ` follows the marks (`Variation.eventually_followsMarks`), and the moving term is
 `G (y τ) (γ τ)` (`ThickenedTrajectory.movingPullback_eq_comp_of_followsMarks`), where `y τ` is the
-image in the fibre of the followed marks and `G p q` the pullback along the arrow of the
-unfolding at `p`, for the constant map with value `q`, after the differential of `x.φ α`. The
-frozen term is `G` at the centre (`ThickenedTrajectory.pullback_eq_comp_iso_center`). The map `G`
-is smooth jointly, read in the trivialization
-(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and `y` has velocity the
-derivative of `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))` at `0`
+image in the fibre of the followed marks, as a path in the open set of the unfolding
+(`CurveChart.Unfolding.exists_eventuallyEq_of_hasMFDerivAt`), and `G p q` the pullback along
+the arrow of the unfolding at `p`, for the constant map with value `q`, after the differential
+of `x.φ α`. The frozen term is `G` at the centre
+(`ThickenedTrajectory.pullback_eq_comp_iso_center`). The map `G` is smooth jointly, read in the
+trivialization (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and `y` has
+velocity the derivative of `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`
+at `0`
 (`Variation.exists_hasMFDerivAt_mapPosition_followedMarks`, `Variation.hasMFDerivAt_markDirection`).
 So the moving and the frozen terms differ, to first order, by the partial derivative of `G` in
 the position (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`), which is
-`CurveChart.pullbackIsoDeriv` on that velocity. The mark term is the derivative
-`CurveChart.pullbackIsoDeriv` at `γ τ`, which is continuous in `γ τ`
+`CurveChart.pullbackIsoDeriv` on that velocity (`CurveChart.hasMFDerivAt_pullback_iso`). The
+mark term is the derivative `CurveChart.pullbackIsoDeriv` at `γ τ`, which is continuous in `γ τ`
 (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`), applied to a direction
 that vanishes at `0`; so its derivative at `0` is the same
 (`HasFDerivWithinAt.clm_apply_of_eq_zero`). Along `v.e τ α`, the three terms are linear in the
@@ -183,40 +185,6 @@ theorem hasDerivAt_markTerm (f : α.val.2.E) {γ : ℝ → M} (hγ : MDifferenti
   ext u
   exact Manifold.continuousLinearMapAt_trivializationAt_self (γ 0) _
 
-/-- The followed marks of a variation, carried to the fibre, as a path in the open set of the
-unfolding that starts at its centre, differentiable at `0` with the velocity of the motion of the
-marks. -/
-private theorem exists_followedMarks_mem_unfolding :
-    ∃ y : ℝ → (w α).U, y 0 = ⟨_, (w α).center_mem⟩ ∧
-      MDifferentiableAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) y 0 ∧
-      mfderiv 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) y 0 1 =
-        mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
-          (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1 ∧
-      ∀ᶠ τ in 𝓝 0, ∀ hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)),
-        y τ = ⟨_, mapPosition_followedMarks_mem hf⟩ := by
-  classical
-  obtain ⟨ζ, hζ0, hζf, hζs, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
-  set Y : ℝ → Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i :=
-    fun τ ↦ (x.φ α).mapPosition (ζ τ)
-  have hY0 : Y 0 = (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
-    simp only [Y, hζ0]
-    exact AuxiliaryIso.mapPosition_point_comp_inr _
-  have hYU : ∀ᶠ τ in 𝓝 0, Y τ ∈ (w α).U :=
-    hζs.self_of_nhds.continuousAt.preimage_mem_nhds
-      ((w α).U.isOpen.mem_nhds (hY0 ▸ (w α).center_mem))
-  let y : ℝ → (w α).U := fun τ ↦ if h : Y τ ∈ (w α).U then ⟨_, h⟩ else ⟨_, (w α).center_mem⟩
-  have hyY : (Subtype.val ∘ y) =ᶠ[𝓝 0] Y := by
-    filter_upwards [hYU] with τ hτ
-    simp only [Function.comp_apply, y, hτ, dite_true]
-  have hYd := hζd.congr_of_eventuallyEq hyY
-  refine ⟨y, Subtype.ext (by simp only [y, hYU.self_of_nhds, dite_true]; exact hY0),
-    TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff.1 hYd.mdifferentiableAt, ?_, ?_⟩
-  · rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, hYd.mfderiv]
-    -- The tangent spaces at `(Subtype.val ∘ y) 0` and at `Y 0` are the same space.
-    rfl
-  · filter_upwards [hζf, hyY] with τ hft hyt hf
-    exact Subtype.ext (hyt.trans (congrArg (x.φ α).mapPosition (hft hf).symm))
-
 /-- **The moving term and the regular term have the same derivative, for a fixed vector.** Let
 `γ` be a path in `M` differentiable at `0`, and `f` a vector of the obstruction space of `α`. At a
 point `z` of the normalization of the segment of `α`, read through the trivialization of the
@@ -245,7 +213,17 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
     α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation f).property
   set dφ := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z
   -- The image in the fibre of the followed marks, as a point of the open set of the unfolding.
-  obtain ⟨y, hy0, hy, hyv, hyf⟩ := exists_followedMarks_mem_unfolding v w α
+  obtain ⟨ζ, hζ0, hζf, -, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
+  have hY0 : (x.φ α).mapPosition (ζ 0) =
+      (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
+    rw [hζ0]
+    exact AuxiliaryIso.mapPosition_point_comp_inr _
+  obtain ⟨y, hy0, hyY, hy⟩ := (w α).exists_eventuallyEq_of_hasMFDerivAt
+    (Y := fun τ ↦ (x.φ α).mapPosition (ζ τ)) (t₀ := 0) hY0 hζd
+  have hyf : ∀ᶠ τ in 𝓝 0, ∀ hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)),
+      y τ = ⟨_, mapPosition_followedMarks_mem hf⟩ := by
+    filter_upwards [hζf, hyY] with τ hft hyt hf
+    exact Subtype.ext (hyt.trans (congrArg (x.φ α).mapPosition (hft hf).symm))
   -- The pullback through the unfolding at a position `p` and a target point `q`, read in the
   -- trivialization at `γ 0`.
   let G : (w α).U → ∀ q : M, ℂ →L[ℝ] TangentSpace I q := fun p q ↦
@@ -255,19 +233,9 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
   let Φ : (w α).U × M → ℂ →L[ℝ] E := fun p ↦ T p.2 ∘L G p.1 p.2
   have hΦ : MDifferentiableAt ((ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)).prod I)
       𝓘(ℝ, ℂ →L[ℝ] E) Φ (y 0, γ 0) := by
-    by_cases hz : x.φ α z ∈ flagPointSet (α.val.2.chart.fibre (x.b α)).data
-    · refine (mdifferentiableAt_const (c := (0 : ℂ →L[ℝ] E))).congr_of_eventuallyEq
-        (.of_forall fun p ↦ ?_)
-      have h := α.val.2.chart.pullback_eq_zero_of_mem η ((w α).iso p.1) (fun _ ↦ p.2)
-        (z := x.φ α z) ((AuxiliaryIso.apply_mem_flagPointSet_iff _ _).mpr hz)
-      have hG0 : G p.1 p.2 = 0 := by
-        refine ContinuousLinearMap.ext fun u ↦ ?_
-        simp only [G, LinearMap.coe_toContinuousLinearMap', h]
-        -- The zero map into `T_q M` is the zero map into `E`.
-        rfl
-      simp only [Φ, hG0, ContinuousLinearMap.comp_zero]
-    have h := ((α.val.2.chart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso hη (w α) hz
-      (γ 0)).clm_comp (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ) (c := dφ))).congr fun p _ ↦ by
+    have h := ((α.val.2.chart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso hη (w α)
+      (z := x.φ α z) (γ 0)).clm_comp
+        (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ) (c := dφ))).congr fun p _ ↦ by
         ext u
         -- Both sides are the trivialization of the pullback of `dφ u`.
         rfl
@@ -287,8 +255,8 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
     -- The two sides are the body of `Φ` at the centre.
     rfl
   -- The moving and the frozen terms, through `Φ`.
-  have h1 := hasMFDerivAt_iff_hasFDerivAt.1 (hΦ.hasMFDerivAt_comp_prodMk hy.hasMFDerivAt
-    hγ.hasMFDerivAt)
+  have h1 := hasMFDerivAt_iff_hasFDerivAt.1
+    (hΦ.hasMFDerivAt_comp_prodMk hy.mdifferentiableAt.hasMFDerivAt hγ.hasMFDerivAt)
   have h2 := hasMFDerivAt_iff_hasFDerivAt.1 (hΦ.hasMFDerivAt_comp_prodMk (f := fun _ ↦ y 0)
     (hasMFDerivAt_const (y 0) 0) hγ.hasMFDerivAt)
   -- The partial derivative of `Φ` in the position at the centre is the derivative in the marks,
@@ -300,8 +268,6 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
         𝓘(ℝ, ℂ →L[ℝ] E) (fun p ↦ Φ (p, γ 0)) c' u =
           Λ (α.val.2.chart.pullbackIsoDeriv η (w α) (x.φ α z) (γ 0) u) := by
     rintro _ rfl u
-    have hP := ((α.val.2.chart.contMDiff_pullback_iso hη (w α) (x.φ α z) (γ 0)).mdifferentiableAt
-      (x := ⟨_, (w α).center_mem⟩) (by simp)).hasMFDerivAt
     have hΦΛ : (fun p ↦ Φ (p, γ 0)) = fun p : (w α).U ↦ Λ (LinearMap.toContinuousLinearMap
         (α.val.2.chart.pullback η ((w α).iso p) (fun _ ↦ γ 0) (x.φ α z) :
           ℂ →ₗ[ℝ] TangentSpace I (γ 0))) := by
@@ -309,8 +275,8 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
       ext u
       exact Manifold.continuousLinearMapAt_trivializationAt_self (γ 0) _
     rw [hΦΛ]
-    exact (congrArg (fun L ↦ L u) (Λ.hasMFDerivAt.comp _ hP).mfderiv).trans
-      (congrArg Λ (congrArg (fun L ↦ L u) (CurveChart.pullbackIsoDeriv_def ..).symm))
+    exact congrArg (fun L ↦ L u) (Λ.hasMFDerivAt.comp _
+      (CurveChart.hasMFDerivAt_pullback_iso (w := w α) hη (x.φ α z) (γ 0))).mfderiv
   have ha : mfderiv (M' := ℂ →L[ℝ] E) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ))
       𝓘(ℝ, ℂ →L[ℝ] E) (fun p ↦ Φ (p, γ 0)) (y 0)
         (mfderiv 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) y 0 1) =
@@ -318,7 +284,8 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
           (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1)) :=
     (key _ hy0 _).trans
-      (congrArg (fun u ↦ Λ (α.val.2.chart.pullbackIsoDeriv η (w α) (x.φ α z) (γ 0) u)) hyv)
+      (congrArg (fun u ↦ Λ (α.val.2.chart.pullbackIsoDeriv η (w α) (x.φ α z) (γ 0) u))
+        (congrArg (fun L ↦ L 1) hy.mfderiv))
   -- The three derivatives, as vectors of `ℂ →L[ℝ] E`; the derivatives of `h1` and `h2` are
   -- typed by tangent spaces, whose instances differ from those of `ℂ →L[ℝ] E`.
   have h1' : HasFDerivAt (𝕜 := ℝ) (F := ℂ →L[ℝ] E) (fun τ ↦ Φ (y τ, γ τ)) _ 0 := h1

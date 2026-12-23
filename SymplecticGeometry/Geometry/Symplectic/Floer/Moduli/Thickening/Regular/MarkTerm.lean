@@ -588,6 +588,16 @@ theorem markTerm_self (e : α.val.2.E)
     (y : M) : x.markTerm w α e x.u (x.domain.simplexCoord x.flowLine) z y = 0 :=
   x.markTerm_eq_zero w α e (fun _ ↦ rfl) (fun _ ↦ rfl) z y
 
+/-- The mark term of the zero vector is zero, since its perturbation is the zero form
+(`CurveChart.pullbackIsoDeriv_zero`). -/
+@[simp]
+theorem markTerm_zero (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : x.markTerm w α 0 u s z y = 0 := by
+  simp only [markTerm_def, map_zero, ZeroMemClass.coe_zero, CurveChart.pullbackIsoDeriv_zero]
+  -- `rw` cannot use `zero_comp` here: the differential of `x.φ α` is typed by tangent spaces.
+  exact ContinuousLinearMap.zero_comp _
+
 /-- The mark term is additive in the vector of the obstruction space, since the perturbations
 are smooth relative forms, on which the derivative in the marks is additive
 (`CurveChart.pullbackIsoDeriv_add`). -/
