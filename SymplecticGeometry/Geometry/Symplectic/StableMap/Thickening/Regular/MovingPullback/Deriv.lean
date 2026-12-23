@@ -36,12 +36,13 @@ For a fixed vector `f`, near `t = 0` the map `u t` follows the marks
 pullback along the arrow of the unfolding at `y`, for the constant map with value `q`, after the
 differential of `x.φ α` (`ThickenedMap.movingPullback_eq_comp_of_followsMarks`). The frozen term
 is `G` at the centre of the unfolding (`ThickenedMap.pullback_eq_comp_iso_center`). The position
-`y t` moves smoothly with derivative `D` at `0`
-(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), and `G` is smooth jointly
+`y t` has derivative `D` at `0`
+(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), as a path in the open set of the
+unfolding (`CurveChart.Unfolding.exists_eventuallyEq_of_hasMFDerivAt`), and `G` is smooth jointly
 (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
 the two partial derivatives
 (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`); the one in `y` is
-`CurveChart.pullbackIsoDeriv` by its definition, and both chart readings are
+`CurveChart.pullbackIsoDeriv` (`CurveChart.hasMFDerivAt_pullback_iso`), and both chart readings are
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
 For a family `e t`, both terms are linear in the vector and agree at `t = 0`
 (`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
@@ -109,33 +110,16 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
           (x.φ α).perm.symm) 0 1) f := by
   classical
-  obtain ⟨ζ, hζ0, hζf, hζs, hζd⟩ :=
+  obtain ⟨ζ, hζ0, hζf, -, hζd⟩ :=
     exists_hasMFDerivAt_mapPosition_followedMarks (x := x) (w := w) (α := α) hu h0
-  -- The image in the fibre of the followed marks, as a point of the open set of the unfolding.
-  set Y : ℝ → Fin α.val.r → Σ i, (α.val.chart.fibre (x.b α)).X i :=
-    fun t ↦ (x.φ α).mapPosition (ζ t)
-  have hY0 : Y 0 = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
-    simp only [Y, hζ0]
+  have hY0 : (x.φ α).mapPosition (ζ 0) = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
+    rw [hζ0]
     exact AuxiliaryIso.mapPosition_point_comp_inr _
-  have hYU : ∀ᶠ t in 𝓝 0, Y t ∈ (w α).U :=
-    hζs.self_of_nhds.continuousAt.preimage_mem_nhds
-      ((w α).U.isOpen.mem_nhds (hY0 ▸ (w α).center_mem))
-  let y : ℝ → (w α).U := fun t ↦ if h : Y t ∈ (w α).U then ⟨_, h⟩ else ⟨_, (w α).center_mem⟩
-  have hyY : (Subtype.val ∘ y) =ᶠ[𝓝 0] Y := by
-    filter_upwards [hYU] with t ht
-    simp only [Function.comp_apply, y, ht, dite_true]
-  have hy0 : y 0 = ⟨_, (w α).center_mem⟩ :=
-    Subtype.ext (by simp only [y, hYU.self_of_nhds, dite_true]; exact hY0)
-  have hYd := hζd.congr_of_eventuallyEq hyY
-  have hy : MDifferentiableAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ)) y 0 :=
-    TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff.1 hYd.mdifferentiableAt
-  have hyv : mfderiv 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ)) y 0 1 =
-      mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
-        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
-          (x.φ α).perm.symm) 0 1 := by
-    rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, hYd.mfderiv]
-    -- The tangent spaces at `(Subtype.val ∘ y) 0` and at `Y 0` are the same space.
-    rfl
+  -- The image in the fibre of the followed marks, as a path in the open set of the unfolding.
+  obtain ⟨y, hy0, hyY, hyd⟩ := (w α).exists_eventuallyEq_of_hasMFDerivAt
+    (Y := fun t ↦ (x.φ α).mapPosition (ζ t)) (t₀ := 0) hY0 hζd
+  have hy := hyd.mdifferentiableAt
+  have hyv := congrArg (fun L ↦ L 1) hyd.mfderiv
   -- The moving term through the unfolding at a position `p` and a target point `q`.
   let G : (w α).U → ∀ q : M, ℂ →L[ℝ] TangentSpace I q := fun p q ↦
     LinearMap.toContinuousLinearMap (complexAntilinearPart
@@ -150,24 +134,6 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       (fun p : (w α).U × M ↦
         (trivializationAt F (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ p.2 ∘L G p.1 p.2)
       (y 0, u 0 z) := by
-    by_cases hz : x.φ α z ∈ flagPointSet (α.val.chart.fibre (x.b α)).data
-    · refine (mdifferentiableAt_const (c := (0 : ℂ →L[ℝ] F))).congr_of_eventuallyEq
-        (.of_forall fun p ↦ ?_)
-      have h := α.val.chart.pullback_eq_zero_of_mem (α.val.perturbation f).val ((w α).iso p.1)
-        (fun _ ↦ p.2) (z := x.φ α z)
-        ((AuxiliaryIso.apply_mem_flagPointSet_iff _ _).mpr hz)
-      have h' : (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p.1) (fun _ ↦ p.2)
-          (x.φ α z) ∘ₗ
-          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
-            TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) :
-          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I p.2) = 0 :=
-        LinearMap.ext fun v ↦ LinearMap.congr_fun h _
-      have hG0 : G p.1 p.2 = 0 := by
-        refine ContinuousLinearMap.ext fun v ↦ ?_
-        simp only [G, h', map_zero]
-        -- The zero map into `T_q M` is the zero map into `F`.
-        rfl
-      simp only [hG0, ContinuousLinearMap.comp_zero]
     have h := (Jfam x.p).contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
         z.2).toLinearMap contMDiffOn_snd (trivializationAt F (TangentSpace I) (u 0 z))
@@ -243,13 +209,10 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         𝓘(ℝ, ℂ →L[ℝ] F) (fun p ↦ G p (u 0 z)) c' v =
       Λ (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v) := by
     rintro _ rfl v
-    have hP := ((α.val.chart.contMDiff_pullback_iso
-      (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation f).property)
-      (w α) (x.φ α z) (u 0 z)).mdifferentiableAt
-      (x := ⟨_, (w α).center_mem⟩) (by simp)).hasMFDerivAt
     rw [hGΛ]
-    exact (congrArg (fun L ↦ L v) (Λ.hasMFDerivAt.comp _ hP).mfderiv).trans
-      (congrArg Λ (congrArg (fun L ↦ L v) (CurveChart.pullbackIsoDeriv_def ..).symm))
+    exact congrArg (fun L ↦ L v) (Λ.hasMFDerivAt.comp _ (CurveChart.hasMFDerivAt_pullback_iso
+      (w := w α) (α.val.chart.perturbationForms_le_smoothRelativeForms
+        (α.val.perturbation f).property) (x.φ α z) (u 0 z))).mfderiv
   refine congrArg _ ((key _ hy0 _).trans ((congrArg
     (fun v ↦ Λ (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v))
       hyv).trans ?_))
