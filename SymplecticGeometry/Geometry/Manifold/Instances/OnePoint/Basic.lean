@@ -30,6 +30,7 @@ inclusion `ℂ → OnePoint ℂ`, and by the inverted coordinate. This file reco
 reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compares the Riemann sphere with
 `ℂP¹` and with the round sphere of `ℝ³`:
 
+* `OnePoint.affineChart_ne_zero`: the affine chart does not vanish at the finite nonzero points;
 * `OnePoint.mvfderiv_coe_apply`: the derivative at a finite point of a map from the sphere to a
   normed space is the derivative of its restriction to `ℂ`, since the derivative of the inclusion
   is the identity (Tau Ceti's `OnePoint.hasMFDerivAt_coe`);
@@ -90,6 +91,12 @@ local notation "o₃" =>
 attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
 
 namespace OnePoint
+
+/-- The affine chart does not vanish at the finite nonzero points; this is the counterpart of
+Tau Ceti's `OnePoint.invChart_ne_zero` for the affine chart. -/
+theorem affineChart_ne_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜] {x : OnePoint 𝕜}
+    (hx : x ≠ (∞ : OnePoint 𝕜)) (hx0 : x ≠ ((0 : 𝕜) : OnePoint 𝕜)) : affineChart x ≠ 0 :=
+  fun h ↦ hx0 (by rw [← coe_affineChart_of_ne_infty hx, h])
 
 /-- At a finite point `z`, the derivative of a map `F` from the Riemann sphere to a real normed
 space is the derivative of `F` restricted to `ℂ`. -/
