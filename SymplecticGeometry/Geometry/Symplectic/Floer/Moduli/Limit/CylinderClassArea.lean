@@ -58,15 +58,16 @@ namespace SymplecticGeometry.CylinderClass
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M] [SigmaCompactSpace M] [T2Space M]
-  [BoundarylessManifold I M] {w w' : ℝ × ℝ → M}
+  {w w' : ℝ × ℝ → M}
 
 omit [SigmaCompactSpace M] in
 /-- **The area of the class of an asymptotic cylinder depends only on the cylinder.** If two
 cylinders `w` and `w'` have the same values, the classes `ofAsymptotic` of `w` from `x` to `y` and
 of `w'` from `x'` to `y'` have the same area for every closed two-form `σ`: the loops at the ends
 are the limits of the cylinder, so `x' = x` and `y' = y`. -/
-theorem area_ofAsymptotic_congr (σ : closedForms I M 2) (h : ∀ q, w' q = w q)
-    {x y x' y' : C(AddCircle (1 : ℝ), M)} {hw : Continuous w} {hloop : ∀ s, w (s, 0) = w (s, 1)}
+theorem area_ofAsymptotic_congr [BoundarylessManifold I M] (σ : closedForms I M 2)
+    (h : ∀ q, w' q = w q) {x y x' y' : C(AddCircle (1 : ℝ), M)} {hw : Continuous w}
+    {hloop : ∀ s, w (s, 0) = w (s, 1)}
     {h₀ : ∀ t : unitInterval, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))}
     {h₁ : ∀ t : unitInterval, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))} {hw' : Continuous w'}
     {hloop' : ∀ s, w' (s, 0) = w' (s, 1)}
@@ -74,16 +75,8 @@ theorem area_ofAsymptotic_congr (σ : closedForms I M 2) (h : ∀ q, w' q = w q)
     {h₁' : ∀ t : unitInterval, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y'.toLoop t))} :
     area σ (ofAsymptotic hw' hloop' h₀' h₁') = area σ (ofAsymptotic hw hloop h₀ h₁) := by
   obtain rfl : w' = w := funext h
-  -- Two loops that are limits of the same cylinder agree.
-  have hlim {l : Filter ℝ} [l.NeBot] {z z' : C(AddCircle (1 : ℝ), M)}
-      (hz : ∀ t : unitInterval, Tendsto w' (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (z.toLoop t)))
-      (hz' : ∀ t : unitInterval, Tendsto w' (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (z'.toLoop t))) : z' = z := by
-    ext θ
-    obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
-    have := tendsto_nhds_unique (hz' t) (hz t)
-    simpa [AddCircle.ofUnitInterval_apply] using this
-  obtain rfl := hlim h₀ h₀'
-  obtain rfl := hlim h₁ h₁'
+  obtain rfl := eq_of_tendsto_toLoop h₀ h₀'
+  obtain rfl := eq_of_tendsto_toLoop h₁ h₁'
   rfl
 
 variable {hw : Continuous w} {hloop : ∀ s, w (s, 0) = w (s, 1)}
@@ -92,8 +85,9 @@ variable {hw : Continuous w} {hloop : ∀ s, w (s, 0) = w (s, 1)}
 period one in `t`, and `a < b`. For a closed two-form `σ`, the area of the class `ofAsymptotic` of
 the cylinder `(s, t) ↦ w (max (min s b) a, t)`, from the loop of `w` at the height `a` to its loop
 at the height `b`, is the rectangle integral `∫_{[a, b] × [0, 1]} w^* σ`. -/
-theorem area_ofAsymptotic_clamp (σ : closedForms I M 2) (hws : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ w)
-    (hper : ∀ s t, w (s, t + 1) = w (s, t)) {a b : ℝ} (hab : a < b) {x y : C(AddCircle (1 : ℝ), M)}
+theorem area_ofAsymptotic_clamp [BoundarylessManifold I M] (σ : closedForms I M 2)
+    (hws : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ w) (hper : ∀ s t, w (s, t + 1) = w (s, t)) {a b : ℝ}
+    (hab : a < b) {x y : C(AddCircle (1 : ℝ), M)}
     {hv : Continuous fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)}
     {hloop' : ∀ s, w (max (min s b) a, 0) = w (max (min s b) a, 1)}
     {h₀ : ∀ t : unitInterval, Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2))
@@ -101,17 +95,14 @@ theorem area_ofAsymptotic_clamp (σ : closedForms I M 2) (hws : ContMDiff 𝓘(�
     {h₁ : ∀ t : unitInterval, Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2))
       (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))} :
     area σ (ofAsymptotic hv hloop' h₀ h₁) = rectangleIntegral σ.val.val w (a, 0) (b, 1) := by
-  have hloop : ∀ s, w (s, 0) = w (s, 1) := fun s ↦ by simpa using (hper s 0).symm
+  have hloop : ∀ s, w (s, 0) = w (s, 1) := apply_mk_zero_eq_apply_mk_one fun z ↦ hper z.1 z.2
   have hloopAt := cylinderLoopAt_apply_coe_of_periodic hws.continuous hloop hper
   -- `w` read on `[a, b]` through the affine map from `[0, 1]` is a smooth cylinder.
   set u : ℝ × ℝ → M := w ∘ Prod.map (fun s ↦ a + (b - a) * s) id with hu_def
   have hu : IsSmoothCylinder I (fun t : ℝ ↦ cylinderLoopAt hws.continuous hloop a t)
       (fun t : ℝ ↦ cylinderLoopAt hws.continuous hloop b t) u := by
-    refine IsSmoothCylinder.mk (hws.comp (contMDiff_prodMap_affine a b)) (fun t ↦ ?_)
-      (fun t _ ↦ ?_) (fun s _ ↦ ?_)
-    · simp [u, hloopAt]
-    · simp [u, hloopAt]
-    · simpa [u] using hper _ 0
+    simpa only [hloopAt, isSmoothSeamedCylinder_id_iff] using
+      isSmoothSeamedCylinder_comp_prodMap_affine hws (f := id) (fun s ↦ (hloop s).symm) a b
   -- Read the class between the loops of `w` at the heights `a` and `b`.
   rw [area_ofAsymptotic_congr σ (fun _ ↦ rfl) (hw := hv) (hloop := hloop')
       (h₀ := tendsto_toLoop_cylinderLoopAt hws.continuous hloop (g := fun s ↦ max (min s b) a)

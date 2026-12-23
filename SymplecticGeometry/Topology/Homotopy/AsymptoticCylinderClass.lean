@@ -76,6 +76,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`),
   and near an end where it is constant
   in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`).
+  In a Hausdorff space these limit loops are unique
+  (`SymplecticGeometry.eq_of_tendsto_toLoop`).
 
 ## Main definitions
 
@@ -240,6 +242,17 @@ theorem tendsto_toLoop_cylinderLoopAt (hw : Continuous w) (hloop : ∀ s, w (s, 
   refine ((hw.tendsto (c, t)).comp (tendsto_const_nhds.prodMk_nhds tendsto_snd)).congr' ?_
   filter_upwards [tendsto_fst.eventually hg] with q hq
   simp [hq]
+
+/-- **A cylinder has at most one limit loop along a filter.** If the loops `z` and `z'` are both
+limits of the cylinder `w` along `l` in `s`, in the sense that `w` tends to `z.toLoop t` and to
+`z'.toLoop t` as `s` tends along `l` and the angle to `t`, for every `t ∈ [0, 1]`, then
+`z' = z`. -/
+theorem eq_of_tendsto_toLoop [T2Space X] {l : Filter ℝ} [l.NeBot]
+    {z z' : C(AddCircle (1 : ℝ), X)} (hz : ∀ t : I, Tendsto w (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (z.toLoop t)))
+    (hz' : ∀ t : I, Tendsto w (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (z'.toLoop t))) : z' = z := by
+  ext θ
+  obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
+  simpa [AddCircle.ofUnitInterval_apply] using tendsto_nhds_unique (hz' t) (hz t)
 
 /-- **The part of a cylinder between two heights, as a homotopy.** For heights `a` and `b`, the
 homotopy from the loop of `w` at the height `a` to its loop at the height `b` whose map at the time
