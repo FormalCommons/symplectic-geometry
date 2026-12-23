@@ -821,13 +821,14 @@ omit h in
 /-- **The slice isomorphisms of one function on two slices with equal preimages.** Let
 `f : T' → T` be a local homeomorphism, and let `ν` be a normal coordinate of two slices `C₁` and
 `C₂` of `T`, for models `I₁` on `E₁` and `I₂` on `E₂` of the slices with `dim E₁ = dim E₂`. Let
-`W = f⁻¹(C₂)` be equal to `f⁻¹(C₁)`, and let `ν ∘ f` be a normal coordinate of `W` for `I₁` and
-for `I₂` (one of `f⁻¹(C₁)` for `I₁` gives the first by rewriting along that equality). They
-chart `W` in two ways with the same manifold interior, so they give the same orientation sheaf of
-`W` (`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). Write `i₁, i₂` for
-the inclusions of `C₁, C₂` and `i_W : W → T'` for that of `W`, let `g₁ : W → C₁` be a local
-homeomorphism with `i₁ ∘ g₁ = f ∘ i_W`, and let `g₂ : W → C₂` be the restriction of `f`. Two
-morphisms `g₁^* Hom(Λ, i₁^* (orientationSheaf k T I)) ⟶ orientationSheaf k W I₂` agree:
+`W ⊆ T'` be equal to `f⁻¹(C₁)` and to `f⁻¹(C₂)`, and let `ν ∘ f` be a normal coordinate of `W` for
+`I₁` and for `I₂`. They chart `W` in two ways with the same manifold interior, so they give the
+same orientation sheaf of `W`
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`).
+Write `i₁, i₂` for the inclusions of `C₁, C₂` and `i_W : W → T'` for that of `W`, and let
+`g₁ : W → C₁` and `g₂ : W → C₂` be local homeomorphisms with `i₁ ∘ g₁ = f ∘ i_W` and
+`i₂ ∘ g₂ = f ∘ i_W` (so `g₂` is the restriction of `f`). Two morphisms
+`g₁^* Hom(Λ, i₁^* (orientationSheaf k T I)) ⟶ orientationSheaf k W I₂` agree:
 
 * `g₁^*` of `sliceOrientationSheafIso` of `ν` on `C₁`, then the comparison
   `orientationSheafPullbackIsoOfIsLocalHomeomorph` along `g₁`, then the equality of the two
@@ -835,18 +836,22 @@ morphisms `g₁^* Hom(Λ, i₁^* (orientationSheaf k T I)) ⟶ orientationSheaf 
 * the twist moved past `g₁^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), then the twist of the
   identifications `g₁^* i₁^* ≅ (f ∘ i_W)^* ≅ g₂^* i₂^*` (`TopCat.Sheaf.pullbackCompIsoOfEq`), the
   twist moved back before `g₂^*`, then `g₂^*` of `sliceOrientationSheafIso` of `ν` on `C₂` and
-  the comparison along `g₂`. -/
+  the comparison along `g₂`.
+
+The set `W` and the maps `g₁`, `g₂` are free, so that the statement applies to a trace and maps to
+the two slices that are named on their own. -/
 theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preimage
     {E₁ : Type w} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
     {H₁ : Type*} [TopologicalSpace H₁] {I₁ : ModelWithCorners ℝ E₁ H₁}
     {E₂ : Type w} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
     {H₂ : Type*} [TopologicalSpace H₂] {I₂ : ModelWithCorners ℝ E₂ H₂}
     {C₁ C₂ : Set T} (h₁ : IsNormalCoordinate I I₁ ν C₁) (h₂ : IsNormalCoordinate I I₂ ν C₂)
-    (hE : finrank ℝ E₁ = finrank ℝ E₂) {f : C(T', T)} (hf : IsLocalHomeomorph f)
-    (hC : f ⁻¹' C₂ = f ⁻¹' C₁) (h₁' : IsNormalCoordinate I₀ I₁ (ν ∘ f) (f ⁻¹' C₂))
-    (h₂' : IsNormalCoordinate I₀ I₂ (ν ∘ f) (f ⁻¹' C₂)) {g₁ : C(f ⁻¹' C₂, C₁)}
-    (hg₁ : IsLocalHomeomorph g₁)
-    (hg₁f : (ContinuousMap.subtypeVal C₁).comp g₁ = f.comp (ContinuousMap.subtypeVal _)) :
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) {f : C(T', T)} (hf : IsLocalHomeomorph f) {W : Set T'}
+    (hW₁ : W = f ⁻¹' C₁) (hW₂ : W = f ⁻¹' C₂) (h₁' : IsNormalCoordinate I₀ I₁ (ν ∘ f) W)
+    (h₂' : IsNormalCoordinate I₀ I₂ (ν ∘ f) W) {g₁ : C(W, C₁)} (hg₁ : IsLocalHomeomorph g₁)
+    (hg₁f : (ContinuousMap.subtypeVal C₁).comp g₁ = f.comp (ContinuousMap.subtypeVal W))
+    {g₂ : C(W, C₂)} (hg₂ : IsLocalHomeomorph g₂)
+    (hg₂f : (ContinuousMap.subtypeVal C₂).comp g₂ = f.comp (ContinuousMap.subtypeVal W)) :
     letI := h₁.chartedSpace
     letI := h₂.chartedSpace
     letI := h₁'.chartedSpace
@@ -864,28 +869,32 @@ theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preima
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C₁))
-            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C₂)) ≫ TopCat.ofHom f)
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
             (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, hg₁f])).hom.app
             (orientationSheaf k T I) ≫
-          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-            (f := TopCat.ofHom (f.restrictPreimage C₂))
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₂)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C₂))
-            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C₂)) ≫ TopCat.ofHom f)
-            rfl).inv.app (orientationSheaf k T I)) ≫
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
+            (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, hg₂f])).inv.app
+            (orientationSheaf k T I)) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-        (TopCat.ofHom (f.restrictPreimage C₂))).inv.app
+        (TopCat.ofHom g₂)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C₂))).obj
           (orientationSheaf k T I)) ≫
-      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (f.restrictPreimage C₂))).map
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g₂)).map
         (h₂.sliceOrientationSheafIso k).hom ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂ (f.restrictPreimage C₂)
-        (hf.restrictPreimage C₂)).hom := by
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂ g₂ hg₂).hom := by
+  subst hW₂
+  -- over `W = f⁻¹(C₂)`, `g₂` is the restriction of `f`
+  obtain rfl : g₂ = f.restrictPreimage C₂ :=
+    ContinuousMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun hg₂f x)
   let := h₁.chartedSpace
   let := h₂.chartedSpace
   let := h₁'.chartedSpace
   let := h₂'.chartedSpace
   -- read both slice isomorphisms on `W`, and compare those of `ν ∘ f` for the two models
-  rw [reassoc_of% h₁.pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage k hf hC h₁' hg₁ hg₁f,
+  rw [reassoc_of% h₁.pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage k hf hW₁ h₁' hg₁
+      hg₁f,
     h₂.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
       k hf h₂',
     h₂'.sliceOrientationSheafIso_hom_comp_eqToHom k h₁' hE.symm]

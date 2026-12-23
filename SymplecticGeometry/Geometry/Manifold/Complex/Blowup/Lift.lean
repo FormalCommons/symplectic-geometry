@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Analytic.Order
 import TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # Lifts of holomorphic maps fixing the origin and of curves through it to the model blowup
@@ -513,38 +514,28 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
       mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
         (Subtype.val ∘ (blowdownDiffeomorph n).symm) ⟨u t, mem_puncturedSpace.2 h0⟩
         (c • deriv u t) := by
-  -- Near `t`, the curve `u` as a curve `ũ` in `E ∖ 0`.
-  set ũ : ℂ → puncturedSpace (Fin (n + 1) → ℂ) := fun s ↦
-    if h : u s = 0 then ⟨u t, mem_puncturedSpace.2 h0⟩ else ⟨u s, mem_puncturedSpace.2 h⟩
+  -- Near `t`, the curve `u` as a curve `ũ` in `E ∖ 0`, with the derivative of `u` at `t`.
+  obtain ⟨ũ, hũt, hev, hũd⟩ := HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq
+    (U := puncturedSpace (Fin (n + 1) → ℂ)) (mem_puncturedSpace.2 h0)
+    (hu.restrictScalars ℝ).mdifferentiableAt.hasMFDerivAt
   have hne : ∀ᶠ s in 𝓝 t, u s ≠ 0 := hu.continuousAt.eventually_ne h0
-  have hev : Subtype.val ∘ ũ =ᶠ[𝓝 t] u := by
-    filter_upwards [hne] with s hs
-    simp [ũ, hs]
-  have hũt : ũ t = ⟨u t, mem_puncturedSpace.2 h0⟩ := Subtype.ext hev.self_of_nhds
-  have hũd : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ũ t :=
-    mdifferentiableAt_subtype_val_comp_iff.1
-      ((hu.restrictScalars ℝ).mdifferentiableAt.congr_of_eventuallyEq hev)
   -- Near `t`, the lift is `ũ` followed by the inverse of the blowdown off the divisor.
   set Ψ : puncturedSpace (Fin (n + 1) → ℂ) → BlowupModel n :=
     Subtype.val ∘ (blowdownDiffeomorph n).symm
   have hΨ : ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ω Ψ :=
     (contMDiff_subtypeVal.comp (blowdownDiffeomorph n).symm.contMDiff).restrictScalars' ℝ
   have hlift : curveLift u =ᶠ[𝓝 t] Ψ ∘ ũ := by
-    filter_upwards [hne] with s hs
-    simp [Ψ, ũ, hs, curveLift_of_ne_zero hs]
+    filter_upwards [hne, hev] with s hs hsũ
+    simp [Ψ, ← hsũ, curveLift_of_ne_zero hs]
   have h₁ := (((hΨ.mdifferentiableAt (by simp)).hasMFDerivAt.comp t
-    hũd.hasMFDerivAt).congr_of_eventuallyEq_abuse hlift).mfderiv
-  have h₂ : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ũ t c = c • deriv u t :=
-    ((mfderiv_subtype_val_comp_apply c).symm.trans
-      ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (Subtype.val ∘ ũ) t c).trans
-          (NormedSpace.fromTangentSpace_apply _ _)).symm).trans
-      ((DFunLike.congr_fun hev.mvfderiv_eq c).trans ((mvfderiv_eq_fderiv_apply u t c).trans
-        (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c)))
+    hũd).congr_of_eventuallyEq_abuse hlift).mfderiv
+  have h₂ : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) u t c = c • deriv u t :=
+    ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply u t c).trans
+        (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
+      ((mvfderiv_eq_fderiv_apply u t c).trans (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c))
   rw [← hũt]
   -- The tangent spaces at `curveLift u t` and at `Ψ (ũ t)` are both `E`.
-  exact (DFunLike.congr_fun h₁ c).trans ((ContinuousLinearMap.comp_apply
-    (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) Ψ (ũ t))
-    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ũ t) c).trans (congrArg _ h₂))
+  exact (DFunLike.congr_fun h₁ c).trans (congrArg _ h₂)
 
 /-- The chain rule for `blowdown ∘ curveLift u = u`: at `t` where the lift is real
 differentiable, the real differential of `blowdown` at `curveLift u t` sends the derivative of the
