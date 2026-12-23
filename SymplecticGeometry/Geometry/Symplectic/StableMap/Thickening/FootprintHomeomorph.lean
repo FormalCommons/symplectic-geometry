@@ -150,7 +150,7 @@ theorem thickened.chartRead_fiberTransport_normalizationLift_mk (α : A)
         (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z))) = x₀.u z := by
   rw [thickened.fiberTransport_chartBase_normalizationLift_mk α x₀ hx₀ hσ hzf hzσ]
   exact thickened.chartRead_mk α x₀ hx₀
-    (by rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
+    (by rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, PresentedMap.chartPoint_def])
 
 /-- **Disjoint neighbourhoods in the chart of points off the nodes and the marks.** For finitely
 many distinct points `z₀ k` of the normalization of a thickened map `x₀`, none of them a flag point
@@ -215,7 +215,7 @@ theorem φ_newMarkPoint (k : Fin r') :
 @[simp]
 theorem chartPoint_newMarkPoint (k : Fin r') :
     x.chartPoint α (x.newMarkPoint α hy k) = α.val.chart.family.incl (y k) := by
-  rw [chartPoint_def, φ_newMarkPoint, CurveChart.fibreHomeomorph_mk_fibrePoint]
+  rw [PresentedMap.chartPoint_def, φ_newMarkPoint, CurveChart.fibreHomeomorph_mk_fibrePoint]
 
 /-- **The points over new marks can replace the extra marks of a datum**: they are pairwise
 distinct, and none is a flag point or an ordered mark. -/
@@ -286,7 +286,7 @@ image in the total space of the chart of `α` of `x.newMarkingIso α hy z` is `x
 theorem fibreHomeomorph_mk_newMarkingIso (z : Σ i, x.curve.X i) :
     (α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.newMarkingIso α hy z)) :
       α.val.chart.X) = x.chartPoint α z := by
-  rw [coe_newMarkingIso, chartPoint_def]
+  rw [coe_newMarkingIso, PresentedMap.chartPoint_def]
 
 end ThickenedMap
 
@@ -438,7 +438,7 @@ theorem thickened.exists_transverse_continuation_chartPoint
     (x₀.b α) σ.open_target).preimage (x₀.φ α).continuous
   have hz₀Z : z₀ ∈ Z := ⟨hz₀, hzσ⟩
   have hLZ : ∀ z ∈ Z, α.val.chart.family.incl (L z) = x₀.chartPoint α z := fun z hz ↦ by
-    rw [hL, α.val.chart.incl_normalizationLift (x₀.b α) hz.1, ThickenedMap.chartPoint_def]
+    rw [hL, α.val.chart.incl_normalizationLift (x₀.b α) hz.1, PresentedMap.chartPoint_def]
   -- The continuation on the normalization of `x₀`, over the classes whose base lies in `V`.
   have hU' : U ∩ thickened.chartBase A α ⁻¹' V ∈ 𝓝 c₀ :=
     Filter.inter_mem hU ((thickened.continuous_chartBase α).continuousAt.preimage_mem_nhds

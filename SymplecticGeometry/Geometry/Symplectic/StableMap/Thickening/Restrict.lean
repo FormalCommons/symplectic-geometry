@@ -142,7 +142,8 @@ theorem chartPoint_restrict (α : A) (z : Σ i, x.curve.X i) :
   -- The point of the base and the isomorphism of the restriction are those of `x`
   -- (`restrict_b`, `restrict_φ`); the type of the isomorphism depends on the point, so these
   -- lemmas cannot rewrite it, and the two sides of `chartPoint_def` are matched up to unfolding.
-  (chartPoint_def (x.restrict h hx) α z).trans (chartPoint_def x ⟨α, h α.property⟩ z).symm
+  (PresentedMap.chartPoint_def (x.restrict h hx) α z).trans
+    (PresentedMap.chartPoint_def x ⟨α, h α.property⟩ z).symm
 
 /-- The image in the charts of the restriction of `x` to `A` is the image of that of `x` under the
 projection forgetting the charts of the data of `B \ A`. -/
@@ -151,7 +152,8 @@ theorem chartImage_restrict :
       (Prod.map id (Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.chart.X) h))
       (continuous_id.prodMap (Finset.continuous_restrict₂ h)) := by
   refine TopologicalSpace.Compacts.ext ?_
-  rw [TopologicalSpace.Compacts.coe_map, coe_chartImage, coe_chartImage, ← Set.range_comp]
+  rw [TopologicalSpace.Compacts.coe_map, PresentedMap.coe_chartImage, PresentedMap.coe_chartImage,
+    ← Set.range_comp]
   exact congrArg Set.range
     (funext fun w ↦ Prod.ext rfl (funext fun α ↦ chartPoint_restrict h x hx α w))
 
@@ -343,14 +345,14 @@ theorem chartPoint_extend (γ : B) (z : Σ i, x.curve.X i) :
     (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
       γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
         (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) :=
-  chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z
+  PresentedMap.chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z
 
 /-- The point that the extension assigns to `z` in the chart of a datum of `A` is the point that
 `x` assigns to it. -/
 @[simp]
 theorem chartPoint_extend_of_mem (γ : B) (hγ : γ.val ∈ A) (z : Σ i, x.curve.X i) :
     (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z = x.chartPoint ⟨γ, hγ⟩ z := by
-  rw [chartPoint_extend, extendFibreData_of_mem x m b φ γ hγ, chartPoint_def]
+  rw [chartPoint_extend, extendFibreData_of_mem x m b φ γ hγ, PresentedMap.chartPoint_def]
 
 /-- The point that the extension assigns to `z` in the chart of a datum `γ` of `B \ A` is the
 image of `φ γ z` in the fibre over `b γ`. -/
@@ -555,7 +557,7 @@ theorem exists_restrict_eq_of_isIsomorphic [DecidableEq (Datum I M g n)] (hAB : 
         AuxiliaryIso.coe_toIso]
     refine Eq.trans ?_ (chartPoint_extend_of_notMem Finset.subset_union_left x _ m hm₁ hm₂ _ φ
       ⟨γ, Finset.mem_union_right A γ.property⟩ (hnA γ) w).symm
-    rw [hφ, chartPoint_def]
+    rw [hφ, PresentedMap.chartPoint_def]
   refine ⟨z, hzA, hzB, restrict_extend .., ⟨homMkOfAuxiliaryIso ?_ ?_ e hu
     fun γ w ↦ (hf γ w).trans (chartPoint_restrict Finset.subset_union_right z hzB γ w).symm⟩⟩
   · rw [restrict_p, hz, extend_p, ← restrict_p A.empty_subset x (fun α _ ↦ congrFun hx α),
