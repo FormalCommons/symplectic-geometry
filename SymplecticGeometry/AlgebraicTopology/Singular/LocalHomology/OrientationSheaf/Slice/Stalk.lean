@@ -117,6 +117,35 @@ universe w
 
 namespace SymplecticGeometry
 
+section CrossStalk
+
+variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [FiniteDimensional ℝ F] {M : Type w} [TopologicalSpace M] [T2Space M]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
+
+/-- **The cross product with the orientation line, on a stalk of the orientation sheaf.** At a
+point `x` of the manifold interior of `M`, read the stalk at `x` of the orientation sheaf of `M`
+as `Hₐ(M, M ∖ {x}; k)`, `a = dim E`, by `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`
+on the second factor of `(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x`, and then take the cross product
+with the orientation line of `F` (`SymplecticGeometry.orientationLineCross`). The composite, to
+`H_(b+a)(F × M, F × M ∖ {(0, x)}; k)`, is bijective. -/
+theorem bijective_orientationLineCross_comp_stalkIsoOfMemInterior
+    (x : I.interior M) :
+    Function.Bijective (orientationLineCross k F (x : M) (finrank ℝ E) ∘ₗ
+      TensorProduct.map LinearMap.id (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom) := by
+  have hΦ : ((TensorProduct.congr (LinearEquiv.refl k (k ⊗[ℤ] orientationModule F))
+      (orientationSheafStalkIsoOfMemInterior k M I x).toLinearEquiv).trans
+      (orientationLineCrossEquiv k F (x : M) (finrank ℝ E))).toLinearMap =
+      orientationLineCross k F (x : M) (finrank ℝ E) ∘ₗ
+        TensorProduct.map LinearMap.id (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom :=
+    TensorProduct.ext' fun u v ↦ by
+      simp [TensorProduct.congr_tmul, coe_orientationLineCrossEquiv]
+  rw [← hΦ]
+  exact LinearEquiv.bijective _
+
+end CrossStalk
+
 namespace IsNormalSliceChart
 
 variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

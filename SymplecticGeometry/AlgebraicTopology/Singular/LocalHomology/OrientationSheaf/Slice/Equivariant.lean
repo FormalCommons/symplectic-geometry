@@ -199,14 +199,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   -- the cross product, after the stalk isomorphism of `C` at a point, is injective
   set Φ := orientationLineCross k F (φC x) a ∘ₗ TensorProduct.map LinearMap.id
     (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
-  have hinj : Function.Injective Φ := by
-    have hΦ : ((TensorProduct.congr (LinearEquiv.refl k (k ⊗[ℤ] orientationModule F))
-        (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).toLinearEquiv).trans
-        (orientationLineCrossEquiv k F (φC x) a)).toLinearMap = Φ :=
-      TensorProduct.ext' fun u v ↦ by
-        simp [Φ, TensorProduct.congr_tmul, coe_orientationLineCrossEquiv]
-    rw [← hΦ]
-    exact LinearEquiv.injective _
+  have hinj : Function.Injective Φ :=
+    (bijective_orientationLineCross_comp_stalkIsoOfMemInterior k F I' ⟨φC x, hφxC⟩).injective
   refine hinj ?_
   simp only [Φ, LinearMap.comp_apply]
   -- the stalk isomorphism of `φ` on `T` is the map of local homology of `φ` on `T°`; the point
