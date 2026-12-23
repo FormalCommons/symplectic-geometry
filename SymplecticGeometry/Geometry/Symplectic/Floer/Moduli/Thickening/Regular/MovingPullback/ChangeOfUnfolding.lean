@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Following
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # The moving term does not depend on the unfoldings near a thickened trajectory
@@ -23,17 +22,11 @@ matter near `x`:
   lines `v.flowLine τ` are the same for `w` and for `w'`.
 
 For `τ` near `0` the pair follows the extra marks for both families
-(`ThickenedTrajectory.Variation.eventually_followsMarks`), and the followed marks are the same
-points for both: those for `w` tend to the extra marks
-(`ThickenedTrajectory.Variation.exists_continuousAt_followedMarks_eq`), so they lie in the
-neighbourhoods of the marks for `w'`, where each is the only point sent into the divisor
-(`CurveChart.Unfolding.eq_followedMarks`). Carried to the fibre by `x.φ α`, they tend to the present
-position of the auxiliary marks, near which the arrows of the two unfoldings give the same pullback
-(`SymplecticGeometry.CurveChart.eventually_pullback_unfolding_eq`).
-
-The proof adapts that of `SymplecticGeometry.StableMap.ThickenedMap.eventually_movingPullback_eq`
-from a smooth family of maps on the normalization of a stable map to a variation of a thickened
-trajectory, read on the normalization of the segment of a datum.
+(`ThickenedTrajectory.Variation.eventually_followsMarks`), and its followed marks for `w` tend
+to the extra marks (`ThickenedTrajectory.Variation.exists_continuousAt_followedMarks_eq`). That
+is what the change of unfolding for the moving pullback,
+`SymplecticGeometry.CurveChart.Unfolding.eventually_movingPullback_eq`, needs; the moving term
+is that moving pullback for the constant map at the target point.
 
 ## References
 
@@ -47,9 +40,6 @@ open AlgebraicTopology CategoryTheory HomotopyGroup Set TauCeti TauCeti.NodalGlu
 open scoped Manifold Topology
 
 namespace SymplecticGeometry
-
-open CurveChart.Unfolding (eq_followedMarks followedMarks followedMarks_mem
-  mapPosition_followedMarks_mem movingPullback_apply_of_followsMarks)
 
 namespace Floer
 
@@ -91,38 +81,10 @@ theorem eventually_movingPullback_eq :
         x.movingPullback w' α e (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) := by
   refine eventually_all.2 fun α ↦ ?_
   obtain ⟨ζ, hζ0, hζc, hζ⟩ := v.exists_continuousAt_followedMarks_eq w α
-  -- The neighbourhoods of the extra marks for `w'` form a neighbourhood of the tuple of marks.
-  have hN : univ.pi (x.markNbhd w' α) ∈ 𝓝 (ζ 0) := by
-    rw [hζ0]
-    exact set_pi_mem_nhds finite_univ fun k _ ↦
-      ((w' α).isOpen_markNbhd _ _ k).mem_nhds ((w' α).point_inr_mem_markNbhd _ _ k)
-  -- Carried to the fibre, the tuple `ζ 0` is the present position of the auxiliary marks.
-  have hcen : (x.φ α).mapPosition (ζ 0) =
-      (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
-    rw [hζ0]
-    exact AuxiliaryIso.mapPosition_point_comp_inr _
-  have hpos : ContinuousAt (fun τ ↦ (x.φ α).mapPosition (ζ τ)) 0 :=
-    (x.φ α).continuous_mapPosition.continuousAt.comp hζc
-  have hU := hpos.preimage_mem_nhds
-    (hcen ▸ α.val.2.chart.eventually_pullback_unfolding_eq (I := I) (M := M) (w α) (w' α))
-  filter_upwards [hζ, v.eventually_followsMarks w' α, hζc.preimage_mem_nhds hN, hU]
-    with τ ⟨hf, hζτ⟩ hf' hN' hτU e
-  obtain ⟨hy, hy', hpb⟩ := hτU
-  -- The followed marks for `w'` are those for `w`: the only points of the neighbourhoods for `w'`
-  -- that the pair sends into the divisor.
-  have hζ' : followedMarks hf' = ζ τ := funext fun k ↦
-    (eq_followedMarks hf' (hN' k trivial) (hζτ ▸ followedMarks_mem hf k)).symm
+  filter_upwards [(w α).eventually_movingPullback_eq (I := I) (M := M) (w' α) hζ0 hζc hζ
+    (v.eventually_followsMarks w' α)] with τ hτ e
   funext z y
-  ext ξ
-  refine (movingPullback_apply_of_followsMarks _ hf _ z ξ).trans
-    (Eq.trans ?_ (movingPullback_apply_of_followsMarks _ hf' _ z ξ).symm)
-  -- Move both positions to `(x.φ α).mapPosition (ζ τ)`, where the two pullbacks agree.
-  have h₁ : (⟨_, mapPosition_followedMarks_mem hf⟩ : (w α).U) = ⟨_, hy⟩ :=
-    Subtype.ext (congrArg (x.φ α).mapPosition hζτ)
-  have h₂ : (⟨_, mapPosition_followedMarks_mem hf'⟩ : (w' α).U) = ⟨_, hy'⟩ :=
-    Subtype.ext (congrArg (x.φ α).mapPosition hζ')
-  rw [h₁, h₂]
-  exact LinearMap.congr_fun (hpb (α.val.2.perturbation e).val (fun _ ↦ y) (x.φ α z)) _
+  exact congrFun (hτ _ _) z
 
 end Variation
 

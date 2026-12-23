@@ -199,9 +199,9 @@ theorem exists_continuation_extraMark_mfderiv_eq_markCorrection (k : Fin α.val.
     ∃ Q : ℝ → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
         OnePoint ℂ,
       Q 0 = (x.marking α).point (.inr k) ∧
-      (∀ᶠ τ in 𝓝 (0 : ℝ), ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) Q τ ∧ Q τ ∈ x.markNbhd w α k ∧
-        ∀ z ∈ x.markNbhd w α k,
-          z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔ z = Q τ) ∧
+      (∀ᶠ τ in 𝓝 (0 : ℝ), ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) Q τ ∧
+        x.markNbhd w α k ∩ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) =
+          {Q τ}) ∧
       mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) Q 0 1 = x.markCorrection α k
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (v.displacement (x.extraMarkPoint α k)) 0 1) := by
   set m := (x.marking α).point (.inr k)
@@ -278,7 +278,7 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (k : Fin α.val.2.r) 
   obtain ⟨Q, hQ₀, hev, h1⟩ := v.exists_continuation_extraMark_mfderiv_eq_markCorrection w α k
   refine ⟨Q, hQ₀, hev.mono fun _ h ↦ h.1, ?_, fun a ↦ ?_⟩
   · filter_upwards [hev] with τ hτ hf
-    exact (eq_followedMarks hf hτ.2.1 ((hτ.2.2 _ hτ.2.1).2 rfl)).symm
+    exact (eq_followedMarks hf (hτ.2.ge rfl).1 (hτ.2.ge rfl).2).symm
   · have ha (L : ℝ →L[ℝ] E × (Fin n → ℝ)) : L a = a • L 1 := by
       rw [← map_smul, smul_eq_mul, mul_one]
     have hb (L : ℝ →L[ℝ] ℂ) : L a = a • L 1 := by
