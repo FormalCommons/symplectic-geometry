@@ -50,7 +50,9 @@ are, translated back to the origin, the data at a parameter `p' ∈ C` with
 `φ p' = simplexFlow n m (φ p)`, which exists since `φ` maps `C` onto the simplex. So the threshold
 of Tau Ceti's compactness theorem over a compact parameter window,
 `exists_pos_forall_tendsto_tendstoLocallyUniformlyOn_comp_subseq_off_finset` in the same
-namespace, on `C × closedBall 0 1` serves every window. The energy over such a disc is at most
+namespace, on `C × closedBall 0 1`, with the data of
+`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall` there, serves every
+window. The energy over such a disc is at most
 twice the energy over the strip (`TauCeti.setIntegral_ball_intCast_le_two_mul_of_periodic`),
 and the windows are assembled by
 `TauCeti.exists_tendstoLocallyUniformlyOn_subseq_off_finset_of_periodic`, which accounts for the
@@ -105,9 +107,8 @@ private theorem exists_pos_forall_subseq_ball_add_int
         TendstoLocallyUniformlyOn (fun k ↦ e ∘ u (ψ k)) v atTop
           ((· - ((m.1 : ℝ), (m.2 : ℝ))) ⁻¹' (ball 0 1 \ ↑Z)) := by
   -- The threshold of the compactness theorem over the window `C × closedBall 0 1`.
-  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
-  obtain ⟨hW, hCDW, hJ, hXs, hXt, hJt, hc, hJc, hBs, hBt⟩ :=
-    hF.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) 1))
+  obtain ⟨c, B, hW, hCDW, hJ, hXs, hXt, hJt, hc, hJc, hBs, hBt⟩ :=
+    σ.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall hU hCU hφ he 1
   obtain ⟨δ, hδ, hwin⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_tendstoLocallyUniformlyOn_comp_subseq_off_finset
       (fun x ↦ he.mdifferentiable (by norm_num) x) he_inj hW hC

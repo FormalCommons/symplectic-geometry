@@ -82,7 +82,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   read on the normalization, with a given value at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
-  cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
+  cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain; so do
+  the points that are not special
+  (`SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_specialPoints`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_cylinders`: a cylinder is attached
   to itself.
 * `SymplecticGeometry.Floer.TrajectoryDomain.le_attachedIndex_iff` and
@@ -514,6 +516,16 @@ theorem mk_sigma_mem_punctured_iff {v : D.V} {z : OnePoint ℂ} :
     exact (h ⟨i, hv.symm⟩).1 (eq_of_heq hz)
   · obtain ⟨hv, hz⟩ := Sigma.mk.inj_iff.1 hx
     exact (h ⟨i, hv.symm⟩).2 (eq_of_heq hz)
+
+/-- **Points that are not special lie in the punctured domain.** The class of a point `z` of a
+component `v` that is neither a node point nor a mark lies in the punctured domain, since the
+points `0` and `∞` of every cylinder are special. -/
+theorem mk_mem_punctured_of_notMem_specialPoints {v : D.V} {z : OnePoint ℂ}
+    (hz : z ∉ D.marking.specialPoints v) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨v, z⟩ ∈ D.punctured :=
+  D.mk_mem_punctured_iff.2 fun i ↦ by
+    constructor <;> rintro ⟨⟩
+    exacts [hz (D.zero_mem_specialPoints_cylinders i), hz (D.infty_mem_specialPoints_cylinders i)]
 
 section normalizationMap
 
