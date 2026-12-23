@@ -50,6 +50,22 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   the normalization of `x₀` into one for any representative `x`; and
   `ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport` carries
   transversality over to `x.u`.
+* `SymplecticGeometry.StableMap.ThickenedMap.exists_isOpen_pairwise_disjoint_chartPoint_mem`:
+  finitely many distinct points of the normalization of `x₀`, off the nodes and the marks, have
+  pairwise disjoint open neighbourhoods in the total space of the chart of `α` that meet the
+  points of no ordered mark of any thickened map. The points in the chart of distinct points off
+  the nodes are distinct (`ThickenedMap.eq_of_chartPoint_eq`), and those of the ordered marks are
+  the values of the closed sections of the marks (`ThickenedMap.chartPoint_marking_point_inl`,
+  `CurveChart.isClosed_range_incl_markSection`).
+* `SymplecticGeometry.StableMap.thickened.exists_continuousOn_isTransverse`: if `x₀.u` is
+  transverse to the divisor of a datum `δ` and sends exactly `δ.r` points into it, these points
+  are followed by continuous maps `ζ k` into the chart of `α` over a neighbourhood `O` of `c₀`, and
+  every representative of every class in `O` is transverse to that divisor, with the points that
+  it sends into the divisor exactly those whose points in the chart are the `ζ k c`. Each point
+  is followed by `thickened.exists_transverse_continuation_chartPoint`, inside disjoint
+  neighbourhoods; `thickened.eventually_inter_subset`, with the closed set of the points over the
+  divisor, rules out other points near `c₀`, and `thickened.eventually_forall_u_notMem` keeps the
+  boundary of the divisor missed.
 
 ## References
 
@@ -114,6 +130,60 @@ theorem thickened.chartRead_fiberTransport_normalizationLift_mk (α : A)
   rw [thickened.fiberTransport_chartBase_normalizationLift_mk α x₀ hx₀ hσ hzf hzσ]
   exact thickened.chartRead_mk α x₀ hx₀
     (by rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
+
+/-- **An ordered mark in the chart.** The point that a thickened map `x` assigns in the chart of
+`α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
+of that chart. -/
+theorem ThickenedMap.chartPoint_marking_point_inl (x : ThickenedMap Jfam β A) (α : A)
+    (i : Fin n) :
+    x.chartPoint α (x.curve.marking.point (.inl i)) =
+      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) := by
+  rw [α.val.chart.incl_markSection, ThickenedMap.chartPoint_def, ← x.marking_point_inl α i,
+    AuxiliaryIso.apply_inl]
+
+/-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
+points of the normalization of a thickened map have the same point in the chart of `α` and the
+first is not a flag point, they are equal. -/
+theorem ThickenedMap.eq_of_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A)
+    {w w' : Σ i, x.curve.X i} (hw : w ∉ flagPointSet x.curve.data)
+    (h : x.chartPoint α w = x.chartPoint α w') : w = w' :=
+  eq_of_mk_eq_of_notMem_flagPointSet hw ((x.chartPoint_eq_chartPoint_iff α).mp h)
+
+/-- **Disjoint neighbourhoods in the chart of points off the nodes and the marks.** For finitely
+many distinct points `z₀ k` of the normalization of a thickened map `x₀`, none of them a flag point
+or an ordered mark, there are pairwise disjoint open sets `W k` of the total space of the chart of
+`α` with `x₀.chartPoint α (z₀ k) ∈ W k`, such that no point of the normalization of any thickened
+map whose point in the chart of `α` lies in some `W k` is an ordered mark. -/
+theorem ThickenedMap.exists_isOpen_pairwise_disjoint_chartPoint_mem (x₀ : ThickenedMap Jfam β A)
+    (α : A) {ι : Type*} [Finite ι] {z₀ : ι → Σ i, x₀.curve.X i} (hz₀ : Function.Injective z₀)
+    (hf : ∀ k, z₀ k ∉ flagPointSet x₀.curve.data ∪ Set.range x₀.curve.marking.point) :
+    ∃ W : ι → Set α.val.chart.X, (∀ k, IsOpen (W k) ∧ x₀.chartPoint α (z₀ k) ∈ W k) ∧
+      Pairwise (Function.onFun Disjoint W) ∧
+      ∀ (x : ThickenedMap Jfam β A) (z : Σ i, x.curve.X i) (k : ι), x.chartPoint α z ∈ W k →
+        z ∉ Set.range x.curve.marking.point := by
+  -- The values of the ordered marks in the total space form a closed set `K`.
+  set K : Set α.val.chart.X := ⋃ i : Fin n,
+    Set.range (α.val.chart.family.incl ∘ α.val.chart.markSection (.inl i))
+  have hK : IsClosed K :=
+    isClosed_iUnion_of_finite fun i ↦ α.val.chart.isClosed_range_incl_markSection (.inl i)
+  have hK₀ (k : ι) : x₀.chartPoint α (z₀ k) ∉ K := by
+    intro hk
+    obtain ⟨i, b, hb⟩ := Set.mem_iUnion.mp hk
+    obtain rfl : b = x₀.b α := by
+      rw [← α.val.chart.proj_incl_markSection (.inl i) b, ← x₀.proj_chartPoint α (z₀ k)]
+      exact congrArg _ hb
+    rw [Function.comp_apply, ← x₀.chartPoint_marking_point_inl] at hb
+    exact hf k (Or.inr ⟨.inl i,
+      x₀.eq_of_chartPoint_eq α (x₀.curve.marking.point_notMem_flagPointSet _) hb⟩)
+  have hinj : Function.Injective fun k ↦ x₀.chartPoint α (z₀ k) := fun k l h ↦
+    hz₀ (x₀.eq_of_chartPoint_eq α (fun h' ↦ hf k (Or.inl h')) h)
+  obtain ⟨U, hU, hUd⟩ := (Set.finite_range fun k ↦ x₀.chartPoint α (z₀ k)).t2_separation
+  refine ⟨fun k ↦ U (x₀.chartPoint α (z₀ k)) ∩ Kᶜ, fun k ↦ ⟨(hU _).2.inter hK.isOpen_compl,
+    (hU _).1, hK₀ k⟩, fun k l hkl ↦ (hUd (Set.mem_range_self k) (Set.mem_range_self l)
+      (hinj.ne hkl)).mono Set.inter_subset_left Set.inter_subset_left, ?_⟩
+  rintro x z k ⟨-, hz⟩ ⟨i | e, rfl⟩
+  · exact hz (Set.mem_iUnion.mpr ⟨i, x.b α, (x.chartPoint_marking_point_inl α i).symm⟩)
+  · exact e.elim
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
@@ -340,6 +410,119 @@ theorem thickened.exists_transverse_continuation_chartPoint
     hσ hcZ.1 hcZ.2 (PartialDiffeomorph.mk_snd_symm_mem_source hs hb hcZ.2) hzf h
   have := hζt y' (hy'.trans (hux _ h))
   rwa [hr]
+
+variable [T2Space M]
+
+open scoped TauCeti.ComplexManifold in
+/-- **Transverse intersections persist in the thickened space.** Let `Jfam` be the frozen family
+of a smooth family of almost complex structures, let the charts of all the data of `A` have
+unfoldings, let `α ∈ A`, and let `x₀` be a thickened map with class `c₀`. Let `δ` be a thickening
+datum such that `x₀.u` is transverse to the divisor of `δ` and sends exactly `δ.r` points into it,
+listed without repetition by `z₀ : Fin δ.r → _`.
+
+Then there are an open neighbourhood `O` of `c₀` and maps `ζ k` from the thickened space to the
+smooth locus of the chart of `α`, for `k : Fin δ.r`, continuous on `O`, with `ζ k c₀` sent to
+`x₀.chartPoint α (z₀ k)` by the inclusion of the smooth locus, such that for every `c ∈ O` the
+images of the `ζ k c` in the total space lie over `thickened.chartBase A α c` and are pairwise
+distinct, and every thickened map `x` of class `c` is transverse to the divisor of `δ`, with the
+points that `x.u` sends into the divisor exactly those whose point in the chart of `α` is the
+image of some `ζ k c`. Transversality includes that these points are neither flag points nor
+ordered marks.
+
+This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
+theorem thickened.exists_continuousOn_isTransverse
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) (x₀ : ThickenedMap Jfam β A)
+    (hx₀ : Finite (CategoryTheory.Aut x₀)) (δ : Datum I M g n)
+    (hT : IsTransverse x₀.curve.marking x₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, x₀.curve.X i}
+    (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints x₀.u δ.divisor) :
+    ∃ O : Set (thickened Jfam g n β A), IsOpen O ∧
+      CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀ ∈ O ∧
+      ∃ ζ : Fin δ.r → thickened Jfam g n β A → α.val.chart.Y, (∀ k, ContinuousOn (ζ k) O) ∧
+        (∀ k, α.val.chart.family.incl (ζ k (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀)) =
+          x₀.chartPoint α (z₀ k)) ∧
+        ∀ c ∈ O, (∀ k, α.val.chart.family.proj (α.val.chart.family.incl (ζ k c)) =
+            thickened.chartBase A α c) ∧
+          Function.Injective (fun k ↦ α.val.chart.family.incl (ζ k c)) ∧
+          ∀ (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)),
+            CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c →
+            IsTransverse x.curve.marking x.u δ.divisor ∧
+            ∀ z, x.u z ∈ δ.divisor.carrier ↔
+              ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ k c) := by
+  classical
+  set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
+  obtain ⟨p, hpc, hpb⟩ := δ.divisor.exists_parametrization
+  have hmem (k : Fin δ.r) : x₀.u (z₀ k) ∈ δ.divisor.carrier :=
+    mem_transversePoints.mp (hz₀D ▸ Set.mem_range_self k)
+  have hnf (k : Fin δ.r) : z₀ k ∉ flagPointSet x₀.curve.data ∪ Set.range x₀.curve.marking.point :=
+    hT.notMem_flagPointSet_union_range _ (hmem k)
+  choose y hy using fun k ↦ (hpc ▸ hmem k : x₀.u (z₀ k) ∈ Set.range p.ι)
+  -- Disjoint open neighbourhoods `W' k` of the points of `x₀` in the chart, away from the marks.
+  obtain ⟨W', hW', hW'd, hKx⟩ := x₀.exists_isOpen_pairwise_disjoint_chartPoint_mem α hz₀ hnf
+  -- Each point is followed in the chart.
+  choose O hO hc₀O _ W hW hzW ζ hζc hζ₀ hζO hζx using fun k ↦
+    thickened.exists_transverse_continuation_chartPoint hJ hA α x₀ hx₀ (z₀ := z₀ k)
+      (fun h ↦ hnf k (Or.inl ((AuxiliaryIso.apply_mem_flagPointSet_iff _ _).mp h))) p
+      ((p.J.isInteriorPoint_or_isBoundaryPoint (y k)).resolve_right fun hb ↦
+        hT.notMem_boundary (z₀ k) (hpb ▸ ⟨y k, hb, hy k⟩))
+      (hy k).symm (hT.range_mfderiv_sup_range_mfderiv (z₀ k) p hpc (y k) (hy k))
+      Set.univ Filter.univ_mem
+  -- Near `c₀`, the boundary of the divisor stays missed, and the points sent into the divisor
+  -- have their points in the chart in the union of the `W k ∩ W' k`.
+  have hbd : IsClosed δ.divisor.boundary := by
+    rw [← hpb]
+    exact ((ModelWithCorners.isClosed_boundary (I := p.J) (M := p.N) (n := ∞)
+      (by simp)).isCompact.image (map_continuous p.ι)).isClosed
+  have hS : IsClosed (Prod.fst ⁻¹' δ.divisor.carrier : Set (M × ((γ : A) → γ.val.chart.X))) :=
+    δ.divisor.isCompact_carrier.isClosed.preimage continuous_fst
+  have hev := (thickened.eventually_forall_u_notMem (Finset.ne_empty_of_mem α.property) x₀ hx₀
+    hbd hT.notMem_boundary).and (thickened.eventually_inter_subset α hS
+      (isOpen_iUnion fun k ↦ (hW k).inter (hW' k).1) (W := ⋃ k, W k ∩ W' k) (c₀ := c₀) (by
+        rw [graph_mk]
+        rintro q ⟨hq, hqS⟩
+        obtain ⟨w, rfl⟩ := x₀.mem_chartImage_iff.mp hq
+        obtain ⟨k, rfl⟩ : w ∈ Set.range z₀ := hz₀D ▸ mem_transversePoints.mpr hqS
+        exact Set.mem_iUnion.mpr ⟨k, hzW k, (hW' k).2⟩))
+  obtain ⟨O', hO'ev, hO', hc₀O'⟩ := mem_nhds_iff.mp hev
+  have hζc' (k : Fin δ.r) : ContinuousOn (fun c ↦ α.val.chart.family.incl (ζ k c)) (O k) :=
+    α.val.chart.family.isOpenEmbedding_incl.continuous.comp_continuousOn (hζc k)
+  refine ⟨O' ∩ ⋂ k, O k ∩ (fun c ↦ α.val.chart.family.incl (ζ k c)) ⁻¹' W' k,
+    hO'.inter (isOpen_iInter_of_finite fun k ↦ (hζc' k).isOpen_inter_preimage (hO k) (hW' k).1),
+    ⟨hc₀O', Set.mem_iInter.mpr fun k ↦ ⟨hc₀O k, by
+      rw [Set.mem_preimage, hζ₀ k]; exact (hW' k).2⟩⟩, ζ,
+    fun k ↦ (hζc k).mono fun c hc ↦ (Set.mem_iInter.mp hc.2 k).1, hζ₀, ?_⟩
+  rintro c ⟨hcO', hcO⟩
+  have hcO (k : Fin δ.r) := Set.mem_iInter.mp hcO k
+  refine ⟨fun k ↦ (hζO k c (hcO k).1).1, fun k l hkl ↦ by_contra fun hne ↦
+    Set.disjoint_left.mp (hW'd hne) (hcO k).2 (hkl ▸ (hcO l).2), ?_⟩
+  rintro x hx rfl
+  obtain ⟨hbx, hsub⟩ := hO'ev hcO'
+  -- A point sent into the divisor has its point in the chart in some `W k ∩ W' k`.
+  have hkey (z : Σ i, x.curve.X i) (hz : x.u z ∈ δ.divisor.carrier) :
+      ∃ k, x.chartPoint α z ∈ W k ∩ W' k := by
+    have hm := x.mk_mem_chartImage z
+    rw [graph_mk] at hsub
+    exact Set.mem_iUnion.mp (hsub ⟨hm, hz⟩)
+  have hiff (z : Σ i, x.curve.X i) : x.u z ∈ δ.divisor.carrier ↔
+      ∃ k, x.chartPoint α z =
+        α.val.chart.family.incl (ζ k (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)) := by
+    refine ⟨fun hz ↦ ?_, fun ⟨k, hk⟩ ↦ ?_⟩
+    · obtain ⟨k, hkW, -⟩ := hkey z hz
+      exact ⟨k, ((hζx k _ (hcO k).1 x hx rfl z hkW).1.mp (hpc ▸ hz))⟩
+    · rw [← hpc]
+      exact (hζx k _ (hcO k).1 x hx rfl z (hk ▸ (hζO k _ (hcO k).1).2)).1.mpr hk
+  refine ⟨(isTransverse_iff_of_range_eq hpc).mpr ⟨hbx x hx rfl, fun z hz ↦ ?_, fun z y' hy' ↦ ?_⟩,
+    hiff⟩
+  · obtain ⟨k, hkW, hkW'⟩ := hkey z hz
+    have h := (hζx k _ (hcO k).1 x hx rfl z hkW).1.mp (hpc ▸ hz)
+    obtain ⟨hφ, -⟩ := (hζx k _ (hcO k).1 x hx rfl z hkW).2 h
+    rintro (hf | hm)
+    · exact hφ ((AuxiliaryIso.apply_mem_flagPointSet_iff _ _).mpr hf)
+    · exact hKx x z k hkW' hm
+  · have hz : x.u z ∈ δ.divisor.carrier := hpc ▸ ⟨y', hy'⟩
+    obtain ⟨k, hkW, -⟩ := hkey z hz
+    have h := (hζx k _ (hcO k).1 x hx rfl z hkW).1.mp (hpc ▸ hz)
+    exact ((hζx k _ (hcO k).1 x hx rfl z hkW).2 h).2 y' hy'
 
 end StableMap
 
