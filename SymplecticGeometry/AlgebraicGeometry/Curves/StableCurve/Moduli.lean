@@ -277,6 +277,12 @@ theorem crossRatios_mem_moduliSet (h : 3 ≤ Fintype.card L) (p : L ↪ OnePoint
     crossRatios p ∈ moduliSet L :=
   ⟨h, subset_closure (mem_range_self p)⟩
 
+/-- A closed condition that holds at the cross ratios of every configuration of distinct points
+holds on all of `moduliSet L`. -/
+theorem moduliSet_subset_of_isClosed {s : Set ((Fin 4 ↪ L) → OnePoint ℂ)} (hs : IsClosed s)
+    (h : ∀ p : L ↪ OnePoint ℂ, crossRatios p ∈ s) : moduliSet L ⊆ s :=
+  fun _ hw ↦ hs.closure_subset_iff.2 (range_subset_iff.2 h) hw.2
+
 /-- The space of stable curves with marks labelled by `L` is empty exactly when `L` has fewer
 than three elements. -/
 theorem moduliSet_eq_empty_iff : moduliSet L = ∅ ↔ Fintype.card L < 3 := by
