@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fin.Tuple.Embedding
 public import Mathlib.Logic.Embedding.Basic
 public import Mathlib.Data.Set.Operations
 
@@ -18,7 +19,9 @@ Where `q` avoids `none` on the image of an injective map `s : κ → ι`, it res
 embedding `κ ↪ α`.
 
 Along `some`, the map `e.optionMap` of an embedding `e : α ↪ β` is `e` followed by `some`, and an
-embedding followed by `some` never takes the value `none`.
+embedding followed by `some` never takes the value `none`. So an embedding `t : Fin n ↪ α`
+followed by `some` extends by `none` to an embedding `t.snocNone : Fin (n + 1) ↪ Option α`,
+with the values `some (t i)` at the first `n` indices and `none` at the last one.
 
 In the other direction, an embedding `q : ι ↪ β` that takes at most one value outside a predicate
 `p` gives an embedding `ι ↪ Option {b // p b}`, which sends the position of that value to `none`.
@@ -37,6 +40,7 @@ In the other direction, an embedding `q : ι ↪ β` that takes at most one valu
   `some`.
 * `Function.Embedding.none_notMem_range_trans_some`: an embedding followed by `some` misses
   `none`.
+* `Function.Embedding.snocNone`: an embedding of `Fin n` followed by `some`, extended by `none`.
 * `Function.Embedding.exists_option_subtype`: an embedding with at most one value outside `p`
   gives an embedding into `Option {b // p b}`.
 -/
@@ -99,6 +103,54 @@ theorem some_trans_optionMap {β : Type*} (e : α ↪ β) :
 theorem none_notMem_range_trans_some (e : ι ↪ α) :
     none ∉ Set.range (e.trans Function.Embedding.some) :=
   fun ⟨_, h⟩ ↦ Option.some_ne_none _ h
+
+/-- The embedding `Fin (n + 1) ↪ Option α` that takes the value `some (t i)` at the index
+`i.castSucc` and the value `none` at the last index. -/
+def snocNone {n : ℕ} (t : Fin n ↪ α) : Fin (n + 1) ↪ Option α :=
+  Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some
+
+/-- The definition of `snocNone`. -/
+theorem snocNone_def {n : ℕ} (t : Fin n ↪ α) :
+    t.snocNone =
+      Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some :=
+  (rfl)
+
+/-- At the index `i.castSucc`, `t.snocNone` takes the value `some (t i)`. -/
+@[simp]
+theorem snocNone_castSucc {n : ℕ} (t : Fin n ↪ α) (i : Fin n) :
+    t.snocNone i.castSucc = some (t i) := by
+  rw [snocNone_def, Fin.Embedding.snoc_castSucc, trans_apply, some_apply]
+
+/-- At the last index, `t.snocNone` takes the value `none`. -/
+@[simp]
+theorem snocNone_last {n : ℕ} (t : Fin n ↪ α) : t.snocNone (Fin.last n) = none := by
+  rw [snocNone_def, Fin.Embedding.snoc_last]
+
+section Three
+
+variable (t : Fin 3 ↪ α)
+
+/-- The value of `t.snocNone` at `0` is `some (t 0)`. -/
+@[simp]
+theorem snocNone_zero : t.snocNone 0 = some (t 0) :=
+  t.snocNone_castSucc 0
+
+/-- The value of `t.snocNone` at `1` is `some (t 1)`. -/
+@[simp]
+theorem snocNone_one : t.snocNone 1 = some (t 1) :=
+  t.snocNone_castSucc 1
+
+/-- The value of `t.snocNone` at `2` is `some (t 2)`. -/
+@[simp]
+theorem snocNone_two : t.snocNone 2 = some (t 2) :=
+  t.snocNone_castSucc 2
+
+/-- The value of `t.snocNone` at `3` is `none`. -/
+@[simp]
+theorem snocNone_three : t.snocNone 3 = none :=
+  t.snocNone_last
+
+end Three
 
 /-- If an embedding `q : ι ↪ β` takes at most one value outside `p`, then the map that sends `k`
 to `some (q k)` where `p (q k)` holds and to `none` elsewhere is an embedding
