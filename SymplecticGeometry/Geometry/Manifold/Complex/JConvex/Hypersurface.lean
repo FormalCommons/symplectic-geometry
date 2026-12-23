@@ -20,6 +20,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Topology.MetricSpace.HausdorffDistance
 import TauCeti.LinearAlgebra.Complex.Module
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # J-convex hypersurfaces and their contact structure
@@ -213,8 +214,7 @@ theorem isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas [IsManifold 𝓘(ℂ, E
     rfl
   -- The real differential of `e` at `x` is its complex one, `D`.
   have hDe (v : E) : mvfderiv 𝓘(ℝ, E) e x v = D v :=
-    ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ v).trans
-        (NormedSpace.fromTangentSpace_apply _ _)).trans <|
+    (DFunLike.congr_fun (mvfderiv_eq_mfderiv _ _) v).trans <|
       (MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ
         (mdifferentiableAt_of_mem_maximalAtlas he1 hx) v).trans <| by
         rw [← hD]

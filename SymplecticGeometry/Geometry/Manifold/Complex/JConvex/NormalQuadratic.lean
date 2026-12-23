@@ -20,6 +20,7 @@ import SymplecticGeometry.LinearAlgebra.ComplexStructure.Kernel
 import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.PartialDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Adding a function with a normal Hessian to `φ₁`
@@ -711,8 +712,7 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
     rw [h.normalMap_apply]
     -- `d%` is `mfderiv` into `E`.
     exact congrArg (fun b ↦ (L.symm b).2)
-      ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
-        (NormedSpace.fromTangentSpace_apply _ _))
+      (DFunLike.congr_fun (mvfderiv_eq_mfderiv _ _) _)
   have hvF {y : F} (hy : y ∈ e.source) (hz : ι y ∈ (chartAt E z).source) : ContinuousAt vF y :=
     continuousAt_tangentCoordChange_mfderiv_apply ℝ (hι hy) hY.continuousAt hz
   have hγF {y : F} (hy : y ∈ e.source) (hU' : h.tangentialCoord (ι y) ∈ U) :
