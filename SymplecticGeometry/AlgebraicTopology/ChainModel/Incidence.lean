@@ -70,7 +70,7 @@ and of their chains without fixing a sign.
 
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_incidence`,
   `SymplecticGeometry.PLCell.incidence_apply`: the incidence map is the restricted boundary.
-* `SymplecticGeometry.PLCell.simplex_incidence`: for faces `V ⊂ W` of the standard simplex with
+* `SymplecticGeometry.PLCell.stdSimplex_incidence`: for faces `V ⊂ W` of a standard simplex with
   `W = insert v V`, it sends the cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`.
 * `SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`: for a family of strata
   below `s`, the parts of `∂z` on their subcomplexes add up to its part on their union, since
@@ -79,9 +79,9 @@ and of their chains without fixing a sign.
   the strata between two strata whose dimensions differ by two add up to zero, and
   `SymplecticGeometry.PLCell.incidence_comp_incidence_eq_neg`: where exactly two strata lie
   between them, the two composites are opposite.
-* `SymplecticGeometry.PLCell.simplex_mem_Ioo_iff`: in the standard simplex, the faces strictly
+* `SymplecticGeometry.PLCell.stdSimplex_mem_Ioo_iff`: in the standard simplex, the faces strictly
   between `V` and `insert a (insert b V)` are `insert a V` and `insert b V`; an example then
-  derives the relation between the signs of `simplex_incidence` for these faces.
+  derives the relation between the signs of `stdSimplex_incidence` for these faces.
 * `SymplecticGeometry.PLCell.incidence_orientationProd_left`,
   `SymplecticGeometry.PLCell.incidence_orientationProd_right`: through the product isomorphisms,
   the incidence map of `X.prod Y` from `(s, t)` to `(u, t)` is `X.incidence ⊗ id`, and from
@@ -513,16 +513,20 @@ end Prod
 
 /-! ### Example: the standard simplex -/
 
+section StdSimplex
+
+variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι]
+
 /-- For faces `V ⊂ W` of the standard simplex with `W = insert v V`, the incidence map sends the
 cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`. -/
-theorem simplex_incidence {n : ℕ} {V W : (simplex n).Idx} (hVW : V < W)
-    (hdim : (simplex n).dim W = (simplex n).dim V + 1) {v : Fin (n + 1)} (hv : v ∉ V.val)
+theorem stdSimplex_incidence {V W : (stdSimplex ι).Idx} (hVW : V < W)
+    (hdim : (stdSimplex ι).dim W = (stdSimplex ι).dim V + 1) {v : ι} (hv : v ∉ V.val)
     (hW : W.val = insert v V.val) :
-    ((simplex n).incidence hVW hdim
-        ⟨Finsupp.single (simplexTopCell (k := (simplex n).dim W)
+    ((stdSimplex ι).incidence hVW hdim
+        ⟨Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim W)
           (Nat.sub_add_cancel W.property.card_pos).symm) 1,
-          (simplex_orientation W).ge (Submodule.mem_span_singleton_self _)⟩).val =
-      (-1 : ℤ) ^ #{j ∈ W.val | j < v} • Finsupp.single (simplexTopCell (k := (simplex n).dim V)
+          (stdSimplex_orientation W).ge (Submodule.mem_span_singleton_self _)⟩).val =
+      (-1 : ℤ) ^ #{j ∈ W.val | j < v} • Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim V)
         (Nat.sub_add_cancel V.property.card_pos).symm) 1 := by
   classical
   refine toFinsetFinsupp_injective ?_
@@ -538,7 +542,7 @@ theorem simplex_incidence {n : ℕ} {V W : (simplex n).Idx} (hVW : V < W)
   rw [Finsupp.filter_apply, smul_apply, Finsupp.single_apply]
   by_cases hρ : ρ = V.val
   · subst hρ
-    rw [ite_eq_left (show V.val ∈ (simplex n).subcomplex V from
+    rw [ite_eq_left (show V.val ∈ (stdSimplex ι).subcomplex V from
       self_mem_simplex.mpr V.property), ← hVe,
       IntervalDiagram.flagFaceSum_single_apply_erase hWcard hvW, hVe, ite_eq_left rfl]
     simp
@@ -556,7 +560,7 @@ theorem simplex_incidence {n : ℕ} {V W : (simplex n).Idx} (hVW : V < W)
 
 /-- In the standard simplex, if `W = insert a (insert b V)` with `a ≠ b` not in `V`, the faces
 strictly between `V` and `W` are `insert a V` and `insert b V`. -/
-theorem simplex_mem_Ioo_iff {n : ℕ} {V W t : (simplex n).Idx} {a b : Fin (n + 1)}
+theorem stdSimplex_mem_Ioo_iff {V W t : (stdSimplex ι).Idx} {a b : ι}
     (hab : a ≠ b) (ha : a ∉ V.val) (hb : b ∉ V.val) (hW : W.val = insert a (insert b V.val)) :
     t ∈ Set.Ioo V W ↔ t.val = insert a V.val ∨ t.val = insert b V.val := by
   rw [Set.mem_Ioo, ← Subtype.coe_lt_coe, ← Subtype.coe_lt_coe, hW]
@@ -564,38 +568,40 @@ theorem simplex_mem_Ioo_iff {n : ℕ} {V W t : (simplex n).Idx} {a b : Fin (n + 
 
 /-- The relation in codimension two on the standard simplex: for `W = insert a (insert b V)`, the
 two ways of removing `a` and `b` from `W` give opposite signs. -/
-example {n : ℕ} {V W : (simplex n).Idx} {a b : Fin (n + 1)} (hab : a ≠ b) (ha : a ∉ V.val)
+example {V W : (stdSimplex ι).Idx} {a b : ι} (hab : a ≠ b) (ha : a ∉ V.val)
     (hb : b ∉ V.val) (hW : W.val = insert a (insert b V.val)) :
     (-1 : ℤ) ^ #{j ∈ W.val | j < b} * (-1) ^ #{j ∈ insert a V.val | j < a} =
       -((-1) ^ #{j ∈ W.val | j < a} * (-1) ^ #{j ∈ insert b V.val | j < b}) := by
-  let Va : (simplex n).Idx := ⟨insert a V.val, insert_nonempty a V.val⟩
-  let Vb : (simplex n).Idx := ⟨insert b V.val, insert_nonempty b V.val⟩
+  let Va : (stdSimplex ι).Idx := ⟨insert a V.val, insert_nonempty a V.val⟩
+  let Vb : (stdSimplex ι).Idx := ⟨insert b V.val, insert_nonempty b V.val⟩
   have hbVa : b ∉ Va.val := by simp [Va, hab.symm, hb]
   have haVb : a ∉ Vb.val := by simp [Vb, hab, ha]
-  have hdim : (simplex n).dim W = (simplex n).dim V + 2 := by
-    rw [simplex_dim, simplex_dim, hW, card_insert_of_notMem (by simp [hab, ha]),
+  have hdim : (stdSimplex ι).dim W = (stdSimplex ι).dim V + 2 := by
+    rw [stdSimplex_dim, stdSimplex_dim, hW, card_insert_of_notMem (by simp [hab, ha]),
       card_insert_of_notMem hb]
     have := V.property.card_pos
     omega
-  have h₁ : Va ∈ Set.Ioo V W := (simplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inl rfl)
-  have h₂ : Vb ∈ Set.Ioo V W := (simplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inr rfl)
+  have h₁ : Va ∈ Set.Ioo V W := (stdSimplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inl rfl)
+  have h₂ : Vb ∈ Set.Ioo V W := (stdSimplex_mem_Ioo_iff hab ha hb hW).mpr (Or.inr rfl)
   have hne : Va ≠ Vb := fun h => haVb (h ▸ mem_insert_self a V.val)
   -- The generator of the orientation module of a face, with coefficient `1` on its top cell.
-  let g : ∀ U : (simplex n).Idx, (simplex n).orientation U := fun U =>
-    ⟨_, (simplex_orientation U).ge (Submodule.mem_span_singleton_self _)⟩
-  have e : ∀ {U U' : (simplex n).Idx} (hUU' : U < U') (hd) {v : Fin (n + 1)} (_ : v ∉ U.val)
-      (_ : U'.val = insert v U.val),
-      (simplex n).incidence hUU' hd (g U') = (-1 : ℤ) ^ #{j ∈ U'.val | j < v} • g U :=
+  let g : ∀ U : (stdSimplex ι).Idx, (stdSimplex ι).orientation U := fun U =>
+    ⟨_, (stdSimplex_orientation U).ge (Submodule.mem_span_singleton_self _)⟩
+  have e : ∀ {U U' : (stdSimplex ι).Idx} (hUU' : U < U') (hd) {v : ι}
+      (_ : v ∉ U.val) (_ : U'.val = insert v U.val),
+      (stdSimplex ι).incidence hUU' hd (g U') = (-1 : ℤ) ^ #{j ∈ U'.val | j < v} • g U :=
     fun hUU' hd _ hv hU' => Subtype.ext (by
       rw [Submodule.coe_smul]
-      exact simplex_incidence hUU' hd hv hU')
+      exact stdSimplex_incidence hUU' hd hv hU')
   have key := incidence_comp_incidence_eq_neg hdim h₁ h₂ hne
-    (fun t ht => ((simplex_mem_Ioo_iff hab ha hb hW).mp ht).imp Subtype.ext Subtype.ext) (g W)
+    (fun t ht => ((stdSimplex_mem_Ioo_iff hab ha hb hW).mp ht).imp Subtype.ext Subtype.ext) (g W)
   rw [e h₁.2 _ hbVa (hW.trans (insert_comm a b V.val)), map_zsmul, e h₁.1 _ ha rfl,
     e h₂.2 _ haVb hW, map_zsmul, e h₂.1 _ hb rfl, smul_smul, smul_smul, ← neg_smul] at key
   refine smul_left_injective ℤ (fun h => ?_) key
-  have := congrArg (fun x : (simplex n).orientation V => x.val) h
+  have := congrArg (fun x : (stdSimplex ι).orientation V => x.val) h
   simp [g] at this
+
+end StdSimplex
 
 end PLCell
 
