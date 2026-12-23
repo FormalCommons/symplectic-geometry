@@ -21,8 +21,7 @@ variation `SymplecticGeometry.Floer.JHSimplex.variation` of the Hamiltonians of 
 simplex. It combines the nonnegativity of the energy,
 `SymplecticGeometry.Floer.Trajectory.energy_nonneg`, with its upper bound
 `SymplecticGeometry.Floer.Trajectory.energy_le_area_add_integral_sub_integral_add_variation`,
-which comes from
-the energy identity of `Limit/Energy.lean`.
+which comes from the energy identity of `Limit/Energy.lean`.
 
 In the compactness theorems of the sources, a bound on the energy is the hypothesis on a sequence
 of curves; for Floer trajectories this bound depends only on `σ`, `γx`, `γy` and `β`.

@@ -97,8 +97,8 @@ theorem integrableOn_floerEnergyDensity_Ici_prod_Icc (hσ : σ.IsSymplectic) (hP
   have hψ : ContMDiff I I 2 ψ :=
     (timeDependentFlowDiffeomorph hc one_le_two hX 1 0).contMDiff.congr
       fun y ↦ (timeDependentFlowDiffeomorph_apply hc one_le_two hX 1 0 y).symm
-  have hψp : ψ p = p := timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions hX₁
-    x.property
+  have hψp : ψ p = p :=
+    timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions hX₁ x.property
   have hψσ : ∀ᶠ y in 𝓝 p, mpullback I I ψ σ.val y = σ.val y :=
     Eventually.of_forall fun y ↦ by
       rw [hσ.mpullback_timeDependentFlowOf_hamiltonianVectorField hH hc hX₁ 1 0]

@@ -79,10 +79,10 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 trajectory, for the Hamiltonian along the shifted flow line, is integrable over the strip
 `ℝ × [0, 1)`, and its integral there is at most the energy of the trajectory. -/
 theorem integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy
-    (hω : ω.IsClosed) {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH
-        (Fin.last n) t)) 1}
-    {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} (x : Trajectory σ γx γy
-        β)
+    (hω : ω.IsClosed)
+    {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+    (x : Trajectory σ γx γy β)
     (i : Fin (x.domain.length + 1)) (c : ℝ) :
     IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
         (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
@@ -151,8 +151,9 @@ translates `Z + (0, k)` of `Z`, along the subsequence
 The threshold depends on `σ` and on the auxiliary map `e`, and not on the trajectories. -/
 theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset
     (hω : ω.IsClosed) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ > 0, ∀ ⦃γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last
-        n) t)) 1⦄ ⦃β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)⦄
+    ∃ δ > 0, ∀
+      ⦃γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)⦄
       ⦃x : (k : ℕ) → Trajectory σ γx (γy k) (β k)⦄ ⦃i : (k : ℕ) → Fin ((x k).domain.length + 1)⦄
       ⦃c : ℕ → ℝ⦄ ⦃E₀ : ℝ⦄, (∀ k, (x k).energy ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)

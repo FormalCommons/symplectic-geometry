@@ -519,8 +519,8 @@ theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ γx γy β r} :
 /-- **Keeping only some of the extra marks on classes**: on the classes whose kept marks are
 stable, the class of the marked trajectory with only the extra marks `e i` kept, for any
 representative (`restrictMarks_mk`). -/
-def restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) : markedModuli σ
-    γx γy β m :=
+def restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) :
+    markedModuli σ γx γy β m :=
   mk (c.property.choose.restrictMarks e c.property.choose_spec.2)
 
 /-- Keeping only some extra marks of a class is keeping them on any of its marked trajectories. -/
@@ -540,8 +540,8 @@ theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) 
 
 /-- **The point of the marked domain of the class with fewer marks** is the point of the marked
 domain of the class with the other marks forgotten (`StableCurve.TreeCurve.toModuli_reindex`). -/
-theorem markedDomain_restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e)
-    :
+theorem markedDomain_restrictMarks
+    (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) :
     markedDomain (restrictMarks c) = StableCurve.forget (markLabelEmbedding e)
       (restrictMarks c).three_le_card (markedDomain (c : markedModuli σ γx γy β r)) := by
   obtain ⟨c, hc⟩ := c
@@ -586,8 +586,8 @@ theorem isOpen_restrictMarksSet :
 marks are stable, for the Gromov topologies: on graphs, it is the image under a continuous map
 (`graph_restrictMarks`), which is continuous for the Vietoris topology. -/
 theorem continuous_restrictMarks :
-    Continuous (restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) :=
-        by
+    Continuous
+      (restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) := by
   have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
   rw [isInducing_graph.continuous_iff]
   have : (graph ∘ restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) =
@@ -622,8 +622,8 @@ theorem isInducing_restrictMarks_markedDomain :
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x => ?_
   have h₃ := x.three_le_card
-  have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β
-      := β) e ↦
+  have hl := Filter.tendsto_comap
+    (f := fun c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)))
     (x := 𝓝 (restrictMarks ⟨mk x, hc⟩, markedDomain (mk x)))
   have hgraph := (continuous_graph.tendsto _).comp ((continuous_fst.tendsto _).comp hl)
@@ -755,8 +755,8 @@ variable {σ : JHSimplex ω n}
 trajectories with `r` and `s` extra marks and the same trajectory are the classes with fewer
 marks of one class `d` with some number `k` of extra marks, kept along embeddings
 `e : Fin r ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover `Fin k`. -/
-theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ γx γy β r) (c' : markedModuli σ γx γy β
-    s)
+theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ γx γy β r)
+    (c' : markedModuli σ γx γy β s)
     (h : forgetMarks r c = forgetMarks s c') :
     ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (d : markedModuli σ γx γy β k)
       (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
