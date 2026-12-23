@@ -267,19 +267,19 @@ def toUnfolding : c.Unfolding b₀ where
 the smooth locus, with `b₀`, is in the open set of the remarking. -/
 @[simp]
 theorem mem_toUnfolding_U_iff {x : Fin r → Σ i, (c.fibre b₀).X i} :
-    x ∈ (R.toUnfolding).U ↔ x ∈ (c.fibre b₀).marking.auxiliaryPositions ∧
+    x ∈ R.toUnfolding.U ↔ x ∈ (c.fibre b₀).marking.auxiliaryPositions ∧
       (b₀, c.normalizationLift b₀ ∘ x) ∈ R.U :=
   Iff.rfl
 
 /-- The base map of `toUnfolding` is that of the remarking at the lifted position. -/
 @[simp]
-theorem toUnfolding_base (x : (R.toUnfolding).U) :
-    (R.toUnfolding).base x = R.base (b₀, c.normalizationLift b₀ ∘ x.val) :=
+theorem toUnfolding_base (x : R.toUnfolding.U) :
+    R.toUnfolding.base x = R.base (b₀, c.normalizationLift b₀ ∘ x.val) :=
   (rfl)
 
 /-- The arrows of `toUnfolding` are those of the remarking. -/
-theorem toUnfolding_iso (x : (R.toUnfolding).U) :
-    (R.toUnfolding).iso x =
+theorem toUnfolding_iso (x : R.toUnfolding.U) :
+    R.toUnfolding.iso x =
       R.iso x.val (R.mem_toUnfolding_U_iff.1 x.property).1
         (R.mem_toUnfolding_U_iff.1 x.property).2 :=
   (rfl)
