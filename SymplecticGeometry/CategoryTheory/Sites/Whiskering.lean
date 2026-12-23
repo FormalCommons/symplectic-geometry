@@ -23,7 +23,8 @@ internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomo
 `MonoidalClosed.unitNatIso : 𝟭 A ≅ ihom (𝟙_ A)`. For sheaves of modules over a commutative ring
 `R`, this identifies the sheaf `Hom(R, F)` with `F`, a section `φ : R ⟶ F(U)` going to `φ 1`.
 Composing with the internal hom out of a tensor product `x ⊗ y` is composing with `ihom x` and
-then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`).
+then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`). For three objects,
+the two ways of currying agree up to the associator of `A`.
 
 ## Main declarations
 
@@ -44,6 +45,9 @@ then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`).
   whose two directions `MonoidalClosed.ihomCurry` and `MonoidalClosed.ihomUncurry` the simp lemmas
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_hom_app_hom_app` and
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_inv_app_hom_app` give.
+* `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_trans_isoWhiskerRight_trans_associator`:
+  `sheafComposeIhomTensorIso` is coherent with the associator of `A`, for three objects, as
+  internal currying is (`MonoidalClosed.ihomCurry_comp_ihom_map_ihomCurry`).
 -/
 
 public section
@@ -173,6 +177,31 @@ theorem sheafComposeIhomTensorIso_inv_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) 
   simp [sheafComposeIhomTensorIso]
 
 end Tensor
+
+section Assoc
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] (L₁ L₂ L₃ : A)
+  [J.HasSheafCompose (ihom L₁)] [J.HasSheafCompose (ihom L₂)] [J.HasSheafCompose (ihom L₃)]
+  [J.HasSheafCompose (ihom (L₁ ⊗ L₂))] [J.HasSheafCompose (ihom (L₂ ⊗ L₃))]
+  [J.HasSheafCompose (ihom ((L₁ ⊗ L₂) ⊗ L₃))] [J.HasSheafCompose (ihom (L₁ ⊗ (L₂ ⊗ L₃)))]
+
+/-- Currying sheaves of internal homs is coherent with the associator: as isomorphisms
+`sheafCompose J (ihom ((L₁ ⊗ L₂) ⊗ L₃)) ≅
+sheafCompose J (ihom L₁) ⋙ sheafCompose J (ihom L₂) ⋙ sheafCompose J (ihom L₃)`, splitting off
+`L₃` from `L₁ ⊗ L₂` and then `L₂` from `L₁` agrees with passing along the associator
+`(α_ L₁ L₂ L₃).ihomCongrLeft`, splitting off `L₂ ⊗ L₃` from `L₁` and then `L₃` from `L₂`. -/
+theorem sheafComposeIhomTensorIso_trans_isoWhiskerRight_trans_associator :
+    sheafComposeIhomTensorIso (J := J) (L₁ ⊗ L₂) L₃ ≪≫
+        Functor.isoWhiskerRight (sheafComposeIhomTensorIso L₁ L₂) (sheafCompose J (ihom L₃)) ≪≫
+        Functor.associator _ _ _ =
+      sheafComposeMapIso J (α_ L₁ L₂ L₃).ihomCongrLeft ≪≫
+        sheafComposeIhomTensorIso L₁ (L₂ ⊗ L₃) ≪≫
+        Functor.isoWhiskerLeft (sheafCompose J (ihom L₁)) (sheafComposeIhomTensorIso L₂ L₃) := by
+  refine Iso.ext (NatTrans.ext (funext fun F ↦ ObjectProperty.hom_ext _
+    (NatTrans.ext (funext fun U ↦ ?_))))
+  simp [MonoidalClosed.ihomCurry_comp_ihom_map_ihomCurry]
+
+end Assoc
 
 section ModuleCat
 
