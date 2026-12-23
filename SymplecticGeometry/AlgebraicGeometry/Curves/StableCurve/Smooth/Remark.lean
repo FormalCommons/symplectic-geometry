@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Uni
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 
 /-!
 # Moving marks along the universal curve
@@ -62,6 +63,19 @@ points of that source lie on the one component where the marks of `t j` project 
 of special points, and the tree with moved marks is stable (`TreeCurve.isStable_moveMarks_iff`,
 `isStable_remarkTree_of_mem_remarkChartSet`).
 
+At a position, the cross ratios of `remarkBase` are cross ratios of coordinates that need no
+tree. For three labels `s`, `remarkCoords s (b, y)` gives a mark `inl k` its normalized coordinate
+in `b` with respect to `s`, and a mark `inr j` the fibre coordinate of `y j` for `s`. On a
+component `v` of a stable tree `C` that represents `b`, onto which the marks of `s` project apart,
+the Möbius map that sends these three projections to `0`, `1`, `∞` sends the projection onto `v`
+of each mark of the tree with moved marks to its coordinate
+(`exists_pgl_smul_pointToward_remarkTree`); for a mark `inr j` this is
+`TreeCurve.crossRatios_addMark_snocNone`. Since Möbius maps keep cross ratios, the cross ratio of
+`remarkBase (b, y)` at a quadruple is that of the coordinates of its labels as soon as the first
+three of them are distinct (`coe_remarkBase_apply_eq_crossRatio_remarkCoords`), and every
+quadruple has such an `s` (`exists_remarkCoords_pairwise_ne`), since every component of `C` has
+three labels whose marks project apart onto it.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
@@ -74,6 +88,8 @@ of special points, and the tree with moved marks is stable (`TreeCurve.isStable_
 * `SymplecticGeometry.StableCurve.remarkChartSet`: an open set of pairs `(b, y)`, containing the
   marks of a base point for suitable triples of labels, such that the tree with moved marks is
   stable at the positions in it.
+* `SymplecticGeometry.StableCurve.remarkCoords`: normalized coordinates of the marks at a pair
+  `(b, y)`, which do not depend on a tree.
 
 ## Main results
 
@@ -92,6 +108,10 @@ of special points, and the tree with moved marks is stable (`TreeCurve.isStable_
   `SymplecticGeometry.StableCurve.exists_mem_remarkChartSet_markSection`,
   `SymplecticGeometry.StableCurve.isStable_remarkTree_of_mem_remarkChartSet`: `remarkChartSet` is
   open, contains the marks of a base point, and needs no stabilization at the positions in it.
+* `SymplecticGeometry.StableCurve.coe_remarkBase_apply_eq_crossRatio_remarkCoords`,
+  `SymplecticGeometry.StableCurve.exists_remarkCoords_pairwise_ne`: at a position, each cross
+  ratio of `remarkBase` is the cross ratio of the coordinates `remarkCoords s` of its labels, for
+  every `s` in which the first three are distinct, and such an `s` exists.
 
 ## References
 
@@ -627,6 +647,113 @@ theorem isStable_remarkTree_of_mem_remarkChartSet {t : M → Fin 3 ↪ K ⊕ M}
     exact (ht j).1
 
 end RemarkChartSet
+
+/-! ### The cross ratios of `remarkBase` in normalized coordinates -/
+
+section RemarkCoords
+
+open TreeCurve OnePoint
+open scoped MatrixGroups
+
+variable {K M : Type*} [Fintype K] [Fintype M]
+
+/-- **Normalized coordinates of the marks at a pair.** For three distinct labels `s` and a pair
+`p = (b, y)`, the coordinate of a mark `inl k` is its normalized coordinate
+`normalizedCoords b s (inl k)` in `b`, and the coordinate of a mark `inr j` is the fibre coordinate
+of `y j` for `s`: the normalized coordinate of the extra mark `none` of `y j` with respect to the
+marks `some (s 0)`, `some (s 1)`, `some (s 2)`. At a position, the cross ratios of `remarkBase`
+are the cross ratios of these coordinates (`coe_remarkBase_apply_eq_crossRatio_remarkCoords`). -/
+def remarkCoords (s : Fin 3 ↪ K ⊕ M) (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) :
+    K ⊕ M → OnePoint ℂ :=
+  Sum.elim (fun k ↦ normalizedCoords (p.1 : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) s (.inl k))
+    fun j ↦ normalizedCoords ((p.2 j : Moduli (Option (K ⊕ M))) : (Fin 4 ↪ Option (K ⊕ M)) →
+      OnePoint ℂ) (s.trans .some) none
+
+/-- The coordinate of a mark `inl k` is its normalized coordinate in the base point. -/
+@[simp]
+theorem remarkCoords_inl (s : Fin 3 ↪ K ⊕ M)
+    (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) (k : K) :
+    remarkCoords s p (.inl k) =
+      normalizedCoords (p.1 : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) s (.inl k) :=
+  (rfl)
+
+/-- The coordinate of a mark `inr j` is the fibre coordinate of the point `p.2 j`. -/
+@[simp]
+theorem remarkCoords_inr (s : Fin 3 ↪ K ⊕ M)
+    (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) (j : M) :
+    remarkCoords s p (.inr j) =
+      normalizedCoords ((p.2 j : Moduli (Option (K ⊕ M))) : (Fin 4 ↪ Option (K ⊕ M)) →
+        OnePoint ℂ) (s.trans .some) none :=
+  (rfl)
+
+variable [DecidableEq K] [DecidableEq M] {h : 3 ≤ Fintype.card (K ⊕ M)}
+  {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+
+/-- **The coordinates of the marks through a component.** Let `C` be a stable tree that represents
+`p.1`, and `v` a component onto which the marks of `s` in `C` project to pairwise distinct points.
+There is a Möbius map that sends the projection onto `v` of every mark of the tree with the marks
+moved to `p` to its coordinate `remarkCoords s p`. -/
+theorem exists_pgl_smul_pointToward_remarkTree (hp : p ∈ remarkPositions h)
+    {C : TreeCurve (K ⊕ M)} (hC : C.IsStable) (hb : C.toModuli hC = p.1) {s : Fin 3 ↪ K ⊕ M}
+    {v : C.V} (hv : Function.Injective fun k ↦ C.pointToward v (s k)) :
+    ∃ g : PGL(2, ℂ), ∀ l, remarkCoords s p l = g • (remarkTree hC hp hb).pointToward v l := by
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hv
+  obtain ⟨g, h0, h1, h2⟩ := exists_pgl_smul_eq_zero_one_infty h01 h02 h12
+  refine ⟨g, fun l ↦ ?_⟩
+  rw [← crossRatio_eq_smul _ h0 h1 h2]
+  rcases l with k | j
+  · rw [remarkCoords_inl, ← hb, coe_toModuli, normalizedCoords_crossRatios_eq_crossRatio hv,
+      ← pointTowardPoint_mk_marking_point (remarkTree hC hp hb) v (.inl k),
+      marking_point_moveMarks_inl, pointTowardPoint_withMarking, pointTowardPoint_mk_marking_point]
+  · rw [remarkCoords_inr, ← coe_fiberHomeomorph_fiberPoints hC hb
+        (proj_eq_of_mem_remarkPositions hp) j, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
+      normalizedCoords_of_notMem _ s.none_notMem_range_trans_some,
+      ← Function.Embedding.snocNone_def, crossRatios_addMark_snocNone _ _ hv,
+      ← pointTowardPoint_mk_marking_point (remarkTree hC hp hb) v (.inr j)]
+    congr 1
+    -- A rewrite with `mk_marking_point_moveMarks_inr` fails here: the point of the glued curve
+    -- is taken for the gluing data of the tree with moved marks, which is that of `C` by `rfl`.
+    exact (congrArg (C.pointTowardPoint v) (mk_marking_point_moveMarks_inr C _ _ _ _ j)).symm.trans
+      (pointTowardPoint_withMarking C _ v _).symm
+
+/-- **The cross ratios of `remarkBase` in normalized coordinates.** At a position `p`, for a
+quadruple `q` and three labels `s` such that the coordinates `remarkCoords s p` of `q 0`, `q 1`,
+`q 2` are pairwise distinct, the cross ratio of `remarkBase h p` at `q` is the cross ratio of the
+coordinates of `q 0`, `q 1`, `q 2`, `q 3`. Such an `s` exists for every `q`
+(`exists_remarkCoords_pairwise_ne`). -/
+theorem coe_remarkBase_apply_eq_crossRatio_remarkCoords (hp : p ∈ remarkPositions h)
+    (q : Fin 4 ↪ K ⊕ M) {s : Fin 3 ↪ K ⊕ M}
+    (h01 : remarkCoords s p (q 0) ≠ remarkCoords s p (q 1))
+    (h02 : remarkCoords s p (q 0) ≠ remarkCoords s p (q 2))
+    (h12 : remarkCoords s p (q 1) ≠ remarkCoords s p (q 2)) :
+    (remarkBase h p : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) q =
+      crossRatio (remarkCoords s p (q 0)) (remarkCoords s p (q 1)) (remarkCoords s p (q 2))
+        (remarkCoords s p (q 3)) := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  obtain ⟨v, hv⟩ := C.exists_injective_pointToward s
+  obtain ⟨g, hg⟩ := exists_pgl_smul_pointToward_remarkTree hp hC hb hv
+  simp only [hg, ne_eq, smul_left_cancel_iff] at h01 h02 h12 ⊢
+  rw [crossRatio_smul, coe_remarkBase hp hC hb, crossRatios_eq_crossRatio h01 h02 h12]
+
+omit [DecidableEq K] [DecidableEq M] in
+/-- **Three labels in which a quadruple has distinct coordinates.** At a position `p`, for every
+quadruple `q` there are three labels `s` such that the coordinates `remarkCoords s p` of `q 0`,
+`q 1`, `q 2` are pairwise distinct, so that `coe_remarkBase_apply_eq_crossRatio_remarkCoords`
+applies. -/
+theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 4 ↪ K ⊕ M) :
+    ∃ s : Fin 3 ↪ K ⊕ M, remarkCoords s p (q 0) ≠ remarkCoords s p (q 1) ∧
+      remarkCoords s p (q 0) ≠ remarkCoords s p (q 2) ∧
+      remarkCoords s p (q 1) ≠ remarkCoords s p (q 2) := by
+  classical
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  -- A component on which the first three marks of `q` lie apart in the tree with moved marks,
+  -- and three labels whose marks in `C` lie apart on it.
+  obtain ⟨v, hv⟩ := exists_pairwise_ne_pointToward (C := remarkTree hC hp hb) q
+  obtain ⟨s, hs⟩ := exists_embedding_injective_pointToward hC v
+  obtain ⟨g, hg⟩ := exists_pgl_smul_pointToward_remarkTree hp hC hb hs
+  exact ⟨s, by simpa only [hg, ne_eq, smul_left_cancel_iff] using hv⟩
+
+end RemarkCoords
 
 end SymplecticGeometry.StableCurve
 
