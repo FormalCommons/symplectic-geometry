@@ -75,14 +75,6 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M)) (x : M → GluedCurve C.data)
   (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
   (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k)))
 
-include hx hn hm in
-/-- The lifts to the normalization of the points `x j` are a position of the auxiliary marks
-`inr j` of `C`. -/
-theorem out_mem_auxiliaryPositions :
-    (fun j ↦ (x j).out) ∈ C.marking.auxiliaryPositions :=
-  Marking.mem_auxiliaryPositions_iff.2 ⟨Quotient.out_injective.comp hx, fun j ↦
-    ⟨out_notMem_flagPointSet (hn j), fun k h ↦ hm j k (by rw [← Quotient.out_eq (x j), h])⟩⟩
-
 /-- **A tree of spheres with its marks `inr j` moved.** For pairwise distinct points `x j` of the
 glued curve of `C`, none of them a node or a mark `inl k`, the tree of spheres with the
 components, nodes and marks `inl k` of `C`, and the mark `inr j` at the lift of `x j` to the
