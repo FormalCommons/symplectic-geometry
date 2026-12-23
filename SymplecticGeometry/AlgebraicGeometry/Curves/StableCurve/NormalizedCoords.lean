@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Data.Fin.VecNotation
@@ -55,12 +56,16 @@ coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`).
   whose normalized coordinates are distinct is the vector of cross ratios of a configuration.
 * `SymplecticGeometry.StableCurve.normalizedCoords_eq_crossRatio_normalizedCoords`: the
   normalized coordinates with respect to another triple, through a cross ratio.
+* `SymplecticGeometry.StableCurve.apply_eq_crossRatio_normalizedCoords`: the value of `w` at a
+  quadruple, as a cross ratio of normalized coordinates.
 * `SymplecticGeometry.StableCurve.apply_eq_coe_mul`: the value of `w` at `c, b, a, e` is the
   product of its finite values at `c, b, a, d` and at `c, d, a, e`.
 * `SymplecticGeometry.StableCurve.apply_eq_apply_of_coe_eq_swap_pairs`: the value of `w` does
   not change when the two pairs of a quadruple are exchanged.
 * `SymplecticGeometry.StableCurve.apply_eq_apply_of_coe_eq_swap_within_pairs`: nor when the two
   labels of each pair are exchanged.
+* `SymplecticGeometry.StableCurve.exists_perm_apply_three_eq_and_apply_trans_eq`: a reordering
+  of a quadruple by the Klein four-group that moves any label last and keeps the value of `w`.
 * `SymplecticGeometry.StableCurve.apply_eq_coe_mul_of_swap_pairs`: the same product, with the
   second factor read at `a, e, c, d`.
 * `SymplecticGeometry.StableCurve.apply_eq_inversion_smul_of_coe_eq_swap_first_third`: exchanging
@@ -170,6 +175,20 @@ theorem normalizedCoords_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → O
     (h.ne (by decide : (0 : Fin 3) ≠ 2)) (h.ne (by decide : (1 : Fin 3) ≠ 2))).tendsto.comp
     (tendsto_pi_nhds.2 hpc)
 
+/-- **The value at a quadruple as a cross ratio of normalized coordinates.** Let
+`w ∈ moduliSet L`, `t` a triple of labels and `q` a quadruple of labels whose first three labels
+have distinct normalized coordinates with respect to `t`. Then `w q` is the cross ratio of the
+normalized coordinates of `q 0`, `q 1`, `q 2`, `q 3` with respect to `t`: it is the normalized
+coordinate of `q 3` with respect to the first three labels of `q` (`normalizedCoords_init_last`),
+which the change of triple `normalizedCoords_eq_crossRatio_normalizedCoords` writes through `t`. -/
+theorem apply_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t : Fin 3 ↪ L} {q : Fin 4 ↪ L}
+    (h : Injective fun k ↦ normalizedCoords w t (Fin.Embedding.init q k)) :
+    w q = crossRatio (normalizedCoords w t (q 0)) (normalizedCoords w t (q 1))
+      (normalizedCoords w t (q 2)) (normalizedCoords w t (q 3)) := by
+  rw [← normalizedCoords_init_last w q, normalizedCoords_eq_crossRatio_normalizedCoords hw h]
+  simp [Fin.Embedding.init_apply]
+
 /-- **The cross ratio across a label, as a product.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`,
 `q` be the quadruples of labels `c, b, a, d`, then `c, d, a, e`, then `c, b, a, e`. If `w q₁` and
 `w q₂` are finite, then `w q` is their product. For configurations, this says that the Möbius map
@@ -219,6 +238,29 @@ theorem apply_eq_apply_of_coe_eq_swap_within_pairs {w : (Fin 4 ↪ L) → OnePoi
     (hp.ne (by decide : (0 : Fin 4) ≠ 2)) (hp.ne (by decide : (0 : Fin 4) ≠ 3))
     (hp.ne (by decide : (1 : Fin 4) ≠ 2)) (hp.ne (by decide : (1 : Fin 4) ≠ 3))
     (hp.ne (by decide : (2 : Fin 4) ≠ 3))
+
+/-- **Any label of a quadruple can be moved last.** For every `k : Fin 4` there is a
+permutation `σ` of `Fin 4` with `σ 3 = k` such that every `w ∈ moduliSet L` takes the same value
+at `q` and at `q ∘ σ`, for every quadruple `q`. The permutations are those of the Klein four-group:
+the identity, the exchange of the two pairs (`apply_eq_apply_of_coe_eq_swap_pairs`), the exchange
+within each pair (`apply_eq_apply_of_coe_eq_swap_within_pairs`), and their product. -/
+theorem exists_perm_apply_three_eq_and_apply_trans_eq (k : Fin 4) :
+    ∃ σ : Equiv.Perm (Fin 4), σ 3 = k ∧
+      ∀ {w : (Fin 4 ↪ L) → OnePoint ℂ}, w ∈ moduliSet L → ∀ q, w (σ.toEmbedding.trans q) = w q := by
+  have hsp {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L) (q : Fin 4 ↪ L) :
+      w ((Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3).toEmbedding.trans q) = w q :=
+    apply_eq_apply_of_coe_eq_swap_pairs hw (by ext i; fin_cases i <;> rfl)
+  have hwp {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L) (q : Fin 4 ↪ L) :
+      w ((Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3).toEmbedding.trans q) = w q :=
+    apply_eq_apply_of_coe_eq_swap_within_pairs hw (by ext i; fin_cases i <;> rfl)
+  fin_cases k
+  · refine ⟨Equiv.swap 0 1 * Equiv.swap 2 3 * (Equiv.swap 0 2 * Equiv.swap 1 3), by decide,
+      fun hw q ↦ ?_⟩
+    rw [Equiv.Perm.mul_def, Equiv.trans_toEmbedding, Function.Embedding.trans_assoc, hsp hw,
+      hwp hw]
+  · exact ⟨_, by decide, fun hw q ↦ hsp hw q⟩
+  · exact ⟨_, by decide, fun hw q ↦ hwp hw q⟩
+  · exact ⟨1, rfl, fun _ _ ↦ rfl⟩
 
 /-- **The cross ratio across a label, as a product, with the pairs of the second quadruple
 exchanged.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`, `q` be the quadruples of labels
@@ -272,9 +314,8 @@ theorem eq_of_forall_normalizedCoords_eq {ι : Type*} {w w' : (Fin 4 ↪ L) → 
     (h : ∀ v, normalizedCoords w (t v) = normalizedCoords w' (t v)) : w = w' := by
   funext q
   obtain ⟨v, hv⟩ := ht (Fin.Embedding.init q)
-  rw [← normalizedCoords_init_last w, ← normalizedCoords_init_last w',
-    normalizedCoords_eq_crossRatio_normalizedCoords hw hv,
-    normalizedCoords_eq_crossRatio_normalizedCoords hw' (h v ▸ hv), h v]
+  rw [apply_eq_crossRatio_normalizedCoords hw hv,
+    apply_eq_crossRatio_normalizedCoords hw' (h v ▸ hv), h v]
 
 end StableCurve
 
