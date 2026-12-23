@@ -45,6 +45,8 @@ from a lift.
 
 ## Main definitions
 
+* `PreAbstractSimplicialComplex.relativeTopCyclesToSupportedOn`: the map sending a relative top
+  cycle to its image as a `k`-chain of `A` supported on `K`.
 * `PreAbstractSimplicialComplex.relativeTopCyclesToRelativeChain`: the map sending a relative top
   cycle to its class as a relative `k`-chain of the pair `(K, K.pseudomanifoldBoundary k)` in `A`.
 * `PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology`: the linear isomorphism between
@@ -108,16 +110,44 @@ theorem map_inclusion_mem_supportedOn_of_mem_relativeTopCycles
     OrderedSimplicialChain.map R (SimplicialMap.inclusion h) k z ∈ supportedOn A R K k :=
   (map_inclusion_mem_supportedOn_iff h).mpr (relativeTopCycles_le_supportedOn R k hz)
 
+/-- A relative top cycle of `K`, as a `k`-chain supported on `K` of an abstract simplicial complex
+`A` containing `K`: the cells of `addSingletons ι K` are sent to the cells of `A` with the same
+vertices. -/
+def relativeTopCyclesToSupportedOn (hKA : K ≤ A.toPreAbstractSimplicialComplex) (k : ℕ) :
+    K.relativeTopCycles R k →ₗ[R] supportedOn A R K k :=
+  LinearMap.restrict
+    (OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k)
+    fun _ hz ↦ map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ hz
+
+/-- The chain of `A` given by a relative top cycle is its image under the inclusion
+`addSingletons ι K ≤ A`. -/
+@[simp]
+theorem coe_relativeTopCyclesToSupportedOn_apply (hKA : K ≤ A.toPreAbstractSimplicialComplex)
+    {k : ℕ} (z : K.relativeTopCycles R k) :
+    (relativeTopCyclesToSupportedOn hKA k z : OrderedSimplicialChain A R k) =
+      OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k z :=
+  LinearMap.coe_restrict_apply _ _
+
 /-- The class, as a relative `k`-chain of the pair `(K, K.pseudomanifoldBoundary k)` in an
-abstract simplicial complex `A` containing `K`, of a relative top cycle of `K`: the cells of
-`addSingletons ι K` are sent to the cells of `A` with the same vertices. -/
+abstract simplicial complex `A` containing `K`, of a relative top cycle of `K`: the class of its
+image as a chain of `A` supported on `K` (`relativeTopCyclesToSupportedOn`). -/
 def relativeTopCyclesToRelativeChain (hKA : K ≤ A.toPreAbstractSimplicialComplex) (k : ℕ) :
     K.relativeTopCycles R k →ₗ[R]
       RelativeOrderedSimplicialChain A R K (K.pseudomanifoldBoundary k) k :=
-  Submodule.mkQ _ ∘ₗ LinearMap.codRestrict (supportedOn A R K k)
-    (OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k ∘ₗ
-      (K.relativeTopCycles R k).subtype)
-    fun z ↦ map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ z.property
+  Submodule.mkQ _ ∘ₗ relativeTopCyclesToSupportedOn hKA k
+
+theorem relativeTopCyclesToRelativeChain_def (hKA : K ≤ A.toPreAbstractSimplicialComplex)
+    (k : ℕ) :
+    relativeTopCyclesToRelativeChain (R := R) hKA k =
+      Submodule.mkQ _ ∘ₗ relativeTopCyclesToSupportedOn hKA k :=
+  (rfl)
+
+/-- A relative top cycle goes to the class of its image as a chain of `A` supported on `K`. -/
+theorem relativeTopCyclesToRelativeChain_eq_mk (hKA : K ≤ A.toPreAbstractSimplicialComplex)
+    {k : ℕ} (z : K.relativeTopCycles R k) :
+    relativeTopCyclesToRelativeChain hKA k z =
+      Submodule.Quotient.mk (relativeTopCyclesToSupportedOn hKA k z) :=
+  (rfl)
 
 /-- A relative top cycle goes to the class of its image under the inclusion
 `addSingletons ι K ≤ A`. -/

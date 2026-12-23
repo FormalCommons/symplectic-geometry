@@ -91,6 +91,9 @@ retriangulations have a common refinement.
   the standard `2`-simplex.
 * `OrderedTriangulation.Retriangulation`: retriangulations, with
   `Retriangulation.toOrderedTriangulation` and `Retriangulation.toPLHomeomorph`.
+* `OrderedTriangulation.Retriangulation.defaultVerticesOrderIso`: the vertices of the trivial
+  retriangulation, the coordinate complex, are the vectors `Pi.single v 1`, ordered as the
+  vertices `v` of `s`.
 
 ## Main results
 
@@ -1034,10 +1037,14 @@ theorem ofIsSubdivision_complex (L : Geometry.SimplicialComplex ℝ (s.ι → �
     (ofIsSubdivision L hL h).complex = L :=
   (rfl)
 
-/-- The trivial retriangulation: the coordinate complex itself. -/
+/-- The trivial retriangulation: the coordinate complex itself, with its vertices
+`Pi.single v 1` ordered as the vertices `v` of `s` (`Retriangulation.defaultVerticesOrderIso`). -/
 instance : Inhabited s.Retriangulation :=
-  ⟨ofIsSubdivision s.K.coordComplex s.K.finite_faces_coordComplex
-    (Geometry.SimplicialComplex.IsSubdivision.refl _)⟩
+  ⟨{ complex := s.K.coordComplex
+     finite_faces := s.K.finite_faces_coordComplex
+     isSubdivision := Geometry.SimplicialComplex.IsSubdivision.refl _
+     linearOrder := LinearOrder.lift' s.K.coordComplexVerticesEquiv.symm
+       s.K.coordComplexVerticesEquiv.symm.injective }⟩
 
 @[simp]
 theorem default_complex : (default : s.Retriangulation).complex = s.K.coordComplex :=
@@ -1083,6 +1090,40 @@ that its vertex type and complex are those of `r.complex` by definition. -/
 theorem toOrderedTriangulation_e (r : s.Retriangulation) :
     r.toOrderedTriangulation.e = r.homeomorph :=
   (rfl)
+
+/-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
+isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
+def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedTriangulation.ι where
+  toEquiv := s.K.coordComplexVerticesEquiv
+  map_rel_iff' {v w} := by
+    -- The order of `default` is lifted along the inverse bijection (`LinearOrder.lift'`), which
+    -- has no lemma stating its order: its comparisons unfold to those of the preimages.
+    change s.K.coordComplexVerticesEquiv.symm (s.K.coordComplexVerticesEquiv v) ≤
+      s.K.coordComplexVerticesEquiv.symm (s.K.coordComplexVerticesEquiv w) ↔ v ≤ w
+    simp only [Equiv.symm_apply_apply]
+
+@[simp]
+theorem coe_defaultVerticesOrderIso_apply (v : s.ι) :
+    ((defaultVerticesOrderIso v).val : s.ι → ℝ) = Pi.single v 1 :=
+  s.K.coe_coordComplexVerticesEquiv_apply v
+
+/-- The inverse of `defaultVerticesOrderIso` sends the vertex `Pi.single v 1` of the trivial
+retriangulation back to `v`. -/
+@[simp]
+theorem defaultVerticesOrderIso_symm_mk_single (v : s.ι)
+    (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
+    defaultVerticesOrderIso.symm ⟨Pi.single v 1, hv⟩ = v :=
+  defaultVerticesOrderIso.symm_apply_eq.mpr (Subtype.ext (coe_defaultVerticesOrderIso_apply v).symm)
+
+/-- In the order of the trivial retriangulation, the vertex `Pi.single v 1` is below
+`Pi.single w 1` exactly when `v ≤ w`. -/
+@[simp]
+theorem default_mk_single_le_mk_single_iff {v w : s.ι}
+    (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices)
+    (hw : Pi.single w (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
+    @LE.le (default : s.Retriangulation).toOrderedTriangulation.ι _ ⟨_, hv⟩ ⟨_, hw⟩ ↔ v ≤ w :=
+  defaultVerticesOrderIso.symm.le_iff_le.symm.trans <| by
+    rw [defaultVerticesOrderIso_symm_mk_single, defaultVerticesOrderIso_symm_mk_single]
 
 /-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
 coordinates it is the linear map sending each vertex of the retriangulation to its position in
