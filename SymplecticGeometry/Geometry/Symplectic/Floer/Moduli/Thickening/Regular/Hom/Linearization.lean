@@ -213,22 +213,19 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
     funext fun z ↦ by
       rw [Function.comp_apply, Function.comp_apply,
         TrajectoryDomain.puncturedHomeomorph_spherePoint]
-  have hφ : IsPseudoholomorphicAt j j φ z :=
-    isPseudoholomorphicAt_ofComplexManifold_iff.2 (φ.mdifferentiable (by simp) z)
+  have hφ : IsPseudoholomorphicAt j j φ z := ε.toIso.isPseudoholomorphicAt_componentDiffeomorph a z
   have hlin : IsComplexLinear (j.almostComplexStructureAt z).toLinearMap
       (j.almostComplexStructureAt (φ z)).toLinearMap
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap := by
     have h := ε.toIso.isComplexLinear_realMFDeriv ⟨a, z⟩
-    rwa [ε.toIso.realMFDeriv_mk a (show OnePoint ℂ from z), show (ε.toIso ⟨a, z⟩).snd = φ z from
-      congrArg Sigma.snd (ε.toIso.mk_componentDiffeomorph_apply a z).symm] at h
+    rwa [ε.toIso.realMFDeriv_mk a (show OnePoint ℂ from z), ε.toIso.snd_apply_mk a z] at h
   set Jy := σ.J ((ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
     (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1)
   have hcr : cauchyRiemannSection j Jy
         (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) z =
       (cauchyRiemannSection j Jy (fun z ↦ u (y.domain.spherePoint ha' z)) (φ z)).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) := by
-    have hloc := (φ.restrictScalars' ℝ).isLocalDiffeomorph z
-    rw [Diffeomorph.coe_restrictScalars'] at hloc
+    have hloc := ε.toIso.isLocalDiffeomorph_componentDiffeomorph_real a z
     rw [hu]
     exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt hφ hloc
       (by simp) _
