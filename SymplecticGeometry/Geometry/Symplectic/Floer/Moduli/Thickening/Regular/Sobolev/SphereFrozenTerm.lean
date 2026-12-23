@@ -25,17 +25,13 @@ sum is an inhomogeneous term on `a × M` in the sense of McDuff–Salamon, Appen
 Floer counterpart of `StableMap.ThickenedMap.frozenInhomogeneousTerm`, and the statements and
 proofs follow those of `StableMap/Thickening/Regular/FrozenTerm.lean`:
 
-* `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`: for a family of real
-  linear maps `P z q : T_z X → T_q M` on a complex manifold `X` that is smooth from `TX × M` to
-  `TM`, so is its complex-antilinear part for the structure of `X` and an almost complex
-  structure `J` of `M` at `q`; the proof is that of
-  `StableMap.Datum.contMDiff_complexAntilinearPart_pullback_tangentBundle`, for any such family.
 * `SymplecticGeometry.Floer.ThickeningDatum.contMDiff_spherePerturbation_tangentBundle`: the
   perturbation term of a datum on a sphere, at the constant map with value `q`, is smooth in this
   sense, jointly in the point of the sphere and in `q`, by
   `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle` on the segment and since it
   vanishes off it; and so is its antilinear part
-  (`ThickeningDatum.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle`).
+  (`ThickeningDatum.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle`, by
+  `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`).
   At a point `z` the term depends on the map only through its value at `z`
   (`ThickeningDatum.spherePerturbation_eq_const`).
 * `SymplecticGeometry.Floer.ThickenedTrajectory.sphereFrozenTerm`: the inhomogeneous term for
@@ -63,54 +59,6 @@ open AlgebraicTopology HomotopyGroup Set Bundle TauCeti TauCeti.NodalGluing
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
-
-section AntilinearPart
-
-variable {F H : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ F H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (⊤ : ℕ∞) M] {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
-  [IsManifold 𝓘(ℂ) (⊤ : ℕ∞) X]
-
-/-- **The antilinear part of a smooth family of linear maps is smooth.** Let `P z q` be real
-linear maps from `T_z X` to `T_q M`, for a complex manifold `X`, such that
-`(v, q) ↦ (q, P z q v)`, with `z` the base point of `v`, is smooth from `TX × M` to `TM`. Then
-the same holds for the complex-antilinear part of `P z q` for the complex structure of `X` at `z`
-and an almost complex structure `J` of `M` at `q`. -/
-theorem contMDiff_complexAntilinearPart_tangentBundle (J : SmoothAlmostComplexStructure I M)
-    (P : ∀ (z : X) (q : M), TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I q)
-    (hP : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
-      fun p : TangentBundle 𝓘(ℝ, ℂ) X × M ↦
-        (⟨p.2, P p.1.proj p.2 p.1.snd⟩ : TangentBundle I M)) :
-    ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
-      fun p : TangentBundle 𝓘(ℝ, ℂ) X × M ↦
-        (⟨p.2, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ X).almostComplexStructureAt
-            p.1.proj).toLinearMap
-          (J.almostComplexStructureAt p.2).toLinearMap (P p.1.proj p.2) p.1.snd⟩ :
-            TangentBundle I M) := by
-  -- The complex structure of `X`, applied to the tangent vectors, is smooth on `TX`.
-  have hj : ContMDiff 𝓘(ℝ, ℂ).tangent 𝓘(ℝ, ℂ).tangent (⊤ : ℕ∞)
-      fun v : TangentBundle 𝓘(ℝ, ℂ) X ↦ (⟨v.proj,
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ X) v.proj v.snd⟩ :
-          TangentBundle 𝓘(ℝ, ℂ) X) :=
-    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ X).toEndomorphism.contMDiff.comp
-      (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))).clm_bundle_apply contMDiff_id
-  -- The family on the rotated vector, and `J` at `q` applied to it.
-  have h2 : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
-      fun p : TangentBundle 𝓘(ℝ, ℂ) X × M ↦
-        (⟨p.2, P p.1.proj p.2
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ X) p.1.proj p.1.snd)⟩ :
-            TangentBundle I M) :=
-    hP.comp ((hj.comp contMDiff_fst).prodMk contMDiff_snd)
-  have hJ := (J.toEndomorphism.contMDiff.comp contMDiff_snd).clm_bundle_apply h2
-  refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace (hP.add_sectionAlong hJ)).congr
-    fun p ↦ ?_
-  rw [complexAntilinearPart_apply,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
-  simp only [ContinuousLinearMap.coe_coe]
-
-end AntilinearPart
 
 namespace Floer
 
@@ -173,7 +121,8 @@ theorem contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle
           (J.almostComplexStructureAt p.2).toLinearMap
           (α.spherePerturbation h m e φ (fun _ ↦ p.2) hv p.1.proj) p.1.snd⟩ :
             TangentBundle I M) :=
-  contMDiff_complexAntilinearPart_tangentBundle J
+  contMDiff_complexAntilinearPart_tangentBundle
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
     (fun z q ↦ α.spherePerturbation h m e φ (fun _ ↦ q) hv z)
     (α.contMDiff_spherePerturbation_tangentBundle h m e φ hv)
 
@@ -207,9 +156,7 @@ coordinate `s` of the point of attachment, this is the inhomogeneous term for `J
 component `⟨a, ha⟩` of the spheres of `x` whose value at `(y, q)` is the sum over the data `α`
 of the antilinear parts, for the structure of the Riemann sphere and for `J_a` at `q`, of the
 perturbation terms `ThickeningDatum.spherePerturbation` of `e α` at the constant map with value
-`q`, at `y` (`sphereFrozenTerm_tangentHom`). It is smooth by
-`ThickeningDatum.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle`, and
-antilinear since antilinear parts are. -/
+`q`, at `y` (`sphereFrozenTerm_tangentHom`). -/
 def sphereFrozenTerm (e : ∀ α : A, α.val.2.E) :
     StableMap.ComponentInhomogeneousTerm (fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
       (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
