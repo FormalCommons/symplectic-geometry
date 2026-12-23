@@ -785,8 +785,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIs
           (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm).hom y) z
   simp only [Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply] at hC
   erw [hC]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
-    ConcreteCategory.comp_apply]
+  rw [Sheaf.stalkFunctor_map_comp_hom_apply]
   refine congrArg _ (congrArg _ ?_)
   -- the slice isomorphism on stalks at the interior point `x`
   refine ((𝒜.isNormalCoordinate_regLocusSlice h).stalkFunctor_map_sliceOrientationSheafIso_hom k
