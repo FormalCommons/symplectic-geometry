@@ -80,14 +80,6 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 
 namespace PresentedMap
 
-/-- **The image in the charts lies over the point of the base**: every point `q` of the image of
-`x` in the charts has its `α`-coordinate in the fibre over `x.b α`. -/
-theorem proj_eq_b_of_mem (x : PresentedMap Jfam β A) (α : A)
-    {q : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ x.chartImage) :
-    α.val.chart.family.proj (q.2 α) = x.b α := by
-  obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
-  exact x.proj_chartPoint α w
-
 /-- The space `M × ((γ : A) → γ.val.chart.X)` that holds the images in the charts is not empty
 as soon as there is a presented map: its image in the charts has a point. -/
 theorem nonempty_prod_pi (x : PresentedMap Jfam β A) :
@@ -223,27 +215,6 @@ section Continuity
 /-! ### Continuity in the presented maps -/
 
 variable [TopologicalSpace P]
-
-/-- **The point of the base of the chart depends continuously on the presented map**: the image
-of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
-@[fun_prop]
-theorem continuous_b (α : A) : Continuous fun x : PresentedMap Jfam β A ↦ x.b α := by
-  have hπ : Continuous fun q : M × ((γ : A) → γ.val.chart.X) ↦ α.val.chart.family.proj (q.2 α) :=
-    α.val.chart.family.continuous_proj.comp ((continuous_apply α).comp continuous_snd)
-  refine TopologicalSpace.Compacts.isEmbedding_singleton.continuous_iff.mpr ?_
-  have h : (fun b ↦ ({b} : TopologicalSpace.Compacts _)) ∘ (fun x : PresentedMap Jfam β A ↦ x.b α) =
-      TopologicalSpace.Compacts.map _ hπ ∘ chartImage := by
-    funext x
-    refine TopologicalSpace.Compacts.ext ?_
-    rw [Function.comp_apply, Function.comp_apply, TopologicalSpace.Compacts.coe_map,
-      TopologicalSpace.Compacts.coe_singleton]
-    refine (Set.eq_singleton_iff_nonempty_unique_mem.mpr ⟨Set.Nonempty.image _ ?_, ?_⟩).symm
-    · obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
-      exact ⟨_, x.mk_mem_chartImage w⟩
-    · rintro _ ⟨q, hq, rfl⟩
-      exact x.proj_eq_b_of_mem α hq
-  rw [h]
-  exact hπ.compacts_map.comp continuous_chartImage
 
 /-- **The image in the charts inside a closed set stays over an open set nearby.** Let `S` be a
 closed subset of `M × ((γ : A) → γ.val.chart.X)` and `W` an open subset of the total space of the

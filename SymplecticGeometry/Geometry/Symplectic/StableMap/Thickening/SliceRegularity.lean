@@ -18,7 +18,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 For a datum `α` of a finite set `A` of thickening data, a partial diffeomorphism `σ` from
 `B × ℂ` to the smooth locus of the family of the chart of `α`, over the base, and a map `lift`
 from a manifold `C` to that smooth locus, consider the map
-`f (c, z) := thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))`
+`f (c, z) := (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift z))`
 on the product of the thickened space of `A` with `C`, and the fibre coordinate
 `ψ z := (σ.symm (lift z)).2`. `Thickening/ChartRead.lean` proves that `f` is continuous
 (`thickened.continuousAt_chartRead_fiberTransport`); this file proves that its slices
@@ -32,7 +32,7 @@ fibre charts in place of the route of [Pardon2016], Proposition B.11.5.
   extended chart of `M` at `y₀`, it is the second component of the graph coordinates in charts
   (`thickened.graphCoordInCharts`) at `ψ z`.
 * `SymplecticGeometry.StableMap.thickened.eventually_mdifferentiableAt_chartRead_fiberTransport`:
-  when `(thickened.chartBase A α c₀, ψ z₀)` lies in the source of `σ` and `ψ` is differentiable
+  when `((c₀.toPresented A).b α, ψ z₀)` lies in the source of `σ` and `ψ` is differentiable
   near `z₀`, the slices `f (c, ·)` are differentiable at `z` for every `(c, z)` near `(c₀, z₀)`: the
   hypothesis `hd` of `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`.
   Near `(c₀, ψ z₀)` the graph coordinates in charts are smooth
@@ -99,13 +99,13 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {A : Finset (Datum I M g n)}
 
 /-- **The map read in the chart along a fibre transport is a graph coordinate**: transporting a
-point `y` to the fibre over `thickened.chartBase A α c` by `σ` and reading `c` there gives the
+point `y` to the fibre over `(c.toPresented A).b α` by `σ` and reading `c` there gives the
 first coordinate of the graph coordinates of `c` along `σ` at `(σ.symm y).2`. -/
 theorem thickened.chartRead_fiberTransport (α : A)
     (σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞)
     (c : thickened Jfam g n β A) (y : α.val.chart.Y) :
-    thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) y) =
+    (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) y) =
       (thickened.graphCoord A α σ c (σ.symm y).2).1 := by
   rw [PartialDiffeomorph.fiberTransport_def, thickened.fst_graphCoord]
 
@@ -118,7 +118,7 @@ theorem thickened.extChartAt_chartRead_fiberTransport (α : A)
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞)
     (R : (γ : A) → γ.val.chart.X → ℂ) (y₀ : M) (c : thickened Jfam g n β A)
     (y : α.val.chart.Y) :
-    extChartAt I y₀ (thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) y)) =
+    extChartAt I y₀ ((c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) y)) =
       (thickened.graphCoordInCharts A α σ R y₀ c (σ.symm y).2).2 := by
   rw [thickened.chartRead_fiberTransport, thickened.graphCoordInCharts_apply]
 
@@ -129,10 +129,10 @@ variable [TopologicalSpace P] [FiniteDimensional ℝ F]
 /-- **The slices of the map read in the chart along a fibre transport are differentiable.** Let
 `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus of the family of the chart of
 `α`, over the base, and let `lift` be a map from a manifold `C` to that smooth locus. Write
-`ψ z = (σ.symm (lift z)).2`, and suppose that `(thickened.chartBase A α c₀, ψ z₀)` lies in the
+`ψ z = (σ.symm (lift z)).2`, and suppose that `((c₀.toPresented A).b α, ψ z₀)` lies in the
 source of `σ` and that `ψ` is differentiable at every point near `z₀`. Then for every `(c, z)` near
 `(c₀, z₀)`, the map
-`z' ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z'))` is
+`z' ↦ (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift z'))` is
 differentiable at `z`. -/
 theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
     (α : A) {c₀ : thickened Jfam g n β A}
@@ -142,10 +142,10 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
     {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
     {I' : ModelWithCorners ℝ E' H'} {C : Type*} [TopologicalSpace C] [ChartedSpace H' C]
     {lift : C → α.val.chart.Y} {z₀ : C}
-    (hz₀ : (thickened.chartBase A α c₀, (σ.symm (lift z₀)).2) ∈ σ.source)
+    (hz₀ : ((c₀.toPresented A).b α, (σ.symm (lift z₀)).2) ∈ σ.source)
     (hψ : ∀ᶠ z in 𝓝 z₀, MDifferentiableAt I' 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (lift z)).2) z) :
-    ∀ᶠ q in 𝓝 (c₀, z₀), MDifferentiableAt I' I (fun z ↦ thickened.chartRead A α q.1
-      (σ.fiberTransport (thickened.chartBase A α q.1) (lift z))) q.2 := by
+    ∀ᶠ q in 𝓝 (c₀, z₀), MDifferentiableAt I' I (fun z ↦ (q.1.toPresented A).chartRead α
+      (σ.fiberTransport ((q.1.toPresented A).b α) (lift z))) q.2 := by
   -- Charts for the graph coordinates in charts at `(c₀, ψ z₀)`, with `σ` at `α`.
   obtain ⟨τ, R, b₀, y₀, rfl, hτ, hR, hγ, hb, hu⟩ :=
     thickened.exists_fibreCharts_graphCoordInCharts α c₀ σ hσ hz₀
@@ -154,7 +154,7 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
   set ψ : C → ℂ := fun z ↦ ((τ α).symm (lift z)).2
   -- The graph coordinates are jointly continuous over the source of `τ α`.
   have hW : ∀ {c : thickened Jfam g n β A} {z : C},
-      (thickened.chartBase A α c, ψ z) ∈ (τ α).source →
+      ((c.toPresented A).b α, ψ z) ∈ (τ α).source →
       ContinuousAt ψ z → ContinuousAt (fun q : thickened Jfam g n β A × C ↦
         thickened.graphCoord A α (τ α) q.1 (ψ q.2)) (c, z) := fun hcz hψz ↦
     ContinuousAt.comp (g := fun p : thickened Jfam g n β A × ℂ ↦
@@ -168,8 +168,8 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
       (thickened.graphCoord A α (τ α) q.1 (ψ q.2)).1 ∈ (chartAt H y₀).source :=
     (continuous_fst.continuousAt.comp (hW hz₀ hψ₀)).preimage_mem_nhds
       ((chartAt H y₀).open_source.mem_nhds (by rwa [← extChartAt_source I]))
-  have hσ' : ∀ᶠ q in 𝓝 (c₀, z₀), (thickened.chartBase A α q.1, ψ q.2) ∈ (τ α).source :=
-    (((thickened.continuous_chartBase α).continuousAt.comp continuousAt_fst).prodMk
+  have hσ' : ∀ᶠ q in 𝓝 (c₀, z₀), ((q.1.toPresented A).b α, ψ q.2) ∈ (τ α).source :=
+    (((thickened.continuous_b_toPresented α).continuousAt.comp continuousAt_fst).prodMk
       (hψ₀.comp_of_eq continuousAt_snd rfl)).preimage_mem_nhds
       ((τ α).open_source.mem_nhds hz₀)
   have hz' : ∀ᶠ q in 𝓝 (c₀, z₀), ψ q.2 ∈ U ∧ MDifferentiableAt I' 𝓘(ℝ, ℂ) ψ q.2 :=
@@ -177,12 +177,12 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
       ((hψ₀.eventually_mem (hU.mem_nhds hwU)).and hψ)
   filter_upwards [continuousAt_fst.eventually hev, hsrc, hσ', hz'] with q hq hqs hqσ hqz
   obtain ⟨hqU, hψq⟩ := hqz
-  have hf : (fun z ↦ thickened.chartRead A α q.1
-      ((τ α).fiberTransport (thickened.chartBase A α q.1) (lift z))) =
+  have hf : (fun z ↦ (q.1.toPresented A).chartRead α
+      ((τ α).fiberTransport ((q.1.toPresented A).b α) (lift z))) =
       fun z ↦ (thickened.graphCoord A α (τ α) q.1 (ψ z)).1 :=
     funext fun z ↦ thickened.chartRead_fiberTransport α (τ α) q.1 (lift z)
-  have hfc : extChartAt I y₀ ∘ (fun z ↦ thickened.chartRead A α q.1
-      ((τ α).fiberTransport (thickened.chartBase A α q.1) (lift z))) =
+  have hfc : extChartAt I y₀ ∘ (fun z ↦ (q.1.toPresented A).chartRead α
+      ((τ α).fiberTransport ((q.1.toPresented A).b α) (lift z))) =
       Prod.snd ∘ thickened.graphCoordInCharts A α (τ α) R y₀ q.1 ∘ ψ :=
     funext fun z ↦ thickened.extChartAt_chartRead_fiberTransport α (τ α) R y₀ q.1 (lift z)
   refine (mdifferentiableAt_iff_target_of_mem_source (y := y₀)
@@ -201,7 +201,7 @@ over the base, and `Z` an open set of the normalization of `x₀` such that, for
 is not a flag point and its lift `α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)` lies in the
 target of `σ`. Then for every `z₀ ∈ Z` and every `(c, z)` near `(c₀, z₀)`, where `c₀` is the class
 of `x₀`, the map
-`z' ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z'))` is
+`z' ↦ (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift z'))` is
 differentiable at `z`. -/
 theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk
     (α : A) (x₀ : ThickenedMap Jfam β A)
@@ -214,14 +214,14 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk
     (hZσ : ∀ z ∈ Z, α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z) ∈ σ.target)
     {z₀ : Σ i, x₀.curve.X i} (hz₀ : z₀ ∈ Z) :
     ∀ᶠ q in 𝓝 (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀),
-      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ thickened.chartRead A α q.1
-        (σ.fiberTransport (thickened.chartBase A α q.1)
+      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ (q.1.toPresented A).chartRead α
+        (σ.fiberTransport ((q.1.toPresented A).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2 := by
   refine thickened.eventually_mdifferentiableAt_chartRead_fiberTransport α hσ ?_
     (Filter.mem_of_superset (hZ.mem_nhds hz₀) fun z hz ↦
       (CurveChart.contMDiffAt_snd_symm_normalizationLift_comp (hZf z hz)
         (hZσ z hz)).mdifferentiableAt (by simp))
-  rw [thickened.chartBase_mk]
+  rw [thickened.b_toPresented_mk]
   exact (α.val.chart.apply_mk_snd_symm_normalizationLift hσ (hZf z₀ hz₀) (hZσ z₀ hz₀)).1
 
 end Slices
@@ -236,11 +236,11 @@ variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpac
 `Jfam` be the frozen family of a smooth family of almost complex structures over a manifold
 `P`, and let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus of the family of
 the chart of `α`, over the base, with source a box `V ×ˢ D` whose first factor contains
-`thickened.chartBase A α c₀`. Let `lift` be a map from a manifold `C` to that smooth locus,
+`(c₀.toPresented A).b α`. Let `lift` be a map from a manifold `C` to that smooth locus,
 continuous on an open set `Z` that it maps into the target of `σ`, with fibre coordinate
 `z ↦ (σ.symm (lift z)).2` of class `C¹` on `Z`, and let `z₀ ∈ Z` be an interior point. Then the
 family
-`f (c, z) = thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))` has
+`f (c, z) = (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift z))` has
 slices `f (c, ·)` differentiable at `z` for every `(c, z)` near `(c₀, z₀)`, and the differentials of
 the slices, read in the tangent coordinates at `(c₀, z₀)` and `f (c₀, z₀)`, are continuous at
 `(c₀, z₀)`: the hypotheses `hd` and `hc` of
@@ -251,7 +251,7 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
     {V : Set α.val.chart.B} {D : Set ℂ}
     {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
-    (hV : IsOpen V) (hc₀ : thickened.chartBase A α c₀ ∈ V) (hs : σ.source = V ×ˢ D)
+    (hV : IsOpen V) (hc₀ : (c₀.toPresented A).b α ∈ V) (hs : σ.source = V ×ˢ D)
     (hσ : ∀ q ∈ σ.source, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
     {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
     {I' : ModelWithCorners ℝ E' H'} {C : Type*} [TopologicalSpace C] [ChartedSpace H' C]
@@ -259,15 +259,15 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
     (hlift : ContinuousOn lift Z) (hZσ : Set.MapsTo lift Z σ.target)
     (hψ : ContMDiffOn I' 𝓘(ℝ, ℂ) 1 (fun z ↦ (σ.symm (lift z)).2) Z) {z₀ : C} (hz₀ : z₀ ∈ Z)
     (hz₀' : I'.IsInteriorPoint z₀) :
-    (∀ᶠ q in 𝓝 (c₀, z₀), MDifferentiableAt I' I (fun z ↦ thickened.chartRead A α q.1
-      (σ.fiberTransport (thickened.chartBase A α q.1) (lift z))) q.2) ∧
+    (∀ᶠ q in 𝓝 (c₀, z₀), MDifferentiableAt I' I (fun z ↦ (q.1.toPresented A).chartRead α
+      (σ.fiberTransport ((q.1.toPresented A).b α) (lift z))) q.2) ∧
     ContinuousAt (fun q ↦ inTangentCoordinates I' I Prod.snd
-      (fun q : thickened Jfam g n β A × C ↦ thickened.chartRead A α q.1
-        (σ.fiberTransport (thickened.chartBase A α q.1) (lift q.2)))
-      (fun q ↦ mfderiv I' I (fun z ↦ thickened.chartRead A α q.1
-        (σ.fiberTransport (thickened.chartBase A α q.1) (lift z))) q.2) (c₀, z₀) q) (c₀, z₀) := by
+      (fun q : thickened Jfam g n β A × C ↦ (q.1.toPresented A).chartRead α
+        (σ.fiberTransport ((q.1.toPresented A).b α) (lift q.2)))
+      (fun q ↦ mfderiv I' I (fun z ↦ (q.1.toPresented A).chartRead α
+        (σ.fiberTransport ((q.1.toPresented A).b α) (lift z))) q.2) (c₀, z₀) q) (c₀, z₀) := by
   set ψ : C → ℂ := fun z ↦ (σ.symm (lift z)).2
-  have hw : (thickened.chartBase A α c₀, ψ z₀) ∈ σ.source := by
+  have hw : ((c₀.toPresented A).b α, ψ z₀) ∈ σ.source := by
     have h := σ.map_target (hZσ hz₀)
     rw [hs] at h ⊢
     exact ⟨hc₀, h.2⟩
@@ -282,8 +282,8 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
   -- chart of `M` at `f (c₀, z₀)`.
   obtain ⟨τ, R, b₀, -, rfl, hτ, hR, hγ, hb, -⟩ :=
     thickened.exists_fibreCharts_graphCoordInCharts α c₀ σ hσ hw
-  set y₀ := thickened.chartRead A α c₀
-    ((τ α).fiberTransport (thickened.chartBase A α c₀) (lift z₀))
+  set y₀ := (c₀.toPresented A).chartRead α
+    ((τ α).fiberTransport ((c₀.toPresented A).b α) (lift z₀))
   have hu : (thickened.graphCoord A α (τ α) c₀ (ψ z₀)).1 ∈ (extChartAt I y₀).source := by
     rw [← thickened.chartRead_fiberTransport]
     exact mem_extChartAt_source y₀
@@ -301,16 +301,16 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
   -- Near `(c₀, u₀)`, the derivative of the slice is given by the chain rule.
   have hchain : ∀ᶠ q in 𝓝 (c₀, u₀),
       (ContinuousLinearMap.snd ℝ _ _).comp ((fderiv ℝ (G q.1) (ψ' q.2)).comp (fderiv ℝ ψ' q.2)) =
-        fderiv ℝ (fun u ↦ extChartAt I y₀ (thickened.chartRead A α q.1
-          ((τ α).fiberTransport (thickened.chartBase A α q.1)
+        fderiv ℝ (fun u ↦ extChartAt I y₀ ((q.1.toPresented A).chartRead α
+          ((τ α).fiberTransport ((q.1.toPresented A).b α)
             (lift ((extChartAt I' z₀).symm u))))) q.2 := by
     filter_upwards [continuousAt_fst.eventually hev,
       continuousAt_snd.eventually (hψ'1.continuousAt.eventually_mem
         (hU.mem_nhds (hψ'u₀ ▸ hwU))),
       continuousAt_snd.eventually ((hψ'1.eventually (by simp)).mono fun u h ↦
         h.differentiableAt one_ne_zero)] with q hq hqU hqd
-    have hfe : (fun u ↦ extChartAt I y₀ (thickened.chartRead A α q.1
-        ((τ α).fiberTransport (thickened.chartBase A α q.1)
+    have hfe : (fun u ↦ extChartAt I y₀ ((q.1.toPresented A).chartRead α
+        ((τ α).fiberTransport ((q.1.toPresented A).b α)
           (lift ((extChartAt I' z₀).symm u))))) = fun u ↦ (G q.1 (ψ' u)).2 :=
       funext fun u ↦ thickened.extChartAt_chartRead_fiberTransport α (τ α) R y₀ q.1 _
     rw [hfe]
@@ -337,7 +337,7 @@ thickened map, and let `σ` be a partial diffeomorphism from
 that, for `z ∈ Z`, `x₀.φ α z` is not a flag point and its lift
 `α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)` lies in the target of `σ`. Then for every
 `z₀ ∈ Z`, with `c₀` the class of `x₀`, the family
-`f (c, z) = thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))`
+`f (c, z) = (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift z))`
 has slices `f (c, ·)` differentiable at `z` for every `(c, z)` near `(c₀, z₀)`, whose
 differentials, read in the tangent coordinates at `(c₀, z₀)` and `f (c₀, z₀)`, are continuous at
 `(c₀, z₀)`. -/
@@ -354,20 +354,20 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
     (hZσ : ∀ z ∈ Z, α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z) ∈ σ.target)
     {z₀ : Σ i, x₀.curve.X i} (hz₀ : z₀ ∈ Z) :
     (∀ᶠ q in 𝓝 (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀),
-      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ thickened.chartRead A α q.1
-        (σ.fiberTransport (thickened.chartBase A α q.1)
+      MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ (q.1.toPresented A).chartRead α
+        (σ.fiberTransport ((q.1.toPresented A).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2) ∧
     ContinuousAt (fun q ↦ inTangentCoordinates 𝓘(ℝ, ℂ) I Prod.snd
-      (fun q : thickened Jfam g n β A × (Σ i, x₀.curve.X i) ↦ thickened.chartRead A α q.1
-        (σ.fiberTransport (thickened.chartBase A α q.1)
+      (fun q : thickened Jfam g n β A × (Σ i, x₀.curve.X i) ↦ (q.1.toPresented A).chartRead α
+        (σ.fiberTransport ((q.1.toPresented A).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α q.2))))
-      (fun q ↦ mfderiv 𝓘(ℝ, ℂ) I (fun z ↦ thickened.chartRead A α q.1
-        (σ.fiberTransport (thickened.chartBase A α q.1)
+      (fun q ↦ mfderiv 𝓘(ℝ, ℂ) I (fun z ↦ (q.1.toPresented A).chartRead α
+        (σ.fiberTransport ((q.1.toPresented A).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2)
       (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀) q)
       (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀, z₀) := by
   refine thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport
-    hJ α hV (by rwa [thickened.chartBase_mk]) hs hσ hZ
+    hJ α hV (by rwa [thickened.b_toPresented_mk]) hs hσ hZ
     ((α.val.chart.continuousOn_normalizationLift (x₀.b α)).comp
       (x₀.φ α).contMDiff_real.continuous.continuousOn hZf) hZσ (fun z hz ↦ ?_) hz₀
     BoundarylessManifold.isInteriorPoint
@@ -385,7 +385,7 @@ chart of `α`, over the base. Let `z'` be a point of the normalization of `x₀`
 `(x.b α, (σ.symm y).2)` in the source of `σ`, and let `z` be a point of the normalization of `x`
 such that `x.φ α z` is not a flag point and `x.chartPoint α z` is the image of
 `σ.fiberTransport (x.b α) y`. Then the differential of `x.u` at `z` and that of the slice
-`w ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift w))` at `z'`,
+`w ↦ (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift w))` at `z'`,
 with `lift` the lift of the normalization of `x₀`, have the same range. -/
 theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {α : A}
     (x : ThickenedMap Jfam β A) {x₀ : ThickenedMap Jfam β A}
@@ -401,14 +401,14 @@ theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {
     (h : x.chartPoint α z = α.val.chart.family.incl
       (σ.fiberTransport (x.b α) (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z')))) :
     (mfderiv 𝓘(ℝ, ℂ) I x.u z).range =
-      (mfderiv 𝓘(ℝ, ℂ) I (fun w ↦ thickened.chartRead A α
-        (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)
+      (mfderiv 𝓘(ℝ, ℂ) I (fun w ↦ (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).chartRead α
+        
         (σ.fiberTransport
-          (thickened.chartBase A α (CategoryTheory.ObjectProperty.IsoClasses.mk x hx))
+          ((thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).b α)
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w)))) z').range := by
   set c : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x hx
   -- The map read in the chart at `c` along `σ` over `x.b α`, and the two fibre coordinates.
-  set F : ℂ → M := fun t ↦ thickened.chartRead A α c (σ (x.b α, t)) with hF
+  set F : ℂ → M := fun t ↦ (c.toPresented A).chartRead α (σ (x.b α, t)) with hF
   set ψ : (Σ i, x.curve.X i) → ℂ :=
     fun w ↦ (σ.symm (α.val.chart.normalizationLift (x.b α) (x.φ α w))).2 with hψ
   set ψ₀ : (Σ i, x₀.curve.X i) → ℂ :=
@@ -436,9 +436,9 @@ theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {
     rw [hy]
     refine (thickened.chartRead_mk α x hx ?_).symm
     rw [x.chartPoint_def, α.val.chart.incl_normalizationLift (x.b α) hw.1]
-  have hf : (fun w ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c)
+  have hf : (fun w ↦ (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α)
       (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α w)))) = F ∘ ψ₀ :=
-    funext fun w ↦ by rw [thickened.chartBase_mk, σ.fiberTransport_def]; rfl
+    funext fun w ↦ by rw [thickened.b_toPresented_mk, σ.fiberTransport_def]; rfl
   have hψl : IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ψ z :=
     CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.φ α) hz hzσ
   have hψ₀l : IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ψ₀ z' :=

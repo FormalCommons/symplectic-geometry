@@ -431,7 +431,7 @@ vectors at the data of `A` are those of `c`, and its vectors at the data of `B \
 image in the charts is the image of that of `c` under a map that keeps the coordinates at the data
 of `A` and reads those at `B \ A` through the continuous maps of the transitions
 (`ThickenedMap.coe_chartImage_eq_image_restrict`), at the positions of new marks given by
-`thickened.chartBase A α c` and the maps `ζ γ k`, which are continuous near `c₀`.
+`(c.toPresented A).b α` and the maps `ζ γ k`, which are continuous near `c₀`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.continuousAt_extend
@@ -478,22 +478,22 @@ theorem thickened.continuousAt_extend
     · rw [dite_eq_right hγ, snd_snd_graph, mem_kuranishiZeroSet.mp (s c).property γ hγ]
   -- The image in the charts of `s c` is the image of that of `c` under a map `Ψ'` that is
   -- continuous on the set `S` of pairs `(c, q)` with `c ∈ O` and `q` over
-  -- `thickened.chartBase A α c`.
+  -- `(c.toPresented A).b α`.
   have hb (c) (hc : c ∈ O) (γ : B) (hγ : γ.val ∉ A) :
-      ∃ (hp : (thickened.chartBase A α c, fun k ↦ ζ γ hγ k c) ∈
+      ∃ (hp : ((c.toPresented A).b α, fun k ↦ ζ γ hγ k c) ∈
         α.val.chart.newMarkPositions γ.val.r), ⟨_, hp⟩ ∈ (t γ hγ).O := by
     obtain ⟨y, hy, hz, hyc, -, hQ⟩ := hcl c hc
     obtain ⟨hp, hO', -⟩ := ThickenedMap.followsTransitions_def.mp hQ.1 γ hγ
-    have hyb : thickened.chartBase A α c = y.b ⟨α, h α.property⟩ := by
-      rw [← hyc, thickened.chartBase_mk, ThickenedMap.restrict_b]
+    have hyb : (c.toPresented A).b α = y.b ⟨α, h α.property⟩ := by
+      rw [← hyc, thickened.b_toPresented_mk, ThickenedMap.restrict_b]
     rw [hyb]
     exact ⟨hp, hO'⟩
   let S : Set (thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X))) :=
-    {p | p.1 ∈ O ∧ α.val.chart.family.proj (p.2.2 α) = thickened.chartBase A α p.1}
+    {p | p.1 ∈ O ∧ α.val.chart.family.proj (p.2.2 α) = (p.1.toPresented A).b α}
   let σ (γ : B) (hγ : γ.val ∉ A) (p : S) : (t γ hγ).O :=
     ⟨⟨_, (hb _ p.property.1 γ hγ).fst⟩, (hb _ p.property.1 γ hγ).snd⟩
   have hσ (γ : B) (hγ : γ.val ∉ A) : Continuous (σ γ hγ) :=
-    (((thickened.continuous_chartBase α).comp (continuous_fst.comp continuous_subtypeVal)).prodMk
+    (((thickened.continuous_b_toPresented α).comp (continuous_fst.comp continuous_subtypeVal)).prodMk
       (continuous_pi fun k ↦ (hζ γ hγ k).comp_continuous
         (continuous_fst.comp continuous_subtypeVal) fun p ↦ p.property.1)).subtype_mk
       _ |>.subtype_mk _
@@ -538,7 +538,7 @@ theorem thickened.continuousAt_extend
     rw [show Ψ' c q = Ψ ⟨(c, q), hH⟩ from dite_eq_left hH]
     refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hp hO' hq₁ ↦ ?_⟩
     simp only [Ψ, hγ, ↓reduceDIte]
-    -- The two positions of new marks agree: `thickened.chartBase A α c` is the base point of `y`.
+    -- The two positions of new marks agree: `(c.toPresented A).b α` is the base point of `y`.
     exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext
       (Subtype.ext (Subtype.ext (Prod.ext (hH.2.symm.trans hq₁) rfl))) rfl))
   exact h₁.prodMk (h₂.prodMk h₃)
