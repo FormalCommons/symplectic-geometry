@@ -587,7 +587,7 @@ theorem vertexEquiv_mem_segmentSet_iff (e : D.toTreeCurve.Iso D'.toTreeCurve)
     {a' b' : Fin (D'.length + 2)} {v : D.V} :
     e.toIso.vertexEquiv v ∈ D'.segmentSet a' b' ↔
       (a' : ℕ) ≤ D.attachedIndex v ∧ (D.attachedIndex v : ℕ) < b' := by
-  rw [mem_segmentSet_iff, attachedIndex_vertexEquiv, Fin.val_cast]
+  rw [mem_segmentSet_iff, attachedIndex_vertexEquiv, val_cylinderIndexEquiv_apply]
 
 /-- The isomorphism of nodal curves of `e`, restricted to the segments between `a` and `b` and
 between `a'` and `b'` (`TauCeti.NodalGluing.Iso.restrict`). A step of `segmentIso`. -/
