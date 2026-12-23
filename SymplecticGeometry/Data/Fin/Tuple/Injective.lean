@@ -20,15 +20,14 @@ A triple `f : Fin 3 → α` is injective exactly when its three entries are pair
 (`Fin.injective_three_iff`), and a quadruple `f : Fin 4 → α` exactly when its four entries are
 pairwise distinct (`Fin.injective_four_iff`). A quadruple is injective on the complement of the
 last index exactly when its first three entries are pairwise distinct
-(`Fin.injOn_compl_singleton_three_iff`). If at most one other value of a quadruple equals its
-value at `k`, then either three of its values are pairwise distinct, or its three values away from
-`k` are equal, or its values form two pairs (`Fin.exists_ne_or_eq_or_two_pairs`). The first and the
-last of these are the forms in which
+(`Fin.injOn_compl_singleton_three_iff`). The first and the last of these are the forms in which
 the hypothesis of Tau Ceti's `OnePoint.crossRatio_bijective` and of the extended cross ratio arise
-from an injective triple. Precomposing a quadruple `f` with `Equiv.swap 0 2` exchanges its first
-and third entries, giving `![f 2, f 1, f 0, f 3]` (`Fin.comp_swap_zero_two`); for an embedding
-`q : Fin 4 ↪ α`, `simp` brings the coercion of `(Equiv.swap 0 2).toEmbedding.trans q` to this
-form.
+from an injective triple. If at most one other value of a quadruple equals its value at `k`, then
+either three of its values are pairwise distinct, or its three values away from `k` are equal, or
+its values form two pairs (`Fin.exists_ne_or_eq_or_two_pairs`). Precomposing a quadruple `f` with
+`Equiv.swap 0 2` exchanges its first and third entries, giving `![f 2, f 1, f 0, f 3]`
+(`Fin.comp_swap_zero_two`); for an embedding `q : Fin 4 ↪ α`, `simp` brings the coercion of
+`(Equiv.swap 0 2).toEmbedding.trans q` to this form.
 
 Extending an embedding `t : Fin 3 ↪ α` by a value `a` outside its range gives the quadruple
 `![t 0, t 1, t 2, a]` (`Fin.Embedding.coe_snoc_three`), as an explicit vector rather than the
