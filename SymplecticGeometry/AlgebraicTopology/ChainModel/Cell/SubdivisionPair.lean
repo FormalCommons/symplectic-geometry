@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CoordinateMap
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.SubdivisionClass
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 
 /-!
 # The map of pairs from a finite subdivision of a stratum complex to the closed stratum
@@ -24,12 +24,15 @@ coordinates. This file defines the map of pairs
 from the realization of the vertex scheme of `L`, with the polyhedron of its pseudomanifold
 boundary in degree `X.dim s`, to the closed stratum of `s` with the union of the closed strata
 below `s`. A point `x` goes to the point of `X` whose barycentric coordinate vector is the
-ambient point `L.realizationToAmbient x`. The ambient point lies in the closed stratum of `s`
-since `L` and the stratum complex have the same underlying space
+ambient point `L.realizationToAmbient x`, through the map
+`Geometry.SimplicialComplex.coordinateRealizationMap` to the realization of the triangulating
+complex. The ambient point lies in the closed stratum of `s` since `L` and the stratum complex
+have the same underlying space
 (`PLCell.coe_e_symm_mem_space_stratumComplex_iff`). A point over the pseudomanifold boundary of
-`L` lies over the boundary simplices of the stratum complex
-(`Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_iff`), whose union is the
-union of the closed strata below `s` (`PLCell.biUnion_pseudomanifoldBoundary_stratumComplex`).
+`L` lies over the boundary simplices of the stratum complex, by
+`Geometry.SimplicialComplex.IsSubdivision.realizationToAmbient_mem_biUnion_pseudomanifoldBoundary`,
+and their union is the union of the closed strata below `s`
+(`PLCell.biUnion_pseudomanifoldBoundary_stratumComplex`).
 
 The map depends only on `L`, not on a retriangulation of `X` that `L` may come from. This is the
 map through which Pardon's proof of Lemma 8.7.4 compares the orientation classes of a stratum
@@ -56,6 +59,7 @@ public section
 noncomputable section
 
 open Set AbstractSimplicialComplex PreAbstractSimplicialComplex CategoryTheory
+open Geometry.SimplicialComplex (coordinateRealizationMap coe_coordinateRealizationMap_apply)
 
 namespace SymplecticGeometry
 
@@ -65,39 +69,21 @@ universe u
 
 variable {X : PLCell.{u}} {s : X.Idx} {L : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ)}
 
-/-- The ambient point of a point of the realization of the vertex scheme of a subdivision `L` of
-the stratum complex of `s` is the barycentric coordinate vector of a point of the realization of
-the triangulating complex. -/
-private theorem realizationToAmbient_mem_range_of_isSubdivision
-    (h : L.IsSubdivision (X.stratumComplex s)) (x : Realization L.vertexScheme) :
-    L.realizationToAmbient x ∈
-      range fun y : Realization X.triangulation.K => (y.val : X.triangulation.ι → ℝ) := by
-  have hx := L.realizationToAmbient_mem_space x
-  rw [h.space_eq, space_stratumComplex] at hx
-  exact image_subset_range _ _ hx
+/-- The underlying space of a subdivision `L` of the stratum complex of `s` lies in the image of
+the realization of the triangulating complex under the barycentric-coordinate map. -/
+private theorem space_subset_range (h : L.IsSubdivision (X.stratumComplex s)) :
+    L.space ⊆ range fun y : Realization X.triangulation.K => (y.val : X.triangulation.ι → ℝ) := by
+  rw [h.space_eq, space_stratumComplex]
+  exact image_subset_range _ _
 
-/-- The continuous map from the realization of the vertex scheme of a subdivision `L` of the
-stratum complex of `s` to the realization of the triangulating complex of `X` that keeps the
-barycentric coordinate vector: a point `x` goes to the point whose coordinate vector is
-`L.realizationToAmbient x`. -/
-private def realizationMap (h : L.IsSubdivision (X.stratumComplex s)) :
-    C(Realization L.vertexScheme, Realization X.triangulation.K) where
-  toFun x := (X.triangulation.K.realizationHomeomorphRange (toFinite _)).symm
-    ⟨L.realizationToAmbient x, realizationToAmbient_mem_range_of_isSubdivision h x⟩
-  continuous_toFun := (Homeomorph.continuous _).comp
-    (Geometry.SimplicialComplex.continuous_realizationToAmbient.subtype_mk _)
-
-private theorem coe_realizationMap_apply (h : L.IsSubdivision (X.stratumComplex s))
+/-- The map `coordinateRealizationMap` from the realization of the vertex scheme of `L`, followed
+by the triangulation homeomorphism, lands in the closed stratum of `s`. -/
+private theorem stratum_e_coordinateRealizationMap_le (h : L.IsSubdivision (X.stratumComplex s))
     (x : Realization L.vertexScheme) :
-    ⇑(realizationMap h x).val = L.realizationToAmbient x := by
-  simp only [realizationMap, ContinuousMap.coe_mk, coe_realizationHomeomorphRange_symm_apply]
-
-/-- The map `realizationMap h` followed by the triangulation homeomorphism lands in the closed
-stratum of `s`. -/
-private theorem stratum_e_realizationMap_le (h : L.IsSubdivision (X.stratumComplex s))
-    (x : Realization L.vertexScheme) : X.stratum (X.triangulation.e (realizationMap h x)) ≤ s := by
+    X.stratum (X.triangulation.e (coordinateRealizationMap (toFinite _) (space_subset_range h) x))
+      ≤ s := by
   rw [← coe_e_symm_mem_space_stratumComplex_iff, Homeomorph.symm_apply_apply,
-    coe_realizationMap_apply, ← h.space_eq]
+    coe_coordinateRealizationMap_apply, ← h.space_eq]
   exact L.realizationToAmbient_mem_space x
 
 /-- A point of the realization of the vertex scheme of a finite subdivision `L` of the stratum
@@ -111,13 +97,9 @@ private theorem exists_lt_mem_space_stratumComplex (h : L.IsSubdivision (X.strat
   -- The results on subdivisions of pure complexes are stated in normed spaces, and the coordinate
   -- space is normed with the sup norm, which needs a `Fintype` instance.
   have := Fintype.ofFinite X.triangulation.ι
-  have hσL : x.val.support ∈ L.vertexScheme := pseudomanifoldBoundary_le _ _ hx
-  obtain ⟨ρ, hρ, hxρ⟩ := mem_iUnion₂.1 ((h.mem_pseudomanifoldBoundary_vertexScheme_iff
-    (Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite hL) (isPure_stratumComplex s)
-    hσL).1 hx ((Geometry.SimplicialComplex.realizationToAmbient_mem_convexHull_map_iff
-      ⟨_, hσL⟩ x).2 subset_rfl))
-  have hU := (biUnion_pseudomanifoldBoundary_stratumComplex s).subset <| mem_iUnion₂.2
-    ⟨_, (Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff _ _).1 hρ, hxρ⟩
+  have hU := h.realizationToAmbient_mem_biUnion_pseudomanifoldBoundary
+    (Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite hL) (isPure_stratumComplex s) hx
+  rw [biUnion_pseudomanifoldBoundary_stratumComplex] at hU
   simpa only [mem_iUnion, exists_prop] using hU
 
 /-- **The map of pairs from a finite subdivision of a stratum complex to the closed stratum.**
@@ -131,15 +113,17 @@ def subdivisionPairHom (h : L.IsSubdivision (X.stratumComplex s)) (hL : L.faces.
         (pseudomanifoldBoundary_le L.vertexScheme.toPreAbstractSimplicialComplex (X.dim s)) ⟶
       X.closedStratumPair s :=
   TopPair.ofInclusionMap _ _
-    ⟨fun x ↦ ⟨X.triangulation.e (realizationMap h x.val), stratum_e_realizationMap_le h _⟩,
-      ((X.triangulation.e.continuous.comp (realizationMap h).continuous).comp
-        continuous_subtypeVal).subtype_mk fun x ↦ stratum_e_realizationMap_le h x.val⟩
+    ⟨fun x ↦ ⟨X.triangulation.e
+        (coordinateRealizationMap (toFinite _) (space_subset_range h) x.val),
+          stratum_e_coordinateRealizationMap_le h _⟩,
+      ((X.triangulation.e.continuous.comp
+        (coordinateRealizationMap (toFinite _) (space_subset_range h)).continuous).comp
+          continuous_subtypeVal).subtype_mk fun x ↦ stratum_e_coordinateRealizationMap_le h x.val⟩
     fun x hx ↦ by
       obtain ⟨t, hts, hxt⟩ :=
         exists_lt_mem_space_stratumComplex h hL (mem_realizationPolyhedron.1 hx)
-      rw [← coe_realizationMap_apply h, ← Homeomorph.symm_apply_apply X.triangulation.e
-        (realizationMap h x.val), coe_e_symm_mem_space_stratumComplex_iff] at hxt
-      exact hxt.trans_lt hts
+      refine ((coe_e_symm_mem_space_stratumComplex_iff _ t).1 ?_).trans_lt hts
+      rwa [ContinuousMap.coe_mk, Homeomorph.symm_apply_apply, coe_coordinateRealizationMap_apply]
 
 /-- The point of `X` that `PLCell.subdivisionPairHom` gives a point `x` has barycentric
 coordinate vector `L.realizationToAmbient x`. -/
@@ -151,7 +135,7 @@ theorem coe_e_symm_subdivisionPairHom_fst_apply (h : L.IsSubdivision (X.stratumC
     ⇑(X.triangulation.e.symm (TopPair.Hom.fst (subdivisionPairHom h hL) x).val).val =
       L.realizationToAmbient x.val := by
   rw [subdivisionPairHom, TopPair.ofInclusionMap_fst_apply, ContinuousMap.coe_mk,
-    Homeomorph.symm_apply_apply, coe_realizationMap_apply]
+    Homeomorph.symm_apply_apply, coe_coordinateRealizationMap_apply]
 
 end PLCell
 

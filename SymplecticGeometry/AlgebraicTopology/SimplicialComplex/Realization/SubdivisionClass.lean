@@ -60,6 +60,9 @@ in the universe of the vertices, so `E` lives in `Type` in the main theorem, wit
 
 ## Main results
 
+* `Geometry.SimplicialComplex.IsSubdivision.realizationToAmbient_mem_biUnion_pseudomanifoldBoundary`
+  — a point of `|V(L)|` over the pseudomanifold boundary of `L` has its image in `E` in the convex
+  hull of a face of the pseudomanifold boundary of `K`.
 * `Geometry.SimplicialComplex.IsSubdivision.support_mem_pseudomanifoldBoundary`: a point of
   `|V(L)|` over the pseudomanifold boundary of `L` has its image in `|V(K)|` over the
   pseudomanifold boundary of `K`.
@@ -88,6 +91,20 @@ section Pair
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
   {k : ℕ}
 
+/-- Let `L` be a locally finite subdivision of a geometric complex `K` that is pure of dimension
+`k`. If the barycentric support of a point `x` of the realization of the vertex scheme of `L` is a
+face of the pseudomanifold boundary of that vertex scheme, then the image of `x` in `E` lies in
+the convex hull of a face of the pseudomanifold boundary of `K`. -/
+theorem IsSubdivision.realizationToAmbient_mem_biUnion_pseudomanifoldBoundary
+    (h : L.IsSubdivision K) (hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
+    (hK : K.IsPure k) {x : Realization L.vertexScheme}
+    (hx : x.val.support ∈ L.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k) :
+    L.realizationToAmbient x ∈ ⋃ ρ ∈ K.pseudomanifoldBoundary k, convexHull ℝ (ρ : Set E) := by
+  have hσL : x.val.support ∈ L.vertexScheme := pseudomanifoldBoundary_le _ k hx
+  rw [Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff,
+    h.mem_pseudomanifoldBoundary_iff hLf hK (mem_vertexScheme_iff.1 hσL)] at hx
+  exact hx ((realizationToAmbient_mem_convexHull_map_iff ⟨_, hσL⟩ x).2 subset_rfl)
+
 /-- **Points over the pseudomanifold boundary.** Let `L` be a locally finite subdivision of a
 geometric complex `K` that is pure of dimension `k`, and let `x` and `y` be points of the
 realizations of the vertex schemes of `L` and of `K` with the same image in `E`. If the
@@ -99,15 +116,17 @@ theorem IsSubdivision.support_mem_pseudomanifoldBoundary (h : L.IsSubdivision K)
     (hxy : K.realizationToAmbient y = L.realizationToAmbient x)
     (hx : x.val.support ∈ L.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k) :
     y.val.support ∈ K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k := by
-  have hσL : x.val.support ∈ L.vertexScheme := pseudomanifoldBoundary_le _ k hx
   -- The image of `x` lies in the convex hull of a face `ρ` of the boundary of `K`, and then the
-  -- support of `y` is a subset of `ρ`.
-  obtain ⟨ρ, hρ, hpρ⟩ := Set.mem_iUnion₂.1
-    ((h.mem_pseudomanifoldBoundary_vertexScheme_iff hLf hK hσL).1 hx
-      ((realizationToAmbient_mem_convexHull_map_iff ⟨_, hσL⟩ x).2 subset_rfl))
-  rw [← hxy, realizationToAmbient_mem_convexHull_map_iff ⟨ρ, pseudomanifoldBoundary_le _ k hρ⟩]
-    at hpρ
-  exact (isRelLowerSet_faces _ hρ).2 hpρ (support_nonempty K.vertexScheme y)
+  -- support of `y` is a subset of the face of the vertex scheme that `ρ` gives.
+  obtain ⟨ρ, hρ, hpρ⟩ :=
+    Set.mem_iUnion₂.1 (h.realizationToAmbient_mem_biUnion_pseudomanifoldBoundary hLf hK hx)
+  have hρK : ρ ∈ K.faces := pseudomanifoldBoundary_le _ k hρ
+  rw [← hxy, realizationToAmbient_mem_convexHull_face_iff ⟨ρ, hρK⟩] at hpρ
+  have hρ' : (K.vertexSchemeFaceEquiv.symm ⟨ρ, hρK⟩).val ∈
+      K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k := by
+    rwa [Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff,
+      map_vertexSchemeFaceEquiv_symm_apply_coe]
+  exact (isRelLowerSet_faces _ hρ').2 hpρ (support_nonempty K.vertexScheme y)
 
 /-- Let `L` be a locally finite subdivision of a geometric complex `K` that is pure of dimension
 `k`, and `ψ : |V(L)| → |V(K)|` a continuous map between the realizations of the vertex schemes
