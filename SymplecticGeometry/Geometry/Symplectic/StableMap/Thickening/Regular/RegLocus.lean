@@ -59,7 +59,7 @@ namespace StableMap
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M] {g n : ℕ} [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless]
+  [IsManifold I ∞ M] {g n : ℕ} [FiniteDimensional ℝ F] [T2Space M]
   {P : Type}
 
 variable (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M)
