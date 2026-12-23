@@ -328,28 +328,23 @@ theorem d_fundamentalSingularChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
 /-- The integral relative top cycle `z` of the subcomplex of `s`, with its coefficients moved to
 `ULift ℤ`, as a chain of the triangulating complex supported on the subcomplex of `s`. -/
 private def supportedChain (s : X.Idx) :
-    X.orientation s →+ supportedOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s) (X.dim s) where
-  toFun z := ⟨OrderedSimplicialChain.map (ULift.{u} ℤ)
-      (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s)
-      ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
-        (LinearEquiv.ofEq _ _ (orientation_def s) z)),
-    map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ (Subtype.prop _)⟩
-  map_zero' := Subtype.ext (by simp)
-  map_add' _ _ := Subtype.ext (by simp)
+    X.orientation s →+ supportedOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s) (X.dim s) :=
+  (relativeTopCyclesToSupportedOn (X.subcomplex_le s) (X.dim s)).toAddMonoidHom.comp <|
+    ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)).toAddMonoidHom.comp
+      (LinearEquiv.ofEq _ _ (orientation_def s)).toAddMonoidHom
 
 private theorem supportedChain_apply (s : X.Idx) (z : X.orientation s) :
-    (supportedChain s z : OrderedSimplicialChain X.triangulation.K (ULift.{u} ℤ) (X.dim s)) =
-      OrderedSimplicialChain.map (ULift.{u} ℤ)
-        (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s)
-        ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
-          (LinearEquiv.ofEq _ _ (orientation_def s) z)) :=
+    supportedChain s z = relativeTopCyclesToSupportedOn (X.subcomplex_le s) (X.dim s)
+      ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
+        (LinearEquiv.ofEq _ _ (orientation_def s) z)) :=
   (rfl)
 
 private theorem coe_supportedChain (s : X.Idx) (z : X.orientation s) :
     (supportedChain s z : OrderedSimplicialChain X.triangulation.K (ULift.{u} ℤ) (X.dim s)) =
       Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom (map_zero _)
         (X.fundamentalChain s z) := by
-  rw [supportedChain_apply, coe_relativeTopCyclesAddEquiv_apply, LinearEquiv.coe_ofEq_apply,
+  rw [supportedChain_apply, coe_relativeTopCyclesToSupportedOn_apply,
+    coe_relativeTopCyclesAddEquiv_apply, LinearEquiv.coe_ofEq_apply,
     fundamentalChain_apply, ← map_mapRange]
   simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
 
@@ -434,7 +429,7 @@ theorem singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx)
           (relativeTopCyclesToRelativeChain (X.subcomplex_le s) (X.dim s)
             ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
               (LinearEquiv.ofEq _ _ (orientation_def s) z)))) := by
-  rw [relativeTopCyclesToRelativeChain_apply]
+  rw [relativeTopCyclesToRelativeChain_eq_mk, ← supportedChain_apply]
   rw [relativeAffineSingularChainMap_f_quotientMk]
   have := congrArg (fun φ ↦ (φ.f (X.dim s)).hom
       (((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
