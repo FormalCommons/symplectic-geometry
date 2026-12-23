@@ -1208,11 +1208,8 @@ theorem range_hurewiczIntHom_le_torusClasses {m : X} (hm : Joined m (x 0)) :
           Path.toAddCircle_apply_mul],
       ContinuousMap.Homotopy.cylinderHomologyClass_self, neg_zero]
   have hW : (A.trans B).cylinderHomologyClass (.refl _) = -h := by
-    have h₀ := ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopic
-      (ContinuousMap.Homotopy.Homotopic.refl_trans (.refl (ContinuousMap.const _ (x 0))))
-    rw [← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _
-      ((ContinuousMap.Homotopy.refl _).trans (.refl _)), h₀, add_zero,
-      ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans, hB0, add_zero, hA]
+    rw [← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ B,
+      ContinuousMap.Homotopy.cylinderHomologyClass_trans_self, hB0, add_zero, hA]
   -- The base point of `A.trans B` traces `ℓ` followed by `γ`.
   have hℓ (s : I) : (ℓ.trans γ).toAddCircle 1 (AddCircle.ofUnitInterval 1 s) =
       A.trans B (s, 0) := by

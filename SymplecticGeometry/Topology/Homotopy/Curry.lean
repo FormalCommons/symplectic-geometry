@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import TauCeti.Topology.Homotopy.Homotopic.With
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
-import SymplecticGeometry.Topology.Homotopy.AddCircle
 
 /-!
 # Homotopies as paths of maps
@@ -18,8 +17,8 @@ homotopy `F` from `f₀` to `f₁ : C(Y, X)` is the same as a path from `f₀` t
 with the compact-open topology: one way is Mathlib's `ContinuousMap.Homotopy.curry`, the other
 Tau Ceti's `Path.toHomotopyWith`. A homotopy from a map to itself is then a loop of maps, that is,
 a generalized loop of dimension one in `C(Y, X)` through Mathlib's `genLoopEquivOfUnique`, and so
-gives an element of the fundamental group of `C(Y, X)` at `f`. When `Y` is locally compact, such a
-loop of maps closes up to a single map out of `AddCircle p × Y`
+gives an element of the fundamental group of `C(Y, X)` at `f`. For any `Y`, such a homotopy
+closes up to a single map out of `AddCircle p × Y`
 (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), as Tau Ceti's
 `GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops.
 
@@ -98,17 +97,30 @@ theorem toHomotopyGroup_surjective :
   exact ⟨equivGenLoop.symm p, by rw [toHomotopyGroup_def, Equiv.apply_symm_apply]⟩
 
 omit [LocallyCompactPair Y X] in
-/-- **A homotopy from a map to itself closes up to a map out of a circle.** For a locally compact
-`Y` and a homotopy `w` from `f₀ : C(Y, X)` to itself, there is a map
-`f : AddCircle p × Y → X` with `f ([s], t) = w (s, t)`, the homotopy parameter as first
-coordinate. -/
-theorem exists_apply_ofUnitInterval_eq {p : ℝ} [Fact (0 < p)] [LocallyCompactSpace Y]
+/-- **A homotopy from a map to itself closes up to a map out of a circle.** For a homotopy `w`
+from `f₀ : C(Y, X)` to itself, there is a map `f : AddCircle p × Y → X` with
+`f ([s], t) = w (s, t)`, the homotopy parameter as first coordinate. -/
+theorem exists_apply_ofUnitInterval_eq {p : ℝ} [Fact (0 < p)]
     {f₀ : C(Y, X)} (w : Homotopy f₀ f₀) :
     ∃ f : C(AddCircle p × Y, X),
       ∀ (s : I) (t : Y), f (AddCircle.ofUnitInterval p s, t) = w (s, t) := by
-  refine ⟨ContinuousMap.uncurry ((equivPath w).toAddCircle p), fun s t ↦ ?_⟩
-  rw [ContinuousMap.uncurry_apply, Function.uncurry_apply_pair, AddCircle.ofUnitInterval_apply,
-    Path.toAddCircle_apply_mul, equivPath_apply]
+  -- `ofUnitInterval p × id` is proper and onto, so a quotient map, and `w` is constant on its
+  -- fibres because `w (0, t) = w (1, t)`.
+  have hq : IsProperMap (AddCircle.ofUnitInterval p) :=
+    isProperMap_iff_isClosedMap_and_compact_fibers.2
+      ⟨(AddCircle.ofUnitInterval p).continuous, (AddCircle.ofUnitInterval p).continuous.isClosedMap,
+        fun _ ↦ (isClosed_singleton.preimage (AddCircle.ofUnitInterval p).continuous).isCompact⟩
+  have hQ : Topology.IsQuotientMap ((AddCircle.ofUnitInterval p).prodMap (ContinuousMap.id Y)) :=
+    (hq.prodMap (isProperMap_id (X := Y))).isClosedMap.isQuotientMap
+      (by fun_prop) ((AddCircle.surjective_ofUnitInterval (p := p)).prodMap Function.surjective_id)
+  have hF : Function.FactorsThrough w.toContinuousMap
+      ((AddCircle.ofUnitInterval p).prodMap (ContinuousMap.id Y)) := by
+    rintro ⟨s, t⟩ ⟨s', t'⟩ h
+    simp only [ContinuousMap.prodMap_apply, Prod.map, Prod.mk.injEq, ContinuousMap.id_apply] at h
+    obtain ⟨h1, rfl⟩ := h
+    rcases AddCircle.ofUnitInterval_eq_ofUnitInterval_iff.1 h1 with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp
+  exact ⟨hQ.lift _ hF, fun s t ↦ DFunLike.congr_fun (hQ.lift_comp _ hF) (s, t)⟩
 
 end ContinuousMap.Homotopy
 
