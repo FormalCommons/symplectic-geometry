@@ -388,7 +388,7 @@ such that `x.φ α z` is not a flag point and `x.chartPoint α z` is the image o
 `w ↦ thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift w))` at `z'`,
 with `lift` the lift of the normalization of `x₀`, have the same range. -/
 theorem ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {α : A}
-    (hα : α.val.chart.HasUnfoldings) {x₀ : ThickenedMap Jfam β A} (x : ThickenedMap Jfam β A)
+    (hα : α.val.chart.HasUnfoldings) (x : ThickenedMap Jfam β A) {x₀ : ThickenedMap Jfam β A}
     (hx : Finite (CategoryTheory.Aut x))
     {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
