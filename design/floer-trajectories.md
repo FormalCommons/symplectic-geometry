@@ -276,13 +276,14 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   takes `Q : Type`) and loops `x y : C(AddCircle (1 : ℝ), X)`. Tau Ceti's
   torus API reads loops on `Circle` and parametrizes the torus by
   `UnitAddCircle`, which is `AddCircle (1 : ℝ)`; a loop moves between
-  `AddCircle 1` and `Circle` by Mathlib's `Homeomorph.arrowCongr` of
+  `AddCircle 1` and `Circle` by `AddCircle.freeLoopHomeomorphCircle X`,
+  Mathlib's `Homeomorph.arrowCongr` of
   `AddCircle.homeomorphCircle one_ne_zero` and `Homeomorph.refl X`
-  (evaluated by `Homeomorph.arrowCongr_apply` and `Homeomorph.arrowCongr_symm`,
-  `Topology/CompactOpen.lean`), its path component by Tau Ceti's
+  (evaluated by `AddCircle.freeLoopHomeomorphCircle_apply` and
+  `AddCircle.freeLoopHomeomorphCircle_symm_apply`), its path component by Tau Ceti's
   `Homeomorph.zerothHomotopyCongr`, and a loop of free loops by composing
   with that homeomorphism, whose swept torus
-  `TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`
+  `TauCeti.freeLoopTorusMap_comp_freeLoopHomeomorphCircle`
   (in this library, `SymplecticGeometry/AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`)
   evaluates;
   nothing in the part restates them.
