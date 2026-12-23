@@ -742,16 +742,18 @@ theorem
   simp only [← Functor.map_comp]
   congr 2
   -- what is left is a coherence of the identifications of pullbacks, by naturality and by
-  -- `TopCat.Sheaf.pullbackCompIsoOfEq_comp` for `C'' → C' → C → T` and `C'' → C' → T' → T`
+  -- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` for `C'' → C' → C → T` and `C'' → C' → T' → T`
   simp only [Functor.map_comp]
   rw [NatTrans.naturality, Functor.comp_map]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
-  have h₁ := TopCat.Sheaf.pullbackCompIsoOfEq_comp (A := ModuleCat.{w} k) (f := TopCat.ofHom φ)
+  have h₁ := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
+    (f := TopCat.ofHom φ)
     (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom f) rfl rfl rfl rfl
     (orientationSheaf k T I)
-  have h₂ := TopCat.Sheaf.pullbackCompIsoOfEq_comp (A := ModuleCat.{w} k) (f := TopCat.ofHom φ)
+  have h₂ := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
+    (f := TopCat.ofHom φ)
     (g := TopCat.ofHom (f.restrictPreimage C)) (h := TopCat.ofHom (ContinuousMap.subtypeVal C))
     (k := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
     (m := TopCat.ofHom ((f.restrictPreimage C).comp φ)) rfl rfl rfl rfl (orientationSheaf k T I)
