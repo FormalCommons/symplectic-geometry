@@ -21,6 +21,7 @@ import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 
 /-!
 # Stable domain curves
@@ -960,16 +961,14 @@ theorem topologicalSpace_def :
 /-- **A set of stable curves is open exactly when its preimage in the base of every chart is
 open.** -/
 theorem isOpen_iff {U : Set (curveModuli g n r)} :
-    IsOpen U ↔ ∀ c : CurveChart g n r, IsOpen (c.classify ⁻¹' U) := by
-  rw [topologicalSpace_def, isOpen_iSup_iff]
-  exact forall_congr' fun _ ↦ isOpen_coinduced
+    IsOpen U ↔ ∀ c : CurveChart g n r, IsOpen (c.classify ⁻¹' U) :=
+  isOpen_iff_of_eq_iSup_coinduced topologicalSpace_def
 
 /-- **A map out of the stable curves is continuous exactly when its composite with the
 classifying map of every chart is continuous.** -/
 theorem continuous_iff {Z : Type*} [TopologicalSpace Z] {f : curveModuli g n r → Z} :
-    Continuous f ↔ ∀ c : CurveChart g n r, Continuous (f ∘ c.classify) := by
-  rw [topologicalSpace_def, continuous_iSup_dom]
-  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+    Continuous f ↔ ∀ c : CurveChart g n r, Continuous (f ∘ c.classify) :=
+  continuous_iff_of_eq_iSup_coinduced topologicalSpace_def
 
 end curveModuli
 
@@ -980,7 +979,7 @@ variable {g n r : ℕ} (c : CurveChart g n r)
 /-- **The classifying map of a chart is continuous.** -/
 @[fun_prop]
 theorem continuous_classify : Continuous c.classify :=
-  curveModuli.continuous_iff.mp continuous_id c
+  continuous_of_eq_iSup_coinduced curveModuli.topologicalSpace_def c
 
 /-- The map from the quotient of the base of a chart by its group to the stable curves induced by
 `classify`, which is constant on orbits. -/
