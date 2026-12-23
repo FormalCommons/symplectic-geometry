@@ -49,7 +49,8 @@ derivatives.
 
 Through all charts of the divisor at once, the correction is the one vector that keeps the normal
 coordinates against the displacement read through the face (`Floer.PreservesNormalAt`;
-`preservesNormalAt_cylinderMarkCorrection`, `eq_cylinderMarkCorrection_of_preservesNormalAt`).
+`preservesNormalAt_cylinderMarkCorrection`, `eq_cylinderMarkCorrection_of_preservesNormalAt`, and
+the same for spheres).
 
 `Floer.ThickenedTrajectory.markCorrection x α k` puts the two together as a tangent vector of the
 component `OnePoint ℂ` of the curve at the mark, as `StableMap.ThickenedMap.markCorrection` does
@@ -374,6 +375,37 @@ theorem eq_sphereMarkCorrection_of_mfderiv_add_mem_ker
     a = x.sphereMarkCorrection hv d := by
   rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
   exact (x.isTransverseAt_sphere_extraMark hv).eq_normalCorrection_of_add_mem_ker _ _ _ c hsrc had
+
+/-- The correction of an extra mark on a sphere keeps the normal coordinates of the divisor to
+first order against the displacement read through the face. -/
+theorem preservesNormalAt_sphereMarkCorrection
+    (d : TangentSpace I (x.u (x.domain.spherePoint hv
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+          ((x.marking α).point (.inr k))).2)) × (Fin n → ℝ)) :
+    PreservesNormalAt 𝓘(ℝ, ℂ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
+      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        ((x.marking α).point (.inr k))).2
+      (x.sphereMarkCorrection hv d) (x.markDisplacement α _ d) := by
+  rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
+  exact (x.isTransverseAt_sphere_extraMark hv).preservesNormalAt_normalCorrection _ _ _ _
+
+/-- A tangent vector of the Riemann sphere at the mark that keeps the normal coordinates of the
+divisor to first order against a displacement `d` read through the face, on the component of the
+mark, is the correction of `d`. -/
+theorem eq_sphereMarkCorrection_of_preservesNormalAt
+    {a : TangentSpace 𝓘(ℝ, ℂ) (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).2}
+    {d : TangentSpace I (x.u (x.domain.spherePoint hv
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+          ((x.marking α).point (.inr k))).2)) × (Fin n → ℝ)}
+    (h : PreservesNormalAt 𝓘(ℝ, ℂ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
+      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        ((x.marking α).point (.inr k))).2 a (x.markDisplacement α _ d)) :
+    a = x.sphereMarkCorrection hv d := by
+  rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
+  exact h.eq_normalCorrection _ _ _ _
 
 end Sphere
 
