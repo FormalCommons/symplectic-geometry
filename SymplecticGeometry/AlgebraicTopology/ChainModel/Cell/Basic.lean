@@ -55,7 +55,7 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 `SymplecticGeometry.OrderedTriangulation.addCircle`, with a single stratum.
 
 Products of cells, their symmetry and associator, and the faces of products are in
-`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Prod.lean`.
+`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean`.
 
 ## Main definitions
 
@@ -248,6 +248,11 @@ theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
   have h := X.nonempty_preimage_Iic s
   rw [← X.closure_preimage_singleton s] at h
   exact closure_nonempty_iff.mp h
+
+/-- A cell with at most one point has at most one stratum, since every stratum is
+nonempty. -/
+instance subsingleton_idx {X : PLCell.{u}} [Subsingleton X] : Subsingleton X.Idx :=
+  X.stratum_surjective.subsingleton
 
 /-! ### Faces -/
 

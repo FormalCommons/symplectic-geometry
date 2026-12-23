@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 
 /-!
@@ -37,6 +37,9 @@ identities that the product of MF-sets needs [Pardon2016, §8.7.1].
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.Iso.prod_id`, `SymplecticGeometry.PLCell.Iso.prod_comp`,
+  `SymplecticGeometry.PLCell.Iso.prod_eqToHom`: the product of isomorphisms of cells, in the
+  groupoid of cells, preserves identities, composition and the isomorphisms `eqToHom`.
 * `SymplecticGeometry.PLCell.faceProdIso_comp_prod_faceTopIso`: `faceProdIso` at the greatest
   strata, read through the isomorphisms `faceTopIso`.
 * `SymplecticGeometry.PLCell.faceProdIso_face_comp_faceProdIso`: faces of `faceProdIso`, read
@@ -86,7 +89,7 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
   (rfl)
 
 -- `prod_idxIso` is not `@[simp]`: after it, Mathlib's simp lemmas on `OrderIso.prodCongr` do not
--- apply at `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell/Prod.lean`. `coe_prod` is not
+-- apply at `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell/Prod/Basic.lean`. `coe_prod` is not
 -- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
 -- facing `Prod.map f g p`, so `Iso.inv_apply_apply` no longer applies. The `@[simp]` lemmas below
 -- give the coordinates of the images instead, and `inv_prod`, `prod_comp` and `prod_id` bring
@@ -201,6 +204,21 @@ theorem prod_id (X Y : PLCell.{u}) :
       (id_toPLHomeomorph Y)).trans
       ((OrderedTriangulation.PLHomeomorph.refl_prod_refl _ _).trans
         (id_toPLHomeomorph (X.prod Y)).symm)
+
+/-- `PLCell.Iso.prod_comp`, composed on the right with a morphism `h`. -/
+theorem prod_comp_assoc (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y' ⟶ Y'')
+    {W : PLCell.{u}} (h : X''.prod Y'' ⟶ W) :
+    Iso.prod f g ≫ Iso.prod f' g' ≫ h = Iso.prod (f ≫ f') (g ≫ g') ≫ h := by
+  rw [prod_comp, Category.assoc]
+
+/-- The product of the isomorphisms `eqToHom` along equalities of cells is the isomorphism
+`eqToHom` along the equality of the product cells. -/
+@[simp]
+theorem prod_eqToHom (h : X = X') (h' : Y = Y') :
+    (Iso.prod (eqToHom h) (eqToHom h') : X.prod Y ⟶ X'.prod Y') =
+      eqToHom (congrArg₂ PLCell.prod h h') := by
+  subst h h'
+  exact prod_id X Y
 
 end Iso
 

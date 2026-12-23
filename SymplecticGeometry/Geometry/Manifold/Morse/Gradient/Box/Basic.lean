@@ -502,6 +502,17 @@ theorem injOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.symm.injOn.comp B.addL_injective.injOn (B.q.symm_source ▸ hs)
 
+/-- Let the chart of a box chart read its closed box of radius `r`. If a point `(y, w)` of that
+box reads as a point `(z, 0)` of the stable axis in the box, then `w = 0`. -/
+theorem eq_zero_of_read_eq_read_mk_zero
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r : ℝ}
+    (hs : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      B.q.target)
+    {y z : B.stable} {w : B.unstable} (hy : y ∈ closedBall 0 r) (hw : w ∈ closedBall 0 r)
+    (hz : z ∈ closedBall 0 r) (h : B.read (y, w) = B.read (z, 0)) : w = 0 :=
+  congrArg Prod.snd <| B.injOn_read hs ⟨hy, hw⟩
+    ⟨hz, mem_closedBall_self ((norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz))⟩ h
+
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/
 theorem map_stable : B.stable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =
