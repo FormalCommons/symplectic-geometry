@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
+import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 import TauCeti.Topology.Homotopy.TimeReparam
 
 /-!
@@ -29,6 +31,12 @@ class `ContinuousMap.Homotopy.cylinderHomologyClass w w'` of the two cylinders:
   of the glued torus, for every almost complex structure tamed by `σ` and every complex model, is
   `chernHomologyHom (w'.cylinderHomologyClass w)`, the Chern homomorphism on the class of `w'`
   against `w`.
+* `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom`: the
+  cylinder-change law in these terms. Two smooth cylinders `u u'` from `x` to `y` that restrict to
+  `w w'` on the unit square change the Conley–Zehnder index of a family of symplectic maps along
+  `x`, in a symplectic frame along `y`, by `2 * chernHomologyHom (w'.cylinderHomologyClass w)`.
+  Its glued torus is built as in the proof of Tau Ceti's
+  `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_of_torusClutchingNumber_eq_zero`.
 
 On the unit square the glued map is the cylinder `w.symm.trans w'` from `y` to itself,
 reparametrized in the homotopy parameter by `Path.transReparam id id`
@@ -138,5 +146,49 @@ theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
   · rw [hw' _ _ (z 1).property]
 
 end TauCeti.SmoothTwoForm
+
+namespace TauCeti
+
+variable {E : Type} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
+  (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (finrank ℝ E = 2 * finrank ℂ G)]
+
+/-- **The cylinder-change law, by the Chern homomorphism.** Let `σ` be a nondegenerate two-form,
+`x y` loops of `M`, `φ₀` a symplectic frame of the tangent bundle along `y` with `φ₀ 0 = φ₀ 1`,
+and `u u'` smooth cylinders from `x` to `y` that are, on the unit square, the cylinders `w w'`:
+`w (s, [t]) = u (s, t)` and `w' (s, [t]) = u' (s, t)` for `t ∈ [0, 1]`. Then for every continuous
+family `Φ` of linear maps along `x` preserving `σ`, the Conley–Zehnder index of `Φ` through `u'`
+is its index through `u` minus `2 * chernHomologyHom (w'.cylinderHomologyClass w)`, the Chern
+homomorphism of `σ`, for any complex model `G`, on the class of `w'` against `w`. -/
+theorem IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom
+    {σ : SmoothTwoForm I M} (h : σ.IsNondegenerate) {x y : C(AddCircle (1 : ℝ), M)}
+    {u u' : ℝ × ℝ → M} (hu : IsSmoothCylinder I (fun t : ℝ ↦ x t) (fun t : ℝ ↦ y t) u)
+    (hu' : IsSmoothCylinder I (fun t : ℝ ↦ x t) (fun t : ℝ ↦ y t) u')
+    {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {ω₀ : SymplecticForm W} {φ₀ : ∀ t : unitInterval, W ≃L[ℝ] TangentSpace I (y (t : ℝ))}
+    (hφ₀ : SmoothTwoForm.IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ y (t : ℝ)) φ₀)
+    (hφ₀₁ : ∀ v, φ₀ 0 v = φ₀ 1 v) (w w' : Homotopy x y)
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
+    {Φ : ∀ t : unitInterval, TangentSpace I (x (0 : ℝ)) ≃L[ℝ] TangentSpace I (x (t : ℝ))}
+    (hΦ : Continuous fun q : unitInterval × TangentSpace I (x (0 : ℝ)) ↦
+      (⟨x (q.1 : ℝ), Φ q.1 q.2⟩ : TangentBundle I M))
+    (hΦσ : ∀ (t : unitInterval) u v,
+      σ.eval₂ (x (t : ℝ)) (Φ t u) (Φ t v) = σ.eval₂ (x (0 : ℝ)) u v) :
+    hu'.conleyZehnderIndex h hφ₀ hφ₀₁ hΦ hΦσ = hu.conleyZehnderIndex h hφ₀ hφ₀₁ hΦ hΦσ -
+      2 * (h.chernHomologyHom G (w'.cylinderHomologyClass w) : ℝ) := by
+  obtain ⟨J, hJ⟩ := h.exists_compatible
+  let T : C(Fin 2 → unitInterval, M) :=
+    ⟨fun z ↦ rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((z 0 : ℝ), (z 1 : ℝ)),
+      ((hu.comp_prodMap_one_sub_trans hu').contMDiff.continuous.comp (by fun_prop))⟩
+  have hT : ∀ z, T z =
+      rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((z 0 : ℝ), (z 1 : ℝ)) := fun _ ↦ rfl
+  rw [hu.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber h hu' hφ₀ hφ₀₁ hJ.tames G hT,
+    h.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom G G hJ.tames 0 w w'
+      (fun t ↦ (hu.apply_zero t).trans (hu'.apply_zero t).symm) hw hw' hT]
+
+end TauCeti
 
 end

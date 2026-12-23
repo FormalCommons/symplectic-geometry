@@ -187,8 +187,7 @@ theorem regCylinderTerm_comp_puncturedHomeomorph (f : x ⟶ y)
         (u ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom))
         (s ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) i p =
       y.regCylinderTerm w α e u s
-        (Fin.cast (congrArg (· + 1)
-          (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso f.val.hom))) i)
+        (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso f.val.hom) i)
         (p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2) := by
   set ε := PreTrajectory.Iso.domainIso f.val.hom
   rw [regCylinderTerm_def, regCylinderTerm_def,
