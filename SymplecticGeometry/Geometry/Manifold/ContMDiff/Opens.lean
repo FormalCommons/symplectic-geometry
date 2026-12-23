@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
+import SymplecticGeometry.Topology.Constructions.Subtype
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 
 /-!
@@ -14,7 +15,9 @@ import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 A map `f : M → N` is `C^n` on an open subset `U` of `M` exactly when its restriction to `U`, read
 as a manifold, is `C^n` (`contMDiff_subtype_iff`). A map into `N` that is `C^n` at a point `x`
 and sends `x` into an open subset `W` of `N` lifts, near `x`, to a map into `W` that is `C^n` at
-`x` (`ContMDiffAt.exists_subtypeVal_comp_eventuallyEq`).
+`x` (`ContMDiffAt.exists_subtypeVal_comp_eventuallyEq`): the lift of a continuous map,
+`ContinuousAt.exists_subtypeVal_comp_eventuallyEq`, is `C^n` at `x` since its composite with the
+inclusion of `W` is.
 
 Let `U` be an open subset of a manifold `M` and `n` a smoothness order. Let `g : P × U → N`
 be a map that is `C^n` at `(p, x)`, and `f : P × M → N` a map that agrees with it on `P × U`.
@@ -72,12 +75,8 @@ on a neighbourhood of `x`. -/
 theorem ContMDiffAt.exists_subtypeVal_comp_eventuallyEq {n : WithTop ℕ∞} {f : M → N} {x : M}
     (hf : ContMDiffAt J I' n f x) {W : Opens N} (hx : f x ∈ W) :
     ∃ g : M → W, ContMDiffAt J I' n g x ∧ Subtype.val ∘ g =ᶠ[𝓝 x] f := by
-  classical
-  -- Take `f y` where it lies in `W`, and `f x` elsewhere.
-  let g : M → W := fun y ↦ if h : f y ∈ W then ⟨f y, h⟩ else ⟨f x, hx⟩
-  have hg : Subtype.val ∘ g =ᶠ[𝓝 x] f :=
-    mem_of_superset (hf.continuousAt.preimage_mem_nhds (W.isOpen.mem_nhds hx)) fun y hy ↦ by
-      simp [g, dite_eq_left (show f y ∈ W from hy)]
+  obtain ⟨g, -, hg⟩ :=
+    hf.continuousAt.exists_subtypeVal_comp_eventuallyEq (W.isOpen.mem_nhds hx)
   exact ⟨g, (TauCeti.ContMDiffAt.subtypeVal_comp_iff W g x).1 (hf.congr_of_eventuallyEq hg), hg⟩
 
 /-- Let `U` be an open subset of `M` and `g : P × U → N` a map that is `C^n` at `(p, x)`. A map
