@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
+import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
 /-!
 # Faces of the standard simplex
@@ -15,8 +16,10 @@ isomorphic to the standard simplex of dimension `V.card - 1`
 (`SymplecticGeometry.PLCell.simplexFaceIso`). The isomorphism keeps the order of the vertices: it
 is read through the increasing enumeration `V.orderEmbOfFin` of `V`, so that a point whose
 weights are supported in `V` goes to the point with the same weights, listed in the order of `V`.
-Its inverse is Mathlib's `Convexity.StdSimplex.map` along the enumeration, which is the
-realization of a map of vertices, hence piecewise linear
+On points it is the inverse of `Convexity.StdSimplex.mapHomeomorphOfInjective` along the
+enumeration, that is, Tau Ceti's `Convexity.StdSimplex.comap`. Its inverse, Mathlib's
+`Convexity.StdSimplex.map` along the enumeration, is the realization of a map of vertices, hence
+piecewise linear
 (`OrderedTriangulation.isPLMap_of_mapDomain`). Its map of indices sends a nonempty set `W ⊆ V`
 to its preimage under the enumeration.
 
@@ -74,67 +77,43 @@ vertices of a standard simplex. -/
 theorem simplex_idx_card_eq (V : (simplex n).Idx) : V.val.card = V.val.card - 1 + 1 :=
   (Nat.sub_one_add_one V.property.card_ne_zero).symm
 
-/-- The weights of a point of the face of the standard simplex at `V`, read in the order of
-`V`. -/
-private def simplexFaceToFun (V : (simplex n).Idx) (x : (simplex n).face V) :
-    simplex (V.val.card - 1) where
-  weights := Finsupp.comapDomain (V.val.orderEmbOfFin (simplex_idx_card_eq V))
-    (Convexity.StdSimplex.weights x.val) (V.val.orderEmbOfFin _).injective.injOn
-  nonneg i := Convexity.StdSimplex.weights_nonneg _
-  total := by
-    rw [← Convexity.StdSimplex.total x.val]
-    refine Finsupp.sum_comapDomain (V.val.orderEmbOfFin (simplex_idx_card_eq V)) _
-      (fun _ r => r) ⟨fun _ h => h, (V.val.orderEmbOfFin _).injective.injOn, fun j hj => ?_⟩
-    have hjV : j ∈ Set.range (V.val.orderEmbOfFin (simplex_idx_card_eq V)) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact simplex_stratum_le_iff.mp x.property hj
-    obtain ⟨i, rfl⟩ := hjV
-    exact ⟨i, hj, rfl⟩
+/-- Every vertex of `V` is a value of the increasing enumeration of `V`. -/
+private theorem mem_range_orderEmbOfFin {V : (simplex n).Idx} {j : Fin (n + 1)} (hj : j ∈ V.val) :
+    j ∈ Set.range (V.val.orderEmbOfFin (simplex_idx_card_eq V)) := by
+  rwa [Finset.range_orderEmbOfFin]
 
-private theorem weights_simplexFaceToFun (V : (simplex n).Idx) (x : (simplex n).face V)
-    (i : Fin (V.val.card - 1 + 1)) :
-    Convexity.StdSimplex.weights (simplexFaceToFun V x) i =
-      Convexity.StdSimplex.weights x.val (V.val.orderEmbOfFin (simplex_idx_card_eq V) i) :=
-  (rfl)
-
-/-- The point of the face of the standard simplex at `V` given by weights on the vertices of
-`V`, listed in their order. -/
-private def simplexFaceInvFun (V : (simplex n).Idx) (y : simplex (V.val.card - 1)) :
-    (simplex n).face V :=
-  ⟨Convexity.StdSimplex.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)) y,
-    simplex_stratum_le_iff.mpr fun j hj => by
-      classical
-      obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support hj)
-      exact Finset.orderEmbOfFin_mem _ _ i⟩
-
-private theorem coe_simplexFaceInvFun (V : (simplex n).Idx) (y : simplex (V.val.card - 1)) :
-    (simplexFaceInvFun V y).val =
-      Convexity.StdSimplex.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)) y :=
-  (rfl)
+/-- The points of the face of the standard simplex at `V` are those whose weights are supported
+in the range of the increasing enumeration of `V`. -/
+private theorem simplex_stratum_le_iff_subset_range {V : (simplex n).Idx} {x : simplex n} :
+    (simplex n).stratum x ≤ V ↔ ↑(Convexity.StdSimplex.weights x).support ⊆
+      Set.range (V.val.orderEmbOfFin (simplex_idx_card_eq V)) := by
+  rw [simplex_stratum_le_iff, Finset.range_orderEmbOfFin, Finset.coe_subset]
 
 /-- The face of the standard simplex at `V` is homeomorphic to the standard simplex of dimension
-`V.card - 1`. -/
+`V.card - 1`, by reading the weights along the increasing enumeration of `V`. -/
 private def simplexFaceHomeomorph (V : (simplex n).Idx) :
-    (simplex n).face V ≃ₜ simplex (V.val.card - 1) where
-  toFun := simplexFaceToFun V
-  invFun := simplexFaceInvFun V
-  left_inv x := Subtype.ext <| Convexity.StdSimplex.weights_inj.mp <| by
-    rw [coe_simplexFaceInvFun, Convexity.StdSimplex.weights_map]
-    refine Finsupp.mapDomain_comapDomain _ (V.val.orderEmbOfFin _).injective _ fun j hj => ?_
-    rw [Finset.range_orderEmbOfFin]
-    exact simplex_stratum_le_iff.mp x.property hj
-  right_inv y := Convexity.StdSimplex.weights_inj.mp <| by
-    ext i
-    rw [weights_simplexFaceToFun, coe_simplexFaceInvFun, Convexity.StdSimplex.weights_map]
-    exact Finsupp.mapDomain_apply_of_injective (V.val.orderEmbOfFin _).injective _ _
-  continuous_toFun := by
-    refine (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ _).continuous_iff.mpr ?_
-    refine continuous_pi fun i => ?_
-    simp only [Function.comp_apply, weights_simplexFaceToFun]
-    fun_prop
-  continuous_invFun := by
-    refine Continuous.subtype_mk ?_ _
-    exact Convexity.StdSimplex.continuous_map _ _
+    (simplex n).face V ≃ₜ simplex (V.val.card - 1) :=
+  ((Homeomorph.refl (simplex n)).subtype fun _ => simplex_stratum_le_iff_subset_range).trans
+    (Convexity.StdSimplex.mapHomeomorphOfInjective (V.val.orderEmbOfFin _).injective).symm
+
+private theorem simplexFaceHomeomorph_apply (V : (simplex n).Idx) (x : (simplex n).face V) :
+    simplexFaceHomeomorph V x =
+      (Convexity.StdSimplex.mapHomeomorphOfInjective (V.val.orderEmbOfFin _).injective).symm
+        ⟨x.val, simplex_stratum_le_iff_subset_range.mp x.property⟩ :=
+  (rfl)
+
+private theorem coe_simplexFaceHomeomorph_symm_apply (V : (simplex n).Idx)
+    (y : simplex (V.val.card - 1)) :
+    ((simplexFaceHomeomorph V).symm y).val =
+      Convexity.StdSimplex.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)) y := by
+  set e := Convexity.StdSimplex.mapHomeomorphOfInjective (R := ℝ)
+    (V.val.orderEmbOfFin (simplex_idx_card_eq V)).injective
+  -- Apply `e` to `simplexFaceHomeomorph V ((simplexFaceHomeomorph V).symm y) = y`.
+  have h : (e (simplexFaceHomeomorph V ((simplexFaceHomeomorph V).symm y)) :
+      Convexity.StdSimplex ℝ (Fin (n + 1))) = e y := by
+    rw [Homeomorph.apply_symm_apply]
+  rwa [simplexFaceHomeomorph_apply, Homeomorph.apply_symm_apply,
+    Convexity.StdSimplex.coe_mapHomeomorphOfInjective_apply] at h
 
 /-- The map of indices of `simplexFaceIso`, read backwards: a nonempty set of vertices of the
 standard simplex of dimension `V.card - 1` goes to its image under the enumeration of `V`. -/
@@ -146,22 +125,22 @@ private def simplexFaceIdxIso (V : (simplex n).Idx) :
         exact Finset.orderEmbOfFin_mem _ _ i⟩
   invFun W := ⟨W.val.val.preimage _ (V.val.orderEmbOfFin _).injective.injOn, by
       obtain ⟨j, hj⟩ := W.val.property
-      have hjV : j ∈ Set.range (V.val.orderEmbOfFin (simplex_idx_card_eq V)) := by
-        rw [Finset.range_orderEmbOfFin]
-        exact W.property hj
-      obtain ⟨i, rfl⟩ := hjV
+      obtain ⟨i, rfl⟩ := mem_range_orderEmbOfFin (W.property hj)
       exact ⟨i, Finset.mem_preimage.mpr hj⟩⟩
   left_inv U := Subtype.ext (Finset.preimage_map _ _)
   right_inv W := by
     refine Subtype.ext (Subtype.ext (Finset.ext fun j => ⟨fun hj => ?_, fun hj => ?_⟩))
     · obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
       simpa using hi
-    · have hjV : j ∈ Set.range (V.val.orderEmbOfFin (simplex_idx_card_eq V)) := by
-        rw [Finset.range_orderEmbOfFin]
-        exact W.property hj
-      obtain ⟨i, rfl⟩ := hjV
+    · obtain ⟨i, rfl⟩ := mem_range_orderEmbOfFin (W.property hj)
       exact Finset.mem_map_of_mem _ (by simpa using hj)
   map_rel_iff' := Finset.map_subset_map
+
+private theorem coe_coe_simplexFaceIdxIso_apply (V : (simplex n).Idx)
+    (U : (simplex (V.val.card - 1)).Idx) :
+    (simplexFaceIdxIso V U).val.val =
+      U.val.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)).toEmbedding :=
+  (rfl)
 
 /-- **The face of the standard simplex at a nonempty set `V` of vertices is the standard simplex
 of dimension `V.card - 1`.** A point whose weights are supported in `V` goes to the point with
@@ -183,6 +162,7 @@ def simplexFaceIso (n : ℕ) (V : (simplex n).Idx) :
         apply Finsupp.mapDomain_injective ((simplex n).faceVertexEmb V).injective
         refine (face_e_symm_val _).trans ?_
         refine (OrderedTriangulation.coe_simplex_e_symm_apply n _).trans ?_
+        rw [coe_simplexFaceHomeomorph_symm_apply]
         refine (Convexity.StdSimplex.weights_map _ _).trans ?_
         refine Eq.trans ?_ Finsupp.mapDomain_comp
         -- The barycentric coordinates of `y` are the weights of its image in the simplex.
@@ -197,14 +177,20 @@ def simplexFaceIso (n : ℕ) (V : (simplex n).Idx) :
         · exact faceVertexEmb_apply _ }
   idxIso := (simplexFaceIdxIso V).symm
   stratum_apply' x := by
-    refine Subtype.ext (Finset.ext fun i => ?_)
-    -- The strata of the standard simplices are the supports of the weights, and the map of
-    -- indices is the preimage under the enumeration of `V`, by the definitions.
-    change i ∈ (Convexity.StdSimplex.weights (simplexFaceToFun V x)).support ↔
-      i ∈ (Convexity.StdSimplex.weights x.val).support.preimage
-        (V.val.orderEmbOfFin (simplex_idx_card_eq V)) (V.val.orderEmbOfFin _).injective.injOn
-    rw [Finset.mem_preimage, Finsupp.mem_support_iff, Finsupp.mem_support_iff,
-      weights_simplexFaceToFun]
+    rw [OrderIso.eq_symm_apply]
+    refine Subtype.ext (Subtype.ext ?_)
+    -- Pushed forward along the enumeration of `V`, the image of `x` is `x` again; pushing
+    -- forward along an embedding maps the support of the weights.
+    have hx : Convexity.StdSimplex.map (V.val.orderEmbOfFin (simplex_idx_card_eq V))
+        (simplexFaceHomeomorph V x) = x.val := by
+      rw [← coe_simplexFaceHomeomorph_symm_apply, Homeomorph.symm_apply_apply]
+    rw [coe_coe_simplexFaceIdxIso_apply, face_stratum, simplex_stratum, simplex_stratum,
+      ← Finsupp.support_mapDomain_embedding, ← Convexity.StdSimplex.weights_map (R := ℝ)]
+    exact congrArg (fun z => (Convexity.StdSimplex.weights z).support) hx
+
+private theorem coe_simplexFaceIso (V : (simplex n).Idx) :
+    ⇑(simplexFaceIso n V) = simplexFaceHomeomorph V :=
+  (rfl)
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex keeps the
 weights of a point, listed in the order of `V`. -/
@@ -212,8 +198,9 @@ weights of a point, listed in the order of `V`. -/
 theorem weights_simplexFaceIso_apply (V : (simplex n).Idx) (x : (simplex n).face V)
     (i : Fin (V.val.card - 1 + 1)) :
     Convexity.StdSimplex.weights (simplexFaceIso n V x) i =
-      Convexity.StdSimplex.weights x.val (V.val.orderEmbOfFin (simplex_idx_card_eq V) i) :=
-  (rfl)
+      Convexity.StdSimplex.weights x.val (V.val.orderEmbOfFin (simplex_idx_card_eq V) i) := by
+  rw [coe_simplexFaceIso, simplexFaceHomeomorph_apply,
+    Convexity.StdSimplex.weights_mapHomeomorphOfInjective_symm_apply]
 
 /-- The inverse of the isomorphism from the face of the standard simplex at `V` to a standard
 simplex pushes the weights forward along the increasing enumeration of `V`. -/
@@ -222,8 +209,8 @@ theorem coe_simplexFaceIso_symm_apply (V : (simplex n).Idx) (y : simplex (V.val.
     ((simplexFaceIso n V).symm y).val =
       Convexity.StdSimplex.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)) y := by
   obtain ⟨x, rfl⟩ := EquivLike.surjective (simplexFaceIso n V) y
-  rw [Iso.symm_apply_apply]
-  exact congrArg Subtype.val ((simplexFaceHomeomorph V).left_inv x).symm
+  rw [Iso.symm_apply_apply, coe_simplexFaceIso, ← coe_simplexFaceHomeomorph_symm_apply,
+    Homeomorph.symm_apply_apply]
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex sends a
 nonempty set `W ⊆ V` of vertices to its preimage under the increasing enumeration of `V`. -/

@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Topology.Algebra.Ring.Real
 public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
+public import TauCeti.Geometry.Convex.ConvexSpace.Defs
 import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 
 /-!
@@ -20,12 +21,19 @@ closed face of `V`: when `V` is nonempty, the segment from a point of the closed
 barycenter of `V` lies in the open face except at its starting point, and when `V` is empty both
 faces are empty.
 
+Along an injective map `f` out of a finite type, `Convexity.StdSimplex.map f` is a homeomorphism
+onto the closed face spanned by the range of `f`, with inverse Tau Ceti's
+`Convexity.StdSimplex.comap` (`Convexity.StdSimplex.mapHomeomorphOfInjective`).
+
 ## Main results
 
 * `Convexity.StdSimplex.support_weights_subBarycenter`: the barycenter of `S` has support `S`.
 * `Convexity.StdSimplex.isClosed_setOfPred_support_subset`: closed faces are closed.
 * `Convexity.StdSimplex.closure_setOfPred_support_eq`: the closure of the open face of `V` is the
   closed face of `V`.
+* `Convexity.StdSimplex.mapHomeomorphOfInjective`: along an injective map `f : M → N`, the
+  standard simplex on `M` is homeomorphic to the points of the standard simplex on `N` whose
+  weights are supported in the range of `f`.
 * `Convexity.StdSimplex.support_weights_subset_singleton_zero_iff` and its companions: the faces
   of the standard `1`-simplex in terms of its two weights.
 -/
@@ -99,6 +107,71 @@ theorem closure_setOfPred_support_eq (V : Finset ι) :
   rw [← h0]
   exact map_mem_closure hγ
     ((dense_compl_singleton (0 : unitInterval)).closure_eq.symm ▸ mem_univ _) hmaps
+
+/-! ### Pushing forward along an injective map -/
+
+section MapInjective
+
+variable {M N : Type*} {f : M → N}
+
+/-- The weights of a point pushed forward along `f` are supported in the range of `f`. -/
+theorem support_weights_map_subset_range {R : Type*} [PartialOrder R] [Semiring R]
+    [IsStrictOrderedRing R] (f : M → N) (x : StdSimplex R M) :
+    ↑(x.map f).weights.support ⊆ Set.range f := by
+  classical
+  intro j hj
+  rw [weights_map] at hj
+  obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support hj)
+  exact Set.mem_range_self i
+
+/-- An injective map `f` restricts to a bijection from the preimage of the support of the weights
+of a point onto that support, when the support lies in the range of `f`. This is the hypothesis
+of `Convexity.StdSimplex.comap`. -/
+theorem bijOn_preimage_support_weights {R : Type*} [PartialOrder R] [Semiring R]
+    (hf : f.Injective) {y : StdSimplex R N} (hy : ↑y.weights.support ⊆ Set.range f) :
+    Set.BijOn f (f ⁻¹' ↑y.weights.support) ↑y.weights.support :=
+  ⟨Set.mapsTo_preimage f _, hf.injOn, Set.SurjOn.preimage (by rwa [Set.SurjOn, Set.image_univ])⟩
+
+variable {R : Type*} [PartialOrder R] [Ring R] [IsStrictOrderedRing R] [TopologicalSpace R]
+  [IsTopologicalRing R]
+
+/-- Along an injective map `f : M → N` out of a finite type, pushing points forward is a
+homeomorphism from the standard simplex on `M` onto the points of the standard simplex on `N`
+whose weights are supported in the range of `f`. Its inverse reads the weights along `f`
+(`Convexity.StdSimplex.comap`). -/
+noncomputable def mapHomeomorphOfInjective [Finite M] (hf : f.Injective) :
+    StdSimplex R M ≃ₜ {y : StdSimplex R N // ↑y.weights.support ⊆ Set.range f} where
+  toFun x := ⟨x.map f, support_weights_map_subset_range f x⟩
+  invFun y := comap y.val (bijOn_preimage_support_weights hf y.property)
+  left_inv x := comap_map x _
+  right_inv y := Subtype.ext (map_comap _ _)
+  continuous_toFun := (continuous_map R f).subtype_mk _
+  continuous_invFun := by
+    refine (isEmbedding_toFun_comp_weights R M).continuous_iff.mpr (continuous_pi fun a => ?_)
+    simp only [Function.comp_apply, weights_comap_apply]
+    exact (continuous_weights_apply R (f a)).comp continuous_subtypeVal
+
+/-- The homeomorphism `mapHomeomorphOfInjective` pushes points forward along `f`. -/
+@[simp]
+theorem coe_mapHomeomorphOfInjective_apply [Finite M] (hf : f.Injective) (x : StdSimplex R M) :
+    (mapHomeomorphOfInjective hf x : StdSimplex R N) = x.map f :=
+  (rfl)
+
+/-- The inverse of `mapHomeomorphOfInjective` pulls points back along `f`. -/
+@[simp]
+theorem mapHomeomorphOfInjective_symm_apply [Finite M] (hf : f.Injective)
+    (y : {y : StdSimplex R N // ↑y.weights.support ⊆ Set.range f}) :
+    (mapHomeomorphOfInjective hf).symm y =
+      comap y.val (bijOn_preimage_support_weights hf y.property) :=
+  (rfl)
+
+/-- The inverse of `mapHomeomorphOfInjective` reads the weights of a point along `f`. -/
+theorem weights_mapHomeomorphOfInjective_symm_apply [Finite M] (hf : f.Injective)
+    (y : {y : StdSimplex R N // ↑y.weights.support ⊆ Set.range f}) (a : M) :
+    ((mapHomeomorphOfInjective hf).symm y).weights a = (y : StdSimplex R N).weights (f a) := by
+  rw [mapHomeomorphOfInjective_symm_apply, weights_comap_apply]
+
+end MapInjective
 
 /-! ### The standard `1`-simplex
 
