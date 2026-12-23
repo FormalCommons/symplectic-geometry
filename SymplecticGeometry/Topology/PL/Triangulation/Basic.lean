@@ -1107,17 +1107,23 @@ theorem coe_defaultVerticesOrderIso_apply (v : s.ι) :
     ((defaultVerticesOrderIso v).val : s.ι → ℝ) = Pi.single v 1 :=
   s.K.coe_coordComplexVerticesEquiv_apply v
 
+/-- The inverse of `defaultVerticesOrderIso` sends the vertex `Pi.single v 1` of the trivial
+retriangulation back to `v`. -/
+@[simp]
+theorem defaultVerticesOrderIso_symm_mk_single (v : s.ι)
+    (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
+    defaultVerticesOrderIso.symm ⟨Pi.single v 1, hv⟩ = v :=
+  defaultVerticesOrderIso.symm_apply_eq.mpr (Subtype.ext (coe_defaultVerticesOrderIso_apply v).symm)
+
 /-- In the order of the trivial retriangulation, the vertex `Pi.single v 1` is below
 `Pi.single w 1` exactly when `v ≤ w`. -/
+@[simp]
 theorem default_mk_single_le_mk_single_iff {v w : s.ι}
     (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices)
     (hw : Pi.single w (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
-    @LE.le (default : s.Retriangulation).toOrderedTriangulation.ι _ ⟨_, hv⟩ ⟨_, hw⟩ ↔ v ≤ w := by
-  have h (u : s.ι) (hu : Pi.single u (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
-      (⟨_, hu⟩ : (default : s.Retriangulation).toOrderedTriangulation.ι) =
-        defaultVerticesOrderIso u :=
-    Subtype.ext (coe_defaultVerticesOrderIso_apply u).symm
-  rw [h v hv, h w hw, OrderIso.le_iff_le]
+    @LE.le (default : s.Retriangulation).toOrderedTriangulation.ι _ ⟨_, hv⟩ ⟨_, hw⟩ ↔ v ≤ w :=
+  defaultVerticesOrderIso.symm.le_iff_le.symm.trans <| by
+    rw [defaultVerticesOrderIso_symm_mk_single, defaultVerticesOrderIso_symm_mk_single]
 
 /-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
 coordinates it is the linear map sending each vertex of the retriangulation to its position in
