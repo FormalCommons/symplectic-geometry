@@ -1076,8 +1076,8 @@ constant loop at `m`, `torusClasses` is the range of the Hurewicz map
 theorem torusClasses_const (m : X) :
     torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
       (HomotopyGroup.hurewiczIntHom X m 1).range := by
-  have h : (AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)
-      (ContinuousMap.const (AddCircle (1 : ℝ)) m) = ContinuousMap.const Circle m := by
+  have h : AddCircle.freeLoopHomeomorphCircle X (ContinuousMap.const (AddCircle (1 : ℝ)) m) =
+      ContinuousMap.const Circle m := by
     ext; simp
   rw [torusClasses_eq_range rfl, h, range_freeLoopTorusClassHom_const]
 
