@@ -30,6 +30,9 @@ and `Fin.snoc`.
 
 * `SymplecticGeometry.BoxChainData.continuousOn_snoc_and_mem_paramChains`: the chains of `P`
   extended by the pieces of `F` form a continuous family of chains through `k + 1` boxes.
+* `SymplecticGeometry.BoxChainData.param_mem_of_mem_pieceChains`,
+  `SymplecticGeometry.BoxChainData.param_mem_of_snoc_mem_pieceChains`: the parameters of a chain
+  with parameters in `I`, and those of its first `k` boxes, lie in `I`.
 
 ## References
 
@@ -111,6 +114,27 @@ theorem continuousOn_snoc_and_mem_paramChains {Y Y' : Type*} [TopologicalSpace Y
     exact hmem
   have h := D.mem_pieceChains_snoc.2 ⟨hcmem, hI (hτ' _ (mem_univ _)), hFm, hF1⟩
   rwa [Fin.snoc_init_self] at h
+
+section Param
+
+variable {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)}
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The parameters of a chain with parameters in `I` lie in `I`. -/
+theorem param_mem_of_mem_pieceChains {I : Set ℝ} {k : ℕ} {x : Chains M k}
+    (hx : x ∈ D.pieceChains P I k) (j : Fin k) : x.2.1 j ∈ I :=
+  (D.mem_pieceChains_iff.1 hx j).1
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The parameters of the first `k` boxes of a chain `(x₀, snoc τ s, snoc p q)` through `k + 1`
+boxes with parameters in `I` lie in `I`. -/
+theorem param_mem_of_snoc_mem_pieceChains {I : Set ℝ} {k : ℕ} {x₀ : M} {τ : Fin k → ℝ}
+    {s : ℝ} {p : Fin k → M × M} {q : M × M}
+    (hx : (x₀, (Fin.snoc τ s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
+      D.pieceChains P I (k + 1)) (j : Fin k) : τ j ∈ I :=
+  D.param_mem_of_mem_pieceChains (D.mem_pieceChains_snoc.1 hx).1 j
+
+end Param
 
 end BoxChainData
 

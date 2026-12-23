@@ -288,7 +288,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
           (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-  have hτI : ∀ i, τ i ∈ I := fun i ↦ (D.mem_pieceChains_iff.1 (D.mem_pieceChains_snoc.1 hx).1 i).1
+  have hτI : ∀ i, τ i ∈ I := D.param_mem_of_snoc_mem_pieceChains hx
   obtain ⟨z₁, hz₁, hz₁q⟩ := hE.exists_read_zero_eq_fst_of_snoc_zero_mem_paramChains hP hΓ hν hΓr
     hρr₁ hread' hx hτ hy hv hPx
     (hcov _ ⟨hτ _ trivial, hτI _⟩ v (mem_closedBall_iff_norm.2 hvz.le))
@@ -298,18 +298,15 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
     filter_upwards with t ht _ htT
     exact absurd ((le_mul_of_one_le_right hτk.le (Real.one_le_exp (neg_nonneg.2 ht))).trans htT)
       hτT
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose ht hta htT htI hback
   obtain ⟨v'', hv'', -, hΦeq, hPeq⟩ := hdet.exists_update_negGradientFlow_eq_of_nonpos hΦ hE hP
     hΦk hρr hγr ha₁ hm hτ hτk hy hv ht hta htT
   have hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a := ⟨by positivity, hta⟩
   have hτ'' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) ∈
       univ.pi fun _ ↦ Icc 0 a := (update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀
-  have hlt := hclose _ hτ'' (by rwa [Function.update_self]) v'' hv''
+  obtain ⟨hlt, hv''z⟩ := hclose _ hτ'' (by rwa [Function.update_self]) v'' hv''
     (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
@@ -317,7 +314,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
   obtain ⟨z₂, hz₂, hseg₂, heq₂⟩ := hback z₁ hz₁ hz₁q
   have hz : (D.B (k + 1)).read (z₂, 0) = negGradientFlow g hf t q.1 := by
     rw [D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg₂, heq₂, hz₁q]
-  refine ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  refine ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ''
       (fun i ↦ ?_) hv'' hPeq (by simpa only [Function.update_self] using hcov') ⟨z₂, hz₂, hz⟩,
     hPeq.symm⟩
@@ -413,11 +410,11 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
           (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-  have hτI : ∀ i, τ i ∈ I := fun i ↦ (D.mem_pieceChains_iff.1 (D.mem_pieceChains_snoc.1 hx).1 i).1
+  have hτI : ∀ i, τ i ∈ I := D.param_mem_of_snoc_mem_pieceChains hx
   obtain ⟨z₁, hz₁, hz₁q⟩ := hE.exists_read_zero_eq_fst_of_snoc_zero_mem_paramChains hP hΓ hν hΓr
     hρr₁ hread' hx hτ hy hv hPx
     (hcov _ ⟨hτ _ trivial, hτI _⟩ v (mem_closedBall_iff_norm.2 hvz.le))
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose ht htI hsegk hseg₁
   obtain ⟨v'', hv'', hΦeq, hPeq⟩ := hdet.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP
     hΦk hρr hγr ha₁ hm hτ hτk hτT hy hv ht hsegk
@@ -426,11 +423,8 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
   have hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a := ⟨by positivity, hle.trans (hτ _ trivial).2⟩
   have hτ'' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) ∈
       univ.pi fun _ ↦ Icc 0 a := (update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀
-  have hlt := hclose _ hτ'' (by rw [Function.update_self]; exact hle.trans hτT) v'' hv''
+  obtain ⟨hlt, hv''z⟩ := hclose _ hτ'' (by rw [Function.update_self]; exact hle.trans hτT) v'' hv''
     (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
@@ -438,7 +432,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
   obtain ⟨z₂, hz₂, hz⟩ :=
     D.exists_read_zero_eq_negGradientFlow_of_nonneg hΦ hΦk₁ hax₁ hz₁ ht (hseg₁ z₁ hz₁ hz₁q)
   rw [hz₁q] at hz
-  refine ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  refine ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ''
       (fun i ↦ ?_) hv'' hPeq (by simpa only [Function.update_self] using hcov') ⟨z₂, hz₂, hz⟩,
     hPeq.symm⟩
@@ -535,12 +529,12 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
           (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-  have hτI : ∀ i, τ i ∈ I := fun i ↦ (D.mem_pieceChains_iff.1 (D.mem_pieceChains_snoc.1 hx).1 i).1
+  have hτI : ∀ i, τ i ∈ I := D.param_mem_of_snoc_mem_pieceChains hx
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := by rw [hb]; positivity
   obtain ⟨z₁, hz₁, hz₁q⟩ := hE.exists_read_zero_eq_fst_of_snoc_zero_mem_paramChains hP hΓ hν hΓr
     hρr₁ hread' hx hτ hy hv hPx
     (hcov v (mem_closedBall_iff_norm.2 hvz.le))
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose ht hsegk hseg₁
   have hτ' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) = τ := by
     rw [hb, zero_mul]
@@ -548,16 +542,13 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
   rw [hτ']
   obtain ⟨v'', hv'', hΦeq, hPeq⟩ :=
     hind.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP hΦk hax hτ hb hy hv ht hsegk
-  have hlt := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
   rw [hPx] at hPeq
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hz⟩ :=
     D.exists_read_zero_eq_negGradientFlow_of_nonneg hΦ hΦk₁ hax₁ hz₁ ht (hseg₁ z₁ hz₁ hz₁q)
   rw [hz₁q] at hz
-  exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  exact ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ hτI hv''
       hPeq (hcov v'' hv''z) ⟨z₂, hz₂, hz⟩, hPeq.symm⟩
 
@@ -657,13 +648,13 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
           (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-  have hτI : ∀ i, τ i ∈ I := fun i ↦ (D.mem_pieceChains_iff.1 (D.mem_pieceChains_snoc.1 hx).1 i).1
+  have hτI : ∀ i, τ i ∈ I := D.param_mem_of_snoc_mem_pieceChains hx
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := by rw [hb]; positivity
   have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hv.le
   obtain ⟨z₁, hz₁, hz₁q⟩ := hE.exists_read_zero_eq_fst_of_snoc_zero_mem_paramChains hP hΓ hν hΓr
     hρr₁ hread' hx hτ hy hvr hPx
     (hcov v (mem_closedBall_iff_norm.2 hvz.le))
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hvr (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hvr hvz hε]
     with t hclose ht hback
   have hτ' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) = τ := by
     rw [hb, zero_mul]
@@ -673,16 +664,13 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
     hadd hcont hax hexp hτ hb hy hv ht
   have hv'' : v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
     mem_closedBall_zero_iff.2 (hvv.trans hv.le)
-  have hlt := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
   rw [hPx] at hPeq
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hseg₂, heq₂⟩ := hback z₁ hz₁ hz₁q
   have hz : (D.B (k + 1)).read (z₂, 0) = negGradientFlow g hf t q.1 := by
     rw [D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg₂, heq₂, hz₁q]
-  exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  exact ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ hτI hv''
       hPeq (hcov v'' hv''z) ⟨z₂, hz₂, hz⟩, hPeq.symm⟩
 

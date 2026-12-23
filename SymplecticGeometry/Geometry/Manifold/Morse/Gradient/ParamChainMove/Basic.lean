@@ -78,6 +78,8 @@ value.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt`: when the last exit
   point of `P (τ, y, v)` moves along its orbit for a short time, the exit coordinate `v` moves
   little.
+* `BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`: it then also
+  stays in any closed ball `closedBall z ε'` with `‖v - z‖ < ε'`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq`:
   for a chain through `k + 2` boxes and a disc of box `k + 1` given by
   `SymplecticGeometry.BoxChainData.succDisc`, once the first `k + 1` pieces with the exit point of
@@ -285,9 +287,8 @@ private theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos_au
     hE.nonneg (hE.mapsTo (mk_mem_prod hτ hy)) hb (neg_nonneg.2 ht) htT hv
   refine ⟨v'', hv'', hseg, hΦeq,
     hE.update_negGradientFlow_eq_of_read_eq hΦ hP ha₁ hm hτ hb hy hdet hv ht hta hv'' ?_⟩
-  rw [hE.read_exit τ hτ y hy v hv, ← hΦeq,
-    ← D.readsFlow_def.1 hΦ k _ _ (neg_nonneg.2 ht) hseg, ← Flow.map_add, add_neg_cancel,
-    Flow.map_zero_apply]
+  rw [hE.read_exit τ hτ y hy v hv, ← hΦeq]
+  exact D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg
 
 variable {D} in
 /-- The common proof of
@@ -663,8 +664,8 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
   refine ⟨v'', hv'', hseg, hΦeq,
     hind.update_negGradientFlow_eq_of_read_eq hE hP hτ hb hy hvr
       (mem_closedBall_zero_iff.2 (hv''.trans hv.le)) ?_⟩
-  rw [← hΦeq, ← D.readsFlow_def.1 hΦ k _ _ (neg_nonneg.2 ht) hseg, ← Flow.map_add,
-    add_neg_cancel, Flow.map_zero_apply]
+  rw [← hΦeq]
+  exact D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg
 
 variable {D} in
 /-- **The exit coordinate moves little when the last exit point moves for a short time.** Let
@@ -699,6 +700,38 @@ theorem HasChainExitGraphs.eventually_norm_sub_lt {X Y : Type*} [TopologicalSpac
     (hbox τ hτ hτT v hv) hε] with t ht τ'' hτ'' hτ''T v'' hv'' heq
   rw [hE.read_exit τ'' hτ'' y hy v'' hv'', hE.read_exit τ hτ y hy v hv] at heq
   exact (norm_snd_le _).trans_lt (ht _ (hbox τ'' hτ'' hτ''T v'' hv'') heq)
+
+variable {D} in
+/-- **The exit coordinate stays in a ball around `v` when the last exit point moves for a short
+time.** Under the hypotheses of `BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt`, let
+`‖v - z‖ < ε'`. Then for every time `t` close enough to `0`, every value `P (τ'', y, v'')`, with
+`τ'' ∈ [0, a] ^ (k + 1)`, `τ'' k ≤ Real.exp (-T₀)` and `‖v''‖ ≤ r k`, whose last exit point is the
+image of that of `P (τ, y, v)` under the flow for the time `t`, has `‖v'' - v‖ < ε` and
+`‖v'' - z‖ ≤ ε'`. -/
+theorem HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    {τ : Fin (k + 1) → ℝ} (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a)
+    (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y} (hy : y ∈ S) {v : (D.B k).unstable}
+    (hv : v ∈ closedBall 0 (D.r k)) {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε') {ε : ℝ}
+    (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+      τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
+          negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 →
+            ‖v'' - v‖ < ε ∧ v'' ∈ closedBall z ε' := by
+  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+    with t ht τ'' hτ'' hτ''T v'' hv'' heq
+  have hlt := ht τ'' hτ'' hτ''T v'' hv'' heq
+  refine ⟨hlt.trans_le (min_le_left _ _), ?_⟩
+  rw [mem_closedBall, dist_eq_norm]
+  linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
 
 variable {D} in
 /-- **The disc and the entrance point of box `k + 1` over a moved prefix, on the disc of the
@@ -862,7 +895,7 @@ theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.R
     rcases eq_or_ne i (Fin.last k) with rfl | hi
     · simpa only [e₁] using hs₀I
     · simpa only [hτ''_def, Function.update_of_ne hi] using
-        (D.mem_pieceChains_iff.1 (D.mem_pieceChains_snoc.1 hx).1 i).1
+        D.param_mem_of_snoc_mem_pieceChains hx i
   -- The new exit coordinate `v''` is `ν s₀ (m (τ'', y)) s u` for a member of `Q`.
   obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
   rw [← e₁] at hsQ hνv
@@ -974,22 +1007,19 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
     filter_upwards with t ht _ htT
     exact absurd ((le_mul_of_one_le_right hτk.le (Real.one_le_exp (neg_nonneg.2 ht))).trans htT)
       hτT
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose ht hta htT htI hbtI hseg
   obtain ⟨v'', hv'', -, hΦeq, hPeq⟩ := hdet.exists_update_negGradientFlow_eq_of_nonpos hΦ hE hP
     hΦk hρr hγr ha₁ hm hτ hτk hy hv ht hta htT
   have hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a := ⟨by positivity, hta⟩
-  have hlt := hclose _ ((update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀)
+  obtain ⟨hlt, hv''z⟩ := hclose _ ((update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀)
     (by rwa [Function.update_self]) v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
   have hbt₁ : b * Real.exp t ≤ 1 :=
     (mul_le_of_le_one_right hb.le (Real.exp_le_one_iff.2 ht)).trans hb₁
-  exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  exact ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy hb hb₁
       hbt₁ hbtI hs₀ htI hv'' hPeq hcov' hseg, hPeq.symm⟩
 
@@ -1081,24 +1111,21 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
           (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose ht hbt₁ htI hbtI hsegk hseg
   obtain ⟨v'', hv'', hΦeq, hPeq⟩ := hdet.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP
     hΦk hρr hγr ha₁ hm hτ hτk hτT hy hv ht hsegk
   have hle : τ (Fin.last k) * Real.exp (-t) ≤ τ (Fin.last k) :=
     mul_le_of_le_one_right hτk.le (Real.exp_le_one_iff.2 (neg_nonpos.2 ht))
   have hs₀ : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a := ⟨by positivity, hle.trans (hτ _ trivial).2⟩
-  have hlt := hclose _ ((update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀)
+  obtain ⟨hlt, hv''z⟩ := hclose _ ((update_mem_pi_iff_of_mem hτ).2 fun _ ↦ hs₀)
     (by rw [Function.update_self]; exact hle.trans hτT) v'' hv''
     (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
   have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
   have hb₁ : b ≤ 1 := (le_mul_of_one_le_right hb.le (Real.one_le_exp ht)).trans hbt₁
-  exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  exact ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy hb hb₁
       hbt₁ hbtI hs₀ htI hv'' hPeq hcov' hseg, hPeq.symm⟩
 
@@ -1268,7 +1295,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramCha
             ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hv.le
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := hτk ▸ (Real.exp_pos _).le
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hvr (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hvr hvz hε]
     with t hclose ht hbtI hseg
   obtain ⟨v'', hv''v, hsegk, hΦeq, hPeq⟩ := hind.exists_update_negGradientFlow_eq_of_nonpos hΦ hE
     hP h₀ hadd hcont hax hexp hτ hτk hy hv ht
@@ -1276,11 +1303,8 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramCha
     mem_closedBall_zero_iff.2 (hv''v.trans hv.le)
   have hbt₁ : b * Real.exp t ≤ 1 :=
     (mul_le_of_le_one_right hb.le (Real.exp_le_one_iff.2 ht)).trans hb₁
-  have hlt := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
-  exact ⟨v'', hv''v, hlt.trans_le (min_le_left _ _), hsegk, hΦeq,
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
+  exact ⟨v'', hv''v, hlt, hsegk, hΦeq,
     hE.snoc_negGradientFlow_mem_paramChains_of_last_eq_zero hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ
       hτk hy hPx hb hb₁ hbt₁ hbtI hv'' hPeq hcov hv''z hseg, by rw [← hPeq, hPx]⟩
 
@@ -1363,16 +1387,13 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramCha
           (x₀, τ, Function.update p (Fin.last k)
             ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := hτk ▸ (Real.exp_pos _).le
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose ht hbt₁ hbtI hsegk hseg
   obtain ⟨v'', hv'', hΦeq, hPeq⟩ := hind.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP hΦk
     hax hτ hτk hy hv ht hsegk
   have hb₁ : b ≤ 1 := (le_mul_of_one_le_right hb.le (Real.one_le_exp ht)).trans hbt₁
-  have hlt := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
-  have hv''z : v'' ∈ closedBall z ε' := by
-    rw [mem_closedBall, dist_eq_norm]
-    linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
-  exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
+  obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
+  exact ⟨v'', hv'', hlt, hΦeq,
     hE.snoc_negGradientFlow_mem_paramChains_of_last_eq_zero hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ
       hτk hy hPx hb hb₁ hbt₁ hbtI hv'' hPeq hcov hv''z hseg, by rw [← hPeq, hPx]⟩
 
