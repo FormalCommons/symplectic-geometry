@@ -191,16 +191,11 @@ theorem regCylinderTerm_comp_puncturedHomeomorph (f : x ⟶ y)
           (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso f.val.hom))) i)
         (p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2) := by
   set ε := PreTrajectory.Iso.domainIso f.val.hom
-  set i' := Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso ε)) i
   rw [regCylinderTerm_def, regCylinderTerm_def,
     cylinderPerturbation_comp_puncturedHomeomorph f α e u i p]
   congr 1
-  have hi_iff : y.domain.cylinders i' ∈ y.domain.segmentSet (y.start α) (y.stop α) ↔
-      x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α) := by
-    rw [← TrajectoryDomain.vertexEquiv_cylinders ε i]
-    exact Iso.vertexEquiv_mem_segmentSet_iff f α
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · have hi' := hi_iff.2 hi
+  · have hi' := (Iso.cylinders_mem_segmentSet_iff f α i).2 hi
     rw [TrajectoryDomain.segmentCylinderTerm_of_mem _ hi,
       TrajectoryDomain.segmentCylinderTerm_of_mem _ hi']
     refine LinearMap.ext fun V ↦ ?_
@@ -212,7 +207,7 @@ theorem regCylinderTerm_comp_puncturedHomeomorph (f : x ⟶ y)
       (Sigma.ext (Subtype.ext (TrajectoryDomain.vertexEquiv_cylinders ε i))
         (heq_of_eq (PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp f.val.hom i p))))
       (by rw [Function.comp_apply, PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]) _
-  · have hi' := mt hi_iff.1 hi
+  · have hi' := mt (Iso.cylinders_mem_segmentSet_iff f α i).1 hi
     rw [TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi,
       TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi']
     -- the two zeros are typed by the tangent spaces of `M` at two points that agree only

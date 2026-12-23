@@ -40,14 +40,13 @@ The carrier vertex map `λ` of the subdivision is a simplicial approximation of 
 (`IsSubdivision.isSimplicialApproximation_carrierSimplicialMap`), it sends the pseudomanifold
 boundary of `L` into that of `K` (`IsSubdivision.map_pseudomanifoldBoundary_le`), and its chain
 map sends the induced chain back to `c` (the oriented Sperner lemma,
-`Geometry.SimplicialComplex.map_carrierVertexMap_subdivisionChain`). The relative
-simplicial–singular comparison is natural for simplicial approximations
-(`IsSimplicialApproximation.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`),
-it is the homology map of the affine singular chain map
-(`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap`), and the
-identification of relative top cycles with top-degree relative homology is natural
-(`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology_relativeTopCyclesMap`). Together
-they give the result.
+`Geometry.SimplicialComplex.map_carrierVertexMap_subdivisionChain`). The map of pairs of
+polyhedra of `λ` sends the class of the affine singular chain of a relative top cycle to that of
+its image under the chain map of `λ`
+(`PreAbstractSimplicialComplex.homologyMap_relativeAffineSingularChainMap_relativeTopCyclesMap`),
+and it is homotopic, as a map of pairs, to the map of pairs given by `ψ`
+(`IsSimplicialApproximation.homotopic_realizationPolyhedronPairMap`), so the two induce the same
+map of relative singular homology. Together they give the result.
 
 The induced chain and the oriented Sperner lemma have integer coefficients, while the comparison
 of relative simplicial with relative singular homology takes its coefficient ring in the universe
@@ -243,15 +242,11 @@ theorem IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain {S : Type
         rw [coe_addSingletonsMap, coe_addSingletonsMap, h.coe_carrierSimplicialMap])
     rw [hmap]
     exact map_carrierVertexMap_subdivisionChain h hK hL c
-  rw [← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
-    ← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap, ← hzc,
-    relativeTopCyclesAddEquiv_relativeTopCyclesMap,
-    relativeTopCyclesEquivHomology_relativeTopCyclesMap (g := h.carrierSimplicialMap) le_rfl le_rfl
-      _ _ hKm hB]
-  exact (ConcreteCategory.congr_hom
-    (hl.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality
-      S hKm hB (h.realizationPolyhedronPairHom hLf hK ψ hψ)
-      (h.coe_realizationPolyhedronPairHom_fst_apply hLf hK ψ hψ) (n + 1)) _).symm
+  -- The map of pairs of polyhedra of the carrier simplicial map is homotopic to that of `ψ`.
+  rw [← hzc,
+    homologyMap_relativeAffineSingularChainMap_relativeTopCyclesMap le_rfl le_rfl _ _ hKm hB,
+    (hl.homotopic_realizationPolyhedronPairMap hKm hB _
+      (h.coe_realizationPolyhedronPairHom_fst_apply hLf hK ψ hψ)).some.congr_singularHomologyMap]
 
 end Geometry.SimplicialComplex
 
