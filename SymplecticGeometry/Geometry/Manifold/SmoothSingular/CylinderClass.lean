@@ -70,8 +70,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- **The period of a closed two-form on the class of two smooth cylinders.** Let `w w'` be
 cylinders from the loop `x` to the loop `y` that are, on the unit square, the smooth maps
 `u u' : ℝ × ℝ → M`: `w (s, [t]) = u (s, t)` and `w' (s, [t]) = u' (s, t)` for `s, t ∈ [0, 1]`,
-and with `u (0, t) = u' (0, t)` for every `t` (on `[0, 1]` both are `x [t]`; two of Tau Ceti's
-`TauCeti.IsSmoothCylinder` starting at `x` agree there for every `t`).
+and with `u (0, t) = u' (0, t)` for every `t`, as for two of Tau Ceti's
+`TauCeti.IsSmoothCylinder` starting along `x`.
 Then the period of a closed two-form `σ` on the class `w.cylinderHomologyClass w'` is
 `∫_{[0,1]²} u^* σ - ∫_{[0,1]²} u'^* σ`: the class of `w` against `w'` counts the rectangle
 integral of `u` with sign `+` and that of `u'` with sign `-`. -/
