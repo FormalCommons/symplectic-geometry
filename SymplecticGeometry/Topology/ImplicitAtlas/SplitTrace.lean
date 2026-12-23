@@ -208,6 +208,15 @@ theorem coe_regLocusSplitTraceToFstSlice_apply (y : 𝒜.regLocusSplitTrace hIJ 
       ((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) :=
   (rfl)
 
+/-- The map from the common trace to the first slice, followed by the inclusion of the first
+slice, is the inclusion of the common trace into `X_K^reg`. -/
+theorem subtypeVal_comp_regLocusSplitTraceToFstSlice :
+    letI := 𝒜.regLocusChartedSpace K
+    (ContinuousMap.subtypeVal _).comp (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) =
+      (ContinuousMap.subtypeVal (𝒜.regLocusSplitDomain hIJ hJK : Set (𝒜.regLocus K))).comp
+        (ContinuousMap.subtypeVal (𝒜.regLocusSplitTrace hIJ hJK)) :=
+  ContinuousMap.ext (𝒜.coe_regLocusSplitTraceToFstSlice_apply hIJ hJK)
+
 /-- The map from the common trace to the first slice is an open embedding. -/
 theorem isOpenEmbedding_regLocusSplitTraceToFstSlice :
     IsOpenEmbedding (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) := by
@@ -255,6 +264,14 @@ theorem coe_regLocusSplitTraceToRegLocusSlice_apply (y : 𝒜.regLocusSplitTrace
     ((𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) =
       ((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) :=
   (rfl)
+
+/-- The map from the common trace to `C_JK`, followed by the inclusion of `C_JK`, is the inclusion
+of the common trace into `X_K^reg`. -/
+theorem subtypeVal_comp_regLocusSplitTraceToRegLocusSlice :
+    (ContinuousMap.subtypeVal _).comp (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK) =
+      (ContinuousMap.subtypeVal (𝒜.regLocusSplitDomain hIJ hJK : Set (𝒜.regLocus K))).comp
+        (ContinuousMap.subtypeVal (𝒜.regLocusSplitTrace hIJ hJK)) :=
+  ContinuousMap.ext (𝒜.coe_regLocusSplitTraceToRegLocusSlice_apply hIJ hJK)
 
 /-- The map from the common trace to `C_JK` is an open embedding. -/
 theorem isOpenEmbedding_regLocusSplitTraceToRegLocusSlice :
