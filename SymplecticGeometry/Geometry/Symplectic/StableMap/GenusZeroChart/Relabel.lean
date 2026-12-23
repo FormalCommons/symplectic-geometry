@@ -25,10 +25,6 @@ it, and smooth maps of the smooth locus that the lift restricts to.
 
 ## Main results
 
-* `SymplecticGeometry.instContMDiffConstSMulGenusZeroBase`: relabelling the auxiliary marks is
-  smooth on `GenusZeroBase r`.
-* `SymplecticGeometry.instContMDiffConstSMulGenusZeroSmoothLocus`: relabelling the auxiliary
-  marks is smooth on `GenusZeroSmoothLocus r`, for `1 ≤ r`.
 * `SymplecticGeometry.genusZeroNodalCurveFamily_proj_smul`: the projection of
   `genusZeroNodalCurveFamily r` is equivariant.
 * `SymplecticGeometry.genusZeroNodalCurveFamily_incl_smul`: the inclusion of its smooth locus is
@@ -52,19 +48,13 @@ open StableCurve
 
 variable {r : ℕ}
 
-open scoped Moduli in
-/-- **Relabelling the auxiliary marks is smooth on the base.** Each permutation of `Fin r` acts
-on `GenusZeroBase r` by a smooth map, since it does so on `Moduli (Fin 2 ⊕ Fin r)`. Unlike the
-atlas of `Moduli`, this instance is not scoped. -/
-instance instContMDiffConstSMulGenusZeroBase :
+/- Instance search finds that the relabelling actions are smooth through the generic instance
+for `Remodel`, without opening the scoped atlas of `Moduli`. -/
+example :
     ContMDiffConstSMul 𝓘(ℝ, CurveChartModel 0 2 r) ∞ (Equiv.Perm (Fin r)) (GenusZeroBase r) :=
   inferInstance
 
-open scoped Moduli in
-/-- **Relabelling the auxiliary marks is smooth on the smooth locus.** Each permutation of `Fin r`
-acts on `GenusZeroSmoothLocus r` by a smooth map, since it does so on
-`curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
-instance instContMDiffConstSMulGenusZeroSmoothLocus [Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))] :
+example [Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))] :
     ContMDiffConstSMul (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞ (Equiv.Perm (Fin r))
       (GenusZeroSmoothLocus r) :=
   inferInstance
