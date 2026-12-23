@@ -314,7 +314,7 @@ theorem mfderiv_markCorrection_of_mem_range (e : x.Iso y) (α : A) (k : Fin α.v
   rw [x.markCorrection_eq_of_cylinderPoint_eq α k hk hr d,
     y.markCorrection_eq_of_cylinderPoint_eq α k hk' hr' d, ← hC]
   exact e.mfderiv_markingIso_cylinderExpDeriv α
-    (congrArg Sigma.fst (TrajectoryDomain.segmentIncl_mk _ _ _).symm |>.trans hk)
+    ((TrajectoryDomain.fst_segmentIncl _ _).symm.trans hk)
     (x.snd_marking_point_inr_eq_of_cylinderPoint_eq hk hr) _
 
 /-! #### The correction of a mark on a component that is not a cylinder -/
