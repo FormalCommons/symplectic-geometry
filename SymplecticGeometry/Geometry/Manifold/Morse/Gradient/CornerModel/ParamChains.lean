@@ -21,10 +21,13 @@ family `fun j _ _ _ _ ↦ γ j` gives back the chains of `BoxChainData.linkedCha
 
 As there, the exit point of every box but the last is free: the glued orbits leave an
 intermediate box in a family of exit points, which the transition carries into the next box, as
-in Tau Ceti's two-box model. Only a chain closed off at its last box
-(`BoxChainData.closedParamChains`) ends on the exit disc `η` of that box, and there its broken
-pair is `(γ 0, 0)`, `(0, η 0)`, the value at `τ = 0` of the gluing parametrization
-`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`.
+in Tau Ceti's two-box model
+(`TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`). Only a chain closed off
+at its last box (`BoxChainData.closedParamChains`) ends on the exit disc `η` of that box, and
+there, when its parameter is `0`, its broken pair is `(γ' 0, 0)`, `(0, η 0)` for the entrance
+disc `γ'` that the family `Γ` gives for that box
+(`BoxChainData.apply_last_eq_of_mem_closedParamChains`), the value at `τ = 0` of the gluing
+parametrization `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`.
 
 ## Main definitions
 

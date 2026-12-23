@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.Stable
