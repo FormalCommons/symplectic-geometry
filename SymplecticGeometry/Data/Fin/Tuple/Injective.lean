@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Function
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Card
@@ -21,10 +22,12 @@ pairwise distinct (`Fin.injective_four_iff`). A quadruple is injective on the co
 last index exactly when its first three entries are pairwise distinct
 (`Fin.injOn_compl_singleton_three_iff`). The first and the last of these are the forms in which
 the hypothesis of Tau Ceti's `OnePoint.crossRatio_bijective` and of the extended cross ratio arise
-from an injective triple. Precomposing a quadruple `f` with `Equiv.swap 0 2` exchanges its first
-and third entries, giving `![f 2, f 1, f 0, f 3]` (`Fin.comp_swap_zero_two`); for an embedding
-`q : Fin 4 ↪ α`, `simp` brings the coercion of `(Equiv.swap 0 2).toEmbedding.trans q` to this
-form.
+from an injective triple. If at most one other value of a quadruple equals its value at `k`, then
+either three of its values are pairwise distinct, or its three values away from `k` are equal, or
+its values form two pairs (`Fin.exists_ne_or_eq_or_two_pairs`). Precomposing a quadruple `f` with
+`Equiv.swap 0 2` exchanges its first and third entries, giving `![f 2, f 1, f 0, f 3]`
+(`Fin.comp_swap_zero_two`); for an embedding `q : Fin 4 ↪ α`, `simp` brings the coercion of
+`(Equiv.swap 0 2).toEmbedding.trans q` to this form.
 
 Extending an embedding `t : Fin 3 ↪ α` by a value `a` outside its range gives the quadruple
 `![t 0, t 1, t 2, a]` (`Fin.Embedding.coe_snoc_three`), as an explicit vector rather than the
@@ -85,6 +88,66 @@ theorem injOn_compl_singleton_three_iff {f : Fin 4 → α} :
   rintro ⟨h01, h02, h12⟩ m hm n hn hmn
   simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hm hn
   fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+
+/-- A case split on four values `f i`, of which at most one other equals the value at `k`: either
+the three values away from some index are pairwise distinct, or the three values away from `k`
+are equal, or the values form two pairs, in that `f i = f j` exactly when `i` and `j` both lie in
+a set `s` of two indices or both lie outside it. -/
+theorem exists_ne_or_eq_or_two_pairs (f : Fin 4 → α) (k : Fin 4)
+    (hk : ∀ i j, i ≠ k → j ≠ k → i ≠ j → f i = f k → f j ≠ f k) :
+    (∃ l, ∀ i j, i ≠ l → j ≠ l → i ≠ j → f i ≠ f j) ∨ (∀ i j, i ≠ k → j ≠ k → f i = f j) ∨
+      ∃ s : Finset (Fin 4), s.card = 2 ∧ ∀ i j, f i = f j ↔ (i ∈ s ↔ j ∈ s) := by
+  -- The case `k = 3`, to which `Equiv.swap k 3` brings the general one.
+  have key (n : Fin 4 → α) (hu : ∀ i j, i ≠ 3 → j ≠ 3 → i ≠ j → n i = n 3 → n j ≠ n 3) :
+      (∃ l, ∀ i j, i ≠ l → j ≠ l → i ≠ j → n i ≠ n j) ∨ (∀ i j, i ≠ 3 → j ≠ 3 → n i = n j) ∨
+        ∃ a b, a ≠ b ∧ ∀ i j, n i = n j ↔
+          (i ∈ ({a, b} : Finset (Fin 4)) ↔ j ∈ ({a, b} : Finset (Fin 4))) := by
+    by_cases h01 : n 0 = n 1 <;> by_cases h02 : n 0 = n 2 <;> by_cases h12 : n 1 = n 2
+    · exact .inr <| .inl fun i j hi hj ↦ by clear hu; fin_cases i <;> fin_cases j <;> grind
+    · exact absurd (h01.symm.trans h02) h12
+    · exact absurd (h01.trans h12) h02
+    · by_cases h23 : n 2 = n 3
+      · exact .inr <| .inr ⟨0, 1, by decide, fun i j ↦ by
+          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+      by_cases h03 : n 0 = n 3
+      · exact (hu 0 1 (by decide) (by decide) (by decide) h03 (h01 ▸ h03)).elim
+      exact .inl ⟨1, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+    · exact absurd (h02.trans h12.symm) h01
+    · by_cases h13 : n 1 = n 3
+      · exact .inr <| .inr ⟨0, 2, by decide, fun i j ↦ by
+          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+      by_cases h03 : n 0 = n 3
+      · exact (hu 0 2 (by decide) (by decide) (by decide) h03 (h02 ▸ h03)).elim
+      exact .inl ⟨2, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+    · by_cases h03 : n 0 = n 3
+      · exact .inr <| .inr ⟨1, 2, by decide, fun i j ↦ by
+          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+      by_cases h13 : n 1 = n 3
+      · exact (hu 1 2 (by decide) (by decide) (by decide) h13 (h12 ▸ h13)).elim
+      exact .inl ⟨1, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+    · exact .inl ⟨3, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+  set σ := Equiv.swap k 3
+  have hσ (i : Fin 4) : σ i = 3 ↔ i = k := by simp [σ, Equiv.swap_apply_eq_iff]
+  have hσ' (i : Fin 4) : σ i = k ↔ i = 3 := by simp [σ, Equiv.swap_apply_eq_iff]
+  rcases key (f ∘ σ) fun i j hi hj hij hi' hj' ↦ hk (σ i) (σ j) (by rwa [Ne, hσ'])
+      (by rwa [Ne, hσ']) (σ.injective.ne hij) (by simpa [σ] using hi')
+      (by simpa [σ] using hj') with ⟨l, hl⟩ | h | ⟨a, b, hab, h⟩
+  · refine .inl ⟨σ l, fun i j hi hj hij e ↦ ?_⟩
+    refine hl (σ i) (σ j) ?_ ?_ (σ.injective.ne hij) (by simpa [σ] using e)
+    · exact fun h ↦ hi (by rw [← h]; simp [σ])
+    · exact fun h ↦ hj (by rw [← h]; simp [σ])
+  · refine .inr <| .inl fun i j hi hj ↦ ?_
+    simpa [σ] using h (σ i) (σ j) (by rwa [Ne, hσ]) (by rwa [Ne, hσ])
+  · refine .inr <| .inr ⟨{σ a, σ b}, Finset.card_pair (σ.injective.ne hab), fun i j ↦ ?_⟩
+    have := h (σ i) (σ j)
+    simp only [Function.comp_apply, σ, Equiv.swap_apply_self, Finset.mem_insert,
+      Finset.mem_singleton] at this ⊢
+    rw [this]
+    simp only [← Equiv.swap_apply_eq_iff]
 
 /-- Precomposing a quadruple with the transposition of its first and third indices exchanges its
 first and third entries. -/
