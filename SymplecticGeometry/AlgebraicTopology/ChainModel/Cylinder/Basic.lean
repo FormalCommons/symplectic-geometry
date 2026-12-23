@@ -68,6 +68,8 @@ barycentric coordinates of `x`.
 
 * `SymplecticGeometry.PLCell.isPLMap_cylinderAtZero`,
   `SymplecticGeometry.PLCell.isPLMap_cylinderAtOne`: the two ends are piecewise linear.
+* `SymplecticGeometry.PLCell.continuous_cylinderAtZero`,
+  `SymplecticGeometry.PLCell.continuous_cylinderAtOne`: the two ends are continuous.
 * `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtZero`,
   `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtOne`: the strata that the two ends meet.
 
@@ -768,6 +770,16 @@ theorem isPLMap_cylinderAtOne :
     X.triangulation.IsPLMap X.cylinder.triangulation X.cylinderAtOne := by
   rw [cylinder_triangulation]
   exact (OrderedTriangulation.isPLMap_id _).prodMk (OrderedTriangulation.isPLMap_const _ _ _)
+
+/-- The inclusion of the end at `0` of the cylinder is continuous. -/
+@[fun_prop]
+theorem continuous_cylinderAtZero : Continuous X.cylinderAtZero :=
+  (isPLMap_cylinderAtZero X).continuous
+
+/-- The inclusion of the end at `1` of the cylinder is continuous. -/
+@[fun_prop]
+theorem continuous_cylinderAtOne : Continuous X.cylinderAtOne :=
+  (isPLMap_cylinderAtOne X).continuous
 
 variable {X}
 
