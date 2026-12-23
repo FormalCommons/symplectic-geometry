@@ -47,6 +47,12 @@ composed with either is onto exactly when its range and that kernel span the tan
 
 ## Main results
 
+* `SymplecticGeometry.Floer.DivisorChart.mem_image_iff_normalMap_eq_zero`: on the source of a
+  chart without an `extra` coordinate, a point of `M × S¹ × Δⁿ` lies in `D` if and only if the
+  normal coordinates of its image vanish.
+* `SymplecticGeometry.Floer.DivisorChart.mfderiv_normalMap_comp`: the derivative of the normal
+  coordinates of a map read in a chart is the normal derivative of the chart composed with the
+  derivative of the map.
 * `SymplecticGeometry.Floer.DivisorChart.ker_normalDeriv_eq`: two charts of `D` whose sources
   contain a point of `D` have the same kernel of normal coordinates there.
 * `SymplecticGeometry.Floer.isTransverseAt_iff`: transversality at a point can be checked through
@@ -192,6 +198,24 @@ variable {E_S H_S : Type*} [NormedAddCommGroup E_S] [NormedSpace ℝ E_S] [Topol
 
 namespace DivisorChart
 
+/-- On the source of a chart without an `extra` coordinate, a point of `M × S¹ × Δⁿ` lies in `D`
+if and only if the two normal coordinates of its image under the chart vanish. -/
+theorem mem_image_iff_normalMap_eq_zero (c : DivisorChart I D p) (h : c.model.extra = none)
+    {x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)} (hx : x ∈ c.chart.source)
+    (hxr : x ∈ range (simplexIncl M n)) :
+    x ∈ simplexIncl M n '' D ↔ c.model.normalMap (c.chart x) = 0 := by
+  obtain ⟨q, rfl⟩ := hxr
+  refine ⟨fun ⟨q', hq'D, hq'⟩ ↦ ?_, fun h0 ↦ ?_⟩
+  · rw [← hq'] at hx ⊢
+    exact c.model.divisorSet_subset_ker_normalMap (c.chart_apply_mem_divisorSet hq'D hx)
+  · obtain ⟨h₁, h₂⟩ := c.model.mem_ker_normalMap_iff.1 h0
+    have hmem : c.chart (simplexIncl M n q) ∈ c.chart.target ∩ c.model.divisorSet :=
+      ⟨c.chart.map_source hx, DivisorModel.mem_divisorSet_iff.2
+        ⟨c.chart_apply_mem_ambientSet hx, h₁, h₂, by simp [h]⟩⟩
+    rw [← c.image_source_inter_image] at hmem
+    obtain ⟨y, ⟨hy, hyD⟩, hyx⟩ := hmem
+    rwa [← c.chart.injOn hy hx hyx]
+
 /-- The normal coordinates of a chart `c` composed with the derivative of `c.chart` at a point
 `x` of `X = M × S¹ × ℝⁿ`: a linear map from the tangent space of `X` at `x` to `ℝ × ℝ`. -/
 noncomputable def normalDeriv (c : DivisorChart I D p) (x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)) :
@@ -204,6 +228,23 @@ theorem normalDeriv_def (c : DivisorChart I D p) (x : M × AddCircle (1 : ℝ) �
       (mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
         c.chart x) :=
   (rfl)
+
+variable {I_S} in
+/-- The derivative of the normal coordinates of a map `f` read in a chart `c`, at a point `z`
+where `f` is differentiable and `f z` lies in the source of the chart, is the normal derivative
+of the chart at `f z` composed with the derivative of `f` at `z`. -/
+theorem mfderiv_normalMap_comp (c : DivisorChart I D p)
+    {f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)} {z : S}
+    (hf : MDifferentiableAt I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z)
+    (hz : f z ∈ c.chart.source) :
+    mfderiv I_S 𝓘(ℝ, ℝ × ℝ) (c.model.normalMap ∘ c.chart ∘ f) z =
+      (c.normalDeriv (f z)).comp (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z) := by
+  rw [mfderiv_comp z c.model.normalMap.mdifferentiableAt
+      ((c.mdifferentiable.mdifferentiableAt hz).comp z hf),
+    mfderiv_comp z (c.mdifferentiable.mdifferentiableAt hz) hf,
+    ContinuousLinearMap.mfderiv_eq, normalDeriv_def]
+  -- the two sides differ only by the associativity of composition
+  rfl
 
 /-- On the source of a chart, its normal coordinates in the tangent space take every value. -/
 theorem surjective_normalDeriv (c : DivisorChart I D p) {x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)}
@@ -343,12 +384,9 @@ theorem isTransverseAt_iff_surjective_mfderiv (hz : f z ∈ simplexIncl M n '' D
     (hf : MDifferentiableAt I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z) :
     IsTransverseAt I_S I D f z ↔
       Surjective (mfderiv I_S 𝓘(ℝ, ℝ × ℝ) (c.model.normalMap ∘ c.chart ∘ f) z) := by
-  rw [isTransverseAt_iff hz c hc, mfderiv_comp z c.model.normalMap.mdifferentiableAt
-      ((c.mdifferentiable.mdifferentiableAt hc).comp z hf),
-    mfderiv_comp z (c.mdifferentiable.mdifferentiableAt hc) hf,
-    ContinuousLinearMap.mfderiv_eq, DivisorChart.normalDeriv_def]
-  -- the two sides differ only by the associativity of composition
-  exact Iff.rfl
+  rw [isTransverseAt_iff hz c hc, c.mfderiv_normalMap_comp hf hc]
+  -- the two sides differ only in how the tangent spaces are written
+  rfl
 
 /-! ### The normal coordinates of a transverse map from a surface -/
 
