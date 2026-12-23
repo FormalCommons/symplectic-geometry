@@ -27,9 +27,10 @@ A periodic solution of a `C^n` field is moreover a `C^n` curve
 
 A `T`-periodic solution, contractible or not, is a loop on the circle `AddCircle T`
 (`TauCeti.periodicSolutionLoop`, the library's `Function.Periodic.toAddCircle` of it), which sends
-the class of `t` to `γ t`. For a contractible `1`-periodic solution, its loop read back on the unit
-interval by Tau Ceti's `ContinuousMap.toLoop` is Tau Ceti's `TauCeti.orbitLoop`
-(`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
+the class of `t` to `γ t`, and whose periodic extension to `ℝ` is as smooth as the field
+(`TauCeti.contMDiff_periodicSolutionLoop_coe`). For a contractible `1`-periodic solution, its loop
+read back on the unit interval by Tau Ceti's `ContinuousMap.toLoop` is Tau Ceti's
+`TauCeti.orbitLoop` (`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
 `Function.Periodic.toLoop_toAddCircle_apply`.
 -/
 
@@ -95,6 +96,16 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 theorem periodicSolutionLoop_coe (γ : periodicSolutions X T) (t : ℝ) :
     periodicSolutionLoop γ t = γ.val t := by
   rw [periodicSolutionLoop_def, Function.Periodic.toAddCircle_coe]
+
+omit [T2Space M] in
+/-- **The loop of a periodic solution is as smooth as the field.** On a boundaryless manifold, for
+a `T`-periodic solution `γ` of a time-dependent vector field `X` of class `C^n`, the periodic
+extension `t ↦ periodicSolutionLoop γ t` of its loop to `ℝ`, which is `γ`, is a `C^n` curve. -/
+theorem contMDiff_periodicSolutionLoop_coe {n : ℕ∞} [IsManifold I n M]
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    (γ : periodicSolutions X T) : ContMDiff 𝓘(ℝ, ℝ) I n fun t : ℝ ↦ periodicSolutionLoop γ t := by
+  simpa only [periodicSolutionLoop_coe] using contMDiff_of_mem_periodicSolutions hX γ.property
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The loop of a contractible `1`-periodic solution, read on `AddCircle 1` and back on the unit

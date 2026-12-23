@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Torsor.Sigma
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
+public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
@@ -41,6 +42,16 @@ equivalent to the sigma type of the cappings over the solutions
 finiteness come from `SymplecticGeometry/Algebra/Torsor/Sigma.lean` through that equivalence,
 whose map of orbit spaces is Tau Ceti's `TauCeti.AddAction.orbitRelQuotientCongr`.
 
+The action `∫₀¹ H_t(x(t)) dt - ∫ x̄^* ω` of a capped solution `(x, x̄)` is computed on a smooth
+cylinder representing `x̄`, given by `SymplecticGeometry.CylinderClass.exists_isSmoothCylinder`,
+with Tau Ceti's rectangle integral `TauCeti.rectangleIntegral`. For a closed `ω`, two such
+cylinders give the same value, since the period of `ω` on the class of their difference is the
+difference of their rectangle integrals
+(`ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass`), and that class is zero.
+The same lemma gives the recapping law: the torus class `h` changes the area of the capping by
+minus the period `TauCeti.closedFormHomologyPeriod` of `ω` on `h`, so it raises the action by that
+period.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the one-periodic solutions whose loops lie in
@@ -52,6 +63,7 @@ whose map of orbit spaces is Tau Ceti's `TauCeti.AddAction.orbitRelQuotientCongr
   cappings over the solutions.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.addOrbitRelQuotientEquiv`: the orbits of the action
   are the periodic solutions whose loops lie in `c`.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.action`: the action of a capped solution.
 
 ## Main results
 
@@ -62,12 +74,17 @@ whose map of orbit spaces is Tau Ceti's `TauCeti.AddAction.orbitRelQuotientCongr
 * `SymplecticGeometry.Floer.LoopCappedOrbit.finite_quotient`: for a nondegenerate Hamiltonian on a
   closed manifold there are finitely many orbits, by Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.finite_periodicSolutions_hamiltonianVectorField`.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.action_eq`: the action on any smooth representative
+  of the capping.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.action_vadd`: a torus class `h` raises the action by
+  the period of `ω` on `h`.
 
 ## References
 
 * [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
   closed symplectic manifolds*][GinzburgGurel2016], §2.1 and §3.2 (cappings of the periodic
-  orbits of a free homotopy class by cylinders from a reference loop)
+  orbits of a free homotopy class by cylinders from a reference loop, and the action of a capped
+  orbit, §2.1)
 -/
 
 public section
@@ -285,6 +302,89 @@ theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManif
   have := (hω.finite_periodicSolutions_hamiltonianVectorField
     (H := fun t ↦ -H t) hH.neg hnd).to_subtype
   exact .of_equiv _ (addOrbitRelQuotientEquiv R H c).symm
+
+
+section action
+
+variable [FiniteDimensional ℝ E] [BoundarylessManifold I M] [T2Space M]
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+    (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
+
+/-- The **action of a capped solution** `(x, x̄)`: `∫₀¹ H_t(x(t)) dt - ∫ x̄^* ω`, the area of the
+capping read with Tau Ceti's `TauCeti.rectangleIntegral` over the unit square on a smooth cylinder
+`u` from the reference loop of `c` (at `s = 0`) to the loop of `x` (at `s = 1`) whose class is
+`x̄` (`SymplecticGeometry.CylinderClass.exists_isSmoothCylinder`). For a closed `ω` it does not
+depend on that cylinder (`SymplecticGeometry.Floer.LoopCappedOrbit.action_eq`), and a torus
+class `h` raises it by the period of `ω` on `h`
+(`SymplecticGeometry.Floer.LoopCappedOrbit.action_vadd`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the action of
+the capped periodic solutions. -/
+def action (p : LoopCappedOrbit R H c) : ℝ :=
+  (∫ t in (0 : ℝ)..1, H t (p.fst.val.val t)) -
+    rectangleIntegral ω.val (CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
+      (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose (0, 0) (1, 1)
+
+/-- The action is defined on the smooth cylinder chosen by
+`SymplecticGeometry.CylinderClass.exists_isSmoothCylinder`. -/
+theorem action_def (p : LoopCappedOrbit R H c) :
+    action hX p = (∫ t in (0 : ℝ)..1, H t (p.fst.val.val t)) -
+      rectangleIntegral ω.val (CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
+        (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose (0, 0) (1, 1) :=
+  (rfl)
+
+/-- **The action on a smooth representative.** For a closed `ω`, the action of a capped solution
+`(x, x̄)` is `∫₀¹ H_t(x(t)) dt - ∫_{[0,1]²} u^* ω` for every smooth cylinder `u` from the
+reference loop of `c` to the loop of `x` (`TauCeti.IsSmoothCylinder`) that restricts to a
+cylinder `w` of class `x̄`. -/
+theorem action_eq [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (p : LoopCappedOrbit R H c)
+    {u : ℝ × ℝ → M}
+    {w : ContinuousMap.Homotopy (R.point c) (periodicSolutionLoop p.fst.val)}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ R.point c t)
+      (fun t : ℝ ↦ periodicSolutionLoop p.fst.val t) u)
+    (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t)) (hwp : CylinderClass.mk w = p.snd) :
+    action hX p = (∫ t in (0 : ℝ)..1, H t (p.fst.val.val t)) -
+      rectangleIntegral ω.val u (0, 0) (1, 1) := by
+  obtain ⟨w₀, hu₀, hw₀, hw₀p⟩ := (CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
+    (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd).choose_spec
+  have h := ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass ⟨ω, hω⟩ w₀ w
+    hu₀.contMDiff hu.contMDiff (fun t ↦ (hu₀.apply_zero t).trans (hu.apply_zero t).symm)
+    (fun s t _ ↦ hw₀ s t) (fun s t _ ↦ hw s t)
+  have h0 : closedFormHomologyPeriod ⟨ω, hω⟩ (w₀.cylinderHomologyClass w) = 0 := by
+    rw [CylinderClass.mk_eq_mk_iff.1 (hw₀p.trans hwp.symm)]
+    -- The period is stated on `homology 2` and the class lives in the group of
+    -- `singularHomologyFunctor`; the two agree by definition
+    -- (`TauCeti.singularHomologyFunctor_obj_obj`), so `map_zero` closes the goal only up to that
+    -- identification.
+    exact map_zero _
+  rw [action_def, sub_eq_zero.1 (h0.symm.trans h).symm]
+
+/-- **The recapping law.** For a closed `ω`, translating a capped solution `p` by a torus class
+`h` of `c`, that is replacing its capping `x̄` by `x̄ - h`, raises its action by the period
+`TauCeti.closedFormHomologyPeriod` of `ω` on `h`.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change of
+the action under the torus classes. -/
+theorem action_vadd [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (h : torusClasses c)
+    (p : LoopCappedOrbit R H c) :
+    action hX (h +ᵥ p) = action hX p + closedFormHomologyPeriod ⟨ω, hω⟩
+      (h : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+        (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
+  obtain ⟨u, w, hu, hw, hwp⟩ := CylinderClass.exists_isSmoothCylinder (R.contMDiff_point_coe c)
+    (contMDiff_periodicSolutionLoop_coe hX p.fst.val) p.snd
+  obtain ⟨u', w', hu', hw', hwp'⟩ := CylinderClass.exists_isSmoothCylinder
+    (R.contMDiff_point_coe c) (contMDiff_periodicSolutionLoop_coe hX p.fst.val) (h +ᵥ p).snd
+  have hper := ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass ⟨ω, hω⟩ w w'
+    hu.contMDiff hu'.contMDiff (fun t ↦ (hu.apply_zero t).trans (hu'.apply_zero t).symm)
+    (fun s t _ ↦ hw s t) (fun s t _ ↦ hw' s t)
+  -- The class of `w` against `w'` is that of `x̄` against `x̄ - h`, which is `h`.
+  have hcls : w.cylinderHomologyClass w' = h := by
+    rw [← CylinderClass.coe_mk_vsub_mk, hwp, hwp', ← neg_vsub_eq_vsub_rev, AddSubgroup.coe_neg,
+      coe_vadd_snd_vsub_snd, neg_neg]
+  rw [action_eq hX hω (h +ᵥ p) hu' hw' hwp', action_eq hX hω p hu hw hwp, ← hcls, hper, vadd_fst]
+  ring
+
+end action
 
 end LoopCappedOrbit
 

@@ -40,7 +40,7 @@ namespace SymplecticGeometry
 
 namespace CylinderClass
 
-variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [FiniteDimensional ℝ E]
   [IsManifold I ∞ M] [BoundarylessManifold I M] [T2Space M] {x y : C(AddCircle (1 : ℝ), M)}
 
