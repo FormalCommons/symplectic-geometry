@@ -68,7 +68,7 @@ the maps in the charts after `ε k`, which for large `k` sends the disc into one
 `T`; so their derivatives converge uniformly on the disc by the chain rule for moving inner maps,
 `TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn`.
 
-When `M` and the charts are pseudo-metrizable, the thickened space is first countable
+When `M` is pseudo-metrizable, the thickened space is first countable
 (`SymplecticGeometry.StableMap.firstCountableTopology_thickened`), so this convergence along
 every sequence, with Mathlib's `TendstoUniformlyOn.tendsto_comp`, makes
 `(c, w) ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w` continuous at `(c₀, w₀)`:
@@ -421,12 +421,11 @@ theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
 
 /-- **The derivatives of the graph coordinates in charts are jointly continuous.** Under the
 hypotheses of `thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts`, without the
-sequence, and when `M` and the total spaces of the charts of the data are pseudo-metrizable,
+sequence, and when `M` is pseudo-metrizable,
 the map `(c, w) ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w`
 is continuous at `(c₀, w₀)`. -/
 theorem thickened.continuousAt_fderiv_graphCoordInCharts
     [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
-    [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
