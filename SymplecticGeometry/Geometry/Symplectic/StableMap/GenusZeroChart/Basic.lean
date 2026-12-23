@@ -105,7 +105,7 @@ with its base, family and fibres as those of the universal curve. -/
 
 /-- The curve of the genus-zero chart over `b` is the curve of the stable tree `genusZeroTree b`
 with auxiliary marks. -/
-theorem genusZeroChart_fibre (b : GenusZeroBase r) :
+theorem genusZeroChart_fibre (b : (genusZeroChart r).B) :
     (genusZeroChart r).fibre b = (genusZeroTree b).toAuxiliaryMarkedCurve :=
   (rfl)
 
@@ -114,8 +114,19 @@ theorem genusZeroChart_family : (genusZeroChart r).family = genusZeroNodalCurveF
   (rfl)
 
 /-- The arrow of `γ` over `b` in the genus-zero chart is `genusZeroFibreIso γ b`. -/
-theorem genusZeroChart_fibreIso (γ : Equiv.Perm (Fin r)) (b : GenusZeroBase r) :
+theorem genusZeroChart_fibreIso (γ : (genusZeroChart r).Γ) (b : (genusZeroChart r).B) :
     (genusZeroChart r).fibreIso γ b = genusZeroFibreIso γ b :=
+  (rfl)
+
+/-- The homeomorphism of the genus-zero chart over `b`, from the glued curve of the tree
+`genusZeroTree b` onto the fibre of the universal curve over `b`, is
+`genusZeroFibreHomeomorph b`. -/
+theorem genusZeroChart_fibreHomeomorph (b : (genusZeroChart r).B) :
+    (genusZeroChart r).fibreHomeomorph b = genusZeroFibreHomeomorph b :=
+  (rfl)
+
+/-- The sections of the marks of the genus-zero chart are `genusZeroMarkSection r`. -/
+theorem genusZeroChart_markSection : (genusZeroChart r).markSection = genusZeroMarkSection r :=
   (rfl)
 
 /-- **The group of the genus-zero chart is `Equiv.Perm (Fin r)`**, by the identity. -/
@@ -124,7 +135,7 @@ def genusZeroChartPermEquiv : (genusZeroChart r).Γ ≃* Equiv.Perm (Fin r) :=
 
 /-- The equivalence `genusZeroChartPermEquiv r` sends each permutation to itself. -/
 @[simp]
-theorem genusZeroChartPermEquiv_apply (γ : Equiv.Perm (Fin r)) :
+theorem genusZeroChartPermEquiv_apply (γ : (genusZeroChart r).Γ) :
     genusZeroChartPermEquiv r γ = γ :=
   (rfl)
 
