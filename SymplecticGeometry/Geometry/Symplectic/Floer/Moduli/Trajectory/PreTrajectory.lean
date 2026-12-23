@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
 
@@ -84,6 +86,10 @@ that does not use the equations serves both.
   (`SymplecticGeometry.Floer.PreTrajectory.Iso.cylinderShift_id`,
   `SymplecticGeometry.Floer.PreTrajectory.Iso.cylinderShift_inv` and
   `SymplecticGeometry.Floer.PreTrajectory.Iso.cylinderShift_comp`).
+* `SymplecticGeometry.Floer.PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp` and
+  `SymplecticGeometry.Floer.PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp`:
+  the same translation read on the cylinder as a component of the domain, and its differential
+  in the coordinates `(s, t)`.
 
 ## References
 
@@ -683,6 +689,62 @@ theorem cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 
       (e.cylinderShift i, 0) :=
   Prod.ext (e.cylinderShift_def i).symm (e.snd_cylinderCoord_cylinderScaling i)
 
+/-- The unit by which an isomorphism of pre-trajectories dilates the `i`-th cylinder is
+`cylinderExp (cylinderShift e i, 0)`. -/
+theorem coe_cylinderScaling_eq_cylinderExp (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
+    (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
+      Complex.cylinderExp (e.cylinderShift i, 0) := by
+  rw [← cylinderCoord_cylinderScaling, Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
+
+/-- **On a cylinder, the isomorphism of domains is a translation in `s`.** The restriction of the
+isomorphism of domains of `e` to the `i`-th cylinder carries the point with coordinates
+`(s, t)` to the point with coordinates `(s + cylinderShift e i, t)`. -/
+theorem componentDiffeomorph_cylinders_cylinderExp (e : x ⟶ y) (i : Fin (x.domain.length + 1))
+    (q : ℝ × ℝ) :
+    e.domainIso.toIso.componentDiffeomorph (x.domain.cylinders i)
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) =
+      ((Complex.cylinderExp (q.1 + e.cylinderShift i, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+        OnePoint ℂ) := by
+  rw [TrajectoryDomain.componentDiffeomorph_cylinders_coe, coe_cylinderScaling_eq_cylinderExp,
+    ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add, add_comm (e.cylinderShift i)]
+
+/-- **The differential on a cylinder of the isomorphism of domains.** At the point with
+coordinates `p` of the `i`-th cylinder, the real differential of the restriction of the
+isomorphism of domains of `e` to that cylinder, after the differential of the coordinates
+`(s, t) ↦ cylinderExp (s, t)` at `p`, is the differential of the coordinates at
+`(p.1 + cylinderShift e i, p.2)`. -/
+theorem mfderiv_componentDiffeomorph_cylinders_cylinderExp (e : x ⟶ y)
+    (i : Fin (x.domain.length + 1)) (p V : ℝ × ℝ) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.domainIso.toIso.componentDiffeomorph (x.domain.cylinders i))
+        ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+        (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+          (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+            OnePoint ℂ)) p V) =
+      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+          OnePoint ℂ)) (p.1 + e.cylinderShift i, p.2) V := by
+  set g := fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+    OnePoint ℂ)
+  set φ := e.domainIso.toIso.componentDiffeomorph (x.domain.cylinders i)
+  set c := e.cylinderShift i
+  have hg : ∀ q, MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) g q := fun q ↦
+    (OnePoint.contMDiff_coe_cylinderExp_mk (n := 1)).mdifferentiableAt one_ne_zero
+  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (g p) :=
+    (φ.contMDiff.restrictScalars' ℝ).mdifferentiableAt (by simp)
+  have hτ : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) (fun q : ℝ × ℝ ↦ q + (c, 0)) p
+      (ContinuousLinearMap.id ℝ (ℝ × ℝ)) :=
+    ((hasFDerivAt_id p).add_const (c, 0)).hasMFDerivAt
+  have hcomp : ⇑φ ∘ g = g ∘ fun q : ℝ × ℝ ↦ q + (c, 0) := by
+    funext q
+    simp only [Function.comp_apply, g, φ, c, componentDiffeomorph_cylinders_cylinderExp,
+      Prod.fst_add, Prod.snd_add, add_zero]
+  have h1 := mfderiv_comp p hφ (hg p)
+  have h2 := ((hg (p + (c, 0))).hasMFDerivAt.comp p hτ).mfderiv
+  rw [hcomp] at h1
+  have hp : p + (c, 0) = (p.1 + c, p.2) := Prod.ext rfl (add_zero _)
+  rw [hp] at h2
+  exact (DFunLike.congr_fun h1 V).symm.trans (DFunLike.congr_fun h2 V)
+
 /-- **On a cylinder, an isomorphism of pre-trajectories is a translation in `s`.** It carries the
 point with coordinates `z = (s, t)` of the `i`-th cylinder of `x` to the point with coordinates
 `(s + cylinderShift e i, t)` of the `i`-th cylinder of `y`. -/
@@ -692,12 +754,10 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
       y.domain.cylinderPoint
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
         (z.1 + e.cylinderShift i, z.2) := by
-  have ha : (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
-      Complex.cylinderExp (e.cylinderShift i, 0) := by
-    rw [← cylinderCoord_cylinderScaling, Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
   ext1
-  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint, ha,
-    ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add, add_comm (e.cylinderShift i)]
+  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint,
+    coe_cylinderScaling_eq_cylinderExp, ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add,
+    add_comm (e.cylinderShift i)]
 
 /-- The translation in `s` by which an isomorphism of pre-trajectories acts on the `i`-th cylinder
 is the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/

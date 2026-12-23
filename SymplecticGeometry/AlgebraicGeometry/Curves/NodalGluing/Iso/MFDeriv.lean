@@ -9,7 +9,10 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
@@ -39,6 +42,8 @@ curve.
   when the components are read as real surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
   the normalizations as complex manifolds.
+* `TauCeti.NodalGluing.Iso.realMFDeriv_mk`: on a component, its derivative is that of its
+  restriction `TauCeti.NodalGluing.Iso.componentDiffeomorph` to that component;
 * `TauCeti.NodalGluing.Iso.realMFDeriv_trans` and `TauCeti.NodalGluing.Iso.realMFDeriv_refl`:
   the chain rule for a composition of isomorphisms, and the derivative of the identity;
 * `TauCeti.NodalGluing.Iso.isComplexLinear_realMFDeriv`: its derivative is complex linear for the
@@ -155,6 +160,19 @@ theorem isLocalDiffeomorph_real : IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, �
 /-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
 theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
   e.contMDiff_real.mdifferentiableAt (by simp)
+
+/-- **The real derivative on a component**: at the point `z` of the component `i`, the real
+derivative of `e` is that of its restriction `e.componentDiffeomorph i` to that component. -/
+theorem realMFDeriv_mk [∀ i, ConnectedSpace (C i)] [∀ i, ConnectedSpace (C' i)] (i : ι)
+    (z : C i) :
+    e.realMFDeriv ⟨i, z⟩ = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.componentDiffeomorph i) z := by
+  have hc : ⇑e ∘ Sigma.mk i = Sigma.mk (e.vertexEquiv i) ∘ e.componentDiffeomorph i :=
+    funext fun z' ↦ (e.mk_componentDiffeomorph_apply i z').symm
+  rw [realMFDeriv_def, mfderiv_sigma, hc,
+    mfderiv_comp z ((contMDiff_sigmaMk (n := 1) _).mdifferentiableAt one_ne_zero)
+      (((e.componentDiffeomorph i).contMDiff.restrictScalars' ℝ).mdifferentiableAt (by simp)),
+    mfderiv_sigmaMk]
+  exact ContinuousLinearMap.id_comp _
 
 /-- **The chain rule for isomorphisms of nodal curves**: the real derivative of `e.trans e'` at
 `z` is the real derivative of `e'` at `e z` composed with that of `e` at `z`. -/
