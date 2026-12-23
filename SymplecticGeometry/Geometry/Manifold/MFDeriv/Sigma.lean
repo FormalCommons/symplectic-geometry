@@ -21,7 +21,8 @@ This file draws the same conclusion for differentiability and for the derivative
 * `TauCeti.mdifferentiableAt_sigma_iff`: a map out of `Σ i, M i` is differentiable at `⟨i, x⟩`
   exactly when its restriction to `M i` is differentiable at `x`.
 * `TauCeti.mfderiv_sigma`: the derivative at `⟨i, x⟩` is that of the restriction at `x`.
-* `TauCeti.mfderiv_sigmaMk`: the derivative of the inclusion `Sigma.mk i` is the identity.
+* `TauCeti.mfderiv_sigmaMk`: the derivative of the inclusion `Sigma.mk i` is the identity
+  (`TauCeti.hasMFDerivAt_sigmaMk`, as a `HasMFDerivAt` statement).
 * `TauCeti.contMDiff_sigmaMk_tangentBundle`: the inclusion of the tangent bundle of `M i` into
   that of `Σ i, M i` is smooth.
 * `TauCeti.contMDiff_comp_mfderiv_into_sigma`: for a smooth map `g : X → Σ j, M' j` into a
@@ -85,6 +86,13 @@ theorem mfderiv_sigmaMk (i : ι) (x : M i) :
   have h := mfderiv_sigma (I := I) (I' := I) id x
   rw [mfderiv_id] at h
   exact h.symm
+
+/-- The inclusion of a component into a disjoint union has the identity as derivative. -/
+theorem hasMFDerivAt_sigmaMk (i : ι) (x : M i) :
+    HasMFDerivAt I I (Sigma.mk i : M i → Σ i, M i) x (ContinuousLinearMap.id 𝕜 E) := by
+  have h :=
+    ((contMDiff_sigmaMk (I := I) (n := 1) i).mdifferentiableAt one_ne_zero (x := x)).hasMFDerivAt
+  rwa [mfderiv_sigmaMk] at h
 
 /-- The inclusion of the tangent bundle of a component `M i` into that of the disjoint union,
 `v ↦ (⟨i, v.proj⟩, v.snd)`, is `C^m` for every `m`. -/

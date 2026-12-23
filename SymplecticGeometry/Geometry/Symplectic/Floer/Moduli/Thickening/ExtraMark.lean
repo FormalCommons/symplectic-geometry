@@ -21,7 +21,9 @@ face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the div
 (`Floer.ThickenedTrajectory.faceMap_mem_divisor`;
 `Floer.ThickenedTrajectory.faceMap_mem_divisor_iff` unfolds the face in this membership). On a
 cylinder the mark is the point of some
-coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and on a sphere it is the point
+coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and then lies at `e^{2π(s + i t)}`
+on its component of the segment (`snd_marking_point_inr_eq_of_cylinderPoint_eq`); on a sphere it
+is the point
 `spherePoint` of its position (`spherePoint_eq_extraMarkPoint`); in both cases the map read
 through the face on that component is transverse to the divisor at the mark and sends it into
 the divisor (`isTransverseAt_cylinder_extraMark`, `faceMap_cylinderPoint_mem_divisor`,
@@ -168,6 +170,35 @@ theorem faceMap_cylinderPoint_mem_divisor {y : ℝ × ℝ}
     x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈
       simplexIncl M _ '' α.val.2.divisor :=
   hy ▸ x.faceMap_mem_divisor α k
+
+/-- **The position of an extra mark on its cylinder.** If the `k`-th extra mark of `α` lies on
+the cylinder `i` and is its point of coordinates `y = (s, t)`, then its position on that component
+of the segment is `e^{2π(s + i t)}`. -/
+theorem snd_marking_point_inr_eq_of_cylinderPoint_eq
+    (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 = x.domain.cylinders i)
+    {y : ℝ × ℝ} (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k) :
+    ((x.marking α).point (.inr k)).2 =
+      ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
+  have hp := x.mk_segmentIncl_marking_point_inr_mem_punctured α k
+  have hc : x.domain.cylinderCoord (x.extraMarkPoint α k : GluedCurve x.domain.data) =
+      (y.1, (y.2 : AddCircle (1 : ℝ))) := by
+    rw [← hy, TrajectoryDomain.cylinderCoord_cylinderPoint]
+  rw [coe_extraMarkPoint] at hc
+  set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+    ((x.marking α).point (.inr k))
+  have hP2 : P.2 = ((x.marking α).point (.inr k)).2 :=
+    congrArg Sigma.snd (TrajectoryDomain.segmentIncl_mk _ ((x.marking α).point (.inr k)).1 _)
+  have hPeq : P = ⟨x.domain.cylinders i, P.2⟩ := Sigma.ext hk .rfl
+  rw [hPeq] at hp
+  obtain ⟨h0, hinf⟩ := x.domain.mk_mem_punctured_iff.1 hp i
+  rw [← hP2]
+  induction hz : P.2 using OnePoint.rec with
+  | infty => exact absurd (by rw [hz]) hinf
+  | coe z =>
+    have hz0 : z ≠ 0 := fun h0' ↦ h0 (by rw [hz, h0'])
+    rw [hPeq, hz, TrajectoryDomain.cylinderCoord_mk_cylinders] at hc
+    rw [← hc, Complex.cylinderExp_cylinderCoord hz0]
 
 end Cylinder
 
