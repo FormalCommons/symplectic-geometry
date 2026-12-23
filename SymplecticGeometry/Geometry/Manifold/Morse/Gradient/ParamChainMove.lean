@@ -731,11 +731,12 @@ Suppose that the first point and the first `k + 1` pieces, with the exit point o
 by the flow for the time `t` and the parameter of box `k` changed to `s₀ ∈ [0, a] ∩ I`, are
 `P (τ'', y, v'')`, `τ''` being `τ` with that parameter, where `v'' = ν s₀ (m (τ'', y)) s u` with
 `(s₀, m (τ'', y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`; and that the orbit of `Φ (k + 1)` from every
-point of box `k + 1` read as `negGradientFlow g hf t q.1`, with unstable part of norm at most
-`ρ₀ (k + 1)`, stays in the box over the new box time `-Real.log b - t`. Then moving the
-entrance point of box `k + 1` by the flow for the time `t` as well, and the parameter of box
-`k + 1` to `b * Real.exp t`, gives again a chain of `D.paramChains Γ I (k + 2)`: the moved
-entrance point is read from `(Γ' s₀ (m (τ'', y)) s u, u)`, a point of the disc that `succDisc`
+point of box `k + 1` read as `negGradientFlow g hf t q.1`, with stable part of norm at most
+`r (k + 1)` and unstable part of norm at most `ρ₀ (k + 1)`, stays in the box over the new box
+time `-Real.log b - t`. Then moving the entrance point of box `k + 1` by the flow for the time
+`t` as well, and the parameter of box `k + 1` to `b * Real.exp t`, gives again a chain of
+`D.paramChains Γ I (k + 2)`: the moved entrance point is read from
+`(Γ' s₀ (m (τ'', y)) s u, u)`, a point of the disc that `succDisc`
 gives on `P (τ'', y, v'')` (`BoxChainData.succDisc_eq`). -/
 theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.ReadsFlow)
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
@@ -774,9 +775,10 @@ theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.R
       (s₀, m (Function.update τ (Fin.last k) s₀, y), s) ∈ Q ∧
         ν s₀ (m (Function.update τ (Fin.last k) s₀, y)) s u = v'')
     (hseg : ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-      ∀ z : (D.B (k + 1)).stable, (D.B (k + 1)).read (z, w) = negGradientFlow g hf t q.1 →
+      ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
+        (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
         ∀ u ∈ Icc 0 (-Real.log b - t),
-          D.Φ (k + 1) u (z, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) :
+          D.Φ (k + 1) u (z₁, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) :
     (x₀, (Fin.snoc (Function.update τ (Fin.last k) s₀) (b * Real.exp t) : Fin (k + 2) → ℝ),
       (Fin.snoc (Function.update p (Fin.last k)
           ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2))
@@ -827,7 +829,7 @@ theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.R
     ⟨u, hu, by rw [hdisc]; exact hent, ?_⟩
   · simp only [chainEnd_succ, hp''_def, Function.update_self]
   · rw [hdisc, hlog]
-    exact hseg u hu _ hent
+    exact hseg u hu _ (hΓr _ hsQ hu) hent
 
 variable {D} in
 /-- **Moving the passage from box `k` to box `k + 1` back along its orbit, on the disc of the
@@ -842,14 +844,15 @@ chart of box `k` read its whole box. Let the disc of box `k + 1` and the transit
 Let `(x₀, snoc τ b, snoc p q)` be a chain through the first `k + 2` boxes with box parameters in
 `I` (`BoxChainData.paramChains`) whose first point and first `k + 1` pieces are those of
 `P (τ, y, v)`, with `0 < τ k` and `0 < b ≤ 1`. Let `‖v - z‖ < ε'`, and suppose that, for every
-box parameter `s₀ ∈ [0, a]`, every `v''` with `‖v'' - z‖ ≤ ε'` is a value `ν s₀ (m (τ, y)) s u`
-with `(s₀, m (τ, y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Let `ε > 0`.
+box parameter `s₀ ∈ [0, a] ∩ I`, every `v''` with `‖v'' - z‖ ≤ ε'` is a value
+`ν s₀ (m (τ, y)) s u` with `(s₀, m (τ, y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Let `ε > 0`.
 
 Then for every time `t ≤ 0` close enough to `0` such that `τ k * Real.exp (-t)` is at most `a`
 and `Real.exp (-T₀)` and lies in `I`, as does `b * Real.exp t`, and such that the orbit of
-`Φ (k + 1)` from every point of box `k + 1` read as `negGradientFlow g hf t q.1`, with unstable
-part of norm at most `ρ₀ (k + 1)`, stays in the box over the new box time
-`-Real.log b - t`, there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
+`Φ (k + 1)` from every point of box `k + 1` read as `negGradientFlow g hf t q.1`, with stable
+part of norm at most `r (k + 1)` and unstable part of norm at most `ρ₀ (k + 1)`, stays in the
+box over the new box time `-Real.log b - t`, there is `v''` with `‖v''‖ ≤ r k` and
+`‖v'' - v‖ < ε` such that:
 * `Φ k` carries the exit coordinate of `v''` at the new parameter in the time `-t` to that of
   `P (τ, y, v)`;
 * moving the exit point of box `k` and the entrance point of box `k + 1` by the flow for the time
@@ -894,7 +897,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτk : 0 < τ (Fin.last k)) {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) (hPx : P (τ, y, v) = (x₀, τ, p))
     (hb : 0 < b) (hb₁ : b ≤ 1) {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε')
-    (hcov : ∀ s₀ ∈ Icc 0 a, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
         (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
     {ε : ℝ} (hε : 0 < ε) :
@@ -902,9 +905,10 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
       τ (Fin.last k) * Real.exp (-t) ≤ Real.exp (-T₀) → τ (Fin.last k) * Real.exp (-t) ∈ I →
       b * Real.exp t ∈ I →
       (∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        ∀ z : (D.B (k + 1)).stable, (D.B (k + 1)).read (z, w) = negGradientFlow g hf t q.1 →
+        ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
+          (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
           ∀ u ∈ Icc 0 (-Real.log b - t),
-            D.Φ (k + 1) u (z, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) →
+            D.Φ (k + 1) u (z₁, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) →
       ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖v'' - v‖ < ε ∧
         D.Φ k (-t) (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') =
           (h (m (τ, y)) (τ (Fin.last k)) v, v) ∧
@@ -934,7 +938,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
   have hv''z : v'' ∈ closedBall z ε' := by
     rw [mem_closedBall, dist_eq_norm]
     linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
-  have hcov' := hcov _ hs₀ v'' hv''z
+  have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
   have hbt₁ : b * Real.exp t ≤ 1 :=
@@ -957,9 +961,9 @@ Then for every time `t ≥ 0` close enough to `0` such that `b * Real.exp t ≤ 
 parameters `τ k * Real.exp (-t)` and `b * Real.exp t` lie in `I`, the orbit of the exit
 coordinate `(h (m (τ, y)) (τ k) v, v)` of `P (τ, y, v)` under `Φ k` stays in the box over
 `[0, t]`, and the orbit of `Φ (k + 1)` from every point of box `k + 1` read as
-`negGradientFlow g hf t q.1`, with unstable part of norm at most `ρ₀ (k + 1)`, stays in the box
-over the new box time `-Real.log b - t`, there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε`
-such that:
+`negGradientFlow g hf t q.1`, with stable part of norm at most `r (k + 1)` and unstable part of
+norm at most `ρ₀ (k + 1)`, stays in the box over the new box time `-Real.log b - t`, there is
+`v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
 * `Φ k` carries the exit coordinate of `P (τ, y, v)` in the time `t` to that of `v''` at the new
   parameter;
 * moving the exit point of box `k` and the entrance point of box `k + 1` by the flow for the time
@@ -1005,7 +1009,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
     (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) (hPx : P (τ, y, v) = (x₀, τ, p))
     (hb : 0 < b) {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε')
-    (hcov : ∀ s₀ ∈ Icc 0 a, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
         (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
     {ε : ℝ} (hε : 0 < ε) :
@@ -1014,9 +1018,10 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
       (∀ u ∈ Icc 0 t, D.Φ k u (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈
         closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) →
       (∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        ∀ z : (D.B (k + 1)).stable, (D.B (k + 1)).read (z, w) = negGradientFlow g hf t q.1 →
+        ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
+          (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
           ∀ u ∈ Icc 0 (-Real.log b - t),
-            D.Φ (k + 1) u (z, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) →
+            D.Φ (k + 1) u (z₁, w) ∈ closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) →
       ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖v'' - v‖ < ε ∧
         D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
           (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
@@ -1043,7 +1048,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
   have hv''z : v'' ∈ closedBall z ε' := by
     rw [mem_closedBall, dist_eq_norm]
     linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
-  have hcov' := hcov _ hs₀ v'' hv''z
+  have hcov' := hcov _ ⟨hs₀, htI⟩ v'' hv''z
   rw [← hm τ hτ _ hs₀ y hy] at hcov'
   rw [hPx] at hPeq
   have hb₁ : b ≤ 1 := (le_mul_of_one_le_right hb.le (Real.one_le_exp ht)).trans hbt₁
