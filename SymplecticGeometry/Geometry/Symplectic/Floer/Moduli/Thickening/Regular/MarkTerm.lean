@@ -40,17 +40,14 @@ component in its own coordinates, there are two cases:
 * `Floer.ThickenedTrajectory.sphereMarkCorrection`: for a mark on a sphere, a tangent vector of
   the Riemann sphere at the mark.
 
-Each has its formula through any chart, the first-order statement and the uniqueness
-(`cylinderMarkCorrection_apply`, `mfderiv_cylinderMarkCorrection_add_mem_ker`,
-`eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker`, and the same for spheres). On cylinders, the
+Each has its formula through any chart (`cylinderMarkCorrection_apply`,
+`sphereMarkCorrection_apply`). Through all charts of the divisor at once, the correction is the
+one vector that keeps the normal coordinates against the displacement read through the face
+(`Floer.PreservesNormalAt`; `preservesNormalAt_cylinderMarkCorrection`,
+`eq_cylinderMarkCorrection_of_preservesNormalAt`, and the same for spheres). On cylinders, the
 uniqueness also gives `cylinderMarkCorrection_eq_of_mfderiv_eq`: two marks, possibly of two
 trajectories, have equal corrections where the maps read through the face have equal values and
 derivatives.
-
-Through all charts of the divisor at once, the correction is the one vector that keeps the normal
-coordinates against the displacement read through the face (`Floer.PreservesNormalAt`;
-`preservesNormalAt_cylinderMarkCorrection`, `eq_cylinderMarkCorrection_of_preservesNormalAt`, and
-the same for spheres).
 
 `Floer.ThickenedTrajectory.markCorrection x α k` puts the two together as a tangent vector of the
 component `OnePoint ℂ` of the curve at the mark, as `StableMap.ThickenedMap.markCorrection` does
@@ -204,34 +201,6 @@ theorem cylinderMarkCorrection_apply
   rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
   exact (x.isTransverseAt_cylinder_extraMark hk).normalCorrection_apply _ _ _ c hsrc _
 
-include hsrc in
-/-- **The moved mark stays on the divisor to first order**: the derivative of the map read through
-the face on the cylinder `i`, at a point `y` of coordinates of the mark, applied to the correction
-of a displacement `d`, plus `d` read through the face, lies in the kernel of the normal
-coordinates of every chart of the divisor whose source contains the value at the mark. -/
-theorem mfderiv_cylinderMarkCorrection_add_mem_ker
-    (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
-    mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y
-        (x.cylinderMarkCorrection hk hy d) +
-      x.markDisplacement α (x.domain.cylinderPoint i y) d ∈ (c.normalDeriv _).ker := by
-  rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
-  exact (x.isTransverseAt_cylinder_extraMark hk).mfderiv_normalCorrection_add_mem_ker _ _ _ c hsrc _
-
-include hsrc in
-/-- **The correction is the only such motion**: a vector `a` of `ℝ × ℝ` whose image under the
-derivative of the map read through the face on the cylinder `i`, at a point `y` of coordinates of
-the mark, plus a displacement `d` read through the face, lies in the kernel of the normal
-coordinates of a chart of the divisor, is the correction of `d`. -/
-theorem eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker {a : TangentSpace 𝓘(ℝ, ℝ × ℝ) y}
-    {d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)}
-    (had : mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y a +
-      x.markDisplacement α (x.domain.cylinderPoint i y) d ∈ (c.normalDeriv _).ker) :
-    a = x.cylinderMarkCorrection hk hy d := by
-  rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
-  exact (x.isTransverseAt_cylinder_extraMark hk).eq_normalCorrection_of_add_mem_ker _ _ _ c hsrc had
-
 /-- The correction of an extra mark on a cylinder keeps the normal coordinates of the divisor to
 first order against the displacement read through the face. -/
 theorem preservesNormalAt_cylinderMarkCorrection
@@ -274,7 +243,14 @@ theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q
     (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) = x'.cylinderMarkCorrection hk' hy' d := by
   refine x'.eq_cylinderMarkCorrection_of_preservesNormalAt hk' hy'
     (preservesNormalAt_def.2 fun _ c hsrc ↦ ?_)
-  have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c (hval ▸ hsrc) d
+  -- the type is given so that the derivative is stated at the model of `M × S¹ × ℝᵏ`, as in `hmf`;
+  -- `PreservesNormalAt` gives it through the dimension of the divisor
+  have h0 : mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y
+        (x.cylinderMarkCorrection hk hy d) +
+      x.markDisplacement α (x.domain.cylinderPoint i y) d ∈ (c.normalDeriv _).ker :=
+    preservesNormalAt_def.1 (x.preservesNormalAt_cylinderMarkCorrection hk hy d) _ c
+      (hval ▸ hsrc)
   rw [hmf] at h0
   obtain ⟨v, w⟩ := d
   -- `rw` cannot rewrite the two displacements, whose tangent spaces are typed through the
@@ -337,44 +313,6 @@ theorem sphereMarkCorrection_apply
         (c.normalDeriv _ (x.markDisplacement α _ d)) := by
   rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
   exact (x.isTransverseAt_sphere_extraMark hv).normalCorrection_apply _ _ _ c hsrc _
-
-include hsrc in
-/-- **The moved mark stays on the divisor to first order**: the derivative at the mark of the map
-read through the face on its component, applied to the correction of a displacement `d`, plus `d`
-read through the face, lies in the kernel of the normal coordinates of every chart of the divisor
-whose source contains the value at the mark. -/
-theorem mfderiv_sphereMarkCorrection_add_mem_ker
-    (d : TangentSpace I (x.u (x.domain.spherePoint hv
-        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-          ((x.marking α).point (.inr k))).2)) × (Fin n → ℝ)) :
-    mfderiv 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
-        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-          ((x.marking α).point (.inr k))).2
-        (x.sphereMarkCorrection hv d) +
-      x.markDisplacement α _ d ∈ (c.normalDeriv _).ker := by
-  rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
-  exact (x.isTransverseAt_sphere_extraMark hv).mfderiv_normalCorrection_add_mem_ker _ _ _ c hsrc _
-
-include hsrc in
-/-- **The correction is the only such motion**: a tangent vector `a` of the Riemann sphere at the
-mark whose image under the derivative of the map read through the face on its component, plus a
-displacement `d` read through the face, lies in the kernel of the normal coordinates of a chart of
-the divisor, is the correction of `d`. -/
-theorem eq_sphereMarkCorrection_of_mfderiv_add_mem_ker
-    {a : TangentSpace 𝓘(ℝ, ℂ) (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ((x.marking α).point (.inr k))).2}
-    {d : TangentSpace I (x.u (x.domain.spherePoint hv
-        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-          ((x.marking α).point (.inr k))).2)) × (Fin n → ℝ)}
-    (had : mfderiv 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
-        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-          ((x.marking α).point (.inr k))).2 a +
-      x.markDisplacement α _ d ∈ (c.normalDeriv _).ker) :
-    a = x.sphereMarkCorrection hv d := by
-  rw [x.sphereMarkCorrection_eq_normalCorrection_apply hv]
-  exact (x.isTransverseAt_sphere_extraMark hv).eq_normalCorrection_of_add_mem_ker _ _ _ c hsrc had
 
 /-- The correction of an extra mark on a sphere keeps the normal coordinates of the divisor to
 first order against the displacement read through the face. -/

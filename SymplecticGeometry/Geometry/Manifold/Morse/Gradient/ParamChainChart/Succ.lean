@@ -469,7 +469,8 @@ first `k + 1` boxes, with exit graphs `h` of box `k` over `A` and broken chain a
   some `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`;
 * every chain of `D'` along `Γ₁` with box parameters `τ' ∈ [0, a'] ^ (k + 2)` that continues a
   chain `P (Fin.init τ', y, v)` with `y ∈ S` and `‖v - z‖ ≤ ε'` is `P' (τ', (y, s), v')` for some
-  `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ r'`.
+  `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ r'`, where `s` is the slice coordinate `pr` of the entrance point of
+  the last piece of the chain.
 
 `BoxChainData.IsParamChart.exists_succ` gives it with `S' = S × closedBall 0 δ₁'` and `G'` the
 chains `succChains`. -/
@@ -524,7 +525,7 @@ structure IsSuccChart
       (Icc 0 a') (k + 2),
     x.2.1 = τ' → P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →
     ∃ s ∈ closedBall (0 : W) δ₁', ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
-      x = P' (τ', (y, s), v')
+      x = P' (τ', (y, s), v') ∧ s = pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)
 
 /-- **The step of the gluing through one more box, as a parametrization of the next chains, with
 the slope chosen first.** Let `P` parametrize a set `G` of chains through the first `k + 1` boxes
@@ -718,8 +719,16 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       pr_disc := fun q hq u hu ↦ (hνT q hq u hu).2
       mapsTo_disc := hball
       exists_exit_eq := fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ)
-      exists_eq_of_continues := fun τ' hτ' y hy v hv x hx ↦ hreach τ' hτ' y hy v hv x
-        ((D.updateBox (k + 1) ρ₂ r' T).pieceChains_mono (Icc_subset_Icc_right haa) _ hx) }
+      exists_eq_of_continues := fun τ' hτ' y hy v hv x hx hpar hcont ↦ by
+        obtain ⟨s, hs, v', hv', rfl⟩ := hreach τ' hτ' y hy v hv x
+          ((D.updateBox (k + 1) ρ₂ r' T).pieceChains_mono (Icc_subset_Icc_right haa) _ hx) hpar
+          hcont
+        -- The slice coordinate of the last entrance point is `s`, by the member map `h2`.
+        have hv'' : v' ∈ closedBall (0 : (D.B (k + 1)).unstable)
+            ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1)) := by
+          rwa [D.r_updateBox_self]
+        exact ⟨s, hs, v', hv', rfl,
+          (congrArg (fun q ↦ q.2.2) (h2.apply_eq τ' hτ' (y, s) ⟨hy, hs⟩ v' hv'')).symm⟩ }
 
 end BoxChainData
 

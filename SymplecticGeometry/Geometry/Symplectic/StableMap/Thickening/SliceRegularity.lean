@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.WeakSolution
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
+import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
@@ -43,8 +43,8 @@ fibre charts in place of the route of [Pardon2016], Proposition B.11.5.
 * `SymplecticGeometry.StableMap.thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk`:
   the same for the lift `α.val.chart.normalizationLift (x₀.b α) ∘ x₀.φ α` on the normalization of
   a representative `x₀` of `c₀`, on an open set `Z` off the flag points that it maps into the
-  image of `σ`, where `ψ` is differentiable by
-  `SymplecticGeometry.CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp`.
+  image of `σ`, where `ψ` is smooth, hence differentiable, by
+  `SymplecticGeometry.CurveChart.contMDiffAt_snd_symm_normalizationLift_comp`.
 
 The derivatives of the slices are then continuous at `(c₀, z₀)` in the tangent coordinates, the
 hypothesis `hc` of the continuation lemma, when `Jfam` is the frozen family of a smooth family,
@@ -219,7 +219,8 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk
           (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) q.2 := by
   refine thickened.eventually_mdifferentiableAt_chartRead_fiberTransport α hσ ?_
     (Filter.mem_of_superset (hZ.mem_nhds hz₀) fun z hz ↦
-      CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hZf z hz) (hZσ z hz))
+      (CurveChart.contMDiffAt_snd_symm_normalizationLift_comp (hZf z hz)
+        (hZσ z hz)).mdifferentiableAt (by simp))
   rw [thickened.chartBase_mk]
   exact (α.val.chart.apply_mk_snd_symm_normalizationLift hσ (hZf z₀ hz₀) (hZσ z₀ hz₀)).1
 
