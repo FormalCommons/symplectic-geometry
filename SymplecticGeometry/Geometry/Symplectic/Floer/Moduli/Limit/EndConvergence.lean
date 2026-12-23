@@ -87,7 +87,7 @@ applied to `u` and the stationary cylinder `(s, t) ↦ x t`. Finitely many such 
 cover `[0, 1]` (Mathlib's `IsCompact.mem_prod_nhdsSet_of_forall`), and the periodicity in `t` of
 `u` and of `x` extends the estimate to all of `ℝ`. At the two ends, the periodicity of `x` follows
 from that of `u` by `Function.Periodic.of_tendsto_prod`, and the reflection `s ↦ -s` at the
-negative end is Tau Ceti's `TauCeti.norm_fderiv_comp_neg_fst_sub_snd_smulRight`.
+negative end is `loopC1Dist_comp_neg_fst`.
 
 ## References
 
@@ -621,12 +621,9 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_floer_of_tendsto_atBot
         (tendstoLoopC1_of_floer_of_tendsto_atBot hω hH hHper hJ hX he he_inj hde hc hJc hu hper hfl
           hE hlim)
   refine ⟨tendsto_neg_atTop_atBot.eventually hsrc, fun ε hε ↦ ?_⟩
-  -- Reflecting `s` composes the derivative with `(s, t) ↦ (-s, t)`, which fixes `dt`.
   filter_upwards [tendsto_neg_atTop_atBot.eventually (hconv ε hε)] with s hs t
-  have h := hs t
-  rw [loopC1Dist_def] at h ⊢
-  exact (add_le_add le_rfl (norm_fderiv_comp_neg_fst_sub_snd_smulRight (u := Φ ∘ u) (z := (s, t))
-    _).le).trans h
+  rw [loopC1Dist_comp_neg_fst]
+  exact hs t
 
 end PartialDiffeomorph
 
