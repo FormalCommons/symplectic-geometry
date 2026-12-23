@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.SimplicialApproximation
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Topology.ContinuousMap.Basic
@@ -18,6 +19,11 @@ For a simplicial map `f : K → K'` of abstract simplicial complexes and familie
 (`AbstractSimplicialComplex.realizationPolyhedron`) into that of `P'`, and so restricts to a
 continuous map between the polyhedra. For the identity of `K` and `P ≤ Q`, this map is the
 inclusion of the polyhedron of `P` into that of `Q`.
+
+For a simplicial approximation `f` of a continuous map `ψ : |K| → |K'|` (Tau Ceti's
+`PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation`), the straight-line homotopy
+`IsSimplicialApproximation.homotopy` from the realization of `f` to `ψ` keeps the barycentric
+support of each point inside that of `ψ x`, so it stays in every polyhedron that contains `ψ x`.
 
 ## Main definitions
 
@@ -35,6 +41,11 @@ inclusion of the polyhedron of `P` into that of `Q`.
   identity is the inclusion of polyhedra.
 * `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap_comp`: the map of polyhedra of a
   composite of simplicial maps is the composite of their maps of polyhedra.
+* `IsSimplicialApproximation.support_homotopy_apply_subset` (in the namespace
+  `PreAbstractSimplicialComplex.SimplicialMap`): at every time, the straight-line homotopy from
+  `|f|` to `ψ` sends `x` to a point whose support lies in that of `ψ x`.
+* `IsSimplicialApproximation.homotopy_apply_mem_realizationPolyhedron` (same namespace):
+  that homotopy stays in each polyhedron that contains `ψ x`.
 -/
 
 public section
@@ -105,5 +116,35 @@ theorem polyhedronMap_comp {μ : Type*} [DecidableEq μ] {K'' : AbstractSimplici
     ContinuousMap.comp_apply, coe_polyhedronMap_apply, coe_polyhedronMap_apply]
 
 end PreAbstractSimplicialComplex.SimplicialMap
+
+namespace PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation
+
+variable {α β : Type*} [DecidableEq β] {K : AbstractSimplicialComplex α}
+  {K' : AbstractSimplicialComplex β}
+  {f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex}
+  {ψ : C(Realization K, Realization K')}
+
+/-- At every time, the straight-line homotopy from the realization of a simplicial approximation
+`f` of `ψ` to `ψ` sends a point `x` to a point whose barycentric support lies in that of `ψ x`. -/
+theorem support_homotopy_apply_subset (hf : f.IsSimplicialApproximation ψ) (t : unitInterval)
+    (x : Realization K) : (hf.homotopy (t, x)).val.support ⊆ (ψ x).val.support := by
+  intro w hw
+  rw [coe_homotopy_apply, AffineMap.lineMap_apply_module] at hw
+  rcases Finset.mem_union.1 (Finsupp.support_add hw) with hw | hw
+  · have := Finsupp.support_smul hw
+    rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap] at this
+    exact isSimplicialApproximation_iff.1 hf x this
+  · exact Finsupp.support_smul hw
+
+/-- If `ψ x` lies in the polyhedron of a precomplex `M`, then so does the straight-line homotopy
+from the realization of a simplicial approximation of `ψ` to `ψ`, at `x` and at every time. -/
+theorem homotopy_apply_mem_realizationPolyhedron (hf : f.IsSimplicialApproximation ψ)
+    {M : PreAbstractSimplicialComplex β} (t : unitInterval) {x : Realization K}
+    (hx : ψ x ∈ realizationPolyhedron K' M) : hf.homotopy (t, x) ∈ realizationPolyhedron K' M :=
+  mem_realizationPolyhedron.2 <| M.isRelLowerSet_faces.mem_of_le (mem_realizationPolyhedron.1 hx)
+    (hf.support_homotopy_apply_subset t x)
+    (K'.isRelLowerSet_faces.prop_of_mem (support_mem K' _))
+
+end PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation
 
 end

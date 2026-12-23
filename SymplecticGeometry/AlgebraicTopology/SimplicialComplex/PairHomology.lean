@@ -407,36 +407,6 @@ namespace PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation
 
 open _root_.AbstractSimplicialComplex
 
-section Support
-
-variable {α β : Type*} [DecidableEq β] {K : _root_.AbstractSimplicialComplex α}
-  {K' : _root_.AbstractSimplicialComplex β}
-  {f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex}
-  {ψ : C(Realization K, Realization K')}
-
-/-- At every time, the straight-line homotopy from the realization of a simplicial approximation
-`f` of `ψ` to `ψ` sends a point `x` to a point whose barycentric support lies in that of `ψ x`. -/
-theorem support_homotopy_apply_subset (hf : f.IsSimplicialApproximation ψ) (t : unitInterval)
-    (x : Realization K) : (hf.homotopy (t, x)).val.support ⊆ (ψ x).val.support := by
-  intro w hw
-  rw [coe_homotopy_apply, AffineMap.lineMap_apply_module] at hw
-  rcases Finset.mem_union.1 (Finsupp.support_add hw) with hw | hw
-  · have := Finsupp.support_smul hw
-    rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap] at this
-    exact isSimplicialApproximation_iff.1 hf x this
-  · exact Finsupp.support_smul hw
-
-/-- If `ψ x` lies in the polyhedron of a precomplex `M`, then so does the straight-line homotopy
-from the realization of a simplicial approximation of `ψ` to `ψ`, at `x` and at every time. -/
-theorem homotopy_apply_mem_realizationPolyhedron (hf : f.IsSimplicialApproximation ψ)
-    {M : PreAbstractSimplicialComplex β} (t : unitInterval) {x : Realization K}
-    (hx : ψ x ∈ realizationPolyhedron K' M) : hf.homotopy (t, x) ∈ realizationPolyhedron K' M :=
-  mem_realizationPolyhedron.2 <| M.isRelLowerSet_faces.mem_of_le (mem_realizationPolyhedron.1 hx)
-    (hf.support_homotopy_apply_subset t x)
-    (K'.isRelLowerSet_faces.prop_of_mem (support_mem K' _))
-
-end Support
-
 variable {ι κ : Type u} [LinearOrder κ] {K : _root_.AbstractSimplicialComplex ι}
   {K' : _root_.AbstractSimplicialComplex κ}
   {f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex}
