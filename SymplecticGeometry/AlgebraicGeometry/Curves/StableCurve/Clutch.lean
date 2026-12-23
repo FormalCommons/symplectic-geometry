@@ -57,6 +57,8 @@ cross ratios of the clutching are read off from those of the two trees:
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inl_inl_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inr_inr_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inr_inr_inr_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inr_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inr_inl_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inr`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inr_inl`: between two
   components of one tree lie those between them in that tree, and the path from a component of one
@@ -64,6 +66,10 @@ cross ratios of the clutching are read off from those of the two trees:
 * `SymplecticGeometry.StableCurve.TreeCurve.dist_serreGraph_clutch_inl_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.dist_serreGraph_clutch_inr_inr`: distances between
   components of one tree are the same in the clutching as in that tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.dist_serreGraph_clutch_inl_inr`,
+  `SymplecticGeometry.StableCurve.TreeCurve.dist_serreGraph_clutch_inr_inl`: from a component of
+  one tree to one of the other, the distance is the sum of the distances to the components of the
+  glued marks in the two trees, plus one.
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_clutch_inl_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_clutch_inr_inr`: between components of
   one tree, the flag points of the clutching are those of that tree.
@@ -201,7 +207,10 @@ theorem IsStable.clutch [Fintype L₁] [Fintype L₂] (h₁ : C₁.IsStable) (h�
   (isStable_clutch_iff C₁ C₂).2 ⟨h₁, h₂⟩
 
 
-/-! ### The dual tree of the clutching -/
+/-! ### The dual tree of the clutching
+
+As for the nodes, these lemmas are not `@[simp]`: `simp` rewrites `(C₁.clutch C₂).data` to Tau
+Ceti's external clutching before it tries them, so they would never fire. -/
 
 /-- **Between two components of `C₁` lie only components of `C₁`**: in the dual tree of the
 clutching, the components between `.inl a` and `.inl b` are the images of those between `a` and
@@ -247,14 +256,72 @@ theorem dist_serreGraph_clutch_inr_inr (a b : C₂.V) :
   NodalGluing.dist_serreGraph_clutch_inr_inr (X := fun _ ↦ OnePoint ℂ) C₁.isTree.isAcyclic
     C₂.isTree.isAcyclic (C₂.isTree.nonempty_path a b)
 
+/-- **Between a component of `C₁` and a component of `C₂`** lie, in the dual tree of the
+clutching, the images of the components between `a` and the component of the glued mark `none` in
+`C₁`, and those of the components between the component of the glued mark `none` and `w` in
+`C₂`. -/
+theorem isBetween_serreGraph_clutch_inl_inr_iff {a : C₁.V} {w : C₂.V} {y : (C₁.clutch C₂).V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) y (.inr w) ↔
+      (∃ x, (serreGraph C₁.data).IsBetween a x (C₁.marking.point none).1 ∧ .inl x = y) ∨
+        ∃ x, (serreGraph C₂.data).IsBetween (C₂.marking.point none).1 x w ∧ .inr x = y :=
+  NodalGluing.isBetween_serreGraph_clutch_inl_inr_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree
+    C₂.isTree
+
+/-- **Between a component of `C₂` and a component of `C₁`** lie, in the dual tree of the
+clutching, the images of the components between `a` and the component of the glued mark `none` in
+`C₂`, and those of the components between the component of the glued mark `none` and `w` in
+`C₁`. -/
+theorem isBetween_serreGraph_clutch_inr_inl_iff {a : C₂.V} {w : C₁.V} {y : (C₁.clutch C₂).V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inr a) y (.inl w) ↔
+      (∃ x, (serreGraph C₂.data).IsBetween a x (C₂.marking.point none).1 ∧ .inr x = y) ∨
+        ∃ x, (serreGraph C₁.data).IsBetween (C₁.marking.point none).1 x w ∧ .inl x = y :=
+  NodalGluing.isBetween_serreGraph_clutch_inr_inl_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree
+    C₂.isTree
+
+/-- A component `x` of `C₁` lies between `.inl a` and a component of `C₂` in the clutching
+exactly when it lies between `a` and the component of the glued mark `none` in `C₁`. -/
+theorem isBetween_serreGraph_clutch_inl_inl_inr_iff {a x : C₁.V} {w : C₂.V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) (.inl x) (.inr w) ↔
+      (serreGraph C₁.data).IsBetween a x (C₁.marking.point none).1 :=
+  (isBetween_serreGraph_clutch_inl_inr_iff C₁ C₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy)
+      (fun ⟨_, _, hyx⟩ ↦ (Sum.inr_ne_inl hyx).elim), fun h ↦ .inl ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of `C₂` lies between a component of `C₁` and `.inr w` in the clutching
+exactly when it lies between the component of the glued mark `none` and `w` in `C₂`. -/
+theorem isBetween_serreGraph_clutch_inl_inr_inr_iff {a : C₁.V} {x w : C₂.V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) (.inr x) (.inr w) ↔
+      (serreGraph C₂.data).IsBetween (C₂.marking.point none).1 x w :=
+  (isBetween_serreGraph_clutch_inl_inr_iff C₁ C₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, _, hyx⟩ ↦ (Sum.inl_ne_inr hyx).elim)
+      (fun ⟨_, hy, hyx⟩ ↦ Sum.inr_injective hyx ▸ hy), fun h ↦ .inr ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of `C₂` lies between `.inr a` and a component of `C₁` in the clutching
+exactly when it lies between `a` and the component of the glued mark `none` in `C₂`. -/
+theorem isBetween_serreGraph_clutch_inr_inr_inl_iff {a x : C₂.V} {w : C₁.V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inr a) (.inr x) (.inl w) ↔
+      (serreGraph C₂.data).IsBetween a x (C₂.marking.point none).1 :=
+  (isBetween_serreGraph_clutch_inr_inl_iff C₁ C₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, hy, hyx⟩ ↦ Sum.inr_injective hyx ▸ hy)
+      (fun ⟨_, _, hyx⟩ ↦ (Sum.inl_ne_inr hyx).elim), fun h ↦ .inl ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of `C₁` lies between a component of `C₂` and `.inl w` in the clutching
+exactly when it lies between the component of the glued mark `none` and `w` in `C₁`. -/
+theorem isBetween_serreGraph_clutch_inr_inl_inl_iff {a : C₂.V} {x w : C₁.V} :
+    (serreGraph (C₁.clutch C₂).data).IsBetween (.inr a) (.inl x) (.inl w) ↔
+      (serreGraph C₁.data).IsBetween (C₁.marking.point none).1 x w :=
+  (isBetween_serreGraph_clutch_inr_inl_iff C₁ C₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, _, hyx⟩ ↦ (Sum.inr_ne_inl hyx).elim)
+      (fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy), fun h ↦ .inr ⟨x, h, rfl⟩⟩
+
 /-- **The path from a component of `C₁` to a component of `C₂` runs through the glued mark.** In
 the dual tree of the clutching, the component of the mark `none` of `C₁` lies between `.inl a`
 and `.inr w`. -/
 theorem isBetween_serreGraph_clutch_inl_inr (a : C₁.V) (w : C₂.V) :
     (serreGraph (C₁.clutch C₂).data).IsBetween (.inl a) (.inl (C₁.marking.point none).1)
       (.inr w) :=
-  (isBetween_serreGraph_clutch_inl_inr_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree C₂.isTree).2
-    (.inl ⟨_, SerreGraph.isBetween_right (C₁.isTree.nonempty_path _ _), rfl⟩)
+  (isBetween_serreGraph_clutch_inl_inl_inr_iff C₁ C₂).2
+    (SerreGraph.isBetween_right (C₁.isTree.nonempty_path _ _))
 
 /-- **The path from a component of `C₂` to a component of `C₁` runs through the glued mark.** In
 the dual tree of the clutching, the component of the mark `none` of `C₂` lies between `.inr a`
@@ -262,8 +329,28 @@ and `.inl w`. -/
 theorem isBetween_serreGraph_clutch_inr_inl (a : C₂.V) (w : C₁.V) :
     (serreGraph (C₁.clutch C₂).data).IsBetween (.inr a) (.inr (C₂.marking.point none).1)
       (.inl w) :=
-  (isBetween_serreGraph_clutch_inr_inl_iff (X := fun _ ↦ OnePoint ℂ) C₁.isTree C₂.isTree).2
-    (.inl ⟨_, SerreGraph.isBetween_right (C₂.isTree.nonempty_path _ _), rfl⟩)
+  (isBetween_serreGraph_clutch_inr_inr_inl_iff C₁ C₂).2
+    (SerreGraph.isBetween_right (C₂.isTree.nonempty_path _ _))
+
+/-- **Distances from a component of `C₁` to a component of `C₂`**: in the clutching, the distance
+from `.inl a` to `.inr w` is the distance from `a` to the component of the glued mark `none` in
+`C₁`, plus one for the new node, plus the distance from the component of the glued mark `none` to
+`w` in `C₂`. -/
+theorem dist_serreGraph_clutch_inl_inr (a : C₁.V) (w : C₂.V) :
+    (serreGraph (C₁.clutch C₂).data).dist (.inl a) (.inr w) =
+      (serreGraph C₁.data).dist a (C₁.marking.point none).1 + 1 +
+        (serreGraph C₂.data).dist (C₂.marking.point none).1 w :=
+  NodalGluing.dist_serreGraph_clutch_inl_inr (X := fun _ ↦ OnePoint ℂ) C₁.isTree C₂.isTree a w
+
+/-- **Distances from a component of `C₂` to a component of `C₁`**: in the clutching, the distance
+from `.inr a` to `.inl w` is the distance from `a` to the component of the glued mark `none` in
+`C₂`, plus one for the new node, plus the distance from the component of the glued mark `none` to
+`w` in `C₁`. -/
+theorem dist_serreGraph_clutch_inr_inl (a : C₂.V) (w : C₁.V) :
+    (serreGraph (C₁.clutch C₂).data).dist (.inr a) (.inl w) =
+      (serreGraph C₂.data).dist a (C₂.marking.point none).1 + 1 +
+        (serreGraph C₁.data).dist (C₁.marking.point none).1 w :=
+  NodalGluing.dist_serreGraph_clutch_inr_inl (X := fun _ ↦ OnePoint ℂ) C₁.isTree C₂.isTree a w
 
 /-! ### Projections of the marks in the clutching -/
 

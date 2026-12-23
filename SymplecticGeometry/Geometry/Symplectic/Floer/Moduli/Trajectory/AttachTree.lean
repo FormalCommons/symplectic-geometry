@@ -196,17 +196,18 @@ theorem cylinders_attachTree (i : Fin ((D.attachTree hz T).length + 1)) :
 
 /-! ### The cylinder and the point to which a component is attached
 
-In the simp lemmas below, the component `.inl u` or `.inr w` is marked `no_index`. Its implicit
-type arguments, the components `(D.markAt v z hz).V` and `T.V` of the two trees, are types, so
-`simp` would index them. In the key that it stores for the lemma, `(D.markAt v z hz).V` stays a
-projection out of the structure that the reducible `markAt` unfolds to, which does not match the
-key of the same term in a goal, and the lemma would never fire. -/
+In the simp lemmas below, the component `.inl u` or `.inr w` is written with its type
+`D.V ⊕ T.V`. Without it, its implicit type arguments would be the components
+`(D.markAt v z hz).V` and `T.V` of the two trees. In the key that `simp` stores for the lemma,
+`(D.markAt v z hz).V` stays a projection out of the structure that the reducible `markAt` unfolds
+to, which does not match the key of the same term in a goal, and the lemma would never fire. With
+`D.V ⊕ T.V` written out, the key matches, and it keeps `Sum.inl` or `Sum.inr`. -/
 
 /-- The cylinder of the attached domain to which a component of `D` is attached is the cylinder of
 `D` to which it is attached. -/
 @[simp]
 theorem attachedCylinder_attachTree_inl (u : D.V) :
-    (D.attachTree hz T).attachedCylinder (no_index (.inl u)) = .inl (D.attachedCylinder u) := by
+    (D.attachTree hz T).attachedCylinder (.inl u : D.V ⊕ T.V) = .inl (D.attachedCylinder u) := by
   refine attachedCylinder_eq_of_isBetween _ ?_ ?_ ?_
   · rw [fst_marking_point_attachTreeCurve, fst_marking_point_attachTreeCurve,
       TreeCurve.isBetween_serreGraph_clutch_inl_inl_inl_iff]
@@ -219,7 +220,7 @@ theorem attachedCylinder_attachTree_inl (u : D.V) :
 /-- **The components of `T` are attached to the cylinder to which `v` is attached.** -/
 @[simp]
 theorem attachedCylinder_attachTree_inr (w : T.V) :
-    (D.attachTree hz T).attachedCylinder (no_index (.inr w)) = .inl (D.attachedCylinder v) := by
+    (D.attachTree hz T).attachedCylinder (.inr w : D.V ⊕ T.V) = .inl (D.attachedCylinder v) := by
   have h (l : Fin 2) : (serreGraph (D.attachTreeCurve hz T).data).IsBetween
       (.inl (D.marking.point l).1) (.inl (D.attachedCylinder v)) (.inr w) :=
     (D.isBetween_attachTreeCurve_inl_inr hz T _ w).trans_left
@@ -244,7 +245,7 @@ theorem val_attachedIndex_attachTree_inl (u : D.V) :
 /-- **The components of `D` keep the index of the cylinder to which they are attached.** -/
 @[simp]
 theorem attachedIndex_attachTree_inl (u : D.V) :
-    (D.attachTree hz T).attachedIndex (no_index (.inl u)) =
+    (D.attachTree hz T).attachedIndex (.inl u : D.V ⊕ T.V) =
       Fin.cast (by rw [length_attachTree]) (D.attachedIndex u) :=
   Fin.ext <| by rw [val_attachedIndex_attachTree_inl, Fin.val_cast]
 
@@ -258,7 +259,7 @@ theorem val_attachedIndex_attachTree_inr (w : T.V) :
 /-- **The components of `T` are attached to the cylinder of `v`.** -/
 @[simp]
 theorem attachedIndex_attachTree_inr (w : T.V) :
-    (D.attachTree hz T).attachedIndex (no_index (.inr w)) =
+    (D.attachTree hz T).attachedIndex (.inr w : D.V ⊕ T.V) =
       Fin.cast (by rw [length_attachTree]) (D.attachedIndex v) :=
   Fin.ext <| by rw [val_attachedIndex_attachTree_inr, Fin.val_cast]
 
@@ -267,7 +268,7 @@ component of `D` in the attached domain is its point of attachment in `D`: the f
 clutching between two components of `D` is that of `D`. -/
 @[simp]
 theorem attachmentPoint_attachTree_inl (u : D.V) :
-    (D.attachTree hz T).attachmentPoint (no_index (.inl u)) = D.attachmentPoint u := by
+    (D.attachTree hz T).attachmentPoint (.inl u : D.V ⊕ T.V) = D.attachmentPoint u := by
   rw [attachmentPoint_def, attachmentPoint_def, attachedCylinder_attachTree_inl,
     TreeCurve.flagPointToward_withMarking, TreeCurve.flagPointToward_clutch_inl_inl,
     TreeCurve.flagPointToward_withMarking]
@@ -276,7 +277,7 @@ theorem attachmentPoint_attachTree_inl (u : D.V) :
 the components of `T` are attached at `z`. -/
 @[simp]
 theorem attachmentPoint_attachTree_inr_of_mem_range (hv : v ∈ range D.cylinders) (w : T.V) :
-    (D.attachTree hz T).attachmentPoint (no_index (.inr w)) = z := by
+    (D.attachTree hz T).attachmentPoint (.inr w : D.V ⊕ T.V) = z := by
   rw [attachmentPoint_def, attachedCylinder_attachTree_inr, D.attachedCylinder_eq_self_iff.2 hv,
     TreeCurve.flagPointToward_withMarking, TreeCurve.flagPointToward_clutch_inl_inr,
     TreeCurve.pointToward_markAt_none_self]
@@ -285,7 +286,7 @@ theorem attachmentPoint_attachTree_inr_of_mem_range (hv : v ∈ range D.cylinder
 not a cylinder, the components of `T` are attached at the point of attachment of `v`. -/
 @[simp]
 theorem attachmentPoint_attachTree_inr_of_notMem_range (hv : v ∉ range D.cylinders) (w : T.V) :
-    (D.attachTree hz T).attachmentPoint (no_index (.inr w)) = D.attachmentPoint v := by
+    (D.attachTree hz T).attachmentPoint (.inr w : D.V ⊕ T.V) = D.attachmentPoint v := by
   rw [attachmentPoint_def, attachmentPoint_def, attachedCylinder_attachTree_inr,
     TreeCurve.flagPointToward_withMarking, TreeCurve.flagPointToward_clutch_inl_inr,
     TreeCurve.pointToward_markAt_none_of_ne _ _ _ _ (mt D.attachedCylinder_eq_self_iff.1 hv)]
