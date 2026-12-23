@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Frozen
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.MFDeriv.Translation
 
@@ -51,8 +50,8 @@ Appendix C).
   `PreTrajectory.Iso.cylinderShift` in the coordinate `s`, so its real derivative sends the
   derivative `OnePoint.cylinderExpDeriv r` of the cylinder coordinates at `r` to that at the
   translated point. On a component, `Iso.markingIso e α` and its derivative are those of the
-  isomorphism of domains (`Iso.markingIso_mk`, and `Iso.mfderiv_markingIso_mk` in
-  `Regular/Hom/Frozen.lean`), which on a cylinder are the translation and its derivative
+  isomorphism of domains (`Iso.markingIso_mk`, `Iso.mfderiv_markingIso_mk`), which on a cylinder
+  are the translation and its derivative
   (`PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp`,
   `PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp`).
 * `Floer.ThickenedTrajectory.Iso.mfderiv_markCorrection_of_mem_range`: when the `k`-th extra mark
