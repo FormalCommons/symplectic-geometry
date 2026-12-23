@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import Mathlib.Topology.IsLocalHomeomorph
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
+import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
 # Slices cut out by a normal coordinate
@@ -38,6 +40,19 @@ chart at `x` reads `y ↦ (e y).2` (`SymplecticGeometry.IsNormalCoordinate.chart
 the manifold interior and boundary of `C` are the traces on `C` of those of `T`
 (`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), and the inclusion of the
 interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`.
+
+Normal coordinates pull back along local homeomorphisms. If `f : T' → T` is a local homeomorphism
+that respects the manifold interiors, as every local homeomorphism between spaces charted on
+finite-dimensional spaces of the same dimension does, then `ν ∘ f` is a normal coordinate of
+`f⁻¹(C)` (`SymplecticGeometry.IsNormalCoordinate.comp` and `comp_of_finrank_eq`): an open
+partial homeomorphism that agrees with `f`, followed by a normal slice chart of `(ν, C)`, is a
+normal slice chart of `(ν ∘ f, f⁻¹(C))` (`SymplecticGeometry.IsNormalSliceChart.trans`). The
+restriction `C.restrictPreimage f : f⁻¹(C) → C` is a local homeomorphism
+(`IsLocalHomeomorph.restrictPreimage`), and for the charts `chartedSpace` of the two slices it
+pulls the manifold interior of `C` back to that of `f⁻¹(C)`
+(`SymplecticGeometry.IsNormalCoordinate.preimage_restrictPreimage_interior`). The charts that
+`chartedSpace` chooses on `f⁻¹(C)` need not be those that `f` pulls back from `C`, so the
+restriction need not read as the identity in them.
 
 The product `F × H'`, with its product charts, with normal coordinate `Prod.fst` and slice
 `{0} × H'`, is an example (`SymplecticGeometry.isNormalCoordinate_fst`); for the half-space
@@ -241,6 +256,83 @@ theorem coe_interiorInclusion_apply
   (rfl)
 
 end IsNormalCoordinate
+
+/-! ### Pulling a normal coordinate back along a local homeomorphism -/
+
+section LocalHomeomorph
+
+variable {E₀ H₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace 𝕜 E₀] [TopologicalSpace H₀]
+  {I₀ : ModelWithCorners 𝕜 E₀ H₀} {T' : Type*} [TopologicalSpace T'] [ChartedSpace H₀ T']
+
+/-- **A normal slice chart pulled back along an open partial homeomorphism.** Let
+`g : T' → T` be an open partial homeomorphism such that, on its source, a point lies in the
+manifold interior of `T'` (model `I₀`) exactly when its image lies in that of `T` (model `I`).
+Then `g` followed by a normal slice chart `e` of `(ν, C)` is a normal slice chart of
+`(ν ∘ g, g⁻¹(C))`, for `I₀` and the same `I'`. -/
+theorem IsNormalSliceChart.trans {e : OpenPartialHomeomorph T (F × H')}
+    (he : IsNormalSliceChart I I' ν C e) (g : OpenPartialHomeomorph T' T)
+    (hint : ∀ y ∈ g.source, g y ∈ I.interior T ↔ y ∈ I₀.interior T') :
+    IsNormalSliceChart I₀ I' (ν ∘ g) (g ⁻¹' C) (g.trans e) where
+  fst_eq y hy := he.fst_eq (g y) hy.2
+  isSliceChart := TauCeti.isSliceChart_iff.2 fun _ hy ↦ he.isSliceChart.mem_iff hy.2
+  mem_interior_iff y hy := (hint y hy.1).symm.trans (he.mem_interior_iff (g y) hy.2)
+
+namespace IsNormalCoordinate
+
+/-- **A normal coordinate pulled back along a local homeomorphism.** Let `f : T' → T` be a local
+homeomorphism that sends a point to the manifold interior of `T` (model `I`) exactly when the
+point lies in that of `T'` (model `I₀`). If `ν` is a normal coordinate of `C ⊆ T`, then `ν ∘ f`
+is a normal coordinate of `f⁻¹(C)`, for `I₀` and the same `I'`: at each point, an open partial
+homeomorphism that agrees with `f` there, followed by a normal slice chart of `(ν, C)`, is a
+normal slice chart (`IsNormalSliceChart.trans`). For finite-dimensional models of the same
+dimension the hypothesis on interiors always holds (`IsNormalCoordinate.comp_of_finrank_eq`). -/
+theorem comp (h : IsNormalCoordinate I I' ν C) {f : T' → T} (hf : IsLocalHomeomorph f)
+    (hint : ∀ y, f y ∈ I.interior T ↔ y ∈ I₀.interior T') :
+    IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C) := by
+  intro x hx
+  obtain ⟨g, hxg, rfl⟩ := hf x
+  obtain ⟨e, hgx, he⟩ := h (g x) hx
+  exact ⟨g.trans e, ⟨hxg, hgx⟩, he.trans g fun y _ ↦ hint y⟩
+
+/-- **A normal coordinate pulled back along a local homeomorphism**, for finite-dimensional
+models of the same dimension. If `ν` is a normal coordinate of `C ⊆ T` and `f : T' → T` is a
+local homeomorphism, then `ν ∘ f` is a normal coordinate of `f⁻¹(C)`: by the topological
+invariance of the interior (`IsLocalHomeomorph.mem_modelWithCorners_interior_iff`), `f` respects
+the manifold interiors. -/
+theorem comp_of_finrank_eq [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E₀]
+    (h : IsNormalCoordinate I I' ν C) {f : T' → T} (hf : IsLocalHomeomorph f)
+    (hE : Module.finrank 𝕜 E₀ = Module.finrank 𝕜 E) :
+    IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C) :=
+  h.comp hf (hf.mem_modelWithCorners_interior_iff I₀ I hE)
+
+/-- **The restriction to the slices respects their interiors.** Let `f : T' → T` send a point to
+the manifold interior of `T` exactly when the point lies in that of `T'`, and let `ν` and `ν ∘ f`
+be normal coordinates of `C` and of `f⁻¹(C)`. For the charts `chartedSpace` of both slices, the
+restriction `f⁻¹(C) → C` of `f` sends a point to the manifold interior of `C` exactly when the
+point lies in that of `f⁻¹(C)`. -/
+theorem restrictPreimage_mem_interior_iff (h : IsNormalCoordinate I I' ν C) {f : T' → T}
+    (h' : IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C))
+    (hint : ∀ y, f y ∈ I.interior T ↔ y ∈ I₀.interior T') (x : f ⁻¹' C) :
+    letI := h.chartedSpace
+    letI := h'.chartedSpace
+    C.restrictPreimage f x ∈ I'.interior C ↔ x ∈ I'.interior (f ⁻¹' C) := by
+  rw [h.mem_interior_iff, h'.mem_interior_iff]
+  exact hint x
+
+/-- **The restriction to the slices pulls back the interior**: under the hypotheses of
+`IsNormalCoordinate.restrictPreimage_mem_interior_iff`, the preimage of the manifold interior of
+`C` under the restriction `f⁻¹(C) → C` of `f` is the manifold interior of `f⁻¹(C)`. -/
+theorem preimage_restrictPreimage_interior (h : IsNormalCoordinate I I' ν C) {f : T' → T}
+    (h' : IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C))
+    (hint : ∀ y, f y ∈ I.interior T ↔ y ∈ I₀.interior T') :
+    letI := h.chartedSpace
+    letI := h'.chartedSpace
+    C.restrictPreimage f ⁻¹' I'.interior C = I'.interior (f ⁻¹' C) :=
+  Set.ext (h.restrictPreimage_mem_interior_iff h' hint)
+
+end IsNormalCoordinate
+
+end LocalHomeomorph
 
 /-- **A product is sliced by its first coordinate.** In `F × H'`, with its product charts for the
 model `𝓘(𝕜, F).prod I'`, the first projection is a normal coordinate of the slice `{0} × H'`,

@@ -37,13 +37,19 @@ that such a `K` exists.
 * `TauCeti.SmoothTwoForm.TamesSmoothFamily.comp`: reparametrizing by a smooth map of parameter
   spaces, such as the inclusion of a point or of an interval, gives a smooth family of tame
   structures again.
-* `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_almostComplexInChartAt_freezeSmooth`:
-  over a normed space of parameters, the frozen structures of a smooth domain-dependent
-  structure are smooth in the chart form of Tau Ceti's Floer theory,
-  `TauCeti.Floer.almostComplexInChartAt`, on the product of the parameter space with the target
-  of each chart, with no tameness assumed. It combines Tau Ceti's
-  `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_inChart_freezeSmooth` with
+* `TauCeti.ContMDiffAlmostComplexStructureFamily.
+  contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm`:
+  over a parameter manifold with any model, possibly with boundary, the frozen structures of a
+  smooth domain-dependent structure, with the parameter read in an extended chart, are smooth
+  in the chart form of Tau Ceti's Floer theory, `TauCeti.Floer.almostComplexInChartAt`, on the
+  product of the two chart targets, with no tameness assumed. Its proof adapts that of Tau
+  Ceti's `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_inChart_freezeSmooth`, which
+  is stated over a normed space of parameters, to a parameter manifold with any model, and then
+  passes to the chart form by
   `TauCeti.Floer.almostComplexInChartAt_almostComplexStructureAt`.
+* `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_almostComplexInChartAt_freezeSmooth`:
+  its special case over a normed space of parameters, where the chart is the identity and the
+  set is the product of the parameter space with the target of each chart.
 * `TauCeti.SmoothTwoForm.TamesSmoothFamily.contDiffOn_almostComplexInChartAt`: the special
   case of a smooth family of tame structures.
 
@@ -79,6 +85,24 @@ theorem freezeSmooth_comp (K : ContMDiffAlmostComplexStructureFamily I M IP P �
   SmoothAlmostComplexStructure.toEndomorphism_injective <| by
     rw [freezeSmooth_toEndomorphism, freezeSmooth_toEndomorphism, freeze_comp]
 
+/-- Over a parameter manifold `P` with any model `IP`, possibly with boundary, the frozen
+structures of a smooth domain-dependent structure, with the parameter read in the extended chart
+of `P` at `p₀` and the point in the chart of `M` at `α`, are smooth on the product of the two
+extended chart targets. -/
+theorem contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm [FiniteDimensional ℝ E]
+    [IsManifold IP ∞ P] (K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤) (p₀ : P) (α : M) :
+    ContDiffOn ℝ ∞
+      (fun z : EP × E ↦ Floer.almostComplexInChartAt I α
+        (fun p ↦ (K.freezeSmooth p).almostComplexStructureAt) ((extChartAt IP p₀).symm z.1, z.2))
+      ((extChartAt IP p₀).target ×ˢ (extChartAt I α).target) := by
+  have h := K.contDiffOn_inChart (p₀, α)
+  rw [extChartAt_prod_target] at h
+  refine h.congr fun z _ ↦ ?_
+  rw [Floer.almostComplexInChartAt_almostComplexStructureAt, inChart_mk]
+  simp only [extChartAt_coe_symm, Function.comp_apply, SmoothAlmostComplexStructure.inChart_def,
+    ContMDiffAlmostComplexStructure.inChart_def, freezeSmooth_toEndomorphism,
+    freeze_toEndomorphism_apply]
+
 /-- Over a normed space `F` of parameters, the frozen structures of a smooth domain-dependent
 structure, read in the chart at any point `α` of `M`, are smooth on the product of `F` with the
 chart target: this is the joint smoothness that Tau Ceti's Floer theory on manifolds asks of its
@@ -88,9 +112,10 @@ theorem contDiffOn_almostComplexInChartAt_freezeSmooth [FiniteDimensional ℝ E]
     (K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, F) F ⊤) (α : M) :
     ContDiffOn ℝ ∞
       (Floer.almostComplexInChartAt I α fun p ↦ (K.freezeSmooth p).almostComplexStructureAt)
-      (Set.univ ×ˢ (extChartAt I α).target) :=
-  (K.contDiffOn_inChart_freezeSmooth α).congr fun p _ ↦
-    Floer.almostComplexInChartAt_almostComplexStructureAt _ α p
+      (Set.univ ×ˢ (extChartAt I α).target) := by
+  simpa only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_target,
+    PartialEquiv.refl_coe, id] using
+    K.contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm (0 : F) α
 
 end ContMDiffAlmostComplexStructureFamily
 

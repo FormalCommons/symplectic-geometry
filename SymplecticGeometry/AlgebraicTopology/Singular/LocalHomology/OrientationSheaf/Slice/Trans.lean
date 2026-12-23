@@ -54,7 +54,9 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
   (`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`).
 * The currying `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))`,
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
-  (`TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`).
+  (`TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`; with the twist
+  before it,
+  `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply`).
 * The pullbacks composed, `i^* ≅ ψ^* (i₁ ∘ i₂)^* ≅ ψ^* i₂^* i₁^*`, by Tau Ceti's
   `TopCat.Sheaf.pullbackCompIsoOfEq`
   (`TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app` and its
@@ -678,21 +680,14 @@ theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIs
             (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toLinearMap)).flip := by
   let := h.chartedSpace
   let := h.isNormalCoordinate_fstSlice.chartedSpace
-  have key {P Q R S U : (TopCat.of C).Sheaf (ModuleCat.{w} k)} (a : P ⟶ Q) (b : Q ⟶ R)
-      (c : R ⟶ S) (d : S ⟶ U) (s) :
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map (a ≫ b ≫ c ≫ d).hom s =
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map d.hom
-          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map c.hom
-            ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map b.hom
-              ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map a.hom s))) := by
-    simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
-      ConcreteCategory.comp_apply]
   refine LinearMap.ext fun l₂ ↦ ?_
   rw [twoStepSliceFstIso_hom]
-  -- `erw` here and below: the sheaves of the steps agree with those of `key`, of the stalk lemma
-  -- for `ihom` of `pullbackSheafComposeIso` and of the lemma of the first slice only up to
-  -- unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`
-  erw [key]
+  -- `erw` here and below: the sheaves of the steps agree with those of
+  -- `TopCat.Sheaf.stalkFunctor_map_comp_hom_apply`, of the stalk lemma for `ihom` of
+  -- `pullbackSheafComposeIso` and of the lemma of the first slice only up to unfolding
+  -- `Functor.comp_obj` and `sheafCompose_obj_obj`
+  erw [TopCat.Sheaf.stalkFunctor_map_comp_hom_apply, TopCat.Sheaf.stalkFunctor_map_comp_hom_apply,
+    TopCat.Sheaf.stalkFunctor_map_comp_hom_apply]
   erw [ModuleCat.hom_comp, LinearMap.comp_apply]
   erw [TopCat.Sheaf.stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply]
   -- the first slice, through the pullbacks
@@ -702,21 +697,12 @@ theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIs
     (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) y).inv ≫
     eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
       (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal y).symm))) ?_
-  -- the currying, then the twist by `baseChangeOrientationModuleCrossEquiv`
-  have hB := fun z ↦ ConcreteCategory.congr_hom
-    (TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)) (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))
+  -- the twist by `baseChangeOrientationModuleCrossEquiv`, then the currying
+  exact
+    TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply
+      (X := TopCat.of C) y (baseChangeOrientationModuleCrossEquiv k F₁ F₂)
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-        (orientationSheaf k T I)) (x := y)) z
-  simp only [ConcreteCategory.comp_apply] at hB
-  refine (congrArg (fun φ ↦ ModuleCat.Hom.hom (ModuleCat.Hom.hom φ l₂) l₁) (hB _)).trans ?_
-  simp only [MonoidalClosed.ihomCurryIso_hom, ModuleCat.ihomCurry_hom_apply_hom_apply]
-  rw [sheafComposeMapIso_hom]
-  exact TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply
-    (X := TopCat.of C) y _
-    (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.hom
-    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-      (orientationSheaf k T I)) s (l₁ ⊗ₜ l₂)
+        (orientationSheaf k T I)) s l₁ l₂
 
 
 /-- A step of `stalkFunctor_map_twoStepSliceOrientationSheafIso_hom`: the point `ψ y` of the
