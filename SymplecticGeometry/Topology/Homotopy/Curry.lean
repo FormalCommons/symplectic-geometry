@@ -21,7 +21,9 @@ a generalized loop of dimension one in `C(Y, X)` through Mathlib's `genLoopEquiv
 gives an element of the fundamental group of `C(Y, X)` at `f`. For any `Y`, such a homotopy
 closes up to a single map out of `AddCircle p × Y`
 (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), as Tau Ceti's
-`GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops.
+`GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops. Its proof adapts the descent
+along `AddCircle.ofUnitInterval` in the proof of Tau Ceti's
+`ContinuousMap.nullhomotopic_iff_homotopic_refl`.
 
 ## Main declarations
 
@@ -108,9 +110,7 @@ theorem exists_apply_ofUnitInterval_eq {p : ℝ} [Fact (0 < p)]
   -- `ofUnitInterval p × id` is proper and onto, so a quotient map, and `w` is constant on its
   -- fibres because `w (0, t) = w (1, t)`.
   have hq : IsProperMap (AddCircle.ofUnitInterval p) :=
-    isProperMap_iff_isClosedMap_and_compact_fibers.2
-      ⟨(AddCircle.ofUnitInterval p).continuous, (AddCircle.ofUnitInterval p).continuous.isClosedMap,
-        fun _ ↦ (isClosed_singleton.preimage (AddCircle.ofUnitInterval p).continuous).isCompact⟩
+    (AddCircle.ofUnitInterval p).continuous.isProperMap
   have hQ : Topology.IsQuotientMap ((AddCircle.ofUnitInterval p).prodMap (ContinuousMap.id Y)) :=
     (hq.prodMap (isProperMap_id (X := Y))).isClosedMap.isQuotientMap
       (by fun_prop) ((AddCircle.surjective_ofUnitInterval (p := p)).prodMap Function.surjective_id)
