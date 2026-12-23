@@ -176,11 +176,12 @@ of the differentials of `x₀.u` at `z₀` and of `p.ι` at `y₀` spanning the 
 Then for every neighbourhood `U` of `c₀` there are an open neighbourhood `O ⊆ U` of `c₀`, an open
 set `W` of the total space of the chart of `α` containing `x₀.chartPoint α z₀`, and a map `ζ`
 from the thickened space to the smooth locus of that chart, continuous on `O`, whose value at
-`c₀` lies over `x₀.chartPoint α z₀`, such that the following holds for every `c ∈ O`, every
-thickened map `x` of class `c` and every point `z` of its normalization with
-`x.chartPoint α z ∈ W`: `x.u z` lies in the image of `p.ι` exactly when `x.chartPoint α z` is the
-image of `ζ c`; and then `x.φ α z` is not a flag point, and the ranges of the differentials of
-`x.u` at `z` and of `p.ι` at each `y` with `p.ι y = x.u z` span the tangent space of `M`.
+`c₀` is sent to `x₀.chartPoint α z₀` by the inclusion of the smooth locus, such that the
+following holds for every `c ∈ O`, every thickened map `x` of class `c` and every point `z` of
+its normalization with `x.chartPoint α z ∈ W`: `x.u z` lies in the image of `p.ι` exactly when
+`x.chartPoint α z` is the image of `ζ c`; and then `x.φ α z` is not a flag point, and the ranges
+of the differentials of `x.u` at `z` and of `p.ι` at each `y` with `p.ι y = x.u z` span the
+tangent space of `M`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_transverse_continuation_chartPoint
