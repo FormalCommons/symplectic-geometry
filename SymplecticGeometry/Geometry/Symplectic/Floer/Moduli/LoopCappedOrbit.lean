@@ -384,7 +384,10 @@ variable {R' : ReferenceLoops I ω}
 cylinders from the reference loop `R'.point c` to `R.point c`, the bijection between the
 solutions of `c` capped from `R.point c` and those capped from `R'.point c` that keeps the
 solution and puts `δ` in front of the capping: `(x, x̄) ↦ (x, δ.trans x̄)`. Its inverse puts
-`δ.symm` in front. -/
+`δ.symm` in front.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the bijection
+given by another choice of reference loops and frames. -/
 def changeReference (δ : CylinderClass (R'.point c) (R.point c)) :
     LoopCappedOrbit R H c ≃ LoopCappedOrbit R' H c where
   toFun p := ⟨p.fst, δ.trans p.snd⟩
@@ -431,7 +434,10 @@ theorem changeReference_refl :
 
 /-- **The change of reference loops commutes with the torus classes**: for a torus class `h` of
 `c`, acting on the solutions capped from `R.point c` and on those capped from `R'.point c`,
-`changeReference δ (h +ᵥ p) = h +ᵥ changeReference δ p`. -/
+`changeReference δ (h +ᵥ p) = h +ᵥ changeReference δ p`.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change
+of reference loops commutes with the torus classes. -/
 theorem changeReference_vadd (δ : CylinderClass (R'.point c) (R.point c)) (h : torusClasses c)
     (p : LoopCappedOrbit R H c) : changeReference δ (h +ᵥ p) = h +ᵥ changeReference δ p := by
   obtain ⟨x, β⟩ := p
@@ -542,7 +548,10 @@ theorem action_vadd [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (h : 
 /-- **The change of reference loops shifts the action by a constant.** For a closed `ω` and a
 class `δ` of cylinders from `R'.point c` to `R.point c`, changing the reference loops from `R` to
 `R'` along `δ` lowers the action of every capped solution by the area
-`SymplecticGeometry.CylinderClass.area` of `ω` on `δ`, which does not depend on the solution. -/
+`SymplecticGeometry.CylinderClass.area` of `ω` on `δ`, which does not depend on the solution.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change
+of reference loops adds a constant to the action. -/
 theorem action_changeReference [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2)
     {R' : ReferenceLoops I ω} (δ : CylinderClass (R'.point c) (R.point c))
     (p : LoopCappedOrbit R H c) :
@@ -780,7 +789,10 @@ theorem grading_changeReference {R' : ReferenceLoops I ω}
 /-- **The change of reference loops shifts the grading by an even constant**: for a class `δ` of
 cylinders from `R'.point c` to `R.point c` there is an integer `k` such that changing the
 reference loops from `R` to `R'` along `δ` adds `2 * k` to the grading of every capped solution
-(`SymplecticGeometry.Floer.LoopCappedOrbit.grading_changeReference` gives `k`). -/
+(`SymplecticGeometry.Floer.LoopCappedOrbit.grading_changeReference` gives `k`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change
+of reference loops adds an even constant to the grading. -/
 theorem exists_grading_changeReference {R' : ReferenceLoops I ω}
     (δ : CylinderClass (R'.point c) (R.point c)) :
     ∃ k : ℤ, ∀ p : LoopCappedOrbit R H c,
