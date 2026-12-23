@@ -596,7 +596,7 @@ theorem isOpen_of_subset_range_footprintMap
   set B' : Finset (Datum I M g n) := insert α B
   have hαB' : {α} ⊆ B' := Finset.singleton_subset_iff.mpr (Finset.mem_insert_self α B)
   have hBB' : B ⊆ B' := Finset.subset_insert α B
-  -- The footprint map of `B ⊆ B'`, on the zero set of the data of `B'`, to that of `B`.
+  -- Pull the preimage of `V` back along the footprint map of `B ⊆ B'` between zero sets.
   obtain ⟨Ω, hΩ, hΩV⟩ :=
     isOpen_induced_iff.mp (hV.preimage (continuous_footprintMapZeroSet h hBB'))
   have hB'α : ∀ γ : B', γ.val ∉ ({α} : Finset _) → γ.val.chart ∈ 𝒰 γ.val.r := fun γ hγ ↦
