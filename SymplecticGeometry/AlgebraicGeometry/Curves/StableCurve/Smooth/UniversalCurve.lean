@@ -1095,9 +1095,9 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
 of the smooth locus and `q` a quadruple of `Option L` that contains the new mark `none` and at
 which `y₀` is finite. Then the value at `q`, read in `ℂ`, is smooth at `y₀`.
 
-Take the normalized coordinates at `y₀` with respect to the triple `curveSmoothLocusTriple y₀`, and
-move `none` to the last place by a permutation of the Klein four-group. At most one label shares
-the coordinate of `none`. So either three marks of `q` have pairwise distinct coordinates
+Take the normalized coordinates at `y₀` with respect to the triple `curveSmoothLocusTriple y₀`.
+At most one label shares the coordinate of `none`, so by `Fin.exists_ne_or_eq_or_two_pairs`
+either three marks of `q` have pairwise distinct coordinates
 (`contMDiffAt_affineChart_apply_curveSmoothLocus`), or the three labels share one coordinate
 (`contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq`), or the marks form two
 pairs of equal coordinates (`contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs`). -/
@@ -1109,77 +1109,28 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem (y₀ : curve
       (fun y : curveSmoothLocus L ↦
         OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q))
       y₀ := by
-  -- The combinatorics of four coordinates, of which the last is shared by at most one other.
-  have key (n : Fin 4 → OnePoint ℂ)
-      (hu : ∀ i j, i ≠ 3 → j ≠ 3 → i ≠ j → n i = n 3 → n j ≠ n 3) :
-      (∃ k, ∀ i j, i ≠ k → j ≠ k → i ≠ j → n i ≠ n j) ∨ (∀ i j, i ≠ 3 → j ≠ 3 → n i = n j) ∨
-        ∃ a b, a ≠ b ∧ ∀ i j, n i = n j ↔
-          (i ∈ ({a, b} : Finset (Fin 4)) ↔ j ∈ ({a, b} : Finset (Fin 4))) := by
-    by_cases h01 : n 0 = n 1 <;> by_cases h02 : n 0 = n 2 <;> by_cases h12 : n 1 = n 2
-    · exact .inr <| .inl fun i j hi hj ↦ by clear hu; fin_cases i <;> fin_cases j <;> grind
-    · exact absurd (h01.symm.trans h02) h12
-    · exact absurd (h01.trans h12) h02
-    · by_cases h23 : n 2 = n 3
-      · exact .inr <| .inr ⟨0, 1, by decide, fun i j ↦ by
-          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
-      by_cases h03 : n 0 = n 3
-      · exact (hu 0 1 (by decide) (by decide) (by decide) h03 (h01 ▸ h03)).elim
-      exact .inl ⟨1, fun i j hi hj hij ↦ by
-        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
-    · exact absurd (h02.trans h12.symm) h01
-    · by_cases h13 : n 1 = n 3
-      · exact .inr <| .inr ⟨0, 2, by decide, fun i j ↦ by
-          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
-      by_cases h03 : n 0 = n 3
-      · exact (hu 0 2 (by decide) (by decide) (by decide) h03 (h02 ▸ h03)).elim
-      exact .inl ⟨2, fun i j hi hj hij ↦ by
-        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
-    · by_cases h03 : n 0 = n 3
-      · exact .inr <| .inr ⟨1, 2, by decide, fun i j ↦ by
-          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
-      by_cases h13 : n 1 = n 3
-      · exact (hu 1 2 (by decide) (by decide) (by decide) h13 (h12 ▸ h13)).elim
-      exact .inl ⟨1, fun i j hi hj hij ↦ by
-        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
-    · exact .inl ⟨3, fun i j hi hj hij ↦ by
-        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
   set t := curveSmoothLocusTriple y₀
   have ht := mem_fibreCoordChart_curveSmoothLocusTriple_source y₀
-  -- A reordering `q'` of `q` with the same values that puts `none` last.
   obtain ⟨k, hk⟩ := hnone
-  obtain ⟨σ, hσk, hσ⟩ := exists_perm_apply_three_eq_and_apply_trans_eq (L := Option L) k
-  have hq' : ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (σ.toEmbedding.trans q) ≠ OnePoint.infty := by
-    rwa [hσ (y₀ : Moduli (Option L)).property]
-  set q' := σ.toEmbedding.trans q
-  have hfun : (fun y : curveSmoothLocus L ↦
-      OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q)) =
-      fun y : curveSmoothLocus L ↦ OnePoint.affineChart
-        (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q') := by
-    ext1 y
-    rw [hσ (y : Moduli (Option L)).property]
-  rw [hfun]
-  have h3 : q' 3 = none := by simp [q', hσk, hk]
-  have hne {i : Fin 4} (hi : i ≠ 3) : q' i ≠ none := h3 ▸ q'.injective.ne hi
   set N : Option L → OnePoint ℂ := normalizedCoords
     ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans .some)
-  -- Two distinct labels of `q'` do not both share the coordinate of `none`.
-  have huniq {i j : Fin 4} (hi : i ≠ 3) (hj : j ≠ 3) (hij : i ≠ j) (hi' : N (q' i) = N (q' 3))
-      (hj' : N (q' j) = N (q' 3)) : False := by
-    obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (hne hi)
-    obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 (hne hj)
-    rw [ha, h3] at hi'
-    rw [hb, h3] at hj'
+  -- Two distinct labels of `q` do not both share the coordinate of `none`.
+  have huniq (i j : Fin 4) (hi : i ≠ k) (hj : j ≠ k) (hij : i ≠ j) (hi' : N (q i) = N (q k)) :
+      N (q j) ≠ N (q k) := by
+    intro hj'
+    obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (hk ▸ q.injective.ne hi)
+    obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 (hk ▸ q.injective.ne hj)
+    rw [ha, hk] at hi'
+    rw [hb, hk] at hj'
     have hab : a = b :=
       ((mem_uniqueCoordLocus_iff t).1 ((mem_fibreCoordChart_source_iff hL.out t).1 ht).1) hi' hj'
-    exact hij (q'.injective (by rw [ha, hb, hab]))
-  rcases key (fun i ↦ N (q' i)) fun i j hi hj hij hi' hj' ↦ huniq hi hj hij hi' hj' with
-    ⟨k, hk⟩ | heq | ⟨a, b, hab, hN⟩
-  · exact contMDiffAt_affineChart_apply_curveSmoothLocus ht hq' k hk
-  · refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq ht hq' ⟨3, h3⟩
-      fun i j hi hj ↦ heq i j (fun e ↦ hi (e ▸ h3)) fun e ↦ hj (e ▸ h3)
-  · exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs ht hq' {a, b}
-      (Finset.card_pair hab) hN
+    exact hij (q.injective (by rw [ha, hb, hab]))
+  rcases Fin.exists_ne_or_eq_or_two_pairs (fun i ↦ N (q i)) k huniq with
+    ⟨l, hl⟩ | heq | ⟨s, hs, hN⟩
+  · exact contMDiffAt_affineChart_apply_curveSmoothLocus ht hq l hl
+  · refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq ht hq ⟨k, hk⟩
+      fun i j hi hj ↦ heq i j (fun e ↦ hi (e ▸ hk)) fun e ↦ hj (e ▸ hk)
+  · exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs ht hq s hs hN
 
 /-! ### The complex structure of the fibres -/
 
