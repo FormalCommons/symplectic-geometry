@@ -85,7 +85,6 @@ retriangulations have a common refinement.
 * `OrderedTriangulation.map`: transport of an ordered triangulation along a homeomorphism.
 * `OrderedTriangulation.stdSimplex ι`: Mathlib's standard simplex on a nonempty finite linearly
   ordered type `ι`, triangulated by the full complex on `ι`.
-* `OrderedTriangulation.simplex n`: the standard `n`-simplex, `stdSimplex (Fin (n + 1))`.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
   `trans`.
@@ -142,7 +141,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `OrderedTriangulation.isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and `IsPLMap.symm`;
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
-The standard simplices `stdSimplex` and `simplex`, `isTriangulable` and `PLHomeomorph` with its
+The standard simplex `stdSimplex`, `isTriangulable` and `PLHomeomorph` with its
 API are not taken from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`,
 `isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`, the circle and `isPLMap_of_locally`.
 
@@ -286,42 +285,6 @@ theorem weights_stdSimplex_e_apply (y : Realization (stdSimplex ι).K) :
   rw [← coe_stdSimplex_e_symm_apply, Homeomorph.symm_apply_apply]
 
 end StdSimplex
-
-/-- Mathlib's standard `n`-simplex of nonnegative weights on `Fin (n + 1)` summing to one,
-triangulated by the full complex on `Fin (n + 1)` with its natural order: the triangulation
-`stdSimplex (Fin (n + 1))`. The body is exposed, and `implicit_reducible` so that the vertex type
-unfolds to `Fin (n + 1)` when implicit arguments are unified: then instances on `Fin (n + 1)`,
-such as the membership in `PreAbstractSimplicialComplex.simplex`, apply to sets of vertices of
-`simplex n`. -/
-@[expose, implicit_reducible]
-def simplex (n : ℕ) : OrderedTriangulation (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
-  stdSimplex (Fin (n + 1))
-
-/-- `OrderedTriangulation.simplex n` is `OrderedTriangulation.stdSimplex (Fin (n + 1))`. -/
-theorem simplex_eq_stdSimplex (n : ℕ) : simplex n = stdSimplex (Fin (n + 1)) :=
-  (rfl)
-
-/-- `OrderedTriangulation.simplex` is the realization of the full complex on `Fin (n + 1)`,
-transported to the standard simplex. -/
-theorem simplex_eq_map (n : ℕ) :
-    simplex n = (ofRealization (⊤ : AbstractSimplicialComplex (Fin (n + 1)))).map
-      realizationTopHomeomorphStdSimplex :=
-  (rfl)
-
-/-- The vertex type of `OrderedTriangulation.simplex n` is `Fin (n + 1)`. As a `dsimp` lemma, it
-lets `simp` match statements over the vertex type of `simplex n` with statements over
-`Fin (n + 1)`. -/
-@[simp]
-theorem simplex_ι (n : ℕ) : (simplex n).ι = Fin (n + 1) :=
-  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
-  rfl
-
-/-- The barycentric coordinates of a point of the standard simplex, for the triangulation
-`simplex n`, are its weights. -/
-@[simp]
-theorem coe_simplex_e_symm_apply (n : ℕ) (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
-    (((simplex n).e.symm x).val : Fin (n + 1) →₀ ℝ) = x.weights :=
-  coe_stdSimplex_e_symm_apply x
 
 variable {M : Type u} {N : Type v} {P : Type w} [TopologicalSpace M] [TopologicalSpace N]
   [TopologicalSpace P]

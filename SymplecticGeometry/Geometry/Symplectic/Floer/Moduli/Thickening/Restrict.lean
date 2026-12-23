@@ -103,13 +103,15 @@ point of the base and the identification with the fibre of `x`. -/
   φ α := x.φ ⟨α, hAB α.property⟩
   perm_φ_eq_one α := x.perm_φ_eq_one ⟨α, hAB α.property⟩
   floerOperator_add_cylinder i z := by
-    refine Eq.trans ?_ (x.floerOperator_add_cylinder i z)
+    refine Eq.trans (TrajectoryDomain.cylinderOperatorOfTerms_congr_sum _ σ _ _ i z ?_)
+      (x.floerOperator_add_cylinder i z)
     rw [← Finset.sum_coe_sort_of_subset hAB fun α hαA ↦ ?_]
     simp only [hx α hαA, ThickeningDatum.cylinderPerturbation_zero]
   cauchyRiemannSection_add_sphere v hv z := by
-    refine Eq.trans ?_ (x.cauchyRiemannSection_add_sphere v hv z)
+    refine Eq.trans (TrajectoryDomain.sphereOperatorOfTerms_congr_sum _ σ _ _ hv z ?_)
+      (x.cauchyRiemannSection_add_sphere v hv z)
     rw [← Finset.sum_coe_sort_of_subset hAB fun α hαA ↦ ?_]
-    simp only [hx α hαA, ThickeningDatum.spherePerturbation_zero, map_zero]
+    simp only [hx α hαA, ThickeningDatum.spherePerturbation_zero]
 
 section Fields
 

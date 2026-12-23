@@ -42,10 +42,9 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
   the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹` at the present position of the marks
   over `γ α • x.b α` carries the motion of the marks of `γ • x`, indexed by the auxiliary marks
   through the permutation of `(γ • x).φ α`, to the motion of the marks of `x`, indexed through the
-  permutation of `x.φ α`. It moves each entry by the derivative of `ε⁻¹`
-  (`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`), which undoes the derivative of
-  `ε` of the previous result, and permutes the entries by the permutation of `ε`, which undoes
-  the permutation of `ε` in that of `(γ • x).φ α`.
+  permutation of `x.φ α`. By the previous result, the motion of the marks of `γ • x` is that of
+  `x`, moved by the derivative of `ε` and permuted by the permutation of `ε`, which
+  `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_groupoid_inv` undoes.
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markTerm`: the mark term of `γ • x` for the
   vector `α.val.ρ (γ α) e` is that of `x` for `e`. The perturbation of `α.val.ρ (γ α) e` is
   `γ α` acting on that of `e`, so by
@@ -139,24 +138,24 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
         ((γ • x).markDirection α ys ∘ ((γ • x).φ α).perm.symm) =
       x.markDirection α ys ∘ (x.φ α).perm.symm := by
   set ε := α.val.chart.fibreIso (γ α) (x.b α)
-  funext j
-  obtain ⟨k, rfl⟩ := (x.φ α).perm.surjective j
-  have hperm : (Groupoid.inv ε).perm.symm ((x.φ α).perm k) = ε.perm ((x.φ α).perm k) := by
-    rw [AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.perm_symm, Equiv.symm_symm]
-  have hk : ((γ • x).φ α).perm.symm (ε.perm ((x.φ α).perm k)) = k := by
-    rw [smul_φ, AuxiliaryIso.perm_trans, Equiv.symm_apply_eq, Equiv.trans_apply]
-  have hpt : (α.val.chart.fibre (γ α • x.b α)).marking.point (.inr (ε.perm ((x.φ α).perm k))) =
-      ε.toIso (x.φ α ((x.marking α).point (.inr k))) := by
-    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inr, AuxiliaryIso.apply_inr]
-  rw [AuxiliaryIso.mfderiv_mapPosition_apply, hperm]
-  simp only [Function.comp_apply, hk, Equiv.symm_apply_apply]
-  rw [smul_markDirection_apply, hpt]
-  have h := DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε
-    (x.φ α ((x.marking α).point (.inr k)))) (x.markDirection α ys k)
-  rw [Iso.realMFDeriv_def (e := (Groupoid.inv ε).toIso),
-    AuxiliaryIso.coe_toIso (Groupoid.inv ε)] at h
-  -- `h` is the goal with the composite of the two derivatives applied to the vector.
-  exact h
+  have h := AuxiliaryIso.mfderiv_mapPosition_groupoid_inv ε
+    ((α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr)
+    (x.markDirection α ys ∘ (x.φ α).perm.symm)
+  rw [AuxiliaryIso.mapPosition_point_comp_inr] at h
+  refine Eq.trans (congrArg _ (funext fun j ↦ ?_)) h
+  obtain ⟨k, rfl⟩ := ((x.φ α).perm.trans ε.perm).surjective j
+  have hk : ((γ • x).φ α).perm.symm (((x.φ α).perm.trans ε.perm) k) = k := by
+    rw [smul_φ, AuxiliaryIso.perm_trans, Equiv.symm_apply_apply]
+  rw [Function.comp_apply, hk, smul_markDirection_apply, AuxiliaryIso.apply_inr]
+  simp only [Function.comp_apply, Equiv.trans_apply, Equiv.symm_apply_apply]
+  -- `Equiv.symm_apply_apply` cannot rewrite the label of the point of the derivative of `ε`,
+  -- through which the vector is typed, so the label is generalized.
+  have key : ∀ i, i = (x.φ α).perm k → ∀ V : ℂ,
+      ε.toIso.realMFDeriv ((α.val.chart.fibre (x.b α)).marking.point (.inr ((x.φ α).perm k))) V =
+        ε.toIso.realMFDeriv ((α.val.chart.fibre (x.b α)).marking.point (.inr i)) V := by
+    rintro _ rfl _
+    rfl
+  exact key _ (Equiv.symm_apply_apply _ _) _
 
 /-- **The mark terms under the action of the groups of the data.** For a family `γ` of elements
 of the groups of the data and a family `w` of unfoldings at the points `x.b α`, the mark term of

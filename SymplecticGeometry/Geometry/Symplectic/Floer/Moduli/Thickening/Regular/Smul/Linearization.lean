@@ -196,25 +196,6 @@ end Variation
 
 variable (x) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
 
-/-- The thickened operator on a cylinder for given terms depends on `x` only through its
-pre-trajectory, which `γ • x` shares. -/
-theorem smul_cylinderOperatorOfTerms (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ) (S : A → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i z))) :
-    (γ • x).cylinderOperatorOfTerms u ℓ i z S = x.cylinderOperatorOfTerms u ℓ i z S :=
-  ((γ • x).cylinderOperatorOfTerms_def u ℓ i z S).trans
-    (x.cylinderOperatorOfTerms_def u ℓ i z S).symm
-
-/-- The thickened operator on a sphere for given terms depends on `x` only through its
-pre-trajectory, which `γ • x` shares. -/
-theorem smul_sphereOperatorOfTerms (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
-    (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ)
-    (S : A → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) :
-    (γ • x).sphereOperatorOfTerms u ℓ ha z S = x.sphereOperatorOfTerms u ℓ ha z S :=
-  ((γ • x).sphereOperatorOfTerms_def u ℓ ha z S).trans
-    (x.sphereOperatorOfTerms_def u ℓ ha z S).symm
-
 /-- **The thickened operator on a cylinder under the action.** For a family `w` of unfoldings at
 the points `x.b α`, the operator of `γ • x` for the unfoldings
 `(w α).smul (α.val.2.permEquiv.symm (γ α))` at the vectors `α.val.2.ρ (γ α) (e α)` is that of `x`
@@ -226,9 +207,9 @@ theorem smul_cylinderOperator (u : x.domain.punctured → M) (e : ∀ α : A, α
         (fun α ↦ α.val.2.ρ (γ α) (e α)) ℓ i z =
       x.cylinderOperator w u e ℓ i z := by
   refine ((γ • x).cylinderOperator_def _ u _ ℓ i z).trans ?_
-  refine (smul_cylinderOperatorOfTerms γ x u ℓ i z _).trans ?_
   rw [x.cylinderOperator_def w u e ℓ i z]
-  exact congrArg (x.cylinderOperatorOfTerms u ℓ i z)
+  -- `γ • x` has the domain of `x` by definition, so the two operators of terms are the same
+  exact congrArg (x.domain.cylinderOperatorOfTerms σ u ℓ i z)
     (funext fun α ↦ smul_regCylinderTerm γ x α w (e α) u _ i z)
 
 /-- **The thickened operator on a sphere under the action.** For a family `w` of unfoldings at
@@ -242,9 +223,9 @@ theorem smul_sphereOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.v
         (fun α ↦ α.val.2.ρ (γ α) (e α)) ℓ ha z =
       x.sphereOperator w u e ℓ ha z := by
   refine ((γ • x).sphereOperator_def _ u _ ℓ ha z).trans ?_
-  refine (smul_sphereOperatorOfTerms γ x u ℓ ha z _).trans ?_
   rw [x.sphereOperator_def w u e ℓ ha z]
-  exact congrArg (x.sphereOperatorOfTerms u ℓ ha z)
+  -- `γ • x` has the domain of `x` by definition, so the two operators of terms are the same
+  exact congrArg (x.domain.sphereOperatorOfTerms σ u ℓ ha z)
     (funext fun α ↦ smul_regSphereTerm γ x α w (e α) u _ ha z)
 
 /-- **The linearization on a cylinder under the action.** For a family `w` of unfoldings at the
