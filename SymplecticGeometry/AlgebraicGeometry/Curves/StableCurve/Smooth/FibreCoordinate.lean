@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Mod
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
 /-!
 # Smoothness of the change of fibre coordinate of the universal curve
@@ -96,7 +97,7 @@ theorem contMDiffOn_affineChart_crossRatio_normalizedCoords (t : Fin 3 ↪ L) (t
       (fun p : Moduli L × ℂ ↦ normalizedCoords p.1 t (t' k)) p :=
     ((contMDiff_normalizedCoords t (t' k)).comp contMDiff_fst).contMDiffAt
   exact (OnePoint.contMDiffAt_affineChart_crossRatio hp (hz 0) (hz 1) (hz 2)
-    contMDiffAt_snd).contMDiffWithinAt
+    (OnePoint.contMDiff_coe_real.contMDiffAt.comp p contMDiffAt_snd)).contMDiffWithinAt
 
 end Moduli
 
