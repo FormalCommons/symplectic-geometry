@@ -107,10 +107,11 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `TauCeti.freeLoopTorusClassHom` at `γ` read on `Circle`, so that no loop of `c` is chosen. It is
   the range at each single loop of `c` (`SymplecticGeometry.torusClasses_eq_range`), and for the
   class of `x` it is the set of classes of cylinders from `x` to itself against the constant
-  cylinder (`SymplecticGeometry.mem_torusClasses_mk_iff`). Tau Ceti has no lemma that moves the
-  range along a path of free loops; here a self-cylinder `w` at `y`, conjugated by some `v` joining
-  `x` to `y`, gives the self-cylinder `v.trans (w.trans v.symm)` at `x` of the same class
-  (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`).
+  cylinder (`SymplecticGeometry.mem_torusClasses_mk_iff`, from the same statement for the range at
+  one loop, `ContinuousMap.Homotopy.mem_range_freeLoopTorusClassHom_iff`). Tau Ceti has no lemma
+  that moves the range along a path of free loops; here a self-cylinder `w` at `y`, conjugated by
+  some `v` joining `x` to `y`, gives the self-cylinder `v.trans (w.trans v.symm)` at `x` of the
+  same class (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`).
 
 The proof that homotopic cylinders have one class sweeps the standard square along the
 homotopy into the singular `3`-cube
@@ -808,6 +809,26 @@ theorem cylinderHomologyClass_symm_refl (w : Homotopy x x) :
       _ = (refl x).cylinderHomologyClass w := cylinderHomologyClass_symm_symm _ _
       _ = -w.cylinderHomologyClass (refl x) := cylinderHomologyClass_swap _ _
 
+/-- **The torus classes at a loop are the classes of its self-cylinders.** A class of `H₂(X; ℤ)`
+is the torus class `TauCeti.freeLoopTorusClassHom` of a loop of free loops at `x`, read on
+`Circle` through `AddCircle.homeomorphCircle`, exactly when it is the class of a cylinder from `x`
+to itself against the constant cylinder at `x`. -/
+theorem mem_range_freeLoopTorusClassHom_iff {h} :
+    h ∈ (freeLoopTorusClassHom X
+        ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x)).range ↔
+      ∃ w : Homotopy x x, w.cylinderHomologyClass (refl x) = h := by
+  refine ⟨?_, fun ⟨w, hw⟩ ↦ ?_⟩
+  · rintro ⟨g, rfl⟩
+    obtain ⟨w, hw⟩ := homeomorphEquiv_toHomotopyGroup_surjective (x := x) (Additive.toMul g)
+    refine ⟨w.symm, ?_⟩
+    rw [cylinderHomologyClass_symm_refl, ← freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup]
+    exact congrArg _ (congrArg Additive.ofMul hw)
+  · refine ⟨Additive.ofMul (HomotopyGroup.homeomorphEquiv
+      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)) x
+        w.symm.toHomotopyGroup), ?_⟩
+    rw [freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup, cylinderHomologyClass_symm_refl,
+      neg_neg, hw]
+
 end ContinuousMap.Homotopy
 
 /-! ### The quotient -/
@@ -1015,16 +1036,10 @@ private theorem range_freeLoopTorusClassHom_le (hxy : ZerothHomotopy.mk x = Zero
         ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x)).range := by
   obtain ⟨c⟩ := CylinderClass.nonempty_iff.2 hxy
   obtain ⟨v, -⟩ := CylinderClass.mk_surjective c
-  rintro _ ⟨g, rfl⟩
-  obtain ⟨w, hw⟩ :=
-    ContinuousMap.Homotopy.homeomorphEquiv_toHomotopyGroup_surjective (x := y) (Additive.toMul g)
-  refine ⟨Additive.ofMul (HomotopyGroup.homeomorphEquiv
-    ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)) x
-      (v.trans (w.trans v.symm)).toHomotopyGroup), ?_⟩
-  rw [ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup,
-    ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl,
-    ← ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup]
-  exact congrArg _ (congrArg Additive.ofMul hw)
+  intro h hh
+  obtain ⟨w, rfl⟩ := ContinuousMap.Homotopy.mem_range_freeLoopTorusClassHom_iff.1 hh
+  exact ContinuousMap.Homotopy.mem_range_freeLoopTorusClassHom_iff.2
+    ⟨_, ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl v w⟩
 
 /-- **The torus classes of a class of loops are those of any one of its loops.** For a loop `x` of
 the class `c`, `torusClasses c` is the range of `TauCeti.freeLoopTorusClassHom` at `x`, read on
@@ -1052,20 +1067,7 @@ theorem mem_torusClasses_mk_iff {h} :
     h ∈ torusClasses (ZerothHomotopy.mk x) ↔
       ∃ w : ContinuousMap.Homotopy x x,
         w.cylinderHomologyClass (ContinuousMap.Homotopy.refl x) = h := by
-  rw [torusClasses_eq_range rfl]
-  refine ⟨?_, fun ⟨w, hw⟩ ↦ ?_⟩
-  · rintro ⟨g, rfl⟩
-    obtain ⟨w, hw⟩ :=
-      ContinuousMap.Homotopy.homeomorphEquiv_toHomotopyGroup_surjective (x := x) (Additive.toMul g)
-    refine ⟨w.symm, ?_⟩
-    rw [ContinuousMap.Homotopy.cylinderHomologyClass_symm_refl,
-      ← ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup]
-    exact congrArg _ (congrArg Additive.ofMul hw)
-  · refine ⟨Additive.ofMul (HomotopyGroup.homeomorphEquiv
-      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)) x
-        w.symm.toHomotopyGroup), ?_⟩
-    rw [ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup,
-      ContinuousMap.Homotopy.cylinderHomologyClass_symm_refl, neg_neg, hw]
+  rw [torusClasses_eq_range rfl, ContinuousMap.Homotopy.mem_range_freeLoopTorusClassHom_iff]
 
 /-- Equal classes of loops have equal torus classes. This moves statements indexed by
 `torusClasses (ZerothHomotopy.mk x)` to any class `c` with `ZerothHomotopy.mk x = c`. -/
