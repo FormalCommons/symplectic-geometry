@@ -32,7 +32,9 @@ and `Fin.snoc`.
   extended by the pieces of `F` form a continuous family of chains through `k + 1` boxes.
 * `SymplecticGeometry.BoxChainData.param_mem_of_mem_pieceChains`,
   `SymplecticGeometry.BoxChainData.param_mem_of_snoc_mem_pieceChains`: the parameters of a chain
-  with parameters in `I`, and those of its first `k` boxes, lie in `I`.
+  with parameters in `I`, and those of its first `k` boxes, lie in `I`;
+  `SymplecticGeometry.BoxChainData.param_mem_pi_of_snoc_mem_pieceChains` puts the latter in
+  `I' ^ k` for any `I' ⊇ I`.
 * `SymplecticGeometry.BoxChainData.mem_paramChains_of_snoc_mem_paramChains_updateBox`: the first
   `k + 1` pieces of a chain of the data with box `k + 1` updated are a chain of the data before
   the update.
@@ -136,6 +138,15 @@ theorem param_mem_of_snoc_mem_pieceChains {I : Set ℝ} {k : ℕ} {x₀ : M} {τ
     (hx : (x₀, (Fin.snoc τ s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
       D.pieceChains P I (k + 1)) (j : Fin k) : τ j ∈ I :=
   D.param_mem_of_mem_pieceChains (D.mem_pieceChains_snoc.1 hx).1 j
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The parameters of the first `k` boxes of a chain `(x₀, snoc τ s, snoc p q)` through `k + 1`
+boxes with parameters in `I` form a point of `I' ^ k`, for any `I'` containing `I`. -/
+theorem param_mem_pi_of_snoc_mem_pieceChains {I I' : Set ℝ} {k : ℕ} {x₀ : M}
+    {τ : Fin k → ℝ} {s : ℝ} {p : Fin k → M × M} {q : M × M}
+    (hx : (x₀, (Fin.snoc τ s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
+      D.pieceChains P I (k + 1)) (hI : I ⊆ I') : τ ∈ univ.pi fun _ ↦ I' :=
+  fun j _ ↦ hI (D.param_mem_of_snoc_mem_pieceChains hx j)
 
 end Param
 
