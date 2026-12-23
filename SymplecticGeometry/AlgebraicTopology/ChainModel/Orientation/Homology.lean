@@ -80,6 +80,10 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
   map of pairs of polyhedra of `g`. It follows from the same statement for complexes,
   `relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap` in the namespace
   `PreAbstractSimplicialComplex`.
+* `SymplecticGeometry.PLCell.orientationEquivSingularHomology_relativeTopCyclesMap_of_comp`: if
+  a map of pairs of closed strata of two cells is realized by a simplicial map of their
+  triangulating complexes, then under the identifications with singular homology, the map of
+  relative top cycles of the simplicial map is the map of singular homology of the map of pairs.
 * `SymplecticGeometry.PLCell.orientationEquivSingularHomology_ofEq_cast`: the identification with
   singular homology, read in a degree equal to the dimension of the stratum.
 
@@ -351,6 +355,46 @@ theorem orientationEquivSingularHomology_ofEq_relativeTopCyclesMap
       (Y.subcomplex_le t) hk hk' hM hB,
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+
+variable {X} in
+/-- **Maps of pairs of closed strata realized by a simplicial map.** Let `g` be a simplicial map
+of the triangulating complexes of cells `X` and `Y` that maps the subcomplex of a stratum `s` of
+`X`, and its boundary subcomplex, into those of a stratum `t` of `Y` with `Y.dim t = X.dim s`, and
+let `f` be a map of pairs of closed strata that is the map of pairs of polyhedra of `g` under the
+identifications of these pairs with pairs of polyhedra. Then, under the identifications of the
+orientation modules with singular homology, the map of relative top cycles of `g`, followed by
+the change of degree from `Y.dim t` to `X.dim s`, is the map of singular homology induced by
+`f`. -/
+theorem orientationEquivSingularHomology_relativeTopCyclesMap_of_comp {s : X.Idx}
+    (ht : Y.dim t = X.dim s)
+    (g : SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
+      Y.triangulation.K.toPreAbstractSimplicialComplex)
+    (hM : (X.subcomplex s).map g ≤ Y.subcomplex t)
+    (hB : ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)).map g ≤
+      (Y.subcomplex t).pseudomanifoldBoundary (X.dim s))
+    (f : X.closedStratumPair s ⟶ Y.closedStratumPair t)
+    (hsq : (X.realizationPolyhedronPairIso s).hom ≫ f =
+      realizationPolyhedronPairMap _ _ _ hM hB ≫
+        (Y.realizationPolyhedronPairIsoOfDimEq t ht).hom)
+    (z : X.orientation s) :
+    ((Y.closedStratumPair t).singularHomologyCongrDegreeIso
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ht).hom.hom
+      (Y.orientationEquivSingularHomology t
+        (LinearEquiv.ofEq _ _ (orientation_def t).symm (cast (by rw [ht])
+          (relativeTopCyclesMap ℤ hM hB (LinearEquiv.ofEq _ _ (orientation_def s) z))))) =
+      (TopPair.singularHomologyMap f (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s)).hom
+        (X.orientationEquivSingularHomology s z) := by
+  have hk : ∀ σ ∈ X.subcomplex s, σ.card ≤ X.dim s + 1 :=
+    fun _ hσ ↦ (X.isPseudomanifold s).isPure.card_le hσ
+  have hk' : ∀ σ ∈ Y.subcomplex t, σ.card ≤ X.dim s + 1 :=
+    fun _ hσ ↦ ht ▸ (Y.isPseudomanifold t).isPure.card_le hσ
+  symm
+  rw [Y.orientationEquivSingularHomology_ofEq_cast t ht, orientationEquivSingularHomology_apply,
+    ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← TopPair.singularHomologyMap_comp, hsq,
+    TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+  exact congrArg (ModuleCat.Hom.hom _)
+    (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap
+      (X.subcomplex_le s) (Y.subcomplex_le t) hk hk' _ _ _ _).symm
 
 end RelativeTopCyclesMap
 
