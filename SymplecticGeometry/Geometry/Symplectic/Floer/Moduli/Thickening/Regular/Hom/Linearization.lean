@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
+import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
@@ -58,7 +59,7 @@ curves, to one sphere component and to a structure that moves with the flow line
 `SymplecticGeometry.StableMap.sectionDeriv_comp`, the derivative on a sphere asks for no
 differentiability of the family in the parameter: composing with the differential of a
 biholomorphism is a continuous linear equivalence, which commutes with the derivative
-(`ContinuousLinearEquiv.comp_fderiv`).
+(`ContinuousLinearEquiv.deriv_clm_comp`).
 
 ## References
 
@@ -217,7 +218,8 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   have hu : (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) =
       (fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ :=
     funext fun z ↦ by
-      rw [Function.comp_apply, Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint]
+      rw [Function.comp_apply, Function.comp_apply,
+        TrajectoryDomain.puncturedHomeomorph_spherePoint]
   have hφ : IsPseudoholomorphicAt j j φ z :=
     isPseudoholomorphicAt_ofComplexManifold_iff.2 (φ.mdifferentiable (by simp) z)
   have hlin : IsComplexLinear (j.almostComplexStructureAt z).toLinearMap
@@ -298,17 +300,11 @@ theorem sphereLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Un
       ((StableMap.IsSmoothFamily.continuous (v.map f).isSmoothFamily_sphere _).continuousAt),
     StableMap.sectionDeriv_eq_deriv_self
       ((StableMap.IsSmoothFamily.continuous v.isSmoothFamily_sphere _).continuousAt)]
-  -- the derivative of a family of maps composed with a fixed isomorphism `B`, with no
-  -- differentiability: composing with `B` is a continuous linear equivalence
+  -- composing with the differential of `φ`, an isomorphism, commutes with the derivative in `τ`
   have key (B : ℂ →L[ℝ] ℂ) (hB : B.IsInvertible) (R R' : ℝ → ℂ →L[ℝ] E)
       (hR : ∀ t, R' t = (R t).comp B) : (deriv R 0).comp B = deriv R' 0 := by
     obtain ⟨e, rfl⟩ := hB
-    have hL : R' = e.symm.arrowCongr (ContinuousLinearEquiv.refl ℝ E) ∘ R :=
-      funext fun t ↦ ContinuousLinearMap.ext fun V ↦ by simp [hR]
-    rw [hL, ← fderiv_apply_one_eq_deriv, ← fderiv_apply_one_eq_deriv,
-      ContinuousLinearEquiv.comp_fderiv]
-    ext V
-    simp
+    rw [← e.deriv_clm_comp, funext hR]
   have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).IsInvertible := by
     have h := (φ.restrictScalars' ℝ).isInvertible_mfderiv (x := z) (by simp)
     rwa [Diffeomorph.coe_restrictScalars'] at h
