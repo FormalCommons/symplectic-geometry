@@ -179,7 +179,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       -- The reading of the pullback after `dφ` is the reading of the pullback, after `dφ`.
       (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso
         (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation f).property)
-        (w α) hz (u 0 z)).clm_comp
+        (w α) (u 0 z)).clm_comp
         (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ) (c := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))).congr
           fun p _ ↦ by ext v; rfl)
     exact (h.contMDiffAt (prod_mem_nhds Filter.univ_mem ((chartAt H (u 0 z)).open_source.mem_nhds
