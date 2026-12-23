@@ -1423,6 +1423,7 @@ theorem vadd_eq_mk_trans (u : ContinuousMap.Homotopy x x) (β : CylinderClass x 
 
 /-- **Reversing two classes of cylinders reverses their difference**: as homology classes,
 `β'.symm -ᵥ β.symm` is `β -ᵥ β'`. -/
+@[simp]
 theorem coe_symm_vsub_symm (β β' : CylinderClass x y) :
     (↑(β'.symm -ᵥ β.symm : torusClasses (ZerothHomotopy.mk y)) :
       ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj

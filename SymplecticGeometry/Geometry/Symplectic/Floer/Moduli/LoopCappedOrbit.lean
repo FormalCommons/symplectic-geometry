@@ -53,14 +53,11 @@ reference loop, so `CZ` is Tau Ceti's index `TauCeti.IsSmoothCylinder.conleyZehn
 linearized flow `TauCeti.linearizedFlowAlong` along `x`, through a smooth cylinder from the loop
 of `x` to `R.point c` that represents the reversed capping `x̄.symm`
 (`SymplecticGeometry.CylinderClass.exists_isSmoothCylinder`), in the frame `R.frame c`. The index
-is rounded before the grading is shown not to depend on the cylinder. Tau Ceti's cylinder-change
-law `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber`, with the
-clutching number of the glued torus read as the Chern homomorphism by
-`TauCeti.SmoothTwoForm.IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom`,
-shows that two cylinders change the index by twice the Chern homomorphism of the difference of
-their classes; this gives both that independence and the recapping law `grading_vadd`. The glued
-torus is built as in the proof of Tau Ceti's
-`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_of_torusClutchingNumber_eq_zero`.
+is rounded before the grading is shown not to depend on the cylinder. The cylinder-change law
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom` of
+`CylinderChernNumber.lean` shows that two cylinders change the index by twice the Chern
+homomorphism of the difference of their classes; this gives both that independence and the
+recapping law `grading_vadd`.
 
 ## Main definitions
 
@@ -172,6 +169,7 @@ theorem vadd_snd (h : torusClasses c) (p : LoopCappedOrbit R H c) :
   (rfl)
 
 /-- Translating a capped solution `(x, β)` by a torus class `h` gives `(x, β - h)`. -/
+@[simp]
 theorem vadd_mk (h : torusClasses c)
     (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
       ZerothHomotopy.mk (periodicSolutionLoop x) = c})
@@ -388,10 +386,8 @@ theorem cylinderConleyZehnderIndex_def
 solution `x` to the reference loop `R.point c`, restricting to the cylinders `w`, `w'` on the unit
 square. Then the Conley–Zehnder index of `x` through `u'` is its index through `u` minus twice the
 Chern homomorphism `chernHomologyHom`, for any complex model `G`, of the class of `w'` against `w`.
-This is Tau Ceti's
-`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber`, with the
-clutching number of the glued torus read as the Chern homomorphism by
-`TauCeti.SmoothTwoForm.IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom`. -/
+This is `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom` for the
+linearized flow along `x` and the frame `R.frame c`. -/
 theorem cylinderConleyZehnderIndex_eq_sub (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G]
     [FiniteDimensional ℂ G] [Fact (finrank ℝ E = 2 * finrank ℂ G)]
     (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {u u' : ℝ × ℝ → M}
@@ -400,23 +396,13 @@ theorem cylinderConleyZehnderIndex_eq_sub (G : Type*) [NormedAddCommGroup G] [No
     (hu' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
       (fun t : ℝ ↦ R.point c t) u')
     {w w' : ContinuousMap.Homotopy (periodicSolutionLoop x) (R.point c)}
-    (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t))
-    (hw' : ∀ (s : unitInterval) (t : ℝ), w' (s, t) = u' (s, t)) :
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t)) :
     cylinderConleyZehnderIndex R hX hω hH x hu' =
       cylinderConleyZehnderIndex R hX hω hH x hu -
-        2 * (hω.isNondegenerate.chernHomologyHom G (w'.cylinderHomologyClass w) : ℝ) := by
-  obtain ⟨J, hJ⟩ := hω.isNondegenerate.exists_compatible
-  let T : C(Fin 2 → unitInterval, M) :=
-    ⟨fun y ↦ rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((y 0 : ℝ), (y 1 : ℝ)),
-      ((hu.comp_prodMap_one_sub_trans hu').contMDiff.continuous.comp (by fun_prop))⟩
-  have hT : ∀ y, T y =
-      rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((y 0 : ℝ), (y 1 : ℝ)) := fun _ ↦ rfl
-  rw [cylinderConleyZehnderIndex_def, cylinderConleyZehnderIndex_def,
-    hu.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber hω.isNondegenerate hu'
-      (R.isSymplecticFrame c) (R.frame_zero c) hJ.tames G hT,
-    hω.isNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom G G hJ.tames 0 w w'
-      (fun t ↦ (hu.apply_zero t).trans (hu'.apply_zero t).symm) (fun s t _ ↦ hw s t)
-      (fun s t _ ↦ hw' s t) hT]
+        2 * (hω.isNondegenerate.chernHomologyHom G (w'.cylinderHomologyClass w) : ℝ) :=
+  hu.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom G hω.isNondegenerate hu'
+    (R.isSymplecticFrame c) (R.frame_zero c) w w' hw hw' _ _
 
 /-- **The cylinder-change law for classes of cylinders.** Let `u`, `u'` be smooth cylinders from
 the loop of a periodic solution `x` to the reference loop `R.point c` whose restrictions `w`, `w'`
@@ -432,8 +418,8 @@ theorem cylinderConleyZehnderIndex_eq_sub_of_mk (G : Type*) [NormedAddCommGroup 
     (hu' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
       (fun t : ℝ ↦ R.point c t) u')
     {w w' : ContinuousMap.Homotopy (periodicSolutionLoop x) (R.point c)}
-    (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t))
-    (hw' : ∀ (s : unitInterval) (t : ℝ), w' (s, t) = u' (s, t))
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
     (hβ : CylinderClass.mk w = β.symm) (hβ' : CylinderClass.mk w' = β'.symm) :
     cylinderConleyZehnderIndex R hX hω hH x hu' =
       cylinderConleyZehnderIndex R hX hω hH x hu -
@@ -469,7 +455,7 @@ theorem grading_mk
     (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t)
       (fun t : ℝ ↦ R.point c t) u)
     {w : ContinuousMap.Homotopy (periodicSolutionLoop x.val) (R.point c)}
-    (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t))
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
     (hβ : CylinderClass.mk w = β.symm) :
     grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) =
       ((finrank ℝ E / 2 : ℕ) : ℤ) - round (cylinderConleyZehnderIndex R hX hω hH x.val hu) := by
@@ -479,8 +465,8 @@ theorem grading_mk
     (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c)
       β.symm).choose_spec.choose_spec
   rw [grading, cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH
-    (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) x.val hu₀ hu hw₀ hw hβ₀ hβ, vsub_self,
-    ZeroMemClass.coe_zero, map_zero, Int.cast_zero, mul_zero, sub_zero]
+    (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) x.val hu₀ hu (fun s t _ ↦ hw₀ s t) hw hβ₀ hβ,
+    vsub_self, ZeroMemClass.coe_zero, map_zero, Int.cast_zero, mul_zero, sub_zero]
 
 /-- **The recapping law of the grading.** Translating a capped solution `p` by a torus class `h` of
 `c` adds `2 c₁(h)` to its grading, for the Chern homomorphism `c₁ = chernHomologyHom` of `ω` with
@@ -498,8 +484,10 @@ theorem grading_vadd (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [Fin
     CylinderClass.exists_isSmoothCylinder hx (R.contMDiff_point_coe c) β.symm
   obtain ⟨u', w', hu', hw', hβ'⟩ := CylinderClass.exists_isSmoothCylinder hx
     (R.contMDiff_point_coe c) (-R.torusClassesEquiv c h +ᵥ β).symm
-  rw [vadd_mk, grading_mk hX hω hH x _ hu' hw' hβ', grading_mk hX hω hH x β hu hw hβ,
-    cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH G x.val hu hu' hw hw' hβ hβ',
+  rw [vadd_mk, grading_mk hX hω hH x _ hu' (fun s t _ ↦ hw' s t) hβ',
+    grading_mk hX hω hH x β hu (fun s t _ ↦ hw s t) hβ,
+    cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH G x.val hu hu' (fun s t _ ↦ hw s t)
+      (fun s t _ ↦ hw' s t) hβ hβ',
     ← neg_vsub_eq_vsub_rev, vadd_vsub, neg_neg, ReferenceLoops.coe_torusClassesEquiv_apply]
   have : (2 * (hω.isNondegenerate.chernHomologyHom G h : ℝ)) =
       ((2 * hω.isNondegenerate.chernHomologyHom G h : ℤ) : ℝ) := by push_cast; ring
