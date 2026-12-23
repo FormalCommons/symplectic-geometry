@@ -222,7 +222,7 @@ theorem mem_atlas_iff {e : OpenPartialHomeomorph (Moduli L)
 theorem chartAt_eq (w : Moduli L) :
     chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) w =
       (TreeCurve.reprTree w).moduliChart (TreeCurve.isStable_reprTree w) :=
-  rfl
+  (rfl)
 
 /-- The chart of `Moduli L` at a point `w` is the chart at the class of a stable tree whose class
 is `w`. -/
