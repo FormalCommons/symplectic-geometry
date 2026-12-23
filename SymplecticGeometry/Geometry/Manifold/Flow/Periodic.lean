@@ -38,8 +38,8 @@ loop read back on the unit interval by Tau Ceti's `ContinuousMap.toLoop` is Tau 
 loop (`TauCeti.toAddCircle_orbitLoop`). The loop of a contractible periodic solution is
 null-homotopic (`TauCeti.nullhomotopic_periodicSolutionLoop`), and a periodic solution whose loop
 is null-homotopic is contractible (`TauCeti.mem_contractiblePeriodicSolutions_iff_nullhomotopic`),
-such as one whose loop lies in the class of a constant loop
-(`TauCeti.mem_contractiblePeriodicSolutions_of_mk_eq_const`).
+such as one whose loop lies in a class that contains a constant loop
+(`TauCeti.mem_contractiblePeriodicSolutions_of_mk_eq`).
 -/
 
 public section
@@ -171,14 +171,16 @@ theorem mem_contractiblePeriodicSolutions_iff_nullhomotopic (γ : periodicSoluti
       ⟨γ.property, periodicSolutionLoop γ, h, periodicSolutionLoop_coe γ⟩⟩
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
-/-- **A periodic solution in the class of a constant loop is contractible**: if the loop
-`TauCeti.periodicSolutionLoop γ` of a `T`-periodic solution `γ` lies in the path component of
-the constant loop at `m` in the free loop space, then `γ` is contractible. -/
-theorem mem_contractiblePeriodicSolutions_of_mk_eq_const {γ : periodicSolutions X T} {m : M}
-    (h : ZerothHomotopy.mk (periodicSolutionLoop γ) =
-      ZerothHomotopy.mk (ContinuousMap.const (AddCircle T) m)) :
+/-- **A periodic solution in a class of constant loops is contractible**: if the loop
+`TauCeti.periodicSolutionLoop γ` of a `T`-periodic solution `γ` lies in a path component `c` of
+the free loop space that contains a constant loop, then `γ` is contractible. -/
+theorem mem_contractiblePeriodicSolutions_of_mk_eq {γ : periodicSolutions X T}
+    {c : ZerothHomotopy C(AddCircle T, M)}
+    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle T) m) = c)
+    (h : ZerothHomotopy.mk (periodicSolutionLoop γ) = c) :
     γ.val ∈ contractiblePeriodicSolutions X T :=
+  let ⟨m, hm⟩ := hc
   (mem_contractiblePeriodicSolutions_iff_nullhomotopic γ).2
-    ⟨m, ContinuousMap.homotopic_iff_joined.2 (ZerothHomotopy.mk_eq_mk_iff.1 h)⟩
+    ⟨m, ContinuousMap.homotopic_iff_joined.2 (ZerothHomotopy.mk_eq_mk_iff.1 (h.trans hm.symm))⟩
 
 end TauCeti

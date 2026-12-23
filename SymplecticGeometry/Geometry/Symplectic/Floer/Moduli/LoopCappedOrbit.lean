@@ -491,32 +491,16 @@ section toDiscCappedOrbit
 variable (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m) = c)
 include hc
 
-/-- A solution whose loop lies in a class `c` of constant loops is contractible, by
-`TauCeti.mem_contractiblePeriodicSolutions_of_mk_eq_const`. -/
-theorem mem_contractiblePeriodicSolutions_of_const
-    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-      ZerothHomotopy.mk (periodicSolutionLoop x) = c}) :
-    x.val.val ∈ contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 :=
-  let ⟨_, hm⟩ := hc
-  mem_contractiblePeriodicSolutions_of_mk_eq_const (x.property.trans hm.symm)
-
-variable (R) in
-/-- On a class `c` of constant loops, the class of the constant cylinder from the constant loop at
-the point `R.point c 0` to the reference loop `R.point c`, which is that constant loop
-(`SymplecticGeometry.Floer.ReferenceLoops.point_eq_const`). -/
-def cylinderClassConstPoint :
-    CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) (R.point c 0)) (R.point c) :=
-  CylinderClass.mk ((ContinuousMap.Homotopy.refl (R.point c)).cast (R.point_eq_const hc) rfl)
-
 /-- **Loop-capped solutions of a class of constant loops as disc-capped orbits.** If `c` contains
 a constant loop, its reference loop `R.point c` is the constant loop at `m = R.point c 0`, a
 capped solution `(x, x̄)` of `c` has a contractible solution
-(`SymplecticGeometry.Floer.LoopCappedOrbit.mem_contractiblePeriodicSolutions_of_const`), and its
-capping, read as a class of cylinders from the constant loop at `m`, gives a disc class of `x`
+(`TauCeti.mem_contractiblePeriodicSolutions_of_mk_eq`), and its capping, read as a class of
+cylinders from the constant loop at `m` along that equality of loops
+(`SymplecticGeometry.CylinderClass.ofEq`), gives a disc class of `x`
 (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass`). -/
 def toDiscCappedOrbit (p : LoopCappedOrbit R H c) : DiscCappedOrbit ω H :=
-  ⟨⟨p.fst.val.val, mem_contractiblePeriodicSolutions_of_const hc p.fst⟩,
-    DiscClass.ofCylinderClass ((cylinderClassConstPoint R hc).trans p.snd)⟩
+  ⟨⟨p.fst.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc p.fst.property⟩,
+    DiscClass.ofCylinderClass ((CylinderClass.ofEq (R.point_eq_const hc).symm).trans p.snd)⟩
 
 /-- The disc-capped orbit of `(x, β)` is the contractible solution `x` with the disc class of
 `β`, read as a class of cylinders from the constant loop at the point of the reference loop. -/
@@ -526,8 +510,8 @@ theorem toDiscCappedOrbit_mk
       ZerothHomotopy.mk (periodicSolutionLoop x) = c})
     (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
     toDiscCappedOrbit hc (⟨x, β⟩ : LoopCappedOrbit R H c) =
-      ⟨⟨x.val.val, mem_contractiblePeriodicSolutions_of_const hc x⟩,
-        DiscClass.ofCylinderClass ((cylinderClassConstPoint R hc).trans β)⟩ :=
+      ⟨⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩,
+        DiscClass.ofCylinderClass ((CylinderClass.ofEq (R.point_eq_const hc).symm).trans β)⟩ :=
   (rfl)
 
 /-- The disc-capped orbit of a capped solution has the same solution. -/
@@ -545,7 +529,7 @@ theorem toDiscCappedOrbit_injective :
   simp only [coe_toDiscCappedOrbit_fst] at h₁
   obtain rfl : x = y := Subtype.ext h₁
   obtain ⟨-, h₂⟩ := Sigma.mk.inj_iff.1 h
-  have h₃ := congrArg (cylinderClassConstPoint R hc).symm.trans
+  have h₃ := congrArg (CylinderClass.ofEq (R.point_eq_const hc).symm).symm.trans
     (DiscClass.ofCylinderClass_injective (eq_of_heq h₂))
   rw [← CylinderClass.trans_assoc, ← CylinderClass.trans_assoc, CylinderClass.symm_trans,
     CylinderClass.refl_trans, CylinderClass.refl_trans] at h₃
@@ -589,7 +573,7 @@ theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
       (nullhomotopic_periodicSolutionLoop x))).symm
   obtain ⟨β, hβ⟩ :=
     (DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace (m := R.point c 0)).2 q
-  refine ⟨⟨⟨_, hx⟩, (cylinderClassConstPoint R hc).symm.trans β⟩, ?_⟩
+  refine ⟨⟨⟨_, hx⟩, (CylinderClass.ofEq (R.point_eq_const hc).symm).symm.trans β⟩, ?_⟩
   rw [toDiscCappedOrbit_mk, ← CylinderClass.trans_assoc, CylinderClass.trans_symm,
     CylinderClass.refl_trans, hβ]
 
