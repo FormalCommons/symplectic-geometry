@@ -74,8 +74,9 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
   simplicial map `g` into the triangulating complex of a cell that maps a complex `K` into the
   subcomplex of a stratum and its boundary subcomplex into that of the stratum, the singular class
   of the image of a relative top cycle of `K` is its affine singular class pushed forward by the
-  map of pairs of polyhedra of `g`. The proof follows that of
-  `SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_eq_relativeTopCyclesMap`.
+  map of pairs of polyhedra of `g`. It follows from the same statement for complexes,
+  `relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap` in the namespace
+  `PreAbstractSimplicialComplex`.
 
 ## References
 
@@ -280,17 +281,9 @@ theorem orientationEquivSingularHomology_ofEq_relativeTopCyclesMap
     fun _ hσ ↦ (Y.isPseudomanifold t).isPure.card_le hσ
   rw [orientationEquivSingularHomology_apply, ← LinearEquiv.ofEq_symm (orientation_def t),
     LinearEquiv.apply_symm_apply,
-    relativeTopCyclesAddEquiv_relativeTopCyclesMap,
-    relativeTopCyclesEquivHomology_relativeTopCyclesMap le_rfl (Y.subcomplex_le t) hk hk' (g := g)]
-  -- Move the simplicial map through the simplicial–singular comparison by its naturality.
-  have hnat := congrArg (fun f ↦ ModuleCat.Hom.hom f
-      (relativeTopCyclesEquivHomology le_rfl hk
-        (relativeTopCyclesAddEquiv _ ULift.ringEquiv.symm (Y.dim t) z)))
-    (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (ULift.{u} ℤ) g
-      (pseudomanifoldBoundary_le _ (Y.dim t))
-      ((Y.subcomplex t).pseudomanifoldBoundary_le (k := Y.dim t)) hM hB (Y.dim t))
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
-  rw [hnat, ← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap le_rfl
+      (Y.subcomplex_le t) hk hk' hM hB,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
 
 end RelativeTopCyclesMap
