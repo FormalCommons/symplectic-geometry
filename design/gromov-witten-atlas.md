@@ -1026,9 +1026,9 @@ differentiated in the base.
    `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
    for `Jfam` the frozen family `K.freezeSmooth` of a smooth family `K`
    (`hJ`, a consequence of `TamesSmoothFamily ω IP Jfam`), with the
-   parameter space `P` a normed space, the charts of all the data of `A`
-   having unfoldings (`hA`), `I.Boundaryless`, and `M` and the total
-   spaces of the charts pseudo-metrizable. Its statement
+   parameter space `P` a manifold with model `IP`, the charts of all the
+   data of `A` having unfoldings (`hA`), `I.Boundaryless`, and `P`, `M`
+   and the total spaces of the charts pseudo-metrizable. Its statement
    uses:
    - `NodalCurveFamily.exists_fibreChart (y₀ : Y)`, in the new file
      `StableMap/FibreChart.lean` (imports `DomainCurve.lean`): open sets
@@ -1083,8 +1083,8 @@ differentiated in the base.
    `z k → z₀`: `thickened A` is first countable, since `graph` induces
    its topology from `P`, the compact subsets of `M × ∀ α : A, 𝒞 α`, on
    which the Vietoris topology is that of the Hausdorff distance, and
-   `E_A` (the theorem assumes `P` a normed space, and `M` and the total
-   spaces of the charts pseudo-metrizable). Its parts:
+   `E_A` (the theorem assumes `P`, `M` and the total spaces of the charts
+   pseudo-metrizable). Its parts:
    - (a) **Graph coordinates.** On a disc around the point of the fibre of
       `α` over `z₀`, read through `σ`, write the point of `c` over `w` as
       `W_c w = (v, u)`: `u` is the map and `v = (v_γ)_{γ ∈ A}` are the
