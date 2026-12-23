@@ -940,10 +940,11 @@ variable {D} in
 /-- **Moving the passage from box `k` to box `k + 1` forward along its orbit, on the disc of the
 step.** Under the hypotheses of
 `BoxChainData.IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`
-on `Φ`, `P`, `h`, `m`, the disc `succDisc μ Γ' pr` of box `k + 1`, the transition and the cover
-by the values of `ν`, let `(x₀, snoc τ b, snoc p q)` be a chain through the first `k + 2` boxes
-with box parameters in `I` whose first point and first `k + 1` pieces are those of
-`P (τ, y, v)`, with `0 < τ k ≤ Real.exp (-T₀)` and `0 < b`, and let `‖v - z‖ < ε'` and `ε > 0`.
+on `Φ`, the charts, `P`, `h`, `m`, the disc `succDisc μ Γ' pr` of box `k + 1`, the transition
+and the cover by the values of `ν`, let `(x₀, snoc τ b, snoc p q)` be a chain through the
+first `k + 2` boxes with box parameters in `I` whose first point and first `k + 1` pieces are
+those of `P (τ, y, v)`, with `0 < τ k ≤ Real.exp (-T₀)` and `0 < b`, and let `‖v - z‖ < ε'`
+and `ε > 0`.
 
 Then for every time `t ≥ 0` close enough to `0` such that `b * Real.exp t ≤ 1`, the new
 parameters `τ k * Real.exp (-t)` and `b * Real.exp t` lie in `I`, the orbit of the exit
