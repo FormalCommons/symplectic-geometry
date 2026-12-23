@@ -24,7 +24,7 @@ the graph coordinates of `c₀` along a fibre chart `σ α`, read in charts
 (`thickened.graphCoordInCharts`), satisfy at a point `w₀` the hypotheses of
 `thickened.exists_isOpen_eventually_forall_graphCoordInCharts`. This file reads them, for all
 but finitely many `k`, in isothermal charts `ε k` of the fibre structures over the points
-`thickened.chartBase A α (c k)`, and shows that they then have every property that Tau Ceti's
+`(thickened.toPresented A (c k)).b α`, and shows that they then have every property that Tau Ceti's
 compactness theorems for the Cauchy–Riemann equation ask of a sequence:
 
 * `thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm`, in the namespace
@@ -52,7 +52,7 @@ the values of the nearby maps in it;
 structures at the parameters `thickened.chartParameter A b₀ (c k)`, which converge by
 `thickened.continuousOn_chartParameter`, outside it. The isothermal charts are those of
 `NodalCurveFamily.exists_isothermal_charts_verticalStructureInChart_tendstoUniformlyOn`
-along the converging points `thickened.chartBase A α (c k)`.
+along the converging points `(thickened.toPresented A (c k)).b α`.
 `thickened.isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm` shows, for one point `c` and one
 such chart, with `TauCeti.isWeakCauchyRiemannOn_comp_symm_of_isComplexLinear`, that the map read
 in it is a weak solution; it is applied to `c₀` and to each `c (k + N)`. The uniform convergence
@@ -102,7 +102,7 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 
 omit [TopologicalSpace P] in
 /-- The graph coordinates of one point `c` of the thickened space, read in a `C¹` chart `e` of `ℂ`
-with invertible derivatives that carry the fibre structure over `thickened.chartBase A α c` to
+with invertible derivatives that carry the fibre structure over `(c.toPresented A).b α` to
 multiplication by `i`, are a weak solution, for every exponent, on an open set `T` in the target
 of `e`, of the homogeneous equation for a field `J` on `(A → ℂ) × F`. This holds if `e⁻¹` maps
 `T` into a set `U` on which the graph coordinates are smooth and holomorphic from the fibre
@@ -116,14 +116,14 @@ theorem thickened.isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm [FiniteDime
     {c : thickened Jfam g n β A} {U : Set ℂ}
     (hU : ∀ w ∈ U, ContDiffAt ℝ ∞ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w ∧
       IsComplexLinear (α.val.chart.family.verticalStructureInChart (σ α)
-          (thickened.chartBase A α c) w).toLinearMap
+          ((c.toPresented A).b α) w).toLinearMap
         (skewStructureInCharts Jfam σ b₀ y₀ (thickened.chartParameter A b₀ c)
           (thickened.graphCoordInCharts A α (σ α) R y₀ c w)).toLinearMap
         (fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w).toLinearMap)
     {e : OpenPartialHomeomorph ℂ ℂ} (he : ContDiffOn ℝ 1 e e.source)
     (heinv : ∀ z ∈ e.source, (fderiv ℝ e z).IsInvertible)
     (hej : ∀ z ∈ e.source, ∀ v, fderiv ℝ e z (α.val.chart.family.verticalStructureInChart (σ α)
-      (thickened.chartBase A α c) z v) = Complex.I * fderiv ℝ e z v)
+      ((c.toPresented A).b α) z v) = Complex.I * fderiv ℝ e z v)
     {T : TopologicalSpace.Opens ℂ} (hT : (T : Set ℂ) ⊆ e.target) (hTU : MapsTo e.symm T U)
     {J : (A → ℂ) × F → (A → ℂ) × F →L[ℝ] (A → ℂ) × F}
     (hJ : ∀ w ∈ (T : Set ℂ), J (thickened.graphCoordInCharts A α (σ α) R y₀ c (e.symm w)) =
@@ -195,7 +195,7 @@ there are partial homeomorphisms `ε₀`, `ε k` of `ℂ`, an open set `T` and f
 
 * `ε₀` and every `ε k` have one source containing `w₀`, are `C¹` there, and the `ε k` converge to
   `ε₀` with their derivatives uniformly on it; their derivatives carry the fibre structure read in
-  `σ α` over `thickened.chartBase A α c₀`, resp. over `thickened.chartBase A α (c (k + N))`, to
+  `σ α` over `(c₀.toPresented A).b α`, resp. over `(thickened.toPresented A (c (k + N))).b α`, to
   multiplication by `i`;
 * `T` contains `ε₀ w₀` and lies in the targets of `ε₀` and of every `ε k`, the inverses are `C¹`
   on `T`, and they converge to `ε₀⁻¹` with their derivatives uniformly on `T`;
@@ -216,20 +216,20 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
-    (hw : (thickened.chartBase A α c₀, w₀) ∈ (σ α).source)
+    (hw : ((c₀.toPresented A).b α, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, thickened.chartBase A γ c₀ ∈
+    (hb : ∀ γ, (c₀.toPresented A).b γ ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source)
     {c : ℕ → thickened Jfam g n β A} (hc : Tendsto c atTop (𝓝 c₀)) :
     ∃ (N : ℕ) (ε₀ : OpenPartialHomeomorph ℂ ℂ) (ε : ℕ → OpenPartialHomeomorph ℂ ℂ),
       w₀ ∈ ε₀.source ∧ ContDiffOn ℝ 1 ε₀ ε₀.source ∧
       (∀ z ∈ ε₀.source, ∀ v, fderiv ℝ ε₀ z (α.val.chart.family.verticalStructureInChart (σ α)
-        (thickened.chartBase A α c₀) z v) = Complex.I * fderiv ℝ ε₀ z v) ∧
+        ((c₀.toPresented A).b α) z v) = Complex.I * fderiv ℝ ε₀ z v) ∧
       (∀ k, (ε k).source = ε₀.source ∧ ContDiffOn ℝ 1 (ε k) ε₀.source ∧
         ∀ z ∈ ε₀.source, ∀ v, fderiv ℝ (ε k) z (α.val.chart.family.verticalStructureInChart
-          (σ α) (thickened.chartBase A α (c (k + N))) z v) = Complex.I * fderiv ℝ (ε k) z v) ∧
+          (σ α) ((thickened.toPresented A (c (k + N))).b α) z v) = Complex.I * fderiv ℝ (ε k) z v) ∧
       TendstoUniformlyOn (fun k ↦ ⇑(ε k)) ε₀ atTop ε₀.source ∧
       TendstoUniformlyOn (fun k ↦ fderiv ℝ (ε k)) (fderiv ℝ ε₀) atTop ε₀.source ∧
       ∃ T : TopologicalSpace.Opens ℂ, ε₀ w₀ ∈ T ∧ (T : Set ℂ) ⊆ ε₀.target ∧
@@ -278,7 +278,7 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
       (𝓝 (thickened.chartParameter A b₀ c₀)) := by
     refine ((thickened.continuousOn_chartParameter hA₀ b₀).continuousAt ?_).tendsto.comp hc
     exact Filter.eventually_all.2 fun γ ↦
-      (thickened.continuous_chartBase γ).continuousAt.eventually_mem
+      (thickened.continuous_b_toPresented γ).continuousAt.eventually_mem
         ((isOpen_extChartAt_source _).mem_nhds (hb γ))
   obtain ⟨W, -, hKW, J₀, J, hJ₀, hJi, hJ₀W, hJ₀2, hJiW, -, hJt⟩ :=
     exists_contDiff_cutoff_skewStructureInCharts hσ hJ hKcpt hKS hqc ℂ
@@ -287,7 +287,7 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
       he1s, hesT, hesS, hesSD⟩ :=
     α.val.chart.family.exists_isothermal_charts_verticalStructureInChart_tendstoUniformlyOn
       (hσ α) hw (Metric.ball_mem_nhds w₀ hr0)
-      ((thickened.continuous_chartBase α).continuousAt.tendsto.comp hc)
+      ((thickened.continuous_b_toPresented α).continuousAt.tendsto.comp hc)
   have hVK : e.source ⊆ Kc := hVs.trans Metric.ball_subset_closedBall
   -- Drop the early terms.
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1
@@ -340,10 +340,10 @@ theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
-    (hw : (thickened.chartBase A α c₀, w₀) ∈ (σ α).source)
+    (hw : ((c₀.toPresented A).b α, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, thickened.chartBase A γ c₀ ∈
+    (hb : ∀ γ, (c₀.toPresented A).b γ ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source)
     {c : ℕ → thickened Jfam g n β A} (hc : Tendsto c atTop (𝓝 c₀)) :
@@ -436,10 +436,10 @@ theorem thickened.continuousAt_fderiv_graphCoordInCharts
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
-    (hw : (thickened.chartBase A α c₀, w₀) ∈ (σ α).source)
+    (hw : ((c₀.toPresented A).b α, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, thickened.chartBase A γ c₀ ∈
+    (hb : ∀ γ, (c₀.toPresented A).b γ ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source) :
     ContinuousAt (fun q : thickened Jfam g n β A × ℂ ↦

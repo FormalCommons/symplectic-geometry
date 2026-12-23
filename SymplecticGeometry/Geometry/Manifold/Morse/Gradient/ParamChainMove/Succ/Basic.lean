@@ -70,7 +70,7 @@ public section
 universe u
 
 open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
-open scoped ContDiff Manifold NNReal
+open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
 
@@ -549,17 +549,6 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
           Function.update p (Fin.last k)
             ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   have hk : k < k + 1 := k.lt_succ_self
-  -- The forms of the box-flow properties of box `k` that the move of `ParamChainMove/Icc.lean`
-  -- takes.
-  have hΦks := hΦk.isBoxSemiflow
-  have hadd := hΦk.map_add
-  have hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1) :=
-    fun _ hq ↦ hΦk.continuousOn_apply_neg hq
-  have hax := hΦk.fst_apply_neg_eq_zero
-  have hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖ :=
-    fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq
   have hrk : (D.updateBox (k + 1) ρ₂ r' T).r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
   have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
   have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
@@ -575,8 +564,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   have H :=
     HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
     hΦ (hE.updateBox hk ρ₂ r' T) ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _)
-    (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hrk])
-    (by rwa [hrk]) (by rwa [hrk]) (by rwa [hrk]) (by rwa [hρk, hrk]) (by rwa [hρk, hrk]) ha₁ hm
+    (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hρk, hrk])
+    (by rwa [hρk, hrk]) ha₁ hm
     (Function.update_self _ _ _) (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
     hs.negGradientFlow_read_eq_updateBox hs.mapsTo_closedBall_updateBox
     (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hy (by rwa [hrk]) hPx hb.1
