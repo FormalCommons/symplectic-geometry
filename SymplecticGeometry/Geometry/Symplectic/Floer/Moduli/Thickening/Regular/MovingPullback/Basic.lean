@@ -137,6 +137,10 @@ def markNbhd (k : Fin α.val.2.r) :
     Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :=
   (x.exists_markNbhd w α).choose k
 
+theorem markNbhd_def (k : Fin α.val.2.r) :
+    x.markNbhd w α k = (x.exists_markNbhd w α).choose k :=
+  (rfl)
+
 /-- The neighbourhoods of the extra marks are open. -/
 theorem isOpen_markNbhd (k : Fin α.val.2.r) : IsOpen (x.markNbhd w α k) :=
   (x.exists_markNbhd w α).choose_spec.1 k
@@ -249,6 +253,10 @@ variable {x w α} {u : x.domain.punctured → M} {s : x.domain.punctured → Fin
 def followedMarks (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :
     Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ :=
   (hf k).exists.choose
+
+theorem followedMarks_def (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :
+    followedMarks hf k = ((x.followsMarks_iff w α u s).1 hf k).exists.choose :=
+  (rfl)
 
 /-- The `k`-th followed mark lies in the `k`-th neighbourhood. -/
 theorem followedMarks_mem_markNbhd (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :

@@ -318,17 +318,16 @@ theorem ne_markSection_of_mem_remarkPositions
 variable (h) in
 /-- **The marks to move of a point are a position.** For `b : Moduli (K ⊕ M)`, the values at `b`
 of the sections of the marks `inr j`, as points of the smooth locus of the universal curve
-(`markSection_notMem_nodeLocus`), form a position over `b`. -/
+(`markSectionSmoothLocus`), form a position over `b`. -/
 theorem mem_remarkPositions_markSection (b : Moduli (K ⊕ M)) :
-    (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
-      (markSection_notMem_nodeLocus _) b) ∈ remarkPositions h := by
+    (b, fun j ↦ markSectionSmoothLocus (.inr j) b) ∈ remarkPositions h := by
   refine ⟨fun j ↦ ?_, fun i j hij ↦ ?_, fun j k hjk ↦ ?_⟩
-  · rw [val_codRestrict_apply, proj_markSection]
+  · rw [coe_markSectionSmoothLocus, proj_markSection]
   · by_contra hne
     refine disjoint_left.1 (disjoint_range_markSection (Sum.inr_injective.ne hne)) ⟨b, rfl⟩
       ⟨b, ?_⟩
-    simpa only [val_codRestrict_apply] using congrArg Subtype.val hij.symm
-  · rw [val_codRestrict_apply] at hjk
+    simpa only [coe_markSectionSmoothLocus] using congrArg Subtype.val hij.symm
+  · rw [coe_markSectionSmoothLocus] at hjk
     exact disjoint_left.1 (disjoint_range_markSection Sum.inr_ne_inl) ⟨b, rfl⟩ ⟨b, hjk.symm⟩
 
 variable [DecidableEq K] [DecidableEq M]
@@ -470,22 +469,20 @@ theorem proj_remarkMove {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ 
 /-- **`remarkBase` at the marks of the base point.** Moving the marks `inr j` of
 `b : Moduli (K ⊕ M)` to the values at `b` of their own sections gives back `b`. -/
 theorem remarkBase_markSection (b : Moduli (K ⊕ M)) :
-    remarkBase h (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
-      (markSection_notMem_nodeLocus _) b) = b := by
+    remarkBase h (b, fun j ↦ markSectionSmoothLocus (.inr j) b) = b := by
   obtain ⟨C, hC, hb⟩ := exists_toModuli_eq b
   have hp := mem_remarkPositions_markSection h b
   rw [remarkBase_eq hp hC hb]
   ext q
   rw [coe_toModuli, crossRatios_stabilize,
     crossRatios_eq_of_iso (Iso.moveMarksOfEq fun j ↦ fiberPoints_eq_mark hC hb _
-      (val_codRestrict_apply _ _ _ b)),
+      (coe_markSectionSmoothLocus _ b)),
     ← coe_toModuli C hC, hb]
 
 /-- **`remarkMove` at the marks of the base point.** If the marks `inr j` of `b : Moduli (K ⊕ M)`
 are moved to the values at `b` of their own sections, `remarkMove` is the identity. -/
 theorem remarkMove_markSection (b : Moduli (K ⊕ M)) (w : Moduli (Option (K ⊕ M))) :
-    remarkMove h (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
-      (markSection_notMem_nodeLocus _) b) w = w := by
+    remarkMove h (b, fun j ↦ markSectionSmoothLocus (.inr j) b) w = w := by
   by_cases hw : proj h w = b
   swap
   · exact remarkMove_of_not fun hpw ↦ hw hpw.2
@@ -495,7 +492,7 @@ theorem remarkMove_markSection (b : Moduli (K ⊕ M)) (w : Moduli (Option (K ⊕
   ext q
   rw [coe_toModuli, crossRatios_stabilize,
     ← crossRatios_addMark_gluedCurveHomeomorph (Iso.moveMarksOfEq fun j ↦
-      fiberPoints_eq_mark hC hb _ (val_codRestrict_apply _ _ _ b)),
+      fiberPoints_eq_mark hC hb _ (coe_markSectionSmoothLocus _ b)),
     Iso.toIso_moveMarksOfEq, NodalGluing.Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply,
     id_eq, ← coe_toModuli _ (hC.addMark _), ← coe_toFiber hC, ← fiberHomeomorph_apply,
     Homeomorph.apply_symm_apply]
