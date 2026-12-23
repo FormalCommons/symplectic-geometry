@@ -45,6 +45,8 @@ The proof restricts to the open set
 `SymplecticGeometry.IsNormalCoordinate.productChartSliceSource` of `(F₁ × F₂) × C`, on which
 `Ψ ((u₁, u₂), c) = Ψ₁ (u₁, Ψ₂ (u₂, φ⁻¹ c))`
 (`SymplecticGeometry.IsNormalCoordinate.productChart_chart_apply_eq_productChart_fstSliceChart`),
+compares there the product charts of `e` and `e₁`
+(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap_eq_of_le`),
 and uses that local homology is natural for excision
 (`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap`).
 
@@ -203,6 +205,17 @@ theorem localHomologyProductChartIso_chart_hom (x : C) (hxT : (x : T) ∈ I.inte
       localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp]
     -- by the definitions of `A` and `B`, both maps send `((u₁, u₂), c)` to `(u₁, g (u₂, c))`
     exact localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _
+  -- on `U₀`, the product chart of `x` is that of the first step after `B`
+  have hc := he.localHomologyProductChartIso_hom_comp_localHomologyMap_eq_of_le k he₁ x hx hxT
+    ⟨x, h.subset_fstSlice x.property⟩ hx₁ hxT U₀.isOpen hU₀ hUs B hB (ContinuousMap.id _)
+    -- a proof by `rw`, so that `localHomologyMap_eq_id` below can rewrite the map of `id`
+    (by rw [ContinuousMap.coe_id, Set.preimage_id]) fun p ↦ by
+      rw [ContinuousMap.id_apply, IsNormalSliceChart.coe_productChartInterior_apply]
+      exact (h.productChart_chart_apply_eq_productChart_fstSliceChart x (p : (F₁ × F₂) × C).2
+        (p : (F₁ × F₂) × C).1.1 ((h.mem_productChartSliceSource_iff x p).1 p.property).2).trans
+        (congrArg (fun z ↦ he₁.productChart ((p : (F₁ × F₂) × C).1.1, z))
+          (h.sndSliceProductChartMap_apply x ⟨_, hV p⟩).symm)
+  rw [localHomologyMap_eq_id (hj := rfl), Category.comp_id] at hc
   have hn : finrank ℝ E = finrank ℝ F₁ + finrank ℝ (F₂ × E₂) := by
     rw [he.finrank_eq_add hx, finrank_prod, finrank_prod, add_assoc]
   -- excision onto `U₀`, followed by the change of degree, is an isomorphism
@@ -210,23 +223,9 @@ theorem localHomologyProductChartIso_chart_hom (x : C) (hxT : (x : T) ∈ I.inte
       U₀.isOpen.isOpenEmbedding_subtypeVal ⟨((0 : F₁ × F₂), x), hU₀⟩ (finrank ℝ E)).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k)
         ({((0 : F₁ × F₂), x)} : Set ((F₁ × F₂) × C))) (he.finrank_eq_add hx))),
-    Category.assoc,
-    he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le k x hx
-      hxT U₀.isOpen hU₀ hUs]
+    Category.assoc, hc]
   simp only [Category.assoc, eqToHom_trans_assoc]
   rw [reassoc_of% (key _ hn)]
-  rw [he₁.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom k _ hx₁
-    hxT]
-  rw [localHomologyMap_comp]
-  -- on `U₀`, the product chart of `x` is that of the first step after `B`
-  refine localHomologyMap_congr _ (ContinuousMap.ext fun p ↦ Subtype.ext ?_) _ _
-  rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply,
-    IsNormalSliceChart.coe_productChartInterior_apply,
-    IsNormalSliceChart.coe_productChartInterior_apply]
-  exact (h.productChart_chart_apply_eq_productChart_fstSliceChart x (p : (F₁ × F₂) × C).2
-    (p : (F₁ × F₂) × C).1.1 ((h.mem_productChartSliceSource_iff x p).1 p.property).2).trans
-    (congrArg (fun z ↦ he₁.productChart ((p : (F₁ × F₂) × C).1.1, z))
-      (h.sndSliceProductChartMap_apply x ⟨_, hV p⟩).symm)
 
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁] in
 /-- **The second factor, through the product chart of the second step.** For a point `x` of `C`
