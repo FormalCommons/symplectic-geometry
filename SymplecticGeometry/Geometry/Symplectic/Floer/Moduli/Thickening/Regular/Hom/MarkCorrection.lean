@@ -80,7 +80,7 @@ Appendix C).
   Both are the corrections `ThickenedTrajectory.sphereMarkCorrection` of the maps read through
   the face of `α` on the components of the two marks; the image of the correction of `x`
   satisfies the condition that characterizes that of `y`
-  (`ThickenedTrajectory.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker`) by the chain rule above,
+  (`ThickenedTrajectory.eq_sphereMarkCorrection_of_preservesNormalAt`) by the chain rule above,
   since the two maps take the same value at the marks and the displacement read through the face
   is the same for `x` and `y`. The map of `y` read through the face is differentiable at the
   mark since it is smooth on a sphere (`PreTrajectory.contMDiff_faceMap_spherePoint`). The proof
@@ -409,18 +409,19 @@ theorem mfderiv_markCorrection_of_notMem_range (e : x.Iso y) (α : A) (k : Fin �
   have hFz : Fy (e.markingIso α z).2 = Fx z.2 := by
     have h := e.faceMap_spherePoint_markingIso α.val.fst.val.e α z hv rfl hv' hw'
     rwa [TrajectoryDomain.snd_segmentIncl, TrajectoryDomain.snd_segmentIncl] at h
-  -- a chart of the divisor at the common value of `Fx` and `Fy` at the marks
-  obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_spherePoint_mem_divisor hv
-  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
+  refine y.eq_sphereMarkCorrection_of_preservesNormalAt hv'
+    (preservesNormalAt_def.2 fun _ c hsrc' ↦ ?_)
+  -- the source of `c` contains the value of `Fy` at the mark of `y`, which is that of `Fx` at the
+  -- mark of `x`
   have hsrc : x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
-      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z).2) ∈ c.chart.source :=
-    hFp₀ ▸ c.mem_source
-  have hsrc' : Fy (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) z').2 ∈
-      c.chart.source := by
-    rw [TrajectoryDomain.snd_segmentIncl, ← hz', hFz, ← TrajectoryDomain.snd_segmentIncl]
-    exact hsrc
-  refine y.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker hv' c hsrc' ?_
-  have h0 := x.mfderiv_sphereMarkCorrection_add_mem_ker hv c hsrc d
+      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z).2) ∈ c.chart.source := by
+    have hval : Fy (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) z').2 =
+        x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
+          (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z).2) := by
+      rw [TrajectoryDomain.snd_segmentIncl, ← hz', hFz, ← TrajectoryDomain.snd_segmentIncl]
+    rw [← hval]
+    exact hsrc'
+  have h0 := preservesNormalAt_def.1 (x.preservesNormalAt_sphereMarkCorrection hv d) _ c hsrc
   rw [TrajectoryDomain.snd_segmentIncl] at h0
   -- the displacement read through the face does not depend on the trajectory or the point
   have hdisp : ∀ (P : y.domain.punctured) (P' : x.domain.punctured) (d' : E × (Fin n → ℝ)),
