@@ -444,8 +444,7 @@ theorem mk_point_mem_punctured {L : Type*} (m : Marking D.data L) {l : L}
     Quotient.mk (gluedRelSetoid D.data) (m.point l) ∈ D.punctured := by
   by_contra h
   obtain h | ⟨l', h⟩ := D.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured h
-  · rw [← mem_preimage, preimage_nodeSet] at h
-    exact m.point_notMem_flagPointSet l h
+  · exact m.point_notMem_flagPointSet l (mk_mem_nodeSet_iff.1 h)
   · exact hl l' (eq_of_mk_eq_of_notMem_flagPointSet (m.point_notMem_flagPointSet l) h)
 
 /-- The point `0` of a cylinder does not lie in the punctured domain. -/

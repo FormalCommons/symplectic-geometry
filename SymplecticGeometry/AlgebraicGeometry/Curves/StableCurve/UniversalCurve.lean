@@ -291,9 +291,8 @@ new sphere carrying the marks `some i` and `none` bubbled off at the mark of `i`
 @[simp]
 theorem addMark_mk_marking_point (i : L) :
     C.addMark (Quotient.mk _ (C.marking.point i)) = C.bubbleMark i := by
-  have hn : Quotient.mk _ (C.marking.point i) ∉ nodeSet C.data := by
-    rw [← mem_preimage, preimage_nodeSet]
-    exact C.marking.point_notMem_flagPointSet i
+  have hn : Quotient.mk _ (C.marking.point i) ∉ nodeSet C.data :=
+    mk_mem_nodeSet_iff.not.2 (C.marking.point_notMem_flagPointSet i)
   have hm : ∃ j, Quotient.mk (gluedRelSetoid C.data) (C.marking.point j) =
       Quotient.mk _ (C.marking.point i) := ⟨i, rfl⟩
   rw [addMark, dite_eq_right hn, dite_eq_left hm,
@@ -305,9 +304,8 @@ at `z`. -/
 theorem addMark_mk_of_notMem (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v) :
     C.addMark (Quotient.mk _ ⟨v, z⟩) = C.markAt v z hz := by
   rw [Marking.mem_specialPoints_iff, not_or, not_exists] at hz
-  have hn : Quotient.mk (gluedRelSetoid C.data) ⟨v, z⟩ ∉ nodeSet C.data := by
-    rw [← mem_preimage, preimage_nodeSet]
-    exact hz.1
+  have hn : Quotient.mk (gluedRelSetoid C.data) ⟨v, z⟩ ∉ nodeSet C.data :=
+    mk_mem_nodeSet_iff.not.2 hz.1
   have hm : ¬ ∃ i, Quotient.mk (gluedRelSetoid C.data) (C.marking.point i) =
       Quotient.mk _ ⟨v, z⟩ :=
     fun ⟨i, hi⟩ ↦ hz.2 i ((C.marking.mk_eq_mk_point_iff _ _).1 hi.symm).symm
