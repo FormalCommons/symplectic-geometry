@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.Topology.PathSpace.CollaredTrans
+import TauCeti.Topology.Homotopy.TimeReparam
 
 /-!
 # Periods of closed two-forms on classes of cylinders
@@ -35,8 +36,18 @@ torus, whose pushed forward class is the period of `σ` on the rectangle integra
 `ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_singularHomologyMap`, the class of that
 cylinder against the constant one. A reparametrization does not change the class
 (Tau Ceti's `ContinuousMap.Homotopy.Homotopic.of_reparam`), and the class of `w.symm.trans w'`
-against the constant cylinder is that of `w'` against `w`, by the additivity of classes under
-concatenation.
+against the constant cylinder is that of `w'` against `w`
+(`ContinuousMap.Homotopy.cylinderHomologyClass_trans_symm_refl` and
+`ContinuousMap.Homotopy.cylinderHomologyClass_symm_symm`).
+
+The proof adapts those of Tau Ceti's
+`TauCeti.Floer.IsSmoothBasedCap.homotopyClass_vsub_homotopyClass_toMul` and
+`TauCeti.Floer.IsSmoothBasedCap.sphereIntegral_homotopyClass_vsub_homotopyClass`, which take the
+same steps for two smooth caps of a loop and the class in `π₂` by which they differ: glue the
+first map run backwards to the second with `TauCeti.rectangleTrans`, recognize the result as
+their concatenation reparametrized by `Path.transReparam id id`, remove the reparametrization,
+and integrate over the glued map. Here the steps are taken for cylinders and classes in
+`H₂(M; ℤ)`.
 
 ## References
 
@@ -59,14 +70,14 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- **The period of a closed two-form on the class of two smooth cylinders.** Let `w w'` be
 cylinders from the loop `x` to the loop `y` that are, on the unit square, the smooth maps
 `u u' : ℝ × ℝ → M`: `w (s, [t]) = u (s, t)` and `w' (s, [t]) = u' (s, t)` for `s, t ∈ [0, 1]`,
-with `u (0, t) = x [t] = u' (0, t)` for every `t`, as for Tau Ceti's `TauCeti.IsSmoothCylinder`.
+and with `u (0, t) = u' (0, t)` for every `t` (on `[0, 1]` both are `x [t]`; two of Tau Ceti's
+`TauCeti.IsSmoothCylinder` starting at `x` agree there for every `t`).
 Then the period of a closed two-form `σ` on the class `w.cylinderHomologyClass w'` is
 `∫_{[0,1]²} u^* σ - ∫_{[0,1]²} u'^* σ`: the class of `w` against `w'` counts the rectangle
 integral of `u` with sign `+` and that of `u'` with sign `-`. -/
 theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
     (w w' : Homotopy x y) {u u' : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u)
-    (hu' : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u') (hu₀ : ∀ t : ℝ, u (0, t) = x t)
-    (hu'₀ : ∀ t : ℝ, u' (0, t) = x t)
+    (hu' : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u') (h₀ : ∀ t : ℝ, u (0, t) = u' (0, t))
     (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
     (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t)) :
     closedFormHomologyPeriod σ (w.cylinderHomologyClass w') =
@@ -75,24 +86,18 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
   -- The torus glued from `u` run backwards and `u'`, smooth, with the difference of the two
   -- rectangle integrals.
   set ū := u ∘ Prod.map (fun s ↦ 1 - s) id
-  have hglue (t : ℝ) : ū (1, t) = u' (0, t) := by simp [ū, hu₀, hu'₀]
+  have hglue (t : ℝ) : ū (1, t) = u' (0, t) := by simp [ū, h₀]
   have hū : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ ū :=
     hu.comp ((contDiff_const.sub contDiff_id).prodMap contDiff_id).contMDiff
   have hφ : IsSmoothForm I 0 σ.val.val := σ.val.isSmoothForm.of_le (by simp)
   have hg := contMDiff_rectangleTrans hū hu' hglue
   have hint := rectangleIntegral_rectangleTrans_comp_prodMap_one_sub hφ (hu.of_le (by simp))
-    (hu'.of_le (by simp)) (fun t ↦ (hu₀ t).trans (hu'₀ t).symm) 0 1
+    (hu'.of_le (by simp)) h₀ 0 1
   -- On the unit square it is the cylinder `w.symm.trans w'` from `y` to itself, reparametrized
   -- by `c = Path.transReparam id id`.
   set c := Path.transReparam id id
-  let v : Homotopy y y :=
-    { toFun := fun p ↦ w.symm.trans w' (c p.1, p.2)
-      continuous_toFun := by
-        have := Path.continuous_transReparam_id_id
-        fun_prop
-      map_zero_left := fun t ↦ by simp [c, Path.transReparam_zero]
-      map_one_left := fun t ↦ by simp [c, Path.transReparam_one] }
-  have hv (p : unitInterval × AddCircle (1 : ℝ)) : v p = w.symm.trans w' (c p.1, p.2) := rfl
+  let v := (w.symm.trans w').reparamTime c Path.continuous_transReparam_id_id
+    (Path.transReparam_zero (by simp)) (Path.transReparam_one (by simp))
   obtain ⟨F, hF⟩ := v.exists_apply_ofUnitInterval_eq (p := 1)
   have hFg : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       F (s, t) = rectangleTrans ū u' (s, t) := by
@@ -101,7 +106,7 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
       simp [AddCircle.ofUnitInterval_apply]
     have hr := rectangleTrans_apply_eq_ite hglue ⟨s, hs⟩ t
     simp only at hr
-    rw [hs', hF, hv, trans_apply, hr]
+    rw [hs', hF, reparamTime_apply, trans_apply, hr]
     split_ifs with h
     · rw [symm_apply, hw _ _ ht]
       simp [ū, c, unitInterval.symm]
@@ -114,12 +119,10 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
       cylinderHomologyClass_eq_zero_of_homotopic
         (Homotopic.of_reparam c Path.continuous_transReparam_id_id
           (Path.transReparam_zero (by simp)) (Path.transReparam_one (by simp))
-          fun s t ↦ (hv (s, t)).symm).symm
-    have hr₀ : (w.symm.trans w).cylinderHomologyClass (refl y) = 0 :=
-      cylinderHomologyClass_eq_zero_of_homotopic (Homotopic.symm_trans w)
-    rw [← cylinderHomologyClass_add_cylinderHomologyClass _ (w.symm.trans w'), hv₀, zero_add,
-      ← cylinderHomologyClass_add_cylinderHomologyClass _ (w.symm.trans w), hr₀, add_zero,
-      cylinderHomologyClass_trans_trans, cylinderHomologyClass_self, zero_add]
+          fun s t ↦ reparamTime_apply _ _ _ _ (s, t)).symm
+    rw [← cylinderHomologyClass_add_cylinderHomologyClass _ (w.symm.trans w'), hv₀, zero_add]
+    simpa using (cylinderHomologyClass_trans_symm_refl w.symm w'.symm).trans
+      (cylinderHomologyClass_symm_symm w w')
   have h₃ : w.cylinderHomologyClass w' =
       -ContinuousMap.singularHomologyMap ℤ 2 F (addCircleProdFundamentalClass 1 1) := by
     rw [cylinderHomologyClass_swap, ← h₂, cylinderHomologyClass_refl_eq_singularHomologyMap v F hF]
