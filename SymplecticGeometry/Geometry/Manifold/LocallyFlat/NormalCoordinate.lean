@@ -58,7 +58,10 @@ Followed by `g × id`, for a homeomorphism `g : F ≃ₜ F'` that fixes `0`, a n
 `(ν, C)` becomes one of `(g ∘ ν, C)` (`SymplecticGeometry.IsNormalSliceChart.trans_prodCongr_refl`).
 Together with `trans`, this moves a normal slice chart along a homeomorphism of `T` that preserves
 `C` and the interior and changes `ν` by such a `g`
-(`SymplecticGeometry.IsNormalSliceChart.homeomorph_trans`).
+(`SymplecticGeometry.IsNormalSliceChart.homeomorph_trans`). Applied at every point of `C`, it
+shows that `g ∘ ν` is a normal coordinate of `C` when `ν` is
+(`SymplecticGeometry.IsNormalCoordinate.homeomorph_comp`), for instance for a continuous linear
+isomorphism `g` (`SymplecticGeometry.IsNormalCoordinate.continuousLinearEquiv_comp`).
 
 The product `F × H'`, with its product charts, with normal coordinate `Prod.fst` and slice
 `{0} × H'`, is an example (`SymplecticGeometry.isNormalCoordinate_fst`); for the half-space
@@ -296,6 +299,24 @@ theorem IsNormalSliceChart.homeomorph_trans {e : OpenPartialHomeomorph T (F × H
     OpenPartialHomeomorph.trans_assoc] at this
 
 namespace IsNormalCoordinate
+
+/-- **A normal coordinate followed by a homeomorphism.** If `ν` is a normal coordinate of
+`C ⊆ T` and `g : F ≃ₜ F'` fixes `0`, then `g ∘ ν` is a normal coordinate of the same `C`, for the
+same models: at each point, a normal slice chart of `ν` followed by `g × id` is one of `g ∘ ν`
+(`IsNormalSliceChart.trans_prodCongr_refl`). -/
+theorem homeomorph_comp (h : IsNormalCoordinate I I' ν C) {F' : Type*} [TopologicalSpace F']
+    [Zero F'] (g : F ≃ₜ F') (hg : g 0 = 0) : IsNormalCoordinate I I' (g ∘ ν) C := fun x hx ↦
+  ⟨_, by simpa using h.mem_chart_source ⟨x, hx⟩,
+    (h.isNormalSliceChart_chart ⟨x, hx⟩).trans_prodCongr_refl g hg⟩
+
+/-- **A normal coordinate followed by a linear isomorphism.** If `ν` is a normal coordinate of
+`C ⊆ T` and `L : F₁ ≃L[R] F₂` is a continuous linear isomorphism, then `L ∘ ν` is a normal
+coordinate of the same `C`, for the same models. -/
+theorem continuousLinearEquiv_comp {R F₁ F₂ : Type*} [Semiring R] [TopologicalSpace F₁]
+    [AddCommMonoid F₁] [Module R F₁] [TopologicalSpace F₂] [AddCommMonoid F₂] [Module R F₂]
+    {ν : T → F₁} (h : IsNormalCoordinate I I' ν C) (L : F₁ ≃L[R] F₂) :
+    IsNormalCoordinate I I' (L ∘ ν) C :=
+  h.homeomorph_comp L.toHomeomorph (map_zero L)
 
 /-- **A normal coordinate pulled back along a local homeomorphism.** Let `f : T' → T` be a local
 homeomorphism that sends a point to the manifold interior of `T` (model `I`) exactly when the
