@@ -151,6 +151,8 @@ updated at `k + 1` by `D'.succDisc μ Γ' pr` and the compact set
   transition `negGradientFlow g hf T` carries the point read from `(h p τ (ν τ p s u), ν τ p s u)`
   in box `k`, with `‖ν τ p s u‖ ≤ r k`, to the point read from `(Γ' τ p s u, u)` in box `k + 1`,
   and `pr (Γ' τ p s u) = s`;
+* for every such member `q = (τ, p, s)`, the disc `Γ' τ p s` maps the closed ball of radius `ρ₂`
+  into the open ball of radius `r'` with `0` removed;
 * for `τ ∈ [0, a']` and `p ∈ A`, every `v` with `‖v - z‖ ≤ ε'` is `ν τ p s u` for some
   `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`;
 * every chain of `D'` along `Γ₁` with box parameters `τ' ∈ [0, a'] ^ (k + 2)` that continues a
@@ -263,6 +265,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
             (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
             (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u)) ∧
         pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2) ∧
+      (∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁',
+        MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 r' \ {0})) ∧
       (∀ τ ∈ Icc 0 a', ∀ p ∈ A, ∀ v ∈ closedBall z ε',
         ∃ s ∈ closedBall 0 δ₁', ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ν τ p s u = v) ∧
       (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ closedBall z ε',
@@ -300,7 +304,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   -- The entrance radius `ρ₂`.
   set ρ₂ := min δ₂' r'
   obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, haT₁, haτ₁, hP', hE', hdet, hexit,
-    hbroken, hν, hcov, hreach⟩ :=
+    hbroken, hν, hΓr, hcov, hreach⟩ :=
     Hs ρ₂ ⟨lt_min hδ₂' hr'.1, le_rfl⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
   -- The complement `H` of the line of the velocity of the slice coordinate; the cut to `H` is
   -- by `IsParamChart.mono` and `HasChainExitGraphs.mono`.
@@ -312,7 +316,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
       H.isClosed_of_finiteDimensional)) (prod_mono subset_rfl inter_subset_left),
     hE'.mono (prod_mono subset_rfl inter_subset_left),
     hdet.mono (prod_mono subset_rfl inter_subset_left),
-    hexit.mono (prod_mono subset_rfl inter_subset_left), hbroken, hν, hcov, hreach⟩
+    hexit.mono (prod_mono subset_rfl inter_subset_left), hbroken, hν, hΓr, hcov,
+    hreach⟩
 
 /-- **The gluing through the first `n + 1` boxes.** Let the critical points `c 1, …, c (n + 1)`
 of `D` be joined by the orbits of a broken trajectory: for `j < n`, the point `x j` lies in the
@@ -445,7 +450,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (hpos k (by omega))
     -- The step at box `k + 1`, applied to the data with the boxes `1, …, k` already changed.
     obtain ⟨ρ₂, r'', T, C, hC, pr, -, H, -, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', -, -,
-      hρ₂, hr''0, hr''le, -, -, hP', hE', hdet, hexit, hbroken, -, -, -⟩ :=
+      hρ₂, hr''0, hr''le, -, -, hP', hE', hdet, hexit, hbroken, -, -, -, -⟩ :=
       IsParamChart.exists_succ_of_brokenChain (D := { D with ρ₀ := ρ₀k, r := rk, T := Tk }) hMS
         (hc k (by omega)) (hc (k + 1) le_rfl) (hnd k (by omega)) (hind k (by omega))
         (hind' k (by omega)) (hρ' k (by omega)) (hρq k (by omega)) (hU k (by omega))

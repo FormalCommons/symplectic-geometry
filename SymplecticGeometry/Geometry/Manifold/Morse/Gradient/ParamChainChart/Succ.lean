@@ -524,6 +524,8 @@ radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1` (`BoxChainDat
   transition `negGradientFlow g hf T` carries the point read from `(h p τ (ν τ p s u), ν τ p s u)`
   in box `k`, with `‖ν τ p s u‖ ≤ r k`, to the point read from `(Γ' τ p s u, u)` in box `k + 1`,
   and the disc point `Γ' τ p s u` has slice coordinate `pr (Γ' τ p s u) = s`;
+* for every such member `q = (τ, p, s)`, the disc `Γ' τ p s` maps the closed ball of radius `ρ₂`
+  into the open ball of radius `r'` with `0` removed;
 * for `τ ∈ [0, a']` and `p ∈ A`, every exit vector `v` with `‖v - z‖ ≤ ε'` is `ν τ p s u` for
   some `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`;
 * every chain of `D'` along `Γ₁` with box parameters `τ' ∈ [0, a'] ^ (k + 2)` that continues a
@@ -642,6 +644,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
               (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
               (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u)) ∧
           pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2) ∧
+        (∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
+          MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 r' \ {0})) ∧
         (∀ τ ∈ Icc 0 a', ∀ p ∈ A, ∀ v ∈ closedBall z ε',
           ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
             ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ν τ p s u = v) ∧
@@ -710,7 +714,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     hρ₂.1.le hρr hread hread' hSs hUu hP hE hA₁ hmc hm (fun q hq u hu ↦ (hνT q hq u hu).1) hball
     (fun q hq u hu ↦ (hνT q hq u hu).2) hh₁ hσm hP'eq hP'c (hinj hP.injOn) hP'mem hP'h hP'e hνz
   -- A chain with box parameters in `[0, a']` is one with box parameters in `[0, a]`.
-  exact ⟨h1, h2, h3, h4, h5, hνT, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
+  exact ⟨h1, h2, h3, h4, h5, hνT, hball, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
     fun τ' hτ' y hy v hv x hx ↦ hreach τ' hτ' y hy v hv x
       ((D.updateBox (k + 1) ρ₂ r' T).pieceChains_mono (Icc_subset_Icc_right haa) _ hx)⟩
 
