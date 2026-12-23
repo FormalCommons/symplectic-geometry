@@ -504,7 +504,7 @@ theorem curveLift_eq_of_blowdown_comp {U : Set ℂ} (hU : IsOpen U) (hu : Analyt
     t.property
   simpa [v] using h
 
-open TauCeti TauCeti.Manifold TopologicalSpace in
+open TauCeti in
 /-- The real derivative of the lift of a curve off the zeros of the curve. At `t` with `u` complex
 differentiable at `t` and `u t ≠ 0`, the derivative of `curveLift u` along `c` is the derivative
 of the inverse of the blowdown off the exceptional divisor, read in the model, at `u t` along
@@ -517,7 +517,7 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
   -- Near `t`, the curve `u` as a curve `ũ` in `E ∖ 0`, with the derivative of `u` at `t`.
   obtain ⟨ũ, hũt, hev, hũd⟩ := HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq
     (U := puncturedSpace (Fin (n + 1) → ℂ)) (mem_puncturedSpace.2 h0)
-    (hu.restrictScalars ℝ).mdifferentiableAt.hasMFDerivAt
+    (hu.restrictScalars ℝ).hasFDerivAt.hasMFDerivAt
   have hne : ∀ᶠ s in 𝓝 t, u s ≠ 0 := hu.continuousAt.eventually_ne h0
   -- Near `t`, the lift is `ũ` followed by the inverse of the blowdown off the divisor.
   set Ψ : puncturedSpace (Fin (n + 1) → ℂ) → BlowupModel n :=
@@ -529,13 +529,10 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
     simp [Ψ, ← hsũ, curveLift_of_ne_zero hs]
   have h₁ := (((hΨ.mdifferentiableAt (by simp)).hasMFDerivAt.comp t
     hũd).congr_of_eventuallyEq_abuse hlift).mfderiv
-  have h₂ : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) u t c = c • deriv u t :=
-    ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply u t c).trans
-        (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
-      ((mvfderiv_eq_fderiv_apply u t c).trans (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c))
   rw [← hũt]
   -- The tangent spaces at `curveLift u t` and at `Ψ (ũ t)` are both `E`.
-  exact (DFunLike.congr_fun h₁ c).trans (congrArg _ h₂)
+  exact (DFunLike.congr_fun h₁ c).trans
+    (congrArg _ (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c))
 
 /-- The chain rule for `blowdown ∘ curveLift u = u`: at `t` where the lift is real
 differentiable, the real differential of `blowdown` at `curveLift u t` sends the derivative of the
@@ -552,7 +549,6 @@ theorem mfderiv_blowdown_mfderiv_curveLift_eq_mfderiv
   exact (mfderiv_comp_apply t hb hlift c).symm.trans
     (congrArg (fun g ↦ mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) g t c) hfun)
 
-open TauCeti in
 /-- The chain rule for `blowdown ∘ curveLift u = u`: at `t` where `u` is complex differentiable
 and its lift is real differentiable, the real differential of `blowdown` at `curveLift u t` sends
 the derivative of the lift along `c` to `c • u'(t)`. -/
@@ -561,11 +557,9 @@ theorem mfderiv_blowdown_mfderiv_curveLift (hu : DifferentiableAt ℂ u t)
     mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) blowdown (curveLift u t)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) (curveLift u) t c) =
       (c • deriv u t : Fin (n + 1) → ℂ) :=
-  -- The tangent spaces of `ℂ` and of `E` are `ℂ` and `E`.
-  (mfderiv_blowdown_mfderiv_curveLift_eq_mfderiv hlift c).trans
-    (((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply u t c).trans
-        (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
-      ((mvfderiv_eq_fderiv_apply u t c).trans (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c)))
+  (mfderiv_blowdown_mfderiv_curveLift_eq_mfderiv hlift c).trans <| by
+    rw [(hu.restrictScalars ℝ).hasFDerivAt.hasMFDerivAt.mfderiv]
+    exact hu.fderiv_restrictScalars_eq_smul_deriv ℝ c
 
 /-! ### The lift of a line through the origin -/
 
