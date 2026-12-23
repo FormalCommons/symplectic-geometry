@@ -56,9 +56,10 @@ dimension [Pardon2016, §8.7].
   family of MF-sets, its inclusions, the morphism out of it given by a family of morphisms, and
   the coproduct of a family of morphisms.
 * `SymplecticGeometry.MFSet.attachCells`, `SymplecticGeometry.MFSet.toAttachCells`,
-  `SymplecticGeometry.MFSet.attachCellsIdx`: the MF-set obtained by attaching a family of cells
-  along morphisms from their boundaries, the morphism from the MF-set they are attached to, and
-  the indices of the attached cells.
+  `SymplecticGeometry.MFSet.facesToAttachCells`, `SymplecticGeometry.MFSet.attachCellsIdx`: the
+  MF-set obtained by attaching a family of cells along morphisms from their boundaries, the
+  morphisms to it from the MF-set they are attached to and from the coproduct of the faces of the
+  cells, and the indices of the attached cells.
 
 ## Main results
 
@@ -76,7 +77,9 @@ dimension [Pardon2016, §8.7].
   `SymplecticGeometry.MFSet.attachCells_faceIdx_attachCellsIdx`,
   `SymplecticGeometry.MFSet.attachCells_faceIso_attachCellsIdx`: the cell of a new index, and its
   face indices and face identifications at the proper strata.
-* `SymplecticGeometry.MFSet.attachCells_isPushout`: the square of the attachment is a pushout.
+* `SymplecticGeometry.MFSet.attachCells_condition`,
+  `SymplecticGeometry.MFSet.attachCells_isPushout`:
+  the square of the attachment commutes, and is a pushout square.
 
 ## References
 
@@ -196,15 +199,11 @@ theorem restrictι_injective : Function.Injective (Y.restrictι S hS).map :=
 
 /-! ### The boundary of a cell -/
 
-/-- A stratum of a face of `C` at a stratum other than `⊤` is not `⊤`. -/
-theorem faces_faceIdx_ne_top {s : C.Idx} (hs : s ≠ ⊤) (t : (C.face s).Idx) : t.val ≠ ⊤ :=
-  ne_top_of_le_ne_top hs t.property
-
 /-- The **boundary** of a cell `C`: the sub-MF-set of the MF-set of faces of `C` on the strata
 other than `⊤`. -/
 @[expose, reducible]
 def boundary : MFSet.{u} :=
-  (faces C).restrict {s | s ≠ ⊤} fun _ hs t => faces_faceIdx_ne_top C hs t
+  (faces C).restrict {s | s ≠ ⊤} fun _ hs t => ne_top_of_le_ne_top hs t.property
 
 /-- The inclusion of the boundary of a cell into the MF-set of its faces. -/
 @[expose, reducible]
@@ -346,12 +345,10 @@ to `⟨a, (g a).map i⟩`, through the isomorphism of cells of `g a` at `i`. -/
 def sigmaMap (g : ∀ a, Y a ⟶ Z a) : sigma Y ⟶ sigma Z :=
   sigmaDesc fun a => g a ≫ sigmaι Z a
 
-@[simp]
 theorem sigmaMap_map (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
     (sigmaMap g).map i = ⟨i.1, (g i.1).map i.2⟩ :=
   (rfl)
 
-@[simp]
 theorem sigmaMap_iso (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
     (sigmaMap g).iso i = (g i.1).iso i.2 :=
   Category.comp_id _
@@ -428,7 +425,7 @@ theorem top_notMem_range_sigmaMap_boundaryι (a : α) :
       Set.range (sigmaMap fun a => boundaryι (C a)).map := by
   rintro ⟨⟨a', s⟩, hs⟩
   obtain ⟨rfl, hs⟩ := Sigma.mk.inj_iff.mp hs
-  exact s.property (eq_of_heq hs)
+  exact top_notMem_range_boundaryι (C a') ⟨s, eq_of_heq hs⟩
 
 /-- The index of the attached cell `C a` in the attachment. -/
 @[expose, reducible]
