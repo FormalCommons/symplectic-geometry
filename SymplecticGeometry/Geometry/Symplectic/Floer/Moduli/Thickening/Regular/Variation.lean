@@ -253,6 +253,24 @@ theorem cylinderFaceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
         simplexFaceRetract e (v.flowLine p.1 i p.2.1)) :=
   (rfl)
 
+@[simp]
+theorem fst_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
+    (i : Fin (x.domain.length + 1)) (p : ℝ × (ℝ × ℝ)) :
+    (v.cylinderFaceMap e i p).1 = v.u p.1 (x.domain.cylinderPoint i p.2) :=
+  (rfl)
+
+@[simp]
+theorem fst_snd_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
+    (i : Fin (x.domain.length + 1)) (p : ℝ × (ℝ × ℝ)) :
+    (v.cylinderFaceMap e i p).2.1 = (p.2.2 : AddCircle (1 : ℝ)) :=
+  (rfl)
+
+@[simp]
+theorem snd_snd_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
+    (i : Fin (x.domain.length + 1)) (p : ℝ × (ℝ × ℝ)) :
+    (v.cylinderFaceMap e i p).2.2 = simplexFaceRetract e (v.flowLine p.1 i p.2.1) :=
+  (rfl)
+
 /-- The family read through a face on a cylinder is jointly smooth in the parameter and the
 point `(s, t)` of the cylinder. -/
 theorem contMDiff_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
@@ -286,9 +304,7 @@ face on the cylinder. -/
 theorem cylinderFaceMap_zero {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (y : ℝ × ℝ) :
     v.cylinderFaceMap e i (0, y) = x.faceMap e (x.domain.cylinderPoint i y) := by
-  rw [cylinderFaceMap_def, PreTrajectory.faceMap_def, TrajectoryDomain.cylinderCoord_cylinderPoint,
-    TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply, u_zero,
-    flowLine_zero]
+  simp [cylinderFaceMap_def, PreTrajectory.faceMap_def]
 
 /-! ### The constant variation -/
 
