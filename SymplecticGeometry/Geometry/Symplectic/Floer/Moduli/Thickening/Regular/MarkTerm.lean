@@ -77,7 +77,9 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
   (`markCorrection`) of the displacements of `u` from `x.u` (`SymplecticGeometry.chartDisplacement`)
   and of `s` from the simplex coordinate of `x`, carried to the fibre over `x.b α` by the
   differential of `x.φ α`. As `(x.φ α).perm = 1`, the `k`-th entry moves the `k`-th auxiliary
-  mark of the fibre, and no reindexing is needed.
+  mark of the fibre, and no reindexing is needed. Its `k`-th entry is the linear map
+  `Floer.ThickenedTrajectory.markDirectionL x α k` applied to the two displacements
+  (`markDirection_apply_eq_markDirectionL`).
 * `Floer.ThickenedTrajectory.markTerm x w α e u s z y`: the derivative in the marks of the pullback
   along `w α` (`CurveChart.pullbackIsoDeriv`) in that direction, composed with the differential
   of `x.φ α` at `z`.
@@ -96,6 +98,7 @@ frozen ones (`regCylinderTerm_self`, `regSphereTerm_self`), and the thickened eq
 them in place of the perturbation terms (`floerOperator_add_regCylinderTerm`,
 `cauchyRiemannSection_add_regSphereTerm`). The construction adapts
 `SymplecticGeometry.StableMap.ThickenedMap.markDirection`,
+`SymplecticGeometry.StableMap.ThickenedMap.markDirectionL`,
 `SymplecticGeometry.StableMap.ThickenedMap.markTermIn` and
 `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation`; unlike there, no antilinear part is
 taken in the terms, since the Floer equations of a thickened trajectory take it themselves.
@@ -489,6 +492,30 @@ theorem markDirection_apply (k : Fin α.val.2.r) (u : x.domain.punctured → M)
             s (x.extraMarkPoint α k) -
               x.domain.simplexCoord x.flowLine (x.extraMarkPoint α k))) :=
   (rfl)
+
+/-- The linear map behind the `k`-th entry of the motion of the extra marks: the mark correction
+(`ThickenedTrajectory.markCorrection`) followed by the differential of `x.φ α` at the `k`-th
+extra mark, read as a map from the pairs of displacements to `ℂ`. -/
+def markDirectionL (k : Fin α.val.2.r) : E × (Fin n → ℝ) →L[ℝ] ℂ :=
+  LinearMap.toContinuousLinearMap
+    ((mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) :
+      ℂ →L[ℝ] ℂ).toLinearMap ∘ₗ (x.markCorrection α k : E × (Fin n → ℝ) →ₗ[ℝ] ℂ))
+
+theorem markDirectionL_apply (k : Fin α.val.2.r) (d : E × (Fin n → ℝ)) :
+    x.markDirectionL α k d =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) (x.markCorrection α k d) :=
+  (rfl)
+
+/-- The `k`-th entry of the motion of the extra marks is `ThickenedTrajectory.markDirectionL`
+applied to the pair of the displacement of `u` from `x.u` and of the difference of `s` and the
+simplex coordinate of `x`, at the `k`-th extra mark. -/
+theorem markDirection_apply_eq_markDirectionL (k : Fin α.val.2.r) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ) :
+    x.markDirection α u s k =
+      x.markDirectionL α k
+        ((chartDisplacement I (x.u (x.extraMarkPoint α k)) (u (x.extraMarkPoint α k)) : E),
+          s (x.extraMarkPoint α k) - x.domain.simplexCoord x.flowLine (x.extraMarkPoint α k)) :=
+  (x.markDirectionL_apply α k _).symm
 
 /-- **Where `u` and `s` agree with `x` at the extra marks, the marks do not move**: if `u`
 agrees with `x.u` and `s` with the simplex coordinate of `x` at each extra mark, both

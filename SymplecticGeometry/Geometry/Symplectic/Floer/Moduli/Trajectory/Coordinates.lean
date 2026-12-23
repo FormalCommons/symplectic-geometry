@@ -52,6 +52,8 @@ read off as a map on the glued curve.
   `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_spherePoint`: a point of a tree of
   spheres has the coordinates of its point of attachment.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_cylinderPoint_eq_or_exists_spherePoint_eq`:
+  every point of the punctured domain is a `cylinderPoint` or a `spherePoint`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_eq`,
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_of_notMem_range`: the values of a
@@ -316,6 +318,21 @@ theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
     Continuous (D.spherePoint hv) :=
   (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
     fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
+
+/-- **Every point of the punctured domain lies on a cylinder or on a tree of spheres**: it is
+`cylinderPoint i p` for a cylinder `i` and coordinates `p`, or `spherePoint hv y` for a point `y`
+of a component `v` that is not a cylinder. -/
+theorem exists_cylinderPoint_eq_or_exists_spherePoint_eq (z : D.punctured) :
+    (∃ i p, D.cylinderPoint i p = z) ∨
+      ∃ (v : D.V) (hv : v ∉ range D.cylinders) (y : OnePoint ℂ), D.spherePoint hv y = z := by
+  obtain ⟨z, hz⟩ := z
+  induction z using Quotient.inductionOn with
+  | h q =>
+    obtain ⟨v, y⟩ := q
+    by_cases hv : v ∈ range D.cylinders
+    · obtain ⟨i, rfl⟩ := hv
+      exact .inl ⟨i, D.exists_cylinderPoint_eq hz⟩
+    · exact .inr ⟨v, hv, y, Subtype.ext (D.coe_spherePoint hv y)⟩
 
 /-! ### Maps on the punctured domain with a parameter -/
 
