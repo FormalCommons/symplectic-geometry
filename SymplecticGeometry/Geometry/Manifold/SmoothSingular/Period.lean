@@ -102,8 +102,8 @@ theorem closedFormHomologyPeriod_hurewiczIntHom (φ : closedForms I M 2) (x : M)
     (hv.contMDiff.comp (contDiff_snd.prodMk contDiff_fst).contMDiff) f fun t ht s hs ↦ ?_).symm
   lift t to unitInterval using ht
   lift s to unitInterval using hs
-  rw [hf, IsSmoothSphere.genLoop_apply, Function.comp_apply]
-  rfl
+  rw [hf, IsSmoothSphere.genLoop_apply, Function.comp_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one]
 
 end TauCeti
 
