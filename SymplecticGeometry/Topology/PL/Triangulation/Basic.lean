@@ -14,6 +14,7 @@ public import TauCeti.Topology.Triangulable.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
@@ -1038,6 +1039,20 @@ theorem equivVertices_symm_apply_val (v : L.vertices) :
     ((equivVertices L).symm v).val = v :=
   (rfl)
 
+variable {L} in
+/-- A vertex of `L` is determined by its point of the coordinate space. -/
+theorem val_injective : Function.Injective (Vertex.val : Vertex L → ι → ℝ) :=
+  fun _ _ => Vertex.ext
+
+/-- Followed by the inclusion of the subtype `L.vertices`, the relabelling `equivVertices` is the
+point of the coordinate space of a vertex. -/
+theorem equivVertices_toEmbedding_trans_subtype :
+    (equivVertices L).toEmbedding.trans (Function.Embedding.subtype (· ∈ L.vertices)) =
+      ⟨Vertex.val, val_injective⟩ :=
+  Function.Embedding.ext fun v => by
+    rw [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Function.Embedding.coe_subtype,
+      coe_equivVertices_apply, Function.Embedding.coeFn_mk]
+
 instance [Finite L.vertices] : Finite (Vertex L) :=
   (equivVertices L).finite_iff.2 ‹_›
 
@@ -1058,27 +1073,19 @@ theorem vertexScheme_toPreAbstractSimplicialComplex [DecidableEq (Vertex L)] :
   simp only [vertexScheme]
   congr!
 
-open Classical in
-variable {L} in
-/-- Relabelling along an equivalence: a finite set lies in the relabelled family exactly when its
-image under the inverse lies in the family. -/
-theorem mem_map_equivVertices_symm_iff [DecidableEq (Vertex L)]
-    {P : PreAbstractSimplicialComplex L.vertices} {σ : Finset (Vertex L)} :
-    σ ∈ P.map (equivVertices L).symm ↔ σ.image (equivVertices L) ∈ P := by
-  rw [← PreAbstractSimplicialComplex.image_mem_map_iff (equivVertices L).symm.injective,
-    Finset.image_image, Equiv.symm_comp_self, Finset.image_id]
-
-open Classical in
 variable {L} in
 /-- A finite set of vertices of `L` is a face of the vertex scheme on `Vertex L` exactly when its
 points span a simplex of `L`. -/
+@[simp]
 theorem mem_vertexScheme_iff {σ : Finset (Vertex L)} :
-    σ ∈ vertexScheme L ↔ σ.image Vertex.val ∈ L.faces := by
+    σ ∈ vertexScheme L ↔ σ.map ⟨Vertex.val, val_injective⟩ ∈ L.faces := by
+  classical
   rw [← AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-    vertexScheme_toPreAbstractSimplicialComplex, mem_map_equivVertices_symm_iff,
+    vertexScheme_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
     AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-    Geometry.SimplicialComplex.mem_vertexScheme_iff, Finset.map_eq_image, Finset.image_image]
-  simp only [Function.comp_def, Function.Embedding.coe_subtype, coe_equivVertices_apply]
+    Geometry.SimplicialComplex.mem_vertexScheme_iff, Finset.map_map,
+    equivVertices_toEmbedding_trans_subtype]
 
 open Classical in
 /-- The relabelling `equivVertices`, as a simplicial map from the vertex scheme on `Vertex L` to
@@ -1087,16 +1094,11 @@ def toVertexScheme : PreAbstractSimplicialComplex.SimplicialMap
     (vertexScheme L).toPreAbstractSimplicialComplex
     L.vertexScheme.toPreAbstractSimplicialComplex where
   toFun := equivVertices L
-  map_face' _ hσ := mem_map_equivVertices_symm_iff.1 hσ
-
-open Classical in
-/-- The inverse relabelling, as a simplicial map from Tau Ceti's vertex scheme of `L` to the
-vertex scheme on `Vertex L`. -/
-def ofVertexScheme : PreAbstractSimplicialComplex.SimplicialMap
-    L.vertexScheme.toPreAbstractSimplicialComplex
-    (vertexScheme L).toPreAbstractSimplicialComplex where
-  toFun := (equivVertices L).symm
-  map_face' _ hσ := PreAbstractSimplicialComplex.mem_map_iff.2 ⟨_, hσ, rfl⟩
+  map_face' σ hσ := by
+    rw [vertexScheme_toPreAbstractSimplicialComplex,
+      PreAbstractSimplicialComplex.mem_map_equiv_symm_iff, Finset.map_eq_image,
+      Equiv.coe_toEmbedding] at hσ
+    exact hσ
 
 open Classical in
 @[simp]
@@ -1104,41 +1106,30 @@ theorem coe_toVertexScheme : ⇑(toVertexScheme L) = equivVertices L :=
   (rfl)
 
 open Classical in
-@[simp]
-theorem coe_ofVertexScheme : ⇑(ofVertexScheme L) = (equivVertices L).symm :=
-  (rfl)
-
-open Classical in
 /-- The homeomorphism between the realization of the vertex scheme on `Vertex L` and that of Tau
-Ceti's vertex scheme of `L`, which relabels barycentric coordinates along `equivVertices`. -/
+Ceti's vertex scheme of `L`, which relabels barycentric coordinates along `equivVertices`
+(`Retriangulation.Vertex.realizationHomeomorph_apply`). Its inverse is the realization of the
+inverse relabelling, as a simplicial map by Tau Ceti's
+`PreAbstractSimplicialComplex.SimplicialMap.ofMapLE`. -/
 noncomputable def realizationHomeomorph :
     Realization (vertexScheme L) ≃ₜ Realization L.vertexScheme :=
-  (toVertexScheme L).realizationHomeomorph (ofVertexScheme L)
+  (toVertexScheme L).realizationHomeomorph
+    (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE (equivVertices L).symm
+      (vertexScheme_toPreAbstractSimplicialComplex L).ge)
     (DFunLike.ext _ _ fun _ => by simp) (DFunLike.ext _ _ fun _ => by simp)
+
+open Classical in
+/-- `realizationHomeomorph` is the realization of the simplicial map `toVertexScheme`. -/
+theorem realizationHomeomorph_apply (y : Realization (vertexScheme L)) :
+    realizationHomeomorph L y = (toVertexScheme L).realizationMap y := by
+  rw [realizationHomeomorph, PreAbstractSimplicialComplex.SimplicialMap.realizationHomeomorph_apply]
 
 @[simp]
 theorem realizationHomeomorph_apply_val (y : Realization (vertexScheme L)) :
     (realizationHomeomorph L y).val = Finsupp.mapDomain (equivVertices L) y.val := by
   classical
-  rw [realizationHomeomorph,
-    PreAbstractSimplicialComplex.SimplicialMap.realizationHomeomorph_apply,
+  rw [realizationHomeomorph_apply,
     PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, coe_toVertexScheme]
-
-open Classical in
-variable {L} in
-/-- A point of the realization of the vertex scheme on `Vertex L` lies in the polyhedron of a
-family of faces relabelled along `equivVertices` exactly when its image under
-`realizationHomeomorph` lies in the polyhedron of the family. -/
-theorem mem_realizationPolyhedron_map_iff [DecidableEq (Vertex L)]
-    {P : PreAbstractSimplicialComplex L.vertices} {y : Realization (vertexScheme L)} :
-    y ∈ AbstractSimplicialComplex.realizationPolyhedron (vertexScheme L)
-        (P.map (equivVertices L).symm) ↔
-      realizationHomeomorph L y ∈ AbstractSimplicialComplex.realizationPolyhedron
-        L.vertexScheme P := by
-  rw [AbstractSimplicialComplex.mem_realizationPolyhedron,
-    AbstractSimplicialComplex.mem_realizationPolyhedron, realizationHomeomorph_apply_val,
-    Finsupp.mapDomain_support_of_injective (equivVertices L).injective,
-    mem_map_equivVertices_symm_iff]
 
 end Retriangulation.Vertex
 
@@ -1258,7 +1249,7 @@ def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedT
     simp only [Equiv.symm_apply_apply]
 
 @[simp]
-theorem coe_defaultVerticesOrderIso_apply (v : s.ι) :
+theorem defaultVerticesOrderIso_apply_val (v : s.ι) :
     (defaultVerticesOrderIso v).val = Pi.single v 1 :=
   s.K.coe_coordComplexVerticesEquiv_apply v
 
@@ -1268,7 +1259,7 @@ retriangulation back to `v`. -/
 theorem defaultVerticesOrderIso_symm_mk_single (v : s.ι)
     (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
     defaultVerticesOrderIso.symm ⟨Pi.single v 1, hv⟩ = v :=
-  defaultVerticesOrderIso.symm_apply_eq.mpr (Vertex.ext (coe_defaultVerticesOrderIso_apply v).symm)
+  defaultVerticesOrderIso.symm_apply_eq.mpr (Vertex.ext (defaultVerticesOrderIso_apply_val v).symm)
 
 /-- In the order of the trivial retriangulation, the vertex `Pi.single v 1` is below
 `Pi.single w 1` exactly when `v ≤ w`. -/

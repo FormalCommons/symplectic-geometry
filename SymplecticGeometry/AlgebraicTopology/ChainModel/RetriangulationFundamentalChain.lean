@@ -83,8 +83,6 @@ namespace PLCell
 
 namespace IsCompatible
 
-open OrderedTriangulation.Retriangulation (Vertex)
-
 universe u
 
 variable {X : PLCell.{u}} {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r)
@@ -115,12 +113,11 @@ theorem fundamentalChain_injective (s : X.Idx) : Function.Injective (hr.fundamen
   (PLCell.fundamentalChain_injective (X := hr.toPLCell) s).comp (LinearEquiv.injective _)
 
 /-- The fundamental chain of a stratum `s` for a compatible retriangulation `r` is supported on
-the stratum subcomplex of `r` at `s`, relabelled onto the vertices of `r`: the simplices of `r`
-whose closed simplices lie in the closed stratum of `s`. -/
+the stratum subcomplex of `r` at `s`: the simplices of `r` whose closed simplices lie in the
+closed stratum of `s`. -/
 theorem fundamentalChain_mem_supportedOn (s : X.Idx) (z : X.orientation s) :
     hr.fundamentalChain s z ∈
-      supportedOn hr.toPLCell.triangulation.K ℤ
-        ((stratumSubcomplex r s).map (Vertex.equivVertices r.complex).symm) (X.dim s) :=
+      supportedOn hr.toPLCell.triangulation.K ℤ (stratumSubcomplex r s) (X.dim s) :=
   PLCell.fundamentalChain_mem_supportedOn (X := hr.toPLCell) s _
 
 /-- The **boundary formula** of the fundamental chain for a compatible retriangulation: for a
@@ -185,7 +182,7 @@ theorem fundamentalSingularChainOn_eq (s : X.Idx) (z : X.orientation s) :
       (((singularChains (ULift.{u} ℤ)).map
         (TopPair.Hom.fst (hr.toPLCell.realizationPolyhedronPairIso s).hom)).f (X.dim s)).hom
         (((affineSingularChainMapOn hr.toPLCell.triangulation.K (ULift.{u} ℤ)
-          ((stratumSubcomplex r s).map (Vertex.equivVertices r.complex).symm)).f (X.dim s)).hom
+          (stratumSubcomplex r s)).f (X.dim s)).hom
           ⟨Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom (map_zero _)
               (hr.fundamentalChain s z),
             (mapRange_mem_supportedOn_iff
