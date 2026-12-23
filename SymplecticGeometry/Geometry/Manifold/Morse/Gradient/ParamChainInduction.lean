@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Icc
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 
@@ -64,7 +65,8 @@ by the step.
   `BoxChainData.eventually_exists_flow_eq_of_read_eq_of_zero`: the orbit conditions in the last
   box that the backward move asks for, at a positive last parameter and at the parameter `0`,
   hold for all small times `t ≤ 0` when the entrance disc of the last box lies in the open box.
-  They rest on `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball`.
+  They rest on
+  `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`.
 
 ## References
 
@@ -864,18 +866,14 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.Re
   have hy₀K : (Γ j x₀ τ p b w₀, w₀) ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
       closedBall (0 : (D.B j).unstable) (D.r j) :=
     ⟨ball_subset_closedBall hy₀.1, ball_subset_closedBall hy₀.2⟩
-  filter_upwards [eventually_forall_flow_mem_of_mem_ball (hΦj.map_zero _ hy₀K) hadd
-    (hcont _ hy₀K) hy₀] with t ht ht0 y hy hyq u hu
-  obtain ⟨hback, hret, hT⟩ := ht ht0
+  filter_upwards [eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball
+    (hΦj.map_zero _ hy₀K) (fun a b ↦ hadd a b _ hy₀K) (hcont _ hy₀K 0 ⟨le_rfl, zero_le_one⟩)
+    hy₀] with t ht ht0 y hy hyq u hu
+  obtain ⟨hback, hfwd, hret, hT⟩ := ht ht0
   have htK := hback t ⟨le_rfl, ht0⟩
   -- Box `j` reads `Φ j t` of the entrance coordinate as the flow of the entrance point.
-  have hr : (D.B j).read (D.Φ j t (Γ j x₀ τ p b w₀, w₀)) =
-      negGradientFlow g hf t ((D.B j).read (Γ j x₀ τ p b w₀, w₀)) := by
-    have h₁ := D.readsFlow_def.1 hΦ j (-t) _ (neg_nonneg.2 ht0) fun u hu ↦ hT 0 (fun u' hu' ↦ by
-        rw [le_antisymm hu'.2 hu'.1, hΦj.map_zero _ hy₀K]
-        exact hy₀K) u (by rwa [zero_sub])
-    rw [hret] at h₁
-    rw [← h₁, ← Flow.map_add, add_neg_cancel, Flow.map_zero_apply]
+  have hr := D.read_eq_negGradientFlow_read_of_nonpos hΦ ht0 hfwd
+  rw [hret] at hr
   obtain rfl := (D.B j).injOn_read hread hy htK (hyq.trans hr.symm)
   exact hT _ hseg u hu
 
@@ -921,10 +919,10 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
   have hy₀K : (Γ j x₀ τ p 0 0, (0 : (D.B j).unstable)) ∈
       closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
     ⟨ball_subset_closedBall hroom.1, ball_subset_closedBall hroom.2⟩
-  filter_upwards [eventually_forall_flow_mem_of_mem_ball (hΦj.map_zero _ hy₀K) hadd
-    (hcont _ hy₀K) hroom, Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 0)]
-    with t ht ht1 ht0 z₁ hz₁ hzq
-  obtain ⟨hback, hret, hT⟩ := ht ht0
+  filter_upwards [eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball
+    (hΦj.map_zero _ hy₀K) (fun a b ↦ hadd a b _ hy₀K) (hcont _ hy₀K 0 ⟨le_rfl, zero_le_one⟩)
+    hroom, Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 0)] with t ht ht1 ht0 z₁ hz₁ hzq
+  obtain ⟨hback, hfwd, hret, -⟩ := ht ht0
   have htK := hback t ⟨le_rfl, ht0⟩
   -- The chart reads only one point of the box as `q.1`.
   rw [(D.B j).injOn_read hread
@@ -939,9 +937,7 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
   refine ⟨_, htK.1, ?_⟩
   rw [show ((D.Φ j t (Γ j x₀ τ p 0 0, 0)).1, (0 : (D.B j).unstable)) =
     D.Φ j t (Γ j x₀ τ p 0 0, 0) from Prod.ext rfl h₂.symm]
-  refine ⟨fun u hu ↦ hT 0 (fun u' hu' ↦ ?_) u (by rwa [zero_sub]), hret⟩
-  rw [le_antisymm hu'.2 hu'.1, hΦj.map_zero _ hy₀K]
-  exact hy₀K
+  exact ⟨hfwd, hret⟩
 
 end BoxChainData
 
