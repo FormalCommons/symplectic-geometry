@@ -5,8 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
+public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 
 /-!
 # The coordinate complex of an abstract simplicial complex and its subcomplexes
@@ -34,6 +37,8 @@ geometric complex to which subdivisions of the coordinate complex can be restric
   `ι` onto the vertices of the coordinate complex.
 * `AbstractSimplicialComplex.coordSubcomplex`: the subcomplex of the coordinate complex spanned
   by the faces of `K` that are faces of a precomplex `M`.
+* `AbstractSimplicialComplex.coordSubcomplexVerticesEquiv`: for `M` below `K`, the bijection
+  `v ↦ Pi.single v 1` from the vertices of `M` onto those of the coordinate subcomplex.
 
 ## Main results
 
@@ -44,6 +49,11 @@ geometric complex to which subdivisions of the coordinate complex can be restric
 * `AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff`,
   `AbstractSimplicialComplex.space_coordSubcomplex`: the underlying space of the coordinate
   subcomplex spanned by `M` is the set of barycentric coordinate vectors of the polyhedron of `M`.
+* `AbstractSimplicialComplex.vertices_coordSubcomplex_of_le`: for `M` below `K`, the vertices of
+  the coordinate subcomplex are the points `Pi.single v 1` for the vertices `v` of `M`.
+* `AbstractSimplicialComplex.map_coordSubcomplexVerticesEquiv_restrict`: the bijection of vertices
+  carries the faces of the restriction of `M` to its vertices onto those of Tau Ceti's vertex
+  scheme of the coordinate subcomplex.
 
 ## Implementation notes
 
@@ -250,5 +260,71 @@ theorem space_coordSubcomplex (M : PreAbstractSimplicialComplex ι) :
   rw [space_coordComplex] at hx'
   obtain ⟨y, rfl⟩ := hx'
   exact ⟨y, (coe_mem_space_coordSubcomplex_iff y).mp hx, rfl⟩
+
+/-! ### The vertices of a coordinate subcomplex -/
+
+section Vertices
+
+variable {M : PreAbstractSimplicialComplex ι}
+
+/-- For a precomplex `M` below `K`, the vertices of the coordinate subcomplex spanned by `M` are
+the points `Pi.single v 1` for the vertices `v` of `M`. -/
+theorem vertices_coordSubcomplex_of_le (hM : M ≤ K.toPreAbstractSimplicialComplex) :
+    (K.coordSubcomplex M).vertices = (fun v => Pi.single v (1 : ℝ)) '' M.vertices := by
+  classical
+  ext x
+  rw [Geometry.SimplicialComplex.mem_vertices, PreAbstractSimplicialComplex.mem_faces,
+    toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
+    PreAbstractSimplicialComplex.singleton_mem_map_iff, Set.mem_image]
+  simp only [PreAbstractSimplicialComplex.mem_vertices]
+
+/-- For a precomplex `M` below `K`, the bijection `v ↦ Pi.single v 1` from the vertices of `M`
+onto the vertices of the coordinate subcomplex spanned by `M`. -/
+def coordSubcomplexVerticesEquiv (hM : M ≤ K.toPreAbstractSimplicialComplex) :
+    M.vertices ≃ (K.coordSubcomplex M).vertices :=
+  (Equiv.Set.image _ _ (Pi.single_left_injective (one_ne_zero (α := ℝ)))).trans
+    (Set.equivOfEq (vertices_coordSubcomplex_of_le hM).symm)
+
+/-- The bijection `coordSubcomplexVerticesEquiv` sends a vertex `v` to the point
+`Pi.single v 1`. -/
+@[simp]
+theorem coe_coordSubcomplexVerticesEquiv_apply (hM : M ≤ K.toPreAbstractSimplicialComplex)
+    (v : M.vertices) :
+    (coordSubcomplexVerticesEquiv hM v : ι → ℝ) = Pi.single (v : ι) 1 := by
+  simp only [coordSubcomplexVerticesEquiv, Equiv.trans_apply, Set.equivOfEq_apply,
+    Equiv.Set.image_apply]
+
+/-- The inverse of `coordSubcomplexVerticesEquiv` sends the vertex `Pi.single v 1` back to `v`. -/
+@[simp]
+theorem coordSubcomplexVerticesEquiv_symm_mk_single (hM : M ≤ K.toPreAbstractSimplicialComplex)
+    (v : M.vertices) (hv : Pi.single (v : ι) (1 : ℝ) ∈ (K.coordSubcomplex M).vertices) :
+    (coordSubcomplexVerticesEquiv hM).symm ⟨Pi.single (v : ι) 1, hv⟩ = v :=
+  (coordSubcomplexVerticesEquiv hM).symm_apply_eq.mpr <|
+    Subtype.ext (coe_coordSubcomplexVerticesEquiv_apply hM v).symm
+
+/-- The bijection `coordSubcomplexVerticesEquiv`, followed by the inclusion of the vertices of the
+coordinate subcomplex, is `v ↦ Pi.single v 1` on the vertices of `M`. -/
+theorem val_comp_coordSubcomplexVerticesEquiv (hM : M ≤ K.toPreAbstractSimplicialComplex) :
+    Subtype.val ∘ coordSubcomplexVerticesEquiv hM = (fun v => Pi.single v (1 : ℝ)) ∘ Subtype.val :=
+  funext (coe_coordSubcomplexVerticesEquiv_apply hM)
+
+/-- For a precomplex `M` below `K`, the bijection `coordSubcomplexVerticesEquiv` carries the faces
+of the restriction of `M` to its vertices onto the faces of Tau Ceti's vertex scheme of the
+coordinate subcomplex spanned by `M`. -/
+theorem map_coordSubcomplexVerticesEquiv_restrict (hM : M ≤ K.toPreAbstractSimplicialComplex)
+    [DecidableEq (K.coordSubcomplex M).vertices] :
+    (M.restrict M.vertices).map (coordSubcomplexVerticesEquiv hM) =
+      (K.coordSubcomplex M).vertexScheme.toPreAbstractSimplicialComplex := by
+  classical
+  apply PreAbstractSimplicialComplex.map_injective
+    (Subtype.val_injective (p := (· ∈ (K.coordSubcomplex M).vertices)))
+  dsimp only
+  rw [PreAbstractSimplicialComplex.map_map, val_comp_coordSubcomplexVerticesEquiv,
+    ← PreAbstractSimplicialComplex.map_map,
+    PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset subset_rfl,
+    ← toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
+    Geometry.SimplicialComplex.map_val_vertexScheme]
+
+end Vertices
 
 end AbstractSimplicialComplex
