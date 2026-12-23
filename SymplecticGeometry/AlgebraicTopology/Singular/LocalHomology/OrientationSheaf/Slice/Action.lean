@@ -36,7 +36,8 @@ the case of the single homeomorphism `ρ g` with `L = τ g`. On the source, the 
 the restriction is the inverse of the base change isomorphism followed by the pullback of the
 transport along `ρ g` (`SymplecticGeometry.EquivariantStructure.restrict_iso_hom`), and `g⁻¹` acts
 on `Λ` as the inverse of the base change of Tau Ceti's `LinearEquiv.orientationModuleEquiv` along
-`τ g` (`Representation.baseChange_orientation_inv_eq_symm`).
+`τ g` (`Representation.baseChange_orientation_inv_eq_symm`); the isomorphism of `g` of the twist is
+read as a morphism of sheaves through `SymplecticGeometry.EquivariantStructure.homMk_twistIso_hom`.
 
 ## References
 
@@ -132,14 +133,13 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
             _).symm.toLinearMap))).app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I))).hom := by
-    refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
-    rw [EquivariantStructure.twistIso_hom_app, hR,
-      Representation.baseChange_orientation_inv_eq_symm]
-    rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-      NatTrans.comp_app, NatTrans.comp_app,
-      Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app]
-    -- the components of the twisted morphisms are `ihom Λ` applied to the components, by definition
-    exact (Category.id_comp _).symm
+    refine congrArg (fun φ ↦ φ.hom)
+      (((orientationSheafEquivariantStructure k I ρ).restrict C hC).homMk_twistIso_hom
+        ((Representation.orientation τ).baseChange k) g |>.trans ?_)
+    rw [Representation.baseChange_orientation_inv_eq_symm]
+    -- `hR` is the isomorphism of `g` of the restriction, as a morphism of sheaves
+    congr 1
+    exact eq_whisker (Functor.congr_map _ (InducedCategory.hom_ext hR)) _
   rw [hA]
   clear hA hR
   -- the restriction of `ρ g` to `C` agrees with `(ρ g).subtype`, the map of the transport lemma;
