@@ -67,7 +67,10 @@ vanish off the segment of `α`.
   e α`: the restriction of an isomorphism to the segment of `α`, as an isomorphism of the curves
   marked by `marking α` and as an isomorphism of the marked segments; forgetting the extra marks
   gives the restriction of the isomorphism of domains
-  (`Floer.ThickenedTrajectory.Iso.toIso_reindex_inl_markedSegmentIso`).
+  (`Floer.ThickenedTrajectory.Iso.toIso_reindex_inl_markedSegmentIso`). On a component of the
+  segment it acts as the isomorphism of domains (`Floer.ThickenedTrajectory.Iso.markingIso_mk`),
+  which carries the segment of `α` to the segment of `α`
+  (`Floer.ThickenedTrajectory.Iso.vertexEquiv_mem_segmentSet_iff`).
 * `Floer.ThickenedTrajectory.Iso.sigma_mk_b_trans_φ` and `Floer.ThickenedTrajectory.Iso.b_eq`: an
   isomorphism keeps `b α` and `φ α`, which it therefore does not record.
 * `Floer.ThickenedTrajectory.IsStable x`: stability, the finiteness of the group of automorphisms;
@@ -673,6 +676,31 @@ theorem segmentIncl_markingIso_apply (e : x.Iso y) (α : A)
       PreTrajectory.Iso.domainIso e.val.hom
         (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) w) := by
   rw [coe_markingIso, TrajectoryDomain.segmentIncl_segmentIso_apply]
+
+/-- **An isomorphism carries the segment of a datum to the segment of that datum**: the
+isomorphism of domains of `e` sends a component `v` of the domain of `x` into the segment of `α`
+in `y` if and only if `v` lies in the segment of `α` in `x`. -/
+theorem vertexEquiv_mem_segmentSet_iff (e : x.Iso y) (α : A) {v : x.domain.V} :
+    (PreTrajectory.Iso.domainIso e.val.hom).toIso.vertexEquiv v ∈
+        y.domain.segmentSet (y.start α) (y.stop α) ↔
+      v ∈ x.domain.segmentSet (x.start α) (x.stop α) := by
+  rw [TrajectoryDomain.vertexEquiv_mem_segmentSet_iff, e.keepsThickening.val_start α,
+    e.keepsThickening.val_stop α, TrajectoryDomain.mem_segmentSet_iff]
+
+/-- **The restriction to a segment on a component.** The restriction `e.markingIso α` of an
+isomorphism of thickened trajectories to the segment of `α` carries the point `z` of a component
+`v` of the segment of `x` to the point `componentDiffeomorph v z` of the component
+`vertexEquiv v` of the segment of `y`, for the isomorphism of domains of `e`. -/
+theorem markingIso_mk (e : x.Iso y) (α : A) (v : x.domain.segmentSet (x.start α) (x.stop α))
+    (z : OnePoint ℂ) :
+    e.markingIso α ⟨v, z⟩ =
+      ⟨(⟨_, (e.vertexEquiv_mem_segmentSet_iff α).2 v.property⟩ :
+          y.domain.segmentSet (y.start α) (y.stop α)),
+        (PreTrajectory.Iso.domainIso e.val.hom).toIso.componentDiffeomorph v.val z⟩ :=
+  y.domain.injective_segmentIncl (y.start_lt_stop α) <| by
+    rw [segmentIncl_markingIso_apply, TrajectoryDomain.segmentIncl_mk,
+      TrajectoryDomain.segmentIncl_mk, ← AuxiliaryIso.coe_toIso,
+      ← NodalGluing.Iso.mk_componentDiffeomorph_apply]
 
 variable (x) in
 /-- The restriction of the identity to the segment of a datum is the identity. -/
