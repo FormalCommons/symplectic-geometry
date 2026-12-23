@@ -178,6 +178,22 @@ theorem strictMono_inclusion_subcomplexLinearOrder [LinearOrder L.vertices] (hML
     StrictMono (Set.inclusion (vertices_mono hML)) :=
   fun _ _ h => h
 
+/-- The image of a finite set of vertices of a subcomplex `M ≤ L` under the inclusion of vertex
+schemes has the same points. -/
+theorem map_subtype_image_addSingletonsMap_vertexSchemeInclusion [DecidableEq L.vertices]
+    (hML : M ≤ L) (s : Finset M.vertices) :
+    (s.image (addSingletonsMap (vertexSchemeInclusion hML)
+      (vertexSchemeInclusion hML).map_le)).map (Function.Embedding.subtype (· ∈ L.vertices)) =
+        s.map (Function.Embedding.subtype (· ∈ M.vertices)) := by
+  ext x
+  simp only [Finset.mem_map, Finset.mem_image, coe_addSingletonsMap, coe_vertexSchemeInclusion,
+    Function.Embedding.coe_subtype]
+  constructor
+  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+    exact ⟨a, ha, rfl⟩
+  · rintro ⟨a, ha, rfl⟩
+    exact ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+
 /-- The image of a cell under the inclusion of vertex schemes of a subcomplex `M ≤ L` has the same
 points. -/
 theorem map_subtype_map_addSingletonsMap_vertexSchemeInclusion [DecidableEq L.vertices]
@@ -189,14 +205,7 @@ theorem map_subtype_map_addSingletonsMap_vertexSchemeInclusion [DecidableEq L.ve
     (s.map (addSingletonsMap (vertexSchemeInclusion hML) (vertexSchemeInclusion hML).map_le)
       hs).val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) =
         s.val.val.map (Function.Embedding.subtype (· ∈ M.vertices)) := by
-  ext x
-  simp only [Finset.mem_map, RealizationCell.val_val_map, Finset.mem_image, coe_addSingletonsMap,
-    coe_vertexSchemeInclusion, Function.Embedding.coe_subtype]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨a, ha, rfl⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+  rw [RealizationCell.val_val_map, map_subtype_image_addSingletonsMap_vertexSchemeInclusion]
 
 variable [LinearOrder L.vertices] [LinearOrder M.vertices]
 
@@ -260,11 +269,8 @@ theorem map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero {R : Type*} [Ri
     TauCeti.OrderedSimplicialChain.exists_mem_support_val_eq_image_of_mem_support_map
       (Finsupp.mem_support_iff.2 hne)
   refine ht ?_
-  have hsM := map_subtype_mem_faces_of_realizationCell s
-  rw [hs]
-  convert hsM using 1
-  ext x
-  simpa [coe_addSingletonsMap, coe_vertexSchemeInclusion] using fun hx _ => vertices_mono hML hx
+  rw [hs, map_subtype_image_addSingletonsMap_vertexSchemeInclusion]
+  exact map_subtype_mem_faces_of_realizationCell s
 
 end Subcomplex
 
