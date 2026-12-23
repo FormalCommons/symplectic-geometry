@@ -493,9 +493,9 @@ comparison with `DiscCappedOrbit`, which is given the negated
 homomorphisms and sends the action of `h` to that of `-h`; the grading
 and action laws on both sides force this map on the groups.
 
-- **Chern.** `grading_vadd` adds `2 * hω.isNondegenerate.chernHomologyHom h`,
+- **Chern.** `grading_vadd` adds `2 * hω.isNondegenerate.chernHomologyHom G h`,
   for `TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom :
-  H₂(M; ℤ) →+ ℤ`, defined in `LoopCappedOrbit.lean` like Tau Ceti's
+  H₂(M; ℤ) →+ ℤ`, defined in `Manifold/FirstChernClass.lean` like Tau Ceti's
   `firstChernHom`: the clutching class `TauCeti.clutchingHomologyHom G F`
   (`Topology/VectorBundle/Complex/ChernCocycle.lean`) of the tangent bundle
   made complex by the compatible structure that `firstChernHom` chooses,
