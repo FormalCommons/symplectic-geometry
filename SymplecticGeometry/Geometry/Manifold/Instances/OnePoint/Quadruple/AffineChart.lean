@@ -35,7 +35,7 @@ The parameter space need not be a manifold over `𝕜'`, and the points are not 
 distinct, so Tau Ceti's `OnePoint.contMDiffAt_crossRatio` does not apply. The proof is in
 homogeneous coordinates. Each moving point has, near `x₀`, homogeneous coordinates that are `C^n`
 at `x₀`: `[w : 1]` from the affine chart, or `[1 : w]` from the inverted chart
-(`OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra`, the
+(`OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace`, the
 analogue of Tau Ceti's `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk` for a
 parameter space over a smaller field). The cross ratio is then a quotient of products of `2 × 2`
 determinants of these coordinates (`OnePoint.crossRatio_eq_det`). It is finite at `x₀`, so its
@@ -92,11 +92,11 @@ theorem contMDiffAt_affineChart_crossRatio {a b c : M → OnePoint 𝕜'} {ζ : 
       fun_prop
     exact h.contDiffAt.comp_contMDiffAt (hp.prodMk_space hq)
   obtain ⟨va, hva, hea⟩ :=
-    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra ha
+    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace ha
   obtain ⟨vb, hvb, heb⟩ :=
-    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra hb
+    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace hb
   obtain ⟨vc, hvc, hec⟩ :=
-    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra hc
+    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace hc
   -- Homogeneous coordinates `[ζ : 1]` of the fourth point.
   let vζ : M → Fin 2 → 𝕜' := fun x ↦ ![ζ x, 1]
   have hvζ : ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n vζ x₀ := by
