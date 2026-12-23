@@ -22,7 +22,9 @@ segment of `α`. It then shows that the derivative of `Iso.markingIso e α` at a
 for `y`, both when the mark lies on a cylinder and when it lies on a component that is not a
 cylinder. With the extra marks under an isomorphism
 (`Floer.ThickenedTrajectory.Iso.puncturedHomeomorph_extraMarkPoint` and the value lemmas next to
-it, in `Thickening/ExtraMark.lean`), these are steps towards the invariance of the regular locus
+it, in `Thickening/ExtraMark.lean`), it concludes that the motion of the extra marks
+`ThickenedTrajectory.markDirection` of `x`, for a map and a simplex coordinate pulled back from
+`y` along `e`, is that of `y`. These are steps towards the invariance of the regular locus
 of the thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 and
 Appendix C).
 
@@ -86,6 +88,17 @@ Appendix C).
   `x.markCorrection α k d` to `y.markCorrection α k d`. This is the analogue of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_markCorrection` for thickened trajectories,
   without the permutation of the labels.
+* `Floer.ThickenedTrajectory.Iso.markDirection_comp_puncturedHomeomorph`: for a map `u` and a
+  simplex coordinate `s` on the punctured domain of `y`, the motion of the extra marks of `x` for
+  `u` and `s` composed with the homeomorphism of punctured domains of `e` is that of `y` for `u`
+  and `s`. The marks, the values of `x.u` and `y.u` there and the simplex coordinates there
+  correspond (`Iso.puncturedHomeomorph_extraMarkPoint`, `Iso.u_extraMarkPoint`,
+  `Iso.simplexCoord_extraMarkPoint`), so both displacements are the same; the derivative of
+  `x.φ α` factors through `Iso.markingIso e α` (`Iso.mfderiv_φ_eq_comp_markingIso`), whose
+  derivative carries the correction of `x` to that of `y` (`Iso.mfderiv_markCorrection`). The
+  proof adapts that of `SymplecticGeometry.StableMap.ThickenedMap.markDirection_comp_perm_symm_hom`
+  to thickened trajectories, where no permutation enters and the base points of `x` and `y` agree
+  (`Iso.b_eq`), so that no identification of fibres appears.
 
 ## References
 
@@ -481,6 +494,41 @@ theorem mfderiv_markCorrection (e : x.Iso y) (α : A) (k : Fin α.val.2.r)
       ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders
   · exact e.mfderiv_markCorrection_of_mem_range α k hv d
   · exact e.mfderiv_markCorrection_of_notMem_range α k hv d
+
+/-! #### The motion of the extra marks -/
+
+/-- **The motion of the extra marks under an isomorphism of thickened trajectories.** For an
+isomorphism `e : x.Iso y`, with `ι` the homeomorphism of punctured domains that it induces, a datum
+`α`, a map `u` and a simplex coordinate `s` on the punctured domain of `y`, the motion of the extra
+marks of `x` for `u ∘ ι` and `s ∘ ι` is that of `y` for `u` and `s`: the two tuples agree entry by
+entry, with no reindexing, since `e` keeps every label. -/
+theorem markDirection_comp_puncturedHomeomorph (e : x.Iso y) (α : A)
+    (u : y.domain.punctured → M) (s : y.domain.punctured → Fin n → ℝ) :
+    x.markDirection α (u ∘ TrajectoryDomain.puncturedHomeomorph
+        (PreTrajectory.Iso.domainIso e.val.hom))
+      (s ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso e.val.hom)) =
+      y.markDirection α u s := by
+  funext k
+  set z := (x.marking α).point (.inr k)
+  set d := ((chartDisplacement I (y.u (y.extraMarkPoint α k)) (u (y.extraMarkPoint α k)) : E),
+      s (y.extraMarkPoint α k) - y.domain.simplexCoord y.flowLine (y.extraMarkPoint α k))
+  -- the derivative of `y.φ α` is taken at the generalized point `p`, so that `p` can be replaced
+  -- by the mark of `y`, at which the derivative on the right is taken
+  have key : ∀ p, e.markingIso α z = p →
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z (x.markCorrection α k d) =
+        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) p (y.markCorrection α k d) := by
+    rintro _ rfl
+    have h := DFunLike.congr_fun (mfderiv_φ_eq_comp_markingIso e α z) (x.markCorrection α k d)
+    rw [Iso.realMFDeriv_def] at h
+    -- `h` applies a composite `∘SL` whose second factor is the derivative of the coercion of
+    -- `(e.markingIso α).toIso`; its tangent spaces are typed by points that differ from those of
+    -- `mfderiv_markCorrection` only up to `AuxiliaryIso.coe_toIso`, which `rw` does not identify
+    exact h.trans (congrArg _ (e.mfderiv_markCorrection α k d))
+  have hu := u_extraMarkPoint e α k
+  have hs := simplexCoord_extraMarkPoint e α k
+  rw [markDirection_apply, markDirection_apply, Function.comp_apply, Function.comp_apply,
+    puncturedHomeomorph_extraMarkPoint, ← hu, ← hs]
+  exact key _ (markingIso_apply_point e α _)
 
 end Iso
 
