@@ -54,6 +54,13 @@ degrees are proved at a variable degree `k` with `k = n + 1`.
 * `IsCompatible.toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain`: the
   fundamental chain for a compatible retriangulation, on finite sets of vertices, is the induced
   chain of the chain of `z` on the stratum complex.
+* `IsCompatible.toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset`: its coefficient at
+  a face of the stratum subcomplex of `r` with `X.dim s + 1` vertices is the coefficient of `z` at
+  the face of the subcomplex of `s` whose convex hull contains it, times the sign
+  `SymplecticGeometry.simplexSign` comparing the two lists of vertices in increasing order. It is
+  read off the induced chain with `subdivisionChain_apply_of_convexHull_subset`.
+* `IsCompatible.toFinsetFinsupp_fundamentalChain_apply_of_notMem`: it vanishes at every set of
+  vertices that is not a face of the stratum subcomplex.
 
 ## References
 
@@ -197,6 +204,84 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
   rw [Finset.map_eq_image]
   -- The two images differ only in the instance `DecidableEq (Vertex r.complex)` they use.
   congr
+
+open OrderedTriangulation.Retriangulation in
+/-- **The coefficients of the fundamental chain for a compatible retriangulation.** Let `s` be a
+stratum of dimension `n + 1`, `t` a face of the stratum subcomplex of `r` at `s` with `n + 2`
+vertices, and `σ` a face of the subcomplex of `s` with `n + 2` vertices such that the convex hull
+of the points of `t` lies in that of the points `Pi.single v 1`, `v ∈ σ`. Then the coefficient of
+`t` in the fundamental chain of `z` for `r` is the coefficient of `σ` in `z` times the sign
+`simplexSign` comparing the points of `t` with the points `Pi.single v 1`, `v ∈ σ`, each listed
+in increasing order of the vertices. -/
+theorem toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset {s : X.Idx} {n : ℕ}
+    (hn : X.dim s = n + 1) (z : X.orientation s) {t : Finset (Vertex r.complex)}
+    (ht : t ∈ stratumSubcomplex r s) (htc : t.card = n + 2) {σ : Finset X.triangulation.ι}
+    (hσ : σ ∈ X.subcomplex s) (hσc : σ.card = n + 2)
+    (hts : convexHull ℝ (t.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (X.triangulation.ι → ℝ)) ⊆
+      convexHull ℝ (σ.map ⟨fun v => Pi.single v (1 : ℝ), Pi.single_left_injective one_ne_zero⟩ :
+        Set (X.triangulation.ι → ℝ))) :
+    toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) t =
+      toFinsetFinsupp ℤ (X.dim s) z.val σ *
+        simplexSign ℝ (fun i => (t.orderEmbOfFin htc i).val)
+          (fun i => (Pi.single (σ.orderEmbOfFin hσc i) 1 : X.triangulation.ι → ℝ)) := by
+  classical
+  have := Fintype.ofFinite X.triangulation.ι
+  let := stratumComplexVerticesLinearOrder s
+  let := stratumVerticesLinearOrder r s
+  let K := X.stratumComplex s
+  let L := r.complex.restrictConvexHull K.space
+  let c : OrderedSimplicialChain
+      (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1) :=
+    LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain _ ℤ) hn (stratumComplexChain s z).val
+  have hc : toFinsetFinsupp ℤ (n + 1) c =
+      toFinsetFinsupp ℤ (X.dim s) (stratumComplexChain s z).val :=
+    toFinsetFinsupp_cast hn _
+  rw [hr.toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain hn z c hc]
+  -- Lift `t` to a face `t'` of the vertex scheme of `L`, and then to a cell `T`.
+  obtain ⟨t', ht', htt'⟩ := (map_stratumVertexMap_vertexScheme r s).symm ▸ ht
+  obtain rfl : t = t'.map ⟨stratumVertexMap r s, stratumVertexMap_injective r s⟩ := by
+    rw [← htt', Finset.map_eq_image, Function.Embedding.coeFn_mk]
+  refine (Finsupp.mapDomain_apply_of_injective (Finset.map_injective _) _ t').trans ?_
+  have ht'c : t'.card = n + 2 := by rwa [Finset.card_map] at htc
+  let T : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      (n + 1) := addSingletonsCell ht' ht'c
+  have hT : t'.map (Function.Embedding.subtype (· ∈ L.vertices)) =
+      (t'.map ⟨stratumVertexMap r s, stratumVertexMap_injective r s⟩).map
+        ⟨Vertex.val, Vertex.val_injective⟩ := by
+    rw [Finset.map_map]
+    exact congrArg (fun f => Finset.map f t')
+      (Function.Embedding.ext fun v => (stratumVertexMap_apply_val r s v).symm)
+  obtain ⟨S, hS, hSv⟩ := exists_realizationCell_stratumComplex (n := n) hσ hσc
+  -- The coefficient of the induced chain at `T`, read off through `S`.
+  refine (congrArg _ (addSingletonsCell_val_val ht' ht'c).symm).trans
+    ((toFinsetFinsupp_apply_val (subdivisionChain K L
+      (r.finite_faces.subset restrictConvexHull_le) c) T).trans ?_)
+  rw [subdivisionChain_apply_of_convexHull_subset _ c T S
+    (by simp only [T, addSingletonsCell_val_val]; rw [hT, hS]; exact hts)]
+  congr 1
+  · -- The coefficient of the chain of `z` on the stratum complex at `S` is that of `z` at `σ`.
+    rw [← toFinsetFinsupp_apply_val, hc]
+    have h := congrArg (fun f => f (S.val.val.map (Function.Embedding.subtype _)))
+      (toFinsetFinsupp_stratumComplexChain_apply s z)
+    rwa [Finsupp.mapDomain_apply_of_injective (Finset.map_injective _), hS,
+      Finsupp.mapDomain_apply_of_injective (Finset.map_injective _)] at h
+  · refine congrArg Units.val <| congrArg₂ (simplexSign ℝ (ι := Fin (n + 2))
+      (P := X.triangulation.ι → ℝ)) (funext fun i => ?_) (funext fun i => ?_)
+    · -- `stratumVertexMap r s` is increasing, and the vertex set of `T` is `t'`.
+      rw [Finset.orderEmbOfFin_map_of_strictMonoOn
+        (fun _ _ _ _ h => strictMono_stratumVertexMap r s h), RealizationCell.coe_vertexEmbedding]
+      simp only [T, addSingletonsCell_val_val]
+      exact (stratumVertexMap_apply_val r s _).symm
+    · exact hSv i
+
+/-- The fundamental chain of `z` for a compatible retriangulation `r` vanishes, as a function on
+finite sets of vertices of `r`, at every set that is not a face of the stratum subcomplex of `r`
+at `s`. -/
+theorem toFinsetFinsupp_fundamentalChain_apply_of_notMem (s : X.Idx) (z : X.orientation s)
+    {t : Finset (OrderedTriangulation.Retriangulation.Vertex r.complex)}
+    (ht : t ∉ stratumSubcomplex r s) :
+    toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) t = 0 :=
+  toFinsetFinsupp_apply_eq_zero_of_mem_supportedOn (hr.fundamentalChain_mem_supportedOn s z) ht
 
 end IsCompatible
 
