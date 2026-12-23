@@ -37,11 +37,11 @@ points. These are the unit laws that the product of MF-sets needs [Pardon2016, �
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.prodAssoc_comp_refl_prod_simplexZeroProd`: the triangle identity.
+* `SymplecticGeometry.PLCell.prodAssoc_comp_id_prod_simplexZeroProd`: the triangle identity.
 * `SymplecticGeometry.PLCell.prodComm_comp_prodSimplexZero`,
   `SymplecticGeometry.PLCell.prodComm_comp_simplexZeroProd`: the unitors and the symmetry.
 * `SymplecticGeometry.PLCell.prodAssoc_comp_simplexZeroProd`,
-  `SymplecticGeometry.PLCell.prodAssoc_comp_refl_prod_prodSimplexZero`: the unitors and the
+  `SymplecticGeometry.PLCell.prodAssoc_comp_id_prod_prodSimplexZero`: the unitors and the
   associator.
 * `SymplecticGeometry.PLCell.simplexZeroProd_face_comp_eqToHom`,
   `SymplecticGeometry.PLCell.prodSimplexZero_face_comp_eqToHom`: the faces of the unitors.
@@ -63,22 +63,6 @@ namespace SymplecticGeometry
 universe u
 
 namespace PLCell
-
-/-! ### The point -/
-
-/-- The standard `0`-simplex has exactly one point. -/
-instance : Unique (simplex.{u} 0) :=
-  inferInstanceAs (Unique (Convexity.StdSimplex ℝ (ULift.{u} (Fin 1))))
-
-/-- A cell with at most one point has at most one stratum, since every stratum is
-nonempty. -/
-theorem subsingleton_idx (X : PLCell.{u}) [Subsingleton X] : Subsingleton X.Idx :=
-  X.stratum_surjective.subsingleton
-
-/-- The standard `0`-simplex has exactly one stratum, its greatest one. -/
-instance : Unique (simplex.{u} 0).Idx :=
-  have := subsingleton_idx (simplex.{u} 0)
-  uniqueOfSubsingleton ⊤
 
 /-! ### The unitors -/
 
@@ -160,14 +144,14 @@ variable {X} {Y : PLCell.{u}}
 
 /-- **Naturality of the left unitor** of cells in isomorphisms of cells. -/
 @[reassoc]
-theorem refl_prod_comp_simplexZeroProd (f : X ⟶ Y) :
+theorem id_prod_comp_simplexZeroProd (f : X ⟶ Y) :
     Iso.prod (𝟙 (simplex.{u} 0)) f ≫ simplexZeroProd Y = simplexZeroProd X ≫ f := by
   refine ConcreteCategory.hom_ext _ _ fun p => ?_
   simp [hom_def (Iso.prod _ _), hom_def f]
 
 /-- **Naturality of the right unitor** of cells in isomorphisms of cells. -/
 @[reassoc]
-theorem prod_refl_comp_prodSimplexZero (f : X ⟶ Y) :
+theorem prod_id_comp_prodSimplexZero (f : X ⟶ Y) :
     Iso.prod f (𝟙 (simplex.{u} 0)) ≫ prodSimplexZero Y = prodSimplexZero X ≫ f := by
   refine ConcreteCategory.hom_ext _ _ fun p => ?_
   simp [hom_def (Iso.prod _ _), hom_def f]
@@ -182,7 +166,7 @@ variable (X Y)
 `(X × pt) × Y ⟶ X × (pt × Y)` followed by the left unitor on the second factor is the right
 unitor on the first factor. -/
 @[reassoc]
-theorem prodAssoc_comp_refl_prod_simplexZeroProd :
+theorem prodAssoc_comp_id_prod_simplexZeroProd :
     prodAssoc X (simplex.{u} 0) Y ≫ Iso.prod (𝟙 X) (simplexZeroProd Y) =
       Iso.prod (prodSimplexZero X) (𝟙 Y) := by
   refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
@@ -216,7 +200,7 @@ theorem prodAssoc_comp_simplexZeroProd :
       Iso.prod (simplexZeroProd X) (𝟙 Y) := by
   refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
     simp only [comp_apply, hom_def (Iso.prod _ _), Iso.fst_prod_apply, Iso.snd_prod_apply]
-  -- As in `prodAssoc_comp_refl_prod_simplexZeroProd`, the factor is read back as a morphism.
+  -- As in `prodAssoc_comp_id_prod_simplexZeroProd`, the factor is read back as a morphism.
   · rw [← hom_def (simplexZeroProd X)]
     simp
   · simp
@@ -224,12 +208,12 @@ theorem prodAssoc_comp_simplexZeroProd :
 /-- The associator `(X × Y) × pt ⟶ X × (Y × pt)` followed by the right unitor on the second
 factor is the right unitor. -/
 @[reassoc]
-theorem prodAssoc_comp_refl_prod_prodSimplexZero :
+theorem prodAssoc_comp_id_prod_prodSimplexZero :
     prodAssoc X Y (simplex.{u} 0) ≫ Iso.prod (𝟙 X) (prodSimplexZero Y) =
       prodSimplexZero (X.prod Y) := by
   refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
     simp only [comp_apply, hom_def (Iso.prod _ _), Iso.fst_prod_apply, Iso.snd_prod_apply]
-  -- As in `prodAssoc_comp_refl_prod_simplexZeroProd`, the factor is read back as a morphism.
+  -- As in `prodAssoc_comp_id_prod_simplexZeroProd`, the factor is read back as a morphism.
   · simp
   · rw [← hom_def (prodSimplexZero Y)]
     simp
@@ -245,6 +229,7 @@ between the faces of `X` at its image and at `s`, is `faceProdIso` followed by t
 `simplexFaceIso 0 ⊤` of the only face of the point with the point (and the isomorphism `eqToHom`
 between standard simplices of dimensions `univ.card - 1` and `0`), on the first factor, and by
 the left unitor of the face of `X` at `s`. -/
+@[reassoc]
 theorem simplexZeroProd_face_comp_eqToHom (s : X.Idx) :
     (simplexZeroProd X).face ((⊤, s) : ((simplex.{u} 0).prod X).Idx) ≫
         eqToHom (congrArg X.face (simplexZeroProd_idxIso_apply X _)) =
@@ -260,6 +245,7 @@ between the faces of `X` at its image and at `s`, is `faceProdIso` followed by t
 `simplexFaceIso 0 ⊤` of the only face of the point with the point (and the isomorphism `eqToHom`
 between standard simplices of dimensions `univ.card - 1` and `0`), on the second factor, and by
 the right unitor of the face of `X` at `s`. -/
+@[reassoc]
 theorem prodSimplexZero_face_comp_eqToHom (s : X.Idx) :
     (prodSimplexZero X).face ((s, ⊤) : (X.prod (simplex.{u} 0)).Idx) ≫
         eqToHom (congrArg X.face (prodSimplexZero_idxIso_apply X _)) =
