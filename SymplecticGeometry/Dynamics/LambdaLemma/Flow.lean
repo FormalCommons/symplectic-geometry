@@ -167,11 +167,8 @@ theorem FlowConeEstimates.norm_snd_le_norm_snd_apply [NormedSpace ℝ Eᵤ] [Com
     ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ‖x.2‖ ≤ ‖(Φ v x).2‖ := fun v hv x hx ↦ by
   obtain ⟨_, m, ε, _, hm, hmS, -, hF⟩ := hΦs.exists_boxEstimates v hv
-  have hmε : m + ε ≤ m + ε * (1 + S) := by
-    gcongr
-    exact le_mul_of_one_le_right zero_le (le_add_of_nonneg_right zero_le)
   have := mul_norm_snd_le_norm_snd_apply hF.snd_apply_zero_right hF.norm_snd_sub_sub_le
-    (zero_lt_one.trans_le hm) (hmε.trans hmS) hx
+    (zero_lt_one.trans_le hm) (add_le_of_add_mul_one_add_le hmS) hx
   exact (le_mul_of_one_le_left (norm_nonneg _) (by exact_mod_cast hm)).trans this
 
 /-- An orbit segment of length `T ≤ 1` with both ends in the box `‖x‖, ‖y‖ ≤ r` lies in the box,
@@ -463,13 +460,16 @@ theorem forall_flow_neg_mem_of_fst_eq_zero
       x.1 = 0 → (Φ (-s) x).1 = 0)
     (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       x.1 = 0 → ‖x.2‖ ≤ ‖(Φ s x).2‖)
-    {x : Eₛ × Eᵤ} (hx0 : x.1 = 0) (hxr : ‖x.2‖ < r) {t : ℝ} :
-    ∀ u ∈ Icc 0 t, Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
+    {x : Eₛ × Eᵤ} (hx0 : x.1 = 0) (hxr : ‖x.2‖ < r) :
+    ∀ u, 0 ≤ u → Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
       (Φ (-u) x).1 = 0 ∧ ‖(Φ (-u) x).2‖ ≤ ‖x.2‖ := by
+  intro t ht
   have hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     ⟨by simp [hx0, (norm_nonneg _).trans hxr.le], mem_closedBall_zero_iff.2 hxr.le⟩
-  refine forall_mem_Icc_of_step (by simpa [h₀ x hx, hx0] using hx)
-    fun u _ v hv _ ⟨huK, hu0, hur⟩ ↦ ?_
+  -- Join steps of length at most one over `[0, t]`.
+  refine forall_mem_Icc_of_step (t := t) (P := fun u ↦ Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ
+      closedBall (0 : Eᵤ) r ∧ (Φ (-u) x).1 = 0 ∧ ‖(Φ (-u) x).2‖ ≤ ‖x.2‖)
+    (by simpa [h₀ x hx, hx0] using hx) (fun u _ v hv _ ⟨huK, hu0, hur⟩ ↦ ?_) t ⟨ht, le_rfl⟩
   -- One more step of length `v ≤ 1` backward, from `Φ (-u) x`.
   obtain ⟨h1, h2, h3⟩ := forall_flow_neg_mem_Icc_one_of_fst_eq_zero h₀ hadd hcont hax hexp hu0
     (hur.trans_lt hxr) v ⟨hv.1.le, hv.2⟩
@@ -495,8 +495,7 @@ theorem exists_forall_flow_mem_and_flow_eq_of_norm_lt
       (∀ u ∈ Icc 0 t, Φ u (0, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
       Φ t (0, w) = (0, y) := by
   have hb := forall_flow_neg_mem_of_fst_eq_zero h₀ hadd hcont hax hexp (x := (0, y)) rfl hy
-    (t := t)
-  obtain ⟨hK, h0, hw⟩ := hb t ⟨ht, le_rfl⟩
+  obtain ⟨hK, h0, hw⟩ := hb t ht
   have hp : ((0 : Eₛ), (Φ (-t) (0, y)).2) = Φ (-t) (0, y) :=
     Prod.ext h0.symm rfl
   have hy' : ((0 : Eₛ), y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
@@ -504,7 +503,7 @@ theorem exists_forall_flow_mem_and_flow_eq_of_norm_lt
   -- The forward orbit of `Φ (-t) (0, y)` over `[0, t]` is its backward orbit, read in reverse.
   refine ⟨(Φ (-t) (0, y)).2, hw, fun u hu ↦ ?_, ?_⟩
   · rw [hp, ← hadd u (-t) _ hy' hK, ← sub_eq_add_neg, ← neg_sub]
-    exact (hb (t - u) ⟨sub_nonneg.2 hu.2, sub_le_self _ hu.1⟩).1
+    exact (hb (t - u) (sub_nonneg.2 hu.2)).1
   · rw [hp, ← hadd t (-t) _ hy' hK, add_neg_cancel, h₀ _ hy']
 
 /-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box
