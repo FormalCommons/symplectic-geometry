@@ -250,7 +250,7 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
   refine (h₃ γ hγ hp hO hq).trans (Eq.trans ?_ ((hchart w).trans
     ((t γ hγ).fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩ (y.φ ⟨α, h α.property⟩ w))).symm)
   exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext rfl
-    ((chartPoint_restrict h y hz α w).trans (PresentedMap.chartPoint_def y _ w))))
+    ((chartPoint_restrict h y hz α w).trans (y.chartPoint_def _ w))))
 
 /-- **A class of thickened maps extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `c`
 be a class of `A`-thickened maps. Suppose that for every representative `x` of `c` and each datum

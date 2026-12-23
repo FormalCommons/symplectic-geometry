@@ -142,8 +142,7 @@ theorem chartPoint_restrict (α : A) (z : Σ i, x.curve.X i) :
   -- The point of the base and the isomorphism of the restriction are those of `x`
   -- (`restrict_b`, `restrict_φ`); the type of the isomorphism depends on the point, so these
   -- lemmas cannot rewrite it, and the two sides of `chartPoint_def` are matched up to unfolding.
-  (PresentedMap.chartPoint_def (x.restrict h hx) α z).trans
-    (PresentedMap.chartPoint_def x ⟨α, h α.property⟩ z).symm
+  ((x.restrict h hx).chartPoint_def α z).trans (x.chartPoint_def ⟨α, h α.property⟩ z).symm
 
 /-- The image in the charts of the restriction of `x` to `A` is the image of that of `x` under the
 projection forgetting the charts of the data of `B \ A`. -/
@@ -345,7 +344,7 @@ theorem chartPoint_extend (γ : B) (z : Σ i, x.curve.X i) :
     (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
       γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
         (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) :=
-  PresentedMap.chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z
+  (x.extend h hT m hm₁ hm₂ b φ).chartPoint_def γ z
 
 /-- The point that the extension assigns to `z` in the chart of a datum of `A` is the point that
 `x` assigns to it. -/

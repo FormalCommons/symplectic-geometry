@@ -471,7 +471,7 @@ form `η` and a fixed point `z` of the curve, the complex-antilinear part, for t
 structure of the component of `z` and for `J` at `y`, of the pullback of `η` for the constant map
 with value `y`, read in the trivialization of the tangent bundle of `M` at `y₀`, is smooth in `y`
 on the chart source at `y₀`. For the perturbation of a thickening datum, this is its term in the
-thickened equation (`StableMap.ThickenedMap.delbar_add_sum_eq_zero`), with the map frozen at
+thickened equation (`StableMap.PresentedMap.delbar_add_sum_eq_zero`), with the map frozen at
 `y`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback
     [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] (J : SmoothAlmostComplexStructure I M)

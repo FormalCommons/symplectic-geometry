@@ -253,7 +253,7 @@ theorem newMarking_def :
 @[simp]
 theorem newMarking_point_inl (i : Fin n) :
     (x.newMarking α hy).point (.inl i) = x.curve.marking.point (.inl i) := by
-  rw [newMarking_def, Marking.point_withAuxiliary_inl, marking_point_inl]
+  rw [newMarking_def, Marking.point_withAuxiliary_inl, x.marking_point_inl]
 
 /-- The extra mark `k` of the marking by the points over new marks is the point over the new mark
 `k`. -/
