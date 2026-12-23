@@ -38,8 +38,12 @@ The structure gathers what the earlier files prove of the universal curve:
 ## Main results
 
 * `SymplecticGeometry.StableCurve.nodalCurveFamily_proj`,
-  `SymplecticGeometry.StableCurve.nodalCurveFamily_incl`: its projection is `proj h`, and its
-  smooth locus is included by `Subtype.val`.
+  `SymplecticGeometry.StableCurve.nodalCurveFamily_incl`,
+  `SymplecticGeometry.StableCurve.nodalCurveFamily_verticalStructure_apply`: its projection is
+  `proj h`, its smooth locus is included by `Subtype.val`, and the complex structure of its fibres
+  is `curveSmoothLocusVerticalStructure`.
+* `SymplecticGeometry.StableCurve.nodalCurveFamily_verticalSpace`: its vertical spaces are the
+  kernels of the derivative of `proj` on the smooth locus.
 
 ## References
 
@@ -90,6 +94,28 @@ theorem nodalCurveFamily_proj : (nodalCurveFamily L).proj = proj hL.out :=
 @[simp]
 theorem nodalCurveFamily_incl :
     (nodalCurveFamily L).incl = ((↑) : curveSmoothLocus L → Moduli (Option L)) :=
+  (rfl)
+
+/-- The vertical tangent space of the universal curve, as a family of nodal curves, at a smooth
+point `y` is the kernel of the derivative of `proj` restricted to the smooth locus. -/
+theorem nodalCurveFamily_verticalSpace (y : curveSmoothLocus L) :
+    (nodalCurveFamily L).verticalSpace y =
+      (mfderiv (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+        (proj hL.out ∘ ((↑) : curveSmoothLocus L → Moduli (Option L))) y).ker := by
+  rw [NodalCurveFamily.verticalSpace_def, nodalCurveFamily_proj, nodalCurveFamily_incl]
+
+/-- The complex structure of the fibres of the universal curve, as a family of nodal curves, is
+`curveSmoothLocusVerticalStructure`: the two agree on each vertical tangent vector. The two
+structures act on vertical spaces that agree only by unfolding `nodalCurveFamily`, so the
+statement is about the images of a vector in the tangent space. -/
+@[simp]
+theorem nodalCurveFamily_verticalStructure_apply (y : curveSmoothLocus L)
+    (v : (nodalCurveFamily L).verticalSpace y) :
+    ((nodalCurveFamily L).verticalStructure y v :
+        TangentSpace (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) y) =
+      (curveSmoothLocusVerticalStructure y ⟨v, (nodalCurveFamily_verticalSpace L y).le v.property⟩ :
+        TangentSpace (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) y) :=
   (rfl)
 
 end SymplecticGeometry.StableCurve
