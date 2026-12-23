@@ -11,12 +11,12 @@ public import TauCeti.Topology.Homotopy.Homotopic.With
 /-!
 # Homotopies as paths of maps
 
-For a locally compact space `Y`, a homotopy `F` from `f₀` to `f₁ : C(Y, X)` is the same as a path
-from `f₀` to `f₁` in `C(Y, X)`, with the compact-open topology: one way is Mathlib's
-`ContinuousMap.Homotopy.curry`, the other Tau Ceti's `Path.toHomotopyWith`. A homotopy from a map
-to itself is then a loop of maps, that is, a generalized loop of dimension one in `C(Y, X)`
-through Mathlib's `genLoopEquivOfUnique`, and so gives an element of the fundamental group of
-`C(Y, X)` at `f`.
+When `Y` and `X` form a locally compact pair (for instance, when `Y` is locally compact), a
+homotopy `F` from `f₀` to `f₁ : C(Y, X)` is the same as a path from `f₀` to `f₁` in `C(Y, X)`,
+with the compact-open topology: one way is Mathlib's `ContinuousMap.Homotopy.curry`, the other
+Tau Ceti's `Path.toHomotopyWith`. A homotopy from a map to itself is then a loop of maps, that is,
+a generalized loop of dimension one in `C(Y, X)` through Mathlib's `genLoopEquivOfUnique`, and so
+gives an element of the fundamental group of `C(Y, X)` at `f`.
 
 ## Main declarations
 
@@ -35,10 +35,11 @@ open scoped unitInterval Topology.Homotopy
 
 namespace ContinuousMap.Homotopy
 
-variable {Y X : Type*} [TopologicalSpace Y] [TopologicalSpace X] [LocallyCompactSpace Y]
+variable {Y X : Type*} [TopologicalSpace Y] [TopologicalSpace X] [LocallyCompactPair Y X]
 
-/-- **Homotopies are paths of maps.** For a locally compact space `Y`, a homotopy `F` from `f₀` to
-`f₁ : C(Y, X)` is the same as the path `t ↦ F (t, ·)` from `f₀` to `f₁` in `C(Y, X)`. -/
+/-- **Homotopies are paths of maps.** When `Y` and `X` form a locally compact pair, a homotopy `F`
+from `f₀` to `f₁ : C(Y, X)` is the same as the path `t ↦ F (t, ·)` from `f₀` to `f₁` in
+`C(Y, X)`. -/
 def equivPath {f₀ f₁ : C(Y, X)} : Homotopy f₀ f₁ ≃ Path f₀ f₁ where
   toFun F := ⟨F.curry, F.curry_zero, F.curry_one⟩
   invFun p := (p.toHomotopyWith (P := fun _ ↦ True) fun _ ↦ trivial).toHomotopy
@@ -57,9 +58,9 @@ theorem equivPath_symm_apply {f₀ f₁ : C(Y, X)} (p : Path f₀ f₁) (q : I �
 
 variable {f : C(Y, X)}
 
-/-- **Homotopies from a map to itself are loops of maps.** For a locally compact space `Y`, a
-homotopy `F` from `f : C(Y, X)` to itself is the same as the generalized loop `v ↦ F (v 0, ·)` of
-dimension one in `C(Y, X)` at `f`. -/
+/-- **Homotopies from a map to itself are loops of maps.** When `Y` and `X` form a locally compact
+pair, a homotopy `F` from `f : C(Y, X)` to itself is the same as the generalized loop
+`v ↦ F (v 0, ·)` of dimension one in `C(Y, X)` at `f`. -/
 def equivGenLoop : Homotopy f f ≃ Ω^ (Fin 1) C(Y, X) f :=
   equivPath.trans (genLoopEquivOfUnique (Fin 1)).symm
 
@@ -81,8 +82,8 @@ def toHomotopyGroup (F : Homotopy f f) : HomotopyGroup (Fin 1) C(Y, X) f :=
 theorem toHomotopyGroup_def (F : Homotopy f f) : F.toHomotopyGroup = ⟦equivGenLoop F⟧ :=
   (rfl)
 
-/-- Every element of the fundamental group of `C(Y, X)` at `f`, for a locally compact space `Y`,
-is the class of a homotopy from `f` to itself. -/
+/-- Every element of the fundamental group of `C(Y, X)` at `f`, when `Y` and `X` form a locally
+compact pair, is the class of a homotopy from `f` to itself. -/
 theorem toHomotopyGroup_surjective :
     Function.Surjective (toHomotopyGroup : Homotopy f f → HomotopyGroup (Fin 1) C(Y, X) f) := by
   intro a
