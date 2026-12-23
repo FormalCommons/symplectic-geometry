@@ -604,8 +604,8 @@ except `GluingChart.lean`.
   `isSubmersion_proj_curveSmoothLocus`,
   `contMDiff_markSection_curveSmoothLocus` (the sections land in it), the
   vertical complex structure and its smoothness.
-- `Smooth/NodeChart.lean`: the node charts at `nodeLocus L`
-  (decision 11) and `nodalCurveFamily L : NodalCurveFamily _ (Moduli L)
+- `Smooth/NodeChart/`: the node charts at `nodeLocus L` (decision 11), in
+  `Smooth/NodeChart/Chart.lean`, and `nodalCurveFamily L : NodalCurveFamily _ (Moduli L)
   (Moduli (Option L)) (curveSmoothLocus L)`.
 - `Smooth/Remark.lean`: `remarkBase`, `remarkMove` (decision 16), their
   smoothness off the nodes and continuity through them.
@@ -644,7 +644,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 10 | Cross-ratio charts and their inverses | `Smooth/Chart/Basic.lean` | 9 | 450 |
 | 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean` | 10 | 350 |
 | 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
-| 13 | Node charts and the family of nodal curves | `Smooth/NodeChart.lean` | 12 | 400 |
+| 13 | Node charts and the family of nodal curves | `Smooth/NodeChart/` | 12 | 400 |
 | 14 | Stable genus-zero curves are trees | `StableMap/TreeCurve.lean` | — | 300 |
 | 15 | The gluing condition on charts | `StableMap/GluingChart.lean` | — | 300 |
 | 16 | The chart `genusZeroChart r` and its covering clause | `StableMap/GenusZeroChart/Basic.lean` | 13, 14 | 450 |
