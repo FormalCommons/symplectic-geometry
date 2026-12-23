@@ -308,8 +308,7 @@ theorem prodComm_idxIso :
 
 @[simp]
 theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) := by
-  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph,
-    OrderedTriangulation.coe_prodComm]
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph, OrderedTriangulation.coe_prodComm]
 
 /-- The inverse of the symmetry `prodComm X Y` is the symmetry `prodComm Y X`. -/
 @[simp]
@@ -327,8 +326,7 @@ theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y
 
 @[simp]
 theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z := by
-  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph,
-    OrderedTriangulation.coe_prodAssoc]
+  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph, OrderedTriangulation.coe_prodAssoc]
 
 /-- The inverse of the associator `prodAssoc X Y Z` is the inverse of the associator of
 products of types on points. -/
