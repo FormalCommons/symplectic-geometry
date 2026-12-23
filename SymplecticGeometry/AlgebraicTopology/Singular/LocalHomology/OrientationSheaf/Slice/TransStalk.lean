@@ -112,8 +112,7 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
                 eqToIso (congrArg (orientationSheaf k C I₂).presheaf.stalk
                   (h.sndSliceHomeomorph_apply _))).toLinearEquiv) ≪≫ₗ
         (TensorProduct.assoc k _ _ _).symm ≪≫ₗ
-        TensorProduct.congr (baseChangeOrientationModuleCrossEquiv k F₁ F₂)
-          (LinearEquiv.refl k _) := by
+        (baseChangeOrientationModuleCrossEquiv k F₁ F₂).rTensor _ := by
   let := h.chartedSpace
   let := h.isNormalCoordinate_fstSlice.chartedSpace
   let := h.sndSliceChartedSpace
@@ -158,9 +157,8 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
   induction t using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, TensorProduct.tmul_add, ha, hb]
   | tmul u₂ w =>
-  simp only [TensorProduct.congr_tmul, LinearEquiv.lTensor_tmul, LinearEquiv.refl_apply,
-    LinearEquiv.apply_symm_apply, LinearEquiv.trans_apply, TensorProduct.assoc_symm_tmul,
-    LinearMap.lTensor_tmul]
+  simp only [LinearEquiv.rTensor_tmul, LinearEquiv.lTensor_tmul, LinearEquiv.apply_symm_apply,
+    LinearEquiv.trans_apply, TensorProduct.assoc_symm_tmul, LinearMap.lTensor_tmul]
   -- the reassociation splits off the orientation line of `F₁`, and excision and `id × g` act on
   -- the second factor
   rw [orientationLineCross_assoc k F₁ F₂ x _ _ finrank_prod.symm
