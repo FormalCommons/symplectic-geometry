@@ -684,12 +684,10 @@ theorem exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoo
       ∀ᶠ ζ in 𝓝 p.2, affineChart (((yζ ζ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
         t.snocNone) = affineChart (crossRatio (normalizedCoords (proj h y) s (t 0))
           (normalizedCoords (proj h y) s (t 1)) (normalizedCoords (proj h y) s (t 2)) ζ) := by
-    have hev := (eventually_proj_extChartAt_symm_eq_and_apply_snocNone_eq_crossRatio y ht).mono
-      fun _ h' ↦ h'.2
-    refine ⟨differentiableAt_affineChart_crossRatio ?_,
-      hev.mono fun _ h' ↦ congrArg affineChart h'⟩
-    rw [← hev.self_of_nhds, Prod.mk.eta, extChartAt_to_inv]
-    exact ((mem_fibreCoordChart_source_iff h t).1 ht).2
+    have hev := eventually_proj_extChartAt_symm_eq_and_apply_snocNone_eq_crossRatio y ht
+    obtain ⟨-, h1, h2⟩ := hev.self_of_nhds
+    exact ⟨differentiableAt_affineChart_crossRatio (h1 ▸ h2),
+      hev.mono fun _ h' ↦ congrArg affineChart h'.2.1⟩
   -- The gluing parameter is constant along the fibre.
   set g₀ : ℂ := affineChart ((proj h y : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f)))
   have hZW : ∀ᶠ ζ in 𝓝 p.2, affineChart (l.nodeCoordFst f (yζ ζ)) *

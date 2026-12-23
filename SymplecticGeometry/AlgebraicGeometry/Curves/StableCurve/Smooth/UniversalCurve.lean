@@ -977,7 +977,7 @@ point `y` of the smooth locus in the extended chart at `y`, and `t` a triple of 
 coordinates `(p.1, ζ)` in that chart lies over `proj y`, and its value at the quadruple
 `t.snocNone` is the cross ratio of `ζ` with the normalized coordinates of the marks of `t` on
 `proj y` with respect to the marks of the triple of `y` (`coe_snd_fibreCoordChart_eq_crossRatio`),
-in particular finite. So along the fibre the fibre coordinate for `t` is a Möbius map of the
+and this value is finite. So along the fibre the fibre coordinate for `t` is a Möbius map of the
 fibre coordinate of the chart. -/
 theorem eventually_proj_extChartAt_symm_eq_and_apply_snocNone_eq_crossRatio
     (y : curveSmoothLocus L) {t : Fin 3 ↪ L}
@@ -994,7 +994,11 @@ theorem eventually_proj_extChartAt_symm_eq_and_apply_snocNone_eq_crossRatio
         OnePoint.crossRatio
           (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 0))
           (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 1))
-          (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 2)) ζ := by
+          (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 2)) ζ ∧
+      (((extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+        y).symm ((extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
+          𝓘(ℝ, ℂ)) y y).1, ζ) : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
+            t.snocNone ≠ OnePoint.infty := by
   set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
   set e := extChartAt I y
   set p : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ := e y
@@ -1019,7 +1023,7 @@ theorem eventually_proj_extChartAt_symm_eq_and_apply_snocNone_eq_crossRatio
   rw [curveSmoothLocusChart_apply] at hc
   have hproj : proj hL.out (e.symm (p.1, ζ)) = proj hL.out y :=
     ψ.injOn hsrc.2 (mem_chart_source _ _) ((congrArg Prod.fst hc).trans hp1)
-  refine ⟨hproj, ?_⟩
+  refine ⟨hproj, ?_, ((mem_fibreCoordChart_source_iff _ t).1 hζt).2⟩
   have := coe_snd_fibreCoordChart_eq_crossRatio hL.out hsrc.1 hζt
   rw [hproj, congrArg Prod.snd hc] at this
   exact (coe_snd_fibreCoordChart hL.out t hζt).symm.trans this

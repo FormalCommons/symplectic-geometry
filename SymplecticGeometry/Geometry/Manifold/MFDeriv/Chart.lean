@@ -8,11 +8,11 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
-import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ExtChartAt
@@ -133,7 +133,8 @@ and `TangentBundle.mem_chart_source_iff`.
   second factor, read in the extended chart at `y`, applied to `w`. The step from the chart to
   the manifold is Tau Ceti's `MDifferentiableAt.fderiv_writtenInExtChartAt`. When the second
   factor is a normed field `𝕜'` over `𝕜` and the slice is `𝕜'`-differentiable, the value is
-  `w • deriv m`, by `MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice`.
+  `w • deriv m`, by `MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice`, which
+  combines it with Tau Ceti's `DifferentiableAt.fderiv_restrictScalars_eq_smul_deriv`.
   The slice of the inverse chart is continuous (`continuousAt_extChartAt_symm_slice`).
 
 ## References
@@ -668,8 +669,7 @@ theorem MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice [J'.
     (v : E₁ × 𝕜') (hv : v.1 = 0) :
     (mfderiv J' 𝓘(𝕜, F) g y v : F) = v.2 • deriv m (extChartAt J' y y).2 := by
   rw [hg.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice (hm.restrictScalars 𝕜) heq v hv,
-    hm.fderiv_restrictScalars 𝕜, ContinuousLinearMap.coe_restrictScalars',
-    fderiv_eq_smul_deriv]
+    hm.fderiv_restrictScalars_eq_smul_deriv 𝕜]
 
 end Slice
 
