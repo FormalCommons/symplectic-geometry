@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!
 # The identifications with the fibres under an isomorphism of thickened Floer trajectories
@@ -26,7 +27,7 @@ Appendix C).
   a point `z` of the segment is that of `y.φ α` at `Iso.markingIso e α z`, composed with the real
   derivative of `Iso.markingIso e α` at `z`. The proof generalizes the base point `y.b α` and
   substitutes the equality `Iso.sigma_mk_b_trans_φ` of base points and identifications, then
-  applies the chain rule `TauCeti.NodalGluing.Iso.realMFDeriv_trans`; it adapts the proof of
+  applies the chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`; it adapts the proof of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_φ_eq_comp_hom` to thickened trajectories,
   where the isomorphism keeps every label, so that no permutation enters.
 
@@ -88,9 +89,11 @@ theorem mfderiv_φ_eq_comp_markingIso (e : x.Iso y) (α : A)
     intro b ψ hψ
     obtain ⟨hb, hψ⟩ := Sigma.mk.inj_iff.1 hψ
     subst hb
-    rw [← eq_of_heq hψ, ← AuxiliaryIso.coe_toIso, AuxiliaryIso.toIso_trans,
-      ← Iso.realMFDeriv_def, ← AuxiliaryIso.coe_toIso ψ, ← Iso.realMFDeriv_def]
-    exact Iso.realMFDeriv_trans _ ψ.toIso z
+    rw [← eq_of_heq hψ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+    -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+    -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+    -- so the two sides agree only once `TangentSpace` is unfolded.
+    rfl
   exact key (y.φ α) (e.sigma_mk_b_trans_φ α)
 
 end Iso
