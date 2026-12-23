@@ -24,9 +24,8 @@ This is used where one space carries two charted structures picked by choice, su
 `SymplecticGeometry.IsNormalCoordinate.chartedSpace` that two normal coordinates of the same slice
 give it.
 
-The orientation K-sheaf of Tau Ceti, `TauCeti.orientationKSheaf`, takes the charts of `M°` only for
-the proof that it is a K-sheaf, so it is the same for any two
-(`TauCeti.orientationKSheaf_congr_chartedSpace`).
+Both rest on `TauCeti.orientationKSheaf_congr_chartedSpace`: Tau Ceti's orientation K-sheaf of
+`M°` does not depend on the charts of `M°`.
 -/
 
 public section
@@ -36,20 +35,6 @@ noncomputable section
 open CategoryTheory Topology TopologicalSpace Module TauCeti
 
 universe w
-
-namespace TauCeti
-
-variable {Λ : Type w} [Ring Λ] (N : ModuleCat.{w} Λ) (S : Type w) [TopologicalSpace S] [T2Space S]
-  (E : Type w) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- The orientation K-sheaf of a space charted on `E` does not depend on the charts. -/
-theorem orientationKSheaf_congr_chartedSpace (i₁ i₂ : ChartedSpace E S) :
-    @orientationKSheaf _ _ N S _ _ E _ _ _ i₁ = @orientationKSheaf _ _ N S _ _ E _ _ _ i₂ := by
-  ext1
-  exact (@orientationKSheaf_obj _ _ N S _ _ E _ _ _ i₁).trans
-    (@orientationKSheaf_obj _ _ N S _ _ E _ _ _ i₂).symm
-
-end TauCeti
 
 namespace SymplecticGeometry
 
@@ -69,7 +54,7 @@ private theorem pushforward_orientationKSheaf_congr {S₁ S₂ : Set M} (hS : S�
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₂)).inverse.obj
         (@orientationKSheaf _ _ (ModuleCat.of k k) S₂ _ _ E _ _ _ i₂)) := by
   subst hS
-  rw [orientationKSheaf_congr_chartedSpace _ _ E i₁ i₂]
+  rw [orientationKSheaf_congr_chartedSpace _ E i₁ i₂]
 
 /-- **The orientation sheaf depends only on the manifold interior.** Two charted structures on
 `M` with the same manifold interior give the same orientation sheaf. -/
@@ -102,7 +87,7 @@ private theorem eqToHom_comp_orientationKSheafStalkIso_hom {S : Type w} [Topolog
     [T2Space S] (i₁ i₂ : ChartedSpace E S) {l : LocallyCompactSpace S} (x : S) :
     eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
       (TopCat.of S)).inverse.obj K).presheaf.stalk x)
-        (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) S E i₁ i₂)) ≫
+        (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) E i₁ i₂)) ≫
       (@orientationKSheafStalkIso k _ S _ _ E _ _ _ i₂ x).hom =
     (@orientationKSheafStalkIso k _ S _ _ E _ _ _ i₁ x).hom := by
   rw [@orientationKSheafStalkIso_def k _ S _ _ E _ _ _ i₁,
@@ -121,7 +106,7 @@ private theorem eqToHom_comp_orientationKSheafStalkIso_hom {S : Type w} [Topolog
             h₁)).hom := by
     rintro K₁ _ rfl h₁ h₂
     simp
-  exact key _ _ (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) S E i₁ i₂)
+  exact key _ _ (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) E i₁ i₂)
     (@orientationKSheaf_obj _ _ (ModuleCat.of k k) S _ _ E _ _ _ i₁)
     (@orientationKSheaf_obj _ _ (ModuleCat.of k k) S _ _ E _ _ _ i₂)
 
@@ -149,7 +134,7 @@ private theorem eqToHom_comp_pushforwardOrientationKSheafStalkHom {S₁ S₂ : S
     exact (Category.id_comp _).trans (Category.comp_id _).symm
   have h1 := hpush
     (congrArg (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₁)).inverse.obj
-      (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) S₁ E i₁ i₂)) ⟨x, hx₁⟩
+      (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) E i₁ i₂)) ⟨x, hx₁⟩
   have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k i₁ i₂ (l := l₁) ⟨x, hx₁⟩
   simp only [pushforwardOrientationKSheafStalkHom, Iso.trans_hom]
   exact (Category.assoc _ _ _).symm.trans

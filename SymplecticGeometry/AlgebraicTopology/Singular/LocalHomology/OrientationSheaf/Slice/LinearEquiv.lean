@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 import SymplecticGeometry.Topology.Sheaves.Compose
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 
@@ -44,8 +43,8 @@ isomorphism of `ν`
 (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`).
 On the way, the stalk isomorphisms for two charts of `C` with the same interior differ only by the
 identification of the stalks of the two orientation sheaves
-(`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_eq_of_interior_eq` and its form
-for normal coordinates).
+(`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_apply_of_interior_eq` and
+its form for normal coordinates).
 
 The product chart of `e'` is that of `e` after `L⁻¹ × id`, which gives the first statement, as in
 `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap` for
@@ -205,7 +204,7 @@ omit [T1Space T] [ChartedSpace H' C] in
 interior.** If two charted structures `c₁`, `c₂` on `C` have the same manifold interior, the stalk
 isomorphism of `e` for `c₂` is that for `c₁` followed, on the second factor, by the identification
 of the stalks of the two orientation sheaves of `C` (`orientationSheaf_eq_of_interior_eq`). -/
-theorem orientationSheafStalkEquiv_eq_of_interior_eq (c₁ c₂ : ChartedSpace H' C)
+theorem orientationSheafStalkEquiv_apply_of_interior_eq (c₁ c₂ : ChartedSpace H' C)
     (h : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ c₁ =
       @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ c₂) (x : C)
     (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T)
@@ -267,7 +266,7 @@ omit [ChartedSpace H' C] in
 If two charted structures `c₁`, `c₂` on `C` have the same manifold interior, the stalk isomorphism
 of `ν` for `c₂` is that for `c₁` followed, on the second factor, by the identification of the
 stalks of the two orientation sheaves of `C` (`orientationSheaf_eq_of_interior_eq`). -/
-theorem orientationSheafStalkEquiv_eq_of_interior_eq (c₁ c₂ : ChartedSpace H' C)
+theorem orientationSheafStalkEquiv_apply_of_interior_eq (c₁ c₂ : ChartedSpace H' C)
     (h : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ c₁ =
       @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ c₂) (x : C)
     (hxT : (x : T) ∈ I.interior T)
@@ -282,7 +281,7 @@ theorem orientationSheafStalkEquiv_eq_of_interior_eq (c₁ c₂ : ChartedSpace H
       (hν.mem_chart_source x) hxT hx₂),
     (letI := c₁; hν.orientationSheafStalkEquiv_eq k (hν.isNormalSliceChart_chart x) x
       (hν.mem_chart_source x) hxT hx₁)]
-  exact (hν.isNormalSliceChart_chart x).orientationSheafStalkEquiv_eq_of_interior_eq k c₁ c₂ h x
+  exact (hν.isNormalSliceChart_chart x).orientationSheafStalkEquiv_apply_of_interior_eq k c₁ c₂ h x
     (hν.mem_chart_source x) hxT hx₁ hx₂ s
 
 omit [ChartedSpace H' C] in
@@ -355,17 +354,10 @@ theorem sliceOrientationSheafIso_continuousLinearEquiv_comp_hom (L : F ≃L[ℝ]
   -- the slice isomorphism of `L ∘ ν` on stalks, for its own charts
   have hs := letI := hL.chartedSpace
     stalkFunctor_map_sliceOrientationSheafIso_hom hL k ⟨(y : C), hyL⟩ s
-  have hε : ∀ {P Q : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C)} (p : P = Q),
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
-        (eqToHom p).hom =
-      eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
-        G.presheaf.stalk (y : C)) p) := by
-    rintro _ _ rfl
-    simp
-  rw [hε]
+  rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
   exact (congrArg _ hs).trans ((Module.Invertible.linearMapEquivOfEquivTensor_comp _ _
     LinearMap.id _
-    (fun t ↦ hL.orientationSheafStalkEquiv_eq_of_interior_eq k hL.chartedSpace hν.chartedSpace
+    (fun t ↦ hL.orientationSheafStalkEquiv_apply_of_interior_eq k hL.chartedSpace hν.chartedSpace
       (hL.interior_eq.trans hν.interior_eq.symm) y hyT hyL y.property t) g).symm.trans
     ((congrArg (fun e ↦ Module.Invertible.linearMapEquivOfEquivTensor e g) hb.symm).trans
       (Module.Invertible.linearMapEquivOfEquivTensor_trans_rTensor _ M g)))
