@@ -361,6 +361,40 @@ theorem mem_face_subcomplex_iff (t : (X.face s).Idx) (σ : Finset (X.face s).tri
       σ.map (X.faceVertexEmb s) ∈ X.subcomplex t.val :=
   PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _
 
+/-- A set of vertices of the face of `X` at `s` is a face of its triangulating complex exactly
+when, as a set of vertices of `X`, it is a face of the subcomplex of `s`. -/
+theorem mem_face_triangulation_K_iff (σ : Finset (X.face s).triangulation.ι) :
+    σ ∈ (X.face s).triangulation.K ↔ σ.map (X.faceVertexEmb s) ∈ X.subcomplex s := by
+  rw [faceVertexEmb_def]
+  exact OrderedTriangulation.mem_restrict_K_iff _ (X.subcomplex_le s) (X.preimage_Iic s) σ
+
+/-- The inclusion of the vertices of the face of `X` at `s` is a bijection onto each face `σ` of
+the subcomplex of `s` from the preimage of `σ`. -/
+theorem bijOn_faceVertexEmb {σ : Finset X.triangulation.ι} (hσ : σ ∈ X.subcomplex s) :
+    Set.BijOn (X.faceVertexEmb s) (X.faceVertexEmb s ⁻¹' σ) σ :=
+  ⟨fun _ h ↦ h, (X.faceVertexEmb s).injective.injOn, fun a ha ↦
+    ⟨⟨a, PreAbstractSimplicialComplex.coe_subset_vertices hσ ha⟩, ha, rfl⟩⟩
+
+/-- A face `σ` of the subcomplex of `s`, read on the vertices of the face of `X` at `s`, as a face
+of the triangulating complex of the face: the preimage of `σ` under the inclusion of vertices. -/
+def facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    TauCeti.SetLike.Face (X.face s).triangulation.K :=
+  ⟨σ.preimage (X.faceVertexEmb s) (bijOn_faceVertexEmb hσ).injOn,
+    (mem_face_triangulation_K_iff _).mpr <| by
+      rwa [Finset.map_eq_image, Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ)]⟩
+
+/-- The face `facePreimage σ hσ` is the preimage of `σ` under the inclusion of vertices. -/
+theorem coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    (facePreimage σ hσ).val =
+      σ.preimage (X.faceVertexEmb s) (X.faceVertexEmb s).injective.injOn :=
+  (rfl)
+
+/-- Pushed back to the vertices of `X`, the face `facePreimage σ hσ` is `σ`. -/
+@[simp]
+theorem map_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    (facePreimage σ hσ).val.map (X.faceVertexEmb s) = σ :=
+  (Finset.map_eq_image _ _).trans (Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ))
+
 /-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
 @[simp]
 theorem face_dim (t : (X.face s).Idx) : (X.face s).dim t = X.dim t.val :=

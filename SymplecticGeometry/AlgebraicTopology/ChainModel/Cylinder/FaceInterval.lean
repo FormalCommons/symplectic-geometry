@@ -55,46 +55,6 @@ open CylinderIdx
 
 variable {X : PLCell.{u}}
 
-/-- A face `σ` of the subcomplex of `s`, read on the vertices of the face of `X` at `s` and
-pushed back to the vertices of `X`, is `σ`. -/
-theorem map_preimage_faceVertexEmb {s : X.Idx} {σ : Finset X.triangulation.ι}
-    (hσ : σ ∈ X.subcomplex s) :
-    (σ.preimage (X.faceVertexEmb s) (X.faceVertexEmb s).injective.injOn).map
-      (X.faceVertexEmb s) = σ := by
-  ext a
-  simp only [Finset.mem_map, Finset.mem_preimage]
-  refine ⟨fun ⟨_, hb, hba⟩ => hba ▸ hb, fun ha => ?_⟩
-  have hv : a ∈ (X.subcomplex s).vertices := PreAbstractSimplicialComplex.mem_vertices.mpr
-    (PreAbstractSimplicialComplex.singleton_mem_of_mem hσ ha)
-  have h : X.faceVertexEmb s ⟨a, hv⟩ = a := faceVertexEmb_apply _
-  exact ⟨⟨a, hv⟩, by rw [h]; exact ha, h⟩
-
-/-- A set of vertices of the face of `X` at `s` is a face of its triangulating complex exactly
-when, as a set of vertices of `X`, it is a face of the subcomplex of `s`. -/
-theorem mem_face_triangulation_K_iff {s : X.Idx} (σ : Finset (X.face s).triangulation.ι) :
-    σ ∈ (X.face s).triangulation.K ↔ σ.map (X.faceVertexEmb s) ∈ X.subcomplex s := by
-  rw [faceVertexEmb_def]
-  exact OrderedTriangulation.mem_restrict_K_iff _ (X.subcomplex_le s) (X.preimage_Iic s) σ
-
-/-- A face `σ` of the subcomplex of `s`, read on the vertices of the face of `X` at `s`, as a face
-of the triangulating complex of the face. -/
-noncomputable def facePreimage {s : X.Idx} (σ : Finset X.triangulation.ι)
-    (hσ : σ ∈ X.subcomplex s) : Face (X.face s).triangulation.K :=
-  ⟨σ.preimage (X.faceVertexEmb s) (X.faceVertexEmb s).injective.injOn,
-    (mem_face_triangulation_K_iff _).mpr ((map_preimage_faceVertexEmb hσ).symm ▸ hσ)⟩
-
-/-- The face `facePreimage σ hσ` is the preimage of `σ` under the inclusion of vertices. -/
-@[simp]
-theorem coe_facePreimage {s : X.Idx} (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
-    (facePreimage σ hσ).val =
-      σ.preimage (X.faceVertexEmb s) (X.faceVertexEmb s).injective.injOn :=
-  (rfl)
-
-/-- Pushed back to the vertices of `X`, the face `facePreimage σ hσ` is `σ`. -/
-theorem map_coe_facePreimage {s : X.Idx} (σ : Finset X.triangulation.ι)
-    (hσ : σ ∈ X.subcomplex s) : (facePreimage σ hσ).val.map (X.faceVertexEmb s) = σ :=
-  map_preimage_faceVertexEmb hσ
-
 /-! ### The map of indices -/
 
 section Idx
@@ -166,12 +126,12 @@ private noncomputable def cylinderFaceIntervalIdxIso :
     · rfl
     · rfl
     · exact Subtype.ext (congrArg atOne (Subtype.ext
-      (map_preimage_faceVertexEmb (atOne_le_interval_iff.mp ha))))
+      (map_coe_facePreimage _ (atOne_le_interval_iff.mp ha))))
   right_inv := by
     rintro (a | a | τ)
     · rfl
     · rfl
-    · exact congrArg atOne (Subtype.ext (Finset.preimage_map _ _))
+    · exact congrArg atOne (Subtype.ext ((coe_facePreimage _ _).trans (Finset.preimage_map _ _)))
   map_rel_iff' := cylinderFaceIntervalIdx_le_iff s
 
 end Idx
