@@ -159,6 +159,7 @@ theorem toLinearMap_orientationLineCrossStalkEquiv (x : I.interior M) :
 /-- `SymplecticGeometry.orientationLineCrossStalkEquiv` sends `z` to the cross product with the
 orientation line of the image of `z` under
 `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the second factor. -/
+@[simp]
 theorem orientationLineCrossStalkEquiv_apply (x : I.interior M)
     (z : (k ⊗[ℤ] orientationModule F) ⊗[k] (orientationSheaf k M I).presheaf.stalk (x : M)) :
     orientationLineCrossStalkEquiv k F I x z =
