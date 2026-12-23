@@ -817,6 +817,30 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_injective {y₀ : curv
     hne (by decide : (1 : Fin 3) ≠ 2)] with y h01 h02 h12
   rw [heq y (Fin.injective_three_iff.2 ⟨h01, h02, h12⟩)]
 
+/-- **Smoothness of a cross ratio does not change under a reordering that keeps its values.** Let
+`σ` be a permutation of `Fin 4` such that every `w ∈ moduliSet (Option L)` takes the same value at
+`q ∘ σ` as at `q`, for every quadruple `q`, such as those of
+`exists_perm_apply_three_eq_and_apply_trans_eq`. Then the value at `q ∘ σ`, read in `ℂ`, is smooth
+at a point `y₀` of the smooth locus if and only if the value at `q` is. -/
+theorem contMDiffAt_affineChart_apply_trans_curveSmoothLocus_iff {σ : Equiv.Perm (Fin 4)}
+    (hσ : ∀ {w : (Fin 4 ↪ Option L) → OnePoint ℂ}, w ∈ moduliSet (Option L) →
+      ∀ q, w (σ.toEmbedding.trans q) = w q)
+    {q : Fin 4 ↪ Option L} {y₀ : curveSmoothLocus L} :
+    ContMDiffAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun y : curveSmoothLocus L ↦ OnePoint.affineChart
+          (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (σ.toEmbedding.trans q)))
+        y₀ ↔
+      ContMDiffAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+        (fun y : curveSmoothLocus L ↦
+          OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q))
+        y₀ := by
+  have hfun : (fun y : curveSmoothLocus L ↦ OnePoint.affineChart
+      (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (σ.toEmbedding.trans q))) =
+      fun y : curveSmoothLocus L ↦
+        OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q) :=
+    funext fun y ↦ by rw [hσ (y : Moduli (Option L)).property]
+  rw [hfun]
+
 /-- **A cross ratio with three apart marks is smooth on the smooth locus, in any order.** Let `y₀`
 be a point of the smooth locus in the source of `fibreCoordChart` for a triple `t`, and `q` a
 quadruple of `Option L` at which `y₀` is finite. If, leaving out the mark `q k` for some `k`, the
@@ -840,13 +864,7 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus {y₀ : curveSmoothLocus 
       y₀ := by
   -- A reordering `σ` of `q` with the same values that puts `q k` last.
   obtain ⟨σ, hσk, hσ⟩ := exists_perm_apply_three_eq_and_apply_trans_eq (L := Option L) k
-  have hfun : (fun y : curveSmoothLocus L ↦
-      OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q)) =
-      fun y : curveSmoothLocus L ↦ OnePoint.affineChart
-        (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (σ.toEmbedding.trans q)) := by
-    ext1 y
-    rw [hσ (y : Moduli (Option L)).property]
-  rw [hfun]
+  rw [← contMDiffAt_affineChart_apply_trans_curveSmoothLocus_iff hσ]
   refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_injective ht
     (by rwa [hσ (y₀ : Moduli (Option L)).property]) ?_
   have hσ3 (i : Fin 3) : σ i.castSucc ≠ k := by
@@ -1015,14 +1033,8 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq
   -- A reordering `q'` of `q` with the same values that puts `none` last.
   obtain ⟨k, hk⟩ := hnone
   obtain ⟨σ, hσk, hσ⟩ := exists_perm_apply_three_eq_and_apply_trans_eq (L := Option L) k
+  rw [← contMDiffAt_affineChart_apply_trans_curveSmoothLocus_iff hσ]
   set q' := σ.toEmbedding.trans q
-  have hfun : (fun y : curveSmoothLocus L ↦
-      OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q)) =
-      fun y : curveSmoothLocus L ↦ OnePoint.affineChart
-        (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q') := by
-    ext1 y
-    rw [hσ (y : Moduli (Option L)).property]
-  rw [hfun]
   have h3 : q' 3 = none := by simp [q', hσk, hk]
   -- The first three entries of `q'` are labels `c`, `b`, `a`.
   have hne (i : Fin 4) (hi : i ≠ 3) : q' i ≠ none := h3 ▸ q'.injective.ne hi
