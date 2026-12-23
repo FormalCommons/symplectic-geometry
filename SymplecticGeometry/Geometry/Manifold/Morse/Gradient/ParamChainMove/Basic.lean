@@ -78,8 +78,8 @@ value.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt`: when the last exit
   point of `P (τ, y, v)` moves along its orbit for a short time, the exit coordinate `v` moves
   little.
-* `BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`: it then also
-  stays in any closed ball `closedBall z ε'` with `‖v - z‖ < ε'`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`:
+  it then also stays in any closed ball `closedBall z ε'` with `‖v - z‖ < ε'`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq`:
   for a chain through `k + 2` boxes and a disc of box `k + 1` given by
   `SymplecticGeometry.BoxChainData.succDisc`, once the first `k + 1` pieces with the exit point of
@@ -1188,10 +1188,9 @@ private theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_last_
       D.paramChains Γ I (k + 2) := by
   have hupd : Function.update τ (Fin.last k) 0 = τ := Function.update_eq_self_iff.2 hτk.symm
   -- The parameter `0 = τ k` of box `k` lies in `[0, a]` and in `I`.
-  obtain ⟨hx', -, -, -⟩ := D.mem_pieceChains_snoc.1 hx
   have h0I : (0 : ℝ) ∈ I := by
     rw [← hτk]
-    exact (D.mem_pieceChains_iff.1 hx' (Fin.last k)).1
+    exact D.param_mem_of_snoc_mem_pieceChains hx (Fin.last k)
   have h0a : (0 : ℝ) ∈ Icc 0 a := hτk ▸ hτ (Fin.last k) trivial
   rw [hPx] at hPeq
   have hmem := hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy
