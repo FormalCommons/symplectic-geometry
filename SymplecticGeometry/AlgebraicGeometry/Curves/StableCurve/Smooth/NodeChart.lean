@@ -84,7 +84,7 @@ product charts, where the node coordinate of that end is not `0`
 In the fibre of the node, the node is the only point at which both coordinates vanish: such a
 point comes from a point of the glued curve of `C` that projects onto each end of `f` at the
 point of `f`, and the node is the only such point
-(`TreeCurve.eq_nodeOfFlag_of_pointTowardPoint_eq`,
+(`TreeCurve.eq_nodeOfFlag_of_pointTowardPoint_eq` of `Tree.lean`,
 `eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero` in the namespace
 `TreeCurve.ChartLabels`).
 As `Moduli (Option L)` is compact, the points whose base point and node coordinates are near
@@ -167,42 +167,6 @@ namespace SymplecticGeometry
 namespace StableCurve
 
 namespace TreeCurve
-
-section GluedCurve
-
-open TauCeti NodalGluing
-
-variable {L : Type*} {C : TreeCurve L}
-
-/-- **The node is the point of the glued curve that projects onto both ends at the node.** A point
-of the glued curve of a tree of spheres whose projection onto the first end of `f` is the point
-of `f` there, and whose projection onto the second end is the point of `f` there, is the node
-of `f`. -/
-theorem eq_nodeOfFlag_of_pointTowardPoint_eq {f : C.Flag} {x : GluedCurve C.data}
-    (h₁ : C.pointTowardPoint (C.data.fst f) x = (fstPoint C.data f).2)
-    (h₂ : C.pointTowardPoint (C.data.snd f) x = (sndPoint C.data f).2) :
-    x = nodeOfFlag C.data f := by
-  obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
-  by_cases hw₁ : w = C.data.fst f
-  · subst hw₁
-    rw [pointTowardPoint_mk_self] at h₁
-    rw [h₁, ← mk_fstPoint, fstPoint_def]
-  by_cases hw₂ : w = C.data.snd f
-  · subst hw₂
-    rw [pointTowardPoint_mk_self] at h₂
-    rw [h₂, ← mk_sndPoint, sndPoint_def]
-  -- Otherwise the paths in the tree from both ends to `w` would start along the node of `f`.
-  rw [pointTowardPoint_mk_of_ne C hw₁, ← flagPoint_false,
-    flagPointToward_eq_flagPoint_iff (Ne.symm hw₁) (serreGraph_src_false f)] at h₁
-  rw [pointTowardPoint_mk_of_ne C hw₂, ← flagPoint_true,
-    flagPointToward_eq_flagPoint_iff (Ne.symm hw₂) (serreGraph_src_true f)] at h₂
-  have hrev : (serreGraph C.data).rev (f, false) = (f, true) := serreGraph_rev _
-  have h₃ := (SerreGraph.crosses_rev (Γ := serreGraph C.data) (a := w) (b := C.data.snd f)
-    (e := (f, false))).1
-  rw [hrev] at h₃
-  exact (h₁.not_crosses_right (h₃ h₂)).elim
-
-end GluedCurve
 
 namespace ChartLabels
 
@@ -628,9 +592,7 @@ theorem pointTowardPoint_snd_eq_of_nodeCoordSnd_eq_zero {p : GluedCurve C.data}
 
 /-- **In its fibre, the node is the only common zero of the node coordinates.** A point `y` of the
 universal curve over the same point of the space of stable curves as the point given by the node
-of `f`, at which both node coordinates vanish, is that point. Writing `y` as the image of a point
-`p` of the glued curve of `C` under `fiberHomeomorph`, `p` projects onto both ends of `f` at
-the point of `f`, so it is the node (`eq_nodeOfFlag_of_pointTowardPoint_eq`). -/
+of `f`, at which both node coordinates vanish, is that point. -/
 theorem eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
     (h : 3 ≤ Fintype.card L) {y : Moduli (Option L)}
     (hy : proj h y = proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)))
@@ -638,6 +600,8 @@ theorem eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq
     y = fiberHomeomorph hC (nodeOfFlag C.data f) := by
   have hy' : y ∈ proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
     hy.trans (proj_fiberHomeomorph hC _)
+  -- `y` comes from a point `p` of the glued curve, which projects onto both ends of `f` at the
+  -- point of `f`, so it is the node.
   obtain ⟨p, hp⟩ := (fiberHomeomorph hC).surjective ⟨y, hy'⟩
   obtain rfl : (fiberHomeomorph hC p : Moduli (Option L)) = y := congrArg Subtype.val hp
   rw [eq_nodeOfFlag_of_pointTowardPoint_eq
@@ -647,31 +611,22 @@ theorem eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq
 /-- **Points with base point and node coordinates near those of the node are near it.** For every
 neighbourhood `N` of the point of the universal curve given by the node of `f`, every point `y`
 whose base point and two node coordinates are close enough to the base point of the node and to
-`0`, `0` lies in `N`. The map `y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)` is
-continuous on the compact space `Moduli (Option L)`, so closed; the image of the complement of an
-open subset of `N` is then closed, and by
-`eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero` it misses the
-value at the node. -/
+`0`, `0` lies in `N`. -/
 theorem eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem (h : 3 ≤ Fintype.card L)
     {N : Set (Moduli (Option L))}
     (hN : N ∈ 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L))) :
     ∀ᶠ q in 𝓝 (proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
         ((0 : ℂ) : OnePoint ℂ), ((0 : ℂ) : OnePoint ℂ)),
       ∀ y, proj h y = q.1 → l.nodeCoordFst f y = q.2.1 → l.nodeCoordSnd f y = q.2.2 → y ∈ N := by
-  set F : Moduli (Option L) → Moduli L × OnePoint ℂ × OnePoint ℂ :=
-    fun y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)
-  have hF : Continuous F :=
+  -- The map `y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)` is continuous on a compact
+  -- space, so closed, and its fibre at the value of the node is the node.
+  have hF : Continuous fun y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y) :=
     (continuous_proj h).prodMk ((l.continuous_nodeCoordFst f).prodMk (l.continuous_nodeCoordSnd f))
-  obtain ⟨U, hUN, hUo, hxU⟩ := mem_nhds_iff.1 hN
-  -- The image of the closed set `Uᶜ` is closed, and misses the value of `F` at the node.
-  have hc : IsClosed (F '' Uᶜ) := hF.isClosedMap _ hUo.isClosed_compl
-  refine Filter.mem_of_superset (hc.isOpen_compl.mem_nhds ?_) fun q hq y h₁ h₂ h₃ ↦ hUN ?_
-  · rintro ⟨y, hyU, hy⟩
-    simp only [F, Prod.mk.injEq] at hy
-    exact hyU ((l.eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC
-      h hy.1 hy.2.1 hy.2.2) ▸ hxU)
-  · by_contra hyU
-    exact hq ⟨y, hyU, by simp only [F, h₁, h₂, h₃]⟩
+  filter_upwards [hF.isClosedMap.eventually_nhds_fiber _ fun y hy ↦ by
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Prod.mk.injEq] at hy
+    rwa [l.eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC h
+      hy.1 hy.2.1 hy.2.2]] with q hq y h₁ h₂ h₃
+  exact hq y (by simp [h₁, h₂, h₃])
 
 /-! ### Smoothness of the node coordinates off the nodes -/
 

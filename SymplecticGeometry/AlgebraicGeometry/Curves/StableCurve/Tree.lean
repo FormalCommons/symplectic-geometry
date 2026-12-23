@@ -799,6 +799,35 @@ theorem pointTowardPoint_nodeOfFlag_snd (f : C.Flag) :
     C.pointTowardPoint (C.data.snd f) (nodeOfFlag C.data f) = (sndPoint C.data f).2 := by
   rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_self]
 
+variable {C} in
+/-- **The node is the point of the glued curve that projects onto both ends at the node.** A point
+of the glued curve of a tree of spheres whose projection onto the first end of `f` is the point
+of `f` there, and whose projection onto the second end is the point of `f` there, is the node
+of `f`. -/
+theorem eq_nodeOfFlag_of_pointTowardPoint_eq {f : C.Flag} {x : GluedCurve C.data}
+    (h₁ : C.pointTowardPoint (C.data.fst f) x = (fstPoint C.data f).2)
+    (h₂ : C.pointTowardPoint (C.data.snd f) x = (sndPoint C.data f).2) :
+    x = nodeOfFlag C.data f := by
+  obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
+  by_cases hw₁ : w = C.data.fst f
+  · subst hw₁
+    rw [pointTowardPoint_mk_self] at h₁
+    rw [h₁, ← mk_fstPoint, fstPoint_def]
+  by_cases hw₂ : w = C.data.snd f
+  · subst hw₂
+    rw [pointTowardPoint_mk_self] at h₂
+    rw [h₂, ← mk_sndPoint, sndPoint_def]
+  -- Otherwise the paths in the tree from both ends to `w` would start along the node of `f`.
+  rw [pointTowardPoint_mk_of_ne C hw₁, ← flagPoint_false,
+    flagPointToward_eq_flagPoint_iff (Ne.symm hw₁) (serreGraph_src_false f)] at h₁
+  rw [pointTowardPoint_mk_of_ne C hw₂, ← flagPoint_true,
+    flagPointToward_eq_flagPoint_iff (Ne.symm hw₂) (serreGraph_src_true f)] at h₂
+  have hrev : (serreGraph C.data).rev (f, false) = (f, true) := serreGraph_rev _
+  have h₃ := (SerreGraph.crosses_rev (Γ := serreGraph C.data) (a := w) (b := C.data.snd f)
+    (e := (f, false))).1
+  rw [hrev] at h₃
+  exact (h₁.not_crosses_right (h₃ h₂)).elim
+
 /-- The projection of the node of `f` onto a component other than its first end is the flag point
 on it toward the first end. -/
 theorem pointTowardPoint_nodeOfFlag_of_ne_fst {v : C.V} {f : C.Flag} (h : v ≠ C.data.fst f) :
