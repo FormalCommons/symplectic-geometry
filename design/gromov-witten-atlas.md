@@ -1465,17 +1465,21 @@ definition of the Gromov topology.
      contains every representative.
    - In `Thickening/OfGraphDatum.lean`, so that `Thickening/Presented.lean`
      and the files of the analysis do not import
-     `StableMap/GraphNeighbourhood.lean`: `Datum.ofChart c h`, for
-     `c : CurveChart g n ℓ` and
-     `h : 2 < 2 * g + n + ℓ`: the empty divisor, the obstruction space
-     `PUnit` with the trivial representation, and the zero perturbation.
-     `GraphDatum.toPresentedMap d : PresentedMap Jfam β {Datum.ofChart c h}`,
+     `StableMap/GraphNeighbourhood.lean`: for `c : CurveChart g n ℓ` and
+     `h : 2 < 2 * g + n + ℓ`, the datum
+     `δ₀ := Datum.ofPerturbationForms ∅ h c Fin.elim0` of
+     `Stabilization.lean`, with the empty divisor and the empty family of
+     perturbation forms; no new datum is defined. Its chart is `c` by
+     `ofPerturbationForms_chart`, and its obstruction space
+     `c.Γ → Fin 0 → ℝ` is a subsingleton, so its perturbation, a linear
+     map from it, is zero.
+     `GraphDatum.toPresentedMap d : PresentedMap Jfam β {δ₀}`,
      with vector `0` and the equation from `x.isPseudoholomorphic`, as in
      `ThickenedMap.ofStableMap`; and `GraphDatum.graph_toPresentedMap`:
      its graph is the image of `d.graph` under the homeomorphism of
      `P × Compacts (M × c.X)` onto the graph space of
-     `{Datum.ofChart c h}` (`Homeomorph.piUnique` through
-     `Compacts.map` in the second factor, and the point of `PUnit`). For
+     `{δ₀}` (`Homeomorph.piUnique` through `Compacts.map` in the second
+     factor, and the unique point of the obstruction space). For
      a datum of `x`, `h` is `IsStableDomainCurve.two_lt_two_mul_add_add`
      for the fibre over `d.b`.
 4. **Steps 1–3 for presented maps**, a refactor of existing files. The
@@ -1532,7 +1536,7 @@ definition of the Gromov topology.
 6. **The theorem.** `exists_graphSet_subset_of_mem_nhds`: with `α`, `V`,
    `z₀`, `m₀` and `ψ₀` of step 1, `d` of step 2 and
    `y₀ := d.toPresentedMap`, whose map is `x.u`, step 5 applies to
-   `A = {Datum.ofChart c h}` and `δ = α`. The class `s y₀` lies over the
+   `A = {δ₀}` (step 3) and `δ = α`. The class `s y₀` lies over the
    class of `x`, hence in `V`, so continuity at `y₀` gives a neighbourhood
    `W ⊆ O` of `y₀` with `s '' W ⊆ V`. As the topology of `PresentedMap`
    is induced, `W` contains the preimage of a neighbourhood `N'` of
@@ -2090,8 +2094,8 @@ In order; each names what it waits for.
 8q. A refactor: step 3 of *The homeomorphism axiom* in
     `Thickening/FootprintHomeomorph.lean` for presented maps (step 4).
     Waits for 8p.
-8r. `Thickening/OfGraphDatum.lean`: `Datum.ofChart`,
-    `GraphDatum.toPresentedMap` (step 3), `PresentedMap.toThickenedMap`,
+8r. `Thickening/OfGraphDatum.lean`: `GraphDatum.toPresentedMap`, over
+    `Datum.ofPerturbationForms ∅ h c Fin.elim0` (step 3), `PresentedMap.toThickenedMap`,
     `PresentedMap.exists_continuousAt_toThickenedMap` and
     `exists_graphSet_subset_of_mem_nhds` (steps 5 and 6); this is
     #24432. Waits for 8q, 9g and `StableMap/GraphNeighbourhood.lean`
