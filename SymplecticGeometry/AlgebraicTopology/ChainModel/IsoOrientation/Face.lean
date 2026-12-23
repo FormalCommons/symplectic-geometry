@@ -233,7 +233,8 @@ theorem faceClosedStratumPairHom_comp_closedStratumPairHom {u : (X.face s).Idx}
       (e.face s).closedStratumPairHom h₁ ≫ Y.faceClosedStratumPairHom (e.idxIso s) t :=
   TopPair.ofInclusion_hom_ext fun x ↦ by
     simp only [TopPair.Hom.fst_comp, TopCat.comp_app, closedStratumPairHom_fst_apply,
-      faceClosedStratumPairHom_fst_apply, face_apply_coe]
+      faceClosedStratumPairHom_fst_apply]
+    exact (face_apply_coe e s x.val).symm
 
 /-- **Transport of orientations along the face of an isomorphism.** For a stratum `u` of the
 face of `X` at `s`, transporting an orientation of `u` along the face `e.face s` and reading it
