@@ -1133,14 +1133,15 @@ differentiated in the base.
      contains `K`. For `U` pseudo-metrizable, `Compacts U` is
      pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`),
      hence first countable.
-   - `IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`, in the new
-     file `Topology/Metrizable/Urysohn.lean`: in a `RegularSpace` (such
+   - `IsLindelof.exists_isOpen_superset_pseudoMetrizableSpace`, in
+     `Topology/Metrizable/Urysohn.lean`: in a `RegularSpace` (such
      as a locally compact Hausdorff space) where each point of `K` has a
-     second countable open neighbourhood, the compact set `K` lies in a
-     pseudo-metrizable open set `U`. Finitely many such neighbourhoods
-     cover `K`; their union `U` is second countable (Mathlib's
-     `TopologicalSpace.secondCountableTopology_of_countable_cover`)
-     and, as a subspace, regular, so pseudo-metrizable (Mathlib's
+     second countable open neighbourhood, the Lindelöf (for instance
+     compact) set `K` lies in a pseudo-metrizable open set `U`. Such
+     neighbourhoods give a second countable open `U ⊇ K`
+     (`IsLindelof.exists_opens_secondCountableTopology`, in
+     `Topology/Bases.lean`), which is, as a subspace, regular, so
+     pseudo-metrizable (Mathlib's
      `PseudoMetrizableSpace.of_regularSpace_secondCountableTopology`).
    - `NodalCurveFamily.locallyCompactSpace` and
      `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
@@ -2073,7 +2074,7 @@ In order; each names what it waits for.
 8l. A refactor: the first countability of `thickened A` with no
     hypothesis on the total spaces of the charts (step 1):
     `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
-    `IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`,
+    `IsLindelof.exists_isOpen_superset_pseudoMetrizableSpace`,
     `NodalCurveFamily.locallyCompactSpace` and
     `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`; then
     `firstCountableTopology_thickened` and the lemmas of
