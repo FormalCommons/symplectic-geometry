@@ -461,7 +461,7 @@ theorem pullback_smul_iso_fibreIso (γ : c.Γ) (y : (w.smul γ).U) (z : Σ i, (c
     rfl
   set A := (Groupoid.inv ε).withAuxiliary y.val ((w.smul γ).subset_auxiliaryPositions y.property)
   have hA : ⇑A = ⇑(Groupoid.inv ε).toIso := by
-    rw [AuxiliaryIso.coe_withAuxiliary, AuxiliaryIso.coe_toIso]
+    rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq, AuxiliaryIso.coe_toIso]
   ext v
   have h := c.pullback_trans_apply (γ • η) A ((w.iso x).trans (c.fibreIso γ (w.base x)))
     (fun _ ↦ q) (ε.toIso z) v

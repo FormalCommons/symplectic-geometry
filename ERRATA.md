@@ -3801,9 +3801,24 @@ Palais1960.
   `Regular/Sobolev/`, whose own design comes first, since Tau Ceti's
   Sobolev theory of the Floer operator is for maps into a vector space.
   Until it is proved, the library's regular locus is not shown to be the
-  source's.
+  source's. That design (*The comparison with weighted Sobolev spaces*)
+  states the comparison in order one only, from weighted $W^{1,p}$ to
+  weighted $L^p$ with $2<p<\infty$ and $\delta>0$ below the spectral gaps
+  at the orbits and below the decay rates of the terms of finite rank,
+  since Tau Ceti's Sobolev spaces on the cylinder are of order one and
+  $p>2$ makes the sections continuous at the nodes; the source's higher
+  orders with $p=2$ are not stated. The plan's statement, through
+  `KS994@1` to which it defers, asks for unweighted $W^{k,p}$, $1<p<\infty$,
+  $k$ large, and says that surjectivity does not depend on $k$ and $p$.
+  Neither the unweighted condition nor its independence of $k$ and $p$
+  is stated in the library. For $\delta$ below the spectral gaps the
+  weighted and the unweighted operators have the same index, and the
+  kernel of the unweighted one decays exponentially at a rate above
+  $\delta$, so it lies in the weighted space; hence one is onto exactly
+  when the other is, and the library's condition is equivalent to the
+  plan's by the same regularity and decay as above.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
-  e-print arXiv:1309.2370v6; and the plan's statement.
+  e-print arXiv:1309.2370v6; and the plan's statement, with `KS994@1`.
 - **Issue:** #23413.
 
 ### Regular loci of thickened spaces ask for smooth variations

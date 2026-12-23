@@ -40,7 +40,11 @@ satisfies the cocycle condition `ψ_IJ ∘ ψ_JK = ψ_IK` of the atlas
 pointwise, `regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict` for continuous maps and
 `ofHom_regLocusSliceFootprintRestrict_comp` for morphisms of `TopCat`), and so is a local
 homeomorphism (`isLocalHomeomorph_regLocusSliceFootprintRestrict`), by Mathlib's
-`IsLocalHomeomorph.of_comp`. For any implicit atlas, on `Z_JK`, `s_(J ∖ I) ∘ ψ_JK` is the
+`IsLocalHomeomorph.of_comp`. Conversely, a point of the slice of `X_K^reg` over `X_J^reg`
+whose footprint `ψ_JK` lies in the slice of `X_J^reg` over `X_I^reg` lies in the slice of
+`X_K^reg` over `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.preimage_regLocusSliceFootprint_regLocusSlice`). For any
+implicit atlas, on `Z_JK`, `s_(J ∖ I) ∘ ψ_JK` is the
 component of `s_(K ∖ I)` along `E_(J ∖ I)` for the splitting `LinearEquiv.piFinsetSdiff`
 (`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_footprintMap`, from Tau Ceti's field
 `TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`); on the slice of `X_K^reg` over `X_J^reg`
@@ -68,6 +72,11 @@ first factor.
 
 So `SymplecticGeometry.IsNormalCoordinate.chartedSpace` puts charts on the slice, on the model
 of `X_I^reg`, for which the manifold boundary of the slice is the trace of that of `X_J^reg`.
+For `I ⊆ J ⊆ K`, pulling `s_(J ∖ I)` back along the local homeomorphism `ψ_JK` from the slice of
+`X_K^reg` over `X_J^reg`, with these charts, gives a normal coordinate `s_(J ∖ I) ∘ ψ_JK` of the
+slice of `X_K^reg` over `X_I^reg`, seen as the preimage of the slice of `X_J^reg` over `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_kuranishiSdiff_comp_regLocusSliceFootprint`,
+from `SymplecticGeometry.IsNormalCoordinate.comp_of_finrank_eq`).
 
 ## References
 
@@ -247,6 +256,25 @@ theorem regLocusSliceFootprint_regLocusSliceFootprintRestrict {I J K : Finset A}
   simp only [coe_regLocusSliceFootprint_apply]
   exact 𝒜.footprintMap_footprintMap_mk hIJ hJK _ (𝒜.mem_regLocusSlice.1 y.property).fst
 
+/-- For `I ⊆ J ⊆ K`, the points of the slice of `X_K^reg` over `X_J^reg` whose footprint `ψ_JK`
+lies in the slice of `X_J^reg` over `X_I^reg` are exactly those of the slice of `X_K^reg` over
+`X_I^reg` (`regLocusSlice_subset_regLocusSlice`). -/
+theorem preimage_regLocusSliceFootprint_regLocusSlice {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ =
+      range (inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)) := by
+  refine Subset.antisymm (fun y hy ↦ ?_) ?_
+  · obtain ⟨hJK', -⟩ := 𝒜.mem_regLocusSlice.1 y.property
+    obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 hy
+    rw [coe_regLocusSliceFootprint_apply] at hz
+    have hIK : ((y : 𝒜.regLocus K) : T K) ∈ kuranishiZeroSet 𝒜.kuranishi I K :=
+      (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK ⟨_, hJK'⟩).2 hz
+    refine ⟨⟨y, 𝒜.mem_regLocusSlice.2 ⟨hIK, ?_⟩⟩, rfl⟩
+    rw [← 𝒜.footprintMap_footprintMap_mk hIJ hJK ⟨_, hJK'⟩ hIK]
+    exact hreg
+  · rintro _ ⟨y, rfl⟩
+    exact 𝒜.regLocusSliceFootprint_mem_regLocusSlice hIJ hJK y
+
 /-- The cocycle condition on the slices, `ψ_IJ ∘ ψ_JK = ψ_IK` for `I ⊆ J ⊆ K`, as an equality of
 continuous maps from the slice of `X_K^reg` over `X_I^reg` to `X_I^reg`. -/
 theorem regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict {I J K : Finset A}
@@ -365,6 +393,26 @@ theorem isNormalCoordinate_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
       (fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y) (𝒜.regLocusSlice h) := by
   let := 𝒜.regLocusChartedSpace J
   exact isNormalCoordinate_iff.2 fun x hx ↦ 𝒜.exists_isNormalSliceChart_regLocusSlice h x hx
+
+/-- **`s_(J ∖ I) ∘ ψ_JK` is a normal coordinate.** For `I ⊆ J ⊆ K`, on the slice of `X_K^reg`
+over `X_J^reg`, with its charts from `isNormalCoordinate_regLocusSlice` on the model of `X_J^reg`,
+the map `s_(J ∖ I) ∘ ψ_JK` is a normal coordinate of the preimage under `ψ_JK` of the slice of
+`X_J^reg` over `X_I^reg`, for the model of `X_J^reg` and that of `X_I^reg`. That preimage is the
+slice of `X_K^reg` over `X_I^reg` (`preimage_regLocusSliceFootprint_regLocusSlice`). -/
+theorem isNormalCoordinate_kuranishiSdiff_comp_regLocusSliceFootprint {I J K : Finset A}
+    (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace K
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
+    IsNormalCoordinate (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      ((fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y) ∘ 𝒜.regLocusSliceFootprint hJK)
+      (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ) := by
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace K
+  let := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
+  exact (𝒜.isNormalCoordinate_regLocusSlice hIJ).comp_of_finrank_eq
+    (𝒜.isLocalHomeomorph_regLocusSliceFootprint hJK) rfl
 
 end TauCeti.ImplicitAtlasWithBoundary
 
