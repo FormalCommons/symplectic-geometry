@@ -162,7 +162,7 @@ theorem movingPullback_of_followsMarks (h : w.FollowsMarks φ hS D) (u : (Σ i, 
     w.movingPullback η φ hS D u = c.pullback η (movingIso h) u :=
   funext fun z ↦ (w.movingPullback_def η φ hS D u z).trans (dite_eq_left h)
 
-variable {D} in
+variable {w φ hS D} in
 /-- When `D` does not follow the auxiliary marks, the moving pullback is the pullback along
 `φ`. -/
 theorem movingPullback_of_not_followsMarks (h : ¬w.FollowsMarks φ hS D) (u : (Σ i, X i) → M) :

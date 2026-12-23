@@ -43,8 +43,10 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   (`SymplecticGeometry.CurveChart.Unfolding.movingIso`); for any other map, the pullback along
   `x.φ α`. It is the moving pullback `SymplecticGeometry.CurveChart.Unfolding.movingPullback`,
   which Floer trajectories share, for the map `u` and the points that `u` sends into the divisor,
-  so its API applies to it: it is linear in the relative form, and for a map that follows the
-  marks it is the pullback along the arrow of the unfolding at `x.φ α z`, for the constant map
+  so its API applies to it. It is linear in the vector `e`
+  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_add`,
+  `SymplecticGeometry.StableMap.ThickenedMap.movingPullback_smul`), and for a map that follows
+  the marks it is the pullback along the arrow of the unfolding at `x.φ α z`, for the constant map
   with value `u z`, composed with the differential of `x.φ α`
   (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). At
   `u = x.u` it is the pullback along `x.φ α`
@@ -148,10 +150,29 @@ arrow from the curve with its extra marks moved to the points of `u⁻¹(D_α)` 
 curve of the chart (`CurveChart.Unfolding.movingIso`); for any other map it is the pullback along
 the fixed isomorphism `x.φ α`, as in the frozen term. At `u = x.u` it is the pullback along
 `x.φ α` (`ThickenedMap.movingPullback_u`). -/
-abbrev movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
-    TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
+abbrev movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M) :
+    (z : Σ i, x.curve.X i) → TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
   (w α).movingPullback (α.val.perturbation e).val (x.φ α) (fun _ ↦ Filter.univ_mem)
-    (transversePoints u α.val.divisor) u z
+    (transversePoints u α.val.divisor) u
+
+/-- The moving term of the zero vector is zero. -/
+@[simp]
+theorem movingPullback_zero (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
+    x.movingPullback w α 0 u z = 0 := by
+  rw [movingPullback, map_zero, ZeroMemClass.coe_zero, CurveChart.Unfolding.movingPullback_zero]
+
+/-- The moving term is additive in the vector of the obstruction space. -/
+theorem movingPullback_add (e e' : α.val.E) (u : (Σ i, x.curve.X i) → M)
+    (z : Σ i, x.curve.X i) :
+    x.movingPullback w α (e + e') u z =
+      x.movingPullback w α e u z + x.movingPullback w α e' u z := by
+  rw [movingPullback, map_add, Submodule.coe_add, CurveChart.Unfolding.movingPullback_add]
+
+/-- The moving term is homogeneous in the vector of the obstruction space. -/
+theorem movingPullback_smul (t : ℝ) (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
+    (z : Σ i, x.curve.X i) :
+    x.movingPullback w α (t • e) u z = t • x.movingPullback w α e u z := by
+  rw [movingPullback, map_smul, Submodule.coe_smul, CurveChart.Unfolding.movingPullback_smul]
 
 /-- **At the map of a thickened map, the moving term is the frozen one**: the followed marks are
 the extra marks, which the unfolding leaves where they are, so the moving term is the pullback

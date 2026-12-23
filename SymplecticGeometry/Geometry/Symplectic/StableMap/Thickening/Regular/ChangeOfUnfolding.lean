@@ -124,7 +124,7 @@ theorem sectionDeriv_regPerturbation_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.
     ← sectionDeriv_movingPullback_eq (w := w') hu h0 he]
   refine sectionDeriv_congr_of_eventuallyEq ?_
   filter_upwards [x.eventually_movingPullback_eq w w' hu h0] with t ht
-  simp only [fun α e ↦ congrFun (ht α e)]
+  simp only [ht]
 
 /-- **Regularity for the perturbation term of the regular locus does not depend on the
 unfoldings**: for two families `w` and `w'` of unfoldings of the charts at the points `x.b α`,

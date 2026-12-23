@@ -258,12 +258,10 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
           ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
           (x.movingPullback w α f (u t) z))) z t
       map_add' := fun f f' ↦ by
-        simp only [movingPullback, map_add, Submodule.coe_add,
-          CurveChart.Unfolding.movingPullback_add]
+        simp only [movingPullback_add, map_add]
         exact congrFun (sectionInChart_add _ u _ _ z) t
       map_smul' := fun a f ↦ by
-        simp only [movingPullback, map_smul, Submodule.coe_smul,
-          CurveChart.Unfolding.movingPullback_smul, RingHom.id_apply]
+        simp only [movingPullback_smul, map_smul, RingHom.id_apply]
         exact congrFun (sectionInChart_smul _ u _ a z) t }
   let Lf : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
     { toFun := fun f ↦ sectionInChart (u 0 z) u (fun t z ↦ LinearMap.toContinuousLinearMap

@@ -345,12 +345,10 @@ theorem hasDerivAt_movingPullback_sub {γ : ℝ → M} (hγ : MDifferentiableAt 
     { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
         (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ))
       map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-        simp only [movingPullback, map_add, Submodule.coe_add,
-          CurveChart.Unfolding.movingPullback_add]
+        rw [movingPullback_add]
         exact map_add (T (γ τ)) _ _
       map_smul' := fun a f ↦ ContinuousLinearMap.ext fun u ↦ by
-        simp only [movingPullback, map_smul, Submodule.coe_smul,
-          CurveChart.Unfolding.movingPullback_smul]
+        rw [movingPullback_smul]
         exact map_smul (T (γ τ)) a _ }
   let Lf : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
     { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
