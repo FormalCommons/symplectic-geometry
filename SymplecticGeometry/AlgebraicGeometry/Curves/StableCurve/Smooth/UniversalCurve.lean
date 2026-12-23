@@ -511,6 +511,19 @@ theorem curveSmoothLocusChart_apply (x y : curveSmoothLocus L) :
   simp only [OpenPartialHomeomorph.prod_apply, fst_fibreCoordChart,
     OpenPartialHomeomorph.refl_apply, id_eq]
 
+/-- The inverse of the product chart at `x` carries the first coordinate back to `Moduli L` by
+the inverse of the chart at `proj x`, and then applies the inverse of
+`curveSmoothLocusFibreChart x`. -/
+theorem curveSmoothLocusChart_symm_apply (x : curveSmoothLocus L)
+    (q : ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) :
+    (curveSmoothLocusChart x).symm q = (curveSmoothLocusFibreChart x).symm
+      ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm q.1,
+        q.2) :=
+  -- The domain `ModelProd _ ℂ` of the inverse is not syntactically the product type of
+  -- `OpenPartialHomeomorph.prod`, so `OpenPartialHomeomorph.prod_symm_apply` does not fire on it;
+  -- the two sides agree by definition.
+  (rfl)
+
 /-- The source of the product chart at `x`: the points in the source of `fibreCoordChart` for
 the triple of `x` whose projection lies in the source of the chart of `Moduli L` at `proj x`. -/
 theorem curveSmoothLocusChart_source (x : curveSmoothLocus L) :
@@ -522,6 +535,23 @@ theorem curveSmoothLocusChart_source (x : curveSmoothLocus L) :
   rw [curveSmoothLocusChart, OpenPartialHomeomorph.trans_source,
     curveSmoothLocusFibreChart_source]
   simp [fst_fibreCoordChart]
+
+/-- The target of the product chart at `x`: the points `q` whose first coordinate lies in the
+target of the chart of `Moduli L` at `proj x`, and such that `q` with its first coordinate carried
+back to `Moduli L` by that chart lies in the target of `curveSmoothLocusFibreChart x`. -/
+theorem curveSmoothLocusChart_target (x : curveSmoothLocus L) :
+    (curveSmoothLocusChart x).target =
+      {q : ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ |
+        q.1 ∈ (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).target ∧
+        ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm q.1,
+          q.2) ∈ (curveSmoothLocusFibreChart x).target} := by
+  ext q
+  rw [curveSmoothLocusChart, OpenPartialHomeomorph.trans_target, Set.mem_inter_iff,
+    Set.mem_preimage, OpenPartialHomeomorph.prod_target, OpenPartialHomeomorph.refl_target]
+  -- As in `curveSmoothLocusChart_symm_apply`, `q : ModelProd _ ℂ` is not syntactically of the
+  -- product type of `OpenPartialHomeomorph.prod`, so `Set.mem_prod` and
+  -- `OpenPartialHomeomorph.prod_symm_apply` do not fire; both sides agree by definition.
+  exact and_congr ⟨fun h ↦ h.1, fun h ↦ ⟨h, Set.mem_univ _⟩⟩ Iff.rfl
 
 /-- On the target of the product chart at `x`, the chart of `Moduli L` at `proj x` sends the
 projection of the inverse of the chart to the first coordinate. -/
@@ -611,7 +641,11 @@ theorem mem_curveSmoothLocusFibreChart_symm_trans_source {x x' : curveSmoothLocu
     (hq : q ∈ ((curveSmoothLocusChart x).symm ≫ₕ curveSmoothLocusChart x').source) :
     ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm q.1, q.2) ∈
       ((curveSmoothLocusFibreChart x).symm ≫ₕ curveSmoothLocusFibreChart x').source := by
-  simp only [curveSmoothLocusChart, mfld_simps] at hq ⊢
+  rw [OpenPartialHomeomorph.trans_source, Set.mem_inter_iff, Set.mem_preimage,
+    OpenPartialHomeomorph.symm_source, curveSmoothLocusChart_target,
+    curveSmoothLocusChart_symm_apply, curveSmoothLocusChart_source] at hq
+  rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source,
+    curveSmoothLocusFibreChart_source]
   exact ⟨hq.1.2, hq.2.1⟩
 
 /-- **The transition maps of the product charts.** On the source of the transition map from the
@@ -635,15 +669,8 @@ theorem curveSmoothLocusChart_symm_trans_apply {x x' : curveSmoothLocus L}
   have h := curveSmoothLocusFibreChart_symm_trans_apply
     (mem_curveSmoothLocusFibreChart_symm_trans_source hq)
   rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, curveSmoothLocusFibreChart_apply] at h
-  have hs : (curveSmoothLocusChart x).symm q = (curveSmoothLocusFibreChart x).symm
-      ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm q.1,
-        q.2) := by
-    rw [curveSmoothLocusChart, OpenPartialHomeomorph.coe_trans_symm, Function.comp_apply,
-      OpenPartialHomeomorph.prod_symm]
-    -- The domain `ModelProd _ ℂ` of the inverse is not syntactically the product type of
-    -- `OpenPartialHomeomorph.prod`, so `OpenPartialHomeomorph.prod_apply` does not fire on it.
-    rfl
-  rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, hs, curveSmoothLocusChart_apply,
+  rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, curveSmoothLocusChart_symm_apply,
+    curveSmoothLocusChart_apply,
     ← fst_fibreCoordChart hL.out (curveSmoothLocusTriple x') ((curveSmoothLocusFibreChart x).symm
       ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm q.1, q.2) :
         Moduli (Option L)), h]
