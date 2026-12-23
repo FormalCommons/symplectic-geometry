@@ -23,8 +23,9 @@ trivialization of `ω` sends to `a` to the element that the trivialization of `f
 (`LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm`). In
 particular it carries the generator selected by `ω` to the one selected by `f_* ω`. For a linear
 automorphism `f` of `E`, the identification is multiplication by the sign of `det f`
-(`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`). Hence the orientation representation
-of a real representation `ρ` acts by `g` as the identification along `ρ g`
+(`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`), and so is its base change to `k`
+(`LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul`). Hence the orientation
+representation of a real representation `ρ` acts by `g` as the identification along `ρ g`
 (`Representation.orientation_eq_orientationModuleEquiv`).
 
 The identification also commutes with Tau Ceti's identification of `k ⊗ o_E` with the local
@@ -40,6 +41,8 @@ namespace `ContinuousLinearEquiv`).
   trivializations selected by orientations.
 * `LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`: along a linear automorphism, the
   identification is multiplication by the sign of the determinant.
+* `LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul`: the same after base
+  change to `k`.
 * `Representation.orientation_eq_orientationModuleEquiv`,
   `Representation.baseChange_orientation_inv_eq_symm`: the orientation representation through
   these identifications.
@@ -100,6 +103,20 @@ theorem orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[ℝ] E) (x :
       exact key
     rw [sign_pos hpos, i.injective h]
     simp
+
+/-- The base change to `k` of the identification of the orientation line of `E` with itself
+along a linear automorphism `f` of `E` is multiplication by the sign of `det f`. -/
+theorem baseChange_orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[ℝ] E)
+    (x : k ⊗[ℤ] orientationModule E) :
+    f.orientationModuleEquiv.baseChange ℤ k _ _ x =
+      (SignType.sign (LinearMap.det (f : E →ₗ[ℝ] E)) : ℤ) • x := by
+  induction x using TensorProduct.inductionOn with
+  | tmul a u =>
+    rw [baseChange_tmul, orientationModuleEquiv_apply_eq_sign_det_smul]
+    -- not `TensorProduct.tmul_smul`, whose `ℤ`-action instances do not match these syntactically
+    simpa only [TensorProduct.mk_apply] using
+      map_zsmul (TensorProduct.mk ℤ k (orientationModule E) a) _ u
+  | add x y hx hy => rw [map_add, hx, hy, smul_add]
 
 end LinearEquiv
 
