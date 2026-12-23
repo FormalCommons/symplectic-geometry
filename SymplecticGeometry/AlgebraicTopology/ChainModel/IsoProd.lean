@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 
@@ -20,14 +21,34 @@ the strata is `OrderIso.prodCongr`, so it sends the stratum of `(s, t)` to that 
 `(f s, g t)`. The product is compatible with identities, inverses and composition, and the
 simp lemmas give the coordinates of the image of a point and of an index.
 
+The isomorphisms `SymplecticGeometry.PLCell.faceProdIso` between faces of products and products
+of faces are compatible with the identifications of faces of cells, with products of
+isomorphisms, and with the symmetry and the associator. Each identity is stated in the groupoid
+of cells (`SymplecticGeometry.PLCell.instGroupoid`), with the isomorphisms `eqToHom` between faces
+at strata that agree only propositionally, and proved by `SymplecticGeometry.PLCell.Iso.ext` from
+the maps of points. These are the identities that the product of MF-sets needs
+[Pardon2016, §8.7.1].
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.Iso.prod`: the product of two isomorphisms of cells.
 
+## Main results
+
+* `SymplecticGeometry.PLCell.faceProdIso_comp_prod_faceTopIso`: `faceProdIso` at the greatest
+  strata, read through the isomorphisms `faceTopIso`.
+* `SymplecticGeometry.PLCell.faceProdIso_face_comp_faceProdIso`: faces of `faceProdIso`, read
+  through the isomorphisms `faceFaceIso`.
+* `SymplecticGeometry.PLCell.Iso.prod_face_comp_faceProdIso`: naturality of `faceProdIso` in
+  isomorphisms of cells.
+* `SymplecticGeometry.PLCell.prodComm_face_comp_faceProdIso`,
+  `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`: faces of the symmetry and of the
+  associator, read through `faceProdIso`, are the symmetry and the associator of the faces.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.2
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2
 -/
 
 public section
@@ -146,6 +167,100 @@ theorem prod_comp_prod (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso
   rw [← prod_trans, coe_trans]
 
 end Iso
+
+/-! ### Faces of products through `faceProdIso` -/
+
+section FaceProd
+
+open CategoryTheory
+
+variable (X Y Z : PLCell.{u})
+
+/-- At the greatest strata, the isomorphism `faceProdIso` from the face of `X.prod Y` to the
+product of the faces, followed by the product of the isomorphisms `faceTopIso` of the factors, is
+the isomorphism `faceTopIso` of `X.prod Y`, after the isomorphism `eqToHom` between the faces of
+`X.prod Y` at `(⊤, ⊤)` and at `⊤`. -/
+theorem faceProdIso_comp_prod_faceTopIso :
+    faceProdIso X Y ⊤ ⊤ ≫ X.faceTopIso.prod Y.faceTopIso =
+      eqToHom (congrArg (X.prod Y).face prod_top.symm) ≫ (X.prod Y).faceTopIso := by
+  refine Iso.ext fun p => Prod.ext ?_ ?_ <;>
+    simp [eqToHom_face_apply_coe (X := X.prod Y) prod_top.symm]
+
+/-- Faces of faces of products: for a stratum `u` of the face of `X.prod Y` at `(s, t)`, with
+image `(u₁, u₂)` under the map of indices of `faceProdIso X Y s t`, the face of `faceProdIso` at
+`u`, followed by `faceProdIso` of the faces and by the product of the isomorphisms `faceFaceIso`,
+is the isomorphism `faceFaceIso` of `X.prod Y`, followed by `faceProdIso X Y u₁.val u₂.val`
+(after the isomorphism `eqToHom` between the faces of `X.prod Y` at `u.val` and at
+`(u₁.val, u₂.val)`). -/
+theorem faceProdIso_face_comp_faceProdIso {s : X.Idx} {t : Y.Idx}
+    (u : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).Idx) :
+    (faceProdIso X Y s t).face u ≫
+        faceProdIso (X.face s) (Y.face t) ((faceProdIso X Y s t).idxIso u).1
+          ((faceProdIso X Y s t).idxIso u).2 ≫
+        (X.faceFaceIso s ((faceProdIso X Y s t).idxIso u).1).prod
+          (Y.faceFaceIso t ((faceProdIso X Y s t).idxIso u).2) =
+      (X.prod Y).faceFaceIso ((s, t) : (X.prod Y).Idx) u ≫
+        eqToHom (congrArg (X.prod Y).face
+          (Prod.ext (faceProdIso_idxIso_apply_fst_coe u).symm
+            (faceProdIso_idxIso_apply_snd_coe u).symm)) ≫
+        faceProdIso X Y ((faceProdIso X Y s t).idxIso u).1.val
+          ((faceProdIso X Y s t).idxIso u).2.val := by
+  -- `simp` does not match the face of the product of the faces at `(faceProdIso X Y s t).idxIso u`
+  -- with the face at the pair of its coordinates, in the statement of `faceProdIso_apply_fst_coe`,
+  -- unless the coordinates are given.
+  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
+    simp [faceProdIso_apply_fst_coe (s := ((faceProdIso X Y s t).idxIso u).1)
+      (t := ((faceProdIso X Y s t).idxIso u).2),
+      faceProdIso_apply_snd_coe (s := ((faceProdIso X Y s t).idxIso u).1)
+      (t := ((faceProdIso X Y s t).idxIso u).2)]
+
+variable {X Y} {X' Y' : PLCell.{u}}
+
+/-- Naturality of `faceProdIso` in isomorphisms of cells: for `f : Iso X X'` and `g : Iso Y Y'`,
+the face of `f.prod g` at `(s, t)`, followed by `faceProdIso` at `(f.idxIso s, g.idxIso t)`, is
+`faceProdIso X Y s t` followed by the product of the faces of `f` and `g` (after the isomorphism
+`eqToHom` between the faces of `X'.prod Y'` at `(f.prod g).idxIso (s, t)` and at
+`(f.idxIso s, g.idxIso t)`). -/
+theorem Iso.prod_face_comp_faceProdIso (f : Iso X X') (g : Iso Y Y') (s : X.Idx) (t : Y.Idx) :
+    (f.prod g).face ((s, t) : (X.prod Y).Idx) ≫
+        eqToHom (congrArg (X'.prod Y').face
+          (Prod.ext (Iso.fst_prod_idxIso_apply f g _) (Iso.snd_prod_idxIso_apply f g _))) ≫
+        faceProdIso X' Y' (f.idxIso s) (g.idxIso t) =
+      faceProdIso X Y s t ≫ (f.face s).prod (g.face t) := by
+  have h : (f.prod g).idxIso ((s, t) : (X.prod Y).Idx) =
+      ((f.idxIso s, g.idxIso t) : (X'.prod Y').Idx) :=
+    Prod.ext (Iso.fst_prod_idxIso_apply f g _) (Iso.snd_prod_idxIso_apply f g _)
+  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
+    simp [eqToHom_face_apply_coe h]
+
+variable (X Y)
+
+/-- The face of the symmetry `prodComm X Y` at `(s, t)`, read through `faceProdIso` on both sides
+(and the isomorphism `eqToHom` between the faces of `Y.prod X` at `(prodComm X Y).idxIso (s, t)`
+and at `(t, s)`), is the symmetry of the faces. -/
+theorem prodComm_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) :
+    (prodComm X Y).face ((s, t) : (X.prod Y).Idx) ≫
+        eqToHom (congrArg (Y.prod X).face
+          (Prod.ext (fst_prodComm_idxIso_apply X Y _) (snd_prodComm_idxIso_apply X Y _))) ≫
+        faceProdIso Y X t s =
+      faceProdIso X Y s t ≫ prodComm (X.face s) (Y.face t) := by
+  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;> simp
+
+/-- The face of the associator `prodAssoc X Y Z` at `((s, t), r)`, read through `faceProdIso`
+twice on both sides (and the isomorphism `eqToHom` between the faces of `X.prod (Y.prod Z)` at
+`(prodAssoc X Y Z).idxIso ((s, t), r)` and at `(s, (t, r))`), is the associator of the faces. -/
+theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    (prodAssoc X Y Z).face (((s, t), r) : ((X.prod Y).prod Z).Idx) ≫
+        eqToHom (congrArg (X.prod (Y.prod Z)).face (prodAssoc_idxIso_apply_mk s t r)) ≫
+        faceProdIso X (Y.prod Z) s ((t, r) : (Y.prod Z).Idx) ≫
+        (Iso.refl (X.face s)).prod (faceProdIso Y Z t r) =
+      faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
+        (faceProdIso X Y s t).prod (Iso.refl (Z.face r)) ≫
+        prodAssoc (X.face s) (Y.face t) (Z.face r) := by
+  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
+  all_goals simp
+
+end FaceProd
 
 end PLCell
 
