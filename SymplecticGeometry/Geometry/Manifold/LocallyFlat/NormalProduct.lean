@@ -212,6 +212,45 @@ theorem mem_productChart_source_homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ
       (g p.1, φC p.2) ∈ he.productChart.source := by
   simp [hφC, hint]
 
+/-- Let `g : T' → T` be an open partial homeomorphism that agrees with `f` on its source, and
+suppose that `g` followed by `e` is a normal slice chart of `(ν ∘ f, f⁻¹(C))`
+(`SymplecticGeometry.IsNormalSliceChart.trans`). If a pair `p` lies in the source of the product
+chart of `g.trans e`, then its image under `id × f_C` lies in the source of the product chart of
+`e`, where `f_C : f⁻¹(C) → C` is the restriction of `f`. -/
+theorem mem_productChart_source_trans {E₀ H₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace 𝕜 E₀]
+    [TopologicalSpace H₀] {I₀ : ModelWithCorners 𝕜 E₀ H₀} {T' : Type*} [TopologicalSpace T']
+    [ChartedSpace H₀ T'] {f : T' → T} (g : OpenPartialHomeomorph T' T)
+    (hfg : ∀ y ∈ g.source, f y = g y) [Nonempty (f ⁻¹' C)]
+    (he' : IsNormalSliceChart I₀ I' (ν ∘ f) (f ⁻¹' C) (g.trans e)) {p : F × f ⁻¹' C}
+    (hp : p ∈ he'.productChart.source) :
+    (p.1, C.restrictPreimage f p.2) ∈ he.productChart.source := by
+  rw [mem_productChart_source_iff] at hp ⊢
+  obtain ⟨⟨hps, hpT⟩, hpt, -⟩ := hp
+  have hfp : f p.2 = g p.2 := hfg _ hps.1
+  simp only [Set.restrictPreimage_coe, hfp, mem_inter_iff]
+  refine ⟨⟨hps.2, (he.mem_interior_iff _ hps.2).2 ((he'.mem_interior_iff _ hps).1 hpT)⟩, hpt⟩
+
+/-- Let `g : T' → T` be an open partial homeomorphism that agrees with `f` on its source, and
+suppose that `g` followed by `e` is a normal slice chart of `(ν ∘ f, f⁻¹(C))`
+(`SymplecticGeometry.IsNormalSliceChart.trans`). On its source, the product chart of `g.trans e`,
+followed by `f`, is the product chart of `e` after `id × f_C`, where `f_C : f⁻¹(C) → C` is the
+restriction of `f`. -/
+theorem apply_productChart_trans {E₀ H₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace 𝕜 E₀]
+    [TopologicalSpace H₀] {I₀ : ModelWithCorners 𝕜 E₀ H₀} {T' : Type*} [TopologicalSpace T']
+    [ChartedSpace H₀ T'] {f : T' → T} (g : OpenPartialHomeomorph T' T)
+    (hfg : ∀ y ∈ g.source, f y = g y) [Nonempty (f ⁻¹' C)]
+    (he' : IsNormalSliceChart I₀ I' (ν ∘ f) (f ⁻¹' C) (g.trans e)) {p : F × f ⁻¹' C}
+    (hp : p ∈ he'.productChart.source) :
+    f (he'.productChart p) = he.productChart (p.1, C.restrictPreimage f p.2) := by
+  rw [mem_productChart_source_iff] at hp
+  obtain ⟨⟨⟨hpg, -⟩, -⟩, -, hpgt⟩ := hp
+  simp only [mem_preimage, OpenPartialHomeomorph.coe_trans, Function.comp_apply] at hpgt
+  have hfp : f p.2 = g p.2 := hfg _ hpg
+  rw [productChart_apply, productChart_apply, OpenPartialHomeomorph.coe_trans_symm,
+    OpenPartialHomeomorph.coe_trans, Function.comp_apply, Function.comp_apply,
+    hfg _ (g.map_target hpgt), g.right_inv hpgt]
+  simp [hfp]
+
 /-- The product chart `(u, d) ↦ e.symm (u, (e d).2)` of a normal slice chart, as a continuous map
 from its source to the manifold interior of `T`. -/
 noncomputable def productChartInterior : C(he.productChart.source, I.interior T) :=

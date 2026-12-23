@@ -301,7 +301,7 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     Ceti's torus classes use; Tau Ceti's
     `TauCeti.singularHomologyFunctor_obj_obj` states that identification,
     and the part uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
-    `mk_eq_of_homotopicRel` (homotopies that are homotopic relative to the
+    `mk_eq_mk_of_homotopic` (homotopies that are homotopic relative to the
     two ends have one class), `CylinderClass.refl`, `CylinderClass.trans`
     (the plan's concatenation, without notation, so that `+ᵥ` below is the
     only operation written as a sum) with associativity and `refl` as unit,
@@ -380,7 +380,7 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     class between two smooth loops is `mk` of a homotopy that is the
     restriction of a `TauCeti.IsSmoothCylinder`, from the relative Whitney
     approximation `ContinuousMap.exists_contMDiff_homotopicRel` and
-    `CylinderClass.mk_eq_of_homotopicRel`;
+    `CylinderClass.mk_eq_mk_of_homotopic`;
   - the action of `torusClasses c` (through `torusClasses_congr` and
     `R.mk_point c`) by $h\cdot(x,\bar x)=(x,\bar x-h)$ (`vadd_fst`,
     `vadd_snd`), free, whose orbits are the solutions in `c`, and
