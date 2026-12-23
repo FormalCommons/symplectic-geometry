@@ -1425,6 +1425,19 @@ theorem vadd_eq_mk_trans (u : ContinuousMap.Homotopy x x) (β : CylinderClass x 
   induction β using ind with | h w =>
   rw [← mk_trans, vadd_mk_eq_mk_iff, ContinuousMap.Homotopy.cylinderHomologyClass_trans_self]
 
+/-- **Reversing two classes of cylinders reverses their difference**: as homology classes,
+`β'.symm -ᵥ β.symm` is `β -ᵥ β'`. -/
+@[simp]
+theorem coe_symm_vsub_symm (β β' : CylinderClass x y) :
+    (↑(β'.symm -ᵥ β.symm : torusClasses (ZerothHomotopy.mk y)) :
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+        (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) =
+      ↑(β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) := by
+  induction β using ind with | h w =>
+  induction β' using ind with | h w' =>
+  rw [← mk_symm, ← mk_symm, coe_mk_vsub_mk, coe_mk_vsub_mk,
+    ContinuousMap.Homotopy.cylinderHomologyClass_symm_symm]
+
 instance : AddAction (torusClasses (ZerothHomotopy.mk x)) (CylinderClass x y) where
   zero_vadd β := (vsub_left_cancel_iff (β := β)).1 (by rw [vadd_vsub, vsub_self])
   add_vadd g h β := (vsub_left_cancel_iff (β := β)).1 (by
