@@ -74,8 +74,12 @@ theorem equivProjectivization_eq_mk_invChart {x : OnePoint 𝕜'}
   rw [← Equiv.eq_symm_apply, equivProjectivization_symm_mk_eq_invChart_symm _ one_ne_zero, div_one,
     invChart.left_inv (by simpa using hx)]
 
-variable [NormedAlgebra 𝕜 𝕜'] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
   {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
+
+section NormedSpace
+
+variable [NormedSpace 𝕜 𝕜']
 
 omit [DecidableEq 𝕜'] in
 /-- **Smoothness of a map into the projective line at a finite value.** A map
@@ -100,6 +104,10 @@ theorem contMDiffAt_iff_of_eq_infty {f : M → OnePoint 𝕜'} {x : M} (hx : f x
       ContinuousAt f x ∧ ContMDiffAt I 𝓘(𝕜, 𝕜') n (invChart ∘ f) x := by
   rw [contMDiffAt_iff_target, hx]
   simp only [mfld_simps, chartAt_infty]
+
+end NormedSpace
+
+variable [NormedAlgebra 𝕜 𝕜']
 
 /-- **Local homogeneous coordinates of a moving point of the projective line.** If
 `f : M → OnePoint 𝕜'` is `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, then near `x₀`
