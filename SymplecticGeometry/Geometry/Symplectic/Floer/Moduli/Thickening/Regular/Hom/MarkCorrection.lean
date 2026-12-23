@@ -39,9 +39,10 @@ Appendix C).
   so their derivatives at corresponding points agree (`TauCeti.mfderiv_comp_add_right`).
 * `Floer.ThickenedTrajectory.Iso.mfderiv_φ_eq_comp_markingIso`: the real derivative of `x.φ α` at
   a point `z` of the segment is that of `y.φ α` at `Iso.markingIso e α z`, composed with the real
-  derivative of `Iso.markingIso e α` at `z`. The proof generalizes the base point `y.b α` and
-  substitutes the equality `Iso.sigma_mk_b_trans_φ` of base points and identifications, then
-  applies the chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`; it adapts the proof of
+  derivative of `Iso.markingIso e α` at `z`. The derivative at `z`, as a map `ℂ →L[ℝ] ℂ`,
+  depends only on the dependent pair of the base point and the identification, so the equality
+  `Iso.sigma_mk_b_trans_φ` of such pairs reduces the claim to the chain rule
+  `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`; it adapts the proof of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_φ_eq_comp_hom` to thickened trajectories,
   where the isomorphism keeps every label, so that no permutation enters.
 * `Floer.ThickenedTrajectory.Iso.markingIso_mk_cylinderExp`,
@@ -216,24 +217,20 @@ theorem mfderiv_φ_eq_comp_markingIso (e : x.Iso y) (α : A)
     mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z =
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (e.markingIso α z)).comp
         ((e.markingIso α).toIso.realMFDeriv z) := by
-  -- Generalize the base point `y.b α`, so that the equality of base points can be substituted.
-  have key : ∀ {b} (ψ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (y.marking α)
-      (α.val.2.chart.fibre b).marking),
-      (⟨b, (e.markingIso α).trans ψ⟩ :
-        Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (α.val.2.chart.fibre b).marking) =
-        ⟨x.b α, x.φ α⟩ →
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z =
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ (e.markingIso α z)).comp
-          ((e.markingIso α).toIso.realMFDeriv z) := by
-    intro b ψ hψ
-    obtain ⟨hb, hψ⟩ := Sigma.mk.inj_iff.1 hψ
-    subst hb
-    rw [← eq_of_heq hψ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
-    -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
-    -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
-    -- so the two sides agree only once `TangentSpace` is unfolded.
-    rfl
-  exact key (y.φ α) (e.sigma_mk_b_trans_φ α)
+  -- `x.φ α` is `e.markingIso α` followed by `y.φ α`, over the same point of the base
+  -- (`Iso.sigma_mk_b_trans_φ`); the real derivative at `z`, read in `ℂ →L[ℝ] ℂ`, depends only on
+  -- the dependent pair. `@id (ℂ →L[ℝ] ℂ)` gives the derivatives of all pairs one type: each is
+  -- typed by tangent spaces at points that depend on the pair, which are `ℂ` only once
+  -- `TangentSpace` is unfolded, and a type ascription does not do that here.
+  refine (congrArg (fun s : Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α)
+      (α.val.2.chart.fibre b).marking ↦ @id (ℂ →L[ℝ] ℂ) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) s.2 z))
+    (e.sigma_mk_b_trans_φ α)).symm.trans ?_
+  beta_reduce
+  rw [AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+  -- so the two sides agree only once `TangentSpace` is unfolded.
+  rfl
 
 /-! #### On a cylinder, the restriction to a segment is a translation in `s` -/
 
