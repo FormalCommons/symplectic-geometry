@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.Prod
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameFamily
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PerturbationInChart
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.SliceCutoff
@@ -515,28 +516,28 @@ theorem contDiffOn_skewStructureInCharts {Jfam : P → TauCeti.SmoothAlmostCompl
       K.freezeSmooth = Jfam) (p₀ : P) :
     ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
       skewStructureInCharts Jfam σ b₀ y₀ (r.1.1, r.1.2.1, (extChartAt IP p₀).symm r.1.2.2) r.2)
-      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) := by
+      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP p₀).target) ×ˢ univ) := by
   obtain ⟨K, rfl⟩ := hJ
   let f : ChartParameter A EP → ChartParameter A P :=
     fun q ↦ (q.1, q.2.1, (extChartAt IP p₀).symm q.2.2)
   have hj : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
       fibreStructureInCharts σ b₀ (f r.1) r.2.1)
-      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) :=
+      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP p₀).target) ×ˢ univ) :=
     ((contDiffOn_fibreStructureInCharts hσ).mono inter_subset_left).congr fun r _ ↦ by
       simp only [f, fibreStructureInCharts_def]
   have hL : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
       perturbationInCharts σ b₀ y₀ (f r.1) r.2)
-      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) :=
+      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP p₀).target) ×ˢ univ) :=
     ((contDiffOn_perturbationInCharts hσ).mono inter_subset_left).congr fun r _ ↦ by
       simp only [f, perturbationInCharts_def]
   have hJ : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
       TauCeti.Floer.almostComplexInChartAt I y₀
         (fun p ↦ (K.freezeSmooth p).almostComplexStructureAt) ((f r.1).2.2, r.2.2))
-      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) :=
+      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP p₀).target) ×ˢ univ) :=
     (K.contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm p₀ y₀).comp
       ((contDiff_snd.comp (contDiff_snd.comp contDiff_fst)).prodMk
         (contDiff_snd.comp contDiff_snd)).contDiffOn
-      fun r hr ↦ ⟨hr.2, hr.1.2⟩
+      fun r hr ↦ ⟨hr.2.1.2.2, hr.1.2⟩
   refine (contDiffOn_skewStructure (j := fun q ↦ fibreStructureInCharts σ b₀ (f q))
     (J := fun q x ↦ TauCeti.Floer.almostComplexInChartAt I y₀
       (fun p ↦ (K.freezeSmooth p).almostComplexStructureAt) ((f q).2.2, x))
@@ -547,39 +548,25 @@ theorem contDiffOn_skewStructureInCharts {Jfam : P → TauCeti.SmoothAlmostCompl
 omit hσ [FiniteDimensional ℝ F] [IsManifold IP ∞ P] in
 /-- Along parameters `q i → q₀`, the parameters read with the parameter of the family in the
 extended chart at `q₀.2.2` converge within the set where that coordinate lies in the chart
-target, and they give back `q i` through the inverse chart, eventually. -/
+target. -/
 theorem tendsto_chartParameter_extChartAt {q₀ : ChartParameter A P} {ι : Type*}
     {l : Filter ι} {q : ι → ChartParameter A P} (hq : Tendsto q l (𝓝 q₀)) :
     Tendsto (fun i ↦ ((q i).1, (q i).2.1, extChartAt IP q₀.2.2 (q i).2.2)) l
       (𝓝[univ ×ˢ univ ×ˢ (extChartAt IP q₀.2.2).target]
-        (q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2)) ∧
-    ∀ᶠ i in l, ((q i).1, (q i).2.1,
-      (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 (q i).2.2)) = q i := by
-  have hq₂ : Tendsto (fun i ↦ (q i).2.2) l (𝓝 q₀.2.2) :=
-    ((continuous_snd.comp continuous_snd).tendsto q₀).comp hq
-  have hs : ∀ᶠ i in l, (q i).2.2 ∈ (extChartAt IP q₀.2.2).source :=
-    hq₂.eventually (extChartAt_source_mem_nhds _)
-  refine ⟨tendsto_nhdsWithin_iff.2 ⟨?_, hs.mono fun i hi ↦
-    ⟨mem_univ _, mem_univ _, (extChartAt IP _).map_source hi⟩⟩, hs.mono fun i hi ↦ ?_⟩
-  · exact hq.fst_nhds.prodMk_nhds (hq.snd_nhds.fst_nhds.prodMk_nhds
-      ((continuousAt_extChartAt q₀.2.2).tendsto.comp hq₂))
-  · rw [(extChartAt IP _).left_inv hi]
+        (q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2)) := by
+  rw [nhdsWithin_prod_eq, nhdsWithin_univ, nhdsWithin_prod_eq, nhdsWithin_univ]
+  exact hq.fst_nhds.prodMk (hq.snd_nhds.fst_nhds.prodMk
+    ((tendsto_extChartAt_nhdsWithin_target _).comp hq.snd_nhds.snd_nhds))
 
 omit hσ [FiniteDimensional ℝ F] [IsManifold IP ∞ P] in
-/-- A parameter read with the parameter of the family in the extended chart at that parameter
-gives back the parameter through the inverse chart. -/
-theorem chartParameter_extChartAt_symm_self (q₀ : ChartParameter A P) :
-    (q₀.1, q₀.2.1, (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 q₀.2.2)) = q₀ := by
-  rw [(extChartAt IP _).left_inv (mem_extChartAt_source _)]
-
-private theorem contDiffOn_skewStructureInCharts_inter_prod
-    {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
-    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤,
-      K.freezeSmooth = Jfam) (p₀ : P) :
-    ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
-      skewStructureInCharts Jfam σ b₀ y₀ (r.1.1, r.1.2.1, (extChartAt IP p₀).symm r.1.2.2) r.2)
-      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP p₀).target) ×ˢ univ) :=
-  (contDiffOn_skewStructureInCharts hσ hJ p₀).mono fun _ hr ↦ ⟨hr.1, hr.2.1.2.2⟩
+/-- Along parameters `q i → q₀`, reading the parameter of the family in the extended chart at
+`q₀.2.2` and back gives back `q i`, eventually. -/
+theorem eventually_chartParameter_extChartAt_symm_eq {q₀ : ChartParameter A P} {ι : Type*}
+    {l : Filter ι} {q : ι → ChartParameter A P} (hq : Tendsto q l (𝓝 q₀)) :
+    ∀ᶠ i in l, ((q i).1, (q i).2.1,
+      (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 (q i).2.2)) = q i :=
+  (hq.snd_nhds.snd_nhds.eventually (extChartAt_source_mem_nhds _)).mono fun i hi ↦ by
+    rw [(extChartAt IP _).left_inv hi]
 
 /-- **`C^ℓ` convergence of the skew structure of the data read in charts on compact sets.** For
 a target modelled without boundary and a jointly smooth family `Jfam` over a manifold `P`, let
@@ -596,10 +583,11 @@ theorem tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts [I.Boundaryless]
     {q : ι → ChartParameter A P} (hq : Tendsto q l (𝓝 q₀)) (k : ℕ) :
     TendstoUniformlyOn (fun i ↦ iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀ (q i)))
       (iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀ q₀)) l K := by
-  obtain ⟨hψ, hφψ⟩ := tendsto_chartParameter_extChartAt (IP := IP) hq
+  have hψ := tendsto_chartParameter_extChartAt (IP := IP) hq
+  have hφψ := eventually_chartParameter_extChartAt_symm_eq (IP := IP) hq
   have h := ContDiffOn.tendstoUniformlyOn_iteratedFDeriv_slice_of_uniqueDiffOn (i := k)
     (a₀ := (q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2))
-    ((contDiffOn_skewStructureInCharts_inter_prod hσ hJ q₀.2.2).of_le
+    ((contDiffOn_skewStructureInCharts hσ hJ q₀.2.2).of_le
       (by exact_mod_cast le_top))
     isOpen_chartsSource
     (uniqueDiffOn_univ.prod (uniqueDiffOn_univ.prod (uniqueDiffOn_extChartAt_target _)))
@@ -613,7 +601,7 @@ theorem tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts [I.Boundaryless]
       (iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀
         (q₀.1, q₀.2.1, (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 q₀.2.2)))) l K :=
     fun u hu ↦ eventually_map.1 (h u hu)
-  rw [chartParameter_extChartAt_symm_self] at h'
+  rw [extChartAt_to_inv] at h'
   exact h'.congr (hφψ.mono fun i hi ↦ by rw [hi]; exact eqOn_refl _ _)
 
 /-- **`C^ℓ` convergence of the skew structure of the data read in charts along convergent bases,
@@ -674,7 +662,8 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
       ∀ k : ℕ, TendstoLocallyUniformly
         (fun i ↦ iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J i z.2))
         (iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J₀ z.2)) l := by
-  obtain ⟨hψ, hφψ⟩ := tendsto_chartParameter_extChartAt (IP := IP) hq
+  have hψ := tendsto_chartParameter_extChartAt (IP := IP) hq
+  have hφψ := eventually_chartParameter_extChartAt_symm_eq (IP := IP) hq
   have hKU' : {(q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2)} ×ˢ K ⊆ chartsSource EP σ b₀ y₀ := by
     rintro ⟨a, p⟩ ⟨rfl, hp⟩
     simpa only [mem_chartsSource_iff] using hKU p hp
@@ -683,13 +672,13 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
     fun a ↦ skewStructureInCharts Jfam σ b₀ y₀ (a.1, a.2.1, (extChartAt IP q₀.2.2).symm a.2.2)
   have hf : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦ f r.1 r.2)
       (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP q₀.2.2).target) ×ˢ univ) :=
-    contDiffOn_skewStructureInCharts_inter_prod hσ hJ q₀.2.2
+    contDiffOn_skewStructureInCharts hσ hJ q₀.2.2
   obtain ⟨W, hW, hKW, hWU, J₀, J, hJ₀, hJi, hJ₀W, hJiW, hconv⟩ :=
     ContDiffOn.exists_contDiff_cutoff_slice_of_uniqueDiffOn (n := ⊤) (f := f) hf
       isOpen_chartsSource
       (uniqueDiffOn_univ.prod (uniqueDiffOn_univ.prod (uniqueDiffOn_extChartAt_target _))) hK
       ⟨mem_univ _, mem_univ _, mem_extChartAt_target _⟩ hKU' hψ
-  simp only [f, chartParameter_extChartAt_symm_self] at hJ₀W
+  simp only [f, extChartAt_to_inv] at hJ₀W
   refine ⟨W, hW, hKW, J₀, J, hJ₀, hJi, hJ₀W, fun p hp ↦ ?_, ?_,
     fun k ↦ hconv k (by exact_mod_cast le_top), fun k ↦ ?_⟩
   · rw [hJ₀W hp]
@@ -706,7 +695,6 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
     (fun i ↦ (hJi i).contDiffOn) hJ₀.contDiffOn contDiff_snd (mapsTo_univ _ _)
     (fun k _ ↦ tendstoLocallyUniformlyOn_univ.2
       (hconv k (by exact_mod_cast le_top)).tendstoLocallyUniformly) k le_top
-
 
 end Data
 
