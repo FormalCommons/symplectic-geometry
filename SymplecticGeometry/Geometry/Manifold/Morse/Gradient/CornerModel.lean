@@ -270,6 +270,11 @@ omit [TopologicalSpace M] [CompactSpace M] [T2Space M] in
 theorem chainEnd_succ (x₀ : M) {k : ℕ} (p : Fin (k + 1) → M × M) :
     chainEnd x₀ p = (p (Fin.last k)).2 := (rfl)
 
+omit [TopologicalSpace M] [CompactSpace M] [T2Space M] in
+theorem chainEnd_snoc (x₀ : M) {k : ℕ} (p : Fin k → M × M) (q : M × M) :
+    chainEnd x₀ (Fin.snoc p q : Fin (k + 1) → M × M) = q.2 := by
+  rw [chainEnd_succ, Fin.snoc_last]
+
 variable (M) in
 /-- A chain through `n` boxes together with its box parameters: its first point `x₀`, the box
 parameters `τ j`, and the entrance and exit points of its pieces. The chains of
@@ -623,7 +628,7 @@ theorem mem_gluedChains_snoc {I : Set ℝ} {a : ℝ} {k : ℕ} {x₀ : M} {t : F
         q.2 ∈ (negGradientFlow g hf).stableSet (D.c (k + 2)) := by
   have hsub := D.segmentPieces_mono (γ' := D.γ k) (subset_univ (D.exitGraph k)) s
   simp only [mem_gluedChains_iff, mem_closedChains_snoc, ← mem_segmentPieces_exitGraph,
-    chainEnd_succ, Fin.snoc_last]
+    chainEnd_snoc]
   constructor
   · rintro ⟨⟨h₁, h₂, -, h₃, h₄⟩, h₅, h₆, h₇⟩
     exact ⟨⟨h₁, h₅, h₆⟩, h₂, h₃, h₄, h₇⟩

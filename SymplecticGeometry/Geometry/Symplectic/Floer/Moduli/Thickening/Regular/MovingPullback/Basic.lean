@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
+import SymplecticGeometry.Topology.Separation.Regular
 
 /-!
 # The regular locus of thickened Floer trajectories: following the extra marks
@@ -39,9 +40,10 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   `mem_divisor_iff` of a thickened trajectory and since the segment is glued as the domain is
   (`Floer.TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff`).
 
-The construction and the proofs adapt those of the stable-map side,
-`SymplecticGeometry.StableMap.ThickenedMap.exists_markNbhd`,
-`SymplecticGeometry.StableMap.ThickenedMap.followsMarks_u` and
+As on the stable-map side (`SymplecticGeometry.StableMap.ThickenedMap.exists_markNbhd`), the
+neighbourhoods of the marks come from `exists_isOpen_nhds_pi_separating`, here with closures
+inside the open set of points over the punctured domain. The other proofs adapt those of the
+stable-map side, `SymplecticGeometry.StableMap.ThickenedMap.followsMarks_u` and
 `SymplecticGeometry.StableMap.ThickenedMap.followedMarks_u`, to the segment of a datum and to
 the map read through a face.
 
@@ -95,26 +97,10 @@ theorem exists_markNbhd : ∃ N : Fin α.val.2.r →
   have hS : (x.φ α).mapPosition ⁻¹' (w α).U ∈ 𝓝 ((x.marking α).point ∘ Sum.inr) :=
     ((w α).U.isOpen.preimage (x.φ α).continuous_mapPosition).mem_nhds
       (by simpa using (w α).center_mem)
-  rw [nhds_pi, Filter.mem_pi'] at hS
-  obtain ⟨s, t, ht, hst⟩ := hS
-  have hP := TrajectoryDomain.isOpen_setOf_mk_segmentIncl_mem_punctured (x.start_lt_stop α)
-  have hO (k : Fin α.val.2.r) : (t k ∩ {z | ∀ j, j ≠ k → z ≠ (x.marking α).point (.inr j)}) ∩
-      {z | Quotient.mk (gluedRelSetoid x.domain.data)
-        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈
-          x.domain.punctured} ∈ 𝓝 ((x.marking α).point (.inr k)) := by
-    refine Filter.inter_mem (Filter.inter_mem (ht k) (Filter.eventually_all.2 fun j ↦ ?_))
-      (hP.mem_nhds (x.mk_segmentIncl_marking_point_inr_mem_punctured α k))
-    by_cases hjk : j = k
-    · exact .of_forall fun _ h ↦ (h hjk).elim
-    · filter_upwards [compl_singleton_mem_nhds fun h ↦
-        hjk (Sum.inr_injective ((x.marking α).point_injective h)).symm] with z hz _
-      exact hz
-  choose C hC hCc hCs using fun k ↦ exists_mem_nhds_isClosed_subset (hO k)
-  refine ⟨fun k ↦ interior (C k), fun k ↦ isOpen_interior,
-    fun k ↦ mem_interior_iff_mem_nhds.mpr (hC k), fun j k hjk h ↦ ?_,
-    fun k z hz ↦ (hCs k (closure_minimal interior_subset (hCc k) hz)).2,
-    fun y hy ↦ hst fun k _ ↦ (hCs k (interior_subset (hy k trivial))).1.1⟩
-  exact (hCs k (closure_minimal interior_subset (hCc k) h)).1.2 j hjk rfl
+  exact exists_isOpen_nhds_pi_separating
+    ((x.marking α).point_injective.comp Sum.inr_injective) hS fun k ↦
+      (TrajectoryDomain.isOpen_setOf_mk_segmentIncl_mem_punctured (x.start_lt_stop α)).mem_nhds
+        (x.mk_segmentIncl_marking_point_inr_mem_punctured α k)
 
 /-- **The neighbourhoods of the extra marks** of a datum `α`, in the normalization of its
 segment, in which the moving term looks for the points that a map sends into the divisor of `α`:
