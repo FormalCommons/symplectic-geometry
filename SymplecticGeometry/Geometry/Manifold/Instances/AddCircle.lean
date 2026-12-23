@@ -11,12 +11,13 @@ import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Cover
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.PolarCoord
 
 /-!
-# Polar coordinates on the circle `AddCircle p`
+# Polar coordinates on the circle `AddCircle p`, and maps descending to the torus
 
 For a positive period `p`, the map `AddCircle p × ℝ → ℂ`, `(θ, r) ↦ r · toCircle θ`, writes a
 complex number in polar coordinates, with angle `θ` and signed radius `r`. It is a smooth local
@@ -33,6 +34,12 @@ polar coordinates: at `(θ, r)` it sends `(a, b)`
 to `(2π r a / p · i + b) · toCircle θ`. Their smoothness follows from that of `toCircle`
 (`AddCircle.contMDiff_coe_toCircle`), Tau Ceti's `AddCircle.contMDiff_toCircle` read in `ℂ`.
 
+A `C^m` map of `ℝ × ℝ` with period `p` in the first variable and `q` in the second descends to a
+`C^m` map of the torus `AddCircle p × AddCircle q`
+(`AddCircle.exists_contMDiff_comp_prodMap_coe_eq`), since the quotient map is a surjective local
+diffeomorphism (Tau Ceti's `AddCircle.isLocalDiffeomorph_prodMap_coe` and
+`IsLocalDiffeomorph.existsUnique_contMDiff_comp_eq`).
+
 ## Main results
 
 * `AddCircle.isLocalDiffeomorphAt_ofReal_mul_toCircle`: polar coordinates are a local
@@ -42,6 +49,8 @@ to `(2π r a / p · i + b) · toCircle θ`. Their smoothness follows from that o
 * `AddCircle.not_isInvertible_mfderiv_ofReal_mul_toCircle_zero`: that derivative is not invertible
   at the radius `0`.
 * `AddCircle.contMDiff_coe_toCircle`: the map `toCircle : AddCircle p → ℂ` is smooth.
+* `AddCircle.exists_contMDiff_comp_prodMap_coe_eq`: doubly periodic smooth maps of `ℝ × ℝ`
+  descend to the torus.
 -/
 
 public section
@@ -133,5 +142,38 @@ theorem isLocalDiffeomorphAt_ofReal_mul_toCircle {θ : AddCircle p} {r : ℝ} (h
     ring_nf
   rw [hlift] at hpolar
   exact hpolar.of_comp_right (isLocalDiffeomorph_prodMap_coe_id p ω (u, r))
+
+end AddCircle
+
+namespace AddCircle
+
+variable {p q : ℝ} [Fact (0 < p)] [Fact (0 < q)] {E H M : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+  [ChartedSpace H M] {m : ℕ∞ω}
+
+/-- **Doubly periodic smooth maps descend to the torus.** A `C^m` map `u` of `ℝ × ℝ` with period
+`p` in the first variable and `q` in the second is `v ∘ Prod.map (↑) (↑)` for a `C^m` map
+`v : AddCircle p × AddCircle q → M`, that is `v ([t], [s]) = u (t, s)`. -/
+theorem exists_contMDiff_comp_prodMap_coe_eq {u : ℝ × ℝ → M}
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I m u) (h₁ : ∀ t s, u (t + p, s) = u (t, s))
+    (h₂ : ∀ t s, u (t, s + q) = u (t, s)) :
+    ∃ v : AddCircle p × AddCircle q → M, ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) I m v ∧
+      v ∘ Prod.map ((↑) : ℝ → AddCircle p) (↑) = u := by
+  -- `u` is constant on the fibres of the quotient map, so it descends to the torus.
+  have hfac : Function.FactorsThrough u
+      (Prod.map ((↑) : ℝ → AddCircle p) ((↑) : ℝ → AddCircle q)) := by
+    rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ h
+    obtain ⟨h₁', h₂'⟩ := Prod.ext_iff.1 h
+    obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (QuotientAddGroup.eq.1 h₁')
+    obtain ⟨l, hl⟩ := AddSubgroup.mem_zmultiples_iff.1 (QuotientAddGroup.eq.1 h₂')
+    have p₁ (s : ℝ) : Function.Periodic (fun t ↦ u (t, s)) p := fun t ↦ h₁ t s
+    have p₂ (t : ℝ) : Function.Periodic (fun s ↦ u (t, s)) q := fun s ↦ h₂ t s
+    have eb₁ : b₁ = a₁ + k • p := by linarith
+    have eb₂ : b₂ = a₂ + l • q := by linarith
+    rw [eb₁, eb₂]
+    exact ((p₁ a₂).zsmul k a₁).symm.trans ((p₂ _).zsmul l a₂).symm
+  obtain ⟨v, ⟨hv, hvQ⟩, -⟩ := (isLocalDiffeomorph_prodMap_coe p q ω).existsUnique_contMDiff_comp_eq
+    (prodMap_coe_surjective p q) le_top hu hfac
+  exact ⟨v, hv, hvQ⟩
 
 end AddCircle

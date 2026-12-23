@@ -100,8 +100,11 @@ The isomorphism does not depend on the normal slice chart: two normal slice char
 of `(ν, C)` with `x` in both sources give the same isomorphism
 (`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_eq`), because their product
 charts give the same isomorphism of local homology
-(`SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_eq`). Both product charts
-send `(0, c)` to `c` and have `ν` as first coordinate, so near `(0, x)` the map
+(`SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_eq`). The same holds for two
+normal slice charts of `(ν, C)` for two models of the slice, on vector spaces `E'` and `E₂` of the
+same dimension, up to the change of degree `dim F + dim E' = dim F + dim E₂`
+(`SymplecticGeometry.IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`). Both
+product charts send `(0, c)` to `c` and have `ν` as first coordinate, so near `(0, x)` the map
 `(t, v, c) ↦ e₂⁻¹(v, (e₂ (e⁻¹(t v, (e c).2))).2)` is a homotopy from the product chart of `e₂`
 (at `t = 0`) to that of `e` (at `t = 1`) through maps that send no point but `(0, x)` to `x`, and
 homotopic maps induce the same map of local homology
@@ -478,22 +481,23 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap_eq
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
 /-- The homotopy between the product chart `Ψ` of `e` and that of a second chart `e₂`, read in
 `e₂`: `(t, v, c) ↦ (v, (e₂ (Ψ (t v, c))).2)`. -/
-private def chartHomotopyRead [Nonempty C] (e₂ : OpenPartialHomeomorph T (F × H'))
-    (p : unitInterval × (F × C)) : F × H' :=
+private def chartHomotopyRead [Nonempty C] {H₂ : Type*} [TopologicalSpace H₂]
+    (e₂ : OpenPartialHomeomorph T (F × H₂)) (p : unitInterval × (F × C)) : F × H₂ :=
   (p.2.1, (e₂ (he.productChart ((p.1 : ℝ) • p.2.1, p.2.2))).2)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
 /-- The set of `(t, v, c)` on which `chartHomotopyRead` is defined and lands in the target
 of `e₂`. -/
-private def chartHomotopyDomain [Nonempty C] (e₂ : OpenPartialHomeomorph T (F × H')) :
+private def chartHomotopyDomain [Nonempty C] {H₂ : Type*} [TopologicalSpace H₂]
+    (e₂ : OpenPartialHomeomorph T (F × H₂)) :
     Set (unitInterval × (F × C)) :=
   (fun p ↦ ((p.1 : ℝ) • p.2.1, p.2.2)) ⁻¹'
       (he.productChart.source ∩ he.productChart ⁻¹' e₂.source) ∩
     he.chartHomotopyRead e₂ ⁻¹' e₂.target
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
-private theorem isOpen_chartHomotopyDomain_and_continuousOn [Nonempty C]
-    (e₂ : OpenPartialHomeomorph T (F × H')) :
+private theorem isOpen_chartHomotopyDomain_and_continuousOn [Nonempty C] {H₂ : Type*}
+    [TopologicalSpace H₂] (e₂ : OpenPartialHomeomorph T (F × H₂)) :
     IsOpen (he.chartHomotopyDomain e₂) ∧
       ContinuousOn (he.chartHomotopyRead e₂) (he.chartHomotopyDomain e₂) := by
   unfold chartHomotopyDomain chartHomotopyRead
@@ -511,7 +515,11 @@ private theorem isOpen_chartHomotopyDomain_and_continuousOn [Nonempty C]
         fun _ (hp : _ ∈ S₀) ↦ hp.2).snd)
   exact ⟨hQ.isOpen_inter_preimage hS₀ e₂.open_target, hQ.mono inter_subset_left⟩
 
-variable {e₂ : OpenPartialHomeomorph T (F × H')} (he₂ : IsNormalSliceChart I I' ν C e₂)
+section Homotopy
+
+variable {E₂ : Type w} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+  {H₂ : Type*} [TopologicalSpace H₂] {I₂ : ModelWithCorners ℝ E₂ H₂}
+  {e₂ : OpenPartialHomeomorph T (F × H₂)} (he₂ : IsNormalSliceChart I I₂ ν C e₂)
 include he₂
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
@@ -618,28 +626,47 @@ private theorem exists_productChart_homotopy (x : C) (hx : (x : T) ∈ e.source)
       (he.coe_productChartInterior_apply ⟨w, _⟩).symm),
     fun t w hw ↦ he.chartHomotopy_eq_mk_zero he₂ hx₂ (w.property t) (congrArg Subtype.val hw)⟩
 
+/-- **The product chart isomorphism does not depend on the normal slice chart, nor on the model
+of the slice.** Let `e` and `e₂` be normal slice charts of the same slice `C` with the same normal
+coordinate `ν`, for models `I'` on `E'` and `I₂` on `E₂` of the slice, and let `x` be a point of
+`C` in both sources and in the manifold interior of `T`. Then the isomorphism
+`H_(b+a)(F × C, F × C ∖ {(0, x)}) ≅ Hₙ(T°, T° ∖ {x})` of the product chart of `e`, with
+`a = dim E'`, is the change of degree `dim F + dim E' = dim F + dim E₂` (both are `dim E`)
+followed by that of the product chart of `e₂`. -/
+theorem eqToHom_comp_localHomologyProductChartIso_hom [FiniteDimensional ℝ E₂] (x : C)
+    (hx : (x : T) ∈ e.source) (hx₂ : (x : T) ∈ e₂.source) (hxT : (x : T) ∈ I.interior T) :
+    eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
+        ((he.finrank_eq_add hx).symm.trans (he₂.finrank_eq_add hx₂))) ≫
+      (he₂.localHomologyProductChartIso k x hx₂ hxT).hom =
+    (he.localHomologyProductChartIso k x hx hxT).hom := by
+  have : Nonempty C := ⟨x⟩
+  obtain ⟨U, hU, hxU, hU₁, hU₂, G, hG₀, hG₁, hGx⟩ :=
+    he.exists_productChart_homotopy he₂ x hx hx₂ hxT
+  rw [← cancel_epi ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      hU.isOpenEmbedding_subtypeVal ⟨((0 : F), x), hxU⟩ (finrank ℝ E)).hom ≫
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
+        (he.finrank_eq_add hx))), Category.assoc, eqToHom_trans_assoc, Category.assoc,
+    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le he k x
+      hx hxT hU hxU hU₁,
+    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le he₂ k x
+      hx₂ hxT hU hxU hU₂]
+  exact localHomologyMap_eq_of_homotopy (ModuleCat.of k k)
+    { toContinuousMap := G, map_zero_left := hG₀, map_one_left := hG₁ }
+    (fun t w hw hGw ↦ hw (Subtype.ext (hGx t w hGw))) _ _ _
+
+end Homotopy
+
 /-- **The product chart isomorphism does not depend on the normal slice chart.** For two normal
 slice charts `e` and `e₂` of the same slice `C` with the same normal coordinate `ν`, and a point
 `x` of `C` in both sources and in the manifold interior of `T`, the isomorphisms
 `H_(b+a)(F × C, F × C ∖ {(0, x)}) ≅ Hₙ(T°, T° ∖ {x})` that their product charts give are equal. -/
-theorem localHomologyProductChartIso_eq (x : C) (hx : (x : T) ∈ e.source)
+theorem localHomologyProductChartIso_eq {e₂ : OpenPartialHomeomorph T (F × H')}
+    (he₂ : IsNormalSliceChart I I' ν C e₂) (x : C) (hx : (x : T) ∈ e.source)
     (hx₂ : (x : T) ∈ e₂.source) (hxT : (x : T) ∈ I.interior T) :
-    he.localHomologyProductChartIso k x hx hxT = he₂.localHomologyProductChartIso k x hx₂ hxT := by
-  have : Nonempty C := ⟨x⟩
-  obtain ⟨U, hU, hxU, hU₁, hU₂, G, hG₀, hG₁, hGx⟩ :=
-    he.exists_productChart_homotopy he₂ x hx hx₂ hxT
-  refine Iso.ext ?_
-  rw [← cancel_epi ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      hU.isOpenEmbedding_subtypeVal ⟨((0 : F), x), hxU⟩ (finrank ℝ E)).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
-        (he.finrank_eq_add hx))), Category.assoc,
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le he k x
-      hx hxT hU hxU hU₁, Category.assoc,
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le he₂ k x
-      hx₂ hxT hU hxU hU₂]
-  refine (localHomologyMap_eq_of_homotopy (ModuleCat.of k k)
-    { toContinuousMap := G, map_zero_left := hG₀, map_one_left := hG₁ }
-    (fun t w hw hGw ↦ hw (Subtype.ext (hGx t w hGw))) _ _ _).symm
+    he.localHomologyProductChartIso k x hx hxT = he₂.localHomologyProductChartIso k x hx₂ hxT :=
+  Iso.ext (by
+    rw [← he.eqToHom_comp_localHomologyProductChartIso_hom k he₂ x hx hx₂ hxT, eqToHom_refl,
+      Category.id_comp])
 
 end ChartIndependence
 
