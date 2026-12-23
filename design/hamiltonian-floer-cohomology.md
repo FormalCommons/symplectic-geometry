@@ -947,7 +947,7 @@ final theorem does not use them.
    `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces`, which
    needs `γ' y₀ 0 = y₀ ≠ 0`; `apply_eq` is `readStable_read`. About 200
    lines, in a new file `Morse/Gradient/ParamChainBase.lean` that imports
-   `ParamChainChart/Succ.lean`.
+   `ParamChainChart/Basic.lean` and `ParamChainChart/ExitGraphs.lean`.
 
 2. *The induction* (`BoxChainData.exists_isParamChart_of_brokenChain`, for
    every `n`, in a new file `Morse/Gradient/ParamChainInduction.lean`). It
@@ -1107,8 +1107,8 @@ final theorem does not use them.
    - the order of choices of point 2: the slope bound along the broken
      orbit, and `IsParamChart.exists_succ` with `L'` before the radius of
      box `k + 1`, keeping the reachability clause of
-     `exists_continuousOn_mem_paramChains_succ` (in
-     `ParamChainChart/Succ.lean`);
+     `exists_continuousOn_mem_paramChains_succ` (in `ParamChainSlope.lean`,
+     and `IsParamChart.exists_succ` in `ParamChainChart/Succ.lean`);
    - the base chart of point 1 (`ParamChainBase.lean`);
    - the restriction lemmas of point 3 and the induction of point 2, with
      the reachability up to the move along the flow of point 4
