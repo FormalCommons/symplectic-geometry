@@ -14,11 +14,12 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 Let `P` be a parametrization of chains through the first `k + 1` boxes
 (`SymplecticGeometry.BoxChainData.IsParamChart`) with exit graphs along it
 (`SymplecticGeometry.BoxChainData.HasChainExitGraphs`). This file moves the last exit point of a
-value `P (τ, y, v)` with `0 < τ k` along its orbit, and finds the moved chain again as a value of
-`P`, with the last box parameter multiplied by `Real.exp (-t)`.
+value `P (τ, y, v)` along its orbit, and finds the moved chain again as a value of `P`. When
+`0 < τ k`, the last box parameter is multiplied by `Real.exp (-t)`; when the last box is broken,
+`τ k = 0`, that parameter stays `0` and only `v` changes.
 
-Both last pieces have the same positive parameter and the same exit point, so they have the
-same entrance point, whatever their entrance discs
+When `0 < τ k`, both last pieces have the same positive parameter and the same exit point, so
+they have the same entrance point, whatever their entrance discs
 (`SymplecticGeometry.BoxChainData.fst_eq_of_mem_boxPieces_of_snd_eq`). One common step then asks
 that the first point and the first `k` pieces of the two values be determined by that entrance
 point. Two cases give this:
