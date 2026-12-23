@@ -339,7 +339,7 @@ theorem map_mem_subcomplex_iff {σ : Finset X.triangulation.ι} {s : X.Idx} {t :
     obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
     rw [← hx, ← support_e_symm_apply_eq_map e hφ,
       ← Y.stratum_le_iff_support_mem, ← X.stratum_le_iff_support_mem,
-      stratum_apply, idxIso_hom, ← h, OrderIso.le_iff_le]
+      stratum_apply, ← h, OrderIso.le_iff_le]
   exact ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t hm))).mp hm,
     fun hm ↦ (key (X.subcomplex_le s hm)).mpr hm⟩
 
@@ -357,7 +357,7 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
     rw [← hx, ← support_e_symm_apply_eq_map e hφ,
       ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← Y.stratum_lt_iff,
       ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← X.stratum_lt_iff,
-      stratum_apply, idxIso_hom, ← h, OrderIso.lt_iff_lt]
+      stratum_apply, ← h, OrderIso.lt_iff_lt]
   refine ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t ?_))).mp hm,
     fun hm ↦ (key (X.subcomplex_le s ?_)).mpr hm⟩
   · exact (Y.subcomplex t).pseudomanifoldBoundary_le (k := _) hm
@@ -634,14 +634,14 @@ def lowerStrataTripleHom (e : X ⟶ Y) {t s : X.Idx} {t' s' : Y.Idx} (ht : e.idx
   TopTriple.homMk
     (TopCat.ofHom ⟨fun x ↦ ⟨e x.val, by
       simpa only [Set.mem_sdiff, Set.mem_preimage, Set.mem_Iio, Set.mem_singleton_iff,
-        stratum_apply, idxIso_hom, ← hs, ← ht, OrderIso.lt_iff_lt, EmbeddingLike.apply_eq_iff_eq]
+        stratum_apply, ← hs, ← ht, OrderIso.lt_iff_lt, EmbeddingLike.apply_eq_iff_eq]
         using x.property⟩, by fun_prop⟩)
     (TopCat.ofHom ⟨fun x ↦ ⟨e x.val, by
-      simpa only [Set.mem_preimage, Set.mem_Iio, stratum_apply, idxIso_hom, ← hs,
+      simpa only [Set.mem_preimage, Set.mem_Iio, stratum_apply, ← hs,
         OrderIso.lt_iff_lt]
         using x.property⟩, by fun_prop⟩)
     (TopCat.ofHom ⟨fun x ↦ ⟨e x.val, by
-      simpa only [Set.mem_preimage, Set.mem_Iic, stratum_apply, idxIso_hom, ← hs,
+      simpa only [Set.mem_preimage, Set.mem_Iic, stratum_apply, ← hs,
         OrderIso.le_iff_le]
         using x.property⟩, by fun_prop⟩)
 

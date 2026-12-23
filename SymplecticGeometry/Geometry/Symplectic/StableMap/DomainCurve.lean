@@ -643,6 +643,25 @@ theorem proj_pointOf (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w 
     c.family.proj (c.pointOf φ w) = b :=
   c.family.proj_coe_fibre _
 
+/-- Every point of the fibre over `b` is the point given by an arrow `φ` to the curve over `b`
+at some point of the normalization of the source: the converse of `proj_pointOf`. -/
+theorem exists_pointOf_eq (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {p : c.X}
+    (hp : c.family.proj p = b) : ∃ w, c.pointOf φ w = p := by
+  obtain ⟨w', hw'⟩ := Quotient.exists_rep
+    ((c.fibreHomeomorph b).symm ⟨p, c.family.mem_fibre_iff.mpr hp⟩)
+  obtain ⟨w, rfl⟩ := EquivLike.surjective φ.toIso w'
+  refine ⟨w, ?_⟩
+  rw [pointOf_def, ← AuxiliaryIso.coe_toIso, hw', Homeomorph.apply_symm_apply]
+
+/-- Two points of the normalization of the source of an arrow `φ` to the curve over `b` give the
+same point of the total space exactly when they have the same image in the glued curve. -/
+theorem pointOf_eq_pointOf_iff (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    {w w' : Σ i, X i} :
+    c.pointOf φ w = c.pointOf φ w' ↔ (Quotient.mk _ w : GluedCurve d) = Quotient.mk _ w' := by
+  rw [pointOf_def, pointOf_def, Subtype.val_inj, EquivLike.apply_eq_iff_eq, Quotient.eq,
+    Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
+    Iso.gluedRel_apply_iff]
+
 /-- The point of the total space given by an arrow to a fibre depends continuously on the point
 of the normalization. -/
 @[fun_prop]
