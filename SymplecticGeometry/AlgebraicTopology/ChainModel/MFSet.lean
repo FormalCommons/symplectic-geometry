@@ -621,8 +621,9 @@ theorem toColimitCell_def {j : J} (i : (F.obj j).ι) {x : (F ⋙ indexFunctor).C
         (h.trans (ιColimitType_colimitRep F x).symm)) :=
   (rfl)
 
-/-- The isomorphism from the cell of the chosen representative of `x` to itself is the
-isomorphism `eqToHom` along the equality of classes. -/
+/-- The isomorphism from the cell of the chosen representative of `x` to the cell of the chosen
+representative of `y`, given that the representative of `x` has class `y`, is the isomorphism
+`eqToHom` along the equality `x = y`. -/
 theorem toColimitCell_colimitRep (x : (F ⋙ indexFunctor).ColimitType)
     {y : (F ⋙ indexFunctor).ColimitType}
     (h : (F ⋙ indexFunctor).ιColimitType (colimitRep F x).1 (colimitRep F x).2 = y) :
@@ -659,9 +660,9 @@ representative, is the isomorphism to the cell of the representative. -/
 @[reassoc (attr := simp)]
 theorem cellComparison_comp_toColimitCell {j j' : J} {i : (F.obj j).ι} {i' : (F.obj j').ι}
     (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k), (F.map f).map i = (F.map g).map i')
-    {x : (F ⋙ indexFunctor).ColimitType} (h' : (F ⋙ indexFunctor).ιColimitType j' i' = x)
-    (h'' : (F ⋙ indexFunctor).ιColimitType j i = x) :
-    cellComparison F h ≫ toColimitCell F i' h' = toColimitCell F i h'' :=
+    {x : (F ⋙ indexFunctor).ColimitType} (h' : (F ⋙ indexFunctor).ιColimitType j' i' = x) :
+    cellComparison F h ≫ toColimitCell F i' h' =
+      toColimitCell F i (((Functor.ιColimitType_eq_iff_of_isFiltered _ _ _).2 h).trans h') :=
   cellComparison_comp F _ _ _
 
 /-- The isomorphism of cells of `F.map f` at `i`, followed by the isomorphism from the cell of
