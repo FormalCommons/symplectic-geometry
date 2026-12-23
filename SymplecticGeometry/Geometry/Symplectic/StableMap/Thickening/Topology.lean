@@ -36,8 +36,10 @@ of thickening data ([Pardon2016], Definition 9.2.4 and its footnote).
   of the footprint maps from the zero sets of the thickened spaces of one datum to the thickened
   space of no data, read in the moduli space through
   `SymplecticGeometry.StableMap.thickenedEmptyEquiv`
-  (`SymplecticGeometry.StableMap.continuous_moduli_iff`), so a set of the thickened space of no
-  data is open exactly when its preimages under these footprint maps are
+  (`SymplecticGeometry.StableMap.continuous_moduli_iff`), so a set of the moduli space is open
+  exactly when its preimages under these maps are
+  (`SymplecticGeometry.StableMap.isOpen_moduli_iff`), and a set of the thickened space of no
+  data is open exactly when its preimages under the footprint maps alone are
   (`SymplecticGeometry.StableMap.isOpen_thickened_empty_iff`).
 * The thickened space of no data carries the Gromov topology through `thickenedEmptyEquiv`, which
   is then a homeomorphism (`SymplecticGeometry.StableMap.thickenedEmptyHomeomorph`).
@@ -275,6 +277,15 @@ theorem continuous_moduli_iff {Y : Type*} [TopologicalSpace Y] {f : moduli Jfam 
         (Finset.empty_subset {α}) z)) :=
   continuous_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def
 
+/-- **The open sets of the Gromov topology**: a set of the moduli space is open exactly when, for
+every datum `α`, its preimage under the footprint map from the zero set of the thickened space of
+`{α}` to the thickened space of no data, followed by `thickenedEmptyEquiv`, is open. -/
+theorem isOpen_moduli_iff {s : Set (moduli Jfam g n β)} :
+    IsOpen s ↔ ∀ α : Datum I M g n,
+      IsOpen ((fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap
+        (Finset.empty_subset {α}) z)) ⁻¹' s) :=
+  isOpen_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def
+
 /-- The footprint map from the zero set of the thickened space of one datum to the thickened
 space of no data is continuous, into the moduli space. -/
 theorem continuous_thickenedEmptyEquiv_footprintMap (α : Datum I M g n) :
@@ -288,8 +299,7 @@ is open. -/
 theorem isOpen_thickened_empty_iff {V : Set (thickened Jfam g n β ∅)} :
     IsOpen V ↔ ∀ α : Datum I M g n, IsOpen (footprintMap (Finset.empty_subset {α}) ⁻¹' V) := by
   rw [← (thickenedEmptyHomeomorph Jfam g n β).symm.isOpen_preimage,
-    coe_thickenedEmptyHomeomorph_symm,
-    isOpen_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def]
+    coe_thickenedEmptyHomeomorph_symm, isOpen_moduli_iff]
   simp only [← Set.preimage_comp, Function.comp_def, Equiv.symm_apply_apply]
 
 /-- The footprint map of `A ⊆ B` is continuous when `A` is not empty: through the graph maps, it
