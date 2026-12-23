@@ -149,8 +149,11 @@ theorem thickened.chartRead_fiberTransport_normalizationLift_mk (α : A)
         (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀)).b α)
         (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z))) = x₀.u z := by
   rw [thickened.fiberTransport_chartBase_normalizationLift_mk α x₀ hx₀ hσ hzf hzσ]
-  exact thickened.chartRead_mk α x₀ hx₀
-    (by rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
+  exact PresentedMap.chartRead_eq_of_mem (q := (x₀.u z, fun γ ↦ x₀.chartPoint γ z)) _ α
+    (by rw [thickened.chartImage_toPresented_mk]; exact x₀.mk_mem_chartImage z)
+    (by
+      dsimp only
+      rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
 
 /-- **Disjoint neighbourhoods in the chart of points off the nodes and the marks.** For finitely
 many distinct points `z₀ k` of the normalization of a thickened map `x₀`, none of them a flag point
@@ -361,9 +364,22 @@ theorem thickened.exists_transverse_continuation_chartRead_mk
   obtain ⟨hd, hc⟩ :=
     thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk
       hJ α x₀ hx₀ hV hb₀ hs hσ hZ hZf hZσ hz₀
-  obtain ⟨hf, hfp⟩ := thickened.continuousAt_chartRead_fiberTransport α hV
+  obtain ⟨hf, hfp⟩ :=
+    PresentedMap.continuousAt_chartRead_fiberTransport α (x₀ := c₀.toPresented A) hV
     (by rwa [thickened.b_toPresented_mk]) hs hσ hZ ((α.val.chart.continuousOn_normalizationLift
       (x₀.b α)).comp (x₀.φ α).contMDiff_real.continuous.continuousOn hZf) hZσ hz₀
+  -- Read the classes through their presented maps.
+  have hT : Continuous fun q : thickened Jfam g n β A × (Σ i, x₀.curve.X i) ↦
+      (q.1.toPresented A, q.2) :=
+    ((thickened.continuous_toPresented (Finset.ne_empty_of_mem α.property)).comp
+      continuous_fst).prodMk continuous_snd
+  replace hf := hf.comp (x := (c₀, z₀)) hT.continuousAt
+  replace hfp : ∀ᶠ q in 𝓝 (c₀, z₀), ContinuousAt (fun c : thickened Jfam g n β A ↦
+      (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α)
+        (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α q.2)))) q.1 :=
+    ((hT.continuousAt (x := (c₀, z₀))).tendsto.eventually hfp).mono fun q hq ↦
+      hq.comp_of_eq ((thickened.continuous_toPresented
+        (Finset.ne_empty_of_mem α.property)).continuousAt (x := q.1)) rfl
   -- Near `z₀`, the slice at `c₀` is `x₀.u`, so its differential at `z₀` is that of `x₀.u`.
   have heq : (fun z ↦ (c₀.toPresented A).chartRead α (σ.fiberTransport ((c₀.toPresented A).b α)
       (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) =ᶠ[𝓝 z₀] x₀.u :=
@@ -440,7 +456,7 @@ theorem thickened.exists_transverse_continuation_chartPoint
   have hLZ : ∀ z ∈ Z, α.val.chart.family.incl (L z) = x₀.chartPoint α z := fun z hz ↦ by
     rw [hL, α.val.chart.incl_normalizationLift (x₀.b α) hz.1, ThickenedMap.chartPoint_def]
   -- The continuation on the normalization of `x₀`, over the classes whose base lies in `V`.
-  have hU' : U ∩ (fun c ↦ (c.toPresented A).b α) ⁻¹' V ∈ 𝓝 c₀ :=
+  have hU' : U ∩ (fun c : thickened Jfam g n β A ↦ (c.toPresented A).b α) ⁻¹' V ∈ 𝓝 c₀ :=
     Filter.inter_mem hU ((thickened.continuous_b_toPresented α).continuousAt.preimage_mem_nhds
       (by rw [thickened.b_toPresented_mk]; exact hV.mem_nhds hbV))
   obtain ⟨O₀, hO₀, hc₀O₀, hO₀U, W₀, hW₀, ζ₀, hζ₀, hζ₀c, hζ₀O⟩ :=
@@ -500,11 +516,13 @@ theorem thickened.exists_transverse_continuation_chartPoint
   -- At a point whose image in the chart is the transport of the lift of `w`, the map of `x` is
   -- the slice at `w`.
   have hux : ∀ w, x.chartPoint α z = α.val.chart.family.incl (σ.fiberTransport (x.b α) (L w)) →
-      x.u z = (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).chartRead α
+      x.u z =
+        (thickened.toPresented A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).chartRead α
         (σ.fiberTransport ((thickened.toPresented A
           (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).b α) (L w)) := fun w h ↦ by
     rw [thickened.b_toPresented_mk]
-    exact (thickened.chartRead_mk α x hx h).symm
+    exact (PresentedMap.chartRead_eq_of_mem (q := (x.u z, fun γ ↦ x.chartPoint γ z)) _ α
+      (by rw [thickened.chartImage_toPresented_mk]; exact x.mk_mem_chartImage z) h).symm
   rw [thickened.b_toPresented_mk]
   obtain ⟨w, ⟨hwW, -⟩, hwy⟩ := hSψ y hyS
   rw [hyz, x.proj_chartPoint] at hwy
@@ -586,15 +604,25 @@ theorem thickened.exists_continuousOn_isTransverse
   -- have their points in the chart in the union of the `W k ∩ W' k`.
   have hS : IsClosed (Prod.fst ⁻¹' δ.divisor.carrier : Set (M × ((γ : A) → γ.val.chart.X))) :=
     δ.divisor.isCompact_carrier.isClosed.preimage continuous_fst
-  have hev := (thickened.eventually_forall_u_notMem (Finset.ne_empty_of_mem α.property) x₀ hx₀
-    δ.divisor.isCompact_boundary.isClosed hT.notMem_boundary).and
-    (thickened.eventually_inter_subset α hS
-      (isOpen_iUnion fun k ↦ (hW k).inter (hW' k).1) (W := ⋃ k, W k ∩ W' k) (c₀ := c₀) (by
-        rw [graph_mk]
+  have hcont := (thickened.continuous_toPresented (A := A) (Jfam := Jfam) (β := β)
+    (Finset.ne_empty_of_mem α.property)).continuousAt (x := c₀)
+  -- The map of the presented map of `c₀` takes the values of `x₀.u`.
+  have hu₀ (z : Σ i, (c₀.toPresented A).curve.X i) : ∃ w, x₀.u w = (c₀.toPresented A).u z := by
+    obtain ⟨w, hw⟩ := x₀.mem_chartImage_iff.mp
+      (thickened.chartImage_toPresented_mk x₀ hx₀ ▸ (c₀.toPresented A).mk_mem_chartImage z)
+    exact ⟨w, congrArg Prod.fst hw⟩
+  have hev := (hcont.eventually ((c₀.toPresented A).eventually_forall_u_notMem
+    δ.divisor.isCompact_boundary.isClosed fun z ↦ by
+      obtain ⟨w, hw⟩ := hu₀ z
+      exact hw ▸ hT.notMem_boundary w)).and
+    (hcont.eventually (PresentedMap.eventually_inter_subset α hS
+      (isOpen_iUnion fun k ↦ (hW k).inter (hW' k).1) (W := ⋃ k, W k ∩ W' k)
+      (x₀ := c₀.toPresented A) (by
+        rw [thickened.chartImage_toPresented_mk]
         rintro q ⟨hq, hqS⟩
         obtain ⟨w, rfl⟩ := x₀.mem_chartImage_iff.mp hq
         obtain ⟨k, rfl⟩ : w ∈ Set.range z₀ := hz₀D ▸ mem_transversePoints.mpr hqS
-        exact Set.mem_iUnion.mpr ⟨k, hzW k, (hW' k).2⟩))
+        exact Set.mem_iUnion.mpr ⟨k, hzW k, (hW' k).2⟩)))
   obtain ⟨O', hO'ev, hO', hc₀O'⟩ := mem_nhds_iff.mp hev
   have hζc' (k : Fin δ.r) : ContinuousOn (fun c ↦ α.val.chart.family.incl (ζ k c)) (O k) :=
     α.val.chart.family.isOpenEmbedding_incl.continuous.comp_continuousOn (hζc k)
@@ -609,11 +637,17 @@ theorem thickened.exists_continuousOn_isTransverse
     Set.disjoint_left.mp (hW'd hne) (hcO k).2 (hkl ▸ (hcO l).2), ?_⟩
   rintro x hx rfl
   obtain ⟨hbx, hsub⟩ := hO'ev hcO'
+  -- The map of `x` takes the values of the map of the presented map of its class.
+  replace hbx (z : Σ i, x.curve.X i) : x.u z ∉ δ.divisor.boundary := by
+    obtain ⟨w, hw⟩ := (thickened.toPresented A _).mem_chartImage_iff.mp
+      ((thickened.chartImage_toPresented_mk x hx).symm ▸ x.mk_mem_chartImage z)
+    have hw' : (thickened.toPresented A _).u w = x.u z := congrArg Prod.fst hw
+    exact hw' ▸ hbx w
   -- A point sent into the divisor has its point in the chart in some `W k ∩ W' k`.
   have hkey (z : Σ i, x.curve.X i) (hz : x.u z ∈ δ.divisor.carrier) :
       ∃ k, x.chartPoint α z ∈ W k ∩ W' k := by
     have hm := x.mk_mem_chartImage z
-    rw [graph_mk] at hsub
+    rw [thickened.chartImage_toPresented_mk] at hsub
     exact Set.mem_iUnion.mp (hsub ⟨hm, hz⟩)
   have hiff (z : Σ i, x.curve.X i) : x.u z ∈ δ.divisor.carrier ↔
       ∃ k, x.chartPoint α z =
@@ -623,7 +657,7 @@ theorem thickened.exists_continuousOn_isTransverse
       exact ⟨k, ((hζx k _ (hcO k).1 x hx rfl z hkW).1.mp (hpc ▸ hz))⟩
     · rw [← hpc]
       exact (hζx k _ (hcO k).1 x hx rfl z (hk ▸ (hζO k _ (hcO k).1).2)).1.mpr hk
-  refine ⟨(isTransverse_iff_of_range_eq hpc).mpr ⟨hbx x hx rfl, fun z hz ↦ ?_, fun z y' hy' ↦ ?_⟩,
+  refine ⟨(isTransverse_iff_of_range_eq hpc).mpr ⟨hbx, fun z hz ↦ ?_, fun z y' hy' ↦ ?_⟩,
     hiff⟩
   · obtain ⟨k, hkW, hkW'⟩ := hkey z hz
     have h := (hζx k _ (hcO k).1 x hx rfl z hkW).1.mp (hpc ▸ hz)
@@ -707,7 +741,8 @@ theorem thickened.exists_transition_newMarkingIso
     obtain ⟨hproj, hinj, hx'⟩ := hζ _ hc
     obtain ⟨hTx, hiff⟩ := hx' x hx rfl
     refine α.val.chart.mem_newMarkPositions_iff.mpr ⟨fun k ↦ (hproj k).trans
-      (congrFun (thickened.b_toPresented_mk x hx) α), fun k l h ↦ hinj (congrArg α.val.chart.family.incl h),
+      (congrFun (thickened.b_toPresented_mk x hx) α),
+      fun k l h ↦ hinj (congrArg α.val.chart.family.incl h),
       fun k a h ↦ ?_⟩
     have hm := (hiff (x.curve.marking.point (.inl a))).mpr
       ⟨k, by rw [x.chartPoint_marking_point_inl, ← h]⟩
