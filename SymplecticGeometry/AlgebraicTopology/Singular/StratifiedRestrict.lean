@@ -682,16 +682,15 @@ theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonPreimageValIso_hom
         (stratumPairRestrictPreimageIso hT' ⟨p.val, preimage_mono hTT' p.property⟩
           ⟨s.val, hTT' s.property⟩).inv ≫
         stratumPairToBoundary _ (preimage_restrictPreimage_Iic_subset_preimage_val hT hTT' s) :=
-  TopPair.hom_ext_of_fst _ (by
-    ext x
+  TopPair.ofInclusion_hom_ext fun x ↦ by
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp,
       ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
       TopCat.restrictPreimagePairMap_fst_apply, stratumPairToBoundary_fst, TopCat.ofHom_apply]
-    refine Subtype.ext (Subtype.ext ?_)
+    refine Subtype.ext ?_
     rw [ContinuousMap.inclusion_apply,
       TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply,
       stratumPairAlongRestrictPreimageIso_inv_fst_apply,
-      stratumPairAlongRestrictPreimageIso_hom_fst_apply])
+      stratumPairAlongRestrictPreimageIso_hom_fst_apply]
 
 section Chains
 
@@ -784,13 +783,11 @@ theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom (s : T) :
         (TopPair.ofSubsetComplSingletonIsoOfEq (X := TopCat.of M) hTB p.property).hom =
       (stratumPairRestrictPreimageIso hT p s).hom ≫
         stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_subset hT hTB.le s) :=
-  TopPair.hom_ext_of_fst _ (by
-    ext x
+  TopPair.ofInclusion_hom_ext fun x ↦ by
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
       ConcreteCategory.comp_apply, TopCat.restrictPreimagePairMap_fst_apply,
       stratumPairToBoundary_fst, TopCat.ofHom_apply]
-    refine Subtype.ext ?_
-    simp)
+    simp
 
 section Chains
 
