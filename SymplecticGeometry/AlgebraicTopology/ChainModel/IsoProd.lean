@@ -19,7 +19,7 @@ homeomorphism is the product of those of `f` and `g`
 (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph.prod`), and its map of the indices of
 the strata is `OrderIso.prodCongr`, so it sends the stratum of `(s, t)` to that of
 `(f s, g t)`. The product is compatible with identities, inverses and composition, and the
-simp lemmas give the coordinates of the image of a point and of an index.
+simp lemmas give the image of a point as a pair and the coordinates of the image of an index.
 
 The isomorphisms `SymplecticGeometry.PLCell.faceProdIso` between faces of products and products
 of faces are compatible with the identifications of faces of cells, with products of
@@ -138,15 +138,11 @@ theorem snd_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) : (f.prod g 
   rw [coe_prod]
   exact Prod.map_snd f g p
 
-/-- The product of isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'`, as a morphism of the
-groupoid of cells, sends `p` to `(f p.1, g p.2)`. This is `Iso.fst_prod_apply` and
-`Iso.snd_prod_apply` with the points of the product and of its factors read through
-`ConcreteCategory.hom`, so that `simp` can compute the points of composites of products in the
-groupoid. -/
+/-- The product of isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'` sends `p` to
+`(f p.1, g p.2)`, the analogue of `ContinuousAffineEquiv.prodCongr_apply`. -/
 @[simp]
 theorem hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
-    ConcreteCategory.hom (C := PLCell) (X := X.prod Y) (Y := X'.prod Y') (Iso.prod f g) p =
-      (f p.1, g p.2) :=
+    f.prod g p = (f p.1, g p.2) :=
   Prod.ext (fst_prod_apply f g p) (snd_prod_apply f g p)
 
 @[simp]
