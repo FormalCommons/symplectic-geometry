@@ -88,6 +88,8 @@ open scoped Manifold Topology TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
+open CurveChart.Unfolding (mapPosition_followedMarks_mem)
+
 namespace Floer
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

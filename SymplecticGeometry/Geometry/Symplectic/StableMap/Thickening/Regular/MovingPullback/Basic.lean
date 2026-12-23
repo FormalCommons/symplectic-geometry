@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FollowedMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
-import SymplecticGeometry.Topology.Separation.Regular
 
 /-!
 # The regular locus of the thickened spaces: the moving term
@@ -27,12 +27,17 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
 * `SymplecticGeometry.StableMap.ThickenedMap.markNbhd x w α k`: an open neighbourhood of the
   `k`-th extra mark of `α`, with no other extra mark in its closure, such that tuples of points of
   these neighbourhoods are carried by `x.φ α` into the open set of `w α`
-  (`TauCeti.NodalGluing.AuxiliaryIso.mapPosition`).
+  (`TauCeti.NodalGluing.AuxiliaryIso.mapPosition`). It is the neighbourhood
+  `SymplecticGeometry.CurveChart.Unfolding.markNbhd` of `w α` for `x.φ α`, which Floer
+  trajectories share.
 * `SymplecticGeometry.StableMap.ThickenedMap.FollowsMarks x w α u`: each of these neighbourhoods
-  has exactly one point that `u` sends into the divisor of `α`; these points are the followed
-  marks (`SymplecticGeometry.StableMap.ThickenedMap.followedMarks`). The map `x.u` follows the
-  marks, and its followed marks are the extra marks
-  (`SymplecticGeometry.StableMap.ThickenedMap.followedMarks_u`).
+  has exactly one point that `u` sends into the divisor of `α`, in the sense of
+  `SymplecticGeometry.CurveChart.Unfolding.FollowsMarks`; these points are the followed marks
+  (`SymplecticGeometry.CurveChart.Unfolding.followedMarks`). The map `x.u` follows the marks,
+  and its followed marks are the extra marks
+  (`SymplecticGeometry.StableMap.ThickenedMap.followedMarks_u`), since they are the only points
+  that `x.u` sends into the divisor
+  (`SymplecticGeometry.CurveChart.Unfolding.followsMarks_of_forall_mem_closure_markNbhd`).
 * `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α e u`: for a map `u` that follows
   the marks, the pullback of the perturbation of `e` along `x.φ α`, read with the extra marks
   moved to the followed marks, followed by the arrow of `w α` to a curve of the chart
@@ -81,6 +86,8 @@ namespace SymplecticGeometry
 namespace StableMap
 
 open TauCeti TauCeti.NodalGluing
+open CurveChart.Unfolding (followedMarks eq_followedMarks mapPosition_followedMarks_mem
+  followedMarks_mem_auxiliaryPositions)
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
@@ -97,119 +104,45 @@ section MovingPullback
 
 variable (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (α : A)
 
-/-- Neighbourhoods of the extra marks of a datum: open, each containing its mark and no other
-mark in its closure, and with product carried by `x.φ α` into the open set of the unfolding. -/
-theorem exists_markNbhd : ∃ N : Fin α.val.r → Set (Σ i, x.curve.X i),
-    (∀ k, IsOpen (N k)) ∧ (∀ k, (x.marking α).point (.inr k) ∈ N k) ∧
-    (∀ j k, j ≠ k → (x.marking α).point (.inr j) ∉ closure (N k)) ∧
-    Set.univ.pi N ⊆ (x.φ α).mapPosition ⁻¹' (w α).U := by
-  have hS : (x.φ α).mapPosition ⁻¹' (w α).U ∈ 𝓝 ((x.marking α).point ∘ Sum.inr) :=
-    ((w α).U.isOpen.preimage (x.φ α).continuous_mapPosition).mem_nhds
-      (by simpa using (w α).center_mem)
-  obtain ⟨N, hN, hpN, hcl, -, hNS⟩ := exists_isOpen_nhds_pi_separating
-    ((x.marking α).point_injective.comp Sum.inr_injective) hS (P := fun _ ↦ Set.univ)
-    fun _ ↦ Filter.univ_mem
-  exact ⟨N, hN, hpN, hcl, hNS⟩
-
 /-- **The neighbourhoods of the extra marks** of a datum `α` in which the moving term looks for
-the points that a map sends into the divisor of `α`: the `k`-th is an open set that contains the
-`k`-th extra mark of `x` and no other extra mark in its closure, and a tuple with its `k`-th point
-in the `k`-th set, for each `k`, is carried by `x.φ α` into the open set of the unfolding `w α`. -/
-def markNbhd (k : Fin α.val.r) : Set (Σ i, x.curve.X i) :=
-  (x.exists_markNbhd w α).choose k
-
-theorem markNbhd_def (k : Fin α.val.r) : x.markNbhd w α k = (x.exists_markNbhd w α).choose k :=
-  (rfl)
-
-/-- The neighbourhoods of the extra marks are open. -/
-theorem isOpen_markNbhd (k : Fin α.val.r) : IsOpen (x.markNbhd w α k) :=
-  (x.exists_markNbhd w α).choose_spec.1 k
-
-/-- The `k`-th neighbourhood contains the `k`-th extra mark. -/
-theorem point_inr_mem_markNbhd (k : Fin α.val.r) :
-    (x.marking α).point (.inr k) ∈ x.markNbhd w α k :=
-  (x.exists_markNbhd w α).choose_spec.2.1 k
-
-/-- The closure of the `k`-th neighbourhood contains no other extra mark. -/
-theorem point_inr_notMem_closure_markNbhd {j k : Fin α.val.r} (hjk : j ≠ k) :
-    (x.marking α).point (.inr j) ∉ closure (x.markNbhd w α k) :=
-  (x.exists_markNbhd w α).choose_spec.2.2.1 j k hjk
-
-/-- A tuple with its `k`-th point in the `k`-th neighbourhood, for each `k`, is carried by `x.φ α`
-into the open set of the unfolding `w α`. -/
-theorem mapPosition_mem_of_forall_mem_markNbhd {t : Fin α.val.r → Σ i, x.curve.X i}
-    (ht : ∀ k, t k ∈ x.markNbhd w α k) : (x.φ α).mapPosition t ∈ (w α).U :=
-  (x.exists_markNbhd w α).choose_spec.2.2.2 fun k _ ↦ ht k
+the points that a map sends into the divisor of `α`: those of the unfolding `w α` for `x.φ α`
+(`CurveChart.Unfolding.markNbhd`), with no condition on their closures. The `k`-th is an open
+set that contains the `k`-th extra mark of `x` and no other extra mark in its closure, and a
+tuple with its `k`-th point in the `k`-th set, for each `k`, is carried by `x.φ α` into the open
+set of `w α`. -/
+abbrev markNbhd (k : Fin α.val.r) : Set (Σ i, x.curve.X i) :=
+  (w α).markNbhd (x.φ α) (fun _ ↦ Filter.univ_mem) k
 
 /-- **A map follows the extra marks** of a datum `α`: for each `k`, exactly one point of the
-`k`-th neighbourhood `x.markNbhd w α k` is sent into the divisor of `α`. -/
-def FollowsMarks (u : (Σ i, x.curve.X i) → M) : Prop :=
-  ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ transversePoints u α.val.divisor
+`k`-th neighbourhood `x.markNbhd w α k` is sent into the divisor of `α`
+(`CurveChart.Unfolding.FollowsMarks`). Its followed marks are
+`CurveChart.Unfolding.followedMarks`. -/
+abbrev FollowsMarks (u : (Σ i, x.curve.X i) → M) : Prop :=
+  (w α).FollowsMarks (x.φ α) (fun _ ↦ Filter.univ_mem) (transversePoints u α.val.divisor)
 
-/-- A map follows the extra marks of `α` if and only if, for each `k`, exactly one point of the
-`k`-th neighbourhood is sent into the divisor of `α`. -/
-theorem followsMarks_iff (u : (Σ i, x.curve.X i) → M) : x.FollowsMarks w α u ↔
-    ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ transversePoints u α.val.divisor :=
-  Iff.rfl
+/-- **The only point of the closure of a neighbourhood of an extra mark that the map of `x` sends
+into the divisor is the mark**, since the extra marks are all the points that `x.u` sends into
+the divisor. -/
+theorem eq_marking_point_inr_of_mem_closure_markNbhd {k : Fin α.val.r} {z : Σ i, x.curve.X i}
+    (hz : z ∈ closure (x.markNbhd w α k)) (hu : z ∈ transversePoints x.u α.val.divisor) :
+    z = (x.marking α).point (.inr k) :=
+  (w α).eq_point_inr_of_mem_closure_markNbhd _ _ hz
+    ((x.range_marking_point_inr α).symm ▸ hu).choose_spec.symm
 
-variable {x w α} {u : (Σ i, x.curve.X i) → M}
-
-/-- **The extra marks followed** by a map that follows them: the `k`-th is the point of the
-`k`-th neighbourhood that the map sends into the divisor. -/
-def followedMarks (h : x.FollowsMarks w α u) (k : Fin α.val.r) : Σ i, x.curve.X i :=
-  (h k).exists.choose
-
-theorem followedMarks_def (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
-    followedMarks h k = ((x.followsMarks_iff w α u).1 h k).exists.choose :=
-  (rfl)
-
-/-- The `k`-th followed mark lies in the `k`-th neighbourhood. -/
-theorem followedMarks_mem_markNbhd (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
-    followedMarks h k ∈ x.markNbhd w α k :=
-  (h k).exists.choose_spec.1
-
-/-- The map sends each followed mark into the divisor. -/
-theorem followedMarks_mem_transversePoints (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
-    followedMarks h k ∈ transversePoints u α.val.divisor :=
-  (h k).exists.choose_spec.2
-
-/-- The point of the `k`-th neighbourhood that a map following the marks sends into the divisor
-is the `k`-th followed mark. -/
-theorem eq_followedMarks (h : x.FollowsMarks w α u) {k : Fin α.val.r} {z : Σ i, x.curve.X i}
-    (hz : z ∈ x.markNbhd w α k) (hu : z ∈ transversePoints u α.val.divisor) :
-    z = followedMarks h k :=
-  (h k).unique ⟨hz, hu⟩ (h k).exists.choose_spec
-
-/-- The followed marks, carried by `x.φ α`, lie in the open set of the unfolding. -/
-theorem mapPosition_followedMarks_mem (h : x.FollowsMarks w α u) :
-    (x.φ α).mapPosition (followedMarks h) ∈ (w α).U :=
-  x.mapPosition_mem_of_forall_mem_markNbhd w α (followedMarks_mem_markNbhd h)
-
-/-- The followed marks are a position of the extra marks. -/
-theorem followedMarks_mem_auxiliaryPositions (h : x.FollowsMarks w α u) :
-    followedMarks h ∈ (x.marking α).auxiliaryPositions :=
-  (x.φ α).mapPosition_mem_auxiliaryPositions_iff.mp
-    ((w α).subset_auxiliaryPositions (mapPosition_followedMarks_mem h))
-
-variable (x w α)
-
-/-- **The map of a thickened map follows its extra marks**, and they are its followed marks. -/
-theorem followsMarks_u : x.FollowsMarks w α x.u := by
-  intro k
-  refine ⟨_, ⟨x.point_inr_mem_markNbhd w α k, ?_⟩, fun z ⟨hz, hu⟩ ↦ ?_⟩
-  · exact x.marking_point_inr_mem_transversePoints α k
-  · rw [← x.range_marking_point_inr α] at hu
-    obtain ⟨j, rfl⟩ := hu
-    by_contra hjk
-    exact x.point_inr_notMem_closure_markNbhd w α
-      (fun h ↦ hjk (congrArg (fun j ↦ (x.marking α).point (.inr j)) h)) (subset_closure hz)
+/-- **The map of a thickened map follows its extra marks**, and they are its followed marks
+(`ThickenedMap.followedMarks_u`). -/
+theorem followsMarks_u : x.FollowsMarks w α x.u :=
+  (w α).followsMarks_of_forall_mem_closure_markNbhd _ _
+    (x.marking_point_inr_mem_transversePoints α) fun _ _ ↦
+      x.eq_marking_point_inr_of_mem_closure_markNbhd w α
 
 /-- The followed marks of the map of a thickened map are its extra marks. -/
 theorem followedMarks_u : followedMarks (x.followsMarks_u w α) = (x.marking α).point ∘ Sum.inr :=
-  funext fun k ↦ (eq_followedMarks _ (x.point_inr_mem_markNbhd w α k)
-    (x.marking_point_inr_mem_transversePoints α k)).symm
+  (w α).followedMarks_of_forall_mem_closure_markNbhd _ _
+    (x.marking_point_inr_mem_transversePoints α) fun _ _ ↦
+      x.eq_marking_point_inr_of_mem_closure_markNbhd w α
 
-variable {x w α}
+variable {x w α} {u : (Σ i, x.curve.X i) → M}
 
 /-- **The arrow along which the moving term pulls back**, for a map `u` that follows the extra
 marks of `α`: the isomorphism `x.φ α`, from the curve with the extra marks moved to the followed
@@ -470,7 +403,7 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
     by_cases hjk : j = k
     · subst hjk
       exact hzW (mem_interior_iff_mem_nhds.2 hW')
-    · exact x.point_inr_notMem_closure_markNbhd w α hjk hzc
+    · exact (w α).point_inr_notMem_closure_markNbhd _ _ hjk hzc
   have hcl : IsClosed D.carrier := D.isCompact_carrier.isClosed
   have hK : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ z ∈ K, u t z ∉ D.carrier :=
     (isClosed_closure.sdiff isOpen_interior).isCompact.eventually_forall_of_forall_eventually
@@ -480,7 +413,8 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
   · rw [hu0, hZd]
     exact (hζd v).1
   filter_upwards [hVo.mem_nhds hV0, hK, hZc.preimage_mem_nhds
-    ((x.isOpen_markNbhd w α k).mem_nhds (hZ0 ▸ x.point_inr_mem_markNbhd w α k))]
+    (((w α).isOpen_markNbhd _ _ k).mem_nhds
+      (hZ0 ▸ (w α).point_inr_mem_markNbhd _ _ k : Z 0 ∈ x.markNbhd w α k))]
     with t htV htK htN
   obtain ⟨-, hζr, hζu⟩ := hζ t htV
   refine ⟨htN, fun z hz ↦ ⟨fun hzt ↦ ?_, fun hzt ↦ ?_⟩⟩
@@ -514,7 +448,7 @@ theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0
   refine ⟨fun t k ↦ ζ k t, funext hζ0,
     continuousAt_pi.2 fun k ↦ (hζs k).self_of_nhds.continuousAt, ?_⟩
   filter_upwards [Filter.eventually_all.2 hζ] with t ht
-  have h : x.FollowsMarks w α (u t) := fun k ↦
+  have h : x.FollowsMarks w α (u t) := ((w α).followsMarks_iff _ _ _).2 fun k ↦
     ⟨ζ k t, ⟨(ht k).1, ((ht k).2 _ (ht k).1).2 rfl⟩, fun z hz ↦ ((ht k).2 z hz.1).1 hz.2⟩
   exact ⟨h, funext fun k ↦ (eq_followedMarks h (ht k).1 (((ht k).2 _ (ht k).1).2 rfl)).symm⟩
 
