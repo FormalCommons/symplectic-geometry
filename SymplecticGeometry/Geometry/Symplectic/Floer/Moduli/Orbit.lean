@@ -7,11 +7,14 @@ module
 
 public import SymplecticGeometry.Algebra.Torsor.Induced
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Const
+public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Symplectic.Floer.Cap.ConstantOrbit
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Transport
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 import SymplecticGeometry.Algebra.Torsor.Sigma
+import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Transport
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 
 /-!
@@ -43,6 +46,20 @@ Chern number, a quotient of these classes; this file builds the classes with the
   `SymplecticGeometry.Floer.DiscClass.transportCylinder` is the transport along the free homotopy
   that `w` traces, Tau Ceti's `TauCeti.asymptoticLoopHomotopy`; a stationary cylinder gives the
   identity.
+* **Classes of cylinders from a constant loop.** For a point `m`,
+  `SymplecticGeometry.Floer.DiscClass.ofCylinderClass` sends the class of a cylinder `w` from the
+  constant map at `m` to the loop `TauCeti.periodicSolutionLoop` of `x`, in the sense of
+  `SymplecticGeometry.CylinderClass`, to the disc class of the trivial raw cap of the constant
+  loop carried along `w`, read as a free homotopy of loops
+  (`ContinuousMap.Homotopy.toLoopHomotopy`). Two classes of cylinders go to disc classes that
+  differ by the difference of the classes, with the sign `+1`
+  (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_vsub_ofCylinderClass`): this is
+  `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_toLoopHomotopy_vsub`, which compares the
+  geometry of the caps with that of the cylinders. So the map is well defined, sends the
+  translation by a torus class `k` of the constant loop to the translation by `k`, read as a
+  spherical class (`SymplecticGeometry.torusClasses_const_le_sphericalClasses`), and is
+  injective. It is bijective when the torus classes of the constant loop are all the spherical
+  classes and a cylinder exists, as on a path-connected `M`.
 * **Comparison with Tau Ceti's cap classes.** On a path-connected `M`,
   `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass` sends `⟦(D, h)⟧` to the translate of the
   cap class of `D` by minus the class of `h` in the period group, for Tau Ceti's recapping of
@@ -98,6 +115,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
   homotopy of loops.
 * `SymplecticGeometry.Floer.DiscClass.transportCylinder`: transport of disc classes along a
   cylinder with asymptotic loops.
+* `SymplecticGeometry.Floer.DiscClass.ofCylinderClass`: the disc class of a class of cylinders
+  from a constant loop.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass`: the map to Tau Ceti's cap classes.
 * `SymplecticGeometry.Floer.DiscCappedOrbit`: the capped orbits with the action of the spherical
   classes.
@@ -120,6 +139,13 @@ Chern number, a quotient of these classes; this file builds the classes with the
   of the spherical classes.
 * `SymplecticGeometry.Floer.DiscClass.transportCylinder_of_forall_eq`: a stationary cylinder
   carries every disc class to itself.
+* `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_vadd`,
+  `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_injective`,
+  `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_bijective`,
+  `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace`: the disc
+  class of a class of cylinders from a constant loop is equivariant and injective, and bijective
+  when the torus classes of the constant loop are all the spherical classes, such as on a
+  path-connected space.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass_vadd`: the comparison turns the translation
   by `h` into Tau Ceti's translation by minus the class of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.finite_quotient`: on a compact manifold, a
@@ -149,6 +175,9 @@ Chern number, a quotient of these classes; this file builds the classes with the
   pseudo-holomorphic curves*][Pardon2016], §10.1 (the abelian cover of the space of contractible
   loops, the capped orbits `𝒫_H` and their action), §10.5 (the Hamiltonian `ε H₀` for a Morse
   function `H₀`, whose generators are graded by the Morse index)
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
+  closed symplectic manifolds*][GinzburgGurel2016], §2.1 (cappings by cylinders from a reference
+  loop, here a constant loop)
 -/
 
 public section
@@ -343,6 +372,134 @@ theorem transportCylinder_of_forall_eq (h₁ : ∀ t : unitInterval,
     transportAlong_refl]
 
 end transportAlong
+
+/-- **The difference of the disc classes of two raw caps** is the Hurewicz class of the sphere by
+which the caps differ. -/
+@[simp]
+theorem mk_vsub_mk (D' D : RawCap (orbitLoop x)) :
+    mk D' -ᵥ mk D = hurewiczSphericalHom (x.val 0) 1 (D' -ᵥ D) := by
+  rw [mk_def, mk_def, InducedAddTorsor.mk_vsub_mk, add_zero, sub_zero]
+
+section ofCylinderClass
+
+open CategoryTheory
+
+variable {m : M}
+
+/-- **The disc class of a class of cylinders from a constant loop.** For a point `m` and a
+contractible `1`-periodic orbit `x`, a cylinder `w` from the constant map at `m` to the loop
+`TauCeti.periodicSolutionLoop` of `x` on `AddCircle 1`, read as a free homotopy of loops from the
+constant loop at `m` to the loop `TauCeti.orbitLoop x` (`ContinuousMap.Homotopy.toLoopHomotopy`),
+carries the trivial raw cap of the constant loop to a raw cap of `x`
+(`TauCeti.Floer.RawCap.transportAlong`); `w` goes to its disc class. Cylinders of one class give
+one disc class, by `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_toLoopHomotopy_vsub`. -/
+def ofCylinderClass (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+    (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    DiscClass x :=
+  CylinderClass.lift (fun w ↦ mk (RawCap.transportAlong
+      (w.toLoopHomotopy (Path.toAddCircle_refl m) (toAddCircle_orbitLoop x)) (𝟙 _)))
+    (fun w w' h ↦ eq_of_vsub_eq_zero (by
+      rw [mk_vsub_mk, ← ZeroMemClass.coe_eq_zero, coe_hurewiczSphericalHom,
+        RawCap.hurewiczIntHom_transportAlong_toLoopHomotopy_vsub, h])) β
+
+/-- The disc class of the class of a cylinder `w` is that of the trivial raw cap carried along
+`w`. -/
+@[simp]
+theorem ofCylinderClass_mk (w : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+    (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    ofCylinderClass (CylinderClass.mk w) = mk (RawCap.transportAlong
+      (w.toLoopHomotopy (Path.toAddCircle_refl m) (toAddCircle_orbitLoop x)) (𝟙 _)) :=
+  CylinderClass.lift_mk _ _ w
+
+/-- **The disc classes of two classes of cylinders from a constant loop differ by the difference
+of the classes**, read as a spherical class
+(`SymplecticGeometry.torusClasses_const_le_sphericalClasses`), with the sign `+1`. -/
+@[simp]
+theorem ofCylinderClass_vsub_ofCylinderClass
+    (β' β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    ofCylinderClass β' -ᵥ ofCylinderClass β =
+      AddSubgroup.inclusion (torusClasses_const_le_sphericalClasses m) (β' -ᵥ β) := by
+  induction β' using CylinderClass.ind with | h w' =>
+  induction β using CylinderClass.ind with | h w =>
+  refine Subtype.ext ?_
+  rw [ofCylinderClass_mk, ofCylinderClass_mk, mk_vsub_mk, coe_hurewiczSphericalHom,
+    RawCap.hurewiczIntHom_transportAlong_toLoopHomotopy_vsub, AddSubgroup.coe_inclusion,
+    CylinderClass.coe_mk_vsub_mk]
+
+/-- **The disc class of a class of cylinders from a constant loop is equivariant**: translating
+the class by a torus class `k` of the constant loop translates its disc class by `k`, read as a
+spherical class. -/
+@[simp]
+theorem ofCylinderClass_vadd
+    (k : torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)))
+    (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    ofCylinderClass (k +ᵥ β) =
+      AddSubgroup.inclusion (torusClasses_const_le_sphericalClasses m) k +ᵥ
+        ofCylinderClass β := by
+  rw [eq_vadd_iff_vsub_eq, ofCylinderClass_vsub_ofCylinderClass, CylinderClass.vadd_vsub]
+
+/-- **The disc class of a class of cylinders from a constant loop determines the class.** -/
+theorem ofCylinderClass_injective :
+    Function.Injective (ofCylinderClass (x := x) (m := m)) := by
+  intro β' β h
+  have h' := ofCylinderClass_vsub_ofCylinderClass β' β
+  rw [h, vsub_self, eq_comm, map_eq_zero_iff _ (AddSubgroup.inclusion_injective _)] at h'
+  rwa [← CylinderClass.vsub_self β, CylinderClass.vsub_left_cancel_iff] at h'
+
+/-- **Every disc class is the disc class of a class of cylinders from a constant loop** when the
+torus classes of the constant loop at `m` are all the spherical classes, such as on a
+path-connected space (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`), and there is a
+cylinder from the constant loop to the loop of `x`. -/
+theorem ofCylinderClass_surjective
+    (htorus : torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
+      sphericalClasses M 1)
+    [Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩))] :
+    Function.Surjective (ofCylinderClass (x := x) (m := m)) := by
+  intro q
+  obtain ⟨β⟩ := ‹Nonempty (CylinderClass _ _)›
+  set h : sphericalClasses M 1 := q -ᵥ ofCylinderClass β
+  refine ⟨(⟨h, by rw [htorus]; exact h.property⟩ : torusClasses _) +ᵥ β, ?_⟩
+  rw [ofCylinderClass_vadd]
+  exact vsub_vadd q (ofCylinderClass β)
+
+/-- **The disc classes of a contractible orbit are the classes of cylinders from a constant
+loop** when the torus classes of the constant loop at `m` are all the spherical classes and there
+is a cylinder from the constant loop to the loop of `x`. -/
+theorem ofCylinderClass_bijective
+    (htorus : torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
+      sphericalClasses M 1)
+    [Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩))] :
+    Function.Bijective (ofCylinderClass (x := x) (m := m)) :=
+  ⟨ofCylinderClass_injective, ofCylinderClass_surjective htorus⟩
+
+/-- **On a path-connected space there is a cylinder from a constant loop to the loop of a
+contractible orbit**: the loop `TauCeti.periodicSolutionLoop` of `x` is null-homotopic. -/
+theorem nonempty_cylinderClass_const [PathConnectedSpace M] (m : M) :
+    Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) := by
+  obtain ⟨g, ⟨c, ⟨w⟩⟩, hg⟩ := (mem_contractiblePeriodicSolutions.1 x.property).2
+  have hgx :
+      g = periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩ := by
+    ext θ
+    obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
+    rw [hg, periodicSolutionLoop_coe]
+  subst hgx
+  exact ⟨CylinderClass.mk ((PathConnectedSpace.somePath m c).toHomotopyConst.trans w.symm)⟩
+
+/-- **On a path-connected space, the disc classes of a contractible orbit are the classes of
+cylinders from any constant loop**: the torus classes of the constant loop at `m` are then all the
+spherical classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`), and there is a
+cylinder from the constant loop to the loop of `x` (`nonempty_cylinderClass_const`). -/
+theorem ofCylinderClass_bijective_of_pathConnectedSpace [PathConnectedSpace M] :
+    Function.Bijective (ofCylinderClass (x := x) (m := m)) :=
+  have := nonempty_cylinderClass_const (x := x) m
+  ofCylinderClass_bijective (torusClasses_const_eq_sphericalClasses m)
+
+end ofCylinderClass
 
 section toOrbitCapClass
 

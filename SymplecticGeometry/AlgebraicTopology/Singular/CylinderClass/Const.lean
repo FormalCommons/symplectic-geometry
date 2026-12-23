@@ -45,6 +45,8 @@ facts to compare the class of `F` with the Hurewicz classes of raw caps carried 
   in that group is the image of the class of `ℓ` under the constant maps.
 * `Path.cylinderHomologyClass_constLoopsHomotopy`: the cylinder of `ℓ.constLoopsHomotopy` has
   class `0` against the constant cylinder.
+* `SymplecticGeometry.torusClasses_const_le_sphericalClasses`: the torus classes of a constant
+  loop are spherical classes.
 
 ## Proofs
 
@@ -248,5 +250,23 @@ theorem cylinderHomologyClass_constLoopsHomotopy (ℓ : Path m m) :
     HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval, constLoopsHomotopy_apply]
 
 end Path
+
+/-! ### Torus classes of a constant loop -/
+
+namespace SymplecticGeometry
+
+variable {X : Type} [TopologicalSpace X]
+
+/-- **The torus classes of a constant loop are spherical classes**: for the class of the constant
+loop at `m`, `torusClasses` lies in `TauCeti.sphericalClasses X 1`, since it is the range of the
+Hurewicz map at `m` (`SymplecticGeometry.torusClasses_const`). -/
+theorem torusClasses_const_le_sphericalClasses (m : X) :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) ≤
+      sphericalClasses X 1 := by
+  rw [torusClasses_const]
+  rintro _ ⟨a, rfl⟩
+  exact hurewiczIntHom_mem_sphericalClasses m a
+
+end SymplecticGeometry
 
 end
