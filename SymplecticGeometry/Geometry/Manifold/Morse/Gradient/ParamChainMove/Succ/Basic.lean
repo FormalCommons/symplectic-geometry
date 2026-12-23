@@ -137,15 +137,14 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
         (Icc 0 a') (k + 2))
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y}
     (hy : y ∈ S) {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k))
-    (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hvz : v ∈ closedBall z ε')
+    (hPx : P (τ, y, v) = (x₀, τ, p)) (hvz : v ∈ closedBall z ε')
     {ε : ℝ} {t : ℝ}
     (hclose : ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
       τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
           negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 →
             ‖v'' - v‖ < ε ∧ v'' ∈ closedBall z ε')
-    (ht : 0 ≤ t) (hbt₁ : b * Real.exp t ≤ 1)
-    (htI : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a') (hbtI : b * Real.exp t ∈ Icc 0 a')
+    (ht : 0 ≤ t) (hbt₁ : b * Real.exp t ≤ 1) (hbta : b * Real.exp t ≤ a')
     (hsegk : ∀ u ∈ Icc 0 t, D.Φ k u (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈
       closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k))
     (hseg : 0 < b → ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
@@ -178,6 +177,14 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
   have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
+  -- The chain bounds its parameters, and so the moved ones.
+  have hb : 0 ≤ b := by
+    simpa using ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_mem_pieceChains hx (Fin.last _)).1
+  have hτk : τ (Fin.last k) ∈ Icc 0 a' :=
+    (D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx _
+  have htI : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' :=
+    ⟨mul_nonneg hτk.1 (Real.exp_pos _).le, (mul_le_of_le_one_right hτk.1
+      (Real.exp_le_one_iff.2 (neg_nonpos.2 ht))).trans hτk.2⟩
   have H :=
     HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
     hΦ (hE.updateBox hk ρ₂ r' T) ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _)
@@ -195,7 +202,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
       obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
       exact ⟨s, u, by rwa [hρ₁], ⟨⟨hs₀.2.1, hs₀.2.2.trans hs.le_τ₁⟩, hmA, hs'⟩, he⟩) (by rwa [hrk])
   rw [hrk, hr₁, hρ₁] at H
-  exact H ht hbt₁ htI hbtI hsegk hseg hseg₁
+  exact H ht hbt₁ htI ⟨mul_nonneg hb (Real.exp_pos _).le, hbta⟩ hsegk hseg hseg₁
 
 end IsSuccChart
 
@@ -216,11 +223,11 @@ parameter.
 Let `(x₀, snoc τ b, snoc p q)` be a chain through the first `k + 2` boxes of `D'` along the discs
 `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)` with box parameters in `[0, a']`
 (`BoxChainData.paramChains`) whose first point and first `k + 1` pieces are those of
-`P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`, `τ k ≤ Real.exp (-T₀)`, `0 ≤ b`, `‖v‖ ≤ r k`
-and `‖v - z‖ < ε'`. Let `ε > 0`.
+`P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`, `τ k ≤ Real.exp (-T₀)`, `‖v‖ ≤ r k` and
+`‖v - z‖ < ε'`. Let `ε > 0`.
 
-Then for every time `t ≥ 0` close enough to `0` such that the new parameters
-`τ k * Real.exp (-t)` and `b * Real.exp t` lie in `[0, a']`, `b * Real.exp t ≤ 1`, the orbit of
+Then for every time `t ≥ 0` close enough to `0` such that `b * Real.exp t ≤ a'` (the chain gives
+the other bounds of the new parameters in `[0, a']`), `b * Real.exp t ≤ 1`, the orbit of
 the exit coordinate of `P (τ, y, v)` under `Φ k` stays in the box over `[0, t]`, and the orbit
 condition in box `k + 1` of
 `BoxChainData.HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg` holds
@@ -274,9 +281,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
         (Icc 0 a') (k + 2))
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y}
     (hy : y ∈ S) {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k))
-    (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hvz : ‖v - z‖ < ε') {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ t → b * Real.exp t ≤ 1 →
-      τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' → b * Real.exp t ∈ Icc 0 a' →
+    (hPx : P (τ, y, v) = (x₀, τ, p)) (hvz : ‖v - z‖ < ε') {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ t → b * Real.exp t ≤ 1 → b * Real.exp t ≤ a' →
       (∀ u ∈ Icc 0 t, D.Φ k u (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈
         closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) →
       (0 < b → ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
@@ -305,7 +311,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose
   exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
-    hP hE hdet hind hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hread' hx hτ hτT hy hv hPx hb
+    hP hE hdet hind hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hread' hx hτ hτT hy hv hPx
     (mem_closedBall_iff_norm.2 hvz.le) hclose
 
 /-- **A piece of box `j` with a positive parameter, entered later along its orbit.** Let the maps
@@ -358,8 +364,8 @@ the disc `D'.succDisc μ Γ' pr` on `(x₀, τ, p)` maps the closed ball of radi
 ball of radius `r'`.
 
 Then the orbit hypotheses of that lemma hold for every time `t ≥ 0` close enough to `0` with
-`b * Real.exp t ≤ 1`, so its conclusion holds with none of them left: for every such `t` for
-which `τ k * Real.exp (-t)` and `b * Real.exp t` lie in `[0, a']`, the moved chain is again a
+`b * Real.exp t ≤ 1`, so its conclusion holds with none of them left: for every such `t` with
+`b * Real.exp t ≤ a'`, the moved chain is again a
 chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` that continues `P (τ'', y, v'')`, for some `v''`
 with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε`, `Φ k` carrying the exit coordinate of `P (τ, y, v)` in
 the time `t` to that of `v''` at the new parameter. -/
@@ -413,9 +419,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
     (hhv : ‖h (m (τ, y)) (τ (Fin.last k)) v‖ < D.r k)
     (hΓr : MapsTo ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p b)
       (closedBall 0 ρ₂) (ball 0 r'))
-    (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hvz : ‖v - z‖ < ε') {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ t → b * Real.exp t ≤ 1 →
-      τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' → b * Real.exp t ∈ Icc 0 a' →
+    (hPx : P (τ, y, v) = (x₀, τ, p)) (hvz : ‖v - z‖ < ε') {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ t → b * Real.exp t ≤ 1 → b * Real.exp t ≤ a' →
       ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖v'' - v‖ < ε ∧
         D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
           (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
@@ -469,8 +474,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
     · exact Eventually.of_forall fun _ h ↦ absurd h hb0
   filter_upwards [hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg hP hE hdet hind hρ₂
     hΦ hΦk hax hρr hγr ha₁ hm hread hΦk₁ hax₁ hread' hx hτ hτT hy
-    (mem_closedBall_zero_iff.2 hv.le) hPx hb hvz hε, H₁, H₃] with t H h₁ h₃ ht hbt htI hbtI
-  refine H ht hbt htI hbtI h₁ (fun hb0 w hw z₁ hz₁ he ↦ ?_) h₃
+    (mem_closedBall_zero_iff.2 hv.le) hPx hvz hε, H₁, H₃] with t H h₁ h₃ ht hbt hbta
+  refine H ht hbt hbta h₁ (fun hb0 w hw z₁ hz₁ he ↦ ?_) h₃
   -- At a box `k + 1` with a positive parameter, the moved entrance coordinate follows the orbit
   -- of the last piece.
   have htb : t ≤ -Real.log b := by
@@ -538,7 +543,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
         (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
         (Icc 0 a') (k + 2))
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) {y : Y} (hy : y ∈ S) {v : (D.B k).unstable}
-    (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hb₁ : b ≤ 1)
+    (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p))
     (hvz : v ∈ closedBall z ε') {ε : ℝ} {t : ℝ}
     (hclose : ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
       τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -546,7 +551,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
           negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 →
             ‖v'' - v‖ < ε ∧ v'' ∈ closedBall z ε')
     (ht : t ≤ 0) (htT : τ (Fin.last k) * Real.exp (-t) ≤ Real.exp (-T₀))
-    (htI : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a') (hbtI : b * Real.exp t ∈ Icc 0 a')
+    (htI : τ (Fin.last k) * Real.exp (-t) ≤ a')
     (hseg : 0 < b → ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
       ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) r',
         (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
@@ -579,6 +584,11 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
   have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
+  -- The chain bounds its parameters, and so the moved ones, but for the upper bound on the
+  -- parameter of box `k`, which grows when `t ≤ 0`.
+  have hb : b ∈ Icc 0 a' := ((D.updateBox (k + 1) ρ₂ r' T).mem_pieceChains_snoc.1 hx).2.1
+  have hτk : 0 ≤ τ (Fin.last k) :=
+    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx _).1
   have H :=
     HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
     hΦ (hE.updateBox hk ρ₂ r' T) ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _)
@@ -591,12 +601,15 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     (fun q hq ↦ by
       rw [hρ₁, hr₁]
       exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
-    (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hy (by rwa [hrk]) hPx hb hb₁ hvz
+    (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hy (by rwa [hrk]) hPx hb.1
+    (hb.2.trans (ha'.trans ha₁)) hvz
     (fun s₀ hs₀ v'' hv'' ↦ by
       obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
       exact ⟨s, u, by rwa [hρ₁], ⟨⟨hs₀.2.1, hs₀.2.2.trans hs.le_τ₁⟩, hmA, hs'⟩, he⟩) (by rwa [hrk])
   rw [hrk, hr₁, hρ₁] at H
-  exact H ht (htI.2.trans ha') htT htI hbtI hseg hback
+  exact H ht (htI.trans ha') htT ⟨mul_nonneg hτk (Real.exp_pos _).le, htI⟩
+    ⟨mul_nonneg hb.1 (Real.exp_pos _).le,
+      (mul_le_of_le_one_right hb.1 (Real.exp_le_one_iff.2 ht)).trans hb.2⟩ hseg hback
 
 end IsSuccChart
 
@@ -613,11 +626,11 @@ on the last box parameter.
 
 Let `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first
 point and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`,
-`0 ≤ b ≤ 1`, `‖v‖ < r k` and `‖v - z‖ < ε'`, and let `a' ≤ a`. Let `ε > 0`.
+`‖v‖ < r k` and `‖v - z‖ < ε'`, and let `a' ≤ a`. Let `ε > 0`.
 
 Then for every time `t ≤ 0` close enough to `0` such that `τ k * Real.exp (-t)` is at most
-`Real.exp (-T₀)` and the new parameters `τ k * Real.exp (-t)` and `b * Real.exp t` lie in
-`[0, a']`, and the orbit condition in box `k + 1` of
+`Real.exp (-T₀)` and at most `a'` (the chain makes it nonnegative, and puts `b * Real.exp t` in
+`[0, a']`), and the orbit condition in box `k + 1` of
 `BoxChainData.HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos` holds
 at the radii `ρ₂` and `r'`, there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
 * `Φ k` carries the exit coordinate of `v''` at the new parameter in the time `-t` to that of
@@ -673,11 +686,10 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
         (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
         (Icc 0 a') (k + 2))
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) {y : Y} (hy : y ∈ S) {v : (D.B k).unstable}
-    (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hb₁ : b ≤ 1)
-    (hvz : ‖v - z‖ < ε')
+    (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p)) (hvz : ‖v - z‖ < ε')
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 → τ (Fin.last k) * Real.exp (-t) ≤ Real.exp (-T₀) →
-      τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' → b * Real.exp t ∈ Icc 0 a' →
+      τ (Fin.last k) * Real.exp (-t) ≤ a' →
       (0 < b → ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
         ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) r',
           (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
@@ -712,8 +724,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy
     (mem_closedBall_zero_iff.2 hv.le) hvz hε] with t hclose
   exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-    hP hE hdet hind hρ₂ ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hτ hy hv hPx hb
-    hb₁ (mem_closedBall_iff_norm.2 hvz.le) hclose
+    hP hE hdet hind hρ₂ ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hτ hy hv hPx
+    (mem_closedBall_iff_norm.2 hvz.le) hclose
 
 /-- **The orbit in the last box moved back for a short time, at a positive parameter,
 uniformly over a compact set.** Let `D` read the flow in its boxes, let the chart of box `j`
@@ -955,11 +967,10 @@ on the box. Suppose there is room in box `k + 1`: for `‖w‖ ≤ ρ₂`, the p
 
 Then the orbit hypotheses of that lemma hold for every time `t ≤ 0` close enough to `0`, so its
 conclusion holds with none of them left: for every such `t` with
-`τ k * Real.exp (-t) ≤ Real.exp (-T₀)` for which `τ k * Real.exp (-t)` and `b * Real.exp t` lie
-in `[0, a']`, the moved chain is again a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` that
-continues `P (τ'', y, v'')`, for some `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε`, `Φ k`
-carrying the exit coordinate of `v''` at the new parameter in the time `-t` to that of
-`P (τ, y, v)`. -/
+`τ k * Real.exp (-t) ≤ Real.exp (-T₀)` and `τ k * Real.exp (-t) ≤ a'`, the moved chain is
+again a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` that continues `P (τ'', y, v'')`, for
+some `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε`, `Φ k` carrying the exit
+coordinate of `v''` at the new parameter in the time `-t` to that of `P (τ, y, v)`. -/
 theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem_ball
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
     {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
@@ -1018,11 +1029,10 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
       ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p b w, w) ∈
         ball (0 : (D.B (k + 1)).stable) r' ×ˢ ball 0 r')
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) {y : Y} (hy : y ∈ S) {v : (D.B k).unstable}
-    (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hb₁ : b ≤ 1)
-    (hvz : ‖v - z‖ < ε')
+    (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p)) (hvz : ‖v - z‖ < ε')
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 → τ (Fin.last k) * Real.exp (-t) ≤ Real.exp (-T₀) →
-      τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' → b * Real.exp t ∈ Icc 0 a' →
+      τ (Fin.last k) * Real.exp (-t) ≤ a' →
       ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖v'' - v‖ < ε ∧
         D.Φ k (-t) (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') =
           (h (m (τ, y)) (τ (Fin.last k)) v, v) ∧
@@ -1072,9 +1082,9 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
       exact H.mono fun _ H _ ↦ H
     · exact Eventually.of_forall fun _ h ↦ absurd h hb0
   filter_upwards [hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos hP hE hdet hind hρ₂
-    ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread hread' hx hτ hy hv hPx hb hb₁ hvz hε,
-    H₁, H₀] with t H h₁ h₀ ht htT htI hbtI
-  exact H ht htT htI hbtI
+    ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread hread' hx hτ hy hv hPx hvz hε,
+    H₁, H₀] with t H h₁ h₀ ht htT hta
+  exact H ht htT hta
     (fun hb0 w hw z₁ hz₁ he ↦ h₁ hb0 ht (z₁, w) ⟨hz₁, closedBall_subset_closedBall hρ₂ hw⟩ he)
     (fun hb0 ↦ h₀ hb0 ht)
 

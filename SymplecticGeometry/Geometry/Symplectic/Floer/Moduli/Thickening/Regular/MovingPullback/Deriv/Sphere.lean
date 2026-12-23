@@ -32,7 +32,8 @@ same derivative along every variation.
 
 * `Floer.ThickenedTrajectory.movingSphereOperator x w u e ℓ ha z`: the thickened operator on the
   sphere `a` at `z` with the moving terms, read on the sphere as
-  `ThickeningDatum.spherePerturbation` reads the pullback (zero off the segment of each datum).
+  `ThickeningDatum.spherePerturbation` reads the pullback (zero off the segment of each datum):
+  the instance of `Floer.ThickenedTrajectory.sphereOperatorOfTerms` for these terms.
 
 ## Main results
 
@@ -45,11 +46,12 @@ same derivative along every variation.
 
 Both families are read in the chart of `M` at the point `γ 0`, where `γ τ` is the value of
 `v.u τ` at `z`, and their derivatives are those of the readings
-(`StableMap.sectionDeriv_eq_deriv_self`). The Cauchy–Riemann sections cancel in the difference
-of the two readings. Off the segment of a datum both of its terms vanish; on a sphere of the
-segment the regular term is the frozen term plus the mark term (`regSphereTerm_of_mem`), and the
-moving term minus these, read in the trivialization at `γ 0`, vanishes at `τ = 0` and has
-derivative zero there (`Variation.movingPullback_zero_eq`,
+(`StableMap.sectionDeriv_eq_deriv_self`). Both operators are instances of
+`ThickenedTrajectory.sphereOperatorOfTerms`, so the Cauchy–Riemann sections cancel in the
+difference of the two readings (`sphereOperatorOfTerms_sub`). Off the segment of a datum both of
+its terms vanish; on a sphere of the segment the regular term is the frozen term plus the mark
+term (`regSphereTerm_of_mem`), and the moving term minus these, read in the trivialization at
+`γ 0`, vanishes at `τ = 0` and has derivative zero there (`Variation.movingPullback_zero_eq`,
 `Variation.hasDerivAt_movingPullback_sub`).
 The trivialization carries the structure at `γ τ` of the flow line at `τ` to that structure read
 in the chart (`TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt`), which
@@ -104,9 +106,7 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 /-- **The thickened pseudoholomorphic operator on a sphere with the moving terms**, for a map `u`
 on the punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the
-cylinders: at the point `z` of a component `a` that is not a cylinder, the Cauchy–Riemann section
-of `u` for the structure of the flow line of the cylinder to which `a` is attached, at the point
-of attachment, plus the antilinear parts of the moving terms
+cylinders: `ThickenedTrajectory.sphereOperatorOfTerms` for the moving terms
 (`ThickenedTrajectory.movingPullback`) for the target point `u (spherePoint ha z)`, each read on
 `a` (`TrajectoryDomain.segmentSphereTerm`): the moving term at the point `z` of `a` when `a` lies
 in the segment of the datum, and zero otherwise. It is `ThickenedTrajectory.sphereOperator` with
@@ -115,40 +115,18 @@ def movingSphereOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
     (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
     TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (u (x.domain.spherePoint ha z)) :=
-  LinearMap.toContinuousLinearMap
-    ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J ((ℓ (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-        (fun z ↦ u (x.domain.spherePoint ha z)) z :
-        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) +
-      ∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z).toLinearMap
-        ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-            (u (x.domain.spherePoint ha z))).toLinearMap
-        (x.domain.segmentSphereTerm (x.start_lt_stop α)
-          (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
-            (u (x.domain.spherePoint ha z))) a z))
+  x.sphereOperatorOfTerms u ℓ ha z fun α ↦
+    x.domain.segmentSphereTerm (x.start_lt_stop α)
+      (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
+        (u (x.domain.spherePoint ha z))) a z
 
 theorem movingSphereOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
     (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    x.movingSphereOperator w u e ℓ ha z = LinearMap.toContinuousLinearMap
-      ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J ((ℓ (x.domain.attachedIndex a)).curve
-            (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-          (fun z ↦ u (x.domain.spherePoint ha z)) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) +
-        ∑ α : A, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
-          ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
-            (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-              (u (x.domain.spherePoint ha z))).toLinearMap
-          (x.domain.segmentSphereTerm (x.start_lt_stop α)
-            (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
-              (u (x.domain.spherePoint ha z))) a z)) :=
+    x.movingSphereOperator w u e ℓ ha z = x.sphereOperatorOfTerms u ℓ ha z fun α ↦
+      x.domain.segmentSphereTerm (x.start_lt_stop α)
+        (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
+          (u (x.domain.spherePoint ha z))) a z :=
   (rfl)
 
 namespace Variation
@@ -283,25 +261,20 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
     ((LinearMap.congr_fun (hG.complexAntilinearPart_comp (J := j) L) u).symm).trans
       (complexAntilinearPartContinuousLinearMap_apply_apply (LinearMap.toContinuousLinearMap j)
         (Jc τ) (T (γ τ) ∘L LinearMap.toContinuousLinearMap L) u).symm
-  -- The Cauchy–Riemann sections cancel.
-  have hlin (C₀ : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (γ τ))
-      (S S' : A → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (γ τ))
-      (u : TangentSpace 𝓘(ℝ, ℂ) z) :
-      (T (γ τ) ∘L LinearMap.toContinuousLinearMap (C₀ + ∑ α, S α) -
-        T (γ τ) ∘L LinearMap.toContinuousLinearMap (C₀ + ∑ α, S' α)) u =
-          ∑ α, T (γ τ) ((S α - S' α) u) := by
-    -- `LinearMap.toContinuousLinearMap L u` is `L u`.
-    change T (γ τ) ((C₀ + ∑ α, S α) u) - T (γ τ) ((C₀ + ∑ α, S' α) u) = _
-    simp only [LinearMap.add_apply, LinearMap.sum_apply, map_add, map_sum, add_sub_add_left_eq_sub,
-      Finset.sum_sub_distrib, LinearMap.sub_apply, map_sub]
   refine ContinuousLinearMap.ext fun (u : TangentSpace 𝓘(ℝ, ℂ) z) ↦ ?_
-  refine (hlin _ _ _ u).trans ?_
+  -- The Cauchy–Riemann sections cancel.
+  have hsub := congrArg (fun L ↦ T (γ τ) (L u)) (x.sphereOperatorOfTerms_sub (v.u τ)
+    (v.flowLine τ) ha z
+    (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α
+      (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)) a z)
+    (fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ha z))
+  -- The difference of the composites applied to `u` is `T (γ τ)` of the difference applied to
+  -- `u`; `rw` with `ContinuousLinearMap.comp_sub` fails on the tangent spaces of the two sides.
+  refine (map_sub (T (γ τ)) _ _).symm.trans (hsub.trans ?_)
+  simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply]
   simp only [D, map_sum]
   refine Eq.trans ?_ (map_sum (ContinuousLinearMap.apply ℝ E (E' := ℂ) u) _ Finset.univ).symm
-  refine Finset.sum_congr rfl fun α _ ↦ ?_
-  exact (congrArg (T (γ τ)) (LinearMap.congr_fun
-    (map_sub (complexAntilinearPart j ((σ.J (g τ)).almostComplexStructureAt (γ τ)).toLinearMap)
-      _ _).symm u)).trans (hα _ u)
+  exact Finset.sum_congr rfl fun α _ ↦ hα _ u
 
 end Variation
 
