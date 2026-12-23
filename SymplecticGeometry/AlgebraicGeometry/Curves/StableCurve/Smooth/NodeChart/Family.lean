@@ -108,8 +108,11 @@ theorem nodalCurveFamily_verticalSpace (y : curveSmoothLocus L) :
 /-- The complex structure of the fibres of the universal curve, as a family of nodal curves, is
 `curveSmoothLocusVerticalStructure`: the two agree on each vertical tangent vector. The two
 structures act on vertical spaces that agree only by unfolding `nodalCurveFamily`, so the
-statement is about the images of a vector in the tangent space. -/
-@[simp]
+statement is about the images of a vector in the tangent space.
+
+It is not `@[simp]`: the type of its left side contains
+`((nodalCurveFamily L).proj ∘ (nodalCurveFamily L).incl) y`, which `simp` first rewrites by
+`Function.comp_apply`, after which the lemma no longer matches. Use it with `rw` or `simp only`. -/
 theorem nodalCurveFamily_verticalStructure_apply (y : curveSmoothLocus L)
     (v : (nodalCurveFamily L).verticalSpace y) :
     ((nodalCurveFamily L).verticalStructure y v :
