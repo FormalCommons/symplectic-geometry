@@ -50,9 +50,11 @@ Appendix C).
   segment that is the cylinder `i`, `Iso.markingIso e α` is the translation by
   `PreTrajectory.Iso.cylinderShift` in the coordinate `s`, so its real derivative sends the
   derivative `OnePoint.cylinderExpDeriv r` of the cylinder coordinates at `r` to that at the
-  translated point. The proof is the chain rule along `(s, t) ↦ e^{2π(s + i t)}`
-  (`OnePoint.hasMFDerivAt_coe_cylinderExp_mk`, `TauCeti.hasMFDerivAt_sigmaMk`), with Tau Ceti's
-  `TauCeti.mfderiv_comp_add_right` for the translation.
+  translated point. On a component, `Iso.markingIso e α` and its derivative are those of the
+  isomorphism of domains (`Iso.markingIso_mk`, `Iso.mfderiv_markingIso_mk`), which on a cylinder
+  are the translation and its derivative
+  (`PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp`,
+  `PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp`).
 * `Floer.ThickenedTrajectory.Iso.mfderiv_markCorrection_of_mem_range`: when the `k`-th extra mark
   of `x` lies on a cylinder, the real derivative of `Iso.markingIso e α` at the mark sends the
   correction `x.markCorrection α k d` to `y.markCorrection α k d`. By the items on cylinders, the
@@ -243,18 +245,12 @@ theorem markingIso_mk_cylinderExp (e : x.Iso y) (α : A)
       ⟨(e.markingIso α).toIso.vertexEquiv v,
         ((Complex.cylinderExp (r.1 + e.val.hom.cylinderShift i, (r.2 : AddCircle (1 : ℝ))) : ℂ) :
           OnePoint ℂ)⟩ := by
-  -- the components of the two segments are typed as subtypes of the components of the domains
-  have hx (w : OnePoint ℂ) : x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ⟨v, w⟩ = ⟨v.val, w⟩ := TrajectoryDomain.segmentIncl_mk _ v w
-  have hy (w : OnePoint ℂ) : y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
-      ⟨(e.markingIso α).toIso.vertexEquiv v, w⟩ =
-        ⟨(PreTrajectory.Iso.domainIso e.val.hom).toIso.vertexEquiv v.val, w⟩ := by
-    rw [toIso_markingIso, ← TrajectoryDomain.coe_vertexEquiv_segmentIso_apply]
-    exact TrajectoryDomain.segmentIncl_mk _ _ w
-  refine y.domain.injective_segmentIncl (y.start_lt_stop α) ?_
-  rw [segmentIncl_markingIso_apply, hx, hy, hv, ← AuxiliaryIso.coe_toIso,
-    ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-    PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp]
+  obtain ⟨w, hw⟩ := v
+  obtain rfl : w = _ := hv
+  refine (e.markingIso_mk α ⟨_, hw⟩ _).trans (Sigma.ext (Subtype.ext ?_) (heq_of_eq ?_))
+  · rw [toIso_markingIso]
+    exact (TrajectoryDomain.coe_vertexEquiv_segmentIso_apply _ _ _ _ _ _).symm
+  · exact PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp e.val.hom i r
 
 /-- **The derivative of the restriction of an isomorphism along the cylinder coordinates.** If the
 point `z` of the segment of `α` lies on the cylinder `i` of `x`, at the position
@@ -268,36 +264,11 @@ theorem mfderiv_markingIso_cylinderExpDeriv (e : x.Iso y) (α : A)
     (u : ℝ × ℝ) :
     mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.markingIso α) z (OnePoint.cylinderExpDeriv r u) =
       OnePoint.cylinderExpDeriv (r.1 + e.val.hom.cylinderShift i, r.2) u := by
-  obtain ⟨v, w⟩ := z
+  obtain ⟨⟨v, hv⟩, w⟩ := z
   obtain rfl : w = _ := hr
-  set δ : ℝ × ℝ := (e.val.hom.cylinderShift i, 0)
-  have hrδ (p : ℝ × ℝ) : p + δ = (p.1 + e.val.hom.cylinderShift i, p.2) :=
-    Prod.ext rfl (add_zero p.2)
-  -- the cylinder coordinates, read on a component of a segment
-  have hg {V : Type} (v' : V) (p : ℝ × ℝ) :
-      HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) (fun p : ℝ × ℝ ↦ (⟨v',
-        ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
-          Σ _ : V, OnePoint ℂ)) p (OnePoint.cylinderExpDeriv p) :=
-    (hasMFDerivAt_sigmaMk (M := fun _ : V ↦ OnePoint ℂ) v' _).comp p
-      (OnePoint.hasMFDerivAt_coe_cylinderExp_mk p)
-  have hE := ((e.markingIso α).toIso.mdifferentiableAt_real
-    ⟨v, ((Complex.cylinderExp (r.1, (r.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩).hasMFDerivAt
-  rw [AuxiliaryIso.coe_toIso] at hE
-  have h1 := hE.comp r (hg v r)
-  -- `Iso.markingIso e α`, read in the cylinder coordinates, is the translation by `δ`
-  have hfun : (e.markingIso α ∘ fun p : ℝ × ℝ ↦ (⟨v,
-      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
-        Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)) =
-      fun p ↦ ⟨(e.markingIso α).toIso.vertexEquiv v,
-        ((Complex.cylinderExp ((p + δ).1, ((p + δ).2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)⟩ := by
-    funext p
-    rw [Function.comp_apply, e.markingIso_mk_cylinderExp α v hz p, hrδ]
-  rw [hfun] at h1
-  have h := h1.mfderiv.symm.trans ((TauCeti.mfderiv_comp_add_right _ r δ).trans
-    (hg ((e.markingIso α).toIso.vertexEquiv v) (r + δ)).mfderiv)
-  rw [← hrδ]
-  exact (ContinuousLinearMap.comp_apply _ _ _).symm.trans (DFunLike.congr_fun h u)
+  obtain rfl : v = _ := hz
+  rw [mfderiv_markingIso_mk]
+  exact PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp e.val.hom i r u
 
 /-! #### The correction of a mark on a cylinder -/
 

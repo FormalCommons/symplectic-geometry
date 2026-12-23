@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 
 /-!
 # The frozen perturbation terms under an isomorphism of thickened trajectories
@@ -27,10 +26,6 @@ vectors `x.e α` and `y.e α` agree (`ThickenedTrajectory.e_eq_of_hom`).
   `Iso.markingIso f α` followed by `y.φ α` is `x.φ α` followed by an `eqToHom` between the fibres,
   which `CurveChart.pullback_comp_eqToHom` drops, and `CurveChart.pullback_trans_apply` splits off
   the differential.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.Iso.mfderiv_markingIso_mk`: on a component `v`
-  of the segment, the differential of the restriction of `f` is that of
-  `ε.toIso.componentDiffeomorph v`, by `TauCeti.NodalGluing.Iso.realMFDeriv_mk` and
-  `SymplecticGeometry.Floer.ThickenedTrajectory.Iso.markingIso_mk`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.spherePerturbation_comp_puncturedHomeomorph`: the
   term of `x` on a sphere `v` at `z` is the term of `y` on the sphere `ε.toIso.vertexEquiv v` at
   `ε.toIso.componentDiffeomorph v z`, composed with the real differential of
@@ -87,25 +82,6 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {x y : ThickenedTrajectory σ p q h 𝔰 A}
 
 namespace Iso
-
-/-- **The differential of the restriction to a segment on a component** at the point `z` of a
-component `v` of the segment of `x` is the real differential at `z` of the restriction
-`componentDiffeomorph v` of the isomorphism of domains of `e` to that component. -/
-theorem mfderiv_markingIso_mk (e : x.Iso y) (α : A)
-    (v : x.domain.segmentSet (x.start α) (x.stop α)) (z : OnePoint ℂ) :
-    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.markingIso α) ⟨v, z⟩ =
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
-        ((PreTrajectory.Iso.domainIso e.val.hom).toIso.componentDiffeomorph v.val) z := by
-  -- The restriction of `e.markingIso α` to the component `v` is that of the isomorphism of
-  -- domains, by `Iso.markingIso_mk`.
-  have hc : ⇑((e.markingIso α).toIso.componentDiffeomorph v) =
-      (PreTrajectory.Iso.domainIso e.val.hom).toIso.componentDiffeomorph v.val :=
-    funext fun z' ↦ eq_of_heq (Sigma.mk.inj_iff.1
-      (((e.markingIso α).toIso.mk_componentDiffeomorph_apply v z').trans
-        (e.markingIso_mk α v z'))).2
-  rw [← AuxiliaryIso.coe_toIso, ← NodalGluing.Iso.realMFDeriv_def]
-  refine (NodalGluing.Iso.realMFDeriv_mk (e.markingIso α).toIso v z).trans ?_
-  rw [hc]
 
 /-- **The pullback along `x.φ α` through an isomorphism**: for an isomorphism `e : x ⟶ y` of
 thickened trajectories, a relative form `η` of the chart of `α`, a map `w` on the normalization of

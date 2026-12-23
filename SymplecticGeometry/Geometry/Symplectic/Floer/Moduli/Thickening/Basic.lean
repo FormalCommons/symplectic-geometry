@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Str
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Transverse
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.Endomorphism
 import SymplecticGeometry.CategoryTheory.InducedCategory
@@ -73,7 +74,10 @@ vanish off the segment of `α`.
   gives the restriction of the isomorphism of domains
   (`Floer.ThickenedTrajectory.Iso.toIso_reindex_inl_markedSegmentIso`). On a component of the
   segment it acts as the isomorphism of domains (`Floer.ThickenedTrajectory.Iso.markingIso_mk`),
-  which carries the segment of `α` to the segment of `α`
+  and its real differential there is that of the isomorphism of domains
+  (`Floer.ThickenedTrajectory.Iso.mfderiv_markingIso_mk`, by
+  `TauCeti.NodalGluing.Iso.realMFDeriv_mk`); the isomorphism of domains carries the segment of
+  `α` to the segment of `α`
   (`Floer.ThickenedTrajectory.Iso.vertexEquiv_mem_segmentSet_iff`).
 * `Floer.ThickenedTrajectory.Iso.sigma_mk_b_trans_φ` and `Floer.ThickenedTrajectory.Iso.b_eq`: an
   isomorphism keeps `b α` and `φ α`, which it therefore does not record.
@@ -772,6 +776,25 @@ theorem markingIso_mk (e : x.Iso y) (α : A) (v : x.domain.segmentSet (x.start �
     rw [segmentIncl_markingIso_apply, TrajectoryDomain.segmentIncl_mk,
       TrajectoryDomain.segmentIncl_mk, ← AuxiliaryIso.coe_toIso,
       ← NodalGluing.Iso.mk_componentDiffeomorph_apply]
+
+/-- **The differential of the restriction to a segment on a component** at the point `z` of a
+component `v` of the segment of `x` is the real differential at `z` of the restriction
+`componentDiffeomorph v` of the isomorphism of domains of `e` to that component. -/
+theorem mfderiv_markingIso_mk (e : x.Iso y) (α : A)
+    (v : x.domain.segmentSet (x.start α) (x.stop α)) (z : OnePoint ℂ) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.markingIso α) ⟨v, z⟩ =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+        ((PreTrajectory.Iso.domainIso e.val.hom).toIso.componentDiffeomorph v.val) z := by
+  -- The restriction of `e.markingIso α` to the component `v` is that of the isomorphism of
+  -- domains, by `Iso.markingIso_mk`.
+  have hc : ⇑((e.markingIso α).toIso.componentDiffeomorph v) =
+      (PreTrajectory.Iso.domainIso e.val.hom).toIso.componentDiffeomorph v.val :=
+    funext fun z' ↦ eq_of_heq (Sigma.mk.inj_iff.1
+      (((e.markingIso α).toIso.mk_componentDiffeomorph_apply v z').trans
+        (e.markingIso_mk α v z'))).2
+  rw [← AuxiliaryIso.coe_toIso, ← NodalGluing.Iso.realMFDeriv_def]
+  refine (NodalGluing.Iso.realMFDeriv_mk (e.markingIso α).toIso v z).trans ?_
+  rw [hc]
 
 variable (x) in
 /-- The restriction of the identity to the segment of a datum is the identity. -/
