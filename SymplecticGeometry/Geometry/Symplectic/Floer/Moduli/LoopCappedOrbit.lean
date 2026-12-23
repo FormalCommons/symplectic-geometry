@@ -417,10 +417,10 @@ def changeReference (δ : CylinderClass (R'.point c) (R.point c)) :
   invFun q := ⟨q.fst, δ.symm.trans q.snd⟩
   left_inv := fun ⟨x, β⟩ ↦ by
     dsimp only
-    rw [← CylinderClass.trans_assoc, CylinderClass.symm_trans, CylinderClass.refl_trans]
+    rw [CylinderClass.symm_trans_trans]
   right_inv := fun ⟨x, β⟩ ↦ by
     dsimp only
-    rw [← CylinderClass.trans_assoc, CylinderClass.trans_symm, CylinderClass.refl_trans]
+    rw [CylinderClass.trans_symm_trans]
 
 /-- The change of reference loops keeps the solution `x` and sends the capping `β` to
 `δ.trans β`. -/
@@ -450,8 +450,8 @@ theorem changeReference_apply (δ : CylinderClass (R'.point c) (R.point c))
 theorem changeReference_symm (δ : CylinderClass (R'.point c) (R.point c)) :
     (changeReference δ).symm = (changeReference δ.symm : LoopCappedOrbit R' H c ≃ _) := by
   ext1 ⟨x, β⟩
-  rw [Equiv.symm_apply_eq, changeReference_mk, changeReference_mk, ← CylinderClass.trans_assoc,
-    CylinderClass.trans_symm, CylinderClass.refl_trans]
+  rw [Equiv.symm_apply_eq, changeReference_mk, changeReference_mk,
+    CylinderClass.trans_symm_trans]
 
 /-- Changing the reference loops from `R` to `R'` along `δ` and then from `R'` to `R''` along `δ'`
 is the change from `R` to `R''` along `δ'.trans δ`. -/
@@ -529,10 +529,9 @@ theorem toDiscCappedOrbit_injective :
   simp only [coe_toDiscCappedOrbit_fst] at h₁
   obtain rfl : x = y := Subtype.ext h₁
   obtain ⟨-, h₂⟩ := Sigma.mk.inj_iff.1 h
-  have h₃ := congrArg (CylinderClass.ofEq (R.point_eq_const hc).symm).symm.trans
-    (DiscClass.ofCylinderClass_injective (eq_of_heq h₂))
-  rw [← CylinderClass.trans_assoc, ← CylinderClass.trans_assoc, CylinderClass.symm_trans,
-    CylinderClass.refl_trans, CylinderClass.refl_trans] at h₃
+  have h₃ := DiscClass.ofCylinderClass_injective (eq_of_heq h₂)
+  rw [← CylinderClass.transLeft_apply, ← CylinderClass.transLeft_apply,
+    Equiv.apply_eq_iff_eq] at h₃
   exact LoopCappedOrbit.ext rfl (heq_of_eq h₃)
 
 /-- **The comparison with the disc-capped orbits is equivariant along `h ↦ -h`**: a torus class
@@ -573,9 +572,9 @@ theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
       (nullhomotopic_periodicSolutionLoop x))).symm
   obtain ⟨β, hβ⟩ :=
     (DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace (m := R.point c 0)).2 q
-  refine ⟨⟨⟨_, hx⟩, (CylinderClass.ofEq (R.point_eq_const hc).symm).symm.trans β⟩, ?_⟩
-  rw [toDiscCappedOrbit_mk, ← CylinderClass.trans_assoc, CylinderClass.trans_symm,
-    CylinderClass.refl_trans, hβ]
+  obtain ⟨β, rfl⟩ := (CylinderClass.ofEq (R.point_eq_const hc).symm).transLeft.surjective β
+  refine ⟨⟨⟨_, hx⟩, β⟩, ?_⟩
+  rw [toDiscCappedOrbit_mk, ← CylinderClass.transLeft_apply, hβ]
 
 end toDiscCappedOrbit
 
