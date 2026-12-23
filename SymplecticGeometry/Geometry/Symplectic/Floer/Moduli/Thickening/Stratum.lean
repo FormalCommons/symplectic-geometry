@@ -126,13 +126,15 @@ theorem sigmaSolution_mk (v : Fin (n + 1)) (c : DiscCappedOrbit ω (σ.vertexH v
 
 namespace PreTrajectory
 
-variable (x : PreTrajectory σ p.solution q.solution β)
-
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 /-- The loop at the puncture `j` of a pre-trajectory, read on the unit interval, is the loop
 `orbitLoop` of the orbit of every capped orbit `c` whose solution, with its vertex, is the orbit
 `x.orbit j` there. -/
-theorem toLoop_loop_eq_orbitLoop {j : Fin (x.domain.length + 2)}
+theorem toLoop_loop_eq_orbitLoop
+    {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+    {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β' : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+    (x : PreTrajectory σ γx γy β') {j : Fin (x.domain.length + 2)}
     {c : Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)} (hc : sigmaSolution σ c = x.orbit j)
     (t : unitInterval) : (x.loop j).toLoop t = orbitLoop c.2.1 t := by
   obtain ⟨v, c⟩ := c
@@ -140,6 +142,8 @@ theorem toLoop_loop_eq_orbitLoop {j : Fin (x.domain.length + 2)}
     Subtype.ext (DiscCappedOrbit.coe_solution c)
   rw [loop_def, ← hc, sigmaSolution_mk, hsol]
   exact toLoop_periodicSolutionLoop_apply_eq_orbitLoop c.1 t
+
+variable (x : PreTrajectory σ p.solution q.solution β)
 
 /-- **A capping of a pre-trajectory by disc classes**, for a pre-trajectory `x` of type
 `(σ, p.solution, q.solution, β)`: capped orbits `orbit j` at its punctures, each with the vertex

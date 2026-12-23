@@ -34,7 +34,6 @@ of cylinders of its cylinders (`SymplecticGeometry.CylinderClass.ofAsymptotic`),
 along the chain (`SymplecticGeometry.CylinderClass.chain`), with the classes of the spheres with
 their complex orientation added, give `β`: these are minus their spherical classes
 `SymplecticGeometry.sphericalClass`. A Floer trajectory
-
 is a pre-trajectory that solves the Floer equation on its cylinders and whose spheres are
 pseudoholomorphic; thickened trajectories solve a perturbed equation instead. Everything here
 that does not use the equations serves both.
