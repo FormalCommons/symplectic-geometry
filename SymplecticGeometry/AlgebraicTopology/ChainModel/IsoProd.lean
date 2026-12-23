@@ -91,7 +91,9 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
 -- facing `Prod.map f g p`, so `Iso.inv_apply_apply` no longer applies. The `@[simp]` lemmas below
 -- give the coordinates of the images instead, and `inv_prod`, `prod_comp` and `prod_id` bring
 -- inverses, composites and identities of products to products of inverses, of composites and of
--- identities.
+-- identities. Since `inv_prod` fires before `Iso.inv_apply_apply` can, the round trips through a
+-- product and its inverse close by `prod_inv_apply_prod_apply`, `prod_apply_prod_inv_apply` and
+-- their `∘` forms, stated with the product of the inverses.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
@@ -146,6 +148,40 @@ theorem inv_prod (f : X ⟶ X') (g : Y ⟶ Y') :
   apply toPLHomeomorph_injective
   rw [inv_toPLHomeomorph, prod_toPLHomeomorph, prod_toPLHomeomorph,
     OrderedTriangulation.PLHomeomorph.prod_symm, inv_toPLHomeomorph, inv_toPLHomeomorph]
+
+/-- The product of the inverses `Iso.prod (inv f) (inv g)` maps the image of `p` under
+`Iso.prod f g` back to `p`. -/
+@[simp]
+theorem prod_inv_apply_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
+    Iso.prod (inv f) (inv g) (Iso.prod f g p) = p :=
+  Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply f g p)).trans <|
+    inv_apply_apply f p.1)
+    ((snd_prod_apply _ _ _).trans <| (congrArg _ (snd_prod_apply f g p)).trans <|
+      inv_apply_apply g p.2)
+
+/-- The product `Iso.prod f g` maps the image of `q` under the product of the inverses
+`Iso.prod (inv f) (inv g)` back to `q`. -/
+@[simp]
+theorem prod_apply_prod_inv_apply (f : X ⟶ X') (g : Y ⟶ Y') (q : X'.prod Y') :
+    Iso.prod f g (Iso.prod (inv f) (inv g) q) = q :=
+  Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply _ _ q)).trans <|
+    apply_inv_apply f q.1)
+    ((snd_prod_apply _ _ _).trans <| (congrArg _ (snd_prod_apply _ _ q)).trans <|
+      apply_inv_apply g q.2)
+
+/-- The product of the inverses `Iso.prod (inv f) (inv g)` after `Iso.prod f g` is the identity
+map of points. -/
+@[simp]
+theorem coe_prod_inv_comp_coe_prod (f : X ⟶ X') (g : Y ⟶ Y') :
+    ⇑(Iso.prod (inv f) (inv g)) ∘ ⇑(Iso.prod f g) = id :=
+  funext (prod_inv_apply_prod_apply f g)
+
+/-- The product `Iso.prod f g` after the product of the inverses `Iso.prod (inv f) (inv g)` is the
+identity map of points. -/
+@[simp]
+theorem coe_prod_comp_coe_prod_inv (f : X ⟶ X') (g : Y ⟶ Y') :
+    ⇑(Iso.prod f g) ∘ ⇑(Iso.prod (inv f) (inv g)) = id :=
+  funext (prod_apply_prod_inv_apply f g)
 
 /-- The product of isomorphisms of cells preserves composition in the groupoid of cells. -/
 @[simp]

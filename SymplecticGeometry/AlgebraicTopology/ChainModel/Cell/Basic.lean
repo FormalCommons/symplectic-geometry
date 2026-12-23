@@ -508,15 +508,11 @@ instance instGroupoid : Groupoid.{u} PLCell.{u} where
       stratum_apply' y := by
         rw [OrderIso.eq_symm_apply, ← f.stratum_apply']
         exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y) }
-  id_comp _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
-    PLHomeomorph.coe_refl, id_eq, Iso.coe_toPLHomeomorph]
-  comp_id _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
-    PLHomeomorph.coe_refl, id_eq, Iso.coe_toPLHomeomorph]
-  assoc _ _ _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply]
-  inv_comp _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
-    PLHomeomorph.apply_symm_apply, PLHomeomorph.coe_refl, id_eq]
-  comp_inv _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
-    PLHomeomorph.symm_apply_apply, PLHomeomorph.coe_refl, id_eq]
+  id_comp _ := Iso.toPLHomeomorph_injective (PLHomeomorph.refl_trans _)
+  comp_id _ := Iso.toPLHomeomorph_injective (PLHomeomorph.trans_refl _)
+  assoc _ _ _ := Iso.toPLHomeomorph_injective (PLHomeomorph.trans_assoc _ _ _)
+  inv_comp _ := Iso.toPLHomeomorph_injective (PLHomeomorph.symm_trans_self _)
+  comp_inv _ := Iso.toPLHomeomorph_injective (PLHomeomorph.self_trans_symm _)
 
 /-- The piecewise-linear homeomorphism of the identity of a cell is the identity. -/
 @[simp]
