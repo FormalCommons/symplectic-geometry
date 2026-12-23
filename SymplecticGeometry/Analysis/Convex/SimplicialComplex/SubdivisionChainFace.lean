@@ -136,7 +136,7 @@ theorem map_subdivisionChain_single_apply_of_not_subset {A M : SimplicialComplex
         Finsupp.single_eq_of_ne (by rintro rfl; exact hτρ hσ), zero_mul]
     · push Not at hσ
       exact subdivisionChain_apply_of_forall_not_subset hM _ _ (by rwa [hs])
-  · exact map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero hML hmono _ hτM
+  · exact map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero hML _ hτM
 
 variable (K L) in
 /-- For a `(k + 1)`-simplex `ρ` of the vertex scheme of `K`, the chain induced by `ρ` on the
@@ -349,17 +349,8 @@ theorem coe_vertexEmbedding_eq_of_map_subtype_eq_zero
     (hτρ : τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) =
       ρ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices))) (i : Fin 1) :
     (τ.vertexEmbedding i : E) = (ρ.vertexEmbedding i : E) := by
-  obtain ⟨v, hv⟩ := Finset.card_eq_one.1
-    (show (ρ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices))).card = 1 by
-      rw [Finset.card_map, ρ.property])
-  have h1 : (τ.vertexEmbedding i : E) ∈
-      ρ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) :=
-    hτρ ▸ Finset.mem_map_of_mem _ (τ.vertexEmbedding_mem i)
-  have h2 : (ρ.vertexEmbedding i : E) ∈
-      ρ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) :=
-    Finset.mem_map_of_mem _ (ρ.vertexEmbedding_mem i)
-  rw [hv, Finset.mem_singleton] at h1 h2
-  rw [h1, h2]
+  rw [τ.eq_vertex, ρ.eq_vertex] at hτρ
+  simpa [Subsingleton.elim i 0] using hτρ
 
 open TauCeti.OrderedSimplicialChain in
 /-- **The boundary of the induced chain of an edge.** Let `L` be a finite subdivision of a
