@@ -69,12 +69,12 @@ theorem carrier_realizationToAmbient (x : Realization K.vertexScheme) :
     exact (Finset.map_subset_map.2 hsub).trans
       (map_vertexSchemeFaceEquiv_symm_apply_coe ⟨_, carrier_mem_faces hp⟩).le
 
-open Classical in
 /-- **The carrier vertex map is a simplicial approximation of the identity.** Let `L` subdivide
 `K`. The carrier vertex map is a simplicial approximation of every map `φ` from the realization of
 the vertex scheme of `L` to that of `K` under which the comparison maps into the ambient space
 agree: for each point `x`, it sends the support of `x` into the support of `φ x`. -/
-theorem IsSubdivision.isSimplicialApproximation_carrierSimplicialMap (h : L.IsSubdivision K)
+theorem IsSubdivision.isSimplicialApproximation_carrierSimplicialMap [DecidableEq K.vertices]
+    (h : L.IsSubdivision K)
     {φ : Realization L.vertexScheme → Realization K.vertexScheme}
     (hφ : ∀ x, K.realizationToAmbient (φ x) = L.realizationToAmbient x) :
     h.carrierSimplicialMap.IsSimplicialApproximation φ := by
@@ -134,14 +134,13 @@ theorem IsSubdivision.realizationToAmbient_vertexSchemeRealizationHomeomorph_sym
   rw [← h.realizationToAmbient_vertexSchemeRealizationHomeomorph_apply hL hK,
     Homeomorph.apply_symm_apply]
 
-open Classical in
 /-- **The carrier vertex map approximates the identity of the polyhedron.** For a subdivision `L`
 of `K` whose closed simplices, and those of `K`, form locally finite families in the underlying
 space (for instance, finite complexes), the carrier vertex map is a simplicial approximation of
 the homeomorphism `IsSubdivision.vertexSchemeRealizationHomeomorph`, `|V(L)| ≃ |L| = |K| ≃ |V(K)|`.
 -/
 theorem IsSubdivision.isSimplicialApproximation_carrierSimplicialMap_homeomorph
-    (h : L.IsSubdivision K)
+    [DecidableEq K.vertices] (h : L.IsSubdivision K)
     (hL : LocallyFinite fun s : L.faces => ((↑) : L.space → E) ⁻¹' convexHull ℝ (s : Set E))
     (hK : LocallyFinite fun s : K.faces => ((↑) : K.space → E) ⁻¹' convexHull ℝ (s : Set E)) :
     h.carrierSimplicialMap.IsSimplicialApproximation (h.vertexSchemeRealizationHomeomorph hL hK) :=
