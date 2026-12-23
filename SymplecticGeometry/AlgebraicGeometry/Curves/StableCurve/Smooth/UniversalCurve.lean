@@ -81,10 +81,12 @@ near that point, a product of a cross ratio of the base point and one of the pre
 the four marks form two pairs of equal coordinates instead, such a cross ratio, if finite, is near
 the point a product of two cross ratios, each with three marks of distinct coordinates, through
 a mark of the triple whose coordinate differs from both
-(`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). As in `Smooth/Moduli.lean`, the
-instances on the base are scoped, and the structure on `curveSmoothLocus L` is given directly
-rather than through charts of `Moduli (Option L)`. The hypothesis `3 ≤ Fintype.card L` is a `Fact`
-instance: for two labels the smooth locus is a single point, which has no chart of this model.
+(`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). At most one label shares the coordinate
+of the new mark, so these three cases cover every finite cross ratio with the new mark. As in
+`Smooth/Moduli.lean`, the instances on the base are scoped, and the structure on
+`curveSmoothLocus L` is given directly rather than through charts of `Moduli (Option L)`. The
+hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the smooth locus is a
+single point, which has no chart of this model.
 
 The complex structure of the fibres comes last. In the product chart at a point `y` and the chart
 of `Moduli L` at `proj y`, the projection is the first projection, so its differential at `y` is
@@ -168,6 +170,8 @@ along the fibres is read off for functions built from fibre coordinates.
 * `SymplecticGeometry.StableCurve.contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs`: so
   is a finite cross ratio of four marks that form two pairs, each pair with one normalized
   coordinate at the point and the two coordinates distinct.
+* `contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem`, in the namespace
+  `SymplecticGeometry.StableCurve`: every finite cross ratio with the new mark is smooth.
 * `SymplecticGeometry.StableCurve.exists_tangentCoordChange_curveSmoothLocus_zero_prod`: the
   changes of product chart are complex linear on the vertical vectors.
 * `SymplecticGeometry.StableCurve.mem_ker_mfderiv_proj_curveSmoothLocus_iff`: the vertical tangent
@@ -1086,6 +1090,96 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
   exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_coe_eq_mul h₁ h₂ h hq₁ hq₂
     (contMDiffAt_affineChart_apply_curveSmoothLocus ht hq₁ a₁ ha₁)
     (contMDiffAt_affineChart_apply_curveSmoothLocus ht hq₂ a₂ ha₂)
+
+/-- **A finite cross ratio with the new mark is smooth on the smooth locus.** Let `y₀` be a point
+of the smooth locus and `q` a quadruple of `Option L` that contains the new mark `none` and at
+which `y₀` is finite. Then the value at `q`, read in `ℂ`, is smooth at `y₀`.
+
+Take the normalized coordinates at `y₀` with respect to the triple `curveSmoothLocusTriple y₀`, and
+move `none` to the last place by a permutation of the Klein four-group. At most one label shares
+the coordinate of `none`. So either three marks of `q` have pairwise distinct coordinates
+(`contMDiffAt_affineChart_apply_curveSmoothLocus`), or the three labels share one coordinate
+(`contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq`), or the marks form two
+pairs of equal coordinates (`contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs`). -/
+theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem (y₀ : curveSmoothLocus L)
+    {q : Fin 4 ↪ Option L}
+    (hq : ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q ≠ OnePoint.infty)
+    (hnone : none ∈ Set.range q) :
+    ContMDiffAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun y : curveSmoothLocus L ↦
+        OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q))
+      y₀ := by
+  -- The combinatorics of four coordinates, of which the last is shared by at most one other.
+  have key (n : Fin 4 → OnePoint ℂ)
+      (hu : ∀ i j, i ≠ 3 → j ≠ 3 → i ≠ j → n i = n 3 → n j ≠ n 3) :
+      (∃ k, ∀ i j, i ≠ k → j ≠ k → i ≠ j → n i ≠ n j) ∨ (∀ i j, i ≠ 3 → j ≠ 3 → n i = n j) ∨
+        ∃ a b, a ≠ b ∧ ∀ i j, n i = n j ↔
+          (i ∈ ({a, b} : Finset (Fin 4)) ↔ j ∈ ({a, b} : Finset (Fin 4))) := by
+    by_cases h01 : n 0 = n 1 <;> by_cases h02 : n 0 = n 2 <;> by_cases h12 : n 1 = n 2
+    · exact .inr <| .inl fun i j hi hj ↦ by clear hu; fin_cases i <;> fin_cases j <;> grind
+    · exact absurd (h01.symm.trans h02) h12
+    · exact absurd (h01.trans h12) h02
+    · by_cases h23 : n 2 = n 3
+      · exact .inr <| .inr ⟨0, 1, by decide, fun i j ↦ by
+          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+      by_cases h03 : n 0 = n 3
+      · exact (hu 0 1 (by decide) (by decide) (by decide) h03 (h01 ▸ h03)).elim
+      exact .inl ⟨1, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+    · exact absurd (h02.trans h12.symm) h01
+    · by_cases h13 : n 1 = n 3
+      · exact .inr <| .inr ⟨0, 2, by decide, fun i j ↦ by
+          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+      by_cases h03 : n 0 = n 3
+      · exact (hu 0 2 (by decide) (by decide) (by decide) h03 (h02 ▸ h03)).elim
+      exact .inl ⟨2, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+    · by_cases h03 : n 0 = n 3
+      · exact .inr <| .inr ⟨1, 2, by decide, fun i j ↦ by
+          clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+      by_cases h13 : n 1 = n 3
+      · exact (hu 1 2 (by decide) (by decide) (by decide) h13 (h12 ▸ h13)).elim
+      exact .inl ⟨1, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+    · exact .inl ⟨3, fun i j hi hj hij ↦ by
+        clear hu; fin_cases i <;> fin_cases j <;> grind⟩
+  set t := curveSmoothLocusTriple y₀
+  have ht := mem_fibreCoordChart_curveSmoothLocusTriple_source y₀
+  -- A reordering `q'` of `q` with the same values that puts `none` last.
+  obtain ⟨k, hk⟩ := hnone
+  obtain ⟨σ, hσk, hσ⟩ := exists_perm_apply_three_eq_and_apply_trans_eq (L := Option L) k
+  have hq' : ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
+      (σ.toEmbedding.trans q) ≠ OnePoint.infty := by
+    rwa [hσ (y₀ : Moduli (Option L)).property]
+  set q' := σ.toEmbedding.trans q
+  have hfun : (fun y : curveSmoothLocus L ↦
+      OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q)) =
+      fun y : curveSmoothLocus L ↦ OnePoint.affineChart
+        (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q') := by
+    ext1 y
+    rw [hσ (y : Moduli (Option L)).property]
+  rw [hfun]
+  have h3 : q' 3 = none := by simp [q', hσk, hk]
+  have hne {i : Fin 4} (hi : i ≠ 3) : q' i ≠ none := h3 ▸ q'.injective.ne hi
+  set N : Option L → OnePoint ℂ := normalizedCoords
+    ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans .some)
+  -- Two distinct labels of `q'` do not both share the coordinate of `none`.
+  have huniq {i j : Fin 4} (hi : i ≠ 3) (hj : j ≠ 3) (hij : i ≠ j) (hi' : N (q' i) = N (q' 3))
+      (hj' : N (q' j) = N (q' 3)) : False := by
+    obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (hne hi)
+    obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 (hne hj)
+    rw [ha, h3] at hi'
+    rw [hb, h3] at hj'
+    have hab : a = b :=
+      ((mem_uniqueCoordLocus_iff t).1 ((mem_fibreCoordChart_source_iff hL.out t).1 ht).1) hi' hj'
+    exact hij (q'.injective (by rw [ha, hb, hab]))
+  rcases key (fun i ↦ N (q' i)) fun i j hi hj hij hi' hj' ↦ huniq hi hj hij hi' hj' with
+    ⟨k, hk⟩ | heq | ⟨a, b, hab, hN⟩
+  · exact contMDiffAt_affineChart_apply_curveSmoothLocus ht hq' k hk
+  · refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq ht hq' ⟨3, h3⟩
+      fun i j hi hj ↦ heq i j (fun e ↦ hi (e ▸ h3)) fun e ↦ hj (e ▸ h3)
+  · exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs ht hq' {a, b}
+      (Finset.card_pair hab) hN
 
 /-! ### The complex structure of the fibres -/
 
