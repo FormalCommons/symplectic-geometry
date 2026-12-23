@@ -662,6 +662,33 @@ instance isManifold_curveSmoothLocus :
   haveI := hasGroupoid_curveSmoothLocus (L := L)
   isManifold_of_hasGroupoid_contMDiffGroupoid _ ∞ (curveSmoothLocus L)
 
+/-- **Maps into the smooth locus are read in a product chart.** A map `f` into `curveSmoothLocus L`
+is `C^n` within `s` at `x` if, near `x` within `s`, it lands in the source of `fibreCoordChart`
+for the triple of `f x`, and both components of that chart along `f` are `C^n` within `s` at `x`. -/
+theorem contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart {E H N : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    [TopologicalSpace N] [ChartedSpace H N] {n : ℕ∞} {f : N → curveSmoothLocus L} {s : Set N}
+    {x : N} (hf : ∀ᶠ y in 𝓝[s] x, (f y : Moduli (Option L)) ∈
+      (fibreCoordChart hL.out (curveSmoothLocusTriple (f x))).source)
+    (hp : ContMDiffWithinAt I 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) n
+      (fun y ↦ proj hL.out (f y)) s x)
+    (hc : ContMDiffWithinAt I 𝓘(ℝ, ℂ) n
+      (fun y ↦ (fibreCoordChart hL.out (curveSmoothLocusTriple (f x)) (f y)).2) s x) :
+    ContMDiffWithinAt I (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) n
+      f s x := by
+  set e := fibreCoordChart hL.out (curveSmoothLocusTriple (f x))
+  have hx := mem_fibreCoordChart_curveSmoothLocusTriple_source (f x)
+  have he : ContinuousWithinAt (fun y ↦ e (f y)) s x := continuousWithinAt_prod_iff.2
+    ⟨by simpa [Function.comp_def, e] using hp.continuousWithinAt, hc.continuousWithinAt⟩
+  refine contMDiffWithinAt_iff_target.2 ⟨IsInducing.subtypeVal.continuousWithinAt_iff.2 <|
+    ((e.continuousAt_symm (e.map_source hx)).comp_continuousWithinAt_of_eq he rfl)
+      |>.congr_of_eventuallyEq (hf.mono fun y hy ↦ (e.left_inv hy).symm) (e.left_inv hx).symm, ?_⟩
+  have heq : extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+      (f x) ∘ f = fun y ↦ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+        (proj hL.out (f x)) (proj hL.out (f y)), (e (f y)).2) :=
+    funext fun y ↦ by simp [e]
+  exact heq ▸ (contMDiffAt_extChartAt.comp_contMDiffWithinAt x hp).prodMk_space hc
+
 /-! ### The projection and the sections on the smooth locus -/
 
 variable (L) in
