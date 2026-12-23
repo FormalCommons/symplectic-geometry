@@ -75,7 +75,7 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
   subcomplex of a stratum and its boundary subcomplex into that of the stratum, the singular class
   of the image of a relative top cycle of `K` is its affine singular class pushed forward by the
   map of pairs of polyhedra of `g`. It follows from the same statement for complexes,
-  `relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap` in the namespace
+  `relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap` in the namespace
   `PreAbstractSimplicialComplex`.
 
 ## References
@@ -281,7 +281,7 @@ theorem orientationEquivSingularHomology_ofEq_relativeTopCyclesMap
     fun _ hσ ↦ (Y.isPseudomanifold t).isPure.card_le hσ
   rw [orientationEquivSingularHomology_apply, ← LinearEquiv.ofEq_symm (orientation_def t),
     LinearEquiv.apply_symm_apply,
-    relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap le_rfl
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap le_rfl
       (Y.subcomplex_le t) hk hk' hM hB,
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]

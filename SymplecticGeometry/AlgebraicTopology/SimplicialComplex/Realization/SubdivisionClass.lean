@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Orientation
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Sperner

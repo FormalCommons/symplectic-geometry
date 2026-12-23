@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 
 /-!
 # Transport of orientation modules along isomorphisms of cells
@@ -46,7 +47,7 @@ the identifications `SymplecticGeometry.PLCell.realizationPolyhedronPairIso` of 
 closed strata with pairs of polyhedra, the map of pairs of `e` is the map of pairs of polyhedra of
 `φ`. On the singular classes of relative top cycles, the map of pairs of polyhedra of `φ` acts as
 the map of relative top cycles of `φ`
-(`relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap` in the namespace
+(`relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap` in the namespace
 `PreAbstractSimplicialComplex`). Since the dimensions of `s` and of `e.idxIso s` agree only
 propositionally, the steps that involve the orientation module of `Y` take a degree `n` and an
 equality `Y.dim t = n`, which `subst` removes.
@@ -447,7 +448,7 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap {s : X.Idx} {t : Y.Idx}
     realizationPolyhedronPairIso_hom_comp_closedStratumPairHom e hφ h ht,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
   refine congrArg (ModuleCat.Hom.hom _) ?_
-  exact (relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap
+  exact (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap
     (X.subcomplex_le s) (Y.subcomplex_le t) hk hk' _ _ _ z₀).symm
 
 /-- **Transport of orientation modules along a map of vertices increasing on each face.** Let
