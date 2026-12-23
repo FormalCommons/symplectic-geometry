@@ -22,9 +22,9 @@ restriction of `isIsomorphicSetoid C`.
 Both come with the same API, stated with the arrows `x ⟶ y` of the groupoid: the class `mk` of an
 object, the criterion `mk_eq_mk_iff` for two classes to agree, the induction principle `ind`,
 the surjectivity of `mk`, the instances saying when there are no classes or some class, and the
-functions `lift` on classes defined by functions on objects that are constant along arrows.
-For a property `P`, `liftSubtype` defines in the same way a function on a set `S` of classes,
-from a function on the objects whose class lies in `S` that may use that membership.
+functions `lift` on classes defined by functions on objects that are constant along arrows, and
+the functions `liftSubtype` that define in the same way a function on a set `S` of classes, from
+a function on the objects whose class lies in `S` that may use that membership.
 
 For a property `P`, `ObjectProperty.IsoClasses.mulAction` makes an action of a monoid `G` on the
 objects of `C` that keeps `P` into a `MulAction` on `P.IsoClasses`. The action on objects need
@@ -93,6 +93,22 @@ def lift {β : Sort w} (f : C → β) (hf : ∀ x y, (x ⟶ y) → f x = f y) : 
 @[simp]
 theorem lift_mk {β : Sort w} (f : C → β) (hf : ∀ x y, (x ⟶ y) → f x = f y) (x : C) :
     lift f hf (mk x) = f x :=
+  (rfl)
+
+/-- **Functions on a set of classes**: for a set `S` of classes, the function on `S` defined by a
+function `f x hS` on the objects whose class lies in `S`, which may depend on the proof `hS` of
+that membership and takes the same value at the source and the target of each arrow. -/
+def liftSubtype {S : Set (IsoClasses C)} {β : Sort w} (f : ∀ x, mk x ∈ S → β)
+    (hf : ∀ x y hS hS', (x ⟶ y) → f x hS = f y hS') : S → β :=
+  fun c ↦ Quotient.hrecOn (motive := fun c ↦ c ∈ S → β) c.val f
+    (fun _ _ ⟨e⟩ ↦ Function.hfunext (congrArg (· ∈ S) (mk_eq_mk_of_hom e.hom))
+      fun hS hS' _ ↦ heq_of_eq (hf _ _ hS hS' e.hom)) c.property
+
+/-- The function `liftSubtype f hf` takes the value `f x hS` at the class of `x`. -/
+@[simp]
+theorem liftSubtype_mk {S : Set (IsoClasses C)} {β : Sort w} (f : ∀ x, mk x ∈ S → β)
+    (hf : ∀ x y hS hS', (x ⟶ y) → f x hS = f y hS') (x : C) (hS : mk x ∈ S) :
+    liftSubtype f hf ⟨mk x, hS⟩ = f x hS :=
   (rfl)
 
 end IsoClasses
