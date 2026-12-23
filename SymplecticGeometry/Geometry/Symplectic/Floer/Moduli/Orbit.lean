@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Torsor.Induced
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Const
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Symplectic.Floer.Cap.ConstantOrbit
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
