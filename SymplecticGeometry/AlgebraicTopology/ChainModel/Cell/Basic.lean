@@ -530,41 +530,13 @@ theorem inv_toPLHomeomorph (f : X ⟶ Y) : Iso.toPLHomeomorph (inv f) = f.toPLHo
   rw [← Groupoid.inv_eq_inv]
   rfl
 
-/-- The identity of a cell, as an isomorphism of cells, maps each point to itself. -/
-@[simp]
-theorem Iso.coe_id (X : PLCell.{u}) : DFunLike.coe (F := Iso X X) (𝟙 X) = id :=
-  PLHomeomorph.coe_refl _
-
-/-- A composite `f ≫ g` of isomorphisms of cells, as an isomorphism of cells, maps a point to
-its image under `f` and then `g`. -/
-@[simp]
-theorem Iso.coe_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
-    DFunLike.coe (F := Iso X Z) (f ≫ g) =
-      DFunLike.coe (F := Iso Y Z) g ∘ DFunLike.coe (F := Iso X Y) f :=
-  PLHomeomorph.coe_trans f.toPLHomeomorph g.toPLHomeomorph
-
-/-- The inverse of an isomorphism of cells `f`, as an isomorphism of cells, maps `f x` to `x`. -/
-@[simp]
-theorem Iso.inv_apply_apply (f : X ⟶ Y) (x : X) :
-    DFunLike.coe (F := Iso Y X) (inv f) (DFunLike.coe (F := Iso X Y) f x) = x := by
-  rw [← coe_toPLHomeomorph f, ← coe_toPLHomeomorph (inv f), inv_toPLHomeomorph,
-    PLHomeomorph.symm_apply_apply]
-
-/-- An isomorphism of cells `f` maps the image of `y` under the isomorphism of cells `inv f`
-to `y`. -/
-@[simp]
-theorem Iso.apply_inv_apply (f : X ⟶ Y) (y : Y) :
-    DFunLike.coe (F := Iso X Y) f (DFunLike.coe (F := Iso Y X) (inv f) y) = y := by
-  rw [← coe_toPLHomeomorph f, ← coe_toPLHomeomorph (inv f), inv_toPLHomeomorph,
-    PLHomeomorph.apply_symm_apply]
-
 /-- The groupoid of cells is a concrete category: a morphism `f : X ⟶ Y` is the isomorphism of
 cells `f`, so it maps a point `x` of `X` to the point `f x` of `Y`. -/
 instance instConcreteCategory : ConcreteCategory.{u} PLCell.{u} Iso where
   hom f := f
   ofHom f := f
-  id_apply x := congrFun (Iso.coe_id _) x
-  comp_apply f g x := congrFun (Iso.coe_comp f g) x
+  id_apply x := congrFun (PLHomeomorph.coe_refl _) x
+  comp_apply f g x := congrFun (PLHomeomorph.coe_trans f.toPLHomeomorph g.toPLHomeomorph) x
 
 /-- A morphism of the groupoid of cells, as a bundled map, is the isomorphism of cells itself. -/
 theorem hom_def (f : X ⟶ Y) : ConcreteCategory.hom f = f :=
@@ -578,6 +550,13 @@ theorem ofHom_def (f : Iso X Y) : (ConcreteCategory.ofHom f : X ⟶ Y) = f :=
 of `f`. -/
 @[simp]
 theorem idxIso_hom (f : X ⟶ Y) : Iso.idxIso (ConcreteCategory.hom f) = Iso.idxIso f :=
+  (rfl)
+
+/-- The piecewise-linear homeomorphism of a morphism `f` of the groupoid of cells, read as a
+bundled map, is that of `f`. -/
+@[simp]
+theorem toPLHomeomorph_hom (f : X ⟶ Y) :
+    Iso.toPLHomeomorph (ConcreteCategory.hom f) = Iso.toPLHomeomorph f :=
   (rfl)
 
 /-- The map of indices of the identity of a cell is the identity. -/

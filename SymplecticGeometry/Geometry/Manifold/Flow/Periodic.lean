@@ -10,6 +10,8 @@ public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Path
 public import TauCeti.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
+import TauCeti.Topology.Homotopy.Homotopic.With
+import TauCeti.Topology.PathComponent
 
 /-!
 # Periodic solutions are fixed by the flow over one period
@@ -35,7 +37,10 @@ loop read back on the unit interval by Tau Ceti's `ContinuousMap.toLoop` is Tau 
 `TauCeti.orbitLoop` (`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
 `Function.Periodic.toLoop_toAddCircle_apply`, and `TauCeti.orbitLoop` read on the circle is that
 loop (`TauCeti.toAddCircle_orbitLoop`). The loop of a contractible periodic solution is
-null-homotopic (`TauCeti.nullhomotopic_periodicSolutionLoop`).
+null-homotopic (`TauCeti.nullhomotopic_periodicSolutionLoop`), and a periodic solution whose loop
+is null-homotopic is contractible (`TauCeti.mem_contractiblePeriodicSolutions_iff_nullhomotopic`),
+such as one whose loop lies in a class that contains a constant loop
+(`TauCeti.mem_contractiblePeriodicSolutions_of_mk_eq`).
 
 For a complete field, moving the constant path at `γ r` by the flow from time `r` gives the loop
 of a `1`-periodic solution `γ` of any class on the unit interval
@@ -161,6 +166,29 @@ theorem nullhomotopic_periodicSolutionLoop (γ : contractiblePeriodicSolutions X
     obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
     rw [hgγ, periodicSolutionLoop_coe]
   exact hg' ▸ hg
+
+omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
+/-- **A periodic solution is contractible exactly when its loop is null-homotopic**: a
+`T`-periodic solution `γ` lies in `TauCeti.contractiblePeriodicSolutions X T` exactly when its
+loop `TauCeti.periodicSolutionLoop γ` on `AddCircle T` is homotopic to a constant loop. -/
+theorem mem_contractiblePeriodicSolutions_iff_nullhomotopic (γ : periodicSolutions X T) :
+    γ.val ∈ contractiblePeriodicSolutions X T ↔ (periodicSolutionLoop γ).Nullhomotopic :=
+  ⟨fun h ↦ nullhomotopic_periodicSolutionLoop ⟨γ.val, h⟩,
+    fun h ↦ mem_contractiblePeriodicSolutions.2
+      ⟨γ.property, periodicSolutionLoop γ, h, periodicSolutionLoop_coe γ⟩⟩
+
+omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
+/-- **A periodic solution in a class of constant loops is contractible**: if the loop
+`TauCeti.periodicSolutionLoop γ` of a `T`-periodic solution `γ` lies in a path component `c` of
+the free loop space that contains a constant loop, then `γ` is contractible. -/
+theorem mem_contractiblePeriodicSolutions_of_mk_eq {γ : periodicSolutions X T}
+    {c : ZerothHomotopy C(AddCircle T, M)}
+    (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle T) m) = c)
+    (h : ZerothHomotopy.mk (periodicSolutionLoop γ) = c) :
+    γ.val ∈ contractiblePeriodicSolutions X T :=
+  let ⟨m, hm⟩ := hc
+  (mem_contractiblePeriodicSolutions_iff_nullhomotopic γ).2
+    ⟨m, ContinuousMap.homotopic_iff_joined.2 (ZerothHomotopy.mk_eq_mk_iff.1 (h.trans hm.symm))⟩
 
 section Path
 

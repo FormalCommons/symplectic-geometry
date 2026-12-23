@@ -104,7 +104,7 @@ private theorem stratumOrientationMap_default_eq
       (map_stratumVertexMap_vertexScheme default s).le
       (map_stratumVertexMap_pseudomanifoldBoundary default s _).le c).trans ?_)
   rw [Iso.toFinsetFinsupp_orientationEquiv_apply _ (fun x ↦ by
-      rw [← hom_def (isCompatible_default (X := X)).isoToPLCell, IsCompatible.isoToPLCell_apply]
+      rw [IsCompatible.isoToPLCell_apply]
       exact coe_default_e_symm_apply x)
       (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z]
   -- Compare both sides after reading the vertices as points of the coordinate space.

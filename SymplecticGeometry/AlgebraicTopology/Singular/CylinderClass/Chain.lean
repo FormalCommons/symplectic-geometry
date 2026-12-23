@@ -20,7 +20,8 @@ trajectory is the concatenation of the classes of its levels.
 ## Main definitions
 
 * `SymplecticGeometry.CylinderClass.cast`: a class from `x` to `y` read as a class from `x'` to
-  `y'`, for `x = x'` and `y = y'`.
+  `y'`, for `x = x'` and `y = y'`; it is concatenation with the classes `CylinderClass.ofEq` of
+  the constant cylinders (`cast_eq_trans_ofEq`).
 * `SymplecticGeometry.CylinderClass.chain`: the concatenation `c 0 + ⋯ + c (k - 1)` of the classes
   along a chain of `k + 1` loops, with `chain_zero` for a chain of one loop and `chain_succ` for
   the concatenation with one more class at the end.
@@ -49,6 +50,13 @@ theorem cast_rfl (c : CylinderClass x y) : c.cast rfl rfl = c :=
 theorem cast_cast (hx : x = x') (hy : y = y') (hx' : x' = x'') (hy' : y' = y'')
     (c : CylinderClass x y) : (c.cast hx hy).cast hx' hy' = c.cast (hx.trans hx') (hy.trans hy') :=
   by subst hx hy hx' hy'; rfl
+
+/-- Transport along `x = x'` and `y = y'` is concatenation with the classes `CylinderClass.ofEq`
+of the constant cylinders: from `x'` back to `x` before `c`, and from `y` to `y'` after it. -/
+theorem cast_eq_trans_ofEq (hx : x = x') (hy : y = y') (c : CylinderClass x y) :
+    c.cast hx hy = (ofEq hx).symm.trans (c.trans (ofEq hy)) := by
+  subst hx hy
+  rw [cast_rfl, ofEq_rfl, symm_refl, refl_trans, ofEq_rfl, trans_refl]
 
 /-! ### Concatenation along a chain of loops -/
 

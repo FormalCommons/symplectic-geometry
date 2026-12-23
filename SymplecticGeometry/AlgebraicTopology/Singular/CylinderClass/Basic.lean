@@ -81,7 +81,9 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `CylinderClass.symm`, induced by `ContinuousMap.Homotopy.symm`, is an inverse for
   concatenation (`CylinderClass.trans_symm`, `CylinderClass.symm_trans`). These four laws are
   Tau Ceti's `Homotopic.trans_assoc`, `Homotopic.refl_trans`, `Homotopic.trans_refl` and
-  `Homotopic.trans_symm`, passed to classes by `CylinderClass.mk_eq_mk_of_homotopic`.
+  `Homotopic.trans_symm`, passed to classes by `CylinderClass.mk_eq_mk_of_homotopic`. An
+  equality `x = y` of loops gives the class `CylinderClass.ofEq` of the constant cylinder from
+  `x` to `y`.
 * Push-forward and the glued torus: classes of cylinders are natural under continuous maps
   (`ContinuousMap.Homotopy.singularHomologyMap_cylinderHomologyClass`), and the class of two
   cylinders `w w'` from `x` to `y` is the push-forward of Tau Ceti's class
@@ -1167,6 +1169,34 @@ end. -/
 @[simp]
 theorem symm_trans (c : CylinderClass x y) : c.symm.trans c = refl y := by
   simpa using trans_symm c.symm
+
+/-! ### Classes along equalities of loops -/
+
+/-- The class of the constant cylinder at `x`, read as a class of cylinders from `x` to `y` along
+an equality `x = y`. -/
+def ofEq (h : x = y) : CylinderClass x y :=
+  mk ((ContinuousMap.Homotopy.refl x).cast rfl h)
+
+theorem ofEq_def (h : x = y) : ofEq h = mk ((ContinuousMap.Homotopy.refl x).cast rfl h) :=
+  (rfl)
+
+/-- Along `rfl`, `ofEq` is the class of the constant cylinder. -/
+@[simp]
+theorem ofEq_rfl : ofEq (rfl : x = x) = refl x :=
+  (rfl)
+
+/-- The reverse of the class along `x = y` is the class along `y = x`. -/
+@[simp]
+theorem symm_ofEq (h : x = y) : (ofEq h).symm = ofEq h.symm := by
+  subst h
+  rw [ofEq_rfl, symm_refl]
+
+/-- The class along `x = y` followed by the class along `y = z` is the class along `x = z`. -/
+@[simp]
+theorem ofEq_trans_ofEq (h : x = y) (h' : y = z) :
+    (ofEq h).trans (ofEq h') = ofEq (h.trans h') := by
+  subst h h'
+  rw [ofEq_rfl, refl_trans]
 
 end CylinderClass
 
