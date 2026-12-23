@@ -71,6 +71,10 @@ isomorphisms of nodal curves to a set of components
   cylinder `i - a` is the cylinder `i` of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_mem_punctured`: the map of
   normalizations sends the punctured domain of the segment into that of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff`: two points
+  of the normalization of the segment are glued in `D` exactly when they are glued in the
+  segment; `SymplecticGeometry.Floer.TrajectoryDomain.isOpen_setOf_mk_segmentIncl_mem_punctured`:
+  the points over the punctured domain of `D` form an open set.
 * `SymplecticGeometry.Floer.TrajectoryDomain.injective_segmentIncl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_segmentIncl_iff`: the map of
   normalizations is injective, with image the points on components of the segment.
@@ -530,6 +534,32 @@ theorem mk_segmentIncl_mem_punctured (h : a < b) {z : Σ _ : (D.segment a b h).V
       | exact (hz j).1 rfl
       | exact (hz j).2 rfl
 
+
+/-- **The gluing of a segment is that of the domain.** Two points of the normalization of the
+segment between `a` and `b` have the same class in the glued curve of the domain exactly when
+they have the same class in the glued curve of the segment. -/
+theorem mk_segmentIncl_eq_mk_segmentIncl_iff (h : a < b)
+    {z z' : Σ _ : (D.segment a b h).V, OnePoint ℂ} :
+    Quotient.mk (gluedRelSetoid D.data) (D.segmentIncl a b h z) =
+        Quotient.mk _ (D.segmentIncl a b h z') ↔
+      Quotient.mk (gluedRelSetoid (D.segment a b h).data) z = Quotient.mk _ z' := by
+  rw [Quotient.eq, Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, segmentIncl_def,
+    StableCurve.TreeCurve.restrictIncl_def]
+  -- the data of the segment is the restriction of that of `D` to its components
+  -- (`TrajectoryDomain.toTreeCurve_segment`), and `segmentIncl` is the inclusion `restrictIncl`
+  exact (gluedRel_restrict_iff (d := D.data) (S := D.segmentSet a b) z z').symm
+
+/-- The map of normalizations of a segment is continuous. -/
+theorem continuous_segmentIncl (h : a < b) : Continuous (D.segmentIncl a b h) := by
+  rw [segmentIncl_def, StableCurve.TreeCurve.restrictIncl_def]
+  exact continuous_sigma_map.2 fun _ ↦ continuous_id
+
+/-- The points of the normalization of a segment whose classes lie in the punctured domain form
+an open set. -/
+theorem isOpen_setOf_mk_segmentIncl_mem_punctured (h : a < b) :
+    IsOpen {z : Σ _ : (D.segment a b h).V, OnePoint ℂ |
+      Quotient.mk (gluedRelSetoid D.data) (D.segmentIncl a b h z) ∈ D.punctured} :=
+  D.punctured.isOpen.preimage (continuous_quotient_mk'.comp (continuous_segmentIncl h))
 
 /-! ### The restriction of an isomorphism to a segment -/
 
