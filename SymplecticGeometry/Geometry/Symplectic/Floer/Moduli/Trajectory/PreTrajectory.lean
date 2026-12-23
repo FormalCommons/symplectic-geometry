@@ -39,6 +39,9 @@ that does not use the equations serves both.
   of the spheres attached to a cylinder.
 * `SymplecticGeometry.Floer.PreTrajectory.map`: the map `w = (u, t, ℓ(s))` of a pre-trajectory,
   from its punctured domain to `M × S¹ × Δⁿ`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.simplexCoord`: the simplex coordinate on the punctured
+  domain given by flow lines of the cylinders; for those of a pre-trajectory it is the third
+  component of its map `w` (`SymplecticGeometry.Floer.PreTrajectory.simplexCoord_flowLine`).
 * `SymplecticGeometry.Floer.PreTrajectory.punctureLoop`: the loop `t ↦ (γ_j(t), t, e_{v_j})` in
   `M × S¹ × Δⁿ` over the puncture `j`, from the orbit of `γ j` and the vertex of its Hamiltonian.
 * `SymplecticGeometry.Floer.PreTrajectory.Iso`: the isomorphisms of pre-trajectories,
@@ -93,6 +96,27 @@ public noncomputable section
 open CategoryTheory Set TauCeti
 
 namespace SymplecticGeometry.Floer
+
+/-! ### The simplex coordinate given by flow lines of the cylinders -/
+
+namespace TrajectoryDomain
+
+variable (D : TrajectoryDomain) {n : ℕ}
+
+/-- The simplex coordinate on the punctured domain of `D` given by flow lines `ℓ` of its
+cylinders: the curves `(ℓ i).curve` in `orderPolytope (Fin n)`, read along the cylinders
+(`TrajectoryDomain.alongCylinders`), as functions to `Fin n → ℝ`. On the cylinder `i` at the
+coordinate `s` it is `(ℓ i).curve s`. For the flow lines of a pre-trajectory it is the third
+component of its map `w` (`PreTrajectory.simplexCoord_flowLine`). -/
+def simplexCoord (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (z : D.punctured) : Fin n → ℝ :=
+  (D.alongCylinders (fun i s ↦ (ℓ i).curve s) z : orderPolytope (Fin n))
+
+theorem simplexCoord_def (ℓ : Fin (D.length + 1) → SimplexFlowLine n) :
+    D.simplexCoord ℓ = fun z : D.punctured ↦
+      ((D.alongCylinders (fun i s ↦ (ℓ i).curve s) z : orderPolytope (Fin n)) : Fin n → ℝ) :=
+  (rfl)
+
+end TrajectoryDomain
 
 /-! ### Pre-trajectories -/
 
@@ -356,6 +380,14 @@ theorem fst_snd_map (z : x.domain.punctured) :
 theorem snd_snd_map (z : x.domain.punctured) :
     (x.map z).2.2 = x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z := by
   rw [map_apply]
+
+/-- The simplex coordinate given by the flow lines of a pre-trajectory is the third component of
+its map `w`. -/
+@[simp]
+theorem simplexCoord_flowLine :
+    x.domain.simplexCoord x.flowLine = fun z ↦ ((x.map z).2.2 : Fin n → ℝ) := by
+  funext z
+  rw [TrajectoryDomain.simplexCoord_def, snd_snd_map]
 
 /-- **The map `w` on a cylinder.** At the class of a point `z ≠ 0` of the cylinder `i`, the map
 `w` is `(u, t, ℓ i s)`, with `(s, t)` the cylindrical coordinates of `z`, given by

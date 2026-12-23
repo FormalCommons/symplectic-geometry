@@ -102,27 +102,6 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 /-! ### The thickened operator with the regular terms -/
 
-/-- The simplex coordinate on the punctured domain of `x` given by flow lines `ℓ` of its
-cylinders: on the cylinder `i` at the coordinate `s`, the point `(ℓ i).curve s`, read along the
-cylinders as the map of a pre-trajectory reads its flow lines. -/
-def simplexCoordOf (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (z : x.domain.punctured) :
-    Fin n → ℝ :=
-  (x.domain.alongCylinders (fun i s ↦ (ℓ i).curve s) z : orderPolytope (Fin n))
-
-theorem simplexCoordOf_def (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) :
-    x.simplexCoordOf ℓ =
-      fun z : x.domain.punctured ↦
-        ((x.domain.alongCylinders (fun i s ↦ (ℓ i).curve s) z : orderPolytope (Fin n)) :
-          Fin n → ℝ) :=
-  (rfl)
-
-/-- For the flow lines of `x`, the simplex coordinate is that of the map of `x`. -/
-@[simp]
-theorem simplexCoordOf_flowLine :
-    x.simplexCoordOf x.flowLine = fun z ↦ ((x.map z).2.2 : Fin n → ℝ) := by
-  funext z
-  rw [simplexCoordOf_def, PreTrajectory.snd_snd_map]
-
 /-- **The thickened Floer operator on a cylinder with the regular terms**, for a map `u` on the
 punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the cylinders: at
 the point of coordinates `z` of the cylinder `i`, the Floer operator of `u` for the structure and
@@ -133,9 +112,9 @@ def cylinderOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (z : ℝ × ℝ) : TangentSpace I (u (x.domain.cylinderPoint i z)) :=
   ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (x.domain.cylinderPoint i z)) z +
-    ((∑ α : A, x.regCylinderTerm w α (e α) u (x.simplexCoordOf ℓ) i z) (1, 0) +
+    ((∑ α : A, x.regCylinderTerm w α (e α) u (x.domain.simplexCoord ℓ) i z) (1, 0) +
       (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-        ((∑ α : A, x.regCylinderTerm w α (e α) u (x.simplexCoordOf ℓ) i z) (0, 1)))
+        ((∑ α : A, x.regCylinderTerm w α (e α) u (x.domain.simplexCoord ℓ) i z) (0, 1)))
 
 theorem cylinderOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
@@ -143,9 +122,9 @@ theorem cylinderOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.
     x.cylinderOperator w u e ℓ i z =
       ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (x.domain.cylinderPoint i z)) z +
-        ((∑ α : A, x.regCylinderTerm w α (e α) u (x.simplexCoordOf ℓ) i z) (1, 0) +
+        ((∑ α : A, x.regCylinderTerm w α (e α) u (x.domain.simplexCoord ℓ) i z) (1, 0) +
           (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-            ((∑ α : A, x.regCylinderTerm w α (e α) u (x.simplexCoordOf ℓ) i z) (0, 1))) :=
+            ((∑ α : A, x.regCylinderTerm w α (e α) u (x.domain.simplexCoord ℓ) i z) (0, 1))) :=
   (rfl)
 
 /-- **At `x`, the thickened operator on a cylinder vanishes**: this is the perturbed Floer
@@ -153,7 +132,7 @@ equation of `x` with the regular terms (`floerOperator_add_regCylinderTerm`). -/
 @[simp]
 theorem cylinderOperator_self (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderOperator w x.u x.e x.flowLine i z = 0 := by
-  rw [cylinderOperator_def, simplexCoordOf_flowLine]
+  rw [cylinderOperator_def, PreTrajectory.simplexCoord_flowLine]
   exact x.floerOperator_add_regCylinderTerm w i z
 
 /-- **The thickened pseudoholomorphic operator on a sphere with the regular terms**, for a map
@@ -178,7 +157,7 @@ def sphereOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
         ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
             (u (x.domain.spherePoint ha z))).toLinearMap
-        (x.regSphereTerm w α (e α) u (x.simplexCoordOf ℓ) ha z))
+        (x.regSphereTerm w α (e α) u (x.domain.simplexCoord ℓ) ha z))
 
 theorem sphereOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
@@ -195,7 +174,7 @@ theorem sphereOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.va
           ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
             (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
               (u (x.domain.spherePoint ha z))).toLinearMap
-          (x.regSphereTerm w α (e α) u (x.simplexCoordOf ℓ) ha z)) :=
+          (x.regSphereTerm w α (e α) u (x.domain.simplexCoord ℓ) ha z)) :=
   (rfl)
 
 /-- **At `x`, the thickened operator on a sphere vanishes**: this is the perturbed
@@ -204,8 +183,8 @@ pseudoholomorphic equation of `x` with the regular terms
 @[simp]
 theorem sphereOperator_self {a : x.domain.V} (ha : a ∉ range x.domain.cylinders)
     (z : OnePoint ℂ) : x.sphereOperator w x.u x.e x.flowLine ha z = 0 := by
-  rw [sphereOperator_def, simplexCoordOf_flowLine, x.cauchyRiemannSection_add_regSphereTerm w ha z,
-    map_zero]
+  rw [sphereOperator_def, PreTrajectory.simplexCoord_flowLine,
+    x.cauchyRiemannSection_add_regSphereTerm w ha z, map_zero]
 
 /-! ### The linearizations along a variation -/
 
