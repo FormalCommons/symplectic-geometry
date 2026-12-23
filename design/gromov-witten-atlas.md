@@ -1117,7 +1117,7 @@ differentiated in the base.
    topological parameter; the theorem says nothing at the nodes, which
    transverse points avoid. Its proof runs along sequences `c k → c₀`,
    `z k → z₀`: `thickened A` is first countable
-   (`firstCountableTopology_thickened`, in `Thickening/Topology.lean`,
+   (`firstCountableTopology_thickened`, in `Thickening/Presented.lean`,
    for `A ≠ ∅`, `[FirstCountableTopology P]` and `M` pseudo-metrizable),
    since `graph` induces its topology from `P`, the compact subsets of
    `M × ∀ α : A, 𝒞 α` with the Vietoris topology, and `E_A`. A total
@@ -1444,7 +1444,11 @@ definition of the Gromov topology.
      fields. `PresentedMap.chartPoint`, `PresentedMap.chartImage` and
      `PresentedMap.graph`, to
      `P × Compacts (M × ((γ : A) → γ.val.chart.X)) × ((γ : A) → γ.val.E)`,
-     are those of `ThickenedMap`, which are then stated through them, and
+     agree with those of `ThickenedMap`, which stay separate
+     definitions (`Thickening.lean` uses them before this file), by
+     `ThickenedMap.chartPoint_toPresentedMap`,
+     `ThickenedMap.chartImage_toPresentedMap` and
+     `ThickenedMap.graph_toPresentedMap`, and
      `PresentedMap` has the topology induced by `PresentedMap.graph`. No
      quotient by isomorphisms is taken: the analysis concerns one map at
      a time, and maps with the same graph are not told apart by the
@@ -1457,7 +1461,7 @@ definition of the Gromov topology.
      which both follow.
    - `thickened.toPresented : thickened Jfam g n β A → PresentedMap Jfam β A`,
      a chosen representative followed by `toPresentedMap`, with
-     `PresentedMap.graph_toPresented` (its graph is `graph Jfam β A`)
+     `thickened.graph_toPresented` (its graph is `graph Jfam β A`)
      and, for `A ≠ ∅`, `thickened.continuous_toPresented`, as both
      topologies are induced by the same graph. A statement about every
      representative of every class in an open set of `thickened A`
@@ -2081,8 +2085,9 @@ In order; each names what it waits for.
     Waits for 8h.
 8m. `Thickening/Presented.lean`: `PresentedMap` with its graph and
     topology, `firstCountableTopology` and `thickened.toPresented`, with
-    `ThickenedMap.chartPoint`, `ThickenedMap.chartImage` and
-    `firstCountableTopology_thickened` stated through them (*Every Gromov
+    `ThickenedMap.chartPoint` and `ThickenedMap.chartImage` linked to
+    them and `firstCountableTopology_thickened` moved here and proved
+    through them (*Every Gromov
     neighbourhood contains one of Pardon's sets*, step 3). Waits for 8l.
 8n. A refactor: `Thickening/ChartRead.lean` for presented maps (step 4),
     with every use read through `thickened.toPresented`. Waits for 8m.
