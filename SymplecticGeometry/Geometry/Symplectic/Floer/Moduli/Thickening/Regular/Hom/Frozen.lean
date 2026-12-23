@@ -157,8 +157,7 @@ theorem cylinderPerturbation_comp_puncturedHomeomorph (f : x ⟶ y) (α : A) (e 
     α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α)
         (u ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) i p =
       α.val.2.cylinderPerturbation (y.start_lt_stop α) (y.marking α) e (y.φ α) u
-        (Fin.cast (congrArg (· + 1)
-          (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso f.val.hom))) i)
+        (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso f.val.hom) i)
         (p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2) := by
   set ε := PreTrajectory.Iso.domainIso f.val.hom
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)

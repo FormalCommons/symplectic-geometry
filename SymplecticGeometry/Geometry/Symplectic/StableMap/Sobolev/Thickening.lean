@@ -163,7 +163,7 @@ theorem contMDiff_splittingTerm (i : x.curve.ι)
     ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (x.curve.X i) ↦
       (⟨x.u ⟨i, v.proj⟩, x.splittingTerm w ⟨i, v.proj⟩ q v.snd⟩ : TangentBundle I M) := by
   have hu := x.contMDiff i
-  refine ((x.contMDiff_frozenPerturbation_toFun_comp w hu q.2).add_sectionAlong
+  refine ((x.contMDiff_frozenPerturbation_toFun_comp hu q.2).add_sectionAlong
     (ContMDiff.sum_sectionAlong Finset.univ _ (hu.comp (contMDiff_proj _)) fun α _ ↦
       x.contMDiff_markTermIn_comp w α hu (x.markVelocity α q.1) (x.e α))).congr fun v ↦ ?_
   rw [splittingTerm_apply]
@@ -207,7 +207,7 @@ theorem linearization_regPerturbation_eq {u : ℝ → (Σ i, x.curve.X i) → M}
       HAdd.hAdd (α := TangentSpace I (u 0 ⟨i, y⟩)) (β := TangentSpace I (u 0 ⟨i, y⟩))
         (((Jfam x.p).pullbackComplexStructure f).fiberEquiv y
           (inhomogeneousLinearizedCauchyRiemannOperator f (Jfam x.p)
-            (x.frozenInhomogeneousTerm w i x.e) ξ y v))
+            (x.frozenInhomogeneousTerm i x.e) ξ y v))
         (x.splittingTerm w ⟨i, y⟩ (fun z ↦ variation I u z, deriv e 0) v) := by
   have hc : ContinuousAt (fun t ↦ u t ⟨i, y⟩) 0 := (hu.continuous _).continuousAt
   -- The derivative of the perturbation term is that of the frozen term plus that of the mark
@@ -222,8 +222,8 @@ theorem linearization_regPerturbation_eq {u : ℝ → (Σ i, x.curve.X i) → M}
     sectionDeriv_markPerturbation_eq_sum_variation hu hu0 he.continuous.continuousAt,
     IsAddApply.add_apply,
     linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_add le_top
-      (x.frozenInhomogeneousTerm w i x.e) x.frozenPerturbation hu he
-      (fun w' ↦ he0 ▸ x.frozenPerturbation_toFun_eq_frozenInhomogeneousTerm w w' i y _) hf hξ v]
+      (x.frozenInhomogeneousTerm i x.e) x.frozenPerturbation hu he
+      (fun w' ↦ he0 ▸ x.frozenPerturbation_toFun_eq_frozenInhomogeneousTerm w' i y _) hf hξ v]
   refine (add_assoc (G := TangentSpace I (u 0 ⟨i, y⟩)) _ _ _).trans ?_
   congr 1
   rw [splittingTerm_apply]
@@ -258,19 +258,19 @@ def linearizationSplitting :
     LinearizationSplitting G x.curve.data (x.regPerturbation w) x.u x.e x.contMDiff :=
   -- On each component, the restriction of `x.u` solves the equation of the frozen term.
   have hf (i : x.curve.ι) (y : x.curve.X i) : SolvesInhomogeneousCauchyRiemannAt
-      (x.frozenInhomogeneousTerm w i x.e) (componentMap x.contMDiff i) y := by
+      (x.frozenInhomogeneousTerm i x.e) (componentMap x.contMDiff i) y := by
     rw [show ⇑(componentMap x.contMDiff i) = fun y ↦ x.u ⟨i, y⟩ from
       funext (componentMap_apply x.contMDiff i)]
-    exact x.solvesInhomogeneousCauchyRiemannAt_frozenInhomogeneousTerm w i y
+    exact x.solvesInhomogeneousCauchyRiemannAt_frozenInhomogeneousTerm i y
   { D i := inhomogeneousLinearizedCauchyRiemannOperator (componentMap x.contMDiff i) (Jfam x.p)
-      (x.frozenInhomogeneousTerm w i x.e)
+      (x.frozenInhomogeneousTerm i x.e)
     isRealCauchyRiemannOperator i :=
       isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator (G := G)
-        (f := componentMap x.contMDiff i) (J := Jfam x.p) (ν := x.frozenInhomogeneousTerm w i x.e)
+        (f := componentMap x.contMDiff i) (J := Jfam x.p) (ν := x.frozenInhomogeneousTerm i x.e)
         (hn := le_top) (hf := hf i)
     contMDiffCovariantDerivativeOn i :=
       contMDiffCovariantDerivativeOn_inhomogeneousLinearizedCauchyRiemannOperator (G := G)
-        (f := componentMap x.contMDiff i) (J := Jfam x.p) (ν := x.frozenInhomogeneousTerm w i x.e)
+        (f := componentMap x.contMDiff i) (J := Jfam x.p) (ν := x.frozenInhomogeneousTerm i x.e)
         (hf := hf i)
     point := x.extraMarks
     K i := (Jfam x.p).pullbackFormSectionₗ G (componentMap x.contMDiff i)
@@ -292,7 +292,7 @@ equation of the frozen term at `x.e`, at the restrictions of `x.u`. -/
 theorem linearizationSplitting_D (i : x.curve.ι) :
     (x.linearizationSplitting G w).D i =
       inhomogeneousLinearizedCauchyRiemannOperator (componentMap x.contMDiff i) (Jfam x.p)
-        (x.frozenInhomogeneousTerm w i x.e) :=
+        (x.frozenInhomogeneousTerm i x.e) :=
   (rfl)
 
 /-- The points of `linearizationSplitting` are the extra marks. -/

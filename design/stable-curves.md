@@ -537,10 +537,8 @@ are rational in them.
       smooth chart of the base near `b₀`.
     - *Smooth lifts.* For every `b : c.B`, `c.normalizationLift b` is
       `ContMDiffOn` off `flagPointSet (c.fibre b).data`. The fields of
-      `CurveChart` make it only differentiable there
-      (`CurveChart.normalizationLift_spec`), and the library otherwise
-      gets its smoothness only from an unfolding
-      (`CurveChart.Unfolding.contMDiffAt_normalizationLift`).
+      `CurveChart` already make it smooth there, for every chart
+      (`CurveChart.contMDiffAt_normalizationLift`).
     `CurveChart.IsGluingChart.hasUnfoldings`: a chart with remarkings and
     smooth lifts has unfoldings. A remarking at `b`, restricted to tuples
     in the fibre over `b`, is precomposed with `normalizationLift b` on

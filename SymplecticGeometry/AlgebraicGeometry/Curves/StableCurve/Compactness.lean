@@ -32,7 +32,10 @@ configurations, constrain `w` at a quadruple `q` of labels that meets the cluste
 single label in the cluster, swapping it for another label of the cluster leaves `w q` unchanged;
 the same holds for a single label of `q` outside the cluster and the labels outside it. If `q`
 has exactly two labels in the cluster, at the positions `k` and `l`, then `w q` is
-`crossRatioOfPair ℂ k l`, the value of the cross ratio at a coincidence of those two points.
+`crossRatioOfPair ℂ k l`, the value of the cross ratio at a coincidence of those two points. The
+same value comes out when the labels of `q` form two clusters, one of them at the positions `k`
+and `l`. Where that value is finite, `w q` is, through a label of `t` in neither cluster, a
+product of two values at quadruples with one coincidence each (`apply_eq_coe_mul`).
 
 The cross ratios of a clutching satisfy the same constraints (`Clutch.lean`), and this gives every
 point of `moduliSet L` as the cross ratios of a stable tree of spheres
@@ -57,6 +60,9 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_ne`,
   `SymplecticGeometry.StableCurve.apply_eq_crossRatioOfPair_of_normalizedCoords_eq`: the
   constraints on `w` at quadruples that meet a cluster.
+* `SymplecticGeometry.StableCurve.exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`,
+  `SymplecticGeometry.StableCurve.apply_eq_crossRatioOfPair_of_two_pairs`: the factors and the
+  value of `w` at a quadruple whose labels form two clusters.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_crossRatios_eq`: every point of `moduliSet L`
   is the vector of cross ratios of a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
@@ -139,6 +145,170 @@ theorem apply_eq_crossRatioOfPair_of_normalizedCoords_eq {w : (Fin 4 ↪ L) → 
   exact tendsto_nhds_unique (hpw q) (tendsto_crossRatio_crossRatioOfPair_of_tendsto hkl
     (.of_forall fun n ↦ (p n).injective.comp q.injective) (fun m ↦ hpc (q m))
     (hk.trans hl.symm) (fun m hm₁ hm₂ ↦ hk ▸ hne m hm₁ hm₂))
+
+omit [Fintype L] in
+/-- **A normalizing label away from two clusters.** Let `q` be a quadruple of labels such that
+the normalized coordinates of `q i` and `q j` agree exactly when `i` and `j` both lie in `{k, l}`
+or both lie outside it. Then the normalized coordinate of one of the normalizing labels `t m` is
+that of no label of `q`. -/
+theorem exists_normalizedCoords_ne_of_two_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ} {t : Fin 3 ↪ L}
+    {q : Fin 4 ↪ L} {k l : Fin 4}
+    (hN : ∀ i j, normalizedCoords w t (q i) = normalizedCoords w t (q j) ↔
+      (i = k ∨ i = l ↔ j = k ∨ j = l)) :
+    ∃ m : Fin 3, ∀ i, normalizedCoords w t (q i) ≠ normalizedCoords w t (t m) := by
+  obtain ⟨n, hnk, hnl⟩ : ∃ n, n ≠ k ∧ n ≠ l := by
+    have : ∀ k l : Fin 4, ∃ n, n ≠ k ∧ n ≠ l := by decide
+    exact this k l
+  -- The normalizing labels have the distinct coordinates `0`, `1`, `∞`.
+  have hinj : Injective fun m : Fin 3 ↦ normalizedCoords w t (t m) := by
+    have hv : (fun m : Fin 3 ↦ normalizedCoords w t (t m)) =
+        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] :=
+      funext (normalizedCoords_apply_self w t)
+    rw [hv]
+    exact Fin.injective_three_iff.2 (by simp)
+  obtain ⟨m, hmk, hmn⟩ := hinj.exists_apply_ne_and_ne (by decide)
+    (normalizedCoords w t (q k)) (normalizedCoords w t (q n))
+  refine ⟨m, fun i hi ↦ ?_⟩
+  by_cases h : i = k ∨ i = l
+  · exact hmk (hi.symm.trans ((hN i k).2 (iff_of_true h (.inl rfl))))
+  · exact hmn (hi.symm.trans ((hN i n).2 (iff_of_false h (by tauto))))
+
+/-- **A finite value at two clusters as a product.** Let `w ∈ moduliSet L`, and let `q` be a
+quadruple of labels such that, for positions `k ≠ l`, the normalized coordinates of `q i` and
+`q j` agree exactly when `i` and `j` both lie in `{k, l}` or both lie outside it. Suppose that
+`crossRatioOfPair ℂ k l` is finite, that is, the clusters are not at the positions `{0, 1}` and
+`{2, 3}`. Then there are a label `d` and the quadruples `q₁ = q 0, q 1, q 2, d` and
+`q₂ = q 0, d, q 2, q 3`, at both of which `w` takes the value `crossRatioOfPair ℂ k l`, and each
+with a position off which the normalized coordinates of its labels are pairwise distinct. By
+`apply_eq_coe_mul`, `w q` is then the product of the values at `q₁` and `q₂`.
+
+The label `d` is a normalizing label away from both clusters
+(`exists_normalizedCoords_ne_of_two_pairs`), and each of `q₁`, `q₂` has a single coincidence of
+coordinates, so its value is given by `apply_eq_crossRatioOfPair_of_normalizedCoords_eq`. -/
+theorem exists_apply_eq_crossRatioOfPair_factors_of_two_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t : Fin 3 ↪ L} {q : Fin 4 ↪ L} {k l : Fin 4} (hkl : k ≠ l)
+    (hN : ∀ i j, normalizedCoords w t (q i) = normalizedCoords w t (q j) ↔
+      (i = k ∨ i = l ↔ j = k ∨ j = l))
+    (hfin : crossRatioOfPair ℂ k l ≠ ∞) :
+    ∃ (d : L) (q₁ q₂ : Fin 4 ↪ L), ⇑q₁ = ![q 0, q 1, q 2, d] ∧ ⇑q₂ = ![q 0, d, q 2, q 3] ∧
+      w q₁ = crossRatioOfPair ℂ k l ∧ w q₂ = crossRatioOfPair ℂ k l ∧
+      (∃ a, ∀ i j, i ≠ a → j ≠ a → i ≠ j →
+        normalizedCoords w t (q₁ i) ≠ normalizedCoords w t (q₁ j)) ∧
+      (∃ a, ∀ i j, i ≠ a → j ≠ a → i ≠ j →
+        normalizedCoords w t (q₂ i) ≠ normalizedCoords w t (q₂ j)) := by
+  obtain ⟨m, hm⟩ := exists_normalizedCoords_ne_of_two_pairs hN
+  set N := normalizedCoords w t
+  have hd (i : Fin 4) : q i ≠ t m := fun h ↦ hm i (by rw [h])
+  have hd' (i : Fin 4) : N (t m) ≠ N (q i) := (hm i).symm
+  have hval (r : Fin 4 ↪ L) {a b : Fin 4} (hab : a ≠ b) (h : N (r a) = N (r b))
+      (hne : ∀ c, c ≠ a → c ≠ b → N (r c) ≠ N (r a)) : w r = crossRatioOfPair ℂ a b :=
+    apply_eq_crossRatioOfPair_of_normalizedCoords_eq hw hab rfl h.symm hne
+  let q₁ : Fin 4 ↪ L := ⟨![q 0, q 1, q 2, t m], by rw [Fin.injective_four_iff]; simp [hd]⟩
+  let q₂ : Fin 4 ↪ L := ⟨![q 0, t m, q 2, q 3], by
+    rw [Fin.injective_four_iff]; simp [hd, (hd _).symm]⟩
+  have h₁ : ⇑q₁ = ![q 0, q 1, q 2, t m] := Function.Embedding.coeFn_mk _ _
+  have h₂ : ⇑q₂ = ![q 0, t m, q 2, q 3] := Function.Embedding.coeFn_mk _ _
+  refine ⟨t m, q₁, q₂, h₁, h₂, ?_⟩
+  -- The clusters `{0, 3}` and `{1, 2}`: the two factors are `0`.
+  have h03 {c : OnePoint ℂ} (hc₁ : crossRatioOfPair ℂ 1 2 = c) (hc₂ : crossRatioOfPair ℂ 0 3 = c)
+      (e30 : N (q 3) = N (q 0)) (e21 : N (q 2) = N (q 1)) (n01 : N (q 0) ≠ N (q 1)) :
+      w q₁ = c ∧ w q₂ = c ∧ (∃ a, ∀ i j, i ≠ a → j ≠ a → i ≠ j → N (q₁ i) ≠ N (q₁ j)) ∧
+        (∃ a, ∀ i j, i ≠ a → j ≠ a → i ≠ j → N (q₂ i) ≠ N (q₂ j)) := by
+    refine ⟨(hval q₁ (by decide) (by simp [h₁, e21]) fun c hc1 hc2 ↦ ?_).trans hc₁,
+      (hval q₂ (by decide) (by simp [h₂, e30]) fun c hc1 hc2 ↦ ?_).trans hc₂,
+      ⟨1, fun i j hi hj hij ↦ ?_⟩, ⟨0, fun i j hi hj hij ↦ ?_⟩⟩
+    · fin_cases c <;> simp [h₁, n01, hd'] at hc1 hc2 ⊢
+    · fin_cases c <;> simp [h₂, e21, Ne.symm n01, hd'] at hc1 hc2 ⊢
+    · fin_cases i <;> fin_cases j <;> simp [h₁, e21, n01, Ne.symm n01, hm, hd'] at hi hj hij ⊢
+    · fin_cases i <;> fin_cases j <;>
+        simp [h₂, e21, e30, n01, Ne.symm n01, hm, hd'] at hi hj hij ⊢
+  -- The clusters `{0, 2}` and `{1, 3}`: the two factors are `1`.
+  have h02 {c : OnePoint ℂ} (hc : crossRatioOfPair ℂ 0 2 = c)
+      (e20 : N (q 2) = N (q 0)) (e31 : N (q 3) = N (q 1)) (n01 : N (q 0) ≠ N (q 1)) :
+      w q₁ = c ∧ w q₂ = c ∧ (∃ a, ∀ i j, i ≠ a → j ≠ a → i ≠ j → N (q₁ i) ≠ N (q₁ j)) ∧
+        (∃ a, ∀ i j, i ≠ a → j ≠ a → i ≠ j → N (q₂ i) ≠ N (q₂ j)) := by
+    refine ⟨(hval q₁ (by decide) (by simp [h₁, e20]) fun c hc1 hc2 ↦ ?_).trans hc,
+      (hval q₂ (by decide) (by simp [h₂, e20]) fun c hc1 hc2 ↦ ?_).trans hc,
+      ⟨0, fun i j hi hj hij ↦ ?_⟩, ⟨0, fun i j hi hj hij ↦ ?_⟩⟩
+    · fin_cases c <;> simp [h₁, Ne.symm n01, hd'] at hc1 hc2 ⊢
+    · fin_cases c <;> simp [h₂, e31, Ne.symm n01, hd'] at hc1 hc2 ⊢
+    · fin_cases i <;> fin_cases j <;> simp [h₁, e20, n01, Ne.symm n01, hm, hd'] at hi hj hij ⊢
+    · fin_cases i <;> fin_cases j <;>
+        simp [h₂, e20, e31, n01, Ne.symm n01, hm, hd'] at hi hj hij ⊢
+  have e (i j : Fin 4) (h : (i = k ∨ i = l ↔ j = k ∨ j = l)) : N (q i) = N (q j) :=
+    (hN i j).2 h
+  have n (i j : Fin 4) (h : ¬(i = k ∨ i = l ↔ j = k ∨ j = l)) : N (q i) ≠ N (q j) :=
+    fun h' ↦ h ((hN i j).1 h')
+  fin_cases k <;> fin_cases l
+  all_goals first
+    | exact absurd rfl hkl
+    | (simp at hfin; done)
+    | exact h03 (by simp) (by simp) (e 3 0 (by decide)) (e 2 1 (by decide)) (n 0 1 (by decide))
+    | exact h02 (by simp) (e 2 0 (by decide)) (e 3 1 (by decide)) (n 0 1 (by decide))
+
+/-- **A quadruple whose labels form two clusters.** Let `w ∈ moduliSet L`, and let `q` be a
+quadruple of labels such that, for positions `k ≠ l`, the normalized coordinates of `q i` and
+`q j` agree exactly when `i` and `j` both lie in `{k, l}` or both lie outside it. Then `w q` is
+`crossRatioOfPair ℂ k l`, which is also `crossRatioOfPair` of the two other positions. This is
+the counterpart of `apply_eq_crossRatioOfPair_of_normalizedCoords_eq` for two coincidences. When
+`crossRatioOfPair ℂ k l` is finite, `w q` is the product of two factors that both take this value
+(`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`), which is `0` or `1`. When the clusters
+are at the positions `{0, 1}` and `{2, 3}`, take a normalizing label `d` away from both: a finite
+value at `q` would make the value `∞` at `q 0, q 1, q 2, d` the product of the value at `q` and
+the value `0` at `q 0, q 3, q 2, d` (`apply_eq_coe_mul`). -/
+theorem apply_eq_crossRatioOfPair_of_two_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t : Fin 3 ↪ L} {q : Fin 4 ↪ L} {k l : Fin 4} (hkl : k ≠ l)
+    (hN : ∀ i j, normalizedCoords w t (q i) = normalizedCoords w t (q j) ↔
+      (i = k ∨ i = l ↔ j = k ∨ j = l)) :
+    w q = crossRatioOfPair ℂ k l := by
+  have h : ⇑q = ![q 0, q 1, q 2, q 3] := by
+    ext i
+    fin_cases i <;> simp
+  by_cases hfin : crossRatioOfPair ℂ k l = ∞
+  swap
+  · -- A finite value `c`, which is `0` or `1`, is the product of two factors equal to `c`.
+    obtain ⟨c, hc⟩ := ne_infty_iff_exists.1 hfin
+    obtain ⟨d, q₁, q₂, h₁, h₂, hv₁, hv₂, -, -⟩ :=
+      exists_apply_eq_crossRatioOfPair_factors_of_two_pairs hw hkl hN hfin
+    rw [apply_eq_coe_mul hw h₁ h₂ h (hv₁.trans hc.symm) (hv₂.trans hc.symm), ← hc]
+    have hc01 : c = 0 ∨ c = 1 := by
+      fin_cases k <;> fin_cases l <;> first
+        | (simp at hfin; done) | (left; simpa using hc) | (right; simpa using hc)
+    rcases hc01 with rfl | rfl <;> simp
+  -- The clusters `{0, 1}` and `{2, 3}`: the value at `q₁` is `∞`, but a finite value at `q`
+  -- would make it the product of that value and the value `0` at `q₃`.
+  obtain ⟨m, hm⟩ := exists_normalizedCoords_ne_of_two_pairs hN
+  set N := normalizedCoords w t
+  have hd (i : Fin 4) : q i ≠ t m := fun h ↦ hm i (by rw [h])
+  have hd' (i : Fin 4) : N (t m) ≠ N (q i) := (hm i).symm
+  have e (i j : Fin 4) (h : (i = k ∨ i = l ↔ j = k ∨ j = l)) : N (q i) = N (q j) :=
+    (hN i j).2 h
+  have n (i j : Fin 4) (h : ¬(i = k ∨ i = l ↔ j = k ∨ j = l)) : N (q i) ≠ N (q j) :=
+    fun h' ↦ h ((hN i j).1 h')
+  obtain ⟨e10, e32, n02⟩ : N (q 1) = N (q 0) ∧ N (q 3) = N (q 2) ∧ N (q 0) ≠ N (q 2) := by
+    fin_cases k <;> fin_cases l
+    all_goals first
+      | exact absurd rfl hkl
+      | (simp at hfin; done)
+      | exact ⟨e 1 0 (by decide), e 3 2 (by decide), n 0 2 (by decide)⟩
+  let q₁ : Fin 4 ↪ L := ⟨![q 0, q 1, q 2, t m], by rw [Fin.injective_four_iff]; simp [hd]⟩
+  let q₃ : Fin 4 ↪ L := ⟨![q 0, q 3, q 2, t m], by rw [Fin.injective_four_iff]; simp [hd]⟩
+  have h₁ : ⇑q₁ = ![q 0, q 1, q 2, t m] := Function.Embedding.coeFn_mk _ _
+  have h₃ : ⇑q₃ = ![q 0, q 3, q 2, t m] := Function.Embedding.coeFn_mk _ _
+  have hval (r : Fin 4 ↪ L) {a b : Fin 4} (hab : a ≠ b) (h : N (r a) = N (r b))
+      (hne : ∀ c, c ≠ a → c ≠ b → N (r c) ≠ N (r a)) : w r = crossRatioOfPair ℂ a b :=
+    apply_eq_crossRatioOfPair_of_normalizedCoords_eq hw hab rfl h.symm hne
+  have hv₁ : w q₁ = ∞ :=
+    (hval q₁ (by decide) (by simp [h₁, e10]) fun c hc1 hc2 ↦ by
+      fin_cases c <;> simp [h₁, Ne.symm n02, hd'] at hc1 hc2 ⊢).trans crossRatioOfPair_zero_one
+  have hv₃ : w q₃ = (0 : ℂ) :=
+    (hval q₃ (by decide) (by simp [h₃, e32]) fun c hc1 hc2 ↦ by
+      fin_cases c <;> simp [h₃, e32, n02, hd'] at hc1 hc2 ⊢).trans crossRatioOfPair_one_two
+  rw [hfin]
+  by_contra hq
+  have hmul := apply_eq_coe_mul hw h h₃ h₁ (coe_affineChart_of_ne_infty hq).symm hv₃
+  rw [hv₁] at hmul
+  exact coe_ne_infty _ hmul.symm
 
 /-! ### Every point of the space comes from a stable tree -/
 

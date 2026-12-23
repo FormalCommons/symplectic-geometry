@@ -26,10 +26,11 @@ continuation of transverse intersection points with a divisor off its essential 
 in the normalization of the segment through the inclusion of the component of the mark
 (`Floer.IsTransverseAt.exists_contMDiffAt_continuation_of_isOpenMap`), gives a smooth path `ζ`
 of points of the sphere, starting at the mark, which is locally the only point sent into the
-divisor, and which stays on the divisor to first order, as on a cylinder. That condition takes
-the form of the hypothesis of
-`Floer.ThickenedTrajectory.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker`, with the derivative
-in `τ` of the family at the mark in place of the displacement of the mark.
+divisor, and which stays on the divisor to first order: the derivative of `ζ` at `0` keeps the
+normal coordinates of the divisor (`Floer.PreservesNormalAt`) against the derivative of the family
+in `τ` at the mark. This is the hypothesis of
+`Floer.ThickenedTrajectory.eq_sphereMarkCorrection_of_preservesNormalAt`, with that derivative in
+place of the displacement of the mark.
 
 The continued mark is then the only such point in the whole neighbourhood
 `Floer.ThickenedTrajectory.markNbhd x w α k` of the mark, for `τ` near `0`
@@ -109,11 +110,10 @@ sphere, and write `⟨m.1, z⟩` for the point `z` of the component of `m` in th
 segment of `α`. Then there is a map `ζ : ℝ → OnePoint ℂ` with `ζ 0 = z₀` such that, for `τ` near
 `0`, `ζ` is smooth at `τ`, `⟨m.1, ζ τ⟩` lies in the `k`-th neighbourhood `x.markNbhd w α k`, and
 the points of that neighbourhood that `v.u τ` and the simplex coordinate of `v.flowLine τ` send
-into the divisor of `α` are exactly `⟨m.1, ζ τ⟩`. Moreover, for every chart `c` of the divisor
-whose source contains the value of `x` at the mark, read through the face of the place of `α`, the
-derivative of that map on the sphere at `z₀` applied to the derivative of `ζ` at `0`, plus the
-derivative at `0` of the family of `v` read through the face at `z₀`, lies in the kernel of the
-normal coordinates of `c`. -/
+into the divisor of `α` are exactly `⟨m.1, ζ τ⟩`. Moreover, for the map of `x` read through
+the face of the place of `α` on the sphere, the derivative of `ζ` at `0` keeps the normal
+coordinates of the divisor at `z₀` (`PreservesNormalAt`) against the derivative at `0` of the
+family of `v` read through the face at `z₀`. -/
 theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
     (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) {α : A} {k : Fin α.val.2.r}
     (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
@@ -127,31 +127,13 @@ theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
         ∀ z ∈ x.markNbhd w α k,
           z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔
             z = ⟨((x.marking α).point (.inr k)).1, ζ τ⟩) ∧
-      ∀ (p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k))
-        (c : DivisorChart I α.val.2.divisor p'),
-        x.faceMap α.val.fst.val.e (x.domain.spherePoint hv (x.domain.segmentIncl (x.start α)
-          (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).2) ∈ c.chart.source →
-        -- both vectors are typed as tangent vectors at the value of `x`, which is the value of
-        -- the family at `(0, z₀)` only up to `sphereFaceMap_zero`
-        @HAdd.hAdd (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.spherePoint hv (x.domain.segmentIncl (x.start α)
-              (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).2)))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.spherePoint hv (x.domain.segmentIncl (x.start α)
-              (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).2)))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.spherePoint hv (x.domain.segmentIncl (x.start α)
-              (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).2))) _
-          (mfderiv 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
-            (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-              ((x.marking α).point (.inr k))).2 (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 1))
-          (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun τ ↦ v.sphereFaceMap α.val.fst.val.e hv (τ, (x.domain.segmentIncl (x.start α)
-              (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).2)) 0 1) ∈
-          (c.normalDeriv (x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
-            (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-              ((x.marking α).point (.inr k))).2))).ker := by
+      PreservesNormalAt 𝓘(ℝ, ℂ) I α.val.2.divisor
+        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+          ((x.marking α).point (.inr k))).2 (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 1)
+        (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+          (fun τ ↦ v.sphereFaceMap α.val.fst.val.e hv (τ, (x.domain.segmentIncl (x.start α)
+            (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).2)) 0 1) := by
   set e := α.val.fst.val.e
   set m := (x.marking α).point (.inr k)
   set z₀ := (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) m).2
@@ -186,27 +168,12 @@ theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
       isOpenMap_sigmaMk
       (T := fun τ ↦ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)))
       fun τ y ↦ mem_divisorPoints_iff_sphereFaceMap_mem v α τ hv (hP y)
-  refine ⟨ζ, hζ₀, ?_, fun p' c hsrc ↦ ?_⟩
-  · filter_upwards [hev, v.eventually_mem_markNbhd_and_mem_divisorPoints_iff w α k
-      (continuous_sigmaMk.continuousAt.comp (x := (0 : ℝ))
-        hev.self_of_nhds.1.continuousAt)
-      (by rw [Function.comp_apply, hζ₀]; exact hPz₀) (by rwa [hPz₀] at hN) (hev.mono fun _ h ↦ h.2)]
-      with τ hτ hτM
-    exact ⟨hτ.1, hτM⟩
-  · -- the first-order condition of the continuation, for any map equal to `f (0, ·)`, so that the
-    -- tangent vectors at the value of that map can be typed as at the value of `x`
-    have key : ∀ g : OnePoint ℂ → M × AddCircle (1 : ℝ) × (Fin α.val.fst.val.triple.n → ℝ),
-        g = (fun z ↦ f (0, z)) → g z₀ ∈ c.chart.source →
-        @HAdd.hAdd (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) (g z₀))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) (g z₀))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) (g z₀)) _
-          (mfderiv 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) g z₀
-            (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 1))
-          (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun τ ↦ f (τ, z₀)) 0 1) ∈ (c.normalDeriv (g z₀)).ker := by
-      rintro g rfl hs
-      exact preservesNormalAt_def.1 (hder 1) p' c hs
-    exact key _ hf0.symm hsrc
+  refine ⟨ζ, hζ₀, ?_, hf0 ▸ hder 1⟩
+  filter_upwards [hev, v.eventually_mem_markNbhd_and_mem_divisorPoints_iff w α k
+    (continuous_sigmaMk.continuousAt.comp (x := (0 : ℝ)) hev.self_of_nhds.1.continuousAt)
+    (by rw [Function.comp_apply, hζ₀]; exact hPz₀) (by rwa [hPz₀] at hN) (hev.mono fun _ h ↦ h.2)]
+    with τ hτ hτM
+  exact ⟨hτ.1, hτM⟩
 
 end Variation
 

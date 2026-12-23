@@ -86,8 +86,8 @@ each of them must be reached by the perturbation term of a thickened map. A fami
 forms, `σ i` with values in `(u|_{X i})^*(TM, J)`, is read in `TM` through `fiberEquiv`; that
 reading is smooth as a map `TX_i → TM`
 (`TauCeti.SmoothAlmostComplexStructure.contMDiff_hom_pullback_fiberEquiv_comp_iff`) and
-vanishes near the flag points and the marks, so it is the pullback of a perturbation form of a
-chart with unfoldings (`SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq`).
+vanishes near the flag points and the marks, so it is the pullback of a perturbation form of the
+chart (`SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq`).
 The reading is complex antilinear, by the lemma
 `isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp` of
 `TauCeti.SmoothAlmostComplexStructure`, hence
@@ -145,8 +145,7 @@ as footprint.
   curve.
 * `SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq_fiberEquiv`: a family
   of smooth `(0,1)`-forms with values in `u^*(TM, J)`, with closed supports away from the flag
-  points and the marks, read in `TM`, is the pullback of a perturbation form of a chart with
-  unfoldings.
+  points and the marks, read in `TM`, is the pullback of a perturbation form of the chart.
 * `SymplecticGeometry.CurveChart.complexAntilinearPart_pullback_eq_fiberEquiv`: such a pullback
   is its own antilinear part.
 * `SymplecticGeometry.StableMap.Datum.ofPerturbationForms`: the thickening datum spanned by a
@@ -438,14 +437,14 @@ variable {g n r : ℕ} (c : CurveChart g n r) {b : c.B}
   (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩) (J : SmoothAlmostComplexStructure I M)
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
 
-/-- **Forms of `u^*(TM, J)` extend to perturbation forms of a chart.** Let the chart have
-unfoldings, `φ` be an isomorphism onto the fibre over `b` from a nodal curve, and `u` a map from
-the curve to `M`, smooth on each component. Let `σ i` be a smooth `(0,1)`-form on the component
+/-- **Forms of `u^*(TM, J)` extend to perturbation forms of a chart.** Let `φ` be an
+isomorphism onto the fibre over `b` from a nodal curve, and `u` a map from the curve to `M`,
+smooth on each component. Let `σ i` be a smooth `(0,1)`-form on the component
 `X i` with values in the pulled back bundle `(u|_{X i})^*(TM, J)`, whose closed support misses the
 flag points and the marks on `X i`. Then there is a perturbation form `η` of the chart whose
 pullback along `φ` is the family `σ`, read in `TM` through `fiberEquiv`. -/
 theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional ℝ F] [T2Space M]
-    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (hc : c.HasUnfoldings)
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)]
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
     (hσ : ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point))) :
@@ -473,7 +472,7 @@ theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional �
     filter_upwards [(σ i).val.isClosed_tsupport.isOpen_compl.mem_nhds hy] with y' (hy' : y' ∉ _)
     exact (congrArg _ ((σ i).val.eq_zero_of_notMem_tsupport hy')).trans
       (J.fiberEquivComp_zero _)
-  obtain ⟨η, hη, hηs⟩ := c.exists_mem_perturbationForms_pullback_eq hc φ hu s hs hZ
+  obtain ⟨η, hη, hηs⟩ := c.exists_mem_perturbationForms_pullback_eq φ hu s hs hZ
   exact ⟨η, hη, fun i y v ↦ (LinearMap.congr_fun (hηs ⟨i, y⟩) v).trans
     (J.fiberEquivComp_apply _ _ _)⟩
 
@@ -513,25 +512,25 @@ the flag points and the marks, a perturbation form of the chart whose pullback a
 read in `TM` through `fiberEquiv` (`CurveChart.pullback_zeroOneFormExtension`), chosen by
 `CurveChart.exists_mem_perturbationForms_pullback_eq_fiberEquiv`. -/
 def zeroOneFormExtension [FiniteDimensional ℝ F] [T2Space M]
-    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (hc : c.HasUnfoldings)
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)]
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
     (hσ : ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point))) :
     c.perturbationForms I M :=
-  ⟨(c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J hc φ σ hσ).choose,
-    (c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J hc φ σ hσ).choose_spec.1⟩
+  ⟨(c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J φ σ hσ).choose,
+    (c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J φ σ hσ).choose_spec.1⟩
 
 /-- The pullback along `φ` of the chosen extension of a family `σ` of `(0,1)`-forms is `σ`, read
 in `TM` through `fiberEquiv`. -/
 theorem pullback_zeroOneFormExtension [FiniteDimensional ℝ F] [T2Space M]
-    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (hc : c.HasUnfoldings)
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)]
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
     (hσ : ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point)))
     (i : ι) (y : X i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
-    c.pullback (c.zeroOneFormExtension hu J hc φ σ hσ).val φ u ⟨i, y⟩ v =
+    c.pullback (c.zeroOneFormExtension hu J φ σ hσ).val φ u ⟨i, y⟩ v =
       (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) :=
-  (c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J hc φ σ hσ).choose_spec.2 i y v
+  (c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J φ σ hσ).choose_spec.2 i y v
 
 end CokernelForms
 
@@ -704,7 +703,7 @@ theorem isRegularAt_regPerturbation_ofStableMap [FiniteDimensional ℝ F] [T2Spa
         (⟨x.u ⟨i, v.proj⟩, (x'.regPerturbation w).toFun x.u ⟨i, v.proj⟩ e v.snd⟩ :
           TangentBundle I M) := by
     rw [hu]
-    exact x'.contMDiff_frozenPerturbation_toFun_comp w (x.contMDiff i) e
+    exact x'.contMDiff_frozenPerturbation_toFun_comp (x.contMDiff i) e
   have hx : x'.e = 0 := funext (ofStableMap_e x A hT m' hm₁ hm₂ b φ)
   rw [hx]
   refine LinearizationSplitting.isRegularAt_of_codisjoint (d := x.curve.data) Atl p
@@ -783,7 +782,7 @@ theorem exists_datum_mem_footprint (hF : finrank ℝ F = 2 * m)
     ((flagPointSet_finite x.curve.data).union (finite_range _))
   -- The datum spanned by extensions of these forms to the chart.
   set η : s → c.perturbationForms I M := fun σ ↦
-    c.zeroOneFormExtension x.contMDiff (Jfam x.p) hcu φ σ.val (hsZ σ σ.property)
+    c.zeroOneFormExtension x.contMDiff (Jfam x.p) φ σ.val (hsZ σ σ.property)
   set α₀ := Datum.ofPerturbationForms D hC.two_lt_two_mul_add_add c η
   set α : UnfoldableDatum I M 𝒰 := ⟨α₀, hc⟩
   set A := ({α} : Finset _).map (Function.Embedding.subtype _)
@@ -816,7 +815,7 @@ theorem exists_datum_mem_footprint (hF : finrank ℝ F = 2 * m)
     -- pullbacks of the extensions along `φ' ⟨α₀, hα⟩` are those along `φ`.
     exact ThickenedMap.isRegularAt_regPerturbation_ofStableMap x Atl hp s hs D
       hC.two_lt_two_mul_add_add c η hT' m'' hm₁' hm₂' b' φ' hα
-      (fun σ ↦ c.pullback_zeroOneFormExtension x.contMDiff (Jfam x.p) hcu φ σ.val
+      (fun σ ↦ c.pullback_zeroOneFormExtension x.contMDiff (Jfam x.p) φ σ.val
         (hsZ σ σ.property)) _
   · rw [unfoldableFootprintMap_apply]
     exact ThickenedMap.thickenedEmptyEquiv_footprintMap_ofStableMap x A hT' m'' hm₁' hm₂' b' φ'
