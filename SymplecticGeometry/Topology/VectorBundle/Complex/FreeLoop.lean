@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Complex.FreeLoop
+import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.DoubleLoop
 
 /-!
 # The Chern transgression of loops of based loops
@@ -28,6 +29,9 @@ The last two follow the proofs of Tau Ceti's `TauCeti.freeLoopTorusClassHom_eq_h
 `TauCeti.freeLoopTorusClassHom_freeLoopHomotopyGroupHom`, which compute the torus class of the same
 loops in singular homology; there the exchange of coordinates is
 `GenLoop.cubicalHurewicz_congr_swap`, here it is `TauCeti.torusClutchingNumber_comp_squareSwap`.
+The homotopy steps they share, a sphere as a double loop and the torus of a double loop as its
+transposed square, are the lemmas of
+`SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.DoubleLoop`.
 
 ## References
 
@@ -52,13 +56,8 @@ variable {X : Type*} [TopologicalSpace X] (F : Type*) [NormedAddCommGroup F] [No
 @[simp]
 theorem clutchingNumber_congr_swap {x : X} (p : Ω^ (Fin 2) X x) :
     clutchingNumber F E (_root_.GenLoop.congr x (Equiv.swap 0 1) p) = -clutchingNumber F E p := by
-  have h : ((_root_.GenLoop.congr x (Equiv.swap 0 1) p : Ω^ (Fin 2) X x) : C(Fin 2 → I, X)) =
-      (p : C(Fin 2 → I, X)).comp SingularCube.squareSwap := by
-    ext z
-    rw [ContinuousMap.comp_apply, SingularCube.squareSwap_apply]
-    exact GenLoop.congr_apply _ p z
-  rw [← torusClutchingNumber_eq_clutchingNumber, ← torusClutchingNumber_eq_clutchingNumber, h,
-    torusClutchingNumber_comp_squareSwap]
+  rw [← torusClutchingNumber_eq_clutchingNumber, ← torusClutchingNumber_eq_clutchingNumber,
+    GenLoop.coe_congr_swap, torusClutchingNumber_comp_squareSwap]
 
 /-- **The Chern transgression of a double loop read as a loop of free loops.** A double loop `β`
 at the constant loop of `Ω X x`, read as the loop `Λ` of free loops `t ↦ β t`, has Chern
@@ -72,16 +71,9 @@ theorem freeLoopClutchingNumberHom_ofMul_mk_eq_neg {x : X} (β : Ω (Ω X x) (Pa
       -clutchingNumberHom F E x (Additive.ofMul (HomotopyGroup.fundamentalGroupLoopSpaceMulEquiv
         (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk β)))) := by
   have hΛ (t : Fin 1 → I) : Λ t 1 = x := by rw [hβ, Path.toCircle_one]
-  -- The torus swept out by `Λ` is the transposed square of `β`.
-  have htorus : GenLoop.freeLoopTorus Λ hΛ =
-      _root_.GenLoop.congr x (Equiv.swap 0 1) (GenLoop.fromDoubleLoop β) :=
-    GenLoop.ext _ _ fun z ↦ by
-      rw [GenLoop.freeLoopTorus_apply, hβ, Path.toCircle_unitToCircle, GenLoop.congr_apply,
-        GenLoop.fromDoubleLoop_apply]
-      simp
-  rw [freeLoopClutchingNumberHom_ofMul_mk_eq_clutchingNumber Λ hΛ, htorus,
-    clutchingNumber_congr_swap, HomotopyGroup.fundamentalGroupLoopSpaceMulEquiv_fromPath_mk,
-    clutchingNumberHom_apply_mk]
+  rw [freeLoopClutchingNumberHom_ofMul_mk_eq_clutchingNumber Λ hΛ,
+    GenLoop.freeLoopTorus_eq_congr_swap_fromDoubleLoop β Λ hβ hΛ, clutchingNumber_congr_swap,
+    HomotopyGroup.fundamentalGroupLoopSpaceMulEquiv_fromPath_mk, clutchingNumberHom_apply_mk]
 
 /-- **The Chern transgression of a sphere read as a loop of based loops.** A class
 `a ∈ π₂(X, x)` is a loop at the constant loop of based loops at `x`
@@ -93,26 +85,7 @@ theorem freeLoopClutchingNumberHom_freeLoopHomotopyGroupHom (x : X)
     freeLoopClutchingNumberHom F E (ContinuousMap.const Circle x)
         (Additive.ofMul (freeLoopHomotopyGroupHom x 0 a)) =
       -clutchingNumberHom F E x (Additive.ofMul a) := by
-  obtain ⟨b, rfl⟩ := (basedMapCircleHomotopyGroupMulEquiv x 0).surjective a
-  rw [freeLoopHomotopyGroupHom_basedMapCircleHomotopyGroupMulEquiv,
-    basedMapCircleHomotopyGroupMulEquiv_apply]
-  induction b using Quotient.inductionOn with | h β => ?_
-  -- `β`, read in the loops at `x`, is a double loop `β'` at the constant loop
-  let β' : Ω (Ω X x) (Path.refl x) := genLoopEquivOfUnique (Fin 1)
-    (GenLoop.map ⟨basedMapCircleOneHomeomorphPath x, (basedMapCircleOneHomeomorphPath x).continuous⟩
-      ((Homeomorph.symm_apply_eq _).1 (basedMapCircleOneHomeomorphPath_symm_refl x)).symm β)
-  have h : HomotopyGroup.fundamentalGroupLoopSpaceMulEquiv
-      (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk β')) =
-        HomotopyGroup.pathLoopSpaceMulEquiv 0 ⟦(genLoopEquivOfUnique (Fin 1)).symm β'⟧ := by
-    rw [HomotopyGroup.fundamentalGroupLoopSpaceMulEquiv_apply,
-      HomotopyGroup.pi1MulEquivFundamentalGroup_symm_fromPath_mk]
-  rw [Equiv.symm_apply_apply] at h
-  rw [HomotopyGroup.map_mk, HomotopyGroup.map_mk, ← h]
-  refine freeLoopClutchingNumberHom_ofMul_mk_eq_neg F E β' _ fun t ↦ ?_
-  have ht : (fun _ : Fin 1 ↦ t 0) = t := funext fun i ↦ by rw [Subsingleton.elim i 0]
-  ext z
-  obtain ⟨s, rfl⟩ := unitToCircle_surjective z
-  rw [Path.toCircle_unitToCircle]
-  simp [β', basedMapCircleOneHomeomorphPath_apply, ht]
+  obtain ⟨β, Λ, hβ, h, rfl⟩ := exists_doubleLoop_freeLoopHomotopyGroupHom x a
+  rw [h, freeLoopClutchingNumberHom_ofMul_mk_eq_neg F E β Λ hβ]
 
 end TauCeti
