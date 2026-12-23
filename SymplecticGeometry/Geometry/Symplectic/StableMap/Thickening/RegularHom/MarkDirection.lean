@@ -145,8 +145,7 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val
     -- Read `ε` as the arrow `markingIso ε hu α` to the curve marked by `y.marking α`, the source
     -- of `y.φ α`, so that the chain rule for arrows applies.
     rw [← coe_markingIso ε hu α]
-    refine (ContinuousLinearMap.comp_apply _ _ _).symm.trans ?_
-    rw [← AuxiliaryIso.mfderiv_trans]
+    refine (AuxiliaryIso.mfderiv_trans_apply _ _ z c).symm.trans ?_
     exact hfib _ (b_eq_of_hom f α) _ fun w ↦ by
       rw [AuxiliaryIso.trans_apply, coe_markingIso, φ_hom_apply]
   rw [Function.comp_apply, Equiv.symm_apply_apply, Function.comp_apply, hσ, markDirection_apply,

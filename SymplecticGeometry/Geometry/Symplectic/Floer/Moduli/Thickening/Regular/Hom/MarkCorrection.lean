@@ -136,8 +136,9 @@ theorem mfderiv_φ_eq_comp_markingIso (e : x.Iso y) (α : A)
     obtain ⟨hb, hψ⟩ := Sigma.mk.inj_iff.1 hψ
     subst hb
     rw [← eq_of_heq hψ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
-    -- `rfl`: `⇑(toIso _)` is the coercion of the arrow (`AuxiliaryIso.coe_toIso`), which cannot be
-    -- rewritten, since the tangent spaces depend on the points.
+    -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+    -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+    -- so the two sides agree only once `TangentSpace` is unfolded.
     rfl
   exact key (y.φ α) (e.sigma_mk_b_trans_φ α)
 

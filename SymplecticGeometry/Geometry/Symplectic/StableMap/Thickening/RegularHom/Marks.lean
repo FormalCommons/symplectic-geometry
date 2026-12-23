@@ -139,8 +139,9 @@ theorem mfderiv_φ_eq_comp_hom (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
     simp only [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply] at hψ
     have hc : ⇑(x.φ α) = ⇑(ε.trans ψ) := funext fun z ↦ by rw [AuxiliaryIso.trans_apply, hψ]
     rw [hc, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
-    -- `rfl`: `⇑ε.toIso` is `⇑ε` (`AuxiliaryIso.coe_toIso`), but the coercion cannot be rewritten,
-    -- since the tangent spaces depend on the points.
+    -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+    -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+    -- so the two sides agree only once `TangentSpace` is unfolded.
     rfl
   exact key (b_eq_of_hom f α) (y.φ α) fun z ↦ by rw [coe_markingIso, φ_hom_apply]
 

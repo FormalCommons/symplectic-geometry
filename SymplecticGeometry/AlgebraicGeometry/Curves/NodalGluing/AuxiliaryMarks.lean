@@ -75,8 +75,10 @@ groupoid has the inverse isomorphism of nodal curves
 real derivative at `e z` undoes that of the arrow at `z`
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`). The real
 differential of a composite of arrows is the composite of their real differentials
-(`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`). The normalization of a curve is nonempty
-when its glued curve is (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). An arrow
+(`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`, and
+`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans_apply` at a tangent vector). The normalization
+of a curve is nonempty when its glued curve is
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). An arrow
 carries marks exactly to marks (`TauCeti.NodalGluing.AuxiliaryIso.apply_mem_range_point_iff`).
 When the components are connected, an arrow carries the special points of each component onto
 those of its image
@@ -644,6 +646,20 @@ theorem mfderiv_trans {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i,
   rw [← coe_toIso, toIso_trans, ← Iso.realMFDeriv_def, ← coe_toIso ψ, ← Iso.realMFDeriv_def,
     ← coe_toIso φ, ← Iso.realMFDeriv_def]
   exact Iso.realMFDeriv_trans φ.toIso ψ.toIso z
+
+/-- **The chain rule for arrows, at a tangent vector**: for arrows `φ` and `ψ` of marked curves
+modelled on `ℂ`, the real differential of `φ.trans ψ` at `z` sends `v` to the image under the real
+differential of `ψ` at `φ z` of the image of `v` under that of `φ` at `z`. -/
+theorem mfderiv_trans_apply {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {ι'' Flag'' : Type*} {X'' : ι'' → Type*}
+    [∀ i, TopologicalSpace (X'' i)] [∀ i, ChartedSpace ℂ (X'' i)] {d : FlagPairData ι Flag X}
+    {d' : FlagPairData ι' Flag' X'} {d'' : FlagPairData ι'' Flag'' X''} {m : Marking d (N ⊕ R)}
+    {m' : Marking d' (N ⊕ R)} {m'' : Marking d'' (N ⊕ R)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m m')
+    (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m' m'') (z : Σ i, X i) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (φ.trans ψ) z v =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) :=
+  DFunLike.congr_fun (mfderiv_trans φ ψ z) v
 
 section NewLabels
 
