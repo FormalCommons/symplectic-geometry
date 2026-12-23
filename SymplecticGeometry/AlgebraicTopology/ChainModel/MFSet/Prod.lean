@@ -509,7 +509,8 @@ private theorem prodAssoc_symm_faceIso_comp_iso (q : Y.ι × (Z.ι × W.ι))
           (prodAssoc_symm_map_faceIdx Y Z W q s).symm) := by
   obtain ⟨s₁, ⟨s₂, s₃⟩⟩ := s
   rw [dcongr_arg (((Y.prod Z).prod W).faceIso ((q.1, q.2.1), q.2.2))
-    (PLCell.inv_prodAssoc_idxIso_apply_mk s₁ s₂ s₃ :
+    ((DFunLike.congr_fun (PLCell.inv_idxIso _) _).trans
+        (PLCell.prodAssoc_idxIso_symm_apply_mk s₁ s₂ s₃) :
       _ = ((((s₁, s₂) : ((Y.cell q.1).prod (Z.cell q.2.1)).Idx), s₃) :
         (((Y.cell q.1).prod (Z.cell q.2.1)).prod (W.cell q.2.2)).Idx))]
   simp only [prod_faceIso, Category.assoc]

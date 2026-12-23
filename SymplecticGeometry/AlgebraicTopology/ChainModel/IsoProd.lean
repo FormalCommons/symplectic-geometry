@@ -340,7 +340,9 @@ inverse of the associator of the faces. -/
 @[reassoc]
 theorem inv_prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     (inv (prodAssoc X Y Z)).face ((s, ((t, r) : (Y.prod Z).Idx)) : (X.prod (Y.prod Z)).Idx) ≫
-        eqToHom (congrArg ((X.prod Y).prod Z).face (inv_prodAssoc_idxIso_apply_mk s t r)) ≫
+        eqToHom (congrArg ((X.prod Y).prod Z).face
+          ((DFunLike.congr_fun (inv_idxIso (prodAssoc X Y Z)) _).trans
+            (prodAssoc_idxIso_symm_apply_mk s t r))) ≫
         faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
         Iso.prod (faceProdIso X Y s t) (𝟙 (Z.face r)) =
       faceProdIso X (Y.prod Z) s ((t, r) : (Y.prod Z).Idx) ≫
@@ -348,7 +350,9 @@ theorem inv_prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) 
         inv (prodAssoc (X.face s) (Y.face t) (Z.face r)) := by
   refine ConcreteCategory.hom_ext _ _ fun p =>
     Prod.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)) (Subtype.ext ?_)
-  all_goals simp [eqToHom_face_apply_coe (inv_prodAssoc_idxIso_apply_mk s t r)]
+  all_goals simp [eqToHom_face_apply_coe
+    ((DFunLike.congr_fun (inv_idxIso (prodAssoc X Y Z)) _).trans
+      (prodAssoc_idxIso_symm_apply_mk s t r))]
 
 end FaceProd
 
