@@ -25,6 +25,10 @@ interiors of `T` and of `C`, this file compares what `e` and `e'` give:
   Tau Ceti's `LinearEquiv.orientationModuleEquiv` for `L`
   (`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_trans_prodCongr_refl_apply`).
 
+The stalk isomorphisms of the normal coordinates `ν` and `L ∘ ν` differ by `M ⊗ id` too, for any
+charts of `C` (`IsNormalCoordinate.orientationSheafStalkEquiv_continuousLinearEquiv_comp_apply`),
+since each is that of any of its normal slice charts at `x`.
+
 The product chart of `e'` is that of `e` after `L⁻¹ × id`, which gives the first statement, as in
 `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap` for
 an automorphism `L` together with a homeomorphism of `T`. The second follows from it and from the
@@ -173,6 +177,42 @@ theorem orientationSheafStalkEquiv_trans_prodCongr_refl_apply (L : F ≃L[ℝ] F
   exact hc
 
 end IsNormalSliceChart
+
+namespace IsNormalCoordinate
+
+variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {T : Type w} [TopologicalSpace T] [ChartedSpace H T] [T2Space T]
+  {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {F' : Type w} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
+  {ν : T → F} {C : Set T} [ChartedSpace H' C] (hν : IsNormalCoordinate I I' ν C)
+include hν
+
+variable (k : Type w) [CommRing k]
+
+/-- **The stalk isomorphism of a normal coordinate after a linear isomorphism.** For
+`L : F ≃L[ℝ] F'`, `L ∘ ν` is a normal coordinate of `C`
+(`SymplecticGeometry.IsNormalCoordinate.continuousLinearEquiv_comp`). For any charts of `C`, at a
+point `x` of `C` in the manifold interiors of `T` and of `C`, the stalk isomorphism of `L ∘ ν`
+sends `s` to the image of the stalk isomorphism of `ν` at `s` under `M ⊗ id`, where
+`M : k ⊗ o_F ≃ k ⊗ o_F'` is the base change to `k` of the identification of the orientation lines
+along `L` (`LinearEquiv.orientationModuleEquiv`). -/
+theorem orientationSheafStalkEquiv_continuousLinearEquiv_comp_apply (L : F ≃L[ℝ] F') (x : C)
+    (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
+    (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
+    (hν.continuousLinearEquiv_comp L).orientationSheafStalkEquiv k x hxT hxC s =
+      (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap.rTensor _
+        (hν.orientationSheafStalkEquiv k x hxT hxC s) := by
+  have he := hν.isNormalSliceChart_chart x
+  rw [(hν.continuousLinearEquiv_comp L).orientationSheafStalkEquiv_eq k
+      (he.trans_prodCongr_refl L.toHomeomorph (map_zero L)) x
+      (by simpa using hν.mem_chart_source x),
+    hν.orientationSheafStalkEquiv_eq k he x (hν.mem_chart_source x)]
+  exact he.orientationSheafStalkEquiv_trans_prodCongr_refl_apply k L x _ hxT hxC s
+
+end IsNormalCoordinate
 
 end SymplecticGeometry
 
