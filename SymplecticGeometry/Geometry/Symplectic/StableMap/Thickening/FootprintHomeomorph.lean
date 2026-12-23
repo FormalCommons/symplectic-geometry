@@ -310,12 +310,12 @@ variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I
 
 open scoped TauCeti.ComplexManifold in
 /-- **A transverse intersection point is followed in the thickened space.** Let `Jfam` be the
-frozen family of a smooth family of almost complex structures, let the charts of all the data of
-`A` have unfoldings, let `x₀` be a thickened map with class `c₀`, and let `σ` be a partial
-diffeomorphism from `B × ℂ` to the smooth locus of the family of the chart of `α`, over the base,
-with source a box `V ×ˢ D` such that `x₀.b α ∈ V`. Let `Z` be an open set of the normalization of
-`x₀` such that, for `z ∈ Z`, `x₀.φ α z` is not a flag point and its lift
-`lift z := α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)` lies in the target of `σ`, and write
+frozen family of a smooth family of almost complex structures, let `x₀` be a thickened map with
+class `c₀`, and let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus of the family
+of the chart of `α`, over the base, with source a box `V ×ˢ D` such that `x₀.b α ∈ V`. Let `Z` be an
+open set of the normalization of `x₀` such that, for `z ∈ Z`, `x₀.φ α z` is not a flag point and its
+lift `lift z := α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)` lies in the target of `σ`, and
+write
 `f (c, z) := thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))`.
 
 Let `z₀ ∈ Z` be sent by `x₀.u` to the image `p.ι y₀` of an interior point `y₀` of a parametrized
@@ -327,7 +327,7 @@ image of `p.ι`, and the ranges of the differentials of `f (c, ·)` at `ζ c` an
 `y` with `p.ι y = f (c, ζ c)` span the tangent space of `M`. -/
 theorem thickened.exists_transverse_continuation_chartRead_mk
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) (x₀ : ThickenedMap Jfam β A)
+    (α : A) (x₀ : ThickenedMap Jfam β A)
     (hx₀ : Finite (CategoryTheory.Aut x₀)) {V : Set α.val.chart.B} {D : Set ℂ}
     {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
@@ -361,7 +361,7 @@ theorem thickened.exists_transverse_continuation_chartRead_mk
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
   obtain ⟨hd, hc⟩ :=
     thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk
-      hJ hA α x₀ hx₀ hV hb₀ hs hσ hZ hZf hZσ hz₀
+      hJ α x₀ hx₀ hV hb₀ hs hσ hZ hZf hZσ hz₀
   obtain ⟨hf, hfp⟩ := thickened.continuousAt_chartRead_fiberTransport α hV
     (by rwa [thickened.chartBase_mk]) hs hσ hZ ((α.val.chart.continuousOn_normalizationLift
       (x₀.b α)).comp (x₀.φ α).contMDiff_real.continuous.continuousOn hZf) hZσ hz₀
@@ -380,11 +380,11 @@ theorem thickened.exists_transverse_continuation_chartRead_mk
 
 open scoped TauCeti.ComplexManifold in
 /-- **A transverse intersection point, followed in the chart for every representative.** Let
-`Jfam` be the frozen family of a smooth family of almost complex structures, let the charts of
-all the data of `A` have unfoldings, let `α ∈ A`, and let `x₀` be a thickened map with class
-`c₀`. Let `z₀` be a point of the normalization of `x₀` such that `x₀.φ α z₀` is not a flag point
-and `x₀.u z₀ = p.ι y₀` for an interior point `y₀` of a parametrized divisor `p`, with the ranges
-of the differentials of `x₀.u` at `z₀` and of `p.ι` at `y₀` spanning the tangent space of `M`.
+`Jfam` be the frozen family of a smooth family of almost complex structures, let `α ∈ A`, and let
+`x₀` be a thickened map with class `c₀`. Let `z₀` be a point of the normalization of `x₀` such that
+`x₀.φ α z₀` is not a flag point and `x₀.u z₀ = p.ι y₀` for an interior point `y₀` of a parametrized
+divisor `p`, with the ranges of the differentials of `x₀.u` at `z₀` and of `p.ι` at `y₀` spanning
+the tangent space of `M`.
 
 Then for every neighbourhood `U` of `c₀` there are an open neighbourhood `O ⊆ U` of `c₀`, an open
 set `W` of the total space of the chart of `α` containing `x₀.chartPoint α z₀`, and a map `ζ`
@@ -400,7 +400,7 @@ tangent space of `M`.
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_transverse_continuation_chartPoint
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) (x₀ : ThickenedMap Jfam β A)
+    (α : A) (x₀ : ThickenedMap Jfam β A)
     (hx₀ : Finite (CategoryTheory.Aut x₀)) {z₀ : Σ i, x₀.curve.X i}
     (hz₀ : x₀.φ α z₀ ∉ flagPointSet (α.val.chart.fibre (x₀.b α)).data)
     (p : Divisor.Parametrization I M) {y₀ : p.N}
@@ -445,14 +445,13 @@ theorem thickened.exists_transverse_continuation_chartPoint
     Filter.inter_mem hU ((thickened.continuous_chartBase α).continuousAt.preimage_mem_nhds
       (by rw [thickened.chartBase_mk]; exact hV.mem_nhds hbV))
   obtain ⟨O₀, hO₀, hc₀O₀, hO₀U, W₀, hW₀, ζ₀, hζ₀, hζ₀c, hζ₀O⟩ :=
-    thickened.exists_transverse_continuation_chartRead_mk hJ hA α x₀ hx₀ hV hbV hs hσ hZ
+    thickened.exists_transverse_continuation_chartRead_mk hJ α x₀ hx₀ hV hbV hs hσ hZ
       (fun z hz ↦ hz.1) (fun z hz ↦ hz.2) hz₀Z p hy₀ hu₀ htr _ hU'
   have hbO : ∀ c ∈ O₀, thickened.chartBase A α c ∈ V := fun c hc ↦ (hO₀U hc).2
   -- The fibre coordinate `ψ` of the lift is a local diffeomorphism at `z₀`, so it sends the
   -- neighbourhood `W₀ ∩ Z` of `z₀` onto a neighbourhood of `ψ z₀`.
   set ψ : (Σ i, x₀.curve.X i) → ℂ := fun z ↦ (σ.symm (L z)).2
-  have hψl := ((hA α).unfolding (x₀.b α)).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp
-    hσ (x₀.φ α) hz₀ hzσ
+  have hψl := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x₀.φ α) hz₀ hzσ
   have hT : ψ '' (W₀ ∩ Z) ∈ 𝓝 (ψ z₀) :=
     hψl.image_mem_nhds (Filter.inter_mem hW₀ (hZ.mem_nhds hz₀Z))
   obtain ⟨T, hTψ, hTo, hψT⟩ := mem_nhds_iff.mp hT
@@ -525,7 +524,7 @@ theorem thickened.exists_transverse_continuation_chartPoint
   have hzf : x.φ α z ∉ flagPointSet (α.val.chart.fibre (x.b α)).data :=
     (AuxiliaryIso.apply_mem_flagPointSet_iff _ _).not.mpr hz
   refine ⟨hzf, fun y' hy' ↦ ?_⟩
-  have hr := ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport (hA α) x hx
+  have hr := ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport x hx
     hσ hcZ.1 hcZ.2 (PartialDiffeomorph.mk_snd_symm_mem_source hs hb hcZ.2) hzf h
   have := hζt y' (hy'.trans (hux _ h))
   rwa [hr]
@@ -534,10 +533,9 @@ variable [T2Space M]
 
 open scoped TauCeti.ComplexManifold in
 /-- **Transverse intersections persist in the thickened space.** Let `Jfam` be the frozen family
-of a smooth family of almost complex structures, let the charts of all the data of `A` have
-unfoldings, let `α ∈ A`, and let `x₀` be a thickened map with class `c₀`. Let `δ` be a thickening
-datum such that `x₀.u` is transverse to the divisor of `δ` and sends exactly `δ.r` points into it,
-listed without repetition by `z₀ : Fin δ.r → _`.
+of a smooth family of almost complex structures, let `α ∈ A`, and let `x₀` be a thickened map with
+class `c₀`. Let `δ` be a thickening datum such that `x₀.u` is transverse to the divisor of `δ` and
+sends exactly `δ.r` points into it, listed without repetition by `z₀ : Fin δ.r → _`.
 
 Then there are an open neighbourhood `O` of `c₀` and maps `ζ k` from the thickened space to the
 smooth locus of the chart of `α`, for `k : Fin δ.r`, continuous on `O`, with `ζ k c₀` sent to
@@ -551,7 +549,7 @@ ordered marks.
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_continuousOn_isTransverse
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) (x₀ : ThickenedMap Jfam β A)
+    (α : A) (x₀ : ThickenedMap Jfam β A)
     (hx₀ : Finite (CategoryTheory.Aut x₀)) (δ : Datum I M g n)
     (hT : IsTransverse x₀.curve.marking x₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, x₀.curve.X i}
     (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints x₀.u δ.divisor) :
@@ -579,7 +577,7 @@ theorem thickened.exists_continuousOn_isTransverse
   obtain ⟨W', hW', hW'd, hKx⟩ := x₀.exists_isOpen_pairwise_disjoint_chartPoint_mem α hz₀ hnf
   -- Each point is followed in the chart.
   choose O hO hc₀O _ W hW hzW ζ hζc hζ₀ hζO hζx using fun k ↦
-    thickened.exists_transverse_continuation_chartPoint hJ hA α x₀ hx₀ (z₀ := z₀ k)
+    thickened.exists_transverse_continuation_chartPoint hJ α x₀ hx₀ (z₀ := z₀ k)
       (fun h ↦ hnf k (Or.inl ((AuxiliaryIso.apply_mem_flagPointSet_iff _ _).mp h))) p
       ((p.J.isInteriorPoint_or_isBoundaryPoint (y k)).resolve_right fun hb ↦
         hT.notMem_boundary (z₀ k) (hpb ▸ ⟨y k, hb, hy k⟩))
@@ -667,7 +665,7 @@ that:
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_transition_newMarkingIso
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) (x₀ : ThickenedMap Jfam β A)
+    (α : A) (x₀ : ThickenedMap Jfam β A)
     (hx₀ : Finite (CategoryTheory.Aut x₀)) (δ : Datum I M g n)
     (hT : IsTransverse x₀.curve.marking x₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, x₀.curve.X i}
     (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints x₀.u δ.divisor)
@@ -700,7 +698,7 @@ theorem thickened.exists_transition_newMarkingIso
                 (hO : ⟨_, hy⟩ ∈ t.O), t.base ⟨_, hO⟩ = b c := by
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
   obtain ⟨O, hO, hc₀O, ζ, hζc, hζ₀, hζ⟩ :=
-    thickened.exists_continuousOn_isTransverse hJ hA α x₀ hx₀ δ hT hz₀ hz₀D
+    thickened.exists_continuousOn_isTransverse hJ α x₀ hx₀ δ hT hz₀ hz₀D
   -- For every representative of a class in `O`, the `ζ k` give a position of new marks.
   have hpos (c : thickened Jfam g n β A) (hc : c ∈ O) (x : ThickenedMap Jfam β A)
       (hx : Finite (CategoryTheory.Aut x))

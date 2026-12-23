@@ -30,26 +30,25 @@ has a fibre coordinate `ζ z = (σ⁻¹ (normalizationLift c b z)).2` in `ℂ`.
 
 ## Main results
 
-* `CurveChart.Unfolding.isLocalDiffeomorphAt_snd_symm_normalizationLift`: when the chart has an
-  unfolding at `b`, the fibre coordinate `ζ` is a smooth local diffeomorphism off the flag points,
-  so it has a smooth local inverse (`IsLocalDiffeomorphAt.localInverse`).
-* `CurveChart.Unfolding.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`: the same holds for
-  the fibre coordinate `z ↦ ζ (φ z)` along an isomorphism `φ` of marked curves onto the fibre.
+* `CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift`: the fibre coordinate `ζ` is a
+  smooth local diffeomorphism off the flag points, so it has a smooth local inverse
+  (`IsLocalDiffeomorphAt.localInverse`).
+* `CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`: the same holds for the
+  fibre coordinate `z ↦ ζ (φ z)` along an isomorphism `φ` of marked curves onto the fibre.
 * `CurveChart.pullback_relativeFormOfChart_apply`: the pullback along an isomorphism `φ` of a
   relative form given by a formula `S` in the fibre chart `σ`
   (`NodalCurveFamily.relativeFormOfChart`) is `S`, read through the trivialization of `TM`,
   applied to the differential of the fibre coordinate `z ↦ ζ (φ z)`.
-* `CurveChart.eventually_exists_mem_perturbationForms_pullback_eq`: if the chart has unfoldings,
-  then near a point `z₀` of the curve that is neither a flag point nor a mark, every smooth form
-  supported in a small enough neighbourhood of `z₀` is the pullback along `φ` of a perturbation
-  form of the chart.
-* `CurveChart.exists_mem_perturbationForms_pullback_eq`: if the chart has unfoldings, then every
-  smooth form on the curve that vanishes near the flag points and the marks is the pullback along
-  `φ` of a perturbation form. The curve is compact and Hausdorff, as `φ` maps it onto the fibre.
+* `CurveChart.eventually_exists_mem_perturbationForms_pullback_eq`: near a point `z₀` of the
+  curve that is neither a flag point nor a mark, every smooth form supported in a small enough
+  neighbourhood of `z₀` is the pullback along `φ` of a perturbation form of the chart.
+* `CurveChart.exists_mem_perturbationForms_pullback_eq`: every smooth form on the curve that
+  vanishes near the flag points and the marks is the pullback along `φ` of a perturbation form.
+  The curve is compact and Hausdorff, as `φ` maps it onto the fibre.
 
 Off the flag points the real differential of `ζ` is injective
-(`CurveChart.injective_mfderiv_snd_symm_normalizationLift`). With an unfolding the lift is smooth
-(`CurveChart.Unfolding.contMDiffAt_normalizationLift`), and Tau Ceti's inverse function theorem
+(`CurveChart.injective_mfderiv_snd_symm_normalizationLift`). The lift is smooth
+(`CurveChart.contMDiffAt_normalizationLift`), and Tau Ceti's inverse function theorem
 `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies.
 
 For the local result, the fibre chart `σ` at the lift of `φ z₀` is taken with its image off the
@@ -91,17 +90,16 @@ variable {g n r : ℕ} (c : CurveChart g n r) {b : c.B}
   {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
     (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
 
-namespace Unfolding
+section
 
 variable {c}
 
-/-- **The fibre coordinate of the lift of the normalization is a local diffeomorphism.** If the
-chart has an unfolding `w` at `b`, and `σ` is a partial diffeomorphism from `B × ℂ` to the smooth
-locus of the chart over the base, such as a fibre chart (`NodalCurveFamily.exists_fibreChart`),
-then at a point `z₀` of the normalization of the curve over `b` that is not a flag point, and
-whose lift lies in the target of `σ`, the map `z ↦ (σ⁻¹ (normalizationLift c b z)).2` is a
-smooth local diffeomorphism. -/
-theorem isLocalDiffeomorphAt_snd_symm_normalizationLift (w : c.Unfolding b)
+/-- **The fibre coordinate of the lift of the normalization is a local diffeomorphism.** If `σ` is
+a partial diffeomorphism from `B × ℂ` to the smooth locus of the chart over the base, such as a
+fibre chart (`NodalCurveFamily.exists_fibreChart`), then at a point `z₀` of the normalization of
+the curve over `b` that is not a flag point, and whose lift lies in the target of `σ`, the map
+`z ↦ (σ⁻¹ (normalizationLift c b z)).2` is a smooth local diffeomorphism. -/
+theorem isLocalDiffeomorphAt_snd_symm_normalizationLift
     (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
     {z₀ : Σ i, (c.fibre b).X i} (hz₀ : z₀ ∉ flagPointSet (c.fibre b).data)
     (hσz₀ : c.normalizationLift b z₀ ∈ σ.target) :
@@ -113,12 +111,12 @@ theorem isLocalDiffeomorphAt_snd_symm_normalizationLift (w : c.Unfolding b)
   have hs : IsOpen s :=
     c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target
   have hf : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (L z)).2) s := fun z hz ↦
-    (w.contMDiffAt_snd_symm_normalizationLift hz.1 hz.2).contMDiffWithinAt
+    (contMDiffAt_snd_symm_normalizationLift hz.1 hz.2).contMDiffWithinAt
   exact TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv hf hs ⟨hz₀, hσz₀⟩
     BoundarylessManifold.isInteriorPoint (by simp)
     (injective_mfderiv_snd_symm_normalizationLift hσ hz₀ hσz₀) rfl
 
-end Unfolding
+end
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
@@ -126,26 +124,26 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
   {d : FlagPairData ι Flag X}
 
-namespace Unfolding
+section
 
 variable {c}
 
-/-- **The fibre coordinate along an isomorphism is a local diffeomorphism.** If the chart has an
-unfolding `w` at `b`, `σ` is a partial diffeomorphism from `B × ℂ` to the smooth locus of the
-chart over the base, and `φ` is an isomorphism of marked curves onto the fibre over `b`, then at
-a point `z₀` such that `φ z₀` is not a flag point and its lift lies in the target of `σ`, the map
+/-- **The fibre coordinate along an isomorphism is a local diffeomorphism.** If `σ` is a partial
+diffeomorphism from `B × ℂ` to the smooth locus of the chart over the base, and `φ`
+is an isomorphism of marked curves onto the fibre over `b`, then at a point `z₀` such that `φ z₀`
+is not a flag point and its lift lies in the target of `σ`, the map
 `z ↦ (σ⁻¹ (normalizationLift c b (φ z))).2` is a smooth local diffeomorphism. -/
-theorem isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (w : c.Unfolding b)
+theorem isLocalDiffeomorphAt_snd_symm_normalizationLift_comp
     (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
     {m : Marking d (Fin n ⊕ Fin r)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     {z₀ : Σ i, X i} (hz₀ : φ z₀ ∉ flagPointSet (c.fibre b).data)
     (hσz₀ : c.normalizationLift b (φ z₀) ∈ σ.target) :
     IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞
       (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z₀ := by
-  have hg := w.isLocalDiffeomorphAt_snd_symm_normalizationLift hσ hz₀ hσz₀
+  have hg := isLocalDiffeomorphAt_snd_symm_normalizationLift hσ hz₀ hσz₀
   exact (φ.isLocalDiffeomorph_real z₀).comp (hg := hg)
 
-end Unfolding
+end
 
 /-- **The pullback of a relative form given in a fibre chart.** Let `S` be a formula in the
 partial diffeomorphism `σ` from `B × ℂ` to the smooth locus, and `m₀` a point of `M`. At a point
@@ -176,15 +174,15 @@ theorem pullback_relativeFormOfChart_apply {m₀ : M}
       (LinearMap.congr_fun (mfderiv_snd_symm_normalizationLift hz hzσ) _)
   rw [pullback_apply, NodalCurveFamily.relativeFormOfChart_apply ⟨hzσ, hu⟩, key]
 
-/-- **Forms near a point extend to perturbation forms of the chart.** Let the chart have
-unfoldings, `φ` be an isomorphism of marked curves onto the fibre over `b`, and `u` a smooth map
-from the curve to `M`. For a point `z₀` that is neither a flag point nor a mark, there is a
-neighbourhood of `z₀` such that for every set `W` inside it, every smooth section `s` along `u`
-of real linear maps from the tangent spaces of the curve to `TM` that vanishes off `W` is the
-pullback along `φ` of some perturbation form `η` of the chart. -/
+/-- **Forms near a point extend to perturbation forms of the chart.** Let `φ` be an
+isomorphism of marked curves onto the fibre over `b`, and `u` a smooth map from the curve to `M`.
+For a point `z₀` that is neither a flag point nor a mark, there is a neighbourhood of `z₀` such
+that for every set `W` inside it, every smooth section `s` along `u` of real linear maps from the
+tangent spaces of the curve to `TM` that vanishes off `W` is the pullback along `φ` of some
+perturbation form `η` of the chart. -/
 theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Space M]
     [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (X i)]
-    (hc : c.HasUnfoldings) {m : Marking d (Fin n ⊕ Fin r)}
+    {m : Marking d (Fin n ⊕ Fin r)}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {u : (Σ i, X i) → M}
     (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩) {z₀ : Σ i, X i}
     (hz₀ : z₀ ∉ flagPointSet d ∪ range m.point) :
@@ -210,7 +208,7 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
     exact hz₀m ((φ.apply_mem_range_point_iff z₀).1 ⟨k, hk⟩)
   obtain ⟨V, D, σ, hV, hbV, -, hσs, hy₀, hσO, hσ⟩ := c.family.exists_fibreChart_subset (L z₀) hO
   rw [c.proj_incl_normalizationLift b hz₀'] at hbV
-  have hf := (hc.unfolding b).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ φ hz₀' hy₀
+  have hf := isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ φ hz₀' hy₀
   set ζ : (Σ i, X i) → ℂ := fun z ↦ (σ.symm (L z)).2
   set h := hf.localInverse
   set Φ₀ := trivializationAt F (TangentSpace I) (u z₀)
@@ -337,13 +335,13 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   rw [hG0, smul_zero, smul_zero]
   exact map_zero _
 
-/-- **Forms on the curve extend to perturbation forms of the chart.** Let the chart have
-unfoldings, `φ` be an isomorphism onto the fibre over `b` from a nodal curve, and `u` a smooth
-map from the curve to `M`. Every smooth section `s` along `u` of real linear maps from the
-tangent spaces of the curve to `TM` that vanishes near the flag points and the marks is the
-pullback along `φ` of some perturbation form `η` of the chart. -/
+/-- **Forms on the curve extend to perturbation forms of the chart.** Let `φ` be an
+isomorphism onto the fibre over `b` from a nodal curve, and `u` a smooth map from the curve to
+`M`. Every smooth section `s` along `u` of real linear maps from the tangent spaces of the curve
+to `TM` that vanishes near the flag points and the marks is the pullback along `φ` of some
+perturbation form `η` of the chart. -/
 theorem exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Space M]
-    [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (hc : c.HasUnfoldings) {m : Marking d (Fin n ⊕ Fin r)}
+    [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] {m : Marking d (Fin n ⊕ Fin r)}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {u : (Σ i, X i) → M}
     (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
     (s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z))
@@ -373,7 +371,7 @@ theorem exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Sp
       ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = (s' z : _ →ₗ[ℝ] _) := by
     intro z hz
     obtain ⟨N, hN, hNW⟩ := Filter.eventually_smallSets.1
-      (c.eventually_exists_mem_perturbationForms_pullback_eq hc φ hu fun hzZ ↦ hKO hz (hZO hzZ))
+      (c.eventually_exists_mem_perturbationForms_pullback_eq φ hu fun hzZ ↦ hKO hz (hZO hzZ))
     exact ⟨N, hN, hNW N subset_rfl⟩
   choose N hN hNext using hloc
   obtain ⟨t, htK⟩ := hKc.elim_nhds_subcover' (fun z hz ↦ interior (N z hz))

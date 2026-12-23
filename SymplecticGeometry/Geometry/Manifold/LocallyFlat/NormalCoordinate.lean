@@ -31,6 +31,9 @@ The normal coordinate is the *first* factor, as in Tau Ceti's
 these charts without reordering the factors. `ν` is a normal coordinate of `C`
 (`SymplecticGeometry.IsNormalCoordinate`) when normal slice charts cover `C`. `C` is then locally
 the zero set of `ν`; it need not be all of it, so that `C` can be an open part of `ν⁻¹(0)`.
+The union of the sources of the charts chosen at the points of `C` is an open set
+(`SymplecticGeometry.IsNormalCoordinate.chartDomain`) that contains `C` and on which `C` is the
+zero set of `ν` (`SymplecticGeometry.IsNormalCoordinate.chartDomain_inter`).
 
 Followed by the swap of the factors, a normal slice chart is a slice chart onto `H' × {0}`
 (`SymplecticGeometry.IsNormalSliceChart.isSliceChart_trans_prodComm`), the form that Tau Ceti's
@@ -44,7 +47,8 @@ interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.inter
 Normal coordinates pull back along local homeomorphisms. If `f : T' → T` is a local homeomorphism
 that respects the manifold interiors, as every local homeomorphism between spaces charted on
 finite-dimensional spaces of the same dimension does, then `ν ∘ f` is a normal coordinate of
-`f⁻¹(C)` (`SymplecticGeometry.IsNormalCoordinate.comp` and `comp_of_finrank_eq`): an open
+`f⁻¹(C)` (`SymplecticGeometry.IsNormalCoordinate.comp` and `comp_of_finrank_eq`; for the
+inclusion of an open set, `SymplecticGeometry.IsNormalCoordinate.restrict`): an open
 partial homeomorphism that agrees with `f`, followed by a normal slice chart of `(ν, C)`, is a
 normal slice chart of `(ν ∘ f, f⁻¹(C))` (`SymplecticGeometry.IsNormalSliceChart.trans`). The
 restriction `C.restrictPreimage f : f⁻¹(C) → C` is a local homeomorphism
@@ -83,7 +87,7 @@ locus of `X_J`; this file does not prove that, and gives the example above.
 
 public section
 
-open Set Topology Manifold
+open Set Topology TopologicalSpace Manifold
 
 namespace SymplecticGeometry
 
@@ -191,6 +195,37 @@ theorem mem_chart_source (x : C) : (x : T) ∈ (h.chart x).source :=
 
 theorem isNormalSliceChart_chart (x : C) : IsNormalSliceChart I I' ν C (h.chart x) :=
   (h x x.property).choose_spec.2
+
+/-- **The chart domain of a normal coordinate**: the open set of `T` covered by the normal slice
+charts `IsNormalCoordinate.chart`, the union of their sources. It contains the slice
+(`IsNormalCoordinate.subset_chartDomain`), and on it the slice is the zero set of the normal
+coordinate (`IsNormalCoordinate.chartDomain_inter`). -/
+noncomputable def chartDomain : Opens T :=
+  ⟨⋃ x : C, (h.chart x).source, isOpen_iUnion fun x ↦ (h.chart x).open_source⟩
+
+theorem coe_chartDomain : (h.chartDomain : Set T) = ⋃ x : C, (h.chart x).source :=
+  (rfl)
+
+theorem mem_chartDomain_iff {y : T} : y ∈ h.chartDomain ↔ ∃ x : C, y ∈ (h.chart x).source := by
+  rw [← SetLike.mem_coe, coe_chartDomain, mem_iUnion]
+
+theorem chart_source_subset_chartDomain (x : C) : (h.chart x).source ⊆ h.chartDomain :=
+  fun _ hy ↦ h.mem_chartDomain_iff.2 ⟨x, hy⟩
+
+/-- The chart domain of a normal coordinate contains the slice. -/
+theorem subset_chartDomain : C ⊆ h.chartDomain :=
+  fun x hx ↦ h.chart_source_subset_chartDomain ⟨x, hx⟩ (h.mem_chart_source ⟨x, hx⟩)
+
+/-- On the chart domain of a normal coordinate `ν`, a point lies in the slice exactly when `ν`
+vanishes at it. -/
+theorem mem_iff_of_mem_chartDomain {y : T} (hy : y ∈ h.chartDomain) : y ∈ C ↔ ν y = 0 := by
+  obtain ⟨x, hx⟩ := h.mem_chartDomain_iff.1 hy
+  exact (h.isNormalSliceChart_chart x).mem_iff hx
+
+/-- On the chart domain of a normal coordinate `ν`, the slice is the zero set of `ν`. -/
+theorem chartDomain_inter :
+    (h.chartDomain : Set T) ∩ C = (h.chartDomain : Set T) ∩ {y | ν y = 0} :=
+  Set.ext fun _ ↦ and_congr_right h.mem_iff_of_mem_chartDomain
 
 /-- **The charts of a slice** `C` cut out by a normal coordinate `ν`: at each point `x` of `C`,
 the chart `y ↦ (e y).2` of `C` for the normal slice chart `e` that `ν` gives at `x`. It is Tau
@@ -343,6 +378,15 @@ theorem comp_of_finrank_eq [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E�
     (hE : Module.finrank 𝕜 E₀ = Module.finrank 𝕜 E) :
     IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C) :=
   h.comp hf (hf.mem_modelWithCorners_interior_iff I₀ I hE)
+
+/-- **A normal coordinate restricted to an open set.** If `ν` is a normal coordinate of `C ⊆ T`,
+then for every open set `U` of `T`, charted as an open subset, the restriction of `ν` to `U` is a
+normal coordinate of the trace of `C` on `U`, for the same models: the inclusion of `U` is a
+local homeomorphism that respects the manifold interiors (`ModelWithCorners.interior_open`). -/
+theorem restrict (h : IsNormalCoordinate I I' ν C) (U : Opens T) :
+    IsNormalCoordinate I I' (ν ∘ Subtype.val : U → F) (Subtype.val ⁻¹' C) :=
+  h.comp U.isOpenEmbedding'.isLocalHomeomorph fun _ ↦ by
+    rw [ModelWithCorners.interior_open, mem_preimage]
 
 /-- **The restriction to the slices respects their interiors.** Let `f : T' → T` send a point to
 the manifold interior of `T` exactly when the point lies in that of `T'`, and let `ν` and `ν ∘ f`

@@ -18,9 +18,9 @@ import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
 /-!
 # The graph coordinates in isothermal charts are weak Cauchy–Riemann solutions
 
-Let `c k → c₀` be a sequence in the thickened space of a finite set `A` of data whose
-charts have unfoldings everywhere, and let the graph coordinates of `c₀` along a fibre chart
-`σ α`, read in charts (`thickened.graphCoordInCharts`), satisfy at a point `w₀` the hypotheses of
+Let `c k → c₀` be a sequence in the thickened space of a finite set `A` of data, and let
+the graph coordinates of `c₀` along a fibre chart `σ α`, read in charts
+(`thickened.graphCoordInCharts`), satisfy at a point `w₀` the hypotheses of
 `thickened.exists_isOpen_eventually_forall_graphCoordInCharts`. This file reads them, for all
 but finitely many `k`, in isothermal charts `ε k` of the fibre structures over the points
 `thickened.chartBase A α (c k)`, and shows that they then have every property that Tau Ceti's
@@ -185,9 +185,8 @@ private theorem thickened.exists_closedBall_isCompact_eventually_mapsTo [FiniteD
 
 /-- **The graph coordinates in isothermal charts are weak Cauchy–Riemann solutions along a
 sequence.** For a target modelled without boundary on a finite-dimensional space and a jointly
-smooth family `Jfam` over a manifold `P` with model `IP`, possibly with boundary, let the charts
-of all the data of `A` have unfoldings everywhere,
-let `c₀`, `α`, `σ`, `R`, `b₀`, `y₀` and `w₀` satisfy the hypotheses of
+smooth family `Jfam` over a manifold `P` with model `IP`, possibly with boundary, let `c₀`,
+`α`, `σ`, `R`, `b₀`, `y₀` and `w₀` satisfy the hypotheses of
 `thickened.exists_isOpen_eventually_forall_graphCoordInCharts`, and let `c k → c₀`. Write
 `G c = thickened.graphCoordInCharts A α (σ α) R y₀ c` and `V = (A → ℂ) × F`. Then for some `N`
 there are partial homeomorphisms `ε₀`, `ε k` of `ℂ`, an open set `T` and fields `J₀`, `J k` on
@@ -208,7 +207,7 @@ there are partial homeomorphisms `ε₀`, `ε k` of `ℂ`, an open set `T` and f
 theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
     [FiniteDimensional ℝ F] [I.Boundaryless]
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
+    {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
@@ -264,7 +263,7 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
   have hA₀ : A ≠ ∅ := Finset.ne_empty_of_mem α.property
   -- An open set `U ∋ w₀` on which the graph coordinates near `c₀` are holomorphic and converge.
   obtain ⟨U, hUo, hw₀U, hev, hconv⟩ :=
-    thickened.exists_isOpen_eventually_forall_graphCoordInCharts hA hσ hR hw hγ hb hu
+    thickened.exists_isOpen_eventually_forall_graphCoordInCharts hσ hR hw hγ hb hu
   have h0 := hev.self_of_nhds
   -- A closed disc `Kc` around `w₀` in `U`, and a compact set `K` of values on which the skew
   -- structure at the parameter of `c₀` is read in charts, containing those of `G c₀` on `Kc` in
@@ -332,7 +331,7 @@ their derivatives converge uniformly to that of `G c₀`. -/
 theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
     [FiniteDimensional ℝ F] [I.Boundaryless]
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
+    {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
@@ -356,7 +355,7 @@ theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
   set G := thickened.graphCoordInCharts A α (σ α) R y₀
   obtain ⟨N, ε₀, ε, hw₀, hε₀1, -, hεk, hεC, hεD, T, hT₀, -, -, -, -, -, -, J₀, J, -, hJk, hJt,
       -, -, hsol, hsol2, -, huC⟩ :=
-    thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm hJ hA hσ hR hw hγ hb hu hc
+    thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm hJ hσ hR hw hγ hb hu hc
   -- The maps read in the isothermal charts converge in `C¹` on `T`.
   obtain ⟨hu1, hu₀1, hDconv⟩ :=
     tendstoLocallyUniformlyOn_fderiv_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn
@@ -429,7 +428,7 @@ theorem thickened.continuousAt_fderiv_graphCoordInCharts
     [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
     [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
+    {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
@@ -454,7 +453,7 @@ theorem thickened.continuousAt_fderiv_graphCoordInCharts
   rw [ContinuousAt, tendsto_nhds_iff_seq_tendsto]
   intro x hx
   obtain ⟨U, hU, hwU, hC1, -, hD⟩ :=
-    thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts hJ hA hσ hR hw hγ hb hu
+    thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts hJ hσ hR hw hγ hb hu
       ((continuous_fst.tendsto _).comp hx)
   have hx₂ : Tendsto (fun k ↦ (x k).2) atTop (𝓝[U] w₀) := by
     have h := (continuous_snd.tendsto _).comp hx
