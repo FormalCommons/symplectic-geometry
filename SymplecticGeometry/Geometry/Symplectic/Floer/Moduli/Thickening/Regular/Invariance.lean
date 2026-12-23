@@ -102,13 +102,12 @@ private theorem cylinderTarget_comp_add (f : x ⟶ y) (i : Fin (x.domain.length 
   refine ⟨?_, fun z ↦ hp (z.1 + c, z.2), ?_⟩
   · refine (hs.comp (((contDiff_fst.add (contDiff_const (c := c))).prodMk
       contDiff_snd).contMDiff)).congr fun z ↦ ?_
-    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M))
-      (PreTrajectory.Iso.u_cylinderPoint f.val.hom i z).symm
+    have h := PreTrajectory.Iso.cylinderMap_add_cylinderShift f.val.hom i z.1 z.2
+    rw [PreTrajectory.cylinderMap_apply, PreTrajectory.cylinderMap_apply] at h
+    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M)) h.symm
   · obtain ⟨R, hR⟩ := hc
     refine ⟨R + |c|, fun z hz ↦ hR _ ?_⟩
-    have := abs_sub_abs_le_abs_sub z.1 (-c)
-    simp only [sub_neg_eq_add, abs_neg] at this
-    exact (le_sub_iff_add_le.2 hz).trans this
+    exact (le_sub_iff_add_le.2 hz).trans (abs_sub_abs_le_abs_add _ _)
 
 /-- A target of `y` on the sphere component `ε.toIso.vertexEquiv a`, composed with the real
 differential of `ε.toIso.componentDiffeomorph a`, is a target of `x` on the component `a`: it is
@@ -153,7 +152,7 @@ private theorem sphereTarget_comp_mfderiv (f : x ⟶ y) {a : x.domain.V}
       fun V ↦ ?_
     exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M))
       (PreTrajectory.Iso.u_spherePoint f.val.hom ha V.proj).symm
-  · rw [curve_attachmentPoint_vertexEquiv f
+  · rw [PreTrajectory.Iso.curve_attachmentPoint_vertexEquiv f.val.hom
         (PreTrajectory.Iso.cylinderShift_vadd_flowLine f.val.hom) ha,
       ← PreTrajectory.Iso.u_spherePoint f.val.hom ha z,
       ← ε.toIso.realMFDeriv_mk a (z : OnePoint ℂ), ← show (ε.toIso ⟨a, z⟩).snd = φ z from

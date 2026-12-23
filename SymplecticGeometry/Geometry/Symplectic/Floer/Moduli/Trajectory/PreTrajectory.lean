@@ -824,16 +824,6 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
     ← TrajectoryDomain.componentDiffeomorph_cylinders_coe,
     componentDiffeomorph_cylinders_cylinderExp, TrajectoryDomain.coe_cylinderPoint]
 
-/-- **An isomorphism of pre-trajectories intertwines their maps `u` on the cylinders**: the value
-of `y.u` at the point `(s + cylinderShift e i, t)` of the `i`-th cylinder of `y` is that of `x.u`
-at the point `(s, t)` of the `i`-th cylinder of `x`. -/
-theorem u_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    y.u (y.domain.cylinderPoint
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
-        (z.1 + e.cylinderShift i, z.2)) =
-      x.u (x.domain.cylinderPoint i z) := by
-  rw [← puncturedHomeomorph_cylinderPoint, u_puncturedHomeomorph]
-
 /-- **An isomorphism of pre-trajectories intertwines their maps `u` on the spheres**: on a component
 `a` that is not a cylinder, the value of `y.u` at the image of `z` under
 `e.domainIso.toIso.componentDiffeomorph a` is that of `x.u` at `z`. -/
@@ -890,6 +880,27 @@ theorem cylinderShift_vadd_flowLine (e : x ⟶ y) (i : Fin (x.domain.length + 1)
   simp only [puncturedHomeomorph_cylinderPoint, map_cylinderPoint] at h
   rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
     ← SimplexFlowLine.coe_curve_apply, h]
+
+/-- **The flow line at a point of attachment under an isomorphism.** For an isomorphism
+`e : x ⟶ y` of pre-trajectories, with isomorphism of domains `ε`, and flow lines `ℓ` of the
+cylinders of `x` and `ℓ'` of those of `y` such that `ℓ' i` translated by `cylinderShift e i` is
+`ℓ i`, take a component `a` of `x` that is not a cylinder. The curve of the flow line of `x` at the
+cylinder where `a` is attached, at the first cylindrical coordinate of the point of attachment, is
+that of `y` at the corresponding point for the component `ε.toIso.vertexEquiv a`. -/
+theorem curve_attachmentPoint_vertexEquiv (e : x ⟶ y)
+    {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
+    {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
+    (hℓ : ∀ i, e.cylinderShift i +ᵥ ℓ' (Fin.cast (congrArg (· + 1)
+      (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) = ℓ i)
+    {a : x.domain.V} (ha : a ∉ range x.domain.cylinders) :
+    (ℓ (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1 =
+      (ℓ' (y.domain.attachedIndex (e.domainIso.toIso.vertexEquiv a))).curve
+        (OnePoint.cylinderCoord
+          (y.domain.attachmentPoint (e.domainIso.toIso.vertexEquiv a))).1 := by
+  rw [TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv _ ha,
+    cylinderCoord_cylinderScaling, Prod.fst_add,
+    TrajectoryDomain.attachedIndex_vertexEquiv, ← SimplexFlowLine.curve_vadd, hℓ]
 
 /-- **An isomorphism of pre-trajectories carries the maps of the cylinders along the translation in
 `s`**: the map of the `i`-th cylinder of `y` at `(s + cylinderShift e i, t)` is the map of the

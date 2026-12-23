@@ -181,27 +181,6 @@ theorem cylinderLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.
   -- only propositionally; both are `E`
   rfl
 
-/-- **The flow line at a point of attachment under an isomorphism.** For an isomorphism
-`f : x ⟶ y` of thickened trajectories, with isomorphism of domains `ε`, and flow lines `ℓ` of the
-cylinders of `x` and `ℓ'` of those of `y` such that `ℓ' i` translated by `cylinderShift f i` is
-`ℓ i`, take a component `a` of `x` that is not a cylinder. The curve of the flow line of `x` at the
-cylinder where `a` is attached, at the first cylindrical coordinate of the point of attachment, is
-that of `y` at the corresponding point for the component `ε.toIso.vertexEquiv a`. -/
-theorem curve_attachmentPoint_vertexEquiv (f : x ⟶ y)
-    {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
-    {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
-    (hℓ : ∀ i, f.val.hom.cylinderShift i +ᵥ ℓ' (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) = ℓ i)
-    {a : x.domain.V} (ha : a ∉ range x.domain.cylinders) :
-    (ℓ (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1 =
-      (ℓ' (y.domain.attachedIndex (f.val.hom.domainIso.toIso.vertexEquiv a))).curve
-        (OnePoint.cylinderCoord
-          (y.domain.attachmentPoint (f.val.hom.domainIso.toIso.vertexEquiv a))).1 := by
-  rw [TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv _ ha,
-    PreTrajectory.Iso.cylinderCoord_cylinderScaling, Prod.fst_add,
-    TrajectoryDomain.attachedIndex_vertexEquiv, ← SimplexFlowLine.curve_vadd, hℓ]
-
 /-- **The thickened operator on a sphere under an isomorphism.** For an isomorphism `f : x ⟶ y`
 of thickened trajectories, with isomorphism of domains `ε` and homeomorphism of punctured domains
 `ι`, a family `w` of unfoldings at the points `y.b α`, transported along `Iso.b_eq` to the points
@@ -228,7 +207,7 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   set φ := ε.toIso.componentDiffeomorph a
   set ha' := mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 ha
   set j := SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
-  have hJ := curve_attachmentPoint_vertexEquiv f hℓ ha
+  have hJ := PreTrajectory.Iso.curve_attachmentPoint_vertexEquiv f.val.hom hℓ ha
   have hu : (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) =
       (fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ :=
     funext fun z ↦ by
