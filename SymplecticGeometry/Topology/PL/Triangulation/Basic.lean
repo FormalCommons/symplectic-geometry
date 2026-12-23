@@ -262,10 +262,8 @@ theorem stdSimplex_ι : (stdSimplex ι).ι = ι :=
 
 /-- The triangulating complex of `OrderedTriangulation.stdSimplex ι` is the full complex on
 `ι`. -/
-@[simp]
 theorem stdSimplex_K : (stdSimplex ι).K = (⊤ : AbstractSimplicialComplex ι) :=
-  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
-  rfl
+  (rfl)
 
 variable {ι}
 
