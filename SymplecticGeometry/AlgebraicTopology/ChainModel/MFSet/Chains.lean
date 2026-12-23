@@ -115,7 +115,9 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
   continuous map commute with the differential.
 * `SymplecticGeometry.MFSet.chainsMap_f_chainsLof`, `SymplecticGeometry.MFSet.chainsMap_id`,
   `SymplecticGeometry.MFSet.chainsMap_comp`: the map of chains over `R` sends the summand of a
-  generator to that of its image, and is functorial.
+  generator to that of its image, and is functorial; on elements, see
+  `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply` and
+  `SymplecticGeometry.MFSet.chainsMap_f_tmul_intChainsLof`.
 
 ## References
 
@@ -767,7 +769,7 @@ end Chains
 
 section Functoriality
 
-variable {X' X'' : Type v} [TopologicalSpace X'] [TopologicalSpace X'']
+variable {X' X'' : Type*} [TopologicalSpace X'] [TopologicalSpace X'']
 
 open scoped Classical in
 /-- The map of chains over `ℤ` of degree `n` induced by a continuous map `f : X → X'`: it sends
@@ -821,6 +823,11 @@ theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
   exact Finset.sum_congr rfl fun s _ =>
     (intChainsMap_intChainsLof f (g.face s.val s.property)
       (Y.faceCoeff g.idx s.val s.property z)).symm
+
+section Complex
+
+-- From here on the maps are morphisms in one category of modules, so the spaces share a universe.
+variable {X' X'' : Type v} [TopologicalSpace X'] [TopologicalSpace X'']
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a continuous map `f : X → X'`. -/
@@ -895,22 +902,32 @@ theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
 variable (R) in
 /-- The map of chains over `R` induced by a continuous map `f` sends the summand of a generator
 `g` identically to the summand of its image under `f`. -/
-@[simp]
 theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) :
     ((chainsMap R f).f n).hom ∘ₗ chainsLof R g = chainsLof R (g.postcomp f) := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  -- The extension of scalars of `intChainsMap f n` is its base change.
-  have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom (Y.intChainsMap f n) :
-        ModuleCat.of ℤ (Y.intChains X n) ⟶ ModuleCat.of ℤ (Y.intChains X' n))))
-    (r ⊗ₜ Y.intChainsLof g z)
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, ModuleCat.hom_ofHom,
-    intChainsMap_intChainsLof, ModuleCat.extendScalarsAlgebraMapIso_inv_tmul,
-    ModuleCat.extendScalarsAlgebraMapIso_inv_tmul] at h
   rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f]
-  exact h.symm
+  exact (ModuleCat.ExtendScalars.map_tmul _ _ r _).trans
+    (congrArg (r ⊗ₜ[ℤ, algebraMap ℤ R] ·) (intChainsMap_intChainsLof f g z))
+
+variable (R) in
+/-- The map of chains over `R` induced by a continuous map `f` sends an element of the summand of
+a generator `g` to the same element of the summand of its image under `f`. -/
+@[simp]
+theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X n)
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    ((chainsMap R f).f n).hom (chainsLof R g x) = chainsLof R (g.postcomp f) x :=
+  LinearMap.congr_fun (chainsMap_f_chainsLof R f g) x
+
+/-- The map of chains over `R` induced by a continuous map `f` sends `r ⊗ z`, for `z` in the
+summand over `ℤ` of a generator `g`, to `r ⊗ z` with `z` in the summand of the image of `g`
+under `f`. -/
+@[simp]
+theorem chainsMap_f_tmul_intChainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((chainsMap R f).f n).hom
+        (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) =
+      (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof (g.postcomp f) z : (Y.chains X' R).X n) := by
+  rw [← chainsLof_tmul, ← chainsLof_tmul, chainsMap_f_chainsLof_apply]
 
 variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/
@@ -940,6 +957,8 @@ def chainsFunctor : TopCat.{v} ⥤ ChainComplex (ModuleCat.{max u v w} R) ℕ wh
   map_comp f f' := chainsMap_comp R f.hom f'.hom
 
 end Chains
+
+end Complex
 
 end Functoriality
 
