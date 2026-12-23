@@ -335,7 +335,8 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`
     gives the sign), and conjugating by a cylinder from `x` to
     `y` changes neither the chain class nor, so, the range.
-    API: for loops `x y` in `c`, `CylinderClass.equivTorusClasses x :
+    API: for loops `x y` in `c`, in the sibling `CylinderClass/Torsor.lean`,
+    `CylinderClass.equivTorusClasses x :
     CylinderClass x x ≃ torusClasses ⟦x⟧`, sending `mk w` to the class of
     `chain w - chain (refl x)`, and the `AddTorsor (torusClasses ⟦x⟧)
     (CylinderClass x y)`, an instance under `[Nonempty (CylinderClass x y)]`
@@ -486,7 +487,7 @@ The convention: in the laws $a(hp)=a(p)+\langle\omega,h\rangle$ and
 $\operatorname{gr}(hp)=\operatorname{gr}(p)+2\langle c_1,h\rangle$ of
 `D7YBY@5`, the pairings on $H_2(M;\mathbb Z)$ are
 `closedFormHomologyPeriod ω'` and `chernHomologyHom`, and the torsor is the
-one of `CylinderClass/Basic.lean`, with the plan's orientation of cylinders.
+one of `CylinderClass/Torsor.lean`, with the plan's orientation of cylinders.
 Tau Ceti's numbers of spheres, `firstChernHom` and `sphereIntegralHom`, are
 minus these pairings on Hurewicz classes. So the sign change sits only in the
 comparison with `DiscCappedOrbit`, which is given the negated
@@ -553,7 +554,7 @@ and action laws on both sides force this map on the groups.
   lemmas of `Geometry/Manifold/SmoothSingular/FundamentalClass.lean`.
 
 Issues, in build order: #23503 (cylinder classes) and #23504 (torus
-classes and the torsor) for `CylinderClass/Basic.lean`; #23506 for
+classes and the torsor) for `CylinderClass/Basic.lean` and `Torsor.lean`; #23506 for
 `ReferenceLoop.lean`, which can start at once; and, after both, #23507 for
 the smooth representatives, the type, the action of `torusClasses c`,
 `action`, `chernHomologyHom` and `grading` with their lemmas, and #23508

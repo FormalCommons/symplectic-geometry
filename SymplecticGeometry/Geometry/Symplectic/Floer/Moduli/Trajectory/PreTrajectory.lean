@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
