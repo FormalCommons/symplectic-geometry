@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.Topology.ContinuousOn
 import TauCeti.Geometry.Manifold.Submersion.Basic
 import TauCeti.Topology.Constructions.Pi
 
@@ -450,12 +451,8 @@ marks of `c`. Then the set of `z ∈ V` at which `σ z` lies in the open set `O`
 open. -/
 theorem isOpen_setOf_mem_O [TopologicalSpace Z] (hV : IsOpen V) (hσ : ContinuousOn σ V)
     (hσV : Set.MapsTo σ V (c.newMarkPositions r')) :
-    IsOpen {z | ∃ hz : z ∈ V, (⟨σ z, hσV hz⟩ : c.newMarkPositions r') ∈ t.O} := by
-  obtain ⟨W, hW, hWO⟩ := isOpen_induced_iff.mp t.O.isOpen
-  convert hσ.isOpen_inter_preimage hV hW using 1
-  ext z
-  simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage, ← SetLike.mem_coe, ← hWO,
-    exists_prop]
+    IsOpen {z | ∃ hz : z ∈ V, (⟨σ z, hσV hz⟩ : c.newMarkPositions r') ∈ t.O} :=
+  hσ.isOpen_setOf_mem_of_mapsTo hV hσV t.O.isOpen
 
 /-- A point of `V` at which `σ` takes the value `(b₀, y₀)`, the centre of the transition, lies in
 the set of `Transition.isOpen_setOf_mem_O`. -/
