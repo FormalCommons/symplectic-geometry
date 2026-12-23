@@ -304,7 +304,7 @@ open OrderedTriangulation.Retriangulation (Vertex) in
 `s` be a stratum of dimension `0` whose subcomplex has the face `{v}`, so that it is the single
 vertex `v`, and let `w` be the vertex of `r` at the point `Pi.single v 1`. Such a vertex exists,
 since `r.complex` subdivides the coordinate complex, whose vertices are the points
-`Pi.single v 1` (`Geometry.SimplicialComplex.IsSubdivision.vertices_subset`). As a function on
+`Pi.single v 1` (`OrderedTriangulation.Retriangulation.single_mem_vertices`). As a function on
 finite sets of vertices, the fundamental chain of `z` for `r` is the single function at `{w}` with
 the coefficient of `{v}` in `z`. -/
 theorem toFinsetFinsupp_fundamentalChain_of_dim_eq_zero {s : X.Idx} (hs : X.dim s = 0)
