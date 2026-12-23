@@ -467,7 +467,7 @@ so the moving term is the pullback along `x.φ α`. -/
 theorem movingPullback_self (e : α.val.2.E)
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
     (y : M) :
-    x.movingPullback w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) z y =
+    x.movingPullback w α e x.u (x.domain.simplexCoord x.flowLine) z y =
       α.val.2.chart.pullback (α.val.2.perturbation e).val (x.φ α) (fun _ ↦ y) z := by
   rw [movingPullback_of_followsMarks e (x.followsMarks_self w α),
     x.pullback_movingIso_followsMarks_self w α e]
