@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Manifold.Riemannian.Orientation.Rotation
 import SymplecticGeometry.Analysis.InnerProductSpace.TwoDim
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Analysis.Complex.Beltrami.Isothermal
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Orientation.AlmostComplex
@@ -152,9 +153,8 @@ theorem exists_isothermal_coordinates [I.Boundaryless] (o : Manifold.Orientation
   refine ⟨ψ, hx, fun y hy ↦ ?_⟩
   let := o.fact_finrank_tangentSpace y
   refine (o.orientationAt y).isConformalMap_of_map_rightAngleRotation (fun v ↦ ?_) ?_
-  · rw [← rightAngleAlmostComplexStructure_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-  NormedSpace.fromTangentSpace_apply,
-      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  · rw [← rightAngleAlmostComplexStructure_apply, mvfderiv_eq_mfderiv_apply,
+      mvfderiv_eq_mfderiv_apply]
     exact ((hψ y hy).mfderiv_apply_commute v).trans
       (SmoothAlmostComplexStructure.ofComplexManifold_apply (E := ℂ) _ _)
   · -- The derivative of a partial diffeomorphism is injective, and the tangent plane is not zero.

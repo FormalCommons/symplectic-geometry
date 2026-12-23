@@ -334,7 +334,7 @@ theorem mfderiv_compatibleCLM_mem (J : 𝒥) (a : ω.compatibleModel) :
 theorem mvfderiv_compatibleCLM_mem_compatibleTangentSpace (J : 𝒥)
     (a : TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :
     (dι[ω] J a).toLinearMap ∈ ω.compatibleTangentSpace J.val := by
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [mvfderiv_eq_mfderiv_apply]
   exact mem_compatibleTangentSpaceCLM.1 (mfderiv_compatibleCLM_mem J a)
 
 /-- The ambient reading of a tangent vector at `J` is in the tangent space at `J` of the
@@ -496,8 +496,7 @@ theorem mvfderiv_compatibleCLM_compatibleTransport (J : 𝒥)
   have h2 := mfderiv_comp J (Ψ.arrowCongr Ψ).mdifferentiableAt
     ((contMDiff_compatibleCLM (n := 1)).mdifferentiableAt one_ne_zero (x := J))
   rw [hcomp, h2, ContinuousLinearEquiv.mfderiv_eq] at h1
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [mvfderiv_eq_mfderiv_apply, mvfderiv_eq_mfderiv_apply]
   exact (congrArg (fun L => L a) h1).symm
 
 /-- **Transitivity.** The linear symplectomorphisms act transitively on the `ω`-compatible

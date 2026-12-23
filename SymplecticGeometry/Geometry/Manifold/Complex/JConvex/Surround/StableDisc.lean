@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Tangent
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
@@ -111,8 +112,7 @@ theorem mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero
     (hg.comp p₀ hΨd).mdifferentiableAt (Φ.symm.mdifferentiableAt (by simp)
       (Φ.map_source hsrc)) (Φ.left_inv hsrc), ContinuousLinearMap.coe_coe,
     Φ.mfderiv_symm_apply_mfderiv_apply (by simp) hsrc,
-    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-    mfderiv_eq_fderiv]
+    mvfderiv_eq_mfderiv_apply, mfderiv_eq_fderiv]
   -- `n` is a tangent vector at `p₀`; restate the claim for vectors of the model space.
   have h₀ (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       (hv : v ∈ LinearMap.ker (modelDiscProj k m).toLinearMap) :
