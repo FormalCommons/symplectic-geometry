@@ -2095,7 +2095,8 @@ In order; each names what it waits for.
     `Thickening/FootprintHomeomorph.lean` for presented maps (step 4).
     Waits for 8p.
 8r. `Thickening/OfGraphDatum.lean`: `GraphDatum.toPresentedMap`, over
-    `Datum.ofPerturbationForms ∅ h c Fin.elim0` (step 3), `PresentedMap.toThickenedMap`,
+    `Datum.ofPerturbationForms ∅ h c Fin.elim0` (step 3),
+    `PresentedMap.toThickenedMap`,
     `PresentedMap.exists_continuousAt_toThickenedMap` and
     `exists_graphSet_subset_of_mem_nhds` (steps 5 and 6); this is
     #24432. Waits for 8q, 9g and `StableMap/GraphNeighbourhood.lean`
