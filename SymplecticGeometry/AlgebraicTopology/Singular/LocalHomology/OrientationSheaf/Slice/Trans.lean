@@ -820,12 +820,8 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
   refine Eq.trans ?_
     (Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_right _ _ _).symm
   rw [twoStepSliceOrientationSheafIso_hom]
-  -- `erw` here and below: the sheaves of the steps agree with those of
-  -- `TopCat.Sheaf.stalkFunctor_map_comp_hom_apply` and of the stalk lemmas only up to unfolding
-  -- `Functor.comp_obj` and `sheafCompose_obj_obj`, and the pullback along `ψ` with that along the
-  -- inverse of `TopCat.isoOfHomeo φ`. The last two steps stay together, as the stalk lemma of the
-  -- pushforward reads them.
-  erw [TopCat.Sheaf.stalkFunctor_map_comp_hom_apply, TopCat.Sheaf.stalkFunctor_map_comp_hom_apply]
+  -- The last two steps stay together, as the stalk lemma of the pushforward reads them.
+  rw [TopCat.Sheaf.stalkFunctor_map_comp_hom_apply, TopCat.Sheaf.stalkFunctor_map_comp_hom_apply]
   set t := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
     (h.twoStepSliceFstIso k).hom.hom s with ht
   have hhead := h.stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom k
@@ -837,6 +833,9 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
     (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)
     (h.isNormalCoordinate_sndSlice.sliceOrientationSheafIso k).hom y) z
   simp only [ConcreteCategory.comp_apply] at hB
+  -- `erw` here and below: the sheaves of the steps agree with those of the stalk lemmas only up to
+  -- unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`, and the pullback along `ψ` with that
+  -- along the inverse of `TopCat.isoOfHomeo φ`
   erw [← hB]
   have hCD := fun z ↦ ConcreteCategory.congr_hom
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph
