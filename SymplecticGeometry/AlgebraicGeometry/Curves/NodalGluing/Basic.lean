@@ -167,6 +167,12 @@ theorem dense_compl_flagPointSet_of_perfectSpace [∀ i, TopologicalSpace (X i)]
     Dense (flagPointSet d)ᶜ :=
   (flagPointSet_finite d).dense_compl
 
+/-- The chosen lift to the normalization of a point of the glued curve that is not a node is not
+a flag point. -/
+theorem out_notMem_flagPointSet {y : GluedCurve d} (hy : y ∉ nodeSet d) :
+    y.out ∉ flagPointSet d := by
+  rwa [← preimage_nodeSet, mem_preimage, Quotient.out_eq]
+
 /-- **The points glued to a flag point.** A point of the normalization has the same class in the
 glued curve as the flag point selected by `p` exactly when it is that flag point or the other point
 of the same flag pair. -/

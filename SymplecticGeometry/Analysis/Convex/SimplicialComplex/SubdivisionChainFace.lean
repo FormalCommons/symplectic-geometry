@@ -126,16 +126,13 @@ theorem map_subdivisionChain_single_apply_of_not_subset {A M : SimplicialComplex
         (subdivisionChain A M hM (Finsupp.single ρ 1)) τ = 0 := by
   by_cases hτM : τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ M.faces
   · have hs := map_subtype_realizationCellOfMemFaces hτM (by rw [Finset.card_map, τ.property])
-    rw [map_addSingletonsMap_vertexSchemeInclusion_apply_of_map_subtype_eq hML hmono _ hs]
-    by_cases hσ : ∃ σ : RealizationCell
-        (addSingletons A.vertices A.vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
-        convexHull ℝ (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-          convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ A.vertices)) : Set E)
-    · obtain ⟨σ, hσ⟩ := hσ
-      rw [subdivisionChain_apply_of_convexHull_subset hM _ _ σ (by rwa [hs]),
-        Finsupp.single_eq_of_ne (by rintro rfl; exact hτρ hσ), zero_mul]
-    · push Not at hσ
-      exact subdivisionChain_apply_of_forall_not_subset hM _ _ (by rwa [hs])
+    rw [map_addSingletonsMap_vertexSchemeInclusion_apply_of_map_subtype_eq hML hmono _ hs,
+      ← Finsupp.notMem_support_iff]
+    intro ht
+    obtain ⟨σ, hσ, hsub⟩ :=
+      exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain hM ht
+    obtain rfl := Finset.mem_singleton.1 (Finsupp.support_single_subset hσ)
+    exact hτρ (by rwa [hs] at hsub)
   · exact map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero hML _ hτM
 
 variable (K L) in

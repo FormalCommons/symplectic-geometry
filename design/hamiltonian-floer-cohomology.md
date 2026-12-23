@@ -951,7 +951,7 @@ final theorem does not use them.
    `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces`, which
    needs `γ' y₀ 0 = y₀ ≠ 0`; `apply_eq` is `readStable_read`. About 200
    lines, in a new file `Morse/Gradient/ParamChainBase.lean` that imports
-   `ParamChainChart/Basic.lean` and `ParamChainChart/ExitGraphs.lean`.
+   `ParamChainChart/Basic.lean`, and through it `ParamChainChart/ExitGraphs.lean`.
 
 2. *The induction* (`BoxChainData.exists_isParamChart_of_brokenChain`, for
    every `n`, in a new file `Morse/Gradient/ParamChainInduction.lean`). It
