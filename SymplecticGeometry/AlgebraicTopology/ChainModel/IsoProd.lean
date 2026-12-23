@@ -37,6 +37,9 @@ MF-sets needs [Pardon2016, §8.7.1].
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.Iso.prod_id`, `SymplecticGeometry.PLCell.Iso.prod_comp`,
+  `SymplecticGeometry.PLCell.Iso.prod_eqToHom`: the product of isomorphisms of cells, in the
+  groupoid of cells, preserves identities, composition and the isomorphisms `eqToHom`.
 * `SymplecticGeometry.PLCell.faceProdIso_comp_prod_faceTopIso`: `faceProdIso` at the greatest
   strata, read through the isomorphisms `faceTopIso`.
 * `SymplecticGeometry.PLCell.faceProdIso_face_comp_faceProdIso`: faces of `faceProdIso`, read
@@ -174,6 +177,39 @@ composites. -/
 theorem prod_comp_prod (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'') :
     ⇑(f'.prod g') ∘ ⇑(f.prod g) = ⇑((f.trans f').prod (g.trans g')) := by
   rw [← prod_trans, coe_trans]
+
+section Groupoid
+
+open CategoryTheory
+
+/-- The product of isomorphisms of cells preserves composition in the groupoid of cells. -/
+@[simp]
+theorem prod_comp (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y' ⟶ Y'') :
+    Eq (α := X.prod Y ⟶ X''.prod Y'') (Iso.prod (f ≫ f') (g ≫ g'))
+      (Iso.prod f g ≫ Iso.prod f' g') :=
+  (prod_trans f g f' g').symm
+
+/-- `PLCell.Iso.prod_comp`, composed on the right with a morphism `h`. -/
+theorem prod_comp_assoc (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y' ⟶ Y'')
+    {W : PLCell.{u}} (h : X''.prod Y'' ⟶ W) :
+    Iso.prod f g ≫ Iso.prod f' g' ≫ h = Iso.prod (f ≫ f') (g ≫ g') ≫ h := by
+  rw [prod_comp, Category.assoc]
+
+/-- The product of the identities of two cells is the identity of the product cell. -/
+@[simp]
+theorem prod_id (X Y : PLCell.{u}) : (Iso.prod (𝟙 X) (𝟙 Y) : X.prod Y ⟶ X.prod Y) = 𝟙 (X.prod Y) :=
+  refl_prod_refl X Y
+
+/-- The product of the isomorphisms `eqToHom` along equalities of cells is the isomorphism
+`eqToHom` along the equality of the product cells. -/
+@[simp]
+theorem prod_eqToHom (h : X = X') (h' : Y = Y') :
+    (Iso.prod (eqToHom h) (eqToHom h') : X.prod Y ⟶ X'.prod Y') =
+      eqToHom (congrArg₂ PLCell.prod h h') := by
+  subst h h'
+  exact prod_id X Y
+
+end Groupoid
 
 end Iso
 
