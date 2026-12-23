@@ -169,7 +169,8 @@ by a compatible retriangulation is the identity. -/
 theorem closedStratumPairHom_isoToPLCell (s : X.Idx) (h : hr.isoToPLCell.idxIso s = s) :
     hr.isoToPLCell.closedStratumPairHom h = 𝟙 (X.closedStratumPair s) := by
   refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
-  rw [Iso.closedStratumPairHom_fst_apply, isoToPLCell_apply, TopPair.Hom.fst_id, TopCat.id_app]
+  rw [Iso.closedStratumPairHom_fst_apply, ← hom_def hr.isoToPLCell, isoToPLCell_apply,
+    TopPair.Hom.fst_id, TopCat.id_app]
 
 /-- The **fundamental singular chain of `s` for `r` in its closed stratum**: the singular chain
 of the closed stratum `X.stratum ⁻¹' Iic s`, with coefficients in `ULift ℤ`, whose singular
@@ -293,7 +294,7 @@ theorem toFinsetFinsupp_fundamentalChain_default (s : X.Idx) (z : X.orientation 
   refine (PLCell.toFinsetFinsupp_fundamentalChain (X := isCompatible_default.toPLCell) s _).trans
     (Iso.toFinsetFinsupp_orientationEquiv_apply _ (fun x ↦ ?_)
       (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z)
-  rw [isoToPLCell_apply]
+  rw [← hom_def isCompatible_default.isoToPLCell, isoToPLCell_apply]
   exact coe_default_e_symm_apply x
 
 

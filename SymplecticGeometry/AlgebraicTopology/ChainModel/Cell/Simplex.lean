@@ -41,7 +41,7 @@ This is what makes the standard simplices with their faces an MF-set [Pardon2016
 ## Main results
 
 * `SymplecticGeometry.PLCell.weights_simplexFaceIso_apply`,
-  `SymplecticGeometry.PLCell.coe_simplexFaceIso_symm_apply`,
+  `SymplecticGeometry.PLCell.coe_inv_simplexFaceIso_apply`,
   `SymplecticGeometry.PLCell.coe_simplexFaceIso_idxIso_apply`: the maps of points and of indices.
 * `SymplecticGeometry.PLCell.simplexFaceIso_top_comp_eqToHom`: at the top stratum, the
   identification is `faceTopIso`.
@@ -143,7 +143,7 @@ of dimension `V.card - 1`.** A point whose weights are supported in `V` goes to 
 the same weights, listed in the increasing order of `V` (`Finset.orderEmbOfFin`); a nonempty set
 `W ⊆ V` of vertices goes to its preimage under this enumeration. -/
 def simplexFaceIso (n : ℕ) (V : (simplex n).Idx) :
-    Iso ((simplex n).face V) (simplex (V.val.card - 1)) where
+    (simplex n).face V ⟶ simplex (V.val.card - 1) where
   toPLHomeomorph :=
     { toHomeomorph := simplexFaceHomeomorph V
       isPLMap := by
@@ -201,11 +201,11 @@ theorem weights_simplexFaceIso_apply (V : (simplex n).Idx) (x : (simplex n).face
 /-- The inverse of the isomorphism from the face of the standard simplex at `V` to a standard
 simplex pushes the weights forward along the increasing enumeration of `V`. -/
 @[simp]
-theorem coe_simplexFaceIso_symm_apply (V : (simplex n).Idx) (y : simplex (V.val.card - 1)) :
-    ((simplexFaceIso n V).symm y).val =
+theorem coe_inv_simplexFaceIso_apply (V : (simplex n).Idx) (y : simplex (V.val.card - 1)) :
+    (inv (simplexFaceIso n V) y).val =
       Convexity.StdSimplex.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)) y := by
-  obtain ⟨x, rfl⟩ := EquivLike.surjective (simplexFaceIso n V) y
-  rw [Iso.symm_apply_apply, coe_simplexFaceIso, ← coe_simplexFaceHomeomorph_symm_apply,
+  obtain ⟨x, rfl⟩ := (ConcreteCategory.bijective_of_isIso (simplexFaceIso n V)).2 y
+  rw [IsIso.hom_inv_id_apply, coe_simplexFaceIso, ← coe_simplexFaceHomeomorph_symm_apply,
     Homeomorph.symm_apply_apply]
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex sends a
@@ -242,9 +242,7 @@ theorem simplexFaceIso_top_comp_eqToHom (n : ℕ) :
       (simplex n).faceTopIso := by
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  -- `hom_def` reads the isomorphisms of cells that are not yet morphisms as morphisms.
-  rw [comp_apply, weights_eqToHom_simplex_apply simplex_dim_top,
-    hom_def (simplexFaceIso n ⊤), weights_simplexFaceIso_apply, hom_def (simplex n).faceTopIso,
+  rw [comp_apply, weights_eqToHom_simplex_apply simplex_dim_top, weights_simplexFaceIso_apply,
     coe_faceTopIso]
   -- The increasing enumeration of all vertices is the identity, up to the cast.
   have h := Finset.orderEmbOfFin_unique (simplex_idx_card_eq (⊤ : (simplex n).Idx))
@@ -266,13 +264,10 @@ theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex n).Idx)
       (simplex n).faceFaceIso V W ≫ simplexFaceIso n W.val := by
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  -- `hom_def` reads the isomorphisms of cells that are not yet morphisms as morphisms.
   rw [comp_apply, comp_apply,
     weights_eqToHom_simplex_apply (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
-    hom_def (simplexFaceIso _ _), weights_simplexFaceIso_apply, Iso.face_apply_coe,
-    hom_def (simplexFaceIso n V), weights_simplexFaceIso_apply, comp_apply,
-    hom_def (simplexFaceIso n W.val), weights_simplexFaceIso_apply,
-    hom_def ((simplex n).faceFaceIso V W), faceFaceIso_apply_coe]
+    weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_simplexFaceIso_apply, comp_apply,
+    weights_simplexFaceIso_apply, faceFaceIso_apply_coe]
   -- The enumeration of the image of `W`, read through the enumeration of `V`, is increasing with
   -- values in `W`, so it is the enumeration of `W`, up to the cast.
   have hc : W.val.val.card - 1 + 1 = ((simplexFaceIso n V).idxIso W).val.card - 1 + 1 := by

@@ -64,7 +64,7 @@ public section
 
 noncomputable section
 
-open Set
+open CategoryTheory Set
 
 namespace SymplecticGeometry
 
@@ -274,7 +274,7 @@ variable (Y Z : PLCell.{u})
 /-- The **symmetry** of products of cells: `X × Y ≃ Y × X`, `(x, y) ↦ (y, x)`, as an isomorphism
 of cells. It is the symmetry of products of triangulations (`OrderedTriangulation.prodComm`) on
 the points, and the swap `OrderIso.prodComm` on the indices of the strata. -/
-def prodComm : Iso (X.prod Y) (Y.prod X) where
+def prodComm : X.prod Y ⟶ Y.prod X where
   toPLHomeomorph := OrderedTriangulation.prodComm X.triangulation Y.triangulation
   idxIso := (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx)
   stratum_apply' p := by
@@ -284,7 +284,7 @@ def prodComm : Iso (X.prod Y) (Y.prod X) where
 /-- The **associator** of products of cells: `(X × Y) × Z ≃ X × (Y × Z)`, as an isomorphism of
 cells. It is the associator of products of triangulations (`OrderedTriangulation.prodAssoc`) on
 the points, and `OrderIso.prodAssoc` on the indices of the strata. -/
-def prodAssoc : Iso ((X.prod Y).prod Z) (X.prod (Y.prod Z)) where
+def prodAssoc : (X.prod Y).prod Z ⟶ X.prod (Y.prod Z) where
   toPLHomeomorph := OrderedTriangulation.prodAssoc X.triangulation Y.triangulation Z.triangulation
   idxIso := OrderIso.prodAssoc X.Idx Y.Idx Z.Idx
   stratum_apply' p := by
@@ -308,14 +308,12 @@ theorem prodComm_idxIso :
 
 @[simp]
 theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) := by
-  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph, OrderedTriangulation.coe_prodComm]
+  rw [← Iso.coe_toPLHomeomorph, hom_def, prodComm_toPLHomeomorph, OrderedTriangulation.coe_prodComm]
 
 /-- The inverse of the symmetry `prodComm X Y` is the symmetry `prodComm Y X`. -/
 @[simp]
-theorem prodComm_symm : (prodComm X Y).symm = prodComm Y X :=
-  Iso.toPLHomeomorph_injective <| by
-    rw [Iso.symm_toPLHomeomorph, prodComm_toPLHomeomorph, prodComm_toPLHomeomorph,
-      OrderedTriangulation.prodComm_symm]
+theorem inv_prodComm : inv (prodComm X Y) = prodComm Y X :=
+  IsIso.inv_eq_of_hom_inv_id (ConcreteCategory.hom_ext _ _ fun p => by simp)
 
 @[simp]
 theorem prodAssoc_toPLHomeomorph :
@@ -328,11 +326,15 @@ theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y
 
 @[simp]
 theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z := by
-  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph, OrderedTriangulation.coe_prodAssoc]
+  rw [← Iso.coe_toPLHomeomorph, hom_def, prodAssoc_toPLHomeomorph,
+    OrderedTriangulation.coe_prodAssoc]
 
+/-- The inverse of the associator `prodAssoc X Y Z` is the inverse of the associator of
+products of types on points. -/
 @[simp]
-theorem coe_prodAssoc_symm : ⇑(prodAssoc X Y Z).symm = (Equiv.prodAssoc X Y Z).symm :=
-  (Iso.coe_toPLHomeomorph_symm _).symm.trans (OrderedTriangulation.coe_prodAssoc_symm _ _ _)
+theorem inv_prodAssoc_apply (p : X.prod (Y.prod Z)) :
+    inv (prodAssoc X Y Z) p = (Equiv.prodAssoc X Y Z).symm p := by
+  rw [Equiv.eq_symm_apply, ← coe_prodAssoc, IsIso.inv_hom_id_apply]
 
 @[simp]
 theorem fst_prodComm_idxIso_apply (s : (X.prod Y).Idx) :
@@ -364,7 +366,7 @@ theorem prod_e_symm_prodComm_val (x : X.prod Y) :
     ((Y.prod X).triangulation.e.symm (prodComm X Y x)).val =
       Finsupp.mapDomain (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι)
         ((X.prod Y).triangulation.e.symm x).val := by
-  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph]
+  rw [← Iso.coe_toPLHomeomorph, hom_def, prodComm_toPLHomeomorph]
   -- `prodComm_e_apply` is stated for `X.triangulation.prod Y.triangulation`, which is
   -- `(X.prod Y).triangulation` (`PLCell.prod_triangulation`) but not syntactically, so it is
   -- applied as a term.
@@ -437,7 +439,7 @@ theorem prod_e_symm_prodAssoc_val (x : (X.prod Y).prod Z) :
       Finsupp.mapDomain
         (Prod.Lex.prodLexAssoc X.triangulation.ι Y.triangulation.ι Z.triangulation.ι)
         (((X.prod Y).prod Z).triangulation.e.symm x).val := by
-  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph]
+  rw [← Iso.coe_toPLHomeomorph, hom_def, prodAssoc_toPLHomeomorph]
   -- `prodAssoc_e_apply` is stated for the products of the triangulations, which are the
   -- triangulations of the product cells (`PLCell.prod_triangulation`) but not syntactically, so it
   -- is applied as a term.
@@ -610,7 +612,7 @@ face of `X` at `s` and the face of `Y` at `t`: the closed stratum of `(s, t)` is
 closed strata, the map of points sends `⟨(x, y), h⟩` to `(⟨x, _⟩, ⟨y, _⟩)`, and the map of indices
 identifies `Set.Iic (s, t)` with `Set.Iic s × Set.Iic t`. -/
 def faceProdIso (s : X.Idx) (t : Y.Idx) :
-    Iso ((X.prod Y).face ((s, t) : (X.prod Y).Idx)) ((X.face s).prod (Y.face t)) where
+    (X.prod Y).face ((s, t) : (X.prod Y).Idx) ⟶ (X.face s).prod (Y.face t) where
   toPLHomeomorph :=
     { toHomeomorph := Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)
       isPLMap := OrderedTriangulation.isPLMap_of_realizationMap (faceProdSimplicialMap X Y s t)
@@ -651,14 +653,14 @@ theorem faceProdIso_apply_snd_coe {s : X.Idx} {t : Y.Idx}
 /-- The inverse of the isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the
 faces maps a pair of points to the pair of the points. -/
 @[simp]
-theorem faceProdIso_symm_apply_coe {s : X.Idx} {t : Y.Idx} (q : (X.face s).prod (Y.face t)) :
-    ((faceProdIso X Y s t).symm q).val = (q.1.val, q.2.val) :=
+theorem inv_faceProdIso_apply_coe {s : X.Idx} {t : Y.Idx} (q : (X.face s).prod (Y.face t)) :
+    (inv (faceProdIso X Y s t) q).val = (q.1.val, q.2.val) :=
   Prod.ext ((faceProdIso_apply_fst_coe _).symm.trans
       (congrArg (fun r : (X.face s).prod (Y.face t) => r.1.val)
-        ((faceProdIso X Y s t).apply_symm_apply q)))
+        (IsIso.inv_hom_id_apply (faceProdIso X Y s t) q)))
     ((faceProdIso_apply_snd_coe _).symm.trans
       (congrArg (fun r : (X.face s).prod (Y.face t) => r.2.val)
-        ((faceProdIso X Y s t).apply_symm_apply q)))
+        (IsIso.inv_hom_id_apply (faceProdIso X Y s t) q)))
 
 /-- The order isomorphism of the indices of `faceProdIso X Y s t` maps an index to a pair whose
 first coordinate is the first coordinate of the index. -/

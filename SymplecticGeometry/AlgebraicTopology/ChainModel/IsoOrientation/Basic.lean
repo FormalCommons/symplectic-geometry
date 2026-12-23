@@ -538,7 +538,7 @@ theorem orientationEquiv_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
   refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv,
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (φ := X.faceVertexEmb ⊤)
-      (fun x ↦ by rw [coe_faceTopIso, face_e_symm_val])
+      (fun x ↦ by rw [← hom_def X.faceTopIso, coe_faceTopIso, face_e_symm_val])
       (fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _)]
 
 /-- The transport of orientation modules along the isomorphism `X.faceFaceIso s t` from the face
@@ -588,7 +588,8 @@ theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_t
       X.orientationProd Y a.val b.val
         (X.faceOrientationEquiv s a z ⊗ₜ Y.faceOrientationEquiv t b w) := by
   set y := (X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w)
-  have he := Iso.toFinsetFinsupp_orientationEquiv_apply _ prod_e_symm_faceProdIso_val
+  have he := Iso.toFinsetFinsupp_orientationEquiv_apply (faceProdIso X Y s t)
+    prod_e_symm_faceProdIso_val
     (fun _ _ ↦ (strictMono_faceProdVertexEmb X Y s t).strictMonoOn _)
     (faceProdIso_idxIso_apply_mk a b)
     (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm y)
