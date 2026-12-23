@@ -60,6 +60,9 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   on the box for all real times, the backward orbit of a point `(0, y)` with `‖y‖ < r` stays in
   the box on the unstable axis, so `(0, y)` is the end of an orbit segment of every length
   `t ≥ 0` in the box that starts on the unstable axis.
+* `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball`: under the same group law, a
+  point `x` of the open box, moved by `Φ t` for a small `t ≤ 0`, has its orbit in the box over
+  `[0, T - t]` whenever the orbit of `x` lies in the box over `[0, T]`.
 * `SymplecticGeometry.eq_zero_of_flow_eq_self`: the only periodic orbit in the box is the fixed
   point, since a periodic orbit in the box is an orbit segment in the box of every length.
   Hence `SymplecticGeometry.flow_eq_zero_of_flow_eq_flow`: two orbit segments in the box from one

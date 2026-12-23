@@ -60,6 +60,11 @@ by the step.
   updated data along its orbit, for all box parameters, gives again such a chain, whose first
   `k + 1` pieces are again a value of the input parametrization with the same slice parameter
   `y`. These are the moves of `ParamChainMove/Icc.lean` for the step's data, discs and bound.
+* `BoxChainData.eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos`,
+  `BoxChainData.eventually_exists_flow_eq_of_read_eq_of_zero`: the orbit conditions in the last
+  box that the backward move asks for, at a positive last parameter and at the parameter `0`,
+  hold for all small times `t ≤ 0` when the entrance disc of the last box lies in the open box.
+  They rest on `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball`.
 
 ## References
 
