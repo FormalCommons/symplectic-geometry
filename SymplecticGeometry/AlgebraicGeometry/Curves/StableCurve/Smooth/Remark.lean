@@ -819,24 +819,6 @@ theorem coe_remarkBase_apply_eq_crossRatio_remarkCoords (hp : p ∈ remarkPositi
   rw [crossRatio_smul, coe_remarkBase hp hC hb, crossRatios_eq_crossRatio h01 h02 h12]
 
 omit [DecidableEq K] [DecidableEq M] in
-/-- **Three labels in which a quadruple has distinct coordinates.** At a position `p`, for every
-quadruple `q` there are three labels `s` such that the coordinates `remarkCoords s p` of `q 0`,
-`q 1`, `q 2` are pairwise distinct, so that `coe_remarkBase_apply_eq_crossRatio_remarkCoords`
-applies. -/
-theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 4 ↪ K ⊕ M) :
-    ∃ s : Fin 3 ↪ K ⊕ M, remarkCoords s p (q 0) ≠ remarkCoords s p (q 1) ∧
-      remarkCoords s p (q 0) ≠ remarkCoords s p (q 2) ∧
-      remarkCoords s p (q 1) ≠ remarkCoords s p (q 2) := by
-  classical
-  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
-  -- A component on which the first three marks of `q` lie apart in the tree with moved marks,
-  -- and three labels whose marks in `C` lie apart on it.
-  obtain ⟨v, hv⟩ := exists_pairwise_ne_pointToward (C := remarkTree hC hp hb) q
-  obtain ⟨s, hs⟩ := exists_embedding_injective_pointToward hC v
-  obtain ⟨g, hg⟩ := exists_pgl_smul_pointToward_remarkTree hp hC hb hs
-  exact ⟨s, by simpa only [hg, ne_eq, smul_left_cancel_iff] using hv⟩
-
-omit [DecidableEq K] [DecidableEq M] in
 /-- **Three labels in which a triple has distinct coordinates.** At a position `p`, for every
 triple of labels `t` there are three labels `s` such that the coordinates `remarkCoords s p` of
 `t 0`, `t 1`, `t 2` are pairwise distinct. -/
@@ -850,6 +832,18 @@ theorem exists_injective_remarkCoords (hp : p ∈ remarkPositions h) (t : Fin 3 
   obtain ⟨s, hs⟩ := exists_embedding_injective_pointToward hC v
   obtain ⟨g, hg⟩ := exists_pgl_smul_pointToward_remarkTree hp hC hb hs
   exact ⟨s, fun i j hij ↦ hv (by simpa only [hg, smul_left_cancel_iff] using hij)⟩
+
+omit [DecidableEq K] [DecidableEq M] in
+/-- **Three labels in which a quadruple has distinct coordinates.** At a position `p`, for every
+quadruple `q` there are three labels `s` such that the coordinates `remarkCoords s p` of `q 0`,
+`q 1`, `q 2` are pairwise distinct, so that `coe_remarkBase_apply_eq_crossRatio_remarkCoords`
+applies. -/
+theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 4 ↪ K ⊕ M) :
+    ∃ s : Fin 3 ↪ K ⊕ M, remarkCoords s p (q 0) ≠ remarkCoords s p (q 1) ∧
+      remarkCoords s p (q 0) ≠ remarkCoords s p (q 2) ∧
+      remarkCoords s p (q 1) ≠ remarkCoords s p (q 2) := by
+  obtain ⟨s, hs⟩ := exists_injective_remarkCoords hp (Fin.castSuccEmb.trans q)
+  exact ⟨s, by simpa using Fin.injective_three_iff.1 hs⟩
 
 /-- **The cross ratios of `remarkMove` in normalized coordinates.** At a position `p` and a point
 `w` of the fibre over `p.1`, nodes allowed, for a quadruple `q` of `Option (K ⊕ M)` and three
