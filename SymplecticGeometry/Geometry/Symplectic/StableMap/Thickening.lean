@@ -81,7 +81,8 @@ When `A` is not empty, there is at most one arrow between two thickened maps
 (`SymplecticGeometry.StableMap.ThickenedMap.subsingleton_hom`): an arrow keeps the points in the
 chart of a datum of `A`, which tell apart the points of the glued curve, and an isomorphism out
 of a prestable domain is determined by its action on the glued curve. So the automorphism group
-of such a thickened map is trivial (`ThickenedMap.subsingleton_aut`), and in particular finite,
+of such a thickened map is trivial (`ThickenedMap.subsingleton_aut`), and in particular finite
+(`ThickenedMap.finite_aut`),
 as in the proof of [Pardon2016], Lemma 9.2.9.
 
 For the empty set of data there is nothing to add to a map: a thickened map for no data is
@@ -557,6 +558,12 @@ A subsingleton group is finite (`Finite.of_subsingleton`), which is what the cla
 theorem subsingleton_aut (x : ThickenedMap Jfam β A) (hA : A.Nonempty) : Subsingleton (Aut x) :=
   have := subsingleton_hom x x hA
   ⟨fun _ _ ↦ Aut.ext (Iso.ext (Subsingleton.elim _ _))⟩
+
+/-- **A thickened map over a nonempty set of data has finite automorphism group**, since that
+group is trivial (`subsingleton_aut`). -/
+theorem finite_aut (x : ThickenedMap Jfam β A) (hA : A.Nonempty) : Finite (Aut x) :=
+  have := subsingleton_aut x hA
+  inferInstance
 
 /-- **Arrows of thickened maps** from an arrow of the map groupoid between thickened maps with
 the same parameter and the same vectors that intertwines the isomorphisms to the charts. -/
