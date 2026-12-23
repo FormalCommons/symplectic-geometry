@@ -80,6 +80,13 @@ theorem cylinderExpDeriv_apply (q v : ℝ × ℝ) :
   rw [h _ (cylinderExpDeriv_def q), smul_apply, ContinuousLinearEquiv.coe_coe,
     equivRealProdCLM_symm_apply, smul_eq_mul]
 
+/-- The differential of the cylinder coordinates at `q` depends on `q` only through the point
+`(q.1, q.2 mod 1)` of the cylinder. -/
+theorem cylinderExpDeriv_congr {q q' : ℝ × ℝ} (h1 : q.1 = q'.1)
+    (h2 : (q.2 : AddCircle (1 : ℝ)) = q'.2) :
+    cylinderExpDeriv q = cylinderExpDeriv q' := by
+  rw [cylinderExpDeriv_def, cylinderExpDeriv_def, h1, h2]
+
 /-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to the Riemann sphere, regarded as a real
 surface, has derivative `OnePoint.cylinderExpDeriv q`, that is
 `(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)`, at `q = (s, t)`. -/

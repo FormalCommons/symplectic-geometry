@@ -52,9 +52,10 @@ for stable maps: on a cylinder, the correction in `(s, t)` is carried by the der
 (`markCorrection_of_mem_range`, `markCorrection_of_notMem_range`). On a cylinder the result does
 not depend on the cylinder or the coordinates of the mark that are used
 (`markCorrection_eq_of_cylinderPoint_eq`): two coordinates of the mark differ by an integer in
-`t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`), and both the map read
-through the face and `(s, t) ↦ e^{2π(s + i t)}` are invariant under that translation, so their
-derivatives at the two coordinates agree (`Function.Periodic.mfderiv`).
+`t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`). The map read through the
+face is invariant under that translation, so its derivatives at the two coordinates agree
+(`Function.Periodic.mfderiv`), and so do those of `(s, t) ↦ e^{2π(s + i t)}`
+(`OnePoint.cylinderExpDeriv_congr`).
 
 The construction adapts `SymplecticGeometry.StableMap.ThickenedMap.markCorrection`, with its
 first-order statement `StableMap.ThickenedMap.mfderiv_markCorrection_add_mem_range` and its
@@ -399,8 +400,8 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
     rw [hyδ]
     exact Function.Periodic.mfderiv (fun w ↦ by
       rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)]) y
-  have hexp : OnePoint.cylinderExpDeriv y' = OnePoint.cylinderExpDeriv y := by
-    rw [OnePoint.cylinderExpDeriv_def, OnePoint.cylinderExpDeriv_def, h1, h2]
+  have hexp : OnePoint.cylinderExpDeriv y' = OnePoint.cylinderExpDeriv y :=
+    OnePoint.cylinderExpDeriv_congr h1 h2
   -- by uniqueness, the corrections at the two points of coordinates agree
   obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
   obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
