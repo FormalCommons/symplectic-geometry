@@ -112,10 +112,10 @@ structure LoopCappedOrbit (R : ReferenceLoops I ω) (H : ℝ → M → ℝ)
     (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) where
   /-- The periodic solution, whose loop lies in the class `c`. -/
   fst : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-    ZerothHomotopy.mk (periodicSolutionLoop x.property) = c}
+    ZerothHomotopy.mk (periodicSolutionLoop x) = c}
   /-- The capping: a class of cylinders from the reference loop of `c` to the loop of the
   solution. -/
-  snd : CylinderClass (R.point c) (periodicSolutionLoop fst.val.property)
+  snd : CylinderClass (R.point c) (periodicSolutionLoop fst.val)
 
 namespace LoopCappedOrbit
 
@@ -161,8 +161,8 @@ variable (R H c) in
 in `c`, of the classes of cylinders from the reference loop of `c` to their loops. -/
 def toSigma : LoopCappedOrbit R H c ≃
     Σ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-      ZerothHomotopy.mk (periodicSolutionLoop x.property) = c},
-      CylinderClass (R.point c) (periodicSolutionLoop x.val.property) where
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c},
+      CylinderClass (R.point c) (periodicSolutionLoop x.val) where
   toFun p := ⟨p.fst, p.snd⟩
   invFun q := ⟨q.1, q.2⟩
   left_inv _ := rfl
@@ -177,8 +177,8 @@ theorem toSigma_apply (p : LoopCappedOrbit R H c) : toSigma R H c p = ⟨p.fst, 
 @[simp]
 theorem toSigma_symm_apply
     (q : Σ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-      ZerothHomotopy.mk (periodicSolutionLoop x.property) = c},
-      CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c},
+      CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
     (toSigma R H c).symm q = ⟨q.1, q.2⟩ :=
   (rfl)
 
@@ -191,8 +191,8 @@ theorem toSigma_vadd (h : torusClasses c) (p : LoopCappedOrbit R H c) :
 /-- Over a solution whose loop lies in `c` there is a capping: a class of cylinders from the
 reference loop of `c` to its loop. -/
 instance (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-    ZerothHomotopy.mk (periodicSolutionLoop x.property) = c}) :
-    Nonempty (CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :=
+    ZerothHomotopy.mk (periodicSolutionLoop x) = c}) :
+    Nonempty (CylinderClass (R.point c) (periodicSolutionLoop x.val)) :=
   CylinderClass.nonempty_iff.2 ((R.mk_point c).trans x.property.symm)
 
 /-- **The torus classes act freely on the capped solutions**, stated with Mathlib's class of
@@ -216,8 +216,8 @@ def addOrbitRelQuotientEquivSigma :
     AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c) ≃
       AddAction.orbitRel.Quotient (torusClasses (ZerothHomotopy.mk (R.point c)))
         (Σ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-          ZerothHomotopy.mk (periodicSolutionLoop x.property) = c},
-          CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :=
+          ZerothHomotopy.mk (periodicSolutionLoop x) = c},
+          CylinderClass (R.point c) (periodicSolutionLoop x.val)) :=
   AddAction.orbitRelQuotientCongr ((R.torusClassesEquiv c).trans (AddEquiv.neg _))
     (toSigma R H c) fun h p ↦ by
       rw [toSigma_vadd, AddEquiv.trans_apply, AddEquiv.neg_apply]
@@ -248,7 +248,7 @@ by the solution of a capped solution. The inverse caps a solution by any class o
 def addOrbitRelQuotientEquiv :
     AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c) ≃
       {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-        ZerothHomotopy.mk (periodicSolutionLoop x.property) = c} :=
+        ZerothHomotopy.mk (periodicSolutionLoop x) = c} :=
   (addOrbitRelQuotientEquivSigma R H c).trans Sigma.addOrbitRelQuotientEquiv
 
 /-- The equivalence sends the orbit of a capped solution to its solution. -/
@@ -263,8 +263,8 @@ theorem addOrbitRelQuotientEquiv_mk (p : LoopCappedOrbit R H c) :
 `β`. -/
 theorem addOrbitRelQuotientEquiv_symm_apply
     (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-      ZerothHomotopy.mk (periodicSolutionLoop x.property) = c})
-    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
     (addOrbitRelQuotientEquiv R H c).symm x =
       Quotient.mk (AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c)) ⟨x, β⟩ :=
   (addOrbitRelQuotientEquiv R H c).symm_apply_eq.2 (addOrbitRelQuotientEquiv_mk ⟨x, β⟩).symm
