@@ -131,6 +131,7 @@ theorem snd_prod_idxIso_apply (f : Iso X X') (g : Iso Y Y') (s : (X.prod Y).Idx)
 
 /-- The product of isomorphisms of cells `f.prod g` sends the index `(s, t)` to
 `(f.idxIso s, g.idxIso t)`. -/
+@[simp]
 theorem prod_idxIso_apply_mk (f : Iso X X') (g : Iso Y Y') (s : X.Idx) (t : Y.Idx) :
     (f.prod g).idxIso ((s, t) : (X.prod Y).Idx) = ((f.idxIso s, g.idxIso t) : (X'.prod Y').Idx) :=
   Prod.ext (fst_prod_idxIso_apply f g _) (snd_prod_idxIso_apply f g _)
