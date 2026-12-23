@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
@@ -367,15 +368,6 @@ theorem extChartAt_remodel (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M)
   simp only [extChartAt, OpenPartialHomeomorph.extend, chartAt_remodel, PartialEquiv.coe_trans,
     OpenPartialHomeomorph.toFun_eq_coe, ModelWithCorners.toPartialEquiv_coe, comp_apply,
     remodelChart_apply, hΦ]
-
-omit [TopologicalSpace M] in
-/-- When a diffeomorphism of models `Φ` reads as `e` in coordinates, `e.symm` maps the range of
-`I'` into that of `I`: a point `I' z` of the former is `e (I (Φ.symm z))`. -/
-theorem _root_.Diffeomorph.mapsTo_range_continuousLinearEquiv_symm
-    (hΦ : ∀ y, I' (Φ y) = e (I y)) : Set.MapsTo e.symm (Set.range I') (Set.range I) := by
-  rintro _ ⟨z, rfl⟩
-  refine ⟨Φ.symm z, ?_⟩
-  rw [← e.symm_apply_apply (I (Φ.symm z)), ← hΦ, Φ.apply_symm_apply]
 
 /-- When `Φ` reads as `e` in coordinates, the inverse of the extended chart of `Remodel Φ M` at a
 point agrees, on the range of `I'`, with `e.symm` followed by the inverse of the extended chart
