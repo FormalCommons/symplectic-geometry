@@ -172,14 +172,15 @@ theorem mem_divisorPoints_iff {u : x.domain.punctured → M} {s : x.domain.punct
   Iff.rfl
 
 /-- **The extra marks are points of the divisor** for the map and the simplex coordinate of `x`:
-the `k`-th extra mark of `α` lies in `x.divisorPoints α x.u (x.map ·).2.2`. -/
+the `k`-th extra mark of `α` lies in
+`x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)`. -/
 theorem marking_point_inr_mem_divisorPoints (k : Fin α.val.2.r) :
     (x.marking α).point (.inr k) ∈
-      x.divisorPoints α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ) := by
+      x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine) := by
   have hp : x.extraMarkPoint α k = ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩ :=
     Subtype.ext (x.coe_extraMarkPoint α k)
   refine x.mem_divisorPoints_iff α |>.2 ⟨x.mk_segmentIncl_marking_point_inr_mem_punctured α k, ?_⟩
-  rw [← hp, PreTrajectory.snd_snd_map]
+  rw [← hp]
   exact (x.faceMap_mem_divisor_iff α _).1 (x.faceMap_mem_divisor α k)
 
 /-- **A pair `(u, s)` follows the extra marks** of a datum `α`, for a map `u` and a simplex
@@ -197,14 +198,13 @@ theorem followsMarks_iff (u : x.domain.punctured → M) (s : x.domain.punctured 
 
 /-- **The only point of a neighbourhood of an extra mark that the map of `x` sends into the
 divisor is the mark**: a point of the `k`-th neighbourhood that lies in
-`x.divisorPoints α x.u (x.map ·).2.2` is the `k`-th extra mark. -/
+`x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)` is the `k`-th extra mark. -/
 theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
     (hz : z ∈ x.markNbhd w α k)
-    (hu : z ∈ x.divisorPoints α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) :
+    (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
     z = (x.marking α).point (.inr k) := by
   obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
-  rw [PreTrajectory.snd_snd_map] at hu
   obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1
     ((x.faceMap_mem_divisor_iff α ⟨_, hp⟩).2 hu)
   have hzj : z = (x.marking α).point (.inr j) :=
@@ -253,7 +253,7 @@ theorem followedMarks_mem_auxiliaryPositions (hf : x.FollowsMarks w α u s) :
 variable (x w α)
 
 /-- **The map and the simplex coordinate of a thickened trajectory follow its extra marks.** -/
-theorem followsMarks_self : x.FollowsMarks w α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ) :=
+theorem followsMarks_self : x.FollowsMarks w α x.u (x.domain.simplexCoord x.flowLine) :=
   fun k ↦ ⟨_, ⟨x.point_inr_mem_markNbhd w α k, x.marking_point_inr_mem_divisorPoints α k⟩,
     fun _ ⟨hz, hu⟩ ↦ x.eq_marking_point_inr_of_mem_markNbhd w α hz hu⟩
 
