@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Topology.Sheaves.Functors
+public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 public import SymplecticGeometry.Topology.Sheaves.FixedPoints
@@ -98,8 +99,9 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   (`EquivariantStructure.restrict_iso_inv_app_germ_stalkPullbackIso_inv`).
 * `SymplecticGeometry.EquivariantStructure.twist`: the equivariant structure of the twist
   `Hom(L, F)` of an equivariant sheaf `F` by the dual of a module `L` with a linear action, with the
-  action on sections (`EquivariantStructure.twist_iso_hom_app_apply`); for `L = k` with the trivial
-  action, the identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
+  action on sections (`EquivariantStructure.twist_iso_hom_app_apply`) and as a morphism of sheaves
+  (`EquivariantStructure.homMk_twistIso_hom`); for `L = k` with the trivial action, the
+  identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
   `F` intertwines it with the structure of `F`
   (`EquivariantStructure.twist_trivial_iso_hom_app_comp`).
 
@@ -914,6 +916,29 @@ theorem twistIso_hom_app (e : EquivariantStructure ρ F) (σ : Representation k 
       (ihom (ModuleCat.of k L)).map ((e.iso g).hom.app (op V)) ≫
         (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹))).app (F.obj.obj (op V)) :=
   (rfl)
+
+/-- As a morphism of sheaves, the isomorphism of `g` of the twist is `Hom(L, -)` applied to the
+isomorphism of `g` of `e`, read through
+`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`, followed by the
+precomposition with `σ(g⁻¹)`. -/
+theorem homMk_twistIso_hom (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
+    ObjectProperty.homMk (P := Presheaf.IsSheaf _)
+        (X := (Sheaf.pushforward _ (actionHom ρ g)).obj
+          ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F))
+        (Y := (sheafCompose _ (ihom (ModuleCat.of k L))).obj F) (e.twistIso σ g).hom =
+      (Functor.sheafPushforwardContinuousCompSheafComposeIso (Opens.map (actionHom ρ g))
+          (ihom (ModuleCat.of k L)) _ _).inv.app F ≫
+        (sheafCompose _ (ihom (ModuleCat.of k L))).map
+          (ObjectProperty.homMk (P := Presheaf.IsSheaf _)
+            (X := (Sheaf.pushforward _ (actionHom ρ g)).obj F) (Y := F) (e.iso g).hom) ≫
+        (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹)))).app F := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app,
+    Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app]
+  -- the components of `homMk` and of the morphisms of `Hom(L, -)` are, by definition, those of
+  -- the morphisms of presheaves and `ihom L` applied to them: the right side of `twistIso_hom_app`
+  exact (twistIso_hom_app e σ g V).trans (Category.id_comp _).symm
 
 /-- **The twist of an equivariant sheaf of modules by the dual of a line.** For a commutative ring
 `k`, a group `G` acting on `Y` through `ρ`, a sheaf of `k`-modules `F` with a `G`-equivariant
