@@ -29,6 +29,13 @@ curve, a permutation `γ` of `M` acts on `Moduli (N ⊕ M)` and on `Moduli (Opti
 permutation `Equiv.sumCongr (Equiv.refl N) γ` of `N ⊕ M`, through Mathlib's
 `Equiv.Perm.sumCongrHom` (`smul_eq_sumCongr_smul`, `smul_option_eq_sumCongr_smul`).
 
+On a stable tree of spheres `C`, the action is relabelling the marks of the tree: the tree
+`C.reindex γ⁻¹.toEmbedding`, whose mark labelled `γ i` is the mark labelled `i` of `C`, has the
+point `γ • C.toModuli hC` (`TreeCurve.toModuli_reindex_perm`). It has the glued curve of `C`, and
+its `fiberHomeomorph` is that of `C` followed by the action on the universal curve
+(`TreeCurve.coe_fiberHomeomorph_reindex_perm`), since forgetting no mark of a stable tree
+contracts nothing (`TreeCurve.forget_fiberHomeomorph_of_isStable_reindex`).
+
 These are the only actions on `Moduli` given here. A single action of every group that acts on the
 labels would act a second time, for instance by `Equiv.Perm (Fin 2)` on `Moduli (Fin 2 ⊕ Fin 2)`,
 where Mathlib lets that group act on both summands.
@@ -49,6 +56,12 @@ where Mathlib lets that group act on both summands.
 * `SymplecticGeometry.StableCurve.proj_smul`, `SymplecticGeometry.StableCurve.smul_markSection`,
   `SymplecticGeometry.StableCurve.smul_mem_nodeLocus_iff`: the relabelling of the universal curve
   is compatible with its projection, its sections and its node locus.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_reindex_perm`,
+  `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_reindex_perm`: the point and the
+  `fiberHomeomorph` of a relabelled stable tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_reindex_sumCongr`,
+  `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_reindex_sumCongr`: the same for a
+  permutation of the summand `M` of the labels `N ⊕ M`.
 
 ## References
 
@@ -182,6 +195,36 @@ theorem smul_mem_nodeLocus_iff {γ : Equiv.Perm L} {x : Moduli (Option L)} :
     γ • x ∈ nodeLocus L ↔ x ∈ nodeLocus L :=
   ⟨fun h ↦ inv_smul_smul γ x ▸ smul_mem_nodeLocus h, smul_mem_nodeLocus⟩
 
+/-! ### Relabelling stable trees -/
+
+namespace TreeCurve
+
+variable {C : TreeCurve L}
+
+/-- **The point of a relabelled stable tree.** For a stable tree of spheres `C` and a permutation
+`γ` of the labels, the tree `C.reindex γ⁻¹.toEmbedding`, whose mark labelled `γ i` is the mark
+labelled `i` of `C`, is stable (`isStable_reindex_equiv_iff`), and its point of `Moduli L` is
+`γ • C.toModuli hC`. -/
+theorem toModuli_reindex_perm (hC : C.IsStable) (γ : Equiv.Perm L) :
+    (C.reindex (γ⁻¹ : Equiv.Perm L).toEmbedding).toModuli ((isStable_reindex_equiv_iff C _).2 hC) =
+      γ • C.toModuli hC := by
+  rw [smul_def, forgetHomeomorph_apply, toModuli_reindex]
+
+/-- **`fiberHomeomorph` of a relabelled stable tree.** For a stable tree of spheres `C` and a
+permutation `γ` of the labels, the relabelled tree `C.reindex γ⁻¹.toEmbedding` has the glued curve
+of `C`, and its `fiberHomeomorph` at a point `x` of that curve is the relabelling by `γ` of
+`fiberHomeomorph hC x` on the universal curve. -/
+theorem coe_fiberHomeomorph_reindex_perm [DecidableEq L] (hC : C.IsStable) (γ : Equiv.Perm L)
+    (x : TauCeti.NodalGluing.GluedCurve C.data) :
+    (fiberHomeomorph ((isStable_reindex_equiv_iff C (γ⁻¹ : Equiv.Perm L)).2 hC) x :
+        Moduli (Option L)) =
+      γ • (fiberHomeomorph hC x : Moduli (Option L)) := by
+  ext q
+  rw [← forget_fiberHomeomorph_of_isStable_reindex _ hC, forget_apply, coe_smul_option_apply]
+  exact congrArg _ (Embedding.ext fun k ↦ by cases h : q k <;> simp [h])
+
+end TreeCurve
+
 /-! ### Relabelling a summand of the labels -/
 
 variable {N M : Type*} [Fintype N] [Fintype M]
@@ -214,6 +257,36 @@ instance : ContinuousConstSMul (Equiv.Perm M) (Moduli (Option (N ⊕ M))) where
   continuous_const_smul γ := by
     simpa only [smul_option_eq_sumCongr_smul] using
       continuous_const_smul (Equiv.sumCongr (Equiv.refl N) γ : Equiv.Perm (N ⊕ M))
+
+namespace TreeCurve
+
+variable {C : TreeCurve (N ⊕ M)}
+
+/-- **The point of a stable tree with a summand of its labels relabelled.** For a stable tree of
+spheres `C` with labels `N ⊕ M` and a permutation `γ` of `M`, the tree whose mark labelled `γ i`
+is the mark labelled `i` of `C`, for `i` in `M`, and whose marks of `N` are those of `C`, is
+stable, and its point of `Moduli (N ⊕ M)` is `γ • C.toModuli hC`. -/
+theorem toModuli_reindex_sumCongr (hC : C.IsStable) (γ : Equiv.Perm M) :
+    (C.reindex (Equiv.sumCongr (Equiv.refl N) γ⁻¹).toEmbedding).toModuli
+        ((isStable_reindex_equiv_iff C _).2 hC) =
+      γ • C.toModuli hC := by
+  rw [smul_eq_sumCongr_smul, ← toModuli_reindex_perm hC, Equiv.Perm.sumCongr_inv,
+    ← Equiv.Perm.one_def, inv_one]
+
+/-- **`fiberHomeomorph` of a stable tree with a summand of its labels relabelled.** For a stable
+tree of spheres `C` with labels `N ⊕ M` and a permutation `γ` of `M`, `fiberHomeomorph` of the tree
+relabelled as in `toModuli_reindex_sumCongr` at a point `x` of the glued curve of `C` is the
+relabelling by `γ` of `fiberHomeomorph hC x` on the universal curve. -/
+theorem coe_fiberHomeomorph_reindex_sumCongr [DecidableEq N] [DecidableEq M] (hC : C.IsStable)
+    (γ : Equiv.Perm M) (x : TauCeti.NodalGluing.GluedCurve C.data) :
+    (fiberHomeomorph
+        ((isStable_reindex_equiv_iff C (Equiv.sumCongr (Equiv.refl N) γ⁻¹)).2 hC) x :
+        Moduli (Option (N ⊕ M))) =
+      γ • (fiberHomeomorph hC x : Moduli (Option (N ⊕ M))) := by
+  rw [smul_option_eq_sumCongr_smul, ← coe_fiberHomeomorph_reindex_perm hC,
+    Equiv.Perm.sumCongr_inv, ← Equiv.Perm.one_def, inv_one]
+
+end TreeCurve
 
 end StableCurve
 
