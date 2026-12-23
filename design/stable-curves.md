@@ -614,8 +614,8 @@ except `GluingChart.lean`.
   converse of the conversion that the file has.
 - `Geometry/Symplectic/StableMap/GluingChart.lean`:
   `CurveChart.Remarking`,
-  `CurveChart.IsGluingChart` (remarkings, gluing coordinates and smooth
-  lifts `normalizationLift`), `CurveChart.IsGluingChart.hasUnfoldings`
+  `CurveChart.IsGluingChart` (remarkings and gluing coordinates),
+  `CurveChart.IsGluingChart.hasUnfoldings`
   and `isGluingChart_threePointedSphereChart` (decision 15), in the
   namespace `SymplecticGeometry`.
 - `Geometry/Symplectic/StableMap/GenusZeroChart/Basic.lean`:
