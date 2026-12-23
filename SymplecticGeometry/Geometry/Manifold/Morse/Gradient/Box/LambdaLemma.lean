@@ -145,7 +145,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.1], hs.2⟩
-  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.2, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
+  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.2.1, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B L
       (hσ.trans_le hσL)
