@@ -156,10 +156,9 @@ theorem contMDiff_genusZeroBase_forgetHomeomorph (σ : Fin 2 ⊕ Fin r ≃ Fin 2
     (h : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r)) :
     ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r) 𝓘(ℝ, CurveChartModel 0 2 r) ∞
       (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘ forgetHomeomorph σ h ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) := by
-  rw [← coe_remodelDiffeomorph, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).contMDiff.comp
-    ((contMDiff_forgetHomeomorph σ h).comp (remodelDiffeomorph _ _).symm.contMDiff)
+        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) :=
+  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
+    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_forgetHomeomorph σ h))
 
 /-- **Relabelling the auxiliary marks is smooth on the base.** For a permutation `γ` of `Fin r`,
 the map `w ↦ γ • w` of `Moduli (Fin 2 ⊕ Fin r)`, read on `GenusZeroBase r`, is smooth. -/
@@ -167,10 +166,9 @@ theorem contMDiff_genusZeroBase_smul (γ : Equiv.Perm (Fin r)) :
     ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r) 𝓘(ℝ, CurveChartModel 0 2 r) ∞
       (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘
         (γ • · : Moduli (Fin 2 ⊕ Fin r) → Moduli (Fin 2 ⊕ Fin r)) ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) := by
-  rw [← coe_remodelDiffeomorph, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).contMDiff.comp
-    ((contMDiff_const_smul γ).comp (remodelDiffeomorph _ _).symm.contMDiff)
+        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) :=
+  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
+    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_const_smul γ))
 
 /-! ### Smooth maps on the smooth locus -/
 
@@ -184,10 +182,9 @@ theorem contMDiff_genusZeroSmoothLocus_smul (γ : Equiv.Perm (Fin r)) :
       (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞
       (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘
         (γ • · : curveSmoothLocus (Fin 2 ⊕ Fin r) → curveSmoothLocus (Fin 2 ⊕ Fin r)) ∘
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm) := by
-  rw [← coe_remodelDiffeomorph, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).contMDiff.comp
-    ((contMDiff_const_smul γ).comp (remodelDiffeomorph _ _).symm.contMDiff)
+        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm) :=
+  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
+    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_const_smul γ))
 
 /-- **The sections of the marks are smooth.** For a label `i`, the section
 `markSectionSmoothLocus i`, read from `GenusZeroBase r` to `GenusZeroSmoothLocus r`, is
@@ -195,10 +192,10 @@ smooth. -/
 theorem contMDiff_genusZeroSmoothLocus_markSection (i : Fin 2 ⊕ Fin r) :
     ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞
       (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ markSectionSmoothLocus i ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) := by
-  rw [← coe_remodelDiffeomorph, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).contMDiff.comp
-    ((contMDiff_markSection_curveSmoothLocus i).comp (remodelDiffeomorph _ _).symm.contMDiff)
+        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) :=
+  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
+    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2
+      (contMDiff_markSection_curveSmoothLocus i))
 
 /-- **The projection is smooth.** The inclusion of the smooth locus into
 `Moduli (Option (Fin 2 ⊕ Fin r))` followed by the projection `proj` to `Moduli (Fin 2 ⊕ Fin r)`,
@@ -207,11 +204,10 @@ theorem contMDiff_genusZeroSmoothLocus_proj :
     ContMDiff (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, CurveChartModel 0 2 r) ∞
       (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘ proj hr.out ∘
         ((↑) : curveSmoothLocus (Fin 2 ⊕ Fin r) → Moduli (Option (Fin 2 ⊕ Fin r))) ∘
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm) := by
-  rw [← coe_remodelDiffeomorph, ← coe_remodelDiffeomorph_symm]
-  exact (remodelDiffeomorph _ _).contMDiff.comp
-    ((isSubmersion_proj_curveSmoothLocus _).contMDiff.comp
-      (remodelDiffeomorph _ _).symm.contMDiff)
+        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm) :=
+  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
+    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2
+      (isSubmersion_proj_curveSmoothLocus _).contMDiff)
 
 /-! ### Derivatives of maps into the smooth locus -/
 
