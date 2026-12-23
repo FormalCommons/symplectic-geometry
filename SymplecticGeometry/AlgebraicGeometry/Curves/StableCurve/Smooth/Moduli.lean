@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
@@ -294,8 +295,7 @@ theorem contMDiffOn_invChart_coe (q : Fin 4 ↪ L) :
       {w | (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ ((0 : ℂ) : OnePoint ℂ)} := by
   let q' : Fin 4 ↪ L := (Equiv.swap (0 : Fin 4) 2).toEmbedding.trans q
   have h : ⇑q' = ![q 2, q 1, q 0, q 3] := by
-    funext i
-    fin_cases i <;> simp [q', Equiv.swap_apply_of_ne_of_ne]
+    simp only [q', Function.Embedding.coe_trans, Equiv.coe_toEmbedding, Fin.comp_swap_zero_two]
   refine ((contMDiffOn_affineChart_coe q').congr fun w _ ↦
     invChart_coe_eq_affineChart_coe w h).mono fun w hw ↦ ?_
   simp only [mem_ofPred_eq, apply_eq_inversion_smul_of_coe_eq_swap_first_third (w := w)
