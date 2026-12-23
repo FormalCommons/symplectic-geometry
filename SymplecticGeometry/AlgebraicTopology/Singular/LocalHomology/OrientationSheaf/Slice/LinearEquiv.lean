@@ -74,9 +74,7 @@ in the source of `e` and in the manifold interior of `T`, the map of local homol
 and by the local homology isomorphism of the product chart of `e'`, is the local homology
 isomorphism of the product chart of `e`. -/
 theorem localHomologyMap_prodMap_comp_localHomologyProductChartIso_hom (L : F ≃L[ℝ] F') (x : C)
-    (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T)
-    (hx' : (x : T) ∈ (e.trans
-      (L.toHomeomorph.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph).source) :
+    (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) :
     localHomologyMap (ModuleCat.of k k)
         ((ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap (ContinuousMap.id C))
         (Set.preimage_prodMap_singleton_subset
@@ -85,8 +83,11 @@ theorem localHomologyMap_prodMap_comp_localHomologyProductChartIso_hom (L : F �
       eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F'), x)} : Set (F' × C)))
         (congrArg (· + finrank ℝ E') L.toLinearEquiv.finrank_eq)) ≫
       ((he.trans_prodCongr_refl L.toHomeomorph (map_zero L)).localHomologyProductChartIso
-        k x hx' hxT).hom =
+        k x (by simpa using hx) hxT).hom =
     (he.localHomologyProductChartIso k x hx hxT).hom := by
+  have hx' : (x : T) ∈ (e.trans
+      (L.toHomeomorph.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph).source := by
+    simpa using hx
   have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap (ContinuousMap.id C) ⁻¹'
       {((0 : F'), x)} ⊆ {((0 : F), x)} :=
     Set.preimage_prodMap_singleton_subset
@@ -133,13 +134,14 @@ source of `e` and in the manifold interiors of `T` and of `C`, the stalk isomorp
 along `L` (`LinearEquiv.orientationModuleEquiv`). -/
 theorem orientationSheafStalkEquiv_trans_prodCongr_refl_apply (L : F ≃L[ℝ] F') (x : C)
     (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
-    (hx' : (x : T) ∈ (e.trans
-      (L.toHomeomorph.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph).source)
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
-    (he.trans_prodCongr_refl L.toHomeomorph (map_zero L)).orientationSheafStalkEquiv k x hx' hxT
-        hxC s =
-      TensorProduct.map (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap
-        LinearMap.id (he.orientationSheafStalkEquiv k x hx hxT hxC s) := by
+    (he.trans_prodCongr_refl L.toHomeomorph (map_zero L)).orientationSheafStalkEquiv k x
+        (by simpa using hx) hxT hxC s =
+      (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap.rTensor _
+        (he.orientationSheafStalkEquiv k x hx hxT hxC s) := by
+  have hx' : (x : T) ∈ (e.trans
+      (L.toHomeomorph.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph).source := by
+    simpa using hx
   set he' := he.trans_prodCongr_refl L.toHomeomorph (map_zero L)
   set a := finrank ℝ E'
   set M := (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap
@@ -153,28 +155,24 @@ theorem orientationSheafStalkEquiv_trans_prodCongr_refl_apply (L : F ≃L[ℝ] F
   simp only [LinearMap.comp_apply]
   -- the inverse local homology isomorphisms of the two product charts differ by `L × id`
   have hb := ConcreteCategory.congr_hom
-    (he.localHomologyMap_prodMap_comp_localHomologyProductChartIso_hom k L x hx hxT hx')
+    (he.localHomologyMap_prodMap_comp_localHomologyProductChartIso_hom k L x hx hxT)
     ((he.localHomologyProductChartIso k x hx hxT).inv w)
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply] at hb
   have hb' := congrArg (he'.localHomologyProductChartIso k x hx' hxT).inv.hom hb
   rw [Iso.hom_inv_id_apply] at hb'
   -- the cross product with the orientation line under `L × id`
   have hc := LinearMap.congr_fun (eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross
-    k L (ContinuousMap.id C) (y := x) (fun _ h ↦ h) a) (TensorProduct.map LinearMap.id σ z)
+    k L (ContinuousMap.id C) (y := x) (fun _ h ↦ h) a) (σ.lTensor _ z)
   rw [show localHomologyMap (ModuleCat.of k k) (ContinuousMap.id C) (S := {x}) (T := {x})
-      (fun _ h ↦ h) a = 𝟙 _ from localHomologyMap_eq_id _ rfl _ _, ModuleCat.hom_id] at hc
-  -- `M ⊗ id` commutes with `id ⊗ σ`
-  have hσ : TensorProduct.map M LinearMap.id (TensorProduct.map LinearMap.id σ z) =
-      TensorProduct.map LinearMap.id σ (TensorProduct.map M LinearMap.id z) := by
-    rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, ← TensorProduct.map_comp,
-      ← TensorProduct.map_comp, LinearMap.id_comp, LinearMap.id_comp, LinearMap.comp_id,
-      LinearMap.comp_id]
+      (fun _ h ↦ h) a = 𝟙 _ from localHomologyMap_eq_id _ rfl _ _, ModuleCat.hom_id,
+    ← LinearMap.rTensor_def, LinearMap.comp_apply, LinearMap.comp_apply] at hc
   rw [he'.orientationLineCross_map_orientationSheafStalkEquiv k x hx' hxT hxC, ← hb',
-    ← he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hxC s, ← hσ]
+    ← he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hxC s,
+    ← LinearMap.comp_apply (σ.lTensor _), LinearMap.lTensor_comp_rTensor,
+    ← LinearMap.rTensor_comp_lTensor, LinearMap.comp_apply]
   exact hc
 
 end IsNormalSliceChart
 
 end SymplecticGeometry
 
-end

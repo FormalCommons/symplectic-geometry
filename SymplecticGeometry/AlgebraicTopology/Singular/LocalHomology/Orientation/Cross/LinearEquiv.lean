@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Line
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
@@ -24,15 +23,12 @@ cross product at `y` to the cross product at `y'` after `M ⊗ g`
 For `F' = F` this is `SymplecticGeometry.localHomologyMap_prodMap_comp_orientationLineCross`,
 where `M` is the sign of `det L`.
 
-The case `Y` a point is the naturality of Tau Ceti's identification
+The proof reduces it, by the naturality of the cross product of local homology classes, to the
+case `Y` a point: the naturality along `L` of Tau Ceti's identification
 `k ⊗ o_F ≃ H_b(F, F ∖ {0}; k)`, `b = dim F`
-(`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`): the map of pairs of `L`, read in degree
-`dim F'`, carries it to the identification of `F'` after `M`
-(`ContinuousLinearEquiv.baseChangeOrientationModuleLocalHomologyEquiv_orientationModuleEquiv`).
-Both identifications are read through an orientation `ω` of `F` and its image `L_* ω`, whose
-local homology isomorphisms `L` relates
-(`Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom`); the change of
-degree is a reindexing of `L_* ω` (`Orientation.localHomologyIso_inv_comp_eqToHom`).
+(`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`), which
+`baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv`, in the
+namespace `ContinuousLinearEquiv`, states.
 
 ## References
 
@@ -49,56 +45,6 @@ open CategoryTheory MonoidalCategory Module TauCeti
 open scoped TensorProduct
 
 universe w
-
-namespace Orientation
-
-variable {C : Type*} [Category C] [Limits.HasCoproducts.{w} C] [Abelian C] (R : C)
-  {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-
-/-- **The local homology isomorphism of an orientation under a change of degree.** For `d = d'`
-and an orientation `ω` of `F` indexed by `Fin d`, the inverse of the isomorphism
-`H_d(F, F ∖ 0; R) ≅ R` selected by `ω`, followed by the change of degree, is the inverse of the
-isomorphism selected by `ω` reindexed along `Fin d ≃ Fin d'`. -/
-theorem localHomologyIso_inv_comp_eqToHom {d d' : ℕ} (h : d = d') (ω : Orientation ℝ F (Fin d))
-    (hF : finrank ℝ F = d) :
-    (localHomologyIso R ω hF).inv ≫
-        eqToHom (congrArg ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomology R) h) =
-      (localHomologyIso R (Orientation.reindex ℝ F (finCongr h) ω) (hF.trans h)).inv := by
-  subst h
-  simp
-
-end Orientation
-
-namespace ContinuousLinearEquiv
-
-variable (k : Type w) [CommRing k]
-  {F F' : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
-
-/-- **Naturality of the identification of the orientation line with local homology.** For a
-continuous linear equivalence `L : F ≃L[ℝ] F'`, the identification
-`k ⊗ o_F' ≃ H_b'(F', F' ∖ {0}; k)`, `b' = dim F'`, after the base change of the identification
-`o_F ≃ o_F'` along `L`, is the identification `k ⊗ o_F ≃ H_b(F, F ∖ {0}; k)` followed by the map
-of pairs of `L` and the change of degree `b = b'`. -/
-theorem baseChangeOrientationModuleLocalHomologyEquiv_orientationModuleEquiv (L : F ≃L[ℝ] F')
-    (u : k ⊗[ℤ] orientationModule F) :
-    baseChangeOrientationModuleLocalHomologyEquiv k F'
-        (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _ u) =
-      (eqToHom (congrArg ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F'))).singularHomology
-          (𝟙_ (ModuleCat.{w} k))) L.toLinearEquiv.finrank_eq)).hom
-        ((TopPair.singularHomologyMap L.complZeroPairIso.hom (𝟙_ (ModuleCat.{w} k))
-          (finrank ℝ F)).hom (baseChangeOrientationModuleLocalHomologyEquiv k F u)) := by
-  set ω := (Module.finBasis ℝ F).orientation
-  obtain ⟨c, rfl⟩ := (Orientation.baseChangeOrientationModuleEquiv k ω).symm.surjective u
-  rw [LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
-    baseChangeOrientationModuleLocalHomologyEquiv_baseChangeOrientationModuleEquiv_symm_apply,
-    baseChangeOrientationModuleLocalHomologyEquiv_baseChangeOrientationModuleEquiv_symm_apply,
-    ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-    reassoc_of% Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom _ L ω rfl
-      L.toLinearEquiv.finrank_eq.symm,
-    Orientation.localHomologyIso_inv_comp_eqToHom, LinearEquiv.mapOrientation_apply]
-
-end ContinuousLinearEquiv
 
 namespace SymplecticGeometry
 
@@ -146,7 +92,7 @@ theorem eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross (L : F �
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at key
   simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
     orientationLineCross_tmul]
-  rw [ContinuousLinearEquiv.baseChangeOrientationModuleLocalHomologyEquiv_orientationModuleEquiv,
+  rw [L.baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv k,
     ← hdeg _ _ L.toLinearEquiv.finrank_eq,
     ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact congrArg _ key.symm

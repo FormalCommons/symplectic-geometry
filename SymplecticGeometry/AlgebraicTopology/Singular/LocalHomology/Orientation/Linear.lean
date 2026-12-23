@@ -33,6 +33,8 @@ maps of pairs preserve point classes (`TauCeti.localHomologyPointClass_map`).
   local homology isomorphisms selected by orientations, in every dimension.
 * `Orientation.singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom`: the same
   naturality, stated with the forward isomorphisms.
+* `Orientation.localHomologyIso_inv_comp_eqToHom`: a change of degree of these isomorphisms is a
+  reindexing of the orientation.
 
 ## References
 
@@ -113,6 +115,18 @@ theorem singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom (f : F ≃
   rw [← cancel_epi (localHomologyIso R ω hF).inv,
     reassoc_of% localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom R f ω hF hG,
     Iso.inv_hom_id, Iso.inv_hom_id]
+
+/-- **The local homology isomorphism of an orientation under a change of degree.** For `d = d'`
+and an orientation `ω` of `F` indexed by `Fin d`, the inverse of the isomorphism
+`H_d(F, F ∖ 0; R) ≅ R` selected by `ω`, followed by the change of degree, is the inverse of the
+isomorphism selected by `ω` reindexed along `Fin d ≃ Fin d'`. -/
+theorem localHomologyIso_inv_comp_eqToHom {d d' : ℕ} (h : d = d') (ω : Orientation ℝ F (Fin d))
+    (hF : finrank ℝ F = d) :
+    (localHomologyIso R ω hF).inv ≫
+        eqToHom (congrArg ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomology R) h) =
+      (localHomologyIso R (Orientation.reindex ℝ F (finCongr h) ω) (hF.trans h)).inv := by
+  subst h
+  simp
 
 end Orientation
 

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 
 /-!
 # Generators of orientation lines along linear equivalences
@@ -25,6 +26,12 @@ automorphism `f` of `E`, the identification is multiplication by the sign of `de
 (`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`). Hence the orientation representation
 of a real representation `ρ` acts by `g` as the identification along `ρ g`
 (`Representation.orientation_eq_orientationModuleEquiv`).
+
+The identification also commutes with Tau Ceti's identification of `k ⊗ o_E` with the local
+homology `H_b(E, E ∖ {0}; k)`, `b = dim E`, up to the map of pairs of a continuous linear
+equivalence and a change of degree
+(`baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv`, in the
+namespace `ContinuousLinearEquiv`).
 
 ## Main results
 
@@ -95,6 +102,39 @@ theorem orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[ℝ] E) (x :
     simp
 
 end LinearEquiv
+
+namespace ContinuousLinearEquiv
+
+open CategoryTheory MonoidalCategory
+
+variable (k : Type w) [CommRing k]
+  {E E' : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+/-- **Naturality of the identification of the orientation line with local homology.** For a
+continuous linear equivalence `L : E ≃L[ℝ] E'`, the identification
+`k ⊗ o_E' ≃ H_b'(E', E' ∖ {0}; k)`, `b' = dim E'`, after the base change of the identification
+`o_E ≃ o_E'` along `L`, is the identification `k ⊗ o_E ≃ H_b(E, E ∖ {0}; k)` followed by the map
+of pairs of `L` and the change of degree `b = b'`. -/
+theorem baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv
+    (L : E ≃L[ℝ] E') (u : k ⊗[ℤ] orientationModule E) :
+    baseChangeOrientationModuleLocalHomologyEquiv k E'
+        (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _ u) =
+      (eqToHom (congrArg ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E'))).singularHomology
+          (𝟙_ (ModuleCat.{w} k))) L.toLinearEquiv.finrank_eq)).hom
+        ((TopPair.singularHomologyMap L.complZeroPairIso.hom (𝟙_ (ModuleCat.{w} k))
+          (finrank ℝ E)).hom (baseChangeOrientationModuleLocalHomologyEquiv k E u)) := by
+  set ω := (Module.finBasis ℝ E).orientation
+  obtain ⟨c, rfl⟩ := (Orientation.baseChangeOrientationModuleEquiv k ω).symm.surjective u
+  rw [LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
+    baseChangeOrientationModuleLocalHomologyEquiv_baseChangeOrientationModuleEquiv_symm_apply,
+    baseChangeOrientationModuleLocalHomologyEquiv_baseChangeOrientationModuleEquiv_symm_apply,
+    ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    reassoc_of% Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom _ L ω rfl
+      L.toLinearEquiv.finrank_eq.symm,
+    Orientation.localHomologyIso_inv_comp_eqToHom, LinearEquiv.mapOrientation_apply]
+
+end ContinuousLinearEquiv
 
 namespace Representation
 
