@@ -78,6 +78,9 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 * `SymplecticGeometry.CurveChart g n r`: a chart of stable curves, a family of stable curves of
   type `(g, n + r)` over a manifold of dimension `6g - 6 + 2(n + r)` with a finite group action.
 * `SymplecticGeometry.CurveChart.classify`: the map from the base of a chart to `curveModuli`.
+* `SymplecticGeometry.CurveChart.pointOf`: for an arrow from a marked curve to the curve over a
+  point of the base, the continuous map from the normalization of the source to the total space
+  (`CurveChart.continuous_pointOf`).
 * `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
   element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
   resulting isomorphism of the stabilizer with the automorphism group.
@@ -580,6 +583,46 @@ theorem fibreHomeomorph_mk_mem_smoothLocus_iff (b : c.B) (z : Σ i, (c.fibre b).
       z ∉ flagPointSet (c.fibre b).data := by
   rw [← c.fibreHomeomorph_mk_mem_nodes_iff, NodalCurveFamily.nodes_def, Set.mem_compl_iff,
     not_not]
+
+section PointOf
+
+variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+  [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)}
+  {b : c.B}
+
+/-- **The point of the total space given by an arrow to a fibre.** For an arrow `φ` from a marked
+curve to the curve over `b`, the point of the total space at a point `w` of the normalization of
+the source: the image of `φ w` in the fibre over `b`. -/
+def pointOf (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) : c.X :=
+  c.fibreHomeomorph b (Quotient.mk _ (φ w))
+
+theorem pointOf_def (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) :
+    c.pointOf φ w = c.fibreHomeomorph b (Quotient.mk _ (φ w)) :=
+  (rfl)
+
+/-- The point of the total space given by an arrow to the curve over `b` lies over `b`. -/
+@[simp]
+theorem proj_pointOf (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : Σ i, X i) :
+    c.family.proj (c.pointOf φ w) = b :=
+  c.family.proj_coe_fibre _
+
+/-- The point of the total space given by an arrow to a fibre depends continuously on the point
+of the normalization. -/
+@[fun_prop]
+theorem continuous_pointOf (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) :
+    Continuous (c.pointOf φ) :=
+  continuous_subtypeVal.comp ((c.fibreHomeomorph b).continuous.comp
+    (continuous_quot_mk.comp φ.continuous))
+
+/-- Preceding an arrow to a fibre by an arrow `ψ` moves its points of the total space along `ψ`. -/
+@[simp]
+theorem pointOf_trans {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d' : FlagPairData ι' Flag' X'} {m' : Marking d' (Fin n ⊕ Fin r)}
+    (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (w : Σ i, X' i) : c.pointOf (ψ.trans φ) w = c.pointOf φ (ψ w) := by
+  rw [pointOf_def, pointOf_def, AuxiliaryIso.trans_apply]
+
+end PointOf
 
 /-- The base of a chart is Hausdorff: it is the image of the Hausdorff total space under the
 proper surjection `c.family.proj`. -/

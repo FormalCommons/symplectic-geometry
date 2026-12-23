@@ -340,16 +340,16 @@ theorem finite_isotropy (x : ThickenedMap Jfam β A) (hA : A.Nonempty) :
 /-- The point of the total space of the chart of a datum `α` that the isomorphism `φ α` assigns
 to a point `z` of the normalization: the image of `φ α z` in the fibre over `b α`. -/
 def chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) : α.val.chart.X :=
-  α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.φ α z))
+  α.val.chart.pointOf (x.φ α) z
 
 theorem chartPoint_def (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) :
     x.chartPoint α z = α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.φ α z)) :=
-  (rfl)
+  α.val.chart.pointOf_def (x.φ α) z
 
 /-- The point that a thickened map assigns to `z` in the chart of `α` lies over `b α`. -/
 theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) :
     α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
-  α.val.chart.family.proj_coe_fibre _
+  α.val.chart.proj_pointOf (x.φ α) z
 
 /-- Every point of the fibre of the chart of `α` over `b α` is the point that the thickened map
 assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
@@ -365,8 +365,7 @@ theorem exists_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A) {p : α.val.c
 point of the normalization. -/
 theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :
     Continuous (x.chartPoint α) :=
-  continuous_subtypeVal.comp ((α.val.chart.fibreHomeomorph (x.b α)).continuous.comp
-    (continuous_quot_mk.comp (x.φ α).continuous))
+  α.val.chart.continuous_pointOf (x.φ α)
 
 /-- Two points of the normalization have the same point in the chart of a datum exactly when
 they have the same image in the glued curve. -/
