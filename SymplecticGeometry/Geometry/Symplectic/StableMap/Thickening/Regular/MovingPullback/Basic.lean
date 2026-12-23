@@ -38,7 +38,7 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   `x.φ α`. It is linear in `e`, and at `u = x.u` it is the pullback along `x.φ α`
   (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the arrow of an unfolding
   at the present position of the marks is an identity of the total space
-  (`SymplecticGeometry.StableMap.Datum.pullback_trans_eq_of_fibreHomeomorph`).
+  (`SymplecticGeometry.CurveChart.pullback_trans_eq_of_fibreHomeomorph`).
   For a map that follows the marks, the moving term at `z` is the pullback along the arrow of the
   unfolding at `x.φ α z`, for the constant map with value `u z`, composed with the differential
   of `x.φ α` (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_eq_comp_of_followsMarks`,
@@ -258,7 +258,7 @@ theorem pullback_movingIso_followsMarks_u (e : α.val.E) (u : (Σ i, x.curve.X i
     α.val.chart.pullback (α.val.perturbation e).val (movingIso (x.followsMarks_u w α)) u =
       α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
   rw [movingIso]
-  refine α.val.pullback_trans_eq_of_fibreHomeomorph e ((x.φ α).withAuxiliary _ _) _ (x.φ α)
+  refine α.val.chart.pullback_trans_eq_of_fibreHomeomorph _ ((x.φ α).withAuxiliary _ _) _ (x.φ α)
     (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]) ?_ u
   have key : ∀ y : (w α).U, y.val = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr →
       ∀ z, (α.val.chart.fibreHomeomorph ((w α).base y)

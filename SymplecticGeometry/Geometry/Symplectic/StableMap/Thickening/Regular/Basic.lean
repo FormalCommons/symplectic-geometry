@@ -30,10 +30,6 @@ derivative in the marks of the pullback along an unfolding, which serves the mar
   (`SymplecticGeometry.StableMap.Datum.isPointwiseTerm_complexAntilinearPart_pullback`); since
   these terms are linear in `e`, it is
   `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear` of them.
-* `SymplecticGeometry.StableMap.Datum.pullback_trans_eq_of_fibreHomeomorph`: the pullback of
-  the perturbation along an isomorphism followed by an arrow between fibres of the chart that is
-  the identity on its total space is the pullback along the isomorphism alone. The moving term
-  (`Thickening/Regular/MovingPullback/Basic.lean`) uses it.
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation x`: for a thickened map `x`, the
   sum over the data `α` of the terms of `α` along the fixed isomorphisms `x.φ α`, each read on
   the `α`-th factor of the parameters `(α : A) → α.val.E`, for the structure `Jfam x.p`. It is
@@ -132,25 +128,6 @@ theorem pullbackPerturbation_toFun_apply (u : (Σ i, X i) → M) (z : Σ i, X i)
   simp only [LinearMap.comp_apply, Submodule.subtype_apply, CurveChart.pullbackₗ_apply,
     LinearEquiv.coe_toLinearMap]
   rw [← α.chart.pullback_eq_pullback_const (α.perturbation e).val φ u z]
-
-omit [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] in
-/-- **The pullback along an arrow followed by an identity of the total space.** If `ψ` acts as
-`φ`, and `f` is an arrow from the curve over `b`, with any marking, to the curve over `b'` that
-sends each point to itself in the total space of the chart, then the pullback along `ψ` followed
-by `f` is the pullback along `φ`: such an arrow lies over `b' = b` and acts as the identity. -/
-theorem pullback_trans_eq_of_fibreHomeomorph (e : α.E) {m m' : Marking d (Fin n ⊕ Fin α.r)}
-    {b b' : α.chart.B} {m₁ : Marking (α.chart.fibre b).data (Fin n ⊕ Fin α.r)}
-    (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m m₁) (f : AuxiliaryIso 𝓘(ℂ) ∞ m₁ (α.chart.fibre b').marking)
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (α.chart.fibre b).marking) (hψ : ∀ z, ψ z = φ z)
-    (hf : ∀ z, (α.chart.fibreHomeomorph b' (Quotient.mk _ (f z)) : α.chart.X) =
-      α.chart.fibreHomeomorph b (Quotient.mk _ z))
-    (u : (Σ i, X i) → M) :
-    α.chart.pullback (α.perturbation e).val (ψ.trans f) u =
-      α.chart.pullback (α.perturbation e).val φ u := by
-  obtain rfl : b' = b := α.chart.eq_of_fibreHomeomorph _ hf
-  have hf' := α.chart.toIso_eq_refl_of_fibreHomeomorph f hf
-  refine α.chart.pullback_congr (α.perturbation e).val (funext fun z ↦ ?_) u
-  rw [AuxiliaryIso.trans_apply, ← AuxiliaryIso.coe_toIso f, hf', Iso.refl_apply, hψ]
 
 end Datum
 

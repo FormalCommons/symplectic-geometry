@@ -406,6 +406,23 @@ theorem pullback_congr (η : c.family.RelativeForms I M) {m m' : Marking d (Fin 
   ext v
   rw [pullback_apply, pullback_apply, h]
 
+/-- **The pullback along an arrow followed by an identity of the total space.** If `ψ` acts as
+`φ`, and `f` is an arrow from the curve over `b`, with any marking, to the curve over `b'` that
+sends each point to itself in the total space of the chart, then the pullback of `η` along `ψ`
+followed by `f` is the pullback along `φ`: such an arrow lies over `b' = b` and acts as the
+identity. -/
+theorem pullback_trans_eq_of_fibreHomeomorph (η : c.family.RelativeForms I M)
+    {m m' : Marking d (Fin n ⊕ Fin r)} {b b' : c.B} {m₁ : Marking (c.fibre b).data (Fin n ⊕ Fin r)}
+    (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m m₁) (f : AuxiliaryIso 𝓘(ℂ) ∞ m₁ (c.fibre b').marking)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (c.fibre b).marking) (hψ : ∀ z, ψ z = φ z)
+    (hf : ∀ z, (c.fibreHomeomorph b' (Quotient.mk _ (f z)) : c.X) =
+      c.fibreHomeomorph b (Quotient.mk _ z))
+    (u : (Σ i, X i) → M) : c.pullback η (ψ.trans f) u = c.pullback η φ u := by
+  obtain rfl : b' = b := c.eq_of_fibreHomeomorph _ hf
+  have hf' := c.toIso_eq_refl_of_fibreHomeomorph f hf
+  refine c.pullback_congr η (funext fun z ↦ ?_) u
+  rw [AuxiliaryIso.trans_apply, ← AuxiliaryIso.coe_toIso f, hf', Iso.refl_apply, hψ]
+
 /-- **The pullback is smooth in the target point.** For a smooth relative form `η` and a fixed
 point `z` of the curve, the pullback of `η` for the constant map with value `y`, read in the
 trivialization of the tangent bundle of `M` at `y₀`, is smooth in `y` on the chart source at
