@@ -63,16 +63,6 @@ public noncomputable section
 
 open Set TauCeti NodalGluing
 
-namespace TauCeti.NodalGluing
-
-/-- The chosen lift to the normalization of a point of the glued curve that is not a node is not
-a flag point. -/
-theorem out_notMem_flagPointSet {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
-    {y : GluedCurve d} (hy : y ∉ nodeSet d) : y.out ∉ flagPointSet d := by
-  rwa [← preimage_nodeSet, mem_preimage, Quotient.out_eq]
-
-end TauCeti.NodalGluing
-
 namespace SymplecticGeometry.StableCurve
 
 namespace TreeCurve
@@ -99,7 +89,7 @@ components, nodes and marks `inl k` of `C`, and the mark `inr j` at the lift of 
 normalization (`TauCeti.NodalGluing.Marking.withAuxiliary`). It is reducible so that its
 components and nodes are seen to be those of `C`, also by instances. -/
 abbrev moveMarks : TreeCurve (K ⊕ M) :=
-  C.withMarking (C.marking.withAuxiliary _ (C.out_mem_auxiliaryPositions x hx hn hm))
+  C.withMarking (C.marking.withAuxiliary _ (Marking.out_mem_auxiliaryPositions hx hn hm))
 
 /-- The tree with moved marks has the gluing data of `C`. -/
 theorem data_moveMarks : (C.moveMarks x hx hn hm).data = C.data :=
@@ -150,19 +140,6 @@ theorem Iso.toIso_moveMarks (e : C.Iso C')
 
 end MoveMarks
 
-/-- **Forgetting a new mark after stabilizing.** For a tree of spheres `T`, not necessarily
-stable, and a point `x` of its glued curve, `proj` sends the point of the stabilization of
-`T.addMark x` to the point of the stabilization of `T`: both have the cross ratios of `T` on the
-old labels. -/
-theorem proj_toModuli_stabilize_addMark {L : Type*} [Fintype L] [DecidableEq L]
-    (h : 3 ≤ Fintype.card L) (T : TreeCurve L) (x : GluedCurve T.data) :
-    proj h ((T.addMark x).stabilize.toModuli
-      (isStable_stabilize (Fintype.le_card_option_of_le_card h) _)) =
-      T.stabilize.toModuli (isStable_stabilize h _) := by
-  ext q
-  rw [proj_def, forget_apply, coe_toModuli, coe_toModuli, crossRatios_stabilize,
-    crossRatios_addMark_some, crossRatios_stabilize]
-
 /-! ### Moving marks to points of the fibre -/
 
 section Remark
@@ -209,9 +186,8 @@ those of `C`. -/
 theorem gluedCurveHomeomorph_fiberPoints {C' : TreeCurve (K ⊕ M)} (hC' : C'.IsStable)
     (hb' : C'.toModuli hC' = b) (e : C.Iso C') (hy : ∀ j, proj h (y j) = b) (j : M) :
     e.toIso.gluedCurveHomeomorph (fiberPoints hC hb hy j) = fiberPoints hC' hb' hy j := by
-  refine (fiberHomeomorph hC').injective (Subtype.ext ?_)
-  rw [coe_fiberHomeomorph_gluedCurveHomeomorph e hC hC', coe_fiberHomeomorph_fiberPoints,
-    coe_fiberHomeomorph_fiberPoints]
+  rw [fiberPoints, fiberPoints]
+  exact gluedCurveHomeomorph_fiberHomeomorph_symm e hC hC' ..
 
 end Remark
 
@@ -374,14 +350,10 @@ theorem remarkMove_eq {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M)
   rw [remarkMove, dite_eq_left_of_eq_true (eq_true ⟨hp, hw⟩)]
   obtain ⟨e⟩ := (nonempty_iso_iff_toModuli_eq (isStable_reprTree p.1) hC).2
     ((toModuli_reprTree p.1).trans hb.symm)
-  have hx : e.toIso.gluedCurveHomeomorph ((fiberHomeomorph (isStable_reprTree p.1)).symm
-      ⟨w, hw.trans (toModuli_reprTree p.1).symm⟩) =
-      (fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩ := by
-    refine (fiberHomeomorph hC).injective (Subtype.ext ?_)
-    rw [coe_fiberHomeomorph_gluedCurveHomeomorph e (isStable_reprTree p.1) hC,
-      Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]
   ext q
-  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_stabilize, ← hx,
+  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_stabilize,
+    ← gluedCurveHomeomorph_fiberHomeomorph_symm e (isStable_reprTree p.1) hC
+      (hw.trans (toModuli_reprTree p.1).symm) (hw.trans hb.symm),
     ← toIso_remarkTreeIso _ hC hp _ hb e, crossRatios_addMark_gluedCurveHomeomorph]
 
 /-- Off the positions, and off the fibre over the base point, `remarkMove` is the identity. -/

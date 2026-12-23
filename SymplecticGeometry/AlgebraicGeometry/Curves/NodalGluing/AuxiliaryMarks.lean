@@ -393,6 +393,16 @@ theorem point_comp_inr_mem_auxiliaryPositions (m : Marking d (N ⊕ R)) :
   ⟨m.point_injective.comp Sum.inr_injective, fun _ ↦
     ⟨m.point_notMem_flagPointSet _, fun _ h ↦ Sum.inr_ne_inl (m.point_injective h)⟩⟩
 
+/-- The chosen lifts to the normalization of pairwise distinct points `x j` of the glued curve,
+none of them a node or a distinguished mark of `m`, are a position of the auxiliary marks of
+`m`. -/
+theorem out_mem_auxiliaryPositions {m : Marking d (N ⊕ R)} {x : R' → GluedCurve d}
+    (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet d)
+    (hm : ∀ j a, x j ≠ Quotient.mk _ (m.point (.inl a))) :
+    (fun j ↦ (x j).out) ∈ m.auxiliaryPositions :=
+  mem_auxiliaryPositions_iff.2 ⟨Quotient.out_injective.comp hx, fun j ↦
+    ⟨out_notMem_flagPointSet (hn j), fun a h ↦ hm j a (by rw [← Quotient.out_eq (x j), h])⟩⟩
+
 /-- **The auxiliary marks replaced.** The marking with the distinguished marks of `m` and the
 auxiliary mark `j` at `x j`, for a position `x : R' → Σ i, X i` of the auxiliary marks of `m`:
 the new marks of `Marking.sumElim` added to the distinguished marks of `m`. The auxiliary marks of
