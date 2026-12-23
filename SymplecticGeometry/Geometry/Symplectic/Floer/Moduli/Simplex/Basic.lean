@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Order.ConditionallyCompleteLattice.Indexed
 import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
@@ -95,8 +96,9 @@ simplex that index broken trajectories do not involve Floer data, and are in
   `H` by `0` off the simplex or for a map with values in the simplex.
 * `Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`: for maps `c` into the simplex
   and `γ` into `M`, both continuous at `x₀`, the structure `σ.J (c x)` at `γ x`, read in the
-  tangent coordinates at `γ x₀`, is continuous at `x₀`, through the smooth extension of `σ.J`
-  read in the chart at `γ x₀`.
+  tangent coordinates at `γ x₀`, is continuous at `x₀`, by
+  `TauCeti.Floer.continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt`, since
+  the smooth extension of `σ.J`, read in the chart at `γ x₀`, is continuous on the simplex.
 
 ## References
 
@@ -284,29 +286,14 @@ theorem continuousAt_inCoordinates_toEndomorphism_J (σ : JHSimplex ω n) {X : T
     ContinuousAt (fun x ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
       (γ x₀) (γ x) (γ x₀) (γ x) ((σ.J (c x)).toEndomorphism (γ x))) x₀ := by
   obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  have hsrc : ∀ᶠ x in 𝓝 x₀, γ x ∈ (extChartAt I (γ x₀)).source :=
-    hγ.preimage_mem_nhds (extChartAt_source_mem_nhds (γ x₀))
-  -- The reading of the extension `J'` in the chart at `γ x₀`, at the point of `γ x` in the chart,
-  -- is continuous at `x₀` ...
-  have hcont : ContinuousAt (fun x ↦ Floer.almostComplexInChartAt I (γ x₀)
-      (fun z ↦ (J' z).almostComplexStructureAt) ((c x : Fin n → ℝ), extChartAt I (γ x₀) (γ x)))
-      x₀ :=
-    (continuousWithinAt_univ _ _).1 <| ((hJ' (γ x₀)).continuousOn.continuousWithinAt
-      ⟨(c x₀).property, mem_extChartAt_target (γ x₀)⟩).comp_of_preimage_mem_nhdsWithin
-      ((continuous_subtypeVal.continuousAt.comp hc).prodMk
-        ((continuousAt_extChartAt (γ x₀)).comp hγ)).continuousWithinAt
-      (by
-        rw [nhdsWithin_univ]
-        filter_upwards [hsrc] with x hx
-        exact ⟨(c x).property, (extChartAt I (γ x₀)).map_source hx⟩)
-  -- ... and near `x₀`, where `γ x` lies in the chart, it is the structure in tangent coordinates.
-  refine hcont.congr ?_
-  filter_upwards [hsrc] with x hx
-  ext v
-  rw [← SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt,
-    Floer.almostComplexInChartAt_apply, (extChartAt I (γ x₀)).left_inv hx, hJ'σ,
-    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
+  -- The smooth extension `J'` of `σ.J`, read in the chart at `γ x₀`, is continuous on the simplex.
+  refine (Floer.continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt
+    (c := fun x ↦ (c x : Fin n → ℝ)) ((hJ' (γ x₀)).continuousOn.continuousWithinAt
+      ⟨(c x₀).property, mem_extChartAt_target (γ x₀)⟩)
+    (continuous_subtypeVal.continuousAt.comp hc) hγ
+    (.of_forall fun x ↦ (c x).property)).congr (.of_forall fun x ↦ ?_)
+  beta_reduce
+  rw [SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt, hJ'σ]
 
 /-- The Hamiltonian of a family at a vertex is smooth jointly in the time and the point of `M`. -/
 theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
