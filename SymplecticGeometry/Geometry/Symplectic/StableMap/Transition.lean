@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import TauCeti.Geometry.Manifold.Submersion.Basic
 
 /-!
 # Transitions of charts of stable curves
@@ -52,6 +53,8 @@ curve; here the curve moves along the base of the first chart.
 
 * `SymplecticGeometry.CurveChart.fibreWithMarks_markSection_inr`: marking the curve over `b` by
   the chart's own auxiliary marks gives the curve over `b` back.
+* `SymplecticGeometry.CurveChart.exists_contMDiffOn_mem_newMarkPositions`: a position of new
+  marks continues, smoothly, over a neighbourhood of its point in the base.
 * `SymplecticGeometry.CurveChart.incl_normalizationLift_mem_markSet_iff`: off the flag points, the
   lift of the normalization meets the marks of the chart exactly at the marks of the curve.
 * `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
@@ -243,6 +246,46 @@ theorem mk_normalizationLift_comp_mem_newMarkPositions {b : c.B}
   rw [← c.normalizationLift_point b (.inl a)] at h
   exact c.injOn_normalizationLift b (hx.2 j).1
     ((c.fibre b).marking.point_notMem_flagPointSet _) h
+
+/-- **A position of new marks continues over a neighbourhood in the base.** For a position
+`(b₀, y₀)` of new marks there are an open set `V ∋ b₀` of the base and a map `σ` from the base to
+`r'`-tuples of points of the smooth locus, each entry smooth on `V`, with `σ b₀ = y₀` and
+`(b, σ b)` a position of new marks for every `b ∈ V`. The entries are local sections of the
+submersion `c.family.proj ∘ c.family.incl` through the `y₀ k`; the other two conditions on a
+position are open, since the smooth locus is Hausdorff. -/
+theorem exists_contMDiffOn_mem_newMarkPositions {b₀ : c.B} {y₀ : Fin r' → c.Y}
+    (h₀ : (b₀, y₀) ∈ c.newMarkPositions r') :
+    ∃ V : Set c.B, IsOpen V ∧ b₀ ∈ V ∧ ∃ σ : c.B → Fin r' → c.Y, σ b₀ = y₀ ∧
+      (∀ k, ContMDiffOn 𝓘(ℝ, CurveChartModel g n r) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        ∞ (σ · k) V) ∧ ∀ b ∈ V, (b, σ b) ∈ c.newMarkPositions r' := by
+  have : T2Space c.Y := c.family.isOpenEmbedding_incl.isEmbedding.t2Space
+  obtain ⟨hproj, hinj, hmark⟩ := c.mem_newMarkPositions_iff.mp h₀
+  choose U hU hbU s hs₀ hs hsec using
+    fun k ↦ c.family.isSubmersion_proj_comp_incl.exists_contMDiffOn_section (y₀ k)
+  simp only [Function.comp_apply, hproj] at hbU hs₀ hsec
+  have hU₀ : ⋂ k, U k ∈ 𝓝 b₀ := (isOpen_iInter_of_finite hU).mem_nhds (Set.mem_iInter.2 hbU)
+  have hcont (k : Fin r') : ContinuousAt (s k) b₀ :=
+    ((hs k).continuousOn.mono (Set.iInter_subset _ k)).continuousAt hU₀
+  have hP : ∀ᶠ b in 𝓝 b₀, b ∈ ⋂ k, U k ∧ (∀ i j, i ≠ j → s i b ≠ s j b) ∧
+      ∀ k a, s k b ≠ c.markSection (.inl a) b := by
+    refine Filter.eventually_and.2 ⟨hU₀, Filter.eventually_and.2 ⟨?_, ?_⟩⟩
+    · refine Filter.eventually_all.2 fun i ↦ Filter.eventually_all.2 fun j ↦ ?_
+      by_cases hij : i = j
+      · exact .of_forall fun _ h ↦ absurd hij h
+      refine ((hcont i).ne_iff_eventually_ne (hcont j)).1 ?_ |>.mono fun _ h _ ↦ h
+      rw [hs₀, hs₀]
+      exact hinj.ne hij
+    · refine Filter.eventually_all.2 fun k ↦ Filter.eventually_all.2 fun a ↦ ?_
+      refine ((hcont k).ne_iff_eventually_ne
+        (c.contMDiff_markSection (.inl a)).continuous.continuousAt).1 ?_
+      rw [hs₀]
+      exact hmark k a
+  obtain ⟨V, hPV, hV, hbV⟩ := eventually_nhds_iff.1 hP
+  refine ⟨V, hV, hbV, fun b k ↦ s k b, funext hs₀, fun k ↦ (hs k).mono fun b hb ↦
+    Set.mem_iInter.1 (hPV b hb).1 k, fun b hb ↦ ?_⟩
+  obtain ⟨hbU', hne, hnm⟩ := hPV b hb
+  exact ⟨fun k ↦ hsec k b (Set.mem_iInter.1 hbU' k),
+    fun i j h ↦ by_contra fun hij ↦ hne i j hij h, hnm⟩
 
 variable {c} {b : c.B} {y : Fin r' → c.Y} (hy : (b, y) ∈ c.newMarkPositions r')
 
