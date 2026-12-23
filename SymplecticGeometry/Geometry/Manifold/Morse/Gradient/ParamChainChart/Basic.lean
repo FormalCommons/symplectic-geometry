@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainSlope
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainExits
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Data.Fin.Tuple.Set
 import SymplecticGeometry.Topology.Homeomorph.Closure
