@@ -759,8 +759,8 @@ theorem thickened.exists_transition_newMarkingIso
       ((x₀.newMarkingIso α h₀).symm.trans ψ₀).toIso (x₀.newMarkingIso α h₀ z) = ψ₀ z := by
     rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply]
   set t := h𝒰.transition hδ ((x₀.newMarkingIso α h₀).symm.trans ψ₀)
-  -- The map `F c = (chartBase A α c, ζ · c)` is continuous on `O`, with values in the positions
-  -- of new marks.
+  -- The map `F c = ((c.toPresented A).b α, ζ · c)` is continuous on `O`, with values in the
+  -- positions of new marks.
   obtain ⟨F, hFdef⟩ : ∃ F : thickened Jfam g n β A → α.val.chart.B × (Fin δ.r → α.val.chart.Y),
       ∀ c, F c = ((c.toPresented A).b α, fun k ↦ ζ k c) := ⟨_, fun _ ↦ rfl⟩
   have hF : ContinuousOn F O := by
