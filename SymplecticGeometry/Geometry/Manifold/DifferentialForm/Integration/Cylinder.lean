@@ -43,23 +43,21 @@ namespace ContinuousMap.Homotopy
 variable {M : Type*} [TopologicalSpace M] {x y z : C(AddCircle (1 : ℝ), M)}
 
 /-- **Two glued cylinders as a reparametrized concatenation.** Let `w` be a cylinder from `x` to
-`y` and `w'` one from `y` to `z` that are, on the unit square, the maps `u u' : ℝ × ℝ → M`:
-`w (s, [t]) = u (s, t)` and `w' (s, [t]) = u' (s, t)` for `s, t ∈ [0, 1]`, with
-`u (1, t) = u' (0, t)` for every `t`. Then on the unit square the concatenation
-`rectangleTrans u u'` is the cylinder `w.trans w'` with its homotopy parameter reparametrized by
-`Path.transReparam id id`. -/
+`y` and `w'` one from `y` to `z`, and let `u u' : ℝ × ℝ → M` be maps with
+`u (1, t) = u' (0, t)` for every `t`. If at some `t : ℝ` the cylinders are `u` and `u'`, that is
+`w (s, [t]) = u (s, t)` and `w' (s, [t]) = u' (s, t)` for every `s ∈ [0, 1]`, then at that `t`
+the concatenation `rectangleTrans u u'` agrees on `[0, 1]` with the cylinder `w.trans w'` whose
+homotopy parameter is reparametrized by `Path.transReparam id id`. -/
 theorem reparamTime_trans_apply_eq_rectangleTrans (w : Homotopy x y) (w' : Homotopy y z)
-    {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (1, t) = u' (0, t))
-    (hw : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
-    (hw' : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
-    (s : I) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (1, t) = u' (0, t)) {t : ℝ}
+    (hw : ∀ s : I, w (s, t) = u (s, t)) (hw' : ∀ s : I, w' (s, t) = u' (s, t)) (s : I) :
     (w.trans w').reparamTime (Path.transReparam id id) Path.continuous_transReparam_id_id
         (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl) (s, t) =
       TauCeti.rectangleTrans u u' (s, t) := by
   rw [TauCeti.rectangleTrans_apply_eq_ite h₀, reparamTime_apply, trans_apply]
   split_ifs with h
-  · rw [hw _ _ ht]
-  · rw [hw' _ _ ht]
+  · rw [hw]
+  · rw [hw']
 
 /-- **Two cylinders with a common start, glued.** Let `w w'` be cylinders from `x` to `y` that
 are, on the unit square, the maps `u u' : ℝ × ℝ → M`: `w (s, [t]) = u (s, t)` and
@@ -76,7 +74,7 @@ theorem reparamTime_symm_trans_apply_eq_rectangleTrans (w w' : Homotopy x y)
         (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl) (s, t) =
       TauCeti.rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' (s, t) :=
   reparamTime_trans_apply_eq_rectangleTrans _ _ (by simp [h₀])
-    (fun s t ht ↦ by rw [symm_apply, hw _ _ ht]; simp [unitInterval.symm]) hw' s ht
+    (fun s ↦ by rw [symm_apply, hw _ _ ht]; simp [unitInterval.symm]) (hw' · t ht) s
 
 end ContinuousMap.Homotopy
 
