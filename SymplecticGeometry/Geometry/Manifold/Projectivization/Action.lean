@@ -75,7 +75,7 @@ theorem contMDiffAt_of_eventually_eq_mk_restrictScalars {M : Type*} [Topological
     (hF : ContMDiffAt I 𝓘(ℝ, Fin (n + 1) → 𝕜) r F x)
     (hf : ∀ᶠ y in 𝓝 x, ∃ hy : F y ≠ 0, f y = mk 𝕜 (F y) hy) :
     ContMDiffAt I 𝓘(ℝ, Fin n → 𝕜) r f x := by
-  obtain ⟨F', hF', hFF'⟩ :=
+  obtain ⟨F', -, hF', hFF'⟩ :=
     hF.exists_subtypeVal_comp_eventuallyEq (mem_puncturedSpace.2 hf.self_of_nhds.1)
   refine ((contMDiff_mkNonzero 𝕜 n r).contMDiffAt.comp x hF').congr_of_eventuallyEq ?_
   filter_upwards [hf, hFF'] with y ⟨hy, hfy⟩ hy'

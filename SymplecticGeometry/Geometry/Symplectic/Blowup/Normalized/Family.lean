@@ -153,7 +153,7 @@ private theorem contMDiffAt_ballLift_family_of_blowdown_ne_zero
     ⟨mem_univ _, hrU (Metric.mem_closedBall.2 (by
       simpa [e] using (mem_openNbhd_iff.1 (mem_openNbhdOpens_iff.1 p.2.property)).le))⟩
   -- Near `p`, the map `(t, y) ↦ ψ (t, π y)` lifts to the punctured open set of the gluing.
-  obtain ⟨g, hg, hgψ⟩ := ContMDiffAt.exists_subtypeVal_comp_eventuallyEq
+  obtain ⟨g, -, hg, hgψ⟩ := ContMDiffAt.exists_subtypeVal_comp_eventuallyEq
     ((hψU.contMDiffAt ((isOpen_univ.prod hU).mem_nhds hkU)).comp p hk.contMDiffAt)
     (W := Blowup.puncturedOpens hN.blowupChart)
     ((hψ p.1).apply_blowdown_mem_puncturedOpens (mem_openNbhdOpens_iff.1 p.2.property) hp)
