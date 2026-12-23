@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 
 /-!
 # Variations of a thickened Floer trajectory along an isomorphism
@@ -97,10 +97,9 @@ def map (f : x ⟶ y) (v : x.Variation) : y.Variation where
       (inv f.val.hom).domainIso).not.2 w.prop
     refine ((StableMap.isSmoothFamily_iff.1 v.isSmoothFamily_sphere ⟨_, hw⟩).comp
       (contMDiff_fst.prodMk
-      ((((inv f.val.hom).domainIso.toIso.componentDiffeomorph w.val).restrictScalars'
-        ℝ).contMDiff.comp contMDiff_snd))).congr fun p ↦ ?_
-    simp only [Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint,
-      Diffeomorph.coe_restrictScalars']
+      (((inv f.val.hom).domainIso.toIso.contMDiff_componentDiffeomorph_real w.val).comp
+        contMDiff_snd))).congr fun p ↦ ?_
+    simp only [Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint]
   e := v.e
   contDiff_e := v.contDiff_e
   e_zero := by rw [v.e_zero, e_eq_of_hom f]
