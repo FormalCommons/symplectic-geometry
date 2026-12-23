@@ -49,12 +49,10 @@ stratified by the simplices of the triangulation of `X` in [Pardon2016, §8.7].
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.mem_vertices_cylinderSubcomplex_atOne_iff`: the vertices of the
-  subcomplex of `σ × {1}` are the pairs `(a, 1)` with `a ∈ σ`.
 * `SymplecticGeometry.PLCell.weights_cylinderFaceAtOneIso_apply`,
   `SymplecticGeometry.PLCell.e_symm_fst_inv_cylinderFaceAtOneIso_apply`,
   `SymplecticGeometry.PLCell.snd_inv_cylinderFaceAtOneIso_apply`: the maps of points.
-* `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_apply_atOne`,
+* `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_apply`,
   `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_symm_apply`,
   `SymplecticGeometry.PLCell.mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff`: the maps of indices.
 * `SymplecticGeometry.PLCell.cylinderFaceAtOneIso_face_comp_stdSimplexFaceIso`: the compatibility
@@ -81,32 +79,6 @@ namespace PLCell
 open CylinderIdx
 
 variable {X : PLCell.{u}}
-
-/-- A face of the triangulating complex of a cell is nonempty, so the standard simplex on its
-vertices is defined. -/
-instance instNonemptyCoeSortFace (σ : Face X.triangulation.K) : Nonempty σ.val :=
-  (X.triangulation.K.isRelLowerSet_faces.prop_of_mem σ.property).coe_sort
-
-/-- The vertices of the subcomplex of the stratum `σ × {1}` of the cylinder are the pairs
-`(a, 1)` with `a ∈ σ`. -/
-theorem mem_vertices_cylinderSubcomplex_atOne_iff {σ : Face X.triangulation.K}
-    {v : X.triangulation.ι ×ₗ Fin 2} :
-    v ∈ (X.cylinderSubcomplex (atOne σ)).vertices ↔ (ofLex v).1 ∈ σ.val ∧ (ofLex v).2 = 1 := by
-  rw [cylinderSubcomplex_atOne, PreAbstractSimplicialComplex.mem_vertices,
-    PreAbstractSimplicialComplex.mem_map_iff]
-  constructor
-  · rintro ⟨W, hW, hWv⟩
-    obtain ⟨hne, hsub⟩ := PreAbstractSimplicialComplex.mem_simplex.mp hW
-    obtain ⟨a, ha⟩ := hne
-    have h := hWv ▸ Finset.mem_image_of_mem (fun a => toLex (a, (1 : Fin 2))) ha
-    rw [Finset.mem_singleton] at h
-    subst h
-    exact ⟨hsub ha, rfl⟩
-  · rintro ⟨h₁, h₂⟩
-    refine ⟨{(ofLex v).1}, PreAbstractSimplicialComplex.mem_simplex.mpr
-      ⟨Finset.singleton_nonempty _, Finset.singleton_subset_iff.mpr h₁⟩, ?_⟩
-    rw [Finset.image_singleton, ← h₂]
-    rfl
 
 variable (σ : Face X.triangulation.K)
 
@@ -188,12 +160,10 @@ private theorem e_symm_fst_eq_mapDomain_weights_cylinderFaceAtOneHomeomorph
         (Convexity.StdSimplex.weights (cylinderFaceAtOneHomeomorph σ x)) := by
   have h : Convexity.StdSimplex.weights (cylinderFaceAtOneHomeomorph σ x) =
       Finsupp.mapDomain (cylinderFaceAtOneVertexEquiv σ)
-        ((X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.e.symm x).val := by
-    conv_lhs =>
-      rw [← (X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.e.apply_symm_apply x]
-    rw [cylinderFaceAtOneHomeomorph_e, OrderedTriangulation.weights_stdSimplex_e_apply,
-      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
-    rfl
+        ((X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.e.symm x).val :=
+    (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).symm.trans
+      (OrderedTriangulation.e_symm_val_of_realizationMap (cylinderFaceAtOneSimplicialMap σ)
+        (cylinderFaceAtOneHomeomorph_e σ) x)
   rw [h, ← Finsupp.mapDomain_comp, OrderedTriangulation.prod_e_symm_fst_val X.triangulation
     (OrderedTriangulation.stdSimplex (Fin 2)) x.val, ← face_e_symm_val x, ← Finsupp.mapDomain_comp]
   -- Both composites of vertex maps send `(a, 1)` to `a`.
@@ -292,16 +262,6 @@ theorem snd_inv_cylinderFaceAtOneIso_apply (y : stdSimplex σ.val) :
     ((Convexity.StdSimplex.support_weights_eq_singleton_one_iff _).mpr
       (cylinderStratum_le_atOne_iff.mp (inv (cylinderFaceAtOneIso σ) y).property).1)
 
-/-- The isomorphism from the face of the cylinder at `σ × {1}` to the standard simplex on `σ`
-sends the stratum `τ × {1}`, for a face `τ ⊆ σ`, to `τ`, read as a nonempty set of vertices of
-`σ`. -/
-@[simp]
-theorem coe_cylinderFaceAtOneIso_idxIso_apply_atOne {τ : Face X.triangulation.K}
-    (h : (atOne τ : X.CylinderIdx) ≤ atOne σ) :
-    ((cylinderFaceAtOneIso σ).idxIso ⟨atOne τ, h⟩).val =
-      τ.val.preimage Subtype.val Subtype.val_injective.injOn :=
-  (rfl)
-
 /-- The inverse of the map of indices of `cylinderFaceAtOneIso σ` sends a nonempty set `W` of
 vertices of `σ` to the stratum `τ × {1}` of the face `τ` of the triangulating complex that `W`
 spans. -/
@@ -315,16 +275,27 @@ theorem coe_cylinderFaceAtOneIso_idxIso_symm_apply (W : (stdSimplex σ.val).Idx)
 
 variable {σ}
 
+/-- The isomorphism from the face of the cylinder at `σ × {1}` to the standard simplex on `σ`
+sends a stratum `t = τ × {1}` of the face, for a face `τ ⊆ σ`, to `τ`, read as a nonempty set of
+vertices of `σ`. -/
+theorem coe_cylinderFaceAtOneIso_idxIso_apply
+    {t : (X.cylinder.face (atOne σ : X.CylinderIdx)).Idx} {τ : Face X.triangulation.K}
+    (ht : t.val = atOne τ) :
+    ((cylinderFaceAtOneIso σ).idxIso t).val =
+      τ.val.preimage Subtype.val Subtype.val_injective.injOn := by
+  obtain ⟨c, hc⟩ := t
+  obtain rfl : c = atOne τ := ht
+  -- On an index of the form `⟨atOne τ, _⟩`, the map of indices computes by its definition.
+  rfl
+
 /-- The map of indices of `cylinderFaceAtOneIso σ` sends a stratum `τ × {1}` of the face at
 `σ × {1}` to the set of vertices of `σ` that lie in `τ`. -/
 theorem mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff
     {t : (X.cylinder.face (atOne σ : X.CylinderIdx)).Idx} {τ : Face X.triangulation.K}
     (ht : t.val = atOne τ) {j : σ.val} :
     j ∈ ((cylinderFaceAtOneIso σ).idxIso t).val ↔ j.val ∈ τ.val := by
-  obtain ⟨c, hc⟩ := t
-  obtain rfl : c = atOne τ := ht
-  exact (Iff.of_eq (congrArg (j ∈ ·) (coe_cylinderFaceAtOneIso_idxIso_apply_atOne σ hc))).trans
-    Finset.mem_preimage
+  rw [coe_cylinderFaceAtOneIso_idxIso_apply ht]
+  exact Finset.mem_preimage
 
 /-- The identifications of the faces of the cylinder at the end `X × {1}` with standard simplices
 are compatible with faces of faces: for a stratum `t = τ × {1}` of the face at `σ × {1}`, the face

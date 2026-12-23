@@ -66,6 +66,8 @@ barycentric coordinates of `x`.
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.mem_vertices_cylinderSubcomplex_atOne_iff`: the vertices of the
+  subcomplex of `σ × {1}` are the pairs `(a, 1)` with `a ∈ σ`.
 * `SymplecticGeometry.PLCell.isPLMap_cylinderAtZero`,
   `SymplecticGeometry.PLCell.isPLMap_cylinderAtOne`: the two ends are piecewise linear.
 * `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtZero`,
@@ -373,6 +375,27 @@ theorem cylinderSubcomplex_atOne (σ : Face X.triangulation.K) :
     X.cylinderSubcomplex (atOne σ) =
       (PreAbstractSimplicialComplex.simplex σ.val).map fun a => toLex (a, (1 : Fin 2)) :=
   orderedProdLex_simplex_singleton (K := PreAbstractSimplicialComplex.simplex σ.val) (1 : Fin 2)
+
+/-- The vertices of the subcomplex of the stratum `σ × {1}` of the cylinder are the pairs
+`(a, 1)` with `a ∈ σ`. -/
+theorem mem_vertices_cylinderSubcomplex_atOne_iff {σ : Face X.triangulation.K}
+    {v : X.triangulation.ι ×ₗ Fin 2} :
+    v ∈ (X.cylinderSubcomplex (atOne σ)).vertices ↔ (ofLex v).1 ∈ σ.val ∧ (ofLex v).2 = 1 := by
+  rw [cylinderSubcomplex_atOne, PreAbstractSimplicialComplex.mem_vertices,
+    PreAbstractSimplicialComplex.mem_map_iff]
+  constructor
+  · rintro ⟨W, hW, hWv⟩
+    obtain ⟨hne, hsub⟩ := PreAbstractSimplicialComplex.mem_simplex.mp hW
+    obtain ⟨a, ha⟩ := hne
+    have h := hWv ▸ Finset.mem_image_of_mem (fun a => toLex (a, (1 : Fin 2))) ha
+    rw [Finset.mem_singleton] at h
+    subst h
+    exact ⟨hsub ha, rfl⟩
+  · rintro ⟨h₁, h₂⟩
+    refine ⟨{(ofLex v).1}, PreAbstractSimplicialComplex.mem_simplex.mpr
+      ⟨Finset.singleton_nonempty _, Finset.singleton_subset_iff.mpr h₁⟩, ?_⟩
+    rw [Finset.image_singleton, ← h₂]
+    rfl
 
 /-- The boundary subcomplex of the subcomplex of `s × Δ¹`: the case `interval s` of
 `mem_pseudomanifoldBoundary_cylinderSubcomplex_iff`. -/
