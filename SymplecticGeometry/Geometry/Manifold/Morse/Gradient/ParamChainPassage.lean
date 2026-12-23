@@ -27,16 +27,18 @@ moving the entrance of a broken box needs the moved entrance point to be the poi
 read in the broken box.
 
 The four two-box moves are put together from one-box steps: moving the exit of the last box,
-positive (`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`, in
-`ParamChainChart.lean`) or broken
+positive (`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`) or broken
 (`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`), and
 moving the entrance of the last box while the chain before it is replaced by one whose last point
 is moved by the same time, for a positive and for a broken last box.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`: moving
-  the exit point of a broken last box.
+* `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`,
+  `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`: moving
+  the exit point of the last box, positive or broken.
+* `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: moving the
+  entrance point of one piece along its orbit.
 * `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains`,
   `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos`: moving
   the entrance point of the last box, positive or broken, over a moved prefix.
@@ -74,6 +76,41 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
 
 /-! ### One-box steps -/
 
+/-- **Moving the last exit of a chain along its orbit.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`), and let `(x₀, snoc τ a, snoc p q)` be a chain through the first
+`k + 1` boxes with box parameters in `I` along the discs `Γ` (`BoxChainData.paramChains`), with
+`0 < a ≤ 1`. Let `t` be a time with `a * Real.exp (-t) ∈ I` and `a * Real.exp (-t) ≤ 1`, such
+that the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `a` and
+`a * Real.exp (-t)`, and the orbit of `Φ k` from each point of that disc read as the entrance
+point `q.1` stays in the box over the new box time `-Real.log (a * Real.exp (-t))`. Then moving
+the exit point of box `k` by the flow for the time `t`, and the parameter of box `k` to
+`a * Real.exp (-t)`, gives again a chain of `D.paramChains Γ I (k + 1)`. -/
+theorem snoc_negGradientFlow_snd_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} {k : ℕ}
+    {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {a t : ℝ} {q : M × M}
+    (hx : (x₀, (Fin.snoc τ a : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
+      D.paramChains Γ I (k + 1))
+    (ha : 0 < a) (ha₁ : a ≤ 1) (hat₁ : a * Real.exp (-t) ≤ 1) (hatI : a * Real.exp (-t) ∈ I)
+    (hΓ : Γ k x₀ τ p (a * Real.exp (-t)) = Γ k x₀ τ p a)
+    (hseg : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.ρ₀ k),
+      (D.B k).read (Γ k x₀ τ p a w, w) = q.1 →
+        ∀ u ∈ Icc 0 (-Real.log (a * Real.exp (-t))),
+          D.Φ k u (Γ k x₀ τ p a w, w) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) :
+    (x₀, (Fin.snoc τ (a * Real.exp (-t)) : Fin (k + 1) → ℝ),
+      (Fin.snoc p (q.1, negGradientFlow g hf t q.2) : Fin (k + 1) → M × M)) ∈
+        D.paramChains Γ I (k + 1) := by
+  obtain ⟨hx, -, hq, hfst⟩ := D.mem_pieceChains_snoc.1 hx
+  have hat : 0 < a * Real.exp (-t) := mul_pos ha (Real.exp_pos _)
+  have hlog : -Real.log (a * Real.exp (-t)) = -Real.log a + t := by
+    rw [Real.log_mul ha.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  rw [D.boxPieces_of_pos ha] at hq
+  rw [hlog] at hseg
+  refine D.mem_pieceChains_snoc.2 ⟨hx, hatI, ?_, hfst⟩
+  rw [D.boxPieces_of_pos hat, hΓ, hlog]
+  exact D.mk_negGradientFlow_snd_mem_segmentPieces_add hΦ
+    (neg_nonneg.2 (Real.log_nonpos ha.le ha₁))
+    (hlog ▸ neg_nonneg.2 (Real.log_nonpos hat.le hat₁)) hq hseg
+
 /-- **Moving the exit of a broken last box along its orbit.** Let `(x₀, snoc τ a, snoc p q)` be a
 chain through the first `k + 1` boxes with box parameters in `I` along the discs `Γ`
 (`BoxChainData.paramChains`), with box `k` broken, `a ≤ 0`. If the image of the exit point `q.2`
@@ -97,6 +134,25 @@ theorem snoc_negGradientFlow_snd_mem_paramChains_of_nonpos {I : Set ℝ} {k : �
   refine D.mem_pieceChains_snoc.2 ⟨hx, haI, ?_, hfst⟩
   rw [D.boxPieces_of_nonpos ha]
   exact ⟨w, hw, mem_univ _, Prod.ext (by rw [hq]) hread.symm⟩
+
+/-- **Moving the entrance of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
+(`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0`, with any exit
+set. If `s - t ≥ 0` and the image of the entrance point `q.1` under the flow for the time `t` is
+read from a point `(γ'' w, w)` of a disc `γ''`, `‖w‖ ≤ ρ₀ j`, whose orbit under `Φ j` stays in
+the box over `[0, s - t]`, then that image followed by the exit point of `q` is a piece of box
+`j` of box time `s - t` along `γ''`, with free exit. -/
+theorem mk_negGradientFlow_fst_mem_segmentPieces_sub (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' γ'' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {s t : ℝ} (hs : 0 ≤ s) (hst : 0 ≤ s - t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X s)
+    (he : ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+      (D.B j).read (γ'' w, w) = negGradientFlow g hf t q.1 ∧
+        ∀ u ∈ Icc 0 (s - t),
+          D.Φ j u (γ'' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
+    (negGradientFlow g hf t q.1, q.2) ∈ D.segmentPieces j γ'' univ (s - t) := by
+  obtain ⟨w, hw, he, hseg⟩ := he
+  refine D.mem_segmentPieces.2 ⟨w, hw, hseg, mem_univ _, ?_⟩
+  rw [← D.readsFlow_def.1 hΦ j _ _ hst hseg, he, ← Flow.map_add, sub_add_cancel,
+    D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hs hq]
 
 /-- **Moving the entrance of a positive last box along its orbit, over a moved prefix.** Let each
 `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`), let `(x₀, snoc τ b, snoc p q)` be a
@@ -210,7 +266,7 @@ theorem snoc_snoc_negGradientFlow_mem_paramChains (hΦ : D.ReadsFlow) {I : Set �
   D.snoc_negGradientFlow_fst_mem_paramChains hΦ hx
     (D.snoc_negGradientFlow_snd_mem_paramChains hΦ (D.mem_pieceChains_snoc.1 hx).1 ha ha₁ hat₁
       hatI hΓ hseg)
-    (by simp only [chainEnd_succ, Fin.snoc_last]) hb hb₁ hbt₁ hbtI he
+    (by simp only [chainEnd_snoc]) hb hb₁ hbt₁ hbtI he
 
 /-- **Moving the passage between two boxes along its orbit, when the second is broken.** Let each
 `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`), and let
@@ -250,7 +306,7 @@ theorem snoc_snoc_negGradientFlow_mem_paramChains_of_pos_of_nonpos (hΦ : D.Read
   D.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos hx
     (D.snoc_negGradientFlow_snd_mem_paramChains hΦ (D.mem_pieceChains_snoc.1 hx).1 ha ha₁ hat₁
       hatI hΓ hseg)
-    (by simp only [chainEnd_succ, Fin.snoc_last]) hb hread
+    (by simp only [chainEnd_snoc]) hb hread
 
 /-- **Moving the passage between two boxes along its orbit, when the first is broken.** Let each
 `Φ j` read the flow in box `j` (`BoxChainData.ReadsFlow`), and let
@@ -292,7 +348,7 @@ theorem snoc_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_pos (hΦ : D.Read
         D.paramChains Γ I (k + 2) :=
   D.snoc_negGradientFlow_fst_mem_paramChains hΦ hx
     (D.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos (D.mem_pieceChains_snoc.1 hx).1 ha hw)
-    (by simp only [chainEnd_succ, Fin.snoc_last]) hb hb₁ hbt₁ hbtI he
+    (by simp only [chainEnd_snoc]) hb hb₁ hbt₁ hbtI he
 
 /-- **Moving the passage between two broken boxes along its orbit.** Let
 `(x₀, snoc (snoc τ a) b, snoc (snoc p q₁) q₂)` be a chain through the first `k + 2` boxes with box
@@ -323,7 +379,7 @@ theorem snoc_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_nonpos {I : Set �
         D.paramChains Γ I (k + 2) :=
   D.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos hx
     (D.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos (D.mem_pieceChains_snoc.1 hx).1 ha hw)
-    (by simp only [chainEnd_succ, Fin.snoc_last]) hb hread
+    (by simp only [chainEnd_snoc]) hb hread
 
 end BoxChainData
 
