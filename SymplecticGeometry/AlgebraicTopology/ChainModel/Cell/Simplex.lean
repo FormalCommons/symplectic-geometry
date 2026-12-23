@@ -335,6 +335,15 @@ theorem simplexEnum_unique (V : (simplex.{u} n).Idx)
   funext i
   rw [simplexEnum_apply, ← h]
 
+/-- The increasing enumeration of `V`, as an order isomorphism onto `V` (Mathlib's
+`Finset.orderIsoOfFin`, read through `ULift`), is `simplexEnum V`. -/
+theorem coe_orderIsoOfFin_simplexEnum (V : (simplex.{u} n).Idx)
+    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    ((ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V)) i : V.val) :
+      ULift.{u} (Fin (n + 1))) = simplexEnum V i := by
+  rw [OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply, simplexEnum_apply,
+    ULift.orderIso_apply]
+
 /-- **The face of the standard simplex at a nonempty set `V` of vertices is the standard simplex
 of dimension `V.card - 1`.** A point whose weights are supported in `V` goes to the point with
 the same weights, listed in the increasing order of `V` (`Finset.orderEmbOfFin`); a nonempty set
@@ -353,14 +362,6 @@ theorem simplexFaceIso_def (n : ℕ) (V : (simplex.{u} n).Idx) :
     simplexFaceIso n V = stdSimplexFaceIso V ≫ stdSimplexCongr
       (ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).symm.toEquiv :=
   (rfl)
-
-/-- The increasing enumeration of `V`, as an order isomorphism onto `V`, is `simplexEnum V`. -/
-private theorem coe_orderIsoOfFin_simplexEnum (V : (simplex.{u} n).Idx)
-    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
-    ((ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V)) i : V.val) :
-      ULift.{u} (Fin (n + 1))) = simplexEnum V i := by
-  rw [OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply, simplexEnum_apply]
-  rfl
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex keeps the
 weights of a point, listed in the order of `V`. -/
