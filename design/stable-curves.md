@@ -535,21 +535,19 @@ are rational in them.
       map `b ↦ (s b, t₁ b, …, t_k b)` has a bijective `mfderiv` at `b₀`:
       the gluing parameters, with coordinates along the stratum, are a
       smooth chart of the base near `b₀`.
-    - *Smooth lifts.* For every `b : c.B`, `c.normalizationLift b` is
-      `ContMDiffOn` off `flagPointSet (c.fibre b).data`. The fields of
-      `CurveChart` already make it smooth there, for every chart
-      (`CurveChart.contMDiffAt_normalizationLift`).
-    `CurveChart.IsGluingChart.hasUnfoldings`: a chart with remarkings and
-    smooth lifts has unfoldings. A remarking at `b`, restricted to tuples
+    No clause asks for the smoothness of `c.normalizationLift b` off
+    `flagPointSet (c.fibre b).data`: the fields of `CurveChart` give it
+    for every chart (`CurveChart.contMDiffAt_normalizationLift`).
+    `CurveChart.IsGluingChart.hasUnfoldings`: a chart with remarkings
+    has unfoldings. A remarking at `b`, restricted to tuples
     in the fibre over `b`, is precomposed with `normalizationLift b` on
-    positions in the normalization; by the third clause this composite is
-    smooth, which gives `contMDiff_base` and
+    positions in the normalization; since the lift is smooth off the flag
+    points, this composite is smooth, which gives `contMDiff_base` and
     `contMDiffOn_normalizationLift_iso` of `CurveChart.Unfolding`. So the
     gluing proposition and the covering clause need no separate
     `HasUnfoldings`. The predicate has its example in the same file:
     `threePointedSphereChart` (`StableMap/ThreePointedSphere.lean`)
-    satisfies it, with no auxiliary marks and no nodes; its lift
-    `z ↦ (b, z)` is smooth.
+    satisfies it, with no auxiliary marks and no nodes.
 16. **The proofs for the universal curves are in coordinates.** Remarking
     is a formula in cross ratios: for a tuple `y` in the fibre over `b`,
     `base y` is the point of `Moduli (Fin 2 ⊕ Fin r)` whose cross ratio at
@@ -562,11 +560,7 @@ are rational in them.
     jointly off the nodes; continuity through the nodes is that of the
     cross ratios in the node charts. The gluing coordinates are the charts
     of decision 9, whose node coordinates are the `t` of the node charts
-    of decision 11. The smooth lifts hold because off the flag points the
-    lift is fixed by the fibre homeomorphism (the inclusion of the smooth
-    locus is injective), and in the product charts of decision 11 it is
-    the inclusion of the slice over `b`, with the coordinate of a
-    component as fibre coordinate. The library therefore does not use
+    of decision 11. The library therefore does not use
     Robbin–Salamon's theorems on universal unfoldings
     ([RobbinSalamon2006], Theorems 5.4–5.6: an unfolding is universal
     exactly when it is infinitesimally universal, a pseudomorphism into
@@ -620,8 +614,8 @@ except `GluingChart.lean`.
   converse of the conversion that the file has.
 - `Geometry/Symplectic/StableMap/GluingChart.lean`:
   `CurveChart.Remarking`,
-  `CurveChart.IsGluingChart` (remarkings, gluing coordinates and smooth
-  lifts `normalizationLift`), `CurveChart.IsGluingChart.hasUnfoldings`
+  `CurveChart.IsGluingChart` (remarkings and gluing coordinates),
+  `CurveChart.IsGluingChart.hasUnfoldings`
   and `isGluingChart_threePointedSphereChart` (decision 15), in the
   namespace `SymplecticGeometry`.
 - `Geometry/Symplectic/StableMap/GenusZeroChart/Basic.lean`:

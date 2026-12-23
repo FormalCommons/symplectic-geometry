@@ -381,6 +381,7 @@ def sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
 /-- The family read through a face on a sphere, at the parameter `τ` and the point `z` of the
 component `w`, is the map `TrajectoryDomain.faceMap` of `v.u τ` and the simplex coordinate of the
 flow lines `v.flowLine τ`, at the point `z` of that component. -/
+@[simp]
 theorem sphereFaceMap_eq_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
     (hw : w ∉ range x.domain.cylinders) (τ : ℝ) (z : OnePoint ℂ) :
     v.sphereFaceMap e hw (τ, z) = x.domain.faceMap (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
@@ -398,9 +399,8 @@ theorem sphereFaceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.dom
         (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).2,
         simplexFaceRetract e (v.flowLine p.1 (x.domain.attachedIndex w)
           (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).1)) := by
-  rw [← Prod.mk.eta (p := p), sphereFaceMap_eq_faceMap, TrajectoryDomain.faceMap_def,
-    TrajectoryDomain.cylinderCoord_spherePoint, TrajectoryDomain.simplexCoord_spherePoint,
-    SimplexFlowLine.coe_curve_apply]
+  rw [← Prod.mk.eta (p := p), sphereFaceMap_eq_faceMap, TrajectoryDomain.faceMap_spherePoint,
+    TrajectoryDomain.simplexCoord_spherePoint, SimplexFlowLine.coe_curve_apply]
 
 @[simp]
 theorem fst_sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}

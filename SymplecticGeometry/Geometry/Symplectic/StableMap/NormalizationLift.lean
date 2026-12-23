@@ -8,11 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Analysis.Complex.RiemannSurface.CriticalPoint
 import TauCeti.Geometry.Manifold.Complex.Analytic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # The lift of the normalization is an immersion, and smooth
@@ -24,7 +26,8 @@ is an immersion into the fibre off the flag points: its vertical differential
 real linear isomorphism onto the vertical tangent space (`CurveChart.bijective_verticalDeriv`).
 The points off the flag points whose lift lies in a given open set form an open set
 (`CurveChart.isOpen_compl_flagPointSet_inter_preimage_normalizationLift`). The lift is smooth off
-the flag points (`CurveChart.contMDiffAt_normalizationLift`), for every chart.
+the flag points (`CurveChart.contMDiffAt_normalizationLift`), for every chart, and so is the
+lift of positions of auxiliary marks (`CurveChart.contMDiffOn_normalizationLift_comp`).
 
 The proof reads the lift in a holomorphic coordinate of the fibre. Near the image of `z` there is
 a map `ψ` to `ℂ` (`NodalCurveFamily.exists_fibreCoordinate`) that is injective on the fibre and
@@ -53,8 +56,9 @@ The proof of [Pardon2016], Theorem 9.2.10, uses this smoothness of the curves of
 The last section reads the lift in a partial diffeomorphism `σ` from `B × ℂ` to the smooth
 locus over the base, such as a fibre chart of `NodalCurveFamily.exists_fibreChart`. Off the flag
 points, where the lift lies in the target of `σ`, its fibre coordinate
-`ψ z = (σ.symm (normalizationLift c b z)).2` is real differentiable
-(`CurveChart.mdifferentiableAt_snd_symm_normalizationLift`), with differential the vertical
+`ψ z = (σ.symm (normalizationLift c b z)).2` is smooth
+(`CurveChart.contMDiffAt_snd_symm_normalizationLift`), as the lift is
+(`CurveChart.contMDiffAt_normalizationLift`), with differential the vertical
 differential followed by that of `Prod.snd ∘ σ.symm`
 (`CurveChart.mfderiv_snd_symm_normalizationLift`). For `σ` over the base, that differential is
 injective (`CurveChart.injective_mfderiv_snd_symm_normalizationLift`), as the fibre part of
@@ -64,17 +68,19 @@ it is complex linear for the fibre structure read in `σ` at `(b, ψ z)`
 `NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`), and the vertical differential of the lift is
 that of `σ` at `(b, ψ z)` after it (`CurveChart.coe_verticalDeriv_eq_verticalDerivInChart`).
 For `σ` over the base, `ψ` itself is injective on these points
-(`CurveChart.injOn_snd_symm_normalizationLift`), since the lift is. And `ψ` is smooth at these
-points (`CurveChart.contMDiffAt_snd_symm_normalizationLift`), as the lift is
-(`CurveChart.contMDiffAt_normalizationLift`).
+(`CurveChart.injOn_snd_symm_normalizationLift`), since the lift is. By Tau Ceti's inverse
+function theorem `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`, `ψ` is then a smooth local
+diffeomorphism at each of these points
+(`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift`), so it has a smooth local inverse
+(`IsLocalDiffeomorphAt.localInverse`).
 
 For an isomorphism `φ` from a marked curve to the fibre over `b`, the composite
-`z ↦ (σ.symm (normalizationLift c b (φ z))).2` is real differentiable at each `z` where
-`φ z` is such a point, with differential that of `ψ` after that of `φ`, by the chain rule
-(`CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp` and
-`CurveChart.mfderiv_snd_symm_normalizationLift_comp`), from the real differentiability of `φ`
-(`TauCeti.NodalGluing.AuxiliaryIso.mdifferentiableAt_real`), and smooth at such `z`
-(`CurveChart.contMDiffAt_snd_symm_normalizationLift_comp`), as `φ` is.
+`z ↦ (σ.symm (normalizationLift c b (φ z))).2` is smooth at each `z` where `φ z` is such a
+point (`CurveChart.contMDiffAt_snd_symm_normalizationLift_comp`), as `φ` is, with differential
+that of `ψ` after that of `φ`, by the chain rule
+(`CurveChart.mfderiv_snd_symm_normalizationLift_comp`). For `σ` over the base it is a smooth local
+diffeomorphism there (`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`), as `φ`
+is one (`TauCeti.NodalGluing.AuxiliaryIso.isLocalDiffeomorph_real`).
 
 ## References
 
@@ -215,6 +221,25 @@ theorem contMDiffAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
   filter_upwards [hW] with z' hz'
   exact ((hψl _ hz'.2 (hb hz')).2.2.2).symm
 
+/-- **The lift of the normalization is smooth on the complement of the flag points**, the form of
+`CurveChart.contMDiffAt_normalizationLift` on that open set. -/
+theorem contMDiffOn_normalizationLift (b : c.B) :
+    ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ :=
+  fun _ hz ↦ (c.contMDiffAt_normalizationLift b hz).contMDiffWithinAt
+
+/-- **Lifting positions of the auxiliary marks is smooth**: on the positions of `r'` auxiliary
+marks of the curve over `b`, the map `x ↦ normalizationLift c b ∘ x` to tuples of points of the
+smooth locus is smooth, since the marks are off the flag points, where the lift is smooth
+(`CurveChart.contMDiffOn_normalizationLift`). -/
+theorem contMDiffOn_normalizationLift_comp {r' : ℕ} (b : c.B) :
+    ContMDiffOn (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun x : Fin r' → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
+      (c.fibre b).marking.auxiliaryPositions :=
+  contMDiffOn_pi_iff.2 fun j ↦ (c.contMDiffOn_normalizationLift b).comp contMDiffOn_apply
+    fun _ hx ↦ (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
+
 /-- **The vertical differential of the lift of the normalization is bijective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the
 differential of `CurveChart.normalizationLift c b` at `z` is a real linear isomorphism onto the
@@ -235,16 +260,6 @@ section FibreChart
 variable {c} {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
   (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
   {b : c.B} {z : Σ i, (c.fibre b).X i}
-
-/-- **The lift of the normalization read in a fibre chart is differentiable**: off the flag
-points, where the lift lies in the target of a partial diffeomorphism `σ` from `B × ℂ` to the
-smooth locus, its fibre coordinate `z ↦ (σ.symm (normalizationLift c b z)).2` is real
-differentiable. -/
-theorem mdifferentiableAt_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
-    (hzσ : c.normalizationLift b z ∈ σ.target) :
-    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z :=
-  mdifferentiableAt_snd.comp z ((σ.symm.mdifferentiableAt (by simp) hzσ).comp z
-    (c.mdifferentiableAt_normalizationLift b hz))
 
 /-- **The lift of the normalization read in a fibre chart is smooth**: off the flag points,
 where the lift lies in the target of `σ`, its fibre coordinate
@@ -333,6 +348,28 @@ theorem injective_mfderiv_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c
   rw [← ContinuousLinearMap.coe_coe, mfderiv_snd_symm_normalizationLift hz hzσ]
   exact hfib.comp (c.injective_verticalDeriv b hz)
 
+/-- **The fibre coordinate of the lift of the normalization is a local diffeomorphism.** If `σ` is
+a partial diffeomorphism from `B × ℂ` to the smooth locus of the chart over the base, such as a
+fibre chart (`NodalCurveFamily.exists_fibreChart`), then at a point `z` of the normalization of
+the curve over `b` that is not a flag point, and whose lift lies in the target of `σ`, the map
+`z ↦ (σ⁻¹ (normalizationLift c b z)).2` is a smooth local diffeomorphism. Its differential is
+injective (`CurveChart.injective_mfderiv_snd_symm_normalizationLift`), and Tau Ceti's inverse
+function theorem `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies. -/
+theorem isLocalDiffeomorphAt_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞
+      (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z := by
+  set L := c.normalizationLift b
+  -- The points off the flag points whose lift lies in the target of `σ` form an open set.
+  set s := (flagPointSet (c.fibre b).data)ᶜ ∩ L ⁻¹' σ.target
+  have hs : IsOpen s :=
+    c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target
+  have hf : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (L z)).2) s := fun z hz ↦
+    (contMDiffAt_snd_symm_normalizationLift hz.1 hz.2).contMDiffWithinAt
+  exact TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv hf hs ⟨hz, hzσ⟩
+    BoundarylessManifold.isInteriorPoint (by simp)
+    (injective_mfderiv_snd_symm_normalizationLift hσ hz hzσ) rfl
+
 /-- **The lift of the normalization read in a fibre chart is holomorphic**: off the flag points,
 where the lift lies in the target of a partial diffeomorphism `σ` over the base, the
 differential of its fibre coordinate `ψ z = (σ.symm (normalizationLift c b z)).2` is complex
@@ -405,14 +442,6 @@ variable {c} {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod �
   {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
   {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking} {z : Σ i, X i}
 
-/-- **The coordinate of a curve in a fibre chart is differentiable**: where `φ z` is not a flag
-point and its lift lies in the target of `σ`, the map
-`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is real differentiable at `z`. -/
-theorem mdifferentiableAt_snd_symm_normalizationLift_comp
-    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
-    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
-  (mdifferentiableAt_snd_symm_normalizationLift hz hzσ).comp z (φ.mdifferentiableAt_real z)
-
 /-- **The coordinate of a curve in a fibre chart is smooth**: where `φ z` is not a flag point and
 its lift lies in the target of `σ`, the map `z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is
 smooth at `z`. -/
@@ -420,6 +449,21 @@ theorem contMDiffAt_snd_symm_normalizationLift_comp
     (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
   (contMDiffAt_snd_symm_normalizationLift hz hzσ).comp z (φ.contMDiff_real z)
+
+/-- **The fibre coordinate along an isomorphism is a local diffeomorphism.** If `σ` is a partial
+diffeomorphism from `B × ℂ` to the smooth locus of the chart over the base, and `φ`
+is an isomorphism of marked curves onto the fibre over `b`, then at a point `z₀` such that `φ z₀`
+is not a flag point and its lift lies in the target of `σ`, the map
+`z ↦ (σ⁻¹ (normalizationLift c b (φ z))).2` is a smooth local diffeomorphism. -/
+theorem isLocalDiffeomorphAt_snd_symm_normalizationLift_comp
+    (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {z₀ : Σ i, X i}
+    (hz₀ : φ z₀ ∉ flagPointSet (c.fibre b).data)
+    (hσz₀ : c.normalizationLift b (φ z₀) ∈ σ.target) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞
+      (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z₀ :=
+  (φ.isLocalDiffeomorph_real z₀).comp
+    (hg := isLocalDiffeomorphAt_snd_symm_normalizationLift hσ hz₀ hσz₀)
 
 /-- The differential of the coordinate of a curve in a fibre chart is that of the lift of the
 normalization read in the chart, after the differential of `φ`. -/
@@ -429,7 +473,8 @@ theorem mfderiv_snd_symm_normalizationLift_comp
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) (φ z) ∘L
         mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :=
   mfderiv_comp (g := fun z ↦ (σ.symm (c.normalizationLift b z)).2) z
-    (mdifferentiableAt_snd_symm_normalizationLift hz hzσ) (φ.mdifferentiableAt_real z)
+    ((contMDiffAt_snd_symm_normalizationLift hz hzσ).mdifferentiableAt (by simp))
+    (φ.mdifferentiableAt_real z)
 
 end AuxiliaryIso
 

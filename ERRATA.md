@@ -3219,11 +3219,13 @@ Palais1960.
   $r\ge1$ a chart of `𝒞` as above with unfoldings, and every chart of
   `𝒞` satisfies `SymplecticGeometry.CurveChart.IsGluingChart`, the
   properties of the universal curve that the part's proof of the gluing
-  proposition uses (unfoldings smooth jointly in the base point, the
-  standard model of a smoothed node, and the smoothness of
-  `normalizationLift` off the flag points). `𝒞` and the hypothesis are
-  arguments of `SymplecticGeometry.Floer.trajectoryAtlas` and of every
-  milestone theorem that uses the atlas, so those theorems, the Arnold
+  proposition uses (unfoldings smooth jointly in the base point, and the
+  standard model of a smoothed node; the smoothness of
+  `normalizationLift` off the flag points holds for every chart, by
+  `SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`). `𝒞`
+  and the hypothesis are arguments of
+  `SymplecticGeometry.Floer.trajectoryAtlas` and of every milestone
+  theorem that uses the atlas, so those theorems, the Arnold
   conjecture among them, hold under it, where the source has no such
   hypothesis: there the chart is the universal curve over
   $\overline{\mathcal M}_{0,2+r}$, a complex manifold that it quotes.

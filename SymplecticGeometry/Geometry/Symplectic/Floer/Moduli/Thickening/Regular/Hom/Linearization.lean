@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
@@ -207,13 +208,7 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   set φ := ε.toIso.componentDiffeomorph a
   set ha' := mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 ha
   set j := SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
-  have hJ : (ℓ (x.domain.attachedIndex a)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1 =
-      (ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
-        (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1 := by
-    rw [TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv _ ha,
-      PreTrajectory.Iso.cylinderCoord_cylinderScaling, Prod.fst_add,
-      TrajectoryDomain.attachedIndex_vertexEquiv, ← SimplexFlowLine.curve_vadd, hℓ]
+  have hJ := PreTrajectory.Iso.curve_attachmentPoint_vertexEquiv f.val.hom hℓ ha
   have hu : (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) =
       (fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ :=
     funext fun z ↦ by
@@ -223,8 +218,10 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
     isPseudoholomorphicAt_ofComplexManifold_iff.2 (φ.mdifferentiable (by simp) z)
   have hlin : IsComplexLinear (j.almostComplexStructureAt z).toLinearMap
       (j.almostComplexStructureAt (φ z)).toLinearMap
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap :=
-    (isComplexLinearMap_iff_isComplexLinear _ _ _).1 hφ.mfderiv_isComplexLinear
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap := by
+    have h := ε.toIso.isComplexLinear_realMFDeriv ⟨a, z⟩
+    rwa [ε.toIso.realMFDeriv_mk a (show OnePoint ℂ from z), show (ε.toIso ⟨a, z⟩).snd = φ z from
+      congrArg Sigma.snd (ε.toIso.mk_componentDiffeomorph_apply a z).symm] at h
   set Jy := σ.J ((ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
     (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1)
   have hcr : cauchyRiemannSection j Jy
@@ -290,9 +287,8 @@ theorem sphereLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Un
       (hR : ∀ t, R' t = (R t).comp B) : (deriv R 0).comp B = deriv R' 0 := by
     obtain ⟨e, rfl⟩ := hB
     rw [← deriv_comp_continuousLinearEquiv, funext hR]
-  have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).IsInvertible := by
-    have h := (φ.restrictScalars' ℝ).isInvertible_mfderiv (x := z) (by simp)
-    rwa [Diffeomorph.coe_restrictScalars'] at h
+  have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).IsInvertible :=
+    ε.toIso.realMFDeriv_mk a (show OnePoint ℂ from z) ▸ ε.toIso.isInvertible_realMFDeriv ⟨a, z⟩
   refine key _ hB _ _ fun t ↦ ?_
   rw [StableMap.sectionInChart_def, StableMap.sectionInChart_def]
   dsimp only
