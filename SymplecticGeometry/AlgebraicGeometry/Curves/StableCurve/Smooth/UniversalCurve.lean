@@ -748,7 +748,7 @@ the smooth locus in the source of `fibreCoordChart` for a triple `t`, and `q` a 
 normalized coordinates at `y₀` with respect to `some (t 0)`, `some (t 1)`, `some (t 2)`, then the
 value at `q`, read in `ℂ`, is smooth at `y₀`. Near `y₀` the three coordinates stay apart, so the
 value at `q` is the cross ratio of the four normalized coordinates of the marks of `q`
-(`normalizedCoords_eq_crossRatio_normalizedCoords`), which are smooth
+(`apply_eq_crossRatio_normalizedCoords`), which are smooth
 (`contMDiffAt_normalizedCoords_curveSmoothLocus`). -/
 theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_injective {y₀ : curveSmoothLocus L}
     {t : Fin 3 ↪ L} (ht : (y₀ : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source)
@@ -774,13 +774,8 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_injective {y₀ : curv
   have heq (y : curveSmoothLocus L)
       (hy : Function.Injective fun k ↦ N (Fin.Embedding.init q k) y) :
       ((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q =
-        OnePoint.crossRatio (N (q 0) y) (N (q 1) y) (N (q 2) y) (N (q 3) y) := by
-    rw [← normalizedCoords_init_last
-      ((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q,
-      normalizedCoords_eq_crossRatio_normalizedCoords (y : Moduli (Option L)).property hy]
-    simp only [N, Fin.Embedding.init_apply]
-    -- `Fin.castSucc k = k` for the numerals `k = 0, 1, 2` of `Fin 4`.
-    rfl
+        OnePoint.crossRatio (N (q 0) y) (N (q 1) y) (N (q 2) y) (N (q 3) y) :=
+    apply_eq_crossRatio_normalizedCoords (y : Moduli (Option L)).property hy
   have hfin : OnePoint.crossRatio (N (q 0) y₀) (N (q 1) y₀) (N (q 2) y₀) (N (q 3) y₀) ≠
       OnePoint.infty := by
     rwa [← heq y₀ hinj]
@@ -796,8 +791,7 @@ quadruple of `Option L` at which `y₀` is finite. If, leaving out the mark `q k
 other three marks of `q` have pairwise distinct normalized coordinates at `y₀` with respect to
 `some (t 0)`, `some (t 1)`, `some (t 2)`, then the value at `q`, read in `ℂ`, is smooth at `y₀`.
 A permutation of the Klein four-group moves `q k` to the last place without changing the value
-(`apply_eq_apply_of_coe_eq_swap_pairs`, `apply_eq_apply_of_coe_eq_swap_within_pairs`), and the
-reordered quadruple is the case of
+(`exists_perm_apply_three_eq_and_apply_trans_eq`), and the reordered quadruple is the case of
 `contMDiffAt_affineChart_apply_curveSmoothLocus_of_injective`. -/
 theorem contMDiffAt_affineChart_apply_curveSmoothLocus {y₀ : curveSmoothLocus L}
     {t : Fin 3 ↪ L} (ht : (y₀ : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source)
@@ -813,31 +807,16 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus {y₀ : curveSmoothLocus 
         OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q))
       y₀ := by
   -- A reordering `σ` of `q` with the same values that puts `q k` last.
-  obtain ⟨σ, hσ, hσk⟩ : ∃ σ : Equiv.Perm (Fin 4),
-      (∀ w ∈ moduliSet (Option L), w (σ.toEmbedding.trans q) = w q) ∧ σ 3 = k := by
-    have hsp (w) (hw : w ∈ moduliSet (Option L)) (p : Fin 4 ↪ Option L) :
-        w ((Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3).toEmbedding.trans p) = w p :=
-      apply_eq_apply_of_coe_eq_swap_pairs hw (by ext i; fin_cases i <;> rfl)
-    have hwp (w) (hw : w ∈ moduliSet (Option L)) (p : Fin 4 ↪ Option L) :
-        w ((Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3).toEmbedding.trans p) = w p :=
-      apply_eq_apply_of_coe_eq_swap_within_pairs hw (by ext i; fin_cases i <;> rfl)
-    fin_cases k
-    · refine ⟨Equiv.swap 0 1 * Equiv.swap 2 3 * (Equiv.swap 0 2 * Equiv.swap 1 3),
-        fun w hw ↦ ?_, by decide⟩
-      rw [Equiv.Perm.mul_def, Equiv.trans_toEmbedding, Function.Embedding.trans_assoc,
-        hsp w hw, hwp w hw]
-    · exact ⟨_, fun w hw ↦ hsp w hw q, by decide⟩
-    · exact ⟨_, fun w hw ↦ hwp w hw q, by decide⟩
-    · exact ⟨1, fun w _ ↦ rfl, rfl⟩
+  obtain ⟨σ, hσk, hσ⟩ := exists_perm_apply_three_eq_and_apply_trans_eq (L := Option L) k
   have hfun : (fun y : curveSmoothLocus L ↦
       OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q)) =
       fun y : curveSmoothLocus L ↦ OnePoint.affineChart
         (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (σ.toEmbedding.trans q)) := by
     ext1 y
-    rw [hσ _ (y : Moduli (Option L)).property]
+    rw [hσ (y : Moduli (Option L)).property]
   rw [hfun]
   refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_injective ht
-    (by rwa [hσ _ (y₀ : Moduli (Option L)).property]) ?_
+    (by rwa [hσ (y₀ : Moduli (Option L)).property]) ?_
   have hσ3 (i : Fin 3) : σ i.castSucc ≠ k := by
     rw [← hσk]
     exact σ.injective.ne (Fin.castSucc_lt_last i).ne
