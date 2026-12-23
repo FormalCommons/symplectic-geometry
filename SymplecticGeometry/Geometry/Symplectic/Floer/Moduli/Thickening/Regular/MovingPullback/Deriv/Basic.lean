@@ -48,15 +48,9 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
 
 For a fixed vector, near `τ = 0` the pair of `v.u τ` and of the simplex coordinate of
 `v.flowLine τ` follows the marks (`Variation.eventually_followsMarks`), and the moving term is
-<<<<<<< HEAD
 `G (y τ) (γ τ)` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`), where `y τ` is
 the image in the fibre of the followed marks, as a path in the open set of the unfolding
-(`CurveChart.Unfolding.exists_eventuallyEq_of_hasMFDerivAt`), and `G p q` the pullback along
-=======
-`G (y τ) (γ τ)` (`ThickenedTrajectory.movingPullback_eq_comp_of_followsMarks`), where `y τ` is the
-image in the fibre of the followed marks, as a path in the open set of the unfolding
 (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G p q` the pullback along
->>>>>>> origin/main
 the arrow of the unfolding at `p`, for the constant map with value `q`, after the differential
 of `x.φ α`. The frozen term is `G` at the centre
 (`CurveChart.Unfolding.pullback_eq_comp_iso_center`). The map `G` is smooth jointly, read in the
@@ -222,7 +216,7 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
     α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation f).property
   set dφ := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z
   -- The image in the fibre of the followed marks, as a point of the open set of the unfolding.
-  obtain ⟨ζ, hζ0, hζf, -, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
+  obtain ⟨ζ, hζ0, hζf, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
   have hY0 : (x.φ α).mapPosition (ζ 0) =
       (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
     rw [hζ0]

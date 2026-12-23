@@ -113,7 +113,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
           (x.φ α).perm.symm) 0 1) f := by
   classical
-  obtain ⟨ζ, hζ0, hζf, -, hζd⟩ :=
+  obtain ⟨ζ, hζ0, hζf, hζd⟩ :=
     exists_hasMFDerivAt_mapPosition_followedMarks (x := x) (w := w) (α := α) hu h0
   have hY0 : (x.φ α).mapPosition (ζ 0) = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
     rw [hζ0]

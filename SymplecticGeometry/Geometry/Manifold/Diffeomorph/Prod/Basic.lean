@@ -24,12 +24,20 @@ Tau Ceti's `(Diffeomorph.refl J N n).prodCongrOfModels ψ`.
   to the product of the self-models.
 * `Diffeomorph.prodModelEquiv`: a diffeomorphism between products of normed spaces for the
   self-models of the products is the same as one for the products of the self-models.
+* `ContinuousLinearEquiv.toDiffeomorphModelProd e n`: a continuous linear equivalence
+  `e : (E × F) ≃L[𝕜] (E' × F')`, as a `C^n` diffeomorphism between the model spaces
+  `ModelProd E F` and `ModelProd E' F'`, for the products of the self-models; it reads as `e` in
+  coordinates (`ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd`), as
+  Mathlib's `e.toDiffeomorph` does for the self-models
+  (`ContinuousLinearEquiv.modelWithCornersSelf_toDiffeomorph`).
 
 ## Implementation notes
 
 The smoothness fields of `Diffeomorph.prodModelSelf` come from Tau Ceti's
 `contMDiff_prod_modelWithCornersSelf_iff`, which changes the model of the source.
 `Diffeomorph.prodModelEquiv` conjugates by `Diffeomorph.prodModelSelf`.
+`ContinuousLinearEquiv.toDiffeomorphModelProd` transports smoothness along
+`modelWithCornersSelf_prod` on both sides, as Tau Ceti's `EuclideanSpace.consDiffeomorph` does.
 -/
 
 public section
@@ -217,5 +225,61 @@ theorem prodModelEquiv_symm_trans
 end prodModel
 
 end Diffeomorph
+
+namespace ContinuousLinearEquiv
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+
+/-- `e.toDiffeomorph` reads as `e` in the coordinates of `𝓘(𝕜, E)` and `𝓘(𝕜, E')`. -/
+theorem modelWithCornersSelf_toDiffeomorph (e : E ≃L[𝕜] E') (y : E) :
+    𝓘(𝕜, E') (e.toDiffeomorph y) = e (𝓘(𝕜, E) y) := by
+  simp
+
+/-- A continuous linear equivalence `(E × F) ≃L[𝕜] (E' × F')`, as a `C^n` diffeomorphism between
+the model spaces `ModelProd E F` and `ModelProd E' F'`, each charted on itself, for the products
+`𝓘(𝕜, E).prod 𝓘(𝕜, F)` and `𝓘(𝕜, E').prod 𝓘(𝕜, F')` of the self-models. Unlike
+`Diffeomorph.prodModelSelf` and `Diffeomorph.prodModelEquiv`, which chart `E × F` by
+`prodChartedSpace`, source and target here carry the charted space of a model on itself, so that
+the result can serve as a diffeomorphism of models. -/
+def toDiffeomorphModelProd (e : (E × F) ≃L[𝕜] (E' × F')) (n : WithTop ℕ∞) :
+    ModelProd E F ≃ₘ^n⟮𝓘(𝕜, E).prod 𝓘(𝕜, F), 𝓘(𝕜, E').prod 𝓘(𝕜, F')⟯ ModelProd E' F' where
+  toEquiv := e.toEquiv
+  -- The models `𝓘(𝕜, E × F)` and `𝓘(𝕜, E).prod 𝓘(𝕜, F)` are equal, but not definitionally:
+  -- the smoothness of `e` is transported along `modelWithCornersSelf_prod`.
+  contMDiff_toFun := by
+    rw [← modelWithCornersSelf_prod, ← modelWithCornersSelf_prod]
+    exact e.contDiff.contMDiff
+  contMDiff_invFun := by
+    rw [← modelWithCornersSelf_prod, ← modelWithCornersSelf_prod]
+    exact e.symm.contDiff.contMDiff
+
+variable (e : (E × F) ≃L[𝕜] (E' × F')) (n : WithTop ℕ∞)
+
+@[simp]
+theorem coe_toDiffeomorphModelProd : ⇑(e.toDiffeomorphModelProd n) = e :=
+  (rfl)
+
+@[simp]
+theorem symm_toDiffeomorphModelProd :
+    e.symm.toDiffeomorphModelProd n = (e.toDiffeomorphModelProd n).symm :=
+  (rfl)
+
+@[simp]
+theorem coe_toDiffeomorphModelProd_symm : ⇑(e.toDiffeomorphModelProd n).symm = e.symm :=
+  (rfl)
+
+/-- `e.toDiffeomorphModelProd n` reads as `e` in the coordinates of the products of the
+self-models, as for `e.prodCongr (ContinuousLinearEquiv.refl 𝕜 F)` with `e : E ≃L[𝕜] E'`. -/
+theorem modelWithCornersSelf_prod_toDiffeomorphModelProd (y : ModelProd E F) :
+    (𝓘(𝕜, E').prod 𝓘(𝕜, F')) (e.toDiffeomorphModelProd n y) =
+      e ((𝓘(𝕜, E).prod 𝓘(𝕜, F)) y) := by
+  simp only [modelWithCorners_prod_coe, coe_toDiffeomorphModelProd, modelWithCornersSelf_coe,
+    Prod.map_id, id_eq]
+
+end ContinuousLinearEquiv
 
 end

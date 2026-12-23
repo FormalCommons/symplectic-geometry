@@ -310,8 +310,8 @@ theorem hasMFDerivAt_markDirection :
 such that for `τ` near `0` the followed marks of the pair of `v.u τ` and the simplex coordinate
 of `v.flowLine τ` (`CurveChart.Unfolding.followedMarks`) are `ζ τ`, whenever that pair follows the
 marks, which it does for `τ` near `0` (`Variation.eventually_followsMarks`). The tuple
-`(x.φ α).mapPosition (ζ τ)` of positions of the auxiliary marks of the fibre over `x.b α` is
-smooth near `0`, and its derivative at `0` is that of the motion of the marks
+`(x.φ α).mapPosition (ζ τ)` of positions of the auxiliary marks of the fibre over `x.b α` has
+at `0` the derivative of the motion of the marks
 `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`
 (`ThickenedTrajectory.markDirection`). Since `x.φ α` keeps every label (`perm_φ_eq_one`), the
 `j`-th entries of both are those of the `j`-th extra mark.
@@ -328,19 +328,14 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
       (∀ᶠ τ in 𝓝 (0 : ℝ),
         ∀ hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)),
           followedMarks hf = ζ τ) ∧
-      (∀ᶠ τ in 𝓝 (0 : ℝ),
-        ContMDiffAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) (⊤ : ℕ∞)
-          (fun τ ↦ (x.φ α).mapPosition (ζ τ)) τ) ∧
       HasMFDerivAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ))
         (fun τ ↦ (x.φ α).mapPosition (ζ τ)) 0
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
           (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0) := by
   choose ζ hζ0 hζs hζf hζd using v.exists_contMDiffAt_followedMarks_eq_markCorrection w α
-  refine ⟨fun τ k ↦ ζ k τ, funext hζ0, ?_, ?_, ?_⟩
+  refine ⟨fun τ k ↦ ζ k τ, funext hζ0, ?_, ?_⟩
   · filter_upwards [eventually_all.2 hζf] with τ hτ hf
     exact funext fun k ↦ hτ k hf
-  · filter_upwards [eventually_all.2 hζs] with τ hτ
-    exact (x.φ α).contMDiff_mapPosition.contMDiffAt.comp τ (contMDiffAt_pi_iff.2 hτ)
   rw [(v.hasMFDerivAt_markDirection α).mfderiv]
   refine ((x.φ α).hasMFDerivAt_mapPosition_comp fun k ↦
     ((hζs k).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
