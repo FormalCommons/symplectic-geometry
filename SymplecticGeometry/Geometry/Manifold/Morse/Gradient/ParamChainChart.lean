@@ -402,23 +402,22 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       D.succChains (P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)))) Γ a' δ₁'
         pr := by
   obtain ⟨-, hT₀, hh, -, hmA, hPh, hμ⟩ := hE
-  obtain ⟨hR, hread', hP', hP'e⟩ := hsucc
   have hIcc : ∀ {n : ℕ} {b : ℝ}, (univ.pi fun _ : Fin n ↦ Ioc 0 b) ⊆ univ.pi fun _ ↦ Icc 0 b :=
     fun {_ _} ↦ pi_mono fun _ _ ↦ Ioc_subset_Icc_self
-  have htie := D.apply_eq_of_eq_succDisc ha hR hread' hPτ hPh hμ hm hν hΓr hpr hΓ
+  have htie := D.apply_eq_of_eq_succDisc ha hsucc.le hsucc.mapsTo_addL hPτ hPh hμ hm hν hΓr hpr hΓ
   ext x
   constructor
   · -- A value of `P'` is a chain of `succChains`.
     rintro ⟨⟨τ', ⟨y, s⟩, v'⟩, ⟨hτ', ⟨hy, hs⟩, hv'⟩, rfl⟩
     have hτ'c := hIcc hτ'
-    obtain ⟨u, hu, hσ, hΓu, hentr⟩ := hP'e τ' hτ'c y hy s hs v' hv'
+    obtain ⟨u, hu, hσ, hΓu, hentr⟩ := hsucc.exists_entrance τ' hτ'c y hy s hs v' hv'
     obtain ⟨hmem, hpar⟩ := hP'mem τ' hτ'c (y, s) ⟨hy, hs⟩ v' hv'
     have hq := hm (x := (τ', y, s)) ⟨hτ'c, hy, hs⟩
     have hinit : Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Ioc 0 a) :=
       mapsTo_finInit_univ_pi (s := fun _ ↦ Ioc 0 a') (fun _ ↦ Ioc_subset_Ioc_right ha) hτ'
     have hνr : ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u ∈
         closedBall (0 : (D.B k).unstable) (D.r k) := (hν _ hq u hu).1
-    obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
+    obtain ⟨h1, h2, h3⟩ := hsucc.apply_eq τ' ((y, s), v')
     rw [hσ] at h1 h3
     refine ⟨D.mem_pieceChains_of_forall_mem hmem fun j ↦ ?_,
       ⟨(Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u),
@@ -428,7 +427,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
     · rw [h2, h1, h3]
       exact Prod.ext rfl (Prod.ext (hPτ _ (hIcc hinit) y hy _ hνr) rfl)
     · rw [hentr, NegGradientBoxChart.readStable_read _
-        (hread' ⟨hΓu, closedBall_subset_closedBall hR hu⟩), hpr _ hq u hu]
+        (hsucc.mapsTo_addL ⟨hΓu, closedBall_subset_closedBall hsucc.le hu⟩), hpr _ hq u hu]
       exact mem_closedBall_zero_iff.1 hs
   · -- A chain of `succChains` is a value of `P'`.
     rintro ⟨hx, ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, hxP⟩, hs⟩
@@ -475,8 +474,8 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       ⟨hh.mapsTo_closedBall hT₀ hτk hpA hνr, hνr⟩ ⟨hh.mapsTo_closedBall hT₀ hτk hpA hv, hv⟩
       (((negGradientFlow g hf).toHomeomorph _).injective
         (by simpa only [Flow.toHomeomorph_apply] using hexit)))).2
-    obtain ⟨v', hv', hxv'⟩ := D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hR hread' hPh hm
-      hν hΓr hh₁ htie hP' hP'mem hP'h hP'e τ' hτ'c y hy s hsδ u hu' (x₀, τ', ps)
+    obtain ⟨v', hv', hxv'⟩ := D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hPh hm
+      hν hΓr hh₁ htie hP'mem hP'h hsucc τ' hτ'c y hy s hsδ u hu' (x₀, τ', ps)
       (D.pieceChains_mono hI _ hx) rfl (by rw [hvν]; exact hxP)
     exact ⟨_, ⟨hτ', ⟨hy, hsδ⟩, hv'⟩, hxv'.symm⟩
 
@@ -1050,12 +1049,10 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
         (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
           Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2 := by
   have ha₁ : a' ≤ 1 := haT₀.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hE.nonneg))
-  have hρr := hsucc.le
-  have hread' := hsucc.mapsTo_addL
   have hP' := hsucc.apply_eq
   have hΓr' : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (closedBall 0 r') :=
     fun q hq ↦ (hΓr q hq).mono_right (sdiff_subset.trans ball_subset_closedBall)
-  have htie := D.apply_eq_succDisc_updateBox ha hρr hread' hP hE hm hν hΓr' hpr
+  have htie := D.apply_eq_succDisc_updateBox ha hsucc.le hsucc.mapsTo_addL hP hE hm hν hΓr' hpr
   -- The radii and the transition time of box `k + 1` are those of the data `D'`.
   have hP₁ := (hP.updateBox k.lt_succ_self ρ₂ r' T).update_of_lt k.lt_succ_self
     ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr)
@@ -1067,8 +1064,8 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
   have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
   have hTT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
   rw [← hTT] at hν
-  simp only [← hr, ← hrk, ← hD] at hread hread' hS hU hν hΓr hΓr' hpr hh₁ hσm hP'c hP'inj ⊢
-  simp only [← hr, ← hD] at hP'mem hP'h htie hρ₀ hρr
+  simp only [← hr, ← hrk, ← hD] at hread hS hU hν hΓr hΓr' hpr hh₁ hσm hP'c hP'inj ⊢
+  simp only [← hr, ← hD] at hP'mem hP'h htie hρ₀
   replace hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D'.ρ₀ (k + 1)))
       (closedBall 0 (D'.r (k + 1)) \ {0}) := fun q hq ↦
     (hΓr q hq).mono_right (sdiff_subset_sdiff_left ball_subset_closedBall)
