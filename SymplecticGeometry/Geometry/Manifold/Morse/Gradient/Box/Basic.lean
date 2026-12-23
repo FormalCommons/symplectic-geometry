@@ -92,7 +92,7 @@ The construction has two steps.
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
   (`NegGradientBoxChart.readStable_self`), and is continuous on the source of the chart
-  (`NegGradientBoxChart.continuousOn_readStable`), and `C¹` there when read in the range of `P`
+  (`NegGradientBoxChart.continuousOn_readStable`), and `C²` there when read in the range of `P`
   (`NegGradientBoxChart.contMDiffOn_stableEquivRange_readStable`); a point of the source whose
   chart value lies in the range of `P` is read as its stable coordinate paired with `0`
   (`NegGradientBoxChart.read_readStable_zero`), with chart value `B.addL` of that pair
@@ -812,14 +812,14 @@ theorem continuousOn_readStable :
     fun _ ↦ LinearMap.mem_range_self _ _)).comp_continuousOn
     B.q.continuousOn
 
-/-- The stable coordinate of a box chart, read in the range of `P`, is `C¹` on the source of the
+/-- The stable coordinate of a box chart, read in the range of `P`, is `C²` on the source of the
 chart `B.q`: there it is `P` applied to the chart value. -/
 theorem contMDiffOn_stableEquivRange_readStable :
-    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, LinearMap.range (B.P : E →ₗ[ℝ] E)) 1
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, LinearMap.range (B.P : E →ₗ[ℝ] E)) 2
       (fun x ↦ B.stableEquivRange (B.readStable x)) B.q.source := by
   simp only [stableEquivRange_readStable]
   exact (B.P.codRestrict _ fun _ ↦ LinearMap.mem_range_self _ _).contDiff.contMDiff.comp_contMDiffOn
-    (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas_one)
+    (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas)
 
 /-- **An orbit converging to the critical point eventually reads in every open box.** Let the
 forward orbit of `x` under the negative gradient flow `φ` converge to the critical point `c` of

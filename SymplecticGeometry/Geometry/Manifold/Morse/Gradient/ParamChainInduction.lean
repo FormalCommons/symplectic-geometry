@@ -149,7 +149,8 @@ theorem contMDiffAt_readStable_and_isCompl_span_mvfderiv (B : NegGradientBoxChar
     simp only [hpr]
     exact ((LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ C hC)).contDiff.comp
       (contDiff_id.sub contDiff_const)).contMDiff.contMDiffAt.comp x₁
-      (B'.contMDiffOn_stableEquivRange_readStable.contMDiffAt (B'.q.open_source.mem_nhds hT))
+      ((B'.contMDiffOn_stableEquivRange_readStable.of_le one_le_two).contMDiffAt
+        (B'.q.open_source.mem_nhds hT))
   -- The derivative along `-∇f` is the velocity along the orbit.
   have hderiv := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
     (hψ.mdifferentiableAt one_ne_zero)
