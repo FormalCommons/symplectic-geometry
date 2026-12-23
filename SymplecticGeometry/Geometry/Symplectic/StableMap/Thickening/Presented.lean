@@ -28,7 +28,10 @@ graph (`SymplecticGeometry.StableMap.PresentedMap.graph`), with values in
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`; for a
 thickened map these are those of `ThickenedMap` (`ThickenedMap.chartPoint_toPresentedMap`,
 `ThickenedMap.chartImage_toPresentedMap`, `ThickenedMap.graph_toPresentedMap`). The presented
-maps carry the topology induced by the graph, without a quotient by isomorphisms.
+maps carry the topology induced by the graph, without a quotient by isomorphisms. In it, the
+image in the charts and the point `b α` of the base of each chart depend continuously on the map
+(`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
+`SymplecticGeometry.StableMap.PresentedMap.continuous_b`).
 
 The space of compact subsets of `M × ((α : A) → α.val.chart.X)` is first countable when `M` is
 pseudo-metrizable (`SymplecticGeometry.StableMap.firstCountableTopology_compacts_chart`): each

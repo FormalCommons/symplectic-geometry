@@ -37,10 +37,9 @@ Since both are defined from the image in the charts alone, presented maps with t
 the charts, such as those of isomorphic thickened maps, have the same `graphPoint` and
 `chartRead` (`PresentedMap.chartRead_eq_of_mem`).
 
-For the topology of the presented maps, induced by the graph map:
+For the topology of the presented maps, induced by the graph map, in which the point `x.b α` of
+the base depends continuously on `x` (`SymplecticGeometry.StableMap.PresentedMap.continuous_b`):
 
-* `SymplecticGeometry.StableMap.PresentedMap.continuous_b`: the point `x.b α` of the base depends
-  continuously on `x`.
 * `SymplecticGeometry.StableMap.PresentedMap.eventually_inter_subset`: if the points of the image
   in the charts of `x₀` that lie in a closed set `S` of `M × ((γ : A) → γ.val.chart.X)` have their
   `α`-coordinates in an open set `W`, the same holds for every `x` near `x₀`.
