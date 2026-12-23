@@ -42,7 +42,7 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
 * `SymplecticGeometry.FlowConeEstimates`, `SymplecticGeometry.FlowBoxEstimates`: the time-`s` maps,
   `0 < s ≤ 1`, satisfy the box estimates `SymplecticGeometry.BoxEstimates` with a common slope
   bound `S`; the first asks only what keeps the unstable cone, the second also what the λ-lemma
-  needs.
+  needs. `SymplecticGeometry.FlowBoxEstimates.mono`: these hold on every smaller box.
 * `SymplecticGeometry.forall_mem_box_of_mem_box`: an orbit segment of length at most one whose
   two ends lie in the box lies in the box, when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a
   semiflow on the box, and the time-`s` maps, `0 < s ≤ 1`, send points of the box into the slab
@@ -136,6 +136,13 @@ theorem FlowBoxEstimates.flowConeEstimates [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
   exists_boxEstimates s hs := by
     obtain ⟨k, m, ε, B, -, hm, h⟩ := hΦs.exists_boxEstimates s hs
     exact ⟨k, m, ε, B, hm.le, h⟩
+
+/-- The conditions of `SymplecticGeometry.FlowBoxEstimates` on a box hold on every smaller box. -/
+theorem FlowBoxEstimates.mono [NormedSpace ℝ Eᵤ] {S : ℝ≥0} {r' : ℝ}
+    (hΦs : FlowBoxEstimates Φ r S) (hr : r' ≤ r) : FlowBoxEstimates Φ r' S where
+  exists_boxEstimates s hs := by
+    obtain ⟨k, m, ε, B, hk, hm, hmS, hkS, hF⟩ := hΦs.exists_boxEstimates s hs
+    exact ⟨k, m, ε, B, hk, hm, hmS, hkS, hF.mono hr⟩
 
 /-- Under `SymplecticGeometry.FlowConeEstimates`, the time-`v` maps, `0 < v ≤ 1`, keep the stable
 axis `y = 0` on the box. -/
