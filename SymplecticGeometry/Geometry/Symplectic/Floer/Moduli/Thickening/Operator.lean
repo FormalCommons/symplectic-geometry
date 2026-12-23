@@ -33,9 +33,11 @@ The thickened trajectories (`Floer.ThickenedTrajectory`) ask that both vanish fo
 terms of their data; the regular and the moving terms give operators of the same form, which
 the regularity of a thickened trajectory uses. Each operator depends on the terms only through
 their sum (`cylinderOperatorOfTerms_congr_sum`, `sphereOperatorOfTerms_congr_sum`), is the
-unperturbed operator for zero terms (`cylinderOperatorOfTerms_zero`,
-`sphereOperatorOfTerms_zero`), and the difference of two operators for the same map and flow lines
-depends only on the differences of the terms (`cylinderOperatorOfTerms_sub`,
+unperturbed operator when every term vanishes
+(`cylinderOperatorOfTerms_of_forall_eq_zero`, `sphereOperatorOfTerms_of_forall_eq_zero`), in
+particular for an empty family (`cylinderOperatorOfTerms_of_isEmpty`,
+`sphereOperatorOfTerms_of_isEmpty`), and the difference of two operators for the same map and flow
+lines depends only on the differences of the terms (`cylinderOperatorOfTerms_sub`,
 `sphereOperatorOfTerms_sub`).
 
 ## References
@@ -90,15 +92,24 @@ theorem cylinderOperatorOfTerms_congr_sum {κ : Type*} [Fintype κ] (u : D.punct
     D.cylinderOperatorOfTerms σ u ℓ i z S = D.cylinderOperatorOfTerms σ u ℓ i z S' := by
   rw [cylinderOperatorOfTerms_def, cylinderOperatorOfTerms_def, h]
 
-/-- With no terms, the thickened operator on a cylinder is the Floer operator. -/
-@[simp]
-theorem cylinderOperatorOfTerms_zero (u : D.punctured → M)
-    (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (i : Fin (D.length + 1)) (z : ℝ × ℝ) :
-    D.cylinderOperatorOfTerms σ u ℓ i z
-        (0 : ι → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (D.cylinderPoint i z))) =
+/-- If every term vanishes, the thickened operator on a cylinder is the Floer operator. -/
+theorem cylinderOperatorOfTerms_of_forall_eq_zero (u : D.punctured → M)
+    (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (i : Fin (D.length + 1)) (z : ℝ × ℝ)
+    {S : ι → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (D.cylinderPoint i z))} (hS : ∀ α, S α = 0) :
+    D.cylinderOperatorOfTerms σ u ℓ i z S =
       ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
         (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (D.cylinderPoint i z)) z := by
-  simp [cylinderOperatorOfTerms_def]
+  simp [cylinderOperatorOfTerms_def, hS]
+
+/-- For an empty family of terms, the thickened operator on a cylinder is the Floer operator. -/
+@[simp]
+theorem cylinderOperatorOfTerms_of_isEmpty [IsEmpty ι] (u : D.punctured → M)
+    (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (i : Fin (D.length + 1)) (z : ℝ × ℝ)
+    (S : ι → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (D.cylinderPoint i z))) :
+    D.cylinderOperatorOfTerms σ u ℓ i z S =
+      ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
+        (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (D.cylinderPoint i z)) z :=
+  D.cylinderOperatorOfTerms_of_forall_eq_zero σ u ℓ i z isEmptyElim
 
 /-- **The difference of two thickened operators on a cylinder** for the same map and flow lines
 and two families of terms `S` and `S'` is the sum of the differences `S α - S' α` on `∂ₛ`, plus
@@ -165,18 +176,31 @@ theorem sphereOperatorOfTerms_congr_sum {κ : Type*} [Fintype κ] (u : D.punctur
     D.sphereOperatorOfTerms σ u ℓ ha z S = D.sphereOperatorOfTerms σ u ℓ ha z S' := by
   rw [sphereOperatorOfTerms_def, sphereOperatorOfTerms_def, ← map_sum, ← map_sum, h]
 
-/-- With no terms, the thickened operator on a sphere is the Cauchy–Riemann section. -/
-@[simp]
-theorem sphereOperatorOfTerms_zero (u : D.punctured → M)
+/-- If every term vanishes, the thickened operator on a sphere is the Cauchy–Riemann section. -/
+theorem sphereOperatorOfTerms_of_forall_eq_zero (u : D.punctured → M)
     (ℓ : Fin (D.length + 1) → SimplexFlowLine n) {a : D.V} (ha : a ∉ range D.cylinders)
-    (z : OnePoint ℂ) :
-    D.sphereOperatorOfTerms σ u ℓ ha z
-        (0 : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) =
+    (z : OnePoint ℂ)
+    {S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))}
+    (hS : ∀ α, S α = 0) :
+    D.sphereOperatorOfTerms σ u ℓ ha z S =
       cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         (σ.J ((ℓ (D.attachedIndex a)).curve (OnePoint.cylinderCoord (D.attachmentPoint a)).1))
         (fun z ↦ u (D.spherePoint ha z)) z := by
   ext v
-  simp [sphereOperatorOfTerms_def]
+  simp [sphereOperatorOfTerms_def, hS]
+
+/-- For an empty family of terms, the thickened operator on a sphere is the Cauchy–Riemann
+section. -/
+@[simp]
+theorem sphereOperatorOfTerms_of_isEmpty [IsEmpty ι] (u : D.punctured → M)
+    (ℓ : Fin (D.length + 1) → SimplexFlowLine n) {a : D.V} (ha : a ∉ range D.cylinders)
+    (z : OnePoint ℂ)
+    (S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) :
+    D.sphereOperatorOfTerms σ u ℓ ha z S =
+      cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (σ.J ((ℓ (D.attachedIndex a)).curve (OnePoint.cylinderCoord (D.attachmentPoint a)).1))
+        (fun z ↦ u (D.spherePoint ha z)) z :=
+  D.sphereOperatorOfTerms_of_forall_eq_zero σ u ℓ ha z isEmptyElim
 
 /-- **The difference of two thickened operators on a sphere** for the same map and flow lines and
 two families of terms `S` and `S'` is the sum of the antilinear parts of the differences

@@ -449,10 +449,8 @@ theorem floerOperator_cylinder_of_eq_empty (hA : A = ∅) (i : Fin (x.domain.len
         (fun _ _ ↦ 0)
         (σ.flowLineHamiltonian (x.flowLine i))
         (fun z ↦ x.u (x.domain.cylinderPoint i z)) z = 0 := by
-  have h0 := x.floerOperator_add_cylinder i z
-  rwa [show (fun α : A ↦ α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (x.e α)
-      (x.φ α) x.u i z) = 0 from funext fun α ↦ absurd α.property (by simp [hA]),
-    TrajectoryDomain.cylinderOperatorOfTerms_zero] at h0
+  subst hA
+  simpa using x.floerOperator_add_cylinder i z
 
 /-- **Off the segments of the data, the map is pseudoholomorphic on a sphere**: on a sphere that
 lies in the segment of no datum, every perturbation term vanishes
@@ -468,10 +466,8 @@ theorem isPseudoholomorphic_sphere_of_forall_notMem {v : x.domain.V}
   refine (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
     ((x.contMDiff_sphere v hv).mdifferentiable (by simp))).2 fun z ↦ ?_
   have h0 := x.cauchyRiemannSection_add_sphere v hv z
-  rwa [show (fun α : A ↦ α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (x.e α)
-      (x.φ α) x.u hv z) = 0 from
-      funext fun α ↦ ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv (hvs α) z,
-    TrajectoryDomain.sphereOperatorOfTerms_zero] at h0
+  rwa [TrajectoryDomain.sphereOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _ fun α ↦
+    ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv (hvs α) z] at h0
 
 /-- For no data, the map is pseudoholomorphic on every sphere. -/
 theorem isPseudoholomorphic_sphere_of_eq_empty (hA : A = ∅) (v : x.domain.V)
@@ -524,19 +520,12 @@ def toThickenedTrajectory (y : Trajectory σ p q) (hy : y.toPreTrajectory.IsBrok
   φ := isEmptyElim
   perm_φ_eq_one := isEmptyElim
   floerOperator_add_cylinder i z := by
-    refine Eq.trans ?_ (y.floerOperator_cylinder i z)
-    convert TrajectoryDomain.cylinderOperatorOfTerms_zero
-      (ι := ↥(∅ : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰))) _ σ _ _ i z
-      using 2
-    exact funext isEmptyElim
+    simpa using y.floerOperator_cylinder i z
   cauchyRiemannSection_add_sphere v hv z := by
-    refine Eq.trans ?_ ((isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
+    rw [TrajectoryDomain.sphereOperatorOfTerms_of_isEmpty]
+    exact (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
       ((y.contMDiff_sphere v hv).mdifferentiable (by simp))).1
-        (y.isPseudoholomorphic_sphere v hv) z)
-    convert TrajectoryDomain.sphereOperatorOfTerms_zero
-      (ι := ↥(∅ : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰))) _ σ _ _ hv z
-      using 2
-    exact funext isEmptyElim
+        (y.isPseudoholomorphic_sphere v hv) z
 
 @[simp]
 theorem toPreTrajectory_toThickenedTrajectory (y : Trajectory σ p q)
