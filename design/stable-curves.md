@@ -642,7 +642,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 |---|---|---|---|---|
 | 9 | Plumbing of a stable tree with independent gluing parameters | `Smooth/Plumbing/CrossRatio.lean` | — | 450 |
 | 10 | Cross-ratio charts and their inverses | `Smooth/Chart/Basic.lean` | 9 | 450 |
-| 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean` | 10 | 350 |
+| 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean`, `Smooth/Relabel.lean` | 10 | 350 |
 | 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
 | 13 | Node charts and the family of nodal curves | `Smooth/NodeChart/` | 12 | 400 |
 | 14 | Stable genus-zero curves are trees | `StableMap/TreeCurve.lean` | — | 300 |
