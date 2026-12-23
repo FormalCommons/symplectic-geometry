@@ -39,6 +39,10 @@ continuous linear equivalence.
   preserved by precomposition and by postcomposition with a fixed continuous linear equivalence,
   by the chain rules `ContinuousLinearEquiv.comp_right_fderiv` and
   `ContinuousLinearEquiv.comp_fderiv`.
+* `fderiv_comp_continuousLinearEquiv`, `deriv_comp_continuousLinearEquiv`: composing a family of
+  continuous linear maps on the right with a fixed continuous linear equivalence `L` commutes with
+  the derivative, with no differentiability assumed. This is the right-composition analogue of
+  Mathlib's `fderiv_continuousLinearEquiv_comp`.
 -/
 
 public section
@@ -152,5 +156,33 @@ theorem tendstoUniformlyOn_fderiv_comp (τ : F ≃L[𝕜] G)
     |>.comp_tendstoUniformlyOn h
 
 end ContinuousLinearEquiv
+
+section CompRight
+
+variable {𝕜 E F G H : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup H] [NormedSpace 𝕜 H]
+
+/-- The derivative of `x ↦ f x ∘ L`, for a family `f` of continuous linear maps and a fixed
+continuous linear equivalence `L`, is that of `f` followed by composition on the right with `L`,
+the equivalence `L.symm.arrowCongr (.refl 𝕜 F)`. No differentiability of `f` is assumed. -/
+theorem fderiv_comp_continuousLinearEquiv (L : H ≃L[𝕜] G) (f : E → G →L[𝕜] F) (x : E) :
+    fderiv 𝕜 (fun x ↦ (f x).comp (L : H →L[𝕜] G)) x =
+      (L.symm.arrowCongr (.refl 𝕜 F) : (G →L[𝕜] F) →L[𝕜] H →L[𝕜] F) ∘L fderiv 𝕜 f x := by
+  have h : (fun x ↦ (f x).comp (L : H →L[𝕜] G)) = L.symm.arrowCongr (.refl 𝕜 F) ∘ f :=
+    funext fun x ↦ ContinuousLinearMap.ext fun v ↦ by simp
+  rw [h, ContinuousLinearEquiv.comp_fderiv]
+
+/-- The derivative of `s ↦ f s ∘ L`, for a path `f` of continuous linear maps and a fixed
+continuous linear equivalence `L`, is the derivative of `f` composed on the right with `L`. No
+differentiability of `f` is assumed. -/
+theorem deriv_comp_continuousLinearEquiv (L : H ≃L[𝕜] G) (f : 𝕜 → G →L[𝕜] F) (t : 𝕜) :
+    deriv (fun s ↦ (f s).comp (L : H →L[𝕜] G)) t = (deriv f t).comp (L : H →L[𝕜] G) := by
+  rw [← fderiv_apply_one_eq_deriv, ← fderiv_apply_one_eq_deriv,
+    fderiv_comp_continuousLinearEquiv]
+  ext v
+  simp
+
+end CompRight
 
 end
