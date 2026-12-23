@@ -31,6 +31,7 @@ over `[0, 1]`, and that the time-`(-s)` maps keep both axes. This file bundles t
   the unstable axis and do not decrease the unstable coordinate, from the box estimates.
 * `SymplecticGeometry.IsBoxFlow.continuousOn_apply_neg`: at each point of the box, `s ↦ Φ (-s) q`
   is continuous on `[0, 1]`.
+* `SymplecticGeometry.IsBoxFlow.mono`: a flow on a box is a flow on every smaller box.
 
 ## References
 
@@ -99,6 +100,19 @@ theorem continuousOn_apply_neg (hΦ : IsBoxFlow Φ r) {q : Eₛ × Eᵤ}
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     ContinuousOn (fun s ↦ Φ (-s) q) (Icc 0 1) :=
   hΦ.continuousOn_neg.comp (by fun_prop) fun _ hs ↦ mk_mem_prod hs hq
+
+/-- A flow on a box is a flow on every smaller box. -/
+theorem mono {r' : ℝ} (hΦ : IsBoxFlow Φ r) (hr : r' ≤ r) : IsBoxFlow Φ r' :=
+  have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
+      closedBall 0 r ×ˢ closedBall 0 r :=
+    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+  { map_zero := fun q hq ↦ hΦ.map_zero q (hsub hq)
+    exists_flowBoxEstimates := hΦ.exists_flowBoxEstimates.imp fun _ h ↦ h.mono hr
+    continuousOn := hΦ.continuousOn.mono (prod_mono subset_rfl hsub)
+    continuousOn_neg := hΦ.continuousOn_neg.mono (prod_mono subset_rfl hsub)
+    map_add := fun s s' q hq h ↦ hΦ.map_add s s' q (hsub hq) (hsub h)
+    snd_apply_neg_eq_zero := fun s hs q hq ↦ hΦ.snd_apply_neg_eq_zero s hs q (hsub hq)
+    fst_apply_neg_eq_zero := fun s hs q hq ↦ hΦ.fst_apply_neg_eq_zero s hs q (hsub hq) }
 
 end IsBoxFlow
 
