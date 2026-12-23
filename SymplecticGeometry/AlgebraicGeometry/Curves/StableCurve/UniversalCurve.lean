@@ -372,6 +372,17 @@ theorem crossRatios_addMark_snocNone (x : GluedCurve C.data) {v : C.V} {t : Fin 
   rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
     simp [ht']
 
+/-- **Where the new mark meets the first of three marks.** If the marks of three labels `t`
+project onto a component `v` of `C` at pairwise distinct points, the cross ratio of the quadruple
+`some (t 0), some (t 1), some (t 2), none` in `C.addMark x` is `0` exactly when `x` projects onto
+`v` where the mark of `t 0` does. -/
+theorem crossRatios_addMark_snocNone_eq_zero_iff (x : GluedCurve C.data) {v : C.V}
+    {t : Fin 3 ↪ L} (ht : Function.Injective fun k ↦ C.pointToward v (t k)) :
+    (C.addMark x).crossRatios t.snocNone = (0 : ℂ) ↔
+      C.pointTowardPoint v x = C.pointToward v (t 0) := by
+  rw [C.crossRatios_addMark_snocNone x ht, OnePoint.crossRatio_eq_zero_iff]
+  exact and_iff_right (Fin.injective_three_iff.1 ht)
+
 /-! ### Forgetting the new mark -/
 
 variable [Fintype L] {C}
