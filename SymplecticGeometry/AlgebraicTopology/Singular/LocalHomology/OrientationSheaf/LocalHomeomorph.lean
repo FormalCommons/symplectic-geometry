@@ -154,13 +154,17 @@ On stalks at a point `x` of `M°` it is the inverse of the local homology isomor
 `x`, read through `orientationSheafInteriorStalkIso`
 (`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk`): base change acts on
 stalks as the identity (`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`), and
-`orientationSheafPullbackIso_stalk` gives the rest. Without boundary, for the model `𝓘(ℝ, E)`,
-every point is interior, and through `orientationSheafStalkLocalHomologyIso` it is the inverse of
+`orientationSheafPullbackIso_stalk` gives the rest. Read through
+`orientationSheafStalkIsoOfMemInterior` instead, the stalk map at a point of `M°` is the inverse of
 the local homology isomorphism of `f` itself
-(`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf`): the two readings
-of the stalks agree (`orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`), and the local
-homology isomorphisms of `g` and `f` commute with the maps of the inclusions of the interiors
-(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap`).
+(`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior`),
+since the local homology isomorphisms of `g` and `f` commute with the maps of the inclusions of
+the interiors (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap`). Without
+boundary, for the model `𝓘(ℝ, E)`, every point is interior and the two readings of the stalks
+agree (`orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`), so through
+`orientationSheafStalkLocalHomologyIso` the stalk map at any point is the inverse of the local
+homology isomorphism of `f`
+(`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf`).
 
 The composition and identity laws
 (`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp`,
@@ -1039,6 +1043,43 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk (f : C(M, N))
   rfl
 
 
+/-- The map on stalks of `orientationSheafPullbackIsoOfIsLocalHomeomorph` at a point `x` of the
+interior `M°`, read in the local homology of `M` and `N` themselves. Read the stalk of the
+pullback at `x` as the stalk of the orientation sheaf of `N` at `f x`
+(`TopCat.Sheaf.stalkPullbackIso`), and the stalks of the orientation sheaves at interior points as
+`Hₙ(M, M ∖ {x})` and `Hₙ(N, N ∖ {f x})`, `n = dim E`
+(`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`): the map that it gives is the inverse
+of the local homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`. -/
+@[reassoc]
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
+    (f : C(M, N)) (hf : IsLocalHomeomorph f) (x : I.interior M) :
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) (orientationSheaf k N I') x.val).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x.val).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf).hom.hom ≫
+      (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val
+        (finrank ℝ E)).hom =
+      (orientationSheafStalkIsoOfMemInterior k N I'
+        (hf.restrictModelWithCornersInterior I I' rfl x)).hom := by
+  have hnat : (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+      (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) x (finrank ℝ E)).hom ≫
+      TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal (I'.interior N))
+        (S := {hf.restrictModelWithCornersInterior I I' rfl x})
+        (T := {(hf.restrictModelWithCornersInterior I I' rfl x : N)})
+        (fun _ hz ↦ Subtype.ext hz) (finrank ℝ E) =
+      TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal (I.interior M))
+        (S := {x}) (T := {x.val}) (fun _ hz ↦ Subtype.ext hz) (finrank ℝ E) ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val (finrank ℝ E)).hom :=
+    TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap (ModuleCat.of k k)
+      (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) hf
+      (a := ContinuousMap.subtypeVal _) (F := ContinuousMap.subtypeVal _) (fun _ ↦ rfl) x
+      (fun _ hz ↦ Subtype.ext hz) (fun _ hz ↦ Subtype.ext hz) (finrank ℝ E)
+  rw [orientationSheafStalkIsoOfMemInterior_hom, orientationSheafStalkIsoOfMemInterior_hom,
+    Category.assoc, ← hnat]
+  -- `exact`: the two sides write the image of `x` in `N°` differently, as the restriction of `f`
+  -- applied to `x` and through the inclusion of `M°`
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_assoc k I I' f hf x _
+
 /-- The map on stalks of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for manifolds `M` and
 `N` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, at any point `x` of `M`. Read the
 stalk of the pullback at `x` as the stalk of the orientation sheaf of `N` at `f x`
@@ -1057,19 +1098,13 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSel
       (orientationSheafStalkLocalHomologyIso k N (f x)).hom := by
   -- `x` as a point of the interior `M°`, which is all of `M`
   let x' : 𝓘(ℝ, E).interior M := ⟨x, by simp [ModelWithCorners.interior_eq_univ]⟩
-  let g := hf.restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
-  have hg := hf.isLocalHomeomorph_restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
   have hM := orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k x'
-  have hN := orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k (g x')
-  -- the restriction `g : M° → N°` of `f` and `f` commute with the inclusions of the interiors
-  have hnat := TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap
-    (ModuleCat.of k k) hg hf (a := ContinuousMap.subtypeVal _) (F := ContinuousMap.subtypeVal _)
-    (fun _ ↦ rfl) x' (Subtype.val_injective.preimage_singleton x').subset
-    (Subtype.val_injective.preimage_singleton (g x')).subset (finrank ℝ E)
-  have hint := orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k 𝓘(ℝ, E) 𝓘(ℝ, E) f hf x'
-  erw [← hM, ← hN, orientationSheafStalkIsoOfMemInterior_hom,
-    orientationSheafStalkIsoOfMemInterior_hom, Category.assoc, ← hnat]
-  exact (reassoc_of% hint) _
+  have hN := orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k
+    (hf.restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl x')
+  -- `erw`: `x'` and its image in `N°` are `x` and `f x` only up to unfolding the subtypes
+  erw [← hM, ← hN]
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
+    k _ _ f hf x'
 
 /-- **Composition law of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.** For local
 homeomorphisms `f : M → N` and `g : N → P` of spaces charted with corners on `E`, with models
