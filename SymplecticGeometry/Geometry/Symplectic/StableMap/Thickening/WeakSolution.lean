@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.UniformConvergence
 import SymplecticGeometry.Analysis.Complex.CauchyRiemann.DerivativeBound
 import SymplecticGeometry.Analysis.Complex.CauchyRiemann.IsothermalChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Presented
 import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
