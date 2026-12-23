@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
+import SymplecticGeometry.Algebra.Order.Floor.Semiring
 import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
@@ -57,6 +58,11 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
 * `SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`: an orbit segment in the box that
   starts on the stable axis ends on it; `SymplecticGeometry.fst_flow_eq_zero_of_forall_flow_mem`
   is the same for the unstable axis.
+* `SymplecticGeometry.forall_flow_neg_mem_of_fst_eq_zero`,
+  `SymplecticGeometry.exists_forall_flow_mem_and_flow_eq_of_norm_lt`: when the group law holds
+  on the box for all real times, the backward orbit of a point `(0, y)` with `‖y‖ < r` stays in
+  the box on the unstable axis, so `(0, y)` is the end of an orbit segment of every length
+  `t ≥ 0` in the box that starts on the unstable axis.
 * `SymplecticGeometry.eq_zero_of_flow_eq_self`: the only periodic orbit in the box is the fixed
   point, since a periodic orbit in the box is an orbit segment in the box of every length.
   Hence `SymplecticGeometry.flow_eq_zero_of_flow_eq_flow`: two orbit segments in the box from one
@@ -153,6 +159,20 @@ theorem FlowConeEstimates.fst_apply_eq_zero [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
   obtain ⟨_, _, _, _, -, -, -, hF⟩ := hΦs.exists_boxEstimates v hv
   rw [← Prod.mk.eta (p := x), hx0]
   exact hF.fst_apply_zero_left x.2 hx.2
+
+/-- Under `SymplecticGeometry.FlowConeEstimates`, the time-`v` maps, `0 < v ≤ 1`, do not decrease
+the norm of the unstable coordinate of a point of the box. -/
+theorem FlowConeEstimates.norm_snd_le_norm_snd_apply [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
+    {S : ℝ≥0} (hΦs : FlowConeEstimates Φ r S) :
+    ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ‖x.2‖ ≤ ‖(Φ v x).2‖ := fun v hv x hx ↦ by
+  obtain ⟨_, m, ε, _, hm, hmS, -, hF⟩ := hΦs.exists_boxEstimates v hv
+  have hmε : m + ε ≤ m + ε * (1 + S) := by
+    gcongr
+    exact le_mul_of_one_le_right zero_le (le_add_of_nonneg_right zero_le)
+  have := mul_norm_snd_le_norm_snd_apply hF.snd_apply_zero_right hF.norm_snd_sub_sub_le
+    (zero_lt_one.trans_le hm) (hmε.trans hmS) hx
+  exact (le_mul_of_one_le_left (norm_nonneg _) (by exact_mod_cast hm)).trans this
 
 /-- An orbit segment of length `T ≤ 1` with both ends in the box `‖x‖, ‖y‖ ≤ r` lies in the box,
 when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a semiflow on the box, and the time-`v` maps,
@@ -374,6 +394,118 @@ theorem fst_flow_eq_zero_of_forall_flow_mem
     (q := q.swap) ⟨hq.2, hq.1⟩ (by rwa [Prod.snd_swap]) ht
     (fun u hu ↦ by rw [Prod.swap_swap]; exact ⟨(hseg u hu).2, (hseg u hu).1⟩)
   rwa [Prod.swap_swap, Prod.snd_swap] at h
+
+/-- One step of `SymplecticGeometry.forall_flow_neg_mem_of_fst_eq_zero`: the backward orbit of a
+point of the unstable axis inside the open ball of radius `r` stays in the box over `[0, 1]`, on
+the unstable axis, without increasing the norm of the unstable coordinate. -/
+private theorem forall_flow_neg_mem_Icc_one_of_fst_eq_zero
+    (h₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun s ↦ Φ (-s) x) (Icc 0 1))
+    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → (Φ (-s) x).1 = 0)
+    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → ‖x.2‖ ≤ ‖(Φ s x).2‖)
+    {x : Eₛ × Eᵤ} (hx0 : x.1 = 0) (hxr : ‖x.2‖ < r) :
+    ∀ s ∈ Icc (0 : ℝ) 1, Φ (-s) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
+      (Φ (-s) x).1 = 0 ∧ ‖(Φ (-s) x).2‖ ≤ ‖x.2‖ := by
+  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hr : 0 < r := (norm_nonneg _).trans_lt hxr
+  have hx : x ∈ K := ⟨by simp [hx0, hr.le], mem_closedBall_zero_iff.2 hxr.le⟩
+  -- A point of the backward orbit that lies in the box is on the unstable axis, and the forward
+  -- flow carries it back to `x`, so its unstable coordinate is at most that of `x`.
+  have hin : ∀ s ∈ Icc (0 : ℝ) 1, Φ (-s) x ∈ K →
+      (Φ (-s) x).1 = 0 ∧ ‖(Φ (-s) x).2‖ ≤ ‖x.2‖ := by
+    intro s hs hsK
+    rcases hs.1.eq_or_lt with h | h
+    · subst h
+      simp [h₀ x hx, hx0]
+    refine ⟨hax s ⟨h, hs.2⟩ x hx hx0, ?_⟩
+    have hback : Φ s (Φ (-s) x) = x := by
+      rw [← hadd s (-s) x hx hsK, add_neg_cancel, h₀ x hx]
+    simpa [hback] using hexp s ⟨h, hs.2⟩ _ hsK (hax s ⟨h, hs.2⟩ x hx hx0)
+  suffices hall : Icc (0 : ℝ) 1 ⊆ (fun s ↦ Φ (-s) x) ⁻¹' K from
+    fun s hs ↦ ⟨hall hs, hin s hs (hall hs)⟩
+  have hK : IsClosed K := isClosed_closedBall.prod isClosed_closedBall
+  have hcl : IsClosed ((fun s ↦ Φ (-s) x) ⁻¹' K ∩ Icc 0 1) := by
+    rw [inter_comm]
+    exact (hcont x hx).preimage_isClosed_of_isClosed isClosed_Icc hK
+  refine hcl.Icc_subset_of_forall_mem_nhdsWithin (by simpa [h₀ x hx] using hx)
+    fun s ⟨hsK, hs0, hs1⟩ ↦ ?_
+  -- Near a point of the backward orbit in the box, the orbit stays in the open box.
+  obtain ⟨h1, h2⟩ := hin s ⟨hs0, hs1.le⟩ hsK
+  have hV : Φ (-s) x ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r :=
+    ⟨by simp [h1, hr], mem_ball_zero_iff.2 (h2.trans_lt hxr)⟩
+  have hev := (hcont x hx s ⟨hs0, hs1.le⟩).preimage_mem_nhdsWithin
+    ((isOpen_ball.prod isOpen_ball).mem_nhds hV)
+  rw [← nhdsWithin_Ioo_eq_nhdsGT hs1]
+  filter_upwards [nhdsWithin_mono _ (Ioo_subset_Icc_self.trans (Icc_subset_Icc_left hs0)) hev]
+    with u hu
+  exact ⟨ball_subset_closedBall hu.1, ball_subset_closedBall hu.2⟩
+
+/-- **Backward orbits from the unstable axis stay in the box.** Let `Φ 0` be the identity on the
+box `‖x‖, ‖y‖ ≤ r` and let the group law `Φ (a + b) x = Φ a (Φ b x)` hold for all real times at
+every point `x` of the box such that `Φ b x` lies in the box, as for a flow read through a chart.
+Let `s ↦ Φ (-s) x` be continuous on `[0, 1]` for every `x` in the box, let the time-`(-s)` maps,
+`0 < s ≤ 1`, keep the unstable axis `x = 0` on the box, and let the time-`s` maps not decrease
+the norm of the unstable coordinate of a point of the box on that axis. Then for a point on the
+unstable axis whose unstable coordinate has norm `< r`, and every `u ≥ 0`, `Φ (-u)` of it lies
+in the box, on the unstable axis, with unstable coordinate of norm at most that of the point. -/
+theorem forall_flow_neg_mem_of_fst_eq_zero
+    (h₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun s ↦ Φ (-s) x) (Icc 0 1))
+    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → (Φ (-s) x).1 = 0)
+    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → ‖x.2‖ ≤ ‖(Φ s x).2‖)
+    {x : Eₛ × Eᵤ} (hx0 : x.1 = 0) (hxr : ‖x.2‖ < r) {t : ℝ} :
+    ∀ u ∈ Icc 0 t, Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
+      (Φ (-u) x).1 = 0 ∧ ‖(Φ (-u) x).2‖ ≤ ‖x.2‖ := by
+  have hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    ⟨by simp [hx0, (norm_nonneg _).trans hxr.le], mem_closedBall_zero_iff.2 hxr.le⟩
+  refine forall_mem_Icc_of_step (by simpa [h₀ x hx, hx0] using hx)
+    fun u _ v hv _ ⟨huK, hu0, hur⟩ ↦ ?_
+  -- One more step of length `v ≤ 1` backward, from `Φ (-u) x`.
+  obtain ⟨h1, h2, h3⟩ := forall_flow_neg_mem_Icc_one_of_fst_eq_zero h₀ hadd hcont hax hexp hu0
+    (hur.trans_lt hxr) v ⟨hv.1.le, hv.2⟩
+  rw [neg_add, hadd (-v) (-u) x hx huK]
+  exact ⟨h1, h2, h3.trans hur⟩
+
+/-- **A point of the unstable axis is reached along an orbit segment in the box from that axis.**
+Under the hypotheses of `SymplecticGeometry.forall_flow_neg_mem_of_fst_eq_zero`, for `t ≥ 0` and
+`‖y‖ < r` there is `w` with `‖w‖ ≤ ‖y‖` such that the orbit segment of `(0, w)` over `[0, t]`
+lies in the box and `Φ t (0, w) = (0, y)`. -/
+theorem exists_forall_flow_mem_and_flow_eq_of_norm_lt
+    (h₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun s ↦ Φ (-s) x) (Icc 0 1))
+    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → (Φ (-s) x).1 = 0)
+    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → ‖x.2‖ ≤ ‖(Φ s x).2‖)
+    {y : Eᵤ} (hy : ‖y‖ < r) {t : ℝ} (ht : 0 ≤ t) :
+    ∃ w : Eᵤ, ‖w‖ ≤ ‖y‖ ∧
+      (∀ u ∈ Icc 0 t, Φ u (0, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ t (0, w) = (0, y) := by
+  have hb := forall_flow_neg_mem_of_fst_eq_zero h₀ hadd hcont hax hexp (x := (0, y)) rfl hy
+    (t := t)
+  obtain ⟨hK, h0, hw⟩ := hb t ⟨ht, le_rfl⟩
+  have hp : ((0 : Eₛ), (Φ (-t) (0, y)).2) = Φ (-t) (0, y) :=
+    Prod.ext h0.symm rfl
+  have hy' : ((0 : Eₛ), y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    ⟨by simp [(norm_nonneg _).trans hy.le], mem_closedBall_zero_iff.2 hy.le⟩
+  -- The forward orbit of `Φ (-t) (0, y)` over `[0, t]` is its backward orbit, read in reverse.
+  refine ⟨(Φ (-t) (0, y)).2, hw, fun u hu ↦ ?_, ?_⟩
+  · rw [hp, ← hadd u (-t) _ hy' hK, ← sub_eq_add_neg, ← neg_sub]
+    exact (hb (t - u) ⟨sub_nonneg.2 hu.2, sub_le_self _ hu.1⟩).1
+  · rw [hp, ← hadd t (-t) _ hy' hK, add_neg_cancel, h₀ _ hy']
 
 /-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates
