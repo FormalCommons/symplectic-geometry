@@ -46,13 +46,15 @@ strictly inside the box has a preimage on it
 last piece is the image of the end of the first `k` pieces under the transition, so it does not
 change either.
 
-The file also moves the passage between two boxes along its orbit when the disc of box `k + 1`
-is the disc `SymplecticGeometry.BoxChainData.succDisc` of the step and the passage follows a
-value `P (τ, y, v)`, by `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains`
-(`ParamChainPassage.lean`). There the moved value is `P (τ'', y, v'')`, and `v''`
-stays close to `v` for short times, since the chart of box `k` and the flow are continuous; so an
-exit coordinate near `v` that the transition carries to that disc gives the disc on the moved
-value.
+The file ends with two tools for moving the passage between two boxes along its orbit, when the
+disc of box `k + 1` is the disc `SymplecticGeometry.BoxChainData.succDisc` of the step and the
+passage follows a value `P (τ, y, v)`. First, the moved value is `P (τ'', y, v'')`, and `v''`
+stays close to `v` for short times, since the chart of box `k` and the flow are continuous.
+Second, once an exit coordinate near `v` that the transition carries to that disc is found, the
+entrance point of box `k + 1` moved by the same time lies on the disc on the moved value, by
+`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains`
+(`ParamChainPassage.lean`), so the moved chain is again a chain. The moves of the passage
+themselves are in `ParamChainMove/Passage.lean`.
 
 ## Main results
 
@@ -87,6 +89,7 @@ value.
   carries to that disc, moving the entrance point of box `k + 1` along its orbit by the same time
   gives again a chain: the moved entrance point lies on the disc that `succDisc` gives on the
   moved first pieces (`SymplecticGeometry.BoxChainData.succDisc_eq`).
+
 The moves of the whole passage from box `k` to box `k + 1` along its orbit that these results
 give are in `ParamChainMove/Passage.lean`.
 

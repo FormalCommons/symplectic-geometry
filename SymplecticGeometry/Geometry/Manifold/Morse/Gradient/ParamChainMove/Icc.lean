@@ -37,7 +37,7 @@ in box `k + 1` differs between a positive and a broken box `k + 1`, so it is ask
   move back along the orbit, `t ≤ 0`.
 * `BoxChainData.HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`: the
   move forward along the orbit, `t ≥ 0`.
-* `HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt`:
+* `HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt`:
   the forward move at one given time `t`, which takes as a hypothesis the closeness of the moved
   exit coordinate to `v` that
   `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`
@@ -248,8 +248,9 @@ time `t` has `‖v'' - v‖ < ε` and `‖v'' - z‖ ≤ ε'`, as
 `BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall` gives for `t` close
 enough to `0`. Then, if `t` meets the other conditions on the time there, there is `v''` with
 `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` that has the three properties listed there.
-This form assumes neither `ε > 0` nor that the chart of box `k` reads its whole box. -/
-theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
+This form assumes neither `ε > 0` nor that the chart of box `k` reads its whole box, and of
+`v` it assumes only `‖v - z‖ ≤ ε'`, not the strict bound. -/
+theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
     (hΦ : D.ReadsFlow)
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
     {G : Set (Chains M (k + 1))}
@@ -290,7 +291,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y}
     (hy : y ∈ S) {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k))
     (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) {z : (D.B k).unstable} {ε' : ℝ}
-    (hvz : ‖v - z‖ < ε')
+    (hvz : v ∈ closedBall z ε')
     (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
         (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
@@ -339,8 +340,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
       rw [hτk', zero_mul, ← hτk']; exact hh w hw
     rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
-        hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hE hP
-          hΦk hax hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hvz
+        hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+          hΦ hE hP hΦk hax hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hvz
           (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hclose ht
           (by simpa only [hh v hv] using hsegk) (hseg₁ rfl)
       refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hv]; exact hΦeq, ?_, hP''⟩
@@ -348,21 +349,21 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
     · have h0I : (0 : ℝ) ∈ I := hτk' ▸ D.param_mem_of_snoc_mem_pieceChains hx (Fin.last k)
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
-        hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hE hP hΦk
-          hax hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb hcov₀ hclose ht hbt₁ hbtI
+        hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+          hΦ hE hP hΦk hax hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb hcov₀ hclose ht hbt₁ hbtI
           (by simpa only [hh v hv] using hsegk) (hseg hb)
       refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hv]; exact hΦeq, ?_, ?_⟩
       · rwa [hupd]
       · rwa [hupd]
   · rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
-        hdet.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hE hP
-          hΦk hρr hγr ha₁ hm hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hvz hcov
-          hclose ht htI hsegk (hseg₁ rfl)
+        hdet.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+          hΦ hE hP hΦk hρr hγr ha₁ hm hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hvz
+          hcov hclose ht htI hsegk (hseg₁ rfl)
       exact ⟨v'', hv'', hlt, hΦeq, by rwa [zero_mul], hP''⟩
-    · exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hE hP hΦk
-        hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hb hcov hclose ht hbt₁ htI
-        hbtI hsegk (hseg hb)
+    · exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+        hΦ hE hP hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hb hcov hclose ht
+        hbt₁ htI hbtI hsegk (hseg hb)
 
 end HasChainExitGraphs
 
@@ -476,8 +477,9 @@ theorem HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose
-  exact hE.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hP hdet hind
-    hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτT hy hv hPx hb hvz hcov hclose
+  exact hE.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    hΦ hP hdet hind hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτT hy hv hPx hb
+    (mem_closedBall_iff_norm.2 hvz.le) hcov hclose
 
 end BoxChainData
 

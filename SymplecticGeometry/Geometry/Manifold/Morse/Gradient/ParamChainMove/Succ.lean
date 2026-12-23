@@ -28,8 +28,8 @@ all short times when the discs leave room in their boxes.
   updated data along its orbit, for all box parameters, gives again such a chain, whose first
   `k + 1` pieces are again a value of the input parametrization with the same slice parameter
   `y`. These are the moves of `ParamChainMove/Icc.lean` for the step's data, discs and bound.
-* `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt`:
-  the forward move at one given time `t`, which takes as a hypothesis the closeness of the moved
+* `BoxChainData.IsSuccChart.…_of_nonneg_of_forall_norm_sub_lt` (the forward move above with this
+  suffix): that move at one given time `t`, which takes as a hypothesis the closeness of the moved
   exit coordinate to `v` that
   `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`
   gives for short times.
@@ -90,8 +90,9 @@ the image of that of `P (τ, y, v)` under the flow for the time `t` has `‖v'' 
 gives for `t` close enough to `0`. Then, if `t` meets the other conditions on the time there,
 there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` that has the three properties listed
 there.
-This form assumes neither `ε > 0` nor that the chart of box `k` reads its whole box. -/
-theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
+This form assumes neither `ε > 0` nor that the chart of box `k` reads its whole box, and of
+`v` it assumes only `‖v - z‖ ≤ ε'`, not the strict bound. -/
+theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
     {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
     {G : Set (Chains M (k + 1))}
@@ -128,7 +129,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
         (Icc 0 a') (k + 2))
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y}
     (hy : y ∈ S) {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k))
-    (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hvz : ‖v - z‖ < ε')
+    (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hvz : v ∈ closedBall z ε')
     {ε : ℝ} {t : ℝ}
     (hclose : ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
       τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -169,7 +170,8 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
   have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
-  have H := HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
+  have H :=
+    HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
     hΦ (hE.updateBox hk ρ₂ r' T) ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _)
     (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hrk])
     (by rwa [hρk, hrk]) (by rwa [hρk, hrk]) ha₁ hm (by rwa [hr₁])
@@ -294,8 +296,9 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose
-  exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hP hE hdet hind
-    hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hread' hx hτ hτT hy hv hPx hb hvz hclose
+  exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    hP hE hdet hind hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hread' hx hτ hτT hy hv hPx hb
+    (mem_closedBall_iff_norm.2 hvz.le) hclose
 
 /-- **A piece of box `j` with a positive parameter, entered later along its orbit.** Let the maps
 `Φ i` read the flow in their boxes (`BoxChainData.ReadsFlow`), `Φ j` be a semiflow on box `j`

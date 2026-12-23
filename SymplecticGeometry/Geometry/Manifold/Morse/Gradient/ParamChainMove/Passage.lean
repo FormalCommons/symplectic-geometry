@@ -44,9 +44,9 @@ filter statement at each chain cannot be made uniform afterwards.
   the same when box `k` is broken, `τ k = 0`, and `0 < b`, under
   `IsIndependentOfExitAtBrokenLast`: the parameter of box `k` stays `0`, that of box `k + 1`
   becomes `b * Real.exp t`, and the first `k + 1` pieces are `P (τ, y, v'')`.
-* `IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt`
-  and its analogue for `IsIndependentOfExitAtBrokenLast`: the two forward moves at one given
-  time `t`.
+* `IsDeterminedByLastEntrance.…_of_nonneg_of_forall_norm_sub_lt`,
+  `IsIndependentOfExitAtBrokenLast.…_of_nonneg_of_forall_norm_sub_lt` (the two forward moves
+  above with this suffix): those moves at one given time `t`.
 
 ## References
 
@@ -202,7 +202,7 @@ enough to `0`. Then, if `t` meets the other conditions on the time there, there 
 `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` that has the three properties listed there.
 This form assumes neither `ε > 0`, nor `‖v - z‖ < ε'`, nor that the chart of box `k` reads its
 whole box. -/
-theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
+theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
     (hΦ : D.ReadsFlow)
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
     {G : Set (Chains M (k + 1))}
@@ -376,8 +376,8 @@ theorem IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_o
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose
-  exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hE hP hΦk
-    hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hb hcov hclose
+  exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    hΦ hE hP hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hb hcov hclose
 
 variable {D} in
 /-- The common step of
@@ -573,7 +573,7 @@ enough to `0`. Then, if `t` meets the other conditions on the time there, there 
 `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` that has the three properties listed there.
 This form assumes neither `ε > 0`, nor `‖v - z‖ < ε'`, nor that the chart of box `k` reads its
 whole box. -/
-theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt
+theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
     (hΦ : D.ReadsFlow)
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
     {G : Set (Chains M (k + 1))}
@@ -724,8 +724,8 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramCha
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := hτk ▸ (Real.exp_pos _).le
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose
-  exact hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_norm_sub_lt hΦ hE hP hΦk
-    hax hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hv hPx hb hcov hclose
+  exact hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    hΦ hE hP hΦk hax hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hv hPx hb hcov hclose
 
 end BoxChainData
 
