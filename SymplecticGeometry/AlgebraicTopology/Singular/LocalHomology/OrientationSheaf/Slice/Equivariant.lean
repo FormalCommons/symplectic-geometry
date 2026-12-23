@@ -308,28 +308,19 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
         (orientationSheafStalkIsoOfIsHomeomorph k I' I'
           (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
         (h.orientationSheafStalkEquiv k x hxT hxC s) := by
-  have hbc : (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap =
-      (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.id := by
-    have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det := rfl
-    refine LinearMap.ext fun w ↦ ?_
-    induction w using TensorProduct.inductionOn with
-    | tmul a u =>
-      simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.baseChange_tmul,
-        LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul, hdet, LinearMap.smul_apply,
-        LinearMap.id_apply]
-      exact map_zsmul (TensorProduct.mk ℤ k (orientationModule F) a) _ u
-    | add w₁ w₂ h₁ h₂ => simp only [map_add, h₁, h₂]
   refine (h.orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul k φ hC L
     hν x hxT hxC s).trans ?_
   set g := (orientationSheafStalkIsoOfIsHomeomorph k I' I'
     (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
+  have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det :=
+    congrArg LinearMap.det (LinearMap.ext fun v ↦ by simp)
   have hmap : TensorProduct.map
       (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap g =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.lTensor _ g :=
     TensorProduct.ext' fun w v ↦ by
-      rw [TensorProduct.map_tmul, hbc, LinearMap.smul_apply, LinearMap.smul_apply,
-        LinearMap.lTensor_tmul]
-      exact map_zsmul ((TensorProduct.mk k _ _).flip (g v)) _ w
+      rw [TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
+        LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul, LinearMap.smul_apply,
+        hdet, LinearMap.lTensor_tmul, TensorProduct.zsmul_tmul]
   exact (LinearMap.congr_fun hmap _).symm
 
 end IsNormalCoordinate

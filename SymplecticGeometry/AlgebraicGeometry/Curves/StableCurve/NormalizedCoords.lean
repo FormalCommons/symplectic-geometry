@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
+import TauCeti.Data.Fin.VecNotation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
@@ -58,6 +59,8 @@ coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`).
   product of its finite values at `c, b, a, d` and at `c, d, a, e`.
 * `SymplecticGeometry.StableCurve.apply_eq_apply_of_coe_eq_swap_pairs`: the value of `w` does
   not change when the two pairs of a quadruple are exchanged.
+* `SymplecticGeometry.StableCurve.apply_eq_coe_mul_of_swap_pairs`: the same product, with the
+  second factor read at `a, e, c, d`.
 * `SymplecticGeometry.StableCurve.apply_eq_inversion_smul_of_coe_eq_swap_first_third`: exchanging
   the first and third labels of a quadruple inverts the value of `w`.
 * `SymplecticGeometry.StableCurve.eq_of_forall_normalizedCoords_eq`: a point of `moduliSet L` is
@@ -201,6 +204,22 @@ theorem apply_eq_apply_of_coe_eq_swap_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
     (hp.ne (by decide : (0 : Fin 4) ≠ 2)) (hp.ne (by decide : (0 : Fin 4) ≠ 3))
     (hp.ne (by decide : (1 : Fin 4) ≠ 2)) (hp.ne (by decide : (1 : Fin 4) ≠ 3))
     (hp.ne (by decide : (2 : Fin 4) ≠ 3))
+
+/-- **The cross ratio across a label, as a product, with the pairs of the second quadruple
+exchanged.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`, `q` be the quadruples of labels
+`c, b, a, d`, then `a, e, c, d`, then `c, b, a, e`. If `w q₁` and `w q₂` are finite, then `w q`
+is their product. This is `apply_eq_coe_mul`, where `w q₂` is the value at `c, d, a, e` by
+`apply_eq_apply_of_coe_eq_swap_pairs`. -/
+theorem apply_eq_coe_mul_of_swap_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L)
+    {a b c d e : L} {q₁ q₂ q : Fin 4 ↪ L} (h₁ : ⇑q₁ = ![c, b, a, d]) (h₂ : ⇑q₂ = ![a, e, c, d])
+    (h : ⇑q = ![c, b, a, e]) {x y : ℂ} (hx : w q₁ = x) (hy : w q₂ = y) :
+    w q = (x * y : ℂ) := by
+  refine apply_eq_coe_mul hw h₁
+    (q₂ := (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3).toEmbedding.trans q₂) ?_ h hx
+    (hy ▸ apply_eq_apply_of_coe_eq_swap_pairs hw ?_)
+  · rw [Function.Embedding.coe_trans, Equiv.coe_toEmbedding, h₂, Matrix.vec4_comp_swap_pairs]
+  · rw [Function.Embedding.coe_trans, Equiv.coe_toEmbedding, h₂, Matrix.vec4_comp_swap_pairs]
+    simp
 
 /-- **Exchanging the first and third labels of a quadruple.** For `w ∈ moduliSet L`, the value of
 `w` at `q 2, q 1, q 0, q 3` is the image of its value at `q` under the inversion `z ↦ z⁻¹`, which
