@@ -31,11 +31,15 @@ cycles (`PreAbstractSimplicialComplex.relativeTopCyclesMap`). For a compatible `
 top cycles of the stratum subcomplex in degree `X.dim s` are the orientation module of `s` in the
 cell `hr.toPLCell` that `r` triangulates, and this map is
 `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap`. It is injective; the order on the
-vertices of `L`, which the relative top cycles of `L.vertexScheme` need, is arbitrary.
+vertices of `L`, which the relative top cycles of `L.vertexScheme` need, is arbitrary. The order
+`SymplecticGeometry.PLCell.stratumVerticesLinearOrder`, lifted from the vertices of `r` along
+`stratumVertexMap r s`, is the one for which this map keeps the order of the vertices.
 
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.stratumVertexMap`: the vertices of `L` as vertices of `r`.
+* `SymplecticGeometry.PLCell.stratumVerticesLinearOrder`: the order on the vertices of `L` given
+  by that of their images among the vertices of `r`.
 * `SymplecticGeometry.PLCell.stratumSimplicialMap`: the same map, as a simplicial map from
   `L.vertexScheme` to the vertex scheme on `Vertex r.complex`.
 * `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap`: the induced map from the
@@ -105,6 +109,22 @@ theorem stratumVertexMap_apply_val
 theorem stratumVertexMap_injective : Function.Injective (stratumVertexMap r s) :=
   fun _ _ h => Subtype.ext <| by
     rw [← stratumVertexMap_apply_val r s, h, stratumVertexMap_apply_val]
+
+/-- The linear order on the vertices of the complex of the simplices of `r` in the closed stratum
+of `s` that orders them as their images under `stratumVertexMap r s` are ordered among the
+vertices of `r`. -/
+abbrev stratumVerticesLinearOrder :
+    LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices :=
+  LinearOrder.lift' (stratumVertexMap r s) (stratumVertexMap_injective r s)
+
+/-- For the order `stratumVerticesLinearOrder r s`, the vertex map `stratumVertexMap r s` is
+strictly increasing. The order is named, since the vertices also carry the pointwise order of
+`X.triangulation.ι → ℝ`, which instance search would find first. -/
+theorem strictMono_stratumVertexMap :
+    @StrictMono _ _ (stratumVerticesLinearOrder r s).toPartialOrder.toPreorder _
+      (stratumVertexMap r s) := fun _ _ hvw =>
+  -- The order is lifted along the map, so its comparisons are those of the images.
+  hvw
 
 /-- **The relabelling of the subdivided stratum.** The vertex map `stratumVertexMap r s` carries
 the faces of Tau Ceti's vertex scheme of the complex of the simplices of `r` lying in the closed
