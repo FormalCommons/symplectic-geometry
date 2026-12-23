@@ -204,9 +204,10 @@ theorem map_addSingletonsMap_vertexSchemeInclusion_apply_eq_zero
   rw [← hs, map_subtype_map_addSingletonsMap_vertexSchemeInclusion]
   exact map_subtype_mem_faces_of_realizationCell s
 
-/-- The induced chain of one top simplex `ρ` of a complex `A`, on a finite subdivision `M` of `A`
-that is a subcomplex of `L`, read in `L`: its coefficient at a simplex `τ` of `L` that lies in `M`
-and whose convex hull lies in that of `ρ` is the sign comparing the two. -/
+/-- Let `M ≤ L` be a finite subcomplex whose vertex order makes the inclusion of vertices strictly
+monotone, and `ρ` an `(n + 1)`-simplex of the vertex scheme of a complex `A`. The image in `L` of
+the chain that `ρ` induces on `M` has, at an `(n + 1)`-simplex `τ` of `L` that lies in `M` and
+whose convex hull lies in that of `ρ`, the coefficient given by the sign comparing `τ` with `ρ`. -/
 theorem map_subdivisionChain_single_apply_of_convexHull_subset {A M : SimplicialComplex ℝ E}
     [LinearOrder A.vertices] [LinearOrder M.vertices] (hML : M ≤ L)
     (hmono : StrictMono (Set.inclusion (vertices_mono hML))) (hM : M.faces.Finite)
@@ -226,8 +227,9 @@ theorem map_subdivisionChain_single_apply_of_convexHull_subset {A M : Simplicial
     subdivisionChain_apply_of_convexHull_subset hM _ _ ρ (by rwa [hs]), Finsupp.single_eq_same,
     one_mul, funext (coe_vertexEmbedding_eq_of_strictMono hML hmono _ τ hs)]
 
-/-- The induced chain of one top simplex `ρ` of a complex `A`, on a finite subdivision `M` of `A`
-that is a subcomplex of `L`, read in `L`, vanishes at the simplices of `L` whose convex hull does
+/-- Let `M ≤ L` be a finite subcomplex whose vertex order makes the inclusion of vertices strictly
+monotone, and `ρ` an `(n + 1)`-simplex of the vertex scheme of a complex `A`. The image in `L` of
+the chain that `ρ` induces on `M` vanishes at the `(n + 1)`-simplices of `L` whose convex hull does
 not lie in that of `ρ`. -/
 theorem map_subdivisionChain_single_apply_of_not_subset {A M : SimplicialComplex ℝ E}
     [LinearOrder A.vertices] [LinearOrder M.vertices] (hML : M ≤ L)
