@@ -245,11 +245,7 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
   -- The antilinear part for `j` and `Jc τ`, as a family of operators continuous at `0`.
   set K : ℝ → (ℂ →L[ℝ] E) →L[ℝ] ℂ →L[ℝ] E := fun τ ↦
     complexAntilinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap j) (Jc τ)
-  have hK : ContinuousAt K 0 := by
-    simp only [K, complexAntilinearPartContinuousLinearMap_def]
-    exact (continuousAt_const.add
-      (((ContinuousLinearMap.compL ℝ ℂ E E).continuous.continuousAt.comp hJc).clm_comp
-        continuousAt_const)).const_smul (2⁻¹ : ℝ)
+  have hK : ContinuousAt K 0 := continuousAt_const.complexAntilinearPartContinuousLinearMap hJc
   -- The sum over the data of the moving terms minus the regular terms, read in the
   -- trivialization at `γ 0`: it vanishes at `0` with derivative zero.
   set D : ℝ → ℂ →L[ℝ] E := fun τ ↦ ∑ α : A, T (γ τ) ∘L LinearMap.toContinuousLinearMap

@@ -111,6 +111,11 @@ For multiplication by `i` on complex normed spaces,
 `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
 `ContinuousLinearMap.complexAntilinearPartL`
 (`ContinuousLinearMap.complexAntilinearPartL_eq_complexAntilinearPartContinuousLinearMap`).
+When both endomorphisms vary continuously, at a point, within a set at a point, or everywhere,
+so do the two part operators themselves
+(`ContinuousAt.complexAntilinearPartContinuousLinearMap`,
+`ContinuousAt.complexLinearPartContinuousLinearMap` and their `ContinuousWithinAt` and
+`Continuous` forms), since they are built from `J` and `J'` by compositions.
 For fields of endomorphisms and of operators that are `C^n` at a point, the
 fields of their complex-antilinear and complex-linear parts are `C^n` there
 (`ContDiffAt.complexAntilinearPartContinuousLinearMap`,
@@ -825,6 +830,77 @@ theorem _root_.ContDiffAt.complexLinearPartContinuousLinearMap {X : Type*}
   refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
   ext v
   simp [complexLinearPart_apply]
+
+section Continuity
+
+variable {X : Type*} [TopologicalSpace X] {J : X → V →L[ℝ] V} {J' : X → W →L[ℝ] W} {s : Set X}
+  {x : X}
+
+/-- For fields `J` of continuous endomorphisms of `V` and `J'` of continuous endomorphisms of `W`,
+both continuous within `s` at `x`, the field of complex-antilinear part operators
+`y ↦ TauCeti.complexAntilinearPartContinuousLinearMap (J y) (J' y)` is continuous within `s` at
+`x`. -/
+theorem _root_.ContinuousWithinAt.complexAntilinearPartContinuousLinearMap
+    (hJ : ContinuousWithinAt J s x) (hJ' : ContinuousWithinAt J' s x) :
+    ContinuousWithinAt (fun y ↦ complexAntilinearPartContinuousLinearMap (J y) (J' y)) s x := by
+  simp only [complexAntilinearPartContinuousLinearMap_def]
+  have hL :=
+    (ContinuousLinearMap.compL ℝ V W W).continuous.continuousAt.comp_continuousWithinAt hJ'
+  have hR :=
+    (ContinuousLinearMap.compL ℝ V V W).flip.continuous.continuousAt.comp_continuousWithinAt hJ
+  exact (continuousWithinAt_const.add (hL.clm_comp hR)).const_smul (2⁻¹ : ℝ)
+
+/-- For fields `J` of continuous endomorphisms of `V` and `J'` of continuous endomorphisms of `W`,
+both continuous within `s` at `x`, the field of complex-linear part operators
+`y ↦ TauCeti.complexLinearPartContinuousLinearMap (J y) (J' y)` is continuous within `s` at
+`x`. -/
+theorem _root_.ContinuousWithinAt.complexLinearPartContinuousLinearMap
+    (hJ : ContinuousWithinAt J s x) (hJ' : ContinuousWithinAt J' s x) :
+    ContinuousWithinAt (fun y ↦ complexLinearPartContinuousLinearMap (J y) (J' y)) s x := by
+  simp only [complexLinearPartContinuousLinearMap_def]
+  have hL :=
+    (ContinuousLinearMap.compL ℝ V W W).continuous.continuousAt.comp_continuousWithinAt hJ'
+  have hR :=
+    (ContinuousLinearMap.compL ℝ V V W).flip.continuous.continuousAt.comp_continuousWithinAt hJ
+  exact (continuousWithinAt_const.sub (hL.clm_comp hR)).const_smul (2⁻¹ : ℝ)
+
+/-- For fields `J` of continuous endomorphisms of `V` and `J'` of continuous endomorphisms of `W`,
+both continuous at `x`, the field of complex-antilinear part operators
+`y ↦ TauCeti.complexAntilinearPartContinuousLinearMap (J y) (J' y)` is continuous at `x`. -/
+theorem _root_.ContinuousAt.complexAntilinearPartContinuousLinearMap (hJ : ContinuousAt J x)
+    (hJ' : ContinuousAt J' x) :
+    ContinuousAt (fun y ↦ complexAntilinearPartContinuousLinearMap (J y) (J' y)) x :=
+  (continuousWithinAt_univ _ _).1 <|
+    hJ.continuousWithinAt.complexAntilinearPartContinuousLinearMap hJ'.continuousWithinAt
+
+/-- For fields `J` of continuous endomorphisms of `V` and `J'` of continuous endomorphisms of `W`,
+both continuous at `x`, the field of complex-linear part operators
+`y ↦ TauCeti.complexLinearPartContinuousLinearMap (J y) (J' y)` is continuous at `x`. -/
+theorem _root_.ContinuousAt.complexLinearPartContinuousLinearMap (hJ : ContinuousAt J x)
+    (hJ' : ContinuousAt J' x) :
+    ContinuousAt (fun y ↦ complexLinearPartContinuousLinearMap (J y) (J' y)) x :=
+  (continuousWithinAt_univ _ _).1 <|
+    hJ.continuousWithinAt.complexLinearPartContinuousLinearMap hJ'.continuousWithinAt
+
+/-- For continuous fields `J` of continuous endomorphisms of `V` and `J'` of continuous
+endomorphisms of `W`, the field of complex-antilinear part operators
+`y ↦ TauCeti.complexAntilinearPartContinuousLinearMap (J y) (J' y)` is continuous. -/
+theorem _root_.Continuous.complexAntilinearPartContinuousLinearMap (hJ : Continuous J)
+    (hJ' : Continuous J') :
+    Continuous (fun y ↦ complexAntilinearPartContinuousLinearMap (J y) (J' y)) :=
+  continuous_iff_continuousAt.2 fun _ ↦
+    hJ.continuousAt.complexAntilinearPartContinuousLinearMap hJ'.continuousAt
+
+/-- For continuous fields `J` of continuous endomorphisms of `V` and `J'` of continuous
+endomorphisms of `W`, the field of complex-linear part operators
+`y ↦ TauCeti.complexLinearPartContinuousLinearMap (J y) (J' y)` is continuous. -/
+theorem _root_.Continuous.complexLinearPartContinuousLinearMap (hJ : Continuous J)
+    (hJ' : Continuous J') :
+    Continuous (fun y ↦ complexLinearPartContinuousLinearMap (J y) (J' y)) :=
+  continuous_iff_continuousAt.2 fun _ ↦
+    hJ.continuousAt.complexLinearPartContinuousLinearMap hJ'.continuousAt
+
+end Continuity
 
 /-- **Derivative of the complex-linear part for varying structures.** For a field `J` of
 continuous endomorphisms of `V` with derivative `J₁` at `x` and a field `F` of operators
