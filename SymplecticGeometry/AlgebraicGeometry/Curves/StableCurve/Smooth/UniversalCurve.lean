@@ -6,12 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
+public import TauCeti.Geometry.Manifold.ContMDiff.Groupoid
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Moduli
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.FibreCoordinate
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.FibreCoordinate
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Topology.Maps.DomRestrict
 
@@ -40,18 +39,26 @@ where the marks of `t` project onto `v` at distinct points; reorder `t` so that 
 
 The smooth half follows. On the overlap of the sources for two triples `t` and `t'`, the marks
 of `t'` are apart on the component of the new mark, where those of `t` are
-(`injective_normalizedCoords_proj_of_mem_uniqueCoordLocus`), so the fibre coordinate for `t'` is
-a cross ratio of the fibre coordinate for `t` whose coefficients are normalized coordinates of the
-base point (`coe_snd_fibreCoordChart_eq_crossRatio`). The smooth locus `curveSmoothLocus L`,
-the subtype of the complement of `nodeLocus L`, is then charted by the product charts
-`curveSmoothLocusChart x`: `fibreCoordChart` for a triple chosen at `x`, followed by the chart
-of `Moduli L` at `proj h x` on the first factor. Its transition maps are those of `Moduli L` on
-the first factor and, on the second, the change of fibre coordinate, which is smooth
-(`Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords`), so `curveSmoothLocus L` is a
-smooth manifold. As in `Smooth/Moduli.lean`, the instances on the base are scoped, and the
-structure on `curveSmoothLocus L` is given directly rather than through charts of
-`Moduli (Option L)`. The hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels
-the smooth locus is a single point, which has no chart of this model.
+(`injective_normalizedCoords_proj_of_mem_uniqueCoordLocus`, in `ProjOpen.lean`), so the fibre
+coordinate for `t'` is a cross ratio of the fibre coordinate for `t` whose coefficients are
+normalized coordinates of the base point (`coe_snd_fibreCoordChart_eq_crossRatio`).
+
+The smooth locus `curveSmoothLocus L`, the subtype of the complement of `nodeLocus L`, is made a
+manifold in two stages, by Tau Ceti's `TauCeti.isManifold_of_hasGroupoid_contMDiffGroupoid`.
+First it is charted over the manifold `Moduli L × ℂ` by the restrictions
+`curveSmoothLocusFibreChart x` of `fibreCoordChart` for a triple chosen at `x`
+(`curveSmoothLocusChartedSpace`). The transition maps of these charts are the identity on the
+first factor and, on the second, the change of fibre coordinate, which is smooth
+(`Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords`), so they lie in the groupoid
+`TauCeti.contMDiffGroupoid` of `Moduli L × ℂ` (`hasGroupoid_curveSmoothLocus`). The proof
+follows Tau Ceti's `TauCeti.ContMDiffFiberBundle.hasGroupoid`, which does this for the
+trivializations of a fibre bundle. The charts over the model space are then the composites
+`ChartedSpace.comp`: the chart at `x` is the product chart `curveSmoothLocusChart x`, the chart
+`curveSmoothLocusFibreChart x` followed by the chart of `Moduli L` at `proj h x` on the first
+factor (`chartAt_curveSmoothLocus`). As in `Smooth/Moduli.lean`, the instances on the base are
+scoped, and the structure on `curveSmoothLocus L` is given directly rather than through charts of
+`Moduli (Option L)`. The hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the
+smooth locus is a single point, which has no chart of this model.
 
 ## Main definitions
 
@@ -60,6 +67,10 @@ the smooth locus is a single point, which has no chart of this model.
   `some (t 0), some (t 1), some (t 2), none` and the value is read in `ℂ`.
 * `SymplecticGeometry.StableCurve.curveSmoothLocus L`: the points of `Moduli (Option L)` off
   the node locus.
+* `SymplecticGeometry.StableCurve.curveSmoothLocusFibreChart x`,
+  `SymplecticGeometry.StableCurve.curveSmoothLocusChartedSpace`: the charts of the smooth locus
+  with values in `Moduli L × ℂ`, and the charted space structure over `Moduli L × ℂ` that they
+  form, which is not an instance.
 * `SymplecticGeometry.StableCurve.curveSmoothLocusChart x`: the product chart of the smooth
   locus at `x`, and the `ChartedSpace` instance whose chart at `x` it is.
 
@@ -75,6 +86,8 @@ the smooth locus is a single point, which has no chart of this model.
   locus lies in the source of the chart of some triple of labels.
 * `SymplecticGeometry.StableCurve.coe_snd_fibreCoordChart_eq_crossRatio`: the change of fibre
   coordinate between two product charts.
+* `SymplecticGeometry.StableCurve.hasGroupoid_curveSmoothLocus`: the transition maps of the
+  charts over `Moduli L × ℂ` are smooth.
 * `SymplecticGeometry.StableCurve.curveSmoothLocusChart_apply`,
   `SymplecticGeometry.StableCurve.curveSmoothLocusChart_source`: the product chart at a point.
 * `SymplecticGeometry.StableCurve.isManifold_curveSmoothLocus`: the smooth locus is a smooth
@@ -241,35 +254,6 @@ theorem exists_mem_fibreCoordChart_source {w : Moduli (Option L)} (hw : w ∉ no
     ⟨v, z, ht', hz, rfl, h2⟩⟩
 
 
-/-- **The marks of a second triple are apart on the component of the first.** If `w` lies in
-`uniqueCoordLocus t` and in `uniqueCoordLocus t'`, the normalized coordinates of the marks of
-`t'` on the base point `proj h w`, with respect to the marks of `t`, are pairwise distinct. This is
-the hypothesis of the change of fibre coordinate
-(`normalizedCoords_none_eq_crossRatio_normalizedCoords_proj`) on the overlap of the sources of
-`fibreCoordChart h t` and `fibreCoordChart h t'`. -/
-theorem injective_normalizedCoords_proj_of_mem_uniqueCoordLocus {w : Moduli (Option L)}
-    {t t' : Fin 3 ↪ L} (ht : w ∈ uniqueCoordLocus t) (ht' : w ∈ uniqueCoordLocus t') :
-    Function.Injective fun k ↦ normalizedCoords (proj h w) t (t' k) := by
-  classical
-  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
-  obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
-  obtain ⟨v, z, hv, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC _).1 ht
-  obtain ⟨v', z', hv', -, hx⟩ :=
-    (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t' hC _).1 ht'
-  -- The new mark lies on `v`, away from the flag points, so `v'` is `v`.
-  obtain rfl : v' = v := by
-    by_contra hne
-    have hzv := congrArg (C.pointTowardPoint v) hx
-    rw [TreeCurve.pointTowardPoint_mk_self, TreeCurve.pointTowardPoint_mk_of_ne C hne] at hzv
-    obtain ⟨e, hs, he⟩ := TreeCurve.exists_crosses_of_ne (C := C) (Ne.symm hne)
-    rw [TreeCurve.flagPointToward_eq_flagPoint hs he] at hzv
-    refine hz ?_
-    rw [flagPointSet_eq_range]
-    exact ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hs) (heq_of_eq hzv.symm)⟩
-  simp only [← hCw, TreeCurve.coe_toModuli,
-    TreeCurve.normalizedCoords_crossRatios_eq_crossRatio hv]
-  exact (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hv)).1.comp hv'
-
 /-- **The change of product chart in the fibre.** At a point `w` of the sources of
 `fibreCoordChart h t` and `fibreCoordChart h t'`, the fibre coordinate for `t'` is the image of
 the fibre coordinate for `t` under the cross ratio with the normalized coordinates of the marks of
@@ -282,9 +266,10 @@ theorem coe_snd_fibreCoordChart_eq_crossRatio {w : Moduli (Option L)} {t t' : Fi
   have key := normalizedCoords_none_eq_crossRatio_normalizedCoords_proj h w
     (injective_normalizedCoords_proj_of_mem_uniqueCoordLocus h
       ((mem_fibreCoordChart_source_iff h t).1 ht).1 ((mem_fibreCoordChart_source_iff h t').1 ht').1)
-  rw [coe_snd_fibreCoordChart h t' ht', coe_snd_fibreCoordChart h t ht,
-    ← normalizedCoords_of_notMem w.val t'.none_notMem_range_trans_some,
-    ← normalizedCoords_of_notMem w.val t.none_notMem_range_trans_some]
+  rw [normalizedCoords_of_notMem w.val t'.none_notMem_range_trans_some,
+    normalizedCoords_of_notMem w.val t.none_notMem_range_trans_some,
+    ← Function.Embedding.snocNone_def, ← Function.Embedding.snocNone_def] at key
+  rw [coe_snd_fibreCoordChart h t' ht', coe_snd_fibreCoordChart h t ht]
   exact key
 
 /-! ### The smooth locus of the universal curve and its product charts -/
@@ -311,31 +296,134 @@ theorem mem_fibreCoordChart_curveSmoothLocusTriple_source (x : curveSmoothLocus 
     (x : Moduli (Option L)) ∈ (fibreCoordChart hL.out (curveSmoothLocusTriple x)).source :=
   (exists_mem_fibreCoordChart_source hL.out x.property).choose_spec
 
+/-- The chart of `curveSmoothLocus L` at `x` with values in the manifold `Moduli L × ℂ`:
+`fibreCoordChart` for the triple of `x`, restricted to the smooth locus. -/
+noncomputable def curveSmoothLocusFibreChart (x : curveSmoothLocus L) :
+    OpenPartialHomeomorph (curveSmoothLocus L) (Moduli L × ℂ) :=
+  (fibreCoordChart hL.out (curveSmoothLocusTriple x)).subtypeRestr
+    (s := ⟨(nodeLocus L)ᶜ, isClosed_nodeLocus.isOpen_compl⟩) ⟨x⟩
+
+/-- The chart of the smooth locus at `x` with values in `Moduli L × ℂ` is `fibreCoordChart` for
+the triple of `x`. -/
+@[simp]
+theorem curveSmoothLocusFibreChart_apply (x y : curveSmoothLocus L) :
+    curveSmoothLocusFibreChart x y = fibreCoordChart hL.out (curveSmoothLocusTriple x) y := by
+  rw [curveSmoothLocusFibreChart, OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply]
+
+/-- The source of the chart of the smooth locus at `x` with values in `Moduli L × ℂ`: the points
+in the source of `fibreCoordChart` for the triple of `x`. -/
+theorem curveSmoothLocusFibreChart_source (x : curveSmoothLocus L) :
+    (curveSmoothLocusFibreChart x).source =
+      Subtype.val ⁻¹' (fibreCoordChart hL.out (curveSmoothLocusTriple x)).source := by
+  rw [curveSmoothLocusFibreChart, OpenPartialHomeomorph.subtypeRestr_source]
+  rfl
+
+/-- The charted space structure of `curveSmoothLocus L` over the manifold `Moduli L × ℂ`, whose
+charts are the restrictions of the charts `fibreCoordChart`. It is not an instance: the instance
+on `curveSmoothLocus L` is over the model space, by the composite charts. -/
+@[instance_reducible]
+noncomputable def curveSmoothLocusChartedSpace : ChartedSpace (Moduli L × ℂ) (curveSmoothLocus L)
+    where
+  atlas := range curveSmoothLocusFibreChart
+  chartAt := curveSmoothLocusFibreChart
+  mem_chart_source x := by
+    rw [curveSmoothLocusFibreChart_source]
+    exact mem_fibreCoordChart_curveSmoothLocusTriple_source x
+  chart_mem_atlas x := mem_range_self x
+
+/-- **The transition maps of the smooth locus over `Moduli L × ℂ` are smooth.** The charts of
+`curveSmoothLocusChartedSpace` differ by maps of `Moduli L × ℂ` that are the identity on the
+first factor and, on the second, a cross ratio whose coefficients are smooth functions of the
+base point (`Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords`). -/
+theorem hasGroupoid_curveSmoothLocus :
+    letI := curveSmoothLocusChartedSpace (L := L)
+    HasGroupoid (curveSmoothLocus L) (contMDiffGroupoid
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞ (Moduli L × ℂ)) := by
+  let := curveSmoothLocusChartedSpace (L := L)
+  -- The transition map from the chart at `x` to the chart at `x'` is smooth on its source.
+  have key (x x' : curveSmoothLocus L) : ContMDiffOn
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞
+      ((curveSmoothLocusFibreChart x).symm ≫ₕ curveSmoothLocusFibreChart x')
+      ((curveSmoothLocusFibreChart x).symm ≫ₕ curveSmoothLocusFibreChart x').source := by
+    -- At a point `p` of the source, with `y` its preimage under the chart at `x`, the second
+    -- coordinate of `y` in the chart at `x'` is the change of fibre coordinate at `p`.
+    have hp (p : Moduli L × ℂ)
+        (hp : p ∈ ((curveSmoothLocusFibreChart x).symm ≫ₕ curveSmoothLocusFibreChart x').source) :
+        (curveSmoothLocusFibreChart x' ((curveSmoothLocusFibreChart x).symm p)).1 = p.1 ∧
+          ((curveSmoothLocusFibreChart x' ((curveSmoothLocusFibreChart x).symm p)).2 :
+            OnePoint ℂ) = OnePoint.crossRatio
+            (normalizedCoords p.1 (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 0))
+            (normalizedCoords p.1 (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 1))
+            (normalizedCoords p.1 (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 2))
+            p.2 := by
+      obtain ⟨hpt, hps⟩ := hp
+      have hy := (curveSmoothLocusFibreChart x).map_target hpt
+      have hyp := (curveSmoothLocusFibreChart x).right_inv hpt
+      rw [mem_preimage, curveSmoothLocusFibreChart_source] at hps
+      rw [curveSmoothLocusFibreChart_source] at hy
+      rw [curveSmoothLocusFibreChart_apply] at hyp ⊢
+      have hp1 : proj hL.out ((curveSmoothLocusFibreChart x).symm p : Moduli (Option L)) = p.1 := by
+        rw [← fst_fibreCoordChart hL.out (curveSmoothLocusTriple x), hyp]
+      rw [fst_fibreCoordChart, ← hp1, ← congrArg Prod.snd hyp]
+      exact ⟨rfl, coe_snd_fibreCoordChart_eq_crossRatio hL.out hy hps⟩
+    refine ((contMDiffOn_fst.prodMk (Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords
+      (curveSmoothLocusTriple x) (curveSmoothLocusTriple x'))).mono fun p hp' ↦ ?_).congr
+        fun p hp' ↦ ?_
+    · rw [mem_ofPred_eq, ← (hp p hp').2]
+      exact OnePoint.coe_ne_infty _
+    · rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, ← (hp p hp').2,
+        OnePoint.affineChart_coe, ← (hp p hp').1]
+  refine ⟨?_⟩
+  rintro _ _ ⟨x, rfl⟩ ⟨x', rfl⟩
+  refine mem_contMDiffGroupoid_iff.2 ⟨key x x', ?_⟩
+  -- The inverse of the transition map from `x` to `x'` is the transition map from `x'` to `x`.
+  rw [← OpenPartialHomeomorph.symm_source, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    OpenPartialHomeomorph.symm_symm]
+  exact key x' x
+
+/-- **The charted space structure of the smooth locus of the universal curve**, over
+`ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ`: the charts of
+`curveSmoothLocusChartedSpace` followed by the charts of `Moduli L × ℂ`. The chart at `x` is the
+product chart `curveSmoothLocusChart x` (`chartAt_curveSmoothLocus`). -/
+noncomputable instance : ChartedSpace
+    (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) (curveSmoothLocus L) :=
+  letI := curveSmoothLocusChartedSpace (L := L)
+  ChartedSpace.comp _ (Moduli L × ℂ) (curveSmoothLocus L)
+
 /-- The product chart of `curveSmoothLocus L` at `x`: `fibreCoordChart` for the triple of `x`,
 restricted to the smooth locus, followed by the chart of `Moduli L` at `proj x` on the first
 factor. -/
 noncomputable def curveSmoothLocusChart (x : curveSmoothLocus L) :
     OpenPartialHomeomorph (curveSmoothLocus L)
       (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) :=
-  ((fibreCoordChart hL.out (curveSmoothLocusTriple x)).subtypeRestr
-      (s := ⟨(nodeLocus L)ᶜ, isClosed_nodeLocus.isOpen_compl⟩) ⟨x⟩).trans
-    ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).prod
-      (OpenPartialHomeomorph.refl ℂ))
+  curveSmoothLocusFibreChart x ≫ₕ
+    (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).prod
+      (OpenPartialHomeomorph.refl ℂ)
+
+/-- The chart of `curveSmoothLocus L` at `x` is the product chart `curveSmoothLocusChart x`. -/
+@[simp, mfld_simps]
+theorem chartAt_curveSmoothLocus (x : curveSmoothLocus L) :
+    chartAt (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) x =
+      curveSmoothLocusChart x :=
+  (rfl)
 
 /-- The product chart at `x` sends `y` to the chart of `Moduli L` at `proj x` applied to
 `proj y`, and to the fibre coordinate of `y` for the triple of `x`, the second component of
 `fibreCoordChart` (`coe_snd_fibreCoordChart`). -/
+@[simp]
 theorem curveSmoothLocusChart_apply (x y : curveSmoothLocus L) :
     curveSmoothLocusChart x y = (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
       (proj hL.out x) (proj hL.out y),
         (fibreCoordChart hL.out (curveSmoothLocusTriple x) y).2) := by
-  -- `subtypeRestr` gives a chart on the subtype of an `Opens`, which is `curveSmoothLocus L` only
-  -- up to unfolding, so its simp lemmas do not apply here.
+  rw [curveSmoothLocusChart, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+    curveSmoothLocusFibreChart_apply]
+  -- The codomain `ModelProd _ ℂ` of the chart is not syntactically the product type of
+  -- `OpenPartialHomeomorph.prod`, so `OpenPartialHomeomorph.prod_apply` does not fire on it.
   change ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).prod
     (OpenPartialHomeomorph.refl ℂ)) (fibreCoordChart hL.out (curveSmoothLocusTriple x) y) = _
   simp only [OpenPartialHomeomorph.prod_apply, fst_fibreCoordChart,
-    OpenPartialHomeomorph.refl_apply,
-    id_eq]
+    OpenPartialHomeomorph.refl_apply, id_eq]
 
 /-- The source of the product chart at `x`: the points in the source of `fibreCoordChart` for
 the triple of `x` whose projection lies in the source of the chart of `Moduli L` at `proj x`. -/
@@ -344,148 +432,21 @@ theorem curveSmoothLocusChart_source (x : curveSmoothLocus L) :
       (fibreCoordChart hL.out (curveSmoothLocusTriple x)).source ∧
       proj hL.out y ∈ (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
         (proj hL.out x)).source} := by
-  -- As in `curveSmoothLocusChart_apply`, the source of `subtypeRestr` is unfolded by hand.
-  change {y : curveSmoothLocus L | y ∈ univ ∧
-      (y : Moduli (Option L)) ∈ (fibreCoordChart hL.out (curveSmoothLocusTriple x)).source} ∩
-    {y | fibreCoordChart hL.out (curveSmoothLocusTriple x) y ∈
-      ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).prod
-        (OpenPartialHomeomorph.refl ℂ)).source} = _
   ext y
+  rw [curveSmoothLocusChart, OpenPartialHomeomorph.trans_source,
+    curveSmoothLocusFibreChart_source]
   simp [fst_fibreCoordChart]
-
-/-- **The charted space structure of the smooth locus of the universal curve**, over
-`ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ`. The chart at `x` is the product
-chart `curveSmoothLocusChart x`: the chart of `Moduli L` at `proj x` composed with `proj`, and the
-fibre coordinate of `fibreCoordChart` for the triple `curveSmoothLocusTriple x`. Its atlas is the
-set of these charts. -/
-noncomputable instance : ChartedSpace
-    (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) (curveSmoothLocus L) where
-  atlas := range curveSmoothLocusChart
-  chartAt := curveSmoothLocusChart
-  mem_chart_source x := by
-    rw [curveSmoothLocusChart_source]
-    exact ⟨mem_fibreCoordChart_curveSmoothLocusTriple_source x, mem_chart_source _ _⟩
-  chart_mem_atlas x := mem_range_self x
-
-/-- The chart of `curveSmoothLocus L` at `x` is the product chart `curveSmoothLocusChart x`. -/
-theorem chartAt_curveSmoothLocus (x : curveSmoothLocus L) :
-    chartAt (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) x =
-      curveSmoothLocusChart x :=
-  rfl
-
-/-- The atlas of `curveSmoothLocus L` is the set of its product charts. -/
-theorem mem_atlas_curveSmoothLocus_iff {e : OpenPartialHomeomorph (curveSmoothLocus L)
-    (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ)} :
-    e ∈ atlas (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ)
-      (curveSmoothLocus L) ↔ ∃ x, curveSmoothLocusChart x = e :=
-  Iff.rfl
-
-/-- What a point `p` of the source of the transition map between the product charts at `x` and
-`x'` says of its preimage `y` under the chart at `x`. -/
-private theorem curveSmoothLocusChart_symm_trans_source_spec (x x' : curveSmoothLocus L)
-    {p : ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ}
-    (hp : p ∈ ((curveSmoothLocusChart x).symm ≫ₕ curveSmoothLocusChart x').source) :
-    p.1 ∈ (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).target ∧
-      (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm p.1 =
-        proj hL.out ((curveSmoothLocusChart x).symm p) ∧
-      proj hL.out ((curveSmoothLocusChart x).symm p) ∈
-        (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x')).source ∧
-      ((fibreCoordChart hL.out (curveSmoothLocusTriple x)
-        ((curveSmoothLocusChart x).symm p)).2 = p.2) ∧
-      ((fibreCoordChart hL.out (curveSmoothLocusTriple x') ((curveSmoothLocusChart x).symm p)).2 :
-        OnePoint ℂ) = OnePoint.crossRatio
-          (normalizedCoords ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-            (proj hL.out x)).symm p.1) (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 0))
-          (normalizedCoords ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-            (proj hL.out x)).symm p.1) (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 1))
-          (normalizedCoords ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-            (proj hL.out x)).symm p.1) (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 2))
-          p.2 := by
-  obtain ⟨hpt, hps⟩ := hp
-  have hy := (curveSmoothLocusChart x).map_target hpt
-  have hyp := (curveSmoothLocusChart x).right_inv hpt
-  rw [curveSmoothLocusChart_apply] at hyp
-  rw [curveSmoothLocusChart_source] at hy
-  rw [mem_preimage, curveSmoothLocusChart_source] at hps
-  set y := (curveSmoothLocusChart x).symm p
-  obtain ⟨hp1, hp2⟩ := Prod.ext_iff.1 hyp
-  have hb : (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm p.1 =
-      proj hL.out y := by
-    rw [← hp1]
-    exact (chartAt _ _).left_inv hy.2
-  refine ⟨hp1 ▸ (chartAt _ _).map_source hy.2, hb, hps.2, hp2, ?_⟩
-  rw [hb, ← hp2]
-  exact coe_snd_fibreCoordChart_eq_crossRatio hL.out hy.1 hps.1
-
-/-- The transition map between the product charts at `x` and `x'`, read on its source: the
-transition map of the charts of `Moduli L` on the first factor, and the change of fibre
-coordinate on the second. -/
-private theorem curveSmoothLocusChart_symm_trans_eqOn (x x' : curveSmoothLocus L) :
-    EqOn ((curveSmoothLocusChart x).symm ≫ₕ curveSmoothLocusChart x')
-      (fun p : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ ↦
-        (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x')
-          ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).symm p.1),
-          OnePoint.affineChart (OnePoint.crossRatio
-            (normalizedCoords ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-              (proj hL.out x)).symm p.1) (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 0))
-            (normalizedCoords ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-              (proj hL.out x)).symm p.1) (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 1))
-            (normalizedCoords ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-              (proj hL.out x)).symm p.1) (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 2))
-            p.2)))
-      ((curveSmoothLocusChart x).symm ≫ₕ curveSmoothLocusChart x').source := by
-  intro p hp
-  obtain ⟨-, hb, -, -, h2⟩ := curveSmoothLocusChart_symm_trans_source_spec x x' hp
-  simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply, curveSmoothLocusChart_apply]
-  rw [← h2, OnePoint.affineChart_coe, hb]
-
-/-- The transition maps between the product charts are smooth. -/
-private theorem contDiffOn_curveSmoothLocusChart_symm_trans (x x' : curveSmoothLocus L) :
-    ContDiffOn ℝ ∞ (fun p : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ ↦
-        @id (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ)
-          (((curveSmoothLocusChart x).symm ≫ₕ curveSmoothLocusChart x') p))
-      ((curveSmoothLocusChart x).symm ≫ₕ curveSmoothLocusChart x').source := by
-  refine ContDiffOn.congr (fun p hp ↦ ?_) fun p hp ↦ curveSmoothLocusChart_symm_trans_eqOn x x' hp
-  obtain ⟨h1, hb, hs, -, h2⟩ := curveSmoothLocusChart_symm_trans_source_spec x x' hp
-  set c := chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)
-  set c' := chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x')
-  have hB : ContMDiffAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
-      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ∞
-      (fun q : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ ↦ c.symm q.1) p :=
-    (contMDiffOn_chart_symm.contMDiffAt (c.open_target.mem_nhds h1)).comp p contMDiffAt_fst
-  have hc' : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
-      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ∞ c' (c.symm p.1) :=
-    contMDiffOn_chart.contMDiffAt (c'.open_source.mem_nhds (hb ▸ hs))
-  have h3 : (c.symm p.1, p.2) ∈ {q : Moduli L × ℂ | OnePoint.crossRatio
-      (normalizedCoords q.1 (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 0))
-      (normalizedCoords q.1 (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 1))
-      (normalizedCoords q.1 (curveSmoothLocusTriple x) (curveSmoothLocusTriple x' 2)) q.2 ≠
-        OnePoint.infty} := by
-    rw [mem_ofPred_eq, ← h2]
-    exact OnePoint.coe_ne_infty _
-  have hg := (Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords
-    (curveSmoothLocusTriple x) (curveSmoothLocusTriple x')).contMDiffAt
-      ((Moduli.isOpen_setOf_crossRatio_normalizedCoords_ne_infty _ _).mem_nhds h3)
-  have hF := (hc'.comp p hB).prodMk (hg.comp p (hB.prodMk contMDiffAt_snd))
-  rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod, contMDiffAt_iff_contDiffAt] at hF
-  exact hF.contDiffWithinAt
 
 variable (L) in
 /-- **The smooth locus of the universal curve is a smooth manifold**, modelled on
-`EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ`: the transition maps of its product
-charts are the transition maps of `Moduli L` on the first factor and, on the second, a cross ratio
-whose coefficients are smooth functions of the base point
-(`Moduli.contMDiffOn_affineChart_crossRatio_normalizedCoords`). -/
+`EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ`: its charts over `Moduli L × ℂ` have smooth
+transition maps (`hasGroupoid_curveSmoothLocus`), and `Moduli L × ℂ` is a smooth manifold. -/
 instance isManifold_curveSmoothLocus :
     IsManifold (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞
       (curveSmoothLocus L) :=
-  isManifold_of_contDiffOn _ _ _ fun e e' he he' ↦ by
-    obtain ⟨x, rfl⟩ := mem_atlas_curveSmoothLocus_iff.1 he
-    obtain ⟨x', rfl⟩ := mem_atlas_curveSmoothLocus_iff.1 he'
-    simp only [modelWithCorners_prod_coe, modelWithCorners_prod_coe_symm,
-      modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Prod.map_id, Function.id_comp,
-      Function.comp_id, range_id, preimage_id, inter_univ]
-    exact contDiffOn_curveSmoothLocusChart_symm_trans x x'
+  letI := curveSmoothLocusChartedSpace (L := L)
+  haveI := hasGroupoid_curveSmoothLocus (L := L)
+  isManifold_of_hasGroupoid_contMDiffGroupoid _ ∞ (curveSmoothLocus L)
 
 end SymplecticGeometry.StableCurve
 
