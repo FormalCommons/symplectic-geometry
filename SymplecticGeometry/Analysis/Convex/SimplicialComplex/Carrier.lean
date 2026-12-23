@@ -38,10 +38,12 @@ vertex of `L` goes to a vertex of its carrier in `K`.
 * `Geometry.SimplicialComplex.carrier_subset_of_mem_convexHull`: the carrier of `x` is a subset of
   every face of `K` whose convex hull contains `x`.
 * `Geometry.SimplicialComplex.carrier_eq_carrier_of_mem_intrinsicInterior`: all points of the
-  intrinsic interior of a convex set lying in a simplex of `K` have the same carrier, whose
-  convex hull contains the set (`convexHull_carrier_superset_of_mem_intrinsicInterior`).
-* `Geometry.SimplicialComplex.IsSubdivision.intrinsicInterior_subset_intrinsicInterior_carrier`:
-  the open simplex of a face of a subdivision lies in the open simplex of a single face of `K`.
+  intrinsic interior of a set lying in the convex hull of a face of `K` have the same carrier,
+  whose convex hull contains the set (`convexHull_carrier_superset_of_mem_intrinsicInterior`).
+* `Geometry.SimplicialComplex.intrinsicInterior_subset_intrinsicInterior_carrier`: the intrinsic
+  interior of such a set lies in the open simplex of a single face of `K`; in particular
+  (`IsSubdivision.intrinsicInterior_subset_intrinsicInterior_carrier`), so does the open simplex
+  of a face of a subdivision.
 * `Geometry.SimplicialComplex.carrierVertexMap_mem_carrier_of_mem_intrinsicInterior`: the carrier
   vertex map sends the vertices of a face `t` of `L` into the carrier of the open simplex of `t`,
   and `Geometry.SimplicialComplex.carrierVertexMap_mem_of_mem_convexHull` into every face of `K`
@@ -96,6 +98,14 @@ theorem mem_convexHull_carrier (hx : x ∈ K.space) :
 theorem carrier_of_notMem_space (hx : x ∉ K.space) : K.carrier x = ∅ := by
   simp only [carrier, hx, ↓reduceDIte]
 
+/-- The carrier of a point of `|K|` is nonempty. -/
+theorem carrier_nonempty (hx : x ∈ K.space) : (K.carrier x).Nonempty :=
+  K.nonempty_of_mem_faces (carrier_mem_faces hx)
+
+/-- The carrier of `x` is empty exactly when `x` lies outside `|K|`. -/
+theorem carrier_eq_empty_iff : K.carrier x = ∅ ↔ x ∉ K.space :=
+  ⟨fun h hx => (carrier_nonempty hx).ne_empty h, carrier_of_notMem_space⟩
+
 /-- A face of `K` whose open simplex contains `x` is the carrier of `x`. -/
 theorem carrier_eq_of_mem_intrinsicInterior (hs : s ∈ K.faces)
     (hxs : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E))) : K.carrier x = s :=
@@ -115,7 +125,7 @@ theorem carrier_subset_of_mem_convexHull (ht : t ∈ K.faces) (hxt : x ∈ conve
   subset_of_mem_intrinsicInterior_of_mem_convexHull (carrier_mem_faces hx) ht
     (mem_intrinsicInterior_carrier hx) hxt
 
-/-- The carrier of a vertex `v` of `K` is `{v}`. -/
+/-- The carrier of a vertex `x` of `K` is `{x}`. -/
 theorem carrier_of_mem_vertices (hx : x ∈ K.vertices) : K.carrier x = {x} :=
   carrier_eq_of_mem_intrinsicInterior (mem_vertices.1 hx) (by simp)
 
@@ -142,16 +152,23 @@ theorem carrier_eq_carrier_of_mem_intrinsicInterior (hu : u ∈ K.faces)
       (convexHull_carrier_superset_of_mem_intrinsicInterior hu hCu hx
         (intrinsicInterior_subset hy)))
 
+/-- Let `C` be a subset of the convex hull of a face `u` of `K`. The intrinsic interior of `C` lies
+in the open simplex of the carrier in `K` of any of its points. -/
+theorem intrinsicInterior_subset_intrinsicInterior_carrier (hu : u ∈ K.faces)
+    (hCu : C ⊆ convexHull ℝ (u : Set E)) (hx : x ∈ intrinsicInterior ℝ C) :
+    intrinsicInterior ℝ C ⊆ intrinsicInterior ℝ (convexHull ℝ (K.carrier x : Set E)) := by
+  intro y hy
+  rw [carrier_eq_carrier_of_mem_intrinsicInterior hu hCu hx hy]
+  exact mem_intrinsicInterior_carrier (mem_space_iff.2 ⟨u, hu, hCu (intrinsicInterior_subset hy)⟩)
+
 /-- **The carrier of an open simplex of a subdivision.** If `L` subdivides `K`, the open simplex of
 a face `t` of `L` lies in the open simplex of the carrier in `K` of any of its points. -/
 theorem IsSubdivision.intrinsicInterior_subset_intrinsicInterior_carrier (h : L.IsSubdivision K)
     (ht : t ∈ L.faces) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (t : Set E))) :
     intrinsicInterior ℝ (convexHull ℝ (t : Set E)) ⊆
-      intrinsicInterior ℝ (convexHull ℝ (K.carrier x : Set E)) := by
-  obtain ⟨u, hu, htu⟩ := h.exists_convexHull_subset ht
-  intro y hy
-  rw [carrier_eq_carrier_of_mem_intrinsicInterior hu htu hx hy]
-  exact mem_intrinsicInterior_carrier (mem_space_iff.2 ⟨u, hu, htu (intrinsicInterior_subset hy)⟩)
+      intrinsicInterior ℝ (convexHull ℝ (K.carrier x : Set E)) :=
+  have ⟨_, hu, htu⟩ := h.exists_convexHull_subset ht
+  SimplicialComplex.intrinsicInterior_subset_intrinsicInterior_carrier hu htu hx
 
 /-! ### The carrier vertex map -/
 
@@ -159,15 +176,13 @@ theorem IsSubdivision.intrinsicInterior_subset_intrinsicInterior_carrier (h : L.
 of `L` to a chosen vertex of the carrier of `v` in `K`. -/
 noncomputable def carrierVertexMap (h : L.space ⊆ K.space) (v : L.vertices) : K.vertices :=
   have hv : (v : E) ∈ K.space := h (L.vertices_subset_space v.property)
-  ⟨(K.nonempty_of_mem_faces (carrier_mem_faces hv)).choose,
-    mem_vertices_of_mem_faces (carrier_mem_faces hv)
-      (K.nonempty_of_mem_faces (carrier_mem_faces hv)).choose_spec⟩
+  ⟨(carrier_nonempty hv).choose,
+    mem_vertices_of_mem_faces (carrier_mem_faces hv) (carrier_nonempty hv).choose_spec⟩
 
 /-- The carrier vertex map sends a vertex `v` of `L` into the carrier of `v` in `K`. -/
 theorem carrierVertexMap_mem_carrier (h : L.space ⊆ K.space) (v : L.vertices) :
     (carrierVertexMap h v : E) ∈ K.carrier v :=
-  (K.nonempty_of_mem_faces
-    (carrier_mem_faces (h (L.vertices_subset_space v.property)))).choose_spec
+  (carrier_nonempty (h (L.vertices_subset_space v.property))).choose_spec
 
 /-- The carrier vertex map fixes the vertices of `L` that are vertices of `K`. -/
 theorem coe_carrierVertexMap_of_mem_vertices (h : L.space ⊆ K.space) {v : L.vertices}
