@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Maps.Closed
@@ -37,6 +38,15 @@ point, since two marks lie beyond every branch out of `v`
 locus, and every point off the node locus lies in it for a suitable `t`: write the point as a
 stable tree with the new mark at a point `z` of a component `v` that is not a flag point, and
 take three labels whose marks project onto `v` at distinct points.
+
+Near a point where two partner coordinates vanish, a criterion in cross ratios alone gives
+points of `uniqueCoordLocus t` (`eventually_mem_uniqueCoordLocus`). Let `t = c, b, a` and
+`t' = c, d, a`, let `z` be the value at `some c, some b, some a, none` and `w` the value at
+`some a, some d, some c, none`, and suppose both vanish at `x`. A label whose coordinate with
+respect to `t` is not `0` at `x` keeps, by continuity, a coordinate other than `z`. A label
+whose coordinate `s` with respect to `t'` is finite has, with respect to `t`, the coordinate
+`z w s` (`apply_eq_coe_mul`, `apply_eq_coe_mul_of_swap_pairs`), which is not `z` near `x`
+where `z ≠ 0`, since `w s` is near `0`.
 
 On `uniqueCoordLocus t` the map `y ↦ (proj h y, y q)` into `Moduli L × OnePoint ℂ` sends
 neighbourhoods to neighbourhoods:
@@ -70,6 +80,8 @@ off the node locus.
   those of the first do.
 * `SymplecticGeometry.StableCurve.image_prodMk_proj_apply_snocNone_mem_nhds`: on that set, the base
   point together with the coordinate sends neighbourhoods to neighbourhoods.
+* `SymplecticGeometry.StableCurve.eventually_mem_uniqueCoordLocus`: a criterion, in cross
+  ratios, for the points near a given one to lie in that set.
 * `SymplecticGeometry.StableCurve.image_proj_mem_nhds`: off the node locus, `proj` sends
   neighbourhoods to neighbourhoods.
 * `SymplecticGeometry.StableCurve.isOpenMap_proj_restrict_nodeLocusCompl`: the restriction of
@@ -315,6 +327,145 @@ theorem image_prodMk_proj_apply_snocNone_mem_nhds (h : 3 ≤ Fintype.card L)
         ⟨w', trivial, Prod.ext hp hq⟩)
       (fun _ _ hy ↦ eq_of_proj_eq_of_apply_snocNone_eq t h hw (congrArg Prod.fst hy)
         (congrArg Prod.snd hy)) hU
+
+variable {t} in
+open Function OnePoint in
+/-- **Near a common zero of two partner coordinates, off the zero of the first, the locus where
+the new mark has the coordinate of at most one mark.** Let `t = c, b, a` and `t' = c, d, a` be
+triples of labels with `d ≠ b`, let `q` be the quadruple `some a, some d, some c, none`, and let
+`x` be a point of `Moduli (Option L)` whose values at `t.snocNone = some c, some b, some a, none`
+and at `q` both vanish. Suppose that every label `i` has, at `x`, a normalized coordinate other
+than `0` with respect to `some c, some b, some a`, or one other than `∞` with respect to
+`some c, some d, some a`. Then near `x`, every point at which the value at `t.snocNone` is not
+`0` lies in `uniqueCoordLocus t`. -/
+theorem eventually_mem_uniqueCoordLocus {x : Moduli (Option L)} {t' : Fin 3 ↪ L} {d : L}
+    {q : Fin 4 ↪ Option L} (hd : d ≠ t 1) (ht' : ⇑t' = ![t 0, d, t 2])
+    (hq : ⇑q = ![Option.some (t 2), Option.some d, Option.some (t 0), none])
+    (hz : (x : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone = (0 : ℂ))
+    (hw : (x : (Fin 4 ↪ Option L) → OnePoint ℂ) q = (0 : ℂ))
+    (hx : ∀ i : L, normalizedCoords (x : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (t.trans Embedding.some) (Option.some i) ≠ (0 : ℂ) ∨
+      normalizedCoords (x : (Fin 4 ↪ Option L) → OnePoint ℂ) (t'.trans Embedding.some)
+        (Option.some i) ≠ ∞) :
+    ∀ᶠ y : Moduli (Option L) in 𝓝 x, (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone ≠ (0 : ℂ) →
+      y ∈ uniqueCoordLocus t := by
+  -- A label `i` with a coordinate other than `0` with respect to `t` keeps, near `x`, a
+  -- coordinate other than that of `none`, by continuity. For any other label, the coordinate
+  -- with respect to `t` is `z w s`, where `z` and `w` are the values at `t.snocNone` and at `q`,
+  -- and `s` is the coordinate with respect to `t'` (`apply_eq_coe_mul`); near `x`, `w s` is
+  -- near `0`, so `z w s ≠ z`.
+  set N : (Fin 3 ↪ L) → Moduli (Option L) → Option L → OnePoint ℂ := fun s y ↦
+    normalizedCoords (y : (Fin 4 ↪ Option L) → OnePoint ℂ) (s.trans Embedding.some) with hN
+  have hc (s : Fin 3 ↪ L) (k : Option L) : Continuous fun y ↦ N s y k :=
+    (continuous_apply k).comp ((continuous_normalizedCoords _).comp continuous_subtypeVal)
+  have hnone (y : Moduli (Option L)) :
+      N t y none = (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone := by
+    simp only [hN]
+    rw [normalizedCoords_of_notMem _ t.none_notMem_range_trans_some,
+      ← Embedding.snocNone_def]
+  have hself (s : Fin 3 ↪ L) (y : Moduli (Option L)) (k : Fin 3) :
+      N s y (Option.some (s k)) = ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] k :=
+    normalizedCoords_apply_self _ (s.trans Embedding.some) k
+  replace hx (i : L) : N t x (Option.some i) ≠ (0 : ℂ) ∨ N t' x (Option.some i) ≠ ∞ := hx i
+  have hd' : d ∉ Set.range t := by
+    have h0 : t' 0 ≠ t' 1 := t'.injective.ne (by decide)
+    have h2 : t' 2 ≠ t' 1 := t'.injective.ne (by decide)
+    simp only [ht', Matrix.cons_val] at h0 h2
+    rintro ⟨k, rfl⟩
+    fin_cases k
+    exacts [h0 rfl, hd rfl, h2 rfl]
+  have hd'' : Option.some d ∉ Set.range (t.trans Embedding.some) := by simpa using hd'
+  have hzc := (Moduli.continuous_coe_apply t.snocNone).continuousAt (x := x)
+  have hqc := (Moduli.continuous_coe_apply q).continuousAt (x := x)
+  have key (i : L) : ∀ᶠ y : Moduli (Option L) in 𝓝 x,
+      (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone ≠ (0 : ℂ) →
+      N t y (Option.some i) ≠ N t y none := by
+    by_cases hA : N t x (Option.some i) = (0 : ℂ)
+    swap
+    · filter_upwards [((hc t (Option.some i)).continuousAt.ne_iff_eventually_ne
+        (hc t none).continuousAt).1 (by rwa [hnone, hz])] with y hy _ using hy
+    by_cases hi : i ∈ Set.range t
+    · obtain ⟨k, rfl⟩ := hi
+      fin_cases k
+      · filter_upwards with y hy0
+        rw [hnone]
+        simpa [hself] using hy0.symm
+      · simp [hself] at hA
+      · simp [hself] at hA
+    have hi'' : Option.some i ∉ Set.range (t.trans Embedding.some) := by simpa using hi
+    obtain ⟨s₀, hs₀⟩ := ne_infty_iff_exists.1 ((hx i).resolve_left (not_not.2 hA))
+    -- Near `x`, the value at `q` is near `0` and the coordinate of `i` with respect to
+    -- `some c, some d, some a` is near `s₀`, so their product is not `1`.
+    have hU : ∀ᶠ y : Moduli (Option L) in 𝓝 x, ∀ v s : ℂ,
+        (y : (Fin 4 ↪ Option L) → OnePoint ℂ) q = v →
+        N t' y (Option.some i) = s → v * s ≠ 1 := by
+      have hopen : IsOpen {p : ℂ × ℂ | p.1 * p.2 ≠ 1} :=
+        isOpen_ne_fun (continuous_fst.mul continuous_snd) continuous_const
+      have hmem : Prod.map ((↑) : ℂ → OnePoint ℂ) (↑) '' {p : ℂ × ℂ | p.1 * p.2 ≠ 1} ∈
+          𝓝 ((x : (Fin 4 ↪ Option L) → OnePoint ℂ) q, N t' x (Option.some i)) := by
+        rw [hw, ← hs₀]
+        exact ((isOpenEmbedding_coe.prodMap isOpenEmbedding_coe).isOpenMap _ hopen).mem_nhds
+          ⟨(0, s₀), by simp, rfl⟩
+      filter_upwards [(hqc.prodMk (hc t' (Option.some i)).continuousAt).preimage_mem_nhds hmem]
+        with y hy v s hv hs
+      obtain ⟨⟨v', s'⟩, hp, he⟩ := hy
+      simp only [Prod.map, Prod.mk.injEq, hv, hs, coe_eq_coe] at he
+      obtain ⟨rfl, rfl⟩ := he
+      exact hp
+    filter_upwards [hU, hzc.eventually_ne (by rw [hz]; exact coe_ne_infty _),
+      hqc.eventually_ne (by rw [hw]; exact coe_ne_infty _),
+      (hc t' (Option.some i)).continuousAt.eventually_ne (by rw [← hs₀]; exact coe_ne_infty _)]
+      with y hU hz' hq' hs' hy0
+    obtain ⟨u, hu⟩ := ne_infty_iff_exists.1 hz'
+    obtain ⟨v, hv⟩ := ne_infty_iff_exists.1 hq'
+    obtain ⟨s, hs⟩ := ne_infty_iff_exists.1 hs'
+    have hu0 : u ≠ 0 := by
+      rintro rfl
+      exact hy0 hu.symm
+    -- The value at `some c, some b, some a, some d` is `u * v`.
+    have hT : (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (Fin.Embedding.snoc (t.trans Embedding.some) hd'') = (u * v : ℂ) := by
+      refine apply_eq_coe_mul_of_swap_pairs y.property (c := Option.some (t 0))
+        (b := Option.some (t 1)) (a := Option.some (t 2)) (d := none) (e := Option.some d)
+        ?_ hq ?_ hu.symm hv.symm
+      · ext k
+        fin_cases k <;> simp
+      · rw [Fin.Embedding.coe_snoc_three]
+        simp
+    have hNi : N t y (Option.some i) = (u * v * s : ℂ) := by
+      by_cases hid : i = d
+      · subst hid
+        have h1 : N t' y (Option.some (t' 1)) = (1 : ℂ) := hself t' y 1
+        rw [show t' 1 = i by simp [ht']] at h1
+        rw [h1, coe_eq_coe] at hs
+        simp only [hs, mul_one, hN]
+        rw [normalizedCoords_of_notMem _ hd'', hT]
+      have hi' : Option.some i ∉ Set.range (t'.trans Embedding.some) := by
+        simp only [Set.mem_range, Embedding.trans_apply, Embedding.some_apply, Option.some.injEq,
+          not_exists]
+        intro k hk
+        fin_cases k
+        exacts [hi ⟨0, by simpa [ht'] using hk⟩, hid (by simpa [ht'] using hk.symm),
+          hi ⟨2, by simpa [ht'] using hk⟩]
+      simp only [hN]
+      rw [normalizedCoords_of_notMem _ hi'']
+      refine apply_eq_coe_mul y.property (c := Option.some (t 0)) (b := Option.some (t 1))
+        (a := Option.some (t 2)) (d := Option.some d) (e := Option.some i)
+        (q₂ := Fin.Embedding.snoc (t'.trans Embedding.some) hi') ?_ ?_ ?_ hT ?_
+      · rw [Fin.Embedding.coe_snoc_three]
+        simp
+      · rw [Fin.Embedding.coe_snoc_three]
+        simp [ht']
+      · rw [Fin.Embedding.coe_snoc_three]
+        simp
+      · rw [hs]
+        exact (normalizedCoords_of_notMem _ hi').symm
+    rw [hNi, hnone, ← hu, Ne, coe_eq_coe, mul_assoc, mul_eq_left₀ hu0]
+    exact hU v s hv.symm hs.symm
+  filter_upwards [eventually_all.2 key] with y hy hy0
+  rw [mem_uniqueCoordLocus_iff]
+  intro i hi _ _
+  exact (hy i hy0 hi).elim
 
 end UniqueCoordLocus
 

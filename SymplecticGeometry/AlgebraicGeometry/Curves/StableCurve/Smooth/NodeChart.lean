@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Chart.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
@@ -61,6 +62,16 @@ the local model of a node used by Robbin–Salamon [RobbinSalamon2006] in the pr
 Theorem 5.6, for the cross-ratio coordinates of McDuff–Salamon [McDuffSalamon2012],
 Appendix D.
 
+Near the node, a point at which `l.nodeCoordFst f` is not `0` lies in the source of the product
+chart `fibreCoordChart h (l.nodeTripleFst f)` of `Smooth/UniversalCurve.lean`, and the same holds
+for the second end
+(`TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_nodeTripleFst`,
+`TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_nodeTripleSnd`). This is the
+criterion `StableCurve.eventually_mem_uniqueCoordLocus` of `ProjOpen.lean`, whose hypothesis
+on labels holds at the node since no mark projects to the point of `f` on both ends
+(`TreeCurve.ChartLabels.normalizedCoords_nodeTripleFst_ne_zero_or_ne_infty`,
+`TreeCurve.ChartLabels.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.nodeCoordFst`,
@@ -80,6 +91,11 @@ Appendix D.
   near the node both are finite.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`:
   near the node, the product of their values in `ℂ` is the gluing parameter of the base point.
+* `eventually_mem_fibreCoordChart_source_nodeTripleFst` and
+  `eventually_mem_fibreCoordChart_source_nodeTripleSnd`, in the namespace
+  `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels` (the full names are longer than a line):
+  near the node, a point at which one node coordinate is not `0` lies in the source of the
+  product chart of that end.
 * `TreeCurve.ChartLabels.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero`:
   near the node, a point where both vanish lies in the node locus.
 
@@ -129,23 +145,43 @@ theorem coe_nodeTripleSnd : ⇑(l.nodeTripleSnd f) = ![l.quad f 0, l.quad f 3, l
   ext i
   fin_cases i <;> rfl
 
-/-- The marks of the triple of the first end of `f` project onto that end at pairwise distinct
-points. -/
-theorem injective_pointToward_fst_nodeTripleFst :
-    Function.Injective fun k ↦ C.pointToward (C.data.fst f) (l.nodeTripleFst f k) := by
+/-- The marks of the triple `c, b, a` of the first end of `f` project onto that end at
+pairwise distinct points. -/
+theorem injective_pointToward_nodeTripleFst :
+    Injective fun k ↦ C.pointToward (C.data.fst f) (l.nodeTripleFst f k) := by
   refine Fin.injective_three_iff.2 ?_
   simp only [coe_nodeTripleFst, Matrix.cons_val, l.pointToward_fst_quad_two]
   exact ⟨(l.pointToward_fst_quad_one_ne_fstPoint f).symm,
     (l.pointToward_fst_quad_zero_ne_fstPoint f).symm, (l.pointToward_fst_quad_zero_ne_one f).symm⟩
 
-/-- The marks of the triple of the second end of `f` project onto that end at pairwise distinct
-points. -/
-theorem injective_pointToward_snd_nodeTripleSnd :
-    Function.Injective fun k ↦ C.pointToward (C.data.snd f) (l.nodeTripleSnd f k) := by
+/-- The marks of the triple `a, d, c` of the second end of `f` project onto that end at
+pairwise distinct points. -/
+theorem injective_pointToward_nodeTripleSnd :
+    Injective fun k ↦ C.pointToward (C.data.snd f) (l.nodeTripleSnd f k) := by
   refine Fin.injective_three_iff.2 ?_
   simp only [coe_nodeTripleSnd, Matrix.cons_val, l.pointToward_snd_quad_zero]
   exact ⟨(l.pointToward_snd_quad_three_ne_sndPoint f).symm,
     (l.pointToward_snd_quad_two_ne_sndPoint f).symm, (l.pointToward_snd_quad_two_ne_three f).symm⟩
+
+/-- The marks of the labels `a, b, c`, the triple of the first end of `f` in reverse order,
+project onto that end at pairwise distinct points. -/
+theorem injective_pointToward_fst_of_coe_eq {t : Fin 3 ↪ L}
+    (ht : ⇑t = ![l.quad f 0, l.quad f 1, l.quad f 2]) :
+    Injective fun k ↦ C.pointToward (C.data.fst f) (t k) := by
+  refine Fin.injective_three_iff.2 ?_
+  simp only [ht, Matrix.cons_val, l.pointToward_fst_quad_two]
+  exact ⟨l.pointToward_fst_quad_zero_ne_one f, l.pointToward_fst_quad_zero_ne_fstPoint f,
+    l.pointToward_fst_quad_one_ne_fstPoint f⟩
+
+/-- The marks of the labels `c, d, a`, the triple of the second end of `f` in reverse order,
+project onto that end at pairwise distinct points. -/
+theorem injective_pointToward_snd_of_coe_eq {t : Fin 3 ↪ L}
+    (ht : ⇑t = ![l.quad f 2, l.quad f 3, l.quad f 0]) :
+    Injective fun k ↦ C.pointToward (C.data.snd f) (t k) := by
+  refine Fin.injective_three_iff.2 ?_
+  simp only [ht, Matrix.cons_val, l.pointToward_snd_quad_zero]
+  exact ⟨l.pointToward_snd_quad_two_ne_three f, l.pointToward_snd_quad_two_ne_sndPoint f,
+    l.pointToward_snd_quad_three_ne_sndPoint f⟩
 
 /-! ### The node coordinates -/
 
@@ -190,24 +226,12 @@ parameter of `f` is `u * v`. -/
 theorem proj_coordQuad_node_eq_coe_mul (h : 3 ≤ Fintype.card L) {x : Moduli (Option L)}
     {u v : ℂ} (hu : l.nodeCoordFst f x = u) (hv : l.nodeCoordSnd f x = v) :
     (proj h x : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f)) = (u * v : ℂ) := by
-  -- The quadruple `some c, none, some a, some d`, whose two pairs give `nodeCoordSnd`.
-  set q : Fin 4 ↪ Option L :=
-    (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3).toEmbedding.trans (l.nodeTripleSnd f).snocNone
-  have hq : ⇑q =
-      ![Option.some (l.quad f 2), none, Option.some (l.quad f 0), Option.some (l.quad f 3)] := by
-    ext i
-    fin_cases i <;> simp [q, Equiv.swap_apply_of_ne_of_ne]
-  have hv' : (x : (Fin 4 ↪ Option L) → OnePoint ℂ) q = v := by
-    rw [← hv, nodeCoordSnd_def]
-    refine apply_eq_apply_of_coe_eq_swap_pairs x.property ?_
-    ext i
-    fin_cases i <;> simp [hq]
   rw [proj_apply]
-  refine apply_eq_coe_mul x.property (c := Option.some (l.quad f 2)) (b := Option.some (l.quad f 1))
-    (a := Option.some (l.quad f 0)) (d := none) (e := Option.some (l.quad f 3)) ?_ hq ?_ hu hv'
-  · ext i
-    fin_cases i <;> simp
-  · ext i
+  refine apply_eq_coe_mul_of_swap_pairs x.property (c := Option.some (l.quad f 2))
+    (b := Option.some (l.quad f 1)) (a := Option.some (l.quad f 0)) (d := none)
+    (e := Option.some (l.quad f 3)) ?_ ?_ ?_ hu hv
+  all_goals
+    ext i
     fin_cases i <;> simp
 
 /-! ### At the node -/
@@ -223,10 +247,11 @@ theorem nodeCoordFst_fiberHomeomorph_nodeOfFlag :
   have h02 := (l.pointToward_fst_quad_zero_ne_fstPoint f).symm
   have h12 := l.pointToward_fst_quad_zero_ne_one f
   rw [nodeCoordFst_def, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
-    C.crossRatios_addMark_snocNone _ (l.injective_pointToward_fst_nodeTripleFst f)]
-  simp only [coe_nodeTripleFst, Matrix.cons_val, l.pointToward_fst_quad_two,
-    pointTowardPoint_nodeOfFlag_fst]
-  exact OnePoint.crossRatio_fourth_eq_first h01 h02 h12.symm
+    C.crossRatios_addMark_snocNone _ (v := C.data.fst f)]
+  · simp only [coe_nodeTripleFst, Matrix.cons_val, l.pointToward_fst_quad_two,
+      pointTowardPoint_nodeOfFlag_fst]
+    exact OnePoint.crossRatio_fourth_eq_first h01 h02 h12.symm
+  · exact l.injective_pointToward_nodeTripleFst f
 
 /-- **The second node coordinate vanishes at the node.** At the point of the universal curve over
 the class of `C` given by the node of `f`, `l.nodeCoordSnd f` is `0`: on the second end of `f`,
@@ -237,10 +262,11 @@ theorem nodeCoordSnd_fiberHomeomorph_nodeOfFlag :
   have h02 := (l.pointToward_snd_quad_two_ne_sndPoint f).symm
   have h12 := l.pointToward_snd_quad_two_ne_three f
   rw [nodeCoordSnd_def, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
-    C.crossRatios_addMark_snocNone _ (l.injective_pointToward_snd_nodeTripleSnd f)]
-  simp only [coe_nodeTripleSnd, Matrix.cons_val, l.pointToward_snd_quad_zero,
-    pointTowardPoint_nodeOfFlag_snd]
-  exact OnePoint.crossRatio_fourth_eq_first h01 h02 h12.symm
+    C.crossRatios_addMark_snocNone _ (v := C.data.snd f)]
+  · simp only [coe_nodeTripleSnd, Matrix.cons_val, l.pointToward_snd_quad_zero,
+      pointTowardPoint_nodeOfFlag_snd]
+    exact OnePoint.crossRatio_fourth_eq_first h01 h02 h12.symm
+  · exact l.injective_pointToward_nodeTripleSnd f
 
 /-- **The node coordinates are finite near the node** (first coordinate). -/
 theorem eventually_nodeCoordFst_ne_infty :
@@ -257,6 +283,98 @@ theorem eventually_nodeCoordSnd_ne_infty :
   (l.continuous_nodeCoordSnd f).continuousAt.eventually_ne <| by
     rw [l.nodeCoordSnd_fiberHomeomorph_nodeOfFlag f hC]
     exact coe_ne_infty _
+
+/-- **At the node, every label is away from the point of `f` on one end.** At the point of the
+universal curve over the class of `C` given by the node of `f`, with `l.quad f = a, b, c, d`,
+every label `i` has a normalized coordinate other than `0` with respect to
+`some c, some b, some a`, or one other than `∞` with respect to `some c, some d, some a`, given
+as any triple `t'` of labels `c, d, a`. -/
+theorem normalizedCoords_nodeTripleFst_ne_zero_or_ne_infty {t' : Fin 3 ↪ L}
+    (ht' : ⇑t' = ![l.quad f 2, l.quad f 3, l.quad f 0]) (i : L) :
+    normalizedCoords (fiberHomeomorph hC (nodeOfFlag C.data f) :
+        (Fin 4 ↪ Option L) → OnePoint ℂ) ((l.nodeTripleFst f).trans Embedding.some)
+        (Option.some i) ≠ (0 : ℂ) ∨
+      normalizedCoords (fiberHomeomorph hC (nodeOfFlag C.data f) :
+        (Fin 4 ↪ Option L) → OnePoint ℂ) (t'.trans Embedding.some) (Option.some i) ≠ ∞ := by
+  have h := C.three_le_card_of_isStable hC
+  rw [← normalizedCoords_proj h, ← normalizedCoords_proj h, proj_fiberHomeomorph, coe_toModuli]
+  refine (not_and_or.1 (C.not_pointToward_fst_eq_and_pointToward_snd_eq f i)).imp
+    (fun h₁ h₀ ↦ h₁ ?_) (fun h₂ h₀ ↦ h₂ ?_)
+  · rw [(pointToward_eq_pointToward_iff_normalizedCoords_eq
+      (l.injective_pointToward_nodeTripleFst f) i (l.nodeTripleFst f 0)).2
+      (by rw [h₀, normalizedCoords_apply_self]; rfl)]
+    simp [l.pointToward_fst_quad_two]
+  · rw [(pointToward_eq_pointToward_iff_normalizedCoords_eq
+      (l.injective_pointToward_snd_of_coe_eq f ht') i (t' 2)).2
+      (by rw [h₀, normalizedCoords_apply_self]; rfl)]
+    simp [ht', l.pointToward_snd_quad_zero]
+
+/-- **At the node, every label is away from the point of `f` on one end** (the second end first).
+At the point of the universal curve over the class of `C` given by the node of `f`, with
+`l.quad f = a, b, c, d`, every label `i` has a normalized coordinate other than `0` with respect
+to `some a, some d, some c`, or one other than `∞` with respect to `some a, some b, some c`,
+given as any triple `t'` of labels `a, b, c`. -/
+theorem normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty {t' : Fin 3 ↪ L}
+    (ht' : ⇑t' = ![l.quad f 0, l.quad f 1, l.quad f 2]) (i : L) :
+    normalizedCoords (fiberHomeomorph hC (nodeOfFlag C.data f) :
+        (Fin 4 ↪ Option L) → OnePoint ℂ) ((l.nodeTripleSnd f).trans Embedding.some)
+        (Option.some i) ≠ (0 : ℂ) ∨
+      normalizedCoords (fiberHomeomorph hC (nodeOfFlag C.data f) :
+        (Fin 4 ↪ Option L) → OnePoint ℂ) (t'.trans Embedding.some) (Option.some i) ≠ ∞ := by
+  have h := C.three_le_card_of_isStable hC
+  rw [← normalizedCoords_proj h, ← normalizedCoords_proj h, proj_fiberHomeomorph, coe_toModuli]
+  refine (not_and_or.1 (C.not_pointToward_fst_eq_and_pointToward_snd_eq f i)).symm.imp
+    (fun h₂ h₀ ↦ h₂ ?_) (fun h₁ h₀ ↦ h₁ ?_)
+  · rw [(pointToward_eq_pointToward_iff_normalizedCoords_eq
+      (l.injective_pointToward_nodeTripleSnd f) i (l.nodeTripleSnd f 0)).2
+      (by rw [h₀, normalizedCoords_apply_self]; rfl)]
+    simp [l.pointToward_snd_quad_zero]
+  · rw [(pointToward_eq_pointToward_iff_normalizedCoords_eq
+      (l.injective_pointToward_fst_of_coe_eq f ht') i (t' 2)).2
+      (by rw [h₀, normalizedCoords_apply_self]; rfl)]
+    simp [ht', l.pointToward_fst_quad_two]
+
+/-- **Near the node, off the zero of the first node coordinate, the product chart of the first
+end applies.** Near the point of the universal curve over the class of `C` given by the node of
+`f`, every point at which `l.nodeCoordFst f` is not `0` lies in the source of the product chart
+`fibreCoordChart h (l.nodeTripleFst f)`. -/
+theorem eventually_mem_fibreCoordChart_source_nodeTripleFst (h : 3 ≤ Fintype.card L) :
+    ∀ᶠ y in 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+      l.nodeCoordFst f y ≠ (0 : ℂ) → y ∈ (fibreCoordChart h (l.nodeTripleFst f)).source := by
+  -- The labels `c, d, a`, which normalize the second end of `f`.
+  set t' : Fin 3 ↪ L := (⟨![2, 3, 0], by decide⟩ : Fin 3 ↪ Fin 4).trans (l.quad f)
+  have ht' : ⇑t' = ![l.quad f 2, l.quad f 3, l.quad f 0] := by
+    ext k
+    fin_cases k <;> rfl
+  filter_upwards [eventually_mem_uniqueCoordLocus (t' := t') (d := l.quad f 3)
+      (q := (l.nodeTripleSnd f).snocNone) (by simp [(l.quad f).injective.ne_iff]) (by simp [ht'])
+      (by ext k; fin_cases k <;> simp)
+      ((l.nodeCoordFst_def f _).symm.trans (l.nodeCoordFst_fiberHomeomorph_nodeOfFlag f hC))
+      ((l.nodeCoordSnd_def f _).symm.trans (l.nodeCoordSnd_fiberHomeomorph_nodeOfFlag f hC))
+      (l.normalizedCoords_nodeTripleFst_ne_zero_or_ne_infty f hC ht'),
+    l.eventually_nodeCoordFst_ne_infty f hC] with y hy hinf hy0
+  exact (mem_fibreCoordChart_source_iff h _).2 ⟨hy hy0, hinf⟩
+
+/-- **Near the node, off the zero of the second node coordinate, the product chart of the second
+end applies.** Near the point of the universal curve over the class of `C` given by the node of
+`f`, every point at which `l.nodeCoordSnd f` is not `0` lies in the source of the product chart
+`fibreCoordChart h (l.nodeTripleSnd f)`. -/
+theorem eventually_mem_fibreCoordChart_source_nodeTripleSnd (h : 3 ≤ Fintype.card L) :
+    ∀ᶠ y in 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+      l.nodeCoordSnd f y ≠ (0 : ℂ) → y ∈ (fibreCoordChart h (l.nodeTripleSnd f)).source := by
+  -- The labels `a, b, c`, which normalize the first end of `f`.
+  set t' : Fin 3 ↪ L := (⟨![0, 1, 2], by decide⟩ : Fin 3 ↪ Fin 4).trans (l.quad f)
+  have ht' : ⇑t' = ![l.quad f 0, l.quad f 1, l.quad f 2] := by
+    ext k
+    fin_cases k <;> rfl
+  filter_upwards [eventually_mem_uniqueCoordLocus (t' := t') (d := l.quad f 1)
+      (q := (l.nodeTripleFst f).snocNone) (by simp [(l.quad f).injective.ne_iff]) (by simp [ht'])
+      (by ext k; fin_cases k <;> simp)
+      ((l.nodeCoordSnd_def f _).symm.trans (l.nodeCoordSnd_fiberHomeomorph_nodeOfFlag f hC))
+      ((l.nodeCoordFst_def f _).symm.trans (l.nodeCoordFst_fiberHomeomorph_nodeOfFlag f hC))
+      (l.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty f hC ht'),
+    l.eventually_nodeCoordSnd_ne_infty f hC] with y hy hinf hy0
+  exact (mem_fibreCoordChart_source_iff h _).2 ⟨hy hy0, hinf⟩
 
 /-! ### Where both node coordinates vanish -/
 
@@ -291,9 +409,9 @@ theorem mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
   rw [nodeCoordFst_def, TreeCurve.coe_toModuli] at hz
   rw [nodeCoordSnd_def, TreeCurve.coe_toModuli] at hw
   obtain ⟨u₁, -, hu₁⟩ :=
-    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hD hz
+    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hz
   obtain ⟨u₂, -, hu₂⟩ :=
-    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hD hw
+    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hw
   set P₁ := D.flagPointToward v u₁
   set P₂ := D.flagPointToward v u₂
   have hself (t : Fin 3 ↪ L) (k : Fin 3) :
@@ -366,12 +484,12 @@ theorem eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
         fun _ ↦ Or.inl
       rwa [Set.mem_ofPred_eq, hx, TreeCurve.coe_toModuli, Ne,
         ← C.pointToward_eq_pointToward_iff_normalizedCoords_eq
-          (l.injective_pointToward_fst_nodeTripleFst f)]
+          (l.injective_pointToward_nodeTripleFst f)]
     · refine Filter.mem_of_superset ((isOpen_ne_fun (hcont _ e) (hcont _ _)).mem_nhds ?_)
         fun _ ↦ Or.inr
       rwa [Set.mem_ofPred_eq, hx, TreeCurve.coe_toModuli, Ne,
         ← C.pointToward_eq_pointToward_iff_normalizedCoords_eq
-          (l.injective_pointToward_snd_nodeTripleSnd f)]
+          (l.injective_pointToward_nodeTripleSnd f)]
   filter_upwards [hall] with y hy hz hw
   exact l.mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f h hz hw hy
 

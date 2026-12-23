@@ -487,14 +487,14 @@ theorem injective_pointToward_iff_injective_normalizedCoords {ι : Type*} {q : F
       Injective fun k ↦ normalizedCoords C.crossRatios q (p k) := by
   simp only [Injective, pointToward_eq_pointToward_iff_normalizedCoords_eq hv]
 
-/-- **A vanishing cross ratio with the mark `none` places the other marks.** Let `D` be a stable
-tree with labels `Option L`, `v` the component of the mark `none`, and `t` three labels such that
+/-- **A vanishing cross ratio with the mark `none` places the other marks.** Let `D` be a tree
+with labels `Option L`, `v` the component of the mark `none`, and `t` three labels such that
 the cross ratio of `D` at `(some (t 0), some (t 1), some (t 2), none)` is `0`. Then there is a
 component `u ≠ v` such that the mark of every label whose normalized coordinate in the frame
 `t` differs from that of `t 0` projects onto `v` at the flag point toward `u`: on the component `u`
 where the marks of `t` project to distinct points, `none` projects where `t 0` does. -/
-theorem exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero [Fintype L]
-    {D : TreeCurve (Option L)} (hD : D.IsStable) {t : Fin 3 ↪ L}
+theorem exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero
+    {D : TreeCurve (Option L)} {t : Fin 3 ↪ L}
     (ht : D.crossRatios t.snocNone = (0 : ℂ)) :
     ∃ u, u ≠ (D.marking.point none).1 ∧ ∀ e : L,
       normalizedCoords D.crossRatios (t.trans .some) (some e) ≠
@@ -509,7 +509,8 @@ theorem exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero [F
   simp only [Function.Embedding.snocNone_three, Function.Embedding.snocNone_zero] at ht
   have huv : u ≠ (D.marking.point none).1 := by
     rintro rfl
-    exact (fst_marking_point_eq_iff hD).1 rfl _ (Option.some_ne_none (t 0)) ht.symm
+    exact pointToward_ne_of_isBetween (Option.some_ne_none (t 0))
+      (TauCeti.SerreGraph.isBetween_right (D.isTree.nonempty_path _ _)) ht.symm
   refine ⟨u, huv, fun e he ↦ pointToward_eq_flagPointToward_of_pointToward_ne huv ?_⟩
   rw [← pointToward_of_fst_ne (Ne.symm huv), ht]
   exact fun h' ↦ he ((pointToward_eq_pointToward_iff_normalizedCoords_eq hu _ _).1 h')
