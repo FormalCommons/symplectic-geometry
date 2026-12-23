@@ -1371,11 +1371,11 @@ two invertible models, and which tends to them at the ends, the cylinder
 parametrix gives the Fredholm property
 (`TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible`,
 `Analysis/Sobolev/Cylinder/Parametrix.lean`). The models
-$\partial_s+i(\partial_t-T_t)$ are invertible on `W1p` for $2\le p<\infty$
-when $T$ is an infinitesimally symplectic loop whose return map has no
-eigenvalue one
-(`TauCeti.SymplecticForm.exists_loop_isInvertible_jetOperator_stationaryJetCoeff`,
-`Floer/Sobolev/UnitaryFrame.lean`), and
+$\partial_s+i(\partial_t-S_t)$ are invertible on `W1p` for $2\le p<\infty$
+when $S$ is a $C^1$ loop, infinitesimally symplectic for `Im ⟪·, ·⟫`,
+with `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`
+(`TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`,
+`Floer/Sobolev/Stationary.lean`), and
 `TauCeti.SymplecticForm.isFredholm_floerWeightedSobolevOperator_of_cylindrical_of_compatible`
 (`Floer/Sobolev/FrameFredholm.lean`) applies this, in unitary frames
 (`TauCeti.SymplecticForm.exists_unitaryFrame`), to the weighted operator,
@@ -1399,15 +1399,20 @@ solutions of the linear equation.
 **Choices.**
 
 - **Cylinders are read in frames.** Along the cylinder `i` of `x` the
-  sections are read in a unitary frame `Φ` along
-  `z ↦ x.u (x.domain.cylinderPoint i z)` for the structure of the flow
-  line `x.flowLine i`, so that a section is `Φ ζ` with `ζ` valued in a
-  complex inner product space `F`, `Module.finrank ℝ E = 2 * Module.finrank ℂ F`.
+  sections are read in a frame `Φ` along
+  `z ↦ x.u (x.domain.cylinderPoint i z)` that is complex-linear for the
+  structure of the flow line `x.flowLine i`, and unitary for `ω` only
+  near the ends: `Floer.JHSimplex` asks the structures to tame `ω`
+  everywhere but to be compatible with it only near the vertices, and a
+  frame unitary for `ω` at a point forces compatibility there. So a
+  section is `Φ ζ` with `ζ` valued in a complex inner product space
+  `F`, `Module.finrank ℝ E = 2 * Module.finrank ℂ F`.
   In such a frame the principal part is $\partial_s+i\partial_t$, the
   principal part of Tau Ceti's models, so the parametrix applies with no
-  deformation of the structure, as in `FrameFredholm.lean`. The frame is
-  an argument of the theorem, as the bundle atlases of the spheres are
-  for stable maps, and its existence is a lemma of its own.
+  deformation of the structure, as in `FrameFredholm.lean`; unitarity
+  near the ends makes the limit loops infinitesimally symplectic. The
+  frame is an argument of the theorem, as the bundle atlases of the
+  spheres are for stable maps, and its existence is a lemma of its own.
 - **Exponent and order.** The spaces are of order one, as Tau Ceti's
   cylinder spaces are, with an exponent $2<p<\infty$: then the sections
   are continuous, so the domain can ask them to agree at the nodes
@@ -1489,8 +1494,11 @@ solutions of the linear equation.
 - `Frame.lean`: `Floer.ThickenedTrajectory.CylinderFrame x i F`, a
   structure with `toFun : ℝ × ℝ → F →L[ℝ] E`, invertible values, smooth
   as a map into the tangent bundle on each vector, of period one in `t`,
-  carrying `Complex.I` to the structure of `x.flowLine i` at `x.u` and
-  `Im ⟪·, ·⟫` to `ω`, and asymptotic at `±∞` to loops of unitary frames
+  carrying `Complex.I` to the structure of `x.flowLine i` at `x.u`
+  everywhere, `Φ z (Complex.I • v) = J (Φ z v)`, and `Im ⟪·, ·⟫` to `ω`
+  for `R ≤ |z.1|`, some `R`, where the structure of the flow line is that
+  of a vertex and compatible with `ω` (`eventually_J_eq`, `compatible`),
+  and asymptotic at `±∞` to loops of unitary frames
   along the orbits of the ends, uniformly in `t` with the first
   derivatives (read through Tau Ceti's `sectionCoord`). API:
   `frameCoeff Φ`, the coefficient field on jets of
@@ -1504,16 +1512,20 @@ solutions of the linear equation.
   infinitesimally symplectic, whose return maps are conjugate to the
   derivatives of the return maps of the orbits, as in
   `CovariantLinearization/UnitaryFrame.lean`.
-- `FrameExists.lean`: `x.exists_cylinderFrame`. A frame along the loop
-  `t ↦ x.u (x.domain.cylinderPoint i (0, t))`, which closes up because
-  the bundle is oriented by `ω` and the oriented frames of a fibre form
-  a connected set; carried along the lines of fixed `t` by parallel
-  transport for a torsion-free connection, the linear equation
-  `alongCurve` equal to zero, solved in charts, since Tau Ceti has no
-  parallel transport on manifolds; then made unitary for `ω` and the
-  structure of the flow line at each point by a smooth Gram–Schmidt
-  process. The frames converge at the ends because `∂ₛu` decays
-  exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
+- `FrameExists.lean`: `x.exists_cylinderFrame`. A complex-linear frame
+  along the loop `t ↦ x.u (x.domain.cylinderPoint i (0, t))`, which
+  closes up because `GL(n, ℂ)` is connected; carried along the lines of
+  fixed `t` by parallel transport, the linear equation `alongCurve`
+  equal to zero solved in charts, for the connection
+  $\tilde\nabla=\nabla-\tfrac12 J(\nabla J)$, with $\nabla$ torsion-free
+  and $J$ the structure of the flow line, which preserves $J$, so that
+  the frame stays complex-linear; then made orthonormal at each point,
+  by a smooth complex Gram–Schmidt process, for the Hermitian metric of
+  the tame structure, whose real part is the symmetrization of
+  $\omega(\cdot,J\cdot)$. Where the structure is compatible, for
+  `R ≤ |z.1|`, that metric has imaginary part `ω`, so the frame is
+  unitary for `ω` there. The frames converge at the ends because `∂ₛu`
+  decays exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
   chart around each orbit).
 - `Decay.lean`: linear exponential decay in a frame. If `ζ` is smooth,
   tends to zero at `+∞` uniformly in `t`, and the operator of
@@ -1527,12 +1539,12 @@ solutions of the linear equation.
   estimates for the derivatives. Tau Ceti's
   `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves decay for
   the nonlinear equation by an action argument, which does not apply
-  here. Consequence: `Variation.memW1p_weighted`, the cylinder
-  variation of a variation whose linearizations are of compact support is
-  in the weighted space, for an admissible weight.
+  here.
 - `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
-  `Φ.limitLoop ± ∓ δ' • Complex.I` have return maps with no eigenvalue one;
+  `S = Φ.limitLoop ± ∓ δ' • Complex.I` have
+  `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`, that is, return maps
+  with no eigenvalue one;
   and `δ` is less than the rate `λ` of
   `exists_norm_cylinderFiniteTerm_le_exp`; the spheres are compact and
   need no rate. `exists_isAdmissibleWeight`: every `δ > 0` small enough is
@@ -1547,12 +1559,17 @@ solutions of the linear equation.
   `sobolevSuccL` of the Cauchy–Riemann operator plus the finite term;
   `sobolevL_apply`, and `sobolevL_of_variation`: on a variation whose
   cylinder variations are in the weighted space, `sobolevL` gives the
-  weighted readings of the two linearizations.
+  weighted readings of the two linearizations. From `Decay.lean`:
+  `Variation.memW1p_weighted`, the cylinder variation of a variation
+  whose linearizations are of compact support is in the weighted space,
+  for an admissible weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
   `2 < p < ∞`: on each cylinder from
   `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models
-  being invertible by `exists_loop_isInvertible_jetOperator_stationaryJetCoeff`
-  for the shifted loops; on each sphere from Tau Ceti's
+  being invertible by
+  `TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`
+  for the shifted loops, which stay infinitesimally symplectic since
+  multiplication by `Complex.I` is; on each sphere from Tau Ceti's
   `isFredholm_sobolevSuccL`; then the product, the node subspace of
   finite codimension and the term of finite rank, as
   `StableMap.LinearizationSplitting.isFredholm_sobolevL` does with the
