@@ -416,8 +416,7 @@ theorem out_snd_notMem_specialPoints (m : Marking d L) {x : GluedCurve d} (hn : 
     x.out.2 ∉ m.specialPoints x.out.1 := by
   rw [mem_specialPoints_iff]
   rintro (h | ⟨l, hl⟩)
-  · rw [← preimage_nodeSet, mem_preimage, Quotient.out_eq] at h
-    exact hn h
+  · exact out_notMem_flagPointSet hn h
   · exact hm ⟨l, by rw [hl, Quotient.out_eq]⟩
 
 /-- **A point of the glued curve is a node, a mark, or the image of a point that is not

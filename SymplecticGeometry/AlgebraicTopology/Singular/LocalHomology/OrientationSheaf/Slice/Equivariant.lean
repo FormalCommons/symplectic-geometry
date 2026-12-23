@@ -88,13 +88,10 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
     (hν : ∀ y, ν (φ y) = L (ν y)) (φC : C(C, C)) (hφC : ∀ c, (φC c : T) = φ c)
     (r : C(I.interior T, I.interior T)) (hr : ∀ y, (r y : T) = φ y)
     (x : C) (hx : (φC x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T)
-    (hx' : (x : T) ∈ (φ.toOpenPartialHomeomorph.trans
-      (e.trans
-        (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)).source)
     (hφxT : (φC x : T) ∈ I.interior T)
     (hrpre : r ⁻¹' {⟨φC x, hφxT⟩} ⊆ {⟨x, hxT⟩}) (hφCpre : φC ⁻¹' {φC x} ⊆ {x}) :
     ((he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν).localHomologyProductChartIso
-        k x hx' hxT).hom ≫
+        k x (by simpa [hφC] using hx) hxT).hom ≫
       localHomologyMap (ModuleCat.of k k) r hrpre (finrank ℝ E) =
     localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC)
         (Set.preimage_prodMap_singleton_subset
@@ -105,6 +102,10 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
       {((0 : F), x)} :=
     Set.preimage_prodMap_singleton_subset
       (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hφCpre
+  have hx' : (x : T) ∈ (φ.toOpenPartialHomeomorph.trans
+      (e.trans
+        (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)).source := by
+    simpa [hφC] using hx
   set he' := he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν
   have : Nonempty C := ⟨x⟩
   have hsrc := fun p ↦ he.mem_productChart_source_homeomorph_trans φ L.toHomeomorph (map_zero L)
@@ -182,7 +183,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   have hx' : (x : T) ∈ (φ.toOpenPartialHomeomorph.trans
       (e.trans
         (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)).source := by
-    simpa using (show φ x ∈ e.source from hx)
+    simpa [hφC] using hx
   rw [h.orientationSheafStalkEquiv_eq k he' x hx' hxT hxC,
     h.orientationSheafStalkEquiv_eq k he (φC x) hx hφxT hφxC]
   set a := finrank ℝ E'
@@ -214,7 +215,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
         φ.toContinuousMap φ.isHomeomorph ⟨x, hxT⟩) s
   -- the product charts of `e'` and `e` differ by `L × φ_C`
   have hb := he.localHomologyProductChartIso_hom_comp_localHomologyMap k φ L hC hint hν
-    φC.toContinuousMap hφC r.toContinuousMap hr x hx hxT hx' hφxT hrpre hφCpre
+    φC.toContinuousMap hφC r.toContinuousMap hr x hx hxT hφxT hrpre hφCpre
   have hb' : ∀ w, (he.localHomologyProductChartIso k (φC x) hx hφxT).inv
       (localHomologyMap (ModuleCat.of k k) r.toContinuousMap hrpre (finrank ℝ E) w) =
       localHomologyMap (ModuleCat.of k k)
@@ -308,28 +309,19 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
         (orientationSheafStalkIsoOfIsHomeomorph k I' I'
           (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
         (h.orientationSheafStalkEquiv k x hxT hxC s) := by
-  have hbc : (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap =
-      (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.id := by
-    have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det := rfl
-    refine LinearMap.ext fun w ↦ ?_
-    induction w using TensorProduct.inductionOn with
-    | tmul a u =>
-      simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.baseChange_tmul,
-        LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul, hdet, LinearMap.smul_apply,
-        LinearMap.id_apply]
-      exact map_zsmul (TensorProduct.mk ℤ k (orientationModule F) a) _ u
-    | add w₁ w₂ h₁ h₂ => simp only [map_add, h₁, h₂]
   refine (h.orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul k φ hC L
     hν x hxT hxC s).trans ?_
   set g := (orientationSheafStalkIsoOfIsHomeomorph k I' I'
     (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
+  have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det :=
+    congrArg LinearMap.det (LinearMap.ext fun v ↦ by simp)
   have hmap : TensorProduct.map
       (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap g =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.lTensor _ g :=
     TensorProduct.ext' fun w v ↦ by
-      rw [TensorProduct.map_tmul, hbc, LinearMap.smul_apply, LinearMap.smul_apply,
-        LinearMap.lTensor_tmul]
-      exact map_zsmul ((TensorProduct.mk k _ _).flip (g v)) _ w
+      rw [TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
+        LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul, LinearMap.smul_apply,
+        hdet, LinearMap.lTensor_tmul, TensorProduct.zsmul_tmul]
   exact (LinearMap.congr_fun hmap _).symm
 
 end IsNormalCoordinate
