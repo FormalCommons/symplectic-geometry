@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 import SymplecticGeometry.Topology.Separation.Regular
@@ -61,6 +62,12 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   centre, composed with the differential of `x.φ α`
   (`ThickenedTrajectory.pullback_eq_comp_iso_center`, an instance of
   `SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`).
+* `ThickenedTrajectory.Variation.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints`:
+  along a variation, for `τ` near `0`, the closure of a neighbourhood of a mark has no point
+  outside a given neighbourhood of the mark that is sent into the divisor. The closure is
+  compact, and the variation read through a face is jointly continuous
+  (`Floer.ThickenedTrajectory.Variation.continuous_uncurry_faceMap`). The continuation of an
+  extra mark uses it away from the mark.
 
 As on the stable-map side (`SymplecticGeometry.StableMap.ThickenedMap.exists_markNbhd`), the
 neighbourhoods of the marks come from `exists_isOpen_nhds_pi_separating`, here with closures
@@ -71,7 +78,9 @@ adapt those of the stable-map side,
 `SymplecticGeometry.StableMap.ThickenedMap.movingIso`,
 `SymplecticGeometry.StableMap.ThickenedMap.pullback_movingIso_apply` and
 `SymplecticGeometry.StableMap.ThickenedMap.movingPullback` with its API, to the segment of a
-datum and to the map read through a face.
+datum and to the map read through a face. The argument away from the mark along a variation
+adapts the compactness step of
+`SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd`.
 
 ## References
 
@@ -228,12 +237,12 @@ theorem followsMarks_iff (u : x.domain.punctured → M) (s : x.domain.punctured 
     x.FollowsMarks w α u s ↔ ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ x.divisorPoints α u s :=
   Iff.rfl
 
-/-- **The only point of a neighbourhood of an extra mark that the map of `x` sends into the
-divisor is the mark**: a point of the `k`-th neighbourhood that lies in
+/-- **The only point of the closure of a neighbourhood of an extra mark that the map of `x` sends
+into the divisor is the mark**: a point of the closure of the `k`-th neighbourhood that lies in
 `x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)` is the `k`-th extra mark. -/
-theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
+theorem eq_marking_point_inr_of_mem_closure_markNbhd {k : Fin α.val.2.r}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
-    (hz : z ∈ x.markNbhd w α k)
+    (hz : z ∈ closure (x.markNbhd w α k))
     (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
     z = (x.marking α).point (.inr k) := by
   obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
@@ -244,7 +253,17 @@ theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
       ((TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff (x.start_lt_stop α)).1 hj)
   obtain rfl | hjk := eq_or_ne j k
   · exact hzj
-  · exact (x.point_inr_notMem_closure_markNbhd w α hjk (hzj ▸ subset_closure hz)).elim
+  · exact (x.point_inr_notMem_closure_markNbhd w α hjk (hzj ▸ hz)).elim
+
+/-- **The only point of a neighbourhood of an extra mark that the map of `x` sends into the
+divisor is the mark**: a point of the `k`-th neighbourhood that lies in
+`x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)` is the `k`-th extra mark. -/
+theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
+    {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
+    (hz : z ∈ x.markNbhd w α k)
+    (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
+    z = (x.marking α).point (.inr k) :=
+  x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz) hu
 
 variable {x w α} {u : x.domain.punctured → M} {s : x.domain.punctured → Fin n → ℝ}
 
@@ -516,6 +535,57 @@ theorem movingPullback_eq_comp_of_followsMarks (e : α.val.2.E) (hf : x.FollowsM
   exact movingPullback_apply_of_followsMarks e hf z y v
 
 end MovingPullback
+
+/-! ### Away from the marks, along a variation -/
+
+namespace Variation
+
+variable {x} (v : x.Variation)
+
+/-- **Away from its mark, the closure of a neighbourhood of an extra mark stays off the divisor
+along a variation**: for a neighbourhood `N` of the `k`-th extra mark of `α`, for `τ` near `0`, no
+point of the closure of `x.markNbhd w α k` outside the interior of `N` is sent into the divisor of
+`α` by `v.u τ` and the simplex coordinate of `v.flowLine τ`. The closure of `markNbhd` is compact,
+lies over the punctured domain, and meets the points that `x` sends into the divisor only at the
+mark (`ThickenedTrajectory.eq_marking_point_inr_of_mem_closure_markNbhd`); the variation read
+through the face is jointly continuous (`Variation.continuous_uncurry_faceMap`). -/
+theorem eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints (k : Fin α.val.2.r)
+    {N : Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)}
+    (hN : N ∈ 𝓝 ((x.marking α).point (.inr k))) :
+    ∀ᶠ τ in 𝓝 (0 : ℝ), ∀ z ∈ closure (x.markNbhd w α k) \ interior N,
+      z ∉ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) := by
+  set S := {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ | Quotient.mk (gluedRelSetoid x.domain.data)
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured}
+  have hSo : IsOpen S :=
+    TrajectoryDomain.isOpen_setOf_mk_segmentIncl_mem_punctured (x.start_lt_stop α)
+  -- the variation read through the face, at the point of the punctured domain under a point of `S`
+  have hF := (v.continuous_uncurry_faceMap α.val.fst.val.e).comp
+    (continuous_fst.prodMk (((continuous_quotient_mk'.comp
+      ((TrajectoryDomain.continuous_segmentIncl (x.start_lt_stop α)).comp
+        continuous_subtypeVal)).subtype_mk _).comp continuous_snd) :
+      Continuous fun q : ℝ × S ↦ (q.1, (⟨_, q.2.property⟩ : x.domain.punctured)))
+  have hD : IsClosed (simplexIncl M _ '' α.val.2.divisor) :=
+    (α.val.2.isCompact_divisor.image (isEmbedding_simplexIncl M _).continuous).isClosed
+  refine (isClosed_closure.sdiff isOpen_interior).isCompact.eventually_forall_of_forall_eventually
+    fun z ⟨hzc, hzN⟩ ↦ ?_
+  have hzS : z ∈ S := x.closure_markNbhd_subset w α k hzc
+  have h0 : x.domain.faceMap (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) α.val.fst.val.e
+      ⟨_, hzS⟩ ∉ simplexIncl M _ '' α.val.2.divisor := fun hd ↦ by
+    have hz : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine) := by
+      rw [← v.u_zero, ← v.flowLine_zero]
+      exact (x.mem_divisorPoints_iff α).2 ⟨hzS, hd⟩
+    exact hzN (x.eq_marking_point_inr_of_mem_closure_markNbhd w α hzc hz ▸
+      mem_interior_iff_mem_nhds.2 hN)
+  have hU : Prod.map id Subtype.val '' (_ ⁻¹' (simplexIncl M _ '' α.val.2.divisor)ᶜ) ∈
+      𝓝 ((0 : ℝ), z) :=
+    ((Topology.IsOpenEmbedding.id.prodMap hSo.isOpenEmbedding_subtypeVal).isOpenMap _
+      (hD.isOpen_compl.preimage hF)).mem_nhds ⟨(0, ⟨z, hzS⟩), h0, rfl⟩
+  filter_upwards [hU]
+  rintro _ ⟨⟨τ, z', hz'⟩, hF', rfl⟩ hzD
+  exact hF' ((x.mem_divisorPoints_iff α).1 hzD).2
+
+end Variation
 
 end ThickenedTrajectory
 
