@@ -742,7 +742,8 @@ def filteredColimit : MFSet.{u} where
   faceIso_faceIso x s t := by
     rw [PLCell.Iso.face_comp]
     simp only [Category.assoc]
-    rw [eqToHom_comp_faceIso_assoc, eqToHom_comp_toColimitCell_assoc,
+    rw [← eqToHom_naturality_assoc (C := PLCell.{u}) ((F.obj _).faceIso _),
+      eqToHom_comp_toColimitCell_assoc,
       ← reassoc_of% faceIso_comp_toColimitCell, reassoc_of% faceIso_comp_faceIso,
       eqToHom_comp_toColimitCell_assoc, toColimitCell_comp_eqToHom]
     -- The equalities of strata and of indices that the `eqToHom` above are taken along.
