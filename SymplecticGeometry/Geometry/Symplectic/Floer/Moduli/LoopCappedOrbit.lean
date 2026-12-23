@@ -574,9 +574,9 @@ the disc-capped orbits**: the comparison is bijective. Every contractible soluti
 `c`, and every disc class of it comes from a class of cylinders from the constant loop
 (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace`).
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the capped
-solutions of the class of constant loops of a connected manifold are the contractible solutions
-with classes of discs. -/
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), on a connected
+manifold the solutions of the constant class capped by cylinders correspond to the contractible
+solutions capped by disc classes. -/
 theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
     Function.Bijective
       (toDiscCappedOrbit hc : LoopCappedOrbit R H c → DiscCappedOrbit ω H) := by
