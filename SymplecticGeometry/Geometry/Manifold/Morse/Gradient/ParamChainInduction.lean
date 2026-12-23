@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
@@ -43,8 +44,6 @@ by the step.
   parametrization with exit graphs of chains through the first `n + 1` boxes, for the data with
   the radii and transition times of the boxes `1, …, n` changed, whose chains at the parameter
   `τ = 0` are broken along the given trajectory.
-* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snd_last_zero`: along exit graphs, the
-  chain at the parameter `τ = 0` leaves the last box at the point read from `(0, v)`.
 
 ## References
 
@@ -112,20 +111,6 @@ theorem HasChainExitGraphs.mono {X Y : Type*} [TopologicalSpace X] [TopologicalS
   mapsTo := hE.mapsTo.mono_left (prod_mono subset_rfl hS)
   read_exit := fun τ hτ y hy ↦ hE.read_exit τ hτ y (hS hy)
   apply_eq := fun τ hτ y hy ↦ hE.apply_eq τ hτ y (hS hy)
-
-/-- Along a parametrization of chains with exit graphs (`BoxChainData.HasChainExitGraphs`), the
-chain `P (0, y, v)` at the parameter `τ = 0` leaves box `k` at the point read from `(0, v)`: the
-exit graphs vanish at `τ = 0`. -/
-theorem HasChainExitGraphs.snd_last_zero {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {k : ℕ} {a : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
-    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) (ha : 0 ≤ a) {y : Y} (hy : y ∈ S)
-    {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) :
-    ((P (0, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (0, v) := by
-  have h0 : (0 : Fin (k + 1) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a := fun _ _ ↦ ⟨le_rfl, ha⟩
-  rw [hE.read_exit 0 h0 y hy v hv, Pi.zero_apply,
-    hE.isBoxExitGraphs.apply_zero (hE.mapsTo ⟨h0, hy⟩) hv]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The point `B.q.symm v` of an exit vector `z` of box `k` (`v` its image in the kernel of `P`)
@@ -520,7 +505,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (P' (0, (ι y, 0), v)).2.2 j.castSucc = (P (0, ι y, z)).2.2 j :=
       congrFun e₂
     refine ⟨e₁.trans f₁, by rw [← Fin.castSucc_zero, hpiece, f₂], fun j ↦ ?_,
-      hE'.snd_last_zero ha'.1.le ⟨hyS, mem_closedBall_self hδ₁'.le, H.zero_mem⟩ hv⟩
+      hE'.snd_last_eq_read_zero (τ := 0) (fun _ _ ↦ ⟨le_rfl, ha'.1.le⟩) (Pi.zero_apply _)
+        ⟨hyS, mem_closedBall_self hδ₁'.le, H.zero_mem⟩ hv⟩
     -- Piece `j ≤ k` leaves box `j` on the orbit through `x j`; for `j = k`, at the point of `z`.
     rw [hpiece]
     induction j using Fin.lastCases with
