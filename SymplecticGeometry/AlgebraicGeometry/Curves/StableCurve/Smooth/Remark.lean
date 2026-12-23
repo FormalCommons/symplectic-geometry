@@ -1,0 +1,406 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+
+/-!
+# Moving marks along the universal curve
+
+The labels are `K ⊕ M`: the marks `inl k` stay where they are and the marks `inr j` move. A
+*position* (`SymplecticGeometry.StableCurve.remarkPositions`) is a pair `(b, y)` of a point
+`b : Moduli (K ⊕ M)` and an injective family `y` of points of the smooth locus of the universal
+curve, all in the fibre of `proj` over `b`, none of them on the section of a mark `inl k`. At a
+position, `remarkBase (b, y)` is the point of `Moduli (K ⊕ M)` obtained from `b` by putting the
+mark `inr j` at `y j`, and `remarkMove (b, y)` sends a point `x` of the fibre over `b` to the
+point of `Moduli (Option (K ⊕ M))` obtained in the same way, with `x` as the extra mark `none`.
+
+Both are computed on a stable tree of spheres `C` that represents `b`. The fibre over `b` is the
+glued curve of `C` (`SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph`), and a point of the
+smooth locus is not a node of it, so it has a single lift to the normalization, which is not a
+flag point. The tree `C.moveMarks` keeps the components, nodes and marks `inl k` of `C` and puts
+the mark `inr j` at the lift of the given point. It need not be stable, since moving marks off a
+component can leave it with fewer than three special points; its stabilization is stable, and
+`remarkBase (b, y)` is its point. For `remarkMove`, the extra mark is added by
+`SymplecticGeometry.StableCurve.TreeCurve.addMark` before stabilizing. Stabilization keeps the
+cross ratios (`SymplecticGeometry.StableCurve.TreeCurve.crossRatios_stabilize`), so these points
+are read off the cross ratios of the trees before stabilizing.
+
+An isomorphism of trees carries the moved marks of one tree to those of the other
+(`SymplecticGeometry.StableCurve.TreeCurve.Iso.moveMarks`), so the two maps can be computed on any
+stable tree that represents `b` (`remarkBase_eq`, `remarkMove_eq`), and not only on the one that
+the definitions choose. Forgetting the extra mark gives back the tree with the moved marks, so
+`proj` sends `remarkMove (b, y) x` to `remarkBase (b, y)` (`proj_remarkMove`).
+
+## Main definitions
+
+* `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
+  moved to given points of its glued curve.
+* `SymplecticGeometry.StableCurve.remarkPositions`: the positions.
+* `SymplecticGeometry.StableCurve.remarkBase`, `SymplecticGeometry.StableCurve.remarkMove`: the
+  base point and the fibre point with the marks `inr j` moved.
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.remarkBase_eq`, `SymplecticGeometry.StableCurve.remarkMove_eq`:
+  both maps computed on any stable tree that represents the base point.
+* `SymplecticGeometry.StableCurve.proj_remarkMove`: `remarkMove` maps the fibre over `b` to the
+  fibre over `remarkBase (b, y)`.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+-/
+
+public noncomputable section
+
+open Set TauCeti NodalGluing
+
+namespace TauCeti.NodalGluing
+
+/-- The chosen lift to the normalization of a point of the glued curve that is not a node is not
+a flag point. -/
+theorem out_notMem_flagPointSet {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
+    {y : GluedCurve d} (hy : y ∉ nodeSet d) : y.out ∉ flagPointSet d := by
+  rwa [← preimage_nodeSet, mem_preimage, Quotient.out_eq]
+
+end TauCeti.NodalGluing
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+/-! ### Moving marks of a tree of spheres -/
+
+section MoveMarks
+
+variable {K M : Type*} (C : TreeCurve (K ⊕ M)) (x : M → GluedCurve C.data)
+  (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
+  (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k)))
+
+include hx hn hm in
+/-- The lifts to the normalization of the points `x j` are a position of the auxiliary marks
+`inr j` of `C`. -/
+theorem out_mem_auxiliaryPositions :
+    (fun j ↦ (x j).out) ∈ C.marking.auxiliaryPositions :=
+  Marking.mem_auxiliaryPositions_iff.2 ⟨Quotient.out_injective.comp hx, fun j ↦
+    ⟨out_notMem_flagPointSet (hn j), fun k h ↦ hm j k (by rw [← Quotient.out_eq (x j), h])⟩⟩
+
+/-- **A tree of spheres with its marks `inr j` moved.** For pairwise distinct points `x j` of the
+glued curve of `C`, none of them a node or a mark `inl k`, the tree of spheres with the
+components, nodes and marks `inl k` of `C`, and the mark `inr j` at the lift of `x j` to the
+normalization (`TauCeti.NodalGluing.Marking.withAuxiliary`). It is reducible so that its
+components and nodes are seen to be those of `C`, also by instances. -/
+abbrev moveMarks : TreeCurve (K ⊕ M) :=
+  C.withMarking (C.marking.withAuxiliary _ (C.out_mem_auxiliaryPositions x hx hn hm))
+
+/-- The tree with moved marks has the gluing data of `C`. -/
+theorem data_moveMarks : (C.moveMarks x hx hn hm).data = C.data :=
+  (rfl)
+
+/-- The mark `inl k` of the tree with moved marks is the mark `inl k` of `C`. -/
+theorem marking_point_moveMarks_inl (k : K) :
+    (C.moveMarks x hx hn hm).marking.point (.inl k) = C.marking.point (.inl k) := by
+  rw [marking_withMarking, Marking.point_withAuxiliary_inl]
+
+/-- The mark `inr j` of the tree with moved marks is the lift of `x j` to the normalization. -/
+theorem marking_point_moveMarks_inr (j : M) :
+    (C.moveMarks x hx hn hm).marking.point (.inr j) = (x j).out := by
+  rw [marking_withMarking, Marking.point_withAuxiliary_inr]
+
+/-- The mark `inr j` of the tree with moved marks is at the point `x j` of the glued curve. -/
+theorem mk_marking_point_moveMarks_inr (j : M) :
+    Quotient.mk _ ((C.moveMarks x hx hn hm).marking.point (.inr j)) = x j := by
+  rw [marking_point_moveMarks_inr, Quotient.out_eq]
+
+variable {C x hx hn hm} {C' : TreeCurve (K ⊕ M)} {x' : M → GluedCurve C'.data}
+  {hx' : Function.Injective x'} {hn' : ∀ j, x' j ∉ nodeSet C'.data}
+  {hm' : ∀ j k, x' j ≠ Quotient.mk _ (C'.marking.point (.inl k))}
+
+/-- **Isomorphisms carry moved marks to moved marks.** An isomorphism `e : C.Iso C'` that sends
+each point `x j` of the glued curve of `C` to the point `x' j` of the glued curve of `C'` is an
+isomorphism between the trees with the marks `inr j` moved to these points. -/
+def Iso.moveMarks (e : C.Iso C') (he : ∀ j, e.toIso.gluedCurveHomeomorph (x j) = x' j) :
+    (C.moveMarks x hx hn hm).Iso (C'.moveMarks x' hx' hn' hm') :=
+  Iso.mk' e.toIso fun
+    | .inl k => by
+      rw [marking_point_moveMarks_inl, marking_point_moveMarks_inl, AuxiliaryIso.coe_toIso,
+        Iso.apply_point]
+    | .inr j => by
+      refine (eq_of_mk_eq_of_notMem_flagPointSet (d := C'.data) ?_ ?_).symm
+      · rw [marking_point_moveMarks_inr]
+        exact out_notMem_flagPointSet (hn' j)
+      · rw [mk_marking_point_moveMarks_inr, ← NodalGluing.Iso.gluedCurveHomeomorph_mk,
+          mk_marking_point_moveMarks_inr, he]
+
+/-- The isomorphism between the trees with moved marks acts as `e`. -/
+@[simp]
+theorem Iso.toIso_moveMarks (e : C.Iso C')
+    (he : ∀ j, e.toIso.gluedCurveHomeomorph (x j) = x' j) :
+    (e.moveMarks (hx := hx) (hn := hn) (hm := hm) (hx' := hx') (hn' := hn') (hm' := hm')
+      he).toIso = e.toIso :=
+  Iso.toIso_mk' ..
+
+end MoveMarks
+
+/-- **Forgetting a new mark after stabilizing.** For a tree of spheres `T`, not necessarily
+stable, and a point `x` of its glued curve, `proj` sends the point of the stabilization of
+`T.addMark x` to the point of the stabilization of `T`: both have the cross ratios of `T` on the
+old labels. -/
+theorem proj_toModuli_stabilize_addMark {L : Type*} [Fintype L] [DecidableEq L]
+    (h : 3 ≤ Fintype.card L) (T : TreeCurve L) (x : GluedCurve T.data) :
+    proj h ((T.addMark x).stabilize.toModuli
+      (isStable_stabilize (Fintype.le_card_option_of_le_card h) _)) =
+      T.stabilize.toModuli (isStable_stabilize h _) := by
+  ext q
+  rw [proj_def, forget_apply, coe_toModuli, coe_toModuli, crossRatios_stabilize,
+    crossRatios_addMark_some, crossRatios_stabilize]
+
+/-! ### Moving marks to points of the fibre -/
+
+section Remark
+
+variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+  {h : 3 ≤ Fintype.card (K ⊕ M)}
+  {C : TreeCurve (K ⊕ M)} (hC : C.IsStable) {b : Moduli (K ⊕ M)} (hb : C.toModuli hC = b)
+  {y : M → curveSmoothLocus (K ⊕ M)}
+
+/-- The points of the glued curve of a stable tree `C` that `fiberHomeomorph` sends to the points
+`y j` of the fibre over the point of `C`. -/
+def fiberPoints (hy : ∀ j, proj h (y j) = b) (j : M) : GluedCurve C.data :=
+  (fiberHomeomorph hC).symm ⟨y j, by rw [mem_preimage, mem_singleton_iff, hb]; exact hy j⟩
+
+/-- `fiberHomeomorph` sends the points `fiberPoints` to the points `y j`. -/
+@[simp]
+theorem coe_fiberHomeomorph_fiberPoints (hy : ∀ j, proj h (y j) = b) (j : M) :
+    (fiberHomeomorph hC (fiberPoints hC hb hy j) : Moduli (Option (K ⊕ M))) = y j := by
+  rw [fiberPoints, Homeomorph.apply_symm_apply]
+
+/-- Distinct points of the fibre come from distinct points of the glued curve. -/
+theorem fiberPoints_injective (hy : ∀ j, proj h (y j) = b) (hinj : Function.Injective y) :
+    Function.Injective (fiberPoints hC hb hy) := fun i j hij ↦
+  hinj (Subtype.ext (by
+    rw [← coe_fiberHomeomorph_fiberPoints hC hb hy i, hij, coe_fiberHomeomorph_fiberPoints]))
+
+/-- A point of the smooth locus comes from a point of the glued curve that is not a node. -/
+theorem fiberPoints_notMem_nodeSet (hy : ∀ j, proj h (y j) = b) (j : M) :
+    fiberPoints hC hb hy j ∉ nodeSet C.data := by
+  rw [← coe_fiberHomeomorph_mem_nodeLocus_iff hC, coe_fiberHomeomorph_fiberPoints]
+  exact (y j).property
+
+/-- A point of the fibre off the section of the mark `inl k` comes from a point of the glued
+curve other than that mark. -/
+theorem fiberPoints_ne_mark (hy : ∀ j, proj h (y j) = b)
+    (hm : ∀ j k, (y j : Moduli (Option (K ⊕ M))) ≠ markSection (.inl k) b) (j : M) (k : K) :
+    fiberPoints hC hb hy j ≠ Quotient.mk _ (C.marking.point (.inl k)) := by
+  rw [Ne, ← coe_fiberHomeomorph_eq_markSection_iff hC, coe_fiberHomeomorph_fiberPoints, hb]
+  exact hm j k
+
+/-- **The fibre points under an isomorphism.** For an isomorphism `e` between stable trees `C`
+and `C'` that both represent `b`, the points `fiberPoints` of `C'` are the images under `e` of
+those of `C`. -/
+theorem gluedCurveHomeomorph_fiberPoints {C' : TreeCurve (K ⊕ M)} (hC' : C'.IsStable)
+    (hb' : C'.toModuli hC' = b) (e : C.Iso C') (hy : ∀ j, proj h (y j) = b) (j : M) :
+    e.toIso.gluedCurveHomeomorph (fiberPoints hC hb hy j) = fiberPoints hC' hb' hy j := by
+  refine (fiberHomeomorph hC').injective (Subtype.ext ?_)
+  rw [coe_fiberHomeomorph_gluedCurveHomeomorph e hC hC', coe_fiberHomeomorph_fiberPoints,
+    coe_fiberHomeomorph_fiberPoints]
+
+end Remark
+
+end TreeCurve
+
+/-! ### Positions, `remarkBase` and `remarkMove` -/
+
+section Remark
+
+open TreeCurve
+
+variable {K M : Type*} [Fintype K] [Fintype M]
+  (h : 3 ≤ Fintype.card (K ⊕ M))
+
+/-- **The positions of the moved marks.** The pairs `(b, y)` of a point `b` of `Moduli (K ⊕ M)`
+and a family `y` of points of the smooth locus of the universal curve such that every `y j` lies
+in the fibre of `proj` over `b`, the `y j` are pairwise distinct, and no `y j` is the point of the
+fibre at a mark `inl k`. -/
+def remarkPositions : Set (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) :=
+  {p | (∀ j, proj h (p.2 j) = p.1) ∧ Function.Injective p.2 ∧
+    ∀ j k, (p.2 j : Moduli (Option (K ⊕ M))) ≠ markSection (.inl k) p.1}
+
+/-- Membership in the positions, unfolded. -/
+theorem mem_remarkPositions_iff {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} :
+    p ∈ remarkPositions h ↔ (∀ j, proj h (p.2 j) = p.1) ∧ Function.Injective p.2 ∧
+      ∀ j k, (p.2 j : Moduli (Option (K ⊕ M))) ≠ markSection (.inl k) p.1 :=
+  Iff.rfl
+
+variable {h}
+
+/-- At a position, every point `p.2 j` lies over `p.1`. -/
+theorem proj_eq_of_mem_remarkPositions {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkPositions h) (j : M) : proj h (p.2 j) = p.1 :=
+  hp.1 j
+
+/-- At a position, the points `p.2 j` are pairwise distinct. -/
+theorem injective_of_mem_remarkPositions
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp : p ∈ remarkPositions h) :
+    Function.Injective p.2 :=
+  hp.2.1
+
+/-- At a position, no point `p.2 j` is the point of the fibre at a mark `inl k`. -/
+theorem ne_markSection_of_mem_remarkPositions
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp : p ∈ remarkPositions h) (j : M)
+    (k : K) : (p.2 j : Moduli (Option (K ⊕ M))) ≠ markSection (.inl k) p.1 :=
+  hp.2.2 j k
+
+variable [DecidableEq K] [DecidableEq M]
+
+/-- **The tree with the marks moved to a position.** For a position `p` and a stable tree `C`
+that represents `p.1`, the tree `C` with each mark `inr j` moved to the point of its glued curve
+that `fiberHomeomorph` sends to `p.2 j`. -/
+abbrev TreeCurve.remarkTree {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp : p ∈ remarkPositions h)
+    (hb : C.toModuli hC = p.1) : TreeCurve (K ⊕ M) :=
+  C.moveMarks (fiberPoints hC hb (proj_eq_of_mem_remarkPositions hp))
+    (fiberPoints_injective hC hb _ (injective_of_mem_remarkPositions hp))
+    (fiberPoints_notMem_nodeSet hC hb _)
+    (fiberPoints_ne_mark hC hb _ (ne_markSection_of_mem_remarkPositions hp))
+
+/-- **Trees with marks moved to a position are isomorphic.** For two stable trees that represent
+`p.1`, the trees with the marks moved to `p` are isomorphic, by the isomorphism between the two
+trees (`Iso.moveMarks`). -/
+def TreeCurve.remarkTreeIso {C C' : TreeCurve (K ⊕ M)} (hC : C.IsStable) (hC' : C'.IsStable)
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp : p ∈ remarkPositions h)
+    (hb : C.toModuli hC = p.1) (hb' : C'.toModuli hC' = p.1) (e : C.Iso C') :
+    (remarkTree hC hp hb).Iso (remarkTree hC' hp hb') :=
+  e.moveMarks
+    (gluedCurveHomeomorph_fiberPoints hC hb hC' hb' e (proj_eq_of_mem_remarkPositions hp))
+
+/-- The isomorphism between trees with marks moved to a position acts as the isomorphism between
+the trees. -/
+@[simp]
+theorem TreeCurve.toIso_remarkTreeIso {C C' : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    (hC' : C'.IsStable) {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkPositions h) (hb : C.toModuli hC = p.1) (hb' : C'.toModuli hC' = p.1)
+    (e : C.Iso C') : (remarkTreeIso hC hC' hp hb hb' e).toIso = e.toIso :=
+  Iso.toIso_moveMarks ..
+
+omit [DecidableEq K] [DecidableEq M] in
+/-- The stable tree that the definitions of `remarkBase` and `remarkMove` choose to represent a
+point of `Moduli (K ⊕ M)`. -/
+private def reprTree (b : Moduli (K ⊕ M)) : TreeCurve (K ⊕ M) :=
+  (exists_toModuli_eq b).choose
+
+omit [DecidableEq K] [DecidableEq M] in
+private theorem isStable_reprTree (b : Moduli (K ⊕ M)) : (reprTree b).IsStable :=
+  (exists_toModuli_eq b).choose_spec.choose
+
+omit [DecidableEq K] [DecidableEq M] in
+private theorem toModuli_reprTree (b : Moduli (K ⊕ M)) :
+    (reprTree b).toModuli (isStable_reprTree b) = b :=
+  (exists_toModuli_eq b).choose_spec.choose_spec
+
+variable (h) in
+open Classical in
+/-- **The base point with moved marks.** At a position `p = (b, y)`, the point of
+`Moduli (K ⊕ M)` of the stabilization of a stable tree that represents `b` with each mark `inr j`
+moved to the point `y j` of its glued curve (`remarkBase_eq`). Off the positions it is `p.1`. -/
+def remarkBase (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) : Moduli (K ⊕ M) :=
+  if hp : p ∈ remarkPositions h then
+    (remarkTree (isStable_reprTree p.1) hp (toModuli_reprTree p.1)).stabilize.toModuli
+      (isStable_stabilize h _)
+  else p.1
+
+/-- **`remarkBase` on any representing tree.** At a position `p`, `remarkBase h p` is the point of
+the stabilization of `C` with the marks moved to `p`, for every stable tree `C` that represents
+`p.1`. -/
+theorem remarkBase_eq {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkPositions h) {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    (hb : C.toModuli hC = p.1) :
+    remarkBase h p = (remarkTree hC hp hb).stabilize.toModuli (isStable_stabilize h _) := by
+  rw [remarkBase, dite_eq_left_of_eq_true (eq_true hp)]
+  obtain ⟨e⟩ := (nonempty_iso_iff_toModuli_eq (isStable_reprTree p.1) hC).2
+    ((toModuli_reprTree p.1).trans hb.symm)
+  ext q
+  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_stabilize,
+    crossRatios_eq_of_iso (remarkTreeIso _ hC hp _ hb e)]
+
+/-- The coordinates of `remarkBase` at a position are the cross ratios of a representing stable
+tree with the marks moved. -/
+theorem coe_remarkBase {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkPositions h) {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    (hb : C.toModuli hC = p.1) :
+    (remarkBase h p : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) = (remarkTree hC hp hb).crossRatios := by
+  rw [remarkBase_eq hp hC hb, coe_toModuli]
+  exact funext (crossRatios_stabilize _)
+
+/-- Off the positions, `remarkBase` is the first projection. -/
+theorem remarkBase_of_notMem {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∉ remarkPositions h) : remarkBase h p = p.1 := by
+  rw [remarkBase, dite_eq_right_of_eq_false (eq_false hp)]
+
+variable (h) in
+open Classical in
+/-- **The fibre point with moved marks.** At a position `p = (b, y)` and a point `w` of the fibre
+of `proj` over `b`, nodes allowed, the point of `Moduli (Option (K ⊕ M))` of the stabilization of
+the tree of `remarkBase h p`, before stabilizing, with the extra mark `none` at the point of its
+glued curve that `fiberHomeomorph` sends to `w` (`remarkMove_eq`). Elsewhere it is the
+identity. -/
+def remarkMove (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M)))
+    (w : Moduli (Option (K ⊕ M))) : Moduli (Option (K ⊕ M)) :=
+  if hp : p ∈ remarkPositions h ∧ proj h w = p.1 then
+    ((remarkTree (isStable_reprTree p.1) hp.1 (toModuli_reprTree p.1)).addMark
+      ((fiberHomeomorph (isStable_reprTree p.1)).symm
+        ⟨w, hp.2.trans (toModuli_reprTree p.1).symm⟩)).stabilize.toModuli
+      (isStable_stabilize (Fintype.le_card_option_of_le_card h) _)
+  else w
+
+/-- **`remarkMove` on any representing tree.** At a position `p` and a point `w` of the fibre over
+`p.1`, `remarkMove h p w` is the point of the stabilization of the tree `C` with the marks moved to
+`p` and the extra mark `none` at the point of the glued curve of `C` that `fiberHomeomorph` sends
+to `w`, for every stable tree `C` that represents `p.1`. -/
+theorem remarkMove_eq {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkPositions h) {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    (hb : C.toModuli hC = p.1) {w : Moduli (Option (K ⊕ M))} (hw : proj h w = p.1) :
+    remarkMove h p w = ((remarkTree hC hp hb).addMark
+      ((fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩)).stabilize.toModuli
+      (isStable_stabilize (Fintype.le_card_option_of_le_card h) _) := by
+  rw [remarkMove, dite_eq_left_of_eq_true (eq_true ⟨hp, hw⟩)]
+  obtain ⟨e⟩ := (nonempty_iso_iff_toModuli_eq (isStable_reprTree p.1) hC).2
+    ((toModuli_reprTree p.1).trans hb.symm)
+  have hx : e.toIso.gluedCurveHomeomorph ((fiberHomeomorph (isStable_reprTree p.1)).symm
+      ⟨w, hw.trans (toModuli_reprTree p.1).symm⟩) =
+      (fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩ := by
+    refine (fiberHomeomorph hC).injective (Subtype.ext ?_)
+    rw [coe_fiberHomeomorph_gluedCurveHomeomorph e (isStable_reprTree p.1) hC,
+      Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]
+  ext q
+  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_stabilize, ← hx,
+    ← toIso_remarkTreeIso _ hC hp _ hb e, crossRatios_addMark_gluedCurveHomeomorph]
+
+/-- Off the positions, and off the fibre over the base point, `remarkMove` is the identity. -/
+theorem remarkMove_of_not {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    {w : Moduli (Option (K ⊕ M))} (hpw : ¬ (p ∈ remarkPositions h ∧ proj h w = p.1)) :
+    remarkMove h p w = w := by
+  rw [remarkMove, dite_eq_right_of_eq_false (eq_false hpw)]
+
+/-- **`remarkMove` maps fibres to fibres.** At a position `p` and a point `w` of the fibre over
+`p.1`, the point `remarkMove h p w` lies in the fibre of `proj` over `remarkBase h p`: forgetting
+the extra mark gives back the tree with the marks moved. -/
+theorem proj_remarkMove {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkPositions h) {w : Moduli (Option (K ⊕ M))} (hw : proj h w = p.1) :
+    proj h (remarkMove h p w) = remarkBase h p := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  rw [remarkMove_eq hp hC hb hw, proj_toModuli_stabilize_addMark, remarkBase_eq hp hC hb]
+
+end Remark
+
+end SymplecticGeometry.StableCurve
+
+end
