@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackTangentBundle
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
@@ -21,7 +21,8 @@ chart over `b`, the pullback of the perturbation of `e` along `φ` (`CurveChart.
 point `z` of the curve and for the constant map with value `q`, a real linear map from `T_z C` to
 `T_q M`. It is smooth jointly in the point of each component of the curve and in `q`, since the
 perturbation is smooth and vanishes near the nodes
-(`SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle`). This file builds on that:
+(`SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle`, in
+`StableMap/Thickening/PullbackTangentBundle.lean`). This file builds on that:
 
 * `SymplecticGeometry.StableMap.Datum.contMDiff_complexAntilinearPart_pullback_tangentBundle`:
   the same smoothness for the complex-antilinear part of the pullback, for the complex structure
