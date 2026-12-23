@@ -275,6 +275,54 @@ theorem preimage_regLocusSliceFootprint_regLocusSlice {I J K : Finset A} (hIJ : 
   · rintro _ ⟨y, rfl⟩
     exact 𝒜.regLocusSliceFootprint_mem_regLocusSlice hIJ hJK y
 
+/-- For `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` is homeomorphic, by the inclusion
+`regLocusSlice_subset_regLocusSlice`, to the preimage under the footprint map `ψ_JK` of the slice
+of `X_J^reg` over `X_I^reg`, as a subspace of the slice of `X_K^reg` over `X_J^reg`
+(`preimage_regLocusSliceFootprint_regLocusSlice`). -/
+noncomputable def regLocusSlicePreimageHomeomorph {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    𝒜.regLocusSlice (hIJ.trans hJK) ≃ₜ
+      (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ) :=
+  (Topology.IsEmbedding.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)).toHomeomorph.trans
+    (Homeomorph.setCongr (𝒜.preimage_regLocusSliceFootprint_regLocusSlice hIJ hJK).symm)
+
+@[simp]
+theorem coe_regLocusSlicePreimageHomeomorph_apply {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) (y : 𝒜.regLocusSlice (hIJ.trans hJK)) :
+    (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK y : 𝒜.regLocusSlice hJK) =
+      inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) y :=
+  (rfl)
+
+/-- For `I ⊆ J ⊆ K`, the homeomorphism `regLocusSlicePreimageHomeomorph` followed by the inclusion
+of the preimage into the slice of `X_K^reg` over `X_J^reg` is the inclusion of the slice of
+`X_K^reg` over `X_I^reg` into it. -/
+theorem subtypeVal_comp_regLocusSlicePreimageHomeomorph {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    (ContinuousMap.subtypeVal (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ)).comp
+        (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap =
+      ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) :=
+  ContinuousMap.ext (𝒜.coe_regLocusSlicePreimageHomeomorph_apply hIJ hJK)
+
+/-- `subtypeVal_comp_regLocusSlicePreimageHomeomorph` as an equality of morphisms of topological
+spaces. -/
+theorem ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    TopCat.ofHom (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap ≫
+        TopCat.ofHom
+          (ContinuousMap.subtypeVal (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ)) =
+      TopCat.ofHom (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)) := by
+  rw [← TopCat.ofHom_comp, subtypeVal_comp_regLocusSlicePreimageHomeomorph]
+
+/-- For `I ⊆ J ⊆ K`, the homeomorphism `regLocusSlicePreimageHomeomorph` followed by the
+restriction of the footprint map `ψ_JK` to the preimage of the slice of `X_J^reg` over `X_I^reg`
+is `regLocusSliceFootprintRestrict`. -/
+theorem restrictPreimage_comp_regLocusSlicePreimageHomeomorph {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    ((𝒜.regLocusSliceFootprint hJK).restrictPreimage (𝒜.regLocusSlice hIJ)).comp
+        (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap =
+      𝒜.regLocusSliceFootprintRestrict hIJ hJK :=
+  ContinuousMap.ext fun _ ↦ (rfl)
+
 /-- The cocycle condition on the slices, `ψ_IJ ∘ ψ_JK = ψ_IK` for `I ⊆ J ⊆ K`, as an equality of
 continuous maps from the slice of `X_K^reg` over `X_I^reg` to `X_I^reg`. -/
 theorem regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict {I J K : Finset A}
