@@ -22,7 +22,8 @@ This file studies the image under the ordered chain map of `λ` (through
 `PreAbstractSimplicialComplex.addSingletonsMap`) of the chain
 `Geometry.SimplicialComplex.subdivisionChain K L hL c` induced on `L` by an `(n + 1)`-chain `c`
 of `K`. This composite is the algebraic subdivision followed by a simplicial approximation of the
-identity; the oriented form of Sperner's lemma says that it is the identity.
+identity. When `L` subdivides `K` and `K` is pure of dimension `n + 1`, the oriented form of
+Sperner's lemma says that it is the identity.
 
 ## Main results
 
