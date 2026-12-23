@@ -358,20 +358,17 @@ theorem chartPoint_extend_of_notMem (γ : B) (hγ : γ.val ∉ A) (z : Σ i, x.c
 @[simp]
 theorem restrict_extend :
     (x.extend h hT m hm₁ hm₂ b φ).restrict h (extend_e_of_notMem h x hT m hm₁ hm₂ b φ) = x := by
-  cases x
-  dsimp only [restrict, extend]
-  congr 1
-  · exact funext fun α ↦ dite_eq_left α.property
-  · exact funext fun α ↦ congrArg Sigma.fst (extendFibreData_of_mem _ m b φ _ α.property)
-  · exact proof_irrel_heq _ _
-  · exact proof_irrel_heq _ _
-  · funext α
-    rw [extendFibreData_of_mem _ m b φ ⟨α, h α.property⟩ α.property]
-  · refine Function.hfunext rfl fun α α' hα ↦ ?_
-    cases eq_of_heq hα
-    exact congr_arg_heq (fun d ↦ d.2.2)
-      (extendFibreData_of_mem _ m b φ ⟨α, h α.property⟩ α.property)
-  · exact proof_irrel_heq _ _
+  refine ext ((restrict_toSmoothNodalMap ..).trans (extend_toSmoothNodalMap ..))
+    ((restrict_p ..).trans (extend_p ..)) (funext fun α ↦ ?_) (fun α ↦ ?_) (funext fun α ↦ ?_)
+    (fun α ↦ ?_)
+  · rw [restrict_e, extend_e_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
+  · rw [restrict_marking, extend_marking_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
+    -- The two sides have the same type only up to `restrict_curve` and `extend_curve`, which
+    -- cannot rewrite inside the type of a heterogeneous equality.
+    exact .rfl
+  · rw [restrict_b, extend_b_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
+  · rw [restrict_φ]
+    exact extend_φ_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property
 
 end Extend
 
