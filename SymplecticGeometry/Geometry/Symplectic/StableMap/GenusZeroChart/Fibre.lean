@@ -23,7 +23,7 @@ through the marks of `fibre b`. This file gives these data for the family
 `genusZeroNodalCurveFamily r` over `GenusZeroBase r` of `GenusZeroChart/Model.lean`.
 
 Over `b`, the curve is a stable tree of spheres `genusZeroTree b` whose point of
-`Moduli (Fin 2 ⊕ Fin r)` is `b` (`exists_toModuli_eq`), read as a curve with ordered marks `Fin 2`
+`Moduli (Fin 2 ⊕ Fin r)` is `b` (`TreeCurve.reprTree`), read as a curve with ordered marks `Fin 2`
 and auxiliary marks `Fin r` (`TreeCurve.toAuxiliaryMarkedCurve`); it is a stable curve of genus
 `0` by `TreeCurve.IsStable.isStableDomainCurve`. The homeomorphism is `TreeCurve.fiberHomeomorph`
 followed by the equality of the fibre of `proj` with the fibre of the family; it sends exactly the
@@ -31,10 +31,11 @@ nodes into the node locus (`coe_fiberHomeomorph_mem_nodeLocus_iff`). The lift of
 normalization is `StableCurve.normalizationLift` read in `GenusZeroSmoothLocus r`, and its
 differentiability, verticality and complex linearity carry over to the new model through the
 change of coordinates `genusZeroModelEquiv r` on the base factor
-(`mfderiv_genusZeroSmoothLocus_comp`, `mem_genusZeroNodalCurveFamily_verticalSpace_iff`,
-`genusZeroNodalCurveFamily_verticalStructure_apply`). The mark sections are
-`markSectionSmoothLocus` read on the new models; they pass through the marks of the tree by
-`TreeCurve.fiberHomeomorph_mark`.
+(`mdifferentiableAt_genusZeroSmoothLocus_comp_iff`,
+`NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace`,
+`NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp`). The
+mark sections are `markSectionSmoothLocus` read on the new models; they pass through the marks
+of the tree by `TreeCurve.fiberHomeomorph_mark`.
 
 ## Main definitions
 
@@ -81,23 +82,20 @@ variable {r : ℕ}
 
 /-- **The tree over a point of the base.** For `b : GenusZeroBase r`, a stable tree of spheres
 with labels `Fin 2 ⊕ Fin r` whose point of `Moduli (Fin 2 ⊕ Fin r)` is `b`, chosen by
-`exists_toModuli_eq`. -/
+`TreeCurve.reprTree`. -/
 def genusZeroTree (b : GenusZeroBase r) : TreeCurve (Fin 2 ⊕ Fin r) :=
-  (TreeCurve.exists_toModuli_eq
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)).choose
+  TreeCurve.reprTree ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)
 
 /-- The tree over a point of the base is stable. -/
 theorem isStable_genusZeroTree (b : GenusZeroBase r) : (genusZeroTree b).IsStable :=
-  (TreeCurve.exists_toModuli_eq
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)).choose_spec.choose
+  TreeCurve.isStable_reprTree _
 
 /-- The point of `Moduli (Fin 2 ⊕ Fin r)` of the tree over `b` is `b`. -/
 @[simp]
 theorem toModuli_genusZeroTree (b : GenusZeroBase r) :
     (genusZeroTree b).toModuli (isStable_genusZeroTree b) =
       (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b :=
-  (TreeCurve.exists_toModuli_eq
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)).choose_spec.choose_spec
+  TreeCurve.toModuli_reprTree _
 
 /-! ### The sections of the marks -/
 
@@ -186,52 +184,17 @@ theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
       Homeomorph.symm_apply_apply, coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
   · exact mdifferentiableAt_genusZeroSmoothLocus_comp_iff.2
       ((contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp))
-  · -- The derivative of the lift, with the normalization of the tree as source.
-    have hd (w : ℂ) := mfderiv_genusZeroSmoothLocus_comp (J := 𝓘(ℝ, ℂ))
-      (N := Σ _ : (genusZeroTree b).V, OnePoint ℂ) (normalizationLift hC) z w
-    -- The point of `curveSmoothLocus` below the value of the lift in `GenusZeroSmoothLocus r`.
-    have hp : (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm
-        ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ normalizationLift hC)
-          z) = normalizationLift hC z := by
-      rw [coe_remodelDiffeomorph_symm, Function.comp_apply, Homeomorph.symm_apply_apply]
-    have hv (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ normalizationLift hC)
-        z w ∈ (genusZeroNodalCurveFamily r).verticalSpace
-          ((remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ normalizationLift hC)
-            z) := by
-      rw [mem_genusZeroNodalCurveFamily_verticalSpace_iff,
-        hd,
-        LinearIsometryEquiv.symm_apply_apply, hp]
-      exact mfderiv_normalizationLift_mem_verticalSpace hC hz w
-    refine ⟨hv, isComplexLinear_of_apply fun w ↦ Subtype.ext ?_⟩
-    -- The complex linearity of `normalizationLift`, at any point equal to its value.
-    have key (p : curveSmoothLocus (Fin 2 ⊕ Fin r)) (hp : p = normalizationLift hC z)
-        (a : (nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalSpace p)
-        (haw : (a : TangentSpace
-            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) p) =
-          mfderiv 𝓘(ℝ, ℂ)
-          (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-          (normalizationLift hC) z w) :
-        (((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure p).toLinearMap a :
-            TangentSpace
-              (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-              p) =
-          mfderiv 𝓘(ℝ, ℂ)
-            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-            (normalizationLift hC) z (Complex.I • w) := by
-      subst hp
-      obtain ⟨a, ha⟩ := a
-      subst haw
-      exact (congrArg Subtype.val
-        ((isComplexLinear_mfderiv_normalizationLift hC hz).apply w)).symm
-    -- `LinearMap.codRestrict_apply` does not apply, since the differential has the tangent space of
-    -- `ℂ` as source, which is `ℂ` by definition only: the coercion of `codRestrict` unfolds to the
-    -- differential, and `DistribSMul.toLinearMap` to multiplication by `i`.
-    rw [genusZeroNodalCurveFamily_verticalStructure_apply, key _ hp]
-    · exact hd (Complex.I • w)
-    · exact (congrArg (fun u ↦ ((genusZeroModelEquiv r).symm u.1, u.2))
-        (hd w)).trans
-        (by rw [LinearIsometryEquiv.symm_apply_apply])
+  · rw [genusZeroNodalCurveFamily_def]
+    exact ⟨fun w ↦
+        NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace
+          (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
+          (genusZeroSmoothLocusModelDiffeomorph r)
+          (mfderiv_normalizationLift_mem_verticalSpace hC hz w),
+      NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp
+        (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
+        (genusZeroSmoothLocusModelDiffeomorph r)
+        (mfderiv_normalizationLift_mem_verticalSpace hC hz)
+        (isComplexLinear_mfderiv_normalizationLift hC hz)⟩
 
 /-- **The sections of the marks are smooth.** -/
 theorem contMDiff_genusZeroMarkSection (k : Fin 2 ⊕ Fin r) :
