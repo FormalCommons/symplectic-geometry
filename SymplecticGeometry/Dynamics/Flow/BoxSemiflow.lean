@@ -45,10 +45,18 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   segments stay in the closed box, and
   `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball_of_continuousOn` is the same for `Φ`
   jointly continuous on `[0, 1] × box`.
-* `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`: the same for
-  short negative times, under the group law across signs at a point `x` of the open box; then
-  `Φ (-t)` also carries `Φ t x` back to `x`, and `Φ t x` has its orbit in the box over
-  `[0, T - t]` whenever the orbit of `x` lies in the box over `[0, T]`.
+* `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`: one time bound that
+  works for all points of a compact set `K` inside the open box, for `Φ` jointly continuous within
+  `[0, 1] × K` at the points of `{0} × K`, by the tube lemma; the pointwise lemma above is the
+  case of a singleton `K`.
+* `SymplecticGeometry.forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem`: under the group
+  law across signs at `x`, if the orbit of `x` over `[t, 0]` lies in the box, then `Φ (-t)`
+  carries `Φ t x` back to `x`, and `Φ t x` has its orbit in the box over `[0, T - t]` whenever
+  the orbit of `x` lies in the box over `[0, T]`.
+* `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`: short negative
+  times at a point `x` of the open box satisfy the hypothesis of the previous lemma, and
+  `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact` is
+  the same with one time bound for all points of a compact set inside the open box.
 * `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
   and the group law holds on the box for all real times, as for a flow read through a chart
   (`Flow.exists_semiflow_prod_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)` are
@@ -207,21 +215,55 @@ theorem IsBoxSemiflow.tendsto_flow_of_forall_flow_mem (hΦ : IsBoxSemiflow Φ r)
   refine hQb (hQ u hu _ ?_ hστ) hστ
   simpa [min_eq_left hu.2] using (tendsto_const_nhds (x := u)).min hτ
 
+/-- **Short orbit segments from a compact subset of the open box stay in the box, uniformly.**
+Let `K` be a compact subset of the open box `‖x‖, ‖y‖ < r` whose points `Φ 0` fixes, and let
+`(t, x) ↦ Φ t x` be continuous within `[0, 1] ×ˢ K` at the points `(0, q)`, `q ∈ K`. Then for
+every time `t` close enough to `0`, the orbit segment over `[0, t]` of every point of `K` lies in
+the closed box. -/
+theorem eventually_forall_mem_forall_flow_mem_of_isCompact {K : Set (Eₛ × Eᵤ)}
+    (hK : IsCompact K) (hKr : K ⊆ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
+    (h₀ : ∀ q ∈ K, Φ 0 q = q)
+    (hΦc : ∀ q ∈ K,
+      ContinuousWithinAt (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 p.2) (Icc 0 1 ×ˢ K) (0, q)) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ q ∈ K, ∀ u ∈ Icc 0 t,
+      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  -- Near each `(0, q)` with `q ∈ K`, the points of `[0, 1] ×ˢ K` go into the open box.
+  have hloc : ∀ q ∈ K, ∀ᶠ p : ℝ × (Eₛ × Eᵤ) in 𝓝 (0, q),
+      p.1 ∈ Icc 0 1 → p.2 ∈ K → Φ p.1 p.2 ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r := by
+    intro q hq
+    have hmem : ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r ∈ 𝓝 (Φ 0 q) := by
+      rw [h₀ q hq]
+      exact (isOpen_ball.prod isOpen_ball).mem_nhds (hKr hq)
+    exact (mem_nhdsWithin_iff_eventually.1 (hΦc q hq hmem)).mono
+      fun p hp h₁ h₂ ↦ hp ⟨h₁, h₂⟩
+  -- The tube lemma makes the neighbourhood of times uniform over `K`.
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1
+    (hK.eventually_forall_of_forall_eventually (P := fun s q ↦
+      s ∈ Icc 0 1 → q ∈ K → Φ s q ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) hloc)
+  filter_upwards [Iio_mem_nhds (lt_min hε zero_lt_one)] with t ht q hq u hu
+  have hu₁ : u < min ε 1 := hu.2.trans_lt ht
+  have hu' : u ∈ ball (0 : ℝ) ε := by
+    rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hu.1]
+    exact hu₁.trans_le (min_le_left _ _)
+  exact prod_mono ball_subset_closedBall ball_subset_closedBall
+    (hball u hu' q hq ⟨hu.1, hu₁.le.trans (min_le_right _ _)⟩ hq)
+
 /-- **Short orbit segments from the open box stay in the box.** If `Φ 0` fixes a point `q` of
 the open box `‖x‖, ‖y‖ < r` and `s ↦ Φ s q` is continuous from the right at `0`, then for every
-time `t` close enough to `0` the orbit segment of `q` over `[0, t]` lies in the closed box. -/
+time `t` close enough to `0` the orbit segment of `q` over `[0, t]` lies in the closed box. This is
+`SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact` for `K = {q}`. -/
 theorem eventually_forall_flow_mem_of_mem_ball {q : Eₛ × Eᵤ}
     (hq : q ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (h₀ : Φ 0 q = q)
     (hcont : ContinuousWithinAt (fun s ↦ Φ s q) (Ici 0) 0) :
     ∀ᶠ t in 𝓝 (0 : ℝ), ∀ u ∈ Icc 0 t,
       Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
-  have hnhds : ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r ∈ 𝓝 (Φ 0 q) := by
-    rw [h₀]
-    exact (isOpen_ball.prod isOpen_ball).mem_nhds hq
-  obtain ⟨δ, hδ, hsub⟩ :=
-    mem_nhdsGE_iff_exists_Ico_subset.1 (hcont.preimage_mem_nhdsWithin hnhds)
-  filter_upwards [Iio_mem_nhds hδ] with t ht u hu
-  exact prod_mono ball_subset_closedBall ball_subset_closedBall (hsub ⟨hu.1, hu.2.trans_lt ht⟩)
+  refine (eventually_forall_mem_forall_flow_mem_of_isCompact isCompact_singleton
+    (singleton_subset_iff.2 hq) (fun _ h ↦ h ▸ h₀) fun y hy ↦ ?_).mono
+    fun t ht ↦ ht q rfl
+  rw [mem_singleton_iff.1 hy]
+  have h : ContinuousWithinAt (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 q) (Icc 0 1 ×ˢ {q}) (0, q) :=
+    (hcont.mono Icc_subset_Ici_self).comp_of_eq continuousWithinAt_fst (fun _ hp ↦ hp.1) rfl
+  exact h.congr (fun p hp ↦ by rw [show p.2 = q from hp.2]) rfl
 
 /-- **Short orbit segments from the open box stay in the box**, for `(t, x) ↦ Φ t x` continuous
 on `[0, 1]` times the closed box: the continuity in time at `q` that
@@ -237,6 +279,74 @@ theorem eventually_forall_flow_mem_of_mem_ball_of_continuousOn {q : Eₛ × Eᵤ
   exact ((hΦc.comp (Continuous.prodMk_left q).continuousOn fun _ hs ↦ ⟨hs, hqb⟩) 0
     ⟨le_rfl, zero_le_one⟩).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE zero_lt_one)
 
+/-- **Moving a point back along an orbit segment in the box.** Let `Φ 0` fix `x`, and let the
+group law `Φ (a + b) x = Φ a (Φ b x)` hold for all real times `a`, `b` such that `Φ b x` lies in
+the box of radius `r` in both factors. If `t ≤ 0` and the orbit of `x` over `[t, 0]` lies in the
+box, then
+* the orbit of `Φ t x` over `[0, -t]` lies in the box;
+* `Φ (-t)` carries `Φ t x` back to `x`;
+* for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
+  over `[0, T - t]` lies in the box. -/
+theorem forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem {x : Eₛ × Eᵤ}
+    (h₀ : Φ 0 x = x)
+    (hadd : ∀ a b : ℝ,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {t : ℝ} (ht : t ≤ 0)
+    (hback : ∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (∀ u ∈ Icc 0 (-t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ (-t) (Φ t x) = x ∧
+      ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have htK := hback t ⟨le_rfl, ht⟩
+  -- Forward from `Φ t x` is forward from `x`, shifted by `t`.
+  refine ⟨fun u hu ↦ ?_, by rw [← hadd (-t) t htK, neg_add_cancel, h₀], fun T hT u hu ↦ ?_⟩
+  · rw [← hadd u t htK]
+    exact hback _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
+  rw [← hadd u t htK]
+  rcases le_total (u + t) 0 with h | h
+  · exact hback _ ⟨by linarith [hu.1], h⟩
+  · exact hT _ ⟨h, by linarith [hu.2]⟩
+
+/-- **Moving the points of a compact subset of the open box back for a short time,
+uniformly.** Let `K` be a compact subset of the open box `‖x‖, ‖y‖ < r`. Let `Φ 0` fix every
+point `x` of `K`, let the group law `Φ (a + b) x = Φ a (Φ b x)` hold for all real times `a`, `b`
+such that `Φ b x` lies in the box of radius `r` in both factors, and let `(s, x) ↦ Φ (-s) x` be
+continuous within `[0, 1] ×ˢ K` at the points `(0, x)`, `x ∈ K`. Then for every `t ≤ 0` close
+enough to `0`, and every `x ∈ K`:
+* the orbit of `x` over `[t, 0]` lies in the box;
+* the orbit of `Φ t x` over `[0, -t]` lies in the box;
+* `Φ (-t)` carries `Φ t x` back to `x`;
+* for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
+  over `[0, T - t]` lies in the box.
+
+The first item is `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact` for the
+reversed flow `s ↦ Φ (-s)`; the others follow from it by
+`SymplecticGeometry.forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem`. -/
+theorem eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact
+    {K : Set (Eₛ × Eᵤ)} (hK : IsCompact K) (hKr : K ⊆ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
+    (h₀ : ∀ x ∈ K, Φ 0 x = x)
+    (hadd : ∀ x ∈ K, ∀ a b : ℝ,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦc : ∀ x ∈ K,
+      ContinuousWithinAt (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ (-p.1) p.2) (Icc 0 1 ×ˢ K) (0, x)) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 → ∀ x ∈ K,
+      (∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      (∀ u ∈ Icc 0 (-t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ (-t) (Φ t x) = x ∧
+      ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  -- The orbits over `[t, 0]` are the orbits over `[0, -t]` of the reversed flow.
+  have hrev : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x ∈ K, ∀ u ∈ Icc 0 (-t),
+      Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    (show Tendsto (fun t : ℝ ↦ -t) (𝓝 0) (𝓝 0) by simpa using tendsto_neg (0 : ℝ)).eventually
+      (eventually_forall_mem_forall_flow_mem_of_isCompact (Φ := fun s ↦ Φ (-s)) hK hKr
+        (fun x hx ↦ by rw [neg_zero, h₀ x hx]) hΦc)
+  filter_upwards [hrev] with t hrev ht0 x hx
+  have hback : ∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    fun u hu ↦ by simpa using hrev x hx (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩
+  exact ⟨hback, forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem (h₀ x hx) (hadd x hx) ht0
+    hback⟩
+
 /-- **Moving a point of the open box back for a short time.** Let `Φ 0` fix `x`, let the group
 law `Φ (a + b) x = Φ a (Φ b x)` hold for all real times `a`, `b` such that `Φ b x` lies in the box
 of radius `r` in both factors, and let `s ↦ Φ (-s) x` be continuous within `[0, 1]` at `0`. If
@@ -247,8 +357,8 @@ of radius `r` in both factors, and let `s ↦ Φ (-s) x` be continuous within `[
 * for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
   over `[0, T - t]` lies in the box.
 
-The first item is `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball` for the reversed
-flow `s ↦ Φ (-s)`; the others follow from it by the group law. -/
+This is the case `K = {x}` of
+`SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`. -/
 theorem eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball {x : Eₛ × Eᵤ}
     (h₀ : Φ 0 x = x)
     (hadd : ∀ a b : ℝ,
@@ -261,25 +371,13 @@ theorem eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball {x : Eₛ ×
       Φ (-t) (Φ t x) = x ∧
       ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
         ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
-  -- The orbit of `x` over `[t, 0]` is the orbit over `[0, -t]` of the reversed flow.
-  have hrev : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ u ∈ Icc 0 (-t),
-      Φ (-u) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-    (show Tendsto (fun t : ℝ ↦ -t) (𝓝 0) (𝓝 0) by simpa using tendsto_neg (0 : ℝ)).eventually
-      (eventually_forall_flow_mem_of_mem_ball (Φ := fun s ↦ Φ (-s)) hx (by rwa [neg_zero])
-        (hcont.mono_of_mem_nhdsWithin (Icc_mem_nhdsGE zero_lt_one)))
-  filter_upwards [hrev] with t hrev ht0
-  have hback : ∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-    fun u hu ↦ by simpa using hrev (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩
-  have htK := hback t ⟨le_rfl, ht0⟩
-  -- Forward from `Φ t x` is forward from `x`, shifted by `t`.
-  refine ⟨hback, fun u hu ↦ ?_, by rw [← hadd (-t) t htK, neg_add_cancel, h₀],
-    fun T hT u hu ↦ ?_⟩
-  · rw [← hadd u t htK]
-    exact hback _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
-  rw [← hadd u t htK]
-  rcases le_total (u + t) 0 with h | h
-  · exact hback _ ⟨by linarith [hu.1], h⟩
-  · exact hT _ ⟨h, by linarith [hu.2]⟩
+  refine (eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact
+    isCompact_singleton (singleton_subset_iff.2 hx) (fun _ h ↦ h ▸ h₀) (fun _ h ↦ h ▸ hadd)
+    fun y hy ↦ ?_).mono fun t ht ht0 ↦ ht ht0 x rfl
+  rw [mem_singleton_iff.1 hy]
+  have h : ContinuousWithinAt (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ (-p.1) x) (Icc 0 1 ×ˢ {x}) (0, x) :=
+    hcont.comp_of_eq continuousWithinAt_fst (fun _ hp ↦ hp.1) rfl
+  exact h.congr (fun p hp ↦ by rw [show p.2 = x from hp.2]) rfl
 
 /-- If `Φ 0` is the identity on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` and
 `Φ (a + b) x = Φ a (Φ b x)` for all real times `a`, `b` and every point `x` of the box such that
