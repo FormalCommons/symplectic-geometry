@@ -92,6 +92,12 @@ by the tangent coordinate changes between the charts at `y` and at `y₀`
 and this property are the data `verticalStructure` and `exists_contMDiffOn_restrict` of a family
 of nodal curves (`SymplecticGeometry.NodalCurveFamily`).
 
+Along the fibre through a point `y`, read in the product chart at `y`, the base point is fixed and
+the fibre coordinate of any triple `t` with `y` in its source is a Möbius map of the fibre
+coordinate of the chart, with coefficients the normalized coordinates of the base point
+(`eventually_proj_extChartAt_symm_eq_and_affineChart_apply_snocNone`). This is how holomorphy
+along the fibres is read off for functions built from fibre coordinates.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.fibreCoordChart h t`: the open partial homeomorphism
@@ -148,6 +154,9 @@ of nodal curves (`SymplecticGeometry.NodalCurveFamily`).
 * `SymplecticGeometry.StableCurve.exists_contMDiffOn_restrict_curveSmoothLocusVerticalStructure`:
   near each point, the complex structures of the fibres are the restrictions of a smooth
   endomorphism field of the tangent bundle.
+* `eventually_proj_extChartAt_symm_eq_and_affineChart_apply_snocNone`, in the namespace
+  `SymplecticGeometry.StableCurve`: along the fibre through `y`, read in the product chart at
+  `y`, the fibre coordinate of any triple is a Möbius map of the fibre coordinate of the chart.
 
 ## References
 
@@ -947,6 +956,75 @@ theorem exists_contMDiffOn_restrict_curveSmoothLocusVerticalStructure (y₀ : cu
         tangentCoordChange_self hy'.2]
     exact (symmL_hom_trivializationAt_tangentSpace_apply I fibreMulI hy v.val).trans
       (key.trans (curveSmoothLocusVerticalStructure_apply y v).symm)
+
+/-! ### The fibre through a point, in the product chart at that point -/
+
+/-- The fibre coordinate of the product chart at `y`, read in that chart at `y`, is the fibre
+coordinate of `y` for the triple of `y`. -/
+theorem snd_extChartAt_curveSmoothLocus (y : curveSmoothLocus L) :
+    (extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) y y).2 =
+      (fibreCoordChart hL.out (curveSmoothLocusTriple y) y).2 := by
+  simp [chartAt_curveSmoothLocus, curveSmoothLocusChart_apply]
+
+/-- **The fibre through a point, in the product chart at that point.** Let `p` be the image of a
+point `y` of the smooth locus in the extended chart at `y`, and `t` a triple of labels such that
+`y` lies in the source of `fibreCoordChart` for `t`. For `ζ` near `p.2`, the point with
+coordinates `(p.1, ζ)` in that chart lies over `proj y`, and its fibre coordinate for `t` is the
+cross ratio of `ζ` with the normalized coordinates of the marks of `t` on `proj y` with respect to
+the marks of the triple of `y` (`coe_snd_fibreCoordChart_eq_crossRatio`). So along the fibre the
+fibre coordinate for `t` is a Möbius map of the fibre coordinate of the chart. -/
+theorem eventually_proj_extChartAt_symm_eq_and_affineChart_apply_snocNone (y : curveSmoothLocus L)
+    {t : Fin 3 ↪ L} (ht : (y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source) :
+    ∀ᶠ ζ in 𝓝 (extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+        y y).2,
+      proj hL.out ((extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
+        𝓘(ℝ, ℂ)) y).symm ((extChartAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
+          𝓘(ℝ, ℂ)) y y).1, ζ)) = proj hL.out y ∧
+      OnePoint.affineChart ((((extChartAt (𝓘(ℝ, EuclideanSpace ℝ
+        (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) y).symm ((extChartAt (𝓘(ℝ, EuclideanSpace ℝ
+          (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) y y).1, ζ) : Moduli (Option L)) :
+            (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) =
+        OnePoint.affineChart (OnePoint.crossRatio
+          (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 0))
+          (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 1))
+          (normalizedCoords (proj hL.out y) (curveSmoothLocusTriple y) (t 2)) ζ) := by
+  set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
+  set e := extChartAt I y
+  set p : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ := e y
+  set s := curveSmoothLocusTriple y
+  set ψ := chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y)
+  -- The extended chart at `y` is the product chart at `y`, since the model is the identity.
+  have he : ∀ z, e z = curveSmoothLocusChart y z := fun z ↦ by
+    simp [e, I, chartAt_curveSmoothLocus]
+  have hp : p = (ψ (proj hL.out y), (fibreCoordChart hL.out s y).2) := by
+    rw [show p = e y from rfl, he, curveSmoothLocusChart_apply]
+  have hpair : Continuous fun ζ : ℂ ↦
+      ((p.1, ζ) : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ) :=
+    continuous_const.prodMk continuous_id
+  have hcont : ContinuousAt (fun ζ ↦ e.symm (p.1, ζ)) p.2 :=
+    ContinuousAt.comp (f := fun ζ : ℂ ↦
+      ((p.1, ζ) : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ)) (g := e.symm) (x := p.2)
+      (continuousAt_extChartAt_symm y) hpair.continuousAt
+  have hopen : IsOpen {y' : curveSmoothLocus L |
+      (y' : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source} :=
+    (fibreCoordChart hL.out t).open_source.preimage continuous_subtypeVal
+  filter_upwards [hpair.continuousAt.preimage_mem_nhds (extChartAt_target_mem_nhds (I := I) y),
+    hcont.preimage_mem_nhds (hopen.mem_nhds ((extChartAt_to_inv (I := I) y).symm ▸ ht))]
+    with ζ hζ hζt
+  have hsrc : e.symm (p.1, ζ) ∈ (curveSmoothLocusChart y).source := by
+    have := e.map_target hζ
+    rwa [extChartAt_source, chartAt_curveSmoothLocus] at this
+  have hc : curveSmoothLocusChart y (e.symm (p.1, ζ)) = (p.1, ζ) := by
+    rw [← he]
+    exact e.right_inv hζ
+  rw [curveSmoothLocusChart_source] at hsrc
+  rw [curveSmoothLocusChart_apply] at hc
+  have hp1 : proj hL.out (e.symm (p.1, ζ)) = proj hL.out y :=
+    ψ.injOn hsrc.2 (mem_chart_source _ _) ((congrArg Prod.fst hc).trans (by rw [hp]))
+  refine ⟨hp1, ?_⟩
+  have := coe_snd_fibreCoordChart_eq_crossRatio hL.out hsrc.1 hζt
+  rw [hp1, congrArg Prod.snd hc] at this
+  rw [← this, OnePoint.affineChart_coe, fibreCoordChart_apply]
 
 end SymplecticGeometry.StableCurve
 

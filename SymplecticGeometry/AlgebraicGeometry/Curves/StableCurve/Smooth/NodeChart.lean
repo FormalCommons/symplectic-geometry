@@ -92,7 +92,8 @@ Their differential is complex linear on the vertical tangent spaces, for the com
 `curveSmoothLocusVerticalStructure` of the fibres. Read in the product chart at a point of the
 smooth locus and restricted to the fibre, the fibre coordinate of either end is a cross ratio of
 the fibre coordinate of the chart, with coefficients that depend only on the base point, so a
-holomorphic function of it; the other node coordinate is the gluing parameter, constant along the
+holomorphic function of it (`eventually_proj_extChartAt_symm_eq_and_affineChart_apply_snocNone`);
+the other node coordinate is the gluing parameter, constant along the
 fibre, divided by it. The derivative along the fibre is computed in the chart by
 `MDifferentiableAt.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice`
 (`exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoordSnd`, in the namespace
@@ -686,37 +687,13 @@ theorem exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoo
       hm.hasDerivAt.hasFDerivAt.fderiv]
     exact ContinuousLinearMap.toSpanSingleton_apply ℂ (deriv m p.2) _
   set s := curveSmoothLocusTriple y
-  set ψ := chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj h y)
-  -- The extended chart at `y` is the product chart at `y`, since the model is the identity.
-  have he : ∀ z, e z = curveSmoothLocusChart y z := fun z ↦ by
-    simp [e, I, chartAt_curveSmoothLocus]
-  have hp : p = (ψ (proj h y), (fibreCoordChart h s y).2) := by
-    rw [show p = e y from rfl, he, curveSmoothLocusChart_apply]
   -- The points of the fibre of `y` near `y`, read in the chart at `y`.
   set yζ : ℂ → curveSmoothLocus L := fun ζ ↦ e.symm (p.1, ζ)
-  have hpair : Continuous fun ζ : ℂ ↦
-      ((p.1, ζ) : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ) :=
-    continuous_const.prodMk continuous_id
   have hy0 : yζ p.2 = y := extChartAt_to_inv y
   have hcont : ContinuousAt yζ p.2 :=
     ContinuousAt.comp (f := fun ζ : ℂ ↦
       ((p.1, ζ) : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ)) (g := e.symm) (x := p.2)
-      (continuousAt_extChartAt_symm y) hpair.continuousAt
-  have hslice : ∀ᶠ ζ in 𝓝 p.2, proj h (yζ ζ) = proj h y ∧
-      (yζ ζ : Moduli (Option L)) ∈ (fibreCoordChart h s).source ∧
-      (fibreCoordChart h s (yζ ζ)).2 = ζ := by
-    filter_upwards [hpair.continuousAt.preimage_mem_nhds (extChartAt_target_mem_nhds (I := I) y)]
-      with ζ hζ
-    have hsrc : yζ ζ ∈ (curveSmoothLocusChart y).source := by
-      have := e.map_target hζ
-      rwa [extChartAt_source, chartAt_curveSmoothLocus] at this
-    have hc : curveSmoothLocusChart y (yζ ζ) = (p.1, ζ) := by
-      rw [← he]
-      exact e.right_inv hζ
-    rw [curveSmoothLocusChart_source] at hsrc
-    rw [curveSmoothLocusChart_apply] at hc
-    refine ⟨ψ.injOn hsrc.2 (mem_chart_source _ _) ?_, hsrc.1, congrArg Prod.snd hc⟩
-    exact (congrArg Prod.fst hc).trans (by rw [hp])
+      (continuousAt_extChartAt_symm y) (continuous_const.prodMk continuous_id).continuousAt
   -- Along the fibre, the fibre coordinate of a triple `t` is a cross ratio of the chart's.
   have hcr (t : Fin 3 ↪ L) (ht : (y : Moduli (Option L)) ∈ (fibreCoordChart h t).source) :
       DifferentiableAt ℂ (fun ζ : ℂ ↦ affineChart (crossRatio (normalizedCoords (proj h y) s (t 0))
@@ -724,24 +701,21 @@ theorem exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoo
       ∀ᶠ ζ in 𝓝 p.2, affineChart (((yζ ζ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
         t.snocNone) = affineChart (crossRatio (normalizedCoords (proj h y) s (t 0))
           (normalizedCoords (proj h y) s (t 1)) (normalizedCoords (proj h y) s (t 2)) ζ) := by
-    have hys := mem_fibreCoordChart_curveSmoothLocusTriple_source y
-    refine ⟨differentiableAt_affineChart_crossRatio ?_, ?_⟩
-    · rw [hp, ← coe_snd_fibreCoordChart_eq_crossRatio h hys ht]
-      exact coe_ne_infty _
-    · have hopen : IsOpen {y' : curveSmoothLocus L |
-          (y' : Moduli (Option L)) ∈ (fibreCoordChart h t).source} :=
-        (fibreCoordChart h t).open_source.preimage continuous_subtypeVal
-      filter_upwards [hslice, hcont.preimage_mem_nhds (hopen.mem_nhds (hy0 ▸ ht))]
-        with ζ ⟨hp1, hs, h2⟩ hζt
-      have := coe_snd_fibreCoordChart_eq_crossRatio h hs hζt
-      rw [hp1, h2] at this
-      rw [← this, affineChart_coe, fibreCoordChart_apply]
+    refine ⟨differentiableAt_affineChart_crossRatio ?_,
+      (eventually_proj_extChartAt_symm_eq_and_affineChart_apply_snocNone y ht).mono
+        fun _ h' ↦ h'.2⟩
+    have hp2 : p.2 = (fibreCoordChart h s y).2 := snd_extChartAt_curveSmoothLocus y
+    rw [hp2, ← coe_snd_fibreCoordChart_eq_crossRatio h
+      (mem_fibreCoordChart_curveSmoothLocusTriple_source y) ht]
+    exact coe_ne_infty _
   -- The gluing parameter is constant along the fibre.
   set g₀ : ℂ := affineChart ((proj h y : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f)))
   have hZW : ∀ᶠ ζ in 𝓝 p.2, affineChart (l.nodeCoordFst f (yζ ζ)) *
       affineChart (l.nodeCoordSnd f (yζ ζ)) = g₀ := by
-    filter_upwards [hslice, hcont.preimage_mem_nhds (hUo'.mem_nhds (hy0 ▸ hy))]
-      with ζ ⟨hp1, _, _⟩ hζU
+    filter_upwards [eventually_proj_extChartAt_symm_eq_and_affineChart_apply_snocNone y
+      (mem_fibreCoordChart_curveSmoothLocusTriple_source y),
+      hcont.preimage_mem_nhds (hUo'.mem_nhds (hy0 ▸ hy))]
+      with ζ ⟨hp1, _⟩ hζU
     obtain ⟨-, hz, hw⟩ := (hUP hζU).1
     rw [← affineChart_coe (_ * _), ← l.proj_coordQuad_node_eq_coe_mul f h
       (coe_affineChart_of_ne_infty hz).symm (coe_affineChart_of_ne_infty hw).symm, hp1]
