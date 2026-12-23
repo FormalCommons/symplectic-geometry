@@ -1210,7 +1210,11 @@ and of `Z`, the cell of `(i, j)` is the product cell `(Y.cell i).prod (Z.cell j)
 that cell at a stratum `(s, t)` has the index `(Y.faceIdx i s, Z.faceIdx j t)`, and it is
 identified with the cell of that index by `PLCell.faceProdIso`, from the face of the product to
 the product of the faces, followed by the product of the face identifications of `Y` and of
-`Z`. -/
+`Z`.
+
+As for `SymplecticGeometry.MFSet.simplicial`, the body is exposed and `implicit_reducible`, so
+that a pair of indices is accepted as an index of the product and its cell unfolds to the product
+cell when implicit arguments are unified. -/
 @[expose, implicit_reducible]
 def prod : MFSet.{u} where
   ι := Y.ι × Z.ι
