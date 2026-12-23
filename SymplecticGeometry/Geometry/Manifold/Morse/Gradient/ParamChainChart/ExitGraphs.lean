@@ -32,7 +32,7 @@ file defines that hypothesis and proves its basic properties.
   `S` are exit graphs over any `S₀ ⊆ S`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snd_last_eq_read_zero`: when the last box
   parameter vanishes, the last exit point of `P (τ, y, v)` is the point read from `(0, v)`.
-* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.readUnstable_last_exit`: when the chart of
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.readUnstable_snd_last`: when the chart of
   box `k` reads its closed box and the exit graphs stay in it, the last exit point of
   `P (τ, y, v)` has unstable coordinate `v` in box `k`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_mem_nhds_norm_sub_lt`: so a value of
@@ -146,9 +146,9 @@ variable {D} in
 /-- **The unstable coordinate of the last exit.** Along a parametrization of chains with exit
 graphs (`BoxChainData.HasChainExitGraphs`), let the chart of box `k` read its closed box of
 radius `r k`, and let the exit graphs of box `k` over `A` at the parameters of `[0, a]` map the
-closed ball of radius `r k` into itself. Then the last exit point of `P (τ, y, v)` has unstable
-coordinate `v` in box `k`. -/
-theorem HasChainExitGraphs.readUnstable_last_exit {X Y : Type*} [TopologicalSpace X]
+closed ball of radius `r k` of the unstable subspace into that of the stable subspace. Then the
+last exit point of `P (τ, y, v)` has unstable coordinate `v` in box `k`. -/
+theorem HasChainExitGraphs.readUnstable_snd_last {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
     {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
@@ -166,7 +166,7 @@ theorem HasChainExitGraphs.readUnstable_last_exit {X Y : Type*} [TopologicalSpac
 
 variable {D} in
 /-- **The unstable coordinate of the last exit is read near the broken chain.** Under the
-hypotheses of `BoxChainData.HasChainExitGraphs.readUnstable_last_exit`, let `‖z‖ ≤ r k` and
+hypotheses of `BoxChainData.HasChainExitGraphs.readUnstable_snd_last`, let `‖z‖ ≤ r k` and
 `ε > 0`. Then some neighbourhood of the point that box `k` reads from `(0, z)` contains the last
 exit point of `P (τ, y, v)`, for `τ ∈ [0, a] ^ (k + 1)`, `y ∈ S` and `‖v‖ ≤ r k`, only when
 `‖v - z‖ < ε`. -/
@@ -190,7 +190,7 @@ theorem HasChainExitGraphs.exists_mem_nhds_norm_sub_lt {X Y : Type*} [Topologica
     (D.B k).continuousOn_readUnstable.continuousAt
       ((D.B k).q.open_source.mem_nhds ((D.B k).read_mem_source hz0))
   refine ⟨_, hc.preimage_mem_nhds (ball_mem_nhds _ hε), fun τ hτ y hy v hv hU ↦ ?_⟩
-  rw [mem_preimage, hE.readUnstable_last_exit hread hhr hτ hy hv, (D.B k).readUnstable_read hz0,
+  rw [mem_preimage, hE.readUnstable_snd_last hread hhr hτ hy hv, (D.B k).readUnstable_read hz0,
     mem_ball, dist_eq_norm] at hU
   exact hU
 
