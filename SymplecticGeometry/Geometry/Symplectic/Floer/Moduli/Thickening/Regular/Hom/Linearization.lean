@@ -175,12 +175,10 @@ theorem cylinderLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.
       (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
       (s + f.val.hom.cylinderShift i, t))) = fun τ ↦ v.u τ (x.domain.cylinderPoint i (s, t)) :=
     funext fun τ ↦ Variation.map_u_cylinderPoint f v τ i s t
-  rw [cylinderLinearization_def, cylinderLinearization_def, hop]
-  rw [hγ]
+  rw [cylinderLinearization_def, cylinderLinearization_def, hop, hγ]
   -- the instance arguments of the two sides are those of the tangent spaces at points that agree
   -- only propositionally; both are `E`
   rfl
-
 
 /-- **The thickened operator on a sphere under an isomorphism.** For an isomorphism `f : x ⟶ y`
 of thickened trajectories, with isomorphism of domains `ε` and homeomorphism of punctured domains
@@ -266,7 +264,6 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   rw [regSphereTerm_comp_puncturedHomeomorph f w α (e α) u _ ha z]
   exact LinearMap.congr_fun (hlin.complexAntilinearPart_comp_right _) V
 
-
 /-- **The linearization on a sphere under an isomorphism.** For an isomorphism `f : x ⟶ y` of
 thickened trajectories, with isomorphism of domains `ε`, a family `w` of unfoldings at the points
 `y.b α` and a variation `v` of `x`, the linearization of `y` for `w` along the variation
@@ -311,8 +308,7 @@ theorem sphereLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Un
   refine key _ hB _ _ fun t ↦ ?_
   rw [StableMap.sectionInChart_def, StableMap.sectionInChart_def]
   dsimp only
-  rw [hop t]
-  rw [hpt t, hpt 0]
+  rw [hop t, hpt t, hpt 0]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 end ThickenedTrajectory
