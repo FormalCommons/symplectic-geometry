@@ -86,6 +86,20 @@ four smooth maps, continuous, and smooth in the affine chart where it is finite.
 `remarkBase` is smooth on the positions (`contMDiffOn_remarkBase`), with no condition of
 stability.
 
+The same holds for `remarkMove`, with one more coordinate: for a point `w` over the base point,
+`remarkMoveCoords s p w` gives the extra mark `none` the fibre coordinate of `w` for `s`, and the
+cross ratio of `remarkMove h p w` at a quadruple of `Option (K ⊕ M)` is that of the coordinates of
+its labels as soon as the first three are distinct
+(`coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords`). Read on the smooth locus,
+`remarkMoveLift h p x` is `remarkMove h p x` where that is off the node locus, which holds at the
+positions in `remarkChartSet h τ` (`coe_remarkMoveLift`). There it is smooth in the pair and the
+point (`contMDiffOn_remarkMoveLift`). In the product chart for the triple `t` of the image of a
+point, the first coordinate is that of `remarkBase` (`proj_remarkMove`), and the normalized
+coordinates of the image with respect to the marks of `t` are, nearby, cross ratios of the smooth
+coordinates `remarkMoveCoords s` for an `s` in which the marks of `t` have distinct coordinates.
+These cross ratios keep the image in the source of that chart nearby, which gives continuity, and
+read off its fibre coordinate there, which gives smoothness.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
@@ -100,6 +114,10 @@ stability.
   stable at the positions in it.
 * `SymplecticGeometry.StableCurve.remarkCoords`: normalized coordinates of the marks at a pair
   `(b, y)`, which do not depend on a tree.
+* `SymplecticGeometry.StableCurve.remarkMoveCoords`: the same coordinates, with that of a point of
+  the fibre for the extra mark.
+* `SymplecticGeometry.StableCurve.remarkMoveLift`: `remarkMove` read on the smooth locus of the
+  universal curve.
 
 ## Main results
 
@@ -124,6 +142,12 @@ stability.
   every `s` in which the first three are distinct, and such an `s` exists.
 * `SymplecticGeometry.StableCurve.contMDiffOn_remarkBase`: `remarkBase` is smooth on the
   positions.
+* `SymplecticGeometry.StableCurve.coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords`: at a
+  position, each cross ratio of `remarkMove` is a cross ratio of the coordinates
+  `remarkMoveCoords s`.
+* `SymplecticGeometry.StableCurve.coe_remarkMoveLift`,
+  `SymplecticGeometry.StableCurve.contMDiffOn_remarkMoveLift`: at the positions in
+  `remarkChartSet h τ`, the lift is `remarkMove`, and it is smooth in the pair and the point.
 
 ## References
 
@@ -716,8 +740,51 @@ theorem remarkCoords_inr (s : Fin 3 ↪ K ⊕ M)
         OnePoint ℂ) (s.trans .some) none :=
   (rfl)
 
+/-- **Normalized coordinates of the marks at a pair and a point of the fibre.** For three distinct
+labels `s`, a pair `p` and a point `w` of `Moduli (Option (K ⊕ M))`, the coordinate of a mark
+`some l` is `remarkCoords s p l`, and the coordinate of the extra mark `none` is the fibre
+coordinate of `w` for `s`, the normalized coordinate of its mark `none` with respect to the marks
+`some (s 0)`, `some (s 1)`, `some (s 2)`. At a position and a point `w` over its base point, the
+cross ratios of `remarkMove` are the cross ratios of these coordinates
+(`coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords`). -/
+def remarkMoveCoords (s : Fin 3 ↪ K ⊕ M) (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M)))
+    (w : Moduli (Option (K ⊕ M))) : Option (K ⊕ M) → OnePoint ℂ :=
+  fun l ↦ l.elim (normalizedCoords (w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) (s.trans .some)
+    none) (remarkCoords s p)
+
+/-- The coordinate of the extra mark is the fibre coordinate of the point. -/
+@[simp]
+theorem remarkMoveCoords_none (s : Fin 3 ↪ K ⊕ M)
+    (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) (w : Moduli (Option (K ⊕ M))) :
+    remarkMoveCoords s p w none =
+      normalizedCoords (w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) (s.trans .some) none :=
+  (rfl)
+
+/-- The coordinate of a mark `some l` is `remarkCoords s p l`. -/
+@[simp]
+theorem remarkMoveCoords_some (s : Fin 3 ↪ K ⊕ M)
+    (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) (w : Moduli (Option (K ⊕ M)))
+    (l : K ⊕ M) : remarkMoveCoords s p w (Option.some l) = remarkCoords s p l :=
+  (rfl)
+
 variable [DecidableEq K] [DecidableEq M] {h : 3 ≤ Fintype.card (K ⊕ M)}
   {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+
+/-- **The coordinates of the marks as cross ratios on a component.** Let `C` be a stable tree that
+represents `p.1`, and `v` a component onto which the marks of `s` in `C` project to pairwise
+distinct points. The coordinate `remarkCoords s p l` is the cross ratio of these three projections
+with the projection onto `v` of the mark `l` of the tree with the marks moved to `p`. -/
+theorem remarkCoords_eq_crossRatio_pointToward (hp : p ∈ remarkPositions h)
+    {C : TreeCurve (K ⊕ M)} (hC : C.IsStable) (hb : C.toModuli hC = p.1) {s : Fin 3 ↪ K ⊕ M}
+    {v : C.V} (hv : Function.Injective fun k ↦ C.pointToward v (s k)) (l : K ⊕ M) :
+    remarkCoords s p l = crossRatio (C.pointToward v (s 0)) (C.pointToward v (s 1))
+      (C.pointToward v (s 2)) ((remarkTree hC hp hb).pointToward v l) := by
+  rcases l with k | j
+  · rw [remarkCoords_inl, ← hb, coe_toModuli, normalizedCoords_crossRatios_eq_crossRatio hv,
+      pointToward_moveMarks_inl]
+  · rw [remarkCoords_inr, ← coe_fiberHomeomorph_fiberPoints hC hb
+        (proj_eq_of_mem_remarkPositions hp) j, normalizedCoords_fiberHomeomorph_none hC hv,
+      pointToward_moveMarks_inr]
 
 /-- **The coordinates of the marks through a component.** Let `C` be a stable tree that represents
 `p.1`, and `v` a component onto which the marks of `s` in `C` project to pairwise distinct points.
@@ -729,16 +796,8 @@ theorem exists_pgl_smul_pointToward_remarkTree (hp : p ∈ remarkPositions h)
     ∃ g : PGL(2, ℂ), ∀ l, remarkCoords s p l = g • (remarkTree hC hp hb).pointToward v l := by
   obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hv
   obtain ⟨g, h0, h1, h2⟩ := exists_pgl_smul_eq_zero_one_infty h01 h02 h12
-  refine ⟨g, fun l ↦ ?_⟩
-  rw [← crossRatio_eq_smul _ h0 h1 h2]
-  rcases l with k | j
-  · rw [remarkCoords_inl, ← hb, coe_toModuli, normalizedCoords_crossRatios_eq_crossRatio hv,
-      pointToward_moveMarks_inl]
-  · rw [remarkCoords_inr, ← coe_fiberHomeomorph_fiberPoints hC hb
-        (proj_eq_of_mem_remarkPositions hp) j, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
-      normalizedCoords_of_notMem _ s.none_notMem_range_trans_some,
-      ← Function.Embedding.snocNone_def, crossRatios_addMark_snocNone _ _ hv,
-      pointToward_moveMarks_inr]
+  exact ⟨g, fun l ↦ by
+    rw [remarkCoords_eq_crossRatio_pointToward hp hC hb hv, crossRatio_eq_smul _ h0 h1 h2]⟩
 
 /-- **The cross ratios of `remarkBase` in normalized coordinates.** At a position `p`, for a
 quadruple `q` and three labels `s` such that the coordinates `remarkCoords s p` of `q 0`, `q 1`,
@@ -777,6 +836,59 @@ theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 
   obtain ⟨g, hg⟩ := exists_pgl_smul_pointToward_remarkTree hp hC hb hs
   exact ⟨s, by simpa only [hg, ne_eq, smul_left_cancel_iff] using hv⟩
 
+omit [DecidableEq K] [DecidableEq M] in
+/-- **Three labels in which a triple has distinct coordinates.** At a position `p`, for every
+triple of labels `t` there are three labels `s` such that the coordinates `remarkCoords s p` of
+`t 0`, `t 1`, `t 2` are pairwise distinct. -/
+theorem exists_injective_remarkCoords (hp : p ∈ remarkPositions h) (t : Fin 3 ↪ K ⊕ M) :
+    ∃ s : Fin 3 ↪ K ⊕ M, Function.Injective fun k ↦ remarkCoords s p (t k) := by
+  classical
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  -- A component on which the marks of `t` lie apart in the tree with moved marks, and three
+  -- labels whose marks in `C` lie apart on it.
+  obtain ⟨v, hv⟩ := (remarkTree hC hp hb).exists_injective_pointToward t
+  obtain ⟨s, hs⟩ := exists_embedding_injective_pointToward hC v
+  obtain ⟨g, hg⟩ := exists_pgl_smul_pointToward_remarkTree hp hC hb hs
+  exact ⟨s, fun i j hij ↦ hv (by simpa only [hg, smul_left_cancel_iff] using hij)⟩
+
+/-- **The cross ratios of `remarkMove` in normalized coordinates.** At a position `p` and a point
+`w` of the fibre over `p.1`, nodes allowed, for a quadruple `q` of `Option (K ⊕ M)` and three
+labels `s` such that the coordinates `remarkMoveCoords s p w` of `q 0`, `q 1`, `q 2` are pairwise
+distinct, the cross ratio of `remarkMove h p w` at `q` is the cross ratio of the coordinates of
+`q 0`, `q 1`, `q 2`, `q 3`. -/
+theorem coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords (hp : p ∈ remarkPositions h)
+    {w : Moduli (Option (K ⊕ M))} (hw : proj h w = p.1) (q : Fin 4 ↪ Option (K ⊕ M))
+    {s : Fin 3 ↪ K ⊕ M}
+    (h01 : remarkMoveCoords s p w (q 0) ≠ remarkMoveCoords s p w (q 1))
+    (h02 : remarkMoveCoords s p w (q 0) ≠ remarkMoveCoords s p w (q 2))
+    (h12 : remarkMoveCoords s p w (q 1) ≠ remarkMoveCoords s p w (q 2)) :
+    (remarkMove h p w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) q =
+      crossRatio (remarkMoveCoords s p w (q 0)) (remarkMoveCoords s p w (q 1))
+        (remarkMoveCoords s p w (q 2)) (remarkMoveCoords s p w (q 3)) := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  obtain ⟨v, hv⟩ := C.exists_injective_pointToward s
+  obtain ⟨g0, g1, g2⟩ := Fin.injective_three_iff.1 hv
+  obtain ⟨g, h0, h1, h2⟩ := exists_pgl_smul_eq_zero_one_infty g0 g1 g2
+  obtain ⟨z, hz⟩ : ∃ z, (fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩ = z := ⟨_, rfl⟩
+  -- Every coordinate is the image under `g` of the projection onto `v` of its mark in the tree
+  -- with the marks moved and the extra mark at `z`.
+  have hg : ∀ l, remarkMoveCoords s p w l =
+      g • l.elim ((remarkTree hC hp hb).pointTowardPoint v z) ((remarkTree hC hp hb).pointToward v)
+    | none => by
+      have hwz : w = (fiberHomeomorph hC z : Moduli (Option (K ⊕ M))) := by
+        rw [← hz, Homeomorph.apply_symm_apply]
+      rw [Option.elim_none, ← crossRatio_eq_smul _ h0 h1 h2, remarkMoveCoords_none, hwz,
+        normalizedCoords_fiberHomeomorph_none hC hv]
+      exact congrArg _ (pointTowardPoint_withMarking C _ v z).symm
+    | Option.some l => by
+      rw [Option.elim_some, ← crossRatio_eq_smul _ h0 h1 h2, remarkMoveCoords_some,
+        remarkCoords_eq_crossRatio_pointToward hp hC hb hv]
+  simp only [hg, ne_eq, smul_left_cancel_iff] at h01 h02 h12 ⊢
+  rw [crossRatio_smul, remarkMove_eq hp hC hb hw, coe_toModuli, crossRatios_stabilize, hz,
+    crossRatios_addMark (remarkTree hC hp hb) z
+      (Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩),
+    OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
+
 end RemarkCoords
 
 /-! ### Smoothness of `remarkBase` -/
@@ -804,6 +916,23 @@ theorem contMDiff_remarkCoords (s : Fin 3 ↪ K ⊕ M) (l : K ⊕ M) :
   · exact (Moduli.contMDiff_normalizedCoords (s.trans .some) none).comp
       ((contMDiff_subtypeVal_curveSmoothLocus (K ⊕ M)).comp
         ((contMDiff_apply (i := j)).comp contMDiff_snd))
+
+/-- **The coordinates `remarkMoveCoords` are smooth.** For three labels `s` and a label `l` of
+`Option (K ⊕ M)`, the coordinate `remarkMoveCoords s p x l` is a smooth function of the pair `p`
+and the point `x` of the smooth locus of the universal curve: for the extra mark `none` it is a
+normalized coordinate of `x`, and for a mark `some l` it is `remarkCoords s p l`
+(`contMDiff_remarkCoords`). -/
+theorem contMDiff_remarkMoveCoords (s : Fin 3 ↪ K ⊕ M) (l : Option (K ⊕ M)) :
+    ContMDiff ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
+        (ModelWithCorners.pi fun _ : M ↦
+          𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))).prod
+          (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+      𝓘(ℝ, ℂ) ∞ fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+        curveSmoothLocus (K ⊕ M) ↦ remarkMoveCoords s z.1 (z.2 : Moduli (Option (K ⊕ M))) l := by
+  rcases l with _ | l
+  · exact (Moduli.contMDiff_normalizedCoords (s.trans .some) none).comp
+      ((contMDiff_subtypeVal_curveSmoothLocus (K ⊕ M)).comp contMDiff_snd)
+  · exact (contMDiff_remarkCoords s l).comp contMDiff_fst
 
 variable [DecidableEq K] [DecidableEq M] {h : 3 ≤ Fintype.card (K ⊕ M)}
 
@@ -865,6 +994,160 @@ theorem contMDiffOn_remarkBase :
       (hs.fun_comp OnePoint.affineChart) (congrArg OnePoint.affineChart h₀)
 
 end SmoothRemark
+
+/-! ### `remarkMove` on the smooth locus and its smoothness -/
+
+section SmoothRemarkMove
+
+open TreeCurve Filter Topology
+open scoped Manifold ContDiff Moduli
+
+variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+
+variable (h : 3 ≤ Fintype.card (K ⊕ M)) in
+open Classical in
+/-- **`remarkMove` on the smooth locus.** The map `remarkMove h p`, read on the smooth locus of the
+universal curve: a point `x` goes to `remarkMove h p x` where that is off `nodeLocus`, and stays
+where it is otherwise. At a position in `remarkChartSet h τ` and a point over its base point, it is
+`remarkMove` (`coe_remarkMoveLift`). -/
+def remarkMoveLift (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M)))
+    (x : curveSmoothLocus (K ⊕ M)) : curveSmoothLocus (K ⊕ M) :=
+  if hx : remarkMove h p x ∈ (nodeLocus (K ⊕ M))ᶜ then ⟨_, hx⟩ else x
+
+variable {h : 3 ≤ Fintype.card (K ⊕ M)}
+
+/-- Where `remarkMove h p x` is off `nodeLocus`, the lift is `remarkMove h p x`. -/
+theorem coe_remarkMoveLift_of_notMem {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    {x : curveSmoothLocus (K ⊕ M)} (hx : remarkMove h p x ∉ nodeLocus (K ⊕ M)) :
+    (remarkMoveLift h p x : Moduli (Option (K ⊕ M))) = remarkMove h p x := by
+  simp [remarkMoveLift, hx]
+
+/-- Where `remarkMove h p x` is on `nodeLocus`, the lift is `x`. -/
+theorem remarkMoveLift_of_mem {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    {x : curveSmoothLocus (K ⊕ M)} (hx : remarkMove h p x ∈ nodeLocus (K ⊕ M)) :
+    remarkMoveLift h p x = x := by
+  simp [remarkMoveLift, hx]
+
+/-- **The lift is `remarkMove` near the marks.** At a position `p` in `remarkChartSet h τ` and a
+point `x` of the smooth locus over `p.1`, the lift `remarkMoveLift h p x` is `remarkMove h p x`:
+there the tree with moved marks is stable, so `remarkMove h p` keeps the smooth locus. -/
+theorem coe_remarkMoveLift {τ : M → Fin 3 ↪ K ⊕ M}
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
+    (hp : p ∈ remarkChartSet h τ ∩ remarkPositions h) {x : curveSmoothLocus (K ⊕ M)}
+    (hx : proj h x = p.1) :
+    (remarkMoveLift h p x : Moduli (Option (K ⊕ M))) = remarkMove h p x := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  exact coe_remarkMoveLift_of_notMem ((remarkMove_mem_nodeLocus_iff hp.2 hC hb
+    (isStable_remarkTree_of_mem_remarkChartSet hp.2 hp.1 hC hb) hx).not.2 x.property)
+
+/-- **`remarkMove` is smooth off the nodes.** The map `((p, x) ↦ remarkMoveLift h p x)` is smooth
+on the pairs of a position `p` in `remarkChartSet h τ` and a point `x` of the smooth locus over
+`p.1`, from the product of the model of the pairs (that of `contMDiffOn_remarkBase`) with the model
+of the smooth locus, to the model of the smooth locus. In the product chart at the image of a
+point, the first coordinate is that of `remarkBase h p` (`proj_remarkMove`), smooth by
+`contMDiffOn_remarkBase`, and the fibre coordinate is, nearby, a cross ratio of the smooth
+coordinates `remarkMoveCoords s` (`coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords`), for
+three labels `s` in which the marks of the chart have distinct coordinates. The same cross ratios
+show that the image stays in the source of the chart, so that
+`contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart` applies. -/
+theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
+    (τ : M → Fin 3 ↪ K ⊕ M) :
+    ContMDiffOn ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
+        (ModelWithCorners.pi fun _ : M ↦
+          𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))).prod
+          (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)) ∞
+      (fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) × curveSmoothLocus (K ⊕ M) ↦
+        remarkMoveLift h z.1 z.2)
+      {z | z.1 ∈ remarkChartSet h τ ∩ remarkPositions h ∧ proj h z.2 = z.1.1} := by
+  intro z₀ hz₀
+  set S := {z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) × curveSmoothLocus (K ⊕ M) |
+    z.1 ∈ remarkChartSet h τ ∩ remarkPositions h ∧ proj h z.2 = z.1.1}
+  set f := fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+    curveSmoothLocus (K ⊕ M) ↦ remarkMoveLift h z.1 z.2
+  have hfS (z) (hz : z ∈ S) : (f z : Moduli (Option (K ⊕ M))) = remarkMove h z.1 z.2 :=
+    coe_remarkMoveLift hz.1 hz.2
+  set t := curveSmoothLocusTriple (f z₀)
+  have hsrc := mem_fibreCoordChart_curveSmoothLocusTriple_source (f z₀)
+  -- Three labels `s` in which the marks of `t` have distinct coordinates at `z₀`.
+  obtain ⟨s, hs⟩ := exists_injective_remarkCoords hz₀.1.2 t
+  -- The coordinates and the cross ratios with the marks of `t`.
+  set c := fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+    curveSmoothLocus (K ⊕ M) ↦ remarkMoveCoords s z.1 (z.2 : Moduli (Option (K ⊕ M)))
+  have hc := contMDiff_remarkMoveCoords s
+  set G := fun z l ↦ OnePoint.crossRatio (c z (some (t 0))) (c z (some (t 1)))
+    (c z (some (t 2))) (c z l)
+  obtain ⟨hs01, hs02, hs12⟩ := Fin.injective_three_iff.1 hs
+  have hG (l : Option (K ⊕ M)) : ContinuousAt (fun z ↦ G z l) z₀ :=
+    (hc _).continuous.continuousAt.crossRatio (hc _).continuous.continuousAt
+      (hc _).continuous.continuousAt (hc _).continuous.continuousAt hs01 hs02 hs12
+  have hne : ∀ᶠ z in 𝓝 z₀, Function.Injective fun k ↦ c z (some (t k)) := by
+    have hcc (l : Option (K ⊕ M)) : Continuous fun z ↦ c z l := (hc l).continuous
+    filter_upwards [((isOpen_ne_fun (hcc (some (t 0))) (hcc (some (t 1)))).inter
+      ((isOpen_ne_fun (hcc (some (t 0))) (hcc (some (t 2)))).inter
+        (isOpen_ne_fun (hcc (some (t 1))) (hcc (some (t 2)))))).mem_nhds (x := z₀)
+        ⟨hs01, hs02, hs12⟩] with z hz
+    exact Fin.injective_three_iff.2 hz
+  -- Near `z₀`, within `S`, the normalized coordinates of the image are the cross ratios `G`.
+  have hnc : ∀ᶠ z in 𝓝[S] z₀, ∀ l, normalizedCoords
+      ((f z : Moduli (Option (K ⊕ M))) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
+        (t.trans .some) l = G z l := by
+    filter_upwards [nhdsWithin_le_nhds hne, self_mem_nhdsWithin] with z hz hzS l
+    rw [hfS z hzS]
+    refine normalizedCoords_eq_crossRatio (f := c z) (t := t.trans .some) hz (fun i hi ↦ ?_) l
+    exact coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords hzS.1.2 hzS.2 _
+      (hz.ne (by decide : (0 : Fin 3) ≠ 1)) (hz.ne (by decide : (0 : Fin 3) ≠ 2))
+      (hz.ne (by decide : (1 : Fin 3) ≠ 2))
+  have hval (y : Moduli (Option (K ⊕ M))) : (y : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
+      t.snocNone = normalizedCoords (y : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
+        (t.trans .some) none := by
+    rw [normalizedCoords_of_notMem _ t.none_notMem_range_trans_some,
+      Function.Embedding.snocNone_def]
+  have hnc₀ := hnc.self_of_nhdsWithin hz₀
+  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1 hsrc
+  rw [hval, hnc₀] at hfin
+  rw [uniqueCoordLocus_def, mem_ofPred_eq] at huniq
+  simp only [hnc₀] at huniq
+  have hsub : ∀ᶠ z in 𝓝 z₀, ∀ i : K ⊕ M, G z₀ (some i) ≠ G z₀ none →
+      G z (some i) ≠ G z none :=
+    eventually_all.2 fun i ↦ by
+      by_cases hi : G z₀ (some i) = G z₀ none
+      · exact Eventually.of_forall fun _ h ↦ absurd hi h
+      · filter_upwards [((hG (some i)).prodMk (hG none)).eventually
+          ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hi)] with z hz
+        exact fun _ ↦ hz
+  -- Near `z₀`, within `S`, the image lies in the source of the chart for `t`, where the chart
+  -- reads it as `remarkBase` and the cross ratio `G` of the extra mark.
+  have hmem : ∀ᶠ z in 𝓝[S] z₀, (f z : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h t).source := by
+    filter_upwards [hnc, nhdsWithin_le_nhds hsub,
+      nhdsWithin_le_nhds ((hG none).eventually_ne hfin)] with z hz hz1 hz2
+    refine (mem_fibreCoordChart_source_iff h t).2 ⟨?_, by rwa [hval, hz]⟩
+    rw [uniqueCoordLocus_def, mem_ofPred_eq]
+    simp only [hz]
+    exact huniq.anti fun i hi ↦ by_contra fun hne ↦ hz1 i hne hi
+  have hchart : ∀ᶠ z in 𝓝[S] z₀, fibreCoordChart h t (f z) =
+      (remarkBase h z.1, OnePoint.affineChart (G z none)) := by
+    filter_upwards [hnc, self_mem_nhdsWithin] with z hz hzS
+    rw [fibreCoordChart_apply, hval, hz, hfS z hzS, proj_remarkMove hzS.1.2 hzS.2]
+  have hB : ContMDiffWithinAt ((𝓘(ℝ, EuclideanSpace ℝ
+      (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod (ModelWithCorners.pi fun _ : M ↦
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))).prod
+          (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))) ∞
+      (fun z ↦ remarkBase h z.1) S z₀ :=
+    (contMDiffOn_remarkBase.comp contMDiff_fst.contMDiffOn fun z (hz : z ∈ S) ↦ hz.1.2) z₀ hz₀
+  have hA := OnePoint.contMDiffAt_affineChart_crossRatio hfin (hc _).contMDiffAt
+    (hc _).contMDiffAt (hc _).contMDiffAt (hc _).contMDiffAt
+  -- In the chart for `t`, the image reads as the smooth pair of `remarkBase` and `G`.
+  have hchart₀ := hchart.self_of_nhdsWithin hz₀
+  exact contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart hmem
+    (hB.congr_of_eventuallyEq
+      (hchart.mono fun z hz ↦ by dsimp only; rw [← fst_fibreCoordChart h t, hz])
+      (by rw [← fst_fibreCoordChart h t, hchart₀]))
+    (hA.contMDiffWithinAt.congr_of_eventuallyEq (hchart.mono fun z hz ↦ by dsimp only; rw [hz])
+      (by rw [hchart₀]))
+
+end SmoothRemarkMove
 
 end SymplecticGeometry.StableCurve
 

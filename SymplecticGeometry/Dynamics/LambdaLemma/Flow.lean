@@ -168,6 +168,23 @@ theorem FlowConeEstimates.norm_snd_le_norm_snd_apply [NormedSpace ℝ Eᵤ] [Com
     (zero_lt_one.trans_le hm) (add_le_of_add_mul_one_add_le hmS) hx
   exact (le_mul_of_one_le_left (norm_nonneg _) (by exact_mod_cast hm)).trans this
 
+/-- Under `SymplecticGeometry.FlowBoxEstimates`, the time-`v` maps, `0 < v ≤ 1`, send each point
+of the box on the stable axis `y = 0` into the box: the stable coordinate does not grow, since
+`k ≤ 1`, and the point stays on the axis. -/
+theorem FlowBoxEstimates.apply_mem_of_snd_eq_zero [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
+    (hΦs : FlowBoxEstimates Φ r S) :
+    ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, x.2 = 0 →
+      Φ v x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := fun v hv x hx hx0 ↦ by
+  obtain ⟨k, _, _, _, hk, -, -, -, hF⟩ := hΦs.exists_boxEstimates v hv
+  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.1)
+  refine ⟨mem_closedBall_zero_iff.2 ?_, ?_⟩
+  · exact (norm_fst_apply_le_mul_norm_fst hF.fst_apply_zero_left hF.norm_fst_sub_le hx).trans
+      ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk)).trans
+        (mem_closedBall_zero_iff.1 hx.1))
+  · rw [mem_closedBall_zero_iff, hΦs.flowConeEstimates.snd_apply_eq_zero v hv x hx hx0,
+      norm_zero]
+    exact hr
+
 /-- An orbit segment of length `T ≤ 1` with both ends in the box `‖x‖, ‖y‖ ≤ r` lies in the box,
 when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a semiflow on the box, and the time-`v` maps,
 `0 < v ≤ 1`, send points of the box into the slab `‖x‖ ≤ r`, keep the stable axis `y = 0` and

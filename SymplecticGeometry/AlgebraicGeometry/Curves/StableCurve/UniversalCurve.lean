@@ -200,6 +200,8 @@ described in `NodeLocus.lean`.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_fiberHomeomorph`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_eq_markSection_iff`: the image of
   a point lies over the point of the tree, and it is on the section of a label only at its mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.normalizedCoords_fiberHomeomorph_none`: the normalized
+  coordinate of the new mark of the image of a point, as a cross ratio on a component.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_contraction`,
   `SymplecticGeometry.StableCurve.TreeCurve.mapsTo_forget_optionMap`,
   `SymplecticGeometry.StableCurve.TreeCurve.forget_fiberHomeomorph`: forgetting marks maps the
@@ -1036,6 +1038,21 @@ image under `fiberHomeomorph` of each point of the glued curve to the point of `
 theorem proj_fiberHomeomorph (hC : C.IsStable) (x : GluedCurve C.data) :
     proj (C.three_le_card_of_isStable hC) (fiberHomeomorph hC x) = C.toModuli hC :=
   (fiberHomeomorph hC x).property
+
+/-- **The fibre coordinate of a point of the glued curve.** If the marks of three labels `s`
+project onto a component `v` of a stable tree `C` at pairwise distinct points, then for a point
+`x` of the glued curve, the normalized coordinate of the mark `none` of `fiberHomeomorph hC x`
+with respect to the marks `some (s 0)`, `some (s 1)`, `some (s 2)` is the cross ratio of these
+three projections with the projection of `x` onto `v`. -/
+theorem normalizedCoords_fiberHomeomorph_none (hC : C.IsStable) {s : Fin 3 ↪ L} {v : C.V}
+    (hv : Function.Injective fun k ↦ C.pointToward v (s k)) (x : GluedCurve C.data) :
+    normalizedCoords ((fiberHomeomorph hC x : Moduli (Option L)) :
+        (Fin 4 ↪ Option L) → OnePoint ℂ) (s.trans .some) none =
+      OnePoint.crossRatio (C.pointToward v (s 0)) (C.pointToward v (s 1))
+        (C.pointToward v (s 2)) (C.pointTowardPoint v x) := by
+  rw [fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
+    normalizedCoords_of_notMem _ s.none_notMem_range_trans_some,
+    ← Function.Embedding.snocNone_def, crossRatios_addMark_snocNone _ _ hv]
 
 /-- **Only the mark of `i` goes to the section of `i`.** For a stable tree of spheres `C`, the
 image under `fiberHomeomorph` of a point `x` of the glued curve is the value of `markSection i` at

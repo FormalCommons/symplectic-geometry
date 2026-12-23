@@ -53,7 +53,8 @@ by the step.
   the radii and transition times of the boxes `1, …, n` changed, whose chains at the parameter
   `τ = 0` are broken along the given trajectory.
 
-The moves of the step's output along the orbits of its chains are in `ParamChainMove/Succ.lean`.
+The moves of the step's output along the orbits of its chains are in
+`ParamChainMove/Succ/Basic.lean`.
 
 ## References
 
