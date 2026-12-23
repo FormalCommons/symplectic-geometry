@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
 
 /-!
 # Exit graphs along a parametrization of chains

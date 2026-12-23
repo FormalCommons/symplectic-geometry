@@ -42,7 +42,7 @@ set of `c`, and meet the stable set of `c'` in points that a homeomorphism match
 ball. These are the entrance discs of the next box when one glues through several boxes.
 
 These discs are maps `ker B'.P → range B'.P`, the coordinates in which the uniform box transition
-works. The chains of `CornerModel.lean` and the gluing through one box take entrance discs as maps
+works. The chains of `CornerModel/` and the gluing through one box take entrance discs as maps
 `B'.unstable → B'.stable`, read on `M` by `B'.read`.
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` restates the
 result for the discs carried to these factors by `B'.stableEquivRange` and `B'.unstableEquivKer`
@@ -64,7 +64,7 @@ So no compactness of `Q` is needed. Compactness enters only for the size of the 
 compact set `K ⊆ Q` of members, the discs near `τ = 0`, `s = 0` on a small ball stay in an open
 set that contains the points `Γ' 0 p 0 0`, such as a ball around `0` whose radius is larger than
 their norms (`SymplecticGeometry.exists_lipschitzOnWith_mapsTo_of_isCompact`), so they can serve
-as the entrance discs of the next box in `CornerModel.lean`.
+as the entrance discs of the next box in `CornerModel/ParamChains.lean`.
 
 The step follows Tau Ceti's model of the gluing through two boxes,
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
@@ -82,7 +82,7 @@ uniform box transition takes its place.
   coordinate `ν` at box `c` of their points.
 * `SymplecticGeometry.exists_lipschitzOnWith_mapsTo_of_isCompact`: over a compact set of
   members, jointly continuous discs whose points `Γ' 0 p 0 0` lie in an open set stay in it near
-  `τ = 0`, `s = 0` on a small ball: the hypotheses on entrance discs in `CornerModel.lean`.
+  `τ = 0`, `s = 0` on a small ball: the hypotheses on entrance discs in `CornerModel/`.
 
 ## References
 
@@ -733,8 +733,8 @@ there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ
 family `(τ, p, s) ↦ Γ' τ p s` on `[0, τ₁] × K × closedBall 0 δ₁'` is `L'`-Lipschitz on the
 closed ball of radius `ρ`, maps it into `O`, and is continuous in `(τ, p, s)` at each of its
 points. When `O` is the open ball of radius `R`, these are the hypotheses on the entrance discs
-of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` (`CornerModel.lean`), with radius `R`;
-when `W` is a normed group and `0 ∉ O`, the discs also miss `0`.
+of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` (`CornerModel/BoxPieces.lean`), with
+radius `R`; when `W` is a normed group and `0 ∉ O`, the discs also miss `0`.
 
 The bound uses only the joint continuity, through Mathlib's
 `IsCompact.eventually_forall_of_forall_eventually`. -/
