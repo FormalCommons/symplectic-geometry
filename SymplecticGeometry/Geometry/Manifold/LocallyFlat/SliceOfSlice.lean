@@ -17,8 +17,9 @@ takes values in `(F₁ × F₂) × H₂`. This file cuts `C` out of `T` in two s
 coordinate.
 
 * **The first step.** `SymplecticGeometry.IsNormalCoordinate.fstSlice` is the set `C₁` of the
-  points of the sources of the charts `SymplecticGeometry.IsNormalCoordinate.chart` at which the
-  first component `ν₁ = (ν ·).1` vanishes. It contains `C`
+  points of the chart domain `SymplecticGeometry.IsNormalCoordinate.chartDomain` of `ν`, the union
+  of the sources of the charts `SymplecticGeometry.IsNormalCoordinate.chart`, at which the first
+  component `ν₁ = (ν ·).1` vanishes. It contains `C`
   (`SymplecticGeometry.IsNormalCoordinate.subset_fstSlice`). Followed by the reassociation
   `(F₁ × F₂) × H₂ ≃ₜ F₁ × (F₂ × H₂)`, the charts of `ν` are normal slice charts of `(ν₁, C₁)` for
   the model `𝓘(𝕜, F₂).prod I₂` of `C₁`
@@ -118,28 +119,27 @@ variable {ν : T → F₁ × F₂} {C : Set T} (h : IsNormalCoordinate I I₂ ν
 /-! ### The first slice -/
 
 /-- **The first slice** `C₁` of a normal coordinate `ν : T → F₁ × F₂` of `C`: the points of the
-sources of the charts `IsNormalCoordinate.chart` at which the first component of `ν` vanishes. -/
+chart domain of `ν` (`IsNormalCoordinate.chartDomain`) at which the first component of `ν`
+vanishes. -/
 noncomputable def fstSlice : Set T :=
-  (⋃ x : C, (h.chart x).source) ∩ {y | (ν y).1 = 0}
+  (h.chartDomain : Set T) ∩ {y | (ν y).1 = 0}
 
-theorem fstSlice_def : h.fstSlice = (⋃ x : C, (h.chart x).source) ∩ {y | (ν y).1 = 0} :=
+theorem fstSlice_def : h.fstSlice = (h.chartDomain : Set T) ∩ {y | (ν y).1 = 0} :=
   (rfl)
 
-theorem mem_fstSlice_iff {y : T} :
-    y ∈ h.fstSlice ↔ (∃ x : C, y ∈ (h.chart x).source) ∧ (ν y).1 = 0 := by
-  simp [fstSlice_def]
+theorem mem_fstSlice_iff {y : T} : y ∈ h.fstSlice ↔ y ∈ h.chartDomain ∧ (ν y).1 = 0 := by
+  rw [fstSlice_def, mem_inter_iff, SetLike.mem_coe, mem_ofPred_eq]
 
 /-- On the source of a chart of `ν`, the first slice is the zero set of the first component of
 `ν`. -/
 theorem mem_fstSlice_iff_of_mem_source (x : C) {y : T} (hy : y ∈ (h.chart x).source) :
     y ∈ h.fstSlice ↔ (ν y).1 = 0 :=
-  h.mem_fstSlice_iff.trans (and_iff_right ⟨x, hy⟩)
+  h.mem_fstSlice_iff.trans (and_iff_right (h.chart_source_subset_chartDomain x hy))
 
 /-- The slice lies in the first slice. -/
-theorem subset_fstSlice : C ⊆ h.fstSlice := fun x hx ↦ by
-  rw [h.mem_fstSlice_iff_of_mem_source ⟨x, hx⟩ (h.mem_chart_source ⟨x, hx⟩),
-    ((h.isNormalSliceChart_chart ⟨x, hx⟩).mem_iff (h.mem_chart_source ⟨x, hx⟩)).1 hx,
-    Prod.fst_zero]
+theorem subset_fstSlice : C ⊆ h.fstSlice := fun x hx ↦
+  h.mem_fstSlice_iff.2 ⟨h.subset_chartDomain hx, by
+    rw [(h.mem_iff_of_mem_chartDomain (h.subset_chartDomain hx)).1 hx, Prod.fst_zero]⟩
 
 /-- The chart of `ν` at `x` followed by the reassociation `(F₁ × F₂) × H₂ ≃ₜ F₁ × (F₂ × H₂)`: a
 normal slice chart of the first slice (`IsNormalCoordinate.isNormalSliceChart_fstSliceChart`). -/
@@ -243,7 +243,7 @@ witness. -/
 theorem isNormalCoordinate_fstSlice :
     IsNormalCoordinate I (𝓘(𝕜, F₂).prod I₂) (fun y ↦ (ν y).1) h.fstSlice :=
   isNormalCoordinate_iff.2 fun y hy ↦
-    have ⟨x, hx⟩ := (h.mem_fstSlice_iff.1 hy).1
+    have ⟨x, hx⟩ := h.mem_chartDomain_iff.1 (h.mem_fstSlice_iff.1 hy).1
     ⟨h.fstSliceChart x, by simpa using hx, h.isNormalSliceChart_fstSliceChart x⟩
 
 /-! ### The second step -/
