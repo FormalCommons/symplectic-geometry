@@ -1257,11 +1257,14 @@ $[0,\infty)^G\times\mathbb R^N$ stratified by its corners), and its
 equivariant form for the modified thickenings of
 `SmallHamiltonian/Thickening.lean`. The files, in order:
 
-- `Gluing/Linear.lean`: the linearized operator of a trajectory on a
-  simplex in weighted Sobolev spaces with weights below the spectral gap
-  of the asymptotic operators, Fredholm with the index of the grading
-  difference plus the dimension of the simplex minus one, from Tau Ceti's
-  semi-Fredholm and asymptotic operator files.
+- `Gluing/Linear/`: the index of the weighted realization `x.sobolevL`
+  of the linearized operator of a thickened trajectory on a simplex, with
+  weights below the spectral gaps of the asymptotic operators: the grading
+  difference plus the dimension of the simplex plus the dimensions of the
+  obstruction spaces. The curve is fixed in that operator, so the
+  translations of the cylinders, which the flow spaces divide out, are
+  still among its solutions; the local model of `LocalModel.lean` takes
+  them out. See *The index theorem of `Gluing/Linear/`* below.
 - `Gluing/Pregluing.lean`: pregluing of a broken
   trajectory at its orbits, nodes and flow-line breaks, on a manifold,
   with the thickening parameters, extending `Floer/Pregluing/`.
@@ -1278,6 +1281,197 @@ equivariant form for the modified thickenings of
 
 The building issues of this folder are the largest of the part; each is
 split again when it is opened if it exceeds a few hundred lines.
+
+#### The index theorem of `Gluing/Linear/`
+
+Building issue 6 builds on the weighted realization of *Floer
+trajectories* (`Thickening/Regular/Sobolev/`, its subsection *The
+comparison with weighted Sobolev spaces*) and adds only its index, as the
+approving review of #23871 asks. Below, `x : Floer.ThickenedTrajectory σ p
+q h 𝔰 I` with `σ : JHSimplex ω n`, so `p` and `q` are the capped ends at
+$s=+\infty$ and $s=-\infty$, and the exponent of the Sobolev spaces is
+written `r`, `2 < r < ∞`, as `p` is taken.
+
+**The operator.** The theorem is about `x.sobolevL w Φ 𝒜 κ r` itself, for
+unfoldings `w`, frames `Φ i : x.CylinderFrame i F` along the cylinders,
+bundle atlases `𝒜 a` on the spheres and an admissible weight
+(`x.IsAdmissibleWeight Φ κ δ`); it is Fredholm by
+`x.isFredholm_sobolevL`. Its domain is that of `Weighted.lean`: weighted
+`W^{1,r}` sections on the cylinders, `W^{1,r}` sections on the spheres
+that agree at the nodes, the directions `ċ` of the flow lines and the
+directions `ė` of the vectors. A trajectory with no thickening datum is
+the case `I = ∅`, and the spheres cannot be left out, since the gluing of
+`Newton.lean` and `LocalModel.lean` is at nodes too; so there is one
+theorem, not a second one for trajectories without spheres.
+
+**The statement.** `Floer.ThickenedTrajectory.index_sobolevL`, in
+`Gluing/Linear/Basic.lean`: for an admissible weight and `2 < r < ∞`,
+
+`((x.sobolevL w Φ 𝒜 κ r).index : ℤ) = q.grading - p.grading + n + ∑ α : I, finrank ℝ α.val.2.E`,
+
+with `grading` the plan's grading of `Moduli/Orbit.lean` (or of
+`LoopCappedOrbit.lean`, once trajectories are indexed by
+$(\sigma,x,y,\beta)$; then the first two terms are
+$\operatorname{gr}(\bar y)-\operatorname{gr}(\bar y+\beta)$ for any
+capping $\bar y$ of $y$, which `grading_vadd` shows does not depend on
+$\bar y$). The terms come from the pieces of the domain:
+
+- the cylinder `i`, from the capped orbit $\bar a_i$ at its end
+  $s=-\infty$ to $\bar a_i+\beta_i$ at $s=+\infty$, with $\beta_i$ the
+  class of the cylinder alone: index
+  $\operatorname{gr}(\bar a_i)-\operatorname{gr}(\bar a_i+\beta_i)$;
+- the sphere `a`, of class $A_a$: index $\dim M+2c_1(A_a)$, by Riemann–Roch;
+- the node of each sphere toward the cylinders, one per sphere since the
+  dual graph is a tree: $\dim M$ conditions, independent because the
+  values of `W^{1,r}` sections at a point of a sphere are arbitrary. The
+  breaking punctures between cylinders give no condition: the orbits there
+  are fixed, and the weighted sections tend to zero;
+- the directions `ċ i`: the dimension of the open face of `σ` that holds
+  the line `i`, the difference of its two vertices, so `n` in all, as
+  consecutive lines share a vertex and the chain starts at `0` and ends
+  at `n`;
+- the directions `ė`: $\sum_\alpha\dim E_\alpha$;
+- the extra marks add nothing: the curve is fixed, the marks enter only
+  through the values of the sections in the finite term, and their
+  transversality to the divisors is not a condition of `sobolevL` (it is
+  used in `LocalModel.lean`); the terms of finite rank add nothing.
+
+The cylinders and spheres add up to `q.grading - p.grading`, since the
+class of the trajectory is the sum of the $\beta_i$ and the $A_a$, and
+adding a spherical class $A$ to a capping lowers the grading by
+$2c_1(A)$ (`grading_vadd`). The curve being fixed, a solution of the
+linearized equation may still move each cylinder along $s$ together with
+its line on the simplex; for an unbroken trajectory with no spheres and
+`I = ∅`, the flow space has dimension one less than the index,
+$\operatorname{gr}q-\operatorname{gr}p+n-1$. The count of the moduli of
+the curve, of the translations and of the marks is `LocalModel.lean`'s.
+
+**Signs.** Tau Ceti's index of a cylinder is
+$\mathrm{CZ}(\Psi_+)-\mathrm{CZ}(\Psi_-)$, its loops at $s=\pm\infty$,
+and the plan's grading is $\operatorname{gr}=n_M-\mu$ with $\mu$ Tau
+Ceti's Conley–Zehnder index, $\dim M=2n_M$ (*Floer trajectories*, *Signs:
+the plan against Tau Ceti*). So a cylinder from $\bar a$ at $-\infty$ to
+$\bar b$ at $+\infty$ has index
+$\mu(\bar b)-\mu(\bar a)=\operatorname{gr}(\bar a)-\operatorname{gr}(\bar b)$.
+
+**The weight.** On `ζ = exp κ • η` the operator is shifted by
+`-deriv κ s`, which moves the limit loops to `Φ.limitLoop ± ∓ δ • I`.
+`IsAdmissibleWeight` asks those loops to be nondegenerate for every weight
+`δ' ∈ Icc 0 δ`, not only for `δ`. So the operators of the weights
+`t • κ`, `t ∈ [0, 1]`, form a continuous family, in the `L^∞` norm of the
+coefficients, of Fredholm operators (the cylinder parametrix
+`TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible`,
+with the models invertible by
+`TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`),
+and the index at `t = 1` is that at `t = 0`, without weight (Tau Ceti's
+`ContinuousOn.index_eq_of_isPreconnected`). No term for the kernels of
+the asymptotic operators enters: it would only for a weight above a
+spectral gap, which `IsAdmissibleWeight` excludes.
+
+**The Tau Ceti theorems.** Of the three that compute the index of a
+cylinder operator, only
+`TauCeti.Floer.index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub`
+(`Floer/Sobolev/PathOfLoops.lean`) applies: it takes any coefficient field
+$\partial_s+i(\partial_t-S(s,t))$ whose loops tend at the ends to
+infinitesimally symplectic loops with nondegenerate return maps, which is
+the form of `frameCoeff Φ`; nothing is asked of $S$ in the middle, where
+the frame is not unitary. The other two,
+`TauCeti.SymplecticForm.index_floerWeightedSobolevOperator_eq_conleyZehnderIndex_sub`
+(`Floer/Sobolev/WeightedIndex.lean`) and
+`index_floerSobolevOperator_eq_orbitConleyZehnderIndex_sub`
+(`Floer/Sobolev/TrajectoryIndex.lean`), are for a map into a vector space
+with Hamiltonian data and a compatible structure everywhere, which the
+frames do not give. All three are on `W^{1,2}` (`H1 F`), so the exponent
+is changed first (`Exponent.lean`, below). On the spheres the index is
+Tau Ceti's Riemann–Roch theorem
+`TauCeti.IsRealCauchyRiemannOperator.index_sobolevL_eq_two_mul_finrank_add_of_eulerChar_eq_two`
+(`Geometry/Manifold/VectorBundle/Sobolev/CauchyRiemann/SphereIndex.lean`),
+with `index_sobolevSuccL` for the order, and the Chern number of the
+pulled-back bundle read as $c_1(A_a)$ through Tau Ceti's
+`firstChernClass_pullback`. The pieces are put together with Tau Ceti's
+`ContinuousLinearMap.index_piMap` (`Analysis/Fredholm/Pi.lean`) for the
+product, `ContinuousLinearMap.index_coprod`
+(`Analysis/Fredholm/Parametric.lean`) for the finite-dimensional factor
+of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
+(`Analysis/Fredholm/Restriction.lean`) for the node subspace, and
+`ContinuousLinearMap.index_add_of_hasFiniteRange`
+(`Analysis/Fredholm/FiniteRank.lean`) for the terms of finite rank.
+
+**Files**, all in `Geometry/Symplectic/Floer/Cohomology/Gluing/Linear/`:
+
+- `Exponent.lean`:
+  `Floer.ThickenedTrajectory.CylinderFrame.index_jetOperator_frameCoeff_eq_of_two_lt`:
+  for an admissible weight and `2 < r < ∞`, the weighted operator of the
+  cylinder `i` (the operator of `Φ.frameCoeff - deriv κ • fst`) has the
+  same index on `W1p F r` as on `H1 F`. The two kernels are equal:
+  a solution in `W1p F r` is smooth (Tau Ceti's
+  `contDiff_add_continuousValue_of_ae_eq_zero`) and decays exponentially
+  with its derivatives (`Sobolev/Decay.lean`), so it is in `H1 F`; one
+  in `H1 F` is in `W1p F r` by the window-by-window estimates of
+  `Analysis/Sobolev/Cylinder/LpEstimate.lean`. The two cokernels have the
+  same dimension: an element of `L^{r'}`, $r'=r/(r-1)<2$, that annihilates
+  the range is square integrable, by the argument of Tau Ceti's
+  `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero`
+  (`Analysis/Sobolev/Cylinder/Annihilator.lean`), there for coefficients
+  that depend on `t` only, here for coefficients that depend on `s` and
+  tend to such ones, the local estimate it uses allowing this; and the
+  converse inclusion holds since $L^2$ annihilators are smooth and
+  decay. The module docstring credits that proof.
+- `Frame.lean`:
+  `Floer.ThickenedTrajectory.CylinderFrame.conleyZehnderIndex_limitLoop_sub`:
+  the Conley–Zehnder index (`(imInnerSymplecticForm F).conleyZehnderIndex`)
+  of the path `dysonSeriesLeft` of the limit loop `Φ.limitLoop` at
+  $+\infty$ minus that of the limit loop at $-\infty$ is
+  $\operatorname{gr}(\bar a_i)-\operatorname{gr}(\bar a_i+\beta_i)$.
+  The route: on the cylinder cut at $|s|=R'$, where the frame is unitary
+  at both ends, Tau Ceti's
+  `TauCeti.SmoothTwoForm.two_mul_cylinderClutchingNumber_add_frameConleyZehnderIndex_sub_eq_sub`
+  (`Geometry/Symplectic/Manifold/ConleyZehnder/RelativeChern.lean`) says
+  that the difference of the indices read in the end frames of a frame
+  complex linear over the whole cylinder is the difference read in any
+  unitary end frames plus twice the relative Chern number. For the end
+  frames of the two cappings (the frame of the reference loop carried
+  over $\bar a_i$, and over $\bar a_i+\beta_i$, as in `grading`) the
+  relative Chern number vanishes, since the second is the first carried
+  across the cylinder
+  (`TauCeti.IsSmoothCylinder.exists_unitary_isCylinderFrame`,
+  `Manifold/ConleyZehnder/Torus.lean`), and the indices read in them are
+  those of the gradings. These Tau Ceti lemmas take one structure on `M`,
+  compatible with `ω`, while `Φ` is complex linear for the structure of
+  the flow line, which depends on the point of the cylinder and is only
+  tame between the ends. So the issue first deforms these structures,
+  fixed at the ends of the cut cylinder, to compatible ones (tame
+  structures retract onto compatible ones), carrying `Φ` along, and then
+  to one structure; if that step is long, it is split off. The limit
+  loops have return maps conjugate to those of the orbits (the API of
+  `Sobolev/Frame/Basic.lean`), so for $R'$ large the indices at the cut
+  ends are those of the limit loops; the sign is that of *Signs* above.
+- `Cylinder.lean`: `Floer.ThickenedTrajectory.CylinderFrame.index_jetOperator_frameCoeff`:
+  for an admissible weight and `2 < r < ∞`, the index of the weighted
+  operator of the cylinder `i` on `W1p F r` is
+  $\operatorname{gr}(\bar a_i)-\operatorname{gr}(\bar a_i+\beta_i)$:
+  `Exponent.lean`, then the weight removed as in *The weight* above, then
+  `index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub` and
+  `Frame.lean`.
+- `Basic.lean`: `Floer.ThickenedTrajectory.index_sobolevL`, from
+  `Cylinder.lean`, Riemann–Roch on the spheres and the lemmas of
+  composition above: `sobolevL` is the restriction to the node subspace
+  of the product of the cylinder and sphere operators, extended by zero
+  on `ċ` and `ė`, plus terms of finite rank, as in the proof of
+  `x.isFredholm_sobolevL`; the codimension of the node subspace is
+  $\dim M$ times the number of spheres; the dimensions of the faces of the
+  lines add up to `n`; and the gradings add up along the chain of
+  cylinders with `grading_vadd` for the spheres.
+
+The building issues of `Gluing/Linear/`, in order; together they are
+building issue 6:
+
+1. `Exponent.lean`. Waits for `Sobolev/Frame/Basic.lean` (#24726),
+   `Sobolev/Decay.lean` (#24728) and `Sobolev/Weighted.lean` (#24730);
+   split again, kernels and cokernels, if it is large.
+2. `Frame.lean`. Waits for `Sobolev/Frame/Basic.lean` (#24726).
+3. `Cylinder.lean`. Waits for 1 and 2.
+4. `Basic.lean`. Waits for 3 and for `Sobolev/Fredholm.lean` (#24731).
 
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
 
@@ -1496,7 +1690,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 3 | Morse–Smale negative gradients | `Morse/Gradient/Basic.lean`, `Morse/Gradient/MorseSmale.lean` | — | 200 |
 | 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
-| 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory/` | 600 |
+| 6 | Linear theory of the gluing | `Gluing/Linear/` | P73 `Trajectory/` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
 | 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |

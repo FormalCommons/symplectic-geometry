@@ -43,6 +43,13 @@ exit point: the result is again a chain of the step's output, whatever the param
   `τ'' ∈ [0, a'] ^ (k + 1)` and `v''` in the ball of radius `ε'` about `z`, whether `b > 0` or
   `b = 0`, provided that the member of the chain for the step's exit graphs lies in the step's
   set of members, as it does for the values of `P'`.
+* `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq`: the two results
+  above combined. Take a chain of the step's output whose member lies in the step's set of
+  members and whose entrance point into box `k + 1` is near `x₁`, and a value
+  `P (τ'', y'', v'')` near the broken chain with the same last exit point. Put
+  `P (τ'', y'', v'')` in place of the first `k + 1` pieces, then move the exit point of box `k`
+  and the entrance point of box `k + 1` by a small time: the result is a value of `P'` with
+  slice parameter in `H`, whose first pieces are `P (τ''', y'', v''')` with `v'''` near `v''`.
 
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
@@ -287,6 +294,97 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     · rw [hr₁]
       exact ball_subset_closedBall (hs.mapsTo_disc _ hQ hu).1
   · rw [hfst, chainEnd_succ, chainEnd_succ, hend]
+
+/-- **The partner of a chain of the step's output whose first pieces have one.** Let the data
+satisfy the hypotheses of `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds`
+and let `ε > 0`. Then there are `ε₀ > 0`, `a₀ > 0` and a neighbourhood `U` of `x₁` with the
+following property. Let `(x₀, snoc τ b, snoc p q)` be a chain of
+`D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose member `(τ k, μ (x₀, τ, p), pr (readStable q.1))`
+for the step's exit graphs lies in `[0, τ₁] × A × closedBall 0 δ₁'`, with `b < a₀` and
+`q.1 ∈ U`, and let `P (τ'', y'', v'') = (x₀'', τ'', p'')` with `τ'' ∈ [0, a'] ^ (k + 1)`,
+`τ'' k < a₀`, `y'' ∈ S`, `‖v'' - z‖ < ε₀` and the same last exit point as `p`. Then there are a
+time `|t| < ε` and `v'''` with `‖v''' - v''‖ < ε` such that, writing `τ'''` for `τ''` with the
+parameter of box `k` replaced by `τ'' k * Real.exp (-t)` and `p'''` for `p''` with the exit point
+of box `k` moved by the flow for the time `t`:
+* `P (τ''', y'', v''')` has the first point `x₀''` and the pieces `p'''`;
+* the chain with the first point `x₀''`, the parameters `snoc τ''' (b * Real.exp t)` and the
+  pieces `snoc p''' (φ t q.1, q.2)` is `P' (snoc τ''' (b * Real.exp t), (y'', s), v')` for some
+  `s ∈ closedBall 0 δ₁' ∩ H` and `‖v'‖ ≤ r'`. -/
+theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_snd_last_eq
+    {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [NormedAddCommGroup W]
+    [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
+    {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} {pr : (D.B (k + 1)).stable → W} {S' : Set (Y × W)} {G' : Set (Chains M (k + 2))}
+    {δ₁' τ₁ a' T₁ : ℝ} {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)} {ε' : ℝ}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν)
+    (hP : D.IsParamChart Γ k a S G P) (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hdet : D.IsDeterminedByLastEntrance k a S P)
+    (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂0 : 0 ≤ ρ₂) (hρ₂ : ρ₂ < r')
+    (ha'0 : 0 < a') (ha' : a' ≤ a)
+    (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
+    (hρr : D.ρ₀ k ≤ D.r k)
+    (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
+    (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
+      m (Function.update τ (Fin.last k) s, y) = m (τ, y))
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    (hΦk₁ : IsBoxFlow (D.Φ (k + 1)) r')
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
+      (D.B (k + 1)).q.target)
+    (hzr : ‖z‖ < D.r k) (hε' : 0 < ε') {H : Submodule ℝ W} {x₁ : M}
+    (hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 (fun x ↦ pr ((D.B (k + 1)).readStable x)) x₁)
+    (hx₁ : pr ((D.B (k + 1)).readStable x₁) ∈ H)
+    (hK : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) (fun x ↦ pr ((D.B (k + 1)).readStable x)) x₁
+        (-mgradient 𝓘(ℝ, E) f x₁)) H)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ ε₀ > (0 : ℝ), ∃ a₀ > (0 : ℝ), ∃ U ∈ 𝓝 x₁, ∀ {x₀ : M} {τ : Fin (k + 1) → ℝ}
+      {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M},
+      (x₀, (Fin.snoc τ b : Fin (k + 2) → ℝ), (Fin.snoc p q : Fin (k + 2) → M × M)) ∈
+        (D.updateBox (k + 1) ρ₂ r' T).paramChains
+          (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
+          (Icc 0 a') (k + 2) →
+      (τ (Fin.last k), μ (x₀, τ, p), pr ((D.B (k + 1)).readStable q.1)) ∈
+        Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁' →
+      b < a₀ → q.1 ∈ U →
+      ∀ {x₀'' : M} {τ'' : Fin (k + 1) → ℝ} {p'' : Fin (k + 1) → M × M},
+      τ'' ∈ univ.pi (fun _ ↦ Icc 0 a') → τ'' (Fin.last k) < a₀ → ∀ y'' ∈ S,
+      ∀ v'' : (D.B k).unstable, ‖v'' - z‖ < ε₀ → P (τ'', y'', v'') = (x₀'', τ'', p'') →
+      (p'' (Fin.last k)).2 = (p (Fin.last k)).2 →
+      ∃ t, |t| < ε ∧ ∃ v''' : (D.B k).unstable, ‖v''' - v''‖ < ε ∧
+        P (Function.update τ'' (Fin.last k) (τ'' (Fin.last k) * Real.exp (-t)), y'', v''') =
+          (x₀'', Function.update τ'' (Fin.last k) (τ'' (Fin.last k) * Real.exp (-t)),
+            Function.update p'' (Fin.last k)
+              ((p'' (Fin.last k)).1, negGradientFlow g hf t (p'' (Fin.last k)).2)) ∧
+        ∃ s ∈ closedBall (0 : W) δ₁' ∩ H, ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+          (x₀'', (Fin.snoc (Function.update τ'' (Fin.last k)
+                (τ'' (Fin.last k) * Real.exp (-t))) (b * Real.exp t) : Fin (k + 2) → ℝ),
+            (Fin.snoc (Function.update p'' (Fin.last k)
+                ((p'' (Fin.last k)).1, negGradientFlow g hf t (p'' (Fin.last k)).2))
+              (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) =
+          P' (Fin.snoc (Function.update τ'' (Fin.last k) (τ'' (Fin.last k) * Real.exp (-t)))
+              (b * Real.exp t), (y'', s), v') := by
+  obtain ⟨ε₀, hε₀, a₀, ha₀, U, hU, hpartner⟩ :=
+    hs.exists_eq_negGradientFlow_snoc_of_mem_nhds hP hE hdet hind hρ₂0 hρ₂ ha'0 ha' hΦ hΦk hρr
+      hγr ha₁ hm hread hΦk₁ hread' hzr hε' hπ hx₁ hK hε
+  -- `ε₀ ≤ ε'` puts the new exit coordinate in the ball that the replacement asks for.
+  refine ⟨min ε₀ ε', lt_min hε₀ hε', a₀, ha₀, U, hU,
+    fun {x₀ τ p b q} hx hμ hb hq {x₀'' τ'' p''} hτ'' hτ''k y'' hy'' v'' hv'' hPx'' hend ↦ ?_⟩
+  have hv''z : v'' ∈ closedBall z ε' := by
+    rw [mem_closedBall, dist_eq_norm]
+    exact (hv''.trans_le (min_le_right _ _)).le
+  exact hpartner (hs.snoc_mem_paramChains_of_snd_last_eq hP hE hρ₂.le ha' hread' hx hμ hτ'' hy''
+    hv''z hPx'' hend) hτ''k hb y'' hy'' v'' (hv''.trans_le (min_le_left _ _)) hPx'' hq
 
 end BoxChainData
 
