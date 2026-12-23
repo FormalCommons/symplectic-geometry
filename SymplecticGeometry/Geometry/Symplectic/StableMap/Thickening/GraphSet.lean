@@ -11,17 +11,19 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topolo
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
+import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
-# Pardon's sets pulled back to the zero set of one datum
+# Pardon's sets are open in the Gromov topology
 
 For a datum `α`, the points of the moduli space of stable maps that the zero set of the thickened
 space of `{α}` gives through its footprint map are the classes of the thickened maps of `{α}`
 whose vector vanishes. This file shows that the points of this zero set that land in Pardon's set
 `SymplecticGeometry.StableMap.graphSet Jfam β c N` of an open set `N` form an open set, when the
-chart `c` lies in a family of charts with transitions. With `continuous_moduli_iff`, this is what
-makes Pardon's sets open in the Gromov topology of the library.
+chart `c` lies in a family of charts with transitions. Since the Gromov topology of the library
+is the final topology of these footprint maps, Pardon's sets of open sets are open in it, and
+Pardon's sets around a stable map are neighbourhoods of its class.
 
 ## Main results
 
@@ -33,6 +35,11 @@ makes Pardon's sets open in the Gromov topology of the library.
   transitions (`SymplecticGeometry.StableMap.HasTransitions`), a chart `c ∈ 𝒰 ℓ` and an open set
   `N` of graphs in `c`, the preimage of `graphSet Jfam β c N` under the footprint map of
   `∅ ⊆ {α}`, followed by `thickenedEmptyEquiv`, is open in the zero set of `{α}`.
+* `SymplecticGeometry.StableMap.isOpen_graphSet`: under the same hypotheses, `graphSet Jfam β c N`
+  is open in the moduli space.
+* `SymplecticGeometry.StableMap.graphSet_mem_nhds`: for a datum `d` in `c` of a stable map `x`
+  and a neighbourhood `N` of its graph, `graphSet Jfam β c N` is a neighbourhood of the class of
+  `x`.
 
 ## Proof
 
@@ -329,6 +336,31 @@ theorem isOpen_preimage_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 :
   rw [Set.mem_preimage, himage]
   obtain ⟨d, hd⟩ := hdatum x hx (hUsub hc'U).1 _ _
   exact mk_mem_graphSet d (hd ▸ (hUsub hc'U).2)
+
+/-- **Pardon's sets of open sets are open in the Gromov topology.** Let `𝒰` be a family of charts
+of curves with transitions, `c ∈ 𝒰 ℓ` a chart with `ℓ` extra marks, and `N` an open set of pairs
+of a parameter and a compact subset of `M × c.X`. Then Pardon's set `graphSet Jfam β c N` is
+open in the moduli space of stable maps. -/
+theorem isOpen_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰) {ℓ : ℕ}
+    {c : CurveChart g n ℓ} (hc : c ∈ 𝒰 ℓ) {N : Set (P × TopologicalSpace.Compacts (M × c.X))}
+    (hN : IsOpen N) : IsOpen (graphSet Jfam β c N) :=
+  (isOpen_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def).mpr fun α ↦
+    isOpen_preimage_graphSet h𝒰 hc α hN
+
+/-- **Pardon's sets are neighbourhoods in the Gromov topology.** Let `𝒰` be a family of charts of
+curves with transitions, `c ∈ 𝒰 ℓ` a chart with `ℓ` extra marks, `x` a stable map and `d` a datum
+of `x` in `c`. For every neighbourhood `N` of the graph of `d`, Pardon's set
+`graphSet Jfam β c N` is a neighbourhood of the class of `x` in the moduli space of stable maps.
+
+This is one inclusion of the agreement of the Gromov topology with the neighbourhood base of
+[Pardon2016], Definition 9.1.3. The datum `d` need not be rigid. -/
+theorem graphSet_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰) {ℓ : ℕ}
+    {c : CurveChart g n ℓ} (hc : c ∈ 𝒰 ℓ) {x : StableMap Jfam g n β} (d : GraphDatum x c)
+    {N : Set (P × TopologicalSpace.Compacts (M × c.X))} (hN : N ∈ 𝓝 d.graph) :
+    graphSet Jfam β c N ∈ 𝓝 (Groupoid.IsoClasses.mk x) := by
+  obtain ⟨N', hN'N, hN', hdN'⟩ := mem_nhds_iff.mp hN
+  exact Filter.mem_of_superset ((isOpen_graphSet h𝒰 hc hN').mem_nhds (mk_mem_graphSet d hdN'))
+    (graphSet_mono hN'N)
 
 end StableMap
 
