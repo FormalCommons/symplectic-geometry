@@ -580,7 +580,7 @@ theorem intChainComplex_d_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
 
 section Chains
 
-open scoped TensorProduct
+open scoped TensorProduct ChangeOfRings
 
 universe w
 
@@ -637,14 +637,17 @@ theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
         (Y.intChainsLof g).baseChange R :=
   (rfl)
 
-/-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the image of
-`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` in the extension of scalars. -/
+/-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the element
+`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars. -/
+@[simp]
 theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     chainsLof R g (r ⊗ₜ z) =
-      (ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))).inv.hom
-        (r ⊗ₜ Y.intChainsLof g z) :=
-  (rfl)
+      (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) := by
+  -- `chainsLof R g (r ⊗ z)` is, by its definition, the image of the base change of
+  -- `intChainsLof g` under the inverse comparison, which Tau Ceti evaluates on `r ⊗ m`.
+  exact ModuleCat.extendScalarsAlgebraMapIso_inv_tmul (ModuleCat.of ℤ (Y.intChains X n)) r
+    (Y.intChainsLof g z)
 
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
 every generator. -/
@@ -680,10 +683,14 @@ theorem chains_d_chainsLof_tmul {n : ℕ} (g : Y.Generator X (n + 1)) (r : R)
     ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, ModuleCat.hom_ofHom,
     intDifferential_intChainsLof, finsum_eq_sum_of_fintype, TensorProduct.tmul_sum,
     map_sum] at h
+  rw [ModuleCat.extendScalarsAlgebraMapIso_inv_tmul] at h
   rw [chainsLof_tmul, chains_d, intChainComplex_d]
   refine h.symm.trans ?_
   rw [finsum_eq_sum_of_fintype]
-  rfl
+  -- The face `g.face s _` has index `Y.faceIdx g.idx s` by definition, which is what lets
+  -- `chainsLof_tmul` at that face match the summand typed over `Y.faceIdx g.idx s`.
+  exact Finset.sum_congr rfl fun s _ =>
+    (ModuleCat.extendScalarsAlgebraMapIso_inv_tmul _ r _).trans (chainsLof_tmul (R := R) _ r _).symm
 
 /-- The inclusions over `R` of the summands of two generators `g` and `g'` with equal indices,
 whose maps agree through the isomorphism `eqToHom` of cells along that equality, differ by the
