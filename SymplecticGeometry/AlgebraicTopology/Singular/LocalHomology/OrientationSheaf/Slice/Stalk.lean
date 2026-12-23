@@ -50,9 +50,9 @@ orientation line of `F` (`TauCeti.orientationModule`). Write `n = dim E`, `b = d
 The last two steps, read forwards, need no slice: at an interior point `x` of any manifold `M`,
 applying `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the second factor of
 `(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x` and then the cross product with the orientation line is
-bijective (`SymplecticGeometry.bijective_orientationLineCross_comp_stalkIsoOfMemInterior`). The
-proofs about the slice isomorphism in `Slice/Equivariant.lean`, `Slice/LocalHomeomorph.lean` and
-`Slice/TransStalk.lean` use its injectivity.
+an isomorphism (`SymplecticGeometry.orientationLineCrossStalkEquiv`), and the slice isomorphism
+ends with its inverse. The proofs about the slice isomorphism in `Slice/Equivariant.lean`,
+`Slice/LocalHomeomorph.lean` and `Slice/TransStalk.lean` use its injectivity.
 
 The source `W` of the product chart is the set of `(u, d)` with `d` an interior point of `T` in
 the source of `e` and `(u, (e d).2)` in the target of `e`, so its second coordinates lie in `C°`
@@ -132,24 +132,40 @@ variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] [NormedSp
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
 
 /-- **The cross product with the orientation line, on a stalk of the orientation sheaf.** At a
-point `x` of the manifold interior of `M`, read the stalk at `x` of the orientation sheaf of `M`
-as `Hₐ(M, M ∖ {x}; k)`, `a = dim E`, by `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`
-on the second factor of `(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x`, and then take the cross product
-with the orientation line of `F` (`SymplecticGeometry.orientationLineCross`). The composite, to
-`H_(b+a)(F × M, F × M ∖ {(0, x)}; k)` with `b = dim F`, is bijective. -/
-theorem bijective_orientationLineCross_comp_stalkIsoOfMemInterior
-    (x : I.interior M) :
-    Function.Bijective (orientationLineCross k F (x : M) (finrank ℝ E) ∘ₗ
-      TensorProduct.map LinearMap.id (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom) := by
-  have hΦ : ((TensorProduct.congr (LinearEquiv.refl k (k ⊗[ℤ] orientationModule F))
-      (orientationSheafStalkIsoOfMemInterior k M I x).toLinearEquiv).trans
-      (orientationLineCrossEquiv k F (x : M) (finrank ℝ E))).toLinearMap =
+point `x` of the manifold interior of `M`, the `k`-linear isomorphism
+`(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x ≃ H_(b+a)(F × M, F × M ∖ {(0, x)}; k)`, with `a = dim E`
+and `b = dim F`: it reads the stalk at `x` as `Hₐ(M, M ∖ {x}; k)` by
+`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the second factor, and then takes
+the cross product with the orientation line of `F`
+(`SymplecticGeometry.orientationLineCrossEquiv`). -/
+def orientationLineCrossStalkEquiv (x : I.interior M) :
+    (k ⊗[ℤ] orientationModule F) ⊗[k] (orientationSheaf k M I).presheaf.stalk (x : M) ≃ₗ[k]
+      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({((0 : F), (x : M))} : Set (F × M))
+        (finrank ℝ F + finrank ℝ E) :=
+  TensorProduct.congr (LinearEquiv.refl k _)
+      (orientationSheafStalkIsoOfMemInterior k M I x).toLinearEquiv ≪≫ₗ
+    orientationLineCrossEquiv k F (x : M) (finrank ℝ E)
+
+/-- The linear map underlying `SymplecticGeometry.orientationLineCrossStalkEquiv` is
+`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the second factor followed by the
+cross product with the orientation line (`SymplecticGeometry.orientationLineCross`). -/
+theorem toLinearMap_orientationLineCrossStalkEquiv (x : I.interior M) :
+    (orientationLineCrossStalkEquiv k F I x : _ →ₗ[k] _) =
       orientationLineCross k F (x : M) (finrank ℝ E) ∘ₗ
         TensorProduct.map LinearMap.id (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom :=
-    TensorProduct.ext' fun u v ↦ by
-      simp [TensorProduct.congr_tmul, coe_orientationLineCrossEquiv]
-  rw [← hΦ]
-  exact LinearEquiv.bijective _
+  TensorProduct.ext' fun u v ↦ by
+    simp [orientationLineCrossStalkEquiv, TensorProduct.congr_tmul]
+
+/-- `SymplecticGeometry.orientationLineCrossStalkEquiv` sends `z` to the cross product with the
+orientation line of the image of `z` under
+`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the second factor. -/
+theorem orientationLineCrossStalkEquiv_apply (x : I.interior M)
+    (z : (k ⊗[ℤ] orientationModule F) ⊗[k] (orientationSheaf k M I).presheaf.stalk (x : M)) :
+    orientationLineCrossStalkEquiv k F I x z =
+      orientationLineCross k F (x : M) (finrank ℝ E)
+        (TensorProduct.map LinearMap.id
+          (orientationSheafStalkIsoOfMemInterior k M I x).hom.hom z) :=
+  LinearMap.congr_fun (toLinearMap_orientationLineCrossStalkEquiv k F I x) z
 
 end CrossStalk
 
@@ -524,8 +540,8 @@ product of the orientation line `k ⊗ o_F` of `F` with the stalk at `x` of the 
 `C`. It reads both stalks as local homology of the interiors
 (`SymplecticGeometry.orientationSheafInteriorStalkIso`), the local homology of `T` at `x` through
 the product chart (`SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso`), and splits
-off the orientation line by the inverse of the cross product
-(`SymplecticGeometry.orientationLineCrossEquiv`). The normal factor `F` comes first, as in the
+off the orientation line by the inverse of the cross product, read on the stalk of `C`
+(`SymplecticGeometry.orientationLineCrossStalkEquiv`). The normal factor `F` comes first, as in the
 cross product and in the normal slice chart; no sign enters beyond that of the cross product. -/
 def orientationSheafStalkEquiv (x : C) (hx : (x : T) ∈ e.source)
     (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C) :
@@ -533,9 +549,7 @@ def orientationSheafStalkEquiv (x : C) (hx : (x : T) ∈ e.source)
       (k ⊗[ℤ] orientationModule F) ⊗[k] (orientationSheaf k C I').presheaf.stalk x :=
   (orientationSheafInteriorStalkIso k T I ⟨x, hxT⟩ ≪≫
       (he.localHomologyProductChartIso k x hx hxT).symm).toLinearEquiv ≪≫ₗ
-    (orientationLineCrossEquiv k F x (finrank ℝ E')).symm ≪≫ₗ
-    TensorProduct.congr (LinearEquiv.refl k _)
-      (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm
+    (orientationLineCrossStalkEquiv k F I' ⟨x, hxC⟩).symm
 
 /-- **The stalk isomorphism of a normal slice chart, read in local homology.** For `s` in the stalk
 at `x` of the orientation sheaf of `T`, map its image under
@@ -554,17 +568,9 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv (x : C) (hx : (x : T
           (he.orientationSheafStalkEquiv k x hx hxT hxC s)) =
       (he.localHomologyProductChartIso k x hx hxT).inv
         ((orientationSheafInteriorStalkIso k T I ⟨x, hxT⟩).hom s) := by
-  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply]
-  have key (z : (k ⊗[ℤ] orientationModule F) ⊗[k]
-      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set C) (finrank ℝ E')) :
-      TensorProduct.map LinearMap.id
-          (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
-          (TensorProduct.congr (LinearEquiv.refl k _)
-            (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm z) = z :=
-    (TensorProduct.congr (LinearEquiv.refl k _)
-      (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv).apply_symm_apply z
-  rw [key, ← coe_orientationLineCrossEquiv, LinearEquiv.apply_symm_apply]
-  rw [Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply]
+  refine (orientationLineCrossStalkEquiv_apply k F I' ⟨x, hxC⟩ _).symm.trans ?_
+  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
+    Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply]
 
 /-- **The stalk isomorphism of a normal slice chart on germs.** Let `s` be a section of the
 orientation sheaf of `T` over an open `U ∋ x`. Map the image of its germ at `x` under
@@ -663,8 +669,8 @@ theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
     (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
       (ContinuousMap.preimage_subtypeVal_singleton _ y).le) d)
     (he.finrank_eq_add hx).symm).symm
-  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply,
+  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, Iso.toLinearEquiv_apply,
+    Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply,
     Iso.inv_hom_id_apply, hmap]
   -- cancel excision along `W'` and the product chart isomorphism, and move `id × Subtype.val`
   -- across the change of degree
@@ -673,13 +679,12 @@ theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
     Category.comp_id]
   -- move `id × Subtype.val` across the cross product, and cancel the cross product
   simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul] at hcross
-  rw [hcross, ← coe_orientationLineCrossEquiv, LinearEquiv.symm_apply_apply,
-    TensorProduct.congr_tmul, LinearEquiv.refl_apply]
+  rw [hcross, LinearEquiv.symm_apply_eq, orientationLineCrossStalkEquiv_apply,
+    TensorProduct.map_tmul, LinearMap.id_apply]
   -- on the second factor, `orientationSheafStalkIsoOfMemInterior` is
   -- `orientationSheafInteriorStalkIso` followed by `Subtype.val_*`
-  congr 1
-  rw [LinearEquiv.symm_apply_eq, Iso.toLinearEquiv_apply, orientationSheafStalkIsoOfMemInterior_hom,
-    ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
+  congr 2
+  rw [orientationSheafStalkIsoOfMemInterior_hom, ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
 end IsNormalSliceChart
 
