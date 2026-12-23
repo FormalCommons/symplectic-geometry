@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
@@ -38,7 +39,7 @@ differential of `x.φ α` (`CurveChart.Unfolding.movingPullback_eq_comp_of_follo
 term is `G` at the centre of the unfolding (`CurveChart.Unfolding.pullback_eq_comp_iso_center`). The
 position `y t` has derivative `D` at `0`
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), as a path in the open set of the
-unfolding (`CurveChart.Unfolding.exists_eventuallyEq_of_hasMFDerivAt`), and `G` is smooth jointly
+unfolding (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G` is smooth jointly
 (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
 the two partial derivatives
 (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`); the one in `y` is
@@ -118,8 +119,9 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
     rw [hζ0]
     exact AuxiliaryIso.mapPosition_point_comp_inr _
   -- The image in the fibre of the followed marks, as a path in the open set of the unfolding.
-  obtain ⟨y, hy0, hyY, hyd⟩ := (w α).exists_eventuallyEq_of_hasMFDerivAt
-    (Y := fun t ↦ (x.φ α).mapPosition (ζ t)) (t₀ := 0) hY0 hζd
+  obtain ⟨y, hy0, hyY, hyd⟩ :=
+    hζd.exists_subtypeVal_comp_eventuallyEq (U := (w α).U) (hY0 ▸ (w α).center_mem)
+  replace hy0 : y 0 = ⟨_, (w α).center_mem⟩ := hy0.trans (Subtype.ext hY0)
   have hy := hyd.mdifferentiableAt
   have hyv := congrArg (fun L ↦ L 1) hyd.mfderiv
   -- The moving term through the unfolding at a position `p` and a target point `q`.
