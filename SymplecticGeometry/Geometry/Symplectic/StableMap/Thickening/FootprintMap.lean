@@ -46,7 +46,7 @@ for an implicit atlas, with `kuranishi_footprintMap` in place of the atlas's fie
 For the case `A = ∅` of the homeomorphism axiom ([Pardon2016], proof of Theorem 9.2.10),
 `mem_range_footprintMap_of_footprintMap_mem_range`: a point of the zero set over one datum `α`
 whose footprint over no data is that of a point over `B` is the footprint of a point over
-`{α} ∪ B.erase α`, by `ThickenedMap.exists_restrict_eq_of_isIsomorphic`.
+`insert α B`, by `ThickenedMap.exists_restrict_eq_of_isIsomorphic`.
 
 Through the graph maps, the footprint map of `A ⊆ B` forgets the charts and the vectors of the
 data of `B \ A` (`graph_footprintMap`); the topological spaces use this to show that it is
@@ -240,16 +240,21 @@ theorem mem_kuranishiZeroSet_iff_footprintMap_mem {C B : Finset (Datum I M g n)}
 /-- **A point over one datum whose footprint is that of a point over `B` extends.** Let `α` be a
 datum and `B` a finite set of data. A point of the zero set of the Kuranishi map of `α` whose
 image in the thickened space of no data lies in the image of the footprint map of `∅ ⊆ B` lies
-in the image of the footprint map of `{α} ⊆ {α} ∪ B.erase α`. Representatives combine
-(`ThickenedMap.exists_restrict_eq_of_isIsomorphic`), the datum `α` being left out of `B`; the
-union is `insert α B`. -/
+in the image of the footprint map of `{α} ⊆ insert α B`. Representatives combine by
+`ThickenedMap.exists_restrict_eq_of_isIsomorphic`, applied to `{α}` and `B.erase α`, which are
+disjoint and have union `insert α B`. -/
 theorem mem_range_footprintMap_of_footprintMap_mem_range [DecidableEq (Datum I M g n)]
     (α : Datum I M g n) (B : Finset (Datum I M g n))
     (z : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})
     (hz : footprintMap (Finset.empty_subset {α}) z ∈
       Set.range (footprintMap (Jfam := Jfam) (β := β) (Finset.empty_subset B))) :
     z.val ∈ Set.range (footprintMap (Jfam := Jfam) (β := β)
-      (Finset.subset_union_left : {α} ⊆ {α} ∪ B.erase α)) := by
+      (Finset.singleton_subset_iff.mpr (Finset.mem_insert_self α B))) := by
+  -- The footprint map of `{α} ⊆ insert α B` is that of `{α} ⊆ {α} ∪ B.erase α`.
+  suffices ∀ {C : Finset (Datum I M g n)} (hC : {α} ⊆ C), {α} ∪ B.erase α = C →
+      z.val ∈ Set.range (footprintMap (Jfam := Jfam) (β := β) hC) from
+    this _ (by rw [← Finset.insert_eq, Finset.insert_erase_eq_insert])
+  rintro _ - rfl
   obtain ⟨⟨v, hv⟩, hvz⟩ := hz
   obtain ⟨z, hz⟩ := z
   induction z using ObjectProperty.IsoClasses.ind with | h x hx => ?_

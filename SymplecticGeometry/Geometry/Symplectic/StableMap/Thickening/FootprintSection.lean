@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHome
 import TauCeti.Topology.Maps.LocalSections
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import Mathlib.Topology.Maps.Strict.Basic
+import SymplecticGeometry.Topology.Maps.Strict
 
 /-!
 # Local sections of the footprint maps
@@ -68,7 +69,7 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   reduced to the case of one datum. A set of the thickened space of no data inside the image of
   the footprint map of `∅ ⊆ B`, with open preimage, is open: its preimage under the footprint
   map of `∅ ⊆ {α}`, for any datum `α`, is the set of points whose class over `{α}` is the image,
-  under the open footprint map of `{α} ⊆ {α} ∪ B.erase α`, of an open set
+  under the open footprint map of `{α} ⊆ insert α B`, of an open set
   (`SymplecticGeometry.StableMap.isOpen_thickened_empty_iff`,
   `SymplecticGeometry.StableMap.mem_range_footprintMap_of_footprintMap_mem_range` and the
   cocycle condition). The charts of the data of `A` are never asked to lie in `𝒰`, so this
@@ -598,19 +599,13 @@ theorem isQuotientMap_footprintMap_of_ne_empty
     ((isOpenMap_footprintMap_of_ne_empty hJ hA₀ h h𝒰 hB).isStrictMap
       (continuous_footprintMap h))
 
-section Empty
-
-variable [∀ γ : Datum I M g n, TopologicalSpace.PseudoMetrizableSpace γ.chart.X]
-
-omit [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
-
 /-- **A set in the image of a footprint map from `B` to no data is open when its preimage is.**
 Let `Jfam` be the freezing of a smooth family of almost complex structures, let `𝒰` be a family
 of charts with transitions that contains the charts of the data of `B`, and let `V` be a set of
 the thickened space of no data contained in the image of the footprint map of `∅ ⊆ B`, whose
 preimage under that map is open. Then `V` is open.
 
-For a datum `α`, put `B' := {α} ∪ B.erase α`. The preimage of `V` under the footprint map of
+For a datum `α`, put `B' := insert α B`. The preimage of `V` under the footprint map of
 `∅ ⊆ {α}` is the set of points whose class over `{α}` is the image under the footprint map of
 `{α} ⊆ B'`, which is open (`isOpenMap_footprintMap_of_ne_empty`), of an open set of points over
 `B'`: one that meets the zero set of the data of `B'` in the points whose image over no data
@@ -625,16 +620,15 @@ theorem isOpen_of_subset_range_footprintMap_empty
     (hV : IsOpen (footprintMap (Finset.empty_subset B) ⁻¹' V)) : IsOpen V := by
   classical
   refine isOpen_thickened_empty_iff.mpr fun α ↦ ?_
-  set B' : Finset (Datum I M g n) := {α} ∪ B.erase α
-  have hαB' : {α} ⊆ B' := Finset.subset_union_left
-  have hBB' : B ⊆ B' := fun γ hγ ↦ by by_cases hγα : γ = α <;> simp [B', hγα, hγ]
+  set B' : Finset (Datum I M g n) := insert α B
+  have hαB' : {α} ⊆ B' := Finset.singleton_subset_iff.mpr (Finset.mem_insert_self α B)
+  have hBB' : B ⊆ B' := Finset.subset_insert α B
   -- The footprint map of `B ⊆ B'`, on the zero set of the data of `B'`, to that of `B`.
   let ψ : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B' →
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B := fun u ↦
     ⟨footprintMap hBB' ⟨u.val, kuranishiZeroSet_mono _ (Finset.empty_subset B) B' u.property⟩,
-      mem_kuranishiZeroSet.mpr fun γ hγ ↦ by
-        rw [kuranishi_footprintMap]
-        exact mem_kuranishiZeroSet.mp u.property _ hγ⟩
+      (mem_kuranishiZeroSet_iff_footprintMap_mem hBB'
+        ⟨u.val, kuranishiZeroSet_mono _ (Finset.empty_subset B) B' u.property⟩).mp u.property⟩
   have hψ : Continuous ψ :=
     ((continuous_footprintMap hBB').comp
       (continuous_subtypeVal.subtype_mk _)).subtype_mk _
@@ -643,7 +637,7 @@ theorem isOpen_of_subset_range_footprintMap_empty
     footprintMap_footprintMap _ _ _ _ _
   obtain ⟨Ω, hΩ, hΩV⟩ := isOpen_induced_iff.mp (hV.preimage hψ)
   have hB'α : ∀ γ : B', γ.val ∉ ({α} : Finset _) → γ.val.chart ∈ 𝒰 γ.val.r := fun γ hγ ↦
-    hB ⟨γ, Finset.mem_of_mem_erase ((Finset.mem_union.mp γ.property).resolve_left hγ)⟩
+    hB ⟨γ, (Finset.mem_insert.mp γ.property).resolve_left (Finset.notMem_singleton.mp hγ)⟩
   have hO := isOpenMap_footprintMap_of_ne_empty (β := β) hJ
     (Finset.singleton_nonempty α).ne_empty hαB' h𝒰 hB'α _ (hΩ.preimage continuous_subtypeVal)
   convert hO.preimage continuous_subtypeVal using 1
@@ -706,7 +700,8 @@ map. This is the form of the field `TauCeti.ImplicitAtlas.Core.isQuotientMap_foo
 
 For `A ≠ ∅` this is `isQuotientMap_footprintMap_of_ne_empty`. For `A = ∅`, a set of the image
 whose preimage is open is open in the thickened space of no data
-(`isOpen_of_subset_range_footprintMap_empty`), hence in the image.
+(`isOpen_of_subset_range_footprintMap_empty`), hence in the image
+(`Topology.isStrictMap_of_isOpen_of_subset_range`).
 
 This is the quotient part of the homeomorphism axiom in the proof of [Pardon2016],
 Theorem 9.2.10. -/
@@ -718,19 +713,11 @@ theorem isQuotientMap_footprintMap
     Topology.IsQuotientMap (Set.rangeFactorization (footprintMap (Jfam := Jfam) (β := β) h)) := by
   by_cases hA : A = ∅
   · subst hA
-    refine ⟨Topology.isCoinducing_iff.mpr fun U ↦
-      ⟨fun hU ↦ ?_, fun hU ↦ hU.preimage ((continuous_footprintMap h).subtype_mk _)⟩,
-      Set.rangeFactorization_surjective⟩
-    rw [← Subtype.val_injective.preimage_image U]
-    refine isOpen_induced (isOpen_of_subset_range_footprintMap_empty hJ h𝒰
-      (fun γ ↦ hB γ (Finset.notMem_empty _)) (Subtype.coe_image_subset _ U) ?_)
-    convert hU using 1
-    ext c
-    rw [Set.mem_preimage, Set.mem_preimage, ← Set.subtypeVal_rangeFactorization (footprintMap h) c]
-    exact Subtype.val_injective.mem_set_image
+    exact Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.mp
+      (Topology.isStrictMap_of_isOpen_of_subset_range (continuous_footprintMap h)
+        fun _ hV hV' ↦ isOpen_of_subset_range_footprintMap_empty hJ h𝒰
+          (fun γ ↦ hB γ (Finset.notMem_empty _)) hV hV')
   · exact isQuotientMap_footprintMap_of_ne_empty hJ hA h h𝒰 hB
-
-end Empty
 
 end StableMap
 

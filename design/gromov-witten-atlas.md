@@ -1352,17 +1352,17 @@ differentiated in the base.
    preimages under the footprint maps `ψ_{∅{α}}` from the zero sets of
    one datum are open (`continuous_moduli_iff`, or `isOpen_iSup_iff`
    with `isOpen_coinduced` on the definition). For `∅ ⊆ B` and any
-   datum `α`, put `B' := {α} ∪ B.erase α`, which is `insert α B`. The
-   preimage under `ψ_{∅{α}}` of the range of `ψ_{∅B}` is the
-   intersection of the zero set of `{α}` with the range of `ψ_{{α}B'}`: one inclusion is
+   datum `α`, put `B' := insert α B`. The preimage under `ψ_{∅{α}}` of
+   the range of `ψ_{∅B}` is the intersection of the zero set of `{α}`
+   with the range of `ψ_{{α}B'}`: one inclusion is
    `footprintMap_footprintMap`; for the other, a point over `{α}` whose
    stable map is that of a point over `B` extends to `B'`, by carrying
    the data of `B.erase α` along the arrow of stable maps
    (`ThickenedMap.exists_restrict_eq_of_isIsomorphic`, in
    `Thickening/Restrict.lean`: it combines an `A`- and a
    `B`-thickened map for disjoint `A` and `B`, here `{α}` and
-   `B.erase α`), so that no case split
-   on `α ∈ B` is needed. So the range of `ψ_{∅B}` is open by the case
+   `B.erase α`, whose union is `B'`), with no case split on `α ∈ B`.
+   So the range of `ψ_{∅B}` is open by the case
    `{α} ⊆ B'`, whose data of `B' \ {α} ⊆ B` have their charts in `𝒰`;
    that case asks nothing of the chart of `α` (step 1), so it holds for
    every datum `α`, as the final topology over all data needs.
