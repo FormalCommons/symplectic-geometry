@@ -384,9 +384,10 @@ Hamiltonian has only contractible one-periodic orbits.
       smoothly on the base point and the marks jointly, and near each
       nodal fibre a smooth chart of the base by the stratum and one
       gluing parameter per node, over which the curve is the standard
-      smoothing of the node; and over every base point, a lift of the
-      fibre to its normalization that is smooth off the flag points
-      (`CurveChart.normalizationLift`).
+      smoothing of the node. The smoothness off the flag points of the
+      lift of each fibre's normalization (`CurveChart.normalizationLift`)
+      is not part of it, since every chart has it
+      (`CurveChart.contMDiffAt_normalizationLift`).
       `CurveChart.IsGluingChart c` is a condition on
       the chart `c` alone: on the family over its base, its marks and the
       action of `c.Γ`, never on `ω`, `J`, `H` or trajectories. A building

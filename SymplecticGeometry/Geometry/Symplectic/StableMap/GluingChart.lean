@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ThreePointedSphere
 
@@ -33,22 +34,21 @@ condition on the chart, `CurveChart.IsGluingChart`.
   continuous through them, and at `b₀` with its auxiliary marks `move` is the identity.
 * `SymplecticGeometry.CurveChart.IsGluingChart c`: the chart has a remarking at every point of its
   base, gluing coordinates near every fibre (node charts `SymplecticGeometry.IsNodeChart` at its
-  nodes whose gluing parameters, with further smooth functions, have a bijective differential),
-  and smooth lifts `CurveChart.normalizationLift` of the normalizations of its fibres off the flag
-  points.
+  nodes whose gluing parameters, with further smooth functions, have a bijective differential).
 
 ## Main results
 
 * `SymplecticGeometry.CurveChart.Remarking.base_center`: a remarking at `b₀` sends `b₀` with its
   auxiliary marks to `b₀`.
 * `SymplecticGeometry.CurveChart.Remarking.toUnfolding`: a remarking at `b`, restricted to the
-  fibre over `b`, is an unfolding at `b` (`SymplecticGeometry.CurveChart.Unfolding`) once the lift
-  of the normalization of that fibre is smooth off the flag points.
+  fibre over `b`, is an unfolding at `b` (`SymplecticGeometry.CurveChart.Unfolding`), since the
+  lift of the normalization of that fibre is smooth off the flag points
+  (`SymplecticGeometry.CurveChart.contMDiffOn_normalizationLift_comp`).
 * `SymplecticGeometry.CurveChart.IsGluingChart.hasUnfoldings`: a chart with the gluing condition
   has unfoldings.
 * `SymplecticGeometry.isGluingChart_threePointedSphereChart`: the chart of the thrice-marked
-  sphere has the gluing condition: it has no auxiliary marks, no nodes, a base of dimension `0`,
-  and the lift `z ↦ (b, z)`.
+  sphere has the gluing condition: it has no auxiliary marks, no nodes, and a base of dimension
+  `0`.
 
 ## References
 
@@ -94,8 +94,7 @@ the curves near the curve over `b₀`, and to find the moved curve as a fibre of
   there (`CurveChart.Remarking.base_center`).
 
 Restricted to the fibre over `b₀`, a remarking is an unfolding at `b₀`
-(`CurveChart.Remarking.toUnfolding`) once the lift of the normalization of that fibre is smooth
-off the flag points. -/
+(`CurveChart.Remarking.toUnfolding`). -/
 structure Remarking (b₀ : c.B) where
   /-- The open set of base points and tuples of the smooth locus. -/
   U : TopologicalSpace.Opens (c.B × (Fin r → c.Y))
@@ -151,12 +150,7 @@ moduli spaces of maps asks of a chart, beyond its node charts.
   there are node charts at them (`SymplecticGeometry.IsNodeChart`) with gluing parameters
   `t₁, …, t_k`, and a function `s` to `ℝ^(dim - 2k)` smooth near `b₀`, such that
   `b ↦ (s b, t₁ b, …, t_k b)` has a bijective differential at `b₀`: the gluing parameters, with
-  coordinates along the stratum, are a smooth chart of the base near `b₀`.
-* *Smooth lifts*: for every `b`, the lift `c.normalizationLift b` of the normalization of the
-  curve over `b` to the smooth locus is smooth off the flag points. There it is determined by the
-  fibre homeomorphism, since the inclusion of the smooth locus is injective, so this does not
-  depend on the choice made in `CurveChart.normalizationLift`. The fields of `CurveChart` make it
-  only differentiable there (`CurveChart.mdifferentiableAt_normalizationLift`). -/
+  coordinates along the stratum, are a smooth chart of the base near `b₀`. -/
 structure IsGluingChart : Prop where
   /-- The chart has a remarking at every point of its base. -/
   nonempty_remarking : ∀ b₀, Nonempty (c.Remarking b₀)
@@ -173,10 +167,6 @@ structure IsGluingChart : Prop where
       Function.Bijective (mfderiv 𝓘(ℝ, CurveChartModel g n r)
         𝓘(ℝ, EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k)) × (Fin k → ℂ))
         (fun b ↦ (s b, fun j ↦ t j b)) b₀)
-  /-- The lift of the normalization of every fibre is smooth off the flag points. -/
-  contMDiffOn_normalizationLift : ∀ b, ContMDiffOn 𝓘(ℝ, ℂ)
-    (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-    (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ
 
 /-! ### A remarking restricted to one fibre is an unfolding -/
 
@@ -213,9 +203,6 @@ theorem mem_unfoldingU_iff {x : Fin r → Σ i, (c.fibre b₀).X i} :
       (b₀, c.normalizationLift b₀ ∘ x) ∈ R.U :=
   Iff.rfl
 
-variable (hl : ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-    (c.normalizationLift b₀) (flagPointSet (c.fibre b₀).data)ᶜ)
-
 /-- A point of `unfoldingU`, lifted to the smooth locus, is a point of the open set of the
 remarking and a position of new marks. -/
 theorem mem_inter_newMarkPositions (x : R.unfoldingU) :
@@ -224,19 +211,17 @@ theorem mem_inter_newMarkPositions (x : R.unfoldingU) :
   ⟨(R.mem_unfoldingU_iff.1 x.property).2,
     c.mk_normalizationLift_comp_mem_newMarkPositions (R.mem_unfoldingU_iff.1 x.property).1⟩
 
-include hl in
 /-- Lifting the points of `unfoldingU` to the smooth locus is smooth. -/
 theorem contMDiff_normalizationLift_comp_val :
     ContMDiff (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
       (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
       (fun x : R.unfoldingU ↦ c.normalizationLift b₀ ∘ x.val) :=
-  (c.contMDiffOn_normalizationLift_comp hl).comp_contMDiff contMDiff_subtypeVal
+  (c.contMDiffOn_normalizationLift_comp b₀).comp_contMDiff contMDiff_subtypeVal
     fun x ↦ (R.mem_unfoldingU_iff.1 x.property).1
 
-/-- **A remarking at `b₀`, restricted to the fibre over `b₀`, is an unfolding at `b₀`**, once the
-lift of the normalization of the curve over `b₀` is smooth off the flag points: its open set
-consists of the positions of the auxiliary marks whose lift is in the open set of the remarking,
-and its base map and arrows are those of the remarking at these lifts. -/
+/-- **A remarking at `b₀`, restricted to the fibre over `b₀`, is an unfolding at `b₀`**: its open
+set consists of the positions of the auxiliary marks whose lift is in the open set of the
+remarking, and its base map and arrows are those of the remarking at these lifts. -/
 @[expose]
 def toUnfolding : c.Unfolding b₀ where
   U := R.unfoldingU
@@ -246,7 +231,7 @@ def toUnfolding : c.Unfolding b₀ where
       rw [c.normalizationLift_comp_point_comp_inr]; exact R.center_mem⟩
   base x := R.base (b₀, c.normalizationLift b₀ ∘ x.val)
   contMDiff_base := R.contMDiffOn_base.comp_contMDiff (contMDiff_const.prodMk
-    (R.contMDiff_normalizationLift_comp_val hl)) R.mem_inter_newMarkPositions
+    R.contMDiff_normalizationLift_comp_val) R.mem_inter_newMarkPositions
   iso x := R.iso x.val (R.mem_unfoldingU_iff.1 x.property).1 (R.mem_unfoldingU_iff.1 x.property).2
   fibreHomeomorph_iso_center z := by
     refine (R.fibreHomeomorph_iso _ _ _ z).trans ?_
@@ -256,8 +241,9 @@ def toUnfolding : c.Unfolding b₀ where
   contMDiffOn_normalizationLift_iso := by
     refine (R.contMDiffOn_moveLift.comp
       ((contMDiff_const.prodMk
-        ((R.contMDiff_normalizationLift_comp_val hl).comp contMDiff_fst)).contMDiffOn.prodMk
-        (hl.comp contMDiff_snd.contMDiffOn fun p (hp : p ∈ Set.univ ×ˢ _) ↦ hp.2))
+        (R.contMDiff_normalizationLift_comp_val.comp contMDiff_fst)).contMDiffOn.prodMk
+        ((c.contMDiffOn_normalizationLift b₀).comp contMDiff_snd.contMDiffOn
+          fun p (hp : p ∈ Set.univ ×ˢ _) ↦ hp.2))
       fun p (hp : p ∈ Set.univ ×ˢ _) ↦ ⟨R.mem_inter_newMarkPositions p.1,
         c.proj_incl_normalizationLift b₀ hp.2⟩).congr fun p hp ↦ ?_
     have hz : (R.iso p.1.val (R.mem_unfoldingU_iff.1 p.1.property).1
@@ -270,32 +256,30 @@ def toUnfolding : c.Unfolding b₀ where
         (c.proj_incl_normalizationLift b₀ hp.2), c.incl_normalizationLift b₀ hp.2]
   continuous_fibreHomeomorph_iso := by
     refine (R.continuousOn_move.comp_continuous
-      ((continuous_const.prodMk ((R.contMDiff_normalizationLift_comp_val hl).continuous.comp
+      ((continuous_const.prodMk (R.contMDiff_normalizationLift_comp_val.continuous.comp
         continuous_fst)).prodMk
         (continuous_subtypeVal.comp ((c.fibreHomeomorph b₀).continuous.comp
           (continuous_quotient_mk'.comp continuous_snd))))
       fun p ↦ ⟨R.mem_inter_newMarkPositions p.1, c.family.proj_coe_fibre _⟩).congr
       fun p ↦ (R.fibreHomeomorph_iso _ _ _ _).symm
 
-variable {hl}
-
 /-- A position of the auxiliary marks is in the open set of `toUnfolding` exactly when its lift to
 the smooth locus, with `b₀`, is in the open set of the remarking. -/
 @[simp]
 theorem mem_toUnfolding_U_iff {x : Fin r → Σ i, (c.fibre b₀).X i} :
-    x ∈ (R.toUnfolding hl).U ↔ x ∈ (c.fibre b₀).marking.auxiliaryPositions ∧
+    x ∈ (R.toUnfolding).U ↔ x ∈ (c.fibre b₀).marking.auxiliaryPositions ∧
       (b₀, c.normalizationLift b₀ ∘ x) ∈ R.U :=
   Iff.rfl
 
 /-- The base map of `toUnfolding` is that of the remarking at the lifted position. -/
 @[simp]
-theorem toUnfolding_base (x : (R.toUnfolding hl).U) :
-    (R.toUnfolding hl).base x = R.base (b₀, c.normalizationLift b₀ ∘ x.val) :=
+theorem toUnfolding_base (x : (R.toUnfolding).U) :
+    (R.toUnfolding).base x = R.base (b₀, c.normalizationLift b₀ ∘ x.val) :=
   (rfl)
 
 /-- The arrows of `toUnfolding` are those of the remarking. -/
-theorem toUnfolding_iso (x : (R.toUnfolding hl).U) :
-    (R.toUnfolding hl).iso x =
+theorem toUnfolding_iso (x : (R.toUnfolding).U) :
+    (R.toUnfolding).iso x =
       R.iso x.val (R.mem_toUnfolding_U_iff.1 x.property).1
         (R.mem_toUnfolding_U_iff.1 x.property).2 :=
   (rfl)
@@ -303,12 +287,12 @@ theorem toUnfolding_iso (x : (R.toUnfolding hl).U) :
 end Remarking
 
 /-- **A chart with the gluing condition has unfoldings**: at each point `b` of its base, the
-remarking at `b`, restricted to the fibre over `b`, is an unfolding, since the lift of the
-normalization of that fibre is smooth off the flag points. -/
+remarking at `b`, restricted to the fibre over `b`, is an unfolding
+(`CurveChart.Remarking.toUnfolding`). -/
 theorem IsGluingChart.hasUnfoldings {c : CurveChart g n r} (h : c.IsGluingChart) :
     c.HasUnfoldings :=
   c.hasUnfoldings_def.2 fun b ↦
-    ⟨(h.nonempty_remarking b).some.toUnfolding (h.contMDiffOn_normalizationLift b)⟩
+    ⟨(h.nonempty_remarking b).some.toUnfolding⟩
 
 /-! ### Charts without auxiliary marks -/
 
@@ -337,9 +321,8 @@ end CurveChart
 /-! ### The chart of the thrice-marked sphere -/
 
 /-- **The chart of the thrice-marked sphere has the gluing condition**: it has no auxiliary marks,
-so the base point and the total space stay put (`CurveChart.remarkingOfIsEmpty`); it has no nodes
-and a base of dimension `0`, so the gluing coordinates are empty; and its lift of the
-normalization is `z ↦ (b, z)`. -/
+so the base point and the total space stay put (`CurveChart.remarkingOfIsEmpty`); and it has no
+nodes and a base of dimension `0`, so the gluing coordinates are empty. -/
 theorem isGluingChart_threePointedSphereChart : threePointedSphereChart.IsGluingChart where
   nonempty_remarking b₀ := ⟨CurveChart.remarkingOfIsEmpty b₀⟩
   exists_gluingCoordinates _ := ⟨0, Fin.elim0, Fin.elim0,
@@ -348,7 +331,6 @@ theorem isGluingChart_threePointedSphereChart : threePointedSphereChart.IsGluing
     fun j ↦ j.elim0, 0, Set.univ, Filter.univ_mem, contMDiffOn_const,
     ⟨fun _ _ _ ↦ Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _, fun _ ↦
       ⟨0, Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0) × (Fin 0 → ℂ)) _ _⟩⟩⟩
-  contMDiffOn_normalizationLift := contMDiffOn_normalizationLift_threePointedSphereChart
 
 end SymplecticGeometry
 

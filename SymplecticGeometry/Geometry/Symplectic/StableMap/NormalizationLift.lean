@@ -24,7 +24,8 @@ is an immersion into the fibre off the flag points: its vertical differential
 real linear isomorphism onto the vertical tangent space (`CurveChart.bijective_verticalDeriv`).
 The points off the flag points whose lift lies in a given open set form an open set
 (`CurveChart.isOpen_compl_flagPointSet_inter_preimage_normalizationLift`). The lift is smooth off
-the flag points (`CurveChart.contMDiffAt_normalizationLift`), for every chart.
+the flag points (`CurveChart.contMDiffAt_normalizationLift`), for every chart, and so is the
+lift of positions of auxiliary marks (`CurveChart.contMDiffOn_normalizationLift_comp`).
 
 The proof reads the lift in a holomorphic coordinate of the fibre. Near the image of `z` there is
 a map `ψ` to `ℂ` (`NodalCurveFamily.exists_fibreCoordinate`) that is injective on the fibre and
@@ -214,6 +215,25 @@ theorem contMDiffAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
   refine ((hψl _ hzU rfl).2.2.1.comp z hs).congr_of_eventuallyEq ?_
   filter_upwards [hW] with z' hz'
   exact ((hψl _ hz'.2 (hb hz')).2.2.2).symm
+
+/-- **The lift of the normalization is smooth on the complement of the flag points**, the form of
+`CurveChart.contMDiffAt_normalizationLift` on that open set. -/
+theorem contMDiffOn_normalizationLift (b : c.B) :
+    ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ :=
+  fun _ hz ↦ (c.contMDiffAt_normalizationLift b hz).contMDiffWithinAt
+
+/-- **Lifting positions of the auxiliary marks is smooth**: on the positions of `r'` auxiliary
+marks of the curve over `b`, the map `x ↦ normalizationLift c b ∘ x` to tuples of points of the
+smooth locus is smooth, since the marks are off the flag points, where the lift is smooth
+(`CurveChart.contMDiffOn_normalizationLift`). -/
+theorem contMDiffOn_normalizationLift_comp {r' : ℕ} (b : c.B) :
+    ContMDiffOn (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun x : Fin r' → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
+      (c.fibre b).marking.auxiliaryPositions :=
+  contMDiffOn_pi_iff.2 fun j ↦ (c.contMDiffOn_normalizationLift b).comp contMDiffOn_apply
+    fun _ hx ↦ (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
 
 /-- **The vertical differential of the lift of the normalization is bijective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the
