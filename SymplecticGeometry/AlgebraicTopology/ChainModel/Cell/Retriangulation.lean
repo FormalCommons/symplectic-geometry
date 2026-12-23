@@ -44,16 +44,24 @@ retriangulation and any other have a compatible common refinement
 
 On the vertices of `r`, the simplices of `r` lying in the closed stratum of `s` form the
 **stratum subcomplex** `SymplecticGeometry.PLCell.stratumSubcomplex r s` of the vertex scheme of
-`r.complex`, the vertex type of the ordered triangulation that `r` gives. It grows with `s` and is
-the whole vertex scheme at `⊤`. When `r` is compatible, its polyhedron in the realization of the
-vertex scheme is the set of points that Tau Ceti's comparison map
-`Geometry.SimplicialComplex.realizationToAmbient` sends into the stratum complex of `s`.
-It is then also a pseudomanifold of dimension `X.dim s`, for the order of the vertices of `r`: the
+`r.complex`. It grows with `s` and is the whole vertex scheme at `⊤`. When `r` is compatible, its
+polyhedron in the realization of the vertex scheme is the set of points that Tau Ceti's
+comparison map `Geometry.SimplicialComplex.realizationToAmbient` sends into the stratum complex
+of `s`.
+Relabelled, it is then also a pseudomanifold of dimension `X.dim s`, for the order of `r`: the
 pseudomanifold conditions on the subcomplex of `s` pass to the vertex scheme of the stratum
 complex, which relabels it, then to the vertex scheme of its subdivision by the simplices of `r`
 (`Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme`), and finally to the
-vertices of `r`. The two transfers that do not subdivide compare two complexes with the same image
-in a common type, by `PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map`.
+vertices of `r`, first as a subtype and then as a type of their own
+(`PreAbstractSimplicialComplex.isPseudomanifold_map_iff`). The two transfers that do not
+subdivide compare two complexes with the same image in a common type, by
+`PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map`.
+
+The ordered triangulation that `r` gives has as vertex type the vertices of `r` as a type of their
+own (`SymplecticGeometry.OrderedTriangulation.Retriangulation.Vertex`), which carries only the
+order of `r` and not the pointwise order of the coordinate space. The stratum subcomplexes are
+relabelled onto it along
+`SymplecticGeometry.OrderedTriangulation.Retriangulation.Vertex.equivVertices`.
 
 The stratum complex of `s` is pure of dimension `X.dim s`, and its boundary subcomplex as a
 pseudomanifold of that dimension is spanned by the simplices of the stratum complexes below `s`:
@@ -130,13 +138,16 @@ codimension-one one, since there are finitely many strata.
   compatible retriangulation, a point of the realization of its vertex scheme lies in the
   polyhedron of the stratum subcomplex of `s` exactly when its image in the coordinate space lies
   in the stratum complex of `s`.
-* `SymplecticGeometry.PLCell.IsCompatible.isPseudomanifold_stratumSubcomplex`: for a compatible
-  retriangulation, the stratum subcomplex of `s` is a pseudomanifold of dimension `X.dim s`.
+* `SymplecticGeometry.PLCell.IsCompatible.isPseudomanifold_map_stratumSubcomplex`: for a
+  compatible retriangulation, the stratum subcomplex of `s`, relabelled onto the vertices of `r`
+  as a type of their own, is a pseudomanifold of dimension `X.dim s`.
 * `SymplecticGeometry.PLCell.mem_pseudomanifoldBoundary_stratumComplex_iff`: the boundary
   subcomplex of the stratum complex of `s` is the union of the stratum complexes below `s`.
 * `SymplecticGeometry.PLCell.IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff`: for
   a compatible retriangulation, the boundary subcomplex of the stratum subcomplex of `s` is the
-  union of the stratum subcomplexes below `s`.
+  union of the stratum subcomplexes below `s`;
+  `SymplecticGeometry.PLCell.IsCompatible.mem_pseudomanifoldBoundary_map_stratumSubcomplex_iff`
+  says the same after relabelling onto the vertices of `r` as a type of their own.
 * `SymplecticGeometry.PLCell.face_stratumComplex`: the stratum complexes of a face are the images
   of those of the cell.
 * `SymplecticGeometry.PLCell.mapExtendByZero_faceComplex`: extended by zero, the complex induced
@@ -168,11 +179,6 @@ choice does not pass to subdivisions: if a triangle of `r` meets a closed stratu
 edges, a subdivision of `r` may have the segment joining the midpoints of these edges as a
 simplex, whose vertices lie in the stratum and whose interior does not.
 
-The vertices of a retriangulation are points of a function space, so on their subtype `≤` may
-also be read as the pointwise order. `IsCompatible.faceRetriangulation_le_iff` therefore states
-the order of the vertices of the face on the vertex types of the ordered triangulations
-(`OrderedTriangulation.Retriangulation.toOrderedTriangulation`).
-
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -188,6 +194,8 @@ open Set
 namespace SymplecticGeometry
 
 namespace PLCell
+
+open OrderedTriangulation.Retriangulation (Vertex)
 
 universe u
 
@@ -425,14 +433,21 @@ theorem IsCompatible.mem_realizationPolyhedron_stratumSubcomplex_iff
     Geometry.SimplicialComplex.restrictConvexHull_le, (hr s).space_eq]
 
 /-- **The stratum subcomplexes are pseudomanifolds.** For a retriangulation `r` compatible with
-the strata, the stratum subcomplex of `r` at `s`, on the vertices of `r` with the order that `r`
-gives them, is a pseudomanifold of dimension `X.dim s`, the dimension of the stratum. -/
-theorem IsCompatible.isPseudomanifold_stratumSubcomplex {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) (s : X.Idx) : (stratumSubcomplex r s).IsPseudomanifold (X.dim s) := by
+the strata, the stratum subcomplex of `r` at `s`, relabelled onto the vertices of `r` as a type of
+their own (`Vertex`) with the order that `r` gives them, is a pseudomanifold of dimension
+`X.dim s`, the dimension of the stratum. -/
+theorem IsCompatible.isPseudomanifold_map_stratumSubcomplex {r : X.triangulation.Retriangulation}
+    (hr : X.IsCompatible r) (s : X.Idx) :
+    ((stratumSubcomplex r s).map (Vertex.equivVertices r.complex).symm).IsPseudomanifold
+      (X.dim s) := by
   classical
   -- The coordinate space is normed with the sup norm, which needs a `Fintype` instance.
   have := Fintype.ofFinite X.triangulation.ι
-  -- The pseudomanifold conditions on the two vertex schemes below hold for any linear orders.
+  -- The pseudomanifold conditions on the vertex schemes below, and on the subtype of the vertices
+  -- of `r`, hold for any linear orders.
+  let : LinearOrder r.complex.vertices := IsWellOrder.linearOrder WellOrderingRel
+  rw [PreAbstractSimplicialComplex.isPseudomanifold_map_iff
+    (Vertex.equivVertices r.complex).symm.injective]
   let : LinearOrder (X.stratumComplex s).vertices := IsWellOrder.linearOrder WellOrderingRel
   let : LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices :=
     IsWellOrder.linearOrder WellOrderingRel
@@ -490,14 +505,29 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
   · rintro ⟨t, hts, hσt⟩
     exact fun x hx => mem_iUnion₂.2 ⟨t, hts, (mem_stratumSubcomplex_iff.1 hσt).2 hx⟩
 
+/-- For a retriangulation `r` compatible with the strata, a finite set of vertices of `r`, as a
+type of their own, lies in the boundary subcomplex of the relabelled stratum subcomplex of `r` at
+`s`, as a pseudomanifold of dimension `X.dim s`, exactly when it is a face of the relabelled
+stratum subcomplex of `r` at some stratum `t < s`. -/
+theorem IsCompatible.mem_pseudomanifoldBoundary_map_stratumSubcomplex_iff
+    {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r) (s : X.Idx)
+    {σ : Finset (Vertex r.complex)} :
+    σ ∈ ((stratumSubcomplex r s).map (Vertex.equivVertices r.complex).symm).pseudomanifoldBoundary
+        (X.dim s) ↔
+      ∃ t < s, σ ∈ (stratumSubcomplex r t).map (Vertex.equivVertices r.complex).symm := by
+  simp only [PreAbstractSimplicialComplex.pseudomanifoldBoundary_map
+      (Vertex.equivVertices r.complex).symm.injective, Vertex.mem_map_equivVertices_symm_iff,
+    hr.mem_pseudomanifoldBoundary_stratumSubcomplex_iff]
+
 /-! ### The cell triangulated by a compatible retriangulation -/
 
 /-- The **cell triangulated by a compatible retriangulation** `r` of the triangulation of a cell
 `X`: the underlying space, strata, order of the strata and dimensions of `X`, triangulated by `r`
 (`OrderedTriangulation.Retriangulation.toOrderedTriangulation`), with the stratum subcomplex of `r`
-at `s` as the subcomplex of `s`. The definition is exposed and reducible, so that the underlying
-space and the index poset are those of `X`, and the vertices those of `r.complex`, by definition
-and also for instance search and `simp`. -/
+at `s`, relabelled onto the vertex type `OrderedTriangulation.Retriangulation.Vertex r.complex`,
+as the subcomplex of `s`. The definition is exposed and reducible, so that the underlying space
+and the index poset are those of `X`, and the vertices those of `r`, by definition and also for
+instance search and `simp`. -/
 @[expose, reducible]
 noncomputable def IsCompatible.toPLCell {r : X.triangulation.Retriangulation}
     (hr : X.IsCompatible r) : PLCell.{u} where
@@ -505,19 +535,23 @@ noncomputable def IsCompatible.toPLCell {r : X.triangulation.Retriangulation}
   triangulation := r.toOrderedTriangulation
   Idx := X.Idx
   stratum := X.stratum
-  subcomplex := stratumSubcomplex r
-  subcomplex_le := stratumSubcomplex_le r
+  subcomplex s := (stratumSubcomplex r s).map (Vertex.equivVertices r.complex).symm
+  -- The vertex type and complex of `r.toOrderedTriangulation` are `Vertex r.complex` and
+  -- `Vertex.vertexScheme r.complex` by definition, so the fields below are stated for these.
+  subcomplex_le s :=
+    (PreAbstractSimplicialComplex.map_mono _ (stratumSubcomplex_le r s)).trans_eq
+      (Vertex.vertexScheme_toPreAbstractSimplicialComplex r.complex).symm
   stratum_le_iff x s := by
-    -- The vertex type and complex of `r.toOrderedTriangulation` are those of `r.complex` by
-    -- definition, so the last step is the polyhedron of the stratum subcomplex.
     refine (coe_e_symm_mem_space_stratumComplex_iff x s).symm.trans <| Iff.trans ?_
-      (hr.mem_realizationPolyhedron_stratumSubcomplex_iff s (r.homeomorph.symm x)).symm
-    rw [← OrderedTriangulation.Retriangulation.coe_e_symm_homeomorph_apply,
+      Vertex.mem_realizationPolyhedron_map_iff.symm
+    rw [OrderedTriangulation.Retriangulation.realizationHomeomorph_toOrderedTriangulation_e_symm,
+      hr.mem_realizationPolyhedron_stratumSubcomplex_iff,
+      ← OrderedTriangulation.Retriangulation.coe_e_symm_homeomorph_apply,
       Homeomorph.apply_symm_apply]
   closure_preimage_singleton := X.closure_preimage_singleton
   dim := X.dim
-  isPseudomanifold := hr.isPseudomanifold_stratumSubcomplex
-  mem_pseudomanifoldBoundary_iff s _ := hr.mem_pseudomanifoldBoundary_stratumSubcomplex_iff s
+  isPseudomanifold := hr.isPseudomanifold_map_stratumSubcomplex
+  mem_pseudomanifoldBoundary_iff s _ := hr.mem_pseudomanifoldBoundary_map_stratumSubcomplex_iff s
 
 section ToPLCell
 
@@ -535,10 +569,10 @@ theorem IsCompatible.toPLCell_stratum (x : hr.toPLCell) : hr.toPLCell.stratum x 
   (rfl)
 
 /-- The subcomplex of `s` of the cell triangulated by a compatible retriangulation `r` is the
-stratum subcomplex of `r` at `s`. -/
+stratum subcomplex of `r` at `s`, relabelled onto the vertices of `r`. -/
 @[simp]
 theorem IsCompatible.toPLCell_subcomplex (s : hr.toPLCell.Idx) :
-    hr.toPLCell.subcomplex s = stratumSubcomplex r s :=
+    hr.toPLCell.subcomplex s = (stratumSubcomplex r s).map (Vertex.equivVertices r.complex).symm :=
   (rfl)
 
 /-- The strata of the cell triangulated by a compatible retriangulation of `X` have their
@@ -839,9 +873,9 @@ noncomputable def IsCompatible.faceRetriangulation {r : X.triangulation.Retriang
   finite_faces := finite_faces_faceComplex r s
   isSubdivision := hr.faceComplex_isSubdivision s
   linearOrder := LinearOrder.lift'
-    (fun y => (⟨_, extendByZero_mem_vertices_of_mem_faceComplex y.property⟩ : r.complex.vertices))
-    fun y y' h => Subtype.ext <| by
-      have h' := congrArg (fun z : r.complex.vertices =>
+    (fun y => (⟨_, extendByZero_mem_vertices_of_mem_faceComplex y.property⟩ : Vertex r.complex))
+    fun y y' h => Vertex.ext <| by
+      have h' := congrArg (fun z : Vertex r.complex =>
         LinearMap.funLeft ℝ ℝ (X.faceVertexEmb s) z.val) h
       simpa only [Function.ExtendByZero.funLeft_linearMap ℝ (X.faceVertexEmb s).injective] using h'
 
@@ -853,13 +887,18 @@ theorem IsCompatible.faceRetriangulation_complex {r : X.triangulation.Retriangul
 
 /-- The vertices of the retriangulation induced on a face, in the order of its ordered
 triangulation, are ordered as their extensions by zero are ordered among the vertices of `r`. -/
+@[simp]
 theorem IsCompatible.faceRetriangulation_le_iff {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) {y y' : (hr.faceRetriangulation s).toOrderedTriangulation.ι} :
-    y ≤ y' ↔ @LE.le r.toOrderedTriangulation.ι _
-      ⟨_, extendByZero_mem_vertices_of_mem_faceComplex (r := r) (s := s) (y := y.val)
-        (hr.faceRetriangulation_complex s ▸ y.property)⟩
-      ⟨_, extendByZero_mem_vertices_of_mem_faceComplex (r := r) (s := s) (y := y'.val)
-        (hr.faceRetriangulation_complex s ▸ y'.property)⟩ :=
+    (hr : X.IsCompatible r) {y y' : (X.face s).triangulation.ι → ℝ}
+    (hy : y ∈ (hr.faceRetriangulation s).complex.vertices)
+    (hy' : y' ∈ (hr.faceRetriangulation s).complex.vertices) :
+    (⟨y, hy⟩ : (hr.faceRetriangulation s).toOrderedTriangulation.ι) ≤ ⟨y', hy'⟩ ↔
+      (⟨_, extendByZero_mem_vertices_of_mem_faceComplex
+          (hr.faceRetriangulation_complex s ▸ hy)⟩ : r.toOrderedTriangulation.ι) ≤
+        ⟨_, extendByZero_mem_vertices_of_mem_faceComplex
+          (hr.faceRetriangulation_complex s ▸ hy')⟩ :=
+  -- The order of the face is lifted along the extension by zero (`LinearOrder.lift'`), which has
+  -- no lemma stating its order: its comparisons are those of the images by definition.
   Iff.rfl
 
 /-- The retriangulation induced on a face by a retriangulation compatible with the strata is
