@@ -108,8 +108,8 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   the range at each single loop of `c` (`SymplecticGeometry.torusClasses_eq_range`), and for the
   class of `x` it is the set of classes of cylinders from `x` to itself against the constant
   cylinder (`SymplecticGeometry.mem_torusClasses_mk_iff`). Tau Ceti has no lemma that moves the
-  range along a path of free loops; here a cylinder from `y` to itself, conjugated by a cylinder
-  from `x` to `y`, is a cylinder from `x` to itself with the same class
+  range along a path of free loops; here a self-cylinder `w` at `y`, conjugated by some `v` joining
+  `x` to `y`, gives the self-cylinder `v.trans (w.trans v.symm)` at `x` of the same class
   (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`).
 
 The proof that homotopic cylinders have one class sweeps the standard square along the
