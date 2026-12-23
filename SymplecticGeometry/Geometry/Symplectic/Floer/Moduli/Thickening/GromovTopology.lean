@@ -13,6 +13,7 @@ public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
+import SymplecticGeometry.Topology.Constructions.RestrictPreimage
 
 /-!
 # Marked thickened Floer trajectories and the Gromov topology
@@ -903,26 +904,14 @@ theorem isClosed_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)}
 /-- **Continuous maps out of a closed set of a thickened space.** On a closed set `s` of classes
 of thickened trajectories, with the subspace topology, a map is continuous exactly when, for every
 `r'`, its composite with forgetting the marks is continuous on the preimage of `s` in the space of
-classes of marked thickened trajectories with `r'` extra marks. A set of `s` whose preimages are
-closed is closed in the thickened space (`isClosed_thickenedModuli_iff`), since the preimage of
-`s` is closed. -/
+classes of marked thickened trajectories with `r'` extra marks. This is
+`IsClosed.continuous_iff_forall_comp_restrictPreimage` for the maps `forgetMarks r'`, by
+`isClosed_thickenedModuli_iff`. -/
 theorem continuous_thickenedModuli_subtype_iff {s : Set (thickenedModuli σ p q h 𝔰 A)}
     (hs : IsClosed s) {Y : Type*} [TopologicalSpace Y] {g : s → Y} :
-    Continuous g ↔ ∀ r', Continuous (g ∘ s.restrictPreimage (thickenedModuli.forgetMarks r')) := by
-  refine ⟨fun hg r' ↦ hg.comp (thickenedModuli.continuous_forgetMarks r').restrictPreimage,
-    fun hg ↦ continuous_iff_isClosed.2 fun t ht ↦ ?_⟩
-  have hc : IsClosed (Subtype.val '' (g ⁻¹' t)) := by
-    refine isClosed_thickenedModuli_iff.2 fun r' ↦ ?_
-    have hs' := hs.preimage (thickenedModuli.continuous_forgetMarks r')
-    convert hs'.isClosedMap_subtypeVal _ (ht.preimage (hg r'))
-    ext c
-    constructor
-    · rintro ⟨⟨_, hd'⟩, hd, rfl⟩
-      exact ⟨⟨c, hd'⟩, hd, rfl⟩
-    · rintro ⟨d, hd, rfl⟩
-      exact ⟨_, hd, rfl⟩
-  simpa [Subtype.val_injective.preimage_image] using
-    hc.preimage (continuous_subtypeVal (p := (· ∈ s)))
+    Continuous g ↔ ∀ r', Continuous (g ∘ s.restrictPreimage (thickenedModuli.forgetMarks r')) :=
+  hs.continuous_iff_forall_comp_restrictPreimage thickenedModuli.continuous_forgetMarks
+    fun _ ↦ isClosed_thickenedModuli_iff.2
 
 end SymplecticGeometry.Floer
 

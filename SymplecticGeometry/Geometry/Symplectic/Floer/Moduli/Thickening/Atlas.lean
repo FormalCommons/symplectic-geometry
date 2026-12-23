@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Gro
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Restrict
 public import SymplecticGeometry.Topology.Homeomorph.SMul
 public import TauCeti.Topology.ImplicitAtlas.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 
 /-!
 # The Kuranishi and footprint maps of the thickened spaces of Floer trajectories
@@ -48,8 +49,8 @@ first under the projection of the obstruction spaces of `B` onto those of `A`
 thickened trajectories over the zero set
 (`SymplecticGeometry.Floer.markedThickenedModuli.restrict`) is continuous, and forgetting the
 marks takes it to the footprint map (`markedThickenedModuli.forgetMarks_restrict`). The zero set
-is closed (`isClosed_kuranishiZeroSet`), so continuity on it can be read on its preimages in the
-classes of marked thickened trajectories
+is closed, since the Kuranishi maps are continuous (`TauCeti.isClosed_kuranishiZeroSet`), so
+continuity on it can be read on its preimages in the classes of marked thickened trajectories
 (`SymplecticGeometry.Floer.continuous_thickenedModuli_subtype_iff`).
 
 The maps have the types of the fields `kuranishi` and `footprintMap` of Tau Ceti's
@@ -508,23 +509,11 @@ end markedThickenedModuli
 
 namespace thickenedModuli
 
-/-- **The zero sets of the Kuranishi maps are closed** in the thickened spaces, since the
-Kuranishi maps are continuous (`continuous_kuranishi`). -/
-theorem isClosed_kuranishiZeroSet :
-    IsClosed (kuranishiZeroSet (fun J α ↦ kuranishi (σ := σ) (p := p) (q := q) (h := h) J α)
-      A B) := by
-  have hZ : kuranishiZeroSet (fun J α ↦ kuranishi (σ := σ) (p := p) (q := q) (h := h) J α) A B =
-      ⋂ (α : B) (_ : α.val ∉ A), kuranishi B α ⁻¹' {0} := by
-    ext c
-    simp only [mem_kuranishiZeroSet, mem_iInter, mem_preimage, mem_singleton_iff]
-  rw [hZ]
-  exact isClosed_iInter fun α ↦ isClosed_iInter fun _ ↦
-    isClosed_singleton.preimage (continuous_kuranishi α)
-
 /-- **The footprint maps are continuous** for the Gromov topologies, on the zero set of the
-Kuranishi maps of the indices of `B \ A` with the subspace topology. The zero set is closed
-(`isClosed_kuranishiZeroSet`), so it suffices to check this on the classes of marked thickened
-trajectories over it (`continuous_thickenedModuli_subtype_iff`), where the footprint map is the
+Kuranishi maps of the indices of `B \ A` with the subspace topology. The zero set is closed,
+since the Kuranishi maps are continuous (`TauCeti.isClosed_kuranishiZeroSet`), so it suffices to
+check this on the classes of marked thickened trajectories over it
+(`continuous_thickenedModuli_subtype_iff`), where the footprint map is the
 restriction of the marks forgotten (`markedThickenedModuli.forgetMarks_restrict`), which is
 continuous (`markedThickenedModuli.continuous_restrict`). This is the form of the field
 `TauCeti.ImplicitAtlas.Core.continuous_footprintMap`.
@@ -533,7 +522,8 @@ Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM
 continuity of the footprint maps. -/
 theorem continuous_footprintMap (hAB : A ⊆ B) :
     Continuous (footprintMap (σ := σ) (p := p) (q := q) (h := h) hAB) := by
-  refine (continuous_thickenedModuli_subtype_iff isClosed_kuranishiZeroSet).2 fun r' ↦ ?_
+  refine (continuous_thickenedModuli_subtype_iff
+    (TauCeti.isClosed_kuranishiZeroSet continuous_kuranishi)).2 fun r' ↦ ?_
   have hc : footprintMap hAB ∘ Set.restrictPreimage _ (forgetMarks r') =
       forgetMarks r' ∘ markedThickenedModuli.restrict hAB r' :=
     funext fun c ↦ (markedThickenedModuli.forgetMarks_restrict hAB c).symm
