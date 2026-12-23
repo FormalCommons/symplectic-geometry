@@ -203,10 +203,8 @@ theorem HasChainExitGraphs.snoc_zero_negGradientFlow_mem_paramChains_of_eq
     (by rw [hp''_def, Function.update_self]) hu hsQ hνv
   -- The moved entrance point is also read from a point of the stable axis, so `u = 0`.
   obtain ⟨z, hz, hzq⟩ := hz
-  have hr : 0 ≤ D.r (k + 1) := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
-  have hu0 : u = 0 := congrArg Prod.snd ((D.B (k + 1)).injOn_read hread'
-    ⟨hΓr _ hsQ hu, closedBall_subset_closedBall hρr₁ hu⟩ ⟨hz, mem_closedBall_self hr⟩
-    (hent.trans hzq.symm))
+  have hu0 : u = 0 := (D.B (k + 1)).eq_zero_of_read_eq_read_mk_zero hread' (hΓr _ hsQ hu)
+    (closedBall_subset_closedBall hρr₁ hu) hz (hent.trans hzq.symm)
   subst hu0
   refine D.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos hx hpre ?_ le_rfl ?_
   · simp only [chainEnd_succ, hp''_def, Function.update_self]
