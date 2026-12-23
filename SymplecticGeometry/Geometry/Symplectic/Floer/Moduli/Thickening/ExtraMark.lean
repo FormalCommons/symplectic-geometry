@@ -15,12 +15,20 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 For a thickened Floer trajectory `x` and a datum `α`, each extra mark `k` of `α` is a point of the
 segment of `α` that does not lie over a puncture
-(`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), and the map of `x`,
-read through the face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the
-divisor of `α` (`Floer.ThickenedTrajectory.faceMap_mem_divisor`). That divisor has a chart at each
-of its points, so a map whose derivative there has rank at most one is not transverse to it
-(`Floer.IsDivisorModel.not_isTransverseAt_of_rank_mfderiv_le_one`). The map read through a
-face takes the same value at two points where the map `w` does
+(`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), so a point of the
+punctured domain (`Floer.ThickenedTrajectory.extraMarkPoint`), and the map of `x`, read through the
+face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the divisor of `α`
+(`Floer.ThickenedTrajectory.faceMap_mem_divisor`). On a cylinder the mark is the point of some
+coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and on a sphere it is the point
+`spherePoint` of its position (`spherePoint_eq_extraMarkPoint`); in both cases the map read
+through the face on that component is transverse to the divisor at the mark and sends it into
+the divisor (`isTransverseAt_cylinder_extraMark`, `faceMap_cylinderPoint_mem_divisor`,
+`isTransverseAt_sphere_extraMark`, `faceMap_spherePoint_mem_divisor`).
+
+The divisor has a chart at each of its points, so a map whose derivative there has rank
+at most one is not transverse to it
+(`Floer.IsDivisorModel.not_isTransverseAt_of_rank_mfderiv_le_one`).
+The map read through a face takes the same value at two points where the map `w` does
 (`Floer.PreTrajectory.faceMap_eq_of_map_eq`).
 
 The component that carries the mark is therefore not trivial in the sense of
@@ -85,12 +93,100 @@ theorem mk_segmentIncl_marking_point_inr_mem_punctured (α : A) (k : Fin α.val.
       rw [← x.marking_point_inl] at hl
       exact Sum.inr_ne_inl ((x.marking α).point_injective hl)
 
+/-- **The `k`-th extra mark of a datum `α`** as a point of the punctured domain: the class of the
+image of `(x.marking α).point (.inr k)` under `segmentIncl`
+(`mk_segmentIncl_marking_point_inr_mem_punctured`). -/
+def extraMarkPoint (α : A) (k : Fin α.val.2.r) : x.domain.punctured :=
+  ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩
+
+theorem coe_extraMarkPoint (α : A) (k : Fin α.val.2.r) :
+    (x.extraMarkPoint α k : GluedCurve x.domain.data) =
+      Quotient.mk _ (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        ((x.marking α).point (.inr k))) :=
+  (rfl)
+
 /-- **The map sends each extra mark into the divisor.** At the extra mark `k` of a datum `α`, the
 map of `x` read through the face of the place of `α` takes a value in the divisor of `α`. -/
 theorem faceMap_mem_divisor (α : A) (k : Fin α.val.2.r) :
-    x.faceMap α.val.fst.val.e ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩ ∈
-      simplexIncl M _ '' α.val.2.divisor :=
+    x.faceMap α.val.fst.val.e (x.extraMarkPoint α k) ∈ simplexIncl M _ '' α.val.2.divisor :=
   (x.mem_divisor_iff α _ ⟨_, mem_range_self _, rfl⟩).2 ⟨k, rfl⟩
+
+/-- If the `k`-th extra mark of `α` lies on the cylinder `i`, it is the point of that cylinder of
+some coordinates `(s, t)`. -/
+theorem exists_cylinderPoint_eq_extraMarkPoint (α : A) (k : Fin α.val.2.r)
+    {i : Fin (x.domain.length + 1)}
+    (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) :
+    ∃ y, x.domain.cylinderPoint i y = x.extraMarkPoint α k := by
+  have hp := x.mk_segmentIncl_marking_point_inr_mem_punctured α k
+  set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+    ((x.marking α).point (.inr k))
+  have hPeq : P = ⟨x.domain.cylinders i, P.2⟩ := Sigma.ext hk .rfl
+  obtain ⟨y, hy⟩ := x.domain.exists_cylinderPoint_eq (hPeq ▸ hp)
+  exact ⟨y, hy.trans (Subtype.ext (congrArg (Quotient.mk _) hPeq.symm))⟩
+
+/-- If the `k`-th extra mark of `α` lies on a component that is not a cylinder, it is the point
+`spherePoint` of its position on that component. -/
+theorem spherePoint_eq_extraMarkPoint (α : A) (k : Fin α.val.2.r)
+    (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 ∉ range x.domain.cylinders) :
+    x.domain.spherePoint hv (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).2 = x.extraMarkPoint α k :=
+  Subtype.ext ((TrajectoryDomain.coe_spherePoint _ hv _).trans (x.coe_extraMarkPoint α k).symm)
+
+section Cylinder
+
+variable {α : A} {k : Fin α.val.2.r} {i : Fin (x.domain.length + 1)}
+
+/-- When the `k`-th extra mark of `α` lies on the cylinder `i`, the map read through the face of
+the place of `α` on that cylinder is transverse to the divisor of `α` at every point `y`, in
+particular at a point of coordinates of the mark. -/
+theorem isTransverseAt_cylinder_extraMark
+    (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) {y : ℝ × ℝ} :
+    IsTransverseAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y :=
+  (x.isTransverse_cylinder α i (hk ▸ TrajectoryDomain.fst_segmentIncl_mem_segmentSet
+    (x.start_lt_stop α) ((x.marking α).point (.inr k)))).isTransverseAt y
+
+/-- At a point of coordinates of the `k`-th extra mark, the map read through the face of the place
+of `α` takes a value in the divisor of `α`. -/
+theorem faceMap_cylinderPoint_mem_divisor {y : ℝ × ℝ}
+    (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k) :
+    x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈
+      simplexIncl M _ '' α.val.2.divisor :=
+  hy ▸ x.faceMap_mem_divisor α k
+
+end Cylinder
+
+section Sphere
+
+variable {α : A} {k : Fin α.val.2.r}
+  (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+    ((x.marking α).point (.inr k))).1 ∉ range x.domain.cylinders)
+include hv
+
+/-- The map read through the face of the place of `α` on the component of the `k`-th extra mark,
+when that component is not a cylinder, is transverse to the divisor of `α` at the mark. -/
+theorem isTransverseAt_sphere_extraMark :
+    IsTransverseAt 𝓘(ℝ, ℂ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
+      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        ((x.marking α).point (.inr k))).2 :=
+  (x.isTransverse_sphere α _ hv (TrajectoryDomain.fst_segmentIncl_mem_segmentSet
+    (x.start_lt_stop α) ((x.marking α).point (.inr k)))).isTransverseAt _
+
+/-- At the `k`-th extra mark, on a component that is not a cylinder, the map read through the face
+of the place of `α` takes a value in the divisor of `α`. -/
+theorem faceMap_spherePoint_mem_divisor :
+    x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+          ((x.marking α).point (.inr k))).2) ∈
+      simplexIncl M _ '' α.val.2.divisor := by
+  rw [x.spherePoint_eq_extraMarkPoint α k hv]
+  exact x.faceMap_mem_divisor α k
+
+end Sphere
 
 /-- **No extra mark lies on a sphere where `u` is constant.** If the extra mark `k` of a datum `α`
 lies on a component `v` that is not a cylinder, then the map of the sphere `v` is not constant:
@@ -102,23 +198,16 @@ theorem not_forall_sphereMap_eq_of_marking_inr (α : A) (k : Fin α.val.2.r) {v 
       ((x.marking α).point (.inr k))).1 = v) :
     ¬∀ z z', x.sphereMap hv z = x.sphereMap hv z' := by
   intro hconst
+  subst hk
   set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
-  have hy : (⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩ : x.domain.punctured) =
-      x.domain.spherePoint hv P.2 :=
-    Subtype.ext ((congrArg (Quotient.mk _) (Sigma.ext hk HEq.rfl : P = ⟨v, P.2⟩)).trans
-      (TrajectoryDomain.coe_spherePoint _ hv _).symm)
   set f := fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z)
   have hfc : f = fun _ ↦ f P.2 := funext fun z ↦
     x.faceMap_eq_of_map_eq _ <| by
       rw [PreTrajectory.map_spherePoint, PreTrajectory.map_spherePoint,
         ← PreTrajectory.sphereMap_apply, ← PreTrajectory.sphereMap_apply, hconst z P.2]
-  have hs := TrajectoryDomain.fst_segmentIncl_mem_segmentSet (x.start_lt_stop α)
-    ((x.marking α).point (.inr k))
-  have hz : f P.2 ∈ simplexIncl M _ '' α.val.2.divisor := by
-    rw [show f P.2 = _ from congrArg (x.faceMap α.val.fst.val.e) hy.symm]
-    exact x.faceMap_mem_divisor α k
-  have ht := (x.isTransverse_sphere α v hv (hk ▸ hs)).isTransverseAt P.2
+  have hz : f P.2 ∈ _ := x.faceMap_spherePoint_mem_divisor hv
+  have ht := x.isTransverseAt_sphere_extraMark hv
   refine α.val.2.isDivisorModel_divisor.not_isTransverseAt_of_rank_mfderiv_le_one
     (n := α.val.fst.val.k) hz ?_ ht
   rw [hfc, mfderiv_const, ContinuousLinearMap.toLinearMap_zero, LinearMap.rank_zero]
@@ -135,22 +224,12 @@ theorem not_isTrivialComponent_cylinders_of_marking_inr (α : A) (k : Fin α.val
       ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) :
     ¬x.IsTrivialComponent (x.domain.cylinders i) := by
   intro h
-  have hp := x.mk_segmentIncl_marking_point_inr_mem_punctured α k
-  set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-    ((x.marking α).point (.inr k))
-  have hPeq : P = ⟨x.domain.cylinders i, P.2⟩ := Sigma.ext hk .rfl
-  obtain ⟨y, hy⟩ := x.domain.exists_cylinderPoint_eq (hPeq ▸ hp)
-  replace hy : x.domain.cylinderPoint i y = ⟨_, hp⟩ :=
-    hy.trans (Subtype.ext (congrArg (Quotient.mk _) hPeq.symm))
+  obtain ⟨y, hy⟩ := x.exists_cylinderPoint_eq_extraMarkPoint α k hk
   set f := fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)
   have hfs : f = (fun t ↦ f (0, t)) ∘ Prod.snd := funext fun z ↦
     x.faceMap_eq_of_map_eq _ <| by simpa using h.map_cylinderPoint_add z.1 0 z.2
-  have hs := TrajectoryDomain.fst_segmentIncl_mem_segmentSet (x.start_lt_stop α)
-    ((x.marking α).point (.inr k))
-  have hz : f y ∈ simplexIncl M _ '' α.val.2.divisor := by
-    rw [show f y = _ from congrArg (x.faceMap α.val.fst.val.e) hy]
-    exact x.faceMap_mem_divisor α k
-  have ht := (x.isTransverse_cylinder α i (hk ▸ hs)).isTransverseAt y
+  have hz : f y ∈ _ := x.faceMap_cylinderPoint_mem_divisor hy
+  have ht := x.isTransverseAt_cylinder_extraMark hk (y := y)
   refine α.val.2.isDivisorModel_divisor.not_isTransverseAt_of_rank_mfderiv_le_one
     (n := α.val.fst.val.k) hz ?_ ht
   rw [← mfderiv_prod_modelWithCornersSelf_source, hfs, TauCeti.mfderiv_comp_snd,

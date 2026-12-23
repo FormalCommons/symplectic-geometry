@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
+import TauCeti.Geometry.Manifold.MFDeriv.Translation
 
 /-!
 # The regular locus of thickened Floer trajectories: the mark corrections
@@ -46,7 +47,12 @@ component `OnePoint ℂ` of the curve at the mark, as `StableMap.ThickenedMap.ma
 for stable maps: on a cylinder, the correction in `(s, t)` is carried by the derivative of
 `(s, t) ↦ e^{2π(s + i t)}` at a point of coordinates of the mark, the derivative through which
 `Floer.ThickeningDatum.cylinderPerturbation` reads the pullback on the cylinders
-(`markCorrection_of_mem_range`, `markCorrection_of_notMem_range`).
+(`markCorrection_of_mem_range`, `markCorrection_of_notMem_range`). On a cylinder the result does
+not depend on the cylinder or the coordinates of the mark that are used
+(`markCorrection_eq_of_cylinderPoint_eq`): two coordinates of the mark differ by an integer in
+`t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`), and both the map read
+through the face and `(s, t) ↦ e^{2π(s + i t)}` are invariant under that translation, so their
+derivatives at the two coordinates agree (Tau Ceti's `TauCeti.mfderiv_comp_add_right`).
 
 The construction adapts `SymplecticGeometry.StableMap.ThickenedMap.markCorrection`, with its
 first-order statement `StableMap.ThickenedMap.mfderiv_markCorrection_add_mem_range` and its
@@ -108,42 +114,7 @@ theorem markDisplacement_apply (z : x.domain.punctured) (v : TangentSpace I (x.u
     x.markDisplacement α z (v, w) = (v, 0, (simplexFaceRetract α.val.fst.val.e).linear w) :=
   (rfl)
 
-/-! ### The extra marks as points of the punctured domain -/
-
 variable (k : Fin α.val.2.r)
-
-/-- **The `k`-th extra mark of a datum `α`** as a point of the punctured domain: the class of the
-image of `(x.marking α).point (.inr k)` under `segmentIncl`
-(`mk_segmentIncl_marking_point_inr_mem_punctured`). -/
-def extraMarkPoint : x.domain.punctured :=
-  ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩
-
-theorem coe_extraMarkPoint : (x.extraMarkPoint α k : GluedCurve x.domain.data) =
-    Quotient.mk _ (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ((x.marking α).point (.inr k))) :=
-  (rfl)
-
-/-- If the `k`-th extra mark of `α` lies on the cylinder `i`, it is the point of that cylinder of
-some coordinates `(s, t)`. -/
-theorem exists_cylinderPoint_eq_extraMarkPoint {i : Fin (x.domain.length + 1)}
-    (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) :
-    ∃ y, x.domain.cylinderPoint i y = x.extraMarkPoint α k := by
-  have hp := x.mk_segmentIncl_marking_point_inr_mem_punctured α k
-  set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-    ((x.marking α).point (.inr k))
-  have hPeq : P = ⟨x.domain.cylinders i, P.2⟩ := Sigma.ext hk .rfl
-  obtain ⟨y, hy⟩ := x.domain.exists_cylinderPoint_eq (hPeq ▸ hp)
-  exact ⟨y, hy.trans (Subtype.ext (congrArg (Quotient.mk _) hPeq.symm))⟩
-
-/-- If the `k`-th extra mark of `α` lies on a component that is not a cylinder, it is the point
-`spherePoint` of its position on that component. -/
-theorem spherePoint_eq_extraMarkPoint
-    (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ((x.marking α).point (.inr k))).1 ∉ range x.domain.cylinders) :
-    x.domain.spherePoint hv (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-      ((x.marking α).point (.inr k))).2 = x.extraMarkPoint α k :=
-  Subtype.ext ((TrajectoryDomain.coe_spherePoint _ hv _).trans (x.coe_extraMarkPoint α k).symm)
 
 /-! ### The correction of a mark on a cylinder -/
 
@@ -153,24 +124,6 @@ variable {α k} {i : Fin (x.domain.length + 1)}
   (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
     ((x.marking α).point (.inr k))).1 = x.domain.cylinders i)
   {y : ℝ × ℝ} (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k)
-
-include hk in
-/-- When the `k`-th extra mark of `α` lies on the cylinder `i`, the map read through the face of
-the place of `α` on that cylinder is transverse to the divisor of `α` at every point `y`, in
-particular at a point of coordinates of the mark. -/
-theorem isTransverseAt_cylinder_extraMark :
-    IsTransverseAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
-      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y :=
-  (x.isTransverse_cylinder α i (hk ▸ TrajectoryDomain.fst_segmentIncl_mem_segmentSet
-    (x.start_lt_stop α) ((x.marking α).point (.inr k)))).isTransverseAt y
-
-include hy in
-/-- At a point of coordinates of the `k`-th extra mark, the map read through the face of the place
-of `α` takes a value in the divisor of `α`. -/
-theorem faceMap_cylinderPoint_mem_divisor :
-    x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈
-      simplexIncl M _ '' α.val.2.divisor :=
-  hy ▸ x.faceMap_mem_divisor α k
 
 /-- **The correction of an extra mark on a cylinder**, at a point `y` of coordinates of the mark:
 the normal correction (`IsTransverseAt.normalCorrection`) of the map read through the face of the
@@ -245,26 +198,6 @@ variable {α k}
   (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
     ((x.marking α).point (.inr k))).1 ∉ range x.domain.cylinders)
 include hv
-
-/-- The map read through the face of the place of `α` on the component of the `k`-th extra mark,
-when that component is not a cylinder, is transverse to the divisor of `α` at the mark. -/
-theorem isTransverseAt_sphere_extraMark :
-    IsTransverseAt 𝓘(ℝ, ℂ) I α.val.2.divisor
-      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
-      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-        ((x.marking α).point (.inr k))).2 :=
-  (x.isTransverse_sphere α _ hv (TrajectoryDomain.fst_segmentIncl_mem_segmentSet
-    (x.start_lt_stop α) ((x.marking α).point (.inr k)))).isTransverseAt _
-
-/-- At the `k`-th extra mark, on a component that is not a cylinder, the map read through the face
-of the place of `α` takes a value in the divisor of `α`. -/
-theorem faceMap_spherePoint_mem_divisor :
-    x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
-        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-          ((x.marking α).point (.inr k))).2) ∈
-      simplexIncl M _ '' α.val.2.divisor := by
-  rw [x.spherePoint_eq_extraMarkPoint α k hv]
-  exact x.faceMap_mem_divisor α k
 
 /-- **The correction of an extra mark on a sphere**: the normal correction
 (`IsTransverseAt.normalCorrection`) of the map read through the face of the place of `α` on the
@@ -400,6 +333,69 @@ theorem markCorrection_of_mem_range
   simp only [markCorrection, hv, ↓reduceDIte]
   -- the branch is typed by the model spaces `E × ℝⁿ`, `ℝ × ℝ` and `ℂ`, the goal by tangent spaces
   rfl
+
+/-- **The correction does not depend on the coordinates of the mark.** If the `k`-th extra mark of
+`α` lies on the cylinder `i` and is its point of coordinates `y`, the correction of the mark is
+`ThickenedTrajectory.cylinderMarkCorrection` at `y`, carried by the derivative of
+`(s, t) ↦ e^{2π(s + i t)}` at `y`. -/
+theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
+    (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 = x.domain.cylinders i)
+    {y : ℝ × ℝ} (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k)
+    (d : TangentSpace I (x.u (x.extraMarkPoint α k)) × (Fin n → ℝ)) :
+    x.markCorrection α k d =
+      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+          OnePoint ℂ)) y (x.cylinderMarkCorrection hk hy d) := by
+  have hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders := ⟨i, hk.symm⟩
+  rw [x.markCorrection_of_mem_range α k hv d]
+  obtain rfl : (mem_range.1 hv).choose = i :=
+    x.domain.cylinders_injective ((mem_range.1 hv).choose_spec.trans hk)
+  have hy' := x.cylinderPoint_extraMarkCoord α k hv
+  set y' := x.extraMarkCoord α k hv
+  -- the two points of coordinates differ by `δ`, which moves no point of the cylinder
+  obtain ⟨h1, h2⟩ := x.domain.cylinderPoint_eq_cylinderPoint_iff.1 (hy'.trans hy.symm)
+  set δ := y' - y
+  have hδ (w : ℝ × ℝ) : (w + δ).1 = w.1 ∧ (((w + δ).2 : ℝ) : AddCircle (1 : ℝ)) = w.2 := by
+    refine ⟨by simp [δ, h1], ?_⟩
+    rw [Prod.snd_add, Prod.snd_sub, AddCircle.coe_add, AddCircle.coe_sub, h2, sub_self, add_zero]
+  have hyδ : y' = y + δ := (add_sub_cancel y y').symm
+  have hF : mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose z))
+        y' =
+      mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose z))
+          y := by
+    rw [hyδ, ← TauCeti.mfderiv_comp_add_right]
+    exact mfderiv_congr (funext fun w ↦ by
+      rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)])
+  have hexp : mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+      (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+        OnePoint ℂ)) y' =
+      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+          OnePoint ℂ)) y := by
+    rw [hyδ, ← TauCeti.mfderiv_comp_add_right]
+    exact mfderiv_congr (funext fun w ↦ by rw [(hδ w).1, (hδ w).2])
+  -- by uniqueness, the corrections at the two points of coordinates agree
+  obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
+  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
+  have hFy : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y') =
+      x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y) := by
+    rw [hy', hy]
+  have hsrc : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y) ∈
+      c.chart.source := hFp₀ ▸ c.mem_source
+  have hC : (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) =
+      x.cylinderMarkCorrection (mem_range.1 hv).choose_spec.symm hy' d := by
+    refine x.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker _ hy' c (hFy ▸ hsrc) ?_
+    have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c hsrc d
+    rw [hF, hFy]
+    -- `markDisplacement` at the two equal points of the curve has the same body
+    exact h0
+  rw [← hC]
+  -- the tangent spaces of `ℝ × ℝ` and of `OnePoint ℂ` are `ℝ × ℝ` and `ℂ` at every point
+  exact congrArg (fun L : ℝ × ℝ →L[ℝ] ℂ ↦ L (x.cylinderMarkCorrection hk hy d)) hexp
 
 /-- On a sphere, the correction of an extra mark is `ThickenedTrajectory.sphereMarkCorrection`. -/
 theorem markCorrection_of_notMem_range
