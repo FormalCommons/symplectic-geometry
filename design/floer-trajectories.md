@@ -531,9 +531,10 @@ and action laws on both sides force this map on the groups.
   (`Geometry/Manifold/SmoothSingular/Period.lean`). On the push-forward of
   the parameter torus along a smooth map it is the integral over the torus,
   `TauCeti.closedFormHomologyPeriod_singularHomologyMap_addCircleProdFundamentalClass`
-  (`Geometry/Manifold/SmoothSingular/Torus.lean`). The action is defined on
-  a smooth representative `u` of `x̄` with Tau Ceti's
-  `rectangleIntegral` over the unit square, and is well defined by
+  (`Geometry/Manifold/SmoothSingular/Torus.lean`). The action is Tau Ceti's
+  `TauCeti.cylinderAction` for `-H` on a smooth representative `u` of `x̄`
+  run backwards, whose area term is `rectangleIntegral` over the unit
+  square, and is well defined by
   `ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass`: for smooth cylinders
   `u`, `u'` between the same loops, the period on the class of
   `chain u - chain u'` is the difference of their rectangle integrals. The
