@@ -68,6 +68,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.SimplicialMap.map_id_le`,
   `PreAbstractSimplicialComplex.SimplicialMap.map_comp_le`: the bound `P.map f ≤ P'` for the
   identity, from `P ≤ P'`, and for a composite, from the bounds of its factors.
+* `PreAbstractSimplicialComplex.mem_map_equiv_symm_iff`: relabelled along the inverse of an
+  equivalence `e`, a precomplex has as faces the finite sets whose images under `e` are faces.
 -/
 
 public section
@@ -384,6 +386,22 @@ theorem map_comp_le {K : PreAbstractSimplicialComplex ι} {K' : PreAbstractSimpl
 end SimplicialMap
 
 end MapLE
+
+section MapEquiv
+
+variable {κ : Type*}
+
+/-- Relabelled along the inverse of an equivalence `e`, a precomplex has as faces the finite sets
+whose images under `e` are faces. -/
+theorem mem_map_equiv_symm_iff [DecidableEq ι] (e : ι ≃ κ) {K : PreAbstractSimplicialComplex κ}
+    {σ : Finset ι} : σ ∈ K.map e.symm ↔ σ.map e.toEmbedding ∈ K := by
+  have h : (σ.map e.toEmbedding).image e.symm = σ := by
+    classical
+    rw [Finset.map_eq_image, Finset.image_image, Equiv.coe_toEmbedding, Equiv.symm_comp_self,
+      Finset.image_id]
+  rw [← image_mem_map_iff e.symm.injective, h]
+
+end MapEquiv
 
 end PreAbstractSimplicialComplex
 
