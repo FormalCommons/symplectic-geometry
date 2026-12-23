@@ -30,7 +30,8 @@ the last piece enters box `k + 1` at the centre of its disc
 (`SymplecticGeometry.BoxChainData.eq_zero_of_mem_paramChains_of_nonpos`), whatever its exit.
 It also returns the exit coordinate `ν` of the discs `Γ'`: the transport of the exits of box `k`
 onto the discs, the slices of the disc points, and the covering of the exit vectors near `z` by
-`ν`. It keeps the order of choices of that theorem.
+`ν`; and it bounds the discs: each `Γ'` maps `closedBall 0 ρ₂`, `ρ₂` the entrance radius of box
+`k + 1`, into `ball 0 r' \ {0}`. It keeps the order of choices of that theorem.
 
 The step through one more box adapts the proof of Tau Ceti's two-box corner chart
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
