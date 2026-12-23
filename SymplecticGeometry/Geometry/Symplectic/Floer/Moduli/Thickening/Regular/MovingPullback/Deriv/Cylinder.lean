@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
@@ -70,7 +71,7 @@ summands.
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup Set TauCeti Filter
+open AlgebraicTopology HomotopyGroup TauCeti Filter
 open scoped Manifold Topology
 
 namespace SymplecticGeometry
@@ -168,6 +169,8 @@ private theorem hasDerivAt_segmentCylinderTerm_sub (i : Fin (x.domain.length + 1
         (ℝ × ℝ) →L[ℝ] E) = 0 := by
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
   · set C := OnePoint.cylinderExpDeriv z
+    -- `C` lands in the tangent space of `OnePoint ℂ` at the point, which is `ℂ`; the `show`
+    -- gives it the type that the composition with the maps `ℂ →L[ℝ] E` asks for.
     have hd := (v.hasDerivAt_movingPullback_sub w α
       ((v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp))
       ⟨(⟨x.domain.cylinders i, hi⟩ : x.domain.segmentSet (x.start α) (x.stop α)),
@@ -247,17 +250,15 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
   refine hasMFDerivAt_iff_hasFDerivAt.2 (h1.congr_of_eventuallyEq ?_)
   filter_upwards [hγ.eventually (FiberBundle.eventually_mem_baseSet_trivializationAt E
     (TangentSpace I) (γ 0))] with τ hτ
-  -- The trivialization carries the structure at `γ τ` to `Jc τ`.
-  have hJ (Y : TangentSpace I (γ τ)) :
-      Jc τ (T (γ τ) Y) = T (γ τ) ((σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (γ τ) Y) := by
-    simp only [Jc, ContinuousLinearMap.inCoordinates_eq hτ hτ,
-      Bundle.Trivialization.coe_continuousLinearEquivAt_eq' _ hτ,
-      Bundle.Trivialization.symm_continuousLinearEquivAt_eq' _ hτ, ContinuousLinearMap.comp_apply,
-      T, Bundle.Trivialization.symmL_continuousLinearMapAt _ hτ]
   set e := trivializationAt E (TangentSpace I) (γ 0)
   -- The reading in the trivialization is `T (γ τ)`.
   have hT (Y : TangentSpace I (γ τ)) : (e ⟨γ τ, Y⟩).2 = T (γ τ) Y :=
     congrFun (e.coe_continuousLinearEquivAt_eq hτ) Y
+  -- The trivialization carries the structure at `γ τ` to `Jc τ`.
+  have hJ (Y : TangentSpace I (γ τ)) :
+      Jc τ (T (γ τ) Y) = T (γ τ) ((σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (γ τ) Y) := by
+    rw [← hT, ← hT]
+    exact ContinuousLinearMap.inCoordinates_apply_trivializationAt hτ hτ _ Y
   -- The Floer operators cancel.
   have hlin (F₀ : TangentSpace I (γ τ)) (S R : A → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (γ τ))
       (Jm : TangentSpace I (γ τ) →L[ℝ] TangentSpace I (γ τ)) :
@@ -270,6 +271,7 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
   rw [hT, movingCylinderOperator_def, cylinderOperator_def, hlin]
   simp only [D, _root_.sum_apply, ContinuousLinearMap.comp_apply,
     LinearMap.coe_toContinuousLinearMap', ← map_sum, hJ]
+  -- The two sides differ only by the local definition `γ τ = v.u τ (cylinderPoint i z)`.
   rfl
 
 end Variation
