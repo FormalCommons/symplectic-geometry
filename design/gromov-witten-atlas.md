@@ -1085,27 +1085,30 @@ differentiated in the base.
      `Geometry/Manifold/Submersion/FiberChart.lean`, carries the fibre over
      `b₀` to the fibre over `b`, on the image of `σ`: `y ↦ σ (b, (σ⁻¹ y).2)`, a
      diffeomorphism between open sets of the two fibres.
-   - `thickened.chartBase A α : thickened A → α.val.chart.B`, the class of
-     `x.b α` (well defined by `b_eq_of_hom`), and
-     `thickened.chartRead A α c : α.val.chart.Y → M`: at a point `y` over
-     `chartBase A α c` that is not a node, the first coordinate of the
-     unique point of `chartImage` whose `α`-coordinate is `incl y`;
-     elsewhere any fixed value. `chartRead_mk`: for a representative `x`,
-     `chartRead A α (mk x) y = x.u z` when `chartPoint x α z = incl y`.
-     Both in `Thickening/ChartRead.lean`, which imports
-     `Thickening/Topology.lean` and `StableMap/FibreChart.lean`.
+   - For a presented map `x` (step 3 of *Every Gromov neighbourhood
+     contains one of Pardon's sets*), `PresentedMap.chartRead x α :
+     α.val.chart.Y → M`: at a point `y` over `x.b α` that is not a node,
+     the first coordinate of the unique point of `x.chartImage` whose
+     `α`-coordinate is `incl y`; elsewhere any fixed value.
+     `PresentedMap.chartRead_eq_of_chartPoint_eq`: `x.chartRead α y = x.u z`
+     when `x.chartPoint α z = incl y`. A point `c` of `thickened A` is read
+     through `thickened.toPresented A c`, whose point of the base
+     `(thickened.toPresented A c).b α` is that of every representative
+     (`thickened.b_toPresented_mk`). In
+     `Thickening/ChartRead.lean`, which imports
+     `Thickening/Presented.lean` and `StableMap/FibreChart.lean`.
    - `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
      in `Thickening/SliceRegularity.lean`, next to the new file
      `Thickening/FibreRegularity.lean`, which imports
      `Thickening/ChartRead.lean`: for `A ≠ ∅`, `α ∈ A`, `c₀`, a
      trivialization `σ` as above with source `V ×ˢ D`, where
-     `b₀ := chartBase A α c₀ ∈ V`,
+     `b₀ := (c₀.toPresented A).b α ∈ V`,
      an open set `Z` of the normalization of a
      representative `x₀` of `c₀`, off the flag points, whose image under
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
      normalizations that `x₀.φ α` gives) lies in that of `σ`,
-     the map `f (c, z) := chartRead A α c (fiberTransport σ
-     (chartBase A α c) (lift z))` on `thickened A × Σ i, C i` has, at every
+     the map `f (c, z) := (c.toPresented A).chartRead α (fiberTransport σ
+     ((c.toPresented A).b α) (lift z))` on `thickened A × Σ i, C i` has, at every
      `(c₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
      `(c₀, z₀)` whose derivatives, in tangent coordinates, are continuous
      at `(c₀, z₀)`. At `c = c₀` the slice is `x₀.u` near `z₀`, so its
@@ -1178,7 +1181,7 @@ differentiated in the base.
       holomorphic, as restrictions of the isomorphisms `φ γ`, and the
       thickened equation says that `du + λ dv` is complex linear, so
       `W_c` is `J̃`-holomorphic, with no inhomogeneous term. `J̃` is
-      smooth in the target point, the bases `chartBase A γ c`, the
+      smooth in the target point, the bases `(c.toPresented A).b γ`, the
       vectors `e γ` and the parameter `p`, because `Jfam`, the charts,
       the perturbations and the inverses of the trivializations are; it
       does not depend on the point of the domain, and along the sequence
@@ -1188,7 +1191,7 @@ differentiated in the base.
       real vector space `V`, as Tau Ceti's theorems take it; they ask
       `J̃² = −1` only along the maps.
    - (c) **A standard domain.** The structure of the domain disc is the
-      structure `j_b` of the fibre over `b = chartBase A α c`, read
+      structure `j_b` of the fibre over `b = (c.toPresented A).b α`, read
       through `σ`, smooth in `(b, w)`; so its Beltrami coefficients are
       Lipschitz on a common disc with one constant near `b₀` and converge
       uniformly.
@@ -1232,18 +1235,18 @@ differentiated in the base.
       derivatives at `(c₀, z₀)`. Each slice is smooth near `z₀`, since
       the maps of thickened maps are smooth and `σ` is a diffeomorphism.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
-   `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
-   `chartImage` under the projection to the base of `α` is the point
-   `chartBase`, and the image of a compact set under a continuous map is
+   `PresentedMap.continuous_b`, in `Thickening/Presented.lean`, since the
+   image of `chartImage` under the projection to the base of `α` is the
+   point `b α`, and the image of a compact set under a continuous map is
    continuous for the Vietoris topology; and
-   `thickened.continuousAt_chartRead_fiberTransport`: `f` above is
+   `PresentedMap.continuousAt_chartRead_fiberTransport`: `f` above is
    continuous at `(c₀, z₀)`, and continuous in `c` at points near it (the
    hypotheses `hf` and `hfp` of the continuation lemma), from the upper
    half of the Vietoris topology, the continuity of `σ` and the fact
    that the `α`-coordinates of `chartImage c` fill the fibre over
-   `chartBase A α c`,
+   `(c.toPresented A).b α`,
    since `chartImage c₀` is the graph of a continuous function on the
-   compact fibre. Also `thickened.eventually_inter_subset`: for a
+   compact fibre. Also `PresentedMap.eventually_inter_subset`: for a
    closed `S ⊆ M × ((γ : A) → γ.val.chart.X)` and an open
    `W ⊆ α.val.chart.X` containing the `α`-coordinates of the points of
    `chartImage c₀` in `S`, eventually near `c₀` every point of
@@ -1278,7 +1281,7 @@ differentiated in the base.
    generalization that the approving review of #20078 asked for, and no
    new implicit-function lemma is needed.
 4. **The new marks give a point of the chart of `β`.** The curve of
-   `c ∈ O` is the fibre of the chart of `α` over `chartBase A α c`,
+   `c ∈ O` is the fibre of the chart of `α` over `(c.toPresented A).b α`,
    remarked by the tuple `ζ · c` with its auxiliary marks forgotten.
    `CurveChart.Unfolding` moves marks on one fixed curve, while here the
    curve moves along the chart of `α`, so the bridge is a new datum, the
@@ -1316,7 +1319,7 @@ differentiated in the base.
      `IsUnfoldingCover 𝒰`. ERRATA entry: *The Gromov–Witten atlas
      depends on a family of charts*.
    With `ψ₀ := φ β` composed with the isomorphism that the arrow of
-   `x₀` gives, `κ (chartBase A α c, ζ · c)` is the point `b β` of the
+   `x₀` gives, `κ ((c.toPresented A).b α, ζ · c)` is the point `b β` of the
    extension of `c` and `ψ` gives `φ β`; this is
    `thickened.exists_extend` in `Thickening/FootprintSection.lean`.
    The open-map clause of
@@ -1526,12 +1529,12 @@ definition of the Gromov topology.
      `toThickenedMap` of `y`. Its fields come from
      `PresentedMap.exists_transition_newMarkingIso` at `γ₀`: the marking
      `newMarking` at the points over `ζ · y`, the point `t.base` of the
-     transition `t` at `(chartBase γ₀ y, ζ · y)`, and the isomorphism
+     transition `t` at `(y.b γ₀, ζ · y)`, and the isomorphism
      `newMarkingIso` followed by `t.iso`. Continuity at `y₀`: the
      parameter is that of `y`, the vector is `0`, and the image in the
      chart of `δ` is the image of `y.chartImage` under
-     `(m, q) ↦ (m, t.fibreMap ((chartBase γ₀ y, ζ · y), q γ₀))`, defined
-     and continuous on the pairs with `q γ₀` over `chartBase γ₀ y`, so
+     `(m, q) ↦ (m, t.fibreMap ((y.b γ₀, ζ · y), q γ₀))`, defined
+     and continuous on the pairs with `q γ₀` over `y.b γ₀`, so
      `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`
      applies, as in `thickened.continuousAt_extend`. The open-map clause
      of `DeligneMumfordHypothesis` and the unfoldings of either chart are
