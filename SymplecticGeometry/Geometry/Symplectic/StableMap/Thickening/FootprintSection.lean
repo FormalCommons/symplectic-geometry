@@ -180,17 +180,10 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
   have hq : α.val.chart.family.proj ((y.restrict h hz).chartPoint α w) =
       y.b ⟨α, h α.property⟩ :=
     ((y.restrict h hz).proj_chartPoint α w).trans (restrict_b h y hz α)
-  have hsymm : (α.val.chart.fibreHomeomorph (y.b ⟨α, h α.property⟩)).symm
-      ⟨(y.restrict h hz).chartPoint α w, α.val.chart.family.mem_fibre_iff.mpr hq⟩ =
-        Quotient.mk _ (y.φ ⟨α, h α.property⟩ w) :=
-    (Homeomorph.symm_apply_eq _).mpr (Subtype.ext
-      ((chartPoint_restrict h y hz α w).trans (chartPoint_def y _ w)))
-  refine (h₃ γ hγ hq).trans ?_
-  rw [hsymm]
-  -- The normalization of a fibre with new marks is that of the fibre, up to unfolding
-  -- `fibreWithMarks`, so `rw` cannot find the quotient map of `gluedCurveHomeomorph_mk`.
-  exact (congrArg (fun q ↦ (γ.val.chart.fibreHomeomorph _ q : γ.val.chart.X))
-    (Iso.gluedCurveHomeomorph_mk _ (y.φ ⟨α, h α.property⟩ w))).trans (hchart γ hγ w).symm
+  refine (h₃ γ hγ hq).trans (Eq.trans ?_ ((hchart γ hγ w).trans
+    ((t γ hγ).fibreHomeomorph_iso_eq ⟨⟨_, hp γ hγ⟩, hO γ hγ⟩ (y.φ ⟨α, h α.property⟩ w))).symm)
+  congr 4
+  exact Subtype.ext ((chartPoint_restrict h y hz α w).trans (chartPoint_def y _ w))
 
 /-- **A class of thickened maps extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `c`
 be a class of `A`-thickened maps. Suppose that for every representative `x` of `c` and each datum
