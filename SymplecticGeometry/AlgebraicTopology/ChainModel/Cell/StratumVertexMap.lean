@@ -52,6 +52,8 @@ vertices of `L`, which the relative top cycles of `L.vertexScheme` need, is arbi
   the realization of `stratumSimplicialMap r s` keeps the points of the coordinate space.
 * `SymplecticGeometry.PLCell.IsCompatible.card_le_of_mem_vertexScheme`: for a compatible `r`, the
   faces of `L.vertexScheme` have at most `X.dim s + 1` vertices.
+* `SymplecticGeometry.PLCell.card_le_of_mem_stratumComplex_vertexScheme`: the same bound for the
+  vertex scheme of the stratum complex itself, through the trivial retriangulation.
 * `SymplecticGeometry.PLCell.IsCompatible.coe_stratumOrientationMap_apply`: the map on chains.
 * `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap_apply`: the map is that of
   relative top cycles of `stratumSimplicialMap r s`.
@@ -203,6 +205,21 @@ theorem IsCompatible.card_le_of_mem_vertexScheme {σ : Finset
   have hmem := (SimplicialMap.map_le_iff _).mp (map_stratumVertexMap_vertexScheme r s).le hσ
   rw [← Finset.card_image_of_injective σ (stratumVertexMap_injective r s)]
   exact (hr.toPLCell.isPseudomanifold s).isPure.card_le hmem
+
+/-- A face of Tau Ceti's vertex scheme of the stratum complex of `s` has at most `X.dim s + 1`
+vertices. -/
+theorem card_le_of_mem_stratumComplex_vertexScheme {σ : Finset (X.stratumComplex s).vertices}
+    (hσ : σ ∈ (X.stratumComplex s).vertexScheme.toPreAbstractSimplicialComplex) :
+    σ.card ≤ X.dim s + 1 := by
+  -- Transport `IsCompatible.card_le_of_mem_vertexScheme` for the trivial retriangulation along
+  -- the equation of complexes.
+  have key : ∀ (L : Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ))
+      (_ : (default : X.triangulation.Retriangulation).complex.restrictConvexHull
+        (X.stratumComplex s).space = L) (σ : Finset L.vertices),
+      σ ∈ L.vertexScheme.toPreAbstractSimplicialComplex → σ.card ≤ X.dim s + 1 := by
+    rintro L rfl σ hσ
+    exact isCompatible_default.card_le_of_mem_vertexScheme s hσ
+  exact key _ (default_complex_restrictConvexHull_space_stratumComplex s) σ hσ
 
 variable [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
 
