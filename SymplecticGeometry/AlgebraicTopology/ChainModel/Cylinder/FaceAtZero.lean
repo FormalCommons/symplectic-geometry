@@ -17,8 +17,9 @@ The face of the cylinder `X.cylinder` of a cell at the stratum `CylinderIdx.atZe
 (`SymplecticGeometry.PLCell.cylinderFaceAtZeroIso`). The map of points sends `(x, 0)` to `x`, and
 its inverse is the end at `0` of the cylinder (`SymplecticGeometry.PLCell.cylinderAtZero`). The
 map of indices sends `atZero t` to `t`, since the strata of the cylinder below `s × {0}` are the
-strata `t × {0}` with `t ≤ s`. The isomorphism is piecewise linear because, in barycentric
-coordinates, it is the realization of the map of vertices `(a, 0) ↦ a`
+strata `t × {0}` with `t ≤ s`. The isomorphism is piecewise linear because, followed by the
+inclusion of the face of `X`, it is the first projection restricted to the face of the cylinder.
+In barycentric coordinates it is the realization of the map of vertices `(a, 0) ↦ a`
 (`SymplecticGeometry.PLCell.cylinderFaceAtZeroVertexEmb`), as the isomorphism
 `SymplecticGeometry.PLCell.faceProdIso` of the face of a product with the product of faces is the
 realization of the splitting of vertices into their coordinates.
@@ -64,17 +65,6 @@ namespace PLCell
 open CylinderIdx PreAbstractSimplicialComplex
 
 variable {X : PLCell.{u}}
-
-/-- A vertex of `X × Δ¹` is a vertex of the subcomplex of the stratum `s × {0}` of the cylinder
-exactly when its first coordinate is a vertex of the subcomplex of `s` and its second coordinate
-is `0`. -/
-theorem singleton_mem_cylinder_subcomplex_atZero_iff {s : X.Idx}
-    {v : X.triangulation.ι ×ₗ Fin 2} :
-    {v} ∈ X.cylinder.subcomplex (atZero s : X.CylinderIdx) ↔
-      {(ofLex v).1} ∈ X.subcomplex s ∧ (ofLex v).2 = 0 := by
-  rw [cylinder_subcomplex_atZero, ← orderedProdLex_simplex_singleton,
-    singleton_mem_orderedProdLex_iff, mem_simplex, Finset.singleton_subset_singleton]
-  simp
 
 variable (X)
 
@@ -145,16 +135,9 @@ def cylinderFaceAtZeroIso (s : X.Idx) :
           continuous_invFun := by
             simp only [cylinderAtZero_def]
             fun_prop }
-      isPLMap := by
-        refine OrderedTriangulation.isPLMap_of_mapDomain (X.cylinderFaceAtZeroVertexEmb s)
-          fun y => ?_
-        apply Finsupp.mapDomain_injective (X.faceVertexEmb s).injective
-        -- Both sides are the first marginal of the coordinates of the point in the cylinder.
-        refine (face_e_symm_val _).trans <|
-          (OrderedTriangulation.prod_e_symm_fst_val _ _ _).trans <|
-          (congrArg _ (symm_face_e_val (X := X.cylinder) y)).trans ?_
-        rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp,
-          faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb] }
+      isPLMap := (OrderedTriangulation.isPLMap_restrict_right_iff _ (X.subcomplex_le s)
+          (X.preimage_Iic s)).mpr <|
+        (OrderedTriangulation.isPLMap_fst _ _).comp isPLMap_face_val }
   idxIso :=
     { toFun
         | ⟨atZero t, h⟩ => ⟨t, atZero_le_atZero_iff.mp h⟩
@@ -224,10 +207,14 @@ theorem face_e_symm_cylinderFaceAtZeroIso_val {s : X.Idx}
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the stratum `atZero t` to `t`. -/
+-- The index is written in `Set.Iic (atZero s : X.CylinderIdx)` rather than in the indices of the
+-- face: `X.cylinder` is reducible, and with `X.cylinder.Idx` as the type of the subtype the key
+-- that `simp` stores for the lemma does not match the indices of the face in a goal.
 @[simp]
 theorem cylinderFaceAtZeroIso_idxIso_apply_mk_coe {s t : X.Idx}
     (h : (atZero t : X.CylinderIdx) ≤ atZero s) :
-    ((X.cylinderFaceAtZeroIso s).idxIso ⟨atZero t, h⟩).val = t :=
+    ((X.cylinderFaceAtZeroIso s).idxIso
+      (⟨atZero t, h⟩ : Set.Iic (atZero s : X.CylinderIdx))).val = t :=
   (rfl)
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends a
