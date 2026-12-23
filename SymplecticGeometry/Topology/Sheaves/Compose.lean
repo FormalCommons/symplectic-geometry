@@ -568,14 +568,9 @@ theorem pullbackSheafComposeComparison_naturality_app {G G' : A ⥤ B} (η : G �
       (pullbackSheafComposeComparison G f).app F ≫
         (sheafCompose_map _ η).app ((pullback A f).obj F) := by
   refine pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, NatTrans.comp_app,
-    Presheaf.pushforward_map_app]
-  rw [← pullbackPushforwardUnit_naturality_app_assoc,
+  simp [← pullbackPushforwardUnit_naturality_app_assoc,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
-    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,
-    sheafCompose_map_app_hom, sheafCompose_map_app_hom, Functor.whiskerLeft_app,
-    Functor.whiskerLeft_app]
-  exact (η.naturality _).symm
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
 
 /-- The comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` is natural in the functor `G`, as an
 equality of natural transformations: `pullbackSheafComposeComparison_naturality_app` at every
@@ -609,21 +604,9 @@ theorem pullbackSheafComposeComparison_comp_app (G : A ⥤ B) (G' : B ⥤ D)
         (pullbackSheafComposeComparison G' f).app ((sheafCompose _ G).obj F) ≫
           (sheafCompose _ G').map ((pullbackSheafComposeComparison G f).app F) := by
   refine pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, NatTrans.comp_app,
-    Presheaf.pushforward_map_app]
-  rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,
-    ← pullbackPushforwardUnit_naturality_app_assoc, sheafComposeCompIso_hom_app_hom,
-    sheafComposeCompIso_hom_app_hom, NatTrans.id_app, NatTrans.id_app, sheafCompose_map_hom,
-    Functor.whiskerRight_app]
-  -- the unit of `(sheafCompose _ G ⋙ sheafCompose _ G').obj F` is that of
-  -- `(sheafCompose _ G').obj ((sheafCompose _ G).obj F)`, and the identities are those of the
-  -- values of these sheaves, only by unfolding `Functor.comp_obj`, which `rw` cannot do under
-  -- the dependent components, so the steps are chained as terms
-  refine (Category.comp_id _).trans (Eq.trans ?_ ((Category.id_comp _).trans
-    (pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc G' f
-      ((sheafCompose _ G).obj F) U _)).symm)
-  rw [← G'.map_comp, pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
-    Functor.comp_map]
+  simp [← pullbackPushforwardUnit_naturality_app_assoc, ← Functor.map_comp,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
 
 end PullbackFunctor
 
