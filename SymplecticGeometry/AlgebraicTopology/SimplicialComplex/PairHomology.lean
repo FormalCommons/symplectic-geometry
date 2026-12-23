@@ -300,9 +300,7 @@ theorem realizationPolyhedronPairMap_id [LinearOrder ι]
     (hL : L.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
       L) :
     realizationPolyhedronPairMap _ h h hM hL = 𝟙 _ := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   simp
 
 open PreAbstractSimplicialComplex.SimplicialMap (map_comp_le) in
@@ -319,9 +317,7 @@ theorem realizationPolyhedronPairMap_comp {ν : Type u} [LinearOrder ν]
     realizationPolyhedronPairMap (g.comp f) h h'' hM'' hL'' =
       realizationPolyhedronPairMap f h h' hM hL ≫
         realizationPolyhedronPairMap g h' h'' hM' hL' := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   simp [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_comp]
 
 end AbstractSimplicialComplex
