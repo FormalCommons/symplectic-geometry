@@ -331,8 +331,12 @@ private theorem prodComm_faceIso_comp_iso (p : Y.ι × Z.ι)
 variable (Y Z) in
 /-- The **symmetry of the product of MF-sets**, `Y.prod Z ≅ Z.prod Y`: its morphism acts by
 `Prod.swap` on indices and by the symmetries `PLCell.prodComm` of the product cells, and its
-inverse is the symmetry in the other order. -/
-@[expose]
+inverse is the symmetry in the other order.
+
+As for `SymplecticGeometry.MFSet.prod`, the body is exposed and `implicit_reducible`, so that the
+isomorphism of cells at an index unfolds to `PLCell.prodComm` when implicit arguments are unified,
+and `simp` can rewrite with `prodComm_hom_iso` and `prodComm_inv_iso` in other files. -/
+@[expose, implicit_reducible]
 def prodComm : Y.prod Z ≅ Z.prod Y where
   hom :=
     { map := Prod.swap
@@ -373,6 +377,20 @@ variable (Y Z) in
 /-- The inverse of the symmetry of the product of MF-sets is the symmetry in the other order. -/
 @[simp]
 theorem prodComm_inv : (prodComm Y Z).inv = (prodComm Z Y).hom :=
+  (rfl)
+
+variable (Y Z) in
+/-- The inverse of the symmetry of the product of MF-sets acts on indices by `Prod.swap`. It is not
+`@[simp]`, since `simp` proves it by `prodComm_inv` and `prodComm_hom_map`. -/
+theorem prodComm_inv_map (q : Z.ι × Y.ι) : (prodComm Y Z).inv.map q = q.swap :=
+  (rfl)
+
+variable (Y Z) in
+/-- The isomorphism of cells of the inverse of the symmetry of the product of MF-sets at `q` is
+the symmetry `PLCell.prodComm` of the cells of `q.1` and `q.2`. -/
+@[simp]
+theorem prodComm_inv_iso (q : Z.ι × Y.ι) :
+    (prodComm Y Z).inv.iso q = PLCell.prodComm (Z.cell q.1) (Y.cell q.2) :=
   (rfl)
 
 variable (Y Z) in
