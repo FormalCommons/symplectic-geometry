@@ -22,6 +22,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 
 ## Main results
 
+* `AbstractSimplicialComplex.instNonemptyCoeSortFace`: a face of an abstract simplicial complex
+  is nonempty as a type of vertices.
 * `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
   `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
   supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
@@ -73,6 +75,15 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 -/
 
 public section
+
+namespace AbstractSimplicialComplex
+
+/-- A face of an abstract simplicial complex, as a type of vertices, is nonempty. -/
+instance instNonemptyCoeSortFace {ι : Type*} (K : AbstractSimplicialComplex ι)
+    (s : TauCeti.SetLike.Face K) : Nonempty s.val :=
+  (K.isRelLowerSet_faces.prop_of_mem s.property).coe_sort
+
+end AbstractSimplicialComplex
 
 namespace AbstractSimplicialComplex.RealizationCell
 

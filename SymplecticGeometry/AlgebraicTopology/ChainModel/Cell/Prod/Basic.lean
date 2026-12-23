@@ -308,8 +308,7 @@ theorem prodComm_idxIso :
 
 @[simp]
 theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) := by
-  rw [← Iso.coe_toPLHomeomorph, toPLHomeomorph_hom, prodComm_toPLHomeomorph,
-    OrderedTriangulation.coe_prodComm]
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph, OrderedTriangulation.coe_prodComm]
 
 /-- The inverse of the symmetry `prodComm X Y` is the symmetry `prodComm Y X`. -/
 @[simp]
@@ -327,8 +326,7 @@ theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y
 
 @[simp]
 theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z := by
-  rw [← Iso.coe_toPLHomeomorph, toPLHomeomorph_hom, prodAssoc_toPLHomeomorph,
-    OrderedTriangulation.coe_prodAssoc]
+  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph, OrderedTriangulation.coe_prodAssoc]
 
 /-- The inverse of the associator `prodAssoc X Y Z` is the inverse of the associator of
 products of types on points. -/
@@ -366,7 +364,7 @@ theorem prod_e_symm_prodComm_val (x : X.prod Y) :
     ((Y.prod X).triangulation.e.symm (prodComm X Y x)).val =
       Finsupp.mapDomain (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι)
         ((X.prod Y).triangulation.e.symm x).val := by
-  rw [← Iso.coe_toPLHomeomorph, toPLHomeomorph_hom, prodComm_toPLHomeomorph]
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph]
   -- `prodComm_e_apply` is stated for `X.triangulation.prod Y.triangulation`, which is
   -- `(X.prod Y).triangulation` (`PLCell.prod_triangulation`) but not syntactically, so it is
   -- applied as a term.
@@ -439,7 +437,7 @@ theorem prod_e_symm_prodAssoc_val (x : (X.prod Y).prod Z) :
       Finsupp.mapDomain
         (Prod.Lex.prodLexAssoc X.triangulation.ι Y.triangulation.ι Z.triangulation.ι)
         (((X.prod Y).prod Z).triangulation.e.symm x).val := by
-  rw [← Iso.coe_toPLHomeomorph, toPLHomeomorph_hom, prodAssoc_toPLHomeomorph]
+  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph]
   -- `prodAssoc_e_apply` is stated for the products of the triangulations, which are the
   -- triangulations of the product cells (`PLCell.prod_triangulation`) but not syntactically, so it
   -- is applied as a term.
