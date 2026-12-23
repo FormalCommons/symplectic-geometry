@@ -73,6 +73,9 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
 * `SymplecticGeometry.NodalCurveFamily.finite_nodes_inter_fibre`,
   `SymplecticGeometry.NodalCurveFamily.fibre_subset_closure_smoothLocus_inter`: each fibre has
   finitely many nodes, and its smooth points are dense in it.
+* `SymplecticGeometry.NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`: for a base
+  modelled on a second countable space, each point of the total space has a second countable
+  open neighbourhood.
 * `SymplecticGeometry.NodalCurveFamily.finrank_verticalSpace`: the vertical tangent spaces have
   real dimension two.
 
@@ -237,6 +240,45 @@ theorem fibre_subset_closure_smoothLocus_inter (b : B) :
     F.fibre b ⊆ closure (F.smoothLocus ∩ F.fibre b) := by
   rw [smoothLocus_def, fibre_def]
   exact F.preimage_subset_closure b
+
+include F in
+/-- **Every point of the total space has a second countable open neighbourhood**, for a base
+modelled on a second countable space, such as a finite-dimensional one. At a smooth point it is
+the image of a chart domain of the smooth locus; at a node, the points of the domain of a node
+chart over a chart domain of the base, which the node chart embeds into the product of that chart
+domain with `ℂ × ℂ`. -/
+theorem exists_isOpen_mem_secondCountableTopology [SecondCountableTopology E] (x : X) :
+    ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ SecondCountableTopology U := by
+  have := I.secondCountableTopology
+  by_cases hx : x ∈ Set.range F.incl
+  · obtain ⟨y, rfl⟩ := hx
+    let e := chartAt (ModelProd H ℂ) y
+    have : SecondCountableTopology (ModelProd H ℂ) :=
+      inferInstanceAs (SecondCountableTopology (H × ℂ))
+    have := e.secondCountableTopology_source
+    refine ⟨F.incl '' e.source, F.isOpenEmbedding_incl.isOpenMap _ e.open_source,
+      ⟨y, mem_chart_source _ y, rfl⟩, ?_⟩
+    exact (F.isOpenEmbedding_incl.isEmbedding.homeomorphImage e.source).symm.isEmbedding
+      |>.secondCountableTopology
+  · obtain ⟨U, V, t, φ, h⟩ := F.exists_nodeChart x hx
+    let S := (chartAt H (F.proj x)).source
+    have := (chartAt H (F.proj x)).secondCountableTopology_source
+    have hS : IsOpen (F.proj ⁻¹' S) :=
+      (chartAt H (F.proj x)).open_source.preimage F.continuous_proj
+    refine ⟨U ∩ F.proj ⁻¹' S, h.isOpen_source.inter hS,
+      ⟨h.mem_source, mem_chart_source H (F.proj x)⟩, ?_⟩
+    -- The node chart, restricted to these points, lands in `S × ℂ × ℂ`.
+    have hφ := h.isEmbedding.comp
+      (Topology.IsEmbedding.inclusion (Set.inter_subset_left (t := F.proj ⁻¹' S)))
+    have hmem (x' : ↥(U ∩ F.proj ⁻¹' S)) :
+        (U.domRestrict φ ∘ Set.inclusion Set.inter_subset_left) x' ∈
+          S ×ˢ (Set.univ : Set (ℂ × ℂ)) := by
+      refine ⟨?_, Set.mem_univ _⟩
+      rw [Function.comp_apply, Set.domRestrict_apply, Set.coe_inclusion,
+        h.fst_apply x' x'.property.1]
+      exact x'.property.2
+    exact ((Homeomorph.Set.prod S Set.univ).isEmbedding.comp
+      (hφ.codRestrict _ hmem)).secondCountableTopology
 
 /-- The vertical tangent space at a point `y` of the smooth locus: the kernel of the differential
 of the projection. It is the tangent space at `y` of the fibre through `y`, and the space on which
