@@ -65,6 +65,9 @@ off the node locus.
   off the node locus lies in that set for some triple of labels.
 * `SymplecticGeometry.StableCurve.eq_of_proj_eq_of_apply_snocNone_eq`: a point of that set is the
   only point of its fibre with its coordinate.
+* `SymplecticGeometry.StableCurve.injective_normalizedCoords_proj_of_mem_uniqueCoordLocus`: at a
+  point of that set for two triples, the marks of the second lie apart on the component where
+  those of the first do.
 * `SymplecticGeometry.StableCurve.image_prodMk_proj_apply_snocNone_mem_nhds`: on that set, the base
   point together with the coordinate sends neighbourhoods to neighbourhoods.
 * `SymplecticGeometry.StableCurve.image_proj_mem_nhds`: off the node locus, `proj` sends
@@ -255,6 +258,27 @@ theorem eq_of_proj_eq_of_apply_snocNone_eq (h : 3 ≤ Fintype.card L) {w w' : Mo
   obtain ⟨v, z, hv, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
   rw [TreeCurve.coe_toModuli, TreeCurve.coe_toModuli] at hq
   simp only [TreeCurve.eq_mk_of_crossRatios_addMark_snocNone_eq hz hv hq]
+
+/-- **The marks of a second triple are apart on the component of the first.** If `w` lies in
+`uniqueCoordLocus t` and in `uniqueCoordLocus t'`, the normalized coordinates of the marks of
+`t'` on the base point `proj h w`, with respect to the marks of `t`, are pairwise distinct. This is
+the hypothesis of the change of fibre coordinate
+(`normalizedCoords_none_eq_crossRatio_normalizedCoords_proj`) at the points of both loci. -/
+theorem injective_normalizedCoords_proj_of_mem_uniqueCoordLocus (h : 3 ≤ Fintype.card L)
+    {w : Moduli (Option L)} {t t' : Fin 3 ↪ L} (ht : w ∈ uniqueCoordLocus t)
+    (ht' : w ∈ uniqueCoordLocus t') :
+    Function.Injective fun k ↦ normalizedCoords (proj h w) t (t' k) := by
+  classical
+  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
+  obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
+  obtain ⟨v, z, hv, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC _).1 ht
+  obtain ⟨v', z', hv', -, hx⟩ :=
+    (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t' hC _).1 ht'
+  -- The new mark lies on `v`, away from the flag points, so `v'` is `v`.
+  obtain rfl : v = v' := congrArg Sigma.fst (eq_of_mk_eq_of_notMem_flagPointSet hz hx)
+  simp only [← hCw, TreeCurve.coe_toModuli,
+    TreeCurve.normalizedCoords_crossRatios_eq_crossRatio hv]
+  exact (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hv)).1.comp hv'
 
 /-- **Every point off the node locus lies in the locus where the new mark has the coordinate of
 at most one mark, for some triple of labels.** -/
