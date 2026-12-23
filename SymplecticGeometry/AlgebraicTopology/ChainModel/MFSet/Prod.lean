@@ -20,18 +20,26 @@ factors through the identities of `PLCell.faceProdIso` with `PLCell.faceTopIso`,
 `PLCell.faceFaceIso` and with products of isomorphisms. Morphisms `f : Y ⟶ Y'` and
 `g : Z ⟶ Z'` have the product `SymplecticGeometry.MFSet.prodMap f g`, which acts by
 `Prod.map` on indices and by products of isomorphisms on cells; it preserves identities and
-composition. This is the product of MF-sets of Pardon [Pardon2016, §8.7.1].
+composition. The symmetry `SymplecticGeometry.MFSet.prodComm Y Z : Y.prod Z ≅ Z.prod Y` acts by
+`Prod.swap` on indices and by `PLCell.prodComm` on cells; its compatibility with the face
+identifications comes from `PLCell.prodComm_face_comp_faceProdIso`, and its square, its inverse
+and its naturality from the corresponding identities of `PLCell.prodComm`. This is the product
+of MF-sets of Pardon [Pardon2016, §8.7.1], with its symmetry.
 
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.prod`: the product of MF-sets.
 * `SymplecticGeometry.MFSet.prodMap`: the product of morphisms of MF-sets.
+* `SymplecticGeometry.MFSet.prodComm`: the symmetry of the product of MF-sets.
 
 ## Main results
 
 * `SymplecticGeometry.MFSet.prod_faceIso`: the face identifications of the product.
 * `SymplecticGeometry.MFSet.prodMap_id`, `SymplecticGeometry.MFSet.prodMap_comp`: the product
   of morphisms preserves identities and composition.
+* `SymplecticGeometry.MFSet.prodComm_hom_comp_prodComm_hom`: the square of the symmetry is the
+  identity.
+* `SymplecticGeometry.MFSet.prodMap_comp_prodComm_hom`: naturality of the symmetry.
 
 ## References
 
@@ -288,6 +296,108 @@ theorem prodMap_comp (f : Y ⟶ Y') (f' : Y' ⟶ Y'') (g : Z ⟶ Z') (g' : Z' �
     -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the maps of indices of
     -- `prodMap (f ≫ f') (g ≫ g')` and of the composite agree by definition.
     erw [PLCell.Iso.prod_comp]
+    exact Category.comp_id _
+
+/-! ### The symmetry of the product -/
+
+variable (Y Z) in
+/-- The symmetry of the product of MF-sets sends face indices to face indices. -/
+private theorem prodComm_map_faceIdx (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (Z.cell p.2)).Idx) :
+    Prod.swap ((Y.prod Z).faceIdx p s) =
+      (Z.prod Y).faceIdx p.swap ((PLCell.prodComm (Y.cell p.1) (Z.cell p.2)).idxIso s) :=
+  Prod.ext (congrArg (Z.faceIdx p.2) (PLCell.fst_prodComm_idxIso_apply _ _ s).symm)
+    (congrArg (Y.faceIdx p.1) (PLCell.snd_prodComm_idxIso_apply _ _ s).symm)
+
+variable (Y Z) in
+/-- The symmetry of the product of MF-sets is compatible with the face identifications, by the
+identity of the faces of `PLCell.prodComm` with `PLCell.faceProdIso`
+(`PLCell.prodComm_face_comp_faceProdIso`) and the naturality of `PLCell.prodComm`. -/
+private theorem prodComm_faceIso_comp_iso (p : Y.ι × Z.ι)
+    (s : ((Y.cell p.1).prod (Z.cell p.2)).Idx) :
+    prodFaceIso Y Z p s ≫
+        PLCell.prodComm (Y.cell (Y.faceIdx p.1 s.1)) (Z.cell (Z.faceIdx p.2 s.2)) =
+      PLCell.Iso.face (PLCell.prodComm (Y.cell p.1) (Z.cell p.2)) s ≫
+        prodFaceIso Z Y p.swap ((PLCell.prodComm (Y.cell p.1) (Z.cell p.2)).idxIso s) ≫
+        eqToHom (congrArg (fun q : Z.ι × Y.ι => (Z.cell q.1).prod (Y.cell q.2))
+          (prodComm_map_faceIdx Y Z p s).symm) := by
+  obtain ⟨s₁, s₂⟩ := s
+  rw [prodFaceIso_def, Category.assoc, PLCell.prod_comp_prodComm,
+    ← PLCell.prodComm_face_comp_faceProdIso_assoc]
+  rw [dcongr_arg (prodFaceIso Z Y p.swap)
+    (PLCell.prodComm_idxIso_apply_mk s₁ s₂ :
+      _ = ((s₂, s₁) : ((Z.cell p.2).prod (Y.cell p.1)).Idx)), prodFaceIso_mk]
+  simp
+
+variable (Y Z) in
+/-- The **symmetry of the product of MF-sets**, `Y.prod Z ≅ Z.prod Y`: its morphism acts by
+`Prod.swap` on indices and by the symmetries `PLCell.prodComm` of the product cells, and its
+inverse is the symmetry in the other order. -/
+@[expose]
+def prodComm : Y.prod Z ≅ Z.prod Y where
+  hom :=
+    { map := Prod.swap
+      iso p := PLCell.prodComm (Y.cell p.1) (Z.cell p.2)
+      map_faceIdx := by exact prodComm_map_faceIdx Y Z
+      faceIso_comp_iso := by exact prodComm_faceIso_comp_iso Y Z }
+  inv :=
+    { map := Prod.swap
+      iso q := PLCell.prodComm (Z.cell q.1) (Y.cell q.2)
+      map_faceIdx := by exact prodComm_map_faceIdx Z Y
+      faceIso_comp_iso := by exact prodComm_faceIso_comp_iso Z Y }
+  hom_inv_id := hom_ext (fun _ => rfl) fun (p : Y.ι × Z.ι) => by
+    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the cells of
+    -- `p.swap.swap` and of `p` agree by definition.
+    rw [comp_iso]
+    erw [PLCell.prodComm_comp_prodComm]
+    exact Category.comp_id _
+  inv_hom_id := hom_ext (fun _ => rfl) fun (q : Z.ι × Y.ι) => by
+    rw [comp_iso]
+    erw [PLCell.prodComm_comp_prodComm]
+    exact Category.comp_id _
+
+variable (Y Z) in
+/-- The symmetry of the product of MF-sets acts on indices by `Prod.swap`. -/
+@[simp]
+theorem prodComm_hom_map (p : Y.ι × Z.ι) : (prodComm Y Z).hom.map p = p.swap :=
+  (rfl)
+
+variable (Y Z) in
+/-- The isomorphism of cells of the symmetry of the product of MF-sets at `p` is the symmetry
+`PLCell.prodComm` of the cells of `p.1` and `p.2`. -/
+@[simp]
+theorem prodComm_hom_iso (p : Y.ι × Z.ι) :
+    (prodComm Y Z).hom.iso p = PLCell.prodComm (Y.cell p.1) (Z.cell p.2) :=
+  (rfl)
+
+variable (Y Z) in
+/-- The inverse of the symmetry of the product of MF-sets is the symmetry in the other order. -/
+@[simp]
+theorem prodComm_inv : (prodComm Y Z).inv = (prodComm Z Y).hom :=
+  (rfl)
+
+variable (Y Z) in
+/-- The symmetry of the product of MF-sets is its own inverse: its square is the identity. -/
+@[reassoc (attr := simp)]
+theorem prodComm_hom_comp_prodComm_hom :
+    (prodComm Y Z).hom ≫ (prodComm Z Y).hom = 𝟙 (Y.prod Z) := by
+  rw [← prodComm_inv Y Z, Iso.hom_inv_id]
+
+variable (Y Z) in
+/-- The symmetry of the product of MF-sets in one order is the inverse of that in the other. -/
+@[simp]
+theorem prodComm_symm : (prodComm Y Z).symm = prodComm Z Y :=
+  Iso.ext (rfl)
+
+/-- **Naturality of the symmetry** of the product of MF-sets: for `f : Y ⟶ Y'` and
+`g : Z ⟶ Z'`, `(f × g) ≫ β = β ≫ (g × f)`. -/
+@[reassoc]
+theorem prodMap_comp_prodComm_hom (f : Y ⟶ Y') (g : Z ⟶ Z') :
+    prodMap f g ≫ (prodComm Y' Z').hom = (prodComm Y Z).hom ≫ prodMap g f :=
+  hom_ext (fun _ => rfl) fun (p : Y.ι × Z.ι) => by
+    rw [comp_iso, comp_iso, prodMap_iso _ _ p, prodComm_hom_iso]
+    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the cells of the indices
+    -- of the two sides agree by definition.
+    erw [PLCell.prod_comp_prodComm]
     exact Category.comp_id _
 
 end MFSet
