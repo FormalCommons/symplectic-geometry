@@ -27,10 +27,9 @@ compact subset of the open box `k + 1`, which the moves backward along the orbit
 * `BoxChainData.IsSuccChart.exists_succDisc_eq`: on a chain that continues `P (τ, y, v)` with
   `‖v - z‖ ≤ ε'`, the entrance disc `succDisc μ Γ' pr` of box `k + 1` is a disc
   `Γ' (τ k) (m (τ, y)) s` of the step, with `(τ k, m (τ, y), s)` in its compact set of members.
-* `BoxChainData.IsSuccChart.exists_isCompact_forall_succDisc_mem`: if `ρ₂ < r'` and `Γ'` is
-  jointly continuous on its members and the closed ball of radius `ρ₂`, a compact subset of the
-  open box of radius `r'` contains the points `(succDisc μ Γ' pr x₀ τ p b w, w)`, `‖w‖ ≤ ρ₂`, of
-  all those chains.
+* `BoxChainData.IsSuccChart.exists_isCompact_forall_succDisc_mem`: if `ρ₂ < r'`, a compact
+  subset of the open box of radius `r'` contains the points `(succDisc μ Γ' pr x₀ τ p b w, w)`,
+  `‖w‖ ≤ ρ₂`, of all those chains, since the step's discs are jointly continuous.
 * `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg`: for
   every `ε > 0` there are `ε₀ > 0`, `a₀ > 0` and `η > 0` such that every chain of the updated data
   that continues `P (τ, y, v)` with `‖v - z‖ < ε₀` and `τ k < a₀` can be moved forward along its
@@ -39,8 +38,7 @@ compact subset of the open box `k + 1`, which the moves backward along the orbit
 * `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos`: the
   same for the backward move, with `ε₀ > 0` and `η > 0`, for every time `t ∈ (-η, 0]` that keeps
   the new parameter `τ k * Real.exp (-t)` of box `k` at most `a'` and `Real.exp (-T₀)`. It needs
-  `ρ₂ < r'`, the continuity of `Γ'` above, and joint continuity of the backward orbits of
-  `Φ (k + 1)`.
+  `ρ₂ < r'` and joint continuity of the backward orbits of `Φ (k + 1)`.
 * `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt`: the
   two moves together, with `ε₀ > 0`, `a₀ > 0` and `η > 0`, for every time `|t| < η` on the chains
   whose last two parameters are below `a₀`.
@@ -302,8 +300,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
 `D' = D.updateBox (k + 1) ρ₂ r' T` and the discs
 `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)` be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`, with
-`ρ₂ < r'`, and let `(q, w) ↦ Γ' q.1 q.2.1 q.2.2 w` be continuous on
-`([0, τ₁] × A × closedBall 0 δ₁') × closedBall 0 ρ₂`.
+`ρ₂ < r'`.
 
 Then there is a compact set `K` inside the open box `ball 0 r' ×ˢ ball 0 r'` of box `k + 1` that
 contains the point `(D'.succDisc μ Γ' pr x₀ τ p b w, w)` for every `‖w‖ ≤ ρ₂` and every chain
@@ -327,10 +324,7 @@ theorem IsSuccChart.exists_isCompact_forall_succDisc_mem
     (hρ₂ : ρ₂ < r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
-      (D.B (k + 1)).q.target)
-    (hΓc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
-        Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
-      ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂)) :
+      (D.B (k + 1)).q.target) :
     ∃ K : Set ((D.B (k + 1)).stable × (D.B (k + 1)).unstable), IsCompact K ∧
       K ⊆ ball (0 : (D.B (k + 1)).stable) r' ×ˢ ball 0 r' ∧
       ∀ {x₀ : M} {τ : Fin (k + 1) → ℝ} {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M},
@@ -345,7 +339,7 @@ theorem IsSuccChart.exists_isCompact_forall_succDisc_mem
   refine ⟨(fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦ (Γ' x.1.1 x.1.2.1 x.1.2.2 x.2, x.2)) ''
       ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂),
     (hs.hasChainExitGraphs.isCompact.prod (isCompact_closedBall _ _)).image_of_continuousOn
-      (hΓc.prodMk continuousOn_snd), ?_, ?_⟩
+      (hs.continuousOn_disc.prodMk continuousOn_snd), ?_, ?_⟩
   · rintro _ ⟨x, ⟨hq, hw⟩, rfl⟩
     exact ⟨(hs.mapsTo_disc _ hq hw).1,
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hw).trans_lt hρ₂)⟩
@@ -363,13 +357,11 @@ charts be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem_ball`,
 with `0 ≤ ρ₂ < r'` and `a' ≤ a`, except that the backward orbits of `Φ (k + 1)` are asked to be
 jointly continuous: `(s, w) ↦ Φ (k + 1) (-s) w` is continuous on `[0, 1]` times the box of radius
-`r'`. Let `(q, w) ↦ Γ' q.1 q.2.1 q.2.2 w` be continuous on
-`([0, τ₁] × A × closedBall 0 δ₁') × closedBall 0 ρ₂`, let the exit vector `z` of the broken chain
-have `‖z‖ < r k`, let `ε' > 0` and let `ε > 0`.
+`r'`. Let the exit vector `z` of the broken chain have `‖z‖ < r k`, let `ε' > 0` and let `ε > 0`.
 
 Then there are `ε₀ > 0` and `η > 0` with the following property. Let `(x₀, snoc τ b, snoc p q)`
 be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first point and first `k + 1` pieces
-are those of `P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`, `y ∈ S` and `‖v - z‖ < ε₀`. Then for every
+are those of `P (τ, y, v)`, with `y ∈ S` and `‖v - z‖ < ε₀`. Then for every
 time `-η < t ≤ 0` with `τ k * Real.exp (-t) ≤ Real.exp (-T₀)` and `τ k * Real.exp (-t) ≤ a'`,
 there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
 * `Φ k` carries the exit coordinate of `v''` at the new parameter in the time `-t` to that of
@@ -381,8 +373,9 @@ there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
   `τ''` being `τ` with the new parameter of box `k`.
 
 No bound on the parameter `τ k` is needed beyond the condition `τ k * Real.exp (-t) ≤
-Real.exp (-T₀)` on `t`, which gives `τ k ≤ Real.exp (-T₀)`. The chain puts `τ k` and `b` in
-`[0, a']`, so the new parameter `b * Real.exp t ≤ b` of box `k + 1` is in `[0, a']` too. -/
+Real.exp (-T₀)` on `t`, which gives `τ k ≤ Real.exp (-T₀)`. The chain puts `τ` in
+`[0, a'] ^ (k + 1)`, so in `[0, a] ^ (k + 1)`, and `b` in `[0, a']`, so the new parameter
+`b * Real.exp t ≤ b` of box `k + 1` is in `[0, a']` too. -/
 theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
     {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
@@ -433,9 +426,6 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
-    (hΓc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
-        Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
-      ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂))
     (hzr : ‖z‖ < D.r k) (hε' : 0 < ε') {ε : ℝ} (hε : 0 < ε) :
     ∃ ε₀ > (0 : ℝ), ∃ η > (0 : ℝ), ∀ {x₀ : M} {τ : Fin (k + 1) → ℝ}
       {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M},
@@ -443,7 +433,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
         (D.updateBox (k + 1) ρ₂ r' T).paramChains
           (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
           (Icc 0 a') (k + 2) →
-      τ ∈ univ.pi (fun _ ↦ Icc 0 a) → ∀ y ∈ S,
+      ∀ y ∈ S,
       ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) →
       ∀ t, -η < t → t ≤ 0 → τ (Fin.last k) * Real.exp (-t) ≤ Real.exp (-T₀) →
       τ (Fin.last k) * Real.exp (-t) ≤ a' →
@@ -469,7 +459,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   have hε₀ : 0 < ε₀ := lt_min (by linarith) (by linarith)
   have hε₀' : ε₀ < ε' := (min_le_left _ _).trans_lt (by linarith)
   -- One compact set in the open box `k + 1` for the entrance discs of all these chains.
-  obtain ⟨K, hK, hKr, hKmem⟩ := hs.exists_isCompact_forall_succDisc_mem hP hE hρ₂ hread' hΓc
+  obtain ⟨K, hK, hKr, hKmem⟩ := hs.exists_isCompact_forall_succDisc_mem hP hE hρ₂ hread'
   have hKb : K ⊆ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall 0 r' :=
     hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
   have hcK : ∀ w ∈ K, ContinuousWithinAt
@@ -493,7 +483,9 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   have H₂ := hE.eventually_forall_norm_sub_lt_and_mem_closedBall hread z hε₀' hε
   obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1 (H₁.and (H₀.and H₂))
   refine ⟨ε₀, hε₀, η, hη, ?_⟩
-  intro x₀ τ p b q hx hτ y hy v hvz hPx t htη ht htT hta
+  intro x₀ τ p b q hx y hy v hvz hPx t htη ht htT hta
+  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
+    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
   obtain ⟨h₁, h₀, hclose⟩ :=
     hηt t (mem_ball_zero_iff.2 (by rw [Real.norm_of_nonpos ht]; linarith))
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) :=
@@ -502,7 +494,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
     linarith [norm_sub_norm_le v z, (min_le_right _ _ : ε₀ ≤ (D.r k - ‖z‖) / 2)]
   have hvz' : v ∈ closedBall z ε' := mem_closedBall_iff_norm.2 (hvz.trans hε₀').le
   refine hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt hP hE
-    hdet hind hρ₂.le ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hτ hy hv hPx hvz'
+    hdet hind hρ₂.le ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hy hv hPx hvz'
     (hclose τ hτ hτT y hy v (mem_closedBall_zero_iff.2 hv.le) hvz.le) ht htT hta
     (fun hb0 w hw z₁ hz₁ he ↦ ?_) ?_
   · -- At a positive parameter of box `k + 1`, its entrance disc lies in `K`.
@@ -588,9 +580,6 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
-    (hΓc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
-        Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
-      ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂))
     (hzr : ‖z‖ < D.r k) (hε' : 0 < ε') {ε : ℝ} (hε : 0 < ε) :
     ∃ ε₀ > (0 : ℝ), ∃ a₀ > (0 : ℝ), ∃ η > (0 : ℝ), ∀ {x₀ : M} {τ : Fin (k + 1) → ℝ}
       {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M},
@@ -618,8 +607,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
       hΦk hΦkc hax hρr hγr ha₁ hm hread hΦk₁ hFB hread' hzr hε' hε
   obtain ⟨ε₀b, hε₀b, ηb, hηb, hbwd⟩ :=
     hs.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos hP hE hdet hind hρ₂0 hρ₂ ha'
-      hΦ hΦk hadd hcont hax' hexp hρr hγr ha₁ hm hread hΦk₁ hadd₁ hcont₁ hax₁ hread' hΓc hzr hε'
-      hε
+      hΦ hΦk hadd hcont hax' hexp hρr hγr ha₁ hm hread hΦk₁ hadd₁ hcont₁ hax₁ hread' hzr hε' hε
   set η := min ηf ηb
   have hη : 0 < η := lt_min hηf hηb
   -- The parameters below `a₀` stay below `min a' 1` and `Real.exp (-T₀)` after a time `|t| < η`.
@@ -646,7 +634,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
     exact ⟨v'', hv'', hx', hP''⟩
   · have hτt := hgrow (hτ _ (mem_univ _)).1 hτk (t := -t)
       (by rw [← abs_of_nonpos ht0]; exact ht.le)
-    obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx hτ y hy v (hv.trans_le (min_le_right _ _))
+    obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx y hy v (hv.trans_le (min_le_right _ _))
       hPx t (by linarith [abs_lt.1 ht, min_le_right ηf ηb]) ht0 (hτt.trans (min_le_right _ _))
       (hτt.trans ((min_le_left _ _).trans (min_le_left _ _)))
     exact ⟨v'', hv'', hx', hP''⟩
