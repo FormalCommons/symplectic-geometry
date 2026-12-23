@@ -41,6 +41,11 @@ function of the position `y` of the marks, the point `z` of the normalization of
   `SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`: the pullback along
   any arrow `φ` at `z` is the pullback along the arrow of `w` at the present position, at
   `φ z` and for a constant map, composed with the differential of `φ` at `z`.
+* Two unfoldings. `SymplecticGeometry.CurveChart.eventually_pullback_unfolding_eq`: for two
+  unfoldings `w` and `w'` at `b` and positions `y` near the present position of the marks, the
+  pullbacks along the arrows of `w` and of `w'` at `y` agree, since there the two arrows differ
+  only by the `eqToHom` of an equality of base points (`CurveChart.unfolding_eventuallyEq`,
+  `CurveChart.pullback_comp_eqToHom`).
 * Smoothness, for a smooth relative form `η`.
   `SymplecticGeometry.CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`: off
   the flag points, the pullback, read on the source in the trivialization of the tangent bundle
@@ -190,6 +195,29 @@ theorem pullback_eq_comp_iso_center (u : (Σ i, X i) → M) (z : Σ i, X i) :
 end Unfolding
 
 end Trans
+
+/-! ### Two unfoldings near the present position of the marks -/
+
+section TwoUnfoldings
+
+omit [IsManifold I ∞ M]
+
+/-- **Two unfoldings give the same pullback near the present position of the auxiliary marks.**
+For two unfoldings `w` and `w'` of a chart at `b`, every position `y` of the auxiliary marks near
+their present position lies in both open sets, and for every relative form `η`, every map `u` and
+every point `z`, the pullbacks of `η` along the arrows of `w` and of `w'` at `y` agree. There the
+two arrows differ only by the `eqToHom` of an equality of base points
+(`CurveChart.unfolding_eventuallyEq`), which does not change the pullback
+(`CurveChart.pullback_comp_eqToHom`). -/
+theorem eventually_pullback_unfolding_eq (c : CurveChart g n r) {b : c.B}
+    (w w' : c.Unfolding b) :
+    ∀ᶠ y in 𝓝 ((c.fibre b).marking.point ∘ Sum.inr), ∃ (hy : y ∈ w.U) (hy' : y ∈ w'.U),
+      ∀ (η : c.family.RelativeForms I M) u z,
+        c.pullback η (w.iso ⟨y, hy⟩) u z = c.pullback η (w'.iso ⟨y, hy'⟩) u z := by
+  filter_upwards [c.unfolding_eventuallyEq w w'] with y ⟨hy, hy', hb, hiso⟩
+  exact ⟨hy, hy', fun η u z ↦ by rw [← hiso]; exact (c.pullback_comp_eqToHom _ hb _ _ _).symm⟩
+
+end TwoUnfoldings
 
 /-! ### Smoothness of the pullback along an unfolding -/
 
