@@ -7,12 +7,14 @@ module
 
 public import Mathlib.Topology.Homotopy.Basic
 public import Mathlib.Topology.Homotopy.HomotopyGroup
+public import SymplecticGeometry.Topology.Homotopy.Curry
 public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.AlgebraicTopology.Homotopy.LoopSpace.TorusClass
 public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
 public import TauCeti.Topology.Homotopy.Homotopic.Homotopy
+public import TauCeti.Topology.Homotopy.HomotopyGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
 import SymplecticGeometry.Topology.CompactOpen
@@ -86,17 +88,18 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_singularHomologyMap`).
   So the relation that defines `CylinderClass` compares two cylinders through the class of the
   torus glued from them.
-* Cylinders from a loop to itself: such a cylinder `w` is the loop `s ↦ w (s, ·)` of free loops,
-  read on `Circle` through `AddCircle.homeomorphCircle`
-  (`ContinuousMap.Homotopy.equivGenLoop`, between `ContinuousMap.Homotopy x x` and the
-  generalized loops of dimension one in `C(Circle, X)`), and so gives an element
-  `ContinuousMap.Homotopy.toHomotopyGroup w` of the fundamental group of the free loop space;
-  every element arises so (`ContinuousMap.Homotopy.toHomotopyGroup_surjective`). Its class
-  against the constant cylinder is the push-forward of the parameter torus along the torus that
-  `w` closes up to (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_singularHomologyMap`),
-  and minus Tau Ceti's torus class `TauCeti.freeLoopTorusClassHom` of that element
-  (`ContinuousMap.Homotopy.freeLoopTorusClassHom_toHomotopyGroup`): Tau Ceti's swept torus
-  `TauCeti.freeLoopTorusMap` has the two circles in the other order, and
+* Cylinders from a loop to itself: such a cylinder `w` is a loop of free loops
+  `s ↦ w (s, ·)`, whose class `ContinuousMap.Homotopy.toHomotopyGroup w` in the fundamental group
+  of `C(AddCircle 1, X)` (`SymplecticGeometry/Topology/Homotopy/Curry.lean`) moves to the free
+  loop space `C(Circle, X)` of Tau Ceti's torus API by Tau Ceti's `HomotopyGroup.homeomorphEquiv`
+  of `(AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)`; every element
+  there arises so (`ContinuousMap.Homotopy.homeomorphEquiv_toHomotopyGroup_surjective`). The
+  class of `w` against the constant cylinder is the push-forward of the parameter torus along the
+  torus that `w` closes up to
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_singularHomologyMap`), and minus Tau
+  Ceti's torus class `TauCeti.freeLoopTorusClassHom` of that element
+  (`ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`): Tau Ceti's
+  swept torus `TauCeti.freeLoopTorusMap` has the two circles in the other order, and
   `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass` gives the sign. The
   classes of cylinders keep the orientation with the homotopy parameter first.
 
@@ -122,9 +125,10 @@ square. Its class is computed by Tau Ceti's `TauCeti.freeLoopTorusClassHom_ofMul
 the torus class of a loop of free loops as the class of its triangulated square, and
 `TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap`, which identifies it with the
 push-forward of the parameter torus. The reduction to the universal loop follows Tau Ceti's proof
-of the latter, which reduces to the universal loop of free loops of the torus. The loop of free
-loops is read on `Circle` through `AddCircle.homeomorphCircle`, and the torus it sweeps is
-evaluated by `TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`.
+of the latter, which reduces to the universal loop of free loops of the torus. For a cylinder
+from a loop to itself, the loop of free loops is moved to `Circle` through
+`AddCircle.homeomorphCircle`, and the torus it sweeps is evaluated by
+`TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`.
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -733,100 +737,20 @@ theorem cylinderHomologyClass_eq_singularHomologyMap (w w' : Homotopy x y)
 
 /-! ### Cylinders from a loop to itself and the torus classes of loops of free loops -/
 
-/-- The loop `s ↦ w (s, ·)` of free loops given by a cylinder `w` from `x` to itself, read on
-`Circle` through `AddCircle.homeomorphCircle`: a generalized loop of dimension one in
-`C(Circle, X)` at the loop that `x` gives there. -/
-def toGenLoop (w : Homotopy x x) :
-    GenLoop (Fin 1) C(Circle, X)
-      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x) :=
-  ⟨⟨fun v ↦ (AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)
-      (w.curry (v 0)), by fun_prop⟩, by
-    rintro v ⟨i, hi⟩
-    rw [Subsingleton.elim i 0] at hi
-    rcases hi with hi | hi <;> ext z <;> simp [hi]⟩
-
-theorem toGenLoop_apply (w : Homotopy x x) (v : Fin 1 → I) :
-    w.toGenLoop v =
-      (AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) (w.curry (v 0)) :=
-  (rfl)
-
-/-- The cylinder from `x` to itself traced by a generalized loop of dimension one in
-`C(Circle, X)` at the loop that `x` gives there: `(s, t) ↦ p s (exp (2πit))`. It inverts
-`ContinuousMap.Homotopy.toGenLoop` (`ContinuousMap.Homotopy.equivGenLoop`). -/
-def ofGenLoop
-    (p : GenLoop (Fin 1) C(Circle, X)
-      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x)) :
-    Homotopy x x where
-  toFun q := p (fun _ ↦ q.1) (AddCircle.homeomorphCircle one_ne_zero q.2)
-  continuous_toFun := by fun_prop
-  map_zero_left t := by
-    rw [GenLoop.boundary p _ ⟨0, Or.inl rfl⟩]
-    simp
-  map_one_left t := by
-    rw [GenLoop.boundary p _ ⟨0, Or.inr rfl⟩]
-    simp
-
-theorem ofGenLoop_apply
-    (p : GenLoop (Fin 1) C(Circle, X)
-      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x))
-    (q : I × AddCircle (1 : ℝ)) :
-    ofGenLoop p q = p (fun _ ↦ q.1) (AddCircle.homeomorphCircle one_ne_zero q.2) :=
-  (rfl)
-
-/-- **Cylinders from a loop to itself are loops of free loops.** A cylinder `w` from `x` to itself
-is the same as the loop `s ↦ w (s, ·)` of free loops at `x`, read on `Circle` through
-`AddCircle.homeomorphCircle`. -/
-def equivGenLoop :
-    Homotopy x x ≃
-      GenLoop (Fin 1) C(Circle, X)
-        ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x) where
-  toFun := toGenLoop
-  invFun := ofGenLoop
-  left_inv w := by
-    ext q
-    simp [ofGenLoop_apply, toGenLoop_apply, curry_apply]
-  right_inv p := by
-    refine GenLoop.ext _ _ fun v ↦ ?_
-    ext z
-    have hv : (fun _ ↦ v 0) = v := funext fun i ↦ by rw [Subsingleton.elim i 0]
-    simp [ofGenLoop_apply, toGenLoop_apply, curry_apply, hv]
-
-@[simp]
-theorem equivGenLoop_apply (w : Homotopy x x) : equivGenLoop w = w.toGenLoop :=
-  (rfl)
-
-@[simp]
-theorem equivGenLoop_symm_apply
-    (p : GenLoop (Fin 1) C(Circle, X)
-      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x)) :
-    equivGenLoop.symm p = ofGenLoop p :=
-  (rfl)
-
-/-- The element of the fundamental group of the free loop space `C(Circle, X)` at `x`, read on
-`Circle`, given by a cylinder `w` from `x` to itself: the class of the loop of free loops
-`s ↦ w (s, ·)` (`ContinuousMap.Homotopy.toGenLoop`). -/
-def toHomotopyGroup (w : Homotopy x x) :
-    HomotopyGroup (Fin 1) C(Circle, X)
-      ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X) x) :=
-  ⟦w.toGenLoop⟧
-
-theorem toHomotopyGroup_def (w : Homotopy x x) : w.toHomotopyGroup = ⟦w.toGenLoop⟧ :=
-  (rfl)
-
-/-- Every element of the fundamental group of the free loop space at `x`, read on `Circle`, is
-given by a cylinder from `x` to itself. -/
-theorem toHomotopyGroup_surjective :
-    Function.Surjective (toHomotopyGroup : Homotopy x x → _) := by
-  intro a
-  induction a using Quotient.inductionOn with | h p =>
-  refine ⟨ofGenLoop p, ?_⟩
-  rw [toHomotopyGroup_def, ← equivGenLoop_apply, ← equivGenLoop_symm_apply,
-    Equiv.apply_symm_apply]
+/-- Every element of the fundamental group of the free loop space `C(Circle, X)` at the loop that
+`x` gives there is the class of the loop of free loops `s ↦ w (s, ·)` of a cylinder `w` from `x`
+to itself, moved from `AddCircle 1` to `Circle` through `AddCircle.homeomorphCircle`. -/
+theorem homeomorphEquiv_toHomotopyGroup_surjective :
+    Function.Surjective fun w : Homotopy x x ↦
+      HomotopyGroup.homeomorphEquiv
+        ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)) x
+        w.toHomotopyGroup :=
+  (Equiv.surjective _).comp toHomotopyGroup_surjective
 
 /-- **Cylinders from a loop to itself and Tau Ceti's torus classes.** For a cylinder `w` from `x`
 to itself, the torus class `TauCeti.freeLoopTorusClassHom` of the loop of free loops
-`s ↦ w (s, ·)` (read on `Circle`) is minus the class of the cycle
-`w.cylinderChain - (refl x).cylinderChain`.
+`s ↦ w (s, ·)`, moved to `Circle` through `AddCircle.homeomorphCircle`, is minus the class of the
+cycle `w.cylinderChain - (refl x).cylinderChain`.
 
 The sign comes from the orientations of the two tori. The classes of cylinders are oriented with
 the homotopy parameter as first coordinate and the loop coordinate as second
@@ -834,19 +758,22 @@ the homotopy parameter as first coordinate and the loop coordinate as second
 swept torus `TauCeti.freeLoopTorusMap` puts the loop coordinate first; swapping the two circles
 negates the class of the parameter torus
 (`TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`). -/
-theorem freeLoopTorusClassHom_toHomotopyGroup (w : Homotopy x x) :
-    freeLoopTorusClassHom X _ (Additive.ofMul w.toHomotopyGroup) =
+theorem freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup (w : Homotopy x x) :
+    freeLoopTorusClassHom X _ (Additive.ofMul (HomotopyGroup.homeomorphEquiv
+        ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)) x
+        w.toHomotopyGroup)) =
       -w.cylinderHomologyClass (refl x) := by
-  obtain ⟨ℓ, hℓ⟩ := GenLoop.exists_unitAddCircle_apply_eq w.toGenLoop
-  rw [toHomotopyGroup_def,
-    freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap w.toGenLoop ℓ hℓ,
-    cylinderHomologyClass_refl_eq_singularHomologyMap w ((freeLoopTorusMap ℓ).comp prodSwap)
-      fun s t ↦ ?_,
+  set e := (AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)
+  obtain ⟨ℓ, hℓ⟩ := GenLoop.exists_unitAddCircle_apply_eq (equivGenLoop w)
+  rw [HomotopyGroup.homeomorphEquiv_apply, toHomotopyGroup_def, HomotopyGroup.map_mk]
+  refine (freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap _ (e.toContinuousMap.comp ℓ)
+    fun t ↦ by simp [hℓ]).trans ?_
+  rw [cylinderHomologyClass_refl_eq_singularHomologyMap w
+      ((freeLoopTorusMap (e.toContinuousMap.comp ℓ)).comp prodSwap) fun s t ↦ ?_,
     ContinuousMap.singularHomologyMap_comp,
     singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg, neg_neg]
-  rw [ContinuousMap.comp_apply, prodSwap_apply, freeLoopTorusMap_apply,
-    AddCircle.ofUnitInterval_apply, mul_one, hℓ, toGenLoop_apply, Homeomorph.arrowCongr_apply,
-    Homeomorph.symm_apply_apply, curry_apply, Homeomorph.refl_apply, id]
+  rw [ContinuousMap.comp_apply, prodSwap_apply, freeLoopTorusMap_comp_arrowCongr_homeomorphCircle]
+  simp [hℓ]
 
 end ContinuousMap.Homotopy
 
