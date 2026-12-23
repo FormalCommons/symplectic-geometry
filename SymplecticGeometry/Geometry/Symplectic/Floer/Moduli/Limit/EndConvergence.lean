@@ -512,10 +512,8 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
       (Eventually.of_forall fun p ↦ (hxs p).mdifferentiableAt one_ne_zero)
       ((hsrc.prod_mk hI).mono fun p hp ↦ hp.1 p.2 hp.2)
       ((hx.continuous.tendsto t₀).comp tendsto_snd) (hBc.congr' (hdex.mono fun _ h ↦ h.symm))
-      ((Metric.tendsto_nhds.2 fun δ hδ ↦
-        ((Metric.tendstoUniformlyOn_iff.1 hconv δ hδ).prod_mk hI).mono fun p hp ↦ by
-          rw [dist_comm]; exact hp.1 p.2 hp.2).congr' (hdex.mono fun p h ↦ by
-            rw [loopC1Dist_def, Prod.mk.eta, ← h]; rfl))
+      ((tendsto_loopC1Dist_prod_nhds hI hconv).congr' (hdex.mono fun p h ↦ by
+        rw [loopC1Dist_def, Prod.mk.eta, ← h]; rfl))
     refine h₁.and ((h₂.eventually (eventually_le_nhds hε)).mono fun p hp ↦ ?_)
     have hdΦ : fderiv ℝ ((Φ ∘ x) ∘ Prod.snd) p =
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) p.2) :=
