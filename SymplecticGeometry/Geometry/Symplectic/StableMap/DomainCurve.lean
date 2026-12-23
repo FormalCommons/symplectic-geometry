@@ -16,6 +16,8 @@ public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
+import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
@@ -106,6 +108,10 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 * `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for curves whose
   components all have genus at most `1`, stability is the finiteness of the automorphisms fixing
   every mark.
+* `SymplecticGeometry.IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered`: a stable
+  domain curve with finitely many automorphisms fixing every mark becomes, after finitely many
+  auxiliary marks are added, a stable domain curve whose only such automorphism is the identity
+  (`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_and_eq_refl_of_forall_apply_eq`).
 * `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_of_forall_not_contractionStep`: in the
   stable range, a prestable domain that admits no contraction step is stable, from the dual-graph
   statement `TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`. Hence the stabilized
@@ -238,6 +244,63 @@ theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestabl
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h
   rw [isStableDomainCurve_iff_isStable_dualGraph, AuxiliaryAut.finite_ordered_iff_isStable_dualGraph
     (by simp) fun i ↦ RiemannSurface.surfaceGenus_le_one_iff.mp (hg i), and_iff_right h]
+
+/-- **Adding marks kills the automorphisms of a stable domain curve.** Let `C` be a stable domain
+curve of genus `g` with finitely many automorphisms fixing every mark (as every stable domain
+curve has under `StableMap.DeligneMumfordHypothesis g n`, by
+`StableMap.DeligneMumfordHypothesis.finite_ordered`). Then for some `s` there is a marking `m'`
+of the nodal curve of `C` by `n` ordered and `r + s` auxiliary labels that extends the marking of
+`C`, in the sense that relabelling `m'` along the identity of `Fin n` and `Fin.castAddEmb s`
+gives the marking of `C`, such that the curve marked by `m'` is a stable domain curve of genus
+`g` whose only automorphism fixing every mark is the identity. -/
+theorem IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered
+    (h : IsStableDomainCurve g C) [Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)] :
+    ∃ (s : ℕ) (m' : Marking C.data (Fin n ⊕ Fin (r + s))),
+      m'.reindex (.sumMap (.refl _) (Fin.castAddEmb s)) = C.marking ∧
+        IsStableDomainCurve g { C with marking := m' } ∧
+          Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ m') := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h.isPrestableDomain
+  have (i : C.ι) : PerfectSpace (C.X i) := ChartedSpace.perfectSpace (H := ℂ)
+  -- New marks that no automorphism fixing the old marks, other than the identity, fixes.
+  let G : Set (Iso 𝓘(ℂ) ∞ C.data C.data) :=
+    Set.range fun e : AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking ↦
+      (e : AuxiliaryAut 𝓘(ℂ) ∞ C.marking).toIso
+  obtain ⟨s, m'', hm'', hsp, hG⟩ :=
+    C.marking.exists_reindex_inl_eq_and_eq_refl_of_forall_apply_eq (Set.finite_range _ : G.Finite)
+  -- Relabel `(Fin n ⊕ Fin r) ⊕ Fin s` as `Fin n ⊕ Fin (r + s)`.
+  let σ : Fin n ⊕ Fin (r + s) ≃ (Fin n ⊕ Fin r) ⊕ Fin s :=
+    ((Equiv.sumCongr (.refl _) finSumFinEquiv).symm.trans (Equiv.sumAssoc _ _ _).symm)
+  have hσ (l) : m''.point (σ l) = (m''.reindex σ.toEmbedding).point l := by
+    rw [Marking.point_reindex, Equiv.coe_toEmbedding]
+  refine ⟨s, m''.reindex σ.toEmbedding, ?_, isStableDomainCurve_iff.2
+    ⟨h.isPrestableDomain.replace_marking _, fun i ↦ ?_⟩, ⟨fun e₁ e₂ ↦ ?_⟩⟩
+  · rw [Marking.reindex_reindex, ← hm'', Marking.reindex_eq_iff]
+    rintro (a | j) <;> simp [σ, Marking.point_reindex]
+  · -- `change`: the curve built with the new marking has the components of `C`
+    change 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 +
+      ((m''.reindex σ.toEmbedding).specialPoints i).ncard
+    rw [Marking.specialPoints_reindex]
+    have := Set.ncard_le_ncard (hsp i) (m''.finite_specialPoints i)
+    have := h.two_mul_surfaceGenus_sub_two_add_ncard_pos i
+    omega
+  -- An automorphism fixing every new mark fixes the old ones, so it lies over an element of `G`
+  -- fixing the new marks: the identity.
+  suffices hone : ∀ e : AuxiliaryAut.ordered 𝓘(ℂ) ∞ (m''.reindex σ.toEmbedding), e = 1 by
+    rw [hone e₁, hone e₂]
+  rintro ⟨e, he⟩
+  have hfix (l) : e (m''.point l) = m''.point l := by
+    simpa only [← hσ, Equiv.apply_symm_apply] using
+      (AuxiliaryAut.mem_ordered_iff_forall e).1 he (σ.symm l)
+  have hold (l) : e.toIso (C.marking.point l) = C.marking.point l := by
+    simpa only [← hm'', Marking.point_reindex, Function.Embedding.inl_apply,
+      AuxiliaryIso.coe_toIso] using hfix (.inl l)
+  let e₀ : AuxiliaryAut 𝓘(ℂ) ∞ C.marking :=
+    ⟨e.toIso, .refl _, fun a ↦ hold (.inl a), fun j ↦ hold (.inr j)⟩
+  have he₀ : e₀ ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking := by
+    simp [AuxiliaryAut.mem_ordered_iff, e₀, Equiv.Perm.one_def]
+  have h₀ := hG _ ⟨⟨e₀, he₀⟩, rfl⟩ fun k ↦ hfix (.inr k)
+  refine Subtype.ext (AuxiliaryIso.ext fun x ↦ ?_)
+  simpa [e₀] using DFunLike.congr_fun h₀ x
 
 namespace IsPrestableDomain
 

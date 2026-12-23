@@ -62,6 +62,8 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
 
 namespace SymplecticGeometry
 
+open CurveChart.Unfolding (mapPosition_followedMarks_mem)
+
 namespace StableMap
 
 open TauCeti TauCeti.NodalGluing

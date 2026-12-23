@@ -9,8 +9,6 @@ public import TauCeti.Geometry.Symplectic.Floer.Cap.EndArea
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflection
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
-import TauCeti.Analysis.Calculus.FDeriv.Prod
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Asymptotic.Area
 import SymplecticGeometry.Topology.Algebra.Periodic
 
@@ -28,11 +26,6 @@ loop at height `0` to `x`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist`: convergence
-  in `C¹` in one chart gives the convergence of the points `u (s, t)` with their velocities along
-  `t` in the tangent bundle.
-* `SymplecticGeometry.Floer.TendstoLoopC1.tendsto_tangentBundle`: the same for convergence in `C¹`
-  in the charts at all the points of the limit loop (`SymplecticGeometry.Floer.TendstoLoopC1`).
 * `RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle`:
   if the loops of `u` with their velocities converge in the tangent bundle to `x` with its velocity
   as `s → ∞`, then for a closed `C¹` two-form `φ` and a raw cap `D` of the loop at height `0`, the
@@ -51,7 +44,7 @@ loop at height `0` to `x`.
 The theorems about Tau Ceti's caps and cap classes are in Tau Ceti's namespaces
 `TauCeti.Floer.RawCap` and `TauCeti.Floer.SphericalCapClass`, next to their analogues there.
 
-The proof of the second reduces to Tau Ceti's
+The proof of the first reduces to Tau Ceti's
 `TauCeti.Floer.RawCap.tendsto_rectangleIntegral_atBot_transportAlong_asymptoticLoopHomotopy`,
 which needs no chart around the whole loop: it asks for the convergence of the loops with their
 velocities in the tangent bundle, at `s → -∞`. The convergence at the ends of `[0, 1]` from both
@@ -63,10 +56,9 @@ homotopy that the reflected cylinder traces below the height `0` is the reverse 
 reversed homotopy gives it back (`TauCeti.Floer.RawCap.transportAlong_symm_transportAlong`).
 The loop of the free homotopy at time `0` is the loop of `u` at height `0` by
 `TauCeti.Floer.ConvergentEnd.apply_zero_eq`, a public copy of a private lemma of Tau Ceti. The
-third follows from the second through the first, which reads the convergence in the tangent bundle
-in the trivialization at `x t₀`, where the velocity of a curve is the derivative of the curve read
-in the chart (Tau Ceti's
-`TauCeti.tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp`).
+second follows from the first, since convergence in `C¹` in local charts gives the convergence of
+the loops with their velocities in the tangent bundle
+(`SymplecticGeometry.Floer.TendstoLoopC1.tendsto_tangentBundle`).
 
 ## References
 
@@ -78,85 +70,6 @@ public section
 
 open Filter Function Set Topology
 open scoped Manifold
-
-namespace SymplecticGeometry.Floer
-
-open TauCeti TauCeti.Manifold TauCeti.Floer
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-
-/-- **`C¹` convergence of loops in a chart gives convergence of their velocities in the tangent
-bundle.** Let `u` be a `C¹` cylinder and `x` a `C¹` loop, and suppose that, as `s` runs along a
-filter `l`, the points `u (s, t)` eventually lie in the source of the extended chart `e` at
-`x t₀` for `t ∈ [t₀ - ρ, t₀ + ρ]`, and the `C¹` distance `loopC1Dist e u x` tends to `0` uniformly
-there. Then the points `u (s, t)` with their velocities along `t` tend to `x t₀` with its velocity,
-in the tangent bundle, as `s` runs along `l` and `t → t₀`. -/
-theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist [IsManifold I 1 M]
-    {u : ℝ × ℝ → M} {x : ℝ → M} {l : Filter ℝ} {t₀ ρ : ℝ} (hρ : 0 < ρ)
-    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u) (hx : ContMDiff 𝓘(ℝ) I 1 x)
-    (hsrc : ∀ᶠ s in l, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source)
-    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
-      (Icc (t₀ - ρ) (t₀ + ρ))) :
-    Tendsto (fun p : ℝ × ℝ ↦
-      (⟨u p, curveVelocity I (fun t ↦ u (p.1, t)) p.2⟩ : TangentBundle I M))
-      (l ×ˢ 𝓝 t₀) (𝓝 ⟨x t₀, curveVelocity I x t₀⟩) := by
-  -- The points converge.
-  have hbase : Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) :=
-    tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx.continuous.continuousAt hsrc hconv
-  set e := extChartAt I (x t₀)
-  have hIcc : Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-  -- The distance tends to `0` jointly in `s` and `t → t₀`.
-  have hd : Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist e u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
-    tendsto_loopC1Dist_prod_nhds hIcc hconv
-  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := by
-    filter_upwards [hsrc.prod_mk hIcc] with p hp
-    exact hp.1 p.2 hp.2
-  -- The loop read in the chart is `C¹` near `t₀`.
-  have hO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source _).preimage hx.continuous
-  have ht₀ : x ⁻¹' e.source ∈ 𝓝 t₀ := hO.mem_nhds (mem_extChartAt_source _)
-  have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) :=
-    contMDiffOn_iff_contDiffOn.1 ((contMDiffOn_extChartAt (n := 1)).comp hx.contMDiffOn
-      fun _ h ↦ by simpa [e] using h)
-  have hsnd : Tendsto (fun p : ℝ × ℝ ↦ p.2) (l ×ˢ 𝓝 t₀) (𝓝 t₀) := tendsto_snd
-  have hxd := ((hex.continuousOn_deriv_of_isOpen hO le_rfl).continuousAt ht₀).tendsto.comp hsnd
-  simp only [curveVelocity_apply]
-  refine tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp
-    (Q := fun (p : ℝ × ℝ) t ↦ u (p.1, t)) (z := Prod.snd) hx.continuous.continuousAt
-    (mem_extChartAt_source _) (Eventually.of_forall fun p : ℝ × ℝ ↦
-      (hu.continuous.comp (continuous_const.prodMk continuous_id :
-        Continuous fun t : ℝ ↦ (p.1, t))).continuousAt) hbase 1 ?_
-  simp only [fderiv_apply_one_eq_deriv]
-  -- The derivatives along `t` converge.
-  have hder : Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (e ∘ u) p (0, 1)) (l ×ˢ 𝓝 t₀)
-      (𝓝 (deriv (e ∘ x) t₀)) := by
-    have h0 : Tendsto (fun p : ℝ × ℝ ↦ fderiv ℝ (e ∘ u) p (0, 1) - deriv (e ∘ x) p.2)
-        (l ×ˢ 𝓝 t₀) (𝓝 0) :=
-      tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun p ↦ norm_fderiv_apply_sub_deriv_le_loopC1Dist p.1 p.2) hd)
-    simpa using h0.add hxd
-  refine hder.congr' ?_
-  filter_upwards [hsrc'] with ⟨s, t⟩ hp
-  have hdiff : DifferentiableAt ℝ (e ∘ u) (s, t) :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by simpa [e] using hp)).comp _ (hu.mdifferentiable one_ne_zero _))
-  exact (hasDerivAt_slice_right hdiff).deriv.symm
-
-/-- **`C¹` convergence of loops in charts gives convergence of their velocities in the tangent
-bundle.** If the loops `u (s, ·)` of a `C¹` cylinder converge to a `C¹` loop `x` in `C¹` in the
-charts at the points of `x`, as `s` runs along `l`, then for every `t₀` the points `u (s, t)` with
-their velocities along `t` tend to `x t₀` with its velocity, in the tangent bundle, as `s` runs
-along `l` and `t → t₀`. -/
-theorem TendstoLoopC1.tendsto_tangentBundle [IsManifold I 1 M] {u : ℝ × ℝ → M} {x : ℝ → M}
-    {l : Filter ℝ} (h : TendstoLoopC1 I u x l) (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u)
-    (hx : ContMDiff 𝓘(ℝ) I 1 x) (t₀ : ℝ) :
-    Tendsto (fun p : ℝ × ℝ ↦
-      (⟨u p, curveVelocity I (fun t ↦ u (p.1, t)) p.2⟩ : TangentBundle I M))
-      (l ×ˢ 𝓝 t₀) (𝓝 ⟨x t₀, curveVelocity I x t₀⟩) := by
-  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
-  exact tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
-
-end SymplecticGeometry.Floer
 
 namespace TauCeti.Floer
 

@@ -90,6 +90,8 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
 
 namespace SymplecticGeometry
 
+open CurveChart.Unfolding (eq_followedMarks followedMarks)
+
 namespace StableMap
 
 open TauCeti TauCeti.NodalGluing
@@ -443,8 +445,8 @@ theorem mfderiv_markDirection_comp_apply_one (hu : IsSmoothFamily I u) (h0 : u 0
 `u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
 `u 0 = x.u`, and let `x_k` be the `k`-th extra mark of `α`. Then there is a map `ζ`, smooth near
 `t = 0`, with `ζ 0 = x_k`, such that for `t` near `0` the `k`-th followed mark of `u t` is `ζ t`
-(`ThickenedMap.followedMarks`), whenever `u t` follows the marks, which it does for `t` near `0`
-(`ThickenedMap.eventually_followsMarks`). The derivative of `ζ` at `0` is the correction
+(`CurveChart.Unfolding.followedMarks`), whenever `u t` follows the marks, which it does for `t`
+near `0` (`ThickenedMap.eventually_followsMarks`). The derivative of `ζ` at `0` is the correction
 (`ThickenedMap.markCorrection`) of the derivative at `0` of the displacement of `u t x_k` from
 `x.u x_k` (`SymplecticGeometry.chartDisplacement`).
 
@@ -479,14 +481,14 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (hu : IsSmoothFamily 
 `u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
 `u 0 = x.u`. Then there is a tuple `ζ t` of points of the normalization, starting at the extra
 marks of `α`, such that for `t` near `0` the followed marks of `u t` are `ζ t`
-(`ThickenedMap.followedMarks`), whenever `u t` follows the marks, which it does for `t` near `0`
-(`ThickenedMap.eventually_followsMarks`). The tuple `(x.φ α).mapPosition (ζ t)` of positions of
-the auxiliary marks of the fibre over `x.b α`, read in the charts of the normalization of that
-fibre as the unfolding `w α` reads positions, is smooth near `t = 0`, and its derivative at `0` is
-that of the motion of the marks (`ThickenedMap.markDirection`) of the values of `u t` at the
-extra marks, with its entries indexed as the marks of the fibre: the `j`-th entry is the one of
-the extra mark `(x.φ α).perm.symm j`, which `x.φ α` carries to the `j`-th auxiliary mark of the
-fibre.
+(`CurveChart.Unfolding.followedMarks`), whenever `u t` follows the marks, which it does for `t`
+near `0` (`ThickenedMap.eventually_followsMarks`). The tuple `(x.φ α).mapPosition (ζ t)` of
+positions of the auxiliary marks of the fibre over `x.b α`, read in the charts of the
+normalization of that fibre as the unfolding `w α` reads positions, is smooth near `t = 0`, and
+its derivative at `0` is that of the motion of the marks (`ThickenedMap.markDirection`) of the
+values of `u t` at the extra marks, with its entries indexed as the marks of the fibre: the
+`j`-th entry is the one of the extra mark `(x.φ α).perm.symm j`, which `x.φ α` carries to the
+`j`-th auxiliary mark of the fibre.
 
 Componentwise this is the chain rule for `x.φ α` after the `k`-th followed mark, whose derivative
 is the mark correction of that of the displacement
