@@ -563,6 +563,15 @@ theorem IsSuccChart.negGradientFlow_read_eq_updateBox
   exact ⟨hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩
 
 /-- For a step through box `k + 1`, the disc `Γ' q` of every member `q` of
+`[0, τ₁] × A × closedBall 0 δ₁'` maps the closed ball of radius `ρ₂` into the closed ball of
+radius `r'`. -/
+theorem IsSuccChart.mapsTo_closedBall
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) :
+    ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
+      MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (closedBall 0 r') := fun q hq ↦
+  (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall)
+
+/-- For a step through box `k + 1`, the disc `Γ' q` of every member `q` of
 `[0, τ₁] × A × closedBall 0 δ₁'` maps the closed ball of the entrance radius of box `k + 1` of
 `D.updateBox (k + 1) ρ₂ r' T` into the closed ball of its radius. -/
 theorem IsSuccChart.mapsTo_closedBall_updateBox
@@ -571,7 +580,7 @@ theorem IsSuccChart.mapsTo_closedBall_updateBox
       MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1)))
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))) := fun q hq ↦ by
   rw [D.ρ₀_updateBox_self, D.r_updateBox_self]
-  exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall)
+  exact hs.mapsTo_closedBall q hq
 
 end IsSuccChart
 

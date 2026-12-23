@@ -444,7 +444,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
         hs.isDeterminedByLastEntrance.mono (prod_mono subset_rfl inter_subset_left)
       isIndependentOfExitAtBrokenLast :=
         hs.isIndependentOfExitAtBrokenLast.mono (prod_mono subset_rfl inter_subset_left) },
-    fun p hp ↦ (hs.mapsTo_disc p hp).mono_right (sdiff_subset.trans ball_subset_closedBall),
+    hs.mapsTo_closedBall,
     fun τ _ s _ y _ ↦ by
       rw [Function.update_of_ne (Fin.castSucc_ne_last _), Fin.init_update_last]⟩
 

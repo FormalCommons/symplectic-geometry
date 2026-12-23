@@ -279,8 +279,8 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
     have hΓr : MapsTo ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p b)
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1)))
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))) := by
-      rw [hρ₁, hr₁, hdisc]
-      exact fun w hw ↦ ball_subset_closedBall (hs.mapsTo_disc _ hQ hw).1
+      rw [hdisc]
+      exact hs.mapsTo_closedBall_updateBox _ hQ
     have := forall_flow_mem_of_mem_boxPieces_of_pos hΦ (by rwa [hr₁]) (by rwa [hr₁]) hΓr
       (by rwa [hρ₁, hr₁]) hb0 hq ht htb
       (by rw [hr₁]; exact closedBall_subset_closedBall hρ₂ hw) (by rwa [hr₁]) he
