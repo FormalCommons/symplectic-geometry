@@ -99,9 +99,7 @@ theorem map_carrierVertexMap_subdivisionChain_single (hLK : L.space ⊆ K.space)
   refine OrderedSimplicialChain.eq_single_of_forall_mem_support_subset fun d hd => ?_
   obtain ⟨t, ht, hdt⟩ :=
     OrderedSimplicialChain.exists_mem_support_val_eq_image_of_mem_support_map hd
-  obtain ⟨σ', hσ', htσ⟩ :=
-    exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain hL ht
-  rw [Finset.mem_singleton.1 (Finsupp.support_single_subset hσ')] at htσ
+  have htσ := convexHull_subset_of_mem_support_subdivisionChain_single hL ht
   rw [hdt, coe_addSingletonsMap]
   intro w hw
   obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hw
