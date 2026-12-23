@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Relabel
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.Model
 
 /-!
@@ -15,7 +16,8 @@ The group `Equiv.Perm (Fin r)` acts on `Moduli (Fin 2 ⊕ Fin r)`, on the univer
 relabelling the auxiliary marks (`StableCurve/Relabel.lean`, `Smooth/Relabel.lean`). Through the
 type synonym `SymplecticGeometry.Remodel`, the first and the last act on `GenusZeroBase r` and
 `GenusZeroSmoothLocus r` by the same maps. This file shows that these actions are smooth for the
-models `CurveChartModel 0 2 r` and `ModelProd (CurveChartModel 0 2 r) ℂ`, and that the projection
+models `CurveChartModel 0 2 r` and `ModelProd (CurveChartModel 0 2 r) ℂ`, as `Remodel` carries
+an action by smooth maps over to its copy, and that the projection
 and the inclusion of the smooth locus of `genusZeroNodalCurveFamily r` are equivariant. These are
 what a curve chart (`SymplecticGeometry.CurveChart`) asks of its group, here
 `Equiv.Perm (Fin r)`: an action on the base by smooth maps, a lift to the total space that covers
@@ -34,6 +36,8 @@ it, and smooth maps of the smooth locus that the lift restricts to.
 
 ## References
 
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
 * [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
   J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §4.
 -/
@@ -48,22 +52,22 @@ open StableCurve
 
 variable {r : ℕ}
 
+open scoped Moduli in
 /-- **Relabelling the auxiliary marks is smooth on the base.** Each permutation of `Fin r` acts
-on `GenusZeroBase r` by a smooth map (`contMDiff_genusZeroBase_smul`). -/
+on `GenusZeroBase r` by a smooth map, since it does so on `Moduli (Fin 2 ⊕ Fin r)`. Unlike the
+atlas of `Moduli`, this instance is not scoped. -/
 instance instContMDiffConstSMulGenusZeroBase :
-    ContMDiffConstSMul 𝓘(ℝ, CurveChartModel 0 2 r) ∞ (Equiv.Perm (Fin r)) (GenusZeroBase r) where
-  contMDiff_const_smul γ := by
-    rw [← remodelHomeomorph_comp_smul_comp_symm]
-    exact contMDiff_genusZeroBase_smul γ
+    ContMDiffConstSMul 𝓘(ℝ, CurveChartModel 0 2 r) ∞ (Equiv.Perm (Fin r)) (GenusZeroBase r) :=
+  inferInstance
 
+open scoped Moduli in
 /-- **Relabelling the auxiliary marks is smooth on the smooth locus.** Each permutation of `Fin r`
-acts on `GenusZeroSmoothLocus r` by a smooth map (`contMDiff_genusZeroSmoothLocus_smul`). -/
+acts on `GenusZeroSmoothLocus r` by a smooth map, since it does so on
+`curveSmoothLocus (Fin 2 ⊕ Fin r)`. -/
 instance instContMDiffConstSMulGenusZeroSmoothLocus [Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))] :
     ContMDiffConstSMul (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞ (Equiv.Perm (Fin r))
-      (GenusZeroSmoothLocus r) where
-  contMDiff_const_smul γ := by
-    rw [← remodelHomeomorph_comp_smul_comp_symm]
-    exact contMDiff_genusZeroSmoothLocus_smul γ
+      (GenusZeroSmoothLocus r) :=
+  inferInstance
 
 variable [Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))]
 
