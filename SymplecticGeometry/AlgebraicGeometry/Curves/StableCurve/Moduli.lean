@@ -13,10 +13,10 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 public import SymplecticGeometry.Data.Fintype.Option
+public import SymplecticGeometry.Logic.Embedding.Option
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Logic.Embedding.Extend
-import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Topology.DiscreteSubset
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Logic.Embedding.Set
@@ -85,6 +85,8 @@ of a configuration `p`, it is the image of `p` under the Möbius map that sends 
 * `SymplecticGeometry.StableCurve.surjective_forget`: forgetting marked points is surjective.
 * `SymplecticGeometry.StableCurve.proj_markSection`: the marks give sections of the universal
   curve.
+* `SymplecticGeometry.StableCurve.forget_optionMap_markSection`: forgetting marks along
+  `e.optionMap` takes the section of the mark `e i` to that of `i`.
 * `SymplecticGeometry.StableCurve.disjoint_range_markSection`: the sections of distinct marks
   are disjoint.
 
@@ -185,6 +187,13 @@ value of the vector of cross ratios. -/
 theorem normalizedCoords_of_notMem (w : (Fin 4 ↪ L) → OnePoint ℂ) {t : Fin 3 ↪ L} {i : L}
     (h : i ∉ range t) : normalizedCoords w t i = w (Fin.Embedding.snoc t h) := by
   rw [normalizedCoords_def, dite_eq_right h]
+
+/-- With respect to the three labels `some (t 0)`, `some (t 1)`, `some (t 2)` of `Option L`, the
+normalized coordinate of the label `none` is the value of `w` at the quadruple `t.snocNone`. -/
+theorem normalizedCoords_trans_some_none (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+    (t : Fin 3 ↪ L) : normalizedCoords w (t.trans .some) none = w t.snocNone := by
+  rw [normalizedCoords_of_notMem w t.none_notMem_range_trans_some,
+    Function.Embedding.snocNone_def]
 
 /-- The normalized coordinate of the last label of a quadruple `q`, with respect to its first
 three labels, is the value of `w` at `q`. -/
@@ -566,6 +575,30 @@ theorem proj_markSection (h : 3 ≤ Fintype.card L) (i : L) (w : Moduli L) :
   ext q
   rw [proj_apply, markSection_apply_of_injective i w (by simpa using q.injective)]
   simp
+
+/-- **Forgetting marks takes sections to sections.** Forgetting the marks outside the range of an
+embedding `e : L' ↪ L`, while keeping the moving point `none` (`e.optionMap`), takes the section of
+the mark `e i` over `w` to the section of the mark `i` over the forgotten curve. -/
+theorem forget_optionMap_markSection (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (i : L')
+    (w : Moduli L) :
+    forget e.optionMap (Fintype.le_card_option_of_le_card h) (markSection (e i) w) =
+      markSection i (forget e h w) := by
+  ext q
+  rw [forget_apply]
+  by_cases hq : Injective fun k ↦ (q k).getD i
+  · have hq' : Injective fun k ↦ ((q.trans e.optionMap) k).getD (e i) := by
+      convert e.injective.comp hq using 2 with k
+      simp only [Embedding.trans_apply, comp_apply]
+      cases q k <;> simp
+    rw [markSection_apply_of_injective _ _ hq', markSection_apply_of_injective _ _ hq,
+      forget_apply]
+    refine congrArg _ (Embedding.ext fun k ↦ ?_)
+    simp only [Embedding.trans_apply, Embedding.coeFn_mk]
+    cases q k <;> simp
+  · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD hq
+    rw [markSection_apply_of_eq_none_of_eq_some _ _ ha hb,
+      markSection_apply_of_eq_none_of_eq_some (a := a) (b := b) _ _ (by simp [ha])
+        (by simp [hb])]
 
 omit [Fintype L] in
 /-- The quadruple of labels `(none, some b, some a, some a')` of `Option L`, for pairwise distinct

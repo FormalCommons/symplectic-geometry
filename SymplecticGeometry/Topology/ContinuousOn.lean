@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.ContinuousOn
 
 /-!
-# Continuity and relatively closed sets
+# Continuity on relatively closed sets and on slices of products
 
 Mathlib's `ContinuousOn.union_of_isClosed` glues continuity on two closed sets. Here the two
 sets `s` and `t` need only be closed relative to `s ∪ t`: continuity on each gives continuity on
@@ -16,7 +16,8 @@ sets `s` and `t` need only be closed relative to `s ∪ t`: continuity on each g
 union according to whether it lies in the closure of each set. A special case is that of the
 traces `s ∩ u` and `t ∩ u` of closed sets `s` and `t` on an arbitrary set `u`. The file also
 shows that the preimage of a closed set under a function continuous on `s` is closed relative
-to `s`.
+to `s`, and that continuity of `x ↦ f (x, b)` within `s` at `a` is continuity of `f` within the
+slice `s ×ˢ {b}` at `(a, b)`.
 
 ## Main results
 
@@ -27,6 +28,7 @@ to `s`.
   and `t` closed.
 * `ContinuousOn.closure_inter_preimage_inter`: the preimage of a closed set under a function
   continuous on `s` is closed relative to `s`.
+* `ContinuousWithinAt.prod_singleton_right`: continuity within a slice `s ×ˢ {b}` of a product.
 -/
 
 public section
@@ -75,5 +77,14 @@ theorem ContinuousOn.closure_inter_preimage_inter {f : α → β} {s : Set α} {
   refine Subset.antisymm (fun x ⟨hx, hxs⟩ ↦ ⟨hxs, ?_⟩) fun x hx ↦ ⟨subset_closure hx, hx.1⟩
   exact ht.closure_subset_iff.2 (image_subset_iff.2 inter_subset_right)
     (((hf x hxs).mono inter_subset_left).mem_closure_image hx)
+
+/-- If `x ↦ f (x, b)` is continuous within `s` at `a`, then `f` is continuous within the slice
+`s ×ˢ {b}` at `(a, b)`. -/
+theorem ContinuousWithinAt.prod_singleton_right {f : α × β → γ} {s : Set α} {a : α} {b : β}
+    (h : ContinuousWithinAt (fun x ↦ f (x, b)) s a) :
+    ContinuousWithinAt f (s ×ˢ {b}) (a, b) := by
+  refine (h.comp_of_eq continuousWithinAt_fst mapsTo_fst_prod rfl).congr ?_ rfl
+  rintro ⟨x, y⟩ ⟨-, rfl : y = b⟩
+  rfl
 
 end

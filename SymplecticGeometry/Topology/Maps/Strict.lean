@@ -15,10 +15,6 @@ open in `Y` is a strict map in the sense of Bourbaki
 (`Topology.isStrictMap_of_isOpen_of_subset_range`): a subset `U` of the range, open for the
 subspace topology after pulling back, is the trace of the set `U` itself, read in `Y`. This
 generalizes Mathlib's `IsOpenMap.isStrictMap`, where every image of an open set is open.
-
-It is how the homeomorphism axiom of the footprint maps onto the thickened space of no data is
-shown, where the footprint map is not known to be open but the sets in its image are tested by
-their preimages.
 -/
 
 public section
