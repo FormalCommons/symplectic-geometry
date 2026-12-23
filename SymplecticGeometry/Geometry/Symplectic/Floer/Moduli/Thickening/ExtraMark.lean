@@ -101,9 +101,10 @@ namespace ThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  (x : ThickenedTrajectory σ p q h 𝔰 A)
+  (x : ThickenedTrajectory σ p q β h 𝔰 A)
 
 /-- **An extra mark lies over no puncture.** The extra mark `k` of a datum `α`, carried into the
 normalization of the domain by `segmentIncl`, lies in the punctured domain: it is neither of the
@@ -397,7 +398,7 @@ theorem not_isTrivialComponent_marking_inr (α : A) (k : Fin α.val.2.r) :
 
 namespace Iso
 
-variable {x} {y : ThickenedTrajectory σ p q h 𝔰 A}
+variable {x} {y : ThickenedTrajectory σ p q β h 𝔰 A}
 
 /-- **An isomorphism of thickened trajectories matches the extra marks**: the homeomorphism of
 punctured domains that it induces sends the `k`-th extra mark of `x` for a datum `α` to the

@@ -68,12 +68,13 @@ namespace ThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 namespace Variation
 
-variable {x y : ThickenedTrajectory σ p q h 𝔰 A}
+variable {x y : ThickenedTrajectory σ p q β h 𝔰 A}
 
 /-- **A variation carried along an isomorphism** `f : x ⟶ y` of thickened trajectories: the
 variation of `y` whose maps are those of `v` composed with the homeomorphism of punctured domains

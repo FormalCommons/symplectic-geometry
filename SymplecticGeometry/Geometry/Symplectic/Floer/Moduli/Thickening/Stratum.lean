@@ -88,6 +88,23 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
   {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+
+variable (σ) in
+/-- The pair of a vertex `v` of `σ` and the solution (`DiscCappedOrbit.solution`) of a capped
+orbit of `σ.vertexH v`. It reads a cut pair of a stratum, through `orbitGeneratorsSigmaEquiv`, as
+a vertex with a periodic solution, the type of the orbits of a pre-trajectory. -/
+noncomputable def sigmaSolution (c : Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)) :
+    Σ v : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1 :=
+  ⟨c.1, c.2.solution⟩
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- `sigmaSolution` keeps the vertex and takes the solution of the capped orbit. -/
+@[simp]
+theorem sigmaSolution_mk (v : Fin (n + 1)) (c : DiscCappedOrbit ω (σ.vertexH v)) :
+    sigmaSolution σ ⟨v, c⟩ = ⟨v, c.solution⟩ :=
+  (rfl)
+
 
 namespace PreTrajectory
 
@@ -98,25 +115,32 @@ with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture
 
 It does not ask for the cut pairs at punctures in their order: on different vertices the order
 is forced by `antitone_fst_orbit`, on one vertex it is not. -/
-structure IsBrokenAtLeast {h} (x : PreTrajectory σ p q)
+structure IsBrokenAtLeast {h} (x : PreTrajectory σ p.solution q.solution β)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)) : Prop where
   /-- Every point of every flow line has barycentric coordinate `0` at each vertex that `𝔰` does
   not keep. -/
   simplexCoordsToBary_flowLine_eq_zero :
     ∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0
-  /-- Every cut pair of `𝔰`, read as a vertex with a capped orbit, is an orbit of `x`. -/
-  image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit
+  /-- Every cut pair of `𝔰`, read as a vertex with the solution of a capped orbit, is an orbit of
+  `x`. -/
+  image_cuts_subset :
+    (fun c ↦ sigmaSolution σ (orbitGeneratorsSigmaEquiv hω harea hc σ p q h c)) '' 𝔰.cuts ⊆
+      Set.range x.orbit
 
-variable {x : PreTrajectory σ p q} {h} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {x : PreTrajectory σ p.solution q.solution β} {h}
+  {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
 /-- A pre-trajectory is broken at least as `𝔰` when its flow lines lie in the face spanned by the
 vertices of `𝔰` and the cut pair at each cut point of `𝔰` is an orbit of it. -/
 lemma isBrokenAtLeast_iff :
     x.IsBrokenAtLeast 𝔰 ↔
       (∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0) ∧
-        ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i) := by
-  have : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit ↔
-      ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i) := by
+        ∀ i, ∃ j, x.orbit j =
+          sigmaSolution σ (orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i)) := by
+  have : (fun c ↦ sigmaSolution σ (orbitGeneratorsSigmaEquiv hω harea hc σ p q h c)) '' 𝔰.cuts ⊆
+        Set.range x.orbit ↔
+      ∀ i, ∃ j, x.orbit j =
+          sigmaSolution σ (orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i)) := by
     simp only [Stratum.cuts_def, ← Set.range_comp, Set.range_subset_iff, Set.mem_range,
       Function.comp_apply]
   rw [← this]
@@ -128,7 +152,7 @@ lemma IsBrokenAtLeast.exists_orbit_eq (hx : x.IsBrokenAtLeast 𝔰)
     {c : Σ v : Fin ((trajectoryTriple hω harea hc σ p q h).n + 1),
       (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)}
     (hmem : c ∈ 𝔰.cuts) :
-    ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h c :=
+    ∃ j, x.orbit j = sigmaSolution σ (orbitGeneratorsSigmaEquiv hω harea hc σ p q h c) :=
   hx.image_cuts_subset ⟨c, hmem, rfl⟩
 
 /-- The orbits of a pre-trajectory broken at least as `𝔰` lie over vertices that `𝔰` keeps: each
@@ -152,8 +176,10 @@ theorem isBrokenAtLeast_top :
   simplexCoordsToBary_flowLine_eq_zero _ _ _ hv := (hv (by rw [Stratum.vertices_top]; trivial)).elim
   image_cuts_subset := by
     rw [Stratum.cuts_top, Set.image_pair, Set.pair_subset_iff]
-    exact ⟨⟨Fin.last _, x.orbit_last.trans (orbitGeneratorsSigmaEquiv_mk_p σ p q h).symm⟩,
-      ⟨0, x.orbit_zero.trans (orbitGeneratorsSigmaEquiv_mk_q σ p q h).symm⟩⟩
+    exact ⟨⟨Fin.last _, x.orbit_last.trans
+      (by rw [orbitGeneratorsSigmaEquiv_mk_p, sigmaSolution_mk])⟩,
+      ⟨0, x.orbit_zero.trans
+      (by rw [orbitGeneratorsSigmaEquiv_mk_q, sigmaSolution_mk])⟩⟩
 
 /-- Going up in the order on strata keeps a pre-trajectory broken at least as the stratum: a
 larger stratum keeps more vertices and has fewer cut pairs. -/
@@ -167,7 +193,8 @@ orbit. -/
 theorem IsBrokenAtLeast.exists_orbit_eq_place_start
     {Abar : Triple (orbitGenerators hω harea hc) → Type*}
     (hx : x.IsBrokenAtLeast 𝔰) (a : Stratum.atlasIndex Abar 𝔰) :
-    ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨a.place.e 0, a.place.p⟩ :=
+    ∃ j, x.orbit j =
+      sigmaSolution σ (orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨a.place.e 0, a.place.p⟩) :=
   hx.exists_orbit_eq (Stratum.sigma_mk_mem_cuts_of_mem_placesAbove a.place_mem_placesAbove)
 
 /-- A pre-trajectory broken at least as `𝔰` has as an orbit the last end of the place of each
@@ -177,7 +204,8 @@ theorem IsBrokenAtLeast.exists_orbit_eq_place_stop
     {Abar : Triple (orbitGenerators hω harea hc) → Type*}
     (hx : x.IsBrokenAtLeast 𝔰) (a : Stratum.atlasIndex Abar 𝔰) :
     ∃ j, x.orbit j =
-      orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨a.place.e (Fin.last _), a.place.q⟩ :=
+      sigmaSolution σ
+        (orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨a.place.e (Fin.last _), a.place.q⟩) :=
   hx.exists_orbit_eq (Stratum.sigma_mk_last_mem_cuts_of_mem_placesAbove a.place_mem_placesAbove)
 
 end PreTrajectory
