@@ -62,7 +62,8 @@ field `continuous_footprintMap` of `TauCeti.ImplicitAtlas.Core`. When `A` is not
 read through the graph maps (`SymplecticGeometry.StableMap.graph_footprintMap`), the image in the
 charts moving by `Continuous.compacts_map`; the footprint map of `∅ ⊆ B` factors through that of
 `{α} ⊆ B` for a datum `α` of `B` by the cocycle condition, and the footprint map of `∅ ⊆ {α}` is
-continuous by the definition of the Gromov topology.
+continuous by the definition of the Gromov topology. So are the footprint maps between zero
+sets (`SymplecticGeometry.StableMap.continuous_footprintMapZeroSet`).
 
 The parameter of a point of a thickened space, `SymplecticGeometry.StableMap.thickened.param`, is
 kept by the action and by the footprint maps, agrees on the thickened space of no data with
@@ -340,6 +341,15 @@ private theorem continuous_footprintMap_of_ne_empty {B : Finset (Datum I M g n)}
       ((Finset.continuous_restrict₂ h).comp ((continuous_snd_snd_graph hB).comp
         continuous_subtypeVal)))
 
+/-- The footprint map between zero sets of `A ⊆ C ⊆ B` is continuous when the footprint map of
+`C ⊆ B` is. This is a step of `continuous_footprintMap`, which uses it for `C` not empty, and
+of `continuous_footprintMapZeroSet`. -/
+private theorem continuous_footprintMapZeroSet_of_continuous {B C : Finset (Datum I M g n)}
+    (hAC : A ⊆ C) (hCB : C ⊆ B) (hf : Continuous (footprintMap (Jfam := Jfam) (β := β) hCB)) :
+    Continuous (footprintMapZeroSet (Jfam := Jfam) (β := β) hAC hCB) := by
+  rw [footprintMapZeroSet_def]
+  exact (hf.comp (continuous_subtypeVal.subtype_mk _)).subtype_mk _
+
 /-- **The footprint maps are continuous**: for finite sets `A ⊆ B` of data, the footprint map from
 the zero set of the Kuranishi maps of the data of `B \ A`, with the topology of a subspace of the
 thickened space of `B`, to the thickened space of `A`, is continuous. This is the form of the
@@ -356,28 +366,23 @@ theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
     obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hB
     have hαB : {α} ⊆ B := Finset.singleton_subset_iff.mpr hα
     -- The footprint map of `∅ ⊆ B` factors through that of `{α} ⊆ B`
-    -- (`footprintMap_footprintMap`).
-    have hc (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
-        c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) {α} B :=
-      kuranishiZeroSet_mono _ (Finset.empty_subset _) B c.property
-    have hc' (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
-        footprintMap hαB ⟨c.val, hc c⟩ ∈
-          kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α} :=
-      mem_kuranishiZeroSet.mpr fun γ _ ↦ by
-        rw [kuranishi_footprintMap]
-        exact mem_kuranishiZeroSet.mp c.property _ (Finset.notMem_empty _)
-    have hcont : Continuous fun c : kuranishiZeroSet
-        (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B ↦
-        (⟨footprintMap hαB ⟨c.val, hc c⟩, hc' c⟩ : kuranishiZeroSet
-          (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α}) :=
-      ((continuous_footprintMap_of_ne_empty (Finset.singleton_nonempty α).ne_empty hαB).comp
-        (continuous_subtypeVal.subtype_mk hc)).subtype_mk hc'
+    -- (`footprintMap_footprintMapZeroSet`).
+    have hcont := continuous_footprintMapZeroSet_of_continuous (Jfam := Jfam) (β := β)
+      (Finset.empty_subset _) hαB
+      (continuous_footprintMap_of_ne_empty (Finset.singleton_nonempty α).ne_empty hαB)
     refine (((thickenedEmptyHomeomorph Jfam g n β).symm.continuous.comp
       (continuous_thickenedEmptyEquiv_footprintMap α)).comp hcont).congr fun c ↦ ?_
     rw [Function.comp_apply, Function.comp_apply, coe_thickenedEmptyHomeomorph_symm,
-      Equiv.symm_apply_apply]
-    exact footprintMap_footprintMap _ hαB _ (hc' c) c.property
+      Equiv.symm_apply_apply, footprintMap_footprintMapZeroSet]
   · exact continuous_footprintMap_of_ne_empty hA h
+
+/-- **The footprint maps between zero sets are continuous**: for `A ⊆ C ⊆ B`, the map
+`footprintMapZeroSet` from the zero set of the data of `B \ A` to that of the data of `C \ A`,
+with the topologies of subspaces of the thickened spaces, is continuous. -/
+@[fun_prop]
+theorem continuous_footprintMapZeroSet {B C : Finset (Datum I M g n)} (hAC : A ⊆ C)
+    (hCB : C ⊆ B) : Continuous (footprintMapZeroSet (Jfam := Jfam) (β := β) hAC hCB) :=
+  continuous_footprintMapZeroSet_of_continuous hAC hCB (continuous_footprintMap hCB)
 
 /-- **The Kuranishi maps are continuous.** This is the form of the field
 `TauCeti.ImplicitAtlas.Core.continuous_kuranishi`. -/
