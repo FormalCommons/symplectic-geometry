@@ -195,11 +195,8 @@ are continuous in `w`. -/
 theorem apply_eq_apply_of_coe_eq_swap_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
     (hw : w ∈ moduliSet L) {q q' : Fin 4 ↪ L} (h : ⇑q' = ![q 2, q 3, q 0, q 1]) :
     w q' = w q := by
-  have hcl : IsClosed {w : (Fin 4 ↪ L) → OnePoint ℂ | w q' = w q} :=
-    isClosed_eq (continuous_apply _) (continuous_apply _)
-  rw [moduliSet_def, mem_ofPred_eq] at hw
-  refine hcl.closure_subset_iff.2 ?_ hw.2
-  rintro _ ⟨p, rfl⟩
+  refine moduliSet_subset_of_isClosed (s := {v | v q' = v q})
+    (isClosed_eq (continuous_apply _) (continuous_apply _)) (fun p ↦ ?_) hw
   have hp := p.injective.comp q.injective
   simp only [mem_ofPred_eq, crossRatios_apply, h, Matrix.cons_val]
   exact crossRatio_swap_pairs_of_ne (hp.ne (by decide : (0 : Fin 4) ≠ 1))
@@ -214,11 +211,8 @@ sides are continuous in `w`. -/
 theorem apply_eq_apply_of_coe_eq_swap_within_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
     (hw : w ∈ moduliSet L) {q q' : Fin 4 ↪ L} (h : ⇑q' = ![q 1, q 0, q 3, q 2]) :
     w q' = w q := by
-  have hcl : IsClosed {w : (Fin 4 ↪ L) → OnePoint ℂ | w q' = w q} :=
-    isClosed_eq (continuous_apply _) (continuous_apply _)
-  rw [moduliSet_def, mem_ofPred_eq] at hw
-  refine hcl.closure_subset_iff.2 ?_ hw.2
-  rintro _ ⟨p, rfl⟩
+  refine moduliSet_subset_of_isClosed (s := {v | v q' = v q})
+    (isClosed_eq (continuous_apply _) (continuous_apply _)) (fun p ↦ ?_) hw
   have hp := p.injective.comp q.injective
   simp only [mem_ofPred_eq, crossRatios_apply, h, Matrix.cons_val]
   exact crossRatio_swap_within_pairs_of_ne (hp.ne (by decide : (0 : Fin 4) ≠ 1))
@@ -250,11 +244,9 @@ and both sides are continuous in `w`. -/
 theorem apply_eq_inversion_smul_of_coe_eq_swap_first_third {w : (Fin 4 ↪ L) → OnePoint ℂ}
     (hw : w ∈ moduliSet L) {q q' : Fin 4 ↪ L} (h : ⇑q' = ![q 2, q 1, q 0, q 3]) :
     w q' = inversion (K := ℂ) • w q := by
-  have hcl : IsClosed {w : (Fin 4 ↪ L) → OnePoint ℂ | w q' = inversion (K := ℂ) • w q} :=
-    isClosed_eq (continuous_apply _) ((continuous_const_smul _).comp (continuous_apply _))
-  rw [moduliSet_def, mem_ofPred_eq] at hw
-  refine hcl.closure_subset_iff.2 ?_ hw.2
-  rintro _ ⟨p, rfl⟩
+  refine moduliSet_subset_of_isClosed (s := {v | v q' = inversion (K := ℂ) • v q})
+    (isClosed_eq (continuous_apply _) ((continuous_const_smul _).comp (continuous_apply _)))
+    (fun p ↦ ?_) hw
   have hc := crossRatio_mem_compl (q.trans p)
   simp only [Function.Embedding.trans_apply, mem_compl_iff, mem_insert_iff, mem_singleton_iff,
     not_or] at hc

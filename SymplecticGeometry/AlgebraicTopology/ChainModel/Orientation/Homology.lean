@@ -11,6 +11,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomology
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 public import Mathlib.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.Topology.Category.TopPair
 
@@ -68,6 +70,12 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
   no face with more than `X.dim s + 1` vertices.
 * `SymplecticGeometry.PLCell.nontrivial_singularHomology_closedStratumPair`: it is nonzero in
   degree `X.dim s`, where it is the orientation module, of rank one.
+* `SymplecticGeometry.PLCell.orientationEquivSingularHomology_ofEq_relativeTopCyclesMap`: for a
+  simplicial map `g` into the triangulating complex of a cell that maps a complex `K` into the
+  subcomplex of a stratum and its boundary subcomplex into that of the stratum, the singular class
+  of the image of a relative top cycle of `K` is its affine singular class pushed forward by the
+  map of pairs of polyhedra of `g`. The proof follows that of
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_eq_relativeTopCyclesMap`.
 
 ## References
 
@@ -232,6 +240,60 @@ theorem orientationEquivSingularHomology_apply (s : X.Idx) (z : X.orientation s)
             ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
               (LinearEquiv.ofEq _ _ (orientation_def s) z)))) :=
   (rfl)
+
+section RelativeTopCyclesMap
+
+open AbstractSimplicialComplex
+
+variable {ι : Type u} [LinearOrder ι] {K : AbstractSimplicialComplex ι} {Y : PLCell.{u}}
+  {t : Y.Idx}
+
+/-- **The singular class of the image of a relative top cycle in an orientation module.** Let
+`g` be a simplicial map from an abstract simplicial complex `K` on an ordered vertex type to the
+triangulating complex of a cell `Y`, mapping `K` into the subcomplex of a stratum `t` and the
+boundary subcomplex of `K`, in degree `Y.dim t`, into that of the subcomplex of `t`. For a
+relative top cycle `z` of `K` in degree `Y.dim t`, the singular class of its image in the
+orientation module of `t` is the image of the relative singular class of the affine singular
+chain of `z` (with coefficients moved from `ℤ` to `ULift ℤ`) under the map of pairs of polyhedra
+of `g` followed by the triangulation homeomorphism of `Y`. -/
+theorem orientationEquivSingularHomology_ofEq_relativeTopCyclesMap
+    (g : SimplicialMap K.toPreAbstractSimplicialComplex
+      Y.triangulation.K.toPreAbstractSimplicialComplex)
+    (hM : K.toPreAbstractSimplicialComplex.map g ≤ Y.subcomplex t)
+    (hB : (K.toPreAbstractSimplicialComplex.pseudomanifoldBoundary (Y.dim t)).map g ≤
+      (Y.subcomplex t).pseudomanifoldBoundary (Y.dim t))
+    (hk : ∀ σ ∈ K.toPreAbstractSimplicialComplex, σ.card ≤ Y.dim t + 1)
+    (z : K.toPreAbstractSimplicialComplex.relativeTopCycles ℤ (Y.dim t)) :
+    Y.orientationEquivSingularHomology t
+        (LinearEquiv.ofEq _ _ (orientation_def t).symm (relativeTopCyclesMap ℤ hM hB z)) =
+      (TopPair.singularHomologyMap
+          (realizationPolyhedronPairMap g (pseudomanifoldBoundary_le _ (Y.dim t))
+              ((Y.subcomplex t).pseudomanifoldBoundary_le (k := Y.dim t)) hM hB ≫
+            (Y.realizationPolyhedronPairIso t).hom)
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t)).hom
+        ((HomologicalComplex.homologyMap
+            (relativeAffineSingularChainMap (ULift.{u} ℤ)
+              (pseudomanifoldBoundary_le _ (Y.dim t))) (Y.dim t)).hom
+          (relativeTopCyclesEquivHomology le_rfl hk
+            (relativeTopCyclesAddEquiv _ ULift.ringEquiv.symm (Y.dim t) z))) := by
+  have hk' : ∀ σ ∈ Y.subcomplex t, σ.card ≤ Y.dim t + 1 :=
+    fun _ hσ ↦ (Y.isPseudomanifold t).isPure.card_le hσ
+  rw [orientationEquivSingularHomology_apply, ← LinearEquiv.ofEq_symm (orientation_def t),
+    LinearEquiv.apply_symm_apply,
+    relativeTopCyclesAddEquiv_relativeTopCyclesMap,
+    relativeTopCyclesEquivHomology_relativeTopCyclesMap le_rfl (Y.subcomplex_le t) hk hk' (g := g)]
+  -- Move the simplicial map through the simplicial–singular comparison by its naturality.
+  have hnat := congrArg (fun f ↦ ModuleCat.Hom.hom f
+      (relativeTopCyclesEquivHomology le_rfl hk
+        (relativeTopCyclesAddEquiv _ ULift.ringEquiv.symm (Y.dim t) z)))
+    (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (ULift.{u} ℤ) g
+      (pseudomanifoldBoundary_le _ (Y.dim t))
+      ((Y.subcomplex t).pseudomanifoldBoundary_le (k := Y.dim t)) hM hB (Y.dim t))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
+  rw [hnat, ← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
+    TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+
+end RelativeTopCyclesMap
 
 /-- The singular homology of the pair of a closed stratum `s` and the union of the closed strata
 below it vanishes in every degree above `X.dim s`, with coefficients in any ring. -/
