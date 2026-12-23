@@ -216,7 +216,7 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
     α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation f).property
   set dφ := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z
   -- The image in the fibre of the followed marks, as a point of the open set of the unfolding.
-  obtain ⟨ζ, hζ0, hζf, -, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
+  obtain ⟨ζ, hζ0, hζf, hζd⟩ := v.exists_hasMFDerivAt_mapPosition_followedMarks w α
   have hY0 : (x.φ α).mapPosition (ζ 0) =
       (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
     rw [hζ0]
