@@ -135,14 +135,12 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
     h.isNormalCoordinate_sndSlice.orientationSheafStalkEquiv_eq k he₂ x₂ hx₂ hx₁T hx₂C]
   refine LinearEquiv.ext fun s ↦ ?_
   -- compare both sides after the cross product with the orientation line of `F₁ × F₂`
-  have hinj : Function.Injective (orientationLineCross k (F₁ × F₂) x (finrank ℝ E₂) ∘
+  have hinj : Function.Injective (orientationLineCross k (F₁ × F₂) x (finrank ℝ E₂) ∘ₗ
       TensorProduct.map LinearMap.id
         (orientationSheafStalkIsoOfMemInterior k C I₂ ⟨x, hxC⟩).hom.hom) :=
-    (bijective_orientationLineCross k (F₁ × F₂) x _).injective.comp
-      (TensorProduct.congr (LinearEquiv.refl k _)
-        (orientationSheafStalkIsoOfMemInterior k C I₂ ⟨x, hxC⟩).toLinearEquiv).injective
+    (bijective_orientationLineCross_comp_stalkIsoOfMemInterior k (F₁ × F₂) I₂ ⟨x, hxC⟩).injective
   refine hinj ?_
-  simp only [Function.comp_apply]
+  simp only [LinearMap.comp_apply]
   rw [h.orientationSheafStalkEquiv_eq k he x hx hxT hxC,
     he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hxC s,
     ← Iso.inv_hom_id_apply (he₁.localHomologyProductChartIso k x₁ hx₁ hxT)
