@@ -55,8 +55,8 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   finitely many distinct points of the normalization of `x₀`, off the nodes and the marks, have
   pairwise disjoint open neighbourhoods in the total space of the chart of `α` that meet the
   points of no ordered mark of any thickened map. The points in the chart of distinct points off
-  the nodes are distinct (`ThickenedMap.eq_of_chartPoint_eq`), and those of the ordered marks are
-  the values of the closed sections of the marks (`ThickenedMap.chartPoint_marking_point_inl`,
+  the nodes are distinct (`PresentedMap.eq_of_chartPoint_eq`), and those of the ordered marks are
+  the values of the closed sections of the marks (`PresentedMap.chartPoint_marking_point_inl`,
   `CurveChart.isClosed_range_incl_markSection`).
 * `SymplecticGeometry.StableMap.thickened.exists_continuousOn_isTransverse`: if `x₀.u` is
   transverse to the divisor of a datum `δ` and sends exactly `δ.r` points into it, these points
@@ -302,7 +302,7 @@ theorem ThickenedMap.mk_mem_newMarkPositions (x : ThickenedMap Jfam β A) (α : 
   refine α.val.chart.mem_newMarkPositions_iff.mpr
     ⟨fun k ↦ hz k ▸ x.proj_chartPoint α (z k), hy, fun k a h ↦ hzm k ⟨.inl a, ?_⟩⟩
   refine x.eq_of_chartPoint_eq α (x.curve.marking.point_notMem_flagPointSet _) ?_
-  rw [chartPoint_marking_point_inl, hz, h]
+  rw [PresentedMap.chartPoint_marking_point_inl, hz, h]
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]

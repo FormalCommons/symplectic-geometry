@@ -228,6 +228,54 @@ theorem continuous_chartPoint (x : PresentedMap Jfam β A) (α : A) :
     Continuous (x.chartPoint α) :=
   α.val.chart.continuous_pointOf (x.φ α)
 
+/-- Every point of the fibre of the chart of `α` over `b α` is the point that the presented map
+assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
+theorem exists_chartPoint_eq (x : PresentedMap Jfam β A) (α : A) {p : α.val.chart.X}
+    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p := by
+  obtain ⟨w', hw'⟩ := Quotient.exists_rep
+    ((α.val.chart.fibreHomeomorph (x.b α)).symm ⟨p, α.val.chart.family.mem_fibre_iff.mpr hp⟩)
+  obtain ⟨w, rfl⟩ := EquivLike.surjective (x.φ α).toIso w'
+  refine ⟨w, ?_⟩
+  rw [chartPoint_def, ← AuxiliaryIso.coe_toIso, hw', Homeomorph.apply_symm_apply]
+
+/-- Two points of the normalization have the same point in the chart of a datum exactly when
+they have the same image in the glued curve. -/
+theorem chartPoint_eq_chartPoint_iff (x : PresentedMap Jfam β A) (α : A)
+    {w w' : Σ i, x.curve.X i} :
+    x.chartPoint α w = x.chartPoint α w' ↔
+      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' := by
+  rw [chartPoint_def, chartPoint_def, Subtype.val_inj,
+    EquivLike.apply_eq_iff_eq, Quotient.eq,
+    Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
+    Iso.gluedRel_apply_iff]
+
+/-- **An ordered mark in the chart.** The point that a presented map `x` assigns in the chart of
+`α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
+of that chart. -/
+theorem chartPoint_marking_point_inl (x : PresentedMap Jfam β A) (α : A)
+    (i : Fin n) :
+    x.chartPoint α (x.curve.marking.point (.inl i)) =
+      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) := by
+  rw [α.val.chart.incl_markSection, chartPoint_def, ← x.marking_point_inl α i,
+    AuxiliaryIso.apply_inl]
+
+/-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
+points of the normalization of a presented map have the same point in the chart of `α` and the
+first is not a flag point, they are equal. -/
+theorem eq_of_chartPoint_eq (x : PresentedMap Jfam β A) (α : A)
+    {w w' : Σ i, x.curve.X i} (hw : w ∉ flagPointSet x.curve.data)
+    (h : x.chartPoint α w = x.chartPoint α w') : w = w' :=
+  eq_of_mk_eq_of_notMem_flagPointSet hw ((x.chartPoint_eq_chartPoint_iff α).mp h)
+
+/-- The point that a presented map assigns to `z` in the chart of a datum lies in the smooth locus
+of the family of the chart exactly when `z` is not a flag point of the curve: `φ α` and the
+homeomorphism of the glued curve with the fibre both match the nodes. -/
+theorem chartPoint_mem_smoothLocus_iff (x : PresentedMap Jfam β A) (α : A)
+    (z : Σ i, x.curve.X i) :
+    x.chartPoint α z ∈ α.val.chart.family.smoothLocus ↔ z ∉ flagPointSet x.curve.data := by
+  rw [chartPoint_def, α.val.chart.fibreHomeomorph_mk_mem_smoothLocus_iff,
+    AuxiliaryIso.apply_mem_flagPointSet_iff]
+
 /-- The image of the normalization of a presented map under the map and the points in the charts
 of the data, a compact subset of `M × ((α : A) → α.val.chart.X)`. -/
 def chartImage (x : PresentedMap Jfam β A) :
@@ -423,54 +471,6 @@ theorem finite_isotropy (x : ThickenedMap Jfam β A) (hA : A.Nonempty) :
   obtain ⟨α⟩ := hA.coe_sort
   have := α.val.chart.finite_auxiliaryAut_of_auxiliaryIso (x.φ α)
   exact Finite.of_injective _ (x.isotropyToAuxiliaryAut_injective α)
-
-/-- Every point of the fibre of the chart of `α` over `b α` is the point that the thickened map
-assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
-theorem exists_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A) {p : α.val.chart.X}
-    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p := by
-  obtain ⟨w', hw'⟩ := Quotient.exists_rep
-    ((α.val.chart.fibreHomeomorph (x.b α)).symm ⟨p, α.val.chart.family.mem_fibre_iff.mpr hp⟩)
-  obtain ⟨w, rfl⟩ := EquivLike.surjective (x.φ α).toIso w'
-  refine ⟨w, ?_⟩
-  rw [PresentedMap.chartPoint_def, ← AuxiliaryIso.coe_toIso, hw', Homeomorph.apply_symm_apply]
-
-/-- Two points of the normalization have the same point in the chart of a datum exactly when
-they have the same image in the glued curve. -/
-theorem chartPoint_eq_chartPoint_iff (x : ThickenedMap Jfam β A) (α : A)
-    {w w' : Σ i, x.curve.X i} :
-    x.chartPoint α w = x.chartPoint α w' ↔
-      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' := by
-  rw [PresentedMap.chartPoint_def, PresentedMap.chartPoint_def, Subtype.val_inj,
-    EquivLike.apply_eq_iff_eq, Quotient.eq,
-    Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
-    Iso.gluedRel_apply_iff]
-
-/-- **An ordered mark in the chart.** The point that a thickened map `x` assigns in the chart of
-`α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
-of that chart. -/
-theorem chartPoint_marking_point_inl (x : ThickenedMap Jfam β A) (α : A)
-    (i : Fin n) :
-    x.chartPoint α (x.curve.marking.point (.inl i)) =
-      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) := by
-  rw [α.val.chart.incl_markSection, PresentedMap.chartPoint_def, ← x.marking_point_inl α i,
-    AuxiliaryIso.apply_inl]
-
-/-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
-points of the normalization of a thickened map have the same point in the chart of `α` and the
-first is not a flag point, they are equal. -/
-theorem eq_of_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A)
-    {w w' : Σ i, x.curve.X i} (hw : w ∉ flagPointSet x.curve.data)
-    (h : x.chartPoint α w = x.chartPoint α w') : w = w' :=
-  eq_of_mk_eq_of_notMem_flagPointSet hw ((x.chartPoint_eq_chartPoint_iff α).mp h)
-
-/-- The point that a thickened map assigns to `z` in the chart of a datum lies in the smooth locus
-of the family of the chart exactly when `z` is not a flag point of the curve: `φ α` and the
-homeomorphism of the glued curve with the fibre both match the nodes. -/
-theorem chartPoint_mem_smoothLocus_iff (x : ThickenedMap Jfam β A) (α : A)
-    (z : Σ i, x.curve.X i) :
-    x.chartPoint α z ∈ α.val.chart.family.smoothLocus ↔ z ∉ flagPointSet x.curve.data := by
-  rw [PresentedMap.chartPoint_def, α.val.chart.fibreHomeomorph_mk_mem_smoothLocus_iff,
-    AuxiliaryIso.apply_mem_flagPointSet_iff]
 
 /-- An isomorphism `e` of the marked curves of thickened maps `x` and `y` with `y.u ∘ e = x.u`
 acts, at each datum `α`, as an element `δ` of the group of `α` on the charts: `δ` sends `x.b α`
