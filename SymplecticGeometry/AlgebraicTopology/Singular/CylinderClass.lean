@@ -232,6 +232,14 @@ theorem cylinderSquare_apply (w : Homotopy x y) (v : Fin 2 → I) :
     w.cylinderSquare v = w (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
   (rfl)
 
+/-- The square of a cylinder pushed forward along `g : C(X, Y)` is the push-forward along `g` of
+its square: if `V p = g (v p)` for every `p`, then `V.cylinderSquare = g ∘ v.cylinderSquare`. -/
+theorem cylinderSquare_eq_comp {Y : Type} [TopologicalSpace Y] {x' y' : C(AddCircle (1 : ℝ), Y)}
+    (g : C(X, Y)) {v : Homotopy x y} {V : Homotopy x' y'} (hV : ∀ p, V p = g (v p)) :
+    V.cylinderSquare = g.comp v.cylinderSquare := by
+  ext z
+  simp [hV]
+
 /-- The two faces of the square of a cylinder across the seam `t = 0`, `t = 1` are the same path. -/
 theorem face_one_one_cylinderSquare (w : Homotopy x y) :
     SingularCube.face 1 1 w.cylinderSquare = SingularCube.face 1 0 w.cylinderSquare := by
@@ -248,6 +256,18 @@ theorem cylinderChain_def (w : Homotopy x y) :
     w.cylinderChain =
       (SingularCube.orderedChain (X := TopCat.of X) w.cylinderSquare (ModuleCat.of ℤ ℤ)).hom 1 :=
   (rfl)
+
+/-- The chain of a cylinder pushed forward along `g : C(X, Y)` is the push-forward along `g` of
+its chain: if `V p = g (v p)` for every `p`, then `g` maps `v.cylinderChain` to
+`V.cylinderChain`. -/
+theorem singularChains_map_f_cylinderChain {Y : Type} [TopologicalSpace Y]
+    {x' y' : C(AddCircle (1 : ℝ), Y)} (g : C(X, Y)) {v : Homotopy x y} {V : Homotopy x' y'}
+    (hV : ∀ p, V p = g (v p)) :
+    ((singularChains ℤ).map (TopCat.ofHom g)).f 2 v.cylinderChain = V.cylinderChain := by
+  rw [cylinderChain_def, cylinderChain_def, cylinderSquare_eq_comp g hV]
+  exact congrArg (fun φ ↦ φ.hom (1 : ℤ))
+    (SingularCube.orderedChain_naturality (X := TopCat.of X) v.cylinderSquare
+      (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
 
 /-- **The boundary of the chain of a cylinder** from `x` to `y` is the circuit chain of `y` minus
 that of `x`. -/
@@ -577,21 +597,12 @@ theorem singularHomologyMap_cylinderHomologyClass {Y : Type} [TopologicalSpace Y
     {W W' : Homotopy x' y'} (hW : ∀ p, W p = g (w p)) (hW' : ∀ p, W' p = g (w' p)) :
     ContinuousMap.singularHomologyMap ℤ 2 g (w.cylinderHomologyClass w') =
       W.cylinderHomologyClass W' := by
-  have hchain {v : Homotopy x y} {V : Homotopy x' y'} (hV : ∀ p, V p = g (v p)) :
-      ((singularChains ℤ).map (TopCat.ofHom g)).f 2 v.cylinderChain = V.cylinderChain := by
-    have hsq : V.cylinderSquare = g.comp v.cylinderSquare := by
-      ext z
-      simp [cylinderSquare_apply, hV]
-    have h := congrArg (fun φ ↦ φ.hom (1 : ℤ))
-      (SingularCube.orderedChain_naturality (X := TopCat.of X) v.cylinderSquare
-        (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
-    rw [cylinderChain_def, cylinderChain_def, hsq]
-    exact h
   rw [cylinderHomologyClass_def, cylinderHomologyClass_def,
     HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
   congr 1
   refine Subtype.ext ?_
-  simp only [coe_cylinderCycle, map_sub, hchain hW, hchain hW']
+  simp only [coe_cylinderCycle, map_sub, singularChains_map_f_cylinderChain g hW,
+    singularChains_map_f_cylinderChain g hW']
 
 end Homotopy
 
