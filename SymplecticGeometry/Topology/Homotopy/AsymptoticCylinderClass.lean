@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
@@ -30,7 +31,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   map that `F` passes through is a loop. The constant free homotopy gives the constant homotopy
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl`), the reversed one the reversed one
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm`), and a concatenation the concatenation
-  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans`).
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans`), also with its ends replaced by equal
+  maps (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans_cast`).
 * `SymplecticGeometry.CylinderClass.ofAsymptotic`: for loops `x y : C(AddCircle 1, X)` and a
   cylinder `w` whose loops converge, jointly with the angle, to the loop `x.toLoop` as `s → -∞`
   and to `y.toLoop` as `s → +∞` (the hypotheses of `TauCeti.asymptoticLoopHomotopy`), the class
@@ -73,8 +75,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   (`TauCeti.Floer.add_mul_logitClamp`).
 * The statements of these theorems build the hypotheses on the translated and clamped cylinders
   from those on `w`, so that a caller gives only the latter. Near an end where a clamped cylinder
-  agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`),
-  and near an end where it is constant
+  agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp_min_fst_atBot` and
+  `Filter.Tendsto.comp_max_fst_atTop`), and near an end where it is constant
   in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`).
   In a Hausdorff space these limit loops are unique
   (`SymplecticGeometry.eq_of_tendsto_toLoop`).
@@ -188,6 +190,17 @@ theorem toAddCircleHomotopy_trans {c : X} {γ₂ : Path c c}
   ext ⟨s, θ⟩
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   simp only [toAddCircleHomotopy_apply_ofUnitInterval, trans_apply, Homotopy.trans_apply]
+
+/-- The concatenation of two free homotopies gives the concatenation of their homotopies of circle
+maps, with the ends of the circle maps replaced by equal maps `f₀`, `f₁` and `f₂`. For the
+constant loop at `m`, take `Path.toAddCircle_refl m` for each of the three equalities. -/
+theorem toAddCircleHomotopy_trans_cast {c : X} {γ₂ : Path c c} {f₀ f₁ f₂ : C(AddCircle p, X)}
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1)
+    (G : HomotopyWith γ₁.toContinuousMap γ₂.toContinuousMap fun g ↦ g 0 = g 1)
+    (h₀ : γ₀.toAddCircle p = f₀) (h₁ : γ₁.toAddCircle p = f₁) (h₂ : γ₂.toAddCircle p = f₂) :
+    ((F.trans G).toAddCircleHomotopy p).cast h₀ h₂ =
+      ((F.toAddCircleHomotopy p).cast h₀ h₁).trans ((G.toAddCircleHomotopy p).cast h₁ h₂) := by
+  rw [toAddCircleHomotopy_trans, Homotopy.cast_trans _ _ _ h₁]
 
 end ContinuousMap.HomotopyWith
 
@@ -412,22 +425,20 @@ concatenation of the classes of its two halves below and above the height `b`: t
 `(s, t) ↦ w (min s b, t)` from `x` to the loop `cylinderLoopAt hw hloop b` of `w` at the height
 `b`, and the cylinder `(s, t) ↦ w (max s b, t)` from that loop to `y`. The hypotheses on the two
 halves are built from those on `w`: near the end where a half agrees with `w`, by
-`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`, and near the other end by
-`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
+`Filter.Tendsto.comp_min_fst_atBot` and `Filter.Tendsto.comp_max_fst_atTop`, and near the other
+end by `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
 theorem ofAsymptotic_eq_trans (b : ℝ) :
     ofAsymptotic hw hloop h₀ h₁ =
       (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (by fun_prop)
         (fun s ↦ hloop (min s b))
-        (fun t ↦ (h₀ t).comp ((tendsto_id.congr'
-          ((eventually_le_atBot b).mono fun _ h ↦ (min_eq_left h).symm)).prodMap tendsto_id))
+        (fun t ↦ (h₀ t).comp_min_fst_atBot b)
         (tendsto_toLoop_cylinderLoopAt hw hloop
           ((eventually_ge_atTop b).mono fun _ ↦ min_eq_right))).trans
       (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (by fun_prop)
         (fun s ↦ hloop (max s b))
         (tendsto_toLoop_cylinderLoopAt hw hloop
           ((eventually_le_atBot b).mono fun _ ↦ max_eq_right))
-        (fun t ↦ (h₁ t).comp ((tendsto_id.congr'
-          ((eventually_ge_atTop b).mono fun _ h ↦ (max_eq_left h).symm)).prodMap tendsto_id))) := by
+        (fun t ↦ (h₁ t).comp_max_fst_atTop b)) := by
   generalize_proofs hw₀ hloop₀ h₀₀ h₀₁ hw₁ hloop₁ h₁₀ h₁₁
   -- The two halves, concatenated, trace the free homotopy of `w` with its time reparametrized.
   obtain ⟨ρ, hρ, hρ₀, hρ₁, h⟩ := TauCeti.exists_trans_eq_reparamTime_of_cut b

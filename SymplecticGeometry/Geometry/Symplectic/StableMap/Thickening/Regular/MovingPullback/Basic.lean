@@ -63,13 +63,17 @@ Pardon's term only near `x.u`. Near `x.u` the marks can be followed: along a smo
 follows the extra marks, and its followed marks are positions `ζ t`, continuous at `t = 0`, that
 start at the extra marks
 (`SymplecticGeometry.StableMap.ThickenedMap.exists_continuousAt_followedMarks_eq`,
-`ThickenedMap.eventually_followsMarks`, `ThickenedMap.eventually_followedMarks_mem`). Near each
+`ThickenedMap.eventually_followsMarks`). Near each
 mark this is the continuation of a transverse intersection point,
 `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`, applied on the
 component of the mark, where `u` is jointly smooth; on the rest of the closure of the
 neighbourhood of the mark, a compact set that `x.u` sends off the divisor, `u t` stays off the
 divisor for small `t` by joint continuity
-(`SymplecticGeometry.StableMap.IsSmoothFamily.continuous_uncurry`).
+(`SymplecticGeometry.StableMap.IsSmoothFamily.continuous_uncurry`). These continuations
+are the followed marks by the shared
+`SymplecticGeometry.CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`, which also
+shows that the followed marks tend to the extra marks
+(`CurveChart.Unfolding.eventually_followedMarks_mem`).
 
 ## References
 
@@ -86,7 +90,7 @@ namespace SymplecticGeometry
 namespace StableMap
 
 open TauCeti TauCeti.NodalGluing
-open CurveChart.Unfolding (followedMarks eq_followedMarks mapPosition_followedMarks_mem
+open CurveChart.Unfolding (followedMarks mapPosition_followedMarks_mem
   followedMarks_mem_auxiliaryPositions)
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
@@ -440,38 +444,27 @@ continues the mark (`SymplecticGeometry.exists_contMDiffOn_mem_range_continuatio
 since `u` is jointly smooth on `ℝ × C i` for the component `C i` of the mark. In the rest of the
 closure of the neighbourhood of the mark, which is compact since the components are, `x.u` misses
 the divisor, and `u t` is close to `x.u` uniformly there by joint continuity, so it misses the
-divisor too. -/
+divisor too. These continuations are then the followed marks, by
+`CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`. -/
 theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
     ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧
-      ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t := by
-  choose ζ hζ0 hζs _ hζ using fun k ↦ x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
-  refine ⟨fun t k ↦ ζ k t, funext hζ0,
-    continuousAt_pi.2 fun k ↦ (hζs k).self_of_nhds.continuousAt, ?_⟩
-  filter_upwards [Filter.eventually_all.2 hζ] with t ht
-  have h : x.FollowsMarks w α (u t) := ((w α).followsMarks_iff _ _ _).2 fun k ↦
-    ⟨ζ k t, ⟨(ht k).1, ((ht k).2 _ (ht k).1).2 rfl⟩, fun z hz ↦ ((ht k).2 z hz.1).1 hz.2⟩
-  exact ⟨h, funext fun k ↦ (eq_followedMarks h (ht k).1 (((ht k).2 _ (ht k).1).2 rfl)).symm⟩
+      ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t :=
+  (w α).exists_continuousAt_followedMarks_eq _ _ fun k ↦
+    let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
+    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ.mono fun _ ⟨hm, h⟩ ↦
+      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
 
 /-- **Small perturbations follow the extra marks**: along a smooth family `u` of maps from the
 normalization with `u 0 = x.u`, the map `u t` follows the extra marks of `α` for `t` near `0`.
 This rests on the joint smoothness of `u` on `ℝ × C i` for each component `C i` and on the
-compactness of the components (`ThickenedMap.exists_continuousAt_followedMarks_eq`). -/
+compactness of the components (`ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd`,
+`CurveChart.Unfolding.eventually_followsMarks`). -/
 theorem eventually_followsMarks (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
-    ∀ᶠ t in 𝓝 0, x.FollowsMarks w α (u t) := by
-  obtain ⟨ζ, -, -, hζ⟩ := exists_continuousAt_followedMarks_eq (w := w) (α := α) hu h0
-  exact hζ.mono fun t ⟨h, _⟩ ↦ h
-
-/-- **The followed marks tend to the extra marks**: along a smooth family `u` of maps from the
-normalization with `u 0 = x.u`, for each neighbourhood `N` of the tuple of extra marks of `α`,
-the followed marks of `u t` lie in `N` for `t` near `0`. As for
-`ThickenedMap.eventually_followsMarks`, this comes from the joint smoothness of `u` on `ℝ × C i`
-for each component `C i` and from the compactness of the components. -/
-theorem eventually_followedMarks_mem (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
-    {N : Set (Fin α.val.r → Σ i, x.curve.X i)} (hN : N ∈ 𝓝 ((x.marking α).point ∘ Sum.inr)) :
-    ∀ᶠ t in 𝓝 0, ∀ h : x.FollowsMarks w α (u t), followedMarks h ∈ N := by
-  obtain ⟨ζ, hζ0, hζc, hζ⟩ := exists_continuousAt_followedMarks_eq (w := w) (α := α) hu h0
-  filter_upwards [hζ, hζc.preimage_mem_nhds (hζ0 ▸ hN)] with t ⟨h, ht⟩ htN _
-  exact (congrArg (· ∈ N) ht).mpr htN
+    ∀ᶠ t in 𝓝 0, x.FollowsMarks w α (u t) :=
+  (w α).eventually_followsMarks _ _ fun k ↦
+    let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
+    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ.mono fun _ ⟨hm, h⟩ ↦
+      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
 
 end MovingPullback
 

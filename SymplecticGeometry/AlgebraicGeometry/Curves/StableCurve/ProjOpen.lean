@@ -200,7 +200,7 @@ theorem isOpen_uniqueCoordLocus : IsOpen (uniqueCoordLocus t) := by
   set N : Moduli (Option L) → Option L → OnePoint ℂ := fun w ↦
     normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
   have hc (k : Option L) : Continuous fun w ↦ N w k :=
-    (continuous_apply k).comp ((continuous_normalizedCoords _).comp continuous_subtypeVal)
+    Moduli.continuous_normalizedCoords_apply _ k
   have heq : (uniqueCoordLocus t)ᶜ = ⋃ i : L, ⋃ j : L, ⋃ (_ : i ≠ j),
       {w | N w (some i) = N w none} ∩ {w | N w (some j) = N w none} := by
     ext w
@@ -357,7 +357,7 @@ theorem eventually_mem_uniqueCoordLocus {x : Moduli (Option L)} {t' : Fin 3 ↪ 
   set N : (Fin 3 ↪ L) → Moduli (Option L) → Option L → OnePoint ℂ := fun s y ↦
     normalizedCoords (y : (Fin 4 ↪ Option L) → OnePoint ℂ) (s.trans Embedding.some) with hN
   have hc (s : Fin 3 ↪ L) (k : Option L) : Continuous fun y ↦ N s y k :=
-    (continuous_apply k).comp ((continuous_normalizedCoords _).comp continuous_subtypeVal)
+    Moduli.continuous_normalizedCoords_apply _ k
   have hnone (y : Moduli (Option L)) :
       N t y none = (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone := by
     simp only [hN]
