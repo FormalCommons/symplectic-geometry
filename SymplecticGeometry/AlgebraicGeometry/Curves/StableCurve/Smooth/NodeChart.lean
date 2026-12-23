@@ -12,6 +12,8 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
+import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 
 /-!
 # The node coordinates of the universal curve
@@ -75,6 +77,13 @@ previous paragraph, this puts every point near the node and off the node locus i
 product charts, where the node coordinate of that end is not `0`
 (`TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`).
 
+So the node coordinates are smooth on the smooth locus near the node. In the product chart of the
+first end, the first one is the fibre coordinate, smooth by
+`contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus`, and the second is the gluing parameter
+of the base point divided by the first, where both are finite and the first is not `0`; in the
+product chart of the second end the roles are exchanged
+(`TreeCurve.ChartLabels.exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.nodeCoordFst`,
@@ -104,6 +113,9 @@ product charts, where the node coordinate of that end is not `0`
 * `TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`: near the
   node, a point off the node locus lies in the source of the product chart of one of the two
   ends, where the node coordinate of that end is not `0`.
+* `TreeCurve.ChartLabels.exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd`: on
+  a neighbourhood of the node where both are finite, their values in `ℂ` form a smooth map on the
+  smooth locus.
 
 ## References
 
@@ -519,6 +531,81 @@ theorem eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus (h : 3 ≤ Fin
   · have hw : l.nodeCoordSnd f y ≠ (0 : ℂ) := fun hw ↦ hy (hN hz hw)
     exact .inr ⟨h₂ hw, hw⟩
   · exact .inl ⟨h₁ hz, hz⟩
+
+/-! ### Smoothness of the node coordinates off the nodes -/
+
+open scoped Manifold Moduli in
+/-- **The node coordinates are smooth off the nodes.** The point of the universal curve over the
+class of `C` given by the node of `f` has a neighbourhood `U` on which both node coordinates are
+finite, and such that on the points of the smooth locus `curveSmoothLocus L` in `U` the pair of
+their values in `ℂ`, read through the affine chart of the Riemann sphere, is a smooth map to
+`ℂ × ℂ`.
+
+At a point where `l.nodeCoordFst f` is not `0`, that coordinate is the fibre coordinate of the
+product chart `fibreCoordChart h (l.nodeTripleFst f)`, which is smooth
+(`contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus`), and the second one is the gluing
+parameter of the base point divided by it (`proj_coordQuad_node_eq_coe_mul`); at the other points
+of the smooth locus the two ends exchange their roles
+(`eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`). -/
+theorem exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd
+    [hL : Fact (3 ≤ Fintype.card L)] :
+    ∃ U ∈ 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+      (∀ y ∈ U, l.nodeCoordFst f y ≠ OnePoint.infty ∧ l.nodeCoordSnd f y ≠ OnePoint.infty) ∧
+      ContMDiffOn (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+        𝓘(ℝ, ℂ × ℂ) (⊤ : ℕ∞)
+        (fun y : curveSmoothLocus L ↦
+          (affineChart (l.nodeCoordFst f y), affineChart (l.nodeCoordSnd f y)))
+        (Subtype.val ⁻¹' U) := by
+  set h := hL.out
+  set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
+  obtain ⟨U, hUP, hUo, hxU⟩ := mem_nhds_iff.1
+    ((l.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus f hC h).and
+      ((l.eventually_nodeCoordFst_ne_infty f hC).and (l.eventually_nodeCoordSnd_ne_infty f hC)))
+  refine ⟨U, hUo.mem_nhds hxU, fun y hy ↦ (hUP hy).2, fun y hy ↦ ?_⟩
+  refine ContMDiffAt.contMDiffWithinAt ?_
+  -- The two coordinates in `ℂ`, and the gluing parameter of the base point.
+  set Z : curveSmoothLocus L → ℂ := fun y ↦ affineChart (l.nodeCoordFst f y)
+  set W : curveSmoothLocus L → ℂ := fun y ↦ affineChart (l.nodeCoordSnd f y)
+  set G : curveSmoothLocus L → ℂ := fun y ↦
+    affineChart ((proj h y : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f)))
+  have hZW : ∀ᶠ y' in 𝓝 y, Z y' * W y' = G y' := by
+    filter_upwards [(hUo.preimage continuous_subtypeVal).mem_nhds hy] with y' hy'
+    obtain ⟨-, hz, hw⟩ := hUP hy'
+    simp only [Z, W, G, l.proj_coordQuad_node_eq_coe_mul f h (coe_affineChart_of_ne_infty hz).symm
+      (coe_affineChart_of_ne_infty hw).symm, affineChart_coe]
+  have hG : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) G y := by
+    obtain ⟨-, hz, hw⟩ := hUP hy
+    refine (Moduli.contMDiffAt_affineChart_coe ?_).comp y
+      ((isSubmersion_proj_curveSmoothLocus L).contMDiff y)
+    rw [l.proj_coordQuad_node_eq_coe_mul f h (coe_affineChart_of_ne_infty hz).symm
+      (coe_affineChart_of_ne_infty hw).symm]
+    exact coe_ne_infty _
+  -- A factor of the gluing parameter is smooth where the other factor is smooth and not `0`.
+  have hdiv {A B : curveSmoothLocus L → ℂ} (hA : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) A y) (hA0 : A y ≠ 0)
+      (hAB : ∀ᶠ y' in 𝓝 y, A y' * B y' = G y') : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) B y :=
+    (ContMDiffAt.div₀ hG hA hA0).congr_of_eventuallyEq <| by
+      filter_upwards [hAB, hA.continuousAt.eventually_ne hA0] with y' h₁ h₂
+      simp [← h₁, h₂]
+  -- The value in `ℂ` of a node coordinate that is not `0` is not `0`.
+  have hne {p : OnePoint ℂ} (hp : p ≠ OnePoint.infty) (h0 : p ≠ (0 : ℂ)) : affineChart p ≠ 0 :=
+    fun h' ↦ h0 (by rw [← coe_affineChart_of_ne_infty hp, h'])
+  have hsrc (t : Fin 3 ↪ L) : IsOpen {y : curveSmoothLocus L |
+      (y : Moduli (Option L)) ∈ (fibreCoordChart h t).source} :=
+    (fibreCoordChart h t).open_source.preimage continuous_subtypeVal
+  obtain ⟨hch, hz, hw⟩ := hUP hy
+  rcases hch y.property with ⟨hs, h0⟩ | ⟨hs, h0⟩
+  · have hZ : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) Z y := by
+      refine ((contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus
+        (l.nodeTripleFst f)).contMDiffAt ((hsrc _).mem_nhds hs)).congr_of_eventuallyEq
+        (Eventually.of_forall fun y' ↦ ?_)
+      simp only [Z, nodeCoordFst_def]
+    exact hZ.prodMk_space (hdiv hZ (hne hz h0) hZW)
+  · have hW : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) W y := by
+      refine ((contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus
+        (l.nodeTripleSnd f)).contMDiffAt ((hsrc _).mem_nhds hs)).congr_of_eventuallyEq
+        (Eventually.of_forall fun y' ↦ ?_)
+      simp only [W, nodeCoordSnd_def]
+    exact (hdiv hW (hne hw h0) (hZW.mono fun _ h' ↦ (mul_comm _ _).trans h')).prodMk_space hW
 
 end ChartLabels
 
