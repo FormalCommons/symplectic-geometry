@@ -68,9 +68,12 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   `cylinderSegmentHomotopy` at the time `ρ r` for a continuous self-map `ρ` of `[0, 1]` fixing
   `0` and `1`: Tau Ceti's `TauCeti.Floer.logitClamp`, which clamps `r` to
   `[sigmoid a, sigmoid b]`, takes the logit and moves `[a, b]` affinely onto `[0, 1]`
-  (`TauCeti.Floer.add_mul_logitClamp`). The hypotheses on the clamped cylinders
-  come from those on `w` by `Filter.Tendsto.congr'` with `Filter.EventuallyEq.prodMap` and by
-  `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`.
+  (`TauCeti.Floer.add_mul_logitClamp`).
+* The statements of these theorems build the hypotheses on the translated and clamped cylinders
+  from those on `w`, so that a caller gives only the latter. Near an end where a clamped cylinder
+  agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`),
+  and near an end where it is constant
+  in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`).
 
 ## Main definitions
 
@@ -88,6 +91,11 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   class of the constant cylinder.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_comp_add`: the class does not change under a
   translation of the cylinder.
+* `SymplecticGeometry.CylinderClass.ofAsymptotic_comp_neg`: reflecting the cylinder in `s` reverses
+  its class, since the reflected cylinder traces the reversed free homotopy
+  (`TauCeti.eq_asymptoticLoopHomotopy`).
+* `SymplecticGeometry.CylinderClass.ofAsymptotic_congr`: the class depends only on the values of
+  the cylinder.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_eq_trans`: the class is the concatenation of
   the classes of the two halves of the cylinder below and above a height.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_clamp_eq_mk`: the class of the cylinder clamped
@@ -297,6 +305,16 @@ theorem ofAsymptotic_def :
         x.toAddCircle_toLoop y.toAddCircle_toLoop) :=
   (rfl)
 
+/-- **The class depends only on the cylinder**: two cylinders with the same values have the same
+class. -/
+theorem ofAsymptotic_congr {w' : ℝ × ℝ → X} (h : ∀ q, w' q = w q) {hw' : Continuous w'}
+    {hloop' : ∀ s, w' (s, 0) = w' (s, 1)}
+    {h₀' : ∀ t : I, Tendsto w' (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))}
+    {h₁' : ∀ t : I, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))} :
+    ofAsymptotic hw' hloop' h₀' h₁' = ofAsymptotic hw hloop h₀ h₁ := by
+  obtain rfl : w' = w := funext h
+  rfl
+
 /-- **A stationary cylinder has the class of the constant cylinder**: if `w (s, t) = x.toLoop t`
 for all `s` and all `t ∈ [0, 1]`, the class of `w` from `x` to itself is `CylinderClass.refl x`. -/
 theorem ofAsymptotic_of_forall_eq
@@ -310,15 +328,40 @@ theorem ofAsymptotic_of_forall_eq
   rw [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.refl_apply,
     ContinuousMap.Homotopy.refl_apply, x.toAddCircle_toLoop]
 
+/-- **Reflecting a cylinder reverses its class.** The cylinder `(s, t) ↦ w (-s, t)`, whose loops
+converge to the loop of `y` as `s → -∞` and to that of `x` as `s → +∞`, has the reverse of the
+class of `w`. -/
+theorem ofAsymptotic_comp_neg {hw' : Continuous fun q : ℝ × ℝ ↦ w (-q.1, q.2)}
+    {hloop' : ∀ s, w (-s, 0) = w (-s, 1)}
+    {h₀' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (-q.1, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (y.toLoop t))}
+    {h₁' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (-q.1, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (x.toLoop t))} :
+    ofAsymptotic hw' hloop' h₀' h₁' = (ofAsymptotic hw hloop h₀ h₁).symm := by
+  -- The reflected cylinder traces the reversed free homotopy, since `log` of `(1 - r) / r` is
+  -- minus `log` of `r / (1 - r)`.
+  have hG : (TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁).symm =
+      TauCeti.asymptoticLoopHomotopy hw' hloop' h₀' h₁' := by
+    refine TauCeti.eq_asymptoticLoopHomotopy hw' hloop' h₀' h₁' fun r t hr ↦ ?_
+    have hr' : ((σ r : I) : ℝ) ∈ Set.Ioo 0 1 := by
+      rw [unitInterval.coe_symm_eq]
+      exact ⟨by linarith [hr.2], by linarith [hr.1]⟩
+    rw [ContinuousMap.HomotopyWith.symm_apply,
+      TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo hw hloop h₀ h₁ hr', unitInterval.coe_symm_eq,
+      sub_sub_cancel, ← Real.log_inv, inv_div]
+  rw [ofAsymptotic_def, ofAsymptotic_def, ← hG,
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm, ← mk_symm]
+  refine congrArg mk (ContinuousMap.Homotopy.ext fun q ↦ ?_)
+  simp only [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.symm_apply]
+
 /-- **Translating a cylinder does not change its class.** The cylinder `(s, t) ↦ w (s + a, t)`
-has the same class as `w`. -/
-theorem ofAsymptotic_comp_add (a : ℝ) {hw' : Continuous fun q : ℝ × ℝ ↦ w (q.1 + a, q.2)}
-    {hloop' : ∀ s, w (s + a, 0) = w (s + a, 1)}
-    {h₀' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (q.1 + a, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (x.toLoop t))}
-    {h₁' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (q.1 + a, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (y.toLoop t))} :
-    ofAsymptotic hw' hloop' h₀' h₁' = ofAsymptotic hw hloop h₀ h₁ := by
+has the same class as `w`. Its hypotheses are those of `w` composed with the translation. -/
+theorem ofAsymptotic_comp_add (a : ℝ) :
+    ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (q.1 + a, q.2)) (by fun_prop) (fun s ↦ hloop (s + a))
+      (fun t ↦ (h₀ t).comp ((tendsto_atBot_add_const_right _ a tendsto_id).prodMap tendsto_id))
+      (fun t ↦ (h₁ t).comp ((tendsto_atTop_add_const_right _ a tendsto_id).prodMap tendsto_id)) =
+      ofAsymptotic hw hloop h₀ h₁ := by
+  generalize_proofs hw' hloop' h₀' h₁'
   -- Translating `w` reparametrizes the time of the reversed free homotopy by some `r`.
   obtain ⟨r, hr, hr₀, hr₁, h⟩ := TauCeti.exists_cylinderLoopHomotopy_comp_add_eq_reparamTime hw
     hloop (TauCeti.tendsto_cylinderLoops_of_forall_tendsto hw h₀)
@@ -340,22 +383,24 @@ theorem ofAsymptotic_comp_add (a : ℝ) {hw' : Continuous fun q : ℝ × ℝ ↦
 concatenation of the classes of its two halves below and above the height `b`: the cylinder
 `(s, t) ↦ w (min s b, t)` from `x` to the loop `cylinderLoopAt hw hloop b` of `w` at the height
 `b`, and the cylinder `(s, t) ↦ w (max s b, t)` from that loop to `y`. The hypotheses on the two
-halves follow from those on `w` by `Filter.Tendsto.congr'` with `Filter.EventuallyEq.prodMap` and
-by `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
-theorem ofAsymptotic_eq_trans (b : ℝ) {hw₀ : Continuous fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)}
-    {hloop₀ : ∀ s, w (min s b, 0) = w (min s b, 1)}
-    {h₀₀ : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (x.toLoop t))}
-    {h₀₁ : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 ((cylinderLoopAt hw hloop b).toLoop t))}
-    {hw₁ : Continuous fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)}
-    {hloop₁ : ∀ s, w (max s b, 0) = w (max s b, 1)}
-    {h₁₀ : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 ((cylinderLoopAt hw hloop b).toLoop t))}
-    {h₁₁ : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (y.toLoop t))} :
+halves are built from those on `w`: near the end where a half agrees with `w`, by
+`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`, and near the other end by
+`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
+theorem ofAsymptotic_eq_trans (b : ℝ) :
     ofAsymptotic hw hloop h₀ h₁ =
-      (ofAsymptotic hw₀ hloop₀ h₀₀ h₀₁).trans (ofAsymptotic hw₁ hloop₁ h₁₀ h₁₁) := by
+      (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (by fun_prop)
+        (fun s ↦ hloop (min s b))
+        (fun t ↦ (h₀ t).comp ((tendsto_id.congr'
+          ((eventually_le_atBot b).mono fun _ h ↦ (min_eq_left h).symm)).prodMap tendsto_id))
+        (tendsto_toLoop_cylinderLoopAt hw hloop
+          ((eventually_ge_atTop b).mono fun _ ↦ min_eq_right))).trans
+      (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (by fun_prop)
+        (fun s ↦ hloop (max s b))
+        (tendsto_toLoop_cylinderLoopAt hw hloop
+          ((eventually_le_atBot b).mono fun _ ↦ max_eq_right))
+        (fun t ↦ (h₁ t).comp ((tendsto_id.congr'
+          ((eventually_ge_atTop b).mono fun _ h ↦ (max_eq_left h).symm)).prodMap tendsto_id))) := by
+  generalize_proofs hw₀ hloop₀ h₀₀ h₀₁ hw₁ hloop₁ h₁₀ h₁₁
   -- The two halves, concatenated, trace the free homotopy of `w` with its time reparametrized.
   obtain ⟨ρ, hρ, hρ₀, hρ₁, h⟩ := TauCeti.exists_trans_eq_reparamTime_of_cut b
     (toLoop_cylinderLoopAt_apply hw hloop b)
@@ -378,16 +423,18 @@ theorem ofAsymptotic_eq_trans (b : ℝ) {hw₀ : Continuous fun q : ℝ × ℝ �
 the cylinder `(s, t) ↦ w (max (min s b) a, t)`, which runs from the loop of `w` at the height `a`
 to its loop at the height `b`, is the class of `cylinderSegmentHomotopy hw hloop a b`, whose map at
 the time `r` is the loop of `w` at the height `a + r (b - a)`. The hypotheses on the clamped
-cylinder follow from the continuity of `w` by
+cylinder are built from the continuity of `w` and `hloop`, its limits by
 `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
-theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b)
-    {hw' : Continuous fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)}
-    {hloop' : ∀ s, w (max (min s b) a, 0) = w (max (min s b) a, 1)}
-    {h₀' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 ((cylinderLoopAt hw hloop a).toLoop t))}
-    {h₁' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 ((cylinderLoopAt hw hloop b).toLoop t))} :
-    ofAsymptotic hw' hloop' h₀' h₁' = mk (cylinderSegmentHomotopy hw hloop a b) := by
+theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b) :
+    ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (by fun_prop)
+      (fun s ↦ hloop (max (min s b) a))
+      (tendsto_toLoop_cylinderLoopAt hw hloop (g := fun s ↦ max (min s b) a)
+        ((eventually_le_atBot a).mono fun _ hs ↦ by
+          rw [min_eq_left (hs.trans hab.le), max_eq_right hs]))
+      (tendsto_toLoop_cylinderLoopAt hw hloop (g := fun s ↦ max (min s b) a)
+        ((eventually_ge_atTop b).mono fun _ hs ↦ by
+          rw [min_eq_right hs, max_eq_left hab.le])) =
+      mk (cylinderSegmentHomotopy hw hloop a b) := by
   -- The free homotopy of the clamped cylinder runs through the loop of `w` at the logit of `r`
   -- clamped to `[a, b]` at the time `r`; so it is `cylinderSegmentHomotopy` with its time
   -- reparametrized.
