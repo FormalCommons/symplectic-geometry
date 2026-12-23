@@ -38,6 +38,10 @@ instances of it:
   (`CurveChart.Unfolding.movingPullback_of_followedMarks_eq`), and, when `D` follows the marks,
   the pullback along the arrow of `w` at the image of the followed marks composed with the
   differential of `φ` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`).
+* `SymplecticGeometry.CurveChart.Unfolding.eventually_movingPullback_eq`: for sets `D τ` that
+  follow the marks near `τ₀` for two unfoldings `w` and `w'`, with followed marks for `w` tending
+  to the auxiliary marks, the moving pullbacks along `w` and along `w'` agree for `τ` near `τ₀`.
+  The change of unfolding for stable maps and for Floer trajectories are instances of it.
 
 For stable maps, `D` is the set of points that the map sends into the divisor of the datum and
 `u` is the map itself; for Floer trajectories, `D` is the set of points that a pair of a map and
@@ -226,6 +230,63 @@ theorem movingPullback_eq_comp_of_followsMarks (h : w.FollowsMarks φ hS D) (u :
   exact movingPullback_apply_of_followsMarks η h u z v
 
 end MovingPullback
+
+/-! ### Change of unfolding -/
+
+section ChangeOfUnfolding
+
+variable {w φ hS} (w' : c.Unfolding b) {T : Type*} [TopologicalSpace T] {τ₀ : T}
+  {D : T → Set (Σ i, X i)}
+
+/-- **The moving pullbacks of two unfoldings agree near a family that follows the marks.** Let
+`D τ` be sets of points of `m`, indexed by a topological space, that follow the auxiliary marks
+for `w` near `τ₀`, with followed marks `ζ τ` that are the auxiliary marks at `τ₀` and continuous
+at `τ₀`, and that also follow the marks for a second unfolding `w'` near `τ₀`. Then for `τ` near
+`τ₀`, for every relative form `η` and every map `u`, the moving pullbacks of `η` for `u` along
+`w` and along `w'` are equal.
+
+Near `τ₀` the followed marks for `w` lie in the neighbourhoods of the marks for `w'`, where each
+is the only point of `D τ`, so they are also the followed marks for `w'`. Carried to the curve
+over `b`, they lie near the present position of the auxiliary marks, where the arrows of the two
+unfoldings give the same pullback
+(`SymplecticGeometry.CurveChart.eventually_pullback_unfolding_eq`). -/
+theorem eventually_movingPullback_eq {ζ : T → Fin r → Σ i, X i}
+    (hζ₀ : ζ τ₀ = m.point ∘ Sum.inr) (hζc : ContinuousAt ζ τ₀)
+    (hζ : ∀ᶠ τ in 𝓝 τ₀, ∃ h : w.FollowsMarks φ hS (D τ), followedMarks h = ζ τ)
+    (hf' : ∀ᶠ τ in 𝓝 τ₀, w'.FollowsMarks φ hS (D τ)) :
+    ∀ᶠ τ in 𝓝 τ₀, ∀ (η : c.family.RelativeForms I M) (u : (Σ i, X i) → M),
+      w.movingPullback η φ hS (D τ) u = w'.movingPullback η φ hS (D τ) u := by
+  -- The neighbourhoods of the auxiliary marks for `w'` form a neighbourhood of the tuple `ζ τ₀`.
+  have hN : Set.univ.pi (w'.markNbhd φ hS) ∈ 𝓝 (ζ τ₀) := by
+    rw [hζ₀]
+    exact set_pi_mem_nhds Set.finite_univ fun k _ ↦
+      (w'.isOpen_markNbhd φ hS k).mem_nhds (w'.point_inr_mem_markNbhd φ hS k)
+  -- Carried to the curve over `b`, the tuple `ζ τ₀` is the present position of the marks.
+  have hcen : φ.mapPosition (ζ τ₀) = (c.fibre b).marking.point ∘ Sum.inr := by
+    rw [hζ₀]
+    exact AuxiliaryIso.mapPosition_point_comp_inr _
+  have hpos : ContinuousAt (fun τ ↦ φ.mapPosition (ζ τ)) τ₀ :=
+    φ.continuous_mapPosition.continuousAt.comp hζc
+  filter_upwards [hζ, hf', hζc.preimage_mem_nhds hN, hpos.preimage_mem_nhds
+    (hcen ▸ c.eventually_pullback_unfolding_eq (I := I) (M := M) w w')]
+    with τ ⟨h, hζτ⟩ h' hN' ⟨hy, hy', hpb⟩ η u
+  -- The followed marks for `w'` are those for `w`: the only points of the neighbourhoods for `w'`
+  -- that lie in `D τ`.
+  have hζ' : followedMarks h' = ζ τ := funext fun k ↦
+    (eq_followedMarks h' (hN' k trivial) (hζτ ▸ followedMarks_mem h k)).symm
+  funext z
+  ext v
+  refine (movingPullback_apply_of_followsMarks η h u z v).trans
+    (Eq.trans ?_ (movingPullback_apply_of_followsMarks η h' u z v).symm)
+  -- Move both positions to `φ.mapPosition (ζ τ)`, where the two pullbacks agree.
+  have h₁ : (⟨_, mapPosition_followedMarks_mem h⟩ : w.U) = ⟨_, hy⟩ :=
+    Subtype.ext (congrArg φ.mapPosition hζτ)
+  have h₂ : (⟨_, mapPosition_followedMarks_mem h'⟩ : w'.U) = ⟨_, hy'⟩ :=
+    Subtype.ext (congrArg φ.mapPosition hζ')
+  rw [h₁, h₂]
+  exact LinearMap.congr_fun (hpb η _ _) _
+
+end ChangeOfUnfolding
 
 end Unfolding
 
