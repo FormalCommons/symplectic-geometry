@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Carrier
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.SimplicialApproximation
-import Mathlib.Topology.Homeomorph.Lemmas
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The carrier vertex map of a subdivision is a simplicial approximation of the identity
@@ -31,9 +31,11 @@ barycentric support of that point (`Geometry.SimplicialComplex.carrier_realizati
 * `Geometry.SimplicialComplex.IsSubdivision.isSimplicialApproximation_carrierSimplicialMap`: the
   carrier vertex map is a simplicial approximation of every map between the realizations that
   commutes with the comparison maps into the ambient space.
-* `IsSubdivision.isSimplicialApproximation_carrierSimplicialMap_homeomorph`, in the same namespace:
-  in particular, it is a simplicial approximation of the homeomorphism `|V(L)| ≃ |L| = |K| ≃ |V(K)|`
-  built from Tau Ceti's `Geometry.SimplicialComplex.realizationHomeomorph`.
+* `IsSubdivision.vertexSchemeRealizationHomeomorph`, in the same namespace: the homeomorphism
+  `|V(L)| ≃ |L| = |K| ≃ |V(K)|` built from Tau Ceti's
+  `Geometry.SimplicialComplex.realizationHomeomorph`, which keeps images in the ambient space.
+* `IsSubdivision.isSimplicialApproximation_carrierSimplicialMap_homeomorph`: in particular, the
+  carrier vertex map is a simplicial approximation of that homeomorphism.
 
 ## References
 
@@ -88,36 +90,62 @@ theorem IsSubdivision.isSimplicialApproximation_carrierSimplicialMap (h : L.IsSu
   rw [← hφ x, carrier_realizationToAmbient] at hmem
   simpa using hmem
 
-/-- For a subdivision `L` of `K`, the homeomorphism from the realization of the vertex scheme of
-`L` onto `|L| = |K|`, followed by the inverse of the homeomorphism from the realization of the
-vertex scheme of `K`, sends `x` to the point of the realization of `K` with the same image in the
-ambient space. -/
-theorem IsSubdivision.realizationToAmbient_realizationHomeomorph_trans (h : L.IsSubdivision K)
+/-- For a subdivision `L` of `K` whose closed simplices, and those of `K`, form locally finite
+families in the underlying space, the homeomorphism `|V(L)| ≃ |L| = |K| ≃ |V(K)|` between the
+realizations of the vertex schemes, built from Tau Ceti's
+`Geometry.SimplicialComplex.realizationHomeomorph`. -/
+noncomputable def IsSubdivision.vertexSchemeRealizationHomeomorph (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun s : L.faces => ((↑) : L.space → E) ⁻¹' convexHull ℝ (s : Set E))
+    (hK : LocallyFinite fun s : K.faces => ((↑) : K.space → E) ⁻¹' convexHull ℝ (s : Set E)) :
+    Realization L.vertexScheme ≃ₜ Realization K.vertexScheme :=
+  ((L.realizationHomeomorph hL).trans (Homeomorph.setCongr h.space_eq)).trans
+    (K.realizationHomeomorph hK).symm
+
+theorem IsSubdivision.vertexSchemeRealizationHomeomorph_def (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun s : L.faces => ((↑) : L.space → E) ⁻¹' convexHull ℝ (s : Set E))
+    (hK : LocallyFinite fun s : K.faces => ((↑) : K.space → E) ⁻¹' convexHull ℝ (s : Set E)) :
+    h.vertexSchemeRealizationHomeomorph hL hK =
+      ((L.realizationHomeomorph hL).trans (Homeomorph.setCongr h.space_eq)).trans
+        (K.realizationHomeomorph hK).symm :=
+  (rfl)
+
+/-- The homeomorphism `IsSubdivision.vertexSchemeRealizationHomeomorph` keeps the image of a point
+in the ambient space. -/
+@[simp]
+theorem IsSubdivision.realizationToAmbient_vertexSchemeRealizationHomeomorph_apply
+    (h : L.IsSubdivision K)
     (hL : LocallyFinite fun s : L.faces => ((↑) : L.space → E) ⁻¹' convexHull ℝ (s : Set E))
     (hK : LocallyFinite fun s : K.faces => ((↑) : K.space → E) ⁻¹' convexHull ℝ (s : Set E))
     (x : Realization L.vertexScheme) :
-    K.realizationToAmbient
-        ((((L.realizationHomeomorph hL).trans (Homeomorph.setCongr h.space_eq)).trans
-          (K.realizationHomeomorph hK).symm) x) =
+    K.realizationToAmbient (h.vertexSchemeRealizationHomeomorph hL hK x) =
       L.realizationToAmbient x := by
-  -- Mathlib has no evaluation lemma for `Homeomorph.setCongr`, so unfold it: it keeps the point.
-  simp [Homeomorph.setCongr]
+  simp [vertexSchemeRealizationHomeomorph_def, coe_realizationHomeomorph_apply]
+
+/-- The inverse of `IsSubdivision.vertexSchemeRealizationHomeomorph` keeps the image of a point in
+the ambient space. -/
+@[simp]
+theorem IsSubdivision.realizationToAmbient_vertexSchemeRealizationHomeomorph_symm_apply
+    (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun s : L.faces => ((↑) : L.space → E) ⁻¹' convexHull ℝ (s : Set E))
+    (hK : LocallyFinite fun s : K.faces => ((↑) : K.space → E) ⁻¹' convexHull ℝ (s : Set E))
+    (y : Realization K.vertexScheme) :
+    L.realizationToAmbient ((h.vertexSchemeRealizationHomeomorph hL hK).symm y) =
+      K.realizationToAmbient y := by
+  rw [← h.realizationToAmbient_vertexSchemeRealizationHomeomorph_apply hL hK,
+    Homeomorph.apply_symm_apply]
 
 open Classical in
 /-- **The carrier vertex map approximates the identity of the polyhedron.** For a subdivision `L`
 of `K` whose closed simplices, and those of `K`, form locally finite families in the underlying
 space (for instance, finite complexes), the carrier vertex map is a simplicial approximation of
-the homeomorphism `|V(L)| ≃ |L| = |K| ≃ |V(K)|` built from Tau Ceti's
-`Geometry.SimplicialComplex.realizationHomeomorph`. -/
+the homeomorphism `IsSubdivision.vertexSchemeRealizationHomeomorph`, `|V(L)| ≃ |L| = |K| ≃ |V(K)|`.
+-/
 theorem IsSubdivision.isSimplicialApproximation_carrierSimplicialMap_homeomorph
     (h : L.IsSubdivision K)
     (hL : LocallyFinite fun s : L.faces => ((↑) : L.space → E) ⁻¹' convexHull ℝ (s : Set E))
     (hK : LocallyFinite fun s : K.faces => ((↑) : K.space → E) ⁻¹' convexHull ℝ (s : Set E)) :
-    h.carrierSimplicialMap.IsSimplicialApproximation
-      (((L.realizationHomeomorph hL).trans (Homeomorph.setCongr h.space_eq)).trans
-        (K.realizationHomeomorph hK).symm) :=
-  h.isSimplicialApproximation_carrierSimplicialMap
-    (h.realizationToAmbient_realizationHomeomorph_trans hL hK)
+    h.carrierSimplicialMap.IsSimplicialApproximation (h.vertexSchemeRealizationHomeomorph hL hK) :=
+  h.isSimplicialApproximation_carrierSimplicialMap (by simp)
 
 end Geometry.SimplicialComplex
 
