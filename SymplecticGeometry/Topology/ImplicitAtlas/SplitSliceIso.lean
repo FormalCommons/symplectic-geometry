@@ -9,10 +9,15 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Topology.ImplicitAtlas.SplitTrace
 
 /-!
-# The slice isomorphisms of `s_(K ∖ J)` on the first slice and on `C_JK`
+# The slice isomorphisms of the two steps of the split coordinate and of the slices over `X_J^reg`
 
-Let `𝒜` be an implicit atlas with boundary and `I ⊆ J ⊆ K`. The map `s_(K ∖ J)` on `X_K^reg` is a
-normal coordinate of two slices: of the first slice of the split normal coordinate of `C_IK`
+Let `𝒜` be an implicit atlas with boundary and `I ⊆ J ⊆ K`. The split normal coordinate of
+`C_IK` is taken in two steps, first `s_(K ∖ J)` and then `s_(J ∖ I)`. This file compares the
+slice isomorphism of each step with that of the matching slice over `X_J^reg`: the first step
+on the common trace `W` of the first slice and `C_JK`, the second step read on `C_IK`.
+
+For the first step, the map `s_(K ∖ J)` on `X_K^reg` is a normal coordinate of two
+slices: of the first slice of the split normal coordinate of `C_IK`
 (`SymplecticGeometry.IsNormalCoordinate.fstSlice`), for the model `𝓘(ℝ, E_(J ∖ I)).prod` of that
 of `X_I^reg` (`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_kuranishiSdiff_fstSlice`),
 and of the slice `C_JK` of `X_K^reg` over `X_J^reg`, for the model of `X_J^reg`
@@ -303,14 +308,12 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
   let := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
   let := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace
   -- the two second-step normal coordinates pulled back to `W`, in the form `ν ∘ g₁` and `ν ∘ g₂`
-  -- that the lemma for a local homeomorphism takes; the lemmas of `SplitTrace.lean` state them
-  -- with the composites unfolded
+  -- that the lemma for a local homeomorphism takes; the first is built here, since
+  -- `isNormalCoordinate_sndSlice_regLocusSplitTrace` states it with the composite unfolded
   have n₁ := h.isNormalCoordinate_sndSlice.comp
     (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK)
     (𝒜.regLocusSplitTraceToFstSlice_mem_interior_iff hIJ hJK)
-  have n₂ := (𝒜.isNormalCoordinate_kuranishiSdiff_comp_regLocusSliceFootprint hIJ hJK).comp
-    (𝒜.isLocalHomeomorph_regLocusSplitTraceToRegLocusSlice hIJ hJK)
-    (𝒜.regLocusSplitTraceToRegLocusSlice_mem_interior_iff hIJ hJK)
+  have n₂ := 𝒜.isNormalCoordinate_regLocusSliceFootprint_regLocusSplitTrace hIJ hJK
   -- read each second-step slice isomorphism on its preimage in `W`, through `C_IK`
   have e₁ := h.isNormalCoordinate_sndSlice
     |>.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph' k
