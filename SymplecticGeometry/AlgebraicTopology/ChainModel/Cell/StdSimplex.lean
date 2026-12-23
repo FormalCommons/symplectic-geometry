@@ -186,6 +186,8 @@ def stdSimplexCongr (e : ι ≃ κ) : Iso (stdSimplex ι) (stdSimplex κ) where
   idxIso :=
     { toEquiv := e.finsetCongrOrderIso.toEquiv.subtypeEquiv fun _ => by
         rw [Equiv.toEquiv_finsetCongrOrderIso, Equiv.finsetCongr_apply, Finset.map_nonempty]
+      -- `Equiv.subtypeEquiv_apply` holds by definition, and the order of a subtype is that of
+      -- the values.
       map_rel_iff' := Subtype.coe_le_coe.symm.trans
         (e.finsetCongrOrderIso.le_iff_le.trans Subtype.coe_le_coe) }
   stratum_apply' x := Subtype.ext <| by
