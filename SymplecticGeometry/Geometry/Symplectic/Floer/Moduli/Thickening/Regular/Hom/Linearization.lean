@@ -276,6 +276,61 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   rw [regSphereTerm_comp_puncturedHomeomorph f w α (e α) u _ ha z]
   exact LinearMap.congr_fun (hlin.complexAntilinearPart_comp_right _) V
 
+
+/-- **The linearization on a sphere under an isomorphism.** For an isomorphism `f : x ⟶ y` of
+thickened trajectories, with isomorphism of domains `ε`, a family `w` of unfoldings at the points
+`y.b α` and a variation `v` of `x`, the linearization of `y` for `w` along the variation
+`Variation.map f v` carried along `f`, at the point `ε.toIso.componentDiffeomorph a z` of the
+component `ε.toIso.vertexEquiv a`, composed with the real differential at `z` of
+`ε.toIso.componentDiffeomorph a`, is that of `x` for the unfoldings transported along `Iso.b_eq`
+along `v`, at the point `z` of the component `a`. -/
+theorem sphereLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α))
+    (v : x.Variation) {a : x.domain.V} (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    (y.sphereLinearization w (v.map f)
+        (mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff f.val.hom.domainIso).1 ha)
+        (f.val.hom.domainIso.toIso.componentDiffeomorph a z)).comp
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (f.val.hom.domainIso.toIso.componentDiffeomorph a) z) =
+      x.sphereLinearization (fun α ↦ Iso.b_eq f α ▸ w α) v ha z := by
+  set ε := f.val.hom.domainIso
+  set φ := ε.toIso.componentDiffeomorph a
+  set ha' := mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 ha
+  have hpt (τ : ℝ) : v.u τ (x.domain.spherePoint ha z) =
+      (v.map f).u τ (y.domain.spherePoint ha' (φ z)) := by
+    rw [← Variation.map_u_puncturedHomeomorph f v τ,
+      TrajectoryDomain.puncturedHomeomorph_spherePoint]
+  have hop (τ : ℝ) : x.sphereOperator (fun α ↦ Iso.b_eq f α ▸ w α) (v.u τ) (v.e τ)
+      (v.flowLine τ) ha z =
+      (y.sphereOperator w ((v.map f).u τ) ((v.map f).e τ) ((v.map f).flowLine τ) ha'
+        (φ z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) := by
+    rw [← funext (Variation.map_u_puncturedHomeomorph f v τ), Variation.map_e]
+    exact sphereOperator_comp_puncturedHomeomorph f w _ _
+      (Variation.cylinderShift_vadd_flowLine_map f v τ) ha z
+  rw [sphereLinearization_def, sphereLinearization_def,
+    StableMap.sectionDeriv_eq_deriv_self
+      ((StableMap.IsSmoothFamily.continuous (v.map f).isSmoothFamily_sphere _).continuousAt),
+    StableMap.sectionDeriv_eq_deriv_self
+      ((StableMap.IsSmoothFamily.continuous v.isSmoothFamily_sphere _).continuousAt)]
+  -- the derivative of a family of maps composed with a fixed isomorphism `B`, with no
+  -- differentiability: composing with `B` is a continuous linear equivalence
+  have key (B : ℂ →L[ℝ] ℂ) (hB : B.IsInvertible) (R R' : ℝ → ℂ →L[ℝ] E)
+      (hR : ∀ t, R' t = (R t).comp B) : (deriv R 0).comp B = deriv R' 0 := by
+    obtain ⟨e, rfl⟩ := hB
+    have hL : R' = e.symm.arrowCongr (ContinuousLinearEquiv.refl ℝ E) ∘ R :=
+      funext fun t ↦ ContinuousLinearMap.ext fun V ↦ by simp [hR]
+    rw [hL, ← fderiv_apply_one_eq_deriv, ← fderiv_apply_one_eq_deriv,
+      ContinuousLinearEquiv.comp_fderiv]
+    ext V
+    simp
+  have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).IsInvertible := by
+    have h := (φ.restrictScalars' ℝ).isInvertible_mfderiv (x := z) (by simp)
+    rwa [Diffeomorph.coe_restrictScalars'] at h
+  refine key _ hB _ _ fun t ↦ ?_
+  rw [StableMap.sectionInChart_def, StableMap.sectionInChart_def]
+  dsimp only
+  rw [hop t]
+  rw [hpt t, hpt 0]
+  exact (ContinuousLinearMap.comp_assoc _ _ _).symm
+
 end ThickenedTrajectory
 
 end SymplecticGeometry.Floer
