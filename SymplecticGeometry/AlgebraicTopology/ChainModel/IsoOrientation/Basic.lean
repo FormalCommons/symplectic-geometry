@@ -44,13 +44,12 @@ coordinates of `e x` are those of `x` pushed forward along `φ`. Then `φ` is a 
 map of relative top cycles of `φ`. The proof compares the two sides in singular homology: under
 the identifications `SymplecticGeometry.PLCell.realizationPolyhedronPairIso` of the pairs of
 closed strata with pairs of polyhedra, the map of pairs of `e` is the map of pairs of polyhedra of
-`φ`, and its effect on singular homology is computed by the naturality of the comparison between
-relative simplicial and singular homology
-(`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`) and of the
-identification of relative top cycles with top-degree homology
-(`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology_relativeTopCyclesMap`). Since the
-dimensions of `s` and of `e.idxIso s` agree only propositionally, the steps that involve the
-orientation module of `Y` take a degree `n` and an equality `Y.dim t = n`, which `subst` removes.
+`φ`. On the singular classes of relative top cycles, the map of pairs of polyhedra of `φ` acts as
+the map of relative top cycles of `φ`
+(`relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap` in the namespace
+`PreAbstractSimplicialComplex`). Since the dimensions of `s` and of `e.idxIso s` agree only
+propositionally, the steps that involve the orientation module of `Y` take a degree `n` and an
+equality `Y.dim t = n`, which `subst` removes.
 
 The isomorphisms of cells `SymplecticGeometry.PLCell.faceTopIso` and
 `SymplecticGeometry.PLCell.faceFaceIso` are realized by the inclusions of vertices
@@ -448,21 +447,8 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap {s : X.Idx} {t : Y.Idx}
     realizationPolyhedronPairIso_hom_comp_closedStratumPairHom e hφ h ht,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
   refine congrArg (ModuleCat.Hom.hom _) ?_
-  -- Move `relativeTopCyclesMap` through the identifications with relative simplicial homology,
-  -- then through the comparison with singular homology by its naturality.
-  rw [relativeTopCyclesAddEquiv_relativeTopCyclesMap,
-    relativeTopCyclesEquivHomology_relativeTopCyclesMap (X.subcomplex_le s)
-      (Y.subcomplex_le t) hk hk' (g := vertexSimplicialMap e hφ)]
-  have hnat := congrArg (fun f ↦ ModuleCat.Hom.hom f
-      (relativeTopCyclesEquivHomology (X.subcomplex_le s) hk
-        ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s) z₀)))
-    (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (ULift.{u} ℤ)
-      (vertexSimplicialMap e hφ) ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))
-      ((Y.subcomplex t).pseudomanifoldBoundary_le (k := X.dim s))
-      (map_subcomplex_le_subcomplex e hφ h)
-      (map_pseudomanifoldBoundary_le_pseudomanifoldBoundary e hφ h rfl ht) (X.dim s))
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
-  exact hnat.symm
+  exact (relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap
+    (X.subcomplex_le s) (Y.subcomplex_le t) hk hk' _ _ _ z₀).symm
 
 /-- **Transport of orientation modules along a map of vertices increasing on each face.** Let
 `φ` be a map of vertices that realizes `e` through the triangulations: the barycentric

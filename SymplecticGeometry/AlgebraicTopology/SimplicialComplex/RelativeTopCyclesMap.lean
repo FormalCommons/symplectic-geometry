@@ -5,9 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomology
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import TauCeti.Algebra.Homology.ModuleCat.Basic
 
@@ -26,6 +29,12 @@ identifications of relative top cycles used in the library:
   for a simplicial map `g : A → A'` of ambient complexes, the map of relative top cycles is the map
   in homology of the relative chain map of `g`;
 * with a change of coefficients (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
+
+Putting these together with the naturality of the comparison between relative simplicial and
+singular homology (`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`),
+the singular class of the image of a relative top cycle is the image of its singular class under
+the map of pairs of polyhedra of `g`, both for the comparison isomorphism and for the class of
+the affine singular chain (`TauCeti.relativeAffineSingularChainMap`).
 
 No injectivity of `f` is needed. The map sends the identity to the identity and composites to
 composites. When `f` is strictly increasing on each face of `K`, the map keeps the coefficient of
@@ -54,6 +63,11 @@ each simplex and moves its vertex set by `f`; the case `f = Subtype.val` is
   homology of `TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap`.
 * `PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv_relativeTopCyclesMap`: the map commutes
   with a change of coefficients.
+* `relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap` and
+  `homologyMap_relativeAffineSingularChainMap_relativeTopCyclesMap`, in the namespace
+  `PreAbstractSimplicialComplex`: the singular class, and the class of the affine singular chain,
+  of the image of a relative top cycle is the image of that of the cycle under the map of pairs of
+  polyhedra of `g`.
 
 ## References
 
@@ -231,6 +245,73 @@ theorem relativeTopCyclesEquivHomology_relativeTopCyclesMap
     relativeOrderedSimplicialChainComplexSimplicialMap_f, ModuleCat.ofHom_apply]
 
 end Homology
+
+section SingularHomology
+
+open AbstractSimplicialComplex
+
+variable {ι κ : Type u} [LinearOrder ι] [LinearOrder κ] {K : PreAbstractSimplicialComplex ι}
+  {K' : PreAbstractSimplicialComplex κ} {A : AbstractSimplicialComplex ι}
+  {A' : AbstractSimplicialComplex κ}
+  {g : SimplicialMap A.toPreAbstractSimplicialComplex A'.toPreAbstractSimplicialComplex}
+  {R : Type*} [Ring R] {S : Type u} [Ring S] {k : ℕ}
+
+/-- **The singular class of the image of a relative top cycle.** Read a relative top cycle in
+singular homology by moving it to top-degree relative homology (`relativeTopCyclesEquivHomology`)
+and then along `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology`. Let `g : A → A'` be
+a simplicial map of ambient complexes sending the faces of `K` to faces of `K'` and the faces of
+the boundary subcomplex of `K` to faces of that of `K'`, and `e : R ≃+* S` a ring isomorphism.
+For a relative top cycle `z` of `K` with coefficients in `R`, the singular class of
+`relativeTopCyclesMap R hK hB z`, with coefficients moved to `S` by `e`, is the image of that of
+`z` under the map of relative singular homology of the map of pairs of polyhedra of `g`. -/
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex) (hKA' : K' ≤ A'.toPreAbstractSimplicialComplex)
+    (hk : ∀ σ ∈ K, σ.card ≤ k + 1) (hk' : ∀ σ ∈ K', σ.card ≤ k + 1) (hK : K.map g ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map g ≤ K'.pseudomanifoldBoundary k) (e : R ≃+* S)
+    (z : K.relativeTopCycles R k) :
+    (relativeOrderedSimplicialHomologyIsoSingularHomology A' S
+        (K'.pseudomanifoldBoundary_le k) k).hom
+        (relativeTopCyclesEquivHomology hKA' hk'
+          (K'.relativeTopCyclesAddEquiv e k (relativeTopCyclesMap R hK hB z))) =
+      TopPair.singularHomologyMap
+        (realizationPolyhedronPairMap g (K.pseudomanifoldBoundary_le k)
+          (K'.pseudomanifoldBoundary_le k) hK hB) (ModuleCat.of S S) k
+        ((relativeOrderedSimplicialHomologyIsoSingularHomology A S
+          (K.pseudomanifoldBoundary_le k) k).hom
+          (relativeTopCyclesEquivHomology hKA hk (K.relativeTopCyclesAddEquiv e k z))) := by
+  rw [relativeTopCyclesAddEquiv_relativeTopCyclesMap,
+    relativeTopCyclesEquivHomology_relativeTopCyclesMap hKA hKA' hk hk' hK hB]
+  exact ConcreteCategory.congr_hom
+    (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality S g
+      (K.pseudomanifoldBoundary_le k) (K'.pseudomanifoldBoundary_le k) hK hB k) _
+
+/-- The affine form of
+`relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap`: the class of the
+affine singular chain (`TauCeti.relativeAffineSingularChainMap`) of
+`relativeTopCyclesMap R hK hB z`, with coefficients moved from `R` to `S` by `e`, is the image of
+that of `z` under the map of relative singular homology of the map of pairs of polyhedra of
+`g`. -/
+theorem homologyMap_relativeAffineSingularChainMap_relativeTopCyclesMap
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex) (hKA' : K' ≤ A'.toPreAbstractSimplicialComplex)
+    (hk : ∀ σ ∈ K, σ.card ≤ k + 1) (hk' : ∀ σ ∈ K', σ.card ≤ k + 1) (hK : K.map g ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map g ≤ K'.pseudomanifoldBoundary k) (e : R ≃+* S)
+    (z : K.relativeTopCycles R k) :
+    HomologicalComplex.homologyMap
+        (relativeAffineSingularChainMap S (K'.pseudomanifoldBoundary_le k)) k
+        (relativeTopCyclesEquivHomology hKA' hk'
+          (K'.relativeTopCyclesAddEquiv e k (relativeTopCyclesMap R hK hB z))) =
+      TopPair.singularHomologyMap
+        (realizationPolyhedronPairMap g (K.pseudomanifoldBoundary_le k)
+          (K'.pseudomanifoldBoundary_le k) hK hB) (ModuleCat.of S S) k
+        (HomologicalComplex.homologyMap
+          (relativeAffineSingularChainMap S (K.pseudomanifoldBoundary_le k)) k
+          (relativeTopCyclesEquivHomology hKA hk (K.relativeTopCyclesAddEquiv e k z))) := by
+  rw [← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
+    ← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap]
+  exact relativeOrderedSimplicialHomologyIsoSingularHomology_relativeTopCyclesMap
+    hKA hKA' hk hk' hK hB e z
+
+end SingularHomology
 
 end PreAbstractSimplicialComplex
 
