@@ -10,6 +10,7 @@ public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
 public import SymplecticGeometry.Topology.Homotopy.Curry
 public import TauCeti.Algebra.Homology.ModuleCat.Basic
+public import TauCeti.AlgebraicTopology.EilenbergMacLane.Basic
 public import TauCeti.AlgebraicTopology.Homotopy.LoopSpace.TorusClass
 public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
@@ -117,7 +118,9 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   class of a constant loop at `m`, the torus classes are the Hurewicz classes of `π₂(X, m)`
   (`SymplecticGeometry.torusClasses_const`, by Tau Ceti's
   `TauCeti.range_freeLoopTorusClassHom_const`), and in a path-connected space the spherical
-  classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`).
+  classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`). They vanish when
+  `π₂(X, m)` is trivial (`SymplecticGeometry.torusClasses_const_eq_bot`), in particular when `X` is
+  aspherical (`SymplecticGeometry.torusClasses_const_eq_bot_of_isAspherical`).
 * Transposed cylinders and the Hurewicz classes at every loop: a cylinder `w` from a loop to
   itself closes up to a torus (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), and read
   with its two coordinates exchanged it is a cylinder from the loop `[s] ↦ w (s, 0)` traced by the
@@ -176,7 +179,8 @@ chains is zero in `H₂(X; ℤ)`, a finer relation that needs no assumption on `
 
 ## References
 
-* [V. L. Ginzburg, B. Z. Gürel, *Conley conjecture revisited*][GinzburgGurel2016], §2.1
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
+  closed symplectic manifolds*][GinzburgGurel2016], §2.1
 -/
 
 public section
@@ -1228,6 +1232,22 @@ theorem torusClasses_const_eq_sphericalClasses [PathConnectedSpace X] (m : X) :
     torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
       sphericalClasses X 1 := by
   rw [torusClasses_const, sphericalClasses_eq_range m]
+
+/-- **A space with trivial second homotopy group has no torus classes of constant loops.** If
+`π₂(X, m)` is trivial, the torus classes of the class of the constant loop at `m` are zero. -/
+theorem torusClasses_const_eq_bot (m : X) [Subsingleton (HomotopyGroup (Fin 2) X m)] :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) = ⊥ := by
+  rw [torusClasses_const, eq_bot_iff]
+  rintro _ ⟨a, rfl⟩
+  rw [Subsingleton.elim a 0, map_zero]
+  exact zero_mem _
+
+/-- **An aspherical space has no torus classes of constant loops.** If `X` is aspherical at `m`,
+the torus classes of the class of the constant loop at `m` are zero. -/
+theorem torusClasses_const_eq_bot_of_isAspherical {m : X} (h : IsAspherical X m) :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) = ⊥ :=
+  have := h.subsingleton_homotopyGroup 0
+  torusClasses_const_eq_bot m
 
 /-- **The Hurewicz classes lie among the torus classes of every loop.** If `m` is joined by a path
 to the base point `x 0` of a loop `x`, then the image of the Hurewicz map
