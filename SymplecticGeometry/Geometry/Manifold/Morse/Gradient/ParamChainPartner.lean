@@ -73,7 +73,7 @@ public section
 universe u
 
 open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
-open scoped ContDiff Manifold NNReal
+open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
 
@@ -130,22 +130,7 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂0 : 0 ≤ ρ₂) (hρ₂ : ρ₂ < r')
     (ha'0 : 0 < a') (ha' : a' ≤ a)
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hΦkc : ContinuousOn (fun q : ℝ × ((D.B k).stable × (D.B k).unstable) ↦ D.Φ k q.1 q.2)
-      (Icc 0 1 ×ˢ (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-        closedBall (0 : (D.B k).unstable) (D.r k))))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k s q).1 = 0)
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax' : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -153,18 +138,7 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
-    (hΦk₁ : IsBoxSemiflow (D.Φ (k + 1)) r') {S₁ : ℝ≥0}
-    (hFB : FlowBoxEstimates (D.Φ (k + 1)) r' S₁)
-    (hadd₁ : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r',
-      D.Φ (k + 1) s' q ∈ closedBall 0 r' ×ˢ closedBall 0 r' →
-        D.Φ (k + 1) (s + s') q = D.Φ (k + 1) s (D.Φ (k + 1) s' q))
-    (hcont₁ : ContinuousOn
-      (fun s : ℝ × ((D.B (k + 1)).stable × (D.B (k + 1)).unstable) ↦ D.Φ (k + 1) (-s.1) s.2)
-      (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) r')))
-    (hax₁ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r', q.2 = 0 → (D.Φ (k + 1) (-s) q).2 = 0)
+    (hΦk₁ : IsBoxFlow (D.Φ (k + 1)) r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
@@ -202,8 +176,7 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
   have hε₁ : 0 < ε₁ := lt_min hε (by linarith)
   obtain ⟨ε₀m, hε₀m, a₀, ha₀, ηm, hηm, hmove⟩ :=
     hs.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt hP hE hdet hind hρ₂0 hρ₂ ha'0
-      ha' hΦ hΦk hΦkc hax hadd hcont hax' hexp hρr hγr ha₁ hm hread hΦk₁ hFB hadd₁ hcont₁ hax₁
-      hread' hzr hε' hε₁
+      ha' hΦ hΦk hρr hγr ha₁ hm hread hΦk₁ hread' hzr hε' hε₁
   set η := min ηm ε
   have hη : 0 < η := lt_min hηm hε
   -- The orbits near `x₁` reach the slice `pr ∘ readStable ∈ H` in a time `|t| < η`.
