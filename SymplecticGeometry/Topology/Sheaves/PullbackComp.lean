@@ -96,7 +96,8 @@ functors, whose hypotheses hold for the same reason.
 * `TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`: likewise, the
   inverse of `TopCat.Sheaf.pushforwardId` at `F` on stalks, read through
   `TopCat.Presheaf.stalkPushforward` for `𝟙 Y`, is the identity.
-* `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`.
+* `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
+  an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
   left and right units, as isomorphisms of functors through `TopCat.Sheaf.pullbackIdIso`, with
   their components `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_id_comp`,
@@ -497,29 +498,36 @@ theorem stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward (F : Y.Shea
 
 /-- Associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`. For continuous maps `f : W ⟶ X`,
 `g : X ⟶ Y` and `h : Y ⟶ Z` and factorizations `g ≫ h = k`, `f ≫ k = l`, `f ≫ g = m` and
-`m ≫ h = l`, the two isomorphisms `f^* g^* h^* F ≅ l^* F` at a sheaf `F` on `Z`, one through
-`f^* k^* F` and one through `m^* h^* F`, agree. This is Tau Ceti's
+`m ≫ h = l`, the two isomorphisms `h^* ⋙ g^* ⋙ f^* ≅ l^*` of functors, one through `h^* ⋙ m^*`
+and one through `k^* ⋙ f^*`, agree. This is Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackComp'_assoc` for the preimage functors, whose condition holds
 because there is at most one morphism between two open sets. -/
-@[reassoc]
 theorem pullbackCompIsoOfEq_comp {W : TopCat.{v}} {f : W ⟶ X} {g : X ⟶ Y} {h : Y ⟶ Z}
+    {k : X ⟶ Z} {l : W ⟶ Z} {m : W ⟶ Y} (w : g ≫ h = k) (w' : f ≫ k = l) (e : f ≫ g = m)
+    (e' : m ≫ h = l) :
+    Functor.isoWhiskerLeft (pullback A h) (pullbackCompIsoOfEq A e) ≪≫ pullbackCompIsoOfEq A e' =
+      (Functor.associator _ _ _).symm ≪≫
+        Functor.isoWhiskerRight (pullbackCompIsoOfEq A w) (pullback A f) ≪≫
+          pullbackCompIsoOfEq A w' := by
+  simp only [pullbackCompIsoOfEq_eq]
+  exact Functor.sheafPullbackComp'_assoc ((Opens.mapComp g h).symm ≪≫ Opens.mapIso _ _ w)
+    ((Opens.mapComp f g).symm ≪≫ Opens.mapIso _ _ e)
+    ((Opens.mapComp f k).symm ≪≫ Opens.mapIso _ _ w')
+    ((Opens.mapComp m h).symm ≪≫ Opens.mapIso _ _ e') A (Opens.grothendieckTopology Z)
+    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) (Opens.grothendieckTopology W)
+    (fun _ ↦ Subsingleton.elim _ _)
+
+/-- The component at a sheaf `F` on `Z` of `pullbackCompIsoOfEq_comp`: the two isomorphisms
+`f^* g^* h^* F ≅ l^* F`, one through `f^* k^* F` and one through `m^* h^* F`, agree. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_hom_app_comp {W : TopCat.{v}} {f : W ⟶ X} {g : X ⟶ Y} {h : Y ⟶ Z}
     {k : X ⟶ Z} {l : W ⟶ Z} {m : W ⟶ Y} (w : g ≫ h = k) (w' : f ≫ k = l) (e : f ≫ g = m)
     (e' : m ≫ h = l) (F : Z.Sheaf A) :
     (pullback A f).map ((pullbackCompIsoOfEq A w).hom.app F) ≫
         (pullbackCompIsoOfEq A w').hom.app F =
       (pullbackCompIsoOfEq A e).hom.app ((pullback A h).obj F) ≫
         (pullbackCompIsoOfEq A e').hom.app F := by
-  have hc := Functor.sheafPullbackComp'_assoc ((Opens.mapComp g h).symm ≪≫ Opens.mapIso _ _ w)
-    ((Opens.mapComp f g).symm ≪≫ Opens.mapIso _ _ e)
-    ((Opens.mapComp f k).symm ≪≫ Opens.mapIso _ _ w')
-    ((Opens.mapComp m h).symm ≪≫ Opens.mapIso _ _ e') A (Opens.grothendieckTopology Z)
-    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) (Opens.grothendieckTopology W)
-    (fun _ ↦ Subsingleton.elim _ _)
-  -- Tau Ceti's lemma is stated for `sheafPullback`, of which `TopCat.Sheaf.pullback` is the
-  -- instance for the preimage functors
-  simp only [pullbackCompIsoOfEq_eq]
-  unfold pullback
-  simpa using (congrArg (fun φ ↦ φ.hom.app F) hc).symm
+  simpa using (congrArg (fun φ ↦ φ.hom.app F) (pullbackCompIsoOfEq_comp (A := A) w w' e e')).symm
 
 end TopCat.Sheaf
 
