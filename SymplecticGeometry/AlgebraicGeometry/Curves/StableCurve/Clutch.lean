@@ -266,17 +266,10 @@ theorem flagPointToward_clutch_inl_inr (v : C₁.V) (w : C₂.V) :
     rw [C₁.pointToward_of_fst_eq hv,
       flagPointToward_eq_flagPoint hs (crosses_serreGraph_clutch_inl_inr_none C₁.isTree C₂.isTree
         _ _), flagPoint_clutch_none_false]
-  rw [C₁.pointToward_of_fst_ne hv]
-  refine flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
-    (fun e ↦ (some (.inl e.1), e.2)) id (fun e hes _ ↦ ?_)
-    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inr_iff C₁.isTree C₂.isTree).2 hec)
-    (fun e _ _ ↦ ?_)
-  · rw [← hes]
-    exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
-      (d₂ := C₂.data) C₁.marking C₂.marking e
-  · rw [flagPoint_clutch_some_inl]
-    -- The two sides agree by eta for the pair `e`.
-    rfl
+  rw [C₁.pointToward_of_fst_ne hv, ← flagPointToward_clutch_inl_inl C₁ C₂]
+  exact flagPointToward_eq_of_isBetween (by rwa [Ne, Sum.inl.injEq, eq_comm])
+    ((isBetween_serreGraph_clutch_inl_inr_iff C₁.isTree C₂.isTree).2
+      (.inl ⟨_, SerreGraph.isBetween_right (C₁.isTree.nonempty_path _ _), rfl⟩))
 
 /-- **From a component of `C₂` toward a component of `C₁`, the flag point of the clutching is
 the projection of the glued mark `none` in `C₂`**: the flag point on `v` toward the component of
@@ -290,17 +283,10 @@ theorem flagPointToward_clutch_inr_inl (v : C₂.V) (w : C₁.V) :
     rw [C₂.pointToward_of_fst_eq hv,
       flagPointToward_eq_flagPoint hs (crosses_serreGraph_clutch_inr_inl_none C₁.isTree C₂.isTree
         _ _), flagPoint_clutch_none_true]
-  rw [C₂.pointToward_of_fst_ne hv]
-  refine flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
-    (fun e ↦ (some (.inr e.1), e.2)) id (fun e hes _ ↦ ?_)
-    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inl_iff C₁.isTree C₂.isTree).2 hec)
-    (fun e _ _ ↦ ?_)
-  · rw [← hes]
-    exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
-      (d₁ := C₁.data) C₁.marking C₂.marking e
-  · rw [flagPoint_clutch_some_inr]
-    -- The two sides agree by eta for the pair `e`.
-    rfl
+  rw [C₂.pointToward_of_fst_ne hv, ← flagPointToward_clutch_inr_inr C₁ C₂]
+  exact flagPointToward_eq_of_isBetween (by rwa [Ne, Sum.inr.injEq, eq_comm])
+    ((isBetween_serreGraph_clutch_inr_inl_iff C₁.isTree C₂.isTree).2
+      (.inl ⟨_, SerreGraph.isBetween_right (C₂.isTree.nonempty_path _ _), rfl⟩))
 
 /-- **Onto a component of `C₁`, a mark of `C₂` projects in the clutching where the glued mark
 `none` projects in `C₁`.** -/
