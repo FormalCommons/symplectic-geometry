@@ -18,10 +18,11 @@ segment of `α` that does not lie over a puncture
 (`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), so a point of the
 punctured domain (`Floer.ThickenedTrajectory.extraMarkPoint`), and the map of `x`, read through the
 face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the divisor of `α`
-(`Floer.ThickenedTrajectory.faceMap_mem_divisor`). On a cylinder the mark is the point of some
-coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and then lies at `e^{2π(s + i t)}`
-on its component of the segment (`snd_marking_point_inr_eq_of_cylinderPoint_eq`); on a sphere it
-is the point
+(`Floer.ThickenedTrajectory.faceMap_mem_divisor`), away from its essential boundary
+(`Floer.ThickenedTrajectory.faceMap_notMem_essBoundary`). On a cylinder the mark is the point of
+some coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and then lies at
+`e^{2π(s + i t)}` on its component of the segment (`snd_marking_point_inr_eq_of_cylinderPoint_eq`);
+on a sphere it is the point
 `spherePoint` of its position (`spherePoint_eq_extraMarkPoint`); in both cases the map read
 through the face on that component is transverse to the divisor at the mark and sends it into
 the divisor (`isTransverseAt_cylinder_extraMark`, `faceMap_cylinderPoint_mem_divisor`,
@@ -124,6 +125,17 @@ map of `x` read through the face of the place of `α` takes a value in the divis
 theorem faceMap_mem_divisor (α : A) (k : Fin α.val.2.r) :
     x.faceMap α.val.fst.val.e (x.extraMarkPoint α k) ∈ simplexIncl M _ '' α.val.2.divisor :=
   (x.mem_divisor_iff α _ ⟨_, mem_range_self _, rfl⟩).2 ⟨k, rfl⟩
+
+/-- **The map sends each extra mark off the essential boundary of the divisor.** At the extra
+mark `k` of a datum `α`, the map of `x` read through the face of the place of `α` takes a value
+outside the essential boundary of the divisor of `α`. -/
+theorem faceMap_notMem_essBoundary (α : A) (k : Fin α.val.2.r) :
+    x.faceMap α.val.fst.val.e (x.extraMarkPoint α k) ∉
+      simplexIncl M _ '' essBoundary I α.val.2.divisor := by
+  rw [← ThickeningDatum.essBoundary_def]
+  refine Set.disjoint_left.1 (x.disjoint_closure_essBoundary α) (subset_closure ⟨_, ?_, rfl⟩)
+  rw [mem_ofPred_eq, coe_extraMarkPoint]
+  exact mem_image_of_mem _ (mem_range_self _)
 
 /-- If the `k`-th extra mark of `α` lies on the cylinder `i`, it is the point of that cylinder of
 some coordinates `(s, t)`. -/
