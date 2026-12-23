@@ -100,12 +100,12 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
       h.isNormalCoordinate_fstSlice.orientationSheafStalkEquiv k
           ⟨x, h.subset_fstSlice x.property⟩ hxT
           ((h.isNormalCoordinate_fstSlice.mem_interior_iff _).2 hxT) ≪≫ₗ
-        TensorProduct.congr (LinearEquiv.refl k _)
+        LinearEquiv.lTensor _
           (h.isNormalCoordinate_sndSlice.orientationSheafStalkEquiv k
               ⟨⟨x, h.subset_fstSlice x.property⟩, h.mem_sndSlice_iff.2 x.property⟩
               ((h.isNormalCoordinate_fstSlice.mem_interior_iff _).2 hxT)
               ((h.mem_interior_sndSlice_iff _).2 hxT) ≪≫ₗ
-            TensorProduct.congr (LinearEquiv.refl k _)
+            LinearEquiv.lTensor _
               (orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂
                   h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph
                   ⟨⟨x, h.subset_fstSlice x.property⟩, h.mem_sndSlice_iff.2 x.property⟩ ≪≫
@@ -158,9 +158,9 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
   induction t using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, TensorProduct.tmul_add, ha, hb]
   | tmul u₂ w =>
-  simp only [TensorProduct.congr_tmul, LinearEquiv.refl_apply, LinearEquiv.apply_symm_apply,
-    LinearEquiv.trans_apply, TensorProduct.assoc_symm_tmul, TensorProduct.map_tmul,
-    LinearMap.id_apply]
+  simp only [TensorProduct.congr_tmul, LinearEquiv.lTensor_tmul, LinearEquiv.refl_apply,
+    LinearEquiv.apply_symm_apply, LinearEquiv.trans_apply, TensorProduct.assoc_symm_tmul,
+    LinearMap.lTensor_tmul]
   -- the reassociation splits off the orientation line of `F₁`, and excision and `id × g` act on
   -- the second factor
   rw [orientationLineCross_assoc k F₁ F₂ x _ _ finrank_prod.symm
@@ -175,7 +175,7 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
   -- the stalk isomorphism of the second step, read in local homology
   have hR := he₂.orientationLineCross_map_orientationSheafStalkEquiv k x₂ hx₂ hx₁T hx₂C
     ((he₂.orientationSheafStalkEquiv k x₂ hx₂ hx₁T hx₂C).symm (u₂ ⊗ₜ[k] w))
-  rw [LinearEquiv.apply_symm_apply, TensorProduct.map_tmul, LinearMap.id_apply] at hR
+  rw [LinearEquiv.apply_symm_apply, LinearMap.lTensor_tmul] at hR
   refine (Eq.trans ?_ (congrArg (fun y ↦ (localHomologyMap (ModuleCat.of k k)
       (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice))
       (Subtype.val_injective.preimage_singleton ⟨x₁, hx₁T⟩).subset
