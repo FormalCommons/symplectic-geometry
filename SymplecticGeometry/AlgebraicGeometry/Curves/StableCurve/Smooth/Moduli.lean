@@ -199,19 +199,16 @@ variable (L) in
 /-- **The charted space structure of `Moduli L`**, over the Euclidean space
 `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`: its atlas is the set of charts
 `TreeCurve.moduliChart C hC` at the classes of stable trees `C`, and the chart at a point `w` is
-the chart at a stable tree whose class is `w` (`TreeCurve.exists_toModuli_eq`).
+the chart at the chosen stable tree `TreeCurve.reprTree w`, whose class is `w`.
 
 It is a scoped instance, so that it is opt-in; once the scope is opened it charts every
 `Moduli L'` with `L'` finite, `Moduli (Option L)` included. -/
 noncomputable scoped instance chartedSpace :
     ChartedSpace (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (Moduli L) where
   atlas := {e | ∃ (C : TreeCurve L) (hC : C.IsStable), e = C.moduliChart hC}
-  chartAt w := (TreeCurve.exists_toModuli_eq w).choose.moduliChart
-    (TreeCurve.exists_toModuli_eq w).choose_spec.choose
+  chartAt w := (TreeCurve.reprTree w).moduliChart (TreeCurve.isStable_reprTree w)
   mem_chart_source w := by
-    obtain ⟨hC, hw⟩ := (TreeCurve.exists_toModuli_eq w).choose_spec
-    have h := TreeCurve.toModuli_mem_moduliChart_source hC
-    rwa [hw] at h
+    simpa using TreeCurve.toModuli_mem_moduliChart_source (TreeCurve.isStable_reprTree w)
   chart_mem_atlas w := ⟨_, _, rfl⟩
 
 /-- The charts of the atlas of `Moduli L` are the charts at the classes of stable trees. -/
@@ -221,12 +218,18 @@ theorem mem_atlas_iff {e : OpenPartialHomeomorph (Moduli L)
       ∃ (C : TreeCurve L) (hC : C.IsStable), e = C.moduliChart hC := by
   exact Iff.rfl
 
+/-- The chart of `Moduli L` at a point `w` is the chart at the chosen stable tree over `w`. -/
+theorem chartAt_eq (w : Moduli L) :
+    chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) w =
+      (TreeCurve.reprTree w).moduliChart (TreeCurve.isStable_reprTree w) :=
+  rfl
+
 /-- The chart of `Moduli L` at a point `w` is the chart at the class of a stable tree whose class
 is `w`. -/
 theorem exists_chartAt_eq (w : Moduli L) :
     ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w ∧
       chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) w = C.moduliChart hC :=
-  ⟨_, _, (TreeCurve.exists_toModuli_eq w).choose_spec.choose_spec, by exact rfl⟩
+  ⟨_, _, TreeCurve.toModuli_reprTree w, chartAt_eq w⟩
 
 variable (L) in
 /-- **`Moduli L` is a smooth manifold**, modelled on the Euclidean space

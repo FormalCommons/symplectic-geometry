@@ -23,7 +23,7 @@ through the marks of `fibre b`. This file gives these data for the family
 `genusZeroNodalCurveFamily r` over `GenusZeroBase r` of `GenusZeroChart/Model.lean`.
 
 Over `b`, the curve is a stable tree of spheres `genusZeroTree b` whose point of
-`Moduli (Fin 2 ⊕ Fin r)` is `b` (`exists_toModuli_eq`), read as a curve with ordered marks `Fin 2`
+`Moduli (Fin 2 ⊕ Fin r)` is `b` (`TreeCurve.reprTree`), read as a curve with ordered marks `Fin 2`
 and auxiliary marks `Fin r` (`TreeCurve.toAuxiliaryMarkedCurve`); it is a stable curve of genus
 `0` by `TreeCurve.IsStable.isStableDomainCurve`. The homeomorphism is `TreeCurve.fiberHomeomorph`
 followed by the equality of the fibre of `proj` with the fibre of the family; it sends exactly the
@@ -81,23 +81,20 @@ variable {r : ℕ}
 
 /-- **The tree over a point of the base.** For `b : GenusZeroBase r`, a stable tree of spheres
 with labels `Fin 2 ⊕ Fin r` whose point of `Moduli (Fin 2 ⊕ Fin r)` is `b`, chosen by
-`exists_toModuli_eq`. -/
+`TreeCurve.reprTree`. -/
 def genusZeroTree (b : GenusZeroBase r) : TreeCurve (Fin 2 ⊕ Fin r) :=
-  (TreeCurve.exists_toModuli_eq
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)).choose
+  TreeCurve.reprTree ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)
 
 /-- The tree over a point of the base is stable. -/
 theorem isStable_genusZeroTree (b : GenusZeroBase r) : (genusZeroTree b).IsStable :=
-  (TreeCurve.exists_toModuli_eq
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)).choose_spec.choose
+  TreeCurve.isStable_reprTree _
 
 /-- The point of `Moduli (Fin 2 ⊕ Fin r)` of the tree over `b` is `b`. -/
 @[simp]
 theorem toModuli_genusZeroTree (b : GenusZeroBase r) :
     (genusZeroTree b).toModuli (isStable_genusZeroTree b) =
       (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b :=
-  (TreeCurve.exists_toModuli_eq
-    ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)).choose_spec.choose_spec
+  TreeCurve.toModuli_reprTree _
 
 /-! ### The sections of the marks -/
 
