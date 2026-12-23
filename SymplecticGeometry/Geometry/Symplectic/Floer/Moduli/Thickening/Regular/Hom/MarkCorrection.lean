@@ -7,31 +7,25 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.MFDeriv.Translation
 
 /-!
-# The extra marks under an isomorphism of thickened Floer trajectories
+# The identifications with the fibres under an isomorphism of thickened Floer trajectories
 
-Let `e : x.Iso y` be an isomorphism of thickened Floer trajectories, and write
-`ι = TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso e.val.hom)` for the
-homeomorphism of punctured domains that it induces. This file shows that `ι` matches the extra
-marks of `x` and of `y` label by label, that the two trajectories take the same values there, and
-that the identifications `x.φ α` and `y.φ α` with the fibres of the chart of a datum `α` have
+Let `e : x.Iso y` be an isomorphism of thickened Floer trajectories and `α` a datum. This file
+shows that the identifications `x.φ α` and `y.φ α` with the fibres of the chart of `α` have
 derivatives related by the derivative of the restriction `Iso.markingIso e α` of `e` to the
 segment of `α`, and that for an extra mark on a cylinder this derivative carries the mark
-correction of `x` to that of `y`. These are steps towards the invariance of the regular locus of the
-thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 and Appendix C).
+correction of `x` to that of `y`. With the extra marks under an isomorphism
+(`Floer.ThickenedTrajectory.Iso.puncturedHomeomorph_extraMarkPoint` and the value lemmas next to
+it, in `Thickening/ExtraMark.lean`), these are steps towards the invariance of the regular locus
+of the thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 and
+Appendix C).
 
 ## Main results
 
-* `Floer.ThickenedTrajectory.Iso.puncturedHomeomorph_extraMarkPoint`: `ι` sends the `k`-th
-  extra mark of `x` for `α` to the `k`-th extra mark of `y` for `α`; this is the condition
-  `KeepsThickening.domainIso_segmentIncl_marking_point_inr` read on the glued curves.
-* `Floer.ThickenedTrajectory.Iso.map_extraMarkPoint`, `Iso.u_extraMarkPoint`,
-  `Iso.simplexCoord_extraMarkPoint`, `Iso.faceMap_extraMarkPoint`: the maps `w`, the maps `u`,
-  the simplex coordinates and the maps read through a face of `x` and of `y` agree at the two
-  marks, by `PreTrajectory.Iso.map_puncturedHomeomorph`.
 * `Floer.ThickenedTrajectory.Iso.segmentIncl_marking_point_inr_eq_cylinders`,
   `Iso.cylinderPoint_eq_extraMarkPoint`: if the `k`-th extra mark of `x` lies on the cylinder `i`
   at coordinates `r`, that of `y` lies on the cylinder of `y` of the same index, at the
@@ -43,7 +37,7 @@ thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 an
   a point `z` of the segment is that of `y.φ α` at `Iso.markingIso e α z`, composed with the real
   derivative of `Iso.markingIso e α` at `z`. The proof generalizes the base point `y.b α` and
   substitutes the equality `Iso.sigma_mk_b_trans_φ` of base points and identifications, then
-  applies the chain rule `TauCeti.NodalGluing.Iso.realMFDeriv_trans`; it adapts the proof of
+  applies the chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`; it adapts the proof of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_φ_eq_comp_hom` to thickened trajectories,
   where the isomorphism keeps every label, so that no permutation enters.
 * `Floer.ThickenedTrajectory.Iso.markingIso_mk_cylinderExp`,
@@ -102,46 +96,6 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x y : ThickenedTrajectory σ p q h 𝔰 A}
 
-/-- **An isomorphism of thickened trajectories matches the extra marks**: the homeomorphism of
-punctured domains that it induces sends the `k`-th extra mark of `x` for a datum `α` to the
-`k`-th extra mark of `y` for `α`. -/
-@[simp]
-theorem puncturedHomeomorph_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
-    TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso e.val.hom)
-        (x.extraMarkPoint α k) = y.extraMarkPoint α k := by
-  ext1
-  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, coe_extraMarkPoint, coe_extraMarkPoint,
-    NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso,
-    e.keepsThickening.domainIso_segmentIncl_marking_point_inr]
-
-/-- **The maps `w` agree at the extra marks**: an isomorphism of thickened trajectories gives the
-`k`-th extra mark of `y` for `α` the value of the map `w` of `x` at the `k`-th extra mark of `x`
-for `α`. -/
-theorem map_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
-    y.map (y.extraMarkPoint α k) = x.map (x.extraMarkPoint α k) := by
-  rw [← e.puncturedHomeomorph_extraMarkPoint α k, PreTrajectory.Iso.map_puncturedHomeomorph]
-
-/-- **The maps `u` agree at the extra marks** of two isomorphic thickened trajectories. -/
-theorem u_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
-    y.u (y.extraMarkPoint α k) = x.u (x.extraMarkPoint α k) := by
-  rw [← e.puncturedHomeomorph_extraMarkPoint α k, PreTrajectory.Iso.u_puncturedHomeomorph]
-
-/-- **The simplex coordinates agree at the extra marks** of two isomorphic thickened
-trajectories. -/
-theorem simplexCoord_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
-    y.domain.simplexCoord y.flowLine (y.extraMarkPoint α k) =
-      x.domain.simplexCoord x.flowLine (x.extraMarkPoint α k) := by
-  rw [← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map, e.map_extraMarkPoint α k]
-
-/-- **The maps read through a face agree at the extra marks** of two isomorphic thickened
-trajectories, for every face `e'` of the simplex. -/
-theorem faceMap_extraMarkPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin (n + 1)) (α : A)
-    (k : Fin α.val.2.r) :
-    y.faceMap e' (y.extraMarkPoint α k) = x.faceMap e' (x.extraMarkPoint α k) := by
-  rw [PreTrajectory.faceMap_def, PreTrajectory.faceMap_def, ← PreTrajectory.fst_map,
-    ← PreTrajectory.fst_map, ← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map,
-    e.map_extraMarkPoint α k]
-
 /-! #### Marks on cylinders -/
 
 /-- **An isomorphism of thickened trajectories matches the cylinders of the extra marks**: if the
@@ -181,10 +135,8 @@ theorem faceMap_cylinderPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin 
         (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
         (r.1 + e.val.hom.cylinderShift i, r.2)) =
       x.faceMap e' (x.domain.cylinderPoint i r) := by
-  rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint, PreTrajectory.faceMap_def,
-    PreTrajectory.faceMap_def, ← PreTrajectory.fst_map, ← PreTrajectory.fst_map,
-    ← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map,
-    e.val.hom.map_puncturedHomeomorph]
+  rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint,
+    PreTrajectory.Iso.faceMap_puncturedHomeomorph]
 
 /-- **The derivatives of the maps read through a face agree on the cylinders**: for an isomorphism
 `e : x.Iso y` and every face `e'` of the simplex, the derivative of the map of `x` read through
@@ -233,9 +185,11 @@ theorem mfderiv_φ_eq_comp_markingIso (e : x.Iso y) (α : A)
     intro b ψ hψ
     obtain ⟨hb, hψ⟩ := Sigma.mk.inj_iff.1 hψ
     subst hb
-    rw [← eq_of_heq hψ, ← AuxiliaryIso.coe_toIso, AuxiliaryIso.toIso_trans,
-      ← Iso.realMFDeriv_def, ← AuxiliaryIso.coe_toIso ψ, ← Iso.realMFDeriv_def]
-    exact Iso.realMFDeriv_trans _ ψ.toIso z
+    rw [← eq_of_heq hψ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+    -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+    -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+    -- so the two sides agree only once `TangentSpace` is unfolded.
+    rfl
   exact key (y.φ α) (e.sigma_mk_b_trans_φ α)
 
 /-! #### On a cylinder, the restriction to a segment is a translation in `s` -/
