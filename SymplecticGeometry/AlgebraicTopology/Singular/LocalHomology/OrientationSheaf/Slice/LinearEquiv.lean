@@ -29,7 +29,10 @@ The stalk isomorphisms of the normal coordinates `ν` and `L ∘ ν` differ by `
 charts of `C` (`IsNormalCoordinate.orientationSheafStalkEquiv_continuousLinearEquiv_comp_apply`),
 since each is that of any of its normal slice charts at `x`.
 
-The product chart of `e'` is that of `e` after `L⁻¹ × id`, which gives the first statement, as in
+The product chart of `e'` is that of `e` after `L⁻¹ × id`, so the first statement is the comparison
+of two product charts
+(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap_eq`) with the identity
+of `T°`, as is
 `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap` for
 an automorphism `L` together with a homeomorphism of `T`. The second follows from it and from the
 naturality of the cross product with the orientation line in the linear factor
@@ -89,43 +92,17 @@ theorem localHomologyMap_prodMap_comp_localHomologyProductChartIso_hom (L : F �
       ((he.trans_prodCongr_refl L.toHomeomorph (map_zero L)).localHomologyProductChartIso
         k x (by simpa using hx) hxT).hom =
     (he.localHomologyProductChartIso k x hx hxT).hom := by
-  have hx' : (x : T) ∈ (e.trans
-      (L.toHomeomorph.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph).source := by
-    simpa using hx
-  have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap (ContinuousMap.id C) ⁻¹'
-      {((0 : F'), x)} ⊆ {((0 : F), x)} :=
-    Set.preimage_prodMap_singleton_subset
-      (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) fun _ h ↦ h
-  set he' := he.trans_prodCongr_refl L.toHomeomorph (map_zero L)
-  have : Nonempty C := ⟨x⟩
-  have hsrc : ∀ p : F × C, p ∈ he.productChart.source → (L p.1, p.2) ∈ he'.productChart.source :=
-    fun p hp ↦ by simpa [he'] using hp
-  -- the map `W → W'` induced by `L × id`
-  let m : C(he.productChart.source, he'.productChart.source) :=
-    ⟨fun p ↦ ⟨(L (p : F × C).1, (p : F × C).2), hsrc _ p.property⟩, by fun_prop⟩
-  have hm_apply : ∀ p, (m p).val = (L p.val.1, p.val.2) := fun _ ↦ rfl
-  have hm : m ⁻¹' {⟨((0 : F'), x), he'.mk_zero_mem_productChart_source_iff.2 ⟨hx', hxT⟩⟩} ⊆
-      {⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩} := fun p hp ↦
-    Subtype.ext (hmpre (congrArg Subtype.val (mem_singleton_iff.1 hp)))
-  rw [← cancel_epi ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      he.productChart.open_source.isOpenEmbedding_subtypeVal
-      ⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩ _).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
-        (he.finrank_eq_add hx))),
-    Category.assoc, Category.assoc,
-    he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom k x hx hxT,
-    ← eqToHom_naturality_assoc (fun d ↦ localHomologyMap (ModuleCat.of k k)
-      ((ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap (ContinuousMap.id C)) hmpre d)
-      (he.finrank_eq_add hx),
-    eqToHom_trans_assoc,
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_assoc (ModuleCat.of k k) _
-      he'.productChart.open_source.isOpenEmbedding_subtypeVal _ _ (f := m) (fun _ ↦ rfl) hm,
-    he'.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom,
-    localHomologyMap_comp]
-  exact localHomologyMap_congr _ (ContinuousMap.ext fun p ↦ Subtype.ext (by
-    rw [ContinuousMap.comp_apply, coe_productChartInterior_apply,
-      coe_productChartInterior_apply, hm_apply]
-    simp)) _ _
+  have h := he.localHomologyProductChartIso_hom_comp_localHomologyMap_eq k
+    (he.trans_prodCongr_refl L.toHomeomorph (map_zero L)) x hx hxT x (by simpa using hx) hxT
+    ((ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap (ContinuousMap.id C))
+    (Set.preimage_prodMap_singleton_subset
+      (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) fun _ h ↦ h)
+    -- a proof by `rw`, so that `localHomologyMap_eq_id` below can rewrite the map of `id`
+    (ContinuousMap.id _) (by rw [ContinuousMap.coe_id, Set.preimage_id])
+    (fun p hp ↦ by simpa using hp) (fun p ↦ by simp)
+    (congrArg (· + finrank ℝ E') L.toLinearEquiv.finrank_eq)
+  refine h.symm.trans ?_
+  rw [localHomologyMap_eq_id (hj := rfl), Category.comp_id]
 
 variable [T2Space T] [ChartedSpace H' C]
 
