@@ -488,9 +488,7 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
     -- The loop `x`, read in the chart, is `C¹` near `t₀`.
     have hO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source (x t₀)).preimage hx.continuous
     have ht₀ : t₀ ∈ x ⁻¹' e.source := mem_extChartAt_source (x t₀)
-    have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) := contMDiffOn_iff_contDiffOn.1
-      ((contMDiffOn_extChartAt (n := 1) (x := x t₀)).comp hx.contMDiffOn fun t ht ↦ by
-        rwa [← extChartAt_source I])
+    have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) := hx.contDiffOn_extChartAt_comp _
     -- The derivative of `(s, t) ↦ φ (x t)` is `dt ⊗ (φ ∘ x)'(t)`, near `t₀`.
     have hdex : ∀ᶠ p : ℝ × ℝ in l ×ˢ 𝓝 t₀, fderiv ℝ (e ∘ (x ∘ Prod.snd)) p =
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) p.2) := by
@@ -510,7 +508,7 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
       ((Eventually.prod_inl hlU (𝓝 t₀)).mono fun p hp ↦
         (hu.contMDiffAt (hUo.mem_nhds ⟨hp, mem_univ _⟩)).mdifferentiableAt one_ne_zero)
       (Eventually.of_forall fun p ↦ (hxs p).mdifferentiableAt one_ne_zero)
-      ((hsrc.prod_mk hI).mono fun p hp ↦ hp.1 p.2 hp.2)
+      (mem_prod_iff_right.2 ⟨_, hI, hsrc⟩)
       ((hx.continuous.tendsto t₀).comp tendsto_snd) (hBc.congr' (hdex.mono fun _ h ↦ h.symm))
       ((tendsto_loopC1Dist_prod_nhds hI hconv).congr' (hdex.mono fun p h ↦ by
         rw [loopC1Dist_def, Prod.mk.eta, ← h]; rfl))
