@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
-import TauCeti.Geometry.Manifold.MFDeriv.Translation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Periodic
 
 /-!
 # The regular locus of thickened Floer trajectories: the mark corrections and the regular terms
@@ -54,7 +54,7 @@ not depend on the cylinder or the coordinates of the mark that are used
 (`markCorrection_eq_of_cylinderPoint_eq`): two coordinates of the mark differ by an integer in
 `t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`), and both the map read
 through the face and `(s, t) ↦ e^{2π(s + i t)}` are invariant under that translation, so their
-derivatives at the two coordinates agree (Tau Ceti's `TauCeti.mfderiv_comp_add_right`).
+derivatives at the two coordinates agree (`Function.Periodic.mfderiv`).
 
 The construction adapts `SymplecticGeometry.StableMap.ThickenedMap.markCorrection`, with its
 first-order statement `StableMap.ThickenedMap.mfderiv_markCorrection_add_mem_range` and its
@@ -78,12 +78,14 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
 * `Floer.ThickenedTrajectory.regCylinderTerm` and `Floer.ThickenedTrajectory.regSphereTerm`: the
   frozen terms at the fixed `x.φ α` plus the mark term, read on the cylinders through the
   coordinates `(s, t) ↦ e^{2π(s + i t)}` as `cylinderPerturbation` does. They vanish off the
-  segment of `α`.
+  segment of `α`, and on it are the frozen term plus the mark term (`regCylinderTerm_of_mem`,
+  `regSphereTerm_of_mem`).
 
-At `x`, that is for `x.u` and the simplex coordinate of `x.map`, both displacements vanish
-(`chartDisplacement_self`), so the mark terms vanish and the regular terms are the frozen ones
-(`regCylinderTerm_self`, `regSphereTerm_self`); the thickened equations then hold with them in
-place of the perturbation terms (`floerOperator_add_regCylinderTerm`,
+Where `u` and `s` agree with `x.u` and the simplex coordinate of `x.map` at the extra marks,
+both displacements vanish (`chartDisplacement_self`), so the mark terms vanish
+(`markDirection_eq_zero`, `markTerm_eq_zero`). At `x` itself, the regular terms are therefore the
+frozen ones (`regCylinderTerm_self`, `regSphereTerm_self`), and the thickened equations hold with
+them in place of the perturbation terms (`floerOperator_add_regCylinderTerm`,
 `cauchyRiemannSection_add_regSphereTerm`). The construction adapts
 `SymplecticGeometry.StableMap.ThickenedMap.markDirection`,
 `SymplecticGeometry.StableMap.ThickenedMap.markTermIn` and
@@ -398,17 +400,17 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
       mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
         (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose z))
           y := by
-    rw [hyδ, ← TauCeti.mfderiv_comp_add_right]
-    exact mfderiv_congr (funext fun w ↦ by
-      rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)])
+    rw [hyδ]
+    exact Function.Periodic.mfderiv (fun w ↦ by
+      rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)]) y
   have hexp : mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
       (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
         OnePoint ℂ)) y' =
       mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
         (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
           OnePoint ℂ)) y := by
-    rw [hyδ, ← TauCeti.mfderiv_comp_add_right]
-    exact mfderiv_congr (funext fun w ↦ by rw [(hδ w).1, (hδ w).2])
+    rw [hyδ]
+    exact Function.Periodic.mfderiv (fun w ↦ by rw [(hδ w).1, (hδ w).2]) y
   -- by uniqueness, the corrections at the two points of coordinates agree
   obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
   obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
@@ -476,14 +478,23 @@ theorem markDirection_apply (k : Fin α.val.2.r) (u : x.domain.punctured → M)
             s (x.extraMarkPoint α k) - ((x.map (x.extraMarkPoint α k)).2.2 : Fin n → ℝ))) :=
   (rfl)
 
-/-- **At `x`, the extra marks do not move**: for the map `x.u` and the simplex coordinate of
-`x.map`, both displacements vanish (`chartDisplacement_self`), so every correction does. -/
-theorem markDirection_self :
-    x.markDirection α x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) = 0 := by
+/-- **Where `u` and `s` agree with `x` at the extra marks, the marks do not move**: if `u`
+agrees with `x.u` and `s` with the simplex coordinate of `x.map` at each extra mark, both
+displacements vanish (`chartDisplacement_self`), so every correction does. -/
+theorem markDirection_eq_zero {u : x.domain.punctured → M} {s : x.domain.punctured → Fin n → ℝ}
+    (hu : ∀ k, u (x.extraMarkPoint α k) = x.u (x.extraMarkPoint α k))
+    (hs : ∀ k, s (x.extraMarkPoint α k) = ((x.map (x.extraMarkPoint α k)).2.2 : Fin n → ℝ)) :
+    x.markDirection α u s = 0 := by
   funext k
-  rw [markDirection_apply, chartDisplacement_self, sub_self]
+  rw [markDirection_apply, hu, hs, chartDisplacement_self, sub_self]
   -- the pair `(0, 0)` is typed by `E`, the domain of the correction by a tangent space of `M`
   exact (congrArg _ (map_zero (x.markCorrection α k))).trans (map_zero _)
+
+/-- **At `x`, the extra marks do not move**: for the map `x.u` and the simplex coordinate of
+`x.map`, every correction vanishes. -/
+theorem markDirection_self :
+    x.markDirection α x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) = 0 :=
+  x.markDirection_eq_zero α (fun _ ↦ rfl) (fun _ ↦ rfl)
 
 /-- **The mark term of a datum** at a point `z` of its segment, for a target point `y`: the
 derivative in the marks of the pullback of the perturbation of `e` along the unfolding `w α`
@@ -507,22 +518,32 @@ theorem markTerm_def (e : α.val.2.E) (u : x.domain.punctured → M)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) :=
   (rfl)
 
+/-- Where `u` and `s` agree with `x` at the extra marks, the mark term vanishes, since the
+extra marks do not move (`ThickenedTrajectory.markDirection_eq_zero`). -/
+theorem markTerm_eq_zero (e : α.val.2.E) {u : x.domain.punctured → M}
+    {s : x.domain.punctured → Fin n → ℝ}
+    (hu : ∀ k, u (x.extraMarkPoint α k) = x.u (x.extraMarkPoint α k))
+    (hs : ∀ k, s (x.extraMarkPoint α k) = ((x.map (x.extraMarkPoint α k)).2.2 : Fin n → ℝ))
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : x.markTerm w α e u s z y = 0 := by
+  rw [markTerm_def, x.markDirection_eq_zero α hu hs, map_zero]
+  exact ContinuousLinearMap.zero_comp _
+
 /-- At `x`, the mark term vanishes, since the extra marks do not move
 (`ThickenedTrajectory.markDirection_self`). -/
 theorem markTerm_self (e : α.val.2.E)
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (y : M) : x.markTerm w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) z y = 0 := by
-  rw [markTerm_def, markDirection_self, map_zero]
-  exact ContinuousLinearMap.zero_comp _
+    (y : M) : x.markTerm w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) z y = 0 :=
+  x.markTerm_eq_zero w α e (fun _ ↦ rfl) (fun _ ↦ rfl) z y
 
 /-- **The regular term of a datum on a cylinder**, for a vector `e`, a map `u` and a simplex
-coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates
-`p = (s, t)`: the frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism
-`x.φ α`, plus, when the cylinder lies in the segment of `α`, the mark term
-(`ThickenedTrajectory.markTerm`) at the point `Complex.cylinderExp (s, t)` of the cylinder, for the
-target point `u (cylinderPoint i p)`, composed with the differential of the coordinates. It
-depends on `u` only through its values at that point and at the extra marks, and on `s` only
-through its values at the extra marks. -/
+coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates `p`: the
+frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus, when
+the cylinder lies in the segment of `α`, the mark term (`ThickenedTrajectory.markTerm`) at the
+point `Complex.cylinderExp (p.1, p.2)` of the cylinder, for the target point
+`u (cylinderPoint i p)`, composed with the differential of the coordinates. It depends on `u`
+only through its values at that point and at the extra marks, and on `s` only through its values
+at the extra marks. -/
 def regCylinderTerm (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
     (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p)) :=
@@ -562,15 +583,34 @@ theorem regCylinderTerm_of_notMem (e : α.val.2.E) (u : x.domain.punctured → M
   simp only [regCylinderTerm_def, hi, ↓reduceDIte, add_zero,
     ThickeningDatum.cylinderPerturbation_of_notMem _ _ _ _ _ hi]
 
+/-- On a cylinder of the segment of `α`, the regular term is the frozen term plus the mark term
+at the point `Complex.cylinderExp (p.1, p.2)` of the cylinder, for the target point
+`u (cylinderPoint i p)`, composed with the differential of the coordinates. -/
+theorem regCylinderTerm_of_mem (e : α.val.2.E) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ) {i : Fin (x.domain.length + 1)}
+    (hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)) (p : ℝ × ℝ) :
+    x.regCylinderTerm w α e u s i p =
+      α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i p +
+        ((x.markTerm w α e u s ⟨(⟨x.domain.cylinders i, hi⟩ :
+              x.domain.segmentSet (x.start α) (x.stop α)),
+            ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
+            (u (x.domain.cylinderPoint i p)) : ℂ →L[ℝ] E).comp
+          (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+            (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+              OnePoint ℂ)) p : (ℝ × ℝ) →L[ℝ] ℂ) : (ℝ × ℝ) →L[ℝ] E).toLinearMap := by
+  simp only [regCylinderTerm_def, hi, ↓reduceDIte]
+  -- the two sides type the mark term into `E` and into the tangent space of `M` at
+  -- `u (cylinderPoint i p)`, which is `E` by definition
+  rfl
+
 /-- **At `x`, the regular term on a cylinder is the frozen term**: for the map `x.u` and the
 simplex coordinate of `x.map`, the mark term vanishes (`ThickenedTrajectory.markTerm_self`). -/
 theorem regCylinderTerm_self (e : α.val.2.E) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
     x.regCylinderTerm w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) i p =
       α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) x.u i p := by
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · simp only [regCylinderTerm_def, hi, ↓reduceDIte]
-    erw [markTerm_self]
-    rw [ContinuousLinearMap.zero_comp, ContinuousLinearMap.toLinearMap_zero]
+  · simp only [regCylinderTerm_def, hi, ↓reduceDIte, markTerm_self,
+      ContinuousLinearMap.zero_comp, ContinuousLinearMap.toLinearMap_zero]
     -- the zero is typed by the tangent space of `ℝ × ℝ` at `p`, the frozen term by `ℝ × ℝ`
     exact add_zero _
   · simp only [regCylinderTerm_def, hi, ↓reduceDIte, add_zero]
@@ -611,6 +651,17 @@ theorem regSphereTerm_of_notMem (e : α.val.2.E) (u : x.domain.punctured → M)
   simp only [regSphereTerm_def, hvs, ↓reduceDIte, add_zero,
     ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv hvs]
 
+/-- On a sphere of the segment of `α`, the regular term is the frozen term plus the mark term at
+the point `z`, for the target point `u (spherePoint hv z)`. -/
+theorem regSphereTerm_of_mem (e : α.val.2.E) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ) {v : x.domain.V} (hv : v ∉ range x.domain.cylinders)
+    (hvs : v ∈ x.domain.segmentSet (x.start α) (x.stop α)) (z : OnePoint ℂ) :
+    x.regSphereTerm w α e u s hv z =
+      α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u hv z +
+        (x.markTerm w α e u s ⟨(⟨v, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
+          (u (x.domain.spherePoint hv z))).toLinearMap := by
+  simp only [regSphereTerm_def, hvs, ↓reduceDIte]
+
 /-- **At `x`, the regular term on a sphere is the frozen term**: for the map `x.u` and the
 simplex coordinate of `x.map`, the mark term vanishes (`ThickenedTrajectory.markTerm_self`). -/
 theorem regSphereTerm_self (e : α.val.2.E) {v : x.domain.V} (hv : v ∉ range x.domain.cylinders)
@@ -618,9 +669,8 @@ theorem regSphereTerm_self (e : α.val.2.E) {v : x.domain.V} (hv : v ∉ range x
     x.regSphereTerm w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) hv z =
       α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) x.u hv z := by
   by_cases hvs : v ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · simp only [regSphereTerm_def, hvs, ↓reduceDIte]
-    erw [markTerm_self]
-    rw [ContinuousLinearMap.toLinearMap_zero, add_zero]
+  · simp only [regSphereTerm_def, hvs, ↓reduceDIte, markTerm_self,
+      ContinuousLinearMap.toLinearMap_zero, add_zero]
   · simp only [regSphereTerm_def, hvs, ↓reduceDIte, add_zero]
 
 /-- **The perturbed Floer equation through the regular terms**: at the map, the simplex

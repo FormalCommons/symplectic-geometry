@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.Topology.Homeomorph.SMul
 public import Mathlib.Topology.Metrizable.Basic
+import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -25,9 +26,10 @@ of thickening data ([Pardon2016], Definition 9.2.4 and its footnote).
   space of compact sets carrying Mathlib's Vietoris topology. So the graph map is an embedding
   (`SymplecticGeometry.StableMap.isEmbedding_graph`), and the thickened space is Hausdorff when
   `P` and `M` are (`SymplecticGeometry.StableMap.t2Space_thickened`). It is pseudo-metrizable,
-  hence first countable, when `P`, `M` and the total spaces of the charts are pseudo-metrizable
-  (`SymplecticGeometry.StableMap.pseudoMetrizableSpace_thickened`,
-  `SymplecticGeometry.StableMap.firstCountableTopology_thickened`). On a compact metric space
+  when `P`, `M` and the total spaces of the charts are pseudo-metrizable
+  (`SymplecticGeometry.StableMap.pseudoMetrizableSpace_thickened`), and first countable when `P`
+  is first countable and `M` and the charts are pseudo-metrizable
+  (`SymplecticGeometry.StableMap.firstCountableTopology_thickened`). On a compact metric space
   the Vietoris topology of the compact sets is that of the Hausdorff distance, so this is
   Pardon's topology without a choice of metric, with the parameter as a further coordinate.
 * The Gromov topology of `SymplecticGeometry.StableMap.moduli Jfam g n β` is the final topology
@@ -124,6 +126,18 @@ theorem topologicalSpace_thickened_empty :
   unfold thickened.instTopologicalSpace
   exact dite_eq_left_of_eq_true (eq_self _)
 
+/-- The Gromov topology is the supremum, over the thickening data `α`, of the topologies
+coinduced by the footprint maps from the zero sets of the thickened spaces of `{α}`, with their
+own topologies, followed by `thickenedEmptyEquiv`. -/
+theorem moduli.topologicalSpace_def :
+    moduli.instTopologicalSpace (Jfam := Jfam) (g := g) (n := n) (β := β) =
+      ⨆ α : Datum I M g n, .coinduced
+        (fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {α}) z))
+        inferInstance := by
+  unfold moduli.instTopologicalSpace
+  simp_rw [← topologicalSpace_thickened_eq_induced_graph (Finset.singleton_nonempty _).ne_empty]
+  with_reducible_and_instances rfl
+
 /-- **The graph map is an embedding** for a set of data that is not empty. -/
 theorem isEmbedding_graph (hA : A ≠ ∅) : IsEmbedding (graph Jfam β A) :=
   ⟨⟨topologicalSpace_thickened_eq_induced_graph hA⟩, graph_injective hA⟩
@@ -145,10 +159,11 @@ theorem pseudoMetrizableSpace_thickened [TopologicalSpace.PseudoMetrizableSpace 
     TopologicalSpace.PseudoMetrizableSpace (thickened Jfam g n β A) :=
   (isEmbedding_graph hA).isInducing.pseudoMetrizableSpace
 
-/-- **The thickened spaces are first countable** for a set `A` of data that is not empty, under
-the hypotheses of `pseudoMetrizableSpace_thickened`, so that continuity at a point of a
-thickened space can be checked along sequences. -/
-theorem firstCountableTopology_thickened [TopologicalSpace.PseudoMetrizableSpace P]
+/-- **The thickened spaces are first countable** for a set `A` of data that is not empty, when
+the space of parameters is first countable and the manifold and the total spaces of the charts of
+the data are pseudo-metrizable, so that continuity at a point of a thickened space can be checked
+along sequences. -/
+theorem firstCountableTopology_thickened [FirstCountableTopology P]
     [TopologicalSpace.PseudoMetrizableSpace M]
     [∀ α : A, TopologicalSpace.PseudoMetrizableSpace α.val.chart.X] (hA : A ≠ ∅) :
     FirstCountableTopology (thickened Jfam g n β A) :=
@@ -250,15 +265,6 @@ theorem coe_thickenedEmptyHomeomorph_symm :
     ⇑(thickenedEmptyHomeomorph Jfam g n β).symm = (thickenedEmptyEquiv Jfam g n β).symm :=
   (rfl)
 
-/-- The topology of the zero set of the footprint map from the thickened space of one datum is
-induced by the graph map. -/
-private theorem topologicalSpace_kuranishiZeroSet_singleton (α : Datum I M g n) :
-    (inferInstance : TopologicalSpace
-        (kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})) =
-      .induced Subtype.val (.induced (graph Jfam β {α}) inferInstance) :=
-  congrArg (TopologicalSpace.induced Subtype.val)
-    (topologicalSpace_thickened_eq_induced_graph (Finset.singleton_nonempty α).ne_empty)
-
 /-- **The universal property of the Gromov topology**: a map from the moduli space is continuous
 exactly when, for every datum `α`, its composite with the footprint map from the zero set of the
 thickened space of `{α}` to the thickened space of no data, followed by `thickenedEmptyEquiv`,
@@ -266,17 +272,15 @@ is. -/
 theorem continuous_moduli_iff {Y : Type*} [TopologicalSpace Y] {f : moduli Jfam g n β → Y} :
     Continuous f ↔ ∀ α : Datum I M g n,
       Continuous fun z ↦ f (thickenedEmptyEquiv Jfam g n β (footprintMap
-        (Finset.empty_subset {α}) z)) := by
-  refine continuous_iSup_dom.trans (forall_congr' fun α ↦ ?_)
-  rw [continuous_coinduced_dom, ← topologicalSpace_kuranishiZeroSet_singleton]
-  rfl
+        (Finset.empty_subset {α}) z)) :=
+  continuous_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def
 
 /-- The footprint map from the zero set of the thickened space of one datum to the thickened
 space of no data is continuous, into the moduli space. -/
 theorem continuous_thickenedEmptyEquiv_footprintMap (α : Datum I M g n) :
     Continuous fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap
       (Finset.empty_subset {α}) z) :=
-  continuous_moduli_iff.mp continuous_id α
+  continuous_of_eq_iSup_coinduced moduli.topologicalSpace_def α
 
 /-- The footprint map of `A ⊆ B` is continuous when `A` is not empty: through the graph maps, it
 forgets the charts and the vectors of the data of `B \ A` (`graph_footprintMap`). -/
