@@ -289,7 +289,7 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
           (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I f hf).hom.hom
           ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) (orientationSheaf k T I)
             (x : T')).hom s)) =
-      TensorProduct.map LinearMap.id
+      LinearMap.lTensor _
         ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (f.restrictPreimage C))
             (orientationSheaf k C I') x).hom ≫
           (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
@@ -363,17 +363,16 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
       orientationLineCross k F (C.restrictPreimage f x) a ∘ₗ LC.hom.hom.lTensor _ :=
     TensorProduct.ext' fun u c ↦
       localHomologyIsoOfIsLocalHomeomorph_prodMap_orientationLineCross k F hfC x a u c
-  have hlin : (LC.hom.hom.lTensor (k ⊗[ℤ] orientationModule F)) ∘ₗ TensorProduct.map LinearMap.id
+  have hlin : (LC.hom.hom.lTensor (k ⊗[ℤ] orientationModule F)) ∘ₗ LinearMap.lTensor _
       (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom ∘ₗ
-      TensorProduct.map LinearMap.id
+      LinearMap.lTensor _
         ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
           (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
             (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom).hom =
-      TensorProduct.map LinearMap.id
+      LinearMap.lTensor _
         (orientationSheafStalkIsoOfMemInterior k C I' ⟨C.restrictPreimage f x, hxC0⟩).hom.hom :=
     TensorProduct.ext' fun u v ↦ by
-      simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.lTensor_tmul,
-        LinearMap.id_apply]
+      simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
       exact congrArg (u ⊗ₜ ·) (hCs v)
   have hs1 := he'.orientationLineCross_map_orientationSheafStalkEquiv k x hx' hxT hxC
     ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of T') (x : T')).map
@@ -389,13 +388,13 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
     (Iso.hom_inv_id_apply Lr _).symm.trans (congrArg Lr.inv.hom hT)
   rw [hT'] at hs1
   have hs3 := (he.orientationLineCross_map_orientationSheafStalkEquiv k _ hx hxT0 hxC0 s).symm
-  have hs4 : Lp.hom.hom (orientationLineCross k F x a (TensorProduct.map LinearMap.id
+  have hs4 : Lp.hom.hom (orientationLineCross k F x a (LinearMap.lTensor _
       (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom
-      (TensorProduct.map LinearMap.id
+      (LinearMap.lTensor _
         ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
           (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
             (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom).hom z))) =
-      orientationLineCross k F (C.restrictPreimage f x) a (TensorProduct.map LinearMap.id
+      orientationLineCross k F (C.restrictPreimage f x) a (LinearMap.lTensor _
         (orientationSheafStalkIsoOfMemInterior k C I'
           ⟨C.restrictPreimage f x, hxC0⟩).hom.hom z) :=
     (LinearMap.congr_fun hB _).trans
