@@ -18,13 +18,14 @@ over `[0, 1]`, and that the time-`(-s)` maps keep both axes. This file bundles t
 
 ## Main definitions
 
-* `SymplecticGeometry.IsBoxFlow Φ r`: `Φ` is a semiflow on the box with the box estimates for
-  some slope bound, jointly continuous forward and backward over `[0, 1]`, it obeys the group law
-  for all real times at points that it keeps in the box, and its time-`(-s)` maps, `0 < s ≤ 1`,
-  keep both axes.
+* `SymplecticGeometry.IsBoxFlow Φ r`: `Φ 0` is the identity on the box, `Φ` has the box
+  estimates for some slope bound, it is jointly continuous forward and backward over `[0, 1]`,
+  it obeys the group law for all real times at points that it keeps in the box, and its
+  time-`(-s)` maps, `0 < s ≤ 1`, keep both axes.
 
 ## Main results
 
+* `SymplecticGeometry.IsBoxFlow.isBoxSemiflow`: a flow on the box is a semiflow on the box.
 * `SymplecticGeometry.IsBoxFlow.fst_apply_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.norm_snd_le_norm_snd_apply`: the time-`s` maps, `0 < s ≤ 1`, keep
   the unstable axis and do not decrease the unstable coordinate, from the box estimates.
@@ -47,15 +48,14 @@ namespace SymplecticGeometry
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
 
-/-- **A flow on the box, forward and backward in time.** `Φ` is a semiflow on the box
-`‖x‖ ≤ r`, `‖y‖ ≤ r` (`SymplecticGeometry.IsBoxSemiflow`) whose time-`s` maps, `0 < s ≤ 1`, have
-the box estimates for some slope bound (`SymplecticGeometry.FlowBoxEstimates`); `(s, q) ↦ Φ s q`
-and `(s, q) ↦ Φ (-s) q` are continuous for `s ∈ [0, 1]` and `q` in the box; `Φ` obeys the group
-law for all real times at points that it keeps in the box; and its time-`(-s)` maps,
-`0 < s ≤ 1`, keep both axes. -/
+/-- **A flow on the box, forward and backward in time.** On the box `‖x‖ ≤ r`, `‖y‖ ≤ r`, `Φ 0`
+is the identity and the time-`s` maps of `Φ`, `0 < s ≤ 1`, have the box estimates for some slope
+bound (`SymplecticGeometry.FlowBoxEstimates`); `(s, q) ↦ Φ s q` and `(s, q) ↦ Φ (-s) q` are
+continuous for `s ∈ [0, 1]` and `q` in the box; `Φ` obeys the group law for all real times at
+points that it keeps in the box; and its time-`(-s)` maps, `0 < s ≤ 1`, keep both axes. -/
 structure IsBoxFlow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) : Prop where
-  /-- `Φ` is a semiflow on the box. -/
-  isBoxSemiflow : IsBoxSemiflow Φ r
+  /-- `Φ 0` is the identity on the box. -/
+  map_zero : ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 q = q
   /-- The time-`s` maps, `0 < s ≤ 1`, have the box estimates for some slope bound. -/
   exists_flowBoxEstimates : ∃ S : ℝ≥0, FlowBoxEstimates Φ r S
   /-- Joint continuity for times in `[0, 1]`. -/
@@ -75,6 +75,11 @@ structure IsBoxFlow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) : Pro
     closedBall (0 : Eᵤ) r, q.1 = 0 → (Φ (-s) q).1 = 0
 
 namespace IsBoxFlow
+
+/-- A flow on the box is a semiflow on the box (`SymplecticGeometry.IsBoxSemiflow`): the group
+law for times `≥ 0` is a case of the group law for all real times. -/
+theorem isBoxSemiflow (hΦ : IsBoxFlow Φ r) : IsBoxSemiflow Φ r :=
+  (isBoxSemiflow_and_isBoxSemiflow_neg hΦ.map_zero hΦ.map_add).1
 
 /-- The time-`s` maps of a flow on the box, `0 < s ≤ 1`, keep the unstable axis `x = 0`. -/
 theorem fst_apply_eq_zero (hΦ : IsBoxFlow Φ r) :
