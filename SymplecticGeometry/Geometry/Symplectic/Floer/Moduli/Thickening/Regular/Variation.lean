@@ -307,13 +307,13 @@ theorem cylinderFaceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
 /-- The family read through a face on a cylinder, at the parameter `τ` and the point `y` of the
 cylinder `i`, is the map `TrajectoryDomain.faceMap` of `v.u τ` and the simplex coordinate of the
 flow lines `v.flowLine τ`, at the point `y` of that cylinder. -/
+@[simp]
 theorem cylinderFaceMap_eq_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (τ : ℝ) (y : ℝ × ℝ) :
     v.cylinderFaceMap e i (τ, y) = x.domain.faceMap (v.u τ)
       (x.domain.simplexCoord (v.flowLine τ)) e (x.domain.cylinderPoint i y) := by
-  rw [cylinderFaceMap_def, TrajectoryDomain.faceMap_def,
-    TrajectoryDomain.cylinderCoord_cylinderPoint, TrajectoryDomain.simplexCoord_cylinderPoint,
-    SimplexFlowLine.coe_curve_apply]
+  rw [cylinderFaceMap_def, TrajectoryDomain.faceMap_cylinderPoint,
+    TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply]
 
 @[simp]
 theorem fst_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
