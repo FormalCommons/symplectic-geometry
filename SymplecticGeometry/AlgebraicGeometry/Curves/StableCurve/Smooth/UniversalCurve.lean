@@ -298,16 +298,11 @@ theorem coe_snd_fibreCoordChart_eq_crossRatio {w : Moduli (Option L)} {t t' : Fi
 
 variable (L) in
 /-- **The smooth locus of the universal curve**: the subtype of the points of `Moduli (Option L)`
-off the node locus `nodeLocus L`. It is open (`isOpen_compl_nodeLocus`), and, for
-`3 ≤ Fintype.card L`, a smooth manifold modelled on
+off the node locus `nodeLocus L`, which is closed (`isClosed_nodeLocus`). For
+`3 ≤ Fintype.card L` it is a smooth manifold modelled on
 `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ`, with charts of product form. -/
 abbrev curveSmoothLocus : Type _ :=
   ↥(nodeLocus L)ᶜ
-
-variable (L) in
-/-- The complement of the node locus is open. -/
-theorem isOpen_compl_nodeLocus : IsOpen (nodeLocus L)ᶜ :=
-  isClosed_nodeLocus.isOpen_compl
 
 open scoped Manifold ContDiff Moduli
 
@@ -330,7 +325,7 @@ noncomputable def curveSmoothLocusChart (x : curveSmoothLocus L) :
     OpenPartialHomeomorph (curveSmoothLocus L)
       (ModelProd (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ℂ) :=
   ((fibreCoordChart hL.out (curveSmoothLocusTriple x)).subtypeRestr
-      (s := ⟨(nodeLocus L)ᶜ, isOpen_compl_nodeLocus L⟩) ⟨x⟩).trans
+      (s := ⟨(nodeLocus L)ᶜ, isClosed_nodeLocus.isOpen_compl⟩) ⟨x⟩).trans
     ((chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out x)).prod
       (OpenPartialHomeomorph.refl ℂ))
 
