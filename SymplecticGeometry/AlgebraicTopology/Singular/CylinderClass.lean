@@ -122,8 +122,8 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `π₂(X, m)` is trivial (`SymplecticGeometry.torusClasses_const_eq_bot`), in particular when `X` is
   aspherical (`SymplecticGeometry.torusClasses_const_eq_bot_of_isAspherical`).
 * Transposed cylinders and the Hurewicz classes at every loop: a cylinder `w` from a loop to
-  itself closes up to a torus (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), and read
-  with its two coordinates exchanged it is a cylinder from the loop `[s] ↦ w (s, 0)` traced by the
+  itself closes up to a torus (`ContinuousMap.liftAddCircle`), and read with its two coordinates
+  exchanged it is a cylinder from the loop `[s] ↦ w (s, 0)` traced by the
   base point to itself, of the opposite class
   (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`,
   `ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg`), by
@@ -928,7 +928,10 @@ circles, which negates the class of the parameter torus
 theorem cylinderHomologyClass_refl_eq_neg_of_transpose (w : Homotopy x x) (v : Homotopy y y)
     (h : ∀ s t : I, v (s, AddCircle.ofUnitInterval 1 t) = w (t, AddCircle.ofUnitInterval 1 s)) :
     v.cylinderHomologyClass (refl y) = -w.cylinderHomologyClass (refl x) := by
-  obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq (p := 1)
+  let f := w.toContinuousMap.liftAddCircle 1 (by simp)
+  have hf (s : I) (t : AddCircle (1 : ℝ)) : f (AddCircle.ofUnitInterval 1 s, t) = w (s, t) := by
+    simp only [f, AddCircle.ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
+      ContinuousMap.Homotopy.coe_toContinuousMap]
   -- `ContinuousMap.singularHomologyMap_comp` and
   -- `singularHomologyMap_prodSwap_addCircleProdFundamentalClass` are equations in `homology 2`, so
   -- `key` is proved there; the `exact key` below moves it to the group of
@@ -953,7 +956,10 @@ traces. Then there is a cylinder from `ℓ` to itself whose class against the co
 theorem exists_cylinderHomologyClass_refl_eq_neg (w : Homotopy x x)
     {ℓ : C(AddCircle (1 : ℝ), X)} (hℓ : ∀ s : I, ℓ (AddCircle.ofUnitInterval 1 s) = w (s, 0)) :
     ∃ v : Homotopy ℓ ℓ, v.cylinderHomologyClass (refl ℓ) = -w.cylinderHomologyClass (refl x) := by
-  obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq (p := 1)
+  let f := w.toContinuousMap.liftAddCircle 1 (by simp)
+  have hf (s : I) (t : AddCircle (1 : ℝ)) : f (AddCircle.ofUnitInterval 1 s, t) = w (s, t) := by
+    simp only [f, AddCircle.ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
+      ContinuousMap.Homotopy.coe_toContinuousMap]
   have h0 (t : AddCircle (1 : ℝ)) : f (t, 0) = ℓ t := by
     obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
     rw [hf, hℓ]

@@ -98,7 +98,11 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
   set c := Path.transReparam id id
   let v := (w.symm.trans w').reparamTime c Path.continuous_transReparam_id_id
     (Path.transReparam_zero (by simp)) (Path.transReparam_one (by simp))
-  obtain ⟨F, hF⟩ := v.exists_apply_ofUnitInterval_eq (p := 1)
+  let F := v.toContinuousMap.liftAddCircle 1 (by simp)
+  have hF (s : unitInterval) (t : AddCircle (1 : ℝ)) :
+      F (AddCircle.ofUnitInterval 1 s, t) = v (s, t) := by
+    simp only [F, AddCircle.ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
+      ContinuousMap.Homotopy.coe_toContinuousMap]
   have hFg : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       F (s, t) = rectangleTrans ū u' (s, t) := by
     intro s hs t ht
