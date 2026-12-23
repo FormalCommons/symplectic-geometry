@@ -32,6 +32,17 @@ function of the position `y` of the marks, the point `z` of the normalization of
   vanishes near a set containing that image, and
   `CurveChart.eventually_pullback_iso_eq_zero_of_mem_flagPointSet`, at a flag point `z₀` when
   `η` vanishes near the nodes.
+* An arrow followed by the arrow of the unfolding at the present position of the marks.
+  `SymplecticGeometry.CurveChart.Unfolding.pullback_withAuxiliary_trans_iso_of_mapPosition_eq`:
+  if an arrow `φ` to the curve over `b` sends a position `t` of the auxiliary marks of its
+  source to the present position, then `φ`, read with those marks moved to `t`, followed by
+  the arrow of `w` there, has the same pullback as `φ`, since that arrow of `w` is an
+  identity of the total space (`CurveChart.pullback_trans_eq_of_fibreHomeomorph`,
+  `CurveChart.Unfolding.fibreHomeomorph_iso_of_coe_eq`). With the pullback along a composite
+  (`CurveChart.pullback_trans_apply`), this gives
+  `SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`: the pullback along
+  any arrow `φ` at `z` is the pullback along the arrow of `w` at the present position, at
+  `φ z` and for a constant map, composed with the differential of `φ` at `z`.
 * Smoothness, for a smooth relative form `η`.
   `SymplecticGeometry.CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`: off
   the flag points, the pullback, read on the source in the trivialization of the tangent bundle
@@ -139,6 +150,57 @@ theorem eventually_pullback_iso_eq_zero_of_mem_flagPointSet
   exact (Iso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀
 
 end Vanishing
+
+/-! ### An arrow followed by the arrow of an unfolding -/
+
+section Trans
+
+omit [IsManifold I ∞ M]
+
+variable {c : CurveChart g n r} (η : c.family.RelativeForms I M) {b : c.B} (w : c.Unfolding b)
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+  {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)}
+  (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+
+namespace Unfolding
+
+/-- **The pullback along an arrow followed by the arrow of an unfolding at the present
+position.** For an arrow `φ` to the curve over `b`, read with the auxiliary marks of its source
+moved to `t`, and a position `t` that `φ` sends to the present position of the auxiliary marks
+of the curve over `b`, the pullback of `η` along `φ` followed by the arrow of `w` there is the
+pullback along `φ`: that arrow of `w` is an identity of the total space of the chart. -/
+theorem pullback_withAuxiliary_trans_iso_of_mapPosition_eq {t : Fin r → Σ i, X i}
+    (ht : t ∈ m.auxiliaryPositions) (hU : φ.mapPosition t ∈ w.U)
+    (hc : φ.mapPosition t = (c.fibre b).marking.point ∘ Sum.inr) (u : (Σ i, X i) → M) :
+    c.pullback η ((φ.withAuxiliary t ht).trans (w.iso ⟨_, hU⟩)) u = c.pullback η φ u := by
+  refine c.pullback_trans_eq_of_fibreHomeomorph η (φ.withAuxiliary t ht) _ φ
+    (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]) ?_ u
+  exact w.fibreHomeomorph_iso_of_coe_eq _ hc
+
+/-- **The pullback through an unfolding at its centre**: for every arrow `φ` to the curve over
+`b` and every map `u`, the pullback of `η` along `φ` at `z` is the pullback along the arrow of
+the unfolding `w` at the present position of the auxiliary marks, at `φ z` and for the constant
+map with value `u z`, composed with the differential of `φ` at `z`. -/
+theorem pullback_eq_comp_iso_center (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    c.pullback η φ u z =
+      c.pullback η (w.iso ⟨_, w.center_mem⟩) (fun _ ↦ u z) (φ z) ∘ₗ
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :
+          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z)) := by
+  have hc := φ.mapPosition_point_comp_inr
+  have hU : φ.mapPosition (m.point ∘ Sum.inr) ∈ w.U := hc ▸ w.center_mem
+  ext v
+  rw [← w.pullback_withAuxiliary_trans_iso_of_mapPosition_eq η φ
+    m.point_comp_inr_mem_auxiliaryPositions hU hc u]
+  refine (c.pullback_trans_apply η _ _ u z v).trans ?_
+  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
+  -- The right side is the composite applied to `v` (`LinearMap.comp_apply`); `rw` cannot move
+  -- the position `hc` inside the arrow, whose type depends on it, so `congrArg` does.
+  exact congrArg (fun y : w.U ↦ c.pullback η (w.iso y) (fun _ ↦ u z) (φ z)
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) (Subtype.ext hc)
+
+end Unfolding
+
+end Trans
 
 /-! ### Smoothness of the pullback along an unfolding -/
 
