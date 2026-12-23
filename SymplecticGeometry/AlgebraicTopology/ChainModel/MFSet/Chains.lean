@@ -1,0 +1,248 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Topology.ContinuousMap.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+
+/-!
+# Chains of an MF-set: generators, faces and the differential over `ℤ`
+
+For an MF-set `Y` and a topological space `X`, the chains of `Y` on `X` in degree `n` are generated
+by the pairs `(i, σ)` of an index `i` of `Y` whose cell has a greatest stratum of dimension `n` and
+a continuous map `σ : Y.cell i → X` [Pardon2016, §8.7.1]. The summand of such a generator is the
+orientation module of the greatest stratum of `Y.cell i`, a free `ℤ`-module of rank one, and there
+is no quotient by isomorphisms of cells: an isomorphism that reverses the orientation and fixes a
+generator would make it a torsion element.
+
+The face of a generator `(i, σ)` of degree `n + 1` at a stratum `s` of codimension one of
+`Y.cell i` is the generator of degree `n` with index `Y.faceIdx i s` and with the map `σ` read on
+the face at `s`, through the inverse of the face identification `Y.faceIso i s`. Its coefficient
+is the isomorphism of orientation modules `SymplecticGeometry.MFSet.faceCoeff`: the incidence map
+`PLCell.incidence` from the greatest stratum to `s`, read on the face at `s` through
+`PLCell.faceOrientationEquiv`, and transported along `Y.faceIso i s` by
+`PLCell.Iso.orientationEquiv`. The differential sends the summand of a generator to the sum, over
+the strata of codimension one of its cell, of the summands of its faces through their
+coefficients.
+
+This file works over `ℤ`, in which the orientation modules and the incidence maps are defined,
+and does not prove that the differential squares to zero.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.Generator`: a generator of the chains of degree `n`.
+* `SymplecticGeometry.MFSet.Generator.face`: the face of a generator at a stratum of codimension
+  one.
+* `SymplecticGeometry.MFSet.faceCoeff`: the coefficient of a face, an isomorphism of orientation
+  modules.
+* `SymplecticGeometry.MFSet.intChains`: the `ℤ`-module of chains of degree `n`, the direct sum of
+  the orientation modules of the generators.
+* `SymplecticGeometry.MFSet.intChainsLof`: the inclusion of the summand of a generator.
+* `SymplecticGeometry.MFSet.intDifferential`: the differential, from degree `n + 1` to degree `n`.
+
+## Main results
+
+* `SymplecticGeometry.MFSet.Generator.ext`: generators are equal when their indices agree and
+  their maps agree through the isomorphism `eqToHom` of cells along that equality.
+* `SymplecticGeometry.MFSet.intDifferential_intChainsLof`: the differential on the summand of a
+  generator is the sum of the summands of its faces through their coefficients.
+* `SymplecticGeometry.MFSet.intChainsLof_eq_of_idx_eq`: the inclusions of the summands of two
+  equal generators differ by the transport of orientations along the isomorphism `eqToHom` of
+  their cells.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory
+
+namespace SymplecticGeometry
+
+universe u v
+
+namespace MFSet
+
+variable (Y : MFSet.{u}) (X : Type v) [TopologicalSpace X]
+
+/-! ### Generators and their faces -/
+
+/-- A **generator of degree `n`** of the chains of an MF-set `Y` on a space `X`: an index `idx` of
+`Y` whose cell has a greatest stratum of dimension `n`, and a continuous map from that cell to
+`X`. -/
+structure Generator (n : ℕ) where
+  /-- The index of the generator. -/
+  idx : Y.ι
+  /-- The greatest stratum of the cell of the index has dimension `n`. -/
+  dim_top : (Y.cell idx).dim ⊤ = n
+  /-- The map from the cell of the index to the space. -/
+  map : C(Y.cell idx, X)
+
+variable {Y X}
+
+namespace Generator
+
+/-- Two generators are equal when their indices agree and their maps agree through the
+isomorphism `eqToHom` of cells along that equality. -/
+@[ext (iff := false)]
+theorem ext {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx = g'.idx)
+    (hmap : ∀ x, g.map x = g'.map (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x)) :
+    g = g' := by
+  obtain ⟨i, hi, σ⟩ := g
+  obtain ⟨i', hi', σ'⟩ := g'
+  obtain rfl : i = i' := hidx
+  obtain rfl : σ = σ' := ContinuousMap.ext fun x => by simpa using hmap x
+  rfl
+
+end Generator
+
+/-- The face identification of `Y` at a stratum `s` of `Y.cell i` sends the greatest stratum of
+the face at `s` to the greatest stratum of `Y.cell (Y.faceIdx i s)`, so the latter has the
+dimension of `s`. -/
+theorem dim_top_faceIdx (i : Y.ι) (s : (Y.cell i).Idx) :
+    (Y.cell (Y.faceIdx i s)).dim ⊤ = (Y.cell i).dim s := by
+  rw [← (Y.faceIso i s).idxIso.map_top, PLCell.Iso.dim_idxIso, PLCell.face_dim,
+    PLCell.coe_top_face]
+
+/-- The **coefficient of the face** of `Y.cell i` at a stratum `s` of codimension one: the
+isomorphism from the orientation module of the greatest stratum of `Y.cell i` to that of
+`Y.cell (Y.faceIdx i s)` that is the incidence map `PLCell.incidence` from `⊤` to `s`, followed
+by the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of the face at `s`, and by
+the transport of orientations `PLCell.Iso.orientationEquiv` along `Y.faceIso i s`. -/
+def faceCoeff (i : Y.ι) (s : (Y.cell i).Idx) (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
+    (Y.cell i).orientation ⊤ ≃ₗ[ℤ] (Y.cell (Y.faceIdx i s)).orientation ⊤ :=
+  -- `s < ⊤`, since the dimensions differ.
+  ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans <|
+    ((Y.cell i).faceOrientationEquiv s ⊤).symm.trans <|
+      (Y.faceIso i s).orientationEquiv (Y.faceIso i s).idxIso.map_top
+
+/-- `SymplecticGeometry.MFSet.faceCoeff` unfolded. -/
+theorem faceCoeff_def (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
+    Y.faceCoeff i s hs =
+      ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
+        (((Y.cell i).faceOrientationEquiv s ⊤).symm.trans
+          ((Y.faceIso i s).orientationEquiv (Y.faceIso i s).idxIso.map_top)) :=
+  (rfl)
+
+namespace Generator
+
+/-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
+cell: the generator of degree `n` with index `Y.faceIdx g.idx s`, whose map is that of `g` on the
+face at `s`, read through the inverse of the face identification `Y.faceIso g.idx s`. -/
+@[expose]
+def face {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n where
+  idx := Y.faceIdx g.idx s
+  dim_top := by have := g.dim_top; rw [dim_top_faceIdx]; omega
+  map := ⟨fun x => g.map ((Y.faceIso g.idx s).symm x).val,
+    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx s).symm))⟩
+
+/-- The index of the face of a generator at `s` is the face index of its index at `s`. -/
+@[simp]
+theorem face_idx {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
+    (g.face s hs).idx = Y.faceIdx g.idx s :=
+  (rfl)
+
+/-- The map of the face of a generator at `s` is the map of the generator, read on the face at
+`s` through the inverse of the face identification. -/
+@[simp]
+theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (x : Y.cell (Y.faceIdx g.idx s)) :
+    (g.face s hs).map x = g.map ((Y.faceIso g.idx s).symm x).val :=
+  (rfl)
+
+end Generator
+
+/-! ### The chains and the differential -/
+
+variable (Y X) in
+/-- The `ℤ`-module of **chains of degree `n`** of an MF-set `Y` on a space `X`: the direct sum,
+over the generators of degree `n`, of the orientation module of the greatest stratum of the cell
+of the generator. There is no quotient by isomorphisms of cells. -/
+abbrev intChains (n : ℕ) : Type (max u v) :=
+  DirectSum (Y.Generator X n) fun g => (Y.cell g.idx).orientation ⊤
+
+open scoped Classical in
+/-- The inclusion of the summand of a generator into the chains of its degree. -/
+def intChainsLof {n : ℕ} (g : Y.Generator X n) :
+    (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] Y.intChains X n :=
+  DirectSum.lof ℤ (Y.Generator X n) (fun g => (Y.cell g.idx).orientation ⊤) g
+
+open scoped Classical in
+/-- `SymplecticGeometry.MFSet.intChainsLof` is `DirectSum.lof`. -/
+theorem intChainsLof_def {n : ℕ} (g : Y.Generator X n) :
+    Y.intChainsLof g =
+      DirectSum.lof ℤ (Y.Generator X n) (fun g => (Y.cell g.idx).orientation ⊤) g :=
+  (rfl)
+
+/-- Two linear maps out of the chains of degree `n` agree when they agree on the summand of every
+generator. -/
+@[ext]
+theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ}
+    {f f' : Y.intChains X n →ₗ[ℤ] M}
+    (h : ∀ g : Y.Generator X n, f ∘ₗ Y.intChainsLof g = f' ∘ₗ Y.intChainsLof g) : f = f' := by
+  classical
+  exact DirectSum.linearMap_ext ℤ fun g => by simpa [intChainsLof_def] using h g
+
+section Differential
+
+-- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
+attribute [local instance] Fintype.ofFinite
+
+variable (Y X) in
+/-- The **differential** of the chains of an MF-set over `ℤ`, from degree `n + 1` to degree `n`:
+on the summand of a generator, the sum over the strata of codimension one of its cell of the
+inclusions of the summands of its faces, through the coefficients of the faces. -/
+def intDifferential (n : ℕ) : Y.intChains X (n + 1) →ₗ[ℤ] Y.intChains X n :=
+  open scoped Classical in
+  DirectSum.toModule ℤ (Y.Generator X (n + 1)) (Y.intChains X n) fun g =>
+    ∑ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+      Y.intChainsLof (g.face s.val s.property) ∘ₗ (Y.faceCoeff g.idx s.val s.property).toLinearMap
+
+/-- The differential on the summand of a generator `g`: the sum, over the strata `s` of
+codimension one of its cell, of the inclusions of the summands of the faces of `g` at `s` after
+their coefficients. -/
+theorem intDifferential_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intDifferential X n (Y.intChainsLof g z) =
+      ∑ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+        Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
+  classical
+  rw [intDifferential, intChainsLof_def, DirectSum.toModule_lof, LinearMap.sum_apply]
+  exact Finset.sum_congr rfl fun s _ => LinearMap.comp_apply ..
+
+/-- The inclusions of the summands of two generators `g` and `g'` with equal indices, whose maps
+agree through the isomorphism `eqToHom` of cells along that equality, differ by the transport of
+orientations `PLCell.Iso.orientationEquiv` along that isomorphism. -/
+theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx = g'.idx)
+    (hmap : ∀ x, g.map x = g'.map (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x))
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intChainsLof g z =
+      Y.intChainsLof g'
+        (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+          (PLCell.Iso.idxIso _).map_top z) := by
+  obtain ⟨i, hi, σ⟩ := g
+  obtain ⟨i', hi', σ'⟩ := g'
+  obtain rfl : i = i' := hidx
+  obtain rfl : σ = σ' := ContinuousMap.ext fun x => by simpa using hmap x
+  simp [PLCell.id_def]
+
+end Differential
+
+end MFSet
+
+end SymplecticGeometry
