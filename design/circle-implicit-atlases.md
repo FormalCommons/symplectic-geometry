@@ -561,7 +561,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   it, and a homeomorphism from its `Realization` onto `M`, as in
   `TauCeti.PLStructure` but with a vertex order and without the
   combinatorial manifold condition; with `compactSpace`, the standard
-  simplex `OrderedTriangulation.simplex n`, and transport along a
+  simplex `OrderedTriangulation.stdSimplex ι`, and transport along a
   homeomorphism.
 - `OrderedTriangulation.IsPLMap s t f`: the condition of
   `TauCeti.PLStructure.IsPLMap`, through `TauCeti.IsPLOn` in barycentric
