@@ -25,16 +25,14 @@ choice:
   regular for the perturbation term of one family exactly when it is for that of another.
 
 Near `t = 0`, the map `u t` follows the extra marks for both families
-(`ThickenedMap.eventually_followsMarks`), and the followed marks are the same points for both:
-the followed marks for the first family tend to the extra marks
-(`ThickenedMap.exists_continuousAt_followedMarks_eq`), so they lie in the neighbourhoods of the
-second family, where each is the only point sent into the divisor. Carried to the fibre, they
-tend to the present position of the auxiliary marks, near which the arrows of the two unfoldings
-give the same pullback (`SymplecticGeometry.CurveChart.eventually_pullback_unfolding_eq`). So the
-moving terms agree near `t = 0`, and the derivative of their antilinear parts at `0`, which is
-that of the perturbation term (`ThickenedMap.sectionDeriv_movingPullback_eq`), is the same for
-both families (`SymplecticGeometry.StableMap.sectionDeriv_congr_of_eventuallyEq`). This is the
-independence of the choice that Pardon's definition of the regular locus leaves implicit.
+(`ThickenedMap.eventually_followsMarks`), and its followed marks for the first family tend to
+the extra marks (`ThickenedMap.exists_continuousAt_followedMarks_eq`). So the moving terms,
+which are moving pullbacks along the unfoldings, agree near `t = 0`, by the change of unfolding
+for the moving pullback (`SymplecticGeometry.CurveChart.Unfolding.eventually_movingPullback_eq`).
+The derivative of their antilinear parts at `0`, which is that of the perturbation term
+(`ThickenedMap.sectionDeriv_movingPullback_eq`), is then the same for both families
+(`SymplecticGeometry.StableMap.sectionDeriv_congr_of_eventuallyEq`). This is the independence
+of the choice that Pardon's definition of the regular locus leaves implicit.
 
 ## References
 
@@ -49,9 +47,6 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
 open CategoryTheory
 
 namespace SymplecticGeometry
-
-open CurveChart.Unfolding (eq_followedMarks followedMarks followedMarks_mem
-  mapPosition_followedMarks_mem movingPullback_apply_of_followsMarks)
 
 namespace StableMap
 
@@ -77,37 +72,9 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
       x.movingPullback w α e (u t) = x.movingPullback w' α e (u t) := by
   refine Filter.eventually_all.2 fun α ↦ ?_
   obtain ⟨ζ, hζ0, hζc, hζ⟩ := exists_continuousAt_followedMarks_eq (w := w) (α := α) hu h0
-  -- The neighbourhoods of the extra marks for `w'` form a neighbourhood of the tuple of marks.
-  have hN : Set.univ.pi (x.markNbhd w' α) ∈ 𝓝 (ζ 0) := by
-    rw [hζ0]
-    exact set_pi_mem_nhds Set.finite_univ fun k _ ↦
-      ((w' α).isOpen_markNbhd _ _ k).mem_nhds ((w' α).point_inr_mem_markNbhd _ _ k)
-  -- Carried to the fibre, the tuple `ζ 0` is the present position of the auxiliary marks.
-  have hcen : (x.φ α).mapPosition (ζ 0) =
-      (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
-    rw [hζ0]
-    exact AuxiliaryIso.mapPosition_point_comp_inr _
-  have hpos : ContinuousAt (fun t ↦ (x.φ α).mapPosition (ζ t)) 0 :=
-    (x.φ α).continuous_mapPosition.continuousAt.comp hζc
-  filter_upwards [hζ, eventually_followsMarks (w := w') (α := α) hu h0,
-    hζc.preimage_mem_nhds hN, hpos.preimage_mem_nhds (by
-      rw [hcen]; exact α.val.chart.eventually_pullback_unfolding_eq (I := I) (M := M) (w α) (w' α))]
-    with t ⟨h, hζt⟩ h' hN' ⟨hy, hy', hpb⟩ e
-  -- The followed marks for `w'` are those for `w`: the only points of the neighbourhoods for `w'`
-  -- that `u t` sends into the divisor.
-  have hζ' : followedMarks h' = ζ t := funext fun k ↦
-    (eq_followedMarks h' (hN' k trivial) (hζt ▸ followedMarks_mem h k)).symm
-  funext z
-  ext v
-  refine (movingPullback_apply_of_followsMarks _ h (u t) z v).trans
-    (Eq.trans ?_ (movingPullback_apply_of_followsMarks _ h' (u t) z v).symm)
-  -- Move both positions to `(x.φ α).mapPosition (ζ t)`, where the two pullbacks agree.
-  have h₁ : (⟨_, mapPosition_followedMarks_mem h⟩ : (w α).U) = ⟨_, hy⟩ :=
-    Subtype.ext (congrArg (x.φ α).mapPosition hζt)
-  have h₂ : (⟨_, mapPosition_followedMarks_mem h'⟩ : (w' α).U) = ⟨_, hy'⟩ :=
-    Subtype.ext (congrArg (x.φ α).mapPosition hζ')
-  rw [h₁, h₂]
-  exact LinearMap.congr_fun (hpb _ _ _) _
+  filter_upwards [(w α).eventually_movingPullback_eq (I := I) (M := M) (w' α) hζ0 hζc hζ
+    (eventually_followsMarks (w := w') (α := α) hu h0)] with t ht e
+  exact ht _ _
 
 /-- **The perturbation terms of two families of unfoldings have the same derivative** along a
 smooth family through the map of a thickened map: for a smooth family `u` of maps from the
