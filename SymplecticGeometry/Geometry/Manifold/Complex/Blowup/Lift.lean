@@ -558,7 +558,8 @@ theorem mfderiv_blowdown_mfderiv_curveLift (hu : DifferentiableAt ℂ u t)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) (curveLift u) t c) =
       (c • deriv u t : Fin (n + 1) → ℂ) :=
   (mfderiv_blowdown_mfderiv_curveLift_eq_mfderiv hlift c).trans <| by
-    rw [mfderiv_eq_fderiv]; exact hu.fderiv_restrictScalars_eq_smul_deriv ℝ c
+    rw [(hu.restrictScalars ℝ).hasFDerivAt.hasMFDerivAt.mfderiv]
+    exact hu.fderiv_restrictScalars_eq_smul_deriv ℝ c
 
 /-! ### The lift of a line through the origin -/
 
