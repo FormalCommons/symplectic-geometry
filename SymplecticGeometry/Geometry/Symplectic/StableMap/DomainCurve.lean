@@ -507,7 +507,7 @@ the family exactly when `z` is a flag point. -/
 theorem fibreHomeomorph_mk_mem_nodes_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
     (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.nodes ↔
       z ∈ flagPointSet (c.fibre b).data := by
-  rw [c.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet]
+  rw [c.fibreHomeomorph_mem_nodes_iff, mk_mem_nodeSet_iff]
 
 /-- The image in the total space of a point `z` of the normalization of `fibre b` lies in the
 smooth locus of the family exactly when `z` is not a flag point. -/
