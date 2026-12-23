@@ -44,6 +44,9 @@ graphs of the last box along `P`, with the member maps they are taken over.
 `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance` says that two values of `P` with
 the same parameter `y` and the same first `k` box parameters whose last pieces enter box `k` at
 the same point agree up to their last piece.
+`SymplecticGeometry.BoxChainData.IsIndependentOfExitAtBrokenLast` says that, when the last box
+parameter vanishes, the first point and the first `k` pieces of a value of `P` do not depend on
+the vector `v` from which the last exit point is read.
 
 `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ` is the step itself. It applies
 `exists_continuousOn_mem_paramChains_succ` (`ParamChainSlope.lean`), which chooses the slope bound
@@ -52,10 +55,13 @@ the same point agree up to their last piece.
 discs by `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`, and shows that the new family
 `P'` is again a parametrization, now of `succChains` of `G`, with exit graphs along it, with the
 broken chain of `P` at the corner `τ' = 0`, and reaching every chain that continues a chain of
-`P` near the broken one, and whose first pieces are determined by the entrance point of the last
-one. It also returns the exit coordinate `ν` of the discs `Γ'`: the transport
-of the exits of box `k` onto the discs, the slices of the disc points, and the covering of the
-exit vectors near `z` by `ν`. It keeps the order of choices of that theorem.
+`P` near the broken one, whose first pieces are determined by the entrance point of the last
+one, and, when the last box parameter vanishes, do not depend on the exit of the last one: there
+the last piece enters box `k + 1` at the centre of its disc
+(`SymplecticGeometry.BoxChainData.eq_zero_of_mem_paramChains_of_nonpos`), whatever its exit.
+It also returns the exit coordinate `ν` of the discs `Γ'`: the transport of the exits of box `k`
+onto the discs, the slices of the disc points, and the covering of the exit vectors near `z` by
+`ν`. It keeps the order of choices of that theorem.
 
 The step through one more box adapts the proof of Tau Ceti's two-box corner chart
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
@@ -76,12 +82,18 @@ place of two and continuity in place of smoothness.
 * `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance`: the first point and the first
   `k` pieces of a value of `P` are determined by `y`, the first `k` box parameters and the
   entrance point of the last piece.
+* `SymplecticGeometry.BoxChainData.IsIndependentOfExitAtBrokenLast`: when the last box
+  parameter vanishes, the first point and the first `k` pieces of a value of `P` do not depend
+  on the unstable vector `v`, which gives the exit point of the last piece.
 
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`: every map whose values are
   chains through one box has this property, since the first point is the entrance point moved
   back by the transition time `D.T 0`.
+* `SymplecticGeometry.BoxChainData.isIndependentOfExitAtBrokenLast_zero`: a map whose values at
+  `τ = 0` are the broken chains of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`
+  has the property `IsIndependentOfExitAtBrokenLast`.
 * `SymplecticGeometry.BoxChainData.succDisc_eq`: on a chain of `P` at the exit coordinate
   `ν (τ k) (m (τ, y)) s u` that the transition carries to the point read from
   `(Γ' (τ k) (m (τ, y)) s u, u)`, of slice `s`, the disc `succDisc` is `Γ' (τ k) (m (τ, y)) s`.
@@ -100,9 +112,7 @@ place of two and continuity in place of smoothness.
   again a chain of `paramChains`, when the moved orbit segments stay in their boxes and the moved
   entrance point lies on the disc of box `k + 1`;
   `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`: the same for the
-  last exit of a chain alone,
-  `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`: the same
-  for a time `t ≤ 0`, with no condition on orbits, and
+  last exit of a chain alone, and
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: the same for
@@ -535,35 +545,6 @@ theorem snoc_negGradientFlow_snd_mem_paramChains (hΦ : D.ReadsFlow) {I : Set �
     (neg_nonneg.2 (Real.log_nonpos ha.le ha₁))
     (hlog ▸ neg_nonneg.2 (Real.log_nonpos hat.le hat₁)) hq hseg
 
-/-- **Moving the last exit of a chain back along its orbit.** Let each `Φ j` read the flow in box
-`j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc τ b, snoc p q)` be a chain through the first
-`k + 1` boxes with box parameters in `I` along the discs `Γ` (`BoxChainData.paramChains`), with
-`0 < b`. Let `t ≤ 0` be a time with `b * Real.exp (-t) ∈ I` and `b * Real.exp (-t) ≤ 1`, such
-that the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `b` and
-`b * Real.exp (-t)`. Then moving the exit point of box `k` by the flow for the time `t`, and the
-parameter of box `k` to `b * Real.exp (-t)`, gives again a chain of `D.paramChains Γ I (k + 1)`.
-Unlike `BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`, no condition on orbits is needed:
-the new box time is shorter than the old one. -/
-theorem snoc_negGradientFlow_snd_mem_paramChains_of_nonpos (hΦ : D.ReadsFlow) {I : Set ℝ}
-    {k : ℕ} {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {b t : ℝ} {q : M × M}
-    (hx : (x₀, (Fin.snoc τ b : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
-      D.paramChains Γ I (k + 1))
-    (hb : 0 < b) (ht : t ≤ 0) (hbt₁ : b * Real.exp (-t) ≤ 1) (hbtI : b * Real.exp (-t) ∈ I)
-    (hΓ : Γ k x₀ τ p (b * Real.exp (-t)) = Γ k x₀ τ p b) :
-    (x₀, (Fin.snoc τ (b * Real.exp (-t)) : Fin (k + 1) → ℝ),
-      (Fin.snoc p (q.1, negGradientFlow g hf t q.2) : Fin (k + 1) → M × M)) ∈
-        D.paramChains Γ I (k + 1) := by
-  obtain ⟨hx, -, hq, hfst⟩ := D.mem_pieceChains_snoc.1 hx
-  have hbt : 0 < b * Real.exp (-t) := mul_pos hb (Real.exp_pos _)
-  have hlog : -Real.log (b * Real.exp (-t)) = -Real.log b + t := by
-    rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
-    ring
-  have hst : 0 ≤ -Real.log b + t := hlog ▸ neg_nonneg.2 (Real.log_nonpos hbt.le hbt₁)
-  rw [D.boxPieces_of_pos hb] at hq
-  refine D.mem_pieceChains_snoc.2 ⟨hx, hbtI, ?_, hfst⟩
-  rw [D.boxPieces_of_pos hbt, hΓ, hlog]
-  exact D.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos hΦ ht hst hq
-
 /-- **Moving the passage between two boxes along its orbit.** Let each `Φ j` read the flow in box
 `j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc (snoc τ a) b, snoc (snoc p q₁) q₂)` be a chain
 through the first `k + 2` boxes with box parameters in `I` along the discs `Γ`
@@ -762,12 +743,56 @@ theorem isDeterminedByLastEntrance_zero {Y : Type*} {a : ℝ} {S : Set Y} {I : S
     D.IsDeterminedByLastEntrance 0 a S P := by
   refine (D.isDeterminedByLastEntrance_def 0 a S P).2
     fun τ hτ τ' hτ' _ y hy v hv v' hv' he ↦ ⟨?_, Subsingleton.elim _ _⟩
-  have h₁ := (D.mem_pieceChains_succ.1 (hP (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.2
-  have h₂ := (D.mem_pieceChains_succ.1 (hP (τ', y, v') ⟨hτ', hy, hv'⟩)).2.2.2
-  rw [chainEnd_zero] at h₁ h₂
-  rw [h₁, h₂] at he
-  exact ((negGradientFlow g hf).toHomeomorph _).injective
-    (by simpa only [Flow.toHomeomorph_apply] using he)
+  simpa only [chainEnd_zero] using D.chainEnd_init_eq_of_mem_pieceChains_succ
+    (hP (τ, y, v) ⟨hτ, hy, hv⟩) (hP (τ', y, v') ⟨hτ', hy, hv'⟩) he
+
+/-- **A map to chains whose first pieces do not depend on the exit at a broken last box.** On
+the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`, for box parameters `τ` with
+`τ (Fin.last k) = 0`, the values `P (τ, y, v)` and `P (τ, y, v')` have the same first point and
+the same first `k` pieces. -/
+def IsIndependentOfExitAtBrokenLast {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) : Prop :=
+  ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) = 0 → ∀ y ∈ S,
+    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+      ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        (P (τ, y, v)).1 = (P (τ, y, v')).1 ∧
+          Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ, y, v')).2.2
+
+theorem isIndependentOfExitAtBrokenLast_def {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) :
+    D.IsIndependentOfExitAtBrokenLast k a S P ↔
+      ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) = 0 → ∀ y ∈ S,
+        ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+          ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+            (P (τ, y, v)).1 = (P (τ, y, v')).1 ∧
+              Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ, y, v')).2.2 :=
+  Iff.rfl
+
+variable {D} in
+/-- The property `BoxChainData.IsIndependentOfExitAtBrokenLast` passes to a smaller set of
+parameters `y`. -/
+theorem IsIndependentOfExitAtBrokenLast.mono {Y : Type*} {k : ℕ} {a : ℝ} {S S₀ : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsIndependentOfExitAtBrokenLast k a S P) (hS : S₀ ⊆ S) :
+    D.IsIndependentOfExitAtBrokenLast k a S₀ P :=
+  (D.isIndependentOfExitAtBrokenLast_def k a S₀ P).2 fun τ hτ hb y hy ↦
+    (D.isIndependentOfExitAtBrokenLast_def k a S P).1 hP τ hτ hb y (hS hy)
+
+/-- **At box `0`, the first point does not depend on the exit at a broken box.** A map `P`
+whose value at `τ = 0` is the broken chain that `BoxChainData.exists_isParamChart_zero` gives,
+whose first point is the point read from `(y, 0)` moved back by the transition time `D.T 0`, has
+the property `BoxChainData.IsIndependentOfExitAtBrokenLast`: that first point does not involve
+`v`, and a chain through one box has no earlier pieces. -/
+theorem isIndependentOfExitAtBrokenLast_zero {a : ℝ} {S : Set (D.B 0).stable}
+    {P : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable → Chains M 1}
+    (hP : ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B 0).unstable) (D.r 0),
+      P (0, y, v) = (negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)), 0,
+        fun _ ↦ ((D.B 0).read (y, 0), (D.B 0).read (0, v)))) :
+    D.IsIndependentOfExitAtBrokenLast 0 a S P := by
+  refine (D.isIndependentOfExitAtBrokenLast_def 0 a S P).2
+    fun τ _ hτ0 y hy v hv v' hv' ↦ ⟨?_, Subsingleton.elim _ _⟩
+  obtain rfl : τ = 0 := funext <| Fin.forall_fin_one.2 hτ0
+  rw [hP y hy v hv, hP y hy v' hv']
 
 /-- **Exit graphs along a parametrization of chains.** Over the cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization `P` of chains through the
@@ -820,7 +845,8 @@ conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` w
 box `k + 1` already `BoxChainData.succDisc μ Γ' pr`: the new family `P'` is a parametrization of
 `succChains` (`BoxChainData.IsParamChart`), it has exit graphs `h₁` along it
 (`BoxChainData.HasChainExitGraphs`), its first pieces are determined by the entrance point of
-its last piece (`BoxChainData.IsDeterminedByLastEntrance`), and at `τ' = 0` it continues
+its last piece (`BoxChainData.IsDeterminedByLastEntrance`), they do not depend on the exit at a
+broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), and at `τ' = 0` it continues
 `P (0, y, z)`. -/
 private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [SeminormedAddCommGroup W] [ProperSpace W] {k : ℕ}
@@ -899,6 +925,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
           pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
         (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
       D.IsDeterminedByLastEntrance (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' ∧
+      D.IsIndependentOfExitAtBrokenLast (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' ∧
       ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
           Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2 := by
@@ -910,13 +937,33 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
   have hinit : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
       Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a) := fun τ' hτ' ↦
     mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ Icc_subset_Icc_right ha) hτ'
+  -- At a broken last box, the last piece enters at the centre of its disc, so `σ` does not
+  -- depend on `v'`.
+  have hσ0 : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), τ' (Fin.last (k + 1)) = 0 →
+      ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
+        ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+          σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s 0) := by
+    intro τ' hτ' hb y hy s hs v' hv'
+    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
+    obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
+    have hq := hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩
+    obtain ⟨hmem, hpar⟩ := hP'mem τ' hτ' (y, s) ⟨hy, hs⟩ v' hv'
+    have hdisc : Γ (k + 1) (P' (τ', (y, s), v')).1 (Fin.init (P' (τ', (y, s), v')).2.1)
+        (Fin.init (P' (τ', (y, s), v')).2.2) ((P' (τ', (y, s), v')).2.1 (Fin.last (k + 1))) =
+        Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s := by
+      rw [h1, h2, h3, hσ]
+      exact htie (Fin.init τ') (mapsTo_finInit_univ_pi (fun _ ↦ subset_rfl) hτ') y hy s hs u hu _
+        (hτ' _ (mem_univ _))
+    have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
+      (by rw [hpar, hb]) hread' hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
+    rw [hσ, hu0]
   refine ⟨⟨hP.isCompact.prod (isCompact_closedBall _ _), ha', hP'c, hP'inj,
     fun ⟨τ', x, v'⟩ hq ↦ ?_, fun ⟨τ', x, v'⟩ hq ↦ (hP'mem τ' hq.1 x hq.2.1 v' hq.2.2).2, ?_,
     D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs hΦ ha ha₁ hP.eq_zero_iff hσm
       (fun τ' x ↦ ⟨(hP' τ' x).1, (hP' τ' x).2.2⟩) hP'mem hS hU ((D.B (k + 1)).injOn_read hread')
       hρ₀ hρr (fun τ' hτ' y hy s hs ↦ hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hΓr
       (fun τ' hτ' y hy s hs v' hv' ↦ (hP'e τ' hτ' y hy s hs v' hv').imp fun _ h ↦ ⟨h.1, h.2.1⟩)
-      htie⟩, ⟨hA₁, hT₁, hh₁, hmc, hm, hP'h, ?_⟩, ?_, ?_⟩
+      htie⟩, ⟨hA₁, hT₁, hh₁, hmc, hm, hP'h, ?_⟩, ?_, ?_, ?_⟩
   · -- The new chains have box parameters in `[0, a']`.
     obtain ⟨hmem, hpar⟩ := hP'mem τ' hq.1 x hq.2.1 v' hq.2.2
     exact D.mem_pieceChains_of_forall_mem hmem fun j ↦ by rw [hpar]; exact hq.1 j (mem_univ j)
@@ -960,26 +1007,19 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
     obtain ⟨h1', -, h3'⟩ := hP' τ' ((y, s), v')
     rw [h1, h3, h1', h3', hσ, hσ', huu, hinit, hlast]
     exact ⟨rfl, rfl⟩
+  · -- At a broken last box, `σ` does not depend on `v'`, so neither do the first pieces.
+    rintro τ' hτ' hb ⟨y, s⟩ ⟨hy, hs⟩ v hv v' hv'
+    obtain ⟨h1, -, h3⟩ := hP' τ' ((y, s), v)
+    obtain ⟨h1', -, h3'⟩ := hP' τ' ((y, s), v')
+    rw [h1, h3, h1', h3', hσ0 τ' hτ' hb y hy s hs v hv, hσ0 τ' hτ' hb y hy s hs v' hv']
+    exact ⟨rfl, rfl⟩
   · -- At `τ' = 0` the new chains continue the chains of `P` at `τ = 0` and `v = z`.
     intro y hy v' hv'
     have h0 : (0 : Fin (k + 2) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' := fun _ _ ↦ ⟨le_rfl, ha'.le⟩
     have hinit0 : Fin.init (0 : Fin (k + 2) → ℝ) = 0 := by ext; simp [Fin.init_def]
-    have hs0 : (0 : W) ∈ closedBall 0 δ₁' := mem_closedBall_self hδ₁'
-    obtain ⟨u, hu, hσ, hentr⟩ := hP'e 0 h0 y hy 0 hs0 v' hv'
-    obtain ⟨h1, h2, h3⟩ := hP' 0 ((y, 0), v')
-    have hq := hm (x := (0, y, 0)) ⟨h0, hy, hs0⟩
-    simp only [hinit0, Pi.zero_apply] at hσ hentr hq
-    -- The last piece is broken, so it enters at the centre of its disc: `u = 0`.
-    obtain ⟨hmem, hpar⟩ := hP'mem 0 h0 (y, 0) ⟨hy, hs0⟩ v' hv'
-    have hdisc : Γ (k + 1) (P' (0, (y, 0), v')).1 (Fin.init (P' (0, (y, 0), v')).2.1)
-        (Fin.init (P' (0, (y, 0), v')).2.2) ((P' (0, (y, 0), v')).2.1 (Fin.last (k + 1))) =
-        Γ' 0 (m (0, y)) 0 := by
-      have := htie 0 (fun _ _ ↦ ⟨le_rfl, ha'.le⟩) y hy 0 hs0 u hu 0 ⟨le_rfl, ha'.le⟩
-      rw [h1, h2, h3, hσ, hinit0]
-      simpa only [Pi.zero_apply] using this
-    have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
-      (by rw [hpar, Pi.zero_apply]) hread' hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
-    rw [hσ, hu0, hνz _ (hE.mapsTo ⟨fun _ _ ↦ ⟨le_rfl, hP.pos.le⟩, hy⟩), hinit0] at h1 h3
+    obtain ⟨h1, -, h3⟩ := hP' 0 ((y, 0), v')
+    rw [hσ0 0 h0 rfl y hy 0 (mem_closedBall_self hδ₁') v' hv', hinit0, Pi.zero_apply,
+      hνz _ (hE.mapsTo ⟨fun _ _ ↦ ⟨le_rfl, hP.pos.le⟩, hy⟩)] at h1 h3
     exact ⟨h1, h3⟩
 
 /-- A step of the proof of `BoxChainData.IsParamChart.exists_succ`: if `‖v‖ ≤ r k` and the
@@ -1044,6 +1084,9 @@ radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1` (`BoxChainDat
 * two values `P' (τ, x, v)` and `P' (τ', x, v')` with `Fin.init τ = Fin.init τ'` whose last
   pieces enter box `k + 1` at the same point have the same first point and the same first
   `k + 1` pieces (`BoxChainData.IsDeterminedByLastEntrance`);
+* for `τ` with `τ (k + 1) = 0`, the values `P' (τ, x, v)` and `P' (τ, x, v')` have the same
+  first point and the same first `k + 1` pieces
+  (`BoxChainData.IsIndependentOfExitAtBrokenLast`);
 * at `τ' = 0`, for `y ∈ S`, `s = 0` and every `v'`, the chain `P' (0, (y, 0), v')` has the first
   point and the first `k + 1` pieces of the broken chain `P (0, y, z)`;
 * for every member `q = (τ, p, s)` of `[0, τ₁] × A × closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`, the
@@ -1156,6 +1199,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
           (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
         (D.updateBox (k + 1) ρ₂ r' T).IsDeterminedByLastEntrance (k + 1) a'
           (S ×ˢ closedBall 0 δ₁') P' ∧
+        (D.updateBox (k + 1) ρ₂ r' T).IsIndependentOfExitAtBrokenLast (k + 1) a'
+          (S ×ˢ closedBall 0 δ₁') P' ∧
         (∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
           (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
             Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2) ∧
@@ -1202,9 +1247,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
   have hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
       (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
       ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
-      (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := by
-    rintro ⟨τ', y, s⟩ ⟨hτ', hy, hs⟩
-    exact ⟨⟨(hτ' _ (mem_univ _)).1, (hτ' _ (mem_univ _)).2.trans (ha3.trans hτ₃.2)⟩,
+      (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := fun ⟨τ', y, s⟩ ⟨hτ', hy, hs⟩ ↦
+    ⟨⟨(hτ' _ (mem_univ _)).1, (hτ' _ (mem_univ _)).2.trans (ha3.trans hτ₃.2)⟩,
       hE.mapsTo ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
         (fun _ ↦ Icc_subset_Icc_right haa) hτ', hy⟩, hs⟩
   -- The exit coordinate of the broken trajectory is `z`.
@@ -1259,16 +1303,15 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
   simp only [← hr] at hP'c hP'mem hP'h hP'e ⊢
   simp only [← hr, ← hrk] at hσm hinj
   rw [← hD] at hP'e
-  obtain ⟨h1, h2, h3, h4⟩ := D'.isParamChart_succ_aux (hΦ.updateBox hr' _ _) ha'
+  obtain ⟨h1, h2, h3, h4, h5⟩ := D'.isParamChart_succ_aux (hΦ.updateBox hr' _ _) ha'
     haa haT₀ hT₁ haT₁ hδ₁'.1.le (hρ₂.1.le.trans_eq hD.symm) hρr hread hread' hSs hUu
     (hP₁.update_of_lt k.lt_succ_self _) hE₁ hA₁ hmc hm (fun q hq u hu ↦ (hνA q hq u hu).1) hΓr
     (fun q hq u hu ↦ (hνA q hq u hu).2) hh₁
     (Function.update_self _ _ _) hσm hP'eq hP'c (hinj hP₁.injOn) hP'mem hP'h hP'e hνz
-  refine ⟨h1, h2, h3, h4, hνT, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
-    fun τ' hτ' y hy v hv x hx hxτ hPx ↦ ?_⟩
   -- A chain with box parameters in `[0, a']` is one with box parameters in `[0, a]`.
-  exact hr ▸ hreach τ' hτ' y hy v hv x
-    (D'.pieceChains_mono (Icc_subset_Icc_right haa) _ hx) hxτ hPx
+  exact ⟨h1, h2, h3, h4, h5, hνT, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
+    fun τ' hτ' y hy v hv x hx ↦ hr ▸ hreach τ' hτ' y hy v hv x
+      (D'.pieceChains_mono (Icc_subset_Icc_right haa) _ hx)⟩
 
 end BoxChainData
 
