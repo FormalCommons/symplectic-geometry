@@ -67,8 +67,7 @@ private theorem pushforward_orientationKSheaf_congr {S₁ S₂ : Set M} (hS : S�
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₂)).inverse.obj
         (@orientationKSheaf _ _ (ModuleCat.of k k) S₂ _ _ E₂ _ _ _ i₂)) := by
   subst hS
-  rw [@orientationKSheaf_congr_of_finrank_eq _ _ (ModuleCat.of k k) S₁ _ _ E₁ E₂ _ _ _ _ _ _ i₁ i₂
-    hE]
+  rw [orientationKSheaf_congr_of_finrank_eq (M := S₁) _ (i₁ := i₁) (i₂ := i₂) hE]
 
 /-- **The orientation sheaf depends only on the manifold interior and the dimension.** Two
 charted structures on `M`, on models `I₁` and `I₂` whose vector spaces have the same dimension,
@@ -111,8 +110,7 @@ private theorem eqToHom_comp_orientationKSheafStalkIso_hom {S : Type w} [Topolog
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (x : S) :
     eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
       (TopCat.of S)).inverse.obj K).presheaf.stalk x)
-        (@orientationKSheaf_congr_of_finrank_eq _ _ (ModuleCat.of k k) S _ _ E₁ E₂ _ _ _ _ _ _ i₁
-          i₂ hE)) ≫
+        (orientationKSheaf_congr_of_finrank_eq (M := S) _ (i₁ := i₁) (i₂ := i₂) hE)) ≫
       (@orientationKSheafStalkIso k _ S _ _ E₂ _ _ _ i₂ x).hom =
     (@orientationKSheafStalkIso k _ S _ _ E₁ _ _ _ i₁ x).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x} : Set S)) hE) := by
@@ -135,7 +133,7 @@ private theorem eqToHom_comp_orientationKSheafStalkIso_hom {S : Type w} [Topolog
     rintro n₁ _ rfl K₁ _ rfl h₁ h₂
     simp
   exact key _ _ hE _ _
-    (@orientationKSheaf_congr_of_finrank_eq _ _ (ModuleCat.of k k) S _ _ E₁ E₂ _ _ _ _ _ _ i₁ i₂ hE)
+    (orientationKSheaf_congr_of_finrank_eq (M := S) _ (i₁ := i₁) (i₂ := i₂) hE)
     (@orientationKSheaf_obj _ _ (ModuleCat.of k k) S _ _ E₁ _ _ _ i₁)
     (@orientationKSheaf_obj _ _ (ModuleCat.of k k) S _ _ E₂ _ _ _ i₂)
 
@@ -165,11 +163,12 @@ private theorem eqToHom_comp_pushforwardOrientationKSheafStalkHom {S₁ S₂ : S
     exact (Category.id_comp _).trans (Category.comp_id _).symm
   have h1 := hpush
     (congrArg (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₁)).inverse.obj
-      (@orientationKSheaf_congr_of_finrank_eq _ _ (ModuleCat.of k k) S₁ _ _ E₁ E₂ _ _ _ _ _ _ i₁
-        i₂ hE)) ⟨x, hx₁⟩
+      (orientationKSheaf_congr_of_finrank_eq (ModuleCat.of k k) (M := S₁) (i₁ := i₁) (i₂ := i₂)
+        hE)) ⟨x, hx₁⟩
   have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k i₁ i₂ (l := l₁) hE ⟨x, hx₁⟩
-  have h3 := eqToHom_comp_localHomologyMap (ModuleCat.of k k) (f := ContinuousMap.subtypeVal S₁)
-    (Subtype.val_injective.preimage_singleton (⟨x, hx₁⟩ : S₁)).subset hE
+  have h3 := (eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k)
+    (ContinuousMap.subtypeVal S₁) (Subtype.val_injective.preimage_singleton (⟨x, hx₁⟩ : S₁)).subset
+      n) hE).symm
   simp only [pushforwardOrientationKSheafStalkHom, Iso.trans_hom]
   -- `Category.assoc` does not rewrite here: the objects of the composites are those of the
   -- K-sheaves and of local homology only up to definitional equality, so the reassociations
