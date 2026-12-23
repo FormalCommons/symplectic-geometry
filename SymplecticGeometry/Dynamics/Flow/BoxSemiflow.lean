@@ -10,6 +10,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 import Mathlib.Topology.Algebra.Ring.Real
 import SymplecticGeometry.Algebra.Order.Floor.Semiring
+import SymplecticGeometry.Topology.ContinuousOn
 
 /-!
 # Semiflows on a box
@@ -261,9 +262,7 @@ theorem eventually_forall_flow_mem_of_mem_ball {q : Eₛ × Eᵤ}
     (singleton_subset_iff.2 hq) (fun _ h ↦ h ▸ h₀) fun y hy ↦ ?_).mono
     fun t ht ↦ ht q rfl
   rw [mem_singleton_iff.1 hy]
-  have h : ContinuousWithinAt (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 q) (Icc 0 1 ×ˢ {q}) (0, q) :=
-    (hcont.mono Icc_subset_Ici_self).comp_of_eq continuousWithinAt_fst (fun _ hp ↦ hp.1) rfl
-  exact h.congr (fun p hp ↦ by rw [show p.2 = q from hp.2]) rfl
+  exact (hcont.mono Icc_subset_Ici_self).prod_singleton_right
 
 /-- **Short orbit segments from the open box stay in the box**, for `(t, x) ↦ Φ t x` continuous
 on `[0, 1]` times the closed box: the continuity in time at `q` that
@@ -375,9 +374,7 @@ theorem eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball {x : Eₛ ×
     isCompact_singleton (singleton_subset_iff.2 hx) (fun _ h ↦ h ▸ h₀) (fun _ h ↦ h ▸ hadd)
     fun y hy ↦ ?_).mono fun t ht ht0 ↦ ht ht0 x rfl
   rw [mem_singleton_iff.1 hy]
-  have h : ContinuousWithinAt (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ (-p.1) x) (Icc 0 1 ×ˢ {x}) (0, x) :=
-    hcont.comp_of_eq continuousWithinAt_fst (fun _ hp ↦ hp.1) rfl
-  exact h.congr (fun p hp ↦ by rw [show p.2 = x from hp.2]) rfl
+  exact hcont.prod_singleton_right
 
 /-- If `Φ 0` is the identity on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` and
 `Φ (a + b) x = Φ a (Φ b x)` for all real times `a`, `b` and every point `x` of the box such that

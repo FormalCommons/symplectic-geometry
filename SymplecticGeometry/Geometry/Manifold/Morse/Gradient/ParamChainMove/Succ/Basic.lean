@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChar
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Icc
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
+import SymplecticGeometry.Topology.ContinuousOn
 
 /-!
 # Moving the last entrance point of a chain of the step's output along its orbit
@@ -713,12 +714,7 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.Re
       (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2)
       (Icc 0 1 ×ˢ {y₀}) (0, y) := by
     rintro y rfl
-    have h : ContinuousWithinAt
-        (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) y₀)
-        (Icc 0 1 ×ˢ {y₀}) (0, y₀) :=
-      (hcont _ (hbox w₀ hw₀) 0 ⟨le_rfl, zero_le_one⟩).comp_of_eq continuousWithinAt_fst
-        (fun _ hs ↦ hs.1) rfl
-    exact h.congr (fun s hs ↦ by rw [show s.2 = y₀ from hs.2]) rfl
+    exact (hcont _ (hbox w₀ hw₀) 0 ⟨le_rfl, zero_le_one⟩).prod_singleton_right
   filter_upwards [eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact hΦ hΦj
     hadd hread isCompact_singleton (singleton_subset_iff.2 (hroom w₀ hw₀)) hc I] with t ht ht0
   -- Box `j` reads only the point `y₀` of the entrance disc as `q.1`.
@@ -835,12 +831,7 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
       (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2)
       (Icc 0 1 ×ˢ {y₀}) (0, y) := by
     rintro y rfl
-    have h : ContinuousWithinAt
-        (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) y₀)
-        (Icc 0 1 ×ˢ {y₀}) (0, y₀) :=
-      (hcont _ hy₀K 0 ⟨le_rfl, zero_le_one⟩).comp_of_eq continuousWithinAt_fst
-        (fun _ hs ↦ hs.1) rfl
-    exact h.congr (fun s hs ↦ by rw [show s.2 = y₀ from hs.2]) rfl
+    exact (hcont _ hy₀K 0 ⟨le_rfl, zero_le_one⟩).prod_singleton_right
   filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj hadd hax hread
     isCompact_singleton (singleton_subset_iff.2 hroom) hc I] with t ht ht0
   exact ht ht0 x₀ τ p q hx rfl
