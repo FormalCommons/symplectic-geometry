@@ -967,6 +967,18 @@ theorem exists_cylinderHomologyClass_refl_eq_neg (w : Homotopy x x)
   exact ⟨v, cylinderHomologyClass_refl_eq_neg_of_transpose w v
     fun s t ↦ ContinuousMap.liftAddCircle_apply_ofUnitInterval _ _ t _⟩
 
+/-- **A cylinder of constant loops has no class.** Let `γ` be a loop at `a` and `B` a cylinder
+from the constant loop at `a` to itself that passes, at the time `s`, through the constant loop at
+`γ s`. Then the class of `B` against the constant cylinder vanishes: its transpose is the constant
+cylinder at the loop `γ.toAddCircle 1`
+(`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`). -/
+theorem cylinderHomologyClass_eq_zero_of_forall_eq_path {a : X} (γ : Path a a)
+    (B : Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) a) (ContinuousMap.const _ a))
+    (hB : ∀ p, B p = γ p.1) : B.cylinderHomologyClass (refl _) = 0 := by
+  rw [cylinderHomologyClass_refl_eq_neg_of_transpose (refl (γ.toAddCircle 1)) B fun s t ↦ by
+      simp only [hB, refl_apply, AddCircle.ofUnitInterval_apply, Path.toAddCircle_apply_mul],
+    cylinderHomologyClass_self, neg_zero]
+
 end ContinuousMap.Homotopy
 
 /-! ### The quotient -/
@@ -1278,12 +1290,8 @@ theorem range_hurewiczIntHom_le_torusClasses {m : X} (hm : Joined m (x 0)) :
       map_zero_left := fun _ ↦ by simp
       map_one_left := fun _ ↦ by simp }
   have hB (p : I × AddCircle (1 : ℝ)) : B p = γ p.1 := rfl
-  have hB0 : B.cylinderHomologyClass (.refl _) = 0 := by
-    rw [ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose
-      (ContinuousMap.Homotopy.refl (γ.toAddCircle 1)) B fun s t ↦ by
-        simp only [hB, ContinuousMap.Homotopy.refl_apply, AddCircle.ofUnitInterval_apply,
-          Path.toAddCircle_apply_mul],
-      ContinuousMap.Homotopy.cylinderHomologyClass_self, neg_zero]
+  have hB0 : B.cylinderHomologyClass (.refl _) = 0 :=
+    ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_forall_eq_path γ B hB
   have hW : (A.trans B).cylinderHomologyClass (.refl _) = -h := by
     rw [← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ B,
       ContinuousMap.Homotopy.cylinderHomologyClass_trans_self, hB0, add_zero, hA]
