@@ -37,7 +37,7 @@ spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and
   the chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans` for `y.φ α` after
   `markingIso`, whose isomorphism of curves is `ε`: by `markingIso_trans_φ`, the composite is
   `x.φ α` followed by an arrow `eqToHom` between the fibres, which does not change the derivative
-  (`SymplecticGeometry.CurveChart.mfderiv_trans_eqToHom`).
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`).
 * `SymplecticGeometry.StableMap.ThickenedMap.apply_marking_point_inr`: an isomorphism `e` of the
   marked curves with `y.u ∘ e = x.u` sends the `k`-th extra mark of `x` for `α` to the `σ k`-th
   one of `y`, where `σ` is the permutation of `markingIso e he α`; for `e = ε` this is the case
@@ -140,8 +140,8 @@ theorem mfderiv_φ_eq_comp_hom (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
   -- fibres does not change its derivative, and the composite is `markingIso` followed by
   -- `y.φ α`, so that the chain rule for arrows applies.
   rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α,
-    ← α.val.chart.mfderiv_trans_eqToHom (b_eq_of_hom f α) (x.φ α) z, ← markingIso_trans_φ,
-    AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+    ← AuxiliaryMarkedCurve.mfderiv_trans_eqToHom (congrArg _ (b_eq_of_hom f α)) (x.φ α) z,
+    ← markingIso_trans_φ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
   -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
   -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
   -- so the two sides agree only once `TangentSpace` is unfolded.

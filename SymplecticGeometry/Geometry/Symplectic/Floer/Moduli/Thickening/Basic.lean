@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Str
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Transverse
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.Endomorphism
@@ -903,7 +904,7 @@ arrow `eqToHom` between the fibres over `x.b α` and `y.b α`, which are equal (
 theorem markingIso_trans_φ (e : x.Iso y) (α : A) :
     (e.markingIso α).trans (y.φ α) =
       (x.φ α).trans (eqToHom (congrArg α.val.2.chart.fibre (e.b_eq α).symm)) :=
-  α.val.2.chart.eq_trans_eqToHom_of_sigma_mk_eq (e.sigma_mk_b_trans_φ α)
+  AuxiliaryMarkedCurve.eq_trans_eqToHom_of_sigma_mk_eq (e.sigma_mk_b_trans_φ α)
 
 /-- **The identification `φ α` through an isomorphism.** For an isomorphism `e : x.Iso y`, the
 point `y.φ α (e.markingIso α z)` of the fibre over `y.b α` is the image of `x.φ α z` under the

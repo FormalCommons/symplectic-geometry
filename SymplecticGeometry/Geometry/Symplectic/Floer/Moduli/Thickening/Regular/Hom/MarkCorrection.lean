@@ -40,9 +40,10 @@ Appendix C).
 * `Floer.ThickenedTrajectory.Iso.mfderiv_φ_eq_comp_markingIso`: the real derivative of `x.φ α` at
   a point `z` of the segment is that of `y.φ α` at `Iso.markingIso e α z`, composed with the real
   derivative of `Iso.markingIso e α` at `z`. Following `x.φ α` by the arrow `eqToHom` between
-  the fibres does not change its derivative (`CurveChart.mfderiv_trans_eqToHom`), and the
-  composite is `Iso.markingIso e α` followed by `y.φ α` (`Iso.markingIso_trans_φ`), so the
-  claim is the chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`; it adapts the proof of
+  the fibres does not change its derivative
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`), and the composite is
+  `Iso.markingIso e α` followed by `y.φ α` (`Iso.markingIso_trans_φ`), so the claim is the
+  chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans`; it adapts the proof of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_φ_eq_comp_hom` to thickened trajectories,
   where the isomorphism keeps every label, so that no permutation enters.
 * `Floer.ThickenedTrajectory.Iso.markingIso_mk_cylinderExp`,
@@ -218,10 +219,10 @@ theorem mfderiv_φ_eq_comp_markingIso (e : x.Iso y) (α : A)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (e.markingIso α z)).comp
         ((e.markingIso α).toIso.realMFDeriv z) := by
   -- Following `x.φ α` by the arrow `eqToHom` of `x.b α = y.b α` does not change its real
-  -- derivative (`CurveChart.mfderiv_trans_eqToHom`), and the composite is `e.markingIso α`
-  -- followed by `y.φ α` (`Iso.markingIso_trans_φ`).
-  rw [← α.val.2.chart.mfderiv_trans_eqToHom (e.b_eq α).symm (x.φ α) z, ← markingIso_trans_φ,
-    AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+  -- derivative (`AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`), and the composite is
+  -- `e.markingIso α` followed by `y.φ α` (`Iso.markingIso_trans_φ`).
+  rw [← AuxiliaryMarkedCurve.mfderiv_trans_eqToHom (congrArg _ (e.b_eq α).symm) (x.φ α) z,
+    ← markingIso_trans_φ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
   -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
   -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
   -- so the two sides agree only once `TangentSpace` is unfolded.
