@@ -100,7 +100,6 @@ theorem localHomologyMap_prodMap_comp_localHomologyProductChartIso_hom (L : F �
     -- a proof by `rw`, so that `localHomologyMap_eq_id` below can rewrite the map of `id`
     (ContinuousMap.id _) (by rw [ContinuousMap.coe_id, Set.preimage_id])
     (fun p hp ↦ by simpa using hp) (fun p ↦ by simp)
-    (congrArg (· + finrank ℝ E') L.toLinearEquiv.finrank_eq)
   refine h.symm.trans ?_
   rw [localHomologyMap_eq_id (hj := rfl), Category.comp_id]
 

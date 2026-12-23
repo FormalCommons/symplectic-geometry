@@ -109,7 +109,7 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
     (fun p ↦ by
       rw [hr, coe_productChartInterior_apply]
       exact he.apply_productChart_homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν φC hφC
-        p) rfl
+        p)
   rwa [eqToHom_refl, Category.id_comp] at h
 
 end IsNormalSliceChart
