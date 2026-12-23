@@ -1331,8 +1331,9 @@ theorem hom_ext (hf : Function.Injective f.map) {φ ψ : pushout f g hf ⟶ V}
 
 variable (f g) in
 /-- The pushout cocone of `f : X ⟶ Y` and `g : X ⟶ Z` with `f.map` injective, with the morphisms
-`inl` and `inr`. -/
-@[expose]
+`inl` and `inr`. It is reducible, so that `simp` sees its point as `pushout f g hf` and its legs as
+`inl` and `inr` after `isColimit_desc` rewrites a `desc` of `isColimit`. -/
+@[expose, reducible]
 def cocone (hf : Function.Injective f.map) : Limits.PushoutCocone f g :=
   Limits.PushoutCocone.mk (inl f g hf) (inr f g hf) (condition f g hf)
 
