@@ -385,6 +385,27 @@ theorem IsHom.pullbackCompIsoOfEq_hom_app :
   IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).app F'').symm)
     (IsHom.pullbackCompIsoOfEq_inv_app hp hp')
 
+/-- The isomorphism `p^* p'^* F'' ≅ q^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq`, for a map `q`
+equal to `p ≫ p'`, is equivariant: from the structure of the pullback along `p` of the pullback
+along `p'`, restricted along `π`, to that of the pullback along `q`, equivariant along `π' ∘ π`. -/
+theorem IsHom.pullbackCompIsoOfEq_hom_app_of_eq {q : Y ⟶ Y''}
+    (hq : ∀ g y, q (ρ g y) = (ρ''.comp (π'.comp π)) g (q y)) (h : p ≫ p' = q) :
+    IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
+      ((e''.comap (π'.comp π)).pullback q hq) ((Sheaf.pullbackCompIsoOfEq A h).hom.app F'') := by
+  subst h
+  exact IsHom.pullbackCompIsoOfEq_hom_app hp hp'
+
+/-- The inverse `q^* F'' ≅ p^* p'^* F''` of the isomorphism of `TopCat.Sheaf.pullbackCompIsoOfEq`,
+for a map `q` equal to `p ≫ p'`, is equivariant, from the structure of the pullback along `q` to
+that of the pullback along `p` of the pullback along `p'`. -/
+theorem IsHom.pullbackCompIsoOfEq_inv_app_of_eq {q : Y ⟶ Y''}
+    (hq : ∀ g y, q (ρ g y) = (ρ''.comp (π'.comp π)) g (q y)) (h : p ≫ p' = q) :
+    IsHom ((e''.comap (π'.comp π)).pullback q hq)
+      (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
+      ((Sheaf.pullbackCompIsoOfEq A h).inv.app F'') := by
+  subst h
+  exact IsHom.pullbackCompIsoOfEq_inv_app hp hp'
+
 end PullbackComp
 
 section Twist
