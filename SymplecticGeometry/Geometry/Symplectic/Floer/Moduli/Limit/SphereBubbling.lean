@@ -520,7 +520,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
             ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
               ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
   obtain ⟨δ, hδ, H⟩ := σ.exists_pos_forall_tendsto_onePoint_subseq_off_finset he he_inj
-  refine ⟨δ, hδ, fun p q x v hv g E₀ hg hE ↦ ?_⟩
+  refine ⟨δ, hδ, fun γx γy β x v hv g E₀ hg hE ↦ ?_⟩
   -- The spheres `w k` are smooth and pseudoholomorphic, with the energies of the `v k`.
   have hwC (k : ℕ) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ (x k).sphereMap (hv k) (g k z) :=
     ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff

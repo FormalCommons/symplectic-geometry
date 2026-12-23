@@ -15,16 +15,17 @@ This file is the place of the compactness theorem for the spaces of Floer trajec
 two-form `ω`.
 
 It holds the energy bound: every trajectory `x` of type `(σ, γx, γy, β)` has energy
-`0 ≤ E(x) ≤ a q - a p + c(σ)`, where `a` is the action
-`SymplecticGeometry.Floer.DiscCappedOrbit.action` of the capped orbits and `c(σ)` is the
+`0 ≤ E(x) ≤ a(β) + ∫₀¹ H_n(γy) - ∫₀¹ H_0(γx) + c(σ)`, where `a(β)` is the area
+`SymplecticGeometry.CylinderClass.area` of the class of cylinders `β` and `c(σ)` is the
 variation `SymplecticGeometry.Floer.JHSimplex.variation` of the Hamiltonians of `σ` over the
 simplex. It combines the nonnegativity of the energy,
 `SymplecticGeometry.Floer.Trajectory.energy_nonneg`, with its upper bound
-`SymplecticGeometry.Floer.Trajectory.energy_le_action_sub_action_add_variation`, which comes from
+`SymplecticGeometry.Floer.Trajectory.energy_le_area_add_integral_sub_integral_add_variation`,
+which comes from
 the energy identity of `Limit/Energy.lean`.
 
 In the compactness theorems of the sources, a bound on the energy is the hypothesis on a sequence
-of curves; for Floer trajectories this bound depends only on `p`, `q` and `σ`.
+of curves; for Floer trajectories this bound depends only on `σ`, `γx`, `γy` and `β`.
 
 ## Main results
 
@@ -40,7 +41,7 @@ of curves; for Floer trajectories this bound depends only on `p`, `q` and `σ`.
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup TauCeti
+open TauCeti
 
 namespace SymplecticGeometry.Floer
 
@@ -50,28 +51,28 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [I.Boundaryless] [CompactSpace M] [T2Space M]
   {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
-    {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
   (x : Trajectory σ γx γy β)
-  (hσ : IsSmoothForm I 1 ω.val) (hdσ : mextDeriv ω.val = 0)
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  (harea : ∀ y a, area (hurewiczIntHom M y 1 a) = sphereIntegralHom y hσ hdσ a)
+  (hωc : ω ∈ closedForms I M 2)
 
-/-- **The energy bound.** On a closed manifold with a closed two-form `ω`, let `area` be a
-homomorphism on `H₂(M; ℤ)` which is the integral of `ω` on spherical classes, and `a` the action
-`DiscCappedOrbit.action` of the capped orbits that it defines. Then the energy of a trajectory `x`
-of type `(σ, γx, γy, β)` satisfies `0 ≤ E(x) ≤ a q - a p + c(σ)`, with `c(σ) = σ.variation`.
+/-- **The energy bound.** On a closed manifold with a closed two-form `ω`, the energy of a
+trajectory `x` of type `(σ, γx, γy, β)` satisfies
+
+`0 ≤ E(x) ≤ a(β) + ∫₀¹ H_n(γy(t)) dt - ∫₀¹ H_0(γx(t)) dt + c(σ)`,
+
+with `a(β)` the area `CylinderClass.area` of `β` for `ω` and `c(σ) = σ.variation`. For capped
+orbits `p = (γx, x̄)` and `q = (γy, ȳ)` with `ȳ + β = x̄`, the first three terms of the bound are
+the difference of the actions of `q` and `p`.
 
 Milestone: *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`), its first
 clause, the energy bound. -/
 theorem energy_le :
     0 ≤ x.energy ∧ x.energy ≤
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea q -
-        DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea p +
-        σ.variation :=
-  ⟨x.energy_nonneg, x.energy_le_action_sub_action_add_variation hσ hdσ harea⟩
+      CylinderClass.area ⟨ω, hωc⟩ β + (∫ t in (0 : ℝ)..1, σ.vertexH (Fin.last n) t (γy.val t)) -
+        (∫ t in (0 : ℝ)..1, σ.vertexH 0 t (γx.val t)) + σ.variation :=
+  ⟨x.energy_nonneg, x.energy_le_area_add_integral_sub_integral_add_variation hωc⟩
 
 end Trajectory
 
