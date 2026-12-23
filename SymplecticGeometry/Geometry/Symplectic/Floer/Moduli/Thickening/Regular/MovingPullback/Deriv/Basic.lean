@@ -44,7 +44,11 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
   of the difference of the two families has derivative zero at `0`. With the first point, the
   difference is `o(τ)`, so after any family of linear maps continuous at `0`, such as an
   antilinear part or the reading on a cylinder, the two families still have the same derivative
-  at `0` whenever one of them has one.
+  at `0` whenever one of them has one;
+* `Floer.ThickenedTrajectory.Variation.hasDerivAt_movingPullback_sub_comp`: both facts at once,
+  for the moving term minus the sum of the frozen and the mark terms, composed with a fixed linear
+  map `C : F →L[ℝ] ℂ`: the identity on a sphere, the differential of the coordinates on a
+  cylinder.
 
 For a fixed vector, near `τ = 0` the pair of `v.u τ` and of the simplex coordinate of
 `v.flowLine τ` follows the marks (`Variation.eventually_followsMarks`), and the moving term is
@@ -377,6 +381,56 @@ theorem hasDerivAt_movingPullback_sub {γ : ℝ → M} (hγ : MDifferentiableAt 
   exact ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero (L := fun τ ↦ Lm τ - (Lf τ + Lk τ))
     (fun f ↦ v.hasDerivAt_movingPullback_sub_of_const w α f hγ z) hL0
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt
+
+/-- **The moving term minus the regular term, after a fixed linear map.** Let `γ` be a path in
+`M` differentiable at `0`, and `C : F →L[ℝ] ℂ` a fixed linear map. At a point `z` of the
+normalization of the segment of a datum `α`, take the moving term of `v.e τ α` along `v` at `z`
+for the target point `γ τ`, minus the sum of the frozen pullback of `v.e τ α` along `x.φ α` for
+the constant map with value `γ τ` and the mark term. Composed with `C` and read through the
+trivialization of the tangent bundle of `M` at `γ 0`, it has derivative zero at `τ = 0`, and it
+vanishes at `τ = 0`.
+
+On a sphere `C` is the identity; on a cylinder it is the differential of the coordinates,
+`OnePoint.cylinderExpDeriv`. -/
+theorem hasDerivAt_movingPullback_sub_comp {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ) I γ 0)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (C : F →L[ℝ] ℂ) :
+    HasDerivAt (fun τ ↦
+      ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ τ) ∘L
+          LinearMap.toContinuousLinearMap
+            (x.movingPullback w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
+                (γ τ) -
+              (α.val.2.chart.pullback (α.val.2.perturbation (v.e τ α)).val (x.φ α)
+                  (fun _ ↦ γ τ) z +
+                (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
+                  (γ τ)).toLinearMap)) ∘L C :
+        F →L[ℝ] E)) 0 0 ∧
+    ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ 0) ∘L
+        LinearMap.toContinuousLinearMap
+          (x.movingPullback w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z
+              (γ 0) -
+            (α.val.2.chart.pullback (α.val.2.perturbation (v.e 0 α)).val (x.φ α)
+                (fun _ ↦ γ 0) z +
+              (x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z
+                (γ 0)).toLinearMap)) ∘L C :
+      F →L[ℝ] E) = 0 := by
+  refine ⟨?_, ?_⟩
+  · have hd := (v.hasDerivAt_movingPullback_sub w α hγ z).clm_comp (hasDerivAt_const (0 : ℝ) C)
+    rw [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_comp, add_zero] at hd
+    refine hd.congr_of_eventuallyEq
+      (Eventually.of_forall fun τ ↦ ContinuousLinearMap.ext fun u ↦ ?_)
+    -- `LinearMap.toContinuousLinearMap L u` is `L u`, which `simp` does not see through the
+    -- tangent spaces.
+    exact (ContinuousLinearMap.comp_apply _ _ _).trans <|
+      (congrArg _ (ContinuousLinearMap.comp_apply _ _ _)).trans
+        ((map_sub _ _ _).trans (congrArg₂ (· - ·) rfl (map_add _ _ _)))
+  · have h0 := v.movingPullback_zero_eq w α (v.e 0 α) z (γ 0)
+    refine ContinuousLinearMap.ext fun u ↦ ?_
+    -- As above, `LinearMap.toContinuousLinearMap L u` is `L u`.
+    exact (ContinuousLinearMap.comp_apply _ _ _).trans <|
+      (congrArg _ (ContinuousLinearMap.comp_apply _ _ _)).trans
+        ((congrArg _ (sub_eq_zero.2 (congrArg (fun L ↦ L (C u)) h0))).trans (map_zero _))
 
 end Variation
 
