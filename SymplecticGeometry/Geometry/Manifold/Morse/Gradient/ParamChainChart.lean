@@ -987,7 +987,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
         (Fin.init (P' (τ', (y, s), v')).2.2) ((P' (τ', (y, s), v')).2.1 (Fin.last (k + 1))) =
         Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s := by
       rw [h1, h2, h3, hσ]
-      exact htie (Fin.init τ') (fun j _ ↦ hτ' _ (mem_univ _)) y hy s hs u hu _
+      exact htie (Fin.init τ') (mapsTo_finInit_univ_pi (fun _ ↦ subset_rfl) hτ') y hy s hs u hu _
         (hτ' _ (mem_univ _))
     have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
       (by rw [hpar, hb]) hread' hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
