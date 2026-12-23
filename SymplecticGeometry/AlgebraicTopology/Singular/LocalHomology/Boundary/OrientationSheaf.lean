@@ -598,9 +598,7 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
           (IsCollar.compl_collarSegment_subset c z')
           (𝟙 _) (fun _ hx ↦ subset_compl_singleton_iff.2 hpP hx)
           (fun _ hx ↦ hQσ.subset_compl_right hx)) := by
-    refine TopPair.hom_ext_of_fst _ ?_
-    ext x
-    apply Subtype.ext
+    refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
       ConcreteCategory.comp_apply, IsCollar.boundaryCollarSegmentMap_fst_apply]
     -- `erw`: the map `𝟙 _` of `TopTriple.ofSubsetMap` is a morphism of `TopCat.of M`, so its sets

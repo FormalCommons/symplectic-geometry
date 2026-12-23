@@ -485,10 +485,9 @@ theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (hD : D ∈ 𝓝[B] (
   -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
   refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
   rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
-    TopPair.hom_ext_of_fst (_ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
+    TopPair.ofInclusion_hom_ext (f := _ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
   · exact isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
-  · ext x
-    apply Subtype.ext
+  · intro x
     rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, boundaryCollarSegmentMap_fst_apply,
       collarSegmentTripleInnerMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
       ConcreteCategory.hom_ofHom]
@@ -605,9 +604,7 @@ theorem localHomologyCollarSuspensionIso_hom_naturality (k : ℕ) :
     localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset_assoc,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
   congr 1
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, TopTriple.innerPair_map_ofSubsetMap_fst_apply,
     boundaryCollarSegmentMap_fst_apply, boundaryCollarSegmentMap_fst_apply,

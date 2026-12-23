@@ -178,9 +178,7 @@ lemma slicePairHom_comp_innerPair_map_prodCollarSegmentTripleHom (t : Ico (0 : �
         (fun h ↦ ht ((congrArg Subtype.val h).trans CollarModel.coe_half)) ≫
       TopTriple.innerPair.map (prodCollarSegmentTripleHom hc z) =
       collarSlicePairHom hc z t ht := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext m
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun m ↦ ?_
   rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, prodCollarSegmentTripleHom_def,
     TopTriple.innerPair_map_ofSubsetMap_fst_apply]
   exact (congrArg c (slicePairHom_fst_apply z CollarModel.half t _ m)).trans

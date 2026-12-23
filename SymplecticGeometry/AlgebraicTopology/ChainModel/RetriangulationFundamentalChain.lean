@@ -155,7 +155,7 @@ by a compatible retriangulation is the identity. -/
 @[simp]
 theorem closedStratumPairHom_isoToPLCell (s : X.Idx) (h : hr.isoToPLCell.idxIso s = s) :
     hr.isoToPLCell.closedStratumPairHom h = 𝟙 (X.closedStratumPair s) := by
-  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext ?_)
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   rw [Iso.closedStratumPairHom_fst_apply, isoToPLCell_apply, TopPair.Hom.fst_id, TopCat.id_app]
 
 /-- The **fundamental singular chain of `s` for `r` in its closed stratum**: the singular chain
