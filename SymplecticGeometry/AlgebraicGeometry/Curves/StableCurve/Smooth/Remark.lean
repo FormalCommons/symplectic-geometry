@@ -13,6 +13,8 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
+import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
 # Moving marks along the universal curve
@@ -100,6 +102,18 @@ coordinates `remarkMoveCoords s` for an `s` in which the marks of `t` have disti
 These cross ratios keep the image in the source of that chart nearby, which gives continuity, and
 read off its fibre coordinate there, which gives smoothness.
 
+Through the nodes, `remarkMove` is continuous at every position, in the pair and the point of the
+fibre (`continuousOn_remarkMove`). Where the point `w` is a node or a mark, its coordinate meets
+that of another label, so the first three coordinates of a quadruple need not be distinct for any
+`s`. But for every quadruple there are `s` and a position `k` such that the four coordinates are
+injective away from `k` (`exists_injOn_remarkMoveCoords`): `k` is the position of the extra mark
+if the quadruple has it, and the three other labels lie apart on a component of the tree with
+moved marks (`TreeCurve.exists_injOn_compl_pointTowardPoint`). The cross ratio of `remarkMove` at
+the quadruple is then the extended cross ratio `OnePoint.crossRatioExtend` of the coordinates
+(`coe_remarkMove_apply_eq_crossRatioExtend`, from `TreeCurve.crossRatios_addMark`), which is
+continuous at such a quadruple (`OnePoint.continuousAt_crossRatioExtend`). The coordinates are
+continuous on all of `Moduli (Option (K ⊕ M))`, nodes included (`continuous_remarkMoveCoords`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
@@ -151,6 +165,12 @@ read off its fibre coordinate there, which gives smoothness.
 * `SymplecticGeometry.StableCurve.exists_isOpen_contMDiffOn_remark`: an open set around a base
   point with its own marks, at whose positions the tree with moved marks is stable, `remarkBase`
   is smooth, and the lift is `remarkMove` and smooth.
+* `SymplecticGeometry.StableCurve.coe_remarkMove_apply_eq_crossRatioExtend`,
+  `SymplecticGeometry.StableCurve.exists_injOn_remarkMoveCoords`: at a position and a point of the
+  fibre, nodes allowed, each cross ratio of `remarkMove` is the extended cross ratio of coordinates
+  `remarkMoveCoords s` that are injective away from one position, and such `s` exist.
+* `SymplecticGeometry.StableCurve.continuousOn_remarkMove`: `remarkMove` is continuous in the
+  position and the point of the fibre, nodes included.
 
 ## References
 
@@ -848,6 +868,55 @@ theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 
   obtain ⟨s, hs⟩ := exists_injective_remarkCoords hp (Fin.castSuccEmb.trans q)
   exact ⟨s, by simpa using Fin.injective_three_iff.1 hs⟩
 
+/-- **The coordinates of the marks and of a point through a component.** Let `C` be a stable tree
+that represents `p.1`, `v` a component onto which the marks of `s` in `C` project to pairwise
+distinct points, and `w` a point of the fibre over `p.1`, nodes allowed. There is a Möbius map that
+sends the projection onto `v` of every mark of the tree with the marks moved to `p` to its
+coordinate `remarkMoveCoords s p w`, and the projection onto `v` of the point of the glued curve
+that `fiberHomeomorph` sends to `w` to the coordinate of the extra mark `none`. -/
+theorem exists_pgl_smul_remarkMoveCoords (hp : p ∈ remarkPositions h) {C : TreeCurve (K ⊕ M)}
+    (hC : C.IsStable) (hb : C.toModuli hC = p.1) {s : Fin 3 ↪ K ⊕ M} {v : C.V}
+    (hv : Function.Injective fun k ↦ C.pointToward v (s k)) {w : Moduli (Option (K ⊕ M))}
+    (hw : proj h w = p.1) :
+    ∃ g : PGL(2, ℂ), ∀ l, remarkMoveCoords s p w l =
+      g • l.elim ((remarkTree hC hp hb).pointTowardPoint v
+        ((fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩))
+        ((remarkTree hC hp hb).pointToward v) := by
+  obtain ⟨g0, g1, g2⟩ := Fin.injective_three_iff.1 hv
+  obtain ⟨g, h0, h1, h2⟩ := exists_pgl_smul_eq_zero_one_infty g0 g1 g2
+  obtain ⟨z, hz⟩ : ∃ z, (fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩ = z := ⟨_, rfl⟩
+  refine ⟨g, fun l ↦ ?_⟩
+  rw [hz]
+  rcases l with _ | l
+  · have hwz : w = (fiberHomeomorph hC z : Moduli (Option (K ⊕ M))) := by
+      rw [← hz, Homeomorph.apply_symm_apply]
+    rw [Option.elim_none, ← crossRatio_eq_smul _ h0 h1 h2, remarkMoveCoords_none, hwz,
+      normalizedCoords_fiberHomeomorph_none hC hv]
+    exact congrArg _ (pointTowardPoint_withMarking C _ v z).symm
+  · rw [Option.elim_some, ← crossRatio_eq_smul _ h0 h1 h2, remarkMoveCoords_some,
+      remarkCoords_eq_crossRatio_pointToward hp hC hb hv]
+
+/-- **The cross ratios of `remarkMove` as extended cross ratios.** At a position `p` and a point
+`w` of the fibre over `p.1`, nodes allowed, for a quadruple `q` of `Option (K ⊕ M)` and three
+labels `s` such that the coordinates `remarkMoveCoords s p w` of the labels of `q` are injective
+away from one position `k`, the cross ratio of `remarkMove h p w` at `q` is the extended cross ratio
+`OnePoint.crossRatioExtend` of these four coordinates. Such `s` and `k` exist for every `q`
+(`exists_injOn_remarkMoveCoords`). -/
+theorem coe_remarkMove_apply_eq_crossRatioExtend (hp : p ∈ remarkPositions h)
+    {w : Moduli (Option (K ⊕ M))} (hw : proj h w = p.1) (q : Fin 4 ↪ Option (K ⊕ M))
+    {s : Fin 3 ↪ K ⊕ M} {k : Fin 4}
+    (hinj : InjOn (fun m ↦ remarkMoveCoords s p w (q m)) {k}ᶜ) :
+    (remarkMove h p w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) q =
+      OnePoint.crossRatioExtend fun m ↦ remarkMoveCoords s p w (q m) := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+  obtain ⟨v, hv⟩ := C.exists_injective_pointToward s
+  obtain ⟨g, hg⟩ := exists_pgl_smul_remarkMoveCoords hp hC hb hv hw
+  simp only [hg] at hinj ⊢
+  rw [OnePoint.crossRatioExtend_smul, remarkMove_eq hp hC hb hw, coe_toModuli,
+    crossRatios_stabilize,
+    crossRatios_addMark (remarkTree hC hp hb) _ (v := v) fun a ha b hb' hab ↦
+      hinj ha hb' (congrArg (g • ·) hab)]
+
 /-- **The cross ratios of `remarkMove` in normalized coordinates.** At a position `p` and a point
 `w` of the fibre over `p.1`, nodes allowed, for a quadruple `q` of `Option (K ⊕ M)` and three
 labels `s` such that the coordinates `remarkMoveCoords s p w` of `q 0`, `q 1`, `q 2` are pairwise
@@ -862,29 +931,38 @@ theorem coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords (hp : p ∈ remarkPo
     (remarkMove h p w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) q =
       crossRatio (remarkMoveCoords s p w (q 0)) (remarkMoveCoords s p w (q 1))
         (remarkMoveCoords s p w (q 2)) (remarkMoveCoords s p w (q 3)) := by
-  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
-  obtain ⟨v, hv⟩ := C.exists_injective_pointToward s
-  obtain ⟨g0, g1, g2⟩ := Fin.injective_three_iff.1 hv
-  obtain ⟨g, h0, h1, h2⟩ := exists_pgl_smul_eq_zero_one_infty g0 g1 g2
-  obtain ⟨z, hz⟩ : ∃ z, (fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩ = z := ⟨_, rfl⟩
-  -- Every coordinate is the image under `g` of the projection onto `v` of its mark in the tree
-  -- with the marks moved and the extra mark at `z`.
-  have hg : ∀ l, remarkMoveCoords s p w l =
-      g • l.elim ((remarkTree hC hp hb).pointTowardPoint v z) ((remarkTree hC hp hb).pointToward v)
-    | none => by
-      have hwz : w = (fiberHomeomorph hC z : Moduli (Option (K ⊕ M))) := by
-        rw [← hz, Homeomorph.apply_symm_apply]
-      rw [Option.elim_none, ← crossRatio_eq_smul _ h0 h1 h2, remarkMoveCoords_none, hwz,
-        normalizedCoords_fiberHomeomorph_none hC hv]
-      exact congrArg _ (pointTowardPoint_withMarking C _ v z).symm
-    | Option.some l => by
-      rw [Option.elim_some, ← crossRatio_eq_smul _ h0 h1 h2, remarkMoveCoords_some,
-        remarkCoords_eq_crossRatio_pointToward hp hC hb hv]
-  simp only [hg, ne_eq, smul_left_cancel_iff] at h01 h02 h12 ⊢
-  rw [crossRatio_smul, remarkMove_eq hp hC hb hw, coe_toModuli, crossRatios_stabilize, hz,
-    crossRatios_addMark (remarkTree hC hp hb) z
+  rw [coe_remarkMove_apply_eq_crossRatioExtend hp hw q
       (Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩),
     OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
+
+omit [DecidableEq K] [DecidableEq M] in
+/-- **Three labels in which a quadruple has coordinates injective away from one position.** At a
+position `p` and a point `w` of the fibre over `p.1`, nodes allowed, for every quadruple `q` of
+`Option (K ⊕ M)` there are three labels `s` and a position `k` such that the coordinates
+`remarkMoveCoords s p w` of the labels of `q` are injective away from `k`, so that
+`coe_remarkMove_apply_eq_crossRatioExtend` applies. The first three coordinates need not be
+distinct for any `s`, since the point `w` may be a node or a mark, where the coordinate of `none`
+meets that of another label. -/
+theorem exists_injOn_remarkMoveCoords (hp : p ∈ remarkPositions h) {w : Moduli (Option (K ⊕ M))}
+    (hw : proj h w = p.1) (q : Fin 4 ↪ Option (K ⊕ M)) :
+    ∃ (s : Fin 3 ↪ K ⊕ M) (k : Fin 4), InjOn (fun m ↦ remarkMoveCoords s p w (q m)) {k}ᶜ := by
+  classical
+  by_cases hq : ∃ k, q k = none
+  · obtain ⟨k, hk⟩ := hq
+    obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
+    -- A component on which the three other marks of the tree with moved marks lie apart, and
+    -- three labels whose marks in `C` lie apart on it.
+    obtain ⟨v, hv⟩ := (remarkTree hC hp hb).exists_injOn_compl_pointTowardPoint hk
+    obtain ⟨s, hs⟩ := exists_embedding_injective_pointToward hC v
+    obtain ⟨g, hg⟩ := exists_pgl_smul_remarkMoveCoords hp hC hb hs hw
+    exact ⟨s, k, fun a ha b hb' hab ↦ hv _ ha hb'
+      (smul_left_cancel g ((hg (q a)).symm.trans (hab.trans (hg (q b)))))⟩
+  · push Not at hq
+    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
+    obtain ⟨s, h01, h02, h12⟩ := exists_remarkCoords_pairwise_ne hp q'
+    refine ⟨s, 3, Fin.injOn_compl_singleton_three_iff.2 ?_⟩
+    simpa only [Function.Embedding.trans_apply, Function.Embedding.some_apply,
+      remarkMoveCoords_some] using And.intro h01 (And.intro h02 h12)
 
 end RemarkCoords
 
@@ -1182,6 +1260,67 @@ theorem exists_isOpen_contMDiffOn_remark [Fact (3 ≤ Fintype.card (K ⊕ M))]
     contMDiffOn_remarkMoveLift t⟩
 
 end SmoothRemarkMove
+
+/-! ### Continuity of `remarkMove` through the nodes -/
+
+section ContinuousRemarkMove
+
+open TreeCurve Filter Topology
+
+variable {K M : Type*} [Fintype K] [Fintype M]
+
+/-- **The coordinates `remarkMoveCoords` are continuous.** For three labels `s` and a label `l` of
+`Option (K ⊕ M)`, the coordinate `remarkMoveCoords s p w l` is a continuous function of the pair
+`p` and of the point `w` of `Moduli (Option (K ⊕ M))`, nodes included: each is a normalized
+coordinate (`continuous_normalizedCoords`) of `w`, of the base point `p.1` or of a point `p.2 j`. -/
+theorem continuous_remarkMoveCoords (s : Fin 3 ↪ K ⊕ M) (l : Option (K ⊕ M)) :
+    Continuous fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+      Moduli (Option (K ⊕ M)) ↦ remarkMoveCoords s z.1 z.2 l := by
+  have hc {L : Type _} [Fintype L] (t : Fin 3 ↪ L) (i : L) :
+      Continuous fun w : Moduli L ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i :=
+    (continuous_apply i).comp ((continuous_normalizedCoords t).comp continuous_subtypeVal)
+  rcases l with _ | k | j
+  · exact (hc (s.trans .some) none).comp continuous_snd
+  · exact (hc s (.inl k)).comp (continuous_fst.comp continuous_fst)
+  · refine (hc (s.trans .some) none).comp (f := fun z : (Moduli (K ⊕ M) ×
+      (M → curveSmoothLocus (K ⊕ M))) × Moduli (Option (K ⊕ M)) ↦
+        ((z.1.2 j : curveSmoothLocus (K ⊕ M)) : Moduli (Option (K ⊕ M)))) ?_
+    fun_prop
+
+variable [DecidableEq K] [DecidableEq M] {h : 3 ≤ Fintype.card (K ⊕ M)}
+
+/-- **`remarkMove` is continuous through the nodes.** The map `((p, w) ↦ remarkMove h p w)` is
+continuous on the pairs of a position `p` and a point `w` of `Moduli (Option (K ⊕ M))` over
+`p.1`, nodes of the fibre included. Each cross ratio of `remarkMove h p w` is, near such a pair,
+the extended cross ratio of four coordinates `remarkMoveCoords s` that are continuous in `(p, w)`
+(`coe_remarkMove_apply_eq_crossRatioExtend`, `continuous_remarkMoveCoords`), injective away from
+one position (`exists_injOn_remarkMoveCoords`); the extended cross ratio is continuous at such a
+quadruple (`OnePoint.continuousAt_crossRatioExtend`), also where the extra mark sits at a node
+or a mark. No stability of the tree with moved marks is needed. -/
+theorem continuousOn_remarkMove :
+    ContinuousOn (fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+        Moduli (Option (K ⊕ M)) ↦ remarkMove h z.1 z.2)
+      {z | z.1 ∈ remarkPositions h ∧ proj h z.2 = z.1.1} := by
+  intro z₀ hz₀
+  refine Topology.IsInducing.subtypeVal.continuousWithinAt_iff.2
+    (continuousWithinAt_pi.2 fun q ↦ ?_)
+  obtain ⟨s, k, hinj⟩ := exists_injOn_remarkMoveCoords hz₀.1 hz₀.2 q
+  have hF : Continuous fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+      Moduli (Option (K ⊕ M)) ↦ fun m ↦ remarkMoveCoords s z.1 z.2 (q m) :=
+    continuous_pi fun m ↦ continuous_remarkMoveCoords s (q m)
+  -- Near `z₀`, the coordinates stay injective away from `k`, and the cross ratio of
+  -- `remarkMove` at `q` is their extended cross ratio.
+  have heq : (fun z ↦ OnePoint.crossRatioExtend fun m ↦ remarkMoveCoords s z.1 z.2 (q m)) =ᶠ[
+      𝓝[{z | z.1 ∈ remarkPositions h ∧ proj h z.2 = z.1.1}] z₀]
+      fun z ↦ (remarkMove h z.1 z.2 : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) q := by
+    filter_upwards [nhdsWithin_le_nhds (hF.continuousAt.eventually
+      (hinj.eventually_injOn (toFinite _))), self_mem_nhdsWithin] with z hz hzS
+    exact (coe_remarkMove_apply_eq_crossRatioExtend hzS.1 hzS.2 q hz).symm
+  exact ((OnePoint.continuousAt_crossRatioExtend hinj).comp
+    hF.continuousAt).continuousWithinAt.congr_of_eventuallyEq heq.symm
+    (coe_remarkMove_apply_eq_crossRatioExtend hz₀.1 hz₀.2 q hinj)
+
+end ContinuousRemarkMove
 
 end SymplecticGeometry.StableCurve
 
