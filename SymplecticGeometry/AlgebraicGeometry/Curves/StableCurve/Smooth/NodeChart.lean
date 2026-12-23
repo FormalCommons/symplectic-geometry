@@ -89,9 +89,13 @@ first node coordinate `z`. Where the first node coordinate is a finite `z ≠ 0`
 finite, the second is `t_f b / z`, by `apply_eq_coe_mul` at `a, d, c, b, none` and the inversion
 of a cross ratio under the exchange of its first and third labels
 (`TreeCurve.ChartLabels.nodeCoordSnd_eq_coe_div`, and
-`TreeCurve.ChartLabels.nodeCoordFst_eq_coe_div` with the ends exchanged). Near
-the class of `C`, `t_f` is finite, as it vanishes there
-(`eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero`,
+`TreeCurve.ChartLabels.nodeCoordFst_eq_coe_div` with the ends exchanged). So every point of the
+model with `t_f b` finite and `z ≠ 0`, or `w ≠ 0`, is reached
+(`exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero`,
+`exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero`, in the namespace `TreeCurve.ChartLabels`).
+Near the class of `C`, `t_f` is finite, as it vanishes there
+(`TreeCurve.ChartLabels.eventually_apply_coordQuad_node_ne_infty`), which gives the statements
+near the node (`eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero`,
 `eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero`, in the namespace
 `TreeCurve.ChartLabels`).
 
@@ -148,6 +152,10 @@ The argument is that of `exists_tangentCoordChange_curveSmoothLocus_zero_prod` i
 * `TreeCurve.ChartLabels.nodeCoordSnd_eq_coe_div`, `TreeCurve.ChartLabels.nodeCoordFst_eq_coe_div`:
   where one node coordinate is finite and not `0`, and the gluing parameter of the base point is
   finite, the other is their quotient.
+* `exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero` and
+  `exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero`, in the namespace `TreeCurve.ChartLabels`:
+  over a base point whose gluing parameter is finite, every point of the model `z w = t_f` with
+  `z ≠ 0`, or with `w ≠ 0`, is the pair of node coordinates of a point of the universal curve.
 * `eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero` and
   `eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero`, in the namespace
   `TreeCurve.ChartLabels`: near the node, every point of the model `z w = t_f` with `z ≠ 0`, or
@@ -341,6 +349,44 @@ theorem nodeCoordFst_eq_coe_div (h : 3 ≤ Fintype.card L) {x : Moduli (Option L
   all_goals
     ext i
     fin_cases i <;> simp [Equiv.swap_apply_of_ne_of_ne]
+
+/-- **A point of the model `z w = t_f` with `z ≠ 0` is reached by the node coordinates.** If the
+cross ratio of `b : Moduli L` at the quadruple `l.coordQuad (.node l f)` of the gluing parameter
+is a finite value `τ`, and `z w = τ` with `z ≠ 0`, then some point `y` of the universal curve lies
+over `b` and has node coordinates `z` and `w`.
+
+In the fibre over `b` the first node coordinate takes every value
+(`exists_proj_eq_apply_snocNone_eq`), and where it is `z` the second one is `τ / z`
+(`nodeCoordSnd_eq_coe_div`). -/
+theorem exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero (h : 3 ≤ Fintype.card L)
+    {b : Moduli L} {z w τ : ℂ}
+    (hτ : (b : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f)) = τ) (hzw : z * w = τ)
+    (hz0 : z ≠ 0) :
+    ∃ y : Moduli (Option L), proj h y = b ∧ l.nodeCoordFst f y = z ∧ l.nodeCoordSnd f y = w := by
+  obtain ⟨y, hy, hz⟩ := exists_proj_eq_apply_snocNone_eq h (l.nodeTripleFst f) b z
+  rw [← nodeCoordFst_def] at hz
+  refine ⟨y, hy, hz, ?_⟩
+  rw [l.nodeCoordSnd_eq_coe_div f h hz hz0 (by rw [hy]; exact hτ), ← hzw,
+    mul_div_cancel_left₀ _ hz0]
+
+/-- **A point of the model `z w = t_f` with `w ≠ 0` is reached by the node coordinates.** If the
+cross ratio of `b : Moduli L` at the quadruple `l.coordQuad (.node l f)` of the gluing parameter
+is a finite value `τ`, and `z w = τ` with `w ≠ 0`, then some point `y` of the universal curve lies
+over `b` and has node coordinates `z` and `w`.
+
+In the fibre over `b` the second node coordinate takes every value
+(`exists_proj_eq_apply_snocNone_eq`), and where it is `w` the first one is `τ / w`
+(`nodeCoordFst_eq_coe_div`). -/
+theorem exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero (h : 3 ≤ Fintype.card L)
+    {b : Moduli L} {z w τ : ℂ}
+    (hτ : (b : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f)) = τ) (hzw : z * w = τ)
+    (hw0 : w ≠ 0) :
+    ∃ y : Moduli (Option L), proj h y = b ∧ l.nodeCoordFst f y = z ∧ l.nodeCoordSnd f y = w := by
+  obtain ⟨y, hy, hw⟩ := exists_proj_eq_apply_snocNone_eq h (l.nodeTripleSnd f) b w
+  rw [← nodeCoordSnd_def] at hw
+  refine ⟨y, hy, ?_, hw⟩
+  rw [l.nodeCoordFst_eq_coe_div f h hw hw0 (by rw [hy]; exact hτ), ← hzw,
+    mul_div_cancel_right₀ _ hw0]
 
 /-! ### At the node -/
 
@@ -641,9 +687,8 @@ is the point of the universal curve over the class of `C` given by the node of `
 `z w = t_f b` and `z ≠ 0`, some point `y` of the universal curve lies over `b` and has node
 coordinates `z` and `w`.
 
-In the fibre over `b` the first node coordinate takes every value
-(`exists_proj_eq_apply_snocNone_eq`), and where it is `z` the second one is `t_f b / z`
-(`nodeCoordSnd_eq_coe_div`); near the class of `C`, `t_f b` is finite. -/
+Near the class of `C`, `t_f b` is finite (`eventually_apply_coordQuad_node_ne_infty`), and
+`exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero` applies. -/
 theorem eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero (h : 3 ≤ Fintype.card L) :
     ∀ᶠ q in 𝓝 (proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
         (0 : ℂ), (0 : ℂ)),
@@ -653,12 +698,8 @@ theorem eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero (h : 3 ≤ Fi
   filter_upwards [(continuous_fst.tendsto _).eventually
     (l.eventually_apply_coordQuad_node_ne_infty f hC h)] with q hq hzw hz0
   obtain ⟨τ, hτ⟩ := ne_infty_iff_exists.1 hq
-  obtain ⟨y, hy, hz⟩ := exists_proj_eq_apply_snocNone_eq h (l.nodeTripleFst f) q.1 q.2.1
   rw [← hτ, affineChart_coe] at hzw
-  rw [← nodeCoordFst_def] at hz
-  refine ⟨y, hy, hz, ?_⟩
-  rw [l.nodeCoordSnd_eq_coe_div f h hz hz0 (by rw [hy]; exact hτ.symm), ← hzw,
-    mul_div_cancel_left₀ _ hz0]
+  exact l.exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero f h hτ.symm hzw hz0
 
 /-- **Near the node, a point of the model `z w = t_f` with `w ≠ 0` is reached by the node
 coordinates.** Let `t_f b` be the cross ratio of `b : Moduli L` at the quadruple
@@ -667,9 +708,8 @@ is the point of the universal curve over the class of `C` given by the node of `
 `z w = t_f b` and `w ≠ 0`, some point `y` of the universal curve lies over `b` and has node
 coordinates `z` and `w`.
 
-In the fibre over `b` the second node coordinate takes every value
-(`exists_proj_eq_apply_snocNone_eq`), and where it is `w` the first one is `t_f b / w`
-(`nodeCoordFst_eq_coe_div`); near the class of `C`, `t_f b` is finite. -/
+Near the class of `C`, `t_f b` is finite (`eventually_apply_coordQuad_node_ne_infty`), and
+`exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero` applies. -/
 theorem eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero (h : 3 ≤ Fintype.card L) :
     ∀ᶠ q in 𝓝 (proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
         (0 : ℂ), (0 : ℂ)),
@@ -679,12 +719,8 @@ theorem eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero (h : 3 ≤ Fi
   filter_upwards [(continuous_fst.tendsto _).eventually
     (l.eventually_apply_coordQuad_node_ne_infty f hC h)] with q hq hzw hw0
   obtain ⟨τ, hτ⟩ := ne_infty_iff_exists.1 hq
-  obtain ⟨y, hy, hw⟩ := exists_proj_eq_apply_snocNone_eq h (l.nodeTripleSnd f) q.1 q.2.2
   rw [← hτ, affineChart_coe] at hzw
-  rw [← nodeCoordSnd_def] at hw
-  refine ⟨y, hy, ?_, hw⟩
-  rw [l.nodeCoordFst_eq_coe_div f h hw hw0 (by rw [hy]; exact hτ.symm), ← hzw,
-    mul_div_cancel_right₀ _ hw0]
+  exact l.exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero f h hτ.symm hzw hw0
 
 /-! ### Smoothness of the node coordinates off the nodes -/
 
