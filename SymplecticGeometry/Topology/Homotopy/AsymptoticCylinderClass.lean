@@ -52,10 +52,10 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   height `b`, as a map from `AddCircle 1` (`SymplecticGeometry.toLoop_cylinderLoopAt_apply`), and
   `SymplecticGeometry.cylinderSegmentHomotopy hw hloop a b`: the homotopy from the loop at the
   height `a` to the loop at the height `b` that runs through the loop at the height
-  `a + r (b - a)` at the time `r`. For a cylinder of period one in `t`, its value at the point
-  `t : ℝ` of the circle is `w (a + r (b - a), t)`
-  (`SymplecticGeometry.cylinderSegmentHomotopy_apply_coe_of_periodic`), the form that
-  `SymplecticGeometry.CylinderClass.area_eq` asks for.
+  `a + r (b - a)` at the time `r` (`SymplecticGeometry.cylinderSegmentHomotopy_curry`). For a
+  cylinder of period one in `t`, its value at the point `t : ℝ` of the circle is
+  `w (a + r (b - a), t)` (`SymplecticGeometry.cylinderSegmentHomotopy_apply_coe_of_periodic`), the
+  form that `SymplecticGeometry.CylinderClass.area_eq` asks for.
 * Cutting the class at finite heights. The class of `w` is the concatenation of the classes of its
   halves `(s, t) ↦ w (min s b, t)` and `(s, t) ↦ w (max s b, t)`
   (`SymplecticGeometry.CylinderClass.ofAsymptotic_eq_trans`): Tau Ceti's
@@ -65,9 +65,12 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   `a < b`, is the class of `cylinderSegmentHomotopy hw hloop a b`
   (`SymplecticGeometry.CylinderClass.ofAsymptotic_clamp_eq_mk`): its free homotopy runs through
   the loop at the height `max (min (log (r / (1 - r))) b) a` at the time `r`, which is that of
-  `cylinderSegmentHomotopy` at a time that depends continuously on `r`, since the logit is
-  continuous and increasing on `[sigmoid a, sigmoid b]`. The hypotheses on the clamped cylinders
-  come from those on `w` by `SymplecticGeometry.tendsto_comp_of_eventually_eq_self` and
+  `cylinderSegmentHomotopy` at the time `ρ r` for a continuous self-map `ρ` of `[0, 1]` fixing
+  `0` and `1` (`Real.exists_reparam_eq_clamp_log_div_one_sub`). Its proof clamps `r` to
+  `[sigmoid a, sigmoid b]` by `Set.projIcc`, as Tau Ceti's
+  `TauCeti.exists_trans_eq_reparamTime_of_cut` clamps its times, and uses that the logit is
+  continuous and increasing there. The hypotheses on the clamped cylinders
+  come from those on `w` by `Filter.Tendsto.congr'` with `Filter.EventuallyEq.prodMap` and by
   `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`.
 
 ## Main definitions
@@ -171,6 +174,54 @@ theorem toAddCircleHomotopy_trans {c : X} {γ₂ : Path c c}
 
 end ContinuousMap.HomotopyWith
 
+namespace Real
+
+/-- **The logit clamped to `[a, b]`, as a reparametrization of `[0, 1]`.** For `a < b`, there is a
+continuous self-map `ρ` of `[0, 1]` fixing `0` and `1` such that, at every `r ∈ (0, 1)`, the
+height `a + ρ r (b - a)` is the logit `log (r / (1 - r))` clamped to `[a, b]`. It is the logit of
+`r` clamped to `[sigmoid a, sigmoid b]`, moved affinely from `[a, b]` to `[0, 1]`. -/
+theorem exists_reparam_eq_clamp_log_div_one_sub {a b : ℝ} (hab : a < b) :
+    ∃ (ρ : I → I) (_ : Continuous ρ) (_ : ρ 0 = 0) (_ : ρ 1 = 1), ∀ r : I,
+      (r : ℝ) ∈ Set.Ioo 0 1 → a + ρ r * (b - a) = max (min (log (r / (1 - r))) b) a := by
+  set α := sigmoid a
+  set β := sigmoid b
+  set L : ℝ → ℝ := fun u ↦ log (u / (1 - u))
+  have hα : α ∈ Set.Ioo (0 : ℝ) 1 := ⟨sigmoid_pos a, sigmoid_lt_one a⟩
+  have hβ : β ∈ Set.Ioo (0 : ℝ) 1 := ⟨sigmoid_pos b, sigmoid_lt_one b⟩
+  have hαβ : α ≤ β := sigmoid_le hab.le
+  have hLα : L α = a := log_sigmoid_div_one_sub a
+  have hLβ : L β = b := log_sigmoid_div_one_sub b
+  have hmono : MonotoneOn L (Set.Ioo 0 1) := strictMonoOn_log_div_one_sub.monotoneOn
+  -- `f r` is `r` clamped to `[α, β]`.
+  set f : I → ℝ := fun r ↦ Set.projIcc α β hαβ r
+  have hfmem (r : I) : f r ∈ Set.Ioo (0 : ℝ) 1 :=
+    ⟨hα.1.trans_le (Set.projIcc α β hαβ r).property.1,
+      (Set.projIcc α β hαβ r).property.2.trans_lt hβ.2⟩
+  have hLf (r : I) : a ≤ L (f r) ∧ L (f r) ≤ b :=
+    ⟨hLα ▸ hmono hα (hfmem r) (Set.projIcc α β hαβ r).property.1,
+      hLβ ▸ hmono (hfmem r) hβ (Set.projIcc α β hαβ r).property.2⟩
+  have hba : 0 < b - a := sub_pos.2 hab
+  let ρ : I → I := fun r ↦ ⟨(L (f r) - a) / (b - a),
+    div_nonneg (sub_nonneg.2 (hLf r).1) hba.le, (div_le_one hba).2 (by linarith [(hLf r).2])⟩
+  have hρ : Continuous ρ :=
+    (((continuousOn_log_div_one_sub.comp_continuous
+      (continuous_subtypeVal.comp (continuous_projIcc.comp continuous_subtypeVal)) hfmem).sub
+      continuous_const).div_const _).subtype_mk _
+  have hf₀ : f 0 = α := by simp [f, Set.projIcc_of_le_left _ hα.1.le]
+  have hf₁ : f 1 = β := by simp [f, Set.projIcc_of_right_le _ hβ.2.le]
+  refine ⟨ρ, hρ, Subtype.ext (by simp [ρ, hf₀, hLα]), Subtype.ext (by simp [ρ, hf₁, hLβ, hba.ne']),
+    fun r hr ↦ ?_⟩
+  have hmin : min β (r : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
+    ⟨lt_min hβ.1 hr.1, (min_le_left _ _).trans_lt hβ.2⟩
+  have hLfr : L (f r) = max (min (L r) b) a := by
+    rw [show f r = max α (min β r) from Set.coe_projIcc _ _ _ _, hmono.map_max hα hmin,
+      hmono.map_min hβ hr, hLα, hLβ, max_comm, min_comm]
+  simp only [ρ]
+  rw [div_mul_cancel₀ _ hba.ne', ← hLfr]
+  ring
+
+end Real
+
 namespace SymplecticGeometry
 
 variable {X : Type*} [TopologicalSpace X] {w : ℝ × ℝ → X}
@@ -223,15 +274,6 @@ theorem tendsto_toLoop_cylinderLoopAt (hw : Continuous w) (hloop : ∀ s, w (s, 
   filter_upwards [tendsto_fst.eventually hg] with q hq
   simp [hq]
 
-/-- If `g s = s` eventually along `l` and `w` tends to `z` as `s` tends along `l` and the angle
-to `t`, so does the cylinder `(s, t) ↦ w (g s, t)`. -/
-theorem tendsto_comp_of_eventually_eq_self {g : ℝ → ℝ} {l : Filter ℝ} {t : ℝ} {z : X}
-    (hg : ∀ᶠ s in l, g s = s) (h : Tendsto w (l ×ˢ 𝓝 t) (𝓝 z)) :
-    Tendsto (fun q : ℝ × ℝ ↦ w (g q.1, q.2)) (l ×ˢ 𝓝 t) (𝓝 z) := by
-  refine h.congr' ?_
-  filter_upwards [tendsto_fst.eventually hg] with q hq
-  simp [hq]
-
 /-- **The part of a cylinder between two heights, as a homotopy.** For heights `a` and `b`, the
 homotopy from the loop of `w` at the height `a` to its loop at the height `b` whose map at the time
 `r ∈ [0, 1]` is the loop of `w` at the height `a + r (b - a)`. -/
@@ -256,6 +298,16 @@ theorem cylinderSegmentHomotopy_apply_coe (hw : Continuous w) (hloop : ∀ s, w 
       w (a + r * (b - a), t) := by
   rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy]
   simp
+
+/-- At the time `r`, `cylinderSegmentHomotopy hw hloop a b` is the loop of `w` at the height
+`a + r (b - a)`. -/
+@[simp]
+theorem cylinderSegmentHomotopy_curry (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
+    (a b : ℝ) (r : I) :
+    (cylinderSegmentHomotopy hw hloop a b).curry r = cylinderLoopAt hw hloop (a + r * (b - a)) := by
+  ext θ
+  obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
+  simp [AddCircle.ofUnitInterval_apply]
 
 /-- For a cylinder of period one in `t`, `cylinderSegmentHomotopy` is `w (a + r (b - a), t)` at
 the time `r` and the point `t` of the circle, for every `t : ℝ`. -/
@@ -337,8 +389,8 @@ theorem ofAsymptotic_comp_add (a : ℝ) {hw' : Continuous fun q : ℝ × ℝ ↦
 concatenation of the classes of its two halves below and above the height `b`: the cylinder
 `(s, t) ↦ w (min s b, t)` from `x` to the loop `cylinderLoopAt hw hloop b` of `w` at the height
 `b`, and the cylinder `(s, t) ↦ w (max s b, t)` from that loop to `y`. The hypotheses on the two
-halves follow from those on `w` by `SymplecticGeometry.tendsto_comp_of_eventually_eq_self` and
-`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
+halves follow from those on `w` by `Filter.Tendsto.congr'` with `Filter.EventuallyEq.prodMap` and
+by `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
 theorem ofAsymptotic_eq_trans (b : ℝ) {hw₀ : Continuous fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)}
     {hloop₀ : ∀ s, w (min s b, 0) = w (min s b, 1)}
     {h₀₀ : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
@@ -385,38 +437,10 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b)
     {h₁' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
       (𝓝 ((cylinderLoopAt hw hloop b).toLoop t))} :
     ofAsymptotic hw' hloop' h₀' h₁' = mk (cylinderSegmentHomotopy hw hloop a b) := by
-  -- The free homotopy of the clamped cylinder runs through the loop of `w` at the height
-  -- `L (f r)` at the time `r`, where `L` is the logit and `f` clamps `r` to the times
-  -- `[sigmoid a, sigmoid b]`; so it is `cylinderSegmentHomotopy` with its time reparametrized.
-  set α := Real.sigmoid a
-  set β := Real.sigmoid b
-  set L : ℝ → ℝ := fun u ↦ Real.log (u / (1 - u))
-  have hα : α ∈ Set.Ioo (0 : ℝ) 1 := ⟨Real.sigmoid_pos a, Real.sigmoid_lt_one a⟩
-  have hβ : β ∈ Set.Ioo (0 : ℝ) 1 := ⟨Real.sigmoid_pos b, Real.sigmoid_lt_one b⟩
-  have hαβ : α ≤ β := Real.sigmoid_le hab.le
-  have hLα : L α = a := Real.log_sigmoid_div_one_sub a
-  have hLβ : L β = b := Real.log_sigmoid_div_one_sub b
-  have hmono : MonotoneOn L (Set.Ioo 0 1) := Real.strictMonoOn_log_div_one_sub.monotoneOn
-  set f : ℝ → ℝ := fun r ↦ max (min r β) α with hf
-  have hfmem (r : ℝ) : f r ∈ Set.Ioo (0 : ℝ) 1 :=
-    ⟨lt_max_of_lt_right hα.1, max_lt ((min_le_right _ _).trans_lt hβ.2) hα.2⟩
-  have hLf (r : ℝ) : a ≤ L (f r) ∧ L (f r) ≤ b := by
-    refine ⟨hLα ▸ hmono hα (hfmem r) (le_max_right _ _),
-      hLβ ▸ hmono (hfmem r) hβ (max_le (min_le_right _ _) hαβ)⟩
-  have hba : 0 < b - a := sub_pos.2 hab
-  let ρ : I → I := fun r ↦ ⟨(L (f r) - a) / (b - a),
-    div_nonneg (sub_nonneg.2 (hLf r).1) hba.le, (div_le_one hba).2 (by linarith [(hLf r).2])⟩
-  have hLc : ContinuousOn L (Set.Ioo 0 1) := fun u hu ↦
-    ((continuousAt_id.div (continuousAt_const.sub continuousAt_id)
-      (sub_pos.2 hu.2).ne').log (div_pos hu.1 (sub_pos.2 hu.2)).ne').continuousWithinAt
-  have hρ : Continuous ρ := by
-    refine Continuous.subtype_mk ?_ _
-    exact ((hLc.comp_continuous (by fun_prop : Continuous fun r : I ↦ f r) fun r ↦ hfmem r).sub
-      continuous_const).div_const _
-  have hf₀ : f 0 = α := by simp [hf, hβ.1.le, hα.1.le]
-  have hf₁ : f 1 = β := by simp [hf, hβ.2.le, hαβ]
-  have hρ₀ : ρ 0 = 0 := Subtype.ext (by simp [ρ, hf₀, hLα])
-  have hρ₁ : ρ 1 = 1 := Subtype.ext (by simp [ρ, hf₁, hLβ, hba.ne'])
+  -- The free homotopy of the clamped cylinder runs through the loop of `w` at the logit of `r`
+  -- clamped to `[a, b]` at the time `r`; so it is `cylinderSegmentHomotopy` with its time
+  -- reparametrized.
+  obtain ⟨ρ, hρ, hρ₀, hρ₁, hρs⟩ := Real.exists_reparam_eq_clamp_log_div_one_sub hab
   rw [ofAsymptotic_def]
   refine (mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.of_reparam ρ hρ hρ₀ hρ₁
     fun s θ ↦ ?_)).symm
@@ -426,20 +450,12 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b)
   rcases eq_or_ne (s : ℝ) 1 with hs' | hs'
   · rw [show s = 1 from Subtype.ext hs', hρ₁, ContinuousMap.Homotopy.apply_one,
       ContinuousMap.Homotopy.apply_one]
-  have hsI : (s : ℝ) ∈ Set.Ioo 0 1 := 
+  have hsI : (s : ℝ) ∈ Set.Ioo 0 1 :=
     ⟨lt_of_le_of_ne s.property.1 (Ne.symm hs), lt_of_le_of_ne s.property.2 hs'⟩
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   rw [ContinuousMap.Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
     ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul,
     TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hsI, mul_one,
-    cylinderSegmentHomotopy_apply_coe]
-  congr 2
-  have hmin : min (s : ℝ) β ∈ Set.Ioo (0 : ℝ) 1 :=
-    ⟨lt_min hsI.1 hβ.1, (min_le_right _ _).trans_lt hβ.2⟩
-  have hLfs : L (f s) = max (min (L s) b) a := by
-    rw [hf, hmono.map_max hmin hα, hmono.map_min hsI hβ, hLα, hLβ]
-  simp only [ρ, hLfs]
-  field_simp
-  ring
+    cylinderSegmentHomotopy_apply_coe, hρs s hsI]
 
 end SymplecticGeometry.CylinderClass
