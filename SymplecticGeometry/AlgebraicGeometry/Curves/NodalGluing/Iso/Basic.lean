@@ -104,6 +104,14 @@ theorem mk_componentDiffeomorph_apply (e : Iso I n d d') (i : ι) (x : X i) :
   congrArg Subtype.val
     ((Equiv.sigmaSubtype (e.vertexEquiv i)).symm_apply_apply ⟨e ⟨i, x⟩, e.fst_apply _⟩)
 
+/-- When every component of the source is the space `Y` and every component of the target the
+space `Y'`, the point `e ⟨i, x⟩` of `Y'` is `e.componentDiffeomorph i x`. -/
+theorem snd_apply_mk {Y Y' : Type*} [TopologicalSpace Y] [ChartedSpace H Y] [ConnectedSpace Y]
+    [TopologicalSpace Y'] [ChartedSpace H Y'] [ConnectedSpace Y']
+    {d : FlagPairData ι Flag fun _ ↦ Y} {d' : FlagPairData ι' Flag' fun _ ↦ Y'}
+    (e : Iso I n d d') (i : ι) (x : Y) : (e ⟨i, x⟩).2 = e.componentDiffeomorph i x :=
+  congrArg Sigma.snd (e.mk_componentDiffeomorph_apply i x).symm
+
 /-- The inverse of the restriction of an isomorphism to the component `i`, followed by the
 inclusion of the component `i`, is the inverse isomorphism on the component `e.vertexEquiv i`. -/
 @[simp]

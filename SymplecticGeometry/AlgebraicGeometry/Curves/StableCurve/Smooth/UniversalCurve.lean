@@ -82,7 +82,9 @@ the four marks form two pairs of equal coordinates instead, such a cross ratio, 
 the point a product of two cross ratios, each with three marks of distinct coordinates, through
 a mark of the triple whose coordinate differs from both
 (`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). At most one label shares the coordinate
-of the new mark, so these three cases cover every finite cross ratio with the new mark. As in
+of the new mark, so these three cases cover every finite cross ratio with the new mark. A cross
+ratio without the new mark is one of the base point, so every finite cross ratio is smooth on the
+smooth locus, which makes its inclusion into `Moduli (Option L)` smooth. As in
 `Smooth/Moduli.lean`, the instances on the base are scoped, and the structure on
 `curveSmoothLocus L` is given directly rather than through charts of `Moduli (Option L)`. The
 hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the smooth locus is a
@@ -172,6 +174,8 @@ along the fibres is read off for functions built from fibre coordinates.
   coordinate at the point and the two coordinates distinct.
 * `contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem`, in the namespace
   `SymplecticGeometry.StableCurve`: every finite cross ratio with the new mark is smooth.
+* `SymplecticGeometry.StableCurve.contMDiff_subtypeVal_curveSmoothLocus`: the inclusion of the
+  smooth locus into `Moduli (Option L)` is smooth.
 * `SymplecticGeometry.StableCurve.exists_tangentCoordChange_curveSmoothLocus_zero_prod`: the
   changes of product chart are complex linear on the vertical vectors.
 * `SymplecticGeometry.StableCurve.mem_ker_mfderiv_proj_curveSmoothLocus_iff`: the vertical tangent
@@ -1140,6 +1144,26 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem (y₀ : curve
   · refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq ht hq ⟨k, hk⟩
       fun i j hi hj ↦ heq i j (fun e ↦ hi (e ▸ hk)) fun e ↦ hj (e ▸ hk)
   · exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs ht hq s hs hN
+
+variable (L) in
+/-- **The inclusion of the smooth locus into the universal curve is smooth.** The map
+`Subtype.val : curveSmoothLocus L → Moduli (Option L)` is smooth, from the product model of the
+smooth locus to the model of `Moduli (Option L)`. By `Moduli.contMDiffAt_iff_affineChart` it is
+enough that every finite cross ratio of `Moduli (Option L)` is smooth on the smooth locus: one
+without the new mark is a cross ratio of the base point (`proj_apply`), smooth through the
+projection, and one with the new mark is
+`contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem`. -/
+theorem contMDiff_subtypeVal_curveSmoothLocus :
+    ContMDiff (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Option L) - 6))) ∞
+      ((↑) : curveSmoothLocus L → Moduli (Option L)) := fun y₀ ↦
+  Moduli.contMDiffAt_iff_affineChart.2 ⟨continuous_subtypeVal.continuousAt, fun q hq ↦ by
+    by_cases hnone : none ∈ Set.range q
+    · exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem y₀ hq hnone
+    · obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none fun k hk ↦ hnone ⟨k, hk⟩
+      have h := (Moduli.contMDiffAt_affineChart_coe (q := q') (w := proj hL.out y₀)
+        (by rwa [proj_apply])).comp y₀ (isSubmersion_proj_curveSmoothLocus L).contMDiff.contMDiffAt
+      simpa only [Function.comp_def, proj_apply] using h⟩
 
 /-! ### The complex structure of the fibres -/
 
