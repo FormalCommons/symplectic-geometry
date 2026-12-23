@@ -14,7 +14,9 @@ Tau Ceti's natural homotopy `TauCeti.orderedTriangulationHomotopy` relates the o
 triangulation `TauCeti.orderedTriangulationNatTrans` of raw cubical chains to the normalization
 followed by the acyclic-models comparison. The normalization kills degenerate cubes, so on the raw
 chain of a degenerate cube that is a cycle the triangulation is the boundary of the homotopy
-(`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`).
+(`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`). In even degree the
+triangulation of a cube is its ordered chain, without a sign
+(`TauCeti.orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube_of_even`).
 -/
 
 public section
@@ -26,6 +28,17 @@ universe u
 namespace TauCeti
 
 variable {k : Type u} [Ring k] {X : TopCat.{u}} {n : ℕ}
+
+/-- In even degree `n`, the ordered triangulation of the raw chain of an `n`-cube is the ordered
+chain of the cube. -/
+theorem orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube_of_even (hn : Even n)
+    (c : SingularCube X n) :
+    ((orderedTriangulationNatTrans k).app X).f n (rawCubicalChainOfCube c) =
+      (SingularCube.orderedChain c (ModuleCat.of k k)).hom 1 := by
+  rw [orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube, hn.neg_one_pow]
+  -- The scalar action is the module structure of the chains, which `one_smul` does not
+  -- synthesize, so the instance is left to unification.
+  exact @one_smul k _ _ ?_ _
 
 /-- **The triangulation of a degenerate cycle is a boundary**: if a degenerate cube `c` has a raw
 cubical chain that is a cycle, its ordered triangulation is the boundary of the natural homotopy
