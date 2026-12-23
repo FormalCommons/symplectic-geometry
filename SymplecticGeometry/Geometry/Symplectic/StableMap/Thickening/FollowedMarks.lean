@@ -38,6 +38,11 @@ the map, the divisor or the family, stated for `w`, `φ` and a set `D` of points
   its own extra marks. Both are the case of the auxiliary marks of the single-set lemmas
   `CurveChart.Unfolding.followsMarks_of_markNbhd_inter_eq_singleton` and
   `CurveChart.Unfolding.followedMarks_of_markNbhd_inter_eq_singleton`.
+* `SymplecticGeometry.CurveChart.Unfolding.markNbhd_inter_eq_singleton_of_forall_mem_closure_diff`:
+  a point `q` of the `k`-th neighbourhood in `D` is the only point where that neighbourhood meets
+  `D`, once some set `N` has no other point of `D` and the closure of the neighbourhood has no
+  point of `D` outside the interior of `N`. Stable maps and Floer trajectories both use it to pass
+  from the continuation of a mark near the mark to the whole neighbourhood.
 * `SymplecticGeometry.CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`: for a family
   `D τ` of sets, indexed by a topological space, in which each auxiliary mark has a continuation
   at `τ₀` that is the only point where its neighbourhood meets `D τ`, the continuations are the
@@ -206,6 +211,20 @@ theorem markNbhd_inter_eq_singleton_of_forall_mem {k : Fin r}
     w.markNbhd φ hS k ∩ D = {m.point (.inr k)} :=
   Set.eq_singleton_iff_unique_mem.2 ⟨⟨w.point_inr_mem_markNbhd φ hS k, hD⟩,
     fun z hz ↦ h z hz.1 hz.2⟩
+
+/-- **A point that is alone in `D` near the mark, with the rest of the closure off `D`, is the
+only point of `D` in the neighbourhood.** Let `q` be a point of the `k`-th neighbourhood that
+lies in `D`, let `N` be a set each of whose points in `D` is `q`, and suppose that no point of the
+closure of the `k`-th neighbourhood outside the interior of `N` lies in `D`. Then the `k`-th
+neighbourhood meets `D` exactly in `q`. -/
+theorem markNbhd_inter_eq_singleton_of_forall_mem_closure_diff {k : Fin r} {q : Σ i, X i}
+    {N : Set (Σ i, X i)} (hq : q ∈ w.markNbhd φ hS k) (hqD : q ∈ D)
+    (hN : ∀ z ∈ N, z ∈ D → z = q)
+    (hK : ∀ z ∈ closure (w.markNbhd φ hS k) \ interior N, z ∉ D) :
+    w.markNbhd φ hS k ∩ D = {q} := by
+  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨hq, hqD⟩, fun z ⟨hz, hzD⟩ ↦ hN z ?_ hzD⟩
+  by_contra h
+  exact hK z ⟨subset_closure hz, fun h' ↦ h (interior_subset h')⟩ hzD
 
 /-- **A set through the auxiliary marks that meets each neighbourhood only in its mark follows
 the marks.** This is `followsMarks_of_markNbhd_inter_eq_singleton` for the tuple of auxiliary

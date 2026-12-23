@@ -32,7 +32,11 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl`), the reversed one the reversed one
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm`), and a concatenation the concatenation
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans`), also with its ends replaced by equal
-  maps (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans_cast`).
+  maps (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans_cast`). Conversely,
+  `ContinuousMap.Homotopy.toLoopHomotopy` reads a homotopy of circle maps as a free homotopy of
+  loops between any two loops whose circle maps are its ends; the two constructions are inverse
+  (`ContinuousMap.Homotopy.toAddCircleHomotopy_toLoopHomotopy`,
+  `ContinuousMap.Homotopy.toLoopHomotopy_toAddCircleHomotopy`).
 * `SymplecticGeometry.CylinderClass.ofAsymptotic`: for loops `x y : C(AddCircle 1, X)` and a
   cylinder `w` whose loops converge, jointly with the angle, to the loop `x.toLoop` as `s → -∞`
   and to `y.toLoop` as `s → +∞` (the hypotheses of `TauCeti.asymptoticLoopHomotopy`), the class
@@ -89,6 +93,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
 
 * `ContinuousMap.HomotopyWith.toAddCircleHomotopy`: a free homotopy of loops as a homotopy of
   circle maps.
+* `ContinuousMap.Homotopy.toLoopHomotopy`: a homotopy of circle maps as a free homotopy of
+  loops.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic`: the class of cylinders of a cylinder with
   asymptotic loops.
 * `SymplecticGeometry.cylinderLoopAt`: the loop of a cylinder at a height.
@@ -207,6 +213,58 @@ theorem toAddCircleHomotopy_trans_cast {c : X} {γ₂ : Path c c} {f₀ f₁ f�
   rw [toAddCircleHomotopy_trans, Homotopy.cast_trans _ _ _ h₁]
 
 end ContinuousMap.HomotopyWith
+
+namespace ContinuousMap.Homotopy
+
+variable {p : ℝ} [Fact (0 < p)] {X : Type*} [TopologicalSpace X] {a b : X}
+  {γ₀ : Path a a} {γ₁ : Path b b} {f₀ f₁ : C(AddCircle p, X)}
+
+/-- **A homotopy of circle maps as a free homotopy of loops.** For a homotopy `w` from `f₀` to
+`f₁`, maps from the circle `AddCircle p`, and loops `γ₀ : Path a a` and `γ₁ : Path b b` whose
+circle maps are `f₀` and `f₁`, the free homotopy of loops from `γ₀` to `γ₁` that at the time `s`
+sends `t ∈ [0, 1]` to `w (s, t * p)`. It is inverse to
+`ContinuousMap.HomotopyWith.toAddCircleHomotopy` (`toAddCircleHomotopy_toLoopHomotopy`,
+`toLoopHomotopy_toAddCircleHomotopy`). -/
+def toLoopHomotopy (w : Homotopy f₀ f₁) (h₀ : γ₀.toAddCircle p = f₀)
+    (h₁ : γ₁.toAddCircle p = f₁) :
+    HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1 where
+  toFun q := w (q.1, AddCircle.ofUnitInterval p q.2)
+  continuous_toFun := by fun_prop
+  map_zero_left t := by
+    simp [← h₀, AddCircle.ofUnitInterval_apply]
+  map_one_left t := by
+    simp [← h₁, AddCircle.ofUnitInterval_apply]
+  prop' s := by
+    simp [AddCircle.coe_period]
+
+/-- At the time `s`, the free homotopy `w.toLoopHomotopy h₀ h₁` sends `t` to `w (s, t * p)`. -/
+@[simp]
+theorem toLoopHomotopy_apply (w : Homotopy f₀ f₁) (h₀ : γ₀.toAddCircle p = f₀)
+    (h₁ : γ₁.toAddCircle p = f₁) (q : I × I) :
+    w.toLoopHomotopy h₀ h₁ q = w (q.1, AddCircle.ofUnitInterval p q.2) :=
+  (rfl)
+
+/-- **Reading a free homotopy of loops back on the circle** recovers the homotopy of circle maps
+that it was made from, with its ends moved back to `f₀` and `f₁`. -/
+@[simp]
+theorem toAddCircleHomotopy_toLoopHomotopy (w : Homotopy f₀ f₁) (h₀ : γ₀.toAddCircle p = f₀)
+    (h₁ : γ₁.toAddCircle p = f₁) :
+    ((w.toLoopHomotopy h₀ h₁).toAddCircleHomotopy p).cast h₀ h₁ = w := by
+  ext ⟨s, θ⟩
+  obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
+  rw [cast_apply, HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval, toLoopHomotopy_apply]
+
+/-- **A free homotopy of loops is recovered from its homotopy of circle maps**, with the ends of
+those moved to any equal maps `f₀` and `f₁`. -/
+@[simp]
+theorem toLoopHomotopy_toAddCircleHomotopy
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1)
+    (h₀ : γ₀.toAddCircle p = f₀) (h₁ : γ₁.toAddCircle p = f₁) :
+    ((F.toAddCircleHomotopy p).cast h₀ h₁).toLoopHomotopy h₀ h₁ = F := by
+  ext q
+  rw [toLoopHomotopy_apply, cast_apply, HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval]
+
+end ContinuousMap.Homotopy
 
 namespace SymplecticGeometry
 
