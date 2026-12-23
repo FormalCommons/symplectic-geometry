@@ -66,7 +66,7 @@ is first countable when `X` is pseudo-metrizable, `ι` is finite and each `Y i` 
 second countable open neighbourhoods of its points
 (`TopologicalSpace.Compacts.firstCountableTopology_prod_pi`): a compact set lies in an open box
 `X × ∏ i, U i` with each `U i` pseudo-metrizable
-(`IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`), and then so is the box.
+(`IsLindelof.exists_isOpen_superset_pseudoMetrizableSpace`), and then so is the box.
 -/
 
 public section
@@ -315,8 +315,8 @@ theorem firstCountableTopology_prod_pi {X ι : Type*} {Y : ι → Type*} [Topolo
     FirstCountableTopology (Compacts (X × ∀ i, Y i)) := by
   refine firstCountableTopology_of_forall_isCompact fun K hK ↦ ?_
   -- The projection of `K` to each factor `Y i` lies in a pseudo-metrizable open set.
-  choose U hUo hKU hUm using fun i ↦ IsCompact.exists_isOpen_superset_pseudoMetrizableSpace
-    (hK.image ((continuous_apply i).comp continuous_snd)) fun y _ ↦ h i y
+  choose U hUo hKU hUm using fun i ↦ (hK.image ((continuous_apply i).comp
+    continuous_snd)).isLindelof.exists_isOpen_superset_pseudoMetrizableSpace fun y _ ↦ h i y
   refine ⟨univ ×ˢ univ.pi U, isOpen_univ.prod (isOpen_set_pi finite_univ fun i _ ↦ hUo i),
     fun p hp ↦ ⟨mem_univ _, fun i _ ↦ hKU i ⟨p, hp, rfl⟩⟩, ?_⟩
   -- The box is homeomorphic to the pseudo-metrizable space `X × ∏ i, U i`.

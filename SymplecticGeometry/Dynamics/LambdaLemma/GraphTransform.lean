@@ -38,7 +38,8 @@ strengthens it in both directions.
 
 * `SymplecticGeometry.BoxEstimates.congr`, `SymplecticGeometry.SlabBoxEstimates.congr`: the box
   estimates depend only on the values of the map on the box.
-* `SymplecticGeometry.BoxEstimates.mono`: the box estimates hold on every smaller box.
+* `SymplecticGeometry.BoxEstimates.mono`, `SymplecticGeometry.SlabBoxEstimates.mono`: the box
+  estimates, with or without the slab estimate, hold on every smaller box.
 
 * `SymplecticGeometry.norm_fst_apply_le_mul_norm_fst` and
   `SymplecticGeometry.mul_norm_snd_le_norm_snd_apply`: on the box, `F` multiplies the norm of the
@@ -150,15 +151,27 @@ theorem SlabBoxEstimates.congr {F G : Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ} {
 
 /-- The box estimates on a box hold on every smaller box. -/
 theorem BoxEstimates.mono {r' : ℝ} (hF : BoxEstimates F r k ε B) (hr : r' ≤ r) :
-    BoxEstimates F r' k ε B where
-  fst_apply_zero_left y hy := hF.fst_apply_zero_left y (closedBall_subset_closedBall hr hy)
-  snd_apply_zero_right x hx := hF.snd_apply_zero_right x (closedBall_subset_closedBall hr hx)
-  norm_fst_sub_le p hp q hq := hF.norm_fst_sub_le p
-    ⟨closedBall_subset_closedBall hr hp.1, closedBall_subset_closedBall hr hp.2⟩ q
-    ⟨closedBall_subset_closedBall hr hq.1, closedBall_subset_closedBall hr hq.2⟩
-  norm_snd_sub_sub_le p hp q hq := hF.norm_snd_sub_sub_le p
-    ⟨closedBall_subset_closedBall hr hp.1, closedBall_subset_closedBall hr hp.2⟩ q
-    ⟨closedBall_subset_closedBall hr hq.1, closedBall_subset_closedBall hr hq.2⟩
+    BoxEstimates F r' k ε B :=
+  have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
+      closedBall 0 r ×ˢ closedBall 0 r :=
+    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+  { fst_apply_zero_left := fun y hy ↦
+      hF.fst_apply_zero_left y (closedBall_subset_closedBall hr hy)
+    snd_apply_zero_right := fun x hx ↦
+      hF.snd_apply_zero_right x (closedBall_subset_closedBall hr hx)
+    norm_fst_sub_le := fun p hp q hq ↦ hF.norm_fst_sub_le p (hsub hp) q (hsub hq)
+    norm_snd_sub_sub_le := fun p hp q hq ↦ hF.norm_snd_sub_sub_le p (hsub hp) q (hsub hq) }
+
+/-- The box estimates with the slab estimate on a box hold on every smaller box, with the same
+width `δ` of the slab for each `η`. -/
+theorem SlabBoxEstimates.mono {r' : ℝ} (hF : SlabBoxEstimates F r k ε B) (hr : r' ≤ r) :
+    SlabBoxEstimates F r' k ε B :=
+  have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
+      closedBall 0 r ×ˢ closedBall 0 r :=
+    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+  { toBoxEstimates := hF.toBoxEstimates.mono hr
+    exists_norm_fst_sub_le := fun η hη ↦ (hF.exists_norm_fst_sub_le η hη).imp
+      fun _ ⟨hδ, h⟩ ↦ ⟨hδ, fun p hp q hq ↦ h p (hsub hp) q (hsub hq)⟩ }
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` of the box and whose stable component
