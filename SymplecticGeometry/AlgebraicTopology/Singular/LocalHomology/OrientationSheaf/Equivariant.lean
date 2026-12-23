@@ -126,7 +126,7 @@ section LocalHomeomorph
 variable {N : Type w} [TopologicalSpace N] [T2Space N] {H' : Type*} [TopologicalSpace H']
   (I' : ModelWithCorners ℝ E H') [ChartedSpace H' N]
 
-/-- **The pullback of orientation sheaves along an equivariant local homeomorphism is
+/-- **The isomorphism of orientation sheaves along an equivariant local homeomorphism is
 equivariant.** Let groups `G` and `G'` act on `M` and `N` by homeomorphisms through `σ` and `ρ`,
 let `π : G →* G'`, and let `f : M → N` be a local homeomorphism with
 `f (σ g x) = ρ (π g) (f x)`. Then the isomorphism `f^* 𝔬_N ≅ 𝔬_M` of
@@ -151,22 +151,10 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
       k I' I' (ρ (π g)).toContinuousMap (ρ (π g)).isHomeomorph,
     orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app,
     orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app_assoc]
-  -- the two composites agree by `hfσ`; generalize them to substitute one for the other
-  have key : ∀ (c₁ c₂ : C(M, N)), c₁ = c₂ → ∀ (hc₁ : IsLocalHomeomorph c₁)
-      (hc₂ : IsLocalHomeomorph c₂) (h : Opposite.op ((Opens.map (TopCat.ofHom c₂)).obj U) =
-        Opposite.op ((Opens.map (TopCat.ofHom c₁)).obj U)),
-      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom c₁) (orientationSheaf k N I')).app
-          (Opposite.op U) ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' c₁ hc₁).hom.hom.app
-          (Opposite.op ((Opens.map (TopCat.ofHom c₁)).obj U)) =
-      ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom c₂) (orientationSheaf k N I')).app
-          (Opposite.op U) ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' c₂ hc₂).hom.hom.app
-          (Opposite.op ((Opens.map (TopCat.ofHom c₂)).obj U))) ≫
-        (orientationSheaf k M I).obj.map (eqToHom h) := by
-    rintro c₁ c₂ rfl hc₁ hc₂ h
-    rw [eqToHom_refl, CategoryTheory.Functor.map_id, Category.comp_id]
-  exact key _ _ (ContinuousMap.ext (hfσ g)) _ _ _
+  -- the two composites agree by `hfσ`
+  exact
+    pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
+      k I I' (ContinuousMap.ext (hfσ g)) _ _ U
 
 end LocalHomeomorph
 

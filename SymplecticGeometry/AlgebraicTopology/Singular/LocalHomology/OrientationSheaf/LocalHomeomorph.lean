@@ -242,6 +242,8 @@ which follows from the composition law, the naturality of the unit and the units
   `orientationSheafPushforwardIsoOfIsHomeomorph`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app`: the
   composition law on the images of sections under the units.
+* `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr`:
+  the unit followed by the isomorphism, for two equal local homeomorphisms.
 
 ## References
 
@@ -1200,6 +1202,27 @@ theorem pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHom
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
         hf.isOpenEmbedding.isLocalHomeomorph).hom) U
   rwa [Equiv.symm_apply_apply, homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom] at h
+
+/-- The unit of the pullback adjunction followed by the isomorphism of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`, over an open set `U` of `N`, depends on the
+local homeomorphism only up to the identification of preimages: for `f₁ = f₂`, the composite for
+`f₁` is the composite for `f₂` followed by the restriction of `𝔬_M` from `f₂⁻¹ U` to the equal
+set `f₁⁻¹ U`. -/
+theorem
+    pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
+    {f₁ f₂ : C(M, N)} (h : f₁ = f₂) (hf₁ : IsLocalHomeomorph f₁) (hf₂ : IsLocalHomeomorph f₂)
+    (U : Opens (TopCat.of N)) :
+    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f₁) (orientationSheaf k N I')).app
+        (Opposite.op U) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f₁ hf₁).hom.hom.app
+        (Opposite.op ((Opens.map (TopCat.ofHom f₁)).obj U)) =
+      ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f₂) (orientationSheaf k N I')).app
+          (Opposite.op U) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f₂ hf₂).hom.hom.app
+          (Opposite.op ((Opens.map (TopCat.ofHom f₂)).obj U))) ≫
+        (orientationSheaf k M I).obj.map (eqToHom (by rw [h])) := by
+  subst h
+  simp
 
 /-- `orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` on the images of sections under the
 units of the pullback adjunctions: for local homeomorphisms `f : M → N` and `g : N → P` and an
