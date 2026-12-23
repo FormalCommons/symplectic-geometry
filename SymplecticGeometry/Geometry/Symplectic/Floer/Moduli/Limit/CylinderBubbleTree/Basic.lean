@@ -90,7 +90,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
-  {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {F : Type*}
+      [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
 omit [I.Boundaryless] in
@@ -112,7 +113,9 @@ for the data at `r_ν` (`isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderK
 uniform over a closed ball whose interior holds `Z`. -/
 theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
     (he : ContMDiff I 𝓘(ℝ, F) 1 e)
-    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
     (i : (k : ℕ) → Fin ((x k).domain.length + 1)) (c : ℕ → ℝ) (Z : Finset (ℝ × ℝ)) :
     ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n))
       (r : ℕ → Fin (n + 1) → ℝ) (S c' B : ℝ) (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
@@ -153,7 +156,9 @@ These are the convergence of the starting points and the masses that
 provides along its subsequence, so the trees are found along a further subsequence of it. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
     {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
@@ -245,7 +250,9 @@ which every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η`, fo
 `σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
     {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
