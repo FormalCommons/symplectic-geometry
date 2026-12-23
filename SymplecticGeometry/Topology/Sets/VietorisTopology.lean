@@ -26,11 +26,11 @@ variables, at each point of `{x₀} ×ˢ K x₀`, then a family `G : X → Compa
 `Continuous.compacts_map'`, `G x` is the image of `{x} ×ˢ K x`, which depends continuously on
 `x`; a generating open set of the Vietoris topology around `G x₀`, given by an open `U ⊆ β`, is
 then handled through the interior of the preimage of `U` under `Function.uncurry F`. It is
-enough that `F` be continuous on a set `S` that contains `{x} ×ˢ K x` for `x` near `x₀`
-(`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousOn`). Then `{x} ×ˢ K x` is
-the image of a compact subset of the subspace `S`, which depends continuously on `x` at `x₀`
-since the map of compact sets induced by an inducing map is inducing (Mathlib's
-`Topology.IsInducing.compacts_map`), and `F` is continuous on `S`.
+enough that `F` be continuous within a set `S` that contains `{x} ×ˢ K x` for `x` near `x₀`
+(`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`). Then
+`{x} ×ˢ K x` is the image of a compact subset of the subspace `S`, which depends continuously on
+`x` at `x₀` since the map of compact sets induced by an inducing map is inducing (Mathlib's
+`Topology.IsInducing.compacts_map`), and the first form applies to `F` restricted to `S`.
 
 More generally, for any uniform structure on a topological space `Y` that induces its topology,
 the neighbourhoods of a nonempty compact set in the Vietoris topology are those of the Hausdorff
@@ -218,13 +218,14 @@ theorem continuousAt_of_coe_eq_image {X α β : Type*} [TopologicalSpace X] [Top
     rw [mem_preimage, Function.comp_apply, mem_ofPred_eq, hGx]
     exact ⟨F y b, mem_image_of_mem _ hb, interior_subset (s := Function.uncurry F ⁻¹' V) hbV⟩
 
-/-- Let `K : X → Compacts α` be continuous at `x₀`, and let `F : X → α → β` be continuous, as a
-function of two variables, on a set `S` that contains `{x} ×ˢ K x` for every `x` near `x₀`. A
-family `G` of compact sets with `G x = F x '' K x` for `x` near `x₀` is continuous at `x₀`. -/
-theorem continuousAt_of_coe_eq_image_of_continuousOn {X α β : Type*} [TopologicalSpace X]
+/-- Let `K : X → Compacts α` be continuous at `x₀`, let `S` be a set that contains `{x} ×ˢ K x`
+for every `x` near `x₀`, and let `F : X → α → β` be continuous within `S`, as a function of two
+variables, at each point of `{x₀} ×ˢ K x₀`. A family `G` of compact sets with `G x = F x '' K x`
+for `x` near `x₀` is continuous at `x₀`. With `S = univ` this is `continuousAt_of_coe_eq_image`. -/
+theorem continuousAt_of_coe_eq_image_of_continuousWithinAt {X α β : Type*} [TopologicalSpace X]
     [TopologicalSpace α] [TopologicalSpace β] {K : X → Compacts α} {x₀ : X}
-    (hK : ContinuousAt K x₀) {F : X → α → β} {S : Set (X × α)}
-    (hF : ContinuousOn (Function.uncurry F) S) (hS : ∀ᶠ x in 𝓝 x₀, ∀ a ∈ K x, (x, a) ∈ S)
+    (hK : ContinuousAt K x₀) {S : Set (X × α)} (hS : ∀ᶠ x in 𝓝 x₀, ∀ a ∈ K x, (x, a) ∈ S)
+    {F : X → α → β} (hF : ∀ a ∈ K x₀, ContinuousWithinAt (Function.uncurry F) S (x₀, a))
     {G : X → Compacts β} (hG : ∀ᶠ x in 𝓝 x₀, (G x : Set β) = F x '' K x) :
     ContinuousAt G x₀ := by
   classical
@@ -246,11 +247,20 @@ theorem continuousAt_of_coe_eq_image_of_continuousOn {X α β : Type*} [Topologi
     rw [hi.compacts_map.continuousAt_iff]
     exact (continuous_prod.continuousAt.comp (continuous_singleton.continuousAt.prodMk hK)).congr
       (hL.mono fun x hx ↦ hx.symm)
-  refine (hF.domRestrict.compacts_map.continuousAt.comp hLc).congr ?_
+  -- `G x` is the image of `L x` under `F` restricted to `S`, which is continuous on `L x₀`.
+  refine continuousAt_of_coe_eq_image (F := fun _ (p : S) ↦ Function.uncurry F p.val) hLc
+    (fun p hp ↦ ?_) ?_
+  · have hp' : p.val ∈ (Compacts.map _ hi.continuous (L x₀) : Set (X × α)) := by
+      rw [coe_map]
+      exact mem_image_of_mem _ hp
+    rw [hL.self_of_nhds] at hp'
+    obtain ⟨⟨x, a⟩, hxa⟩ := p
+    obtain ⟨rfl, ha⟩ : x = x₀ ∧ a ∈ K x₀ := by simpa using hp'
+    exact ContinuousAt.comp (g := S.domRestrict (Function.uncurry F)) (f := Prod.snd)
+      ((continuousWithinAt_iff_continuousAt_domRestrict _ hxa).mp (hF a ha)) continuousAt_snd
   filter_upwards [hG, hL] with x hGx hLx
-  refine Compacts.ext ?_
-  rw [Function.comp_apply, coe_map, Set.domRestrict_eq, Set.image_comp, ← coe_map hi.continuous,
-    hLx, coe_prod, coe_singleton, Set.singleton_prod, Set.image_image, hGx]
+  rw [hGx, ← image_image (Function.uncurry F) Subtype.val, ← coe_map hi.continuous, hLx,
+    coe_prod, coe_singleton, singleton_prod, image_image]
   simp only [Function.uncurry_apply_pair]
 
 /-- **The compact subsets of a pseudo-metrizable space form a pseudo-metrizable space** for the

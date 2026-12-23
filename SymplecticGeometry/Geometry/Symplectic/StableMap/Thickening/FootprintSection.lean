@@ -48,7 +48,7 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   `c₀`. Its parameter and its vectors are those of the class at the data of `A` and `0` at those
   of `B \ A`. Its image in the charts is that of the class, with the coordinates at `B \ A` read
   through the continuous maps of the transitions, so it varies continuously by
-  `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousOn`.
+  `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`.
 
 ## References
 
@@ -437,10 +437,7 @@ theorem thickened.continuousAt_extend
     · have := congrArg (fun c' ↦ (graph Jfam β A c').2.2 ⟨γ.val, hγ⟩) (hsO c hc)
       simp only [graph_footprintMap, Finset.restrict₂] at this
       rw [dite_eq_left hγ, ← this]
-    · have hk : (graph Jfam β B (s c).val).2.2 γ = kuranishi B γ (s c).val := by
-        induction (s c).val using CategoryTheory.ObjectProperty.IsoClasses.ind with
-        | h x hx => simp
-      rw [dite_eq_right hγ, hk, mem_kuranishiZeroSet.mp (s c).property γ hγ]
+    · rw [dite_eq_right hγ, snd_snd_graph, mem_kuranishiZeroSet.mp (s c).property γ hγ]
   -- The image in the charts of `s c` is the image of that of `c` under a map `Ψ'` that is
   -- continuous on the set `S` of pairs `(c, q)` with `c ∈ O` and `q` over
   -- `thickened.chartBase A α c`.
@@ -488,10 +485,12 @@ theorem thickened.continuousAt_extend
       by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
         ↓reduceDIte])
   have h₂ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).2.1) c₀ := by
-    refine TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousOn
-      ((continuous_fst_snd_graph hA').continuousAt) hΨ' ?_ ?_
-    · filter_upwards [hOn] with c hc q hq
+    have hS : ∀ᶠ c in 𝓝 c₀, ∀ q ∈ (graph Jfam β A c).2.1, (c, q) ∈ S := by
+      filter_upwards [hOn] with c hc q hq
       exact ⟨hc, thickened.proj_eq_chartBase_of_mem α hq⟩
+    refine TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt
+      ((continuous_fst_snd_graph hA').continuousAt) hS
+      (fun q hq ↦ hΨ'.continuousWithinAt (hS.self_of_nhds q hq)) ?_
     filter_upwards [hOn] with c hc
     obtain ⟨y, hy, hz, hyc, hys, hQ⟩ := hcl c hc
     choose hp hO' _ _ hchart using hQ
