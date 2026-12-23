@@ -281,16 +281,6 @@ theorem IsNormalSliceChart.trans {e : OpenPartialHomeomorph T (F × H')}
   isSliceChart := TauCeti.isSliceChart_iff.2 fun _ hy ↦ he.isSliceChart.mem_iff hy.2
   mem_interior_iff y hy := (hint y hy.1).symm.trans (he.mem_interior_iff (g y) hy.2)
 
-/-- For homeomorphisms `φ` and `ψ`, a point lies in the source of `φ`, followed by `e`, followed
-by `ψ`, exactly when `φ` sends it into the source of `e`. This is the source of the chart of
-`SymplecticGeometry.IsNormalSliceChart.homeomorph_trans`. -/
-theorem _root_.Homeomorph.mem_toOpenPartialHomeomorph_trans_trans_source {X Y Z W : Type*}
-    [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z] [TopologicalSpace W]
-    (φ : X ≃ₜ Y) (e : OpenPartialHomeomorph Y Z) (ψ : Z ≃ₜ W) {x : X} :
-    x ∈ (φ.toOpenPartialHomeomorph.trans (e.trans ψ.toOpenPartialHomeomorph)).source ↔
-      φ x ∈ e.source := by
-  simp
-
 /-- **A normal slice chart transported along a homeomorphism.** Let `φ : T ≃ₜ T` map `C` onto
 `C` and the manifold interior of `T` onto itself, and move the normal coordinate by a
 homeomorphism `g` of `F` fixing `0`: `ν (φ y) = g (ν y)`. Then `y ↦ (g⁻¹ (e (φ y)).1, (e (φ y)).2)`

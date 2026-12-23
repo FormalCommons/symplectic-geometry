@@ -90,7 +90,7 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
     (hφxT : (φC x : T) ∈ I.interior T)
     (hrpre : r ⁻¹' {⟨φC x, hφxT⟩} ⊆ {⟨x, hxT⟩}) (hφCpre : φC ⁻¹' {φC x} ⊆ {x}) :
     ((he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν).localHomologyProductChartIso
-        k x ((φ.mem_toOpenPartialHomeomorph_trans_trans_source e _).2 (hφC x ▸ hx)) hxT).hom ≫
+        k x (by simpa [hφC] using hx) hxT).hom ≫
       localHomologyMap (ModuleCat.of k k) r hrpre (finrank ℝ E) =
     localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC)
         (Set.preimage_prodMap_singleton_subset
@@ -101,8 +101,10 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
       {((0 : F), x)} :=
     Set.preimage_prodMap_singleton_subset
       (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hφCpre
-  have hx' := (φ.mem_toOpenPartialHomeomorph_trans_trans_source e
-    (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H'))).2 (hφC x ▸ hx)
+  have hx' : (x : T) ∈ (φ.toOpenPartialHomeomorph.trans
+      (e.trans
+        (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)).source := by
+    simpa [hφC] using hx
   set he' := he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν
   have : Nonempty C := ⟨x⟩
   have hsrc := fun p ↦ he.mem_productChart_source_homeomorph_trans φ L.toHomeomorph (map_zero L)
@@ -180,7 +182,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   have hx' : (x : T) ∈ (φ.toOpenPartialHomeomorph.trans
       (e.trans
         (L.toHomeomorph.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)).source := by
-    simpa using (show φ x ∈ e.source from hx)
+    simpa [hφC] using hx
   rw [h.orientationSheafStalkEquiv_eq k he' x hx' hxT hxC,
     h.orientationSheafStalkEquiv_eq k he (φC x) hx hφxT hφxC]
   set a := finrank ℝ E'
