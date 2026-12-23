@@ -1182,8 +1182,7 @@ private theorem prodFaceIso_faceIso (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (
   rw [PLCell.Iso.prod_comp_assoc, Y.faceIso_comp_faceIso, Z.faceIso_comp_faceIso,
     PLCell.Iso.prod_comp, PLCell.Iso.prod_comp, PLCell.Iso.prod_eqToHom]
   simp only [Category.assoc]
-  -- `erw`, for the same reason: `s` is `(s.1, s.2)` only up to eta for pairs.
-  erw [PLCell.faceProdIso_face_comp_faceProdIso_assoc]
+  rw [PLCell.faceProdIso_face_comp_faceProdIso_assoc]
   rw [dcongr_arg (prodFaceIso Y Z p)
     (Prod.ext (PLCell.faceProdIso_idxIso_apply_fst_coe t).symm
       (PLCell.faceProdIso_idxIso_apply_snd_coe t).symm :
@@ -1274,15 +1273,13 @@ private theorem prodMap_faceIso_comp_iso (f : Y ⟶ Y') (g : Z ⟶ Z') (p : Y.ι
   obtain ⟨s₁, s₂⟩ := s
   rw [prodFaceIso_def, Category.assoc, ← PLCell.Iso.prod_comp, f.faceIso_comp_iso,
     g.faceIso_comp_iso, PLCell.Iso.prod_comp, PLCell.Iso.prod_comp, PLCell.Iso.prod_eqToHom]
-  -- `erw`: the stratum `s` is `(s.1, s.2)` only up to eta for pairs.
-  erw [← PLCell.Iso.prod_face_comp_faceProdIso_assoc]
+  rw [← PLCell.Iso.prod_face_comp_faceProdIso_assoc]
   rw [dcongr_arg (prodFaceIso Y' Z' (Prod.map f.map g.map p))
     (Prod.ext (PLCell.Iso.fst_prod_idxIso_apply _ _ _) (PLCell.Iso.snd_prod_idxIso_apply _ _ _) :
       _ = (((f.iso p.1).idxIso s₁, (g.iso p.2).idxIso s₂) :
         ((Y'.cell (f.map p.1)).prod (Z'.cell (g.map p.2))).Idx)), prodFaceIso_mk]
   simp only [Prod.map_fst, Prod.map_snd, Category.assoc]
-  -- `erw`: the two casts meet at the cell of `Prod.map f.map g.map p`, written in two ways.
-  erw [eqToHom_trans]
+  rw [eqToHom_trans]
 
 /-- The **product of morphisms of MF-sets** `f : Y ⟶ Y'` and `g : Z ⟶ Z'`: the product
 `Prod.map f.map g.map` of the maps of indices, with the products `(f.iso p.1).prod (g.iso p.2)`
@@ -1329,9 +1326,6 @@ theorem prodMap_comp (f : Y ⟶ Y') (f' : Y' ⟶ Y'') (g : Z ⟶ Z') (g' : Z' �
     exact Category.comp_id _
 
 end Prod
-
-
-
 
 end MFSet
 
