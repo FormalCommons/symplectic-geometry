@@ -150,8 +150,8 @@ theorem segmentIncl_marking_point_inr_eq_cylinders (e : x.Iso y) {α : A} {k : F
     (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) :
     (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
-      ((y.marking α).point (.inr k))).1 = y.domain.cylinders (Fin.cast (congrArg (· + 1)
-        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) := by
+      ((y.marking α).point (.inr k))).1 = y.domain.cylinders
+        (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i) := by
   rw [← markingIso_apply_point e α (.inr k), segmentIncl_markingIso_apply,
     ← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply, hk,
     TrajectoryDomain.vertexEquiv_cylinders]
@@ -163,8 +163,8 @@ cylinder `i` of `x`, the `k`-th extra mark of `y` for `α` is the point of coord
 theorem cylinderPoint_eq_extraMarkPoint (e : x.Iso y) {α : A} {k : Fin α.val.2.r}
     {i : Fin (x.domain.length + 1)} {r : ℝ × ℝ}
     (hr : x.domain.cylinderPoint i r = x.extraMarkPoint α k) :
-    y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
-        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
+    y.domain.cylinderPoint
+        (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i)
         (r.1 + e.val.hom.cylinderShift i, r.2) = y.extraMarkPoint α k := by
   rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint, hr,
     e.puncturedHomeomorph_extraMarkPoint]
@@ -175,8 +175,8 @@ the point of coordinates `(r.1 + cylinderShift e i, r.2)` of the cylinder of `y`
 the map of `x` read through `e'` at the point of coordinates `r` of the cylinder `i` of `x`. -/
 theorem faceMap_cylinderPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (r : ℝ × ℝ) :
-    y.faceMap e' (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
-        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
+    y.faceMap e' (y.domain.cylinderPoint
+        (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i)
         (r.1 + e.val.hom.cylinderShift i, r.2)) =
       x.faceMap e' (x.domain.cylinderPoint i r) := by
   rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint,
@@ -191,20 +191,19 @@ theorem mfderiv_faceMap_cylinderPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) 
     mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
         (fun p ↦ x.faceMap e' (x.domain.cylinderPoint i p)) r =
       mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
-        (fun p ↦ y.faceMap e' (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
-          (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) p))
+        (fun p ↦ y.faceMap e' (y.domain.cylinderPoint
+          (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i) p))
         (r.1 + e.val.hom.cylinderShift i, r.2) := by
   have hs (p : ℝ × ℝ) : p + (e.val.hom.cylinderShift i, 0) =
       (p.1 + e.val.hom.cylinderShift i, p.2) := Prod.ext rfl (add_zero p.2)
   have hfun : (fun p ↦ x.faceMap e' (x.domain.cylinderPoint i p)) = fun p ↦
-      y.faceMap e' (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
-        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
+      y.faceMap e' (y.domain.cylinderPoint
+        (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i)
         (p + (e.val.hom.cylinderShift i, 0))) :=
     funext fun p ↦ by rw [hs, e.faceMap_cylinderPoint]
   rw [hfun]
   refine (TauCeti.mfderiv_comp_add_right (fun q ↦ y.faceMap e' (y.domain.cylinderPoint
-    (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) q))
+    (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i) q))
     r (e.val.hom.cylinderShift i, 0)).trans ?_
   rw [hs r]
 
