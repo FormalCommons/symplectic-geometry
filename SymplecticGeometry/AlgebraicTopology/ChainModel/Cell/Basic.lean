@@ -361,6 +361,40 @@ theorem mem_face_subcomplex_iff (t : (X.face s).Idx) (σ : Finset (X.face s).tri
       σ.map (X.faceVertexEmb s) ∈ X.subcomplex t.val :=
   PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _
 
+/-- A set of vertices of the face of `X` at `s` is a face of its triangulating complex exactly
+when, as a set of vertices of `X`, it is a face of the subcomplex of `s`. -/
+theorem mem_face_triangulation_K_iff (σ : Finset (X.face s).triangulation.ι) :
+    σ ∈ (X.face s).triangulation.K ↔ σ.map (X.faceVertexEmb s) ∈ X.subcomplex s := by
+  rw [faceVertexEmb_def]
+  exact OrderedTriangulation.mem_restrict_K_iff _ (X.subcomplex_le s) (X.preimage_Iic s) σ
+
+/-- The inclusion of the vertices of the face of `X` at `s` is a bijection onto each face `σ` of
+the subcomplex of `s` from the preimage of `σ`. -/
+theorem bijOn_faceVertexEmb {σ : Finset X.triangulation.ι} (hσ : σ ∈ X.subcomplex s) :
+    Set.BijOn (X.faceVertexEmb s) (X.faceVertexEmb s ⁻¹' σ) σ :=
+  ⟨fun _ h ↦ h, (X.faceVertexEmb s).injective.injOn, fun a ha ↦
+    ⟨⟨a, PreAbstractSimplicialComplex.coe_subset_vertices hσ ha⟩, ha, rfl⟩⟩
+
+/-- A face `σ` of the subcomplex of `s`, read on the vertices of the face of `X` at `s`, as a face
+of the triangulating complex of the face: the preimage of `σ` under the inclusion of vertices. -/
+def facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    TauCeti.SetLike.Face (X.face s).triangulation.K :=
+  ⟨σ.preimage (X.faceVertexEmb s) (bijOn_faceVertexEmb hσ).injOn,
+    (mem_face_triangulation_K_iff _).mpr <| by
+      rwa [Finset.map_eq_image, Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ)]⟩
+
+/-- The face `facePreimage σ hσ` is the preimage of `σ` under the inclusion of vertices. -/
+theorem coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    (facePreimage σ hσ).val =
+      σ.preimage (X.faceVertexEmb s) (X.faceVertexEmb s).injective.injOn :=
+  (rfl)
+
+/-- Pushed back to the vertices of `X`, the face `facePreimage σ hσ` is `σ`. -/
+@[simp]
+theorem map_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    (facePreimage σ hσ).val.map (X.faceVertexEmb s) = σ :=
+  (Finset.map_eq_image _ _).trans (Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ))
+
 /-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
 @[simp]
 theorem face_dim (t : (X.face s).Idx) : (X.face s).dim t = X.dim t.val :=
@@ -443,16 +477,6 @@ instance : HomeomorphClass (Iso X Y) X Y where
   map_continuous f := f.toPLHomeomorph.toHomeomorph.continuous
   inv_continuous f := f.toPLHomeomorph.symm.toHomeomorph.continuous
 
-@[simp]
-theorem coe_toPLHomeomorph (f : Iso X Y) : ⇑f.toPLHomeomorph = f :=
-  (rfl)
-
-@[simp]
-theorem coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
-    (φ : X.Idx ≃o Y.Idx) (hh : ∀ x, Y.stratum (h x) = φ (X.stratum x)) :
-    ⇑(⟨h, φ, hh⟩ : Iso X Y) = h :=
-  (rfl)
-
 /-- An isomorphism of cells is determined by its map of points: the order isomorphism of the
 strata is then determined, since every stratum is nonempty. -/
 @[ext]
@@ -462,15 +486,6 @@ theorem ext {f g : Iso X Y} (h : ∀ x, f x = g x) : f = g :=
 theorem toPLHomeomorph_injective :
     Function.Injective (toPLHomeomorph : Iso X Y → _) := fun _ _ h =>
   ext fun x => congrArg (· x) h
-
-/-- An isomorphism of cells maps strata to strata. -/
-@[simp]
-theorem stratum_apply (f : Iso X Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
-  f.stratum_apply' x
-
-/-- An isomorphism of cells is piecewise linear. -/
-theorem isPLMap (f : Iso X Y) : X.triangulation.IsPLMap Y.triangulation f :=
-  f.toPLHomeomorph.isPLMap
 
 end Iso
 
@@ -541,6 +556,31 @@ instance instConcreteCategory : ConcreteCategory.{u} PLCell.{u} Iso where
 /-- A morphism of the groupoid of cells, as a bundled map, is the isomorphism of cells itself. -/
 theorem hom_def (f : X ⟶ Y) : ConcreteCategory.hom f = f :=
   (rfl)
+
+/-- The morphism of the groupoid of cells built from a piecewise-linear homeomorphism `h` and an
+order isomorphism of the indices maps points by `h`. -/
+@[simp]
+theorem Iso.coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (φ : X.Idx ≃o Y.Idx) (hh : ∀ x, Y.stratum (h x) = φ (X.stratum x)) :
+    ⇑(ConcreteCategory.hom (C := PLCell) (X := X) (Y := Y) (Iso.mk h φ hh)) = h :=
+  (rfl)
+
+/-- The map of points of the piecewise-linear homeomorphism of a morphism `f` of the groupoid
+of cells is the map of points of `f`. -/
+@[simp]
+theorem Iso.coe_toPLHomeomorph (f : X ⟶ Y) : ⇑f.toPLHomeomorph = ⇑(ConcreteCategory.hom f) :=
+  (rfl)
+
+/-- A morphism `f` of the groupoid of cells maps a point of the stratum of index `s` into the
+stratum of index `f.idxIso s`. -/
+@[simp]
+theorem Iso.stratum_apply (f : X ⟶ Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
+  f.stratum_apply' x
+
+/-- The map of points of a morphism of the groupoid of cells is piecewise linear. -/
+theorem Iso.isPLMap (f : X ⟶ Y) :
+    X.triangulation.IsPLMap Y.triangulation ⇑(ConcreteCategory.hom f) :=
+  f.toPLHomeomorph.isPLMap
 
 /-- An isomorphism of cells, as a morphism of the groupoid of cells, is itself. -/
 theorem ofHom_def (f : Iso X Y) : (ConcreteCategory.ofHom f : X ⟶ Y) = f :=
