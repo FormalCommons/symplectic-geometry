@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 
 /-!
 # Chains of an MF-set: generators, faces and the differential over `ℤ`
@@ -266,6 +267,94 @@ theorem faceCoeff_eq_incidence_trans (i : Y.ι) (s : (Y.cell i).Idx)
       ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
         (Y.faceOrientationEquiv i s) :=
   (rfl)
+
+/-- The **coefficient of a face of a face**: for a stratum `u` of codimension one of the face at
+`s` of `Y.cell i`, where `s` has codimension one, the composite of the coefficients of the faces at
+`s` and at the image of `u` under `Y.faceIso i s`, followed by the transport of orientations along
+the isomorphism `eqToHom` of cells along `SymplecticGeometry.MFSet.faceIdx_faceIdx`, is the
+composite of the incidence maps from `⊤` to `s` and from `s` to `u.val`, followed by
+`SymplecticGeometry.MFSet.faceOrientationEquiv` at `u.val`. -/
+theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) (u : ((Y.cell i).face s).Idx)
+    (hut : u.val < s) (hdim : (Y.cell i).dim s = (Y.cell i).dim u.val + 1)
+    (z : (Y.cell i).orientation ⊤) :
+    PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s u)))
+        (PLCell.Iso.idxIso _).map_top
+        (Y.faceCoeff (Y.faceIdx i s) ((Y.faceIso i s).idxIso u)
+          (by rw [dim_top_faceIdx, PLCell.Iso.dim_idxIso, PLCell.face_dim, hdim])
+          (Y.faceCoeff i s hs z)) =
+      Y.faceOrientationEquiv i u.val
+        ((Y.cell i).incidence hut hdim
+          ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs z)) := by
+  -- The strata `u < ⊤` of the face at `s`, and their images in `Y.cell (Y.faceIdx i s)`.
+  have hsl : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
+  have hlt : u < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; exact hut.ne rfl)
+  have hd : ((Y.cell i).face s).dim ⊤ = ((Y.cell i).face s).dim u + 1 := by
+    rw [PLCell.face_dim, PLCell.face_dim]; exact hdim
+  have hlt' : (Y.faceIso i s).idxIso u < ⊤ :=
+    ((Y.faceIso i s).idxIso.lt_iff_lt.mpr hlt).trans_eq (Y.faceIso i s).idxIso.map_top
+  have hd' : (Y.cell (Y.faceIdx i s)).dim ⊤ =
+      (Y.cell (Y.faceIdx i s)).dim ((Y.faceIso i s).idxIso u) + 1 := by
+    rw [dim_top_faceIdx, PLCell.Iso.dim_idxIso, PLCell.face_dim, hdim]
+  -- The incidence map of `Y.cell (Y.faceIdx i s)` is that of the face at `s`, transported.
+  have hA := PLCell.Iso.orientationEquiv_incidence (Y.faceIso i s) rfl
+    (Y.faceIso i s).idxIso.map_top hlt hd hlt' hd'
+    (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z))
+  -- The incidence map of the face at `s` is that of `Y.cell i`.
+  have hB : ((Y.cell i).face s).incidence hlt hd
+      (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z)) =
+      ((Y.cell i).faceOrientationEquiv s u).symm
+        ((Y.cell i).incidence hut hdim ((Y.cell i).incidence hsl hs z)) :=
+    (LinearEquiv.eq_symm_apply _).mpr <|
+      ((Y.cell i).faceOrientationEquiv_incidence hlt hd _).trans
+        (congrArg _ (LinearEquiv.apply_symm_apply _ _))
+  -- Faces of `Y.faceIso i s` and of `Y.cell (Y.faceIdx i s)`.
+  have hC := LinearEquiv.congr_fun
+    (PLCell.Iso.orientationEquiv_face_trans_faceOrientationEquiv (Y.faceIso i s) u
+      (u := ⊤) (t := ⊤) (OrderIso.map_top _) rfl)
+  -- Faces of faces of `Y.cell i`.
+  have hD := LinearEquiv.congr_fun
+    (PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (Y.cell i) s u ⊤)
+  -- The transport of orientations along equal isomorphisms of cells.
+  have hiso : ∀ {P Q : PLCell} (f f' : P ⟶ Q), f = f' → ∀ {p : P.Idx} {q : Q.Idx}
+      (h : PLCell.Iso.idxIso f p = q) (h' : PLCell.Iso.idxIso f' p = q) (x),
+      PLCell.Iso.orientationEquiv f h x = PLCell.Iso.orientationEquiv f' h' x := by
+    rintro _ _ f _ rfl _ _ _ _ _
+    rfl
+  -- The orientation of the greatest stratum of the face at `u` of the face at `s` that both
+  -- sides transport.
+  set r := (Y.cell i).incidence hut hdim ((Y.cell i).incidence hsl hs z) with hr
+  set x := (((Y.cell i).face s).faceOrientationEquiv u ⊤).symm
+    (((Y.cell i).faceOrientationEquiv s u).symm r) with hx
+  have h₁ : PLCell.Iso.orientationEquiv (Y.faceIso (Y.faceIdx i s) ((Y.faceIso i s).idxIso u))
+      (OrderIso.map_top _)
+      (((Y.cell (Y.faceIdx i s)).faceOrientationEquiv ((Y.faceIso i s).idxIso u) ⊤).symm
+        ((Y.cell (Y.faceIdx i s)).incidence hlt' hd'
+          ((Y.faceIso i s).orientationEquiv (OrderIso.map_top _)
+            (((Y.cell i).faceOrientationEquiv s ⊤).symm ((Y.cell i).incidence hsl hs z))))) =
+      PLCell.Iso.orientationEquiv (Y.faceIso (Y.faceIdx i s) ((Y.faceIso i s).idxIso u))
+        (OrderIso.map_top _)
+        (PLCell.Iso.orientationEquiv ((Y.faceIso i s).face u) (OrderIso.map_top _) x) := by
+    refine congrArg _ ((LinearEquiv.symm_apply_eq _).mpr ?_)
+    refine hA.symm.trans ?_
+    refine (congrArg _ hB).trans ?_
+    refine Eq.trans ?_ (hC x).symm
+    exact congrArg _ (LinearEquiv.apply_symm_apply _ _).symm
+  have h₂ : ((Y.cell i).faceOrientationEquiv u.val ⊤).symm r =
+      PLCell.Iso.orientationEquiv ((Y.cell i).faceFaceIso s u) (t := ⊤)
+        (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) x := by
+    refine (LinearEquiv.symm_apply_eq _).mpr ?_
+    refine Eq.trans ?_ (hD x).symm
+    exact ((congrArg _ (LinearEquiv.apply_symm_apply _ _)).trans
+      (LinearEquiv.apply_symm_apply _ _)).symm
+  refine (congrArg (PLCell.Iso.orientationEquiv
+    (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s u))) (PLCell.Iso.idxIso _).map_top) h₁).trans ?_
+  refine ((PLCell.Iso.orientationEquiv_trans_apply _ _ _ _ _).trans
+    (PLCell.Iso.orientationEquiv_trans_apply _ _ _ _ x)).trans ?_
+  refine (hiso _ _ (Y.faceIso_faceIso i s u) _ (OrderIso.map_top _) x).trans ?_
+  exact (PLCell.Iso.orientationEquiv_trans_apply _ _
+    (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) (OrderIso.map_top _) x).symm.trans
+    (congrArg _ h₂.symm)
 
 namespace Generator
 
