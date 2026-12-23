@@ -40,10 +40,10 @@ step's output, whatever the parameter of box `k + 1`.
   `(x₀, snoc τ b, snoc p q)` of the step's output stays a chain of the step's output when its
   first `k + 1` pieces are replaced by a value `P (τ'', y'', v'')` with the same last exit point,
   `τ'' ∈ [0, a'] ^ (k + 1)` and `v''` in the ball of radius `ε'` about `z`, whether `b > 0` or
-  `b = 0`; for `b = 0` the entrance point `q.1` is asked to lie on the stable axis of the box.
-* `BoxChainData.mem_boxPieces_of_read_eq`: a piece of a box along one disc is a piece along any
-  other disc of the box through its entrance point, when `Φ j 0` is the identity, the parameter
-  is at most `1` and, for a broken piece, the entrance point lies on the stable axis.
+  `b = 0`, provided that the member of the chain for the step's exit graphs lies in the step's
+  set of members, as it does for the values of `P'`.
+* `BoxChainData.mem_boxPieces_of_read_eq`: a piece of a box along a disc into the box is a piece
+  along any other disc of the box through its entrance point.
 
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
@@ -58,9 +58,9 @@ For the replacement of the first pieces, the cover of the step
 member of the step, and
 `BoxChainData.HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq`
 (`ParamChainMove/Basic.lean`), at the time `0`, puts the entrance point `q.1` on the disc of box
-`k + 1` over `P (τ'', y'', v'')`. The piece `q` enters the box at a point of the box: for `b > 0`
-the start of its segment, for `b = 0` the point of the stable axis. The chart reads the points of
-the box injectively, so `q` is a piece along the new disc.
+`k + 1` over `P (τ'', y'', v'')`. The member of the old first pieces lies in the step's set of
+members, so the old disc maps into the box, and `q` enters the box at a point of the old disc in
+the box. The chart reads the points of the box injectively, so `q` is a piece along the new disc.
 
 ## References
 
@@ -234,51 +234,53 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
   simpa using htH
 
 /-- **A piece of a box on another disc through its entrance point.** Let box `j` read the points
-of its closed box of radius `r j`, let `ρ₀ j ≤ r j`, let `Φ j 0` be the identity, and let
-`τ ≤ 1`. Let `q` be a piece of box `j` with parameter `τ` along a disc `γ₁`, and let its entrance
-point `q.1` be read from a point `(γ₂ w, w)` of a second disc `γ₂`, with `‖w‖ ≤ ρ₀ j` and
-`‖γ₂ w‖ ≤ r j`. If `τ ≤ 0`, let `q.1` also be read from a point `(z, 0)` of the stable axis with
-`‖z‖ ≤ r j`. Then `q` is also a piece of box `j` with parameter `τ` along `γ₂`. -/
+of its closed box of radius `r j`, and let `ρ₀ j ≤ r j`. Let `q` be a piece of box `j` with
+parameter `τ` along a disc `γ₁` that maps the closed ball of radius `ρ₀ j` into the closed ball of
+radius `r j`, and let its entrance point `q.1` be read from a point `(γ₂ w, w)` of a second disc
+`γ₂`, with `‖w‖ ≤ ρ₀ j` and `‖γ₂ w‖ ≤ r j`. Then `q` is also a piece of box `j` with parameter
+`τ` along `γ₂`. -/
 theorem mem_boxPieces_of_read_eq {j : ℕ} {γ₁ γ₂ : (D.B j).unstable → (D.B j).stable}
     {X : Set ((D.B j).stable × (D.B j).unstable)} {τ : ℝ} {q : M × M}
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
-    (hρr : D.ρ₀ j ≤ D.r j) (hΦ₀ : ∀ x, D.Φ j 0 x = x) (hτ₁ : τ ≤ 1)
+    (hρr : D.ρ₀ j ≤ D.r j) (hγ₁ : MapsTo γ₁ (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
     (hq : q ∈ D.boxPieces j γ₁ X τ) {w : (D.B j).unstable}
     (hw : w ∈ closedBall 0 (D.ρ₀ j)) (hγ₂ : γ₂ w ∈ closedBall 0 (D.r j))
-    (he : (D.B j).read (γ₂ w, w) = q.1)
-    (hz : τ ≤ 0 → ∃ z ∈ closedBall (0 : (D.B j).stable) (D.r j), (D.B j).read (z, 0) = q.1) :
+    (he : (D.B j).read (γ₂ w, w) = q.1) :
     q ∈ D.boxPieces j γ₂ X τ := by
-  have hw' : (γ₂ w, w) ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j) := ⟨hγ₂, closedBall_subset_closedBall hρr hw⟩
+  -- The points of the closed ball of radius `ρ₀ j` on a disc into the box lie in the box.
+  have hbox {γ : (D.B j).unstable → (D.B j).stable} {w : (D.B j).unstable}
+      (hw : w ∈ closedBall 0 (D.ρ₀ j)) (hγ : γ w ∈ closedBall 0 (D.r j)) :
+      (γ w, w) ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+        closedBall (0 : (D.B j).unstable) (D.r j) :=
+    ⟨hγ, closedBall_subset_closedBall hρr hw⟩
   rcases lt_or_ge 0 τ with hτ | hτ
   · rw [D.boxPieces_of_pos hτ, D.mem_segmentPieces] at hq ⊢
-    obtain ⟨w₁, -, hseg, hX, rfl⟩ := hq
-    -- At time `0` the segment is its entrance point, which so lies in the box.
-    have h₁ := hseg 0 ⟨le_rfl, neg_nonneg.2 (Real.log_nonpos hτ.le hτ₁)⟩
-    rw [hΦ₀] at h₁
-    have heq : (γ₂ w, w) = (γ₁ w₁, w₁) := (D.B j).injOn_read hread hw' h₁ he
+    obtain ⟨w₁, hw₁, hseg, hX, rfl⟩ := hq
+    have heq : (γ₂ w, w) = (γ₁ w₁, w₁) :=
+      (D.B j).injOn_read hread (hbox hw hγ₂) (hbox hw₁ (hγ₁ hw₁)) he
     exact ⟨w, hw, heq ▸ hseg, heq ▸ hX, by rw [heq]⟩
   · rw [D.boxPieces_of_nonpos hτ] at hq ⊢
     obtain ⟨y, hy, hX, rfl⟩ := hq
-    obtain ⟨z, hz, hzq⟩ := hz hτ
-    have hr : 0 ≤ D.r j := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
-    have hw0 : w = 0 := congrArg Prod.snd ((D.B j).injOn_read hread hw'
-      ⟨hz, mem_closedBall_self hr⟩ (he.trans hzq.symm))
+    have h0 : (0 : (D.B j).unstable) ∈ closedBall 0 (D.ρ₀ j) :=
+      mem_closedBall_self ((norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw))
+    have hw0 : w = 0 := congrArg Prod.snd
+      ((D.B j).injOn_read hread (hbox hw hγ₂) (hbox h0 (hγ₁ h0)) he)
     subst hw0
     exact ⟨y, hy, hX, Prod.ext he.symm rfl⟩
 
 /-- **Replacing the first `k + 1` pieces of a chain of the step's output by a value of `P` with
-the same last exit point.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a' ≤ a ≤ 1`, `ν` through box
+the same last exit point.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a' ≤ a`, `ν` through box
 `k + 1` for `D' = D.updateBox (k + 1) ρ₂ r' T` form a step (`BoxChainData.IsSuccChart`) with
-`ρ₂ ≤ r'`, let `Φ (k + 1) 0` be the identity, let the chart of box `k + 1` read its box of radius
-`r'`, and let `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`. Let
-`(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`; if `b = 0`, let
-its entrance point `q.1` into box `k + 1` be read from a point `(z, 0)` of the stable axis with
-`‖z‖ ≤ r'`. Let `P (τ'', y'', v'') = (x₀'', τ'', p'')` with `τ'' ∈ [0, a'] ^ (k + 1)`, `y'' ∈ S`
-and `‖v'' - z‖ ≤ ε'`, with the same last exit point as `p`. Then `(x₀'', snoc τ'' b, snoc p'' q)`
-is again a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`. -/
+`ρ₂ ≤ r'`, let the chart of box `k + 1` read its box of radius `r'`, and let
+`Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`. Let `(x₀, snoc τ b, snoc p q)` be a chain
+of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose member `(τ k, μ (x₀, τ, p), pr (readStable q.1))`
+for the step's exit graphs lies in the step's set of members `[0, τ₁] × A × closedBall 0 δ₁'`, as
+it does for every value of `P'` on its cube. Let `P (τ'', y'', v'') = (x₀'', τ'', p'')` with
+`τ'' ∈ [0, a'] ^ (k + 1)`, `y'' ∈ S` and `‖v'' - z‖ ≤ ε'`, with the same last exit point as `p`.
+Then `(x₀'', snoc τ'' b, snoc p'' q)` is again a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`.
+-/
 theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
     {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
@@ -293,7 +295,7 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
     (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν)
     (hP : D.IsParamChart Γ k a S G P) (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
-    (hρ₂ : ρ₂ ≤ r') (ha' : a' ≤ a) (ha₁ : a ≤ 1) (hΦ₀ : ∀ x, D.Φ (k + 1) 0 x = x)
+    (hρ₂ : ρ₂ ≤ r') (ha' : a' ≤ a)
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
@@ -302,8 +304,8 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
       (D.updateBox (k + 1) ρ₂ r' T).paramChains
         (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
         (Icc 0 a') (k + 2))
-    (hz : b = 0 → ∃ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) r',
-      (D.B (k + 1)).read (z₁, 0) = q.1)
+    (hμ : (τ (Fin.last k), μ (x₀, τ, p), pr ((D.B (k + 1)).readStable q.1)) ∈
+      Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁')
     {x₀'' : M} {τ'' : Fin (k + 1) → ℝ} {p'' : Fin (k + 1) → M × M}
     (hτ'' : τ'' ∈ univ.pi (fun _ ↦ Icc 0 a')) {y'' : Y} (hy'' : y'' ∈ S)
     {v'' : (D.B k).unstable} (hv'' : v'' ∈ closedBall z ε')
@@ -347,13 +349,13 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
   · have hdisc₁ := hdisc b
     rw [Function.update_self] at hdisc₁
     rw [Function.update_self, hdisc₁]
-    refine D'.mem_boxPieces_of_read_eq (by rwa [hr₁]) (by rwa [hρ₁, hr₁])
-      (by rwa [D.Φ_updateBox]) (hb.2.trans (ha'.trans ha₁)) hq (by rwa [hρ₁]) ?_ hent ?_
+    refine D'.mem_boxPieces_of_read_eq (by rwa [hr₁]) (by rwa [hρ₁, hr₁]) ?_ hq (by rwa [hρ₁])
+      ?_ hent
+    · -- The disc of the old first pieces maps into the box, since their member is in `Q`.
+      rw [succDisc_apply, ← hfst, hρ₁, hr₁]
+      exact (hs.mapsTo_disc _ hμ).mono_right (sdiff_subset.trans ball_subset_closedBall)
     · rw [hr₁]
       exact ball_subset_closedBall (hs.mapsTo_disc _ hQ hu).1
-    · intro hb0
-      rw [hr₁]
-      exact hz (le_antisymm hb0 hb.1)
   · rw [hfst, chainEnd_succ, chainEnd_succ, hend]
 
 end BoxChainData
