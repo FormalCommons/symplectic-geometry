@@ -14,13 +14,15 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 
 /-!
-# The Cauchy–Riemann section in charts
+# The Cauchy–Riemann section in charts and under local diffeomorphisms
 
 Let `(M, j)` and `(M', J)` be manifolds with smooth almost complex structures and `u : M → M'`.
 Tau Ceti's chart results in `TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann` assume that `u`
 is pseudoholomorphic, so they only say that the coordinate Cauchy–Riemann operator vanishes. This
 file reads every value of Tau Ceti's Cauchy–Riemann section `∂bar_J u = (du + J ∘ du ∘ j) / 2` in
-charts, and shows that two maps with the same germ at a point have the same section there:
+charts, shows that two maps with the same germ at a point have the same section there, and shows
+that precomposing a map with a pseudoholomorphic local diffeomorphism precomposes its section with
+the derivative of that diffeomorphism, with no differentiability hypothesis on the map:
 
 * `Filter.EventuallyEq.cauchyRiemannSection_eq`: if `u` and `u'` agree near `x`, their
   Cauchy–Riemann sections at `x` are equal.
