@@ -10,8 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
 
@@ -710,40 +710,36 @@ theorem componentDiffeomorph_cylinders_cylinderExp (e : x ⟶ y) (i : Fin (x.dom
 
 /-- **The differential on a cylinder of the isomorphism of domains.** At the point with
 coordinates `p` of the `i`-th cylinder, the real differential of the restriction of the
-isomorphism of domains of `e` to that cylinder, after the differential of the coordinates
-`(s, t) ↦ cylinderExp (s, t)` at `p`, is the differential of the coordinates at
-`(p.1 + cylinderShift e i, p.2)`. -/
+isomorphism of domains of `e` to that cylinder, after the differential
+`OnePoint.cylinderExpDeriv p` of the coordinates `(s, t) ↦ cylinderExp (s, t)` at `p`, is the
+differential of the coordinates at `(p.1 + cylinderShift e i, p.2)`. -/
 theorem mfderiv_componentDiffeomorph_cylinders_cylinderExp (e : x ⟶ y)
     (i : Fin (x.domain.length + 1)) (p V : ℝ × ℝ) :
     mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.domainIso.toIso.componentDiffeomorph (x.domain.cylinders i))
         ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
-        (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-          (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-            OnePoint ℂ)) p V) =
-      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) (p.1 + e.cylinderShift i, p.2) V := by
-  set g := fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-    OnePoint ℂ)
+        (OnePoint.cylinderExpDeriv p V) =
+      OnePoint.cylinderExpDeriv (p.1 + e.cylinderShift i, p.2) V := by
   set φ := e.domainIso.toIso.componentDiffeomorph (x.domain.cylinders i)
   set c := e.cylinderShift i
-  have hg : ∀ q, MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) g q := fun q ↦
-    (OnePoint.contMDiff_coe_cylinderExp_mk (n := 1)).mdifferentiableAt one_ne_zero
-  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (g p) :=
+  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) :=
     (φ.contMDiff.restrictScalars' ℝ).mdifferentiableAt (by simp)
-  have hτ : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) (fun q : ℝ × ℝ ↦ q + (c, 0)) p
-      (ContinuousLinearMap.id ℝ (ℝ × ℝ)) :=
-    ((hasFDerivAt_id p).add_const (c, 0)).hasMFDerivAt
-  have hcomp : ⇑φ ∘ g = g ∘ fun q : ℝ × ℝ ↦ q + (c, 0) := by
+  have h1 := hφ.hasMFDerivAt.comp p (OnePoint.hasMFDerivAt_coe_cylinderExp_mk p)
+  have hτ : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) (fun q : ℝ × ℝ ↦ (q.1 + c, q.2)) p
+      (ContinuousLinearMap.id ℝ (ℝ × ℝ)) := by
+    have h : (fun q : ℝ × ℝ ↦ (q.1 + c, q.2)) = fun q ↦ q + (c, 0) := by
+      funext q
+      exact Prod.ext rfl (add_zero _).symm
+    rw [h]
+    exact ((hasFDerivAt_id p).add_const (c, 0)).hasMFDerivAt
+  have h2 := (OnePoint.hasMFDerivAt_coe_cylinderExp_mk (p.1 + c, p.2)).comp p hτ
+  have hcomp : (⇑φ ∘ fun q : ℝ × ℝ ↦
+      ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) =
+      (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+        OnePoint ℂ)) ∘ fun q : ℝ × ℝ ↦ (q.1 + c, q.2) := by
     funext q
-    simp only [Function.comp_apply, g, φ, c, componentDiffeomorph_cylinders_cylinderExp,
-      Prod.fst_add, Prod.snd_add, add_zero]
-  have h1 := mfderiv_comp p hφ (hg p)
-  have h2 := ((hg (p + (c, 0))).hasMFDerivAt.comp p hτ).mfderiv
-  rw [hcomp] at h1
-  have hp : p + (c, 0) = (p.1 + c, p.2) := Prod.ext rfl (add_zero _)
-  rw [hp] at h2
-  exact (DFunLike.congr_fun h1 V).symm.trans (DFunLike.congr_fun h2 V)
+    simp only [Function.comp_apply, φ, c, componentDiffeomorph_cylinders_cylinderExp]
+  exact DFunLike.congr_fun (hasMFDerivAt_unique h1 (hcomp ▸ h2)) V
 
 /-- **On a cylinder, an isomorphism of pre-trajectories is a translation in `s`.** It carries the
 point with coordinates `z = (s, t)` of the `i`-th cylinder of `x` to the point with coordinates
