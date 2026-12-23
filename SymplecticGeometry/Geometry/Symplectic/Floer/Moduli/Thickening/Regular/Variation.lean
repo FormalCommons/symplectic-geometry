@@ -47,7 +47,8 @@ exponential weight at the ends; the library asks instead for smooth variations t
   `Floer.ThickenedTrajectory.Variation.continuous_uncurry_simplexCoord_flowLine`: the maps `u τ`
   and the simplex coordinates of the flow lines at `τ` are jointly continuous in `τ` and the
   point of the punctured domain, although a variation asks for smoothness only on each cylinder
-  and on the sphere components.
+  and on the sphere components. So is the variation read through a face
+  (`Floer.ThickenedTrajectory.Variation.continuous_uncurry_faceMap`).
 * `Floer.ThickenedTrajectory.Variation.cylinderVariation v i z`: the variation of `u` at the point
   `(s, t)` of the cylinder `i`, a tangent vector at `x.u` of that point, and its decay
   (`Variation.tendsto_cylinderVariation`).
@@ -235,6 +236,18 @@ continuous on `ℝ × C°`. -/
 theorem continuous_uncurry_simplexCoord_flowLine :
     Continuous fun p : ℝ × x.domain.punctured ↦ x.domain.simplexCoord (v.flowLine p.1) p.2 :=
   x.domain.continuous_prod_simplexCoord fun i ↦ (v.contDiff_flowLine_apply i).continuous
+
+/-- **A variation read through a face is jointly continuous**: the triple of `u τ`, the circle
+coordinate of the domain and the simplex coordinate of `flowLine v τ` read in the face `e`,
+`(τ, z) ↦ x.domain.faceMap (u τ) (simplexCoord (flowLine v τ)) e z`, is continuous on `ℝ × C°`. -/
+theorem continuous_uncurry_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) :
+    Continuous fun p : ℝ × x.domain.punctured ↦
+      x.domain.faceMap (v.u p.1) (x.domain.simplexCoord (v.flowLine p.1)) e p.2 :=
+  Continuous.congr (v.continuous_uncurry_u.prodMk
+    (((continuous_snd.comp x.domain.continuous_cylinderCoord).comp continuous_snd).prodMk
+      ((contDiff_simplexFaceRetract e (k := 0)).continuous.comp
+        v.continuous_uncurry_simplexCoord_flowLine))) fun _ ↦
+    (TrajectoryDomain.faceMap_def _ _ _ _ _).symm
 
 /-! ### The variation of the map on the cylinders -/
 

@@ -32,14 +32,20 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
   parametrization `circleLoop` of the circle in `ℝ²`, and its proof is adapted here. Through it a
   homotopy from a map `f₀ : C(Y, X)` to itself closes up to a single map out of `AddCircle p × Y`
   (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), as Tau Ceti's
-  `GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops. The rest of that proof, the
-  descent of the homotopy along `ofUnitInterval p × id`, adapts the descent along
-  `AddCircle.ofUnitInterval` in the proof of Tau Ceti's
-  `ContinuousMap.nullhomotopic_iff_homotopic_refl`.
+  `GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops. The descent along
+  `ofUnitInterval p × id` of a map out of `I × Y` that agrees at `(0, y)` and `(1, y)`,
+  `ContinuousMap.liftAddCircle`, adapts the descent along `AddCircle.ofUnitInterval` in the proof
+  of Tau Ceti's `ContinuousMap.nullhomotopic_iff_homotopic_refl`.
+* `Function.Periodic.toAddCircle`: a continuous `p`-periodic map `γ : ℝ → X` read as a map from
+  `AddCircle p`; its loop under `toLoop` is Tau Ceti's `Function.Periodic.loop` of `γ` at `0`
+  (`Function.Periodic.toLoop_toAddCircle_apply`).
 
 ## Main definitions
 
 * `Path.toAddCircle`: a loop at `x`, read as a map from `AddCircle p`.
+* `ContinuousMap.liftAddCircle`: a map out of `I × Y` that agrees at the two ends of `I`, descended
+  to `AddCircle p × Y`.
+* `Function.Periodic.toAddCircle`: a continuous periodic map, read as a map from `AddCircle p`.
 
 ## Main results
 
@@ -75,7 +81,48 @@ theorem isQuotientMap_prodMap_ofUnitInterval_id :
   ((ofUnitInterval p).continuous.isProperMap.prodMap isProperMap_id).isClosedMap.isQuotientMap
     (by fun_prop) (surjective_ofUnitInterval.prodMap Function.surjective_id)
 
+omit [TopologicalSpace X] in
+/-- A map out of `I × Y` that takes the same value at `(0, y)` and `(1, y)`, for every `y`,
+factors through `ofUnitInterval p × id : I × Y → AddCircle p × Y`. -/
+theorem factorsThrough_prodMap_ofUnitInterval_id {G : I × Y → X}
+    (hG : ∀ y, G (0, y) = G (1, y)) :
+    Function.FactorsThrough G ((ofUnitInterval p).prodMap (ContinuousMap.id Y)) := by
+  rintro ⟨s, y⟩ ⟨s', y'⟩ h
+  simp only [ContinuousMap.prodMap_apply, Prod.map, Prod.mk.injEq, ContinuousMap.id_apply] at h
+  obtain ⟨h1, rfl⟩ := h
+  rcases ofUnitInterval_eq_ofUnitInterval_iff.1 h1 with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rfl
+  · exact hG y
+  · exact (hG y).symm
+
 end AddCircle
+
+namespace ContinuousMap
+
+variable [Fact (0 < p)]
+
+variable (p) in
+/-- A map `G : C(I × Y, X)` with `G (0, y) = G (1, y)` for every `y`, descended to
+`AddCircle p × Y`: it sends `(t * p, y)` to `G (t, y)`. -/
+def liftAddCircle (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1, y)) :
+    C(AddCircle p × Y, X) :=
+  (AddCircle.isQuotientMap_prodMap_ofUnitInterval_id p Y).lift G
+    (AddCircle.factorsThrough_prodMap_ofUnitInterval_id hG)
+
+theorem liftAddCircle_def (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1, y)) :
+    G.liftAddCircle p hG = (AddCircle.isQuotientMap_prodMap_ofUnitInterval_id p Y).lift G
+      (AddCircle.factorsThrough_prodMap_ofUnitInterval_id hG) :=
+  (rfl)
+
+/-- The map `G.liftAddCircle p hG` sends `(t * p, y)` to `G (t, y)`. -/
+@[simp]
+theorem liftAddCircle_apply_mul (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1, y)) (t : I)
+    (y : Y) : G.liftAddCircle p hG (((t * p : ℝ) : AddCircle p), y) = G (t, y) := by
+  rw [liftAddCircle_def, ← AddCircle.ofUnitInterval_apply]
+  exact DFunLike.congr_fun ((AddCircle.isQuotientMap_prodMap_ofUnitInterval_id p Y).lift_comp G
+    (AddCircle.factorsThrough_prodMap_ofUnitInterval_id hG)) (t, y)
+
+end ContinuousMap
 
 namespace ContinuousMap
 
@@ -193,15 +240,34 @@ from `f₀ : C(Y, X)` to itself, there is a map `f : AddCircle p × Y → X` wit
 `f ([s], t) = w (s, t)`, the homotopy parameter as first coordinate. -/
 theorem exists_apply_ofUnitInterval_eq [Fact (0 < p)] {f₀ : C(Y, X)} (w : Homotopy f₀ f₀) :
     ∃ f : C(AddCircle p × Y, X),
-      ∀ (s : I) (t : Y), f (AddCircle.ofUnitInterval p s, t) = w (s, t) := by
-  have hQ := AddCircle.isQuotientMap_prodMap_ofUnitInterval_id p Y
-  have hF : Function.FactorsThrough w.toContinuousMap
-      ((AddCircle.ofUnitInterval p).prodMap (ContinuousMap.id Y)) := by
-    rintro ⟨s, t⟩ ⟨s', t'⟩ h
-    simp only [ContinuousMap.prodMap_apply, Prod.map, Prod.mk.injEq, ContinuousMap.id_apply] at h
-    obtain ⟨h1, rfl⟩ := h
-    rcases AddCircle.ofUnitInterval_eq_ofUnitInterval_iff.1 h1 with
-      rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
-  exact ⟨hQ.lift _ hF, fun s t ↦ DFunLike.congr_fun (hQ.lift_comp _ hF) (s, t)⟩
+      ∀ (s : I) (t : Y), f (AddCircle.ofUnitInterval p s, t) = w (s, t) :=
+  ⟨w.toContinuousMap.liftAddCircle p fun _ ↦ by simp, fun s t ↦ by simp⟩
 
 end ContinuousMap.Homotopy
+
+namespace Function.Periodic
+
+variable {γ : ℝ → X}
+
+/-- A continuous `p`-periodic map `γ : ℝ → X`, read as a map from the circle `AddCircle p`: the
+class of `t` goes to `γ t`. -/
+def toAddCircle (hp : Periodic γ p) (hγ : Continuous γ) : C(AddCircle p, X) :=
+  ⟨hp.lift, hγ.quotient_liftOn' _⟩
+
+theorem toAddCircle_def (hp : Periodic γ p) (hγ : Continuous γ) :
+    hp.toAddCircle hγ = ⟨hp.lift, hγ.quotient_liftOn' _⟩ :=
+  (rfl)
+
+/-- The class of `t` goes to `γ t`. -/
+@[simp]
+theorem toAddCircle_coe (hp : Periodic γ p) (hγ : Continuous γ) (t : ℝ) :
+    hp.toAddCircle hγ t = γ t :=
+  hp.lift_coe t
+
+/-- The loop of `hp.toAddCircle hγ`, read on the unit interval by `ContinuousMap.toLoop`, is the
+loop `hp.loop hγ 0` that `γ` traces over the period `[0, p]`. -/
+theorem toLoop_toAddCircle_apply (hp : Periodic γ p) (hγ : Continuous γ) (t : I) :
+    (hp.toAddCircle hγ).toLoop t = hp.loop hγ 0 t := by
+  rw [ContinuousMap.toLoop_apply, toAddCircle_coe, loop_apply, zero_add]
+
+end Function.Periodic
