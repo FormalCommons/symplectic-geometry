@@ -179,8 +179,8 @@ theorem ofAsymptotic_def :
         x.toAddCircle_toLoop y.toAddCircle_toLoop) :=
   (rfl)
 
-/-- **A stationary cylinder has the class of the constant cylinder**: if `w (s, t) = x t` for
-all `s` and `t`, the class of `w` from `x` to itself is `CylinderClass.refl x`. -/
+/-- **A stationary cylinder has the class of the constant cylinder**: if `w (s, t) = x.toLoop t`
+for all `s` and all `t ∈ [0, 1]`, the class of `w` from `x` to itself is `CylinderClass.refl x`. -/
 theorem ofAsymptotic_of_forall_eq
     (h₁ : ∀ t : I, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t)))
     (hx : ∀ s (t : I), w (s, t) = x.toLoop t) :
