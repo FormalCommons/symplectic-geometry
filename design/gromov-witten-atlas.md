@@ -1119,12 +1119,13 @@ differentiated in the base.
    local, and the total spaces are metrizable near each compact set:
    - `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
      in `Topology/Sets/VietorisTopology.lean`: if each compact subset of
-     `X` lies in an open subset `U` that is pseudo-metrizable, then
-     `Compacts X` is first countable. At `K ⊆ U`, the map
+     `X` lies in an open subset `U` with `Compacts U` first countable,
+     then `Compacts X` is first countable. At `K ⊆ U`, the map
      `Compacts.map Subtype.val` from `Compacts U` is an open embedding
      (Mathlib's `Topology.IsOpenEmbedding.compacts_map`) whose image
-     contains `K`, and `Compacts U` is pseudo-metrizable
-     (`TopologicalSpace.Compacts.pseudoMetrizableSpace`).
+     contains `K`. For `U` pseudo-metrizable, `Compacts U` is
+     pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`),
+     hence first countable.
    - `IsCompact.exists_isOpen_superset_metrizableSpace`, in the new file
      `Topology/Metrizable/Urysohn.lean`: in a locally compact Hausdorff
      space where each point has a second countable open neighbourhood,
