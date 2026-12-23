@@ -30,10 +30,12 @@ The lemmas `LinearEquiv.piFinsetSdiff_symm_apply_of_mem` and
 `LinearEquiv.piFinsetSdiff_symm_apply_of_notMem` evaluate the gluing at an index of `I` and of
 `J ∖ I` without a `dite`, as Tau Ceti's `Representation.externalPiExtend_apply_of_mem` and
 `Representation.externalPiExtend_apply_of_notMem` do. They are not `@[simp]`, since `simp`
-proves them from `LinearEquiv.piFinsetSdiff_symm_apply`. Likewise
+proves them from `LinearEquiv.piFinsetSdiff_symm_apply`. The lemmas
 `LinearEquiv.piFinsetSdiffSdiff_symm_apply_of_mem` and
 `LinearEquiv.piFinsetSdiffSdiff_symm_apply_of_notMem` evaluate the inverse of
-`LinearEquiv.piFinsetSdiffSdiff` at an index of `J ∖ I` and of `K ∖ J`.
+`LinearEquiv.piFinsetSdiffSdiff` at an index of `J ∖ I` and of `K ∖ J`. No other lemma evaluates
+that inverse, so these two are `@[simp]`, like Tau Ceti's pair; `simp` discharges their membership
+hypothesis from the context.
 -/
 
 public section
@@ -156,6 +158,7 @@ theorem snd_piFinsetSdiffSdiff_apply {K : Finset ι} (hIJ : I ⊆ J) (hJK : J �
 
 /-- At an index of `J`, the gluing of a family on `K ∖ J` and a family on `J ∖ I` into a family
 on `K ∖ I` takes the value of the second. -/
+@[simp]
 theorem piFinsetSdiffSdiff_symm_apply_of_mem {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K)
     (p : (∀ i : (K \ J : Finset ι), M i) × ∀ i : (J \ I : Finset ι), M i)
     {i : (K \ I : Finset ι)} (hi : (i : ι) ∈ J) :
@@ -166,6 +169,7 @@ theorem piFinsetSdiffSdiff_symm_apply_of_mem {K : Finset ι} (hIJ : I ⊆ J) (hJ
 
 /-- At an index of `K ∖ I` outside `J`, the gluing of a family on `K ∖ J` and a family on `J ∖ I`
 into a family on `K ∖ I` takes the value of the first. -/
+@[simp]
 theorem piFinsetSdiffSdiff_symm_apply_of_notMem {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K)
     (p : (∀ i : (K \ J : Finset ι), M i) × ∀ i : (J \ I : Finset ι), M i)
     {i : (K \ I : Finset ι)} (hi : (i : ι) ∉ J) :

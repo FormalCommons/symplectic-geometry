@@ -33,7 +33,8 @@ orientation lines along this isomorphism followed by the two-step slice isomorph
 map: this is
 `IsNormalCoordinate.sliceOrientationSheafIso_hom_eq_pre_comp_twoStepSliceOrientationSheafIso_hom`
 applied to the unsplit normal coordinate `s_(K ∖ I)` of `C_IK`
-(`isNormalCoordinate_regLocusSlice` for `I ⊆ K`) and to `L = LinearEquiv.piFinsetSdiffSdiff`.
+(`isNormalCoordinate_regLocusSlice` for `I ⊆ K`) and to
+`L = (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).toContinuousLinearEquiv`.
 
 ## References
 
