@@ -49,9 +49,13 @@ identification of relative top cycles with top-degree relative homology is natur
 (`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology_relativeTopCyclesMap`). Together
 they give the result.
 
-The comparison of relative simplicial with relative singular homology takes its coefficient ring
-in the universe of the vertices, so `E` lives in `Type` in the main theorem, with coefficients in
-`ℤ`.
+The induced chain and the oriented Sperner lemma have integer coefficients, while the comparison
+of relative simplicial with relative singular homology takes its coefficient ring in the universe
+of the vertices. So the main theorem moves both relative top cycles to a ring `S` in the universe
+of `E` along a ring isomorphism `e : ℤ ≃+* S`, such as `ULift.ringEquiv.symm`
+(`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`); the change of coefficients commutes
+with the chain map of the carrier vertex map
+(`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv_relativeTopCyclesMap`).
 
 ## Main definitions
 
@@ -68,7 +72,8 @@ in the universe of the vertices, so `E` lives in `Type` in the main theorem, wit
   pseudomanifold boundary of `K`.
 * `Geometry.SimplicialComplex.IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain`:
   the map of pairs sends the relative singular class of the affine chain of the induced chain to
-  that of `c`.
+  that of `c`, with coefficients in any ring `S` in the universe of `E` with a ring
+  isomorphism `ℤ ≃+* S`.
 
 ## References
 
@@ -81,6 +86,8 @@ in the universe of the vertices, so `E` lives in `Type` in the main theorem, wit
 public section
 
 noncomputable section
+
+universe u
 
 open AbstractSimplicialComplex PreAbstractSimplicialComplex TauCeti CategoryTheory
 
@@ -175,23 +182,26 @@ theorem IsSubdivision.coe_realizationPolyhedronPairHom_fst_apply (h : L.IsSubdiv
 
 end Pair
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E} {n : ℕ}
-  [LinearOrder K.vertices] [LinearOrder L.vertices]
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
+  {n : ℕ} [LinearOrder K.vertices] [LinearOrder L.vertices]
 
 /-- **The induced chain on a finite subdivision has the same relative singular class.** Let `K` be
 a geometric complex in a real normed space, pure of dimension `n + 1`, and `L` a finite
 subdivision of `K`, both with linear orders on their vertices. Let `ψ : |V(L)| → |V(K)|` be a
 continuous map between the realizations of the vertex schemes that commutes with the comparison
 maps into the ambient space, such as `IsSubdivision.vertexSchemeRealizationHomeomorph` when `K`
-is finite too. For a relative top cycle `c` of the vertex scheme of `K`, read the classes of `c`
-and of `subdivisionChain K L hL c` in top-degree relative homology
-(`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology`), and map them to relative singular
-homology by the affine singular chain map, which reads each simplex as its affine singular
-simplex. Then the map of pairs `IsSubdivision.realizationPolyhedronPairHom` given by `ψ`, from
-`|V(L)|` and the polyhedron of its pseudomanifold boundary to the same pair for `K`, sends the
-class of the affine chain of `subdivisionChain K L hL c` to that of the affine chain of `c`. -/
-theorem IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain (h : L.IsSubdivision K)
-    (hK : K.IsPure (n + 1)) (hL : L.faces.Finite)
+is finite too. Let `e : ℤ ≃+* S` be a ring isomorphism onto a ring `S` in the universe of the
+ambient space, such as `ULift.ringEquiv.symm`. For a relative top cycle `c` of the vertex scheme
+of `K`, with integer coefficients, move the coefficients of `c` and of `subdivisionChain K L hL c`
+to `S` by `e` (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`), read their classes in
+top-degree relative homology (`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology`), and
+map them to relative singular homology by the affine singular chain map, which reads each simplex
+as its affine singular simplex. Then the map of pairs `IsSubdivision.realizationPolyhedronPairHom`
+given by `ψ`, from `|V(L)|` and the polyhedron of its pseudomanifold boundary to the same pair for
+`K`, sends the class of the affine chain of `subdivisionChain K L hL c` to that of the affine
+chain of `c`. -/
+theorem IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain {S : Type u} [Ring S]
+    (e : ℤ ≃+* S) (h : L.IsSubdivision K) (hK : K.IsPure (n + 1)) (hL : L.faces.Finite)
     (ψ : C(Realization L.vertexScheme, Realization K.vertexScheme))
     (hψ : ∀ x, K.realizationToAmbient (ψ x) = L.realizationToAmbient x)
     {c : TauCeti.OrderedSimplicialChain
@@ -199,17 +209,20 @@ theorem IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain (h : L.Is
     (hc : c ∈ K.vertexScheme.toPreAbstractSimplicialComplex.relativeTopCycles ℤ (n + 1)) :
     TopPair.singularHomologyMap
         (h.realizationPolyhedronPairHom (locallyFinite_convexHull_of_finite hL) hK ψ hψ)
-        (ModuleCat.of ℤ ℤ) (n + 1)
-        (HomologicalComplex.homologyMap (relativeAffineSingularChainMap ℤ
+        (ModuleCat.of S S) (n + 1)
+        (HomologicalComplex.homologyMap (relativeAffineSingularChainMap S
             (pseudomanifoldBoundary_le L.vertexScheme.toPreAbstractSimplicialComplex (n + 1)))
           (n + 1) (relativeTopCyclesEquivHomology le_rfl
             (fun _ => (isPure_vertexScheme_iff.2
               (h.isPure (locallyFinite_convexHull_of_finite hL) hK)).card_le)
-            ⟨subdivisionChain K L hL c, subdivisionChain_mem_relativeTopCycles h hK hL hc⟩)) =
-      HomologicalComplex.homologyMap (relativeAffineSingularChainMap ℤ
+            (L.vertexScheme.toPreAbstractSimplicialComplex.relativeTopCyclesAddEquiv e (n + 1)
+              ⟨subdivisionChain K L hL c, subdivisionChain_mem_relativeTopCycles h hK hL hc⟩))) =
+      HomologicalComplex.homologyMap (relativeAffineSingularChainMap S
           (pseudomanifoldBoundary_le K.vertexScheme.toPreAbstractSimplicialComplex (n + 1)))
         (n + 1) (relativeTopCyclesEquivHomology le_rfl
-          (fun _ => (isPure_vertexScheme_iff.2 hK).card_le) ⟨c, hc⟩) := by
+          (fun _ => (isPure_vertexScheme_iff.2 hK).card_le)
+          (K.vertexScheme.toPreAbstractSimplicialComplex.relativeTopCyclesAddEquiv e (n + 1)
+            ⟨c, hc⟩)) := by
   have hLf := locallyFinite_convexHull_of_finite hL
   have hKm : L.vertexScheme.toPreAbstractSimplicialComplex.map h.carrierSimplicialMap ≤
       K.vertexScheme.toPreAbstractSimplicialComplex := h.carrierSimplicialMap.map_le
@@ -232,11 +245,12 @@ theorem IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain (h : L.Is
     exact map_carrierVertexMap_subdivisionChain h hK hL c
   rw [← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
     ← relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap, ← hzc,
+    relativeTopCyclesAddEquiv_relativeTopCyclesMap,
     relativeTopCyclesEquivHomology_relativeTopCyclesMap (g := h.carrierSimplicialMap) le_rfl le_rfl
       _ _ hKm hB]
   exact (ConcreteCategory.congr_hom
     (hl.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality
-      ℤ hKm hB (h.realizationPolyhedronPairHom hLf hK ψ hψ)
+      S hKm hB (h.realizationPolyhedronPairHom hLf hK ψ hψ)
       (h.coe_realizationPolyhedronPairHom_fst_apply hLf hK ψ hψ) (n + 1)) _).symm
 
 end Geometry.SimplicialComplex

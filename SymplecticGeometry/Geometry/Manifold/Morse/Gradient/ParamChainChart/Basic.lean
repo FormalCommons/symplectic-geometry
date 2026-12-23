@@ -364,7 +364,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
     rintro ⟨hx, ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, hxP⟩, hs⟩
     obtain ⟨x₀, τ', ps⟩ := x
     have hτ' : τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Ioc 0 a') :=
-      fun j _ ↦ (D.mem_pieceChains_iff.1 hx j).1
+      fun j _ ↦ D.param_mem_of_mem_pieceChains hx j
     have hτ'c := hIcc hτ'
     have hτa := hIcc hτ
     have hττ' : τ = Fin.init τ' := by
