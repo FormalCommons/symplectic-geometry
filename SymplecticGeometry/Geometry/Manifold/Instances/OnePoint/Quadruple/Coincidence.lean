@@ -56,6 +56,10 @@ transformation (`OnePoint.crossRatioExtend_smul`).
 * `OnePoint.continuousOn_crossRatio_of_pairwise_ne`: continuity of the cross ratio where its first
   three points are pairwise distinct.
 * `OnePoint.continuousAt_crossRatio_of_pairwise_ne`: the same at one such quadruple.
+* `ContinuousAt.crossRatio`: the cross ratio of points that move continuously is continuous where
+  its first three points are pairwise distinct.
+* `OnePoint.isOpen_setOf_crossRatio_ne_infty`: the cross ratio of points that move continuously is
+  finite on an open set.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
   quadruple with one coincidence.
 * `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples
@@ -296,6 +300,29 @@ theorem continuousAt_crossRatio_of_pairwise_ne {p : Fin 4 → OnePoint 𝕜} (h0
     (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
       ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
         (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds ⟨h01, h02, h12⟩)
+
+/-- **Continuity of the cross ratio of moving points.** If `a`, `b`, `c` and `d` are continuous
+at `x`, and `a x`, `b x`, `c x` are pairwise distinct, then `y ↦ crossRatio (a y) (b y) (c y) (d y)`
+is continuous at `x`, over a proper algebraically closed normed field such as `ℂ`. -/
+theorem _root_.ContinuousAt.crossRatio {X : Type*} [TopologicalSpace X] {a b c d : X → OnePoint 𝕜}
+    {x : X} (ha : ContinuousAt a x) (hb : ContinuousAt b x) (hc : ContinuousAt c x)
+    (hd : ContinuousAt d x) (hab : a x ≠ b x) (hac : a x ≠ c x) (hbc : b x ≠ c x) :
+    ContinuousAt (fun y ↦ crossRatio (a y) (b y) (c y) (d y)) x :=
+  (continuousAt_crossRatio_of_pairwise_ne (p := ![a x, b x, c x, d x]) hab hac hbc).comp
+    (f := fun y ↦ ![a y, b y, c y, d y]) (continuousAt_pi.2 fun k ↦ by fin_cases k <;> assumption)
+
+/-- **The set where the cross ratio of moving points is finite is open.** For continuous maps `a`,
+`b`, `c` and `d` from a topological space to `OnePoint 𝕜`, over a proper algebraically closed
+normed field such as `ℂ`, the set of `x` at which `crossRatio (a x) (b x) (c x) (d x)` is finite
+is open. At such a point `a x`, `b x`, `c x` are pairwise distinct
+(`OnePoint.crossRatio_of_not_pairwise_ne`), so the cross ratio is continuous there. -/
+theorem isOpen_setOf_crossRatio_ne_infty {X : Type*} [TopologicalSpace X]
+    {a b c d : X → OnePoint 𝕜} (ha : Continuous a) (hb : Continuous b) (hc : Continuous c)
+    (hd : Continuous d) : IsOpen {x | crossRatio (a x) (b x) (c x) (d x) ≠ ∞} := by
+  refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
+  obtain ⟨hab, hac, hbc⟩ := not_not.1 (mt (crossRatio_of_not_pairwise_ne _) hx)
+  exact (ha.continuousAt.crossRatio hb.continuousAt hc.continuousAt hd.continuousAt hab hac
+    hbc).eventually_ne hx
 
 end OnePoint
 
