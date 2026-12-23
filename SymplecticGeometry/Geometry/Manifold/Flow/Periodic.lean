@@ -33,7 +33,8 @@ the class of `t` to `γ t`; read on the real line it solves the equation of `γ`
 loop read back on the unit interval by Tau Ceti's `ContinuousMap.toLoop` is Tau Ceti's
 `TauCeti.orbitLoop` (`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
 `Function.Periodic.toLoop_toAddCircle_apply`, and `TauCeti.orbitLoop` read on the circle is that
-loop (`TauCeti.toAddCircle_orbitLoop`).
+loop (`TauCeti.toAddCircle_orbitLoop`). The loop of a contractible periodic solution is
+null-homotopic (`TauCeti.nullhomotopic_periodicSolutionLoop`).
 -/
 
 public section
@@ -138,5 +139,20 @@ theorem toAddCircle_orbitLoop (γ : contractiblePeriodicSolutions X 1) :
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   rw [AddCircle.ofUnitInterval_apply, Path.toAddCircle_apply_mul, periodicSolutionLoop_coe,
     mul_one, orbitLoop_apply]
+
+omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
+/-- **The loop of a contractible periodic solution is null-homotopic**: for a contractible
+`T`-periodic solution `γ`, the loop `TauCeti.periodicSolutionLoop` of `γ` on `AddCircle T` is
+homotopic to a constant loop. -/
+theorem nullhomotopic_periodicSolutionLoop (γ : contractiblePeriodicSolutions X T) :
+    (periodicSolutionLoop
+      ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩).Nullhomotopic := by
+  obtain ⟨g, hg, hgγ⟩ := (mem_contractiblePeriodicSolutions.1 γ.property).2
+  have hg' :
+      g = periodicSolutionLoop ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩ := by
+    ext θ
+    obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
+    rw [hgγ, periodicSolutionLoop_coe]
+  exact hg' ▸ hg
 
 end TauCeti

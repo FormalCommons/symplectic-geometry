@@ -476,27 +476,15 @@ theorem ofCylinderClass_bijective
     Function.Bijective (ofCylinderClass (x := x) (m := m)) :=
   ⟨ofCylinderClass_injective, ofCylinderClass_surjective htorus⟩
 
-/-- **On a path-connected space there is a cylinder from a constant loop to the loop of a
-contractible orbit**: the loop `TauCeti.periodicSolutionLoop` of `x` is null-homotopic. -/
-theorem nonempty_cylinderClass_const [PathConnectedSpace M] (m : M) :
-    Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m)
-      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) := by
-  obtain ⟨g, ⟨c, ⟨w⟩⟩, hg⟩ := (mem_contractiblePeriodicSolutions.1 x.property).2
-  have hgx :
-      g = periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩ := by
-    ext θ
-    obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
-    rw [hg, periodicSolutionLoop_coe]
-  subst hgx
-  exact ⟨CylinderClass.mk ((PathConnectedSpace.somePath m c).toHomotopyConst.trans w.symm)⟩
-
 /-- **On a path-connected space, the disc classes of a contractible orbit are the classes of
 cylinders from any constant loop**: the torus classes of the constant loop at `m` are then all the
 spherical classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`), and there is a
-cylinder from the constant loop to the loop of `x` (`nonempty_cylinderClass_const`). -/
+cylinder from the constant loop to the loop of `x`, which is null-homotopic
+(`SymplecticGeometry.CylinderClass.nonempty_const_of_nullhomotopic`,
+`TauCeti.nullhomotopic_periodicSolutionLoop`). -/
 theorem ofCylinderClass_bijective_of_pathConnectedSpace [PathConnectedSpace M] :
     Function.Bijective (ofCylinderClass (x := x) (m := m)) :=
-  have := nonempty_cylinderClass_const (x := x) m
+  have := CylinderClass.nonempty_const_of_nullhomotopic m (nullhomotopic_periodicSolutionLoop x)
   ofCylinderClass_bijective (torusClasses_const_eq_sphericalClasses m)
 
 end ofCylinderClass

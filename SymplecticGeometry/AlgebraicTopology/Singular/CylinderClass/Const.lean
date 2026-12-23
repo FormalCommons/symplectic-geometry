@@ -47,6 +47,8 @@ facts to compare the class of `F` with the Hurewicz classes of raw caps carried 
   class `0` against the constant cylinder.
 * `SymplecticGeometry.torusClasses_const_le_sphericalClasses`: the torus classes of a constant
   loop are spherical classes.
+* `SymplecticGeometry.CylinderClass.nonempty_const_of_nullhomotopic`: on a path-connected space,
+  there is a cylinder from any constant loop to a null-homotopic loop.
 
 ## Proofs
 
@@ -262,10 +264,17 @@ loop at `m`, `torusClasses` lies in `TauCeti.sphericalClasses X 1`, since it is 
 Hurewicz map at `m` (`SymplecticGeometry.torusClasses_const`). -/
 theorem torusClasses_const_le_sphericalClasses (m : X) :
     torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) ≤
-      sphericalClasses X 1 := by
-  rw [torusClasses_const]
-  rintro _ ⟨a, rfl⟩
-  exact hurewiczIntHom_mem_sphericalClasses m a
+      sphericalClasses X 1 :=
+  (torusClasses_const m).trans_le (range_hurewiczIntHom_le_sphericalClasses m 1)
+
+/-- **On a path-connected space there is a cylinder from a constant loop to any null-homotopic
+loop**: a path from `m` to the point `c` of a constant loop homotopic to `y` gives a cylinder from
+the constant loop at `m` to the constant loop at `c`, followed by the reverse of the homotopy. -/
+theorem CylinderClass.nonempty_const_of_nullhomotopic [PathConnectedSpace X] (m : X)
+    {y : C(AddCircle (1 : ℝ), X)} (hy : y.Nullhomotopic) :
+    Nonempty (CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m) y) :=
+  let ⟨c, ⟨w⟩⟩ := hy
+  ⟨CylinderClass.mk ((PathConnectedSpace.somePath m c).toHomotopyConst.trans w.symm)⟩
 
 end SymplecticGeometry
 
