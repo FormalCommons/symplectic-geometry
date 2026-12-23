@@ -27,14 +27,14 @@ map `u` on the punctured domain of `D`.
 Each term is a family of linear maps on the segment, read on the components of `D`; the reading
 is shared with the regular terms of the regular locus:
 
-* `SymplecticGeometry.Floer.TrajectoryDomain.segmentCylinderTerm`: a family `f` of real linear
-  maps from the tangent spaces of the normalization of the segment to a fixed space, read on the
-  cylinder `i` of `D` at the point with coordinates `(s, t)`: zero unless `a ≤ i < b`, and
-  otherwise `f` at the point `Complex.cylinderExp (s, t)` of the cylinder, composed with the
-  differential of these coordinates.
-* `SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTerm`: the same family read on any
-  component `v` of `D`: zero unless `v` lies in the segment, and otherwise `f` at that point of
-  `v`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTerm`: a family `f` of real linear
+  maps from the tangent spaces of the normalization of the segment to a fixed space, read on a
+  component `v` of `D` at a point `z`: zero unless `v` lies in the segment, and otherwise `f` at
+  the point `z` of `v`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.segmentCylinderTerm`: the same family read on the
+  cylinder `i` of `D` at the point with coordinates `(s, t)`: the reading `segmentSphereTerm` on
+  the cylinder at the point `Complex.cylinderExp (s, t)`, composed with the differential of these
+  coordinates; so it is zero unless `a ≤ i < b`.
 
 Both readings are additive in the family and vanish for the zero family.
 
@@ -93,33 +93,58 @@ namespace TrajectoryDomain
 variable {D : TrajectoryDomain} {a b : Fin (D.length + 2)} (h : a < b)
   {W : Type*} [AddCommGroup W] [Module ℝ W]
 
-/-- **A family of linear maps on a segment, read on a cylinder.** For a family `f` of real linear
+/-- **A family of linear maps on a segment, read on a sphere.** For a family `f` of real linear
 maps from the tangent spaces of the normalization of the segment `D.segment a b h` to a fixed
-real vector space `W`, its reading on the cylinder `i` of `D` at the point with coordinates
-`p = (s, t)`: zero unless `a ≤ i < b`, and otherwise `f` at the point `Complex.cylinderExp (s, t)`
-of the cylinder `i` as a component of the segment, composed with the differential of the
-coordinates `(s, t) ↦ Complex.cylinderExp (s, t)`. -/
-def segmentCylinderTerm
-    (f : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
-    (i : Fin (D.length + 1)) (p : ℝ × ℝ) : (ℝ × ℝ) →ₗ[ℝ] W :=
-  if hi : D.cylinders i ∈ D.segmentSet a b then
-    f ⟨(⟨D.cylinders i, hi⟩ : D.segmentSet a b),
-        ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ ∘ₗ
-      (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) p).toLinearMap
-  else 0
-
-/-- **A family of linear maps on a segment, read on a sphere.** For a family `f` as in
-`segmentCylinderTerm`, its reading on a component `v` of `D` at the point `z`: zero unless `v`
+real vector space `W`, its reading on a component `v` of `D` at the point `z`: zero unless `v`
 lies in the segment, and otherwise `f` at the point `z` of `v` as a component of the segment. -/
 def segmentSphereTerm
     (f : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
     (v : D.V) (z : OnePoint ℂ) : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] W :=
   if hv : v ∈ D.segmentSet a b then f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ else 0
 
-variable {h}
+/-- **A family of linear maps on a segment, read on a cylinder.** For a family `f` as in
+`segmentSphereTerm`, its reading on the cylinder `i` of `D` at the point with coordinates
+`p = (s, t)`: the reading `segmentSphereTerm` of `f` on the component `D.cylinders i` at the point
+`Complex.cylinderExp (s, t)`, composed with the differential of the coordinates
+`(s, t) ↦ Complex.cylinderExp (s, t)`. It is zero unless `a ≤ i < b`
+(`segmentCylinderTerm_of_notMem`). -/
+def segmentCylinderTerm
+    (f : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) : (ℝ × ℝ) →ₗ[ℝ] W :=
+  D.segmentSphereTerm h f (D.cylinders i)
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) ∘ₗ
+    (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+      (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+        OnePoint ℂ)) p).toLinearMap
+
 variable (f g : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
+
+theorem segmentSphereTerm_def (v : D.V) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h f v z =
+      if hv : v ∈ D.segmentSet a b then f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ else 0 :=
+  (rfl)
+
+theorem segmentCylinderTerm_def (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h f i p =
+      D.segmentSphereTerm h f (D.cylinders i)
+          ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) ∘ₗ
+        (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+          (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+            OnePoint ℂ)) p).toLinearMap :=
+  (rfl)
+
+variable {h}
+
+/-- On a component of the segment, the reading of `f` is `f` at the point `z` of that
+component. -/
+theorem segmentSphereTerm_of_mem {v : D.V} (hv : v ∈ D.segmentSet a b) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h f v z = f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ := by
+  rw [segmentSphereTerm_def, dite_eq_left hv]
+
+/-- Off the segment, the reading of a family on a sphere vanishes. -/
+theorem segmentSphereTerm_of_notMem {v : D.V} (hv : v ∉ D.segmentSet a b) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h f v z = 0 := by
+  rw [segmentSphereTerm_def, dite_eq_right hv]
 
 /-- On a cylinder of the segment, the reading of `f` is `f` at the point
 `Complex.cylinderExp (s, t)` of the cylinder, composed with the differential of the
@@ -131,34 +156,16 @@ theorem segmentCylinderTerm_of_mem {i : Fin (D.length + 1)}
           ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ ∘ₗ
         (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
           (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-            OnePoint ℂ)) p).toLinearMap :=
-  dite_eq_left hi
+            OnePoint ℂ)) p).toLinearMap := by
+  rw [segmentCylinderTerm_def, segmentSphereTerm_of_mem _ hi]
 
 /-- Off the segment, the reading of a family on a cylinder vanishes. -/
 theorem segmentCylinderTerm_of_notMem {i : Fin (D.length + 1)}
     (hi : D.cylinders i ∉ D.segmentSet a b) (p : ℝ × ℝ) :
-    D.segmentCylinderTerm h f i p = 0 :=
-  dite_eq_right hi
-
-/-- On a component of the segment, the reading of `f` is `f` at the point `z` of that
-component. -/
-theorem segmentSphereTerm_of_mem {v : D.V} (hv : v ∈ D.segmentSet a b) (z : OnePoint ℂ) :
-    D.segmentSphereTerm h f v z = f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ :=
-  dite_eq_left hv
-
-/-- Off the segment, the reading of a family on a sphere vanishes. -/
-theorem segmentSphereTerm_of_notMem {v : D.V} (hv : v ∉ D.segmentSet a b) (z : OnePoint ℂ) :
-    D.segmentSphereTerm h f v z = 0 :=
-  dite_eq_right hv
-
-/-- The reading of the zero family on a cylinder vanishes. -/
-@[simp]
-theorem segmentCylinderTerm_zero (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
-    D.segmentCylinderTerm h (fun _ ↦ (0 : _ →ₗ[ℝ] W)) i p = 0 := by
-  by_cases hi : D.cylinders i ∈ D.segmentSet a b
-  · -- the zero on the right is typed by the tangent space of `ℝ × ℝ` at `p`, not `ℝ × ℝ`
-    exact (segmentCylinderTerm_of_mem _ hi p).trans (LinearMap.zero_comp _)
-  · exact segmentCylinderTerm_of_notMem _ hi p
+    D.segmentCylinderTerm h f i p = 0 := by
+  rw [segmentCylinderTerm_def, segmentSphereTerm_of_notMem _ hi]
+  -- the zero on the right is typed by the tangent space of `ℝ × ℝ` at `p`, not `ℝ × ℝ`
+  exact LinearMap.zero_comp _
 
 /-- The reading of the zero family on a sphere vanishes. -/
 @[simp]
@@ -168,15 +175,13 @@ theorem segmentSphereTerm_zero (v : D.V) (z : OnePoint ℂ) :
   · exact segmentSphereTerm_of_mem _ hv z
   · exact segmentSphereTerm_of_notMem _ hv z
 
-/-- The reading on a cylinder is additive in the family. -/
-theorem segmentCylinderTerm_add (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
-    D.segmentCylinderTerm h (fun z ↦ f z + g z) i p =
-      D.segmentCylinderTerm h f i p + D.segmentCylinderTerm h g i p := by
-  by_cases hi : D.cylinders i ∈ D.segmentSet a b
-  · rw [segmentCylinderTerm_of_mem _ hi, segmentCylinderTerm_of_mem _ hi,
-      segmentCylinderTerm_of_mem _ hi]
-    exact LinearMap.add_comp _ _ _
-  · simp only [segmentCylinderTerm_of_notMem _ hi, add_zero]
+/-- The reading of the zero family on a cylinder vanishes. -/
+@[simp]
+theorem segmentCylinderTerm_zero (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h (fun _ ↦ (0 : _ →ₗ[ℝ] W)) i p = 0 := by
+  rw [segmentCylinderTerm_def, segmentSphereTerm_zero]
+  -- the zero on the right is typed by the tangent space of `ℝ × ℝ` at `p`, not `ℝ × ℝ`
+  exact LinearMap.zero_comp _
 
 /-- The reading on a sphere is additive in the family. -/
 theorem segmentSphereTerm_add (v : D.V) (z : OnePoint ℂ) :
@@ -185,6 +190,14 @@ theorem segmentSphereTerm_add (v : D.V) (z : OnePoint ℂ) :
   by_cases hv : v ∈ D.segmentSet a b
   · simp only [segmentSphereTerm_of_mem _ hv]
   · simp only [segmentSphereTerm_of_notMem _ hv, add_zero]
+
+/-- The reading on a cylinder is additive in the family. -/
+theorem segmentCylinderTerm_add (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h (fun z ↦ f z + g z) i p =
+      D.segmentCylinderTerm h f i p + D.segmentCylinderTerm h g i p := by
+  rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentCylinderTerm_def,
+    segmentSphereTerm_add]
+  exact LinearMap.add_comp _ _ _
 
 end TrajectoryDomain
 
