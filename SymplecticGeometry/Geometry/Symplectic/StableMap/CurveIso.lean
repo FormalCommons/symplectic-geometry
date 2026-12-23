@@ -112,9 +112,8 @@ every map `v` out of the normalization of the target, `η` at `v ∘ e` and `z` 
 `e z` followed by the derivative of `e` at `z`. For a smooth family of maps `t ↦ u' t` and any
 family of parameters `t ↦ ε t`, the vertical linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that
 of `t ↦ (u' t, ε t)` at `e z`, followed by the derivative of `e` at `z`. -/
-theorem linearization_comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
-    {η' : Perturbation C' E J}
+theorem linearization_comp_iso {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J} {η' : Perturbation C' E J}
     (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
       η.toFun (v ∘ e) z p = (η'.toFun v (e z) p).comp (e.realMFDeriv z))
     {u' : ℝ → (Σ j, C' j) → M} {ε : ℝ → E} (hu : IsSmoothFamily I u')
