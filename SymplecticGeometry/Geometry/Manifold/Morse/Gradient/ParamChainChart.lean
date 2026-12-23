@@ -100,9 +100,7 @@ place of two and continuity in place of smoothness.
   again a chain of `paramChains`, when the moved orbit segments stay in their boxes and the moved
   entrance point lies on the disc of box `k + 1`;
   `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`: the same for the
-  last exit of a chain alone,
-  `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos`: the same
-  for a time `t ≤ 0`, with no condition on orbits, and
+  last exit of a chain alone, and
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: the same for
@@ -534,35 +532,6 @@ theorem snoc_negGradientFlow_snd_mem_paramChains (hΦ : D.ReadsFlow) {I : Set �
   exact D.mk_negGradientFlow_snd_mem_segmentPieces_add hΦ
     (neg_nonneg.2 (Real.log_nonpos ha.le ha₁))
     (hlog ▸ neg_nonneg.2 (Real.log_nonpos hat.le hat₁)) hq hseg
-
-/-- **Moving the last exit of a chain back along its orbit.** Let each `Φ j` read the flow in box
-`j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc τ b, snoc p q)` be a chain through the first
-`k + 1` boxes with box parameters in `I` along the discs `Γ` (`BoxChainData.paramChains`), with
-`0 < b`. Let `t ≤ 0` be a time with `b * Real.exp (-t) ∈ I` and `b * Real.exp (-t) ≤ 1`, such
-that the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `b` and
-`b * Real.exp (-t)`. Then moving the exit point of box `k` by the flow for the time `t`, and the
-parameter of box `k` to `b * Real.exp (-t)`, gives again a chain of `D.paramChains Γ I (k + 1)`.
-Unlike `BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`, no condition on orbits is needed:
-the new box time is shorter than the old one. -/
-theorem snoc_negGradientFlow_snd_mem_paramChains_of_nonpos (hΦ : D.ReadsFlow) {I : Set ℝ}
-    {k : ℕ} {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {b t : ℝ} {q : M × M}
-    (hx : (x₀, (Fin.snoc τ b : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
-      D.paramChains Γ I (k + 1))
-    (hb : 0 < b) (ht : t ≤ 0) (hbt₁ : b * Real.exp (-t) ≤ 1) (hbtI : b * Real.exp (-t) ∈ I)
-    (hΓ : Γ k x₀ τ p (b * Real.exp (-t)) = Γ k x₀ τ p b) :
-    (x₀, (Fin.snoc τ (b * Real.exp (-t)) : Fin (k + 1) → ℝ),
-      (Fin.snoc p (q.1, negGradientFlow g hf t q.2) : Fin (k + 1) → M × M)) ∈
-        D.paramChains Γ I (k + 1) := by
-  obtain ⟨hx, -, hq, hfst⟩ := D.mem_pieceChains_snoc.1 hx
-  have hbt : 0 < b * Real.exp (-t) := mul_pos hb (Real.exp_pos _)
-  have hlog : -Real.log (b * Real.exp (-t)) = -Real.log b + t := by
-    rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
-    ring
-  have hst : 0 ≤ -Real.log b + t := hlog ▸ neg_nonneg.2 (Real.log_nonpos hbt.le hbt₁)
-  rw [D.boxPieces_of_pos hb] at hq
-  refine D.mem_pieceChains_snoc.2 ⟨hx, hbtI, ?_, hfst⟩
-  rw [D.boxPieces_of_pos hbt, hΓ, hlog]
-  exact D.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos hΦ ht hst hq
 
 /-- **Moving the passage between two boxes along its orbit.** Let each `Φ j` read the flow in box
 `j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc (snoc τ a) b, snoc (snoc p q₁) q₂)` be a chain

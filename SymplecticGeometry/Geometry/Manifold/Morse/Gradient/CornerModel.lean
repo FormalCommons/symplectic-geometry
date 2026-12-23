@@ -96,6 +96,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   entrance point and these, and so
   `SymplecticGeometry.BoxChainData.eq_of_mem_linkedChains`: a chain is determined by its first
   point and its box times.
+* `SymplecticGeometry.BoxChainData.chainEnd_init_eq_of_mem_pieceChains_succ`: two chains whose
+  last pieces enter box `k` at the same point have the same end after their first `k` pieces.
 * `SymplecticGeometry.BoxChainData.mem_paramChains_const_iff`: with positive parameters and fixed
   discs, the chains with box parameters are those of `linkedChains`.
 * `SymplecticGeometry.BoxChainData.mem_stableSet_and_mem_unstableSet_of_mem_boxPieces`,
@@ -449,6 +451,21 @@ theorem eq_of_mem_pieceChains {I : Set ℝ} {R : ℕ → ℝ → M → M → Pro
     rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **Equal entrance points into box `k` give equal ends of the first `k` pieces.** Two chains
+through `k + 1` boxes along any piece sets (`BoxChainData.pieceChains`) whose last pieces enter
+box `k` at the same point have the same last point after their first `k` pieces: each entrance
+point is the image of that point under the flow for the transition time `D.T k`, and the flow is
+injective. -/
+theorem chainEnd_init_eq_of_mem_pieceChains_succ {I : Set ℝ} {k : ℕ}
+    {x x' : Chains M (k + 1)} (hx : x ∈ D.pieceChains P I (k + 1))
+    (hx' : x' ∈ D.pieceChains P I (k + 1))
+    (he : (x.2.2 (Fin.last k)).1 = (x'.2.2 (Fin.last k)).1) :
+    chainEnd x.1 (Fin.init x.2.2) = chainEnd x'.1 (Fin.init x'.2.2) := by
+  rw [(D.mem_pieceChains_succ.1 hx).2.2.2, (D.mem_pieceChains_succ.1 hx').2.2.2] at he
+  exact ((negGradientFlow g hf).toHomeomorph _).injective
+    (by simpa only [Flow.toHomeomorph_apply] using he)
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **A chain is determined by its parameters, its last point and some of its entrance points**
 if each piece is determined by its exit point: let `R j s` be a relation between entrance points
 of box `j` for the parameter `s` such that, for `s ∈ I`, two pieces of box `j` for the parameter
@@ -470,15 +487,12 @@ theorem eq_of_mem_pieceChains_of_chainEnd_eq {I : Set ℝ} {R : ℕ → ℝ → 
     Prod.ext (by simpa only [chainEnd_zero] using hend) (Prod.ext h₂ (funext fun j ↦ j.elim0))
   | k + 1, x, x', hx, hx', h₂, hend, hR => by
     rw [chainEnd_succ, chainEnd_succ] at hend
-    obtain ⟨hinit, hs, hq, hfst⟩ := D.mem_pieceChains_succ.1 hx
-    obtain ⟨hinit', -, hq', hfst'⟩ := D.mem_pieceChains_succ.1 hx'
+    obtain ⟨hinit, hs, hq, -⟩ := D.mem_pieceChains_succ.1 hx
+    obtain ⟨hinit', -, hq', -⟩ := D.mem_pieceChains_succ.1 hx'
     rw [← h₂] at hq'
     have hlast := hP _ _ _ _ _ _ _ _ hs _ hq _ hq' hend (hR (Fin.last k))
-    -- The transition into box `k` is injective, so the shorter chains end at the same point.
-    have hend' : chainEnd x.1 (Fin.init x.2.2) = chainEnd x'.1 (Fin.init x'.2.2) :=
-      ((negGradientFlow g hf).toHomeomorph (D.T k)).injective (by
-        rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, ← hfst, ← hfst', hlast])
-    have h := eq_of_mem_pieceChains_of_chainEnd_eq hP hinit hinit' (by rw [h₂]) hend'
+    have h := eq_of_mem_pieceChains_of_chainEnd_eq hP hinit hinit' (by rw [h₂])
+      (D.chainEnd_init_eq_of_mem_pieceChains_succ hx hx' hlast)
       fun j ↦ hR (Fin.castSucc j)
     simp only [Prod.mk.injEq] at h
     refine Prod.ext h.1 (Prod.ext h₂ ?_)
