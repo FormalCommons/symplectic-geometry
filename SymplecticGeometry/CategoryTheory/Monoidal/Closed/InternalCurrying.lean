@@ -19,7 +19,8 @@ For objects `x y` of a monoidal category with the needed `Closed` instances, Mat
 `CategoryTheory.MonoidalClosed.ihomCurryIso x y z : (ihom (x ⊗ y)).obj z ≅
 (ihom y).obj ((ihom x).obj z)` is natural in `z`. This file proves that naturality and assembles
 the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ihom y`, which it shows
-to be coherent with the associator of `C`.
+to be coherent with the associator of `C`. It also proves the naturality in `x`, and the
+naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g`.
 
 ## Main results
 
@@ -38,8 +39,11 @@ to be coherent with the associator of `C`.
   `CategoryTheory.MonoidalClosed.ihomCurryNatIso_trans_isoWhiskerRight_trans_associator`:
   currying a function of three variables is coherent with the associator, on components, as
   natural transformations and as isomorphisms `ihom ((x ⊗ y) ⊗ z) ≅ ihom x ⋙ ihom y ⋙ ihom z`.
+* `CategoryTheory.MonoidalClosed.pre_whiskerRight_app_comp_ihomCurryIso_hom`: naturality of
+  `ihomCurryIso x y z` in `x`; and `CategoryTheory.MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`,
+  naturality of `ihomCurry x y z` along `f ⊗ g`.
 
-The proof of naturality uncurries twice, as Tau Ceti's
+The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
 `y`, does.
 The coherence with the associator is proved the same way, by uncurrying three times.
@@ -95,6 +99,42 @@ theorem ihomCurryNatIso_hom_app (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y
 theorem ihomCurryNatIso_inv_app (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y)] (z : C) :
     (ihomCurryNatIso x y).inv.app z = ihomUncurry x y z :=
   by simp [ihomCurryNatIso]
+
+/-- The internal currying isomorphism `C(x ⊗ y, z) ≅ C(y, C(x, z))` is natural in `x`:
+precomposition with `f ▷ y` on `C(x' ⊗ y, z)` corresponds to precomposition with `f` in the inner
+internal hom of `C(y, C(x', z))`. -/
+@[reassoc]
+theorem pre_whiskerRight_app_comp_ihomCurryIso_hom {x x' : C} (y z : C) [Closed x] [Closed x']
+    [Closed y] [Closed (x ⊗ y)] [Closed (x' ⊗ y)] (f : x ⟶ x') :
+    (pre (f ▷ y)).app z ≫ (ihomCurryIso x y z).hom =
+      (ihomCurryIso x' y z).hom ≫ (ihom y).map ((pre f).app z) := by
+  apply uncurry_injective
+  apply uncurry_injective
+  rw [uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_natural_right, uncurry_pre_app,
+    show (ihomCurryIso x' y z).hom = 𝟙 _ ≫ (ihomCurryIso x' y z).hom from
+      (Category.id_comp _).symm,
+    uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_pre, uncurry_id_eq_ev,
+    associator_inv_naturality_left_assoc]
+
+/-- Internal currying `ihomCurry x y z : C(x ⊗ y, z) ⟶ C(y, C(x, z))` is natural in `x` and `y`
+together: precomposition with `f ⊗ g` on `C(x' ⊗ y', z)` corresponds to precomposition with `f`
+inside and with `g` outside on `C(y', C(x', z))`. -/
+@[reassoc]
+theorem pre_tensorHom_app_comp_ihomCurry {x x' y y' : C} (z : C) [Closed x] [Closed x']
+    [Closed y] [Closed y'] [Closed (x ⊗ y)] [Closed (x' ⊗ y')]
+    (f : x ⟶ x') (g : y ⟶ y') :
+    (pre (f ⊗ₘ g)).app z ≫ ihomCurry x y z =
+      ihomCurry x' y' z ≫ (ihom y').map ((pre f).app z) ≫ (pre g).app ((ihom x).obj z) := by
+  simp only [← ihomCurryIso_hom]
+  apply uncurry_injective
+  apply uncurry_injective
+  rw [uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_pre,
+    ← Category.assoc (ihomCurryIso x' y' z).hom, uncurry_pre_app,
+    uncurry_natural_left, uncurry_natural_right, uncurry_pre_app,
+    show (ihomCurryIso x' y' z).hom = 𝟙 _ ≫ (ihomCurryIso x' y' z).hom from
+      (Category.id_comp _).symm,
+    uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_id_eq_ev, tensorHom_def', comp_whiskerRight,
+    Category.assoc, ← associator_inv_naturality_middle_assoc, associator_inv_naturality_left_assoc]
 
 /-- Internal uncurrying `ihomUncurry x y z : C(y, C(x, z)) ⟶ C(x ⊗ y, z)` is natural in `z`. -/
 @[reassoc (attr := simp)]
