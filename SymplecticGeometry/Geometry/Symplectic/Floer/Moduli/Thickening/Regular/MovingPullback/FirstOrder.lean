@@ -25,20 +25,27 @@ terms use in place of the moving marks: the mark correction
 displacement of `v.u τ` from `x.u` at the mark (`SymplecticGeometry.chartDisplacement`) together
 with the motion of the simplex coordinate there. This is the first-order part of the moving term
 of [Pardon2016], §10 and Appendix C.
-
 * `Floer.ThickenedTrajectory.Variation.mfderiv_faceMap_apply_one`: at a fixed point of the
   punctured domain, the velocity at `0` of the map read through a face is the displacement read
   through the face (`Floer.ThickenedTrajectory.markDisplacement`) of the velocity of the
   displacement there.
+* `Floer.ThickenedTrajectory.Variation.mdifferentiableAt_u_extraMarkPoint` and
+  `Floer.ThickenedTrajectory.Variation.differentiableAt_simplexCoord_extraMarkPoint`: at an extra
+  mark, the map and the simplex coordinate are differentiable in `τ` at `0`.
+* `Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_mfderiv_eq_markCorrection`:
+  the continued mark, the only point of the neighbourhood of the mark sent into the divisor, has
+  at `0` the mark correction of the velocity of the displacement as its velocity. On a cylinder
+  it is read in the coordinates `(s, t)`
+  (`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_cylinder_mem_markNbhd`), and
+  its velocity is identified by
+  `Floer.ThickenedTrajectory.eq_cylinderMarkCorrection_of_preservesNormalAt` and
+  `Floer.ThickenedTrajectory.markCorrection_eq_of_cylinderPoint_eq`, through the derivative
+  `OnePoint.cylinderExpDeriv` of `(s, t) ↦ e^{2π(s + i t)}`; on a sphere
+  (`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_sphere_mem_markNbhd`) it is
+  identified by `Floer.ThickenedTrajectory.eq_sphereMarkCorrection_of_preservesNormalAt`.
 * `Floer.ThickenedTrajectory.Variation.exists_contMDiffAt_followedMarks_eq_markCorrection`: the
   `k`-th followed mark is a path, smooth near `0`, starting at the extra mark, whose velocity at
-  `0` is the mark correction of that of the displacement. On a cylinder the continued mark is read
-  in the coordinates `(s, t)`
-  (`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_cylinder_mem_markNbhd`), and
-  its velocity is identified by `Floer.ThickenedTrajectory.eq_cylinderMarkCorrection_of_preservesNormalAt`
-  and `Floer.ThickenedTrajectory.markCorrection_eq_of_cylinderPoint_eq`, through the derivative
-  `OnePoint.cylinderExpDeriv` of `(s, t) ↦ e^{2π(s + i t)}`; on a sphere it is identified by
-  `Floer.ThickenedTrajectory.eq_sphereMarkCorrection_of_preservesNormalAt`.
+  `0` is the mark correction of that of the displacement.
 * `Floer.ThickenedTrajectory.Variation.exists_hasMFDerivAt_mapPosition_followedMarks`: carried to
   the fibre over `x.b α` by `x.φ α`, the followed marks have at `0` the velocity of
   `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`. As `x.φ α` keeps every
@@ -133,6 +140,8 @@ theorem mfderiv_faceMap_apply_one (α : A) {z : x.domain.punctured}
       funext fun τ ↦ TrajectoryDomain.faceMap_def _ _ _ _ _, hF.mfderiv]
   refine Eq.trans ?_ (x.markDisplacement_apply α z (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 1)
     (fderiv ℝ s 0 1)).symm
+  -- both sides are `(a, 0, L b)` up to `ContinuousLinearMap.prod_apply` and the coercion of
+  -- `L.linear` to a continuous linear map, which hold by definition
   rfl
 
 variable (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (α : A)
@@ -193,13 +202,15 @@ theorem exists_continuation_extraMark_mfderiv_eq_markCorrection (k : Fin α.val.
   let D : x.domain.punctured → ℝ → E × (Fin n → ℝ) := fun z τ ↦
     (chartDisplacement I (x.u z) (v.u τ z),
       x.domain.simplexCoord (v.flowLine τ) z - x.domain.simplexCoord x.flowLine z)
+  -- restate the goal through `D`, which is a `let` and unfolds by beta reduction
   show ∃ Q, _ ∧ _ ∧ mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) Q 0 1 =
     x.markCorrection α k (mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (D (x.extraMarkPoint α k)) 0 1)
   by_cases hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) m).1 ∈
       range x.domain.cylinders
   · obtain ⟨i, hi⟩ := hv
     obtain ⟨y₀, hy⟩ := x.exists_cylinderPoint_eq_extraMarkPoint α k hi.symm
-    obtain ⟨η, hη₀, hev, hpres⟩ := v.exists_continuation_extraMark_cylinder_mem_markNbhd w hi.symm hy
+    obtain ⟨η, hη₀, hev, hpres⟩ :=
+      v.exists_continuation_extraMark_cylinder_mem_markNbhd w hi.symm hy
     have hη : ContDiffAt ℝ (⊤ : ℕ∞) η 0 := hev.self_of_nhds.1
     have hu : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ (x.domain.cylinderPoint i y₀)) 0 := by
       rw [hy]
