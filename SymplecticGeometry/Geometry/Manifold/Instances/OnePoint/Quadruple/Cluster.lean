@@ -10,6 +10,7 @@ import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Algebra.Field.CrossRatio
+import SymplecticGeometry.Topology.Separation.Hausdorff
 import TauCeti.Logic.Function.Update
 
 /-!
@@ -35,7 +36,9 @@ cluster at a node (McDuff–Salamon, Appendix D):
   `OnePoint.tendsto_crossRatio_crossRatioOfPair`.
 
 As a consequence, `OnePoint.crossRatioExtend` is continuous in one point of a quadruple whose
-three other points are distinct (`OnePoint.continuous_crossRatioExtend_update`).
+three other points are distinct (`OnePoint.continuous_crossRatioExtend_update`), and in all four
+points together at a quadruple that is injective away from one position
+(`OnePoint.continuousAt_crossRatioExtend`).
 
 In none of them are the limits of the other points required to be distinct.
 
@@ -64,6 +67,8 @@ factor of these two points is in the denominator, the cross ratio tends to `∞`
   quadruples at a quadruple with one coincidence.
 * `OnePoint.continuous_crossRatioExtend_update`: `crossRatioExtend` is continuous in one point
   while the three others are distinct.
+* `OnePoint.continuousAt_crossRatioExtend`: `crossRatioExtend` is continuous in all four points
+  at a quadruple that is injective away from one position.
 
 ## References
 
@@ -391,6 +396,69 @@ theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fi
     rw [crossRatioExtend_of_pairwise_ne h01 h02 h12]
     exact (continuousAt_crossRatio_of_pairwise_ne h01 h02 h12).tendsto.comp
       (tendsto_pi_nhds.2 hp)
+
+variable [IsAlgClosed 𝕜] in
+/-- **`crossRatioExtend` is continuous at a quadruple with at most one coincidence.** At a
+quadruple `x` that is injective away from the position `k`, `crossRatioExtend` is continuous in
+all four points together. Where `x` is injective, nearby quadruples are injective and it is the
+cross ratio. Where `x k = x j`, the nearby quadruples are either injective, with cross ratios
+close to `crossRatioOfPair 𝕜 k j`, or have the single coincidence at `k` and `j`, where
+`crossRatioExtend` is `crossRatioOfPair 𝕜 k j`. -/
+theorem continuousAt_crossRatioExtend {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
+    (hx : Set.InjOn x {k}ᶜ) : ContinuousAt crossRatioExtend x := by
+  have hev := hx.eventually_injOn (Set.toFinite _)
+  by_cases hkj : ∃ j, j ≠ k ∧ x k = x j
+  · obtain ⟨j, hjk, hj⟩ := hkj
+    -- Near `x`, the point at `k` meets no point other than the one at `j`.
+    have hne : ∀ᶠ y in 𝓝 x, ∀ m, m ≠ k → m ≠ j → y k ≠ y m := by
+      refine eventually_all.2 fun m ↦ ?_
+      by_cases hm : m ≠ k ∧ m ≠ j
+      · filter_upwards [(isOpen_ne_fun (continuous_apply k) (continuous_apply m)).mem_nhds
+          (show x k ≠ x m by rw [hj]; exact fun h ↦ hm.2 (hx hm.1 hjk h.symm))] with y hy _ _
+          using hy
+      · exact .of_forall fun _ h₁ h₂ ↦ absurd ⟨h₁, h₂⟩ hm
+    rw [ContinuousAt, crossRatioExtend_eq_crossRatioOfPair hjk.symm hj hx,
+      ← nhdsWithin_univ, ← Set.union_compl_self {y : Fin 4 → OnePoint 𝕜 | Injective y},
+      nhdsWithin_union]
+    refine Tendsto.sup ?_ ?_
+    · refine (tendsto_crossRatio_crossRatioOfPair hjk.symm hj fun m hmk hmj h ↦
+        hmj (hx hmk hjk (h.trans hj))).congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with y hy
+      exact (crossRatioExtend_of_pairwise_ne (hy.ne (by decide)) (hy.ne (by decide))
+        (hy.ne (by decide))).symm
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [nhdsWithin_le_nhds hev, nhdsWithin_le_nhds hne, self_mem_nhdsWithin]
+        with y hy hyne hyinj
+      -- The only coincidence of `y` is at `k` and `j`.
+      have hykj : y k = y j := by
+        by_contra hykj
+        refine hyinj fun a b hab ↦ by_contra fun hab' ↦ ?_
+        rcases eq_or_ne a k with rfl | hak
+        · by_cases hbj : b = j
+          · exact hykj (hbj ▸ hab)
+          · exact hyne b (Ne.symm hab') hbj hab
+        rcases eq_or_ne b k with rfl | hbk
+        · by_cases haj : a = j
+          · exact hykj (haj ▸ hab.symm)
+          · exact hyne a hak haj hab.symm
+        exact hab' (hy hak hbk hab)
+      exact (crossRatioExtend_eq_crossRatioOfPair hjk.symm hykj hy).symm
+  · -- `x` is injective, and so are the nearby quadruples.
+    push Not at hkj
+    have hinj : Injective x := fun a b hab ↦ by_contra fun hab' ↦ by
+      rcases eq_or_ne a k with rfl | hak
+      · exact hkj b (Ne.symm hab') hab
+      rcases eq_or_ne b k with rfl | hbk
+      · exact hkj a hab' hab.symm
+      exact hab' (hx hak hbk hab)
+    have h01 := hinj.ne (by decide : (0 : Fin 4) ≠ 1)
+    have h02 := hinj.ne (by decide : (0 : Fin 4) ≠ 2)
+    have h12 := hinj.ne (by decide : (1 : Fin 4) ≠ 2)
+    refine (continuousAt_crossRatio_of_pairwise_ne h01 h02 h12).congr ?_
+    filter_upwards [(isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).mem_nhds h01,
+      (isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).mem_nhds h02,
+      (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)).mem_nhds h12] with y hy01 hy02 hy12
+    exact (crossRatioExtend_of_pairwise_ne hy01 hy02 hy12).symm
 
 end ProperField
 
