@@ -144,10 +144,6 @@ theorem pullback_regLocusSliceFootprintRestrict_map_sliceOrientationSheafIso_com
   let := 𝒜.regLocusChartedSpace K
   let := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
   let := (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).chartedSpace
-  let := 𝒜.regLocusChartedSpace J
-  let := 𝒜.regLocusChartedSpace K
-  let := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
-  let := (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).chartedSpace
   exact (𝒜.isNormalCoordinate_regLocusSlice hIJ)
     |>.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph' k
       (𝒜.isLocalHomeomorph_regLocusSliceFootprint hJK)

@@ -297,6 +297,17 @@ theorem coe_regLocusSlicePreimageHomeomorph_apply {I J K : Finset A} (hIJ : I �
       inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) y :=
   (rfl)
 
+/-- For `I ⊆ J ⊆ K`, the inverse of `regLocusSlicePreimageHomeomorph` sends a point of the
+preimage to the same point of `X_K^reg`. -/
+@[simp]
+theorem coe_regLocusSlicePreimageHomeomorph_symm_apply {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) (x : 𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ) :
+    (((𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).symm x : 𝒜.regLocusSlice (hIJ.trans hJK)) :
+        𝒜.regLocus K) = ((x : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) :=
+  congrArg (fun y : 𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ ↦
+      ((y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K))
+    ((𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).apply_symm_apply x)
+
 /-- For `I ⊆ J ⊆ K`, the homeomorphism `regLocusSlicePreimageHomeomorph` followed by the inclusion
 of the preimage into the slice of `X_K^reg` over `X_J^reg` is the inclusion of the slice of
 `X_K^reg` over `X_I^reg` into it. -/
