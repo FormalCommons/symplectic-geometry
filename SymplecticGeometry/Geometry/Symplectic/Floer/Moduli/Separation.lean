@@ -11,7 +11,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings
 /-!
 # The moduli space of Floer trajectories is Hausdorff
 
-This file proves that `SymplecticGeometry.Floer.trajectoryModuli σ γx γy β` is a Hausdorff space, for
+This file proves that `SymplecticGeometry.Floer.trajectoryModuli σ γx γy β` is a Hausdorff space,
+for
 a compact Hausdorff target `M` (`SymplecticGeometry.Floer.trajectoryModuli.t2Space`).
 
 The space has a countable base (`trajectoryModuli.secondCountableTopology`), so two points whose

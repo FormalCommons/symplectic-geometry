@@ -23,7 +23,8 @@ the moduli space of trajectories, through trajectories with extra marks whose do
 curves. This file introduces these marked thickened trajectories, their isomorphisms and their
 isomorphism classes, their graphs, and the topologies that these graphs define.
 
-A marked thickened trajectory `SymplecticGeometry.Floer.MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'`
+A marked thickened trajectory `SymplecticGeometry.Floer.MarkedThickenedTrajectory σ γx γy β h 𝔰 A
+r'`
 is a stable thickened trajectory (`Floer.ThickenedTrajectory`) together with a marking `marks`
 of its whole domain by `Fin 2 ⊕ Fin r'`, whose labels `inl` are the marks `x⁻` and `x⁺` and which
 makes the domain a stable tree of spheres: through it the thickened trajectory is a marked
@@ -341,7 +342,8 @@ theorem mem_isoSubgroupoid_arrows_iff
 
 /-- The identities keep the extra marks, so `isoSubgroupoid` is wide. -/
 theorem isWide_isoSubgroupoid :
-    (isoSubgroupoid (σ := σ) (p := p) (q := q) (h := h) (𝔰 := 𝔰) (A := A) (r' := r')).IsWide :=
+    (isoSubgroupoid (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) (𝔰 := 𝔰) (A := A) (r' :=
+        r')).IsWide :=
   ⟨fun x ↦ mem_isoSubgroupoid_arrows_iff.2 (by
     rw [InducedCategory.id_hom, InducedWideGroupoid.val_hom_id]
     exact .id (toMarkedPreTrajectory x))⟩
@@ -405,7 +407,8 @@ end MarkedThickenedTrajectory
 
 /-! ### The classes of marked thickened trajectories -/
 
-/-- **The classes of marked thickened trajectories** of type `(σ, γx, γy, β)` over the stratum `𝔰`, for
+/-- **The classes of marked thickened trajectories** of type `(σ, γx, γy, β)` over the stratum `𝔰`,
+  for
 the finite set `A` of data, with `r'` extra marks: the quotient by isomorphism in their groupoid
 (`CategoryTheory.Groupoid.IsoClasses`), with the API of that construction, as `markedModuli` is
 for marked trajectories. -/
@@ -432,7 +435,8 @@ variable {σ : JHSimplex ω n}
 extra marks to the thickened space that sends the class of a marked thickened trajectory to the
 class of its thickened trajectory, which is stable. It is well defined since an isomorphism of
 marked thickened trajectories is an isomorphism of their thickened trajectories. -/
-def forgetMarks (r' : ℕ) : markedThickenedModuli σ γx γy β h 𝔰 A r' → thickenedModuli σ γx γy β h 𝔰 A :=
+def forgetMarks (r' : ℕ) : markedThickenedModuli σ γx γy β h 𝔰 A r' → thickenedModuli σ γx γy β h 𝔰
+    A :=
   Groupoid.IsoClasses.lift
     (fun x ↦ ObjectProperty.IsoClasses.mk x.toThickenedTrajectory x.isStable)
     fun _ _ e ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ e.val.hom
@@ -673,7 +677,8 @@ variable {σ : JHSimplex ω n}
 extra marks of the data acts on the thickened trajectory (`ThickenedTrajectory.smul`) and keeps
 the marked domain; the extra mark `k` of the datum `α` of `γ • x` is the extra mark
 `(γ α)⁻¹ k` of `x`, so its label is `x.pos ⟨α, (γ α)⁻¹ k⟩` (`smul_pos`). -/
-instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTrajectory σ γx γy β h 𝔰 A r')
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTrajectory σ γx γy β h 𝔰 A
+    r')
     where
   smul γ x :=
     { toThickenedTrajectory := γ • x.toThickenedTrajectory
@@ -688,7 +693,8 @@ instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTraje
         rw [x.marks_point_inr_pos, ThickenedTrajectory.point_smul_marking]
         rfl }
 
-variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r')
+variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A
+  r')
 
 @[simp]
 theorem smul_toThickenedTrajectory :
@@ -807,7 +813,8 @@ instance : TopologicalSpace (markedThickenedModuli σ γx γy β h 𝔰 A r') :=
   .induced graph inferInstance
 
 /-- The topology on the classes of marked thickened trajectories is induced by `graph`. -/
-theorem isInducing_graph : Topology.IsInducing (graph : markedThickenedModuli σ γx γy β h 𝔰 A r' → _) :=
+theorem isInducing_graph : Topology.IsInducing (graph : markedThickenedModuli σ γx γy β h 𝔰 A r' →
+    _) :=
   ⟨rfl⟩
 
 /-- The graph of a class of marked thickened trajectories depends continuously on it. -/

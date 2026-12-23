@@ -45,13 +45,15 @@ Isomorphic marked trajectories have the same graph, so the graph is a function o
 two marked trajectories with the same graph have isomorphic marked domains, by an isomorphism
 that intertwines their maps `w` (`MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`), which
 is therefore an isomorphism of marked trajectories. The topology on
-`markedModuli σ γx γy β r` is induced by `graph` from the Vietoris topology on nonempty compact sets,
+`markedModuli σ γx γy β r` is induced by `graph` from the Vietoris topology on nonempty compact
+sets,
 so it is defined without a metric. For any metrics on the universal curve and on the target that
 induce their topologies, it is the topology of the Hausdorff distance of graphs
 (`markedModuli.nhds_eq_hausdorff`), by Mathlib's `IsCompact.nhds_hausdorff_eq_nhds_vietoris`.
 
 Forgetting the extra marks, `forgetMarks r`, sends the class of a marked trajectory to the class
-of its trajectory in `trajectoryModuli σ γx γy β`. The Gromov topology on `trajectoryModuli σ γx γy β`
+of its trajectory in `trajectoryModuli σ γx γy β`. The Gromov topology on `trajectoryModuli σ γx γy
+β`
 is the finest topology that makes all these maps continuous, the supremum over `r` of the
 topologies that they coinduce: a set is open when its preimage under each `forgetMarks r` is.
 
@@ -183,7 +185,8 @@ theorem mem_isoSubgroupoid_arrows_iff
   Iff.rfl
 
 /-- The identities keep the extra marks, so `isoSubgroupoid` is wide. -/
-theorem isWide_isoSubgroupoid : (isoSubgroupoid (σ := σ) (p := p) (q := q) (r := r)).IsWide :=
+theorem isWide_isoSubgroupoid : (isoSubgroupoid (σ := σ) (γx := γx) (γy := γy) (β := β) (r :=
+    r)).IsWide :=
   ⟨fun x ↦ mem_isoSubgroupoid_arrows_iff.2 (by
     rw [InducedCategory.id_hom, InducedCategory.id_hom]
     exact .id (toMarkedPreTrajectory x))⟩
@@ -260,7 +263,8 @@ section Groupoid
 
 variable {x} {y : MarkedTrajectory σ γx γy β r}
 
-/-- **The groupoid of marked trajectories** of type `(σ, γx, γy, β)` with `r` extra marks: its arrows
+/-- **The groupoid of marked trajectories** of type `(σ, γx, γy, β)` with `r` extra marks: its
+  arrows
 `x ⟶ y` are the isomorphisms of marked trajectories `MarkedTrajectory.Iso x y`, with the
 identities, composites and inverses of the groupoid of trajectories
 (`CategoryTheory.InducedWideGroupoid.val_hom_id`,
@@ -280,7 +284,8 @@ end MarkedTrajectory
 
 /-! ### The moduli set of marked trajectories -/
 
-/-- **The moduli set of marked Floer trajectories** of type `(σ, γx, γy, β)` with `r` extra marks: the
+/-- **The moduli set of marked Floer trajectories** of type `(σ, γx, γy, β)` with `r` extra marks:
+  the
 isomorphism classes of marked trajectories, whose underlying trajectories are stable: the quotient
 by isomorphism in their groupoid (`CategoryTheory.Groupoid.IsoClasses`), with the API of that
 construction. It lives in `Type 1`, as `trajectoryModuli` does. -/
@@ -350,7 +355,8 @@ theorem graph_mk (x : MarkedTrajectory σ γx γy β r) : graph (mk x) = x.graph
 
 /-- **A class is determined by its graph**, for compact Hausdorff `M`
 (`MarkedTrajectory.nonempty_iso_of_graph_eq`). -/
-theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli σ γx γy β r → _) := by
+theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli σ γx γy β r → _) :=
+    by
   intro c c' h
   induction c using ind with | h x => ?_
   induction c' using ind with | h y => ?_
@@ -376,7 +382,8 @@ theorem continuous_graph : Continuous (graph : markedModuli σ γx γy β r → 
 /-- For compact Hausdorff `M`, the graph is a topological embedding of the moduli space of marked
 trajectories into the nonempty compact subsets of the product of the universal curve with
 `M × S¹ × Δⁿ`. -/
-theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModuli σ γx γy β r → _) :=
+theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModuli σ γx γy β r → _)
+    :=
   ⟨isInducing_graph, graph_injective⟩
 
 /-- For compact Hausdorff `M`, the moduli space of marked trajectories is Hausdorff. -/

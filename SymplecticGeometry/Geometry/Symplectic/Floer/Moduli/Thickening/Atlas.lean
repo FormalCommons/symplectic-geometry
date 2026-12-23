@@ -182,7 +182,8 @@ the marks intertwines the action with the action on the classes of marked thicke
 instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
     (thickenedModuli σ γx γy β h 𝔰 A) where
   continuous_const_smul γ := continuous_thickenedModuli_iff.2 fun r' ↦ by
-    have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (p := p) (q := q) (h := h)
+    have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (γx := γx) (γy := γy) (β := β) (h :=
+        h)
         (A := A) r' ∘ (γ • ·) :=
       funext fun c ↦ (forgetMarks_smul γ c).symm
     rw [hγ]
@@ -199,7 +200,8 @@ def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →*
     (thickenedModuli σ γx γy β h 𝔰 A ≃ₜ thickenedModuli σ γx γy β h 𝔰 A) :=
   Homeomorph.smulHom _ _
 
-theorem act_def : act (σ := σ) (p := p) (q := q) (h := h) (A := A) = Homeomorph.smulHom _ _ :=
+theorem act_def : act (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) (A := A) = Homeomorph.smulHom
+    _ _ :=
   (rfl)
 
 @[simp]
@@ -240,7 +242,7 @@ Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM
 continuity of the Kuranishi maps. -/
 @[fun_prop]
 theorem continuous_kuranishi (α : A) :
-    Continuous (kuranishi (σ := σ) (p := p) (q := q) (h := h) A α) := by
+    Continuous (kuranishi (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) A α) := by
   refine continuous_thickenedModuli_iff.2 fun r' ↦ ?_
   have he : Continuous fun c : markedThickenedModuli σ γx γy β h 𝔰 A r' ↦
       ({fun β : A ↦ kuranishi A β (forgetMarks r' c)} :
@@ -334,7 +336,7 @@ theorem footprintMap_act (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.v
 /-- **The image of the footprint map** of `A ⊆ B`: the classes of the restrictions to `A` of the
 stable `B`-thickened trajectories whose vectors vanish at the indices of `B \ A`. -/
 theorem range_footprintMap (hAB : A ⊆ B) :
-    range (footprintMap (σ := σ) (p := p) (q := q) (h := h) hAB) =
+    range (footprintMap (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) hAB) =
       {c | ∃ (y : ThickenedTrajectory σ γx γy β h 𝔰 B) (hy : y.IsStable)
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
         mk (y.restrict hAB hz) (hy.restrict hAB hz) = c} := by
@@ -495,11 +497,11 @@ theorem graph_restrict (hAB : A ⊆ B)
 the graph, it restricts the labels and moves the compact set by a continuous projection
 (`graph_restrict`). -/
 theorem continuous_restrict (hAB : A ⊆ B) (r' : ℕ) :
-    Continuous (restrict (σ := σ) (p := p) (q := q) (h := h) hAB r') := by
+    Continuous (restrict (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) hAB r') := by
   refine isInducing_graph.continuous_iff.2 ?_
   simp only [Function.comp_def, graph_restrict]
   have hg := continuous_graph.comp (continuous_subtypeVal (p := (· ∈
-    thickenedModuli.forgetMarks (σ := σ) (p := p) (q := q) (h := h) r' ⁻¹'
+    thickenedModuli.forgetMarks (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) r' ⁻¹'
       kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B)))
   exact (continuous_pi fun l ↦ (continuous_apply _).comp (continuous_fst.comp hg)).prodMk
     ((continuous_id.prodMap (continuous_id.prodMap
@@ -522,7 +524,7 @@ continuous (`markedThickenedModuli.continuous_restrict`). This is the form of th
 Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
 continuity of the footprint maps. -/
 theorem continuous_footprintMap (hAB : A ⊆ B) :
-    Continuous (footprintMap (σ := σ) (p := p) (q := q) (h := h) hAB) := by
+    Continuous (footprintMap (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) hAB) := by
   refine (continuous_thickenedModuli_subtype_iff
     (TauCeti.isClosed_kuranishiZeroSet continuous_kuranishi)).2 fun r' ↦ ?_
   have hc : footprintMap hAB ∘ Set.restrictPreimage _ (forgetMarks r') =

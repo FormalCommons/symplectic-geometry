@@ -92,7 +92,8 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
 
 namespace PreTrajectory
 
-/-- A pre-trajectory `x` of type `(σ, γx, γy, β)` is **broken at least as** a stratum `𝔰` of the triple
+/-- A pre-trajectory `x` of type `(σ, γx, γy, β)` is **broken at least as** a stratum `𝔰` of the
+  triple
 of the trajectory when its flow lines lie in the face of the simplex spanned by the vertices of
 `𝔰`, and every cut pair of `𝔰`, read through `orbitGeneratorsSigmaEquiv` as a vertex `v` of `σ`
 with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`.
@@ -106,9 +107,11 @@ structure IsBrokenAtLeast {h} (x : PreTrajectory σ γx γy β)
   simplexCoordsToBary_flowLine_eq_zero :
     ∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0
   /-- Every cut pair of `𝔰`, read as a vertex with a capped orbit, is an orbit of `x`. -/
-  image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h '' 𝔰.cuts ⊆ Set.range x.orbit
+  image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h '' 𝔰.cuts ⊆ Set.range
+      x.orbit
 
-variable {x : PreTrajectory σ γx γy β} {h} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {x : PreTrajectory σ γx γy β} {h} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ γx γy β
+  h)}
 
 /-- A pre-trajectory is broken at least as `𝔰` when its flow lines lie in the face spanned by the
 vertices of `𝔰` and the cut pair at each cut point of `𝔰` is an orbit of it. -/

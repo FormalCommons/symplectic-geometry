@@ -519,7 +519,8 @@ theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ γx γy β r} :
 /-- **Keeping only some of the extra marks on classes**: on the classes whose kept marks are
 stable, the class of the marked trajectory with only the extra marks `e i` kept, for any
 representative (`restrictMarks_mk`). -/
-def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) : markedModuli σ γx γy β m :=
+def restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) : markedModuli σ
+    γx γy β m :=
   mk (c.property.choose.restrictMarks e c.property.choose_spec.2)
 
 /-- Keeping only some extra marks of a class is keeping them on any of its marked trajectories. -/
@@ -531,7 +532,7 @@ theorem restrictMarks_mk {x : MarkedTrajectory σ γx γy β r} (hc : mk x ∈ r
 
 /-- **Keeping some extra marks commutes with forgetting all of them.** -/
 @[simp]
-theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
+theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) :
     forgetMarks m (restrictMarks c) = forgetMarks r c := by
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x => ?_
@@ -539,7 +540,8 @@ theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q :
 
 /-- **The point of the marked domain of the class with fewer marks** is the point of the marked
 domain of the class with the other marks forgotten (`StableCurve.TreeCurve.toModuli_reindex`). -/
-theorem markedDomain_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
+theorem markedDomain_restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e)
+    :
     markedDomain (restrictMarks c) = StableCurve.forget (markLabelEmbedding e)
       (restrictMarks c).three_le_card (markedDomain (c : markedModuli σ γx γy β r)) := by
   obtain ⟨c, hc⟩ := c
@@ -555,7 +557,7 @@ variable [CompactSpace M] [T2Space M]
 forgetting marks on the universal curves along `(markLabelEmbedding e).optionMap`, times the
 identity of `M × S¹ × Δⁿ`, carries the graph of a class onto the graph of the class with only the
 extra marks `e i` kept. -/
-theorem graph_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
+theorem graph_restrictMarks (c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) :
     graph (restrictMarks c) = (graph (c : markedModuli σ γx γy β r)).map
       (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap
         (Fintype.three_le_card_option_fin_two_sum (Fin m))) id)
@@ -572,9 +574,9 @@ the continuous map `markedDomain` (`continuous_markedDomain`) of the open set
 `StableCurve.reindexStableLocus`
 (`StableCurve.isOpen_reindexStableLocus`). -/
 theorem isOpen_restrictMarksSet :
-    IsOpen (restrictMarksSet (σ := σ) (p := p) (q := q) e) := by
+    IsOpen (restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e) := by
   convert (isOpen_reindexStableLocus (markLabelEmbedding e)).preimage
-    (continuous_markedDomain (σ := σ) (p := p) (q := q) (r := r)) using 1
+    (continuous_markedDomain (σ := σ) (γx := γx) (γy := γy) (β := β) (r := r)) using 1
   ext c
   induction c using ind with | h x => ?_
   rw [mk_mem_restrictMarksSet_iff, mem_preimage, markedDomain_mk,
@@ -584,10 +586,11 @@ theorem isOpen_restrictMarksSet :
 marks are stable, for the Gromov topologies: on graphs, it is the image under a continuous map
 (`graph_restrictMarks`), which is continuous for the Vietoris topology. -/
 theorem continuous_restrictMarks :
-    Continuous (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) := by
+    Continuous (restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) :=
+        by
   have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
   rw [isInducing_graph.continuous_iff]
-  have : (graph ∘ restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) =
+  have : (graph ∘ restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) =
       (TopologicalSpace.NonemptyCompacts.map
         (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id)
         ((continuous_forget _ h').prodMap continuous_id)) ∘ graph ∘ Subtype.val :=
@@ -610,16 +613,17 @@ stable this map is injective (`StableCurve.TreeCurve.injOn_forget_of_isStable_re
 universal curve is compact, so the graphs converge
 (`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`). -/
 theorem isInducing_restrictMarks_markedDomain :
-    IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
+    IsInducing fun c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)) := by
-  have hcont : Continuous fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
+  have hcont : Continuous fun c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)) :=
     continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
   refine isInducing_iff_nhds.2 fun c ↦ le_antisymm (hcont.tendsto c).le_comap ?_
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x => ?_
   have h₃ := x.three_le_card
-  have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
+  have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β
+      := β) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)))
     (x := 𝓝 (restrictMarks ⟨mk x, hc⟩, markedDomain (mk x)))
   have hgraph := (continuous_graph.tendsto _).comp ((continuous_fst.tendsto _).comp hl)
@@ -650,7 +654,7 @@ obtained by forgetting marks from the point of a stable tree `C` near that of `(
 the marks of `C` carried to the domain of `y` give `Q'`
 (`MarkedTrajectory.exists_restrictMarks_eq`). -/
 theorem isOpenMap_restrictMarks :
-    IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) := by
+    IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e → _) := by
   refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x => ?_
@@ -751,7 +755,8 @@ variable {σ : JHSimplex ω n}
 trajectories with `r` and `s` extra marks and the same trajectory are the classes with fewer
 marks of one class `d` with some number `k` of extra marks, kept along embeddings
 `e : Fin r ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover `Fin k`. -/
-theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ γx γy β r) (c' : markedModuli σ γx γy β s)
+theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ γx γy β r) (c' : markedModuli σ γx γy β
+    s)
     (h : forgetMarks r c = forgetMarks s c') :
     ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (d : markedModuli σ γx γy β k)
       (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
@@ -827,12 +832,12 @@ theorem isOpenMap_forgetMarks (r : ℕ) :
   -- The classes with `k` extra marks whose kept marks along `e` are stable and give a class in
   -- `U` form an open set, since `restrictMarksSet e` is open.
   have hT : IsOpen (Subtype.val '' (markedModuli.restrictMarks ⁻¹' U :
-      Set (markedModuli.restrictMarksSet (σ := σ) (p := p) (q := q) e))) :=
+      Set (markedModuli.restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e))) :=
     markedModuli.isOpen_restrictMarksSet.isOpenMap_subtypeVal _
       (markedModuli.continuous_restrictMarks.isOpen_preimage U hU)
   have hdT : (⟨d, hd'⟩ : markedModuli.restrictMarksSet e') ∈ Subtype.val ⁻¹'
       (Subtype.val '' (markedModuli.restrictMarks ⁻¹' U :
-        Set (markedModuli.restrictMarksSet (σ := σ) (p := p) (q := q) e))) :=
+        Set (markedModuli.restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e))) :=
     ⟨⟨d, hd⟩, by rwa [mem_preimage, hdc], rfl⟩
   have h := markedModuli.isOpenMap_restrictMarks.image_mem_nhds
     ((hT.preimage continuous_subtypeVal).mem_nhds hdT)

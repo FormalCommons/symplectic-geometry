@@ -25,7 +25,8 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 # Thickened Floer trajectories
 
 A thickened trajectory ([Pardon2016], Definition 10.3.2) over a stratum `𝔰` of the triple
-`Floer.trajectoryTriple hω harea hc σ γx γy β h` of a trajectory of type `(σ, γx, γy, β)`, for a finite set
+`Floer.trajectoryTriple hω harea hc σ γx γy β h` of a trajectory of type `(σ, γx, γy, β)`, for a
+finite set
 `A` of indices `α` of `Stratum.atlasIndex Abar 𝔰` with `Abar t = Floer.ThickeningDatum ω t.n`, is
 a pre-trajectory (`Floer.PreTrajectory`) broken at least as `𝔰`
 (`Floer.PreTrajectory.IsBrokenAtLeast`) together with, for each `α ∈ A`:
@@ -284,8 +285,10 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
 
-/-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, γx, γy, β)` over a
-stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ γx γy β h`, for a finite set `A` of indices
+/-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, γx, γy, β)` over
+  a
+stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ γx γy β h`, for a finite set `A` of
+indices
 `α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
 `α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory with domain `D`, map `u` and
 flow lines `ℓ i`, broken at least as `𝔰`, with, for each `α ∈ A`,
@@ -582,7 +585,8 @@ theorem ext_of_eq_empty {x y : ThickenedTrajectory σ γx γy β h 𝔰 ∅}
 `𝔰`**: a thickened trajectory has its pre-trajectory, which solves the unperturbed equations,
 and a Floer trajectory broken at least as `𝔰` is a thickened trajectory with no data. -/
 def equivTrajectoryOfEqEmpty :
-    ThickenedTrajectory σ γx γy β h 𝔰 ∅ ≃ {y : Trajectory σ γx γy β // y.toPreTrajectory.IsBrokenAtLeast 𝔰}
+    ThickenedTrajectory σ γx γy β h 𝔰 ∅ ≃ {y : Trajectory σ γx γy β //
+        y.toPreTrajectory.IsBrokenAtLeast 𝔰}
     where
   toFun x := ⟨x.toTrajectoryOfEqEmpty rfl, x.isBrokenAtLeast⟩
   invFun y := y.val.toThickenedTrajectory y.property
@@ -654,7 +658,7 @@ theorem mem_isoSubgroupoid_arrows_iff
 
 /-- The identities keep the thickening data, so `isoSubgroupoid` is wide. -/
 theorem isWide_isoSubgroupoid :
-    (isoSubgroupoid (σ := σ) (p := p) (q := q) (h := h) (𝔰 := 𝔰) (A := A)).IsWide :=
+    (isoSubgroupoid (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) (𝔰 := 𝔰) (A := A)).IsWide :=
   ⟨fun _ ↦ mem_isoSubgroupoid_arrows_iff.2
     ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ by simp⟩⟩
 
@@ -1030,7 +1034,8 @@ end ThickenedTrajectory
 
 /-! ### The thickened spaces -/
 
-/-- **The thickened space of Floer trajectories** of type `(σ, γx, γy, β)` over the stratum `𝔰`, for a
+/-- **The thickened space of Floer trajectories** of type `(σ, γx, γy, β)` over the stratum `𝔰`, for
+  a
 finite set `A` of data: the isomorphism classes of stable thickened trajectories, the quotient of
 the stable thickened trajectories by isomorphism in the groupoid of thickened trajectories
 (`CategoryTheory.ObjectProperty.IsoClasses` of `ThickenedTrajectory.IsStable`), as

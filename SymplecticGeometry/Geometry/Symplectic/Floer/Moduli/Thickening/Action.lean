@@ -165,7 +165,8 @@ to the arrows `oneSmulHom` and `mulSmulHom`. -/
 instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (ThickenedTrajectory σ γx γy β h 𝔰 A) :=
   ⟨smul⟩
 
-theorem smul_def (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ γx γy β h 𝔰 A) :
+theorem smul_def (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ γx γy β h 𝔰
+    A) :
     γ • x = smul γ x :=
   (rfl)
 
@@ -342,7 +343,7 @@ theorem homOfSmulHom_smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f 
 /-- The functor `smulFunctor γ` is fully faithful: an arrow `f : γ • x ⟶ γ • y` is the image of
 exactly one arrow `x ⟶ y`, namely `homOfSmulHom γ f`. -/
 def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
-    (smulFunctor (σ := σ) (p := p) (q := q) (h := h) γ).FullyFaithful where
+    (smulFunctor (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) γ).FullyFaithful where
   preimage := homOfSmulHom γ
   map_preimage := smulHom_homOfSmulHom γ
   preimage_map := homOfSmulHom_smulHom γ
