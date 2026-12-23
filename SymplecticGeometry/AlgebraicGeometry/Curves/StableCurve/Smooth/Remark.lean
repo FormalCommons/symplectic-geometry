@@ -41,7 +41,8 @@ the definitions choose. Forgetting the extra mark gives back the tree with the m
 The values at `b` of the sections of the marks `inr j` are a position over `b`. Moving the marks
 there moves nothing: the lift of each such point is the mark `inr j` itself, so the tree with moved
 marks is isomorphic to the tree itself by the identity (`TreeCurve.Iso.moveMarksOfEq`). Hence
-`remarkBase` gives back `b` and `remarkMove` is the identity on the fibre over `b`.
+`remarkBase` gives back `b` and `remarkMove` is the identity on the fibre over `b`, hence
+everywhere, since off that fibre it is the identity by definition.
 
 ## Main definitions
 
@@ -60,7 +61,7 @@ marks is isomorphic to the tree itself by the identity (`TreeCurve.Iso.moveMarks
 * `SymplecticGeometry.StableCurve.mem_remarkPositions_markSection`,
   `SymplecticGeometry.StableCurve.remarkBase_markSection`,
   `SymplecticGeometry.StableCurve.remarkMove_markSection`: at the marks of the base point itself,
-  `remarkBase` gives back the base point and `remarkMove` is the identity on its fibre.
+  `remarkBase` gives back the base point and `remarkMove` is the identity.
 
 ## References
 
@@ -433,12 +434,13 @@ theorem remarkBase_markSection (b : Moduli (K ⊕ M)) :
     ← coe_toModuli C hC, hb]
 
 /-- **`remarkMove` at the marks of the base point.** If the marks `inr j` of `b : Moduli (K ⊕ M)`
-are moved to the values at `b` of their own sections, `remarkMove` is the identity on the fibre of
-`proj` over `b`. -/
-theorem remarkMove_markSection {b : Moduli (K ⊕ M)} {w : Moduli (Option (K ⊕ M))}
-    (hw : proj h w = b) :
+are moved to the values at `b` of their own sections, `remarkMove` is the identity. -/
+theorem remarkMove_markSection (b : Moduli (K ⊕ M)) (w : Moduli (Option (K ⊕ M))) :
     remarkMove h (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
       (markSection_notMem_nodeLocus _) b) w = w := by
+  by_cases hw : proj h w = b
+  swap
+  · exact remarkMove_of_not fun hpw ↦ hw hpw.2
   obtain ⟨C, hC, hb⟩ := exists_toModuli_eq b
   have hp := mem_remarkPositions_markSection h b
   rw [remarkMove_eq hp hC hb hw]
