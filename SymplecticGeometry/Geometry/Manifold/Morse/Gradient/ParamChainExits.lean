@@ -49,6 +49,12 @@ Ceti's two-box model, `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPair
 (`TauCeti/Analysis/Calculus/Morse/Gluing/Corner.lean`), here with continuity in place of
 smoothness and with exit graphs in place of the exit disc.
 
+## Main definitions
+
+* `SymplecticGeometry.BoxChainData.IsSuccOfDiscs`: the facts about the maps `σ` and `P'` of the
+  step through box `k + 1` from given discs that the later steps use, for given radii at the new
+  box.
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: the
@@ -377,9 +383,57 @@ theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [Seminor
   obtain ⟨-, rfl⟩ := Prod.mk.inj (hrd ⟨hh₁, hv'⟩ ⟨hh₂, hv''⟩ (by rw [← hx₁, ← hx₂, heq]))
   rfl
 
+/-- **The step through box `k + 1` from given discs.** The facts about the maps `σ` and `P'` of
+the step through box `k + 1` from the discs `Γ'` that the later steps share, for an entrance
+radius `ρ` and a radius `r` at box `k + 1`: `ρ ≤ r`, the chart of box `k + 1` reads its box of
+radius `r`, the first point and the first `k + 1` pieces of `P' (τ', x)` are those of
+`P (Fin.init τ', σ (τ', x))` and its box parameters are `τ'`, and for `τ' ∈ [0, a'] ^ (k + 2)`,
+`y ∈ S`, `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ r` there is `‖u‖ ≤ ρ` with
+`σ (τ', (y, s), v') = (y, ν (τ' k) p s u)`, where `p = m (Fin.init τ', y)`, with
+`‖Γ' (τ' k) p s u‖ ≤ r`, and such that the last piece of `P' (τ', (y, s), v')` enters box `k + 1`
+at the point read from `(Γ' (τ' k) p s u, u)`.
+
+The radii are parameters, so that the structure can be stated for the data before the radii of
+box `k + 1` are updated (`BoxChainData.IsSuccOfDiscs.updateBox`). -/
+structure IsSuccOfDiscs {X Y W : Type*} [SeminormedAddCommGroup W] (k : ℕ) (a' δ₁' ρ r : ℝ)
+    (S : Set Y) (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1))
+    (m : (Fin (k + 1) → ℝ) × Y → X)
+    (Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable)
+    (ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable)
+    (σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable)
+    (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)) : Prop where
+  le : ρ ≤ r
+  mapsTo_addL : MapsTo (D.B (k + 1)).addL
+    (closedBall (0 : (D.B (k + 1)).stable) r ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r)
+    (D.B (k + 1)).q.target
+  apply_eq : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+    Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2
+  exists_entrance : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
+    ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r,
+    ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ,
+      σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
+      Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u ∈ closedBall 0 r ∧
+      ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
+        (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)
+
+variable {D} in
+/-- The step through box `k + 1` from given discs (`BoxChainData.IsSuccOfDiscs`) is unchanged
+when the entrance radius, the radius and the transition time of a box are updated, since it
+refers to the data only through their box charts. -/
+theorem IsSuccOfDiscs.updateBox {X Y W : Type*} [SeminormedAddCommGroup W] {k : ℕ}
+    {a' δ₁' ρ r : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {m : (Fin (k + 1) → ℝ) × Y → X}
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
+    (hsucc : D.IsSuccOfDiscs k a' δ₁' ρ r S P m Γ' ν σ P') (j : ℕ) (ρ' r' T : ℝ) :
+    (D.updateBox j ρ' r' T).IsSuccOfDiscs k a' δ₁' ρ r S P m Γ' ν σ P' :=
+  ⟨hsucc.le, hsucc.mapsTo_addL, hsucc.apply_eq, hsucc.exists_entrance⟩
+
 /-- **The chains through one more box reach every chain that continues an old one.** Let each
-`Φ j` read the flow in its box (`BoxChainData.ReadsFlow`), let the chart of box `k + 1` read its
-whole box, and let `a' ≤ a`, `a' ≤ e ^ (-T₁)` with `T₁ ≥ 0`, and `R ≤ r (k + 1)`.
+`Φ j` read the flow in its box (`BoxChainData.ReadsFlow`), and let `a' ≤ a` and `a' ≤ e ^ (-T₁)`
+with `T₁ ≥ 0`.
 
 Let `P`, `m`, `h` be as in `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: the
 last exit point of `P (τ, y, v)` is read from `(h (m (τ, y)) (τ k) v, v)`. Let `A₁` be a set of
@@ -391,12 +445,10 @@ read from `(h p τ (ν τ p s u), ν τ p s u)` to the point read from `(Γ' τ 
 (`SymplecticGeometry.IsBoxExitGraphs`), and let the discs `Γ (k + 1)` of the chains
 `P (τ, y, ν (τ k) (m (τ, y)) s u)` be the discs `Γ' (τ k) (m (τ, y)) s`.
 
-Let `P' (τ', x')` be chains through the first `k + 2` boxes along `Γ` with box parameters `τ'`,
-with the first point and the first `k + 1` pieces of `P (Fin.init τ', σ (τ', x'))`, whose last
-piece at `x' = ((y, s), v')` exits at the point read from `(h₁ (τ' k, p, s) (τ' (k + 1)) v', v')`
-and enters at the point read from `(Γ' (τ' k) p s u, u)` for some `‖u‖ ≤ R` with
-`σ (τ', x') = (y, ν (τ' k) p s u)` and `Γ' (τ' k) p s u` in the box, where
-`p = m (Fin.init τ', y)`.
+Let `σ` and `P'` be a step through box `k + 1` from the discs `Γ'` for the radii `R` and
+`r (k + 1)` (`BoxChainData.IsSuccOfDiscs`), and let `P' (τ', x')` be chains through the first
+`k + 2` boxes along `Γ` with box parameters `τ'`, whose last piece at `x' = ((y, s), v')` exits
+at the point read from `(h₁ (τ' k, p, s) (τ' (k + 1)) v', v')`, where `p = m (Fin.init τ', y)`.
 
 Then every chain `x` through the first `k + 2` boxes along `Γ` with box parameters `τ'` whose first
 point and first `k + 1` pieces are those of `P (Fin.init τ', y, ν (τ' k) p s u)`, for `y ∈ S`,
@@ -410,10 +462,7 @@ disc, parameter and exit point, so they are equal
 `k + 1` pieces agree too. -/
 theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
     [TopologicalSpace X] [SeminormedAddCommGroup W] {I : Set ℝ} {k : ℕ} {a a' δ₁' R T₁ : ℝ}
-    (ha : a' ≤ a) (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁)) (hR : R ≤ D.r (k + 1))
-    (hread' : MapsTo (D.B (k + 1)).addL
-      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
+    (ha : a' ≤ a) (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁))
     {S : Set Y}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     {m : (Fin (k + 1) → ℝ) × Y → X} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
@@ -442,8 +491,6 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
           Γ' (τ (Fin.last k)) (m (τ, y)) s)
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
-    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
-      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
@@ -452,13 +499,7 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
         ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
           (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) (τ' (Fin.last (k + 1))) v',
             v'))
-    (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
-      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
-        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
-        Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u ∈ closedBall 0 (D.r (k + 1)) ∧
-        ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
-          (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) :
+    (hsucc : D.IsSuccOfDiscs k a' δ₁' R (D.r (k + 1)) S P m Γ' ν σ P') :
     ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
       ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R, ∀ x ∈ D.paramChains Γ I (k + 2),
         x.2.1 = τ' →
@@ -508,11 +549,12 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
       obtain ⟨v', hv', hv'eq⟩ := hh₁.exists_eq_of_mem_boxExits hq ⟨ht0, ht.2⟩ hmem
       exact ⟨v', hv', by rw [hpsl, hv'eq]⟩
   -- The last piece of `P' (τ', ((y, s), v'))` runs along the same disc.
-  obtain ⟨u', hu', hσ, hΓu', hentr'⟩ := hP'e τ'' hτ' y hy s hs v' hv'
+  obtain ⟨u', hu', hσ, hΓu', hentr'⟩ := hsucc.exists_entrance τ'' hτ' y hy s hs v' hv'
   obtain ⟨-, -, hlast', -⟩ := D.mem_pieceChains_succ.1 (hP'mem τ'' hτ' (y, s) ⟨hy, hs⟩ v' hv').1
   have hdisc' := hΓ _ hinit y hy s hs u' hu' (τ'' (Fin.last (k + 1))) (hτ' _ (mem_univ _))
   rw [hτk] at hdisc'
-  rw [(hP' τ'' _).2.1, (hP' τ'' _).1, (hP' τ'' _).2.2, hσ, hdisc'] at hlast'
+  rw [(hsucc.apply_eq τ'' _).2.1, (hsucc.apply_eq τ'' _).1, (hsucc.apply_eq τ'' _).2.2, hσ,
+    hdisc'] at hlast'
   -- The two last pieces have the same exit point, so they are equal.
   have hpiece : ps (Fin.last (k + 1)) = (P' (τ'', (y, s), v')).2.2 (Fin.last (k + 1)) :=
     D.eq_of_mem_boxPieces_of_snd_eq hΦ ht1 hlast hlast'
@@ -523,11 +565,11 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
     rw [hentr, chainEnd_succ, hps, hPh _ hinita y hy _ hν'.1, hτk]
     exact hν'.2
   rw [hpiece, hentr'] at hentrx
-  obtain ⟨-, rfl⟩ := Prod.mk.inj ((D.B (k + 1)).injOn_read hread'
-    ⟨hΓu', closedBall_subset_closedBall hR hu'⟩
-    ⟨hΓr _ hq hu, closedBall_subset_closedBall hR hu⟩ hentrx)
+  obtain ⟨-, rfl⟩ := Prod.mk.inj ((D.B (k + 1)).injOn_read hsucc.mapsTo_addL
+    ⟨hΓu', closedBall_subset_closedBall hsucc.le hu'⟩
+    ⟨hΓr _ hq hu, closedBall_subset_closedBall hsucc.le hu⟩ hentrx)
   -- So `σ` gives back the old chain, and the first `k + 1` pieces agree too.
-  obtain ⟨h1, h2, h3⟩ := hP' τ'' ((y, s), v')
+  obtain ⟨h1, h2, h3⟩ := hsucc.apply_eq τ'' ((y, s), v')
   rw [hσ, hxP] at h1 h3
   refine ⟨v', hv', Prod.ext h1.symm (Prod.ext h2.symm ?_)⟩
   rw [← Fin.snoc_init_self (P' (τ'', (y, s), v')).2.2, h3, ← hpiece]
@@ -609,17 +651,16 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {
     exact hold
 
 /-- **The faces of the chains through one more box, from the discs of the new box.** This is
-`BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ` for the chains `P'` of
-`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`, whose hypothesis on the entrance
-discs of box `k + 1` it takes in the form that this theorem gives.
+`BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ` for the chains `P'` of a step
+through box `k + 1` from given discs, whose hypothesis on the entrance discs of box `k + 1` it
+takes from the facts about `σ` and `P'` that the later steps share (`BoxChainData.IsSuccOfDiscs`).
 
-Let `P`, `σ` and `P'` be as there, except that `P' (τ', x')` is now asked to have the same
-first point as `P (Fin.init τ', σ (τ', x'))` too. Let `Γ' q`, for `q` in a set `A₁`, map the
-closed ball of radius `ρ₀ (k + 1)` into the closed ball of radius `r (k + 1)` with `0` removed.
-Suppose that `(τ' k, m (Fin.init τ', y), s)` lies in `A₁`, that `σ (τ', ((y, s), v'))` is
-`(y, ν (τ' k) (m (Fin.init τ', y)) s u)` for some `u` in the closed ball of radius `ρ₀ (k + 1)`,
-and that the entrance discs `Γ (k + 1)` of the chains `P (τ, y, ν (τ k) (m (τ, y)) s u)` are the
-discs `Γ' (τ k) (m (τ, y)) s`, as in
+Let `P` be as there, and let `σ` and `P'` be a step through box `k + 1` from the discs `Γ'`
+for the radii `ρ₀ (k + 1)` and `r (k + 1)` (`BoxChainData.IsSuccOfDiscs`), with `σ` mapping
+the new cube into the old one. Let `Γ' q`, for `q` in a set `A₁`, map the closed ball of radius
+`ρ₀ (k + 1)` into the closed ball of radius `r (k + 1)` with `0` removed. Suppose that
+`(τ' k, m (Fin.init τ', y), s)` lies in `A₁` and that the entrance discs `Γ (k + 1)` of the
+chains `P (τ, y, ν (τ k) (m (τ, y)) s u)` are the discs `Γ' (τ k) (m (τ, y)) s`, as in
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`.
 Then, at each box `j ≤ k + 1`, the box parameter `τ' j` vanishes exactly when the piece of
 box `j` of `P' (τ', x')` is broken at `c (j + 1)`. -/
@@ -635,8 +676,6 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
     (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
       ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
-    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧
-      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
@@ -644,21 +683,14 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
       (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)))
     (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ D.r (k + 1) →
       (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)))
-    (hread : InjOn (D.B (k + 1)).read
-      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))))
-    (hρ₀ : 0 ≤ D.ρ₀ (k + 1)) (hρ₀r : D.ρ₀ (k + 1) ≤ D.r (k + 1)) {A₁ : Set (ℝ × X × W)}
-    {m : (Fin (k + 1) → ℝ) × Y → X}
+    (hρ₀ : 0 ≤ D.ρ₀ (k + 1)) {A₁ : Set (ℝ × X × W)} {m : (Fin (k + 1) → ℝ) × Y → X}
     (hm : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
       (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s) ∈ A₁)
     {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
     (hΓ'r : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
       (closedBall 0 (D.r (k + 1)) \ {0}))
     {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
-    (hσ : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
-      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u))
+    (hsucc : D.IsSuccOfDiscs k a' δ₁' (D.ρ₀ (k + 1)) (D.r (k + 1)) S P m Γ' ν σ P')
     (hΓ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
       ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)), ∀ t ∈ Icc 0 a',
         Γ (k + 1) (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
@@ -669,14 +701,15 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
         τ' j = 0 ↔ ((P' (τ', x, v')).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
           ((P' (τ', x, v')).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
   refine D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ hΦ ha ha₁ hP hσm
-    (fun τ' x ↦ (hP' τ' x).2) hP'mem hS hU hread hρ₀ hρ₀r ?_
+    (fun τ' x ↦ (hsucc.apply_eq τ' x).2.2) hP'mem hS hU ((D.B (k + 1)).injOn_read hsucc.mapsTo_addL)
+    hρ₀ hsucc.le ?_
   rintro τ' hτ' ⟨y, s⟩ ⟨hy, hs⟩ v' hv'
-  obtain ⟨u, hu, hσu⟩ := hσ τ' hτ' y hy s hs v' hv'
+  obtain ⟨u, hu, hσu, -⟩ := hsucc.exists_entrance τ' hτ' y hy s hs v' hv'
   -- The disc of the chain at box `k + 1` is `Γ'` by the tie.
   have hdisc : Γ (k + 1) (P' (τ', (y, s), v')).1 (Fin.init τ')
       (Fin.init (P' (τ', (y, s), v')).2.2) (τ' (Fin.last (k + 1))) =
       Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s := by
-    rw [(hP' τ' _).1, (hP' τ' _).2, hσu]
+    rw [(hsucc.apply_eq τ' _).1, (hsucc.apply_eq τ' _).2.2, hσu]
     -- `Fin.init τ' (Fin.last k)` is `τ' (Fin.last k).castSucc` by definition.
     exact hΓ (Fin.init τ') (mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ subset_rfl) hτ')
       y hy s hs u hu _ (hτ' _ (mem_univ _))
@@ -808,10 +841,10 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
     obtain ⟨s, hs, u, hu, rfl⟩ := hcov (τ' (Fin.last k).castSucc) (hτ' _ (mem_univ _)) _
       (hm (x := (Fin.init τ', y)) ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
         (fun _ ↦ Icc_subset_Icc_right ha) hτ', hy⟩) v hv
-    exact ⟨s, hs, D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hδ₂ hread' hPh hm'm
+    exact ⟨s, hs, D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hPh hm'm
       (fun q hq u hu ↦ hν _ (Icc_subset_Icc_right hτ₀ hq.1) _ hq.2.1 _
-        (closedBall_subset_closedBall hδ₁ hq.2.2) u hu) hΓr hh₁ hΓ hP'' hP'mem hP'h hP'e τ' hτ' y
-      hy s hs u hu x hx hxτ hxP⟩
+        (closedBall_subset_closedBall hδ₁ hq.2.2) u hu) hΓr hh₁ hΓ hP'mem hP'h
+      ⟨hδ₂, hread', hP'', hP'e⟩ τ' hτ' y hy s hs u hu x hx hxτ hxP⟩
 
 /-- **Chains with exit graphs, one box further, from given discs at the new box.** Fix a radius
 `r' ≤ D.r (k + 1)` and a transition time `T` for box `k + 1`, at which the chart of box `k + 1`

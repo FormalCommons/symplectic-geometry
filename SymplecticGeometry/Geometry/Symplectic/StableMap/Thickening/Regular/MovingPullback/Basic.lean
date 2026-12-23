@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
+import SymplecticGeometry.Topology.Separation.Regular
 
 /-!
 # The regular locus of the thickened spaces: the moving term
@@ -103,21 +104,10 @@ theorem exists_markNbhd : ∃ N : Fin α.val.r → Set (Σ i, x.curve.X i),
   have hS : (x.φ α).mapPosition ⁻¹' (w α).U ∈ 𝓝 ((x.marking α).point ∘ Sum.inr) :=
     ((w α).U.isOpen.preimage (x.φ α).continuous_mapPosition).mem_nhds
       (by simpa using (w α).center_mem)
-  rw [nhds_pi, Filter.mem_pi'] at hS
-  obtain ⟨s, t, ht, hst⟩ := hS
-  have hO (k : Fin α.val.r) : t k ∩ {z | ∀ j, j ≠ k → z ≠ (x.marking α).point (.inr j)} ∈
-      𝓝 ((x.marking α).point (.inr k)) := by
-    refine Filter.inter_mem (ht k) (Filter.eventually_all.2 fun j ↦ ?_)
-    by_cases hjk : j = k
-    · exact .of_forall fun _ h ↦ (h hjk).elim
-    · filter_upwards [compl_singleton_mem_nhds fun h ↦
-        hjk (Sum.inr_injective ((x.marking α).point_injective h)).symm] with z hz _
-      exact hz
-  choose C hC hCc hCs using fun k ↦ exists_mem_nhds_isClosed_subset (hO k)
-  refine ⟨fun k ↦ interior (C k), fun k ↦ isOpen_interior,
-    fun k ↦ mem_interior_iff_mem_nhds.mpr (hC k), fun j k hjk h ↦ ?_,
-    fun y hy ↦ hst fun k _ ↦ (hCs k (interior_subset (hy k trivial))).1⟩
-  exact (hCs k (closure_minimal interior_subset (hCc k) h)).2 j hjk rfl
+  obtain ⟨N, hN, hpN, hcl, -, hNS⟩ := exists_isOpen_nhds_pi_separating
+    ((x.marking α).point_injective.comp Sum.inr_injective) hS (P := fun _ ↦ Set.univ)
+    fun _ ↦ Filter.univ_mem
+  exact ⟨N, hN, hpN, hcl, hNS⟩
 
 /-- **The neighbourhoods of the extra marks** of a datum `α` in which the moving term looks for
 the points that a map sends into the divisor of `α`: the `k`-th is an open set that contains the
