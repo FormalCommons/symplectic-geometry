@@ -20,8 +20,9 @@ the orientation line (`SymplecticGeometry.orientationLineCross`) is natural in t
 the map of local homology of `L × g : F × Y → F' × Y'`, read in degree `dim F' + a`, carries the
 cross product at `y` to the cross product at `y'` after `M ⊗ g`
 (`SymplecticGeometry.eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross`).
-For `F' = F` this is `SymplecticGeometry.localHomologyMap_prodMap_comp_orientationLineCross`,
-where `M` is the sign of `det L`.
+For `F' = F`, `M` is multiplication by the sign of `det L`
+(`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`), and the statement becomes
+`SymplecticGeometry.localHomologyMap_prodMap_comp_orientationLineCross`.
 
 The proof reduces it, by the naturality of the cross product of local homology classes, to the
 case `Y` a point: the naturality along `L` of Tau Ceti's identification
@@ -96,6 +97,37 @@ theorem eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross (L : F �
     ← hdeg _ _ L.toLinearEquiv.finrank_eq,
     ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact congrArg _ key.symm
+
+variable (F) in
+/-- **Naturality of the cross product with the orientation line under `L × g`**, for a linear
+automorphism `L` of `F`. For a continuous map `g : Y → Y'` with `g⁻¹ {y'} ⊆ {y}`, the map of local
+homology induced by `L × g : F × Y → F × Y'` carries the cross product with the orientation line at
+`y` to the sign of `det L` times the cross product at `y'` after the map of `g` on the second
+factor. This is `SymplecticGeometry.eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross`
+for `F' = F`, where `L` acts on `o_F` by the sign of its determinant
+(`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`). -/
+theorem localHomologyMap_prodMap_comp_orientationLineCross (L : F ≃L[ℝ] F) (g : C(Y, Y'))
+    {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
+    (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
+        (Set.preimage_prodMap_singleton_subset
+          (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hg)
+        (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
+      (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
+        (orientationLineCross k F y' a ∘ₗ
+          (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _) := by
+  have h := eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross k L g hg a
+  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_comp] at h
+  rw [h]
+  refine TensorProduct.ext' fun u β ↦ ?_
+  induction u using TensorProduct.inductionOn with
+  | tmul c x =>
+    simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.baseChange_tmul, LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul,
+      LinearMap.smul_apply, LinearMap.lTensor_tmul]
+    simp only [ContinuousLinearMap.det, ContinuousLinearEquiv.toLinearMap_toContinuousLinearMap]
+    cases SignType.sign (LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F)) <;>
+      simp [TensorProduct.tmul_neg, TensorProduct.neg_tmul]
+  | add u v hu hv => simp only [TensorProduct.add_tmul, map_add, hu, hv]
 
 end SymplecticGeometry
 
