@@ -279,8 +279,8 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
     have hΓr : MapsTo ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p b)
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1)))
         (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))) := by
-      rw [hρ₁, hr₁, hdisc]
-      exact fun w hw ↦ ball_subset_closedBall (hs.mapsTo_disc _ hQ hw).1
+      rw [hdisc]
+      exact hs.mapsTo_closedBall_updateBox _ hQ
     have := forall_flow_mem_of_mem_boxPieces_of_pos hΦ (by rwa [hr₁]) (by rwa [hr₁]) hΓr
       (by rwa [hρ₁, hr₁]) hb0 hq ht htb
       (by rw [hr₁]; exact closedBall_subset_closedBall hρ₂ hw) (by rwa [hr₁]) he
@@ -512,9 +512,8 @@ sign, with one time bound near the broken chain.** Let the data satisfy the hypo
 
 Then there are `ε₀ > 0`, `a₀ > 0` and `η > 0` with the following property. Let
 `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first point
-and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`, `τ k < a₀`,
-`b < a₀`, `y ∈ S` and `‖v - z‖ < ε₀`. Then for every time `|t| < η` there is `v''` with
-`‖v'' - v‖ < ε` such that:
+and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ k < a₀`, `b < a₀`, `y ∈ S` and
+`‖v - z‖ < ε₀`. Then for every time `|t| < η` there is `v''` with `‖v'' - v‖ < ε` such that:
 * moving the exit point of box `k` and the entrance point of box `k + 1` by the flow for the time
   `t`, and the parameters of these boxes to `τ k * Real.exp (-t)` and `b * Real.exp t`, gives
   again a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`;
@@ -587,7 +586,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
         (D.updateBox (k + 1) ρ₂ r' T).paramChains
           (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
           (Icc 0 a') (k + 2) →
-      τ ∈ univ.pi (fun _ ↦ Icc 0 a) → τ (Fin.last k) < a₀ → b < a₀ → ∀ y ∈ S,
+      τ (Fin.last k) < a₀ → b < a₀ → ∀ y ∈ S,
       ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) → ∀ t, |t| < η →
       ∃ v'' : (D.B k).unstable, ‖v'' - v‖ < ε ∧
         (x₀, (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
@@ -621,7 +620,10 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
         mul_le_mul_of_nonneg_right (hu.le.trans (min_le_right _ _)) (Real.exp_pos _).le
       _ = c := by rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
   refine ⟨min ε₀f ε₀b, lt_min hε₀f hε₀b, a₀, ha₀, η, hη,
-    fun {x₀ τ p b q} hx hτ hτk hb y hy v hv hPx t ht ↦ ?_⟩
+    fun {x₀ τ p b q} hx hτk hb y hy v hv hPx t ht ↦ ?_⟩
+  -- The chain keeps `τ` in `[0, a'] ^ (k + 1)`, inside `[0, a] ^ (k + 1)`.
+  have hτ : τ ∈ univ.pi (fun _ ↦ Icc 0 a) := fun j _ ↦ Icc_subset_Icc_right ha'
+    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
   have hb0 : 0 ≤ b := by
     simpa using ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_mem_pieceChains hx (Fin.last _)).1
   rcases le_total 0 t with ht0 | ht0

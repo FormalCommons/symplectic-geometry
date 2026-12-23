@@ -102,11 +102,11 @@ complementary to `H`. Let `ε > 0`.
 
 Then there are `ε₀ > 0`, `a₀ > 0` and a neighbourhood `U` of `x₁` with the following property.
 Let `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first
-point and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`,
-`τ k < a₀`, `b < a₀`, `y ∈ S`, `‖v - z‖ < ε₀`, and whose entrance point `q.1` into box `k + 1`
-lies in `U`. Then there are a time `|t| < ε` and `v''` with `‖v'' - v‖ < ε` such that, writing
-`τ''` for `τ` with the parameter of box `k` replaced by `τ k * Real.exp (-t)` and `p''` for `p`
-with the exit point of box `k` moved by the flow for the time `t`:
+point and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ k < a₀`, `b < a₀`, `y ∈ S`,
+`‖v - z‖ < ε₀`, and whose entrance point `q.1` into box `k + 1` lies in `U`. Then there are a
+time `|t| < ε` and `v''` with `‖v'' - v‖ < ε` such that, writing `τ''` for `τ` with the
+parameter of box `k` replaced by `τ k * Real.exp (-t)` and `p''` for `p` with the exit point of
+box `k` moved by the flow for the time `t`:
 * `P (τ'', y, v'')` has the first point `x₀` and the pieces `p''`;
 * the chain obtained by moving also the entrance point of box `k + 1` by the flow for the time
   `t`, with parameter `b * Real.exp t` of box `k + 1`, is `P' (snoc τ'' (b * Real.exp t), (y, s),
@@ -181,7 +181,7 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
         (D.updateBox (k + 1) ρ₂ r' T).paramChains
           (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
           (Icc 0 a') (k + 2) →
-      τ ∈ univ.pi (fun _ ↦ Icc 0 a) → τ (Fin.last k) < a₀ → b < a₀ → ∀ y ∈ S,
+      τ (Fin.last k) < a₀ → b < a₀ → ∀ y ∈ S,
       ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) → q.1 ∈ U →
       ∃ t, |t| < ε ∧ ∃ v'' : (D.B k).unstable, ‖v'' - v‖ < ε ∧
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') =
@@ -214,9 +214,9 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
       (contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hx₁ hK hη
   refine ⟨min ε₀m (ε' / 2), lt_min hε₀m (by linarith), a₀, ha₀, {x | ∃ t, |t| < η ∧
     pr ((D.B (k + 1)).readStable (negGradientFlow g hf t x)) ∈ H}, hU,
-    fun {x₀ τ p b q} hx hτ hτk hb y hy v hv hPx hq ↦ ?_⟩
+    fun {x₀ τ p b q} hx hτk hb y hy v hv hPx hq ↦ ?_⟩
   obtain ⟨t, ht, htH⟩ := hq
-  obtain ⟨v'', hv'', hx', hP''⟩ := hmove hx hτ hτk hb y hy v (hv.trans_le (min_le_left _ _)) hPx t
+  obtain ⟨v'', hv'', hx', hP''⟩ := hmove hx hτk hb y hy v (hv.trans_le (min_le_left _ _)) hPx t
     (ht.trans_le (min_le_left _ _))
   refine ⟨t, ht.trans_le (min_le_right _ _), v'', hv''.trans_le (min_le_left _ _), hP'', ?_⟩
   -- The moved chain continues `P (τ'', y, v'')` with `v''` near `z`, so it is a value of `P'`.
@@ -283,7 +283,6 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
   have hrk : D'.r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
   have hρ₁ : D'.ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   have hr₁ : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
-  have hT₁ : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
   obtain ⟨-, hb, hq, hfst⟩ := D'.mem_pieceChains_snoc.1 hx
   rw [Function.update_self] at hq
   have hτ''a : τ'' ∈ univ.pi (fun _ ↦ Icc 0 a) :=
@@ -299,12 +298,7 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     (hE.updateBox hk ρ₂ r' T).disc_eq_and_read_eq_and_mem_paramChains_of_eq
       ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _) (Function.update_self _ _ _)
       (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
-      (fun q hq u hu ↦ by
-        rw [hρ₁] at hu
-        exact ⟨by rw [hT₁]; exact hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩)
-      (fun q hq ↦ by
-        rw [hρ₁, hr₁]
-        exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
+      hs.negGradientFlow_read_eq_updateBox hs.mapsTo_closedBall_updateBox
       (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hy'' hτ''a (fun i ↦ hτ'' i trivial)
       (by rwa [hrk]) hPx''.symm (by rw [hend, Flow.map_zero_apply]) (by rwa [hρ₁]) hQ hνv
   rw [Flow.map_zero_apply] at hent
@@ -315,8 +309,8 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     refine D'.mem_boxPieces_of_read_eq (by rwa [hr₁]) (by rwa [hρ₁, hr₁]) ?_ hq (by rwa [hρ₁])
       ?_ hent
     · -- The disc of the old first pieces maps into the box, since their member is in `Q`.
-      rw [succDisc_apply, ← hfst, hρ₁, hr₁]
-      exact (hs.mapsTo_disc _ hμ).mono_right (sdiff_subset.trans ball_subset_closedBall)
+      rw [succDisc_apply, ← hfst]
+      exact hs.mapsTo_closedBall_updateBox _ hμ
     · rw [hr₁]
       exact ball_subset_closedBall (hs.mapsTo_disc _ hQ hu).1
   · rw [hfst, chainEnd_succ, chainEnd_succ, hend]

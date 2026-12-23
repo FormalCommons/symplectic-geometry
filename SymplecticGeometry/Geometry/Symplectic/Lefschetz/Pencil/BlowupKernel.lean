@@ -38,8 +38,10 @@ condition for the pencil map of the blowup at its regular points off `K`, off th
   derivative of the pencil map of the blowup at its regular points off `K`, off the base locus and
   off the exceptional divisor.
 
-The transfer lifts the blowdown near `x` to a local diffeomorphism `f` into `B.complOpens`
-(`Blowup.exists_isLocalDiffeomorphAt_lift_blowdown`), with which the pencil map agrees
+The transfer lifts the blowdown, a local diffeomorphism off the exceptional divisor
+(`Blowup.isLocalDiffeomorphAt_blowdown_real`), near `x` to a local diffeomorphism `f` into
+`B.complOpens` (`IsLocalDiffeomorphAt.exists_subtypeVal_comp_eventuallyEq`), with which the
+pencil map agrees
 near `x` as `π ∘ f` (`Blowup.pencilMap_eventuallyEq_comp`), and then applies
 `TauCeti.SmoothTwoForm.nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt`.
 
@@ -82,7 +84,8 @@ theorem nondegenerate_restrict_ker_mfderiv_pencilMap_iff
       (((SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).bilinFormAt
           ⟨blowdown c x, hB⟩).restrict
         (mfderiv 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π ⟨blowdown c x, hB⟩).ker).Nondegenerate := by
-  obtain ⟨f, hfd, hf, hfx⟩ := exists_isLocalDiffeomorphAt_lift_blowdown c hx hB
+  obtain ⟨f, hfx, hfd, hf⟩ :=
+    (isLocalDiffeomorphAt_blowdown_real c hx).exists_subtypeVal_comp_eventuallyEq hB
   rw [← hfx]
   refine SmoothTwoForm.nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt
     (I'' := 𝓘(ℝ, Fin 1 → ℂ)) (by simp) hfd (fun v w ↦ ?_)

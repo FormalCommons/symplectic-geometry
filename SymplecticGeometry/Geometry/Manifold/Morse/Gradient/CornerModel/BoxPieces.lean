@@ -282,8 +282,8 @@ theorem mem_boxPieces_of_read_eq {j : ℕ} {γ₁ γ₂ : (D.B j).unstable → (
     obtain ⟨y, hy, hX, rfl⟩ := hq
     have h0 : (0 : (D.B j).unstable) ∈ closedBall 0 (D.ρ₀ j) :=
       mem_closedBall_self ((norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw))
-    have hw0 : w = 0 := congrArg Prod.snd
-      ((D.B j).injOn_read hread (hbox hw hγ₂) (hbox h0 (hγ₁ h0)) he)
+    have hw0 : w = 0 := (D.B j).eq_zero_of_read_eq_read_mk_zero hread hγ₂
+      (closedBall_subset_closedBall hρr hw) (hγ₁ h0) he
     subst hw0
     exact ⟨y, hy, hX, Prod.ext he.symm rfl⟩
 

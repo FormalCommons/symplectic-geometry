@@ -165,14 +165,15 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
 
 /-- A map `f : M → N` that is a `C^n` local diffeomorphism at `x`, with `f x` in an open subset
-`W` of `N`, lifts near `x` to a map `g : M → W` that is a `C^n` local diffeomorphism at `x`: its
-composite with the inclusion `W → N` agrees with `f` near `x`. -/
+`W` of `N`, lifts near `x` to a map `g : M → W` with `g x = f x` that is a `C^n` local
+diffeomorphism at `x`: its composite with the inclusion `W → N` agrees with `f` near `x`. -/
 theorem exists_subtypeVal_comp_eventuallyEq {W : Opens N} {f : M → N} {x : M}
     (hf : IsLocalDiffeomorphAt I J n f x) (hW : f x ∈ W) :
-    ∃ g : M → W, IsLocalDiffeomorphAt I J n g x ∧ Subtype.val ∘ g =ᶠ[𝓝 x] f := by
-  obtain ⟨g, -, hg⟩ :=
+    ∃ g : M → W, g x = ⟨f x, hW⟩ ∧ IsLocalDiffeomorphAt I J n g x ∧
+      Subtype.val ∘ g =ᶠ[𝓝 x] f := by
+  obtain ⟨g, hgx, hg⟩ :=
     hf.contMDiffAt.continuousAt.exists_subtypeVal_comp_eventuallyEq (W.isOpen.mem_nhds hW)
-  exact ⟨g, IsLocalDiffeomorphAt.subtypeVal_comp_iff.1 (hf.congr_of_eventuallyEq hg), hg⟩
+  exact ⟨g, hgx, IsLocalDiffeomorphAt.subtypeVal_comp_iff.1 (hf.congr_of_eventuallyEq hg), hg⟩
 
 end IsLocalDiffeomorphAt
 
