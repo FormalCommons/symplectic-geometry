@@ -1261,7 +1261,9 @@ in *The comparison with weighted Sobolev spaces*, below.
   - `x.movingPullback w α` (`Regular/MovingPullback.lean`), Pardon's
     term: the pullback along `iso y` after `φ α`, `y` the points near the
     marks where `(u τ, t, ℓ τ)` meets the divisor, carried to the fibre;
-    and `x.deriv_movingPullback_eq`: along every variation its derivative
+    and `x.deriv_movingPullback_eq` (on the spheres,
+    `Variation.sectionDeriv_movingSphereOperator`, for the operator
+    `movingSphereOperator`): along every variation its derivative
     at `τ = 0` is that of the regular term, the marks being followed by
     the implicit function theorem, as in
     `ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`.
