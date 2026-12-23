@@ -162,6 +162,24 @@ theorem mk_marking_point_moveMarks_inr (j : M) :
     Quotient.mk _ ((C.moveMarks x hx hn hm).marking.point (.inr j)) = x j := by
   rw [marking_point_moveMarks_inr, Quotient.out_eq]
 
+/-- The projection onto a component of the mark `inl k` of the tree with moved marks is that of
+the mark `inl k` of `C`. -/
+@[simp]
+theorem pointToward_moveMarks_inl (v : C.V) (k : K) :
+    (C.moveMarks x hx hn hm).pointToward v (.inl k) = C.pointToward v (.inl k) :=
+  pointToward_withMarking_of_point_eq C (C.marking_point_moveMarks_inl x hx hn hm k) v
+
+/-- The projection onto a component of the mark `inr j` of the tree with moved marks is the
+projection of the point `x j`. -/
+@[simp]
+theorem pointToward_moveMarks_inr (v : C.V) (j : M) :
+    (C.moveMarks x hx hn hm).pointToward v (.inr j) = C.pointTowardPoint v (x j) :=
+  -- The point `x j` is taken for the gluing data of the tree with moved marks, which is that of
+  -- `C` by `rfl`, so a rewrite with `mk_marking_point_moveMarks_inr` does not apply.
+  (pointTowardPoint_mk_marking_point (C.moveMarks x hx hn hm) v (.inr j)).symm.trans
+    ((congrArg (C.pointTowardPoint v) (C.mk_marking_point_moveMarks_inr x hx hn hm j)).symm.trans
+      (pointTowardPoint_withMarking C _ v _).symm).symm
+
 variable {C x hx hn hm} in
 /-- **Moving marks within their components keeps stability.** If each point `x j` lifts to the
 component of the mark `inr j` of `C`, the tree with moved marks is stable exactly when `C` is:
@@ -703,18 +721,12 @@ theorem exists_pgl_smul_pointToward_remarkTree (hp : p ∈ remarkPositions h)
   rw [← crossRatio_eq_smul _ h0 h1 h2]
   rcases l with k | j
   · rw [remarkCoords_inl, ← hb, coe_toModuli, normalizedCoords_crossRatios_eq_crossRatio hv,
-      ← pointTowardPoint_mk_marking_point (remarkTree hC hp hb) v (.inl k),
-      marking_point_moveMarks_inl, pointTowardPoint_withMarking, pointTowardPoint_mk_marking_point]
+      pointToward_moveMarks_inl]
   · rw [remarkCoords_inr, ← coe_fiberHomeomorph_fiberPoints hC hb
         (proj_eq_of_mem_remarkPositions hp) j, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
       normalizedCoords_of_notMem _ s.none_notMem_range_trans_some,
       ← Function.Embedding.snocNone_def, crossRatios_addMark_snocNone _ _ hv,
-      ← pointTowardPoint_mk_marking_point (remarkTree hC hp hb) v (.inr j)]
-    congr 1
-    -- A rewrite with `mk_marking_point_moveMarks_inr` fails here: the point of the glued curve
-    -- is taken for the gluing data of the tree with moved marks, which is that of `C` by `rfl`.
-    exact (congrArg (C.pointTowardPoint v) (mk_marking_point_moveMarks_inr C _ _ _ _ j)).symm.trans
-      (pointTowardPoint_withMarking C _ v _).symm
+      pointToward_moveMarks_inr]
 
 /-- **The cross ratios of `remarkBase` in normalized coordinates.** At a position `p`, for a
 quadruple `q` and three labels `s` such that the coordinates `remarkCoords s p` of `q 0`, `q 1`,
