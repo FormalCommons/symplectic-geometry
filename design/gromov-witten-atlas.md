@@ -1127,21 +1127,21 @@ differentiated in the base.
      pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`),
      hence first countable.
    - `IsCompact.exists_isOpen_superset_metrizableSpace`, in the new file
-     `Topology/Metrizable/Urysohn.lean`: in a locally compact Hausdorff
-     space where each point has a second countable open neighbourhood,
-     each compact set `K` lies in a metrizable open set `U`. Finitely
-     many such neighbourhoods cover `K`; their union `U` is second
-     countable (Tau Ceti's `TauCeti.secondCountableTopology_union`, by
-     induction) and regular, as an open subset of a locally compact
-     Hausdorff space, so metrizable (Mathlib's
+     `Topology/Metrizable/Urysohn.lean`: in a `T3Space` (such as a
+     locally compact Hausdorff space) where each point of `K` has a
+     second countable open neighbourhood, the compact set `K` lies in a
+     metrizable open set `U`. Finitely many such neighbourhoods
+     cover `K`; their union `U` is second countable (Mathlib's
+     `TopologicalSpace.secondCountableTopology_of_countable_cover`)
+     and, as a subspace, regular and Hausdorff, so metrizable (Mathlib's
      `metrizableSpace_of_t3_secondCountable`).
    - `NodalCurveFamily.locallyCompactSpace` and
      `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
      `StableMap/NodalCurveFamily.lean`, for a base modelled on a
      finite-dimensional space (as `CurveChartModel g n r` is) and, for
-     the first, `[T2Space X]` (a field of `CurveChart`): the total space
-     is locally compact, since `proj` is proper and the base is locally
-     compact; and each point has a second countable open neighbourhood:
+     the first, `[R1Space X]` (given by `[T2Space X]`, a field of
+     `CurveChart`): the total space is locally compact, since `proj`
+     is proper and the base is locally compact; and each point has a second countable open neighbourhood:
      at a smooth point, the image under `incl` of a chart domain of `Y`;
      at a node, the part of the domain of a node chart
      (`exists_nodeChart`) over a chart domain of the base, which the

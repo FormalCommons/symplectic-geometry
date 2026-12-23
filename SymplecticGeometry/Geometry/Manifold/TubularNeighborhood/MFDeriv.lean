@@ -39,9 +39,9 @@ the hom bundle of the pull-backs, which gives Tau Ceti's smoothness in tangent c
 Tau Ceti's theorem asks both manifolds to be second countable. Only the source `M` needs to be
 (`TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq'`): `Q` embeds in `M`, so it is
 second countable, and the image of `g` has a second countable open neighbourhood `U` in `N`
-(`IsLindelof.exists_opens_secondCountableTopology`). Tau Ceti's theorem applies with `U` as
-target, since `A` read in the tangent coordinates of `U` is `A` read in those of `N`
-(`TauCeti.Manifold.inTangentCoordinates_subtypeVal_comp_eventuallyEq`), and the partial
+(`IsLindelof.exists_opens_secondCountableTopology_of_chartedSpace`). Tau Ceti's theorem
+applies with `U` as target, since `A` read in the tangent coordinates of `U` is `A` read in those
+of `N` (`TauCeti.Manifold.inTangentCoordinates_subtypeVal_comp_eventuallyEq`), and the partial
 diffeomorphism it gives, followed by the inclusion of `U`, is the one sought.
 
 ## Main results
@@ -105,7 +105,8 @@ theorem exists_partialDiffeomorph_mfderiv_eq' [I.Boundaryless] [J.Boundaryless]
   have : SecondCountableTopology Q := i.isEmbedding.secondCountableTopology
   have : SecondCountableTopology H' := K.secondCountableTopology
   obtain ⟨U, hgU, hUO', hU⟩ :=
-    (isLindelof_range hg.continuous).exists_opens_secondCountableTopology (H := H') hO' hgO'
+    (isLindelof_range hg.continuous).exists_opens_secondCountableTopology_of_chartedSpace
+      (H := H') hO' hgO'
   -- The data `g` and `A`, read into the open submanifold `U`.
   let g' (q : Q) : U := ⟨g q, hgU (mem_range_self q)⟩
   have hg'c : Continuous g' := hg.continuous.subtype_mk _

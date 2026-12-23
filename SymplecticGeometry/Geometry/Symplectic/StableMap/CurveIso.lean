@@ -34,10 +34,10 @@ real derivative `TauCeti.NodalGluing.Iso.realMFDeriv` of `e`.
   `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt`;
 * `SymplecticGeometry.StableMap.linearization_comp_iso`: if perturbation terms `η` and `η'` on
   the two normalizations are related by `e`, so that `η` at `v ∘ e` and `z` is `η'` at `v` and
-  `e z` followed by `de_z`, then along a smooth family `t ↦ (u' t, ε t)` the vertical
-  linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that of `t ↦ (u' t, ε t)` at `e z`, followed
-  by `de_z`. It differentiates `delbar_comp_iso` with
-  `SymplecticGeometry.StableMap.sectionDeriv_comp`;
+  `e z` followed by `de_z`, then for a smooth family of maps `t ↦ u' t` and any parameters
+  `t ↦ ε t` the vertical linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that of
+  `t ↦ (u' t, ε t)` at `e z`, followed by `de_z`. It differentiates `delbar_comp_iso` with
+  `SymplecticGeometry.StableMap.sectionDeriv_comp_of_isInvertible`, since `de_z` is invertible;
 * `SymplecticGeometry.StableMap.perturbation_comp_iso_symm`: perturbation terms related by `e`
   are related by `e.symm` the other way round;
 * `SymplecticGeometry.StableMap.IsRegularAt.comp_iso` and
@@ -109,15 +109,14 @@ theorem delbar_comp_iso (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') (u' : (Σ j, C'
 /-- **The vertical linearization under an isomorphism of nodal curves.** Let `e` be an
 isomorphism of nodal curves, and let the perturbation terms `η` and `η'` be related by `e`: for
 every map `v` out of the normalization of the target, `η` at `v ∘ e` and `z` is `η'` at `v` and
-`e z` followed by the derivative of `e` at `z`. Along a smooth family `t ↦ (u' t, ε t)`, the
-vertical linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that of `t ↦ (u' t, ε t)` at `e z`,
-followed by the derivative of `e` at `z`. -/
-theorem linearization_comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
-    {η' : Perturbation C' E J}
+`e z` followed by the derivative of `e` at `z`. For a smooth family of maps `t ↦ u' t` and any
+family of parameters `t ↦ ε t`, the vertical linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that
+of `t ↦ (u' t, ε t)` at `e z`, followed by the derivative of `e` at `z`. -/
+theorem linearization_comp_iso {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J} {η' : Perturbation C' E J}
     (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
       η.toFun (v ∘ e) z p = (η'.toFun v (e z) p).comp (e.realMFDeriv z))
-    {u' : ℝ → (Σ j, C' j) → M} {ε : ℝ → E} (hu : IsSmoothFamily I u') (hε : ContDiff ℝ ∞ ε)
+    {u' : ℝ → (Σ j, C' j) → M} {ε : ℝ → E} (hu : IsSmoothFamily I u')
     (z : Σ i, C i) :
     linearization η (fun t ↦ u' t ∘ e) ε z =
       (linearization η' u' ε (e z)).comp (e.realMFDeriv z) := by
@@ -126,18 +125,16 @@ theorem linearization_comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup 
     funext t w
     rw [delbar_comp_iso, hη, ContinuousLinearMap.add_comp]
   rw [linearization_def, linearization_def, hS]
-  refine sectionDeriv_comp (S := fun t w ↦ delbar J (u' t) w + η'.toFun (u' t) w (ε t))
-    ((hu.continuous _).continuousAt) ?_
-  rw [sectionInChart_add]
-  exact (differentiableAt_sectionInChart_delbar J (hu.contMDiffAt (e z).1 (0, (e z).2))).add
-    (η'.differentiableAt_sectionInChart u' ε _ hu hε)
+  exact sectionDeriv_comp_of_isInvertible
+    (S := fun t w ↦ delbar J (u' t) w + η'.toFun (u' t) w (ε t))
+    ((hu.continuous _).continuousAt) (e.isInvertible_realMFDeriv z)
 
 /-- **Regularity under an isomorphism of nodal curves.** Let `e` be an isomorphism of nodal curves
 from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e` as in
 `linearization_comp_iso`. If `(u', p)` is a regular point for `η'` on the curve `d'`, then
 `(u' ∘ e, p)` is a regular point for `η` on the curve `d`. The converse is
 `isRegularAt_comp_iso_iff`. -/
-theorem IsRegularAt.comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
+theorem IsRegularAt.comp_iso {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
     {η' : Perturbation C' E J}
     (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
@@ -154,7 +151,7 @@ theorem IsRegularAt.comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
     (e.symm.isComplexAntilinear_comp_realMFDeriv_of_eq huv hsa)
   refine ⟨fun t ↦ u t ∘ e, ε, rfl, rfl, hu.comp_iso e, hε,
     fun t f ↦ e.comp_apply_fstPoint_eq_comp_apply_sndPoint (hn t) f, fun z ↦ ?_⟩
-  rw [linearization_comp_iso e hη hu hε, hlin]
+  rw [linearization_comp_iso e hη hu, hlin]
   ext v
   -- The goal is this equation read through `ContinuousLinearMap.comp_apply`, which `rw` cannot
   -- use here, since the codomains are tangent spaces at points equal only propositionally.
@@ -182,7 +179,7 @@ theorem perturbation_comp_iso_symm {E : Type*} [NormedAddCommGroup E] [NormedSpa
 nodal curves from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e` as in
 `linearization_comp_iso`. Then `(u' ∘ e, p)` is a regular point for `η` on the curve `d` exactly
 when `(u', p)` is a regular point for `η'` on the curve `d'`. -/
-theorem isRegularAt_comp_iso_iff [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
+theorem isRegularAt_comp_iso_iff {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
     {η' : Perturbation C' E J}
     (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),

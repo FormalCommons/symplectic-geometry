@@ -10,12 +10,14 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import TauCeti.Topology.VectorBundle.Complex.ChernCocycle
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chern
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernClass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ChernTransgression
+import SymplecticGeometry.Topology.VectorBundle.Complex.FreeLoop
 
 /-!
 # The first Chern class of a nondegenerate two-form
@@ -52,9 +54,10 @@ vertical tangent bundle of a mapping torus.
   for every tame almost complex structure and every complex model. The change of tame structure
   is `Tames.freeLoopClutchingNumberHom_eq`, from `AlmostComplex/ChernTransgression.lean`.
 
-On the Hurewicz class of a sphere the Chern homomorphism is minus Tau Ceti's first Chern number
-`IsNondegenerate.firstChernHom` of that sphere, so on a simply connected `M` it is minus
-`IsNondegenerate.homologyFirstChernHom`; this file does not prove it.
+* `IsNondegenerate.chernHomologyHom_hurewiczIntHom`: on the Hurewicz class of a sphere the Chern
+  homomorphism is minus Tau Ceti's first Chern number `IsNondegenerate.firstChernHom` of that
+  sphere. So on a simply connected `M`, where every class is a Hurewicz class, it is minus
+  `IsNondegenerate.homologyFirstChernHom`; this file does not state that consequence.
 
 The family statement is proved over `ℝ × M`: the slices form a nondegenerate two-form on the
 pull-back of `TM` along the projection `ℝ × M → M`, which is compatible with some complex
@@ -75,7 +78,7 @@ public section
 noncomputable section
 
 open _root_.Bundle Module Set SymplecticGeometry.Bundle TauCeti.Bundle.ContinuousComplexStructure
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace TauCeti.SmoothTwoForm
 
@@ -266,10 +269,10 @@ on that torus, for every almost complex structure tamed by `σ` and every model
 **Sign.** On the Hurewicz class `hurewiczIntHom M x 1 a` of `a ∈ π₂(M, x)` its value is
 `-firstChernHom x a`, minus Tau Ceti's first Chern number of the sphere: that class is the torus
 class of the transposed square (`freeLoopTorusClassHom_eq_hurewiczIntHom`), and transposing the
-square negates the clutching number (`torusClutchingNumber_comp_squareSwap`). The lemma is not
-proved here; it is to be `chernHomologyHom_hurewiczIntHom`. So for simply connected `M`, where
-every class is a Hurewicz class, this map is `-homologyFirstChernHom`, the negative of Tau Ceti's
-map of nearly the same name.
+square negates the clutching number (`torusClutchingNumber_comp_squareSwap`); this is
+`IsNondegenerate.chernHomologyHom_hurewiczIntHom`. So for simply connected `M`, where every class
+is a Hurewicz class, this map is `-homologyFirstChernHom`, the negative of Tau Ceti's map of
+nearly the same name.
 
 Tau Ceti determines `clutchingHomologyHom` only on torus classes and on Hurewicz classes, so the
 values on other classes may depend on the choices made in its construction and in that of `J`.
@@ -299,6 +302,21 @@ theorem IsNondegenerate.chernHomologyHom_freeLoopTorusClassHom
       freeLoopClutchingNumberHom G' (J.toContMDiff n).toContinuousComplexStructure.Fiber γ a := by
   rw [chernHomologyHom_def, clutchingHomologyHom_freeLoopTorusClassHom,
     Tames.freeLoopClutchingNumberHom_eq G' G hJ h.exists_compatible.choose_spec.tames n ⊤ γ]
+
+/-- **The Chern homomorphism on Hurewicz classes of spheres.** On the Hurewicz class
+`hurewiczIntHom M x 1 a` of `a ∈ π₂(M, x)`, the Chern homomorphism of `σ` is minus Tau Ceti's
+first Chern number `firstChernHom x a` of that sphere: the Hurewicz class is the torus class of
+`a` read as a loop of based loops (`TauCeti.freeLoopTorusClassHom_freeLoopHomotopyGroupHom`),
+and that torus is the sphere of `a` with its two coordinates exchanged. -/
+@[simp]
+theorem IsNondegenerate.chernHomologyHom_hurewiczIntHom {σ : SmoothTwoForm I M}
+    (h : σ.IsNondegenerate) (x : M) (a : Additive (π_ 2 M x)) :
+    h.chernHomologyHom G (HomotopyGroup.hurewiczIntHom M x 1 a) = -h.firstChernHom x a := by
+  have hJ := h.exists_compatible.choose_spec.tames
+  rw [← ofMul_toMul a, ← freeLoopTorusClassHom_freeLoopHomotopyGroupHom,
+    h.chernHomologyHom_freeLoopTorusClassHom G G hJ ⊤,
+    freeLoopClutchingNumberHom_freeLoopHomotopyGroupHom,
+    h.firstChernHom_eq_clutchingNumberHom G hJ ⊤]
 
 end TauCeti.SmoothTwoForm
 
