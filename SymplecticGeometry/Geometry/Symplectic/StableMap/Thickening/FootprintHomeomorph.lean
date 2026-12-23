@@ -258,8 +258,8 @@ fibre of the chart of `α` over `x.b α` with the new marks `y`
 (`AuxiliaryIso.withAuxiliaryOfApplyEq`, `CurveChart.fibreWithMarks`). -/
 def newMarkingIso :
     AuxiliaryIso 𝓘(ℂ) ∞ (x.newMarking α hy) (α.val.chart.fibreWithMarks (x.b α) y hy).marking :=
-  (x.φ α).withAuxiliaryOfApplyEq (x.newMarkPoint_mem_auxiliaryPositions α hy)
-    (CurveChart.fibrePoint_mem_auxiliaryPositions hy) (x.φ_newMarkPoint α hy)
+  (x.φ α).withAuxiliaryOfApplyEq (x.newMarkPoint_mem_auxiliaryPositions α hy) (Equiv.refl _)
+    fun k ↦ x.φ_newMarkPoint α hy k
 
 /-- The isomorphism of nodal curves underlying `x.newMarkingIso α hy` is that of `x.φ α`. -/
 @[simp]
