@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
@@ -56,11 +56,10 @@ Appendix C); the step on the side of the variations is `ThickenedTrajectory.Vari
 
 The proofs on the spheres adapt `SymplecticGeometry.StableMap.delbar_comp_iso` and
 `SymplecticGeometry.StableMap.linearization_comp_iso`, the same steps for an isomorphism of nodal
-curves, to one sphere component and to a structure that moves with the flow lines. Unlike
-`SymplecticGeometry.StableMap.sectionDeriv_comp`, the derivative on a sphere asks for no
-differentiability of the family in the parameter: composing with the differential of a
-biholomorphism is a continuous linear equivalence, which commutes with the derivative
-(`deriv_comp_continuousLinearEquiv`).
+curves, to one sphere component and to a structure that moves with the flow lines. The
+derivative on a sphere asks for no differentiability of the family in the parameter: the
+differential of a biholomorphism is invertible, so
+`SymplecticGeometry.StableMap.sectionDeriv_comp_of_isInvertible` applies.
 
 ## References
 
@@ -280,24 +279,29 @@ theorem sphereLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Un
     rw [← funext (Variation.map_u_puncturedHomeomorph f v τ), Variation.map_e]
     exact sphereOperator_comp_puncturedHomeomorph f w _ _
       (Variation.cylinderShift_vadd_flowLine_map f v τ) ha z
-  rw [sphereLinearization_def, sphereLinearization_def,
-    StableMap.sectionDeriv_eq_deriv_self
-      ((StableMap.IsSmoothFamily.continuous (v.map f).isSmoothFamily_sphere _).continuousAt),
-    StableMap.sectionDeriv_eq_deriv_self
-      ((StableMap.IsSmoothFamily.continuous v.isSmoothFamily_sphere _).continuousAt)]
-  -- composing with the differential of `φ`, an isomorphism, commutes with the derivative in `τ`
-  have key (B : ℂ →L[ℝ] ℂ) (hB : B.IsInvertible) (R R' : ℝ → ℂ →L[ℝ] E)
-      (hR : ∀ t, R' t = (R t).comp B) : (deriv R 0).comp B = deriv R' 0 := by
-    obtain ⟨e, rfl⟩ := hB
-    rw [← deriv_comp_continuousLinearEquiv, funext hR]
   have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).IsInvertible := by
     have h := (φ.restrictScalars' ℝ).isInvertible_mfderiv (x := z) (by simp)
     rwa [Diffeomorph.coe_restrictScalars'] at h
-  refine key _ hB _ _ fun t ↦ ?_
+  -- composing with the differential of `φ`, an isomorphism, commutes with the derivative in `τ`
+  rw [sphereLinearization_def, sphereLinearization_def]
+  refine (StableMap.sectionDeriv_comp_of_isInvertible
+    (φ := fun b : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ ↦
+      (⟨⟨ε.toIso.vertexEquiv b.1.val,
+        mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 b.1.property⟩,
+        ε.toIso.componentDiffeomorph b.1.val b.2⟩ :
+        Σ _ : {a // a ∉ range y.domain.cylinders}, OnePoint ℂ))
+    (A := fun b ↦ mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ε.toIso.componentDiffeomorph b.1.val) b.2)
+    (z := ⟨⟨a, ha⟩, z⟩)
+    ((StableMap.IsSmoothFamily.continuous (v.map f).isSmoothFamily_sphere _).continuousAt)
+    hB).symm.trans ?_
+  rw [StableMap.sectionDeriv_eq_deriv_self
+      ((StableMap.IsSmoothFamily.continuous (v.map f).isSmoothFamily_sphere _).continuousAt),
+    StableMap.sectionDeriv_eq_deriv_self
+      ((StableMap.IsSmoothFamily.continuous v.isSmoothFamily_sphere _).continuousAt)]
+  refine congrArg (deriv · 0) (funext fun t ↦ ?_)
   rw [StableMap.sectionInChart_def, StableMap.sectionInChart_def]
-  dsimp only
+  dsimp only [Function.comp_apply]
   rw [hop t, hpt t, hpt 0]
-  exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 end ThickenedTrajectory
 
