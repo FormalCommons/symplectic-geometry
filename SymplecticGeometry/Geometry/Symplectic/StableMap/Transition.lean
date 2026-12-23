@@ -44,6 +44,9 @@ curve; here the curve moves along the base of the first chart.
   `c'.fibre b'₀`.
 * `SymplecticGeometry.StableMap.HasTransitions 𝒰`: every such arrow, from a curve of any chart
   with new marks to a fibre of a chart of the family `𝒰`, has a transition.
+* `SymplecticGeometry.CurveChart.Transition.fibreMap t`: the continuous map of a transition `t`,
+  from the pairs of a position in its open set and a point of the total space of the first chart
+  over it, to the total space of the second chart.
 
 ## Main results
 
@@ -52,9 +55,8 @@ curve; here the curve moves along the base of the first chart.
 * `SymplecticGeometry.CurveChart.incl_normalizationLift_mem_markSet_iff`: off the flag points, the
   lift of the normalization meets the marks of the chart exactly at the marks of the curve.
 * `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
-* `SymplecticGeometry.CurveChart.Transition.fibreHomeomorph_iso_eq`: the arrows of a
-  transition, read in the total space of the second chart, are values of the continuous map of
-  its last field.
+* `SymplecticGeometry.CurveChart.Transition.fibreHomeomorph_iso_eq_fibreMap`: the arrows of a
+  transition, read in the total space of the second chart, are values of its continuous map.
 * `SymplecticGeometry.StableMap.HasTransitions.mono`: a subfamily of a family with transitions has
   transitions.
 
@@ -370,19 +372,39 @@ theorem base_center (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) : t.base �
   c'.eq_of_fibreHomeomorph (fun z ↦ (t.iso ⟨_, t.center_mem⟩).toIso (ψ₀.toIso.symm z)) fun z ↦ by
     rw [t.fibreHomeomorph_iso_center, Iso.apply_symm_apply]
 
+variable (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀)
+
+/-- **The continuous map of a transition.** At a position `s ∈ O` and a point `x` of the total
+space of `c` over the base point of `s`, it is the image, in the total space of `c'`, of the point
+of the glued curve over `x` under the homeomorphism of glued curves that the arrow `iso s` gives.
+It is continuous, nodes included (`Transition.continuous_fibreMap`). -/
+def fibreMap : {p : t.O × c.X // c.family.proj p.2 = p.1.val.val.1} → c'.X := fun p ↦
+  (c'.fibreHomeomorph (t.base p.val.1) ((t.iso p.val.1).toIso.gluedCurveHomeomorph
+    ((c.fibreHomeomorph p.val.1.val.val.1).symm
+      ⟨p.val.2, c.family.mem_fibre_iff.mpr p.property⟩)) : c'.X)
+
+theorem fibreMap_def (p : {p : t.O × c.X // c.family.proj p.2 = p.1.val.val.1}) :
+    t.fibreMap p =
+      (c'.fibreHomeomorph (t.base p.val.1) ((t.iso p.val.1).toIso.gluedCurveHomeomorph
+        ((c.fibreHomeomorph p.val.1.val.val.1).symm
+          ⟨p.val.2, c.family.mem_fibre_iff.mpr p.property⟩)) : c'.X) :=
+  (rfl)
+
+/-- **The map of a transition is continuous**, nodes included. -/
+theorem continuous_fibreMap : Continuous t.fibreMap := by
+  rw [show t.fibreMap = _ from funext t.fibreMap_def]
+  exact t.continuous_fibreHomeomorph_iso
+
 /-- **The arrows of a transition through its continuous map.** For `s ∈ O` and a point `w` of the
 normalization of the fibre with the new marks given by `s`, the point of the total space of `c'`
-that `iso s` gives to `w` is the value of the continuous map of
-`Transition.continuous_fibreHomeomorph_iso` at `s` and the point of the total space of `c` that
-`w` gives. -/
-theorem fibreHomeomorph_iso_eq (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) (s : t.O)
+that `iso s` gives to `w` is the value of `Transition.fibreMap` at `s` and the point of the total
+space of `c` that `w` gives. -/
+theorem fibreHomeomorph_iso_eq_fibreMap (s : t.O)
     (w : Σ i, (c.fibreWithMarks s.val.val.1 s.val.val.2 s.val.property).X i) :
     (c'.fibreHomeomorph (t.base s) (Quotient.mk _ ((t.iso s).toIso w)) : c'.X) =
-      c'.fibreHomeomorph (t.base s) ((t.iso s).toIso.gluedCurveHomeomorph
-        ((c.fibreHomeomorph s.val.val.1).symm
-          ⟨c.fibreHomeomorph s.val.val.1 (Quotient.mk _ w),
-            (c.fibreHomeomorph s.val.val.1 (Quotient.mk _ w)).property⟩)) := by
-  rw [Subtype.coe_eta, Homeomorph.symm_apply_apply]
+      t.fibreMap ⟨(s, c.fibreHomeomorph s.val.val.1 (Quotient.mk _ w)),
+        c.family.mem_fibre_iff.mp (c.fibreHomeomorph s.val.val.1 (Quotient.mk _ w)).property⟩ := by
+  rw [fibreMap_def, Subtype.coe_eta, Homeomorph.symm_apply_apply]
   -- The normalization of a fibre with new marks is that of the fibre, up to unfolding
   -- `fibreWithMarks`, so `rw` cannot find the quotient map of `gluedCurveHomeomorph_mk`.
   exact congrArg (fun q ↦ (c'.fibreHomeomorph (t.base s) q : c'.X))
