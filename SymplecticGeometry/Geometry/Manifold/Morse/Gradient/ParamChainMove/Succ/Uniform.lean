@@ -649,7 +649,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
     exact ⟨v'', hv'', hx', hP''⟩
   · have hτt := hgrow (hτ _ (mem_univ _)).1 hτk (t := -t)
       (by rw [← abs_of_nonpos ht0]; exact ht.le)
-    obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx hτ y hy v (hv.trans_le (min_le_right _ _))
+    obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx y hy v (hv.trans_le (min_le_right _ _))
       hPx t (by linarith [abs_lt.1 ht, min_le_right ηf ηb]) ht0 (hτt.trans (min_le_right _ _))
       (hτt.trans ((min_le_left _ _).trans (min_le_left _ _)))
     exact ⟨v'', hv'', hx', hP''⟩
