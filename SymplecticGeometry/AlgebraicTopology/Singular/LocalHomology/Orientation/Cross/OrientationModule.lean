@@ -509,8 +509,8 @@ the identification of `((k ⊗ o_E) ⊗ (k ⊗ o_F)) ⊗ (k ⊗ o_G)` with `k �
 `(E × F) × G`, followed by the identification along `(E × F) × G ≃ E × (F × G)`, is the
 associator of the tensor product followed by the identification through `F × G`. -/
 theorem baseChangeOrientationModuleCrossEquiv_assoc :
-    ((TensorProduct.congr (baseChangeOrientationModuleCrossEquiv k E F)
-        (LinearEquiv.refl k (k ⊗[ℤ] orientationModule G))).trans
+    (((baseChangeOrientationModuleCrossEquiv k E F).rTensor
+        (k ⊗[ℤ] orientationModule G)).trans
         (baseChangeOrientationModuleCrossEquiv k (E × F) G)).trans
         ((LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _) =
       (TensorProduct.assoc k _ _ _).trans
@@ -518,8 +518,8 @@ theorem baseChangeOrientationModuleCrossEquiv_assoc :
           (k ⊗[ℤ] orientationModule E)).trans
           (baseChangeOrientationModuleCrossEquiv k E (F × G))) := by
   refine LinearEquiv.toLinearMap_injective (TensorProduct.ext_threefold fun x y z ↦ ?_)
-  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
-    LinearEquiv.refl_apply, LinearEquiv.lTensor_tmul, TensorProduct.assoc_tmul,
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.rTensor_tmul,
+    LinearEquiv.lTensor_tmul, TensorProduct.assoc_tmul,
     baseChangeOrientationModuleCrossEquiv_tmul_assoc]
 
 
@@ -586,7 +586,6 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_assoc :
     (baseChangeOrientationModuleCrossEquiv_assoc k (E := E) (F := F) (G := G)))
     ((LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _ x)
   simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
-    ← LinearEquiv.rTensor_trans_lTensor, LinearEquiv.lTensor_refl, LinearEquiv.trans_refl,
     LinearEquiv.symm_rTensor, LinearEquiv.symm_lTensor] at h
   simp only [LinearEquiv.trans_apply, h, LinearEquiv.apply_symm_apply]
 

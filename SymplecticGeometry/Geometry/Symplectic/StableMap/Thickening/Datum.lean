@@ -310,6 +310,17 @@ theorem pullback_eq_pullback_const (η : c.family.RelativeForms I M)
   ext v
   rw [pullback_apply, pullback_apply]
 
+/-- The pullback for a constant map, on a tangent vector at a point, is unchanged when the value
+of the map, the point and the vector are replaced by equal ones; the tangent spaces at the two
+points are both `ℂ`, so the two vectors can be compared. -/
+theorem pullback_const_congr (η : c.family.RelativeForms I M) {m : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {y y' : M} {z z' : Σ i, X i}
+    {v : TangentSpace 𝓘(ℝ, ℂ) z.2} {v' : TangentSpace 𝓘(ℝ, ℂ) z'.2} (hy : y = y') (hz : z = z')
+    (hv : v = v') :
+    c.pullback η φ (fun _ ↦ y) z v = c.pullback η φ (fun _ ↦ y') z' v' := by
+  subst hy hz hv
+  rfl
+
 /-- **The pullback along a composite**, on a tangent vector: for an arrow `φ` from a marked curve
 to another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of
 `η` along `φ` followed by `ψ`, for a map `u`, at `z` and on `v`, is the pullback along `ψ` at
@@ -332,11 +343,7 @@ theorem pullback_trans_apply (η : c.family.RelativeForms I M) {ι' Flag' : Type
     exact (c.pullback_apply η ψ (fun _ ↦ u z) (φ z) _).symm
   rw [pullback_apply]
   refine key _ (AuxiliaryIso.trans_apply φ ψ z) _ ?_
-  rw [← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso,
-    ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def, AuxiliaryIso.toIso_trans]
-  -- The chain rule, applied to `v`. `ContinuousLinearMap.comp_apply` cannot be rewritten here:
-  -- the tangent spaces of the composite and of its factors differ in their dependent types.
-  exact DFunLike.congr_fun (Iso.realMFDeriv_trans φ.toIso ψ.toIso z) v
+  exact AuxiliaryIso.mfderiv_trans_apply φ ψ z v
 
 /-- **The pullback along a composite**, as linear maps: for an arrow `φ` from a marked curve to
 another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of `η`
