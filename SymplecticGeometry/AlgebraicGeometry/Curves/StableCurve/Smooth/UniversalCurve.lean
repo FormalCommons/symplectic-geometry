@@ -890,12 +890,13 @@ positions in `s` share one coordinate, the two others share another one. Then th
 read in `ℂ`, is smooth at `y₀`.
 
 One of the labels of `t`, whose coordinates are `0`, `1`, `∞`, has a coordinate `d` that is
-neither of the two. If the pairs are the positions `{0, 3}` and `{1, 2}`, or `{0, 2}` and
-`{1, 3}`, the value at `q` is near `y₀` the product of the values at `q 0, q 1, q 2, d` and at
-`q 0, d, q 2, q 3` (`apply_eq_coe_mul`), which are finite at `y₀`
-(`apply_eq_crossRatioOfPair_of_normalizedCoords_eq`) and have three marks with distinct
+neither of the two (`exists_normalizedCoords_ne_of_two_pairs`). If the pairs are the positions
+`{0, 3}` and `{1, 2}`, or `{0, 2}` and `{1, 3}`, the value at `q` is near `y₀` the product of the
+values at `q 0, q 1, q 2, d` and at `q 0, d, q 2, q 3` (`apply_eq_coe_mul`), which are finite at
+`y₀` (`apply_eq_crossRatioOfPair_of_normalizedCoords_eq`) and have three marks with distinct
 coordinates, so they are smooth (`contMDiffAt_affineChart_apply_curveSmoothLocus`). If the pairs
-are `{0, 1}` and `{2, 3}`, the value at `q` is `∞`, so this case does not occur. -/
+are `{0, 1}` and `{2, 3}`, the value at `q` is `∞` (`apply_eq_crossRatioOfPair_of_two_pairs`), so
+this case does not occur. -/
 theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curveSmoothLocus L}
     {t : Fin 3 ↪ L} (ht : (y₀ : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source)
     {q : Fin 4 ↪ Option L}
@@ -911,45 +912,25 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
       y₀ := by
   set w := ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
   have hw : w ∈ moduliSet (Option L) := (y₀ : Moduli (Option L)).property
-  obtain ⟨N, hN_def⟩ : ∃ N, N = normalizedCoords w (t.trans .some) := ⟨_, rfl⟩
-  rw [← hN_def] at hN
+  obtain ⟨k, l, hkl, rfl⟩ := Finset.card_eq_two.1 hs
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hN
+  have hwq := apply_eq_crossRatioOfPair_of_two_pairs hw hkl hN
   -- A label of `t` whose coordinate is that of no mark of `q`.
-  obtain ⟨d, hd⟩ : ∃ d : Option L, ∀ i, N (q i) ≠ N d := by
-    obtain ⟨i₀, hi₀⟩ : s.Nonempty := Finset.card_pos.1 (by omega)
-    obtain ⟨j₀, hj₀⟩ : sᶜ.Nonempty :=
-      Finset.card_pos.1 (by rw [Finset.card_compl, Fintype.card_fin]; omega)
-    rw [Finset.mem_compl] at hj₀
-    have hUV (i : Fin 4) : N (q i) = N (q i₀) ∨ N (q i) = N (q j₀) := by
-      by_cases hi : i ∈ s
-      · exact .inl ((hN i i₀).2 (iff_of_true hi hi₀))
-      · exact .inr ((hN i j₀).2 (iff_of_false hi hj₀))
-    have hself (k : Fin 3) :
-        N ((t.trans .some) k) = ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] k := by
-      rw [hN_def, normalizedCoords_apply_self]
-    by_contra! hc
-    have hk (k : Fin 3) : ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] k = N (q i₀) ∨
-        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] k = N (q j₀) := by
-      obtain ⟨i, hi⟩ := hc ((t.trans .some) k)
-      rw [← hself, ← hi]
-      exact hUV i
-    generalize N (q i₀) = U at hk
-    generalize N (q j₀) = V at hk
-    have h0 := hk 0
-    have h1 := hk 1
-    have h2 := hk 2
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
-    rcases h0 with rfl | rfl <;> rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;>
-      simp_all [eq_comm]
-  have hdq (i : Fin 4) : q i ≠ d := fun h ↦ hd i (by rw [h])
+  obtain ⟨m, hm⟩ := exists_normalizedCoords_ne_of_two_pairs hN
+  obtain ⟨N, hN_def⟩ : ∃ N, N = normalizedCoords w (t.trans .some) := ⟨_, rfl⟩
+  rw [← hN_def] at hN hm
+  set d := (t.trans .some) m
+  have hdq (i : Fin 4) : q i ≠ d := fun h ↦ hm i (by rw [h])
+  have hd (i : Fin 4) : N (q i) ≠ N d := hm i
+  have hd' (i : Fin 4) : N d ≠ N (q i) := (hm i).symm
   -- The values at quadruples whose marks have one coincidence of coordinates.
-  have hval (r : Fin 4 ↪ Option L) {k l : Fin 4} (hkl : k ≠ l) (h : N (r k) = N (r l))
-      (hne : ∀ m, m ≠ k → m ≠ l → N (r m) ≠ N (r k)) : w r = OnePoint.crossRatioOfPair ℂ k l :=
-    apply_eq_crossRatioOfPair_of_normalizedCoords_eq hw hkl (hN_def ▸ rfl) (hN_def ▸ h.symm)
+  have hval (r : Fin 4 ↪ Option L) {a b : Fin 4} (hab : a ≠ b) (h : N (r a) = N (r b))
+      (hne : ∀ c, c ≠ a → c ≠ b → N (r c) ≠ N (r a)) : w r = OnePoint.crossRatioOfPair ℂ a b :=
+    apply_eq_crossRatioOfPair_of_normalizedCoords_eq hw hab (hN_def ▸ rfl) (hN_def ▸ h.symm)
       (hN_def ▸ hne)
-  have hsm (r : Fin 4 ↪ Option L) (hr : w r ≠ OnePoint.infty) (k : Fin 4)
-      (h : ∀ i j, i ≠ k → j ≠ k → i ≠ j → N (r i) ≠ N (r j)) :=
-    contMDiffAt_affineChart_apply_curveSmoothLocus ht hr k (hN_def ▸ h)
+  have hsm (r : Fin 4 ↪ Option L) (hr : w r ≠ OnePoint.infty) (a : Fin 4)
+      (h : ∀ i j, i ≠ a → j ≠ a → i ≠ j → N (r i) ≠ N (r j)) :=
+    contMDiffAt_affineChart_apply_curveSmoothLocus ht hr a (hN_def ▸ h)
   -- The quadruples `q 0, q 1, q 2, d` and `q 0, d, q 2, q 3`.
   let q₁ : Fin 4 ↪ Option L := ⟨![q 0, q 1, q 2, d], by
     rw [Fin.injective_four_iff]
@@ -962,38 +943,31 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
   have h : ⇑q = ![q 0, q 1, q 2, q 3] := by
     ext i
     fin_cases i <;> simp
-  have hfin {r : Fin 4 ↪ Option L} {k l : Fin 4} (hr : w r = OnePoint.crossRatioOfPair ℂ k l)
-      (hkl : OnePoint.crossRatioOfPair ℂ k l ≠ OnePoint.infty) : w r ≠ OnePoint.infty :=
-    hr ▸ hkl
-  -- The pairs of `q` are `{0, 3}`, `{1, 2}`, or `{0, 2}`, `{1, 3}`, or `{0, 1}`, `{2, 3}`.
-  have hcases : ∀ s : Finset (Fin 4), s.card = 2 → s = {0, 1} ∨ s = {0, 2} ∨ s = {0, 3} ∨
-      s = {1, 2} ∨ s = {1, 3} ∨ s = {2, 3} := by
-    decide
+  have hfin {r : Fin 4 ↪ Option L} {a b : Fin 4} (hr : w r = OnePoint.crossRatioOfPair ℂ a b)
+      (hab : OnePoint.crossRatioOfPair ℂ a b ≠ OnePoint.infty) : w r ≠ OnePoint.infty :=
+    hr ▸ hab
+  -- The pairs of `q` are `{0, 3}`, `{1, 2}`, or `{0, 2}`, `{1, 3}`: the pairs `{0, 1}`, `{2, 3}`
+  -- would make the value at `q` infinite (`apply_eq_crossRatioOfPair_of_two_pairs`).
+  have e (i j : Fin 4) (h : (i = k ∨ i = l ↔ j = k ∨ j = l)) : N (q i) = N (q j) :=
+    (hN i j).2 h
+  have n (i j : Fin 4) (h : ¬(i = k ∨ i = l ↔ j = k ∨ j = l)) : N (q i) ≠ N (q j) :=
+    fun h' ↦ h ((hN i j).1 h')
   have hpairs : (N (q 3) = N (q 0) ∧ N (q 2) = N (q 1) ∧ N (q 0) ≠ N (q 1)) ∨
-      (N (q 2) = N (q 0) ∧ N (q 3) = N (q 1) ∧ N (q 0) ≠ N (q 1)) ∨
-      (N (q 1) = N (q 0) ∧ N (q 3) = N (q 2) ∧ N (q 0) ≠ N (q 2)) := by
-    rcases hcases s hs with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact .inr (.inr ⟨(hN 1 0).2 (by decide), (hN 3 2).2 (by decide),
-        fun h ↦ absurd ((hN 0 2).1 h) (by decide)⟩)
-    · exact .inr (.inl ⟨(hN 2 0).2 (by decide), (hN 3 1).2 (by decide),
-        fun h ↦ absurd ((hN 0 1).1 h) (by decide)⟩)
-    · exact .inl ⟨(hN 3 0).2 (by decide), (hN 2 1).2 (by decide),
-        fun h ↦ absurd ((hN 0 1).1 h) (by decide)⟩
-    · exact .inl ⟨(hN 3 0).2 (by decide), (hN 2 1).2 (by decide),
-        fun h ↦ absurd ((hN 0 1).1 h) (by decide)⟩
-    · exact .inr (.inl ⟨(hN 2 0).2 (by decide), (hN 3 1).2 (by decide),
-        fun h ↦ absurd ((hN 0 1).1 h) (by decide)⟩)
-    · exact .inr (.inr ⟨(hN 1 0).2 (by decide), (hN 3 2).2 (by decide),
-        fun h ↦ absurd ((hN 0 2).1 h) (by decide)⟩)
-  have hd' (i : Fin 4) : N d ≠ N (q i) := (hd i).symm
-  rcases hpairs with ⟨e30, e21, n01⟩ | ⟨e20, e31, n01⟩ | ⟨e10, e32, n02⟩
+      (N (q 2) = N (q 0) ∧ N (q 3) = N (q 1) ∧ N (q 0) ≠ N (q 1)) := by
+    fin_cases k <;> fin_cases l
+    all_goals first
+      | exact absurd rfl hkl
+      | exact .inl ⟨e 3 0 (by decide), e 2 1 (by decide), n 0 1 (by decide)⟩
+      | exact .inr ⟨e 2 0 (by decide), e 3 1 (by decide), n 0 1 (by decide)⟩
+      | exact absurd (hwq.trans (by simp)) hq
+  rcases hpairs with ⟨e30, e21, n01⟩ | ⟨e20, e31, n01⟩
   · -- The pairs `{0, 3}` and `{1, 2}`: the two factors take the value `0` at `y₀`.
     have hv₁ : w q₁ = OnePoint.crossRatioOfPair ℂ 1 2 := hval q₁ (by decide) (by simp [h₁, e21])
-      (fun m hm1 hm2 ↦ by
-        fin_cases m <;> simp [h₁, n01, hd'] at hm1 hm2 ⊢)
+      (fun c hc1 hc2 ↦ by
+        fin_cases c <;> simp [h₁, n01, hd'] at hc1 hc2 ⊢)
     have hv₂ : w q₂ = OnePoint.crossRatioOfPair ℂ 0 3 := hval q₂ (by decide) (by simp [h₂, e30])
-      (fun m hm1 hm2 ↦ by
-        fin_cases m <;> simp [h₂, e21, Ne.symm n01, hd'] at hm1 hm2 ⊢)
+      (fun c hc1 hc2 ↦ by
+        fin_cases c <;> simp [h₂, e21, Ne.symm n01, hd'] at hc1 hc2 ⊢)
     refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_coe_eq_mul h₁ h₂ h
       (hfin hv₁ (by simp)) (hfin hv₂ (by simp)) (hsm q₁ (hfin hv₁ (by simp)) 1 ?_)
       (hsm q₂ (hfin hv₂ (by simp)) 0 ?_)
@@ -1004,11 +978,11 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
         simp [h₂, e21, e30, n01, Ne.symm n01, hd, hd'] at hi hj hij ⊢
   · -- The pairs `{0, 2}` and `{1, 3}`: the two factors take the value `1` at `y₀`.
     have hv₁ : w q₁ = OnePoint.crossRatioOfPair ℂ 0 2 := hval q₁ (by decide) (by simp [h₁, e20])
-      (fun m hm1 hm2 ↦ by
-        fin_cases m <;> simp [h₁, Ne.symm n01, hd'] at hm1 hm2 ⊢)
+      (fun c hc1 hc2 ↦ by
+        fin_cases c <;> simp [h₁, Ne.symm n01, hd'] at hc1 hc2 ⊢)
     have hv₂ : w q₂ = OnePoint.crossRatioOfPair ℂ 0 2 := hval q₂ (by decide) (by simp [h₂, e20])
-      (fun m hm1 hm2 ↦ by
-        fin_cases m <;> simp [h₂, e31, Ne.symm n01, hd'] at hm1 hm2 ⊢)
+      (fun c hc1 hc2 ↦ by
+        fin_cases c <;> simp [h₂, e31, Ne.symm n01, hd'] at hc1 hc2 ⊢)
     refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_coe_eq_mul h₁ h₂ h
       (hfin hv₁ (by simp)) (hfin hv₂ (by simp)) (hsm q₁ (hfin hv₁ (by simp)) 0 ?_)
       (hsm q₂ (hfin hv₂ (by simp)) 0 ?_)
@@ -1017,23 +991,6 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
     · intro i j hi hj hij
       fin_cases i <;> fin_cases j <;>
         simp [h₂, e20, e31, n01, Ne.symm n01, hd, hd'] at hi hj hij ⊢
-  · -- The pairs `{0, 1}` and `{2, 3}`: the value at `q 0, q 1, q 2, d` is `∞`, but it is
-    -- the product of the finite values at `q` and at `q 0, q 3, q 2, d`.
-    exfalso
-    let q₃ : Fin 4 ↪ Option L := ⟨![q 0, q 3, q 2, d], by
-      rw [Fin.injective_four_iff]
-      simp [hdq]⟩
-    have h₃ : ⇑q₃ = ![q 0, q 3, q 2, d] := Function.Embedding.coeFn_mk _ _
-    have hv₁ : w q₁ = OnePoint.crossRatioOfPair ℂ 0 1 := hval q₁ (by decide) (by simp [h₁, e10])
-      (fun m hm1 hm2 ↦ by
-        fin_cases m <;> simp [h₁, Ne.symm n02, hd'] at hm1 hm2 ⊢)
-    have hv₃ : w q₃ = OnePoint.crossRatioOfPair ℂ 1 2 := hval q₃ (by decide) (by simp [h₃, e32])
-      (fun m hm1 hm2 ↦ by
-        fin_cases m <;> simp [h₃, e32, n02, hd'] at hm1 hm2 ⊢)
-    have h₃₀ : w q₃ = ((0 : ℂ) : OnePoint ℂ) := by simp [hv₃]
-    have hmul := apply_eq_coe_mul hw h h₃ h₁ (OnePoint.coe_affineChart_of_ne_infty hq).symm h₃₀
-    rw [hv₁, OnePoint.crossRatioOfPair_zero_one] at hmul
-    exact OnePoint.coe_ne_infty _ hmul.symm
 
 /-! ### The complex structure of the fibres -/
 
