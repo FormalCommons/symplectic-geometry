@@ -21,6 +21,11 @@ For finite sets `I = J`, `LinearEquiv.piFinsetCongr` reads a family on `I` as a 
 the linear version of `Equiv.piCongrSet` for finite sets. It identifies the products over two
 finite sets that are equal but not by definition, such as `(K ∖ I) ∖ (J ∖ I)` and `K ∖ J`.
 
+For finite sets `I ⊆ J ⊆ K`, `LinearEquiv.piFinsetSdiffSdiff` splits a family over `K ∖ I`
+into its restrictions to `K ∖ J` and to `J ∖ I`: it is `LinearEquiv.piFinsetSdiff` for
+`J ∖ I ⊆ K ∖ I`, with the factor over `(K ∖ I) ∖ (J ∖ I)` read over `K ∖ J` by
+`LinearEquiv.piFinsetCongr`, and the two factors exchanged.
+
 The lemmas `LinearEquiv.piFinsetSdiff_symm_apply_of_mem` and
 `LinearEquiv.piFinsetSdiff_symm_apply_of_notMem` evaluate the gluing at an index of `I` and of
 `J ∖ I` without a `dite`, as Tau Ceti's `Representation.externalPiExtend_apply_of_mem` and
@@ -106,6 +111,45 @@ theorem piFinsetSdiff_symm_apply_of_notMem (h : I ⊆ J)
     (p : (∀ i : I, M i) × ∀ i : (J \ I : Finset ι), M i) {j : J} (hj : (j : ι) ∉ I) :
     (piFinsetSdiff R M h).symm p j = p.2 ⟨j, Finset.mem_sdiff.2 ⟨j.property, hj⟩⟩ := by
   simp [hj]
+
+/-- **The splitting of a family over `K ∖ I` along `I ⊆ J ⊆ K`**: the linear equivalence
+`(∀ i : K ∖ I, M i) ≃ (∀ i : K ∖ J, M i) × (∀ i : J ∖ I, M i)` that takes the restrictions to
+`K ∖ J` and to `J ∖ I` (`LinearEquiv.fst_piFinsetSdiffSdiff_apply`,
+`LinearEquiv.snd_piFinsetSdiffSdiff_apply`). It is the splitting `piFinsetSdiff` along
+`J ∖ I ⊆ K ∖ I`, with `(K ∖ I) ∖ (J ∖ I)` identified with `K ∖ J` by `piFinsetCongr`, followed
+by the exchange of the two factors. -/
+def piFinsetSdiffSdiff {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    (∀ i : (K \ I : Finset ι), M i) ≃ₗ[R]
+      (∀ i : (K \ J : Finset ι), M i) × ∀ i : (J \ I : Finset ι), M i :=
+  piFinsetSdiff R M (Finset.sdiff_subset_sdiff hJK subset_rfl) ≪≫ₗ
+    (LinearEquiv.refl R _).prodCongr (piFinsetCongr R M (sdiff_sdiff_sdiff_cancel_right hIJ)) ≪≫ₗ
+    LinearEquiv.prodComm R _ _
+
+theorem piFinsetSdiffSdiff_def {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    piFinsetSdiffSdiff R M hIJ hJK =
+      piFinsetSdiff R M (Finset.sdiff_subset_sdiff hJK subset_rfl) ≪≫ₗ
+        (LinearEquiv.refl R _).prodCongr
+          (piFinsetCongr R M (sdiff_sdiff_sdiff_cancel_right hIJ)) ≪≫ₗ
+        LinearEquiv.prodComm R _ _ :=
+  (rfl)
+
+/-- The first component of the splitting of a family over `K ∖ I` along `I ⊆ J ⊆ K` is its
+restriction to `K ∖ J`. -/
+@[simp]
+theorem fst_piFinsetSdiffSdiff_apply {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (x : ∀ i : (K \ I : Finset ι), M i) (j : (K \ J : Finset ι)) :
+    (piFinsetSdiffSdiff R M hIJ hJK x).1 j =
+      x ⟨j, Finset.sdiff_subset_sdiff subset_rfl hIJ j.property⟩ :=
+  (rfl)
+
+/-- The second component of the splitting of a family over `K ∖ I` along `I ⊆ J ⊆ K` is its
+restriction to `J ∖ I`. -/
+@[simp]
+theorem snd_piFinsetSdiffSdiff_apply {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (x : ∀ i : (K \ I : Finset ι), M i) (j : (J \ I : Finset ι)) :
+    (piFinsetSdiffSdiff R M hIJ hJK x).2 j =
+      x ⟨j, Finset.sdiff_subset_sdiff hJK subset_rfl j.property⟩ :=
+  (rfl)
 
 end LinearEquiv
 
