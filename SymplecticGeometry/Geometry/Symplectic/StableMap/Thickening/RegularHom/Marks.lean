@@ -29,12 +29,15 @@ spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and
   `ThickenedMap.b_eq_of_hom f α`. It fixes every point of the total space of the chart
   (`ThickenedMap.chartPoint_map_hom_apply`), so
   `SymplecticGeometry.CurveChart.exists_eq_eqToHom_of_fibreHomeomorph` applies.
-* `SymplecticGeometry.StableMap.ThickenedMap.φ_hom_apply`: the same, point by point.
+* `SymplecticGeometry.StableMap.ThickenedMap.markingIso_trans_φ`,
+  `SymplecticGeometry.StableMap.ThickenedMap.φ_hom_apply`: the same, as `markingIso` followed by
+  `y.φ α`, and point by point.
 * `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_φ_eq_comp_hom`: the real derivative of
   `x.φ α` at `z` is that of `y.φ α` at `ε z` composed with the real derivative of `ε` at `z`, by
   the chain rule `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans` for `y.φ α` after
-  `markingIso`, whose isomorphism of curves is `ε`; the composite is `x.φ α` once the equality of
-  base points is substituted.
+  `markingIso`, whose isomorphism of curves is `ε`: by `markingIso_trans_φ`, the composite is
+  `x.φ α` followed by an arrow `eqToHom` between the fibres, which does not change the derivative
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`).
 * `SymplecticGeometry.StableMap.ThickenedMap.apply_marking_point_inr`: an isomorphism `e` of the
   marked curves with `y.u ∘ e = x.u` sends the `k`-th extra mark of `x` for `α` to the `σ k`-th
   one of `y`, where `σ` is the permutation of `markingIso e he α`; for `e = ε` this is the case
@@ -115,6 +118,15 @@ theorem φ_hom_apply (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
   rw [← symm_trans_markingIso_trans_φ f α, AuxiliaryIso.trans_apply,
     AuxiliaryIso.symm_apply_apply, AuxiliaryIso.trans_apply, coe_markingIso]
 
+/-- **An arrow of thickened maps intertwines the isomorphisms to the fibres**, as arrows: for an
+arrow `f : x ⟶ y` with underlying isomorphism of curves `ε`, the arrow `markingIso ε _ α`
+followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` given by `x.b α = y.b α`. -/
+theorem markingIso_trans_φ (f : x ⟶ y) (α : A) :
+    (markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α).trans (y.φ α) =
+      (x.φ α).trans (eqToHom (congrArg α.val.chart.fibre (b_eq_of_hom f α))) := by
+  rw [← symm_trans_markingIso_trans_φ f α, ← AuxiliaryIso.trans_assoc,
+    AuxiliaryIso.self_trans_symm, AuxiliaryIso.refl_trans]
+
 /-- **The differential of `x.φ α` through an arrow of thickened maps.** For an arrow `f : x ⟶ y`
 with underlying isomorphism of curves `ε`, the real derivative of `x.φ α` at `z` is that of
 `y.φ α` at `ε z` composed with the real derivative of `ε` at `z`, all three read as maps
@@ -124,26 +136,16 @@ theorem mfderiv_φ_eq_comp_hom (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) ((homToElements f).hom.toIso z)).comp
         ((homToElements f).hom.toIso.realMFDeriv z) := by
   -- Read the isomorphism of curves as that of the arrow `markingIso` between the curves marked by
-  -- `x.marking α` and `y.marking α`, so that the chain rule for arrows applies.
-  rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α]
-  set ε := markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α
-  -- Generalize the base point `y.b α`, so that the equality of base points can be substituted.
-  have key : ∀ {b} (h : x.b α = b) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ (y.marking α)
-      (α.val.chart.fibre b).marking), (∀ z, ψ (ε z) = DFunLike.coe
-        (F := AuxiliaryIso 𝓘(ℂ) ∞ (α.val.chart.fibre (x.b α)).marking
-          (α.val.chart.fibre b).marking) (eqToHom (congrArg α.val.chart.fibre h)) (x.φ α z)) →
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z =
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ (ε.toIso z)).comp (ε.toIso.realMFDeriv z) := by
-    intro b h ψ hψ
-    subst h
-    simp only [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply] at hψ
-    have hc : ⇑(x.φ α) = ⇑(ε.trans ψ) := funext fun z ↦ by rw [AuxiliaryIso.trans_apply, hψ]
-    rw [hc, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
-    -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
-    -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
-    -- so the two sides agree only once `TangentSpace` is unfolded.
-    rfl
-  exact key (b_eq_of_hom f α) (y.φ α) fun z ↦ by rw [coe_markingIso, φ_hom_apply]
+  -- `x.marking α` and `y.marking α`; following `x.φ α` by the arrow `eqToHom` between the
+  -- fibres does not change its derivative, and the composite is `markingIso` followed by
+  -- `y.φ α`, so that the chain rule for arrows applies.
+  rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α,
+    ← AuxiliaryMarkedCurve.mfderiv_trans_eqToHom (congrArg _ (b_eq_of_hom f α)) (x.φ α) z,
+    ← markingIso_trans_φ, AuxiliaryIso.mfderiv_trans, Iso.realMFDeriv_def]
+  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
+  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
+  -- so the two sides agree only once `TangentSpace` is unfolded.
+  rfl
 
 /-- **The extra marks under an isomorphism of thickened maps**: an isomorphism `e` of the marked
 curves of `x` and `y` with `y.u ∘ e = x.u` sends the `k`-th extra mark of `x` for a datum `α` to
