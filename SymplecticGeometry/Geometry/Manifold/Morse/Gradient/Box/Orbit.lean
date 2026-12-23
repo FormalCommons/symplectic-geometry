@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
@@ -25,9 +24,7 @@ or reaches `c` as a vector of the unstable or the stable subspace of `B`, as sma
   chart value there, as a stable vector, is eventually as small as wanted, and not `0` unless
   the orbit is the rest point `c`, since the chart is injective and sends `c` to `0`.
 * Where the chart reads the stable set of `c` in the range of `P`, an orbit in that set is read
-  with velocity in the range of `P`; and any chart reads an orbit through a point that is not
-  critical with nonzero velocity, since `-∇f` does not vanish there and the derivative of the
-  chart is injective.
+  with velocity in the range of `P`.
 
 In the gluing through several boxes, the first vector is where the chains leave a box and the
 second where they enter the next one.
@@ -44,8 +41,6 @@ second where they enter the next one.
   arbitrarily small norm.
 * `SymplecticGeometry.NegGradientBoxChart.P_deriv_comp_negGradientFlow`: an orbit in the stable
   set is read with velocity in the range of `P`.
-* `SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`: a chart reads an orbit through a
-  point that is not critical with nonzero velocity.
 
 ## References
 
@@ -56,7 +51,7 @@ second where they enter the next one.
 
 public section
 
-open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
+open Bundle Filter Metric Set Topology TauCeti
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -200,34 +195,6 @@ theorem P_deriv_comp_negGradientFlow {ρ : ℝ}
       ⟨_, LinearMap.mem_range.2 hw⟩
   exact ((B.P.hasFDerivAt.comp_hasDerivAt 0 hγ).congr_of_eventuallyEq
     (hrange.mono fun t ht ↦ ht.symm)).unique hγ
-
-omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- **The chart reads an orbit away from the critical points with nonzero velocity.** Let `q` be
-a chart of the maximal `C¹` atlas of `M` and `x` a point of its source that is not a critical
-point of `f`. Then the velocity at time `0` of the orbit `t ↦ q (φ t x)` read in `q` is not
-`0`. -/
-theorem _root_.SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero
-    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {x : M}
-    (hx : x ∈ q.source) (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) :
-    deriv (fun t ↦ q (negGradientFlow g hf t x)) 0 ≠ 0 := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The velocity is the derivative of `q` at `x` applied to `-∇f x`.
-  have hγ := isMIntegralCurve_negGradientFlow g hf x 0
-  beta_reduce at hγ
-  rw [Flow.map_zero_apply] at hγ
-  have h := Manifold.hasDerivAt_comp_curve (g := q) (γ := fun t ↦ negGradientFlow g hf t x)
-    (t := 0) (by rw [Flow.map_zero_apply]; exact mdifferentiableAt_of_mem_maximalAtlas hq hx) hγ
-  rw [Flow.map_zero_apply] at h
-  rw [show (fun t ↦ q (negGradientFlow g hf t x)) = q ∘ fun t ↦ negGradientFlow g hf t x from rfl,
-    h.deriv]
-  intro h0
-  have hinv := isInvertible_mfderiv_extend hq hx
-  rw [OpenPartialHomeomorph.extend_coe, modelWithCornersSelf_coe, Function.id_comp] at hinv
-  -- `-∇f x ≠ 0`, since `x` is not a critical point, and the derivative of `q` is injective.
-  refine hxc (mem_criticalPoints.2 (mvfderiv_eq_zero_iff.1 (mgradient_eq_zero_iff.1
-    (neg_eq_zero.1 (hinv.injective ?_)))))
-  rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply, map_zero]
-  exact congrArg _ h0
 
 end NegGradientBoxChart
 

@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Icc
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
@@ -46,7 +45,11 @@ by the step.
   `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` asks for.
 * `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readStable_and_isCompl_span_mvfderiv`: the
   four hypotheses of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` for the slice
-  coordinate at the entrance point, from the data of one transition between two box charts.
+  coordinate at the entrance point, from the data of one transition between two box charts. It
+  puts together `NegGradientBoxChart.contMDiffOn_stableEquivRange_readStable`,
+  `NegGradientBoxChart.apply_readStable_eq_zero_of_forall_eq_projectionOnto` (the slice coordinate
+  vanishes at the entrance point), `mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow` and
+  `NegGradientBoxChart.deriv_comp_readStable_negGradientFlow_ne_zero`.
 * `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain`: for every `n`, a
   parametrization with exit graphs of chains through the first `n + 1` boxes, for the data with
   the radii and transition times of the boxes `1, …, n` changed, whose chains at the parameter
@@ -83,10 +86,22 @@ namespace NegGradientBoxChart
 
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M}
 
+/-- **The slice coordinate vanishes at the point it is centred at.** Let `x` be a point whose chart
+value `z₀` in the box chart `B` lies in the range of `B.P`, `W` and `C` complementary subspaces of
+that range, and `pr` the projection of `w - z₀` onto `W` along `C`. Then `pr` vanishes at the
+stable coordinate of `x`. -/
+theorem apply_readStable_eq_zero_of_forall_eq_projectionOnto (B : NegGradientBoxChart g hf c)
+    {x : M} {hP : B.q x ∈ range B.P} {W C : Submodule ℝ (LinearMap.range (B.P : E →ₗ[ℝ] E))}
+    (hC : IsCompl W C) {pr : B.stable → W}
+    (hpr : ∀ w, pr w = Submodule.projectionOnto W C hC (B.stableEquivRange w - ⟨_, hP⟩)) :
+    pr (B.readStable x) = 0 := by
+  rw [hpr, ← B.stableEquivRange_symm_mk_eq_readStable hP, ContinuousLinearEquiv.apply_symm_apply,
+    sub_self, map_zero]
+
 /-- **The slice coordinate at the entrance point is a transverse section of the flow.** Let `B`
-and `B'` be box charts at `c` and `c'`, `φ` the negative gradient flow and `T` a time. Let `z` be
+and `B'` be box charts at `c ≠ c'`, `φ` the negative gradient flow and `T` a time. Let `z` be
 a point of the target of `B.q` with `‖z‖ < ρ`, such that `x₀ = B.q.symm z` lies in the unstable
-set of `c`, is not `c'`, and has its forward orbit tending to `c'`, and such that every point `w`
+set of `c` and has its forward orbit tending to `c'`, and such that every point `w`
 of the closed ball of radius `ρ` with `B.q.symm w` in that unstable set has `B.P w = 0`. Let every
 point `w` of the closed ball of radius `ρ'` with `B'.q.symm w` in the stable set of `c'` lie in
 the range of `B'.P`, and let `x₁ = φ T x₀` lie in the source of `B'.q`, with chart value `z₀` in
@@ -99,14 +114,14 @@ Then `π` is `C¹` at `x₁`, `π x₁ ∈ H`, the derivative of `π` at `x₁` 
 the line it spans is complementary to `H`: these are the hypotheses of
 `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` for `π`, `x₁`, `H` and the field `-∇f`. -/
 theorem contMDiffAt_readStable_and_isCompl_span_mvfderiv (B : NegGradientBoxChart g hf c)
-    {c' : M} (B' : NegGradientBoxChart g hf c') {T ρ ρ' : ℝ} {z : E} (hz : z ∈ B.q.target)
-    (hzρ : ‖z‖ < ρ) (hzU : B.q.symm z ∈ Flow.unstableSet (negGradientFlow g hf) c)
+    {c' : M} (B' : NegGradientBoxChart g hf c') (hcc : c ≠ c') {T ρ ρ' : ℝ} {z : E}
+    (hz : z ∈ B.q.target) (hzρ : ‖z‖ < ρ)
+    (hzU : B.q.symm z ∈ Flow.unstableSet (negGradientFlow g hf) c)
     (hU : ∀ w ∈ closedBall (0 : E) ρ,
       B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c → B.P w = 0)
     (hS' : ∀ w ∈ closedBall (0 : E) ρ',
       B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' → w ∈ range B'.P)
     (hx₀ : Tendsto (fun t ↦ negGradientFlow g hf t (B.q.symm z)) atTop (𝓝 c'))
-    (hx₀c : B.q.symm z ≠ c')
     (hT : negGradientFlow g hf T (B.q.symm z) ∈ B'.q.source)
     (hPT : B'.q (negGradientFlow g hf T (B.q.symm z)) ∈ range B'.P)
     (hTρ : ‖B'.q (negGradientFlow g hf T (B.q.symm z))‖ < ρ')
@@ -127,79 +142,24 @@ theorem contMDiffAt_readStable_and_isCompl_span_mvfderiv (B : NegGradientBoxChar
         (negGradientFlow g hf T (B.q.symm z))
         (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf T (B.q.symm z)))) H := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  set φ := negGradientFlow g hf
-  set x₀ := B.q.symm z
-  set x₁ := φ T x₀
-  set ψ : M → ((B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _)) :=
-    fun x ↦ pr (B'.readStable x)
-  -- The slice coordinate is an affine map `Λ` of the chart value.
-  set Λ : E →L[ℝ] ((B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _)) :=
-    LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ C hC) ∘L
-    B'.P.codRestrict (LinearMap.range (B'.P : E →ₗ[ℝ] E)) (LinearMap.mem_range_self _)
-  set a : ((B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _)) :=
-    Submodule.projectionOnto _ C hC ⟨_, hPT⟩
-  have hψ_eq (x : M) : ψ x = Λ (B'.q x) - a := by
-    simp only [ψ, hpr, map_sub, stableEquivRange_readStable, a, Λ, ContinuousLinearMap.comp_apply,
-      LinearMap.coe_toContinuousLinearMap']
-    congr 2
-  have hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, ((B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _)))
-      1 ψ x₁ := by
-    rw [show ψ = (fun y ↦ Λ y - a) ∘ B'.q from funext hψ_eq]
-    exact (Λ.contDiff.sub contDiff_const).contMDiff.contMDiffAt.comp x₁
-      (contMDiffAt_of_mem_maximalAtlas B'.mem_maximalAtlas_one hT)
-  have hψ0 : ψ x₁ = 0 := by
-    simp only [ψ, hpr, ← B'.stableEquivRange_symm_mk_eq_readStable hPT,
-      ContinuousLinearEquiv.apply_symm_apply]
-    exact (congrArg _ (sub_self (⟨_, hPT⟩ : LinearMap.range (B'.P : E →ₗ[ℝ] E)))).trans (map_zero _)
-  -- The derivative of `ψ` along the field is the velocity of `ψ` along the orbit of `x₁`.
-  have hγ := isMIntegralCurve_negGradientFlow g hf x₁ 0
-  beta_reduce at hγ
-  rw [Flow.map_zero_apply] at hγ
-  have hψγ := Manifold.hasDerivAt_comp_curve (g := ψ) (γ := fun t ↦ φ t x₁) (t := 0)
-    (by rw [Flow.map_zero_apply]; exact hψ.mdifferentiableAt one_ne_zero) hγ
-  rw [Flow.map_zero_apply] at hψγ
-  have hderiv : mvfderiv 𝓘(ℝ, E) ψ x₁ (-mgradient 𝓘(ℝ, E) f x₁) =
-      deriv (fun t ↦ ψ (φ t x₁)) 0 :=
-    hψγ.deriv.symm
-  -- That velocity is `Λ u`, for the velocity `u` of the orbit read in `B'`.
-  set u := deriv (fun t ↦ B'.q (φ t x₁)) 0
-  have hqγ : HasDerivAt (fun t ↦ B'.q (φ t x₁)) u 0 :=
-    (hasDerivAt_comp_negGradientFlow g hf B'.mem_maximalAtlas_one
-      (by rwa [Flow.map_zero_apply])).differentiableAt.hasDerivAt
-  have hΛ : HasDerivAt (fun t ↦ ψ (φ t x₁)) (Λ u) 0 := by
-    simp only [hψ_eq]
-    exact (Λ.hasFDerivAt.comp_hasDerivAt 0 hqγ).sub_const a
-  -- `x₁` is not a rest point: otherwise `x₀` would be one too, hence the limit `c'` of its orbit.
-  -- So `u ≠ 0`.
-  have hu0 : u ≠ 0 := by
-    refine deriv_comp_negGradientFlow_ne_zero B'.mem_maximalAtlas_one hT fun hcrit ↦ hx₀c ?_
-    have hfix (t : ℝ) : φ t x₀ = x₀ := by
-      have h₀ : φ (-T) x₁ = x₀ := Flow.map_neg_apply_map _ _ _
-      rw [← h₀, ← Flow.map_add, add_comm, Flow.map_add, negGradientFlow_eq_self g hf hcrit]
-    exact tendsto_nhds_unique (by simp [hfix]) hx₀
-  -- The orbit of `x₁` lies in the stable set of `c'`, so `u` lies in the range of `B'.P`.
-  have hPu : B'.P u = u := B'.P_deriv_comp_negGradientFlow hS' hT hTρ
-    ((Flow.apply_mem_stableSet_iff φ T).2 (Flow.mem_stableSet.2 hx₀))
-  have hmem : u ∈ LinearMap.range (B'.P : E →ₗ[ℝ] E) := ⟨u, hPu⟩
-  -- By the velocity step, `(u, 0)` lies in the transported tangent space, so `u ∈ W`.
-  have hV := B.rangeProdKerEquiv_symm_deriv_mem_transportedTangent B' hz hzρ hzU hU hT
-  rw [hqγ.deriv, show u = ((⟨u, hmem⟩ : LinearMap.range (B'.P : E →ₗ[ℝ] E)) : E) from rfl,
-    rangeProdKerEquiv_symm_apply_range] at hV
-  have hW : (⟨u, hmem⟩ : LinearMap.range (B'.P : E →ₗ[ℝ] E)) ∈
-      (B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _) :=
-    Submodule.mem_comap.2 (by rwa [LinearMap.inl_apply])
-  have hΛu : Λ u = ⟨⟨u, hmem⟩, hW⟩ := by
-    simp only [Λ, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
-    convert Submodule.projectionOnto_apply_left hC ⟨⟨u, hmem⟩, hW⟩ using 2
-    ext
-    simp [hPu]
-  have hne : mvfderiv 𝓘(ℝ, E) ψ x₁ (-mgradient 𝓘(ℝ, E) f x₁) ≠ 0 := by
-    rw [hderiv, hΛ.deriv, hΛu]
-    simpa [Subtype.ext_iff] using hu0
-  refine ⟨hψ, ?_, hne, ?_⟩
-  · rw [show pr (B'.readStable x₁) = ψ x₁ from rfl, hψ0]
+  set x₁ := negGradientFlow g hf T (B.q.symm z)
+  -- `pr` is a continuous affine map of the stable coordinate read in the range of `B'.P`.
+  have hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, (B.transportedTangent B' T z).comap (LinearMap.inl ℝ _ _))
+      1 (fun x ↦ pr (B'.readStable x)) x₁ := by
+    simp only [hpr]
+    exact ((LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ C hC)).contDiff.comp
+      (contDiff_id.sub contDiff_const)).contMDiff.contMDiffAt.comp x₁
+      (B'.contMDiffOn_stableEquivRange_readStable.contMDiffAt (B'.q.open_source.mem_nhds hT))
+  -- The derivative along `-∇f` is the velocity along the orbit.
+  have hderiv := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+    (hψ.mdifferentiableAt one_ne_zero)
+  refine ⟨hψ, ?_, ?_, ?_⟩
+  · rw [B'.apply_readStable_eq_zero_of_forall_eq_projectionOnto hC hpr]
     exact H.zero_mem
-  rwa [hderiv]
+  · rw [hderiv]
+    exact B.deriv_comp_readStable_negGradientFlow_ne_zero B' hcc hz hzρ hzU hU hS' hx₀ hT hPT hTρ
+      hC hpr
+  · rwa [hderiv]
 
 end NegGradientBoxChart
 
@@ -398,9 +358,9 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     (negGradientFlow g hf t (negGradientFlow g hf T x₀)))) 0)
   -- The slice coordinate is a transverse section of the flow at the entrance point.
   have hzρ' := mem_closedBall_zero_iff.2 hzρ.le
-  have hsl := (D.B k).contMDiffAt_readStable_and_isCompl_span_mvfderiv (D.B (k + 1))
+  have hsl := (D.B k).contMDiffAt_readStable_and_isCompl_span_mvfderiv (D.B (k + 1)) hcc
     (hρq hzρ') hzρ ((hU _ hzρ').2 ((D.B k).unstableEquivKer z).property) (fun w hw ↦ (hU w hw).1)
-    (fun w hw ↦ (hS' w hw).1) hz (symm_unstableEquivKer_ne hU hcc hzρ hz) hsrc hPT hTρ hC hpr hH
+    (fun w hw ↦ (hS' w hw).1) hz hsrc hPT hTρ hC hpr hH
   refine ⟨ρ₂, r', T, C, hC, pr, ⟨hPT, hpr⟩, H, hH, hsl, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P',
     ε', hε', ν, ⟨lt_min hδ₂' hr'.1, min_le_right _ _⟩, hr'.1, hr'.2,
     { hs with
