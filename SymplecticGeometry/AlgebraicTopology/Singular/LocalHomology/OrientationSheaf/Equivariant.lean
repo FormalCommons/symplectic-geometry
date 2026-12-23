@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
-public import SymplecticGeometry.Topology.Sheaves.Equivariant
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 
 /-!
 # The equivariant structure of the orientation sheaf
@@ -22,11 +22,24 @@ Nothing more is asked of the action: every homeomorphism of `M` maps the manifol
 itself (`IsLocalHomeomorph.preimage_modelWithCorners_interior`), and the transport is
 built on the interior.
 
+For groups acting on `M` and `N` through `σ` and `ρ`, a monoid hom `π` between them, and a local
+homeomorphism `f : M → N` with `f ∘ σ g = ρ (π g) ∘ f`, the isomorphism `f^* 𝔬_N ≅ 𝔬_M` of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` is equivariant
+(`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`). By the criterion
+`SymplecticGeometry.EquivariantStructure.IsHom.of_pullbackPushforwardUnit_app`, it suffices to
+compare the two sides on the images of sections of `𝔬_N` under the unit of the pullback adjunction
+along `f`. There the inverse of the transport along a homeomorphism `h` is the unit along `h`
+followed by the isomorphism `h^* 𝔬 ≅ 𝔬`, and each side becomes, by the composition law, the unit
+along a composite followed by the isomorphism of that composite: of `f ∘ σ g` on one side and of
+`ρ (π g) ∘ f` on the other. These maps are equal.
+
 ## Main declarations
 
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
   isomorphism of `g` is the transport along `ρ g`
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`).
+* `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
+  of orientation sheaves along an equivariant local homeomorphism is equivariant.
 
 ## References
 
@@ -107,5 +120,42 @@ theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G 
       (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k I I
         (ρ g).toContinuousMap (ρ g).isHomeomorph) :=
   (rfl)
+
+section LocalHomeomorph
+
+variable {N : Type w} [TopologicalSpace N] [T2Space N] {H' : Type*} [TopologicalSpace H']
+  (I' : ModelWithCorners ℝ E H') [ChartedSpace H' N]
+
+/-- **The isomorphism of orientation sheaves along an equivariant local homeomorphism is
+equivariant.** Let groups `G` and `G'` act on `M` and `N` by homeomorphisms through `σ` and `ρ`,
+let `π : G →* G'`, and let `f : M → N` be a local homeomorphism with
+`f (σ g x) = ρ (π g) (f x)`. Then the isomorphism `f^* 𝔬_N ≅ 𝔬_M` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` is equivariant, from the pullback along `f` of
+the equivariant structure of `𝔬_N` restricted along `π` to the equivariant structure of
+`𝔬_M`. -/
+theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} [Group G]
+    [Group G'] (σ : G →* (M ≃ₜ M)) (ρ : G' →* (N ≃ₜ N)) (π : G →* G') (f : C(M, N))
+    (hf : IsLocalHomeomorph f) (hfσ : ∀ g x, f (σ g x) = ρ (π g) (f x)) :
+    EquivariantStructure.IsHom
+      (((orientationSheafEquivariantStructure k I' ρ).comap π).pullback (TopCat.ofHom f) hfσ)
+      (orientationSheafEquivariantStructure k I σ)
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf).hom := by
+  refine .of_pullbackPushforwardUnit_app _ _ _ fun g U ↦ ?_
+  rw [orientationSheafEquivariantStructure_iso, EquivariantStructure.comap_iso,
+    orientationSheafEquivariantStructure_iso]
+  -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
+  simp only [Functor.mapIso_inv, TopCat.Sheaf.forget, ObjectProperty.ι_map]
+  rw [← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
+      I I (σ g).toContinuousMap (σ g).isHomeomorph,
+    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
+      k I' I' (ρ (π g)).toContinuousMap (ρ (π g)).isHomeomorph,
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app,
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app_assoc]
+  -- the two composites agree by `hfσ`
+  exact
+    pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
+      k I I' (ContinuousMap.ext (hfσ g)) _ _ U
+
+end LocalHomeomorph
 
 end SymplecticGeometry

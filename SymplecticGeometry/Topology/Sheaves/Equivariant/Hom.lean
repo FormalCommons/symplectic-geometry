@@ -34,8 +34,10 @@ functorial in `φ`.
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
   equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap`,
   `IsHom.pullback`, the criterion `IsHom.of_pullbackAction_comp` for a morphism out of a
-  pullback, and its case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks;
-  and `IsHom.pullbackCompIsoOfEq_inv_app` and `IsHom.pullbackCompIsoOfEq_hom_app` for the
+  pullback, and its case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
+  criterion `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
+  images of sections under the unit of the pullback adjunction; and
+  `IsHom.pullbackCompIsoOfEq_inv_app` and `IsHom.pullbackCompIsoOfEq_hom_app` for the
   identification of the pullbacks along two composable equivariant maps, which
   `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
@@ -230,6 +232,36 @@ pulled-back structures. -/
 theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
     IsHom (e₁.pullback f hf) (e₂.pullback f hf) ((Sheaf.pullback A f).map φ) :=
   .of_comp_pullbackAction hf hf _ (hφ.pullback_map_comp_pullbackAction f hf)
+
+/-- A morphism `ψ : f^* F ⟶ F₁` from the pullback of a `G`-equivariant sheaf `F` along an
+equivariant map `f` to a `G`-equivariant sheaf `F₁` on `X` is equivariant for the pulled-back
+structure and `e₁` if it commutes with the inverses of the isomorphisms of each `g` on the images
+of sections of `F` under the unit `F ⟶ f_* f^* F`: for a section of `F` over `U`, its image under
+the unit, then `ψ`, then the inverse of the isomorphism of `g` of `e₁`, is its image under the
+inverse of the isomorphism of `g` of `e`, then the unit over `ρ(g)⁻¹ U`, then `ψ`, read over
+`f⁻¹ (ρ(g)⁻¹ U) = σ(g)⁻¹ (f⁻¹ U)`. -/
+theorem IsHom.of_pullbackPushforwardUnit_app {F : Y.Sheaf A} {e : EquivariantStructure ρ F}
+    {F₁ : X.Sheaf A} {e₁ : EquivariantStructure σ F₁} (hf : ∀ g x, f (σ g x) = ρ g (f x))
+    (ψ : (Sheaf.pullback A f).obj F ⟶ F₁)
+    (h : ∀ g U, (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
+        ψ.hom.app (op ((Opens.map f).obj U)) ≫ (e₁.iso g).inv.app (op ((Opens.map f).obj U)) =
+      (e.iso g).inv.app (op U) ≫
+        (Sheaf.pullbackPushforwardUnit f F).app (op ((Opens.map (actionHom ρ g)).obj U)) ≫
+          ψ.hom.app (op ((Opens.map f).obj ((Opens.map (actionHom ρ g)).obj U))) ≫
+            F₁.obj.map (eqToHom (congrArg op (map_map_actionHom_obj f hf g U)))) :
+    IsHom (e.pullback f hf) e₁ ψ :=
+  .of_pullbackAction_comp hf ψ fun g ↦
+    Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ by
+      rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
+        Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
+        ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
+        ObjectProperty.homMk_hom, NatTrans.comp_app,
+        ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ g) _ ((Opens.map f).obj U)).hom]
+      simp only [Category.assoc]
+      rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
+        pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
+        ← Sheaf.pushforwardObjIso_hom_app, Iso.inv_hom_id_app, Category.comp_id, h g U]
+      simp only [← ψ.hom.naturality]))
 
 end Group
 

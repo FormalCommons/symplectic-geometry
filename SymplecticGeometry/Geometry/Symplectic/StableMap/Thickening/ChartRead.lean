@@ -44,6 +44,9 @@ For the topology of the thickened space, induced by the graph map:
 * `SymplecticGeometry.StableMap.thickened.eventually_inter_subset`: if the points of the image in
   the charts of `c₀` that lie in a closed set `S` of `M × ((γ : A) → γ.val.chart.X)` have their
   `α`-coordinates in an open set `W`, the same holds for every `c` near `c₀`.
+* `SymplecticGeometry.StableMap.thickened.eventually_forall_u_notMem`: if `x₀.u` misses a closed
+  set `K` of `M`, so does `x.u` for every representative `x` of every class near the class of
+  `x₀`.
 * `SymplecticGeometry.StableMap.thickened.continuousAt_graphPoint`: `graphPoint` is continuous
   along maps into the thickened space and the smooth locus that are continuous and stay over
   `chartBase`. The image in the charts is a graph over the compact fibre, every point of which it
@@ -307,6 +310,33 @@ theorem thickened.eventually_inter_subset (α : A) {c₀ : thickened Jfam g n β
       (Finset.ne_empty_of_mem α.property)).continuousAt.preimage_mem_nhds
     ((TopologicalSpace.Compacts.isOpen_subsets_of_isOpen hU).mem_nhds (hsub.mpr h))] with c hc
   exact hsub.mp hc
+
+/-- **Representatives of nearby classes keep missing a closed set.** Let `A` be a set of data
+that is not empty, `x₀` a thickened map of the thickened space of `A`, and `K` a closed subset of
+`M` that `x₀.u` misses. Then for every class `c` in a neighbourhood of the class of `x₀`, every
+thickened map `x` of class `c` has `x.u` missing `K`. -/
+theorem thickened.eventually_forall_u_notMem (hA : A ≠ ∅) (x₀ : ThickenedMap Jfam β A)
+    (hx₀ : Finite (Aut x₀)) {K : Set M} (hK : IsClosed K) (h : ∀ z, x₀.u z ∉ K) :
+    ∀ᶠ c in 𝓝 (ObjectProperty.IsoClasses.mk x₀ hx₀),
+      ∀ (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)),
+        ObjectProperty.IsoClasses.mk x hx = c → ∀ z, x.u z ∉ K := by
+  have hU : IsOpen (Prod.fst ⁻¹' Kᶜ : Set (M × ((γ : A) → γ.val.chart.X))) :=
+    hK.isOpen_compl.preimage continuous_fst
+  -- The image of `x₀` in the charts lies over the complement of `K`.
+  have h₀ : ((graph Jfam β A (ObjectProperty.IsoClasses.mk x₀ hx₀)).2.1 :
+      Set (M × ((γ : A) → γ.val.chart.X))) ⊆ Prod.fst ⁻¹' Kᶜ := by
+    intro q hq
+    rw [graph_mk] at hq
+    obtain ⟨w, rfl⟩ := x₀.mem_chartImage_iff.mp hq
+    exact h w
+  filter_upwards [(continuous_fst_snd_graph hA).continuousAt.preimage_mem_nhds
+    ((TopologicalSpace.Compacts.isOpen_subsets_of_isOpen hU).mem_nhds h₀)] with c hc x hx hxc z
+  subst hxc
+  have hm : (x.u z, fun γ ↦ x.chartPoint γ z) ∈
+      (graph Jfam β A (ObjectProperty.IsoClasses.mk x hx)).2.1 := by
+    rw [graph_mk]
+    exact x.mk_mem_chartImage z
+  exact hc hm
 
 /-- **The point over `y` is continuous along continuous choices in the fibres.** Let `h` be a map
 to the thickened space of `A` and `y` a map to the smooth locus of the family of the chart of
