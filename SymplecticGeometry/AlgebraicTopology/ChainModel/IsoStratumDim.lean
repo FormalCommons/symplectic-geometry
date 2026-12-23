@@ -35,7 +35,8 @@ is the same for `X` at `s` and for `Y` at `e.idxIso s`.
 
 * `SymplecticGeometry.PLCell.Iso.closedStratumPairIso`: an isomorphism of cells `e` with
   `e.idxIso s = t` induces an isomorphism of the pairs `X.closedStratumPair s` and
-  `Y.closedStratumPair t`; it is compatible with `Iso.refl`, `Iso.trans` and `Iso.symm`.
+  `Y.closedStratumPair t`; it is compatible with the identities, composites and inverses of the
+  groupoid of cells.
 * `SymplecticGeometry.PLCell.Iso.closedStratumPairHom`: its underlying map of pairs, the
   homeomorphism of `e` restricted to the closed stratum.
 
@@ -93,8 +94,8 @@ theorem closedStratumPairHom_fst_apply (e : X.Iso Y) {s : X.Idx} {t : Y.Idx}
 
 /-- The map of pairs induced by the identity of a cell is the identity. -/
 @[simp]
-theorem closedStratumPairHom_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
-    (Iso.refl X).closedStratumPairHom h = 𝟙 _ := by
+theorem closedStratumPairHom_id (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s) :
+    Iso.closedStratumPairHom (𝟙 X) h = 𝟙 _ := by
   rw [closedStratumPairHom, ← TopPair.ofInclusionMap_id]
   congr 1
   ext
@@ -103,10 +104,10 @@ theorem closedStratumPairHom_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
 /-- The composite of the maps of pairs induced by two isomorphisms of cells is the map of pairs
 induced by their composite. -/
 @[reassoc (attr := simp)]
-theorem closedStratumPairHom_comp (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx}
+theorem closedStratumPairHom_comp (e : X ⟶ Y) (f : Y ⟶ Z) {s : X.Idx} {t : Y.Idx}
     {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) :
     e.closedStratumPairHom h ≫ f.closedStratumPairHom h' =
-      (e.trans f).closedStratumPairHom (by rw [trans_idxIso, OrderIso.trans_apply, h, h']) := by
+      Iso.closedStratumPairHom (e ≫ f) (by rw [comp_idxIso, OrderIso.trans_apply, h, h']) := by
   rw [closedStratumPairHom, closedStratumPairHom, closedStratumPairHom,
     ← TopPair.ofInclusionMap_comp]
   congr 1
@@ -115,45 +116,45 @@ theorem closedStratumPairHom_comp (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y
 
 /-- An isomorphism of cells `e` with `e.idxIso s = t` induces an isomorphism of the pair of the
 closed stratum of `s` and the union of the closed strata below `s` with the same pair for `t`. On
-ambient spaces it is the homeomorphism of `e`, and its inverse is that of `e.symm`. -/
-def closedStratumPairIso (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+ambient spaces it is the homeomorphism of `e`, and its inverse is that of `inv e`. -/
+def closedStratumPairIso (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     X.closedStratumPair s ≅ Y.closedStratumPair t where
   hom := e.closedStratumPairHom h
-  inv := e.symm.closedStratumPairHom (by rw [symm_idxIso, OrderIso.symm_apply_eq, h])
-  hom_inv_id := by simp only [closedStratumPairHom_comp, self_trans_symm, closedStratumPairHom_refl]
-  inv_hom_id := by simp only [closedStratumPairHom_comp, symm_trans_self, closedStratumPairHom_refl]
+  inv := Iso.closedStratumPairHom (inv e) (by rw [inv_idxIso, OrderIso.symm_apply_eq, h])
+  hom_inv_id := by simp only [closedStratumPairHom_comp, IsIso.hom_inv_id, closedStratumPairHom_id]
+  inv_hom_id := by simp only [closedStratumPairHom_comp, IsIso.inv_hom_id, closedStratumPairHom_id]
 
 @[simp]
-theorem closedStratumPairIso_hom (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+theorem closedStratumPairIso_hom (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     (e.closedStratumPairIso h).hom = e.closedStratumPairHom h :=
   (rfl)
 
 @[simp]
-theorem closedStratumPairIso_inv (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+theorem closedStratumPairIso_inv (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     (e.closedStratumPairIso h).inv =
-      e.symm.closedStratumPairHom (by rw [symm_idxIso, OrderIso.symm_apply_eq, h]) :=
+      Iso.closedStratumPairHom (inv e) (by rw [inv_idxIso, OrderIso.symm_apply_eq, h]) :=
   (rfl)
 
 /-- The isomorphism of pairs induced by the identity of a cell is the identity. -/
 @[simp]
-theorem closedStratumPairIso_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
-    (Iso.refl X).closedStratumPairIso h = CategoryTheory.Iso.refl _ :=
-  CategoryTheory.Iso.ext (closedStratumPairHom_refl s h)
+theorem closedStratumPairIso_id (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s) :
+    Iso.closedStratumPairIso (𝟙 X) h = CategoryTheory.Iso.refl _ :=
+  CategoryTheory.Iso.ext (closedStratumPairHom_id s h)
 
 /-- The isomorphism of pairs induced by a composite of isomorphisms of cells is the composite of
 the isomorphisms of pairs. -/
-theorem closedStratumPairIso_trans (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx}
+theorem closedStratumPairIso_comp (e : X ⟶ Y) (f : Y ⟶ Z) {s : X.Idx} {t : Y.Idx}
     {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) :
-    (e.trans f).closedStratumPairIso (by rw [trans_idxIso, OrderIso.trans_apply, h, h']) =
+    Iso.closedStratumPairIso (e ≫ f) (by rw [comp_idxIso, OrderIso.trans_apply, h, h']) =
       e.closedStratumPairIso h ≪≫ f.closedStratumPairIso h' :=
   CategoryTheory.Iso.ext (closedStratumPairHom_comp e f h h').symm
 
 /-- The inverse of the isomorphism of pairs induced by an isomorphism of cells is the isomorphism
 of pairs induced by its inverse. -/
 @[simp]
-theorem closedStratumPairIso_symm (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+theorem closedStratumPairIso_symm (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     (e.closedStratumPairIso h).symm =
-      e.symm.closedStratumPairIso (by rw [symm_idxIso, OrderIso.symm_apply_eq, h]) :=
+      Iso.closedStratumPairIso (inv e) (by rw [inv_idxIso, OrderIso.symm_apply_eq, h]) :=
   CategoryTheory.Iso.ext (rfl)
 
 /-- The dimension of the image of a stratum under an isomorphism of cells is at most that of the
@@ -170,7 +171,8 @@ the dimension of the stratum `s` of `X`. -/
 @[simp]
 theorem dim_idxIso (e : X.Iso Y) (s : X.Idx) : Y.dim (e.idxIso s) = X.dim s :=
   (e.dim_idxIso_le s).antisymm <| by
-    simpa only [symm_idxIso, OrderIso.symm_apply_apply] using e.symm.dim_idxIso_le (e.idxIso s)
+    simpa only [inv_idxIso, OrderIso.symm_apply_apply] using
+      dim_idxIso_le (inv e : Y ⟶ X) (e.idxIso s)
 
 end Iso
 
