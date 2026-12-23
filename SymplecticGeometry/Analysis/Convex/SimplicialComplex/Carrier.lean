@@ -215,10 +215,10 @@ theorem IsSubdivision.carrierVertexMap_mem_carrier (h : L.IsSubdivision K) (ht :
   have ⟨_, hu, htu⟩ := h.exists_convexHull_subset ht
   carrierVertexMap_mem_carrier_of_mem_intrinsicInterior _ hu htu hx hvt
 
-open Classical in
 /-- The carrier vertex map of a subdivision `L` of `K`, as a simplicial map from the vertex scheme
 of `L` to that of `K`. -/
-noncomputable def IsSubdivision.carrierSimplicialMap (h : L.IsSubdivision K) :
+noncomputable def IsSubdivision.carrierSimplicialMap [DecidableEq K.vertices]
+    (h : L.IsSubdivision K) :
     PreAbstractSimplicialComplex.SimplicialMap L.vertexScheme.toPreAbstractSimplicialComplex
       K.vertexScheme.toPreAbstractSimplicialComplex where
   toFun := carrierVertexMap h.space_eq.le
@@ -234,7 +234,7 @@ noncomputable def IsSubdivision.carrierSimplicialMap (h : L.IsSubdivision K) :
 
 /-- The simplicial map of a subdivision is the carrier vertex map. -/
 @[simp]
-theorem IsSubdivision.coe_carrierSimplicialMap (h : L.IsSubdivision K) :
+theorem IsSubdivision.coe_carrierSimplicialMap [DecidableEq K.vertices] (h : L.IsSubdivision K) :
     ⇑h.carrierSimplicialMap = carrierVertexMap h.space_eq.le :=
   (rfl)
 

@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Convex.Side
 public import Mathlib.Topology.LocallyFinite
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Carrier
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 import SymplecticGeometry.Analysis.Convex.OpenSimplex
@@ -55,6 +56,11 @@ convex hull, lies in the convex hull of a face `ρ` of `K` with `k` vertices and
 `IsSubdivision.exists_coface_of_convexHull_subset`, the face `s` lies in a face of `L` with `k`
 vertices whose convex hull lies in that of `ρ`, and that face has one cofacet by the first count.
 
+The carrier vertex map (`Geometry.SimplicialComplex.carrierVertexMap`) then sends a face `t` of
+the boundary subcomplex of `L` into that of `K`: the centroid of `t` lies in the convex hull
+of a face `ρ` of the boundary subcomplex of `K`, so its carrier in `K` is a subset of `ρ`,
+and the carrier vertex map sends every vertex of `t` into that carrier.
+
 ## Main results
 
 * `Geometry.SimplicialComplex.IsSubdivision.existsUnique_mem_cofacets_convexHull_subset` and
@@ -82,6 +88,10 @@ vertices whose convex hull lies in that of `ρ`, and that face has one cofacet b
   subcomplex of the vertex scheme of a geometric complex is that of the complex.
 * `Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff`: the
   description of the boundary subcomplex of `L` on the vertex schemes.
+* `Geometry.SimplicialComplex.IsSubdivision.map_pseudomanifoldBoundary_le`: the carrier vertex map
+  sends the boundary subcomplex of the vertex scheme of `L` into that of `K`. Together with
+  `PreAbstractSimplicialComplex.SimplicialMap.map_le` for `IsSubdivision.carrierSimplicialMap`,
+  these are the two hypotheses of `PreAbstractSimplicialComplex.relativeTopCyclesMap`.
 
 ## References
 
@@ -374,6 +384,37 @@ theorem IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff (h : L.IsSubdi
       (u := fun ρ : Finset K.vertices =>
         convexHull ℝ (ρ.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E))
       ((Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff K k).2 hρ)
+
+/-- **The carrier vertex map preserves the pseudomanifold boundary.** Let `L` be a locally finite
+subdivision of a pure `k`-dimensional complex `K`. The carrier vertex map sends each face of the
+boundary subcomplex of the vertex scheme of `L`, as a pseudomanifold of dimension `k`, to a face of
+the boundary subcomplex of the vertex scheme of `K`. This is the hypothesis `hB` of
+`PreAbstractSimplicialComplex.relativeTopCyclesMap` for the vertex map of
+`IsSubdivision.carrierSimplicialMap`, whose hypothesis `hK` is
+`PreAbstractSimplicialComplex.SimplicialMap.map_le`. -/
+theorem IsSubdivision.map_pseudomanifoldBoundary_le [DecidableEq K.vertices]
+    (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k) :
+    (L.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k).map
+        h.carrierSimplicialMap ≤
+      K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k := by
+  refine (PreAbstractSimplicialComplex.SimplicialMap.map_le_iff _).2 fun σ hσ => ?_
+  have hσL : σ ∈ L.vertexScheme :=
+    PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ k hσ
+  have hσL' := mem_vertexScheme_iff.1 hσL
+  -- The centroid of `σ` lies in the convex hull of a face `ρ` of the boundary of `K`.
+  have hx := L.centroid_mem_intrinsicInterior_convexHull hσL'
+  obtain ⟨ρ, hρ, hxρ⟩ := mem_iUnion₂.1
+    ((h.mem_pseudomanifoldBoundary_vertexScheme_iff hL hK hσL).1 hσ (intrinsicInterior_subset hx))
+  -- The carrier of the centroid is a subset of `ρ`, and contains the image of `σ`.
+  have hcρ := carrier_subset_of_mem_convexHull
+    (mem_vertexScheme_iff.1 (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ k hρ)) hxρ
+  refine (PreAbstractSimplicialComplex.isRelLowerSet_faces _ hρ).2 (fun w hw => ?_)
+    ((PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary.1 hσ).1.image _)
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hw
+  obtain ⟨w', hw', hw'e⟩ := Finset.mem_map.1 <|
+    hcρ (h.carrierVertexMap_mem_carrier hσL' hx (Finset.mem_map_of_mem _ hv))
+  rwa [IsSubdivision.coe_carrierSimplicialMap, ← Subtype.ext hw'e]
 
 end Geometry.SimplicialComplex
 
