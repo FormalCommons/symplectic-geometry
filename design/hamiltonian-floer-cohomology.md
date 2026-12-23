@@ -895,7 +895,9 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `closedBall z ε'` by `ν τ p` over `‖s‖ ≤ δ₁'`, `‖u‖ ≤ ρ₂` for
    `τ ∈ Icc 0 a'` and `p ∈ A`; and the reachability
    clause of `exists_continuousOn_mem_paramChains_succ` for the chains of
-   `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`. So the conclusion
+   `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`, with the slice `s` of the
+   chain equal to `pr` of the stable reading of its last entrance point.
+   So the conclusion
    has the form of the hypothesis at the next box. Its proof applies
    `exists_continuousOn_mem_paramChains_succ` with `I = Icc 0 a`
    (and
