@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Data.Fin.Tuple.Set
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainSlope
 
 /-!
 # The step of the gluing through one more box
