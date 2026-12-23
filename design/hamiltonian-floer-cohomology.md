@@ -1019,10 +1019,13 @@ final theorem does not use them.
    is the iterate: `G 0` the set `G` of the base chart and
    `G (j + 1)` the set `succChains (G j) Γ a' δ₁' pr` of the step, cut by
    the hyperplane condition of point 3. The conclusion is, for the data
-   `D'`, `Γ'` at the end: `D'.IsParamChart Γ' n a S G P` and
-   `D'.HasChainExitGraphs n a S P …`, the broken chain at `τ = 0`, and
+   `D'`, `Γ'` at the end: `D'.IsGluingChart Γ' n a S G P …` (which
+   bundles `D'.IsParamChart Γ' n a S G P` and
+   `D'.HasChainExitGraphs n a S P …`), the broken chain at `τ = 0`,
    that `D'` agrees with `D` but for `ρ₀`, `r` and `T` at the boxes
-   `1, …, n`.
+   `1, …, n`, and, for each `k < n`, the chart through the first `k + 1`
+   boxes and the step from it, with what
+   `IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` asks of them.
    The field `a ≤ Real.exp (-T₀)` is not added to `HasChainExitGraphs`:
    the base chart has `a = Real.exp (-T)` and the step gives
    `a' ≤ Real.exp (-T₁)`, so the `min` in `a'` costs nothing.
