@@ -1050,8 +1050,8 @@ differentiated in the base.
    takes `j_b` to `i`. Then `e ∘ ζ` is real differentiable near `z` with
    differential commuting with `i`, so holomorphic there
    (`TauCeti.mdifferentiableAt_iff_mvfderiv_ofComplexManifold_apply`, as
-   in `CurveChart.injective_verticalDeriv`), hence smooth (Mathlib's
-   `DifferentiableOn.contDiffOn` in a chart of the normalization), and
+   in `CurveChart.injective_verticalDeriv`), hence smooth (Tau Ceti's
+   `TauCeti.contMDiffAt_iff_eventually_mdifferentiableAt`), and
    `ζ = e.symm ∘ (e ∘ ζ)` near `z` is smooth; as `σ` is a
    diffeomorphism, so is the lift. The lemmas that took an unfolding
    only for this smoothness then take none (building issue 8k). Its

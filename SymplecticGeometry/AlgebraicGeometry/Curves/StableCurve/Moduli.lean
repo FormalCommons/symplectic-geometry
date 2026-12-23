@@ -174,21 +174,6 @@ theorem normalizedCoords_apply_self (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fi
   rw [normalizedCoords_def, dite_eq_left (mem_range_self k)]
   simp
 
-/-- One of the three normalizing labels has a normalized coordinate different from two given
-points, since the coordinates `0`, `1`, `∞` of these labels are distinct. -/
-theorem exists_normalizedCoords_apply_self_ne (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fin 3 ↪ L)
-    (U V : OnePoint ℂ) :
-    ∃ k : Fin 3, normalizedCoords w t (t k) ≠ U ∧ normalizedCoords w t (t k) ≠ V := by
-  simp only [normalizedCoords_apply_self]
-  by_contra! h
-  have h0 := (em _).imp_right (h 0)
-  have h1 := (em _).imp_right (h 1)
-  have h2 := (em _).imp_right (h 2)
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
-  rcases h0 with rfl | rfl <;> rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;>
-    simp_all [eq_comm]
-
 /-- The normalized coordinate of a label that is not one of the three normalizing labels is a
 value of the vector of cross ratios. -/
 theorem normalizedCoords_of_notMem (w : (Fin 4 ↪ L) → OnePoint ℂ) {t : Fin 3 ↪ L} {i : L}
