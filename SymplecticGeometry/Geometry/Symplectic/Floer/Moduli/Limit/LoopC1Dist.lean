@@ -303,9 +303,7 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCor
   -- The loop read in the chart is `C¹` near `t₀`.
   have hO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source _).preimage hx.continuous
   have ht₀ : x ⁻¹' e.source ∈ 𝓝 t₀ := hO.mem_nhds (mem_extChartAt_source _)
-  have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) :=
-    contMDiffOn_iff_contDiffOn.1 ((contMDiffOn_extChartAt (n := 1)).comp hx.contMDiffOn
-      fun _ h ↦ by simpa [e] using h)
+  have hex : ContDiffOn ℝ 1 (e ∘ x) (x ⁻¹' e.source) := hx.contDiffOn_extChartAt_comp _
   have hsnd : Tendsto (fun p : ℝ × ℝ ↦ p.2) (l ×ˢ 𝓝 t₀) (𝓝 t₀) := tendsto_snd
   have hxd := ((hex.continuousOn_deriv_of_isOpen hO le_rfl).continuousAt ht₀).tendsto.comp hsnd
   simp only [curveVelocity_apply]
