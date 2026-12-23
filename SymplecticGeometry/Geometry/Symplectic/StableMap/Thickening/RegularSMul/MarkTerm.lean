@@ -138,8 +138,11 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
         ((γ • x).markDirection α ys ∘ ((γ • x).φ α).perm.symm) =
       x.markDirection α ys ∘ (x.φ α).perm.symm := by
   set ε := α.val.chart.fibreIso (γ α) (x.b α)
-  refine Eq.trans (congrArg _ (funext fun j ↦ ?_))
-    (AuxiliaryIso.mfderiv_mapPosition_groupoid_inv ε (x.markDirection α ys ∘ (x.φ α).perm.symm))
+  have h := AuxiliaryIso.mfderiv_mapPosition_groupoid_inv ε
+    ((α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr)
+    (x.markDirection α ys ∘ (x.φ α).perm.symm)
+  rw [AuxiliaryIso.mapPosition_point_comp_inr] at h
+  refine Eq.trans (congrArg _ (funext fun j ↦ ?_)) h
   obtain ⟨k, rfl⟩ := ((x.φ α).perm.trans ε.perm).surjective j
   have hk : ((γ • x).φ α).perm.symm (((x.φ α).perm.trans ε.perm) k) = k := by
     rw [smul_φ, AuxiliaryIso.perm_trans, Equiv.symm_apply_apply]

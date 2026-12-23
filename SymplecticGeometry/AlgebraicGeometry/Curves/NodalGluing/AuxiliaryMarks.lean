@@ -66,8 +66,8 @@ merge.
   `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`); after a tuple of maps from a
   manifold, the chain rule gives the derivative of the composite
   (`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition_comp`). For the inverse of an
-  arrow, the differential at the auxiliary marks undoes the real differential of the arrow at
-  those marks (`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_groupoid_inv`).
+  arrow, the differential at the image of a tuple undoes the real differential of the arrow at
+  that tuple (`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_groupoid_inv`).
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliary`: an arrow, read between the curves with their
   auxiliary marks moved to a tuple and to the tuple that it carries: the case of the next arrow
   with the permutation of the arrow.
@@ -393,6 +393,7 @@ theorem perm_reindexPerm : (reindexPerm I n m π).perm = π :=
 /-- **Relabelling the auxiliary marks before an arrow moves no point**: the composite of the
 inverse of the arrow that relabels the auxiliary marks of `m` by `π` with an arrow `φ` from `m`
 acts as `φ`. -/
+@[simp]
 theorem coe_reindexPerm_symm_trans {m' : Marking d' (N ⊕ R)} (φ : AuxiliaryIso I n m m') :
     ⇑((reindexPerm I n m π).symm.trans φ) = ⇑φ :=
   funext fun x ↦ (trans_apply _ _ x).trans (congrArg φ (reindexPerm_symm_apply m π x))
@@ -762,35 +763,30 @@ theorem mfderiv_mapPosition_apply [Fintype R] {X : ι → Type*} [∀ i, Topolog
   rfl
 
 /-- **The differential of `mapPosition` for an inverse arrow undoes the differential of the
-arrow**: for an arrow `ε : C ⟶ C'` of curves modelled on `ℂ` and a tuple `v` of tangent vectors
-at the auxiliary marks of `C`, the differential of `(Groupoid.inv ε).mapPosition` at the
-auxiliary marks of `C'` sends the tuple whose entry `j` is the real differential of `ε` at the
-auxiliary mark `ε.perm.symm j` of `C` applied to `v (ε.perm.symm j)` back to `v`. -/
+arrow**: for an arrow `ε : C ⟶ C'` of curves modelled on `ℂ`, a tuple `x` of points of `C` and a
+tuple `v` of tangent vectors, the differential of `(Groupoid.inv ε).mapPosition` at
+`ε.mapPosition x` sends the tuple whose entry `j` is the real differential of `ε` at
+`x (ε.perm.symm j)` applied to `v (ε.perm.symm j)` back to `v`. -/
 theorem mfderiv_mapPosition_groupoid_inv [Fintype R] {C C' : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ N R}
-    (ε : C ⟶ C') (v : R → ℂ) :
+    (ε : C ⟶ C') (x : R → Σ i, C.X i) (v : R → ℂ) :
     mfderiv (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
-        (CategoryTheory.Groupoid.inv ε).mapPosition (C'.marking.point ∘ Sum.inr)
-        (fun j ↦ ε.toIso.realMFDeriv (C.marking.point (.inr (ε.perm.symm j)))
-          (v (ε.perm.symm j))) =
+        (CategoryTheory.Groupoid.inv ε).mapPosition (ε.mapPosition x)
+        (fun j ↦ ε.toIso.realMFDeriv (x (ε.perm.symm j)) (v (ε.perm.symm j))) =
       v := by
   funext j
   have hperm : (CategoryTheory.Groupoid.inv ε).perm.symm j = ε.perm j := by
     rw [AuxiliaryMarkedCurve.inv_def, perm_symm, Equiv.symm_symm]
-  have hpt : C'.marking.point (.inr (ε.perm j)) = ε.toIso (C.marking.point (.inr j)) := by
-    rw [coe_toIso, apply_inr]
   refine (mfderiv_mapPosition_apply _ _ _ j).trans ?_
-  rw [hperm]
-  simp only [Function.comp_apply]
+  rw [hperm, mapPosition_apply]
   -- `Equiv.symm_apply_apply` cannot rewrite the point of the derivative of `ε`, through which
   -- the vector is typed; it is generalized together with that point.
   generalize hk : ε.perm.symm (ε.perm j) = k
   rw [Equiv.symm_apply_apply] at hk
   subst hk
-  rw [hpt]
-  have h := DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε
-    (C.marking.point (.inr j))) (v j)
+  have h := DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε (x j))
+    (v j)
   rw [Iso.realMFDeriv_def (e := (CategoryTheory.Groupoid.inv ε).toIso),
-    coe_toIso (CategoryTheory.Groupoid.inv ε)] at h
+    coe_toIso (CategoryTheory.Groupoid.inv ε), coe_toIso] at h
   -- `h` is the goal with the composite of the two derivatives applied to the vector.
   exact h
 

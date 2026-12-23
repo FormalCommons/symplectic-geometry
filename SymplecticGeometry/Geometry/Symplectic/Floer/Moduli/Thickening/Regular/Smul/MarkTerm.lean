@@ -259,9 +259,12 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (u : x.domain.punctu
   set ε := α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)
   have hε : ε.perm = γ α := by
     rw [α.val.2.perm_fibreIso, MulEquiv.apply_symm_apply]
-  refine Eq.trans (congrArg _ (funext fun j ↦ ?_))
-    (AuxiliaryIso.mfderiv_mapPosition_groupoid_inv ε (x.markDirection α u s))
-  rw [smul_markDirection_apply, AuxiliaryIso.apply_inr, x.perm_φ_eq_one, Equiv.Perm.one_apply, hε]
+  have h := AuxiliaryIso.mfderiv_mapPosition_groupoid_inv ε
+    ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) (x.markDirection α u s)
+  rw [AuxiliaryIso.mapPosition_point_comp_inr] at h
+  refine Eq.trans (congrArg _ (funext fun j ↦ ?_)) h
+  rw [Function.comp_apply, smul_markDirection_apply, AuxiliaryIso.apply_inr, x.perm_φ_eq_one,
+    Equiv.Perm.one_apply, hε]
 
 /-! ### The mark terms and the regular terms -/
 
