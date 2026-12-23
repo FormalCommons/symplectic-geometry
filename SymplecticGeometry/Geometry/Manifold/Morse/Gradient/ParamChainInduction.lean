@@ -196,7 +196,7 @@ continuous box semiflow with the box estimates on every small enough box, in the
 `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`.
 
 Write `x₀` for the point of the exit vector `z`. Then there are an entrance radius
-`ρ₂ ∈ (0, r']`, a radius `r' ∈ (0, r (k + 1)]` and a transition time `T` of box `k + 1` such
+`ρ₂ ∈ (0, r')`, a radius `r' ∈ (0, r (k + 1)]` and a transition time `T` of box `k + 1` such
 that the entrance point `φ T x₀` is read by the chart of box `k + 1` in the range of its
 projection, as the vector `z₀`, and, for the tangent space `V` that `T` gives
 (`NegGradientBoxChart.transportedTangent`) and the slice space `W = V.comap inl`, there are a
@@ -214,6 +214,11 @@ over `S'`. So over `S'`, `P'` has the exit graphs `h₁` along it, and its first
 first `k + 1` pieces are determined by the entrance point of its last piece and do not depend on
 its exit when the last box parameter vanishes; its other clauses are those of
 `BoxChainData.IsParamChart.exists_succ`, over the whole ball `closedBall 0 δ₁'` of slices.
+
+The entrance radius is strictly below `r'`, so that the unstable coordinates `‖w‖ ≤ ρ₂` of
+the entrance discs lie in the open ball of radius `r'`, as the room hypothesis of
+`BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem_ball`
+asks.
 
 So the output has the form of the input at box `k + 1`, once an exit vector of box `k + 1` on
 the next orbit is chosen inside the radius `r'`
@@ -310,7 +315,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     ∃ ν : ℝ → X → (((D.B k).transportedTangent (D.B (k + 1)) T
         ((D.B k).unstableEquivKer z)).comap (LinearMap.inl ℝ _ _)) → (D.B (k + 1)).unstable →
       (D.B k).unstable,
-      ρ₂ ∈ Ioc 0 r' ∧ 0 < r' ∧ r' ≤ D.r (k + 1) ∧
+      ρ₂ ∈ Ioo 0 r' ∧ 0 < r' ∧ r' ≤ D.r (k + 1) ∧
       D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr (S ×ˢ (closedBall 0 δ₁' ∩ H))
         (P' '' ((univ.pi fun _ ↦ Ioc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
           closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))))) δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν := by
@@ -343,10 +348,13 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     (hread'.mono (prod_mono (closedBall_subset_closedBall hr'.2)
       (closedBall_subset_closedBall hr'.2)) subset_rfl) hΦ' hΦc'
     (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR
-  -- The entrance radius `ρ₂`.
-  set ρ₂ := min δ₂' r'
+  -- The entrance radius `ρ₂`, strictly below `r'`, so that the entrance disc leaves room in the
+  -- box of radius `r'`.
+  set ρ₂ := min δ₂' (r' / 2)
+  have hρ₂ : ρ₂ ∈ Ioo 0 r' :=
+    ⟨lt_min hδ₂' (half_pos hr'.1), (min_le_right _ _).trans_lt (half_lt_self hr'.1)⟩
   obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hs⟩ :=
-    Hs ρ₂ ⟨lt_min hδ₂' hr'.1, le_rfl⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
+    Hs ρ₂ ⟨hρ₂.1, min_le_min le_rfl (half_le_self hr'.1.le)⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
   -- The complement `H` of the line of the velocity of the slice coordinate; the cut to `H` is
   -- by `IsParamChart.mono` and `HasChainExitGraphs.mono`.
   obtain ⟨H, hH⟩ := Submodule.exists_isCompl (ℝ ∙ deriv (fun t ↦ pr ((D.B (k + 1)).readStable
@@ -357,7 +365,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     (hρq hzρ') hzρ ((hU _ hzρ').2 ((D.B k).unstableEquivKer z).property) (fun w hw ↦ (hU w hw).1)
     (fun w hw ↦ (hS' w hw).1) hz hsrc hPT hTρ hC hpr hH
   refine ⟨ρ₂, r', T, C, hC, pr, ⟨hPT, hpr⟩, H, hH, hsl, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P',
-    ε', hε', ν, ⟨lt_min hδ₂' hr'.1, min_le_right _ _⟩, hr'.1, hr'.2,
+    ε', hε', ν, hρ₂, hr'.1, hr'.2,
     { hs with
       isParamChart := hs.isParamChart.mono (hP.isCompact.prod
         ((isCompact_closedBall _ _).inter_right H.isClosed_of_finiteDimensional))
@@ -530,7 +538,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       · rw [Function.update_of_ne hne]
         exact hle j
     · rcases eq_or_ne j (k + 1) with rfl | hne
-      · rwa [Function.update_self, Function.update_self]
+      · rw [Function.update_self, Function.update_self]
+        exact Ioo_subset_Ioc_self hρ₂
       · rw [Function.update_of_ne hne, Function.update_of_ne hne]
         exact hρ₀k j hj (by omega)
     -- The broken chain at `τ = 0`: its first `k + 1` pieces are those of `P (0, ι y, z)`.
