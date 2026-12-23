@@ -1272,19 +1272,19 @@ variable {K M : Type*} [Fintype K] [Fintype M]
 /-- **The coordinates `remarkMoveCoords` are continuous.** For three labels `s` and a label `l` of
 `Option (K ⊕ M)`, the coordinate `remarkMoveCoords s p w l` is a continuous function of the pair
 `p` and of the point `w` of `Moduli (Option (K ⊕ M))`, nodes included: each is a normalized
-coordinate (`continuous_normalizedCoords`) of `w`, of the base point `p.1` or of a point `p.2 j`. -/
+coordinate (`Moduli.continuous_normalizedCoords_apply`) of `w`, of the base point `p.1` or of a
+point `p.2 j`. -/
 theorem continuous_remarkMoveCoords (s : Fin 3 ↪ K ⊕ M) (l : Option (K ⊕ M)) :
     Continuous fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
       Moduli (Option (K ⊕ M)) ↦ remarkMoveCoords s z.1 z.2 l := by
-  have hc {L : Type _} [Fintype L] (t : Fin 3 ↪ L) (i : L) :
-      Continuous fun w : Moduli L ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i :=
-    (continuous_apply i).comp ((continuous_normalizedCoords t).comp continuous_subtypeVal)
   rcases l with _ | k | j
-  · exact (hc (s.trans .some) none).comp continuous_snd
-  · exact (hc s (.inl k)).comp (continuous_fst.comp continuous_fst)
-  · refine (hc (s.trans .some) none).comp (f := fun z : (Moduli (K ⊕ M) ×
-      (M → curveSmoothLocus (K ⊕ M))) × Moduli (Option (K ⊕ M)) ↦
-        ((z.1.2 j : curveSmoothLocus (K ⊕ M)) : Moduli (Option (K ⊕ M)))) ?_
+  · exact (Moduli.continuous_normalizedCoords_apply (s.trans .some) none).comp continuous_snd
+  · exact (Moduli.continuous_normalizedCoords_apply s (.inl k)).comp
+      (continuous_fst.comp continuous_fst)
+  · refine (Moduli.continuous_normalizedCoords_apply (s.trans .some) none).comp
+      (f := fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) ×
+        Moduli (Option (K ⊕ M)) ↦
+          ((z.1.2 j : curveSmoothLocus (K ⊕ M)) : Moduli (Option (K ⊕ M)))) ?_
     fun_prop
 
 variable [DecidableEq K] [DecidableEq M] {h : 3 ≤ Fintype.card (K ⊕ M)}

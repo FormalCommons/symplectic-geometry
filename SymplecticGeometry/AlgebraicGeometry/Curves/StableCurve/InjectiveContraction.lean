@@ -166,8 +166,7 @@ theorem isOpen_setOfPred_injective_contraction (e : L' ↪ L) (hL : 3 ≤ Fintyp
       Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (e (q k))} := by
     simp only [ofPred_forall, ofPred_exists]
     exact isOpen_iInter_of_finite fun t ↦ isOpen_iUnion fun q ↦ isOpen_setOf_injective.preimage
-      (continuous_pi fun k ↦ (continuous_apply _).comp
-        ((continuous_normalizedCoords t).comp continuous_subtypeVal))
+      (continuous_pi fun k ↦ Moduli.continuous_normalizedCoords_apply t _)
   convert hopen using 1
   ext w
   simp only [mem_ofPred_eq]
