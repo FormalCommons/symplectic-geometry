@@ -51,6 +51,9 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
   manifold charted on a complex vector space.
 * `SymplecticGeometry.remodelDiffeomorphRestrictScalars 𝕜' Ψ M`: in that setting, the identity of
   `M` as a `C^n` diffeomorphism over `𝕜'` onto `Remodel Ψ M`.
+* An action on `M` acts on `Remodel Φ M` by the same maps, so that `remodelHomeomorph Φ M`
+  commutes with it (`SymplecticGeometry.remodelHomeomorph_smul`,
+  `SymplecticGeometry.remodelHomeomorph_comp_smul_comp_symm`).
 
 ## Main results
 
@@ -136,6 +139,12 @@ instance [ConnectedSpace M] : ConnectedSpace (Remodel Φ M) := inferInstanceAs (
 instance [PathConnectedSpace M] : PathConnectedSpace (Remodel Φ M) :=
   inferInstanceAs (PathConnectedSpace M)
 
+/-- An action on `M` acts on its copy `Remodel Φ M` by the same maps. -/
+instance {α : Type*} [SMul α M] : SMul α (Remodel Φ M) := inferInstanceAs (SMul α M)
+
+instance {α : Type*} [Monoid α] [MulAction α M] : MulAction α (Remodel Φ M) :=
+  inferInstanceAs (MulAction α M)
+
 /-- The charts of `Remodel Φ M` are the charts of `M` followed by `Φ`. -/
 instance [ChartedSpace H M] : ChartedSpace H' (Remodel Φ M) :=
   Φ.toHomeomorph.chartedSpaceComp M
@@ -158,6 +167,22 @@ theorem remodelHomeomorph_apply (x : M) : remodelHomeomorph Φ M x = (x : Remode
 /-- The inverse homeomorphism sends a point `x` of the copy to `x`, as a point of `M`. -/
 theorem remodelHomeomorph_symm_apply (x : Remodel Φ M) :
     (remodelHomeomorph Φ M).symm x = (x : M) := (rfl)
+
+/-- The homeomorphism onto the copy commutes with an action on `M`. -/
+theorem remodelHomeomorph_smul {α : Type*} [SMul α M] (a : α) (x : M) :
+    remodelHomeomorph Φ M (a • x) = a • remodelHomeomorph Φ M x := (rfl)
+
+/-- The inverse homeomorphism commutes with an action on `M`. -/
+theorem remodelHomeomorph_symm_smul {α : Type*} [SMul α M] (a : α) (x : Remodel Φ M) :
+    (remodelHomeomorph Φ M).symm (a • x) = a • (remodelHomeomorph Φ M).symm x := (rfl)
+
+/-- The action on `Remodel Φ M` is the action on `M`, read through `remodelHomeomorph Φ M`. -/
+theorem remodelHomeomorph_comp_smul_comp_symm {α : Type*} [SMul α M] (a : α) :
+    remodelHomeomorph Φ M ∘ (a • · : M → M) ∘ (remodelHomeomorph Φ M).symm =
+      (a • · : Remodel Φ M → Remodel Φ M) :=
+  funext fun x ↦ by
+    rw [Function.comp_apply, Function.comp_apply, remodelHomeomorph_smul,
+      Homeomorph.apply_symm_apply]
 
 variable {M} in
 /-- A chart `c` of `M`, carried to `Remodel Φ M`: `c` followed by `Φ`. -/
