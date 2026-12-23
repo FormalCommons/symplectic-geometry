@@ -76,7 +76,8 @@ The additivity under concatenation follows Tau Ceti's proof of `GenLoop.cubicalH
 of generalized loops to its two halves by its `3`-cube `addCube`: here the concatenation
 `w.trans w'` is pushed along the same reparametrization `(r, s) ↦ r / 2 + s (1 - r / 2)` of the
 homotopy parameter, a `3`-cube whose faces are the squares of `w.trans w'`, `w'`, `w` and of
-the constant cylinder at the far end, the last two seam faces cancelling.
+the constant cylinder at the far end; the two faces across the seam `t = 0`, `t = 1` cancel.
+Both arguments go through `ContinuousMap.Homotopy.exists_d_eq_cylinderChain_of_face`.
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -334,6 +335,35 @@ theorem cylinderHomologyClass_eq_zero_iff {w w' : Homotopy x y} :
       (ChainComplex.prev ℕ 2),
     HomologicalComplex.iCycles_moduleCatCyclesMk, coe_cylinderCycle]
 
+/-- **A singular `3`-cube whose faces are squares of cylinders gives a relation between their
+chains**: if the faces of `K` at `0` and `1` in its first coordinate are the squares of `w₀₀`
+and `w₀₁`, those in its second coordinate the squares of `w₁₀` and `w₁₁`, and its two faces in
+its third coordinate agree, then the chain `w₀₀ - w₀₁ - w₁₀ + w₁₁` is the boundary of a singular
+`3`-chain. The cylinders need not have common ends. -/
+theorem exists_d_eq_cylinderChain_of_face
+    {a₀₀ b₀₀ a₀₁ b₀₁ a₁₀ b₁₀ a₁₁ b₁₁ : C(AddCircle (1 : ℝ), X)}
+    (K : SingularCube X 3) (w₀₀ : Homotopy a₀₀ b₀₀) (w₀₁ : Homotopy a₀₁ b₀₁)
+    (w₁₀ : Homotopy a₁₀ b₁₀) (w₁₁ : Homotopy a₁₁ b₁₁)
+    (h₀₀ : SingularCube.face 0 0 K = w₀₀.cylinderSquare)
+    (h₀₁ : SingularCube.face 0 1 K = w₀₁.cylinderSquare)
+    (h₁₀ : SingularCube.face 1 0 K = w₁₀.cylinderSquare)
+    (h₁₁ : SingularCube.face 1 1 K = w₁₁.cylinderSquare)
+    (hseam : SingularCube.face 2 1 K = SingularCube.face 2 0 K) :
+    ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
+      ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b =
+        w₀₀.cylinderChain - w₀₁.cylinderChain - w₁₀.cylinderChain + w₁₁.cylinderChain := by
+  refine ⟨((orderedTriangulationNatTrans ℤ).app (TopCat.of X)).f 3
+    (rawCubicalChainOfCube (X := TopCat.of X) K), ?_⟩
+  rw [← ConcreteCategory.comp_apply, HomologicalComplex.Hom.comm, ConcreteCategory.comp_apply,
+    rawCubicalChainComplex_d_rawCubicalChainOfCube, ← orderedTriangulation_cylinderSquare w₀₀,
+    ← orderedTriangulation_cylinderSquare w₀₁, ← orderedTriangulation_cylinderSquare w₁₀,
+    ← orderedTriangulation_cylinderSquare w₁₁]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, h₀₀,
+    h₀₁, h₁₀, h₁₁, hseam, sub_self, smul_zero, add_zero, Fin.val_zero, Fin.val_one, pow_zero,
+    pow_one, neg_one_smul, ← map_add, ← map_sub]
+  congr 1
+  abel
+
 /-! ### Cylinders homotopic relative to their ends -/
 
 section HomotopicRel
@@ -365,23 +395,17 @@ include F in
 theorem exists_d_eq_cylinderChain_sub_of_homotopyRel :
     ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
       ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
-  set P := SingularCube.prism F.toHomotopy stdCylinderSquare
   -- The end faces are squares of constant cylinders, whose chains are boundaries.
   obtain ⟨b₀, hb₀⟩ := exists_d_eq_cylinderChain_refl (w.curry 0)
   obtain ⟨b₁, hb₁⟩ := exists_d_eq_cylinderChain_refl (w.curry 1)
-  refine ⟨((orderedTriangulationNatTrans ℤ).app (TopCat.of X)).f 3 (rawCubicalChainOfCube P) +
-    b₀ - b₁, ?_⟩
-  rw [map_sub, map_add, hb₀, hb₁, ← ConcreteCategory.comp_apply, HomologicalComplex.Hom.comm,
-    ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube,
-    ← orderedTriangulation_cylinderSquare w, ← orderedTriangulation_cylinderSquare w',
-    ← orderedTriangulation_cylinderSquare (Homotopy.refl (w.curry 0)),
-    ← orderedTriangulation_cylinderSquare (Homotopy.refl (w.curry 1))]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, P,
-    SingularCube.face_zero_prism, SingularCube.face_one_prism, ← cylinderSquare_def,
-    face_one_prism_stdCylinderSquare F (.inl rfl), face_one_prism_stdCylinderSquare F (.inr rfl),
-    face_two_one_prism_stdCylinderSquare, sub_self, smul_zero, add_zero, Fin.val_zero, Fin.val_one,
-    pow_zero, pow_one, neg_one_smul, ← map_add, ← map_sub]
-  congr 1
+  obtain ⟨b, hb⟩ := exists_d_eq_cylinderChain_of_face
+    (SingularCube.prism F.toHomotopy stdCylinderSquare) w w' (.refl (w.curry 0))
+    (.refl (w.curry 1)) (by rw [SingularCube.face_zero_prism, cylinderSquare_def])
+    (by rw [SingularCube.face_one_prism, cylinderSquare_def])
+    (face_one_prism_stdCylinderSquare F (.inl rfl)) (face_one_prism_stdCylinderSquare F (.inr rfl))
+    (face_two_one_prism_stdCylinderSquare F)
+  refine ⟨b + b₀ - b₁, ?_⟩
+  rw [map_sub, map_add, hb, hb₀, hb₁]
   abel
 
 end HomotopicRel
@@ -467,22 +491,15 @@ theorem exists_d_eq_cylinderChain_trans_sub :
     ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
       ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b =
         (w.trans w').cylinderChain - w.cylinderChain - w'.cylinderChain := by
-  set K := (w.trans w').toContinuousMap.comp stdTransCube
   -- The face at `s = 1` is the square of the constant cylinder at `z`, whose chain is a boundary.
   obtain ⟨b, hb⟩ := exists_d_eq_cylinderChain_refl z
-  refine ⟨((orderedTriangulationNatTrans ℤ).app (TopCat.of X)).f 3
-    (rawCubicalChainOfCube (X := TopCat.of X) K) - b, ?_⟩
-  have hseam : SingularCube.face 2 1 K = SingularCube.face 2 0 K := by
-    rw [SingularCube.face_comp, SingularCube.face_comp, face_two_one_stdTransCube]
-  rw [map_sub, hb, ← ConcreteCategory.comp_apply, HomologicalComplex.Hom.comm,
-    ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube,
-    ← orderedTriangulation_cylinderSquare (w.trans w'), ← orderedTriangulation_cylinderSquare w,
-    ← orderedTriangulation_cylinderSquare w', ← orderedTriangulation_cylinderSquare (.refl z)]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, K,
-    face_zero_zero_trans_comp_stdTransCube, face_zero_one_trans_comp_stdTransCube,
-    face_one_zero_trans_comp_stdTransCube, face_one_one_trans_comp_stdTransCube, hseam, sub_self,
-    smul_zero, add_zero, Fin.val_zero, Fin.val_one, pow_zero, pow_one, neg_one_smul, ← map_sub]
-  congr 1
+  obtain ⟨c, hc⟩ := exists_d_eq_cylinderChain_of_face
+    ((w.trans w').toContinuousMap.comp stdTransCube) (w.trans w') w' w (.refl z)
+    (face_zero_zero_trans_comp_stdTransCube w w') (face_zero_one_trans_comp_stdTransCube w w')
+    (face_one_zero_trans_comp_stdTransCube w w') (face_one_one_trans_comp_stdTransCube w w')
+    (by rw [SingularCube.face_comp, SingularCube.face_comp, face_two_one_stdTransCube])
+  refine ⟨c - b, ?_⟩
+  rw [map_sub, hc, hb]
   abel
 
 end Trans
