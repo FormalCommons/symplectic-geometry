@@ -340,9 +340,9 @@ theorem map_mem_supportedOn {M : PreAbstractSimplicialComplex ι}
     {M' : PreAbstractSimplicialComplex κ} (hM : M.map f ≤ M') {n : ℕ}
     {x : OrderedSimplicialChain K R n} (hx : x ∈ supportedOn K R M n) :
     map R f n x ∈ supportedOn K' R M' n := by
-  rw [← x.sum_single, map_finsuppSum]
-  refine Submodule.sum_mem _ fun c hc ↦ mem_supportedOn_iff.mpr fun d hd ↦ ?_
-  rw [val_eq_image_of_mem_support_map_single f hd]
+  refine mem_supportedOn_iff.mpr fun d hd ↦ ?_
+  obtain ⟨c, hc, hdc⟩ := exists_mem_support_val_eq_image_of_mem_support_map hd
+  rw [hdc]
   exact hM ⟨_, mem_supportedOn_iff.mp hx c hc, rfl⟩
 
 /-- Under a simplicial map `f` that is injective on vertices, if a face of `K` lies in `M` exactly
