@@ -236,6 +236,11 @@ theorem toPreAbstractSimplicialComplex_stratumComplex [DecidableEq (X.triangulat
 theorem stratumComplex_le (s : X.Idx) : X.stratumComplex s ≤ X.triangulation.K.coordComplex :=
   AbstractSimplicialComplex.coordSubcomplex_le _
 
+/-- The stratum complex of `s` has finitely many simplices. -/
+theorem finite_faces_stratumComplex (s : X.Idx) : (X.stratumComplex s).faces.Finite :=
+  (AbstractSimplicialComplex.finite_faces_coordComplex (K := X.triangulation.K)).subset
+    (stratumComplex_le s)
+
 /-- The stratum complexes are monotone in the stratum. -/
 theorem stratumComplex_mono {s t : X.Idx} (hst : s ≤ t) :
     X.stratumComplex s ≤ X.stratumComplex t :=
