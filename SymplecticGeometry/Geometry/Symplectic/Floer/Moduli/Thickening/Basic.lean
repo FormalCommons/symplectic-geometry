@@ -49,7 +49,8 @@ vanish off the segment of `α`.
 ## Main definitions and results
 
 * `Floer.PreTrajectory.faceMap x e`: the map `(u, t, ℓ)` of a pre-trajectory, its simplex
-  coordinate read in the face `e` by `simplexFaceRetract e`.
+  coordinate read in the face `e` by `simplexFaceRetract e`; an isomorphism of pre-trajectories
+  intertwines it (`Floer.PreTrajectory.Iso.faceMap_puncturedHomeomorph`).
 * `Floer.ThickenedTrajectory σ p q h 𝔰 I`: the thickened trajectories.
 * `Floer.ThickenedTrajectory.markedSegment x α`: the segment of `α` with the marks of
   `marking α`, a tree curve with marks `Fin 2 ⊕ Fin r`; forgetting the extra marks gives the
@@ -138,6 +139,14 @@ map `w` does: it is `w` with its simplex coordinate read in the face. -/
 theorem faceMap_eq_of_map_eq {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {z z' : x.domain.punctured}
     (h : x.map z = x.map z') : x.faceMap e z = x.faceMap e z' := by
   rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, h]
+
+variable {x} in
+/-- An isomorphism of pre-trajectories intertwines their maps read through a face. -/
+@[simp]
+theorem Iso.faceMap_puncturedHomeomorph {y : PreTrajectory σ p q} (e : x.Iso y) {k : ℕ}
+    (e' : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
+    y.faceMap e' (TrajectoryDomain.puncturedHomeomorph e.domainIso z) = x.faceMap e' z := by
+  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, e.map_puncturedHomeomorph]
 
 @[simp]
 theorem fst_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :

@@ -45,6 +45,18 @@ The component that carries the mark is therefore not trivial in the sense of
 
 `Floer.ThickenedTrajectory.not_isTrivialComponent_marking_inr` puts the two cases together.
 
+An isomorphism `e : x.Iso y` of thickened trajectories matches the extra marks label by label:
+the homeomorphism of punctured domains that it induces sends the `k`-th extra mark of `x` for `α`
+to that of `y` (`Floer.ThickenedTrajectory.Iso.puncturedHomeomorph_extraMarkPoint`, the condition
+`KeepsThickening.domainIso_segmentIncl_marking_point_inr` read on the glued curves). So the maps
+`w`, the maps `u`, the simplex coordinates and the maps read through a face of `x` and of `y`
+agree at the two marks (`Iso.map_extraMarkPoint`, `Iso.u_extraMarkPoint`,
+`Iso.simplexCoord_extraMarkPoint`, `Iso.faceMap_extraMarkPoint`), by the lemmas
+`Floer.PreTrajectory.Iso.map_puncturedHomeomorph`,
+`Floer.PreTrajectory.Iso.u_puncturedHomeomorph`,
+`Floer.PreTrajectory.Iso.simplexCoord_puncturedHomeomorph` and
+`Floer.PreTrajectory.Iso.faceMap_puncturedHomeomorph`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -252,6 +264,53 @@ theorem not_isTrivialComponent_marking_inr (α : A) (k : Fin α.val.2.r) :
     exact x.not_isTrivialComponent_cylinders_of_marking_inr α k hi.symm (hi ▸ h)
   · exact x.not_forall_sphereMap_eq_of_marking_inr α k hv rfl
       ((x.isTrivialComponent_iff_of_notMem_range hv).1 h)
+
+/-! ### The extra marks under an isomorphism -/
+
+namespace Iso
+
+variable {x} {y : ThickenedTrajectory σ p q h 𝔰 A}
+
+/-- **An isomorphism of thickened trajectories matches the extra marks**: the homeomorphism of
+punctured domains that it induces sends the `k`-th extra mark of `x` for a datum `α` to the
+`k`-th extra mark of `y` for `α`. -/
+@[simp]
+theorem puncturedHomeomorph_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
+    TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso e.val.hom)
+        (x.extraMarkPoint α k) = y.extraMarkPoint α k := by
+  ext1
+  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, coe_extraMarkPoint, coe_extraMarkPoint,
+    NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso,
+    e.keepsThickening.domainIso_segmentIncl_marking_point_inr]
+
+/-- **The maps `w` agree at the extra marks**: an isomorphism of thickened trajectories gives the
+`k`-th extra mark of `y` for `α` the value of the map `w` of `x` at the `k`-th extra mark of `x`
+for `α`. -/
+theorem map_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
+    y.map (y.extraMarkPoint α k) = x.map (x.extraMarkPoint α k) := by
+  rw [← e.puncturedHomeomorph_extraMarkPoint α k, PreTrajectory.Iso.map_puncturedHomeomorph]
+
+/-- **The maps `u` agree at the extra marks** of two isomorphic thickened trajectories. -/
+theorem u_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
+    y.u (y.extraMarkPoint α k) = x.u (x.extraMarkPoint α k) := by
+  rw [← e.puncturedHomeomorph_extraMarkPoint α k, PreTrajectory.Iso.u_puncturedHomeomorph]
+
+/-- **The simplex coordinates agree at the extra marks** of two isomorphic thickened
+trajectories. -/
+theorem simplexCoord_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
+    y.domain.simplexCoord y.flowLine (y.extraMarkPoint α k) =
+      x.domain.simplexCoord x.flowLine (x.extraMarkPoint α k) := by
+  rw [← e.puncturedHomeomorph_extraMarkPoint α k,
+    PreTrajectory.Iso.simplexCoord_puncturedHomeomorph]
+
+/-- **The maps read through a face agree at the extra marks** of two isomorphic thickened
+trajectories, for every face `e'` of the simplex. -/
+theorem faceMap_extraMarkPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin (n + 1)) (α : A)
+    (k : Fin α.val.2.r) :
+    y.faceMap e' (y.extraMarkPoint α k) = x.faceMap e' (x.extraMarkPoint α k) := by
+  rw [← e.puncturedHomeomorph_extraMarkPoint α k, PreTrajectory.Iso.faceMap_puncturedHomeomorph]
+
+end Iso
 
 end ThickenedTrajectory
 

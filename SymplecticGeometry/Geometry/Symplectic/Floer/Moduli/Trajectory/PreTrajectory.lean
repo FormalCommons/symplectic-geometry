@@ -595,6 +595,14 @@ theorem u_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
     y.u (TrajectoryDomain.puncturedHomeomorph e.domainIso w) = x.u w := by
   rw [← fst_map, e.map_puncturedHomeomorph, fst_map]
 
+/-- An isomorphism of pre-trajectories intertwines their simplex coordinates
+(`TrajectoryDomain.simplexCoord`). -/
+@[simp]
+theorem simplexCoord_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
+    y.domain.simplexCoord y.flowLine (TrajectoryDomain.puncturedHomeomorph e.domainIso w) =
+      x.domain.simplexCoord x.flowLine w := by
+  rw [← snd_snd_map, e.map_puncturedHomeomorph, snd_snd_map]
+
 end Iso
 
 section Groupoid
