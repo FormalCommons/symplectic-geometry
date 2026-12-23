@@ -141,7 +141,7 @@ theorem closedStratumPair_hom_ext {s : X.Idx} {P : TopPair.{u}} {f g : P ⟶ X.c
     (h : ∀ x, ⇑(X.triangulation.e.symm (TopPair.Hom.fst f x).val).val =
       ⇑(X.triangulation.e.symm (TopPair.Hom.fst g x).val).val) :
     f = g :=
-  TopPair.hom_ext_of_fst _ <| TopCat.ext fun x ↦ Subtype.ext <|
+  TopPair.ofInclusion_hom_ext fun x ↦
     X.triangulation.e.symm.injective <| Subtype.ext <| DFunLike.coe_injective (h x)
 
 variable {X} in

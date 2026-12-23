@@ -115,9 +115,7 @@ theorem orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_ho
           (TopPair.mapsTo_fst_of_hom_ofInclusion (X.realizationPolyhedronPairIso s).hom)
           (TopPair.mapsTo_fst_of_hom_ofInclusion (Y.realizationPolyhedronPairIso t).hom)) ≫
       (X.prodClosedStratumPairIso Y s t).hom := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext p
-  refine Subtype.ext ?_
+  refine TopPair.ofInclusion_hom_ext fun p ↦ ?_
   simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
   rw [realizationPolyhedronPairIso_hom_fst_apply, TopPair.ofInclusionInclusion_fst_apply,
     AbstractSimplicialComplex.coe_orderedProdLexPolyhedronPairIso_hom_fst_apply,

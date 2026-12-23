@@ -354,10 +354,7 @@ lemma collarSegmentTripleInnerMap_fst_apply (w : D) :
 private lemma innerPair_map_boundaryTripleMap :
     TopTriple.innerPair.map (CollarModel.boundaryTripleMap hc z) =
       collarSegmentTripleInnerMap hc z :=
-  TopPair.hom_ext_of_fst _ (by
-    ext w
-    rw [← Subtype.coe_inj, collarSegmentTripleInnerMap_fst_apply]
-    rfl)
+  TopPair.ofInclusion_hom_ext fun w ↦ by rw [collarSegmentTripleInnerMap_fst_apply]; rfl
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 
@@ -485,10 +482,9 @@ theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (hD : D ∈ 𝓝[B] (
   -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
   refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
   rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
-    TopPair.hom_ext_of_fst (_ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
+    TopPair.ofInclusion_hom_ext (f := _ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
   · exact isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
-  · ext x
-    apply Subtype.ext
+  · intro x
     rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, boundaryCollarSegmentMap_fst_apply,
       collarSegmentTripleInnerMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
       ConcreteCategory.hom_ofHom]
@@ -605,9 +601,7 @@ theorem localHomologyCollarSuspensionIso_hom_naturality (k : ℕ) :
     localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset_assoc,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
   congr 1
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, TopTriple.innerPair_map_ofSubsetMap_fst_apply,
     boundaryCollarSegmentMap_fst_apply, boundaryCollarSegmentMap_fst_apply,
@@ -756,12 +750,10 @@ lemma singularHomologyMap_collarSlicePairHom_of_lt (t : Ico (0 : ℝ) 1) (ht : (
     -- The first components agree pointwise by definition, once `lowerPairMap_fst` exposes the
     -- inclusion that `TopPair.ofInclusionMap` hides, and `toLowerAt_fst` the slice that
     -- `TopTriple.ofSubsetInnerPairMap` hides.
-    TopPair.hom_ext_of_fst _ (by
+    TopPair.ofInclusion_hom_ext fun m ↦ by
       rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, CollarModel.lowerPairMap_fst,
-        CollarModel.toLowerAt_fst]
-      ext m
-      rw [← Subtype.coe_inj, collarSlicePairHom_fst_apply]
-      rfl)
+        CollarModel.toLowerAt_fst, collarSlicePairHom_fst_apply]
+      rfl
   have e₀ : collarSegmentTripleInnerMap hc z =
       CategoryStruct.comp (Z := TopTriple.innerPair.obj (collarSegmentTriple c z))
         (CollarModel.toLower z)

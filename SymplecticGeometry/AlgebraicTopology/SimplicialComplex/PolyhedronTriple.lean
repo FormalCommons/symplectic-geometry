@@ -128,9 +128,7 @@ theorem realizationPolyhedronPairMap_id_eq_totalToOuter :
         (hN'N.trans hNL) hNL (by simp)
         (by simpa using hN'N) =
       TopTriple.totalToOuter.app (realizationPolyhedronTriple K hN'N hNL) := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
   simp only [coe_realizationPolyhedronPairMap_fst_apply, TopTriple.totalToOuter_app_fst,
     PreAbstractSimplicialComplex.SimplicialMap.realizationMap_id, ContinuousMap.id_apply]
   exact congrArg Subtype.val (ConcreteCategory.id_apply x).symm

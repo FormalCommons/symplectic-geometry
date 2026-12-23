@@ -666,11 +666,10 @@ theorem coe_homFst_lowerStrataTripleHom_apply (e : X.Iso Y) {t s : X.Idx} {t' s'
 theorem outerPair_map_lowerStrataTripleHom (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx}
     (ht : e.idxIso t = t') (hs : e.idxIso s = s') :
     TopTriple.outerPair.map (e.lowerStrataTripleHom ht hs) = e.closedStratumPairHom hs :=
-  TopPair.hom_ext_of_fst _ <| by
-    ext x
+  TopPair.ofInclusion_hom_ext fun x ↦ by
     rw [TopTriple.outerPair_map_fst]
-    exact Subtype.ext ((coe_homFst_lowerStrataTripleHom_apply e ht hs x).trans
-      (closedStratumPairHom_fst_apply e hs x).symm)
+    exact (coe_homFst_lowerStrataTripleHom_apply e ht hs x).trans
+      (closedStratumPairHom_fst_apply e hs x).symm
 
 /-- The map of pairs that `PLCell.Iso.lowerStrataTripleHom` induces on inner pairs commutes with
 the inclusions `PLCell.closedStratumPairToLowerStrataPair` of the pairs of the closed strata of
@@ -681,9 +680,7 @@ theorem closedStratumPairToLowerStrataPair_comp_innerPair_map (e : X.Iso Y) {t s
     X.closedStratumPairToLowerStrataPair hts ≫
         TopTriple.innerPair.map (e.lowerStrataTripleHom ht hs) =
       e.closedStratumPairHom ht ≫ Y.closedStratumPairToLowerStrataPair hts' :=
-  TopPair.hom_ext_of_fst _ <| by
-    ext x
-    apply Subtype.ext
+  TopPair.ofInclusion_hom_ext fun x ↦ by
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
       TopTriple.innerPair_map_fst, coe_homSnd_lowerStrataTripleHom_apply,
       coe_closedStratumPairToLowerStrataPair_fst_apply,
