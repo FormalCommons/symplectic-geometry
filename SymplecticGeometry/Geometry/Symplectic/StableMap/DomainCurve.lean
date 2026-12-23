@@ -629,6 +629,11 @@ proper surjection `c.family.proj`. -/
 instance t2SpaceB : T2Space c.B :=
   c.family.isProperMap_proj.t2Space c.family.surjective_proj
 
+/-- The smooth locus of a chart is Hausdorff: it embeds, as an open set, in the Hausdorff total
+space through `c.family.incl`. -/
+instance t2SpaceY : T2Space c.Y :=
+  c.family.isOpenEmbedding_incl.isEmbedding.t2Space
+
 /-- The curve of a chart over a point has finitely many components: it is a prestable domain
 (`CurveChart.isStableDomainCurve_fibre`). -/
 instance finite_ι_fibre (b : c.B) : Finite (c.fibre b).ι :=
