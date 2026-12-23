@@ -326,14 +326,10 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
     ((0 : F), x) (finrank ℝ F + a)
   set LC := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hfC x a
   -- the cross product, after the stalk isomorphism of `f⁻¹(C)` at `x`, is injective
-  set Φ := orientationLineCross k F x a ∘ₗ TensorProduct.map LinearMap.id
-    (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom
-  have hinj : Function.Injective (Lp.hom.hom ∘ₗ Φ) := by
-    have hLp : ⇑Lp.hom.hom = ⇑Lp.toLinearEquiv := funext fun w ↦ (Iso.toLinearEquiv_apply Lp w).symm
-    rw [LinearMap.coe_comp, hLp]
-    exact Lp.toLinearEquiv.injective.comp
-      (bijective_orientationLineCross_comp_stalkIsoOfMemInterior k F I' ⟨x, hxC⟩).injective
-  refine hinj ?_
+  refine (orientationLineCrossStalkEquiv k F I' ⟨x, hxC⟩ ≪≫ₗ Lp.toLinearEquiv).injective ?_
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, Iso.toLinearEquiv_apply,
+    Iso.toLinearEquiv_apply, orientationLineCrossStalkEquiv_apply,
+    orientationLineCrossStalkEquiv_apply]
   set P' := he'.localHomologyProductChartIso k x hx' hxT
   set P := he.localHomologyProductChartIso k (C.restrictPreimage f x) hx hxT0
   set Lr := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
@@ -393,17 +389,19 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
     (Iso.hom_inv_id_apply Lr _).symm.trans (congrArg Lr.inv.hom hT)
   rw [hT'] at hs1
   have hs3 := (he.orientationLineCross_map_orientationSheafStalkEquiv k _ hx hxT0 hxC0 s).symm
-  have hs4 : Lp.hom.hom (Φ (TensorProduct.map LinearMap.id
-      ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom).hom z)) =
+  have hs4 : Lp.hom.hom (orientationLineCross k F x a (TensorProduct.map LinearMap.id
+      (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom
+      (TensorProduct.map LinearMap.id
+        ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom).hom z))) =
       orientationLineCross k F (C.restrictPreimage f x) a (TensorProduct.map LinearMap.id
         (orientationSheafStalkIsoOfMemInterior k C I'
           ⟨C.restrictPreimage f x, hxC0⟩).hom.hom z) :=
     (LinearMap.congr_fun hB _).trans
       (congrArg (orientationLineCross k F (C.restrictPreimage f x) a) (LinearMap.congr_fun hlin z))
   -- `exact`: `hs1` and `hA` write the image of `x` in `T°` as the restriction of `f` applied to
-  -- `x`, `hs3` as `f x`; the goal applies `Lp ∘ Φ` to both sides
+  -- `x`, `hs3` as `f x`; the goal applies `Lp` after the cross product to both sides
   exact (congrArg Lp.hom.hom hs1).trans ((hA _).trans (hs3.trans hs4.symm))
 
 end IsNormalCoordinate
