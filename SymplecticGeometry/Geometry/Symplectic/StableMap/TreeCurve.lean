@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
@@ -34,10 +36,22 @@ biholomorphic to the Riemann sphere by Tau Ceti's
 the curve carried along these biholomorphisms
 (`TauCeti.NodalGluing.FlagPairData.mapComponents`, `TauCeti.NodalGluing.Iso.toMapComponents`).
 
+An arrow between the curves of two trees `C` and `C'` may permute the auxiliary marks, by a
+permutation `γ` of `R`. Relabelling the marks of `C` so that the mark of `l` is the old mark of
+`(σ γ)⁻¹ l`, with `σ γ = Equiv.sumCongr (Equiv.refl N) γ`, makes such an arrow an isomorphism of
+trees of spheres fixing every label, and conversely
+(`SymplecticGeometry.StableCurve.TreeCurve.reindexIsoEquiv`). For stable trees this turns what is
+known of isomorphisms of stable trees into statements about arrows: they exist exactly when the
+points of `Moduli (N ⊕ R)` agree, there is at most one for each permutation, and they carry the
+coordinates of the fibres of the universal curve.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.toAuxiliaryMarkedCurve`: a tree of spheres with
   labels in `N ⊕ R`, as a curve with ordered marks `N` and auxiliary marks `R`.
+* `SymplecticGeometry.StableCurve.TreeCurve.reindexIsoEquiv`: the isomorphisms from a tree with
+  its labels relabelled by a permutation `γ` of the auxiliary labels are the arrows of the
+  curves with permutation `γ`.
 
 ## Main results
 
@@ -48,6 +62,14 @@ the curve carried along these biholomorphisms
   spheres, with its labels split into ordered and auxiliary ones, is a stable curve of genus `0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_treeCurve_iso_of_isStableDomainCurve`: a
   stable curve of genus `0` is isomorphic, fixing every mark, to the curve of a stable tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_perm_eq_iff_toModuli_eq`: for stable trees,
+  an arrow with permutation `γ` exists exactly when the relabelled tree and the target have the
+  same point of `Moduli (N ⊕ R)`.
+* `SymplecticGeometry.StableCurve.TreeCurve.subsingleton_perm_eq`,
+  `SymplecticGeometry.StableCurve.TreeCurve.hom_ext_of_perm_eq`: an arrow from the curve of a
+  stable tree is determined by its permutation.
+* `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph_toIso`: an
+  arrow carries `fiberHomeomorph` of the relabelled tree to that of the target.
 
 ## References
 
@@ -124,6 +146,107 @@ theorem exists_treeCurve_iso_of_isStableDomainCurve {n r : ℕ}
   exact T.isStable_def.mpr <| ((f.toDualGraphIso (m := C.marking) (m' := T.marking)
     (g' := fun _ ↦ 0) (fun i ↦ (hP.surfaceGenus_eq_zero i).symm)
     fun l ↦ (C.marking.point_map f l).symm).isStable_iff).mp hC.isStable_dualGraph
+
+/-! ### Arrows as isomorphisms of relabelled trees -/
+
+section Relabel
+
+variable {N R : Type*} {C C' : TreeCurve (N ⊕ R)} {γ : Equiv.Perm R}
+
+/-- **Arrows with a given permutation are isomorphisms of a relabelled tree.** For trees of
+spheres `C` and `C'` with labels in `N ⊕ R` and a permutation `γ` of `R`, the isomorphisms of
+trees of spheres to `C'` from `C` with its marks relabelled so that the mark of `l` is the mark
+of `(σ γ)⁻¹ l` of `C`, where `σ γ = Equiv.sumCongr (Equiv.refl N) γ`, are the arrows
+`C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve` whose permutation is `γ`. Both have the
+same isomorphism of nodal curves (`toIso_coe_reindexIsoEquiv_apply`,
+`toIso_reindexIsoEquiv_symm_apply`). -/
+def reindexIsoEquiv (C C' : TreeCurve (N ⊕ R)) (γ : Equiv.Perm R) :
+    (C.reindex (Equiv.sumCongr (Equiv.refl N) γ⁻¹).toEmbedding).Iso C' ≃
+      {e : C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve // e.perm = γ} where
+  toFun f := ⟨⟨f.toIso, γ, fun a ↦ by
+      -- `exact` sees through `data_reindex`, which holds by definition.
+      have h := f.apply_point (.inl a)
+      simp only [marking_point_reindex, Equiv.coe_toEmbedding, Equiv.sumCongr_apply,
+        Sum.map_inl, Equiv.refl_apply, ← AuxiliaryIso.coe_toIso] at h
+      exact h, fun j ↦ by
+      have h := f.apply_point (.inr (γ j))
+      simp only [marking_point_reindex, Equiv.coe_toEmbedding, Equiv.sumCongr_apply,
+        Sum.map_inr, Equiv.Perm.inv_def, Equiv.symm_apply_apply, ← AuxiliaryIso.coe_toIso] at h
+      exact h⟩, rfl⟩
+  invFun e := Iso.mk' e.val.toIso fun l ↦ by
+    -- `exact` sees through `data_reindex` and `AuxiliaryIso.coe_toIso`, which hold by definition:
+    -- the gluing data of the relabelled tree is not syntactically that of `C`.
+    rcases l with a | j
+    · simp only [marking_point_reindex, Equiv.coe_toEmbedding, Equiv.sumCongr_apply,
+        Sum.map_inl, Equiv.refl_apply]
+      exact e.val.apply_inl a
+    · have h := e.val.apply_inr (γ⁻¹ j)
+      rw [e.property, Equiv.Perm.inv_def, Equiv.apply_symm_apply] at h
+      simp only [marking_point_reindex, Equiv.coe_toEmbedding, Equiv.sumCongr_apply,
+        Sum.map_inr]
+      exact h
+  left_inv f := AuxiliaryIso.toIso_injective (Iso.toIso_mk' ..)
+  right_inv e := Subtype.ext (AuxiliaryIso.toIso_injective (Iso.toIso_mk' ..))
+
+/-- The arrow of an isomorphism of the relabelled tree has the same isomorphism of nodal
+curves. -/
+@[simp]
+theorem toIso_coe_reindexIsoEquiv_apply
+    (f : (C.reindex (Equiv.sumCongr (Equiv.refl N) γ⁻¹).toEmbedding).Iso C') :
+    (reindexIsoEquiv C C' γ f).val.toIso = f.toIso :=
+  (rfl)
+
+/-- The isomorphism of the relabelled tree of an arrow has the same isomorphism of nodal
+curves. -/
+@[simp]
+theorem toIso_reindexIsoEquiv_symm_apply
+    (e : {e : C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve // e.perm = γ}) :
+    ((reindexIsoEquiv C C' γ).symm e).toIso = e.val.toIso :=
+  Iso.toIso_mk' ..
+
+variable [Fintype N] [Fintype R]
+
+/-- **An arrow carries the fibre coordinates of the relabelled tree.** For an arrow `e` between
+the curves of stable trees of spheres `C` and `C'`, `fiberHomeomorph` of `C'` at the image under
+`e` of a point `x` of the glued curve of `C` is `fiberHomeomorph` at `x` of `C` with its marks
+relabelled by the permutation of `e`, as in `reindexIsoEquiv`. -/
+theorem coe_fiberHomeomorph_gluedCurveHomeomorph_toIso [DecidableEq N] [DecidableEq R]
+    (e : C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve) (hC : C.IsStable)
+    (hC' : C'.IsStable) (x : GluedCurve C.data) :
+    (fiberHomeomorph hC' (e.toIso.gluedCurveHomeomorph x) : Moduli (Option (N ⊕ R))) =
+      fiberHomeomorph ((isStable_reindex_equiv_iff C
+        (Equiv.sumCongr (Equiv.refl N) e.perm⁻¹)).2 hC) x := by
+  have h := coe_fiberHomeomorph_gluedCurveHomeomorph
+    ((reindexIsoEquiv C C' e.perm).symm ⟨e, rfl⟩)
+    ((isStable_reindex_equiv_iff C (Equiv.sumCongr (Equiv.refl N) e.perm⁻¹)).2 hC) hC' x
+  rwa [toIso_reindexIsoEquiv_symm_apply] at h
+
+/-- **Arrows with a given permutation exist exactly when the points agree.** For stable trees of
+spheres `C` and `C'`, there is an arrow `C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve`
+with permutation `γ` exactly when `C`, with its marks relabelled as in `reindexIsoEquiv`, and
+`C'` have the same point of `Moduli (N ⊕ R)`. -/
+theorem exists_perm_eq_iff_toModuli_eq (hC : C.IsStable) (hC' : C'.IsStable) :
+    (∃ e : C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve, e.perm = γ) ↔
+      (C.reindex (Equiv.sumCongr (Equiv.refl N) γ⁻¹).toEmbedding).toModuli
+        ((isStable_reindex_equiv_iff C _).2 hC) = C'.toModuli hC' := by
+  rw [← nonempty_iso_iff_toModuli_eq, (reindexIsoEquiv C C' γ).nonempty_congr, nonempty_subtype]
+
+/-- **There is at most one arrow with a given permutation** from the curve of a stable tree of
+spheres to the curve of a tree of spheres. -/
+theorem subsingleton_perm_eq (hC : C.IsStable) :
+    Subsingleton {e : C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve // e.perm = γ} :=
+  have := Iso.subsingleton_of_isStable (C' := C')
+    ((isStable_reindex_equiv_iff C (Equiv.sumCongr (Equiv.refl N) γ⁻¹)).2 hC)
+  (reindexIsoEquiv C C' γ).symm.subsingleton
+
+/-- **An arrow from the curve of a stable tree of spheres is determined by its permutation.** -/
+theorem hom_ext_of_perm_eq (hC : C.IsStable)
+    {e e' : C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve} (h : e.perm = e'.perm) :
+    e = e' :=
+  have := subsingleton_perm_eq (C' := C') (γ := e'.perm) hC
+  congrArg Subtype.val (Subsingleton.elim (⟨e, h⟩ : {e // e.perm = e'.perm}) ⟨e', rfl⟩)
+
+end Relabel
 
 end StableCurve.TreeCurve
 
