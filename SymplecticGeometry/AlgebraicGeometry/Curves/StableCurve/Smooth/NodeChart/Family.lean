@@ -1,0 +1,97 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.NodeChart.Chart
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalCurveFamily
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.FibreNodes
+
+/-!
+# The universal curve as a family of nodal curves
+
+This file makes the universal curve `proj h : Moduli (Option L) → Moduli L` a family of nodal
+curves over the manifold `Moduli L`, in the sense of `SymplecticGeometry.NodalCurveFamily`, with
+smooth locus `curveSmoothLocus L`, the complement of the node locus, and inclusion `Subtype.val`.
+
+The structure gathers what the earlier files prove of the universal curve:
+
+* the topological fields, from `FibreNodes.lean`: the projection is proper and surjective
+  (`StableCurve.isProperMap_proj`, `StableCurve.surjective_proj`), the complement of the node
+  locus is an open subspace (`StableCurve.isOpenEmbedding_subtypeVal_compl_nodeLocus`), and each
+  fibre has finitely many nodes and its smooth points are dense in it;
+* the smooth fields, from `Smooth/UniversalCurve.lean`: the projection is a submersion on the smooth
+  locus (`StableCurve.isSubmersion_proj_curveSmoothLocus`), with the complex structure
+  `StableCurve.curveSmoothLocusVerticalStructure` of the fibres, which is locally the restriction
+  of a smooth endomorphism field
+  (`StableCurve.exists_contMDiffOn_restrict_curveSmoothLocusVerticalStructure`);
+* the node charts, from `Smooth/NodeChart/Chart.lean`
+  (`StableCurve.exists_isNodeChart_of_mem_nodeLocus`).
+
+## Main definitions
+
+* `SymplecticGeometry.StableCurve.nodalCurveFamily L`: the universal curve over `Moduli L` as a
+  family of nodal curves, for `3 ≤ Fintype.card L`.
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.nodalCurveFamily_proj`,
+  `SymplecticGeometry.StableCurve.nodalCurveFamily_incl`: its projection is `proj h`, and its
+  smooth locus is included by `Subtype.val`.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+* [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
+  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §4.
+-/
+
+public section
+
+namespace SymplecticGeometry.StableCurve
+
+open scoped Manifold Moduli
+
+variable (L : Type*) [Fintype L] [hL : Fact (3 ≤ Fintype.card L)]
+
+/-- **The universal curve as a family of nodal curves.** For `3 ≤ Fintype.card L`, the projection
+`proj : Moduli (Option L) → Moduli L` that forgets the mark `none` is a family of nodal curves
+over the manifold `Moduli L` of stable genus zero curves with marks `L`. Its smooth locus is
+`curveSmoothLocus L`, the complement of the node locus, with the inclusion `Subtype.val`, and the
+complex structure of its fibres is `curveSmoothLocusVerticalStructure`. -/
+noncomputable def nodalCurveFamily :
+    NodalCurveFamily 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (Moduli L)
+      (Moduli (Option L)) (curveSmoothLocus L) where
+  proj := proj hL.out
+  isProperMap_proj := isProperMap_proj hL.out
+  surjective_proj := surjective_proj hL.out
+  incl := Subtype.val
+  isOpenEmbedding_incl := isOpenEmbedding_subtypeVal_compl_nodeLocus L
+  finite_compl_range_inter_preimage := finite_compl_range_subtypeVal_inter_preimage_proj hL.out
+  preimage_subset_closure := preimage_proj_subset_closure_range_subtypeVal_inter hL.out
+  isSubmersion_proj_comp_incl := isSubmersion_proj_curveSmoothLocus L
+  verticalStructure := curveSmoothLocusVerticalStructure
+  exists_contMDiffOn_restrict := exists_contMDiffOn_restrict_curveSmoothLocusVerticalStructure
+  exists_nodeChart x hx := by
+    obtain ⟨U, V, t, φ, hφ, -⟩ := exists_isNodeChart_of_mem_nodeLocus (L := L)
+      (x := x) (by simpa [Subtype.range_coe] using hx)
+    exact ⟨U, V, t, φ, hφ⟩
+
+/-- The projection of the universal curve, as a family of nodal curves, is `proj`. -/
+@[simp]
+theorem nodalCurveFamily_proj : (nodalCurveFamily L).proj = proj hL.out :=
+  (rfl)
+
+/-- The smooth locus of the universal curve, as a family of nodal curves, is included by
+`Subtype.val`. -/
+@[simp]
+theorem nodalCurveFamily_incl :
+    (nodalCurveFamily L).incl = ((↑) : curveSmoothLocus L → Moduli (Option L)) :=
+  (rfl)
+
+end SymplecticGeometry.StableCurve
+
+end
