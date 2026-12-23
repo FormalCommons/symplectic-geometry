@@ -9,6 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanif
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.Topology.Stratification.CellLike
+public import Mathlib.CategoryTheory.ConcreteCategory.Basic
+public import Mathlib.CategoryTheory.Groupoid
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import TauCeti.Data.Set.Restrict
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
@@ -43,9 +45,12 @@ inclusion of a face is piecewise linear and maps strata onto strata.
 
 An **isomorphism of cells** (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear homeomorphism
 (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph`) that maps strata to strata along an
-order isomorphism of the index posets. Isomorphisms form a groupoid. The face of a cell at its
-greatest stratum is isomorphic to the cell, and the face at `t` of the face at `s` is isomorphic
-to the face at `t`.
+order isomorphism of the index posets. Cells and their isomorphisms form a groupoid
+(`SymplecticGeometry.PLCell.instGroupoid`), which is a concrete category
+(`SymplecticGeometry.PLCell.instConcreteCategory`): a morphism `f : X ⟶ Y` maps a point `x` to
+`f x`, and Mathlib's `CategoryTheory.id_apply` and `CategoryTheory.comp_apply` give the points of
+identities and composites. The face of a cell at its greatest stratum is isomorphic to the cell,
+and the face at `t` of the face at `s` is isomorphic to the face at `t`.
 
 The standard simplex `SymplecticGeometry.PLCell.simplex n` is Mathlib's
 `Convexity.StdSimplex ℝ (Fin (n + 1))`, triangulated by
@@ -67,6 +72,8 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.faceVertexEmb`: the inclusion of the vertices of a face into those
   of the cell.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
+* `SymplecticGeometry.PLCell.instGroupoid`, `SymplecticGeometry.PLCell.instConcreteCategory`: the
+  groupoid of cells, a concrete category.
 * `SymplecticGeometry.PLCell.faceTopIso`: the face of a cell at its greatest stratum is
   isomorphic to the cell.
 * `SymplecticGeometry.PLCell.faceFaceIso`: a face of a face of a cell is isomorphic to a face of
@@ -612,6 +619,82 @@ theorem symm_trans_cancel_right (e : Iso X Y) (f : Iso Z Y) :
   ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
 
 end Iso
+
+/-! ### The groupoid of cells -/
+
+section Groupoid
+
+open CategoryTheory
+
+variable {X} {Y Z : PLCell.{u}}
+
+/-- Cells form a groupoid whose morphisms are the isomorphisms of cells: the identities are
+`PLCell.Iso.refl`, composition is `PLCell.Iso.trans` and inverses are `PLCell.Iso.symm`. -/
+instance instGroupoid : Groupoid.{u} PLCell.{u} where
+  Hom := Iso
+  id := Iso.refl
+  comp f g := f.trans g
+  inv f := f.symm
+  id_comp := Iso.refl_trans
+  comp_id := Iso.trans_refl
+  assoc := Iso.trans_assoc
+  inv_comp := Iso.symm_trans_self
+  comp_inv := Iso.self_trans_symm
+
+/-- The identity of a cell in the groupoid of cells is `PLCell.Iso.refl`. -/
+theorem id_def (X : PLCell.{u}) : 𝟙 X = Iso.refl X :=
+  (rfl)
+
+/-- Composition in the groupoid of cells is `PLCell.Iso.trans`. -/
+theorem comp_def (f : X ⟶ Y) (g : Y ⟶ Z) : f ≫ g = Iso.trans f g :=
+  (rfl)
+
+/-- The inverse in the groupoid of cells is `PLCell.Iso.symm`. -/
+theorem inv_def (f : X ⟶ Y) : inv f = Iso.symm f := by
+  rw [← Groupoid.inv_eq_inv]
+  rfl
+
+/-- The groupoid of cells is a concrete category: a morphism `f : X ⟶ Y` is the isomorphism of
+cells `f`, so it maps a point `x` of `X` to the point `f x` of `Y`. -/
+instance instConcreteCategory : ConcreteCategory.{u} PLCell.{u} Iso where
+  hom f := f
+  ofHom f := f
+  id_apply x := congrFun (Iso.coe_refl _) x
+  comp_apply f g x := Iso.trans_apply f g x
+
+/-- A morphism of the groupoid of cells, as a bundled map, is the isomorphism of cells itself. -/
+theorem hom_def (f : X ⟶ Y) : ConcreteCategory.hom f = f :=
+  (rfl)
+
+/-- An isomorphism of cells, as a morphism of the groupoid of cells, is itself. -/
+theorem ofHom_def (f : Iso X Y) : (ConcreteCategory.ofHom f : X ⟶ Y) = f :=
+  (rfl)
+
+/-- The map of indices of a morphism `f` of the groupoid of cells, read as a bundled map, is that
+of `f`. -/
+@[simp]
+theorem idxIso_hom (f : X ⟶ Y) : Iso.idxIso (ConcreteCategory.hom f) = Iso.idxIso f :=
+  (rfl)
+
+/-- The map of indices of the identity of a cell is the identity. -/
+@[simp]
+theorem id_idxIso (X : PLCell.{u}) : Iso.idxIso (𝟙 X) = OrderIso.refl X.Idx := by
+  rw [id_def, Iso.refl_idxIso]
+
+/-- The map of indices of a composite of isomorphisms of cells is the composite of their maps of
+indices. -/
+@[simp]
+theorem comp_idxIso (f : X ⟶ Y) (g : Y ⟶ Z) :
+    Iso.idxIso (f ≫ g) = (Iso.idxIso f).trans (Iso.idxIso g) := by
+  rw [comp_def, Iso.trans_idxIso]
+
+/-- The map of indices of the inverse of an isomorphism of cells is the inverse of its map of
+indices. -/
+@[simp]
+theorem inv_idxIso (f : X ⟶ Y) : Iso.idxIso (inv f) = (Iso.idxIso f).symm := by
+  rw [inv_def, Iso.symm_idxIso]
+
+end Groupoid
 
 /-! ### The face of the greatest stratum and faces of faces -/
 

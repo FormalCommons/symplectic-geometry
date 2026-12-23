@@ -67,8 +67,7 @@ namespace PLCell
 /-- The isomorphism `eqToHom` between standard simplices of equal dimensions keeps the weights,
 read through the cast of vertices. -/
 theorem weights_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex m) (i : Fin (k + 1)) :
-    Convexity.StdSimplex.weights
-        (DFunLike.coe (F := Iso (simplex m) (simplex k)) (eqToHom (congrArg simplex h)) x) i =
+    Convexity.StdSimplex.weights (eqToHom (congrArg simplex h) x) i =
       Convexity.StdSimplex.weights (x : Convexity.StdSimplex ℝ (Fin (m + 1)))
         (Fin.cast (by rw [h]) i) := by
   subst h
@@ -241,9 +240,11 @@ cell. -/
 theorem simplexFaceIso_top_comp_eqToHom (n : ℕ) :
     simplexFaceIso n ⊤ ≫ eqToHom (congrArg simplex (simplex_dim_top (n := n))) =
       (simplex n).faceTopIso := by
-  refine Iso.ext fun x => ?_
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  rw [comp_apply, weights_eqToHom_simplex_apply simplex_dim_top, weights_simplexFaceIso_apply,
+  -- `hom_def` reads the isomorphisms of cells that are not yet morphisms as morphisms.
+  rw [comp_apply, weights_eqToHom_simplex_apply simplex_dim_top,
+    hom_def (simplexFaceIso n ⊤), weights_simplexFaceIso_apply, hom_def (simplex n).faceTopIso,
     coe_faceTopIso]
   -- The increasing enumeration of all vertices is the identity, up to the cast.
   have h := Finset.orderEmbOfFin_unique (simplex_idx_card_eq (⊤ : (simplex n).Idx))
@@ -263,12 +264,15 @@ theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex n).Idx)
       eqToHom (congrArg simplex
         (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W))) =
       (simplex n).faceFaceIso V W ≫ simplexFaceIso n W.val := by
-  refine Iso.ext fun x => ?_
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+  -- `hom_def` reads the isomorphisms of cells that are not yet morphisms as morphisms.
   rw [comp_apply, comp_apply,
     weights_eqToHom_simplex_apply (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
-    weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_simplexFaceIso_apply,
-    comp_apply, weights_simplexFaceIso_apply, faceFaceIso_apply_coe]
+    hom_def (simplexFaceIso _ _), weights_simplexFaceIso_apply, Iso.face_apply_coe,
+    hom_def (simplexFaceIso n V), weights_simplexFaceIso_apply, comp_apply,
+    hom_def (simplexFaceIso n W.val), weights_simplexFaceIso_apply,
+    hom_def ((simplex n).faceFaceIso V W), faceFaceIso_apply_coe]
   -- The enumeration of the image of `W`, read through the enumeration of `V`, is increasing with
   -- values in `W`, so it is the enumeration of `W`, up to the cast.
   have hc : W.val.val.card - 1 + 1 = ((simplexFaceIso n V).idxIso W).val.card - 1 + 1 := by
