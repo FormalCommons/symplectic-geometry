@@ -79,6 +79,9 @@ place of two and continuity in place of smoothness.
 
 ## Main results
 
+* `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`: every map whose values are
+  chains through one box has this property, since the first point is the entrance point moved
+  back by the transition time `D.T 0`.
 * `SymplecticGeometry.BoxChainData.succDisc_eq`: on a chain of `P` at the exit coordinate
   `ν (τ k) (m (τ, y)) s u` that the transition carries to the point read from
   `(Γ' (τ k) (m (τ, y)) s u, u)`, of slice `s`, the disc `succDisc` is `Γ' (τ k) (m (τ, y)) s`.
@@ -753,6 +756,26 @@ theorem IsDeterminedByLastEntrance.mono {Y : Type*} {k : ℕ} {a : ℝ} {S S₀ 
     D.IsDeterminedByLastEntrance k a S₀ P :=
   (D.isDeterminedByLastEntrance_def k a S₀ P).2 fun τ hτ τ' hτ' hinit y hy ↦
     (D.isDeterminedByLastEntrance_def k a S P).1 hP τ hτ τ' hτ' hinit y (hS hy)
+
+/-- **Through one box, the first point is determined by the entrance point.** Every map `P`
+whose values on the cube `[0, a] × S × closedBall 0 (r 0)` are chains through the first box
+with box parameters in some set `I` (`BoxChainData.paramChains`) has the property
+`BoxChainData.IsDeterminedByLastEntrance`: the entrance point of the piece of box `0` is the
+image of the first point under the flow for the transition time `D.T 0`, and the flow is
+injective. -/
+theorem isDeterminedByLastEntrance_zero {Y : Type*} {a : ℝ} {S : Set Y} {I : Set ℝ}
+    {P : (Fin 1 → ℝ) × Y × (D.B 0).unstable → Chains M 1}
+    (hP : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0)),
+      P q ∈ D.paramChains Γ I 1) :
+    D.IsDeterminedByLastEntrance 0 a S P := by
+  refine (D.isDeterminedByLastEntrance_def 0 a S P).2
+    fun τ hτ τ' hτ' _ y hy v hv v' hv' he ↦ ⟨?_, Subsingleton.elim _ _⟩
+  have h₁ := (D.mem_pieceChains_succ.1 (hP (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.2
+  have h₂ := (D.mem_pieceChains_succ.1 (hP (τ', y, v') ⟨hτ', hy, hv'⟩)).2.2.2
+  rw [chainEnd_zero] at h₁ h₂
+  rw [h₁, h₂] at he
+  exact ((negGradientFlow g hf).toHomeomorph _).injective
+    (by simpa only [Flow.toHomeomorph_apply] using he)
 
 /-- **Exit graphs along a parametrization of chains.** Over the cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization `P` of chains through the

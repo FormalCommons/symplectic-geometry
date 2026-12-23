@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
@@ -22,8 +21,8 @@ cut of the slices to a complement of the direction of the flow. Last, it iterate
 the chart at box `0` of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`, choosing at
 each box the exit vector on the next orbit of the broken trajectory inside the radius just chosen.
 The maps that it builds have their first pieces determined by the entrance point of their last
-piece: at box `0` by `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`
-(`ParamChainMove.lean`), and at each later box by the step.
+piece: at box `0` by `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`, and at
+each later box by the step.
 
 ## Main results
 

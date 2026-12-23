@@ -30,9 +30,6 @@ need no condition on how the disc `Γ k` depends on its box parameter.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`: every map whose values are
-  chains through one box has this property, since the first point is the entrance point moved
-  back by the transition time `D.T 0`.
 * `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonpos`,
   `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg`:
   the theorems `exists_update_negGradientFlow_eq_of_nonpos` and `…_of_nonneg` for box parameters
@@ -62,26 +59,6 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-
-/-- **Through one box, the first point is determined by the entrance point.** Every map `P`
-whose values on the cube `[0, a] × S × closedBall 0 (r 0)` are chains through the first box
-with box parameters in some set `I` (`BoxChainData.paramChains`) has the property
-`BoxChainData.IsDeterminedByLastEntrance`: the entrance point of the piece of box `0` is the
-image of the first point under the flow for the transition time `D.T 0`, and the flow is
-injective. -/
-theorem isDeterminedByLastEntrance_zero {Y : Type*} {a : ℝ} {S : Set Y} {I : Set ℝ}
-    {P : (Fin 1 → ℝ) × Y × (D.B 0).unstable → Chains M 1}
-    (hP : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0)),
-      P q ∈ D.paramChains Γ I 1) :
-    D.IsDeterminedByLastEntrance 0 a S P := by
-  refine (D.isDeterminedByLastEntrance_def 0 a S P).2
-    fun τ hτ τ' hτ' _ y hy v hv v' hv' he ↦ ⟨?_, Subsingleton.elim _ _⟩
-  have h₁ := (D.mem_pieceChains_succ.1 (hP (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.2
-  have h₂ := (D.mem_pieceChains_succ.1 (hP (τ', y, v') ⟨hτ', hy, hv'⟩)).2.2.2
-  rw [chainEnd_zero] at h₁ h₂
-  rw [h₁, h₂] at he
-  exact ((negGradientFlow g hf).toHomeomorph _).injective
-    (by simpa only [Flow.toHomeomorph_apply] using he)
 
 variable {D} in
 /-- The common step of
