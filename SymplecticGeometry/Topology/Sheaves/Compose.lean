@@ -95,6 +95,8 @@ colimits; so for the twist by a finitely presented module `L`, the pullback of `
   that preserves the colimits defining the stalks at every point of `X` and of `Y`, for instance
   one that preserves filtered colimits. Its inverse on stalks is
   `TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv`,
+  the isomorphism itself on stalks
+  `TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom`,
   and for the twist by a module, on the germ of a morphism `Q ⟶ f^* F`,
   `TopCat.Sheaf.stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply`.
 -/
@@ -500,6 +502,24 @@ theorem stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackI
     ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp,
     pullbackSheafComposeIso_hom, reassoc_of% h, ← G.map_comp, Iso.hom_inv_id,
     CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- The forward form of
+`stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv`: on stalks at
+`x`, read through Tau Ceti's `stalkPullbackIso` and through `TopCat.Presheaf.stalkCompIso`, the
+isomorphism `f^* (G ∘ F) ⟶ G ∘ f^* F` of `pullbackSheafComposeIso` is the inverse of
+`stalkPullbackIso` for `G ∘ F`, followed by `stalkCompIso`. -/
+@[reassoc]
+theorem stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (F : Y.Sheaf A) (x : X) :
+    (Presheaf.stalkFunctor B x).map ((pullbackSheafComposeIso G f).hom.app F).hom ≫
+        (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom ≫
+          G.map (stalkPullbackIso A f F x).inv =
+      (stalkPullbackIso B f ((sheafCompose _ G).obj F) x).inv ≫
+        (Presheaf.stalkCompIso G (f x) F.presheaf).hom := by
+  rw [← stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv,
+    ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app,
+    ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end Pullback
 
