@@ -21,9 +21,10 @@ countable (Mathlib's `TopologicalSpace.secondCountableTopology_of_countable_cove
 
 First countability is local: a space is first countable when each of its points lies in the range
 of an open embedding of a first countable space
-(`FirstCountableTopology.of_forall_exists_isOpenEmbedding`), in particular when each point has a
-first countable open neighbourhood (`FirstCountableTopology.of_forall_exists_isOpen`). An open
-embedding `f` maps the neighbourhood filter of `y` onto that of `f y` (Mathlib's
+(`FirstCountableTopology.of_forall_exists_isOpenEmbedding`), and also when each point has a
+first countable neighbourhood (`FirstCountableTopology.of_forall_exists_mem_nhds`), since the
+neighbourhood filter of a point within one of its neighbourhoods is its neighbourhood filter. An
+open embedding `f` maps the neighbourhood filter of `y` onto that of `f y` (Mathlib's
 `Topology.IsOpenEmbedding.map_nhds_eq`), and the image of a countably generated filter is
 countably generated. Mathlib's `Topology.IsInducing.firstCountableTopology` goes the other way:
 the domain of an inducing map into a first countable space is first countable.
@@ -31,7 +32,7 @@ the domain of an inducing map into a first countable space is first countable.
 
 public section
 
-open Set TopologicalSpace
+open Set TopologicalSpace Topology
 
 /-- If every point of a Lindelöf set `s` has a second countable open neighbourhood, then `s` has,
 inside each open set `O ⊇ s`, an open neighbourhood `U ⊆ O` that is second countable. -/
@@ -70,14 +71,15 @@ theorem of_forall_exists_isOpenEmbedding {X : Type u} [TopologicalSpace X]
   rw [← hf.map_nhds_eq]
   infer_instance
 
-/-- A space `X` is first countable if each point of `X` has an open neighbourhood `U` that is
-first countable. -/
-theorem of_forall_exists_isOpen {X : Type*} [TopologicalSpace X]
-    (h : ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ FirstCountableTopology U) :
-    FirstCountableTopology X :=
-  of_forall_exists_isOpenEmbedding fun x ↦ by
-    obtain ⟨U, hU, hxU, hc⟩ := h x
-    exact ⟨U, _, hc, _, hU.isOpenEmbedding_subtypeVal, by simpa using hxU⟩
+/-- A space `X` is first countable if each point `x` of `X` has a neighbourhood `U` that is first
+countable. -/
+theorem of_forall_exists_mem_nhds {X : Type*} [TopologicalSpace X]
+    (h : ∀ x : X, ∃ U ∈ 𝓝 x, FirstCountableTopology U) :
+    FirstCountableTopology X := by
+  refine ⟨fun x ↦ ?_⟩
+  obtain ⟨U, hU, _⟩ := h x
+  rw [← nhdsWithin_eq_nhds.2 hU, ← map_nhds_subtypeVal ⟨x, mem_of_mem_nhds hU⟩]
+  infer_instance
 
 end FirstCountableTopology
 
