@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Relabel
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
@@ -48,11 +47,8 @@ models with `NodalCurveFamily.remodel`, which gives a family of nodal curves ove
 
 ## Main results
 
-* `SymplecticGeometry.contMDiff_genusZeroBase_forgetHomeomorph`,
-  `SymplecticGeometry.contMDiff_genusZeroBase_smul`: relabelling by a bijection of
-  `Fin 2 ⊕ Fin r`, or by a permutation of `Fin r`, is smooth on the base.
-* `SymplecticGeometry.contMDiff_genusZeroSmoothLocus_smul`: relabelling by a permutation of
-  `Fin r` is smooth on the smooth locus.
+* `SymplecticGeometry.contMDiff_genusZeroBase_forgetHomeomorph`: relabelling by a bijection of
+  `Fin 2 ⊕ Fin r` is smooth on the base.
 * `SymplecticGeometry.contMDiff_genusZeroSmoothLocus_markSection`: the sections of the marks are
   smooth maps from the base to the smooth locus.
 * `SymplecticGeometry.contMDiff_genusZeroSmoothLocus_proj`: the projection of the smooth locus to
@@ -179,31 +175,9 @@ theorem contMDiff_genusZeroBase_forgetHomeomorph (σ : Fin 2 ⊕ Fin r ≃ Fin 2
   (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
     ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_forgetHomeomorph σ h))
 
-/-- **Relabelling the auxiliary marks is smooth on the base.** For a permutation `γ` of `Fin r`,
-the map `w ↦ γ • w` of `Moduli (Fin 2 ⊕ Fin r)`, read on `GenusZeroBase r`, is smooth. -/
-theorem contMDiff_genusZeroBase_smul (γ : Equiv.Perm (Fin r)) :
-    ContMDiff 𝓘(ℝ, CurveChartModel 0 2 r) 𝓘(ℝ, CurveChartModel 0 2 r) ∞
-      (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _ ∘
-        (γ • · : Moduli (Fin 2 ⊕ Fin r) → Moduli (Fin 2 ⊕ Fin r)) ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm) :=
-  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
-    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_const_smul γ))
-
 /-! ### Smooth maps on the smooth locus -/
 
 variable [hr : Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))]
-
-/-- **Relabelling the auxiliary marks is smooth on the smooth locus.** For a permutation `γ` of
-`Fin r`, the map `y ↦ γ • y` of `curveSmoothLocus (Fin 2 ⊕ Fin r)`, read on
-`GenusZeroSmoothLocus r`, is smooth. -/
-theorem contMDiff_genusZeroSmoothLocus_smul (γ : Equiv.Perm (Fin r)) :
-    ContMDiff (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-      (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) ∞
-      (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘
-        (γ • · : curveSmoothLocus (Fin 2 ⊕ Fin r) → curveSmoothLocus (Fin 2 ⊕ Fin r)) ∘
-        (remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm) :=
-  (contMDiff_remodelHomeomorph_comp_iff le_rfl).2
-    ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2 (contMDiff_const_smul γ))
 
 /-- **The sections of the marks are smooth.** For a label `i`, the section
 `markSectionSmoothLocus i`, read from `GenusZeroBase r` to `GenusZeroSmoothLocus r`, is

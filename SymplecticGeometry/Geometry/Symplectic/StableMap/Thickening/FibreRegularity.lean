@@ -32,7 +32,7 @@ Proposition B.11.5.
 
 * `SymplecticGeometry.StableMap.thickened.snd_graphPoint_mem_smoothLocus`: over the base, no
   `γ`-coordinate of `(c.toPresented A).graphPoint α y` is a node (from
-  `ThickenedMap.chartPoint_mem_smoothLocus_iff`).
+  `PresentedMap.chartPoint_mem_smoothLocus_iff`).
 * `SymplecticGeometry.StableMap.thickened.graphCoord A α σ c w`: the graph coordinates `W_c w`
   along a fibre chart `σ : B × ℂ → Y` of the family of `α`, such as
   `NodalCurveFamily.exists_fibreChart` gives: the point
@@ -217,7 +217,7 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 `(c.toPresented A).b α`, the `γ`-coordinate of the point over `y` lies in the smooth locus of
 the family of the chart of `γ`, for every datum `γ` of `A`. For a representative, that point comes
 from a point of the normalization whose `α`-coordinate is not a node, hence which is not a flag
-point (`ThickenedMap.chartPoint_mem_smoothLocus_iff`). -/
+point (`PresentedMap.chartPoint_mem_smoothLocus_iff`). -/
 theorem thickened.snd_graphPoint_mem_smoothLocus (α : A) {c : thickened Jfam g n β A}
     {y : α.val.chart.Y}
     (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = (c.toPresented A).b α)

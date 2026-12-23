@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Generic.Sublevel
 import SymplecticGeometry.Topology.Compactness.Compact
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Complex negativity of critical Hessians: openness and pull-back
@@ -214,8 +215,7 @@ private theorem mem_negJets_iff (J : SmoothAlmostComplexStructure I M) (g : C^�
       have hT' (u : TangentSpace I x) : T u = mfderiv I 𝓘(ℝ, E) (extChartAt I a) x u := by
         rw [← extChartAt.eq_1] at hT
         rw [← ContinuousLinearEquiv.coe_coe, hT]
-        exact (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
-          (NormedSpace.fromTangentSpace_apply _ _)
+        exact DFunLike.congr_fun (mvfderiv_eq_mfderiv _ _) _
       rw [hT', hT']
       refine Eq.symm ((J.inChart_apply_eq_mfderiv a hz _).trans ?_)
       congr 2

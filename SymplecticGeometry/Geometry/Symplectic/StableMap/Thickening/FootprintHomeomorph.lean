@@ -56,8 +56,8 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   finitely many distinct points of the normalization of `x₀`, off the nodes and the marks, have
   pairwise disjoint open neighbourhoods in the total space of the chart of `α` that meet the
   points of no ordered mark of any thickened map. The points in the chart of distinct points off
-  the nodes are distinct (`ThickenedMap.eq_of_chartPoint_eq`), and those of the ordered marks are
-  the values of the closed sections of the marks (`ThickenedMap.chartPoint_marking_point_inl`,
+  the nodes are distinct (`PresentedMap.eq_of_chartPoint_eq`), and those of the ordered marks are
+  the values of the closed sections of the marks (`PresentedMap.chartPoint_marking_point_inl`,
   `CurveChart.isClosed_range_incl_markSection`).
 * `SymplecticGeometry.StableMap.thickened.exists_continuousOn_isTransverse`: if `x₀.u` is
   transverse to the divisor of a datum `δ` and sends exactly `δ.r` points into it, these points
@@ -154,7 +154,7 @@ theorem thickened.chartRead_fiberTransport_normalizationLift_mk (α : A)
     (by rw [thickened.chartImage_toPresented_mk]; exact x₀.mk_mem_chartImage z)
     (by
       dsimp only
-      rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
+      rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, PresentedMap.chartPoint_def])
 
 /-- **Disjoint neighbourhoods in the chart of points off the nodes and the marks.** For finitely
 many distinct points `z₀ k` of the normalization of a thickened map `x₀`, none of them a flag point
@@ -219,7 +219,7 @@ theorem φ_newMarkPoint (k : Fin r') :
 @[simp]
 theorem chartPoint_newMarkPoint (k : Fin r') :
     x.chartPoint α (x.newMarkPoint α hy k) = α.val.chart.family.incl (y k) := by
-  rw [chartPoint_def, φ_newMarkPoint, CurveChart.fibreHomeomorph_mk_fibrePoint]
+  rw [PresentedMap.chartPoint_def, φ_newMarkPoint, CurveChart.fibreHomeomorph_mk_fibrePoint]
 
 /-- **The points over new marks can replace the extra marks of a datum**: they are pairwise
 distinct, and none is a flag point or an ordered mark. -/
@@ -257,7 +257,7 @@ theorem newMarking_def :
 @[simp]
 theorem newMarking_point_inl (i : Fin n) :
     (x.newMarking α hy).point (.inl i) = x.curve.marking.point (.inl i) := by
-  rw [newMarking_def, Marking.point_withAuxiliary_inl, marking_point_inl]
+  rw [newMarking_def, Marking.point_withAuxiliary_inl, x.marking_point_inl]
 
 /-- The extra mark `k` of the marking by the points over new marks is the point over the new mark
 `k`. -/
@@ -290,7 +290,7 @@ image in the total space of the chart of `α` of `x.newMarkingIso α hy z` is `x
 theorem fibreHomeomorph_mk_newMarkingIso (z : Σ i, x.curve.X i) :
     (α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.newMarkingIso α hy z)) :
       α.val.chart.X) = x.chartPoint α z := by
-  rw [coe_newMarkingIso, chartPoint_def]
+  rw [coe_newMarkingIso, PresentedMap.chartPoint_def]
 
 end ThickenedMap
 
@@ -306,7 +306,7 @@ theorem ThickenedMap.mk_mem_newMarkPositions (x : ThickenedMap Jfam β A) (α : 
   refine α.val.chart.mem_newMarkPositions_iff.mpr
     ⟨fun k ↦ hz k ▸ x.proj_chartPoint α (z k), hy, fun k a h ↦ hzm k ⟨.inl a, ?_⟩⟩
   refine x.eq_of_chartPoint_eq α (x.curve.marking.point_notMem_flagPointSet _) ?_
-  rw [chartPoint_marking_point_inl, hz, h]
+  rw [PresentedMap.chartPoint_marking_point_inl, hz, h]
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
@@ -455,7 +455,7 @@ theorem thickened.exists_transverse_continuation_chartPoint
     (x₀.b α) σ.open_target).preimage (x₀.φ α).continuous
   have hz₀Z : z₀ ∈ Z := ⟨hz₀, hzσ⟩
   have hLZ : ∀ z ∈ Z, α.val.chart.family.incl (L z) = x₀.chartPoint α z := fun z hz ↦ by
-    rw [hL, α.val.chart.incl_normalizationLift (x₀.b α) hz.1, ThickenedMap.chartPoint_def]
+    rw [hL, α.val.chart.incl_normalizationLift (x₀.b α) hz.1, PresentedMap.chartPoint_def]
   -- The continuation on the normalization of `x₀`, over the classes whose base lies in `V`.
   have hU' : U ∩ (fun c : thickened Jfam g n β A ↦ (c.toPresented A).b α) ⁻¹' V ∈ 𝓝 c₀ :=
     Filter.inter_mem hU ((thickened.continuous_b_toPresented α).continuousAt.preimage_mem_nhds

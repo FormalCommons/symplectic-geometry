@@ -55,7 +55,8 @@ where Mathlib lets that group act on both summands.
 * `SymplecticGeometry.StableCurve.coe_smul_apply`: the cross ratios of a relabelled curve.
 * `SymplecticGeometry.StableCurve.proj_smul`, `SymplecticGeometry.StableCurve.smul_markSection`,
   `SymplecticGeometry.StableCurve.smul_mem_nodeLocus_iff`: the relabelling of the universal curve
-  is compatible with its projection, its sections and its node locus.
+  is compatible with its projection, its sections and its node locus; `proj_smul_sum` is the
+  first for a permutation of a summand of the labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_reindex_perm`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_reindex_perm`: the point and the
   `fiberHomeomorph` of a relabelled stable tree.
@@ -257,6 +258,13 @@ instance : ContinuousConstSMul (Equiv.Perm M) (Moduli (Option (N ⊕ M))) where
   continuous_const_smul γ := by
     simpa only [smul_option_eq_sumCongr_smul] using
       continuous_const_smul (Equiv.sumCongr (Equiv.refl N) γ : Equiv.Perm (N ⊕ M))
+
+/-- **The projection of the universal curve is equivariant for a permutation of a summand of the
+labels.** -/
+theorem proj_smul_sum (h : 3 ≤ Fintype.card (N ⊕ M)) (γ : Equiv.Perm M)
+    (x : Moduli (Option (N ⊕ M))) :
+    proj h (γ • x) = γ • proj h x := by
+  rw [smul_option_eq_sumCongr_smul, proj_smul, ← smul_eq_sumCongr_smul]
 
 namespace TreeCurve
 

@@ -1061,7 +1061,7 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
     $J_{\ell_i(s)}$ at `cylinderMap i z`. The added term is twice
     $\eta_i^{0,1}(\partial_s)$, so the equation says that the antilinear
     part of $du-X_{H}\otimes dt+\eta_i$ vanishes, the form of
-    `StableMap.ThickenedMap.delbar_add_sum_eq_zero` and of Pardon's
+    `StableMap.PresentedMap.delbar_add_sum_eq_zero` and of Pardon's
     Definition 10.3.2. On a sphere `v` attached to the cylinder `i`, the
     equation is that of `delbar_add_sum_eq_zero` for the structure that
     `isPseudoholomorphic_sphere` uses, summed over the `α` whose segment

@@ -101,8 +101,8 @@ theorem symm_trans_markingIso_trans_φ (f : x ⟶ y) (α : A) :
       obtain ⟨w, rfl⟩ := Quotient.exists_rep q
       obtain ⟨z, rfl⟩ := EquivLike.surjective (x.φ α) w
       rw [Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply,
-        AuxiliaryIso.symm_apply_apply, AuxiliaryIso.trans_apply, ← chartPoint_def,
-        ← chartPoint_def, coe_markingIso, chartPoint_map_hom_apply]
+        AuxiliaryIso.symm_apply_apply, AuxiliaryIso.trans_apply, ← PresentedMap.chartPoint_def,
+        ← PresentedMap.chartPoint_def, coe_markingIso, chartPoint_map_hom_apply]
   exact h
 
 /-- **An arrow of thickened maps intertwines the isomorphisms to the fibres**, up to the equality

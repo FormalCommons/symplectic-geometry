@@ -237,7 +237,7 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
         (hq : α.val.chart.family.proj (q.2 α) = y.b ⟨α, h α.property⟩),
         (F q).2 γ = (t γ hγ).fibreMap ⟨(⟨_, hO⟩, q.2 α), hq⟩) :
     (y.chartImage : Set (M × ((γ : B) → γ.val.chart.X))) = F '' (y.restrict h hz).chartImage := by
-  rw [coe_chartImage, coe_chartImage, ← Set.range_comp]
+  rw [PresentedMap.coe_chartImage, PresentedMap.coe_chartImage, ← Set.range_comp]
   refine congrArg Set.range (funext fun w ↦ ?_)
   obtain ⟨h₁, h₂, h₃⟩ := hF _ ((y.restrict h hz).mk_mem_chartImage w)
   refine (Prod.ext h₁ (funext fun γ ↦ ?_)).symm
@@ -250,7 +250,7 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
   refine (h₃ γ hγ hp hO hq).trans (Eq.trans ?_ ((hchart w).trans
     ((t γ hγ).fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩ (y.φ ⟨α, h α.property⟩ w))).symm)
   exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext rfl
-    ((chartPoint_restrict h y hz α w).trans (chartPoint_def y _ w))))
+    ((chartPoint_restrict h y hz α w).trans (y.chartPoint_def _ w))))
 
 /-- **A class of thickened maps extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `c`
 be a class of `A`-thickened maps. Suppose that for every representative `x` of `c` and each datum
@@ -414,7 +414,7 @@ theorem thickened.exists_extend
     refine ⟨ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_, fun γ hγ ↦ (hb₀ γ hγ).symm⟩
     obtain ⟨hp, hO, hbase⟩ := (hcl γ hγ c₀ (hc₀O γ hγ) x₀ hx₀ rfl).2.2
     refine ⟨hp, hO, (hbase.trans (hb₀ γ hγ)).symm, fun z ↦ ?_⟩
-    rw [ThickenedMap.chartPoint_def]
+    rw [PresentedMap.chartPoint_def]
     exact (congrArg (fun w ↦ (γ.val.chart.fibreHomeomorph (y₀.b γ) (Quotient.mk _ w) :
       γ.val.chart.X)) (he' γ hγ z)).symm.trans ((t γ hγ).fibreHomeomorph_iso_center _).symm
   classical
