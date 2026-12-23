@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
@@ -66,6 +67,18 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   neighbourhoods; `thickened.eventually_inter_subset`, with the closed set of the points over the
   divisor, rules out other points near `c₀`, and `thickened.eventually_forall_u_notMem` keeps the
   boundary of the divisor missed.
+* `SymplecticGeometry.StableMap.ThickenedMap.newMarkingIso`: for a thickened map `x` and a
+  position `(x.b α, y)` of new marks of the chart of `α` (`CurveChart.newMarkPositions`), the
+  isomorphism `x.φ α`, read from the curve of `x` marked by its ordered marks and the points
+  `ThickenedMap.newMarkPoint` over the `y k` (`ThickenedMap.newMarking`) to the fibre of the chart
+  over `x.b α` with the new marks `y` (`CurveChart.fibreWithMarks`). Its point in the total space
+  of the chart is `x.chartPoint α` (`ThickenedMap.fibreHomeomorph_mk_newMarkingIso`). The arrow
+  `AuxiliaryIso.withAuxiliary` does not apply, since the new marks are labelled by `Fin r'` and
+  the extra marks of `x.marking α` by `Fin α.val.r`; `AuxiliaryIso.withAuxiliaryOfApplyEq` allows
+  new labels.
+* `SymplecticGeometry.StableMap.ThickenedMap.mk_mem_newMarkPositions`: pairwise distinct points of
+  the smooth locus that are the points in the chart of points of `x` off the ordered marks form,
+  with `x.b α`, a position of new marks.
 
 ## References
 
@@ -164,6 +177,122 @@ theorem ThickenedMap.exists_isOpen_pairwise_disjoint_chartPoint_mem (x₀ : Thic
   rintro x z k ⟨-, hz⟩ ⟨i | e, rfl⟩
   · exact hz (Set.mem_iUnion.mpr ⟨i, x.b α, (x.chartPoint_marking_point_inl α i).symm⟩)
   · exact e.elim
+
+/-! ### The points over new marks in the chart of a datum -/
+
+namespace ThickenedMap
+
+variable (x : ThickenedMap Jfam β A) (α : A) {r' : ℕ} {y : Fin r' → α.val.chart.Y}
+  (hy : (x.b α, y) ∈ α.val.chart.newMarkPositions r')
+
+/-- **The points over new marks.** For a position `(x.b α, y)` of new marks of the chart of `α`,
+the point `k` is the point of the normalization of `x` that `x.φ α` sends to the point of the
+normalization of the fibre over `y k` (`CurveChart.fibrePoint`); its point in the chart is `y k`
+(`ThickenedMap.chartPoint_newMarkPoint`). -/
+def newMarkPoint (k : Fin r') : Σ i, x.curve.X i :=
+  (x.φ α).symm (α.val.chart.fibrePoint (x.b α) (y k)
+    (CurveChart.proj_incl_of_mem_newMarkPositions hy k))
+
+/-- The isomorphism `x.φ α` sends the point over the new mark `k` to the point of the
+normalization of the fibre over `y k`. -/
+@[simp]
+theorem φ_newMarkPoint (k : Fin r') :
+    x.φ α (x.newMarkPoint α hy k) =
+      α.val.chart.fibrePoint (x.b α) (y k) (CurveChart.proj_incl_of_mem_newMarkPositions hy k) :=
+  (x.φ α).apply_symm_apply _
+
+/-- **The point in the chart of the point over a new mark is that mark.** -/
+@[simp]
+theorem chartPoint_newMarkPoint (k : Fin r') :
+    x.chartPoint α (x.newMarkPoint α hy k) = α.val.chart.family.incl (y k) := by
+  rw [chartPoint_def, φ_newMarkPoint, CurveChart.fibreHomeomorph_mk_fibrePoint]
+
+/-- **The points over new marks can replace the extra marks of a datum**: they are pairwise
+distinct, and none is a flag point or an ordered mark. -/
+theorem newMarkPoint_mem_auxiliaryPositions :
+    x.newMarkPoint α hy ∈ (x.marking α).auxiliaryPositions := by
+  rw [← (x.φ α).comp_mem_auxiliaryPositions_iff]
+  convert CurveChart.fibrePoint_mem_auxiliaryPositions hy using 1
+  exact funext (x.φ_newMarkPoint α hy)
+
+/-- **The point over a new mark is the only point with that point in the chart.**
+A point of the normalization of `x` whose point in the chart of `α` is `y k` is the point over
+the new mark `k`. -/
+theorem eq_newMarkPoint_iff {z : Σ i, x.curve.X i} {k : Fin r'} :
+    z = x.newMarkPoint α hy k ↔ x.chartPoint α z = α.val.chart.family.incl (y k) := by
+  refine ⟨fun h ↦ h ▸ x.chartPoint_newMarkPoint α hy k, fun h ↦ ?_⟩
+  refine (x.eq_of_chartPoint_eq α
+    ((Marking.mem_auxiliaryPositions_iff.mp (x.newMarkPoint_mem_auxiliaryPositions α hy)).2 k).1
+    ?_).symm
+  rw [chartPoint_newMarkPoint, h]
+
+/-- **The marking by the points over new marks**: the marking of the curve of `x` that keeps the
+ordered marks and has the points over the new marks as its extra marks, labelled by `Fin r'`
+(`Marking.withAuxiliary`). -/
+def newMarking : Marking x.curve.data (Fin n ⊕ Fin r') :=
+  (x.marking α).withAuxiliary _ (x.newMarkPoint_mem_auxiliaryPositions α hy)
+
+/-- The marking by the points over new marks replaces the extra marks of `x.marking α` by the
+points over the new marks. -/
+theorem newMarking_def :
+    x.newMarking α hy =
+      (x.marking α).withAuxiliary _ (x.newMarkPoint_mem_auxiliaryPositions α hy) :=
+  (rfl)
+
+/-- The marking by the points over new marks keeps the ordered marks. -/
+@[simp]
+theorem newMarking_point_inl (i : Fin n) :
+    (x.newMarking α hy).point (.inl i) = x.curve.marking.point (.inl i) := by
+  rw [newMarking_def, Marking.point_withAuxiliary_inl, marking_point_inl]
+
+/-- The extra mark `k` of the marking by the points over new marks is the point over the new mark
+`k`. -/
+@[simp]
+theorem newMarking_point_inr (k : Fin r') :
+    (x.newMarking α hy).point (.inr k) = x.newMarkPoint α hy k := by
+  rw [newMarking_def, Marking.point_withAuxiliary_inr]
+
+/-- **The curve of `x`, marked by the points over new marks, is the fibre with these new
+marks.** The isomorphism `x.φ α`, read from the marking by the points over the new marks to the
+fibre of the chart of `α` over `x.b α` with the new marks `y`
+(`AuxiliaryIso.withAuxiliaryOfApplyEq`, `CurveChart.fibreWithMarks`). -/
+def newMarkingIso :
+    AuxiliaryIso 𝓘(ℂ) ∞ (x.newMarking α hy) (α.val.chart.fibreWithMarks (x.b α) y hy).marking :=
+  (x.φ α).withAuxiliaryOfApplyEq (x.newMarkPoint_mem_auxiliaryPositions α hy)
+    (CurveChart.fibrePoint_mem_auxiliaryPositions hy) (x.φ_newMarkPoint α hy)
+
+/-- The isomorphism of nodal curves underlying `x.newMarkingIso α hy` is that of `x.φ α`. -/
+@[simp]
+theorem toIso_newMarkingIso : (x.newMarkingIso α hy).toIso = (x.φ α).toIso :=
+  AuxiliaryIso.toIso_withAuxiliaryOfApplyEq ..
+
+/-- The isomorphism `x.newMarkingIso α hy` acts as `x.φ α`. -/
+@[simp]
+theorem coe_newMarkingIso : ⇑(x.newMarkingIso α hy) = x.φ α :=
+  AuxiliaryIso.coe_withAuxiliaryOfApplyEq ..
+
+/-- **The point in the chart through the curve with new marks is the point in the chart**: the
+image in the total space of the chart of `α` of `x.newMarkingIso α hy z` is `x.chartPoint α z`. -/
+theorem fibreHomeomorph_mk_newMarkingIso (z : Σ i, x.curve.X i) :
+    (α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.newMarkingIso α hy z)) :
+      α.val.chart.X) = x.chartPoint α z := by
+  rw [coe_newMarkingIso, chartPoint_def]
+
+end ThickenedMap
+
+/-- **Points in the chart of points off the ordered marks are positions of new marks.** If the
+`y k` are pairwise distinct and each `y k` is the point in the chart of `α` of a point of the
+normalization of `x` that is not an ordered mark, then `(x.b α, y)` is a position of new marks of
+the chart of `α`. -/
+theorem ThickenedMap.mk_mem_newMarkPositions (x : ThickenedMap Jfam β A) (α : A) {r' : ℕ}
+    {y : Fin r' → α.val.chart.Y} (hy : Function.Injective y) {z : Fin r' → Σ i, x.curve.X i}
+    (hz : ∀ k, x.chartPoint α (z k) = α.val.chart.family.incl (y k))
+    (hzm : ∀ k, z k ∉ Set.range x.curve.marking.point) :
+    (x.b α, y) ∈ α.val.chart.newMarkPositions r' := by
+  refine α.val.chart.mem_newMarkPositions_iff.mpr
+    ⟨fun k ↦ hz k ▸ x.proj_chartPoint α (z k), hy, fun k a h ↦ hzm k ⟨.inl a, ?_⟩⟩
+  refine x.eq_of_chartPoint_eq α (x.curve.marking.point_notMem_flagPointSet _) ?_
+  rw [chartPoint_marking_point_inl, hz, h]
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
