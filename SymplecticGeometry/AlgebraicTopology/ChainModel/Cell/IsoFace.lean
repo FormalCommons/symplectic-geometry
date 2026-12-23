@@ -48,6 +48,7 @@ is proved by `PLCell.Iso.ext` and `simp` on the maps of points.
   through `PLCell.faceFaceIso`.
 * `PLCell.Iso.ofEq_rfl`, `PLCell.Iso.ofEq_symm`, `PLCell.Iso.ofEq_trans`: casts of cells along
   reflexivity, inverses and composites of equalities.
+* `PLCell.Iso.ofEq_naturality`: casts of cells commute with a family of isomorphisms of cells.
 
 ## References
 
@@ -121,6 +122,15 @@ theorem ofEq_face_idxIso_apply_coe {s t : X.Idx} (h : s = t) (u : (X.face s).Idx
     ((ofEq (congrArg X.face h)).idxIso u).val = u.val := by
   subst h
   rw [ofEq_rfl, refl_idxIso, OrderIso.refl_apply]
+
+/-- Casts of cells are natural: for a family of isomorphisms of cells `e a : Iso (F a) (G a)`
+and an equality `h : a = b`, following `e a` by the cast from `G a` to `G b` is following the
+cast from `F a` to `F b` by `e b`. -/
+theorem ofEq_naturality {α : Sort*} {F G : α → PLCell.{u}} (e : ∀ a, Iso (F a) (G a))
+    {a b : α} (h : a = b) :
+    (e a).trans (ofEq (congrArg G h)) = (ofEq (congrArg F h)).trans (e b) := by
+  subst h
+  rw [ofEq_rfl, ofEq_rfl, trans_refl, refl_trans]
 
 /-! ### Faces of isomorphisms -/
 
