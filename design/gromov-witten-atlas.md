@@ -1028,10 +1028,34 @@ differentiated in the base.
    `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
    for `Jfam` the frozen family `K.freezeSmooth` of a smooth family `K`
    (`hJ`, a consequence of `TamesSmoothFamily ω IP Jfam`), with the
-   parameter space `P` a manifold with model `IP`, the charts of all the
-   data of `A` having unfoldings (`hA`), `I.Boundaryless`, and `M` and
-   the total spaces of the charts pseudo-metrizable. Its statement
-   uses:
+   parameter space `P` a manifold with model `IP`, `I.Boundaryless`, and
+   `M` and the total spaces of the charts pseudo-metrizable. It takes no
+   hypothesis on the charts of the data of `A`, and neither do steps 2–5
+   for them, so step 6 applies those steps to `{α}` for every datum `α`.
+   What the analysis needs of a chart is that the lift of the
+   normalization of a fibre be smooth off the flag points, and the
+   fields of `CurveChart` say only that it is differentiable with
+   complex linear differential. That is enough, for every chart:
+   `CurveChart.contMDiffAt_normalizationLift`, in
+   `StableMap/NormalizationLift.lean`, for `b : c.B` and `z` off the flag
+   points, with no unfolding. Read in a trivialization `σ` as below, the
+   fibre coordinate `ζ z' = (σ.symm (c.normalizationLift b z')).2` has,
+   near `z`, a differential that is complex linear from `i` to the fibre
+   structure `j_b` read in `σ`, which is smooth on the slice of the
+   source of `σ` over `b` and squares to `−1`
+   (`NodalCurveFamily.contDiffOn_verticalStructureInChart`,
+   `NodalCurveFamily.verticalStructureInChart_apply_apply`). Tau Ceti's
+   `TauCeti.Beltrami.exists_centered_smooth_isothermal_chart` gives a
+   chart `e` at `ζ z`, smooth with smooth inverse, whose differential
+   takes `j_b` to `i`. Then `e ∘ ζ` is real differentiable near `z` with
+   differential commuting with `i`, so holomorphic there
+   (`TauCeti.mdifferentiableAt_iff_mvfderiv_ofComplexManifold_apply`, as
+   in `CurveChart.injective_verticalDeriv`), hence smooth (Mathlib's
+   `DifferentiableOn.contDiffOn` in a chart of the normalization), and
+   `ζ = e.symm ∘ (e ∘ ζ)` near `z` is smooth; as `σ` is a
+   diffeomorphism, so is the lift. The lemmas that took an unfolding
+   only for this smoothness then take none (building issue 8k). Its
+   statement uses:
    - `NodalCurveFamily.exists_fibreChart (y₀ : Y)`, in the new file
      `StableMap/FibreChart.lean` (imports `DomainCurve.lean`): open sets
      `V ∋ proj (incl y₀)` of the base and `D ⊆ ℂ` and `σ : B × ℂ → Y`
@@ -1298,7 +1322,9 @@ differentiated in the base.
    from the given one by `Γ α`
    (`ThickenedMap.exists_nonempty_hom_smul_of_hom_restrict`), under
    which the range is invariant (`footprintMap_act`). So the range of `ψ_{∅B}` is open by the case
-   `{α} ⊆ B'`, whose data of `B' \ {α} ⊆ B` have their charts in `𝒰`.
+   `{α} ⊆ B'`, whose data of `B' \ {α} ⊆ B` have their charts in `𝒰`;
+   that case asks nothing of the chart of `α` (step 1), so it holds for
+   every datum `α`, as the final topology over all data needs.
    For the quotient property, the range of `ψ_{∅B}` is
    open, so it carries the final topology of the restrictions of the
    `ψ_{∅{α}}` to the preimages of it; a set `U` of it whose preimage in
@@ -1383,7 +1409,7 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
 
    ```
    theorem CurveChart.exists_mem_perturbationForms_pullback_eq
-       [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (c : CurveChart g n r) (hc : c.HasUnfoldings) {b : c.B}
+       [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (c : CurveChart g n r) {b : c.B}
        {m : Marking d (Fin n ⊕ Fin r)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
        {u : (Σ i, X i) → M} (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
        (s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z))
@@ -1404,8 +1430,8 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
      (`NodalCurveFamily.exists_fibreChart`), shrunk so that its image
      misses the closed sets of nodes and marks of the family. The map
      `ζ : z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is smooth near
-     `z₀` (`CurveChart.Unfolding.contMDiffAt_normalizationLift`, from
-     `hc`) with invertible differential, since `verticalDeriv` is
+     `z₀` (`CurveChart.contMDiffAt_normalizationLift`) with invertible
+     differential, since `verticalDeriv` is
      injective there; Tau Ceti's inverse function theorem
      (`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`) gives a smooth
      local inverse `ζ⁻¹`. With the
@@ -1804,9 +1830,15 @@ In order; each names what it waits for.
     maps (#22027).
 8i. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
     `Thickening/FootprintSection.lean`: the case `A = ∅` and both
-    theorems for all `A` (step 6). Waits for 8h.
+    theorems for all `A` (step 6). Waits for 8h and 8k.
 8j. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
     (step 5, last part). Waits for 6.
+8k. A refactor: `StableMap/NormalizationLift.lean`:
+    `CurveChart.contMDiffAt_normalizationLift`, for every chart (step 1);
+    the lemmas that take an unfolding or `HasUnfoldings` only for the
+    smoothness of the lift, from `DeligneMumford.lean` to
+    `Thickening/FootprintSection.lean` and `Thickening/Extension.lean`,
+    lose that hypothesis, with every use. Waits for 8h.
 9. `Stabilization.lean`: Lemmas 9.2.7 and 9.2.8. Waits for 3 and 7.
    The covering axiom follows in 9a–9g (*`Stabilization.lean`*, steps
    1–7).
