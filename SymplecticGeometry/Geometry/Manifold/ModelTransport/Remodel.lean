@@ -10,6 +10,8 @@ public import SymplecticGeometry.Topology.Sets.Opens.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 /-!
 # A manifold re-modelled along a diffeomorphism of model spaces
@@ -46,6 +48,31 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
   manifold charted on a complex vector space.
 * `SymplecticGeometry.remodelDiffeomorphRestrictScalars 𝕜' Ψ M`: in that setting, the identity of
   `M` as a `C^n` diffeomorphism over `𝕜'` onto `Remodel Ψ M`.
+* `ContinuousLinearEquiv.toDiffeomorphModelProd e`: a continuous linear equivalence
+  `e : (E × F) ≃L[𝕜] (E' × F')`, as a smooth diffeomorphism from the model `ModelProd E F` to
+  `ModelProd E' F'`, both with their product models with corners.
+
+## Main results
+
+Suppose that the models have no boundary and that `Φ` reads as a continuous linear equivalence
+`e : E ≃L[𝕜] E'` in coordinates, `I' (Φ y) = e (I y)`, as `e.toDiffeomorph` does on `𝓘(𝕜, E)`
+and `ContinuousLinearEquiv.toDiffeomorphModelProd` does on product models.
+
+* `SymplecticGeometry.mfderiv_remodelDiffeomorph` and
+  `SymplecticGeometry.mfderiv_remodelDiffeomorph_symm`:
+  the derivative of `remodelDiffeomorph Φ M` is `e` at every point, and that of its inverse is
+  `e.symm`, read through the identifications of the tangent spaces with `E` and `E'`.
+* `SymplecticGeometry.mdifferentiableAt_remodelHomeomorph_comp_iff`,
+  `SymplecticGeometry.mfderiv_remodelHomeomorph_comp`: a map into `M` stays differentiable, or
+  not, when read into `Remodel Φ M`, and its derivative is followed by `e`.
+* `SymplecticGeometry.mdifferentiableAt_comp_remodelHomeomorph_symm_iff`,
+  `SymplecticGeometry.mfderiv_comp_remodelHomeomorph_symm`: the same for a map out of `M`, whose
+  derivative is preceded by `e.symm`.
+
+The derivatives are computed in the extended charts, as in Tau Ceti's
+`TauCeti.BoundarylessModel.mfderiv_source` and `TauCeti.BoundarylessModel.mfderiv_target` for
+another change of model; `ContinuousLinearEquiv.toDiffeomorphModelProd` transports smoothness
+along `modelWithCornersSelf_prod` as Tau Ceti's `EuclideanSpace.consDiffeomorph` does.
 
 ## References
 
@@ -298,6 +325,240 @@ theorem coe_remodelDiffeomorphRestrictScalars_symm :
 
 end RestrictScalarsDiffeomorph
 
+/-- The chart of `Remodel Φ M` at a point is the chart of `M` at the same point, followed by
+`Φ`. -/
+theorem chartAt_remodel (x : Remodel Φ M) :
+    chartAt H' x = remodelChart Φ (chartAt H ((remodelHomeomorph Φ M).symm x)) :=
+  Φ.toHomeomorph.chartAt_chartedSpaceComp (M := M) x
+
+section Derivatives
+
+/-! ### Derivatives along a diffeomorphism of models that is linear in coordinates
+
+Here the two models have no boundary, and `Φ` reads, in the coordinates `I` and `I'`, as a
+continuous linear equivalence `e : E ≃L[𝕜] E'`: `I' (Φ y) = e (I y)`. This holds for
+`e.toDiffeomorph` on `𝓘(𝕜, E)` (`ContinuousLinearEquiv.modelWithCornersSelf_toDiffeomorph`) and
+for `ContinuousLinearEquiv.toDiffeomorphModelProd` on product models
+(`ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd`). Then the extended
+charts of `Remodel Φ M` are those of `M` followed by `e`, and the derivative of the identity
+`M → Remodel Φ M` is `e` at every point, read through the identifications of the tangent spaces
+with `E` and `E'` (`tangentSpaceCastModel`). -/
+
+open Function
+
+variable {Φ M} {e : E ≃L[𝕜] E'}
+
+/-- When `Φ` reads as `e` in coordinates, the extended chart of `Remodel Φ M` at a point is the
+extended chart of `M` at the same point, followed by `e`. -/
+theorem extChartAt_remodel (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M) :
+    ⇑(extChartAt I' x) =
+      e ∘ extChartAt I ((remodelHomeomorph Φ M).symm x) ∘ (remodelHomeomorph Φ M).symm := by
+  funext y
+  simp only [extChartAt, OpenPartialHomeomorph.extend, chartAt_remodel, PartialEquiv.coe_trans,
+    OpenPartialHomeomorph.toFun_eq_coe, ModelWithCorners.toPartialEquiv_coe, comp_apply,
+    remodelChart_apply, hΦ]
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, the inverse of the
+extended chart of `Remodel Φ M` at a point is `e.symm` followed by the inverse of the extended
+chart of `M` at the same point. -/
+theorem extChartAt_remodel_symm [I.Boundaryless] [I'.Boundaryless]
+    (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M) :
+    ⇑(extChartAt I' x).symm =
+      remodelHomeomorph Φ M ∘ (extChartAt I ((remodelHomeomorph Φ M).symm x)).symm ∘ e.symm := by
+  funext v
+  simp only [extChartAt, OpenPartialHomeomorph.extend, chartAt_remodel,
+    PartialEquiv.coe_trans_symm, ModelWithCorners.toPartialEquiv_coe_symm, comp_apply,
+    OpenPartialHomeomorph.coe_toPartialEquiv_symm, remodelChart_symm_apply]
+  congr 2
+  refine Φ.toEquiv.symm_apply_eq.2 (I'.injective ?_)
+  rw [Diffeomorph.coe_toEquiv, hΦ, I'.right_inv (by simp [I'.range_eq_univ]),
+    I.right_inv (by simp [I.range_eq_univ]), e.apply_symm_apply]
+
+/-- When `Φ` reads as `e` in coordinates, the identity `M → Remodel Φ M` has derivative `e` at
+every point. -/
+theorem hasMFDerivAt_remodelHomeomorph (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : M) :
+    HasMFDerivAt I I' (remodelHomeomorph Φ M) x
+      ((tangentSpaceCastModel I' (remodelHomeomorph Φ M x)).symm.toContinuousLinearMap ∘L
+        (e : E →L[𝕜] E') ∘L (tangentSpaceCastModel I x).toContinuousLinearMap) := by
+  refine ⟨(remodelHomeomorph Φ M).continuous.continuousAt, ?_⟩
+  have hw : writtenInExtChartAt I I' x (remodelHomeomorph Φ M) =
+      e ∘ writtenInExtChartAt I I x id := by
+    rw [writtenInExtChartAt, writtenInExtChartAt, extChartAt_remodel hΦ,
+      Homeomorph.symm_apply_apply]
+    -- Both sides are `e ∘ extChartAt I x ∘ (extChartAt I x).symm`, up to the type synonym.
+    rfl
+  rw [hw]
+  convert e.hasFDerivAt.comp_hasFDerivWithinAt _ (hasMFDerivAt_id (I := I) x).2 using 1
+  ext v
+  simp
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, the identity
+`Remodel Φ M → M` has derivative `e.symm` at every point. -/
+theorem hasMFDerivAt_remodelHomeomorph_symm [I.Boundaryless] [I'.Boundaryless]
+    (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M) :
+    HasMFDerivAt I' I (remodelHomeomorph Φ M).symm x
+      ((tangentSpaceCastModel I ((remodelHomeomorph Φ M).symm x)).symm.toContinuousLinearMap ∘L
+        (e.symm : E' →L[𝕜] E) ∘L (tangentSpaceCastModel I' x).toContinuousLinearMap) := by
+  set y := (remodelHomeomorph Φ M).symm x
+  have h := (hasMFDerivAt_id (I := I) y).2
+  refine ⟨(remodelHomeomorph Φ M).symm.continuous.continuousAt, ?_⟩
+  have hw : writtenInExtChartAt I' I x (remodelHomeomorph Φ M).symm =
+      writtenInExtChartAt I I y id ∘ e.symm := by
+    rw [writtenInExtChartAt, writtenInExtChartAt, extChartAt_remodel_symm hΦ]
+    -- Both sides are `extChartAt I y ∘ (extChartAt I y).symm ∘ e.symm`, up to the type synonym.
+    rfl
+  have hp : extChartAt I' x x = e (extChartAt I y y) := by
+    rw [extChartAt_remodel hΦ, comp_apply, comp_apply]
+  rw [hw, hp, I'.range_eq_univ, hasFDerivWithinAt_univ]
+  rw [I.range_eq_univ, hasFDerivWithinAt_univ, ← e.symm_apply_apply (extChartAt I y y)] at h
+  convert h.comp (e (extChartAt I y y)) e.symm.hasFDerivAt using 1
+  ext v
+  -- `y` is the point `(remodelHomeomorph Φ M).symm x` of both identifications.
+  exact (tangentSpaceCastModel I y).apply_symm_apply _
+
+/-- When `Φ` reads as `e` in coordinates, the derivative of the identity `M → Remodel Φ M` is `e`
+at every point. -/
+theorem mfderiv_remodelHomeomorph (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : M) :
+    mfderiv I I' (remodelHomeomorph Φ M) x =
+      (tangentSpaceCastModel I' (remodelHomeomorph Φ M x)).symm.toContinuousLinearMap ∘L
+        (e : E →L[𝕜] E') ∘L (tangentSpaceCastModel I x).toContinuousLinearMap :=
+  (hasMFDerivAt_remodelHomeomorph hΦ x).mfderiv
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, the derivative of the
+identity `Remodel Φ M → M` is `e.symm` at every point. -/
+theorem mfderiv_remodelHomeomorph_symm [I.Boundaryless] [I'.Boundaryless]
+    (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M) :
+    mfderiv I' I (remodelHomeomorph Φ M).symm x =
+      (tangentSpaceCastModel I ((remodelHomeomorph Φ M).symm x)).symm.toContinuousLinearMap ∘L
+        (e.symm : E' →L[𝕜] E) ∘L (tangentSpaceCastModel I' x).toContinuousLinearMap :=
+  (hasMFDerivAt_remodelHomeomorph_symm hΦ x).mfderiv
+
+/-- When `Φ` reads as `e` in coordinates, the derivative of `remodelDiffeomorph Φ M` is `e` at
+every point. -/
+theorem mfderiv_remodelDiffeomorph (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : M) :
+    mfderiv I I' (remodelDiffeomorph Φ M) x =
+      (tangentSpaceCastModel I' (remodelDiffeomorph Φ M x)).symm.toContinuousLinearMap ∘L
+        (e : E →L[𝕜] E') ∘L (tangentSpaceCastModel I x).toContinuousLinearMap := by
+  rw [coe_remodelDiffeomorph]
+  exact mfderiv_remodelHomeomorph hΦ x
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, the derivative of the
+inverse of `remodelDiffeomorph Φ M` is `e.symm` at every point. -/
+theorem mfderiv_remodelDiffeomorph_symm [I.Boundaryless] [I'.Boundaryless]
+    (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M) :
+    mfderiv I' I (remodelDiffeomorph Φ M).symm x =
+      (tangentSpaceCastModel I ((remodelDiffeomorph Φ M).symm x)).symm.toContinuousLinearMap ∘L
+        (e.symm : E' →L[𝕜] E) ∘L (tangentSpaceCastModel I' x).toContinuousLinearMap := by
+  rw [coe_remodelDiffeomorph_symm]
+  exact mfderiv_remodelHomeomorph_symm hΦ x
+
+variable [I.Boundaryless] [I'.Boundaryless]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
+  {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, a map `f : N → M`
+followed by the identity `M → Remodel Φ M` is differentiable at a point exactly when `f` is. -/
+theorem mdifferentiableAt_remodelHomeomorph_comp_iff (hΦ : ∀ y, I' (Φ y) = e (I y))
+    {f : N → M} {x : N} :
+    MDifferentiableAt J I' (remodelHomeomorph Φ M ∘ f) x ↔ MDifferentiableAt J I f x := by
+  refine ⟨fun h ↦ ?_, fun h ↦ (hasMFDerivAt_remodelHomeomorph hΦ (f x)).mdifferentiableAt.comp x h⟩
+  have h' := (hasMFDerivAt_remodelHomeomorph_symm hΦ _).mdifferentiableAt.comp x h
+  rwa [← comp_assoc, Homeomorph.symm_comp_self, id_comp] at h'
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, the derivative of a map
+`f : N → M` followed by the identity `M → Remodel Φ M` is the derivative of `f` followed by
+`e`. -/
+theorem mfderiv_remodelHomeomorph_comp (hΦ : ∀ y, I' (Φ y) = e (I y)) (f : N → M) (x : N) :
+    mfderiv J I' (remodelHomeomorph Φ M ∘ f) x =
+      (tangentSpaceCastModel I' (remodelHomeomorph Φ M (f x))).symm.toContinuousLinearMap ∘L
+        (e : E →L[𝕜] E') ∘L (tangentSpaceCastModel I (f x)).toContinuousLinearMap ∘L
+          mfderiv J I f x := by
+  by_cases h : MDifferentiableAt J I f x
+  · exact ((hasMFDerivAt_remodelHomeomorph hΦ (f x)).comp x h.hasMFDerivAt).mfderiv
+  · rw [mfderiv_zero_of_not_mdifferentiableAt h, mfderiv_zero_of_not_mdifferentiableAt
+      (fun h' ↦ h ((mdifferentiableAt_remodelHomeomorph_comp_iff hΦ).1 h')),
+      ContinuousLinearMap.comp_zero, ContinuousLinearMap.comp_zero, ContinuousLinearMap.comp_zero]
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, a map `g : M → N` read
+on `Remodel Φ M` is differentiable at a point exactly when `g` is differentiable at the same
+point of `M`. -/
+theorem mdifferentiableAt_comp_remodelHomeomorph_symm_iff (hΦ : ∀ y, I' (Φ y) = e (I y))
+    {g : M → N} {x : Remodel Φ M} :
+    MDifferentiableAt I' J (g ∘ (remodelHomeomorph Φ M).symm) x ↔
+      MDifferentiableAt I J g ((remodelHomeomorph Φ M).symm x) := by
+  refine ⟨fun h ↦ ?_,
+    fun h ↦ h.comp x (hasMFDerivAt_remodelHomeomorph_symm hΦ x).mdifferentiableAt⟩
+  have h' := h.comp _ (hasMFDerivAt_remodelHomeomorph hΦ ((remodelHomeomorph Φ M).symm x)
+    ).mdifferentiableAt
+  rwa [comp_assoc, Homeomorph.symm_comp_self, comp_id] at h'
+
+/-- When `Φ` reads as `e` in coordinates between models without boundary, the derivative of a map
+`g : M → N` read on `Remodel Φ M` is `e.symm` followed by the derivative of `g` at the same point
+of `M`. -/
+theorem mfderiv_comp_remodelHomeomorph_symm (hΦ : ∀ y, I' (Φ y) = e (I y)) (g : M → N)
+    (x : Remodel Φ M) :
+    mfderiv I' J (g ∘ (remodelHomeomorph Φ M).symm) x =
+      mfderiv I J g ((remodelHomeomorph Φ M).symm x) ∘L
+        (tangentSpaceCastModel I ((remodelHomeomorph Φ M).symm x)).symm.toContinuousLinearMap ∘L
+          (e.symm : E' →L[𝕜] E) ∘L (tangentSpaceCastModel I' x).toContinuousLinearMap := by
+  by_cases h : MDifferentiableAt I J g ((remodelHomeomorph Φ M).symm x)
+  · exact (h.hasMFDerivAt.comp x (hasMFDerivAt_remodelHomeomorph_symm hΦ x)).mfderiv
+  · rw [mfderiv_zero_of_not_mdifferentiableAt h, mfderiv_zero_of_not_mdifferentiableAt
+      (fun h' ↦ h ((mdifferentiableAt_comp_remodelHomeomorph_symm_iff hΦ).1 h')),
+      ContinuousLinearMap.zero_comp]
+
+end Derivatives
+
 end SymplecticGeometry
+
+namespace ContinuousLinearEquiv
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+
+/-- `e.toDiffeomorph` reads as `e` in the coordinates of `𝓘(𝕜, E)` and `𝓘(𝕜, E')`: the hypothesis
+of the derivative lemmas of `SymplecticGeometry.Remodel` for re-modelling along
+`e.toDiffeomorph`. -/
+theorem modelWithCornersSelf_toDiffeomorph (e : E ≃L[𝕜] E') (y : E) :
+    𝓘(𝕜, E') (e.toDiffeomorph y) = e (𝓘(𝕜, E) y) := by
+  simp
+
+/-- A continuous linear equivalence `(E × F) ≃L[𝕜] (E' × F')`, as a smooth diffeomorphism
+between the models `ModelProd E F` and `ModelProd E' F'` with their product models with corners. -/
+def toDiffeomorphModelProd (e : (E × F) ≃L[𝕜] (E' × F')) :
+    ModelProd E F ≃ₘ⟮𝓘(𝕜, E).prod 𝓘(𝕜, F), 𝓘(𝕜, E').prod 𝓘(𝕜, F')⟯ ModelProd E' F' where
+  toEquiv := e.toEquiv
+  -- The models `𝓘(𝕜, E × F)` and `𝓘(𝕜, E).prod 𝓘(𝕜, F)` are equal, but not definitionally:
+  -- the smoothness of `e` is transported along `modelWithCornersSelf_prod`.
+  contMDiff_toFun := by
+    rw [← modelWithCornersSelf_prod, ← modelWithCornersSelf_prod]
+    exact e.contDiff.contMDiff
+  contMDiff_invFun := by
+    rw [← modelWithCornersSelf_prod, ← modelWithCornersSelf_prod]
+    exact e.symm.contDiff.contMDiff
+
+@[simp]
+theorem coe_toDiffeomorphModelProd (e : (E × F) ≃L[𝕜] (E' × F')) :
+    ⇑e.toDiffeomorphModelProd = e :=
+  (rfl)
+
+@[simp]
+theorem coe_toDiffeomorphModelProd_symm (e : (E × F) ≃L[𝕜] (E' × F')) :
+    ⇑e.toDiffeomorphModelProd.symm = e.symm :=
+  (rfl)
+
+/-- `e.toDiffeomorphModelProd` reads as `e` in the coordinates of the product models: the
+hypothesis of the derivative lemmas of `SymplecticGeometry.Remodel` for re-modelling along it,
+such as along `e.prodCongr (ContinuousLinearEquiv.refl 𝕜 F)` for `e : E ≃L[𝕜] E'`. -/
+theorem modelWithCornersSelf_prod_toDiffeomorphModelProd (e : (E × F) ≃L[𝕜] (E' × F'))
+    (y : ModelProd E F) :
+    (𝓘(𝕜, E').prod 𝓘(𝕜, F')) (e.toDiffeomorphModelProd y) = e ((𝓘(𝕜, E).prod 𝓘(𝕜, F)) y) := by
+  simp only [modelWithCorners_prod_coe, coe_toDiffeomorphModelProd, modelWithCornersSelf_coe,
+    Prod.map_id, id_eq]
+
+end ContinuousLinearEquiv
 
 end
