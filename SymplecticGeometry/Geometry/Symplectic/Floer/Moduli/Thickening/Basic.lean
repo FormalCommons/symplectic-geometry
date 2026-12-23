@@ -48,8 +48,11 @@ vanish off the segment of `α`.
 
 ## Main definitions and results
 
+* `Floer.TrajectoryDomain.faceMap D u s e`: the triple of a map `u`, the circle coordinate of
+  the domain and a simplex coordinate `s` read in the face `e` by `simplexFaceRetract e`.
 * `Floer.PreTrajectory.faceMap x e`: the map `(u, t, ℓ)` of a pre-trajectory, its simplex
-  coordinate read in the face `e` by `simplexFaceRetract e`; an isomorphism of pre-trajectories
+  coordinate read in the face `e`, the value of `Floer.TrajectoryDomain.faceMap` at its map and
+  simplex coordinate (`Floer.PreTrajectory.domain_faceMap`); an isomorphism of pre-trajectories
   intertwines it (`Floer.PreTrajectory.Iso.faceMap_puncturedHomeomorph`).
 * `Floer.ThickenedTrajectory σ p q h 𝔰 I`: the thickened trajectories.
 * `Floer.ThickenedTrajectory.markedSegment x α`: the segment of `α` with the marks of
@@ -120,6 +123,27 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 /-! ### The map of a pre-trajectory read through a face -/
 
+namespace TrajectoryDomain
+
+variable (D : TrajectoryDomain)
+
+/-- The triple of a map `u` and a simplex coordinate `s` on the punctured domain of `D`, read
+through the face `e` of the `n`-simplex: at `z` it is `u z`, the circle coordinate `t` of
+`TrajectoryDomain.cylinderCoord` at `z`, and `s z` read in the coordinates of the face by
+`simplexFaceRetract e`, a map from the punctured domain to `X × S¹ × ℝᵏ`. For the map and the
+simplex coordinate of a pre-trajectory it is `PreTrajectory.faceMap`
+(`PreTrajectory.domain_faceMap`). -/
+def faceMap {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctured → Fin n → ℝ)
+    (e : Fin (k + 1) → Fin (n + 1)) (z : D.punctured) : X × AddCircle (1 : ℝ) × (Fin k → ℝ) :=
+  (u z, (D.cylinderCoord z).2, simplexFaceRetract e (s z))
+
+theorem faceMap_def {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctured → Fin n → ℝ)
+    (e : Fin (k + 1) → Fin (n + 1)) (z : D.punctured) :
+    D.faceMap u s e z = (u z, (D.cylinderCoord z).2, simplexFaceRetract e (s z)) :=
+  (rfl)
+
+end TrajectoryDomain
+
 namespace PreTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
@@ -127,18 +151,25 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 /-- The map `(u, t, ℓ)` of a pre-trajectory (`PreTrajectory.map`), with its simplex coordinate
 read in the coordinates of the face `e` of the `n`-simplex by `simplexFaceRetract e`, a map from
-the punctured domain to `M × S¹ × ℝᵏ`. On the points whose simplex coordinate lies in the face,
-this is the inverse of the face map (`simplexFaceRetract_simplexCoordsRestrict`). -/
-def faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
+the punctured domain to `M × S¹ × ℝᵏ`: the map `TrajectoryDomain.faceMap` of the map `u` and the
+simplex coordinate of the pre-trajectory. On the points whose simplex coordinate lies in the
+face, this is the inverse of the face map (`simplexFaceRetract_simplexCoordsRestrict`). -/
+@[expose] def faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     M × AddCircle (1 : ℝ) × (Fin k → ℝ) :=
-  (x.u z, (x.domain.cylinderCoord z).2,
-    simplexFaceRetract e (x.domain.simplexCoord x.flowLine z))
+  x.domain.faceMap x.u (x.domain.simplexCoord x.flowLine) e z
+
+/-- The map `TrajectoryDomain.faceMap` of the map `u` and the simplex coordinate of a
+pre-trajectory is its map read through a face. -/
+@[simp]
+theorem domain_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) :
+    x.domain.faceMap x.u (x.domain.simplexCoord x.flowLine) e = x.faceMap e :=
+  (rfl)
 
 theorem faceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     x.faceMap e z =
       (x.u z, (x.domain.cylinderCoord z).2,
-        simplexFaceRetract e (x.domain.simplexCoord x.flowLine z)) :=
-  (rfl)
+        simplexFaceRetract e (x.domain.simplexCoord x.flowLine z)) := by
+  rw [← domain_faceMap, TrajectoryDomain.faceMap_def]
 
 /-- The map read through a face is the map `w` of the pre-trajectory (`PreTrajectory.map`) with
 its simplex coordinate read in the face `e` by `simplexFaceRetract e`. -/
