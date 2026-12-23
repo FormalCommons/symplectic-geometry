@@ -46,7 +46,7 @@ Wherever both are finite, their product is the cross ratio of the base point at
 (`TreeCurve.ChartLabels.proj_coordQuad_node_eq_coe_mul`). As both functions are continuous and
 vanish at the node, they are finite near it, and there `z w = t_f ∘ proj`, read in `ℂ` through
 the affine chart of the Riemann sphere
-(`TreeCurve.ChartLabels.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`). This is the
+(`TreeCurve.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`). This is the
 local model of a node used by Robbin–Salamon [RobbinSalamon2006] in the proof of their
 Theorem 5.6, for the cross-ratio coordinates of McDuff–Salamon [McDuffSalamon2012],
 Appendix D.
@@ -66,10 +66,10 @@ Appendix D.
   both are finite, their product is the cross ratio of the base point that gives the gluing
   parameter.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.eventually_nodeCoordFst_ne_infty`,
-  `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.eventually_nodeCoordSnd_ne_infty`,
-  and, in the namespace `SymplecticGeometry.StableCurve`,
-  `TreeCurve.ChartLabels.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`:
-  near the node both are finite, and their product is the gluing parameter of the base point.
+  `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.eventually_nodeCoordSnd_ne_infty`:
+  near the node both are finite.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`:
+  near the node, the product of their values in `ℂ` is the gluing parameter of the base point.
 
 ## References
 
@@ -234,11 +234,19 @@ theorem eventually_nodeCoordSnd_ne_infty :
     rw [l.nodeCoordSnd_fiberHomeomorph_nodeOfFlag f hC]
     exact coe_ne_infty _
 
+end ChartLabels
+
+open Filter OnePoint Topology TauCeti NodalGluing
+
+variable {L : Type*} {C : TreeCurve L} [Fintype L] [DecidableEq L]
+
 /-- **The local model of the universal curve at a node.** Near the point of the universal curve
-over the class of a stable tree `C` given by the node of `f`, the two node coordinates are
-finite, and the product of their values in `ℂ` is the coordinate of the base point in the
-cross-ratio chart at `C` that is the gluing parameter of `f`. -/
-theorem eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd :
+over the class of a stable tree `C` given by the node of `f`, the product of the values in `ℂ` of
+the two node coordinates, read through the affine chart of the Riemann sphere, is the coordinate
+of the base point in the cross-ratio chart at `C` that is the gluing parameter of `f`. That the
+two coordinates are finite there is `ChartLabels.eventually_nodeCoordFst_ne_infty` and
+`ChartLabels.eventually_nodeCoordSnd_ne_infty`. -/
+theorem eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd (hC : C.IsStable) (f : C.Flag) :
     ∀ᶠ y in 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
       affineChart ((C.chartLabels hC).nodeCoordFst f y) *
           affineChart ((C.chartLabels hC).nodeCoordSnd f y) =
@@ -249,8 +257,6 @@ theorem eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd :
   rw [crossRatioChart_coordIndexEquiv, (C.chartLabels hC).proj_coordQuad_node_eq_coe_mul f _
     (coe_affineChart_of_ne_infty h₁).symm (coe_affineChart_of_ne_infty h₂).symm,
     affineChart_coe]
-
-end ChartLabels
 
 end TreeCurve
 
