@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Linearization
 
 /-!
@@ -148,15 +147,14 @@ private theorem sphereTarget_comp_mfderiv (f : x ⟶ y) {a : x.domain.V}
   set ε := f.val.hom.domainIso
   set φ := ε.toIso.componentDiffeomorph a
   refine ⟨?_, fun z ↦ ?_⟩
-  · refine (hs.comp ((φ.contMDiff.restrictScalars' ℝ).contMDiff_tangentMap (by simp))).congr
-      fun V ↦ ?_
+  · refine (hs.comp ((ε.toIso.contMDiff_componentDiffeomorph_real a).contMDiff_tangentMap
+      (by simp))).congr fun V ↦ ?_
     exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M))
       (PreTrajectory.Iso.u_spherePoint f.val.hom ha V.proj).symm
   · rw [PreTrajectory.Iso.curve_attachmentPoint_vertexEquiv f.val.hom
         (PreTrajectory.Iso.cylinderShift_vadd_flowLine f.val.hom) ha,
       ← PreTrajectory.Iso.u_spherePoint f.val.hom ha z,
-      ← ε.toIso.realMFDeriv_mk a (z : OnePoint ℂ), ← show (ε.toIso ⟨a, z⟩).snd = φ z from
-        congrArg Sigma.snd (ε.toIso.mk_componentDiffeomorph_apply a z).symm]
+      ← ε.toIso.realMFDeriv_mk a (z : OnePoint ℂ), ← ε.toIso.snd_apply_mk a z]
     exact ε.toIso.isComplexAntilinear_comp_realMFDeriv (z := ⟨a, z⟩) (hl _)
 
 /-- **Regularity is carried along an isomorphism of thickened trajectories.** For an isomorphism
