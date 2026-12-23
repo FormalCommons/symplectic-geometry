@@ -18,9 +18,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Action.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
-import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
@@ -84,8 +82,10 @@ classes, since putting a class in front keeps differences of cappings
 (`SymplecticGeometry.CylinderClass.trans_vadd`). It lowers the action by the area of `ω` on `δ`,
 since areas add under concatenation (`SymplecticGeometry.CylinderClass.area_trans`). For the
 grading, the reversed capping from `R'` is the reversed capping from `R` followed by a smooth
-cylinder `v` representing `δ.symm`. The index through the glued cylinder, in the frame of `R'`, is
-the index through the first one in the frame of `R'` carried over `v`
+cylinder `v` representing `δ.symm`, glued to it by
+`SymplecticGeometry.CylinderClass.exists_mk_eq_trans_of_rectangleTrans`. The index through the
+glued cylinder, in the frame of `R'`, is the index through the first one in the frame of `R'`
+carried over `v`
 (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`), and Tau Ceti's
 `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex` compares that frame with the frame
 of `R` along `R.point c`; so the grading drops by twice a Maslov index that depends on `v` and its
@@ -409,21 +409,35 @@ theorem changeReference_mk (δ : CylinderClass (R'.point c) (R.point c))
     changeReference δ (⟨x, β⟩ : LoopCappedOrbit R H c) = ⟨x, δ.trans β⟩ :=
   (rfl)
 
-/-- The inverse of the change of reference loops keeps the solution `x` and sends the capping
-`β` to `δ.symm.trans β`. -/
-@[simp]
-theorem changeReference_symm_mk (δ : CylinderClass (R'.point c) (R.point c))
-    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
-    (β : CylinderClass (R'.point c) (periodicSolutionLoop x.val)) :
-    (changeReference δ).symm (⟨x, β⟩ : LoopCappedOrbit R' H c) = ⟨x, δ.symm.trans β⟩ :=
-  (rfl)
-
 /-- The change of reference loops keeps the solution. -/
 @[simp]
 theorem changeReference_apply_fst (δ : CylinderClass (R'.point c) (R.point c))
     (p : LoopCappedOrbit R H c) : (changeReference δ p).fst = p.fst :=
   (rfl)
+
+/-- The change of reference loops along `δ` keeps the solution of `p` and puts `δ` in front of
+its capping. -/
+theorem changeReference_apply (δ : CylinderClass (R'.point c) (R.point c))
+    (p : LoopCappedOrbit R H c) : changeReference δ p = ⟨p.fst, δ.trans p.snd⟩ :=
+  (rfl)
+
+/-- The inverse of the change of reference loops from `R` to `R'` along `δ` is the change from
+`R'` to `R` along `δ.symm`. -/
+@[simp]
+theorem changeReference_symm (δ : CylinderClass (R'.point c) (R.point c)) :
+    (changeReference δ).symm = (changeReference δ.symm : LoopCappedOrbit R' H c ≃ _) := by
+  ext1 ⟨x, β⟩
+  rw [Equiv.symm_apply_eq, changeReference_mk, changeReference_mk, ← CylinderClass.trans_assoc,
+    CylinderClass.trans_symm, CylinderClass.refl_trans]
+
+/-- Changing the reference loops from `R` to `R'` along `δ` and then from `R'` to `R''` along `δ'`
+is the change from `R` to `R''` along `δ'.trans δ`. -/
+theorem changeReference_trans {R'' : ReferenceLoops I ω}
+    (δ : CylinderClass (R'.point c) (R.point c)) (δ' : CylinderClass (R''.point c) (R'.point c)) :
+    (changeReference δ).trans (changeReference δ') =
+      (changeReference (δ'.trans δ) : LoopCappedOrbit R H c ≃ _) := by
+  ext1 ⟨x, β⟩
+  simp [CylinderClass.trans_assoc]
 
 /-- Changing the reference loops from `R` to itself along the constant class is the identity. -/
 @[simp]
@@ -763,20 +777,8 @@ theorem grading_changeReference {R' : ReferenceLoops I ω}
   obtain ⟨x, β⟩ := p
   obtain ⟨u, w, hu, hw, hβ⟩ := CylinderClass.exists_isSmoothCylinder
     (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c) β.symm
-  -- The two smooth cylinders meet along `R.point c` for every `t`, so they glue smoothly.
-  have huv (t : ℝ) : u (1, t) = v (0, t) := by
-    rw [hv.apply_zero]
-    simpa using (hw 1 t).symm
-  -- The glued map is `w.trans wv` reparametrized by `Path.transReparam id id`, for every `t`.
-  let W := (w.trans wv).reparamTime (Path.transReparam id id)
-    Path.continuous_transReparam_id_id (Path.transReparam_zero le_rfl)
-    (Path.transReparam_one le_rfl)
-  have hW (s : unitInterval) (t : ℝ) : W (s, t) = rectangleTrans u v (s, t) :=
-    ContinuousMap.Homotopy.reparamTime_trans_apply_eq_rectangleTrans _ _ huv (hw · t) (hwv · t) s
-  have hWβ : CylinderClass.mk W = (δ.trans β).symm := by
-    rw [CylinderClass.trans_symm_rev, ← hβ, ← hδ, ← CylinderClass.mk_trans,
-      CylinderClass.mk_eq_mk_iff, ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left,
-      ContinuousMap.Homotopy.cylinderHomologyClass_self]
+  obtain ⟨huv, W, hW, hWβ⟩ := CylinderClass.exists_mk_eq_trans_of_rectangleTrans hv hw hwv
+  rw [hβ, hδ, ← CylinderClass.trans_symm_rev] at hWβ
   rw [changeReference_mk, grading_mk hX hω hH x _ (hu.trans hv huv) (fun s t _ ↦ hW s t) hWβ,
     grading_mk hX hω hH x β hu (fun s t _ ↦ hw s t) hβ, cylinderConleyZehnderIndex_def,
     cylinderConleyZehnderIndex_def, hu.conleyZehnderIndex_trans_of_isCylinderFrame
@@ -803,7 +805,7 @@ theorem exists_grading_changeReference {R' : ReferenceLoops I ω}
   obtain ⟨χ, hχ⟩ :=
     hv.exists_isCylinderFrame hω.isNondegenerate (R'.isSymplecticFrame c) (R'.frame_zero c)
   have h := grading_changeReference hX hω hH hv hwv hδ hχ
-  exact ⟨_, fun p ↦ (h p).trans ((sub_eq_add_neg _ _).trans (congrArg _ (mul_neg _ _).symm))⟩
+  exact ⟨-_, fun p ↦ by rw [h p]; ring⟩
 
 end SymplecticGeometry.Floer.LoopCappedOrbit
 

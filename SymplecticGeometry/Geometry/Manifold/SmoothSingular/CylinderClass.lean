@@ -275,21 +275,9 @@ theorem area_trans (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun 
     area σ (β.trans β') = area σ β + area σ β' := by
   obtain ⟨u₁, w₁, hu₁, hw₁, rfl⟩ := exists_isSmoothCylinder hx hy β
   obtain ⟨u₂, w₂, hu₂, hw₂, rfl⟩ := exists_isSmoothCylinder hy hz β'
-  -- The two smooth cylinders meet along `y` for every `t`, so they glue smoothly.
-  have h₀ (t : ℝ) : u₁ (1, t) = u₂ (0, t) := by
-    rw [hu₂.apply_zero]
-    simpa using (hw₁ 1 t).symm
-  -- The glued map is `w₁.trans w₂` reparametrized by `Path.transReparam id id`, for every `t`.
-  let w := (w₁.trans w₂).reparamTime (Path.transReparam id id)
-    Path.continuous_transReparam_id_id (Path.transReparam_zero le_rfl)
-    (Path.transReparam_one le_rfl)
-  have hw (s : unitInterval) (t : ℝ) : w (s, t) = rectangleTrans u₁ u₂ (s, t) :=
-    ContinuousMap.Homotopy.reparamTime_trans_apply_eq_rectangleTrans _ _ h₀ (hw₁ · t) (hw₂ · t) s
-  have hwβ : mk w = mk (w₁.trans w₂) := mk_eq_mk_iff.2 (by
-    rw [ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left,
-      ContinuousMap.Homotopy.cylinderHomologyClass_self])
+  obtain ⟨h₀, w, hw, hwβ⟩ := exists_mk_eq_trans_of_rectangleTrans hu₂ hw₁ hw₂
   have hφ : IsSmoothForm I 0 σ.val.val := σ.val.isSmoothForm.of_le (by simp)
-  rw [← mk_trans, area_eq σ (hu₁.trans hu₂ h₀) hw hwβ, area_eq σ hu₁ hw₁ rfl,
+  rw [area_eq σ (hu₁.trans hu₂ h₀) hw hwβ, area_eq σ hu₁ hw₁ rfl,
     area_eq σ hu₂ hw₂ rfl, rectangleIntegral_rectangleTrans hφ (hu₁.contMDiff.of_le (by simp))
       (hu₂.contMDiff.of_le (by simp)) h₀]
 
