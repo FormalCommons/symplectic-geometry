@@ -18,10 +18,11 @@ The presented maps `SymplecticGeometry.StableMap.PresentedMap Jfam β A`, define
 the total spaces of the charts (`SymplecticGeometry.StableMap.PresentedMap.chartImage`), are
 the thickened maps without the transversality to the divisors of the data and without the
 condition that the extra marks of each datum are the points sent into its divisor; a thickened
-map extends its presented map. This file gives a presented map its graph
-(`SymplecticGeometry.StableMap.PresentedMap.graph`), with values in
-`P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, and
-gives the presented maps the topology induced by the graph, without a quotient by isomorphisms.
+map extends its presented map. This file gives the presented maps the topology induced by their
+graph (`SymplecticGeometry.StableMap.PresentedMap.graph`, defined in
+`StableMap/Thickening.lean`), with values in
+`P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, without a
+quotient by isomorphisms.
 In it, the image in the charts and the point `b α` of the base of each chart depend continuously
 on the map (`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
 `SymplecticGeometry.StableMap.PresentedMap.continuous_b`).
@@ -74,15 +75,6 @@ theorem proj_eq_b_of_mem (x : PresentedMap Jfam β A) (α : A)
   obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
   exact x.proj_chartPoint α w
 
-/-- **The graph** of a presented map: its parameter, its image in `M` times the total spaces of the
-charts of the data (`chartImage`), and its vectors. -/
-def graph (x : PresentedMap Jfam β A) :
-    P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E) :=
-  (x.p, x.chartImage, x.e)
-
-theorem graph_def (x : PresentedMap Jfam β A) : x.graph = (x.p, x.chartImage, x.e) :=
-  (rfl)
-
 variable [TopologicalSpace P]
 
 /-- **The topology of the presented maps**: the topology induced by the graph map. No quotient is
@@ -102,7 +94,8 @@ theorem continuous_graph : Continuous (graph (Jfam := Jfam) (β := β) (A := A))
 presented map. -/
 @[fun_prop]
 theorem continuous_chartImage : Continuous (chartImage (Jfam := Jfam) (β := β) (A := A)) :=
-  (continuous_fst.comp continuous_snd).comp continuous_graph
+  ((continuous_fst.comp continuous_snd).comp continuous_graph).congr fun x ↦ by
+    rw [Function.comp_apply, Function.comp_apply, graph_def]
 
 /-- **The point of the base of the chart depends continuously on the presented map**: the image
 of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
@@ -195,9 +188,8 @@ theorem chartImage_toPresented_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut
 @[simp]
 theorem graph_toPresented (c : thickened Jfam g n β A) :
     (toPresented A c).graph = graph Jfam β A c := by
-  induction c using ObjectProperty.IsoClasses.ind with
-  | h x hx => rw [PresentedMap.graph_def, p_toPresented, param_mk, chartImage_toPresented_mk,
-      graph_mk, funext (e_toPresented _), funext fun α ↦ kuranishi_mk α x hx]
+  conv_rhs => rw [← ObjectProperty.IsoClasses.mk_out c]
+  rw [graph_mk, toPresented]
 
 /-- The image in the charts of the presented map of a point is the image in the charts of the
 point, the second coordinate of its graph. -/

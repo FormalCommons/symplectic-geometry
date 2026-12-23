@@ -233,7 +233,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     obtain ⟨d, hd₁, hd₂⟩ := x.exists_graphDatum_transition α' hz hfin t hy
       (by convert hsO c' hxO using 3 <;> rw [hb])
     refine ⟨d, hd₁, ?_⟩
-    rw [hd₂, graph_mk, PresentedMap.coe_chartImage, ← Set.range_comp]
+    rw [hd₂, graph_mk, PresentedMap.graph_def, PresentedMap.coe_chartImage, ← Set.range_comp]
     congr 1
     funext w
     have hS : (c', (x.u w, fun a ↦ x.chartPoint a w)) ∈ S :=
@@ -273,7 +273,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
       (TopologicalSpace.Compacts.ext ?_)
     rw [hGO _ hc₀O, GraphDatum.coe_snd_graph]
     simp only [K]
-    rw [graph_mk, PresentedMap.coe_chartImage,
+    rw [graph_mk, PresentedMap.graph_def, PresentedMap.coe_chartImage,
       ← Set.range_comp]
     congr 1
     funext w

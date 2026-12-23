@@ -70,11 +70,12 @@ a compact subset `SymplecticGeometry.StableMap.PresentedMap.chartImage` of `M` t
 spaces of the charts. When `A` is not empty, a thickened map is determined up to isomorphism by
 its parameter, its vectors and this image
 (`SymplecticGeometry.StableMap.ThickenedMap.nonempty_hom_iff_chartImage_eq`): over a datum `α`,
-the image fixes the fibre of the chart, hence the curve through `φ α`, and the map. So the graph
-map `SymplecticGeometry.StableMap.graph`, to
-`P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, is
-injective (`SymplecticGeometry.StableMap.graph_injective`). The parameter is needed: a constant
-map can be holomorphic for every structure of the family.
+the image fixes the fibre of the chart, hence the curve through `φ α`, and the map. The graph of
+a presented map (`SymplecticGeometry.StableMap.PresentedMap.graph`), in
+`P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, is made
+of these three, and it descends to the graph map `SymplecticGeometry.StableMap.graph` of the
+thickened space, which is injective (`SymplecticGeometry.StableMap.graph_injective`). The
+parameter is needed: a constant map can be holomorphic for every structure of the family.
 The action of the groups of the data moves the image in the charts by the homeomorphism
 `SymplecticGeometry.StableMap.chartSMulHomeomorph`, made of their actions on the total spaces of
 the charts (`SymplecticGeometry.StableMap.ThickenedMap.chartImage_smul`,
@@ -291,6 +292,15 @@ theorem mem_chartImage_iff (x : PresentedMap Jfam β A) {q : M × ((α : A) → 
 theorem mk_mem_chartImage (x : PresentedMap Jfam β A) (w : Σ i, x.curve.X i) :
     (x.u w, fun α ↦ x.chartPoint α w) ∈ x.chartImage :=
   x.mem_chartImage_iff.mpr ⟨w, rfl⟩
+
+/-- **The graph** of a presented map: its parameter, its image in `M` times the total spaces of the
+charts of the data (`chartImage`), and its vectors. -/
+def graph (x : PresentedMap Jfam β A) :
+    P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E) :=
+  (x.p, x.chartImage, x.e)
+
+theorem graph_def (x : PresentedMap Jfam β A) : x.graph = (x.p, x.chartImage, x.e) :=
+  (rfl)
 
 end PresentedMap
 
@@ -785,21 +795,22 @@ theorem kuranishi_mk (α : A) (x : ThickenedMap Jfam β A) (hx : Finite (Aut x))
     kuranishi A α (ObjectProperty.IsoClasses.mk x hx) = x.e α :=
   ObjectProperty.IsoClasses.lift_mk _ _ x hx
 
-/-- **The graph map** of the thickened space: the class of a thickened map goes to its parameter,
-the compact image of its normalization in `M` times the total spaces of the charts of the data
-under the map and the isomorphisms to the fibres (`PresentedMap.chartImage`), and its vectors.
-It is injective when `A` is not empty (`graph_injective`). -/
+/-- **The graph map** of the thickened space: the class of a thickened map goes to the graph of its
+presented map (`PresentedMap.graph`): its parameter, the compact image of its normalization in `M`
+times the total spaces of the charts of the data under the map and the isomorphisms to the fibres
+(`PresentedMap.chartImage`), and its vectors. It is injective when `A` is not empty
+(`graph_injective`). -/
 def graph (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M)
     (A : Finset (Datum I M g n)) :
     thickened Jfam g n β A →
       P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E) :=
-  ObjectProperty.IsoClasses.lift (fun x _ ↦ (x.p, x.chartImage, x.e)) fun _ _ _ _ f ↦ by
-    rw [ThickenedMap.p_eq_of_hom f, ThickenedMap.chartImage_eq_of_hom f,
-      ThickenedMap.e_eq_of_hom f]
+  ObjectProperty.IsoClasses.lift (fun x _ ↦ x.toPresentedMap.graph) fun _ _ _ _ f ↦ by
+    rw [PresentedMap.graph_def, PresentedMap.graph_def, ThickenedMap.p_eq_of_hom f,
+      ThickenedMap.chartImage_eq_of_hom f, ThickenedMap.e_eq_of_hom f]
 
 @[simp]
 theorem graph_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    graph Jfam β A (ObjectProperty.IsoClasses.mk x hx) = (x.p, x.chartImage, x.e) :=
+    graph Jfam β A (ObjectProperty.IsoClasses.mk x hx) = x.toPresentedMap.graph :=
   ObjectProperty.IsoClasses.lift_mk _ _ x hx
 
 /-- **The graph map is injective** when `A` is not empty: a point of the thickened space is
@@ -808,7 +819,8 @@ theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) 
   intro c c' h
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
-  rw [graph_mk, graph_mk, Prod.mk.injEq, Prod.mk.injEq] at h
+  rw [graph_mk, graph_mk, PresentedMap.graph_def, PresentedMap.graph_def, Prod.mk.injEq,
+    Prod.mk.injEq] at h
   exact (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).mpr
     (ThickenedMap.nonempty_hom_of_chartImage_le (Finset.nonempty_of_ne_empty hA) h.1 h.2.2
       h.2.1.le)
@@ -1087,7 +1099,8 @@ theorem graph_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
         (Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ
           (graph Jfam β A c).2.2) := by
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-  rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul,
+  rw [thickened.smul_mk, graph_mk, graph_mk, PresentedMap.graph_def, PresentedMap.graph_def,
+    ThickenedMap.smul_p, ThickenedMap.chartImage_smul,
     ThickenedMap.externalPi_toContinuousLinearEquiv_e]
 
 /-! ### The thickened space of no data -/

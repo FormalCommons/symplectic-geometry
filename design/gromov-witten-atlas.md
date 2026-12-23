@@ -1445,14 +1445,16 @@ definition of the Gromov topology.
      except `isTransverse` and `range_marking_point_inr`, so that the
      marking at `γ` is any marking by `Fin n ⊕ Fin γ.val.r` extending
      the ordered marks, with `PresentedMap.ext`,
-     `PresentedMap.chartPoint` and `PresentedMap.chartImage`.
+     `PresentedMap.chartPoint`, `PresentedMap.chartImage` and
+     `PresentedMap.graph`, to
+     `P × Compacts (M × ((γ : A) → γ.val.chart.X)) × ((γ : A) → γ.val.E)`,
+     whose lift to the classes is `graph Jfam β A`.
      `ThickenedMap` extends `PresentedMap` with those two fields, so
      `ThickenedMap.toPresentedMap` is its projection and a thickened map
      has the points and image in the charts of its presented map.
    - In the new file `Thickening/Presented.lean`, which imports
-     `Thickening/Topology.lean`: `PresentedMap.graph`, to
-     `P × Compacts (M × ((γ : A) → γ.val.chart.X)) × ((γ : A) → γ.val.E)`,
-     and the topology of `PresentedMap` induced by it. No
+     `Thickening/Topology.lean`: the topology of `PresentedMap` induced
+     by `PresentedMap.graph`. No
      quotient by isomorphisms is taken: the analysis concerns one map at
      a time, and maps with the same graph are not told apart by the
      topology, so an open set of presented maps contains, with a map,

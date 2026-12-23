@@ -197,14 +197,14 @@ theorem thickened.param_mk (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTh
 @[simp]
 theorem fst_graph (c : thickened Jfam g n β A) : (graph Jfam β A c).1 = thickened.param A c := by
   induction c using ObjectProperty.IsoClasses.ind with
-  | h x hx => rw [graph_mk, thickened.param_mk]
+  | h x hx => rw [graph_mk, PresentedMap.graph_def, thickened.param_mk]
 
 /-- The third coordinate of the graph map, at a datum `α`, is the Kuranishi map of `α`. -/
 @[simp]
 theorem snd_snd_graph (c : thickened Jfam g n β A) (α : A) :
     (graph Jfam β A c).2.2 α = kuranishi A α c := by
   induction c using ObjectProperty.IsoClasses.ind with
-  | h x hx => rw [graph_mk, kuranishi_mk]
+  | h x hx => rw [graph_mk, PresentedMap.graph_def, kuranishi_mk]
 
 /-- The groups of the data keep the parameter. -/
 @[simp]
