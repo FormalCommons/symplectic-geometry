@@ -514,12 +514,12 @@ theorem baseChangeOrientationModuleCrossEquiv_assoc :
         (baseChangeOrientationModuleCrossEquiv k (E × F) G)).trans
         ((LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _) =
       (TensorProduct.assoc k _ _ _).trans
-        ((TensorProduct.congr (LinearEquiv.refl k (k ⊗[ℤ] orientationModule E))
-          (baseChangeOrientationModuleCrossEquiv k F G)).trans
+        (((baseChangeOrientationModuleCrossEquiv k F G).lTensor
+          (k ⊗[ℤ] orientationModule E)).trans
           (baseChangeOrientationModuleCrossEquiv k E (F × G))) := by
   refine LinearEquiv.toLinearMap_injective (TensorProduct.ext_threefold fun x y z ↦ ?_)
   simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
-    LinearEquiv.refl_apply, TensorProduct.assoc_tmul,
+    LinearEquiv.refl_apply, LinearEquiv.lTensor_tmul, TensorProduct.assoc_tmul,
     baseChangeOrientationModuleCrossEquiv_tmul_assoc]
 
 
@@ -587,8 +587,7 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_assoc :
     ((LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _ x)
   simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
     ← LinearEquiv.rTensor_trans_lTensor, LinearEquiv.lTensor_refl, LinearEquiv.trans_refl,
-    LinearEquiv.symm_rTensor, LinearEquiv.symm_lTensor, LinearEquiv.refl_symm,
-    LinearEquiv.rTensor_refl_apply] at h
+    LinearEquiv.symm_rTensor, LinearEquiv.symm_lTensor] at h
   simp only [LinearEquiv.trans_apply, h, LinearEquiv.apply_symm_apply]
 
 end TauCeti
