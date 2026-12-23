@@ -13,7 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import TauCeti.Geometry.Symplectic.Hamiltonian.ContractibleAction.NearbyLoops
 
 /-!
-# The area of the end of an asymptotic cylinder at `-∞`
+# The areas of the ends of an asymptotic cylinder
 
 Let `w : ℝ × ℝ → M` be a smooth cylinder into a σ-compact manifold whose loops converge in `C¹`,
 in local charts, to a smooth loop `x` as `s → -∞` (`SymplecticGeometry.Floer.TendstoLoopC1`). For
@@ -22,6 +22,15 @@ loop of `w` at the height `b`, and has a class of cylinders
 `SymplecticGeometry.CylinderClass.ofAsymptotic`. This file proves that the area of that class for
 a closed two-form tends to `0` as `b → -∞`
 (`SymplecticGeometry.CylinderClass.tendsto_area_ofAsymptotic_min_atBot`).
+
+At the other end, if the loops of `w` converge to `y` as `s → +∞`, the area of the class from the
+loop at the height `b` to `y` of the cylinder clamped above `b`, `(s, t) ↦ w (max s b, t)`, tends
+to `0` as `b → +∞` (`SymplecticGeometry.CylinderClass.tendsto_area_ofAsymptotic_max_atTop`). The
+reflected cylinder `(s, t) ↦ w (-s, t)` converges to `y` as `s → -∞`
+(`SymplecticGeometry.Floer.TendstoLoopC1.comp_neg_fst`); clamped below `-b`, it is the reflection
+of the cylinder clamped above `b`, so its class is the reverse one
+(`SymplecticGeometry.CylinderClass.ofAsymptotic_comp_neg`), whose area is the opposite
+(`SymplecticGeometry.CylinderClass.area_symm`), and the end at `-∞` applies.
 
 ## Proof
 
@@ -269,6 +278,51 @@ theorem tendsto_area_ofAsymptotic_min_atBot (σ : closedForms I M 2) {w : ℝ ×
   exact hlim.neg.congr' (by
     filter_upwards [eventually_le_atBot b₀] with b hb
     exact (harea b hb).symm)
+
+/-- **The area of the end of an asymptotic cylinder at `+∞` tends to `0`.** Let `w` be a smooth
+cylinder into a σ-compact manifold whose loops converge in `C¹`, in local charts, to the smooth
+loop `y` as `s → +∞`, and let `x b` be the loop `t ↦ w (b, t)` of `w` at the height `b`. For a
+closed two-form `σ`, the area of the class `ofAsymptotic` from `x b` to `y` of the clamped cylinder
+`(s, t) ↦ w (max s b, t)` tends to `0` as `b → +∞`. -/
+theorem tendsto_area_ofAsymptotic_max_atTop (σ : closedForms I M 2) {w : ℝ × ℝ → M}
+    (hw : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ w) {y : C(AddCircle (1 : ℝ), M)}
+    (hy : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ y t) (hconv : TendstoLoopC1 I w (fun t ↦ y t) atTop)
+    {x : ℝ → C(AddCircle (1 : ℝ), M)} (hx : ∀ b (t : ℝ), x b t = w (b, t))
+    {hv : ∀ b, Continuous fun z : ℝ × ℝ ↦ w (max z.1 b, z.2)}
+    {hloop : ∀ b s, w (max s b, 0) = w (max s b, 1)}
+    {h₀ : ∀ b (t : unitInterval), Tendsto (fun z : ℝ × ℝ ↦ w (max z.1 b, z.2)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((x b).toLoop t))}
+    {h₁ : ∀ b (t : unitInterval), Tendsto (fun z : ℝ × ℝ ↦ w (max z.1 b, z.2)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (y.toLoop t))} :
+    Tendsto (fun b ↦ area σ (ofAsymptotic (hv b) (hloop b) (h₀ b) (h₁ b))) atTop (𝓝 0) := by
+  -- The reflected cylinder, whose loops converge to `y` as `s → -∞`.
+  have hw' : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ fun z : ℝ × ℝ ↦ w (-z.1, z.2) :=
+    hw.comp (contDiff_fst.neg.prodMk contDiff_snd).contMDiff
+  -- Clamped below `b`, it is the cylinder clamped above `-b`, reflected.
+  have hclamp (a b t : ℝ) : w (-min a b, t) = w (max (-a) (-b), t) := by
+    rw [max_neg_neg]
+  have hrefl (b : ℝ) {f : ℝ × ℝ → M} {l l' : Filter ℝ} {p : M} (t : ℝ)
+      (hl : Tendsto Neg.neg l l')
+      (h : Tendsto (fun z : ℝ × ℝ ↦ w (max z.1 b, z.2)) (l' ×ˢ 𝓝 t) (𝓝 p))
+      (hf : ∀ z, f z = w (max (-z.1) b, z.2)) : Tendsto f (l ×ˢ 𝓝 t) (𝓝 p) :=
+    (h.comp (hl.prodMap tendsto_id)).congr fun z ↦ (hf z).symm
+  have key := tendsto_area_ofAsymptotic_min_atBot σ hw' hy
+    (hconv.comp_neg_fst tendsto_neg_atBot_atTop) (y := fun b ↦ x (-b))
+    (fun b t ↦ by rw [hx])
+    (hv := fun b ↦ hw'.continuous.comp (by fun_prop))
+    (hloop := fun b s ↦ by simpa only [hclamp] using hloop (-b) (-s))
+    (h₀ := fun b t ↦ hrefl (-b) t tendsto_neg_atBot_atTop (h₁ (-b) t) fun _ ↦ hclamp _ _ _)
+    (h₁ := fun b t ↦ hrefl (-b) t tendsto_neg_atTop_atBot (h₀ (-b) t) fun _ ↦ hclamp _ _ _)
+  -- Reflected, the cylinder clamped above `-c` is the reflected cylinder clamped below `c`.
+  set g : ℝ → ℝ := fun b ↦ area σ (ofAsymptotic (hv b) (hloop b) (h₀ b) (h₁ b))
+  refine ((key.neg.comp tendsto_neg_atTop_atBot).congr fun b ↦ ?_).trans (by rw [neg_zero])
+  rw [Function.comp_apply, ofAsymptotic_congr (w' := fun q : ℝ × ℝ ↦ w (-min q.1 (-b), q.2))
+      (w := fun q : ℝ × ℝ ↦ w (max (-q.1) (-(-b)), q.2)) (fun _ ↦ hclamp _ _ _)
+      (hw := hw.continuous.comp (by fun_prop)) (hloop := fun s ↦ hloop (-(-b)) (-s))
+      (h₀ := fun t ↦ hrefl _ t tendsto_neg_atBot_atTop (h₁ _ t) fun _ ↦ rfl)
+      (h₁ := fun t ↦ hrefl _ t tendsto_neg_atTop_atBot (h₀ _ t) fun _ ↦ rfl),
+    ofAsymptotic_comp_neg (hv _) (hloop _) (h₀ _) (h₁ _), area_symm, neg_neg]
+  exact congrArg g (neg_neg b)
 
 end SymplecticGeometry.CylinderClass
 
