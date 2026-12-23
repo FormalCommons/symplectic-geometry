@@ -33,13 +33,14 @@ slice isomorphisms that the two models give agree through that equality:
   (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom`). Here
   `dim E₁ = dim E₂` is a hypothesis, so that the statement holds for an empty slice too.
 
-The stalk statement rests on the independence of the product chart isomorphism of the model of
-the slice (`IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`) and on the
-comparison of the stalks of the two orientation sheaves of `C` with local homology
-(`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq`); its
-proof is that of `IsNormalSliceChart.orientationSheafStalkEquiv_apply_of_interior_eq`, the case of
-one model, with these changes of degree. The statement for sheaves follows the proof of
-`IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`:
+For the stalk statement, the cross product with the orientation line of `F` is injective, so it
+suffices to compare the two sides after it. There three changes of degree compare them: that of
+the stalks of the two orientation sheaves of `C` with local homology
+(`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq`), its
+commuting with the cross product (`SymplecticGeometry.orientationLineCross_lTensor_eqToHom`),
+and the independence of the product chart isomorphism of the model of the slice
+(`IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`). The statement for sheaves
+follows the proof of `IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`:
 `SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
 through the stalk isomorphisms, which the stalk statement compares.
