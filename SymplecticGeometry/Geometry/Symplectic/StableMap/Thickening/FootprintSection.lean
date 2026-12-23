@@ -29,13 +29,17 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   `ThickenedMap.extend`, with the marking by the points over the new marks
   (`ThickenedMap.newMarking`) and the arrow `ThickenedMap.newMarkingIso` followed by the arrow of
   the transition.
+* `SymplecticGeometry.StableMap.thickened.exists_restrict_eq_transition`: the same for a class
+  of `A`-thickened maps whose every representative meets these conditions: it is the class of
+  the restriction of such a `B`-thickened map, whose automorphism group is finite since `B` is
+  not empty (`ThickenedMap.finite_aut`).
 * `SymplecticGeometry.StableMap.thickened.exists_extend`: the section `s` near `c₀`, on an open
   neighbourhood of `c₀` in the image of the footprint map, with the data that describe it: maps
   `ζ γ k` that follow the transverse intersection points
   (`thickened.exists_transition_newMarkingIso`), the transitions `t γ`, and the points `b γ` of
   the base that they give, continuous near `c₀`. At `c₀` the section takes the given
-  representative of `d`; elsewhere it takes the extension of a representative of the class, whose
-  automorphism group is finite since `B` is not empty (`ThickenedMap.finite_aut`).
+  representative of `d`; elsewhere it takes the extension of the class given by
+  `thickened.exists_restrict_eq_transition`.
 
 ## References
 
@@ -125,7 +129,60 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
       ⟨α, h α.property⟩ α.property)
   refine ⟨hp', hO', (extend_b_of_notMem ..).trans hb', fun (z : Σ i, x.curve.X i) ↦ ?_⟩
   exact ((chartPoint_extend_of_notMem h x hT _ _ hm₂ _ _ γ hγ z).trans
-    (by rw [AuxiliaryIso.trans_apply]; rfl)).trans (hc' z)
+    (by rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso])).trans (hc' z)
+
+/-- **A class of thickened maps extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `c`
+be a class of `A`-thickened maps. Suppose that for every representative `x` of `c` and each datum
+`γ` of `B \ A`, the map of `x` is transverse to the divisor of `γ` and sends into it exactly the
+points whose points in the chart of `α` are the `ζ γ k`, and that `(x.b α, ζ γ)` is a position of
+new marks in the open set of a transition `t γ` from the chart of `α` to that of `γ`, which
+`t γ` sends to `b γ`.
+
+Then `c` is the class of the restriction of a `B`-thickened map `y` with finite automorphism group
+and vanishing vectors at the data of `B \ A`, such that at each datum `γ` of `B \ A`, with `α`
+read as a datum of `B`, the pair `(y.b α, ζ γ)` lies in the open set of `t γ`, which sends it to
+`b γ`, `y.b γ = b γ`, and the point in the chart of `γ` of each `z` is the image of `y.φ α z`
+under the arrow of `t γ` there. This is `ThickenedMap.exists_restrict_eq_transition` applied to a
+representative of `c`. -/
+theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h : A ⊆ B) (α : A)
+    {ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
+    {b₀ : ∀ γ : B, γ.val ∉ A → α.val.chart.B}
+    {y₀ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
+    {h₀ : ∀ γ hγ, (b₀ γ hγ, y₀ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r}
+    {b'₀ : ∀ γ : B, γ.val ∉ A → γ.val.chart.B}
+    {e : ∀ γ hγ, α.val.chart.fibreWithMarks (b₀ γ hγ) (y₀ γ hγ) (h₀ γ hγ) ⟶
+      γ.val.chart.fibre (b'₀ γ hγ)}
+    (t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ))
+    {b : ∀ γ : B, γ.val ∉ A → γ.val.chart.B} {c : thickened Jfam g n β A}
+    (hc : ∀ γ hγ (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)),
+      CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c →
+      IsTransverse x.curve.marking x.u γ.val.divisor ∧
+      (∀ z, x.u z ∈ γ.val.divisor.carrier ↔
+        ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ γ hγ k)) ∧
+      ∃ (hp : (x.b α, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
+        (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (t γ hγ).base ⟨_, hO⟩ = b γ hγ) :
+    ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))
+      (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0),
+      CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
+        (ThickenedMap.finite_aut_restrict h hz hy) = c ∧
+      ∀ γ hγ, ∃ (hp : (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
+        (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (t γ hγ).base ⟨_, hO⟩ = b γ hγ ∧ y.b γ = b γ hγ ∧
+        ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
+          (Quotient.mk _ (((t γ hγ).iso ⟨⟨(y.b ⟨α, h α.property⟩, ζ γ hγ), hp⟩, hO⟩).toIso
+            (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X) := by
+  induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  choose hT hiff hp hOt hbase using fun (γ : B) (hγ : γ.val ∉ A) ↦ hc γ hγ x hx rfl
+  obtain ⟨y, hz, hyx, hy⟩ := x.exists_restrict_eq_transition h α hT hiff hp t hOt
+  refine ⟨y, y.finite_aut ⟨α, h α.property⟩, hz,
+    CategoryTheory.ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (CategoryTheory.eqToHom hyx),
+    fun γ hγ ↦ ?_⟩
+  obtain ⟨hp', hO', hb', hc'⟩ := hy γ hγ
+  have hyb : y.b ⟨α, h α.property⟩ = x.b α := by
+    rw [← hyx, ThickenedMap.restrict_b]
+  have hbase' : (t γ hγ).base ⟨_, hO'⟩ = b γ hγ :=
+    (congrArg (t γ hγ).base (show (⟨⟨_, hp'⟩, hO'⟩ : (t γ hγ).O) = ⟨⟨_, hp γ hγ⟩, hOt γ hγ⟩ from
+      Subtype.ext (Subtype.ext (Prod.ext hyb rfl)))).trans (hbase γ hγ)
+  exact ⟨hp', hO', hbase', hb'.trans hbase', hc'⟩
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
@@ -148,8 +205,7 @@ through it; and a map `b γ`, continuous on `O`, with `b γ c₀ = y₀.b γ`; s
 restriction of class `c`, and with `y.b γ` and the points in the chart of `γ` given by `t γ` at
 `(y.b α, ζ γ · c)`, which `t γ` sends to `b γ c`.
 
-Away from `c₀`, `y` comes from `ThickenedMap.exists_restrict_eq_transition`, and its automorphism
-group is finite since `B` is not empty (`ThickenedMap.finite_aut`); at `c₀`, `y` is `y₀`.
+Away from `c₀`, `y` comes from `thickened.exists_restrict_eq_transition`; at `c₀`, `y` is `y₀`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_extend
@@ -198,7 +254,6 @@ theorem thickened.exists_extend
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
   have hc₀ : footprintMap h ⟨_, hd⟩ = c₀ := footprintMap_mk h y₀ hy₀ hd
   rw [hc₀]
-  have hBne : B.Nonempty := ⟨α, h α.property⟩
   -- One datum of `B \ A` at a time: the fields of the extension near `c₀`.
   choose O hO hc₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl using fun (γ : B) (hγ : γ.val ∉ A) ↦
     thickened.exists_transition_newMarkingIso hJ hA α x₀ hx₀ γ.val (y₀.isTransverse γ)
@@ -234,26 +289,6 @@ theorem thickened.exists_extend
     rw [ThickenedMap.chartPoint_def]
     exact (congrArg (fun w ↦ (γ.val.chart.fibreHomeomorph (y₀.b γ) (Quotient.mk _ w) :
       γ.val.chart.X)) (he' γ hγ z)).symm.trans ((t γ hγ).fibreHomeomorph_iso_center _).symm
-  -- Every representative of a class of `O'` extends.
-  have hext (c : thickened Jfam g n β A) (hc : c ∈ O') :
-      ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))
-        (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0),
-        CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
-          (ThickenedMap.finite_aut_restrict h hz hy) = c ∧ Q c y := by
-    induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with | h x hx => ?_
-    choose hT hiff hp hOt hbase using fun (γ : B) (hγ : γ.val ∉ A) ↦
-      hcl γ hγ _ (hO'O hc γ hγ) x hx rfl
-    obtain ⟨y, hz, hyx, hy⟩ := x.exists_restrict_eq_transition h α hT hiff hp t hOt
-    refine ⟨y, y.finite_aut hBne, hz, CategoryTheory.ObjectProperty.IsoClasses.mk_eq_mk_of_hom
-      _ _ (CategoryTheory.eqToHom hyx), fun γ hγ ↦ ?_⟩
-    obtain ⟨hp', hO', hb', hc'⟩ := hy γ hγ
-    have hyb : y.b ⟨α, h α.property⟩ = x.b α := by
-      rw [← hyx, ThickenedMap.restrict_b]
-    have hbase' :
-        (t γ hγ).base ⟨_, hO'⟩ = b γ hγ (CategoryTheory.ObjectProperty.IsoClasses.mk x hx) :=
-      (congrArg (t γ hγ).base (show (⟨⟨_, hp'⟩, hO'⟩ : (t γ hγ).O) = ⟨⟨_, hp γ hγ⟩, hOt γ hγ⟩ from
-        Subtype.ext (Subtype.ext (Prod.ext hyb rfl)))).trans (hbase γ hγ)
-    exact ⟨hp', hO', hbase', hb'.trans hbase', hc'⟩
   classical
   have hext' (c : thickened Jfam g n β A) :
       ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))
@@ -264,7 +299,8 @@ theorem thickened.exists_extend
     · subst hcc
       exact ⟨y₀, hy₀, hz₀, fun _ ↦ ⟨rfl, hQ₀⟩, fun _ ↦ rfl⟩
     by_cases hc : c ∈ O'
-    · obtain ⟨y, hy, hz, h₁, h₂⟩ := hext c hc
+    · obtain ⟨y, hy, hz, h₁, h₂⟩ := thickened.exists_restrict_eq_transition h α t
+        (fun γ hγ ↦ hcl γ hγ c (hO'O hc γ hγ))
       exact ⟨y, hy, hz, fun _ ↦ ⟨h₁, h₂⟩, fun h ↦ (hcc h).elim⟩
     · exact ⟨y₀, hy₀, hz₀, fun h ↦ (hc h).elim, fun _ ↦ rfl⟩
   choose Y hY hZ hYO hY₀ using hext'

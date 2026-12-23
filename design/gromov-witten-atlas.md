@@ -912,12 +912,13 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   charts in `𝒰`, under `HasTransitions 𝒰` and
   `TamesSmoothFamily ω IP Jfam`, which step 1 uses for the smoothness of
   `Jfam`; *The homeomorphism axiom*, below, gives the route.
-  They and their steps, except `thickened.exists_extend`
-  (`Thickening/FootprintSection.lean`), are in the new file
-  `Thickening/FootprintHomeomorph.lean`, which imports
+  Their steps up to `thickened.exists_transition_newMarkingIso` are in
+  the new file `Thickening/FootprintHomeomorph.lean`, which imports
   `Thickening/FibreRegularity.lean`, `Thickening/Restrict.lean` and
   `StableMap/Transition.lean` and needs no regular locus, so that this
-  file stays small. `ImplicitAtlas.lean` applies them to `↑I ⊆ ↑J` for
+  file stays small; `thickened.exists_extend`, the later steps and the
+  two theorems are in `Thickening/FootprintSection.lean`, which imports
+  it. `ImplicitAtlas.lean` applies them to `↑I ⊆ ↑J` for
   `I J : Finset (UnfoldableDatum 𝒰)`, through
   `unfoldableFootprintMap`.
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
@@ -1794,12 +1795,12 @@ In order; each names what it waits for.
 8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
     intersections, `thickened.exists_continuousOn_isTransverse` (step 3). Waits
     for 8f.
-8h. `Thickening/FootprintSection.lean`: `thickened.exists_extend`;
-    `Thickening/FootprintHomeomorph.lean`: `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
+8h. `Thickening/FootprintSection.lean`: `thickened.exists_extend`,
+    `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
     (steps 4–5). Waits for 8b, 8g and the continuity of the footprint
     maps (#22027).
 8i. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
-    `Thickening/FootprintHomeomorph.lean`: the case `A = ∅` and both
+    `Thickening/FootprintSection.lean`: the case `A = ∅` and both
     theorems for all `A` (step 6). Waits for 8h.
 8j. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
     (step 5, last part). Waits for 6.
