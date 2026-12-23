@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+import SymplecticGeometry.Topology.Separation.Regular
 
 /-!
 # The regular locus of the thickened spaces: the moving term
@@ -38,16 +40,17 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   `x.φ α`. It is linear in `e`, and at `u = x.u` it is the pullback along `x.φ α`
   (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the arrow of an unfolding
   at the present position of the marks is an identity of the total space
-  (`SymplecticGeometry.CurveChart.pullback_trans_eq_of_fibreHomeomorph`).
+  (`SymplecticGeometry.CurveChart.Unfolding.pullback_withAuxiliary_trans_iso_of_mapPosition_eq`).
   For a map that follows the marks, the moving term at `z` is the pullback along the arrow of the
   unfolding at `x.φ α z`, for the constant map with value `u z`, composed with the differential
   of `x.φ α` (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_eq_comp_of_followsMarks`,
   and `movingPullback_apply_of_followsMarks` on a tangent vector), by the pullback along a
   composite (`SymplecticGeometry.CurveChart.pullback_trans`). The same holds for the
-  pullback along `movingIso` of any map (`ThickenedMap.pullback_movingIso_apply`), and so the
+  pullback along `movingIso` of any map (`ThickenedMap.pullback_movingIso_apply`), and the
   frozen pullback along `x.φ α` is, for every map, the pullback along the arrow of the unfolding
   at the present position of the marks, after the differential of `x.φ α`
-  (`ThickenedMap.pullback_eq_comp_iso_center`).
+  (`ThickenedMap.pullback_eq_comp_iso_center`, an instance of
+  `SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`).
 
 The moving term is a plain function of the map, not a perturbation term: it has the meaning of
 Pardon's term only near `x.u`. Near `x.u` the marks can be followed: along a smooth family `u`
@@ -103,21 +106,10 @@ theorem exists_markNbhd : ∃ N : Fin α.val.r → Set (Σ i, x.curve.X i),
   have hS : (x.φ α).mapPosition ⁻¹' (w α).U ∈ 𝓝 ((x.marking α).point ∘ Sum.inr) :=
     ((w α).U.isOpen.preimage (x.φ α).continuous_mapPosition).mem_nhds
       (by simpa using (w α).center_mem)
-  rw [nhds_pi, Filter.mem_pi'] at hS
-  obtain ⟨s, t, ht, hst⟩ := hS
-  have hO (k : Fin α.val.r) : t k ∩ {z | ∀ j, j ≠ k → z ≠ (x.marking α).point (.inr j)} ∈
-      𝓝 ((x.marking α).point (.inr k)) := by
-    refine Filter.inter_mem (ht k) (Filter.eventually_all.2 fun j ↦ ?_)
-    by_cases hjk : j = k
-    · exact .of_forall fun _ h ↦ (h hjk).elim
-    · filter_upwards [compl_singleton_mem_nhds fun h ↦
-        hjk (Sum.inr_injective ((x.marking α).point_injective h)).symm] with z hz _
-      exact hz
-  choose C hC hCc hCs using fun k ↦ exists_mem_nhds_isClosed_subset (hO k)
-  refine ⟨fun k ↦ interior (C k), fun k ↦ isOpen_interior,
-    fun k ↦ mem_interior_iff_mem_nhds.mpr (hC k), fun j k hjk h ↦ ?_,
-    fun y hy ↦ hst fun k _ ↦ (hCs k (interior_subset (hy k trivial))).1⟩
-  exact (hCs k (closure_minimal interior_subset (hCc k) h)).2 j hjk rfl
+  obtain ⟨N, hN, hpN, hcl, -, hNS⟩ := exists_isOpen_nhds_pi_separating
+    ((x.marking α).point_injective.comp Sum.inr_injective) hS (P := fun _ ↦ Set.univ)
+    fun _ ↦ Filter.univ_mem
+  exact ⟨N, hN, hpN, hcl, hNS⟩
 
 /-- **The neighbourhoods of the extra marks** of a datum `α` in which the moving term looks for
 the points that a map sends into the divisor of `α`: the `k`-th is an open set that contains the
@@ -258,16 +250,9 @@ theorem pullback_movingIso_followsMarks_u (e : α.val.E) (u : (Σ i, x.curve.X i
     α.val.chart.pullback (α.val.perturbation e).val (movingIso (x.followsMarks_u w α)) u =
       α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
   rw [movingIso]
-  refine α.val.chart.pullback_trans_eq_of_fibreHomeomorph _ ((x.φ α).withAuxiliary _ _) _ (x.φ α)
-    (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]) ?_ u
-  have key : ∀ y : (w α).U, y.val = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr →
-      ∀ z, (α.val.chart.fibreHomeomorph ((w α).base y)
-        (Quotient.mk _ (((w α).iso y).toIso z)) : α.val.chart.X) =
-          α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ z) := by
-    rintro ⟨y, hy⟩ (rfl : y = _)
-    exact (w α).fibreHomeomorph_iso_center
-  exact key _ ((congrArg (x.φ α).mapPosition (x.followedMarks_u w α)).trans
-    (AuxiliaryIso.mapPosition_point_comp_inr _))
+  exact (w α).pullback_withAuxiliary_trans_iso_of_mapPosition_eq _ (x.φ α) _ _
+    ((congrArg (x.φ α).mapPosition (x.followedMarks_u w α)).trans
+      (AuxiliaryIso.mapPosition_point_comp_inr _)) u
 
 /-- **The frozen pullback through the unfolding at its centre**: for every map `u`, the pullback
 along `x.φ α` at `z` is the pullback along the arrow `iso` of the unfolding `w α` at the present
@@ -279,19 +264,8 @@ theorem pullback_eq_comp_iso_center (e : α.val.E) (u : (Σ i, x.curve.X i) → 
       α.val.chart.pullback (α.val.perturbation e).val ((w α).iso ⟨_, (w α).center_mem⟩)
           (fun _ ↦ u z) (x.φ α z) ∘ₗ
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) := by
-  have hc : (⟨_, mapPosition_followedMarks_mem (x.followsMarks_u w α)⟩ : (w α).U) =
-      ⟨_, (w α).center_mem⟩ :=
-    Subtype.ext ((congrArg (x.φ α).mapPosition (x.followedMarks_u w α)).trans
-      (AuxiliaryIso.mapPosition_point_comp_inr _))
-  ext v
-  rw [← x.pullback_movingIso_followsMarks_u w α e u]
-  -- The right side is the composite applied to `v` (`LinearMap.comp_apply`); `rw` cannot move
-  -- the position `hc` inside the arrow, whose type depends on it, so `congrArg` does.
-  exact (pullback_movingIso_apply e (x.followsMarks_u w α) u z v).trans
-    (congrArg (fun y : (w α).U ↦
-      α.val.chart.pullback (α.val.perturbation e).val ((w α).iso y) (fun _ ↦ u z) (x.φ α z)
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v)) hc)
+          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) :=
+  (w α).pullback_eq_comp_iso_center _ (x.φ α) u z
 
 open scoped Classical in
 /-- **The moving term** of a datum `α` of a thickened map `x`, for unfoldings `w` of the charts at

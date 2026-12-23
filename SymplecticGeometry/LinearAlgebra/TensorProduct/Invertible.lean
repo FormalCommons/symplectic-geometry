@@ -94,7 +94,7 @@ through `P ≃ M ⊗ N ≃ M ⊗ N'` is the image under `g` of the one attached 
 @[simp]
 theorem linearMapEquivOfEquivTensor_trans_congr_right {N' : Type*} [AddCommMonoid N']
     [Module R N'] (e : P ≃ₗ[R] M ⊗[R] N) (g : N ≃ₗ[R] N') (f : M →ₗ[R] P) :
-    linearMapEquivOfEquivTensor (e ≪≫ₗ TensorProduct.congr (LinearEquiv.refl R M) g) f =
+    linearMapEquivOfEquivTensor (e ≪≫ₗ g.lTensor M) f =
       g (linearMapEquivOfEquivTensor e f) := by
   rw [← LinearEquiv.eq_symm_apply]
   ext m
@@ -106,12 +106,12 @@ attached to `α ∘ f` through `e'` is the image under `β` of the one attached 
 theorem linearMapEquivOfEquivTensor_comp {N' P' : Type*} [AddCommMonoid N'] [AddCommMonoid P']
     [Module R N'] [Module R P'] (e : P ≃ₗ[R] M ⊗[R] N) (e' : P' ≃ₗ[R] M ⊗[R] N')
     (α : P →ₗ[R] P') (β : N →ₗ[R] N')
-    (hαβ : ∀ p, e' (α p) = TensorProduct.map LinearMap.id β (e p)) (f : M →ₗ[R] P) :
+    (hαβ : ∀ p, e' (α p) = β.lTensor M (e p)) (f : M →ₗ[R] P) :
     linearMapEquivOfEquivTensor e' (α ∘ₗ f) = β (linearMapEquivOfEquivTensor e f) := by
   rw [← LinearEquiv.eq_symm_apply]
   ext m
   rw [linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.eq_symm_apply, LinearMap.comp_apply,
-    hαβ, apply_linearMapEquivOfEquivTensor, TensorProduct.map_tmul, LinearMap.id_apply]
+    hαβ, apply_linearMapEquivOfEquivTensor, LinearMap.lTensor_tmul]
 
 /-- **A decomposition in two steps.** Let `e₁ : P ≃ M₁ ⊗ Q` and `e₂ : Q ≃ M₂ ⊗ N`, with `M₁`
 and `M₂` invertible, and let `c : M₁ ⊗ M₂ ≃ M` with `M` invertible. Through the composite
@@ -122,7 +122,7 @@ theorem linearMapEquivOfEquivTensor_congr_assoc_apply {M₁ M₂ Q : Type*} [Add
     [AddCommMonoid M₂] [AddCommMonoid Q] [Module R M₁] [Module R M₂] [Module R Q]
     [Module.Invertible R M₁] [Module.Invertible R M₂] (e₁ : P ≃ₗ[R] M₁ ⊗[R] Q)
     (e₂ : Q ≃ₗ[R] M₂ ⊗[R] N) (c : M₁ ⊗[R] M₂ ≃ₗ[R] M) (f : M →ₗ[R] P) :
-    linearMapEquivOfEquivTensor (e₁ ≪≫ₗ TensorProduct.congr (LinearEquiv.refl R M₁) e₂ ≪≫ₗ
+    linearMapEquivOfEquivTensor (e₁ ≪≫ₗ e₂.lTensor M₁ ≪≫ₗ
         (TensorProduct.assoc R M₁ M₂ N).symm ≪≫ₗ TensorProduct.congr c (LinearEquiv.refl R N)) f =
       linearMapEquivOfEquivTensor e₂
         ((linearMapEquivOfEquivTensor e₁).toLinearMap ∘ₗ
