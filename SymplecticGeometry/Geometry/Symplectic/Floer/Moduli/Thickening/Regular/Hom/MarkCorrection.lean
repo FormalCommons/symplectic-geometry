@@ -131,7 +131,8 @@ theorem faceMap_extraMarkPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin
     (k : Fin α.val.2.r) :
     y.faceMap e' (y.extraMarkPoint α k) = x.faceMap e' (x.extraMarkPoint α k) := by
   rw [PreTrajectory.faceMap_def, PreTrajectory.faceMap_def, ← PreTrajectory.fst_map,
-    ← PreTrajectory.fst_map, e.map_extraMarkPoint α k]
+    ← PreTrajectory.fst_map, ← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map,
+    e.map_extraMarkPoint α k]
 
 /-- **The derivative of `x.φ α` through an isomorphism of thickened trajectories.** For an
 isomorphism `e : x.Iso y`, a datum `α` and a point `z` of the segment of `α`, the real derivative
