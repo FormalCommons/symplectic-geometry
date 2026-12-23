@@ -183,8 +183,12 @@ theorem orientationEquivSingularHomology_orientationProd_tmul (s : X.Idx) (t : Y
   set yY := relativeTopCyclesToRelativeChain (Y.subcomplex_le t) (Y.dim t)
     ((Y.subcomplex t).relativeTopCyclesAddEquiv e (Y.dim t)
       (LinearEquiv.ofEq _ _ (orientation_def t) w))
-  have hyX := (mem_range_relativeTopCyclesToRelativeChain_iff (X.subcomplex_le s) yX).mp ⟨_, rfl⟩
-  have hyY := (mem_range_relativeTopCyclesToRelativeChain_iff (Y.subcomplex_le t) yY).mp ⟨_, rfl⟩
+  have hyX := d_relativeTopCyclesToRelativeChain (X.subcomplex_le s)
+    ((ComplexShape.down ℕ).next (X.dim s)) ((X.subcomplex s).relativeTopCyclesAddEquiv e (X.dim s)
+      (LinearEquiv.ofEq _ _ (orientation_def s) z))
+  have hyY := d_relativeTopCyclesToRelativeChain (Y.subcomplex_le t)
+    ((ComplexShape.down ℕ).next (Y.dim t)) ((Y.subcomplex t).relativeTopCyclesAddEquiv e (Y.dim t)
+      (LinearEquiv.ofEq _ _ (orientation_def t) w))
   have ha := CX.iCycles_moduleCatCyclesMk _ yX _ rfl hyX
   have hb := CY.iCycles_moduleCatCyclesMk _ yY _ rfl hyY
   have hπa := homologyπ_eq_relativeTopCyclesEquivHomology (X.subcomplex_le s)

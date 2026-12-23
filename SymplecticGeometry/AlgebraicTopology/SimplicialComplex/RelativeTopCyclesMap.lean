@@ -220,7 +220,7 @@ theorem relativeTopCyclesEquivHomology_relativeTopCyclesMap
     relativeTopCyclesEquivHomology hKA' hk' (relativeTopCyclesMap R hK hB z) =
       HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexSimplicialMap R g hK hB)
         k (relativeTopCyclesEquivHomology hKA hk z) := by
-  have hz := (mem_range_relativeTopCyclesToRelativeChain_iff hKA _).mp ⟨z, rfl⟩
+  have hz := d_relativeTopCyclesToRelativeChain hKA ((ComplexShape.down ℕ).next k) z
   rw [← homologyπ_eq_relativeTopCyclesEquivHomology hKA hk
     (HomologicalComplex.iCycles_moduleCatCyclesMk (hm := rfl) (hx := hz)),
     HomologicalComplex.moduleCat_homologyMap_homologyπ]
