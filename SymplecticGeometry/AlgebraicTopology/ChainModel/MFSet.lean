@@ -18,7 +18,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex
 An **MF-set** is a set of indices `Y.ι` with a cell `Y.cell i` for each index, such that every
 face of every cell is identified with the cell of another index: for each stratum `s` of
 `Y.cell i` there are an index `Y.faceIdx i s` and an isomorphism of cells
-`Y.faceIso i s : PLCell.Iso ((Y.cell i).face s) (Y.cell (Y.faceIdx i s))`. These identifications
+`Y.faceIso i s : (Y.cell i).face s ⟶ Y.cell (Y.faceIdx i s)`. These identifications
 are required to be strictly transitive: the face of `Y.cell i` at its greatest stratum is
 identified with `Y.cell i` itself, through `PLCell.faceTopIso`, and identifying a face of a face
 in two steps gives the identification of the face, through `PLCell.faceFaceIso`. Both conditions
@@ -26,7 +26,7 @@ are stated with the isomorphisms `eqToHom` of the groupoid of cells (`PLCell.ins
 the equalities of indices that they require.
 
 A morphism of MF-sets `f : Y ⟶ Z` is a map of indices `f.map` with an isomorphism of cells
-`f.iso i : PLCell.Iso (Y.cell i) (Z.cell (f.map i))` for each index, compatible with the face
+`f.iso i : Y.cell i ⟶ Z.cell (f.map i)` for each index, compatible with the face
 identifications: `f.map` sends the face index of `i` at `s` to that of `f.map i` at the image
 of `s`, and the face of `f.iso i` at `s` (`PLCell.Iso.face`) intertwines the face
 identifications. MF-sets and their morphisms form a category.
@@ -159,7 +159,7 @@ structure MFSet where
   faceIdx : (i : ι) → (cell i).Idx → ι
   /-- The identification of the face of the cell of `i` at the stratum `s` with the cell of its
   index. -/
-  faceIso : (i : ι) → (s : (cell i).Idx) → PLCell.Iso ((cell i).face s) (cell (faceIdx i s))
+  faceIso : (i : ι) → (s : (cell i).Idx) → (cell i).face s ⟶ cell (faceIdx i s)
   /-- The face of a cell at its greatest stratum has the index of the cell. -/
   faceIdx_top : ∀ i, faceIdx i ⊤ = i
   /-- The face of a cell at its greatest stratum is identified with the cell through
@@ -207,7 +207,7 @@ structure Hom (Y Z : MFSet.{u}) where
   /-- The map of indices. -/
   map : Y.ι → Z.ι
   /-- The isomorphism of cells at each index. -/
-  iso : (i : Y.ι) → PLCell.Iso (Y.cell i) (Z.cell (map i))
+  iso : (i : Y.ι) → Y.cell i ⟶ Z.cell (map i)
   /-- The map of indices sends the face index of `i` at `s` to the face index of `map i` at the
   image of `s`. -/
   map_faceIdx : ∀ i s, map (Y.faceIdx i s) = Z.faceIdx (map i) ((iso i).idxIso s)
@@ -960,7 +960,7 @@ def pushoutFaceIdx : (p : PushoutIdx f Z) → (pushoutCell f Z p).Idx → Pushou
 isomorphism of cells of `pushoutInlData` at its face index, and that of `Z` at an index of `Z`. -/
 @[expose]
 def pushoutFaceIso : (p : PushoutIdx f Z) → (s : (pushoutCell f Z p).Idx) →
-    PLCell.Iso ((pushoutCell f Z p).face s) (pushoutCell f Z (pushoutFaceIdx f g p s))
+    (pushoutCell f Z p).face s ⟶ pushoutCell f Z (pushoutFaceIdx f g p s)
   | .inl j, s => Y.faceIso j.val s ≫ (pushoutInlData f g (Y.faceIdx j.val s)).2
   | .inr k, s => Z.faceIso k s
 
