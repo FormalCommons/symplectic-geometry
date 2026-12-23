@@ -298,12 +298,13 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     chain of `y` minus that of `x`.
   - `CylinderClass x y`: the quotient of `ContinuousMap.Homotopy x y` by
     `w ~ w'` iff the cycle `chain w - chain w'` is zero in $H_2(X;\mathbb Z)$;
-    transitivity is the additivity of homology. Classes live in
-    `((singularChains ℤ).obj (TopCat.of X)).homology 2`, which is by
-    definition the object `H₂(X; ℤ)` of `singularHomologyFunctor` that Tau
-    Ceti's torus classes use; Tau Ceti's
-    `TauCeti.singularHomologyFunctor_obj_obj` states that identification,
-    and the part uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
+    transitivity is the additivity of homology. Classes live in the object
+    `H₂(X; ℤ)` of `singularHomologyFunctor` that Tau Ceti's torus classes
+    use, which is by definition
+    `((singularChains ℤ).obj (TopCat.of X)).homology 2`, where Tau Ceti's
+    kernel classes and `ContinuousMap.singularHomologyMap` land; Tau Ceti's
+    `TauCeti.singularHomologyFunctor_obj_obj` states that identification.
+    API: `mk`, `mk_eq_mk_iff`,
     `mk_eq_mk_of_homotopic` (homotopies that are homotopic relative to the
     two ends have one class), `CylinderClass.refl`, `CylinderClass.trans`
     (the plan's concatenation, without notation, so that `+ᵥ` below is the

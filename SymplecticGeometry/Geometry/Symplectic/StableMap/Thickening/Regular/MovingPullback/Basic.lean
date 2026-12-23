@@ -118,6 +118,9 @@ in the `k`-th set, for each `k`, is carried by `x.φ α` into the open set of th
 def markNbhd (k : Fin α.val.r) : Set (Σ i, x.curve.X i) :=
   (x.exists_markNbhd w α).choose k
 
+theorem markNbhd_def (k : Fin α.val.r) : x.markNbhd w α k = (x.exists_markNbhd w α).choose k :=
+  (rfl)
+
 /-- The neighbourhoods of the extra marks are open. -/
 theorem isOpen_markNbhd (k : Fin α.val.r) : IsOpen (x.markNbhd w α k) :=
   (x.exists_markNbhd w α).choose_spec.1 k
@@ -155,6 +158,10 @@ variable {x w α} {u : (Σ i, x.curve.X i) → M}
 `k`-th neighbourhood that the map sends into the divisor. -/
 def followedMarks (h : x.FollowsMarks w α u) (k : Fin α.val.r) : Σ i, x.curve.X i :=
   (h k).exists.choose
+
+theorem followedMarks_def (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
+    followedMarks h k = ((x.followsMarks_iff w α u).1 h k).exists.choose :=
+  (rfl)
 
 /-- The `k`-th followed mark lies in the `k`-th neighbourhood. -/
 theorem followedMarks_mem_markNbhd (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
