@@ -228,12 +228,12 @@ theorem followsMarks_iff (u : x.domain.punctured → M) (s : x.domain.punctured 
     x.FollowsMarks w α u s ↔ ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ x.divisorPoints α u s :=
   Iff.rfl
 
-/-- **The only point of a neighbourhood of an extra mark that the map of `x` sends into the
-divisor is the mark**: a point of the `k`-th neighbourhood that lies in
+/-- **The only point of the closure of a neighbourhood of an extra mark that the map of `x` sends
+into the divisor is the mark**: a point of the closure of the `k`-th neighbourhood that lies in
 `x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)` is the `k`-th extra mark. -/
-theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
+theorem eq_marking_point_inr_of_mem_closure_markNbhd {k : Fin α.val.2.r}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
-    (hz : z ∈ x.markNbhd w α k)
+    (hz : z ∈ closure (x.markNbhd w α k))
     (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
     z = (x.marking α).point (.inr k) := by
   obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
@@ -244,7 +244,17 @@ theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
       ((TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff (x.start_lt_stop α)).1 hj)
   obtain rfl | hjk := eq_or_ne j k
   · exact hzj
-  · exact (x.point_inr_notMem_closure_markNbhd w α hjk (hzj ▸ subset_closure hz)).elim
+  · exact (x.point_inr_notMem_closure_markNbhd w α hjk (hzj ▸ hz)).elim
+
+/-- **The only point of a neighbourhood of an extra mark that the map of `x` sends into the
+divisor is the mark**: a point of the `k`-th neighbourhood that lies in
+`x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)` is the `k`-th extra mark. -/
+theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
+    {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
+    (hz : z ∈ x.markNbhd w α k)
+    (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
+    z = (x.marking α).point (.inr k) :=
+  x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz) hu
 
 variable {x w α} {u : x.domain.punctured → M} {s : x.domain.punctured → Fin n → ℝ}
 
