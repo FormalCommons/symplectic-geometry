@@ -361,6 +361,24 @@ theorem chartPoint_eq_chartPoint_iff (x : ThickenedMap Jfam β A) (α : A)
     Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
     Iso.gluedRel_apply_iff]
 
+/-- **An ordered mark in the chart.** The point that a thickened map `x` assigns in the chart of
+`α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
+of that chart. -/
+theorem chartPoint_marking_point_inl (x : ThickenedMap Jfam β A) (α : A)
+    (i : Fin n) :
+    x.chartPoint α (x.curve.marking.point (.inl i)) =
+      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) := by
+  rw [α.val.chart.incl_markSection, chartPoint_def, ← x.marking_point_inl α i,
+    AuxiliaryIso.apply_inl]
+
+/-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
+points of the normalization of a thickened map have the same point in the chart of `α` and the
+first is not a flag point, they are equal. -/
+theorem eq_of_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A)
+    {w w' : Σ i, x.curve.X i} (hw : w ∉ flagPointSet x.curve.data)
+    (h : x.chartPoint α w = x.chartPoint α w') : w = w' :=
+  eq_of_mk_eq_of_notMem_flagPointSet hw ((x.chartPoint_eq_chartPoint_iff α).mp h)
+
 /-- The point that a thickened map assigns to `z` in the chart of a datum lies in the smooth locus
 of the family of the chart exactly when `z` is not a flag point of the curve: `φ α` and the
 homeomorphism of the glued curve with the fibre both match the nodes. -/
