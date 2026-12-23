@@ -319,6 +319,9 @@ the segment of `α`,
   of the equation of `Trajectory.isPseudoholomorphic_sphere`, plus the antilinear parts of the
   terms there, vanishes.
 
+The class `β` is not tied to the disc classes of `p` and `q`, which the library does not glue with
+a class of cylinders; `ERRATA.md` records how this differs from the source.
+
 The marks of each datum are kept label by label: two data have their own markings, whose extra
 marks may coincide, and `φ α` permutes no label.
 

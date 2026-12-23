@@ -3105,6 +3105,8 @@ Palais1960.
 
 ## Items of the plan
 
+**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016.
+
 ### Flow modules ask for the commutation identities of their maps
 
 - **Kind:** `difference`.
@@ -3949,6 +3951,35 @@ Palais1960.
 - **Compared with:** [Pardon2016], the LaTeX source of the arXiv e-print
   1309.2370v6, Definition 7.2.1; and the plan.
 - **Issue:** #19638.
+
+### Thickened Floer trajectories take a class of cylinders not tied to the cappings
+
+- **Kind:** `difference`.
+- **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
+  statement `D7YBY@5`, the trajectories of type $(\sigma,p,q)$ and the
+  thickened trajectories; [Pardon2016], Definitions 10.2.2 and 10.3.2.
+- **Difference:** the source and the plan take the thickened trajectories
+  over a stratum of the triple $(\sigma,p,q)$ of capped orbits
+  $p=(x,\bar x)$ and $q=(y,\bar y)$, and so only trajectories whose classes
+  agree with the cappings: in the source, each level glued with the
+  cappings of its two orbits is zero in homology; in the plan, the class
+  $\beta$ of cylinders from $y$ to $x$ satisfies $\bar y+\beta=\bar x$.
+  `Floer.ThickenedTrajectory σ p q β h 𝔰 A` takes, for capped orbits `p` and
+  `q` of `Floer.DiscCappedOrbit` (the generators of `Floer.trajectoryTriple`),
+  a pre-trajectory of type `(σ, p.solution, q.solution, β)` for any class
+  `β : CylinderClass` from the loop of `q.solution` to that of
+  `p.solution`, and asks for no relation between `β` and the disc classes of
+  `p` and `q`. The cut pairs of the stratum are compared with the orbits of
+  the pre-trajectory through their solutions only (`Floer.sigmaSolution`).
+  The library has no gluing of a disc class with a class of cylinders, so
+  with disc-capped generators the relation cannot be stated; the plan's
+  space of type $(\sigma,p,q)$ is the part of the library's spaces, for all
+  `β`, whose `β` satisfies it. #23510 moves the generators of the triple to
+  `Floer.LoopCappedOrbit`, whose cappings are classes of cylinders.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370 (dated 8 June 2015), Sections 10.2 and 10.3; and
+  the plan's statement.
+- **Issue:** #23818.
 
 ### Homology groups of flow category diagrams use Pardon's chain models
 
