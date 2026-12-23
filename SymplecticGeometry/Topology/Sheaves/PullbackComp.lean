@@ -36,8 +36,9 @@ along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` is the unit for `g` over `U`, then 
 `CategoryTheory.Functor.conjugateEquiv_sheafPullbackId'_hom`, the unit for `𝟙 Y` followed by
 `(𝟙 Y)_*` of the isomorphism `(𝟙 Y)^* ≅ 𝟭` is the inverse of `TopCat.Sheaf.pushforwardId`; so
 the unit for `𝟙 Y` is that inverse followed by `(𝟙 Y)_*` of the inverse of `(𝟙 Y)^* ≅ 𝟭`.
-On stalks, read through `TopCat.Sheaf.stalkPullbackIso`, the isomorphism `(𝟙 Y)^* F ≅ F` is
-therefore the identity.
+On sections over `U`, the unit for `𝟙 Y` followed by the isomorphism `(𝟙 Y)^* F ≅ F` is thus the
+restriction along `(𝟙 Y)⁻¹ U = U`. On stalks, read through `TopCat.Sheaf.stalkPullbackIso`, the
+isomorphism `(𝟙 Y)^* F ≅ F` is therefore the identity.
 
 On stalks the isomorphism `(f ≫ g)^* F ≅ f^* g^* F` is the identity: read through
 `TopCat.Sheaf.stalkPullbackIso`, the stalks at a point `x` of `X` of both sheaves are the stalk
@@ -54,7 +55,12 @@ This is Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'_assoc` for the pre
 `Opens.map`, whose hypothesis holds since `Opens` is a preorder; it is the analogue for sheaves on
 topological spaces of Tau Ceti's
 `TauCeti.AlgebraicGeometry.InvertibleSheaf.pullbackCompIsoOfEq_comp`
-for line bundles.
+for line bundles. They are also unital: for `𝟙 X ≫ g = g` the isomorphism `(𝟙 X)^* g^* ≅ g^*` is
+`TopCat.Sheaf.pullbackIdIso` at `g^* F`, and for `f ≫ 𝟙 Y = f` the isomorphism `f^* (𝟙 Y)^* ≅ f^*`
+is `f^*` of `TopCat.Sheaf.pullbackIdIso`. These are Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackComp'_eq_isoWhiskerLeft_sheafPullbackId'` and
+`CategoryTheory.Functor.sheafPullbackComp'_eq_isoWhiskerRight_sheafPullbackId'` for the preimage
+functors, whose hypotheses hold for the same reason.
 
 ## Main declarations
 
@@ -83,12 +89,20 @@ for line bundles.
   `f₁^* g₁^* F ≅ f₂^* g₂^* F` through `h^* F` on stalks.
 * `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans`:
   the isomorphism `(g ∘ f)^* F ≅ f^* g^* F ≅ f^* G ≅ H` on stalks.
+* `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app`: the unit for
+  `𝟙 Y` followed by the isomorphism `(𝟙 Y)^* F ≅ F` on sections over `U`, a restriction of `F`.
 * `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`: the
   isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
 * `TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`: likewise, the
   inverse of `TopCat.Sheaf.pushforwardId` at `F` on stalks, read through
   `TopCat.Presheaf.stalkPushforward` for `𝟙 Y`, is the identity.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`.
+* `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
+  left and right units, as isomorphisms of functors through `TopCat.Sheaf.pullbackIdIso`, with
+  their components `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_id_comp`,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_id_comp`,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_id` and
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_id`.
 -/
 
 public section
@@ -254,6 +268,77 @@ theorem pullbackPushforwardAdjunction_id_unit_app (F : Y.Sheaf A) :
   -- the unit's target is `((𝟙 Y)^* ⋙ (𝟙 Y)_*).obj F`, which `rw [Category.comp_id]` does not match
   exact (Category.comp_id _).symm
 
+/-- On sections over an open set `U` of `Y`, the unit `F ⟶ (𝟙 Y)_* (𝟙 Y)^* F`, followed by the
+isomorphism `(𝟙 Y)^* F ≅ F` of `TopCat.Sheaf.pullbackIdIso` over `(𝟙 Y)⁻¹ U`, is the restriction
+of `F` along `(𝟙 Y)⁻¹ U = U`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app (F : Y.Sheaf A)
+    (U : Opens Y) :
+    (pullbackPushforwardUnit (𝟙 Y) F).app (op U) ≫
+        ((pullbackIdIso A Y).hom.app F).hom.app (op ((Opens.map (𝟙 Y)).obj U)) =
+      F.obj.map (eqToHom (congrArg op (Opens.map_id_obj U).symm)) := by
+  rw [← pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom, pullbackPushforwardUnit_def,
+    pushforwardObjObjIso_hom_def]
+  -- the component of a composite of morphisms of sheaves is the composite of the components
+  exact (congrArg (fun φ ↦ φ.hom.app (op U))
+    (pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map F)).trans
+    (Category.comp_id _).symm
+
+/-- Left unit coherence of `TopCat.Sheaf.pullbackCompIsoOfEq`: for a continuous map `g : X ⟶ Y`,
+the isomorphism `g^* ⋙ (𝟙 X)^* ≅ g^*` for the factorization `𝟙 X ≫ g = g` is `g^*` whiskered with
+the isomorphism `(𝟙 X)^* ≅ 𝟭` of `TopCat.Sheaf.pullbackIdIso`. This is Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackComp'_eq_isoWhiskerLeft_sheafPullbackId'` for the preimage
+functors, whose condition holds because there is at most one morphism between two open sets. -/
+theorem pullbackCompIsoOfEq_id_comp {g : X ⟶ Y} (e : 𝟙 X ≫ g = g) :
+    pullbackCompIsoOfEq A e =
+      Functor.isoWhiskerLeft (pullback A g) (pullbackIdIso A X) ≪≫ Functor.rightUnitor _ := by
+  -- Tau Ceti's lemma is stated for `sheafPullback`, of which Mathlib's `TopCat.Sheaf.pullback`
+  -- is the instance for the preimage functors; neither definition is exposed
+  rw [pullbackCompIsoOfEq_eq, pullbackIdIso_eq]
+  unfold pullback
+  exact Functor.sheafPullbackComp'_eq_isoWhiskerLeft_sheafPullbackId'
+    ((Opens.mapComp (𝟙 X) g).symm ≪≫ Opens.mapIso _ _ e) (Opens.mapId X) A
+    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) (fun _ ↦ Subsingleton.elim _ _)
+
+/-- Right unit coherence of `TopCat.Sheaf.pullbackCompIsoOfEq`: for a continuous map `f : X ⟶ Y`,
+the isomorphism `(𝟙 Y)^* ⋙ f^* ≅ f^*` for the factorization `f ≫ 𝟙 Y = f` is the isomorphism
+`(𝟙 Y)^* ≅ 𝟭` of `TopCat.Sheaf.pullbackIdIso` whiskered with `f^*`. This is Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackComp'_eq_isoWhiskerRight_sheafPullbackId'` for the preimage
+functors, whose condition holds because there is at most one morphism between two open sets. -/
+theorem pullbackCompIsoOfEq_comp_id {f : X ⟶ Y} (e : f ≫ 𝟙 Y = f) :
+    pullbackCompIsoOfEq A e =
+      Functor.isoWhiskerRight (pullbackIdIso A Y) (pullback A f) ≪≫ Functor.leftUnitor _ := by
+  -- Tau Ceti's lemma is stated for `sheafPullback`, of which Mathlib's `TopCat.Sheaf.pullback`
+  -- is the instance for the preimage functors; neither definition is exposed
+  rw [pullbackCompIsoOfEq_eq, pullbackIdIso_eq]
+  unfold pullback
+  exact Functor.sheafPullbackComp'_eq_isoWhiskerRight_sheafPullbackId'
+    ((Opens.mapComp f (𝟙 Y)).symm ≪≫ Opens.mapIso _ _ e) (Opens.mapId Y) A
+    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) (fun _ ↦ Subsingleton.elim _ _)
+
+/-- The component at a sheaf `F` on `Y` of `pullbackCompIsoOfEq_id_comp`: the isomorphism
+`(𝟙 X)^* g^* F ≅ g^* F` for `𝟙 X ≫ g = g` is `TopCat.Sheaf.pullbackIdIso` at `g^* F`. -/
+theorem pullbackCompIsoOfEq_hom_app_id_comp {g : X ⟶ Y} (e : 𝟙 X ≫ g = g) (F : Y.Sheaf A) :
+    (pullbackCompIsoOfEq A e).hom.app F = (pullbackIdIso A X).hom.app ((pullback A g).obj F) := by
+  simp [pullbackCompIsoOfEq_id_comp]
+
+/-- The inverse form of `pullbackCompIsoOfEq_hom_app_id_comp`. -/
+theorem pullbackCompIsoOfEq_inv_app_id_comp {g : X ⟶ Y} (e : 𝟙 X ≫ g = g) (F : Y.Sheaf A) :
+    (pullbackCompIsoOfEq A e).inv.app F = (pullbackIdIso A X).inv.app ((pullback A g).obj F) := by
+  simp [pullbackCompIsoOfEq_id_comp]
+
+/-- The component at a sheaf `F` on `Y` of `pullbackCompIsoOfEq_comp_id`: the isomorphism
+`f^* (𝟙 Y)^* F ≅ f^* F` for `f ≫ 𝟙 Y = f` is `f^*` of the isomorphism `(𝟙 Y)^* F ≅ F` of
+`TopCat.Sheaf.pullbackIdIso`. -/
+theorem pullbackCompIsoOfEq_hom_app_comp_id {f : X ⟶ Y} (e : f ≫ 𝟙 Y = f) (F : Y.Sheaf A) :
+    (pullbackCompIsoOfEq A e).hom.app F = (pullback A f).map ((pullbackIdIso A Y).hom.app F) := by
+  simp [pullbackCompIsoOfEq_comp_id]
+
+/-- The inverse form of `pullbackCompIsoOfEq_hom_app_comp_id`. -/
+theorem pullbackCompIsoOfEq_inv_app_comp_id {f : X ⟶ Y} (e : f ≫ 𝟙 Y = f) (F : Y.Sheaf A) :
+    (pullbackCompIsoOfEq A e).inv.app F = (pullback A f).map ((pullbackIdIso A Y).inv.app F) := by
+  simp [pullbackCompIsoOfEq_comp_id]
+
 /-- On stalks, the isomorphism `(f ≫ g)^* F ≅ f^* g^* F`, the inverse of
 `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`, is the identity: read through
 `TopCat.Sheaf.stalkPullbackIso`, the stalks of both sheaves at a point `x` of `X` are the stalk of
@@ -383,17 +468,8 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app (F : Y.
         (Presheaf.stalkFunctor A y).map ((pullbackIdIso A Y).hom.app F).hom = 𝟙 _ := by
   refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
   rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
-  -- the unit for `𝟙 Y` followed by the isomorphism is the restriction along `U = (𝟙 Y)⁻¹ U`
-  have h : (pullbackPushforwardUnit (𝟙 Y) F).app (op U) ≫
-      ((pullbackIdIso A Y).hom.app F).hom.app (op ((Opens.map (𝟙 Y)).obj U)) =
-      ((pushforwardId A).inv.app F).hom.app (op U) ≫ (pushforwardObjObjIso (𝟙 Y) F U).hom := by
-    rw [pullbackPushforwardUnit_def, pushforwardObjObjIso_hom_def]
-    -- the component of a composite of morphisms of sheaves is the composite of the components
-    exact (congrArg (fun φ ↦ φ.hom.app (op U))
-      (pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map F)).trans
-      (Category.comp_id _).symm
-  rw [pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom] at h
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    (pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app F U)).trans ?_)
   exact (F.presheaf.germ_res (eqToHom (Opens.map_id_obj U).symm) y hU).trans
     (Category.comp_id _).symm
 
