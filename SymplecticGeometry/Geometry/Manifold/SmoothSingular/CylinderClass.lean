@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
@@ -20,11 +20,11 @@ import TauCeti.Topology.Homotopy.TimeReparam
 For two cylinders `w w' : ContinuousMap.Homotopy x y` between loops `x y : C(AddCircle 1, M)` of
 a manifold, `ContinuousMap.Homotopy.cylinderHomologyClass w w'` is the class in `H₂(M; ℤ)` of the
 difference of their triangulated squares (`SymplecticGeometry/AlgebraicTopology/Singular/
-CylinderClass.lean`). When the two cylinders are the restrictions to the unit square of smooth
-maps `u u' : ℝ × ℝ → M`, the period `TauCeti.closedFormHomologyPeriod σ` of a closed two-form `σ`
-on that class is the difference `∫_{[0,1]²} u^* σ - ∫_{[0,1]²} u'^* σ` of Tau Ceti's rectangle
-integrals (`ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass`). The sign is
-that of the orientation of classes of cylinders, with the homotopy parameter first.
+CylinderClass/Basic.lean`). When the two cylinders are the restrictions to the unit square of
+smooth maps `u u' : ℝ × ℝ → M`, the period `TauCeti.closedFormHomologyPeriod σ` of a closed
+two-form `σ` on that class is the difference `∫_{[0,1]²} u^* σ - ∫_{[0,1]²} u'^* σ` of Tau Ceti's
+rectangle integrals (`ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass`).
+The sign is that of the orientation of classes of cylinders, with the homotopy parameter first.
 
 The proof goes through the torus. Tau Ceti's concatenation `TauCeti.rectangleTrans` of `u` run
 backwards and `u'` is smooth, and its rectangle integral is the difference of the two

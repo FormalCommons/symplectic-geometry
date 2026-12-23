@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Geometry.Manifold.SmoothApprox.Cylinder
 

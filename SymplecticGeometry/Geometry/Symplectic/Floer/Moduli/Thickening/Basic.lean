@@ -146,6 +146,33 @@ theorem faceMap_def {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctur
     D.faceMap u s e z = (u z, (D.cylinderCoord z).2, simplexFaceRetract e (s z)) :=
   (rfl)
 
+@[simp]
+theorem fst_faceMap {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctured → Fin n → ℝ)
+    (e : Fin (k + 1) → Fin (n + 1)) (z : D.punctured) : (D.faceMap u s e z).1 = u z :=
+  (rfl)
+
+@[simp]
+theorem fst_snd_faceMap {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctured → Fin n → ℝ)
+    (e : Fin (k + 1) → Fin (n + 1)) (z : D.punctured) :
+    (D.faceMap u s e z).2.1 = (D.cylinderCoord z).2 :=
+  (rfl)
+
+@[simp]
+theorem snd_snd_faceMap {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctured → Fin n → ℝ)
+    (e : Fin (k + 1) → Fin (n + 1)) (z : D.punctured) :
+    (D.faceMap u s e z).2.2 = simplexFaceRetract e (s z) :=
+  (rfl)
+
+/-- The value of `TrajectoryDomain.faceMap` at the point of the cylinder `i` with coordinates
+`y`: its circle coordinate there is `y.2` (`TrajectoryDomain.cylinderCoord_cylinderPoint`). -/
+theorem faceMap_cylinderPoint {X : Type*} {k : ℕ} (u : D.punctured → X)
+    (s : D.punctured → Fin n → ℝ) (e : Fin (k + 1) → Fin (n + 1)) (i : Fin (D.length + 1))
+    (y : ℝ × ℝ) :
+    D.faceMap u s e (D.cylinderPoint i y) =
+      (u (D.cylinderPoint i y), (y.2 : AddCircle (1 : ℝ)),
+        simplexFaceRetract e (s (D.cylinderPoint i y))) := by
+  rw [faceMap_def, cylinderCoord_cylinderPoint]
+
 end TrajectoryDomain
 
 namespace PreTrajectory
@@ -210,17 +237,17 @@ theorem Iso.faceMap_puncturedHomeomorph {y : PreTrajectory σ p q} (e : x.Iso y)
 @[simp]
 theorem fst_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     (x.faceMap e z).1 = x.u z :=
-  (rfl)
+  TrajectoryDomain.fst_faceMap _ _ _ _ _
 
 @[simp]
 theorem fst_snd_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     (x.faceMap e z).2.1 = (x.domain.cylinderCoord z).2 :=
-  (rfl)
+  TrajectoryDomain.fst_snd_faceMap _ _ _ _ _
 
 @[simp]
 theorem snd_snd_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     (x.faceMap e z).2.2 = simplexFaceRetract e (x.domain.simplexCoord x.flowLine z) :=
-  (rfl)
+  TrajectoryDomain.snd_snd_faceMap _ _ _ _ _
 
 /-- The map read through a face is continuous. -/
 theorem continuous_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) : Continuous (x.faceMap e) :=
