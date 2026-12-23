@@ -463,7 +463,7 @@ theorem thickened.continuousAt_extend
       ∃ (hp : (thickened.chartBase A α c, fun k ↦ ζ γ hγ k c) ∈
         α.val.chart.newMarkPositions γ.val.r), ⟨_, hp⟩ ∈ (t γ hγ).O := by
     obtain ⟨y, hy, hz, hyc, -, hQ⟩ := hcl c hc
-    obtain ⟨hp, hO', -⟩ := hQ γ hγ
+    obtain ⟨hp, hO', -⟩ := ThickenedMap.followsTransitions_def.mp hQ.1 γ hγ
     have hyb : thickened.chartBase A α c = y.b ⟨α, h α.property⟩ := by
       rw [← hyc, thickened.chartBase_mk, ThickenedMap.restrict_b]
     rw [hyb]
@@ -479,10 +479,7 @@ theorem thickened.continuousAt_extend
       _ |>.subtype_mk _
   let Ψ : S → M × ((γ : B) → γ.val.chart.X) := fun p ↦ (p.val.2.1, fun γ ↦
     if hγ : γ.val ∈ A then p.val.2.2 ⟨γ.val, hγ⟩ else
-      γ.val.chart.fibreHomeomorph ((t γ hγ).base (σ γ hγ p))
-        (((t γ hγ).iso (σ γ hγ p)).toIso.gluedCurveHomeomorph
-          ((α.val.chart.fibreHomeomorph (thickened.chartBase A α p.val.1)).symm
-            ⟨p.val.2.2 α, α.val.chart.family.mem_fibre_iff.mpr p.property.2⟩)))
+      (t γ hγ).fibreMap ⟨(σ γ hγ p, p.val.2.2 α), p.property.2⟩)
   have hΨ : Continuous Ψ := by
     refine (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
       (continuous_pi fun γ ↦ ?_)
@@ -491,7 +488,7 @@ theorem thickened.continuousAt_extend
       exact (continuous_apply _).comp
         (continuous_snd.comp (continuous_snd.comp continuous_subtypeVal))
     · simp only [hγ, ↓reduceDIte]
-      exact (t γ hγ).continuous_fibreHomeomorph_iso.comp (((hσ γ hγ).prodMk
+      exact (t γ hγ).continuous_fibreMap.comp (((hσ γ hγ).prodMk
         ((continuous_apply α).comp (continuous_snd.comp (continuous_snd.comp
           continuous_subtypeVal)))).subtype_mk fun p ↦ p.property.2)
   -- `Ψ` extended to all pairs.
@@ -511,34 +508,19 @@ theorem thickened.continuousAt_extend
       (fun q hq ↦ hΨ'.continuousWithinAt (hS.self_of_nhds q hq)) ?_
     filter_upwards [hOn] with c hc
     obtain ⟨y, hy, hz, hyc, hys, hQ⟩ := hcl c hc
-    choose hp hO' _ _ hchart using hQ
     have hgc : (graph Jfam β A c).2.1 = (y.restrict h hz).chartImage := by
       rw [← hyc, graph_mk]
-    rw [← hys, graph_mk, ThickenedMap.coe_chartImage_eq_image_restrict h y hz α t hp hO' hchart
-      (Ψ' c) ?_, hgc]
+    rw [← hys, graph_mk, ThickenedMap.coe_chartImage_eq_image_restrict h y hz α hQ.1 (Ψ' c) ?_,
+      hgc]
     intro q hq
     have hq' : q ∈ (graph Jfam β A c).2.1 := hgc ▸ hq
     have hH : (c, q) ∈ S := ⟨hc, thickened.proj_eq_chartBase_of_mem α hq'⟩
     rw [show Ψ' c q = Ψ ⟨(c, q), hH⟩ from dite_eq_left hH]
-    refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hq₁ ↦ ?_⟩
+    refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hp hO' hq₁ ↦ ?_⟩
     simp only [Ψ, hγ, ↓reduceDIte]
-    -- The two positions of new marks agree, and the value of the transition map depends only on
-    -- the position and the point.
-    have key : ∀ (s₁ s₂ : (t γ hγ).O), s₁ = s₂ → ∀ (x : α.val.chart.X)
-        (h₁ : α.val.chart.family.proj x = s₁.val.val.1)
-        (h₂ : α.val.chart.family.proj x = s₂.val.val.1),
-        (γ.val.chart.fibreHomeomorph ((t γ hγ).base s₁)
-          (((t γ hγ).iso s₁).toIso.gluedCurveHomeomorph
-            ((α.val.chart.fibreHomeomorph s₁.val.val.1).symm
-              ⟨x, α.val.chart.family.mem_fibre_iff.mpr h₁⟩)) : γ.val.chart.X) =
-        γ.val.chart.fibreHomeomorph ((t γ hγ).base s₂)
-          (((t γ hγ).iso s₂).toIso.gluedCurveHomeomorph
-            ((α.val.chart.fibreHomeomorph s₂.val.val.1).symm
-              ⟨x, α.val.chart.family.mem_fibre_iff.mpr h₂⟩)) := by
-      rintro s₁ _ rfl x _ _
-      rfl
-    exact key (σ γ hγ ⟨(c, q), hH⟩) ⟨⟨_, hp γ hγ⟩, hO' γ hγ⟩
-      (Subtype.ext (Subtype.ext (Prod.ext (hH.2.symm.trans hq₁) rfl))) _ hH.2 hq₁
+    -- The two positions of new marks agree: `thickened.chartBase A α c` is the base point of `y`.
+    exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext
+      (Subtype.ext (Subtype.ext (Prod.ext (hH.2.symm.trans hq₁) rfl))) rfl))
   exact h₁.prodMk (h₂.prodMk h₃)
 
 end StableMap
