@@ -29,6 +29,14 @@ at strata that agree only propositionally, and proved by
 `CategoryTheory.ConcreteCategory.hom_ext` from the maps of points. These are the
 identities that the product of MF-sets needs [Pardon2016, §8.7.1].
 
+The symmetry `SymplecticGeometry.PLCell.prodComm` and the associator
+`SymplecticGeometry.PLCell.prodAssoc` are natural in isomorphisms of cells and satisfy the
+identities of a symmetric monoidal category: the symmetry squares to the identity, and the
+pentagon and both hexagons hold. They too are proved from the maps of points, which
+`SymplecticGeometry.PLCell.Iso.hom_prod_apply` gives for products of morphisms. With the unit
+identities of `Cell/Prod/Unit.lean`, these are what the symmetric monoidal structure of MF-sets
+needs [Pardon2016, §8.7.1].
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.Iso.prod`: the product of two isomorphisms of cells.
@@ -47,6 +55,16 @@ identities that the product of MF-sets needs [Pardon2016, §8.7.1].
 * `SymplecticGeometry.PLCell.prodComm_face_comp_faceProdIso`,
   `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`: faces of the symmetry and of the
   associator, read through `faceProdIso`, are the symmetry and the associator of the faces.
+* `SymplecticGeometry.PLCell.prod_prod_comp_prodAssoc`,
+  `SymplecticGeometry.PLCell.prod_comp_prodComm`: naturality of the associator and of the
+  symmetry in isomorphisms of cells.
+* `SymplecticGeometry.PLCell.prodComm_comp_prodComm`: the symmetry is its own inverse.
+* `SymplecticGeometry.PLCell.prodAssoc_pentagon`,
+  `SymplecticGeometry.PLCell.prodComm_hexagon_forward`,
+  `SymplecticGeometry.PLCell.prodComm_hexagon_reverse`: the pentagon identity and the two hexagon
+  identities, as in `CategoryTheory.MonoidalCategory.pentagon` and
+  `CategoryTheory.BraidedCategory.hexagon_forward` and `hexagon_reverse`, with `Iso.prod` in place
+  of the tensor product of morphisms and of the whiskerings.
 
 ## References
 
@@ -314,6 +332,85 @@ theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
   all_goals simp
 
 end FaceProd
+
+/-! ### Naturality, pentagon and hexagons of the symmetry and the associator -/
+
+section ProdNaturality
+
+open CategoryTheory
+
+variable {X X' Y Y' Z Z' : PLCell.{u}}
+
+/-- The product of isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'`, as a morphism of the
+groupoid of cells, sends `p` to `(f p.1, g p.2)`. This is `Iso.fst_prod_apply` and
+`Iso.snd_prod_apply` with the points of the product and of its factors read through
+`ConcreteCategory.hom`, so that `simp` can compute the points of composites of products in the
+groupoid. -/
+@[simp]
+theorem Iso.hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
+    ConcreteCategory.hom (C := PLCell) (X := X.prod Y) (Y := X'.prod Y') (Iso.prod f g) p =
+      (f p.1, g p.2) := by
+  rw [hom_def, hom_def f, hom_def g]
+  exact Prod.ext (Iso.fst_prod_apply f g p) (Iso.snd_prod_apply f g p)
+
+/-- **Naturality of the associator** of cells in isomorphisms of cells: for `f : X ⟶ X'`,
+`g : Y ⟶ Y'` and `h : Z ⟶ Z'`, `((f × g) × h) ≫ α = α ≫ (f × (g × h))`. -/
+@[reassoc]
+theorem prod_prod_comp_prodAssoc (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
+    Iso.prod (Iso.prod f g) h ≫ prodAssoc X' Y' Z' =
+      prodAssoc X Y Z ≫ Iso.prod f (Iso.prod g h) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+/-- **Naturality of the symmetry** of cells in isomorphisms of cells: for `f : X ⟶ X'` and
+`g : Y ⟶ Y'`, `(f × g) ≫ β = β ≫ (g × f)`. -/
+@[reassoc]
+theorem prod_comp_prodComm (f : X ⟶ X') (g : Y ⟶ Y') :
+    Iso.prod f g ≫ prodComm X' Y' = prodComm X Y ≫ Iso.prod g f :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+end ProdNaturality
+
+section Coherence
+
+open CategoryTheory
+
+variable (W X Y Z : PLCell.{u})
+
+/-- The symmetry of the product of cells is its own inverse: `prodComm X Y` followed by
+`prodComm Y X` is the identity of `X.prod Y`. -/
+@[reassoc (attr := simp)]
+theorem prodComm_comp_prodComm : prodComm X Y ≫ prodComm Y X = 𝟙 (X.prod Y) := by
+  simpa using IsIso.hom_inv_id (prodComm X Y)
+
+/-- **The pentagon identity** for the associator of cells: the two ways of reassociating
+`((W × X) × Y) × Z` to `W × (X × (Y × Z))` agree. -/
+@[reassoc]
+theorem prodAssoc_pentagon :
+    Iso.prod (prodAssoc W X Y) (𝟙 Z) ≫ prodAssoc W (X.prod Y) Z ≫
+        Iso.prod (𝟙 W) (prodAssoc X Y Z) =
+      prodAssoc (W.prod X) Y Z ≫ prodAssoc W X (Y.prod Z) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+/-- **The first hexagon identity** for the symmetry and the associator of cells, as
+`CategoryTheory.BraidedCategory.hexagon_forward` with `Iso.prod` in place of the whiskerings:
+from `(X × Y) × Z` to `Y × (Z × X)`. -/
+@[reassoc]
+theorem prodComm_hexagon_forward :
+    prodAssoc X Y Z ≫ prodComm X (Y.prod Z) ≫ prodAssoc Y Z X =
+      Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z ≫ Iso.prod (𝟙 Y) (prodComm X Z) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+/-- **The second hexagon identity** for the symmetry and the associator of cells, as
+`CategoryTheory.BraidedCategory.hexagon_reverse` with `Iso.prod` in place of the whiskerings:
+from `X × (Y × Z)` to `(Z × X) × Y`. -/
+@[reassoc]
+theorem prodComm_hexagon_reverse :
+    inv (prodAssoc X Y Z) ≫ prodComm (X.prod Y) Z ≫ inv (prodAssoc Z X Y) =
+      Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) ≫
+        Iso.prod (prodComm X Z) (𝟙 Y) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+end Coherence
 
 end PLCell
 
