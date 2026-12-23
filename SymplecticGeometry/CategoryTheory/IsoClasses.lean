@@ -24,7 +24,10 @@ object, the criterion `mk_eq_mk_iff` for two classes to agree, the induction pri
 the surjectivity of `mk`, the instances saying when there are no classes or some class, and the
 functions `lift` on classes defined by functions on objects that are constant along arrows, and
 the functions `liftSubtype` that define in the same way a function on a set `S` of classes, from
-a function on the objects whose class lies in `S` that may use that membership.
+a function on the objects whose class lies in `S` that may use that membership. For a property
+`P`, each class also has a chosen object, `ObjectProperty.IsoClasses.out`, whose class is the
+given one (`mk_out`) and which has an arrow to every object of the class
+(`nonempty_hom_out_mk`).
 
 For a property `P`, `ObjectProperty.IsoClasses.mulAction` makes an action of a monoid `G` on the
 objects of `C` that keeps `P` into a `MulAction` on `P.IsoClasses`. The action on objects need
@@ -149,6 +152,23 @@ theorem ind {motive : P.IsoClasses → Prop} (h : ∀ x hx, motive (mk x hx)) (c
 /-- Every class is the class of an object that satisfies `P`. -/
 theorem exists_mk_eq (c : P.IsoClasses) : ∃ x hx, mk x hx = c :=
   ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
+
+/-- A chosen object of the class `c`. -/
+noncomputable def out (c : P.IsoClasses) : C :=
+  (Quotient.out c).val
+
+/-- The chosen object of a class satisfies `P`. -/
+theorem prop_out (c : P.IsoClasses) : P c.out :=
+  (Quotient.out c).property
+
+/-- The class of the chosen object of `c` is `c`. -/
+@[simp]
+theorem mk_out (c : P.IsoClasses) : mk c.out c.prop_out = c :=
+  Quotient.out_eq c
+
+/-- The chosen object of the class of `x` has an arrow to `x`. -/
+theorem nonempty_hom_out_mk {x : C} (hx : P x) : Nonempty ((mk x hx).out ⟶ x) :=
+  (mk_eq_mk_iff _ hx).mp (mk_out _)
 
 /-- The map sending an object of the subtype `{x // P x}` to its class is surjective. -/
 theorem mk_surjective : Function.Surjective (fun x : {x // P x} ↦ mk x.val x.property) :=

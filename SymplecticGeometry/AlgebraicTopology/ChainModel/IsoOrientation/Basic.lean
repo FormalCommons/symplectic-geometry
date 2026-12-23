@@ -32,9 +32,9 @@ The transport is a `ℤ`-linear isomorphism: an isomorphism of cells may reverse
 need not send a chosen generator to a chosen generator.
 
 The target stratum is given as `t` together with a proof of `e.idxIso s = t`, so that the
-compatibility with `Iso.refl`, `Iso.trans` and `Iso.symm` holds without casts, although
-`(Iso.refl X).idxIso s` and `(e.trans f).idxIso s` are `s` and `f.idxIso (e.idxIso s)` only after
-unfolding.
+compatibility with the identities `𝟙 X`, the composites `e ≫ f` and the inverses `inv e` of the
+groupoid of cells holds without casts, although `Iso.idxIso (𝟙 X) s` and `Iso.idxIso (e ≫ f) s`
+are `s` and `f.idxIso (e.idxIso s)` only after unfolding.
 
 The section on maps of vertices treats an isomorphism of cells that a map of vertices
 `φ : X.triangulation.ι ↪ Y.triangulation.ι` realizes through the triangulations: the barycentric
@@ -97,9 +97,9 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
 * `SymplecticGeometry.PLCell.Iso.orientationEquivSingularHomology_orientationEquiv`: under the
   identifications with singular homology, in any degree equal to the dimensions of the strata,
   the transport is the map of singular homology induced by the isomorphism of pairs.
-* `SymplecticGeometry.PLCell.Iso.orientationEquiv_refl`,
-  `SymplecticGeometry.PLCell.Iso.orientationEquiv_trans`,
-  `SymplecticGeometry.PLCell.Iso.orientationEquiv_symm`: the transport along the identity is the
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_id`,
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_comp`,
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_inv`: the transport along the identity is the
   identity, along a composite it is the composite, and along the inverse it is the inverse.
 * `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
   `SymplecticGeometry.PLCell.Iso.map_mem_pseudomanifoldBoundary_iff`: a map of vertices that
@@ -204,8 +204,8 @@ theorem orientationEquivSingularHomology_orientationEquiv (e : X.Iso Y) {s : X.I
 
 /-- The transport of orientation modules along the identity of a cell is the identity. -/
 @[simp]
-theorem orientationEquiv_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
-    (Iso.refl X).orientationEquiv h = LinearEquiv.refl ℤ (X.orientation s) := by
+theorem orientationEquiv_id (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s) :
+    Iso.orientationEquiv (𝟙 X) h = LinearEquiv.refl ℤ (X.orientation s) := by
   refine LinearEquiv.ext fun z ↦ ?_
   apply (X.orientationEquivSingularHomology s).injective
   rw [orientationEquivSingularHomology_orientationEquiv _ h rfl rfl]
@@ -213,9 +213,9 @@ theorem orientationEquiv_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
 
 /-- The transport of orientation modules along a composite of isomorphisms of cells is the
 composite of the transports. -/
-theorem orientationEquiv_trans (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx} {r : Z.Idx}
-    (h : e.idxIso s = t) (h' : f.idxIso t = r) (h'' : (e.trans f).idxIso s = r) :
-    (e.trans f).orientationEquiv h'' = (e.orientationEquiv h).trans (f.orientationEquiv h') := by
+theorem orientationEquiv_comp (e : X ⟶ Y) (f : Y ⟶ Z) {s : X.Idx} {t : Y.Idx} {r : Z.Idx}
+    (h : e.idxIso s = t) (h' : f.idxIso t = r) (h'' : Iso.idxIso (e ≫ f) s = r) :
+    Iso.orientationEquiv (e ≫ f) h'' = (e.orientationEquiv h).trans (f.orientationEquiv h') := by
   refine LinearEquiv.ext fun z ↦ ?_
   apply (Z.orientationEquivSingularHomology r).injective
   have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
@@ -227,36 +227,36 @@ theorem orientationEquiv_trans (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Id
     LinearMap.comp_apply, Iso.inv_hom_id_apply]
 
 /-- Transporting an orientation along `e` and then along `f` is transporting it along the
-composite `e.trans f`. This is the form of `orientationEquiv_trans` that `simp` uses. -/
+composite `e ≫ f`. This is the form of `orientationEquiv_comp` that `simp` uses. -/
 @[simp]
-theorem orientationEquiv_trans_apply (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx}
+theorem orientationEquiv_comp_apply (e : X ⟶ Y) (f : Y ⟶ Z) {s : X.Idx} {t : Y.Idx}
     {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) (z : X.orientation s) :
     f.orientationEquiv h' (e.orientationEquiv h z) =
-      (e.trans f).orientationEquiv (by rw [trans_idxIso, OrderIso.trans_apply, h, h']) z := by
-  rw [orientationEquiv_trans e f h h', LinearEquiv.trans_apply]
+      Iso.orientationEquiv (e ≫ f) (by rw [comp_idxIso, OrderIso.trans_apply, h, h']) z := by
+  rw [orientationEquiv_comp e f h h', LinearEquiv.trans_apply]
 
 /-- The transport of orientation modules along the inverse of an isomorphism of cells is the
 inverse of the transport. -/
-theorem orientationEquiv_symm (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t)
-    (h' : e.symm.idxIso t = s) :
-    e.symm.orientationEquiv h' = (e.orientationEquiv h).symm := by
-  have hrefl : ∀ (g : Y.Iso Y), g = Iso.refl Y → ∀ hg : g.idxIso t = t,
+theorem orientationEquiv_inv (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t)
+    (h' : Iso.idxIso (inv e) t = s) :
+    Iso.orientationEquiv (inv e) h' = (e.orientationEquiv h).symm := by
+  have hid : ∀ (g : Y.Iso Y), g = 𝟙 Y → ∀ hg : g.idxIso t = t,
       g.orientationEquiv hg = LinearEquiv.refl ℤ (Y.orientation t) := by
     rintro _ rfl hg
-    exact orientationEquiv_refl t hg
+    exact orientationEquiv_id t hg
   refine LinearEquiv.ext fun z ↦ ?_
   apply (e.orientationEquiv h).injective
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply,
-    ← orientationEquiv_trans e.symm e h' h (by rw [trans_idxIso, OrderIso.trans_apply, h', h]),
-    hrefl _ (symm_trans_self e), LinearEquiv.refl_apply]
+    ← orientationEquiv_comp (inv e) e h' h (by rw [comp_idxIso, OrderIso.trans_apply, h', h]),
+    hid _ (IsIso.inv_hom_id e), LinearEquiv.refl_apply]
 
-/-- The inverse of the transport along `e` is the transport along `e.symm`. This is the form of
-`orientationEquiv_symm` that `simp` uses. -/
+/-- The inverse of the transport along `e` is the transport along `inv e`. This is the form of
+`orientationEquiv_inv` that `simp` uses. -/
 @[simp]
-theorem symm_orientationEquiv (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+theorem symm_orientationEquiv (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     (e.orientationEquiv h).symm =
-      e.symm.orientationEquiv (by rw [symm_idxIso, OrderIso.symm_apply_eq, h]) :=
-  (orientationEquiv_symm e h _).symm
+      Iso.orientationEquiv (inv e) (by rw [inv_idxIso, OrderIso.symm_apply_eq, h]) :=
+  (orientationEquiv_inv e h _).symm
 
 section SimplicialMap
 
@@ -317,8 +317,8 @@ theorem mem_of_map_mem {σ : Finset X.triangulation.ι}
     (hσ : σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex) :
     σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
   obtain ⟨y, hy, -⟩ := Y.exists_support_eq hσ
-  have hmap := support_e_symm_apply_eq_map e hφ (e.symm y)
-  rw [apply_symm_apply, hy, Finset.map_inj] at hmap
+  have hmap := support_e_symm_apply_eq_map e hφ (EquivLike.inv e y)
+  rw [EquivLike.apply_inv_apply, hy, Finset.map_inj] at hmap
   rw [hmap]
   exact support_mem _ _
 
