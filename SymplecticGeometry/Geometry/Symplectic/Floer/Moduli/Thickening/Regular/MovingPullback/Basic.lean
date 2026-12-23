@@ -40,7 +40,7 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   (`SymplecticGeometry.CurveChart.Unfolding.followedMarks`).
 * `ThickenedTrajectory.followsMarks_self` and `ThickenedTrajectory.followedMarks_self`: the map
   and the simplex coordinate of `x` follow the marks, and their followed marks are the extra
-  marks (`SymplecticGeometry.CurveChart.Unfolding.followsMarks_of_forall_mem_closure_markNbhd`),
+  marks (`SymplecticGeometry.CurveChart.Unfolding.followsMarks_of_forall_mem_markNbhd`),
   since in the closure of a neighbourhood of a mark the only point that the map of `x` sends into
   the divisor is the mark (`ThickenedTrajectory.eq_marking_point_inr_of_mem_closure_markNbhd`).
   This holds by the condition `mem_divisor_iff` of a thickened trajectory, and since the segment
@@ -227,15 +227,15 @@ theorem eq_marking_point_inr_of_mem_closure_markNbhd {k : Fin α.val.2.r}
 /-- **The map and the simplex coordinate of a thickened trajectory follow its extra marks**, and
 they are its followed marks (`ThickenedTrajectory.followedMarks_self`). -/
 theorem followsMarks_self : x.FollowsMarks w α x.u (x.domain.simplexCoord x.flowLine) :=
-  (w α).followsMarks_of_forall_mem_closure_markNbhd _ _ (x.marking_point_inr_mem_divisorPoints α)
-    fun _ _ ↦ x.eq_marking_point_inr_of_mem_closure_markNbhd w α
+  (w α).followsMarks_of_forall_mem_markNbhd _ _ (x.marking_point_inr_mem_divisorPoints α)
+    fun _ _ hz ↦ x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz)
 
 /-- The followed marks of the map and the simplex coordinate of a thickened trajectory are its
 extra marks. -/
 theorem followedMarks_self :
     followedMarks (x.followsMarks_self w α) = (x.marking α).point ∘ Sum.inr :=
-  (w α).followedMarks_of_forall_mem_closure_markNbhd _ _ (x.marking_point_inr_mem_divisorPoints α)
-    fun _ _ ↦ x.eq_marking_point_inr_of_mem_closure_markNbhd w α
+  (w α).followedMarks_of_forall_mem_markNbhd _ _ (x.marking_point_inr_mem_divisorPoints α)
+    fun _ _ hz ↦ x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz)
 
 /-! ### The moving term -/
 

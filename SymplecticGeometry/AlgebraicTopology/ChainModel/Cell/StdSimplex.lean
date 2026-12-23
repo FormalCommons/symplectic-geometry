@@ -31,15 +31,18 @@ vertices `e`, hence piecewise linear (`OrderedTriangulation.isPLMap_of_mapDomain
 takes the image under `e`. The isomorphism need not keep the orders of `ι` and `κ`; an order
 isomorphism `e : ι ≃o κ` gives one through `e.toEquiv`.
 
-The definition of the cell and its API follow those of `SymplecticGeometry.PLCell.simplex`, the
-case `ι = Fin (n + 1)` in universe `0`, in
-`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Basic.lean`.
+The standard `n`-simplex `SymplecticGeometry.PLCell.simplex n : PLCell.{u}` is the case
+`ι = ULift.{u} (Fin (n + 1))`, in every universe `u`; its lemmas restate those of
+`stdSimplex` with `ULift (Fin (n + 1))` as vertices, and `simplex_dim_top` says that its top stratum
+has dimension `n`. The identification of its faces with standard simplices of lower dimension is
+in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex.lean`.
 
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.stdSimplex ι`: the standard simplex on `ι`, stratified by its faces.
 * `SymplecticGeometry.PLCell.stdSimplexCongr e`: the isomorphism of standard simplices along an
   equivalence of vertex types.
+* `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, in any universe.
 
 ## Main results
 
@@ -47,6 +50,8 @@ case `ι = Fin (n + 1)` in universe `0`, in
   `SymplecticGeometry.PLCell.stdSimplex_stratum_eq_iff`: the closed and open strata.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
   `Fintype.card ι - 1`.
+* `SymplecticGeometry.PLCell.simplex_dim_top`: the top stratum of the standard `n`-simplex has
+  dimension `n`.
 * `SymplecticGeometry.PLCell.coe_stdSimplexCongr`,
   `SymplecticGeometry.PLCell.coe_coe_stdSimplexCongr_idxIso_apply`: the maps of points and of
   indices of `stdSimplexCongr`.
@@ -238,6 +243,76 @@ theorem stdSimplexCongr_trans {ν : Type u} [LinearOrder ν] [Fintype ν] [Nonem
   Iso.ext fun x => by
     rw [Iso.trans_apply, coe_stdSimplexCongr, coe_stdSimplexCongr, coe_stdSimplexCongr,
       Equiv.coe_trans, Convexity.StdSimplex.map_comp]
+
+/-! ### The standard `n`-simplex -/
+
+/-- The **standard `n`-simplex** as a cell, in any universe: the standard simplex on the vertex
+type `ULift (Fin (n + 1))`, that is Mathlib's `Convexity.StdSimplex ℝ (ULift (Fin (n + 1)))`,
+triangulated by the full complex on its vertices and stratified by its faces. The strata are
+indexed by the nonempty subsets `V` of `ULift (Fin (n + 1))`, ordered by inclusion, and the
+stratum of `V` has dimension `V.card - 1`. The body is exposed, and `implicit_reducible` so that
+`(simplex n).Idx` unfolds to `{V // V.Nonempty}` when implicit arguments are unified: then the
+`simplex_*` lemmas on strata, such as `simplex_dim`, apply to faces written as `⟨V, hV⟩`. -/
+@[expose, implicit_reducible]
+def simplex (n : ℕ) : PLCell.{u} :=
+  stdSimplex (ULift.{u} (Fin (n + 1)))
+
+/-- The standard `n`-simplex is the standard simplex on `ULift (Fin (n + 1))`. -/
+theorem simplex_eq_stdSimplex (n : ℕ) : simplex.{u} n = stdSimplex (ULift.{u} (Fin (n + 1))) :=
+  (rfl)
+
+/-- The standard `n`-simplex is triangulated by the full complex on `ULift (Fin (n + 1))`. As a
+`dsimp` lemma, it rewrites `(simplex n).triangulation`, so that the
+`OrderedTriangulation.stdSimplex_*` lemmas apply to it. -/
+@[simp]
+theorem simplex_triangulation (n : ℕ) :
+    (simplex.{u} n).triangulation = OrderedTriangulation.stdSimplex (ULift.{u} (Fin (n + 1))) :=
+  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
+  rfl
+
+/-- The top stratum of the standard simplex is indexed by the set of all vertices. -/
+@[simp]
+theorem coe_top_simplex {n : ℕ} :
+    (Subtype.val (⊤ : (simplex.{u} n).Idx) : Finset (ULift.{u} (Fin (n + 1)))) = Finset.univ :=
+  (rfl)
+
+/-- The closed stratum of `V` in the standard simplex is triangulated by the full simplex on
+`V`. -/
+@[simp]
+theorem simplex_subcomplex {n : ℕ} (V : (simplex.{u} n).Idx) :
+    (simplex.{u} n).subcomplex V = PreAbstractSimplicialComplex.simplex V.val :=
+  (rfl)
+
+/-- The stratum of `V` in the standard simplex has dimension `V.card - 1`. -/
+@[simp]
+theorem simplex_dim {n : ℕ} (V : (simplex.{u} n).Idx) : (simplex.{u} n).dim V = V.val.card - 1 :=
+  (rfl)
+
+/-- The top stratum of the standard `n`-simplex has dimension `n`. -/
+theorem simplex_dim_top {n : ℕ} : (simplex.{u} n).dim ⊤ = n := by
+  rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin,
+    Nat.add_sub_cancel]
+
+/-- The stratum of a point of the standard simplex is the support of its weights. -/
+theorem simplex_stratum {n : ℕ} (x : simplex.{u} n) :
+    (simplex.{u} n).stratum x =
+      ⟨(Convexity.StdSimplex.weights x).support,
+        Convexity.StdSimplex.support_weights_nonempty x⟩ :=
+  (rfl)
+
+/-- A point of the standard simplex lies in the closed stratum of `V` exactly when its weights
+are supported in `V`. -/
+@[simp]
+theorem simplex_stratum_le_iff {n : ℕ} {x : simplex.{u} n} {V : (simplex.{u} n).Idx} :
+    (simplex.{u} n).stratum x ≤ V ↔ (Convexity.StdSimplex.weights x).support ⊆ V.val :=
+  stdSimplex_stratum_le_iff
+
+/-- A point of the standard simplex lies in the open stratum of `V` exactly when the support of
+its weights is `V`. -/
+@[simp]
+theorem simplex_stratum_eq_iff {n : ℕ} {x : simplex.{u} n} {V : (simplex.{u} n).Idx} :
+    (simplex.{u} n).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
+  stdSimplex_stratum_eq_iff
 
 end PLCell
 

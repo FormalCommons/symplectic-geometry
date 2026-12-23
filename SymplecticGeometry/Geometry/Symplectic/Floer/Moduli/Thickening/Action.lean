@@ -26,8 +26,11 @@ of `x`, and at each index `α`
   (`ThickeningDatum.perm_fibreIso`), so that the composite still keeps every label;
 * sends the vector `e α` to `α.val.2.ρ (γ α) (e α)`.
 
-The perturbed equations still hold, since the perturbation terms do not change
-(`ThickeningDatum.cylinderPerturbation_eq_of_coe_eq_trans_fibreIso`,
+The perturbed equations still hold, since the perturbation terms do not change: for any vector
+`e` and any map `u`, the terms of `γ • x` at `α.val.2.ρ (γ α) e` are those of `x` at `e`
+(`ThickenedTrajectory.cylinderPerturbation_smul`,
+`ThickenedTrajectory.spherePerturbation_smul`, from
+`ThickeningDatum.cylinderPerturbation_eq_of_coe_eq_trans_fibreIso` and
 `ThickeningDatum.spherePerturbation_eq_of_coe_eq_trans_fibreIso`).
 
 ## Main definitions and results
@@ -93,41 +96,46 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 /-! ### The action on thickened trajectories -/
 
-/-- The perturbation term of a datum on a cylinder does not change under the relabelling by `γ`:
-a step of `ThickenedTrajectory.smul`. -/
-private theorem cylinderPerturbation_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A) (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+/-- The perturbation term of a datum on a cylinder, for any vector `e` and any map `u`, does not
+change under the relabelling by `γ`, written with the expanded fields of `γ • x`: a step of
+`ThickenedTrajectory.smul` and of `ThickenedTrajectory.cylinderPerturbation_smul`. -/
+private theorem cylinderPerturbation_reindex_trans_fibreIso
+    (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
+    (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     α.val.2.cylinderPerturbation (x.start_lt_stop α)
         ((x.marking α).reindex (Equiv.sumCongr (Equiv.refl _) (γ α).symm).toEmbedding)
-        (α.val.2.ρ (γ α) (x.e α))
+        (α.val.2.ρ (γ α) e)
         ((AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
           ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))))
-        x.u i z =
-      α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (x.e α) (x.φ α) x.u i z := by
+        u i z =
+      α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i z := by
   have key := α.val.2.cylinderPerturbation_eq_of_coe_eq_trans_fibreIso (x.start_lt_stop α)
-    (α.val.2.permEquiv.symm (γ α)) (x.e α) (x.φ α)
+    (α.val.2.permEquiv.symm (γ α)) e (x.φ α)
     (ψ := (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))))
-    (funext fun w ↦ by simp) x.u i z
+    (funext fun w ↦ by simp) u i z
   rwa [MulEquiv.apply_symm_apply] at key
 
-/-- The perturbation term of a datum on a sphere does not change under the relabelling by `γ`:
-a step of `ThickenedTrajectory.smul`. -/
-private theorem spherePerturbation_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A) {v : x.domain.V}
-    (hv : v ∉ Set.range x.domain.cylinders) (z : OnePoint ℂ) :
+/-- The perturbation term of a datum on a sphere, for any vector `e` and any map `u`, does not
+change under the relabelling by `γ`, written with the expanded fields of `γ • x`: a step of
+`ThickenedTrajectory.smul` and of `ThickenedTrajectory.spherePerturbation_smul`. -/
+private theorem spherePerturbation_reindex_trans_fibreIso
+    (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
+    {v : x.domain.V} (hv : v ∉ Set.range x.domain.cylinders) (z : OnePoint ℂ) :
     α.val.2.spherePerturbation (x.start_lt_stop α)
         ((x.marking α).reindex (Equiv.sumCongr (Equiv.refl _) (γ α).symm).toEmbedding)
-        (α.val.2.ρ (γ α) (x.e α))
+        (α.val.2.ρ (γ α) e)
         ((AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
           ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))))
-        x.u hv z =
-      α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (x.e α) (x.φ α) x.u hv z := by
+        u hv z =
+      α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u hv z := by
   have key := α.val.2.spherePerturbation_eq_of_coe_eq_trans_fibreIso (x.start_lt_stop α)
-    (α.val.2.permEquiv.symm (γ α)) (x.e α) (x.φ α)
+    (α.val.2.permEquiv.symm (γ α)) e (x.φ α)
     (ψ := (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))))
-    (funext fun w ↦ by simp) x.u hv z
+    (funext fun w ↦ by simp) u hv z
   rwa [MulEquiv.apply_symm_apply] at key
 
 /-- **The action of `Γ_A` on thickened trajectories.** A family `γ` of permutations of the extra
@@ -161,10 +169,10 @@ to the arrows `oneSmulHom` and `mulSmulHom`. -/
   perm_φ_eq_one α := by
     simp [x.perm_φ_eq_one, α.val.2.perm_fibreIso, Equiv.Perm.one_def]
   floerOperator_add_cylinder i z := by
-    simp only [cylinderPerturbation_smul]
+    simp only [cylinderPerturbation_reindex_trans_fibreIso]
     exact x.floerOperator_add_cylinder i z
   cauchyRiemannSection_add_sphere v hv z := by
-    simp only [spherePerturbation_smul]
+    simp only [spherePerturbation_reindex_trans_fibreIso]
     exact x.cauchyRiemannSection_add_sphere v hv z
 
 instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (ThickenedTrajectory σ p q β h 𝔰 A) :=
@@ -218,6 +226,31 @@ theorem smul_φ (α : A) :
     (γ • x).φ α = (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))) :=
   (rfl)
+
+/-- **The perturbation term on a cylinder under the action.** For any vector `e` and any map `u`,
+the term of the datum `α` on a cylinder for the marking and the isomorphism of `γ • x` at the
+vector `α.val.2.ρ (γ α) e` is the term for the marking and the isomorphism of `x` at `e`. -/
+theorem cylinderPerturbation_smul (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
+    (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    α.val.2.cylinderPerturbation ((γ • x).start_lt_stop α) ((γ • x).marking α)
+        (α.val.2.ρ (γ α) e) ((γ • x).φ α) u i z =
+      α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i z :=
+  -- The marking and the isomorphism of `γ • x` are the expanded ones (`smul_marking`, `smul_φ`);
+  -- the domain of `x` occurs in the types of `u` and `i`, so `rw` cannot use these.
+  cylinderPerturbation_reindex_trans_fibreIso γ x α e u i z
+
+/-- **The perturbation term on a sphere under the action.** For any vector `e` and any map `u`,
+the term of the datum `α` on a component that is not a cylinder, for the marking and the
+isomorphism of `γ • x` at the vector `α.val.2.ρ (γ α) e`, is the term for the marking and the
+isomorphism of `x` at `e`. -/
+theorem spherePerturbation_smul (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
+    {v : x.domain.V} (hv : v ∉ Set.range x.domain.cylinders) (z : OnePoint ℂ) :
+    α.val.2.spherePerturbation ((γ • x).start_lt_stop α) ((γ • x).marking α)
+        (α.val.2.ρ (γ α) e) ((γ • x).φ α) u hv z =
+      α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u hv z :=
+  -- The marking and the isomorphism of `γ • x` are the expanded ones (`smul_marking`, `smul_φ`);
+  -- the domain of `x` occurs in the types of `u` and `hv`, so `rw` cannot use these.
+  spherePerturbation_reindex_trans_fibreIso γ x α e u hv z
 
 end Fields
 
