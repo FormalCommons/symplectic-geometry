@@ -1520,9 +1520,14 @@ solutions of the linear equation.
   `frameCoeff Φ` on `ζ` is at most `C exp (-λ s)`, then for every
   `μ < λ` below the spectral gap of the limit model, `ζ` and its first
   derivatives are at most `C' exp (-μ s)`; the same at `-∞`. The proof is
-  the differential inequality for the slice norms of the energy argument
-  of `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay`, for the linear
-  equation. Consequence: `Variation.memW1p_weighted`, the cylinder
+  the usual one for $\partial_s+A(s)$ with $A(s)$ tending to an operator
+  with a spectral gap: a second-order differential inequality for
+  $\int_0^1|\zeta(s,t)|^2\,dt$, from the estimates of the asymptotic
+  operator in `AsymptoticOperator/Estimate.lean`, then interior
+  estimates for the derivatives. Tau Ceti's
+  `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves decay for
+  the nonlinear equation by an action argument, which does not apply
+  here. Consequence: `Variation.memW1p_weighted`, the cylinder
   variation of a variation whose linearizations are of compact support is
   in the weighted space, for an admissible weight.
 - `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
