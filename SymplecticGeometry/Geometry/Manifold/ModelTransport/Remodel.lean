@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
@@ -479,6 +480,22 @@ theorem mfderiv_remodelDiffeomorph_symm
   rw [coe_remodelDiffeomorph_symm]
   exact mfderiv_remodelHomeomorph_symm hΦ x
 
+/-- When `Φ` reads as `e` in coordinates, the derivative of `remodelDiffeomorph Φ M` sends a
+tangent vector `v` to `e v`. -/
+theorem mfderiv_remodelDiffeomorph_apply (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : M)
+    (v : TangentSpace I x) : mfderiv I I' (remodelDiffeomorph Φ M) x v = e v := by
+  rw [mfderiv_remodelDiffeomorph hΦ, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe,
+    tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
+
+/-- When `Φ` reads as `e` in coordinates, the derivative of the inverse of
+`remodelDiffeomorph Φ M` sends a tangent vector `v` to `e.symm v`. -/
+theorem mfderiv_remodelDiffeomorph_symm_apply (hΦ : ∀ y, I' (Φ y) = e (I y)) (x : Remodel Φ M)
+    (v : TangentSpace I' x) : mfderiv I' I (remodelDiffeomorph Φ M).symm x v = e.symm v := by
+  rw [mfderiv_remodelDiffeomorph_symm hΦ, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.coe_coe, tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
+
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
   {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
 
@@ -499,6 +516,15 @@ theorem mfderiv_remodelHomeomorph_comp (hn : n ≠ 0) (hΦ : ∀ y, I' (Φ y) = 
           mfderiv J I f x := by
   rw [← coe_remodelDiffeomorph, (remodelDiffeomorph Φ M).mfderiv_diffeomorph_comp hn,
     mfderiv_remodelDiffeomorph hΦ, ContinuousLinearMap.comp_assoc, ContinuousLinearMap.comp_assoc]
+
+/-- When `Φ` reads as `e` in coordinates, the derivative of a map `f : N → M` followed by the
+identity `M → Remodel Φ M` sends a tangent vector `v` to `e` applied to the image of `v` under
+the derivative of `f`. -/
+theorem mfderiv_remodelHomeomorph_comp_apply (hn : n ≠ 0) (hΦ : ∀ y, I' (Φ y) = e (I y))
+    (f : N → M) (x : N) (v : TangentSpace J x) :
+    mfderiv J I' (remodelHomeomorph Φ M ∘ f) x v = e (mfderiv J I f x v) := by
+  rw [← coe_remodelDiffeomorph, (remodelDiffeomorph Φ M).mfderiv_diffeomorph_comp hn,
+    ContinuousLinearMap.comp_apply, mfderiv_remodelDiffeomorph_apply hΦ]
 
 /-- A map `g : M → N` read on `Remodel Φ M` is differentiable at a point exactly when `g` is
 differentiable at the same point of `M`. -/
@@ -544,16 +570,13 @@ theorem mfderiv_remodelDiffeomorph_prodCongr_apply (x : M)
     mfderiv (𝓘(𝕜, E).prod 𝓘(𝕜, F)) (𝓘(𝕜, E').prod 𝓘(𝕜, F))
         (remodelDiffeomorph
           ((e.prodCongr (ContinuousLinearEquiv.refl 𝕜 F)).toDiffeomorphModelProd n) M) x v =
-      (e v.1, v.2) := by
-  rw [mfderiv_remodelDiffeomorph
-    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ n),
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.prodCongr_apply,
-    ContinuousLinearEquiv.refl_apply]
-  -- The library's `tangentSpaceCastModel_apply` and `tangentSpaceCastModel_symm_apply` evaluate
-  -- the identifications, but do not rewrite here: the motive would apply `Prod.fst` to a vector
-  -- of the tangent space. Both identifications send each vector to itself by definition.
-  rfl
+      (e v.1, v.2) :=
+  -- `prodCongr_apply` gives `(e v.1, ContinuousLinearEquiv.refl 𝕜 F v.2)`, which is `(e v.1, v.2)`
+  -- by definition: `ContinuousLinearEquiv.refl_apply` does not rewrite it, since the motive would
+  -- apply `Prod.snd` to a vector of the tangent space. The same holds in the two lemmas below.
+  (mfderiv_remodelDiffeomorph_apply
+    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ n) x v).trans
+      (e.prodCongr_apply _ v)
 
 /-- The derivative of the identity `Remodel Ψ M → M`, for
 `Ψ = (e.prodCongr (ContinuousLinearEquiv.refl 𝕜 F)).toDiffeomorphModelProd n`, sends a tangent
@@ -564,17 +587,10 @@ theorem mfderiv_remodelDiffeomorph_prodCongr_symm_apply
     mfderiv (𝓘(𝕜, E').prod 𝓘(𝕜, F)) (𝓘(𝕜, E).prod 𝓘(𝕜, F))
         (remodelDiffeomorph
           ((e.prodCongr (ContinuousLinearEquiv.refl 𝕜 F)).toDiffeomorphModelProd n) M).symm x v =
-      (e.symm v.1, v.2) := by
-  rw [mfderiv_remodelDiffeomorph_symm
-    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ n),
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.prodCongr_symm,
-    ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.refl_symm,
-    ContinuousLinearEquiv.refl_apply]
-  -- The library's `tangentSpaceCastModel_apply` and `tangentSpaceCastModel_symm_apply` evaluate
-  -- the identifications, but do not rewrite here: the motive would apply `Prod.fst` to a vector
-  -- of the tangent space. Both identifications send each vector to itself by definition.
-  rfl
+      (e.symm v.1, v.2) :=
+  (mfderiv_remodelDiffeomorph_symm_apply
+    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ n) x v).trans
+      (by rw [ContinuousLinearEquiv.prodCongr_symm]; exact e.symm.prodCongr_apply _ v)
 
 variable {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E''] {G : Type*}
   [TopologicalSpace G] {J : ModelWithCorners 𝕜 E'' G} {N : Type*} [TopologicalSpace N]
@@ -590,9 +606,10 @@ theorem mfderiv_remodelHomeomorph_prodCongr_comp_apply (hn : n ≠ 0) (f : N →
         (remodelHomeomorph
           ((e.prodCongr (ContinuousLinearEquiv.refl 𝕜 F)).toDiffeomorphModelProd n) M ∘ f) x v =
       (e (mfderiv J (𝓘(𝕜, E).prod 𝓘(𝕜, F)) f x v).1,
-        (mfderiv J (𝓘(𝕜, E).prod 𝓘(𝕜, F)) f x v).2) := by
-  rw [← coe_remodelDiffeomorph, (remodelDiffeomorph _ M).mfderiv_diffeomorph_comp hn,
-    ContinuousLinearMap.comp_apply, mfderiv_remodelDiffeomorph_prodCongr_apply]
+        (mfderiv J (𝓘(𝕜, E).prod 𝓘(𝕜, F)) f x v).2) :=
+  (mfderiv_remodelHomeomorph_comp_apply hn
+    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ n) f x v).trans
+      (e.prodCongr_apply _ _)
 
 end ProdCongr
 
