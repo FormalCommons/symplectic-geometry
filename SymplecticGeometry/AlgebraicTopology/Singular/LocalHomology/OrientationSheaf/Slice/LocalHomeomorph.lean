@@ -307,14 +307,10 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
   set Φ := orientationLineCross k F x a ∘ₗ TensorProduct.map LinearMap.id
     (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom
   have hinj : Function.Injective (Lp.hom.hom ∘ₗ Φ) := by
-    have hΦ : ((TensorProduct.congr (LinearEquiv.refl k (k ⊗[ℤ] orientationModule F))
-        (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).toLinearEquiv).trans
-        ((orientationLineCrossEquiv k F x a).trans Lp.toLinearEquiv)).toLinearMap =
-        Lp.hom.hom ∘ₗ Φ :=
-      TensorProduct.ext' fun u v ↦ by
-        simp [Φ, TensorProduct.congr_tmul, coe_orientationLineCrossEquiv]
-    rw [← hΦ]
-    exact LinearEquiv.injective _
+    have hLp : ⇑Lp.hom.hom = ⇑Lp.toLinearEquiv := funext fun w ↦ (Iso.toLinearEquiv_apply Lp w).symm
+    rw [LinearMap.coe_comp, hLp]
+    exact Lp.toLinearEquiv.injective.comp
+      (bijective_orientationLineCross_comp_stalkIsoOfMemInterior k F I' ⟨x, hxC⟩).injective
   refine hinj ?_
   set P' := he'.localHomologyProductChartIso k x hx' hxT
   set P := he.localHomologyProductChartIso k (C.restrictPreimage f x) hx hxT0
