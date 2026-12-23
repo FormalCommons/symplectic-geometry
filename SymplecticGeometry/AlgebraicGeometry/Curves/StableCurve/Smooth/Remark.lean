@@ -595,11 +595,11 @@ variable (h) in
 triples `t` such that `remarkChartSet h t` contains `b` with the values at `b` of the sections of
 the marks `inr j` (the position of `mem_remarkPositions_markSection`). -/
 theorem exists_mem_remarkChartSet_markSection (b : Moduli (K ⊕ M)) :
-    ∃ t : M → Fin 3 ↪ K ⊕ M, (b, fun j ↦ codRestrict (markSection (.inr j))
-      (nodeLocus (K ⊕ M))ᶜ (markSection_notMem_nodeLocus _) b) ∈ remarkChartSet h t := by
+    ∃ t : M → Fin 3 ↪ K ⊕ M,
+      (b, fun j ↦ markSectionSmoothLocus (.inr j) b) ∈ remarkChartSet h t := by
   choose t ht using fun j : M ↦ exists_mem_fibreCoordChart_source h
     (markSection_notMem_nodeLocus (.inr j) b)
-  exact ⟨t, fun j ↦ ⟨ht j, by rw [val_codRestrict_apply]; exact ht j⟩⟩
+  exact ⟨t, fun j ↦ ⟨ht j, by rw [coe_markSectionSmoothLocus]; exact ht j⟩⟩
 
 variable [DecidableEq K] [DecidableEq M]
 
