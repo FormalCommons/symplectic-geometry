@@ -63,6 +63,18 @@ The chains are functorial in continuous maps of the space [Pardon2016, §8.7.1]:
 taking faces, so it induces a map of complexes. Over `R` this gives the functor
 `SymplecticGeometry.MFSet.chainsFunctor` from `TopCat` to complexes of `R`-modules.
 
+The chains are also functorial in morphisms of MF-sets [Pardon2016, §8.7.1]: a morphism
+`f : Y ⟶ Z` sends a generator `(i, σ)` to `(f.map i, σ ∘ (f.iso i)⁻¹)`
+(`SymplecticGeometry.MFSet.Generator.pushforward`), and its summand to the summand of the image
+by the transport of orientations `PLCell.Iso.orientationEquiv` along `f.iso i`. Since `f` is
+compatible with the face identifications (`MFSet.Hom.faceIso_comp_iso`), and the transport of
+orientations commutes with the incidence maps (`PLCell.Iso.orientationEquiv_incidence`) and with
+taking faces (`PLCell.Iso.faceOrientationEquiv_orientationEquiv_face`), the faces of the image of a
+generator are the images of its faces, with the transported coefficients
+(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), so this is a map of complexes. Over
+`R` this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor` from `MFSet` to
+complexes of `R`-modules, and these maps commute with those induced by continuous maps.
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Generator`: a generator of the chains of degree `n`.
@@ -87,6 +99,14 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
   `SymplecticGeometry.MFSet.chainsMap`: the maps of chains over `ℤ` and over `R` induced by a
   continuous map.
 * `SymplecticGeometry.MFSet.chainsFunctor`: the chains over `R` as a functor of the space.
+* `SymplecticGeometry.MFSet.Generator.pushforward`: the image of a generator under a morphism of
+  MF-sets.
+* `SymplecticGeometry.MFSet.intChainsPushforward`,
+  `SymplecticGeometry.MFSet.intChainComplexPushforward`,
+  `SymplecticGeometry.MFSet.chainsPushforward`: the maps of chains over `ℤ` and over `R` induced by
+  a morphism of MF-sets.
+* `SymplecticGeometry.MFSet.chainsPushforwardFunctor`: the chains over `R` as a functor of the
+  MF-set.
 
 ## Main results
 
@@ -118,6 +138,17 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
   generator to that of its image, and is functorial; on elements, see
   `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply` and
   `SymplecticGeometry.MFSet.chainsMap_f_tmul_intChainsLof`.
+* `SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`,
+  `SymplecticGeometry.MFSet.intChainsLof_face_pushforward`: the faces of the image of a generator
+  under a morphism of MF-sets are the images of its faces, with the transported coefficients.
+* `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`: the maps of chains induced
+  by a morphism of MF-sets commute with the differential.
+* `SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof`,
+  `SymplecticGeometry.MFSet.chainsPushforward_id`,
+  `SymplecticGeometry.MFSet.chainsPushforward_comp`: the map of chains over `R` induced by a
+  morphism of MF-sets on the summand of a generator, and its functoriality.
+* `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`: the maps of chains induced by
+  morphisms of MF-sets are natural in continuous maps of the space.
 
 ## References
 
@@ -1342,16 +1373,17 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X
     (congrArg (r ⊗ₜ[ℤ, algebraMap ℤ R] ·) (intChainsPushforward_intChainsLof f g z))
 
 variable (R) in
-/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends `r ⊗ z` in the summand
-of a generator `g` to `r ⊗` the transport of `z` along `f.iso g.idx` in the summand of its image
-under `f`. -/
+/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends an element of the
+summand of a generator `g` to its image under the base change of the transport of orientations
+along `f.iso g.idx`, in the summand of the image of `g` under `f`. -/
 @[simp]
-theorem chainsPushforward_f_chainsLof_tmul (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n) (r : R)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    ((chainsPushforward X R f).f n).hom (chainsLof R g (r ⊗ₜ z)) =
+theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n)
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    ((chainsPushforward X R f).f n).hom (chainsLof R g x) =
       chainsLof R (g.pushforward f)
-        (r ⊗ₜ PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) :=
-  LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) (r ⊗ₜ z)
+        ((PLCell.Iso.orientationEquiv (f.iso g.idx)
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
+  LinearMap.congr_fun (chainsPushforward_f_chainsLof R f g) x
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
