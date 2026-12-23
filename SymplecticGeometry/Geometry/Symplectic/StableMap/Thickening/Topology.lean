@@ -26,9 +26,10 @@ of thickening data ([Pardon2016], Definition 9.2.4 and its footnote).
   space of compact sets carrying Mathlib's Vietoris topology. So the graph map is an embedding
   (`SymplecticGeometry.StableMap.isEmbedding_graph`), and the thickened space is Hausdorff when
   `P` and `M` are (`SymplecticGeometry.StableMap.t2Space_thickened`). It is pseudo-metrizable,
-  hence first countable, when `P`, `M` and the total spaces of the charts are pseudo-metrizable
-  (`SymplecticGeometry.StableMap.pseudoMetrizableSpace_thickened`,
-  `SymplecticGeometry.StableMap.firstCountableTopology_thickened`). On a compact metric space
+  when `P`, `M` and the total spaces of the charts are pseudo-metrizable
+  (`SymplecticGeometry.StableMap.pseudoMetrizableSpace_thickened`), and first countable when `P`
+  is first countable and `M` and the charts are pseudo-metrizable
+  (`SymplecticGeometry.StableMap.firstCountableTopology_thickened`). On a compact metric space
   the Vietoris topology of the compact sets is that of the Hausdorff distance, so this is
   Pardon's topology without a choice of metric, with the parameter as a further coordinate.
 * The Gromov topology of `SymplecticGeometry.StableMap.moduli Jfam g n β` is the final topology
@@ -158,10 +159,11 @@ theorem pseudoMetrizableSpace_thickened [TopologicalSpace.PseudoMetrizableSpace 
     TopologicalSpace.PseudoMetrizableSpace (thickened Jfam g n β A) :=
   (isEmbedding_graph hA).isInducing.pseudoMetrizableSpace
 
-/-- **The thickened spaces are first countable** for a set `A` of data that is not empty, under
-the hypotheses of `pseudoMetrizableSpace_thickened`, so that continuity at a point of a
-thickened space can be checked along sequences. -/
-theorem firstCountableTopology_thickened [TopologicalSpace.PseudoMetrizableSpace P]
+/-- **The thickened spaces are first countable** for a set `A` of data that is not empty, when
+the space of parameters is first countable and the manifold and the total spaces of the charts of
+the data are pseudo-metrizable, so that continuity at a point of a thickened space can be checked
+along sequences. -/
+theorem firstCountableTopology_thickened [FirstCountableTopology P]
     [TopologicalSpace.PseudoMetrizableSpace M]
     [∀ α : A, TopologicalSpace.PseudoMetrizableSpace α.val.chart.X] (hA : A ≠ ∅) :
     FirstCountableTopology (thickened Jfam g n β A) :=
