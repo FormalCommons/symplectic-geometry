@@ -187,15 +187,6 @@ theorem face_inv (f : X ⟶ Y) (s : X.Idx) :
   refine ConcreteCategory.hom_ext _ _ fun y => Subtype.ext ?_
   simp
 
-/-- The face of the inverse of `f` in the groupoid of cells at the image `f.idxIso s` of `s` is
-the inverse of the face of `f` at `s`, followed by the isomorphism `eqToHom` between the faces of
-`X` at `s` and at `(inv f).idxIso (f.idxIso s)`, which are equal. -/
-theorem face_inv (f : X ⟶ Y) (s : X.Idx) :
-    face (inv f) (Iso.idxIso f s) = inv (face f s) ≫
-      eqToHom (congrArg X.face (by rw [inv_idxIso, OrderIso.symm_apply_apply])) := by
-  refine Iso.ext fun y => Subtype.ext ?_
-  simp
-
 /-- The face of an isomorphism of cells `f : X ⟶ Y` at the greatest stratum, read through the
 isomorphisms `faceTopIso` of the faces at the greatest strata with the cells (and the isomorphism
 `eqToHom` between the faces of `Y` at `f.idxIso ⊤` and at `⊤`), is `f`. -/
