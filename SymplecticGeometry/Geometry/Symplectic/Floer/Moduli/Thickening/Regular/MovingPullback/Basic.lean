@@ -27,7 +27,7 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   of these neighbourhoods are carried by `x.φ α` into the open set of `w α`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.divisorPoints x α u s`: the points over the
   punctured domain that `(u, t, s)` sends into the divisor of `α`, with `t` the circle
-  coordinate of `x.map` and `s` read through the face of the place of `α`, as
+  coordinate of the domain and `s` read through the face of the place of `α`, as
   `Floer.PreTrajectory.faceMap` reads the map of `x`. The extra marks are such points for the
   map and the simplex coordinate of `x`
   (`ThickenedTrajectory.marking_point_inr_mem_divisorPoints`).
@@ -176,24 +176,26 @@ theorem mapPosition_mem_of_forall_mem_markNbhd
 /-- **The points that a pair `(u, s)` sends into the divisor** of a datum `α`, for a map `u` and
 a simplex coordinate `s` on the punctured domain: the points `z` of the normalization of the
 segment of `α` that lie over the punctured domain and at whose punctured point the triple of `u`,
-the circle coordinate `t` of `x.map` and `s` read in the face of the place of `α` lies in the
-divisor of `α`. At `(x.u, x.map)` this triple is the value of `x.faceMap`
-(`faceMap_mem_divisor_iff`). -/
+the circle coordinate `t` of the domain and `s` read in the face of the place of `α` lies in the
+divisor of `α`. At `(x.u, x.domain.simplexCoord x.flowLine)` this triple is the value of
+`x.faceMap` (`faceMap_mem_divisor_iff`). -/
 def divisorPoints (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ) :
     Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :=
   {z | ∃ hz : Quotient.mk (gluedRelSetoid x.domain.data)
       (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
-    (u ⟨_, hz⟩, (x.map ⟨_, hz⟩).2.1, simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
+    (u ⟨_, hz⟩, (x.domain.cylinderCoord (⟨_, hz⟩ : x.domain.punctured)).2,
+        simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
       simplexIncl M _ '' α.val.2.divisor}
 
 /-- A point lies in `x.divisorPoints α u s` exactly when it lies over the punctured domain and
-the triple of `u`, the circle coordinate of `x.map` and `s` read in the face of the place of `α`
+the triple of `u`, the circle coordinate of the domain and `s` read in the face of the place of `α`
 lies in the divisor of `α` there. -/
 theorem mem_divisorPoints_iff {u : x.domain.punctured → M} {s : x.domain.punctured → Fin n → ℝ}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ} :
     z ∈ x.divisorPoints α u s ↔ ∃ hz : Quotient.mk (gluedRelSetoid x.domain.data)
         (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
-      (u ⟨_, hz⟩, (x.map ⟨_, hz⟩).2.1, simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
+      (u ⟨_, hz⟩, (x.domain.cylinderCoord (⟨_, hz⟩ : x.domain.punctured)).2,
+          simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
         simplexIncl M _ '' α.val.2.divisor :=
   Iff.rfl
 
@@ -206,7 +208,7 @@ theorem marking_point_inr_mem_divisorPoints (k : Fin α.val.2.r) :
   have hp : x.extraMarkPoint α k = ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩ :=
     Subtype.ext (x.coe_extraMarkPoint α k)
   refine x.mem_divisorPoints_iff α |>.2 ⟨x.mk_segmentIncl_marking_point_inr_mem_punctured α k, ?_⟩
-  rw [← hp, PreTrajectory.fst_snd_map]
+  rw [← hp]
   exact (x.faceMap_mem_divisor_iff α _).1 (x.faceMap_mem_divisor α k)
 
 /-- **A pair `(u, s)` follows the extra marks** of a datum `α`, for a map `u` and a simplex
@@ -231,7 +233,6 @@ theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
     (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
     z = (x.marking α).point (.inr k) := by
   obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
-  rw [PreTrajectory.fst_snd_map] at hu
   obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1
     ((x.faceMap_mem_divisor_iff α ⟨_, hp⟩).2 hu)
   have hzj : z = (x.marking α).point (.inr j) :=
