@@ -45,9 +45,9 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   segments stay in the closed box, and
   `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball_of_continuousOn` is the same for `Φ`
   jointly continuous on `[0, 1] × box`.
-* `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`: the same uniformly over
-  a compact subset `K` of the open box, for `Φ` jointly continuous on `[0, 1] × K`, by the tube
-  lemma.
+* `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`: one time bound that
+  works for all points of a compact set `K` inside the open box, for `Φ` jointly continuous on
+  `[0, 1] × K`, by the tube lemma.
 * `SymplecticGeometry.forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem`: under the group
   law across signs at `x`, if the orbit of `x` over `[t, 0]` lies in the box, then `Φ (-t)`
   carries `Φ t x` back to `x`, and `Φ t x` has its orbit in the box over `[0, T - t]` whenever
@@ -55,7 +55,7 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 * `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`: short negative
   times at a point `x` of the open box satisfy the hypothesis of the previous lemma, and
   `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact` is
-  the same uniformly over a compact subset of the open box.
+  the same with one time bound for all points of a compact set inside the open box.
 * `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
   and the group law holds on the box for all real times, as for a flow read through a chart
   (`Flow.exists_semiflow_prod_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)` are
