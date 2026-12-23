@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 
 /-!
