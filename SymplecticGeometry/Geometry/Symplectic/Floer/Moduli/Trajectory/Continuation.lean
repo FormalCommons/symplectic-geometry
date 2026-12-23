@@ -42,6 +42,8 @@ by `SymplecticGeometry.Floer.DivisorChart.ker_normalDeriv_eq`, for all.
 * `SymplecticGeometry.Floer.IsTransverseAt.exists_contMDiffOn_continuation_mfderiv`: the `C^k`
   continuation of a transverse intersection point with `D` off its essential boundary, with its
   first-order condition.
+* `SymplecticGeometry.Floer.IsTransverseAt.exists_contMDiffAt_continuation_of_isOpenMap`: the
+  same, with the intersection points read through an open map, near the image of `z₀`.
 
 ## References
 
@@ -170,6 +172,48 @@ theorem IsTransverseAt.exists_contMDiffOn_continuation_mfderiv {k : WithTop ℕ�
       c.mfderiv_normalMap_comp hfp hsrc₀
     rw [ContinuousLinearMap.coe_coe, h0, hz, hp] at hw
     exact hw.symm
+
+/-- **Continuing a transverse intersection point with a divisor, read through an open map.** Under
+the hypotheses of `IsTransverseAt.exists_contMDiffOn_continuation_mfderiv`, let `Φ : S → Z` be an
+open map and `T : P → Set Z` a family of sets such that `Φ z ∈ T p` exactly when
+`f (p, z) ∈ D`. Then there are a map `ζ : P → S` with `ζ p₀ = z₀` and a neighbourhood `N` of
+`Φ z₀` such that, for `p` near `p₀`, `ζ` is `C^k` at `p`, `Φ (ζ p)` lies in `N`, and `Φ (ζ p)` is
+the only point of `N` in `T p`. Moreover, for every tangent vector `v` of `P` at `p₀`, the
+derivative of `ζ` along `v` keeps the normal coordinates to first order (`PreservesNormalAt`)
+against the partial derivative of `f` in `p` at `(p₀, z₀)` along `v`. -/
+theorem IsTransverseAt.exists_contMDiffAt_continuation_of_isOpenMap {k : WithTop ℕ∞}
+    (hk : 1 ≤ k) (hk' : k ≤ ∞) [CompleteSpace EP] [IsManifold IP k P] [IsManifold I_S k S]
+    (hD : IsDivisorModel I D)
+    {f : P × S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)} {p₀ : P} {z₀ : S}
+    (htr : IsTransverseAt I_S I D (fun z ↦ f (p₀, z)) z₀)
+    (hf : ∀ᶠ q in 𝓝 (p₀, z₀),
+      ContMDiffAt (IP.prod I_S) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) k f q)
+    (hfr : ∀ᶠ q in 𝓝 (p₀, z₀), f q ∈ range (simplexIncl M n))
+    (hp₀ : IP.IsInteriorPoint p₀) (hz₀ : I_S.IsInteriorPoint z₀) (hS : finrank ℝ E_S = 2)
+    (hmem : f (p₀, z₀) ∈ simplexIncl M n '' D)
+    (hess : f (p₀, z₀) ∉ simplexIncl M n '' essBoundary I D)
+    {Z : Type*} [TopologicalSpace Z] {Φ : S → Z} (hΦ : IsOpenMap Φ) {T : P → Set Z}
+    (hT : ∀ p z, Φ z ∈ T p ↔ f (p, z) ∈ simplexIncl M n '' D) :
+    ∃ ζ : P → S, ζ p₀ = z₀ ∧ ∃ N ∈ 𝓝 (Φ z₀),
+      (∀ᶠ p in 𝓝 p₀, ContMDiffAt IP I_S k ζ p ∧ Φ (ζ p) ∈ N ∧
+        ∀ z ∈ N, z ∈ T p ↔ z = Φ (ζ p)) ∧
+      ∀ v : TangentSpace IP p₀, PreservesNormalAt I_S I D (fun z ↦ f (p₀, z)) z₀
+        (mfderiv IP I_S ζ p₀ v)
+        (mfderiv IP (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (fun p ↦ f (p, z₀)) p₀ v) := by
+  obtain ⟨V, hVo, hV₀, -, W, hW, ζ, hζ₀, hζ, hζV, hder⟩ :=
+    htr.exists_contMDiffOn_continuation_mfderiv hk hk' hD hf hfr hp₀ hz₀ hS hmem hess univ
+      univ_mem
+  have hWi : z₀ ∈ interior W := mem_interior_iff_mem_nhds.2 hW
+  refine ⟨ζ, hζ₀, Φ '' interior W, (hΦ _ isOpen_interior).mem_nhds (mem_image_of_mem _ hWi),
+    ?_, hder⟩
+  filter_upwards [hVo.mem_nhds hV₀,
+    (hζ.continuousOn.continuousAt (hVo.mem_nhds hV₀)).preimage_mem_nhds
+      (hζ₀ ▸ isOpen_interior.mem_nhds hWi)] with p hpV hpW
+  obtain ⟨-, hfζ, huniq⟩ := hζV p hpV
+  refine ⟨hζ.contMDiffAt (hVo.mem_nhds hpV), mem_image_of_mem _ hpW, fun z hz ↦
+    ⟨fun hzT ↦ ?_, fun h ↦ h ▸ (hT p (ζ p)).2 hfζ⟩⟩
+  obtain ⟨y, hyW, rfl⟩ := hz
+  rw [huniq y (interior_subset hyW) ((hT p y).1 hzT)]
 
 end SymplecticGeometry.Floer
 
