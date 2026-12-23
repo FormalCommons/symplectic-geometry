@@ -86,10 +86,10 @@ namespace ContinuousMap.Homotopy
 
 variable {X : Type} [TopologicalSpace X] {x : C(AddCircle (1 : ℝ), X)}
 
-/-- **Cylinders with the same class in `π₁` of the free loop space have the same class.** If two
-cylinders `w` and `w'` from `x` to itself give the same element of the fundamental group of
-`C(AddCircle 1, X)` at `x`, then they have the same class in `H₂(X; ℤ)` against the constant
-cylinder at `x`. -/
+/-- **Cylinders with the same class in `π₁` of the free loop space have the same class.** Let `w`
+and `w'` be self-cylinders of the loop `x`. If `w.toHomotopyGroup = w'.toHomotopyGroup` in the
+fundamental group of `C(AddCircle 1, X)` at `x`, then `w` and `w'` have the same class in
+`H₂(X; ℤ)` against the constant cylinder at `x`. -/
 theorem cylinderHomologyClass_refl_eq_of_toHomotopyGroup_eq {w w' : Homotopy x x}
     (h : w.toHomotopyGroup = w'.toHomotopyGroup) :
     w.cylinderHomologyClass (.refl x) = w'.cylinderHomologyClass (.refl x) := by
