@@ -60,6 +60,10 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   on the box for all real times, the backward orbit of a point `(0, y)` with `‖y‖ < r` stays in
   the box on the unstable axis, so `(0, y)` is the end of an orbit segment of every length
   `t ≥ 0` in the box that starts on the unstable axis.
+* `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`: under
+  the group law at a point `x` of the open box, `Φ (-t)` carries `Φ t x` back to `x` for a
+  small `t ≤ 0`, and `Φ t x` has its orbit in the box over `[0, T - t]` whenever the orbit of
+  `x` lies in the box over `[0, T]`.
 * `SymplecticGeometry.eq_zero_of_flow_eq_self`: the only periodic orbit in the box is the fixed
   point, since a periodic orbit in the box is an orbit segment in the box of every length.
   Hence `SymplecticGeometry.flow_eq_zero_of_flow_eq_flow`: two orbit segments in the box from one
@@ -461,6 +465,54 @@ theorem exists_forall_flow_mem_and_flow_eq_of_norm_lt
   · rw [hp, ← hadd u (-t) _ hy' hK, ← sub_eq_add_neg, ← neg_sub]
     exact (hb (t - u) (sub_nonneg.2 hu.2)).1
   · rw [hp, ← hadd t (-t) _ hy' hK, add_neg_cancel, h₀ _ hy']
+
+/-- **Moving a point of the open box back for a short time.** Let `Φ 0` fix `x`, let the group
+law `Φ (a + b) x = Φ a (Φ b x)` hold for all real times `a`, `b` such that `Φ b x` lies in the box
+of radius `r` in both factors, and let `s ↦ Φ (-s) x` be continuous within `[0, 1]` at `0`. If
+`x` lies in the open box, then for every `t ≤ 0` close enough to `0`:
+* the orbit of `x` over `[t, 0]` lies in the box;
+* the orbit of `Φ t x` over `[0, -t]` lies in the box;
+* `Φ (-t)` carries `Φ t x` back to `x`;
+* for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
+  over `[0, T - t]` lies in the box. -/
+theorem eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball {x : Eₛ × Eᵤ}
+    (h₀ : Φ 0 x = x)
+    (hadd : ∀ a b : ℝ,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ContinuousWithinAt (fun s ↦ Φ (-s) x) (Icc 0 1) 0)
+    (hx : x ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 →
+      (∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      (∀ u ∈ Icc 0 (-t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ (-t) (Φ t x) = x ∧
+      ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  -- Near `s = 0`, the backward orbit of `x` stays in the open box.
+  have hev := hcont.preimage_mem_nhdsWithin
+    ((isOpen_ball.prod isOpen_ball).mem_nhds (by rwa [neg_zero, h₀]))
+  obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhdsWithin_iff.1 hev
+  rw [Metric.eventually_nhds_iff]
+  refine ⟨min δ 1, lt_min hδ one_pos, fun t ht ht0 ↦ ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_nonpos ht0, lt_min_iff] at ht
+  have hback : ∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+    intro u hu
+    have hm : -u ∈ ball (0 : ℝ) δ ∩ Icc 0 1 :=
+      ⟨by rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg (by linarith [hu.2])]
+          linarith [hu.1],
+        by linarith [hu.2], by linarith [hu.1]⟩
+    have h := hδs hm
+    rw [mem_preimage, neg_neg] at h
+    exact ⟨ball_subset_closedBall h.1, ball_subset_closedBall h.2⟩
+  have htK := hback t ⟨le_rfl, ht0⟩
+  -- Forward from `Φ t x` is forward from `x`, shifted by `t`.
+  refine ⟨hback, fun u hu ↦ ?_, by rw [← hadd (-t) t htK, neg_add_cancel, h₀],
+    fun T hT u hu ↦ ?_⟩
+  · rw [← hadd u t htK]
+    exact hback _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
+  rw [← hadd u t htK]
+  rcases le_total (u + t) 0 with h | h
+  · exact hback _ ⟨by linarith [hu.1], h⟩
+  · exact hT _ ⟨h, by linarith [hu.2]⟩
 
 /-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates

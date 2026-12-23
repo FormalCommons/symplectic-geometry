@@ -27,9 +27,8 @@ The proof reads `ε` as an arrow from the curve marked by `x.marking α` to the 
   normalization of `y`, the pullback along `x.φ α` for `v ∘ ε` at `z` is the pullback along
   `y.φ α` for `v` at `ε z`, composed with the differential of `ε` at `z`. The isomorphisms
   `x.φ α` and `y.φ α` land in the fibres over `x.b α` and `y.b α`, which are equal only
-  propositionally (`ThickenedMap.b_eq_of_hom`); the arrow
-  `(x.φ α).symm.trans ((markingIso ε _ α).trans (y.φ α))` between these fibres is the `eqToHom`
-  of this equality (`ThickenedMap.symm_trans_markingIso_trans_φ`), so
+  propositionally (`ThickenedMap.b_eq_of_hom`); `markingIso ε _ α` followed by `y.φ α` is
+  `x.φ α` followed by the `eqToHom` of this equality (`ThickenedMap.markingIso_trans_φ`), so
   `SymplecticGeometry.CurveChart.pullback_comp_eqToHom` removes it, and
   `CurveChart.pullback_trans` splits off the differential of `ε`.
 * `SymplecticGeometry.StableMap.ThickenedMap.pullbackPerturbation_toFun_comp_hom`: the same for
@@ -82,13 +81,12 @@ theorem pullback_comp_hom (f : x ⟶ y) (α : A) (e : α.val.E) (v : (Σ i, y.cu
             TangentSpace 𝓘(ℝ, ℂ) ((homToElements f).hom.toIso z)) := by
   set ε := markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α
   -- `ε` followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` of `x.b α = y.b α`
-  -- (`symm_trans_markingIso_trans_φ`), which does not change the pullback.
+  -- (`markingIso_trans_φ`), which does not change the pullback.
   have h : α.val.chart.pullback (α.val.perturbation e).val (ε.trans (y.φ α)) (v ∘ ε) z =
       α.val.chart.pullback (α.val.perturbation e).val (x.φ α) (v ∘ ε) z := by
     refine Eq.trans ?_ (α.val.chart.pullback_comp_eqToHom (α.val.perturbation e).val
       (b_eq_of_hom f α) (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) (v ∘ ε) z)
-    rw [← symm_trans_markingIso_trans_φ f α, AuxiliaryMarkedCurve.comp_def,
-      ← AuxiliaryIso.trans_assoc, AuxiliaryIso.self_trans_symm, AuxiliaryIso.refl_trans]
+    rw [markingIso_trans_φ f α, AuxiliaryMarkedCurve.comp_def]
   rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α,
     AuxiliaryIso.coe_toIso, ← h, α.val.chart.pullback_trans,
     α.val.chart.pullback_eq_pullback_const (α.val.perturbation e).val (y.φ α) v]
