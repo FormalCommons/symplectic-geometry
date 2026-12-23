@@ -180,16 +180,15 @@ theorem mapPosition_mem_of_forall_mem_markNbhd
 /-- **The points that a pair `(u, s)` sends into the divisor** of a datum `α`, for a map `u` and
 a simplex coordinate `s` on the punctured domain: the points `z` of the normalization of the
 segment of `α` that lie over the punctured domain and at whose punctured point the triple of `u`,
-the circle coordinate `t` of the domain and `s` read in the face of the place of `α` lies in the
-divisor of `α`. At `(x.u, x.domain.simplexCoord x.flowLine)` this triple is the value of
-`x.faceMap` (`faceMap_mem_divisor_iff`). -/
+the circle coordinate `t` of the domain and `s` read in the face of the place of `α`
+(`TrajectoryDomain.faceMap`) lies in the divisor of `α`. At
+`(x.u, x.domain.simplexCoord x.flowLine)` this triple is the value of `x.faceMap`
+(`PreTrajectory.domain_faceMap`). -/
 def divisorPoints (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ) :
     Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :=
   {z | ∃ hz : Quotient.mk (gluedRelSetoid x.domain.data)
       (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
-    (u ⟨_, hz⟩, (x.domain.cylinderCoord (⟨_, hz⟩ : x.domain.punctured)).2,
-        simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
-      simplexIncl M _ '' α.val.2.divisor}
+    x.domain.faceMap u s α.val.fst.val.e ⟨_, hz⟩ ∈ simplexIncl M _ '' α.val.2.divisor}
 
 /-- A point lies in `x.divisorPoints α u s` exactly when it lies over the punctured domain and
 the triple of `u`, the circle coordinate of the domain and `s` read in the face of the place of `α`
@@ -198,9 +197,7 @@ theorem mem_divisorPoints_iff {u : x.domain.punctured → M} {s : x.domain.punct
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ} :
     z ∈ x.divisorPoints α u s ↔ ∃ hz : Quotient.mk (gluedRelSetoid x.domain.data)
         (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
-      (u ⟨_, hz⟩, (x.domain.cylinderCoord (⟨_, hz⟩ : x.domain.punctured)).2,
-          simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
-        simplexIncl M _ '' α.val.2.divisor :=
+      x.domain.faceMap u s α.val.fst.val.e ⟨_, hz⟩ ∈ simplexIncl M _ '' α.val.2.divisor :=
   Iff.rfl
 
 /-- **The extra marks are points of the divisor** for the map and the simplex coordinate of `x`:
@@ -213,7 +210,10 @@ theorem marking_point_inr_mem_divisorPoints (k : Fin α.val.2.r) :
     Subtype.ext (x.coe_extraMarkPoint α k)
   refine x.mem_divisorPoints_iff α |>.2 ⟨x.mk_segmentIncl_marking_point_inr_mem_punctured α k, ?_⟩
   rw [← hp]
-  exact (x.faceMap_mem_divisor_iff α _).1 (x.faceMap_mem_divisor α k)
+  -- `x.faceMap` is by definition `x.domain.faceMap` at the map and simplex coordinate of `x`;
+  -- a rewrite by `PreTrajectory.domain_faceMap` fails, since the dimension of the face and
+  -- that of the triple of the place only agree up to unfolding `Stratum.Place.triple`
+  exact x.faceMap_mem_divisor α k
 
 /-- **A pair `(u, s)` follows the extra marks** of a datum `α`, for a map `u` and a simplex
 coordinate `s` on the punctured domain: for each `k`, exactly one point of the `k`-th
@@ -237,8 +237,8 @@ theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
     (hu : z ∈ x.divisorPoints α x.u (x.domain.simplexCoord x.flowLine)) :
     z = (x.marking α).point (.inr k) := by
   obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
-  obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1
-    ((x.faceMap_mem_divisor_iff α ⟨_, hp⟩).2 hu)
+  -- `hu` is about `x.faceMap`, by definition; see `marking_point_inr_mem_divisorPoints`
+  obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1 hu
   have hzj : z = (x.marking α).point (.inr j) :=
     ((x.marking α).mk_eq_mk_point_iff _ z).1
       ((TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff (x.start_lt_stop α)).1 hj)
