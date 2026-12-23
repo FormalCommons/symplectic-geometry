@@ -700,10 +700,12 @@ end Groupoid
 
 section FaceIso
 
+open CategoryTheory
+
 /-- The face of a cell `X` at its greatest stratum is isomorphic to `X`: the map of points is the
 inclusion of the closed stratum of `⊤`, which is all of `X`, and the map of indices is the order
 isomorphism `Set.Iic ⊤ ≃o X.Idx` (`OrderIso.IicTop`). -/
-def faceTopIso (X : PLCell.{u}) : Iso (X.face ⊤) X where
+def faceTopIso (X : PLCell.{u}) : X.face ⊤ ⟶ X where
   toPLHomeomorph :=
     { toHomeomorph := (Homeomorph.setCongr (by rw [Iic_top, preimage_univ])).trans
         (Homeomorph.Set.univ X)
@@ -719,8 +721,8 @@ theorem coe_faceTopIso (X : PLCell.{u}) : ⇑X.faceTopIso = Subtype.val :=
 /-- The inverse of the isomorphism from the face of `X` at `⊤` to `X` maps a point to
 itself. -/
 @[simp]
-theorem faceTopIso_symm_apply_coe (X : PLCell.{u}) (x : X) : (X.faceTopIso.symm x).val = x :=
-  (congrFun X.coe_faceTopIso _).symm.trans (X.faceTopIso.apply_symm_apply x)
+theorem inv_faceTopIso_apply_coe (X : PLCell.{u}) (x : X) : (inv X.faceTopIso x).val = x :=
+  (congrFun X.coe_faceTopIso _).symm.trans (IsIso.inv_hom_id_apply X.faceTopIso x)
 
 /-- The isomorphism from the face of `X` at `⊤` to `X` maps the stratum of index `t` to that
 of index `t`. -/
@@ -776,7 +778,7 @@ theorem strictMono_faceFaceVertexEmb (X : PLCell.{u}) (s : X.Idx) (t : (X.face s
 points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
 the indices below `t` in `Set.Iic s` with those below `t` in `X.Idx`. -/
 def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
-    Iso ((X.face s).face t) (X.face t.val) where
+    (X.face s).face t ⟶ X.face t.val where
   toPLHomeomorph :=
     { toHomeomorph :=
         { toFun x := ⟨x.val.val, face_stratum_le_iff.mp x.property⟩
@@ -826,10 +828,10 @@ theorem face_e_symm_faceFaceIso_val (X : PLCell.{u}) (s : X.Idx) (t : (X.face s)
 /-- The inverse of the isomorphism from a face of a face of `X` to a face of `X` maps a point
 to itself. -/
 @[simp]
-theorem faceFaceIso_symm_apply_coe_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
-    (y : X.face t.val) : ((X.faceFaceIso s t).symm y).val.val = y.val :=
+theorem inv_faceFaceIso_apply_coe_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (y : X.face t.val) : (inv (X.faceFaceIso s t) y).val.val = y.val :=
   (X.faceFaceIso_apply_coe s t _).symm.trans
-    (congrArg Subtype.val ((X.faceFaceIso s t).apply_symm_apply y))
+    (congrArg Subtype.val (IsIso.inv_hom_id_apply (X.faceFaceIso s t) y))
 
 /-- The isomorphism from a face of a face of `X` to a face of `X` maps the stratum of index
 `u` to that of index `u`. -/
