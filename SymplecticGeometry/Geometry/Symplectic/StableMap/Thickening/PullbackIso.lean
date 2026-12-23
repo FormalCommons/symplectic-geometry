@@ -26,7 +26,7 @@ function of the position `y` of the marks, the point `z` of the normalization of
   `η` vanishes over a neighbourhood of the image of `z₀` under `w.iso y₀` in the total space,
   the pullback vanishes for all `q` and all `(y, z)` near `(y₀, z₀)`. The proof uses the joint
   continuity of that image in `(y, z)`, flag points included
-  (`SymplecticGeometry.CurveChart.Unfolding.continuous_fibreHomeomorph_iso`), and the vanishing
+  (`SymplecticGeometry.CurveChart.Unfolding.continuous_fibreMap`), and the vanishing
   for a fixed unfolding isomorphism (`CurveChart.eventually_pullback_eq_zero`). Hence
   `CurveChart.eventually_pullback_iso_eq_zero_of_mem_relativeFormsVanishingNear`, when `η`
   vanishes near a set containing that image, and
@@ -38,7 +38,7 @@ function of the position `y` of the marks, the point `z` of the normalization of
   source to the present position, then `φ`, read with those marks moved to `t`, followed by
   the arrow of `w` there, has the same pullback as `φ`, since that arrow of `w` is an
   identity of the total space (`CurveChart.pullback_trans_eq_of_fibreHomeomorph`,
-  `CurveChart.Unfolding.fibreHomeomorph_iso_of_coe_eq`). With the pullback along a composite
+  `CurveChart.Unfolding.fibreMap_of_coe_eq`). With the pullback along a composite
   (`CurveChart.pullback_trans_apply`), this gives
   `SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`: the pullback along
   any arrow `φ` at `z` is the pullback along the arrow of `w` at the present position, at
@@ -115,11 +115,12 @@ space is near the image of `z₀` under `w.iso y₀`, then the pullback of `η` 
 `w.iso y`, for the constant map with value `q`, vanishes for every `q` and every `(y, z)` near
 `(y₀, z₀)`. -/
 theorem eventually_pullback_iso_eq_zero_of_eventually {y₀ : w.U} {z₀ : Σ i, (c.fibre b).X i}
-    (h : ∀ᶠ x in 𝓝 (c.fibreHomeomorph (w.base y₀) (Quotient.mk _ ((w.iso y₀).toIso z₀)) : c.X),
+    (h : ∀ᶠ x in 𝓝 (w.fibreMap (y₀, z₀)),
       ∀ p : c.Y × M, c.family.incl p.1 = x → η p = 0) :
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
-  filter_upwards [w.continuous_fibreHomeomorph_iso.continuousAt.eventually h.eventually_nhds]
+  filter_upwards [w.continuous_fibreMap.continuousAt.eventually h.eventually_nhds]
     with p hp q
+  rw [Unfolding.fibreMap_def] at hp
   exact (eventually_pullback_eq_zero hp).self_of_nhds _
 
 /-- **The pullback along an unfolding vanishes near a set where the form vanishes nearby, jointly
@@ -131,7 +132,7 @@ near `(y₀, z₀)`. For a perturbation form, `S` is the set of nodes and marks
 theorem eventually_pullback_iso_eq_zero_of_mem_relativeFormsVanishingNear {S : Set c.X}
     (hη : η ∈ c.family.relativeFormsVanishingNear I M S) {y₀ : w.U}
     {z₀ : Σ i, (c.fibre b).X i}
-    (h : (c.fibreHomeomorph (w.base y₀) (Quotient.mk _ ((w.iso y₀).toIso z₀)) : c.X) ∈ S) :
+    (h : w.fibreMap (y₀, z₀) ∈ S) :
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 :=
   eventually_pullback_iso_eq_zero_of_eventually <|
     NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear hη h
@@ -146,7 +147,7 @@ theorem eventually_pullback_iso_eq_zero_of_mem_flagPointSet
     {z₀ : Σ i, (c.fibre b).X i} (hz₀ : z₀ ∈ flagPointSet (c.fibre b).data) :
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   refine eventually_pullback_iso_eq_zero_of_mem_relativeFormsVanishingNear hη ?_
-  rw [c.fibreHomeomorph_mk_mem_nodes_iff]
+  rw [Unfolding.fibreMap_def, c.fibreHomeomorph_mk_mem_nodes_iff]
   exact (Iso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀
 
 end Vanishing
@@ -175,7 +176,7 @@ theorem pullback_withAuxiliary_trans_iso_of_mapPosition_eq {t : Fin r → Σ i, 
     c.pullback η ((φ.withAuxiliary t ht).trans (w.iso ⟨_, hU⟩)) u = c.pullback η φ u := by
   refine c.pullback_trans_eq_of_fibreHomeomorph η (φ.withAuxiliary t ht) _ φ
     (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]) ?_ u
-  exact w.fibreHomeomorph_iso_of_coe_eq _ hc
+  exact fun z ↦ (w.fibreMap_def _).symm.trans (w.fibreMap_of_coe_eq _ hc z)
 
 /-- **The pullback through an unfolding at its centre**: for every arrow `φ` to the curve over
 `b` and every map `u`, the pullback of `η` along `φ` at `z` is the pullback along the arrow of
