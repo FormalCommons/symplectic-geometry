@@ -14,7 +14,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Cap.Transport
 # Transport of raw caps along free homotopies of loops
 
 Tau Ceti carries a raw cap `D` of a based loop `γ₀` along a free homotopy of loops `F` from `γ₀`
-to `γ₁` (`TauCeti.Floer.RawCap.transportAlong`). This file shows two things about it.
+to `γ₁` (`TauCeti.Floer.RawCap.transportAlong`). This file shows three things about it.
 
 For `F` from a loop `γ` to itself: read on the circle
 (`ContinuousMap.HomotopyWith.toAddCircleHomotopy`), `F` is a loop in the space
@@ -24,12 +24,18 @@ For `F` from a loop `γ` to itself: read on the circle
 Two raw caps of the same loop differ by an element of `π₂`, and the file also studies the image
 of such differences under the Hurewicz homomorphism `hurewiczIntHom` to `H₂(X; ℤ)`.
 
+Along a free homotopy from the constant loop at `m` to the constant loop at `m'` through constant
+loops, the trivial cap is carried to the trivial cap. For `m' = m`, that image then vanishes.
+
 ## Main results
 
 * `TauCeti.Floer.RawCap.transportAlong_eq_of_toHomotopyGroup_eq`: for free homotopies `F` and
   `F'` of a loop `γ` to itself whose loops of circle maps have the same class in `π₁` of the free
   loop space, `transportAlong F D = transportAlong F' D` for every raw cap `D` of `γ`. The case
   of the constant loop at `m` is `hf := Path.toAddCircle_refl m`.
+* `TauCeti.Floer.RawCap.transportAlong_id_of_forall_apply_eq`: along a free homotopy from the
+  constant loop at `m` to the constant loop at `m'` through constant loops, the trivial cap is
+  carried to the trivial cap.
 * `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_transportAlong`: carrying two raw caps
   along `F` does not change the Hurewicz class of their difference.
 * `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_eq`: for a free homotopy `F` from a
@@ -37,6 +43,8 @@ of such differences under the Hurewicz homomorphism `hurewiczIntHom` to `H₂(X;
   cap `D`.
 * `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_trans_vsub`: that class for `F.trans G` is
   the sum of the classes for `F` and for `G`.
+* `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_eq_zero_of_forall_apply_eq`: that class
+  is `0` for a free homotopy from the constant loop at `m` to itself through constant loops.
 
 ## Proof
 
@@ -53,6 +61,12 @@ For a self-homotopy, independence of the cap follows by splitting differences of
 additivity follows from `TauCeti.Floer.RawCap.transportAlong_trans`, splitting the difference at
 `transportAlong F D`.
 
+A free homotopy `F` through constant loops runs along the path `ℓ s = F (s, 0)` from `m` to `m'`.
+The cylinders `(s, t) ↦ ℓ (μ ⊔ s)` form a continuous family from `F` to a constant cylinder, so
+Tau Ceti's `TauCeti.Floer.RawCap.transportAlong_id_eq_of_continuous` and
+`TauCeti.Floer.RawCap.transportAlong_refl` carry the trivial cap along `F` to the trivial cap. By
+independence of the cap, the Hurewicz class is then that of `𝟙 _ -ᵥ 𝟙 _ = 0`.
+
 ## References
 
 * [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
@@ -61,7 +75,7 @@ additivity follows from `TauCeti.Floer.RawCap.transportAlong_trans`, splitting t
 
 public section
 
-open ContinuousMap HomotopyGroup
+open CategoryTheory ContinuousMap HomotopyGroup
 open scoped Topology.Homotopy unitInterval
 
 namespace TauCeti.Floer.RawCap
@@ -108,6 +122,42 @@ theorem transportAlong_eq_of_toHomotopyGroup_eq {x : X} {γ : Ω X x}
   have h₁ : Φ 1 = F' := HomotopyWith.ext fun q ↦ by rw [hΦ, hH₁]
   rw [← h₀, ← h₁]
   exact transportAlong_eq_of_continuous Φ (by simp only [hΦ]; fun_prop) D
+
+/-- **Carrying the trivial cap along a cylinder of constant loops.** Let `F` be a free homotopy
+of loops from the constant loop at `m` to the constant loop at `m'` that runs through constant
+loops: `F (s, t) = F (s, 0)` for all `s` and `t`. Then carrying the trivial raw cap `𝟙 _` of the
+constant loop at `m` along `F` gives the trivial raw cap `𝟙 _` of the constant loop at `m'`. -/
+theorem transportAlong_id_of_forall_apply_eq {m m' : X}
+    (F : HomotopyWith (Path.refl m).toContinuousMap (Path.refl m').toContinuousMap
+      fun g ↦ g 0 = g 1)
+    (hF : ∀ s t, F (s, t) = F (s, 0)) :
+    transportAlong F (𝟙 _) = 𝟙 _ := by
+  -- The path `ℓ` from `m` to `m'` along which `F` runs, and the family `Φ μ` of cylinders of
+  -- constant loops along `ℓ` from time `μ` on, from `Φ 0`, which is `F` up to the equality
+  -- `ℓ 0 = m` of its start, to the constant cylinder `Φ 1` at `ℓ 1`, which is `m'` up to
+  -- equality.
+  set ℓ : I → X := fun s ↦ F (s, 0)
+  have hℓ : Continuous ℓ := by fun_prop
+  have hℓ₀ : ℓ 0 = m := by simp [ℓ]
+  have hℓ₁ : ℓ 1 = m' := by simp [ℓ]
+  let Φ : ∀ μ : I, HomotopyWith (Path.refl (ℓ μ)).toContinuousMap
+      (Path.refl m').toContinuousMap fun g ↦ g 0 = g 1 := fun μ ↦
+    { toFun := fun q ↦ ℓ (μ ⊔ q.1)
+      continuous_toFun := hℓ.comp (continuous_const.sup continuous_fst)
+      map_zero_left := fun _ ↦ by simp
+      map_one_left := fun _ ↦ by simpa [sup_eq_right.2 unitInterval.le_one'] using hℓ₁
+      prop' := fun _ ↦ rfl }
+  have hΦ (μ : I) (q : I × I) : Φ μ q = ℓ (μ ⊔ q.1) := (rfl)
+  have hc : Continuous fun q : I × I × I ↦ Φ q.1 q.2 := by
+    simp only [hΦ]
+    exact hℓ.comp (continuous_fst.sup (continuous_fst.comp continuous_snd))
+  rw [← transportAlong_id_congr hℓ₀ (F' := Φ 0) fun ρ t _ ↦ by
+      rw [hΦ, sup_eq_right.2 unitInterval.nonneg', hF],
+    transportAlong_id_eq_of_continuous Φ hc,
+    transportAlong_id_congr hℓ₁ (F := HomotopyWith.refl (P := fun g : C(I, X) ↦ g 0 = g 1)
+      (Path.refl m').toContinuousMap ((Path.refl m').source.trans (Path.refl m').target.symm))
+      fun ρ t _ ↦ by simp [hΦ, sup_eq_left.2 unitInterval.le_one', hℓ₁]]
+  exact transportAlong_refl _
 
 end Class
 
@@ -156,6 +206,20 @@ theorem hurewiczIntHom_transportAlong_trans_vsub {m : X} {γ : Ω X m}
   rw [transportAlong_trans, ← vsub_add_vsub_cancel (G := Additive (HomotopyGroup (Fin 2) X m)) _
     (transportAlong F D) D, map_add, hurewiczIntHom_transportAlong_vsub_eq G (transportAlong F D) D]
   exact add_comm _ _
+
+/-- **The Hurewicz class of carrying a raw cap along a cylinder of constant loops is zero.** Let
+`F` be a free homotopy of loops from the constant loop at `m` to itself that runs through constant
+loops, `F (s, t) = F (s, 0)` for all `s` and `t`, so that `F` is the cylinder of constant loops
+along the loop `s ↦ F (s, 0)` at `m`, such as `Path.constLoopsHomotopy ℓ` for a loop `ℓ` at `m`.
+Then for every raw cap `D` of the constant loop, the Hurewicz class in `H₂(X; ℤ)` of
+`transportAlong F D -ᵥ D` is `0`. -/
+theorem hurewiczIntHom_transportAlong_vsub_eq_zero_of_forall_apply_eq {m : X}
+    (F : HomotopyWith (Path.refl m).toContinuousMap (Path.refl m).toContinuousMap
+      fun g ↦ g 0 = g 1)
+    (hF : ∀ s t, F (s, t) = F (s, 0)) (D : RawCap (Path.refl m)) :
+    hurewiczIntHom X m 1 (transportAlong F D -ᵥ D) = 0 := by
+  rw [hurewiczIntHom_transportAlong_vsub_eq F D (𝟙 _), transportAlong_id_of_forall_apply_eq F hF,
+    vsub_self, map_zero]
 
 end Hurewicz
 
