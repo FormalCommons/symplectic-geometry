@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import SymplecticGeometry.Topology.Maps.Open
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import Mathlib.Topology.Maps.Strict.Basic
 
@@ -539,8 +540,8 @@ of `B \ A`. Then the footprint map of `A ⊆ B` is an open map from the zero set
 maps of the data of `B \ A` to the thickened space of `A`.
 
 Each point `d` of the zero set has a section of the footprint map near its image that passes
-through `d` and is continuous there (`thickened.continuousAt_extend`), so the image of a
-neighbourhood of `d` is a neighbourhood of the image of `d`.
+through `d` and is continuous there (`thickened.continuousAt_extend`), so the footprint map is
+open by `IsOpenMap.of_sections_nhds`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem isOpenMap_footprintMap_of_ne_empty
@@ -549,16 +550,11 @@ theorem isOpenMap_footprintMap_of_ne_empty
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
     IsOpenMap (footprintMap (Jfam := Jfam) (β := β) h) := by
-  intro U hU
-  refine isOpen_iff_mem_nhds.mpr ?_
-  rintro _ ⟨d, hdU, rfl⟩
   obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hA₀
+  refine IsOpenMap.of_sections_nhds fun d ↦ ?_
   obtain ⟨O, hO, hdO, s, hs, hsO, hcont⟩ :=
     thickened.continuousAt_extend hJ hA ⟨α, hα⟩ h h𝒰 hB d
-  have hsU : s ⁻¹' U ∈ 𝓝 (footprintMap h d) :=
-    hcont.preimage_mem_nhds (by rw [hs]; exact hU.mem_nhds hdU)
-  filter_upwards [hsU, hO.mem_nhds hdO] with c hcU hcO
-  exact ⟨s c, hcU, hsO c hcO⟩
+  exact ⟨s, hcont, hs, Filter.mem_of_superset (hO.mem_nhds hdO) hsO⟩
 
 /-- **The range of a footprint map is open for `A ≠ ∅`**: under the hypotheses of
 `isOpenMap_footprintMap_of_ne_empty`, the image of the footprint map of `A ⊆ B` is open in the
