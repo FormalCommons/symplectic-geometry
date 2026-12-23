@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Sphere
-import TauCeti.Geometry.Manifold.MFDeriv.Pi
 
 /-!
 # The followed marks move by the mark corrections along a variation
@@ -335,29 +334,29 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
           (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0) := by
   choose ζ hζ0 hζs hζf hζd using v.exists_contMDiffAt_followedMarks_eq_markCorrection w α
-  have hZ : (fun τ ↦ (x.φ α).mapPosition fun k ↦ ζ k τ) = fun τ j ↦ x.φ α (ζ j τ) :=
-    funext fun τ ↦ funext fun j ↦ by
-      rw [AuxiliaryIso.mapPosition_apply, x.perm_φ_eq_one, Equiv.Perm.one_def,
-        Equiv.refl_symm, Equiv.refl_apply]
-  refine ⟨fun τ k ↦ ζ k τ, funext hζ0, ?_, ?_, ?_⟩ <;> beta_reduce <;> try rw [hZ]
+  refine ⟨fun τ k ↦ ζ k τ, funext hζ0, ?_, ?_, ?_⟩
   · filter_upwards [eventually_all.2 hζf] with τ hτ hf
     exact funext fun k ↦ hτ k hf
   · filter_upwards [eventually_all.2 hζs] with τ hτ
-    exact contMDiffAt_pi_iff.2 fun j ↦ ((x.φ α).contMDiff_real _).comp τ (hτ j)
-  have hφd (j : Fin α.val.2.r) : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ j 0)
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) : ℂ →L[ℝ] ℂ) := by
-    rw [hζ0]
-    exact ((x.φ α).mdifferentiableAt_real _).hasMFDerivAt
+    exact (x.φ α).contMDiff_mapPosition.contMDiffAt.comp τ (contMDiffAt_pi_iff.2 hτ)
   rw [(v.hasMFDerivAt_markDirection α).mfderiv]
-  refine hasMFDerivAt_pi fun j ↦ ((hφd j).comp 0
-    ((hζs j).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
-      (ContinuousLinearMap.ext fun a ↦ ?_)
+  refine ((x.φ α).hasMFDerivAt_mapPosition_comp fun k ↦
+    ((hζs k).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
+      (ContinuousLinearMap.ext fun a ↦ funext fun j ↦ ?_)
+  have hp : (x.φ α).perm.symm j = j := by
+    rw [x.perm_φ_eq_one, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
+  rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.pi_apply, hp]
+  have hφ : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ j 0) : ℂ →L[ℝ] ℂ) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) := by
+    rw [hζ0]
   have h := hζd j a
   rw [mfderiv_eq_fderiv] at h
+  -- `NormedSpace.fromTangentSpace` in `h` is the identity of `ℝ` and of `E × (Fin n → ℝ)`, so
+  -- `congrArg _ h` applies; `hφ` moves the point `ζ j 0` to the extra mark, where `rw [hζ0]` fails
+  -- on the motive.
   refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
-  -- `NormedSpace.fromTangentSpace` in `h` is the identity of `ℝ` and of `E × (Fin n → ℝ)`; the
-  -- goal's type mentions `ζ j 0`, so `rw` cannot rewrite in it
-  exact ((ContinuousLinearMap.comp_apply _ _ _).trans (x.markDirectionL_apply α j _)).symm
+  exact (DFunLike.congr_fun hφ _).trans
+    ((ContinuousLinearMap.comp_apply _ _ _).trans (x.markDirectionL_apply α j _)).symm
 
 end Variation
 
