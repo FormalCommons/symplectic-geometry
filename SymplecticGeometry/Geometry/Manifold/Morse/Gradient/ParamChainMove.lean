@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
 import SymplecticGeometry.Dynamics.LambdaLemma.Flow
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBrokenPassage
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
 /-!
 # Moving the last exit point of a chain of a parametrization along its orbit
@@ -49,7 +49,7 @@ change either.
 The file also moves the passage between two boxes along its orbit when the disc of box `k + 1`
 is the disc `SymplecticGeometry.BoxChainData.succDisc` of the step and the passage follows a
 value `P (τ, y, v)`, by `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains`
-(`ParamChainBrokenPassage.lean`). There the moved value is `P (τ'', y, v'')`, and `v''`
+(`ParamChainPassage.lean`). There the moved value is `P (τ'', y, v'')`, and `v''`
 stays close to `v` for short times, since the chart of box `k` and the flow are continuous; so an
 exit coordinate near `v` that the transition carries to that disc gives the disc on the moved
 value.
