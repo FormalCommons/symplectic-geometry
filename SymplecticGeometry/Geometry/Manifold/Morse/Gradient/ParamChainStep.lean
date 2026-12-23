@@ -33,6 +33,9 @@ and `Fin.snoc`.
 * `SymplecticGeometry.BoxChainData.param_mem_of_mem_pieceChains`,
   `SymplecticGeometry.BoxChainData.param_mem_of_snoc_mem_pieceChains`: the parameters of a chain
   with parameters in `I`, and those of its first `k` boxes, lie in `I`.
+* `SymplecticGeometry.BoxChainData.mem_paramChains_of_snoc_mem_paramChains_updateBox`: the first
+  `k + 1` pieces of a chain of the data with box `k + 1` updated are a chain of the data before
+  the update.
 
 ## References
 
@@ -135,6 +138,24 @@ theorem param_mem_of_snoc_mem_pieceChains {I : Set ℝ} {k : ℕ} {x₀ : M} {τ
   D.param_mem_of_mem_pieceChains (D.mem_pieceChains_snoc.1 hx).1 j
 
 end Param
+
+/-- **The first `k + 1` pieces of a chain through `k + 2` boxes, for the data before the
+update.** A chain `(x₀, snoc τ b, snoc p q)` through the first `k + 2` boxes with box parameters
+in `I`, for the data `D.updateBox (k + 1) ρ r T` and the discs `Γ` with the disc of box `k + 1`
+replaced by `Γ₁`, has its first point and first `k + 1` pieces in `D.paramChains Γ I (k + 1)`:
+these chains see neither box `k + 1` nor its disc. -/
+theorem mem_paramChains_of_snoc_mem_paramChains_updateBox {I : Set ℝ} {k : ℕ} {ρ r T : ℝ}
+    {Γ₁ : M → (Fin (k + 1) → ℝ) → (Fin (k + 1) → M × M) → ℝ → (D.B (k + 1)).unstable →
+      (D.B (k + 1)).stable}
+    {x₀ : M} {τ : Fin (k + 1) → ℝ} {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M}
+    (hx : (x₀, (Fin.snoc τ b : Fin (k + 2) → ℝ), (Fin.snoc p q : Fin (k + 2) → M × M)) ∈
+      (D.updateBox (k + 1) ρ r T).paramChains (Function.update Γ (k + 1) Γ₁) I (k + 2)) :
+    (x₀, τ, p) ∈ D.paramChains Γ I (k + 1) := by
+  have hpre : (x₀, τ, p) ∈ (D.updateBox (k + 1) ρ r T).paramChains
+      (Function.update Γ (k + 1) Γ₁) I (k + 1) :=
+    ((D.updateBox (k + 1) ρ r T).mem_pieceChains_snoc.1 hx).1
+  rwa [(D.updateBox (k + 1) ρ r T).paramChains_update_of_le _ le_rfl,
+    D.paramChains_updateBox _ _ _ le_rfl] at hpre
 
 end BoxChainData
 
