@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
 import TauCeti.Topology.Constructions.Pi
 
@@ -34,9 +34,13 @@ merge.
   of auxiliary marks; the permutation of the labels is read off from it.
 * `TauCeti.NodalGluing.AuxiliaryIso.autCongr`: conjugation by an arrow, an isomorphism between
   the automorphism groups of its source and its target, as in Mathlib's `Equiv.permCongr` and
-  `AlgEquiv.autCongr`, and Tau Ceti's `LinearEquiv.autCongr`.
+  `AlgEquiv.autCongr`, and Tau Ceti's `LinearEquiv.autCongr`. It maps the automorphisms that fix
+  every label onto those of the target (`TauCeti.NodalGluing.AuxiliaryIso.map_ordered_autCongr`).
 * `TauCeti.NodalGluing.AuxiliaryIso.reindexPerm`: the identity of a curve, as the arrow from a
   marking to the same marking with its auxiliary labels permuted by `π`, whose permutation is `π`.
+* `TauCeti.NodalGluing.AuxiliaryIso.ofMap`: an isomorphism of nodal curves, as the arrow from a
+  marking to the marking carried along it (`TauCeti.NodalGluing.Marking.map`); it permutes no
+  label.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofIsEmpty`: the arrow with an empty type of auxiliary labels
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
@@ -258,6 +262,25 @@ theorem autCongr_trans {ι'' Flag'' : Type*} {X'' : ι'' → Type*} [∀ i, Topo
     (e.trans e').autCongr = e.autCongr.trans e'.autCongr :=
   MulEquiv.ext fun g ↦ ext fun x ↦ by simp
 
+/-- **Conjugation by an arrow identifies the automorphisms that fix every label**, whatever
+permutation of the auxiliary labels the arrow has: an automorphism of `m'` fixes each auxiliary
+label exactly when it is the conjugate by `e` of an automorphism of `m` that does. -/
+theorem map_ordered_autCongr (e : AuxiliaryIso I n m m') :
+    (AuxiliaryAut.ordered I n m).map e.autCongr.toMonoidHom = AuxiliaryAut.ordered I n m' := by
+  ext g
+  rw [Subgroup.mem_map_equiv, autCongr_symm, AuxiliaryAut.mem_ordered_iff,
+    AuxiliaryAut.mem_ordered_iff, autCongr_apply]
+  simp only [perm_trans, perm_symm, symm_symm]
+  refine ⟨fun h ↦ Equiv.ext fun j ↦ ?_, fun h ↦ Equiv.ext fun j ↦ ?_⟩
+  · simpa using Equiv.ext_iff.mp h (e.perm.symm j)
+  · simp [h]
+
+/-- Two marked curves related by an arrow both have, or both lack, an automorphism other than the
+identity that fixes every auxiliary label. -/
+theorem subsingleton_ordered_congr (e : AuxiliaryIso I n m m') :
+    Subsingleton (AuxiliaryAut.ordered I n m) ↔ Subsingleton (AuxiliaryAut.ordered I n m') :=
+  e.map_ordered_autCongr ▸ (e.autCongr.subgroupMap _).toEquiv.subsingleton_congr
+
 end AuxiliaryIso
 
 /-! ### Arrows with no auxiliary labels -/
@@ -361,6 +384,42 @@ theorem reindexPerm_symm_apply (x : Σ i, X i) : (reindexPerm I n m π).symm x =
 /-- The permutation of the arrow that relabels the auxiliary marks by `π` is `π`. -/
 @[simp]
 theorem perm_reindexPerm : (reindexPerm I n m π).perm = π :=
+  (rfl)
+
+end AuxiliaryIso
+
+/-! ### Carrying a marking along an isomorphism -/
+
+namespace AuxiliaryIso
+
+variable {N R : Type*}
+
+/-- **The arrow to a marking carried along an isomorphism.** An isomorphism `f` of nodal curves,
+as an arrow from `m` to the marking `m.map f` whose marks are the images under `f` of those of
+`m`. It permutes no auxiliary label. This is the counterpart, for a change of curve, of
+`AuxiliaryIso.reindexPerm`, which changes the labels. -/
+noncomputable def ofMap (f : Iso I n d d') (m : Marking d (N ⊕ R)) :
+    AuxiliaryIso I n m (m.map f) where
+  toIso := f
+  perm := Equiv.refl R
+  apply_inl' _ := (Marking.point_map _ _ _).symm
+  apply_inr' _ := (Marking.point_map _ _ _).symm
+
+variable (f : Iso I n d d') (m : Marking d (N ⊕ R))
+
+/-- The isomorphism of nodal curves of `AuxiliaryIso.ofMap f m` is `f`. -/
+@[simp]
+theorem toIso_ofMap : (ofMap f m).toIso = f :=
+  (rfl)
+
+/-- The arrow `AuxiliaryIso.ofMap f m` acts as `f`. -/
+@[simp]
+theorem coe_ofMap : ⇑(ofMap f m) = f :=
+  (rfl)
+
+/-- The arrow `AuxiliaryIso.ofMap f m` permutes no auxiliary label. -/
+@[simp]
+theorem perm_ofMap : (ofMap f m).perm = Equiv.refl R :=
   (rfl)
 
 end AuxiliaryIso
