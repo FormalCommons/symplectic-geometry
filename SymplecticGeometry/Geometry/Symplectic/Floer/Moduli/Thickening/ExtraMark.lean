@@ -253,18 +253,17 @@ theorem snd_cylinderMarkPoint (y : ℝ × ℝ) :
       ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
   rw [cylinderMarkPoint_def]
 
-/-- The map `(s, t) ↦ e^{2π(s + i t)}` into the component of an extra mark is `C^n` for every
-`n`, since the map `(s, t) ↦ e^{2π(s + i t)}` into the Riemann sphere is
+/-- The map `(s, t) ↦ e^{2π(s + i t)}` into the component of an extra mark is `C^m` for every
+`m`, since the map `(s, t) ↦ e^{2π(s + i t)}` into the Riemann sphere is
 (`OnePoint.contMDiff_coe_cylinderExp_mk`). -/
-theorem contMDiff_cylinderMarkPoint {n : WithTop ℕ∞} :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) n (x.cylinderMarkPoint α k) := by
+theorem contMDiff_cylinderMarkPoint {m : WithTop ℕ∞} :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) m (x.cylinderMarkPoint α k) := by
   simp_rw [funext (x.cylinderMarkPoint_def α k)]
   exact (contMDiff_sigmaMk _).comp OnePoint.contMDiff_coe_cylinderExp_mk
 
 @[fun_prop]
-theorem continuous_cylinderMarkPoint : Continuous (x.cylinderMarkPoint α k) := by
-  simp_rw [funext (x.cylinderMarkPoint_def α k)]
-  exact continuous_sigmaMk.comp (OnePoint.contMDiff_coe_cylinderExp_mk (n := 0)).continuous
+theorem continuous_cylinderMarkPoint : Continuous (x.cylinderMarkPoint α k) :=
+  (x.contMDiff_cylinderMarkPoint α k (m := 0)).continuous
 
 /-- The map `(s, t) ↦ e^{2π(s + i t)}` into the component of an extra mark is open. -/
 theorem isOpenMap_cylinderMarkPoint : IsOpenMap (x.cylinderMarkPoint α k) := by
