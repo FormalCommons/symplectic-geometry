@@ -29,8 +29,9 @@ loops along a loop `ℓ` at `m`, and the class in `H₂(X; ℤ)` of the latter v
 
 ## Main definitions
 
-* `Path.constLoopsHomotopy ℓ`: for a loop `ℓ` at `m`, the free homotopy of loops from the
-  constant loop at `m` to itself through the constant loops at the points `ℓ s`.
+* `Path.constLoopsHomotopy ℓ`: for a path `ℓ` from `a` to `b`, the free homotopy of loops from
+  the constant loop at `a` to the constant loop at `b` through the constant loops at the points
+  `ℓ s`.
 
 ## Main results
 
@@ -77,8 +78,8 @@ that of a loop of based loops, which uncurries to `F₀`. A loop `ℓ` represent
 
 The transpose of the cylinder of `ℓ.constLoopsHomotopy` is the constant cylinder at
 `ℓ.toAddCircle 1`, so its class vanishes by
-`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`, as in the proof of
-`SymplecticGeometry.range_hurewiczIntHom_le_torusClasses`.
+`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_forall_eq_path`, which the proof of
+`SymplecticGeometry.range_hurewiczIntHom_le_torusClasses` also uses.
 
 ## References
 
@@ -154,15 +155,34 @@ end TauCeti.Floer.RawCap
 
 /-! ### Reduction to a fixed seam -/
 
-namespace Path
+namespace ContinuousMap.HomotopyWith
 
 variable {X : Type*} [TopologicalSpace X] {m : X}
 
-/-- **The cylinder of constant loops along a loop.** For a loop `ℓ` at `m`, the free homotopy of
-loops from the constant loop at `m` to itself that passes, at the time `s`, through the constant
-loop at `ℓ s`. -/
-def constLoopsHomotopy (ℓ : Path m m) :
-    HomotopyWith (Path.refl m).toContinuousMap (Path.refl m).toContinuousMap
+/-- **The loop of free loops of a self-cylinder of a constant loop.** Let `F` be a free homotopy
+of loops from the constant loop at `m` to itself. The generalized loop in `C(AddCircle 1, X)` at
+the constant map that represents the class of the cylinder `F.toAddCircleHomotopy 1`, with its
+ends read as the constant map (`Path.toAddCircle_refl`), takes `v` and the point
+`AddCircle.ofUnitInterval 1 t` to `F (v 0, t)`. -/
+theorem equivGenLoop_cast_toAddCircleHomotopy_apply
+    (F : HomotopyWith (Path.refl m).toContinuousMap (Path.refl m).toContinuousMap
+      fun g ↦ g 0 = g 1) (v : Fin 1 → I) (t : I) :
+    Homotopy.equivGenLoop ((F.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl m)
+        (Path.toAddCircle_refl m)) v (AddCircle.ofUnitInterval 1 t) = F (v 0, t) := by
+  rw [Homotopy.equivGenLoop_apply, Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
+    toAddCircleHomotopy_apply_mul]
+
+end ContinuousMap.HomotopyWith
+
+namespace Path
+
+variable {X : Type*} [TopologicalSpace X] {a b m : X}
+
+/-- **The cylinder of constant loops along a path.** For a path `ℓ` from `a` to `b`, the free
+homotopy of loops from the constant loop at `a` to the constant loop at `b` that passes, at the
+time `s`, through the constant loop at `ℓ s`. -/
+def constLoopsHomotopy (ℓ : Path a b) :
+    HomotopyWith (Path.refl a).toContinuousMap (Path.refl b).toContinuousMap
       fun g ↦ g 0 = g 1 where
   toFun q := ℓ q.1
   continuous_toFun := by fun_prop
@@ -171,7 +191,7 @@ def constLoopsHomotopy (ℓ : Path m m) :
   prop' _ := rfl
 
 @[simp]
-theorem constLoopsHomotopy_apply (ℓ : Path m m) (q : I × I) : ℓ.constLoopsHomotopy q = ℓ q.1 :=
+theorem constLoopsHomotopy_apply (ℓ : Path a b) (q : I × I) : ℓ.constLoopsHomotopy q = ℓ q.1 :=
   (rfl)
 
 /-- **The class of a cylinder of constant loops.** In the fundamental group of
@@ -187,9 +207,7 @@ theorem toHomotopyGroup_constLoopsHomotopy (ℓ : Path m m) :
   congr 1
   ext v z
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval z
-  rw [ContinuousMap.Homotopy.equivGenLoop_apply, ContinuousMap.Homotopy.cast_apply,
-    AddCircle.ofUnitInterval_apply, HomotopyWith.toAddCircleHomotopy_apply_mul,
-    constLoopsHomotopy_apply]
+  rw [HomotopyWith.equivGenLoop_cast_toAddCircleHomotopy_apply, constLoopsHomotopy_apply]
   simp
 
 end Path
@@ -256,8 +274,7 @@ theorem exists_toHomotopyGroup_eq_trans_constLoopsHomotopy
     congr 1
     ext v z
     obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval z
-    rw [Homotopy.equivGenLoop_apply, Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
-      toAddCircleHomotopy_apply_mul, hF₀, ← AddCircle.ofUnitInterval_apply,
+    rw [equivGenLoop_cast_toAddCircleHomotopy_apply, hF₀,
       show (fun _ ↦ v 0) = v from funext fun i ↦ by rw [Subsingleton.elim i 0],
       GenLoop.map_apply]
     simp
@@ -278,16 +295,16 @@ variable {X : Type} [TopologicalSpace X] {m : X}
 /-- **A cylinder of constant loops has no class.** For a loop `ℓ` at `m`, the cylinder
 `ℓ.constLoopsHomotopy.toAddCircleHomotopy 1`, with its ends read as the constant map at `m`
 (`Path.toAddCircle_refl`), has class `0` in `H₂(X; ℤ)` against the constant cylinder: its
-transpose is the constant cylinder at `ℓ.toAddCircle 1`. -/
+transpose is the constant cylinder at `ℓ.toAddCircle 1`
+(`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_forall_eq_path`). -/
 theorem cylinderHomologyClass_constLoopsHomotopy (ℓ : Path m m) :
     ((ℓ.constLoopsHomotopy.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl m)
       (Path.toAddCircle_refl m)).cylinderHomologyClass (.refl _) = 0 := by
-  rw [ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose
-      (.refl (ℓ.toAddCircle 1)) _ fun s t ↦ ?_, ContinuousMap.Homotopy.cylinderHomologyClass_self,
-    neg_zero]
-  simp only [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.refl_apply,
-    AddCircle.ofUnitInterval_apply, HomotopyWith.toAddCircleHomotopy_apply_mul,
-    toAddCircle_apply_mul, constLoopsHomotopy_apply]
+  refine ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_forall_eq_path ℓ _
+    fun ⟨s, z⟩ ↦ ?_
+  obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval z
+  rw [ContinuousMap.Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
+    HomotopyWith.toAddCircleHomotopy_apply_mul, constLoopsHomotopy_apply]
 
 end Path
 
