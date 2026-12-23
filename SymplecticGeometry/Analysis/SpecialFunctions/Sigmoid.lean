@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.UnitInterval
-public import TauCeti.Analysis.SpecialFunctions.Sigmoid
+import TauCeti.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # The logit clamped to an interval, as a reparametrization of `[0, 1]`
