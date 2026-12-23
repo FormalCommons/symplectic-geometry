@@ -27,9 +27,9 @@ product of that space with `ℂ` (`Smooth/UniversalCurve.lean`). The two dimensi
 This file re-models both spaces along the linear isometry `genusZeroModelEquiv r` that the
 equality of dimensions induces (`LinearIsometryEquiv.piLpCongrLeft` of `finCongr`), as type
 synonyms through `SymplecticGeometry.Remodel`, and carries the smoothness of the relabellings, of
-the sections of the marks and of the projection over to them, as well as derivatives of maps into
-the smooth locus. It then moves the universal curve `nodalCurveFamily (Fin 2 ⊕ Fin r)` to these
-models with `NodalCurveFamily.remodel`, which gives a family of nodal curves over
+the sections of the marks and of the projection over to them, as well as the differentiability of
+maps into the smooth locus. It then moves the universal curve `nodalCurveFamily (Fin 2 ⊕ Fin r)`
+to these models with `NodalCurveFamily.remodel`, which gives a family of nodal curves over
 `GenusZeroBase r` with total space `Moduli (Option (Fin 2 ⊕ Fin r))` and smooth locus
 `GenusZeroSmoothLocus r`, the family that a curve chart asks for.
 
@@ -196,7 +196,7 @@ theorem contMDiff_genusZeroSmoothLocus_proj :
     ((contMDiff_comp_remodelHomeomorph_symm_iff le_rfl).2
       (isSubmersion_proj_curveSmoothLocus _).contMDiff)
 
-/-! ### Derivatives of maps into the smooth locus -/
+/-! ### Differentiability of maps into the smooth locus -/
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {G : Type*} [TopologicalSpace G]
   {J : ModelWithCorners ℝ F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
@@ -213,18 +213,6 @@ theorem mdifferentiableAt_genusZeroSmoothLocus_comp_iff
   mdifferentiableAt_remodelHomeomorph_comp_iff (by simp)
 
 /-! ### The universal curve over the model of a curve chart -/
-
-/-- The derivative of the identity `GenusZeroSmoothLocus r → curveSmoothLocus (Fin 2 ⊕ Fin r)`
-applies `(genusZeroModelEquiv r).symm` to the first component of a tangent vector. -/
-theorem mfderiv_genusZeroSmoothLocus_symm_apply (y : GenusZeroSmoothLocus r)
-    (v : TangentSpace (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) y) :
-    mfderiv (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-        (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-        (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y v =
-      ((genusZeroModelEquiv r).symm v.1, v.2) :=
-  -- `genusZeroModelEquiv r` enters the general lemma through `toContinuousLinearEquiv`, which
-  -- has the same values by definition.
-  mfderiv_remodelDiffeomorph_prodCongr_symm_apply y v
 
 variable (r) in
 /-- **The universal curve over the model of a curve chart.** The universal curve
