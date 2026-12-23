@@ -243,13 +243,12 @@ theorem fibre_subset_closure_smoothLocus_inter (b : B) :
 
 include F in
 /-- **Every point of the total space has a second countable open neighbourhood**, for a base
-modelled on a second countable space, such as a finite-dimensional one. At a smooth point it is
-the image of a chart domain of the smooth locus; at a node, the points of the domain of a node
-chart over a chart domain of the base, which the node chart embeds into the product of that chart
-domain with `ℂ × ℂ`. -/
-theorem exists_isOpen_mem_secondCountableTopology [SecondCountableTopology E] (x : X) :
+modelled on a second countable space `H`. -/
+theorem exists_isOpen_mem_secondCountableTopology [SecondCountableTopology H] (x : X) :
     ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ SecondCountableTopology U := by
-  have := I.secondCountableTopology
+  -- At a smooth point, take the image of a chart domain of the smooth locus. At a node, take the
+  -- points of a node chart's domain that lie over a chart domain of the base: the node chart
+  -- embeds them into the product of that chart domain with `ℂ × ℂ`.
   by_cases hx : x ∈ Set.range F.incl
   · obtain ⟨y, rfl⟩ := hx
     let e := chartAt (ModelProd H ℂ) y
