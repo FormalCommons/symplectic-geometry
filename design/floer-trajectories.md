@@ -383,10 +383,11 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$: pairs of a
   solution `x` in `TauCeti.periodicSolutions X 1` whose loop lies in `c`
   and a capping in `CylinderClass (R.point c) x`. API:
-  - smooth representatives: `CylinderClass.exists_isSmoothCylinder`, every
+  - smooth representatives: `CylinderClass.exists_isSmoothCylinder`
+    (`AlgebraicTopology/Singular/CylinderClass/Smooth.lean`), every
     class between two smooth loops is `mk` of a homotopy that is the
-    restriction of a `TauCeti.IsSmoothCylinder`, from the relative Whitney
-    approximation `ContinuousMap.exists_contMDiff_homotopicRel` and
+    restriction of a `TauCeti.IsSmoothCylinder`, from Tau Ceti's smoothing
+    of paths of seamed paths `TauCeti.exists_contMDiff_seamed_homotopic` and
     `CylinderClass.mk_eq_mk_of_homotopic`;
   - the action of `torusClasses c` (through `torusClasses_congr` and
     `R.mk_point c`) by $h\cdot(x,\bar x)=(x,\bar x-h)$ (`vadd_fst`,
@@ -492,9 +493,9 @@ comparison with `DiscCappedOrbit`, which is given the negated
 homomorphisms and sends the action of `h` to that of `-h`; the grading
 and action laws on both sides force this map on the groups.
 
-- **Chern.** `grading_vadd` adds `2 * hω.isNondegenerate.chernHomologyHom h`,
+- **Chern.** `grading_vadd` adds `2 * hω.isNondegenerate.chernHomologyHom G h`,
   for `TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom :
-  H₂(M; ℤ) →+ ℤ`, defined in `LoopCappedOrbit.lean` like Tau Ceti's
+  H₂(M; ℤ) →+ ℤ`, defined in `Manifold/FirstChernClass.lean` like Tau Ceti's
   `firstChernHom`: the clutching class `TauCeti.clutchingHomologyHom G F`
   (`Topology/VectorBundle/Complex/ChernCocycle.lean`) of the tangent bundle
   made complex by the compatible structure that `firstChernHom` chooses,
