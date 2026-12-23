@@ -29,9 +29,9 @@ Appendix C).
 * `SymplecticGeometry.Floer.ThickenedTrajectory.Iso.pullbackIsoDeriv_φ`: the derivative in the
   marks of the pullback (`CurveChart.pullbackIsoDeriv`) for the transported unfolding at
   `x.φ α z` is the one for `w α` at `y.φ α` of the image of `z` under the restriction
-  `Iso.markingIso f α` of `f` to the segment of `α`. After generalizing the base point and
-  substituting the equality `Iso.sigma_mk_b_trans_φ`, the transport is the identity. This plays
-  the part that `CurveChart.pullbackIsoDeriv_eqRec` plays in
+  `Iso.markingIso f α` of `f` to the segment of `α`. It follows from
+  `CurveChart.pullbackIsoDeriv_eqRec` once `Iso.φ_markingIso_apply` writes `y.φ α` at that image
+  as `x.φ α z` moved by `eqToHom`, as in
   `SymplecticGeometry.StableMap.ThickenedMap.pullbackIsoDeriv_φ_hom`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.markTerm_comp_puncturedHomeomorph`: the mark
   term of `x` at `z` is that of `y` at `Iso.markingIso f α z`, composed with the real derivative
@@ -44,10 +44,10 @@ Appendix C).
   of `ε.toIso.componentDiffeomorph v` at `z`, as for the frozen terms
   (`spherePerturbation_comp_puncturedHomeomorph`).
 * `SymplecticGeometry.Floer.ThickenedTrajectory.regCylinderTerm_comp_puncturedHomeomorph`: the
-  regular term of `x` on the cylinder `i` at `(s, t)` is that of `y` on the cylinder of the same
-  index at `(s + PreTrajectory.Iso.cylinderShift f.val.hom i, t)`, as for the frozen terms
+  regular term of `x` on the cylinder `i` at a point `p` is that of `y` on the cylinder of the
+  same index at `(p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2)`, as for the frozen terms
   (`cylinderPerturbation_comp_puncturedHomeomorph`); the restriction of `f` to the segment is
-  there a translation in `s` (`Iso.mfderiv_markingIso_cylinderExpDeriv`).
+  there a translation in the first coordinate (`Iso.mfderiv_markingIso_cylinderExpDeriv`).
 
 The proofs adapt `SymplecticGeometry.StableMap.ThickenedMap.pullbackIsoDeriv_φ_hom`,
 `SymplecticGeometry.StableMap.ThickenedMap.markTerm_comp_hom` and
@@ -98,28 +98,16 @@ of `z` under the restriction `e.markingIso α` of `e` to the segment of `α`. -/
 theorem Iso.pullbackIsoDeriv_φ (e : x.Iso y) (α : A) (η : α.val.2.chart.family.RelativeForms I M)
     (w : α.val.2.chart.Unfolding (y.b α))
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (q : M) :
-    α.val.2.chart.pullbackIsoDeriv η (e.b_eq α ▸ w) (x.φ α z) q =
-      α.val.2.chart.pullbackIsoDeriv η w (y.φ α (e.markingIso α z)) q := by
-  -- `x.φ α` is `e.markingIso α` followed by `y.φ α`, over the same point of the base
-  -- (`sigma_mk_b_trans_φ`); generalize that point, with the unfolding at it, and substitute.
-  have key : ∀ {b} (ψ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (y.marking α)
-      (α.val.2.chart.fibre b).marking) (w' : α.val.2.chart.Unfolding b) (hb : b = x.b α),
-      (⟨b, (e.markingIso α).trans ψ⟩ :
-        Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (α.val.2.chart.fibre b).marking) =
-        ⟨x.b α, x.φ α⟩ →
-      α.val.2.chart.pullbackIsoDeriv η (hb ▸ w') (x.φ α z) q =
-        α.val.2.chart.pullbackIsoDeriv η w' (ψ (e.markingIso α z)) q := by
-    intro b ψ w' hb hψ
-    subst hb
-    rw [← eq_of_heq (Sigma.mk.inj_iff.1 hψ).2, AuxiliaryIso.trans_apply]
-  exact key (y.φ α) w (e.b_eq α) (e.sigma_mk_b_trans_φ α)
+    (m : M) :
+    α.val.2.chart.pullbackIsoDeriv η (e.b_eq α ▸ w) (x.φ α z) m =
+      α.val.2.chart.pullbackIsoDeriv η w (y.φ α (e.markingIso α z)) m := by
+  rw [Iso.φ_markingIso_apply e α, ← CurveChart.pullbackIsoDeriv_eqRec _ (e.b_eq α).symm]
 
 /-- **The mark term under an isomorphism.** For an isomorphism `f : x ⟶ y` of thickened
 trajectories, with homeomorphism of punctured domains `ι`, a family `w` of unfoldings at the points
 `y.b α`, transported along `Iso.b_eq` to the points `x.b α`, a datum `α`, a vector `e` of its
 obstruction space, a map `u` and a simplex coordinate `s` on the punctured domain of `y`, the mark
-term of `x` for `u ∘ ι` and `s ∘ ι` at a point `z` of the segment of `α`, for a target point `q`,
+term of `x` for `u ∘ ι` and `s ∘ ι` at a point `z` of the segment of `α`, for a target point `m`,
 is the mark term of `y` for `u` and `s` at the image of `z` under the restriction
 `Iso.markingIso f α` of `f` to the segment, composed with the real derivative of that restriction
 at `z`. -/
@@ -127,11 +115,11 @@ theorem markTerm_comp_puncturedHomeomorph (f : x ⟶ y)
     (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α)) (α : A) (e : α.val.2.E)
     (u : y.domain.punctured → M) (s : y.domain.punctured → Fin n → ℝ)
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
-    (q : M) :
+    (m : M) :
     x.markTerm (fun α ↦ Iso.b_eq f α ▸ w α) α e
         (u ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom))
-        (s ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) z q =
-      (y.markTerm w α e u s (Iso.markingIso f α z) q).comp
+        (s ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) z m =
+      (y.markTerm w α e u s (Iso.markingIso f α z) m).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Iso.markingIso f α) z) := by
   rw [markTerm_def, markTerm_def, Iso.markDirection_comp_puncturedHomeomorph f α u s,
     Iso.pullbackIsoDeriv_φ f α, Iso.mfderiv_φ_eq_comp_markingIso f α z, Iso.realMFDeriv_def,
@@ -187,10 +175,10 @@ theorem regSphereTerm_comp_puncturedHomeomorph (f : x ⟶ y)
 thickened trajectories, with homeomorphism of punctured domains `ι`, a family `w` of unfoldings at
 the points `y.b α`, transported along `Iso.b_eq` to the points `x.b α`, a datum `α`, a vector `e`
 of its obstruction space, a map `u` and a simplex coordinate `s` on the punctured domain of `y`,
-the regular term of `x` for `u ∘ ι` and `s ∘ ι` on the cylinder `i` of `x` at the point with
-coordinates `(s, t)` is the regular term of `y` for `u` and `s` on the cylinder of `y` of the same
-index at `(s + cylinderShift f i, t)`: on each cylinder, `f` is the translation by
-`cylinderShift f i` in `s`. -/
+the regular term of `x` for `u ∘ ι` and `s ∘ ι` on the cylinder `i` of `x` at a point `p` is the
+regular term of `y` for `u` and `s` on the cylinder of `y` of the same index at
+`(p.1 + cylinderShift f i, p.2)`: on each cylinder, `f` is the translation by `cylinderShift f i`
+in the first coordinate. -/
 theorem regCylinderTerm_comp_puncturedHomeomorph (f : x ⟶ y)
     (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α)) (α : A) (e : α.val.2.E)
     (u : y.domain.punctured → M) (s : y.domain.punctured → Fin n → ℝ)

@@ -539,7 +539,7 @@ theorem markTerm_def (e : α.val.2.E) (u : x.domain.punctured → M)
 
 /-- The values of the mark term at equal points of the segment and equal target points agree. The
 mark terms at `z` and `z'` act on tangent spaces at `z.2` and `z'.2`, and land in tangent spaces
-at `q` and `q'`, which `rw` does not identify; both are `ℂ` and `E`. -/
+at `y` and `y'`, which `rw` does not identify; both are `ℂ` and `E`. -/
 theorem markTerm_apply_congr (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ)
     {z z' : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
