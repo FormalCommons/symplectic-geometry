@@ -48,7 +48,7 @@ fibre charts in place of the route of [Pardon2016], Proposition B.11.5.
 
 The derivatives of the slices are then continuous at `(c₀, z₀)` in the tangent coordinates, the
 hypothesis `hc` of the continuation lemma, when `Jfam` is the frozen family of a smooth family,
-`σ` has a box as source, `ψ` is `C¹` and `M` and the charts are pseudo-metrizable; the
+`σ` has a box as source, `ψ` is `C¹` and `M` is pseudo-metrizable; the
 theorems below, in the namespace `SymplecticGeometry.StableMap`, give `hd` and `hc` together.
 
 * `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`:
@@ -231,7 +231,6 @@ section Derivative
 variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
   [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
   [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
-  [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
 
 /-- **The map read in the chart along a fibre transport has continuous slice derivatives.** Let
 `Jfam` be the frozen family of a smooth family of almost complex structures over a manifold
