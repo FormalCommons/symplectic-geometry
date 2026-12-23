@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
@@ -48,7 +48,8 @@ This file puts together what the files of `Box/` prove about the negative gradie
 * `SymplecticGeometry.exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`: the negative
   gradient flow in the box chart satisfies, on every small box, every hypothesis of the
   continuous-time λ-lemma, for the flow and for the reversed flow, with a slope bound as large as
-  wanted.
+  wanted. On every small box the flow is also a flow forward and backward in time
+  (`SymplecticGeometry.IsBoxFlow`), as the gluing through the boxes of a broken trajectory asks.
 * `SymplecticGeometry.exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm`: the
   continuous-time λ-lemma for the negative gradient flow in the box chart, uniform in the disc,
   for entrance discs that are graphs over `Eᵤ` under the forward flow and exit discs that are
@@ -90,13 +91,17 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
   `B.addL (Φ t x) = q (φ t (B.read x))`;
 * for every `σ > 0` there are a slope bound `L ≥ σ`, constants `k < 1 < m` and `ε`, and `T`, the
   restriction of `ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`, with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
-  `k L + ε ≤ m L`, such that on every small box `Φ` is a semiflow, `(t, x) ↦ Φ t x` is continuous
-  on `[0, 1]` times the box, its time-`s` maps satisfy `SymplecticGeometry.FlowBoxEstimates` with
-  slope bound `L`, and `Φ 1` satisfies `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and
-  `T`: these give the hypotheses of `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`;
-* the same for the reversed flow `t ↦ Φ (-t)`, with the factors exchanged and `T` replaced by the
-  restriction `S` of `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`: these give the hypotheses of
-  `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
+  `k L + ε ≤ m L`, such that on every small box `Φ` is a flow on the box forward and backward in
+  time (`SymplecticGeometry.IsBoxFlow`), its time-`s` maps satisfy
+  `SymplecticGeometry.FlowBoxEstimates` with slope bound `L`, and `Φ 1` satisfies
+  `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and `T`: with `IsBoxFlow.isBoxSemiflow` and
+  `IsBoxFlow.continuousOn`, these give the hypotheses of
+  `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`;
+* for the reversed flow `t ↦ Φ (-t)`, the same constants with the factors exchanged and `T`
+  replaced by the restriction `S` of `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`, such that on every small box
+  `t ↦ Φ (-t)` is a semiflow, `(t, x) ↦ Φ (-t) x` is continuous on `[0, 1]` times the box, and the
+  `Prod.swap` conjugates of its time-`s` maps and of `Φ (-1)` satisfy the box and slab estimates:
+  these give the hypotheses of `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
 theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -117,10 +122,8 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp B.A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
         k < 1 ∧ 1 < m ∧ σ ≤ L ∧
         m + ε * (1 + L) ≤ ‖(T.symm : B.unstable →L[ℝ] B.unstable)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
-        ∀ᶠ δ in 𝓝[>] 0, IsBoxSemiflow Φ δ ∧
-          ContinuousOn (fun p : ℝ × (B.stable × B.unstable) ↦ Φ p.1 p.2)
-            (Icc 0 1 ×ˢ (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ)) ∧
-          FlowBoxEstimates Φ δ L ∧ SlabBoxEstimates (Φ 1) δ k ε T) ∧
+        ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow Φ δ ∧ FlowBoxEstimates Φ δ L ∧
+          SlabBoxEstimates (Φ 1) δ k ε T) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ (k m ε L : ℝ≥0) (S : B.stable ≃L[ℝ] B.stable),
         (∀ x : B.stable, (S x : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
@@ -151,9 +154,16 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨hfwd, _, hcont, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
-    refine ⟨hfwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
-      (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs)),
+      ⟨hfwd, _, hcont, hcont', h₁, h₂, _, _, hadd⟩ hδ hδ₀ hδ₁
+    have hflowδ := hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
+      (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs))
+    -- The axis clauses of `IsBoxFlow` at the times `-s` are those over `[-1, 1]`, at the points
+    -- `(x, 0)` and `(0, y)` of the box.
+    refine ⟨⟨hfwd.map_zero, ⟨L, hflowδ⟩, hcont, hcont', hadd,
+      fun s hs ⟨x, y⟩ hq hy ↦ by
+        dsimp only at hy; subst hy; exact h₂ (-s) (hneg s hs) x hq.1,
+      fun s hs ⟨x, y⟩ hq hx ↦ by
+        dsimp only at hx; subst hx; exact h₁ (-s) (hneg s hs) y hq.2⟩, hflowδ,
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
     exact B.addL_injective ((hF p).trans (hδ 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ
@@ -217,9 +227,10 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
     hc hind hind' B
   refine ⟨Φ, hsum, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
-    exact ⟨L, hσL, hev.mono fun δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
-      exists_forall_flow_lipschitzOnWith hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs
-        hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hτ⟩
+    exact ⟨L, hσL, hev.mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
+      exists_forall_flow_lipschitzOnWith hΦ.isBoxSemiflow
+        (fun x hx ↦ hΦ.continuousOn.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
+        hτ⟩
   · obtain ⟨k, m, ε, L, S, -, hk, hm, hσL, hmL, hL, hev⟩ := hbwd σ hσ
     exact ⟨L, hσL, hev.mono fun δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_neg_lipschitzOnWith hΦ
