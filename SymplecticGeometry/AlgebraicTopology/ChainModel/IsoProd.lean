@@ -372,6 +372,7 @@ groupoid of cells, sends `p` to `(f p.1, g p.2)`. This is `Iso.fst_prod_apply` a
 `Iso.snd_prod_apply` with the points of the product and of its factors read through
 `ConcreteCategory.hom`, so that `simp` can compute the points of composites of products in the
 groupoid. -/
+@[simp]
 theorem Iso.hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
     ConcreteCategory.hom (C := PLCell) (X := X.prod Y) (Y := X'.prod Y') (Iso.prod f g) p =
       (f p.1, g p.2) := by
@@ -383,17 +384,15 @@ theorem Iso.hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
 @[reassoc]
 theorem prod_prod_comp_prodAssoc (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
     Iso.prod (Iso.prod f g) h ≫ prodAssoc X' Y' Z' =
-      prodAssoc X Y Z ≫ Iso.prod f (Iso.prod g h) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [Iso.hom_prod_apply]
+      prodAssoc X Y Z ≫ Iso.prod f (Iso.prod g h) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
 
 /-- **Naturality of the symmetry** of cells in isomorphisms of cells: for `f : X ⟶ X'` and
 `g : Y ⟶ Y'`, `(f × g) ≫ β = β ≫ (g × f)`. -/
 @[reassoc]
 theorem prod_comp_prodComm (f : X ⟶ X') (g : Y ⟶ Y') :
-    Iso.prod f g ≫ prodComm X' Y' = prodComm X Y ≫ Iso.prod g f := by
-  refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [Iso.hom_prod_apply]
+    Iso.prod f g ≫ prodComm X' Y' = prodComm X Y ≫ Iso.prod g f :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
 
 end ProdNaturality
 
@@ -415,9 +414,8 @@ theorem prodComm_comp_prodComm : prodComm X Y ≫ prodComm Y X = 𝟙 (X.prod Y)
 theorem prodAssoc_pentagon :
     Iso.prod (prodAssoc W X Y) (𝟙 Z) ≫ prodAssoc W (X.prod Y) Z ≫
         Iso.prod (𝟙 W) (prodAssoc X Y Z) =
-      prodAssoc (W.prod X) Y Z ≫ prodAssoc W X (Y.prod Z) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [Iso.hom_prod_apply]
+      prodAssoc (W.prod X) Y Z ≫ prodAssoc W X (Y.prod Z) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
 
 /-- **The first hexagon identity** for the symmetry and the associator of cells, as
 `CategoryTheory.BraidedCategory.hexagon_forward` with `Iso.prod` in place of the whiskerings:
@@ -425,9 +423,8 @@ from `(X × Y) × Z` to `Y × (Z × X)`. -/
 @[reassoc]
 theorem prodComm_hexagon_forward :
     prodAssoc X Y Z ≫ prodComm X (Y.prod Z) ≫ prodAssoc Y Z X =
-      Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z ≫ Iso.prod (𝟙 Y) (prodComm X Z) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [Iso.hom_prod_apply]
+      Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z ≫ Iso.prod (𝟙 Y) (prodComm X Z) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
 
 /-- **The second hexagon identity** for the symmetry and the associator of cells, as
 `CategoryTheory.BraidedCategory.hexagon_reverse` with `Iso.prod` in place of the whiskerings:
@@ -436,9 +433,8 @@ from `X × (Y × Z)` to `(Z × X) × Y`. -/
 theorem prodComm_hexagon_reverse :
     inv (prodAssoc X Y Z) ≫ prodComm (X.prod Y) Z ≫ inv (prodAssoc Z X Y) =
       Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) ≫
-        Iso.prod (prodComm X Z) (𝟙 Y) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [Iso.hom_prod_apply]
+        Iso.prod (prodComm X Z) (𝟙 Y) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
 
 end Coherence
 
