@@ -198,14 +198,14 @@ theorem followedMarks_of_markNbhd_inter_eq_singleton {t : Fin r → Σ i, X i}
     followedMarks (w.followsMarks_of_markNbhd_inter_eq_singleton φ hS ht) = t :=
   funext fun k ↦ (eq_followedMarks _ ((ht k).ge rfl).1 ((ht k).ge rfl).2).symm
 
-/-- If `D` contains the `k`-th auxiliary mark and meets the closure of the `k`-th
-neighbourhood only there, then the `k`-th neighbourhood meets `D` exactly in that mark. -/
-theorem markNbhd_inter_eq_singleton_of_forall_mem_closure {k : Fin r}
+/-- If `D` contains the `k`-th auxiliary mark and meets the `k`-th neighbourhood only there,
+then the `k`-th neighbourhood meets `D` exactly in that mark. -/
+theorem markNbhd_inter_eq_singleton_of_forall_mem {k : Fin r}
     (hD : m.point (.inr k) ∈ D)
-    (hcl : ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
+    (h : ∀ z ∈ w.markNbhd φ hS k, z ∈ D → z = m.point (.inr k)) :
     w.markNbhd φ hS k ∩ D = {m.point (.inr k)} :=
   Set.eq_singleton_iff_unique_mem.2 ⟨⟨w.point_inr_mem_markNbhd φ hS k, hD⟩,
-    fun z hz ↦ hcl z (subset_closure hz.1) hz.2⟩
+    fun z hz ↦ h z hz.1 hz.2⟩
 
 /-- **A set through the auxiliary marks that meets the closure of each neighbourhood only in its
 mark follows the marks.** This is `followsMarks_of_markNbhd_inter_eq_singleton` for the tuple of
@@ -214,7 +214,8 @@ theorem followsMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr k
     (hcl : ∀ k, ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
     w.FollowsMarks φ hS D :=
   w.followsMarks_of_markNbhd_inter_eq_singleton φ hS fun k ↦
-    w.markNbhd_inter_eq_singleton_of_forall_mem_closure φ hS (hD k) (hcl k)
+    w.markNbhd_inter_eq_singleton_of_forall_mem φ hS (hD k) fun z hz ↦
+      hcl k z (subset_closure hz)
 
 /-- The followed marks of a set through the auxiliary marks that meets the closure of each
 neighbourhood only in its mark are the auxiliary marks. -/
@@ -223,7 +224,8 @@ theorem followedMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr 
     followedMarks (w.followsMarks_of_forall_mem_closure_markNbhd φ hS hD hcl) =
       m.point ∘ Sum.inr :=
   w.followedMarks_of_markNbhd_inter_eq_singleton φ hS fun k ↦
-    w.markNbhd_inter_eq_singleton_of_forall_mem_closure φ hS (hD k) (hcl k)
+    w.markNbhd_inter_eq_singleton_of_forall_mem φ hS (hD k) fun z hz ↦
+      hcl k z (subset_closure hz)
 
 section Family
 
