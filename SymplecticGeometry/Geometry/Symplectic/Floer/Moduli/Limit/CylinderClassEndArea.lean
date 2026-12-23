@@ -66,7 +66,7 @@ namespace TauCeti.Floer.IsTube
 
 /-! ### Tubes around a loop of the circle -/
 
-variable {M : Type} [TopologicalSpace M] {E' : Type*} [NormedAddCommGroup E']
+variable {M : Type*} [TopologicalSpace M] {E' : Type*} [NormedAddCommGroup E']
   {Φ : M → E'} {R : E' → M} {V : Set E'} {U : Set M} {w : ℝ × ℝ → M}
   {x y : C(AddCircle (1 : ℝ), M)} {b δ : ℝ}
 
