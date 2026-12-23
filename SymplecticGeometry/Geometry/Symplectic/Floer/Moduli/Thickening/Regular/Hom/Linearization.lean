@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
@@ -41,9 +42,10 @@ Appendix C); the step on the side of the variations is `ThickenedTrajectory.Vari
   `y` at `ε.toIso.componentDiffeomorph a z`, composed with the real differential of that
   biholomorphism at `z`. The structure of the sphere is that of the flow line at its point of
   attachment, which `TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv` moves by the
-  same translation; the Cauchy–Riemann section is moved by Tau Ceti's
-  `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right`, the antilinear parts of the
-  regular terms by `TauCeti.IsComplexLinear.complexAntilinearPart_comp_right` and
+  same translation; the Cauchy–Riemann section is moved by
+  `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt`, the
+  antilinear parts of the regular terms by
+  `TauCeti.IsComplexLinear.complexAntilinearPart_comp_right` and
   `ThickenedTrajectory.regSphereTerm_comp_puncturedHomeomorph`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.cylinderLinearization_map`: the linearization of
   `y` along `Variation.map f v` on the cylinder `i` at `(s + cylinderShift f i, t)` is that of `x`
@@ -229,18 +231,11 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
         (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) z =
       (cauchyRiemannSection j Jy (fun z ↦ u (y.domain.spherePoint ha' z)) (φ z)).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) := by
+    have hloc := (φ.restrictScalars' ℝ).isLocalDiffeomorph z
+    rw [Diffeomorph.coe_restrictScalars'] at hloc
     rw [hu]
-    by_cases hU : MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ u (y.domain.spherePoint ha' z)) (φ z)
-    · exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right hU hφ
-    · have hU' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I
-          ((fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ) z := by
-        have h := ((φ.restrictScalars' ℝ).isLocalDiffeomorph z).mdifferentiableAt_comp_iff
-          (g := fun z ↦ u (y.domain.spherePoint ha' z)) (I' := I) (by simp)
-        rw [Diffeomorph.coe_restrictScalars'] at h
-        exact h.not.mpr hU
-      rw [cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hU',
-        cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hU]
-      exact (ContinuousLinearMap.zero_comp _).symm
+    exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt hφ hloc
+      (by simp) _
   have hs : x.domain.simplexCoord ℓ =
       y.domain.simplexCoord ℓ' ∘ TrajectoryDomain.puncturedHomeomorph ε :=
     funext fun w ↦ (PreTrajectory.Iso.simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd
