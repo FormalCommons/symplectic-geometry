@@ -1292,9 +1292,12 @@ differentiated in the base.
    stable map is that of a point over `B` extends to `B'`, by carrying
    the data of `B` along the arrow of stable maps
    (`ThickenedMap.exists_restrict_eq_of_isIsomorphic`, in
-   `Thickening/Restrict.lean`), and the `φ α` it then carries differs
-   from the given one by `Γ α`, under which the range is invariant
-   (`footprintMap_act`). So the range of `ψ_{∅B}` is open by the case
+   `Thickening/Restrict.lean`, for `α ∉ B`: it combines an `A`- and a
+   `B`-thickened map for disjoint `A` and `B`, and `{α} ∪ B` is `B'`);
+   for `α ∈ B`, `B' = B` and the `φ α` of the point over `B` differs
+   from the given one by `Γ α`
+   (`ThickenedMap.exists_nonempty_hom_smul_of_hom_restrict`), under
+   which the range is invariant (`footprintMap_act`). So the range of `ψ_{∅B}` is open by the case
    `{α} ⊆ B'`, whose data of `B' \ {α} ⊆ B` have their charts in `𝒰`.
    For the quotient property, the range of `ψ_{∅B}` is
    open, so it carries the final topology of the restrictions of the
