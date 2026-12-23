@@ -34,8 +34,8 @@ standard simplex at a nonempty set of vertices is identified with a standard sim
 `PLCell.simplexFaceIso`, whose transitivity identities are the two axioms.
 
 The pushout of morphisms `f : X ⟶ Y` and `g : X ⟶ Z` with `f.map` injective,
-`SymplecticGeometry.MFSet.pushout`, glues `Y` onto `Z` along `X`: its indices are those of `Z`
-and those of `Y` outside the range of `f.map`. An index `f.map x` of `Y` goes to the index
+`SymplecticGeometry.MFSet.pushout`, glues `Y` onto `Z` along `X`: its indices are those of `Y`
+outside the range of `f.map` and those of `Z`. An index `f.map x` of `Y` goes to the index
 `g.map x`, its cell being compared with the cell there through the inverse of `f.iso x` followed
 by `g.iso x`, where `x` is unique since `f.map` is injective. Such gluings attach new cells along
 cells that are already there, as in the construction of saturated MF-sets [Pardon2016, §8.7].
@@ -68,8 +68,9 @@ application of these chain models.
   isomorphisms of cells agree, up to the cast along the equality of indices.
 * `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
-* `SymplecticGeometry.MFSet.pushout.isColimit`, `SymplecticGeometry.MFSet.hasPushout_of_injective`:
-  the pushout cocone is a colimit, so pushouts along morphisms injective on indices exist.
+* `SymplecticGeometry.MFSet.pushout.isColimit`, `SymplecticGeometry.MFSet.pushout.isPushout`,
+  `SymplecticGeometry.MFSet.hasPushout_of_injective`: the pushout cocone is a colimit, so its
+  square is a pushout square and pushouts along morphisms injective on indices exist.
 
 ## References
 
