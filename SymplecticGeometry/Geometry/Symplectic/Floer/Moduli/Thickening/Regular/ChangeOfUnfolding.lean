@@ -49,8 +49,7 @@ maps to thickened Floer trajectories.
 
 public section
 
-open AlgebraicTopology HomotopyGroup Set TauCeti Filter
-open scoped Manifold Topology
+open AlgebraicTopology HomotopyGroup Set TauCeti
 
 namespace SymplecticGeometry
 
@@ -89,7 +88,12 @@ theorem cylinderLinearization_eq_of_unfoldings (v : x.Variation)
   congr 1
   apply sectionLinearization_congr
   filter_upwards [v.eventually_movingPullback_eq w w'] with τ hτ
-  simp only [movingCylinderOperator_def, hτ]
+  rw [movingCylinderOperator_def, movingCylinderOperator_def]
+  congr 1
+  funext α
+  congr 2
+  funext z'
+  rw [hτ α (v.e τ α)]
 
 /-- **The linearization on a sphere does not depend on the unfoldings**: along a variation `v` of
 `x`, at the point `z` of a component `a` that is not a cylinder, the linearizations for two
@@ -100,7 +104,12 @@ theorem sphereLinearization_eq_of_unfoldings (v : x.Variation) {a : x.domain.V}
   rw [← v.sectionDeriv_movingSphereOperator w, ← v.sectionDeriv_movingSphereOperator w']
   refine StableMap.sectionDeriv_congr_of_eventuallyEq ?_
   filter_upwards [v.eventually_movingPullback_eq w w'] with τ hτ
-  simp only [movingSphereOperator_def, hτ]
+  rw [movingSphereOperator_def, movingSphereOperator_def]
+  congr 1
+  funext α
+  congr 2
+  funext z'
+  rw [hτ α (v.e τ α)]
 
 /-- **Regularity of a thickened trajectory does not depend on the unfoldings**: for two families
 `w` and `w'` of unfoldings of the charts at the points `x.b α`, `x` is regular for `w` exactly
