@@ -110,6 +110,10 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
   vertices is strictly increasing on each face of the subcomplex of the stratum, the transport
   along `e` is
   `Finsupp.mapDomain (Finset.map φ)` on functions on finite sets of vertices.
+* `PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex`: at strata whose
+  subcomplexes are single vertices, the transport along `e` keeps the coefficient of the vertex.
+  No map of vertices needs to realize `e`: the closed strata are points
+  (`SymplecticGeometry.PLCell.eq_of_stratum_le_of_subcomplex_eq_simplex`).
 * `SymplecticGeometry.PLCell.orientationEquiv_faceTopIso`: the transport along `X.faceTopIso`
   is `X.faceOrientationEquiv ⊤`.
 * `SymplecticGeometry.PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv`: the
@@ -146,6 +150,18 @@ namespace PLCell
 open TauCeti
 
 variable {X Y Z : PLCell.{u}}
+
+/-- If the subcomplex of a stratum `s` of a cell is a single vertex, the closed stratum of `s` is a
+point. -/
+theorem eq_of_stratum_le_of_subcomplex_eq_simplex {s : X.Idx} {v : X.triangulation.ι}
+    (hv : X.subcomplex s = PreAbstractSimplicialComplex.simplex {v}) {x y : X}
+    (hx : X.stratum x ≤ s) (hy : X.stratum y ≤ s) : x = y := by
+  have key {x : X} (hx : X.stratum x ≤ s) :
+      X.triangulation.e.symm x = AbstractSimplicialComplex.vertex _ v := by
+    rw [X.stratum_le_iff_support_mem, hv, PreAbstractSimplicialComplex.mem_simplex] at hx
+    exact AbstractSimplicialComplex.Realization.eq_vertex_of_support_eq _ _
+      ((Finset.Nonempty.subset_singleton_iff hx.1).mp hx.2)
+  exact X.triangulation.e.symm.injective ((key hx).trans (key hy).symm)
 
 namespace Iso
 
@@ -413,17 +429,24 @@ private theorem toFinsetFinsupp_cast (t : Y.Idx) {n : ℕ} (ht : Y.dim t = n)
   subst ht
   rfl
 
-/-- **Transport of orientation modules along a map of vertices.** If a map of vertices `φ`
-realizes `e`, then for `e.idxIso s = t` the transport of orientation modules along `e` is the map
-of relative top cycles of the simplicial map given by `φ`, from the subcomplex of `s` to that of
-`t`, followed by the change of degree from `X.dim s` to `Y.dim t`. -/
-theorem orientationEquiv_apply_eq_relativeTopCyclesMap {s : X.Idx} {t : Y.Idx}
-    (h : e.idxIso s = t) (ht : Y.dim t = X.dim s) (z : X.orientation s) :
+omit hφ in
+/-- The transport of orientation modules along `e`, for `e.idxIso s = t`, is the map of relative
+top cycles of any simplicial map `g` of the triangulating complexes that maps the subcomplex of
+`s`, and its boundary subcomplex, into those of `t`, and whose map of pairs of polyhedra is the
+map of pairs of closed strata of `e` under the identifications of these pairs. -/
+private theorem orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp
+    (g : SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
+      Y.triangulation.K.toPreAbstractSimplicialComplex)
+    {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) (ht : Y.dim t = X.dim s)
+    (hM : (X.subcomplex s).map g ≤ Y.subcomplex t)
+    (hB : ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)).map g ≤
+      (Y.subcomplex t).pseudomanifoldBoundary (X.dim s))
+    (hsq : (X.realizationPolyhedronPairIso s).hom ≫ e.closedStratumPairHom h =
+      realizationPolyhedronPairMap _ _ _ hM hB ≫ (polyhedronPairIsoOfDimEq t ht).hom)
+    (z : X.orientation s) :
     e.orientationEquiv h z =
       LinearEquiv.ofEq _ _ (orientation_def t).symm (cast (by rw [ht])
-        (relativeTopCyclesMap ℤ (map_subcomplex_le_subcomplex e hφ h)
-          (map_pseudomanifoldBoundary_le_pseudomanifoldBoundary e hφ h rfl ht)
-          (LinearEquiv.ofEq _ _ (orientation_def s) z))) := by
+        (relativeTopCyclesMap ℤ hM hB (LinearEquiv.ofEq _ _ (orientation_def s) z))) := by
   have hk : ∀ σ ∈ X.subcomplex s, σ.card ≤ X.dim s + 1 :=
     fun _ hσ ↦ (X.isPseudomanifold s).isPure.card_le hσ
   have hk' : ∀ σ ∈ Y.subcomplex t, σ.card ≤ X.dim s + 1 :=
@@ -435,16 +458,29 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap {s : X.Idx} {t : Y.Idx}
   apply (ModuleCat.mono_iff_injective ((Y.closedStratumPair t).singularHomologyCongrDegreeIso
     (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ht).hom).mp inferInstance
   -- The left side is the map of singular homology of `closedStratumPairHom e h`, which under the
-  -- identifications with pairs of polyhedra is the map of pairs of polyhedra of `φ`.
+  -- identifications with pairs of polyhedra is the map of pairs of polyhedra of `g`.
   rw [orientationEquivSingularHomology_orientationEquiv e h rfl ht z, Iso.inv_hom_id_apply,
     orientationEquivSingularHomology_cast t ht, TopPair.singularHomologyCongrDegreeIso_hom,
     eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply, orientationEquivSingularHomology_apply,
-    ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← TopPair.singularHomologyMap_comp,
-    realizationPolyhedronPairIso_hom_comp_closedStratumPairHom e hφ h ht,
+    ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← TopPair.singularHomologyMap_comp, hsq,
     TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
   refine congrArg (ModuleCat.Hom.hom _) ?_
   exact (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap
     (X.subcomplex_le s) (Y.subcomplex_le t) hk hk' _ _ _ z₀).symm
+
+/-- **Transport of orientation modules along a map of vertices.** If a map of vertices `φ`
+realizes `e`, then for `e.idxIso s = t` the transport of orientation modules along `e` is the map
+of relative top cycles of the simplicial map given by `φ`, from the subcomplex of `s` to that of
+`t`, followed by the change of degree from `X.dim s` to `Y.dim t`. -/
+theorem orientationEquiv_apply_eq_relativeTopCyclesMap {s : X.Idx} {t : Y.Idx}
+    (h : e.idxIso s = t) (ht : Y.dim t = X.dim s) (z : X.orientation s) :
+    e.orientationEquiv h z =
+      LinearEquiv.ofEq _ _ (orientation_def t).symm (cast (by rw [ht])
+        (relativeTopCyclesMap ℤ (map_subcomplex_le_subcomplex e hφ h)
+          (map_pseudomanifoldBoundary_le_pseudomanifoldBoundary e hφ h rfl ht)
+          (LinearEquiv.ofEq _ _ (orientation_def s) z))) :=
+  orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp e _ h ht _ _
+    (realizationPolyhedronPairIso_hom_comp_closedStratumPairHom e hφ h ht) z
 
 /-- **Transport of orientation modules along a map of vertices increasing on each face.** Let
 `φ` be a map of vertices that realizes `e` through the triangulations: the barycentric
@@ -465,6 +501,76 @@ theorem toFinsetFinsupp_orientationEquiv_apply {s : X.Idx} {t : Y.Idx}
     LinearEquiv.coe_ofEq_apply]
 
 end VertexMap
+
+/-! ### Strata of dimension zero -/
+
+section DimZero
+
+open PreAbstractSimplicialComplex AbstractSimplicialComplex
+
+/-- **Transport of orientation modules at a stratum of dimension zero.** Let `e.idxIso s = t`,
+where the subcomplex of `s` is the single vertex `v` and that of `t` the single vertex `w`, so
+that both strata have dimension `0` and both closed strata are points. Then the transport of
+orientation modules along `e` keeps the coefficient of the vertex: on functions on finite sets of
+vertices, it sends the function of `z` to the single function at `{w}` with the coefficient of
+`{v}` in `z`. -/
+theorem toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex (e : X.Iso Y)
+    {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) {v : X.triangulation.ι}
+    {w : Y.triangulation.ι} (hv : X.subcomplex s = PreAbstractSimplicialComplex.simplex {v})
+    (hw : Y.subcomplex t = PreAbstractSimplicialComplex.simplex {w}) (z : X.orientation s) :
+    OrderedSimplicialChain.toFinsetFinsupp ℤ (Y.dim t) (e.orientationEquiv h z).val =
+      Finsupp.single {w} (OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim s) z.val {v}) := by
+  have hs : X.dim s = 0 := by
+    obtain ⟨σ, hσ, hσc⟩ := (X.isPseudomanifold s).exists_facet
+    rw [hv, mem_simplex] at hσ
+    have := Finset.card_le_card hσ.2
+    rw [Finset.card_singleton] at this
+    omega
+  have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
+  -- The constant map of vertices to `w` is simplicial, maps the subcomplex of `s` onto that of
+  -- `t`, and the boundary subcomplexes in dimension `0` are empty.
+  have hwK : {w} ∈ Y.triangulation.K.toPreAbstractSimplicialComplex :=
+    Y.subcomplex_le t (hw ▸ self_mem_simplex.mpr (Finset.singleton_nonempty w))
+  let g : SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
+      Y.triangulation.K.toPreAbstractSimplicialComplex :=
+    ⟨fun _ ↦ w, fun σ hσ ↦ by
+      rwa [Finset.image_const
+        (X.triangulation.K.toPreAbstractSimplicialComplex.isRelLowerSet_faces hσ).1]⟩
+  have hM : (X.subcomplex s).map g ≤ Y.subcomplex t := by
+    rintro _ ⟨σ, hσ, rfl⟩
+    rw [hw]
+    refine mem_simplex.mpr ⟨Finset.image_nonempty.mpr ((X.subcomplex s).isRelLowerSet_faces hσ).1,
+      fun x hx ↦ ?_⟩
+    obtain ⟨_, -, rfl⟩ := Finset.mem_image.mp hx
+    exact Finset.mem_singleton_self w
+  have hB : ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)).map g ≤
+      (Y.subcomplex t).pseudomanifoldBoundary (X.dim s) := by
+    rintro _ ⟨σ, hσ, rfl⟩
+    obtain ⟨-, τ, hτ, hτc, -⟩ := mem_pseudomanifoldBoundary.mp hσ
+    rw [hs, Finset.card_eq_zero] at hτc
+    exact absurd ((X.subcomplex s).isRelLowerSet_faces hτ).1 (hτc ▸ Finset.not_nonempty_empty)
+  -- Both maps of pairs land in the closed stratum of `t`, which is a point.
+  have hpt (a b : (Y.closedStratumPair t).fst) : a = b :=
+    Subtype.ext (Y.eq_of_stratum_le_of_subcomplex_eq_simplex hw a.property b.property)
+  have hsq : (X.realizationPolyhedronPairIso s).hom ≫ e.closedStratumPairHom h =
+      realizationPolyhedronPairMap _ _ _ hM hB ≫ (polyhedronPairIsoOfDimEq t ht).hom :=
+    TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun _ ↦ hpt _ _)
+  have hsupp : OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim s) z.val =
+      Finsupp.single {v} (OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim s) z.val {v}) := by
+    refine Finsupp.eq_single_iff.mpr ⟨fun σ hσ ↦ ?_, rfl⟩
+    have hσs := (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).1
+    rw [hv, mem_simplex] at hσs
+    exact Finset.mem_singleton.mpr ((Finset.Nonempty.subset_singleton_iff hσs.1).mp hσs.2)
+  rw [orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp e g h ht hM hB hsq,
+    toFinsetFinsupp_cast t ht, toFinsetFinsupp_relativeTopCyclesMap_apply
+      (fun σ hσ ↦ Set.Subsingleton.strictMonoOn _ ?_)]
+  · rw [LinearEquiv.coe_ofEq_apply, hsupp, Finsupp.mapDomain_single, Finset.image_singleton,
+      Finsupp.single_eq_same]
+    simp only [g, SimplicialMap.coe_mk]
+  · rw [hv, mem_simplex] at hσ
+    exact (Finset.coe_singleton v ▸ Set.subsingleton_singleton).anti (Finset.coe_subset.mpr hσ.2)
+
+end DimZero
 
 end Iso
 

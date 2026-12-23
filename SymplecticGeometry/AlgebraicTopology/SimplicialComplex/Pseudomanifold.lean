@@ -67,8 +67,9 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.isPseudomanifold_simplex`,
   `PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`: a simplex on `k + 1` vertices is
   a pseudomanifold of dimension `k`, whose boundary is `simplexBoundary V`.
-* `PreAbstractSimplicialComplex.isPseudomanifold_zero_iff`: a pseudomanifold of dimension `0` is
-  a single vertex.
+* `PreAbstractSimplicialComplex.isPseudomanifold_zero_iff`,
+  `PreAbstractSimplicialComplex.IsPseudomanifold.eq_simplex_of_singleton_mem`: a pseudomanifold
+  of dimension `0` is a single vertex, the vertex of any of its faces.
 * `AbstractSimplicialComplex.isPseudomanifold_standardSuccSimplexBoundary_one`,
   `AbstractSimplicialComplex.pseudomanifoldBoundary_standardSuccSimplexBoundary_one`: the boundary
   of the standard `2`-simplex, a triangulated circle, is a pseudomanifold of dimension `1` with
@@ -486,6 +487,13 @@ theorem isPseudomanifold_zero_iff : K.IsPseudomanifold 0 ↔ ∃ v, K = simplex 
     exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
   · obtain ⟨hne, hsub⟩ := mem_simplex.mp hτ
     rwa [(Finset.Nonempty.subset_singleton_iff hne).mp hsub]
+
+variable {K} in
+/-- A pseudomanifold of dimension `0` that has the face `{v}` is the single vertex `v`. -/
+theorem IsPseudomanifold.eq_simplex_of_singleton_mem (h : K.IsPseudomanifold 0) {v : ι}
+    (hv : {v} ∈ K) : K = simplex {v} := by
+  obtain ⟨w, rfl⟩ := isPseudomanifold_zero_iff.mp h
+  rw [Finset.singleton_subset_singleton.mp (mem_simplex.mp hv).2]
 
 variable {K} in
 /-- A pseudomanifold of dimension `0` has finitely many vertices. -/

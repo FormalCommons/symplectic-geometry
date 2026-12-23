@@ -49,6 +49,14 @@ the isomorphism `hr.isoToPLCell` is realized in barycentric coordinates by the m
 `σ` replaced by its image under this map
 (`SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_default`).
 
+At a stratum `s` of dimension `0`, the subcomplex of `s` is one vertex `v`, the stratum subcomplex
+of `r` at `s` is the vertex of `r` at `Pi.single v 1`, and the closed stratum of `s` is a point.
+No map of vertices realizes `hr.isoToPLCell` in general, but on that point the constant map to
+the vertex of `r` does, and that suffices for the transport of orientation modules
+(`SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex`).
+So the fundamental chain of `z` for `r` has the coefficient of `{v}` in `z` on that vertex
+(`SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_of_dim_eq_zero`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.IsCompatible.fundamentalChain`: the fundamental chain of a stratum
@@ -75,6 +83,9 @@ the isomorphism `hr.isoToPLCell` is realized in barycentric coordinates by the m
 * `SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_default`: for the
   trivial retriangulation, the fundamental chain of `z`, on finite sets of vertices, is the chain
   of `z` with each vertex `v` replaced by `Pi.single v 1`.
+* `SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_of_dim_eq_zero`: at a
+  stratum of dimension `0` with vertex `v`, the fundamental chain of `z`, on finite sets of
+  vertices, is the coefficient of `{v}` in `z` at the vertex `Pi.single v 1` of `r`.
 
 ## References
 
@@ -284,6 +295,31 @@ theorem toFinsetFinsupp_fundamentalChain_default (s : X.Idx) (z : X.orientation 
       (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z)
   rw [isoToPLCell_apply]
   exact coe_default_e_symm_apply x
+
+
+/-! ### Strata of dimension zero -/
+
+open OrderedTriangulation.Retriangulation (Vertex) in
+/-- **The fundamental chain for a compatible retriangulation at a stratum of dimension zero.** Let
+`s` be a stratum of dimension `0` whose subcomplex has the face `{v}`, so that it is the single
+vertex `v`, and let `w` be the vertex of `r` at the point `Pi.single v 1`. Such a vertex exists,
+since `r.complex` subdivides the coordinate complex, whose vertices are the points
+`Pi.single v 1` (`Geometry.SimplicialComplex.IsSubdivision.vertices_subset`). As a function on
+finite sets of vertices, the fundamental chain of `z` for `r` is the single function at `{w}` with
+the coefficient of `{v}` in `z`. -/
+theorem toFinsetFinsupp_fundamentalChain_of_dim_eq_zero {s : X.Idx} (hs : X.dim s = 0)
+    {v : X.triangulation.ι} (hv : {v} ∈ X.subcomplex s) {w : Vertex r.complex}
+    (hw : w.val = Pi.single v 1) (z : X.orientation s) :
+    toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) =
+      Finsupp.single {w} (toFinsetFinsupp ℤ (X.dim s) z.val {v}) := by
+  rw [fundamentalChain_apply]
+  refine (PLCell.toFinsetFinsupp_fundamentalChain (X := hr.toPLCell) s _).trans
+    (Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex _ _
+      ((hs ▸ X.isPseudomanifold s :
+        (X.subcomplex s).IsPseudomanifold 0).eq_simplex_of_singleton_mem hv)
+      ((hs ▸ hr.isPseudomanifold_stratumSubcomplex s :
+        (stratumSubcomplex r s).IsPseudomanifold 0).eq_simplex_of_singleton_mem
+          (singleton_mem_stratumSubcomplex hv hw)) z)
 
 end IsCompatible
 
