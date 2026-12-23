@@ -366,17 +366,12 @@ private theorem realizationPolyhedronPairIso_hom_comp_closedStratumPairHom {s : 
       realizationPolyhedronPairMap _ _ _ (map_subcomplex_le_subcomplex e hφ h)
           (map_pseudomanifoldBoundary_le_pseudomanifoldBoundary e hφ h rfl ht) ≫
         (polyhedronPairIsoOfDimEq t ht).hom := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
+  refine closedStratumPair_hom_ext Y fun x ↦ ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
     closedStratumPairHom_fst_apply, realizationPolyhedronPairIso_hom_fst_apply,
     polyhedronPairIsoOfDimEq, polyhedronPairIso_hom_fst_apply,
-    coe_realizationPolyhedronPairMap_fst_apply]
-  apply Y.triangulation.e.symm.injective
-  apply Subtype.ext
-  rw [hφ, Homeomorph.symm_apply_apply, Homeomorph.symm_apply_apply,
-    SimplicialMap.realizationMap_val, coe_vertexSimplicialMap]
+    coe_realizationPolyhedronPairMap_fst_apply, hφ, Homeomorph.symm_apply_apply,
+    Homeomorph.symm_apply_apply, SimplicialMap.realizationMap_val, coe_vertexSimplicialMap]
 
 omit hφ in
 /-- The identification of the orientation module of `t` with singular homology, read in a degree

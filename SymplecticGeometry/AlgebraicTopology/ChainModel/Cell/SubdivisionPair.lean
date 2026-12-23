@@ -159,12 +159,7 @@ theorem realizationPolyhedronPairHom_comp_subdivisionPairHom [Fintype X.triangul
       subdivisionPairHom (Geometry.SimplicialComplex.IsSubdivision.refl _)
         (finite_faces_stratumComplex s) =
     subdivisionPairHom h hL := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
-  apply X.triangulation.e.symm.injective
-  apply Subtype.ext
-  apply DFunLike.coe_injective
+  refine closedStratumPair_hom_ext X fun x ↦ ?_
   rw [TopPair.Hom.fst_comp, TopCat.comp_app, coe_e_symm_subdivisionPairHom_fst_apply,
     coe_e_symm_subdivisionPairHom_fst_apply,
     Geometry.SimplicialComplex.IsSubdivision.coe_realizationPolyhedronPairHom_fst_apply,

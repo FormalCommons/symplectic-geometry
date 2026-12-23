@@ -83,12 +83,9 @@ theorem IsCompatible.realizationPolyhedronPairMap_stratumSimplicialMap_comp :
       (hr.toPLCell.realizationPolyhedronPairIso s).hom =
     subdivisionPairHom ((isCompatible_iff r).mp hr s)
       (r.finite_faces.subset Geometry.SimplicialComplex.restrictConvexHull_le) := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  apply Subtype.ext
-  apply X.triangulation.e.symm.injective
-  apply Subtype.ext
-  apply DFunLike.coe_injective
+  -- The closed stratum pairs of `hr.toPLCell` and of `X` agree by definition; the lemma is
+  -- taken for `X`, whose triangulation the right side is computed in.
+  refine closedStratumPair_hom_ext X fun x ↦ ?_
   refine Eq.trans ?_ (coe_e_symm_subdivisionPairHom_fst_apply _ _ x).symm
   rw [TopPair.Hom.fst_comp, TopCat.comp_app, realizationPolyhedronPairIso_hom_fst_apply]
   -- The vertex type and the triangulating complex of `hr.toPLCell` are those of
