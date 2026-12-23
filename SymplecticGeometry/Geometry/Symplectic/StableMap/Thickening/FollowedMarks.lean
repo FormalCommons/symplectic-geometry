@@ -35,7 +35,9 @@ the map, the divisor or the family, stated for `w`, `φ` and a set `D` of points
   mark, is followed, and its followed marks are the auxiliary marks
   (`CurveChart.Unfolding.followedMarks_of_forall_mem_closure_markNbhd`). For `D` the points that
   the map of a thickened map or trajectory sends into the divisor, this says that the map follows
-  its own extra marks.
+  its own extra marks. Both are the case of the auxiliary marks of the single-set lemmas
+  `CurveChart.Unfolding.followsMarks_of_markNbhd_inter_eq_singleton` and
+  `CurveChart.Unfolding.followedMarks_of_markNbhd_inter_eq_singleton`.
 * `SymplecticGeometry.CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`: for a family
   `D τ` of sets, indexed by a topological space, in which each auxiliary mark has a continuation
   at `τ₀` that is the only point where its neighbourhood meets `D τ`, the continuations are the
@@ -181,22 +183,6 @@ theorem followedMarks_mem_auxiliaryPositions (h : w.FollowsMarks φ hS D) :
 
 variable (w φ hS)
 
-/-- **A set through the auxiliary marks that meets the closure of each neighbourhood only in its
-mark follows the marks.** -/
-theorem followsMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr k) ∈ D)
-    (hcl : ∀ k, ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
-    w.FollowsMarks φ hS D := fun k ↦
-  ⟨_, ⟨w.point_inr_mem_markNbhd φ hS k, hD k⟩,
-    fun z ⟨hz, hzD⟩ ↦ hcl k z (subset_closure hz) hzD⟩
-
-/-- The followed marks of a set through the auxiliary marks that meets the closure of each
-neighbourhood only in its mark are the auxiliary marks. -/
-theorem followedMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr k) ∈ D)
-    (hcl : ∀ k, ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
-    followedMarks (w.followsMarks_of_forall_mem_closure_markNbhd φ hS hD hcl) =
-      m.point ∘ Sum.inr :=
-  funext fun k ↦ (eq_followedMarks _ (w.point_inr_mem_markNbhd φ hS k) (hD k)).symm
-
 /-- **A set that meets each neighbourhood in exactly one given point follows the marks**: if,
 for each `k`, the `k`-th neighbourhood meets `D` exactly in `t k`, then `D` follows the
 auxiliary marks. -/
@@ -211,6 +197,33 @@ theorem followedMarks_of_markNbhd_inter_eq_singleton {t : Fin r → Σ i, X i}
     (ht : ∀ k, w.markNbhd φ hS k ∩ D = {t k}) :
     followedMarks (w.followsMarks_of_markNbhd_inter_eq_singleton φ hS ht) = t :=
   funext fun k ↦ (eq_followedMarks _ ((ht k).ge rfl).1 ((ht k).ge rfl).2).symm
+
+/-- If `D` contains the `k`-th auxiliary mark and meets the closure of the `k`-th
+neighbourhood only there, then the `k`-th neighbourhood meets `D` exactly in that mark. -/
+theorem markNbhd_inter_eq_singleton_of_forall_mem_closure {k : Fin r}
+    (hD : m.point (.inr k) ∈ D)
+    (hcl : ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
+    w.markNbhd φ hS k ∩ D = {m.point (.inr k)} :=
+  Set.eq_singleton_iff_unique_mem.2 ⟨⟨w.point_inr_mem_markNbhd φ hS k, hD⟩,
+    fun z hz ↦ hcl z (subset_closure hz.1) hz.2⟩
+
+/-- **A set through the auxiliary marks that meets the closure of each neighbourhood only in its
+mark follows the marks.** This is `followsMarks_of_markNbhd_inter_eq_singleton` for the tuple of
+auxiliary marks. -/
+theorem followsMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr k) ∈ D)
+    (hcl : ∀ k, ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
+    w.FollowsMarks φ hS D :=
+  w.followsMarks_of_markNbhd_inter_eq_singleton φ hS fun k ↦
+    w.markNbhd_inter_eq_singleton_of_forall_mem_closure φ hS (hD k) (hcl k)
+
+/-- The followed marks of a set through the auxiliary marks that meets the closure of each
+neighbourhood only in its mark are the auxiliary marks. -/
+theorem followedMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr k) ∈ D)
+    (hcl : ∀ k, ∀ z ∈ closure (w.markNbhd φ hS k), z ∈ D → z = m.point (.inr k)) :
+    followedMarks (w.followsMarks_of_forall_mem_closure_markNbhd φ hS hD hcl) =
+      m.point ∘ Sum.inr :=
+  w.followedMarks_of_markNbhd_inter_eq_singleton φ hS fun k ↦
+    w.markNbhd_inter_eq_singleton_of_forall_mem_closure φ hS (hD k) (hcl k)
 
 section Family
 
