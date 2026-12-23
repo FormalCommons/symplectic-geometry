@@ -116,8 +116,9 @@ theorem mfderiv_faceMap_apply_one (α : A) {z : x.domain.punctured}
           x.domain.simplexCoord (v.flowLine τ) z - x.domain.simplexCoord x.flowLine z)) 0 1) := by
   set L := simplexFaceRetract α.val.fst.val.e
   set s := fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z
-  have hL (y : Fin n → ℝ) : HasFDerivAt L L.linear.toContinuousLinearMap y := by
-    refine (L.linear.toContinuousLinearMap.hasFDerivAt.add_const (L 0)).congr_of_eventuallyEq
+  -- the affine map `L` is its linear part plus a constant
+  have hL (y : Fin n → ℝ) : HasFDerivAt L L.linear.toContinuousLinearMap y :=
+    (L.linear.toContinuousLinearMap.hasFDerivAt.add_const (L 0)).congr_of_eventuallyEq
       (.of_forall fun y ↦ congrFun L.decomp y)
   have hD : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, E) (fun τ ↦ chartDisplacement I (x.u z) (v.u τ z)) 0
       (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0) :=
