@@ -153,8 +153,7 @@ of its Hamiltonian, such that
   `-A`.
 
 A pre-trajectory has at most one capping (`Capping.instSubsingleton`): its disc classes are
-carried along the cylinders from `q`. It has one exactly when this transport, done level by
-level, ends at `p`. -/
+carried along the cylinders from `q`. -/
 structure Capping where
   /-- The capped orbits at the punctures, each with the vertex of its Hamiltonian. -/
   orbit : Fin (x.domain.length + 2) → Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)
