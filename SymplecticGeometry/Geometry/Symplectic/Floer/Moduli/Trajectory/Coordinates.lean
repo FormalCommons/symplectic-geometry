@@ -263,6 +263,16 @@ theorem cylinderCoord_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     D.cylinderCoord (D.cylinderPoint i p) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
   rw [coe_cylinderPoint, cylinderCoord_mk_cylinders, Complex.cylinderCoord_cylinderExp]
 
+/-- Two points of a cylinder agree exactly when their coordinates `s` agree and their coordinates
+`t` agree modulo `1`. -/
+theorem cylinderPoint_eq_cylinderPoint_iff {i : Fin (D.length + 1)} {p p' : ℝ × ℝ} :
+    D.cylinderPoint i p = D.cylinderPoint i p' ↔
+      p.1 = p'.1 ∧ (p.2 : AddCircle (1 : ℝ)) = p'.2 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · simpa using congrArg D.cylinderCoord (congrArg Subtype.val h)
+  · ext1
+    rw [coe_cylinderPoint, coe_cylinderPoint, h.1, h.2]
+
 /-- **Every point of the punctured domain on a cylinder has coordinates.** A point `z` of the
 cylinder `i` whose class lies in the punctured domain is `cylinderPoint i (s, t)` for some
 `(s, t)`. -/

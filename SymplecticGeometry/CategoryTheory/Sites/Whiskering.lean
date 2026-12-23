@@ -148,6 +148,12 @@ def sheafComposeIhomTensorIso :
   sheafComposeMapIso J (MonoidalClosed.ihomCurryNatIso x y) ≪≫
     sheafComposeCompIso J (ihom x) (ihom y)
 
+theorem sheafComposeIhomTensorIso_def :
+    sheafComposeIhomTensorIso (J := J) x y =
+      sheafComposeMapIso J (MonoidalClosed.ihomCurryNatIso x y) ≪≫
+        sheafComposeCompIso J (ihom x) (ihom y) :=
+  (rfl)
+
 /-- The component of `sheafComposeIhomTensorIso x y` at a sheaf `F` and an object `U` is internal
 currying `MonoidalClosed.ihomCurry x y (F.obj.obj U)`, the forward map of the isomorphism
 `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/

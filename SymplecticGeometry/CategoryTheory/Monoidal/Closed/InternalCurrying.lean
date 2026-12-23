@@ -7,18 +7,20 @@ module
 
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import TauCeti.CategoryTheory.Monoidal.Closed.Basic
 
+import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 import TauCeti.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
-# Naturality of internal currying
+# Naturality and associativity of internal currying
 
 For objects `x y` of a monoidal category with the needed `Closed` instances, Mathlib's
 `CategoryTheory.MonoidalClosed.ihomCurryIso x y z : (ihom (x ⊗ y)).obj z ≅
 (ihom y).obj ((ihom x).obj z)` is natural in `z`. This file proves that naturality and assembles
-the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ihom y`. It also proves
-the naturality in `x`, and the naturality in `x` and `y` together, along a tensor product of
-morphisms `f ⊗ g`.
+the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ihom y`, which it shows
+to be coherent with the associator of `C`. It also proves the naturality in `x`, and the
+naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g`.
 
 ## Main results
 
@@ -32,6 +34,11 @@ morphisms `f ⊗ g`.
 * `CategoryTheory.MonoidalClosed.preservesColimitsOfShape_ihom_tensor`: through
   `ihomCurryNatIso`, `ihom (x ⊗ y)` preserves the colimits of a shape that `ihom x` and `ihom y`
   preserve.
+* `CategoryTheory.MonoidalClosed.ihomCurry_comp_ihom_map_ihomCurry`,
+  `CategoryTheory.MonoidalClosed.ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom`,
+  `CategoryTheory.MonoidalClosed.ihomCurryNatIso_trans_isoWhiskerRight_trans_associator`:
+  currying a function of three variables is coherent with the associator, on components, as
+  natural transformations and as isomorphisms `ihom ((x ⊗ y) ⊗ z) ≅ ihom x ⋙ ihom y ⋙ ihom z`.
 * `CategoryTheory.MonoidalClosed.pre_whiskerRight_app_comp_ihomCurryIso_hom`: naturality of
   `ihomCurryIso x y z` in `x`; and `CategoryTheory.MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`,
   naturality of `ihomCurry x y z` along `f ⊗ g`.
@@ -39,6 +46,7 @@ morphisms `f ⊗ g`.
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
 `y`, does.
+The coherence with the associator is proved the same way, by uncurrying three times.
 -/
 
 public section
@@ -135,6 +143,56 @@ theorem ihom_map_ihom_map_comp_ihomUncurry (x y : C) [Closed x] [Closed y] [Clos
     (ihom y).map ((ihom x).map f) ≫ ihomUncurry x y z' =
       ihomUncurry x y z ≫ (ihom (x ⊗ y)).map f := by
   simpa using (ihomCurryNatIso x y).inv.naturality f
+
+/-- Internal currying is coherent with the associator, componentwise. As maps
+`C((x ⊗ y) ⊗ z, w) ⟶ C(z, C(y, C(x, w)))`, splitting off `z` from `x ⊗ y` and then `y` from `x`
+agrees with precomposing by `(α_ x y z).inv`, splitting off `y ⊗ z` from `x` and then `z` from
+`y`. -/
+@[reassoc]
+theorem ihomCurry_comp_ihom_map_ihomCurry (x y z : C) [Closed x] [Closed y] [Closed z]
+    [Closed (x ⊗ y)] [Closed (y ⊗ z)] [Closed ((x ⊗ y) ⊗ z)] [Closed (x ⊗ (y ⊗ z))] (w : C) :
+    ihomCurry (x ⊗ y) z w ≫ (ihom z).map (ihomCurry x y w) =
+      (pre (α_ x y z).inv).app w ≫ ihomCurry x (y ⊗ z) w ≫ ihomCurry y z ((ihom x).obj w) := by
+  apply uncurry_injective
+  apply uncurry_injective
+  apply uncurry_injective
+  rw [uncurry_natural_right, ← ihomCurryIso_hom x y w, uncurry_uncurry_comp_ihomCurryIso_hom,
+    ← Category.assoc, ← ihomCurryIso_hom y z, uncurry_uncurry_comp_ihomCurryIso_hom,
+    uncurry_natural_left, uncurry_natural_left, ← ihomCurryIso_hom x (y ⊗ z) w,
+    uncurry_natural_left, ihomCurryIso_hom, uncurry_uncurry_ihomCurry, uncurry_uncurry_ihomCurry,
+    associator_inv_naturality_right_assoc, id_tensor_pre_app_comp_ev]
+  simp only [Functor.id_obj, ← Category.assoc]
+  congr 1
+  monoidal
+
+/-- Internal currying is coherent with the associator, as natural transformations
+`ihom ((x ⊗ y) ⊗ z) ⟶ ihom x ⋙ ihom y ⋙ ihom z`: `ihomCurryNatIso (x ⊗ y) z` followed by
+`ihomCurryNatIso x y` under `ihom z` agrees with precomposition by `(α_ x y z).inv` followed by
+`ihomCurryNatIso x (y ⊗ z)` and `ihomCurryNatIso y z` after `ihom x`. -/
+theorem ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom (x y z : C) [Closed x]
+    [Closed y] [Closed z] [Closed (x ⊗ y)] [Closed (y ⊗ z)] [Closed ((x ⊗ y) ⊗ z)]
+    [Closed (x ⊗ (y ⊗ z))] :
+    (ihomCurryNatIso (x ⊗ y) z).hom ≫ Functor.whiskerRight (ihomCurryNatIso x y).hom (ihom z) ≫
+        (Functor.associator (ihom x) (ihom y) (ihom z)).hom =
+      pre (α_ x y z).inv ≫ (ihomCurryNatIso x (y ⊗ z)).hom ≫
+        Functor.whiskerLeft (ihom x) (ihomCurryNatIso y z).hom := by
+  ext w
+  simp [ihomCurry_comp_ihom_map_ihomCurry]
+
+/-- Internal currying is coherent with the associator, as isomorphisms
+`ihom ((x ⊗ y) ⊗ z) ≅ ihom x ⋙ ihom y ⋙ ihom z`: `ihomCurryNatIso (x ⊗ y) z` followed by
+`ihomCurryNatIso x y` under `ihom z` is the isomorphism `Iso.ihomCongrLeft` of the associator,
+with forward map `pre (α_ x y z).inv`, followed by
+`ihomCurryNatIso x (y ⊗ z)` and `ihomCurryNatIso y z` after `ihom x`. -/
+theorem ihomCurryNatIso_trans_isoWhiskerRight_trans_associator (x y z : C) [Closed x]
+    [Closed y] [Closed z] [Closed (x ⊗ y)] [Closed (y ⊗ z)] [Closed ((x ⊗ y) ⊗ z)]
+    [Closed (x ⊗ (y ⊗ z))] :
+    ihomCurryNatIso (x ⊗ y) z ≪≫ Functor.isoWhiskerRight (ihomCurryNatIso x y) (ihom z) ≪≫
+        Functor.associator (ihom x) (ihom y) (ihom z) =
+      (α_ x y z).ihomCongrLeft ≪≫ ihomCurryNatIso x (y ⊗ z) ≪≫
+        Functor.isoWhiskerLeft (ihom x) (ihomCurryNatIso y z) := by
+  ext1
+  simpa using ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom x y z
 
 open Limits in
 /-- If `ihom x` and `ihom y` preserve colimits of shape `K`, then so does `ihom (x ⊗ y)`, which is

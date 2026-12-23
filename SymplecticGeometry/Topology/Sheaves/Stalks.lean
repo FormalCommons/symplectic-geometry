@@ -116,6 +116,8 @@ sheaves of abelian groups, and the proof follows it.
   morphisms that agree on every stalk are equal, and
   `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward are
   equal if they agree on the stalks at the points of the range of the map.
+* `TopCat.Sheaf.stalkFunctor_map_comp_hom_apply`: for sheaves in a concrete category, the stalk
+  map of a composite `a ≫ b` is that of `a` followed by that of `b`, on elements.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
   point outside the closure of the range of `f` is zero.
 -/
@@ -704,6 +706,23 @@ theorem stalkFunctor_map_eqToHom_hom {C : Type u} [Category.{v} C] [HasColimits.
       eqToHom (congrArg (fun F : X.Sheaf C ↦ F.presheaf.stalk x) h) := by
   subst h
   simp
+
+section Concrete
+
+variable {C : Type u} [Category.{v} C] {FC : C → C → Type*} {CC : C → Type v}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{v} C FC] [HasColimits.{v} C]
+
+/-- For sheaves with values in a concrete category, the map on stalks at `x` of a composite
+`a ≫ b` of morphisms of sheaves sends an element `s` of the stalk of the source to the image under
+the stalk map of `b` of the image of `s` under the stalk map of `a`. Rewriting with it repeatedly
+reads the stalk map of a composite of several morphisms one step at a time. -/
+theorem stalkFunctor_map_comp_hom_apply {F G H : X.Sheaf C} (a : F ⟶ G) (b : G ⟶ H) (x : X)
+    (s : ToType ((Presheaf.stalkFunctor C x).obj F.presheaf)) :
+    (Presheaf.stalkFunctor C x).map (a ≫ b).hom s =
+      (Presheaf.stalkFunctor C x).map b.hom ((Presheaf.stalkFunctor C x).map a.hom s) := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ConcreteCategory.comp_apply]
+
+end Concrete
 
 section Zero
 

@@ -63,6 +63,13 @@ define the stalks at every point of `X` and of `Y`, by Mathlib's
 colimits; so for the twist by a finitely presented module `L`, the pullback of `Hom(L, F)` is
 `Hom(L, f^* F)`.
 
+The comparison is natural in the functor `G`, and for a composite `G ⋙ G'` it is the comparison
+for `G'` followed by `G'` applied to the comparison for `G`; both are checked on sections against
+the unit of `f^* ⊣ f_*`, by `TopCat.Sheaf.pullback_hom_ext`. Together they show that the
+comparison for the twist `Hom(L₁ ⊗ L₂, -)` matches those for `Hom(L₁, -)` and `Hom(L₂, -)` under
+the currying isomorphism `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which is the image of
+`MonoidalClosed.ihomCurryNatIso` followed by `CategoryTheory.sheafComposeCompIso`.
+
 ## Main declarations
 
 * `TopCat.Presheaf.stalkCompIso`: the isomorphism `(F ⋙ G)_x ≅ G(F_x)`, with its germ lemma
@@ -77,6 +84,9 @@ colimits; so for the twist by a finitely presented module `L`, the pullback of `
 * `TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`: on stalks, the
   isomorphism `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso` is internal currying at the stalk `F_x`.
+* `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply`: for a
+  linear equivalence `e : L ⊗ L' ≃ M`, the twist `Hom(M, F) ≅ Hom(L ⊗ L', F)` by `e` followed by
+  that currying sends, on stalks, a linear map `g : M ⟶ F_x` to `l' ↦ (l ↦ g (e (l ⊗ l')))`.
 * `TopCat.Presheaf.stalkCompIso_ihom_hom_germ_apply`: the isomorphism on germs for the twist
   `F ⋙ ihom L` of a presheaf of modules by a module.
 * `TopCat.Sheaf.sheafPushforwardContinuousCompSheafComposeIso_hom_comp_pushforwardObjObjIso_hom`:
@@ -99,6 +109,12 @@ colimits; so for the twist by a finitely presented module `L`, the pullback of `
   `TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom`,
   and for the twist by a module, on the germ of a morphism `Q ⟶ f^* F`,
   `TopCat.Sheaf.stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply`.
+* `TopCat.Sheaf.pullbackSheafComposeComparison_naturality`: the comparison is natural in `G`,
+  with its form at a sheaf, `TopCat.Sheaf.pullbackSheafComposeComparison_naturality_app`.
+* `TopCat.Sheaf.pullbackSheafComposeComparison_comp_app`: the comparison for `G ⋙ G'`, read
+  through `CategoryTheory.sheafComposeCompIso`.
+* `TopCat.Sheaf.pullbackSheafComposeComparison_ihom_tensor_app`: the comparison is compatible
+  with currying the twists, `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
 -/
 
 public section
@@ -277,6 +293,58 @@ theorem stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply
   exact ModuleCat.pre_app_hom_apply u _ _ l
 
 end Ihom
+
+section IhomTensorEquiv
+
+open MonoidalCategory
+
+variable {k : Type u} [CommRing k] {L L' M : Type u} [AddCommGroup L] [Module k L]
+  [AddCommGroup L'] [Module k L'] [AddCommGroup M] [Module k M]
+  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k L))]
+  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k L'))]
+  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k M))]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k L))]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k L'))]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k L ⊗ ModuleCat.of k L'))]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (ModuleCat.of k M))]
+
+/-- For a linear equivalence `e : L ⊗ L' ≃ M` of `k`-modules and a sheaf `F` of `k`-modules, take
+the twist `Hom(M, F) ≅ Hom(L ⊗ L', F)` by precomposition with `e`, followed by the currying
+`Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`. Read
+the stalks of `Hom(M, F)` and of `Hom(L', Hom(L, F))` at `x` as `Hom(M, F_x)` and
+`Hom(L', Hom(L, F_x))` through `stalkCompIso`. Then the stalk map at `x` of the composite sends a
+linear map `g : M ⟶ F_x` to the map `l' ↦ (l ↦ g (e (l ⊗ l')))`. -/
+theorem stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply
+    (e : TensorProduct k L L' ≃ₗ[k] M) (F : X.Sheaf (ModuleCat.{u} k))
+    (s : ↑(stalk (F.presheaf ⋙ ihom (ModuleCat.of k M)) x)) (l : L) (l' : L') :
+    ((stalkCompIso (ihom (ModuleCat.of k L)) x F.presheaf).hom
+        (((stalkCompIso (ihom (ModuleCat.of k L')) x
+            ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F).obj).hom
+          ((stalkFunctor _ x).map
+            ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k L)
+              (ModuleCat.of k L')).hom.app F).hom
+            ((stalkFunctor _ x).map
+              ((sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
+                e.toModuleIso.op)).hom.app F).hom s))).hom l')).hom l =
+      ((stalkCompIso (ihom (ModuleCat.of k M)) x F.presheaf).hom s).hom (e (l ⊗ₜ l')) := by
+  -- the instance for `ihom (L ⊗ L')`, for the module `L ⊗[k] L'` that `e` starts from
+  have : PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (ModuleCat.of k (TensorProduct k L L'))) :=
+    MonoidalClosed.preservesColimitsOfShape_ihom_tensor (ModuleCat.of k L) (ModuleCat.of k L')
+  have hB := fun z ↦ ConcreteCategory.congr_hom
+    (stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp (ModuleCat.of k L)
+      (ModuleCat.of k L') F (x := x)) z
+  simp only [ConcreteCategory.comp_apply] at hB
+  -- `hB` gives the goal up to `ModuleCat.ihom_map_hom_apply`, at an element of the stalk of
+  -- `F ⋙ ihom (L ⊗ L')`. The goal has an element of the stalk of
+  -- `F ⋙ ihom (ModuleCat.of k (L ⊗[k] L'))`, the same object once `ModuleCat.of` and the
+  -- monoidal structure are unfolded.
+  refine (congrArg (fun φ ↦ ModuleCat.Hom.hom (ModuleCat.Hom.hom φ l') l) (hB _)).trans ?_
+  rw [MonoidalClosed.ihomCurryIso_hom, ModuleCat.ihomCurry_hom_apply_hom_apply,
+    sheafComposeMapIso_hom]
+  exact stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply x _
+    e.toModuleIso.hom F s (l ⊗ₜ l')
+
+end IhomTensorEquiv
 
 end Presheaf
 
@@ -522,6 +590,119 @@ theorem stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_h
     ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end Pullback
+
+section PullbackFunctor
+
+variable {A : Type v} {B : Type w} {D : Type w'} [Category.{u} A] [Category.{u} B]
+  [Category.{u} D]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {FB : B → B → Type*} {CB : B → Type u} [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)]
+  [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
+  [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  {FD : D → D → Type*} {CD : D → Type u} [∀ X Y, FunLike (FD X Y) (CD X) (CD Y)]
+  [ConcreteCategory.{u} D FD] [HasColimits D] [HasLimits D]
+  [PreservesLimits (CategoryTheory.forget D)] [PreservesFilteredColimits (CategoryTheory.forget D)]
+  [(CategoryTheory.forget D).ReflectsIsomorphisms]
+  {X Y : TopCat.{u}} (f : X ⟶ Y)
+
+/-- The comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` is natural in the functor `G`: for a
+natural transformation `η : G ⟶ G'`, the pullback of `η` at `F` followed by the comparison for
+`G'` is the comparison for `G` followed by `η` at `f^* F`. -/
+@[reassoc]
+theorem pullbackSheafComposeComparison_naturality_app {G G' : A ⥤ B} (η : G ⟶ G')
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [(Opens.grothendieckTopology X).HasSheafCompose G']
+    [(Opens.grothendieckTopology Y).HasSheafCompose G'] (F : Y.Sheaf A) :
+    (pullback B f).map ((sheafCompose_map _ η).app F) ≫
+        (pullbackSheafComposeComparison G' f).app F =
+      (pullbackSheafComposeComparison G f).app F ≫
+        (sheafCompose_map _ η).app ((pullback A f).obj F) := by
+  refine pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  simp [← pullbackPushforwardUnit_naturality_app_assoc,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
+
+/-- The comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` is natural in the functor `G`, as an
+equality of natural transformations: `pullbackSheafComposeComparison_naturality_app` at every
+sheaf. -/
+@[reassoc]
+theorem pullbackSheafComposeComparison_naturality {G G' : A ⥤ B} (η : G ⟶ G')
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [(Opens.grothendieckTopology X).HasSheafCompose G']
+    [(Opens.grothendieckTopology Y).HasSheafCompose G'] :
+    Functor.whiskerRight (sheafCompose_map _ η) (pullback B f) ≫
+        pullbackSheafComposeComparison G' f =
+      pullbackSheafComposeComparison G f ≫
+        Functor.whiskerLeft (pullback A f) (sheafCompose_map _ η) :=
+  NatTrans.ext (funext fun F ↦ pullbackSheafComposeComparison_naturality_app f η F)
+
+/-- The comparison morphism for a composite functor `G ⋙ G'` is the comparison for `G'` at `G ∘ F`
+followed by `G'` applied to the comparison for `G`, once both ends are read through
+`CategoryTheory.sheafComposeCompIso`, which identifies `(G ⋙ G') ∘ F` with `G' ∘ (G ∘ F)`. -/
+@[reassoc]
+theorem pullbackSheafComposeComparison_comp_app (G : A ⥤ B) (G' : B ⥤ D)
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [(Opens.grothendieckTopology X).HasSheafCompose G']
+    [(Opens.grothendieckTopology Y).HasSheafCompose G']
+    [(Opens.grothendieckTopology X).HasSheafCompose (G ⋙ G')]
+    [(Opens.grothendieckTopology Y).HasSheafCompose (G ⋙ G')] (F : Y.Sheaf A) :
+    (pullbackSheafComposeComparison (G ⋙ G') f).app F ≫
+        (sheafComposeCompIso _ G G').hom.app ((pullback A f).obj F) =
+      (pullback D f).map ((sheafComposeCompIso _ G G').hom.app F) ≫
+        (pullbackSheafComposeComparison G' f).app ((sheafCompose _ G).obj F) ≫
+          (sheafCompose _ G').map ((pullbackSheafComposeComparison G f).app F) := by
+  refine pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  simp [← pullbackPushforwardUnit_naturality_app_assoc, ← Functor.map_comp,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
+
+end PullbackFunctor
+
+section PullbackIhomTensor
+
+open MonoidalCategory
+
+variable {A : Type v} [Category.{u} A] [MonoidalCategory A] [MonoidalClosed A]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {X Y : TopCat.{u}} (f : X ⟶ Y) (L₁ L₂ : A)
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L₁)]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L₁)]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L₂)]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L₂)]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (L₁ ⊗ L₂))]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom (L₁ ⊗ L₂))]
+
+/-- The comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` is compatible with currying the twists:
+for the twist `Hom(L₁ ⊗ L₂, -)`, the comparison followed by the currying isomorphism
+`Hom(L₁ ⊗ L₂, f^* F) ≅ Hom(L₂, Hom(L₁, f^* F))` of `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
+is the pullback of the currying isomorphism for `F`, followed by the comparison for `Hom(L₂, -)`
+at `Hom(L₁, F)` and by `Hom(L₂, -)` applied to the comparison for `Hom(L₁, -)` at `F`. When the
+three twists preserve the colimits that define stalks, for instance for finitely presented modules
+`L₁` and `L₂`, the comparisons are the isomorphisms `pullbackSheafComposeIso`
+(`pullbackSheafComposeIso_hom`). -/
+@[reassoc]
+theorem pullbackSheafComposeComparison_ihom_tensor_app (F : Y.Sheaf A) :
+    (pullbackSheafComposeComparison (ihom (L₁ ⊗ L₂)) f).app F ≫
+        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app ((pullback A f).obj F) =
+      (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F) ≫
+        (pullbackSheafComposeComparison (ihom L₂) f).app ((sheafCompose _ (ihom L₁)).obj F) ≫
+          (sheafCompose _ (ihom L₂)).map ((pullbackSheafComposeComparison (ihom L₁) f).app F) := by
+  simp only [CategoryTheory.Sheaf.sheafComposeIhomTensorIso_def, Iso.trans_hom,
+    NatTrans.comp_app, sheafComposeMapIso_hom]
+  rw [← pullbackSheafComposeComparison_naturality_app_assoc,
+    pullbackSheafComposeComparison_comp_app, Functor.map_comp, Category.assoc]
+
+end PullbackIhomTensor
 
 section PullbackIhom
 
