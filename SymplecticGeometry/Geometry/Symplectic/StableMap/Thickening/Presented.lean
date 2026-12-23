@@ -33,7 +33,7 @@ The space of compact subsets of `M × ((α : A) → α.val.chart.X)` is first co
 pseudo-metrizable (`SymplecticGeometry.StableMap.firstCountableTopology_compacts_chart`): each
 compact set lies in an open box whose factors are metrizable. So the presented maps are first
 countable when the parameter space is
-(`SymplecticGeometry.StableMap.PresentedMap.instFirstCountableTopology`).
+(`SymplecticGeometry.StableMap.PresentedMap.firstCountableTopology`).
 
 Each point of a thickened space has a chosen presented map,
 `SymplecticGeometry.StableMap.thickened.toPresented`, the image of a representative, whose graph
@@ -189,10 +189,10 @@ end PresentedMap
 
 /-- **The compact subsets of `M` times the total spaces of the charts form a first countable
 space** for a pseudo-metrizable `M`. The total spaces of the charts need not be metrizable, but
-each compact subset of `M × ∀ α : A, 𝒞 α` lies in an open box `M × ∏ α, U α` with every `U α`
-metrizable (`IsCompact.exists_isOpen_superset_metrizableSpace`: the total spaces are locally
-compact and Hausdorff, and their points have second countable open neighbourhoods), and
-`TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact` applies. -/
+each compact subset of `M × ∀ α : A, α.val.chart.X` lies in an open box `M × ∏ α, U α` with
+every `U α` metrizable (`IsCompact.exists_isOpen_superset_metrizableSpace`: the total spaces
+are locally compact and Hausdorff, and their points have second countable open neighbourhoods),
+and `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact` applies. -/
 instance firstCountableTopology_compacts_chart [TopologicalSpace.PseudoMetrizableSpace M] :
     FirstCountableTopology (TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X))) := by
   refine TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact fun K hK ↦ ?_
@@ -215,7 +215,7 @@ instance firstCountableTopology_compacts_chart [TopologicalSpace.PseudoMetrizabl
 /-- **The presented maps form a first countable space** when the space of parameters is first
 countable and the manifold is pseudo-metrizable, the graph map being inducing into a product of
 first countable spaces (`firstCountableTopology_compacts_chart`). -/
-instance PresentedMap.instFirstCountableTopology [TopologicalSpace P] [FirstCountableTopology P]
+instance PresentedMap.firstCountableTopology [TopologicalSpace P] [FirstCountableTopology P]
     [TopologicalSpace.PseudoMetrizableSpace M] :
     FirstCountableTopology (PresentedMap Jfam β A) :=
   PresentedMap.isInducing_graph.firstCountableTopology
@@ -299,22 +299,15 @@ variable (A) in
 /-- **The presented map of a point of a thickened space**: the presented map of a chosen thickened
 map of its class. -/
 def toPresented (c : thickened Jfam g n β A) : PresentedMap Jfam β A :=
-  (ObjectProperty.IsoClasses.exists_mk_eq c).choose.toPresentedMap
-
-/-- The chosen thickened map of the class of `x` is isomorphic to `x`. -/
-private theorem nonempty_hom_choose_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    Nonempty ((ObjectProperty.IsoClasses.exists_mk_eq
-      (ObjectProperty.IsoClasses.mk (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x))
-        x hx)).choose ⟶ x) :=
-  (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).mp
-    (ObjectProperty.IsoClasses.exists_mk_eq _).choose_spec.choose_spec
+  c.out.toPresentedMap
 
 /-- The parameter of the presented map of a point is the parameter of the point. -/
 @[simp]
 theorem p_toPresented (c : thickened Jfam g n β A) : (toPresented A c).p = thickened.param A c := by
   induction c using ObjectProperty.IsoClasses.ind with
   | h x hx =>
-    obtain ⟨f⟩ := nonempty_hom_choose_mk x hx
+    obtain ⟨f⟩ := ObjectProperty.IsoClasses.nonempty_hom_out_mk
+      (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)) hx
     rw [toPresented, ThickenedMap.p_toPresentedMap, ThickenedMap.p_eq_of_hom f, param_mk]
 
 /-- The vectors of the presented map of a point are the values of the Kuranishi maps. -/
@@ -323,14 +316,16 @@ theorem e_toPresented (c : thickened Jfam g n β A) (α : A) :
     (toPresented A c).e α = kuranishi A α c := by
   induction c using ObjectProperty.IsoClasses.ind with
   | h x hx =>
-    obtain ⟨f⟩ := nonempty_hom_choose_mk x hx
+    obtain ⟨f⟩ := ObjectProperty.IsoClasses.nonempty_hom_out_mk
+      (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)) hx
     rw [toPresented, ThickenedMap.e_toPresentedMap, ThickenedMap.e_eq_of_hom f, kuranishi_mk]
 
 /-- The points of the bases of the presented map of the class of `x` are those of `x`. -/
 @[simp]
 theorem b_toPresented_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
     (toPresented A (ObjectProperty.IsoClasses.mk x hx)).b = x.b := by
-  obtain ⟨f⟩ := nonempty_hom_choose_mk x hx
+  obtain ⟨f⟩ := ObjectProperty.IsoClasses.nonempty_hom_out_mk
+      (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)) hx
   rw [toPresented, ThickenedMap.b_toPresentedMap]
   exact funext (ThickenedMap.b_eq_of_hom f)
 
@@ -338,7 +333,8 @@ theorem b_toPresented_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
 @[simp]
 theorem chartImage_toPresented_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
     (toPresented A (ObjectProperty.IsoClasses.mk x hx)).chartImage = x.chartImage := by
-  obtain ⟨f⟩ := nonempty_hom_choose_mk x hx
+  obtain ⟨f⟩ := ObjectProperty.IsoClasses.nonempty_hom_out_mk
+      (P := fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)) hx
   rw [toPresented, ThickenedMap.chartImage_toPresentedMap, ThickenedMap.chartImage_eq_of_hom f]
 
 /-- **The graph of the presented map of a point is the graph of the point.** -/
@@ -373,7 +369,7 @@ end thickened
 the space of parameters is first countable and the manifold is pseudo-metrizable, so that
 continuity at a point of a thickened space can be checked along sequences: the map to the
 presented maps is inducing (`thickened.isInducing_toPresented`), and the presented maps are first
-countable (`PresentedMap.instFirstCountableTopology`). -/
+countable (`PresentedMap.firstCountableTopology`). -/
 theorem firstCountableTopology_thickened [TopologicalSpace P] [FirstCountableTopology P]
     [TopologicalSpace.PseudoMetrizableSpace M] (hA : A ≠ ∅) :
     FirstCountableTopology (thickened Jfam g n β A) :=
