@@ -31,8 +31,7 @@ Faces of isomorphisms are compatible with identities, inverses and composites
 greatest stratum (`PLCell.Iso.face_top`) and with faces of faces (`PLCell.Iso.face_face`), up to
 the isomorphisms `eqToHom` where the indices agree only propositionally. They are what one needs
 to compare isomorphisms of cells with the identifications of faces of cells, as the
-compatibility of the isomorphisms of MF-sets with faces does [Pardon2016, §8.7.1]. Each of them
-is proved by `CategoryTheory.ConcreteCategory.hom_ext` and `simp` on the maps of points.
+compatibility of the isomorphisms of MF-sets with faces does [Pardon2016, §8.7.1].
 
 ## Main definitions
 
@@ -75,11 +74,6 @@ universe u
 variable {X Y Z : PLCell.{u}}
 
 /-! ### Isomorphisms given by equalities of cells -/
-
-/-- The inverse of the isomorphism of cells given by `h : X = Y` is that given by `h.symm`. -/
-@[simp]
-theorem symm_eqToHom (h : X = Y) : Iso.symm (eqToHom h) = eqToHom h.symm := by
-  rw [← inv_def, inv_eqToHom]
 
 /-- The isomorphism of cells given by `h : X = Y` maps a point `x` to `x`, cast along the
 equality of the underlying types. -/
@@ -194,8 +188,7 @@ theorem face_top (f : X ⟶ Y) :
     face f ⊤ ≫ eqToHom (congrArg Y.face (Iso.idxIso f).map_top) ≫ Y.faceTopIso =
       X.faceTopIso ≫ f := by
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
-  -- `faceTopIso` is an isomorphism of cells; `hom_def` reads it as a morphism.
-  simp [hom_def Y.faceTopIso, hom_def X.faceTopIso]
+  simp
 
 /-- The face at `t` of the face of `f : X ⟶ Y` at `s`, read through the isomorphisms
 `faceFaceIso` of faces of faces with faces (and the isomorphism `eqToHom` between the faces of `Y`
@@ -205,8 +198,7 @@ theorem face_face (f : X ⟶ Y) (s : X.Idx) (t : (X.face s).Idx) :
       eqToHom (congrArg Y.face (face_idxIso_apply_coe f s t)) =
       X.faceFaceIso s t ≫ face f t.val := by
   refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
-  -- `faceFaceIso` is an isomorphism of cells; `hom_def` reads it as a morphism.
-  simp [hom_def (Y.faceFaceIso _ _), hom_def (X.faceFaceIso _ _)]
+  simp
 
 end Iso
 

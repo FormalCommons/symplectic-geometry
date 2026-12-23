@@ -187,7 +187,7 @@ simplex, whose vertices lie in the stratum and whose interior does not.
 
 public section
 
-open Set
+open CategoryTheory Set
 
 namespace SymplecticGeometry
 
@@ -615,7 +615,7 @@ theorem IsCompatible.toPLCell_dim (s : hr.toPLCell.Idx) : hr.toPLCell.dim s = X.
 /-- The isomorphism of cells from `X` to the cell triangulated by a compatible retriangulation
 `r`: the identity of the underlying space, as the inverse of
 `OrderedTriangulation.Retriangulation.toPLHomeomorph`, and the identity of the strata. -/
-noncomputable def IsCompatible.isoToPLCell : Iso X hr.toPLCell where
+noncomputable def IsCompatible.isoToPLCell : X ⟶ hr.toPLCell where
   toPLHomeomorph := r.toPLHomeomorph.symm
   idxIso := OrderIso.refl X.Idx
   stratum_apply' x := by simp
@@ -632,15 +632,14 @@ theorem IsCompatible.isoToPLCell_toPLHomeomorph :
 to itself. -/
 @[simp]
 theorem IsCompatible.isoToPLCell_apply (x : X) : hr.isoToPLCell x = x := by
-  rw [← Iso.coe_toPLHomeomorph, isoToPLCell_toPLHomeomorph,
+  rw [← Iso.coe_toPLHomeomorph, hom_def, isoToPLCell_toPLHomeomorph,
     OrderedTriangulation.Retriangulation.coe_toPLHomeomorph_symm, id]
 
 /-- The inverse of the isomorphism from `X` to the cell triangulated by a compatible
 retriangulation maps a point to itself. -/
 @[simp]
-theorem IsCompatible.isoToPLCell_symm_apply (x : X) :
-    DFunLike.coe (α := X) hr.isoToPLCell.symm x = x := by
-  simpa using hr.isoToPLCell.symm_apply_apply x
+theorem IsCompatible.inv_isoToPLCell_apply (x : X) : inv hr.isoToPLCell x = x := by
+  simpa using IsIso.hom_inv_id_apply hr.isoToPLCell x
 
 /-- The isomorphism from `X` to the cell triangulated by a compatible retriangulation maps the
 stratum of index `s` to that of index `s`. -/
