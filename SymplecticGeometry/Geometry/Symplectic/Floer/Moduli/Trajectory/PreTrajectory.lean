@@ -486,8 +486,7 @@ theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (
 theorem continuous_map : Continuous x.map := by
   rw [map_def]
   refine x.continuous_u.prodMk (Continuous.prodMk ?_ ?_)
-  · exact continuous_snd.comp
-      (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
+  · exact continuous_snd.comp x.domain.continuous_cylinderCoord
   · exact (x.domain.continuous_simplexCoord x.flowLine).subtype_mk _
 
 /-! #### The map `w` at the ends of the cylinders -/
