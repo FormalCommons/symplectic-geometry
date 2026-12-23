@@ -401,11 +401,9 @@ theorem exists_divisor_stabilizes (x : StableMap Jfam g n β) :
     rintro (a | a) ha
     exacts [(ha ⟨a, rfl⟩).elim, a.elim]
   refine ⟨D, hD, hb, r, m', fun a ↦ ?_, hr,
-    isStableDomainCurve_iff.2 ⟨x.isPrestableDomain.replace_marking m', fun i ↦ ?_⟩⟩
+    x.isPrestableDomain.isStableDomainCurve_replace_marking m' fun i ↦ ?_⟩
   · simpa only [Marking.point_reindex, Function.Embedding.inl_apply] using
       congrArg (Marking.point · a) hm'
-  -- `change`: the curve built with `m'` has the components of `x.curve`
-  change 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 + (m'.specialPoints i).ncard
   have hf : (m'.specialPoints i).Finite := Marking.finite_specialPoints _ _
   by_cases hi : 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
       (x.curve.marking.specialPoints i).ncard
