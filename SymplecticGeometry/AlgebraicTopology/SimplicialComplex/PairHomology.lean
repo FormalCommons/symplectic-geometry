@@ -9,7 +9,9 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairCellularChain
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.AlgebraicTopology.Cellular.Comparison
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.SimplicialApproximation
 import SymplecticGeometry.AlgebraicTopology.Cellular.Naturality
+import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 
 /-!
 # Relative ordered simplicial homology of a pair is singular homology of the pair of polyhedra
@@ -48,6 +50,22 @@ of the relative CW structure to the pair of polyhedra. The proof adapts the proo
 Tau Ceti's absolute comparison `TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology`,
 with the relative cellular chains and the map of pairs of polyhedra in place of the absolute ones.
 
+The identification also computes the map of relative singular homology of a continuous map
+`ψ : |K| → |K'|` that sends the polyhedra of `M` and `L` into those of `M'` and `L'`, given a
+simplicial approximation `f` of `ψ` (Tau Ceti's
+`PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation`). At each time, the
+straight-line homotopy `IsSimplicialApproximation.homotopy` from `|f|` to `ψ` sends a point `x` into
+the closed simplex carrying `ψ x`, so it is a homotopy of maps of pairs from
+`realizationPolyhedronPairMap f h h' hM hL` to the map of pairs given by `ψ`. Tau Ceti's homotopy
+invariance of relative singular homology, `TopPair.Homotopy.congr_singularHomologyMap`, then
+reduces the statement to the naturality in simplicial maps above. This adapts the proof of Tau
+Ceti's absolute statement
+`IsSimplicialApproximation.orderedSimplicialHomologyIsoSingularHomology_hom_naturality`
+(in the namespace `PreAbstractSimplicialComplex.SimplicialMap`), with the homotopy of maps of
+pairs in place of a homotopy of maps. The form for an isomorphism of pairs of polyhedra and a
+section of the chain map of a simplicial approximation of it adapts the proof of Tau Ceti's
+`IsSimplicialApproximation.orderedSimplicialHomologyIsoSingularHomology_hom_naturality_symm`.
+
 ## Main definitions
 
 * `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K R h n`: the degree-`n` homology
@@ -73,6 +91,17 @@ with the relative cellular chains and the map of pairs of polyhedra in place of 
 * `AbstractSimplicialComplex.realizationPolyhedronPairMap_id`,
   `AbstractSimplicialComplex.realizationPolyhedronPairMap_comp`: the maps of pairs of polyhedra
   respect identities and composites of simplicial maps.
+
+In the namespace `PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation`, for a
+simplicial approximation `f` of a continuous map `ψ : |K| → |K'|`:
+
+* `homotopic_realizationPolyhedronPairMap`: the map of pairs of polyhedra of `f` is homotopic, as
+  a map of pairs, to each map of pairs of polyhedra whose map of ambient spaces is `ψ` restricted.
+* `relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`: the identification
+  carries the homology map of the relative chain map of `f` to the map of relative singular
+  homology induced by such a map of pairs.
+* `relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_symm`: if such a map of
+  pairs is an isomorphism `e`, a chain map `S` with `S ≫ f_# = 𝟙` induces the map of `e⁻¹`.
 
 ## References
 
@@ -373,5 +402,126 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_incl
     PreAbstractSimplicialComplex.SimplicialMap.realizationMap_id, ContinuousMap.id_apply]
 
 end TauCeti
+
+namespace PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation
+
+open _root_.AbstractSimplicialComplex
+
+section Support
+
+variable {α β : Type*} [DecidableEq β] {K : _root_.AbstractSimplicialComplex α}
+  {K' : _root_.AbstractSimplicialComplex β}
+  {f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex}
+  {ψ : C(Realization K, Realization K')}
+
+/-- At every time, the straight-line homotopy from the realization of a simplicial approximation
+`f` of `ψ` to `ψ` sends a point `x` to a point whose barycentric support lies in that of `ψ x`. -/
+theorem support_homotopy_apply_subset (hf : f.IsSimplicialApproximation ψ) (t : unitInterval)
+    (x : Realization K) : (hf.homotopy (t, x)).val.support ⊆ (ψ x).val.support := by
+  intro w hw
+  rw [coe_homotopy_apply, AffineMap.lineMap_apply_module] at hw
+  rcases Finset.mem_union.1 (Finsupp.support_add hw) with hw | hw
+  · have := Finsupp.support_smul hw
+    rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap] at this
+    exact isSimplicialApproximation_iff.1 hf x this
+  · exact Finsupp.support_smul hw
+
+/-- If `ψ x` lies in the polyhedron of a precomplex `M`, then so does the straight-line homotopy
+from the realization of a simplicial approximation of `ψ` to `ψ`, at `x` and at every time. -/
+theorem homotopy_apply_mem_realizationPolyhedron (hf : f.IsSimplicialApproximation ψ)
+    {M : PreAbstractSimplicialComplex β} (t : unitInterval) {x : Realization K}
+    (hx : ψ x ∈ realizationPolyhedron K' M) : hf.homotopy (t, x) ∈ realizationPolyhedron K' M :=
+  mem_realizationPolyhedron.2 <| M.isRelLowerSet_faces.mem_of_le (mem_realizationPolyhedron.1 hx)
+    (hf.support_homotopy_apply_subset t x)
+    (K'.isRelLowerSet_faces.prop_of_mem (support_mem K' _))
+
+end Support
+
+variable {ι κ : Type u} [LinearOrder κ] {K : _root_.AbstractSimplicialComplex ι}
+  {K' : _root_.AbstractSimplicialComplex κ}
+  {f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex}
+  {ψ : C(Realization K, Realization K')}
+  {L M : PreAbstractSimplicialComplex ι} {L' M' : PreAbstractSimplicialComplex κ}
+  {h : L ≤ M} {h' : L' ≤ M'}
+
+/-- **A simplicial approximation is homotopic to the map it approximates, as a map of pairs.** Let
+`f` be a simplicial approximation of `ψ : |K| → |K'|`, with `M.map f ≤ M'` and `L.map f ≤ L'`, and
+`φ : (|M|, |L|) ⟶ (|M'|, |L'|)` a map of pairs of polyhedra whose map of ambient spaces is `ψ`
+restricted. Then the map of pairs of polyhedra of `f` is homotopic to `φ` as a map of pairs, by the
+straight-line homotopy `IsSimplicialApproximation.homotopy` restricted. -/
+theorem homotopic_realizationPolyhedronPairMap (hf : f.IsSimplicialApproximation ψ)
+    (hM : M.map f ≤ M') (hL : L.map f ≤ L')
+    (φ : realizationPolyhedronPair K h ⟶ realizationPolyhedronPair K' h')
+    (hφ : ∀ x, (TopPair.Hom.fst φ x).val = ψ x.val) :
+    TopPair.Homotopic (realizationPolyhedronPairMap f h h' hM hL) φ := by
+  refine TopPair.homotopic_of_homotopy_fst_ofInclusion
+    { toFun p := ⟨hf.homotopy (p.1, p.2.val),
+        hf.homotopy_apply_mem_realizationPolyhedron p.1 (hφ p.2 ▸ (TopPair.Hom.fst φ p.2).property)⟩
+      continuous_toFun := (hf.homotopy.continuous.comp
+          (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
+      map_zero_left x := Subtype.ext <| by simp
+      map_one_left x := Subtype.ext <| by simp [hφ] } ?_
+  rintro τ x hx
+  rw [TopPair.range_ofInclusion_map] at hx
+  refine hf.homotopy_apply_mem_realizationPolyhedron τ ?_
+  rw [← hφ]
+  exact TopPair.mapsTo_fst_of_hom_ofInclusion φ hx
+
+variable [LinearOrder ι] (R : Type u) [Ring R]
+
+/-- **Simplicial approximations compute relative homology.** Let `f` be a simplicial
+approximation of a continuous map `ψ : |K| → |K'|`, with `M.map f ≤ M'` and `L.map f ≤ L'`, and
+`φ : (|M|, |L|) ⟶ (|M'|, |L'|)` a map of pairs of polyhedra whose map of ambient spaces is `ψ`
+restricted. Then the identifications `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology`
+of `(M, L)` and of `(M', L')` carry the homology map of the relative chain map of `f` to the map of
+relative singular homology induced by `φ`. -/
+@[reassoc]
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality
+    (hf : f.IsSimplicialApproximation ψ) (hM : M.map f ≤ M') (hL : L.map f ≤ L')
+    (φ : realizationPolyhedronPair K h ⟶ realizationPolyhedronPair K' h')
+    (hφ : ∀ x, (TopPair.Hom.fst φ x).val = ψ x.val) (n : ℕ) :
+    HomologicalComplex.homologyMap
+          (TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap R f hM hL) n ≫
+        (TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K' R h' n).hom =
+      (TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K R h n).hom ≫
+        TopPair.singularHomologyMap φ (ModuleCat.of R R) n := by
+  rw [TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R f h h' hM hL,
+    (hf.homotopic_realizationPolyhedronPairMap hM hL φ hφ).some.congr_singularHomologyMap]
+
+/-- **A section of a simplicial approximation of an isomorphism of pairs induces the inverse.**
+Let `e : (|M|, |L|) ≅ (|M'|, |L'|)` be an isomorphism of pairs of polyhedra whose map of ambient
+spaces is a continuous map `ψ : |K| → |K'|` restricted, `l` a simplicial approximation of `ψ` with
+`M.map l ≤ M'` and `L.map l ≤ L'`, and `S` a chain map from the relative chains of `(M', L')` to
+those of `(M, L)` with `S ≫ l_# = 𝟙`. Then the identifications
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` of `(M', L')` and of `(M, L)` carry
+the homology map of `S` to the map of relative singular homology induced by `e⁻¹`. -/
+@[reassoc]
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_symm
+    {S : TauCeti.relativeOrderedSimplicialChainComplex K' R M' L' ⟶
+      TauCeti.relativeOrderedSimplicialChainComplex K R M L}
+    {l : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex}
+    (hl : l.IsSimplicialApproximation ψ) (hM : M.map l ≤ M') (hL : L.map l ≤ L')
+    (e : realizationPolyhedronPair K h ≅ realizationPolyhedronPair K' h')
+    (he : ∀ x, (TopPair.Hom.fst e.hom x).val = ψ x.val)
+    (hS : S ≫ TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap R l hM hL = 𝟙 _)
+    (n : ℕ) :
+    HomologicalComplex.homologyMap S n ≫
+        (TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K R h n).hom =
+      (TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K' R h' n).hom ≫
+        TopPair.singularHomologyMap e.inv (ModuleCat.of R R) n := by
+  -- `l` induces the map of `e`, which the map of `e⁻¹` inverts, so the identification for
+  -- `(M, L)` is the homology map of `l_#` followed by that for `(M', L')` and the map of `e⁻¹`.
+  have hK : (TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K R h n).hom =
+      HomologicalComplex.homologyMap
+          (TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap R l hM hL) n ≫
+        (TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K' R h' n).hom ≫
+          TopPair.singularHomologyMap e.inv (ModuleCat.of R R) n := by
+    rw [hl.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_assoc R hM hL
+      e.hom he, ← TopPair.singularHomologyMap_comp, e.hom_inv_id, TopPair.singularHomologyMap_id,
+      Category.comp_id]
+  rw [hK, ← HomologicalComplex.homologyMap_comp_assoc, hS, HomologicalComplex.homologyMap_id,
+    Category.id_comp]
+
+end PreAbstractSimplicialComplex.SimplicialMap.IsSimplicialApproximation
 
 end
