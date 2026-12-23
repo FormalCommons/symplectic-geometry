@@ -643,6 +643,17 @@ theorem cylinder_subcomplex_atZero (s : X.Idx) :
       (X.subcomplex s).map fun a => toLex (a, (0 : Fin 2)) :=
   cylinderSubcomplex_atZero s
 
+/-- A vertex of `X × Δ¹` is a vertex of the subcomplex of the stratum `s × {0}` of the cylinder
+exactly when its first coordinate is a vertex of the subcomplex of `s` and its second coordinate
+is `0`. -/
+theorem singleton_mem_cylinder_subcomplex_atZero_iff {s : X.Idx}
+    {v : X.triangulation.ι ×ₗ Fin 2} :
+    {v} ∈ X.cylinder.subcomplex (atZero s : X.CylinderIdx) ↔
+      {(ofLex v).1} ∈ X.subcomplex s ∧ (ofLex v).2 = 0 := by
+  rw [cylinder_subcomplex_atZero, ← orderedProdLex_simplex_singleton,
+    singleton_mem_orderedProdLex_iff, mem_simplex, Finset.singleton_subset_singleton]
+  simp
+
 /-- The subcomplex of the stratum `σ × {1}` of the cylinder is the copy `a ↦ (a, 1)` of the
 simplex `σ`. -/
 theorem cylinder_subcomplex_atOne (σ : Face X.triangulation.K) :
