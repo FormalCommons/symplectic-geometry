@@ -76,8 +76,10 @@ many values: `u` at the point and at the extra marks, `s` at the extra marks. Fo
   along `w α` (`CurveChart.pullbackIsoDeriv`) in that direction, composed with the differential
   of `x.φ α` at `z`.
 * `Floer.ThickenedTrajectory.regCylinderTerm` and `Floer.ThickenedTrajectory.regSphereTerm`: the
-  frozen terms at the fixed `x.φ α` plus the mark term, read on the cylinders through the
-  coordinates `(s, t) ↦ e^{2π(s + i t)}` as `cylinderPerturbation` does. They vanish off the
+  frozen terms at the fixed `x.φ α` plus the mark term, read on the components of the domain
+  as the frozen terms are (`Floer.TrajectoryDomain.segmentCylinderTerm`,
+  `Floer.TrajectoryDomain.segmentSphereTerm`), on the cylinders through the coordinates
+  `(s, t) ↦ e^{2π(s + i t)}`. They vanish off the
   segment of `α`, and on it are the frozen term plus the mark term (`regCylinderTerm_of_mem`,
   `regSphereTerm_of_mem`).
 
@@ -538,41 +540,26 @@ theorem markTerm_self (e : α.val.2.E)
 
 /-- **The regular term of a datum on a cylinder**, for a vector `e`, a map `u` and a simplex
 coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates `p`: the
-frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus, when
-the cylinder lies in the segment of `α`, the mark term (`ThickenedTrajectory.markTerm`) at the
-point `Complex.cylinderExp (p.1, p.2)` of the cylinder, for the target point
-`u (cylinderPoint i p)`, composed with the differential of the coordinates. It depends on `u`
-only through its values at that point and at the extra marks, and on `s` only through its values
-at the extra marks. -/
+frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus the
+reading on the cylinder (`TrajectoryDomain.segmentCylinderTerm`) of the mark term
+(`ThickenedTrajectory.markTerm`) for the target point `u (cylinderPoint i p)`: when the
+cylinder lies in the segment of `α`, the mark term at the point `Complex.cylinderExp (p.1, p.2)`
+of the cylinder composed with the differential of the coordinates, and zero otherwise. It
+depends on `u` only through its values at that point and at the extra marks, and on `s` only
+through its values at the extra marks. -/
 def regCylinderTerm (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
     (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p)) :=
   α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i p +
-    (if hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α) then
-      (((x.markTerm w α e u s ⟨(⟨x.domain.cylinders i, hi⟩ :
-            x.domain.segmentSet (x.start α) (x.stop α)),
-          ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
-          (u (x.domain.cylinderPoint i p)) : ℂ →L[ℝ] E).comp
-        (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-          (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-            OnePoint ℂ)) p : (ℝ × ℝ) →L[ℝ] ℂ)).toLinearMap :
-      (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p)))
-    else 0 : (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p)))
+    x.domain.segmentCylinderTerm (x.start_lt_stop α)
+      (fun z ↦ (x.markTerm w α e u s z (u (x.domain.cylinderPoint i p))).toLinearMap) i p
 
 theorem regCylinderTerm_def (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
     x.regCylinderTerm w α e u s i p =
       α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i p +
-        (if hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α) then
-          (((x.markTerm w α e u s ⟨(⟨x.domain.cylinders i, hi⟩ :
-                x.domain.segmentSet (x.start α) (x.stop α)),
-              ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
-              (u (x.domain.cylinderPoint i p)) : ℂ →L[ℝ] E).comp
-            (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-              (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-                OnePoint ℂ)) p : (ℝ × ℝ) →L[ℝ] ℂ)).toLinearMap :
-          (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p)))
-        else 0 : (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p))) :=
+        x.domain.segmentCylinderTerm (x.start_lt_stop α)
+          (fun z ↦ (x.markTerm w α e u s z (u (x.domain.cylinderPoint i p))).toLinearMap) i p :=
   (rfl)
 
 /-- Off the segment of `α`, the regular term on a cylinder vanishes. -/
@@ -580,7 +567,7 @@ theorem regCylinderTerm_of_notMem (e : α.val.2.E) (u : x.domain.punctured → M
     (s : x.domain.punctured → Fin n → ℝ) {i : Fin (x.domain.length + 1)}
     (hi : x.domain.cylinders i ∉ x.domain.segmentSet (x.start α) (x.stop α)) (p : ℝ × ℝ) :
     x.regCylinderTerm w α e u s i p = 0 := by
-  simp only [regCylinderTerm_def, hi, ↓reduceDIte, add_zero,
+  rw [regCylinderTerm_def, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi, add_zero,
     ThickeningDatum.cylinderPerturbation_of_notMem _ _ _ _ _ hi]
 
 /-- On a cylinder of the segment of `α`, the regular term is the frozen term plus the mark term
@@ -594,53 +581,45 @@ theorem regCylinderTerm_of_mem (e : α.val.2.E) (u : x.domain.punctured → M)
         ((x.markTerm w α e u s ⟨(⟨x.domain.cylinders i, hi⟩ :
               x.domain.segmentSet (x.start α) (x.stop α)),
             ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
-            (u (x.domain.cylinderPoint i p)) : ℂ →L[ℝ] E).comp
+            (u (x.domain.cylinderPoint i p))).toLinearMap ∘ₗ
           (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
             (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-              OnePoint ℂ)) p : (ℝ × ℝ) →L[ℝ] ℂ) : (ℝ × ℝ) →L[ℝ] E).toLinearMap := by
-  simp only [regCylinderTerm_def, hi, ↓reduceDIte]
-  -- the two sides type the mark term into `E` and into the tangent space of `M` at
-  -- `u (cylinderPoint i p)`, which is `E` by definition
-  rfl
+              OnePoint ℂ)) p).toLinearMap :
+          (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p))) := by
+  rw [regCylinderTerm_def]
+  -- the reading types the composite on the tangent space of `ℝ × ℝ` at `p`, the statement on
+  -- `ℝ × ℝ`; `exact` sees that they agree, `rw` does not
+  exact congrArg (_ + ·) (TrajectoryDomain.segmentCylinderTerm_of_mem _ hi p)
 
 /-- **At `x`, the regular term on a cylinder is the frozen term**: for the map `x.u` and the
 simplex coordinate of `x.map`, the mark term vanishes (`ThickenedTrajectory.markTerm_self`). -/
 theorem regCylinderTerm_self (e : α.val.2.E) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
     x.regCylinderTerm w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) i p =
       α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) x.u i p := by
-  by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · simp only [regCylinderTerm_def, hi, ↓reduceDIte, markTerm_self,
-      ContinuousLinearMap.zero_comp, ContinuousLinearMap.toLinearMap_zero]
-    -- the zero is typed by the tangent space of `ℝ × ℝ` at `p`, the frozen term by `ℝ × ℝ`
-    exact add_zero _
-  · simp only [regCylinderTerm_def, hi, ↓reduceDIte, add_zero]
+  simp only [regCylinderTerm_def, markTerm_self, ContinuousLinearMap.toLinearMap_zero,
+    TrajectoryDomain.segmentCylinderTerm_zero, add_zero]
 
 /-- **The regular term of a datum on a sphere**, for a vector `e`, a map `u` and a simplex
 coordinate `s` on the punctured domain, on a component `v` that is not a cylinder, at the point
-`z`: the frozen term `ThickeningDatum.spherePerturbation` at the fixed isomorphism `x.φ α`, plus,
-when `v` lies in the segment of `α`, the mark term (`ThickenedTrajectory.markTerm`) at the point
-`z` of `v`, for the target point `u (spherePoint hv z)`. -/
+`z`: the frozen term `ThickeningDatum.spherePerturbation` at the fixed isomorphism `x.φ α`, plus
+the reading on `v` (`TrajectoryDomain.segmentSphereTerm`) of the mark term
+(`ThickenedTrajectory.markTerm`) for the target point `u (spherePoint hv z)`: when `v` lies in
+the segment of `α`, the mark term at the point `z` of `v`, and zero otherwise. -/
 def regSphereTerm (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ) {v : x.domain.V} (hv : v ∉ range x.domain.cylinders)
     (z : OnePoint ℂ) :
     TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint hv z)) :=
   α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u hv z +
-    if hvs : v ∈ x.domain.segmentSet (x.start α) (x.stop α) then
-      (x.markTerm w α e u s
-        ⟨(⟨v, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
-        (u (x.domain.spherePoint hv z))).toLinearMap
-    else 0
+    x.domain.segmentSphereTerm (x.start_lt_stop α)
+      (fun z' ↦ (x.markTerm w α e u s z' (u (x.domain.spherePoint hv z))).toLinearMap) v z
 
 theorem regSphereTerm_def (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ) {v : x.domain.V} (hv : v ∉ range x.domain.cylinders)
     (z : OnePoint ℂ) :
     x.regSphereTerm w α e u s hv z =
       α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u hv z +
-        if hvs : v ∈ x.domain.segmentSet (x.start α) (x.stop α) then
-          (x.markTerm w α e u s
-            ⟨(⟨v, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
-            (u (x.domain.spherePoint hv z))).toLinearMap
-        else 0 :=
+        x.domain.segmentSphereTerm (x.start_lt_stop α)
+          (fun z' ↦ (x.markTerm w α e u s z' (u (x.domain.spherePoint hv z))).toLinearMap) v z :=
   (rfl)
 
 /-- Off the segment of `α`, the regular term on a sphere vanishes. -/
@@ -648,7 +627,7 @@ theorem regSphereTerm_of_notMem (e : α.val.2.E) (u : x.domain.punctured → M)
     (s : x.domain.punctured → Fin n → ℝ) {v : x.domain.V} (hv : v ∉ range x.domain.cylinders)
     (hvs : v ∉ x.domain.segmentSet (x.start α) (x.stop α)) (z : OnePoint ℂ) :
     x.regSphereTerm w α e u s hv z = 0 := by
-  simp only [regSphereTerm_def, hvs, ↓reduceDIte, add_zero,
+  rw [regSphereTerm_def, TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs, add_zero,
     ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv hvs]
 
 /-- On a sphere of the segment of `α`, the regular term is the frozen term plus the mark term at
@@ -660,7 +639,7 @@ theorem regSphereTerm_of_mem (e : α.val.2.E) (u : x.domain.punctured → M)
       α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u hv z +
         (x.markTerm w α e u s ⟨(⟨v, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
           (u (x.domain.spherePoint hv z))).toLinearMap := by
-  simp only [regSphereTerm_def, hvs, ↓reduceDIte]
+  rw [regSphereTerm_def, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
 
 /-- **At `x`, the regular term on a sphere is the frozen term**: for the map `x.u` and the
 simplex coordinate of `x.map`, the mark term vanishes (`ThickenedTrajectory.markTerm_self`). -/
@@ -668,10 +647,8 @@ theorem regSphereTerm_self (e : α.val.2.E) {v : x.domain.V} (hv : v ∉ range x
     (z : OnePoint ℂ) :
     x.regSphereTerm w α e x.u (fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) hv z =
       α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) x.u hv z := by
-  by_cases hvs : v ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  · simp only [regSphereTerm_def, hvs, ↓reduceDIte, markTerm_self,
-      ContinuousLinearMap.toLinearMap_zero, add_zero]
-  · simp only [regSphereTerm_def, hvs, ↓reduceDIte, add_zero]
+  simp only [regSphereTerm_def, markTerm_self, ContinuousLinearMap.toLinearMap_zero,
+    TrajectoryDomain.segmentSphereTerm_zero, add_zero]
 
 /-- **The perturbed Floer equation through the regular terms**: at the map, the simplex
 coordinate and the vectors of `x`, the Floer equation on the cylinder `i` holds with the sum of
