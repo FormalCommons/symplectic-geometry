@@ -15,9 +15,10 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
 
 The gluing through several boxes of `SymplecticGeometry.BoxChainData` is built by induction on
 the number of boxes, by the step `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`. At
-each box the induction keeps only a compact part of the slices that the step produces. This
-file shows that a parametrization restricts to a compact set `S₀ ⊆ S` of slices, as exit graphs
-do by `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono`. It then puts the step together
+each box the induction keeps only a compact part of the slices that the step produces: a
+parametrization restricts to a compact set `S₀ ⊆ S` of slices by
+`SymplecticGeometry.BoxChainData.IsParamChart.mono`, and so do exit graphs by
+`SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono`. This file puts the step together
 with the choices that the induction makes at one box:
 the radius of the new box after the slope bound, the transition time after the radius, the
 cut of the slices to a complement of the direction of the flow. Last, it iterates the step from
@@ -31,9 +32,6 @@ by the step.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.IsParamChart.mono`: a parametrization of chains by the cube
-  `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` restricts, for a compact `S₀ ⊆ S`, to one by
-  `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of the image of the positive part of that cube.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ_of_brokenChain`: from a
   parametrization with exit graphs through the first `k + 1` boxes and an exit vector of box `k`
   on the broken trajectory, the same through the first `k + 2` boxes, with the slices cut
@@ -71,29 +69,6 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-
-/-- A parametrization `P` of chains through the first `k + 1` boxes by the cube
-`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) restricts, for a
-compact set `S₀ ⊆ S`, to a parametrization by `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of
-the image under `P` of the positive part `(0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)`. -/
-theorem IsParamChart.mono {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
-    {S : Set Y} {G : Set (Chains M (k + 1))}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hP : D.IsParamChart Γ k a S G P) {S₀ : Set Y} (hS₀ : IsCompact S₀) (hS : S₀ ⊆ S) :
-    D.IsParamChart Γ k a S₀
-      (P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S₀ ×ˢ closedBall 0 (D.r k)))) P := by
-  have hK : (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) ×ˢ (S₀ ×ˢ closedBall 0 (D.r k)) ⊆
-      (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (D.r k)) :=
-    prod_mono subset_rfl (prod_mono hS subset_rfl)
-  exact
-    { isCompact := hS₀
-      pos := hP.pos
-      continuousOn := hP.continuousOn.mono hK
-      injOn := hP.injOn.mono hK
-      mem_paramChains := fun q hq ↦ hP.mem_paramChains q (hK hq)
-      snd_fst := fun q hq ↦ hP.snd_fst q (hK hq)
-      image_eq := rfl
-      eq_zero_iff := fun τ hτ y hy ↦ hP.eq_zero_iff τ hτ y (hS hy) }
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The point `B.q.symm v` of an exit vector `z` of box `k` (`v` its image in the kernel of `P`)

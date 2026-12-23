@@ -1035,7 +1035,7 @@ final theorem does not use them.
    `closedBall 0 δ₁'`. This needs only that a chart restricts:
    `IsParamChart.mono` (for a compact
    `S₀ ⊆ S`, with `G` replaced by the image of the positive part over
-   `S₀`), in `ParamChainInduction.lean`, and `HasChainExitGraphs.mono`, in
+   `S₀`), in `ParamChainChart/Basic.lean`, and `HasChainExitGraphs.mono`, in
    `ParamChainChart/ExitGraphs.lean`. The chains left out are those
    whose slice coordinate is moved along the flow out of `H j`; point 4
    says how the induction accounts for them.
