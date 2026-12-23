@@ -37,6 +37,17 @@ restrictions of the `B`-thickened maps with finite automorphism group whose vect
 the data of `B \ A`; equivalently (`mk_mem_range_footprintMap_iff`), the classes of the
 `A`-thickened maps that are isomorphic to such a restriction.
 
+`mem_kuranishiZeroSet_iff_footprintMap_mem` matches the domains of the cocycle condition: for
+`C ⊆ B`, a point of the zero set of the data of `B \ C` lies in that of the data of `B \ A`
+exactly when its footprint over `C` lies in the zero set of the data of `C \ A`. Its proof
+follows that of Tau Ceti's `TauCeti.ImplicitAtlas.Core.mem_kuranishiZeroSet_iff_footprintMap_mem`,
+for an implicit atlas, with `kuranishi_footprintMap` in place of the atlas's field.
+
+For the case `A = ∅` of the homeomorphism axiom ([Pardon2016], proof of Theorem 9.2.10),
+`mem_range_footprintMap_of_footprintMap_mem_range`: a point of the zero set over one datum `α`
+whose footprint over no data is that of a point over `B` is the footprint of a point over
+`{α} ∪ B.erase α`, by `ThickenedMap.exists_restrict_eq_of_isIsomorphic`.
+
 Through the graph maps, the footprint map of `A ⊆ B` forgets the charts and the vectors of the
 data of `B \ A` (`graph_footprintMap`); the topological spaces use this to show that it is
 continuous.
@@ -44,7 +55,7 @@ continuous.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.4.
+  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.4 and the proof of Theorem 9.2.10.
 -/
 
 public noncomputable section
@@ -206,6 +217,60 @@ theorem mk_mem_range_footprintMap_iff (h : A ⊆ B) {x : ThickenedMap Jfam β A}
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
         Nonempty (y.restrict h hz ⟶ x) := by
   simp only [range_footprintMap, mem_ofPred_eq, ObjectProperty.IsoClasses.mk_eq_mk_iff]
+
+/-! ### Extending points of zero sets -/
+
+/-- **The domains of the cocycle condition match**: for `C ⊆ B` and any `A`, a point `w` of the
+zero set of the Kuranishi maps of the data of `B \ C` lies in the zero set of those of `B \ A`
+exactly when its image under the footprint map of `C ⊆ B` lies in the zero set of those of
+`C \ A`. -/
+theorem mem_kuranishiZeroSet_iff_footprintMap_mem {C B : Finset (Datum I M g n)}
+    (hCB : C ⊆ B) (w : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) C B) :
+    w.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B ↔
+      footprintMap hCB w ∈
+        kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A C := by
+  simp only [mem_kuranishiZeroSet]
+  refine ⟨fun hw γ hγ ↦ ?_, fun hw γ hγ ↦ ?_⟩
+  · rw [kuranishi_footprintMap]
+    exact hw _ hγ
+  · by_cases hγC : γ.val ∈ C
+    · rw [← hw ⟨γ, hγC⟩ hγ, kuranishi_footprintMap]
+    · exact mem_kuranishiZeroSet.mp w.property γ hγC
+
+/-- **A point over one datum whose footprint is that of a point over `B` extends.** Let `α` be a
+datum and `B` a finite set of data. A point of the zero set of the Kuranishi map of `α` whose
+image in the thickened space of no data lies in the image of the footprint map of `∅ ⊆ B` lies
+in the image of the footprint map of `{α} ⊆ {α} ∪ B.erase α`. Representatives combine
+(`ThickenedMap.exists_restrict_eq_of_isIsomorphic`), the datum `α` being left out of `B`; the
+union is `insert α B`. -/
+theorem mem_range_footprintMap_of_footprintMap_mem_range [DecidableEq (Datum I M g n)]
+    (α : Datum I M g n) (B : Finset (Datum I M g n))
+    (z : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})
+    (hz : footprintMap (Finset.empty_subset {α}) z ∈
+      Set.range (footprintMap (Jfam := Jfam) (β := β) (Finset.empty_subset B))) :
+    z.val ∈ Set.range (footprintMap (Jfam := Jfam) (β := β)
+      (Finset.subset_union_left : {α} ⊆ {α} ∪ B.erase α)) := by
+  obtain ⟨⟨v, hv⟩, hvz⟩ := hz
+  obtain ⟨z, hz⟩ := z
+  induction z using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  induction v using ObjectProperty.IsoClasses.ind with | h y hy => ?_
+  rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at hvz
+  obtain ⟨f⟩ := hvz
+  have hx₀ : x.e = 0 :=
+    funext fun γ ↦ mk_mem_kuranishiZeroSet_iff.mp hz γ (Finset.notMem_empty _)
+  have hy₀ : y.e = 0 :=
+    funext fun γ ↦ mk_mem_kuranishiZeroSet_iff.mp hv γ (Finset.notMem_empty _)
+  set y' := y.restrict (Finset.erase_subset α B) (fun γ _ ↦ congrFun hy₀ γ) with hy'
+  have hy'₀ : y'.e = 0 := funext fun γ ↦ by
+    rw [hy', ThickenedMap.restrict_e]
+    exact congrFun hy₀ _
+  obtain ⟨z', hz'A, -, hz'x, -⟩ := ThickenedMap.exists_restrict_eq_of_isIsomorphic
+    (Finset.disjoint_singleton_left.mpr (Finset.notMem_erase α B)) hx₀ hy'₀
+    (Groupoid.inv f ≫ eqToHom (ThickenedMap.restrict_restrict _ _ y _ _).symm)
+  refine ⟨⟨ObjectProperty.IsoClasses.mk z' (ThickenedMap.finite_aut z' ⟨α, by simp⟩),
+    mk_mem_kuranishiZeroSet_iff.mpr hz'A⟩, ?_⟩
+  rw [footprintMap_mk]
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (eqToHom hz'x)
 
 end StableMap
 
