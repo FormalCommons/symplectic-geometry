@@ -31,11 +31,12 @@ that only need these facts do not pull in the geometry of the Riemann sphere.
   value is `∞`. These are the `ContMDiffAt` versions of Tau Ceti's
   `OnePoint.mdifferentiableAt_iff_of_ne_infty` and `OnePoint.mdifferentiableAt_iff_of_eq_infty`,
   and their proofs are adapted from those.
-* `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra`: a point
-  of `OnePoint 𝕜'` that moves `C^n` over a manifold over a smaller field `𝕜` has, near each
-  parameter, homogeneous coordinates that are `C^n` there. This is the analogue of Tau Ceti's
-  `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk`, whose parameter space is
-  a manifold over `𝕜'` itself; the proof reads the map in the affine chart or the inverted chart.
+* `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace`: a point
+  of `OnePoint 𝕜'` that moves `C^n` over a manifold over a field `𝕜`, over which `𝕜'` is a
+  normed space, has, near each parameter, homogeneous coordinates that are `C^n` there. This is
+  the analogue of Tau Ceti's `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk`,
+  whose parameter space is a manifold over `𝕜'` itself; the proof reads the map in the affine
+  chart or the inverted chart.
 -/
 
 public section
@@ -105,15 +106,11 @@ theorem contMDiffAt_iff_of_eq_infty {f : M → OnePoint 𝕜'} {x : M} (hx : f x
   rw [contMDiffAt_iff_target, hx]
   simp only [mfld_simps, chartAt_infty]
 
-end NormedSpace
-
-variable [NormedAlgebra 𝕜 𝕜']
-
 /-- **Local homogeneous coordinates of a moving point of the projective line.** If
 `f : M → OnePoint 𝕜'` is `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, then near `x₀`
 the point `f x` has nonzero homogeneous coordinates that are `C^n` at `x₀`. The parameter space is
-a manifold over a field `𝕜` over which `𝕜'` is a normed algebra. -/
-theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra
+a manifold over a field `𝕜` over which `𝕜'` is a normed space. -/
+theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace
     {f : M → OnePoint 𝕜'} {x₀ : M} (hf : ContMDiffAt I 𝓘(𝕜, 𝕜') n f x₀) :
     ∃ v : M → Fin 2 → 𝕜', ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n v x₀ ∧
       ∀ᶠ x in 𝓝 x₀, ∃ h : v x ≠ 0,
@@ -136,6 +133,8 @@ theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgeb
       · exact contMDiffAt_const
     · filter_upwards [hf.eventually_ne h] with x hx
       exact ⟨by simp, by rw [← equivProjectivization_apply_coe, coe_affineChart_of_ne_infty hx]⟩
+
+end NormedSpace
 
 end OnePoint
 
