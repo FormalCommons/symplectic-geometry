@@ -28,6 +28,8 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   `TopPair.ofSubsetMap_hom_fst` recovers it from its map of ambient spaces.
 * `TopPair.mapsTo_fst_of_hom_ofInclusion`: a map of pairs of nested subsets `(t, s) ⟶ (t', s')`
   sends the preimage of `s` in `t` into that of `s'` in `t'`.
+* `TopPair.ofInclusion_hom_ext`: two maps of pairs into a pair `(t, s)` of nested subsets of `X`
+  are equal once their images agree as points of `X`.
 * `TopPair.ofSubsetIso_hom_fst` and `TopPair.ofSubsetIso_inv_fst`: the isomorphism of pairs that
   Tau Ceti's `TopPair.ofSubsetIso` builds from a homeomorphism, and its inverse, are that
   homeomorphism and its inverse on ambient spaces; `TopPair.ofSubsetIso_hom_fst_apply` and
@@ -447,6 +449,13 @@ section ofInclusion
 
 variable {s t : Set X} {hst : s ⊆ t}
 
+/-- Two maps of pairs `f g : P ⟶ (t, s)`, for nested subsets `s ⊆ t` of `X`, are equal when the
+images of each point of the ambient space of `P` under their maps of ambient spaces agree as
+points of `X`. -/
+theorem ofInclusion_hom_ext {f g : P ⟶ ofInclusion hst}
+    (h : ∀ x, (Hom.fst f x).val = (Hom.fst g x).val) : f = g :=
+  hom_ext_of_fst _ <| TopCat.ext fun x ↦ Subtype.ext (h x)
+
 /-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (t, s)`, for
 nested subsets `s ⊆ t` of `X`, that keeps the subspace of `P` inside `s` at every time is a
 homotopy of maps of pairs; on the subspace of `P` it is `F` restricted. -/
@@ -647,9 +656,7 @@ inclusion `TopPair.ofInclusionInclusion`. -/
 theorem eq_ofInclusionInclusion {h : s ⊆ t} {h' : s' ⊆ t'} (hs : s ⊆ s') (ht : t ⊆ t')
     (f : ofInclusion h ⟶ ofInclusion h') (hf : ∀ x, (Hom.fst f x).val = x.val) :
     f = ofInclusionInclusion h h' hs ht :=
-  hom_ext_of_fst _ <| by
-    ext x
-    exact Subtype.ext ((hf x).trans (ofInclusionInclusion_fst_apply ..).symm)
+  ofInclusion_hom_ext fun x ↦ (hf x).trans (ofInclusionInclusion_fst_apply ..).symm
 
 end ofInclusionInclusion
 

@@ -118,6 +118,9 @@ point of `f`, and the node is the only such point
 As `Moduli (Option L)` is compact, the points whose base point and node coordinates are near
 those of the node are then near the node
 (`TreeCurve.ChartLabels.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem`).
+With the two previous paragraphs, for every neighbourhood `N` of the node, every point of the
+model `z w = t_f b` near `(proj h x₀, 0, 0)` is the base point and the pair of node coordinates of
+a point of `N` (`TreeCurve.ChartLabels.eventually_exists_mem_proj_eq_and_nodeCoords_eq`).
 
 
 Through the product charts, the node coordinates are smooth on the smooth locus near the node. In
@@ -203,6 +206,9 @@ both of these points, so the new mark is determined
   namespace `TreeCurve.ChartLabels`: in its fibre, the node is the only point where both vanish.
 * `TreeCurve.ChartLabels.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem`: a point whose base
   point and node coordinates are near those of the node lies in a given neighbourhood of it.
+* `TreeCurve.ChartLabels.eventually_exists_mem_proj_eq_and_nodeCoords_eq`: every point of the
+  model `z w = t_f` near `(proj h x₀, 0, 0)` is the base point and the pair of node coordinates of
+  a point in a given neighbourhood of the node.
 * `TreeCurve.ChartLabels.exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd`: on
   a neighbourhood of the node where both are finite, their values in `ℂ` form a smooth map on the
   smooth locus.
@@ -957,6 +963,41 @@ theorem eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem (h : 3 ≤ Fintype.ca
     rwa [l.eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC h
       hy.1 hy.2.1 hy.2.2]] with q hq y h₁ h₂ h₃
   exact hq y (by simp [h₁, h₂, h₃])
+
+/-- **Near the node, every point of the model `z w = t_f` is reached from near the node.**
+Let `x₀` be the point of the universal curve over the class of `C` given by the node of `f`, and
+`t_f b` the cross ratio of `b : Moduli L` at the quadruple `l.coordQuad (.node l f)`, read in
+`ℂ`. For every neighbourhood `N` of `x₀`, every `(b, z, w)`
+near `(proj h x₀, 0, 0)` with `z w = t_f b` is the base point and the pair of node coordinates of
+a point `y ∈ N`.
+
+Where `z ≠ 0` or `w ≠ 0` this is `eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero` or
+`eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero`; where `z = w = 0`, `t_f b = 0` and
+it is `eventually_exists_proj_eq_and_nodeCoordFst_eq_zero_and_nodeCoordSnd_eq_zero`. The point
+lies in `N` by `eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem`. -/
+theorem eventually_exists_mem_proj_eq_and_nodeCoords_eq (h : 3 ≤ Fintype.card L)
+    {N : Set (Moduli (Option L))}
+    (hN : N ∈ 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L))) :
+    ∀ᶠ q in 𝓝 (proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+        (0 : ℂ), (0 : ℂ)),
+      q.2.1 * q.2.2 = affineChart ((q.1 : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f))) →
+        ∃ y ∈ N, proj h y = q.1 ∧ l.nodeCoordFst f y = q.2.1 ∧ l.nodeCoordSnd f y = q.2.2 := by
+  filter_upwards [l.eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero f hC h,
+    l.eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero f hC h,
+    (continuous_fst.tendsto _).eventually
+      (l.eventually_exists_proj_eq_and_nodeCoordFst_eq_zero_and_nodeCoordSnd_eq_zero f hC h),
+    ((continuous_id.prodMap (continuous_coe.prodMap continuous_coe)).tendsto _).eventually
+      (l.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem f hC h hN)]
+    with q hz hw h₀ hmem hzw
+  obtain ⟨y, h₁, h₂, h₃⟩ : ∃ y : Moduli (Option L),
+      proj h y = q.1 ∧ l.nodeCoordFst f y = q.2.1 ∧ l.nodeCoordSnd f y = q.2.2 := by
+    by_cases hz0 : q.2.1 = 0
+    · by_cases hw0 : q.2.2 = 0
+      · rw [hz0, hw0]
+        exact h₀ (by rw [← hzw, hz0, zero_mul])
+      · exact hw hzw hw0
+    · exact hz hzw hz0
+  exact ⟨y, hmem y h₁ h₂ h₃, h₁, h₂, h₃⟩
 
 /-! ### Smoothness of the node coordinates off the nodes -/
 
