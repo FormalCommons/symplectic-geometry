@@ -78,8 +78,6 @@ point, which has no chart of this model.
   form, which is not an instance.
 * `SymplecticGeometry.StableCurve.curveSmoothLocusChart x`: the product chart of the smooth
   locus at `x`, and the `ChartedSpace` instance whose chart at `x` it is.
-* `SymplecticGeometry.StableCurve.curveSmoothLocusMarkSection i`: the section `markSection i`, as
-  a map into the smooth locus.
 
 ## Main results
 
@@ -481,40 +479,30 @@ theorem isSubmersion_proj_curveSmoothLocus :
   have hp' := congrArg Prod.fst ((curveSmoothLocusChart x).right_inv hp)
   rwa [curveSmoothLocusChart_apply] at hp'
 
-/-- The section `markSection i` as a map into the smooth locus of the universal curve, which it
-does not leave (`markSection_notMem_nodeLocus`). -/
-noncomputable def curveSmoothLocusMarkSection (i : L) (w : Moduli L) : curveSmoothLocus L :=
-  ⟨markSection i w, markSection_notMem_nodeLocus i w⟩
-
-omit hL in
-/-- As a point of `Moduli (Option L)`, `curveSmoothLocusMarkSection i w` is `markSection i w`. -/
-@[simp]
-theorem coe_curveSmoothLocusMarkSection (i : L) (w : Moduli L) :
-    (curveSmoothLocusMarkSection i w : Moduli (Option L)) = markSection i w :=
-  (rfl)
-
 /-- **The sections of the marks are smooth.** For a label `i`, the section `markSection i` is a
-smooth map from `Moduli L` into the smooth locus of the universal curve. In the product chart at
+smooth map from `Moduli L` into the smooth locus of the universal curve, which it does not leave
+(`markSection_notMem_nodeLocus`). In the product chart at
 a point of the section its first coordinate is the chart of `Moduli L` (`proj_markSection`), and
 its fibre coordinate is either constant, if `i` is one of the labels of the chart, or a cross
 ratio of the base point (`Moduli.contMDiffAt_affineChart_coe`). -/
 theorem contMDiff_markSection_curveSmoothLocus (i : L) :
     ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
       (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞
-      (curveSmoothLocusMarkSection i) := by
+      (Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)) := by
   intro w
-  set t := curveSmoothLocusTriple (curveSmoothLocusMarkSection i w)
+  set s := Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)
+  set t := curveSmoothLocusTriple (s w)
   have hsrc := (mem_fibreCoordChart_source_iff hL.out t).1
-    (mem_fibreCoordChart_curveSmoothLocusTriple_source (curveSmoothLocusMarkSection i w))
-  refine contMDiffAt_iff_target.2 ⟨((continuous_markSection i).subtype_mk _).continuousAt, ?_⟩
+    (mem_fibreCoordChart_curveSmoothLocusTriple_source (s w))
+  refine contMDiffAt_iff_target.2 ⟨((continuous_markSection i).codRestrict _).continuousAt, ?_⟩
   -- In the product chart, the section reads as the chart of `Moduli L` and the fibre coordinate.
   have h : extChartAt ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
-      (curveSmoothLocusMarkSection i w) ∘ curveSmoothLocusMarkSection i =
+      (s w) ∘ s =
       fun w' ↦ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) w w',
         OnePoint.affineChart ((markSection i w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
           t.snocNone)) := by
     ext1 w'
-    simp [fibreCoordChart_apply, t]
+    simp [fibreCoordChart_apply, s, t]
   rw [h]
   refine (contMDiffAt_extChartAt).prodMk_space ?_
   by_cases hq : Function.Injective fun k ↦ (t.snocNone k).getD i
@@ -523,13 +511,8 @@ theorem contMDiff_markSection_curveSmoothLocus (i : L) :
     rw [← markSection_apply_of_injective i w hq]
     exact hsrc.2
   · -- The label `i` is a label `t k` of the chart, and the fibre coordinate is constant.
-    obtain ⟨k, hk⟩ : i ∈ range t := by
-      by_contra hi
-      refine hq fun a b hab ↦ ?_
-      have : ∀ k, i ≠ t k := fun k hk ↦ hi ⟨k, hk.symm⟩
-      fin_cases a <;> fin_cases b <;> simp_all [t.injective.eq_iff]
-    simp only [markSection_apply_of_eq_none_of_eq_some i _ (t.snocNone_last)
-      ((t.snocNone_castSucc k).trans (congrArg some hk))]
+    obtain ⟨a, b, ha, hb⟩ := t.snocNone.exists_eq_none_eq_some_of_not_injective_getD hq
+    simp only [markSection_apply_of_eq_none_of_eq_some i _ ha hb]
     exact contMDiffAt_const
 
 end SymplecticGeometry.StableCurve
