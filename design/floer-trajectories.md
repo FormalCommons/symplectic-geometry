@@ -332,11 +332,13 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`
     gives the sign), and conjugating by a cylinder from `x` to
     `y` changes neither the chain class nor, so, the range.
-    API: for loops `x y` in `c`, `CylinderClass.equivTorusClasses :
+    API: for loops `x y` in `c`, `CylinderClass.equivTorusClasses x :
     CylinderClass x x ≃ torusClasses ⟦x⟧`, sending `mk w` to the class of
     `chain w - chain (refl x)`, and the `AddTorsor (torusClasses ⟦x⟧)
-    (CylinderClass x y)` with the plan's translation $\beta\mapsto\beta+h$:
-    the class of `chain (h +ᵥ β) - chain β` is `h`. The torsor is indexed by
+    (CylinderClass x y)`, an instance under `[Nonempty (CylinderClass x y)]`
+    (Mathlib's `AddTorsor` has a point; `CylinderClass.nonempty_iff`), with
+    the plan's translation $\beta\mapsto\beta+h$: the class of
+    `chain (h +ᵥ β) - chain β` is `h`. The torsor is indexed by
     `torusClasses ⟦x⟧`; `torusClasses_congr` (equal classes give equal
     subgroups) moves it to any `c` with `⟦x⟧ = c`.
     `torusClasses_const`: for the class of the constant loop at `m`, the
