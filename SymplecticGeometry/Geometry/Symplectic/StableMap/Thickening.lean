@@ -1198,7 +1198,9 @@ end ThickenedMap
 /-- **The thickened map for no data of a stable map**: its map and parameter, with no vectors,
 markings or isomorphisms to charts; the thickened map `ThickenedMap.ofStableMap` of `x` for the
 empty set of data. The thickened equation for no data is the pseudoholomorphy of the map. -/
-def toThickenedMap (x : StableMap Jfam g n β) :
+-- Exposed, as `ThickenedMap.ofStableMap` is, so that its curve is that of `x` in the types of the
+-- fields of its extensions (`ThickenedMap.extend_toThickenedMap`).
+@[expose] def toThickenedMap (x : StableMap Jfam g n β) :
     ThickenedMap Jfam β (∅ : Finset (Datum I M g n)) :=
   ThickenedMap.ofStableMap x ∅ isEmptyElim isEmptyElim isEmptyElim isEmptyElim isEmptyElim
     isEmptyElim
@@ -1234,7 +1236,8 @@ theorem finite_aut_toThickenedMap (x : StableMap Jfam g n β) : Finite (Aut x.to
   ThickenedMap.finite_aut_iff_of_empty (x := x.toThickenedMap) |>.mpr x.finite_isotropy
 
 /-- The thickened map of a stable map has finite automorphism group, for every finite set `A` of
-data: the group is trivial if `A` is not empty, and is that of `x.toThickenedMap` if `A = ∅`. -/
+data: as for every thickened map, the group is finite if `A` is not empty (`finite_aut`), and it
+is that of `x.toThickenedMap` if `A = ∅`. -/
 theorem ThickenedMap.finite_aut_ofStableMap (x : StableMap Jfam g n β)
     (A : Finset (Datum I M g n)) (hT : ∀ α : A, IsTransverse x.curve.marking x.u α.val.divisor)
     (m' : ∀ α : A, Marking x.curve.data (Fin n ⊕ Fin α.val.r))
@@ -1246,8 +1249,7 @@ theorem ThickenedMap.finite_aut_ofStableMap (x : StableMap Jfam g n β)
   obtain rfl | hA := A.eq_empty_or_nonempty
   · rw [ThickenedMap.ofStableMap_empty]
     exact x.finite_aut_toThickenedMap
-  · have := ThickenedMap.subsingleton_aut (ThickenedMap.ofStableMap x A hT m' hm₁ hm₂ b φ) hA
-    exact Finite.of_subsingleton
+  · exact ThickenedMap.finite_aut _ hA
 
 /-- A stable map is the stable map of its thickened map for no data. -/
 @[simp]
