@@ -168,17 +168,11 @@ theorem flowLine_ofSmul (τ : ℝ) : (ofSmul γ v').flowLine τ = v'.flowLine τ
 
 @[simp]
 theorem ofSmul_smul : ofSmul γ (v.smul γ) = v := by
-  ext τ
-  · rfl
-  · rw [ofSmul_e, smul_e, Representation.inv_self_apply]
-  · rfl
+  ext τ <;> simp
 
 @[simp]
 theorem smul_ofSmul : (ofSmul γ v').smul γ = v' := by
-  ext τ
-  · rfl
-  · rw [smul_e, ofSmul_e, Representation.self_inv_apply]
-  · rfl
+  ext τ <;> simp
 
 /-- **Variations of `x` and of `γ • x` correspond**, by `Variation.smul γ` and
 `Variation.ofSmul γ`. -/
