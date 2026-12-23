@@ -293,10 +293,9 @@ functors, whose condition holds because there is at most one morphism between tw
 theorem pullbackCompIsoOfEq_id_comp {g : X ⟶ Y} (e : 𝟙 X ≫ g = g) :
     pullbackCompIsoOfEq A e =
       Functor.isoWhiskerLeft (pullback A g) (pullbackIdIso A X) ≪≫ Functor.rightUnitor _ := by
-  -- Tau Ceti's lemma is stated for `sheafPullback`, of which Mathlib's `TopCat.Sheaf.pullback`
-  -- is the instance for the preimage functors; neither definition is exposed
   rw [pullbackCompIsoOfEq_eq, pullbackIdIso_eq]
-  unfold pullback
+  -- Mathlib's `TopCat.Sheaf.pullback` is by definition the `sheafPullback` of the preimage
+  -- functor, for which Tau Ceti's lemma is stated, and no lemma says so
   exact Functor.sheafPullbackComp'_eq_isoWhiskerLeft_sheafPullbackId'
     ((Opens.mapComp (𝟙 X) g).symm ≪≫ Opens.mapIso _ _ e) (Opens.mapId X) A
     (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) (fun _ ↦ Subsingleton.elim _ _)
@@ -309,10 +308,9 @@ functors, whose condition holds because there is at most one morphism between tw
 theorem pullbackCompIsoOfEq_comp_id {f : X ⟶ Y} (e : f ≫ 𝟙 Y = f) :
     pullbackCompIsoOfEq A e =
       Functor.isoWhiskerRight (pullbackIdIso A Y) (pullback A f) ≪≫ Functor.leftUnitor _ := by
-  -- Tau Ceti's lemma is stated for `sheafPullback`, of which Mathlib's `TopCat.Sheaf.pullback`
-  -- is the instance for the preimage functors; neither definition is exposed
   rw [pullbackCompIsoOfEq_eq, pullbackIdIso_eq]
-  unfold pullback
+  -- Mathlib's `TopCat.Sheaf.pullback` is by definition the `sheafPullback` of the preimage
+  -- functor, for which Tau Ceti's lemma is stated, and no lemma says so
   exact Functor.sheafPullbackComp'_eq_isoWhiskerRight_sheafPullbackId'
     ((Opens.mapComp f (𝟙 Y)).symm ≪≫ Opens.mapIso _ _ e) (Opens.mapId Y) A
     (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) (fun _ ↦ Subsingleton.elim _ _)

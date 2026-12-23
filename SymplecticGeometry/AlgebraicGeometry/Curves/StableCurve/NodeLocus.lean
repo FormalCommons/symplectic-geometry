@@ -39,6 +39,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
 * `SymplecticGeometry.StableCurve.isClosed_nodeLocus`: the node locus is closed.
 * `SymplecticGeometry.StableCurve.markSection_notMem_nodeLocus`: the sections of the marks avoid
   the node locus.
+* `SymplecticGeometry.StableCurve.eventually_forall_markSection_ne`: no section of a mark comes
+  near a point of the node locus.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_nodeLocus_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`: the new mark at a
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
@@ -132,6 +134,16 @@ theorem markSection_notMem_nodeLocus (i : L) (w : Moduli L) : markSection i w �
   have h := hA b i a' hbi hba' hia' ha' hb
   rw [markSection_apply_of_eq_none_of_eq_some i w (a := 0) (b := 2) (by simp) (by simp)] at h
   simp at h
+
+open Topology in
+/-- **No section of a mark comes near a point of the node locus.** For `x ∈ nodeLocus L` and any
+`b : Moduli L`, every `(b', y)` near `(b, x)` has `markSection i b' ≠ y` for every label `i`: the
+sections are continuous and avoid the node locus (`markSection_notMem_nodeLocus`). -/
+theorem eventually_forall_markSection_ne {x : Moduli (Option L)} (hx : x ∈ nodeLocus L)
+    (b : Moduli L) : ∀ᶠ p in 𝓝 (b, x), ∀ i, markSection i p.1 ≠ p.2 :=
+  Filter.eventually_all.2 fun i ↦ (isOpen_ne_fun ((continuous_markSection i).comp continuous_fst)
+    continuous_snd).mem_nhds fun (h : markSection i b = x) ↦
+      markSection_notMem_nodeLocus i b (h ▸ hx)
 
 end NodeLocus
 

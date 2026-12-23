@@ -75,11 +75,14 @@ value.
   `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`:
   the same moves for `τ k = 0`, the last box parameter staying `0`, under
   `IsIndependentOfExitAtBrokenLast`.
-* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt`: when the last exit
-  point of `P (τ, y, v)` moves along its orbit for a short time, the exit coordinate `v` moves
-  little.
-* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`:
-  it then also stays in any closed ball `closedBall z ε'` with `‖v - z‖ < ε'`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_forall_norm_sub_lt`: when the
+  last exit point of `P (τ, y, v)` moves along its orbit for a short time, the exit coordinate `v`
+  moves little, uniformly in `τ`, `y` and `v`, since the exit points all lie in the closed box,
+  which is compact; `HasChainExitGraphs.eventually_norm_sub_lt` is its case of one chain.
+* `BoxChainData.HasChainExitGraphs.eventually_forall_norm_sub_lt_and_mem_closedBall`:
+  it then also stays in the closed ball `closedBall z ε'` when `‖v - z‖ ≤ ε₀` for a fixed
+  `ε₀ < ε'`; `HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall` is its case of one
+  chain, with `‖v - z‖ < ε'`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq`:
   for a chain through `k + 2` boxes and a disc of box `k + 1` given by
   `SymplecticGeometry.BoxChainData.succDisc`, once the first `k + 1` pieces with the exit point of
@@ -668,6 +671,44 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
   exact D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg
 
 variable {D} in
+/-- **The exit coordinate moves little when the last exit point moves for a short time,
+uniformly.** Let `P` have exit graphs `h` over the member map `m`
+(`BoxChainData.HasChainExitGraphs`), let the chart of box `k` read its whole box, and let
+`ε > 0`. Then for every time `t` close enough to `0`, every `τ ∈ [0, a] ^ (k + 1)` with
+`τ k ≤ Real.exp (-T₀)`, every `y ∈ S` and every `‖v‖ ≤ r k`, every value `P (τ'', y, v'')`, with
+`τ'' ∈ [0, a] ^ (k + 1)`, `τ'' k ≤ Real.exp (-T₀)` and `‖v''‖ ≤ r k`, whose last exit point is the
+image of that of `P (τ, y, v)` under the flow for the time `t`, has `‖v'' - v‖ < ε`. -/
+theorem HasChainExitGraphs.eventually_forall_norm_sub_lt {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+      τ (Fin.last k) ≤ Real.exp (-T₀) → ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ'' (Fin.last k) ≤ Real.exp (-T₀) →
+          ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+            ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
+              negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 → ‖v'' - v‖ < ε := by
+  -- The exit points of the chains all lie in the closed box, which is compact.
+  have hbox : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) ≤ Real.exp (-T₀) →
+      ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈
+          closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k) :=
+    fun τ hτ hτT y hy v hv ↦ ⟨hE.isBoxExitGraphs.mapsTo_closedBall hE.nonneg
+      ⟨(hτ _ trivial).1, hτT⟩ (hE.mapsTo ⟨hτ, hy⟩) hv, hv⟩
+  filter_upwards [(D.B k).eventually_forall_norm_sub_lt_of_read_eq_negGradientFlow
+    ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _)) hread hε]
+    with t ht τ hτ hτT y hy v hv τ'' hτ'' hτ''T v'' hv'' heq
+  rw [hE.read_exit τ'' hτ'' y hy v'' hv'', hE.read_exit τ hτ y hy v hv] at heq
+  exact (norm_snd_le _).trans_lt
+    (ht _ (hbox τ hτ hτT y hy v hv) _ (hread (hbox τ'' hτ'' hτ''T y hy v'' hv'')) heq)
+
+variable {D} in
 /-- **The exit coordinate moves little when the last exit point moves for a short time.** Let
 `P` have exit graphs `h` over the member map `m` (`BoxChainData.HasChainExitGraphs`), let the
 chart of box `k` read its whole box, and let `τ ∈ [0, a] ^ (k + 1)` with
@@ -691,18 +732,44 @@ theorem HasChainExitGraphs.eventually_norm_sub_lt {X Y : Type*} [TopologicalSpac
       τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
           negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 → ‖v'' - v‖ < ε := by
-  have hbox : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) ≤ Real.exp (-T₀) →
-      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-        (D.B k).addL (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈ (D.B k).q.target :=
-    fun τ hτ hτT v hv ↦ hread ⟨hE.isBoxExitGraphs.mapsTo_closedBall hE.nonneg
-      ⟨(hτ _ trivial).1, hτT⟩ (hE.mapsTo ⟨hτ, hy⟩) hv, hv⟩
-  filter_upwards [(D.B k).eventually_norm_sub_lt_of_read_eq_negGradientFlow
-    (hbox τ hτ hτT v hv) hε] with t ht τ'' hτ'' hτ''T v'' hv'' heq
-  rw [hE.read_exit τ'' hτ'' y hy v'' hv'', hE.read_exit τ hτ y hy v hv] at heq
-  exact (norm_snd_le _).trans_lt (ht _ (hbox τ'' hτ'' hτ''T v'' hv'') heq)
+  filter_upwards [hE.eventually_forall_norm_sub_lt hread hε] with t ht
+    using ht τ hτ hτT y hy v hv
 
 variable {D} in
-/-- **The exit coordinate stays in a ball around `v` when the last exit point moves for a short
+/-- **The exit coordinate stays in a ball around `z` when the last exit point moves for a short
+time, uniformly.** Under the hypotheses of
+`BoxChainData.HasChainExitGraphs.eventually_forall_norm_sub_lt`, let `ε₀ < ε'`. Then for every
+time `t` close enough to `0`, every `τ ∈ [0, a] ^ (k + 1)` with `τ k ≤ Real.exp (-T₀)`, every
+`y ∈ S` and every `‖v‖ ≤ r k` with `‖v - z‖ ≤ ε₀`, every value `P (τ'', y, v'')`, with
+`τ'' ∈ [0, a] ^ (k + 1)`, `τ'' k ≤ Real.exp (-T₀)` and `‖v''‖ ≤ r k`, whose last exit point is the
+image of that of `P (τ, y, v)` under the flow for the time `t`, has `‖v'' - v‖ < ε` and
+`‖v'' - z‖ ≤ ε'`. -/
+theorem HasChainExitGraphs.eventually_forall_norm_sub_lt_and_mem_closedBall {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    (z : (D.B k).unstable) {ε₀ ε' : ℝ} (hε₀ : ε₀ < ε') {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+      τ (Fin.last k) ≤ Real.exp (-T₀) → ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        ‖v - z‖ ≤ ε₀ → ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+          τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+            ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
+              negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 →
+                ‖v'' - v‖ < ε ∧ v'' ∈ closedBall z ε' := by
+  filter_upwards [hE.eventually_forall_norm_sub_lt hread (lt_min hε (sub_pos.2 hε₀))]
+    with t ht τ hτ hτT y hy v hv hvz τ'' hτ'' hτ''T v'' hv'' heq
+  have hlt := ht τ hτ hτT y hy v hv τ'' hτ'' hτ''T v'' hv'' heq
+  refine ⟨hlt.trans_le (min_le_left _ _), ?_⟩
+  rw [mem_closedBall, dist_eq_norm]
+  linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ε₀)]
+
+variable {D} in
+/-- **The exit coordinate stays in a ball around `z` when the last exit point moves for a short
 time.** Under the hypotheses of `BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt`, let
 `‖v - z‖ < ε'`. Then for every time `t` close enough to `0`, every value `P (τ'', y, v'')`, with
 `τ'' ∈ [0, a] ^ (k + 1)`, `τ'' k ≤ Real.exp (-T₀)` and `‖v''‖ ≤ r k`, whose last exit point is the
@@ -726,12 +793,8 @@ theorem HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall {X Y : Type
         ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
           negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 →
             ‖v'' - v‖ < ε ∧ v'' ∈ closedBall z ε' := by
-  filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
-    with t ht τ'' hτ'' hτ''T v'' hv'' heq
-  have hlt := ht τ'' hτ'' hτ''T v'' hv'' heq
-  refine ⟨hlt.trans_le (min_le_left _ _), ?_⟩
-  rw [mem_closedBall, dist_eq_norm]
-  linarith [norm_sub_le_norm_sub_add_norm_sub v'' v z, min_le_right ε (ε' - ‖v - z‖)]
+  filter_upwards [hE.eventually_forall_norm_sub_lt_and_mem_closedBall hread z hvz hε] with t ht
+    using ht τ hτ hτT y hy v hv le_rfl
 
 variable {D} in
 /-- **The disc and the entrance point of box `k + 1` over a moved prefix, on the disc of the
