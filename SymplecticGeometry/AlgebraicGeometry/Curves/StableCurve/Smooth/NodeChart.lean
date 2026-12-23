@@ -982,15 +982,12 @@ theorem eventually_exists_mem_proj_eq_and_nodeCoords_eq (h : 3 ≤ Fintype.card 
         (0 : ℂ), (0 : ℂ)),
       q.2.1 * q.2.2 = affineChart ((q.1 : (Fin 4 ↪ L) → OnePoint ℂ) (l.coordQuad (.node l f))) →
         ∃ y ∈ N, proj h y = q.1 ∧ l.nodeCoordFst f y = q.2.1 ∧ l.nodeCoordSnd f y = q.2.2 := by
-  have hc : Continuous fun q : Moduli L × ℂ × ℂ ↦
-      (q.1, (q.2.1 : OnePoint ℂ), (q.2.2 : OnePoint ℂ)) :=
-    continuous_fst.prodMk ((continuous_coe.comp (continuous_fst.comp continuous_snd)).prodMk
-      (continuous_coe.comp (continuous_snd.comp continuous_snd)))
   filter_upwards [l.eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero f hC h,
     l.eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero f hC h,
     (continuous_fst.tendsto _).eventually
       (l.eventually_exists_proj_eq_and_nodeCoordFst_eq_zero_and_nodeCoordSnd_eq_zero f hC h),
-    (hc.tendsto _).eventually (l.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem f hC h hN)]
+    ((continuous_id.prodMap (continuous_coe.prodMap continuous_coe)).tendsto _).eventually
+      (l.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem f hC h hN)]
     with q hz hw h₀ hmem hzw
   obtain ⟨y, h₁, h₂, h₃⟩ : ∃ y : Moduli (Option L),
       proj h y = q.1 ∧ l.nodeCoordFst f y = q.2.1 ∧ l.nodeCoordSnd f y = q.2.2 := by
