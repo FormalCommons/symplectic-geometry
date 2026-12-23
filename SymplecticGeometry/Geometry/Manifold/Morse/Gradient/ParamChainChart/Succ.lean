@@ -532,6 +532,58 @@ structure IsSuccChart
     ∃ s ∈ closedBall (0 : W) δ₁', ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
       x = P' (τ', (y, s), v') ∧ s = pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)
 
+section IsSuccChart
+
+variable {D} {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+  [SeminormedAddCommGroup W] {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {S : Set Y}
+  {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+  {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+  {h : X → ℝ → (D.B k).unstable → (D.B k).stable} {pr : (D.B (k + 1)).stable → W}
+  {S' : Set (Y × W)} {G' : Set (Chains M (k + 2))} {δ₁' τ₁ a' T₁ : ℝ}
+  {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+  {h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+  {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)} {ε' : ℝ}
+  {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+
+/-- For a step through box `k + 1`, with the entrance radius and the transition time of box
+`k + 1` taken from `D.updateBox (k + 1) ρ₂ r' T`: for every member `q` of
+`[0, τ₁] × A × closedBall 0 δ₁'` and every `u` in the closed ball of that entrance radius, the
+transition of that time carries the point read from `(h q.2.1 q.1 (ν q u), ν q u)` in box `k` to
+the point read from `(Γ' q u, u)` in box `k + 1`, and `pr (Γ' q u) = q.2.2`. -/
+theorem IsSuccChart.negGradientFlow_read_eq_updateBox
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) :
+    ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
+    ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ((D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1)),
+      negGradientFlow g hf ((D.updateBox (k + 1) ρ₂ r' T).T (k + 1)) ((D.B k).read
+          (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
+        (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u) ∧
+      pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2 := fun q hq u hu ↦ by
+  rw [D.ρ₀_updateBox_self] at hu
+  rw [D.T_updateBox_self]
+  exact ⟨hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩
+
+/-- For a step through box `k + 1`, the disc `Γ' q` of every member `q` of
+`[0, τ₁] × A × closedBall 0 δ₁'` maps the closed ball of radius `ρ₂` into the closed ball of
+radius `r'`. -/
+theorem IsSuccChart.mapsTo_closedBall
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) :
+    ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
+      MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (closedBall 0 r') := fun q hq ↦
+  (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall)
+
+/-- For a step through box `k + 1`, the disc `Γ' q` of every member `q` of
+`[0, τ₁] × A × closedBall 0 δ₁'` maps the closed ball of the entrance radius of box `k + 1` of
+`D.updateBox (k + 1) ρ₂ r' T` into the closed ball of its radius. -/
+theorem IsSuccChart.mapsTo_closedBall_updateBox
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) :
+    ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
+      MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1)))
+        (closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))) := fun q hq ↦ by
+  rw [D.ρ₀_updateBox_self, D.r_updateBox_self]
+  exact hs.mapsTo_closedBall q hq
+
+end IsSuccChart
+
 /-- **The step of the gluing through one more box, as a parametrization of the next chains, with
 the slope chosen first.** Let `P` parametrize a set `G` of chains through the first `k + 1` boxes
 by the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`), with exit
