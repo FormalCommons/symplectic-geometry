@@ -23,8 +23,10 @@ group of `C(AddCircle 1, X)` at the constant map, the class of `F` is that of a 
 with a fixed seam followed by the cylinder `ℓ.constLoopsHomotopy` of the constant loops along a
 loop `ℓ` at `m`. The class in `H₂(X; ℤ)` of the latter vanishes, and the class in `H₂(X; ℤ)` of
 a self-cylinder of any loop depends only on its class in the fundamental group of the free loop
-space. The file `SymplecticGeometry/Geometry/Symplectic/Floer/Cap/Transport.lean` uses these
-facts to compare the class of `F` with the Hurewicz classes of raw caps carried along `F`.
+space (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_of_toHomotopyGroup_eq`, in
+`SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Basic.lean`). The file
+`SymplecticGeometry/Geometry/Symplectic/Floer/Cap/Transport.lean` uses these facts to compare the
+class of `F` with the Hurewicz classes of raw caps carried along `F`.
 
 ## Main definitions
 
@@ -34,9 +36,6 @@ facts to compare the class of `F` with the Hurewicz classes of raw caps carried 
 
 ## Main results
 
-* `ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_of_toHomotopyGroup_eq`: two cylinders
-  from a loop `x` to itself with the same class in the fundamental group of `C(AddCircle 1, X)`
-  at `x` have the same class against the constant cylinder.
 * `ContinuousMap.HomotopyWith.exists_toHomotopyGroup_eq_trans_constLoopsHomotopy`: every free
   homotopy `F` of loops from the constant loop at `m` to itself has, in the fundamental group of
   `C(AddCircle 1, X)` at the constant map, the class of `F₀.trans ℓ.constLoopsHomotopy` for a
@@ -47,11 +46,6 @@ facts to compare the class of `F` with the Hurewicz classes of raw caps carried 
   class `0` against the constant cylinder.
 
 ## Proofs
-
-The class of a cylinder from `x` to itself against the constant cylinder is minus Tau Ceti's torus
-class of its class in `π₁`
-(`ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`), so it depends
-only on that class.
 
 For the reduction, the proof splits the class `a` of `F` as Tau Ceti's proof of
 `TauCeti.range_cubicalFreeLoopTorusClassHom_const` does, on `AddCircle 1` in place of `Circle`.
@@ -79,24 +73,6 @@ public section
 
 open CategoryTheory ContinuousMap HomotopyGroup TauCeti
 open scoped Topology.Homotopy unitInterval
-
-/-! ### Classes of self-cylinders -/
-
-namespace ContinuousMap.Homotopy
-
-variable {X : Type} [TopologicalSpace X] {x : C(AddCircle (1 : ℝ), X)}
-
-/-- **Cylinders with the same class in `π₁` of the free loop space have the same class.** Let `w`
-and `w'` be self-cylinders of the loop `x`. If `w.toHomotopyGroup = w'.toHomotopyGroup` in the
-fundamental group of `C(AddCircle 1, X)` at `x`, then `w` and `w'` have the same class in
-`H₂(X; ℤ)` against the constant cylinder at `x`. -/
-theorem cylinderHomologyClass_refl_eq_of_toHomotopyGroup_eq {w w' : Homotopy x x}
-    (h : w.toHomotopyGroup = w'.toHomotopyGroup) :
-    w.cylinderHomologyClass (.refl x) = w'.cylinderHomologyClass (.refl x) := by
-  rw [← neg_inj, ← w.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup,
-    ← w'.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup, h]
-
-end ContinuousMap.Homotopy
 
 /-! ### Reduction to a fixed seam -/
 

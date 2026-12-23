@@ -827,19 +827,19 @@ theorem HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall_of_nonpos {
       (Real.one_le_exp (neg_nonneg.2 ht))).trans htT) hτT
 
 variable {D} in
-/-- **The disc and the entrance point of box `k + 1` over a moved prefix, on the disc of the
+/-- **The disc and the entrance point of box `k + 1` over a replaced prefix, on the disc of the
 step.** Let `P`, `h`, `m`, the disc `succDisc μ Γ' pr` of box `k + 1`, the transition and the
 discs `Γ'` be as in `BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq`,
 and let `(x₀, snoc τ b, snoc p q)` be a chain through the first `k + 2` boxes with box parameters
-in `I`. Suppose that the first point and the first `k + 1` pieces, with the exit point of box `k`
-moved by the flow for the time `t` and the box parameters changed to `τ''` in `[0, a] ^ (k + 1)`
-with entries in `I`, are `P (τ'', y, v'')`, where `v'' = ν (τ'' k) (m (τ'', y)) s u` with
-`(τ'' k, m (τ'', y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Then:
-* on these moved first pieces, the disc of box `k + 1` is `Γ' (τ'' k) (m (τ'', y)) s`, whatever
-  the parameter of box `k + 1`;
+in `I`. Let `(x₀'', τ'', p'') = P (τ'', y, v'')`, with `τ''` in `[0, a] ^ (k + 1)` with entries in
+`I`, have as last exit point the image of that of `p` under the flow for the time `t`, where
+`v'' = ν (τ'' k) (m (τ'', y)) s u` with `(τ'' k, m (τ'', y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`.
+Then:
+* on `(x₀'', τ'', p'')`, the disc of box `k + 1` is `Γ' (τ'' k) (m (τ'', y)) s`, whatever the
+  parameter of box `k + 1`;
 * the image of the entrance point `q.1` under the flow for the time `t` is read from
   `(Γ' (τ'' k) (m (τ'', y)) s u, u)`;
-* the moved first pieces form a chain of `D.paramChains Γ I (k + 1)`. -/
+* `(x₀'', τ'', p'')` is a chain of `D.paramChains Γ I (k + 1)`. -/
 theorem HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
     {G : Set (Chains M (k + 1))}
@@ -868,31 +868,26 @@ theorem HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq
       D.paramChains Γ I (k + 2))
     {y : Y} (hy : y ∈ S) {t : ℝ} {τ'' : Fin (k + 1) → ℝ} (hτ'' : τ'' ∈ univ.pi fun _ ↦ Icc 0 a)
     (hτ''I : ∀ i, τ'' i ∈ I) {v'' : (D.B k).unstable} (hv'' : v'' ∈ closedBall 0 (D.r k))
-    (hPeq : (x₀, τ'', Function.update p (Fin.last k)
-        ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) = P (τ'', y, v''))
+    {x₀'' : M} {p'' : Fin (k + 1) → M × M} (hPeq : (x₀'', τ'', p'') = P (τ'', y, v''))
+    (hend : (p'' (Fin.last k)).2 = negGradientFlow g hf t (p (Fin.last k)).2)
     {s : W} {u : (D.B (k + 1)).unstable} (hu : u ∈ closedBall 0 (D.ρ₀ (k + 1)))
     (hsQ : (τ'' (Fin.last k), m (τ'', y), s) ∈ Q)
     (hνv : ν (τ'' (Fin.last k)) (m (τ'', y)) s u = v'') :
-    (∀ r : ℝ, Γ (k + 1) x₀ τ'' (Function.update p (Fin.last k)
-        ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) r =
-      Γ' (τ'' (Fin.last k)) (m (τ'', y)) s) ∧
+    (∀ r : ℝ, Γ (k + 1) x₀'' τ'' p'' r = Γ' (τ'' (Fin.last k)) (m (τ'', y)) s) ∧
     (D.B (k + 1)).read (Γ' (τ'' (Fin.last k)) (m (τ'', y)) s u, u) =
       negGradientFlow g hf t q.1 ∧
-    (x₀, τ'', Function.update p (Fin.last k)
-        ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) ∈
-      D.paramChains Γ I (k + 1) := by
-  set p'' := Function.update p (Fin.last k)
-    ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2) with hp''_def
+    (x₀'', τ'', p'') ∈ D.paramChains Γ I (k + 1) := by
   obtain ⟨hflow, hpr⟩ := hν _ hsQ u hu
   have htarget : (D.B (k + 1)).addL (Γ' (τ'' (Fin.last k)) (m (τ'', y)) s u, u) ∈
       (D.B (k + 1)).q.target :=
     hread' ⟨hΓr _ hsQ hu, closedBall_subset_closedBall hρr₁ hu⟩
-  -- The moved exit point of box `k` is read from the exit coordinate `v''`.
+  -- The new last exit point of box `k` is read from the exit coordinate `v''`.
   have hexit := hE.read_exit τ'' hτ'' y hy v'' hv''
   rw [← hPeq] at hexit
-  simp only [hp''_def, Function.update_self] at hexit
+  dsimp only at hexit
+  rw [hend] at hexit
   refine ⟨fun r ↦ ?_, ?_, ?_⟩
-  · -- The disc of box `k + 1` on the moved first pieces, by `succDisc_eq`.
+  · -- The disc of box `k + 1` on the new first pieces, by `succDisc_eq`.
     have key := D.succDisc_eq (Γ' := Γ') (ν := ν) (pr := pr) hP.snd_fst_apply hE.read_exit
       hE.apply_eq hτ'' hy (s := s) (u := u) (by rw [hνv]; exact hv'') hflow htarget hpr r
     rw [hνv, ← hPeq] at key
@@ -903,7 +898,7 @@ theorem HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq
     rw [chainEnd_succ] at hfst
     rw [hνv] at hflow
     rw [← hflow, ← hexit, hfst, ← Flow.map_add, ← Flow.map_add, add_comm]
-  · have hmem : (x₀, τ'', p'') ∈ D.paramChains Γ (Icc 0 a) (k + 1) := by
+  · have hmem : (x₀'', τ'', p'') ∈ D.paramChains Γ (Icc 0 a) (k + 1) := by
       rw [hPeq]
       exact hP.mem_paramChains _ ⟨hτ'', hy, hv''⟩
     exact D.mem_pieceChains_of_forall_mem hmem hτ''I
@@ -993,7 +988,8 @@ theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.R
   obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
   rw [← e₁] at hsQ hνv
   obtain ⟨hdisc, hent, hpre⟩ := hE.disc_eq_and_read_eq_and_mem_paramChains_of_eq hP hΓ hν hΓr
-    hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq hu hsQ hνv
+    (t := t) hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq
+    (by rw [hp''_def, Function.update_self]) hu hsQ hνv
   have hlog : -Real.log (b * Real.exp t) = -Real.log b - t := by
     rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
     ring

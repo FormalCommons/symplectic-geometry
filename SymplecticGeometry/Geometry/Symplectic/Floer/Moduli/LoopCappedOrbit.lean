@@ -37,7 +37,7 @@ sense of `SymplecticGeometry.CylinderClass`. The torus classes `SymplecticGeomet
 act on the cappings, and so on these capped solutions, freely and with the solutions in `c` as
 orbits.
 
-The torsor of `CylinderClass/Basic.lean` on the classes of cylinders from `R.point c` is
+The torsor of `CylinderClass/Torsor.lean` on the classes of cylinders from `R.point c` is
 indexed by `torusClasses (ZerothHomotopy.mk (R.point c))`; it is moved to `torusClasses c` along
 `SymplecticGeometry.torusClasses_congr` and `R.mk_point c`. A torus class `h` acts by
 `h +ᵥ (x, x̄) = (x, x̄ - h)`, that is, by the translation by `-h` of the torsor: its difference
