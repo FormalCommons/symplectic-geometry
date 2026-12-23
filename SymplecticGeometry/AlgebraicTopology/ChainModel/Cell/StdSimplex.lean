@@ -213,10 +213,8 @@ theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : �
 /-- The map of indices of `stdSimplexCongr e` takes the image under `e`. -/
 @[simp]
 theorem coe_coe_stdSimplexCongr_idxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι).Idx) :
-    ((stdSimplexCongr e).idxIso V).val = V.val.map e.toEmbedding := by
-  simp only [stdSimplexCongr, RelIso.coe_fn_mk]
-  rw [Equiv.subtypeEquiv_apply, Subtype.coe_mk, OrderIso.coe_toEquiv,
-    Equiv.finsetCongrOrderIso_apply]
+    ((stdSimplexCongr e).idxIso V).val = V.val.map e.toEmbedding :=
+  (rfl)
 
 /-- The isomorphism of standard simplices along the identity is the identity. -/
 @[simp]

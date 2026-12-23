@@ -26,6 +26,8 @@ An equivalence also carries finite sets to finite sets as an order isomorphism f
 * `Equiv.symm_image_map_of_finset`, `Equiv.image_map_symm_of_finset`: the same, where the first
   map is `Finset.map` along the equivalence as an embedding, which is the form that
   `Equiv.finsetCongr_apply` gives.
+* `Equiv.finset_map_symm_map`, `Equiv.finset_map_map_symm`: the same for `Finset.map` along an
+  equivalence and its inverse, in either order.
 * `Equiv.finsetCongrOrderIso`: an equivalence `e : α ≃ β` gives the order isomorphism
   `Finset α ≃o Finset β` whose underlying equivalence is `Equiv.finsetCongr e`. Mathlib has only
   the order embedding `Finset.mapEmbedding`.
@@ -74,10 +76,22 @@ theorem image_map_symm_of_finset [DecidableEq β] (e : α ≃ β) (s : Finset β
     (s.map e.symm.toEmbedding).image e = s :=
   e.symm.symm_image_map_of_finset s
 
+/-- Mapping a finite set along an equivalence `e` and then along `e.symm` gives the set back. -/
+@[simp]
+theorem finset_map_symm_map (e : α ≃ β) (s : Finset α) :
+    (s.map e.toEmbedding).map e.symm.toEmbedding = s := by
+  simp [Finset.map_map]
+
+/-- Mapping a finite set along `e.symm` and then along an equivalence `e` gives the set back. -/
+@[simp]
+theorem finset_map_map_symm (e : α ≃ β) (s : Finset β) :
+    (s.map e.symm.toEmbedding).map e.toEmbedding = s := by
+  simp [Finset.map_map]
+
 /-- The order isomorphism of finite sets, ordered by inclusion, induced by an equivalence
 `e : α ≃ β`: a finite set goes to its image under `e`. Its underlying equivalence is
 `Equiv.finsetCongr e`. -/
-def finsetCongrOrderIso (e : α ≃ β) : Finset α ≃o Finset β where
+@[expose] def finsetCongrOrderIso (e : α ≃ β) : Finset α ≃o Finset β where
   toEquiv := e.finsetCongr
   map_rel_iff' := Finset.map_subset_map
 
