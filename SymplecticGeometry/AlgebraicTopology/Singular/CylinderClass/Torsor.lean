@@ -70,7 +70,7 @@ instance : VSub (torusClasses (ZerothHomotopy.mk x)) (CylinderClass x y) where
 theorem mk_vsub_mk (w w' : ContinuousMap.Homotopy x y) :
     (mk w -ᵥ mk w' : torusClasses (ZerothHomotopy.mk x)) =
       ⟨w.cylinderHomologyClass w', cylinderHomologyClass_mem_torusClasses w w'⟩ :=
-  (rfl)
+  (congrFun (lift_mk _ _ w) (mk w')).trans (lift_mk _ _ w')
 
 /-- **The difference of the classes of two cylinders `w w'`** is the class of
 `w.cylinderChain - w'.cylinderChain`. -/
