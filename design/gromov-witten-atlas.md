@@ -912,7 +912,8 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   charts in `𝒰`, under `HasTransitions 𝒰` and
   `TamesSmoothFamily ω IP Jfam`, which step 1 uses for the smoothness of
   `Jfam`; *The homeomorphism axiom*, below, gives the route.
-  They and their steps are in the new file
+  They and their steps, except `thickened.exists_extend`
+  (`Thickening/FootprintSection.lean`), are in the new file
   `Thickening/FootprintHomeomorph.lean`, which imports
   `Thickening/FibreRegularity.lean`, `Thickening/Restrict.lean` and
   `StableMap/Transition.lean` and needs no regular locus, so that this
@@ -1241,7 +1242,7 @@ differentiated in the base.
    With `ψ₀ := φ β` composed with the isomorphism that the arrow of
    `x₀` gives, `κ (chartBase A α c, ζ · c)` is the point `b β` of the
    extension of `c` and `ψ` gives `φ β`; this is
-   `thickened.exists_extend` in `Thickening/FootprintHomeomorph.lean`.
+   `thickened.exists_extend` in `Thickening/FootprintSection.lean`.
    The open-map clause of
    `DeligneMumfordHypothesis` is not needed for this step: the transition
    gives the point of the base directly, and with it its continuity,
@@ -1793,8 +1794,8 @@ In order; each names what it waits for.
 8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
     intersections, `thickened.exists_continuousOn_isTransverse` (step 3). Waits
     for 8f.
-8h. `Thickening/FootprintHomeomorph.lean`: `thickened.exists_extend`,
-    `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
+8h. `Thickening/FootprintSection.lean`: `thickened.exists_extend`;
+    `Thickening/FootprintHomeomorph.lean`: `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
     (steps 4–5). Waits for 8b, 8g and the continuity of the footprint
     maps (#22027).
 8i. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
