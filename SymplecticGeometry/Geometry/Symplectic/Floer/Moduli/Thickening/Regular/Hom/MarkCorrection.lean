@@ -81,6 +81,11 @@ Appendix C).
   adapts that of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_markCorrection` to thickened trajectories,
   where the isomorphism keeps every label and the correction lives on one component.
+* `Floer.ThickenedTrajectory.Iso.mfderiv_markCorrection`: the two cases together. For every
+  extra mark of `x`, the real derivative of `Iso.markingIso e α` at the mark sends
+  `x.markCorrection α k d` to `y.markCorrection α k d`. This is the analogue of
+  `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_markCorrection` for thickened trajectories,
+  without the permutation of the labels.
 
 ## References
 
@@ -309,7 +314,7 @@ theorem mfderiv_markCorrection_of_mem_range (e : x.Iso y) (α : A) (k : Fin α.v
   rw [x.markCorrection_eq_of_cylinderPoint_eq α k hk hr d,
     y.markCorrection_eq_of_cylinderPoint_eq α k hk' hr' d, ← hC]
   exact e.mfderiv_markingIso_cylinderExpDeriv α
-    (congrArg Sigma.fst (TrajectoryDomain.segmentIncl_mk _ _ _).symm |>.trans hk)
+    ((TrajectoryDomain.fst_segmentIncl _ _).symm.trans hk)
     (x.snd_marking_point_inr_eq_of_cylinderPoint_eq hk hr) _
 
 /-! #### The correction of a mark on a component that is not a cylinder -/
@@ -459,6 +464,23 @@ theorem mfderiv_markCorrection_of_notMem_range (e : x.Iso y) (α : A) (k : Fin �
     exact h0
   refine key _ ?_
   rw [TrajectoryDomain.snd_segmentIncl, hz']
+
+/-! #### The correction of an extra mark -/
+
+/-- **The derivative of an isomorphism carries the mark corrections.** For an isomorphism
+`e : x.Iso y` of thickened trajectories, a datum `α` and a label `k`, the real derivative of the
+restriction `Iso.markingIso e α` at the `k`-th extra mark of `x` sends the correction
+`x.markCorrection α k d` of a displacement `d` to the correction `y.markCorrection α k d` of the
+same displacement; `d` is read at the value of `y.u` at the `k`-th extra mark of `y`, which is
+that of `x.u` at the `k`-th extra mark of `x` (`Iso.u_extraMarkPoint`). -/
+theorem mfderiv_markCorrection (e : x.Iso y) (α : A) (k : Fin α.val.2.r)
+    (d : TangentSpace I (y.u (y.extraMarkPoint α k)) × (Fin n → ℝ)) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.markingIso α) ((x.marking α).point (.inr k))
+        (x.markCorrection α k d) = y.markCorrection α k d := by
+  by_cases hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders
+  · exact e.mfderiv_markCorrection_of_mem_range α k hv d
+  · exact e.mfderiv_markCorrection_of_notMem_range α k hv d
 
 end Iso
 

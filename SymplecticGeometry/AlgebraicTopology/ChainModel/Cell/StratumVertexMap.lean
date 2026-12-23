@@ -1,0 +1,188 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Maps
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+
+/-!
+# The vertices of a subdivided stratum as vertices of a retriangulation
+
+Let `r` be a retriangulation of the triangulation of a cell `X`, `s` a stratum, and
+`L = r.complex.restrictConvexHull (X.stratumComplex s).space` the geometric complex of the
+simplices of `r` whose closed simplices lie in the closed stratum of `s`. Its vertices are vertices
+of `r`, so the inclusion followed by the relabelling `Vertex.equivVertices` is an injective vertex
+map `SymplecticGeometry.PLCell.stratumVertexMap r s` from the vertices of `L` to the vertex type
+`Vertex r.complex` of the ordered triangulation that `r` gives. It carries the faces of Tau Ceti's
+vertex scheme `L.vertexScheme` exactly onto the stratum subcomplex of `r` at `s`, which is how
+that subcomplex is defined (`SymplecticGeometry.PLCell.stratumSubcomplex_def`), and, being
+injective, the boundary subcomplex of `L.vertexScheme` as a pseudomanifold of any dimension onto
+that of the stratum subcomplex (`PreAbstractSimplicialComplex.pseudomanifoldBoundary_map`).
+
+As a simplicial map into the vertex scheme on `Vertex r.complex`
+(`SymplecticGeometry.PLCell.stratumSimplicialMap`) it therefore induces a map of relative top
+cycles (`PreAbstractSimplicialComplex.relativeTopCyclesMap`). For a compatible `r`, the relative
+top cycles of the stratum subcomplex in degree `X.dim s` are the orientation module of `s` in the
+cell `hr.toPLCell` that `r` triangulates, and this map is
+`SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap`. It is injective; the order on the
+vertices of `L`, which the relative top cycles of `L.vertexScheme` need, is arbitrary.
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.stratumVertexMap`: the vertices of `L` as vertices of `r`.
+* `SymplecticGeometry.PLCell.stratumSimplicialMap`: the same map, as a simplicial map from
+  `L.vertexScheme` to the vertex scheme on `Vertex r.complex`.
+* `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap`: the induced map from the
+  relative top cycles of `L.vertexScheme` in degree `X.dim s` to the orientation module of `s` in
+  `hr.toPLCell`.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.map_stratumVertexMap_vertexScheme`: the image of `L.vertexScheme` is
+  the stratum subcomplex of `r` at `s`.
+* `SymplecticGeometry.PLCell.map_stratumVertexMap_pseudomanifoldBoundary`: the image of its
+  boundary subcomplex is the boundary subcomplex of the stratum subcomplex.
+* `SymplecticGeometry.PLCell.IsCompatible.coe_stratumOrientationMap_apply`: the map on chains.
+* `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap_injective`: the map is injective.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.4.
+-/
+
+public section
+
+noncomputable section
+
+universe u
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+open OrderedTriangulation.Retriangulation PreAbstractSimplicialComplex TauCeti
+
+variable {X : PLCell.{u}} (r : X.triangulation.Retriangulation) (s : X.Idx)
+
+/-- The vertices of the simplices of `r` whose closed simplices lie in the closed stratum of `s`,
+as vertices of `r` in the vertex type `Vertex r.complex` of the ordered triangulation that `r`
+gives. -/
+def stratumVertexMap :
+    (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices → Vertex r.complex :=
+  (Vertex.equivVertices r.complex).symm ∘ Set.inclusion
+    (Geometry.SimplicialComplex.vertices_mono Geometry.SimplicialComplex.restrictConvexHull_le)
+
+theorem stratumVertexMap_def :
+    stratumVertexMap r s = (Vertex.equivVertices r.complex).symm ∘ Set.inclusion
+      (Geometry.SimplicialComplex.vertices_mono Geometry.SimplicialComplex.restrictConvexHull_le) :=
+  (rfl)
+
+/-- A vertex of the subdivided stratum is, as a vertex of `r`, the same point of the coordinate
+space. -/
+@[simp]
+theorem stratumVertexMap_apply_val
+    (v : (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices) :
+    (stratumVertexMap r s v).val = v := by
+  rw [stratumVertexMap_def, Function.comp_apply, Vertex.equivVertices_symm_apply_val,
+    Set.coe_inclusion]
+
+/-- The vertex map `stratumVertexMap r s` is injective. -/
+theorem stratumVertexMap_injective : Function.Injective (stratumVertexMap r s) :=
+  fun _ _ h => Subtype.ext <| by
+    rw [← stratumVertexMap_apply_val r s, h, stratumVertexMap_apply_val]
+
+/-- **The relabelling of the subdivided stratum.** The vertex map `stratumVertexMap r s` carries
+the faces of Tau Ceti's vertex scheme of the complex of the simplices of `r` lying in the closed
+stratum of `s` onto the stratum subcomplex of `r` at `s`. -/
+theorem map_stratumVertexMap_vertexScheme [DecidableEq (Vertex r.complex)] :
+    (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex.map
+      (stratumVertexMap r s) = stratumSubcomplex r s := by
+  classical
+  -- The vertex map is the inclusion of the vertices of the subdivided stratum into those of `r`,
+  -- then the relabelling; the inclusion carries Tau Ceti's vertex scheme, the restriction of
+  -- the complex to its own vertices, to its restriction to the vertices of `r`.
+  rw [stratumVertexMap_def, ← PreAbstractSimplicialComplex.map_map,
+    Geometry.SimplicialComplex.vertexScheme_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.map_inclusion_restrict
+      (fun _ hτ _ hx => Geometry.SimplicialComplex.mem_vertices_of_mem_faces hτ hx),
+    stratumSubcomplex_def]
+
+/-- The vertex map `stratumVertexMap r s` carries the faces of the boundary subcomplex, as a
+pseudomanifold of dimension `k`, of Tau Ceti's vertex scheme of the complex of the simplices of
+`r` lying in the closed stratum of `s` onto the boundary subcomplex of the stratum subcomplex of
+`r` at `s`. -/
+theorem map_stratumVertexMap_pseudomanifoldBoundary [DecidableEq (Vertex r.complex)] (k : ℕ) :
+    (pseudomanifoldBoundary (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex k).map
+        (stratumVertexMap r s) =
+      (stratumSubcomplex r s).pseudomanifoldBoundary k := by
+  rw [← pseudomanifoldBoundary_map (stratumVertexMap_injective r s),
+    map_stratumVertexMap_vertexScheme]
+
+/-- The vertex map `stratumVertexMap r s`, as a simplicial map from Tau Ceti's vertex scheme of
+the complex of the simplices of `r` lying in the closed stratum of `s` to the vertex scheme on the
+vertices of `r`. -/
+def stratumSimplicialMap :
+    SimplicialMap
+      (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex
+      (Vertex.vertexScheme r.complex).toPreAbstractSimplicialComplex :=
+  SimplicialMap.ofMapLE (stratumVertexMap r s)
+    ((map_stratumVertexMap_vertexScheme r s).le.trans (stratumSubcomplex_le r s))
+
+@[simp]
+theorem coe_stratumSimplicialMap : ⇑(stratumSimplicialMap r s) = stratumVertexMap r s :=
+  SimplicialMap.coe_ofMapLE _ _
+
+variable {r} (hr : X.IsCompatible r)
+  [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
+
+/-- For a retriangulation `r` compatible with the strata, the map from the relative top cycles of
+Tau Ceti's vertex scheme of the complex of the simplices of `r` lying in the closed stratum of `s`,
+in degree `X.dim s`, to the orientation module of `s` in the cell `hr.toPLCell` that `r`
+triangulates, given by the chain map of the relabelling `stratumVertexMap r s`. Its target is
+the module of relative top cycles of the stratum subcomplex of `r` at `s`. -/
+def IsCompatible.stratumOrientationMap :
+    relativeTopCycles (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex ℤ (X.dim s) →ₗ[ℤ]
+      hr.toPLCell.orientation s :=
+  (LinearEquiv.ofEq _ _ (orientation_def (X := hr.toPLCell) s).symm).toLinearMap ∘ₗ
+    relativeTopCyclesMap (K' := hr.toPLCell.subcomplex s) (k := hr.toPLCell.dim s) ℤ
+      (map_stratumVertexMap_vertexScheme r s).le
+      (map_stratumVertexMap_pseudomanifoldBoundary r s _).le
+
+/-- The underlying chain of the image of a relative top cycle under `hr.stratumOrientationMap s`
+is its image under the chain map of the relabelling `stratumVertexMap r s`. -/
+theorem IsCompatible.coe_stratumOrientationMap_apply
+    (z : relativeTopCycles (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex ℤ (X.dim s)) :
+    (hr.stratumOrientationMap s z : OrderedSimplicialChain
+        (addSingletons hr.toPLCell.triangulation.ι (hr.toPLCell.subcomplex s)) ℤ
+          (hr.toPLCell.dim s)) =
+      OrderedSimplicialChain.map ℤ
+        (addSingletonsMap (κ := hr.toPLCell.triangulation.ι) (stratumVertexMap r s)
+          (map_stratumVertexMap_vertexScheme r s).le) (X.dim s) z := by
+  rw [stratumOrientationMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_ofEq_apply]
+  exact coe_relativeTopCyclesMap_apply _ _ z
+
+/-- The map `hr.stratumOrientationMap s` is injective. -/
+theorem IsCompatible.stratumOrientationMap_injective :
+    Function.Injective (hr.stratumOrientationMap s) :=
+  (LinearEquiv.ofEq _ _ (orientation_def (X := hr.toPLCell) s).symm).injective.comp
+    (relativeTopCyclesMap_injective (stratumVertexMap_injective r s) _ _)
+
+end PLCell
+
+end SymplecticGeometry
+
+end

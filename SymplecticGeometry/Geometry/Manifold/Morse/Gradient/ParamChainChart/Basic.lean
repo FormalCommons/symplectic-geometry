@@ -364,7 +364,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
     rintro ⟨hx, ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, hxP⟩, hs⟩
     obtain ⟨x₀, τ', ps⟩ := x
     have hτ' : τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Ioc 0 a') :=
-      fun j _ ↦ (D.mem_pieceChains_iff.1 hx j).1
+      fun j _ ↦ D.param_mem_of_mem_pieceChains hx j
     have hτ'c := hIcc hτ'
     have hτa := hIcc hτ
     have hττ' : τ = Fin.init τ' := by
@@ -602,6 +602,17 @@ theorem IsDeterminedByLastEntrance.mono {Y : Type*} {k : ℕ} {a : ℝ} {S S₀ 
   (D.isDeterminedByLastEntrance_def k a S₀ P).2 fun τ hτ τ' hτ' hinit y hy ↦
     (D.isDeterminedByLastEntrance_def k a S P).1 hP τ hτ τ' hτ' hinit y (hS hy)
 
+variable {D} in
+/-- The property `BoxChainData.IsDeterminedByLastEntrance` of a map to chains through the first
+`k + 1` boxes survives an update of the entrance radius, the radius and the transition time of a
+later box `j > k`. -/
+theorem IsDeterminedByLastEntrance.updateBox {Y : Type*} {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsDeterminedByLastEntrance k a S P) {j : ℕ} (hkj : k < j) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).IsDeterminedByLastEntrance k a S P := by
+  rw [isDeterminedByLastEntrance_def, D.r_updateBox_of_ne hkj.ne]
+  exact (D.isDeterminedByLastEntrance_def k a S P).1 hP
+
 /-- **Through one box, the first point is determined by the entrance point.** Every map `P`
 whose values on the cube `[0, a] × S × closedBall 0 (r 0)` are chains through the first box
 with box parameters in some set `I` (`BoxChainData.paramChains`) has the property
@@ -649,6 +660,17 @@ theorem IsIndependentOfExitAtBrokenLast.mono {Y : Type*} {k : ℕ} {a : ℝ} {S 
     D.IsIndependentOfExitAtBrokenLast k a S₀ P :=
   (D.isIndependentOfExitAtBrokenLast_def k a S₀ P).2 fun τ hτ hb y hy ↦
     (D.isIndependentOfExitAtBrokenLast_def k a S P).1 hP τ hτ hb y (hS hy)
+
+variable {D} in
+/-- The property `BoxChainData.IsIndependentOfExitAtBrokenLast` of a map to chains through the
+first `k + 1` boxes survives an update of the entrance radius, the radius and the transition time
+of a later box `j > k`. -/
+theorem IsIndependentOfExitAtBrokenLast.updateBox {Y : Type*} {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsIndependentOfExitAtBrokenLast k a S P) {j : ℕ} (hkj : k < j) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).IsIndependentOfExitAtBrokenLast k a S P := by
+  rw [isIndependentOfExitAtBrokenLast_def, D.r_updateBox_of_ne hkj.ne]
+  exact (D.isIndependentOfExitAtBrokenLast_def k a S P).1 hP
 
 /-- **At box `0`, the first point does not depend on the exit at a broken box.** A map `P`
 whose value at `τ = 0` is the broken chain that `BoxChainData.exists_isParamChart_zero` gives,

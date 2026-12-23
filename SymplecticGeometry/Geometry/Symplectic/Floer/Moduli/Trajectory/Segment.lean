@@ -387,6 +387,13 @@ theorem segmentIncl_mk (h : a < b) (v : D.segmentSet a b) (z : OnePoint ℂ) :
     D.segmentIncl a b h ⟨v, z⟩ = ⟨v.val, z⟩ :=
   D.restrictIncl_mk v z
 
+/-- The map of normalizations of the segment sends a point to the component of `D` that its
+component of the segment is. -/
+@[simp]
+theorem fst_segmentIncl (h : a < b) (w : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
+    (D.segmentIncl a b h w).1 = w.1.val :=
+  congrArg Sigma.fst (D.segmentIncl_mk h w.1 w.2)
+
 /-- The map of normalizations of the segment keeps the position of a point. -/
 @[simp]
 theorem snd_segmentIncl (h : a < b) (w : Σ _ : (D.segment a b h).V, OnePoint ℂ) :

@@ -45,7 +45,8 @@ read off as a map on the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_mk_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_mk_of_notMem_range`: the coordinates on
   a cylinder, and on a component that is not a cylinder.
-* `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_cylinderCoord`: the coordinates are
+* `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_cylinderCoord` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.continuous_cylinderCoord`: the coordinates are
   continuous on the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_cylinderPoint`: the point
   `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
@@ -219,6 +220,10 @@ theorem continuousOn_cylinderCoord :
   -- no lemma for this, so `cylinderCoord_mk` is matched up to unfolding it.
   exact fun x hx ↦ (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt.congr
     (fun y _ ↦ D.cylinderCoord_mk y) (D.cylinderCoord_mk x)
+
+/-- The coordinates, as a function on the punctured domain, are continuous. -/
+theorem continuous_cylinderCoord : Continuous fun z : D.punctured ↦ D.cylinderCoord z :=
+  continuousOn_iff_continuous_domRestrict.1 D.continuousOn_cylinderCoord
 
 /-! ### Points of the punctured domain on the cylinders and on the trees -/
 
