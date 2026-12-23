@@ -34,6 +34,8 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
 * `Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_left` and
   `Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_right`: naturality in `M` and in
   `N`, for a linear equivalence applied to the left or the right factor of `M ⊗ N`.
+* `Module.Invertible.linearMapEquivOfEquivTensor_comp`: naturality in `P` and `N`, for linear
+  maps `α : P → P'` and `β : N → N'` that the two equivalences intertwine.
 * `Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply`: through a decomposition
   `P ≃ M₁ ⊗ Q`, `Q ≃ M₂ ⊗ N`, the element attached to a linear map `f : M → P`, with
   `c : M₁ ⊗ M₂ ≃ M`, is obtained by currying `f ∘ c`, first in `M₁`, then in `M₂`.
@@ -97,6 +99,19 @@ theorem linearMapEquivOfEquivTensor_trans_congr_right {N' : Type*} [AddCommMonoi
   rw [← LinearEquiv.eq_symm_apply]
   ext m
   simp [← apply_linearMapEquivOfEquivTensor]
+
+/-- **Naturality in `P` and `N`.** Let `e : P ≃ M ⊗ N` and `e' : P' ≃ M ⊗ N'`, and let
+`α : P → P'` and `β : N → N'` be linear maps with `e' ∘ α = (id ⊗ β) ∘ e`. Then the element
+attached to `α ∘ f` through `e'` is the image under `β` of the one attached to `f` through `e`. -/
+theorem linearMapEquivOfEquivTensor_comp {N' P' : Type*} [AddCommMonoid N'] [AddCommMonoid P']
+    [Module R N'] [Module R P'] (e : P ≃ₗ[R] M ⊗[R] N) (e' : P' ≃ₗ[R] M ⊗[R] N')
+    (α : P →ₗ[R] P') (β : N →ₗ[R] N')
+    (hαβ : ∀ p, e' (α p) = TensorProduct.map LinearMap.id β (e p)) (f : M →ₗ[R] P) :
+    linearMapEquivOfEquivTensor e' (α ∘ₗ f) = β (linearMapEquivOfEquivTensor e f) := by
+  rw [← LinearEquiv.eq_symm_apply]
+  ext m
+  rw [linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.eq_symm_apply, LinearMap.comp_apply,
+    hαβ, apply_linearMapEquivOfEquivTensor, TensorProduct.map_tmul, LinearMap.id_apply]
 
 /-- **A decomposition in two steps.** Let `e₁ : P ≃ M₁ ⊗ Q` and `e₂ : Q ≃ M₂ ⊗ N`, with `M₁`
 and `M₂` invertible, and let `c : M₁ ⊗ M₂ ≃ M` with `M` invertible. Through the composite
