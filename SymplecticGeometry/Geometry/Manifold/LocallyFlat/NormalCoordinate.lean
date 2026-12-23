@@ -54,6 +54,12 @@ pulls the manifold interior of `C` back to that of `f⁻¹(C)`
 `chartedSpace` chooses on `f⁻¹(C)` need not be those that `f` pulls back from `C`, so the
 restriction need not read as the identity in them.
 
+Followed by `g × id`, for a homeomorphism `g : F ≃ₜ F'` that fixes `0`, a normal slice chart of
+`(ν, C)` becomes one of `(g ∘ ν, C)` (`SymplecticGeometry.IsNormalSliceChart.trans_prodCongr_refl`).
+Together with `trans`, this moves a normal slice chart along a homeomorphism of `T` that preserves
+`C` and the interior and changes `ν` by such a `g`
+(`SymplecticGeometry.IsNormalSliceChart.homeomorph_trans`).
+
 The product `F × H'`, with its product charts, with normal coordinate `Prod.fst` and slice
 `{0} × H'`, is an example (`SymplecticGeometry.isNormalCoordinate_fst`); for the half-space
 `H' = EuclideanHalfSpace n` it is the local form of a slice that meets the boundary.
@@ -148,28 +154,23 @@ theorem isSliceChart_trans_prodComm :
   simpa [Homeomorph.coe_prodComm, image_swap_prod] using
     he.isSliceChart.transHomeomorph (Homeomorph.prodComm F H')
 
-/-- **A normal slice chart transported along a homeomorphism.** Let `φ : T ≃ₜ T` map `C` onto
-`C` and the manifold interior of `T` onto itself, and move the normal coordinate by a
-homeomorphism `g` of `F` fixing `0`: `ν (φ y) = g (ν y)`. Then `y ↦ (g⁻¹ (e (φ y)).1, (e (φ y)).2)`
-is again a normal slice chart of `(ν, C)`, with source `φ⁻¹` of that of `e`. -/
-theorem homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ F) (hg : g 0 = 0)
-    (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T)
-    (hν : ∀ y, ν (φ y) = g (ν y)) :
-    IsNormalSliceChart I I' ν C (φ.toOpenPartialHomeomorph.trans
-      (e.trans (g.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)) where
+/-- **A normal slice chart followed by a change of the normal coordinate.** If `g : F ≃ₜ F'` fixes
+`0`, then `e` followed by `g × id` is a normal slice chart of `(g ∘ ν, C)`. -/
+theorem trans_prodCongr_refl {F' : Type*} [TopologicalSpace F'] [Zero F'] (g : F ≃ₜ F')
+    (hg : g 0 = 0) :
+    IsNormalSliceChart I I' (g ∘ ν) C
+      (e.trans (g.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph) where
   fst_eq y hy := by
-    have hy' : φ y ∈ e.source := by simpa using hy
-    simp [he.fst_eq _ hy', hν]
+    have hy' : y ∈ e.source := by simpa using hy
+    simp [he.fst_eq _ hy']
   isSliceChart := by
     refine TauCeti.isSliceChart_iff.2 fun y hy ↦ ?_
-    have hy' : φ y ∈ e.source := by simpa using hy
-    have hg' : ∀ a, g.symm a = 0 ↔ a = 0 := fun a ↦ by
-      rw [g.symm_apply_eq, hg]
-    rw [← hC, he.isSliceChart.mem_iff hy']
-    simp [hg']
+    have hy' : y ∈ e.source := by simpa using hy
+    rw [he.isSliceChart.mem_iff hy']
+    simp [g.injective.eq_iff' hg]
   mem_interior_iff y hy := by
-    have hy' : φ y ∈ e.source := by simpa using hy
-    rw [← hint, he.mem_interior_iff _ hy']
+    have hy' : y ∈ e.source := by simpa using hy
+    rw [he.mem_interior_iff _ hy']
     simp
 
 end IsNormalSliceChart
@@ -276,6 +277,23 @@ theorem IsNormalSliceChart.trans {e : OpenPartialHomeomorph T (F × H')}
   fst_eq y hy := he.fst_eq (g y) hy.2
   isSliceChart := TauCeti.isSliceChart_iff.2 fun _ hy ↦ he.isSliceChart.mem_iff hy.2
   mem_interior_iff y hy := (hint y hy.1).symm.trans (he.mem_interior_iff (g y) hy.2)
+
+/-- **A normal slice chart transported along a homeomorphism.** Let `φ : T ≃ₜ T` map `C` onto
+`C` and the manifold interior of `T` onto itself, and move the normal coordinate by a
+homeomorphism `g` of `F` fixing `0`: `ν (φ y) = g (ν y)`. Then `y ↦ (g⁻¹ (e (φ y)).1, (e (φ y)).2)`
+is again a normal slice chart of `(ν, C)`, with source `φ⁻¹` of that of `e`. -/
+theorem IsNormalSliceChart.homeomorph_trans {e : OpenPartialHomeomorph T (F × H')}
+    (he : IsNormalSliceChart I I' ν C e) (φ : T ≃ₜ T) (g : F ≃ₜ F) (hg : g 0 = 0)
+    (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T)
+    (hν : ∀ y, ν (φ y) = g (ν y)) :
+    IsNormalSliceChart I I' ν C (φ.toOpenPartialHomeomorph.trans
+      (e.trans (g.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)) := by
+  have hφ := he.trans φ.toOpenPartialHomeomorph fun y _ ↦ hint y
+  rw [show ν ∘ φ.toOpenPartialHomeomorph = g ∘ ν from funext fun y ↦ by simp [hν],
+    show φ.toOpenPartialHomeomorph ⁻¹' C = C from Set.ext fun y ↦ by simp [hC]] at hφ
+  have := hφ.trans_prodCongr_refl g.symm (by rw [g.symm_apply_eq, hg])
+  rwa [← Function.comp_assoc, g.symm_comp_self, Function.id_comp,
+    OpenPartialHomeomorph.trans_assoc] at this
 
 namespace IsNormalCoordinate
 
