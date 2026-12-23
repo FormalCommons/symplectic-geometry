@@ -20,7 +20,8 @@ For a finite set `A` of indices of thickening data, the regular locus
 thickened space `SymplecticGeometry.Floer.thickenedModuli σ p q h 𝔰 A` whose thickened
 trajectories `x` have a trivial automorphism group and are regular
 (`SymplecticGeometry.Floer.ThickenedTrajectory.IsRegularAt`) for some family `w` of unfoldings
-of the charts at the points `x.b α` ([Pardon2016], §10, after Definition 9.2.5 for stable maps).
+of the charts at the points `x.b α` ([Pardon2016], the paragraph after Definition 10.3.2;
+Definition 9.2.5 for stable maps).
 Regularity is asked of smooth variations that decay and of smooth targets of compact support in
 `s`, as in `IsRegularAt`, and not on Pardon's weighted Sobolev completions.
 
@@ -48,13 +49,13 @@ The file follows the regular locus of the thickened spaces of stable maps: `regL
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §10, the thickened moduli spaces of Floer trajectories,
-  and Appendix C.
+  pseudo-holomorphic curves*][Pardon2016], the paragraph after Definition 10.3.2 (the thickened
+  moduli spaces of Floer trajectories), Definition 9.2.5, and Appendix C.
 -/
 
 public noncomputable section
 
-open AlgebraicTopology CategoryTheory HomotopyGroup Set TauCeti
+open AlgebraicTopology CategoryTheory HomotopyGroup TauCeti
 
 namespace SymplecticGeometry.Floer
 
