@@ -232,7 +232,7 @@ theorem relabelKuranishi_liftKuranishi_relabelAct (T : Finset (UnfoldableDatum I
 
 /-- **The regular loci are invariant under the relabelled actions.** This is the form of the
 field `TauCeti.ImplicitAtlas.Core.act_mem_regLocus`. -/
-theorem relabelAct_mem_regLocus [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless]
+theorem relabelAct_mem_regLocus [FiniteDimensional ℝ F] [T2Space M]
     (γ : (α : S) → α.val.val.Γ) {c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))}
     (hc : c ∈ regLocus Jfam β (S.map (Function.Embedding.subtype _))) :
     relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ c ∈
