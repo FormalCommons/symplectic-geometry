@@ -1051,8 +1051,7 @@ theorem normalizedCoords_fiberHomeomorph_none (hC : C.IsStable) {s : Fin 3 ↪ L
       OnePoint.crossRatio (C.pointToward v (s 0)) (C.pointToward v (s 1))
         (C.pointToward v (s 2)) (C.pointTowardPoint v x) := by
   rw [fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
-    normalizedCoords_of_notMem _ s.none_notMem_range_trans_some,
-    ← Function.Embedding.snocNone_def, crossRatios_addMark_snocNone _ _ hv]
+    normalizedCoords_trans_some_none, crossRatios_addMark_snocNone _ _ hv]
 
 /-- **Only the mark of `i` goes to the section of `i`.** For a stable tree of spheres `C`, the
 image under `fiberHomeomorph` of a point `x` of the glued curve is the value of `markSection i` at
