@@ -206,10 +206,8 @@ def stdSimplexCongr (e : ι ≃ κ) : stdSimplex ι ⟶ stdSimplex κ where
 @[simp]
 theorem coe_stdSimplexCongr (e : ι ≃ κ) :
     ⇑(stdSimplexCongr e) = Convexity.StdSimplex.map (R := ℝ) e := by
-  rw [← Iso.coe_toPLHomeomorph, toPLHomeomorph_hom, stdSimplexCongr]
-  -- `dsimp only` reads the field `toPLHomeomorph` of the structure that `stdSimplexCongr` builds.
-  dsimp only
-  rw [OrderedTriangulation.PLHomeomorph.coe_mk, Equiv.coe_stdSimplexHomeomorph]
+  rw [stdSimplexCongr, Iso.coe_mk, OrderedTriangulation.PLHomeomorph.coe_mk,
+    Equiv.coe_stdSimplexHomeomorph]
 
 /-- The isomorphism `stdSimplexCongr e` reads the weights of a point along `e.symm`. -/
 theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : κ) :
