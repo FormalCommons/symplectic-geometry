@@ -25,13 +25,13 @@ piecewise linear
 to its preimage under the enumeration.
 
 These identifications are strictly transitive: at the top stratum, `simplexFaceIso` is
-`PLCell.faceTopIso` (`SymplecticGeometry.PLCell.simplexFaceIso_top_trans_ofEq`), and the face of
-`simplexFaceIso n V` at `W`, followed by `simplexFaceIso` of the image of `W`, is
+`PLCell.faceTopIso` (`SymplecticGeometry.PLCell.simplexFaceIso_top_comp_eqToHom`), and the face
+of `simplexFaceIso n V` at `W`, followed by `simplexFaceIso` of the image of `W`, is
 `PLCell.faceFaceIso` followed by `simplexFaceIso n W`
-(`SymplecticGeometry.PLCell.simplexFaceIso_face_trans_simplexFaceIso`), both up to the casts
-`PLCell.Iso.ofEq` along equalities of dimensions. Both follow from the uniqueness of increasing
-enumerations (`Finset.orderEmbOfFin_unique`). This is what makes the standard simplices with
-their faces an MF-set [Pardon2016, §8.7].
+(`SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`), both up to the
+isomorphisms `CategoryTheory.eqToHom` of the groupoid of cells along equalities of dimensions.
+Both follow from the uniqueness of increasing enumerations (`Finset.orderEmbOfFin_unique`).
+This is what makes the standard simplices with their faces an MF-set [Pardon2016, §8.7].
 
 ## Main definitions
 
@@ -43,9 +43,9 @@ their faces an MF-set [Pardon2016, §8.7].
 * `SymplecticGeometry.PLCell.weights_simplexFaceIso_apply`,
   `SymplecticGeometry.PLCell.coe_simplexFaceIso_symm_apply`,
   `SymplecticGeometry.PLCell.coe_simplexFaceIso_idxIso_apply`: the maps of points and of indices.
-* `SymplecticGeometry.PLCell.simplexFaceIso_top_trans_ofEq`: at the top stratum, the
+* `SymplecticGeometry.PLCell.simplexFaceIso_top_comp_eqToHom`: at the top stratum, the
   identification is `faceTopIso`.
-* `SymplecticGeometry.PLCell.simplexFaceIso_face_trans_simplexFaceIso`: the identifications are
+* `SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`: the identifications are
   compatible with faces of faces.
 
 ## References
@@ -58,18 +58,21 @@ public section
 
 noncomputable section
 
+open CategoryTheory
+
 namespace SymplecticGeometry
 
 namespace PLCell
 
-/-- The cast between standard simplices of equal dimensions keeps the weights, read through the
-cast of vertices. -/
-theorem Iso.weights_ofEq_simplex_apply {m k : ℕ} (h : m = k) (x : simplex m) (i : Fin (k + 1)) :
-    Convexity.StdSimplex.weights (Iso.ofEq (congrArg simplex h) x) i =
+/-- The isomorphism `eqToHom` between standard simplices of equal dimensions keeps the weights,
+read through the cast of vertices. -/
+theorem weights_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex m) (i : Fin (k + 1)) :
+    Convexity.StdSimplex.weights
+        (DFunLike.coe (F := Iso (simplex m) (simplex k)) (eqToHom (congrArg simplex h)) x) i =
       Convexity.StdSimplex.weights (x : Convexity.StdSimplex ℝ (Fin (m + 1)))
         (Fin.cast (by rw [h]) i) := by
   subst h
-  rw [Iso.ofEq_rfl, Iso.coe_refl, id, Fin.cast_eq_self]
+  rw [eqToHom_refl, id_apply, Fin.cast_eq_self]
 
 variable {n : ℕ}
 
@@ -232,14 +235,15 @@ theorem card_coe_simplexFaceIso_idxIso_apply (V : (simplex n).Idx)
     coe_coe_simplexFaceIso_idxIso_symm_apply, Finset.card_map]
 
 /-- At the top stratum, the isomorphism from the face of the standard simplex to a standard
-simplex, followed by the cast between standard simplices of dimensions `univ.card - 1` and `n`,
-is the isomorphism `faceTopIso` from the face at the top stratum to the cell. -/
-theorem simplexFaceIso_top_trans_ofEq (n : ℕ) :
-    (simplexFaceIso n ⊤).trans (Iso.ofEq (congrArg simplex (simplex_dim_top (n := n)))) =
+simplex, followed by the isomorphism `eqToHom` between standard simplices of dimensions
+`univ.card - 1` and `n`, is the isomorphism `faceTopIso` from the face at the top stratum to the
+cell. -/
+theorem simplexFaceIso_top_comp_eqToHom (n : ℕ) :
+    simplexFaceIso n ⊤ ≫ eqToHom (congrArg simplex (simplex_dim_top (n := n))) =
       (simplex n).faceTopIso := by
-  ext x
+  refine Iso.ext fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  rw [Iso.trans_apply, Iso.weights_ofEq_simplex_apply simplex_dim_top, weights_simplexFaceIso_apply,
+  rw [comp_apply, weights_eqToHom_simplex_apply simplex_dim_top, weights_simplexFaceIso_apply,
     coe_faceTopIso]
   -- The increasing enumeration of all vertices is the identity, up to the cast.
   have h := Finset.orderEmbOfFin_unique (simplex_idx_card_eq (⊤ : (simplex n).Idx))
@@ -250,22 +254,21 @@ theorem simplexFaceIso_top_trans_ofEq (n : ℕ) :
 
 /-- The identifications of the faces of standard simplices with standard simplices are compatible
 with faces of faces: for `W ⊆ V`, the face at `W` of the isomorphism `simplexFaceIso n V`,
-followed by `simplexFaceIso` at the image of `W` (and the cast between standard simplices of
-equal dimensions), is the isomorphism `faceFaceIso` of a face of a face with a face, followed by
-`simplexFaceIso n W`. -/
-theorem simplexFaceIso_face_trans_simplexFaceIso (V : (simplex n).Idx)
+followed by `simplexFaceIso` at the image of `W` (and the isomorphism `eqToHom` between
+standard simplices of equal dimensions), is the isomorphism `faceFaceIso` of a face of a face
+with a face, followed by `simplexFaceIso n W`. -/
+theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex n).Idx)
     (W : ((simplex n).face V).Idx) :
-    (((simplexFaceIso n V).face W).trans
-        (simplexFaceIso _ ((simplexFaceIso n V).idxIso W))).trans
-      (Iso.ofEq (congrArg simplex
-        (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)))) =
-      ((simplex n).faceFaceIso V W).trans (simplexFaceIso n W.val) := by
-  ext x
+    (simplexFaceIso n V).face W ≫ simplexFaceIso _ ((simplexFaceIso n V).idxIso W) ≫
+      eqToHom (congrArg simplex
+        (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W))) =
+      (simplex n).faceFaceIso V W ≫ simplexFaceIso n W.val := by
+  refine Iso.ext fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  rw [Iso.trans_apply, Iso.trans_apply,
-    Iso.weights_ofEq_simplex_apply (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
+  rw [comp_apply, comp_apply,
+    weights_eqToHom_simplex_apply (congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V W)),
     weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_simplexFaceIso_apply,
-    Iso.trans_apply, weights_simplexFaceIso_apply, faceFaceIso_apply_coe]
+    comp_apply, weights_simplexFaceIso_apply, faceFaceIso_apply_coe]
   -- The enumeration of the image of `W`, read through the enumeration of `V`, is increasing with
   -- values in `W`, so it is the enumeration of `W`, up to the cast.
   have hc : W.val.val.card - 1 + 1 = ((simplexFaceIso n V).idxIso W).val.card - 1 + 1 := by
