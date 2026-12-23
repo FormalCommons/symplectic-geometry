@@ -71,9 +71,9 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.face`: the face of a cell at a stratum.
 * `SymplecticGeometry.PLCell.faceVertexEmb`: the inclusion of the vertices of a face into those
   of the cell.
-* `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
+* `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells.
 * `SymplecticGeometry.PLCell.instGroupoid`, `SymplecticGeometry.PLCell.instConcreteCategory`: the
-  groupoid of cells, a concrete category.
+  groupoid of cells, whose morphisms are the isomorphisms of cells, a concrete category.
 * `SymplecticGeometry.PLCell.faceTopIso`: the face of a cell at its greatest stratum is
   isomorphic to the cell.
 * `SymplecticGeometry.PLCell.faceFaceIso`: a face of a face of a cell is isomorphic to a face of
@@ -476,191 +476,103 @@ theorem stratum_apply (f : Iso X Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stra
 theorem isPLMap (f : Iso X Y) : X.triangulation.IsPLMap Y.triangulation f :=
   f.toPLHomeomorph.isPLMap
 
-/-- The identity of a cell. -/
-protected def refl (X : PLCell.{u}) : Iso X X where
-  toPLHomeomorph := OrderedTriangulation.PLHomeomorph.refl X.triangulation
-  idxIso := OrderIso.refl X.Idx
-  stratum_apply' x := by simp
-
-/-- The inverse of an isomorphism of cells. -/
-protected def symm (f : Iso X Y) : Iso Y X where
-  toPLHomeomorph := f.toPLHomeomorph.symm
-  idxIso := f.idxIso.symm
-  stratum_apply' y := by
-    rw [OrderIso.eq_symm_apply, ← f.stratum_apply']
-    exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y)
-
-/-- The composite of two isomorphisms of cells. -/
-protected def trans (f : Iso X Y) (g : Iso Y Z) : Iso X Z where
-  toPLHomeomorph := f.toPLHomeomorph.trans g.toPLHomeomorph
-  idxIso := f.idxIso.trans g.idxIso
-  stratum_apply' x := by
-    rw [OrderedTriangulation.PLHomeomorph.trans_apply, g.stratum_apply', f.stratum_apply',
-      OrderIso.trans_apply]
-
-@[simp]
-theorem refl_toPLHomeomorph (X : PLCell.{u}) :
-    (Iso.refl X).toPLHomeomorph = OrderedTriangulation.PLHomeomorph.refl X.triangulation :=
-  (rfl)
-
-@[simp]
-theorem symm_toPLHomeomorph (f : Iso X Y) : f.symm.toPLHomeomorph = f.toPLHomeomorph.symm :=
-  (rfl)
-
-@[simp]
-theorem trans_toPLHomeomorph (f : Iso X Y) (g : Iso Y Z) :
-    (f.trans g).toPLHomeomorph = f.toPLHomeomorph.trans g.toPLHomeomorph :=
-  (rfl)
-
-@[simp]
-theorem refl_idxIso (X : PLCell.{u}) : (Iso.refl X).idxIso = OrderIso.refl X.Idx :=
-  (rfl)
-
-@[simp]
-theorem symm_idxIso (f : Iso X Y) : f.symm.idxIso = f.idxIso.symm :=
-  (rfl)
-
-@[simp]
-theorem trans_idxIso (f : Iso X Y) (g : Iso Y Z) :
-    (f.trans g).idxIso = f.idxIso.trans g.idxIso :=
-  (rfl)
-
-@[simp]
-theorem coe_toPLHomeomorph_symm (f : Iso X Y) : ⇑f.toPLHomeomorph.symm = f.symm := by
-  rw [← coe_toPLHomeomorph, symm_toPLHomeomorph]
-
-@[simp]
-theorem coe_refl (X : PLCell.{u}) : ⇑(Iso.refl X) = id := by
-  rw [← coe_toPLHomeomorph, refl_toPLHomeomorph, OrderedTriangulation.PLHomeomorph.coe_refl]
-
-theorem coe_trans (f : Iso X Y) (g : Iso Y Z) : ⇑(f.trans g) = g ∘ f := by
-  rw [← coe_toPLHomeomorph, trans_toPLHomeomorph, OrderedTriangulation.PLHomeomorph.coe_trans,
-    coe_toPLHomeomorph, coe_toPLHomeomorph]
-
-@[simp]
-theorem trans_apply (f : Iso X Y) (g : Iso Y Z) (x : X) : f.trans g x = g (f x) := by
-  rw [coe_trans, Function.comp_apply]
-
-@[simp]
-theorem symm_trans_apply (f : Iso X Y) (g : Iso Y Z) (z : Z) :
-    (f.trans g).symm z = f.symm (g.symm z) := by
-  rw [← coe_toPLHomeomorph, symm_toPLHomeomorph, trans_toPLHomeomorph,
-    OrderedTriangulation.PLHomeomorph.symm_trans_apply, coe_toPLHomeomorph_symm,
-    coe_toPLHomeomorph_symm]
-
-@[simp]
-theorem symm_apply_apply (f : Iso X Y) (x : X) : f.symm (f x) = x := by
-  rw [← coe_toPLHomeomorph_symm, ← coe_toPLHomeomorph,
-    OrderedTriangulation.PLHomeomorph.symm_apply_apply]
-
-@[simp]
-theorem apply_symm_apply (f : Iso X Y) (y : Y) : f (f.symm y) = y := by
-  rw [← coe_toPLHomeomorph_symm, ← coe_toPLHomeomorph,
-    OrderedTriangulation.PLHomeomorph.apply_symm_apply]
-
-@[simp]
-theorem symm_comp_self (f : Iso X Y) : ⇑f.symm ∘ ⇑f = id :=
-  funext f.symm_apply_apply
-
-@[simp]
-theorem self_comp_symm (f : Iso X Y) : ⇑f ∘ ⇑f.symm = id :=
-  funext f.apply_symm_apply
-
-@[simp]
-theorem refl_symm (X : PLCell.{u}) : (Iso.refl X).symm = Iso.refl X :=
-  ext fun x => by
-    rw [coe_refl, id]
-    simpa only [coe_refl, id] using (Iso.refl X).symm_apply_apply x
-
-theorem trans_assoc (f : Iso X Y) (g : Iso Y Z) (h : Iso Z W) :
-    (f.trans g).trans h = f.trans (g.trans h) :=
-  ext fun x => by simp only [trans_apply]
-
-@[simp]
-theorem symm_symm (f : Iso X Y) : f.symm.symm = f :=
-  ext fun x =>
-    calc f.symm.symm x = f.symm.symm (f.symm (f x)) := by rw [f.symm_apply_apply]
-      _ = f x := f.symm.symm_apply_apply (f x)
-
-@[simp]
-theorem refl_trans (f : Iso X Y) : (Iso.refl X).trans f = f :=
-  ext fun x => by rw [trans_apply, coe_refl, id]
-
-@[simp]
-theorem trans_refl (f : Iso X Y) : f.trans (Iso.refl Y) = f :=
-  ext fun x => by rw [trans_apply, coe_refl, id]
-
-@[simp]
-theorem self_trans_symm (f : Iso X Y) : f.trans f.symm = Iso.refl X :=
-  ext fun x => by rw [trans_apply, symm_apply_apply, coe_refl, id]
-
-@[simp]
-theorem symm_trans_self (f : Iso X Y) : f.symm.trans f = Iso.refl Y :=
-  ext fun y => by rw [trans_apply, apply_symm_apply, coe_refl, id]
-
-@[simp]
-theorem trans_symm_cancel_left (e : Iso X Y) (f : Iso X Z) :
-    e.trans (e.symm.trans f) = f :=
-  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
-
-@[simp]
-theorem symm_trans_cancel_left (e : Iso X Y) (f : Iso Y Z) :
-    e.symm.trans (e.trans f) = f :=
-  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
-
-@[simp]
-theorem trans_symm_cancel_right (e : Iso X Y) (f : Iso Z X) :
-    (f.trans e).trans e.symm = f :=
-  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
-
-@[simp]
-theorem symm_trans_cancel_right (e : Iso X Y) (f : Iso Z Y) :
-    (f.trans e.symm).trans e = f :=
-  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
-
 end Iso
 
 /-! ### The groupoid of cells -/
 
 section Groupoid
 
-open CategoryTheory
+open CategoryTheory OrderedTriangulation
 
 variable {X} {Y Z : PLCell.{u}}
 
-/-- Cells form a groupoid whose morphisms are the isomorphisms of cells: the identities are
-`PLCell.Iso.refl`, composition is `PLCell.Iso.trans` and inverses are `PLCell.Iso.symm`. -/
+/-- Cells form a groupoid whose morphisms are the isomorphisms of cells. The identity of `X`
+is the identity of its points and of its indices; the composite `f ≫ g` and the inverse `inv f`
+are the composites and the inverses of the piecewise-linear homeomorphisms and of the order
+isomorphisms of the indices. -/
 instance instGroupoid : Groupoid.{u} PLCell.{u} where
   Hom := Iso
-  id := Iso.refl
-  comp f g := f.trans g
-  inv f := f.symm
-  id_comp := Iso.refl_trans
-  comp_id := Iso.trans_refl
-  assoc := Iso.trans_assoc
-  inv_comp := Iso.symm_trans_self
-  comp_inv := Iso.self_trans_symm
+  id X :=
+    { toPLHomeomorph := OrderedTriangulation.PLHomeomorph.refl X.triangulation
+      idxIso := OrderIso.refl X.Idx
+      stratum_apply' x := by simp }
+  comp f g :=
+    { toPLHomeomorph := f.toPLHomeomorph.trans g.toPLHomeomorph
+      idxIso := f.idxIso.trans g.idxIso
+      stratum_apply' x := by
+        rw [OrderedTriangulation.PLHomeomorph.trans_apply, g.stratum_apply', f.stratum_apply',
+          OrderIso.trans_apply] }
+  inv {X Y} f :=
+    { toPLHomeomorph := f.toPLHomeomorph.symm
+      idxIso := f.idxIso.symm
+      stratum_apply' y := by
+        rw [OrderIso.eq_symm_apply, ← f.stratum_apply']
+        exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y) }
+  id_comp _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
+    PLHomeomorph.coe_refl, id_eq, Iso.coe_toPLHomeomorph]
+  comp_id _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
+    PLHomeomorph.coe_refl, id_eq, Iso.coe_toPLHomeomorph]
+  assoc _ _ _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply]
+  inv_comp _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
+    PLHomeomorph.apply_symm_apply, PLHomeomorph.coe_refl, id_eq]
+  comp_inv _ := Iso.ext fun _ => by simp only [Iso.coe_mk, PLHomeomorph.trans_apply,
+    PLHomeomorph.symm_apply_apply, PLHomeomorph.coe_refl, id_eq]
 
-/-- The identity of a cell in the groupoid of cells is `PLCell.Iso.refl`. -/
-theorem id_def (X : PLCell.{u}) : 𝟙 X = Iso.refl X :=
+/-- The piecewise-linear homeomorphism of the identity of a cell is the identity. -/
+@[simp]
+theorem id_toPLHomeomorph (X : PLCell.{u}) :
+    Iso.toPLHomeomorph (𝟙 X) = OrderedTriangulation.PLHomeomorph.refl X.triangulation :=
   (rfl)
 
-/-- Composition in the groupoid of cells is `PLCell.Iso.trans`. -/
-theorem comp_def (f : X ⟶ Y) (g : Y ⟶ Z) : f ≫ g = Iso.trans f g :=
+/-- The piecewise-linear homeomorphism of a composite of isomorphisms of cells is the composite
+of their piecewise-linear homeomorphisms. -/
+@[simp]
+theorem comp_toPLHomeomorph (f : X ⟶ Y) (g : Y ⟶ Z) :
+    Iso.toPLHomeomorph (f ≫ g) = f.toPLHomeomorph.trans g.toPLHomeomorph :=
   (rfl)
 
-/-- The inverse in the groupoid of cells is `PLCell.Iso.symm`. -/
-theorem inv_def (f : X ⟶ Y) : inv f = Iso.symm f := by
+/-- The piecewise-linear homeomorphism of the inverse of an isomorphism of cells is the inverse
+of its piecewise-linear homeomorphism. -/
+@[simp]
+theorem inv_toPLHomeomorph (f : X ⟶ Y) : Iso.toPLHomeomorph (inv f) = f.toPLHomeomorph.symm := by
   rw [← Groupoid.inv_eq_inv]
   rfl
+
+/-- The identity of a cell, as an isomorphism of cells, maps each point to itself. -/
+@[simp]
+theorem Iso.coe_id (X : PLCell.{u}) : DFunLike.coe (F := Iso X X) (𝟙 X) = id :=
+  PLHomeomorph.coe_refl _
+
+/-- A composite `f ≫ g` of isomorphisms of cells, as an isomorphism of cells, maps a point to
+its image under `f` and then `g`. -/
+@[simp]
+theorem Iso.coe_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
+    DFunLike.coe (F := Iso X Z) (f ≫ g) =
+      DFunLike.coe (F := Iso Y Z) g ∘ DFunLike.coe (F := Iso X Y) f :=
+  PLHomeomorph.coe_trans f.toPLHomeomorph g.toPLHomeomorph
+
+/-- The inverse of an isomorphism of cells `f`, as an isomorphism of cells, maps `f x` to `x`. -/
+@[simp]
+theorem Iso.inv_apply_apply (f : X ⟶ Y) (x : X) :
+    DFunLike.coe (F := Iso Y X) (inv f) (DFunLike.coe (F := Iso X Y) f x) = x := by
+  rw [← coe_toPLHomeomorph f, ← coe_toPLHomeomorph (inv f), inv_toPLHomeomorph,
+    PLHomeomorph.symm_apply_apply]
+
+/-- An isomorphism of cells `f` maps the image of `y` under the isomorphism of cells `inv f`
+to `y`. -/
+@[simp]
+theorem Iso.apply_inv_apply (f : X ⟶ Y) (y : Y) :
+    DFunLike.coe (F := Iso X Y) f (DFunLike.coe (F := Iso Y X) (inv f) y) = y := by
+  rw [← coe_toPLHomeomorph f, ← coe_toPLHomeomorph (inv f), inv_toPLHomeomorph,
+    PLHomeomorph.apply_symm_apply]
 
 /-- The groupoid of cells is a concrete category: a morphism `f : X ⟶ Y` is the isomorphism of
 cells `f`, so it maps a point `x` of `X` to the point `f x` of `Y`. -/
 instance instConcreteCategory : ConcreteCategory.{u} PLCell.{u} Iso where
   hom f := f
   ofHom f := f
-  id_apply x := congrFun (Iso.coe_refl _) x
-  comp_apply f g x := Iso.trans_apply f g x
+  id_apply x := congrFun (Iso.coe_id _) x
+  comp_apply f g x := congrFun (Iso.coe_comp f g) x
 
 /-- A morphism of the groupoid of cells, as a bundled map, is the isomorphism of cells itself. -/
 theorem hom_def (f : X ⟶ Y) : ConcreteCategory.hom f = f :=
@@ -678,21 +590,22 @@ theorem idxIso_hom (f : X ⟶ Y) : Iso.idxIso (ConcreteCategory.hom f) = Iso.idx
 
 /-- The map of indices of the identity of a cell is the identity. -/
 @[simp]
-theorem id_idxIso (X : PLCell.{u}) : Iso.idxIso (𝟙 X) = OrderIso.refl X.Idx := by
-  rw [id_def, Iso.refl_idxIso]
+theorem id_idxIso (X : PLCell.{u}) : Iso.idxIso (𝟙 X) = OrderIso.refl X.Idx :=
+  (rfl)
 
 /-- The map of indices of a composite of isomorphisms of cells is the composite of their maps of
 indices. -/
 @[simp]
 theorem comp_idxIso (f : X ⟶ Y) (g : Y ⟶ Z) :
-    Iso.idxIso (f ≫ g) = (Iso.idxIso f).trans (Iso.idxIso g) := by
-  rw [comp_def, Iso.trans_idxIso]
+    Iso.idxIso (f ≫ g) = (Iso.idxIso f).trans (Iso.idxIso g) :=
+  (rfl)
 
 /-- The map of indices of the inverse of an isomorphism of cells is the inverse of its map of
 indices. -/
 @[simp]
 theorem inv_idxIso (f : X ⟶ Y) : Iso.idxIso (inv f) = (Iso.idxIso f).symm := by
-  rw [inv_def, Iso.symm_idxIso]
+  rw [← Groupoid.inv_eq_inv]
+  rfl
 
 end Groupoid
 
