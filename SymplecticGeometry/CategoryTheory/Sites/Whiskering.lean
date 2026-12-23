@@ -205,7 +205,7 @@ end Assoc
 
 section ModuleCat
 
-variable {R : Type w} [CommRing R] [J.HasSheafCompose (ihom (𝟙_ (ModuleCat.{w} R)))]
+variable {R : Type w} [CommRing R]
 
 /-- For a sheaf of `R`-modules, the identification of `Hom(R, F)` with `F` maps a section
 `φ : R ⟶ F(U)` to `φ 1`. -/
