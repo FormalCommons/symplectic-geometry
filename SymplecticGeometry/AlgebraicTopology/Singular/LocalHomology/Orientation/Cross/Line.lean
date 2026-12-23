@@ -181,8 +181,8 @@ theorem bijective_singularHomologyCrossRelPair_complSingleton (φ : OpenPartialH
   let e := LinearEquiv.ofBijective _
     (bijective_toSpanSingleton_singularHomology_complSingleton (k := k) φ hx hr ho)
   have hmk : ⇑(TensorProduct.mk k _ _ o) =
-      ⇑((TensorProduct.lid k _).symm.trans (TensorProduct.congr e (LinearEquiv.refl k
-        ((TopPair.ofSubset B).singularHomology (C := ModuleCat.{w} k) (𝟙_ _) q)))) := by
+      ⇑((TensorProduct.lid k _).symm.trans (e.rTensor
+        ((TopPair.ofSubset B).singularHomology (C := ModuleCat.{w} k) (𝟙_ _) q))) := by
     funext y
     simp [e]
   rw [hmk] at hcomp
@@ -389,8 +389,7 @@ def orientationLineCross (y : Y) (a : ℕ) :
       localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({((0 : F), y)} : Set (F × Y))
         (finrank ℝ F + a) :=
   (localHomologyLinearCross k (0 : F) y (finrank ℝ F) a).hom ∘ₗ
-    TensorProduct.map (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap
-      LinearMap.id
+    (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap.rTensor _
 
 /-- The cross product with the orientation line sends `u ⊗ β` to the cross product of the class
 corresponding to `u` with `β`. -/
@@ -405,11 +404,10 @@ theorem orientationLineCross_tmul (y : Y) (a : ℕ) (u : k ⊗[ℤ] orientationM
 point and in every degree. -/
 theorem bijective_orientationLineCross [T1Space Y] (y : Y) (a : ℕ) :
     Function.Bijective (orientationLineCross k F y a) := by
-  rw [orientationLineCross, LinearMap.coe_comp, ← LinearEquiv.refl_toLinearMap,
-    ← TensorProduct.toLinearMap_congr, LinearEquiv.coe_toLinearMap]
+  rw [orientationLineCross, LinearMap.coe_comp, ← LinearEquiv.coe_rTensor,
+    LinearEquiv.coe_toLinearMap]
   exact (bijective_localHomologyLinearCross k (OpenPartialHomeomorph.refl F) (mem_univ 0) y a).comp
-    (TensorProduct.congr (baseChangeOrientationModuleLocalHomologyEquiv k F)
-      (LinearEquiv.refl k _)).bijective
+    ((baseChangeOrientationModuleLocalHomologyEquiv k F).rTensor _).bijective
 
 /-- **The cross product with the orientation line**, as a linear equivalence
 `(k ⊗ o_F) ⊗ Hₐ(Y, Y ∖ {y}; k) ≃ H_(b + a)(F × Y, F × Y ∖ {(0, y)}; k)`, `b = dim F`, for a `T₁`

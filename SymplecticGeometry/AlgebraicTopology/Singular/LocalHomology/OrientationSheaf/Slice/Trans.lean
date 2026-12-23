@@ -87,8 +87,8 @@ reads `twoStepSliceOrientationSheafIso` on such stalks through the stalk isomorp
 `IsNormalCoordinate.orientationSheafStalkEquiv` of `ν` itself, as
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads the slice isomorphism of
 `ν` in one step. Its proof puts together the stalk lemmas of the steps above, the decomposition
-`Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply` on the side of linear algebra,
-and, for the last two steps,
+`Module.Invertible.linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply` on the side of
+linear algebra, and, for the last two steps,
 `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph`,
 which reads the identification of `ψ^*` with the pushforward along `φ`, followed by the transport
 along `φ`, on stalks for any homeomorphism (`OrientationSheaf/Homeomorph.lean`).
@@ -635,8 +635,8 @@ cancelled (`Module.Invertible.linearMapEquivOfEquivTensor`), attaches to
 `f` is moved from the stalk at `y` to the stalk at the equal point `x₁` of `T` by `eqToHom`
 (the two points agree only propositionally, through
 `IsNormalCoordinate.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal`). In the notation of
-`Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply`, the right side is its `g` for
-`e₁` the stalk isomorphism of the first slice. -/
+`Module.Invertible.linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply`, the right side is
+its `g` for `e₁` the stalk isomorphism of the first slice. -/
 theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom (y : C)
     (hy : (y : T) ∈ I.interior T)
     (s : letI := h.chartedSpace
@@ -816,9 +816,9 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
   refine Eq.trans ?_ (congrArg (fun e ↦ Module.Invertible.linearMapEquivOfEquivTensor e _)
     (h.orientationSheafStalkEquiv_eq_fstSlice_sndSlice k y hy)).symm
   refine Eq.trans ?_
-    (Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply _ _ _ _).symm
+    (Module.Invertible.linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply _ _ _ _).symm
   refine Eq.trans ?_
-    (Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_right _ _ _).symm
+    (Module.Invertible.linearMapEquivOfEquivTensor_trans_lTensor _ _ _).symm
   rw [twoStepSliceOrientationSheafIso_hom]
   -- The last two steps stay together, as the stalk lemma of the pushforward reads them.
   rw [TopCat.Sheaf.stalkFunctor_map_comp_hom_apply, TopCat.Sheaf.stalkFunctor_map_comp_hom_apply]
