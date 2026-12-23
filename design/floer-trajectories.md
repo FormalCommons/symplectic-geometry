@@ -283,7 +283,8 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   `Homeomorph.zerothHomotopyCongr`, and a loop of free loops by composing
   with that homeomorphism, whose swept torus
   `TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`
-  (`AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`) evaluates;
+  (in this library, `SymplecticGeometry/AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`)
+  evaluates;
   nothing in the part restates them.
   - The chains. The circuit chain of a loop is the push-forward of
     `TauCeti.AddCircle.circuitSimplex`, with boundary zero by
