@@ -32,8 +32,6 @@ two constant reference frames is a constant loop, of Maslov index zero.
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.frameConleyZehnderIndex_congr`: the index in a frame depends only on the
-  values of the frame and of the family, not on the loop they are written along.
 * `TauCeti.Floer.IsSmoothBasedCap.isSmoothCylinder`: a smooth based cap is a smooth cylinder to
   the constant loop at its centre.
 * `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderIndex`: through a
@@ -60,35 +58,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {σ : SmoothTwoForm I M}
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {ω₀ : SymplecticForm W}
-
-namespace SmoothTwoForm
-
-/-- **The index in a frame only depends on values.** Let `χ`, `Φ` be a symplectic frame and a
-family of linear maps preserving `σ` along `γ`, and `χ'`, `Φ'` the same along `γ'`. If `χ` and `χ'`
-take the same values in the common model `E` of the tangent spaces, and so do `Φ` and `Φ'`, then
-the Conley–Zehnder indices of `Φ` in `χ` and of `Φ'` in `χ'` agree. -/
-theorem frameConleyZehnderIndex_congr [FiniteDimensional ℝ W] {γ γ' : unitInterval → M}
-    {χ : ∀ t, W ≃L[ℝ] TangentSpace I (γ t)} {χ' : ∀ t, W ≃L[ℝ] TangentSpace I (γ' t)}
-    (hχ : IsSymplecticFrame σ ω₀ γ χ) (hχ' : IsSymplecticFrame σ ω₀ γ' χ')
-    {Φ : ∀ t, TangentSpace I (γ 0) ≃L[ℝ] TangentSpace I (γ t)}
-    {Φ' : ∀ t, TangentSpace I (γ' 0) ≃L[ℝ] TangentSpace I (γ' t)}
-    (hΦ : Continuous fun q : unitInterval × TangentSpace I (γ 0) ↦
-      (⟨γ q.1, Φ q.1 q.2⟩ : TangentBundle I M))
-    (hΦσ : ∀ t u v, σ.eval₂ (γ t) (Φ t u) (Φ t v) = σ.eval₂ (γ 0) u v)
-    (hΦ' : Continuous fun q : unitInterval × TangentSpace I (γ' 0) ↦
-      (⟨γ' q.1, Φ' q.1 q.2⟩ : TangentBundle I M))
-    (hΦ'σ : ∀ t u v, σ.eval₂ (γ' t) (Φ' t u) (Φ' t v) = σ.eval₂ (γ' 0) u v)
-    (hχχ' : ∀ t v, χ t v = χ' t v) (hΦΦ' : ∀ t v, Φ t v = Φ' t v) :
-    frameConleyZehnderIndex ω₀ hχ hΦ hΦσ = frameConleyZehnderIndex ω₀ hχ' hΦ' hΦ'σ := by
-  rw [frameConleyZehnderIndex_def, frameConleyZehnderIndex_def]
-  refine ω₀.conleyZehnderIndex_congr _ _ _ fun t ↦ ContinuousLinearMap.ext fun v ↦ ?_
-  have hsymm : ∀ w : TangentSpace I (γ t), (χ t).symm w = (χ' t).symm w := fun w ↦
-    (χ t).injective <| ((χ t).apply_symm_apply w).trans
-      ((hχχ' t _).trans ((χ' t).apply_symm_apply w)).symm
-  rw [framePath_apply, framePath_apply, hχχ' 0]
-  exact (hsymm _).trans (congrArg (χ' t).symm (hΦΦ' t _))
-
-end SmoothTwoForm
 
 open SmoothTwoForm
 
@@ -157,7 +126,7 @@ theorem IsSmoothCylinder.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderInd
   refine (hu.conleyZehnderIndex_trans h hφ₀ (fun v ↦ (hφ₀c 1 v).symm) e he hΦ hΦσ).symm.trans ?_
   refine (hu.conleyZehnderIndex_eq h _ _ hχc hΦ hΦσ).trans
     (Eq.trans ?_ (hcap.conleyZehnderIndex_eq h hχ hχ₀ hΨ hΨσ).symm)
-  exact frameConleyZehnderIndex_congr _ _ _ _ _ _ (fun _ _ ↦ rfl) hΦΨ
+  exact frameConleyZehnderIndex_reparam _ _ _ continuous_id rfl rfl _ _ _ (fun _ _ ↦ rfl) hΦΨ
 
 end TauCeti
 
