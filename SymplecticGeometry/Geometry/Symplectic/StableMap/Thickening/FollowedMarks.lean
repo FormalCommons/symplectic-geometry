@@ -38,12 +38,12 @@ the map, the divisor or the family, stated for `w`, `φ` and a set `D` of points
   its own extra marks.
 * `SymplecticGeometry.CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`: for a family
   `D τ` of sets, indexed by a topological space, in which each auxiliary mark has a continuation
-  at `τ₀` that is the only point of its neighbourhood in `D τ`, the continuations are the
+  at `τ₀` that is the only point where its neighbourhood meets `D τ`, the continuations are the
   followed marks of `D τ` for `τ` near `τ₀`. So `D τ` follows the marks near `τ₀`
   (`CurveChart.Unfolding.eventually_followsMarks`), and its followed marks tend to the
   auxiliary marks (`CurveChart.Unfolding.eventually_followedMarks_mem`). Thickened maps and
   thickened trajectories only supply their continuations. For a single set this is
-  `CurveChart.Unfolding.followsMarks_of_forall_mem_markNbhd_iff`.
+  `CurveChart.Unfolding.followsMarks_of_markNbhd_inter_eq_singleton`.
 
 The neighbourhoods come from `exists_isOpen_nhds_pi_separating`: the curve `m` is compact and
 Hausdorff, since `φ` is a homeomorphism onto the curve over `b`.
@@ -198,19 +198,19 @@ theorem followedMarks_of_forall_mem_closure_markNbhd (hD : ∀ k, m.point (.inr 
   funext fun k ↦ (eq_followedMarks _ (w.point_inr_mem_markNbhd φ hS k) (hD k)).symm
 
 /-- **A set that meets each neighbourhood in exactly one given point follows the marks**: if,
-for each `k`, `t k` lies in the `k`-th neighbourhood and is the only point of it in `D`, then `D`
-follows the auxiliary marks. -/
-theorem followsMarks_of_forall_mem_markNbhd_iff {t : Fin r → Σ i, X i}
-    (ht : ∀ k, t k ∈ w.markNbhd φ hS k ∧ ∀ z ∈ w.markNbhd φ hS k, z ∈ D ↔ z = t k) :
+for each `k`, the `k`-th neighbourhood meets `D` exactly in `t k`, then `D` follows the
+auxiliary marks. -/
+theorem followsMarks_of_markNbhd_inter_eq_singleton {t : Fin r → Σ i, X i}
+    (ht : ∀ k, w.markNbhd φ hS k ∩ D = {t k}) :
     w.FollowsMarks φ hS D := fun k ↦
-  ⟨t k, ⟨(ht k).1, ((ht k).2 _ (ht k).1).2 rfl⟩, fun z hz ↦ ((ht k).2 z hz.1).1 hz.2⟩
+  ⟨t k, (ht k).ge rfl, fun _ hz ↦ (ht k).le hz⟩
 
-/-- If, for each `k`, `t k` lies in the `k`-th neighbourhood and is the only point of it in `D`,
-then the followed marks of `D` are `t`. -/
-theorem followedMarks_of_forall_mem_markNbhd_iff {t : Fin r → Σ i, X i}
-    (ht : ∀ k, t k ∈ w.markNbhd φ hS k ∧ ∀ z ∈ w.markNbhd φ hS k, z ∈ D ↔ z = t k) :
-    followedMarks (w.followsMarks_of_forall_mem_markNbhd_iff φ hS ht) = t :=
-  funext fun k ↦ (eq_followedMarks _ (ht k).1 (((ht k).2 _ (ht k).1).2 rfl)).symm
+/-- If, for each `k`, the `k`-th neighbourhood meets `D` exactly in `t k`, then the followed
+marks of `D` are `t`. -/
+theorem followedMarks_of_markNbhd_inter_eq_singleton {t : Fin r → Σ i, X i}
+    (ht : ∀ k, w.markNbhd φ hS k ∩ D = {t k}) :
+    followedMarks (w.followsMarks_of_markNbhd_inter_eq_singleton φ hS ht) = t :=
+  funext fun k ↦ (eq_followedMarks _ ((ht k).ge rfl).1 ((ht k).ge rfl).2).symm
 
 section Family
 
@@ -219,25 +219,25 @@ variable {T : Type*} [TopologicalSpace T] {τ₀ : T} {D : T → Set (Σ i, X i)
 /-- **A family of sets whose points near the marks continue the marks follows the marks.** Let
 `D τ` be sets of points of `m`, indexed by a topological space, and suppose that each auxiliary
 mark `k` has a continuation `ζ`: equal to the mark at `τ₀`, continuous at `τ₀`, and for `τ` near
-`τ₀` in the `k`-th neighbourhood and the only point of it in `D τ`. Then the tuple `ζ τ` of
+`τ₀` the only point where the `k`-th neighbourhood meets `D τ`. Then the tuple `ζ τ` of
 these continuations, which is the tuple of auxiliary marks at `τ₀` and continuous at `τ₀`, is for
 `τ` near `τ₀` the tuple of followed marks of `D τ`. -/
 theorem exists_continuousAt_followedMarks_eq
     (hζ : ∀ k, ∃ ζ : T → Σ i, X i, ζ τ₀ = m.point (.inr k) ∧ ContinuousAt ζ τ₀ ∧
-      ∀ᶠ τ in 𝓝 τ₀, ζ τ ∈ w.markNbhd φ hS k ∧ ∀ z ∈ w.markNbhd φ hS k, z ∈ D τ ↔ z = ζ τ) :
+      ∀ᶠ τ in 𝓝 τ₀, w.markNbhd φ hS k ∩ D τ = {ζ τ}) :
     ∃ ζ : T → Fin r → Σ i, X i, ζ τ₀ = m.point ∘ Sum.inr ∧ ContinuousAt ζ τ₀ ∧
       ∀ᶠ τ in 𝓝 τ₀, ∃ h : w.FollowsMarks φ hS (D τ), followedMarks h = ζ τ := by
   choose ζ hζ₀ hζc hζ using hζ
   refine ⟨fun τ k ↦ ζ k τ, funext hζ₀, continuousAt_pi.2 hζc, ?_⟩
   filter_upwards [Filter.eventually_all.2 hζ] with τ hτ
-  exact ⟨_, w.followedMarks_of_forall_mem_markNbhd_iff φ hS hτ⟩
+  exact ⟨_, w.followedMarks_of_markNbhd_inter_eq_singleton φ hS hτ⟩
 
 /-- **A family of sets whose points near the marks continue the marks follows the marks near
 `τ₀`**: under the hypotheses of `CurveChart.Unfolding.exists_continuousAt_followedMarks_eq`,
 `D τ` follows the auxiliary marks for `τ` near `τ₀`. -/
 theorem eventually_followsMarks
     (hζ : ∀ k, ∃ ζ : T → Σ i, X i, ζ τ₀ = m.point (.inr k) ∧ ContinuousAt ζ τ₀ ∧
-      ∀ᶠ τ in 𝓝 τ₀, ζ τ ∈ w.markNbhd φ hS k ∧ ∀ z ∈ w.markNbhd φ hS k, z ∈ D τ ↔ z = ζ τ) :
+      ∀ᶠ τ in 𝓝 τ₀, w.markNbhd φ hS k ∩ D τ = {ζ τ}) :
     ∀ᶠ τ in 𝓝 τ₀, w.FollowsMarks φ hS (D τ) := by
   obtain ⟨ζ, -, -, hζ⟩ := w.exists_continuousAt_followedMarks_eq φ hS hζ
   exact hζ.mono fun _ ⟨h, _⟩ ↦ h
@@ -248,7 +248,7 @@ tuple of auxiliary marks, for `τ` near `τ₀`, the followed marks of `D τ`, w
 marks, lie in `N`. -/
 theorem eventually_followedMarks_mem
     (hζ : ∀ k, ∃ ζ : T → Σ i, X i, ζ τ₀ = m.point (.inr k) ∧ ContinuousAt ζ τ₀ ∧
-      ∀ᶠ τ in 𝓝 τ₀, ζ τ ∈ w.markNbhd φ hS k ∧ ∀ z ∈ w.markNbhd φ hS k, z ∈ D τ ↔ z = ζ τ)
+      ∀ᶠ τ in 𝓝 τ₀, w.markNbhd φ hS k ∩ D τ = {ζ τ})
     {N : Set (Fin r → Σ i, X i)} (hN : N ∈ 𝓝 (m.point ∘ Sum.inr)) :
     ∀ᶠ τ in 𝓝 τ₀, ∀ h : w.FollowsMarks φ hS (D τ), followedMarks h ∈ N := by
   obtain ⟨ζ, hζ₀, hζc, hζ⟩ := w.exists_continuousAt_followedMarks_eq φ hS hζ

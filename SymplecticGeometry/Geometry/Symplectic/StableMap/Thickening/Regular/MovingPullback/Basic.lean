@@ -451,7 +451,8 @@ theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0
       ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t :=
   (w α).exists_continuousAt_followedMarks_eq _ _ fun k ↦
     let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
-    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ⟩
+    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ.mono fun _ ⟨hm, h⟩ ↦
+      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
 
 /-- **Small perturbations follow the extra marks**: along a smooth family `u` of maps from the
 normalization with `u 0 = x.u`, the map `u t` follows the extra marks of `α` for `t` near `0`.
@@ -462,7 +463,8 @@ theorem eventually_followsMarks (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
     ∀ᶠ t in 𝓝 0, x.FollowsMarks w α (u t) :=
   (w α).eventually_followsMarks _ _ fun k ↦
     let ⟨ζ, hζ0, hζs, _, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
-    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ⟩
+    ⟨ζ, hζ0, hζs.self_of_nhds.continuousAt, hζ.mono fun _ ⟨hm, h⟩ ↦
+      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
 
 end MovingPullback
 

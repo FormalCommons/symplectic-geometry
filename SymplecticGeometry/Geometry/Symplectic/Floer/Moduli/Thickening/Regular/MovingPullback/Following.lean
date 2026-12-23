@@ -92,7 +92,8 @@ theorem exists_continuousAt_followedMarks_eq :
         followedMarks hf = ζ τ :=
   (w α).exists_continuousAt_followedMarks_eq _ _ fun k ↦
     let ⟨Q, hQ₀, hQ, _⟩ := v.exists_continuation_extraMark_mfderiv_eq_markCorrection w α k
-    ⟨Q, hQ₀, hQ.self_of_nhds.1.continuousAt, hQ.mono fun _ h ↦ h.2⟩
+    ⟨Q, hQ₀, hQ.self_of_nhds.1.continuousAt, hQ.mono fun _ ⟨_, hm, h⟩ ↦
+      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
 
 /-- **The pair of a variation follows the extra marks**: for `τ` near `0`, the pair of `v.u τ`
 and the simplex coordinate of `v.flowLine τ` follows the extra marks of `α`
@@ -102,7 +103,8 @@ theorem eventually_followsMarks :
     ∀ᶠ τ in 𝓝 (0 : ℝ), x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) :=
   (w α).eventually_followsMarks _ _ fun k ↦
     let ⟨Q, hQ₀, hQ, _⟩ := v.exists_continuation_extraMark_mfderiv_eq_markCorrection w α k
-    ⟨Q, hQ₀, hQ.self_of_nhds.1.continuousAt, hQ.mono fun _ h ↦ h.2⟩
+    ⟨Q, hQ₀, hQ.self_of_nhds.1.continuousAt, hQ.mono fun _ ⟨_, hm, h⟩ ↦
+      Set.eq_singleton_iff_unique_mem.2 ⟨⟨hm, (h _ hm).2 rfl⟩, fun z hz ↦ (h z hz.1).1 hz.2⟩⟩
 
 end Variation
 
