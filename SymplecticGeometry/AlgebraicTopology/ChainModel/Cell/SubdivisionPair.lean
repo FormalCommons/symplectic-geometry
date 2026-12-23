@@ -7,9 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Retriangulation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.SubdivisionClass
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CoordinateMap
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.SubdivisionClass
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 
 /-!
 # The map of pairs from a finite subdivision of a stratum complex to the closed stratum
@@ -36,7 +35,11 @@ and their union is the union of the closed strata below `s`
 
 The map depends only on `L`, not on a retriangulation of `X` that `L` may come from. This is the
 map through which Pardon's proof of Lemma 8.7.4 compares the orientation classes of a stratum
-read in two compatible triangulations.
+read in two compatible triangulations. Since the stratum complex `K` is a finite subdivision of
+itself, it has such a map too, and the map of `L` factors through it along the map of pairs
+`Geometry.SimplicialComplex.IsSubdivision.realizationPolyhedronPairHom` of any continuous map
+`|V(L)| → |V(K)|` over the identity of the coordinate space: both send a point to the point of
+`X` with the same barycentric coordinates.
 
 ## Main definitions
 
@@ -44,6 +47,9 @@ read in two compatible triangulations.
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.realizationPolyhedronPairHom_comp_subdivisionPairHom`: the map of
+  pairs of `L` is the map of pairs of a map `|V(L)| → |V(K)|` over the coordinate space followed
+  by the map of pairs of the stratum complex `K` itself.
 * `SymplecticGeometry.PLCell.coe_e_symm_subdivisionPairHom_fst_apply`: the barycentric coordinate
   vector of the image of a point `x` is `L.realizationToAmbient x`.
 
@@ -136,6 +142,33 @@ theorem coe_e_symm_subdivisionPairHom_fst_apply (h : L.IsSubdivision (X.stratumC
       L.realizationToAmbient x.val := by
   rw [subdivisionPairHom, TopPair.ofInclusionMap_fst_apply, ContinuousMap.coe_mk,
     Homeomorph.symm_apply_apply, coe_coordinateRealizationMap_apply]
+
+/-- **The map of pairs of a finite subdivision factors through the subdivision.** For a finite
+subdivision `L` of the stratum complex `K` of `s`, and a continuous map `ψ : |V(L)| → |V(K)|` of
+the realizations of the vertex schemes that commutes with the comparison maps into the coordinate
+space, such as `Geometry.SimplicialComplex.IsSubdivision.vertexSchemeRealizationHomeomorph`, the
+map of pairs `PLCell.subdivisionPairHom` of `L` is the map of pairs of `ψ` followed by
+`PLCell.subdivisionPairHom` of `K`, seen as a subdivision of itself. -/
+theorem realizationPolyhedronPairHom_comp_subdivisionPairHom [Fintype X.triangulation.ι]
+    (h : L.IsSubdivision (X.stratumComplex s)) (hL : L.faces.Finite)
+    (ψ : C(Realization L.vertexScheme, Realization (X.stratumComplex s).vertexScheme))
+    (hψ : ∀ x, (X.stratumComplex s).realizationToAmbient (ψ x) = L.realizationToAmbient x) :
+    h.realizationPolyhedronPairHom
+        (Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite hL)
+        (isPure_stratumComplex s) ψ hψ ≫
+      subdivisionPairHom (Geometry.SimplicialComplex.IsSubdivision.refl _)
+        (finite_faces_stratumComplex s) =
+    subdivisionPairHom h hL := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  apply Subtype.ext
+  apply X.triangulation.e.symm.injective
+  apply Subtype.ext
+  apply DFunLike.coe_injective
+  rw [TopPair.Hom.fst_comp, TopCat.comp_app, coe_e_symm_subdivisionPairHom_fst_apply,
+    coe_e_symm_subdivisionPairHom_fst_apply,
+    Geometry.SimplicialComplex.IsSubdivision.coe_realizationPolyhedronPairHom_fst_apply,
+    hψ]
 
 end PLCell
 

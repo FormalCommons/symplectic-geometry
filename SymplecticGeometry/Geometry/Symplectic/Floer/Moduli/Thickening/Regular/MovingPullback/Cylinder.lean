@@ -92,22 +92,14 @@ theorem mem_divisorPoints_iff_cylinderFaceMap_mem (v : x.Variation) (α : A) (τ
       (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z), hp⟩ :
         x.domain.punctured) = x.domain.cylinderPoint i y :=
     Subtype.ext hz.symm
-  -- the dimension of the face and that of the triple of the place type the two sides
+  -- the dimension of the face and that of the triple of the place type the two sides, which
+  -- agree only up to unfolding, so `rw [cylinderFaceMap_eq_faceMap]` fails
   have hF := congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
-    (v.cylinderFaceMap_def α.val.fst.val.e i (τ, y))
-  have hG (p : x.domain.punctured) := congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
-    (x.domain.faceMap_def (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) α.val.fst.val.e p)
-  dsimp only at hF hG
+    (v.cylinderFaceMap_eq_faceMap α.val.fst.val.e i τ y)
+  dsimp only at hF
   refine (mem_divisorPoints_iff _ _).trans (Iff.trans ?_ (Iff.of_eq hF).symm)
-  refine ⟨fun ⟨hp, hd⟩ ↦ ?_, fun hd ↦ ⟨hz ▸ (x.domain.cylinderPoint i y).property, ?_⟩⟩
-  · rw [hq hp] at hd
-    replace hd := (Iff.of_eq (hG _)).mp hd
-    rwa [TrajectoryDomain.cylinderCoord_cylinderPoint,
-      TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply] at hd
-  · rw [hq]
-    refine (Iff.of_eq (hG _)).mpr ?_
-    rwa [TrajectoryDomain.cylinderCoord_cylinderPoint,
-      TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply]
+  exact ⟨fun ⟨hp, hd⟩ ↦ hq hp ▸ hd,
+    fun hd ↦ ⟨hz ▸ (x.domain.cylinderPoint i y).property, (hq _).symm ▸ hd⟩⟩
 
 /-- **Continuing an extra mark near its position on a cylinder, in coordinates.** Let `v` be a
 variation of `x`, let the `k`-th extra mark `m` of a datum `α` lie on the cylinder `i`, at the

@@ -53,7 +53,9 @@ exponential weight at the ends; the library asks instead for smooth variations t
   (`Variation.tendsto_cylinderVariation`).
 * `Floer.ThickenedTrajectory.Variation.cylinderFaceMap v e i`: the family read through the face `e`
   of the simplex on the cylinder `i`, the triple of `u τ`, the circle coordinate and the flow line
-  at `τ` read in the face, as a map of `(τ, (s, t))`; it is jointly smooth
+  at `τ` read in the face, as a map of `(τ, (s, t))`, the value of
+  `Floer.TrajectoryDomain.faceMap` at `u τ` and the flow lines at `τ`
+  (`Variation.cylinderFaceMap_eq_faceMap`); it is jointly smooth
   (`Variation.contMDiff_cylinderFaceMap`), lies in `M × S¹ × Δᵏ` for an injective `e`, and is the
   map of `x` read through the face at `τ = 0` (`Variation.cylinderFaceMap_zero`).
 * `Floer.ThickenedTrajectory.Variation.const x`: the constant variation, whose variation of `u`
@@ -282,6 +284,17 @@ theorem cylinderFaceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
         simplexFaceRetract e (v.flowLine p.1 i p.2.1)) :=
   (rfl)
 
+/-- The family read through a face on a cylinder, at the parameter `τ` and the point `y` of the
+cylinder `i`, is the map `TrajectoryDomain.faceMap` of `v.u τ` and the simplex coordinate of the
+flow lines `v.flowLine τ`, at the point `y` of that cylinder. -/
+theorem cylinderFaceMap_eq_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
+    (i : Fin (x.domain.length + 1)) (τ : ℝ) (y : ℝ × ℝ) :
+    v.cylinderFaceMap e i (τ, y) = x.domain.faceMap (v.u τ)
+      (x.domain.simplexCoord (v.flowLine τ)) e (x.domain.cylinderPoint i y) := by
+  rw [cylinderFaceMap_def, TrajectoryDomain.faceMap_def,
+    TrajectoryDomain.cylinderCoord_cylinderPoint, TrajectoryDomain.simplexCoord_cylinderPoint,
+    SimplexFlowLine.coe_curve_apply]
+
 @[simp]
 theorem fst_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (p : ℝ × (ℝ × ℝ)) :
@@ -330,7 +343,7 @@ face on the cylinder. -/
 theorem cylinderFaceMap_zero {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (y : ℝ × ℝ) :
     v.cylinderFaceMap e i (0, y) = x.faceMap e (x.domain.cylinderPoint i y) := by
-  simp [cylinderFaceMap_def, PreTrajectory.faceMap_def]
+  rw [cylinderFaceMap_eq_faceMap, u_zero, flowLine_zero, PreTrajectory.domain_faceMap]
 
 /-! ### The constant variation -/
 
