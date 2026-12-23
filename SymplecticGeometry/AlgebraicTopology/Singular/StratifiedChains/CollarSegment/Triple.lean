@@ -386,9 +386,7 @@ theorem singularHomologyMap_closedStratumBoundaryPairToCollarTriple [T2Space M] 
     TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset,
     TauCeti.localHomologyMap_def, ← TopPair.singularHomologyMap_comp]
   congr 1
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  refine Subtype.ext (Subtype.ext ?_)
+  refine TopPair.ofInclusion_hom_ext fun x ↦ Subtype.ext ?_
   rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
     TauCeti.IsCollar.boundaryCollarSegmentMap_fst_apply, TopPair.ofSubsetMap_fst_apply, hf]
   simp

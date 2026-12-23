@@ -66,9 +66,6 @@ need not be asked.
 
 * `SymplecticGeometry.CurveChart.Unfolding.base_center`: an unfolding at `b` sends the present
   position of the auxiliary marks to `b`.
-* `SymplecticGeometry.CurveChart.Unfolding.normalizationLift_iso_center`: off the flag points,
-  the lift along an unfolding at the present position of the marks is the lift
-  `CurveChart.normalizationLift b` itself.
 * `SymplecticGeometry.CurveChart.unfolding_eventuallyEq`: two unfoldings of any chart at one
   point have the same base point and the same arrow near the present position of the auxiliary
   marks. Uniqueness is not assumed: it follows from the finiteness of the group, the Hausdorff
@@ -505,19 +502,6 @@ theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Un
           (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ :=
   (w.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp y₀
     (contMDiffAt_id.prodMk contMDiffAt_const)
-
-/-- **The lift along an unfolding at the present position of the marks.** Off the flag points,
-the lift to the smooth locus of the image of `z` under the arrow of `w` at the present position
-of the auxiliary marks is the lift of `z` itself: both lie over the same point of the total
-space (`Unfolding.fibreHomeomorph_iso_center`), and the inclusion of the smooth locus is
-injective. -/
-theorem normalizationLift_iso_center (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
-    (hz : z ∉ flagPointSet (c.fibre b).data) :
-    c.normalizationLift (w.base ⟨_, w.center_mem⟩) ((w.iso ⟨_, w.center_mem⟩).toIso z) =
-      c.normalizationLift b z :=
-  c.family.isOpenEmbedding_incl.injective <|
-    (c.incl_normalizationLift _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).trans
-      ((w.fibreHomeomorph_iso_center z).trans (c.incl_normalizationLift b hz).symm)
 
 end Unfolding
 

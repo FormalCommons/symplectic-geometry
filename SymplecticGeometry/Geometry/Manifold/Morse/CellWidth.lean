@@ -107,7 +107,7 @@ theorem morseCharacteristicPairMap_congr_symm
     (hf' : ∀ y ∈ ψ'.source, f y = c + ∑ j, (if j.val < k then -1 else 1) * ψ' y j ^ 2)
     (hk : k ≤ n) (hε : 0 ≤ ε) :
     morseCharacteristicPairMap hdisc hf hk hε = morseCharacteristicPairMap hdisc' hf' hk hε := by
-  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun w ↦ Subtype.ext ?_)
+  refine TopPair.ofInclusion_hom_ext fun w ↦ ?_
   rw [morseCharacteristicPairMap_fst, morseCharacteristicPairMap_fst,
     coe_morseCharacteristicMap_apply, coe_morseCharacteristicMap_apply, morseCellMap_def,
     morseCellMap_def, hψ]
