@@ -27,7 +27,7 @@ point. Two cases give this:
   `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains_of_chainEnd_eq` then gives the rest of
   the chain (`SymplecticGeometry.BoxChainData.IsParamChart.fst_eq_and_init_eq_of_fst_last_eq`);
 * the first `k` box parameters may vanish, and `P` has the property
-  `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance`.
+  `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance` (`ParamChainChart.lean`).
 
 Neither case puts a condition on how the disc `Γ k` depends on its box parameter.
 
@@ -39,9 +39,6 @@ this case the file defines a second property of `P`,
 
 ## Main definitions
 
-* `SymplecticGeometry.BoxChainData.IsDeterminedByLastEntrance`: the first point and the first
-  `k` pieces of a value of `P` are determined by `y`, the first `k` box parameters and the
-  entrance point of the last piece.
 * `SymplecticGeometry.BoxChainData.IsIndependentOfExitAtBrokenLast`: when the last box parameter
   vanishes, the first point and the first `k` pieces of a value of `P` do not depend on the
   unstable vector `v`, which gives the exit point of the last piece.
@@ -54,9 +51,6 @@ this case the file defines a second property of `P`,
   `SymplecticGeometry.BoxChainData.IsParamChart.fst_eq_and_init_eq_of_fst_last_eq`: such chains,
   with the same first `k` box parameters, have the same first point and the same first `k`
   pieces, when those parameters are positive (or the entrances of the broken pieces agree).
-* `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`: every map whose values are
-  chains through one box has the property `IsDeterminedByLastEntrance`, since the first point
-  is the entrance point moved back by the transition time `D.T 0`.
 * `SymplecticGeometry.BoxChainData.isIndependentOfExitAtBrokenLast_zero`: a map whose values at
   `τ = 0` are the broken chains of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`
   has the property `IsIndependentOfExitAtBrokenLast`.
@@ -96,31 +90,6 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-
-/-- **A map to chains whose first pieces are determined by the last entrance point.** On the
-cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`, two values `P (τ, y, v)` and `P (τ', y, v')`
-with `Fin.init τ = Fin.init τ'` whose last pieces enter box `k` at the same point have the same
-first point and the same first `k` pieces. -/
-def IsDeterminedByLastEntrance {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
-    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) : Prop :=
-  ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
-    Fin.init τ = Fin.init τ' → ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-      ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-        ((P (τ, y, v)).2.2 (Fin.last k)).1 = ((P (τ', y, v')).2.2 (Fin.last k)).1 →
-          (P (τ, y, v)).1 = (P (τ', y, v')).1 ∧
-            Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ', y, v')).2.2
-
-theorem isDeterminedByLastEntrance_def {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
-    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) :
-    D.IsDeterminedByLastEntrance k a S P ↔
-      ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
-        ∀ τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
-        Fin.init τ = Fin.init τ' → ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-          ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-            ((P (τ, y, v)).2.2 (Fin.last k)).1 = ((P (τ', y, v')).2.2 (Fin.last k)).1 →
-              (P (τ, y, v)).1 = (P (τ', y, v')).1 ∧
-                Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ', y, v')).2.2 :=
-  Iff.rfl
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **Equal entrance points into box `k` give equal ends of the first `k` pieces.** Two chains
@@ -179,22 +148,6 @@ theorem IsParamChart.fst_eq_and_init_eq_of_fst_last_eq (hΦ : D.ReadsFlow) {Y : 
     (hP.mem_paramChains _ ⟨hτ, hy, hv⟩) (hP.mem_paramChains _ ⟨hτ', hy, hv'⟩) ?_
     (fun j hj ↦ absurd hj (by rw [hx₂]; exact (hpos j).ne')) he
   rw [hx₂, hP.snd_fst_apply τ' hτ' y hy v' hv', hinit]
-
-/-- **Through one box, the first point is determined by the entrance point.** Every map `P`
-whose values on the cube `[0, a] × S × closedBall 0 (r 0)` are chains through the first box
-with box parameters in some set `I` (`BoxChainData.paramChains`) has the property
-`BoxChainData.IsDeterminedByLastEntrance`: this is
-`BoxChainData.chainEnd_init_eq_of_mem_pieceChains_succ` for `k = 0`, where the end of the empty
-chain is its first point. -/
-theorem isDeterminedByLastEntrance_zero {Y : Type*} {a : ℝ} {S : Set Y} {I : Set ℝ}
-    {P : (Fin 1 → ℝ) × Y × (D.B 0).unstable → Chains M 1}
-    (hP : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0)),
-      P q ∈ D.paramChains Γ I 1) :
-    D.IsDeterminedByLastEntrance 0 a S P :=
-  (D.isDeterminedByLastEntrance_def 0 a S P).2
-    fun τ hτ τ' hτ' _ y hy v hv v' hv' he ↦ ⟨by
-      simpa only [chainEnd_zero] using D.chainEnd_init_eq_of_mem_pieceChains_succ
-        (hP (τ, y, v) ⟨hτ, hy, hv⟩) (hP (τ', y, v') ⟨hτ', hy, hv'⟩) he, Subsingleton.elim _ _⟩
 
 /-- **A map to chains whose first pieces do not depend on the exit at a broken last box.** On
 the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`, for box parameters `τ` with

@@ -183,6 +183,13 @@ homeomorphism, so `homEquiv_orientationSheafPullbackIso_hom` computes that trans
 remains are identifications of iterated pushforwards
 (`TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app`).
 
+The same two facts read on sections, after the unit `F ⟶ f_* f^* F` of the pullback adjunction:
+`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app`
+for a homeomorphism, and
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app` for a composite,
+which follows from the composition law, the naturality of the unit and the units of a composite
+(`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -233,6 +240,10 @@ remains are identifications of iterated pushforwards
   for a homeomorphism, the adjunction between sheaf pullback and pushforward sends
   `orientationSheafPullbackIsoOfIsLocalHomeomorph` to the inverse of
   `orientationSheafPushforwardIsoOfIsHomeomorph`.
+* `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app`: the
+  composition law on the images of sections under the units.
+* `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr`:
+  the unit followed by the isomorphism, for two equal local homeomorphisms.
 
 ## References
 
@@ -1171,6 +1182,84 @@ theorem homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom (f : C(M, N)
     (hf.isHomeomorph_restrictModelWithCornersInterior I I' rfl)]
   simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans]
+
+/-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a
+homeomorphism `f : M → N` and an open set `U` of `N`, the unit of the pullback adjunction along
+`f` over `U`, followed by the component over `f⁻¹ U` of the isomorphism `f^* 𝔬_N ≅ 𝔬_M` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`, is the component over `U` of the inverse
+`𝔬_N ⟶ f_* 𝔬_M` of `orientationSheafPushforwardIsoOfIsHomeomorph`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app
+    (f : C(M, N)) (hf : IsHomeomorph f) (U : Opens (TopCat.of N)) :
+    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f) (orientationSheaf k N I')).app
+        (Opposite.op U) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
+          hf.isOpenEmbedding.isLocalHomeomorph).hom.hom.app
+        (Opposite.op ((Opens.map (TopCat.ofHom f)).obj U)) =
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).inv.hom.app (Opposite.op U) := by
+  have h := TopCat.Sheaf.pullbackPushforwardUnit_app_comp_homEquiv_symm_app (TopCat.ofHom f)
+    ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) (TopCat.ofHom f)).homEquiv _ _
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
+        hf.isOpenEmbedding.isLocalHomeomorph).hom) U
+  rwa [Equiv.symm_apply_apply, homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom] at h
+
+/-- The unit of the pullback adjunction followed by the isomorphism of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`, over an open set `U` of `N`, depends on the
+local homeomorphism only up to the identification of preimages: for `f₁ = f₂`, the composite for
+`f₁` is the composite for `f₂` followed by the restriction of `𝔬_M` from `f₂⁻¹ U` to the equal
+set `f₁⁻¹ U`. -/
+theorem
+    pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
+    {f₁ f₂ : C(M, N)} (h : f₁ = f₂) (hf₁ : IsLocalHomeomorph f₁) (hf₂ : IsLocalHomeomorph f₂)
+    (U : Opens (TopCat.of N)) :
+    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f₁) (orientationSheaf k N I')).app
+        (Opposite.op U) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f₁ hf₁).hom.hom.app
+        (Opposite.op ((Opens.map (TopCat.ofHom f₁)).obj U)) =
+      ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f₂) (orientationSheaf k N I')).app
+          (Opposite.op U) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f₂ hf₂).hom.hom.app
+          (Opposite.op ((Opens.map (TopCat.ofHom f₂)).obj U))) ≫
+        (orientationSheaf k M I).obj.map (eqToHom (by rw [h])) := by
+  subst h
+  simp
+
+/-- `orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` on the images of sections under the
+units of the pullback adjunctions: for local homeomorphisms `f : M → N` and `g : N → P` and an
+open set `U` of `P`, the unit along `g` over `U`, the isomorphism `g^* 𝔬_P ≅ 𝔬_N` over `g⁻¹ U`,
+the unit along `f` over `g⁻¹ U` and the isomorphism `f^* 𝔬_N ≅ 𝔬_M` over `f⁻¹ (g⁻¹ U)` compose
+to the unit along `g ∘ f` over `U` followed by the isomorphism `(g ∘ f)^* 𝔬_P ≅ 𝔬_M` over
+`(g ∘ f)⁻¹ U`. -/
+@[reassoc]
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app
+    {P : Type w} [TopologicalSpace P] [T2Space P] {H'' : Type*} [TopologicalSpace H'']
+    (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N)) (g : C(N, P))
+    (hf : IsLocalHomeomorph f) (hg : IsLocalHomeomorph g) (U : Opens (TopCat.of P)) :
+    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom g) (orientationSheaf k P I'')).app
+        (Opposite.op U) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg).hom.hom.app
+        (Opposite.op ((Opens.map (TopCat.ofHom g)).obj U)) ≫
+      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f) (orientationSheaf k N I')).app
+        (Opposite.op ((Opens.map (TopCat.ofHom g)).obj U)) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf).hom.hom.app
+        (Opposite.op ((Opens.map (TopCat.ofHom f)).obj ((Opens.map (TopCat.ofHom g)).obj U))) =
+      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (g.comp f))
+          (orientationSheaf k P I'')).app (Opposite.op U) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I'' (g.comp f)
+          (hg.comp hf)).hom.hom.app
+          (Opposite.op ((Opens.map (TopCat.ofHom (g.comp f))).obj U)) := by
+  have h1 := TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app
+    (TopCat.ofHom f) (TopCat.ofHom g) (orientationSheaf k P I'') U
+  have h2 := TopCat.Sheaf.pullbackPushforwardUnit_naturality_app (TopCat.ofHom f)
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg).hom
+    ((Opens.map (TopCat.ofHom g)).obj U)
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I I' I'' f g hf hg]
+  simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Functor.mapIso_hom]
+  rw [reassoc_of% h2, ← reassoc_of% h1]
+  -- the two sides differ only in writing `g ∘ f` as `TopCat.ofHom (g.comp f)` or as a composite
+  -- in `TopCat`, and `(g ∘ f)⁻¹ U` as `f⁻¹ (g⁻¹ U)`, which agree by definition
+  rfl
 
 end Corners
 
