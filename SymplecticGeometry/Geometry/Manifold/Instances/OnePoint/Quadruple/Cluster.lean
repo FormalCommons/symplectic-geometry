@@ -6,12 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
-import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Algebra.Field.CrossRatio
 import SymplecticGeometry.Topology.Separation.Hausdorff
 import TauCeti.Logic.Function.Update
+import TauCeti.Topology.Constructions.Pi
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # Limits of cross ratios of quadruples with a cluster of points
@@ -35,10 +36,10 @@ cluster at a node (McDuff–Salamon, Appendix D):
   neighbourhoods of the limit within the injective quadruples, this is
   `OnePoint.tendsto_crossRatio_crossRatioOfPair`.
 
-As a consequence, `OnePoint.crossRatioExtend` is continuous in one point of a quadruple whose
-three other points are distinct (`OnePoint.continuous_crossRatioExtend_update`), and in all four
-points together at a quadruple that is injective away from one position
-(`OnePoint.continuousAt_crossRatioExtend`).
+As a consequence, `OnePoint.crossRatioExtend` is continuous in all four points together at a
+quadruple that is injective away from one position (`OnePoint.continuousAt_crossRatioExtend`),
+and so in one point of a quadruple whose three other points are distinct
+(`OnePoint.continuous_crossRatioExtend_update`).
 
 In none of them are the limits of the other points required to be distinct.
 
@@ -65,10 +66,10 @@ factor of these two points is in the denominator, the cross ratio tends to `∞`
   points.
 * `OnePoint.tendsto_crossRatio_crossRatioOfPair`: the limit of the cross ratio of injective
   quadruples at a quadruple with one coincidence.
-* `OnePoint.continuous_crossRatioExtend_update`: `crossRatioExtend` is continuous in one point
-  while the three others are distinct.
 * `OnePoint.continuousAt_crossRatioExtend`: `crossRatioExtend` is continuous in all four points
   at a quadruple that is injective away from one position.
+* `OnePoint.continuous_crossRatioExtend_update`: `crossRatioExtend` is continuous in one point
+  while the three others are distinct.
 
 ## References
 
@@ -355,49 +356,6 @@ theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j :
     (fun m ↦ (continuous_apply m).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hp hne
 
 variable [IsAlgClosed 𝕜] in
-/-- **`crossRatioExtend` is continuous in one point while the three others stay apart.** For a
-quadruple `x` that is injective away from the position `k`, the value of `crossRatioExtend` at
-the quadruple with `w` at the position `k` depends continuously on `w`. This holds also at the
-points `w` that meet one of the three others: there the value `crossRatioOfPair` is the limit of
-the cross ratios of the nearby injective quadruples. -/
-theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
-    (hx : Set.InjOn x {k}ᶜ) : Continuous fun w ↦ crossRatioExtend (update x k w) := by
-  have hc : Continuous fun w ↦ update x k w := continuous_const.update k continuous_id
-  -- Away from the three other points, the quadruple is injective.
-  have hinj {w : OnePoint 𝕜} (hw : ∀ j, j ≠ k → x j ≠ w) : Injective (update x k w) :=
-    Set.injOn_univ.1 <| Set.injOn_update_of_injOn_diff
-      (by simpa [Set.compl_eq_univ_sdiff] using hx) fun j _ hj ↦ hw j hj
-  refine continuous_iff_continuousAt.2 fun w₀ ↦ ?_
-  have hev : ∀ᶠ w in 𝓝[≠] w₀, Injective (update x k w) := by
-    filter_upwards [nhdsNE_le_codiscrete w₀ (Set.finite_range x).compl_mem_codiscrete]
-      with w hw using hinj fun j _ h ↦ hw ⟨j, h⟩
-  have heq : (fun w ↦ crossRatio (update x k w 0) (update x k w 1) (update x k w 2)
-      (update x k w 3)) =ᶠ[𝓝[≠] w₀] fun w ↦ crossRatioExtend (update x k w) :=
-    hev.mono fun w hw ↦
-      have ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hw.injOn
-      (crossRatioExtend_of_pairwise_ne h01 h02 h12).symm
-  have hp (m : Fin 4) : Tendsto (fun w ↦ update x k w m) (𝓝[≠] w₀) (𝓝 (update x k w₀ m)) :=
-    ((continuous_apply m).comp hc).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  rw [← continuousWithinAt_compl_self, ContinuousWithinAt]
-  refine Tendsto.congr' heq ?_
-  by_cases hw₀ : ∃ j, j ≠ k ∧ x j = w₀
-  · -- `w₀` meets the point at the position `j`: the limit is `crossRatioOfPair k j`.
-    obtain ⟨j, hjk, hj⟩ := hw₀
-    have hpkj : update x k w₀ k = update x k w₀ j := by rw [update_self, update_of_ne hjk, hj]
-    have hinjOn : Set.InjOn (update x k w₀) {k}ᶜ :=
-      hx.congr (Set.eqOn_update_of_notMem (Set.notMem_compl_iff.2 rfl) w₀)
-    rw [crossRatioExtend_eq_crossRatioOfPair hjk.symm hpkj hinjOn]
-    refine tendsto_crossRatio_crossRatioOfPair_of_tendsto hjk.symm hev hp hpkj fun m hmk hmj ↦ ?_
-    rw [update_of_ne hmk, update_self, ← hj]
-    exact fun h ↦ hmj (hx hmk hjk h)
-  · -- `w₀` meets none of them: the cross ratio is continuous there.
-    push Not at hw₀
-    obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 (hinj hw₀).injOn
-    rw [crossRatioExtend_of_pairwise_ne h01 h02 h12]
-    exact (continuousAt_crossRatio_of_pairwise_ne h01 h02 h12).tendsto.comp
-      (tendsto_pi_nhds.2 hp)
-
-variable [IsAlgClosed 𝕜] in
 /-- **`crossRatioExtend` is continuous at a quadruple with at most one coincidence.** At a
 quadruple `x` that is injective away from the position `k`, `crossRatioExtend` is continuous in
 all four points together. Where `x` is injective, nearby quadruples are injective and it is the
@@ -429,36 +387,31 @@ theorem continuousAt_crossRatioExtend {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [nhdsWithin_le_nhds hev, nhdsWithin_le_nhds hne, self_mem_nhdsWithin]
         with y hy hyne hyinj
-      -- The only coincidence of `y` is at `k` and `j`.
-      have hykj : y k = y j := by
-        by_contra hykj
-        refine hyinj fun a b hab ↦ by_contra fun hab' ↦ ?_
-        rcases eq_or_ne a k with rfl | hak
-        · by_cases hbj : b = j
-          · exact hykj (hbj ▸ hab)
-          · exact hyne b (Ne.symm hab') hbj hab
-        rcases eq_or_ne b k with rfl | hbk
-        · by_cases haj : a = j
-          · exact hykj (haj ▸ hab.symm)
-          · exact hyne a hak haj hab.symm
-        exact hab' (hy hak hbk hab)
+      -- The only coincidence of `y` is at `k` and `j`: otherwise `y` would be injective.
+      have hykj : y k = y j := by_contra fun hykj ↦ hyinj <|
+        hy.injective_of_compl_singleton fun m hmk ↦
+          if hmj : m = j then hmj ▸ hykj else hyne m hmk hmj
       exact (crossRatioExtend_eq_crossRatioOfPair hjk.symm hykj hy).symm
   · -- `x` is injective, and so are the nearby quadruples.
     push Not at hkj
-    have hinj : Injective x := fun a b hab ↦ by_contra fun hab' ↦ by
-      rcases eq_or_ne a k with rfl | hak
-      · exact hkj b (Ne.symm hab') hab
-      rcases eq_or_ne b k with rfl | hbk
-      · exact hkj a hab' hab.symm
-      exact hab' (hx hak hbk hab)
-    have h01 := hinj.ne (by decide : (0 : Fin 4) ≠ 1)
-    have h02 := hinj.ne (by decide : (0 : Fin 4) ≠ 2)
-    have h12 := hinj.ne (by decide : (1 : Fin 4) ≠ 2)
-    refine (continuousAt_crossRatio_of_pairwise_ne h01 h02 h12).congr ?_
-    filter_upwards [(isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).mem_nhds h01,
-      (isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).mem_nhds h02,
-      (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)).mem_nhds h12] with y hy01 hy02 hy12
-    exact (crossRatioExtend_of_pairwise_ne hy01 hy02 hy12).symm
+    have hinj : Injective x := hx.injective_of_compl_singleton hkj
+    refine (continuousAt_crossRatio_of_pairwise_ne (hinj.ne (by decide)) (hinj.ne (by decide))
+      (hinj.ne (by decide))).congr ?_
+    filter_upwards [TauCeti.isOpen_setOf_injective.mem_nhds hinj] with y hy
+    exact (crossRatioExtend_of_pairwise_ne (hy.ne (by decide)) (hy.ne (by decide))
+      (hy.ne (by decide))).symm
+
+variable [IsAlgClosed 𝕜] in
+/-- **`crossRatioExtend` is continuous in one point while the three others stay apart.** For a
+quadruple `x` that is injective away from the position `k`, the value of `crossRatioExtend` at
+the quadruple with `w` at the position `k` depends continuously on `w`. This holds also at the
+points `w` that meet one of the three others: there the value `crossRatioOfPair` is the limit of
+the cross ratios of the nearby injective quadruples. -/
+theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
+    (hx : Set.InjOn x {k}ᶜ) : Continuous fun w ↦ crossRatioExtend (update x k w) :=
+  continuous_iff_continuousAt.2 fun w ↦
+    (continuousAt_crossRatioExtend (hx.congr (Set.eqOn_update_of_notMem (by simp) w))).comp
+      (continuous_const.update k continuous_id).continuousAt
 
 end ProperField
 
