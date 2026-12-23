@@ -308,7 +308,7 @@ theorem exists_forall_mapsConeGraphs
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
-    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.2.2.1 hxt
+    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.2.1 hxt
 
 /-- **Along the stable axis, the derivative of a long time map keeps graphs of every slope
 `R ≥ L`.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is
@@ -341,7 +341,7 @@ theorem exists_forall_mapsConeGraphs_of_snd_eq_zero
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates_of_snd_eq_zero hLR ht hxq
-    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.2.2.1 hxt
+    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.2.1 hxt
 
 end NegGradientBoxChart
 
