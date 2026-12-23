@@ -22,6 +22,7 @@ there deforms the tail of the cylinder in:
 
 * `TauCeti.Floer.IsTube`: the data of a tube, by a map `Φ` into a normed space and a retraction
   `R`, in which the loops of a cylinder lie below a height;
+* `TauCeti.Floer.IsTube.pos`: the radius of a tube is positive;
 * `TauCeti.Floer.IsTube.dist_lineMap_lt`, `TauCeti.Floer.IsTube.lineMap_mem`: the segments from
   the loops of the cylinder to the asymptotic loop stay in the tube;
 * `TauCeti.Floer.IsTube.contMDiff_comp_lineMap`: the straight cylinder of a tube is smooth;
@@ -152,5 +153,19 @@ theorem exists_isTube (hg : ContMDiff 𝓘(ℝ) I ∞ g) (hgp : Periodic g 1)
   exact ⟨h₁ _ (unitInterval.fract_mem t), h₂ _ (unitInterval.fract_mem t)⟩
 
 end Manifold
+
+/-! ### Lifting caps along the deformed tail -/
+
+section Deformation
+
+variable {M : Type*} [TopologicalSpace M] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {Φ : M → E'} {R : E' → M} {V : Set E'} {U : Set M} {w : ℝ × ℝ → M} {g : ℝ → M} {b δ a : ℝ}
+
+omit [NormedSpace ℝ E'] in
+/-- The radius of a tube is positive. -/
+theorem IsTube.pos (h : IsTube Φ R V U w g b δ) : 0 < δ :=
+  dist_nonneg.trans_lt (h.close b le_rfl 0).2
+
+end Deformation
 
 end TauCeti.Floer
