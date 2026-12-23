@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 
 /-!
 # Moving the passage between two boxes along its orbit
