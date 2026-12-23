@@ -18,9 +18,7 @@ segment of `α` that does not lie over a puncture
 (`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), so a point of the
 punctured domain (`Floer.ThickenedTrajectory.extraMarkPoint`), and the map of `x`, read through the
 face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the divisor of `α`
-(`Floer.ThickenedTrajectory.faceMap_mem_divisor`;
-`Floer.ThickenedTrajectory.faceMap_mem_divisor_iff` unfolds the face in this membership). On a
-cylinder the mark is the point of some
+(`Floer.ThickenedTrajectory.faceMap_mem_divisor`). On a cylinder the mark is the point of some
 coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and then lies at `e^{2π(s + i t)}`
 on its component of the segment (`snd_marking_point_inr_eq_of_cylinderPoint_eq`); on a sphere it
 is the point
@@ -126,17 +124,6 @@ map of `x` read through the face of the place of `α` takes a value in the divis
 theorem faceMap_mem_divisor (α : A) (k : Fin α.val.2.r) :
     x.faceMap α.val.fst.val.e (x.extraMarkPoint α k) ∈ simplexIncl M _ '' α.val.2.divisor :=
   (x.mem_divisor_iff α _ ⟨_, mem_range_self _, rfl⟩).2 ⟨k, rfl⟩
-
-/-- The map of `x`, read through the face of the place of `α`, takes a value in the divisor of
-`α` exactly when the triple of its map, its circle coordinate and its simplex coordinate read in
-the face does (`PreTrajectory.faceMap_def`). -/
-theorem faceMap_mem_divisor_iff (α : A) (z : x.domain.punctured) :
-    x.faceMap α.val.fst.val.e z ∈ simplexIncl M _ '' α.val.2.divisor ↔
-      (x.u z, (x.domain.cylinderCoord z).2,
-          simplexFaceRetract α.val.fst.val.e (x.domain.simplexCoord x.flowLine z)) ∈
-        simplexIncl M _ '' α.val.2.divisor :=
-  -- the dimension of the face and that of the triple of the place type the two sides
-  Iff.of_eq (congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor) (x.faceMap_def _ z))
 
 /-- If the `k`-th extra mark of `α` lies on the cylinder `i`, it is the point of that cylinder of
 some coordinates `(s, t)`. -/
