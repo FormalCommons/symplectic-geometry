@@ -387,6 +387,12 @@ theorem segmentIncl_mk (h : a < b) (v : D.segmentSet a b) (z : OnePoint ℂ) :
     D.segmentIncl a b h ⟨v, z⟩ = ⟨v.val, z⟩ :=
   D.restrictIncl_mk v z
 
+/-- The map of normalizations of the segment keeps the position of a point. -/
+@[simp]
+theorem snd_segmentIncl (h : a < b) (w : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
+    (D.segmentIncl a b h w).2 = w.2 :=
+  congrArg Sigma.snd (D.segmentIncl_mk h w.1 w.2)
+
 /-- The map of normalizations of the segment sends the mark `x⁻` of the segment to the point `0`
 of the cylinder `a`. -/
 theorem segmentIncl_marking_point_zero (h : a < b) :

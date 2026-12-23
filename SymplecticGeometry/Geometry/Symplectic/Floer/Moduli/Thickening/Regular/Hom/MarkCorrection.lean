@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeri
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
-# The extra marks under an isomorphism of thickened Floer trajectories
+# The extra marks and their corrections under an isomorphism of thickened Floer trajectories
 
 Let `e : x.Iso y` be an isomorphism of thickened Floer trajectories, and write
 `ι = TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso e.val.hom)` for the
@@ -18,8 +18,11 @@ homeomorphism of punctured domains that it induces. This file shows that `ι` ma
 marks of `x` and of `y` label by label, that the two trajectories take the same values there, and
 that the identifications `x.φ α` and `y.φ α` with the fibres of the chart of a datum `α` have
 derivatives related by the derivative of the restriction `Iso.markingIso e α` of `e` to the
-segment of `α`. These are the first steps towards the invariance of the regular locus of the
-thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 and Appendix C).
+segment of `α`. It then shows that the derivative of `Iso.markingIso e α` at an extra mark that
+lies on a component of the domain that is not a cylinder sends the correction
+`ThickenedTrajectory.markCorrection` of a displacement for `x` to that for `y`. These are steps
+towards the invariance of the regular locus of the thickened spaces of Floer trajectories under
+isomorphisms ([Pardon2016], §10 and Appendix C).
 
 ## Main results
 
@@ -41,7 +44,8 @@ thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 an
   of `α` that is not a cylinder, the map of `y` read through a face, composed with
   `Iso.markingIso e α`, is that of `x`, since `ι` acts there through `Iso.markingIso e α`.
 * `Floer.ThickenedTrajectory.Iso.mfderiv_faceMap_spherePoint_markingIso`: the chain rule for the
-  maps read through a face on corresponding components that are not cylinders. The derivative of
+  maps read through a face on corresponding components that are not cylinders, which are smooth
+  there (`PreTrajectory.contMDiff_faceMap_spherePoint`). The derivative of
   `Iso.markingIso e α` at a point of the segment is that of its restriction to the component of
   the point (`TauCeti.mfderiv_sigma`).
 * `Floer.ThickenedTrajectory.Iso.mfderiv_markCorrection_of_notMem_range`: when the `k`-th extra
@@ -53,7 +57,8 @@ thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 an
   (`ThickenedTrajectory.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker`) by the chain rule above,
   since the two maps take the same value at the marks and the displacement read through the face
   is the same for `x` and `y`. The map of `y` read through the face is differentiable at the
-  mark because it is transverse to the divisor there. The proof adapts that of
+  mark since it is smooth on a sphere (`PreTrajectory.contMDiff_faceMap_spherePoint`). The proof
+  adapts that of
   `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_markCorrection` to thickened trajectories,
   where the isomorphism keeps every label and the correction lives on one component.
 
@@ -188,13 +193,14 @@ theorem faceMap_spherePoint_markingIso (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1)
       TrajectoryDomain.coe_spherePoint, NodalGluing.Iso.gluedCurveHomeomorph_mk,
       AuxiliaryIso.coe_toIso, segmentIncl_markingIso_apply]
   rw [hpt, PreTrajectory.faceMap_def, PreTrajectory.faceMap_def, ← PreTrajectory.fst_map,
-    ← PreTrajectory.fst_map, PreTrajectory.Iso.map_puncturedHomeomorph]
+    ← PreTrajectory.fst_map, ← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map,
+    PreTrajectory.Iso.map_puncturedHomeomorph]
 
 /-- **The chain rule on a component that is not a cylinder.** In the situation of
-`faceMap_spherePoint_markingIso`, if the map of `y` read through the face `e'` on the component
-`v'` is differentiable at the position of the image of `w`, then its derivative there, composed
-with the real derivative of `Iso.markingIso e α` at `w`, is the derivative of the map of `x` read
-through `e'` on the component `v` at the position of `w`. -/
+`faceMap_spherePoint_markingIso`, the derivative of the map of `y` read through the face `e'` on
+the component `v'` at the position of the image of `w`, composed with the real derivative of
+`Iso.markingIso e α` at `w`, is the derivative of the map of `x` read through `e'` on the
+component `v` at the position of `w`. -/
 theorem mfderiv_faceMap_spherePoint_markingIso (e : x.Iso y) {m : ℕ}
     (e' : Fin (m + 1) → Fin (n + 1)) (α : A)
     (w : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
@@ -203,8 +209,6 @@ theorem mfderiv_faceMap_spherePoint_markingIso (e : x.Iso y) {m : ℕ}
     {v' : y.domain.V} (hv' : v' ∉ Set.range y.domain.cylinders)
     (hw' : (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
       (e.markingIso α w)).1 = v')
-    (hd : MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
-      (fun ξ ↦ y.faceMap e' (y.domain.spherePoint hv' ξ)) (e.markingIso α w).2)
     (a : TangentSpace 𝓘(ℝ, ℂ) w) :
     mfderiv 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
         (fun ξ ↦ y.faceMap e' (y.domain.spherePoint hv' ξ)) (e.markingIso α w).2
@@ -214,9 +218,6 @@ theorem mfderiv_faceMap_spherePoint_markingIso (e : x.Iso y) {m : ℕ}
   obtain ⟨w₁, w₂⟩ := w
   -- the maps of normalizations of the segments keep the component and the position
   have hx (ξ : OnePoint ℂ) := TrajectoryDomain.segmentIncl_mk (x.start_lt_stop α) w₁ ξ
-  have hy (W : Σ _ : (y.domain.segment (y.start α) (y.stop α) (y.start_lt_stop α)).V,
-      OnePoint ℂ) : (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) W).2 = W.2 :=
-    congrArg Sigma.snd (TrajectoryDomain.segmentIncl_mk _ W.1 W.2)
   have hfst (ξ : OnePoint ℂ) : (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
       (e.markingIso α ⟨w₁, ξ⟩)).1 =
         (PreTrajectory.Iso.domainIso e.val.hom).toIso.vertexEquiv w₁.val := by
@@ -230,7 +231,7 @@ theorem mfderiv_faceMap_spherePoint_markingIso (e : x.Iso y) {m : ℕ}
       have h := e.faceMap_spherePoint_markingIso e' α ⟨w₁, ξ⟩ hv
         ((congrArg Sigma.fst (hx ξ)).trans ((congrArg Sigma.fst (hx w₂)).symm.trans hw)) hv'
         ((hfst ξ).trans ((hfst w₂).symm.trans hw'))
-      rwa [hy, hx] at h
+      rwa [TrajectoryDomain.snd_segmentIncl, hx] at h
   have h1 := mfderiv_sigma (I := 𝓘(ℝ, ℂ)) (I' := I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
     G (i := (e.markingIso α ⟨w₁, w₂⟩).1) (e.markingIso α ⟨w₁, w₂⟩).2
   have h2 := mfderiv_sigma (I := 𝓘(ℝ, ℂ)) (I' := I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
@@ -240,7 +241,8 @@ theorem mfderiv_faceMap_spherePoint_markingIso (e : x.Iso y) {m : ℕ}
     simpa using (e.markingIso α).toIso.mdifferentiableAt_real ⟨w₁, w₂⟩
   have hG : MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ))) G
       (e.markingIso α ⟨w₁, w₂⟩) :=
-    mdifferentiableAt_sigma_iff.2 hd
+    mdifferentiableAt_sigma_iff.2
+      ((y.contMDiff_faceMap_spherePoint e' hv').mdifferentiableAt (by simp))
   have h3 := mfderiv_comp (g := G) _ hG hΨ
   exact ((DFunLike.congr_fun h1 _).symm.trans (DFunLike.congr_fun h3 a).symm).trans
     (DFunLike.congr_fun h2 a)
@@ -260,12 +262,6 @@ theorem mfderiv_markCorrection_of_notMem_range (e : x.Iso y) (α : A) (k : Fin �
   set z := (x.marking α).point (.inr k)
   set z' := (y.marking α).point (.inr k)
   have hz' : e.markingIso α z = z' := markingIso_apply_point e α _
-  -- the maps of normalizations of the segments keep the position
-  have hsnd : ∀ w, (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) w).2 = w.2 :=
-    fun w ↦ congrArg Sigma.snd (TrajectoryDomain.segmentIncl_mk _ w.1 w.2)
-  have hsndx : ∀ w, (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) w).2 =
-      w.2 :=
-    fun w ↦ congrArg Sigma.snd (TrajectoryDomain.segmentIncl_mk _ w.1 w.2)
   -- the mark of `y` lies on the image of the component of the mark of `x`, not a cylinder either
   have hv' : (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) z').1 ∉
       Set.range y.domain.cylinders := by
@@ -284,20 +280,7 @@ theorem mfderiv_markCorrection_of_notMem_range (e : x.Iso y) (α : A) (k : Fin �
   set Fy := fun ξ ↦ y.faceMap α.val.fst.val.e (y.domain.spherePoint hv' ξ)
   have hFz : Fy (e.markingIso α z).2 = Fx z.2 := by
     have h := e.faceMap_spherePoint_markingIso α.val.fst.val.e α z hv rfl hv' hw'
-    rwa [hsnd, hsndx] at h
-  -- `Fy` is differentiable at the mark of `y`, since it is transverse to the divisor there
-  have hFyd : MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ))) Fy
-      (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) z').2 := by
-    by_contra hnd
-    obtain ⟨p₀, hp₀, hFp₀⟩ := y.faceMap_spherePoint_mem_divisor hv'
-    obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
-    refine not_isTransverseAt_of_rank_mfderiv_le_one (f := Fy) ⟨p₀, hp₀, hFp₀⟩ c
-      (by simp only [Fy]; exact hFp₀ ▸ c.mem_source) ?_
-      (y.isTransverseAt_sphere_extraMark hv')
-    rw [mfderiv_zero_of_not_mdifferentiableAt hnd, ContinuousLinearMap.toLinearMap_zero,
-      LinearMap.rank_zero]
-    exact zero_le_one
-  rw [hsnd, ← hz'] at hFyd
+    rwa [TrajectoryDomain.snd_segmentIncl, TrajectoryDomain.snd_segmentIncl] at h
   -- a chart of the divisor at the common value of `Fx` and `Fy` at the marks
   obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_spherePoint_mem_divisor hv
   obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
@@ -306,11 +289,11 @@ theorem mfderiv_markCorrection_of_notMem_range (e : x.Iso y) (α : A) (k : Fin �
     hFp₀ ▸ c.mem_source
   have hsrc' : Fy (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) z').2 ∈
       c.chart.source := by
-    rw [hsnd, ← hz', hFz, ← hsndx]
+    rw [TrajectoryDomain.snd_segmentIncl, ← hz', hFz, ← TrajectoryDomain.snd_segmentIncl]
     exact hsrc
   refine y.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker hv' c hsrc' ?_
   have h0 := x.mfderiv_sphereMarkCorrection_add_mem_ker hv c hsrc d
-  rw [hsndx] at h0
+  rw [TrajectoryDomain.snd_segmentIncl] at h0
   -- the displacement read through the face does not depend on the trajectory or the point
   have hdisp : ∀ (P : y.domain.punctured) (P' : x.domain.punctured) (d' : E × (Fin n → ℝ)),
       y.markDisplacement α P d' = x.markDisplacement α P' d' := fun P P' ⟨v, w⟩ ↦
@@ -324,11 +307,11 @@ theorem mfderiv_markCorrection_of_notMem_range (e : x.Iso y) (α : A) (k : Fin �
     rintro _ rfl
     -- the arguments are typed by the tangent spaces at `(x.domain.segmentIncl … z).2` and at
     -- `z.2`, both `ℂ`, which `rw` does not identify
-    erw [e.mfderiv_faceMap_spherePoint_markingIso α.val.fst.val.e α z hv rfl hv' hw' hFyd, hFz,
+    erw [e.mfderiv_faceMap_spherePoint_markingIso α.val.fst.val.e α z hv rfl hv' hw', hFz,
       hdisp]
     exact h0
   refine key _ ?_
-  rw [hsnd, hz']
+  rw [TrajectoryDomain.snd_segmentIncl, hz']
 
 end Iso
 
