@@ -29,10 +29,6 @@ Hurewicz image of that element of `π₂(X, m)` is this class, with the sign `+1
 * `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_of_forall_eq`: for `F` with a fixed
   seam at `m` and a raw cap `D` of the constant loop at `m`, the Hurewicz class of
   `transportAlong F D -ᵥ D` is the class of the cylinder of `F` against the constant cylinder.
-* `TauCeti.Floer.RawCap.transportAlong_eq_of_toHomotopyGroup_eq`: for free homotopies `F` and
-  `F'` of a loop to itself, stated for any loop and used here for the constant one, transport of
-  raw caps along `F` and along `F'` agree as soon as their cylinders, read as loops of circle
-  maps, have the same class in the fundamental group of the free loop space.
 
 ## Proof
 
@@ -49,11 +45,6 @@ That loop of free loops is `F.loopPath h` read on `Circle`, so Tau Ceti's
 `TauCeti.freeLoopTorusClassHom_eq_hurewiczIntHom` makes its torus class the Hurewicz class of `P`.
 The two signs cancel.
 
-For the dependence on the class only: equal classes give a homotopy, rel the boundary, between
-the two loops of circle maps. Evaluated at each point of the circle, it is a continuous family of
-free homotopies of loops from `F` to `F'`, along which Tau Ceti's
-`TauCeti.Floer.RawCap.transportAlong_eq_of_continuous` keeps transport constant.
-
 ## References
 
 * [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
@@ -63,7 +54,7 @@ free homotopies of loops from `F` to `F'`, along which Tau Ceti's
 public section
 
 open CategoryTheory ContinuousMap HomotopyGroup
-open scoped Topology.Homotopy unitInterval
+open scoped Topology.Homotopy
 
 namespace TauCeti.Floer.RawCap
 
@@ -123,45 +114,6 @@ theorem hurewiczIntHom_transportAlong_vsub_of_forall_eq
   obtain ⟨s, rfl⟩ := unitToCircle_surjective z
   simpa [e, W, homeomorphCircle_symm_unitToCircle] using
     F.toAddCircleHomotopy_apply_mul (p := 1) (t 0) s
-
-/-- **Transport depends only on the class of the cylinder in the fundamental group of the free
-loop space.** Let `F` and `F'` be free homotopies of a loop `γ` at `x` to itself. Read on the
-circle, each is a loop at `γ.toAddCircle 1` in `C(AddCircle 1, X)`, written here at a map `f`
-equal to it. If these two loops have the same class in `π₁(C(AddCircle 1, X), f)`, then carrying
-any raw cap of `γ` along `F` gives the same raw cap as carrying it along `F'`. For `γ` the
-constant loop at `m`, take for `f` the constant map at `m` and for `hf` `Path.toAddCircle_refl m`.
--/
-theorem transportAlong_eq_of_toHomotopyGroup_eq {x : X} {γ : Ω X x}
-    {f : C(AddCircle (1 : ℝ), X)} (hf : γ.toAddCircle 1 = f)
-    {F F' : HomotopyWith γ.toContinuousMap γ.toContinuousMap fun g ↦ g 0 = g 1}
-    (h : ((F.toAddCircleHomotopy 1).cast hf hf).toHomotopyGroup =
-      ((F'.toAddCircleHomotopy 1).cast hf hf).toHomotopyGroup)
-    (D : RawCap γ) : transportAlong F D = transportAlong F' D := by
-  rw [Homotopy.toHomotopyGroup_def, Homotopy.toHomotopyGroup_def] at h
-  obtain ⟨H⟩ := Quotient.exact h
-  -- `H` is a homotopy rel boundary from the loop of circle maps of `F` to that of `F'`. Read at
-  -- the point `t` of the circle, with the time `s` of the loop, it is a continuous family of free
-  -- homotopies of loops from `γ` to itself, running from `F` to `F'`.
-  have hH₀ (s t : I) : H (0, fun _ ↦ s) ((t : ℝ) : AddCircle (1 : ℝ)) = F (s, t) := by
-    simpa using F.toAddCircleHomotopy_apply_mul (p := 1) s t
-  have hH₁ (s t : I) : H (1, fun _ ↦ s) ((t : ℝ) : AddCircle (1 : ℝ)) = F' (s, t) := by
-    simpa using F'.toAddCircleHomotopy_apply_mul (p := 1) s t
-  have hHb (μ : I) {s : I} (hs : s = 0 ∨ s = 1) (t : I) :
-      H (μ, fun _ ↦ s) ((t : ℝ) : AddCircle (1 : ℝ)) = γ t := by
-    rw [H.eq_fst μ ⟨0, hs⟩]
-    rcases hs with rfl | rfl <;> simpa [← hf] using γ.toAddCircle_apply_mul (p := 1) t
-  let Φ : I → HomotopyWith γ.toContinuousMap γ.toContinuousMap fun g ↦ g 0 = g 1 := fun μ ↦
-    { toFun := fun q ↦ H (μ, fun _ ↦ q.1) ((q.2 : ℝ) : AddCircle (1 : ℝ))
-      continuous_toFun := by fun_prop
-      map_zero_left := hHb μ (.inl rfl)
-      map_one_left := hHb μ (.inr rfl)
-      prop' := fun s ↦ by simp [AddCircle.coe_period (p := (1 : ℝ))] }
-  have hΦ (μ : I) (q : I × I) : Φ μ q = H (μ, fun _ ↦ q.1) ((q.2 : ℝ) : AddCircle (1 : ℝ)) :=
-    (rfl)
-  have h₀ : Φ 0 = F := HomotopyWith.ext fun q ↦ by rw [hΦ, hH₀]
-  have h₁ : Φ 1 = F' := HomotopyWith.ext fun q ↦ by rw [hΦ, hH₁]
-  rw [← h₀, ← h₁]
-  exact transportAlong_eq_of_continuous Φ (by simp only [hΦ]; fun_prop) D
 
 end TauCeti.Floer.RawCap
 
