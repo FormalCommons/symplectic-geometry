@@ -57,7 +57,9 @@ up to a torus, whose pushed forward class is the period of `σ` on the rectangle
 cylinder against the constant one. A reparametrization does not change the class
 (`ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left`), and the class of
 `w.symm.trans w'` against the constant cylinder is that of `w'` against `w`
-(`ContinuousMap.Homotopy.cylinderHomologyClass_symm_trans_refl`).
+(`ContinuousMap.Homotopy.cylinderHomologyClass_symm_trans_refl`). The glued square and that class
+come together from
+`ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`.
 
 The proof adapts those of Tau Ceti's
 `TauCeti.Floer.IsSmoothBasedCap.homotopyClass_vsub_homotopyClass_toMul` and
@@ -112,11 +114,10 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
   have hg := contMDiff_rectangleTrans hū hu' hglue
   have hint := rectangleIntegral_rectangleTrans_comp_prodMap_one_sub hφ (hu.of_le (by simp))
     (hu'.of_le (by simp)) h₀ 0 1
-  -- On the unit square it is the cylinder `w.symm.trans w'` from `y` to itself, reparametrized
-  -- by `Path.transReparam id id`.
-  let v := (w.symm.trans w').reparamTime (Path.transReparam id id)
-    Path.continuous_transReparam_id_id (Path.transReparam_zero le_rfl)
-    (Path.transReparam_one le_rfl)
+  -- On the unit square it is a cylinder `v` from `y` to itself whose class against the constant
+  -- cylinder is the class of `w'` against `w`.
+  obtain ⟨v, hv, h₂⟩ :=
+    exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq w w' h₀ hw hw'
   let F := v.toContinuousMap.liftAddCircle 1 (by simp)
   have hFg : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       F (s, t) = rectangleTrans ū u' (s, t) := by
@@ -125,12 +126,9 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
       simp [AddCircle.ofUnitInterval_apply]
     rw [hs', ContinuousMap.liftAddCircle_apply_ofUnitInterval,
       ContinuousMap.Homotopy.coe_toContinuousMap]
-    exact reparamTime_symm_trans_apply_eq_rectangleTrans w w' h₀ hw hw' ⟨s, hs⟩ ht
+    exact hv ⟨s, hs⟩ t ht
   have h₁ := rectangleIntegral_eq_closedFormHomologyPeriod σ hg F hFg
-  -- The class of the torus is the class of `v`, that of `w.symm.trans w'`, against the constant
-  -- cylinder, and that is the class of `w'` against `w`.
-  have h₂ : v.cylinderHomologyClass (refl y) = w'.cylinderHomologyClass w := by
-    rw [cylinderHomologyClass_reparamTime_left, cylinderHomologyClass_symm_trans_refl]
+  -- The class of the torus is the class of `v` against the constant cylinder.
   have h₃ : w.cylinderHomologyClass w' =
       -ContinuousMap.singularHomologyMap ℤ 2 F (addCircleProdFundamentalClass 1 1) := by
     rw [cylinderHomologyClass_swap, ← h₂, cylinderHomologyClass_refl_eq_singularHomologyMap v F
