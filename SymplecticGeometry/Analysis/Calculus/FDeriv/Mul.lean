@@ -11,7 +11,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear.Basic
 
 /-!
-# Norms of the derivatives of a product and of an inverse
+# Derivatives of products and inverses
 
 For functions `f g : E → 𝔸` from a normed space to a normed algebra, which need not be
 commutative, this file bounds the operator norm of the second derivative of `y ↦ f y * g y` at a
@@ -29,9 +29,10 @@ from Mathlib's `fderiv_inv'`.
 Finally, a derivative within a set of a family whose square is constant on the set anticommutes
 with the family, where derivatives within the set are unique
 (`HasFDerivWithinAt.mul_apply_add_apply_mul_eq_zero`). It is the version within a set of Tau
-Ceti's `TauCeti.mul_fderiv_add_fderiv_mul_eq_zero`, whose proof it adapts; for a family of
-almost complex structures over a closed set of parameters, such as a simplex, it says that the
-derivatives of the family anticommute with it.
+Ceti's `TauCeti.mul_fderiv_add_fderiv_mul_eq_zero`, whose proof it adapts. For a family of
+almost complex structures over a set of parameters on which derivatives within it are unique,
+such as a convex set with nonempty interior like a simplex, it says that the derivatives of the
+family anticommute with it.
 -/
 
 public section
