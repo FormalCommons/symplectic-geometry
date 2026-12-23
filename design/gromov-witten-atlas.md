@@ -1123,7 +1123,7 @@ differentiated in the base.
    `M × ∀ α : A, 𝒞 α` with the Vietoris topology, and `E_A`. A total
    space `𝒞 α` need not be metrizable, as the base of a chart is any
    manifold; but first countability of the space of compact subsets is
-   local, and the total spaces are metrizable near each compact set:
+   local, and the total spaces are pseudo-metrizable near each compact set:
    - `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
      in `Topology/Sets/VietorisTopology.lean`: if each compact subset of
      `X` lies in an open subset `U` with `Compacts U` first countable,
@@ -1133,15 +1133,15 @@ differentiated in the base.
      contains `K`. For `U` pseudo-metrizable, `Compacts U` is
      pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`),
      hence first countable.
-   - `IsCompact.exists_isOpen_superset_metrizableSpace`, in the new file
-     `Topology/Metrizable/Urysohn.lean`: in a `T3Space` (such as a
-     locally compact Hausdorff space) where each point of `K` has a
+   - `IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`, in the new
+     file `Topology/Metrizable/Urysohn.lean`: in a `RegularSpace` (such
+     as a locally compact Hausdorff space) where each point of `K` has a
      second countable open neighbourhood, the compact set `K` lies in a
-     metrizable open set `U`. Finitely many such neighbourhoods
+     pseudo-metrizable open set `U`. Finitely many such neighbourhoods
      cover `K`; their union `U` is second countable (Mathlib's
      `TopologicalSpace.secondCountableTopology_of_countable_cover`)
-     and, as a subspace, regular and Hausdorff, so metrizable (Mathlib's
-     `metrizableSpace_of_t3_secondCountable`).
+     and, as a subspace, regular, so pseudo-metrizable (Mathlib's
+     `PseudoMetrizableSpace.of_regularSpace_secondCountableTopology`).
    - `NodalCurveFamily.locallyCompactSpace` and
      `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
      `StableMap/NodalCurveFamily.lean`, for a base modelled on a
@@ -2073,7 +2073,7 @@ In order; each names what it waits for.
 8l. A refactor: the first countability of `thickened A` with no
     hypothesis on the total spaces of the charts (step 1):
     `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
-    `IsCompact.exists_isOpen_superset_metrizableSpace`,
+    `IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`,
     `NodalCurveFamily.locallyCompactSpace` and
     `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`; then
     `firstCountableTopology_thickened` and the lemmas of
