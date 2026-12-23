@@ -117,6 +117,12 @@ theorem val_cylinderIndexEquiv_apply (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (i : Fin (D.length + 1)) : (cylinderIndexEquiv e i : ℕ) = i :=
   (rfl)
 
+/-- The inverse bijection of cylinder indices keeps the value of an index. -/
+@[simp]
+theorem val_cylinderIndexEquiv_symm_apply (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (j : Fin (D'.length + 1)) : ((cylinderIndexEquiv e).symm j : ℕ) = j :=
+  (rfl)
+
 /-- The bijection of cylinder indices does not depend on the isomorphism, only on the two
 domains. -/
 theorem cylinderIndexEquiv_congr (e e' : D.toTreeCurve.Iso D'.toTreeCurve) :
