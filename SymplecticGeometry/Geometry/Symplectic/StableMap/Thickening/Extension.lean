@@ -238,9 +238,8 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   have hsK : ∀ z ∉ K₀, s z = 0 := fun z hz ↦ hsW z fun hzW ↦ hz (hW hzW)
   -- The first coordinate of `σ⁻¹ (L z)` is `b`.
   have hfst : ∀ z, φ z ∉ flagPointSet (c.fibre b).data → L z ∈ σ.target →
-      (σ.symm (L z)).1 = b := fun z hz hzσ ↦
-    (σ.fst_symm_apply (f := c.family.proj ∘ c.family.incl) hσ hzσ).trans
-      (c.proj_incl_normalizationLift b hz)
+      (σ.symm (L z)).1 = b := fun _ hz hzσ ↦
+    CurveChart.fst_symm_normalizationLift hσ hz hzσ
   -- The section read through `h` and `Φ₀`, extended by zero.
   set G : ℂ → ℂ →L[ℝ] F := h.source.indicator fun w ↦
     (Φ₀.continuousLinearMapAt ℝ (u (h w)) ∘L s (h w) ∘L
