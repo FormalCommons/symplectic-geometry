@@ -308,11 +308,8 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
   let := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
   let := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace
   -- the two second-step normal coordinates pulled back to `W`, in the form `ν ∘ g₁` and `ν ∘ g₂`
-  -- that the lemma for a local homeomorphism takes; the first is built here, since
-  -- `isNormalCoordinate_sndSlice_regLocusSplitTrace` states it with the composite unfolded
-  have n₁ := h.isNormalCoordinate_sndSlice.comp
-    (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK)
-    (𝒜.regLocusSplitTraceToFstSlice_mem_interior_iff hIJ hJK)
+  -- that the lemma for a local homeomorphism takes
+  have n₁ := 𝒜.isNormalCoordinate_sndSlice_regLocusSplitTrace hIJ hJK
   have n₂ := 𝒜.isNormalCoordinate_regLocusSliceFootprint_regLocusSplitTrace hIJ hJK
   -- read each second-step slice isomorphism on its preimage in `W`, through `C_IK`
   have e₁ := h.isNormalCoordinate_sndSlice
@@ -332,10 +329,7 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
   -- compare the two on `W`, for its two chart structures
   have e₃ := IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_of_interior_eq k n₁ n₂
     (𝒜.interior_regLocusSplitTrace_fstSlice_eq_regLocusSlice hIJ hJK) hE
-    (funext fun y ↦ by
-      simpa using
-        (congrFun (𝒜.kuranishiSdiff_regLocusSliceFootprint_comp_regLocusSplitTraceToRegLocusSlice
-          hIJ hJK) y).symm)
+    (𝒜.kuranishiSdiff_regLocusSliceFootprint_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK).symm
     (𝒜.preimage_regLocusSplitTraceToRegLocusSlice_eq_preimage_sndSlice hIJ hJK).symm I''
     (𝒜.regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK).isLocalHomeomorph
     (𝒜.regLocusSliceFootprintSplitTraceHomeomorph hIJ hJK).isLocalHomeomorph
