@@ -929,9 +929,6 @@ theorem cylinderHomologyClass_refl_eq_neg_of_transpose (w : Homotopy x x) (v : H
     (h : ∀ s t : I, v (s, AddCircle.ofUnitInterval 1 t) = w (t, AddCircle.ofUnitInterval 1 s)) :
     v.cylinderHomologyClass (refl y) = -w.cylinderHomologyClass (refl x) := by
   let f := w.toContinuousMap.liftAddCircle 1 (by simp)
-  have hf (s : I) (t : AddCircle (1 : ℝ)) : f (AddCircle.ofUnitInterval 1 s, t) = w (s, t) := by
-    simp only [f, AddCircle.ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
-      ContinuousMap.Homotopy.coe_toContinuousMap]
   -- `ContinuousMap.singularHomologyMap_comp` and
   -- `singularHomologyMap_prodSwap_addCircleProdFundamentalClass` are equations in `homology 2`, so
   -- `key` is proved there; the `exact key` below moves it to the group of
@@ -942,11 +939,13 @@ theorem cylinderHomologyClass_refl_eq_neg_of_transpose (w : Homotopy x x) (v : H
       -ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
     rw [ContinuousMap.singularHomologyMap_comp,
       singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg]
-  rw [cylinderHomologyClass_refl_eq_singularHomologyMap w f hf,
+  rw [cylinderHomologyClass_refl_eq_singularHomologyMap w f
+      fun s t ↦ ContinuousMap.liftAddCircle_apply_ofUnitInterval _ _ s t,
     cylinderHomologyClass_refl_eq_singularHomologyMap v (f.comp prodSwap) fun s t ↦ ?_]
   · exact key
   obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
-  rw [ContinuousMap.comp_apply, prodSwap_apply, hf, h]
+  rw [ContinuousMap.comp_apply, prodSwap_apply, ContinuousMap.liftAddCircle_apply_ofUnitInterval,
+    ContinuousMap.Homotopy.coe_toContinuousMap, h]
 
 /-- **The transpose of a cylinder is a cylinder at the loop of its base point.** Let `w` be a
 cylinder from `x` to itself, and `ℓ` the loop `[s] ↦ w (s, 0)` that the base point of the loops
@@ -957,17 +956,16 @@ theorem exists_cylinderHomologyClass_refl_eq_neg (w : Homotopy x x)
     {ℓ : C(AddCircle (1 : ℝ), X)} (hℓ : ∀ s : I, ℓ (AddCircle.ofUnitInterval 1 s) = w (s, 0)) :
     ∃ v : Homotopy ℓ ℓ, v.cylinderHomologyClass (refl ℓ) = -w.cylinderHomologyClass (refl x) := by
   let f := w.toContinuousMap.liftAddCircle 1 (by simp)
-  have hf (s : I) (t : AddCircle (1 : ℝ)) : f (AddCircle.ofUnitInterval 1 s, t) = w (s, t) := by
-    simp only [f, AddCircle.ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
-      ContinuousMap.Homotopy.coe_toContinuousMap]
   have h0 (t : AddCircle (1 : ℝ)) : f (t, 0) = ℓ t := by
     obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
-    rw [hf, hℓ]
+    rw [ContinuousMap.liftAddCircle_apply_ofUnitInterval,
+      ContinuousMap.Homotopy.coe_toContinuousMap, hℓ]
   let v : Homotopy ℓ ℓ :=
     { toFun := fun p ↦ f (p.2, AddCircle.ofUnitInterval 1 p.1)
       map_zero_left := fun t ↦ by simp only [AddCircle.ofUnitInterval_zero, h0]
       map_one_left := fun t ↦ by simp only [AddCircle.ofUnitInterval_one, h0] }
-  exact ⟨v, cylinderHomologyClass_refl_eq_neg_of_transpose w v fun s t ↦ hf t _⟩
+  exact ⟨v, cylinderHomologyClass_refl_eq_neg_of_transpose w v
+    fun s t ↦ ContinuousMap.liftAddCircle_apply_ofUnitInterval _ _ t _⟩
 
 end ContinuousMap.Homotopy
 

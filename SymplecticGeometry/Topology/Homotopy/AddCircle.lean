@@ -125,6 +125,17 @@ theorem liftAddCircle_apply_mul (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1,
   exact DFunLike.congr_fun ((AddCircle.isQuotientMap_prodMap_ofUnitInterval_id p Y).lift_comp G
     (AddCircle.factorsThrough_prodMap_ofUnitInterval_id hG)) (t, y)
 
+/-- The map `G.liftAddCircle p hG` sends `(ofUnitInterval p t, y)` to `G (t, y)`. -/
+theorem liftAddCircle_apply_ofUnitInterval (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1, y))
+    (t : I) (y : Y) : G.liftAddCircle p hG (AddCircle.ofUnitInterval p t, y) = G (t, y) := by
+  rw [AddCircle.ofUnitInterval_apply, liftAddCircle_apply_mul]
+
+/-- At period `1`, the map `G.liftAddCircle 1 hG` sends `(t, y)` to `G (t, y)`. -/
+@[simp]
+theorem liftAddCircle_one_apply_coe (G : C(I × Y, X)) (hG : ∀ y, G (0, y) = G (1, y)) (t : I)
+    (y : Y) : G.liftAddCircle 1 hG (((t : ℝ) : AddCircle (1 : ℝ)), y) = G (t, y) := by
+  simpa using G.liftAddCircle_apply_mul (p := 1) hG t y
+
 end ContinuousMap
 
 namespace ContinuousMap
@@ -262,9 +273,7 @@ theorem homotopic_id_of_apply_coe_eq {ρ : ℝ → ℝ} (hρ : Continuous ρ) (h
             map_zero_left := fun a ↦ ?_
             map_one_left := fun a ↦ ?_ }⟩
   · obtain ⟨s, rfl⟩ := surjective_ofUnitInterval (p := 1) a
-    simp only [F, ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
-      ContinuousMap.Homotopy.coe_toContinuousMap, hw]
-    simp
+    simp [F, ofUnitInterval_apply, hw]
   · obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective a
     have ht : (t : AddCircle (1 : ℝ)) =
         ofUnitInterval 1 ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩ := by
@@ -272,7 +281,7 @@ theorem homotopic_id_of_apply_coe_eq {ρ : ℝ → ℝ} (hρ : Continuous ρ) (h
     dsimp only
     rw [hg, ht]
     simp only [F]
-    rw [ofUnitInterval_apply, ContinuousMap.liftAddCircle_apply_mul,
+    rw [ContinuousMap.liftAddCircle_apply_ofUnitInterval,
       ContinuousMap.Homotopy.coe_toContinuousMap, hw]
     simp
 
