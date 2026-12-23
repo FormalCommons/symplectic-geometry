@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Linearization
 
 /-!
@@ -29,7 +31,10 @@ of `y`. The other direction is the same statement for the inverse of `f`.
 
 This follows `SymplecticGeometry.StableMap.ThickenedMap.isRegularAt_regPerturbation_iff_of_hom`
 and `SymplecticGeometry.StableMap.ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_hom`,
-the same statements for thickened maps, whose curves are compact and whose structure is fixed.
+the same statements for thickened maps, whose curves are compact and whose structure is fixed,
+and its steps follow those of `SymplecticGeometry.StableMap.IsRegularAt.comp_iso`. On a sphere
+the differential is handled by the lemmas on `TauCeti.NodalGluing.Iso.realMFDeriv`
+(`isComplexAntilinear_comp_realMFDeriv`, `comp_realMFDeriv_injective`).
 
 ## Main results
 
@@ -76,6 +81,35 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x y : ThickenedTrajectory σ p q h 𝔰 A}
 
+/-- A target of `y` on the image of the cylinder `i`, translated by `cylinderShift f i` in `s`, is
+a target of `x` on the cylinder `i`: it is smooth, of period `1` in `t`, and vanishes for `|s|`
+large. A step of `isRegularAt_of_hom`. -/
+private theorem cylinderTarget_comp_add (f : x ⟶ y) (i : Fin (x.domain.length + 1))
+    (η : ∀ z : ℝ × ℝ, TangentSpace I (y.u (y.domain.cylinderPoint
+      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) z)))
+    (hs : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+      (⟨y.u (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
+        (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) z), η z⟩ : TangentBundle I M))
+    (hp : ∀ z : ℝ × ℝ, η (z.1, z.2 + 1) = η z)
+    (hc : ∃ R : ℝ, ∀ z : ℝ × ℝ, R ≤ |z.1| → η z = 0) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) (fun z : ℝ × ℝ ↦
+      (⟨x.u (x.domain.cylinderPoint i z), η (z.1 + f.val.hom.cylinderShift i, z.2)⟩ :
+        TangentBundle I M)) ∧
+      (∀ z : ℝ × ℝ, η (z.1 + f.val.hom.cylinderShift i, z.2 + 1) =
+        η (z.1 + f.val.hom.cylinderShift i, z.2)) ∧
+      ∃ R : ℝ, ∀ z : ℝ × ℝ, R ≤ |z.1| → η (z.1 + f.val.hom.cylinderShift i, z.2) = 0 := by
+  set c := f.val.hom.cylinderShift i
+  refine ⟨?_, fun z ↦ hp (z.1 + c, z.2), ?_⟩
+  · refine (hs.comp (((contDiff_fst.add (contDiff_const (c := c))).prodMk
+      contDiff_snd).contMDiff)).congr fun z ↦ ?_
+    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M))
+      (PreTrajectory.Iso.u_cylinderPoint f.val.hom i z).symm
+  · obtain ⟨R, hR⟩ := hc
+    refine ⟨R + |c|, fun z hz ↦ hR _ ?_⟩
+    have := abs_sub_abs_le_abs_sub z.1 (-c)
+    simp only [sub_neg_eq_add, abs_neg] at this
+    exact (le_sub_iff_add_le.2 hz).trans this
+
 /-- A target of `y` on the sphere component `ε.toIso.vertexEquiv a`, composed with the real
 differential of `ε.toIso.componentDiffeomorph a`, is a target of `x` on the component `a`: it is
 smooth, and antilinear for the structure of the flow line of `x` at the point of attachment. A
@@ -114,35 +148,17 @@ private theorem sphereTarget_comp_mfderiv (f : x ⟶ y) {a : x.domain.V}
             z)).toLinearMap := by
   set ε := f.val.hom.domainIso
   set φ := ε.toIso.componentDiffeomorph a
-  set j := SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
-  have hpt (z : OnePoint ℂ) : x.u (x.domain.spherePoint ha z) =
-      y.u (y.domain.spherePoint ((TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).not.2
-        ha) (φ z)) := by
-    rw [← PreTrajectory.Iso.u_puncturedHomeomorph f.val.hom,
-      TrajectoryDomain.puncturedHomeomorph_spherePoint]
   refine ⟨?_, fun z ↦ ?_⟩
-  · have hφ : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) φ := by
-      have h := (φ.restrictScalars' ℝ).contMDiff
-      rwa [Diffeomorph.coe_restrictScalars'] at h
-    refine (hs.comp (hφ.contMDiff_tangentMap (by simp))).congr fun V ↦ ?_
-    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M)) (hpt V.proj)
-  · have hlin : IsComplexLinear (j.almostComplexStructureAt z).toLinearMap
-        (j.almostComplexStructureAt (φ z)).toLinearMap
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap :=
-      (isComplexLinearMap_iff_isComplexLinear _ _ _).1
-        (isPseudoholomorphicAt_ofComplexManifold_iff.2
-          (φ.mdifferentiable (by simp) z)).mfderiv_isComplexLinear
-    have hJ : (x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1 =
-        (y.flowLine (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
-          (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1 := by
-      rw [TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv _ ha,
-        PreTrajectory.Iso.cylinderCoord_cylinderScaling, Prod.fst_add,
-        TrajectoryDomain.attachedIndex_vertexEquiv, ← SimplexFlowLine.curve_vadd,
-        PreTrajectory.Iso.cylinderShift_vadd_flowLine]
-    have h := (hl (φ z)).comp_isComplexLinear hlin
-    rw [hJ, hpt z]
-    exact h
+  · refine (hs.comp ((φ.contMDiff.restrictScalars' ℝ).contMDiff_tangentMap (by simp))).congr
+      fun V ↦ ?_
+    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M))
+      (PreTrajectory.Iso.u_spherePoint f.val.hom ha V.proj).symm
+  · rw [curve_attachmentPoint_vertexEquiv f
+        (PreTrajectory.Iso.cylinderShift_vadd_flowLine f.val.hom) ha,
+      ← PreTrajectory.Iso.u_spherePoint f.val.hom ha z,
+      ← ε.toIso.realMFDeriv_mk a (z : OnePoint ℂ), ← show (ε.toIso ⟨a, z⟩).snd = φ z from
+        congrArg Sigma.snd (ε.toIso.mk_componentDiffeomorph_apply a z).symm]
+    exact ε.toIso.isComplexAntilinear_comp_realMFDeriv (z := ⟨a, z⟩) (hl _)
 
 /-- **Regularity is carried along an isomorphism of thickened trajectories.** For an isomorphism
 `f : x ⟶ y` and a family `w` of unfoldings at the points `y.b α`, if `x` is regular for the family
@@ -154,12 +170,6 @@ theorem isRegularAt_of_hom (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfoldi
   set c := f.val.hom.cylinderShift
   rw [isRegularAt_iff] at hx ⊢
   intro η ζ hηs hηp hηc hζs hζa
-  -- the points of the cylinders of `x` under `f`
-  have hcyl (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-      x.u (x.domain.cylinderPoint i z) = y.u (y.domain.cylinderPoint (Fin.cast hlen i)
-        (z.1 + c i, z.2)) := by
-    rw [← PreTrajectory.Iso.u_puncturedHomeomorph f.val.hom,
-      PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]
   -- the targets of `y`, pulled back to `x`
   let η' : ∀ (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ),
       TangentSpace I (x.u (x.domain.cylinderPoint i z)) := fun i z ↦
@@ -175,20 +185,10 @@ theorem isRegularAt_of_hom (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfoldi
       ⟨ε.toIso.vertexEquiv a.val, (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).not.2
         a.prop⟩
     sphereTarget_comp_mfderiv f a.prop (ζ a') (hζs a') (hζa a')
-  obtain ⟨v, hvc, hvs⟩ := hx η' ζ'
-    (fun i ↦ by
-      refine ((hηs (Fin.cast hlen i)).comp (((contDiff_fst.add
-        (contDiff_const (c := c i))).prodMk contDiff_snd).contMDiff)).congr fun z ↦ ?_
-      exact congrArg (fun p ↦ (⟨p, η' i z⟩ : TangentBundle I M)) (hcyl i z))
-    (fun i z ↦ hηp (Fin.cast hlen i) (z.1 + c i, z.2))
-    (fun i ↦ by
-      obtain ⟨R, hR⟩ := hηc (Fin.cast hlen i)
-      refine ⟨R + |c i|, fun z hz ↦ hR _ ?_⟩
-      have := abs_add_le z.1 (c i)
-      have := abs_sub_abs_le_abs_sub z.1 (-c i)
-      simp only [sub_neg_eq_add, abs_neg] at this
-      linarith)
-    (fun a ↦ (hζ' a).1) (fun a ↦ (hζ' a).2)
+  have hη' (i : Fin (x.domain.length + 1)) :=
+    cylinderTarget_comp_add f i (η (Fin.cast hlen i)) (hηs _) (hηp _) (hηc _)
+  obtain ⟨v, hvc, hvs⟩ := hx η' ζ' (fun i ↦ (hη' i).1) (fun i ↦ (hη' i).2.1)
+    (fun i ↦ (hη' i).2.2) (fun a ↦ (hζ' a).1) (fun a ↦ (hζ' a).2)
   refine ⟨v.map f, fun i' z' ↦ ?_, fun a' z' ↦ ?_⟩
   · obtain ⟨i, rfl⟩ : ∃ i, Fin.cast hlen i = i' := ⟨Fin.cast hlen.symm i', by simp⟩
     obtain ⟨s, t⟩ := z'
@@ -199,15 +199,10 @@ theorem isRegularAt_of_hom (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfoldi
     have ha : a ∉ range x.domain.cylinders :=
       (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).not.1 ha'
     obtain ⟨z, rfl⟩ := (ε.toIso.componentDiffeomorph a).surjective z'
-    have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ε.toIso.componentDiffeomorph a) z).IsInvertible := by
-      have h := ((ε.toIso.componentDiffeomorph a).restrictScalars' ℝ).isInvertible_mfderiv
-        (x := z) (by simp)
-      rwa [Diffeomorph.coe_restrictScalars'] at h
-    obtain ⟨B, hB⟩ := hB
-    have key := (sphereLinearization_map f w v ha z).trans (hvs ⟨a, ha⟩ z)
-    rw [← hB] at key
-    ext V
-    simpa [ζ', ← hB] using congrArg (fun T ↦ T (B.symm V)) key
+    refine ε.toIso.comp_realMFDeriv_injective ⟨a, z⟩ ?_
+    beta_reduce
+    rw [ε.toIso.realMFDeriv_mk a (z : OnePoint ℂ)]
+    exact (sphereLinearization_map f w v ha z).trans (hvs ⟨a, ha⟩ z)
 
 /-- **Regularity under an isomorphism of thickened trajectories.** For an isomorphism `f : x ⟶ y`
 and a family `w` of unfoldings at the points `y.b α`, `x` is regular for the family carried along
@@ -216,15 +211,7 @@ theorem isRegularAt_iff_of_hom (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unf
     (x.IsRegularAt fun α ↦ Iso.b_eq f α ▸ w α) ↔ y.IsRegularAt w := by
   refine ⟨isRegularAt_of_hom f w, fun hy ↦ isRegularAt_of_hom (inv f) _ ?_⟩
   convert hy
-  rename_i α
-  generalize_proofs h₁ h₂
-  revert h₁ h₂
-  generalize w α = u
-  revert u
-  generalize y.b α = b
-  intro u h₁ h₂
-  subst h₁
-  rfl
+  simp only [eqRec_eq_cast, cast_cast, cast_eq]
 
 /-- **Regularity of thickened trajectories is invariant under isomorphisms.** For an isomorphism
 `f : x ⟶ y` of thickened trajectories, `x` is regular for some family of unfoldings at the points

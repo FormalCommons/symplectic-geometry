@@ -824,6 +824,27 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
     ← TrajectoryDomain.componentDiffeomorph_cylinders_coe,
     componentDiffeomorph_cylinders_cylinderExp, TrajectoryDomain.coe_cylinderPoint]
 
+/-- **An isomorphism of pre-trajectories intertwines their maps `u` on the cylinders**: the value
+of `y.u` at the point `(s + cylinderShift e i, t)` of the `i`-th cylinder of `y` is that of `x.u`
+at the point `(s, t)` of the `i`-th cylinder of `x`. -/
+theorem u_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    y.u (y.domain.cylinderPoint
+        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
+        (z.1 + e.cylinderShift i, z.2)) =
+      x.u (x.domain.cylinderPoint i z) := by
+  rw [← puncturedHomeomorph_cylinderPoint, u_puncturedHomeomorph]
+
+/-- **An isomorphism of pre-trajectories intertwines their maps `u` on the spheres**: on a component
+`a` that is not a cylinder, the value of `y.u` at the image of `z` under
+`e.domainIso.toIso.componentDiffeomorph a` is that of `x.u` at `z`. -/
+theorem u_spherePoint (e : x ⟶ y) {a : x.domain.V} (ha : a ∉ range x.domain.cylinders)
+    (z : OnePoint ℂ) :
+    y.u (y.domain.spherePoint
+        ((TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff e.domainIso).not.2 ha)
+        (e.domainIso.toIso.componentDiffeomorph a z)) =
+      x.u (x.domain.spherePoint ha z) := by
+  rw [← TrajectoryDomain.puncturedHomeomorph_spherePoint, u_puncturedHomeomorph]
+
 /-- The translation in `s` by which an isomorphism of pre-trajectories acts on the `i`-th cylinder
 is the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
 theorem cylinderShift_eq_fst_cylinderCoord (e : x ⟶ y)
