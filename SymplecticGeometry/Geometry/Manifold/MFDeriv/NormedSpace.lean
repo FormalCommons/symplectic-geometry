@@ -35,7 +35,8 @@ linear map, `mfderiv_comp_continuousLinearMap`, and its form applied to a vector
 `mfderiv_comp_continuousLinearMap_apply`.
 
 `mvfderiv_eq_mfderiv` says that for a map into a normed space, `mvfderiv` is `mfderiv` into
-the self model of the target, as continuous linear maps. Tau Ceti's pointwise
+the self model of the target, as continuous linear maps, and `mvfderiv_eq_mfderiv_apply` says the
+same applied to a tangent vector. Tau Ceti's pointwise
 `mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply` passes through the identification
 `NormedSpace.fromTangentSpace` of the tangent spaces of `F` with `F`; this statement leaves that
 identification implicit, and its proof removes it with `NormedSpace.fromTangentSpace_apply`.
@@ -137,13 +138,20 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
+/-- For a map `f` into a normed space `F`, its differential at `x` applied to a tangent vector `v`
+is its manifold differential into `𝓘(𝕜, F)` applied to `v`, the tangent spaces of `F` being `F`
+itself. Not `@[simp]`: for `M` a normed space, `mvfderiv_eq_fderiv` already rewrites the left-hand
+side. -/
+theorem mvfderiv_eq_mfderiv_apply (f : M → F) (x : M) (v : TangentSpace I x) :
+    mvfderiv I f x v = mfderiv I 𝓘(𝕜, F) f x v :=
+  (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply f x v).trans
+    (NormedSpace.fromTangentSpace_apply _ _)
+
 /-- For a map `f` into a normed space `F`, its differential at `x` read in `F` is its manifold
 differential into `𝓘(𝕜, F)`, the tangent spaces of `F` being `F` itself. -/
 theorem mvfderiv_eq_mfderiv (f : M → F) (x : M) :
     mvfderiv I f x = mfderiv I 𝓘(𝕜, F) f x :=
-  ContinuousLinearMap.ext fun v ↦
-    (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply f x v).trans
-      (NormedSpace.fromTangentSpace_apply _ _)
+  ContinuousLinearMap.ext (mvfderiv_eq_mfderiv_apply f x)
 
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}

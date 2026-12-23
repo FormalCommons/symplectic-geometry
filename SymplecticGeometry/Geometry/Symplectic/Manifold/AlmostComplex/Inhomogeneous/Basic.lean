@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -35,6 +37,11 @@ It also builds such a section from a map of total spaces:
 * `TauCeti.mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear`: such a section is an
   inhomogeneous term exactly when its fibre maps are complex antilinear, for the structure of `P`
   and the frozen structures on `M`. Tau Ceti has the direction from terms to antilinear maps.
+* `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`: when such a family is `Cⁿ`
+  as a map `TP × M → TM`, so is its complex-antilinear part for almost complex structures of `P`
+  and of `M`. Its proof is that of
+  `SymplecticGeometry.StableMap.Datum.contMDiff_complexAntilinearPart_pullback_tangentBundle`,
+  done for any such family.
 
 On the chart source at `q₀`, the trivialization `T_{q₀}` is the derivative of the extended chart
 (`TangentBundle.continuousLinearMapAt_trivializationAt`). The first result is Tau Ceti's
@@ -202,5 +209,52 @@ theorem _root_.TauCeti.mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear
   exact h
 
 end TauCeti.DomainDependentHomSection
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E H M EP HP P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
+  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
+  [IsManifold IP ∞ P] {n : ℕ∞}
+
+/-- **The antilinear part of a smooth family of linear maps is smooth.** Let `T z q` be real
+linear maps from `T_z P` to `T_q M` such that `(v, q) ↦ (q, T z q v)`, with `z` the base point of
+`v`, is a `Cⁿ` map from `TP × M` to `TM`. Then the same holds for the complex-antilinear part of
+`T z q` for an almost complex structure `j` of `P` at `z` and an almost complex structure `J` of
+`M` at `q`. -/
+theorem contMDiff_complexAntilinearPart_tangentBundle (j : SmoothAlmostComplexStructure IP P)
+    (J : SmoothAlmostComplexStructure I M)
+    (T : ∀ (z : P) (q : M), TangentSpace IP z →ₗ[ℝ] TangentSpace I q)
+    (hT : ContMDiff (IP.tangent.prod I) I.tangent n
+      fun p : TangentBundle IP P × M ↦ (⟨p.2, T p.1.proj p.2 p.1.snd⟩ : TangentBundle I M)) :
+    ContMDiff (IP.tangent.prod I) I.tangent n
+      fun p : TangentBundle IP P × M ↦
+        (⟨p.2, complexAntilinearPart (j.almostComplexStructureAt p.1.proj).toLinearMap
+          (J.almostComplexStructureAt p.2).toLinearMap (T p.1.proj p.2) p.1.snd⟩ :
+            TangentBundle I M) := by
+  -- The structure `j`, applied to the tangent vectors, is `Cⁿ` on `TP`.
+  have hj : ContMDiff IP.tangent IP.tangent n
+      fun v : TangentBundle IP P ↦ (⟨v.proj, j v.proj v.snd⟩ : TangentBundle IP P) :=
+    ((j.toEndomorphism.contMDiff.of_le (by exact_mod_cast le_top)).comp
+      (contMDiff_proj (TangentSpace IP))).clm_bundle_apply contMDiff_id
+  -- The family on the rotated vector, and `J` at `q` applied to it.
+  have h2 : ContMDiff (IP.tangent.prod I) I.tangent n
+      fun p : TangentBundle IP P × M ↦
+        (⟨p.2, T p.1.proj p.2 (j p.1.proj p.1.snd)⟩ : TangentBundle I M) :=
+    hT.comp ((hj.comp contMDiff_fst).prodMk contMDiff_snd)
+  have hJ := ((J.toEndomorphism.contMDiff.of_le (by exact_mod_cast le_top)).comp
+    contMDiff_snd).clm_bundle_apply h2
+  refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace (hT.add_sectionAlong hJ)).congr
+    fun p ↦ ?_
+  rw [complexAntilinearPart_apply,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
+  simp only [ContinuousLinearMap.coe_coe]
+
+end SymplecticGeometry
 
 end
