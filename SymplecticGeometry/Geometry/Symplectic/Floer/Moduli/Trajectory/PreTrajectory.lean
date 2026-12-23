@@ -89,6 +89,10 @@ that does not use the equations serves both.
   (`SymplecticGeometry.Floer.PreTrajectory.Iso.cylinderShift_id`,
   `SymplecticGeometry.Floer.PreTrajectory.Iso.cylinderShift_inv` and
   `SymplecticGeometry.Floer.PreTrajectory.Iso.cylinderShift_comp`).
+* `PreTrajectory.Iso.simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd`:
+  flow lines of the two domains that differ by these translations give simplex coordinates that
+  correspond under the isomorphism; the case of the flow lines of `x` and `y` themselves is
+  `SymplecticGeometry.Floer.PreTrajectory.Iso.simplexCoord_puncturedHomeomorph`.
 * `SymplecticGeometry.Floer.PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp` and
   `SymplecticGeometry.Floer.PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp`:
   the same translation read on the cylinder as a component of the domain, and its differential
@@ -876,6 +880,35 @@ theorem cylinderMap_add_cylinderShift (e : x ⟶ y) (i : Fin (x.domain.length + 
         (s + e.cylinderShift i, t) = x.cylinderMap i (s, t) := by
   rw [cylinderMap_apply, cylinderMap_apply, ← u_puncturedHomeomorph e,
     puncturedHomeomorph_cylinderPoint]
+
+/-- **Translated flow lines give the same simplex coordinate through an isomorphism.** For an
+isomorphism `e : x ⟶ y` of pre-trajectories and flow lines `ℓ` of the cylinders of `x` and `ℓ'` of
+those of `y` such that `ℓ' i`, translated by `cylinderShift e i`, is `ℓ i`, the simplex coordinate
+of `ℓ'` at the image of a point of the punctured domain of `x` is that of `ℓ` at the point. -/
+theorem simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd (e : x ⟶ y)
+    {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
+    {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
+    (hℓ : ∀ i, e.cylinderShift i +ᵥ
+      ℓ' (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) = ℓ i)
+    (w : x.domain.punctured) :
+    y.domain.simplexCoord ℓ' (TrajectoryDomain.puncturedHomeomorph e.domainIso w) =
+      x.domain.simplexCoord ℓ w := by
+  obtain ⟨w, hw⟩ := w
+  induction w using Quotient.inductionOn with
+  | h z =>
+    have hw' := (TrajectoryDomain.puncturedHomeomorph e.domainIso ⟨_, hw⟩).property
+    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply,
+      NodalGluing.Iso.gluedCurveHomeomorph_mk] at hw'
+    rw [TrajectoryDomain.simplexCoord_def, TrajectoryDomain.simplexCoord_def]
+    dsimp only
+    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply]
+    dsimp only
+    rw [TrajectoryDomain.alongCylinders_mk_eq _ _ hw, NodalGluing.Iso.gluedCurveHomeomorph_mk,
+      TrajectoryDomain.alongCylinders_mk_eq _ _ hw', ← NodalGluing.Iso.gluedCurveHomeomorph_mk,
+      TrajectoryDomain.cylinderCoord_gluedCurveHomeomorph_mk _ hw, ← hℓ,
+      SimplexFlowLine.curve_vadd,
+      ← TrajectoryDomain.attachedIndex_vertexEquiv, NodalGluing.Iso.fst_apply,
+      cylinderCoord_cylinderScaling, Prod.fst_add]
 
 end Iso
 
