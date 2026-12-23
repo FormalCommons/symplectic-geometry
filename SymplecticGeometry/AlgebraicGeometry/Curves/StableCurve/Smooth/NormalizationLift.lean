@@ -96,8 +96,8 @@ theorem coe_normalizationLift (hC : C.IsStable) {z : Σ _ : C.V, OnePoint ℂ}
   have h := (coe_fiberHomeomorph_mem_nodeLocus_iff hC _).not.2 (mk_mem_nodeSet_iff.not.2 hz)
   simp [normalizationLift, h]
 
-/-- Near a point that is not a flag point, the lift of the normalization is the quotient map
-followed by `fiberHomeomorph`. -/
+/-- Near a point that is not a flag point, the points are not flag points either, and there the
+lift of the normalization is the quotient map followed by `fiberHomeomorph`. -/
 theorem eventually_coe_normalizationLift (hC : C.IsStable) {z₀ : Σ _ : C.V, OnePoint ℂ}
     (hz₀ : z₀ ∉ flagPointSet C.data) :
     ∀ᶠ z in 𝓝 z₀, z ∉ flagPointSet C.data ∧
@@ -153,21 +153,34 @@ theorem eventually_snd_fibreCoordChart_normalizationLift (hC : C.IsStable) {t : 
 
 variable [hL : Fact (3 ≤ Fintype.card L)]
 
-/-- The fibre coordinate, in the chart at the lift of `⟨v, x₀⟩`, of the lift of `⟨v, x⟩`. -/
-private noncomputable def liftFibreCoord (hC : C.IsStable) (v : C.V) (x₀ : OnePoint ℂ)
+/-- **The fibre coordinate of the lift near a point.** For a point `⟨v, x₀⟩` of the normalization
+of a stable tree `C`, the map that sends `x` to the fibre coordinate of the lift of `⟨v, x⟩` in
+the product chart at the lift of `⟨v, x₀⟩`: the second component of `fibreCoordChart` for the
+triple of labels of that chart. When `⟨v, x₀⟩` is not a flag point, it is, near `x₀`, the affine
+reading of a Möbius map of `x` (`exists_eventually_normalizationLiftFibreCoord_eq`). -/
+noncomputable def normalizationLiftFibreCoord (hC : C.IsStable) (v : C.V) (x₀ : OnePoint ℂ)
     (x : OnePoint ℂ) : ℂ :=
   (fibreCoordChart hL.out (curveSmoothLocusTriple (normalizationLift hC ⟨v, x₀⟩))
     (normalizationLift hC ⟨v, x⟩)).2
 
+/-- The definition of `normalizationLiftFibreCoord`. -/
+theorem normalizationLiftFibreCoord_def (hC : C.IsStable) (v : C.V) (x₀ x : OnePoint ℂ) :
+    normalizationLiftFibreCoord hC v x₀ x =
+      (fibreCoordChart hL.out (curveSmoothLocusTriple (normalizationLift hC ⟨v, x₀⟩))
+        (normalizationLift hC ⟨v, x⟩)).2 :=
+  (rfl)
+
 /-- Near `x₀`, the fibre coordinate of the lift is the affine reading of a finite cross ratio
 of `x` with three fixed points. -/
-private theorem exists_eventually_liftFibreCoord_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
+theorem exists_eventually_normalizationLiftFibreCoord_eq (hC : C.IsStable) {v : C.V}
+    {x₀ : OnePoint ℂ}
     (hz₀ : (⟨v, x₀⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) :
     ∃ a b c : OnePoint ℂ, OnePoint.crossRatio a b c x₀ ≠ OnePoint.infty ∧
       ∀ᶠ x in 𝓝 x₀, (⟨v, x⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data ∧
         (normalizationLift hC ⟨v, x⟩ : Moduli (Option L)) ∈ (fibreCoordChart hL.out
           (curveSmoothLocusTriple (normalizationLift hC ⟨v, x₀⟩))).source ∧
-        liftFibreCoord hC v x₀ x = OnePoint.affineChart (OnePoint.crossRatio a b c x) := by
+        normalizationLiftFibreCoord hC v x₀ x =
+          OnePoint.affineChart (OnePoint.crossRatio a b c x) := by
   set t := curveSmoothLocusTriple (normalizationLift hC ⟨v, x₀⟩)
   obtain ⟨-, h⟩ := eventually_snd_fibreCoordChart_normalizationLift hC hz₀
     (mem_fibreCoordChart_curveSmoothLocusTriple_source _)
@@ -175,22 +188,22 @@ private theorem exists_eventually_liftFibreCoord_eq (hC : C.IsStable) {v : C.V} 
     h.mono fun x hx ↦ ⟨hx.1, hx.2.1, ?_⟩⟩
   · rw [← h.self_of_nhds.2.2]
     exact OnePoint.coe_ne_infty _
-  · rw [liftFibreCoord, ← hx.2.2, OnePoint.affineChart_coe]
+  · rw [normalizationLiftFibreCoord_def, ← hx.2.2, OnePoint.affineChart_coe]
 
 /-- The fibre coordinate of the lift is holomorphic at `x₀`. -/
-private theorem mdifferentiableAt_liftFibreCoord (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
+theorem mdifferentiableAt_normalizationLiftFibreCoord (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
     (hz₀ : (⟨v, x₀⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) :
-    MDifferentiableAt 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (liftFibreCoord hC v x₀) x₀ := by
-  obtain ⟨a, b, c, hfin, h⟩ := exists_eventually_liftFibreCoord_eq hC hz₀
+    MDifferentiableAt 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (normalizationLiftFibreCoord hC v x₀) x₀ := by
+  obtain ⟨a, b, c, hfin, h⟩ := exists_eventually_normalizationLiftFibreCoord_eq hC hz₀
   refine ((OnePoint.contMDiffAt_affineChart_crossRatio (n := 1) hfin contMDiffAt_const
     contMDiffAt_const contMDiffAt_const contMDiffAt_id).congr_of_eventuallyEq
       (h.mono fun x hx ↦ hx.2.2)).mdifferentiableAt one_ne_zero
 
 /-- The fibre coordinate of the lift is smooth at `x₀` for the real structures. -/
-private theorem contMDiffAt_liftFibreCoord (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
+theorem contMDiffAt_normalizationLiftFibreCoord (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
     (hz₀ : (⟨v, x₀⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) :
-    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (liftFibreCoord hC v x₀) x₀ := by
-  obtain ⟨a, b, c, hfin, h⟩ := exists_eventually_liftFibreCoord_eq hC hz₀
+    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (normalizationLiftFibreCoord hC v x₀) x₀ := by
+  obtain ⟨a, b, c, hfin, h⟩ := exists_eventually_normalizationLiftFibreCoord_eq hC hz₀
   exact (OnePoint.contMDiffAt_affineChart_crossRatio hfin contMDiffAt_const
     contMDiffAt_const contMDiffAt_const contMDiffAt_id).congr_of_eventuallyEq
       (h.mono fun x hx ↦ hx.2.2)
@@ -203,7 +216,7 @@ theorem contMDiffAt_normalizationLift (hC : C.IsStable) {z : Σ _ : C.V, OnePoin
     ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞
       (normalizationLift hC) z := by
   obtain ⟨v, x₀⟩ := z
-  obtain ⟨a, b, c, -, h⟩ := exists_eventually_liftFibreCoord_eq hC hz
+  obtain ⟨a, b, c, -, h⟩ := exists_eventually_normalizationLiftFibreCoord_eq hC hz
   rw [contMDiffAt_sigma_iff, ← contMDiffWithinAt_univ]
   refine contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart (n := ⊤) ?_ ?_ ?_
   · rw [nhdsWithin_univ]
@@ -212,38 +225,40 @@ theorem contMDiffAt_normalizationLift (hC : C.IsStable) {z : Σ _ : C.V, OnePoin
       (proj_normalizationLift hC hz)
     rw [nhdsWithin_univ]
     exact h.mono fun x hx ↦ proj_normalizationLift hC hx.1
-  · exact (contMDiffAt_liftFibreCoord hC hz).contMDiffWithinAt
+  · exact (contMDiffAt_normalizationLiftFibreCoord hC hz).contMDiffWithinAt
 
 /-- The differential of the lift of the normalization at a point `⟨v, x₀⟩` that is not a flag
 point, read in the product chart at its image: it is zero on the base and the differential of the
 fibre coordinate on the fibre. -/
-private theorem mfderiv_normalizationLift_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
+theorem mfderiv_normalizationLift_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoint ℂ}
     (hz : (⟨v, x₀⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) :
     mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
       (normalizationLift hC) ⟨v, x₀⟩ =
       (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (liftFibreCoord hC v x₀) x₀) := by
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (normalizationLiftFibreCoord hC v x₀) x₀) := by
   set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
   set y := normalizationLift hC ⟨v, x₀⟩
   set g : OnePoint ℂ → curveSmoothLocus L := fun x ↦ normalizationLift hC ⟨v, x⟩
-  obtain ⟨a, b, c, -, h⟩ := exists_eventually_liftFibreCoord_eq hC hz
+  obtain ⟨a, b, c, -, h⟩ := exists_eventually_normalizationLiftFibreCoord_eq hC hz
   have hg : MDifferentiableAt 𝓘(ℝ, ℂ) I g x₀ :=
     (contMDiffAt_sigma_iff.1 (contMDiffAt_normalizationLift hC hz)).mdifferentiableAt
       (by simp)
-  -- In the chart at `y`, `g` has constant base coordinate and fibre coordinate `liftFibreCoord`.
+  -- In the chart at `y`, `g` has constant base coordinate and fibre coordinate
+  -- `normalizationLiftFibreCoord`.
   have heq : (extChartAt I y ∘ g) =ᶠ[𝓝 x₀] fun x ↦
       (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y)
-        (C.toModuli hC), liftFibreCoord hC v x₀ x) := by
+        (C.toModuli hC), normalizationLiftFibreCoord hC v x₀ x) := by
     filter_upwards [h] with x hx
     rw [Function.comp_apply, extChartAt_curveSmoothLocus_apply, curveSmoothLocusChart_apply]
-    exact Prod.ext (congrArg (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y))
-      (proj_normalizationLift hC hx.1)) rfl
+    exact Prod.ext (congrArg
+      (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y))
+      (proj_normalizationLift hC hx.1)) (normalizationLiftFibreCoord_def hC v x₀ x).symm
   have h1 := (hasMFDerivAt_extChartAt_self (I := I) y).comp x₀ hg.hasMFDerivAt
   have h2 := ((hasMFDerivAt_const (I := 𝓘(ℝ, ℂ))
     (I' := 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))))
     (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y)
       (C.toModuli hC)) x₀).prodMk
-    ((contMDiffAt_liftFibreCoord hC hz).mdifferentiableAt (by simp)).hasMFDerivAt)
+    ((contMDiffAt_normalizationLiftFibreCoord hC hz).mdifferentiableAt (by simp)).hasMFDerivAt)
   have hu := hasMFDerivAt_unique h1 (h2.congr_of_eventuallyEq heq)
   rw [mfderiv_sigma]
   -- `ContinuousLinearMap.id` and `tangentSpaceCast` act as the identity of the model space.
@@ -276,8 +291,8 @@ theorem isComplexLinear_mfderiv_normalizationLift (hC : C.IsStable)
   obtain ⟨v, x₀⟩ := z
   refine isComplexLinear_of_apply fun w ↦ Subtype.ext ?_
   rw [nodalCurveFamily_verticalStructure_apply, curveSmoothLocusVerticalStructure_apply]
-  have hs := (mdifferentiableAt_liftFibreCoord hC hz).mfderiv_modelWithCornersSelf_smul ℝ
-    Complex.I w
+  have hs := (mdifferentiableAt_normalizationLiftFibreCoord hC hz).mfderiv_modelWithCornersSelf_smul
+    ℝ Complex.I w
   -- The coercions of `codRestrict` and of `DistribSMul.toLinearMap` unfold to the differential
   -- and to multiplication by `i`, and the tangent spaces to `ℂ` and to the model space.
   change mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
