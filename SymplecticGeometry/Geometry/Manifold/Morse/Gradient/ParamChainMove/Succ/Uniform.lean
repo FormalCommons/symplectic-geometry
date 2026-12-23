@@ -361,7 +361,7 @@ jointly continuous: `(s, w) ↦ Φ (k + 1) (-s) w` is continuous on `[0, 1]` tim
 
 Then there are `ε₀ > 0` and `η > 0` with the following property. Let `(x₀, snoc τ b, snoc p q)`
 be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first point and first `k + 1` pieces
-are those of `P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`, `y ∈ S` and `‖v - z‖ < ε₀`. Then for every
+are those of `P (τ, y, v)`, with `y ∈ S` and `‖v - z‖ < ε₀`. Then for every
 time `-η < t ≤ 0` with `τ k * Real.exp (-t) ≤ Real.exp (-T₀)` and `τ k * Real.exp (-t) ≤ a'`,
 there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
 * `Φ k` carries the exit coordinate of `v''` at the new parameter in the time `-t` to that of
@@ -373,8 +373,9 @@ there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
   `τ''` being `τ` with the new parameter of box `k`.
 
 No bound on the parameter `τ k` is needed beyond the condition `τ k * Real.exp (-t) ≤
-Real.exp (-T₀)` on `t`, which gives `τ k ≤ Real.exp (-T₀)`. The chain puts `τ k` and `b` in
-`[0, a']`, so the new parameter `b * Real.exp t ≤ b` of box `k + 1` is in `[0, a']` too. -/
+Real.exp (-T₀)` on `t`, which gives `τ k ≤ Real.exp (-T₀)`. The chain puts `τ` in
+`[0, a'] ^ (k + 1)`, so in `[0, a] ^ (k + 1)`, and `b` in `[0, a']`, so the new parameter
+`b * Real.exp t ≤ b` of box `k + 1` is in `[0, a']` too. -/
 theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
     {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
@@ -432,7 +433,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
         (D.updateBox (k + 1) ρ₂ r' T).paramChains
           (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
           (Icc 0 a') (k + 2) →
-      τ ∈ univ.pi (fun _ ↦ Icc 0 a) → ∀ y ∈ S,
+      ∀ y ∈ S,
       ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) →
       ∀ t, -η < t → t ≤ 0 → τ (Fin.last k) * Real.exp (-t) ≤ Real.exp (-T₀) →
       τ (Fin.last k) * Real.exp (-t) ≤ a' →
@@ -482,7 +483,9 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   have H₂ := hE.eventually_forall_norm_sub_lt_and_mem_closedBall hread z hε₀' hε
   obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1 (H₁.and (H₀.and H₂))
   refine ⟨ε₀, hε₀, η, hη, ?_⟩
-  intro x₀ τ p b q hx hτ y hy v hvz hPx t htη ht htT hta
+  intro x₀ τ p b q hx y hy v hvz hPx t htη ht htT hta
+  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
+    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
   obtain ⟨h₁, h₀, hclose⟩ :=
     hηt t (mem_ball_zero_iff.2 (by rw [Real.norm_of_nonpos ht]; linarith))
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) :=
@@ -491,7 +494,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
     linarith [norm_sub_norm_le v z, (min_le_right _ _ : ε₀ ≤ (D.r k - ‖z‖) / 2)]
   have hvz' : v ∈ closedBall z ε' := mem_closedBall_iff_norm.2 (hvz.trans hε₀').le
   refine hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt hP hE
-    hdet hind hρ₂.le ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hτ hy hv hPx hvz'
+    hdet hind hρ₂.le ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hy hv hPx hvz'
     (hclose τ hτ hτT y hy v (mem_closedBall_zero_iff.2 hv.le) hvz.le) ht htT hta
     (fun hb0 w hw z₁ hz₁ he ↦ ?_) ?_
   · -- At a positive parameter of box `k + 1`, its entrance disc lies in `K`.
@@ -631,7 +634,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
     exact ⟨v'', hv'', hx', hP''⟩
   · have hτt := hgrow (hτ _ (mem_univ _)).1 hτk (t := -t)
       (by rw [← abs_of_nonpos ht0]; exact ht.le)
-    obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx hτ y hy v (hv.trans_le (min_le_right _ _))
+    obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx y hy v (hv.trans_le (min_le_right _ _))
       hPx t (by linarith [abs_lt.1 ht, min_le_right ηf ηb]) ht0 (hτt.trans (min_le_right _ _))
       (hτt.trans ((min_le_left _ _).trans (min_le_left _ _)))
     exact ⟨v'', hv'', hx', hP''⟩
