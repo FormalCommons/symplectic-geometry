@@ -41,7 +41,11 @@ curve.
 * `TauCeti.NodalGluing.Iso.isLocalDiffeomorph_real`: `e` is a local diffeomorphism at each point
   when the components are read as real surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
-  the normalizations as complex manifolds.
+  the normalizations as complex manifolds;
+* `TauCeti.NodalGluing.Iso.contMDiff_componentDiffeomorph_real`,
+  `TauCeti.NodalGluing.Iso.isLocalDiffeomorph_componentDiffeomorph_real` and
+  `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt_componentDiffeomorph`: the same three facts for
+  the restriction `TauCeti.NodalGluing.Iso.componentDiffeomorph` of `e` to a component;
 * `TauCeti.NodalGluing.Iso.realMFDeriv_mk`: on a component, its derivative is that of its
   restriction `TauCeti.NodalGluing.Iso.componentDiffeomorph` to that component;
 * `TauCeti.NodalGluing.Iso.realMFDeriv_trans` and `TauCeti.NodalGluing.Iso.realMFDeriv_refl`:
@@ -161,6 +165,29 @@ theorem isLocalDiffeomorph_real : IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, �
 theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
   e.contMDiff_real.mdifferentiableAt (by simp)
 
+section Component
+
+variable [∀ i, ConnectedSpace (C i)] [∀ i, ConnectedSpace (C' i)]
+
+/-- The restriction of an isomorphism of nodal curves to a component is smooth, the components
+being read as real surfaces. -/
+theorem contMDiff_componentDiffeomorph_real (i : ι) :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (e.componentDiffeomorph i) :=
+  (e.componentDiffeomorph i).contMDiff.restrictScalars' ℝ
+
+/-- The restriction of an isomorphism of nodal curves to a component is real differentiable. -/
+theorem mdifferentiableAt_componentDiffeomorph_real (i : ι) (z : C i) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.componentDiffeomorph i) z :=
+  (e.contMDiff_componentDiffeomorph_real i).mdifferentiableAt (by simp)
+
+/-- The restriction of an isomorphism of nodal curves to a component is a local diffeomorphism at
+each point, the components being read as real surfaces. -/
+theorem isLocalDiffeomorph_componentDiffeomorph_real (i : ι) :
+    IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (e.componentDiffeomorph i) := by
+  simpa using ((e.componentDiffeomorph i).restrictScalars' ℝ).isLocalDiffeomorph
+
+end Component
+
 /-- **The real derivative on a component**: at the point `z` of the component `i`, the real
 derivative of `e` is that of its restriction `e.componentDiffeomorph i` to that component. -/
 theorem realMFDeriv_mk [∀ i, ConnectedSpace (C i)] [∀ i, ConnectedSpace (C' i)] (i : ι)
@@ -170,7 +197,7 @@ theorem realMFDeriv_mk [∀ i, ConnectedSpace (C i)] [∀ i, ConnectedSpace (C' 
     funext fun z' ↦ (e.mk_componentDiffeomorph_apply i z').symm
   rw [realMFDeriv_def, mfderiv_sigma, hc,
     mfderiv_comp z ((contMDiff_sigmaMk (n := 1) _).mdifferentiableAt one_ne_zero)
-      (((e.componentDiffeomorph i).contMDiff.restrictScalars' ℝ).mdifferentiableAt (by simp)),
+      (e.mdifferentiableAt_componentDiffeomorph_real i z),
     mfderiv_sigmaMk]
   exact ContinuousLinearMap.id_comp _
 
@@ -266,6 +293,16 @@ theorem isPseudoholomorphicAt (z : Σ i, C i) :
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (Σ i, C' i)) e z :=
   isPseudoholomorphicAt_ofComplexManifold_iff.2 <|
     e.toDiffeomorph.mdifferentiable (by simp) z
+
+/-- The restriction of an isomorphism of nodal curves to a component is pseudoholomorphic for the
+almost complex structures of the two components as complex curves. -/
+theorem isPseudoholomorphicAt_componentDiffeomorph [∀ i, ConnectedSpace (C i)]
+    [∀ i, ConnectedSpace (C' i)] (i : ι) (z : C i) :
+    IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i))
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C' (e.vertexEquiv i)))
+      (e.componentDiffeomorph i) z :=
+  isPseudoholomorphicAt_ofComplexManifold_iff.2 <|
+    (e.componentDiffeomorph i).mdifferentiable (by simp) z
 
 /-- The real derivative of an isomorphism of nodal curves is complex linear for the almost complex
 structures of the components of `z` and of `e z` as complex curves. -/
