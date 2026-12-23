@@ -176,7 +176,8 @@ chains is zero in `H₂(X; ℤ)`, a finer relation that needs no assumption on `
 
 ## References
 
-* [V. L. Ginzburg, B. Z. Gürel, *Conley conjecture revisited*][GinzburgGurel2016], §2.1
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
+  closed symplectic manifolds*][GinzburgGurel2016], §2.1
 -/
 
 public section
