@@ -257,6 +257,8 @@ theorem mfderiv_genusZeroSmoothLocus_comp (f : N → curveSmoothLocus (Fin 2 ⊕
         (mfderiv J
           (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
           f x v).2) :=
+  -- `genusZeroModelEquiv r` enters the general lemma through `toContinuousLinearEquiv`, which
+  -- has the same values by definition.
   mfderiv_remodelHomeomorph_prodCongr_comp_apply (by simp) f x v
 
 /-! ### The universal curve over the model of a curve chart -/
@@ -269,6 +271,8 @@ theorem mfderiv_genusZeroSmoothLocus_symm_apply (y : GenusZeroSmoothLocus r)
         (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
         (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y v =
       ((genusZeroModelEquiv r).symm v.1, v.2) :=
+  -- `genusZeroModelEquiv r` enters the general lemma through `toContinuousLinearEquiv`, which
+  -- has the same values by definition.
   mfderiv_remodelDiffeomorph_prodCongr_symm_apply y v
 
 variable (r) in
@@ -339,6 +343,8 @@ theorem mem_genusZeroNodalCurveFamily_verticalSpace_iff {y : GenusZeroSmoothLocu
     v ∈ (genusZeroNodalCurveFamily r).verticalSpace y ↔
       ((genusZeroModelEquiv r).symm v.1, v.2) ∈ (nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalSpace
         ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y) :=
+  -- `genusZeroNodalCurveFamily r` is `NodalCurveFamily.remodel` by definition, and
+  -- `genusZeroModelEquiv r` enters the general lemma through `toContinuousLinearEquiv`.
   NodalCurveFamily.mem_remodel_prodCongr_verticalSpace_iff _ _ _
 
 /-- The complex structure of the fibres of `genusZeroNodalCurveFamily r` is that of
@@ -354,6 +360,8 @@ theorem genusZeroNodalCurveFamily_verticalStructure_apply (y : GenusZeroSmoothLo
         TangentSpace
           (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
           ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y)) :=
+  -- `genusZeroNodalCurveFamily r` is `NodalCurveFamily.remodel` by definition, and
+  -- `genusZeroModelEquiv r` enters the general lemma through `toContinuousLinearEquiv`.
   NodalCurveFamily.coe_remodel_prodCongr_verticalStructure_apply _ _ _ y v
 
 end SymplecticGeometry
