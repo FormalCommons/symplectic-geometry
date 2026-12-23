@@ -424,18 +424,18 @@ theorem restrictHom_injective : Function.Injective (restrictHom (x := x) (y := y
 
 variable (h hx) in
 /-- **The restriction of a thickened map with finite automorphism group has finite automorphism
-group**, also when `A` is empty. For `A` not empty the restriction has trivial automorphism group
-(`subsingleton_aut`), whatever the automorphisms of `x`. For `A` empty the automorphisms of the
-restriction are the isotropy group of the map (`finite_aut_iff_of_empty`), which is finite when
-`B` is not empty (`finite_isotropy`), and is that of `x` when `B` is empty too. -/
+group**, also when `A` is empty. For `A` not empty the restriction has finite automorphism group,
+as every thickened map over a nonempty set of data has (`finite_aut`), whatever the automorphisms
+of `x`. For `A` empty the automorphisms of the restriction are the isotropy group of the map
+(`finite_aut_iff_of_empty`), which is finite when `B` is not empty (`finite_isotropy`), and is
+that of `x` when `B` is empty too. -/
 theorem finite_aut_restrict (hx' : Finite (Aut x)) : Finite (Aut (x.restrict h hx)) := by
   rcases A.eq_empty_or_nonempty with rfl | hA
   · rcases B.eq_empty_or_nonempty with rfl | hB
     · rwa [restrict_self]
     · rw [finite_aut_iff_of_empty, restrict_toSmoothNodalMap]
       exact x.finite_isotropy hB
-  · have := subsingleton_aut (x.restrict h hx) hA
-    exact Finite.of_subsingleton
+  · exact finite_aut _ hA
 
 variable (h hx) in
 /-- **A thickened map has finite automorphism group exactly when its restriction has.** For a
