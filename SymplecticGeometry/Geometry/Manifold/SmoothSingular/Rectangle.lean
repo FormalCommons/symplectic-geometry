@@ -50,8 +50,21 @@ periodized map agrees with `u ∘ Prod.map ρ ρ`, whose rectangle integral is t
 (`TauCeti.rectangleIntegral_comp_prodMap_of_contDiff` and
 `TauCeti.rectangleIntegral_comp_prodMap_snd_of_contDiff`).
 
+The class is explicit: for a smooth map `v` of the torus, the rectangle integral of its lift to
+`ℝ × ℝ` is the period on `v_*[T]`, and for `u` as above and any continuous map `f` of the torus
+with `f ([s], [t]) = u (s, t)` on the unit square, the rectangle integral of `u` is the period
+on `f_*[T]`. The map that the flattened and periodized `u` induces on the torus is `f` read
+through the circle map `[t] ↦ [ρ (fract t)]` in each factor, which is homotopic to the identity,
+so it pushes the class of the torus to the same class as `f`
+(`ContinuousMap.singularHomologyMap_eq_of_homotopic`).
+
 ## Main results
 
+* `TauCeti.rectangleIntegral_comp_prodMap_coe`: the rectangle integral of a closed two-form over
+  the lift of a smooth map `v` of the torus is its period on `v_*[T]`.
+* `TauCeti.rectangleIntegral_eq_closedFormHomologyPeriod`: the rectangle integral over a smooth
+  map `u` of `ℝ²` is the period on `f_*[T]`, for a continuous map `f` of the torus that is `u`
+  on the unit square.
 * `TauCeti.rectangleIntegral_mem_range_closedFormHomologyPeriod_of_periodic`: the rectangle
   integral of a closed two-form over a smooth map of `ℝ²` with period `1` in both variables is a
   period of the form on `H₂(M; ℤ)`.
@@ -296,7 +309,7 @@ theorem rectangleIntegral_eq_closedFormHomologyPeriod (σ : closedForms I M 2)
         simp only [Prod.map_apply, ContinuousMap.coe_mk]
         rw [hH₁, hH₁, hf _ (hmem _) _ (hmem _), ← hWapp]
         exact (congrFun hvQ (a, b)).symm }
-  exact (ContinuousMap.singularHomologyMap_eq_of_homotopic ℤ 2 ⟨G⟩).symm ▸ rfl
+  rw [ContinuousMap.singularHomologyMap_eq_of_homotopic ℤ 2 ⟨G⟩]
 
 end TauCeti
 
