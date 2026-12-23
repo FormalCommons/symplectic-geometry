@@ -82,6 +82,8 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
   the sense of `TauCeti.IsStratification`.
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
+* `SymplecticGeometry.PLCell.eq_of_stratum_le_of_subcomplex_eq_simplex`: if the subcomplex of a
+  stratum is a single vertex, its closed stratum is a point.
 * `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear.
 * `SymplecticGeometry.PLCell.Iso.ext`: an isomorphism of cells is determined by its map of
   points.
@@ -193,6 +195,18 @@ subcomplex of the point's own stratum. -/
 theorem support_e_symm_mem_subcomplex_stratum (x : X) :
     (X.triangulation.e.symm x).val.support ∈ X.subcomplex (X.stratum x) :=
   (X.stratum_le_iff_support_mem x _).mp le_rfl
+
+/-- If the subcomplex of a stratum `s` of a cell is a single vertex, the closed stratum of `s` is a
+point. -/
+theorem eq_of_stratum_le_of_subcomplex_eq_simplex {s : X.Idx} {v : X.triangulation.ι}
+    (hv : X.subcomplex s = PreAbstractSimplicialComplex.simplex {v}) {x y : X}
+    (hx : X.stratum x ≤ s) (hy : X.stratum y ≤ s) : x = y := by
+  have key {x : X} (hx : X.stratum x ≤ s) :
+      X.triangulation.e.symm x = AbstractSimplicialComplex.vertex _ v := by
+    rw [X.stratum_le_iff_support_mem, hv, PreAbstractSimplicialComplex.mem_simplex] at hx
+    exact AbstractSimplicialComplex.Realization.eq_vertex_of_support_eq _ _
+      ((Finset.Nonempty.subset_singleton_iff hx.1).mp hx.2)
+  exact X.triangulation.e.symm.injective ((key hx).trans (key hy).symm)
 
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
 coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`

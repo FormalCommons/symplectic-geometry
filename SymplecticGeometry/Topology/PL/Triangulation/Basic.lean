@@ -115,6 +115,8 @@ retriangulations have a common refinement.
   barycentric coordinates.
 * `OrderedTriangulation.isPLMap_addCircle_add_const`: the translations of the circle are
   piecewise linear.
+* `OrderedTriangulation.Retriangulation.single_mem_vertices`: the vertices `Pi.single v 1` of the
+  coordinate complex are vertices of every retriangulation.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_restrict_eq`: a retriangulation
   subdividing a given one and extending a given finite subdivision of a subcomplex.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`: the
@@ -1189,6 +1191,12 @@ theorem default_complex : (default : s.Retriangulation).complex = s.K.coordCompl
 /-- A retriangulation has the underlying space of the coordinate complex. -/
 theorem space_complex (r : s.Retriangulation) : r.complex.space = s.K.coordComplex.space :=
   r.isSubdivision.space_eq
+
+/-- Each standard basis vector `Pi.single v 1`, a vertex of the coordinate complex, is a vertex of
+a retriangulation, since a subdivision keeps the vertices of the complex it subdivides. -/
+theorem single_mem_vertices (r : s.Retriangulation) (v : s.ι) :
+    Pi.single v (1 : ℝ) ∈ r.complex.vertices :=
+  r.isSubdivision.vertices_subset (by simp)
 
 instance (r : s.Retriangulation) : Finite r.complex.vertices :=
   (Geometry.SimplicialComplex.finite_vertices r.finite_faces).to_subtype
