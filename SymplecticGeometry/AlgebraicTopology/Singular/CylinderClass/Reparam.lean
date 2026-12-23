@@ -37,6 +37,7 @@ variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)}
 /-- **A time reparametrization does not change the class of a cylinder**: for cylinders `w w'`
 from `x` to `y` and a continuous map `r : I → I` with `r 0 = 0` and `r 1 = 1`, the class of the
 reparametrized cylinder `w.reparamTime r` against `w'` is the class of `w` against `w'`. -/
+@[simp]
 theorem cylinderHomologyClass_reparamTime_left (w w' : Homotopy x y) {r : I → I}
     (hr : Continuous r) (hr₀ : r 0 = 0) (hr₁ : r 1 = 1) :
     (w.reparamTime r hr hr₀ hr₁).cylinderHomologyClass w' = w.cylinderHomologyClass w' := by
