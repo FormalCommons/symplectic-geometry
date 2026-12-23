@@ -37,8 +37,9 @@ in the same way (`TauCeti.orientationKSheafPushforwardIso_hom_comp`, `_hom_id`).
   homeomorphism is an isomorphism, for sets that correspond under it. This is the
   `IsHomeomorph` form of Tau Ceti's `TauCeti.isIso_localHomologyMap_homeomorph`.
 
-* `TauCeti.orientationKSheaf_congr_chartedSpace`: the orientation K-sheaf does not depend on the
-  charts.
+* `TauCeti.orientationKSheaf_congr_of_finrank_eq`: the orientation K-sheaf does not depend on the
+  charts, nor on the model space beyond its dimension;
+  `TauCeti.orientationKSheaf_congr_chartedSpace` is the case of one model space.
 
 ## Main definitions
 
@@ -94,6 +95,17 @@ lemma localHomologyMap_comp_eqToHom {f : C(X, Y)} {S : Set X} {T T' : Set Y}
       localHomologyMap R f (hT ▸ h) k := by
   subst hT
   rw [eqToHom_refl, Category.comp_id]
+
+/-- The map of local homology induced by `f` commutes with the identifications of degrees along
+an equality `k = l`: the identification of `Hₖ(X, X ∖ S)` with `Hₗ(X, X ∖ S)` followed by the map
+in degree `l` is the map in degree `k` followed by the identification of `Hₖ(Y, Y ∖ T)` with
+`Hₗ(Y, Y ∖ T)`. -/
+lemma eqToHom_comp_localHomologyMap {f : C(X, Y)} {S : Set X} {T : Set Y} (h : f ⁻¹' T ⊆ S)
+    {k l : ℕ} (hkl : k = l) :
+    eqToHom (congrArg (localHomology R S) hkl) ≫ localHomologyMap R f h l =
+      localHomologyMap R f h k ≫ eqToHom (congrArg (localHomology R T) hkl) := by
+  subst hkl
+  rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 /-- The pushforward of the local homology K-presheaf `K ↦ Hₖ(X, X ∖ K)` along a homeomorphism
 `f : X → Y` is the local homology K-presheaf of `Y`: at a compact `K ⊆ Y`, the map induced by `f`
@@ -445,14 +457,23 @@ variable {Λ : Type w} [Ring Λ] (V : ModuleCat.{w} Λ) {M N : Type w} [Topologi
   [T2Space M] [TopologicalSpace N] [T2Space N] (E : Type w) [NormedAddCommGroup E]
   [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M] [ChartedSpace E N]
 
+/-- The orientation K-sheaf of a space charted on `E₁` is that of the same space charted on
+`E₂`, if `E₁` and `E₂` have the same dimension: both are the local homology K-presheaf in that
+degree, and the charts enter only the proof that it is a K-sheaf. -/
+theorem orientationKSheaf_congr_of_finrank_eq {E₁ E₂ : Type w} [NormedAddCommGroup E₁]
+    [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+    [FiniteDimensional ℝ E₂] [ChartedSpace E₁ M] [ChartedSpace E₂ M]
+    (h : Module.finrank ℝ E₁ = Module.finrank ℝ E₂) :
+    orientationKSheaf V M E₁ = orientationKSheaf V M E₂ := by
+  ext1
+  rw [orientationKSheaf_obj, orientationKSheaf_obj, h]
+
 omit [ChartedSpace E M] in
 /-- The orientation K-sheaf of a space charted on `E` does not depend on the charts: they enter
 only the proof that it is a K-sheaf. -/
 theorem orientationKSheaf_congr_chartedSpace (i₁ i₂ : ChartedSpace E M) :
-    @orientationKSheaf _ _ V M _ _ E _ _ _ i₁ = @orientationKSheaf _ _ V M _ _ E _ _ _ i₂ := by
-  ext1
-  exact (@orientationKSheaf_obj _ _ V M _ _ E _ _ _ i₁).trans
-    (@orientationKSheaf_obj _ _ V M _ _ E _ _ _ i₂).symm
+    @orientationKSheaf _ _ V M _ _ E _ _ _ i₁ = @orientationKSheaf _ _ V M _ _ E _ _ _ i₂ :=
+  @orientationKSheaf_congr_of_finrank_eq _ _ V M _ _ E E _ _ _ _ _ _ i₁ i₂ rfl
 
 /-- **Excision for the orientation K-sheaf.** For Hausdorff spaces `M` and `N` charted on a
 finite-dimensional real normed space `E` and an open embedding `j : M → N`, the pullback along `j`
