@@ -53,11 +53,14 @@ needs [Pardon2016, §8.7.1].
 * `SymplecticGeometry.PLCell.Iso.prod_face_comp_faceProdIso`: naturality of `faceProdIso` in
   isomorphisms of cells.
 * `SymplecticGeometry.PLCell.prodComm_face_comp_faceProdIso`,
-  `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`: faces of the symmetry and of the
-  associator, read through `faceProdIso`, are the symmetry and the associator of the faces.
+  `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`,
+  `SymplecticGeometry.PLCell.inv_prodAssoc_face_comp_faceProdIso`: faces of the symmetry, of the
+  associator and of its inverse, read through `faceProdIso`, are the symmetry, the associator and
+  its inverse on the faces.
 * `SymplecticGeometry.PLCell.prod_prod_comp_prodAssoc`,
-  `SymplecticGeometry.PLCell.prod_comp_prodComm`: naturality of the associator and of the
-  symmetry in isomorphisms of cells.
+  `SymplecticGeometry.PLCell.prod_prod_comp_inv_prodAssoc`,
+  `SymplecticGeometry.PLCell.prod_comp_prodComm`: naturality of the associator, of its inverse and
+  of the symmetry in isomorphisms of cells.
 * `SymplecticGeometry.PLCell.prodComm_comp_prodComm`: the symmetry is its own inverse.
 * `SymplecticGeometry.PLCell.prodAssoc_pentagon`,
   `SymplecticGeometry.PLCell.prodComm_hexagon_forward`,
@@ -331,6 +334,23 @@ theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
   all_goals simp
 
+/-- The face of the inverse of the associator `prodAssoc X Y Z` at `(s, (t, r))`, read through
+`faceProdIso` twice on both sides (and the isomorphism `eqToHom` between the faces of
+`(X.prod Y).prod Z` at `(inv (prodAssoc X Y Z)).idxIso (s, (t, r))` and at `((s, t), r)`), is the
+inverse of the associator of the faces. -/
+@[reassoc]
+theorem inv_prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    (inv (prodAssoc X Y Z)).face ((s, ((t, r) : (Y.prod Z).Idx)) : (X.prod (Y.prod Z)).Idx) ≫
+        eqToHom (congrArg ((X.prod Y).prod Z).face (inv_prodAssoc_idxIso_apply_mk s t r)) ≫
+        faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
+        Iso.prod (faceProdIso X Y s t) (𝟙 (Z.face r)) =
+      faceProdIso X (Y.prod Z) s ((t, r) : (Y.prod Z).Idx) ≫
+        Iso.prod (𝟙 (X.face s)) (faceProdIso Y Z t r) ≫
+        inv (prodAssoc (X.face s) (Y.face t) (Z.face r)) := by
+  refine ConcreteCategory.hom_ext _ _ fun p =>
+    Prod.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)) (Subtype.ext ?_)
+  all_goals simp [eqToHom_face_apply_coe (inv_prodAssoc_idxIso_apply_mk s t r)]
+
 end FaceProd
 
 /-! ### Naturality, pentagon and hexagons of the symmetry and the associator -/
@@ -359,6 +379,14 @@ theorem Iso.hom_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
 theorem prod_prod_comp_prodAssoc (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
     Iso.prod (Iso.prod f g) h ≫ prodAssoc X' Y' Z' =
       prodAssoc X Y Z ≫ Iso.prod f (Iso.prod g h) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+/-- Naturality of the inverse of the associator of cells in isomorphisms of cells: for
+`f : X ⟶ X'`, `g : Y ⟶ Y'` and `h : Z ⟶ Z'`, `(f × (g × h)) ≫ α⁻¹ = α⁻¹ ≫ ((f × g) × h)`. -/
+@[reassoc]
+theorem prod_prod_comp_inv_prodAssoc (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
+    Iso.prod f (Iso.prod g h) ≫ inv (prodAssoc X' Y' Z') =
+      inv (prodAssoc X Y Z) ≫ Iso.prod (Iso.prod f g) h :=
   ConcreteCategory.hom_ext _ _ fun p => by simp
 
 /-- **Naturality of the symmetry** of cells in isomorphisms of cells: for `f : X ⟶ X'` and
