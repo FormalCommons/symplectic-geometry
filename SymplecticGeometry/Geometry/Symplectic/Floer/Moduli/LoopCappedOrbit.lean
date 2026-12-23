@@ -9,12 +9,17 @@ public import SymplecticGeometry.Algebra.Torsor.Sigma
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Action.Basic
+public import TauCeti.Geometry.Symplectic.Hamiltonian.LinearizedFlow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
+public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
+import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
+import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 
 /-!
 # Periodic solutions of a class of loops, capped by classes of cylinders
@@ -56,6 +61,18 @@ on any of them. The recapping law comes from
 area of the capping by minus the period `TauCeti.closedFormHomologyPeriod` of `ω` on `h`, so it
 raises the action by that period.
 
+The grading of `(x, x̄)` is `n - round (CZ)`, `2 n` the dimension of `M`, as for
+`SymplecticGeometry.Floer.DiscCappedOrbit.grading`. Tau Ceti's cylinders run from a loop to the
+reference loop, so `CZ` is Tau Ceti's index `TauCeti.IsSmoothCylinder.conleyZehnderIndex` of the
+linearized flow `TauCeti.linearizedFlowAlong` along `x`, through a smooth cylinder from the loop
+of `x` to `R.point c` that represents the reversed capping `x̄.symm`
+(`SymplecticGeometry.CylinderClass.exists_isSmoothCylinder`), in the frame `R.frame c`. The index
+is rounded before the grading is shown not to depend on the cylinder. The cylinder-change law
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom` of
+`CylinderChernNumber.lean` shows that two cylinders change the index by twice the Chern
+homomorphism of the difference of their classes; this gives both that independence and the
+recapping law `grading_vadd`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the one-periodic solutions whose loops lie in
@@ -68,6 +85,9 @@ raises the action by that period.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.addOrbitRelQuotientEquiv`: the orbits of the action
   are the periodic solutions whose loops lie in `c`.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.action`: the action of a capped solution.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex`: the Conley–Zehnder index
+  of a periodic solution through a smooth cylinder to the reference loop.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.grading`: the grading of a capped solution.
 
 ## Main results
 
@@ -82,13 +102,23 @@ raises the action by that period.
   of the capping.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.action_vadd`: a torus class `h` raises the action by
   the period of `ω` on `h`.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex_eq_sub_of_mk`: two
+  cylinders change the index by twice the Chern homomorphism of the difference of their classes.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.grading_mk`: the grading computed on any smooth
+  representative of the reversed capping.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.grading_vadd`: a torus class `h` raises the grading by
+  `2 * chernHomologyHom h`.
 
 ## References
 
 * [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
   closed symplectic manifolds*][GinzburgGurel2016], §2.1 and §3.2 (cappings of the periodic
-  orbits of a free homotopy class by cylinders from a reference loop, and the action of a capped
-  orbit, §2.1)
+  orbits of a free homotopy class by cylinders from a reference loop, the action of a capped
+  orbit, §2.1, and the Conley–Zehnder index in a trivialization along the reference loop extended
+  over the capping)
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10.2 (the grading of capped orbits and its change
+  `2 ⟨c₁(TM), h⟩` under a class `h`)
 -/
 
 public section
@@ -156,6 +186,15 @@ theorem vadd_fst (h : torusClasses c) (p : LoopCappedOrbit R H c) : (h +ᵥ p).f
 @[simp]
 theorem vadd_snd (h : torusClasses c) (p : LoopCappedOrbit R H c) :
     (h +ᵥ p).snd = -R.torusClassesEquiv c h +ᵥ p.snd :=
+  (rfl)
+
+/-- Translating a capped solution `(x, β)` by a torus class `h` gives `(x, β - h)`. -/
+@[simp]
+theorem vadd_mk (h : torusClasses c)
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
+    h +ᵥ (⟨x, β⟩ : LoopCappedOrbit R H c) = ⟨x, -R.torusClassesEquiv c h +ᵥ β⟩ :=
   (rfl)
 
 /-- Translating a capped solution by a torus class `h` changes its capping by `-h`: the
@@ -398,5 +437,172 @@ end action
 end LoopCappedOrbit
 
 end SymplecticGeometry.Floer
+
+/-! ### The grading -/
+
+namespace SymplecticGeometry.Floer.LoopCappedOrbit
+
+open Module
+
+variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+  {ω : SmoothTwoForm I M} {R : ReferenceLoops I ω}
+
+variable {H : ℝ → M → ℝ} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+    (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
+  (hω : ω.IsSymplectic) (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
+
+variable (R) in
+/-- The **Conley–Zehnder index of a periodic solution `x` through a smooth cylinder `u`** from the
+loop of `x` to the reference loop `R.point c`: Tau Ceti's index
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex` of the linearized flow
+`TauCeti.linearizedFlowAlong` of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` along `x`, read in a
+frame of the cylinder that extends the frame `R.frame c` of the reference loop. This is the real
+number whose nearest integer enters the grading. -/
+def cylinderConleyZehnderIndex
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {u : ℝ × ℝ → M}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u) : ℝ :=
+  hu.conleyZehnderIndex hω.isNondegenerate (R.isSymplecticFrame c) (R.frame_zero c)
+    ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
+      (hasMFDerivAt_periodicSolutionLoop_coe x)).comp (continuous_subtypeVal.prodMap continuous_id))
+    (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
+      (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+      (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out) (hasMFDerivAt_periodicSolutionLoop_coe x) t)
+
+/-- The Conley–Zehnder index of a periodic solution through a smooth cylinder is Tau Ceti's index
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex` of the linearized flow along the solution, read in
+the frame of the reference loop. -/
+theorem cylinderConleyZehnderIndex_def
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {u : ℝ × ℝ → M}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u) :
+    cylinderConleyZehnderIndex R hX hω hH x hu =
+      hu.conleyZehnderIndex hω.isNondegenerate (R.isSymplecticFrame c) (R.frame_zero c)
+        ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
+          (hasMFDerivAt_periodicSolutionLoop_coe x)).comp
+            (continuous_subtypeVal.prodMap continuous_id))
+        (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
+          (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+          (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
+          (hasMFDerivAt_periodicSolutionLoop_coe x) t) :=
+  (rfl)
+
+/-- **The cylinder-change law.** Let `u`, `u'` be smooth cylinders from the loop of a periodic
+solution `x` to the reference loop `R.point c`, restricting to the cylinders `w`, `w'` on the unit
+square. Then the Conley–Zehnder index of `x` through `u'` is its index through `u` minus twice the
+Chern homomorphism `chernHomologyHom`, for any complex model `G`, of the class of `w'` against `w`.
+This is `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom` for the
+linearized flow along `x` and the frame `R.frame c`. -/
+theorem cylinderConleyZehnderIndex_eq_sub (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G]
+    [FiniteDimensional ℂ G] [Fact (finrank ℝ E = 2 * finrank ℂ G)]
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {u u' : ℝ × ℝ → M}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u)
+    (hu' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u')
+    {w w' : ContinuousMap.Homotopy (periodicSolutionLoop x) (R.point c)}
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t)) :
+    cylinderConleyZehnderIndex R hX hω hH x hu' =
+      cylinderConleyZehnderIndex R hX hω hH x hu -
+        2 * (hω.isNondegenerate.chernHomologyHom G (w'.cylinderHomologyClass w) : ℝ) := by
+  rw [cylinderConleyZehnderIndex_def, cylinderConleyZehnderIndex_def]
+  exact hu.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom G hω.isNondegenerate hu'
+    (R.isSymplecticFrame c) (R.frame_zero c) w w' hw hw' _ _
+
+/-- **The cylinder-change law for classes of cylinders.** Let `u`, `u'` be smooth cylinders from
+the loop of a periodic solution `x` to the reference loop `R.point c` whose restrictions `w`, `w'`
+to the unit square have the reversed classes of two cappings `β`, `β'` of `x`. Then the
+Conley–Zehnder index of `x` through `u'` is its index through `u` minus twice the Chern
+homomorphism, for any complex model `G`, of the difference `β -ᵥ β'`. -/
+theorem cylinderConleyZehnderIndex_eq_sub_of_mk (G : Type*) [NormedAddCommGroup G]
+    [NormedSpace ℂ G] [FiniteDimensional ℂ G] [Fact (finrank ℝ E = 2 * finrank ℂ G)]
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    {β β' : CylinderClass (R.point c) (periodicSolutionLoop x)} {u u' : ℝ × ℝ → M}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u)
+    (hu' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u')
+    {w w' : ContinuousMap.Homotopy (periodicSolutionLoop x) (R.point c)}
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
+    (hβ : CylinderClass.mk w = β.symm) (hβ' : CylinderClass.mk w' = β'.symm) :
+    cylinderConleyZehnderIndex R hX hω hH x hu' =
+      cylinderConleyZehnderIndex R hX hω hH x hu -
+        2 * (hω.isNondegenerate.chernHomologyHom G
+          (β -ᵥ β' : torusClasses (ZerothHomotopy.mk (R.point c))) : ℝ) := by
+  rw [cylinderConleyZehnderIndex_eq_sub hX hω hH G x hu hu' hw hw',
+    ← CylinderClass.coe_symm_vsub_symm, ← hβ, ← hβ', CylinderClass.coe_mk_vsub_mk]
+
+/-- The **grading** of a capped solution `(x, x̄)`: `n - round (CZ)`, where `2 n` is the dimension
+of `M` and `CZ` is the Conley–Zehnder index of `x` through a smooth cylinder `u` from the loop of
+`x` to the reference loop `R.point c` that represents the reversed capping `x̄.symm`
+(`SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex`): the index of the
+linearized flow of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` along `x`, read in a frame of the
+cylinder that extends the frame `R.frame c`. The cylinder is chosen
+(`SymplecticGeometry.CylinderClass.exists_isSmoothCylinder`); the grading does not depend on the
+choice (`SymplecticGeometry.Floer.LoopCappedOrbit.grading_mk`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the grading of
+the capped solutions. -/
+def grading (p : LoopCappedOrbit R H c) : ℤ :=
+  ((finrank ℝ E / 2 : ℕ) : ℤ) - round (cylinderConleyZehnderIndex R hX hω hH p.fst.val
+    (CylinderClass.exists_isSmoothCylinder (contMDiff_periodicSolutionLoop_coe hX p.fst.val)
+      (R.contMDiff_point_coe c) p.snd.symm).choose_spec.choose_spec.1)
+
+/-- **The grading on any smooth representative.** If `u` is a smooth cylinder from the loop of a
+periodic solution `x` to the reference loop `R.point c` whose restriction `w` to the unit square
+represents the reversed capping `β.symm`, then the grading of `(x, β)` is `n - round (CZ)`, for the
+Conley–Zehnder index `CZ` of `x` through `u`. -/
+theorem grading_mk
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) {u : ℝ × ℝ → M}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t)
+      (fun t : ℝ ↦ R.point c t) u)
+    {w : ContinuousMap.Homotopy (periodicSolutionLoop x.val) (R.point c)}
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hβ : CylinderClass.mk w = β.symm) :
+    grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) =
+      ((finrank ℝ E / 2 : ℕ) : ℤ) - round (cylinderConleyZehnderIndex R hX hω hH x.val hu) := by
+  have : Fact (finrank ℝ E = 2 * finrank ℂ (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) :=
+    ⟨hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.val.val 0)⟩
+  obtain ⟨hu₀, hw₀, hβ₀⟩ := (CylinderClass.exists_isSmoothCylinder
+    (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c)
+      β.symm).choose_spec.choose_spec
+  rw [grading, cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH
+    (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) x.val hu₀ hu (fun s t _ ↦ hw₀ s t) hw hβ₀ hβ,
+    vsub_self, ZeroMemClass.coe_zero, map_zero, Int.cast_zero, mul_zero, sub_zero]
+
+/-- **The recapping law of the grading.** Translating a capped solution `p` by a torus class `h` of
+`c` adds `2 c₁(h)` to its grading, for the Chern homomorphism `c₁ = chernHomologyHom` of `ω` with
+any complex model `G`.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the change of
+the grading under the torus classes. -/
+theorem grading_vadd (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ E = 2 * finrank ℂ G)] (h : torusClasses c) (p : LoopCappedOrbit R H c) :
+    grading hX hω hH (h +ᵥ p) =
+      grading hX hω hH p + 2 * hω.isNondegenerate.chernHomologyHom G h := by
+  obtain ⟨x, β⟩ := p
+  have hx := contMDiff_periodicSolutionLoop_coe hX x.val
+  obtain ⟨u, w, hu, hw, hβ⟩ :=
+    CylinderClass.exists_isSmoothCylinder hx (R.contMDiff_point_coe c) β.symm
+  obtain ⟨u', w', hu', hw', hβ'⟩ := CylinderClass.exists_isSmoothCylinder hx
+    (R.contMDiff_point_coe c) (-R.torusClassesEquiv c h +ᵥ β).symm
+  rw [vadd_mk, grading_mk hX hω hH x _ hu' (fun s t _ ↦ hw' s t) hβ',
+    grading_mk hX hω hH x β hu (fun s t _ ↦ hw s t) hβ,
+    cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH G x.val hu hu' (fun s t _ ↦ hw s t)
+      (fun s t _ ↦ hw' s t) hβ hβ',
+    ← neg_vsub_eq_vsub_rev, vadd_vsub, neg_neg, ReferenceLoops.coe_torusClassesEquiv_apply]
+  have : (2 * (hω.isNondegenerate.chernHomologyHom G h : ℝ)) =
+      ((2 * hω.isNondegenerate.chernHomologyHom G h : ℤ) : ℝ) := by push_cast; ring
+  rw [this, round_sub_intCast]
+  ring
+
+end SymplecticGeometry.Floer.LoopCappedOrbit
 
 end

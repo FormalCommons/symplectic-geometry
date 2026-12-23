@@ -106,7 +106,7 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
   set c := Path.transReparam id id
   let v := (w.symm.trans w').reparamTime c Path.continuous_transReparam_id_id
     (Path.transReparam_zero (by simp)) (Path.transReparam_one (by simp))
-  obtain ⟨F, hF⟩ := v.exists_apply_ofUnitInterval_eq (p := 1)
+  let F := v.toContinuousMap.liftAddCircle 1 (by simp)
   have hFg : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       F (s, t) = rectangleTrans ū u' (s, t) := by
     intro s hs t ht
@@ -114,7 +114,8 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
       simp [AddCircle.ofUnitInterval_apply]
     have hr := rectangleTrans_apply_eq_ite hglue ⟨s, hs⟩ t
     simp only at hr
-    rw [hs', hF, reparamTime_apply, trans_apply, hr]
+    rw [hs', ContinuousMap.liftAddCircle_apply_ofUnitInterval,
+      ContinuousMap.Homotopy.coe_toContinuousMap, reparamTime_apply, trans_apply, hr]
     split_ifs with h
     · rw [symm_apply, hw _ _ ht]
       simp [ū, c, unitInterval.symm]
@@ -133,7 +134,8 @@ theorem closedFormHomologyPeriod_cylinderHomologyClass (σ : closedForms I M 2)
       (cylinderHomologyClass_symm_symm w w')
   have h₃ : w.cylinderHomologyClass w' =
       -ContinuousMap.singularHomologyMap ℤ 2 F (addCircleProdFundamentalClass 1 1) := by
-    rw [cylinderHomologyClass_swap, ← h₂, cylinderHomologyClass_refl_eq_singularHomologyMap v F hF]
+    rw [cylinderHomologyClass_swap, ← h₂, cylinderHomologyClass_refl_eq_singularHomologyMap v F
+      fun s t ↦ ContinuousMap.liftAddCircle_apply_ofUnitInterval _ _ s t]
     -- The class is pushed forward by the functor `singularHomologyFunctor` and here by Tau Ceti's
     -- `singularHomologyMap`, which are the same map by definition
     -- (`TauCeti.singularHomologyFunctor_obj_obj`).

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
+import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 
 /-!
@@ -66,12 +67,12 @@ function of the position `y` of the marks, the point `z` of the normalization of
   part (`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`).
 * Smoothness along a fixed isomorphism, in the point and the target point.
-  `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle`: if `c` has an unfolding at
-  `b` and `η` is smooth and vanishes near the nodes, then for an isomorphism `φ` onto the fibre
-  over `b` and each component `X i` of its source, the map
+  `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle`: if `η` is smooth and vanishes
+  near the nodes, then for an isomorphism `φ` onto the fibre over `b` and each component `X i` of
+  its source, the map
   `(v, q) ↦ (q, c.pullback η φ (fun _ ↦ q) z v)` from `TX_i × M` to `TM`, with `z` the base point
-  of `v`, is smooth. Off the flag points the unfolding makes the lift of the normalization after
-  `φ` smooth (`SymplecticGeometry.CurveChart.Unfolding.contMDiffAt_normalizationLift`), so its
+  of `v`, is smooth. Off the flag points the lift of the normalization after `φ` is smooth
+  (`SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`), so its
   differential is smooth by `ContMDiffAt.mfderiv`, and the composite with a local smooth section
   is smooth by the same Tau Ceti lemma as above; near a flag point the pullback vanishes
   (`CurveChart.eventually_pullback_eq_zero`).
@@ -413,14 +414,13 @@ variable {c : CurveChart g n r} {η : c.family.RelativeForms I M}
   {b : c.B}
 
 /-- **The pullback is smooth jointly in the point of the curve and the target point.** Let `η`
-be smooth and vanish near the nodes, and let `c` have an unfolding `w` at `b`. For an
-isomorphism `φ` from a marked curve to the fibre over `b`, on each component `X i` of the curve
-the map that sends a tangent vector `v` at `z` and a point `q` of `M` to the value on `v` of the
-pullback of `η` along `φ` at `⟨i, z⟩`, for the constant map with value `q`, as a tangent vector
-at `q`, is smooth from `TX_i × M` to `TM`. -/
+be smooth and vanish near the nodes. For an isomorphism `φ` from a marked curve to the fibre over
+`b`, on each component `X i` of the curve the map that sends a tangent vector `v` at `z` and a
+point `q` of `M` to the value on `v` of the pullback of `η` along `φ` at `⟨i, z⟩`, for the
+constant map with value `q`, as a tangent vector at `q`, is smooth from `TX_i × M` to `TM`. -/
 theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeForms I M)
     (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (w : c.Unfolding b) (i : ι) :
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (i : ι) :
     ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
       fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦
         (⟨p.2, c.pullback η φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩ p.1.snd⟩ : TangentBundle I M) := by
@@ -450,7 +450,7 @@ theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeFo
   have hφ : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ fun z : X i ↦ φ ⟨i, z⟩ :=
     φ.contMDiff_real.comp (contMDiff_sigmaMk i)
   have hL : ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞ L z₀ :=
-    (w.contMDiffAt_normalizationLift hz).comp z₀ (hφ z₀)
+    (c.contMDiffAt_normalizationLift b hz).comp z₀ (hφ z₀)
   have hDL := ContMDiffAt.mfderiv (m := ∞) (n := ∞) (fun _ : X i ↦ L) id
     (hL.comp (z₀, z₀) contMDiffAt_snd) contMDiffAt_id (by simp)
   set T := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
