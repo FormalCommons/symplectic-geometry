@@ -241,6 +241,93 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
   obtain rfl := Generator.ext hidx hmap
   simp [PLCell.id_def]
 
+/-! ### Faces of faces -/
+
+/-- The transport of orientations from a stratum `t` of `Y.cell i` to the greatest stratum of
+`Y.cell (Y.faceIdx i t)`: the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of
+the face at `t`, followed by `PLCell.Iso.orientationEquiv` along `Y.faceIso i t`. -/
+def faceOrientationEquiv (i : Y.ι) (t : (Y.cell i).Idx) :
+    (Y.cell i).orientation t ≃ₗ[ℤ] (Y.cell (Y.faceIdx i t)).orientation ⊤ :=
+  ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans <|
+    (Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top
+
+/-- `SymplecticGeometry.MFSet.faceOrientationEquiv` unfolded. -/
+theorem faceOrientationEquiv_def (i : Y.ι) (t : (Y.cell i).Idx) :
+    Y.faceOrientationEquiv i t =
+      ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans
+        ((Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top) :=
+  (rfl)
+
+/-- The coefficient of a face is the incidence map followed by the transport of orientations
+`SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
+theorem faceCoeff_eq_incidence_trans (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
+    Y.faceCoeff i s hs =
+      ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
+        (Y.faceOrientationEquiv i s) :=
+  (rfl)
+
+namespace Generator
+
+/-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
+of degree `n` with index `Y.faceIdx g.idx t`, whose map is that of `g` on the face at `t`, read
+through the inverse of the face identification `Y.faceIso g.idx t`. -/
+@[expose]
+def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
+  idx := Y.faceIdx g.idx t
+  dim_top := by rw [dim_top_faceIdx, ht]
+  map := ⟨fun x => g.map ((Y.faceIso g.idx t).symm x).val,
+    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx t).symm))⟩
+
+/-- The index of the face of a generator at `t` is the face index of its index at `t`. -/
+@[simp]
+theorem faceAt_idx {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : (g.faceAt t ht).idx = Y.faceIdx g.idx t :=
+  (rfl)
+
+/-- The map of the face of a generator at `t` is the map of the generator, read on the face at
+`t` through the inverse of the face identification. -/
+@[simp]
+theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
+    (g.faceAt t ht).map x = g.map ((Y.faceIso g.idx t).symm x).val :=
+  (rfl)
+
+/-- The face of a generator at a stratum of codimension one is its face at that stratum, as a
+stratum of dimension `n`. -/
+theorem face_eq_faceAt {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
+    g.face s hs = g.faceAt s (by have := g.dim_top; omega) :=
+  (rfl)
+
+/-- The map of a face of a face of a generator: for a stratum `u` of the face at `s` of the cell
+of `g`, the map of the face of `g.face s hs` at the image of `u` under `Y.faceIso g.idx s` is
+that of the face of `g` at `u.val`, through the isomorphism `eqToHom` of cells along
+`SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem face_face_map_apply {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (u : ((Y.cell g.idx).face s).Idx)
+    (hu : (Y.cell (Y.faceIdx g.idx s)).dim ⊤ =
+      (Y.cell (Y.faceIdx g.idx s)).dim ((Y.faceIso g.idx s).idxIso u) + 1)
+    (ht : (Y.cell g.idx).dim u.val = n) (x : Y.cell (Y.faceIdx _ ((Y.faceIso g.idx s).idxIso u))) :
+    ((g.face s hs).face ((Y.faceIso g.idx s).idxIso u) hu).map x =
+      (g.faceAt u.val ht).map
+        (ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx g.idx s u))) x) := by
+  dsimp only [face, faceAt, ContinuousMap.coe_mk]
+  refine congrArg g.map ?_
+  obtain ⟨y, rfl⟩ : ∃ y, Y.faceIso _ ((Y.faceIso g.idx s).idxIso u)
+      (PLCell.Iso.face (Y.faceIso g.idx s) u y) = x :=
+    ⟨(PLCell.Iso.face (Y.faceIso g.idx s) u).symm ((Y.faceIso _ _).symm x), by
+      rw [PLCell.hom_def, PLCell.Iso.apply_symm_apply, PLCell.Iso.apply_symm_apply]⟩
+  have hy := ConcreteCategory.congr_hom (Y.faceIso_faceIso g.idx s u) y
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hy
+  simp only [PLCell.hom_def] at *
+  rw [PLCell.Iso.symm_apply_apply, hy, PLCell.Iso.symm_apply_apply]
+  erw [PLCell.Iso.face_apply_coe, PLCell.Iso.symm_apply_apply]
+  exact (PLCell.faceFaceIso_apply_coe _ s u y).symm
+
+end Generator
+
 end Differential
 
 end MFSet
