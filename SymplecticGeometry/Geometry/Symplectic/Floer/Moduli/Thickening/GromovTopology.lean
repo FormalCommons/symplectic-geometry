@@ -13,7 +13,7 @@ public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
-import SymplecticGeometry.Topology.Constructions.RestrictPreimage
+import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 
 /-!
 # Marked thickened Floer trajectories and the Gromov topology
@@ -874,44 +874,40 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 trajectories is open exactly when, for every `r'`, its preimage under forgetting the marks is open
 in the space of classes of marked thickened trajectories with `r'` extra marks. -/
 theorem isOpen_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)} :
-    IsOpen s ↔ ∀ r', IsOpen (thickenedModuli.forgetMarks r' ⁻¹' s) := by
-  rw [thickenedModuli.topologicalSpace_def, isOpen_iSup_iff]
-  exact forall_congr' fun _ ↦ isOpen_coinduced
+    IsOpen s ↔ ∀ r', IsOpen (thickenedModuli.forgetMarks r' ⁻¹' s) :=
+  isOpen_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
 /-- **Continuous maps out of the Gromov topology on a thickened space.** A map out of a thickened
 space is continuous exactly when, for every `r'`, its composite with forgetting the marks is
 continuous on the space of classes of marked thickened trajectories with `r'` extra marks. -/
 theorem continuous_thickenedModuli_iff {Y : Type*} [TopologicalSpace Y]
     {g : thickenedModuli σ p q h 𝔰 A → Y} :
-    Continuous g ↔ ∀ r', Continuous (g ∘ thickenedModuli.forgetMarks r') := by
-  rw [thickenedModuli.topologicalSpace_def, continuous_iSup_dom]
-  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+    Continuous g ↔ ∀ r', Continuous (g ∘ thickenedModuli.forgetMarks r') :=
+  continuous_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
 /-- Forgetting the marks is continuous for the Gromov topologies. -/
 @[fun_prop]
 theorem thickenedModuli.continuous_forgetMarks (r' : ℕ) :
     Continuous (forgetMarks r' : markedThickenedModuli σ p q h 𝔰 A r' →
       thickenedModuli σ p q h 𝔰 A) :=
-  continuous_thickenedModuli_iff.1 continuous_id r'
+  continuous_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def r'
 
 /-- **Closed sets of the Gromov topology on a thickened space.** A set of classes of thickened
 trajectories is closed exactly when, for every `r'`, its preimage under forgetting the marks is
 closed in the space of classes of marked thickened trajectories with `r'` extra marks. -/
 theorem isClosed_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)} :
-    IsClosed s ↔ ∀ r', IsClosed (thickenedModuli.forgetMarks r' ⁻¹' s) := by
-  simp only [← isOpen_compl_iff, isOpen_thickenedModuli_iff, preimage_compl]
+    IsClosed s ↔ ∀ r', IsClosed (thickenedModuli.forgetMarks r' ⁻¹' s) :=
+  isClosed_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
 /-- **Continuous maps out of a closed set of a thickened space.** On a closed set `s` of classes
 of thickened trajectories, with the subspace topology, a map is continuous exactly when, for every
 `r'`, its composite with forgetting the marks is continuous on the preimage of `s` in the space of
-classes of marked thickened trajectories with `r'` extra marks. This is
-`IsClosed.continuous_iff_forall_comp_restrictPreimage` for the maps `forgetMarks r'`, by
-`isClosed_thickenedModuli_iff`. -/
+classes of marked thickened trajectories with `r'` extra marks.
+This is `IsClosed.continuous_iff_of_eq_iSup_coinduced` for the maps `forgetMarks r'`. -/
 theorem continuous_thickenedModuli_subtype_iff {s : Set (thickenedModuli σ p q h 𝔰 A)}
     (hs : IsClosed s) {Y : Type*} [TopologicalSpace Y] {g : s → Y} :
     Continuous g ↔ ∀ r', Continuous (g ∘ s.restrictPreimage (thickenedModuli.forgetMarks r')) :=
-  hs.continuous_iff_forall_comp_restrictPreimage thickenedModuli.continuous_forgetMarks
-    fun _ ↦ isClosed_thickenedModuli_iff.2
+  hs.continuous_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
 end SymplecticGeometry.Floer
 

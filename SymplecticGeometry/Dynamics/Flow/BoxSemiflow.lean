@@ -33,6 +33,10 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   steps of length at most one, over the times at which the orbit segments of a set of points lie
   in the box. It is `SymplecticGeometry.forall_mem_Icc_of_step` for `ℝ`, with the semigroup law
   supplied to the step.
+* `SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`,
+  `SymplecticGeometry.fst_flow_eq_zero_of_forall_flow_mem`: if the time-`v` maps, `0 < v ≤ 1`,
+  keep the stable axis `y = 0` (the unstable axis `x = 0`) on the box, then so do the orbit
+  segments in the box that start on it.
 * `SymplecticGeometry.IsBoxSemiflow.tendsto_flow_of_forall_flow_mem`: for a semiflow on the box
   that is continuous on `[0, 1] × box`, a limit of orbit segments in the box is one, and the flow
   passes to the limit along them.
@@ -90,6 +94,47 @@ theorem IsBoxSemiflow.forall_mem_Icc_of_step (hΦ : IsBoxSemiflow Φ r) {s : Set
   SymplecticGeometry.forall_mem_Icc_of_step h0 fun u hu v hv huv ↦ hstep u hu v hv huv fun x hx ↦
     have hux : u ∈ Icc 0 t := ⟨hu, by linarith [hv.1]⟩
     ⟨hst x hx u hux, hΦ.map_add v hv.1.le u hu x (hs hx) (hst x hx u hux)⟩
+
+/-- **Orbit segments in the box keep the stable axis.** Let `Φ` be a semiflow on the box
+`‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the stable axis `y = 0` on the box. If a
+point of the box on the stable axis has its orbit segment over `[0, t]`, `t ≥ 0`, in the box, then
+`Φ t` of it lies on the stable axis. -/
+theorem snd_flow_eq_zero_of_forall_flow_mem
+    (hΦ : IsBoxSemiflow Φ r)
+    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 = 0 → (Φ v x).2 = 0)
+    {q : Eₛ × Eᵤ} (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.2 = 0)
+    {t : ℝ} (ht : 0 ≤ t)
+    (hseg : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (Φ t q).2 = 0 :=
+  hΦ.forall_mem_Icc_of_step (s := {q}) (singleton_subset_iff.2 hq)
+    (fun x hx ↦ by rw [mem_singleton_iff.1 hx]; exact hseg) (P := fun u ↦ (Φ u q).2 = 0)
+    (by rw [hΦ.map_zero q hq, hq0])
+    (fun _ _ v hv _ horb hu ↦ by
+      obtain ⟨hqu, hqe⟩ := horb q (mem_singleton q)
+      rw [hqe]
+      exact hax v hv _ hqu hu) t ⟨ht, le_rfl⟩
+
+/-- **Orbit segments in the box keep the unstable axis.** Let `Φ` be a semiflow on the box
+`‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the unstable axis `x = 0` on the box. If a
+point of the box on the unstable axis has its orbit segment over `[0, t]`, `t ≥ 0`, in the box,
+then `Φ t` of it lies on the unstable axis. -/
+theorem fst_flow_eq_zero_of_forall_flow_mem
+    (hΦ : IsBoxSemiflow Φ r)
+    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.1 = 0 → (Φ v x).1 = 0)
+    {q : Eₛ × Eᵤ} (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.1 = 0)
+    {t : ℝ} (ht : 0 ≤ t)
+    (hseg : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (Φ t q).1 = 0 := by
+  -- Conjugating by `Prod.swap` exchanges the two axes.
+  have h := snd_flow_eq_zero_of_forall_flow_mem hΦ.swap
+    (fun v hv x hx hx0 ↦ by
+      rw [Prod.snd_swap]
+      exact hax v hv x.swap ⟨hx.2, hx.1⟩ (by rwa [Prod.fst_swap]))
+    (q := q.swap) ⟨hq.2, hq.1⟩ (by rwa [Prod.snd_swap]) ht
+    (fun u hu ↦ by rw [Prod.swap_swap]; exact ⟨(hseg u hu).2, (hseg u hu).1⟩)
+  rwa [Prod.swap_swap, Prod.snd_swap] at h
 
 /-- **Limits of orbit segments in the box.** Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r`
 with `(t, x) ↦ Φ t x` continuous on `[0, 1] × box`. If, along a nontrivial filter, the times
