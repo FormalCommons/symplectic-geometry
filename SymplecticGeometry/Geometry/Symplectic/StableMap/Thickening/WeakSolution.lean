@@ -217,11 +217,11 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
     (hw : ((c₀.toPresented A).b α, w₀) ∈ (σ α).source)
-    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
+    (hγ : ∀ γ, γ ≠ α → ((c₀.toPresented A).graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
     (hb : ∀ γ, (c₀.toPresented A).b γ ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
-    (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source)
+    (hu : ((c₀.toPresented A).graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source)
     {c : ℕ → thickened Jfam g n β A} (hc : Tendsto c atTop (𝓝 c₀)) :
     ∃ (N : ℕ) (ε₀ : OpenPartialHomeomorph ℂ ℂ) (ε : ℕ → OpenPartialHomeomorph ℂ ℂ),
       w₀ ∈ ε₀.source ∧ ContDiffOn ℝ 1 ε₀ ε₀.source ∧
@@ -341,11 +341,11 @@ theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
     (hw : ((c₀.toPresented A).b α, w₀) ∈ (σ α).source)
-    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
+    (hγ : ∀ γ, γ ≠ α → ((c₀.toPresented A).graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
     (hb : ∀ γ, (c₀.toPresented A).b γ ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
-    (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source)
+    (hu : ((c₀.toPresented A).graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source)
     {c : ℕ → thickened Jfam g n β A} (hc : Tendsto c atTop (𝓝 c₀)) :
     ∃ U : Set ℂ, IsOpen U ∧ w₀ ∈ U ∧
       ContDiffOn ℝ 1 (thickened.graphCoordInCharts A α (σ α) R y₀ c₀) U ∧
@@ -437,11 +437,11 @@ theorem thickened.continuousAt_fderiv_graphCoordInCharts
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
     (hw : ((c₀.toPresented A).b α, w₀) ∈ (σ α).source)
-    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
+    (hγ : ∀ γ, γ ≠ α → ((c₀.toPresented A).graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
     (hb : ∀ γ, (c₀.toPresented A).b γ ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
-    (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source) :
+    (hu : ((c₀.toPresented A).graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source) :
     ContinuousAt (fun q : thickened Jfam g n β A × ℂ ↦
       fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ q.1) q.2) (c₀, w₀) := by
   -- The thickened space is first countable, so it is enough to check sequences. The parameter
