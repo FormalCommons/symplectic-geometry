@@ -400,8 +400,9 @@ theorem cylinderConleyZehnderIndex_eq_sub (G : Type*) [NormedAddCommGroup G] [No
     (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t)) :
     cylinderConleyZehnderIndex R hX hω hH x hu' =
       cylinderConleyZehnderIndex R hX hω hH x hu -
-        2 * (hω.isNondegenerate.chernHomologyHom G (w'.cylinderHomologyClass w) : ℝ) :=
-  hu.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom G hω.isNondegenerate hu'
+        2 * (hω.isNondegenerate.chernHomologyHom G (w'.cylinderHomologyClass w) : ℝ) := by
+  rw [cylinderConleyZehnderIndex_def, cylinderConleyZehnderIndex_def]
+  exact hu.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom G hω.isNondegenerate hu'
     (R.isSymplecticFrame c) (R.frame_zero c) w w' hw hw' _ _
 
 /-- **The cylinder-change law for classes of cylinders.** Let `u`, `u'` be smooth cylinders from
