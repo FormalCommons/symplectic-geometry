@@ -25,7 +25,12 @@ variables, at each point of `{x₀} ×ˢ K x₀`, then a family `G : X → Compa
 (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image`). As in the proof of Mathlib's
 `Continuous.compacts_map'`, `G x` is the image of `{x} ×ˢ K x`, which depends continuously on
 `x`; a generating open set of the Vietoris topology around `G x₀`, given by an open `U ⊆ β`, is
-then handled through the interior of the preimage of `U` under `Function.uncurry F`.
+then handled through the interior of the preimage of `U` under `Function.uncurry F`. It is
+enough that `F` be continuous on a set `S` that contains `{x} ×ˢ K x` for `x` near `x₀`
+(`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousOn`). Then `{x} ×ˢ K x` is
+the image of a compact subset of the subspace `S`, which depends continuously on `x` at `x₀`
+since the map of compact sets induced by an inducing map is inducing (Mathlib's
+`Topology.IsInducing.compacts_map`), and `F` is continuous on `S`.
 
 More generally, for any uniform structure on a topological space `Y` that induces its topology,
 the neighbourhoods of a nonempty compact set in the Vietoris topology are those of the Hausdorff
@@ -212,6 +217,41 @@ theorem continuousAt_of_coe_eq_image {X α β : Type*} [TopologicalSpace X] [Top
     obtain ⟨rfl, hb⟩ : y = x ∧ b ∈ K x := by simpa [P] using hyb
     rw [mem_preimage, Function.comp_apply, mem_ofPred_eq, hGx]
     exact ⟨F y b, mem_image_of_mem _ hb, interior_subset (s := Function.uncurry F ⁻¹' V) hbV⟩
+
+/-- Let `K : X → Compacts α` be continuous at `x₀`, and let `F : X → α → β` be continuous, as a
+function of two variables, on a set `S` that contains `{x} ×ˢ K x` for every `x` near `x₀`. A
+family `G` of compact sets with `G x = F x '' K x` for `x` near `x₀` is continuous at `x₀`. -/
+theorem continuousAt_of_coe_eq_image_of_continuousOn {X α β : Type*} [TopologicalSpace X]
+    [TopologicalSpace α] [TopologicalSpace β] {K : X → Compacts α} {x₀ : X}
+    (hK : ContinuousAt K x₀) {F : X → α → β} {S : Set (X × α)}
+    (hF : ContinuousOn (Function.uncurry F) S) (hS : ∀ᶠ x in 𝓝 x₀, ∀ a ∈ K x, (x, a) ∈ S)
+    {G : X → Compacts β} (hG : ∀ᶠ x in 𝓝 x₀, (G x : Set β) = F x '' K x) :
+    ContinuousAt G x₀ := by
+  classical
+  -- Near `x₀`, `{x} ×ˢ K x` is the image of a compact set `L x` of the subspace `S`, which
+  -- depends continuously on `x` at `x₀` since `S` carries the induced topology.
+  have hi : IsInducing (Subtype.val : S → X × α) := .subtypeVal
+  have hP (x : X) (hx : ∀ a ∈ K x, (x, a) ∈ S) :
+      ({x} ×ˢ K x : Compacts (X × α)) ∈ range (Compacts.map _ hi.continuous) := by
+    rw [range_map hi]
+    rintro ⟨y, a⟩ hya
+    obtain ⟨rfl, ha⟩ : y = x ∧ a ∈ K x := by simpa using hya
+    exact ⟨⟨(y, a), hx a ha⟩, rfl⟩
+  let L : X → Compacts S := fun x ↦ if hx : ∀ a ∈ K x, (x, a) ∈ S then (hP x hx).choose else ⊥
+  have hL : ∀ᶠ x in 𝓝 x₀, Compacts.map _ hi.continuous (L x) = {x} ×ˢ K x :=
+    hS.mono fun x hx ↦ by
+      simp only [L, dite_eq_left hx]
+      exact (hP x hx).choose_spec
+  have hLc : ContinuousAt L x₀ := by
+    rw [hi.compacts_map.continuousAt_iff]
+    exact (continuous_prod.continuousAt.comp (continuous_singleton.continuousAt.prodMk hK)).congr
+      (hL.mono fun x hx ↦ hx.symm)
+  refine (hF.domRestrict.compacts_map.continuousAt.comp hLc).congr ?_
+  filter_upwards [hG, hL] with x hGx hLx
+  refine Compacts.ext ?_
+  rw [Function.comp_apply, coe_map, Set.domRestrict_eq, Set.image_comp, ← coe_map hi.continuous,
+    hLx, coe_prod, coe_singleton, Set.singleton_prod, Set.image_image, hGx]
+  simp only [Function.uncurry_apply_pair]
 
 /-- **The compact subsets of a pseudo-metrizable space form a pseudo-metrizable space** for the
 Vietoris topology: for any pseudo-metric inducing the topology of `α`, the Hausdorff uniform

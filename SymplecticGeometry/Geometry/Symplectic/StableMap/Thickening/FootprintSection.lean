@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
 # Local sections of the footprint maps
@@ -43,6 +44,11 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   the base that they give, continuous near `c₀`. At `c₀` the section takes the given
   representative of `d`; elsewhere it takes the extension of the class given by
   `thickened.exists_restrict_eq_transition`.
+* `SymplecticGeometry.StableMap.thickened.continuousAt_extend`: this section is continuous at
+  `c₀`. Its parameter and its vectors are those of the class at the data of `A` and `0` at those
+  of `B \ A`. Its image in the charts is that of the class, with the coordinates at `B \ A` read
+  through the continuous maps of the transitions, so it varies continuously by
+  `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousOn`.
 
 ## References
 
@@ -372,6 +378,151 @@ theorem thickened.exists_extend
     y₀, hy₀, hz₀, rfl, ζ, fun γ hγ k ↦ (hζc γ hγ k).mono fun c hc ↦ hO'O hc γ hγ, hζ₀', h₀, e,
     t, b, he', fun γ hγ ↦ ⟨(hbc γ hγ).mono fun c hc ↦ hO'O hc γ hγ, hb₀ γ hγ⟩,
     fun c hc ↦ ⟨Y c, hY c, hZ c, (hYO c hc).1, rfl, (hYO c hc).2⟩⟩
+
+open scoped TauCeti.ComplexManifold in
+/-- **Near the image of a point of the zero set, the footprint map has a section continuous at
+that image.** Let `Jfam`, `A`, `α ∈ A`, `B`, `𝒰` and `d` be as in `thickened.exists_extend`, and
+let `c₀` be the image of `d` under the footprint map. Then there are an open neighbourhood `O` of
+`c₀` and a map `s` from the thickened space of `A` to the zero set of the Kuranishi maps of the
+data of `B \ A`, with `s c₀ = d` and `footprintMap h (s c) = c` for `c ∈ O`, that is continuous
+at `c₀`.
+
+The section is that of `thickened.exists_extend`. Since `B` is not empty, the topology of its
+thickened space is induced by the graph map (`isEmbedding_graph`). The parameter of `s c` and its
+vectors at the data of `A` are those of `c`, and its vectors at the data of `B \ A` vanish. Its
+image in the charts is the image of that of `c` under a map that keeps the coordinates at the data
+of `A` and reads those at `B \ A` through the continuous maps of the transitions
+(`ThickenedMap.coe_chartImage_eq_image_restrict`), at the positions of new marks given by
+`thickened.chartBase A α c` and the maps `ζ γ k`, which are continuous near `c₀`.
+
+This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
+theorem thickened.continuousAt_extend
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
+    (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r)
+    (d : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    ∃ O : Set (thickened Jfam g n β A), IsOpen O ∧ footprintMap h d ∈ O ∧
+      ∃ s : thickened Jfam g n β A →
+          kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B,
+        s (footprintMap h d) = d ∧ (∀ c ∈ O, footprintMap h (s c) = c) ∧
+        ContinuousAt s (footprintMap h d) := by
+  obtain ⟨O, hO, hc₀, -, s, hs₀, hsO, _, _, _, _, ζ, hζ, _, _, _, t, _, _, _, hcl⟩ :=
+    thickened.exists_extend hJ hA α h h𝒰 hB d
+  refine ⟨O, hO, hc₀, s, hs₀, hsO, ?_⟩
+  set c₀ := footprintMap h d
+  have hA' : A ≠ ∅ := Finset.ne_empty_of_mem α.property
+  have hB' : B ≠ ∅ := Finset.ne_empty_of_mem (h α.property)
+  have hOn : O ∈ 𝓝 c₀ := hO.mem_nhds hc₀
+  rw [Topology.IsInducing.subtypeVal.continuousAt_iff,
+    (isEmbedding_graph hB').isInducing.continuousAt_iff]
+  -- The parameter of `s c` is that of `c`.
+  have h₁ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).1) c₀ := by
+    refine (thickened.continuous_param_of_ne_empty hA').continuousAt.congr ?_
+    filter_upwards [hOn] with c hc
+    rw [fst_graph, ← thickened.param_footprintMap h, hsO c hc]
+  -- The vectors of `s c` are those of `c` at the data of `A`, and `0` at those of `B \ A`.
+  classical
+  have h₃ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).2.2) c₀ := by
+    refine ContinuousAt.congr (f := fun c (γ : B) ↦ if hγ : γ.val ∈ A then
+      (graph Jfam β A c).2.2 ⟨γ.val, hγ⟩ else 0) (continuous_pi fun γ ↦ ?_).continuousAt ?_
+    · by_cases hγ : γ.val ∈ A
+      · simp only [hγ, ↓reduceDIte]
+        exact (continuous_apply _).comp (continuous_snd_snd_graph hA')
+      · simp only [hγ, ↓reduceDIte]
+        exact continuous_const
+    filter_upwards [hOn] with c hc
+    funext γ
+    by_cases hγ : γ.val ∈ A
+    · have := congrArg (fun c' ↦ (graph Jfam β A c').2.2 ⟨γ.val, hγ⟩) (hsO c hc)
+      simp only [graph_footprintMap, Finset.restrict₂] at this
+      rw [dite_eq_left hγ, ← this]
+    · have hk : (graph Jfam β B (s c).val).2.2 γ = kuranishi B γ (s c).val := by
+        induction (s c).val using CategoryTheory.ObjectProperty.IsoClasses.ind with
+        | h x hx => simp
+      rw [dite_eq_right hγ, hk, mem_kuranishiZeroSet.mp (s c).property γ hγ]
+  -- The image in the charts of `s c` is the image of that of `c` under a map `Ψ'` that is
+  -- continuous on the set `S` of pairs `(c, q)` with `c ∈ O` and `q` over
+  -- `thickened.chartBase A α c`.
+  have hb (c) (hc : c ∈ O) (γ : B) (hγ : γ.val ∉ A) :
+      ∃ (hp : (thickened.chartBase A α c, fun k ↦ ζ γ hγ k c) ∈
+        α.val.chart.newMarkPositions γ.val.r), ⟨_, hp⟩ ∈ (t γ hγ).O := by
+    obtain ⟨y, hy, hz, hyc, -, hQ⟩ := hcl c hc
+    obtain ⟨hp, hO', -⟩ := hQ γ hγ
+    have hyb : thickened.chartBase A α c = y.b ⟨α, h α.property⟩ := by
+      rw [← hyc, thickened.chartBase_mk, ThickenedMap.restrict_b]
+    rw [hyb]
+    exact ⟨hp, hO'⟩
+  let S : Set (thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X))) :=
+    {p | p.1 ∈ O ∧ α.val.chart.family.proj (p.2.2 α) = thickened.chartBase A α p.1}
+  let σ (γ : B) (hγ : γ.val ∉ A) (p : S) : (t γ hγ).O :=
+    ⟨⟨_, (hb _ p.property.1 γ hγ).fst⟩, (hb _ p.property.1 γ hγ).snd⟩
+  have hσ (γ : B) (hγ : γ.val ∉ A) : Continuous (σ γ hγ) :=
+    (((thickened.continuous_chartBase α).comp (continuous_fst.comp continuous_subtypeVal)).prodMk
+      (continuous_pi fun k ↦ (hζ γ hγ k).comp_continuous
+        (continuous_fst.comp continuous_subtypeVal) fun p ↦ p.property.1)).subtype_mk
+      _ |>.subtype_mk _
+  let Ψ : S → M × ((γ : B) → γ.val.chart.X) := fun p ↦ (p.val.2.1, fun γ ↦
+    if hγ : γ.val ∈ A then p.val.2.2 ⟨γ.val, hγ⟩ else
+      γ.val.chart.fibreHomeomorph ((t γ hγ).base (σ γ hγ p))
+        (((t γ hγ).iso (σ γ hγ p)).toIso.gluedCurveHomeomorph
+          ((α.val.chart.fibreHomeomorph (thickened.chartBase A α p.val.1)).symm
+            ⟨p.val.2.2 α, α.val.chart.family.mem_fibre_iff.mpr p.property.2⟩)))
+  have hΨ : Continuous Ψ := by
+    refine (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
+      (continuous_pi fun γ ↦ ?_)
+    by_cases hγ : γ.val ∈ A
+    · simp only [hγ, ↓reduceDIte]
+      exact (continuous_apply _).comp
+        (continuous_snd.comp (continuous_snd.comp continuous_subtypeVal))
+    · simp only [hγ, ↓reduceDIte]
+      exact (t γ hγ).continuous_fibreHomeomorph_iso.comp (((hσ γ hγ).prodMk
+        ((continuous_apply α).comp (continuous_snd.comp (continuous_snd.comp
+          continuous_subtypeVal)))).subtype_mk fun p ↦ p.property.2)
+  -- `Ψ` extended to all pairs.
+  let Ψ' (c : thickened Jfam g n β A) (q : M × ((a : A) → a.val.chart.X)) :
+      M × ((γ : B) → γ.val.chart.X) :=
+    if hp : (c, q) ∈ S then Ψ ⟨(c, q), hp⟩ else Classical.choice (thickened.nonempty_prod_pi d.val)
+  have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
+    continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
+      by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
+        ↓reduceDIte])
+  have h₂ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).2.1) c₀ := by
+    refine TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousOn
+      ((continuous_fst_snd_graph hA').continuousAt) hΨ' ?_ ?_
+    · filter_upwards [hOn] with c hc q hq
+      exact ⟨hc, thickened.proj_eq_chartBase_of_mem α hq⟩
+    filter_upwards [hOn] with c hc
+    obtain ⟨y, hy, hz, hyc, hys, hQ⟩ := hcl c hc
+    choose hp hO' _ _ hchart using hQ
+    have hgc : (graph Jfam β A c).2.1 = (y.restrict h hz).chartImage := by
+      rw [← hyc, graph_mk]
+    rw [← hys, graph_mk, ThickenedMap.coe_chartImage_eq_image_restrict h y hz α t hp hO' hchart
+      (Ψ' c) ?_, hgc]
+    intro q hq
+    have hq' : q ∈ (graph Jfam β A c).2.1 := hgc ▸ hq
+    have hH : (c, q) ∈ S := ⟨hc, thickened.proj_eq_chartBase_of_mem α hq'⟩
+    rw [show Ψ' c q = Ψ ⟨(c, q), hH⟩ from dite_eq_left hH]
+    refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hq₁ ↦ ?_⟩
+    simp only [Ψ, hγ, ↓reduceDIte]
+    -- The two positions of new marks agree, and the value of the transition map depends only on
+    -- the position and the point.
+    have key : ∀ (s₁ s₂ : (t γ hγ).O), s₁ = s₂ → ∀ (x : α.val.chart.X)
+        (h₁ : α.val.chart.family.proj x = s₁.val.val.1)
+        (h₂ : α.val.chart.family.proj x = s₂.val.val.1),
+        (γ.val.chart.fibreHomeomorph ((t γ hγ).base s₁)
+          (((t γ hγ).iso s₁).toIso.gluedCurveHomeomorph
+            ((α.val.chart.fibreHomeomorph s₁.val.val.1).symm
+              ⟨x, α.val.chart.family.mem_fibre_iff.mpr h₁⟩)) : γ.val.chart.X) =
+        γ.val.chart.fibreHomeomorph ((t γ hγ).base s₂)
+          (((t γ hγ).iso s₂).toIso.gluedCurveHomeomorph
+            ((α.val.chart.fibreHomeomorph s₂.val.val.1).symm
+              ⟨x, α.val.chart.family.mem_fibre_iff.mpr h₂⟩)) := by
+      rintro s₁ _ rfl x _ _
+      rfl
+    exact key (σ γ hγ ⟨(c, q), hH⟩) ⟨⟨_, hp γ hγ⟩, hO' γ hγ⟩
+      (Subtype.ext (Subtype.ext (Prod.ext (hH.2.symm.trans hq₁) rfl))) _ hH.2 hq₁
+  exact h₁.prodMk (h₂.prodMk h₃)
 
 end StableMap
 
