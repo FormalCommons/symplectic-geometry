@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.Geometry.Manifold.MFDeriv.FamilyVariation
 

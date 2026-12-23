@@ -20,7 +20,7 @@ import TauCeti.Geometry.Symplectic.Floer.Tameness
 Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex on a compact manifold
 `M`. The simplex is compact, so the estimates that Tau Ceti proves for one almost complex structure
 or one Hamiltonian, or for a compact family of them, hold with one constant for all the data of
-`σ`. This file proves three of them, after two regularity statements that the uses of these bounds
+`σ`. This file proves three of them, after a regularity statement that the uses of these bounds
 share:
 
 * `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`: for a map `g` into the simplex that
@@ -28,10 +28,6 @@ share:
   point of `M`, are `Cᵏ` jointly in `q ∈ S` and the point of the chart, from
   `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn` applied to the smooth
   extension of `σ.J` given by `Floer.JHSimplex.exists_contDiffOn_J`; it needs no compactness;
-* `Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`: for maps `c` into the simplex
-  and `γ` into `M`, both continuous at `x₀`, the structure `σ.J (c x)` at `γ x`, read in the
-  tangent coordinates at `γ x₀`, is continuous at `x₀`; near `x₀` it is the reading in the chart
-  at `γ x₀` of the same smooth extension, taken at the chart point of `γ x`;
 
 * `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`: for a `C¹` map `e : M → F` into a
   normed space there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J` of every point
@@ -78,7 +74,7 @@ symplectic forms of `σ.isNondegenerate`.
 public section
 
 open Function Set TauCeti
-open scoped Manifold Topology TauCeti.ComplexManifold
+open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry.Floer.JHSimplex
 
@@ -103,40 +99,6 @@ theorem contDiffOn_almostComplexInChartAt_J_comp (σ : JHSimplex ω n) {Q : Type
   exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
     (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
     (fun _ hq ↦ hq.1) fun q hq ↦ ⟨(g q.1).property, hq.2⟩
-
-/-- **Continuity in tangent coordinates of the structures of a family over the simplex.** Let
-`c : X → orderPolytope (Fin n)` and `γ : X → M` be continuous at `x₀`. Then the structure of the
-point `c x` of the simplex at the point `γ x` of `M`, read in the tangent coordinates at `γ x₀`, is
-continuous at `x₀`. -/
-theorem continuousAt_inCoordinates_toEndomorphism_J (σ : JHSimplex ω n) {X : Type*}
-    [TopologicalSpace X] {c : X → orderPolytope (Fin n)} {γ : X → M} {x₀ : X}
-    (hc : ContinuousAt c x₀) (hγ : ContinuousAt γ x₀) :
-    ContinuousAt (fun x ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
-      (γ x₀) (γ x) (γ x₀) (γ x) ((σ.J (c x)).toEndomorphism (γ x))) x₀ := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  have hsrc : ∀ᶠ x in 𝓝 x₀, γ x ∈ (extChartAt I (γ x₀)).source :=
-    hγ.preimage_mem_nhds (extChartAt_source_mem_nhds (γ x₀))
-  -- The reading of the extension `J'` in the chart at `γ x₀`, at the point of `γ x` in the chart,
-  -- is continuous at `x₀` ...
-  have hcont : ContinuousAt (fun x ↦ Floer.almostComplexInChartAt I (γ x₀)
-      (fun z ↦ (J' z).almostComplexStructureAt) ((c x : Fin n → ℝ), extChartAt I (γ x₀) (γ x)))
-      x₀ :=
-    (continuousWithinAt_univ _ _).1 <| ((hJ' (γ x₀)).continuousOn.continuousWithinAt
-      ⟨(c x₀).property, mem_extChartAt_target (γ x₀)⟩).comp_of_preimage_mem_nhdsWithin
-      ((continuous_subtypeVal.continuousAt.comp hc).prodMk
-        ((continuousAt_extChartAt (γ x₀)).comp hγ)).continuousWithinAt
-      (by
-        rw [nhdsWithin_univ]
-        filter_upwards [hsrc] with x hx
-        exact ⟨(c x).property, (extChartAt I (γ x₀)).map_source hx⟩)
-  -- ... and near `x₀`, where `γ x` lies in the chart, it is the structure in tangent coordinates.
-  refine hcont.congr ?_
-  filter_upwards [hsrc] with x hx
-  ext v
-  rw [← SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt,
-    Floer.almostComplexInChartAt_apply, (extChartAt I (γ x₀)).left_inv hx, hJ'σ,
-    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
 
 variable [CompactSpace M]
 
