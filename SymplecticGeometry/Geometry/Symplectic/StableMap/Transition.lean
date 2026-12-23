@@ -375,9 +375,9 @@ theorem base_center (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) : t.base �
 variable (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀)
 
 /-- **The continuous map of a transition.** At a position `s ∈ O` and a point `x` of the total
-space of `c` over the base point of `s`, it takes the point of the total space of `c'` that the
-arrow `iso s` gives to the point of the normalization over `x`. It is continuous, nodes included
-(`Transition.continuous_fibreMap`). -/
+space of `c` over the base point of `s`, it is the image, in the total space of `c'`, of the point
+of the glued curve over `x` under the homeomorphism of glued curves that the arrow `iso s` gives.
+It is continuous, nodes included (`Transition.continuous_fibreMap`). -/
 def fibreMap : {p : t.O × c.X // c.family.proj p.2 = p.1.val.val.1} → c'.X := fun p ↦
   (c'.fibreHomeomorph (t.base p.val.1) ((t.iso p.val.1).toIso.gluedCurveHomeomorph
     ((c.fibreHomeomorph p.val.1.val.val.1).symm
