@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
 # The negative gradient field read in a chart at a critical point
@@ -32,6 +33,10 @@ atlas, in `SymplecticGeometry.Geometry.Manifold.VectorField.Chart`:
 When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is moreover
 `C¹` on the target of `q`, by `ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`.
 
+The derivative along `-∇f` of a map to a normed space, differentiable at a point `x`, is the
+velocity at time `0` of that map along the orbit of `x`. For a chart `q`, this velocity is not `0`
+when `x` is not a critical point, since `-∇f x ≠ 0` and the derivative of `q` is injective.
+
 ## Main results
 
 * `SymplecticGeometry.mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt`: the coordinate field
@@ -43,6 +48,10 @@ When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` 
   `V : E → E` that vanishes at `0` with derivative `A` there.
 * `SymplecticGeometry.contDiffAt_mpullback_symm_neg_mgradient`: in a chart of the maximal `C²`
   atlas, that coordinate field is `C¹`.
+* `SymplecticGeometry.mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow`: the derivative of a
+  map along `-∇f` is its velocity along the orbit.
+* `SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`: a chart reads the orbit through a point
+  that is not critical with nonzero velocity.
 -/
 
 public section
@@ -137,6 +146,44 @@ theorem contDiffAt_mpullback_symm_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) �
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   exact ((contMDiff_neg_mgradient_one hf) _).contDiffAt_mpullback_symm_of_mem_maximalAtlas
     (by norm_num) hq hz
+
+/-- **The derivative along `-∇f` is the velocity along the orbit.** Let `ψ` be a map from `M` to a
+normed space that is differentiable at `x`. Then the derivative of `ψ` at `x` applied to
+`-∇f x` is the derivative at time `0` of `t ↦ ψ (negGradientFlow g hf t x)`. -/
+theorem mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ψ : M → F} {x : M}
+    (hψ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) ψ x) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mvfderiv 𝓘(ℝ, E) ψ x (-mgradient 𝓘(ℝ, E) f x) =
+      deriv (fun t ↦ ψ (negGradientFlow g hf t x)) 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hγ := isMIntegralCurve_negGradientFlow g hf x 0
+  beta_reduce at hγ
+  rw [Flow.map_zero_apply] at hγ
+  have h := Manifold.hasDerivAt_comp_curve (g := ψ) (γ := fun t ↦ negGradientFlow g hf t x)
+    (t := 0) (by rwa [Flow.map_zero_apply]) hγ
+  rw [Flow.map_zero_apply] at h
+  exact h.deriv.symm
+
+/-- **A chart reads the orbit through a point that is not critical with nonzero velocity.** Let
+`q` be a chart of the maximal `C¹` atlas of `M` and `x` a point of its source that is not a
+critical point of `f`. Then the derivative at time `0` of `t ↦ q (negGradientFlow g hf t x)` is
+not `0`. -/
+theorem deriv_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {x : M}
+    (hx : x ∈ q.source) (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) :
+    deriv (fun t ↦ q (negGradientFlow g hf t x)) 0 ≠ 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [← mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+    (mdifferentiableAt_of_mem_maximalAtlas hq hx)]
+  intro h0
+  have hinv := isInvertible_mfderiv_extend hq hx
+  rw [OpenPartialHomeomorph.extend_coe, modelWithCornersSelf_coe, Function.id_comp] at hinv
+  -- `-∇f x ≠ 0`, since `x` is not a critical point, and the derivative of `q` is injective.
+  refine hxc (mem_criticalPoints.2 (mvfderiv_eq_zero_iff.1 (mgradient_eq_zero_iff.1
+    (neg_eq_zero.1 (hinv.injective ?_)))))
+  rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply, map_zero]
+  exact congrArg _ h0
 
 end SymplecticGeometry
 
