@@ -28,9 +28,9 @@ homeomorphism from an open set of `Moduli (Option L)` onto an open set of `Modul
 The open set is `uniqueCoordLocus t` (`ProjOpen.lean`), the points at which at most one label
 has the coordinate of the new mark, cut down to the points where the coordinate is finite. On
 `uniqueCoordLocus t` a point is the only point of its fibre with its coordinate
-(`eq_of_proj_eq_of_apply_snoc_eq`), which gives injectivity, and there the map
+(`eq_of_proj_eq_of_apply_snocNone_eq`), which gives injectivity, and there the map
 `y ↦ (proj h y, y q)` into `Moduli L × OnePoint ℂ` sends neighbourhoods to neighbourhoods
-(`image_prodMk_proj_apply_snoc_mem_nhds`), which gives openness.
+(`image_prodMk_proj_apply_snocNone_mem_nhds`), which gives openness.
 
 Every point off the node locus is in the source of the chart for a suitable triple. It lies in
 `uniqueCoordLocus t` for some `t` (`exists_mem_uniqueCoordLocus_of_notMem_nodeLocus`), so it is
@@ -104,20 +104,20 @@ private noncomputable def projCoordOpenPartialHomeomorph (h : 3 ≤ Fintype.card
     Moduli.nonempty_iff.2 (by rw [Fintype.card_option]; omega)
   .ofContinuousOpenRestrict
     (InjOn.toPartialEquiv
-      (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)))
+      (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone))
       (uniqueCoordLocus t)
-      fun _ hw _ _ hy ↦ (eq_of_proj_eq_of_apply_snoc_eq t h hw (congrArg Prod.fst hy).symm
+      fun _ hw _ _ hy ↦ (eq_of_proj_eq_of_apply_snocNone_eq t h hw (congrArg Prod.fst hy).symm
         (congrArg Prod.snd hy).symm).symm)
     ((continuous_proj h).prodMk (Moduli.continuous_coe_apply _)).continuousOn
-    (TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ hU ↦ image_prodMk_proj_apply_snoc_mem_nhds t h
-      hw (inter_mem hU ((isOpen_uniqueCoordLocus t).mem_nhds hw)))
+    (TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ hU ↦
+      image_prodMk_proj_apply_snocNone_mem_nhds t h hw
+        (inter_mem hU ((isOpen_uniqueCoordLocus t).mem_nhds hw)))
     (isOpen_uniqueCoordLocus t)
 
 private theorem projCoordOpenPartialHomeomorph_apply (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L)
     (y : Moduli (Option L)) :
     projCoordOpenPartialHomeomorph h t y = (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :=
+      t.snocNone) :=
   rfl
 
 private theorem projCoordOpenPartialHomeomorph_source (h : 3 ≤ Fintype.card L)
@@ -140,9 +140,8 @@ variable (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L)
 /-- The value of `fibreCoordChart h t` at a point: its image under `proj h`, and its value at the
 quadruple `some (t 0), some (t 1), some (t 2), none` read in `ℂ`. -/
 theorem fibreCoordChart_apply (y : Moduli (Option L)) :
-    fibreCoordChart h t y = (proj h y, OnePoint.affineChart ((y : (Fin 4 ↪ Option L) →
-      OnePoint ℂ) (Fin.Embedding.snoc (t.trans Function.Embedding.some)
-        t.none_notMem_range_trans_some))) := by
+    fibreCoordChart h t y =
+      (proj h y, OnePoint.affineChart ((y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone)) := by
   simp [fibreCoordChart, projCoordOpenPartialHomeomorph_apply]
 
 /-- The first component of `fibreCoordChart h t` is the projection `proj h`. -/
@@ -153,9 +152,7 @@ theorem fst_fibreCoordChart (y : Moduli (Option L)) : (fibreCoordChart h t y).1 
 /-- The source of `fibreCoordChart h t`: the points of `uniqueCoordLocus t` at which the value at
 the quadruple `some (t 0), some (t 1), some (t 2), none` is finite. -/
 theorem fibreCoordChart_source : (fibreCoordChart h t).source = uniqueCoordLocus t ∩
-    {y | (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) ≠
-        OnePoint.infty} := by
+    {y | (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone ≠ OnePoint.infty} := by
   ext y
   simp [fibreCoordChart, projCoordOpenPartialHomeomorph_source,
     projCoordOpenPartialHomeomorph_apply]
@@ -165,16 +162,14 @@ theorem fibreCoordChart_source : (fibreCoordChart h t).source = uniqueCoordLocus
 finite. -/
 theorem mem_fibreCoordChart_source_iff {y : Moduli (Option L)} :
     y ∈ (fibreCoordChart h t).source ↔ y ∈ uniqueCoordLocus t ∧
-      (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) ≠
-          OnePoint.infty := by
+      (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone ≠ OnePoint.infty := by
   simp [fibreCoordChart_source]
 
 /-- On its source, the second component of `fibreCoordChart h t` is the value at the quadruple
 `some (t 0), some (t 1), some (t 2), none`. -/
 theorem coe_snd_fibreCoordChart {y : Moduli (Option L)} (hy : y ∈ (fibreCoordChart h t).source) :
-    ((fibreCoordChart h t y).2 : OnePoint ℂ) = (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) := by
+    ((fibreCoordChart h t y).2 : OnePoint ℂ) =
+      (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone := by
   rw [fibreCoordChart_apply, OnePoint.coe_affineChart_of_ne_infty
     ((mem_fibreCoordChart_source_iff h t).1 hy).2]
 
@@ -190,11 +185,10 @@ theorem proj_fibreCoordChart_symm {p : Moduli L × ℂ} (hp : p ∈ (fibreCoordC
 
 /-- On the target of `fibreCoordChart h t`, the value of its inverse at the quadruple
 `some (t 0), some (t 1), some (t 2), none` is the second component. -/
-theorem apply_snoc_fibreCoordChart_symm {p : Moduli L × ℂ}
+theorem apply_snocNone_fibreCoordChart_symm {p : Moduli L × ℂ}
     (hp : p ∈ (fibreCoordChart h t).target) :
-    ((fibreCoordChart h t).symm p : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-        p.2 := by
+    ((fibreCoordChart h t).symm p : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone =
+      p.2 := by
   rw [← coe_snd_fibreCoordChart h t ((fibreCoordChart h t).map_target hp),
     (fibreCoordChart h t).right_inv hp]
 
@@ -210,10 +204,9 @@ theorem TreeCurve.toModuli_addMark_mem_fibreCoordChart_source_iff [DecidableEq L
         (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data ∧ x = Quotient.mk _ ⟨v, z⟩ ∧
           C.pointToward v (t 2) ≠ z := by
   have key {v : C.V} {z : OnePoint ℂ} (hv : Function.Injective fun k ↦ C.pointToward v (t k)) :
-      (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios
-          (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) ≠
+      (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios t.snocNone ≠
         OnePoint.infty ↔ C.pointToward v (t 2) ≠ z := by
-    rw [C.crossRatios_addMark_snoc _ hv, pointTowardPoint_mk_self, Ne,
+    rw [C.crossRatios_addMark_snocNone _ hv, pointTowardPoint_mk_self, Ne,
       OnePoint.crossRatio_eq_infty_iff, not_or, not_not,
       and_iff_right (Fin.injective_three_iff.1 hv)]
     exact ne_comm
