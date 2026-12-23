@@ -820,7 +820,8 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
   refine Eq.trans ?_
     (Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_right _ _ _).symm
   rw [twoStepSliceOrientationSheafIso_hom]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ConcreteCategory.comp_apply]
+  -- The last two steps stay together, as the stalk lemma of the pushforward reads them.
+  rw [TopCat.Sheaf.stalkFunctor_map_comp_hom_apply, TopCat.Sheaf.stalkFunctor_map_comp_hom_apply]
   set t := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
     (h.twoStepSliceFstIso k).hom.hom s with ht
   have hhead := h.stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom k
