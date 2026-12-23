@@ -17,7 +17,9 @@ For `I ⊆ J`, the group `Γ_J` acts on the part `W_IJ = regZeroSetSlice h` of t
 `Z_J` that lies in the slice over `X_I^reg`, by the restriction of its action on `Z_J`
 (`TauCeti.ImplicitAtlasWithBoundary.mapsTo_restrictAction_regZeroSetSlice`), and the footprint
 map `ψ_IJ : W_IJ → Z_I` intertwines this action with the action of `Γ_I` through the restriction
-`Γ_J → Γ_I` (`TauCeti.ImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_restrictAction`).
+`Γ_J → Γ_I` (`TauCeti.ImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_restrictAction`);
+so does the inclusion of `W_IJ` in the slice of `X_J^reg` over `X_I^reg`, with the action of `Γ_J`
+on both (`TauCeti.ImplicitAtlasWithBoundary.ofHom_regZeroSetSliceInclusion_restrictAction`).
 This file shows that the comparison isomorphisms of
 `SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf` are `Γ_J`-equivariant
 (`SymplecticGeometry.EquivariantStructure.IsHom`):
@@ -45,8 +47,7 @@ the slice isomorphism for the normal coordinate `s_(J∖I)`
 (`SymplecticGeometry.IsNormalCoordinate.isHom_sliceOrientationSheafIso_hom`), and the isomorphism
 along the local homeomorphism `regLocusSliceFootprint h`
 (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`). The normal
-coordinate `s_(J∖I)` is `Γ_J`-equivariant by the field `kuranishi_act` of the atlas, computed as
-in the proof of Tau Ceti's `TauCeti.ImplicitAtlas.localHomologyMap_act_eq_sign_det_mul_smul`.
+coordinate `s_(J∖I)` is `Γ_J`-equivariant by `TauCeti.ImplicitAtlas.Core.kuranishiSdiff_act`.
 
 ## References
 
@@ -92,6 +93,23 @@ theorem ofHom_regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I �
   exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J)) _ _ _
     g x))
 
+/-- The inclusion `W_IJ → regLocusSlice h` intertwines the actions of `Γ_J` on `W_IJ` and on the
+slice of `X_J^reg` over `X_I^reg`, both restricted from its action on `X_J^reg`, as maps of
+`TopCat`. -/
+theorem ofHom_regZeroSetSliceInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
+    (g : (α : J) → Γ α) (x : TopCat.of (𝒜.regZeroSetSlice h)) :
+    ofHom (𝒜.regZeroSetSliceInclusion h)
+        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
+          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
+            (𝒜.mapsTo_regLocusAct_regZeroSet J))
+          (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g x) =
+      restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+        (𝒜.mapsTo_regLocusAct_regLocusSlice h) g (ofHom (𝒜.regZeroSetSliceInclusion h) x) :=
+  Subtype.ext <| by
+    simp only [ConcreteCategory.hom_ofHom, coe_regZeroSetSliceInclusion_apply,
+      restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)),
+      restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J))]
+
 /-- **The slice comparison over the regular zeros is `Γ_J`-equivariant**, for `I ⊆ J`: the
 isomorphism `regZeroSetSliceNormalOrientationIso` intertwines the action of `Γ_J` on the
 restriction to `W_IJ` of the orientation sheaf of `X_J^reg`, twisted by `k ⊗ o(E_(J∖I))` with
@@ -113,17 +131,7 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  have hr : ∀ g x, ofHom (𝒜.regZeroSetSliceInclusion h)
-      (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-            (𝒜.mapsTo_regLocusAct_regZeroSet J))
-          (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
-        (𝒜.mapsTo_regLocusAct_regLocusSlice h) g (ofHom (𝒜.regZeroSetSliceInclusion h) x) :=
-    fun g x ↦ Subtype.ext <| by
-      simp only [ConcreteCategory.hom_ofHom, coe_regZeroSetSliceInclusion_apply,
-        restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)),
-        restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J))]
+  have hr := 𝒜.ofHom_regZeroSetSliceInclusion_restrictAction h
   have hψC : ∀ g x, 𝒜.regLocusSliceFootprint h
       (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
         (𝒜.mapsTo_regLocusAct_regLocusSlice h) g x) =
@@ -132,14 +140,13 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
       rw [Finset.coe_restrict₂MonoidHom, ← regLocusSliceFootprint_regLocusAct]
       exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _
         g x))
-  have hν : ∀ g (y : 𝒜.regLocus J), kuranishiSdiff 𝒜.kuranishi I J (𝒜.regLocusAct J g y : T J) =
-      ((Representation.externalPi fun α : (J \ I : Finset A) ↦ ρ α).comp
-        (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g (kuranishiSdiff 𝒜.kuranishi I J y) :=
-    fun g y ↦ by
-      funext α
-      simp [kuranishiSdiff_apply, 𝒜.coe_regLocusAct_apply, 𝒜.kuranishi_act, Finset.restrict₂]
+  -- The middle of the composite, on the slice of `X_J^reg` over `X_I^reg`: the slice isomorphism
+  -- for the normal coordinate `s_(J∖I)`, then the inverse of the isomorphism along the local
+  -- homeomorphism `regLocusSliceFootprint h`, pulled back to `W_IJ`.
   have hS := (𝒜.isNormalCoordinate_regLocusSlice h).isHom_sliceOrientationSheafIso_hom k
-    (𝒜.regLocusAct J) (𝒜.mapsTo_regLocusAct_regLocusSlice h) _ hν
+    (𝒜.regLocusAct J) (𝒜.mapsTo_regLocusAct_regLocusSlice h) _ fun g y ↦ by
+      rw [𝒜.coe_regLocusAct_apply]
+      exact 𝒜.kuranishiSdiff_act I J g y
   have hL := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ (𝒜.regLocusAct I)
@@ -147,6 +154,9 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
     (𝒜.isLocalHomeomorph_regLocusSliceFootprint h) hψC
   have hM := (hS.comp (EquivariantStructure.IsHom.inv hL)).pullback _ hr
   rw [Representation.orientation_comp, Representation.baseChange_comp] at hM
+  -- The identifications of iterated pullbacks at the two ends: first from `W_IJ → Z_J → X_J^reg`
+  -- to `W_IJ → regLocusSlice h → X_J^reg`, last from `W_IJ → regLocusSlice h → X_I^reg` to
+  -- `W_IJ → Z_I → X_I^reg`.
   have hzJ := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
     (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J)
   have hw := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
@@ -167,13 +177,12 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
       (e'' := orientationSheafEquivariantStructure k
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
       (π := MonoidHom.id _) (π' := MonoidHom.id _) hr hc)
-  rw [EquivariantStructure.comap_id, EquivariantStructure.comap_id,
-    EquivariantStructure.comap_id] at h1
+  simp only [EquivariantStructure.comap_id] at h1
   have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
     (π := MonoidHom.id _) (π' := Finset.restrict₂MonoidHom Γ h) hr hψC
-  rw [EquivariantStructure.comap_id] at h4
+  simp only [EquivariantStructure.comap_id] at h4
   have h5 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
@@ -182,7 +191,9 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
     (EquivariantStructure.comp_apply_eq_comp_comp_apply (MonoidHom.id _)
       (Finset.restrict₂MonoidHom Γ h) _ _ hr hψC)
     (𝒜.ofHom_regZeroSetSliceFootprint_comp h)
-  rw [EquivariantStructure.comap_id] at h5
+  simp only [EquivariantStructure.comap_id] at h5
+  -- Unfold the isomorphism into its steps and compose their equivariance: the identification
+  -- `h1`, the move of the twist past the pullback to `W_IJ`, the middle `hM`, then `h4` and `h5`.
   rw [regLocusOrientationSheafEquivariantStructure_def,
     regLocusOrientationSheafEquivariantStructure_def, regZeroSetSliceNormalOrientationIso_def]
   simp only [EquivariantStructure.restrict_def] at hM ⊢
