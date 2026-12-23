@@ -1196,10 +1196,11 @@ left to the design of `Regular/Sobolev/` (issue 9 below).
     `x.regSphereTerm w α` in place of `spherePerturbation`.
 
   `StableMap.IsRegularAt`, `StableMap.linearization` and
-  `StableMap.Perturbation` are not used: they are stated for compact
-  components and one structure, with the parameter fixed, while here `ℓ`
-  varies, as Pardon asks. What is shared is `StableMap.sectionDeriv` on
-  the spheres and the curve charts below.
+  `StableMap.Perturbation` are not used: they ask nothing of compactness,
+  but they keep one structure `J`, while here it moves with `ℓ`, which
+  varies, as Pardon asks; and they put no decay on the families or on the
+  targets, which the cylinders need. What is shared is
+  `StableMap.sectionDeriv` on the spheres and the curve charts below.
 - **Regularity.** `Floer.ThickenedTrajectory.IsRegularAt x w : Prop`
   (`Regular/Linearization.lean`): for every family `η i z` of vectors at
   `x.u (x.domain.cylinderPoint i z)`, smooth as a map into
