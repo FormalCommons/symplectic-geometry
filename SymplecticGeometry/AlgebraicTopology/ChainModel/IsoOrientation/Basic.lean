@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 
 /-!
 # Transport of orientation modules along isomorphisms of cells
@@ -45,10 +44,10 @@ coordinates of `e x` are those of `x` pushed forward along `φ`. Then `φ` is a 
 map of relative top cycles of `φ`. The proof compares the two sides in singular homology: under
 the identifications `SymplecticGeometry.PLCell.realizationPolyhedronPairIso` of the pairs of
 closed strata with pairs of polyhedra, the map of pairs of `e` is the map of pairs of polyhedra of
-`φ`. On the singular classes of relative top cycles, the map of pairs of polyhedra of `φ` acts as
-the map of relative top cycles of `φ`
-(`relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap` in the namespace
-`PreAbstractSimplicialComplex`). This comparison needs of `φ` only that its map of pairs of
+`φ`. Under the identifications with singular homology, such a map of pairs of closed strata acts
+as the map of relative top cycles of the simplicial map that realizes it
+(`SymplecticGeometry.PLCell.orientationEquivSingularHomology_relativeTopCyclesMap_of_comp`). This
+comparison needs of `φ` only that its map of pairs of
 polyhedra agrees with the map of pairs of `e`, so it is stated for any simplicial map with that
 property (`SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp`),
 before the section on maps of vertices. Since the dimensions of `s` and of `e.idxIso s` agree only
@@ -283,26 +282,15 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap_of_comp (e : X.Iso Y)
     e.orientationEquiv h z =
       LinearEquiv.ofEq _ _ (orientation_def t).symm (cast (by rw [ht])
         (relativeTopCyclesMap ℤ hM hB (LinearEquiv.ofEq _ _ (orientation_def s) z))) := by
-  have hk : ∀ σ ∈ X.subcomplex s, σ.card ≤ X.dim s + 1 :=
-    fun _ hσ ↦ (X.isPseudomanifold s).isPure.card_le hσ
-  have hk' : ∀ σ ∈ Y.subcomplex t, σ.card ≤ X.dim s + 1 :=
-    fun _ hσ ↦ ht ▸ (Y.isPseudomanifold t).isPure.card_le hσ
-  set z₀ := LinearEquiv.ofEq _ _ (orientation_def s) z
   -- Compare both sides in singular homology of the pair of closed strata of `t`, in degree
   -- `X.dim s`.
   apply (Y.orientationEquivSingularHomology t).injective
   apply (ModuleCat.mono_iff_injective ((Y.closedStratumPair t).singularHomologyCongrDegreeIso
     (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ht).hom).mp inferInstance
-  -- The left side is the map of singular homology of `closedStratumPairHom e h`, which under the
-  -- identifications with pairs of polyhedra is the map of pairs of polyhedra of `g`.
   rw [orientationEquivSingularHomology_orientationEquiv e h rfl ht z, Iso.inv_hom_id_apply,
-    Y.orientationEquivSingularHomology_ofEq_cast t ht, TopPair.singularHomologyCongrDegreeIso_hom,
-    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply, orientationEquivSingularHomology_apply,
-    ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← TopPair.singularHomologyMap_comp, hsq,
-    TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
-  refine congrArg (ModuleCat.Hom.hom _) ?_
-  exact (relativeOrderedSimplicialHomologyIsoSingularHomology_hom_relativeTopCyclesMap
-    (X.subcomplex_le s) (Y.subcomplex_le t) hk hk' _ _ _ z₀).symm
+    orientationEquivSingularHomology_relativeTopCyclesMap_of_comp ht g hM hB _ hsq,
+    TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
+    LinearMap.id_apply]
 
 end SimplicialMap
 
@@ -538,7 +526,7 @@ theorem orientationEquiv_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
   refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv,
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (φ := X.faceVertexEmb ⊤)
-      (fun x ↦ by rw [coe_faceTopIso, face_e_symm_val])
+      (fun x ↦ by rw [← hom_def X.faceTopIso, coe_faceTopIso, face_e_symm_val])
       (fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _)]
 
 /-- The transport of orientation modules along the isomorphism `X.faceFaceIso s t` from the face
@@ -588,7 +576,8 @@ theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_t
       X.orientationProd Y a.val b.val
         (X.faceOrientationEquiv s a z ⊗ₜ Y.faceOrientationEquiv t b w) := by
   set y := (X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w)
-  have he := Iso.toFinsetFinsupp_orientationEquiv_apply _ prod_e_symm_faceProdIso_val
+  have he := Iso.toFinsetFinsupp_orientationEquiv_apply (faceProdIso X Y s t)
+    prod_e_symm_faceProdIso_val
     (fun _ _ ↦ (strictMono_faceProdVertexEmb X Y s t).strictMonoOn _)
     (faceProdIso_idxIso_apply_mk a b)
     (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm y)
