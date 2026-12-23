@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import TauCeti.CategoryTheory.Monoidal.Closed.Basic
 
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 import TauCeti.CategoryTheory.Monoidal.Closed.InternalCurrying
@@ -32,8 +33,6 @@ to be coherent with the associator of `C`.
 * `CategoryTheory.MonoidalClosed.preservesColimitsOfShape_ihom_tensor`: through
   `ihomCurryNatIso`, `ihom (x ⊗ y)` preserves the colimits of a shape that `ihom x` and `ihom y`
   preserve.
-* `CategoryTheory.MonoidalClosed.preIso`: the isomorphism `ihom B ≅ ihom A` that an isomorphism
-  `A ≅ B` induces by precomposition.
 * `CategoryTheory.MonoidalClosed.ihomCurry_comp_ihom_map_ihomCurry`,
   `CategoryTheory.MonoidalClosed.ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom`,
   `CategoryTheory.MonoidalClosed.ihomCurryNatIso_trans_isoWhiskerRight_trans_associator`:
@@ -105,24 +104,6 @@ theorem ihom_map_ihom_map_comp_ihomUncurry (x y : C) [Closed x] [Closed y] [Clos
       ihomUncurry x y z ≫ (ihom (x ⊗ y)).map f := by
   simpa using (ihomCurryNatIso x y).inv.naturality f
 
-/-- An isomorphism `e : A ≅ B` induces, by precomposition, an isomorphism of internal hom functors
-`ihom B ≅ ihom A`, with forward map `pre e.hom` and inverse `pre e.inv`. -/
-def preIso {A B : C} [Closed A] [Closed B] (e : A ≅ B) : ihom B ≅ ihom A where
-  hom := pre e.hom
-  inv := pre e.inv
-  hom_inv_id := by rw [← pre_map, e.inv_hom_id, pre_id]
-  inv_hom_id := by rw [← pre_map, e.hom_inv_id, pre_id]
-
-/-- The forward map of `preIso e` is precomposition with `e.hom`. -/
-@[simp]
-theorem preIso_hom {A B : C} [Closed A] [Closed B] (e : A ≅ B) : (preIso e).hom = pre e.hom :=
-  (rfl)
-
-/-- The inverse of `preIso e` is precomposition with `e.inv`. -/
-@[simp]
-theorem preIso_inv {A B : C} [Closed A] [Closed B] (e : A ≅ B) : (preIso e).inv = pre e.inv :=
-  (rfl)
-
 /-- Internal currying is coherent with the associator, componentwise. As maps
 `C((x ⊗ y) ⊗ z, w) ⟶ C(z, C(y, C(x, w)))`, splitting off `z` from `x ⊗ y` and then `y` from `x`
 agrees with precomposing by `(α_ x y z).inv`, splitting off `y ⊗ z` from `x` and then `z` from
@@ -160,14 +141,15 @@ theorem ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom (x y z : C) [C
 
 /-- Internal currying is coherent with the associator, as isomorphisms
 `ihom ((x ⊗ y) ⊗ z) ≅ ihom x ⋙ ihom y ⋙ ihom z`: `ihomCurryNatIso (x ⊗ y) z` followed by
-`ihomCurryNatIso x y` under `ihom z` is the isomorphism `preIso` of the associator followed by
+`ihomCurryNatIso x y` under `ihom z` is the isomorphism `Iso.ihomCongrLeft` of the associator,
+with forward map `pre (α_ x y z).inv`, followed by
 `ihomCurryNatIso x (y ⊗ z)` and `ihomCurryNatIso y z` after `ihom x`. -/
 theorem ihomCurryNatIso_trans_isoWhiskerRight_trans_associator (x y z : C) [Closed x]
     [Closed y] [Closed z] [Closed (x ⊗ y)] [Closed (y ⊗ z)] [Closed ((x ⊗ y) ⊗ z)]
     [Closed (x ⊗ (y ⊗ z))] :
     ihomCurryNatIso (x ⊗ y) z ≪≫ Functor.isoWhiskerRight (ihomCurryNatIso x y) (ihom z) ≪≫
         Functor.associator (ihom x) (ihom y) (ihom z) =
-      preIso (α_ x y z).symm ≪≫ ihomCurryNatIso x (y ⊗ z) ≪≫
+      (α_ x y z).ihomCongrLeft ≪≫ ihomCurryNatIso x (y ⊗ z) ≪≫
         Functor.isoWhiskerLeft (ihom x) (ihomCurryNatIso y z) := by
   ext1
   simpa using ihomCurryNatIso_hom_comp_whiskerRight_comp_associator_hom x y z
