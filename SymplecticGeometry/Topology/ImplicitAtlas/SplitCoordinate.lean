@@ -129,11 +129,13 @@ theorem isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff {I J K : Finset A} 
     letI := 𝒜.regLocusChartedSpace K
     IsNormalCoordinate (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-      (fun y : 𝒜.regLocus K ↦ (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).toContinuousLinearEquiv
-        (kuranishiSdiff 𝒜.kuranishi I K y))
+      (fun y : 𝒜.regLocus K ↦
+        LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK (kuranishiSdiff 𝒜.kuranishi I K y))
       (𝒜.regLocusSlice (hIJ.trans hJK)) := by
   let := 𝒜.regLocusChartedSpace K
-  exact (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).continuousLinearEquiv_comp _
+  simpa [Function.comp_def] using
+    (𝒜.isNormalCoordinate_regLocusSlice (hIJ.trans hJK)).continuousLinearEquiv_comp
+      (LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).toContinuousLinearEquiv
 
 /-! ### The first slice of the split coordinate and `C_JK` -/
 

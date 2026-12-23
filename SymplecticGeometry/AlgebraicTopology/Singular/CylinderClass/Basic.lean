@@ -1284,11 +1284,7 @@ theorem range_hurewiczIntHom_le_torusClasses {m : X} (hm : Joined m (x 0)) :
       source' := by simp
       target' := by simp }
   let γ := ℓ.symm.trans x.toLoop
-  let B : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x 0))
-      (ContinuousMap.const _ (x 0)) :=
-    { toFun := fun p ↦ γ p.1
-      map_zero_left := fun _ ↦ by simp
-      map_one_left := fun _ ↦ by simp }
+  let B := γ.toHomotopyConst (Y := AddCircle (1 : ℝ))
   have hB (p : I × AddCircle (1 : ℝ)) : B p = γ p.1 := rfl
   have hB0 : B.cylinderHomologyClass (.refl _) = 0 :=
     ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_forall_eq_path γ B hB

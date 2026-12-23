@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.EqToHom
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex
 
 /-!
@@ -18,7 +18,8 @@ face of every cell is identified with the cell of another index: for each stratu
 are required to be strictly transitive: the face of `Y.cell i` at its greatest stratum is
 identified with `Y.cell i` itself, through `PLCell.faceTopIso`, and identifying a face of a face
 in two steps gives the identification of the face, through `PLCell.faceFaceIso`. Both conditions
-are stated with the casts `PLCell.Iso.ofEq` along the equalities of indices that they require.
+are stated with the isomorphisms `eqToHom` of the groupoid of cells (`PLCell.instGroupoid`) along
+the equalities of indices that they require.
 
 A morphism of MF-sets `f : Y ⟶ Z` is a map of indices `f.map` with an isomorphism of cells
 `f.iso i : PLCell.Iso (Y.cell i) (Z.cell (f.map i))` for each index, compatible with the face
@@ -48,11 +49,13 @@ application of these chain models.
 ## Main results
 
 * `SymplecticGeometry.MFSet.faceIso_top`, `SymplecticGeometry.MFSet.faceIso_faceIso`: the two
-  axioms of the face identifications; `SymplecticGeometry.MFSet.faceIso_trans_faceIso` states the
+  axioms of the face identifications; `SymplecticGeometry.MFSet.faceIso_comp_faceIso` states the
   second as a rewriting rule.
+* `SymplecticGeometry.MFSet.eqToHom_comp_faceIso`: the face identifications at equal strata
+  agree, up to the isomorphisms `eqToHom` along the equalities of faces and of face indices.
 * `SymplecticGeometry.MFSet.Hom.ext`: morphisms are equal when their maps of indices and their
   isomorphisms of cells agree, up to the cast along the equality of indices.
-* `SymplecticGeometry.MFSet.Hom.faceIso_trans_iso`: the compatibility of a morphism with the face
+* `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
 
 ## References
@@ -82,7 +85,7 @@ from the face of `cell i` at `s` to the cell of `faceIdx i s`, such that
   of the face at `t` obtained in two steps, through the face of `faceIso i s` at `t`, is the
   identification of the face of `cell i` at `t`, through `PLCell.faceFaceIso`.
 
-Both identities between isomorphisms of cells hold after the casts `PLCell.Iso.ofEq` along the
+Both identities between isomorphisms of cells hold after the isomorphisms `eqToHom` along the
 identities of indices. -/
 structure MFSet where
   /-- The type of indices. -/
@@ -99,7 +102,7 @@ structure MFSet where
   /-- The face of a cell at its greatest stratum is identified with the cell through
   `PLCell.faceTopIso`, followed by the cast along `faceIdx i ⊤ = i`. -/
   faceIso_top : ∀ i,
-    faceIso i ⊤ = (cell i).faceTopIso.trans (PLCell.Iso.ofEq (congrArg cell (faceIdx_top i).symm))
+    faceIso i ⊤ = (cell i).faceTopIso ≫ eqToHom (congrArg cell (faceIdx_top i).symm)
   /-- The face index, at the image of a stratum `t` of the face at `s`, of the face index at `s`
   is the face index at `t`. -/
   faceIdx_faceIdx : ∀ i s t, faceIdx (faceIdx i s) ((faceIso i s).idxIso t) = faceIdx i t.val
@@ -107,9 +110,9 @@ structure MFSet where
   of the face at `s`, after the face at `t` of the identification at `s`, is the identification
   at `t.val` after `PLCell.faceFaceIso`, followed by the cast along the equality of indices. -/
   faceIso_faceIso : ∀ i s t,
-    ((faceIso i s).face t).trans ((faceIso (faceIdx i s) ((faceIso i s).idxIso t)).trans
-      (PLCell.Iso.ofEq (congrArg cell (faceIdx_faceIdx i s t)))) =
-      ((cell i).faceFaceIso s t).trans (faceIso i t.val)
+    (faceIso i s).face t ≫ faceIso (faceIdx i s) ((faceIso i s).idxIso t) ≫
+      eqToHom (congrArg cell (faceIdx_faceIdx i s t)) =
+      (cell i).faceFaceIso s t ≫ faceIso i t.val
 
 namespace MFSet
 
@@ -120,19 +123,21 @@ attribute [simp] faceIdx_top faceIso_top faceIdx_faceIdx
 /-- The strict transitivity of the face identifications, as a rewriting rule for the composite of
 the face at `t` of the identification at `s` with the identification at the image of `t`. -/
 @[simp]
-theorem faceIso_trans_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((Y.cell i).face s).Idx) :
-    ((Y.faceIso i s).face t).trans (Y.faceIso (Y.faceIdx i s) ((Y.faceIso i s).idxIso t)) =
-      ((Y.cell i).faceFaceIso s t).trans ((Y.faceIso i t.val).trans
-        (PLCell.Iso.ofEq (congrArg Y.cell (Y.faceIdx_faceIdx i s t).symm))) := by
-  rw [← PLCell.Iso.trans_assoc, ← Y.faceIso_faceIso, PLCell.Iso.trans_assoc,
-    PLCell.Iso.trans_assoc, PLCell.Iso.ofEq_trans, PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl]
+theorem faceIso_comp_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((Y.cell i).face s).Idx) :
+    (Y.faceIso i s).face t ≫ Y.faceIso (Y.faceIdx i s) ((Y.faceIso i s).idxIso t) =
+      (Y.cell i).faceFaceIso s t ≫ Y.faceIso i t.val ≫
+        eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s t).symm) := by
+  rw [← Category.assoc, ← Y.faceIso_faceIso]
+  simp
 
-/-- The face identifications at equal strata `s = t` agree, up to the casts along the equalities
-of the faces and of the face indices. -/
-theorem ofEq_trans_faceIso (i : Y.ι) {s t : (Y.cell i).Idx} (h : s = t) :
-    (PLCell.Iso.ofEq (congrArg (Y.cell i).face h)).trans (Y.faceIso i t) =
-      (Y.faceIso i s).trans (PLCell.Iso.ofEq (congrArg Y.cell (congrArg (Y.faceIdx i) h))) :=
-  (PLCell.Iso.ofEq_naturality (G := fun s => Y.cell (Y.faceIdx i s)) (Y.faceIso i) h).symm
+/-- The face identifications at equal strata `s = t` agree, up to the isomorphisms `eqToHom`
+along the equalities of the faces and of the face indices. -/
+@[reassoc]
+theorem eqToHom_comp_faceIso (i : Y.ι) {s t : (Y.cell i).Idx} (h : s = t) :
+    eqToHom (congrArg (Y.cell i).face h) ≫ Y.faceIso i t =
+      Y.faceIso i s ≫ eqToHom (congrArg Y.cell (congrArg (Y.faceIdx i) h)) := by
+  subst h
+  simp
 
 /-! ### Morphisms -/
 
@@ -156,59 +161,50 @@ structure Hom (Y Z : MFSet.{u}) where
   of the face at `s` followed by the isomorphism of cells at its index is the face at `s` of the
   isomorphism of cells at `i` followed by the identification of the face at the image of `s`, up
   to the cast along the equality of indices. -/
-  faceIso_trans_iso : ∀ i s,
-    (Y.faceIso i s).trans (iso (Y.faceIdx i s)) =
-      ((iso i).face s).trans ((Z.faceIso (map i) ((iso i).idxIso s)).trans
-        (PLCell.Iso.ofEq (congrArg Z.cell (map_faceIdx i s).symm)))
+  faceIso_comp_iso : ∀ i s,
+    Y.faceIso i s ≫ iso (Y.faceIdx i s) =
+      (iso i).face s ≫ Z.faceIso (map i) ((iso i).idxIso s) ≫
+        eqToHom (congrArg Z.cell (map_faceIdx i s).symm)
 
 namespace Hom
 
 attribute [simp] map_faceIdx
 
 /-- Two morphisms of MF-sets are equal when their maps of indices agree, and their isomorphisms
-of cells agree after the cast along the equality of indices. -/
+of cells agree after the isomorphism `eqToHom` along the equality of indices. -/
 @[ext (iff := false)]
 theorem ext {f g : Hom Y Z} (hmap : ∀ i, f.map i = g.map i)
-    (hiso : ∀ i, (f.iso i).trans (PLCell.Iso.ofEq (congrArg Z.cell (hmap i))) = g.iso i) :
+    (hiso : ∀ i, f.iso i ≫ eqToHom (congrArg Z.cell (hmap i)) = g.iso i) :
     f = g := by
   obtain ⟨f, φ, _, _⟩ := f
   obtain ⟨g, ψ, _, _⟩ := g
   obtain rfl : f = g := funext hmap
-  obtain rfl : φ = ψ := funext fun i => by
-    simpa only [PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl] using hiso i
+  obtain rfl : φ = ψ := funext fun i => by simpa using hiso i
   rfl
 
 /-- The identity morphism of an MF-set: the identity of indices, with the identities of cells. -/
 @[expose]
 protected def id (Y : MFSet.{u}) : Hom Y Y where
   map i := i
-  iso i := PLCell.Iso.refl (Y.cell i)
-  map_faceIdx i s := by rw [PLCell.Iso.refl_idxIso, OrderIso.refl_apply]
-  faceIso_trans_iso i s := by
-    rw [PLCell.Iso.trans_refl, PLCell.Iso.face_refl, ← PLCell.Iso.trans_assoc,
-      Y.ofEq_trans_faceIso i (by rw [PLCell.Iso.refl_idxIso, OrderIso.refl_apply]),
-      PLCell.Iso.trans_assoc, PLCell.Iso.ofEq_trans, PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl]
+  iso i := 𝟙 (Y.cell i)
+  map_faceIdx i s := by rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 
 /-- The composite of morphisms of MF-sets: the composite of the maps of indices, with the
 composites of the isomorphisms of cells. -/
 @[expose]
 protected def comp (f : Hom Y Z) (g : Hom Z W) : Hom Y W where
   map i := g.map (f.map i)
-  iso i := (f.iso i).trans (g.iso (f.map i))
+  iso i := (f.iso i ≫ g.iso (f.map i) : Y.cell i ⟶ W.cell (g.map (f.map i)))
   map_faceIdx i s := by
-    rw [f.map_faceIdx, g.map_faceIdx, PLCell.Iso.trans_idxIso, OrderIso.trans_apply]
-  faceIso_trans_iso i s := by
+    rw [f.map_faceIdx, g.map_faceIdx, PLCell.comp_idxIso, OrderIso.trans_apply]
+  faceIso_comp_iso i s := by
     -- Move the isomorphisms of cells of `f`, then of `g`, across the face identifications.
-    rw [← PLCell.Iso.trans_assoc, f.faceIso_trans_iso, PLCell.Iso.trans_assoc,
-      PLCell.Iso.trans_assoc,
-      ← PLCell.Iso.ofEq_naturality (F := Z.cell) (G := fun j => W.cell (g.map j)) g.iso
-        (f.map_faceIdx i s).symm,
-      ← PLCell.Iso.trans_assoc (Z.faceIso _ _), g.faceIso_trans_iso, PLCell.Iso.face_trans]
-    simp only [PLCell.Iso.trans_assoc]
-    -- What is left differs only by casts along equalities of strata and of indices.
-    rw [← PLCell.Iso.trans_assoc (PLCell.Iso.ofEq _) (W.faceIso _ _), ofEq_trans_faceIso]
-    · simp only [PLCell.Iso.trans_assoc, PLCell.Iso.ofEq_trans]
-    · rw [PLCell.Iso.trans_idxIso, OrderIso.trans_apply]
+    rw [reassoc_of% f.faceIso_comp_iso, ← eqToHom_naturality (f := Z.cell)
+        (g := fun j => W.cell (g.map j)) g.iso (f.map_faceIdx i s).symm,
+      reassoc_of% g.faceIso_comp_iso, PLCell.Iso.face_comp]
+    -- What is left differs only by `eqToHom` along equalities of strata and of indices.
+    simp [eqToHom_comp_faceIso_assoc]
 
 end Hom
 
@@ -217,24 +213,16 @@ instance instCategory : Category.{u} MFSet.{u} where
   Hom := MFSet.Hom
   id := MFSet.Hom.id
   comp := MFSet.Hom.comp
-  -- In each law the maps of indices agree by definition, so the casts are along `rfl`; the
-  -- `change`s unfold the identity and the composites, which `rw` cannot see through.
-  id_comp f := Hom.ext (fun _ => rfl) fun i => by
-    change ((PLCell.Iso.refl _).trans (f.iso i)).trans (PLCell.Iso.ofEq rfl) = f.iso i
-    rw [PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl, PLCell.Iso.refl_trans]
-  comp_id f := Hom.ext (fun _ => rfl) fun i => by
-    change ((f.iso i).trans (PLCell.Iso.refl _)).trans (PLCell.Iso.ofEq rfl) = f.iso i
-    rw [PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl, PLCell.Iso.trans_refl]
-  assoc f g h := Hom.ext (fun _ => rfl) fun i => by
-    change (((f.iso i).trans (g.iso (f.map i))).trans (h.iso (g.map (f.map i)))).trans
-      (PLCell.Iso.ofEq rfl) = (f.iso i).trans ((g.iso (f.map i)).trans (h.iso (g.map (f.map i))))
-    rw [PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl, PLCell.Iso.trans_assoc]
+  -- In each law the maps of indices agree by definition, so the `eqToHom` are along `rfl`.
+  id_comp f := Hom.ext (fun _ => rfl) fun i => by simp [Hom.comp, Hom.id]
+  comp_id f := Hom.ext (fun _ => rfl) fun i => by simp [Hom.comp, Hom.id]
+  assoc f g h := Hom.ext (fun _ => rfl) fun i => by simp [Hom.comp]
 
 /-- Two morphisms of MF-sets are equal when their maps of indices agree, and their isomorphisms
 of cells agree after the cast along the equality of indices. -/
 @[ext (iff := false)]
 theorem hom_ext {f g : Y ⟶ Z} (hmap : ∀ i, f.map i = g.map i)
-    (hiso : ∀ i, (f.iso i).trans (PLCell.Iso.ofEq (congrArg Z.cell (hmap i))) = g.iso i) :
+    (hiso : ∀ i, f.iso i ≫ eqToHom (congrArg Z.cell (hmap i)) = g.iso i) :
     f = g :=
   Hom.ext hmap hiso
 
@@ -243,7 +231,7 @@ theorem id_map (Y : MFSet.{u}) (i : Y.ι) : Hom.map (𝟙 Y) i = i :=
   (rfl)
 
 @[simp]
-theorem id_iso (Y : MFSet.{u}) (i : Y.ι) : Hom.iso (𝟙 Y) i = PLCell.Iso.refl (Y.cell i) :=
+theorem id_iso (Y : MFSet.{u}) (i : Y.ι) : Hom.iso (𝟙 Y) i = 𝟙 (Y.cell i) :=
   (rfl)
 
 @[simp]
@@ -252,7 +240,7 @@ theorem comp_map (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) : (f ≫ g).map i = g.ma
 
 @[simp]
 theorem comp_iso (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) :
-    (f ≫ g).iso i = (f.iso i).trans (g.iso (f.map i)) :=
+    (f ≫ g).iso i = (f.iso i ≫ g.iso (f.map i) : Y.cell i ⟶ W.cell (g.map (f.map i))) :=
   (rfl)
 
 /-! ### The standard simplicial MF-set -/
@@ -273,12 +261,10 @@ def simplicial : MFSet.{0} where
   faceIso := PLCell.simplexFaceIso
   faceIdx_top _ := (PLCell.simplex_dim ⊤).symm.trans PLCell.simplex_dim_top
   faceIso_top n := by
-    rw [← PLCell.simplexFaceIso_top_trans_ofEq, PLCell.Iso.trans_assoc, PLCell.Iso.ofEq_trans,
-      PLCell.Iso.ofEq_rfl, PLCell.Iso.trans_refl]
+    rw [← PLCell.simplexFaceIso_top_comp_eqToHom, Category.assoc, eqToHom_trans, eqToHom_refl,
+      Category.comp_id]
   faceIdx_faceIdx n V W := congrArg (· - 1) (PLCell.card_coe_simplexFaceIso_idxIso_apply V W)
-  faceIso_faceIso n V W := by
-    rw [← PLCell.Iso.trans_assoc]
-    exact PLCell.simplexFaceIso_face_trans_simplexFaceIso V W
+  faceIso_faceIso n V W := PLCell.simplexFaceIso_face_comp_simplexFaceIso V W
 
 /-- The indices of the standard simplicial MF-set are the natural numbers. -/
 @[simp]

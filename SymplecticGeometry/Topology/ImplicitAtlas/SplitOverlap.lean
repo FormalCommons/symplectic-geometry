@@ -99,6 +99,7 @@ theorem coe_regLocusSplitOverlapFstSlice :
       Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK :=
   (rfl)
 
+@[simp]
 theorem mem_regLocusSplitOverlapFstSlice_iff
     (y : letI := 𝒜.regLocusChartedSpace K
       (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice) :
@@ -135,6 +136,7 @@ noncomputable def regLocusSplitOverlapHomeomorph :
   (Homeomorph.Set.preimageVal (𝒜.regLocusSplitOverlap_subset_fstSlice hIJ hJK)).trans
     (Homeomorph.Set.preimageVal (𝒜.regLocusSplitOverlap_subset_regLocusSlice hIJ hJK)).symm
 
+@[simp]
 theorem coe_regLocusSplitOverlapHomeomorph_apply
     (y : letI := 𝒜.regLocusChartedSpace K; 𝒜.regLocusSplitOverlapFstSlice hIJ hJK) :
     ((𝒜.regLocusSplitOverlapHomeomorph hIJ hJK y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) =
@@ -149,6 +151,7 @@ theorem coe_regLocusSplitOverlapHomeomorph_apply
     (Homeomorph.Set.preimageVal_symm_apply _ _))).trans
       (congrArg Subtype.val (Homeomorph.Set.preimageVal_apply _ _))
 
+@[simp]
 theorem coe_regLocusSplitOverlapHomeomorph_symm_apply
     (y : 𝒜.regLocusSplitOverlapRegLocusSlice hIJ hJK) :
     (((𝒜.regLocusSplitOverlapHomeomorph hIJ hJK).symm y : (letI := 𝒜.regLocusChartedSpace K
