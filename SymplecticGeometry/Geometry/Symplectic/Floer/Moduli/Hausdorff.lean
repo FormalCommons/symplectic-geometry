@@ -190,15 +190,18 @@ abbrev markLabelEmbedding {m r : ℕ} (e : Fin m ↪ Fin r) : Fin 2 ⊕ Fin m �
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m r : ℕ} (x : MarkedTrajectory σ p q r)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {m r : ℕ} (x : MarkedTrajectory σ γx γy β r)
   (e : Fin m ↪ Fin r)
 
 /-- **Keeping only some of the extra marks.** For `e : Fin m ↪ Fin r` such that the domain with
 only the marks `x⁻`, `x⁺` and the extra marks `e i` is stable, the marked trajectory with the
 same trajectory and only these marks, the `i`-th extra mark being the `e i`-th of `x`. -/
 @[expose] def restrictMarks (h : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
-    MarkedTrajectory σ p q m where
+    MarkedTrajectory σ γx γy β m where
   toTrajectory := x.toTrajectory
   isStable := x.isStable
   marking := x.marking.reindex (markLabelEmbedding e)
@@ -248,9 +251,9 @@ universal curve that tend to the point of `z` in the fibre over `C`, then their 
 marked trajectories with only the marks along `e` kept tend to `x.toCurve` at the image of `z`
 under the contraction `C.contraction (markLabelEmbedding e)` followed by `f`. -/
 theorem tendsto_toCurve_restrictMarks {m k : ℕ} {e : Fin m ↪ Fin k} {ι : Type*}
-    {l : Filter ι} {ys : ι → MarkedTrajectory σ p q k}
+    {l : Filter ι} {ys : ι → MarkedTrajectory σ γx γy β k}
     (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
-    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ p q m}
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ γx γy β m}
     (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : GluedCurve C.data}
     {zs : ∀ i, GluedCurve (ys i).domain.data}
     (hz : Filter.Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z))) :
@@ -301,8 +304,11 @@ end MarkedTrajectory
 
 namespace MarkedTrajectory.Iso
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m r : ℕ} {x y : MarkedTrajectory σ p q r}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {m r : ℕ} {x y : MarkedTrajectory σ γx γy β r}
   {e : Fin m ↪ Fin r}
 
 /-- An isomorphism of marked trajectories is an isomorphism of the marked trajectories with only
@@ -320,15 +326,18 @@ end MarkedTrajectory.Iso
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m r : ℕ} {e : Fin m ↪ Fin r}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {m r : ℕ} {e : Fin m ↪ Fin r}
 
 /-- **Adding extra marks.** The marked trajectory with the trajectory of `y` and the marks `P`, a
 marking of the domain of `y` labelled by `Fin 2 ⊕ Fin r` whose relabelling along
 `markLabelEmbedding e` is the marking of `y` and with which the domain is stable. -/
-@[expose] def extendMarks (y : MarkedTrajectory σ p q m)
+@[expose] def extendMarks (y : MarkedTrajectory σ γx γy β m)
     (P : Marking y.domain.data (Fin 2 ⊕ Fin r)) (hP : P.reindex (markLabelEmbedding e) = y.marking)
-    (hst : (y.domain.toTreeCurve.withMarking P).IsStable) : MarkedTrajectory σ p q r where
+    (hst : (y.domain.toTreeCurve.withMarking P).IsStable) : MarkedTrajectory σ γx γy β r where
   toTrajectory := y.toTrajectory
   isStable := y.isStable
   marking := P
@@ -339,7 +348,7 @@ marking of the domain of `y` labelled by `Fin 2 ⊕ Fin r` whose relabelling alo
 
 section extendMarks
 
-variable {y : MarkedTrajectory σ p q m} {P : Marking y.domain.data (Fin 2 ⊕ Fin r)}
+variable {y : MarkedTrajectory σ γx γy β m} {P : Marking y.domain.data (Fin 2 ⊕ Fin r)}
   (hP : P.reindex (markLabelEmbedding e) = y.marking)
   (hst : (y.domain.toTreeCurve.withMarking P).IsStable)
 
@@ -390,11 +399,11 @@ of `C`. The marks of `x` are those of `C`, carried to the domain of `y` by the i
 `C.reindex (markLabelEmbedding e)` with the marked domain of `y`
 (`StableCurve.TreeCurve.nonempty_iso_iff_toModuli_eq`,
 `StableCurve.TreeCurve.exists_withMarking_iso_of_iso_reindex`). -/
-theorem exists_restrictMarks_eq (y : MarkedTrajectory σ p q m) {C : TreeCurve (Fin 2 ⊕ Fin r)}
+theorem exists_restrictMarks_eq (y : MarkedTrajectory σ γx γy β m) {C : TreeCurve (Fin 2 ⊕ Fin r)}
     (hC : C.IsStable) (h : (C.reindex (markLabelEmbedding e)).IsStable)
     (hCy : (C.reindex (markLabelEmbedding e)).toModuli h =
       y.markedDomain.toModuli y.isStable_markedDomain) :
-    ∃ (x : MarkedTrajectory σ p q r)
+    ∃ (x : MarkedTrajectory σ γx γy β r)
       (hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable),
       x.restrictMarks e hx = y ∧
         x.markedDomain.toModuli x.isStable_markedDomain = C.toModuli hC := by
@@ -416,21 +425,24 @@ namespace markedModuli
 
 open Groupoid.IsoClasses
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ}
 
 /-- **The point of the marked domain** of a class of marked trajectories with `r` extra marks: the
 point in the space of stable curves of the marked domain of any of its marked trajectories
 (`markedDomain_mk`), which does not depend on the choice
 (`MarkedPreTrajectory.KeepsExtraMarks.toModuli_markedDomain_eq`). -/
-def markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r) :=
+def markedDomain : markedModuli σ γx γy β r → Moduli (Fin 2 ⊕ Fin r) :=
   lift (fun x ↦ x.markedDomain.toModuli x.isStable_markedDomain) fun _ _ f ↦
     (MarkedTrajectory.Iso.keepsExtraMarks f).toModuli_markedDomain_eq
 
 /-- The point of the marked domain of the class of a marked trajectory is the point of its
 marked domain in the space of stable curves. -/
 @[simp]
-theorem markedDomain_mk (x : MarkedTrajectory σ p q r) :
+theorem markedDomain_mk (x : MarkedTrajectory σ γx γy β r) :
     markedDomain (mk x) = x.markedDomain.toModuli x.isStable_markedDomain :=
   lift_mk ..
 
@@ -439,7 +451,7 @@ variable [CompactSpace M] [T2Space M]
 /-- **The graph of a class lies over the point of its marked domain**: the projection of the
 universal curve to the space of stable curves sends the first component of every point of the
 graph to it (`MarkedPreTrajectory.image_fst_graph`, `MarkedPreTrajectory.proj_toCurve`). -/
-theorem proj_fst_of_mem_graph {c : markedModuli σ p q r}
+theorem proj_fst_of_mem_graph {c : markedModuli σ γx γy β r}
     {y : Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))}
     (hy : y ∈ graph c) : proj c.three_le_card y.1 = markedDomain c := by
   induction c using ind with | h x => ?_
@@ -454,8 +466,8 @@ Hausdorff `M`. The graph of a class lies over the point of its marked domain
 the preimage of `U`, an open condition for the Vietoris topology. -/
 @[fun_prop]
 theorem continuous_markedDomain :
-    Continuous (markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r)) := by
-  rcases isEmpty_or_nonempty (markedModuli σ p q r) with _ | ⟨⟨c₀⟩⟩
+    Continuous (markedDomain : markedModuli σ γx γy β r → Moduli (Fin 2 ⊕ Fin r)) := by
+  rcases isEmpty_or_nonempty (markedModuli σ γx γy β r) with _ | ⟨⟨c₀⟩⟩
   · exact continuous_of_discreteTopology
   refine continuous_def.2 fun U hU ↦ ?_
   have h₃ := c₀.three_le_card
@@ -476,26 +488,29 @@ namespace markedModuli
 
 open Groupoid.IsoClasses
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m r : ℕ} (e : Fin m ↪ Fin r)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {m r : ℕ} (e : Fin m ↪ Fin r)
 
 /-- **The classes whose kept marks are stable**: the classes of marked trajectories with `r`
 extra marks that have a representative whose domain, with only the marks `x⁻`, `x⁺` and the
 extra marks `e i`, is stable. -/
-def restrictMarksSet : Set (markedModuli σ p q r) :=
-  {c | ∃ x : MarkedTrajectory σ p q r, mk x = c ∧
+def restrictMarksSet : Set (markedModuli σ γx γy β r) :=
+  {c | ∃ x : MarkedTrajectory σ γx γy β r, mk x = c ∧
     (x.markedDomain.reindex (markLabelEmbedding e)).IsStable}
 
 variable {e}
 
-theorem mk_mem_restrictMarksSet {x : MarkedTrajectory σ p q r}
+theorem mk_mem_restrictMarksSet {x : MarkedTrajectory σ γx γy β r}
     (hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
     mk x ∈ restrictMarksSet e :=
   ⟨x, rfl, hx⟩
 
 /-- A class lies in `restrictMarksSet e` exactly when the domain of each of its marked
 trajectories, with only the marks `x⁻`, `x⁺` and the extra marks `e i`, is stable. -/
-theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ p q r} :
+theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ γx γy β r} :
     mk x ∈ restrictMarksSet e ↔ (x.markedDomain.reindex (markLabelEmbedding e)).IsStable := by
   refine ⟨fun ⟨y, hyx, hy⟩ ↦ ?_, mk_mem_restrictMarksSet⟩
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hyx
@@ -504,12 +519,12 @@ theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ p q r} :
 /-- **Keeping only some of the extra marks on classes**: on the classes whose kept marks are
 stable, the class of the marked trajectory with only the extra marks `e i` kept, for any
 representative (`restrictMarks_mk`). -/
-def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) : markedModuli σ p q m :=
+def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) : markedModuli σ γx γy β m :=
   mk (c.property.choose.restrictMarks e c.property.choose_spec.2)
 
 /-- Keeping only some extra marks of a class is keeping them on any of its marked trajectories. -/
 @[simp]
-theorem restrictMarks_mk {x : MarkedTrajectory σ p q r} (hc : mk x ∈ restrictMarksSet e) :
+theorem restrictMarks_mk {x : MarkedTrajectory σ γx γy β r} (hc : mk x ∈ restrictMarksSet e) :
     restrictMarks ⟨mk x, hc⟩ = mk (x.restrictMarks e (mk_mem_restrictMarksSet_iff.1 hc)) := by
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hc.choose_spec.1
   exact mk_eq_mk_of_hom (MarkedTrajectory.Iso.restrictMarks f _ _)
@@ -526,7 +541,7 @@ theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q :
 domain of the class with the other marks forgotten (`StableCurve.TreeCurve.toModuli_reindex`). -/
 theorem markedDomain_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
     markedDomain (restrictMarks c) = StableCurve.forget (markLabelEmbedding e)
-      (restrictMarks c).three_le_card (markedDomain (c : markedModuli σ p q r)) := by
+      (restrictMarks c).three_le_card (markedDomain (c : markedModuli σ γx γy β r)) := by
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x => ?_
   rw [restrictMarks_mk, markedDomain_mk, markedDomain_mk]
@@ -541,7 +556,7 @@ forgetting marks on the universal curves along `(markLabelEmbedding e).optionMap
 identity of `M × S¹ × Δⁿ`, carries the graph of a class onto the graph of the class with only the
 extra marks `e i` kept. -/
 theorem graph_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
-    graph (restrictMarks c) = (graph (c : markedModuli σ p q r)).map
+    graph (restrictMarks c) = (graph (c : markedModuli σ γx γy β r)).map
       (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap
         (Fintype.three_le_card_option_fin_two_sum (Fin m))) id)
       ((continuous_forget _ (Fintype.three_le_card_option_fin_two_sum (Fin m))).prodMap
@@ -596,16 +611,16 @@ universal curve is compact, so the graphs converge
 (`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`). -/
 theorem isInducing_restrictMarks_markedDomain :
     IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
-      (restrictMarks c, markedDomain (c : markedModuli σ p q r)) := by
+      (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)) := by
   have hcont : Continuous fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
-      (restrictMarks c, markedDomain (c : markedModuli σ p q r)) :=
+      (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)) :=
     continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
   refine isInducing_iff_nhds.2 fun c ↦ le_antisymm (hcont.tendsto c).le_comap ?_
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x => ?_
   have h₃ := x.three_le_card
   have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
-      (restrictMarks c, markedDomain (c : markedModuli σ p q r)))
+      (restrictMarks c, markedDomain (c : markedModuli σ γx γy β r)))
     (x := 𝓝 (restrictMarks ⟨mk x, hc⟩, markedDomain (mk x)))
   have hgraph := (continuous_graph.tendsto _).comp ((continuous_fst.tendsto _).comp hl)
   simp only [Function.comp_def, graph_restrictMarks] at hgraph
@@ -670,17 +685,20 @@ end markedModuli
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r s : ℕ}
 
 /-- **Two markings of one trajectory merge into one.** Let `x` and `x'` be marked trajectories
 with `r` and `s` extra marks and isomorphic trajectories. Then there are a marked trajectory `z`
 with some number `k` of extra marks and embeddings `e : Fin r ↪ Fin k`, `e' : Fin s ↪ Fin k`,
 whose ranges cover `Fin k`, such that keeping only the extra marks `e i` of `z` gives `x`, and
 keeping only the extra marks `e' j` gives a marked trajectory isomorphic to `x'`. -/
-theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
-    (x' : MarkedTrajectory σ p q s) (f : x'.toTrajectory ⟶ x.toTrajectory) :
-    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (z : MarkedTrajectory σ p q k)
+theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ γx γy β r)
+    (x' : MarkedTrajectory σ γx γy β s) (f : x'.toTrajectory ⟶ x.toTrajectory) :
+    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (z : MarkedTrajectory σ γx γy β k)
       (hz : (z.markedDomain.reindex (markLabelEmbedding e)).IsStable)
       (hz' : (z.markedDomain.reindex (markLabelEmbedding e')).IsStable),
       z.restrictMarks e hz = x ∧ Nonempty (x' ⟶ z.restrictMarks e' hz') ∧
@@ -723,16 +741,19 @@ namespace markedModuli
 
 open Groupoid.IsoClasses
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r s : ℕ}
 
 /-- **Two markings of one trajectory merge into one.** Two classes `c` and `c'` of marked
 trajectories with `r` and `s` extra marks and the same trajectory are the classes with fewer
 marks of one class `d` with some number `k` of extra marks, kept along embeddings
 `e : Fin r ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover `Fin k`. -/
-theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ p q r) (c' : markedModuli σ p q s)
+theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ γx γy β r) (c' : markedModuli σ γx γy β s)
     (h : forgetMarks r c = forgetMarks s c') :
-    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (d : markedModuli σ p q k)
+    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (d : markedModuli σ γx γy β k)
       (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
       restrictMarks ⟨d, hd⟩ = c ∧ restrictMarks ⟨d, hd'⟩ = c' ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
@@ -753,14 +774,16 @@ end markedModuli
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 /-- **Every stable trajectory can be marked.** A stable trajectory is the trajectory of a marked
 trajectory with some number `r` of extra marks: three new marks on every component of the domain,
 away from its special points, make the domain stable. -/
-theorem exists_toTrajectory_eq {x : Trajectory σ p q} (hx : x.IsStable) :
-    ∃ (r : ℕ) (y : MarkedTrajectory σ p q r), y.toTrajectory = x := by
+theorem exists_toTrajectory_eq {x : Trajectory σ γx γy β} (hx : x.IsStable) :
+    ∃ (r : ℕ) (y : MarkedTrajectory σ γx γy β r), y.toTrajectory = x := by
   obtain ⟨r, m, hm, h3⟩ := x.domain.marking.exists_reindex_inl_eq_le_encard_specialPoints 3
   refine ⟨r, ⟨x, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
     lt_of_lt_of_le (by norm_num) (h3 v), hx⟩, rfl⟩
@@ -768,13 +791,15 @@ theorem exists_toTrajectory_eq {x : Trajectory σ p q} (hx : x.IsStable) :
 
 end MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 /-- **Every class of stable trajectories is in the range of forgetting the marks** of the classes
 of marked trajectories with some number `r` of extra marks. -/
-theorem exists_forgetMarks_eq (c : trajectoryModuli σ p q) :
-    ∃ (r : ℕ) (d : markedModuli σ p q r), forgetMarks r d = c := by
+theorem exists_forgetMarks_eq (c : trajectoryModuli σ γx γy β) :
+    ∃ (r : ℕ) (d : markedModuli σ γx γy β r), forgetMarks r d = c := by
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   obtain ⟨r, y, rfl⟩ := MarkedTrajectory.exists_toTrajectory_eq hx
   exact ⟨r, Groupoid.IsoClasses.mk y, forgetMarks_mk y⟩
@@ -793,7 +818,7 @@ near `d` and keeping those of `c'` is open (`markedModuli.continuous_restrictMar
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the maps forgetting the marks are open. -/
 theorem isOpenMap_forgetMarks (r : ℕ) :
-    IsOpenMap (forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q) := by
+    IsOpenMap (forgetMarks r : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β) := by
   intro U hU
   refine isOpen_trajectoryModuli_iff.2 fun s ↦ isOpen_iff_mem_nhds.2 ?_
   rintro c' ⟨c, hcU, hcc'⟩
@@ -826,9 +851,9 @@ trajectories with `r` extra marks, with `forgetMarks r (d ν) = x ν` for large 
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 characterizes the convergent sequences. -/
-theorem tendsto_nhds_iff_exists_marks {r : ℕ} {c : markedModuli σ p q r}
-    {x : ℕ → trajectoryModuli σ p q} :
-    Tendsto x atTop (𝓝 (forgetMarks r c)) ↔ ∃ d : ℕ → markedModuli σ p q r,
+theorem tendsto_nhds_iff_exists_marks {r : ℕ} {c : markedModuli σ γx γy β r}
+    {x : ℕ → trajectoryModuli σ γx γy β} :
+    Tendsto x atTop (𝓝 (forgetMarks r c)) ↔ ∃ d : ℕ → markedModuli σ γx γy β r,
       (∀ᶠ ν in atTop, forgetMarks r (d ν) = x ν) ∧ Tendsto d atTop (𝓝 c) :=
   (isOpenMap_forgetMarks r).tendsto_nhds_iff_exists_lift (continuous_forgetMarks r).continuousAt
 
@@ -841,9 +866,9 @@ continuous (`continuous_forgetMarks`), open (`isOpenMap_forgetMarks`) and onto
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the topology has a countable base. -/
 instance trajectoryModuli.secondCountableTopology :
-    SecondCountableTopology (trajectoryModuli σ p q) :=
+    SecondCountableTopology (trajectoryModuli σ γx γy β) :=
   Topology.IsOpenQuotientMap.secondCountableTopology
-    (π := fun c : Σ r, markedModuli σ p q r ↦ forgetMarks c.1 c.2)
+    (π := fun c : Σ r, markedModuli σ γx γy β r ↦ forgetMarks c.1 c.2)
     ⟨fun c ↦ by obtain ⟨r, d, h⟩ := exists_forgetMarks_eq c; exact ⟨⟨r, d⟩, h⟩,
       continuous_sigma fun r ↦ continuous_forgetMarks r,
       isOpenMap_sigma.2 fun r ↦ isOpenMap_forgetMarks r⟩

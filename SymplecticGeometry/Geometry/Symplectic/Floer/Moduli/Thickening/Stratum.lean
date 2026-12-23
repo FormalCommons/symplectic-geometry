@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Pre
 /-!
 # Pre-trajectories broken at least as a stratum
 
-A stratum `𝔰` of the triple `Floer.trajectoryTriple hω harea hc σ p q h` of a trajectory of type
+A stratum `𝔰` of the triple `Floer.trajectoryTriple hω harea hc σ γx γy β h` of a trajectory of type
 `(σ, p, q)` keeps some vertices of `σ`, `Stratum.vertices`, and cuts the triple at pairs of a
 vertex `v` and a generator over `v`, its cut pairs `Stratum.cuts`. Through
 `Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair of a vertex `v` and a capped orbit of
@@ -86,37 +86,38 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 namespace PreTrajectory
 
-/-- A pre-trajectory `x` of type `(σ, p, q)` is **broken at least as** a stratum `𝔰` of the triple
+/-- A pre-trajectory `x` of type `(σ, γx, γy, β)` is **broken at least as** a stratum `𝔰` of the triple
 of the trajectory when its flow lines lie in the face of the simplex spanned by the vertices of
 `𝔰`, and every cut pair of `𝔰`, read through `orbitGeneratorsSigmaEquiv` as a vertex `v` of `σ`
 with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`.
 
 It does not ask for the cut pairs at punctures in their order: on different vertices the order
 is forced by `antitone_fst_orbit`, on one vertex it is not. -/
-structure IsBrokenAtLeast {h} (x : PreTrajectory σ p q)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)) : Prop where
+structure IsBrokenAtLeast {h} (x : PreTrajectory σ γx γy β)
+    (𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)) : Prop where
   /-- Every point of every flow line has barycentric coordinate `0` at each vertex that `𝔰` does
   not keep. -/
   simplexCoordsToBary_flowLine_eq_zero :
     ∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0
   /-- Every cut pair of `𝔰`, read as a vertex with a capped orbit, is an orbit of `x`. -/
-  image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit
+  image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h '' 𝔰.cuts ⊆ Set.range x.orbit
 
-variable {x : PreTrajectory σ p q} {h} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {x : PreTrajectory σ γx γy β} {h} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
 
 /-- A pre-trajectory is broken at least as `𝔰` when its flow lines lie in the face spanned by the
 vertices of `𝔰` and the cut pair at each cut point of `𝔰` is an orbit of it. -/
 lemma isBrokenAtLeast_iff :
     x.IsBrokenAtLeast 𝔰 ↔
       (∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0) ∧
-        ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i) := by
-  have : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit ↔
-      ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i) := by
+        ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h (𝔰.cut i) := by
+  have : orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h '' 𝔰.cuts ⊆ Set.range x.orbit ↔
+      ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h (𝔰.cut i) := by
     simp only [Stratum.cuts_def, ← Set.range_comp, Set.range_subset_iff, Set.mem_range,
       Function.comp_apply]
   rw [← this]
@@ -125,10 +126,10 @@ lemma isBrokenAtLeast_iff :
 
 /-- A pre-trajectory broken at least as `𝔰` has each cut pair of `𝔰` as an orbit. -/
 lemma IsBrokenAtLeast.exists_orbit_eq (hx : x.IsBrokenAtLeast 𝔰)
-    {c : Σ v : Fin ((trajectoryTriple hω harea hc σ p q h).n + 1),
-      (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)}
+    {c : Σ v : Fin ((trajectoryTriple hω harea hc σ γx γy β h).n + 1),
+      (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ γx γy β h).σ v)}
     (hmem : c ∈ 𝔰.cuts) :
-    ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h c :=
+    ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h c :=
   hx.image_cuts_subset ⟨c, hmem, rfl⟩
 
 /-- The orbits of a pre-trajectory broken at least as `𝔰` lie over vertices that `𝔰` keeps: each
@@ -148,12 +149,12 @@ variable (x) in
 pairs are `p` at the first vertex, the orbit of `x` at the last puncture, and `q` at the last
 vertex, its orbit at the puncture `0`. -/
 theorem isBrokenAtLeast_top :
-    x.IsBrokenAtLeast (Stratum.top (trajectoryTriple hω harea hc σ p q h)) where
+    x.IsBrokenAtLeast (Stratum.top (trajectoryTriple hω harea hc σ γx γy β h)) where
   simplexCoordsToBary_flowLine_eq_zero _ _ _ hv := (hv (by rw [Stratum.vertices_top]; trivial)).elim
   image_cuts_subset := by
     rw [Stratum.cuts_top, Set.image_pair, Set.pair_subset_iff]
-    exact ⟨⟨Fin.last _, x.orbit_last.trans (orbitGeneratorsSigmaEquiv_mk_p σ p q h).symm⟩,
-      ⟨0, x.orbit_zero.trans (orbitGeneratorsSigmaEquiv_mk_q σ p q h).symm⟩⟩
+    exact ⟨⟨Fin.last _, x.orbit_last.trans (orbitGeneratorsSigmaEquiv_mk_p σ γx γy β h).symm⟩,
+      ⟨0, x.orbit_zero.trans (orbitGeneratorsSigmaEquiv_mk_q σ γx γy β h).symm⟩⟩
 
 /-- Going up in the order on strata keeps a pre-trajectory broken at least as the stratum: a
 larger stratum keeps more vertices and has fewer cut pairs. -/
@@ -167,7 +168,7 @@ orbit. -/
 theorem IsBrokenAtLeast.exists_orbit_eq_place_start
     {Abar : Triple (orbitGenerators hω harea hc) → Type*}
     (hx : x.IsBrokenAtLeast 𝔰) (a : Stratum.atlasIndex Abar 𝔰) :
-    ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨a.place.e 0, a.place.p⟩ :=
+    ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h ⟨a.place.e 0, a.place.p⟩ :=
   hx.exists_orbit_eq (Stratum.sigma_mk_mem_cuts_of_mem_placesAbove a.place_mem_placesAbove)
 
 /-- A pre-trajectory broken at least as `𝔰` has as an orbit the last end of the place of each
@@ -177,7 +178,7 @@ theorem IsBrokenAtLeast.exists_orbit_eq_place_stop
     {Abar : Triple (orbitGenerators hω harea hc) → Type*}
     (hx : x.IsBrokenAtLeast 𝔰) (a : Stratum.atlasIndex Abar 𝔰) :
     ∃ j, x.orbit j =
-      orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨a.place.e (Fin.last _), a.place.q⟩ :=
+      orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h ⟨a.place.e (Fin.last _), a.place.q⟩ :=
   hx.exists_orbit_eq (Stratum.sigma_mk_last_mem_cuts_of_mem_placesAbove a.place_mem_placesAbove)
 
 end PreTrajectory

@@ -114,8 +114,10 @@ attribute [local instance] Complex.finrank_real_complex_fact
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
 
 /-! ### The energy of a cylinder -/
 
@@ -304,7 +306,7 @@ theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length +
 /-- **The energy identity of a trajectory.** On a closed manifold with a closed two-form `ω`, let
 `area` be a homomorphism on `H₂(M; ℤ)` which is the integral of `ω` on spherical classes
 (`harea`), and `a` the action `DiscCappedOrbit.action` of the capped orbits of the Hamiltonians of
-the vertices of `σ`. Then the energy of a trajectory `x` of type `(σ, p, q)` is
+the vertices of `σ`. Then the energy of a trajectory `x` of type `(σ, γx, γy, β)` is
 
 `E(x) = a q - a p - ∑ i, ∫ R_i(u_i)`,
 
@@ -340,7 +342,7 @@ theorem energy_eq_action_sub_action_sub_sum_integral :
 
 /-- **The energy bound.** On a closed manifold with a closed two-form `ω`, take the action `a`
 (`DiscCappedOrbit.action`) for a homomorphism `area` on `H₂(M; ℤ)` which is the integral of `ω`
-on spherical classes. Then for a trajectory `x` of type `(σ, p, q)`, its energy is bounded
+on spherical classes. Then for a trajectory `x` of type `(σ, γx, γy, β)`, its energy is bounded
 above by `a q - a p + σ.variation`. -/
 theorem energy_le_action_sub_action_add_variation :
     x.energy ≤

@@ -24,15 +24,15 @@ compared through their graphs in the product of the universal curve with the tar
 introduces these marked trajectories, their moduli space and its topology, and through them the
 Gromov topology on the moduli space of trajectories.
 
-A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ p q r` is a stable Floer
+A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ γx γy β r` is a stable Floer
 trajectory whose pre-trajectory is marked (`SymplecticGeometry.Floer.MarkedPreTrajectory`): it
 carries `r` further marks on its domain, pairwise distinct, distinct from the marks `x⁻` and `x⁺`
 and away from the nodes, such that the domain with all `2 + r` marks is a stable tree of spheres.
 The marks are labelled by `Fin 2 ⊕ Fin r`: the label `inl l` is the mark `l` of the trajectory
 (`x⁻` for `0`, `x⁺` for `1`), and the label `inr i` the `i`-th extra mark. Stability forces
 `1 ≤ r` (`MarkedPreTrajectory.one_le`): there are no marked trajectories, and no classes of them,
-without extra marks (the `IsEmpty` instance on `MarkedTrajectory σ p q 0`, which
-`CategoryTheory.Groupoid.IsoClasses` passes on to `markedModuli σ p q 0`).
+without extra marks (the `IsEmpty` instance on `MarkedTrajectory σ γx γy β 0`, which
+`CategoryTheory.Groupoid.IsoClasses` passes on to `markedModuli σ γx γy β 0`).
 
 The marked domain, the map `toCurve` from the glued curve of the domain onto a fibre of the
 universal curve, and the graph `MarkedPreTrajectory.graph` in the product of the universal curve
@@ -45,19 +45,19 @@ Isomorphic marked trajectories have the same graph, so the graph is a function o
 two marked trajectories with the same graph have isomorphic marked domains, by an isomorphism
 that intertwines their maps `w` (`MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`), which
 is therefore an isomorphism of marked trajectories. The topology on
-`markedModuli σ p q r` is induced by `graph` from the Vietoris topology on nonempty compact sets,
+`markedModuli σ γx γy β r` is induced by `graph` from the Vietoris topology on nonempty compact sets,
 so it is defined without a metric. For any metrics on the universal curve and on the target that
 induce their topologies, it is the topology of the Hausdorff distance of graphs
 (`markedModuli.nhds_eq_hausdorff`), by Mathlib's `IsCompact.nhds_hausdorff_eq_nhds_vietoris`.
 
 Forgetting the extra marks, `forgetMarks r`, sends the class of a marked trajectory to the class
-of its trajectory in `trajectoryModuli σ p q`. The Gromov topology on `trajectoryModuli σ p q`
+of its trajectory in `trajectoryModuli σ γx γy β`. The Gromov topology on `trajectoryModuli σ γx γy β`
 is the finest topology that makes all these maps continuous, the supremum over `r` of the
 topologies that they coinduce: a set is open when its preimage under each `forgetMarks r` is.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, p, q)` with
+* `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, γx, γy, β)` with
   `r` extra marks.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso`: the isomorphisms of marked trajectories,
   isomorphisms of trajectories that carry each extra mark to the extra mark of the same label
@@ -70,10 +70,10 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   abbreviation for `CategoryTheory.Groupoid.IsoClasses`, whose API (`mk`, `ind`, `lift`,
   `mk_eq_mk_iff`) it uses.
 * `SymplecticGeometry.Floer.markedModuli.graph`: the graph of a class, for compact `M`, and the
-  instance `TopologicalSpace (markedModuli σ p q r)` that it induces.
+  instance `TopologicalSpace (markedModuli σ γx γy β r)` that it induces.
 * `SymplecticGeometry.Floer.forgetMarks`: the map from classes of marked trajectories to classes
   of trajectories that forgets the extra marks, and the instance
-  `TopologicalSpace (trajectoryModuli σ p q)`, the Gromov topology, for compact `M`.
+  `TopologicalSpace (trajectoryModuli σ γx γy β)`, the Gromov topology, for compact `M`.
 
 ## Main results
 
@@ -117,7 +117,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
-/-- **A marked Floer trajectory** of type `(σ, p, q)` with `r` extra marks: a stable Floer
+/-- **A marked Floer trajectory** of type `(σ, γx, γy, β)` with `r` extra marks: a stable Floer
 trajectory whose pre-trajectory is marked (`MarkedPreTrajectory`), that is, carries marks on its
 domain labelled by `Fin 2 ⊕ Fin r`, such that
 
@@ -126,21 +126,26 @@ domain labelled by `Fin 2 ⊕ Fin r`, such that
 
 Being a `Marking`, the marks are pairwise distinct and none of them is a node point; the extra
 marks `inr i` therefore lie in the punctured domain (`MarkedPreTrajectory.markPoint`). -/
-structure MarkedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1
-    extends Trajectory σ p q, MarkedPreTrajectory σ p q r where
+structure MarkedTrajectory (σ : JHSimplex ω n)
+    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
+    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
+    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) (r : ℕ) : Type 1
+    extends Trajectory σ γx γy β, MarkedPreTrajectory σ γx γy β r where
   /-- The trajectory is stable. -/
   isStable : toTrajectory.IsStable
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} (x : MarkedTrajectory σ p q r)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ} (x : MarkedTrajectory σ γx γy β r)
 
 /-- **Extensionality of marked trajectories.** Two marked trajectories with the same trajectory
 and the same marks are equal. The marks lie on the domains of the trajectories, so their equality
 is heterogeneous. -/
-theorem ext {x y : MarkedTrajectory σ p q r} (h : x.toTrajectory = y.toTrajectory)
+theorem ext {x y : MarkedTrajectory σ γx γy β r} (h : x.toTrajectory = y.toTrajectory)
     (hm : HEq x.marking y.marking) : x = y := by
   obtain ⟨x, P, _, _, _⟩ := x
   obtain ⟨y, Q, _, _, _⟩ := y
@@ -149,7 +154,7 @@ theorem ext {x y : MarkedTrajectory σ p q r} (h : x.toTrajectory = y.toTrajecto
   rfl
 
 /-- There are no marked trajectories without extra marks (`MarkedPreTrajectory.one_le`). -/
-instance : IsEmpty (MarkedTrajectory σ p q 0) :=
+instance : IsEmpty (MarkedTrajectory σ γx γy β 0) :=
   ⟨fun x ↦ isEmptyElim x.toMarkedPreTrajectory⟩
 
 /-! ### Isomorphisms of marked trajectories -/
@@ -159,7 +164,7 @@ groupoid of trajectories, induced on marked trajectories by `toTrajectory`, of t
 arrows of pre-trajectories keep the extra marks (`MarkedPreTrajectory.KeepsExtraMarks`). It is
 wide (`isWide_isoSubgroupoid`). -/
 def isoSubgroupoid :
-    Subgroupoid (InducedCategory (Trajectory σ p q) (toTrajectory (r := r))) where
+    Subgroupoid (InducedCategory (Trajectory σ γx γy β) (toTrajectory (r := r))) where
   arrows x y := {f | MarkedPreTrajectory.KeepsExtraMarks (toMarkedPreTrajectory x)
     (toMarkedPreTrajectory y) f.hom.hom}
   inv {_ _ f} hf := by
@@ -172,7 +177,7 @@ def isoSubgroupoid :
 /-- An arrow of trajectories lies in `isoSubgroupoid` when it keeps the extra marks. -/
 @[simp]
 theorem mem_isoSubgroupoid_arrows_iff
-    {x y : InducedCategory (Trajectory σ p q) (toTrajectory (r := r))} {f : x ⟶ y} :
+    {x y : InducedCategory (Trajectory σ γx γy β) (toTrajectory (r := r))} {f : x ⟶ y} :
     f ∈ isoSubgroupoid.arrows x y ↔ MarkedPreTrajectory.KeepsExtraMarks (toMarkedPreTrajectory x)
       (toMarkedPreTrajectory y) f.hom.hom :=
   Iff.rfl
@@ -186,12 +191,12 @@ theorem isWide_isoSubgroupoid : (isoSubgroupoid (σ := σ) (p := p) (q := q) (r 
 /-- **An isomorphism of marked trajectories** from `x` to `y`: an isomorphism of the underlying
 trajectories whose isomorphism of pre-trajectories keeps the extra marks
 (`MarkedPreTrajectory.KeepsExtraMarks`), an element of `isoSubgroupoid.arrows x y`. -/
-abbrev Iso (x y : MarkedTrajectory σ p q r) : Type :=
+abbrev Iso (x y : MarkedTrajectory σ γx γy β r) : Type :=
   isoSubgroupoid.arrows x y
 
 namespace Iso
 
-variable {x} {y z : MarkedTrajectory σ p q r}
+variable {x} {y z : MarkedTrajectory σ γx γy β r}
 
 /-- The isomorphism of pre-trajectories of an isomorphism of marked trajectories keeps the extra
 marks; its isomorphism of marked domains is `(keepsExtraMarks e).markedDomainIso`
@@ -253,16 +258,16 @@ end Iso
 
 section Groupoid
 
-variable {x} {y : MarkedTrajectory σ p q r}
+variable {x} {y : MarkedTrajectory σ γx γy β r}
 
-/-- **The groupoid of marked trajectories** of type `(σ, p, q)` with `r` extra marks: its arrows
+/-- **The groupoid of marked trajectories** of type `(σ, γx, γy, β)` with `r` extra marks: its arrows
 `x ⟶ y` are the isomorphisms of marked trajectories `MarkedTrajectory.Iso x y`, with the
 identities, composites and inverses of the groupoid of trajectories
 (`CategoryTheory.InducedWideGroupoid.val_hom_id`,
 `CategoryTheory.InducedWideGroupoid.val_hom_comp`,
 `CategoryTheory.InducedWideGroupoid.val_hom_inv`).
 There is at most one arrow between two marked trajectories (`instSubsingletonHom`). -/
-instance : Groupoid.{0} (MarkedTrajectory σ p q r) :=
+instance : Groupoid.{0} (MarkedTrajectory σ γx γy β r) :=
   InducedWideGroupoid.groupoid isoSubgroupoid isWide_isoSubgroupoid
 
 /-- There is at most one arrow between two marked trajectories. -/
@@ -275,22 +280,27 @@ end MarkedTrajectory
 
 /-! ### The moduli set of marked trajectories -/
 
-/-- **The moduli set of marked Floer trajectories** of type `(σ, p, q)` with `r` extra marks: the
+/-- **The moduli set of marked Floer trajectories** of type `(σ, γx, γy, β)` with `r` extra marks: the
 isomorphism classes of marked trajectories, whose underlying trajectories are stable: the quotient
 by isomorphism in their groupoid (`CategoryTheory.Groupoid.IsoClasses`), with the API of that
 construction. It lives in `Type 1`, as `trajectoryModuli` does. -/
-abbrev markedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1 :=
-  Groupoid.IsoClasses (MarkedTrajectory σ p q r)
+abbrev markedModuli (σ : JHSimplex ω n)
+    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
+    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
+    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) (r : ℕ) : Type 1 :=
+  Groupoid.IsoClasses (MarkedTrajectory σ γx γy β r)
 
 namespace markedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ}
 
 /-- A class of marked trajectories with `r` extra marks has at least three marks
 (`MarkedPreTrajectory.three_le_card`). -/
-theorem three_le_card (c : markedModuli σ p q r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
+theorem three_le_card (c : markedModuli σ γx γy β r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
   induction c using Groupoid.IsoClasses.ind with | h x => exact x.three_le_card
 
 end markedModuli
@@ -299,8 +309,11 @@ end markedModuli
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {x y : MarkedTrajectory σ p q r}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ} {x y : MarkedTrajectory σ γx γy β r}
 
 /-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`: the
 isomorphism of marked domains of `MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`
@@ -314,27 +327,30 @@ end MarkedTrajectory
 
 namespace markedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} [CompactSpace M]
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ} [CompactSpace M]
 
 open Groupoid.IsoClasses
 
 /-- **The graph of a class** of marked trajectories, for compact `M`: the graph of any of its
 marked trajectories (`graph_mk`), which does not depend on the choice
 (`MarkedPreTrajectory.KeepsExtraMarks.graph_eq`). -/
-def graph : markedModuli σ p q r → TopologicalSpace.NonemptyCompacts
+def graph : markedModuli σ γx γy β r → TopologicalSpace.NonemptyCompacts
     (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))) :=
   lift (fun x ↦ x.graph) fun _ _ e ↦ (MarkedTrajectory.Iso.keepsExtraMarks e).graph_eq
 
 /-- The graph of the class of a marked trajectory is its graph. -/
 @[simp]
-theorem graph_mk (x : MarkedTrajectory σ p q r) : graph (mk x) = x.graph :=
+theorem graph_mk (x : MarkedTrajectory σ γx γy β r) : graph (mk x) = x.graph :=
   lift_mk ..
 
 /-- **A class is determined by its graph**, for compact Hausdorff `M`
 (`MarkedTrajectory.nonempty_iso_of_graph_eq`). -/
-theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli σ p q r → _) := by
+theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli σ γx γy β r → _) := by
   intro c c' h
   induction c using ind with | h x => ?_
   induction c' using ind with | h y => ?_
@@ -345,33 +361,33 @@ theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli �
 graphs from the Vietoris topology on the nonempty compact subsets of the product of the universal
 curve with `M × S¹ × Δⁿ`. It is defined without a metric; for any metrics on the two factors, it
 is the topology of the Hausdorff distance of graphs (`nhds_eq_hausdorff`). -/
-instance : TopologicalSpace (markedModuli σ p q r) :=
+instance : TopologicalSpace (markedModuli σ γx γy β r) :=
   .induced graph inferInstance
 
 /-- The topology on the moduli space is induced by `graph`. -/
-theorem isInducing_graph : Topology.IsInducing (graph : markedModuli σ p q r → _) :=
+theorem isInducing_graph : Topology.IsInducing (graph : markedModuli σ γx γy β r → _) :=
   ⟨rfl⟩
 
 /-- The graph of a class depends continuously on it. -/
 @[fun_prop]
-theorem continuous_graph : Continuous (graph : markedModuli σ p q r → _) :=
+theorem continuous_graph : Continuous (graph : markedModuli σ γx γy β r → _) :=
   isInducing_graph.continuous
 
 /-- For compact Hausdorff `M`, the graph is a topological embedding of the moduli space of marked
 trajectories into the nonempty compact subsets of the product of the universal curve with
 `M × S¹ × Δⁿ`. -/
-theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModuli σ p q r → _) :=
+theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModuli σ γx γy β r → _) :=
   ⟨isInducing_graph, graph_injective⟩
 
 /-- For compact Hausdorff `M`, the moduli space of marked trajectories is Hausdorff. -/
-instance [T2Space M] : T2Space (markedModuli σ p q r) :=
+instance [T2Space M] : T2Space (markedModuli σ γx γy β r) :=
   isEmbedding_graph.t2Space
 
 /-- For compact `M`, the moduli space of marked trajectories is second countable. The compact
 manifold `M`, the universal curve, the circle and the simplex are second countable, hence so is
 the space of nonempty compact subsets of their product in the Vietoris topology (Mathlib's
 `TopologicalSpace.NonemptyCompacts` instance), and the topology is induced by `graph`. -/
-instance instSecondCountableTopology : SecondCountableTopology (markedModuli σ p q r) :=
+instance instSecondCountableTopology : SecondCountableTopology (markedModuli σ γx γy β r) :=
   haveI := I.secondCountableTopology_of_sigmaCompact M
   isInducing_graph.secondCountableTopology
 
@@ -386,7 +402,7 @@ theorem nhds_eq_hausdorff (d₁ : PseudoEMetricSpace (StableCurve.Moduli (Option
     (d₂ : PseudoEMetricSpace (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))
     (h₂ : d₂.toUniformSpace.toTopologicalSpace =
       (inferInstance : TopologicalSpace (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))))
-    (c : markedModuli σ p q r) :
+    (c : markedModuli σ γx γy β r) :
     𝓝 c = comap (fun c' ↦ (graph c' : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))))
       (@nhds _ (@PseudoEMetricSpace.hausdorff _
@@ -405,21 +421,23 @@ end markedModuli
 
 /-! ### Forgetting the marks and the Gromov topology on trajectories -/
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 /-- **Forgetting the marks**: the map from the moduli set of marked trajectories with `r` extra
 marks to the moduli space of trajectories that sends the class of a marked trajectory to the
 class of its trajectory, which is stable. It is well defined since an isomorphism of marked
 trajectories is an isomorphism of their trajectories. -/
-def forgetMarks (r : ℕ) : markedModuli σ p q r → trajectoryModuli σ p q :=
+def forgetMarks (r : ℕ) : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β :=
   Groupoid.IsoClasses.lift (fun x ↦ ObjectProperty.IsoClasses.mk x.toTrajectory x.isStable)
     fun _ _ e ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ e.val.hom
 
 /-- Forgetting the marks of the class of a marked trajectory gives the class of its
 trajectory. -/
 @[simp]
-theorem forgetMarks_mk {r : ℕ} (x : MarkedTrajectory σ p q r) :
+theorem forgetMarks_mk {r : ℕ} (x : MarkedTrajectory σ γx γy β r) :
     forgetMarks r (Groupoid.IsoClasses.mk x) =
       ObjectProperty.IsoClasses.mk x.toTrajectory x.isStable :=
   Groupoid.IsoClasses.lift_mk ..
@@ -435,18 +453,18 @@ since a marked trajectory has at least one extra mark (`MarkedPreTrajectory.one_
 
 Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
 topology on the moduli space of trajectories. -/
-instance trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ p q) :=
+instance trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ γx γy β) :=
   ⨆ r, .coinduced (forgetMarks r) inferInstance
 
 theorem trajectoryModuli.topologicalSpace_def :
-    (trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ p q)) =
+    (trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ γx γy β)) =
       ⨆ r, .coinduced (forgetMarks r) inferInstance :=
   (rfl)
 
 /-- **Open sets of the Gromov topology.** A set of classes of trajectories is open exactly when,
 for every `r`, its preimage under forgetting the marks is open in the moduli space of marked
 trajectories with `r` extra marks. -/
-theorem isOpen_trajectoryModuli_iff {s : Set (trajectoryModuli σ p q)} :
+theorem isOpen_trajectoryModuli_iff {s : Set (trajectoryModuli σ γx γy β)} :
     IsOpen s ↔ ∀ r, IsOpen (forgetMarks r ⁻¹' s) :=
   isOpen_iff_of_eq_iSup_coinduced trajectoryModuli.topologicalSpace_def
 
@@ -454,13 +472,13 @@ theorem isOpen_trajectoryModuli_iff {s : Set (trajectoryModuli σ p q)} :
 trajectories is continuous exactly when, for every `r`, its composite with forgetting the marks
 is continuous on the moduli space of marked trajectories with `r` extra marks. -/
 theorem continuous_trajectoryModuli_iff {Y : Type*} [TopologicalSpace Y]
-    {g : trajectoryModuli σ p q → Y} : Continuous g ↔ ∀ r, Continuous (g ∘ forgetMarks r) :=
+    {g : trajectoryModuli σ γx γy β → Y} : Continuous g ↔ ∀ r, Continuous (g ∘ forgetMarks r) :=
   continuous_iff_of_eq_iSup_coinduced trajectoryModuli.topologicalSpace_def
 
 /-- Forgetting the marks is continuous for the Gromov topologies. -/
 @[fun_prop]
 theorem continuous_forgetMarks (r : ℕ) :
-    Continuous (forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q) :=
+    Continuous (forgetMarks r : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β) :=
   continuous_of_eq_iSup_coinduced trajectoryModuli.topologicalSpace_def r
 
 end SymplecticGeometry.Floer

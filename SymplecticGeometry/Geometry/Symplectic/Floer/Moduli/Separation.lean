@@ -11,7 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings
 /-!
 # The moduli space of Floer trajectories is Hausdorff
 
-This file proves that `SymplecticGeometry.Floer.trajectoryModuli σ p q` is a Hausdorff space, for
+This file proves that `SymplecticGeometry.Floer.trajectoryModuli σ γx γy β` is a Hausdorff space, for
 a compact Hausdorff target `M` (`SymplecticGeometry.Floer.trajectoryModuli.t2Space`).
 
 The space has a countable base (`trajectoryModuli.secondCountableTopology`), so two points whose
@@ -52,8 +52,10 @@ namespace Floer
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} [CompactSpace M] [T2Space M]
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  [CompactSpace M] [T2Space M]
 
 /-- **The moduli space of trajectories is Hausdorff**, for compact Hausdorff `M`. A sequence
 with two limits lifts to two sequences of marked classes that tend to markings of the two limits;
@@ -62,7 +64,7 @@ isomorphic trajectories (`MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk`).
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the space of trajectories is Hausdorff. -/
-instance trajectoryModuli.t2Space : T2Space (trajectoryModuli σ p q) := by
+instance trajectoryModuli.t2Space : T2Space (trajectoryModuli σ γx γy β) := by
   -- With a countable base, two points whose neighbourhoods all meet are limits of one sequence.
   refine t2_iff_nhds.2 fun {a b} _ ↦ ?_
   obtain ⟨x, hx⟩ := exists_seq_tendsto (𝓝 a ⊓ 𝓝 b)

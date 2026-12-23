@@ -396,8 +396,11 @@ end JHSimplex
 
 namespace Trajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
 
 /-- **The energy densities of the shifted cylinders are continuous.** For a cylinder `i` of a
 trajectory `x`, a real `c` and any parameter `r`, the energy density of the shifted map

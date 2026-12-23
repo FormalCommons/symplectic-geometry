@@ -78,7 +78,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 trajectory, for the Hamiltonian along the shifted flow line, is integrable over the strip
 `ℝ × [0, 1)`, and its integral there is at most the energy of the trajectory. -/
 theorem integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy
-    (hω : ω.IsClosed) {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+    (hω : ω.IsClosed) {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ γx γy β)
     (i : Fin (x.domain.length + 1)) (c : ℝ) :
     IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
         (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))

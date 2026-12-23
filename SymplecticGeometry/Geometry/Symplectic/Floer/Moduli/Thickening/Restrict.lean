@@ -72,9 +72,10 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
   {A B C : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **The restriction of a thickened trajectory** to a subset `A` of its indices `B`, when its
@@ -83,8 +84,8 @@ vectors vanish at the indices of `B \ A`: the `A`-thickened trajectory with the 
 point of the base and the identification with the fibre of `x`. -/
 -- Exposed, as `StableMap.ThickenedMap.restrict` is, so that the pre-trajectory of the restriction
 -- is that of `x` in the types of its fields and arrows.
-@[expose] def restrict (hAB : A ⊆ B) (x : ThickenedTrajectory σ p q h 𝔰 B)
-    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : ThickenedTrajectory σ p q h 𝔰 A where
+@[expose] def restrict (hAB : A ⊆ B) (x : ThickenedTrajectory σ γx γy β h 𝔰 B)
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : ThickenedTrajectory σ γx γy β h 𝔰 A where
   toPreTrajectory := x.toPreTrajectory
   isBrokenAtLeast := x.isBrokenAtLeast
   start α := x.start ⟨α, hAB α.property⟩
@@ -113,7 +114,7 @@ point of the base and the identification with the fibre of `x`. -/
 
 section Fields
 
-variable (hAB : A ⊆ B) (x : ThickenedTrajectory σ p q h 𝔰 B)
+variable (hAB : A ⊆ B) (x : ThickenedTrajectory σ γx γy β h 𝔰 B)
   (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
 
 @[simp]
@@ -149,14 +150,14 @@ end Fields
 
 /-- Restricting to all the data is the identity. -/
 @[simp]
-theorem restrict_self (x : ThickenedTrajectory σ p q h 𝔰 A)
+theorem restrict_self (x : ThickenedTrajectory σ γx γy β h 𝔰 A)
     (hx : ∀ α : A, α.val ∉ A → x.e α = 0) :
     x.restrict (subset_refl A) hx = x :=
   (rfl)
 
 /-- Restricting twice is restricting once. -/
 @[simp]
-theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedTrajectory σ p q h 𝔰 C)
+theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedTrajectory σ γx γy β h 𝔰 C)
     (hx : ∀ α : C, α.val ∉ B → x.e α = 0)
     (hx' : ∀ α : B, α.val ∉ A → (x.restrict hBC hx).e α = 0) :
     (x.restrict hBC hx).restrict hAB hx' =
@@ -169,14 +170,14 @@ theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedTrajecto
 /-- **Restriction commutes with the action**: the restriction to `A` of `γ • x` is the
 restriction of `γ` to `A` acting on the restriction of `x`. -/
 theorem restrict_smul (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+    (x : ThickenedTrajectory σ γx γy β h 𝔰 B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
     (γ • x).restrict hAB (fun α hα ↦ by rw [smul_e, hx α hα, map_zero]) =
       Finset.restrict₂ (π := fun α ↦ Equiv.Perm (Fin α.2.r)) hAB γ • x.restrict hAB hx :=
   (rfl)
 
 /-! ### Isomorphisms of restrictions -/
 
-variable {hAB : A ⊆ B} {x y z : ThickenedTrajectory σ p q h 𝔰 B}
+variable {hAB : A ⊆ B} {x y z : ThickenedTrajectory σ γx γy β h 𝔰 B}
   {hx : ∀ α : B, α.val ∉ A → x.e α = 0} {hy : ∀ α : B, α.val ∉ A → y.e α = 0}
   {hz : ∀ α : B, α.val ∉ A → z.e α = 0}
 
@@ -198,7 +199,7 @@ theorem val_hom_restrictHom (f : x ⟶ y) :
   (rfl)
 
 @[simp]
-theorem restrictHom_id (x : ThickenedTrajectory σ p q h 𝔰 B)
+theorem restrictHom_id (x : ThickenedTrajectory σ γx γy β h 𝔰 B)
     (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
     restrictHom hAB hx hx (𝟙 x) = 𝟙 (x.restrict hAB hx) :=
   InducedWideGroupoid.hom_ext (by
@@ -231,7 +232,7 @@ theorem restrictHom_injective :
 /-- **The restriction of a stable thickened trajectory is stable.** If a `B`-thickened trajectory
 `x` whose vectors vanish at the indices of `B \ A` has finitely many automorphisms, so does its
 restriction to `A`. -/
-theorem IsStable.restrict (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰 B}
+theorem IsStable.restrict (hAB : A ⊆ B) {x : ThickenedTrajectory σ γx γy β h 𝔰 B}
     (hx : ∀ α : B, α.val ∉ A → x.e α = 0) (hst : x.IsStable) :
     (x.restrict hAB hx).IsStable :=
   -- The restriction has the pre-trajectory of `x` (`restrict_toPreTrajectory`), so its trivial
@@ -243,7 +244,7 @@ theorem IsStable.restrict (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰
 trajectory `x` whose vectors vanish at the indices of `B \ A`, the restriction to `A` is stable if
 and only if `x` is. The restriction of isomorphisms (`restrictHom`) is injective, which gives the
 converse of `IsStable.restrict`. -/
-theorem isStable_restrict_iff (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰 B}
+theorem isStable_restrict_iff (hAB : A ⊆ B) {x : ThickenedTrajectory σ γx γy β h 𝔰 B}
     (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : (x.restrict hAB hx).IsStable ↔ x.IsStable := by
   refine ⟨fun hst ↦ ?_, IsStable.restrict hAB hx⟩
   rw [isStable_iff_finite_iso] at hst ⊢

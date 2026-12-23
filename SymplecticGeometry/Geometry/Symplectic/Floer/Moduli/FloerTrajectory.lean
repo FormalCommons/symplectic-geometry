@@ -21,20 +21,21 @@ import SymplecticGeometry.CategoryTheory.InducedCategory
 /-!
 # Floer trajectories
 
-A Floer trajectory `SymplecticGeometry.Floer.Trajectory σ p q`, for a family `σ` of Floer data
-over the `n`-simplex and capped orbits `p` at the vertex `0` and `q` at the vertex `n`, is a
+A Floer trajectory `SymplecticGeometry.Floer.Trajectory σ γx γy β`, for a family `σ` of Floer data
+over the `n`-simplex, periodic solutions `γx` at the vertex `0` and `γy` at the vertex `n`, of any
+classes of loops, and a class of cylinders `β` from the loop of `γy` to the loop of `γx`, is a
 domain `SymplecticGeometry.Floer.TrajectoryDomain` together with a flow line on the simplex for
-each cylinder, capped orbits `q = γ 0, …, γ (k + 1) = p` at the ends of the cylinders, and a
+each cylinder, periodic solutions `γy = γ 0, …, γ (k + 1) = γx` at the ends of the cylinders, and a
 continuous map `u` on the punctured domain. On the cylinder `i`, read in the coordinates `(s, t)`
 through `SymplecticGeometry.Floer.TrajectoryDomain.cylinderPoint`, the map `u` is smooth, solves
 the Floer equation for the data of `σ` at the point `ℓ i s` of its flow line (Tau Ceti's
 `TauCeti.SmoothTwoForm.floerOperator`), and converges to the loops of `γ i` and `γ (i + 1)` at its
 two ends. On the other components it is a smooth pseudoholomorphic sphere (Tau Ceti's
 `TauCeti.IsPseudoholomorphic`) for the almost complex structure at the point of attachment. The
-disc classes are glued along the chain by `SymplecticGeometry.Floer.DiscClass.transportCylinder`
-and the spherical classes `SymplecticGeometry.sphericalClass` of the attached spheres.
+classes of cylinders of the cylinders, concatenated along the chain, with the spherical classes
+`SymplecticGeometry.sphericalClass` of the spheres added, give `β`.
 
-A trajectory is a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ p q` that satisfies
+A trajectory is a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ γx γy β` that satisfies
 the two equations, and `SymplecticGeometry.Floer.Trajectory` extends that structure. The maps of
 the cylinders and spheres, the map `w`, the loops over the punctures and the isomorphisms, which
 do not use the equations, are those of the underlying pre-trajectory, in
@@ -47,8 +48,8 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, p, q)`.
-* The groupoid of trajectories of type `(σ, p, q)`, the full subgroupoid of that of
+* `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, γx, γy, β)`.
+* The groupoid of trajectories of type `(σ, γx, γy, β)`, the full subgroupoid of that of
   pre-trajectories, Mathlib's `CategoryTheory.InducedCategory` along `toPreTrajectory`: an
   arrow `e` wraps an isomorphism `e.hom` (a `SymplecticGeometry.Floer.PreTrajectory.Iso`) of the
   underlying pre-trajectories. Its identities, composites and inverses are those of
@@ -127,9 +128,10 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
-/-- **A Floer trajectory** of type `(σ, p, q)`, for a family `σ = (J, H)` of Floer data over the
-`n`-simplex, a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` of
-the Hamiltonian at the vertex `n`: a pre-trajectory (`PreTrajectory`), with domain `D`, flow
+/-- **A Floer trajectory** of type `(σ, γx, γy, β)`, for a family `σ = (J, H)` of Floer data over
+the `n`-simplex, periodic solutions `γx` of the Hamiltonian at the vertex `0` and `γy` of the
+Hamiltonian at the vertex `n`, and a class of cylinders `β` from the loop of `γy` to that of
+`γx`: a pre-trajectory (`PreTrajectory`), with domain `D`, flow
 lines `ℓ i` and map `u`, such that
 
 * on the cylinder `i`, the map `(s, t) ↦ u (D.cylinderPoint i (s, t))` solves the Floer equation
@@ -141,8 +143,11 @@ lines `ℓ i` and map `u`, such that
   Riemann sphere is pseudoholomorphic for `J_{ℓ i s}`, where `i = D.attachedIndex v` is the
   cylinder to which `v` is attached and `s` the first coordinate of its point of attachment. -/
 @[ext]
-structure Trajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 extends PreTrajectory σ p q where
+structure Trajectory (σ : JHSimplex ω n)
+    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
+    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
+    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) : Type 1
+    extends PreTrajectory σ γx γy β where
   floerOperator_cylinder : ∀ i z, ω.floerOperator
     (fun z x ↦ (σ.J ((flowLine i).curve z.1)).toEndomorphism x)
     (fun _ _ ↦ 0)
@@ -156,8 +161,11 @@ structure Trajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0
 
 namespace Trajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
 
 /-! #### The equations, through the maps of the cylinders and of the spheres -/
 
@@ -200,20 +208,20 @@ theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domai
 
 section Groupoid
 
-/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
+/-- **The groupoid of Floer trajectories** of type `(σ, γx, γy, β)`, the full subgroupoid of the
 groupoid of pre-trajectories, as Mathlib's `InducedCategory` along `toPreTrajectory`: an arrow
 `e : x ⟶ y` is an isomorphism `e.hom : x.toPreTrajectory ⟶ y.toPreTrajectory` of the underlying
 pre-trajectories, with their identities, composites and inverses (`id_hom`, `comp_hom` and
 `inv_hom`); an arrow is determined by its isomorphism of domains (`hom_ext`). -/
-instance : Groupoid.{0} (Trajectory σ p q) :=
-  inferInstanceAs (Groupoid (InducedCategory (PreTrajectory σ p q) toPreTrajectory))
+instance : Groupoid.{0} (Trajectory σ γx γy β) :=
+  inferInstanceAs (Groupoid (InducedCategory (PreTrajectory σ γx γy β) toPreTrajectory))
 
 /-- The isomorphism of pre-trajectories of the identity of a trajectory is the identity. -/
 @[simp]
 theorem id_hom : InducedCategory.Hom.hom (𝟙 x) = 𝟙 x.toPreTrajectory :=
   (rfl)
 
-variable {x} {y z : Trajectory σ p q}
+variable {x} {y z : Trajectory σ γx γy β}
 
 /-- The isomorphism of pre-trajectories of a composite of arrows of trajectories is the composite
 of their isomorphisms. -/
@@ -303,11 +311,11 @@ theorem isStable_iff_finite_aut : x.IsStable ↔ Finite (Aut x) := by
   exact (x.autMulEquivIsotropy _).toEquiv.finite_iff.symm
 
 /-- **Stability is invariant under isomorphism.** -/
-theorem isStable_iff_of_hom {y : Trajectory σ p q} (e : x ⟶ y) : x.IsStable ↔ y.IsStable := by
+theorem isStable_iff_of_hom {y : Trajectory σ γx γy β} (e : x ⟶ y) : x.IsStable ↔ y.IsStable := by
   rw [isStable_iff_finite_aut, isStable_iff_finite_aut, (asIso e).finite_aut_iff]
 
 /-- A trajectory isomorphic to a stable one is stable. -/
-theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) : y.IsStable :=
+theorem IsStable.of_iso {y : Trajectory σ γx γy β} (hx : x.IsStable) (e : x ⟶ y) : y.IsStable :=
   (x.isStable_iff_of_hom e).1 hx
 
 /-! #### Trivial components -/
@@ -358,7 +366,7 @@ end Trajectory
 
 /-! #### The moduli space of trajectories -/
 
-/-- **The moduli space of Floer trajectories** of type `(σ, p, q)`: the isomorphism classes of
+/-- **The moduli space of Floer trajectories** of type `(σ, γx, γy, β)`: the isomorphism classes of
 stable trajectories, the quotient of the stable trajectories by isomorphism in the groupoid of
 trajectories (`CategoryTheory.ObjectProperty.IsoClasses` of `Trajectory.IsStable`), with the API
 of that construction. It lives in `Type 1`, since a trajectory carries the types of components
@@ -366,9 +374,11 @@ and nodes of its domain.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
 stable trajectories up to isomorphism, as a set without its Gromov topology. -/
-abbrev trajectoryModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 :=
-  ObjectProperty.IsoClasses (Trajectory.IsStable : ObjectProperty (Trajectory σ p q))
+abbrev trajectoryModuli (σ : JHSimplex ω n)
+    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
+    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
+    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) : Type 1 :=
+  ObjectProperty.IsoClasses (Trajectory.IsStable : ObjectProperty (Trajectory σ γx γy β))
 
 end Trajectory
 

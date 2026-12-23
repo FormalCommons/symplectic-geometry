@@ -14,7 +14,7 @@ This file is the place of the compactness theorem for the spaces of Floer trajec
 `σ : JHSimplex ω n` of Floer data over the simplex `Δⁿ`, on a closed manifold `M` with a closed
 two-form `ω`.
 
-It holds the energy bound: every trajectory `x` of type `(σ, p, q)` has energy
+It holds the energy bound: every trajectory `x` of type `(σ, γx, γy, β)` has energy
 `0 ≤ E(x) ≤ a q - a p + c(σ)`, where `a` is the action
 `SymplecticGeometry.Floer.DiscCappedOrbit.action` of the capped orbits and `c(σ)` is the
 variation `SymplecticGeometry.Floer.JHSimplex.variation` of the Hamiltonians of `σ` over the
@@ -49,8 +49,11 @@ namespace Trajectory
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [I.Boundaryless] [CompactSpace M] [T2Space M]
-  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+    {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
   (hσ : IsSmoothForm I 1 ω.val) (hdσ : mextDeriv ω.val = 0)
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
@@ -59,7 +62,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- **The energy bound.** On a closed manifold with a closed two-form `ω`, let `area` be a
 homomorphism on `H₂(M; ℤ)` which is the integral of `ω` on spherical classes, and `a` the action
 `DiscCappedOrbit.action` of the capped orbits that it defines. Then the energy of a trajectory `x`
-of type `(σ, p, q)` satisfies `0 ≤ E(x) ≤ a q - a p + c(σ)`, with `c(σ) = σ.variation`.
+of type `(σ, γx, γy, β)` satisfies `0 ≤ E(x) ≤ a q - a p + c(σ)`, with `c(σ) = σ.variation`.
 
 Milestone: *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`), its first
 clause, the energy bound. -/
