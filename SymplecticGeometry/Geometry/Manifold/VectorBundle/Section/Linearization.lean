@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
@@ -47,7 +48,10 @@ with scalars and with negation for any section (`TauCeti.sectionLinearization_sm
 `TauCeti.sectionLinearization_neg`), and is additive on sections whose fibre coordinates in the
 preferred trivialization at `b x` are differentiable at `x` (`TauCeti.sectionLinearization_add`),
 since the trivialization is linear on fibres over its base set and these coordinates are
-differentiated in one fixed trivialization. The proofs follow that of Tau Ceti's
+differentiated in one fixed trivialization. Two sections whose difference has a fibre coordinate
+with derivative zero at `x` have the same linearization there, neither of them being assumed
+differentiable (`TauCeti.sectionLinearization_eq_of_hasMFDerivAt_sub`, by
+`mvfderiv_eq_of_hasMFDerivAt_sub_zero`). The proofs follow that of Tau Ceti's
 `TauCeti.sectionLinearization_zero`, which rewrites the fibre coordinate near `x` in the same way.
 
 On a manifold whose model `I` has no boundary, the fibre coordinate of a section near a zero can
@@ -126,6 +130,8 @@ one map follow from these.
 * `TauCeti.sectionLinearization_add`, `TauCeti.sectionLinearization_smul`,
   `TauCeti.sectionLinearization_neg`: the linearization is linear in the section, additivity
   needing differentiable fibre coordinates.
+* `TauCeti.sectionLinearization_eq_of_hasMFDerivAt_sub`: two sections whose difference has a
+  fibre coordinate with derivative zero have the same linearization.
 * `TauCeti.snd_trivialization_sectionLinearization_apply`: at a zero, the linearization read in
   a trivialization is the derivative of the fibre coordinate of the section.
 * `TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`: at a zero, the fibre
@@ -216,6 +222,23 @@ theorem sectionLinearization_add [∀ a, ContinuousAdd (E a)] {b : M → B} {s s
     exact (e.linear 𝕜 hy).map_add _ _
   rw [sectionLinearization_def, sectionLinearization_def, sectionLinearization_def,
     hc.mvfderiv_eq, mvfderiv_add hs hs', ContinuousLinearMap.comp_add]
+
+omit [I.Boundaryless] in
+/-- Along a map `b` continuous at `x`, if the fibre coordinate of `s - s'` in the preferred
+trivialization at `b x` has derivative zero at `x`, the sections `s` and `s'` have the same
+linearization at `x`. Neither section need have a differentiable fibre coordinate there. -/
+theorem sectionLinearization_eq_of_hasMFDerivAt_sub {b : M → B} {s s' : ∀ y, E (b y)} {x : M}
+    (hb : ContinuousAt b x)
+    (h : HasMFDerivAt I 𝓘(𝕜, F)
+      (fun y ↦ (trivializationAt F E (b x) ⟨b y, s y - s' y⟩).2) x 0) :
+    sectionLinearization (F := F) I b s x = sectionLinearization (F := F) I b s' x := by
+  set e := trivializationAt F E (b x)
+  have hc : (fun y ↦ (e ⟨b y, s y⟩).2 - (e ⟨b y, s' y⟩).2) =ᶠ[𝓝 x]
+      fun y ↦ (e ⟨b y, s y - s' y⟩).2 := by
+    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F E] with y hy
+    exact ((e.linear 𝕜 hy).map_sub _ _).symm
+  rw [sectionLinearization_def, sectionLinearization_def,
+    mvfderiv_eq_of_hasMFDerivAt_sub_zero (h.congr_of_eventuallyEq hc)]
 
 omit [I.Boundaryless] in
 /-- **The linearization commutes with scalars.** Along a map `b` continuous at `x`, the
