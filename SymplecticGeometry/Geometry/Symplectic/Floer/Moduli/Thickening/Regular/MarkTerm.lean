@@ -42,7 +42,10 @@ component in its own coordinates, there are two cases:
 
 Each has its formula through any chart, the first-order statement and the uniqueness
 (`cylinderMarkCorrection_apply`, `mfderiv_cylinderMarkCorrection_add_mem_ker`,
-`eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker`, and the same for spheres).
+`eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker`, and the same for spheres). On cylinders, the
+uniqueness also gives `cylinderMarkCorrection_eq_of_mfderiv_eq`: two marks, possibly of two
+trajectories, have equal corrections where the maps read through the face have equal values and
+derivatives.
 
 `Floer.ThickenedTrajectory.markCorrection x α k` puts the two together as a tangent vector of the
 component `OnePoint ℂ` of the curve at the mark, as `StableMap.ThickenedMap.markCorrection` does
@@ -224,6 +227,37 @@ theorem eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker {a : TangentSpace 𝓘(
   rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
   exact (x.isTransverseAt_cylinder_extraMark hk).eq_normalCorrection_of_add_mem_ker _ _ _ c hsrc had
 
+include hk hy in
+/-- **The corrections of two marks on cylinders agree** when the maps read through the face of the
+place of `α`, on the cylinder `i` of `x` and on the cylinder `i'` of a second trajectory `x'`, take
+the same value and have the same derivative at points `y` and `y'` of coordinates of the two
+marks: both corrections of a displacement `d` are then characterized by the same condition. -/
+theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q h 𝔰 A}
+    {k' : Fin α.val.2.r} {i' : Fin (x'.domain.length + 1)}
+    (hk' : (x'.domain.segmentIncl (x'.start α) (x'.stop α) (x'.start_lt_stop α)
+      ((x'.marking α).point (.inr k'))).1 = x'.domain.cylinders i')
+    {y' : ℝ × ℝ} (hy' : x'.domain.cylinderPoint i' y' = x'.extraMarkPoint α k')
+    (hval : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) =
+      x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' y'))
+    (hmf : mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y =
+      mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+        (fun z ↦ x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' z)) y')
+    (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
+    (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) = x'.cylinderMarkCorrection hk' hy' d := by
+  obtain ⟨p₀, hp₀, hFp₀⟩ := x'.faceMap_cylinderPoint_mem_divisor hy'
+  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
+  have hsrc : x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' y') ∈ c.chart.source :=
+    hFp₀ ▸ c.mem_source
+  refine x'.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker hk' hy' c hsrc ?_
+  have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c (hval ▸ hsrc) d
+  rw [hmf] at h0
+  rw [← hval]
+  obtain ⟨v, w⟩ := d
+  -- the two displacements are `(v, 0, L w)`, read in tangent spaces at points of equal value
+  convert h0 using 2
+  exact (x'.markDisplacement_apply α _ v w).trans (x.markDisplacement_apply α _ v w).symm
+
 end Cylinder
 
 /-! ### The correction of a mark on a sphere -/
@@ -403,20 +437,11 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
   have hexp : OnePoint.cylinderExpDeriv y' = OnePoint.cylinderExpDeriv y :=
     OnePoint.cylinderExpDeriv_congr h1 h2
   -- by uniqueness, the corrections at the two points of coordinates agree
-  obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
-  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
-  have hFy : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y') =
-      x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y) := by
+  have hFy : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y) =
+      x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y') := by
     rw [hy', hy]
-  have hsrc : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint (mem_range.1 hv).choose y) ∈
-      c.chart.source := hFp₀ ▸ c.mem_source
-  have hC : (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) =
-      x.cylinderMarkCorrection (mem_range.1 hv).choose_spec.symm hy' d := by
-    refine x.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker _ hy' c (hFy ▸ hsrc) ?_
-    have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c hsrc d
-    rw [hF, hFy]
-    -- `markDisplacement` at the two equal points of the curve has the same body
-    exact h0
+  have hC := x.cylinderMarkCorrection_eq_of_mfderiv_eq hk hy (mem_range.1 hv).choose_spec.symm hy'
+    hFy hF.symm d
   rw [← hC, hexp]
   -- `d` is read in the tangent space of `M` at `extraMarkPoint α k` on the left and at the equal
   -- point `cylinderPoint i y` on the right; both are `E`, which `rw` does not see
