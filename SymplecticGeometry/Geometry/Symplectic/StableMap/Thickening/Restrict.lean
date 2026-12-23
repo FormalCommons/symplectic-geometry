@@ -33,6 +33,14 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   between their restrictions to `A` differ, up to isomorphism, by the action of a family of elements
   of the groups of the data of `B` that is trivial on `A`; at a datum of `B \ A`, it is the
   element of the group of its chart given by `CurveChart.exists_smul_fibreHomeomorph_eq`.
+* `ThickenedMap.extend`: conversely, an `A`-thickened map extends to a `B`-thickened map with
+  the same curve, map and parameter, given at each datum of `B \ A` the transversality of the map
+  to its divisor, a marking by the points sent into the divisor, a point of the base and an
+  isomorphism to the fibre over it; its vectors there are `0`
+  (`ThickenedMap.extend_e_of_notMem`), so it restricts back to the given map
+  (`ThickenedMap.restrict_extend`); when `B` is not empty, its automorphism group is finite,
+  indeed trivial, as for every thickened map (`ThickenedMap.finite_aut`). This is the step of the
+  proof of [Pardon2016], Theorem 9.2.10, that adds data with vanishing vectors.
 * `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
   map with finite automorphism group has finite automorphism group. For `A` not empty its
   automorphism group is even trivial (`ThickenedMap.subsingleton_aut`). Conversely, `x` has finite
@@ -42,7 +50,7 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.4.
+  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.4 and the proof of Theorem 9.2.10.
 -/
 
 public noncomputable section
@@ -168,6 +176,204 @@ theorem restrict_smul (h : A ⊆ B) (γ : (α : B) → α.val.Γ) (x : Thickened
     (γ • x).restrict h (fun α hα ↦ by simp [hx α hα]) =
       Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ • x.restrict h hx :=
   (rfl)
+
+/-! ### Extending a thickened map by data with vanishing vectors -/
+
+section Extend
+
+variable (h : A ⊆ B) (x : ThickenedMap Jfam β A)
+  (hT : ∀ γ : B, γ.val ∉ A → IsTransverse x.curve.marking x.u γ.val.divisor)
+  (m : ∀ γ : B, γ.val ∉ A → Marking x.curve.data (Fin n ⊕ Fin γ.val.r))
+  (hm₁ : ∀ γ hγ i, (m γ hγ).point (.inl i) = x.curve.marking.point (.inl i))
+  (hm₂ : ∀ γ hγ, Set.range (fun k ↦ (m γ hγ).point (.inr k)) = transversePoints x.u γ.val.divisor)
+  (b : ∀ γ : B, γ.val ∉ A → γ.val.chart.B)
+  (φ : ∀ γ hγ, AuxiliaryIso 𝓘(ℂ) ∞ (m γ hγ) (γ.val.chart.fibre (b γ hγ)).marking)
+
+open Classical in
+/-- The marking, the point of the base and the isomorphism to the fibre that the extension of
+`x` by the data of `B \ A` carries at a datum `γ` of `B`: those of `x` if `γ` lies in `A`, the
+given ones otherwise. -/
+def extendFibreData (γ : B) :
+    (m' : Marking x.curve.data (Fin n ⊕ Fin γ.val.r)) × (b' : γ.val.chart.B) ×
+      AuxiliaryIso 𝓘(ℂ) ∞ m' (γ.val.chart.fibre b').marking :=
+  if hγ : γ.val ∈ A then ⟨x.marking ⟨γ, hγ⟩, x.b ⟨γ, hγ⟩, x.φ ⟨γ, hγ⟩⟩
+  else ⟨m γ hγ, b γ hγ, φ γ hγ⟩
+
+/-- At a datum of `A`, the data of the extension are those of `x`. -/
+theorem extendFibreData_of_mem (γ : B) (hγ : γ.val ∈ A) :
+    extendFibreData x m b φ γ = ⟨x.marking ⟨γ, hγ⟩, x.b ⟨γ, hγ⟩, x.φ ⟨γ, hγ⟩⟩ :=
+  dite_eq_left hγ
+
+/-- At a datum of `B \ A`, the data of the extension are the given ones. -/
+theorem extendFibreData_of_notMem (γ : B) (hγ : γ.val ∉ A) :
+    extendFibreData x m b φ γ = ⟨m γ hγ, b γ hγ, φ γ hγ⟩ :=
+  dite_eq_right hγ
+
+open Classical in
+include h hT hm₁ hm₂ in
+/-- **The extension of a thickened map by data with vanishing vectors**, the converse of
+`restrict`: for `A ⊆ B`, an `A`-thickened map `x`, and at each datum `γ` of `B \ A` the
+transversality of the map of `x` to the divisor of `γ` (`hT`), a marking `m γ` of the curve that
+extends the ordered marks by the points sent into the divisor of `γ` (`hm₁`, `hm₂`), a point
+`b γ` of the base of the chart of `γ` and an isomorphism `φ γ` from the curve marked by `m γ` to
+the fibre over `b γ`, the `B`-thickened map with the curve, the map and the parameter of `x`, the
+fields of `x` at the data of `A`, and the given fields and the vector `0` at the data of `B \ A`.
+The thickened equation is that of `x`, since the terms of the data of `B \ A` vanish
+(`CurveChart.pullback_zero`). -/
+-- Exposed, as `restrict` is, so that the curve of the extension is that of `x` in the types of
+-- its fields and arrows.
+@[expose] def extend : ThickenedMap Jfam β B :=
+  { x.toSmoothNodalMap with
+    p := x.p
+    e := fun γ ↦ if hγ : γ.val ∈ A then x.e ⟨γ, hγ⟩ else 0
+    isTransverse := fun γ ↦ if hγ : γ.val ∈ A then x.isTransverse ⟨γ, hγ⟩ else hT γ hγ
+    marking := fun γ ↦ (extendFibreData x m b φ γ).1
+    marking_point_inl := fun γ i ↦ by
+      by_cases hγ : γ.val ∈ A
+      · rw [extendFibreData_of_mem x m b φ γ hγ]
+        exact x.marking_point_inl ⟨γ, hγ⟩ i
+      · rw [extendFibreData_of_notMem x m b φ γ hγ]
+        exact hm₁ γ hγ i
+    range_marking_point_inr := fun γ ↦ by
+      by_cases hγ : γ.val ∈ A
+      · rw [extendFibreData_of_mem x m b φ γ hγ]
+        exact x.range_marking_point_inr ⟨γ, hγ⟩
+      · rw [extendFibreData_of_notMem x m b φ γ hγ]
+        exact hm₂ γ hγ
+    b := fun γ ↦ (extendFibreData x m b φ γ).2.1
+    φ := fun γ ↦ (extendFibreData x m b φ γ).2.2
+    delbar_add_sum_eq_zero := fun z ↦ by
+      refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
+      congr 1
+      rw [← Finset.sum_coe_sort_of_subset h fun γ hγ ↦ ?_]
+      · refine Finset.sum_congr rfl fun α _ ↦ ?_
+        dsimp only
+        rw [dite_eq_left α.property, extendFibreData_of_mem x m b φ _ α.property]
+      · rw [dite_eq_right hγ, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, map_zero] }
+
+@[simp]
+theorem extend_toSmoothNodalMap :
+    (x.extend h hT m hm₁ hm₂ b φ).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+theorem extend_curve : (x.extend h hT m hm₁ hm₂ b φ).curve = x.curve :=
+  (rfl)
+
+@[simp]
+theorem extend_u : (x.extend h hT m hm₁ hm₂ b φ).u = x.u :=
+  (rfl)
+
+@[simp]
+theorem extend_p : (x.extend h hT m hm₁ hm₂ b φ).p = x.p :=
+  (rfl)
+
+open Classical in
+theorem extend_e (γ : B) :
+    (x.extend h hT m hm₁ hm₂ b φ).e γ = if hγ : γ.val ∈ A then x.e ⟨γ, hγ⟩ else 0 :=
+  (rfl)
+
+@[simp]
+theorem extend_e_of_mem (γ : B) (hγ : γ.val ∈ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).e γ = x.e ⟨γ, hγ⟩ :=
+  (extend_e h x hT m hm₁ hm₂ b φ γ).trans (dite_eq_left hγ)
+
+/-- The vectors of the extension vanish at the data of `B \ A`. -/
+@[simp]
+theorem extend_e_of_notMem (γ : B) (hγ : γ.val ∉ A) : (x.extend h hT m hm₁ hm₂ b φ).e γ = 0 :=
+  (extend_e h x hT m hm₁ hm₂ b φ γ).trans (dite_eq_right hγ)
+
+theorem extend_marking (γ : B) :
+    (x.extend h hT m hm₁ hm₂ b φ).marking γ = (extendFibreData x m b φ γ).1 :=
+  (rfl)
+
+@[simp]
+theorem extend_marking_of_mem (γ : B) (hγ : γ.val ∈ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).marking γ = x.marking ⟨γ, hγ⟩ := by
+  rw [extend_marking, extendFibreData_of_mem x m b φ γ hγ]
+
+@[simp]
+theorem extend_marking_of_notMem (γ : B) (hγ : γ.val ∉ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).marking γ = m γ hγ := by
+  rw [extend_marking, extendFibreData_of_notMem x m b φ γ hγ]
+
+theorem extend_b (γ : B) :
+    (x.extend h hT m hm₁ hm₂ b φ).b γ = (extendFibreData x m b φ γ).2.1 :=
+  (rfl)
+
+@[simp]
+theorem extend_b_of_mem (γ : B) (hγ : γ.val ∈ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).b γ = x.b ⟨γ, hγ⟩ := by
+  rw [extend_b, extendFibreData_of_mem x m b φ γ hγ]
+
+@[simp]
+theorem extend_b_of_notMem (γ : B) (hγ : γ.val ∉ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).b γ = b γ hγ := by
+  rw [extend_b, extendFibreData_of_notMem x m b φ γ hγ]
+
+theorem extend_φ (γ : B) :
+    (x.extend h hT m hm₁ hm₂ b φ).φ γ = (extendFibreData x m b φ γ).2.2 :=
+  (rfl)
+
+/-- At a datum of `A`, the isomorphism to the fibre of the extension is that of `x`; the two have
+different types, those of the markings and of the points of the base of the extension and of
+`x` (`extend_marking_of_mem`, `extend_b_of_mem`), so they agree as heterogeneous equality. -/
+theorem extend_φ_of_mem (γ : B) (hγ : γ.val ∈ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).φ γ ≍ x.φ ⟨γ, hγ⟩ :=
+  -- The left side is the last component of `extendFibreData x m b φ γ` (`extend_φ`), whose
+  -- type is that of the left side only up to `extend_marking` and `extend_b`, which cannot
+  -- rewrite inside the type of a heterogeneous equality.
+  congr_arg_heq (fun d ↦ d.2.2) (extendFibreData_of_mem x m b φ γ hγ)
+
+/-- At a datum of `B \ A`, the isomorphism to the fibre of the extension is the given one, as
+heterogeneous equality (see `extend_φ_of_mem`). -/
+theorem extend_φ_of_notMem (γ : B) (hγ : γ.val ∉ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).φ γ ≍ φ γ hγ :=
+  -- As in `extend_φ_of_mem`.
+  congr_arg_heq (fun d ↦ d.2.2) (extendFibreData_of_notMem x m b φ γ hγ)
+
+/-- The point that the extension assigns to `z` in the chart of a datum `γ` is the image of `z`
+under the isomorphism of `extendFibreData x m b φ γ`, in the fibre over its point of the base. -/
+theorem chartPoint_extend (γ : B) (z : Σ i, x.curve.X i) :
+    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
+      γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
+        (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) :=
+  chartPoint_def (x.extend h hT m hm₁ hm₂ b φ) γ z
+
+/-- The point that the extension assigns to `z` in the chart of a datum of `A` is the point that
+`x` assigns to it. -/
+@[simp]
+theorem chartPoint_extend_of_mem (γ : B) (hγ : γ.val ∈ A) (z : Σ i, x.curve.X i) :
+    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z = x.chartPoint ⟨γ, hγ⟩ z := by
+  rw [chartPoint_extend, extendFibreData_of_mem x m b φ γ hγ, chartPoint_def]
+
+/-- The point that the extension assigns to `z` in the chart of a datum `γ` of `B \ A` is the
+image of `φ γ z` in the fibre over `b γ`. -/
+@[simp]
+theorem chartPoint_extend_of_notMem (γ : B) (hγ : γ.val ∉ A) (z : Σ i, x.curve.X i) :
+    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
+      γ.val.chart.fibreHomeomorph (b γ hγ) (Quotient.mk _ (φ γ hγ z)) := by
+  rw [chartPoint_extend, extendFibreData_of_notMem x m b φ γ hγ]
+
+/-- **Restricting an extension gives back the thickened map.** -/
+@[simp]
+theorem restrict_extend :
+    (x.extend h hT m hm₁ hm₂ b φ).restrict h (extend_e_of_notMem h x hT m hm₁ hm₂ b φ) = x := by
+  cases x
+  dsimp only [restrict, extend]
+  congr 1
+  · exact funext fun α ↦ dite_eq_left α.property
+  · exact funext fun α ↦ congrArg Sigma.fst (extendFibreData_of_mem _ m b φ _ α.property)
+  · exact proof_irrel_heq _ _
+  · exact proof_irrel_heq _ _
+  · funext α
+    rw [extendFibreData_of_mem _ m b φ ⟨α, h α.property⟩ α.property]
+  · refine Function.hfunext rfl fun α α' hα ↦ ?_
+    cases eq_of_heq hα
+    exact congr_arg_heq (fun d ↦ d.2.2)
+      (extendFibreData_of_mem _ m b φ ⟨α, h α.property⟩ α.property)
+  · exact proof_irrel_heq _ _
+
+end Extend
 
 /-! ### Arrows of restrictions -/
 
