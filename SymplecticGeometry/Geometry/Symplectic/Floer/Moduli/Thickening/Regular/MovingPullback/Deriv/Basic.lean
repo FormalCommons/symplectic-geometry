@@ -48,12 +48,12 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
 
 For a fixed vector, near `τ = 0` the pair of `v.u τ` and of the simplex coordinate of
 `v.flowLine τ` follows the marks (`Variation.eventually_followsMarks`), and the moving term is
-`G (y τ) (γ τ)` (`ThickenedTrajectory.movingPullback_eq_comp_of_followsMarks`), where `y τ` is the
-image in the fibre of the followed marks, as a path in the open set of the unfolding
+`G (y τ) (γ τ)` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`), where `y τ` is
+the image in the fibre of the followed marks, as a path in the open set of the unfolding
 (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G p q` the pullback along
 the arrow of the unfolding at `p`, for the constant map with value `q`, after the differential
 of `x.φ α`. The frozen term is `G` at the centre
-(`ThickenedTrajectory.pullback_eq_comp_iso_center`). The map `G` is smooth jointly, read in the
+(`CurveChart.Unfolding.pullback_eq_comp_iso_center`). The map `G` is smooth jointly, read in the
 trivialization (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and `y` has
 velocity the derivative of `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`
 at `0`
@@ -250,12 +250,13 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
       (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)) =
         Φ (y τ, γ τ) := by
     filter_upwards [v.eventually_followsMarks w α, hyf] with τ ht hyt
-    rw [hyt ht, movingPullback_eq_comp_of_followsMarks f ht]
+    rw [hyt ht]
+    simp only [CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks _ ht]
     -- The two sides are the body of `Φ` at `y τ`.
     rfl
   have hfr : ∀ τ, T (γ τ) ∘L LinearMap.toContinuousLinearMap
       (α.val.2.chart.pullback η (x.φ α) (fun _ ↦ γ τ) z) = Φ (y 0, γ τ) := fun τ ↦ by
-    rw [hy0, x.pullback_eq_comp_iso_center w α f]
+    rw [hy0, (w α).pullback_eq_comp_iso_center η (x.φ α)]
     -- The two sides are the body of `Φ` at the centre.
     rfl
   -- The moving and the frozen terms, through `Φ`.

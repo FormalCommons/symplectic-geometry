@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.CylinderAction.CapClass
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndArea
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RectangleEnergy
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflection
-import TauCeti.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Topology.Constructions.SumProd
 import TauCeti.Topology.Homotopy.CylinderLoops.Integral
 
@@ -56,7 +56,10 @@ with their velocities in the tangent bundle
 of the reflected cylinder `(s, t) ↦ u (-s, t)` as `s → ∞`, and this file applies
 `RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle`
 to the reflection. The Hamiltonian terms of the energy need only `C⁰` convergence
-(`TauCeti.tendsto_intervalIntegral_of_tendsto_cylinderLoops`).
+(`TauCeti.tendsto_intervalIntegral_of_tendsto_cylinderLoops`). The energy identity then follows
+from these limits on the rectangles `[-T, T] × [0, 1]`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_of_tendsto`,
+`Moduli/Limit/RectangleEnergy.lean`).
 
 ## References
 
@@ -225,67 +228,6 @@ variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   {Ks Kt : ℝ × ℝ → M → ℝ} {H₀ H₁ : ℝ → M → ℝ} {c₀ : ℝ} {u : ℝ × ℝ → M} {x₀ x₁ : ℝ → M}
   {y₀ y₁ : M} {γ₀ : Path y₀ y₀} {γ₁ : Path y₁ y₁}
 
-/-- **The energies over growing rectangles, with local-chart ends.** Under the hypotheses of
-`integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`, without integrability of the
-energy density, the energies of `u` over the rectangles `[-T, T] × [0, 1]` converge to
-`A_{H₁}(γ₁, κ₁) - A_{H₀}(γ₀, κ₀) + a(κ₁ ⊔_u -ᵥ κ₀) - ∫ R_K(u)`. -/
-private theorem tendsto_setIntegral_floerEnergyDensity_Icc_prod_of_loopC1Dist
-    (hω : ω.IsNondegenerate)
-    (hKs : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) 𝓘(ℝ) 1 (uncurry Ks))
-    (hKt : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) 𝓘(ℝ) 1 (uncurry Kt))
-    (hK₀ : ∀ z : ℝ × ℝ, z.1 ≤ -c₀ → Kt z = H₀ z.2) (hK₁ : ∀ z : ℝ × ℝ, c₀ ≤ z.1 → Kt z = H₁ z.2)
-    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) u)
-    (hup : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
-    (hKsu : ∀ s, Ks (s, 1) (u (s, 1)) = Ks (s, 0) (u (s, 0)))
-    (hR : IntegrableOn (fun z ↦ ω.hamiltonianCurvature Ks Kt z (u z)) (univ ×ˢ Icc 0 1))
-    (h₀ : Tendsto (cylinderLoops u hu.continuous) atBot (𝓝 γ₀.toContinuousMap))
-    (h₁ : Tendsto (cylinderLoops u hu.continuous) atTop (𝓝 γ₁.toContinuousMap))
-    (hx₀ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₀) (hxp₀ : Periodic x₀ 1)
-    (hγ₀ : ∀ t : unitInterval, γ₀ t = x₀ t)
-    (hconv₀ : TendstoLoopC1 I u x₀ atBot)
-    (hx₁ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₁) (hxp₁ : Periodic x₁ 1)
-    (hγ₁ : ∀ t : unitInterval, γ₁ t = x₁ t)
-    (hconv₁ : TendstoLoopC1 I u x₁ atTop)
-    (ha₀ : ∀ b, a (hurewiczIntHom M y₀ 1 b) = sphereIntegralHom y₀ hσ hdσ b)
-    (ha₁ : ∀ b, a (hurewiczIntHom M y₁ 1 b) = sphereIntegralHom y₁ hσ hdσ b)
-    (hc₀ : ∃ v, IsSmoothBasedCap I γ₀ v) (hc₁ : ∃ v, IsSmoothBasedCap I γ₁ v)
-    (κ₀ : SphericalCapClass a c γ₀) (κ₁ : SphericalCapClass a c γ₁) :
-    Tendsto (fun T ↦ ∫ z in Icc (-T) T ×ˢ Icc 0 1, ω.floerEnergyDensity Ks Kt u z) atTop
-      (𝓝 (SphericalCapClass.action hσ hdσ ha₁ H₁ hc₁ κ₁ -
-        SphericalCapClass.action hσ hdσ ha₀ H₀ hc₀ κ₀ +
-        PeriodGroup.area _ _ (SphericalCapClass.transportAlong (cylinderLoopHomotopy hu.continuous
-          (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁) κ₁ -ᵥ κ₀) -
-        ∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature Ks Kt z (u z))) := by
-  -- The end Hamiltonians are restrictions of `K_t`, hence continuous.
-  have hH₀c : Continuous (uncurry H₀) :=
-    continuous_uncurry_of_eq hKt.continuous fun t ↦ hK₀ (-c₀, t) le_rfl
-  have hH₁c : Continuous (uncurry H₁) :=
-    continuous_uncurry_of_eq hKt.continuous fun t ↦ hK₁ (c₀, t) le_rfl
-  -- The symplectic area over `[-T, T] × [0, 1]` converges to the change of area along `u`.
-  have hA := SphericalCapClass.tendsto_rectangleIntegral_area_transportAlong_sub_area_of_loopC1Dist
-    hu hup h₀ h₁ hx₀ hxp₀ hγ₀ hconv₀ hx₁ hxp₁ hγ₁ hconv₁ ha₀ ha₁ hc₀ hc₁ κ₁
-  -- The Hamiltonian terms at the two ends converge to those of the asymptotic loops.
-  have hh₁ := tendsto_intervalIntegral_of_tendsto_cylinderLoops hH₁c hu.continuous h₁
-  have hh₀ := (tendsto_intervalIntegral_of_tendsto_cylinderLoops hH₀c hu.continuous h₀).comp
-    tendsto_neg_atTop_atBot
-  have hRT := tendsto_setIntegral_Icc_prod tendsto_neg_atTop_atBot tendsto_id measurableSet_Icc hR
-  have hT := (((hA.add hh₁).sub hh₀).sub hRT).congr'
-    (f₂ := fun T ↦ ∫ z in Icc (-T) T ×ˢ Icc 0 1, ω.floerEnergyDensity Ks Kt u z) ?_
-  · -- The limit is the combination of capped actions and the area of the class.
-    convert hT using 2
-    rw [SphericalCapClass.action_eq_neg_area_add, SphericalCapClass.action_eq_neg_area_add,
-      ← SphericalCapClass.area_sub_area ha₀ hc₀]
-    ring
-  · -- Far out on the ends, the energy identity holds on the rectangle `[-T, T] × [0, 1]`.
-    filter_upwards [eventually_ge_atTop |c₀|] with T hT
-    have hT₀ : 0 ≤ T := (abs_nonneg c₀).trans hT
-    rw [hω.integral_floerEnergyDensity_Icc_prod hKs hKt hK₀ hK₁ (hu.of_le (by simp))
-      (fun s _ ↦ hKsu s) (by linarith) (by linarith [le_abs_self c₀])
-      (by linarith [le_abs_self c₀])]
-    simp only [eval₂_mfderiv_stdComplexLine ω, id, comp_apply]
-    rw [← (hσ.of_le (by norm_num)).setIntegral_eq_rectangleIntegral (hu.of_le (by simp))
-      (Prod.mk_le_mk.2 ⟨by linarith, zero_le_one⟩), ← Icc_prod_Icc]
-
 /-- **The energy identity of a cylinder at cap classes, with local-chart ends.** Let `ω` be a
 closed nondegenerate two-form on a compact manifold `M`, and `a` a homomorphism on `H₂(M; ℤ)`
 which is the integral of `ω` on spherical classes based at the base points of the loops `γ₀` and
@@ -334,11 +276,24 @@ theorem integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (hω : ω
         SphericalCapClass.action hσ hdσ ha₀ H₀ hc₀ κ₀ +
         PeriodGroup.area _ _ (SphericalCapClass.transportAlong (cylinderLoopHomotopy hu.continuous
           (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁) κ₁ -ᵥ κ₀) -
-        ∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature Ks Kt z (u z) :=
-  tendsto_nhds_unique
-    (tendsto_setIntegral_Icc_prod tendsto_neg_atTop_atBot tendsto_id measurableSet_Icc hE)
-    (tendsto_setIntegral_floerEnergyDensity_Icc_prod_of_loopC1Dist hω hKs hKt hK₀ hK₁ hu hup hKsu
-      hR h₀ h₁ hx₀ hxp₀ hγ₀ hconv₀ hx₁ hxp₁ hγ₁ hconv₁ ha₀ ha₁ hc₀ hc₁ κ₀ κ₁)
+        ∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature Ks Kt z (u z) := by
+  -- The end Hamiltonians are restrictions of `K_t`, hence continuous.
+  have hH₀c : Continuous (uncurry H₀) :=
+    continuous_uncurry_of_eq hKt.continuous fun t ↦ hK₀ (-c₀, t) le_rfl
+  have hH₁c : Continuous (uncurry H₁) :=
+    continuous_uncurry_of_eq hKt.continuous fun t ↦ hK₁ (c₀, t) le_rfl
+  -- The symplectic area over `[-T, T] × [0, 1]` converges to the change of area along `u`.
+  have hA := SphericalCapClass.tendsto_rectangleIntegral_area_transportAlong_sub_area_of_loopC1Dist
+    hu hup h₀ h₁ hx₀ hxp₀ hγ₀ hconv₀ hx₁ hxp₁ hγ₁ hconv₁ ha₀ ha₁ hc₀ hc₁ κ₁
+  -- The Hamiltonian terms at the two ends converge to those of the asymptotic loops.
+  have hh₁ := tendsto_intervalIntegral_of_tendsto_cylinderLoops hH₁c hu.continuous h₁
+  have hh₀ := (tendsto_intervalIntegral_of_tendsto_cylinderLoops hH₀c hu.continuous h₀).comp
+    tendsto_neg_atTop_atBot
+  -- The limit is the combination of capped actions and the area of the class.
+  rw [hω.integral_floerEnergyDensity_eq_of_tendsto hKs hKt hK₀ hK₁ (hu.of_le (by simp)) hKsu hE hR
+      hA hh₀ hh₁, SphericalCapClass.action_eq_neg_area_add,
+    SphericalCapClass.action_eq_neg_area_add, ← SphericalCapClass.area_sub_area ha₀ hc₀]
+  ring
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 
