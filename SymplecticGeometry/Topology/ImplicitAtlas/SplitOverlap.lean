@@ -31,7 +31,7 @@ open in each. This file puts both normal coordinates on `W`:
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSplitOverlapRegLocusSlice`: `W` as an open set of the
   first slice and of `C_JK`, each charted as an open subset, and
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSplitOverlapHomeomorph` between them, which keeps
-  each point of `X_K^reg`.
+  each point of `X_K^reg`, made of two copies of Tau Ceti's `Homeomorph.Set.preimageVal`.
 * `TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_sndSlice_regLocusSplitOverlap` and
   `isNormalCoordinate_regLocusSliceFootprint_regLocusSplitOverlap`:
   the two normal coordinates restricted to `W` (`SymplecticGeometry.IsNormalCoordinate.restrict`).
@@ -89,11 +89,9 @@ noncomputable def regLocusSplitOverlapFstSlice :
     letI := 𝒜.regLocusChartedSpace K
     Opens (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice :=
   letI := 𝒜.regLocusChartedSpace K
-  ⟨Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK,
-    by
-      rw [regLocusSplitOverlap_eq_fstSlice_inter, preimage_inter, Subtype.coe_preimage_self,
-        univ_inter]
-      exact (𝒜.regLocusSplitDomain hIJ hJK).isOpen.preimage continuous_subtypeVal⟩
+  ⟨Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK, by
+    have := (𝒜.isOpenEmbedding_inclusion_regLocusSplitOverlap_fstSlice hIJ hJK).isOpen_range
+    rwa [range_inclusion] at this⟩
 
 theorem coe_regLocusSplitOverlapFstSlice :
     letI := 𝒜.regLocusChartedSpace K
@@ -101,20 +99,31 @@ theorem coe_regLocusSplitOverlapFstSlice :
       Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK :=
   (rfl)
 
+theorem mem_regLocusSplitOverlapFstSlice_iff
+    (y : letI := 𝒜.regLocusChartedSpace K
+      (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice) :
+    y ∈ 𝒜.regLocusSplitOverlapFstSlice hIJ hJK ↔
+      (y : 𝒜.regLocus K) ∈ 𝒜.regLocusSplitOverlap hIJ hJK :=
+  Iff.rfl
+
 /-- **The overlap as an open set of `C_JK`.** For `I ⊆ J ⊆ K`, the points of the slice `C_JK` of
 `X_K^reg` over `X_J^reg` that lie in `regLocusSplitOverlap hIJ hJK`, that is, in the first slice
 of the split normal coordinate of `C_IK`. -/
 noncomputable def regLocusSplitOverlapRegLocusSlice : Opens (𝒜.regLocusSlice hJK) :=
-  ⟨Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK,
-    by
-      rw [regLocusSplitOverlap_eq_regLocusSlice_inter, preimage_inter, Subtype.coe_preimage_self,
-        univ_inter]
-      exact (𝒜.regLocusSplitDomain hIJ hJK).isOpen.preimage continuous_subtypeVal⟩
+  ⟨Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK, by
+    have := (𝒜.isOpenEmbedding_inclusion_regLocusSplitOverlap_regLocusSlice hIJ hJK).isOpen_range
+    rwa [range_inclusion] at this⟩
 
 theorem coe_regLocusSplitOverlapRegLocusSlice :
     (𝒜.regLocusSplitOverlapRegLocusSlice hIJ hJK : Set (𝒜.regLocusSlice hJK)) =
       Subtype.val ⁻¹' 𝒜.regLocusSplitOverlap hIJ hJK :=
   (rfl)
+
+@[simp]
+theorem mem_regLocusSplitOverlapRegLocusSlice_iff (y : 𝒜.regLocusSlice hJK) :
+    y ∈ 𝒜.regLocusSplitOverlapRegLocusSlice hIJ hJK ↔
+      (y : 𝒜.regLocus K) ∈ 𝒜.regLocusSplitOverlap hIJ hJK :=
+  Iff.rfl
 
 /-- **The overlap seen from the first slice and from `C_JK`.** For `I ⊆ J ⊆ K`, the
 homeomorphism between `regLocusSplitOverlapFstSlice` and `regLocusSplitOverlapRegLocusSlice`
@@ -123,32 +132,36 @@ noncomputable def regLocusSplitOverlapHomeomorph :
     letI := 𝒜.regLocusChartedSpace K
     𝒜.regLocusSplitOverlapFstSlice hIJ hJK ≃ₜ 𝒜.regLocusSplitOverlapRegLocusSlice hIJ hJK :=
   letI := 𝒜.regLocusChartedSpace K
-  { toFun y :=
-      ⟨⟨y.val.val, 𝒜.regLocusSplitOverlap_subset_regLocusSlice hIJ hJK y.property⟩, y.property⟩
-    invFun y :=
-      ⟨⟨y.val.val, 𝒜.regLocusSplitOverlap_subset_fstSlice hIJ hJK y.property⟩, y.property⟩
-    left_inv _ := rfl
-    right_inv _ := rfl
-    continuous_toFun := by fun_prop
-    continuous_invFun := by fun_prop }
+  (Homeomorph.Set.preimageVal (𝒜.regLocusSplitOverlap_subset_fstSlice hIJ hJK)).trans
+    (Homeomorph.Set.preimageVal (𝒜.regLocusSplitOverlap_subset_regLocusSlice hIJ hJK)).symm
 
-@[simp]
 theorem coe_regLocusSplitOverlapHomeomorph_apply
     (y : letI := 𝒜.regLocusChartedSpace K; 𝒜.regLocusSplitOverlapFstSlice hIJ hJK) :
     ((𝒜.regLocusSplitOverlapHomeomorph hIJ hJK y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) =
       ((y : (letI := 𝒜.regLocusChartedSpace K
         (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice)) :
-        𝒜.regLocus K) :=
-  (rfl)
+        𝒜.regLocus K) := by
+  let := 𝒜.regLocusChartedSpace K
+  -- `y` lies in an `Opens`, whose carrier is not reducibly the preimage that
+  -- `Homeomorph.Set.preimageVal` takes, so `rw` cannot match `Homeomorph.trans_apply` here.
+  rw [regLocusSplitOverlapHomeomorph]
+  exact (congrArg (Subtype.val ∘ Subtype.val) ((Homeomorph.trans_apply _ _ y).trans
+    (Homeomorph.Set.preimageVal_symm_apply _ _))).trans
+      (congrArg Subtype.val (Homeomorph.Set.preimageVal_apply _ _))
 
-@[simp]
 theorem coe_regLocusSplitOverlapHomeomorph_symm_apply
     (y : 𝒜.regLocusSplitOverlapRegLocusSlice hIJ hJK) :
     (((𝒜.regLocusSplitOverlapHomeomorph hIJ hJK).symm y : (letI := 𝒜.regLocusChartedSpace K
         (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice)) :
         𝒜.regLocus K) =
-      ((y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) :=
-  (rfl)
+      ((y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) := by
+  let := 𝒜.regLocusChartedSpace K
+  -- As in `coe_regLocusSplitOverlapHomeomorph_apply`, `rw` cannot match
+  -- `Homeomorph.symm_trans_apply` at a point of an `Opens`.
+  rw [regLocusSplitOverlapHomeomorph]
+  exact (congrArg (Subtype.val ∘ Subtype.val) ((Homeomorph.symm_trans_apply _ _ y).trans
+    (Homeomorph.Set.preimageVal_symm_apply _ _))).trans
+      (congrArg Subtype.val (Homeomorph.Set.preimageVal_apply _ _))
 
 /-! ### The two normal coordinates restricted to the overlap -/
 
