@@ -52,7 +52,7 @@ area of each half-cylinder used the single chart. For the upper half, this file 
 `TauCeti.Floer.RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_loopC1Dist`. For
 the lower half, the local-chart convergence of `u` as `s → -∞` gives the convergence of its loops
 with their velocities in the tangent bundle
-(`SymplecticGeometry.Floer.tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist`), hence that
+(`SymplecticGeometry.Floer.TendstoLoopC1.tendsto_tangentBundle`), hence that
 of the reflected cylinder `(s, t) ↦ u (-s, t)` as `s → ∞`, and this file applies
 `RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle`
 to the reflection. The Hamiltonian terms of the energy need only `C⁰` convergence
@@ -131,9 +131,7 @@ private theorem tendsto_rectangleIntegral_area_transportAlong_transportAlong_sub
       (⟨(u ∘ Prod.map Neg.neg id) p,
         curveVelocity I (fun t ↦ (u ∘ Prod.map Neg.neg id) (p.1, t)) p.2⟩ : TangentBundle I M))
       (atTop ×ˢ 𝓝[Icc 0 1] t) (𝓝 ⟨x₀ t, curveVelocity I x₀ t⟩) := by
-    obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 hconv₀ t
-    exact ((tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ (hu.of_le (by simp))
-      (hx₀.of_le (by simp)) hsrc hconv).comp
+    exact ((hconv₀.tendsto_tangentBundle (hu.of_le (by simp)) (hx₀.of_le (by simp)) t).comp
       (tendsto_neg_atTop_atBot.prodMap tendsto_id)).mono_left
       (prod_mono le_rfl nhdsWithin_le_nhds)
   have h₀ := RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle
