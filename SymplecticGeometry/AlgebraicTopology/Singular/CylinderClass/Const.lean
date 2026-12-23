@@ -21,6 +21,10 @@ the constant loop along `F` (`TauCeti.Floer.RawCap.transportAlong`), and the res
 the constant cylinder (`ContinuousMap.Homotopy.cylinderHomologyClass`). This file shows that the
 Hurewicz image of that element of `π₂(X, m)` is this class, with the sign `+1`.
 
+For a free homotopy `F` from any based loop `γ` at `m` to itself, the file also shows that the
+Hurewicz class of `transportAlong F D -ᵥ D` does not depend on the raw cap `D`, and that it adds
+up when such homotopies are concatenated.
+
 ## Main results
 
 * `TauCeti.Floer.RawCap.transportAlong_vsub_of_forall_eq`: for `F` with a fixed seam at `m`,
@@ -29,6 +33,10 @@ Hurewicz image of that element of `π₂(X, m)` is this class, with the sign `+1
 * `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_of_forall_eq`: for `F` with a fixed
   seam at `m` and a raw cap `D` of the constant loop at `m`, the Hurewicz class of
   `transportAlong F D -ᵥ D` is the class of the cylinder of `F` against the constant cylinder.
+* `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_eq`: for a self-homotopy `F` of a
+  based loop, the Hurewicz class of `transportAlong F D -ᵥ D` is the same for every raw cap `D`.
+* `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_trans_vsub`: that class for `F.trans G`
+  is the sum of the classes for `F` and for `G`.
 
 ## Proof
 
@@ -44,6 +52,13 @@ Ceti's torus class of the loop of free loops that it traces
 That loop of free loops is `F.loopPath h` read on `Circle`, so Tau Ceti's
 `TauCeti.freeLoopTorusClassHom_eq_hurewiczIntHom` makes its torus class the Hurewicz class of `P`.
 The two signs cancel.
+
+That the class does not depend on the cap follows from Tau Ceti's
+`TauCeti.Floer.RawCap.transportAlong_vsub_transportAlong`: the difference of two carried caps is the
+difference of the caps moved along the seam of `F`, a change of base point that the Hurewicz
+homomorphism does not see
+(`HomotopyGroup.hurewiczIntHom_homotopyGroupTransport`). Additivity then follows from
+`TauCeti.Floer.RawCap.transportAlong_trans`, splitting the difference at `transportAlong F D`.
 
 ## References
 
@@ -114,6 +129,37 @@ theorem hurewiczIntHom_transportAlong_vsub_of_forall_eq
   obtain ⟨s, rfl⟩ := unitToCircle_surjective z
   simpa [e, W, homeomorphCircle_symm_unitToCircle] using
     F.toAddCircleHomotopy_apply_mul (p := 1) (t 0) s
+
+/-- **The Hurewicz class of carrying a raw cap along a self-homotopy does not depend on the
+cap.** Let `F` be a free homotopy of loops from a based loop `γ` at `m` to itself, and `D`, `D'`
+two raw caps of `γ`. Then the Hurewicz classes in `H₂(X; ℤ)` of `transportAlong F D -ᵥ D` and of
+`transportAlong F D' -ᵥ D'` agree. -/
+theorem hurewiczIntHom_transportAlong_vsub_eq {γ : Ω X m}
+    (F : HomotopyWith γ.toContinuousMap γ.toContinuousMap fun g ↦ g 0 = g 1)
+    (D D' : RawCap γ) :
+    hurewiczIntHom X m 1 (transportAlong F D -ᵥ D) =
+      hurewiczIntHom X m 1 (transportAlong F D' -ᵥ D') := by
+  have : Nonempty (RawCap γ) := ⟨D⟩
+  have hc := vsub_add_vsub_cancel (G := Additive (HomotopyGroup (Fin 2) X m)) (P := RawCap γ)
+  rw [← hc (transportAlong F D') (transportAlong F D) D', ← hc (transportAlong F D) D D',
+    transportAlong_vsub_transportAlong, map_add, map_add, hurewiczIntHom_homotopyGroupTransport,
+    ofMul_toMul, add_left_comm, ← map_add, hc, vsub_self, map_zero, add_zero]
+
+/-- **The Hurewicz class of carrying a raw cap along a self-homotopy is additive under
+concatenation.** Let `F` and `G` be free homotopies of loops from a based loop `γ` at `m` to
+itself, and `D` a raw cap of `γ`. Then the Hurewicz class in `H₂(X; ℤ)` of
+`transportAlong (F.trans G) D -ᵥ D` is the sum of those of `transportAlong F D -ᵥ D` and of
+`transportAlong G D -ᵥ D`. -/
+theorem hurewiczIntHom_transportAlong_trans_vsub {γ : Ω X m}
+    (F G : HomotopyWith γ.toContinuousMap γ.toContinuousMap fun g ↦ g 0 = g 1)
+    (D : RawCap γ) :
+    hurewiczIntHom X m 1 (transportAlong (F.trans G) D -ᵥ D) =
+      hurewiczIntHom X m 1 (transportAlong F D -ᵥ D) +
+        hurewiczIntHom X m 1 (transportAlong G D -ᵥ D) := by
+  have : Nonempty (RawCap γ) := ⟨D⟩
+  rw [transportAlong_trans, ← vsub_add_vsub_cancel (G := Additive (HomotopyGroup (Fin 2) X m)) _
+    (transportAlong F D) D, map_add, hurewiczIntHom_transportAlong_vsub_eq G (transportAlong F D) D]
+  exact add_comm _ _
 
 end TauCeti.Floer.RawCap
 
