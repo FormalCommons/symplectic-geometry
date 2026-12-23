@@ -23,6 +23,7 @@ import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Topology.Perfect
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 
 /-!
@@ -111,6 +112,9 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 * `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for curves whose
   components all have genus at most `1`, stability is the finiteness of the automorphisms fixing
   every mark.
+* `SymplecticGeometry.IsPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve`:
+  replacing its auxiliary marks by finitely many new ones, three on each component, makes a
+  prestable domain a stable domain curve.
 * `SymplecticGeometry.IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered`: a stable
   domain curve with finitely many automorphisms fixing every mark becomes, after finitely many
   auxiliary marks are added, a stable domain curve whose only such automorphism is the identity
@@ -352,6 +356,34 @@ theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxilia
     0 < 2 * (surfaceGenus (D.X i) : ℤ) - 2 + (D.marking.specialPoints i).ncard :=
   two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
     (h.forgetAuxiliary.of_reflTransGen_contractionStep hs) (by simpa using hr) hD i
+
+/-- **Adding marks makes a prestable domain stable.** Let `C` be a prestable domain of genus `g`
+with `n` ordered marks. For some `r` there is a marking `m` of the nodal curve of `C` by `n`
+ordered and `r` auxiliary labels with the same ordered marks as `C`, such that the curve marked by
+`m` is a stable domain curve of genus `g`. The auxiliary marks of `C`, if any, are forgotten.
+Each component gets at least three special points
+(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_le_encard_specialPoints`), which makes it
+stable whatever its genus. -/
+theorem exists_marking_point_inl_eq_and_isStableDomainCurve {R : Type}
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) R} (h : IsPrestableDomain g C) :
+    ∃ (r : ℕ) (m : Marking C.data (Fin n ⊕ Fin r)),
+      (∀ a, m.point (.inl a) = C.marking.point (.inl a)) ∧
+        IsStableDomainCurve g { C with marking := m } := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h
+  -- The components are infinite: they are nonempty, Hausdorff and have no isolated point.
+  have (i : C.ι) : Infinite (C.X i) :=
+    have : PerfectSpace (C.X i) := ChartedSpace.perfectSpace (H := ℂ)
+    PerfectSpace.infinite
+  obtain ⟨r, m, hm, hsp⟩ :=
+    (C.marking.reindex .inl).exists_reindex_inl_eq_le_encard_specialPoints 3
+  refine ⟨r, m, fun a ↦ ?_, isStableDomainCurve_iff.2 ⟨h.replace_marking m, fun i ↦ ?_⟩⟩
+  · simpa only [Marking.point_reindex, Function.Embedding.inl_apply] using
+      congrArg (Marking.point · a) hm
+  · -- `change`: the curve built with `m` has the components of `C`
+    change 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (m.specialPoints i).ncard
+    have h3 := hsp i
+    rw [← (m.finite_specialPoints i).cast_ncard_eq, Nat.cast_le] at h3
+    omega
 
 end IsPrestableDomain
 

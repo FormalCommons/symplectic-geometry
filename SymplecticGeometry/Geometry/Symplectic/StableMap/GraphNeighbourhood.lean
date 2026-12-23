@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 
 /-!
 # Graphs of stable maps in a chart of curves, and Pardon's neighbourhood sets
@@ -335,44 +334,37 @@ theorem graphSet_mono (h : N ⊆ N') : graphSet Jfam β c N ⊆ graphSet Jfam β
 
 /-! ### Existence of rigid data in a chart with unfoldings -/
 
-section Existence
-
-variable [FiniteDimensional ℝ F] [I.Boundaryless] [T2Space M]
-
 /-- **Every stable map has rigid data in a chart with unfoldings.** Let `𝒰` be a family of charts
 of stable curves that covers them by charts with unfoldings (`StableMap.IsUnfoldingCover`), as
 the family of all charts does under `StableMap.DeligneMumfordHypothesis g n`
-(`StableMap.DeligneMumfordHypothesis.isUnfoldingCover_univ`). Then a stable map `x` to a
-Hausdorff manifold without boundary with a finite-dimensional model has, for some number `ℓ` of
-extra marks, a datum (`SymplecticGeometry.StableMap.GraphDatum`) in a chart of
+(`StableMap.DeligneMumfordHypothesis.isUnfoldingCover_univ`). Then a stable map `x` has, for some
+number `ℓ` of extra marks, a datum (`SymplecticGeometry.StableMap.GraphDatum`) in a chart of
 `unfoldableCharts 𝒰 ℓ`, a chart of `𝒰 ℓ` with unfoldings, and this datum is rigid: the curve of
 `x` with its marks and the `ℓ` extra ones has no automorphism other than the identity that fixes
 each mark.
 
-The extra marks are, first, the points that `x.u` sends into a divisor that stabilizes the domain
-(`StableMap.exists_divisor_stabilizes`), then further points that leave no automorphism
-(`IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered`); the chart and the arrow come
-from the cover (`StableMap.IsUnfoldingCover.exists_auxiliaryIso`), as in the proof of
-`StableMap.exists_datum_mem_footprint`. These are the data at which [Pardon2016],
+The extra marks are, first, points that make the domain stable
+(`IsPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve`), then further points
+that leave no automorphism (`IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered`),
+which is possible since the cover leaves finitely many
+(`StableMap.IsUnfoldingCover.finite_auxiliaryAut`); the chart and the arrow come from the cover
+(`StableMap.IsUnfoldingCover.exists_auxiliaryIso`). These are the data at which [Pardon2016],
 Definition 9.1.3, centres its neighbourhoods, with its universal curve read through a chart. -/
 theorem IsUnfoldingCover.exists_graphDatum_isRigid {𝒰 : ∀ r, Set (CurveChart g n r)}
     (h𝒰 : IsUnfoldingCover 𝒰) (x : StableMap Jfam g n β) :
     ∃ (ℓ : ℕ) (c : CurveChart g n ℓ), c ∈ unfoldableCharts 𝒰 ℓ ∧
       ∃ d : GraphDatum x c, d.IsRigid := by
-  -- Marks that make the domain stable.
-  obtain ⟨-, -, -, r, m', hm', -, hC⟩ := x.exists_divisor_stabilizes
-  -- The stable curve so marked has finitely many automorphisms, those of a fibre of a chart.
-  have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ m') := by
-    obtain ⟨c, -, b, ⟨φ⟩⟩ := h𝒰.exists_auxiliaryIso hC
-    exact c.finite_auxiliaryAut_of_auxiliaryIso φ
+  -- Marks that make the domain stable; the stable curve so marked has finitely many
+  -- automorphisms.
+  obtain ⟨r, m', hm', hC⟩ :=
+    x.isPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve
+  have := h𝒰.finite_auxiliaryAut hC
   -- More marks that leave no automorphism, and a chart through the curve with all the marks.
   obtain ⟨s, m'', hm'', hC', hrig⟩ := hC.exists_reindex_eq_and_subsingleton_ordered
   obtain ⟨c, hc, b, ⟨φ⟩⟩ := h𝒰.exists_auxiliaryIso hC'
   refine ⟨r + s, c, hc, ⟨m'', fun i ↦ ?_, b, φ⟩, hrig⟩
   rw [← hm' i]
   simpa [Marking.point_reindex] using congrArg (Marking.point · (.inl i)) hm''
-
-end Existence
 
 end StableMap
 

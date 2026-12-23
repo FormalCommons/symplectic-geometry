@@ -74,7 +74,8 @@ need not be asked.
   `SymplecticGeometry.CurveChart.exists_smul_ne_of_ne_one`.
 * `SymplecticGeometry.StableMap.IsUnfoldingCover.exists_auxiliaryIso`: a stable domain curve is
   isomorphic to the curve over a point of the base of a chart of a cover by charts with
-  unfoldings.
+  unfoldings. So, once such a cover exists, every stable domain curve has finitely many
+  automorphisms (`SymplecticGeometry.StableMap.IsUnfoldingCover.finite_auxiliaryAut`).
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`: under
   the Deligne–Mumford hypothesis, each chart induces a homeomorphism from the quotient of its base
   onto an open set of stable curves.
@@ -617,6 +618,17 @@ theorem IsUnfoldingCover.exists_auxiliaryIso {g n r : ℕ} {𝒰 : ∀ r, Set (C
   obtain ⟨α⟩ := hb
   exact ⟨c, hc, b, ⟨inv α⟩⟩
 
+/-- **A stable domain curve has finitely many automorphisms** as soon as some family of charts
+covers the stable curves by charts with unfoldings: the curve is isomorphic to the curve over a
+point of the base of a chart (`IsUnfoldingCover.exists_auxiliaryIso`), whose automorphisms are
+the stabilizer of that point in the finite group of the chart
+(`CurveChart.finite_auxiliaryAut_of_auxiliaryIso`). -/
+theorem IsUnfoldingCover.finite_auxiliaryAut {g n r : ℕ} {𝒰 : ∀ r, Set (CurveChart g n r)}
+    (h𝒰 : IsUnfoldingCover 𝒰) {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
+    (hC : IsStableDomainCurve g C) : Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
+  obtain ⟨c, -, b, ⟨φ⟩⟩ := h𝒰.exists_auxiliaryIso hC
+  exact c.finite_auxiliaryAut_of_auxiliaryIso φ
+
 end StableMap
 
 /-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
@@ -681,15 +693,12 @@ theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
   (h.isOpenMap_classify c).isOpen_range
 
 /-- **Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many
-automorphisms**: it is isomorphic to the curve over a point of the base of some chart, given by
-the covering clause `isUnfoldingCover_univ` (`IsUnfoldingCover.exists_auxiliaryIso`), whose
-automorphisms are the stabilizer of
-that point in the finite group of the chart (`CurveChart.bijective_stabilizerToAut`). -/
+automorphisms**: the family of all charts covers the stable curves by charts with unfoldings
+(the clause `isUnfoldingCover_univ`), so this is `IsUnfoldingCover.finite_auxiliaryAut`. -/
 theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
     (hC : IsStableDomainCurve g C) :
-    Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨c, -, b, ⟨φ⟩⟩ := h.isUnfoldingCover_univ.exists_auxiliaryIso hC
-  exact c.finite_auxiliaryAut_of_auxiliaryIso φ
+    Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) :=
+  h.isUnfoldingCover_univ.finite_auxiliaryAut hC
 
 /-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
 fixing every mark. -/
