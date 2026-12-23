@@ -36,8 +36,6 @@ changes when `γ₀` and its frame are replaced by `γ₁` and `φ₁`, through 
 
 * `TauCeti.SmoothTwoForm.IsCylinderFrame.exists_isCylinderFrame_rectangleTrans`: frames of two
   concatenated cylinders glue to a frame of the concatenation.
-* `TauCeti.SmoothTwoForm.frameConleyZehnderIndex_congr`: the index read in a frame only depends on
-  the values of the frame.
 * `TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`: the index through the
   concatenation is the index through the first cylinder, read in the frame carried over the second.
 
@@ -172,19 +170,6 @@ theorem SmoothTwoForm.IsCylinderFrame.exists_isCylinderFrame_rectangleTrans
       Prod.ext (unitInterval.smoothTransition_of_nonpos (by norm_num)) rfl
     exact hmk' ha₀ w
 
-/-- The Conley–Zehnder index read in a symplectic frame along a path only depends on the values of
-the frame. -/
-theorem SmoothTwoForm.frameConleyZehnderIndex_congr [FiniteDimensional ℝ E]
-    [FiniteDimensional ℝ W] {c : unitInterval → M} {χ χ' : ∀ t, W ≃L[ℝ] TangentSpace I (c t)}
-    (hχ : IsSymplecticFrame σ ω₀ c χ) (hχ' : IsSymplecticFrame σ ω₀ c χ')
-    (h : ∀ t w, χ t w = χ' t w) {Φ : ∀ t, TangentSpace I (c 0) ≃L[ℝ] TangentSpace I (c t)}
-    (hΦ : Continuous fun q : unitInterval × TangentSpace I (c 0) ↦
-      (⟨c q.1, Φ q.1 q.2⟩ : TangentBundle I M))
-    (hΦσ : ∀ t u v, σ.eval₂ (c t) (Φ t u) (Φ t v) = σ.eval₂ (c 0) u v) :
-    frameConleyZehnderIndex ω₀ hχ hΦ hΦσ = frameConleyZehnderIndex ω₀ hχ' hΦ hΦσ := by
-  obtain rfl : χ = χ' := funext fun t ↦ ContinuousLinearEquiv.ext (funext (h t))
-  rfl
-
 variable [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] [FiniteDimensional ℝ W]
 
 /-- **The Conley–Zehnder index through a concatenation of cylinders.** Let `u` be a smooth cylinder
@@ -213,7 +198,9 @@ theorem IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame (h : σ.IsN
   have e₂ := hu.conleyZehnderIndex_eq h (hχ.isSymplecticFrame_apply_zero hv)
     (fun w ↦ (hχ.periodic 0 w).symm) hχ' hΦ hΦσ
   rw [e₁, e₂]
-  exact frameConleyZehnderIndex_congr (c := fun t ↦ γ t) _ _ hψ₀ hΦ hΦσ
+  congr 1
+  funext t
+  exact ContinuousLinearEquiv.ext (funext (hψ₀ t))
 
 end TauCeti
 
