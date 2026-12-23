@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 
 /-!
 # The stalk isomorphism of a slice under maps linear in the normal coordinate

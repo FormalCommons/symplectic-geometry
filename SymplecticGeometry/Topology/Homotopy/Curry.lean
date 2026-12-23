@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import TauCeti.Topology.Homotopy.Homotopic.With
+public import TauCeti.Topology.Instances.AddCircle.UnitInterval
+import SymplecticGeometry.Topology.Homotopy.AddCircle
 
 /-!
 # Homotopies as paths of maps
@@ -16,7 +18,10 @@ homotopy `F` from `f₀` to `f₁ : C(Y, X)` is the same as a path from `f₀` t
 with the compact-open topology: one way is Mathlib's `ContinuousMap.Homotopy.curry`, the other
 Tau Ceti's `Path.toHomotopyWith`. A homotopy from a map to itself is then a loop of maps, that is,
 a generalized loop of dimension one in `C(Y, X)` through Mathlib's `genLoopEquivOfUnique`, and so
-gives an element of the fundamental group of `C(Y, X)` at `f`.
+gives an element of the fundamental group of `C(Y, X)` at `f`. When `Y` is locally compact, such a
+loop of maps closes up to a single map out of `AddCircle p × Y`
+(`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), as Tau Ceti's
+`GenLoop.exists_unitAddCircle_apply_eq` does for generalized loops.
 
 ## Main declarations
 
@@ -25,6 +30,8 @@ gives an element of the fundamental group of `C(Y, X)` at `f`.
 * `ContinuousMap.Homotopy.toHomotopyGroup`: the class in `HomotopyGroup (Fin 1) C(Y, X) f` of a
   homotopy from `f` to itself; every element of that group arises so
   (`ContinuousMap.Homotopy.toHomotopyGroup_surjective`).
+* `ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`: a homotopy from a map to itself is traced
+  by a map out of `AddCircle p × Y`.
 -/
 
 public section
@@ -89,6 +96,19 @@ theorem toHomotopyGroup_surjective :
   intro a
   induction a using Quotient.inductionOn with | h p =>
   exact ⟨equivGenLoop.symm p, by rw [toHomotopyGroup_def, Equiv.apply_symm_apply]⟩
+
+omit [LocallyCompactPair Y X] in
+/-- **A homotopy from a map to itself closes up to a map out of a circle.** For a locally compact
+`Y` and a homotopy `w` from `f₀ : C(Y, X)` to itself, there is a map
+`f : AddCircle p × Y → X` with `f ([s], t) = w (s, t)`, the homotopy parameter as first
+coordinate. -/
+theorem exists_apply_ofUnitInterval_eq {p : ℝ} [Fact (0 < p)] [LocallyCompactSpace Y]
+    {f₀ : C(Y, X)} (w : Homotopy f₀ f₀) :
+    ∃ f : C(AddCircle p × Y, X),
+      ∀ (s : I) (t : Y), f (AddCircle.ofUnitInterval p s, t) = w (s, t) := by
+  refine ⟨ContinuousMap.uncurry ((equivPath w).toAddCircle p), fun s t ↦ ?_⟩
+  rw [ContinuousMap.uncurry_apply, Function.uncurry_apply_pair, AddCircle.ofUnitInterval_apply,
+    Path.toAddCircle_apply_mul, equivPath_apply]
 
 end ContinuousMap.Homotopy
 
