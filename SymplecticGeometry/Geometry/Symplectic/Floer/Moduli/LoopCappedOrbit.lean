@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Torsor.Sigma
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
@@ -92,6 +93,20 @@ carried over `v`
 of `R` along `R.point c`; so the grading drops by twice a Maslov index that depends on `v` and its
 frame only.
 
+On a class `c` that contains a constant loop, the reference loop is the constant loop at
+`m = R.point c 0` (`SymplecticGeometry.Floer.ReferenceLoops.point_eq_const`), the solutions of `c`
+are contractible, and a capping is a class of cylinders from the constant loop at `m`, that is,
+of discs. `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit` sends a capped solution
+to the disc-capped orbit of `Orbit.lean` given by
+`SymplecticGeometry.Floer.DiscClass.ofCylinderClass`. It is injective, and bijective on a
+path-connected manifold, by the corresponding properties of `DiscClass.ofCylinderClass`. The
+action of a torus class `h` goes to the action of the spherical class `-h`: the former translates
+the capping by `-h`, and `DiscClass.ofCylinderClass` turns a translation of a class of cylinders
+into the same translation of its disc class
+(`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_vsub_ofCylinderClass`), which comes from the
+comparison of the torus class of a self-cylinder of the constant loop with the Hurewicz class of
+the sphere it closes up to.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the one-periodic solutions whose loops lie in
@@ -109,6 +124,8 @@ frame only.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading`: the grading of a capped solution.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.changeReference`: the bijection between the capped
   solutions for two choices of reference loops.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit`: on a class of constant loops,
+  the capped solutions as disc-capped orbits.
 
 ## Main results
 
@@ -137,6 +154,11 @@ frame only.
   commutes with the torus classes, lowers the action by the area of `δ`, and lowers the grading by
   twice a Maslov index that does not depend on the solution
   (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_grading_changeReference`).
+* `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit_injective`,
+  `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit_vadd` and
+  `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit_bijective`: the comparison with the
+  disc-capped orbits is injective, sends the action of `h` to that of `-h`, and is bijective on a
+  path-connected manifold.
 
 ## References
 
@@ -461,6 +483,101 @@ theorem changeReference_vadd (δ : CylinderClass (R'.point c) (R.point c)) (h : 
       ReferenceLoops.coe_torusClassesEquiv_apply])]
 
 end changeReference
+
+/-! ### Comparison with the disc-capped orbits on a class of constant loops -/
+
+section toDiscCappedOrbit
+
+variable (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m) = c)
+include hc
+
+/-- **Loop-capped solutions of a class of constant loops as disc-capped orbits.** If `c` contains
+a constant loop, its reference loop `R.point c` is the constant loop at `m = R.point c 0`, a
+capped solution `(x, x̄)` of `c` has a contractible solution
+(`TauCeti.mem_contractiblePeriodicSolutions_of_mk_eq`), and its capping, read as a class of
+cylinders from the constant loop at `m` along that equality of loops
+(`SymplecticGeometry.CylinderClass.ofEq`), gives a disc class of `x`
+(`SymplecticGeometry.Floer.DiscClass.ofCylinderClass`). -/
+def toDiscCappedOrbit (p : LoopCappedOrbit R H c) : DiscCappedOrbit ω H :=
+  ⟨⟨p.fst.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc p.fst.property⟩,
+    DiscClass.ofCylinderClass ((CylinderClass.ofEq (R.point_eq_const hc).symm).trans p.snd)⟩
+
+/-- The disc-capped orbit of `(x, β)` is the contractible solution `x` with the disc class of
+`β`, read as a class of cylinders from the constant loop at the point of the reference loop. -/
+@[simp]
+theorem toDiscCappedOrbit_mk
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) :
+    toDiscCappedOrbit hc (⟨x, β⟩ : LoopCappedOrbit R H c) =
+      ⟨⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩,
+        DiscClass.ofCylinderClass ((CylinderClass.ofEq (R.point_eq_const hc).symm).trans β)⟩ :=
+  (rfl)
+
+/-- The disc-capped orbit of a capped solution has the same solution. -/
+@[simp]
+theorem coe_toDiscCappedOrbit_fst (p : LoopCappedOrbit R H c) :
+    ((toDiscCappedOrbit hc p).fst : ℝ → M) = p.fst.val.val :=
+  (rfl)
+
+/-- **The comparison with the disc-capped orbits is injective.** -/
+theorem toDiscCappedOrbit_injective :
+    Function.Injective
+      (toDiscCappedOrbit hc : LoopCappedOrbit R H c → DiscCappedOrbit ω H) := by
+  rintro ⟨⟨x, hx⟩, β⟩ ⟨⟨y, hy⟩, β'⟩ h
+  have h₁ := congrArg (fun z : DiscCappedOrbit ω H ↦ (z.fst : ℝ → M)) h
+  simp only [coe_toDiscCappedOrbit_fst] at h₁
+  obtain rfl : x = y := Subtype.ext h₁
+  obtain ⟨-, h₂⟩ := Sigma.mk.inj_iff.1 h
+  have h₃ := congrArg (CylinderClass.ofEq (R.point_eq_const hc).symm).symm.trans
+    (DiscClass.ofCylinderClass_injective (eq_of_heq h₂))
+  rw [← CylinderClass.trans_assoc, ← CylinderClass.trans_assoc, CylinderClass.symm_trans,
+    CylinderClass.refl_trans, CylinderClass.refl_trans] at h₃
+  exact LoopCappedOrbit.ext rfl (heq_of_eq h₃)
+
+/-- **The comparison with the disc-capped orbits is equivariant along `h ↦ -h`**: a torus class
+`h` of `c`, which is a spherical class
+(`SymplecticGeometry.torusClasses_le_sphericalClasses_of_const`), acts on the loop-capped
+solutions by translating the capping by `-h`, and goes to the action of the spherical class `-h`
+on the disc-capped orbits, which translates the disc class by `-h`. -/
+theorem toDiscCappedOrbit_vadd (h : torusClasses c) (p : LoopCappedOrbit R H c) :
+    toDiscCappedOrbit hc (h +ᵥ p) =
+      -AddSubgroup.inclusion (torusClasses_le_sphericalClasses_of_const hc) h +ᵥ
+        toDiscCappedOrbit hc p := by
+  obtain ⟨x, β⟩ := p
+  rw [vadd_mk, toDiscCappedOrbit_mk, toDiscCappedOrbit_mk, Sigma.vadd_mk]
+  congr 1
+  rw [eq_vadd_iff_vsub_eq, DiscClass.ofCylinderClass_vsub_ofCylinderClass]
+  refine Subtype.ext ?_
+  rw [AddSubgroup.coe_inclusion, CylinderClass.coe_trans_vsub_trans, CylinderClass.vadd_vsub,
+    AddSubgroup.coe_neg, AddSubgroup.coe_neg, AddSubgroup.coe_inclusion,
+    ReferenceLoops.coe_torusClassesEquiv_apply]
+
+/-- **On a path-connected manifold, the loop-capped solutions of the class of constant loops are
+the disc-capped orbits**: the comparison is bijective. Every contractible solution has its loop in
+`c`, and every disc class of it comes from a class of cylinders from the constant loop
+(`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), on a connected
+manifold the solutions of the constant class capped by cylinders correspond to the contractible
+solutions capped by disc classes. -/
+theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
+    Function.Bijective
+      (toDiscCappedOrbit hc : LoopCappedOrbit R H c → DiscCappedOrbit ω H) := by
+  refine ⟨toDiscCappedOrbit_injective hc, fun ⟨x, q⟩ ↦ ?_⟩
+  have hx : ZerothHomotopy.mk
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩) = c := by
+    obtain ⟨m, hm⟩ := hc
+    rw [← hm]
+    exact (CylinderClass.nonempty_iff.1 (CylinderClass.nonempty_const_of_nullhomotopic m
+      (nullhomotopic_periodicSolutionLoop x))).symm
+  obtain ⟨β, hβ⟩ :=
+    (DiscClass.ofCylinderClass_bijective_of_pathConnectedSpace (m := R.point c 0)).2 q
+  refine ⟨⟨⟨_, hx⟩, (CylinderClass.ofEq (R.point_eq_const hc).symm).symm.trans β⟩, ?_⟩
+  rw [toDiscCappedOrbit_mk, ← CylinderClass.trans_assoc, CylinderClass.trans_symm,
+    CylinderClass.refl_trans, hβ]
+
+end toDiscCappedOrbit
 
 
 section action

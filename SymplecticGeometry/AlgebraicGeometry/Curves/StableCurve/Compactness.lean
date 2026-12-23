@@ -67,6 +67,8 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   is the vector of cross ratios of a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
   `Moduli L` and `TreeCurve.toModuli`.
+* `SymplecticGeometry.StableCurve.TreeCurve.reprTree`: a chosen stable tree over each point of
+  `Moduli L`.
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_iso_iff_toModuli_eq`: two stable trees of
   spheres are isomorphic exactly when they have the same point of `Moduli L`.
 
@@ -452,6 +454,21 @@ theorem exists_toModuli_eq (w : Moduli L) :
     ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w := by
   obtain ⟨C, hC, hCw⟩ := exists_crossRatios_eq w.property
   exact ⟨C, hC, Subtype.ext ((C.coe_toModuli hC).trans hCw)⟩
+
+/-- **A stable tree over a point of `Moduli L`.** A stable tree of spheres with marks labelled by
+`L` whose point of `Moduli L` is `w`, chosen once and for all (`exists_toModuli_eq`). It is
+determined by `w` only up to isomorphism (`nonempty_iso_iff_toModuli_eq`). -/
+noncomputable def reprTree (w : Moduli L) : TreeCurve L :=
+  (exists_toModuli_eq w).choose
+
+/-- The chosen tree over a point of `Moduli L` is stable. -/
+theorem isStable_reprTree (w : Moduli L) : (reprTree w).IsStable :=
+  (exists_toModuli_eq w).choose_spec.choose
+
+/-- The point of `Moduli L` of the chosen tree over `w` is `w`. -/
+@[simp]
+theorem toModuli_reprTree (w : Moduli L) : (reprTree w).toModuli (isStable_reprTree w) = w :=
+  (exists_toModuli_eq w).choose_spec.choose_spec
 
 /-! ### Isomorphism classes of stable trees -/
 
