@@ -159,7 +159,7 @@ private theorem contMDiffAt_of_eventually_eq_comp {r : ℕ∞ω} {N : Type*} [To
     (hG : ContMDiffAt 𝓘(ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) r G x) {F : S → Blowup c}
     (hF : ∀ᶠ y in 𝓝 x, ∃ h : G y ∈ U, F y = ι ⟨G y, h⟩) :
     ContMDiffAt 𝓘(ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) r F x := by
-  obtain ⟨g, hg, hgG⟩ := hG.exists_subtypeVal_comp_eventuallyEq hF.self_of_nhds.1
+  obtain ⟨g, -, hg, hgG⟩ := hG.exists_subtypeVal_comp_eventuallyEq hF.self_of_nhds.1
   refine (hι.contMDiffAt.comp x hg).congr_of_eventuallyEq ?_
   filter_upwards [hF, hgG] with y ⟨h, hy⟩ hgy
   rw [hy, Function.comp_apply]
