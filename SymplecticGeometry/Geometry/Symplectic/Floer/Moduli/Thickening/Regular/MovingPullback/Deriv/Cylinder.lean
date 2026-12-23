@@ -29,7 +29,8 @@ same linearization along every variation.
 
 * `Floer.ThickenedTrajectory.movingCylinderOperator x w u e ℓ i z`: the thickened operator on the
   cylinder `i` at the point of coordinates `z` with the moving terms, read on the cylinder as
-  `ThickeningDatum.cylinderPerturbation` reads the pullback (zero off the segment of each datum).
+  `ThickeningDatum.cylinderPerturbation` reads the pullback (zero off the segment of each datum):
+  the instance of `Floer.ThickenedTrajectory.cylinderOperatorOfTerms` for these terms.
 
 ## Main results
 
@@ -40,7 +41,8 @@ same linearization along every variation.
 
 ## Proof
 
-The Floer operators are the same in both families, so the two families differ by the sum `D τ`,
+Both operators are instances of `ThickenedTrajectory.cylinderOperatorOfTerms`, so the Floer
+operators cancel in their difference (`cylinderOperatorOfTerms_sub`): it is the sum `D τ`,
 over the data, of the moving term minus the regular term, applied to `(1, 0)`, plus the structure
 of the flow line at `τ` applied to `D τ (0, 1)`. Off the segment of a datum both of its terms
 vanish; on a cylinder of the segment the regular term is the frozen term plus the mark term
@@ -101,39 +103,26 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   (x : ThickenedTrajectory σ p q h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
 
 /-- **The thickened Floer operator on a cylinder with the moving terms**, for a map `u` on the
-punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the cylinders: at
-the point of coordinates `z` of the cylinder `i`, the Floer operator of `u` for the structure and
-the Hamiltonian of the flow line `ℓ i`, plus the sum of the moving terms
+punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the cylinders:
+`ThickenedTrajectory.cylinderOperatorOfTerms` for the moving terms
 (`ThickenedTrajectory.movingPullback`) for the target point `u (cylinderPoint i z)`, each read on
-the cylinder (`TrajectoryDomain.segmentCylinderTerm`), on `∂ₛ`, and the structure applied to
-their sum on `∂ₜ`. It is `ThickenedTrajectory.cylinderOperator` with the moving terms in place of
-the regular ones. -/
+the cylinder (`TrajectoryDomain.segmentCylinderTerm`). It is
+`ThickenedTrajectory.cylinderOperator` with the moving terms in place of the regular ones. -/
 def movingCylinderOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) : TangentSpace I (u (x.domain.cylinderPoint i z)) :=
-  ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (x.domain.cylinderPoint i z)) z +
-    ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α)
-        (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
-          (u (x.domain.cylinderPoint i z))) i z) (1, 0) +
-      (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-        ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α)
-          (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
-            (u (x.domain.cylinderPoint i z))) i z) (0, 1)))
+  x.cylinderOperatorOfTerms u ℓ i z fun α ↦
+    x.domain.segmentCylinderTerm (x.start_lt_stop α)
+      (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
+        (u (x.domain.cylinderPoint i z))) i z
 
 theorem movingCylinderOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) :
-    x.movingCylinderOperator w u e ℓ i z =
-      ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
-          (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (x.domain.cylinderPoint i z)) z +
-        ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α)
-            (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
-              (u (x.domain.cylinderPoint i z))) i z) (1, 0) +
-          (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-            ((∑ α : A, x.domain.segmentCylinderTerm (x.start_lt_stop α)
-              (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
-                (u (x.domain.cylinderPoint i z))) i z) (0, 1))) :=
+    x.movingCylinderOperator w u e ℓ i z = x.cylinderOperatorOfTerms u ℓ i z fun α ↦
+      x.domain.segmentCylinderTerm (x.start_lt_stop α)
+        (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
+          (u (x.domain.cylinderPoint i z))) i z :=
   (rfl)
 
 namespace Variation
@@ -259,18 +248,10 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
       Jc τ (T (γ τ) Y) = T (γ τ) ((σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (γ τ) Y) := by
     rw [← hT, ← hT]
     exact ContinuousLinearMap.inCoordinates_apply_trivializationAt hτ hτ _ Y
-  -- The Floer operators cancel.
-  have hlin (F₀ : TangentSpace I (γ τ)) (S R : A → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (γ τ))
-      (Jm : TangentSpace I (γ τ) →L[ℝ] TangentSpace I (γ τ)) :
-      T (γ τ) ((F₀ + ((∑ α, S α) (1, 0) + Jm ((∑ α, S α) (0, 1)))) -
-        (F₀ + ((∑ α, R α) (1, 0) + Jm ((∑ α, R α) (0, 1))))) =
-          ∑ α, T (γ τ) ((S α - R α) (1, 0)) + T (γ τ) (Jm (∑ α, (S α - R α) (0, 1))) := by
-    simp only [LinearMap.sum_apply, LinearMap.sub_apply, Finset.sum_sub_distrib, map_sub, map_add,
-      map_sum]
-    abel
-  rw [hT, movingCylinderOperator_def, cylinderOperator_def, hlin]
+  -- The Floer operators cancel (`cylinderOperatorOfTerms_sub`).
+  rw [hT, movingCylinderOperator_def, cylinderOperator_def, cylinderOperatorOfTerms_sub, map_add]
   simp only [D, _root_.sum_apply, ContinuousLinearMap.comp_apply,
-    LinearMap.coe_toContinuousLinearMap', ← map_sum, hJ]
+    LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply, ← map_sum, hJ]
   -- The two sides differ only by the local definition `γ τ = v.u τ (cylinderPoint i z)`.
   rfl
 
