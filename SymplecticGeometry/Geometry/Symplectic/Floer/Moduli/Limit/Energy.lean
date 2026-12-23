@@ -7,12 +7,14 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
+public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderC1Ends
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderEnergy
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderClassEnergy
+import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderIntegrable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnds
 
@@ -236,120 +238,143 @@ theorem energy_nonneg : 0 ≤ x.energy :=
 
 section Identity
 
-variable [I.Boundaryless] [CompactSpace M] [T2Space M] (hσ : IsSmoothForm I 1 ω.val)
-  (hdσ : mextDeriv ω.val = 0)
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  (harea : ∀ y a, area (hurewiczIntHom M y 1 a) = sphereIntegralHom y hσ hdσ a)
+variable [I.Boundaryless] [CompactSpace M] [T2Space M] (hωc : ω ∈ closedForms I M 2)
 
-include hσ hdσ harea in
-/-- **The areas of the attached spheres are the energies of the spheres.** On a closed manifold
-with a closed two-form `ω`, for a homomorphism `area` on `H₂(M; ℤ)` which is the integral of `ω`
-on spherical classes, the sum over the cylinders of the areas of the classes of the spheres
-attached to them is the sum of the energies of all the spheres of the trajectory. -/
-theorem sum_area_attachedSphereClass :
-    ∑ i, area ↑(x.attachedSphereClass i) =
-      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv := by
-  have h := congrArg (area.comp (sphericalClasses M 1).subtype) x.sum_attachedSphereClass
-  simp only [map_sum, finsum_eq_sum_of_fintype, finsum_eq_dif, apply_dite, map_zero] at h
-  simp only [finsum_eq_sum_of_fintype, finsum_eq_dif, x.sphereEnergy_eq_area hσ hdσ harea]
-  exact h
+include hωc in
+/-- **The energy of a sphere is the area of its class with the complex orientation.** On a closed
+manifold with a closed two-form `ω`, the energy of a sphere of a trajectory is minus the period
+`TauCeti.closedFormHomologyPeriod` of `ω` on its spherical class: the spherical class is a Hurewicz
+class, on which `ω` takes minus its integral over the sphere. -/
+theorem sphereEnergy_eq_neg_closedFormHomologyPeriod {v : x.domain.V}
+    (hv : v ∉ range x.domain.cylinders) :
+    x.sphereEnergy hv =
+      -closedFormHomologyPeriod ⟨ω, hωc⟩ (sphericalClass (x.sphereMap hv)).val := by
+  have h := x.sphereEnergy_eq_area (SmoothForm.isSmoothForm_of_leInfty ω 1)
+    ((mem_closedForms I _).mp hωc) (area := -closedFormHomologyPeriod ⟨ω, hωc⟩)
+    (fun y a ↦ (AddMonoidHom.neg_apply _ _).trans
+      (by erw [closedFormHomologyPeriod_hurewiczIntHom, neg_neg])) hv
+  exact h.trans (AddMonoidHom.neg_apply _ _)
 
+omit [CompactSpace M] [T2Space M] in
+/-- The loop at a puncture of a trajectory is smooth on the real line. -/
+theorem contMDiff_loop_coe (j : Fin (x.domain.length + 2)) :
+    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ x.loop j t := by
+  rw [PreTrajectory.loop_def]
+  exact contMDiff_periodicSolutionLoop_coe (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) _
+
+include hωc in
 /-- **The energy identity of one cylinder of a trajectory.** On a closed manifold with a closed
-two-form `ω`, let `area` be a homomorphism on `H₂(M; ℤ)` which is the integral of `ω` on
-spherical classes (`harea`), and `a` the action `DiscCappedOrbit.action` of the capped orbits of
-the Hamiltonians of the vertices of `σ`. Then the energy of the cylinder `i` of a trajectory is
+two-form `ω`, the energy of the cylinder `i` of a trajectory is
 
-`a (γ i) - a (γ (i + 1)) - area (A i) - ∫ R(u)`,
+`a(β_i) + ∫₀¹ H_{v_i}(γ_i(t)) dt - ∫₀¹ H_{v_{i+1}}(γ_{i+1}(t)) dt - ∫ R(u)`,
 
-where `γ i` and `γ (i + 1)` are the capped orbits at its two ends, `A i` is the class
-`attachedSphereClass i` of the spheres attached to the cylinder `i`, and `R` is Tau Ceti's curvature
+where `γ i` and `γ (i + 1)` are the periodic solutions at its two ends, for the Hamiltonians of
+the vertices `v_i` and `v_{i+1}`, `a(β_i)` is the area `CylinderClass.area` of the class
+`cylinderClass i` of the cylinder, and `R` is Tau Ceti's curvature
 `TauCeti.SmoothTwoForm.hamiltonianCurvature` of the perturbation `K = -H_{ℓ i s} dt`, that is
 `-∂ₛ(H_{ℓ i s})`, integrated along the map `u` of the cylinder over `ℝ × [0, 1]`. -/
-theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length + 1)) :
+theorem cylinderEnergy_eq_area_add_integral_sub_integral (i : Fin (x.domain.length + 1)) :
     x.cylinderEnergy i =
-      DiscCappedOrbit.action
-          (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea (x.orbit i.castSucc).2 -
-        DiscCappedOrbit.action
-          (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea (x.orbit i.succ).2 -
-        area ↑(x.attachedSphereClass i) -
+      CylinderClass.area ⟨ω, hωc⟩ (x.cylinderClass i) +
+        (∫ t in (0 : ℝ)..1, σ.vertexH (x.orbit i.castSucc).1 t ((x.orbit i.castSucc).2.val t)) -
+        (∫ t in (0 : ℝ)..1, σ.vertexH (x.orbit i.succ).1 t ((x.orbit i.succ).2.val t)) -
         ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.hamiltonianCurvature (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (x.flowLine i)) z (x.cylinderMap i z) := by
-  have hω : ω.IsClosed := (SmoothForm.isClosed_def ω).2 hdσ
+  have hω : ω.IsClosed := (SmoothForm.isClosed_def ω).2 ((mem_closedForms I _).mp hωc)
   -- The Hamiltonian along the flow line is that of a vertex outside `[-c₀, c₀]`.
   obtain ⟨c₀, hK₀, hK₁⟩ := σ.exists_flowLineHamiltonian_eq_neg_vertexH (x.flowLine i)
   rw [← x.fst_orbit_castSucc] at hK₀
   rw [← x.fst_orbit_succ] at hK₁
-  have key := DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist
-    (H₀ := σ.vertexH (x.orbit i.castSucc).1) (H₁ := σ.vertexH (x.orbit i.succ).1)
-    σ.isNondegenerate harea (σ.contMDiff_hamiltonianVectorField_neg_vertexH _)
-    (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) contMDiff_const
-    ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp)) hK₀ hK₁ (x.contMDiff_cylinderMap i)
-    (fun z ↦ x.cylinderMap_add_one i z.1 z.2) (fun _ ↦ rfl)
+  have key := σ.isNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic hωc
+    (H₀ := -σ.vertexH (x.orbit i.castSucc).1) (H₁ := -σ.vertexH (x.orbit i.succ).1)
+    contMDiff_const ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp))
+    (fun z hz ↦ (hK₀ z hz).trans (Pi.neg_apply _ _).symm)
+    (fun z hz ↦ (hK₁ z hz).trans (Pi.neg_apply _ _).symm)
+    (x.contMDiff_cylinderMap i) (x.cylinderMap_add_one i) (fun _ ↦ rfl)
     (x.integrableOn_floerEnergyDensity_cylinderMap hω i)
     (σ.integrableOn_hamiltonianCurvature_flowLineHamiltonian _
-      ((x.contMDiff_cylinderMap i).of_le (by simp))) (x.tendsto_cylinderMap_atBot i)
-    (x.tendsto_cylinderMap_atTop i) (x.tendstoLoopC1_cylinderMap_atBot hω i)
-    (x.tendstoLoopC1_cylinderMap_atTop hω i) (x.orbit i.castSucc).2.2
-  -- The disc class at the positive end is the transported one, with the spheres added.
-  have hsucc := DiscCappedOrbit.action_vadd (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ
-    hdσ harea (x.orbit i.succ).2.1
-    (-x.attachedSphereClass i)
-    (DiscClass.transportCylinder (x.continuous_cylinderMap i)
-      (fun s ↦ (x.cylinderMap_one i s).symm) (x.tendsto_cylinderMap_atBot i)
-      (x.tendsto_cylinderMap_atTop i) (x.orbit i.castSucc).2.2)
-  rw [← x.snd_snd_orbit_succ, AddSubgroup.coe_neg, map_neg] at hsucc
-  simp only [Sigma.eta] at key hsucc
-  rw [cylinderEnergy_def, key]
-  linarith
+      ((x.contMDiff_cylinderMap i).of_le (by simp)))
+    (x.contMDiff_loop_coe i.castSucc) (x.contMDiff_loop_coe i.succ)
+    (by simpa only [PreTrajectory.loop_coe] using x.tendstoLoopC1_cylinderMap_atBot hω i)
+    (by simpa only [PreTrajectory.loop_coe] using x.tendstoLoopC1_cylinderMap_atTop hω i)
+    (hw := x.continuous_cylinderMap i) (hloop := fun s ↦ (x.cylinderMap_one i s).symm)
+    (h₀ := x.tendsto_cylinderMap_atBot i) (h₁ := x.tendsto_cylinderMap_atTop i)
+  rw [cylinderEnergy_def, key, PreTrajectory.cylinderClass_def]
+  simp only [Pi.neg_apply, intervalIntegral.integral_neg, PreTrajectory.loop_coe]
+  ring
 
-/-- **The energy identity of a trajectory.** On a closed manifold with a closed two-form `ω`, let
-`area` be a homomorphism on `H₂(M; ℤ)` which is the integral of `ω` on spherical classes
-(`harea`), and `a` the action `DiscCappedOrbit.action` of the capped orbits of the Hamiltonians of
-the vertices of `σ`. Then the energy of a trajectory `x` of type `(σ, γx, γy, β)` is
+include hωc in
+/-- **The energy identity of a trajectory.** On a closed manifold with a closed two-form `ω`, the
+energy of a trajectory `x` of type `(σ, γx, γy, β)` is
 
-`E(x) = a q - a p - ∑ i, ∫ R_i(u_i)`,
+`E(x) = a(β) + ∫₀¹ H_n(γy(t)) dt - ∫₀¹ H_0(γx(t)) dt - ∑ i, ∫ R_i(u_i)`,
 
-where `R_i` is Tau Ceti's curvature `TauCeti.SmoothTwoForm.hamiltonianCurvature` of the
-perturbation `K = -H_{ℓ i s} dt` of the cylinder `i`, that is `-∂ₛ(H_{ℓ i s})`, integrated along
-the map `u_i` of the cylinder over `ℝ × [0, 1]`; so the last term is `+ ∑ i, ∫ ∂ₛ(H_{ℓ i s})(u_i)`.
-The energies of the spheres cancel the areas of the spheres in the disc classes along the
-chain. -/
-theorem energy_eq_action_sub_action_sub_sum_integral :
+where `a(β)` is the area `CylinderClass.area` of `β` for `ω`, `H_0` and `H_n` are the Hamiltonians
+of the vertices `0` and `n` of `σ`, and `R_i` is Tau Ceti's curvature
+`TauCeti.SmoothTwoForm.hamiltonianCurvature` of the perturbation `K = -H_{ℓ i s} dt` of the cylinder
+`i`, that is `-∂ₛ(H_{ℓ i s})`, integrated along the map `u_i` of the cylinder over `ℝ × [0, 1]`.
+The area of `β` is the sum of the areas of the classes of the cylinders and of the energies of the
+spheres, and the Hamiltonian terms telescope along the chain. -/
+theorem energy_eq_area_add_integral_sub_integral_sub_sum_integral :
     x.energy =
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea q -
-        DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea p -
+      CylinderClass.area ⟨ω, hωc⟩ β + (∫ t in (0 : ℝ)..1, σ.vertexH (Fin.last n) t (γy.val t)) -
+        (∫ t in (0 : ℝ)..1, σ.vertexH 0 t (γx.val t)) -
         ∑ i, ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.hamiltonianCurvature (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (x.flowLine i)) z (x.cylinderMap i z) := by
-  set A : (Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)) → ℝ := fun o ↦
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH o.1) hσ hdσ harea o.2
-    with hA
-  have hq : DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ
-      harea q = A (x.orbit 0) := by
+  set A : (Σ v : Fin (n + 1),
+      periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1) → ℝ :=
+    fun o ↦ ∫ t in (0 : ℝ)..1, σ.vertexH o.1 t (o.2.val t) with hA
+  have hy : ∫ t in (0 : ℝ)..1, σ.vertexH (Fin.last n) t (γy.val t) = A (x.orbit 0) := by
     rw [x.orbit_zero]
-  have hp : DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ
-      harea p = A (x.orbit (Fin.last _)) := by
+  have hx : ∫ t in (0 : ℝ)..1, σ.vertexH 0 t (γx.val t) = A (x.orbit (Fin.last _)) := by
     rw [x.orbit_last]
-  -- The actions telescope along the chain.
+  -- The Hamiltonian terms telescope along the chain.
   have htel : ∑ i : Fin (x.domain.length + 1), (A (x.orbit i.castSucc) - A (x.orbit i.succ)) =
       A (x.orbit 0) - A (x.orbit (Fin.last _)) :=
     Fin.sum_univ_castSucc_sub_succ fun j ↦ A (x.orbit j)
-  rw [hq, hp, ← htel, energy_def,
-    Finset.sum_congr rfl fun i _ ↦ x.cylinderEnergy_eq_action_sub_action_sub_area hσ hdσ harea i,
-    ← x.sum_area_attachedSphereClass hσ hdσ harea]
-  simp only [Finset.sum_sub_distrib, hA]
-  ring
+  -- The area of `β` is that of the concatenation of the classes of the cylinders, plus the
+  -- energies of the spheres.
+  set C := (CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last with hC
+  have hsmooth (γ : Σ v : Fin (n + 1),
+      periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1) :
+      ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ periodicSolutionLoop γ.2 t :=
+    contMDiff_periodicSolutionLoop_coe (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) _
+  have hβ : CylinderClass.area ⟨ω, hωc⟩ β =
+      ∑ i, CylinderClass.area ⟨ω, hωc⟩ (x.cylinderClass i) +
+        ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv := by
+    conv_lhs => rw [← CylinderClass.vsub_vadd β C]
+    rw [CylinderClass.area_vadd _ (hsmooth ⟨_, γy⟩) (hsmooth ⟨_, γx⟩), hC,
+      CylinderClass.area_cast, CylinderClass.area_chain _ _ (fun j ↦ x.contMDiff_loop_coe j),
+      ← hC, x.val_vsub_chain_cylinderClass, x.sum_attachedSphereClass]
+    erw [map_neg]
+    simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
+    rw [show ∀ f : x.domain.V → sphericalClasses M 1, (∑ v, f v).val = ∑ v, (f v).val from
+      fun f ↦ map_sum (sphericalClasses M 1).subtype f _]
+    erw [map_sum]
+    rw [← Finset.sum_neg_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun v _ ↦ ?_
+    split_ifs with hv
+    · erw [map_zero, neg_zero]
+    · rw [x.sphereEnergy_eq_neg_closedFormHomologyPeriod hωc hv]
+  rw [Finset.sum_sub_distrib] at htel
+  rw [hβ, hy, hx, energy_def,
+    Finset.sum_congr rfl fun i _ ↦ x.cylinderEnergy_eq_area_add_integral_sub_integral hωc i]
+  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, hA] at htel ⊢
+  linarith
 
-/-- **The energy bound.** On a closed manifold with a closed two-form `ω`, take the action `a`
-(`DiscCappedOrbit.action`) for a homomorphism `area` on `H₂(M; ℤ)` which is the integral of `ω`
-on spherical classes. Then for a trajectory `x` of type `(σ, γx, γy, β)`, its energy is bounded
-above by `a q - a p + σ.variation`. -/
-theorem energy_le_action_sub_action_add_variation :
+include hωc in
+/-- **The energy bound.** On a closed manifold with a closed two-form `ω`, the energy of a
+trajectory `x` of type `(σ, γx, γy, β)` is at most
+
+`a(β) + ∫₀¹ H_n(γy(t)) dt - ∫₀¹ H_0(γx(t)) dt + σ.variation`,
+
+a bound that depends only on `σ`, `γx`, `γy` and `β`. -/
+theorem energy_le_area_add_integral_sub_integral_add_variation :
     x.energy ≤
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea q -
-        DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea p +
-        σ.variation := by
-  rw [x.energy_eq_action_sub_action_sub_sum_integral hσ hdσ harea]
+      CylinderClass.area ⟨ω, hωc⟩ β + (∫ t in (0 : ℝ)..1, σ.vertexH (Fin.last n) t (γy.val t)) -
+        (∫ t in (0 : ℝ)..1, σ.vertexH 0 t (γx.val t)) + σ.variation := by
+  rw [x.energy_eq_area_add_integral_sub_integral_sub_sum_integral hωc]
   linarith [neg_le_of_abs_le x.abs_sum_setIntegral_hamiltonianCurvature_le_variation]
 
 end Identity
