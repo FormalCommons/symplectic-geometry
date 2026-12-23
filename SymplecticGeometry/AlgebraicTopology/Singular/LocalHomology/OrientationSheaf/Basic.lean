@@ -162,6 +162,10 @@ K-sheaf. Each comes with a lemma that computes it on germs; for the last three, 
 section goes to its component on `{x}`, `SymplecticGeometry.orientationKSheafKRestrictSingleton`
 (on `M°` for the first). Its lemma `orientationKSheafKRestrictSingleton_comp_eqToHom` writes this
 component followed by a further `eqToHom` as `kRestrict U {x}` followed by a single `eqToHom`.
+Charts on two spaces of the same dimension give the same orientation K-sheaf
+(`TauCeti.orientationKSheaf_congr_of_finrank_eq`), and
+`SymplecticGeometry.eqToHom_comp_orientationKSheafStalkIso_hom` says that the two stalk
+isomorphisms agree through that equality, up to the change of degree.
 Over a nontrivial ring `k`, a chart
 identifies these local homology groups with `k` (`TauCeti.nontrivial_localHomology_singleton`), so
 the stalks of the orientation sheaf are nontrivial at the points of `M°`
@@ -1005,6 +1009,47 @@ theorem germ_orientationKSheafStalkIso_hom (x : M) (U : Opens M) (hx : x ∈ U) 
   -- a term: `rw`'s motive fails, as `localHomology` is the value on `{x}` only by unfolding
   exact TopCat.KSheaf.germ_sheafStalkIso_hom_assoc (X := TopCat.of M)
     (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x U hx _
+
+variable {M} in
+/-- For two charted structures on `M`, on spaces `E₁` and `E₂` of the same dimension, the
+identification `orientationKSheafStalkIso` of the stalk at `x` for `E₂`, after the identification
+of the stalks that the equality `TauCeti.orientationKSheaf_congr_of_finrank_eq` of the two
+orientation K-sheaves gives, is that for `E₁` followed by the change of degree from `dim E₁` to
+`dim E₂`. -/
+theorem eqToHom_comp_orientationKSheafStalkIso_hom {E₁ E₂ : Type w} [NormedAddCommGroup E₁]
+    [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+    [FiniteDimensional ℝ E₂] (i₁ : ChartedSpace E₁ M) (i₂ : ChartedSpace E₂ M)
+    (hE : Module.finrank ℝ E₁ = Module.finrank ℝ E₂) (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E₁ M
+    eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+      (TopCat.of M)).inverse.obj K).presheaf.stalk x)
+        (TauCeti.orientationKSheaf_congr_of_finrank_eq (M := M) _ (i₁ := i₁) (i₂ := i₂) hE)) ≫
+      (@orientationKSheafStalkIso k _ M _ _ E₂ _ _ _ i₂ x).hom =
+    (@orientationKSheafStalkIso k _ M _ _ E₁ _ _ _ i₁ x).hom ≫
+      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M)) hE) := by
+  have := ChartedSpace.locallyCompactSpace E₁ M
+  rw [@orientationKSheafStalkIso_def k _ M _ _ E₁ _ _ _ i₁,
+    @orientationKSheafStalkIso_def k _ M _ _ E₂ _ _ _ i₂]
+  -- the two K-sheaves are equal, and each is local homology by `orientationKSheaf_obj`
+  have key : ∀ (n₁ n₂ : ℕ) (hn : n₁ = n₂) (K₁ K₂ : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
+      (hK : K₁ = K₂) (h₁ : K₁.obj = TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M n₁)
+      (h₂ : K₂.obj = TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M n₂),
+      eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+        (TopCat.of M)).inverse.obj K).presheaf.stalk x) hK) ≫
+        (TopCat.KSheaf.sheafStalkIso K₂ x ≪≫
+          eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+            h₂)).hom =
+      (TopCat.KSheaf.sheafStalkIso K₁ x ≪≫
+          eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+            h₁)).hom ≫
+        eqToHom (congrArg (fun n ↦ (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M n).obj
+          (Opposite.op ({x} : Compacts (TopCat.of M)))) hn) := by
+    rintro n₁ _ rfl K₁ _ rfl h₁ h₂
+    simp
+  exact key _ _ hE _ _
+    (TauCeti.orientationKSheaf_congr_of_finrank_eq (M := M) _ (i₁ := i₁) (i₂ := i₂) hE)
+    (@TauCeti.orientationKSheaf_obj _ _ (ModuleCat.of k k) M _ _ E₁ _ _ _ i₁)
+    (@TauCeti.orientationKSheaf_obj _ _ (ModuleCat.of k k) M _ _ E₂ _ _ _ i₂)
 
 end OrientationKSheaf
 
