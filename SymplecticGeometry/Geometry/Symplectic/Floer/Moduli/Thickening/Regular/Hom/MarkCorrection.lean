@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
@@ -33,6 +32,13 @@ thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 an
   `Iso.simplexCoord_extraMarkPoint`, `Iso.faceMap_extraMarkPoint`: the maps `w`, the maps `u`,
   the simplex coordinates and the maps read through a face of `x` and of `y` agree at the two
   marks, by `PreTrajectory.Iso.map_puncturedHomeomorph`.
+* `Floer.ThickenedTrajectory.Iso.segmentIncl_marking_point_inr_eq_cylinders`,
+  `Iso.cylinderPoint_eq_extraMarkPoint`: if the `k`-th extra mark of `x` lies on the cylinder `i`
+  at coordinates `r`, that of `y` lies on the cylinder of `y` of the same index, at the
+  coordinates `(r.1 + cylinderShift e i, r.2)` (`PreTrajectory.Iso.cylinderShift`).
+* `Floer.ThickenedTrajectory.Iso.faceMap_cylinderPoint`, `Iso.mfderiv_faceMap_cylinderPoint`: on
+  a cylinder, the maps of `x` and of `y` read through a face differ by that translation in `s`,
+  so their derivatives at corresponding points agree (`TauCeti.mfderiv_comp_add_right`).
 * `Floer.ThickenedTrajectory.Iso.mfderiv_φ_eq_comp_markingIso`: the real derivative of `x.φ α` at
   a point `z` of the segment is that of `y.φ α` at `Iso.markingIso e α z`, composed with the real
   derivative of `Iso.markingIso e α` at `z`. The proof generalizes the base point `y.b α` and
@@ -50,10 +56,9 @@ thickened spaces of Floer trajectories under isomorphisms ([Pardon2016], §10 an
   `TauCeti.mfderiv_comp_add_right` for the translation.
 * `Floer.ThickenedTrajectory.Iso.mfderiv_markCorrection_of_mem_range`: when the `k`-th extra mark
   of `x` lies on a cylinder, the real derivative of `Iso.markingIso e α` at the mark sends the
-  correction `x.markCorrection α k d` to `y.markCorrection α k d`. On the cylinder `i` of `x` and
-  its image `i'` in `y`, the maps of `x` and of `y` read through the face differ by the
-  translation, whose derivative is the identity, so the corrections in the coordinates `(s, t)`
-  agree by uniqueness (`eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker`), and
+  correction `x.markCorrection α k d` to `y.markCorrection α k d`. By the items on cylinders, the
+  corrections in the coordinates `(s, t)` agree
+  (`ThickenedTrajectory.cylinderMarkCorrection_eq_of_mfderiv_eq`), and
   `markCorrection_eq_of_cylinderPoint_eq` with the previous item concludes. This adapts the proof
   of `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_markCorrection`, where the derivative of
   the isomorphism enters through the chain rule for `u` and the uniqueness of the correction, to
@@ -136,6 +141,76 @@ theorem faceMap_extraMarkPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin
   rw [PreTrajectory.faceMap_def, PreTrajectory.faceMap_def, ← PreTrajectory.fst_map,
     ← PreTrajectory.fst_map, ← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map,
     e.map_extraMarkPoint α k]
+
+/-! #### Marks on cylinders -/
+
+/-- **An isomorphism of thickened trajectories matches the cylinders of the extra marks**: if the
+`k`-th extra mark of `x` for `α` lies on the cylinder `i` of `x`, the `k`-th extra mark of `y` for
+`α` lies on the cylinder of `y` of the same index. -/
+theorem segmentIncl_marking_point_inr_eq_cylinders (e : x.Iso y) {α : A} {k : Fin α.val.2.r}
+    {i : Fin (x.domain.length + 1)}
+    (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) :
+    (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
+      ((y.marking α).point (.inr k))).1 = y.domain.cylinders (Fin.cast (congrArg (· + 1)
+        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) := by
+  rw [← markingIso_apply_point e α (.inr k), segmentIncl_markingIso_apply,
+    ← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply, hk,
+    TrajectoryDomain.vertexEquiv_cylinders]
+
+/-- **An isomorphism of thickened trajectories translates the coordinates of the extra marks on a
+cylinder**: if the `k`-th extra mark of `x` for `α` is the point of coordinates `r` of the
+cylinder `i` of `x`, the `k`-th extra mark of `y` for `α` is the point of coordinates
+`(r.1 + cylinderShift e i, r.2)` of the cylinder of `y` of the same index. -/
+theorem cylinderPoint_eq_extraMarkPoint (e : x.Iso y) {α : A} {k : Fin α.val.2.r}
+    {i : Fin (x.domain.length + 1)} {r : ℝ × ℝ}
+    (hr : x.domain.cylinderPoint i r = x.extraMarkPoint α k) :
+    y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
+        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
+        (r.1 + e.val.hom.cylinderShift i, r.2) = y.extraMarkPoint α k := by
+  rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint, hr,
+    e.puncturedHomeomorph_extraMarkPoint]
+
+/-- **The maps read through a face agree on the cylinders up to the translation in `s`**: for an
+isomorphism `e : x.Iso y` and every face `e'` of the simplex, the map of `y` read through `e'` at
+the point of coordinates `(r.1 + cylinderShift e i, r.2)` of the cylinder of `y` of index `i` is
+the map of `x` read through `e'` at the point of coordinates `r` of the cylinder `i` of `x`. -/
+theorem faceMap_cylinderPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin (n + 1))
+    (i : Fin (x.domain.length + 1)) (r : ℝ × ℝ) :
+    y.faceMap e' (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
+        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
+        (r.1 + e.val.hom.cylinderShift i, r.2)) =
+      x.faceMap e' (x.domain.cylinderPoint i r) := by
+  rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint, PreTrajectory.faceMap_def,
+    PreTrajectory.faceMap_def, ← PreTrajectory.fst_map, ← PreTrajectory.fst_map,
+    ← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map,
+    e.val.hom.map_puncturedHomeomorph]
+
+/-- **The derivatives of the maps read through a face agree on the cylinders**: for an isomorphism
+`e : x.Iso y` and every face `e'` of the simplex, the derivative of the map of `x` read through
+`e'` on the cylinder `i`, at `r`, is that of the map of `y` read through `e'` on the cylinder of
+the same index, at `(r.1 + cylinderShift e i, r.2)`, since the two maps differ by a translation. -/
+theorem mfderiv_faceMap_cylinderPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) → Fin (n + 1))
+    (i : Fin (x.domain.length + 1)) (r : ℝ × ℝ) :
+    mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
+        (fun p ↦ x.faceMap e' (x.domain.cylinderPoint i p)) r =
+      mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin m → ℝ)))
+        (fun p ↦ y.faceMap e' (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
+          (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) p))
+        (r.1 + e.val.hom.cylinderShift i, r.2) := by
+  have hs (p : ℝ × ℝ) : p + (e.val.hom.cylinderShift i, 0) =
+      (p.1 + e.val.hom.cylinderShift i, p.2) := Prod.ext rfl (add_zero p.2)
+  have hfun : (fun p ↦ x.faceMap e' (x.domain.cylinderPoint i p)) = fun p ↦
+      y.faceMap e' (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
+        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i)
+        (p + (e.val.hom.cylinderShift i, 0))) :=
+    funext fun p ↦ by rw [hs, e.faceMap_cylinderPoint]
+  rw [hfun]
+  refine (TauCeti.mfderiv_comp_add_right (fun q ↦ y.faceMap e' (y.domain.cylinderPoint
+    (Fin.cast (congrArg (· + 1)
+      (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) q))
+    r (e.val.hom.cylinderShift i, 0)).trans ?_
+  rw [hs r]
 
 /-- **The derivative of `x.φ α` through an isomorphism of thickened trajectories.** For an
 isomorphism `e : x.Iso y`, a datum `α` and a point `z` of the segment of `α`, the real derivative
@@ -254,56 +329,11 @@ theorem mfderiv_markCorrection_of_mem_range (e : x.Iso y) (α : A) (k : Fin α.v
   obtain ⟨i, hk⟩ := hv
   replace hk := hk.symm
   obtain ⟨r, hr⟩ := x.exists_cylinderPoint_eq_extraMarkPoint α k hk
-  set s := e.val.hom.cylinderShift i
-  set i' := Fin.cast (congrArg (· + 1)
-    (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i
-  -- the mark of `y` is the point `(r.1 + s, r.2)` of the cylinder `i'` of `y`
-  have hk' : (y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
-      ((y.marking α).point (.inr k))).1 = y.domain.cylinders i' := by
-    rw [← markingIso_apply_point e α (.inr k), segmentIncl_markingIso_apply,
-      ← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply, hk,
-      TrajectoryDomain.vertexEquiv_cylinders]
-  have hr' : y.domain.cylinderPoint i' (r.1 + s, r.2) = y.extraMarkPoint α k := by
-    rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint, hr,
-      e.puncturedHomeomorph_extraMarkPoint]
-  -- the map of `y` read through the face, translated by `s`, is that of `x`
-  have hF (p : ℝ × ℝ) : y.faceMap α.val.fst.val.e (y.domain.cylinderPoint i' (p.1 + s, p.2)) =
-      x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i p) := by
-    rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]
-    -- stated for every face of the `n`-simplex, so that `faceMap_def` applies
-    have key {m : ℕ} (e' : Fin (m + 1) → Fin (n + 1)) (z : x.domain.punctured) :
-        y.faceMap e' (TrajectoryDomain.puncturedHomeomorph
-          (PreTrajectory.Iso.domainIso e.val.hom) z) = x.faceMap e' z := by
-      rw [PreTrajectory.faceMap_def, PreTrajectory.faceMap_def, ← PreTrajectory.fst_map,
-        ← PreTrajectory.fst_map, e.val.hom.map_puncturedHomeomorph]
-    exact key _ _
-  have hmf : mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-      (fun p ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i p)) r =
-      mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-        (fun p ↦ y.faceMap α.val.fst.val.e (y.domain.cylinderPoint i' p)) (r.1 + s, r.2) := by
-    have hs (p : ℝ × ℝ) : p + (s, 0) = (p.1 + s, p.2) := Prod.ext rfl (add_zero p.2)
-    have hfun : (fun p ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i p)) =
-        fun p ↦ y.faceMap α.val.fst.val.e (y.domain.cylinderPoint i' (p + (s, 0))) :=
-      funext fun p ↦ by rw [hs, hF]
-    rw [hfun]
-    refine (TauCeti.mfderiv_comp_add_right
-      (fun q ↦ y.faceMap α.val.fst.val.e (y.domain.cylinderPoint i' q)) r (s, 0)).trans ?_
-    rw [hs r]
+  have hk' := e.segmentIncl_marking_point_inr_eq_cylinders hk
+  have hr' := e.cylinderPoint_eq_extraMarkPoint hr
   -- by uniqueness, the corrections of the two marks in the coordinates `(s, t)` agree
-  obtain ⟨p₀, hp₀, hFp₀⟩ := y.faceMap_cylinderPoint_mem_divisor hr'
-  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
-  have hsrc : y.faceMap α.val.fst.val.e (y.domain.cylinderPoint i' (r.1 + s, r.2)) ∈
-      c.chart.source := hFp₀ ▸ c.mem_source
-  have hC : (x.cylinderMarkCorrection hk hr d : ℝ × ℝ) = y.cylinderMarkCorrection hk' hr' d := by
-    refine y.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker hk' hr' c hsrc ?_
-    have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hr c (hF r ▸ hsrc) d
-    rw [hmf] at h0
-    rw [hF r]
-    obtain ⟨v, w⟩ := d
-    -- the two displacements are `(v, 0, L w)`, read in tangent spaces at points of equal value
-    convert h0 using 2
-    exact (y.markDisplacement_apply α _ v w).trans
-      (x.markDisplacement_apply α (x.domain.cylinderPoint i r) v w).symm
+  have hC := x.cylinderMarkCorrection_eq_of_mfderiv_eq hk hr hk' hr'
+    (e.faceMap_cylinderPoint _ i r).symm (e.mfderiv_faceMap_cylinderPoint _ i r) d
   rw [x.markCorrection_eq_of_cylinderPoint_eq α k hk hr d,
     y.markCorrection_eq_of_cylinderPoint_eq α k hk' hr' d, ← hC]
   exact e.mfderiv_markingIso_cylinderExpDeriv α
