@@ -22,7 +22,7 @@ vectors `x.e α` and `y.e α` agree (`ThickenedTrajectory.e_eq_of_hom`).
   form along `x.φ α` at a point `z` of the segment of `α` is the pullback along `y.φ α` at the
   image of `z` under the restriction `Iso.markingIso f α` of `f` to the segment, after the
   differential of that restriction. The isomorphisms `x.φ α` and `y.φ α` land in the fibres over
-  `x.b α` and `y.b α`, which agree only propositionally: by `Iso.φ_markingIso_apply`,
+  `x.b α` and `y.b α`, which agree only propositionally: by `Iso.markingIso_trans_φ`,
   `Iso.markingIso f α` followed by `y.φ α` is `x.φ α` followed by an `eqToHom` between the fibres,
   which `CurveChart.pullback_comp_eqToHom` drops, and `CurveChart.pullback_trans_apply` splits off
   the differential.
@@ -97,16 +97,12 @@ theorem pullback_φ_apply (e : x.Iso y) (α : A) (η : α.val.2.chart.family.Rel
       α.val.2.chart.pullback η (y.φ α) (fun _ ↦ w z) (e.markingIso α z)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (e.markingIso α) z V) := by
   -- `e.markingIso α` followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` of
-  -- `x.b α = y.b α` (`Iso.φ_markingIso_apply`), which does not change the pullback
+  -- `x.b α = y.b α` (`Iso.markingIso_trans_φ`), which does not change the pullback
   -- (`CurveChart.pullback_comp_eqToHom`).
   have hc := α.val.2.chart.pullback_comp_eqToHom η (e.b_eq α).symm
     (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) w z
   rw [AuxiliaryMarkedCurve.comp_def] at hc
-  have h : (e.markingIso α).trans (y.φ α) = (x.φ α).trans
-      (CategoryTheory.eqToHom (congrArg α.val.2.chart.fibre (e.b_eq α).symm)) :=
-    AuxiliaryIso.ext fun z ↦ by
-      rw [AuxiliaryIso.trans_apply, φ_markingIso_apply e α, AuxiliaryIso.trans_apply]
-  rw [← LinearMap.congr_fun hc V, ← h]
+  rw [← LinearMap.congr_fun hc V, ← markingIso_trans_φ e α]
   exact α.val.2.chart.pullback_trans_apply η _ _ w z V
 
 end Iso

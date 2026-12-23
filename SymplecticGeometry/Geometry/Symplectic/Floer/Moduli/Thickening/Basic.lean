@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Str
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Transverse
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.Endomorphism
@@ -924,6 +925,14 @@ theorem sigma_mk_b_trans_φ (e : x.Iso y) (α : A) :
 theorem b_eq (e : x.Iso y) (α : A) : y.b α = x.b α :=
   congrArg Sigma.fst (e.sigma_mk_b_trans_φ α)
 
+/-- **The identification `φ α` through an isomorphism**, as arrows: for an isomorphism
+`e : x.Iso y`, the restriction `e.markingIso α` followed by `y.φ α` is `x.φ α` followed by the
+arrow `eqToHom` between the fibres over `x.b α` and `y.b α`, which are equal (`Iso.b_eq`). -/
+theorem markingIso_trans_φ (e : x.Iso y) (α : A) :
+    (e.markingIso α).trans (y.φ α) =
+      (x.φ α).trans (eqToHom (congrArg α.val.2.chart.fibre (e.b_eq α).symm)) :=
+  AuxiliaryMarkedCurve.eq_trans_eqToHom_of_sigma_mk_eq (e.sigma_mk_b_trans_φ α)
+
 /-- **The identification `φ α` through an isomorphism.** For an isomorphism `e : x.Iso y`, the
 point `y.φ α (e.markingIso α z)` of the fibre over `y.b α` is the image of `x.φ α z` under the
 arrow `eqToHom` between the fibres over `x.b α` and `y.b α`, which are equal (`Iso.b_eq`). -/
@@ -933,22 +942,7 @@ theorem φ_markingIso_apply (e : x.Iso y) (α : A)
       DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (α.val.2.chart.fibre (x.b α)).marking
         (α.val.2.chart.fibre (y.b α)).marking)
         (eqToHom (congrArg α.val.2.chart.fibre (e.b_eq α).symm)) (x.φ α z) := by
-  -- generalize the point of the chart, with the identification over it, and substitute
-  -- `sigma_mk_b_trans_φ`
-  have key : ∀ {b} (ψ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (y.marking α)
-      (α.val.2.chart.fibre b).marking) (hb : x.b α = b),
-      (⟨b, (e.markingIso α).trans ψ⟩ :
-        Σ b, AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (α.val.2.chart.fibre b).marking) =
-        ⟨x.b α, x.φ α⟩ →
-      ψ (e.markingIso α z) =
-        DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (α.val.2.chart.fibre (x.b α)).marking
-          (α.val.2.chart.fibre b).marking)
-          (eqToHom (congrArg α.val.2.chart.fibre hb)) (x.φ α z) := by
-    intro b ψ hb hψ
-    subst hb
-    rw [← eq_of_heq (Sigma.mk.inj_iff.1 hψ).2, eqToHom_refl, AuxiliaryMarkedCurve.id_def,
-      AuxiliaryIso.refl_apply, AuxiliaryIso.trans_apply]
-  exact key (y.φ α) (e.b_eq α).symm (e.sigma_mk_b_trans_φ α)
+  rw [← AuxiliaryIso.trans_apply, markingIso_trans_φ, AuxiliaryIso.trans_apply]
 
 end Iso
 
