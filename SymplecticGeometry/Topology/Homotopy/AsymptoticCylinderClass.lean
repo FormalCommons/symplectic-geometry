@@ -11,8 +11,8 @@ public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
+import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 import TauCeti.Topology.Homotopy.Homotopic.Homotopy
-import TauCeti.Topology.Order.ProjIcc
 
 /-!
 # The class of cylinders of a cylinder with asymptotic loops
@@ -75,9 +75,7 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
 * The statements of these theorems build the hypotheses on the translated and clamped cylinders
   from those on `w`, so that a caller gives only the latter. Near an end where a clamped cylinder
   agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp_min_fst_atBot` and
-  `Filter.Tendsto.comp_max_fst_atTop`, the versions in the first of two coordinates of Tau Ceti's
-  `Filter.Tendsto.comp_min_atBot` and `Filter.Tendsto.comp_max_atTop`), and near an end where it
-  is constant
+  `Filter.Tendsto.comp_max_fst_atTop`), and near an end where it is constant
   in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`).
   In a Hausdorff space these limit loops are unique
   (`SymplecticGeometry.eq_of_tendsto_toLoop`).
@@ -245,20 +243,6 @@ theorem tendsto_toLoop_cylinderLoopAt (hw : Continuous w) (hloop : ∀ s, w (s, 
   refine ((hw.tendsto (c, t)).comp (tendsto_const_nhds.prodMk_nhds tendsto_snd)).congr' ?_
   filter_upwards [tendsto_fst.eventually hg] with q hq
   simp [hq]
-
-/-- A map `f` on `ι × α` stopped at `b` in its first coordinate, `(s, t) ↦ f (min s b, t)`, has
-the same limit as `f` as `s → -∞` and `t` tends along `l`. -/
-theorem _root_.Filter.Tendsto.comp_min_fst_atBot {ι α β : Type*} [LinearOrder ι] {f : ι × α → β}
-    {l : Filter α} {l' : Filter β} (h : Tendsto f (atBot ×ˢ l) l') (b : ι) :
-    Tendsto (fun q : ι × α ↦ f (min q.1 b, q.2)) (atBot ×ˢ l) l' :=
-  h.comp ((tendsto_id.comp_min_atBot b).prodMap tendsto_id)
-
-/-- A map `f` on `ι × α` started at `b` in its first coordinate, `(s, t) ↦ f (max s b, t)`, has
-the same limit as `f` as `s → +∞` and `t` tends along `l`. -/
-theorem _root_.Filter.Tendsto.comp_max_fst_atTop {ι α β : Type*} [LinearOrder ι] {f : ι × α → β}
-    {l : Filter α} {l' : Filter β} (h : Tendsto f (atTop ×ˢ l) l') (b : ι) :
-    Tendsto (fun q : ι × α ↦ f (max q.1 b, q.2)) (atTop ×ˢ l) l' :=
-  h.comp ((tendsto_id.comp_max_atTop b).prodMap tendsto_id)
 
 /-- **A cylinder has at most one limit loop along a filter.** If the loops `z` and `z'` are both
 limits of the cylinder `w` along `l` in `s`, in the sense that `w` tends to `z.toLoop t` and to

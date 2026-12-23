@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderClassEndArea
+import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 
 /-!
 # The area of the class of an asymptotic cylinder as a limit of integrals
