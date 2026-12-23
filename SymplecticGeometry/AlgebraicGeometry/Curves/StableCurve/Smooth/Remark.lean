@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryM
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 
 /-!
 # Moving marks along the universal curve
@@ -50,6 +51,17 @@ fibre over `b`, `remarkMove (b, y)` is the inverse of `fiberHomeomorph` of `C` f
 then a homeomorphism onto the fibre over `remarkBase (b, y)` (`remarkFiberHomeomorph`), and it
 keeps the node locus (`remarkMove_mem_nodeLocus_iff`).
 
+This holds near the marks of any base point `b₀`. Choose for each `j` a triple of labels `t j`
+whose product chart `fibreCoordChart` contains the point of the fibre at the mark `inr j` of `b₀`
+(`exists_mem_fibreCoordChart_source`). The positions `remarkChartSet h t` are those at which,
+for every `j`, the mark `inr j` of the base point and the point to which it moves both lie in the
+source of the chart for `t j`; they form an open set. In a fibre, the points of that source lie on
+the one component where the marks of `t j` project to distinct points
+(`TreeCurve.injective_pointToward_of_mem_fibreCoordChart_source`), so at these positions
+each mark moves within its own component, every component keeps its number of special points,
+and the tree with moved marks is stable (`TreeCurve.isStable_moveMarks_iff`,
+`isStable_remarkTree_of_mem_remarkChartSet`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
@@ -59,6 +71,8 @@ keeps the node locus (`remarkMove_mem_nodeLocus_iff`).
   base point and the fibre point with the marks `inr j` moved.
 * `SymplecticGeometry.StableCurve.remarkFiberHomeomorph`: where the tree with moved marks is
   stable, `remarkMove` as a homeomorphism between the two fibres.
+* `SymplecticGeometry.StableCurve.remarkChartSet`: an open set of positions, containing the marks
+  of a base point for suitable triples of labels, at which the tree with moved marks is stable.
 
 ## Main results
 
@@ -73,6 +87,10 @@ keeps the node locus (`remarkMove_mem_nodeLocus_iff`).
 * `SymplecticGeometry.StableCurve.remarkMove_eq_fiberHomeomorph`,
   `SymplecticGeometry.StableCurve.remarkMove_mem_nodeLocus_iff`: where the tree with moved marks
   is stable, `remarkMove` through the fibre homeomorphisms, and it keeps the node locus.
+* `SymplecticGeometry.StableCurve.isOpen_remarkChartSet`,
+  `SymplecticGeometry.StableCurve.exists_mem_remarkChartSet_markSection`,
+  `SymplecticGeometry.StableCurve.isStable_remarkTree_of_mem_remarkChartSet`: `remarkChartSet` is
+  open, contains the marks of a base point, and needs no stabilization.
 
 ## References
 
@@ -122,6 +140,24 @@ theorem marking_point_moveMarks_inr (j : M) :
 theorem mk_marking_point_moveMarks_inr (j : M) :
     Quotient.mk _ ((C.moveMarks x hx hn hm).marking.point (.inr j)) = x j := by
   rw [marking_point_moveMarks_inr, Quotient.out_eq]
+
+variable {C x hx hn hm} in
+/-- **Moving marks within their components keeps stability.** If each point `x j` lifts to the
+component of the mark `inr j` of `C`, the tree with moved marks is stable exactly when `C` is:
+every component keeps its nodes and its number of marks, so the two trees have the same dual
+graph. -/
+theorem isStable_moveMarks_iff [Fintype K] [Fintype M]
+    (hc : ∀ j, (x j).out.1 = (C.marking.point (.inr j)).1) :
+    (C.moveMarks x hx hn hm).IsStable ↔ C.IsStable := by
+  have hp : ∀ l, ((C.marking.withAuxiliary _ (Marking.out_mem_auxiliaryPositions hx hn hm)).point
+      l).1 = (C.marking.point l).1
+    | .inl k => by rw [Marking.point_withAuxiliary_inl]
+    | .inr j => by rw [Marking.point_withAuxiliary_inr, hc]
+  rw [isStable_def, isStable_def]
+  have : dualGraph (fun _ ↦ 0) (C.moveMarks x hx hn hm).marking =
+      dualGraph (fun _ ↦ 0) C.marking := by
+    simp only [dualGraph, hp]
+  rw [this]
 
 variable {C x hx hn hm} {C' : TreeCurve (K ⊕ M)} {x' : M → GluedCurve C'.data}
   {hx' : Function.Injective x'} {hn' : ∀ j, x' j ∉ nodeSet C'.data}
@@ -515,6 +551,83 @@ theorem remarkMove_mem_nodeLocus_iff {w : Moduli (Option (K ⊕ M))} (hw : proj 
   exact fiberHomeomorph_symm_mem_nodeSet_iff hC _
 
 end StableRemark
+
+/-! ### An open set of positions where no stabilization is needed -/
+
+section RemarkChartSet
+
+open TreeCurve
+
+variable {K M : Type*} [Fintype K] [Fintype M]
+
+variable (h : 3 ≤ Fintype.card (K ⊕ M)) in
+/-- **Positions that keep each moved mark in the chart of its mark.** For a triple of labels
+`t j` for each `j`, the pairs `(b, y)` such that, for every `j`, both the value at `b` of the
+section of the mark `inr j` and the point `y j` lie in the source of the product chart
+`fibreCoordChart h (t j)`. It is open (`isOpen_remarkChartSet`), it contains the marks of a base
+point for suitable triples (`exists_mem_remarkChartSet_markSection`), and at its positions the
+tree with moved marks is stable (`isStable_remarkTree_of_mem_remarkChartSet`). -/
+def remarkChartSet (t : M → Fin 3 ↪ K ⊕ M) :
+    Set (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) :=
+  {p | ∀ j, markSection (.inr j) p.1 ∈ (fibreCoordChart h (t j)).source ∧
+    (p.2 j : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h (t j)).source}
+
+variable {h : 3 ≤ Fintype.card (K ⊕ M)}
+
+/-- Membership in `remarkChartSet`, unfolded. -/
+theorem mem_remarkChartSet_iff {t : M → Fin 3 ↪ K ⊕ M}
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} :
+    p ∈ remarkChartSet h t ↔ ∀ j, markSection (.inr j) p.1 ∈ (fibreCoordChart h (t j)).source ∧
+      (p.2 j : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h (t j)).source :=
+  Iff.rfl
+
+/-- `remarkChartSet` is open: the sources of the product charts are open, and the sections of the
+marks are continuous. -/
+theorem isOpen_remarkChartSet (t : M → Fin 3 ↪ K ⊕ M) : IsOpen (remarkChartSet h t) := by
+  simp only [remarkChartSet, ofPred_forall, ofPred_and]
+  exact isOpen_iInter_of_finite fun j ↦
+    ((fibreCoordChart h (t j)).open_source.preimage
+      ((continuous_markSection _).comp continuous_fst)).inter
+    ((fibreCoordChart h (t j)).open_source.preimage
+      (continuous_subtypeVal.comp ((continuous_apply j).comp continuous_snd)))
+
+variable (h) in
+/-- **The marks of a base point lie in `remarkChartSet`.** For `b : Moduli (K ⊕ M)` there are
+triples `t` such that `remarkChartSet h t` contains `b` with the values at `b` of the sections of
+the marks `inr j` (the position of `mem_remarkPositions_markSection`). -/
+theorem exists_mem_remarkChartSet_markSection (b : Moduli (K ⊕ M)) :
+    ∃ t : M → Fin 3 ↪ K ⊕ M, (b, fun j ↦ codRestrict (markSection (.inr j))
+      (nodeLocus (K ⊕ M))ᶜ (markSection_notMem_nodeLocus _) b) ∈ remarkChartSet h t := by
+  choose t ht using fun j : M ↦ exists_mem_fibreCoordChart_source h
+    (markSection_notMem_nodeLocus (.inr j) b)
+  exact ⟨t, fun j ↦ ⟨ht j, by rw [val_codRestrict_apply]; exact ht j⟩⟩
+
+variable [DecidableEq K] [DecidableEq M]
+
+/-- **No stabilization on `remarkChartSet`.** At a position `p` in `remarkChartSet h t`, for every
+stable tree `C` that represents `p.1`, the tree with the marks moved to `p` is stable. So
+`remarkMove_eq_fiberHomeomorph`, `remarkFiberHomeomorph` and `remarkMove_mem_nodeLocus_iff` apply
+at `p`. -/
+theorem isStable_remarkTree_of_mem_remarkChartSet {t : M → Fin 3 ↪ K ⊕ M}
+    {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp : p ∈ remarkPositions h)
+    (ht : p ∈ remarkChartSet h t) {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    (hb : C.toModuli hC = p.1) : (remarkTree hC hp hb).IsStable := by
+  refine (isStable_moveMarks_iff fun j ↦ ?_).2 hC
+  -- The lift of `p.2 j` and the mark `inr j` both lie on the component of `C` where the marks of
+  -- `t j` project to distinct points, which is unique.
+  have hx := fiberPoints_notMem_nodeSet hC hb (proj_eq_of_mem_remarkPositions hp) j
+  refine eq_of_injective_pointToward
+    (injective_pointToward_of_mem_fibreCoordChart_source h (t j) hC
+      (out_notMem_flagPointSet hx) ?_)
+    (injective_pointToward_of_mem_fibreCoordChart_source h (t j) hC
+      (C.marking.point_notMem_flagPointSet _) ?_)
+  · rw [Quotient.out_eq, ← coe_toFiber hC, ← fiberHomeomorph_apply,
+      coe_fiberHomeomorph_fiberPoints]
+    exact (ht j).2
+  · rw [← coe_toFiber hC, ← fiberHomeomorph_apply, fiberHomeomorph_mark, hb]
+    exact (ht j).1
+
+end RemarkChartSet
 
 end SymplecticGeometry.StableCurve
 

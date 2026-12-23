@@ -116,6 +116,9 @@ of nodal curves (`SymplecticGeometry.NodalCurveFamily`).
   avoids the node locus.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_fibreCoordChart_source_iff`: the
   points of the source in each fibre, read on a stable tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.injective_pointToward_of_mem_fibreCoordChart_source`: in
+  each fibre, the points of the source lie on the component where the marks of the triple
+  project to distinct points.
 * `SymplecticGeometry.StableCurve.exists_mem_fibreCoordChart_source`: every point off the node
   locus lies in the source of the chart of some triple of labels.
 * `SymplecticGeometry.StableCurve.coe_snd_fibreCoordChart_eq_crossRatio`: the change of fibre
@@ -281,6 +284,19 @@ theorem TreeCurve.toModuli_addMark_mem_fibreCoordChart_source_iff [DecidableEq L
     exact ⟨v, z, hv, hz, rfl, (key hv).1 hq⟩
   · rintro ⟨v, z, hv, hz, rfl, h2⟩
     exact ⟨⟨v, z, hv, hz, rfl⟩, (key hv).2 h2⟩
+
+/-- **The source of the product chart in a fibre lies on one component.** For a stable tree `C`
+and a point `σ` of its normalization that is not a flag point, if the point of `C.addMark` at the
+image of `σ` lies in the source of `fibreCoordChart h t`, the marks of `t` project to pairwise
+distinct points of the component of `σ`. Three labels have at most one such component
+(`TreeCurve.eq_of_injective_pointToward`). -/
+theorem TreeCurve.injective_pointToward_of_mem_fibreCoordChart_source
+    [DecidableEq L] {C : TreeCurve L} (hC : C.IsStable) {σ : Σ _ : C.V, OnePoint ℂ}
+    (hσ : σ ∉ flagPointSet C.data)
+    (hs : (C.addMark (Quotient.mk _ σ)).toModuli (hC.addMark _) ∈ (fibreCoordChart h t).source) :
+    Function.Injective fun k ↦ C.pointToward σ.1 (t k) := by
+  obtain ⟨v, z, hv, -, he, -⟩ := (toModuli_addMark_mem_fibreCoordChart_source_iff h t hC _).1 hs
+  rwa [eq_of_mk_eq_of_notMem_flagPointSet hσ he]
 
 /-- **Every point off the node locus is in the source of a product chart.** For a point `w` of
 `Moduli (Option L)` outside `nodeLocus L`, there are three distinct labels `t` such that `w` lies
