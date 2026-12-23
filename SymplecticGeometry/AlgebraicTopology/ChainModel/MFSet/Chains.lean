@@ -111,6 +111,7 @@ end Generator
 /-- The face identification of `Y` at a stratum `s` of `Y.cell i` sends the greatest stratum of
 the face at `s` to the greatest stratum of `Y.cell (Y.faceIdx i s)`, so the latter has the
 dimension of `s`. -/
+@[simp]
 theorem dim_top_faceIdx (i : Y.ι) (s : (Y.cell i).Idx) :
     (Y.cell (Y.faceIdx i s)).dim ⊤ = (Y.cell i).dim s := by
   rw [← (Y.faceIso i s).idxIso.map_top, PLCell.Iso.dim_idxIso, PLCell.face_dim,
@@ -200,9 +201,6 @@ theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ}
 
 section Differential
 
--- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-attribute [local instance] Fintype.ofFinite
-
 variable (Y X) in
 /-- The **differential** of the chains of an MF-set over `ℤ`, from degree `n + 1` to degree `n`:
 on the summand of a generator, the sum over the strata of codimension one of its cell of the
@@ -210,19 +208,24 @@ inclusions of the summands of its faces, through the coefficients of the faces. 
 def intDifferential (n : ℕ) : Y.intChains X (n + 1) →ₗ[ℤ] Y.intChains X n :=
   open scoped Classical in
   DirectSum.toModule ℤ (Y.Generator X (n + 1)) (Y.intChains X n) fun g =>
-    ∑ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+    ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
       Y.intChainsLof (g.face s.val s.property) ∘ₗ (Y.faceCoeff g.idx s.val s.property).toLinearMap
 
 /-- The differential on the summand of a generator `g`: the sum, over the strata `s` of
 codimension one of its cell, of the inclusions of the summands of the faces of `g` at `s` after
 their coefficients. -/
+@[simp]
 theorem intDifferential_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
     (z : (Y.cell g.idx).orientation ⊤) :
     Y.intDifferential X n (Y.intChainsLof g z) =
-      ∑ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
   classical
-  rw [intDifferential, intChainsLof_def, DirectSum.toModule_lof, LinearMap.sum_apply]
+  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
+  let := Fintype.ofFinite
+    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
+  rw [intDifferential, intChainsLof_def, DirectSum.toModule_lof, finsum_eq_sum_of_fintype,
+    finsum_eq_sum_of_fintype, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun s _ => LinearMap.comp_apply ..
 
 /-- The inclusions of the summands of two generators `g` and `g'` with equal indices, whose maps
@@ -235,10 +238,7 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
       Y.intChainsLof g'
         (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
           (PLCell.Iso.idxIso _).map_top z) := by
-  obtain ⟨i, hi, σ⟩ := g
-  obtain ⟨i', hi', σ'⟩ := g'
-  obtain rfl : i = i' := hidx
-  obtain rfl : σ = σ' := ContinuousMap.ext fun x => by simpa using hmap x
+  obtain rfl := Generator.ext hidx hmap
   simp [PLCell.id_def]
 
 end Differential
