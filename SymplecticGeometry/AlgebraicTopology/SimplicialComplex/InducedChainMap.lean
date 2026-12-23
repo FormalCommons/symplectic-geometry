@@ -132,10 +132,9 @@ theorem support_map_of_injective (hf : Function.Injective f) (x : OrderedSimplic
   ext d
   constructor
   · intro hd
-    rw [← x.sum_single, map_finsuppSum] at hd
-    obtain ⟨c, hc, hdc⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum hd)
+    obtain ⟨c, hc, hdc⟩ := exists_mem_support_val_eq_image_of_mem_support_map hd
     refine Finset.mem_image.mpr ⟨c, hc, RealizationCell.ext ?_⟩
-    rw [RealizationCell.val_val_map, val_eq_image_of_mem_support_map_single f hdc]
+    rw [RealizationCell.val_val_map, hdc]
   · intro hd
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hd
     obtain ⟨u, hu⟩ := exists_map_apply_map_eq_units_smul R hf c
