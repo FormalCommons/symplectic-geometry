@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
-import SymplecticGeometry.Topology.Metrizable.Urysohn
 import SymplecticGeometry.Topology.Sets.VietorisTopology
-import TauCeti.Topology.Homeomorph.Pi
 
 /-!
 # Presented maps and their graph topology
@@ -30,8 +28,8 @@ thickened map these are those of `ThickenedMap` (`ThickenedMap.chartPoint_toPres
 maps carry the topology induced by the graph, without a quotient by isomorphisms.
 
 The space of compact subsets of `M × ((α : A) → α.val.chart.X)` is first countable when `M` is
-pseudo-metrizable (`SymplecticGeometry.StableMap.firstCountableTopology_compacts_chart`): each
-compact set lies in an open box whose factors are metrizable. So the presented maps are first
+pseudo-metrizable (`SymplecticGeometry.StableMap.firstCountableTopology_compacts_chart`), a case
+of `TopologicalSpace.Compacts.firstCountableTopology_prod_pi`. So the presented maps are first
 countable when the parameter space is
 (`SymplecticGeometry.StableMap.PresentedMap.firstCountableTopology`).
 
@@ -188,29 +186,14 @@ theorem continuous_graph : Continuous (graph (Jfam := Jfam) (β := β) (A := A))
 end PresentedMap
 
 /-- **The compact subsets of `M` times the total spaces of the charts form a first countable
-space** for a pseudo-metrizable `M`. The total spaces of the charts need not be metrizable, but
-each compact subset of `M × ∀ α : A, α.val.chart.X` lies in an open box `M × ∏ α, U α` with
-every `U α` metrizable (`IsCompact.exists_isOpen_superset_metrizableSpace`: the total spaces
-are locally compact and Hausdorff, and their points have second countable open neighbourhoods),
-and `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact` applies. -/
+space** for a pseudo-metrizable `M`: the total spaces of the charts are locally compact and
+Hausdorff, and their points have second countable open neighbourhoods, so
+`TopologicalSpace.Compacts.firstCountableTopology_prod_pi` applies. -/
 instance firstCountableTopology_compacts_chart [TopologicalSpace.PseudoMetrizableSpace M] :
-    FirstCountableTopology (TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X))) := by
-  refine TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact fun K hK ↦ ?_
-  -- The projection of `K` to the total space of each chart lies in a metrizable open set.
-  have hU (α : A) : ∃ U : Set α.val.chart.X, IsOpen U ∧
-      (fun p : M × ((α : A) → α.val.chart.X) ↦ p.2 α) '' K ⊆ U ∧
-        TopologicalSpace.MetrizableSpace U := by
-    have := α.val.chart.family.locallyCompactSpace
-    exact (hK.image ((continuous_apply α).comp continuous_snd))
-      |>.exists_isOpen_superset_metrizableSpace
-        fun x _ ↦ α.val.chart.family.exists_isOpen_mem_secondCountableTopology x
-  choose U hUo hKU hUm using hU
-  refine ⟨Set.univ ×ˢ Set.univ.pi U, isOpen_univ.prod (isOpen_set_pi Set.finite_univ
-    fun α _ ↦ hUo α), fun p hp ↦ ⟨Set.mem_univ _, fun α _ ↦ hKU α ⟨p, hp, rfl⟩⟩, ?_⟩
-  -- The box is homeomorphic to the pseudo-metrizable space `M × ∏ α, U α`.
-  have := ((Homeomorph.Set.prod _ _).trans ((Homeomorph.Set.univ M).prodCongr
-    (Homeomorph.Set.univPi U))).isEmbedding.isInducing.pseudoMetrizableSpace
-  infer_instance
+    FirstCountableTopology (TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X))) :=
+  have (α : A) := α.val.chart.family.locallyCompactSpace
+  TopologicalSpace.Compacts.firstCountableTopology_prod_pi fun α ↦
+    α.val.chart.family.exists_isOpen_mem_secondCountableTopology
 
 /-- **The presented maps form a first countable space** when the space of parameters is first
 countable and the manifold is pseudo-metrizable, the graph map being inducing into a product of
