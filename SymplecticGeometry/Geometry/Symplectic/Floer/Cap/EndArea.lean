@@ -8,17 +8,29 @@ module
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 import TauCeti.Algebra.Order.Floor.Ring
+import TauCeti.Analysis.SpecialFunctions.Sigmoid
 import TauCeti.Geometry.Manifold.ContMDiff.LineMap
 import TauCeti.Topology.Compactness.Compact
 
 /-!
-# Tubes around the asymptotic loop of a cylinder
+# Tubes around the asymptotic loop of a cylinder, and the clamped logit time
 
 This file is a part of Tau Ceti's file `TauCeti/Geometry/Symplectic/Floer/Cap/EndArea.lean`, at
 the commit `9417c6f053b8881b189573ee368b2d9a9610d05a`, where these declarations are `private`.
-It holds the tube around the asymptotic loop of a cylinder that the proof of
+It holds two pieces of the proof of
 `TauCeti.Floer.RawCap.tendsto_rectangleIntegral_atBot_transportAlong_asymptoticLoopHomotopy`
-there deforms the tail of the cylinder in:
+there. The first is the reparametrization of time for a cylinder cut off at two heights `c < a`:
+
+* `TauCeti.Floer.logitClamp`: the self-map of `[0, 1]` that clamps `r` to
+  `[sigmoid c, sigmoid a]`, takes the logit `log (r / (1 - r))` and moves `[c, a]` affinely
+  onto `[0, 1]`;
+* `TauCeti.Floer.continuous_logitClamp`, `TauCeti.Floer.logitClamp_zero`,
+  `TauCeti.Floer.logitClamp_one`: it is continuous and fixes `0` and `1`;
+* `TauCeti.Floer.add_mul_logitClamp`: at `r ∈ (0, 1)`, its affine image in `[c, a]` is the logit
+  of `r` clamped to `[c, a]`.
+
+The second is the tube around the asymptotic loop of a cylinder that the proof deforms the tail
+of the cylinder in:
 
 * `TauCeti.Floer.IsTube`: the data of a tube, by a map `Φ` into a normed space and a retraction
   `R`, in which the loops of a cylinder lie below a height;
@@ -50,6 +62,71 @@ open Filter Function Set Metric Real
 open scoped Manifold Topology
 
 namespace TauCeti.Floer
+
+/-! ### The time reparametrization of a cylinder cut off at two heights -/
+
+section Reparam
+
+open scoped unitInterval
+
+/-- For heights `c < a`, the clamp of the logit coordinate of `r ∈ [0, 1]` to `[c, a]`, rescaled
+affinely to `[0, 1]`. A cylinder constant below `c` and above `a`, read in the logit coordinate,
+is the same cylinder on `[c, a]` read in this time. -/
+def logitClamp {c a : ℝ} (hca : c < a) (r : I) : I :=
+  ⟨(Real.log (projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r /
+      (1 - projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r)) - c) / (a - c), by
+    have hp := (projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r).property
+    have h₀ : 0 < (projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r : ℝ) :=
+      (sigmoid_pos c).trans_le hp.1
+    have h₁ : (projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r : ℝ) < 1 :=
+      hp.2.trans_lt (sigmoid_lt_one a)
+    have hc : c ≤ Real.log (projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r /
+        (1 - projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r)) := by
+      rw [← sigmoid_le_iff, sigmoid_log_div_one_sub h₀ h₁]
+      exact hp.1
+    have ha := (log_div_one_sub_le_iff h₀ h₁).2 hp.2
+    exact ⟨div_nonneg (sub_nonneg.2 hc) (sub_pos.2 hca).le,
+      (div_le_one (sub_pos.2 hca)).2 (by linarith)⟩⟩
+
+theorem continuous_logitClamp {c a : ℝ} (hca : c < a) : Continuous (logitClamp hca) := by
+  have hp (r : I) : (projIcc (sigmoid c) (sigmoid a) (sigmoid_strictMono hca).le r : ℝ) ∈
+      Ioo (0 : ℝ) 1 :=
+    ⟨(sigmoid_pos c).trans_le (projIcc (sigmoid c) (sigmoid a) _ (r : ℝ)).property.1,
+      (projIcc (sigmoid c) (sigmoid a) _ (r : ℝ)).property.2.trans_lt (sigmoid_lt_one a)⟩
+  refine Continuous.subtype_mk (Continuous.div_const (Continuous.sub ?_ continuous_const) _) _
+  exact continuousOn_log_div_one_sub.comp_continuous
+    (continuous_subtypeVal.comp (continuous_projIcc.comp continuous_subtypeVal)) hp
+
+/-- At a time `r ∈ (0, 1)`, the affine image of `logitClamp` in `[c, a]` is the clamp of the logit
+coordinate of `r` to `[c, a]`. -/
+theorem add_mul_logitClamp {c a : ℝ} (hca : c < a) {r : I} (h₀ : 0 < (r : ℝ))
+    (h₁ : (r : ℝ) < 1) :
+    c + (a - c) * (logitClamp hca r : ℝ) = max c (min (Real.log (r / (1 - r))) a) := by
+  have hac : a - c ≠ 0 := (sub_pos.2 hca).ne'
+  simp only [logitClamp]
+  rw [mul_div_cancel₀ _ hac, add_sub_cancel]
+  rcases le_total (r : ℝ) (sigmoid c) with hr | hr
+  · rw [projIcc_of_le_left _ hr, log_sigmoid_div_one_sub,
+      max_eq_left (min_le_left _ _ |>.trans ((log_div_one_sub_le_iff h₀ h₁).2 hr))]
+  rcases le_total (r : ℝ) (sigmoid a) with hr' | hr'
+  · rw [projIcc_of_mem _ ⟨hr, hr'⟩, min_eq_left ((log_div_one_sub_le_iff h₀ h₁).2 hr'),
+      max_eq_right]
+    rw [← sigmoid_le_iff, sigmoid_log_div_one_sub h₀ h₁]
+    exact hr
+  · have ha : a ≤ Real.log (r / (1 - r)) := by
+      rw [← sigmoid_le_iff, sigmoid_log_div_one_sub h₀ h₁]
+      exact hr'
+    rw [projIcc_of_right_le _ hr', log_sigmoid_div_one_sub, min_eq_right ha, max_eq_right hca.le]
+
+theorem logitClamp_zero {c a : ℝ} (hca : c < a) : logitClamp hca 0 = 0 := by
+  ext
+  simp [logitClamp, projIcc_of_le_left _ (sigmoid_pos c).le]
+
+theorem logitClamp_one {c a : ℝ} (hca : c < a) : logitClamp hca 1 = 1 := by
+  ext
+  simp [logitClamp, projIcc_of_right_le _ (sigmoid_lt_one a).le, div_self (sub_pos.2 hca).ne']
+
+end Reparam
 
 /-! ### Deforming the tail inside a tube -/
 
