@@ -332,9 +332,8 @@ theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z := by
 /-- The inverse of the associator `prodAssoc X Y Z` is the inverse of the associator of
 products of types on points. -/
 @[simp]
-theorem inv_prodAssoc_apply (p : X.prod (Y.prod Z)) :
-    inv (prodAssoc X Y Z) p = (Equiv.prodAssoc X Y Z).symm p := by
-  rw [Equiv.eq_symm_apply, ← coe_prodAssoc, IsIso.inv_hom_id_apply]
+theorem coe_inv_prodAssoc : ⇑(inv (prodAssoc X Y Z)) = (Equiv.prodAssoc X Y Z).symm :=
+  funext fun p => by rw [Equiv.eq_symm_apply, ← coe_prodAssoc, IsIso.inv_hom_id_apply]
 
 @[simp]
 theorem fst_prodComm_idxIso_apply (s : (X.prod Y).Idx) :
