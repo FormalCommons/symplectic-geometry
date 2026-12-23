@@ -430,6 +430,17 @@ theorem cellComparison_eq {j j' k : J} {i : (F.obj j).ι} {i' : (F.obj j').ι}
     cellComparison F h = cellMap F f hf ≫ inv (cellMap F g hg) :=
   cellMap_comp_inv_cellMap_eq F _ _ _ _ _ _ _ _
 
+/-- The comparison isomorphism of cells, followed by the isomorphism of cells along `g`, is the
+isomorphism of cells along `f`, for any cospan `(f, g)` of the index category that sends the two
+indices to a common index. -/
+@[reassoc]
+theorem cellComparison_comp_cellMap {j j' k : J} {i : (F.obj j).ι} {i' : (F.obj j').ι}
+    (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k), (F.map f).map i = (F.map g).map i')
+    (f : j ⟶ k) (g : j' ⟶ k) {x : (F.obj k).ι} (hf : (F.map f).map i = x)
+    (hg : (F.map g).map i' = x) :
+    cellComparison F h ≫ cellMap F g hg = cellMap F f hf := by
+  rw [cellComparison_eq F h f g hf hg, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+
 /-- The comparison isomorphism of the cell of `i` with itself is the identity. -/
 @[simp]
 theorem cellComparison_self {j : J} {i : (F.obj j).ι}
@@ -480,9 +491,8 @@ theorem exists_map_faceIdx_eq_map_faceIdx_cellComparison {j j' : J} {i : (F.obj 
     ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k), (F.map f).map ((F.obj j).faceIdx i s) =
       (F.map g).map ((F.obj j').faceIdx i' ((cellComparison F h).idxIso s)) := by
   obtain ⟨k, f, g, hfg⟩ := id h
-  have hc : cellComparison F h ≫ cellMap F g hfg.symm = cellMap F f rfl := by
-    rw [cellComparison_eq F h f g rfl hfg.symm, Category.assoc, IsIso.inv_hom_id,
-      Category.comp_id]
+  have hc : cellComparison F h ≫ cellMap F g hfg.symm = cellMap F f rfl :=
+    cellComparison_comp_cellMap F h f g rfl hfg.symm
   refine ⟨k, f, g, ?_⟩
   rw [map_faceIdx_cellMap F f rfl, map_faceIdx_cellMap F g hfg.symm, ← hc, PLCell.comp_idxIso,
     OrderIso.trans_apply]
@@ -499,9 +509,8 @@ theorem faceIso_comp_cellComparison {j j' : J} {i : (F.obj j).ι} {i' : (F.obj j
       (cellComparison F h).face s ≫
         (F.obj j').faceIso i' ((cellComparison F h).idxIso s) := by
   obtain ⟨k, f, g, hfg⟩ := id h
-  have hc : cellComparison F h ≫ cellMap F g hfg.symm = cellMap F f rfl := by
-    rw [cellComparison_eq F h f g rfl hfg.symm, Category.assoc, IsIso.inv_hom_id,
-      Category.comp_id]
+  have hc : cellComparison F h ≫ cellMap F g hfg.symm = cellMap F f rfl :=
+    cellComparison_comp_cellMap F h f g rfl hfg.symm
   have hu : (cellMap F g hfg.symm).idxIso ((cellComparison F h).idxIso s) =
       (cellMap F f rfl).idxIso s := by
     rw [← hc, PLCell.comp_idxIso, OrderIso.trans_apply]
