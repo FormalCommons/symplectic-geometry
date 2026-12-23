@@ -1,0 +1,143 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel
+
+/-!
+# Exit graphs along a parametrization of chains
+
+The induction over the boxes that builds the gluing through several boxes of
+`SymplecticGeometry.BoxChainData` carries, along with a parametrization `P` of chains through
+the first `k + 1` boxes (`SymplecticGeometry.BoxChainData.IsParamChart`,
+`ParamChainChart/Basic.lean`), exit graphs of the last box along `P`: the last exit point of each
+value of `P` is read in box `k` from a point of the graph of an exit map of box `k`
+(`SymplecticGeometry.IsBoxExitGraphs`), over a member map with values in a compact set. This
+file defines that hypothesis and proves its basic properties.
+
+## Main definitions
+
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs`: exit graphs of the last box along a
+  parametrization of chains, with the member maps they are taken over.
+
+## Main results
+
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.updateBox`: the hypothesis survives an
+  update of the radii and the transition time of a later box.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.mono`: exit graphs over a set of slices
+  `S` are exit graphs over any `S₀ ⊆ S`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snd_last_eq_read_zero`: when the last box
+  parameter vanishes, the last exit point of `P (τ, y, v)` is the point read from `(0, v)`.
+
+## References
+
+* [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
+  associative gluing*][Wehrheim2012], §2.
+-/
+
+public section
+
+open Bundle Metric Set
+open scoped ContDiff Manifold
+
+namespace SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
+  {f : M → ℝ}
+
+namespace BoxChainData
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
+  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **Exit graphs along a parametrization of chains.** Over the cube
+`K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization `P` of chains through the
+first `k + 1` boxes, the last exit of the chain `P (τ, y, v)` is read in box `k` from
+`(h (m (τ, y)) (τ k) v, v)`, where the member map `m` is continuous on `[0, a] ^ (k + 1) × S`
+with values in a compact set `A` over which the maps `h` are exit graphs of box `k`
+(`SymplecticGeometry.IsBoxExitGraphs`) for the discs `γ` and the bound `T₀ ≥ 0`, and where the
+member map `μ` on chains gives back `m (τ, y)` on `P (τ, y, v)`. -/
+structure HasChainExitGraphs {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (k : ℕ)
+    (a : ℝ) (S : Set Y)
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) (A : Set X)
+    (m : (Fin (k + 1) → ℝ) × Y → X) (μ : Chains M (k + 1) → X)
+    (γ : X → (D.B k).unstable → (D.B k).stable) (h : X → ℝ → (D.B k).unstable → (D.B k).stable)
+    (T₀ : ℝ) : Prop where
+  isCompact : IsCompact A
+  nonneg : 0 ≤ T₀
+  isBoxExitGraphs : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h
+  continuousOn : ContinuousOn m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S)
+  mapsTo : MapsTo m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S) A
+  read_exit : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+      ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)
+  apply_eq : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), μ (P (τ, y, v)) = m (τ, y)
+
+variable {D} in
+/-- Exit graphs along a parametrization of chains through the first `k + 1` boxes
+(`BoxChainData.HasChainExitGraphs`) are still exit graphs after the entrance radius, the radius
+and the transition time of a later box `j > k` are updated. -/
+theorem HasChainExitGraphs.updateBox {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {k : ℕ} {a : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {j : ℕ} (hkj : k < j)
+    (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).HasChainExitGraphs k a S P A m μ γ h T₀ := by
+  have hr : (D.updateBox j ρ r T).r k = D.r k := D.r_updateBox_of_ne hkj.ne _ _ _
+  have hρ : (D.updateBox j ρ r T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hkj.ne _ _ _
+  exact
+    { isCompact := hE.isCompact
+      nonneg := hE.nonneg
+      isBoxExitGraphs := hr ▸ hρ ▸ hE.isBoxExitGraphs
+      continuousOn := hE.continuousOn
+      mapsTo := hE.mapsTo
+      read_exit := hr ▸ hE.read_exit
+      apply_eq := hr ▸ hE.apply_eq }
+
+variable {D} in
+/-- Exit graphs along a parametrization of chains over the set of slices `S`
+(`BoxChainData.HasChainExitGraphs`) are exit graphs along it over any `S₀ ⊆ S`, with the same
+compact set, member maps, discs, graphs and bound. -/
+theorem HasChainExitGraphs.mono {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {k : ℕ} {a : ℝ} {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {S₀ : Set Y} (hS : S₀ ⊆ S) :
+    D.HasChainExitGraphs k a S₀ P A m μ γ h T₀ where
+  isCompact := hE.isCompact
+  nonneg := hE.nonneg
+  isBoxExitGraphs := hE.isBoxExitGraphs
+  continuousOn := hE.continuousOn.mono (prod_mono subset_rfl hS)
+  mapsTo := hE.mapsTo.mono_left (prod_mono subset_rfl hS)
+  read_exit := fun τ hτ y hy ↦ hE.read_exit τ hτ y (hS hy)
+  apply_eq := fun τ hτ y hy ↦ hE.apply_eq τ hτ y (hS hy)
+
+variable {D} in
+/-- **The last exit at a broken last box.** Along a parametrization of chains with exit graphs
+(`BoxChainData.HasChainExitGraphs`), if `τ ∈ [0, a] ^ (k + 1)` has last box parameter
+`τ k = 0`, then the chain `P (τ, y, v)` leaves box `k` at the point read from `(0, v)`: the exit
+graphs vanish at the parameter `0`. -/
+theorem HasChainExitGraphs.snd_last_eq_read_zero {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {τ : Fin (k + 1) → ℝ}
+    (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hb : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
+    {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) :
+    ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (0, v) := by
+  rw [hE.read_exit τ hτ y hy v hv, hb, hE.isBoxExitGraphs.apply_zero (hE.mapsTo ⟨hτ, hy⟩) hv]
+
+end BoxChainData
+
+end SymplecticGeometry
+
+end

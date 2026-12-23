@@ -110,7 +110,11 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   one loop, `ContinuousMap.Homotopy.mem_range_freeLoopTorusClassHom_iff`). Tau Ceti has no lemma
   that moves the range along a path of free loops; here a self-cylinder `w` at `y`, conjugated by
   some `v` joining `x` to `y`, gives the self-cylinder `v.trans (w.trans v.symm)` at `x` of the
-  same class (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`).
+  same class (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`). For the
+  class of a constant loop at `m`, the torus classes are the Hurewicz classes of `π₂(X, m)`
+  (`SymplecticGeometry.torusClasses_const`, by Tau Ceti's
+  `TauCeti.range_freeLoopTorusClassHom_const`), and in a path-connected space the spherical
+  classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`).
 * The torsor: the class of two cylinders from `x` to `y` is a torus class of the class of `x`
   (`SymplecticGeometry.cylinderHomologyClass_mem_torusClasses`), so two classes of cylinders have
   a difference `β -ᵥ β'` in `torusClasses (ZerothHomotopy.mk x)`
@@ -1100,6 +1104,25 @@ theorem torusClasses_congr {c c' : ZerothHomotopy C(AddCircle (1 : ℝ), X)} (h 
     torusClasses c = torusClasses c' :=
   congrArg torusClasses h
 
+/-- **The torus classes of a constant loop are its Hurewicz classes.** For the class of the
+constant loop at `m`, `torusClasses` is the range of the Hurewicz map
+`HomotopyGroup.hurewiczIntHom X m 1` on `π₂(X, m)`. -/
+theorem torusClasses_const (m : X) :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
+      (HomotopyGroup.hurewiczIntHom X m 1).range := by
+  have h : AddCircle.freeLoopHomeomorphCircle X (ContinuousMap.const (AddCircle (1 : ℝ)) m) =
+      ContinuousMap.const Circle m := by
+    ext; simp
+  rw [torusClasses_eq_range rfl, h, range_freeLoopTorusClassHom_const]
+
+/-- **The torus classes of a constant loop are the spherical classes** of a path-connected
+space: for the class of the constant loop at any point, `torusClasses` is
+`TauCeti.sphericalClasses X 1`. -/
+theorem torusClasses_const_eq_sphericalClasses [PathConnectedSpace X] (m : X) :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
+      sphericalClasses X 1 := by
+  rw [torusClasses_const, sphericalClasses_eq_range m]
+
 /-- The class of two cylinders from `x` to `y` is a torus class of the class of `x`. -/
 theorem cylinderHomologyClass_mem_torusClasses (w w' : ContinuousMap.Homotopy x y) :
     w.cylinderHomologyClass w' ∈ torusClasses (ZerothHomotopy.mk x) :=
@@ -1164,7 +1187,8 @@ theorem vsub_self (β : CylinderClass x y) : (β -ᵥ β : torusClasses (ZerothH
 
 /-- Two classes of cylinders from `x` to `y` are equal exactly when their differences with a third
 class `β` are equal. -/
-theorem vsub_left_cancel_iff {β₁ β₂ : CylinderClass x y} (β : CylinderClass x y) :
+@[simp]
+theorem vsub_left_cancel_iff {β₁ β₂ β : CylinderClass x y} :
     (β₁ -ᵥ β : torusClasses (ZerothHomotopy.mk x)) = β₂ -ᵥ β ↔ β₁ = β₂ := by
   induction β₁ using ind with | h w₁ =>
   induction β₂ using ind with | h w₂ =>
@@ -1202,12 +1226,13 @@ theorem vadd_vsub (h : torusClasses (ZerothHomotopy.mk x)) (β : CylinderClass x
 @[simp]
 theorem vsub_vadd (β β' : CylinderClass x y) :
     (β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) +ᵥ β' = β :=
-  (vsub_left_cancel_iff β').1 (vadd_vsub _ β')
+  (vsub_left_cancel_iff (β := β')).1 (vadd_vsub _ β')
 
 /-- A class `β₁` is the translate of `β₂` by `h` exactly when `β₁ -ᵥ β₂ = h`. -/
-theorem eq_vadd_iff_vsub_eq (β₁ β₂ : CylinderClass x y) (h : torusClasses (ZerothHomotopy.mk x)) :
+theorem eq_vadd_iff_vsub_eq (β₁ : CylinderClass x y) (h : torusClasses (ZerothHomotopy.mk x))
+    (β₂ : CylinderClass x y) :
     β₁ = h +ᵥ β₂ ↔ β₁ -ᵥ β₂ = h := by
-  rw [← vsub_left_cancel_iff β₂, vadd_vsub]
+  rw [← vsub_left_cancel_iff (β := β₂), vadd_vsub]
 
 /-- **The translation adds its torus class**, on cylinders: a cylinder `w''` has the class
 `h +ᵥ mk w` exactly when the class of `w''.cylinderChain - w.cylinderChain` is `h`. -/
@@ -1233,8 +1258,8 @@ theorem vadd_eq_mk_trans (u : ContinuousMap.Homotopy x x) (β : CylinderClass x 
   rw [← mk_trans, vadd_mk_eq_mk_iff, ContinuousMap.Homotopy.cylinderHomologyClass_trans_self]
 
 instance : AddAction (torusClasses (ZerothHomotopy.mk x)) (CylinderClass x y) where
-  zero_vadd β := (vsub_left_cancel_iff β).1 (by rw [vadd_vsub, vsub_self])
-  add_vadd g h β := (vsub_left_cancel_iff β).1 (by
+  zero_vadd β := (vsub_left_cancel_iff (β := β)).1 (by rw [vadd_vsub, vsub_self])
+  add_vadd g h β := (vsub_left_cancel_iff (β := β)).1 (by
     rw [vadd_vsub, ← vsub_add_vsub_cancel _ (h +ᵥ β), vadd_vsub, vadd_vsub])
 
 /-- **The torus classes of the class of `x` act simply transitively on the classes of cylinders
