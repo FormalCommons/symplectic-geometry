@@ -38,6 +38,11 @@ stable tree that represents `b` (`remarkBase_eq`, `remarkMove_eq`), and not only
 the definitions choose. Forgetting the extra mark gives back the tree with the moved marks, so
 `proj` sends `remarkMove (b, y) x` to `remarkBase (b, y)` (`proj_remarkMove`).
 
+The values at `b` of the sections of the marks `inr j` are a position over `b`. Moving the marks
+there moves nothing: the lift of each such point is the mark `inr j` itself, so the tree with moved
+marks is isomorphic to the tree itself by the identity (`TreeCurve.Iso.moveMarksOfEq`). Hence
+`remarkBase` gives back `b` and `remarkMove` is the identity on the fibre over `b`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
@@ -52,6 +57,10 @@ the definitions choose. Forgetting the extra mark gives back the tree with the m
   both maps computed on any stable tree that represents the base point.
 * `SymplecticGeometry.StableCurve.proj_remarkMove`: `remarkMove` maps the fibre over `b` to the
   fibre over `remarkBase (b, y)`.
+* `SymplecticGeometry.StableCurve.mem_remarkPositions_markSection`,
+  `SymplecticGeometry.StableCurve.remarkBase_markSection`,
+  `SymplecticGeometry.StableCurve.remarkMove_markSection`: at the marks of the base point itself,
+  `remarkBase` gives back the base point and `remarkMove` is the identity on its fibre.
 
 ## References
 
@@ -130,6 +139,28 @@ theorem Iso.toIso_moveMarks (e : C.Iso C')
       he).toIso = e.toIso :=
   Iso.toIso_mk' ..
 
+/-- **Marks moved to where they are.** If each point `x j` is the point of the glued curve at the
+mark `inr j` of `C`, the identity of the normalization is an isomorphism from the tree with the
+marks `inr j` moved to these points to `C`. -/
+def Iso.moveMarksOfEq (hxm : ∀ j, x j = Quotient.mk _ (C.marking.point (.inr j))) :
+    (C.moveMarks x hx hn hm).Iso C :=
+  Iso.mk' (NodalGluing.Iso.refl _ _ C.data) fun
+    | .inl k => by rw [NodalGluing.Iso.refl_apply, marking_point_moveMarks_inl]
+    | .inr j => by
+      rw [NodalGluing.Iso.refl_apply]
+      refine eq_of_mk_eq_of_notMem_flagPointSet (d := C.data) ?_ ?_
+      · rw [marking_point_moveMarks_inr]
+        exact out_notMem_flagPointSet (hn j)
+      · rw [mk_marking_point_moveMarks_inr, hxm]
+
+/-- The isomorphism from the tree with the marks moved to where they are to `C` is the
+identity. -/
+@[simp]
+theorem Iso.toIso_moveMarksOfEq (hxm : ∀ j, x j = Quotient.mk _ (C.marking.point (.inr j))) :
+    (Iso.moveMarksOfEq (hx := hx) (hn := hn) (hm := hm) hxm).toIso =
+      NodalGluing.Iso.refl _ _ C.data :=
+  Iso.toIso_mk' ..
+
 end MoveMarks
 
 /-! ### Moving marks to points of the fibre -/
@@ -171,6 +202,14 @@ theorem fiberPoints_ne_mark (hy : ∀ j, proj h (y j) = b)
     fiberPoints hC hb hy j ≠ Quotient.mk _ (C.marking.point (.inl k)) := by
   rw [Ne, ← coe_fiberHomeomorph_eq_markSection_iff hC, coe_fiberHomeomorph_fiberPoints, hb]
   exact hm j k
+
+/-- **The fibre points at the mark sections.** If `y j` is the value at `b` of the section of the
+mark `inr j`, the point `fiberPoints` of `j` is the mark `inr j` of `C`. -/
+theorem fiberPoints_eq_mark (hy : ∀ j, proj h (y j) = b) {j : M}
+    (hyj : (y j : Moduli (Option (K ⊕ M))) = markSection (.inr j) b) :
+    fiberPoints hC hb hy j = Quotient.mk _ (C.marking.point (.inr j)) := by
+  rw [← coe_fiberHomeomorph_eq_markSection_iff hC, coe_fiberHomeomorph_fiberPoints, hb]
+  exact hyj
 
 /-- **The fibre points under an isomorphism.** For an isomorphism `e` between stable trees `C`
 and `C'` that both represent `b`, the points `fiberPoints` of `C'` are the images under `e` of
@@ -226,6 +265,22 @@ theorem ne_markSection_of_mem_remarkPositions
     {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp : p ∈ remarkPositions h) (j : M)
     (k : K) : (p.2 j : Moduli (Option (K ⊕ M))) ≠ markSection (.inl k) p.1 :=
   hp.2.2 j k
+
+variable (h) in
+/-- **The marks to move of a point are a position.** For `b : Moduli (K ⊕ M)`, the values at `b`
+of the sections of the marks `inr j`, as points of the smooth locus of the universal curve
+(`markSection_notMem_nodeLocus`), form a position over `b`. -/
+theorem mem_remarkPositions_markSection (b : Moduli (K ⊕ M)) :
+    (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
+      (markSection_notMem_nodeLocus _) b) ∈ remarkPositions h := by
+  refine ⟨fun j ↦ ?_, fun i j hij ↦ ?_, fun j k hjk ↦ ?_⟩
+  · rw [val_codRestrict_apply, proj_markSection]
+  · by_contra hne
+    refine disjoint_left.1 (disjoint_range_markSection (Sum.inr_injective.ne hne)) ⟨b, rfl⟩
+      ⟨b, ?_⟩
+    simpa only [val_codRestrict_apply] using congrArg Subtype.val hij.symm
+  · rw [val_codRestrict_apply] at hjk
+    exact disjoint_left.1 (disjoint_range_markSection Sum.inr_ne_inl) ⟨b, rfl⟩ ⟨b, hjk.symm⟩
 
 variable [DecidableEq K] [DecidableEq M]
 
@@ -362,6 +417,38 @@ theorem proj_remarkMove {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ 
     proj h (remarkMove h p w) = remarkBase h p := by
   obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
   rw [remarkMove_eq hp hC hb hw, proj_toModuli_stabilize_addMark, remarkBase_eq hp hC hb]
+
+/-- **`remarkBase` at the marks of the base point.** Moving the marks `inr j` of
+`b : Moduli (K ⊕ M)` to the values at `b` of their own sections gives back `b`. -/
+theorem remarkBase_markSection (b : Moduli (K ⊕ M)) :
+    remarkBase h (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
+      (markSection_notMem_nodeLocus _) b) = b := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq b
+  have hp := mem_remarkPositions_markSection h b
+  rw [remarkBase_eq hp hC hb]
+  ext q
+  rw [coe_toModuli, crossRatios_stabilize,
+    crossRatios_eq_of_iso (Iso.moveMarksOfEq fun j ↦ fiberPoints_eq_mark hC hb _
+      (val_codRestrict_apply _ _ _ b)),
+    ← coe_toModuli C hC, hb]
+
+/-- **`remarkMove` at the marks of the base point.** If the marks `inr j` of `b : Moduli (K ⊕ M)`
+are moved to the values at `b` of their own sections, `remarkMove` is the identity on the fibre of
+`proj` over `b`. -/
+theorem remarkMove_markSection {b : Moduli (K ⊕ M)} {w : Moduli (Option (K ⊕ M))}
+    (hw : proj h w = b) :
+    remarkMove h (b, fun j ↦ codRestrict (markSection (.inr j)) (nodeLocus (K ⊕ M))ᶜ
+      (markSection_notMem_nodeLocus _) b) w = w := by
+  obtain ⟨C, hC, hb⟩ := exists_toModuli_eq b
+  have hp := mem_remarkPositions_markSection h b
+  rw [remarkMove_eq hp hC hb hw]
+  ext q
+  rw [coe_toModuli, crossRatios_stabilize,
+    ← crossRatios_addMark_gluedCurveHomeomorph (Iso.moveMarksOfEq fun j ↦
+      fiberPoints_eq_mark hC hb _ (val_codRestrict_apply _ _ _ b)),
+    Iso.toIso_moveMarksOfEq, NodalGluing.Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply,
+    id_eq, ← coe_toModuli _ (hC.addMark _), ← coe_toFiber hC, ← fiberHomeomorph_apply,
+    Homeomorph.apply_symm_apply]
 
 end Remark
 
