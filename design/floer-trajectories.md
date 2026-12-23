@@ -523,9 +523,9 @@ and action laws on both sides force this map on the groups.
   number of the torus glued from `u` reversed and `u'` is the Chern
   homomorphism of the class of the chain difference of the two cylinders,
   read as a loop of free loops at `γ₀` through
-  `TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap`, with
+  `freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`, with
   `TauCeti.torusClutchingNumber_comp_squareSwap` for the order of the
-  coordinates and `cylinderHomologyClass_eq_singularHomologyMap` for the class.
+  coordinates.
 - **Area.** `action_vadd` adds `TauCeti.closedFormHomologyPeriod ω' h`, the
   period on $H_2(M;\mathbb Z)$ of `ω` as a closed form `ω'`
   (`Geometry/Manifold/SmoothSingular/Period.lean`). On the push-forward of
