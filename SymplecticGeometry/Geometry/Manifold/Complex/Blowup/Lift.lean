@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Analytic.Order
 import TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Topology.Constructions.Subtype
 
 /-!
 # Lifts of holomorphic maps fixing the origin and of curves through it to the model blowup
@@ -514,13 +515,11 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
         (Subtype.val ∘ (blowdownDiffeomorph n).symm) ⟨u t, mem_puncturedSpace.2 h0⟩
         (c • deriv u t) := by
   -- Near `t`, the curve `u` as a curve `ũ` in `E ∖ 0`.
-  set ũ : ℂ → puncturedSpace (Fin (n + 1) → ℂ) := fun s ↦
-    if h : u s = 0 then ⟨u t, mem_puncturedSpace.2 h0⟩ else ⟨u s, mem_puncturedSpace.2 h⟩
+  obtain ⟨ũ, hũt, hev⟩ : ∃ ũ : ℂ → puncturedSpace (Fin (n + 1) → ℂ),
+      ũ t = ⟨u t, mem_puncturedSpace.2 h0⟩ ∧ Subtype.val ∘ ũ =ᶠ[𝓝 t] u :=
+    hu.continuousAt.exists_subtypeVal_comp_eventuallyEq
+      ((puncturedSpace (Fin (n + 1) → ℂ)).isOpen.mem_nhds (mem_puncturedSpace.2 h0))
   have hne : ∀ᶠ s in 𝓝 t, u s ≠ 0 := hu.continuousAt.eventually_ne h0
-  have hev : Subtype.val ∘ ũ =ᶠ[𝓝 t] u := by
-    filter_upwards [hne] with s hs
-    simp [ũ, hs]
-  have hũt : ũ t = ⟨u t, mem_puncturedSpace.2 h0⟩ := Subtype.ext hev.self_of_nhds
   have hũd : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ũ t :=
     mdifferentiableAt_subtype_val_comp_iff.1
       ((hu.restrictScalars ℝ).mdifferentiableAt.congr_of_eventuallyEq hev)
@@ -530,8 +529,8 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
   have hΨ : ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ω Ψ :=
     (contMDiff_subtypeVal.comp (blowdownDiffeomorph n).symm.contMDiff).restrictScalars' ℝ
   have hlift : curveLift u =ᶠ[𝓝 t] Ψ ∘ ũ := by
-    filter_upwards [hne] with s hs
-    simp [Ψ, ũ, hs, curveLift_of_ne_zero hs]
+    filter_upwards [hne, hev] with s hs hsũ
+    simp [Ψ, ← hsũ, curveLift_of_ne_zero hs]
   have h₁ := (((hΨ.mdifferentiableAt (by simp)).hasMFDerivAt.comp t
     hũd.hasMFDerivAt).congr_of_eventuallyEq_abuse hlift).mfderiv
   have h₂ : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ũ t c = c • deriv u t :=

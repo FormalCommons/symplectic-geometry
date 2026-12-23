@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Topology.Constructions.Subtype
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
@@ -30,8 +31,9 @@ maps to agree everywhere, and its proof is that of Tau Ceti's lemma with
 
 A map `f` with a derivative at `x` and `f x` in an open subset `U` lifts near `x` to a map into
 `U` with the same derivative at `x` (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), as a
-`C^n` map lifts to a `C^n` map (`ContMDiffAt.exists_subtypeVal_comp_eventuallyEq`). This uses Tau
-Ceti's `TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff` and
+`C^n` map lifts to a `C^n` map (`ContMDiffAt.exists_subtypeVal_comp_eventuallyEq`). The lift is that
+of a continuous map (`ContinuousAt.exists_subtypeVal_comp_eventuallyEq`), and its derivative
+comes from Tau Ceti's `TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff` and
 `TauCeti.Manifold.mfderiv_subtype_val_comp_apply`.
 
 Restricting a map `g` on an open subset `V` to a smaller open subset `U` does not change its
@@ -118,14 +120,10 @@ theorem HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq {U : Opens M} {f : M' �
     {f' : TangentSpace I' x →L[𝕜] TangentSpace I (f x)} (hx : f x ∈ U)
     (hf : HasMFDerivAt I' I f x f') :
     ∃ g : M' → U, g x = ⟨f x, hx⟩ ∧ Subtype.val ∘ g =ᶠ[𝓝 x] f ∧ HasMFDerivAt I' I g x f' := by
-  classical
-  -- Take `f y` where it lies in `U`, and `f x` elsewhere.
-  let g : M' → U := fun y ↦ if h : f y ∈ U then ⟨f y, h⟩ else ⟨f x, hx⟩
-  have hg : Subtype.val ∘ g =ᶠ[𝓝 x] f := by
-    filter_upwards [hf.continuousAt.preimage_mem_nhds (U.isOpen.mem_nhds hx)] with y hy
-    simp only [g, Function.comp_apply, dite_eq_left (show f y ∈ U from hy)]
+  obtain ⟨g, hgx, hg⟩ :=
+    hf.continuousAt.exists_subtypeVal_comp_eventuallyEq (U.isOpen.mem_nhds hx)
   have hfg := hf.congr_of_eventuallyEq hg
-  refine ⟨g, by simp only [g, dite_eq_left hx], hg,
+  refine ⟨g, hgx, hg,
     (mdifferentiableAt_subtype_val_comp_iff.1 hfg.mdifferentiableAt).hasMFDerivAt.congr_mfderiv
       (ContinuousLinearMap.ext fun v ↦ ?_)⟩
   exact (mfderiv_subtype_val_comp_apply v).symm.trans (congrArg (fun L ↦ L v) hfg.mfderiv)
