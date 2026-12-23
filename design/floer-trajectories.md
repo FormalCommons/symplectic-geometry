@@ -1454,7 +1454,8 @@ uses nothing of holomorphic curves.
   `footprintMap` restricts it to the smaller set of data. So
   `continuous_act`, `continuous_kuranishi` and `continuous_footprintMap`,
   which `ImplicitAtlas.Core` asks for, reduce
-  to the compact sets. Part of `96N76`.
+  to the compact sets; the last two are in `Atlas.lean`, with the maps.
+  Part of `96N76`.
 
 Issues: one for marked trajectories, graphs and the metric independence;
 one for the topology on `trajectoryModuli`; one for the thickened version
