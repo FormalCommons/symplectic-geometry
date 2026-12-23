@@ -397,6 +397,22 @@ theorem orientationLineCross_tmul (y : Y) (a : ℕ) (u : k ⊗[ℤ] orientationM
         (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ β) :=
   (rfl)
 
+/-- **The cross product with the orientation line through a change of degree.** For equal degrees
+`a = a'`, changing the degree of the second factor from `a` to `a'` and then taking the cross
+product at `y` is taking it first and then changing the degree from `dim F + a` to
+`dim F + a'`. -/
+theorem orientationLineCross_lTensor_eqToHom (y : Y) {a a' : ℕ} (q : a = a')
+    (z : (k ⊗[ℤ] orientationModule F) ⊗[k]
+      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
+    orientationLineCross k F y a'
+        ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+          ({y} : Set Y)) q)).hom.lTensor _ z) =
+      (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({((0 : F), y)} : Set (F × Y))) (congrArg (finrank ℝ F + ·) q))).hom
+        (orientationLineCross k F y a z) := by
+  subst q
+  simp
+
 /-- **The cross product with the orientation line is bijective**, for a `T₁` space `Y`, at every
 point and in every degree. -/
 theorem bijective_orientationLineCross [T1Space Y] (y : Y) (a : ℕ) :
