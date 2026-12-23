@@ -102,10 +102,10 @@ theorem exists_contMDiffAt_continuation_extraMark_mem_markNbhd (k : Fin α.val.2
   · obtain ⟨i, hi⟩ := hv
     obtain ⟨y₀, hy⟩ := x.exists_cylinderPoint_eq_extraMarkPoint α k hi.symm
     obtain ⟨η, hη₀, hev, -⟩ := v.exists_continuation_extraMark_cylinder_mem_markNbhd w hi.symm hy
-    exact ⟨_, Sigma.ext rfl (heq_of_eq
-        (hη₀ ▸ x.snd_marking_point_inr_eq_of_cylinderPoint_eq hi.symm hy).symm),
-      hev.mono fun τ h ↦ ⟨(contMDiff_sigmaMk _).contMDiffAt.comp τ
-        (OnePoint.contMDiff_coe_cylinderExp_mk.contMDiffAt.comp τ h.1.contMDiffAt), h.2⟩⟩
+    exact ⟨_, (congrArg (x.cylinderMarkPoint α k) hη₀).trans
+        (x.cylinderMarkPoint_eq_point_inr hi.symm hy),
+      hev.mono fun τ h ↦ ⟨(x.contMDiff_cylinderMarkPoint α k).contMDiffAt.comp τ
+        h.1.contMDiffAt, h.2⟩⟩
   · obtain ⟨ζ, hζ₀, hev, -⟩ := v.exists_continuation_extraMark_sphere_mem_markNbhd w hv
     exact ⟨_, Sigma.ext rfl (heq_of_eq (hζ₀.trans (TrajectoryDomain.snd_segmentIncl _ _))),
       hev.mono fun τ h ↦ ⟨(contMDiff_sigmaMk _).contMDiffAt.comp τ h.1, h.2⟩⟩
