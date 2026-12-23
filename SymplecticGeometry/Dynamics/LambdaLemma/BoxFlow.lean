@@ -25,7 +25,8 @@ over `[0, 1]`, and that the time-`(-s)` maps keep both axes. This file bundles t
 
 ## Main results
 
-* `SymplecticGeometry.IsBoxFlow.isBoxSemiflow`: a flow on the box is a semiflow on the box.
+* `SymplecticGeometry.IsBoxFlow.isBoxSemiflow`, `SymplecticGeometry.IsBoxFlow.isBoxSemiflow_neg`:
+  a flow on the box is a semiflow on the box, forward and backward in time.
 * `SymplecticGeometry.IsBoxFlow.snd_apply_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.fst_apply_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.norm_snd_le_norm_snd_apply`: the time-`s` maps, `0 < s ≤ 1`, keep
@@ -82,6 +83,12 @@ namespace IsBoxFlow
 law for times `≥ 0` is a case of the group law for all real times. -/
 theorem isBoxSemiflow (hΦ : IsBoxFlow Φ r) : IsBoxSemiflow Φ r :=
   (isBoxSemiflow_and_isBoxSemiflow_neg hΦ.map_zero hΦ.map_add).1
+
+/-- A flow on the box, run backward in time, is a semiflow on the box
+(`SymplecticGeometry.IsBoxSemiflow`): the group law for times `≤ 0` is a case of the group law
+for all real times. -/
+theorem isBoxSemiflow_neg (hΦ : IsBoxFlow Φ r) : IsBoxSemiflow (fun t ↦ Φ (-t)) r :=
+  (isBoxSemiflow_and_isBoxSemiflow_neg hΦ.map_zero hΦ.map_add).2
 
 /-- The time-`s` maps of a flow on the box, `0 < s ≤ 1`, keep the stable axis `y = 0`. -/
 theorem snd_apply_eq_zero (hΦ : IsBoxFlow Φ r) :
