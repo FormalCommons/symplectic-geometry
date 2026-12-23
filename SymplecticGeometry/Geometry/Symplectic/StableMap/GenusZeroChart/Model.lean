@@ -256,15 +256,8 @@ theorem mfderiv_genusZeroSmoothLocus_comp (f : N → curveSmoothLocus (Fin 2 ⊕
           f x v).1,
         (mfderiv J
           (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-          f x v).2) := by
-  rw [mfderiv_remodelHomeomorph_comp (by simp)
-    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ ∞),
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.refl_apply]
-  -- `tangentSpaceCastModel` sends each vector to itself by definition, and Mathlib states no
-  -- lemma for its values.
-  rfl
+          f x v).2) :=
+  mfderiv_remodelHomeomorph_prodCongr_comp_apply (by simp) f x v
 
 /-! ### The universal curve over the model of a curve chart -/
 
@@ -275,16 +268,8 @@ theorem mfderiv_genusZeroSmoothLocus_symm_apply (y : GenusZeroSmoothLocus r)
     mfderiv (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
         (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
         (remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y v =
-      ((genusZeroModelEquiv r).symm v.1, v.2) := by
-  rw [mfderiv_remodelDiffeomorph_symm
-    (ContinuousLinearEquiv.modelWithCornersSelf_prod_toDiffeomorphModelProd _ ∞),
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.prodCongr_symm,
-    ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.refl_symm,
-    ContinuousLinearEquiv.refl_apply]
-  -- `tangentSpaceCastModel` sends each vector to itself by definition, and Mathlib states no
-  -- lemma for its values.
-  rfl
+      ((genusZeroModelEquiv r).symm v.1, v.2) :=
+  mfderiv_remodelDiffeomorph_prodCongr_symm_apply y v
 
 variable (r) in
 /-- **The universal curve over the model of a curve chart.** The universal curve
@@ -353,10 +338,8 @@ theorem mem_genusZeroNodalCurveFamily_verticalSpace_iff {y : GenusZeroSmoothLocu
     {v : TangentSpace (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) y} :
     v ∈ (genusZeroNodalCurveFamily r).verticalSpace y ↔
       ((genusZeroModelEquiv r).symm v.1, v.2) ∈ (nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalSpace
-        ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y) := by
-  rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.mem_remodel_verticalSpace_iff,
-    mfderiv_genusZeroSmoothLocus_symm_apply]
-  exact Iff.rfl
+        ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y) :=
+  NodalCurveFamily.mem_remodel_prodCongr_verticalSpace_iff _ _ _
 
 /-- The complex structure of the fibres of `genusZeroNodalCurveFamily r` is that of
 `nodalCurveFamily (Fin 2 ⊕ Fin r)` in the new coordinates: on a vertical vector `v`, it is the
@@ -366,29 +349,12 @@ theorem genusZeroNodalCurveFamily_verticalStructure_apply (y : GenusZeroSmoothLo
     (v : (genusZeroNodalCurveFamily r).verticalSpace y) :
     ((genusZeroNodalCurveFamily r).verticalStructure y v :
         TangentSpace (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) y) =
-      (genusZeroModelEquiv r ((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure _
+      Prod.map (genusZeroModelEquiv r) id ((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure _
           ⟨_, mem_genusZeroNodalCurveFamily_verticalSpace_iff.1 v.property⟩ :
-          TangentSpace
-            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-            ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y)).1,
-        ((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure _
-          ⟨_, mem_genusZeroNodalCurveFamily_verticalSpace_iff.1 v.property⟩ :
-          TangentSpace
-            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
-            ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y)).2) := by
-  have h := NodalCurveFamily.mfderiv_remodel_verticalStructure_apply
-    (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-    (genusZeroSmoothLocusModelDiffeomorph r) y v
-  rw [mfderiv_genusZeroSmoothLocus_symm_apply] at h
-  -- `h` is stated for `remodel`, which `genusZeroNodalCurveFamily r` is by definition; `v` lies in
-  -- a vertical space of both, so the family cannot be rewritten in `h`, and `rfl` closes the goal
-  -- that `convert` leaves for it. The other goal compares the vectors that the two sides act on.
-  refine Prod.ext ?_ ?_
-  · rw [← LinearIsometryEquiv.symm_apply_eq]
-    convert congrArg Prod.fst h using 4
-    all_goals first | rfl | simp only [mfderiv_genusZeroSmoothLocus_symm_apply]
-  · convert congrArg Prod.snd h using 4
-    all_goals first | rfl | simp only [mfderiv_genusZeroSmoothLocus_symm_apply]
+        TangentSpace
+          (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
+          ((remodelDiffeomorph (genusZeroSmoothLocusModelDiffeomorph r) _).symm y)) :=
+  NodalCurveFamily.coe_remodel_prodCongr_verticalStructure_apply _ _ _ y v
 
 end SymplecticGeometry
 
