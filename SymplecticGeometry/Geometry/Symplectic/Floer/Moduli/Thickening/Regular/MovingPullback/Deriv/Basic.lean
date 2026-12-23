@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Following
@@ -49,7 +50,7 @@ For a fixed vector, near `τ = 0` the pair of `v.u τ` and of the simplex coordi
 `v.flowLine τ` follows the marks (`Variation.eventually_followsMarks`), and the moving term is
 `G (y τ) (γ τ)` (`ThickenedTrajectory.movingPullback_eq_comp_of_followsMarks`), where `y τ` is the
 image in the fibre of the followed marks, as a path in the open set of the unfolding
-(`CurveChart.Unfolding.exists_eventuallyEq_of_hasMFDerivAt`), and `G p q` the pullback along
+(`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G p q` the pullback along
 the arrow of the unfolding at `p`, for the constant map with value `q`, after the differential
 of `x.φ α`. The frozen term is `G` at the centre
 (`ThickenedTrajectory.pullback_eq_comp_iso_center`). The map `G` is smooth jointly, read in the
@@ -218,8 +219,9 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
       (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
     rw [hζ0]
     exact AuxiliaryIso.mapPosition_point_comp_inr _
-  obtain ⟨y, hy0, hyY, hy⟩ := (w α).exists_eventuallyEq_of_hasMFDerivAt
-    (Y := fun τ ↦ (x.φ α).mapPosition (ζ τ)) (t₀ := 0) hY0 hζd
+  obtain ⟨y, hy0, hyY, hy⟩ :=
+    hζd.exists_subtypeVal_comp_eventuallyEq (U := (w α).U) (hY0 ▸ (w α).center_mem)
+  replace hy0 : y 0 = ⟨_, (w α).center_mem⟩ := hy0.trans (Subtype.ext hY0)
   have hyf : ∀ᶠ τ in 𝓝 0, ∀ hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)),
       y τ = ⟨_, mapPosition_followedMarks_mem hf⟩ := by
     filter_upwards [hζf, hyY] with τ hft hyt hf
