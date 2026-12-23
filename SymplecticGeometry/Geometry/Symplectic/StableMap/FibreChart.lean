@@ -17,9 +17,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Analysis.Normed.Module.FiniteDimension
+import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Analysis.Complex.Beltrami.Isothermal
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Fibre charts of a family of nodal curves
@@ -561,12 +560,8 @@ theorem exists_fibreCoordinate [I.Boundaryless] [FiniteDimensional ℝ E] [IsMan
   have he' {w : ℂ} (hw : w ∈ e.source) : DifferentiableAt ℝ e w :=
     (he.contDiffAt (e.open_source.mem_nhds hw)).differentiableAt (by simp)
   -- The differential of `e` is invertible, as `e` is a partial diffeomorphism of the plane.
-  have hinv {w : ℂ} (hw : w ∈ e.source) : Function.Injective (fderiv ℝ e w) := by
-    have h := (TauCeti.PartialDiffeomorph.ofOpenPartialHomeomorph e he hes).isInvertible_mfderiv
-      (by simp) (x := w) (by simpa using hw)
-    simp only [mfderiv_eq_fderiv, TauCeti.PartialDiffeomorph.ofOpenPartialHomeomorph_toPartialEquiv,
-      OpenPartialHomeomorph.toFun_eq_coe] at h
-    exact h.injective
+  have hinv {w : ℂ} (hw : w ∈ e.source) : Function.Injective (fderiv ℝ e w) :=
+    (e.isInvertible_fderiv_of_contDiffOn he hes (by simp) hw).injective
   -- The differential of `e ∘ Prod.snd ∘ σ.symm` at a point `σ (b₀, w)`.
   have hd {w : ℂ} (hw : w ∈ e.source) :
       mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) (e ∘ Prod.snd ∘ σ.symm) (σ (b₀, w)) =

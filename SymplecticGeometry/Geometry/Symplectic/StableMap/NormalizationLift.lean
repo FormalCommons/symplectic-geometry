@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Analysis.Complex.RiemannSurface.CriticalPoint
 import TauCeti.Geometry.Manifold.Complex.Analytic
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 
 /-!
 # The lift of the normalization is an immersion, and smooth
