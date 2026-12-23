@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
