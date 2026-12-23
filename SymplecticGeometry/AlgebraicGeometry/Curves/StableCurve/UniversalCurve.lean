@@ -172,6 +172,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   ratio of their projections with that of the point.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_stabilize_addMark`: the same after
+  stabilizing, for any tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_crossRatios_addMark_eq`,
   `SymplecticGeometry.StableCurve.TreeCurve.toFiber_injective`: a point of the glued curve of a
   stable tree is determined by the cross ratios of the tree with the new mark there, so `toFiber`
@@ -219,7 +221,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
 * `SymplecticGeometry.StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`: so forgetting them
   is injective on that fibre.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_gluedCurveHomeomorph`,
-  `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`:
+  `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`,
+  `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_fiberHomeomorph_symm`:
   `fiberHomeomorph` commutes with isomorphisms of stable trees.
 * `SymplecticGeometry.StableCurve.isClosed_nodeLocus`: the node locus is closed.
 * `SymplecticGeometry.StableCurve.markSection_notMem_nodeLocus`: the sections of the marks avoid
@@ -450,6 +453,18 @@ theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data) :
       C.toModuli hC := by
   ext q
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
+
+/-- **Forgetting the new mark after stabilizing.** For a tree of spheres `C`, not necessarily
+stable, and a point `x` of its glued curve, `proj` sends the point of the stabilization of
+`C.addMark x` to the point of the stabilization of `C`: both have the cross ratios of `C` on the
+old labels. -/
+theorem proj_toModuli_stabilize_addMark (h : 3 ≤ Fintype.card L) (x : GluedCurve C.data) :
+    proj h ((C.addMark x).stabilize.toModuli
+      (isStable_stabilize (Fintype.le_card_option_of_le_card h) _)) =
+      C.stabilize.toModuli (isStable_stabilize h _) := by
+  ext q
+  rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_addMark_some,
+    crossRatios_stabilize]
 
 /-! ### The map from the glued curve to the fibre of `proj` -/
 
@@ -1174,6 +1189,19 @@ theorem coe_fiberHomeomorph_gluedCurveHomeomorph {C' : TreeCurve L} (f : C.Iso C
   ext q
   rw [fiberHomeomorph_apply, fiberHomeomorph_apply, coe_toFiber, coe_toFiber, coe_toModuli,
     coe_toModuli, crossRatios_addMark_gluedCurveHomeomorph]
+
+/-- **The inverse of `fiberHomeomorph` commutes with isomorphisms.** For an isomorphism `f`
+between stable trees of spheres `C` and `C'` and a point `w` of the fibre of `proj` over their
+common point, the map of glued curves of `f` sends the point of the glued curve of `C` that
+`fiberHomeomorph` sends to `w` to the point of the glued curve of `C'` that it sends to `w`. -/
+theorem gluedCurveHomeomorph_fiberHomeomorph_symm {C' : TreeCurve L} (f : C.Iso C')
+    (hC : C.IsStable) (hC' : C'.IsStable) {h : 3 ≤ Fintype.card L} {w : Moduli (Option L)}
+    (hw : proj h w = C.toModuli hC) (hw' : proj h w = C'.toModuli hC') :
+    f.toIso.gluedCurveHomeomorph ((fiberHomeomorph hC).symm ⟨w, hw⟩) =
+      (fiberHomeomorph hC').symm ⟨w, hw'⟩ := by
+  refine (fiberHomeomorph hC').injective (Subtype.ext ?_)
+  rw [coe_fiberHomeomorph_gluedCurveHomeomorph f hC hC', Homeomorph.apply_symm_apply,
+    Homeomorph.apply_symm_apply]
 
 end ForgetFiber
 
