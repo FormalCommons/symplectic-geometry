@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
@@ -39,7 +40,9 @@ This makes the **area** `SymplecticGeometry.CylinderClass.area σ β` of a class
 between smooth loops well defined: the rectangle integral of any smooth representative
 (`SymplecticGeometry.CylinderClass.area_eq`). It is `0` on the constant class (`area_refl`),
 changes sign under reversal (`area_symm`), adds up under gluing (`area_trans`), and a torus class
-`h` adds the period of `σ` on `h` (`area_vadd`). Gluing goes through Tau Ceti's
+`h` adds the period of `σ` on `h` (`area_vadd`). It does not change under transport along
+equalities of the loops (`area_cast`), and the area of a concatenation along a chain of smooth
+loops is the sum of the areas (`area_chain`). Gluing goes through Tau Ceti's
 `TauCeti.rectangleTrans` and `TauCeti.rectangleIntegral_rectangleTrans`, reversal through
 `TauCeti.rectangleIntegral_comp_prodMap_one_sub`. The area is a total function: it is `0` when
 one of the two loops is not smooth, so that it needs no proof of smoothness as an argument.
@@ -305,6 +308,31 @@ theorem area_vadd (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun t
   rw [vadd_vsub] at hper
   rw [area_eq σ hu' hw' hwβ', area_eq σ hu hw hwβ, hper]
   ring
+
+omit [SigmaCompactSpace M] in
+/-- Transport along equalities of the two loops does not change the area. -/
+@[simp]
+theorem area_cast (σ : closedForms I M 2) {x' y' : C(AddCircle (1 : ℝ), M)} (hx : x = x')
+    (hy : y = y') (β : CylinderClass x y) : area σ (β.cast hx hy) = area σ β := by
+  subst hx hy
+  rw [cast_rfl]
+
+/-- **The area of a concatenation along a chain** of loops whose periodic extensions to `ℝ` are
+smooth is the sum of the areas of the classes. -/
+theorem area_chain (σ : closedForms I M 2) {k : ℕ} (f : Fin (k + 1) → C(AddCircle (1 : ℝ), M))
+    (hf : ∀ j, ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ f j t)
+    (c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) :
+    area σ (chain f c) = ∑ i, area σ (c i) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    -- `chain_succ` ends the chain at `f (Fin.last k).succ`, which is `f (Fin.last (k + 1))` by
+    -- definition, so the area of the glued class is matched up to that unfolding.
+    have h := area_trans σ (hf _) (hf _) (hf (Fin.last k).succ)
+      (chain (fun i : Fin (k + 1) ↦ f i.castSucc) fun i ↦ c i.castSucc) (c (Fin.last k))
+    rw [chain_succ]
+    refine h.trans ?_
+    rw [ih _ (fun j ↦ hf _), Fin.sum_univ_castSucc]
 
 end Area
 

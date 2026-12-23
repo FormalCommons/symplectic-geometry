@@ -245,11 +245,14 @@ such that
 * on the cylinder `i`, the loops `t ↦ u (D.cylinderPoint i (s, t))` converge, jointly in `t`, to
   the loop of `γ i` as `s → -∞` and to that of `γ (i + 1)` as `s → +∞`, so that the cylinder has
   a class `CylinderClass.ofAsymptotic` from the loop of `γ i` to that of `γ (i + 1)`;
-* `β` is the concatenation of these classes (`CylinderClass.chain`) translated by the sum of the
-  spherical classes `sphericalClass` of all the spheres: the difference of the two classes, read
-  in `H₂(M; ℤ)`, is that sum. Since the translation by a torus class commutes with concatenation,
-  this says that `β` is the concatenation of the classes of the cylinders, each with the classes
-  of the spheres attached to it added. -/
+* `β` is the concatenation of these classes (`CylinderClass.chain`) translated by the classes of
+  all the spheres: the difference of the two classes, read in `H₂(M; ℤ)`, is minus the sum of
+  the spherical classes `sphericalClass` of the spheres. The spherical class is a Hurewicz class,
+  on which a closed two-form takes minus its integral over the sphere
+  (`TauCeti.closedFormHomologyPeriod_hurewiczIntHom`), so the class of a sphere with the complex
+  orientation of the Riemann sphere is minus its spherical class. Since the translation by a torus
+  class commutes with concatenation, this says that `β` is the concatenation of the classes of
+  the cylinders, each with the classes of the spheres attached to it added. -/
 @[ext]
 structure PreTrajectory (σ : JHSimplex ω n)
     (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
@@ -286,7 +289,7 @@ structure PreTrajectory (σ : JHSimplex ω n)
           (tendsto_atBot i) (tendsto_atTop i)).cast
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_zero)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_last)).val =
-      (∑ᶠ (v) (hv : v ∉ range domain.cylinders),
+      -(∑ᶠ (v) (hv : v ∉ range domain.cylinders),
         sphericalClass ⟨fun z ↦ u (domain.spherePoint hv z),
           continuous_u.comp (domain.continuous_spherePoint hv)⟩).val
 
@@ -470,11 +473,11 @@ theorem sum_attachedSphereClass :
 
 /-- **The class of a pre-trajectory through its levels**: `β` differs from the concatenation of
 the classes of the cylinders (`cylinderClass`), read from the loop of `γy` to the loop of `γx`, by
-the sum of the classes `attachedSphereClass i` of the spheres attached to the cylinders, in
-`H₂(M; ℤ)`. -/
+minus the sum of the spherical classes `attachedSphereClass i` of the spheres attached to the
+cylinders, in `H₂(M; ℤ)`: by the classes of the spheres with their complex orientation. -/
 theorem val_vsub_chain_cylinderClass :
     (β -ᵥ (CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last).val =
-      (∑ i, x.attachedSphereClass i).val := by
+      -(∑ i, x.attachedSphereClass i).val := by
   rw [sum_attachedSphereClass]
   exact x.vsub_chain_ofAsymptotic
 
