@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Di
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflection
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Asymptotic.Area
+import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
@@ -140,9 +141,7 @@ theorem RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto
   have hb (t : unitInterval) : Tendsto (fun z : ℝ × ℝ ↦ w (min z.1 0, z.2)) (atBot ×ˢ 𝓝 (t : ℝ))
       (𝓝 (γ₁ t)) := by
     rw [hγ₁]
-    refine (hwx t t.property).congr' ?_
-    filter_upwards [(eventually_le_atBot (0 : ℝ)).prod_inl (𝓝 (t : ℝ))] with z hz
-    rw [min_eq_left hz]
+    exact (hwx t t.property).comp_min_fst_atBot 0
   have ht (t : unitInterval) : Tendsto (fun z : ℝ × ℝ ↦ w (min z.1 0, z.2)) (atTop ×ˢ 𝓝 (t : ℝ))
       (𝓝 (γ₀ t)) := by
     rw [hγ₀]
