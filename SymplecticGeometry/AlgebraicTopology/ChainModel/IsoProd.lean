@@ -205,27 +205,11 @@ theorem prod_id (X Y : PLCell.{u}) :
       ((OrderedTriangulation.PLHomeomorph.refl_prod_refl _ _).trans
         (id_toPLHomeomorph (X.prod Y)).symm)
 
-section Groupoid
-
-open CategoryTheory
-
-/-- The product of isomorphisms of cells preserves composition in the groupoid of cells. -/
-@[simp]
-theorem prod_comp (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y' ⟶ Y'') :
-    Eq (α := X.prod Y ⟶ X''.prod Y'') (Iso.prod (f ≫ f') (g ≫ g'))
-      (Iso.prod f g ≫ Iso.prod f' g') :=
-  (prod_trans f g f' g').symm
-
 /-- `PLCell.Iso.prod_comp`, composed on the right with a morphism `h`. -/
 theorem prod_comp_assoc (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y' ⟶ Y'')
     {W : PLCell.{u}} (h : X''.prod Y'' ⟶ W) :
     Iso.prod f g ≫ Iso.prod f' g' ≫ h = Iso.prod (f ≫ f') (g ≫ g') ≫ h := by
   rw [prod_comp, Category.assoc]
-
-/-- The product of the identities of two cells is the identity of the product cell. -/
-@[simp]
-theorem prod_id (X Y : PLCell.{u}) : (Iso.prod (𝟙 X) (𝟙 Y) : X.prod Y ⟶ X.prod Y) = 𝟙 (X.prod Y) :=
-  refl_prod_refl X Y
 
 /-- The product of the isomorphisms `eqToHom` along equalities of cells is the isomorphism
 `eqToHom` along the equality of the product cells. -/
@@ -235,8 +219,6 @@ theorem prod_eqToHom (h : X = X') (h' : Y = Y') :
       eqToHom (congrArg₂ PLCell.prod h h') := by
   subst h h'
   exact prod_id X Y
-
-end Groupoid
 
 end Iso
 
