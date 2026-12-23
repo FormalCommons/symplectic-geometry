@@ -515,7 +515,7 @@ end Prod
 
 section StdSimplex
 
-variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι]
+variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι] [DecidableEq ι]
 
 /-- For faces `V ⊂ W` of the standard simplex with `W = insert v V`, the incidence map sends the
 cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`. -/
@@ -528,6 +528,8 @@ theorem stdSimplex_incidence {V W : (stdSimplex ι).Idx} (hVW : V < W)
           (stdSimplex_orientation W).ge (Submodule.mem_span_singleton_self _)⟩).val =
       (-1 : ℤ) ^ #{j ∈ W.val | j < v} • Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim V)
         (Nat.sub_add_cancel V.property.card_pos).symm) 1 := by
+  -- The lemmas on `IntervalDiagram.flagFaceSum` use the order's `DecidableEq`.
+  obtain rfl := Subsingleton.elim ‹DecidableEq ι› (fun a b => LinearOrder.toDecidableEq a b)
   classical
   refine toFinsetFinsupp_injective ?_
   rw [toFinsetFinsupp_incidence, map_zsmul, toFinsetFinsupp_single, toFinsetFinsupp_single,

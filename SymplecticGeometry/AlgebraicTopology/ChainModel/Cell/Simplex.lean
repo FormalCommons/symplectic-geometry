@@ -102,12 +102,14 @@ theorem simplexEnum_apply (V : (simplex.{u} n).Idx) (i : ULift.{u} (Fin (V.val.c
   (rfl)
 
 /-- The increasing enumeration of `V` takes its values in `V`. -/
+@[simp]
 theorem simplexEnum_mem (V : (simplex.{u} n).Idx) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
     simplexEnum V i ∈ V.val := by
   rw [simplexEnum_apply]
   exact Finset.orderEmbOfFin_mem _ _ _
 
 /-- The values of the increasing enumeration of `V` are the vertices of `V`. -/
+@[simp]
 theorem range_simplexEnum (V : (simplex.{u} n).Idx) :
     Set.range (simplexEnum V) = ↑V.val := by
   refine Set.Subset.antisymm (Set.range_subset_iff.mpr (simplexEnum_mem V)) fun j hj => ?_

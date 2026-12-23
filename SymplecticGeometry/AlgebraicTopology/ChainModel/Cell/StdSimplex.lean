@@ -33,7 +33,7 @@ isomorphism `e : ι ≃o κ` gives one through `e.toEquiv`.
 
 The standard `n`-simplex `SymplecticGeometry.PLCell.simplex n : PLCell.{u}` is the case
 `ι = ULift.{u} (Fin (n + 1))`, in every universe `u`; its lemmas restate those of
-`stdSimplex` with `Fin (n + 1)` as vertices, and `simplex_dim_top` says that its top stratum
+`stdSimplex` with `ULift (Fin (n + 1))` as vertices, and `simplex_dim_top` says that its top stratum
 has dimension `n`. The identification of its faces with standard simplices of lower dimension is
 in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex.lean`.
 
