@@ -129,6 +129,12 @@ theorem snd_prod_idxIso_apply (f : Iso X X') (g : Iso Y Y') (s : (X.prod Y).Idx)
   rw [prod_idxIso]
   exact congrArg Prod.snd (OrderIso.prodCongr_apply f.idxIso g.idxIso s)
 
+/-- The product of isomorphisms of cells `f.prod g` sends the index `(s, t)` to
+`(f.idxIso s, g.idxIso t)`. -/
+theorem prod_idxIso_apply_mk (f : Iso X X') (g : Iso Y Y') (s : X.Idx) (t : Y.Idx) :
+    (f.prod g).idxIso ((s, t) : (X.prod Y).Idx) = ((f.idxIso s, g.idxIso t) : (X'.prod Y').Idx) :=
+  Prod.ext (fst_prod_idxIso_apply f g _) (snd_prod_idxIso_apply f g _)
+
 @[simp]
 theorem prod_symm (f : Iso X X') (g : Iso Y Y') : (f.prod g).symm = f.symm.prod g.symm := by
   apply toPLHomeomorph_injective
@@ -180,6 +186,7 @@ variable (X Y Z : PLCell.{u})
 product of the faces, followed by the product of the isomorphisms `faceTopIso` of the factors, is
 the isomorphism `faceTopIso` of `X.prod Y`, after the isomorphism `eqToHom` between the faces of
 `X.prod Y` at `(⊤, ⊤)` and at `⊤`. -/
+@[reassoc]
 theorem faceProdIso_comp_prod_faceTopIso :
     faceProdIso X Y ⊤ ⊤ ≫ X.faceTopIso.prod Y.faceTopIso =
       eqToHom (congrArg (X.prod Y).face prod_top.symm) ≫ (X.prod Y).faceTopIso := by
@@ -192,6 +199,7 @@ image `(u₁, u₂)` under the map of indices of `faceProdIso X Y s t`, the face
 is the isomorphism `faceFaceIso` of `X.prod Y`, followed by `faceProdIso X Y u₁.val u₂.val`
 (after the isomorphism `eqToHom` between the faces of `X.prod Y` at `u.val` and at
 `(u₁.val, u₂.val)`). -/
+@[reassoc]
 theorem faceProdIso_face_comp_faceProdIso {s : X.Idx} {t : Y.Idx}
     (u : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).Idx) :
     (faceProdIso X Y s t).face u ≫
@@ -221,27 +229,24 @@ the face of `f.prod g` at `(s, t)`, followed by `faceProdIso` at `(f.idxIso s, g
 `faceProdIso X Y s t` followed by the product of the faces of `f` and `g` (after the isomorphism
 `eqToHom` between the faces of `X'.prod Y'` at `(f.prod g).idxIso (s, t)` and at
 `(f.idxIso s, g.idxIso t)`). -/
+@[reassoc]
 theorem Iso.prod_face_comp_faceProdIso (f : Iso X X') (g : Iso Y Y') (s : X.Idx) (t : Y.Idx) :
     (f.prod g).face ((s, t) : (X.prod Y).Idx) ≫
-        eqToHom (congrArg (X'.prod Y').face
-          (Prod.ext (Iso.fst_prod_idxIso_apply f g _) (Iso.snd_prod_idxIso_apply f g _))) ≫
+        eqToHom (congrArg (X'.prod Y').face (Iso.prod_idxIso_apply_mk f g s t)) ≫
         faceProdIso X' Y' (f.idxIso s) (g.idxIso t) =
       faceProdIso X Y s t ≫ (f.face s).prod (g.face t) := by
-  have h : (f.prod g).idxIso ((s, t) : (X.prod Y).Idx) =
-      ((f.idxIso s, g.idxIso t) : (X'.prod Y').Idx) :=
-    Prod.ext (Iso.fst_prod_idxIso_apply f g _) (Iso.snd_prod_idxIso_apply f g _)
   refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
-    simp [eqToHom_face_apply_coe h]
+    simp [eqToHom_face_apply_coe (Iso.prod_idxIso_apply_mk f g s t)]
 
 variable (X Y)
 
 /-- The face of the symmetry `prodComm X Y` at `(s, t)`, read through `faceProdIso` on both sides
 (and the isomorphism `eqToHom` between the faces of `Y.prod X` at `(prodComm X Y).idxIso (s, t)`
 and at `(t, s)`), is the symmetry of the faces. -/
+@[reassoc]
 theorem prodComm_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) :
     (prodComm X Y).face ((s, t) : (X.prod Y).Idx) ≫
-        eqToHom (congrArg (Y.prod X).face
-          (Prod.ext (fst_prodComm_idxIso_apply X Y _) (snd_prodComm_idxIso_apply X Y _))) ≫
+        eqToHom (congrArg (Y.prod X).face (prodComm_idxIso_apply_mk s t)) ≫
         faceProdIso Y X t s =
       faceProdIso X Y s t ≫ prodComm (X.face s) (Y.face t) := by
   refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;> simp
@@ -249,6 +254,7 @@ theorem prodComm_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) :
 /-- The face of the associator `prodAssoc X Y Z` at `((s, t), r)`, read through `faceProdIso`
 twice on both sides (and the isomorphism `eqToHom` between the faces of `X.prod (Y.prod Z)` at
 `(prodAssoc X Y Z).idxIso ((s, t), r)` and at `(s, (t, r))`), is the associator of the faces. -/
+@[reassoc]
 theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     (prodAssoc X Y Z).face (((s, t), r) : ((X.prod Y).prod Z).Idx) ≫
         eqToHom (congrArg (X.prod (Y.prod Z)).face (prodAssoc_idxIso_apply_mk s t r)) ≫
