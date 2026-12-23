@@ -81,7 +81,9 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `CylinderClass.symm`, induced by `ContinuousMap.Homotopy.symm`, is an inverse for
   concatenation (`CylinderClass.trans_symm`, `CylinderClass.symm_trans`). These four laws are
   Tau Ceti's `Homotopic.trans_assoc`, `Homotopic.refl_trans`, `Homotopic.trans_refl` and
-  `Homotopic.trans_symm`, passed to classes by `CylinderClass.mk_eq_mk_of_homotopic`. An
+  `Homotopic.trans_symm`, passed to classes by `CylinderClass.mk_eq_mk_of_homotopic`. So
+  concatenating in front with a fixed class `c` is a bijection `CylinderClass.transLeft c`, with
+  inverse concatenating in front with `c.symm`. An
   equality `x = y` of loops gives the class `CylinderClass.ofEq` of the constant cylinder from
   `x` to `y`.
 * Push-forward and the glued torus: classes of cylinders are natural under continuous maps
@@ -1169,6 +1171,52 @@ end. -/
 @[simp]
 theorem symm_trans (c : CylinderClass x y) : c.symm.trans c = refl y := by
   simpa using trans_symm c.symm
+
+/-- A class `c`, followed by its reverse and then by a class `c'`, concatenates to `c'`. -/
+@[simp]
+theorem trans_symm_trans (c : CylinderClass x y) (c' : CylinderClass x z) :
+    c.trans (c.symm.trans c') = c' := by
+  rw [← trans_assoc, trans_symm, refl_trans]
+
+/-- The reverse of a class `c`, followed by `c` and then by a class `c'`, concatenates to `c'`. -/
+@[simp]
+theorem symm_trans_trans (c : CylinderClass x y) (c' : CylinderClass y z) :
+    c.symm.trans (c.trans c') = c' := by
+  rw [← trans_assoc, symm_trans, refl_trans]
+
+/-- **Concatenating in front with a fixed class is a bijection**: for a class `c` of cylinders
+from `x` to `y`, the map `c' ↦ c.trans c'` from the classes from `y` to `z` to those from `x` to
+`z`, with inverse `c' ↦ c.symm.trans c'`. -/
+def transLeft (c : CylinderClass x y) : CylinderClass y z ≃ CylinderClass x z where
+  toFun := c.trans
+  invFun := c.symm.trans
+  left_inv := c.symm_trans_trans
+  right_inv := c.trans_symm_trans
+
+/-- Concatenating in front with `c` sends `c'` to `c.trans c'`. -/
+@[simp]
+theorem transLeft_apply (c : CylinderClass x y) (c' : CylinderClass y z) :
+    c.transLeft c' = c.trans c' :=
+  (rfl)
+
+/-- The inverse of concatenating in front with `c` is concatenating in front with `c.symm`. -/
+@[simp]
+theorem transLeft_symm (c : CylinderClass x y) :
+    (c.transLeft : CylinderClass y z ≃ _).symm = c.symm.transLeft :=
+  Equiv.ext fun _ ↦ by
+    rw [Equiv.symm_apply_eq, transLeft_apply, transLeft_apply, trans_symm_trans]
+
+/-- Concatenating in front with the class of the constant cylinder is the identity. -/
+@[simp]
+theorem transLeft_refl : (refl x).transLeft = Equiv.refl (CylinderClass x z) :=
+  Equiv.ext fun _ ↦ by simp
+
+/-- Concatenating in front with `c.trans c'` is concatenating in front with `c'` and then with
+`c`. -/
+theorem transLeft_trans {x' : C(AddCircle (1 : ℝ), X)} (c : CylinderClass x y)
+    (c' : CylinderClass y z) :
+    (c.trans c').transLeft = (c'.transLeft : CylinderClass z x' ≃ _).trans c.transLeft :=
+  Equiv.ext fun _ ↦ by simp [trans_assoc]
 
 /-! ### Classes along equalities of loops -/
 
