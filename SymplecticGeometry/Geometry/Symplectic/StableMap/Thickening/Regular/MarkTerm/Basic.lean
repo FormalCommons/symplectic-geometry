@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
-import TauCeti.Geometry.Manifold.MFDeriv.Pi
 
 /-!
 # The regular locus of the thickened spaces: the mark term
@@ -75,9 +74,9 @@ fibre by `x.φ α`, the tuple of followed marks is then smooth near `t = 0` as a
 auxiliary marks of the fibre, and its derivative at `0` is that of `markDirection` at the values
 of `u t` at the extra marks, with the entries reindexed by the permutation of `x.φ α`, since
 `mapPosition` puts the image of the `k`-th mark at the place `(x.φ α).perm k`
-(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, by Tau Ceti's
-`TauCeti.hasMFDerivAt_pi`). This reindexed tuple is the direction in which the mark term moves
-the auxiliary marks of the fibre.
+(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, by the chain rule
+`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition_comp`). This reindexed tuple is the
+direction in which the mark term moves the auxiliary marks of the fibre.
 
 ## References
 
@@ -507,31 +506,28 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
             (x.φ α).perm.symm) 0) := by
   choose ζ hζ0 hζs hζf hζd using
     fun k ↦ x.exists_contMDiffAt_followedMarks_eq_markCorrection (w := w) hu h0 k
-  have hZ : (fun t ↦ (x.φ α).mapPosition fun k ↦ ζ k t) =
-      fun t j ↦ x.φ α (ζ ((x.φ α).perm.symm j) t) :=
-    funext fun t ↦ funext fun j ↦ (x.φ α).mapPosition_apply _ j
-  refine ⟨fun t k ↦ ζ k t, funext hζ0, ?_, ?_, ?_⟩ <;> beta_reduce <;> try rw [hZ]
+  refine ⟨fun t k ↦ ζ k t, funext hζ0, ?_, ?_, ?_⟩
   · filter_upwards [Filter.eventually_all.2 hζf] with t ht h
     exact funext fun k ↦ ht k h
   · filter_upwards [Filter.eventually_all.2 hζs] with t ht
-    exact contMDiffAt_pi_iff.2 fun j ↦
-      ((x.φ α).contMDiff_real _).comp t (ht ((x.φ α).perm.symm j))
+    exact (x.φ α).contMDiff_mapPosition.contMDiffAt.comp t (contMDiffAt_pi_iff.2 ht)
   set σ := (x.φ α).perm.symm
-  have hφd (k : Fin α.val.r) : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ k 0)
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) : ℂ →L[ℝ] ℂ) := by
-    rw [hζ0]
-    exact ((x.φ α).mdifferentiableAt_real _).hasMFDerivAt
   rw [(hasMFDerivAt_markDirection_comp hu σ).mfderiv]
-  refine hasMFDerivAt_pi fun j ↦ ((hφd _).comp 0
-    ((hζs _).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
-      (ContinuousLinearMap.ext fun v ↦ ?_)
+  refine ((x.φ α).hasMFDerivAt_mapPosition_comp fun k ↦
+    ((hζs k).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
+      (ContinuousLinearMap.ext fun v ↦ funext fun j ↦ ?_)
   have h := hζd (σ j) v
   rw [mfderiv_eq_fderiv] at h
-  -- The left side is read through the identification of the tangent spaces of the curve with
-  -- `ℂ`, under which `ζ (σ j) 0` is the extra mark (`hζ0`) and `h` is stated in `F`.
-  exact (congrArg
-    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr (σ j))) : ℂ →L[ℝ] ℂ) h).trans
-      ((x.markDirectionL_apply α (σ j) _).symm.trans (ContinuousLinearMap.comp_apply _ _ _).symm)
+  have hφ : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ (σ j) 0) : ℂ →L[ℝ] ℂ) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr (σ j))) := by
+    rw [hζ0]
+  rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.pi_apply]
+  -- `NormedSpace.fromTangentSpace` in `h` is the identity of `ℝ` and of `ℂ`, so `congrArg _ h`
+  -- applies; `hφ` moves the point `ζ (σ j) 0` to the extra mark, where `rw [hζ0]` fails on the
+  -- motive.
+  refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
+  exact (DFunLike.congr_fun hφ _).trans
+    ((x.markDirectionL_apply α (σ j) _).symm.trans (ContinuousLinearMap.comp_apply _ _ _).symm)
 
 end MarkTerm
 
