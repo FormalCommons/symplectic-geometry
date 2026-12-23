@@ -22,6 +22,10 @@ The extension of a representative of a class near `c₀` takes the vector `0` at
 `B \ A` ([Pardon2016], Definition 9.2.4), and its fields there come from transitions between
 charts (`SymplecticGeometry.CurveChart.Transition`).
 
+* `SymplecticGeometry.StableMap.ThickenedMap.FollowsTransitions`: a `B`-thickened map `y` follows
+  transitions `t γ` from the chart of a datum `α ∈ A` to those of the data `γ` of `B \ A`, along
+  new marks `ζ γ`: at each such `γ`, its point of the base and its points in the chart are those
+  that `t γ` gives at `(y.b α, ζ γ)`.
 * `SymplecticGeometry.StableMap.ThickenedMap.exists_restrict_eq_transition`: an `A`-thickened
   map whose map meets the divisor of each datum `γ` of `B \ A` transversally, at the points over
   given new marks of the chart of a datum `α ∈ A` that lie in the open set of a transition from
@@ -71,6 +75,50 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
 
+/-- **A thickened map that follows transitions.** Let `A ⊆ B`, `α ∈ A`, let `y` be a
+`B`-thickened map, and for each datum `γ` of `B \ A` let `ζ γ` be a tuple of points of the smooth
+locus of the chart of `α` and `t γ` a transition from the chart of `α` to that of `γ`. Then `y`
+follows the transitions `t` along `ζ` when at each datum `γ` of `B \ A`, with `α` read as a datum
+of `B`, the pair `(y.b α, ζ γ)` is a position of new marks in the open set of `t γ`, `y.b γ` is
+the point of the base that `t γ` gives there, and the point in the chart of `γ` of each `z` is
+the image of `y.φ α z` under the arrow of `t γ` there. -/
+def ThickenedMap.FollowsTransitions {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    (y : ThickenedMap Jfam β B) (α : A) (ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y)
+    {b₀ : ∀ γ : B, γ.val ∉ A → α.val.chart.B}
+    {y₀ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
+    {h₀ : ∀ γ hγ, (b₀ γ hγ, y₀ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r}
+    {b'₀ : ∀ γ : B, γ.val ∉ A → γ.val.chart.B}
+    {e : ∀ γ hγ, α.val.chart.fibreWithMarks (b₀ γ hγ) (y₀ γ hγ) (h₀ γ hγ) ⟶
+      γ.val.chart.fibre (b'₀ γ hγ)}
+    (t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ)) : Prop :=
+  ∀ γ hγ, ∃ (hp : (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
+    (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), y.b γ = (t γ hγ).base ⟨_, hO⟩ ∧
+    ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
+      (Quotient.mk _ (((t γ hγ).iso ⟨⟨(y.b ⟨α, h α.property⟩, ζ γ hγ), hp⟩, hO⟩).toIso
+        (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X)
+
+section FollowsTransitions
+
+variable {B : Finset (Datum I M g n)} {h : A ⊆ B} {y : ThickenedMap Jfam β B} {α : A}
+  {ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
+  {b₀ : ∀ γ : B, γ.val ∉ A → α.val.chart.B}
+  {y₀ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
+  {h₀ : ∀ γ hγ, (b₀ γ hγ, y₀ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r}
+  {b'₀ : ∀ γ : B, γ.val ∉ A → γ.val.chart.B}
+  {e : ∀ γ hγ, α.val.chart.fibreWithMarks (b₀ γ hγ) (y₀ γ hγ) (h₀ γ hγ) ⟶
+    γ.val.chart.fibre (b'₀ γ hγ)}
+  {t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ)}
+
+theorem ThickenedMap.followsTransitions_def : y.FollowsTransitions h α ζ t ↔
+    ∀ γ hγ, ∃ (hp : (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
+      (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), y.b γ = (t γ hγ).base ⟨_, hO⟩ ∧
+      ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
+        (Quotient.mk _ (((t γ hγ).iso ⟨⟨(y.b ⟨α, h α.property⟩, ζ γ hγ), hp⟩, hO⟩).toIso
+          (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X) :=
+  Iff.rfl
+
+end FollowsTransitions
+
 /-- **A thickened map extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `x` be an
 `A`-thickened map. Suppose that at each datum `γ` of `B \ A`, the map of `x` is transverse to the
 divisor of `γ` and sends into it exactly the points whose points in the chart of `α` are the
@@ -78,10 +126,8 @@ divisor of `γ` and sends into it exactly the points whose points in the chart o
 transition `t γ` from the chart of `α` to that of `γ`.
 
 Then `x` is the restriction of a `B`-thickened map `y` whose vectors vanish at the data of
-`B \ A` (an extension `ThickenedMap.extend`), such that at each datum `γ` of `B \ A`, with `α`
-read as a datum of `B`, the pair `(y.b α, ζ γ)` lies in the open set of `t γ`, `y.b γ` is the
-point of the base that `t γ` gives there, and the point in the chart of `γ` of each `z` is the
-image of `y.φ α z` under the arrow of `t γ` there. -/
+`B \ A` (an extension `ThickenedMap.extend`) that follows the transitions `t` along `ζ`
+(`ThickenedMap.FollowsTransitions`). -/
 theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h : A ⊆ B)
     (x : ThickenedMap Jfam β A) (α : A)
     (hT : ∀ γ : B, γ.val ∉ A → IsTransverse x.curve.marking x.u γ.val.divisor)
@@ -98,11 +144,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
     (t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ))
     (hO : ∀ γ hγ, ⟨_, hp γ hγ⟩ ∈ (t γ hγ).O) :
     ∃ (y : ThickenedMap Jfam β B) (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0), y.restrict h hz = x ∧
-      ∀ γ hγ, ∃ (hp' : (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
-        (hO' : ⟨_, hp'⟩ ∈ (t γ hγ).O), y.b γ = (t γ hγ).base ⟨_, hO'⟩ ∧
-        ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO'⟩)
-          (Quotient.mk _ (((t γ hγ).iso ⟨⟨(y.b ⟨α, h α.property⟩, ζ γ hγ), hp'⟩, hO'⟩).toIso
-            (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X) := by
+      y.FollowsTransitions h α ζ t := by
   have hm₂ (γ : B) (hγ : γ.val ∉ A) :
       Set.range (fun k ↦ (x.newMarking α (hp γ hγ)).point (.inr k)) =
         transversePoints x.u γ.val.divisor := by
@@ -130,7 +172,8 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
             (Quotient.mk _ (((t γ hγ).iso ⟨⟨(b', ζ γ hγ), hp'⟩, hO'⟩).toIso (φ' z))) := by
     cases hσ
     exact ⟨hp γ hγ, hO γ hγ, rfl, fun z ↦ by rw [coe_newMarkingIso]⟩
-  refine ⟨y, extend_e_of_notMem h x hT _ _ hm₂ _ _, restrict_extend .., fun γ hγ ↦ ?_⟩
+  refine ⟨y, extend_e_of_notMem h x hT _ _ hm₂ _ _, restrict_extend ..,
+    followsTransitions_def.mpr fun γ hγ ↦ ?_⟩
   obtain ⟨hp', hO', hb', hc'⟩ := key γ hγ _ _ _
     (extendFibreData_of_mem x (fun γ hγ ↦ x.newMarking α (hp γ hγ))
       (fun γ hγ ↦ (t γ hγ).base ⟨_, hO γ hγ⟩)
@@ -141,17 +184,15 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
     (by rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso])).trans (hc' z)
 
 /-- **The image in the charts of an extension through transitions.** Let `A ⊆ B`, `α ∈ A`, and
-let `y` be a `B`-thickened map with vanishing vectors at the data of `B \ A` such that, at each
-datum `γ` of `B \ A`, with `α` read as a datum of `B`, the pair `(y.b α, ζ γ)` lies in the open set
-of a transition `t γ` from the chart of `α` to that of `γ`, and the point in the chart of `γ` of
-each `z` is the image of `y.φ α z` under the arrow of `t γ` there, as in
+let `y` be a `B`-thickened map with vanishing vectors at the data of `B \ A` that follows
+transitions `t` along `ζ` (`ThickenedMap.FollowsTransitions`), as in
 `ThickenedMap.exists_restrict_eq_transition`.
 
 Then the image in the charts of `y` is the image of that of its restriction to `A` under any map
 `F` that, on a point `(m, v)` of the latter, keeps `m` and the coordinates `v a` at the data of
-`A`, and at each `γ ∈ B \ A` takes the value of the continuous map of
-`CurveChart.Transition.continuous_fibreHomeomorph_iso` for `t γ` at the position
-`(y.b α, ζ γ)` and the point `v α`, which lies over `y.b α`. -/
+`A`, and at each `γ ∈ B \ A` takes the value of the continuous map `CurveChart.Transition.fibreMap`
+of `t γ` at the position `(y.b α, ζ γ)`, wherever that lies in the open set of `t γ`, and the
+point `v α`, which lies over `y.b α`. -/
 theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n)} (h : A ⊆ B)
     (y : ThickenedMap Jfam β B) (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0) (α : A)
     {ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
@@ -161,21 +202,15 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
     {b'₀ : ∀ γ : B, γ.val ∉ A → γ.val.chart.B}
     {e : ∀ γ hγ, α.val.chart.fibreWithMarks (b₀ γ hγ) (y₀ γ hγ) (h₀ γ hγ) ⟶
       γ.val.chart.fibre (b'₀ γ hγ)}
-    (t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ))
-    (hp : ∀ γ hγ, (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
-    (hO : ∀ γ hγ, ⟨_, hp γ hγ⟩ ∈ (t γ hγ).O)
-    (hchart : ∀ γ hγ z, y.chartPoint γ z =
-      (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO γ hγ⟩)
-        (Quotient.mk _ (((t γ hγ).iso ⟨⟨_, hp γ hγ⟩, hO γ hγ⟩).toIso
-          (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X))
+    {t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ)}
+    (hy : y.FollowsTransitions h α ζ t)
     (F : M × ((a : A) → a.val.chart.X) → M × ((γ : B) → γ.val.chart.X))
     (hF : ∀ q ∈ (y.restrict h hz).chartImage, (F q).1 = q.1 ∧
       (∀ a : A, (F q).2 ⟨a, h a.property⟩ = q.2 a) ∧
-      ∀ γ hγ (hq : α.val.chart.family.proj (q.2 α) = y.b ⟨α, h α.property⟩),
-        (F q).2 γ = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO γ hγ⟩)
-          (((t γ hγ).iso ⟨⟨_, hp γ hγ⟩, hO γ hγ⟩).toIso.gluedCurveHomeomorph
-            ((α.val.chart.fibreHomeomorph (y.b ⟨α, h α.property⟩)).symm
-              ⟨q.2 α, α.val.chart.family.mem_fibre_iff.mpr hq⟩)) : γ.val.chart.X)) :
+      ∀ γ hγ (hp : (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
+        (hO : ⟨_, hp⟩ ∈ (t γ hγ).O)
+        (hq : α.val.chart.family.proj (q.2 α) = y.b ⟨α, h α.property⟩),
+        (F q).2 γ = (t γ hγ).fibreMap ⟨(⟨_, hO⟩, q.2 α), hq⟩) :
     (y.chartImage : Set (M × ((γ : B) → γ.val.chart.X))) = F '' (y.restrict h hz).chartImage := by
   rw [coe_chartImage, coe_chartImage, ← Set.range_comp]
   refine congrArg Set.range (funext fun w ↦ ?_)
@@ -183,13 +218,14 @@ theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n
   refine (Prod.ext h₁ (funext fun γ ↦ ?_)).symm
   by_cases hγ : γ.val ∈ A
   · exact (h₂ ⟨γ.val, hγ⟩).trans (chartPoint_restrict h y hz ⟨γ.val, hγ⟩ w)
+  obtain ⟨hp, hO, -, hchart⟩ := followsTransitions_def.mp hy γ hγ
   have hq : α.val.chart.family.proj ((y.restrict h hz).chartPoint α w) =
       y.b ⟨α, h α.property⟩ :=
     ((y.restrict h hz).proj_chartPoint α w).trans (restrict_b h y hz α)
-  refine (h₃ γ hγ hq).trans (Eq.trans ?_ ((hchart γ hγ w).trans
-    ((t γ hγ).fibreHomeomorph_iso_eq ⟨⟨_, hp γ hγ⟩, hO γ hγ⟩ (y.φ ⟨α, h α.property⟩ w))).symm)
-  congr 4
-  exact Subtype.ext ((chartPoint_restrict h y hz α w).trans (chartPoint_def y _ w))
+  refine (h₃ γ hγ hp hO hq).trans (Eq.trans ?_ ((hchart w).trans
+    ((t γ hγ).fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩ (y.φ ⟨α, h α.property⟩ w))).symm)
+  exact congrArg (t γ hγ).fibreMap (Subtype.ext (Prod.ext rfl
+    ((chartPoint_restrict h y hz α w).trans (chartPoint_def y _ w))))
 
 /-- **A class of thickened maps extends through transitions.** Let `A ⊆ B`, `α ∈ A`, and let `c`
 be a class of `A`-thickened maps. Suppose that for every representative `x` of `c` and each datum
@@ -199,11 +235,9 @@ new marks in the open set of a transition `t γ` from the chart of `α` to that 
 `t γ` sends to `b γ`.
 
 Then `c` is the class of the restriction of a `B`-thickened map `y` with finite automorphism group
-and vanishing vectors at the data of `B \ A`, such that at each datum `γ` of `B \ A`, with `α`
-read as a datum of `B`, the pair `(y.b α, ζ γ)` lies in the open set of `t γ`, which sends it to
-`b γ`, `y.b γ = b γ`, and the point in the chart of `γ` of each `z` is the image of `y.φ α z`
-under the arrow of `t γ` there. This is `ThickenedMap.exists_restrict_eq_transition` applied to a
-representative of `c`. -/
+and vanishing vectors at the data of `B \ A` that follows the transitions `t` along `ζ`
+(`ThickenedMap.FollowsTransitions`) and has `y.b γ = b γ` at each datum `γ` of `B \ A`. This is
+`ThickenedMap.exists_restrict_eq_transition` applied to a representative of `c`. -/
 theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h : A ⊆ B) (α : A)
     {ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
     {b₀ : ∀ γ : B, γ.val ∉ A → α.val.chart.B}
@@ -225,24 +259,18 @@ theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h 
       (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0),
       CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
         (ThickenedMap.finite_aut_restrict h hz hy) = c ∧
-      ∀ γ hγ, ∃ (hp : (y.b ⟨α, h α.property⟩, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
-        (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (t γ hγ).base ⟨_, hO⟩ = b γ hγ ∧ y.b γ = b γ hγ ∧
-        ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
-          (Quotient.mk _ (((t γ hγ).iso ⟨⟨(y.b ⟨α, h α.property⟩, ζ γ hγ), hp⟩, hO⟩).toIso
-            (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X) := by
+      y.FollowsTransitions h α ζ t ∧ ∀ γ hγ, y.b γ = b γ hγ := by
   induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with | h x hx => ?_
   choose hT hiff hp hOt hbase using fun (γ : B) (hγ : γ.val ∉ A) ↦ hc γ hγ x hx rfl
   obtain ⟨y, hz, hyx, hy⟩ := x.exists_restrict_eq_transition h α hT hiff hp t hOt
   refine ⟨y, y.finite_aut ⟨α, h α.property⟩, hz,
     CategoryTheory.ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (CategoryTheory.eqToHom hyx),
-    fun γ hγ ↦ ?_⟩
-  obtain ⟨hp', hO', hb', hc'⟩ := hy γ hγ
+    hy, fun γ hγ ↦ ?_⟩
+  obtain ⟨hp', hO', hb', -⟩ := ThickenedMap.followsTransitions_def.mp hy γ hγ
   have hyb : y.b ⟨α, h α.property⟩ = x.b α := by
     rw [← hyx, ThickenedMap.restrict_b]
-  have hbase' : (t γ hγ).base ⟨_, hO'⟩ = b γ hγ :=
-    (congrArg (t γ hγ).base (show (⟨⟨_, hp'⟩, hO'⟩ : (t γ hγ).O) = ⟨⟨_, hp γ hγ⟩, hOt γ hγ⟩ from
-      Subtype.ext (Subtype.ext (Prod.ext hyb rfl)))).trans (hbase γ hγ)
-  exact ⟨hp', hO', hbase', hb'.trans hbase', hc'⟩
+  refine hb'.trans ((congrArg (t γ hγ).base ?_).trans (hbase γ hγ))
+  exact Subtype.ext (Subtype.ext (Prod.ext hyb rfl))
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
@@ -262,8 +290,8 @@ locus of the chart of `α`, continuous on `O`, that start at the points in the c
 marks of `y₀` at `γ`; an arrow `e γ` that turns `y₀.φ α` into `y₀.φ γ`, and a transition `t γ`
 through it; and a map `b γ`, continuous on `O`, with `b γ c₀ = y₀.b γ`; such that for `c ∈ O`,
 `s c` is the class of a `B`-thickened map `y` with vanishing vectors at the data of `B \ A`, with
-restriction of class `c`, and with `y.b γ` and the points in the chart of `γ` given by `t γ` at
-`(y.b α, ζ γ · c)`, which `t γ` sends to `b γ c`.
+restriction of class `c`, that follows the transitions `t` along `ζ · c`
+(`ThickenedMap.FollowsTransitions`) and has `y.b γ = b γ c`.
 
 Away from `c₀`, `y` comes from `thickened.exists_restrict_eq_transition`; at `c₀`, `y` is `y₀`.
 
@@ -299,13 +327,8 @@ theorem thickened.exists_extend
           CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
               (ThickenedMap.finite_aut_restrict h hz hy) = c ∧
           CategoryTheory.ObjectProperty.IsoClasses.mk y hy = (s c).val ∧
-          ∀ γ hγ, ∃ (hp : (y.b ⟨α, h α.property⟩, fun k ↦ ζ γ hγ k c) ∈
-              α.val.chart.newMarkPositions γ.val.r) (hO : ⟨_, hp⟩ ∈ (t γ hγ).O),
-            (t γ hγ).base ⟨_, hO⟩ = b γ hγ c ∧ y.b γ = b γ hγ c ∧
-            ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
-              (Quotient.mk _ (((t γ hγ).iso
-                ⟨⟨(y.b ⟨α, h α.property⟩, fun k ↦ ζ γ hγ k c), hp⟩, hO⟩).toIso
-                (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X) := by
+          y.FollowsTransitions h α (fun γ hγ k ↦ ζ γ hγ k c) t ∧
+            ∀ γ hγ, y.b γ = b γ hγ c := by
   obtain ⟨d, hd⟩ := d
   induction d using CategoryTheory.ObjectProperty.IsoClasses.ind with | h y₀ hy₀ => ?_
   have hz₀ := mk_mem_kuranishiZeroSet_iff.mp hd
@@ -335,17 +358,12 @@ theorem thickened.exists_extend
   have hc₀O' : c₀ ∈ O' := Set.mem_iInter₂.mpr hc₀O
   -- The clause that describes `s c` through a `B`-thickened map `y`.
   let Q : thickened Jfam g n β A → ThickenedMap Jfam β B → Prop := fun c y ↦
-    ∀ γ hγ, ∃ (hp : (y.b ⟨α, h α.property⟩, fun k ↦ ζ γ hγ k c) ∈
-        α.val.chart.newMarkPositions γ.val.r) (hO : ⟨_, hp⟩ ∈ (t γ hγ).O),
-      (t γ hγ).base ⟨_, hO⟩ = b γ hγ c ∧ y.b γ = b γ hγ c ∧
-      ∀ z, y.chartPoint γ z = (γ.val.chart.fibreHomeomorph ((t γ hγ).base ⟨_, hO⟩)
-        (Quotient.mk _ (((t γ hγ).iso
-                ⟨⟨(y.b ⟨α, h α.property⟩, fun k ↦ ζ γ hγ k c), hp⟩, hO⟩).toIso
-          (y.φ ⟨α, h α.property⟩ z))) : γ.val.chart.X)
+    y.FollowsTransitions h α (fun γ hγ k ↦ ζ γ hγ k c) t ∧ ∀ γ hγ, y.b γ = b γ hγ c
   -- At `c₀`, the representative `y₀` satisfies the clause.
-  have hQ₀ : Q c₀ y₀ := fun γ hγ ↦ by
+  have hQ₀ : Q c₀ y₀ := by
+    refine ⟨ThickenedMap.followsTransitions_def.mpr fun γ hγ ↦ ?_, fun γ hγ ↦ (hb₀ γ hγ).symm⟩
     obtain ⟨hp, hO, hbase⟩ := (hcl γ hγ c₀ (hc₀O γ hγ) x₀ hx₀ rfl).2.2
-    refine ⟨hp, hO, hbase, (hb₀ γ hγ).symm, fun z ↦ ?_⟩
+    refine ⟨hp, hO, (hbase.trans (hb₀ γ hγ)).symm, fun z ↦ ?_⟩
     rw [ThickenedMap.chartPoint_def]
     exact (congrArg (fun w ↦ (γ.val.chart.fibreHomeomorph (y₀.b γ) (Quotient.mk _ w) :
       γ.val.chart.X)) (he' γ hγ z)).symm.trans ((t γ hγ).fibreHomeomorph_iso_center _).symm
