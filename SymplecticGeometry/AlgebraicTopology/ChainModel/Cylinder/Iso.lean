@@ -46,8 +46,6 @@ depend only on the barycentric supports.
   cells.
 * `SymplecticGeometry.PLCell.Iso.cylinder`: the cylinder of an isomorphism of cells realized by
   an equivalence of vertices.
-* `SymplecticGeometry.PLCell.faceFaceVertexEquiv`: the bijection of vertices that realizes
-  `SymplecticGeometry.PLCell.faceFaceIso`.
 * `SymplecticGeometry.PLCell.cylinderFaceFaceIso`: the cylinder of `faceFaceIso`.
 
 ## Main results
@@ -154,6 +152,15 @@ theorem e_symm_inv_apply_val (y : Y) :
   conv_rhs => rw [← IsIso.inv_hom_id_apply f y, he, ← Finsupp.mapDomain_comp, e.symm_comp_self,
     Finsupp.mapDomain_id]
 
+/-- If equivalences of vertices `e` and `e'` realize isomorphisms of cells `f` and `g`, their
+composite realizes the composite `f ≫ g`. -/
+theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
+    (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
+      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) (x : X) :
+    (Z.triangulation.e.symm ((f ≫ g) x)).val =
+      Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val := by
+  rw [ConcreteCategory.comp_apply, he', he, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
+
 /-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, it maps a finite set
 of vertices of `X` to a face of the triangulating complex of `Y` exactly when the set is a face of
 that of `X`. -/
@@ -166,11 +173,7 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
 /-- The order isomorphism `σ ↦ e '' σ` of the faces of the triangulating complexes of `X` and
 `Y`, for an equivalence of vertices `e` that realizes an isomorphism of cells `f`. -/
 def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K where
-  toFun σ := ⟨σ.val.map e.toEmbedding, (map_mem_triangulation_K_iff f e he).mpr σ.property⟩
-  invFun τ := ⟨τ.val.map e.symm.toEmbedding,
-    (map_mem_triangulation_K_iff (inv f) e.symm (e_symm_inv_apply_val f e he)).mpr τ.property⟩
-  left_inv σ := Subtype.ext (by simp [Finset.map_eq_image, Finset.image_image])
-  right_inv τ := Subtype.ext (by simp [Finset.map_eq_image, Finset.image_image])
+  toEquiv := e.finsetCongr.subtypeEquiv fun _ => (map_mem_triangulation_K_iff f e he).symm
   map_rel_iff' {σ τ} := by
     rw [face_le_iff, face_le_iff]
     exact Finset.map_subset_map
@@ -310,16 +313,15 @@ theorem inv_cylinder_apply (p : Y.cylinder) : inv (cylinder f e he) p = (inv f p
     rw [cylinder_apply, IsIso.inv_hom_id_apply]
   exact (congrArg (inv (cylinder f e he)) h).symm.trans (IsIso.hom_inv_id_apply _ _)
 
-@[simp]
 theorem fst_inv_cylinder_apply (p : Y.cylinder) : (inv (cylinder f e he) p).1 = inv f p.1 := by
   rw [inv_cylinder_apply]
 
-@[simp]
 theorem snd_inv_cylinder_apply (p : Y.cylinder) : (inv (cylinder f e he) p).2 = p.2 := by
   rw [inv_cylinder_apply]
 
 /-- The inverse of the cylinder of `f` is the cylinder of the inverse of `f`, realized by the
 inverse of `e`. -/
+@[simp]
 theorem inv_cylinder :
     inv (cylinder f e he) = cylinder (inv f) e.symm (e_symm_inv_apply_val f e he) :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [inv_cylinder_apply, cylinder_apply]
@@ -335,10 +337,9 @@ theorem cylinder_id (X : PLCell.{u}) :
 equivalences of vertices, is the composite of their cylinders. -/
 theorem cylinder_comp (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
     (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
-      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val)
-    (hfg : ∀ x, (Z.triangulation.e.symm ((f ≫ g) x)).val =
-      Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val) :
-    cylinder (f ≫ g) (e.trans e') hfg = cylinder f e he ≫ cylinder g e' he' :=
+      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) :
+    cylinder (f ≫ g) (e.trans e') (e_symm_comp_apply_val f e he g e' he') =
+      cylinder f e he ≫ cylinder g e' he' :=
   ConcreteCategory.hom_ext _ _ fun p => by
     rw [cylinder_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, cylinder_apply,
       cylinder_apply]
@@ -353,53 +354,20 @@ section FaceFace
 
 variable (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
 
-/-- The inclusion `faceFaceVertexEmb` of the vertices of the face at `t` of the face of `X` at
-`s` into those of the face of `X` at `t.val` is onto. -/
-theorem faceFaceVertexEmb_surjective : Function.Surjective (X.faceFaceVertexEmb s t) := by
-  rintro ⟨w, hw⟩
-  have hv : {w} ∈ X.subcomplex t.val := PreAbstractSimplicialComplex.mem_vertices.mp hw
-  obtain ⟨v, rfl⟩ : ∃ v : (X.face s).triangulation.ι, v.val = w :=
-    ⟨⟨w, PreAbstractSimplicialComplex.mem_vertices.mpr (X.subcomplex_mono t.property hv)⟩, rfl⟩
-  have hvt : v ∈ ((X.face s).subcomplex t).vertices := by
-    rw [PreAbstractSimplicialComplex.mem_vertices, mem_face_subcomplex_iff, Finset.map_singleton,
-      faceVertexEmb_apply]
-    exact hv
-  exact ⟨⟨v, hvt⟩, Subtype.ext (X.faceFaceVertexEmb_apply_coe s t _)⟩
-
-/-- The bijection of the vertices of the face at `t` of the face of `X` at `s` with those of the
-face of `X` at `t.val`: the inclusion `faceFaceVertexEmb`, which realizes `faceFaceIso`
-(`face_e_symm_faceFaceIso_val`). -/
-noncomputable def faceFaceVertexEquiv :
-    ((X.face s).face t).triangulation.ι ≃ (X.face t.val).triangulation.ι :=
-  Equiv.ofBijective _ ⟨(X.faceFaceVertexEmb s t).injective, X.faceFaceVertexEmb_surjective s t⟩
-
-@[simp]
-theorem coe_faceFaceVertexEquiv : ⇑(X.faceFaceVertexEquiv s t) = X.faceFaceVertexEmb s t :=
-  (rfl)
-
-/-- The isomorphism `faceFaceIso` is realized by the bijection of vertices
-`faceFaceVertexEquiv`: the form of `face_e_symm_faceFaceIso_val` that `Iso.cylinder` takes. -/
-theorem face_e_symm_faceFaceIso_val_eq_mapDomain_faceFaceVertexEquiv
-    (x : (X.face s).face t) :
-    ((X.face t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-      Finsupp.mapDomain (X.faceFaceVertexEquiv s t)
-        (((X.face s).face t).triangulation.e.symm x).val := by
-  rw [coe_faceFaceVertexEquiv]
-  exact X.face_e_symm_faceFaceIso_val s t x
-
 /-- The cylinder of the isomorphism `faceFaceIso` from the face at `t` of the face of `X` at `s`
-to the face of `X` at `t.val`, realized by the bijection of vertices `faceFaceVertexEquiv`: it
-sends `(x, t)` to `(x, t)`. -/
+to the face of `X` at `t.val`, realized by the bijection of vertices `faceFaceVertexEquiv`
+(`face_e_symm_faceFaceIso_val`): it keeps both the point of `X` that underlies the first
+coordinate of a point and its second coordinate in `Δ¹`. -/
 noncomputable def cylinderFaceFaceIso :
     ((X.face s).face t).cylinder ⟶ (X.face t.val).cylinder :=
   Iso.cylinder (X.faceFaceIso s t) (X.faceFaceVertexEquiv s t)
-    (X.face_e_symm_faceFaceIso_val_eq_mapDomain_faceFaceVertexEquiv s t)
+    (by rw [coe_faceFaceVertexEquiv]; exact X.face_e_symm_faceFaceIso_val s t)
 
 /-- `cylinderFaceFaceIso` is the cylinder of `faceFaceIso`. -/
 theorem cylinderFaceFaceIso_def :
     X.cylinderFaceFaceIso s t =
       Iso.cylinder (X.faceFaceIso s t) (X.faceFaceVertexEquiv s t)
-        (X.face_e_symm_faceFaceIso_val_eq_mapDomain_faceFaceVertexEquiv s t) :=
+        (by rw [coe_faceFaceVertexEquiv]; exact X.face_e_symm_faceFaceIso_val s t) :=
   (rfl)
 
 @[simp]
