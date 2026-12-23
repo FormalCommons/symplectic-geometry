@@ -603,7 +603,7 @@ These conventions serve parts 67–75.
   Mathlib's `ContinuousMap.Homotopy`, and the groups $\Gamma_c$
   (`torusClasses c`, the range of Tau Ceti's `TauCeti.freeLoopTorusClassHom`)
   are those of *Floer trajectories*
-  (`AlgebraicTopology/Singular/CylinderClass.lean`), and *Hamiltonian
+  (`AlgebraicTopology/Singular/CylinderClass/Basic.lean`), and *Hamiltonian
   Floer cohomology* states its results for each class $c$ with them.
 
 ## Shared definitions
@@ -4385,7 +4385,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `Compactness.lean` (the energy bound, compactness, and the finiteness of
   orbits and strata).
   Outside that folder it owns
-  `AlgebraicTopology/Singular/CylinderClass.lean` (classes of cylinders
+  `AlgebraicTopology/Singular/CylinderClass/Basic.lean` (classes of cylinders
   between loops and the groups $\Gamma_c$ of torus classes).
 - **Builds on:** *Stable curves* (only the genus-zero spaces); *Flow
   category diagrams* (only `Module.lean`, the files under `Stratum/` and
@@ -4967,7 +4967,7 @@ loops, cappings by cylinders and trivializations, Ginzburg–Gürel
 
 | Item | Where |
 |---|---|
-| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`) | *Floer trajectories* (`Simplex/`, `ReferenceLoop.lean`, `LoopCappedOrbit.lean`, `Trajectory/`, `Thickening/`, and `AlgebraicTopology/Singular/CylinderClass.lean` for the classes of cylinders and $\Gamma_c$). Existing inputs: the free homotopy classes of loops, `ZerothHomotopy C(Circle, X)` in Tau Ceti's `AlgebraicTopology/FundamentalGroup/FreeLoop.lean`, the torus class of a loop of free loops `TauCeti.freeLoopTorusClassHom` (`AlgebraicTopology/Homotopy/LoopSpace/TorusClass.lean`), whose range is $\Gamma_c$, and Mathlib's `ContinuousMap.Homotopy` for the cylinders. |
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`) | *Floer trajectories* (`Simplex/`, `ReferenceLoop.lean`, `LoopCappedOrbit.lean`, `Trajectory/`, `Thickening/`, and `AlgebraicTopology/Singular/CylinderClass/Basic.lean` for the classes of cylinders and $\Gamma_c$). Existing inputs: the free homotopy classes of loops, `ZerothHomotopy C(Circle, X)` in Tau Ceti's `AlgebraicTopology/FundamentalGroup/FreeLoop.lean`, the torus class of a loop of free loops `TauCeti.freeLoopTorusClassHom` (`AlgebraicTopology/Homotopy/LoopSpace/TorusClass.lean`), whose range is $\Gamma_c$, and Mathlib's `ContinuousMap.Homotopy` for the cylinders. |
 | *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@2`) | *Hamiltonian Floer cohomology* (`Cohomology/Basic.lean`). |
 | *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@3`) | *Hamiltonian Floer cohomology* (`Cohomology/SmallHamiltonian.lean`). |
 | *Calculation of Hamiltonian Floer cohomology* (`YK817`, `ZZGDX@2`) | *Hamiltonian Floer cohomology* (`Cohomology/Calculation.lean`). |
