@@ -23,6 +23,9 @@ Hurewicz image of that element of `π₂(X, m)` is this class, with the sign `+1
 
 ## Main results
 
+* `TauCeti.Floer.RawCap.transportAlong_vsub_of_forall_eq`: for `F` with a fixed seam at `m`,
+  `transportAlong F D -ᵥ D` is minus the element of `π₂(X, m)` given by the loop of based loops
+  `F.loopPath h`.
 * `TauCeti.Floer.RawCap.hurewiczIntHom_transportAlong_vsub_of_forall_eq`: for `F` with a fixed
   seam at `m` and a raw cap `D` of the constant loop at `m`, the Hurewicz class of
   `transportAlong F D -ᵥ D` is the class of the cylinder of `F` against the constant cylinder.
@@ -57,6 +60,28 @@ namespace TauCeti.Floer.RawCap
 
 variable {X : Type} [TopologicalSpace X] {m : X}
 
+/-- **The difference made by carrying a raw cap along a self-cylinder of a constant loop with a
+fixed seam.** Let `F` be a free homotopy of loops from the constant loop at `m` to itself whose
+seam stays at `m`, and `D` a raw cap of the constant loop at `m`. Then `transportAlong F D -ᵥ D`
+is minus the element of `π₂(X, m)` that `fundamentalGroupLoopSpaceMulEquiv` gives to the class
+of the loop of based loops `F.loopPath h`. -/
+theorem transportAlong_vsub_of_forall_eq
+    (F : HomotopyWith (Path.refl m).toContinuousMap (Path.refl m).toContinuousMap
+      fun g ↦ g 0 = g 1)
+    (h : ∀ s, F (s, 0) = m) (D : RawCap (Path.refl m)) :
+    transportAlong F D -ᵥ D = -Additive.ofMul (fundamentalGroupLoopSpaceMulEquiv
+      (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (F.loopPath h)))) := by
+  set P : FundamentalGroup (Ω X m) (Path.refl m) :=
+    FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (F.loopPath h))
+  have h₁ : (transportAlong F D /ₛ D : FundamentalGroup (Ω X m) (Path.refl m)) * End.of D * P =
+      End.of D := by
+    rw [transportAlong_of_forall_eq F h]
+    ext1
+    simp [End.mul_asHom, P]
+  have h₂ := congrArg fundamentalGroupLoopSpaceMulEquiv h₁
+  rw [_root_.map_mul, _root_.map_mul, mul_right_comm, mul_eq_right] at h₂
+  rw [vsub_def, eq_neg_iff_add_eq_zero, ← ofMul_mul, h₂, ofMul_one]
+
 /-- **Carrying a raw cap along a self-cylinder of a constant loop with a fixed seam.** Let `F` be
 a free homotopy of loops from the constant loop at `m` to itself whose seam stays at `m`, and `D`
 a raw cap of the constant loop at `m`. Then the Hurewicz class of the element
@@ -71,18 +96,6 @@ theorem hurewiczIntHom_transportAlong_vsub_of_forall_eq
       ((F.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl m) (Path.toAddCircle_refl m)
         ).cylinderHomologyClass (.refl _) := by
   set W := (F.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl m) (Path.toAddCircle_refl m)
-  set P : FundamentalGroup (Ω X m) (Path.refl m) :=
-    FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (F.loopPath h))
-  -- The side of caps: the difference is minus the element of `π₂(X, m)` given by `P`.
-  have hcap : transportAlong F D -ᵥ D = -Additive.ofMul (fundamentalGroupLoopSpaceMulEquiv P) := by
-    have h₁ : (transportAlong F D /ₛ D : FundamentalGroup (Ω X m) (Path.refl m)) * End.of D * P =
-        End.of D := by
-      rw [transportAlong_of_forall_eq F h]
-      ext1
-      simp [End.mul_asHom, P]
-    have h₂ := congrArg fundamentalGroupLoopSpaceMulEquiv h₁
-    rw [_root_.map_mul, _root_.map_mul, mul_right_comm, mul_eq_right] at h₂
-    rw [vsub_def, eq_neg_iff_add_eq_zero, ← ofMul_mul, h₂, ofMul_one]
   -- The side of cylinders: the class is minus the torus class of the loop of free loops of `W`,
   -- stated at any base point equal to the image of the constant loop, so that it applies at the
   -- constant loop of `Circle`.
@@ -94,8 +107,8 @@ theorem hurewiczIntHom_transportAlong_vsub_of_forall_eq
     rintro c rfl
     rw [homeomorphEquivOfEq_apply, ← homeomorphEquiv_apply]
     exact W.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup
-  rw [hcap, map_neg, neg_eq_iff_eq_neg, ← htorus _ hc, homeomorphEquivOfEq_apply,
-    ContinuousMap.Homotopy.toHomotopyGroup_def, HomotopyGroup.map_mk]
+  rw [transportAlong_vsub_of_forall_eq F h D, map_neg, neg_eq_iff_eq_neg, ← htorus _ hc,
+    homeomorphEquivOfEq_apply, ContinuousMap.Homotopy.toHomotopyGroup_def, HomotopyGroup.map_mk]
   refine (freeLoopTorusClassHom_eq_hurewiczIntHom (F.loopPath h) _ fun t ↦ ?_).symm
   ext z
   obtain ⟨s, rfl⟩ := unitToCircle_surjective z
