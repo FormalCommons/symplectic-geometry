@@ -201,7 +201,7 @@ theorem snd_marking_point_inr_eq_of_cylinderPoint_eq
   set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
   have hP2 : P.2 = ((x.marking α).point (.inr k)).2 :=
-    congrArg Sigma.snd (TrajectoryDomain.segmentIncl_mk _ ((x.marking α).point (.inr k)).1 _)
+    TrajectoryDomain.snd_segmentIncl _ _
   have hPeq : P = ⟨x.domain.cylinders i, P.2⟩ := Sigma.ext hk .rfl
   rw [hPeq] at hp
   obtain ⟨h0, hinf⟩ := x.domain.mk_mem_punctured_iff.1 hp i
