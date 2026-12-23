@@ -642,7 +642,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
       (hv.trans_le (min_le_left _ _)) hPx t ht0
       (by linarith [le_abs_self t, min_le_left ηf ηb])
       (hbt.trans ((min_le_left _ _).trans (min_le_right _ _)))
-      ⟨mul_nonneg hb0 (Real.exp_pos _).le, hbt.trans ((min_le_left _ _).trans (min_le_left _ _))⟩
+      (hbt.trans ((min_le_left _ _).trans (min_le_left _ _)))
     exact ⟨v'', hv'', hx', hP''⟩
   · have hτt := hgrow (hτ _ (mem_univ _)).1 hτk (t := -t)
       (by rw [← abs_of_nonpos ht0]; exact ht.le)
