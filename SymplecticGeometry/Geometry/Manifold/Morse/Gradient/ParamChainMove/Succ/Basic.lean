@@ -720,17 +720,11 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
   -- The chain puts `τ` in `[0, a'] ^ (k + 1)`, and `a' ≤ a`.
   have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
     ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
-  by_cases hτT : τ (Fin.last k) ≤ Real.exp (-T₀)
-  swap
-  · -- Then no time `t ≤ 0` has `τ k * Real.exp (-t) ≤ Real.exp (-T₀)`.
-    filter_upwards with t ht htT
-    exact absurd ((le_mul_of_one_le_right (hτ _ trivial).1
-      (Real.one_le_exp (neg_nonneg.2 ht))).trans htT) hτT
-  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy
-    (mem_closedBall_zero_iff.2 hv.le) hvz hε] with t hclose
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall_of_nonpos hread hτ hy
+    (mem_closedBall_zero_iff.2 hv.le) hvz hε] with t hclose ht htT
   exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
     hP hE hdet hind hρ₂ ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hy hv hPx
-    (mem_closedBall_iff_norm.2 hvz.le) hclose
+    (mem_closedBall_iff_norm.2 hvz.le) (hclose ht htT) ht htT
 
 /-- **The orbit in the last box moved back for a short time, at a positive parameter,
 uniformly over a compact set.** Let `D` read the flow in its boxes, let the chart of box `j`
