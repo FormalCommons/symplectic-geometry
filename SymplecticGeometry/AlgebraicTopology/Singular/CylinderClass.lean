@@ -17,6 +17,7 @@ public import TauCeti.Topology.Instances.AddCircle.UnitInterval
 public import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 public import TauCeti.Topology.Homotopy.HomotopyGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 import TauCeti.Topology.Homotopy.Homotopic.With
 import TauCeti.Topology.PathComponent
@@ -115,6 +116,21 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   (`SymplecticGeometry.torusClasses_const`, by Tau Ceti's
   `TauCeti.range_freeLoopTorusClassHom_const`), and in a path-connected space the spherical
   classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`).
+* Transposed cylinders and the Hurewicz classes at every loop: a cylinder `w` from a loop to
+  itself closes up to a torus (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), and read
+  with its two coordinates exchanged it is a cylinder from the loop `[s] ↦ w (s, 0)` traced by the
+  base point to itself, of the opposite class
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`,
+  `ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg`), by
+  `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass` again. A class of
+  `π₂(X, m)` is a cylinder of the constant loop at `m` that keeps the base point at `m`
+  (`ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg_hurewiczIntHom`, from Tau
+  Ceti's `TauCeti.freeLoopTorusClassHom_freeLoopHomotopyGroupHom`). Followed by the cylinder
+  `(s, t) ↦ x [s]` of constant loops, whose transpose is the constant cylinder at `x`, and
+  transposed, it gives a cylinder from a loop freely homotopic to `x` to itself with the Hurewicz
+  class up to sign. So the Hurewicz classes at any point joined to the base point of `x` lie in
+  the torus classes of the class of `x`
+  (`SymplecticGeometry.range_hurewiczIntHom_le_torusClasses`).
 
 The proof that homotopic cylinders have one class sweeps the standard square along the
 homotopy into the singular `3`-cube
@@ -827,6 +843,100 @@ theorem mem_range_freeLoopTorusClassHom_iff {h} :
     rw [freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup, cylinderHomologyClass_symm_refl,
       neg_neg, hw]
 
+
+/-! ### Reading the torus of a cylinder in the other direction -/
+
+/-- **A cylinder from a loop to itself closes up to a torus.** For a cylinder `w` from `x` to
+itself there is a map `f : AddCircle 1 × AddCircle 1 → X` with `f ([s], t) = w (s, t)`, the
+homotopy parameter as first coordinate. -/
+theorem exists_apply_ofUnitInterval_eq (w : Homotopy x x) :
+    ∃ f : C(AddCircle (1 : ℝ) × AddCircle (1 : ℝ), X),
+      ∀ (s : I) (t : AddCircle (1 : ℝ)), f (AddCircle.ofUnitInterval 1 s, t) = w (s, t) := by
+  refine ⟨ContinuousMap.uncurry ((equivPath w).toAddCircle 1), fun s t ↦ ?_⟩
+  rw [ContinuousMap.uncurry_apply, Function.uncurry_apply_pair, AddCircle.ofUnitInterval_apply,
+    Path.toAddCircle_apply_mul, equivPath_apply]
+
+/-- **Transposing a cylinder negates its class.** Let `w` be a cylinder from `x` to itself and `v`
+a cylinder from `y` to itself that is `w` with its two coordinates exchanged:
+`v (s, [t]) = w (t, [s])`. Then the class of `v` against the constant cylinder at `y` is minus
+the class of `w` against the constant cylinder at `x`: the two tori differ by the swap of the
+circles, which negates the class of the parameter torus
+(`TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`). -/
+theorem cylinderHomologyClass_refl_eq_neg_of_transpose (w : Homotopy x x) (v : Homotopy y y)
+    (h : ∀ s t : I, v (s, AddCircle.ofUnitInterval 1 t) = w (t, AddCircle.ofUnitInterval 1 s)) :
+    v.cylinderHomologyClass (refl y) = -w.cylinderHomologyClass (refl x) := by
+  obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq
+  rw [cylinderHomologyClass_refl_eq_singularHomologyMap w f hf,
+    cylinderHomologyClass_refl_eq_singularHomologyMap v (f.comp prodSwap) fun s t ↦ ?_,
+    ContinuousMap.singularHomologyMap_comp,
+    singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg]
+  obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
+  rw [ContinuousMap.comp_apply, prodSwap_apply, hf, h]
+
+/-- **The transpose of a cylinder is a cylinder at the loop of its base point.** Let `w` be a
+cylinder from `x` to itself, and `ℓ` the loop `[s] ↦ w (s, 0)` that the base point of the loops
+traces. Then there is a cylinder from `ℓ` to itself whose class against the constant cylinder at
+`ℓ` is minus the class of `w` against the constant cylinder at `x`: the transpose of `w`, by
+`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`. -/
+theorem exists_cylinderHomologyClass_refl_eq_neg (w : Homotopy x x)
+    {ℓ : C(AddCircle (1 : ℝ), X)} (hℓ : ∀ s : I, ℓ (AddCircle.ofUnitInterval 1 s) = w (s, 0)) :
+    ∃ v : Homotopy ℓ ℓ, v.cylinderHomologyClass (refl ℓ) = -w.cylinderHomologyClass (refl x) := by
+  obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq
+  have h0 (t : AddCircle (1 : ℝ)) : f (t, 0) = ℓ t := by
+    obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
+    rw [hf, hℓ]
+  let v : Homotopy ℓ ℓ :=
+    { toFun := fun p ↦ f (p.2, AddCircle.ofUnitInterval 1 p.1)
+      map_zero_left := fun t ↦ by simp only [AddCircle.ofUnitInterval_zero, h0]
+      map_one_left := fun t ↦ by simp only [AddCircle.ofUnitInterval_one, h0] }
+  exact ⟨v, cylinderHomologyClass_refl_eq_neg_of_transpose w v fun s t ↦ hf t _⟩
+
+/-- **Spheres as cylinders of the constant loop that fix the base point.** For `a ∈ π₂(X, m)`
+there is a cylinder `w` from the constant loop at `m` to itself that keeps the base point at `m`,
+`w (s, 0) = m`, and whose class against the constant cylinder is minus the Hurewicz class of `a`.
+It is the loop of based loops of `a` (`TauCeti.freeLoopHomotopyGroupHom`), whose torus class is
+the Hurewicz class of `a` (`TauCeti.freeLoopTorusClassHom_freeLoopHomotopyGroupHom`); the sign is
+that of `ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`. -/
+theorem exists_cylinderHomologyClass_refl_eq_neg_hurewiczIntHom (m : X)
+    (a : HomotopyGroup (Fin 2) X m) :
+    ∃ w : Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) m) (ContinuousMap.const _ m),
+      (∀ s, w (s, 0) = m) ∧
+        w.cylinderHomologyClass (refl _) =
+          -HomotopyGroup.hurewiczIntHom X m 1 (Additive.ofMul a) := by
+  set e := AddCircle.freeLoopHomeomorphCircle X
+  obtain ⟨b, rfl⟩ := (basedMapCircleHomotopyGroupMulEquiv m 0).surjective a
+  have h1 := freeLoopTorusClassHom_freeLoopHomotopyGroupHom m
+    (basedMapCircleHomotopyGroupMulEquiv m 0 b)
+  rw [freeLoopHomotopyGroupHom_basedMapCircleHomotopyGroupMulEquiv] at h1
+  induction b using Quotient.inductionOn with | h Λ => ?_
+  have hc : e (ContinuousMap.const _ m) = ContinuousMap.const Circle m := by ext; simp [e]
+  -- The based loops of `Λ`, read on `AddCircle 1`.
+  let g : C(BasedMap Circle X 1 m, C(AddCircle (1 : ℝ), X)) :=
+    e.symm.toContinuousMap.comp ⟨Subtype.val, continuous_subtypeVal⟩
+  have hg : g ⟨ContinuousMap.const Circle m, ContinuousMap.const_apply m 1⟩ =
+      ContinuousMap.const _ m := by
+    ext; simp [g, e]
+  refine ⟨equivGenLoop.symm (GenLoop.map g hg Λ), fun s ↦ ?_, ?_⟩
+  · simpa [g, e, GenLoop.map_apply, AddCircle.homeomorphCircle_apply] using (Λ fun _ ↦ s).property
+  -- `freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`, at a loop equal to the image of the
+  -- constant loop but not syntactically so.
+  have key : ∀ (γ : C(Circle, X)) (hγ : e (ContinuousMap.const _ m) = γ)
+      (w : Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) m) (ContinuousMap.const _ m)),
+      freeLoopTorusClassHom X γ (Additive.ofMul (HomotopyGroup.map ⟨e, e.continuous⟩ hγ
+        w.toHomotopyGroup)) = -w.cylinderHomologyClass (refl _) := by
+    rintro γ rfl w
+    rw [← HomotopyGroup.homeomorphEquiv_apply]
+    exact freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup w
+  rw [← h1, show HomotopyGroup.map ⟨Subtype.val, continuous_subtypeVal⟩ rfl ⟦Λ⟧ =
+      HomotopyGroup.map ⟨e, e.continuous⟩ hc
+        (equivGenLoop.symm (GenLoop.map g hg Λ)).toHomotopyGroup
+      from ?_, key _ hc]
+  · exact (neg_neg _).symm
+  rw [toHomotopyGroup_def, Equiv.apply_symm_apply, HomotopyGroup.map_mk, HomotopyGroup.map_mk]
+  congr 1
+  ext t z
+  simp [g, e, GenLoop.map_apply]
+
 end ContinuousMap.Homotopy
 
 /-! ### The quotient -/
@@ -1088,6 +1198,56 @@ theorem torusClasses_const_eq_sphericalClasses [PathConnectedSpace X] (m : X) :
     torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
       sphericalClasses X 1 := by
   rw [torusClasses_const, sphericalClasses_eq_range m]
+
+
+/-- **The Hurewicz classes lie among the torus classes of every loop.** If `m` is joined by a path
+to the base point `x 0` of a loop `x`, then the image of the Hurewicz map
+`HomotopyGroup.hurewiczIntHom X m 1` on `π₂(X, m)` lies in the torus classes of the class of `x`.
+
+A sphere at `x 0`, as a cylinder `A` of the constant loop that fixes the base point
+(`ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg_hurewiczIntHom`), followed by
+the cylinder `(s, t) ↦ x [s]` of constant loops, whose class vanishes since its transpose is the
+constant cylinder at `x`, is a cylinder of the constant loop whose base point traces the constant
+path followed by `x`. Its transpose is a cylinder from that loop, freely homotopic to `x`, to
+itself (`ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg`). -/
+theorem range_hurewiczIntHom_le_torusClasses {m : X} (hm : Joined m (x 0)) :
+    (HomotopyGroup.hurewiczIntHom X m 1).range ≤ torusClasses (ZerothHomotopy.mk x) := by
+  rw [HomotopyGroup.range_hurewiczIntHom_eq_of_joined hm]
+  rintro _ ⟨a, rfl⟩
+  obtain ⟨A, hA0, hA⟩ :=
+    ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg_hurewiczIntHom (x 0) a.toMul
+  let B : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x 0))
+      (ContinuousMap.const _ (x 0)) :=
+    { toFun := fun p ↦ x (AddCircle.ofUnitInterval 1 p.1)
+      map_zero_left := fun _ ↦ by
+        simp only [AddCircle.ofUnitInterval_zero, ContinuousMap.const_apply]
+      map_one_left := fun _ ↦ by
+        simp only [AddCircle.ofUnitInterval_one, ContinuousMap.const_apply] }
+  have hB (p : I × AddCircle (1 : ℝ)) : B p = x (AddCircle.ofUnitInterval 1 p.1) := rfl
+  have hB0 : B.cylinderHomologyClass (.refl _) = 0 := by
+    rw [ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose
+      (ContinuousMap.Homotopy.refl x) B fun s t ↦ by rw [hB, ContinuousMap.Homotopy.refl_apply],
+      ContinuousMap.Homotopy.cylinderHomologyClass_self, neg_zero]
+  have hW : (A.trans B).cylinderHomologyClass (.refl _) =
+      -HomotopyGroup.hurewiczIntHom X (x 0) 1 a := by
+    have h₀ := ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopic
+      (ContinuousMap.Homotopy.Homotopic.refl_trans (.refl (ContinuousMap.const _ (x 0))))
+    rw [← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _
+      ((ContinuousMap.Homotopy.refl _).trans (.refl _)), h₀, add_zero,
+      ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans, hB0, add_zero, hA, ofMul_toMul]
+  -- The base point of `A.trans B` traces the constant path followed by `x`.
+  have hℓ (s : I) : ((Path.refl (x 0)).trans x.toLoop).toAddCircle 1
+      (AddCircle.ofUnitInterval 1 s) = A.trans B (s, 0) := by
+    rw [AddCircle.ofUnitInterval_apply, Path.toAddCircle_apply_mul, Path.trans_apply,
+      ContinuousMap.Homotopy.trans_apply]
+    split_ifs <;> simp [hA0, hB, ContinuousMap.toLoop_apply, AddCircle.ofUnitInterval_apply]
+  obtain ⟨v, hv⟩ := (A.trans B).exists_cylinderHomologyClass_refl_eq_neg hℓ
+  have hx : ZerothHomotopy.mk (((Path.refl (x 0)).trans x.toLoop).toAddCircle 1) =
+      ZerothHomotopy.mk x := by
+    rw [ZerothHomotopy.mk_eq_mk_iff, ← ContinuousMap.homotopic_iff_joined]
+    simpa using (Path.Homotopic.refl_trans x.toLoop).toAddCircle (p := 1)
+  exact torusClasses_congr hx ▸
+    mem_torusClasses_mk_iff.2 ⟨v, (hv.trans (congrArg _ hW)).trans (neg_neg _)⟩
 
 end SymplecticGeometry
 
