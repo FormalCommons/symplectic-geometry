@@ -22,7 +22,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnds
 # The energy of a Floer trajectory
 
 The energy `SymplecticGeometry.Floer.Trajectory.energy` of a Floer trajectory `x` of type
-`(σ, p, q)` is the sum of the energies of its pieces:
+`(σ, γx, γy, β)` is the sum of the energies of its pieces:
 
 * on the cylinder `i`, the integral over `ℝ × [0, 1]` of Tau Ceti's Floer energy density
   `TauCeti.SmoothTwoForm.floerEnergyDensity` of the map of the cylinder, for the data `Ks = 0` and
@@ -49,19 +49,21 @@ integrates `ω` over spheres, the hypothesis under which
 (`TauCeti.SmoothTwoForm.energy_eq_area_sphericalClass`).
 
 **The energy identity.** On a closed manifold with a closed `ω`, the energy of a trajectory of
-type `(σ, p, q)` is `a q - a p - ∑ i, ∫ R_i`, with `a` the action of the capped orbits and `R_i`
-Tau Ceti's curvature `TauCeti.SmoothTwoForm.hamiltonianCurvature` of the perturbation
-`-H_{ℓ i s} dt` of the cylinder `i`, which is `-∂ₛ(H_{ℓ i s})`, integrated along its map. On
-each cylinder the one-cylinder identity at disc classes
-(`DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`)
+type `(σ, γx, γy, β)` is `a(β) + ∫₀¹ H_n(γy) - ∫₀¹ H_0(γx) - ∑ i, ∫ R_i`, with `a(β)` the area
+`SymplecticGeometry.CylinderClass.area` of `β`, `H_0` and `H_n` the Hamiltonians of the
+vertices `0` and `n`, and `R_i` Tau Ceti's curvature
+`TauCeti.SmoothTwoForm.hamiltonianCurvature` of the perturbation `-H_{ℓ i s} dt` of the cylinder
+`i`, which is `-∂ₛ(H_{ℓ i s})`, integrated along its map. On each cylinder the identity through its
+class of cylinders
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`)
 applies, with its analytic hypotheses from `Limit/CylinderIntegrable.lean`,
-`Limit/CylinderC1Ends.lean` and `Limit/Curvature.lean`. Along the chain
-`q = γ 0, …, γ (k + 1) = p` of capped orbits, the disc class of `γ (i + 1)` is the transport of
-that of `γ i` with the spheres attached to the cylinder `i` added
-(`SymplecticGeometry.Floer.PreTrajectory.snd_snd_orbit_succ`), which lowers its action by their
-areas (`SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`). These areas are the energies of
-the spheres (`SymplecticGeometry.Floer.Trajectory.sum_area_attachedSphereClass`), and the actions
-telescope.
+`Limit/CylinderC1Ends.lean` and `Limit/Curvature.lean`. The class `β` is the concatenation of
+the classes of the cylinders translated by the classes of the spheres
+(`SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`), so its area is the sum
+of their areas (`SymplecticGeometry.CylinderClass.area_chain`) and of the periods of `ω` on the
+classes of the spheres (`SymplecticGeometry.CylinderClass.area_vadd`), which are the energies of
+the spheres (`SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormHomologyPeriod`).
+The Hamiltonian terms telescope along the chain.
 
 The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.Tames.sphereIntegral_nonneg`.
@@ -82,14 +84,15 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
   pieces and the energy of a trajectory are nonnegative.
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_area`: the energy of a sphere is the area
   of its spherical class.
-* `SymplecticGeometry.Floer.Trajectory.sum_area_attachedSphereClass`: the areas of the classes of
-  the spheres attached to the cylinders add up to the energies of all the spheres.
-* `SymplecticGeometry.Floer.Trajectory.cylinderEnergy_eq_action_sub_action_sub_area`: the energy
-  identity of one cylinder of a trajectory.
-* `SymplecticGeometry.Floer.Trajectory.energy_eq_action_sub_action_sub_sum_integral`: the energy
-  identity of a trajectory.
-* `SymplecticGeometry.Floer.Trajectory.energy_le_action_sub_action_add_variation`: the energy of a
-  trajectory is bounded above by `a q - a p + σ.variation`.
+* `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormHomologyPeriod`: the energy
+  of a sphere is minus the period of `ω` on its spherical class.
+* `SymplecticGeometry.Floer.Trajectory.cylinderEnergy_eq_area_add_integral_sub_integral`: the
+  energy identity of one cylinder of a trajectory.
+* `SymplecticGeometry.Floer.Trajectory.energy_eq_area_add_integral_sub_integral_sub_sum_integral`:
+  the energy identity of a trajectory.
+* `SymplecticGeometry.Floer.Trajectory.energy_le_area_add_integral_sub_integral_add_variation`: the
+  energy of a trajectory is bounded above by `a(β) + ∫₀¹ H_n(γy) - ∫₀¹ H_0(γx) + σ.variation`, a
+  bound that depends only on `σ`, `γx`, `γy` and `β`.
 
 ## References
 
