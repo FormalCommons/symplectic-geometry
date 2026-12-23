@@ -53,7 +53,7 @@ The class is explicit: for a smooth map `v` of the torus, the rectangle integral
 with `f ([s], [t]) = u (s, t)` on the unit square, the rectangle integral of `u` is the period
 on `f_*[T]`. The map that the flattened and periodized `u` induces on the torus is `f` read
 through the circle map `[t] ↦ [ρ (fract t)]` in each factor, which is homotopic to the identity
-(`AddCircle.exists_homotopy_id_coe_comp_fract`), so it pushes the class of the torus to the same
+(`AddCircle.homotopic_id_of_apply_coe_eq`), so it pushes the class of the torus to the same
 class as `f` (`ContinuousMap.singularHomologyMap_eq_of_homotopic`).
 
 ## Main results
@@ -84,6 +84,50 @@ open scoped Manifold ContDiff Interval
 noncomputable section
 
 namespace TauCeti
+
+section Flatten
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I 1 M]
+
+/-- Flattening a `C¹` map `u` of `ℝ × ℝ` with `u (1, t) = u (0, t)` and `u (s, 1) = u (s, 0)` for
+`s, t ∈ [0, 1]` near the edges of the unit square by `ρ = collaredSmoothTransition` and
+periodizing it does not change the rectangle integral of a continuous two-form `φ` over the unit
+square: `∫_{[0,1]²}` of `φ` over `(a, b) ↦ u (ρ (fract a), ρ (fract b))` is `∫_{[0,1]²} u^* φ`. -/
+theorem rectangleIntegral_comp_prodMap_collaredSmoothTransition_fract {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : RoughForm I M F 2} (hφ : IsSmoothForm I 0 φ)
+    {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u)
+    (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, u (1, t) = u (0, t))
+    (h₂ : ∀ s ∈ Icc (0 : ℝ) 1, u (s, 1) = u (s, 0)) :
+    rectangleIntegral φ (fun p : ℝ × ℝ ↦
+        u (collaredSmoothTransition (Int.fract p.1), collaredSmoothTransition (Int.fract p.2)))
+        (0, 0) (1, 1) =
+      rectangleIntegral φ u (0, 0) (1, 1) := by
+  set ρ := collaredSmoothTransition
+  have hρ : ContDiff ℝ 1 ρ := contDiff_collaredSmoothTransition (by simp)
+  -- On the unit square the periodized map is `u ∘ Prod.map ρ ρ`: periodize in the second
+  -- coordinate, then in the first.
+  have hsq : EqOn (u ∘ Prod.map ρ ρ) (fun p : ℝ × ℝ ↦ u (ρ (Int.fract p.1), ρ (Int.fract p.2)))
+      ([[((0 : ℝ), (0 : ℝ)).1, ((1 : ℝ), (1 : ℝ)).1]] ×ˢ
+        [[((0 : ℝ), (0 : ℝ)).2, ((1 : ℝ), (1 : ℝ)).2]]) := by
+    rintro ⟨s, t⟩ ⟨hs, ht⟩
+    simp only [uIcc_of_le zero_le_one] at hs ht
+    have m := collaredSmoothTransition_mem
+    have e₂ := eqOn_comp_collaredSmoothTransition_fract
+      (γ := fun r ↦ u (ρ (Int.fract s), r)) (h₂ _ (m _)).symm ht
+    have e₁ := eqOn_comp_collaredSmoothTransition_fract
+      (γ := fun r ↦ u (r, ρ t)) (h₁ _ (m _)).symm hs
+    exact e₁.symm.trans e₂.symm
+  -- Reparametrizing by `ρ` in each coordinate does not change the rectangle integral.
+  have h0 : ρ 0 = 0 := collaredSmoothTransition_zero
+  have h1 : ρ 1 = 1 := collaredSmoothTransition_one
+  have hcomp : u ∘ Prod.map ρ ρ = (u ∘ Prod.map id ρ) ∘ Prod.map ρ id := rfl
+  rw [← rectangleIntegral_congr hsq, hcomp, rectangleIntegral_comp_prodMap_of_contDiff hφ
+    (hu.comp (contDiff_id.prodMap hρ).contMDiff) hρ,
+    rectangleIntegral_comp_prodMap_snd_of_contDiff hφ hu hρ, h0, h1]
+
+end Flatten
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
@@ -141,44 +185,6 @@ theorem rectangleIntegral_mem_range_closedFormHomologyPeriod_of_periodic (σ : c
   obtain ⟨v, hv, rfl⟩ := AddCircle.exists_contMDiff_comp_prodMap_coe_eq hu h₁ h₂
   exact ⟨_, (rectangleIntegral_comp_prodMap_coe σ hv).symm⟩
 
-omit [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] in
-/-- Flattening a `C¹` map `u` of `ℝ × ℝ` with `u (1, t) = u (0, t)` and `u (s, 1) = u (s, 0)` for
-`s, t ∈ [0, 1]` near the edges of the unit square by `ρ = collaredSmoothTransition` and
-periodizing it does not change the rectangle integral of a continuous two-form `φ` over the unit
-square: `∫_{[0,1]²}` of `φ` over `(a, b) ↦ u (ρ (fract a), ρ (fract b))` is `∫_{[0,1]²} u^* φ`. -/
-theorem rectangleIntegral_comp_prodMap_collaredSmoothTransition_fract {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : RoughForm I M F 2} (hφ : IsSmoothForm I 0 φ)
-    {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u)
-    (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, u (1, t) = u (0, t))
-    (h₂ : ∀ s ∈ Icc (0 : ℝ) 1, u (s, 1) = u (s, 0)) :
-    rectangleIntegral φ (fun p : ℝ × ℝ ↦
-        u (collaredSmoothTransition (Int.fract p.1), collaredSmoothTransition (Int.fract p.2)))
-        (0, 0) (1, 1) =
-      rectangleIntegral φ u (0, 0) (1, 1) := by
-  set ρ := collaredSmoothTransition
-  have hρ : ContDiff ℝ 1 ρ := contDiff_collaredSmoothTransition (by simp)
-  -- On the unit square the periodized map is `u ∘ Prod.map ρ ρ`: periodize in the second
-  -- coordinate, then in the first.
-  have hsq : EqOn (u ∘ Prod.map ρ ρ) (fun p : ℝ × ℝ ↦ u (ρ (Int.fract p.1), ρ (Int.fract p.2)))
-      ([[((0 : ℝ), (0 : ℝ)).1, ((1 : ℝ), (1 : ℝ)).1]] ×ˢ
-        [[((0 : ℝ), (0 : ℝ)).2, ((1 : ℝ), (1 : ℝ)).2]]) := by
-    rintro ⟨s, t⟩ ⟨hs, ht⟩
-    simp only [uIcc_of_le zero_le_one] at hs ht
-    have m := collaredSmoothTransition_mem
-    have e₂ := eqOn_comp_collaredSmoothTransition_fract
-      (γ := fun r ↦ u (ρ (Int.fract s), r)) (h₂ _ (m _)).symm ht
-    have e₁ := eqOn_comp_collaredSmoothTransition_fract
-      (γ := fun r ↦ u (r, ρ t)) (h₁ _ (m _)).symm hs
-    exact e₁.symm.trans e₂.symm
-  -- Reparametrizing by `ρ` in each coordinate does not change the rectangle integral.
-  have h0 : ρ 0 = 0 := collaredSmoothTransition_zero
-  have h1 : ρ 1 = 1 := collaredSmoothTransition_one
-  have hcomp : u ∘ Prod.map ρ ρ = (u ∘ Prod.map id ρ) ∘ Prod.map ρ id := rfl
-  rw [← rectangleIntegral_congr hsq, hcomp, rectangleIntegral_comp_prodMap_of_contDiff hφ
-    (hu.comp (contDiff_id.prodMap hρ).contMDiff) hρ,
-    rectangleIntegral_comp_prodMap_snd_of_contDiff hφ hu hρ, h0, h1]
-
-
 /-- **Rectangle integrals over maps agreeing on opposite edges are periods.** Let `σ` be a closed
 two-form on `M` and `u : ℝ × ℝ → M` a smooth map with `u (1, t) = u (0, t)` and
 `u (s, 1) = u (s, 0)` for `s, t ∈ [0, 1]`. Then `∫_{[0,1]²} u^* σ` is the period of `σ` on some
@@ -221,22 +227,31 @@ theorem rectangleIntegral_eq_closedFormHomologyPeriod (σ : closedForms I M 2)
     (σ.val.isSmoothForm.of_le (by simp)) (hu.of_le (by simp)) h₁ h₂, ← hvQ,
     rectangleIntegral_comp_prodMap_coe σ hv]
   congr 1
-  -- `v` is `f` read through the circle map `[t] ↦ [ρ (fract t)]` in each factor, which is
+  -- `v` is `f` read through the circle map `g : [t] ↦ [ρ (fract t)]` in each factor, which is
   -- homotopic to the identity.
-  obtain ⟨H, hH₀, hH₁⟩ := AddCircle.exists_homotopy_id_coe_comp_fract
-    (contDiff_collaredSmoothTransition (n := ∞) le_rfl).continuous collaredSmoothTransition_zero
-    collaredSmoothTransition_one
-  have hmem := collaredSmoothTransition_mem
-  let G : ContinuousMap.Homotopy f ⟨v, hv.continuous⟩ :=
-    { toFun := fun p ↦ f (H (p.2.1, p.1), H (p.2.2, p.1))
-      continuous_toFun := by fun_prop
-      map_zero_left := fun z ↦ by simp [hH₀]
-      map_one_left := fun z ↦ by
-        obtain ⟨⟨a, b⟩, rfl⟩ := AddCircle.prodMap_coe_surjective (1 : ℝ) 1 z
-        simp only [Prod.map_apply, ContinuousMap.coe_mk]
-        rw [hH₁, hH₁, hf _ (hmem _) _ (hmem _)]
-        exact (congrFun hvQ (a, b)).symm }
-  rw [ContinuousMap.singularHomologyMap_eq_of_homotopic ℤ 2 ⟨G⟩]
+  set ρ := collaredSmoothTransition
+  have hρ₀ : ρ 0 = 0 := collaredSmoothTransition_zero
+  have hρ₁ : ρ 1 = 1 := collaredSmoothTransition_one
+  have hρ : Continuous ρ := (contDiff_collaredSmoothTransition (n := ∞) le_rfl).continuous
+  let g : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ)) :=
+    ⟨AddCircle.liftIco 1 0 fun s ↦ (ρ s : AddCircle (1 : ℝ)),
+      AddCircle.liftIco_zero_continuous (by simp only [hρ₀, hρ₁, e]) (by fun_prop)⟩
+  have hg (t : ℝ) : g t = (ρ (Int.fract t) : AddCircle (1 : ℝ)) := by
+    rw [← AddCircle.coe_fract t, ContinuousMap.coe_mk,
+      AddCircle.liftIco_zero_coe_apply ⟨Int.fract_nonneg t, Int.fract_lt_one t⟩]
+  have hgg := AddCircle.homotopic_id_of_apply_coe_eq hρ hρ₀ hρ₁ hg
+  have hfg : f.comp (g.prodMap g) = ⟨v, hv.continuous⟩ := by
+    ext z
+    obtain ⟨⟨a, b⟩, rfl⟩ := AddCircle.prodMap_coe_surjective (1 : ℝ) 1 z
+    rw [ContinuousMap.comp_apply, ContinuousMap.prodMap_apply, Prod.map_apply, Prod.map_apply,
+      hg, hg, hf _ (collaredSmoothTransition_mem _) _ (collaredSmoothTransition_mem _)]
+    exact (congrFun hvQ (a, b)).symm
+  have hid : (ContinuousMap.id (AddCircle (1 : ℝ))).prodMap (ContinuousMap.id (AddCircle (1 : ℝ))) =
+      ContinuousMap.id _ := by
+    ext z <;> simp
+  have hfg' : f.Homotopic (f.comp (g.prodMap g)) := by
+    simpa [hid] using (ContinuousMap.Homotopic.refl f).comp (hgg.prodMap hgg)
+  rw [← hfg, ContinuousMap.singularHomologyMap_eq_of_homotopic ℤ 2 hfg']
 
 end TauCeti
 
