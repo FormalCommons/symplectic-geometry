@@ -68,7 +68,11 @@ for `G'` followed by `G'` applied to the comparison for `G`; both are checked on
 the unit of `f^* ⊣ f_*`, by `TopCat.Sheaf.pullback_hom_ext`. Together they show that the
 comparison for the twist `Hom(L₁ ⊗ L₂, -)` matches those for `Hom(L₁, -)` and `Hom(L₂, -)` under
 the currying isomorphism `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which is the image of
-`MonoidalClosed.ihomCurryNatIso` followed by `CategoryTheory.sheafComposeCompIso`.
+`MonoidalClosed.ihomCurryNatIso` followed by `CategoryTheory.sheafComposeCompIso`. The comparison
+is also compatible with composing continuous maps: along `h = f ≫ g` it is the comparison along
+`g` pulled back by `f`, followed by the comparison along `f`, read through Tau Ceti's
+`TopCat.Sheaf.pullbackCompIsoOfEq`; this is checked the same way, with the unit for a composite
+map from `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`.
 
 ## Main declarations
 
@@ -117,6 +121,9 @@ the currying isomorphism `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which
   through `CategoryTheory.sheafComposeCompIso`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_ihom_tensor_app`: the comparison is compatible
   with currying the twists, `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
+* `TopCat.Sheaf.pullbackSheafComposeComparison_app_of_comp_eq`: the comparison along a composite
+  `f ≫ g = h`, read through `TopCat.Sheaf.pullbackCompIsoOfEq`, with its form for the isomorphism,
+  `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`.
 -/
 
 public section
@@ -660,6 +667,68 @@ theorem pullbackSheafComposeComparison_comp_app (G : A ⥤ B) (G' : B ⥤ D)
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
 
 end PullbackFunctor
+
+section PullbackComp
+
+variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {FB : B → B → Type*} {CB : B → Type u} [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)]
+  [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
+  [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  (G : A ⥤ B) {X Y Z : TopCat.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h)
+  [(Opens.grothendieckTopology X).HasSheafCompose G]
+  [(Opens.grothendieckTopology Y).HasSheafCompose G]
+  [(Opens.grothendieckTopology Z).HasSheafCompose G]
+
+/-- The comparison morphism `h^* (G ∘ F) ⟶ G ∘ h^* F` along a composite `h = f ≫ g` is the
+comparison along `g`, pulled back by `f`, followed by the comparison along `f` at `g^* F`, once
+both ends are read through the isomorphisms `f^* g^* ≅ h^*` of Tau Ceti's
+`TopCat.Sheaf.pullbackCompIsoOfEq`, for `B` and for `A`. -/
+@[reassoc]
+theorem pullbackSheafComposeComparison_app_of_comp_eq (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq B e).inv.app ((sheafCompose _ G).obj F) ≫
+        (pullback B f).map ((pullbackSheafComposeComparison G g).app F) ≫
+          (pullbackSheafComposeComparison G f).app ((pullback A g).obj F) =
+      (pullbackSheafComposeComparison G h).app F ≫
+        (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).inv.app F) := by
+  subst e
+  refine pullback_hom_ext (f ≫ g) (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app',
+    ObjectProperty.FullSubcategory.comp_hom]
+  rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
+  -- The sections over `(f ≫ g)⁻¹ U` and over `f⁻¹ (g⁻¹ U)` agree only by unfolding `Opens.map`,
+  -- so `rw` does not see the units for `f ≫ g` in the goal, and both ends are chained as terms.
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g _ U)).trans ?_)
+  simp only [sheafCompose_obj_obj, Functor.comp_obj, Presheaf.pushforward_obj_obj,
+    Opens.map_comp_obj, Category.assoc, ← pullbackPushforwardUnit_naturality_app_assoc,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,
+    ← Functor.map_comp, sheafCompose_map_hom, Functor.whiskerRight_app]
+  exact (congrArg G.map
+    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U).symm).trans
+    (G.map_comp _ _)
+
+/-- The form of `pullbackSheafComposeComparison_app_of_comp_eq` for the isomorphism
+`h^* (G ∘ F) ≅ G ∘ h^* F` of `pullbackSheafComposeIso`, for a functor `G` that preserves the
+colimits that define the stalks at every point of `X`, `Y` and `Z`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_hom_app_of_comp_eq
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G] (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq B e).inv.app ((sheafCompose _ G).obj F) ≫
+        (pullback B f).map ((pullbackSheafComposeIso G g).hom.app F) ≫
+          (pullbackSheafComposeIso G f).hom.app ((pullback A g).obj F) =
+      (pullbackSheafComposeIso G h).hom.app F ≫
+        (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).inv.app F) := by
+  simpa only [pullbackSheafComposeIso_hom] using pullbackSheafComposeComparison_app_of_comp_eq G e F
+
+end PullbackComp
 
 section PullbackIhomTensor
 

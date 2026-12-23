@@ -163,7 +163,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
           I' I' rfl _).2 hxC)
         ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
-        TensorProduct.map LinearMap.id
+        LinearMap.lTensor _
           (orientationSheafStalkIsoOfIsHomeomorph k I' I'
             (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
           (h.orientationSheafStalkEquiv k x hxT hxC s) := by
@@ -237,28 +237,27 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   rw [eqToHom_refl, Category.id_comp] at hd
   have hz : ∀ w, (localHomologyMap (ModuleCat.of k k) φC.toContinuousMap hφCpre a).hom.lTensor
       (k ⊗[ℤ] orientationModule F)
-      (TensorProduct.map LinearMap.id
+      (LinearMap.lTensor _
         (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom w) =
-      TensorProduct.map LinearMap.id
+      LinearMap.lTensor _
         (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
-        (TensorProduct.map LinearMap.id
+        (LinearMap.lTensor _
           (orientationSheafStalkIsoOfIsHomeomorph k I' I' φC.toContinuousMap
             φC.isHomeomorph x).hom.hom w) := by
     intro w
     have hlin : ((localHomologyMap (ModuleCat.of k k) φC.toContinuousMap hφCpre a).hom.lTensor
-      (k ⊗[ℤ] orientationModule F)).comp (TensorProduct.map LinearMap.id
+      (k ⊗[ℤ] orientationModule F)).comp (LinearMap.lTensor _
         (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom) =
-        (TensorProduct.map LinearMap.id
+        (LinearMap.lTensor _
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom).comp
-          (TensorProduct.map LinearMap.id
+          (LinearMap.lTensor _
             (orientationSheafStalkIsoOfIsHomeomorph k I' I' φC.toContinuousMap
               φC.isHomeomorph x).hom.hom) := TensorProduct.ext' fun u v ↦ by
-      simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.lTensor_tmul,
-      LinearMap.id_apply]
+      simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
       exact congrArg (u ⊗ₜ ·) (ConcreteCategory.congr_hom hd v).symm
     exact LinearMap.congr_fun hlin w
   calc orientationLineCross k F (φC x) a
-        (TensorProduct.map LinearMap.id
+        (LinearMap.lTensor _
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
           (he.orientationSheafStalkEquiv k (φC x) hx hφxT hφxC
             ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom
@@ -277,17 +276,17 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
       _ = localHomologyMap (ModuleCat.of k k)
           ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC.toContinuousMap) hmpre
           (finrank ℝ F + a)
-          (orientationLineCross k F x a (TensorProduct.map LinearMap.id
+          (orientationLineCross k F x a (LinearMap.lTensor _
             (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom z)) := by
         rw [he'.orientationLineCross_map_orientationSheafStalkEquiv k x hx' hxT hxC]
       _ = (SignType.sign (L : F →L[ℝ] F).det : ℤ) • orientationLineCross k F (φC x) a
           ((localHomologyMap (ModuleCat.of k k) φC.toContinuousMap hφCpre a).hom.lTensor
-            (k ⊗[ℤ] orientationModule F) (TensorProduct.map LinearMap.id
+            (k ⊗[ℤ] orientationModule F) (LinearMap.lTensor _
               (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom z)) := hc _
       _ = _ := by
         rw [hz]
         -- `exact`: the composite applied to `w` is the composite of the two maps only by unfolding
-        exact (map_zsmul (orientationLineCross k F (φC x) a ∘ₗ TensorProduct.map LinearMap.id
+        exact (map_zsmul (orientationLineCross k F (φC x) a ∘ₗ LinearMap.lTensor _
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom) _ _).symm
 
 /-- **The stalk isomorphism of a slice under a map linear in the normal coordinate**, with the
@@ -325,10 +324,10 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
     (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
   have hmap : TensorProduct.map
       (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap g =
-      (SignType.sign (L : F →L[ℝ] F).det : ℤ) • TensorProduct.map LinearMap.id g :=
+      (SignType.sign (L : F →L[ℝ] F).det : ℤ) • LinearMap.lTensor _ g :=
     TensorProduct.ext' fun w v ↦ by
       rw [TensorProduct.map_tmul, hbc, LinearMap.smul_apply, LinearMap.smul_apply,
-        TensorProduct.map_tmul, LinearMap.id_apply]
+        LinearMap.lTensor_tmul]
       exact map_zsmul ((TensorProduct.mk k _ _).flip (g v)) _ w
   exact (LinearMap.congr_fun hmap _).symm
 
