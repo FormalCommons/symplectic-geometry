@@ -370,6 +370,30 @@ theorem pullback_comp_eqToHom (η : c.family.RelativeForms I M) {b b' : c.B} (h 
   subst h
   rw [eqToHom_refl, Category.comp_id]
 
+/-- **The real derivative of an isomorphism followed by `eqToHom`**: for an isomorphism `φ` from a
+marked curve to the fibre of the chart over `b` and an equality `h : b = b'`, following `φ` by the
+arrow `eqToHom` to the fibre over `b'` that `h` gives does not change the real derivative of `φ`
+at any point, both read as maps `ℂ →L[ℝ] ℂ`. -/
+theorem mfderiv_trans_eqToHom {m : Marking d (Fin n ⊕ Fin r)} {b b' : c.B} (h : b = b')
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (z : Σ i, X i) :
+    @Eq (ℂ →L[ℝ] ℂ)
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (φ.trans (eqToHom (congrArg c.fibre h))) z)
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) := by
+  subst h
+  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.trans_refl]
+
+/-- **Two equal pairs of a point and an isomorphism to its fibre**: if the pairs `⟨b, φ⟩` and
+`⟨b', φ'⟩` of a point of the base and an isomorphism from a marked curve to the fibre over it are
+equal, then `φ` is `φ'` followed by the arrow `eqToHom` from the fibre over `b'` to the fibre over
+`b`. -/
+theorem eq_trans_eqToHom_of_sigma_mk_eq {m : Marking d (Fin n ⊕ Fin r)} {b b' : c.B}
+    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking}
+    {φ' : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b').marking}
+    (h : (⟨b, φ⟩ : Σ b, AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) = ⟨b', φ'⟩) :
+    φ = φ'.trans (eqToHom (congrArg c.fibre (congrArg Sigma.fst h).symm)) := by
+  cases h
+  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.trans_refl]
+
 /-- **The pullback is invariant under the group of the chart**: for `γ` in the group of the
 chart, the pullback of `γ • η` (`CurveChart.instDistribMulActionRelativeForms`) along `φ`
 followed by the isomorphism `c.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is
