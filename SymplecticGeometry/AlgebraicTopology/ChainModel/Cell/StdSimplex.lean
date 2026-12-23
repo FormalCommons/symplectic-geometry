@@ -214,7 +214,7 @@ theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : �
 @[simp]
 theorem coe_coe_stdSimplexCongr_idxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι).Idx) :
     ((stdSimplexCongr e).idxIso V).val = V.val.map e.toEmbedding :=
-  (rfl)
+  e.finsetCongrOrderIso_apply V.val
 
 /-- The isomorphism of standard simplices along the identity is the identity. -/
 @[simp]

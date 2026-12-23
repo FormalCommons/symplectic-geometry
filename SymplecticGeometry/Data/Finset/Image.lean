@@ -91,7 +91,7 @@ theorem finset_map_map_symm (e : α ≃ β) (s : Finset β) :
 /-- The order isomorphism of finite sets, ordered by inclusion, induced by an equivalence
 `e : α ≃ β`: a finite set goes to its image under `e`. Its underlying equivalence is
 `Equiv.finsetCongr e`. -/
-@[expose] def finsetCongrOrderIso (e : α ≃ β) : Finset α ≃o Finset β where
+def finsetCongrOrderIso (e : α ≃ β) : Finset α ≃o Finset β where
   toEquiv := e.finsetCongr
   map_rel_iff' := Finset.map_subset_map
 
