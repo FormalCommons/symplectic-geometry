@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap

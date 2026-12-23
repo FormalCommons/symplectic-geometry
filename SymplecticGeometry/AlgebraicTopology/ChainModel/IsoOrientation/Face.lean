@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Homology
 
 /-!
 # Transport of orientations along the faces of an isomorphism of cells
