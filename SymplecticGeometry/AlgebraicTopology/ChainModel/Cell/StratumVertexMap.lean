@@ -143,6 +143,27 @@ def stratumSimplicialMap :
 theorem coe_stratumSimplicialMap : ⇑(stratumSimplicialMap r s) = stratumVertexMap r s :=
   SimplicialMap.coe_ofMapLE _ _
 
+/-- The simplicial map `stratumSimplicialMap r s` carries the faces of Tau Ceti's vertex scheme of
+the complex of the simplices of `r` lying in the closed stratum of `s` onto the stratum subcomplex
+of `r` at `s`. -/
+theorem map_stratumSimplicialMap_vertexScheme [DecidableEq (Vertex r.complex)] :
+    (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex.map
+      (stratumSimplicialMap r s) = stratumSubcomplex r s := by
+  rw [coe_stratumSimplicialMap, map_stratumVertexMap_vertexScheme]
+
+/-- The simplicial map `stratumSimplicialMap r s` carries the faces of the boundary subcomplex,
+as a pseudomanifold of dimension `k`, of Tau Ceti's vertex scheme of the complex of the simplices
+of `r` lying in the closed stratum of `s` onto the boundary subcomplex of the stratum subcomplex
+of `r` at `s`. -/
+theorem map_stratumSimplicialMap_pseudomanifoldBoundary [DecidableEq (Vertex r.complex)]
+    (k : ℕ) :
+    (pseudomanifoldBoundary (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex k).map
+        (stratumSimplicialMap r s) =
+      (stratumSubcomplex r s).pseudomanifoldBoundary k := by
+  rw [coe_stratumSimplicialMap, map_stratumVertexMap_pseudomanifoldBoundary]
+
 variable {r} (hr : X.IsCompatible r)
   [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
 

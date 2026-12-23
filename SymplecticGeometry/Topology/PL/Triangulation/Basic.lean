@@ -1240,6 +1240,25 @@ theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulati
   -- (`Homeomorph.symm_trans_apply`, which is `rfl`); `rw` cannot see through the first.
   (Vertex.realizationHomeomorph r.complex).apply_symm_apply (r.homeomorph.symm x)
 
+/-- The triangulation homeomorphism of `r.toOrderedTriangulation` is `r.homeomorph` after the
+relabelling `Retriangulation.Vertex.realizationHomeomorph`. -/
+theorem toOrderedTriangulation_e_apply (r : s.Retriangulation)
+    (y : Realization (Vertex.vertexScheme r.complex)) :
+    r.toOrderedTriangulation.e y = r.homeomorph (Vertex.realizationHomeomorph r.complex y) :=
+  r.homeomorph.symm_apply_eq.mp <| by
+    rw [← realizationHomeomorph_toOrderedTriangulation_e_symm]
+    exact congrArg _ (r.toOrderedTriangulation.e.symm_apply_apply y)
+
+/-- In the barycentric coordinates of `s`, the triangulation homeomorphism of
+`r.toOrderedTriangulation` is the comparison map of the realization of the vertex scheme of
+`r.complex` into the coordinate space, after the relabelling
+`Retriangulation.Vertex.realizationHomeomorph`. -/
+theorem coe_e_symm_toOrderedTriangulation_e_apply (r : s.Retriangulation)
+    (y : Realization (Vertex.vertexScheme r.complex)) :
+    ((s.e.symm (r.toOrderedTriangulation.e y)).val : s.ι → ℝ) =
+      r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) := by
+  rw [toOrderedTriangulation_e_apply, coe_e_symm_homeomorph_apply]
+
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
 def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedTriangulation.ι where
