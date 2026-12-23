@@ -885,7 +885,9 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
    the clause on the broken trajectory of point 3; the transition clause of
    `ν` and the slice clause `pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2` for
-   `q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`; the covering of
+   `q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁'` and `‖u‖ ≤ ρ₂`; the bound
+   `MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 r' \ {0})` of
+   the discs for the same `q`; the covering of
    `closedBall z ε'` by `ν τ p` over `‖s‖ ≤ δ₁'`, `‖u‖ ≤ ρ₂` for
    `τ ∈ Icc 0 a'` and `p ∈ A`; and the reachability
    clause of `exists_continuousOn_mem_paramChains_succ` for the chains of
