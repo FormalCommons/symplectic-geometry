@@ -928,13 +928,10 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_coe_eq_of_normalizedCo
     ((mem_uniqueCoordLocus_iff t).1 ((mem_fibreCoordChart_source_iff hL.out t).1 ht).1)
       (show N (some c) = N none from hc.trans h) (show N (some a) = N none from h)
   -- A label `d` of `t` whose coordinate is neither `p` nor that of `none`.
-  have hinjt : Function.Injective fun m : Fin 3 ↦ N (some (t m)) := by
-    have hv : (fun m : Fin 3 ↦ N (some (t m))) =
-        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] :=
-      funext fun m ↦ normalizedCoords_apply_self _ (t.trans .some) m
-    rw [hv]
-    exact Fin.injective_three_iff.2 (by simp)
-  obtain ⟨m, hmp, hmn⟩ := hinjt.exists_apply_ne_and_ne (by decide) p (N none)
+  obtain ⟨m, hmp, hmn⟩ : ∃ m, N (some (t m)) ≠ p ∧ N (some (t m)) ≠ N none := by
+    simpa only [Function.Embedding.trans_apply, Function.Embedding.some_apply] using
+      (injective_normalizedCoords_apply_self _ (t.trans .some)).exists_apply_ne_and_ne
+        (by decide) p (N none)
   set d := t m
   have hdc : d ≠ c := fun h ↦ hmp (by rw [h, hc])
   have hdb : d ≠ b := fun h ↦ hmp (by rw [h, hb])
