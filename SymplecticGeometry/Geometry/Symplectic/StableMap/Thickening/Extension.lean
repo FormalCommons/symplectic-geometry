@@ -208,7 +208,6 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
     exact hK₀c.image_of_continuousOn (h.symm.contMDiffOn.continuousOn.mono fun z hz ↦
       (hK₀U hz).1)
   have hK₁ : IsCompact (σ '' C) := hCc.image_of_continuousOn (σ.contMDiffOn.continuousOn.mono hCs)
-  have : T2Space c.Y := c.family.isOpenEmbedding_incl.isEmbedding.t2Space
   have hS0 : ∀ y ∈ σ.target, ∀ x, (y, x) ∉ (σ '' C) ×ˢ tsupport ψ → S (σ.symm y) x = 0 := by
     intro y hy x hyx
     by_contra hne

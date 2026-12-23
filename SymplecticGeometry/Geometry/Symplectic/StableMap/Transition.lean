@@ -258,7 +258,6 @@ theorem exists_contMDiffOn_mem_newMarkPositions {b₀ : c.B} {y₀ : Fin r' → 
     ∃ V : Set c.B, IsOpen V ∧ b₀ ∈ V ∧ ∃ σ : c.B → Fin r' → c.Y, σ b₀ = y₀ ∧
       (∀ k, ContMDiffOn 𝓘(ℝ, CurveChartModel g n r) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
         ∞ (σ · k) V) ∧ ∀ b ∈ V, (b, σ b) ∈ c.newMarkPositions r' := by
-  have : T2Space c.Y := c.family.isOpenEmbedding_incl.isEmbedding.t2Space
   obtain ⟨hproj, hinj, hmark⟩ := c.mem_newMarkPositions_iff.mp h₀
   choose U hU hbU s hs₀ hs hsec using
     fun k ↦ c.family.isSubmersion_proj_comp_incl.exists_contMDiffOn_section (y₀ k)
@@ -266,15 +265,11 @@ theorem exists_contMDiffOn_mem_newMarkPositions {b₀ : c.B} {y₀ : Fin r' → 
   have hU₀ : ⋂ k, U k ∈ 𝓝 b₀ := (isOpen_iInter_of_finite hU).mem_nhds (Set.mem_iInter.2 hbU)
   have hcont (k : Fin r') : ContinuousAt (s k) b₀ :=
     ((hs k).continuousOn.mono (Set.iInter_subset _ k)).continuousAt hU₀
-  have hP : ∀ᶠ b in 𝓝 b₀, b ∈ ⋂ k, U k ∧ (∀ i j, i ≠ j → s i b ≠ s j b) ∧
+  have hP : ∀ᶠ b in 𝓝 b₀, b ∈ ⋂ k, U k ∧ Function.Injective (fun k ↦ s k b) ∧
       ∀ k a, s k b ≠ c.markSection (.inl a) b := by
     refine Filter.eventually_and.2 ⟨hU₀, Filter.eventually_and.2 ⟨?_, ?_⟩⟩
-    · refine Filter.eventually_all.2 fun i ↦ Filter.eventually_all.2 fun j ↦ ?_
-      by_cases hij : i = j
-      · exact .of_forall fun _ h ↦ absurd hij h
-      refine ((hcont i).ne_iff_eventually_ne (hcont j)).1 ?_ |>.mono fun _ h _ ↦ h
-      rw [hs₀, hs₀]
-      exact hinj.ne hij
+    · exact (continuousAt_pi.2 hcont).preimage_mem_nhds
+        (TauCeti.isOpen_setOf_injective.mem_nhds (funext hs₀ ▸ hinj))
     · refine Filter.eventually_all.2 fun k ↦ Filter.eventually_all.2 fun a ↦ ?_
       refine ((hcont k).ne_iff_eventually_ne
         (c.contMDiff_markSection (.inl a)).continuous.continuousAt).1 ?_
@@ -284,8 +279,7 @@ theorem exists_contMDiffOn_mem_newMarkPositions {b₀ : c.B} {y₀ : Fin r' → 
   refine ⟨V, hV, hbV, fun b k ↦ s k b, funext hs₀, fun k ↦ (hs k).mono fun b hb ↦
     Set.mem_iInter.1 (hPV b hb).1 k, fun b hb ↦ ?_⟩
   obtain ⟨hbU', hne, hnm⟩ := hPV b hb
-  exact ⟨fun k ↦ hsec k b (Set.mem_iInter.1 hbU' k),
-    fun i j h ↦ by_contra fun hij ↦ hne i j hij h, hnm⟩
+  exact ⟨fun k ↦ hsec k b (Set.mem_iInter.1 hbU' k), hne, hnm⟩
 
 variable {c} {b : c.B} {y : Fin r' → c.Y} (hy : (b, y) ∈ c.newMarkPositions r')
 
