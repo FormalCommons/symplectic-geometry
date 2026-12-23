@@ -9,6 +9,7 @@ public import Mathlib.Data.Fin.Tuple.Embedding
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Set.Function
 import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -32,9 +33,28 @@ embedding `x : Fin (n + 1) ↪ α` to the first `n` indices takes at `i` the val
 `i.castSucc` (`Fin.Embedding.init_apply`). The last value of `x` lies outside the range of that
 restriction (`Fin.Embedding.last_notMem_range_init`), and extending that restriction by it gives
 `x` back (`Fin.Embedding.snoc_init_self`, the embedding form of Mathlib's `Fin.snoc_init_self`).
+
+An injective map `f : Fin n → α` with `2 < n` takes, at some index, a value different from any two
+given points (`Function.Injective.exists_apply_ne_and_ne`), since its image has `n` elements.
 -/
 
 public section
+
+/-- An injective map from `Fin n` with `2 < n` takes, at some index, a value different from any
+two given points. -/
+theorem Function.Injective.exists_apply_ne_and_ne {α : Type*} {n : ℕ} {f : Fin n → α}
+    (hf : Function.Injective f) (hn : 2 < n) (a b : α) : ∃ i, f i ≠ a ∧ f i ≠ b := by
+  classical
+  by_contra! h
+  have hsub : Finset.univ.image f ⊆ {a, b} := by
+    intro x hx
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hx
+    by_cases e : f i = a
+    · simp [e]
+    · simp [h i e]
+  have hcard := (Finset.card_le_card hsub).trans Finset.card_le_two
+  rw [Finset.card_image_of_injective _ hf, Finset.card_univ, Fintype.card_fin] at hcard
+  omega
 
 namespace Fin
 
