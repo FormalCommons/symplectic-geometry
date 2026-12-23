@@ -588,6 +588,44 @@ theorem markTerm_self (e : α.val.2.E)
     (y : M) : x.markTerm w α e x.u (x.domain.simplexCoord x.flowLine) z y = 0 :=
   x.markTerm_eq_zero w α e (fun _ ↦ rfl) (fun _ ↦ rfl) z y
 
+/-- The mark term of the zero vector is zero, since its perturbation is the zero form
+(`CurveChart.pullbackIsoDeriv_zero`). -/
+@[simp]
+theorem markTerm_zero (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : x.markTerm w α 0 u s z y = 0 := by
+  simp only [markTerm_def, map_zero, ZeroMemClass.coe_zero, CurveChart.pullbackIsoDeriv_zero]
+  -- `rw` cannot use `zero_comp` here: the differential of `x.φ α` is typed by tangent spaces.
+  exact ContinuousLinearMap.zero_comp _
+
+/-- The mark term is additive in the vector of the obstruction space, since the perturbations
+are smooth relative forms, on which the derivative in the marks is additive
+(`CurveChart.pullbackIsoDeriv_add`). -/
+theorem markTerm_add (e e' : α.val.2.E) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) :
+    x.markTerm w α (e + e') u s z y = x.markTerm w α e u s z y + x.markTerm w α e' u s z y := by
+  simp only [markTerm_def, map_add, Submodule.coe_add]
+  rw [CurveChart.pullbackIsoDeriv_add
+      (α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation e).property)
+      (α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation e').property),
+    add_apply]
+  -- `rw` cannot use `add_comp` here: the differential of `x.φ α` is typed by tangent spaces.
+  exact ContinuousLinearMap.add_comp _ _ _
+
+/-- The mark term is homogeneous in the vector of the obstruction space
+(`CurveChart.pullbackIsoDeriv_smul`). -/
+theorem markTerm_smul (t : ℝ) (e : α.val.2.E) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : x.markTerm w α (t • e) u s z y = t • x.markTerm w α e u s z y := by
+  simp only [markTerm_def, map_smul, Submodule.coe_smul]
+  rw [CurveChart.pullbackIsoDeriv_smul t
+      (α.val.2.chart.perturbationForms_le_smoothRelativeForms (α.val.2.perturbation e).property),
+    smul_apply]
+  exact ContinuousLinearMap.smul_comp _ _ _
+
 /-- **The regular term of a datum on a cylinder**, for a vector `e`, a map `u` and a simplex
 coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates `p`: the
 frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus the

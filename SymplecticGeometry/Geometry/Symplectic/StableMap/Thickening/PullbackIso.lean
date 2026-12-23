@@ -58,9 +58,9 @@ function of the position `y` of the marks, the point `z` of the normalization of
   `TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`.
   The proof follows the one in the target point alone,
   `SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`. At a fixed
-  point it gives smoothness in `(y, q)`
-  (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and smoothness in `y`
-  alone at every point, flag points included (`CurveChart.contMDiff_pullback_iso`). The same
+  point it gives smoothness in `(y, q)` at every point, flag points included, where the
+  pullback is zero (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and
+  smoothness in `y` alone (`CurveChart.contMDiff_pullback_iso`). The same
   holds for the complex-antilinear part for an almost complex structure of `M`
   (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso`,
   `CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso_comp`),
@@ -303,18 +303,17 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
   -- compositions of continuous linear maps.
   exact congrArg _ hP
 
-/-- **The pullback along an unfolding is smooth in the marks and the target point.** For a point
-`z` of the normalization of the curve over `b`, not a flag point, the pullback of `η` at
-`z` along the arrow `w.iso y` of an unfolding, for the constant map with value `q`, read
-in the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `(y, q)` on
-`w.U × (chartAt H q₀).source`.
+/-- **The pullback along an unfolding is smooth in the marks and the target point.** For every
+point `z` of the normalization of the curve over `b`, the pullback of `η` at `z` along the arrow
+`w.iso y` of an unfolding, for the constant map with value `q`, read in the trivialization of the
+tangent bundle of `M` at `q₀`, is smooth in `(y, q)` on `w.U × (chartAt H q₀).source`.
 
-This is `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp` at the point `z`,
-where the source change, the inverse of the trivialization at `z` over `z` itself, is the
-identity. -/
+At a flag point the pullback is zero for every `y` (`CurveChart.pullback_eq_zero_of_mem`).
+Elsewhere this is `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp` at the
+point `z`, where the source change, the inverse of the trivialization at `z` over `z` itself, is
+the identity. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
-    (hη : η ∈ c.family.smoothRelativeForms I M) (w : c.Unfolding b)
-    (hz : z ∉ flagPointSet (c.fibre b).data) (q₀ : M) :
+    (hη : η ∈ c.family.smoothRelativeForms I M) (w : c.Unfolding b) (q₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod I)
       𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun p : w.U × M ↦ (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2 ∘L
@@ -322,6 +321,15 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
           (c.pullback η (w.iso p.1) (fun _ ↦ p.2) z :
             ℂ →ₗ[ℝ] TangentSpace I p.2))
       (Set.univ ×ˢ (chartAt H q₀).source) := by
+  by_cases hz : z ∈ flagPointSet (c.fibre b).data
+  · refine (contMDiffOn_const (c := (0 : ℂ →L[ℝ] F))).congr fun p _ ↦ ?_
+    have h0 := c.pullback_eq_zero_of_mem η (w.iso p.1) (fun _ ↦ p.2) (z := z)
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).mpr hz)
+    ext v
+    -- `rw` does not see through the tangent spaces here: the trivialization of the pullback, which
+    -- is zero, applied to `v`.
+    exact (congrArg ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2)
+      (LinearMap.congr_fun h0 v)).trans (map_zero _)
   rintro ⟨y₀, q₁⟩ ⟨-, hq₁⟩
   -- The joint statement at the point `z`, along `(y, q) ↦ (y, z, q)`, where the source change is
   -- the identity.
@@ -332,15 +340,14 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
   exact congrArg _ (Manifold.symmL_trivializationAt_self (I := 𝓘(ℝ, ℂ)) z v).symm
 
 /-- **The antilinear part of the pullback along an unfolding is smooth in the marks and the
-target point.** For a point `z` of the normalization of the curve over `b`, not a flag point, the
+target point.** For every point `z` of the normalization of the curve over `b`, the
 complex-antilinear part, for the complex structure of the component of `z` and for `J` at `q`, of
 the pullback of `η` at `z` along the arrow `w.iso y` of an unfolding, for the
 constant map with value `q`, read in the trivialization of the tangent bundle of `M` at `q₀`, is
 smooth in `(y, q)` on `w.U × (chartAt H q₀).source`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso
     (hη : η ∈ c.family.smoothRelativeForms I M) (w : c.Unfolding b)
-    (J : SmoothAlmostComplexStructure I M) (hz : z ∉ flagPointSet (c.fibre b).data)
-    (q₀ : M) :
+    (J : SmoothAlmostComplexStructure I M) (q₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod I)
       𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun p : w.U × M ↦ (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2 ∘L
@@ -353,7 +360,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_is
       (Set.univ ×ˢ (chartAt H q₀).source) :=
   J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp _ contMDiffOn_snd _
     (fun _ hp ↦ by simpa using hp.2)
-    (c.contMDiffOn_continuousLinearMapAt_comp_pullback_iso hη w hz q₀)
+    (c.contMDiffOn_continuousLinearMapAt_comp_pullback_iso hη w q₀)
 
 /-- **The antilinear part of the pullback along an unfolding is smooth in the marks, the point and
 the target point.** For a point `z₀` of the normalization of the curve over `b`, not a flag point,
@@ -393,9 +400,8 @@ theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_is
 /-- **The pullback along an unfolding is smooth in the marks.** For every point `z` of the
 normalization of the curve over `b` and every `q : M`, the pullback of `η` at
 `z` along the arrow `w.iso y` of an unfolding, for the constant map with value `q`, is smooth in
-`y ∈ w.U`. At a flag point `z` it vanishes for every `y`; elsewhere this is
-`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` at `q₀ = q`, where the
-trivialization at `q` is the identity over `q`. -/
+`y ∈ w.U`. This is `CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` at
+`q₀ = q`, where the trivialization at `q` is the identity over `q`. -/
 theorem contMDiff_pullback_iso (hη : η ∈ c.family.smoothRelativeForms I M)
     (w : c.Unfolding b) (z : Σ i, (c.fibre b).X i) (q : M) :
     ContMDiff (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
@@ -403,13 +409,7 @@ theorem contMDiff_pullback_iso (hη : η ∈ c.family.smoothRelativeForms I M)
       (fun y : w.U ↦ LinearMap.toContinuousLinearMap
         (c.pullback η (w.iso y) (fun _ ↦ q) z :
           ℂ →ₗ[ℝ] TangentSpace I q)) := by
-  by_cases hz : z ∈ flagPointSet (c.fibre b).data
-  · refine (contMDiff_const (c := (0 : ℂ →L[ℝ] F))).congr fun y ↦ ?_
-    have h0 := c.pullback_eq_zero_of_mem η (w.iso y) (fun _ ↦ q) (z := z)
-      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).mpr hz)
-    ext v
-    exact LinearMap.congr_fun h0 v
-  refine ((c.contMDiffOn_continuousLinearMapAt_comp_pullback_iso hη w hz q).comp_contMDiff
+  refine ((c.contMDiffOn_continuousLinearMapAt_comp_pullback_iso hη w (z := z) q).comp_contMDiff
     (contMDiff_id.prodMk contMDiff_const) fun _ ↦ ⟨trivial, mem_chart_source H q⟩).congr
       fun y ↦ ?_
   ext v

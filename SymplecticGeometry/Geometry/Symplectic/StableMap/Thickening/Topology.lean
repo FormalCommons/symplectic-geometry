@@ -363,9 +363,7 @@ theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
     have hc' (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
         footprintMap hαB ⟨c.val, hc c⟩ ∈
           kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α} :=
-      mem_kuranishiZeroSet.mpr fun γ _ ↦ by
-        rw [kuranishi_footprintMap]
-        exact mem_kuranishiZeroSet.mp c.property _ (Finset.notMem_empty _)
+      (mem_kuranishiZeroSet_iff_footprintMap_mem hαB ⟨c.val, hc c⟩).mp c.property
     have hcont : Continuous fun c : kuranishiZeroSet
         (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B ↦
         (⟨footprintMap hαB ⟨c.val, hc c⟩, hc' c⟩ : kuranishiZeroSet
