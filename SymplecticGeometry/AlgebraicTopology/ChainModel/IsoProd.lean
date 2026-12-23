@@ -25,9 +25,11 @@ The isomorphisms `SymplecticGeometry.PLCell.faceProdIso` between faces of produc
 of faces are compatible with the identifications of faces of cells, with products of
 isomorphisms, and with the symmetry and the associator. Each identity is stated in the groupoid
 of cells (`SymplecticGeometry.PLCell.instGroupoid`), with the isomorphisms `eqToHom` between faces
-at strata that agree only propositionally, and proved by `SymplecticGeometry.PLCell.Iso.ext` from
-the maps of points. These are the identities that the product of MF-sets needs
-[Pardon2016, §8.7.1].
+at strata that agree only propositionally, and proved by
+`CategoryTheory.ConcreteCategory.hom_ext` from the maps of points. Since `faceProdIso`, `Iso.prod`
+and the other isomorphisms of cells here are not yet stated as morphisms, the proofs read them as
+morphisms by `SymplecticGeometry.PLCell.hom_def`. These are the identities that the product of
+MF-sets needs [Pardon2016, §8.7.1].
 
 ## Main definitions
 
@@ -191,8 +193,9 @@ the isomorphism `faceTopIso` of `X.prod Y`, after the isomorphism `eqToHom` betw
 theorem faceProdIso_comp_prod_faceTopIso :
     faceProdIso X Y ⊤ ⊤ ≫ X.faceTopIso.prod Y.faceTopIso =
       eqToHom (congrArg (X.prod Y).face prod_top.symm) ≫ (X.prod Y).faceTopIso := by
-  refine Iso.ext fun p => Prod.ext ?_ ?_ <;>
-    simp [eqToHom_face_apply_coe (X := X.prod Y) prod_top.symm]
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
+    simp [hom_def (faceProdIso X Y ⊤ ⊤), hom_def (X.faceTopIso.prod Y.faceTopIso),
+      hom_def (X.prod Y).faceTopIso, eqToHom_face_apply_coe (X := X.prod Y) prod_top.symm]
 
 /-- Faces of faces of products: for a stratum `u` of the face of `X.prod Y` at `(s, t)`, with
 image `(u₁, u₂)` under the map of indices of `faceProdIso X Y s t`, the face of `faceProdIso` at
@@ -217,8 +220,10 @@ theorem faceProdIso_face_comp_faceProdIso {s : X.Idx} {t : Y.Idx}
   -- `simp` does not match the face of the product of the faces at `(faceProdIso X Y s t).idxIso u`
   -- with the face at the pair of its coordinates, in the statement of `faceProdIso_apply_fst_coe`,
   -- unless the coordinates are given.
-  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
-    simp [faceProdIso_apply_fst_coe (s := ((faceProdIso X Y s t).idxIso u).1)
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
+    simp [hom_def (faceProdIso _ _ _ _), hom_def (Iso.prod _ _),
+      hom_def ((X.prod Y).faceFaceIso _ _),
+      faceProdIso_apply_fst_coe (s := ((faceProdIso X Y s t).idxIso u).1)
       (t := ((faceProdIso X Y s t).idxIso u).2),
       faceProdIso_apply_snd_coe (s := ((faceProdIso X Y s t).idxIso u).1)
       (t := ((faceProdIso X Y s t).idxIso u).2)]
@@ -236,8 +241,13 @@ theorem Iso.prod_face_comp_faceProdIso (f : Iso X X') (g : Iso Y Y') (s : X.Idx)
         eqToHom (congrArg (X'.prod Y').face (Iso.prod_idxIso_apply_mk f g s t)) ≫
         faceProdIso X' Y' (f.idxIso s) (g.idxIso t) =
       faceProdIso X Y s t ≫ (f.face s).prod (g.face t) := by
-  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
-    simp [eqToHom_face_apply_coe (Iso.prod_idxIso_apply_mk f g s t)]
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
+    simp only [comp_apply, hom_def (faceProdIso _ _ _ _), hom_def (Iso.prod _ _)] <;>
+    -- `hom_def` read the product of the faces as an isomorphism of cells; the faces themselves
+    -- are morphisms, whose points `Iso.face_apply_coe` gives.
+    rw [← hom_def (f.face s), ← hom_def (g.face t)] <;>
+    simp [hom_def (f.prod g), hom_def f, hom_def g,
+      eqToHom_face_apply_coe (Iso.prod_idxIso_apply_mk f g s t)]
 
 variable (X Y)
 
@@ -250,7 +260,8 @@ theorem prodComm_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) :
         eqToHom (congrArg (Y.prod X).face (prodComm_idxIso_apply_mk s t)) ≫
         faceProdIso Y X t s =
       faceProdIso X Y s t ≫ prodComm (X.face s) (Y.face t) := by
-  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;> simp
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;>
+    simp [hom_def (faceProdIso _ _ _ _), hom_def (prodComm _ _)]
 
 /-- The face of the associator `prodAssoc X Y Z` at `((s, t), r)`, read through `faceProdIso`
 twice on both sides (and the isomorphism `eqToHom` between the faces of `X.prod (Y.prod Z)` at
@@ -264,8 +275,9 @@ theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
       faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
         (faceProdIso X Y s t).prod (Iso.refl (Z.face r)) ≫
         prodAssoc (X.face s) (Y.face t) (Z.face r) := by
-  refine Iso.ext fun p => Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
-  all_goals simp
+  refine ConcreteCategory.hom_ext _ _ fun p =>
+    Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
+  all_goals simp [hom_def (faceProdIso _ _ _ _), hom_def (Iso.prod _ _), hom_def (prodAssoc _ _ _)]
 
 end FaceProd
 
