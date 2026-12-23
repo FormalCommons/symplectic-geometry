@@ -69,6 +69,9 @@ that does not use the equations serves both.
 * `SymplecticGeometry.Floer.PreTrajectory.snd_snd_orbit_succ`: the disc classes along the chain,
   through the maps of the cylinders and of the spheres.
 * `SymplecticGeometry.Floer.PreTrajectory.continuous_map`: the map `w` is continuous.
+* `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_simplexCoord`: the simplex
+  coordinate of flow lines that depend jointly continuously on a parameter of a locally compact
+  space is jointly continuous in the parameter and the point.
 * `SymplecticGeometry.Floer.PreTrajectory.mapClusterPt_map_cylinderPoint_atBot_iff` and
   `SymplecticGeometry.Floer.PreTrajectory.mapClusterPt_map_cylinderPoint_atTop_iff`: for
   Hausdorff `M`, the cluster points of `w` at the negative and positive ends of the cylinder `i`
@@ -178,6 +181,19 @@ theorem continuous_simplexCoord (ℓ : Fin (D.length + 1) → SimplexFlowLine n)
   rw [simplexCoord_def]
   exact continuous_subtypeVal.comp (continuousOn_iff_continuous_domRestrict.1
     (D.continuousOn_alongCylinders fun i ↦ (ℓ i).curve.continuous))
+
+/-- **The simplex coordinate given by flow lines with a parameter.** For a locally compact space
+`Y` and flow lines `ℓ y i` whose points `ℓ y i s` depend jointly continuously on `(y, s)`, the
+simplex coordinate `(y, z) ↦ simplexCoord (ℓ y) z` is continuous on `Y × C°`. -/
+theorem continuous_prod_simplexCoord {Y : Type*} [TopologicalSpace Y] [LocallyCompactSpace Y]
+    {ℓ : Y → Fin (D.length + 1) → SimplexFlowLine n}
+    (hℓ : ∀ i, Continuous fun p : Y × ℝ ↦ ℓ p.1 i p.2) :
+    Continuous fun p : Y × D.punctured ↦ D.simplexCoord (ℓ p.1) p.2 := by
+  simp only [simplexCoord_def]
+  refine continuous_subtypeVal.comp
+    (D.continuous_prod_alongCylinders (c := fun y i s ↦ (ℓ y i).curve s) fun i ↦ ?_)
+  exact continuous_induced_rng.2 (by simpa only [Function.comp_def,
+    SimplexFlowLine.coe_curve_apply] using hℓ i)
 
 end TrajectoryDomain
 

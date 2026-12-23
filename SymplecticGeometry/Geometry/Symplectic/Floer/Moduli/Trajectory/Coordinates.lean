@@ -62,6 +62,11 @@ read off as a map on the glued curve.
   `cylinderPoint i (s, t)` and at `spherePoint`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_alongCylinders`: a family of continuous
   curves read along the cylinders is continuous on the punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_punctured_of_continuousAt`: for a
+  locally compact space `Y`, a map on `Y × C°` is continuous when it is continuous on `Y` times
+  each component of the normalization, at the points over the punctured domain; and
+  `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_alongCylinders`, the same for a
+  family of curves read along the cylinders that depends on a parameter.
 
 ## References
 
@@ -312,6 +317,37 @@ theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
   (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
     fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
 
+/-! ### Maps on the punctured domain with a parameter -/
+
+/-- **Joint continuity on `Y × C°`, component by component.** For a locally compact space `Y`, a
+map `f` on `Y × C°` is continuous when it agrees, over the punctured domain, with a map `g` on
+`Y × (Σ _ : V, OnePoint ℂ)` that is continuous on `Y` times each component at every point over the
+punctured domain. The restriction of the quotient map to the preimage of the open set `C°` is a
+quotient map, and so is its product with the identity of `Y`, as `Y` is locally compact. -/
+theorem continuous_prod_punctured_of_continuousAt {Y X : Type*} [TopologicalSpace Y]
+    [LocallyCompactSpace Y] [TopologicalSpace X] {f : Y × D.punctured → X}
+    (g : Y × (Σ _ : D.V, OnePoint ℂ) → X)
+    (hfg : ∀ y x (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured),
+      f (y, ⟨_, hx⟩) = g (y, x))
+    (hg : ∀ y v z, Quotient.mk (gluedRelSetoid D.data) ⟨v, z⟩ ∈ D.punctured →
+      ContinuousAt (fun q : Y × OnePoint ℂ ↦ g (q.1, ⟨v, q.2⟩)) (y, z)) :
+    Continuous f := by
+  have hq := (isQuotientMap_quotient_mk' (s := gluedRelSetoid D.data)).restrictPreimage_isOpen
+    D.punctured.isOpen
+  refine hq.continuous_lift_prod_right (continuous_iff_continuousAt.2 fun p ↦ ?_)
+  obtain ⟨y, ⟨⟨v, z⟩, hx⟩⟩ := p
+  have h : ContinuousAt g (y, ⟨v, z⟩) :=
+    ((Topology.IsOpenEmbedding.id.prodMap (Topology.IsOpenEmbedding.sigmaMk
+      (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).continuousAt_iff (x := (y, z))).1 (hg y v z hx)
+  let e : Y × Quotient.mk (gluedRelSetoid D.data) ⁻¹' D.punctured → Y × (Σ _ : D.V, OnePoint ℂ) :=
+    fun q ↦ (q.1, q.2)
+  have hc : Continuous e := continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)
+  refine ContinuousAt.congr (f := g ∘ e) (h.comp (f := e) hc.continuousAt)
+    (Filter.Eventually.of_forall fun q ↦ ?_)
+  -- `Set.restrictPreimage` sends `x` to `⟨Quotient.mk' x, _⟩`, which is the point of `hfg` up to
+  -- unfolding `Quotient.mk'`, for which core Lean states no lemma.
+  exact (hfg q.1 q.2.val q.2.property).symm
+
 /-! ### Curves read along the cylinders -/
 
 variable {X : Type*}
@@ -482,6 +518,27 @@ theorem continuousOn_alongCylinders [TopologicalSpace X] {c : Fin (D.length + 1)
   exact fun x hx ↦ (D.continuousAt_sigmaAlongCylinders hc hx).continuousWithinAt.congr
     (fun y hy ↦ D.alongCylinders_mk_of_mem_punctured c hy)
     (D.alongCylinders_mk_of_mem_punctured c hx)
+
+/-- **A continuous family of curves read along the cylinders, with a parameter.** For a locally
+compact space `Y` and curves `c y i : ℝ → X` that depend jointly continuously on `(y, s)`, the map
+`(y, z) ↦ alongCylinders (c y) z` is continuous on `Y × C°`. -/
+theorem continuous_prod_alongCylinders {Y : Type*} [TopologicalSpace Y] [LocallyCompactSpace Y]
+    [TopologicalSpace X] {c : Y → Fin (D.length + 1) → ℝ → X}
+    (hc : ∀ i, Continuous fun p : Y × ℝ ↦ c p.1 i p.2) :
+    Continuous fun p : Y × D.punctured ↦ D.alongCylinders (c p.1) p.2 := by
+  refine D.continuous_prod_punctured_of_continuousAt (fun p ↦ D.sigmaAlongCylinders (c p.1) p.2)
+    (fun y x hx ↦ D.alongCylinders_mk_of_mem_punctured (c y) hx) fun y v z hz ↦ ?_
+  have h : ContinuousAt (fun w ↦ D.sigmaCylinderCoord ⟨v, w⟩) z :=
+    (D.continuousAt_sigmaCylinderCoord hz).comp
+      (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ)).continuousAt
+  -- On the component `v`, the index of the attached cylinder is constant.
+  have he : (fun q : Y × OnePoint ℂ ↦ D.sigmaAlongCylinders (c q.1) ⟨v, q.2⟩) =
+      fun q ↦ c q.1 (D.attachedIndex v) (D.sigmaCylinderCoord ⟨v, q.2⟩).1 :=
+    funext fun q ↦ D.sigmaAlongCylinders_def (c q.1) ⟨v, q.2⟩
+  rw [he]
+  exact (hc _).continuousAt.comp (continuousAt_fst.prodMk
+    (continuous_fst.continuousAt.comp (h.comp_of_eq continuousAt_snd rfl)))
+
 end TrajectoryDomain
 
 end SymplecticGeometry.Floer

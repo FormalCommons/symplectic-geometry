@@ -43,6 +43,11 @@ exponential weight at the ends; the library asks instead for smooth variations t
   parameter `τ`, which is that of `x` at `τ = 0` (`Variation.flowLine_zero`); its derivative in
   the parameter at `τ = 0` decays at both ends (`Variation.tendsto_deriv_flowLine_atTop`,
   `Variation.tendsto_deriv_flowLine_atBot`).
+* `Floer.ThickenedTrajectory.Variation.continuous_uncurry_u` and
+  `Floer.ThickenedTrajectory.Variation.continuous_uncurry_simplexCoord_flowLine`: the maps `u τ`
+  and the simplex coordinates of the flow lines at `τ` are jointly continuous in `τ` and the
+  point of the punctured domain, although a variation asks for smoothness only on each cylinder
+  and on the sphere components.
 * `Floer.ThickenedTrajectory.Variation.cylinderVariation v i z`: the variation of `u` at the point
   `(s, t)` of the cylinder `i`, a tangent vector at `x.u` of that point, and its decay
   (`Variation.tendsto_cylinderVariation`).
@@ -188,6 +193,15 @@ theorem contDiff_flowLine_apply_zero (i : Fin (x.domain.length + 1)) :
     ContDiff ℝ (⊤ : ℕ∞) fun τ ↦ v.flowLine τ i 0 := by
   simpa only [flowLine_apply_zero] using contDiff_pi.1 v.contDiff_c i
 
+/-- The point at time `s` of the flow line of each cylinder is jointly smooth in the parameter
+`τ` and the time `s`. -/
+theorem contDiff_flowLine_apply (i : Fin (x.domain.length + 1)) :
+    ContDiff ℝ (⊤ : ℕ∞) fun p : ℝ × ℝ ↦ v.flowLine p.1 i p.2 :=
+  contDiffOn_univ.1 ((contDiffOn_simplexFlow_comp contDiff_snd.contDiffOn
+    ((v.contDiff_flowLine_apply_zero i).comp contDiff_fst).contDiffOn
+    fun p _ ↦ (v.flowLine p.1 i).apply_mem_orderPolytope 0).congr fun _ _ ↦
+      SimplexFlowLine.apply_eq_simplexFlow _ _)
+
 /-- The derivative in the parameter at `τ = 0` of the point at time `s` of the flow line of a
 cylinder tends to `0` as `s → ∞`. -/
 theorem tendsto_deriv_flowLine_atTop (i : Fin (x.domain.length + 1)) :
@@ -204,6 +218,54 @@ theorem tendsto_deriv_flowLine_atBot (i : Fin (x.domain.length + 1)) :
     ((v.contDiff_flowLine_apply_zero i).differentiable (by simp)).differentiableAt
     (Eventually.of_forall fun τ ↦ by rw [startVertex_flowLine, startVertex_flowLine])
     (Eventually.of_forall fun τ ↦ by rw [endVertex_flowLine, endVertex_flowLine])
+
+/-! ### Joint continuity on the punctured domain -/
+
+/-- **A variation is jointly continuous on the punctured domain**: `(τ, z) ↦ u τ z` is continuous
+on `ℝ × C°`. On a cylinder it is smooth in `(τ, s, t)` and `1`-periodic in `t`, so continuous
+in `τ` and the point of `ℂˣ`; on a component that is not a cylinder it is smooth; and these
+pieces glue over the nodes of the punctured domain. -/
+theorem continuous_uncurry_u : Continuous fun p : ℝ × x.domain.punctured ↦ v.u p.1 p.2 := by
+  refine x.domain.continuous_prod_punctured_of_continuousAt
+    (fun p ↦ x.domain.normalizationMap (v.u p.1) (v.u p.1 (x.domain.cylinderPoint 0 0)) p.2)
+    (fun τ z hz ↦ (x.domain.normalizationMap_of_mem _ _ hz).symm) fun τ w z hz ↦ ?_
+  by_cases hw : w ∈ range x.domain.cylinders
+  · obtain ⟨i, rfl⟩ := hw
+    have hz' := x.domain.mk_mem_punctured_iff.1 hz i
+    obtain ⟨w, rfl⟩ := OnePoint.ne_infty_iff_exists.1 fun h ↦ hz'.2 (h ▸ rfl)
+    have hw0 : w ≠ 0 := fun h ↦ hz'.1 (h ▸ rfl)
+    -- The family on the cylinder `i`, in the cylindrical coordinates `(s, t) ∈ ℝ × S¹`.
+    let H : ℝ × (ℝ × AddCircle (1 : ℝ)) → M := fun q ↦
+      v.u q.1 ⟨Quotient.mk _ ⟨x.domain.cylinders i, ((Complex.cylinderExp q.2 : ℂ) : OnePoint ℂ)⟩,
+        x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩
+    have hH : Continuous H := by
+      refine (IsOpenQuotientMap.id.prodMap (IsOpenQuotientMap.id.prodMap
+        (QuotientAddGroup.isOpenQuotientMap_mk
+          (N := AddSubgroup.zmultiples (1 : ℝ))))).continuous_comp_iff.1 ?_
+      have he : H ∘ Prod.map id (Prod.map id QuotientAddGroup.mk) =
+          fun p ↦ v.u p.1 (x.domain.cylinderPoint i p.2) :=
+        funext fun p ↦ congrArg (v.u p.1) (Subtype.ext (x.domain.coe_cylinderPoint i p.2).symm)
+      rw [he]
+      exact (v.contMDiff_cylinder i).continuous
+    refine ((Topology.IsOpenEmbedding.id.prodMap OnePoint.isOpenEmbedding_coe).continuousAt_iff
+      (x := (τ, w))).1 ?_
+    refine (hH.continuousAt.comp (continuousAt_fst.prodMk
+      ((Complex.continuousAt_cylinderCoord hw0).comp continuousAt_snd))).congr ?_
+    filter_upwards [continuousAt_snd.preimage_mem_nhds (isOpen_compl_singleton.mem_nhds hw0)]
+      with q hq
+    refine (x.domain.normalizationMap_eq_of_mk_eq _ _ ?_).symm
+    simp only [Function.comp_apply, Prod.map_snd]
+    rw [Complex.cylinderExp_cylinderCoord hq]
+  · refine ((StableMap.isSmoothFamily_iff.1 v.isSmoothFamily_sphere ⟨w, hw⟩).continuous
+      |>.continuousAt).congr (Filter.Eventually.of_forall fun q ↦ ?_)
+    exact (x.domain.normalizationMap_eq_of_mk_eq _ _ (x.domain.coe_spherePoint hw q.2).symm).symm
+
+/-- **The simplex coordinate along a variation is jointly continuous**: the simplex coordinate
+given by the flow lines of the variation at `τ`, `(τ, z) ↦ simplexCoord (flowLine v τ) z`, is
+continuous on `ℝ × C°`. -/
+theorem continuous_uncurry_simplexCoord_flowLine :
+    Continuous fun p : ℝ × x.domain.punctured ↦ x.domain.simplexCoord (v.flowLine p.1) p.2 :=
+  x.domain.continuous_prod_simplexCoord fun i ↦ (v.contDiff_flowLine_apply i).continuous
 
 /-! ### The variation of the map on the cylinders -/
 
@@ -277,11 +339,8 @@ theorem contMDiff_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) :
     ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℝ × ℝ)) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin k → ℝ))) (⊤ : ℕ∞)
       (v.cylinderFaceMap e i) := by
-  have hℓ : ContDiff ℝ (⊤ : ℕ∞) fun p : ℝ × ℝ ↦ simplexFaceRetract e (v.flowLine p.1 i p.2) := by
-    refine (contDiff_simplexFaceRetract e).comp (contDiffOn_univ.1 ((contDiffOn_simplexFlow_comp
-      contDiff_snd.contDiffOn ((v.contDiff_flowLine_apply_zero i).comp contDiff_fst).contDiffOn
-      fun p _ ↦ (v.flowLine p.1 i).apply_mem_orderPolytope 0).congr fun p _ ↦ ?_))
-    exact SimplexFlowLine.apply_eq_simplexFlow _ _
+  have hℓ : ContDiff ℝ (⊤ : ℕ∞) fun p : ℝ × ℝ ↦ simplexFaceRetract e (v.flowLine p.1 i p.2) :=
+    (contDiff_simplexFaceRetract e).comp (v.contDiff_flowLine_apply i)
   have hr : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) 𝓘(ℝ, Fin k → ℝ) (⊤ : ℕ∞)
       fun p : ℝ × ℝ ↦ simplexFaceRetract e (v.flowLine p.1 i p.2) := by
     rw [← contMDiff_iff_contDiff, modelWithCornersSelf_prod, ← chartedSpaceSelf_prod] at hℓ
