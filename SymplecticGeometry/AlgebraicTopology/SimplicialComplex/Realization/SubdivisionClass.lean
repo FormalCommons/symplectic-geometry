@@ -100,19 +100,14 @@ theorem IsSubdivision.support_mem_pseudomanifoldBoundary (h : L.IsSubdivision K)
     (hx : x.val.support ∈ L.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k) :
     y.val.support ∈ K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k := by
   have hσL : x.val.support ∈ L.vertexScheme := pseudomanifoldBoundary_le _ k hx
-  -- The image `p` of `x` lies in the convex hull of a face `ρ` of the boundary of `K`.
-  have hp : L.realizationToAmbient x ∈
-      convexHull ℝ (x.val.support.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) := by
-    rw [← carrier_realizationToAmbient]
-    exact mem_convexHull_carrier (L.realizationToAmbient_mem_space x)
+  -- The image of `x` lies in the convex hull of a face `ρ` of the boundary of `K`, and then the
+  -- support of `y` is a subset of `ρ`.
   obtain ⟨ρ, hρ, hpρ⟩ := Set.mem_iUnion₂.1
-    ((h.mem_pseudomanifoldBoundary_vertexScheme_iff hLf hK hσL).1 hx hp)
-  -- The carrier of `p` in `K`, the support of `y`, is then a subset of `ρ`.
-  have hcρ := carrier_subset_of_mem_convexHull
-    (mem_vertexScheme_iff.1 (pseudomanifoldBoundary_le _ k hρ)) hpρ
-  rw [← hxy, carrier_realizationToAmbient] at hcρ
-  exact (isRelLowerSet_faces _ hρ).2 (Finset.map_subset_map.1 hcρ)
-    (support_nonempty K.vertexScheme y)
+    ((h.mem_pseudomanifoldBoundary_vertexScheme_iff hLf hK hσL).1 hx
+      ((realizationToAmbient_mem_convexHull_map_iff ⟨_, hσL⟩ x).2 subset_rfl))
+  rw [← hxy, realizationToAmbient_mem_convexHull_map_iff ⟨ρ, pseudomanifoldBoundary_le _ k hρ⟩]
+    at hpρ
+  exact (isRelLowerSet_faces _ hρ).2 hpρ (support_nonempty K.vertexScheme y)
 
 /-- Let `L` be a locally finite subdivision of a geometric complex `K` that is pure of dimension
 `k`, and `ψ : |V(L)| → |V(K)|` a continuous map between the realizations of the vertex schemes
@@ -203,8 +198,8 @@ theorem IsSubdivision.singularHomologyMap_homologyMap_subdivisionChain (h : L.Is
         h.carrierSimplicialMap ≤
       K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary (n + 1) :=
     h.map_pseudomanifoldBoundary_le hLf hK
-  have hl : h.carrierSimplicialMap.IsSimplicialApproximation ψ := by
-    convert h.isSimplicialApproximation_carrierSimplicialMap hψ
+  have hl : h.carrierSimplicialMap.IsSimplicialApproximation ψ :=
+    h.isSimplicialApproximation_carrierSimplicialMap hψ
   -- The chain map of the carrier vertex map sends the induced chain back to `c`.
   have hzc : relativeTopCyclesMap ℤ hKm hB
       ⟨subdivisionChain K L hL c, subdivisionChain_mem_relativeTopCycles h hK hL hc⟩ = ⟨c, hc⟩ := by
