@@ -38,6 +38,8 @@ For such a `σ` and a point `b`, the fiber transport `PartialDiffeomorph.fiberTr
 (`PartialDiffeomorph.fiberTransport_eq_self`), and between the parts of two fibers in the image
 of `σ` the transports are inverse bijections (`PartialDiffeomorph.bijOn_fiberTransport`,
 `PartialDiffeomorph.invOn_fiberTransport`), restrictions of the jointly smooth map.
+Each point of the image of `σ` is the transport, to its own base point, of every point with the
+same fiber coordinate (`PartialDiffeomorph.eq_fiberTransport_of_snd_symm_eq`).
 
 When `σ` lies over `N` for a map `f` differentiable at `σ q`, the differential of `f` sends
 `dσ v` to the component of `v` in `N` (`PartialDiffeomorph.mfderiv_mfderiv_apply_eq_fst`), so
@@ -248,6 +250,14 @@ theorem fiberTransport_eq_self {b : N} {y : M} (hy : y ∈ σ.target) (hb : (σ.
     σ.fiberTransport b y = y := by
   rw [fiberTransport_def, ← hb, Prod.mk.eta]
   exact σ.right_inv hy
+
+/-- A point `y` of the image of `σ` over `N` is the transport, to its own base point `f y`, of any
+point `y'` with the same coordinate in `F`. -/
+theorem eq_fiberTransport_of_snd_symm_eq {f : M → N} (hσ : ∀ q ∈ σ.source, f (σ q) = q.1)
+    {y y' : M} (hy : y ∈ σ.target) (h : (σ.symm y').2 = (σ.symm y).2) :
+    y = σ.fiberTransport (f y) y' := by
+  rw [fiberTransport_def, h, ← fst_symm_apply hσ hy, Prod.mk.eta]
+  exact (σ.right_inv hy).symm
 
 /-- Transporting to `b` and then to `b'` is transporting to `b'`. -/
 theorem fiberTransport_fiberTransport (hs : σ.source = V ×ˢ D) {b : N} (hb : b ∈ V) (b' : N)

@@ -34,6 +34,8 @@ target of `Λ`, not only at `x`.
   of a local diffeomorphism `f` at `x` is the differential of its local inverse at `f x`.
 * `IsLocalDiffeomorphAt.tendsto_localInverse`: the local inverse of a local diffeomorphism `f`
   at `x` tends to `x` at `f x`.
+* `IsLocalDiffeomorphAt.image_mem_nhds`: a local diffeomorphism `f` at `x` sends every
+  neighbourhood of `x` onto a neighbourhood of `f x`.
 * `IsLocalDiffeomorphAt.comp_iff_left`: composing on the left with a local diffeomorphism at the
   image point, a map continuous at `x` is a local diffeomorphism at `x` exactly when the composite
   is. It is the left-hand partner of Tau Ceti's `IsLocalDiffeomorphAt.comp_iff_right`, and
@@ -141,6 +143,14 @@ theorem tendsto_localInverse (hf : IsLocalDiffeomorphAt I J n f x) :
     Tendsto hf.localInverse (𝓝 (f x)) (𝓝 x) := by
   simpa [hf.localInverse_left_inv hf.localInverse_mem_target] using
     hf.continuousAt_localInverse.tendsto
+
+open Filter Topology in
+/-- A local diffeomorphism `f` at `x` sends every neighbourhood of `x` onto a neighbourhood of
+`f x`. -/
+theorem image_mem_nhds (hf : IsLocalDiffeomorphAt I J n f x) {s : Set M} (hs : s ∈ 𝓝 x) :
+    f '' s ∈ 𝓝 (f x) := by
+  filter_upwards [hf.tendsto_localInverse hs, hf.localInverse_eventuallyEq_right] with y hy hy'
+  exact ⟨_, hy, hy'⟩
 
 /-- **Composing with a local diffeomorphism on the left.** If `g` is a `C^n` local diffeomorphism
 at `f x` and `f` is continuous at `x`, then `g ∘ f` is a `C^n` local diffeomorphism at `x` exactly
