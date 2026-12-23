@@ -13,7 +13,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.H
 # Transport of orientations along the faces of an isomorphism of cells
 
 For an isomorphism of cells `e : X ⟶ Y` and a stratum `s` of `X`, the face
-`e.face s : (X.face s).Iso (Y.face (e.idxIso s))` (`SymplecticGeometry.PLCell.Iso.face`) is the
+`e.face s : X.face s ⟶ Y.face (e.idxIso s)` (`SymplecticGeometry.PLCell.Iso.face`) is the
 restriction of `e` to the closed stratum of `s`. This file shows that transporting orientations
 along `e.face s` and along `e` agree, once the orientation modules of the faces are read in `X`
 and in `Y` by the isomorphisms `SymplecticGeometry.PLCell.faceOrientationEquiv`: the orientation

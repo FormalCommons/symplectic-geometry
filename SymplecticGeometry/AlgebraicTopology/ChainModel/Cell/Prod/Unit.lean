@@ -147,14 +147,14 @@ variable {X} {Y : PLCell.{u}}
 theorem id_prod_comp_simplexZeroProd (f : X ⟶ Y) :
     Iso.prod (𝟙 (simplex.{u} 0)) f ≫ simplexZeroProd Y = simplexZeroProd X ≫ f := by
   refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [hom_def (Iso.prod _ _), hom_def f]
+  simp
 
 /-- **Naturality of the right unitor** of cells in isomorphisms of cells. -/
 @[reassoc]
 theorem prod_id_comp_prodSimplexZero (f : X ⟶ Y) :
     Iso.prod f (𝟙 (simplex.{u} 0)) ≫ prodSimplexZero Y = prodSimplexZero X ≫ f := by
   refine ConcreteCategory.hom_ext _ _ fun p => ?_
-  simp [hom_def (Iso.prod _ _), hom_def f]
+  simp
 
 /-! ### The unit identities
 
@@ -169,14 +169,7 @@ unitor on the first factor. -/
 theorem prodAssoc_comp_id_prod_simplexZeroProd :
     prodAssoc X (simplex.{u} 0) Y ≫ Iso.prod (𝟙 X) (simplexZeroProd Y) =
       Iso.prod (prodSimplexZero X) (𝟙 Y) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
-    simp only [comp_apply, hom_def (Iso.prod _ _), Iso.fst_prod_apply, Iso.snd_prod_apply]
-  -- `hom_def` read the products as isomorphisms of cells, whose coordinates are the factors
-  -- applied as isomorphisms of cells; `coe_prodSimplexZero` is stated for them as morphisms.
-  · rw [← hom_def (prodSimplexZero X)]
-    simp
-  · rw [← hom_def (simplexZeroProd Y)]
-    simp
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;> simp
 
 /-- The symmetry `pt × X ⟶ X × pt` followed by the right unitor is the left unitor. -/
 @[reassoc]
@@ -198,12 +191,7 @@ on the first factor. -/
 theorem prodAssoc_comp_simplexZeroProd :
     prodAssoc (simplex.{u} 0) X Y ≫ simplexZeroProd (X.prod Y) =
       Iso.prod (simplexZeroProd X) (𝟙 Y) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
-    simp only [comp_apply, hom_def (Iso.prod _ _), Iso.fst_prod_apply, Iso.snd_prod_apply]
-  -- As in `prodAssoc_comp_id_prod_simplexZeroProd`, the factor is read back as a morphism.
-  · rw [← hom_def (simplexZeroProd X)]
-    simp
-  · simp
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;> simp
 
 /-- The associator `(X × Y) × pt ⟶ X × (Y × pt)` followed by the right unitor on the second
 factor is the right unitor. -/
@@ -211,12 +199,7 @@ factor is the right unitor. -/
 theorem prodAssoc_comp_id_prod_prodSimplexZero :
     prodAssoc X Y (simplex.{u} 0) ≫ Iso.prod (𝟙 X) (prodSimplexZero Y) =
       prodSimplexZero (X.prod Y) := by
-  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;>
-    simp only [comp_apply, hom_def (Iso.prod _ _), Iso.fst_prod_apply, Iso.snd_prod_apply]
-  -- As in `prodAssoc_comp_id_prod_simplexZeroProd`, the factor is read back as a morphism.
-  · simp
-  · rw [← hom_def (prodSimplexZero Y)]
-    simp
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_ <;> simp
 
 /-- At the point, the left and the right unitors of cells agree. -/
 theorem simplexZeroProd_simplex_zero : simplexZeroProd (simplex.{u} 0) = prodSimplexZero _ :=
@@ -238,7 +221,7 @@ theorem simplexZeroProd_face_comp_eqToHom (s : X.Idx) :
           (𝟙 (X.face s)) ≫
         simplexZeroProd (X.face s) := by
   refine ConcreteCategory.hom_ext _ _ fun p => Subtype.ext ?_
-  simp [hom_def (Iso.prod _ _)]
+  simp
 
 /-- **The face of the right unitor** of cells at `(s, ⊤)`, after the isomorphism `eqToHom`
 between the faces of `X` at its image and at `s`, is `faceProdIso` followed by the identification
@@ -254,7 +237,7 @@ theorem prodSimplexZero_face_comp_eqToHom (s : X.Idx) :
           (simplexFaceIso 0 ⊤ ≫ eqToHom (congrArg simplex simplex_dim_top)) ≫
         prodSimplexZero (X.face s) := by
   refine ConcreteCategory.hom_ext _ _ fun p => Subtype.ext ?_
-  simp [hom_def (Iso.prod _ _)]
+  simp
 
 end PLCell
 

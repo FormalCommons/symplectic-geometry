@@ -20,9 +20,9 @@ product of the orientation modules of `s` and `t`, through the isomorphism
 `SymplecticGeometry.PLCell.orientationProd`, which sends `z ⊗ w` to the signed staircase product
 of the relative top cycles `z` and `w`. This file compares these isomorphisms with the transport
 of orientation modules (`SymplecticGeometry.PLCell.Iso.orientationEquiv`) along the symmetry
-`SymplecticGeometry.PLCell.prodComm X Y : (X.prod Y).Iso (Y.prod X)` and along the associator
-`SymplecticGeometry.PLCell.prodAssoc X Y Z : ((X.prod Y).prod Z).Iso (X.prod (Y.prod Z))`, and
-along products `SymplecticGeometry.PLCell.Iso.prod f g : (X.prod Y).Iso (X'.prod Y')` of
+`SymplecticGeometry.PLCell.prodComm X Y : X.prod Y ⟶ Y.prod X` and along the associator
+`SymplecticGeometry.PLCell.prodAssoc X Y Z : (X.prod Y).prod Z ⟶ X.prod (Y.prod Z)`, and
+along products `SymplecticGeometry.PLCell.Iso.prod f g : X.prod Y ⟶ X'.prod Y'` of
 isomorphisms of cells.
 
 In barycentric coordinates the symmetry and the associator are realizations of maps of vertices
