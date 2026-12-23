@@ -57,7 +57,9 @@ merge.
   modelled on `ℂ` it is smooth (`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_mapPosition`), and
   its differential moves each entry by the real differential of the arrow and permutes the entries
   (`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition`,
-  `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`).
+  `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`); after a tuple of maps from a
+  manifold, the chain rule gives the derivative of the composite
+  (`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition_comp`).
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliary`: an arrow, read between the curves with their
   auxiliary marks moved to a tuple and to the tuple that it carries: the case of the next arrow
   with the permutation of the arrow.
@@ -652,6 +654,25 @@ theorem hasMFDerivAt_mapPosition [Fintype R] {X : ι → Type*} [∀ i, Topologi
   TauCeti.hasMFDerivAt_pi fun j ↦
     ((e.mdifferentiableAt_real _).hasMFDerivAt.comp x
       (TauCeti.hasMFDerivAt_apply (I := fun _ : R ↦ 𝓘(ℝ, ℂ)) (e.perm.symm j) x))
+
+/-- **The chain rule for `mapPosition` after a tuple of maps**: for curves modelled on `ℂ`, read
+as real surfaces, if each `ζ k` from a manifold `M` to the normalization has derivative `a k` at
+`t`, then `s ↦ e.mapPosition (fun k ↦ ζ k s)` has at `t` the derivative whose entry `j` is the
+real differential of `e` at `ζ (e.perm.symm j) t` after `a (e.perm.symm j)`. -/
+theorem hasMFDerivAt_mapPosition_comp [Fintype R] {E' H' M : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace M]
+    [ChartedSpace H' M] {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m')
+    {ζ : R → M → Σ i, X i} {t : M} {a : R → TangentSpace J t →L[ℝ] ℂ}
+    (hζ : ∀ k, HasMFDerivAt J 𝓘(ℝ, ℂ) (ζ k) t (a k)) :
+    HasMFDerivAt J (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
+      (fun s ↦ e.mapPosition fun k ↦ ζ k s) t
+      (ContinuousLinearMap.pi fun j ↦
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (ζ (e.perm.symm j) t) : ℂ →L[ℝ] ℂ) ∘L a (e.perm.symm j)) :=
+  TauCeti.hasMFDerivAt_pi fun j ↦
+    (e.mdifferentiableAt_real _).hasMFDerivAt.comp t (hζ (e.perm.symm j))
 
 /-- The entry `j` of the differential of `mapPosition` on a tuple `v` of tangent vectors is the
 real differential of `e` at `x (e.perm.symm j)` applied to `v (e.perm.symm j)`
