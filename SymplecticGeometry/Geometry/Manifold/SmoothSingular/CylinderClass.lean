@@ -210,6 +210,8 @@ noncomputable def area (σ : closedForms I M 2) (β : CylinderClass x y) : ℝ :
 
 omit [SigmaCompactSpace M] in
 open Classical in
+/-- The area is the rectangle integral of the chosen smooth representative when both loops are
+smooth, and `0` otherwise. -/
 theorem area_def (σ : closedForms I M 2) (β : CylinderClass x y) :
     area σ β =
       if h : ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ x t) ∧ ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ y t) then
