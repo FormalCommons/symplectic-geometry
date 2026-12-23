@@ -1457,7 +1457,7 @@ definition of the Gromov topology.
      which both follow.
    - `thickened.toPresented : thickened Jfam g n β A → PresentedMap Jfam β A`,
      a chosen representative followed by `toPresentedMap`, with
-     `PresentedMap.graph_toPresented` (its graph is `graph Jfam β A`)
+     `thickened.graph_toPresented` (its graph is `graph Jfam β A`)
      and, for `A ≠ ∅`, `thickened.continuous_toPresented`, as both
      topologies are induced by the same graph. A statement about every
      representative of every class in an open set of `thickened A`
