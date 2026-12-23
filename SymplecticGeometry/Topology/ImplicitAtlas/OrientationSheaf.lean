@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
+public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation
 public import SymplecticGeometry.Topology.Sheaves.Compose
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
@@ -101,7 +102,9 @@ the factor `k ⊗ o(E_(J∖I))` against the normal directions of the slice by th
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` for the normal coordinate
 `s_(J∖I)`, and identifies the orientation sheaf of the slice with the pullback of that of
 `X_I^reg` along the local homeomorphism `ψ_IJ`
-(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`). The pullbacks along the
+(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`): it is the pullback to
+`W_IJ` of the isomorphism `regLocusSliceNormalOrientationIso` of these two steps on the whole
+slice (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation`). The pullbacks along the
 two ways around the squares of inclusions and footprint maps are matched by
 `ofHom_subtypeVal_regZeroSetSlice_comp` and `ofHom_regZeroSetSliceFootprint_comp`. At a point of
 `W_IJ` whose image lies in the manifold interior of the slice, the stalk map of
@@ -611,9 +614,10 @@ coordinate `s_(J∖I)` (`isNormalCoordinate_regLocusSlice`), `r : W_IJ → C` th
   (`ofHom_subtypeVal_regZeroSetSlice_comp`);
 * the twist by `k ⊗ o(E_(J∖I))` moved past the pullback along `r`
   (`TopCat.Sheaf.pullbackSheafComposeIso`);
-* `r^*` of the slice isomorphism `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso`
-  followed by the inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
-  for the local homeomorphism `ψ_C` (`isLocalHomeomorph_regLocusSliceFootprint`);
+* `r^*` of the slice comparison `regLocusSliceNormalOrientationIso` on `C`: the slice
+  isomorphism `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` followed by the
+  inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the local
+  homeomorphism `ψ_C` (`isLocalHomeomorph_regLocusSliceFootprint`);
 * the pullbacks along `W_IJ → C → X_I^reg` and `W_IJ → Z_I → X_I^reg` identified
   (`ofHom_regZeroSetSliceFootprint_comp`).
 
@@ -629,7 +633,6 @@ def regZeroSetSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
         (𝒜.regZeroSetOrientationSheaf k I) :=
   letI := 𝒜.regLocusChartedSpace J
   letI := 𝒜.regLocusChartedSpace I
-  letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
   (sheafCompose _ (ihom (ModuleCat.of k
       (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
       ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -639,11 +642,7 @@ def regZeroSetSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
       (ofHom (𝒜.regZeroSetSliceInclusion h))).symm.app _ ≪≫
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceInclusion h))).mapIso
-      ((𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
-          (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm) ≪≫
+      (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
     (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
     (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
       (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _
@@ -652,7 +651,6 @@ theorem regZeroSetSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceNormalOrientationIso k h =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.regLocusChartedSpace I
-      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
       (sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -662,11 +660,7 @@ theorem regZeroSetSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
           (ofHom (𝒜.regZeroSetSliceInclusion h))).symm.app _ ≪≫
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceInclusion h))).mapIso
-          ((𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
-            (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
-              (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm) ≪≫
+          (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _ :=
@@ -777,20 +771,13 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIs
   refine congrArg _ ?_
   -- the slice step, pulled back along `r`, is read at `x`
   have hC := fun z ↦ ConcreteCategory.congr_hom (Sheaf.stalkPullbackIso_inv_naturality
-    (ofHom (𝒜.regZeroSetSliceInclusion h))
-    ((𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
-          (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm).hom y) z
-  simp only [Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply] at hC
+    (ofHom (𝒜.regZeroSetSliceInclusion h)) (𝒜.regLocusSliceNormalOrientationIso k h).hom y) z
+  simp only [ConcreteCategory.comp_apply] at hC
   erw [hC]
-  rw [Sheaf.stalkFunctor_map_comp_hom_apply]
-  refine congrArg _ (congrArg _ ?_)
-  -- the slice isomorphism on stalks at the interior point `x`
-  refine ((𝒜.isNormalCoordinate_regLocusSlice h).stalkFunctor_map_sliceOrientationSheafIso_hom k
-    ⟨𝒜.regZeroSetSliceInclusion h y, hy⟩ _).trans ?_
-  refine congrArg _ (congrArg ModuleCat.Hom.hom ?_)
+  -- the slice comparison on `C` on stalks at the interior point `x`
+  refine congrArg _
+    ((𝒜.stalkFunctor_map_regLocusSliceNormalOrientationIso_hom k h _ hy _).trans ?_)
+  refine congrArg _ (congrArg _ (congrArg ModuleCat.Hom.hom ?_))
   -- the first two steps, the pullbacks along `W_IJ → Z_J → X_J^reg` and `W_IJ → C → X_J^reg`
   -- identified and the twist moved past the pullback along `r`, read through `stalkCompIso`
   have hP :=

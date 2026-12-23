@@ -35,6 +35,8 @@ vertex of `L` goes to a vertex of its carrier in `K`.
 
 * `Geometry.SimplicialComplex.carrier_eq_iff`: the carrier of `x ∈ |K|` is the unique face of `K`
   whose open simplex contains `x`.
+* `Geometry.SimplicialComplex.carrier_eq_of_le`: the carrier of a point of a subcomplex is its
+  carrier in the larger complex.
 * `Geometry.SimplicialComplex.carrier_subset_of_mem_convexHull`: the carrier of `x` is a subset of
   every face of `K` whose convex hull contains `x`.
 * `Geometry.SimplicialComplex.carrier_eq_carrier_of_mem_intrinsicInterior`: all points of the
@@ -48,6 +50,8 @@ vertex of `L` goes to a vertex of its carrier in `K`.
   vertex map sends the vertices of a face `t` of `L` into the carrier of the open simplex of `t`,
   and `Geometry.SimplicialComplex.carrierVertexMap_mem_of_mem_convexHull` into every face of `K`
   whose convex hull contains them.
+* `Geometry.SimplicialComplex.inclusion_carrierVertexMap`: the carrier vertex map commutes with
+  the inclusions of subcomplexes.
 
 ## References
 
@@ -118,6 +122,12 @@ theorem carrier_eq_iff (hx : x ∈ K.space) :
     K.carrier x = s ↔ s ∈ K.faces ∧ x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) :=
   ⟨fun h => h ▸ carrier_spec hx, fun h => carrier_eq_of_mem_intrinsicInterior h.1 h.2⟩
 
+/-- The carrier of a point of a subcomplex `A` of `K` is the same in `A` as in `K`. -/
+theorem carrier_eq_of_le {A : SimplicialComplex ℝ E} (hAK : A ≤ K) (hx : x ∈ A.space) :
+    A.carrier x = K.carrier x :=
+  (carrier_eq_of_mem_intrinsicInterior (hAK (carrier_mem_faces hx))
+    (mem_intrinsicInterior_carrier hx)).symm
+
 /-- The carrier of a point `x` is a subset of every face of `K` whose convex hull contains `x`. -/
 theorem carrier_subset_of_mem_convexHull (ht : t ∈ K.faces) (hxt : x ∈ convexHull ℝ (t : Set E)) :
     K.carrier x ⊆ t :=
@@ -179,10 +189,35 @@ noncomputable def carrierVertexMap (h : L.space ⊆ K.space) (v : L.vertices) : 
   ⟨(carrier_nonempty hv).choose,
     mem_vertices_of_mem_faces (carrier_mem_faces hv) (carrier_nonempty hv).choose_spec⟩
 
+/-- The carrier vertex map sends a vertex `v` of `L` to the chosen point of the carrier of `v` in
+`K`. -/
+theorem coe_carrierVertexMap (h : L.space ⊆ K.space) (v : L.vertices) :
+    (carrierVertexMap h v : E) =
+      (carrier_nonempty (h (L.vertices_subset_space v.property))).choose :=
+  (rfl)
+
 /-- The carrier vertex map sends a vertex `v` of `L` into the carrier of `v` in `K`. -/
 theorem carrierVertexMap_mem_carrier (h : L.space ⊆ K.space) (v : L.vertices) :
     (carrierVertexMap h v : E) ∈ K.carrier v :=
-  (carrier_nonempty (h (L.vertices_subset_space v.property))).choose_spec
+  coe_carrierVertexMap h v ▸
+    (carrier_nonempty (h (L.vertices_subset_space v.property))).choose_spec
+
+/-- The carrier vertex map commutes with the inclusions of subcomplexes: for subcomplexes
+`A ≤ K` and `M ≤ L` with `|M| ⊆ |A|` and `|L| ⊆ |K|`, the carrier vertex map of `M` and `A`,
+followed by the inclusion of the vertices of `A` into those of `K`, is the inclusion of the
+vertices of `M` into those of `L` followed by the carrier vertex map of `L` and `K`. -/
+theorem inclusion_carrierVertexMap {A M : SimplicialComplex ℝ E} (hAK : A ≤ K) (hML : M ≤ L)
+    (h : L.space ⊆ K.space) (hMA : M.space ⊆ A.space) (v : M.vertices) :
+    Set.inclusion (vertices_mono hAK) (carrierVertexMap hMA v) =
+      carrierVertexMap h (Set.inclusion (vertices_mono hML) v) := by
+  have hv : (v : E) ∈ A.space := hMA (M.vertices_subset_space v.property)
+  -- `carrierVertexMap` picks a point of the carrier; equal carriers give equal choices.
+  have key : ∀ (s t : Finset E) (hs : s.Nonempty) (ht : t.Nonempty), s = t →
+      hs.choose = ht.choose
+    | _, _, _, _, rfl => rfl
+  ext
+  rw [Set.coe_inclusion, coe_carrierVertexMap, coe_carrierVertexMap]
+  exact key _ _ _ _ (carrier_eq_of_le hAK hv)
 
 /-- The carrier vertex map fixes the vertices of `L` that are vertices of `K`. -/
 theorem coe_carrierVertexMap_of_mem_vertices (h : L.space ⊆ K.space) {v : L.vertices}
