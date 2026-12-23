@@ -583,6 +583,40 @@ theorem eq_of_negGradientFlow_read_eq {c' : M} (B' : NegGradientBoxChart g hf c'
     B.read_eq_symm_add]
   simpa using hT.symm
 
+/-- **A short time of the flow moves the coordinates of the points of a compact set of a box chart
+only a little, uniformly.** Let `K` be a compact set of pairs that `B.addL` maps into the target
+of the chart of `B`, and let `ε > 0`. Then for every time `t` close enough to `0`, every `w₀ ∈ K`,
+and every `w` with `B.addL w` in that target which `B` reads as the image of `B.read w₀` under the
+negative gradient flow for the time `t`, we have `‖w - w₀‖ < ε`. -/
+theorem eventually_forall_norm_sub_lt_of_read_eq_negGradientFlow
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {K : Set (B.stable × B.unstable)}
+    (hK : IsCompact K) (hKt : MapsTo B.addL K B.q.target) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ w₀ ∈ K, ∀ w : B.stable × B.unstable, B.addL w ∈ B.q.target →
+      B.read w = negGradientFlow g hf t (B.read w₀) → ‖w - w₀‖ < ε := by
+  refine hK.eventually_forall_of_forall_eventually fun w₀ hw₀ ↦ ?_
+  -- The coordinates of the image of `B.read w₁` under the flow for the time `t`, as a function
+  -- of `(t, w₁)`, are continuous at `(0, w₀)`, where they are `w₀`.
+  have hF₀ : B.addLEquiv.symm (B.q (negGradientFlow g hf 0 (B.read w₀))) = w₀ := by
+    rw [Flow.map_zero_apply, B.apply_read (hKt hw₀), addLEquiv_symm_addL]
+  have hφ : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
+      negGradientFlow g hf p.1 (B.read p.2)) (0, w₀) := by
+    have hread : ContinuousAt B.read w₀ :=
+      (B.continuousOn_read (s := B.addL ⁻¹' B.q.target) fun _ h ↦ h).continuousAt
+        ((B.q.open_target.preimage B.addL.continuous).mem_nhds (hKt hw₀))
+    exact (negGradientFlow g hf).cont'.continuousAt.comp
+      (continuousAt_fst.prodMk (ContinuousAt.comp (x := ((0 : ℝ), w₀)) hread continuousAt_snd))
+  have hFc : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
+      B.addLEquiv.symm (B.q (negGradientFlow g hf p.1 (B.read p.2)))) (0, w₀) := by
+    refine B.addLEquiv.symm.continuous.continuousAt.comp (ContinuousAt.comp ?_ hφ)
+    rw [Flow.map_zero_apply]
+    exact B.q.continuousAt (B.read_mem_source (hKt hw₀))
+  have hε2 : 0 < ε / 2 := half_pos hε
+  filter_upwards [hFc.eventually (ball_mem_nhds _ hε2),
+    continuous_snd.continuousAt.eventually (ball_mem_nhds w₀ hε2)] with p hp hp₂ w hw hread
+  rw [hF₀, ← hread, B.apply_read hw, addLEquiv_symm_addL] at hp
+  rw [← dist_eq_norm]
+  linarith [dist_triangle_right w p.2 w₀, mem_ball.1 hp₂]
+
 /-- **A short time of the flow moves the coordinates of a point of a box chart only a little.**
 Let `B.addL w₀` lie in the target of the chart of `B`, and let `ε > 0`. Then for every time `t`
 close enough to `0`, every `w` with `B.addL w` in that target which `B` reads as the image of
@@ -592,17 +626,8 @@ theorem eventually_norm_sub_lt_of_read_eq_negGradientFlow
     (hw₀ : B.addL w₀ ∈ B.q.target) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), ∀ w : B.stable × B.unstable, B.addL w ∈ B.q.target →
       B.read w = negGradientFlow g hf t (B.read w₀) → ‖w - w₀‖ < ε := by
-  have hF₀ : B.addLEquiv.symm (B.q (negGradientFlow g hf 0 (B.read w₀))) = w₀ := by
-    rw [Flow.map_zero_apply, B.apply_read hw₀, addLEquiv_symm_addL]
-  have hFc : ContinuousAt
-      (fun t ↦ B.addLEquiv.symm (B.q (negGradientFlow g hf t (B.read w₀)))) 0 := by
-    refine B.addLEquiv.symm.continuous.continuousAt.comp (ContinuousAt.comp ?_
-      ((negGradientFlow g hf).continuous continuous_id continuous_const).continuousAt)
-    rw [Flow.map_zero_apply]
-    exact B.q.continuousAt (B.read_mem_source hw₀)
-  filter_upwards [hFc.eventually (ball_mem_nhds _ hε)] with t ht w hw hread
-  rw [← hF₀, ← B.addLEquiv_symm_addL w, ← B.apply_read hw, hread, ← dist_eq_norm]
-  exact ht
+  filter_upwards [B.eventually_forall_norm_sub_lt_of_read_eq_negGradientFlow isCompact_singleton
+    (mapsTo_singleton.2 hw₀) hε] with t ht using ht w₀ rfl
 
 /-- The stable coordinate of a point `x` of `M` in a box chart: the vector of the stable subspace
 at the critical point whose reading in the model space is the projection `P (B.q x)` of the chart

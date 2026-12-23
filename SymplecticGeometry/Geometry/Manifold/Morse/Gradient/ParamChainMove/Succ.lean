@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Icc
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
@@ -27,6 +28,11 @@ all short times when the discs leave room in their boxes.
   updated data along its orbit, for all box parameters, gives again such a chain, whose first
   `k + 1` pieces are again a value of the input parametrization with the same slice parameter
   `y`. These are the moves of `ParamChainMove/Icc.lean` for the step's data, discs and bound.
+* `BoxChainData.IsSuccChart.…_of_nonneg_of_forall_norm_sub_lt` (the forward move above with this
+  suffix): that move at one given time `t`, which takes as a hypothesis the closeness of the moved
+  exit coordinate to `v` that
+  `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`
+  gives for short times.
 * `BoxChainData.forall_flow_mem_of_mem_boxPieces_of_pos`: the rest of the orbit of a piece of a
   box with a positive parameter, entered later along that orbit, stays in the box.
 * `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem_ball`
@@ -70,6 +76,120 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+
+namespace IsSuccChart
+
+/-- **Moving the last entrance point of a chain of the step's output forward along its orbit at
+a given time.** The form at one time `t ≥ 0` of
+`BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`: under its
+hypotheses on `P`, `h`, `m`, the step through box `k + 1`, `Φ`, the charts and the chain
+`(x₀, snoc τ b, snoc p q)`, suppose that every value `P (τ'', y, v'')`, with
+`τ'' ∈ [0, a] ^ (k + 1)`, `τ'' k ≤ Real.exp (-T₀)` and `‖v''‖ ≤ r k`, whose last exit point is
+the image of that of `P (τ, y, v)` under the flow for the time `t` has `‖v'' - v‖ < ε` and
+`‖v'' - z‖ ≤ ε'`, as `BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall`
+gives for `t` close enough to `0`. Then, if `t` meets the other conditions on the time there,
+there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` that has the three properties listed
+there.
+This form assumes neither `ε > 0` nor that the chart of box `k` reads its whole box, and of
+`v` it assumes only `‖v - z‖ ≤ ε'`, not the strict bound. -/
+theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W]
+    {k : ℕ} {ρ₂ r' T : ℝ} {z : (D.B k).unstable} {a : ℝ} {S : Set Y}
+    {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} {pr : (D.B (k + 1)).stable → W} {S' : Set (Y × W)} {G' : Set (Chains M (k + 2))}
+    {δ₁' τ₁ a' T₁ : ℝ} {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)} {ε' : ℝ}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν)
+    (hP : D.IsParamChart Γ k a S G P) (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hdet : D.IsDeterminedByLastEntrance k a S P)
+    (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂ : ρ₂ ≤ r')
+    (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
+    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
+    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k s q).1 = 0)
+    (hρr : D.ρ₀ k ≤ D.r k)
+    (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
+    (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
+      m (Function.update τ (Fin.last k) s, y) = m (τ, y))
+    (hΦk₁ : IsBoxSemiflow (D.Φ (k + 1)) r')
+    (hax₁ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
+      closedBall (0 : (D.B (k + 1)).unstable) r', q.2 = 0 → (D.Φ (k + 1) s q).2 = 0)
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
+      (D.B (k + 1)).q.target)
+    {x₀ : M} {τ : Fin (k + 1) → ℝ} {p : Fin (k + 1) → M × M} {b : ℝ} {q : M × M}
+    (hx : (x₀, (Fin.snoc τ b : Fin (k + 2) → ℝ), (Fin.snoc p q : Fin (k + 2) → M × M)) ∈
+      (D.updateBox (k + 1) ρ₂ r' T).paramChains
+        (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
+        (Icc 0 a') (k + 2))
+    (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτT : τ (Fin.last k) ≤ Real.exp (-T₀)) {y : Y}
+    (hy : y ∈ S) {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k))
+    (hPx : P (τ, y, v) = (x₀, τ, p)) (hb : 0 ≤ b) (hvz : v ∈ closedBall z ε')
+    {ε : ℝ} {t : ℝ}
+    (hclose : ∀ τ'' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a),
+      τ'' (Fin.last k) ≤ Real.exp (-T₀) → ∀ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        ((P (τ'', y, v'')).2.2 (Fin.last k)).2 =
+          negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2 →
+            ‖v'' - v‖ < ε ∧ v'' ∈ closedBall z ε')
+    (ht : 0 ≤ t) (hbt₁ : b * Real.exp t ≤ 1)
+    (htI : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a') (hbtI : b * Real.exp t ∈ Icc 0 a')
+    (hsegk : ∀ u ∈ Icc 0 t, D.Φ k u (h (m (τ, y)) (τ (Fin.last k)) v, v) ∈
+      closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k))
+    (hseg : 0 < b → ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
+      ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) r',
+        (D.B (k + 1)).read (z₁, w) = negGradientFlow g hf t q.1 →
+        ∀ u ∈ Icc 0 (-Real.log b - t),
+          D.Φ (k + 1) u (z₁, w) ∈ closedBall 0 r' ×ˢ closedBall 0 r')
+    (hseg₁ : b = 0 → ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) r',
+      (D.B (k + 1)).read (z₁, 0) = q.1 →
+      ∀ u ∈ Icc 0 t, D.Φ (k + 1) u (z₁, 0) ∈ closedBall 0 r' ×ˢ closedBall 0 r') :
+    ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖v'' - v‖ < ε ∧
+      D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
+        (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
+      (x₀, (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
+          (b * Real.exp t) : Fin (k + 2) → ℝ),
+        (Fin.snoc (Function.update p (Fin.last k)
+            ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2))
+          (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) ∈
+        (D.updateBox (k + 1) ρ₂ r' T).paramChains
+          (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
+          (Icc 0 a') (k + 2) ∧
+      P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') =
+        (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
+          Function.update p (Fin.last k)
+            ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
+  have hk : k < k + 1 := k.lt_succ_self
+  have hrk : (D.updateBox (k + 1) ρ₂ r' T).r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
+  have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
+  have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
+  have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
+  have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
+  have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
+  have H :=
+    HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    hΦ (hE.updateBox hk ρ₂ r' T) ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _)
+    (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hrk])
+    (by rwa [hρk, hrk]) (by rwa [hρk, hrk]) ha₁ hm (by rwa [hr₁])
+    (by rwa [hr₁]) (Function.update_self _ _ _) (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
+    (fun q hq u hu ↦ by
+      rw [hρ₁] at hu
+      exact ⟨by rw [hT₁]; exact hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩)
+    (fun q hq ↦ by
+      rw [hρ₁, hr₁]
+      exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
+    (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hτT hy (by rwa [hrk]) hPx hb hvz
+    (fun s₀ hs₀ v'' hv'' ↦ by
+      obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
+      exact ⟨s, u, by rwa [hρ₁], ⟨⟨hs₀.2.1, hs₀.2.2.trans hs.le_τ₁⟩, hmA, hs'⟩, he⟩) (by rwa [hrk])
+  rw [hrk, hr₁, hρ₁] at H
+  exact H ht hbt₁ htI hbtI hsegk hseg hseg₁
+
+end IsSuccChart
 
 /-- **Moving the last entrance point of a chain of the step's output forward along its orbit.**
 Let `P` be a parametrization of chains through the first `k + 1` boxes
@@ -174,30 +294,11 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
           (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
             Function.update p (Fin.last k)
               ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-  have hk : k < k + 1 := k.lt_succ_self
-  have hrk : (D.updateBox (k + 1) ρ₂ r' T).r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
-  have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
-  have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
-  have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
-  have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
-  have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
-  have H := HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg hΦ
-    (hE.updateBox hk ρ₂ r' T) ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _)
-    (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hrk])
-    (by rwa [hρk, hrk]) (by rwa [hρk, hrk]) ha₁ hm (by rwa [hrk]) (by rwa [hr₁])
-    (by rwa [hr₁]) (Function.update_self _ _ _) (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
-    (fun q hq u hu ↦ by
-      rw [hρ₁] at hu
-      exact ⟨by rw [hT₁]; exact hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩)
-    (fun q hq ↦ by
-      rw [hρ₁, hr₁]
-      exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
-    (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hτT hy (by rwa [hrk]) hPx hb hvz
-    (fun s₀ hs₀ v'' hv'' ↦ by
-      obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
-      exact ⟨s, u, by rwa [hρ₁], ⟨⟨hs₀.2.1, hs₀.2.2.trans hs.le_τ₁⟩, hmA, hs'⟩, he⟩) hε
-  rw [hrk, hr₁, hρ₁] at H
-  exact H
+  filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
+    with t hclose
+  exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+    hP hE hdet hind hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hread' hx hτ hτT hy hv hPx hb
+    (mem_closedBall_iff_norm.2 hvz.le) hclose
 
 /-- **A piece of box `j` with a positive parameter, entered later along its orbit.** Let the maps
 `Φ i` read the flow in their boxes (`BoxChainData.ReadsFlow`), `Φ j` be a semiflow on box `j`

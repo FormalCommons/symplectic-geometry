@@ -29,6 +29,7 @@ become free loops on `Circle` through the homeomorphism
 
 * `AddCircle.freeLoopHomeomorphCircle_apply`, `AddCircle.freeLoopHomeomorphCircle_symm_apply`:
   how it and its inverse evaluate.
+* `AddCircle.freeLoopHomeomorphCircle_const`: it sends a constant loop to a constant loop.
 * `TauCeti.freeLoopTorusMap_comp_freeLoopHomeomorphCircle`: the torus of the transported loop
   of free loops is `(t, s) ↦ ℓ s t`.
 -/
@@ -60,6 +61,13 @@ theorem freeLoopHomeomorphCircle_apply (γ : C(AddCircle (1 : ℝ), X)) (z : Cir
 theorem freeLoopHomeomorphCircle_symm_apply (γ : C(Circle, X)) (t : AddCircle (1 : ℝ)) :
     (freeLoopHomeomorphCircle X).symm γ t = γ (homeomorphCircle one_ne_zero t) := by
   simp [freeLoopHomeomorphCircle_def]
+
+/-- `AddCircle.freeLoopHomeomorphCircle` sends the constant loop at `m` on `AddCircle (1 : ℝ)` to
+the constant loop at `m` on `Circle`. -/
+@[simp]
+theorem freeLoopHomeomorphCircle_const (m : X) :
+    freeLoopHomeomorphCircle X (ContinuousMap.const _ m) = ContinuousMap.const Circle m := by
+  ext; simp
 
 end AddCircle
 
