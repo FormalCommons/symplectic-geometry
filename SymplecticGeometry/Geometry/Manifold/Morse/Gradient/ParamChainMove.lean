@@ -1087,9 +1087,9 @@ private theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_last_
         (((P (τ, y, v)).2.2 (Fin.last k)).1,
           negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) = P (τ, y, v''))
     {z : (D.B k).unstable} {ε' : ℝ}
-    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
+        ((0 : ℝ), m (τ, y), s) ∈ Q ∧ ν 0 (m (τ, y)) s u = v'')
     (hv''z : v'' ∈ closedBall z ε')
     (hseg : ∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
       ∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
@@ -1111,7 +1111,7 @@ private theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_last_
   rw [hPx] at hPeq
   have hmem := hE.snoc_negGradientFlow_mem_paramChains_of_eq hΦ hP hΓ hν hΓr hρr₁ hread' hx hτ hy
     hb hb₁ hbt₁ hbtI (s₀ := 0) h0a h0I hv'' (by rw [hupd]; exact hPeq)
-    (by rw [hupd]; exact hcov 0 ⟨h0a, h0I⟩ v'' hv''z) hseg
+    (by rw [hupd]; exact hcov v'' hv''z) hseg
   rwa [hupd] at hmem
 
 variable {D} in
@@ -1128,8 +1128,8 @@ in `BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq`.
 Let `(x₀, snoc τ b, snoc p q)` be a chain through the first `k + 2` boxes with box parameters in
 `I` (`BoxChainData.paramChains`) whose first point and first `k + 1` pieces are those of
 `P (τ, y, v)`, with `τ k = 0`, `‖v‖ < r k` and `0 < b ≤ 1`. Let `‖v - z‖ < ε'`, and suppose
-that, for every box parameter `s₀ ∈ [0, a] ∩ I`, every `v''` with `‖v'' - z‖ ≤ ε'` is a value
-`ν s₀ (m (τ, y)) s u` with `(s₀, m (τ, y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Let `ε > 0`.
+that every `v''` with `‖v'' - z‖ ≤ ε'` is a value `ν 0 (m (τ, y)) s u` at the box parameter `0`,
+with `(0, m (τ, y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Let `ε > 0`.
 
 Then for every time `t ≤ 0` close enough to `0` such that `b * Real.exp t` lies in `I`, and such
 that the orbit of `Φ (k + 1)` from every point of box `k + 1` read as `negGradientFlow g hf t q.1`,
@@ -1187,9 +1187,9 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramCha
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτk : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p))
     (hb : 0 < b) (hb₁ : b ≤ 1) {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε')
-    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
+        ((0 : ℝ), m (τ, y), s) ∈ Q ∧ ν 0 (m (τ, y)) s u = v'')
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 → b * Real.exp t ∈ I →
       (∀ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
@@ -1283,9 +1283,9 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_negGradientFlow_mem_paramCha
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hτk : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) (hPx : P (τ, y, v) = (x₀, τ, p))
     (hb : 0 < b) {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε')
-    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
+        ((0 : ℝ), m (τ, y), s) ∈ Q ∧ ν 0 (m (τ, y)) s u = v'')
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ t → b * Real.exp t ≤ 1 → b * Real.exp t ∈ I →
       (∀ u ∈ Icc 0 t, D.Φ k u (0, v) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) →
