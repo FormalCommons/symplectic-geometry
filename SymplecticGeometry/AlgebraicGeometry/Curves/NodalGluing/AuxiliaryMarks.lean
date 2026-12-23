@@ -68,8 +68,12 @@ merge.
   `TauCeti.NodalGluing.AuxiliaryIso.mem_auxiliaryPositions_of_apply_eq`).
 
 The arrow `CategoryTheory.eqToHom` given by an equality of curves has the identity permutation
-(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`). The inverse of an arrow in the
-groupoid has the inverse isomorphism of nodal curves
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`), and following an arrow by it leaves
+the arrow's real derivative unchanged
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`). Two equal pairs of a point
+of a base and an arrow to the curve over it in a family differ by such an arrow
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.eq_trans_eqToHom_of_sigma_mk_eq`). The inverse of an
+arrow in the groupoid has the inverse isomorphism of nodal curves
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_groupoid_inv`, and
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_inv` for `CategoryTheory.inv`), so that its
 real derivative at `e z` undoes that of the arrow at `z`
@@ -503,6 +507,19 @@ theorem perm_eqToHom {C C' : AuxiliaryMarkedCurve I n N R} (h : C = C') :
   subst h
   rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.perm_refl]
 
+/-- **Two equal pairs of a point and an arrow to a curve of a family**: for a family `F` of curves
+over `B`, if the pairs `⟨b, φ⟩` and `⟨b', φ'⟩` of a point of `B` and an arrow from a marking `m`
+to the curve over it are equal, then `φ` is `φ'` followed by the arrow `eqToHom` from `F b'` to
+`F b`. -/
+theorem eq_trans_eqToHom_of_sigma_mk_eq {ι Flag : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)] {d : FlagPairData ι Flag X}
+    {m : Marking d (N ⊕ R)} {B : Type*} {F : B → AuxiliaryMarkedCurve I n N R} {b b' : B}
+    {φ : AuxiliaryIso I n m (F b).marking} {φ' : AuxiliaryIso I n m (F b').marking}
+    (h : (⟨b, φ⟩ : Σ b, AuxiliaryIso I n m (F b).marking) = ⟨b', φ'⟩) :
+    φ = φ'.trans (CategoryTheory.eqToHom (congrArg F (congrArg Sigma.fst h).symm)) := by
+  cases h
+  rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.trans_refl]
+
 /-- The isomorphism of nodal curves underlying the inverse of an arrow in the groupoid is the
 inverse of the isomorphism underlying the arrow. The simp normal form, with
 `CategoryTheory.inv` in place of `CategoryTheory.Groupoid.inv`, is `toIso_inv`. -/
@@ -527,6 +544,19 @@ theorem realMFDeriv_inv_comp_realMFDeriv {C C' : AuxiliaryMarkedCurve 𝓘(ℂ) 
       (e.toIso.realMFDeriv z) = ContinuousLinearMap.id ℝ _ := by
   rw [toIso_groupoid_inv]
   exact Iso.realMFDeriv_symm_comp_realMFDeriv _ z
+
+/-- **The real derivative of an arrow followed by `eqToHom`**: for curves modelled on `ℂ`, an
+arrow `φ` from a marking `m` to a curve `C` and an equality `h : C = C'`, following `φ` by the
+arrow `eqToHom h` does not change the real derivative of `φ` at any point, both read as maps
+`ℂ →L[ℝ] ℂ`. -/
+theorem mfderiv_trans_eqToHom {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X} {m : Marking d (N ⊕ R)}
+    {C C' : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ N R} (h : C = C')
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m C.marking) (z : Σ i, X i) :
+    @Eq (ℂ →L[ℝ] ℂ) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (φ.trans (CategoryTheory.eqToHom h)) z)
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) := by
+  subst h
+  rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.trans_refl]
 
 /-- The normalization of a curve whose glued curve is nonempty is nonempty. -/
 instance nonempty_sigma [Nonempty (GluedCurve C.data)] : Nonempty (Σ i, C.X i) :=

@@ -27,15 +27,15 @@ marks move along a variation on a cylinder: the family is jointly smooth
 (`Floer.ThickenedTrajectory.Variation.contMDiff_cylinderFaceMap`), so a transverse point of the
 divisor can be continued in `τ`.
 
-When the `k`-th extra mark of `α` lies on the cylinder `i`, this continuation is carried out near
-the mark, in the coordinates `(s, t)` of the cylinder
-(`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_cylinder`): the continuation
-of transverse intersection points with a divisor off its essential boundary
+The continuation is first carried out near the mark, in the coordinates `(s, t)` of the cylinder:
+the continuation of transverse intersection points with a divisor off its essential boundary
 (`Floer.IsTransverseAt.exists_contMDiffOn_continuation_mfderiv`) applies to the family read
 through the face, gives a smooth path `η` of coordinates of the moved mark, and keeps the moved
-mark on the divisor to first order. A neighbourhood of the mark in the normalization of the
-segment is the image of a neighbourhood of `η 0`, since `(s, t) ↦ e^{2π(s + i t)}` is an open
-map (`Complex.isOpenMap_cylinderExp`).
+mark on the divisor to first order: `deriv η 0` keeps the normal coordinates of the divisor
+(`Floer.PreservesNormalAt`) against the derivative of the family in `τ`. The moved mark is the
+point `Floer.ThickenedTrajectory.cylinderMarkPoint x α k (η τ)`, and a neighbourhood of the mark
+in the normalization of the segment is the image of a neighbourhood of `η 0` under the open map
+`cylinderMarkPoint x α k`.
 
 The continued mark is then the only such point in the whole neighbourhood
 `Floer.ThickenedTrajectory.markNbhd x w α k` of the mark, for `τ` near `0`
@@ -112,66 +112,30 @@ theorem mem_divisorPoints_iff_cylinderFaceMap_mem (v : x.Variation) (α : A) (τ
     fun hd ↦ ⟨hz ▸ (x.domain.cylinderPoint i y).property, (hq _).symm ▸ hd⟩⟩
 
 /-- **Continuing an extra mark near its position on a cylinder, in coordinates.** Let `v` be a
-variation of `x`, let the `k`-th extra mark `m` of a datum `α` lie on the cylinder `i`, at the
-point of coordinates `y₀`, and write `P y` for the point `e^{2π(s + i t)}` of the component of
-`m` in the normalization of the segment of `α`, for `y = (s, t)`. Then there are a map
-`η : ℝ → ℝ × ℝ` with `η 0 = y₀` and a neighbourhood `N` of `m` such that, for `τ` near `0`,
-`η` is smooth at `τ`, `P (η τ)` lies in `N`, and the points of `N` that `v.u τ` and the simplex
-coordinate of `v.flowLine τ` send into the divisor of `α` are exactly `P (η τ)`. Moreover, for
-every chart `c` of the divisor whose source contains the value of `x` at the mark, read through
-the face of the place of `α`, the derivative of that map on the cylinder at `y₀` applied to
-`deriv η 0`, plus the derivative at `0` of the family of `v` read through the face at `y₀`, lies
-in the kernel of the normal coordinates of `c`. -/
-theorem exists_continuation_extraMark_cylinder (v : x.Variation) {α : A} {k : Fin α.val.2.r}
-    {i : Fin (x.domain.length + 1)}
+variation of `x`, and let the `k`-th extra mark `m` of a datum `α` lie on the cylinder `i`, at the
+point of coordinates `y₀`. Then there are a map `η : ℝ → ℝ × ℝ` with `η 0 = y₀` and a
+neighbourhood `N` of `m` such that, for `τ` near `0`, `η` is smooth at `τ`, the point
+`x.cylinderMarkPoint α k (η τ)` lies in `N`, and the points of `N` that `v.u τ` and the simplex
+coordinate of `v.flowLine τ` send into the divisor of `α` are exactly that point. Moreover,
+`deriv η 0` keeps the normal coordinates of the divisor (`PreservesNormalAt`) against the
+derivative at `0` of the family of `v` read through the face at `y₀`. -/
+private theorem exists_continuation_extraMark_cylinder (v : x.Variation) {α : A}
+    {k : Fin α.val.2.r} {i : Fin (x.domain.length + 1)}
     (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 = x.domain.cylinders i)
     {y₀ : ℝ × ℝ} (hy : x.domain.cylinderPoint i y₀ = x.extraMarkPoint α k) :
     ∃ η : ℝ → ℝ × ℝ, η 0 = y₀ ∧ ∃ N ∈ 𝓝 ((x.marking α).point (.inr k)),
-      (∀ᶠ τ in 𝓝 (0 : ℝ), ContDiffAt ℝ (⊤ : ℕ∞) η τ ∧
-        (⟨((x.marking α).point (.inr k)).1,
-          ((Complex.cylinderExp ((η τ).1, ((η τ).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
-            Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) ∈
-          N ∧
+      (∀ᶠ τ in 𝓝 (0 : ℝ), ContDiffAt ℝ (⊤ : ℕ∞) η τ ∧ x.cylinderMarkPoint α k (η τ) ∈ N ∧
         ∀ z ∈ N, z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔
-          z = ⟨((x.marking α).point (.inr k)).1,
-            ((Complex.cylinderExp ((η τ).1, ((η τ).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) ∧
-      ∀ (p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k))
-        (c : DivisorChart I α.val.2.divisor p'),
-        x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀) ∈ c.chart.source →
-        -- both vectors are typed as tangent vectors at the value of `x`, which is the value of
-        -- the family at `(0, y₀)` only up to `cylinderFaceMap_zero`
-        @HAdd.hAdd (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀)))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀)))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀))) _
-          (mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y₀ (deriv η 0))
-          (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun τ ↦ v.cylinderFaceMap α.val.fst.val.e i (τ, y₀)) 0 1) ∈
-          (c.normalDeriv (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀))).ker := by
+          z = x.cylinderMarkPoint α k (η τ)) ∧
+      PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y₀ (deriv η 0)
+        (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+          (fun τ ↦ v.cylinderFaceMap α.val.fst.val.e i (τ, y₀)) 0 1) := by
   set e := α.val.fst.val.e
-  set m := (x.marking α).point (.inr k)
   set f := v.cylinderFaceMap e i
-  set P : ℝ × ℝ →
-      Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ :=
-    fun y ↦ ⟨m.1, ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
-    with hP_def
-  -- `P y` lies over the point of coordinates `y` of the cylinder
-  have hP (y : ℝ × ℝ) : (x.domain.cylinderPoint i y : GluedCurve x.domain.data) =
-      Quotient.mk _ (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) (P y)) := by
-    rw [TrajectoryDomain.coe_cylinderPoint, hP_def,
-      TrajectoryDomain.segmentIncl_mk (x.start_lt_stop α) m.1]
-    rw [← hk, TrajectoryDomain.fst_segmentIncl]
-  have hPy₀ : P y₀ = m :=
-    Sigma.ext rfl (heq_of_eq (x.snd_marking_point_inr_eq_of_cylinderPoint_eq hk hy).symm)
-  -- `P` is an open map
-  have hPo : IsOpenMap P :=
-    (isOpenMap_sigmaMk.comp OnePoint.isOpenEmbedding_coe.isOpenMap).comp
-      (Complex.isOpenMap_cylinderExp.comp (IsOpenMap.id.prodMap
-        (QuotientAddGroup.isOpenMap_coe (N := AddSubgroup.zmultiples (1 : ℝ)))))
+  set P := x.cylinderMarkPoint α k
+  have hP := x.coe_cylinderPoint_eq_mk_segmentIncl_cylinderMarkPoint hk
   have hf0 : (fun z ↦ f (0, z)) = fun z ↦ x.faceMap e (x.domain.cylinderPoint i z) :=
     funext fun z ↦ v.cylinderFaceMap_zero e i z
   have hf₀ : f (0, y₀) = x.faceMap e (x.domain.cylinderPoint i y₀) :=
@@ -191,9 +155,10 @@ theorem exists_continuation_extraMark_cylinder (v : x.Variation) {α : A} {k : F
       (Eventually.of_forall fun q ↦ v.cylinderFaceMap_mem_range_simplexIncl e.injective i q)
       BoundarylessManifold.isInteriorPoint BoundarylessManifold.isInteriorPoint (by simp)
       (hf₀ ▸ x.faceMap_cylinderPoint_mem_divisor hy) hess univ univ_mem
-  refine ⟨η, hη₀, P '' interior W, ?_, ?_, fun p' c hsrc ↦ ?_⟩
-  · rw [← hPy₀]
-    exact (hPo _ isOpen_interior).mem_nhds (mem_image_of_mem _ (mem_interior_iff_mem_nhds.2 hW))
+  refine ⟨η, hη₀, P '' interior W, ?_, ?_, ?_⟩
+  · rw [← x.cylinderMarkPoint_eq_point_inr hk hy]
+    exact (x.isOpenMap_cylinderMarkPoint α k _ isOpen_interior).mem_nhds
+      (mem_image_of_mem _ (mem_interior_iff_mem_nhds.2 hW))
   · have hηc : ContinuousAt η 0 := hη.continuousOn.continuousAt (hVo.mem_nhds hV₀)
     filter_upwards [hVo.mem_nhds hV₀,
       hηc.preimage_mem_nhds (hη₀ ▸ isOpen_interior.mem_nhds (mem_interior_iff_mem_nhds.2 hW))]
@@ -208,34 +173,17 @@ theorem exists_continuation_extraMark_cylinder (v : x.Variation) {α : A} {k : F
   · have hd : mfderiv 𝓘(ℝ) 𝓘(ℝ, ℝ × ℝ) η 0 1 = deriv η 0 := by
       rw [mfderiv_eq_fderiv]
       exact fderiv_apply_one_eq_deriv (𝕜 := ℝ)
-    -- the first-order condition of the continuation, for any map equal to `f (0, ·)`, so that the
-    -- tangent vectors at the value of that map can be typed as at the value of `x`
-    have key : ∀ g : ℝ × ℝ → M × AddCircle (1 : ℝ) × (Fin α.val.fst.val.triple.n → ℝ),
-        g = (fun z ↦ f (0, z)) → g y₀ ∈ c.chart.source →
-        @HAdd.hAdd (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) (g y₀))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) (g y₀))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) (g y₀)) _
-          (mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.triple.n → ℝ))) g y₀
-            (deriv η 0))
-          (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun τ ↦ f (τ, y₀)) 0 1) ∈ (c.normalDeriv (g y₀)).ker := by
-      rintro g rfl hs
-      have h := hder p' c hs 1
-      rwa [hd] at h
-    exact key _ hf0.symm hsrc
+    exact hf0 ▸ hd ▸ hder 1
 
 /-- **Continuing an extra mark on a cylinder along a variation.** Let `v` be a variation of `x`,
-let `w` be unfoldings of the charts at the points `x.b α`, let the `k`-th extra mark of a datum
-`α` lie on the cylinder `i`, at the point of coordinates `y₀`, and write `P y` for the point
-`e^{2π(s + i t)}` of the component of the mark in the normalization of the segment of `α`, for
-`y = (s, t)`. Then there is a map `η : ℝ → ℝ × ℝ` with `η 0 = y₀` such that, for `τ` near `0`,
-`η` is smooth at `τ`, `P (η τ)` lies in the `k`-th neighbourhood `x.markNbhd w α k`, and the
+let `w` be unfoldings of the charts at the points `x.b α`, and let the `k`-th extra mark of a
+datum `α` lie on the cylinder `i`, at the point of coordinates `y₀`. Then there is a map
+`η : ℝ → ℝ × ℝ` with `η 0 = y₀` such that, for `τ` near `0`, `η` is smooth at `τ`, the point
+`x.cylinderMarkPoint α k (η τ)` lies in the `k`-th neighbourhood `x.markNbhd w α k`, and the
 points of that neighbourhood that `v.u τ` and the simplex coordinate of `v.flowLine τ` send into
-the divisor of `α` are exactly `P (η τ)`. Moreover, for every chart `c` of the divisor whose
-source contains the value of `x` at the mark, read through the face of the place of `α`, the
-derivative of that map on the cylinder at `y₀` applied to `deriv η 0`, plus the derivative at `0`
-of the family of `v` read through the face at `y₀`, lies in the kernel of the normal coordinates
-of `c`. -/
+the divisor of `α` are exactly that point. Moreover, `deriv η 0` keeps the normal coordinates of
+the divisor (`PreservesNormalAt`) against the derivative at `0` of the family of `v` read
+through the face at `y₀`. -/
 theorem exists_continuation_extraMark_cylinder_mem_markNbhd (v : x.Variation)
     (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) {α : A} {k : Fin α.val.2.r}
     {i : Fin (x.domain.length + 1)}
@@ -244,42 +192,19 @@ theorem exists_continuation_extraMark_cylinder_mem_markNbhd (v : x.Variation)
     {y₀ : ℝ × ℝ} (hy : x.domain.cylinderPoint i y₀ = x.extraMarkPoint α k) :
     ∃ η : ℝ → ℝ × ℝ, η 0 = y₀ ∧
       (∀ᶠ τ in 𝓝 (0 : ℝ), ContDiffAt ℝ (⊤ : ℕ∞) η τ ∧
-        (⟨((x.marking α).point (.inr k)).1,
-          ((Complex.cylinderExp ((η τ).1, ((η τ).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
-            Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) ∈
-          x.markNbhd w α k ∧
+        x.cylinderMarkPoint α k (η τ) ∈ x.markNbhd w α k ∧
         ∀ z ∈ x.markNbhd w α k,
           z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔
-            z = ⟨((x.marking α).point (.inr k)).1,
-              ((Complex.cylinderExp ((η τ).1, ((η τ).2 : AddCircle (1 : ℝ))) : ℂ) :
-                OnePoint ℂ)⟩) ∧
-      ∀ (p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k))
-        (c : DivisorChart I α.val.2.divisor p'),
-        x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀) ∈ c.chart.source →
-        -- the two vectors are typed as in `exists_continuation_extraMark_cylinder`
-        @HAdd.hAdd (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀)))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀)))
-          (TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀))) _
-          (mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y₀ (deriv η 0))
-          (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-            (fun τ ↦ v.cylinderFaceMap α.val.fst.val.e i (τ, y₀)) 0 1) ∈
-          (c.normalDeriv (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y₀))).ker := by
+            z = x.cylinderMarkPoint α k (η τ)) ∧
+      PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+        (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y₀ (deriv η 0)
+        (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
+          (fun τ ↦ v.cylinderFaceMap α.val.fst.val.e i (τ, y₀)) 0 1) := by
   obtain ⟨η, hη₀, N, hN, hev, hder⟩ := v.exists_continuation_extraMark_cylinder hk hy
-  set m := (x.marking α).point (.inr k)
-  have hP : Continuous fun y : ℝ × ℝ ↦ (⟨m.1,
-      ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
-        Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :=
-    continuous_sigmaMk.comp (OnePoint.continuous_coe.comp (Complex.continuous_cylinderExp.comp
-      (continuous_fst.prodMk ((AddCircle.continuous_mk' 1).comp continuous_snd))))
-  have hζ := hP.continuousAt.comp (x := (0 : ℝ)) hev.self_of_nhds.1.continuousAt
-  have hζ₀ : (⟨m.1,
-      ((Complex.cylinderExp ((η 0).1, ((η 0).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
-        Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) = m :=
-    Sigma.ext rfl (heq_of_eq (hη₀ ▸ x.snd_marking_point_inr_eq_of_cylinderPoint_eq hk hy).symm)
+  have hζ := (x.continuous_cylinderMarkPoint α k).continuousAt.comp (x := (0 : ℝ))
+    hev.self_of_nhds.1.continuousAt
+  have hζ₀ : x.cylinderMarkPoint α k (η 0) = (x.marking α).point (.inr k) :=
+    hη₀ ▸ x.cylinderMarkPoint_eq_point_inr hk hy
   refine ⟨η, hη₀, ?_, hder⟩
   filter_upwards [hev,
     v.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints w α k hN,
