@@ -30,6 +30,8 @@ geometric complex to which subdivisions of the coordinate complex can be restric
 
 * `AbstractSimplicialComplex.coordComplex`: the geometric complex in `ι → ℝ` spanned by the
   standard basis vectors of the vertices of the simplices of `K`.
+* `AbstractSimplicialComplex.coordComplexVerticesEquiv`: the bijection `v ↦ Pi.single v 1` from
+  `ι` onto the vertices of the coordinate complex.
 * `AbstractSimplicialComplex.coordSubcomplex`: the subcomplex of the coordinate complex spanned
   by the faces of `K` that are faces of a precomplex `M`.
 
@@ -101,6 +103,26 @@ theorem space_coordComplex :
 theorem vertices_coordComplex :
     K.coordComplex.vertices = range fun v : ι => Pi.single v (1 : ℝ) := by
   rw [coordComplex_def, vertices_imageComplex]
+
+/-- The bijection `v ↦ Pi.single v 1` from the vertex type `ι` onto the vertices of the
+coordinate complex. -/
+def coordComplexVerticesEquiv : ι ≃ K.coordComplex.vertices :=
+  (Equiv.ofInjective _ (Pi.single_left_injective (one_ne_zero (α := ℝ)))).trans
+    (Set.equivOfEq K.vertices_coordComplex.symm)
+
+@[simp]
+theorem coe_coordComplexVerticesEquiv_apply (v : ι) :
+    (K.coordComplexVerticesEquiv v : ι → ℝ) = Pi.single v 1 := by
+  simp only [coordComplexVerticesEquiv, Equiv.trans_apply, Set.equivOfEq_apply,
+    Equiv.ofInjective_apply]
+
+/-- The inverse of `coordComplexVerticesEquiv` sends the vertex `Pi.single v 1` back to `v`. -/
+@[simp]
+theorem coordComplexVerticesEquiv_symm_mk_single (v : ι)
+    (hv : Pi.single v (1 : ℝ) ∈ K.coordComplex.vertices) :
+    K.coordComplexVerticesEquiv.symm ⟨Pi.single v 1, hv⟩ = v :=
+  K.coordComplexVerticesEquiv.symm_apply_eq.mpr <|
+    Subtype.ext (K.coe_coordComplexVerticesEquiv_apply v).symm
 
 /-- For a finite vertex type, the coordinate complex has finitely many simplices. -/
 theorem finite_faces_coordComplex [Finite ι] : K.coordComplex.faces.Finite := by
