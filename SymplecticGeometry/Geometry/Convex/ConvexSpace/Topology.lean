@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Topology.Algebra.Ring.Real
 public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 public import TauCeti.Geometry.Convex.ConvexSpace.Defs
+public import TauCeti.Data.Set.Function
 import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 
 /-!
@@ -119,18 +120,8 @@ theorem support_weights_map_subset_range {R : Type*} [PartialOrder R] [Semiring 
     [IsStrictOrderedRing R] (f : M → N) (x : StdSimplex R M) :
     ↑(x.map f).weights.support ⊆ Set.range f := by
   classical
-  intro j hj
-  rw [weights_map] at hj
-  obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support hj)
-  exact Set.mem_range_self i
-
-/-- An injective map `f` restricts to a bijection from the preimage of the support of the weights
-of a point onto that support, when the support lies in the range of `f`. This is the hypothesis
-of `Convexity.StdSimplex.comap`. -/
-theorem bijOn_preimage_support_weights {R : Type*} [PartialOrder R] [Semiring R]
-    (hf : f.Injective) {y : StdSimplex R N} (hy : ↑y.weights.support ⊆ Set.range f) :
-    Set.BijOn f (f ⁻¹' ↑y.weights.support) ↑y.weights.support :=
-  ⟨Set.mapsTo_preimage f _, hf.injOn, Set.SurjOn.preimage (by rwa [Set.SurjOn, Set.image_univ])⟩
+  rw [support_weights_map, Finset.coe_image]
+  exact Set.image_subset_range _ _
 
 variable {R : Type*} [PartialOrder R] [Ring R] [IsStrictOrderedRing R] [TopologicalSpace R]
   [IsTopologicalRing R]
@@ -142,7 +133,7 @@ whose weights are supported in the range of `f`. Its inverse reads the weights a
 noncomputable def mapHomeomorphOfInjective [Finite M] (hf : f.Injective) :
     StdSimplex R M ≃ₜ {y : StdSimplex R N // ↑y.weights.support ⊆ Set.range f} where
   toFun x := ⟨x.map f, support_weights_map_subset_range f x⟩
-  invFun y := comap y.val (bijOn_preimage_support_weights hf y.property)
+  invFun y := comap y.val (Set.bijOn_preimage_iff.2 ⟨hf.injOn, y.property⟩)
   left_inv x := comap_map x _
   right_inv y := Subtype.ext (map_comap _ _)
   continuous_toFun := (continuous_map R f).subtype_mk _
@@ -162,7 +153,7 @@ theorem coe_mapHomeomorphOfInjective_apply [Finite M] (hf : f.Injective) (x : St
 theorem mapHomeomorphOfInjective_symm_apply [Finite M] (hf : f.Injective)
     (y : {y : StdSimplex R N // ↑y.weights.support ⊆ Set.range f}) :
     (mapHomeomorphOfInjective hf).symm y =
-      comap y.val (bijOn_preimage_support_weights hf y.property) :=
+      comap y.val (Set.bijOn_preimage_iff.2 ⟨hf.injOn, y.property⟩) :=
   (rfl)
 
 /-- The inverse of `mapHomeomorphOfInjective` reads the weights of a point along `f`. -/

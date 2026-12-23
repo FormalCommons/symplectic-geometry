@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
+import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
 /-!
@@ -120,20 +121,13 @@ standard simplex of dimension `V.card - 1` goes to its image under the enumerati
 private def simplexFaceIdxIso (V : (simplex n).Idx) :
     (simplex (V.val.card - 1)).Idx ≃o ((simplex n).face V).Idx where
   toFun U := ⟨⟨U.val.map (V.val.orderEmbOfFin (simplex_idx_card_eq V)).toEmbedding,
-      U.property.map⟩, fun j hj => by
-        obtain ⟨i, -, rfl⟩ := Finset.mem_map.mp hj
-        exact Finset.orderEmbOfFin_mem _ _ i⟩
+      U.property.map⟩, Finset.map_orderEmbOfFin_subset _ _⟩
   invFun W := ⟨W.val.val.preimage _ (V.val.orderEmbOfFin _).injective.injOn, by
       obtain ⟨j, hj⟩ := W.val.property
       obtain ⟨i, rfl⟩ := mem_range_orderEmbOfFin (W.property hj)
       exact ⟨i, Finset.mem_preimage.mpr hj⟩⟩
   left_inv U := Subtype.ext (Finset.preimage_map _ _)
-  right_inv W := by
-    refine Subtype.ext (Subtype.ext (Finset.ext fun j => ⟨fun hj => ?_, fun hj => ?_⟩))
-    · obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
-      simpa using hi
-    · obtain ⟨i, rfl⟩ := mem_range_orderEmbOfFin (W.property hj)
-      exact Finset.mem_map_of_mem _ (by simpa using hj)
+  right_inv W := Subtype.ext (Subtype.ext (Finset.map_preimage_orderEmbOfFin _ W.property))
   map_rel_iff' := Finset.map_subset_map
 
 private theorem coe_coe_simplexFaceIdxIso_apply (V : (simplex n).Idx)
