@@ -56,18 +56,16 @@ sources of the normal slice charts of its normal coordinate
   (`isOpenEmbedding_inclusion_regLocusSplitOverlap_fstSlice` and
   `isOpenEmbedding_inclusion_regLocusSplitOverlap_regLocusSlice`), hence local homeomorphisms by
   `Topology.IsOpenEmbedding.isLocalHomeomorph`.
-* With `U` charted as an open subset of `X_K^reg`, `s_(K ∖ J)` restricted to `U` is a normal
-  coordinate both of the trace of the first slice, for the model `𝓘(ℝ, E_(J ∖ I)).prod` of that
-  of `X_I^reg` (`isNormalCoordinate_fstSlice_regLocusSplitDomain`), and of the trace of `C_JK`,
-  for the model of `X_J^reg` (`isNormalCoordinate_regLocusSlice_regLocusSplitDomain`), and these
-  traces are equal (`preimage_fstSlice_eq_preimage_regLocusSlice`). Both are restrictions to `U`
-  of normal coordinates on `X_K^reg`, by `SymplecticGeometry.IsNormalCoordinate.restrict`.
-  On the first slice this is `isNormalCoordinate_kuranishiSdiff_fstSlice`, in which the first
-  component of the split coordinate is rewritten to `s_(K ∖ J)` by
+* `isNormalCoordinate_kuranishiSdiff_fstSlice`: `s_(K ∖ J)` is a normal coordinate of the first
+  slice, for the model `𝓘(ℝ, E_(J ∖ I)).prod` of that of `X_I^reg`: the first component of the
+  split coordinate is rewritten to `s_(K ∖ J)` by
   `TauCeti.fst_piFinsetSdiffSdiff_kuranishiSdiff`. Counting dimensions in a normal slice chart
-  of each (`SymplecticGeometry.IsNormalCoordinate.finrank_eq_add`), the model spaces of the two
-  slices have the same dimension as soon as they meet
+  of it and of `C_JK` (`SymplecticGeometry.IsNormalCoordinate.finrank_eq_add`), the model spaces
+  of the two slices have the same dimension as soon as they meet
   (`finrank_fstSliceModel_eq_of_mem_regLocusSplitOverlap`).
+
+The common trace of the first slice and of `C_JK` on `U`, with its two chart structures, is named
+in `SymplecticGeometry.Topology.ImplicitAtlas.SplitTrace`.
 
 ## References
 
@@ -294,16 +292,6 @@ theorem isOpenEmbedding_inclusion_regLocusSplitOverlap_regLocusSlice :
     univ_inter]
   exact (𝒜.regLocusSplitDomain hIJ hJK).isOpen.preimage continuous_subtypeVal
 
-/-- On the common chart domain, the traces of the first slice of the split coordinate of `C_IK`
-and of the slice `C_JK` are equal. -/
-theorem preimage_fstSlice_eq_preimage_regLocusSlice :
-    letI := 𝒜.regLocusChartedSpace K
-    (Subtype.val : 𝒜.regLocusSplitDomain hIJ hJK → 𝒜.regLocus K) ⁻¹'
-        (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice =
-      Subtype.val ⁻¹' 𝒜.regLocusSlice hJK :=
-  Subtype.preimage_coe_eq_preimage_coe_iff.2
-    (𝒜.regLocusSplitDomain_inter_fstSlice_eq_inter_regLocusSlice hIJ hJK)
-
 /-- **`s_(K ∖ J)` is a normal coordinate of the first slice.** For `I ⊆ J ⊆ K`, the map
 `s_(K ∖ J)` on `X_K^reg` is a normal coordinate of the first slice of the split normal coordinate
 of `C_IK`, for the charts `regLocusChartedSpace` of `X_K^reg` and the model
@@ -338,37 +326,6 @@ theorem finrank_fstSliceModel_eq_of_mem_regLocusSplitOverlap {x : 𝒜.regLocus 
   have h₁ := (𝒜.isNormalCoordinate_kuranishiSdiff_fstSlice hIJ hJK).finrank_eq_add
   have h₂ := (𝒜.isNormalCoordinate_regLocusSlice hJK).finrank_eq_add
   omega
-
-/-- **`s_(K ∖ J)` is a normal coordinate of the first slice on the common chart domain.** For
-`I ⊆ J ⊆ K`, with the common chart domain charted as an open subset of `X_K^reg`, the restriction
-of `s_(K ∖ J)` to it is a normal coordinate of the trace of the first slice of the split normal
-coordinate of `C_IK`, for the model `𝓘(ℝ, E_(J ∖ I)).prod` of the model of `X_I^reg`. -/
-theorem isNormalCoordinate_fstSlice_regLocusSplitDomain :
-    letI := 𝒜.regLocusChartedSpace K
-    IsNormalCoordinate (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
-      (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
-        (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
-      (fun y : 𝒜.regLocusSplitDomain hIJ hJK ↦
-        kuranishiSdiff 𝒜.kuranishi J K ((y : 𝒜.regLocus K) : T K))
-      (Subtype.val ⁻¹'
-        (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice) := by
-  let := 𝒜.regLocusChartedSpace K
-  exact (𝒜.isNormalCoordinate_kuranishiSdiff_fstSlice hIJ hJK).restrict
-    (𝒜.regLocusSplitDomain hIJ hJK)
-
-/-- **`s_(K ∖ J)` is a normal coordinate of `C_JK` on the common chart domain.** For
-`I ⊆ J ⊆ K`, with the common chart domain charted as an open subset of `X_K^reg`, the restriction
-of `s_(K ∖ J)` to it is a normal coordinate of the trace of the slice `C_JK` of `X_K^reg` over
-`X_J^reg`, for the model of `X_J^reg`. -/
-theorem isNormalCoordinate_regLocusSlice_regLocusSplitDomain :
-    letI := 𝒜.regLocusChartedSpace K
-    IsNormalCoordinate (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
-      (fun y : 𝒜.regLocusSplitDomain hIJ hJK ↦
-        kuranishiSdiff 𝒜.kuranishi J K ((y : 𝒜.regLocus K) : T K))
-      (Subtype.val ⁻¹' 𝒜.regLocusSlice hJK) := by
-  let := 𝒜.regLocusChartedSpace K
-  exact (𝒜.isNormalCoordinate_regLocusSlice hJK).restrict (𝒜.regLocusSplitDomain hIJ hJK)
 
 end Overlap
 

@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Topology.ContinuousMap.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
 
 /-!
 # Chains of an MF-set: generators, faces and the differential over `ℤ`
