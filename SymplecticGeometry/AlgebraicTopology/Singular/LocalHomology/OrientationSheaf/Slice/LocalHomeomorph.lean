@@ -90,6 +90,22 @@ for the two models are compared by
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom`
 (`Slice/InteriorEq.lean`).
 
+`pullback_map_sliceOrientationSheafIso_comp_of_interior_eq` compares, through local
+homeomorphisms `φ₁ : C'' → S₁` and `φ₂ : C'' → S₂` with the same composite `j : C'' → T'`, the
+slice isomorphisms of two normal coordinates `ν₁` of `S₁` and `ν₂` of `S₂` for two charted
+structures on `T'` with the same manifold interior, where `ν₁ = ν₂` and `S₁ = S₂` are given as
+equations. Its right side has the shape of that of
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'`, with
+the equality of the two orientation sheaves of `T'` pulled back along `j` in the middle, so that
+the two statements can be chained. After `subst`, `φ₁ = φ₂`; the slice isomorphism of `ν₁` is
+written through that of `ν₂` by
+`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq`
+(`Slice/InteriorEq.lean`), the equality of the two orientation sheaves of the slice is moved past
+the comparison along `φ₁` by
+`SymplecticGeometry.pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`,
+and what is left is the naturality of `TopCat.Sheaf.pullbackSheafComposeIso` and of
+`TopCat.Sheaf.pullbackCompIsoOfEq`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -902,6 +918,107 @@ theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preima
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc, ← Functor.map_comp_assoc]
 
 end IsNormalCoordinate
+
+section AmbientInteriorEq
+
+variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {E₀₁ : Type w} [NormedAddCommGroup E₀₁] [NormedSpace ℝ E₀₁] [FiniteDimensional ℝ E₀₁]
+  {H₀₁ : Type*} [TopologicalSpace H₀₁] {J₁ : ModelWithCorners ℝ E₀₁ H₀₁}
+  {E₀₂ : Type w} [NormedAddCommGroup E₀₂] [NormedSpace ℝ E₀₂] [FiniteDimensional ℝ E₀₂]
+  {H₀₂ : Type*} [TopologicalSpace H₀₂] {J₂ : ModelWithCorners ℝ E₀₂ H₀₂}
+  {H₁ : Type*} [TopologicalSpace H₁] {I₁ : ModelWithCorners ℝ E' H₁}
+  {H₂ : Type*} [TopologicalSpace H₂] {I₂ : ModelWithCorners ℝ E' H₂}
+  {T' : Type w} [TopologicalSpace T'] [T2Space T'] (k : Type w) [CommRing k]
+
+namespace IsNormalCoordinate
+
+/-- **The slice isomorphisms of two normal coordinates with the same function and slice, for two
+charted structures on the ambient space, read through local homeomorphisms.** Let `T'` be charted
+in two ways, `c₁` for a model `J₁` on `E₀₁` and `c₂` for a model `J₂` on `E₀₂`, with the same
+manifold interior and `dim E₀₁ = dim E₀₂`. Let `ν₁` be a normal coordinate of `S₁ ⊆ T'` for `J₁`
+and a slice model `I₁`, and `ν₂` one of `S₂` for `J₂` and a slice model `I₂`, both slice models on
+the same space `E'`, with `ν₁ = ν₂` and `S₁ = S₂`. Let `C''` be charted with corners on `E'`, and
+let `φ₁ : C'' → S₁` and `φ₂ : C'' → S₂` be local homeomorphisms with `i₁ ∘ φ₁ = j = i₂ ∘ φ₂`,
+where `i₁`, `i₂` are the inclusions. Write `Hom(Λ, -)` for the twist by `Λ = k ⊗ o_F`. Two
+morphisms `φ₁^* Hom(Λ, i₁^* (orientationSheaf k T' J₁)) ⟶ orientationSheaf k C'' I''` agree:
+
+* `φ₁^*` of `sliceOrientationSheafIso` of `ν₁`, then the comparison
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph` along `φ₁`;
+* the twist moved past `φ₁^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), then the twist of the
+  identification `φ₁^* i₁^* ≅ j^*` (`TopCat.Sheaf.pullbackCompIsoOfEq`), of `j^*` of the equality
+  of the two orientation sheaves of `T'`
+  (`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`) and of the
+  identification `j^* ≅ φ₂^* i₂^*`; then the twist moved back before `φ₂^*`, `φ₂^*` of
+  `sliceOrientationSheafIso` of `ν₂`, and the comparison along `φ₂`.
+
+The equations between the functions, the slices and the maps are hypotheses, so that the
+statement applies where they hold only up to a proof. -/
+@[reassoc]
+theorem pullback_map_sliceOrientationSheafIso_comp_of_interior_eq
+    [c₁ : ChartedSpace H₀₁ T'] [c₂ : ChartedSpace H₀₂ T'] {ν₁ ν₂ : T' → F} {S₁ S₂ : Set T'}
+    (h₁ : IsNormalCoordinate J₁ I₁ ν₁ S₁) (h₂ : IsNormalCoordinate J₂ I₂ ν₂ S₂)
+    (h : J₁.interior T' = J₂.interior T') (hE₀ : finrank ℝ E₀₁ = finrank ℝ E₀₂)
+    (hν : ν₁ = ν₂) (hS : S₁ = S₂)
+    {C'' : Type w} [TopologicalSpace C''] [T2Space C''] {H'' : Type*} [TopologicalSpace H'']
+    (I'' : ModelWithCorners ℝ E' H'') [ChartedSpace H'' C''] {φ₁ : C(C'', S₁)}
+    (hφ₁ : IsLocalHomeomorph φ₁) {φ₂ : C(C'', S₂)} (hφ₂ : IsLocalHomeomorph φ₂) {j : C(C'', T')}
+    (hj₁ : (ContinuousMap.subtypeVal S₁).comp φ₁ = j)
+    (hj₂ : (ContinuousMap.subtypeVal S₂).comp φ₂ = j) :
+    letI := h₁.chartedSpace
+    letI := h₂.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ₁)).map
+        (h₁.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I'' I₁ φ₁ hφ₁).hom =
+    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom φ₁)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₁))).obj
+          (orientationSheaf k T' J₁)) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom φ₁)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal S₁)) (h := TopCat.ofHom j)
+            (by subst hj₁; rfl)).hom.app (orientationSheaf k T' J₁) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom j)).map
+            (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE₀ h)) ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom φ₂)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal S₂)) (h := TopCat.ofHom j)
+            (by subst hj₂; rfl)).inv.app (orientationSheaf k T' J₂)) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom φ₂)).inv.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))).obj
+          (orientationSheaf k T' J₂)) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ₂)).map
+        (h₂.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I'' I₂ φ₂ hφ₂).hom := by
+  subst hν hS hj₂
+  -- `φ₁` and `φ₂` have the same composite with the inclusion of the slice, so they are equal
+  obtain rfl : φ₁ = φ₂ := ContinuousMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun hj₁ x)
+  let := h₁.chartedSpace
+  let := h₂.chartedSpace
+  -- write the slice isomorphism of `ν₁` through that of `ν₂`, and move the equality of the two
+  -- orientation sheaves of the slice past the comparison along `φ₁`
+  rw [← h₁.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq k h₂ h hE₀ rfl]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k (I := I'')
+    I₂ I₁ (h₂.interior_eq.trans ((congrArg (Subtype.val ⁻¹' ·) h).symm.trans h₁.interior_eq.symm))]
+  -- what is left is `φ₁^*` of the twist of `i₁^*` of the equality of the orientation sheaves of
+  -- `T'`, read through the identifications of pullbacks; move the twist past `φ₁^*`
+  simp only [← Category.assoc]
+  congr 2
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ₁)).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
+  have hn := fun {X Y} (u : X ⟶ Y) ↦ (TopCat.Sheaf.pullbackSheafComposeIso
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ₁)).hom.naturality u
+  simp only [Functor.comp_map] at hn
+  rw [hn]
+  simp only [← Functor.map_comp]
+  congr 1
+  rw [← NatTrans.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id, Functor.comp_map]
+
+end IsNormalCoordinate
+
+end AmbientInteriorEq
 
 end SymplecticGeometry
 
