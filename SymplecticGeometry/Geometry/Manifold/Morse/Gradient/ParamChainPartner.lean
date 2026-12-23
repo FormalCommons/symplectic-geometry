@@ -22,9 +22,10 @@ point of box `k + 1` along their common orbit by a small time brings the slice c
 entrance point into `H`. This file proves this, for all the chains near the broken chain at
 once.
 
-The file also replaces the first `k + 1` pieces of any chain of the step's output by a value of
-`P` near the broken chain with the same last exit point: the result is again a chain of the
-step's output, whatever the parameter of box `k + 1`.
+The file also replaces the first `k + 1` pieces of a chain of the step's output, whose member
+lies in the step's set of members, by a value of `P` near the broken chain with the same last
+exit point: the result is again a chain of the step's output, whatever the parameter of box
+`k + 1`.
 
 ## Main results
 
