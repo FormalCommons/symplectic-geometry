@@ -55,9 +55,6 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   `SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`: an orbit segment over
   `[0, t]` in the box starts with a small unstable coordinate and ends with a small stable one,
   uniformly in the segment, as `t → ∞`.
-* `SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`: an orbit segment in the box that
-  starts on the stable axis ends on it; `SymplecticGeometry.fst_flow_eq_zero_of_forall_flow_mem`
-  is the same for the unstable axis.
 * `SymplecticGeometry.forall_flow_neg_mem_of_fst_eq_zero`,
   `SymplecticGeometry.exists_forall_flow_mem_and_flow_eq_of_norm_lt`: when the group law holds
   on the box for all real times, the backward orbit of a point `(0, y)` with `‖y‖ < r` stays in
@@ -350,47 +347,6 @@ theorem eventually_norm_fst_flow_le_of_forall_flow_mem [NormedSpace ℝ Eᵤ]
   calc ‖(Φ t p).1‖ ≤ k ^ n * ‖(Φ (t - n) p).1‖ := h₁
     _ ≤ k ^ n * r := by gcongr
     _ ≤ δ := hkt.le
-
-/-- **Orbit segments in the box keep the stable axis.** Let `Φ` be a semiflow on the box
-`‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the stable axis `y = 0` on the box. If a
-point of the box on the stable axis has its orbit segment over `[0, t]`, `t ≥ 0`, in the box, then
-`Φ t` of it lies on the stable axis. -/
-theorem snd_flow_eq_zero_of_forall_flow_mem
-    (hΦ : IsBoxSemiflow Φ r)
-    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      x.2 = 0 → (Φ v x).2 = 0)
-    {q : Eₛ × Eᵤ} (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.2 = 0)
-    {t : ℝ} (ht : 0 ≤ t)
-    (hseg : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    (Φ t q).2 = 0 :=
-  hΦ.forall_mem_Icc_of_step (s := {q}) (singleton_subset_iff.2 hq)
-    (fun x hx ↦ by rw [mem_singleton_iff.1 hx]; exact hseg) (P := fun u ↦ (Φ u q).2 = 0)
-    (by rw [hΦ.map_zero q hq, hq0])
-    (fun _ _ v hv _ horb hu ↦ by
-      obtain ⟨hqu, hqe⟩ := horb q (mem_singleton q)
-      rw [hqe]
-      exact hax v hv _ hqu hu) t ⟨ht, le_rfl⟩
-
-/-- **Orbit segments in the box keep the unstable axis.** Let `Φ` be a semiflow on the box
-`‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the unstable axis `x = 0` on the box. If a
-point of the box on the unstable axis has its orbit segment over `[0, t]`, `t ≥ 0`, in the box,
-then `Φ t` of it lies on the unstable axis. -/
-theorem fst_flow_eq_zero_of_forall_flow_mem
-    (hΦ : IsBoxSemiflow Φ r)
-    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      x.1 = 0 → (Φ v x).1 = 0)
-    {q : Eₛ × Eᵤ} (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.1 = 0)
-    {t : ℝ} (ht : 0 ≤ t)
-    (hseg : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    (Φ t q).1 = 0 := by
-  -- Conjugating by `Prod.swap` exchanges the two axes.
-  have h := snd_flow_eq_zero_of_forall_flow_mem hΦ.swap
-    (fun v hv x hx hx0 ↦ by
-      rw [Prod.snd_swap]
-      exact hax v hv x.swap ⟨hx.2, hx.1⟩ (by rwa [Prod.fst_swap]))
-    (q := q.swap) ⟨hq.2, hq.1⟩ (by rwa [Prod.snd_swap]) ht
-    (fun u hu ↦ by rw [Prod.swap_swap]; exact ⟨(hseg u hu).2, (hseg u hu).1⟩)
-  rwa [Prod.swap_swap, Prod.snd_swap] at h
 
 /-- One step of `SymplecticGeometry.forall_flow_neg_mem_of_fst_eq_zero`: the backward orbit of a
 point of the unstable axis inside the open ball of radius `r` stays in the box over `[0, 1]`, on
