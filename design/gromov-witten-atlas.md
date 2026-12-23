@@ -1260,7 +1260,7 @@ differentiated in the base.
    and `s` is continuous at `c₀` (`thickened.continuousAt_extend`): its
    parameter, vectors and `A`-coordinates are those of `c`, and its
    `β`-coordinates are the images of the compact set `chartImage c`
-   under the continuous map of the last field of `Transition`, which
+   under the continuous map `Transition.fibreMap`, which
    depends continuously on `c` by step 3. So `s` is a continuous local
    section through `d`, every point of the zero set has one, and the
    footprint map is open onto its range: for `U` open and `d ∈ U`, the
