@@ -27,7 +27,7 @@ For `τ` near `0` the pair follows the extra marks for both families
 points for both: those for `w` tend to the extra marks
 (`ThickenedTrajectory.Variation.exists_continuousAt_followedMarks_eq`), so they lie in the
 neighbourhoods of the marks for `w'`, where each is the only point sent into the divisor
-(`ThickenedTrajectory.eq_followedMarks`). Carried to the fibre by `x.φ α`, they tend to the present
+(`CurveChart.Unfolding.eq_followedMarks`). Carried to the fibre by `x.φ α`, they tend to the present
 position of the auxiliary marks, near which the arrows of the two unfoldings give the same pullback
 (`SymplecticGeometry.CurveChart.eventually_pullback_unfolding_eq`).
 
@@ -47,6 +47,9 @@ open AlgebraicTopology CategoryTheory HomotopyGroup Set TauCeti TauCeti.NodalGlu
 open scoped Manifold Topology
 
 namespace SymplecticGeometry
+
+open CurveChart.Unfolding (eq_followedMarks followedMarks followedMarks_mem
+  mapPosition_followedMarks_mem)
 
 namespace Floer
 
@@ -91,7 +94,7 @@ theorem eventually_movingPullback_eq :
   have hN : univ.pi (x.markNbhd w' α) ∈ 𝓝 (ζ 0) := by
     rw [hζ0]
     exact set_pi_mem_nhds finite_univ fun k _ ↦
-      (x.isOpen_markNbhd w' α k).mem_nhds (x.point_inr_mem_markNbhd w' α k)
+      ((w' α).isOpen_markNbhd _ _ k).mem_nhds ((w' α).point_inr_mem_markNbhd _ _ k)
   -- Carried to the fibre, the tuple `ζ 0` is the present position of the auxiliary marks.
   have hcen : (x.φ α).mapPosition (ζ 0) =
       (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr := by
@@ -107,7 +110,7 @@ theorem eventually_movingPullback_eq :
   -- The followed marks for `w'` are those for `w`: the only points of the neighbourhoods for `w'`
   -- that the pair sends into the divisor.
   have hζ' : followedMarks hf' = ζ τ := funext fun k ↦
-    (eq_followedMarks hf' (hN' k trivial) (hζτ ▸ followedMarks_mem_divisorPoints hf k)).symm
+    (eq_followedMarks hf' (hN' k trivial) (hζτ ▸ followedMarks_mem hf k)).symm
   funext z y
   ext ξ
   rw [movingPullback_apply_of_followsMarks e hf, movingPullback_apply_of_followsMarks e hf']
