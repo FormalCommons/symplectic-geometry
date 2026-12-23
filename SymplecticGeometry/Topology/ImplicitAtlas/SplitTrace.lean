@@ -50,7 +50,7 @@ them need not repeat their construction:
   function and the same subset of `W`, the points of `C_IK`
   (`preimage_regLocusSplitTraceToFstSlice_sndSlice`,
   `preimage_regLocusSplitTraceToRegLocusSlice_regLocusSliceFootprint`).
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceSndSliceHomeomorph` and
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceSndSliceSplitTraceHomeomorph` and
   `regLocusSliceFootprintSplitTraceHomeomorph`: `C_IK` is homeomorphic to each of these two
   subsets of `W`, by maps `φ₁`, `φ₂` that keep each point of `X_K^reg`. Followed by the
   restrictions of `g₁` and `g₂`, they are the inverse of
@@ -439,6 +439,15 @@ theorem coe_regLocusSliceSplitTraceHomeomorph_apply (x : 𝒜.regLocusSlice (hIJ
   rw [regLocusSliceSplitTraceHomeomorph, Homeomorph.symm_trans_apply,
     Homeomorph.Set.preimageVal_symm_apply, Homeomorph.Set.preimageVal_symm_apply]
 
+@[simp]
+theorem coe_regLocusSliceSplitTraceHomeomorph_symm_apply
+    (y : (Subtype.val ⁻¹' (Subtype.val ⁻¹' 𝒜.regLocusSlice (hIJ.trans hJK)) :
+      Set (𝒜.regLocusSplitTrace hIJ hJK))) :
+    ((𝒜.regLocusSliceSplitTraceHomeomorph hIJ hJK).symm y : 𝒜.regLocus K) =
+      ((y : 𝒜.regLocusSplitTrace hIJ hJK) : 𝒜.regLocusSplitDomain hIJ hJK) := by
+  rw [regLocusSliceSplitTraceHomeomorph, Homeomorph.symm_symm, Homeomorph.trans_apply,
+    Homeomorph.Set.preimageVal_apply, Homeomorph.Set.preimageVal_apply]
+
 /-- **The inclusion of `C_IK` into the common trace.** For `I ⊆ J ⊆ K`, the map from the slice
 `C_IK` of `X_K^reg` over `X_I^reg` to the common trace that keeps each point of `X_K^reg`
 (`coe_regLocusSliceToRegLocusSplitTrace_apply`). -/
@@ -455,8 +464,8 @@ theorem coe_regLocusSliceToRegLocusSplitTrace_apply (x : 𝒜.regLocusSlice (hIJ
 /-- **`C_IK` onto the preimage of the second slice.** For `I ⊆ J ⊆ K`, write `h` for the split
 normal coordinate of `C_IK` and `g₁` for `regLocusSplitTraceToFstSlice`. The homeomorphism from
 `C_IK` onto `g₁⁻¹(h.sndSlice)` that keeps each point of `X_K^reg`
-(`coe_regLocusSliceSndSliceHomeomorph_apply`). -/
-noncomputable def regLocusSliceSndSliceHomeomorph :
+(`coe_regLocusSliceSndSliceSplitTraceHomeomorph_apply`). -/
+noncomputable def regLocusSliceSndSliceSplitTraceHomeomorph :
     letI := 𝒜.regLocusChartedSpace K
     𝒜.regLocusSlice (hIJ.trans hJK) ≃ₜ
       (𝒜.regLocusSplitTraceToFstSlice hIJ hJK ⁻¹'
@@ -466,33 +475,46 @@ noncomputable def regLocusSliceSndSliceHomeomorph :
     (Homeomorph.setCongr (𝒜.preimage_regLocusSplitTraceToFstSlice_sndSlice hIJ hJK).symm)
 
 @[simp]
-theorem coe_regLocusSliceSndSliceHomeomorph_apply (x : 𝒜.regLocusSlice (hIJ.trans hJK)) :
-    (𝒜.regLocusSliceSndSliceHomeomorph hIJ hJK x : 𝒜.regLocusSplitTrace hIJ hJK) =
+theorem coe_regLocusSliceSndSliceSplitTraceHomeomorph_apply
+    (x : 𝒜.regLocusSlice (hIJ.trans hJK)) :
+    (𝒜.regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK x : 𝒜.regLocusSplitTrace hIJ hJK) =
       𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK x := by
-  simp [regLocusSliceSndSliceHomeomorph, regLocusSliceToRegLocusSplitTrace]
+  simp [regLocusSliceSndSliceSplitTraceHomeomorph, regLocusSliceToRegLocusSplitTrace]
 
-/-- The homeomorphism `regLocusSliceSndSliceHomeomorph`, followed by the restriction of
+@[simp]
+theorem coe_regLocusSliceSndSliceSplitTraceHomeomorph_symm_apply :
+    letI := 𝒜.regLocusChartedSpace K
+    ∀ y : (𝒜.regLocusSplitTraceToFstSlice hIJ hJK ⁻¹'
+        (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).sndSlice),
+      ((𝒜.regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK).symm y : 𝒜.regLocus K) =
+        ((y : 𝒜.regLocusSplitTrace hIJ hJK) : 𝒜.regLocusSplitDomain hIJ hJK) := by
+  let := 𝒜.regLocusChartedSpace K
+  intro y
+  simp [regLocusSliceSndSliceSplitTraceHomeomorph]
+
+/-- The homeomorphism `regLocusSliceSndSliceSplitTraceHomeomorph`, followed by the restriction of
 `g₁ = regLocusSplitTraceToFstSlice` to the preimage of the second slice, is the inverse of
 `IsNormalCoordinate.sndSliceHomeomorph` of the split normal coordinate of `C_IK`. -/
-theorem restrictPreimage_comp_regLocusSliceSndSliceHomeomorph :
+theorem restrictPreimage_comp_regLocusSliceSndSliceSplitTraceHomeomorph :
     letI := 𝒜.regLocusChartedSpace K
     ((𝒜.regLocusSplitTraceToFstSlice hIJ hJK).restrictPreimage
         (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).sndSlice).comp
-        (𝒜.regLocusSliceSndSliceHomeomorph hIJ hJK).toContinuousMap =
+        (𝒜.regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK).toContinuousMap =
       (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
         ).sndSliceHomeomorph.symm.toContinuousMap := by
   let := 𝒜.regLocusChartedSpace K
   ext x
   simp
 
-/-- The homeomorphism `regLocusSliceSndSliceHomeomorph`, followed by the inclusion of the
-preimage of the second slice, is the inclusion `regLocusSliceToRegLocusSplitTrace` of `C_IK` into
-the common trace. -/
-theorem subtypeVal_comp_regLocusSliceSndSliceHomeomorph :
+/-- The homeomorphism `regLocusSliceSndSliceSplitTraceHomeomorph`, followed by the inclusion of
+the preimage of the second slice, is the inclusion `regLocusSliceToRegLocusSplitTrace` of `C_IK`
+into the common trace. -/
+theorem subtypeVal_comp_regLocusSliceSndSliceSplitTraceHomeomorph :
     letI := 𝒜.regLocusChartedSpace K
-    (ContinuousMap.subtypeVal _).comp (𝒜.regLocusSliceSndSliceHomeomorph hIJ hJK).toContinuousMap =
+    (ContinuousMap.subtypeVal _).comp
+        (𝒜.regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK).toContinuousMap =
       𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK :=
-  ContinuousMap.ext (𝒜.coe_regLocusSliceSndSliceHomeomorph_apply hIJ hJK)
+  ContinuousMap.ext (𝒜.coe_regLocusSliceSndSliceSplitTraceHomeomorph_apply hIJ hJK)
 
 /-- **`C_IK` onto the preimage of `ψ_JK⁻¹(C_IJ)`.** For `I ⊆ J ⊆ K`, write `g₂` for
 `regLocusSplitTraceToRegLocusSlice`. The homeomorphism from `C_IK` onto `g₂⁻¹(ψ_JK⁻¹(C_IJ))` that
@@ -510,6 +532,14 @@ theorem coe_regLocusSliceFootprintSplitTraceHomeomorph_apply
     (𝒜.regLocusSliceFootprintSplitTraceHomeomorph hIJ hJK x : 𝒜.regLocusSplitTrace hIJ hJK) =
       𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK x := by
   simp [regLocusSliceFootprintSplitTraceHomeomorph, regLocusSliceToRegLocusSplitTrace]
+
+@[simp]
+theorem coe_regLocusSliceFootprintSplitTraceHomeomorph_symm_apply
+    (y : (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK ⁻¹'
+      (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ))) :
+    ((𝒜.regLocusSliceFootprintSplitTraceHomeomorph hIJ hJK).symm y : 𝒜.regLocus K) =
+      ((y : 𝒜.regLocusSplitTrace hIJ hJK) : 𝒜.regLocusSplitDomain hIJ hJK) := by
+  simp [regLocusSliceFootprintSplitTraceHomeomorph]
 
 /-- The homeomorphism `regLocusSliceFootprintSplitTraceHomeomorph`, followed by the restriction of
 `g₂ = regLocusSplitTraceToRegLocusSlice` to the preimage of `ψ_JK⁻¹(C_IJ)`, is
