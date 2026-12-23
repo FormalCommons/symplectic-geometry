@@ -31,14 +31,14 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
   `m ↦ e⁻¹ (m ⊗ n)`.
 * `Module.Invertible.apply_linearMapEquivOfEquivTensor`: a linear map `f : M → P` satisfies
   `e (f m) = m ⊗ n` for the element `n` that corresponds to it.
-* `Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_left` and
-  `Module.Invertible.linearMapEquivOfEquivTensor_trans_congr_right`: naturality in `M` and in
+* `Module.Invertible.linearMapEquivOfEquivTensor_trans_rTensor` and
+  `Module.Invertible.linearMapEquivOfEquivTensor_trans_lTensor`: naturality in `M` and in
   `N`, for a linear equivalence applied to the left or the right factor of `M ⊗ N`.
 * `Module.Invertible.linearMapEquivOfEquivTensor_comp`: naturality in `P` and `N`, for linear
   maps `α : P → P'` and `β : N → N'` that the two equivalences intertwine.
-* `Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply`: through a decomposition
-  `P ≃ M₁ ⊗ Q`, `Q ≃ M₂ ⊗ N`, the element attached to a linear map `f : M → P`, with
-  `c : M₁ ⊗ M₂ ≃ M`, is obtained by currying `f ∘ c`, first in `M₁`, then in `M₂`.
+* `Module.Invertible.linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply`: through a
+  decomposition `P ≃ M₁ ⊗ Q`, `Q ≃ M₂ ⊗ N`, the element attached to a linear map `f : M → P`,
+  with `c : M₁ ⊗ M₂ ≃ M`, is obtained by currying `f ∘ c`, first in `M₁`, then in `M₂`.
 
 ## Main instances
 
@@ -80,10 +80,10 @@ theorem apply_linearMapEquivOfEquivTensor (e : P ≃ₗ[R] M ⊗[R] N) (f : M �
 element attached to `f : M' → P` through `P ≃ M ⊗ N ≃ M' ⊗ N` is the one attached to `f ∘ c`
 through `e`. -/
 @[simp]
-theorem linearMapEquivOfEquivTensor_trans_congr_left {M' : Type*} [AddCommMonoid M']
+theorem linearMapEquivOfEquivTensor_trans_rTensor {M' : Type*} [AddCommMonoid M']
     [Module R M'] [Module.Invertible R M'] (e : P ≃ₗ[R] M ⊗[R] N) (c : M ≃ₗ[R] M')
     (f : M' →ₗ[R] P) :
-    linearMapEquivOfEquivTensor (e ≪≫ₗ TensorProduct.congr c (LinearEquiv.refl R N)) f =
+    linearMapEquivOfEquivTensor (e ≪≫ₗ c.rTensor N) f =
       linearMapEquivOfEquivTensor e (f ∘ₗ c.toLinearMap) := by
   rw [← LinearEquiv.eq_symm_apply]
   ext m'
@@ -92,7 +92,7 @@ theorem linearMapEquivOfEquivTensor_trans_congr_left {M' : Type*} [AddCommMonoid
 /-- **Naturality in `N`.** For a linear equivalence `g : N ≃ N'`, the element attached to `f`
 through `P ≃ M ⊗ N ≃ M ⊗ N'` is the image under `g` of the one attached to `f` through `e`. -/
 @[simp]
-theorem linearMapEquivOfEquivTensor_trans_congr_right {N' : Type*} [AddCommMonoid N']
+theorem linearMapEquivOfEquivTensor_trans_lTensor {N' : Type*} [AddCommMonoid N']
     [Module R N'] (e : P ≃ₗ[R] M ⊗[R] N) (g : N ≃ₗ[R] N') (f : M →ₗ[R] P) :
     linearMapEquivOfEquivTensor (e ≪≫ₗ g.lTensor M) f =
       g (linearMapEquivOfEquivTensor e f) := by
@@ -118,16 +118,16 @@ and `M₂` invertible, and let `c : M₁ ⊗ M₂ ≃ M` with `M` invertible. Th
 `P ≃ M₁ ⊗ (M₂ ⊗ N) ≃ (M₁ ⊗ M₂) ⊗ N ≃ M ⊗ N`, a linear map `f : M → P` corresponds to the element
 that `e₂` attaches to the map `M₂ → Q` sending `m₂` to the element that `e₁` attaches to
 `m₁ ↦ f (c (m₁ ⊗ m₂))`: the curried form of `f ∘ c`, first in `M₁`, then in `M₂`. -/
-theorem linearMapEquivOfEquivTensor_congr_assoc_apply {M₁ M₂ Q : Type*} [AddCommMonoid M₁]
-    [AddCommMonoid M₂] [AddCommMonoid Q] [Module R M₁] [Module R M₂] [Module R Q]
+theorem linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply {M₁ M₂ Q : Type*}
+    [AddCommMonoid M₁] [AddCommMonoid M₂] [AddCommMonoid Q] [Module R M₁] [Module R M₂] [Module R Q]
     [Module.Invertible R M₁] [Module.Invertible R M₂] (e₁ : P ≃ₗ[R] M₁ ⊗[R] Q)
     (e₂ : Q ≃ₗ[R] M₂ ⊗[R] N) (c : M₁ ⊗[R] M₂ ≃ₗ[R] M) (f : M →ₗ[R] P) :
     linearMapEquivOfEquivTensor (e₁ ≪≫ₗ e₂.lTensor M₁ ≪≫ₗ
-        (TensorProduct.assoc R M₁ M₂ N).symm ≪≫ₗ TensorProduct.congr c (LinearEquiv.refl R N)) f =
+        (TensorProduct.assoc R M₁ M₂ N).symm ≪≫ₗ c.rTensor N) f =
       linearMapEquivOfEquivTensor e₂
         ((linearMapEquivOfEquivTensor e₁).toLinearMap ∘ₗ
           (TensorProduct.curry (f ∘ₗ c.toLinearMap)).flip) := by
-  rw [linearMapEquivOfEquivTensor_trans_congr_left, ← LinearEquiv.eq_symm_apply]
+  rw [linearMapEquivOfEquivTensor_trans_rTensor, ← LinearEquiv.eq_symm_apply]
   ext m₁ m₂
   simp [← apply_linearMapEquivOfEquivTensor]
 

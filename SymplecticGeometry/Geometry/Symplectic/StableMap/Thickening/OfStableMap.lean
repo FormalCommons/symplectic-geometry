@@ -89,27 +89,28 @@ theorem extend_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
         (fun γ _ ↦ hT γ) (fun γ _ ↦ m' γ) (fun γ _ ↦ hm₁ γ) (fun γ _ ↦ hm₂ γ) (fun γ _ ↦ b γ)
         (fun γ _ ↦ φ γ) =
       ofStableMap x A hT m' hm₁ hm₂ b φ := by
-  -- At every datum of `A`, in `A'` or not, the extension carries the given marking, point and
-  -- isomorphism.
-  have hd (γ : A) : extendFibreData (ofStableMap x A' (fun α ↦ hT ⟨α, h α.property⟩)
-      (fun α ↦ m' ⟨α, h α.property⟩) (fun α ↦ hm₁ ⟨α, h α.property⟩)
-      (fun α ↦ hm₂ ⟨α, h α.property⟩) (fun α ↦ b ⟨α, h α.property⟩)
-      (fun α ↦ φ ⟨α, h α.property⟩)) (fun γ _ ↦ m' γ) (fun γ _ ↦ b γ) (fun γ _ ↦ φ γ) γ =
-        ⟨m' γ, b γ, φ γ⟩ := by
-    by_cases hγ : γ.val ∈ A'
-    · exact extendFibreData_of_mem _ _ _ _ γ hγ
-    · exact extendFibreData_of_notMem _ _ _ _ γ hγ
-  dsimp only [extend, ofStableMap]
-  congr 1
-  · exact funext fun γ ↦ dite_eq_ite.trans (ite_self 0)
-  · exact funext fun γ ↦ congrArg Sigma.fst (hd γ)
-  · exact proof_irrel_heq _ _
-  · exact proof_irrel_heq _ _
-  · exact funext fun γ ↦ congrArg (fun d ↦ d.2.1) (hd γ)
-  · refine Function.hfunext rfl fun γ γ' hγ ↦ ?_
-    cases eq_of_heq hγ
-    exact congr_arg_heq (fun d ↦ d.2.2) (hd γ)
-  · exact proof_irrel_heq _ _
+  refine ext ((extend_toSmoothNodalMap ..).trans (ofStableMap_toSmoothNodalMap ..).symm)
+    ((extend_p ..).trans (ofStableMap_p ..).symm) (funext fun γ ↦ ?_) (fun γ ↦ ?_)
+    (funext fun γ ↦ ?_) (fun γ ↦ ?_) <;> by_cases hγ : γ.val ∈ A'
+  -- `rw` cannot find the extension in these goals, whose hypotheses on it match the stated
+  -- ones only up to `ofStableMap_curve` and `ofStableMap_u`, so its projection lemmas are
+  -- applied with `Eq.trans` and `HEq.trans`.
+  · refine (extend_e_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_
+    rw [ofStableMap_e, ofStableMap_e]
+  · refine (extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_
+    rw [ofStableMap_e]
+  · refine heq_of_eq ((extend_marking_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_)
+    rw [ofStableMap_marking, ofStableMap_marking]
+  · refine heq_of_eq ((extend_marking_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_)
+    rw [ofStableMap_marking]
+  · refine (extend_b_of_mem _ _ _ _ _ _ _ _ γ hγ).trans ?_
+    rw [ofStableMap_b, ofStableMap_b]
+  · refine (extend_b_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans ?_
+    rw [ofStableMap_b]
+  · refine (extend_φ_of_mem _ _ _ _ _ _ _ _ γ hγ).trans (heq_of_eq ?_)
+    rw [ofStableMap_φ, ofStableMap_φ]
+  · refine (extend_φ_of_notMem _ _ _ _ _ _ _ _ γ hγ).trans (heq_of_eq ?_)
+    rw [ofStableMap_φ]
 
 /-- **Extending the thickened map of a stable map for no data**, by markings, points and
 isomorphisms at the data of `A`, gives the thickened map of `x` for `A`: the case `A' = ∅` of

@@ -207,6 +207,22 @@ namespace ThickenedMap
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
 
+/-- **Extensionality of thickened maps**: two thickened maps are equal when they have the same
+smooth nodal map, parameter, vectors and points of the bases, and, at each datum, the same marking
+and isomorphism to the fibre. The markings and the isomorphisms are compared as heterogeneous
+equalities, since their types depend on the curve and on the marking and point of the base. -/
+@[ext]
+theorem ext {x y : ThickenedMap Jfam β A} (h : x.toSmoothNodalMap = y.toSmoothNodalMap)
+    (hp : x.p = y.p) (he : x.e = y.e) (hm : ∀ α, x.marking α ≍ y.marking α) (hb : x.b = y.b)
+    (hφ : ∀ α, x.φ α ≍ y.φ α) : x = y := by
+  obtain ⟨_, _, _, _, mx, _, _, _, φx, _⟩ := x
+  obtain ⟨_, _, _, _, my, _, _, _, φy, _⟩ := y
+  dsimp only at h hp he hm hb hφ
+  subst h hp he hb
+  obtain rfl : mx = my := funext fun α ↦ eq_of_heq (hm α)
+  obtain rfl : φx = φy := funext fun α ↦ eq_of_heq (hφ α)
+  rfl
+
 /-- The `k`-th extra mark of a datum `α` is a point that the map of a thickened map sends into the
 divisor of `α`. -/
 theorem marking_point_inr_mem_transversePoints (x : ThickenedMap Jfam β A) (α : A)
