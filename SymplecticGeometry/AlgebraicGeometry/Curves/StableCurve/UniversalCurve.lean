@@ -167,7 +167,7 @@ whose four projections are distinct, or distinct away from the last two, with cr
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_some`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark`: the cross ratios of the tree with
   the new mark, on the old marks and on any quadruple of marks.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_snoc`: the cross ratio of three
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_snocNone`: the cross ratio of three
   marks that project onto a component at distinct points, followed by the new mark, is the cross
   ratio of their projections with that of the point.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
@@ -382,7 +382,7 @@ theorem crossRatios_addMark (x : GluedCurve C.data) {q : Fin 4 ↪ Option L} {v 
 project onto a component `v` of `C` at pairwise distinct points, the cross ratio of the quadruple
 `some (t 0), some (t 1), some (t 2), none` in `C.addMark x` is the cross ratio of these three
 projections with the projection of `x` onto `v`. -/
-theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 ↪ L}
+theorem crossRatios_addMark_snocNone (x : GluedCurve C.data) {v : C.V} {t : Fin 3 ↪ L}
     (ht : Function.Injective fun k ↦ C.pointToward v (t k)) :
     (C.addMark x).crossRatios t.snocNone =
       OnePoint.crossRatio (C.pointToward v (t 0)) (C.pointToward v (t 1)) (C.pointToward v (t 2))
@@ -461,7 +461,7 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
   -- mark, have the cross ratio of their projections onto `v` with that of the point.
   obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
   have h := congrFun hxy q.snocNone
-  rw [C.crossRatios_addMark_snoc _ hq, C.crossRatios_addMark_snoc _ hq] at h
+  rw [C.crossRatios_addMark_snocNone _ hq, C.crossRatios_addMark_snocNone _ hq] at h
   exact (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hq)).injective h
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj`.** For a stable tree
