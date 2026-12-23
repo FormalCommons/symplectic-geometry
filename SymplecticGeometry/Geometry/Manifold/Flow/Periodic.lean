@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
@@ -25,10 +26,11 @@ A periodic solution of a `C^n` field is moreover a `C^n` curve
 `TauCeti.contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent`.
 
 A `T`-periodic solution, contractible or not, is a loop on the circle `AddCircle T`
-(`TauCeti.periodicSolutionLoop`), which sends the class of `t` to `γ t`. For a contractible
-`1`-periodic solution, its loop read back on the unit interval by Tau Ceti's
-`ContinuousMap.toLoop` is Tau Ceti's `TauCeti.orbitLoop`
-(`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`).
+(`TauCeti.periodicSolutionLoop`, the library's `Function.Periodic.toAddCircle` of it), which sends
+the class of `t` to `γ t`. For a contractible `1`-periodic solution, its loop read back on the unit
+interval by Tau Ceti's `ContinuousMap.toLoop` is Tau Ceti's `TauCeti.orbitLoop`
+(`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
+`Function.Periodic.toLoop_toAddCircle_apply`.
 -/
 
 public section
@@ -78,16 +80,21 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The **loop of a `T`-periodic solution** `γ`, of any free homotopy class, as a map from the
 circle `AddCircle T`: the class of `t` goes to `γ t`. -/
 def periodicSolutionLoop (γ : periodicSolutions X T) : C(AddCircle T, M) :=
-  ⟨(periodic_of_mem_periodicSolutions γ.property).lift,
-    (QuotientAddGroup.isQuotientMap_mk _).continuous_iff.2
-      (continuous_of_mem_periodicSolutions γ.property)⟩
+  (periodic_of_mem_periodicSolutions γ.property).toAddCircle
+    (continuous_of_mem_periodicSolutions γ.property)
+
+omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
+theorem periodicSolutionLoop_def (γ : periodicSolutions X T) :
+    periodicSolutionLoop γ = (periodic_of_mem_periodicSolutions γ.property).toAddCircle
+      (continuous_of_mem_periodicSolutions γ.property) :=
+  (rfl)
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The loop of a periodic solution `γ` sends the class of `t` to `γ t`. -/
 @[simp]
 theorem periodicSolutionLoop_coe (γ : periodicSolutions X T) (t : ℝ) :
-    periodicSolutionLoop γ t = γ.val t :=
-  (periodic_of_mem_periodicSolutions γ.property).lift_coe t
+    periodicSolutionLoop γ t = γ.val t := by
+  rw [periodicSolutionLoop_def, Function.Periodic.toAddCircle_coe]
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The loop of a contractible `1`-periodic solution, read on `AddCircle 1` and back on the unit
@@ -96,6 +103,7 @@ theorem toLoop_periodicSolutionLoop_apply_eq_orbitLoop (γ : contractiblePeriodi
     (t : unitInterval) :
     (periodicSolutionLoop ⟨γ.val, contractiblePeriodicSolutions_subset γ.property⟩).toLoop t =
       orbitLoop γ t := by
-  rw [ContinuousMap.toLoop_apply, mul_one, periodicSolutionLoop_coe, orbitLoop_apply]
+  rw [periodicSolutionLoop_def, Function.Periodic.toLoop_toAddCircle_apply,
+    Function.Periodic.loop_apply, zero_add, mul_one, orbitLoop_apply]
 
 end TauCeti
