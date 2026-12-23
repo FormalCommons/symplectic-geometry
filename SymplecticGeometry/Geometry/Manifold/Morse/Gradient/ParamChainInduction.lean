@@ -60,12 +60,12 @@ by the step.
   steps between them that produced it come with what
   `BoxChainData.IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds` asks of them, apart from
   the reading of the flow, which follows from that of `D`; so that lemma applies at every box.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains`: the
-  member map of a chart of the induction sends into its set of members every chain whose
-  entrance points into the boxes `1, …, k` lie in given neighbourhoods of the points at which
-  the steps of the induction enter these boxes, and whose entrance point into box `0` has its
-  stable reading in the base set, by induction on the steps; `HasChainExitGraphs.apply_eq`
-  gives this only on the values of the chart.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_mem_of_mem_paramChains`:
+  there are neighbourhoods of the points at which the steps of the induction enter the boxes
+  `1, …, k` such that the member map of a chart of the induction sends into its set of members
+  every chain whose entrance points into these boxes lie in them and whose entrance point into
+  box `0` has its stable reading in the base set; `HasChainExitGraphs.apply_eq` gives this
+  only on the values of the chart.
 
 ## Main definitions
 
@@ -659,10 +659,7 @@ in `S₀`.
 
 So the member condition of `BoxChainData.HasChainExitGraphs`, which
 `BoxChainData.HasChainExitGraphs.apply_eq` gives only on the values of the chart, holds for all
-chains near the broken chain. At box `k + 1` the members are the parameter of box `k`, which
-lies in `[0, a'] ⊆ [0, τ₁]`, the member of the first `k + 1` pieces, a chain of the data before
-the step, and the slice coordinate of the entrance point into box `k + 1`, which is continuous
-at `φ (T (k + 1)) (w k)` and vanishes there. -/
+chains near the broken chain. -/
 theorem exists_forall_mem_of_mem_paramChains
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
     ∃ N : ℕ → Set M, (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
@@ -686,13 +683,16 @@ theorem exists_forall_mem_of_mem_paramChains
         refine hπ.continuousAt.preimage_mem_nhds ?_
         rw [hπ0]
         exact closedBall_mem_nhds _ hδ₁'
+    -- At box `k + 1` the members are the parameter of box `k`, which lies in
+    -- `[0, a'] ⊆ [0, τ₁]`, the member of the first `k + 1` pieces, a chain of the data before
+    -- the step, and the slice coordinate of the entrance point into box `k + 1`, which is
+    -- continuous at `φ (T (k + 1)) (w k)` and vanishes there.
     -- The first `k + 1` pieces form a chain of the data before the step.
-    have hτ : ∀ j, c.2.1 j ∈ Icc 0 a' := fun j ↦ (mem_pieceChains_iff _ |>.1 hc j).1
-    obtain ⟨hpre, -⟩ := mem_pieceChains_succ _ |>.1 hc
-    have hpre' := (Set.ext_iff.1 (paramChains_updateBox
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (Γ := Γ) (I := Icc 0 a') ρ₂ r' T'
-      (le_refl (k + 1))) _).1
-      ((Set.ext_iff.1 (paramChains_update_of_le _ (I := Icc 0 a') _ (le_refl (k + 1))) _).1 hpre)
+    have hτ : ∀ j, c.2.1 j ∈ Icc 0 a' := param_mem_of_mem_pieceChains _ hc
+    have hpre' := mem_paramChains_of_snoc_mem_paramChains_updateBox
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (Γ := Γ)
+      (x₀ := c.1) (b := c.2.1 (Fin.last _)) (q := c.2.2 (Fin.last _))
+      (by rwa [Fin.snoc_init_self, Fin.snoc_init_self])
     refine ⟨⟨(hτ _).1, (hτ _).2.trans hs.le_τ₁⟩,
       hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ hpre') (fun j hj ↦ ?_) ?_, ?_⟩
     · have := hcN j.castSucc hj
