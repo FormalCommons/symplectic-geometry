@@ -697,7 +697,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
 read by its chart, and the entrance disc `γ'` map the closed ball of radius `ρ₀ j ≤ r j` into
 that of radius `r j`. Let `q` be a piece of box `j` along `γ'` with parameter `b > 0`, so with box
 time `-Real.log b`, and `0 ≤ t ≤ -Real.log b`. If a point `(z₁, w)` of the box with
-`‖w‖ ≤ ρ₀ j` is read as the image of the entrance point of `q` under the flow for the time `t`,
+`‖w‖ ≤ r j` is read as the image of the entrance point of `q` under the flow for the time `t`,
 then its orbit under `Φ j` stays in the box over `[0, -Real.log b - t]`: it is the rest of the
 orbit of the piece. -/
 theorem forall_flow_mem_of_mem_boxPieces_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
@@ -709,7 +709,7 @@ theorem forall_flow_mem_of_mem_boxPieces_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
     (hγ' : MapsTo γ' (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j))) (hρr : D.ρ₀ j ≤ D.r j)
     {X : Set ((D.B j).stable × (D.B j).unstable)} {b : ℝ} (hb : 0 < b) {q : M × M}
     (hq : q ∈ D.boxPieces j γ' X b) {t : ℝ} (ht : 0 ≤ t) (htb : t ≤ -Real.log b)
-    {w : (D.B j).unstable} (hw : w ∈ closedBall 0 (D.ρ₀ j))
+    {w : (D.B j).unstable} (hw : w ∈ closedBall 0 (D.r j))
     {z₁ : (D.B j).stable} (hz₁ : z₁ ∈ closedBall 0 (D.r j))
     (he : (D.B j).read (z₁, w) = negGradientFlow g hf t q.1) :
     ∀ u ∈ Icc 0 (-Real.log b - t),
@@ -723,7 +723,7 @@ theorem forall_flow_mem_of_mem_boxPieces_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
     fun u hu ↦ hseg u ⟨hu.1, hu.2.trans htb⟩
   have ht' := hseg' t ⟨ht, le_rfl⟩
   have heq : (z₁, w) = D.Φ j t (γ' w₀, w₀) :=
-    (D.B j).injOn_read hread ⟨hz₁, closedBall_subset_closedBall hρr hw⟩ ht'
+    (D.B j).injOn_read hread ⟨hz₁, hw⟩ ht'
       (he.trans (D.readsFlow_def.1 hΦ j t _ ht hseg'))
   intro u hu
   rw [heq, ← hΦj.map_add u hu.1 t ht _ hy₀ ht']
@@ -862,7 +862,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
     rw [Real.log_mul hb0.ne' (Real.exp_pos t).ne', Real.log_exp, Real.log_one] at hl
     linarith
   have := forall_flow_mem_of_mem_boxPieces_of_pos hΦ (by rwa [hr₁]) (by rwa [hr₁]) hΓr'
-    (by rwa [hρ₁, hr₁]) hb0 hq ht htb (by rwa [hρ₁]) (by rwa [hr₁]) he
+    (by rwa [hρ₁, hr₁]) hb0 hq ht htb (by rw [hr₁]; exact closedBall_subset_closedBall hρ₂ hw)
+    (by rwa [hr₁]) he
   rwa [hr₁] at this
 
 /-- **Moving the last entrance point of a chain of the step's output back along its orbit.**
