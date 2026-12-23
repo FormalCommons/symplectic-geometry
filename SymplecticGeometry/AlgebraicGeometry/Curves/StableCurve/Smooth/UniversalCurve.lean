@@ -374,9 +374,7 @@ theorem coe_snd_fibreCoordChart_eq_crossRatio {w : Moduli (Option L)} {t t' : Fi
   have key := normalizedCoords_none_eq_crossRatio_normalizedCoords_proj h w
     (injective_normalizedCoords_proj_of_mem_uniqueCoordLocus h
       ((mem_fibreCoordChart_source_iff h t).1 ht).1 ((mem_fibreCoordChart_source_iff h t').1 ht').1)
-  rw [normalizedCoords_of_notMem w.val t'.none_notMem_range_trans_some,
-    normalizedCoords_of_notMem w.val t.none_notMem_range_trans_some,
-    ← Function.Embedding.snocNone_def, ← Function.Embedding.snocNone_def] at key
+  rw [normalizedCoords_trans_some_none, normalizedCoords_trans_some_none] at key
   rw [coe_snd_fibreCoordChart h t' ht', coe_snd_fibreCoordChart h t ht]
   exact key
 
@@ -800,8 +798,7 @@ theorem contMDiffAt_normalizedCoords_curveSmoothLocus {y₀ : curveSmoothLocus L
     exact ((Moduli.contMDiff_normalizedCoords t i).comp
       (isSubmersion_proj_curveSmoothLocus L).contMDiff).contMDiffAt
   | none =>
-    simp only [normalizedCoords_of_notMem _ t.none_notMem_range_trans_some,
-      ← Function.Embedding.snocNone_def]
+    simp only [normalizedCoords_trans_some_none]
     refine (OnePoint.contMDiffAt_iff_of_ne_infty (f := fun y : curveSmoothLocus L ↦
       ((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone)
       ((mem_fibreCoordChart_source_iff hL.out t).1 ht).2).2

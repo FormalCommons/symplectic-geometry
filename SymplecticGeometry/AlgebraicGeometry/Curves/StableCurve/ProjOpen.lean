@@ -361,8 +361,7 @@ theorem eventually_mem_uniqueCoordLocus {x : Moduli (Option L)} {t' : Fin 3 ↪ 
   have hnone (y : Moduli (Option L)) :
       N t y none = (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone := by
     simp only [hN]
-    rw [normalizedCoords_of_notMem _ t.none_notMem_range_trans_some,
-      ← Embedding.snocNone_def]
+    exact normalizedCoords_trans_some_none _ t
   have hself (s : Fin 3 ↪ L) (y : Moduli (Option L)) (k : Fin 3) :
       N s y (Option.some (s k)) = ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] k :=
     normalizedCoords_apply_self _ (s.trans Embedding.some) k
