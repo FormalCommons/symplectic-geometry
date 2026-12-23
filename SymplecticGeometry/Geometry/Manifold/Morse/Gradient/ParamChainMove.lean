@@ -71,6 +71,8 @@ value.
   `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg`:
   the same for `τ ∈ [0, a] ^ (k + 1)` with `0 < τ k`, under the property
   `IsDeterminedByLastEntrance`.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snd_last_eq_read_zero`: when the last box
+  parameter vanishes, the last exit point of `P (τ, y, v)` is the point read from `(0, v)`.
 * `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonneg`,
   `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`:
   the same moves for `τ k = 0`, the last box parameter staying `0`, under
@@ -229,15 +231,11 @@ private theorem HasChainExitGraphs.update_negGradientFlow_eq_of_read_eq
   have hentr := D.fst_eq_of_mem_boxPieces_of_snd_eq hΦ hbt hb₁ hmoved hlast'' hexit.symm
   dsimp only at hentr
   obtain ⟨h₁, hinit⟩ := hdet τ hτ rfl τ'' hτ'' (Fin.init_update_last τ b) v hv v'' hv'' hentr
+  have hq : ((x.2.2 (Fin.last k)).1, negGradientFlow g hf t (x.2.2 (Fin.last k)).2) =
+      x''.2.2 (Fin.last k) := Prod.ext hentr hexit.symm
   refine Prod.ext h₁ (Prod.ext hx''₂.symm ?_)
-  funext i
-  refine Fin.lastCases ?_ (fun j ↦ ?_) i
-  · dsimp only
-    rw [Function.update_self]
-    exact Prod.ext hentr hexit.symm
-  · dsimp only
-    rw [Function.update_of_ne (Fin.castSucc_lt_last j).ne]
-    exact congr_fun hinit j
+  rw [← Fin.snoc_init_self (Function.update _ _ _), Fin.init_update_last, Function.update_self,
+    hinit, hq, Fin.snoc_init_self]
 
 variable {D} in
 /-- The common proof of
@@ -531,6 +529,22 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg (hΦ : D.R
       hv₂) hv ht hseg
 
 variable {D} in
+/-- **The last exit at a broken last box.** Along a parametrization of chains with exit graphs
+(`BoxChainData.HasChainExitGraphs`), if `τ ∈ [0, a] ^ (k + 1)` has last box parameter
+`τ k = 0`, then the chain `P (τ, y, v)` leaves box `k` at the point read from `(0, v)`: the exit
+graphs vanish at the parameter `0`. -/
+theorem HasChainExitGraphs.snd_last_eq_read_zero {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {τ : Fin (k + 1) → ℝ}
+    (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hb : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
+    {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) :
+    ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (0, v) := by
+  rw [hE.read_exit τ hτ y hy v hv, hb, hE.isBoxExitGraphs.apply_zero (hE.mapsTo ⟨hτ, hy⟩) hv]
+
+variable {D} in
 /-- The common step of
 `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonneg` and
 `…_of_nonpos`: for `τ` with `τ k = 0`, if the point read from `(0, v'')` is the image of the
@@ -556,25 +570,18 @@ private theorem IsIndependentOfExitAtBrokenLast.update_negGradientFlow_eq_of_rea
   set x'' := P (τ, y, v'')
   obtain ⟨h₁, hinit⟩ :=
     (D.isIndependentOfExitAtBrokenLast_def k a S P).1 hind τ hτ hb y hy v hv v'' hv''
-  -- At a broken last box, the last exit point is read from a point of the unstable factor.
-  have hread_exit : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-      ((P (τ, y, w)).2.2 (Fin.last k)).2 = (D.B k).read (0, w) := fun w hw ↦ by
-    rw [hE.read_exit τ hτ y hy w hw, hb,
-      hE.isBoxExitGraphs.apply_zero (hE.mapsTo (mk_mem_prod hτ hy)) hw]
   -- The last pieces enter box `k` at the image of the end of the first `k` pieces.
   have hentr : (x.2.2 (Fin.last k)).1 = (x''.2.2 (Fin.last k)).1 := by
     rw [(D.mem_pieceChains_succ.1 (hP.mem_paramChains (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.2,
       (D.mem_pieceChains_succ.1 (hP.mem_paramChains (τ, y, v'') ⟨hτ, hy, hv''⟩)).2.2.2, h₁,
       hinit]
+  -- At a broken last box, the last exit points are read from points of the unstable factor.
+  have hq : ((x.2.2 (Fin.last k)).1, negGradientFlow g hf t (x.2.2 (Fin.last k)).2) =
+      x''.2.2 (Fin.last k) := Prod.ext hentr (by
+    rw [hE.snd_last_eq_read_zero hτ hb hy hv, hE.snd_last_eq_read_zero hτ hb hy hv'', hread])
   refine Prod.ext h₁ (Prod.ext (hP.snd_fst_apply τ hτ y hy v'' hv'').symm ?_)
-  funext i
-  refine Fin.lastCases ?_ (fun j ↦ ?_) i
-  · dsimp only
-    rw [Function.update_self]
-    exact Prod.ext hentr (by rw [hread_exit v hv, hread_exit v'' hv'', hread])
-  · dsimp only
-    rw [Function.update_of_ne (Fin.castSucc_lt_last j).ne]
-    exact congr_fun hinit j
+  rw [← Fin.snoc_init_self (Function.update _ _ _), Fin.init_update_last, Function.update_self,
+    hinit, hq, Fin.snoc_init_self]
 
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization forward along its orbit, when the last
