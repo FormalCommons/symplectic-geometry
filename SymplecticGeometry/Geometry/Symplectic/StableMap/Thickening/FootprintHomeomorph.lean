@@ -33,9 +33,6 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
   the continuity of `f` from `thickened.continuousAt_chartRead_fiberTransport`, and the
   transversality at `c₀` from the slice there being `x₀.u`.
-* `SymplecticGeometry.StableMap.thickened.eventually_forall_u_notMem`: if `x₀.u` misses a closed
-  set `K` of `M`, so does `x.u` for every representative `x` of every class near `c₀`. This is
-  `thickened.eventually_inter_subset` with `S = K ×ˢ univ` and `W = ∅`.
 
 ## References
 
@@ -80,38 +77,6 @@ theorem thickened.chartRead_fiberTransport_normalizationLift_mk (α : A)
       (α.val.chart.proj_incl_normalizationLift (x₀.b α) hzf))]
   exact thickened.chartRead_mk α x₀ hx₀
     (by rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
-
-section Avoidance
-
-variable [TopologicalSpace P]
-
-/-- **Representatives of nearby classes keep missing a closed set.** Let `x₀` be a thickened map
-of the thickened space of `A`, for `A` with a datum `α`, and let `K` be a closed subset of `M`
-that `x₀.u` misses. Then for every class `c` in a neighbourhood of the class of `x₀`, every
-thickened map `x` of class `c` has `x.u` missing `K`. -/
-theorem thickened.eventually_forall_u_notMem (α : A) (x₀ : ThickenedMap Jfam β A)
-    (hx₀ : Finite (CategoryTheory.Aut x₀)) {K : Set M} (hK : IsClosed K)
-    (h : ∀ z, x₀.u z ∉ K) :
-    ∀ᶠ c in 𝓝 (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀),
-      ∀ (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)),
-        CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c → ∀ z, x.u z ∉ K := by
-  -- The points of the image in the charts over `K` have their `α`-coordinates in `∅`.
-  have h₀ : ((graph Jfam β A (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀)).2.1 :
-      Set (M × ((γ : A) → γ.val.chart.X))) ∩ K ×ˢ Set.univ ⊆
-        (fun q ↦ q.2 α) ⁻¹' (∅ : Set α.val.chart.X) := by
-    rintro q ⟨hq, hqK, -⟩
-    rw [graph_mk] at hq
-    obtain ⟨w, rfl⟩ := x₀.mem_chartImage_iff.mp hq
-    exact h w hqK
-  filter_upwards [thickened.eventually_inter_subset α (hK.prod isClosed_univ) isOpen_empty h₀]
-    with c hc x hx hxc z hz
-  subst hxc
-  have hm : (x.u z, fun γ ↦ x.chartPoint γ z) ∈
-      (graph Jfam β A (CategoryTheory.ObjectProperty.IsoClasses.mk x hx)).2.1 :=
-    graph_mk x hx ▸ x.mk_mem_chartImage z
-  exact hc ⟨hm, hz, Set.mem_univ _⟩
-
-end Avoidance
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
