@@ -72,11 +72,12 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
 /-- **Moving the last entrance point of a chain of the step's output forward, with one time
 bound near the broken chain.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a'`, `ν` through box
 `k + 1` for `D' = D.updateBox (k + 1) ρ₂ r' T`, the discs
-`Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)` and the semiflow `Φ k` be as in
-`BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem_ball`, and
-let `Φ (k + 1)` be a semiflow on the box of radius `r'` whose time-`s` maps, `0 < s ≤ 1`, satisfy
-the box estimates `FlowBoxEstimates`. Let the exit vector `z` of the broken chain have
-`‖z‖ < r k`, let `ε' > 0` and let `ε > 0`.
+`Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`, the semiflow `Φ k` and the charts be as in
+`BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`, with
+`(t, w) ↦ Φ k t w` continuous on `[0, 1]` times the box of radius `r k`, and let `Φ (k + 1)` be a
+semiflow on the box of radius `r'` whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates
+`FlowBoxEstimates` (these maps then keep the stable axis, which that lemma assumes). Let the exit
+vector `z` of the broken chain have `‖z‖ < r k`, let `ε' > 0` and let `ε > 0`.
 
 Then there are `ε₀ > 0`, `a₀ > 0` and `η > 0` with the following property. Let
 `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first point
@@ -166,7 +167,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
   have hε₀' : ε₀ < ε' := (min_le_left _ _).trans_lt (by linarith)
   -- The stable part of the exit coordinate is small for a small parameter of box `k`.
   obtain ⟨a₂, ha₂, ha₂s⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (eventuallyFlatOn_iff.1 hE.isBoxExitGraphs.eventuallyFlatOn ⟨ρ, hρ0.le⟩ hρ0)
+    (hE.isBoxExitGraphs.eventuallyFlatOn.eventually_norm_le hρ0)
   have hKbox : closedBall (0 : (D.B k).stable) ρ ×ˢ closedBall (0 : (D.B k).unstable) ρ ⊆
       closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) :=
     prod_mono (closedBall_subset_closedBall hρr'.le) (closedBall_subset_closedBall hρr'.le)
@@ -190,7 +191,7 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
   have hvz' : v ∈ closedBall z ε' := mem_closedBall_iff_norm.2 (hvz.trans hε₀').le
   have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
   have hhρ : ‖h (m (τ, y)) (τ (Fin.last k)) v‖ ≤ ρ :=
-    (ha₂s ⟨(hτ _ trivial).1, hτa₀.trans_le (min_le_left _ _)⟩ _ hmA).2 v hv
+    ha₂s ⟨(hτ _ trivial).1, hτa₀.trans_le (min_le_left _ _)⟩ _ hmA v hv
   refine hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt hP hE hdet
     hind hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hFB.flowConeEstimates.snd_apply_eq_zero hread' hx hτ
     hτT hy hv hPx hb hvz' (hclose τ hτ hτT y hy v hv hvz.le) ht hbt₁ htI hbtI
