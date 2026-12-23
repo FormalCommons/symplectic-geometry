@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
 import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBrokenPassage
 
 /-!
 # Moving the last exit point of a chain of a parametrization along its orbit
@@ -45,9 +46,10 @@ strictly inside the box has a preimage on it
 last piece is the image of the end of the first `k` pieces under the transition, so it does not
 change either.
 
-The file also moves the passage between two boxes of a chain along its orbit, and, when the
-disc of box `k + 1` is the disc `SymplecticGeometry.BoxChainData.succDisc` of the step, the
-passage that follows a value `P (τ, y, v)`. There the moved value is `P (τ'', y, v'')`, and `v''`
+The file also moves the passage between two boxes along its orbit when the disc of box `k + 1`
+is the disc `SymplecticGeometry.BoxChainData.succDisc` of the step and the passage follows a
+value `P (τ, y, v)`, by `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_fst_mem_paramChains`
+(`ParamChainBrokenPassage.lean`). There the moved value is `P (τ'', y, v'')`, and `v''`
 stays close to `v` for short times, since the chart of box `k` and the flow are continuous; so an
 exit coordinate near `v` that the transition carries to that disc gives the disc on the moved
 value.
@@ -73,11 +75,6 @@ value.
   `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`:
   the same moves for `τ k = 0`, the last box parameter staying `0`, under
   `IsIndependentOfExitAtBrokenLast`.
-* `SymplecticGeometry.BoxChainData.snoc_snoc_negGradientFlow_mem_paramChains`: moving the
-  passage from box `k` to box `k + 1` of a chain of `paramChains` along its orbit by a time `t`,
-  with the parameters of the two boxes multiplied by `Real.exp (-t)` and `Real.exp t`, gives
-  again a chain of `paramChains`, when the moved orbit segments stay in their boxes and the moved
-  entrance point lies on the disc of box `k + 1`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.eventually_norm_sub_lt`: when the last exit
   point of `P (τ, y, v)` moves along its orbit for a short time, the exit coordinate `v` moves
   little.
@@ -674,52 +671,6 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
       (mem_closedBall_zero_iff.2 (hv''.trans hv.le)) ?_⟩
   rw [← hΦeq, ← D.readsFlow_def.1 hΦ k _ _ (neg_nonneg.2 ht) hseg, ← Flow.map_add,
     add_neg_cancel, Flow.map_zero_apply]
-
-/-- **Moving the passage between two boxes along its orbit.** Let each `Φ j` read the flow in box
-`j` (`BoxChainData.ReadsFlow`), and let `(x₀, snoc (snoc τ a) b, snoc (snoc p q₁) q₂)` be a chain
-through the first `k + 2` boxes with box parameters in `I` along the discs `Γ`
-(`BoxChainData.paramChains`), with `0 < a ≤ 1` and `0 < b ≤ 1`. Let `t` be a time with
-`a * Real.exp (-t)` and `b * Real.exp t` in `I` and `≤ 1`, such that:
-* the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `a` and
-  `a * Real.exp (-t)`, and the orbit of `Φ k` from each point of that disc read as the entrance
-  point `q₁.1` stays in the box over the new box time `-Real.log (a * Real.exp (-t))`;
-* the image of the entrance point `q₂.1` of box `k + 1` under the flow for the time `t` is read
-  from a point `(γ'' w, w)`, `‖w‖ ≤ ρ₀ (k + 1)`, of the disc `γ''` that `Γ (k + 1)` gives at the
-  parameter `b * Real.exp t` on the moved chain through the first `k + 1` boxes, and the orbit of
-  `Φ (k + 1)` from that point stays in the box over the new box time
-  `-Real.log (b * Real.exp t)`.
-
-Then the chain with the same first point and first `k` pieces, the exit point `q₁.2` of box `k`
-and the entrance point `q₂.1` of box `k + 1` moved by the flow for the time `t`, the exit point
-of box `k + 1` unchanged, and the parameters `a * Real.exp (-t)` and `b * Real.exp t` at boxes
-`k` and `k + 1`, is again a chain of `D.paramChains Γ I (k + 2)`. -/
-theorem snoc_snoc_negGradientFlow_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} {k : ℕ}
-    {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {a b t : ℝ} {q₁ q₂ : M × M}
-    (hx : (x₀, (Fin.snoc (Fin.snoc τ a) b : Fin (k + 2) → ℝ),
-      (Fin.snoc (Fin.snoc p q₁) q₂ : Fin (k + 2) → M × M)) ∈ D.paramChains Γ I (k + 2))
-    (ha : 0 < a) (ha₁ : a ≤ 1) (hat₁ : a * Real.exp (-t) ≤ 1) (hatI : a * Real.exp (-t) ∈ I)
-    (hb : 0 < b) (hb₁ : b ≤ 1) (hbt₁ : b * Real.exp t ≤ 1) (hbtI : b * Real.exp t ∈ I)
-    (hΓ : Γ k x₀ τ p (a * Real.exp (-t)) = Γ k x₀ τ p a)
-    (hseg : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.ρ₀ k),
-      (D.B k).read (Γ k x₀ τ p a w, w) = q₁.1 →
-        ∀ u ∈ Icc 0 (-Real.log (a * Real.exp (-t))),
-          D.Φ k u (Γ k x₀ τ p a w, w) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k))
-    (he : ∃ w ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-      (D.B (k + 1)).read (Γ (k + 1) x₀ (Fin.snoc τ (a * Real.exp (-t)))
-          (Fin.snoc p (q₁.1, negGradientFlow g hf t q₁.2)) (b * Real.exp t) w, w) =
-        negGradientFlow g hf t q₂.1 ∧
-      ∀ u ∈ Icc 0 (-Real.log (b * Real.exp t)),
-        D.Φ (k + 1) u (Γ (k + 1) x₀ (Fin.snoc τ (a * Real.exp (-t)))
-            (Fin.snoc p (q₁.1, negGradientFlow g hf t q₁.2)) (b * Real.exp t) w, w) ∈
-          closedBall 0 (D.r (k + 1)) ×ˢ closedBall 0 (D.r (k + 1))) :
-    (x₀, (Fin.snoc (Fin.snoc τ (a * Real.exp (-t))) (b * Real.exp t) : Fin (k + 2) → ℝ),
-      (Fin.snoc (Fin.snoc p (q₁.1, negGradientFlow g hf t q₁.2))
-        (negGradientFlow g hf t q₂.1, q₂.2) : Fin (k + 2) → M × M)) ∈
-        D.paramChains Γ I (k + 2) :=
-  D.snoc_negGradientFlow_fst_mem_paramChains hΦ hx
-    (D.snoc_negGradientFlow_snd_mem_paramChains hΦ (D.mem_pieceChains_snoc.1 hx).1 ha ha₁ hat₁
-      hatI hΓ hseg)
-    (by simp only [chainEnd_succ, Fin.snoc_last]) hb hb₁ hbt₁ hbtI he
 
 variable {D} in
 /-- **The exit coordinate moves little when the last exit point moves for a short time.** Let
