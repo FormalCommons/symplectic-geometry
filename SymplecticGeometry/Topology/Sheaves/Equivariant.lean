@@ -103,7 +103,8 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   (`EquivariantStructure.homMk_twistIso_hom`); for `L = k` with the trivial action, the
   identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
   `F` intertwines it with the structure of `F`
-  (`EquivariantStructure.twist_trivial_iso_hom_app_comp`).
+  (`EquivariantStructure.twist_trivial_iso_hom_app_comp`). Restricting along a group hom
+  commutes with twisting (`EquivariantStructure.comap_twist`).
 
 ## Implementation notes
 
@@ -979,6 +980,16 @@ theorem twist_iso_hom_app_apply (e : EquivariantStructure ρ F) (σ : Representa
     (((e.twist σ).iso g).hom.app (op V) φ).hom =
       ((e.iso g).hom.app (op V)).hom ∘ₗ φ.hom ∘ₗ σ g⁻¹ :=
   (rfl)
+
+/-- Twisting commutes with restricting along a group hom `π : H →* G`: the restriction of the
+twist of `e` by `σ` is the twist of the restriction of `e` by the restricted action `σ ∘ π`. -/
+theorem comap_twist {H : Type*} [Group H] (e : EquivariantStructure ρ F)
+    (σ : Representation k G L) (π : H →* G) :
+    (e.twist σ).comap π = (e.comap π).twist (σ.comp π) := by
+  ext h : 2
+  refine Iso.ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
+  rw [comap_iso, twist_iso, twist_iso, twistIso_hom_app, twistIso_hom_app, comap_iso,
+    MonoidHom.comp_apply, map_inv π]
 
 /-- For the trivial action of `G` on `k`, the identification of `Hom(k, F)` with `F`
 (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso`) intertwines the isomorphism of `g` of the twisted
