@@ -443,12 +443,6 @@ instance : HomeomorphClass (Iso X Y) X Y where
   map_continuous f := f.toPLHomeomorph.toHomeomorph.continuous
   inv_continuous f := f.toPLHomeomorph.symm.toHomeomorph.continuous
 
-@[simp]
-theorem coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
-    (φ : X.Idx ≃o Y.Idx) (hh : ∀ x, Y.stratum (h x) = φ (X.stratum x)) :
-    ⇑(⟨h, φ, hh⟩ : Iso X Y) = h :=
-  (rfl)
-
 /-- An isomorphism of cells is determined by its map of points: the order isomorphism of the
 strata is then determined, since every stratum is nonempty. -/
 @[ext]
@@ -527,6 +521,14 @@ instance instConcreteCategory : ConcreteCategory.{u} PLCell.{u} Iso where
 
 /-- A morphism of the groupoid of cells, as a bundled map, is the isomorphism of cells itself. -/
 theorem hom_def (f : X ⟶ Y) : ConcreteCategory.hom f = f :=
+  (rfl)
+
+/-- The morphism of the groupoid of cells built from a piecewise-linear homeomorphism `h` and an
+order isomorphism of the indices maps points by `h`. -/
+@[simp]
+theorem Iso.coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (φ : X.Idx ≃o Y.Idx) (hh : ∀ x, Y.stratum (h x) = φ (X.stratum x)) :
+    ⇑(ConcreteCategory.hom (C := PLCell) (X := X) (Y := Y) (Iso.mk h φ hh)) = h :=
   (rfl)
 
 /-- The map of points of the piecewise-linear homeomorphism of a morphism `f` of the groupoid
