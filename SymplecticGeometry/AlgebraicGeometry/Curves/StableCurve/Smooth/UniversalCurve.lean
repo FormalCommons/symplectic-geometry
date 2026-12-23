@@ -99,6 +99,8 @@ of nodal curves (`SymplecticGeometry.NodalCurveFamily`).
   `some (t 0), some (t 1), some (t 2), none` and the value is read in `ℂ`.
 * `SymplecticGeometry.StableCurve.curveSmoothLocus L`: the points of `Moduli (Option L)` off
   the node locus.
+* `SymplecticGeometry.StableCurve.markSectionSmoothLocus i`: the section of the mark `i`, as a
+  map into the smooth locus.
 * `SymplecticGeometry.StableCurve.curveSmoothLocusFibreChart x`,
   `SymplecticGeometry.StableCurve.curveSmoothLocusChartedSpace`: the charts of the smooth locus
   with values in `Moduli L × ℂ`, and the charted space structure over `Moduli L × ℂ` that they
@@ -332,6 +334,20 @@ off the node locus `nodeLocus L`, which is closed (`isClosed_nodeLocus`). For
 `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ`, with charts of product form. -/
 abbrev curveSmoothLocus : Type _ :=
   ↥(nodeLocus L)ᶜ
+
+/-- The section `markSection i` of the mark `i`, as a map into the smooth locus of the universal
+curve: it never meets the node locus (`markSection_notMem_nodeLocus`). -/
+noncomputable def markSectionSmoothLocus (i : L) : Moduli L → curveSmoothLocus L :=
+  Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)
+
+@[simp]
+theorem coe_markSectionSmoothLocus (i : L) (w : Moduli L) :
+    (markSectionSmoothLocus i w : Moduli (Option L)) = markSection i w :=
+  (rfl)
+
+/-- The section of a mark is continuous as a map into the smooth locus. -/
+theorem continuous_markSectionSmoothLocus (i : L) : Continuous (markSectionSmoothLocus i) :=
+  (continuous_markSection i).codRestrict _
 
 open scoped Manifold ContDiff Moduli
 
@@ -599,22 +615,22 @@ theorem isSubmersion_proj_curveSmoothLocus :
   simp only [mfld_simps, ContinuousLinearEquiv.coe_refl'] at hp ⊢
   exact chartAt_proj_curveSmoothLocusChart_symm x hp
 
-/-- **The sections of the marks are smooth.** For a label `i`, the section `markSection i` is a
-smooth map from `Moduli L` into the smooth locus of the universal curve, which it does not leave
-(`markSection_notMem_nodeLocus`). In the product chart at
+/-- **The sections of the marks are smooth.** For a label `i`, the section `markSection i`, read in
+the smooth locus of the universal curve (`markSectionSmoothLocus i`), is a smooth map from
+`Moduli L` into it. In the product chart at
 a point of the section its first coordinate is the chart of `Moduli L` (`proj_markSection`), and
 its fibre coordinate is either constant, if `i` is one of the labels of the chart, or a cross
 ratio of the base point (`Moduli.contMDiffAt_affineChart_coe`). -/
 theorem contMDiff_markSection_curveSmoothLocus (i : L) :
     ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
       (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) ∞
-      (Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)) := by
+      (markSectionSmoothLocus i) := by
   intro w
-  set s := Set.codRestrict (markSection i) (nodeLocus L)ᶜ (markSection_notMem_nodeLocus i)
+  set s := markSectionSmoothLocus i
   set t := curveSmoothLocusTriple (s w)
   have hsrc := (mem_fibreCoordChart_source_iff hL.out t).1
     (mem_fibreCoordChart_curveSmoothLocusTriple_source (s w))
-  refine contMDiffAt_iff_target.2 ⟨((continuous_markSection i).codRestrict _).continuousAt, ?_⟩
+  refine contMDiffAt_iff_target.2 ⟨(continuous_markSectionSmoothLocus i).continuousAt, ?_⟩
   -- In the product chart, the section reads as the chart of `Moduli L` and the fibre coordinate.
   have h : extChartAt ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       (s w) ∘ s =
