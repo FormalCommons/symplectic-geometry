@@ -22,10 +22,17 @@ This file relates it to the restrictions and the footprint maps. Its restriction
 `A` is the thickened map of `x` for that subset, with the restricted data
 (`restrict_ofStableMap`), so its restriction to the empty set of data is the thickened map
 `x.toThickenedMap` of `x` for no data (`restrict_empty_ofStableMap`), whose stable map is `x`
-(`ofStableMap_toStableMap`). Its vectors vanish, so its class lies in the zero set of every
-`A' ⊆ A` (`ofStableMap_mem_kuranishiZeroSet`), and the footprint map of `∅ ⊆ A` sends its class
-to the class of `x` in the moduli set, read through
-`SymplecticGeometry.StableMap.thickenedEmptyEquiv`
+(`ofStableMap_toStableMap`). Conversely, extending the thickened map of `x` for a subset of `A`
+by the markings, points and isomorphisms of the other data of `A`
+(`SymplecticGeometry.StableMap.ThickenedMap.extend`) gives the thickened map of `x` for `A`
+(`extend_ofStableMap`); for the empty subset, `ofStableMap x A …` is the extension of
+`x.toThickenedMap` (`extend_toThickenedMap`). The two constructions stay separate:
+`toThickenedMap` and the finiteness of the automorphism groups need `ofStableMap` in
+`StableMap/Thickening.lean`, which `ThickenedMap.extend` builds on.
+
+Its vectors vanish, so its class lies in the zero set of every `A' ⊆ A`
+(`ofStableMap_mem_kuranishiZeroSet`), and the footprint map of `∅ ⊆ A` sends its class to the
+class of `x` in the moduli set, read through `SymplecticGeometry.StableMap.thickenedEmptyEquiv`
 (`thickenedEmptyEquiv_footprintMap_ofStableMap`).
 
 Its class in the thickened space uses the finiteness of its automorphism group,
@@ -70,6 +77,50 @@ theorem restrict_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
         (fun α ↦ hm₁ ⟨α, h α.property⟩) (fun α ↦ hm₂ ⟨α, h α.property⟩)
         (fun α ↦ b ⟨α, h α.property⟩) (fun α ↦ φ ⟨α, h α.property⟩) :=
   (rfl)
+
+/-- **Extending the thickened map of a stable map** `x` for a subset `A'` of `A`, by the markings,
+points and isomorphisms of the data of `A \ A'`, gives the thickened map of `x` for `A`. The two
+constructions put the vector `0` at the data of `A \ A'`; at the data of `A'`, the vectors of the
+thickened map of `x` vanish too. This is the converse of `restrict_ofStableMap`. -/
+theorem extend_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
+    (ofStableMap x A' (fun α ↦ hT ⟨α, h α.property⟩) (fun α ↦ m' ⟨α, h α.property⟩)
+        (fun α ↦ hm₁ ⟨α, h α.property⟩) (fun α ↦ hm₂ ⟨α, h α.property⟩)
+        (fun α ↦ b ⟨α, h α.property⟩) (fun α ↦ φ ⟨α, h α.property⟩)).extend h
+        (fun γ _ ↦ hT γ) (fun γ _ ↦ m' γ) (fun γ _ ↦ hm₁ γ) (fun γ _ ↦ hm₂ γ) (fun γ _ ↦ b γ)
+        (fun γ _ ↦ φ γ) =
+      ofStableMap x A hT m' hm₁ hm₂ b φ := by
+  -- At every datum of `A`, in `A'` or not, the extension carries the given marking, point and
+  -- isomorphism.
+  have hd (γ : A) : extendFibreData (ofStableMap x A' (fun α ↦ hT ⟨α, h α.property⟩)
+      (fun α ↦ m' ⟨α, h α.property⟩) (fun α ↦ hm₁ ⟨α, h α.property⟩)
+      (fun α ↦ hm₂ ⟨α, h α.property⟩) (fun α ↦ b ⟨α, h α.property⟩)
+      (fun α ↦ φ ⟨α, h α.property⟩)) (fun γ _ ↦ m' γ) (fun γ _ ↦ b γ) (fun γ _ ↦ φ γ) γ =
+        ⟨m' γ, b γ, φ γ⟩ := by
+    by_cases hγ : γ.val ∈ A'
+    · exact extendFibreData_of_mem _ _ _ _ γ hγ
+    · exact extendFibreData_of_notMem _ _ _ _ γ hγ
+  dsimp only [extend, ofStableMap]
+  congr 1
+  · exact funext fun γ ↦ dite_eq_ite.trans (ite_self 0)
+  · exact funext fun γ ↦ congrArg Sigma.fst (hd γ)
+  · exact proof_irrel_heq _ _
+  · exact proof_irrel_heq _ _
+  · exact funext fun γ ↦ congrArg (fun d ↦ d.2.1) (hd γ)
+  · refine Function.hfunext rfl fun γ γ' hγ ↦ ?_
+    cases eq_of_heq hγ
+    exact congr_arg_heq (fun d ↦ d.2.2) (hd γ)
+  · exact proof_irrel_heq _ _
+
+/-- **Extending the thickened map of a stable map for no data**, by markings, points and
+isomorphisms at the data of `A`, gives the thickened map of `x` for `A`: the case `A' = ∅` of
+`extend_ofStableMap`, with `x.toThickenedMap` in place of `ofStableMap x ∅ …`. -/
+theorem extend_toThickenedMap :
+    x.toThickenedMap.extend (Finset.empty_subset A) (fun γ _ ↦ hT γ) (fun γ _ ↦ m' γ)
+        (fun γ _ ↦ hm₁ γ) (fun γ _ ↦ hm₂ γ) (fun γ _ ↦ b γ) (fun γ _ ↦ φ γ) =
+      ofStableMap x A hT m' hm₁ hm₂ b φ := by
+  rw [← extend_ofStableMap x A hT m' hm₁ hm₂ b φ (Finset.empty_subset A)]
+  congr 1
+  exact (ofStableMap_empty x ..).symm
 
 /-- The restriction of the thickened map of a stable map `x` to the empty set of data is the
 thickened map of `x` for no data. -/
