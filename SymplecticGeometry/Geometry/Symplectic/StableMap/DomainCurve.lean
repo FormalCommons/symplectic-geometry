@@ -221,6 +221,17 @@ theorem IsStableDomainCurve.two_mul_surfaceGenus_sub_two_add_ncard_pos
     0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (C.marking.specialPoints i).ncard :=
   (isStableDomainCurve_iff.mp h).2 i
 
+/-- **Stability after replacing the marking.** A prestable domain `C` of genus `g`, with its
+marking replaced by a marking `m` of the same nodal curve by `n` ordered and `r` auxiliary labels,
+is a stable domain curve of genus `g` as soon as every component `C.X i` satisfies
+`2 gᵢ - 2 + nᵢ > 0`, with `nᵢ` the number of special points of `m` on it. -/
+theorem IsPrestableDomain.isStableDomainCurve_replace_marking {N R : Type}
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R} (h : IsPrestableDomain g C)
+    (m : Marking C.data (Fin n ⊕ Fin r))
+    (hm : ∀ i, 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (m.specialPoints i).ncard) :
+    IsStableDomainCurve g { C with marking := m } :=
+  isStableDomainCurve_iff.2 ⟨h.replace_marking m, hm⟩
+
 /-- The dual graph of a stable domain curve is stable. -/
 theorem IsStableDomainCurve.isStable_dualGraph [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag]
     [DecidableEq C.Flag] [∀ i, ConnectedSpace (C.X i)] [ConnectedSpace (GluedCurve C.data)]
@@ -278,14 +289,11 @@ theorem IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered
     ((Equiv.sumCongr (.refl _) finSumFinEquiv).symm.trans (Equiv.sumAssoc _ _ _).symm)
   have hσ (l) : m''.point (σ l) = (m''.reindex σ.toEmbedding).point l := by
     rw [Marking.point_reindex, Equiv.coe_toEmbedding]
-  refine ⟨s, m''.reindex σ.toEmbedding, ?_, isStableDomainCurve_iff.2
-    ⟨h.isPrestableDomain.replace_marking _, fun i ↦ ?_⟩, ⟨fun e₁ e₂ ↦ ?_⟩⟩
+  refine ⟨s, m''.reindex σ.toEmbedding, ?_,
+    h.isPrestableDomain.isStableDomainCurve_replace_marking _ fun i ↦ ?_, ⟨fun e₁ e₂ ↦ ?_⟩⟩
   · rw [Marking.reindex_reindex, ← hm'', Marking.reindex_eq_iff]
     rintro (a | j) <;> simp [σ, Marking.point_reindex]
-  · -- `change`: the curve built with the new marking has the components of `C`
-    change 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 +
-      ((m''.reindex σ.toEmbedding).specialPoints i).ncard
-    rw [Marking.specialPoints_reindex]
+  · rw [Marking.specialPoints_reindex]
     have := Set.ncard_le_ncard (hsp i) (m''.finite_specialPoints i)
     have := h.two_mul_surfaceGenus_sub_two_add_ncard_pos i
     omega
@@ -375,12 +383,10 @@ theorem exists_marking_point_inl_eq_and_isStableDomainCurve {R : Type}
     Set.infinite_univ_iff.mp (infinite_of_mem_nhds (Classical.arbitrary _) Filter.univ_mem)
   obtain ⟨r, m, hm, hsp⟩ :=
     (C.marking.reindex .inl).exists_reindex_inl_eq_le_encard_specialPoints 3
-  refine ⟨r, m, fun a ↦ ?_, isStableDomainCurve_iff.2 ⟨h.replace_marking m, fun i ↦ ?_⟩⟩
+  refine ⟨r, m, fun a ↦ ?_, h.isStableDomainCurve_replace_marking m fun i ↦ ?_⟩
   · simpa only [Marking.point_reindex, Function.Embedding.inl_apply] using
       congrArg (Marking.point · a) hm
-  · -- `change`: the curve built with `m` has the components of `C`
-    change 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (m.specialPoints i).ncard
-    have h3 := hsp i
+  · have h3 := hsp i
     rw [← (m.finite_specialPoints i).cast_ncard_eq, Nat.cast_le] at h3
     omega
 
