@@ -10,8 +10,11 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.SliceOfSlice
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.TransStalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LinearEquiv
 
 /-!
 # The slice isomorphism of sheaves through a slice of a slice
@@ -99,6 +102,16 @@ into an orientation sheaf is determined by its stalks at interior points
 the two-step one:
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_eq_twoStepSliceOrientationSheafIso`
 is the transitivity law of the slice isomorphism of sheaves.
+
+For a normal coordinate `μ : T → F` valued in a space that is not a product, a continuous linear
+isomorphism `L : F ≃L[ℝ] F₁ × F₂` gives the normal coordinate `L ∘ μ` of `C`
+(`SymplecticGeometry.IsNormalCoordinate.continuousLinearEquiv_comp`). Combining the transitivity
+law for `L ∘ μ` with the comparison of the slice isomorphisms of `μ` and `L ∘ μ`
+(`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`,
+`OrientationSheaf/Slice/LinearEquiv.lean`) writes the slice isomorphism of `μ` as the
+precomposition with the inverse identification of orientation lines along `L`, followed by the
+two-step slice isomorphism of `L ∘ μ`
+(`IsNormalCoordinate.sliceOrientationSheafIso_hom_eq_pre_comp_twoStepSliceOrientationSheafIso_hom`).
 
 ## References
 
@@ -874,6 +887,42 @@ theorem sliceOrientationSheafIso_eq_twoStepSliceOrientationSheafIso :
   rw [stalkFunctor_map_sliceOrientationSheafIso_hom,
     stalkFunctor_map_twoStepSliceOrientationSheafIso_hom h k y
       ((h.mem_interior_iff _).1 y.property)]
+
+section ContinuousLinearEquiv
+
+variable {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {μ : T → F} (hμ : IsNormalCoordinate I I₂ μ C) (L : F ≃L[ℝ] F₁ × F₂)
+
+/-- **The slice isomorphism of sheaves in two steps after a linear change of the normal
+coordinate.** Let `μ : T → F` be a normal coordinate of `C` and `L : F ≃L[ℝ] F₁ × F₂`, so that
+`L ∘ μ` is a normal coordinate of `C` valued in a product
+(`SymplecticGeometry.IsNormalCoordinate.continuousLinearEquiv_comp`). Write `Λ = k ⊗ o_F`,
+`Λ' = k ⊗ o_(F₁ × F₂)` and `M : Λ ≃ Λ'` for the base change to `k` of the identification of the
+orientation lines along `L` (`LinearEquiv.orientationModuleEquiv`). Then the slice isomorphism of
+`μ` is the precomposition with `M⁻¹` on the twist, `Hom(Λ, -) → Hom(Λ', -)`, followed by the
+two-step slice isomorphism `IsNormalCoordinate.twoStepSliceOrientationSheafIso` of `L ∘ μ` and by
+the equality of the orientation sheaves of `C` for the charts `IsNormalCoordinate.chartedSpace` of
+`L ∘ μ` and of `μ`, which have the same manifold interior (`orientationSheaf_eq_of_interior_eq`).
+-/
+theorem sliceOrientationSheafIso_hom_eq_pre_comp_twoStepSliceOrientationSheafIso_hom :
+    letI := hμ.chartedSpace
+    (hμ.sliceOrientationSheafIso k).hom =
+      (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
+          (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap))).app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I)) ≫
+        ((hμ.continuousLinearEquiv_comp L).twoStepSliceOrientationSheafIso k).hom ≫
+        eqToHom (orientationSheaf_eq_of_interior_eq k I₂
+          (hμ.continuousLinearEquiv_comp L).chartedSpace hμ.chartedSpace
+          ((hμ.continuousLinearEquiv_comp L).interior_eq.trans hμ.interior_eq.symm)) := by
+  let := hμ.chartedSpace
+  rw [← sliceOrientationSheafIso_eq_twoStepSliceOrientationSheafIso,
+    sliceOrientationSheafIso_continuousLinearEquiv_comp_hom, ← NatTrans.comp_app_assoc,
+    ← sheafCompose_comp, ← MonoidalClosed.pre_map, ← ModuleCat.ofHom_comp]
+  rw [LinearEquiv.symm_comp, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
+    NatTrans.id_app, Category.id_comp]
+
+end ContinuousLinearEquiv
 
 end IsNormalCoordinate
 

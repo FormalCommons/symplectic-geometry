@@ -65,9 +65,10 @@ total space.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiff_coe_apply`,
   `SymplecticGeometry.StableCurve.Moduli.contMDiff_normalizedCoords`: every cross ratio, and
   every normalized coordinate, is a smooth map to the Riemann sphere `OnePoint ℂ`.
-* `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_iff_affineChart`: a map into `Moduli L` is
-  `C^n` at a point, for every `n : ℕ∞`, if and only if it is continuous there and its cross
-  ratios that are finite there are `C^n` there.
+* `SymplecticGeometry.StableCurve.Moduli.contMDiffWithinAt_iff_affineChart`,
+  `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_iff_affineChart`: a map into `Moduli L` is
+  `C^n` within a set at a point, or at a point, for every `n : ℕ∞`, if and only if it is
+  continuous there and its cross ratios that are finite at the point are `C^n` there.
 * `SymplecticGeometry.StableCurve.contMDiff_forget`,
   `SymplecticGeometry.StableCurve.contMDiff_forgetHomeomorph`: forgetting marks, and in particular
   relabelling them, is smooth.
@@ -350,29 +351,44 @@ theorem contMDiff_normalizedCoords (t : Fin 3 ↪ L) (i : L) :
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- **Smooth maps into `Moduli L` are read on cross ratios.** A map `f` from a manifold to
-`Moduli L` is `C^n` at `x`, for `n : ℕ∞`, if and only if it is continuous at `x` and every cross
-ratio `y ↦ f y q` that is finite at `x`, read in `ℂ` by the affine chart, is `C^n` at `x`. -/
-theorem contMDiffAt_iff_affineChart {n : ℕ∞} {f : M → Moduli L} {x : M} :
-    ContMDiffAt I 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) n f x ↔
-      ContinuousAt f x ∧ ∀ q : Fin 4 ↪ L, (f x : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty →
-        ContMDiffAt I 𝓘(ℝ, ℂ) n
-          (fun y ↦ OnePoint.affineChart ((f y : (Fin 4 ↪ L) → OnePoint ℂ) q)) x := by
-  refine ⟨fun hf ↦ ⟨hf.continuousAt, fun q hq ↦ ?_⟩, fun ⟨hc, hq⟩ ↦ ?_⟩
-  · exact ((contMDiffAt_affineChart_coe hq).of_le (by exact_mod_cast le_top)).comp x hf
+/-- **Smooth maps into `Moduli L` are read on cross ratios, within a set.** A map `f` from a
+manifold to `Moduli L` is `C^n` within a set `s` at `x`, for `n : ℕ∞`, if and only if it is
+continuous within `s` at `x` and every cross ratio `y ↦ f y q` that is finite at `x`, read in `ℂ`
+by the affine chart, is `C^n` within `s` at `x`. -/
+theorem contMDiffWithinAt_iff_affineChart {n : ℕ∞} {f : M → Moduli L} {s : Set M} {x : M} :
+    ContMDiffWithinAt I 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) n f s x ↔
+      ContinuousWithinAt f s x ∧
+        ∀ q : Fin 4 ↪ L, (f x : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty →
+          ContMDiffWithinAt I 𝓘(ℝ, ℂ) n
+            (fun y ↦ OnePoint.affineChart ((f y : (Fin 4 ↪ L) → OnePoint ℂ) q)) s x := by
+  refine ⟨fun hf ↦ ⟨hf.continuousWithinAt, fun q hq ↦ ?_⟩, fun ⟨hc, hq⟩ ↦ ?_⟩
+  · exact ((contMDiffAt_affineChart_coe hq).of_le
+      (by exact_mod_cast le_top)).comp_contMDiffWithinAt x hf
   obtain ⟨C, hC, -, hchart⟩ := exists_chartAt_eq (f x)
   have hfx : f x ∈ C.crossRatioChartSource hC :=
     TreeCurve.moduliChart_source_subset hC (hchart ▸ mem_chart_source _ (f x))
-  refine contMDiffAt_iff_target.2 ⟨hc, ?_⟩
+  refine contMDiffWithinAt_iff_target.2 ⟨hc, ?_⟩
   have h : extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (f x) ∘ f =
       coordEquiv L ∘ fun y ↦ C.crossRatioChart hC (f y) := by
     ext1 y
     simp [hchart, TreeCurve.moduliChart_apply]
   rw [h]
-  refine (coordEquiv L).contDiff.contMDiff.contMDiffAt.comp x
-    (contMDiffAt_pi_module_iff.2 fun i ↦ ?_)
+  refine (coordEquiv L).contDiff.contMDiff.contMDiffAt.comp_contMDiffWithinAt x
+    (contMDiffWithinAt_pi_module_iff.2 fun i ↦ ?_)
   simp only [TreeCurve.crossRatioChart_apply]
   exact hq _ ((TreeCurve.mem_crossRatioChartSource_iff hC).1 hfx _)
+
+/-- **Smooth maps into `Moduli L` are read on cross ratios.** A map `f` from a manifold to
+`Moduli L` is `C^n` at `x`, for `n : ℕ∞`, if and only if it is continuous at `x` and every cross
+ratio `y ↦ f y q` that is finite at `x`, read in `ℂ` by the affine chart, is `C^n` at `x`: the
+case `s = univ` of `contMDiffWithinAt_iff_affineChart`. -/
+theorem contMDiffAt_iff_affineChart {n : ℕ∞} {f : M → Moduli L} {x : M} :
+    ContMDiffAt I 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) n f x ↔
+      ContinuousAt f x ∧ ∀ q : Fin 4 ↪ L, (f x : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty →
+        ContMDiffAt I 𝓘(ℝ, ℂ) n
+          (fun y ↦ OnePoint.affineChart ((f y : (Fin 4 ↪ L) → OnePoint ℂ) q)) x := by
+  simp only [← contMDiffWithinAt_univ, ← continuousWithinAt_univ]
+  exact contMDiffWithinAt_iff_affineChart
 
 end Moduli
 
