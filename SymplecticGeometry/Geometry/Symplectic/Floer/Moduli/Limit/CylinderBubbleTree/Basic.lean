@@ -14,8 +14,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 # Bubble trees at the bubbling points of the cylinders of a sequence of trajectories
 
 Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M`, let `x_ν` be Floer
-trajectories of type `(σ, p, q_ν)`, and for every `ν` pick a cylinder `i_ν` of `x_ν` and a shift
-`c_ν`. The convergence theorem of
+trajectories of type `(σ, γx, γy ν, β ν)`, and for every `ν` pick a cylinder `i_ν` of `x_ν` and a
+shift `c_ν`. The convergence theorem of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling` finds a subsequence
 along which the starting points `ℓ_{i_ν}(c_ν)` of the shifted flow lines converge to the starting
 point of a flow line `ℓ`, and the shifted cylinder maps
@@ -97,8 +97,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 omit [I.Boundaryless] in
 /-- **Uniform data along the shifted cylinders over a ball about a finite set.** Let `M` be a
 compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a
-`C¹` map into a normed space. For trajectories `x_ν` of type `(σ, p, q_ν)`, cylinders `i_ν` of
-`x_ν`, reals `c_ν` and a finite set `Z` of `ℝ²`, there are a compact set `C` of parameters, a map
+`C¹` map into a normed space. For trajectories `x_ν` of type `(σ, γx, γy ν, β ν)`, cylinders `i_ν`
+of `x_ν`, reals `c_ν` and a finite set `Z` of `ℝ²`, there are a compact set `C` of parameters, a map
 `φ` from the parameters to the simplex, parameters `r_ν ∈ C`, a radius `S`, constants `c'`, `B`
 and a set `W` such that:
 
@@ -135,7 +135,7 @@ theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
 /-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
 trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
 `n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. Let `x_ν` be
-trajectories of type `(σ, p, q_ν)`, `i_ν` a cylinder of `x_ν` and `c_ν` a real, and write
+trajectories of type `(σ, γx, γy ν, β ν)`, `i_ν` a cylinder of `x_ν` and `c_ν` a real, and write
 `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)` and
 `K_ν (s, t) = σ.flowLineHamiltonian ℓ_ν (c_ν + s, t)`, `ℓ_ν` being the flow line of the cylinder
 `i_ν`. Let `ℓ` be a flow line of the simplex with `ℓ_ν (c_ν) → ℓ 0`, let `v` be a map of period

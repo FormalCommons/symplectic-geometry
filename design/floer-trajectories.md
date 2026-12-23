@@ -1021,9 +1021,18 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   which a refactor takes out of `Trajectory` first, together with `map`,
   `cylinderMap`, `Iso` and the lemmas about them that do not use the
   equations, so that `Trajectory` extends it. Its own fields are:
+  - the pre-trajectory is broken at least as `𝔰`
+    (`PreTrajectory.IsBrokenAtLeast`, `Stratum.lean`), which asks for a
+    capping by disc classes (`PreTrajectory.Capping`): capped orbits
+    `Σ v, DiscCappedOrbit ω (σ.vertexH v)` at the punctures whose solutions
+    are the orbits there, with `q` at the first and `p` at the last, and
+    each disc class carried to the next along the cylinder between them
+    (`DiscClass.transportCylinder`), with the classes of the attached
+    spheres added. It is unique, and the cut pairs of `𝔰` are among its
+    capped orbits;
   - for each `α`, punctures `start α < stop α` in
-    `Fin (domain.length + 2)` at which `orbit` takes the two ends of the
-    place of `α` (read through `trajectoryTriple`). Then
+    `Fin (domain.length + 2)` at which the capped orbits of the capping take
+    the two ends of the place of `α` (read through `trajectoryTriple`). Then
     $C_\alpha$ is `domain.segment (start α) (stop α) _`, and the flow lines
     of its cylinders lie in $\sigma_\alpha$;
   - for each `α`, its own marks: `marking α : Marking` on the data of
@@ -1778,15 +1787,16 @@ of their own, so that `Compactness.lean` holds only the statements of
 - `Limit/Energy.lean`: `Floer.Trajectory.energy` (the sum of the Floer
   energies of the cylinders, through `TauCeti.SmoothTwoForm.floerEnergyDensity`,
   and the areas of the spheres), `energy_nonneg`, and the identity
-  `energy = a q - a p + ∫ curvature`, with the curvature of
+  `energy = a(β) + ∫ H_n(γy) - ∫ H_0(γx) - ∫ curvature`, with `a(β)` the
+  area `CylinderClass.area` of `β` and the curvature of
   $K=H_{\ell(s)}dt$ equal to $\partial_s(H_{\ell(s)})$ and bounded by
   $c(\sigma)$ since `simplexFlowField` has $\int|\dot\ell_j|\,ds\le1$ in
   each coordinate along a flow line. Uses the one-cylinder identity at
-  disc classes,
-  `DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
-  (`Limit/CylinderEnergy.lean`), on each cylinder, and the gluing of cap
-  classes along a cylinder of `Floer/CylinderAction/CapClass.lean` for the
-  disc classes along the chain.
+  classes of cylinders,
+  `IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`
+  (`Limit/CylinderClassEnergy.lean`), on each cylinder, and the additivity
+  of `CylinderClass.area` along `CylinderClass.chain` (`area_chain`) and
+  under the spherical classes (`area_vadd`) for `β`.
 - `Limit/Bubbling.lean`: the sphere trees of the limit, for any closed
   $M$, starting from Tau Ceti's bubble tree at each bubbling point
   (`IsNondegenerate.exists_pos_forall_exists_isBubbleTree_of_tendsto_setIntegral_ball`,

@@ -30,8 +30,10 @@ on the simplex for each cylinder, periodic solutions `γy = γ 0, …, γ (k + 1
 the cylinders, and a continuous map `u` on the punctured domain, smooth on each component, that
 converges to the loops of `γ i` and `γ (i + 1)` at the two ends of the cylinder `i`. The classes
 of cylinders of its cylinders (`SymplecticGeometry.CylinderClass.ofAsymptotic`), concatenated
-along the chain (`SymplecticGeometry.CylinderClass.chain`), with the spherical classes
-`SymplecticGeometry.sphericalClass` of the spheres added, give `β`. A Floer trajectory
+along the chain (`SymplecticGeometry.CylinderClass.chain`), with the classes of the spheres with
+their complex orientation added, give `β`: these are minus their spherical classes
+`SymplecticGeometry.sphericalClass`. A Floer trajectory
+
 is a pre-trajectory that solves the Floer equation on its cylinders and whose spheres are
 pseudoholomorphic; thickened trajectories solve a perturbed equation instead. Everything here
 that does not use the equations serves both.
@@ -397,6 +399,12 @@ theorem loop_zero : x.loop 0 = periodicSolutionLoop γy := by
 /-- The loop at the last puncture is the loop of `γx`. -/
 theorem loop_last : x.loop (Fin.last _) = periodicSolutionLoop γx := by
   rw [loop_def, x.orbit_last]
+
+/-- The loop at a puncture is smooth on the real line. -/
+theorem contMDiff_loop_coe [I.Boundaryless] (j : Fin (x.domain.length + 2)) :
+    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ x.loop j t := by
+  rw [loop_def]
+  exact contMDiff_periodicSolutionLoop_coe (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) _
 
 /-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of `γ i`. -/
 theorem tendsto_cylinderMap_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :

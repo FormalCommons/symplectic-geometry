@@ -254,16 +254,12 @@ theorem sphereEnergy_eq_neg_closedFormHomologyPeriod {v : x.domain.V}
       -closedFormHomologyPeriod ⟨ω, hωc⟩ (sphericalClass (x.sphereMap hv)).val := by
   have h := x.sphereEnergy_eq_area (SmoothForm.isSmoothForm_of_leInfty ω 1)
     ((mem_closedForms I _).mp hωc) (area := -closedFormHomologyPeriod ⟨ω, hωc⟩)
+    -- `closedFormHomologyPeriod_hurewiczIntHom` is stated on `((singularChains ℤ).obj _).homology`,
+    -- and the Hurewicz class here on `((singularHomologyFunctor _ 2).obj _).obj _`, a type that
+    -- agrees with it only after unfolding the functor, so `rw` cannot match it.
     (fun y a ↦ (AddMonoidHom.neg_apply _ _).trans
       (by erw [closedFormHomologyPeriod_hurewiczIntHom, neg_neg])) hv
   exact h.trans (AddMonoidHom.neg_apply _ _)
-
-omit [CompactSpace M] [T2Space M] in
-/-- The loop at a puncture of a trajectory is smooth on the real line. -/
-theorem contMDiff_loop_coe (j : Fin (x.domain.length + 2)) :
-    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ x.loop j t := by
-  rw [PreTrajectory.loop_def]
-  exact contMDiff_periodicSolutionLoop_coe (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) _
 
 include hωc in
 /-- **The energy identity of one cylinder of a trajectory.** On a closed manifold with a closed
@@ -338,27 +334,30 @@ theorem energy_eq_area_add_integral_sub_integral_sub_sum_integral :
   -- The area of `β` is that of the concatenation of the classes of the cylinders, plus the
   -- energies of the spheres.
   set C := (CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last with hC
-  have hsmooth (γ : Σ v : Fin (n + 1),
-      periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1) :
-      ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ periodicSolutionLoop γ.2 t :=
-    contMDiff_periodicSolutionLoop_coe (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) _
+  have hy' := x.contMDiff_loop_coe 0
+  have hx' := x.contMDiff_loop_coe (Fin.last _)
+  rw [PreTrajectory.loop_zero] at hy'
+  rw [PreTrajectory.loop_last] at hx'
   have hβ : CylinderClass.area ⟨ω, hωc⟩ β =
       ∑ i, CylinderClass.area ⟨ω, hωc⟩ (x.cylinderClass i) +
         ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv := by
     conv_lhs => rw [← CylinderClass.vsub_vadd β C]
-    rw [CylinderClass.area_vadd _ (hsmooth ⟨_, γy⟩) (hsmooth ⟨_, γx⟩), hC,
+    rw [CylinderClass.area_vadd _ hy' hx', hC,
       CylinderClass.area_cast, CylinderClass.area_chain _ _ (fun j ↦ x.contMDiff_loop_coe j),
       ← hC, x.val_vsub_chain_cylinderClass, x.sum_attachedSphereClass]
-    erw [map_neg]
-    simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
-    rw [show ∀ f : x.domain.V → sphericalClasses M 1, (∑ v, f v).val = ∑ v, (f v).val from
-      fun f ↦ map_sum (sphericalClasses M 1).subtype f _]
-    erw [map_sum]
+    simp only [finsum_eq_sum_of_fintype, finsum_eq_dif, AddSubmonoidClass.coe_finsetSum]
+    -- `closedFormHomologyPeriod` is a homomorphism on `((singularChains ℤ).obj _).homology 2`,
+    -- while the spherical classes lie in `((singularHomologyFunctor _ 2).obj _).obj _`; the two
+    -- types agree only after unfolding the functor, so `rw` cannot match `map_neg`, `map_sum`
+    -- and `map_zero` here.
+    erw [map_neg, map_sum]
     rw [← Finset.sum_neg_distrib]
     congr 1
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     split_ifs with hv
-    · erw [map_zero, neg_zero]
+    · rw [ZeroMemClass.coe_zero]
+      erw [map_zero]
+      rw [neg_zero]
     · rw [x.sphereEnergy_eq_neg_closedFormHomologyPeriod hωc hv]
   rw [Finset.sum_sub_distrib] at htel
   rw [hβ, hy, hx, energy_def,

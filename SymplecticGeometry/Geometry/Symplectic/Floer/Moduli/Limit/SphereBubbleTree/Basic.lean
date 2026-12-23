@@ -379,8 +379,9 @@ theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
 
 /-- **Bubble trees at the bubbling points of the sphere components of trajectories.** Let `M` be a
 compact boundaryless manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F`
-an injective `C¹` map into a normed space. Let `x_k` be trajectories of types `(σ, p_k, q_k)`,
-`v_k` components of their domains that are not cylinders, and `g_k` diffeomorphisms of the
+an injective `C¹` map into a normed space. Let `x_k` be trajectories of types
+`(σ, γx k, γy k, β k)`, `v_k` components of their domains that are not cylinders, and
+`g_k` diffeomorphisms of the
 Riemann sphere that are pseudoholomorphic for its complex structure, and write
 `w_k = x_k.sphereMap hv_k ∘ g_k`. Write `D_s` for the Euclidean disc `|z| < s` in the real
 coordinates `Complex.equivRealProdCLM`. Let the points of the simplex that the flow lines of

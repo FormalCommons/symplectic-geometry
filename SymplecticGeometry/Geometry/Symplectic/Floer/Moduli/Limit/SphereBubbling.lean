@@ -421,8 +421,8 @@ open scoped Classical in
 `e : M → F` an injective `C¹` map into a normed space. There is a threshold `δ > 0` with the
 following property.
 
-Let `x_k` be Floer trajectories of types `(σ, p_k, q_k)` with energies `Trajectory.energy` at most
-`E₀`, let `v_k` be components of their domains that are not cylinders, and let `g_k` be
+Let `x_k` be Floer trajectories of types `(σ, γx k, γy k, β k)` with energies `Trajectory.energy` at
+most `E₀`, let `v_k` be components of their domains that are not cylinders, and let `g_k` be
 diffeomorphisms of the Riemann sphere that are pseudoholomorphic for its complex structure, such as
 the Möbius maps `Diffeomorph.constSmul`. Let `b_k` be the point of the simplex at the point of
 attachment of `v_k`, so that the sphere `w_k = x_k.sphereMap hv_k ∘ g_k` is pseudoholomorphic for

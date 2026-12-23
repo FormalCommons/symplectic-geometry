@@ -31,10 +31,11 @@ and `β` a class of cylinders from the solution of `q` to that of `p`
 `Floer.trajectoryTriple hω harea hc σ p q h`, for a finite set `A` of indices `α` of
 `Stratum.atlasIndex Abar 𝔰` with `Abar t = Floer.ThickeningDatum ω t.n`, is a pre-trajectory
 (`Floer.PreTrajectory`) of type `(σ, p.solution, q.solution, β)` broken at least as `𝔰`
-(`Floer.PreTrajectory.IsBrokenAtLeast`) together with, for each `α ∈ A`:
+(`Floer.PreTrajectory.IsBrokenAtLeast`), with its capping by disc classes
+(`Floer.PreTrajectory.Capping`), together with, for each `α ∈ A`:
 
-* punctures `start α < stop α` at which the orbits are the two ends of the place of `α`; the part
-  of the domain between them is the segment of `α`
+* punctures `start α < stop α` at which the capped orbits of the capping are the two ends of the
+  place of `α`; the part of the domain between them is the segment of `α`
   (`Floer.TrajectoryDomain.segment`);
 * a marking `marking α` of the segment by `Fin 2 ⊕ Fin r`, `r` the number of extra marks of the
   datum of `α`, whose labels `inl` are the two marks of the segment;
@@ -292,11 +293,11 @@ a stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ p q h`, for a f
 indices `α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
 `α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory of type
 `(σ, p.solution, q.solution, β)` with domain `D`, map `u` and flow lines `ℓ i`, broken at least
-as `𝔰`, with, for each `α ∈ A`,
+as `𝔰`, so that it has a capping by disc classes (`PreTrajectory.Capping`) that carries `q` at the
+puncture `0` level by level to `p` at the last one, with, for each `α ∈ A`,
 
-* punctures `start α < stop α` at which the orbits are the last and the first end of the place of
-  `α`, read through `orbitGeneratorsSigmaEquiv` and `sigmaSolution`, since the orbits run from
-  the solution of `q` at the puncture `0` to that of `p` at the last one; the segment of `α` is
+* punctures `start α < stop α` at which the capped orbits of the capping are the last and the
+  first end of the place of `α`, read through `orbitGeneratorsSigmaEquiv`; the segment of `α` is
   `D.segment (start α) (stop α) _`;
 * a marking `marking α` of the segment by `Fin 2 ⊕ Fin r`, `r` the number of extra marks of the
   datum, whose marks `inl` are the two marks of the segment;
@@ -319,9 +320,6 @@ the segment of `α`,
   of the equation of `Trajectory.isPseudoholomorphic_sphere`, plus the antilinear parts of the
   terms there, vanishes.
 
-The class `β` is not tied to the disc classes of `p` and `q`, which the library does not glue with
-a class of cylinders; `ERRATA.md` records how this differs from the source.
-
 The marks of each datum are kept label by label: two data have their own markings, whose extra
 marks may coincide, and `φ α` permutes no label.
 
@@ -341,14 +339,14 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
   /-- The puncture at which the segment of a datum stops. -/
   stop (α : A) : Fin (domain.length + 2)
   start_lt_stop (α : A) : start α < stop α
-  /-- The orbit at the start of the segment of a datum is the last end of its place, the generator
-  over its last vertex, read as a periodic solution: the orbits run from `q` to `p`. -/
-  orbit_start (α : A) : orbit (start α) = sigmaSolution σ
-    (orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩)
-  /-- The orbit at the stop of the segment of a datum is the first end of its place, the generator
-  over its first vertex, read as a periodic solution. -/
-  orbit_stop (α : A) : orbit (stop α) = sigmaSolution σ
-    (orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e 0, α.val.place.p⟩)
+  /-- The capped orbit of the capping at the start of the segment of a datum is the last end of
+  its place, the generator over its last vertex: the capped orbits run from `q` to `p`. -/
+  orbit_start (α : A) : isBrokenAtLeast.capping.orbit (start α) =
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩
+  /-- The capped orbit of the capping at the stop of the segment of a datum is the first end of
+  its place, the generator over its first vertex. -/
+  orbit_stop (α : A) : isBrokenAtLeast.capping.orbit (stop α) =
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e 0, α.val.place.p⟩
   /-- The marking of the segment of a datum by its two marks and its extra marks. -/
   marking (α : A) :
     Marking (domain.segment (start α) (stop α) (start_lt_stop α)).data (Fin 2 ⊕ Fin α.val.2.r)

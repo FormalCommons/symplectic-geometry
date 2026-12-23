@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.LoopCappedOrbit
 
 /-!
 # Compactness of the spaces of Floer trajectories
@@ -23,12 +24,20 @@ simplex. It combines the nonnegativity of the energy,
 `SymplecticGeometry.Floer.Trajectory.energy_le_area_add_integral_sub_integral_add_variation`,
 which comes from the energy identity of `Limit/Energy.lean`.
 
+For capped solutions `p = (γx, x̄)` and `q = (γy, ȳ)` of one class of loops
+(`SymplecticGeometry.Floer.LoopCappedOrbit`) whose cappings satisfy `ȳ + β = x̄`, the first three
+terms of the bound are `a(q) - a(p)`, the difference of the actions
+`SymplecticGeometry.Floer.LoopCappedOrbit.action`, since the area of glued classes is the sum of
+their areas (`SymplecticGeometry.CylinderClass.area_trans`).
+
 In the compactness theorems of the sources, a bound on the energy is the hypothesis on a sequence
 of curves; for Floer trajectories this bound depends only on `σ`, `γx`, `γy` and `β`.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.energy_le`: the energy bound.
+* `SymplecticGeometry.Floer.Trajectory.energy_le_action_sub_action_add_variation`: the energy
+  bound `0 ≤ E(x) ≤ a(q) - a(p) + c(σ)` for capped solutions `p` and `q`.
 
 ## References
 
@@ -62,8 +71,8 @@ trajectory `x` of type `(σ, γx, γy, β)` satisfies
 `0 ≤ E(x) ≤ a(β) + ∫₀¹ H_n(γy(t)) dt - ∫₀¹ H_0(γx(t)) dt + c(σ)`,
 
 with `a(β)` the area `CylinderClass.area` of `β` for `ω` and `c(σ) = σ.variation`. For capped
-orbits `p = (γx, x̄)` and `q = (γy, ȳ)` with `ȳ + β = x̄`, the first three terms of the bound are
-the difference of the actions of `q` and `p`.
+solutions `p = (γx, x̄)` and `q = (γy, ȳ)` with `ȳ + β = x̄`, the first three terms of the bound are
+the difference of the actions of `q` and `p` (`energy_le_action_sub_action_add_variation`).
 
 Milestone: *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`), its first
 clause, the energy bound. -/
@@ -72,6 +81,39 @@ theorem energy_le :
       CylinderClass.area ⟨ω, hωc⟩ β + (∫ t in (0 : ℝ)..1, σ.vertexH (Fin.last n) t (γy.val t)) -
         (∫ t in (0 : ℝ)..1, σ.vertexH 0 t (γx.val t)) + σ.variation :=
   ⟨x.energy_nonneg, x.energy_le_area_add_integral_sub_integral_add_variation hωc⟩
+
+omit x in
+include hωc in
+/-- **The energy bound through the actions.** On a closed manifold with a closed two-form `ω`,
+let `R` be reference loops, `p = (γx, x̄)` a capped solution of `H_0` and `q = (γy, ȳ)` one of
+`H_n`, in the same class `c` of loops (`LoopCappedOrbit`), and `β` a class of cylinders from the
+loop of `γy` to that of `γx` with `ȳ + β = x̄`. Then every trajectory `x` of type
+`(σ, γx, γy, β)` satisfies
+
+`0 ≤ E(x) ≤ a(q) - a(p) + c(σ)`,
+
+with `a` the action `LoopCappedOrbit.action` and `c(σ) = σ.variation`.
+
+Milestone: *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`), its first
+clause, the energy bound, for the capped solutions of `LoopCappedOrbit`. -/
+theorem energy_le_action_sub_action_add_variation (R : ReferenceLoops I ω)
+    {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)} (p : LoopCappedOrbit R (σ.vertexH 0) c)
+    (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
+    {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+    (hβ : q.snd.trans β = p.snd) (x : Trajectory σ p.fst.val q.fst.val β) :
+    0 ≤ x.energy ∧ x.energy ≤
+      LoopCappedOrbit.action (by simpa only [Pi.neg_apply] using
+          σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n)) q -
+        LoopCappedOrbit.action (by simpa only [Pi.neg_apply] using
+          σ.contMDiff_hamiltonianVectorField_neg_vertexH 0) p + σ.variation := by
+  refine ⟨x.energy_nonneg, ?_⟩
+  have hp := (x.contMDiff_loop_coe (Fin.last _))
+  have hq := (x.contMDiff_loop_coe 0)
+  rw [PreTrajectory.loop_last] at hp
+  rw [PreTrajectory.loop_zero] at hq
+  rw [LoopCappedOrbit.action_eq_sub_area _ hωc, LoopCappedOrbit.action_eq_sub_area _ hωc, ← hβ,
+    CylinderClass.area_trans ⟨ω, hωc⟩ (R.contMDiff_point_coe c) hq hp]
+  linarith [x.energy_le_area_add_integral_sub_integral_add_variation hωc]
 
 end Trajectory
 

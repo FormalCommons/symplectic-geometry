@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+import Batteries.Data.Fin.Fold
 
 /-!
 # Classes of cylinders along a chain of loops
@@ -53,18 +54,18 @@ theorem cast_cast (hx : x = x') (hy : y = y') (hx' : x' = x'') (hy' : y' = y'')
 
 /-- **The concatenation of classes of cylinders along a chain of loops.** For loops
 `f 0, …, f k` and classes `c i` from `f i` to `f (i + 1)`, the class `c 0 + ⋯ + c (k - 1)` from
-`f 0` to `f k`, the class `refl (f 0)` for `k = 0`. -/
-def chain : ∀ {k : ℕ} (f : Fin (k + 1) → C(AddCircle (1 : ℝ), X)),
-    (∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) → CylinderClass (f 0) (f (Fin.last k))
-  | 0, f, _ => refl (f 0)
-  | k + 1, f, c =>
-    (chain (fun i : Fin (k + 1) ↦ f i.castSucc) fun i ↦ c i.castSucc).trans (c (Fin.last k))
+`f 0` to `f k`, the class `refl (f 0)` for `k = 0`: the dependent left fold `Fin.dfoldl` of
+`CylinderClass.trans` along the chain. -/
+def chain {k : ℕ} (f : Fin (k + 1) → C(AddCircle (1 : ℝ), X))
+    (c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) :
+    CylinderClass (f 0) (f (Fin.last k)) :=
+  Fin.dfoldl k (fun i ↦ CylinderClass (f 0) (f i)) (fun i b ↦ b.trans (c i)) (refl (f 0))
 
 /-- The concatenation along a chain of one loop is the class of the constant cylinder. -/
 @[simp]
 theorem chain_zero (f : Fin 1 → C(AddCircle (1 : ℝ), X))
     (c : ∀ i : Fin 0, CylinderClass (f i.castSucc) (f i.succ)) : chain f c = refl (f 0) :=
-  (rfl)
+  Fin.dfoldl_zero _ _
 
 /-- The concatenation along a chain of `k + 2` loops is the concatenation along its first `k + 1`
 loops, followed by the last class. -/
@@ -72,7 +73,7 @@ theorem chain_succ {k : ℕ} (f : Fin (k + 2) → C(AddCircle (1 : ℝ), X))
     (c : ∀ i : Fin (k + 1), CylinderClass (f i.castSucc) (f i.succ)) :
     chain f c =
       (chain (fun i : Fin (k + 1) ↦ f i.castSucc) fun i ↦ c i.castSucc).trans (c (Fin.last k)) :=
-  (rfl)
+  Fin.dfoldl_succ_last _ _
 
 /-- The concatenation along a chain of two loops is the one class between them. -/
 @[simp]

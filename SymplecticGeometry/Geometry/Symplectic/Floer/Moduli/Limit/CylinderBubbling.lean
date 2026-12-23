@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRegular
 # Convergence off bubbling points on the cylinders of a sequence of trajectories
 
 Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M` with a closed
-nondegenerate two-form `ω`, and let `x_ν` be Floer trajectories of type `(σ, p, q_ν)` with
+nondegenerate two-form `ω`, and let `x_ν` be Floer trajectories of type `(σ, γx, γy ν, β ν)` with
 energies `Trajectory.energy` at most `E₀`. For every `ν` pick a cylinder `i_ν` of `x_ν` and a
 shift `c_ν`, and look at the shifted cylinder maps `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)`.
 This file proves that, with a threshold `δ > 0` chosen before the sequence, along a subsequence the
@@ -126,8 +126,9 @@ be a compact boundaryless Hausdorff manifold with a closed two-form `ω`, `σ` a
 data over the `n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. There is a
 threshold `δ > 0` with the following property.
 
-Let `x_ν` be trajectories of type `(σ, p, q_ν)` with energies at most `E₀`, and for every `ν` let
-`i_ν` be a cylinder of `x_ν` and `c_ν` a real. Write `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)`
+Let `x_ν` be trajectories of type `(σ, γx, γy ν, β ν)` with energies at most `E₀`, and for every `ν`
+let `i_ν` be a cylinder of `x_ν` and `c_ν` a real. Write
+`u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)`
 for the shifted cylinder maps and `K_ν (s, t) = σ.flowLineHamiltonian ℓ_ν (c_ν + s, t)` for the
 Hamiltonians along the shifted flow lines, `ℓ_ν` being the flow line of the cylinder `i_ν`. Then
 there are a subsequence, a flow line `ℓ` of the simplex whose starting point `ℓ 0` is the limit of
