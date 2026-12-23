@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+public import SymplecticGeometry.LinearAlgebra.Pi
+public import Mathlib.Topology.Category.TopCat.Basic
 import TauCeti.Topology.ImplicitAtlas.LocalHomeomorph
 
 /-!
@@ -27,6 +29,19 @@ homeomorphic to the open set `ψ_IJ⁻¹(X_I^reg)` of `Z_IJ`
 `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`, whose proof follows a
 step of Tau Ceti's `TauCeti.ImplicitAtlas.Core.exists_isOpen_forall_footprintMap_mem_regLocus`).
+
+On the slice of `X_K^reg` over `X_I^reg`, the footprint map `ψ_JK` lands in the slice of `X_J^reg`
+over `X_I^reg` (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_mem_regLocusSlice`),
+which gives the continuous map
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprintRestrict` between the two slices. It
+satisfies the cocycle condition `ψ_IJ ∘ ψ_JK = ψ_IK` of the atlas
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict`,
+and `ofHom_regLocusSliceFootprintRestrict_comp` for morphisms of `TopCat`), and so is a local
+homeomorphism (`isLocalHomeomorph_regLocusSliceFootprintRestrict`), by Mathlib's
+`IsLocalHomeomorph.of_comp`. On the slice of `X_K^reg` over `X_J^reg`, `s_(J ∖ I) ∘ ψ_JK` is the
+component of `s_(K ∖ I)` along `E_(J ∖ I)` for the splitting `LinearEquiv.piFinsetSdiff`
+(`TauCeti.ImplicitAtlasWithBoundary.kuranishiSdiff_regLocusSliceFootprint`), from Tau Ceti's
+field `TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`.
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J^reg` and
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
@@ -56,7 +71,7 @@ of `X_I^reg`, for which the manifold boundary of the slice is the trace of that 
 
 public section
 
-open Set Topology TopologicalSpace SymplecticGeometry
+open Set Topology TopologicalSpace SymplecticGeometry CategoryTheory
 
 universe w
 
@@ -148,6 +163,91 @@ theorem isLocalHomeomorph_regLocusSliceFootprint {I J : Finset A} (h : I ⊆ J) 
     (𝒜.regLocusSliceFootprint h).continuous
   exact (𝒜.isLocalHomeomorph_restrict_footprintMap h).comp
     (𝒜.regLocusSliceHomeomorph h).isLocalHomeomorph
+
+/-- For `I ⊆ J ⊆ K`, the footprint map `ψ_JK` of the slice of `X_K^reg` over `X_J^reg` sends a
+point of the slice over `X_I^reg`, which lies in the former
+(`regLocusSlice_subset_regLocusSlice`), into the slice of `X_J^reg` over `X_I^reg`. -/
+theorem regLocusSliceFootprint_mem_regLocusSlice {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (y : 𝒜.regLocusSlice (hIJ.trans hJK)) :
+    𝒜.regLocusSliceFootprint hJK (inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) y) ∈
+      𝒜.regLocusSlice hIJ := by
+  obtain ⟨hIK, hreg⟩ := 𝒜.mem_regLocusSlice.1 y.property
+  have hmem : (𝒜.regLocusSliceFootprint hJK
+      (inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) y) : T J) ∈
+      kuranishiZeroSet 𝒜.kuranishi I J := by
+    rw [coe_regLocusSliceFootprint_apply]
+    exact (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK _).1 hIK
+  refine 𝒜.mem_regLocusSlice.2 ⟨hmem, ?_⟩
+  simp only [coe_regLocusSliceFootprint_apply]
+  rwa [𝒜.footprintMap_footprintMap_mk hIJ hJK]
+
+/-- The footprint map `ψ_JK`, for `I ⊆ J ⊆ K`, read from the slice of `X_K^reg` over `X_I^reg` to
+the slice of `X_J^reg` over `X_I^reg` (`regLocusSliceFootprint_mem_regLocusSlice`), as a
+continuous map. -/
+def regLocusSliceFootprintRestrict {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    C(𝒜.regLocusSlice (hIJ.trans hJK), 𝒜.regLocusSlice hIJ) where
+  toFun y := ⟨_, 𝒜.regLocusSliceFootprint_mem_regLocusSlice hIJ hJK y⟩
+  continuous_toFun := ((𝒜.regLocusSliceFootprint hJK).continuous.comp
+    (continuous_inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK))).subtype_mk _
+
+@[simp]
+theorem coe_regLocusSliceFootprintRestrict_apply {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (y : 𝒜.regLocusSlice (hIJ.trans hJK)) :
+    (𝒜.regLocusSliceFootprintRestrict hIJ hJK y : 𝒜.regLocus J) =
+      𝒜.regLocusSliceFootprint hJK (inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) y) :=
+  (rfl)
+
+/-- **The cocycle condition on the slices.** For `I ⊆ J ⊆ K`, on the slice of `X_K^reg` over
+`X_I^reg`, the footprint maps satisfy `ψ_IJ ∘ ψ_JK = ψ_IK`. -/
+theorem regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict {I J K : Finset A}
+    (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    (𝒜.regLocusSliceFootprint hIJ).comp (𝒜.regLocusSliceFootprintRestrict hIJ hJK) =
+      𝒜.regLocusSliceFootprint (hIJ.trans hJK) := by
+  ext y
+  simp only [ContinuousMap.comp_apply, coe_regLocusSliceFootprint_apply]
+  exact 𝒜.footprintMap_footprintMap_mk hIJ hJK _ (𝒜.mem_regLocusSlice.1 y.property).fst
+
+/-- The cocycle condition on the slices, `ψ_IJ ∘ ψ_JK = ψ_IK` for `I ⊆ J ⊆ K`, as an equality of
+morphisms of topological spaces from the slice of `X_K^reg` over `X_I^reg` to `X_I^reg`. -/
+theorem ofHom_regLocusSliceFootprintRestrict_comp {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ) =
+      TopCat.ofHom (𝒜.regLocusSliceFootprint (hIJ.trans hJK)) := by
+  rw [← TopCat.ofHom_comp, regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict]
+
+/-- For `I ⊆ J ⊆ K`, the map from the slice of `X_K^reg` over `X_I^reg` to the slice of `X_J^reg`
+over `X_I^reg`, followed by the inclusion into `X_J^reg`, is the inclusion into the slice of
+`X_K^reg` over `X_J^reg` followed by its footprint map `ψ_JK`. -/
+theorem ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) :
+    TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK) ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)) =
+      TopCat.ofHom (ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprint hJK) := by
+  ext y
+  simp
+
+/-- For `I ⊆ J ⊆ K`, the map from the slice of `X_K^reg` over `X_I^reg` to the slice of `X_J^reg`
+over `X_I^reg` induced by the footprint map `ψ_JK` is a local homeomorphism. -/
+theorem isLocalHomeomorph_regLocusSliceFootprintRestrict {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) : IsLocalHomeomorph (𝒜.regLocusSliceFootprintRestrict hIJ hJK) := by
+  refine IsLocalHomeomorph.of_comp ?_ (𝒜.isLocalHomeomorph_regLocusSliceFootprint hIJ)
+    (𝒜.regLocusSliceFootprintRestrict hIJ hJK).continuous
+  rw [← ContinuousMap.coe_comp, regLocusSliceFootprint_comp_regLocusSliceFootprintRestrict]
+  exact 𝒜.isLocalHomeomorph_regLocusSliceFootprint (hIJ.trans hJK)
+
+/-- **The normal coordinate of a slice of a slice.** For `J ⊆ K` and any `I`, at a point `y` of the
+slice of `X_K^reg` over `X_J^reg`, the extra obstruction `s_(J ∖ I)` at the footprint `ψ_JK(y)` is
+the component along `E_(J ∖ I)` of `s_(K ∖ I)(y)`, for the splitting
+`E_(K ∖ I) ≃ E_(J ∖ I) × E_((K ∖ I) ∖ (J ∖ I))` of `LinearEquiv.piFinsetSdiff`. -/
+theorem kuranishiSdiff_regLocusSliceFootprint (I : Finset A) {J K : Finset A} (hJK : J ⊆ K)
+    (y : 𝒜.regLocusSlice hJK) :
+    kuranishiSdiff 𝒜.kuranishi I J (𝒜.regLocusSliceFootprint hJK y : T J) =
+      (LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))
+        (kuranishiSdiff 𝒜.kuranishi I K ((y : 𝒜.regLocus K) : T K))).1 := by
+  ext α
+  simp [𝒜.kuranishi_footprintMap]
 
 /-- A product chart `e : X_J → HalfSpaceOrSelf n × E_(J ∖ I)` of the atlas, whose second factor is
 `s_(J ∖ I)`, cut down to an open set `W` over which the footprints of `Z_IJ` are regular and to

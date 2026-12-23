@@ -85,7 +85,9 @@ in the slice form an open set `W_IJ` of `Z_J`
 it to `Z_I` (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceFootprint`), compatibly with the
 inclusions `W_IJ → regLocusSlice h` and `Z_I → X_I^reg` and with the actions. For
 `I ⊆ J ⊆ K`, `W_IK` lies in `W_JK` (`regZeroSetSlice_subset_regZeroSetSlice`, from
-`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`), and the
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`), `ψ_JK` maps `W_IK`
+into `W_IJ` (`regZeroSetSliceFootprint_mem_regZeroSetSlice`, from
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_mem_regLocusSlice`), and the
 footprint maps compose as `ψ_IJ ∘ ψ_JK = ψ_IK` on `W_IK`
 (`regZeroSetSliceFootprint_regZeroSetSliceFootprint`, from the cocycle condition of the atlas).
 
@@ -358,16 +360,13 @@ theorem regZeroSetSliceFootprint_mem_regZeroSetSlice {I J K : Finset A} (hIJ : I
     (hJK : J ⊆ K) (x : 𝒜.regZeroSet K) (hI : x ∈ 𝒜.regZeroSetSlice (hIJ.trans hJK)) :
     𝒜.regZeroSetSliceFootprint hJK ⟨x, 𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK hI⟩ ∈
       𝒜.regZeroSetSlice hIJ := by
-  obtain ⟨hIK, hreg⟩ := 𝒜.mem_regLocusSlice.1 hI
-  have hmem : ((𝒜.regZeroSetSliceFootprint hJK
-      ⟨x, 𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK hI⟩ : 𝒜.regLocus J) : T J) ∈
-      kuranishiZeroSet 𝒜.kuranishi I J := by
-    rw [coe_regZeroSetSliceFootprint_apply, coe_regLocusSliceFootprint_apply]
-    exact (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK _).1 hIK
-  refine 𝒜.mem_regZeroSetSlice.2 (𝒜.mem_regLocusSlice.2 ⟨hmem, ?_⟩)
-  simp only [coe_regZeroSetSliceFootprint_apply, coe_regLocusSliceFootprint_apply,
-    coe_regZeroSetSliceInclusion_apply]
-  rwa [𝒜.footprintMap_footprintMap_mk hIJ hJK]
+  have hx : 𝒜.regZeroSetSliceInclusion hJK
+      ⟨x, 𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK hI⟩ =
+      Set.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK)
+        ⟨_, 𝒜.mem_regZeroSetSlice.1 hI⟩ :=
+    Subtype.ext (by simp)
+  rw [mem_regZeroSetSlice, coe_regZeroSetSliceFootprint_apply, hx]
+  exact 𝒜.regLocusSliceFootprint_mem_regLocusSlice hIJ hJK _
 
 /-- **The cocycle condition on the regular zeros.** For `I ⊆ J ⊆ K`, on the part `W_IK` of `Z_K`
 over `X_I^reg`, the footprint maps satisfy `ψ_IJ ∘ ψ_JK = ψ_IK`. -/
