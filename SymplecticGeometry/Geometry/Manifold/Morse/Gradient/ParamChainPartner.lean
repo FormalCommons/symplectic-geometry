@@ -266,8 +266,8 @@ theorem mem_boxPieces_of_read_eq {j : ℕ} {γ₁ γ₂ : (D.B j).unstable → (
     obtain ⟨y, hy, hX, rfl⟩ := hq
     have h0 : (0 : (D.B j).unstable) ∈ closedBall 0 (D.ρ₀ j) :=
       mem_closedBall_self ((norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw))
-    have hw0 : w = 0 := congrArg Prod.snd
-      ((D.B j).injOn_read hread (hbox hw hγ₂) (hbox h0 (hγ₁ h0)) he)
+    have hw0 : w = 0 := (D.B j).eq_zero_of_read_eq_read_mk_zero hread hγ₂
+      (closedBall_subset_closedBall hρr hw) (hγ₁ h0) he
     subst hw0
     exact ⟨y, hy, hX, Prod.ext he.symm rfl⟩
 
@@ -321,7 +321,6 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
   have hrk : D'.r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
   have hρ₁ : D'.ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
   have hr₁ : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
-  have hT₁ : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
   obtain ⟨-, hb, hq, hfst⟩ := D'.mem_pieceChains_snoc.1 hx
   rw [Function.update_self] at hq
   have hτ''a : τ'' ∈ univ.pi (fun _ ↦ Icc 0 a) :=
@@ -337,12 +336,7 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     (hE.updateBox hk ρ₂ r' T).disc_eq_and_read_eq_and_mem_paramChains_of_eq
       ((hP.updateBox hk ρ₂ r' T).update_of_lt hk _) (Function.update_self _ _ _)
       (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
-      (fun q hq u hu ↦ by
-        rw [hρ₁] at hu
-        exact ⟨by rw [hT₁]; exact hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩)
-      (fun q hq ↦ by
-        rw [hρ₁, hr₁]
-        exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
+      hs.negGradientFlow_read_eq_updateBox hs.mapsTo_closedBall_updateBox
       (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hy'' hτ''a (fun i ↦ hτ'' i trivial)
       (by rwa [hrk]) hPx''.symm (by rw [hend, Flow.map_zero_apply]) (by rwa [hρ₁]) hQ hνv
   rw [Flow.map_zero_apply] at hent
@@ -353,8 +347,8 @@ theorem IsSuccChart.snoc_mem_paramChains_of_snd_last_eq
     refine D'.mem_boxPieces_of_read_eq (by rwa [hr₁]) (by rwa [hρ₁, hr₁]) ?_ hq (by rwa [hρ₁])
       ?_ hent
     · -- The disc of the old first pieces maps into the box, since their member is in `Q`.
-      rw [succDisc_apply, ← hfst, hρ₁, hr₁]
-      exact (hs.mapsTo_disc _ hμ).mono_right (sdiff_subset.trans ball_subset_closedBall)
+      rw [succDisc_apply, ← hfst]
+      exact hs.mapsTo_closedBall_updateBox _ hμ
     · rw [hr₁]
       exact ball_subset_closedBall (hs.mapsTo_disc _ hQ hu).1
   · rw [hfst, chainEnd_succ, chainEnd_succ, hend]
