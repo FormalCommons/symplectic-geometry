@@ -1137,30 +1137,22 @@ theorem coe_default_e_symm_apply (x : M) :
   classical
   have h := coe_e_symm_homeomorph_apply default ((default : s.Retriangulation).homeomorph.symm x)
   rw [Homeomorph.apply_symm_apply, Geometry.SimplicialComplex.realizationToAmbient_apply] at h
-  set y : (default : s.Retriangulation).toOrderedTriangulation.ι →₀ ℝ :=
-    ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val
-  set d := Finsupp.mapDomain defaultVerticesOrderIso.symm y
-  have hy : y = Finsupp.mapDomain defaultVerticesOrderIso d := by
-    rw [← Finsupp.mapDomain_comp, ← OrderIso.coe_toEquiv, ← OrderIso.coe_toEquiv,
-      OrderIso.toEquiv_symm, Equiv.self_comp_symm, Finsupp.mapDomain_id]
-  -- The combination of the vectors `Pi.single v 1` with coefficients `d` is the function of `d`,
-  -- as in the proof of Tau Ceti's `AbstractSimplicialComplex.linearExtension_single_apply`.
-  have hd : (Finsupp.linearCombination ℝ (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) d :
-      s.ι → ℝ) = d := by
-    ext v
-    simp [Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_apply, Pi.single_apply,
-      eq_comm]
-  rw [hy]
-  refine congrArg _ (DFunLike.coe_injective ?_).symm
-  rw [h]
+  rw [← AbstractSimplicialComplex.linearExtension_single_apply,
+    AbstractSimplicialComplex.linearExtension_apply] at h
   -- The vertex type of `default.toOrderedTriangulation` is that of `default.complex` by
-  -- definition; `change` states the combination on the former, where `hy` applies.
-  change (Finsupp.linearCombination ℝ
-    (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι => (v.val : s.ι → ℝ)) y :
-      s.ι → ℝ) = d
-  rw [hy, Finsupp.linearCombination_mapDomain, ← hd]
-  exact congrArg (fun f ↦ (Finsupp.linearCombination ℝ f d : s.ι → ℝ))
-    (funext fun v ↦ coe_defaultVerticesOrderIso_apply v)
+  -- definition; `change` states `h` on the former, where the coordinates of `x` live.
+  change Finsupp.linearCombination ℝ (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) _ =
+    Finsupp.linearCombination ℝ
+      (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι => (v.val : s.ι → ℝ))
+      ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val at h
+  have hv : (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι =>
+      (v.val : s.ι → ℝ)) = (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘
+        defaultVerticesOrderIso.symm :=
+    funext fun v => by
+      simpa using coe_defaultVerticesOrderIso_apply (defaultVerticesOrderIso.symm v)
+  rw [hv, ← Finsupp.linearCombination_mapDomain] at h
+  rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp]
+  simp
 
 /-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
 coordinates it is the linear map sending each vertex of the retriangulation to its position in
