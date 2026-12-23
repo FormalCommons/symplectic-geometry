@@ -12,9 +12,10 @@ import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Analysis.Complex.RiemannSurface.CriticalPoint
+import TauCeti.Geometry.Manifold.Complex.Analytic
 
 /-!
-# The vertical differential of the lift of the normalization is injective
+# The lift of the normalization is an immersion, and smooth
 
 For a chart of stable curves `c : CurveChart g n r` and a point `b` of its base, the lift
 `CurveChart.normalizationLift c b` of the normalization of the curve over `b` to the smooth locus
@@ -22,7 +23,8 @@ is an immersion into the fibre off the flag points: its vertical differential
 `CurveChart.verticalDeriv c b z` is injective (`CurveChart.injective_verticalDeriv`), hence a
 real linear isomorphism onto the vertical tangent space (`CurveChart.bijective_verticalDeriv`).
 The points off the flag points whose lift lies in a given open set form an open set
-(`CurveChart.isOpen_compl_flagPointSet_inter_preimage_normalizationLift`).
+(`CurveChart.isOpen_compl_flagPointSet_inter_preimage_normalizationLift`). The lift is smooth off
+the flag points (`CurveChart.contMDiffAt_normalizationLift`), for every chart.
 
 The proof reads the lift in a holomorphic coordinate of the fibre. Near the image of `z` there is
 a map `ψ` to `ℂ` (`NodalCurveFamily.exists_fibreCoordinate`) that is injective on the fibre and
@@ -37,7 +39,16 @@ at `z` is nonzero. That differential is the differential of `ψ` on vertical vec
 vertical differential of the lift, which is therefore nonzero; being complex linear on a complex
 line, it is injective (Tau Ceti's `LinearMap.eq_zero_of_apply_I_eq_of_apply_eq_zero`). This is the
 classical fact that an injective holomorphic map of Riemann surfaces is an immersion; Tau Ceti
-cites Forster [Forster1981], §2, for this local behaviour of holomorphic maps.
+cites Forster [Forster1981], §2, for this local behaviour of holomorphic maps. The holomorphy of
+`ψ` after the lift is `CurveChart.mdifferentiableAt_comp_normalizationLift`, and its differential
+is `CurveChart.mfderiv_comp_normalizationLift`.
+
+The same coordinate gives the smoothness of the lift. The coordinate `ψ` has a smooth inverse
+`ρ` along the fibre, so near `z` the lift is `ρ` after the holomorphic map `ψ ∘ L`. A
+holomorphic map is smooth, by Tau Ceti's `TauCeti.contMDiffAt_iff_eventually_mdifferentiableAt`,
+also as a map of real manifolds (`ContMDiffAt.restrictScalars`), hence so is the lift. Only the
+differentiability and complex linearity of the lift, which the fields of the chart give, enter.
+The proof of [Pardon2016], Theorem 9.2.10, uses this smoothness of the curves of the fibres.
 
 The last section reads the lift in a partial diffeomorphism `σ` from `B × ℂ` to the smooth
 locus over the base, such as a fibre chart of `NodalCurveFamily.exists_fibreChart`. Off the flag
@@ -56,7 +67,8 @@ For `σ` over the base, `ψ` itself is injective on these points
 (`CurveChart.injOn_snd_symm_normalizationLift`), since the lift is. If the chart has an
 unfolding at `b`, then `ψ` is smooth at these points
 (`CurveChart.Unfolding.contMDiffAt_snd_symm_normalizationLift`), as the lift is
-(`CurveChart.Unfolding.contMDiffAt_normalizationLift`).
+(`CurveChart.Unfolding.contMDiffAt_normalizationLift`); by
+`CurveChart.contMDiffAt_normalizationLift`, the lift is smooth there for every chart.
 
 For an isomorphism `φ` from a marked curve to the fibre over `b`, the composite
 `z ↦ (σ.symm (normalizationLift c b (φ z))).2` is real differentiable at each `z` where
@@ -71,12 +83,14 @@ For an isomorphism `φ` from a marked curve to the fibre over `b`, the composite
 
 * [O. Forster, *Lectures on Riemann Surfaces*, Graduate Texts in Mathematics 81, Springer,
   1981][Forster1981]
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016]
 -/
 
 public section
 
 open Set Topology Filter TauCeti.NodalGluing
-open scoped Manifold
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
@@ -94,6 +108,47 @@ theorem isOpen_compl_flagPointSet_inter_preimage_normalizationLift (b : c.B) {U 
   (c.continuousOn_normalizationLift b).isOpen_inter_preimage
     (complFlagPointSet (c.fibre b).data).isOpen hU
 
+/-- **The differential of a map after the lift of the normalization**: off the flag points, for
+a map `ψ` from the smooth locus to a real normed space, real differentiable at the lift of `z`,
+the real differential of `ψ ∘ normalizationLift c b` at `z` is the differential of `ψ` on
+vertical vectors after the vertical differential of the lift. -/
+theorem mfderiv_comp_normalizationLift {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    (b : c.B) {z : Σ i, (c.fibre b).X i} (hz : z ∉ flagPointSet (c.fibre b).data) {ψ : c.Y → E'}
+    (hψ : MDifferentiableAt (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, E') ψ
+      (c.normalizationLift b z)) :
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E') (ψ ∘ c.normalizationLift b) z).toLinearMap =
+      ((mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, E') ψ
+          (c.normalizationLift b z)).toLinearMap ∘ₗ
+        (c.family.verticalSpace (c.normalizationLift b z)).subtype) ∘ₗ c.verticalDeriv b z := by
+  rw [mfderiv_comp z hψ (c.mdifferentiableAt_normalizationLift b hz)]
+  ext v
+  simp [c.coe_verticalDeriv_apply b hz]
+
+/-- **A map that is holomorphic along the fibre is holomorphic after the lift of the
+normalization**: off the flag points, for a map `ψ` from the smooth locus to `ℂ`, real
+differentiable at the lift of `z`, whose differential there is complex linear on vertical vectors,
+from the vertical structure to multiplication by `i`, the composite
+`ψ ∘ normalizationLift c b` is holomorphic at `z`. -/
+theorem mdifferentiableAt_comp_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) {ψ : c.Y → ℂ}
+    (hψ : MDifferentiableAt (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ
+      (c.normalizationLift b z))
+    (hl : TauCeti.IsComplexLinear (c.family.verticalStructure (c.normalizationLift b z)).toLinearMap
+      (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      ((mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ
+          (c.normalizationLift b z)).toLinearMap ∘ₗ
+        (c.family.verticalSpace (c.normalizationLift b z)).subtype)) :
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ c.normalizationLift b) z := by
+  have hl' : TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ c.normalizationLift b) z).toLinearMap := by
+    rw [c.mfderiv_comp_normalizationLift b hz hψ]
+    exact hl.comp (c.isComplexLinear_verticalDeriv b hz)
+  refine (TauCeti.mdifferentiableAt_iff_mvfderiv_ofComplexManifold_apply
+    (hψ.comp z (c.mdifferentiableAt_normalizationLift b hz))).2 fun v ↦ ?_
+  rw [TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace (E := ℂ)]
+  exact hl'.apply v
+
 /-- **The vertical differential of the lift of the normalization is injective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the
 differential of `CurveChart.normalizationLift c b` at `z`, with values in the vertical tangent
@@ -101,33 +156,15 @@ space, is injective. -/
 theorem injective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) : Function.Injective (c.verticalDeriv b z) := by
   set L := c.normalizationLift b
-  obtain ⟨U, ψ, hUo, hzU, hψd, hψi, hψl⟩ := c.family.exists_fibreCoordinate (L z)
+  obtain ⟨U, ψ, _, hUo, hzU, hψd, hψi, hψl⟩ := c.family.exists_fibreCoordinate (L z)
   set W := (flagPointSet (c.fibre b).data)ᶜ ∩ L ⁻¹' U
   have hW : W ∈ 𝓝 z :=
     (c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b hUo).mem_nhds ⟨hz, hzU⟩
   have hb {z' : Σ i, (c.fibre b).X i} (hz' : z' ∈ W) :
       c.family.proj (c.family.incl (L z')) = c.family.proj (c.family.incl (L z)) :=
     (c.proj_incl_normalizationLift b hz'.1).trans (c.proj_incl_normalizationLift b hz).symm
-  -- The real differential of `ψ ∘ L` is that of `ψ` on vertical vectors after `verticalDeriv`.
-  have hder {z' : Σ i, (c.fibre b).X i} (hz' : z' ∈ W) :
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z').toLinearMap =
-        ((mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ψ (L z')).toLinearMap ∘ₗ
-          (c.family.verticalSpace (L z')).subtype) ∘ₗ c.verticalDeriv b z' := by
-    rw [mfderiv_comp z' (hψd _ hz'.2) (c.mdifferentiableAt_normalizationLift b hz'.1)]
-    ext v
-    simp [L, c.coe_verticalDeriv_apply b hz'.1]
-  have hhol : ∀ z' ∈ W, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ L) z' := by
-    intro z' hz'
-    have hr : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z' :=
-      (hψd _ hz'.2).comp z' (c.mdifferentiableAt_normalizationLift b hz'.1)
-    have hl : TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-        (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z').toLinearMap := by
-      rw [hder hz']
-      exact (hψl _ hz'.2 (hb hz')).1.comp (c.isComplexLinear_verticalDeriv b hz'.1)
-    refine (TauCeti.mdifferentiableAt_iff_mvfderiv_ofComplexManifold_apply hr).2 fun v ↦ ?_
-    rw [TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace (E := ℂ)]
-    exact hl.apply v
+  have hhol : ∀ z' ∈ W, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ L) z' := fun z' hz' ↦
+    c.mdifferentiableAt_comp_normalizationLift b hz'.1 (hψd _ hz'.2) (hψl _ hz'.2 (hb hz')).1
   have hinj : InjOn (ψ ∘ L) W := by
     intro z₁ hz₁ z₂ hz₂ h
     have hL := hψi ⟨hz₁.2, hb hz₁⟩ ⟨hz₂.2, hb hz₂⟩ h
@@ -146,10 +183,40 @@ theorem injective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
     (by simpa using (c.isComplexLinear_verticalDeriv b hz).apply 1)
     (TauCeti.AlmostComplexStructure.apply_apply _) hv0 hv
   refine ContinuousLinearMap.ext fun w ↦ ?_
-  have hw := LinearMap.congr_fun (hder (mem_of_mem_nhds hW)) w
+  have hw := LinearMap.congr_fun (c.mfderiv_comp_normalizationLift b hz (hψd _ hzU)) w
   have h0w : c.verticalDeriv b z w = 0 := LinearMap.congr_fun h0 w
   simp only [LinearMap.coe_comp, Function.comp_apply, h0w, map_zero] at hw
   simpa using hw
+
+/-- **The lift of the normalization is smooth off the flag points**: at a point `z` of the
+normalization of the curve over `b` that is not a flag point, `CurveChart.normalizationLift c b`
+is smooth. Near the lift of `z` there is a holomorphic coordinate `ψ` along the fibre, with a
+smooth inverse `ρ` along it (`NodalCurveFamily.exists_fibreCoordinate`); `ψ` after the lift is
+holomorphic near `z` (`CurveChart.mdifferentiableAt_comp_normalizationLift`), hence smooth, and
+the lift is `ρ` after it near `z`. -/
+theorem contMDiffAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (c.normalizationLift b) z := by
+  set L := c.normalizationLift b
+  obtain ⟨U, ψ, ρ, hUo, hzU, hψd, -, hψl⟩ := c.family.exists_fibreCoordinate (L z)
+  set W := (flagPointSet (c.fibre b).data)ᶜ ∩ L ⁻¹' U
+  have hW : W ∈ 𝓝 z :=
+    (c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b hUo).mem_nhds ⟨hz, hzU⟩
+  have hb {z' : Σ i, (c.fibre b).X i} (hz' : z' ∈ W) :
+      c.family.proj (c.family.incl (L z')) = c.family.proj (c.family.incl (L z)) :=
+    (c.proj_incl_normalizationLift b hz'.1).trans (c.proj_incl_normalizationLift b hz).symm
+  -- `ψ ∘ L` is holomorphic near `z`, hence smooth as a map of real manifolds.
+  have hev : ∀ᶠ z' in 𝓝 z, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ L) z' :=
+    eventually_of_mem hW fun z' hz' ↦
+      c.mdifferentiableAt_comp_normalizationLift b hz'.1 (hψd _ hz'.2) (hψl _ hz'.2 (hb hz')).1
+  have hs : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (ψ ∘ L) z := by
+    simpa only [modelWithCornersSelf_restrictScalars] using
+      ((TauCeti.contMDiffAt_iff_eventually_mdifferentiableAt (n := ∞) (by simp)).2 hev
+        |>.restrictScalars ℝ)
+  refine ((hψl _ hzU rfl).2.2.1.comp z hs).congr_of_eventuallyEq ?_
+  filter_upwards [hW] with z' hz'
+  exact ((hψl _ hz'.2 (hb hz')).2.2.2).symm
 
 /-- **The vertical differential of the lift of the normalization is bijective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the
@@ -167,7 +234,6 @@ section FibreChart
 
 /-! ### The lift read in a fibre chart -/
 
-open scoped ContDiff
 
 variable {c} {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
   (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
@@ -335,7 +401,6 @@ For an isomorphism `φ` from a marked curve to the fibre over `b`, the fibre coo
 where `φ z` is not a flag point and its lift lies in the target of `σ`, it is real
 differentiable at `z`, with differential that of the lift read in `σ` after that of `φ`. -/
 
-open scoped ContDiff
 
 variable {c} {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
     (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
