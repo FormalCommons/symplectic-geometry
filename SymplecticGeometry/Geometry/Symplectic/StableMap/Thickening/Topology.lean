@@ -11,6 +11,8 @@ public import SymplecticGeometry.Topology.Homeomorph.SMul
 public import Mathlib.Topology.Metrizable.Basic
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 import SymplecticGeometry.Topology.Sets.VietorisTopology
+import SymplecticGeometry.Topology.Metrizable.Urysohn
+import TauCeti.Topology.Homeomorph.Pi
 
 /-!
 # The topologies of the thickened spaces and the Gromov topology
@@ -28,10 +30,12 @@ of thickening data ([Pardon2016], Definition 9.2.4 and its footnote).
   `P` and `M` are (`SymplecticGeometry.StableMap.t2Space_thickened`). It is pseudo-metrizable,
   when `P`, `M` and the total spaces of the charts are pseudo-metrizable
   (`SymplecticGeometry.StableMap.pseudoMetrizableSpace_thickened`), and first countable when `P`
-  is first countable and `M` and the charts are pseudo-metrizable
-  (`SymplecticGeometry.StableMap.firstCountableTopology_thickened`). On a compact metric space
-  the Vietoris topology of the compact sets is that of the Hausdorff distance, so this is
-  Pardon's topology without a choice of metric, with the parameter as a further coordinate.
+  is first countable and `M` is pseudo-metrizable
+  (`SymplecticGeometry.StableMap.firstCountableTopology_thickened`): the total spaces of the
+  charts need not be metrizable, but each compact set lies in an open box that is. On a compact
+  metric space the Vietoris topology of the compact sets is that of the Hausdorff distance, so
+  this is Pardon's topology without a choice of metric, with the parameter as a further
+  coordinate.
 * The Gromov topology of `SymplecticGeometry.StableMap.moduli Jfam g n β` is the final topology
   of the footprint maps from the zero sets of the thickened spaces of one datum to the thickened
   space of no data, read in the moduli space through
@@ -160,14 +164,36 @@ theorem pseudoMetrizableSpace_thickened [TopologicalSpace.PseudoMetrizableSpace 
   (isEmbedding_graph hA).isInducing.pseudoMetrizableSpace
 
 /-- **The thickened spaces are first countable** for a set `A` of data that is not empty, when
-the space of parameters is first countable and the manifold and the total spaces of the charts of
-the data are pseudo-metrizable, so that continuity at a point of a thickened space can be checked
-along sequences. -/
+the space of parameters is first countable and the manifold is pseudo-metrizable, so that
+continuity at a point of a thickened space can be checked along sequences.
+
+The total spaces of the charts need not be metrizable, but each compact subset of
+`M × ∀ α : A, 𝒞 α` lies in an open box `M × ∏ α, U α` with every `U α` metrizable
+(`IsCompact.exists_isOpen_superset_metrizableSpace`: the total spaces are locally compact and
+Hausdorff, and their points have second countable open neighbourhoods), so that the space of
+compact sets is first countable
+(`TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`). -/
 theorem firstCountableTopology_thickened [FirstCountableTopology P]
-    [TopologicalSpace.PseudoMetrizableSpace M]
-    [∀ α : A, TopologicalSpace.PseudoMetrizableSpace α.val.chart.X] (hA : A ≠ ∅) :
-    FirstCountableTopology (thickened Jfam g n β A) :=
-  (isEmbedding_graph hA).isInducing.firstCountableTopology
+    [TopologicalSpace.PseudoMetrizableSpace M] (hA : A ≠ ∅) :
+    FirstCountableTopology (thickened Jfam g n β A) := by
+  suffices FirstCountableTopology (TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X))) from
+    (isEmbedding_graph hA).isInducing.firstCountableTopology
+  refine TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact fun K hK ↦ ?_
+  -- The projection of `K` to the total space of each chart lies in a metrizable open set.
+  have hU (α : A) : ∃ U : Set α.val.chart.X, IsOpen U ∧
+      (fun p : M × ((α : A) → α.val.chart.X) ↦ p.2 α) '' K ⊆ U ∧
+        TopologicalSpace.MetrizableSpace U := by
+    have := α.val.chart.family.locallyCompactSpace
+    exact (hK.image ((continuous_apply α).comp continuous_snd))
+      |>.exists_isOpen_superset_metrizableSpace
+        fun x _ ↦ α.val.chart.family.exists_isOpen_mem_secondCountableTopology x
+  choose U hUo hKU hUm using hU
+  refine ⟨Set.univ ×ˢ Set.univ.pi U, isOpen_univ.prod (isOpen_set_pi Set.finite_univ
+    fun α _ ↦ hUo α), fun p hp ↦ ⟨Set.mem_univ _, fun α _ ↦ hKU α ⟨p, hp, rfl⟩⟩, ?_⟩
+  -- The box is homeomorphic to the pseudo-metrizable space `M × ∏ α, U α`.
+  have := ((Homeomorph.Set.prod _ _).trans ((Homeomorph.Set.univ M).prodCongr
+    (Homeomorph.Set.univPi U))).isEmbedding.isInducing.pseudoMetrizableSpace
+  infer_instance
 
 /-- The image in the charts, the second coordinate of the graph map, depends continuously on the
 point of the thickened space of a set of data that is not empty. -/
