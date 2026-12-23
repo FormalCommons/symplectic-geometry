@@ -105,38 +105,6 @@ private def pushforwardOrientationKSheafStalkHom (S : Set M) (i : ChartedSpace E
     localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal S)
       (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset _
 
-private theorem eqToHom_comp_orientationKSheafStalkIso_hom {S : Type w} [TopologicalSpace S]
-    [T2Space S] (i₁ : ChartedSpace E₁ S) (i₂ : ChartedSpace E₂ S) {l : LocallyCompactSpace S}
-    (hE : finrank ℝ E₁ = finrank ℝ E₂) (x : S) :
-    eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
-      (TopCat.of S)).inverse.obj K).presheaf.stalk x)
-        (orientationKSheaf_congr_of_finrank_eq (M := S) _ (i₁ := i₁) (i₂ := i₂) hE)) ≫
-      (@orientationKSheafStalkIso k _ S _ _ E₂ _ _ _ i₂ x).hom =
-    (@orientationKSheafStalkIso k _ S _ _ E₁ _ _ _ i₁ x).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x} : Set S)) hE) := by
-  rw [@orientationKSheafStalkIso_def k _ S _ _ E₁ _ _ _ i₁,
-    @orientationKSheafStalkIso_def k _ S _ _ E₂ _ _ _ i₂]
-  -- the two K-sheaves are equal, and each is local homology by `orientationKSheaf_obj`
-  have key : ∀ (n₁ n₂ : ℕ) (hn : n₁ = n₂) (K₁ K₂ : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of S))
-      (hK : K₁ = K₂) (h₁ : K₁.obj = localHomologyKPresheaf (ModuleCat.of k k) S n₁)
-      (h₂ : K₂.obj = localHomologyKPresheaf (ModuleCat.of k k) S n₂),
-      eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
-        (TopCat.of S)).inverse.obj K).presheaf.stalk x) hK) ≫
-        (TopCat.KSheaf.sheafStalkIso K₂ x ≪≫
-          eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of S))))
-            h₂)).hom =
-      (TopCat.KSheaf.sheafStalkIso K₁ x ≪≫
-          eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of S))))
-            h₁)).hom ≫
-        eqToHom (congrArg (fun n ↦ (localHomologyKPresheaf (ModuleCat.of k k) S n).obj
-          (Opposite.op ({x} : Compacts (TopCat.of S)))) hn) := by
-    rintro n₁ _ rfl K₁ _ rfl h₁ h₂
-    simp
-  exact key _ _ hE _ _
-    (orientationKSheaf_congr_of_finrank_eq (M := S) _ (i₁ := i₁) (i₂ := i₂) hE)
-    (@orientationKSheaf_obj _ _ (ModuleCat.of k k) S _ _ E₁ _ _ _ i₁)
-    (@orientationKSheaf_obj _ _ (ModuleCat.of k k) S _ _ E₂ _ _ _ i₂)
-
 private theorem eqToHom_comp_pushforwardOrientationKSheafStalkHom {S₁ S₂ : Set M} (hS : S₁ = S₂)
     (i₁ : ChartedSpace E₁ S₁) (i₂ : ChartedSpace E₂ S₂) {l₁ : LocallyCompactSpace S₁}
     {l₂ : LocallyCompactSpace S₂} (hE : finrank ℝ E₁ = finrank ℝ E₂) (x : M) (hx₁ : x ∈ S₁)
@@ -165,7 +133,7 @@ private theorem eqToHom_comp_pushforwardOrientationKSheafStalkHom {S₁ S₂ : S
     (congrArg (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₁)).inverse.obj
       (orientationKSheaf_congr_of_finrank_eq (ModuleCat.of k k) (M := S₁) (i₁ := i₁) (i₂ := i₂)
         hE)) ⟨x, hx₁⟩
-  have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k i₁ i₂ (l := l₁) hE ⟨x, hx₁⟩
+  have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k (i₁ := i₁) (i₂ := i₂) hE ⟨x, hx₁⟩
   have h3 := (eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k)
     (ContinuousMap.subtypeVal S₁) (Subtype.val_injective.preimage_singleton (⟨x, hx₁⟩ : S₁)).subset
       n) hE).symm

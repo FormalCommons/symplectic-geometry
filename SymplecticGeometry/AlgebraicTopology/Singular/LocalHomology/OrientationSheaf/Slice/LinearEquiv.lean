@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 import SymplecticGeometry.Topology.Sheaves.Compose
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 
@@ -44,7 +45,8 @@ isomorphism of `ν`
 On the way, the stalk isomorphisms for two charts of `C` with the same interior differ only by the
 identification of the stalks of the two orientation sheaves
 (`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_apply_of_interior_eq` and
-its form for normal coordinates).
+its form for normal coordinates), the case of one model of the slice of
+`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_apply_eq_of_interior_eq`.
 
 The product chart of `e'` is that of `e` after `L⁻¹ × id`, so the first statement is the comparison
 of two product charts
@@ -190,16 +192,9 @@ theorem orientationSheafStalkEquiv_apply_of_interior_eq (c₁ c₂ : ChartedSpac
     (letI := c₂; he.orientationSheafStalkEquiv k x hx hxT hx₂ s) =
       (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
         G.presheaf.stalk x) (orientationSheaf_eq_of_interior_eq k I' c₁ c₂ h))).hom.lTensor _
-        (letI := c₁; he.orientationSheafStalkEquiv k x hx hxT hx₁ s) := by
-  have hinj := (letI := c₂; orientationLineCrossStalkEquiv k F I' ⟨x, hx₂⟩).injective
-  rw [← LinearEquiv.coe_toLinearMap, toLinearMap_orientationLineCrossStalkEquiv] at hinj
-  refine hinj ?_
-  simp only [LinearMap.comp_apply]
-  rw [← LinearMap.comp_apply (LinearMap.lTensor _ _), ← LinearMap.lTensor_comp,
-    ← ModuleCat.hom_comp,
-    eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom k I' c₁ c₂ h (x : C) hx₁ hx₂]
-  exact (letI := c₂; he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hx₂ s).trans
-    (letI := c₁; he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hx₁ s).symm
+        (letI := c₁; he.orientationSheafStalkEquiv k x hx hxT hx₁ s) :=
+  he.orientationSheafStalkEquiv_apply_eq_of_interior_eq k he (c₁ := c₁) (c₂ := c₂) h x hx hx hxT
+    hx₁ hx₂ s
 
 end IsNormalSliceChart
 
@@ -252,13 +247,9 @@ theorem orientationSheafStalkEquiv_apply_of_interior_eq (c₁ c₂ : ChartedSpac
     (letI := c₂; hν.orientationSheafStalkEquiv k x hxT hx₂ s) =
       (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of C) ↦
         G.presheaf.stalk x) (orientationSheaf_eq_of_interior_eq k I' c₁ c₂ h))).hom.lTensor _
-        (letI := c₁; hν.orientationSheafStalkEquiv k x hxT hx₁ s) := by
-  rw [(letI := c₂; hν.orientationSheafStalkEquiv_eq k (hν.isNormalSliceChart_chart x) x
-      (hν.mem_chart_source x) hxT hx₂),
-    (letI := c₁; hν.orientationSheafStalkEquiv_eq k (hν.isNormalSliceChart_chart x) x
-      (hν.mem_chart_source x) hxT hx₁)]
-  exact (hν.isNormalSliceChart_chart x).orientationSheafStalkEquiv_apply_of_interior_eq k c₁ c₂ h x
-    (hν.mem_chart_source x) hxT hx₁ hx₂ s
+        (letI := c₁; hν.orientationSheafStalkEquiv k x hxT hx₁ s) :=
+  hν.orientationSheafStalkEquiv_apply_eq_of_interior_eq k hν (c₁ := c₁) (c₂ := c₂) h x hxT hx₁ hx₂
+    s
 
 omit [ChartedSpace H' C] in
 /-- **The slice isomorphism of sheaves after a linear change of the normal coordinate.** Let
