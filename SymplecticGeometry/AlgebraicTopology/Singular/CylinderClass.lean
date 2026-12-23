@@ -399,7 +399,8 @@ private theorem face_one_prism_stdCylinderSquare {t : I} (ht : t ∈ ({0, 1} : S
   rw [show (1 : Fin 3) = (0 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
     SingularCube.prism_apply, face_zero_stdCylinderSquare_apply, cylinderSquare_apply, refl_apply,
     curry_apply]
-  exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1))) (Set.mk_mem_prod ht trivial)
+  exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1)))
+    (Set.mk_mem_prod ht (Set.mem_univ _))
 
 include F in
 /-- **The chains of two cylinders homotopic relative to their ends differ by a boundary.** -/
