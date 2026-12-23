@@ -24,6 +24,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.UnitIntervalProd
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Velocity forms of symplectic isotopies
@@ -471,8 +472,7 @@ theorem hasHamiltonian_iff_velocityForm {σ : SmoothTwoForm I M} {Φ : Diffeotop
     refine (mextDeriv_ofFunction_apply _ x v).trans ?_
     exact (MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq
       (hF.mdifferentiableAt (x := (x, t)) (by simp)) .rfl v).symm.trans
-      ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply F (x, t) _).trans
-          (NormedSpace.fromTangentSpace_apply _ _)).symm
+      (DFunLike.congr_fun (mvfderiv_eq_mfderiv F (x, t)) _).symm
   rw [hasHamiltonian_iff]
   refine and_congr_right fun hF ↦ ⟨fun h t ↦ ?_, fun h p v ↦ ?_⟩
   · funext x

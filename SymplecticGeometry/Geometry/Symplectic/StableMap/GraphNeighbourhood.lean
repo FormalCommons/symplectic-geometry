@@ -69,7 +69,7 @@ data, form a base of neighbourhoods of the Gromov topology is a theorem of its o
 
 The points in the chart come from `SymplecticGeometry.CurveChart.pointOf`, as for thickened maps.
 The compact part of the graph, and the proof that an arrow of stable maps does not change it,
-adapt `SymplecticGeometry.StableMap.ThickenedMap.chartImage` and
+adapt `SymplecticGeometry.StableMap.PresentedMap.chartImage` and
 `SymplecticGeometry.StableMap.ThickenedMap.chartImage_eq_of_hom` to one chart.
 
 ## References

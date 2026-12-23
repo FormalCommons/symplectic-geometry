@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
 import TauCeti.Geometry.Manifold.DifferentialForm.ParametricPrimitive
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Smooth primitives of smooth families of one-forms
@@ -103,8 +104,7 @@ theorem exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms {α : N → Smoot
       mvfderiv I (g t) z v = (SmoothForm.mpullback _ hψ Ω).val (z, t) ![(v, (0 : EN))] := by
     have h1 : mvfderiv I (g t) z v = mextDeriv (RoughForm.ofFunction I (g t)) z ![v] :=
       ((mextDeriv_ofFunction_apply _ z v).trans
-        ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply ..).trans
-            (NormedSpace.fromTangentSpace_apply _ _)).symm).symm
+        (DFunLike.congr_fun (mvfderiv_eq_mfderiv ..) _).symm).symm
     rw [h1, hdg t, ← hΩ t]
     -- The vectors `v` and `(v, 0)` are stated in the model spaces, so the two evaluation lemmas
     -- are applied by unification rather than by `rw`.

@@ -121,7 +121,7 @@ theorem thickened.nonempty_prod_pi (c : thickened Jfam g n β A) :
 /-- **The image in the charts is a graph over each chart**: two points of the image of `c` in the
 charts with the same `α`-coordinate are equal. For a representative `x`, they are the points of
 two points of the normalization with the same image in the glued curve
-(`ThickenedMap.chartPoint_eq_chartPoint_iff`), which have the same image under `x.u` and the
+(`PresentedMap.chartPoint_eq_chartPoint_iff`), which have the same image under `x.u` and the
 same points in the charts of all data. -/
 theorem thickened.eq_of_mem_graph_of_snd_eq (α : A) {c : thickened Jfam g n β A}
     {q q' : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ (graph Jfam β A c).2.1)
