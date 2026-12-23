@@ -491,7 +491,56 @@ theorem intDifferential_comp_intDifferential (n : ℕ) :
     exact intChainsLof_face_face g s.val s.property ⟨t.val, t.property.1.le⟩ t.property.1
       t.property.2 z
   rw [finsum_congr hface]
-  sorry
+  -- Reindex the pairs of strata `t < s < ⊤` of codimensions two and one by the strata `t` of
+  -- codimension two, and `s` strictly between `t` and `⊤`.
+  let E : (Σ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+      {t : (Y.cell g.idx).Idx // t < s.val ∧
+        (Y.cell g.idx).dim s.val = (Y.cell g.idx).dim t + 1}) ≃
+      Σ t : {t : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim t + 2},
+        Set.Ioo t.val ⊤ :=
+    { toFun p := ⟨⟨p.2.val, by have := p.1.property; have := p.2.property.2; omega⟩,
+        ⟨p.1.val, p.2.property.1, lt_top_iff_ne_top.mpr fun h => by
+          have := p.1.property; rw [h] at this; omega⟩⟩
+      invFun q := ⟨⟨q.2.val, by
+          have := (Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1 q.2.property.2
+            q.1.property
+          have := q.1.property; omega⟩,
+        ⟨q.1.val, q.2.property.1, (Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1
+          q.2.property.2 q.1.property⟩⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  let := Fintype.ofFinite
+    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
+  let := Fintype.ofFinite
+    {t : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim t + 2}
+  let (s : (Y.cell g.idx).Idx) := Fintype.ofFinite {t : (Y.cell g.idx).Idx // t < s ∧
+    (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1}
+  let (t : (Y.cell g.idx).Idx) := Fintype.ofFinite (Set.Ioo t ⊤)
+  refine (finsum_eq_sum_of_fintype _).trans <|
+    (Finset.sum_congr rfl fun s _ => finsum_eq_sum_of_fintype _).trans <|
+    (Fintype.sum_sigma (fun p : Σ s : {s : (Y.cell g.idx).Idx //
+        (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}, {t : (Y.cell g.idx).Idx //
+          t < s.val ∧ (Y.cell g.idx).dim s.val = (Y.cell g.idx).dim t + 1} =>
+      Y.intChainsLof (g.faceAt p.2.val (by have := p.1.property; have := p.2.property.2; omega))
+        (Y.faceOrientationEquiv g.idx p.2.val ((Y.cell g.idx).incidence p.2.property.1
+          p.2.property.2 ((Y.cell g.idx).incidence
+            (lt_top_iff_ne_top.mpr fun h => by have := p.1.property; rw [h] at this; omega)
+            p.1.property z))))).symm.trans <|
+    (Fintype.sum_equiv E _ (fun q => Y.intChainsLof
+      (g.faceAt q.1.val (by have := q.1.property; omega))
+        (Y.faceOrientationEquiv g.idx q.1.val ((Y.cell g.idx).incidence q.2.property.1
+          ((Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1 q.2.property.2 q.1.property)
+          ((Y.cell g.idx).incidence q.2.property.2 (by
+            have := q.1.property
+            have := (Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1 q.2.property.2
+              q.1.property
+            omega) z)))) fun _ => rfl).trans <|
+    (Fintype.sum_sigma _).trans <| Finset.sum_eq_zero fun t _ => ?_
+  refine (map_sum (Y.intChainsLof (g.faceAt t.val (by have := t.property; omega))) _ _).symm.trans
+    ((congrArg _ (map_sum (Y.faceOrientationEquiv g.idx t.val) _ _).symm).trans ?_)
+  refine (congrArg _ (congrArg _ ((finsum_eq_sum_of_fintype _).symm.trans
+    ((Y.cell g.idx).incidence_comp_incidence t.property z)))).trans ?_
+  exact (congrArg _ (map_zero _)).trans (map_zero _)
 
 end Differential
 
