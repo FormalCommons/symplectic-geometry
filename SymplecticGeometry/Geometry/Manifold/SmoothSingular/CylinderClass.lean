@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.Topology.PathSpace.CollaredTrans
 

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Manifold.SmoothSingular.Torus
+public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Geometry.Manifold.ContMDiff.Fract
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
@@ -132,9 +133,9 @@ theorem rectangleIntegral_comp_prodMap_coe (σ : closedForms I M 2)
   exact (mpullback_apply_pair _ _ _ (1, 0) (0, 1)).symm
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M] in
-/-- A smooth map of `ℝ × ℝ` with period `1` in each variable descends to a smooth map of the
-torus `AddCircle 1 × AddCircle 1`. -/
-private theorem exists_contMDiff_comp_prodMap_coe {u : ℝ × ℝ → M}
+/-- A smooth map `u` of `ℝ × ℝ` with period `1` in each variable descends to the torus: there is
+a smooth map `v : AddCircle 1 × AddCircle 1 → M` with `v ([t], [s]) = u (t, s)`. -/
+theorem _root_.ContMDiff.exists_comp_prodMap_coe_eq {u : ℝ × ℝ → M}
     (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u) (h₁ : ∀ t s, u (t + 1, s) = u (t, s))
     (h₂ : ∀ t s, u (t, s + 1) = u (t, s)) :
     ∃ v : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) → M, ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) I ∞ v ∧
@@ -164,7 +165,7 @@ theorem rectangleIntegral_mem_range_closedFormHomologyPeriod_of_periodic (σ : c
     {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u) (h₁ : ∀ t s, u (t + 1, s) = u (t, s))
     (h₂ : ∀ t s, u (t, s + 1) = u (t, s)) :
     rectangleIntegral σ.val.val u (0, 0) (1, 1) ∈ range (closedFormHomologyPeriod σ) := by
-  obtain ⟨v, hv, rfl⟩ := exists_contMDiff_comp_prodMap_coe hu h₁ h₂
+  obtain ⟨v, hv, rfl⟩ := hu.exists_comp_prodMap_coe_eq h₁ h₂
   exact ⟨_, (rectangleIntegral_comp_prodMap_coe σ hv).symm⟩
 
 omit [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] in
@@ -172,7 +173,7 @@ omit [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] in
 `s, t ∈ [0, 1]`, flattened near the edges of the unit square by `ρ = collaredSmoothTransition`
 and periodized: `W (a, b) = u (ρ (fract a), ρ (fract b))` is smooth, has period `1` in each
 variable and has the rectangle integral of `u` over the unit square. -/
-private theorem exists_periodize {u : ℝ × ℝ → M} (σ : closedForms I M 2)
+theorem exists_periodic_rectangleIntegral_eq {u : ℝ × ℝ → M} (σ : closedForms I M 2)
     (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u)
     (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, u (1, t) = u (0, t))
     (h₂ : ∀ s ∈ Icc (0 : ℝ) 1, u (s, 1) = u (s, 0)) :
@@ -243,7 +244,7 @@ theorem rectangleIntegral_mem_range_closedFormHomologyPeriod (σ : closedForms I
     (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, u (1, t) = u (0, t))
     (h₂ : ∀ s ∈ Icc (0 : ℝ) 1, u (s, 1) = u (s, 0)) :
     rectangleIntegral σ.val.val u (0, 0) (1, 1) ∈ range (closedFormHomologyPeriod σ) := by
-  obtain ⟨W, hW, hW₁, hW₂, -, hWu⟩ := exists_periodize σ hu h₁ h₂
+  obtain ⟨W, hW, hW₁, hW₂, -, hWu⟩ := exists_periodic_rectangleIntegral_eq σ hu h₁ h₂
   exact hWu ▸ rectangleIntegral_mem_range_closedFormHomologyPeriod_of_periodic σ hW hW₁ hW₂
 
 /-- The circle map `[t] ↦ [ρ (fract t)]`, for `ρ = collaredSmoothTransition`, is the end of a
@@ -290,10 +291,10 @@ theorem rectangleIntegral_eq_closedFormHomologyPeriod (σ : closedForms I M 2)
   have m₁ : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := right_mem_Icc.2 zero_le_one
   have e : ((1 : ℝ) : AddCircle (1 : ℝ)) = ((0 : ℝ) : AddCircle (1 : ℝ)) := by
     rw [AddCircle.coe_period, QuotientAddGroup.mk_zero]
-  obtain ⟨W, hW, hW₁, hW₂, hWapp, hWu⟩ := exists_periodize σ hu
+  obtain ⟨W, hW, hW₁, hW₂, hWapp, hWu⟩ := exists_periodic_rectangleIntegral_eq σ hu
     (fun t ht ↦ by rw [← hf _ m₁ _ ht, ← hf _ m₀ _ ht, e])
     (fun s hs ↦ by rw [← hf _ hs _ m₁, ← hf _ hs _ m₀, e])
-  obtain ⟨v, hv, hvQ⟩ := exists_contMDiff_comp_prodMap_coe hW hW₁ hW₂
+  obtain ⟨v, hv, hvQ⟩ := hW.exists_comp_prodMap_coe_eq hW₁ hW₂
   rw [← hWu, ← hvQ, rectangleIntegral_comp_prodMap_coe σ hv]
   congr 1
   -- `v` is `f` read through the circle map `[t] ↦ [ρ (fract t)]` in each factor, which is
