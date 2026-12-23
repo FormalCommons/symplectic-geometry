@@ -5,11 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FollowedMarks
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.MovingPullback
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # The regular locus of the thickened spaces: the moving term
@@ -41,21 +40,22 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
 * `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α e u`: for a map `u` that follows
   the marks, the pullback of the perturbation of `e` along `x.φ α`, read with the extra marks
   moved to the followed marks, followed by the arrow of `w α` to a curve of the chart
-  (`SymplecticGeometry.StableMap.ThickenedMap.movingIso`); for any other map, the pullback along
-  `x.φ α`. It is linear in `e`, and at `u = x.u` it is the pullback along `x.φ α`
-  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the arrow of an unfolding
-  at the present position of the marks is an identity of the total space
-  (`SymplecticGeometry.CurveChart.Unfolding.pullback_withAuxiliary_trans_iso_of_mapPosition_eq`).
-  For a map that follows the marks, the moving term at `z` is the pullback along the arrow of the
-  unfolding at `x.φ α z`, for the constant map with value `u z`, composed with the differential
-  of `x.φ α` (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_eq_comp_of_followsMarks`,
-  and `movingPullback_apply_of_followsMarks` on a tangent vector), by the pullback along a
-  composite (`SymplecticGeometry.CurveChart.pullback_trans`). The same holds for the
-  pullback along `movingIso` of any map (`ThickenedMap.pullback_movingIso_apply`), and the
-  frozen pullback along `x.φ α` is, for every map, the pullback along the arrow of the unfolding
-  at the present position of the marks, after the differential of `x.φ α`
-  (`ThickenedMap.pullback_eq_comp_iso_center`, an instance of
-  `SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`).
+  (`SymplecticGeometry.CurveChart.Unfolding.movingIso`); for any other map, the pullback along
+  `x.φ α`. It is the moving pullback `SymplecticGeometry.CurveChart.Unfolding.movingPullback`,
+  which Floer trajectories share, for the map `u` and the points that `u` sends into the divisor,
+  so its API applies to it. It is linear in the vector `e`
+  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_add`,
+  `SymplecticGeometry.StableMap.ThickenedMap.movingPullback_smul`), and for a map that follows
+  the marks it is the pullback along the arrow of the unfolding at `x.φ α z`, for the constant map
+  with value `u z`, composed with the differential of `x.φ α`
+  (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). At
+  `u = x.u` it is the pullback along `x.φ α`
+  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the followed marks are
+  the extra marks
+  (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_of_followedMarks_eq`). The frozen
+  pullback along `x.φ α` is, for every map, the pullback along the arrow of the unfolding at the
+  present position of the marks, after the differential of `x.φ α`
+  (`SymplecticGeometry.CurveChart.Unfolding.pullback_eq_comp_iso_center`).
 
 The moving term is a plain function of the map, not a perturbation term: it has the meaning of
 Pardon's term only near `x.u`. Near `x.u` the marks can be followed: along a smooth family `u`
@@ -90,8 +90,7 @@ namespace SymplecticGeometry
 namespace StableMap
 
 open TauCeti TauCeti.NodalGluing
-open CurveChart.Unfolding (followedMarks mapPosition_followedMarks_mem
-  followedMarks_mem_auxiliaryPositions)
+open CurveChart.Unfolding (followedMarks)
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
@@ -146,174 +145,46 @@ theorem followedMarks_u : followedMarks (x.followsMarks_u w α) = (x.marking α)
     (x.marking_point_inr_mem_transversePoints α) fun _ _ ↦
       x.eq_marking_point_inr_of_mem_closure_markNbhd w α
 
-variable {x w α} {u : (Σ i, x.curve.X i) → M}
-
-/-- **The arrow along which the moving term pulls back**, for a map `u` that follows the extra
-marks of `α`: the isomorphism `x.φ α`, from the curve with the extra marks moved to the followed
-marks to the curve over `x.b α` with its auxiliary marks moved to their image, followed by the
-arrow `iso` of the unfolding there to a curve of the chart. -/
-noncomputable def movingIso (h : x.FollowsMarks w α u) :
-    AuxiliaryIso 𝓘(ℂ) ∞ ((x.marking α).withAuxiliary (followedMarks h)
-        (followedMarks_mem_auxiliaryPositions h))
-      (α.val.chart.fibre ((w α).base ⟨_, mapPosition_followedMarks_mem h⟩)).marking :=
-  ((x.φ α).withAuxiliary _ _).trans ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩)
-
-theorem movingIso_def (h : x.FollowsMarks w α u) :
-    movingIso h =
-      ((x.φ α).withAuxiliary _ (followedMarks_mem_auxiliaryPositions h)).trans
-        ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) :=
-  (rfl)
-
-/-- The arrow along which the moving term pulls back is `x.φ α` followed by the arrow `iso` of
-the unfolding at the image of the followed marks. -/
-theorem movingIso_apply (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) :
-    movingIso h z = ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩).toIso (x.φ α z) := by
-  rw [movingIso_def]
-  refine (AuxiliaryIso.trans_apply _ _ z).trans ?_
-  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
-  -- The arrow `iso` of the unfolding, a morphism of marked curves, is read as an
-  -- `AuxiliaryIso` on the left and through `toIso` on the right; both act alike.
-  rfl
-
-/-- **The pullback along the moving arrow through the unfolding**, on a tangent vector: for a map
-`u` that follows the extra marks of `α` and any map `u'`, the pullback along `movingIso h` for
-`u'` at `z`, on `v`, is the pullback along the arrow `iso` of the unfolding `w α` at the image of
-the followed marks of `u`, at `x.φ α z` and for the constant map with value `u' z`, on the image
-of `v` under the differential of `x.φ α` at `z`. -/
-theorem pullback_movingIso_apply (e : α.val.E) (h : x.FollowsMarks w α u)
-    (u' : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
-    α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u' z v =
-      α.val.chart.pullback (α.val.perturbation e).val
-          ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u' z)
-        (x.φ α z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v) := by
-  rw [movingIso_def]
-  refine (α.val.chart.pullback_trans_apply (α.val.perturbation e).val _ _ u' z v).trans ?_
-  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
-  -- The two sides differ only in how the arrow of the unfolding, a morphism of marked curves, is
-  -- read as an `AuxiliaryIso`.
-  rfl
-
-variable (x w α)
-
-/-- For every map `u`, the pullback along the moving arrow of `x.u` is the pullback along
-`x.φ α`: the followed marks of `x.u` are the extra marks, where the arrow of the unfolding is an
-identity of the total space of the chart. -/
-theorem pullback_movingIso_followsMarks_u (e : α.val.E) (u : (Σ i, x.curve.X i) → M) :
-    α.val.chart.pullback (α.val.perturbation e).val (movingIso (x.followsMarks_u w α)) u =
-      α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
-  rw [movingIso_def]
-  exact (w α).pullback_withAuxiliary_trans_iso_of_mapPosition_eq _ (x.φ α) _ _
-    ((congrArg (x.φ α).mapPosition (x.followedMarks_u w α)).trans
-      (AuxiliaryIso.mapPosition_point_comp_inr _)) u
-
-/-- **The frozen pullback through the unfolding at its centre**: for every map `u`, the pullback
-along `x.φ α` at `z` is the pullback along the arrow `iso` of the unfolding `w α` at the present
-position of the auxiliary marks, at `x.φ α z` and for the constant map with value `u z`, composed
-with the differential of `x.φ α` at `z`. -/
-theorem pullback_eq_comp_iso_center (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
-    (z : Σ i, x.curve.X i) :
-    α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z =
-      α.val.chart.pullback (α.val.perturbation e).val ((w α).iso ⟨_, (w α).center_mem⟩)
-          (fun _ ↦ u z) (x.φ α z) ∘ₗ
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) :=
-  (w α).pullback_eq_comp_iso_center _ (x.φ α) u z
-
-open scoped Classical in
 /-- **The moving term** of a datum `α` of a thickened map `x`, for unfoldings `w` of the charts at
-the points `x.b α` ([Pardon2016], Definition 9.2.5). For a map `u` that follows the extra marks
-of `α` (`ThickenedMap.FollowsMarks`), it is the pullback of the perturbation of `e` along the
+the points `x.b α` ([Pardon2016], Definition 9.2.5): the moving pullback
+`CurveChart.Unfolding.movingPullback` of the perturbation of `e`, for the map `u`, along `x.φ α`
+and with the points that `u` sends into the divisor of `α` as the followed set. For a map `u`
+that follows the extra marks of `α` (`ThickenedMap.FollowsMarks`), it is the pullback along the
 arrow from the curve with its extra marks moved to the points of `u⁻¹(D_α)` near them, to a
-curve of the chart (`ThickenedMap.movingIso`); for any other map it is the pullback along the
-fixed isomorphism `x.φ α`, as in the frozen term. At `u = x.u` it is the pullback along `x.φ α`
-(`ThickenedMap.movingPullback_u`). -/
-noncomputable def movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
-    (z : Σ i, x.curve.X i) : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
-  if h : x.FollowsMarks w α u then α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u z
-  else α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z
-
-open scoped Classical in
-theorem movingPullback_def (e : α.val.E) (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
-    x.movingPullback w α e u z =
-      if h : x.FollowsMarks w α u then
-        α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u z
-      else α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z :=
-  (rfl)
-
-/-- For a map that follows the extra marks, the moving term is the pullback along the arrow
-`ThickenedMap.movingIso`. -/
-theorem movingPullback_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
-    (h : x.FollowsMarks w α u) :
-    x.movingPullback w α e u = α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u := by
-  funext z
-  exact (x.movingPullback_def w α e u z).trans (dite_eq_left h)
-
-/-- For a map that does not follow the extra marks, the moving term is the pullback along the
-fixed isomorphism `x.φ α`. -/
-theorem movingPullback_of_not_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
-    (h : ¬x.FollowsMarks w α u) :
-    x.movingPullback w α e u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
-  funext z
-  exact (x.movingPullback_def w α e u z).trans (dite_eq_right h)
+curve of the chart (`CurveChart.Unfolding.movingIso`); for any other map it is the pullback along
+the fixed isomorphism `x.φ α`, as in the frozen term. At `u = x.u` it is the pullback along
+`x.φ α` (`ThickenedMap.movingPullback_u`). -/
+abbrev movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M) :
+    (z : Σ i, x.curve.X i) → TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
+  (w α).movingPullback (α.val.perturbation e).val (x.φ α) (fun _ ↦ Filter.univ_mem)
+    (transversePoints u α.val.divisor) u
 
 /-- The moving term of the zero vector is zero. -/
 @[simp]
 theorem movingPullback_zero (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
     x.movingPullback w α 0 u z = 0 := by
-  simp only [movingPullback_def]
-  split_ifs <;> simp
+  rw [movingPullback, map_zero, ZeroMemClass.coe_zero, CurveChart.Unfolding.movingPullback_zero]
 
 /-- The moving term is additive in the vector of the obstruction space. -/
 theorem movingPullback_add (e e' : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
     x.movingPullback w α (e + e') u z =
       x.movingPullback w α e u z + x.movingPullback w α e' u z := by
-  simp only [movingPullback_def]
-  split_ifs <;> simp only [map_add, Submodule.coe_add, CurveChart.pullback_add]
+  rw [movingPullback, map_add, Submodule.coe_add, CurveChart.Unfolding.movingPullback_add]
 
 /-- The moving term is homogeneous in the vector of the obstruction space. -/
 theorem movingPullback_smul (t : ℝ) (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
     x.movingPullback w α (t • e) u z = t • x.movingPullback w α e u z := by
-  simp only [movingPullback_def]
-  split_ifs <;> simp only [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
+  rw [movingPullback, map_smul, Submodule.coe_smul, CurveChart.Unfolding.movingPullback_smul]
 
 /-- **At the map of a thickened map, the moving term is the frozen one**: the followed marks are
 the extra marks, which the unfolding leaves where they are, so the moving term is the pullback
 along `x.φ α`. -/
 theorem movingPullback_u (e : α.val.E) :
-    x.movingPullback w α e x.u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) x.u := by
-  rw [x.movingPullback_of_followsMarks w α e (x.followsMarks_u w α)]
-  exact x.pullback_movingIso_followsMarks_u w α e x.u
-
-/-- **The moving term through the unfolding**, on a tangent vector: for a map `u` that follows
-the extra marks of `α`, the moving term at `z`, on `v`, is the pullback of the perturbation of `e`
-along the arrow `iso` of the unfolding `w α` at the image of the followed marks, at `x.φ α z` and
-for the constant map with value `u z`, on the image of `v` under the differential of `x.φ α` at
-`z`. -/
-theorem movingPullback_apply_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
-    (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
-    x.movingPullback w α e u z v =
-      α.val.chart.pullback (α.val.perturbation e).val
-          ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z)
-        (x.φ α z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v) := by
-  rw [x.movingPullback_of_followsMarks w α e h]
-  exact pullback_movingIso_apply e h u z v
-
-/-- **The moving term through the unfolding**, as linear maps: for a map `u` that follows the
-extra marks of `α`, the moving term at `z` is the pullback of the perturbation of `e` along the
-arrow `iso` of the unfolding `w α` at the image of the followed marks, at `x.φ α z` and for the
-constant map with value `u z`, composed with the differential of `x.φ α` at `z`. -/
-theorem movingPullback_eq_comp_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
-    (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) :
-    x.movingPullback w α e u z =
-      α.val.chart.pullback (α.val.perturbation e).val
-          ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z)
-          (x.φ α z) ∘ₗ
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) := by
-  ext v
-  exact x.movingPullback_apply_of_followsMarks w α e h z v
+    x.movingPullback w α e x.u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) x.u :=
+  CurveChart.Unfolding.movingPullback_of_followedMarks_eq _ (x.followsMarks_u w α)
+    (x.followedMarks_u w α) x.u
 
 /-- The image under `x.u` of the `k`-th extra mark of `α` is the image of a point of the
 parametrization of the divisor of `α` that `Divisor.exists_parametrization` chooses. -/
