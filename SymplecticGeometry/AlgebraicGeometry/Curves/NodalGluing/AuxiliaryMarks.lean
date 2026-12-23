@@ -636,25 +636,6 @@ theorem contMDiff_mapPosition [Fintype R] {X : ι → Type*} [∀ i, Topological
       (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) ∞ e.mapPosition :=
   contMDiff_pi_iff.2 fun _ ↦ e.contMDiff_real.comp contMDiff_apply
 
-/-- **The differential of `mapPosition`**: for curves modelled on `ℂ`, read as real surfaces, the
-differential at `x` of the map carrying tuples by an arrow `e` sends a tuple `v` of tangent
-vectors to the tuple whose entry `j` is the real differential of `e` at `x (e.perm.symm j)`
-applied to `v (e.perm.symm j)`: each entry is moved by the differential of `e`, and the entries
-are permuted as `e` permutes the auxiliary labels. -/
-theorem hasMFDerivAt_mapPosition [Fintype R] {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
-    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
-    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
-    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m')
-    (x : R → Σ i, X i) :
-    HasMFDerivAt (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
-      (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) e.mapPosition x
-      (ContinuousLinearMap.pi fun j ↦
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (x (e.perm.symm j)) : ℂ →L[ℝ] ℂ) ∘L
-          ContinuousLinearMap.proj (e.perm.symm j)) :=
-  TauCeti.hasMFDerivAt_pi fun j ↦
-    ((e.mdifferentiableAt_real _).hasMFDerivAt.comp x
-      (TauCeti.hasMFDerivAt_apply (I := fun _ : R ↦ 𝓘(ℝ, ℂ)) (e.perm.symm j) x))
-
 /-- **The chain rule for `mapPosition` after a tuple of maps**: for curves modelled on `ℂ`, read
 as real surfaces, if each `ζ k` from a manifold `M` to the normalization has derivative `a k` at
 `t`, then `s ↦ e.mapPosition (fun k ↦ ζ k s)` has at `t` the derivative whose entry `j` is the
@@ -673,6 +654,25 @@ theorem hasMFDerivAt_mapPosition_comp [Fintype R] {E' H' M : Type*} [NormedAddCo
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (ζ (e.perm.symm j) t) : ℂ →L[ℝ] ℂ) ∘L a (e.perm.symm j)) :=
   TauCeti.hasMFDerivAt_pi fun j ↦
     (e.mdifferentiableAt_real _).hasMFDerivAt.comp t (hζ (e.perm.symm j))
+
+/-- **The differential of `mapPosition`**: for curves modelled on `ℂ`, read as real surfaces, the
+differential at `x` of the map carrying tuples by an arrow `e` sends a tuple `v` of tangent
+vectors to the tuple whose entry `j` is the real differential of `e` at `x (e.perm.symm j)`
+applied to `v (e.perm.symm j)`: each entry is moved by the differential of `e`, and the entries
+are permuted as `e` permutes the auxiliary labels. This is
+`AuxiliaryIso.hasMFDerivAt_mapPosition_comp` for the coordinate projections. -/
+theorem hasMFDerivAt_mapPosition [Fintype R] {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m')
+    (x : R → Σ i, X i) :
+    HasMFDerivAt (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) e.mapPosition x
+      (ContinuousLinearMap.pi fun j ↦
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (x (e.perm.symm j)) : ℂ →L[ℝ] ℂ) ∘L
+          ContinuousLinearMap.proj (e.perm.symm j)) :=
+  e.hasMFDerivAt_mapPosition_comp fun k ↦
+    TauCeti.hasMFDerivAt_apply (I := fun _ : R ↦ 𝓘(ℝ, ℂ)) k x
 
 /-- The entry `j` of the differential of `mapPosition` on a tuple `v` of tangent vectors is the
 real differential of `e` at `x (e.perm.symm j)` applied to `v (e.perm.symm j)`
