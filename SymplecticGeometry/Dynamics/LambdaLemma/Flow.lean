@@ -462,6 +462,50 @@ theorem exists_forall_flow_mem_and_flow_eq_of_norm_lt
     exact (hb (t - u) (sub_nonneg.2 hu.2)).1
   · rw [hp, ← hadd t (-t) _ hy' hK, add_neg_cancel, h₀ _ hy']
 
+/-- **Moving a point of the open box back for a short time.** Let `Φ 0` fix `x`, let the group
+law `Φ (a + b) y = Φ a (Φ b y)` hold for all real times at every point `y` of the box of
+radius `r` in both factors such that `Φ b y` lies in the box, and let `s ↦ Φ (-s) x` be
+continuous on `[0, 1]`. If `x` lies in the open box, then for every `t ≤ 0` close enough to `0`:
+* the orbit of `x` over `[t, 0]` lies in the box;
+* `Φ (-t)` carries `Φ t x` back to `x`;
+* for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
+  over `[0, T - t]` lies in the box. -/
+theorem eventually_forall_flow_mem_of_mem_ball {x : Eₛ × Eᵤ} (h₀ : Φ 0 x = x)
+    (hadd : ∀ a b : ℝ, ∀ y ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b y ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) y = Φ a (Φ b y))
+    (hcont : ContinuousOn (fun s ↦ Φ (-s) x) (Icc 0 1))
+    (hx : x ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 →
+      (∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ (-t) (Φ t x) = x ∧
+      ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have hxK : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    ⟨ball_subset_closedBall hx.1, ball_subset_closedBall hx.2⟩
+  -- Near `s = 0`, the backward orbit of `x` stays in the open box.
+  have hev := (hcont 0 ⟨le_rfl, zero_le_one⟩).preimage_mem_nhdsWithin
+    ((isOpen_ball.prod isOpen_ball).mem_nhds (by rwa [neg_zero, h₀]))
+  obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhdsWithin_iff.1 hev
+  rw [Metric.eventually_nhds_iff]
+  refine ⟨min δ 1, lt_min hδ one_pos, fun t ht ht0 ↦ ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_nonpos ht0, lt_min_iff] at ht
+  have hback : ∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+    intro u hu
+    have hm : -u ∈ ball (0 : ℝ) δ ∩ Icc 0 1 :=
+      ⟨by rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg (by linarith [hu.2])]
+          linarith [hu.1],
+        by linarith [hu.2], by linarith [hu.1]⟩
+    have h := hδs hm
+    rw [mem_preimage, neg_neg] at h
+    exact ⟨ball_subset_closedBall h.1, ball_subset_closedBall h.2⟩
+  have htK := hback t ⟨le_rfl, ht0⟩
+  refine ⟨hback, by rw [← hadd (-t) t x hxK htK, neg_add_cancel, h₀], fun T hT u hu ↦ ?_⟩
+  -- Forward from `Φ t x` is forward from `x`, shifted by `t`.
+  rw [← hadd u t x hxK htK]
+  rcases le_total (u + t) 0 with h | h
+  · exact hback _ ⟨by linarith [hu.1], h⟩
+  · exact hT _ ⟨h, by linarith [hu.2]⟩
+
 /-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates
 (`SymplecticGeometry.BoxEstimates`) with `k < 1 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`. If `Φ s q = q` for
