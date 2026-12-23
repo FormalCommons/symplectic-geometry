@@ -28,6 +28,10 @@ a vector `e α`, a marking by the points where `u` meets the divisor of `α`, an
 isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened equation, in which
 the perturbation of `e α` is pulled back along `φ α`
 (`SymplecticGeometry.CurveChart.pullback`).
+It extends `SymplecticGeometry.StableMap.PresentedMap Jfam β A`, the structure of all these
+fields but the transversality of `u` to the divisors and the condition that the extra marks of
+each datum are the points sent into its divisor; a presented map has its points in the charts
+of the data (`PresentedMap.chartPoint`), and thickened maps use them through this extension.
 The isomorphisms of thickened maps are the arrows of the map groupoid between thickened maps with
 the same parameter and vectors that intertwine the `φ α`. As for
 `SymplecticGeometry.StableMap`, the groupoid is induced from the product of a discrete groupoid
