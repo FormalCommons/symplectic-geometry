@@ -79,12 +79,22 @@ and those between the second glued mark and `w`
   `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_iff`,
   `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inr_inr_iff`: between components of one curve,
   the clutching has the distances and the betweenness of the curve.
+* `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_inl_iff`,
+  `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inr_inr_inr_iff`: so a component of one curve
+  lies between two joined components of that curve in the clutching exactly when it does in the
+  curve.
 * `TauCeti.NodalGluing.dist_serreGraph_clutch_inl_inr`,
   `TauCeti.NodalGluing.dist_serreGraph_clutch_inr_inl`,
   `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inr_iff`,
   `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inr_inl_iff`: between components of the two
   curves, the distance is the distance to the glued mark, plus one, plus the distance from the
   other glued mark, and the components between them are those on either side of the new node.
+* `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_inr_iff`,
+  `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inr_inr_iff`,
+  `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inr_inr_inl_iff`,
+  `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inr_inl_inl_iff`: so a component of one curve
+  lies between a component of the same curve and one of the other exactly when, in that curve, it
+  lies between the former and the glued mark of that curve.
 
 ## References
 
@@ -628,6 +638,70 @@ theorem isBetween_serreGraph_clutch_inr_inl_iff (h₁ : (serreGraph d₁).IsTree
   SerreGraph.isBetween_comm.trans <| (isBetween_serreGraph_clutch_inl_inr_iff h₁ h₂).trans <|
     or_comm.trans <| or_congr (exists_congr fun _ ↦ and_congr_left' SerreGraph.isBetween_comm)
       (exists_congr fun _ ↦ and_congr_left' SerreGraph.isBetween_comm)
+
+/-- Between components `u` and `w` of the first curve that are joined by a path, a component `x`
+of the first curve lies between them in the clutching exactly when it does in the first curve.
+Here the Serre graphs of both curves are acyclic. -/
+theorem isBetween_serreGraph_clutch_inl_inl_inl_iff (h₁ : (serreGraph d₁).IsAcyclic)
+    (h₂ : (serreGraph d₂).IsAcyclic) {u w : ι₁} (huw : Nonempty ((serreGraph d₁).Path u w))
+    {x : ι₁} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inl u) (.inl x) (.inl w) ↔
+      (serreGraph d₁).IsBetween u x w :=
+  (isBetween_serreGraph_clutch_inl_inl_iff (m₁ := m₁) (m₂ := m₂) h₁ h₂ huw).trans
+    ⟨fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy, fun h ↦ ⟨x, h, rfl⟩⟩
+
+/-- Between components `u` and `w` of the second curve that are joined by a path, a component `x`
+of the second curve lies between them in the clutching exactly when it does in the second curve.
+Here the Serre graphs of both curves are acyclic. -/
+theorem isBetween_serreGraph_clutch_inr_inr_inr_iff (h₁ : (serreGraph d₁).IsAcyclic)
+    (h₂ : (serreGraph d₂).IsAcyclic) {u w : ι₂} (huw : Nonempty ((serreGraph d₂).Path u w))
+    {x : ι₂} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inr u) (.inr x) (.inr w) ↔
+      (serreGraph d₂).IsBetween u x w :=
+  (isBetween_serreGraph_clutch_inr_inr_iff (m₁ := m₁) (m₂ := m₂) h₁ h₂ huw).trans
+    ⟨fun ⟨_, hy, hyx⟩ ↦ Sum.inr_injective hyx ▸ hy, fun h ↦ ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of the first curve lies between `.inl u` and a component of the second curve
+in the clutching exactly when it lies between `u` and the first glued mark in the first curve. -/
+theorem isBetween_serreGraph_clutch_inl_inl_inr_iff (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsTree) {u x : ι₁} {w : ι₂} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inl u) (.inl x) (.inr w) ↔
+      (serreGraph d₁).IsBetween u x (m₁.point none).1 :=
+  (isBetween_serreGraph_clutch_inl_inr_iff (m₁ := m₁) (m₂ := m₂) h₁ h₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy)
+      (fun ⟨_, _, hyx⟩ ↦ (Sum.inr_ne_inl hyx).elim), fun h ↦ .inl ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of the second curve lies between a component of the first curve and `.inr w`
+in the clutching exactly when it lies between the second glued mark and `w` in the second
+curve. -/
+theorem isBetween_serreGraph_clutch_inl_inr_inr_iff (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsTree) {u : ι₁} {x w : ι₂} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inl u) (.inr x) (.inr w) ↔
+      (serreGraph d₂).IsBetween (m₂.point none).1 x w :=
+  (isBetween_serreGraph_clutch_inl_inr_iff (m₁ := m₁) (m₂ := m₂) h₁ h₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, _, hyx⟩ ↦ (Sum.inl_ne_inr hyx).elim)
+      (fun ⟨_, hy, hyx⟩ ↦ Sum.inr_injective hyx ▸ hy), fun h ↦ .inr ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of the second curve lies between `.inr u` and a component of the first curve
+in the clutching exactly when it lies between `u` and the second glued mark in the second
+curve. -/
+theorem isBetween_serreGraph_clutch_inr_inr_inl_iff (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsTree) {u x : ι₂} {w : ι₁} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inr u) (.inr x) (.inl w) ↔
+      (serreGraph d₂).IsBetween u x (m₂.point none).1 :=
+  (isBetween_serreGraph_clutch_inr_inl_iff (m₁ := m₁) (m₂ := m₂) h₁ h₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, hy, hyx⟩ ↦ Sum.inr_injective hyx ▸ hy)
+      (fun ⟨_, _, hyx⟩ ↦ (Sum.inl_ne_inr hyx).elim), fun h ↦ .inl ⟨x, h, rfl⟩⟩
+
+/-- A component `x` of the first curve lies between a component of the second curve and `.inl w`
+in the clutching exactly when it lies between the first glued mark and `w` in the first curve. -/
+theorem isBetween_serreGraph_clutch_inr_inl_inl_iff (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsTree) {u : ι₂} {x w : ι₁} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inr u) (.inl x) (.inl w) ↔
+      (serreGraph d₁).IsBetween (m₁.point none).1 x w :=
+  (isBetween_serreGraph_clutch_inr_inl_iff (m₁ := m₁) (m₂ := m₂) h₁ h₂).trans
+    ⟨fun h ↦ h.elim (fun ⟨_, _, hyx⟩ ↦ (Sum.inr_ne_inl hyx).elim)
+      (fun ⟨_, hy, hyx⟩ ↦ Sum.inl_injective hyx ▸ hy), fun h ↦ .inr ⟨x, h, rfl⟩⟩
 
 end Crosses
 
