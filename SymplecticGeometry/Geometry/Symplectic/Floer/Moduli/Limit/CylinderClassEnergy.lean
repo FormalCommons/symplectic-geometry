@@ -7,9 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderClassArea
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RectangleEnergy
 import SymplecticGeometry.Topology.Homotopy.CylinderLoops.Integral
-import TauCeti.Geometry.Symplectic.Floer.CylinderAction
-import TauCeti.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Topology.Constructions.SumProd
 
 /-!
@@ -40,11 +39,10 @@ counterpart at cap classes, `integral_floerEnergyDensity_eq_action_sub_action_of
 **The proof** adapts that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action` (with
 its private step `tendsto_setIntegral_floerEnergyDensity_Icc_prod`), with the same steps, as
-`Moduli/Limit/CapClassEnergy.lean` does: far out on the ends, the energy over
-`[-T, T] × [0, 1]` is the area over that rectangle plus the Hamiltonian terms of the loops at
-`±T` minus the curvature term
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_Icc_prod`).
-The limit of the area term is the area of the class of `u`
+`Moduli/Limit/CapClassEnergy.lean` does: the energy is the limit of the area over
+`[-T, T] × [0, 1]` plus the limits of the Hamiltonian terms of the loops at `±T` minus the
+curvature term (`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_of_tendsto`,
+`Moduli/Limit/RectangleEnergy.lean`). The limit of the area term is the area of the class of `u`
 (`SymplecticGeometry.CylinderClass.tendsto_rectangleIntegral_ofAsymptotic`), in place of the
 change of area of a cap class carried along `u`. The Hamiltonian terms at the ends converge by
 `SymplecticGeometry.tendsto_intervalIntegral_of_tendsto_toLoop`
@@ -126,20 +124,8 @@ theorem integral_floerEnergyDensity_eq_area_ofAsymptotic (hω : ω.IsNondegenera
   have hh₁ := tendsto_intervalIntegral_of_tendsto_toLoop hH₁c hw h₁
   have hh₀ := (tendsto_intervalIntegral_of_tendsto_toLoop hH₀c hw h₀).comp
     tendsto_neg_atTop_atBot
-  have hRT := tendsto_setIntegral_Icc_prod tendsto_neg_atTop_atBot tendsto_id measurableSet_Icc hR
-  refine tendsto_nhds_unique
-    (tendsto_setIntegral_Icc_prod tendsto_neg_atTop_atBot tendsto_id measurableSet_Icc hE)
-    ((((hA.add hh₁).sub hh₀).sub hRT).congr' ?_)
-  -- Far out on the ends, the energy identity holds on the rectangle `[-T, T] × [0, 1]`.
-  filter_upwards [eventually_ge_atTop |c₀|] with T hT
-  have hT₀ : 0 ≤ T := (abs_nonneg c₀).trans hT
-  dsimp only [id]
-  rw [hω.integral_floerEnergyDensity_Icc_prod hKs hKt hK₀ hK₁ (hu.of_le (by simp))
-    (fun s _ ↦ hKsu s) (by linarith) (by linarith [le_abs_self c₀])
-    (by linarith [le_abs_self c₀])]
-  simp only [eval₂_mfderiv_stdComplexLine ω, comp_apply]
-  rw [← (ω.isSmoothForm.of_le (by norm_num)).setIntegral_eq_rectangleIntegral (hu.of_le (by simp))
-    (Prod.mk_le_mk.2 ⟨by linarith, zero_le_one⟩), ← Icc_prod_Icc]
+  exact hω.integral_floerEnergyDensity_eq_of_tendsto hKs hKt hK₀ hK₁ (hu.of_le (by simp)) hKsu hE
+    hR hA hh₀ hh₁
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 
