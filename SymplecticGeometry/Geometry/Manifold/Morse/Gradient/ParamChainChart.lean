@@ -840,12 +840,12 @@ theorem HasChainExitGraphs.updateBox {X Y : Type*} [TopologicalSpace X] [Topolog
       read_exit := hr ▸ hE.read_exit
       apply_eq := hr ▸ hE.apply_eq }
 
-/-- The part of the conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`
-that the steps of the proof of `BoxChainData.IsParamChart.exists_succ` share, for data `D` whose
-entrance radius and radius at box `k + 1` are those of the step: `ρ₀ (k + 1) ≤ r (k + 1)`, the
-chart of box `k + 1` reads its box of radius `r (k + 1)`, the first point and the first `k + 1`
-pieces of `P' (τ', x)` are those of `P (Fin.init τ', σ (τ', x))` and its box parameters are
-`τ'`, and for `τ' ∈ [0, a'] ^ (k + 2)`, `y ∈ S`, `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ r (k + 1)` there is
+/-- The facts about the step through box `k + 1` that the steps of the proof of
+`BoxChainData.IsParamChart.exists_succ` share, for data `D` whose entrance radius and radius at
+box `k + 1` are those of the step: `ρ₀ (k + 1) ≤ r (k + 1)`, the chart of box `k + 1` reads
+its box of radius `r (k + 1)`, the first point and the first `k + 1` pieces of `P' (τ', x)`
+are those of `P (Fin.init τ', σ (τ', x))` and its box parameters are `τ'`, and for
+`τ' ∈ [0, a'] ^ (k + 2)`, `y ∈ S`, `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ r (k + 1)` there is
 `‖u‖ ≤ ρ₀ (k + 1)` with `σ (τ', (y, s), v') = (y, ν (τ' k) p s u)`, `p = m (Fin.init τ', y)`,
 with `‖Γ' (τ' k) p s u‖ ≤ r (k + 1)`, and such that the last piece of `P' (τ', (y, s), v')`
 enters box `k + 1` at the point read from `(Γ' (τ' k) p s u, u)`. -/
