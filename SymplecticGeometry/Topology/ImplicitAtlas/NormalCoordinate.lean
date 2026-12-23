@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 public import SymplecticGeometry.LinearAlgebra.Pi
 public import Mathlib.Topology.Category.TopCat.Basic
+public import TauCeti.RepresentationTheory.Pi.External
 import TauCeti.Topology.ImplicitAtlas.LocalHomeomorph
 
 /-!
@@ -43,7 +44,11 @@ homeomorphism (`isLocalHomeomorph_regLocusSliceFootprintRestrict`), by Mathlib's
 component of `s_(K ∖ I)` along `E_(J ∖ I)` for the splitting `LinearEquiv.piFinsetSdiff`
 (`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_footprintMap`, from Tau Ceti's field
 `TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`); on the slice of `X_K^reg` over `X_J^reg`
-this is `TauCeti.ImplicitAtlasWithBoundary.kuranishiSdiff_regLocusSliceFootprint`.
+this is `TauCeti.ImplicitAtlasWithBoundary.kuranishiSdiff_regLocusSliceFootprint`. By Tau Ceti's
+field `TauCeti.ImplicitAtlas.Core.kuranishi_act`, `s_(J ∖ I)` is `Γ_J`-equivariant, with `Γ_J`
+acting on `E_(J ∖ I)` through `Γ_J → Γ_(J ∖ I)` (`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_act`,
+computed as in the proof of Tau Ceti's
+`TauCeti.ImplicitAtlas.localHomologyMap_act_eq_sign_det_mul_smul`).
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J^reg` and
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
@@ -96,6 +101,16 @@ theorem kuranishiSdiff_footprintMap (I : Finset A) {J K : Finset A} (hJK : J ⊆
         (kuranishiSdiff 𝒜.kuranishi I K x)).1 := by
   ext α
   simp [𝒜.kuranishi_footprintMap]
+
+/-- The extra obstruction `s_(J ∖ I) : X_J → E_(J ∖ I)` is `Γ_J`-equivariant, for the action of
+`Γ_J` on `E_(J ∖ I)` through the restriction `Γ_J → Γ_(J ∖ I)`. -/
+theorem kuranishiSdiff_act (I J : Finset A) (g : (α : J) → Γ α) (x : T J) :
+    kuranishiSdiff 𝒜.kuranishi I J (act J g x) =
+      ((Representation.externalPi fun α : (J \ I : Finset A) ↦ ρ α).comp
+        (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g
+        (kuranishiSdiff 𝒜.kuranishi I J x) := by
+  funext α
+  simp [kuranishiSdiff_apply, 𝒜.kuranishi_act, Finset.restrict₂]
 
 end TauCeti.ImplicitAtlas.Core
 
