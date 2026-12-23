@@ -1150,6 +1150,7 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
     (hA.contMDiffWithinAt.congr_of_eventuallyEq (hchart.mono fun z hz ↦ by dsimp only; rw [hz])
       (by rw [hchart₀]))
 
+variable (h) in
 /-- **Moving the marks near a base point is smooth off the nodes.** For every
 `b₀ : Moduli (K ⊕ M)` there is an open set `U` of pairs `(b, y)` that contains `b₀` with the
 values at `b₀` of the sections of the marks `inr j`, such that, at the positions in `U`:
