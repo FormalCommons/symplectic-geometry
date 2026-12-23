@@ -111,7 +111,11 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   one loop, `ContinuousMap.Homotopy.mem_range_freeLoopTorusClassHom_iff`). Tau Ceti has no lemma
   that moves the range along a path of free loops; here a self-cylinder `w` at `y`, conjugated by
   some `v` joining `x` to `y`, gives the self-cylinder `v.trans (w.trans v.symm)` at `x` of the
-  same class (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`).
+  same class (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans_symm_refl`). For the
+  class of a constant loop at `m`, the torus classes are the Hurewicz classes of `π₂(X, m)`
+  (`SymplecticGeometry.torusClasses_const`, by Tau Ceti's
+  `TauCeti.range_freeLoopTorusClassHom_const`), and in a path-connected space the spherical
+  classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`).
 
 The proof that homotopic cylinders have one class sweeps the standard square along the
 homotopy into the singular `3`-cube
@@ -1074,6 +1078,25 @@ theorem mem_torusClasses_mk_iff {h} :
 theorem torusClasses_congr {c c' : ZerothHomotopy C(AddCircle (1 : ℝ), X)} (h : c = c') :
     torusClasses c = torusClasses c' :=
   congrArg torusClasses h
+
+/-- **The torus classes of a constant loop are its Hurewicz classes.** For the class of the
+constant loop at `m`, `torusClasses` is the range of the Hurewicz map
+`HomotopyGroup.hurewiczIntHom X m 1` on `π₂(X, m)`. -/
+theorem torusClasses_const (m : X) :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
+      (HomotopyGroup.hurewiczIntHom X m 1).range := by
+  have h : (AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl X)
+      (ContinuousMap.const (AddCircle (1 : ℝ)) m) = ContinuousMap.const Circle m := by
+    ext; simp
+  rw [torusClasses_eq_range rfl, h, range_freeLoopTorusClassHom_const]
+
+/-- **The torus classes of a constant loop are the spherical classes** of a path-connected
+space: for the class of the constant loop at any point, `torusClasses` is
+`TauCeti.sphericalClasses X 1`. -/
+theorem torusClasses_const_eq_sphericalClasses [PathConnectedSpace X] (m : X) :
+    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
+      sphericalClasses X 1 := by
+  rw [torusClasses_const, sphericalClasses_eq_range m]
 
 end SymplecticGeometry
 

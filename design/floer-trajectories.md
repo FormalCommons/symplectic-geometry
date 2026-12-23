@@ -238,7 +238,8 @@ contains.
   C(Circle, X) γ) →+ H₂(X; ℤ)` sends a loop of free loops at `γ` to the
   class of the torus it sweeps; its range is the plan's $\Gamma_c$ for the
   class `c` of `γ`. `TauCeti.range_freeLoopTorusClassHom_const` says that at
-  a constant loop that range is the range of `TauCeti.hurewiczIntHom X x 1`,
+  a constant loop that range is the range of
+  `HomotopyGroup.hurewiczIntHom X x 1`,
   and `TauCeti.freeLoopTorusClassHom_const_mem_sphericalClasses` that it is
   spherical (`AlgebraicTopology/Homotopy/LoopSpace/TorusClass.lean`).
   `TauCeti.freeLoopTorusMap ℓ` is the torus swept by a circle `ℓ` of free
@@ -340,8 +341,9 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     `torusClasses ⟦x⟧`; `torusClasses_congr` (equal classes give equal
     subgroups) moves it to any `c` with `⟦x⟧ = c`.
     `torusClasses_const`: for the class of the constant loop at `m`, the
-    group is the range of `TauCeti.hurewiczIntHom X m 1`, from
-    `TauCeti.range_freeLoopTorusClassHom_const`, and `sphericalClasses X 1`
+    group is the range of `HomotopyGroup.hurewiczIntHom X m 1`, from
+    `TauCeti.range_freeLoopTorusClassHom_const`;
+    `torusClasses_const_eq_sphericalClasses`: it is `sphericalClasses X 1`
     when `X` is path connected (`TauCeti.sphericalClasses_eq_range`);
     `range_hurewiczIntHom_le_torusClasses`: that range lies in $\Gamma_c$
     for every class `c` over the component of `m`; and the plan's example
