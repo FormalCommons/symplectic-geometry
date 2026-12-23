@@ -26,9 +26,10 @@ over `[0, 1]`, and that the time-`(-s)` maps keep both axes. This file bundles t
 ## Main results
 
 * `SymplecticGeometry.IsBoxFlow.isBoxSemiflow`: a flow on the box is a semiflow on the box.
-* `SymplecticGeometry.IsBoxFlow.fst_apply_eq_zero`,
+* `SymplecticGeometry.IsBoxFlow.snd_apply_eq_zero`,
+  `SymplecticGeometry.IsBoxFlow.fst_apply_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.norm_snd_le_norm_snd_apply`: the time-`s` maps, `0 < s ≤ 1`, keep
-  the unstable axis and do not decrease the unstable coordinate, from the box estimates.
+  both axes and do not decrease the unstable coordinate, from the box estimates.
 * `SymplecticGeometry.IsBoxFlow.continuousOn_apply_neg`: at each point of the box, `s ↦ Φ (-s) q`
   is continuous on `[0, 1]`.
 * `SymplecticGeometry.IsBoxFlow.mono`: a flow on a box is a flow on every smaller box.
@@ -81,6 +82,12 @@ namespace IsBoxFlow
 law for times `≥ 0` is a case of the group law for all real times. -/
 theorem isBoxSemiflow (hΦ : IsBoxFlow Φ r) : IsBoxSemiflow Φ r :=
   (isBoxSemiflow_and_isBoxSemiflow_neg hΦ.map_zero hΦ.map_add).1
+
+/-- The time-`s` maps of a flow on the box, `0 < s ≤ 1`, keep the stable axis `y = 0`. -/
+theorem snd_apply_eq_zero (hΦ : IsBoxFlow Φ r) :
+    ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      q.2 = 0 → (Φ s q).2 = 0 :=
+  hΦ.exists_flowBoxEstimates.choose_spec.flowConeEstimates.snd_apply_eq_zero
 
 /-- The time-`s` maps of a flow on the box, `0 < s ≤ 1`, keep the unstable axis `x = 0`. -/
 theorem fst_apply_eq_zero (hΦ : IsBoxFlow Φ r) :
