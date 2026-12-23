@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
-import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
 /-!
@@ -615,12 +615,8 @@ variable {D} in
 /-- **Moving the last exit of a chain of a parametrization back along its orbit, when the last
 box is broken.** Let `P` be a parametrization of chains with exit graphs
 (`BoxChainData.HasChainExitGraphs`) whose first point and first `k` pieces do not depend on the
-exit at a broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), and let `Φ k` read
-the flow (`BoxChainData.ReadsFlow`). On box `k`, let `Φ k 0` be the identity, let the group law
-`Φ k (s + s') q = Φ k s (Φ k s' q)` hold for all real times whenever `q` and `Φ k s' q` lie in the
-box, let `s ↦ Φ k (-s) q` be continuous on `[0, 1]`, let the time-`(-s)` maps, `0 < s ≤ 1`, keep
-the unstable axis, and let the time-`s` maps not decrease the norm of the unstable coordinate of
-a point of that axis.
+exit at a broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), let `Φ k` read the
+flow (`BoxChainData.ReadsFlow`), and let it be a flow on box `k` (`SymplecticGeometry.IsBoxFlow`).
 
 Let `τ ∈ [0, a] ^ (k + 1)` with `τ k = 0`, `y ∈ S`, `‖v‖ < r k`, and let `t ≤ 0`. Then there is
 `v''` with `‖v''‖ ≤ ‖v‖` whose point `(0, v'')` has its orbit under `Φ k` in the box over
@@ -635,18 +631,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
     {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
     (hP : D.IsParamChart Γ k a S G P) (hind : D.IsIndependentOfExitAtBrokenLast k a S P)
-    (h₀ : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), D.Φ k 0 q = q)
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     {τ : Fin (k + 1) → ℝ} (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hb : τ (Fin.last k) = 0)
     {y : Y} (hy : y ∈ S) {v : (D.B k).unstable} (hv : ‖v‖ < D.r k) {t : ℝ} (ht : t ≤ 0) :
     ∃ v'' : (D.B k).unstable, ‖v''‖ ≤ ‖v‖ ∧
@@ -656,8 +641,9 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
         Function.update (P (τ, y, v)).2.2 (Fin.last k)
           (((P (τ, y, v)).2.2 (Fin.last k)).1,
             negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) = P (τ, y, v'') := by
-  obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_lt h₀ hadd hcont
-    hax hexp hv (neg_nonneg.2 ht)
+  obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_lt hΦk.map_zero
+    hΦk.map_add (fun _ hq ↦ hΦk.continuousOn_apply_neg hq) hΦk.fst_apply_neg_eq_zero
+    (fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq) hv (neg_nonneg.2 ht)
   have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hv.le
   refine ⟨v'', hv'', hseg, hΦeq,
     hind.update_negGradientFlow_eq_of_read_eq hE hP hτ hb hy hvr

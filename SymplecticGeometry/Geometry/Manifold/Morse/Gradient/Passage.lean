@@ -264,8 +264,10 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     B.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
       hc.mem_criticalPoints
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
-  filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ hδ hδsum hδlev
+  filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hbox, hΦs, hΦ₁⟩ hδ hδsum hδlev
     hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
+  have hΦ := hbox.isBoxSemiflow
+  have hcont := hbox.continuousOn
   obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le

@@ -632,7 +632,7 @@ theorem IsCompatible.isoToPLCell_toPLHomeomorph :
 to itself. -/
 @[simp]
 theorem IsCompatible.isoToPLCell_apply (x : X) : hr.isoToPLCell x = x := by
-  rw [← Iso.coe_toPLHomeomorph, toPLHomeomorph_hom, isoToPLCell_toPLHomeomorph,
+  rw [← Iso.coe_toPLHomeomorph, isoToPLCell_toPLHomeomorph,
     OrderedTriangulation.Retriangulation.coe_toPLHomeomorph_symm, id]
 
 /-- The inverse of the isomorphism from `X` to the cell triangulated by a compatible

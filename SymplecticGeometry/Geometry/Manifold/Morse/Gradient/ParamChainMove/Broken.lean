@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
@@ -839,18 +840,7 @@ theorem exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_nor
     {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
     (hP : D.IsParamChart Γ k a S G P) (hind : D.IsIndependentOfExitAtBrokenLast k a S P)
-    (h₀ : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), D.Φ k 0 q = q)
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
     {pr : (D.B (k + 1)).stable → W}
     {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
@@ -909,8 +899,8 @@ theorem exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_nor
     rw [hb, zero_mul]
     exact Function.update_eq_self_iff.2 hb.symm
   rw [hτ']
-  obtain ⟨v'', hvv, -, hΦeq, hPeq⟩ := hind.exists_update_negGradientFlow_eq_of_nonpos hΦ hE hP h₀
-    hadd hcont hax hexp hτ hb hy hv ht
+  obtain ⟨v'', hvv, -, hΦeq, hPeq⟩ := hind.exists_update_negGradientFlow_eq_of_nonpos hΦ hE hP hΦk
+    hτ hb hy hv ht
   have hv'' : v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
     mem_closedBall_zero_iff.2 (hvv.trans hv.le)
   obtain ⟨hlt, hv''z⟩ := hclose τ hτ hτT v'' hv'' (by rw [← hPeq]; simp only [Function.update_self])
@@ -931,8 +921,7 @@ on the disc of the step.** Let `P` parametrize chains through the first `k + 1` 
 (`BoxChainData.IsParamChart`) with exit graphs `h` over the member map `m`
 (`BoxChainData.HasChainExitGraphs`), whose first point and first `k` pieces do not depend on the
 exit at a broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), let `Φ` read the flow
-(`BoxChainData.ReadsFlow`), let `Φ k` be as in
-`BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`, and
+(`BoxChainData.ReadsFlow`), let `Φ k` be a flow on box `k` (`SymplecticGeometry.IsBoxFlow`), and
 let the chart of box `k` read its whole box. Let the disc `succDisc μ Γ' pr` of box `k + 1`, the
 transition and the cover by the values of `ν` be as in
 `BoxChainData.IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`,
@@ -962,18 +951,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
     {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
     (hP : D.IsParamChart Γ k a S G P) (hind : D.IsIndependentOfExitAtBrokenLast k a S P)
-    (h₀ : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), D.Φ k 0 q = q)
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
@@ -1026,7 +1004,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hvr hvz hε]
     with t hclose
   exact hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt hΦ
-    hE hP h₀ hadd hcont hax hexp hΓ hν hΓr hρr₁ hread' hx hτ hb hy hv hPx
+    hE hP hΦk hΓ hν hΓr hρr₁ hread' hx hτ hb hy hv hPx
     (mem_closedBall_iff_norm.2 hvz.le) hcov hclose
 
 end BoxChainData
