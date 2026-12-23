@@ -54,6 +54,11 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   classes (`ContinuousMap.Homotopy.cylinderHomologyClass_trans_trans`).
   These chain-level declarations are about Mathlib's loops and homotopies, so they live in the
   namespaces of those types.
+* Reversal, for homotopies between any two maps: a homotopy followed by its reverse is homotopic
+  to the constant homotopy relative to the two ends
+  (`ContinuousMap.Homotopy.homotopicRel_trans_symm`), so that reversing two cylinders swaps
+  their class (`ContinuousMap.Homotopy.cylinderHomologyClass_symm_symm`), by the additivity
+  under concatenation.
 * `SymplecticGeometry.CylinderClass x y`: the quotient of the cylinders from `x` to `y` by the
   vanishing of `cylinderHomologyClass`, with `CylinderClass.mk`, `CylinderClass.mk_eq_mk_iff`,
   `CylinderClass.ind`, `CylinderClass.lift` and `CylinderClass.nonempty_iff`: there is a class
@@ -62,10 +67,13 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`). The class
   `CylinderClass.refl x` of the constant cylinder and the concatenation `CylinderClass.trans`,
   induced by `ContinuousMap.Homotopy.trans`, are associative (`CylinderClass.trans_assoc`) with
-  `refl` as unit (`CylinderClass.refl_trans`, `CylinderClass.trans_refl`).
+  `refl` as unit (`CylinderClass.refl_trans`, `CylinderClass.trans_refl`). The reverse
+  `CylinderClass.symm`, induced by `ContinuousMap.Homotopy.symm`, is an inverse for
+  concatenation (`CylinderClass.trans_symm`, `CylinderClass.symm_trans`).
 
-The proof of that last fact sweeps the standard square along the homotopy into the singular
-`3`-cube `TauCeti.SingularCube.prism F.toHomotopy SymplecticGeometry.stdCylinderSquare`, whose
+The proof that homotopic cylinders have one class sweeps the standard square along the
+homotopy into the singular `3`-cube
+`TauCeti.SingularCube.prism F.toHomotopy SymplecticGeometry.stdCylinderSquare`, whose
 two faces in the homotopy parameter are the squares of the cylinders, as Tau Ceti's
 `GenLoop.cubicalHurewicz_eq_of_homotopic` does for generalized loops. The faces at the ends of
 the cylinder are squares of constant cylinders, degenerate cycles whose triangulations are
@@ -78,6 +86,9 @@ of generalized loops to its two halves by its `3`-cube `addCube`: here the conca
 homotopy parameter, a `3`-cube whose faces are the squares of `w.trans w'`, `w'`, `w` and of
 the constant cylinder at the far end; the two faces across the seam `t = 0`, `t = 1` cancel.
 Both arguments go through `ContinuousMap.Homotopy.exists_d_eq_cylinderChain_of_face`.
+
+The homotopy behind `ContinuousMap.Homotopy.homotopicRel_trans_symm` shrinks the two halves of
+`F.trans F.symm` back to the start, as Mathlib's `Path.Homotopy.reflTransSymm` does for paths.
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -523,6 +534,70 @@ theorem cylinderHomologyClass_trans_trans (w₁ w₂ : Homotopy x y) (v₁ v₂ 
     coe_cylinderCycle, coe_cylinderCycle]
   abel
 
+/-! ### Reversal of cylinders -/
+
+/-- **A homotopy followed by its reverse is homotopic to the constant homotopy relative to the
+ends**: for `F` from `f₀` to `f₁`, the concatenation `F.trans F.symm` is homotopic to
+`Homotopy.refl f₀` by a homotopy fixing `{0, 1} × Y`, namely
+`(r, (s, y)) ↦ F ((1 - r) min (2 s) (2 - 2 s), y)`. -/
+theorem homotopicRel_trans_symm {Y : Type*} [TopologicalSpace Y] {f₀ f₁ : C(Y, X)}
+    (F : Homotopy f₀ f₁) :
+    (F.trans F.symm).toContinuousMap.HomotopicRel (Homotopy.refl f₀).toContinuousMap
+      {p | p.1 = 0 ∨ p.1 = 1} := by
+  have hmem (p : I × I × Y) :
+      (1 - (p.1 : ℝ)) * min (2 * (p.2.1 : ℝ)) (2 - 2 * p.2.1) ∈ I := by
+    have h₀ : 0 ≤ min (2 * (p.2.1 : ℝ)) (2 - 2 * p.2.1) :=
+      le_min (by linarith [p.2.1.property.1]) (by linarith [p.2.1.property.2])
+    have h₁ : min (2 * (p.2.1 : ℝ)) (2 - 2 * p.2.1) ≤ 1 := by
+      rcases le_total (p.2.1 : ℝ) (1 / 2) with h | h
+      · exact (min_le_left _ _).trans (by linarith)
+      · exact (min_le_right _ _).trans (by linarith)
+    exact ⟨mul_nonneg (by linarith [p.1.property.2]) h₀,
+      by nlinarith [p.1.property.1, p.1.property.2]⟩
+  refine ⟨{ toFun := fun p ↦ F (⟨_, hmem p⟩, p.2.2)
+            continuous_toFun := F.continuous.comp
+              (((by fun_prop : Continuous fun p : I × I × Y ↦
+                (1 - (p.1 : ℝ)) * min (2 * (p.2.1 : ℝ)) (2 - 2 * p.2.1)).subtype_mk
+                  hmem).prodMk (by fun_prop))
+            map_zero_left := fun p ↦ ?_
+            map_one_left := fun p ↦ ?_
+            prop' := fun r p hp ↦ ?_ }⟩
+  · rw [coe_toContinuousMap, trans_apply]
+    split_ifs with h
+    · congr 2
+      ext
+      simp [min_eq_left (show 2 * (p.1 : ℝ) ≤ 2 - 2 * p.1 by linarith)]
+    · rw [symm_apply]
+      congr 2
+      ext
+      simp [min_eq_right (show 2 - 2 * (p.1 : ℝ) ≤ 2 * p.1 by linarith)]
+      ring
+  · simp
+  · obtain ⟨s, y⟩ := p
+    simp only [Set.mem_ofPred_eq] at hp
+    simp only [ContinuousMap.coe_mk, coe_toContinuousMap]
+    rcases hp with rfl | rfl
+    · rw [apply_zero, ← F.apply_zero y]
+      congr 2
+      ext
+      simp
+    · rw [apply_one, ← F.apply_zero y]
+      congr 2
+      ext
+      simp
+
+/-- **Reversal is compatible with classes**: for cylinders `w w'` from `x` to `y`, the class of
+the reversed cylinders `w.symm w'.symm` is that of `w' w`. -/
+theorem cylinderHomologyClass_symm_symm (w w' : Homotopy x y) :
+    w.symm.cylinderHomologyClass w'.symm = w'.cylinderHomologyClass w := by
+  have h := cylinderHomologyClass_trans_trans w w' w.symm w'.symm
+  rw [← cylinderHomologyClass_add_cylinderHomologyClass _ (Homotopy.refl x),
+    cylinderHomologyClass_eq_zero_of_homotopicRel (homotopicRel_trans_symm w),
+    cylinderHomologyClass_swap, cylinderHomologyClass_eq_zero_of_homotopicRel
+      (homotopicRel_trans_symm w'), neg_zero, add_zero, eq_comm] at h
+  rw [cylinderHomologyClass_swap w w']
+  exact eq_neg_of_add_eq_zero_right h
+
 end Homotopy
 
 end ContinuousMap
@@ -676,6 +751,50 @@ theorem trans_refl (c : CylinderClass x y) : c.trans (refl y) = c := by
   refine ⟨b₁ + b₂, ?_⟩
   rw [map_add, hb₁, hb₂]
   abel
+
+/-! ### Reversal of classes -/
+
+/-- The reverse of a class of cylinders from `x` to `y`, a class from `y` to `x`, induced by
+`ContinuousMap.Homotopy.symm`; it is well defined by
+`ContinuousMap.Homotopy.cylinderHomologyClass_symm_symm`. -/
+def symm (c : CylinderClass x y) : CylinderClass y x :=
+  Quotient.map (sa := setoid x y) (sb := setoid y x) ContinuousMap.Homotopy.symm
+    (fun _ _ hw ↦ setoid_r.2 (by
+      rw [ContinuousMap.Homotopy.cylinderHomologyClass_symm_symm,
+        ContinuousMap.Homotopy.cylinderHomologyClass_swap, setoid_r.1 hw, neg_zero]))
+    c
+
+/-- The class of a reversed cylinder is the reverse of its class. -/
+@[simp]
+theorem mk_symm (w : ContinuousMap.Homotopy x y) : mk w.symm = (mk w).symm :=
+  (rfl)
+
+/-- Reversing a class twice gives it back. -/
+@[simp]
+theorem symm_symm (c : CylinderClass x y) : c.symm.symm = c := by
+  induction c using ind with | h w =>
+  rw [← mk_symm, ← mk_symm, ContinuousMap.Homotopy.symm_symm]
+
+/-- The reverse of the class of the constant cylinder is itself. -/
+@[simp]
+theorem symm_refl : (refl x).symm = refl x := by
+  rw [← mk_refl, ← mk_symm]
+  exact congrArg mk (ContinuousMap.Homotopy.ext fun p ↦ by
+    rw [ContinuousMap.Homotopy.symm_apply, ContinuousMap.Homotopy.refl_apply,
+      ContinuousMap.Homotopy.refl_apply])
+
+/-- **A class followed by its reverse is the class of the constant cylinder** at its start. -/
+@[simp]
+theorem trans_symm (c : CylinderClass x y) : c.trans c.symm = refl x := by
+  induction c using ind with | h w =>
+  rw [← mk_symm, ← mk_trans, ← mk_refl]
+  exact mk_eq_of_homotopicRel (ContinuousMap.Homotopy.homotopicRel_trans_symm w)
+
+/-- **The reverse of a class followed by the class is the class of the constant cylinder** at its
+end. -/
+@[simp]
+theorem symm_trans (c : CylinderClass x y) : c.symm.trans c = refl y := by
+  simpa using trans_symm c.symm
 
 end CylinderClass
 
