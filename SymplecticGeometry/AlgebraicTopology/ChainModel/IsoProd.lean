@@ -61,6 +61,8 @@ universe u
 
 namespace PLCell
 
+open CategoryTheory
+
 namespace Iso
 
 variable {X X' X'' Y Y' Y'' : PLCell.{u}}
@@ -86,12 +88,12 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
 -- `prod_idxIso` is not `@[simp]`: after it, Mathlib's simp lemmas on `OrderIso.prodCongr` do not
 -- apply at `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell/Prod.lean`. `coe_prod` is not
 -- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
--- facing `Prod.map f g p`, so `Iso.symm_apply_apply` no longer applies. The `@[simp]` lemmas below
--- give the coordinates of the images instead, and `prod_apply_prod_apply` and `prod_comp_prod`
--- compose two products applied in turn and as functions; with `self_trans_symm`, `symm_trans_self`
--- and `refl_prod_refl` they close the round trips in the forms that `prod_symm` and `symm_symm`
--- leave, such as `⇑(f.prod g).symm ∘ ⇑(f.prod g) = id`, and with the `*_cancel_right`
--- lemmas the nested ones, such as `(f'.prod g').symm (f'.prod g' (f.prod g p)) = f.prod g p`.
+-- facing `Prod.map f g p`, so `Iso.inv_apply_apply` no longer applies. The `@[simp]` lemmas below
+-- give the coordinates of the images instead, and `inv_prod`, `prod_comp` and `prod_id` bring
+-- inverses, composites and identities of products to products of inverses, of composites and of
+-- identities. Since `inv_prod` fires before `Iso.inv_apply_apply` can, the round trips through a
+-- product and its inverse close by `prod_inv_apply_prod_apply`, `prod_apply_prod_inv_apply` and
+-- their `∘` forms, stated with the product of the inverses.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
@@ -138,42 +140,67 @@ theorem prod_idxIso_apply_mk (f : Iso X X') (g : Iso Y Y') (s : X.Idx) (t : Y.Id
     (f.prod g).idxIso ((s, t) : (X.prod Y).Idx) = ((f.idxIso s, g.idxIso t) : (X'.prod Y').Idx) :=
   Prod.ext (fst_prod_idxIso_apply f g _) (snd_prod_idxIso_apply f g _)
 
+/-- The inverse of a product of isomorphisms of cells is the product of the inverses. -/
 @[simp]
-theorem prod_symm (f : Iso X X') (g : Iso Y Y') : (f.prod g).symm = f.symm.prod g.symm := by
+theorem inv_prod (f : X ⟶ X') (g : Y ⟶ Y') :
+    Eq (α := X'.prod Y' ⟶ X.prod Y) (inv (Iso.prod f g : X.prod Y ⟶ X'.prod Y'))
+      (Iso.prod (inv f) (inv g)) := by
   apply toPLHomeomorph_injective
-  rw [symm_toPLHomeomorph, prod_toPLHomeomorph, prod_toPLHomeomorph,
-    OrderedTriangulation.PLHomeomorph.prod_symm, symm_toPLHomeomorph, symm_toPLHomeomorph]
+  rw [inv_toPLHomeomorph, prod_toPLHomeomorph, prod_toPLHomeomorph,
+    OrderedTriangulation.PLHomeomorph.prod_symm, inv_toPLHomeomorph, inv_toPLHomeomorph]
 
+/-- The product of the inverses `Iso.prod (inv f) (inv g)` maps the image of `p` under
+`Iso.prod f g` back to `p`. -/
 @[simp]
-theorem refl_prod_refl (X Y : PLCell.{u}) :
-    (Iso.refl X).prod (Iso.refl Y) = Iso.refl (X.prod Y) :=
+theorem prod_inv_apply_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
+    Iso.prod (inv f) (inv g) (Iso.prod f g p) = p :=
+  Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply f g p)).trans <|
+    inv_apply_apply f p.1)
+    ((snd_prod_apply _ _ _).trans <| (congrArg _ (snd_prod_apply f g p)).trans <|
+      inv_apply_apply g p.2)
+
+/-- The product `Iso.prod f g` maps the image of `q` under the product of the inverses
+`Iso.prod (inv f) (inv g)` back to `q`. -/
+@[simp]
+theorem prod_apply_prod_inv_apply (f : X ⟶ X') (g : Y ⟶ Y') (q : X'.prod Y') :
+    Iso.prod f g (Iso.prod (inv f) (inv g) q) = q :=
+  Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply _ _ q)).trans <|
+    apply_inv_apply f q.1)
+    ((snd_prod_apply _ _ _).trans <| (congrArg _ (snd_prod_apply _ _ q)).trans <|
+      apply_inv_apply g q.2)
+
+/-- The product of the inverses `Iso.prod (inv f) (inv g)` after `Iso.prod f g` is the identity
+map of points. -/
+@[simp]
+theorem coe_prod_inv_comp_coe_prod (f : X ⟶ X') (g : Y ⟶ Y') :
+    ⇑(Iso.prod (inv f) (inv g)) ∘ ⇑(Iso.prod f g) = id :=
+  funext (prod_inv_apply_prod_apply f g)
+
+/-- The product `Iso.prod f g` after the product of the inverses `Iso.prod (inv f) (inv g)` is the
+identity map of points. -/
+@[simp]
+theorem coe_prod_comp_coe_prod_inv (f : X ⟶ X') (g : Y ⟶ Y') :
+    ⇑(Iso.prod f g) ∘ ⇑(Iso.prod (inv f) (inv g)) = id :=
+  funext (prod_apply_prod_inv_apply f g)
+
+/-- The product of isomorphisms of cells preserves composition in the groupoid of cells. -/
+@[simp]
+theorem prod_comp (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y' ⟶ Y'') :
+    Eq (α := X.prod Y ⟶ X''.prod Y'') (Iso.prod (f ≫ f') (g ≫ g'))
+      (Iso.prod f g ≫ Iso.prod f' g') := by
+  apply toPLHomeomorph_injective
+  rw [comp_toPLHomeomorph, prod_toPLHomeomorph, prod_toPLHomeomorph, prod_toPLHomeomorph,
+    OrderedTriangulation.PLHomeomorph.prod_trans, comp_toPLHomeomorph, comp_toPLHomeomorph]
+
+/-- The product of the identities of two cells is the identity of the product cell. -/
+@[simp]
+theorem prod_id (X Y : PLCell.{u}) :
+    (Iso.prod (𝟙 X) (𝟙 Y) : X.prod Y ⟶ X.prod Y) = 𝟙 (X.prod Y) :=
   toPLHomeomorph_injective <|
-    (congrArg₂ OrderedTriangulation.PLHomeomorph.prod (refl_toPLHomeomorph X)
-      (refl_toPLHomeomorph Y)).trans
+    (congrArg₂ OrderedTriangulation.PLHomeomorph.prod (id_toPLHomeomorph X)
+      (id_toPLHomeomorph Y)).trans
       ((OrderedTriangulation.PLHomeomorph.refl_prod_refl _ _).trans
-        (refl_toPLHomeomorph (X.prod Y)).symm)
-
-@[simp]
-theorem prod_trans (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'') :
-    (f.prod g).trans (f'.prod g') = (f.trans f').prod (g.trans g') :=
-  toPLHomeomorph_injective <| (trans_toPLHomeomorph _ _).trans <|
-    (OrderedTriangulation.PLHomeomorph.prod_trans _ _ _ _).trans
-      (congrArg₂ OrderedTriangulation.PLHomeomorph.prod (trans_toPLHomeomorph f f')
-        (trans_toPLHomeomorph g g')).symm
-
-/-- Applying two products of isomorphisms of cells in turn is applying the product of the
-composites. -/
-@[simp]
-theorem prod_apply_prod_apply (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'')
-    (p : X.prod Y) : f'.prod g' (f.prod g p) = (f.trans f').prod (g.trans g') p := by
-  rw [← trans_apply, prod_trans]
-
-/-- The composite of two products of isomorphisms of cells, as functions, is the product of the
-composites. -/
-@[simp]
-theorem prod_comp_prod (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'') :
-    ⇑(f'.prod g') ∘ ⇑(f.prod g) = ⇑((f.trans f').prod (g.trans g')) := by
-  rw [← prod_trans, coe_trans]
+        (id_toPLHomeomorph (X.prod Y)).symm)
 
 end Iso
 
@@ -280,9 +307,9 @@ theorem prodAssoc_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     (prodAssoc X Y Z).face (((s, t), r) : ((X.prod Y).prod Z).Idx) ≫
         eqToHom (congrArg (X.prod (Y.prod Z)).face (prodAssoc_idxIso_apply_mk s t r)) ≫
         faceProdIso X (Y.prod Z) s ((t, r) : (Y.prod Z).Idx) ≫
-        (Iso.refl (X.face s)).prod (faceProdIso Y Z t r) =
+        Iso.prod (𝟙 (X.face s)) (faceProdIso Y Z t r) =
       faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
-        (faceProdIso X Y s t).prod (Iso.refl (Z.face r)) ≫
+        Iso.prod (faceProdIso X Y s t) (𝟙 (Z.face r)) ≫
         prodAssoc (X.face s) (Y.face t) (Z.face r) := by
   refine ConcreteCategory.hom_ext _ _ fun p =>
     Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))

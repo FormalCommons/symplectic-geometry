@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Topology.ContinuousMap.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
 
 /-!
 # Chains of an MF-set: generators, faces and the differential over `ℤ`
@@ -148,8 +148,12 @@ def face {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n where
   idx := Y.faceIdx g.idx s
   dim_top := by have := g.dim_top; rw [dim_top_faceIdx]; omega
-  map := ⟨fun x => g.map ((Y.faceIso g.idx s).symm x).val,
-    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx s).symm))⟩
+  map := ⟨fun x => g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
+      (inv (C := PLCell) (Y.faceIso g.idx s)) x).val,
+    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
+      (inv (C := PLCell) (Y.faceIso g.idx s))))⟩
 
 /-- The index of the face of a generator at `s` is the face index of its index at `s`. -/
 @[simp]
@@ -163,7 +167,9 @@ theorem face_idx {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
 @[simp]
 theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (x : Y.cell (Y.faceIdx g.idx s)) :
-    (g.face s hs).map x = g.map ((Y.faceIso g.idx s).symm x).val :=
+    (g.face s hs).map x = g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
+      (inv (C := PLCell) (Y.faceIso g.idx s)) x).val :=
   (rfl)
 
 end Generator
@@ -239,7 +245,7 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
         (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
           (PLCell.Iso.idxIso _).map_top z) := by
   obtain rfl := Generator.ext hidx hmap
-  simp [PLCell.id_def]
+  simp
 
 end Differential
 
