@@ -41,6 +41,9 @@ need not be asked.
   identity at the present position and depends smoothly on `x` off the flag points, and whose
   image of a point in the total space depends continuously on `x` and the point.
   `CurveChart.Unfolding.restrict` shrinks `U`.
+* `SymplecticGeometry.CurveChart.Unfolding.fibreMap w`: the continuous map of an unfolding `w`,
+  which takes a position `x` of the auxiliary marks and a point `z` of the curve to the image of
+  `iso x z` in the total space of the family.
 * `SymplecticGeometry.CurveChart.Unfolding.smul`: an unfolding at `b` moved to an unfolding at
   `γ • b` by an element `γ` of the group of the chart. The arrow `c.fibreIso γ b` carries the
   open set, each tuple being moved pointwise and reordered as the arrow permutes the auxiliary
@@ -172,6 +175,22 @@ variable {c} {b : c.B} (w : c.Unfolding b)
 theorem base_center : w.base ⟨_, w.center_mem⟩ = b :=
   c.eq_of_fibreHomeomorph (fun z ↦ (w.iso ⟨_, w.center_mem⟩).toIso z)
     w.fibreHomeomorph_iso_center
+
+/-- **The continuous map of an unfolding.** At a position `x ∈ U` of the auxiliary marks and a
+point `z` of the normalization of the curve over `b`, it takes the image of `iso x z` in the
+total space of the family. It is continuous, flag points included
+(`Unfolding.continuous_fibreMap`). -/
+def fibreMap : w.U × (Σ i, (c.fibre b).X i) → c.X := fun p ↦
+  (c.fibreHomeomorph (w.base p.1) (Quotient.mk _ ((w.iso p.1).toIso p.2)) : c.X)
+
+theorem fibreMap_def (p : w.U × (Σ i, (c.fibre b).X i)) :
+    w.fibreMap p = (c.fibreHomeomorph (w.base p.1) (Quotient.mk _ ((w.iso p.1).toIso p.2)) : c.X) :=
+  (rfl)
+
+/-- **The map of an unfolding is continuous**, flag points included. -/
+theorem continuous_fibreMap : Continuous w.fibreMap := by
+  rw [show w.fibreMap = _ from funext w.fibreMap_def]
+  exact w.continuous_fibreHomeomorph_iso
 
 /-- **An unfolding with a smaller open set**: the unfolding `w` restricted to `w.U ⊓ V`, for an
 open set `V` containing the present position of the auxiliary marks. -/
@@ -491,7 +510,7 @@ between the curves over the two base points, hence the action of some `δ` of th
 (`CurveChart.exists_smul_fibreHomeomorph_eq`). At the present position both arrows are the
 identity, and each `δ ≠ 1` moves the image of some point `z_δ` off the flag points
 (`CurveChart.exists_smul_ne_of_ne_one`). The images of `z_δ` under both arrows depend continuously
-on `x` (`Unfolding.continuous_fibreHomeomorph_iso`) and the total space is Hausdorff, so near the
+on `x` (`Unfolding.continuous_fibreMap`) and the total space is Hausdorff, so near the
 present position no `δ ≠ 1` relates them; as the group is finite, only `δ = 1` is left there, and
 then `CurveChart.exists_eq_eqToHom_of_fibreHomeomorph` applies. -/
 theorem unfolding_eventuallyEq {b : c.B} (w w' : c.Unfolding b) :
@@ -510,19 +529,20 @@ theorem unfolding_eventuallyEq {b : c.B} (w w' : c.Unfolding b) :
     by_cases hδ : δ = 1
     · exact .of_forall fun _ h ↦ (h hδ).elim
     obtain ⟨z, -, hne⟩ := c.exists_smul_ne_of_ne_one b hδ
-    have h₁ : Continuous fun y : W ↦
-        δ • (c.fibreHomeomorph (w.base (i y)) (Quotient.mk _ ((w.iso (i y)).toIso z)) : c.X) :=
-      ((w.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).comp
+    have h₁ : Continuous fun y : W ↦ δ • w.fibreMap (i y, z) :=
+      ((w.continuous_fibreMap.comp (Continuous.prodMk_left z)).comp
         (continuous_subtypeVal.subtype_mk _)).const_smul δ
-    have h₂ : Continuous fun y : W ↦
-        (c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _ ((w'.iso (i' y)).toIso z)) : c.X) :=
-      (w'.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).comp
+    have h₂ : Continuous fun y : W ↦ w'.fibreMap (i' y, z) :=
+      (w'.continuous_fibreMap.comp (Continuous.prodMk_left z)).comp
         (continuous_subtypeVal.subtype_mk _)
     refine Filter.eventually_of_mem ((isClosed_eq h₁ h₂).isOpen_compl.mem_nhds ?_)
-      fun y hy _ ↦ ⟨z, hy⟩
+      fun y hy _ ↦ ⟨z, by
+        simpa only [Set.mem_compl_iff, Set.mem_ofPred_eq, Unfolding.fibreMap_def] using hy⟩
     have e₁ := w.fibreHomeomorph_iso_center z
     have e₂ := w'.fibreHomeomorph_iso_center z
-    exact fun h ↦ hne (by simp only [i, i', Set.mem_ofPred_eq] at h; rwa [e₁, e₂] at h)
+    exact fun h ↦ hne (by
+      simp only [i, i', Set.mem_ofPred_eq, Unfolding.fibreMap_def] at h
+      rwa [e₁, e₂] at h)
   have key : ∀ y : W, (∀ δ : c.Γ, δ ≠ 1 → ∃ z,
       δ • (c.fibreHomeomorph (w.base (i y)) (Quotient.mk _ ((w.iso (i y)).toIso z)) : c.X) ≠
         c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _ ((w'.iso (i' y)).toIso z))) →
