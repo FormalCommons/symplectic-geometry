@@ -169,8 +169,8 @@ theorem equivGenLoop_cast_toAddCircleHomotopy_apply
       fun g ↦ g 0 = g 1) (v : Fin 1 → I) (t : I) :
     Homotopy.equivGenLoop ((F.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl m)
         (Path.toAddCircle_refl m)) v (AddCircle.ofUnitInterval 1 t) = F (v 0, t) := by
-  rw [Homotopy.equivGenLoop_apply, Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
-    toAddCircleHomotopy_apply_mul]
+  rw [Homotopy.equivGenLoop_apply, Homotopy.cast_apply,
+    toAddCircleHomotopy_apply_ofUnitInterval]
 
 end ContinuousMap.HomotopyWith
 
@@ -183,12 +183,8 @@ homotopy of loops from the constant loop at `a` to the constant loop at `b` that
 time `s`, through the constant loop at `ℓ s`. -/
 def constLoopsHomotopy (ℓ : Path a b) :
     HomotopyWith (Path.refl a).toContinuousMap (Path.refl b).toContinuousMap
-      fun g ↦ g 0 = g 1 where
-  toFun q := ℓ q.1
-  continuous_toFun := by fun_prop
-  map_zero_left _ := by simp
-  map_one_left _ := by simp
-  prop' _ := rfl
+      fun g ↦ g 0 = g 1 :=
+  { ℓ.toHomotopyConst with prop' := fun _ ↦ rfl }
 
 @[simp]
 theorem constLoopsHomotopy_apply (ℓ : Path a b) (q : I × I) : ℓ.constLoopsHomotopy q = ℓ q.1 :=
@@ -303,8 +299,8 @@ theorem cylinderHomologyClass_constLoopsHomotopy (ℓ : Path m m) :
   refine ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_forall_eq_path ℓ _
     fun ⟨s, z⟩ ↦ ?_
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval z
-  rw [ContinuousMap.Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
-    HomotopyWith.toAddCircleHomotopy_apply_mul, constLoopsHomotopy_apply]
+  rw [ContinuousMap.Homotopy.cast_apply,
+    HomotopyWith.toAddCircleHomotopy_apply_ofUnitInterval, constLoopsHomotopy_apply]
 
 end Path
 

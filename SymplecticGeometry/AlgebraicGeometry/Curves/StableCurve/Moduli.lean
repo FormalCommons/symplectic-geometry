@@ -13,10 +13,10 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 public import SymplecticGeometry.Data.Fintype.Option
+public import SymplecticGeometry.Logic.Embedding.Option
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Logic.Embedding.Extend
-import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Topology.DiscreteSubset
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Logic.Embedding.Set
@@ -185,6 +185,13 @@ value of the vector of cross ratios. -/
 theorem normalizedCoords_of_notMem (w : (Fin 4 ↪ L) → OnePoint ℂ) {t : Fin 3 ↪ L} {i : L}
     (h : i ∉ range t) : normalizedCoords w t i = w (Fin.Embedding.snoc t h) := by
   rw [normalizedCoords_def, dite_eq_right h]
+
+/-- With respect to the three labels `some (t 0)`, `some (t 1)`, `some (t 2)` of `Option L`, the
+normalized coordinate of the label `none` is the value of `w` at the quadruple `t.snocNone`. -/
+theorem normalizedCoords_trans_some_none (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+    (t : Fin 3 ↪ L) : normalizedCoords w (t.trans .some) none = w t.snocNone := by
+  rw [normalizedCoords_of_notMem w t.none_notMem_range_trans_some,
+    Function.Embedding.snocNone_def]
 
 /-- The normalized coordinate of the last label of a quadruple `q`, with respect to its first
 three labels, is the value of `w` at `q`. -/
