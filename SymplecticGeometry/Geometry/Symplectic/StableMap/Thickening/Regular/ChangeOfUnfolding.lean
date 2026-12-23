@@ -51,7 +51,7 @@ open CategoryTheory
 namespace SymplecticGeometry
 
 open CurveChart.Unfolding (eq_followedMarks followedMarks followedMarks_mem
-  mapPosition_followedMarks_mem)
+  mapPosition_followedMarks_mem movingPullback_apply_of_followsMarks)
 
 namespace StableMap
 
@@ -97,10 +97,10 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
   -- that `u t` sends into the divisor.
   have hζ' : followedMarks h' = ζ t := funext fun k ↦
     (eq_followedMarks h' (hN' k trivial) (hζt ▸ followedMarks_mem h k)).symm
-  rw [x.movingPullback_of_followsMarks w α e h, x.movingPullback_of_followsMarks w' α e h']
   funext z
   ext v
-  rw [pullback_movingIso_apply, pullback_movingIso_apply]
+  refine (movingPullback_apply_of_followsMarks _ h (u t) z v).trans
+    (Eq.trans ?_ (movingPullback_apply_of_followsMarks _ h' (u t) z v).symm)
   -- Move both positions to `(x.φ α).mapPosition (ζ t)`, where the two pullbacks agree.
   have h₁ : (⟨_, mapPosition_followedMarks_mem h⟩ : (w α).U) = ⟨_, hy⟩ :=
     Subtype.ext (congrArg (x.φ α).mapPosition hζt)

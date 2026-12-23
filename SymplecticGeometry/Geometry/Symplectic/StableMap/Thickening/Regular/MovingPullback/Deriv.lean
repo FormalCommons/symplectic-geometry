@@ -35,9 +35,9 @@ For a fixed vector `f`, near `t = 0` the map `u t` follows the marks
 (`ThickenedMap.eventually_followsMarks`), and the moving term at `z` is `G (y t) (u t z)`, where
 `y t` is the image in the fibre of the followed marks and `G y q` the antilinear part of the
 pullback along the arrow of the unfolding at `y`, for the constant map with value `q`, after the
-differential of `x.φ α` (`ThickenedMap.movingPullback_eq_comp_of_followsMarks`). The frozen term
-is `G` at the centre of the unfolding (`ThickenedMap.pullback_eq_comp_iso_center`). The position
-`y t` has derivative `D` at `0`
+differential of `x.φ α` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). The frozen
+term is `G` at the centre of the unfolding (`CurveChart.Unfolding.pullback_eq_comp_iso_center`). The
+position `y t` has derivative `D` at `0`
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), as a path in the open set of the
 unfolding (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`), and `G` is smooth jointly
 (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
@@ -164,7 +164,8 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
     filter_upwards [eventually_followsMarks (w := w) (α := α) hu h0, hζf, hyY] with t ht hft hyt
     have hyt' : y t = ⟨_, mapPosition_followedMarks_mem ht⟩ :=
       Subtype.ext (hyt.trans (congrArg (x.φ α).mapPosition (hft ht).symm))
-    rw [hyt', x.movingPullback_eq_comp_of_followsMarks w α f ht z]
+    rw [hyt']
+    simp only [CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks _ ht (u t) z]
     -- The two sides are the body of `G` at `y t`.
     rfl
   have hs₀ : ∀ᶠ t in 𝓝 0, (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
@@ -174,7 +175,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) t z = G (y 0) (u t z) :=
     .of_forall fun t ↦ by
       rw [hy0]
-      simp only [x.pullback_eq_comp_iso_center w α f (u t) z]
+      simp only [(w α).pullback_eq_comp_iso_center (α.val.perturbation f).val (x.φ α) (u t) z]
       -- The two sides are the body of `G` at the centre.
       rfl
   refine ⟨differentiableAt_sectionInChart_of_eventuallyEq G hG hy hu' hs,
