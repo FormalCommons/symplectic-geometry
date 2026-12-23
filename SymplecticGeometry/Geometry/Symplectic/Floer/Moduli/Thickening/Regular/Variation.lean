@@ -49,6 +49,9 @@ exponential weight at the ends; the library asks instead for smooth variations t
   point of the punctured domain, although a variation asks for smoothness only on each cylinder
   and on the sphere components. So is the variation read through a face
   (`Floer.ThickenedTrajectory.Variation.continuous_uncurry_faceMap`).
+* `Floer.ThickenedTrajectory.Variation.contMDiff_u_apply` and
+  `Floer.ThickenedTrajectory.Variation.contDiff_simplexCoord_flowLine_apply`: at each point of the
+  punctured domain, the map and the simplex coordinate are smooth in `τ`.
 * `Floer.ThickenedTrajectory.Variation.cylinderVariation v i z`: the variation of `u` at the point
   `(s, t)` of the cylinder `i`, a tangent vector at `x.u` of that point, and its decay
   (`Variation.tendsto_cylinderVariation`).
@@ -255,6 +258,31 @@ theorem continuous_uncurry_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) :
       ((contDiff_simplexFaceRetract e (k := 0)).continuous.comp
         v.continuous_uncurry_simplexCoord_flowLine))) fun _ ↦
     (TrajectoryDomain.faceMap_def _ _ _ _ _).symm
+
+/-! ### Smoothness in the parameter at a point -/
+
+/-- **A variation is smooth in the parameter at each point**: for every point `z` of the
+punctured domain, `τ ↦ u τ z` is smooth. The point lies on a cylinder, where the family is jointly
+smooth in `τ` and the coordinates `(s, t)`, or on a sphere component, where it is a smooth family
+of maps. -/
+theorem contMDiff_u_apply (z : x.domain.punctured) :
+    ContMDiff 𝓘(ℝ) I (⊤ : ℕ∞) fun τ ↦ v.u τ z := by
+  rcases x.domain.exists_cylinderPoint_eq_or_exists_spherePoint_eq z with
+    ⟨i, p, rfl⟩ | ⟨w, hw, y, rfl⟩
+  · exact (v.contMDiff_cylinder i).comp (contMDiff_id.prodMk contMDiff_const)
+  · exact v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨w, hw⟩, y⟩
+
+/-- **The simplex coordinate along a variation is smooth in the parameter at each point**: for
+every point `z` of the punctured domain, `τ ↦ simplexCoord (flowLine v τ) z` is smooth, as it is
+the point of the flow line of a cylinder at a fixed time. -/
+theorem contDiff_simplexCoord_flowLine_apply (z : x.domain.punctured) :
+    ContDiff ℝ (⊤ : ℕ∞) fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z := by
+  rcases x.domain.exists_cylinderPoint_eq_or_exists_spherePoint_eq z with
+    ⟨i, p, rfl⟩ | ⟨w, hw, y, rfl⟩
+  · simp only [TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply]
+    exact (v.contDiff_flowLine_apply i).comp (contDiff_id.prodMk contDiff_const)
+  · simp only [TrajectoryDomain.simplexCoord_spherePoint, SimplexFlowLine.coe_curve_apply]
+    exact (v.contDiff_flowLine_apply _).comp (contDiff_id.prodMk contDiff_const)
 
 /-! ### The variation of the map on the cylinders -/
 

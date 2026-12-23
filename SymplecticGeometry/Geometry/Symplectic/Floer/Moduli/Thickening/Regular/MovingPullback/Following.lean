@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Cylinder
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Sphere
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 
 /-!
 # Following the extra marks along a variation
@@ -17,15 +16,11 @@ the points `x.b α`, and let `α` be a datum. For `τ` near `0`, the pair of the
 simplex coordinate of the flow lines `v.flowLine τ` follows the extra marks of `α`
 (`Floer.ThickenedTrajectory.FollowsMarks`), and its followed marks tend to the extra marks as
 `τ` tends to `0`. This is the part of the moving term of [Pardon2016], §10 and Appendix C, that
-makes it defined near a thickened trajectory along a variation.
+makes it defined near a thickened trajectory along a variation. Each extra mark is continued by a
+path, smooth near `0`, that is for `τ` near `0` the only point of its neighbourhood
+`x.markNbhd w α k` sent into the divisor
+(`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_mfderiv_eq_markCorrection`).
 
-* `Floer.ThickenedTrajectory.Variation.exists_contMDiffAt_continuation_extraMark_mem_markNbhd`:
-  each extra mark is continued by a path, smooth near `0`, that is for `τ` near `0` the only point
-  of its neighbourhood `x.markNbhd w α k` sent into the divisor. On a cylinder this is
-  `Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_cylinder_mem_markNbhd`, at
-  the coordinates of the mark given by
-  `Floer.ThickenedTrajectory.exists_cylinderPoint_eq_extraMarkPoint`; on a sphere it is
-  `Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_sphere_mem_markNbhd`.
 * `Floer.ThickenedTrajectory.Variation.exists_continuousAt_followedMarks_eq`: positions of the
   extra marks, equal to the extra marks at `0` and continuous at `0`, that are the followed marks
   of the pair for `τ` near `0`.
@@ -34,7 +29,7 @@ makes it defined near a thickened trajectory along a variation.
   for `τ` near `0`, and its followed marks then lie in any given neighbourhood of the tuple of
   extra marks.
 
-The last three adapt the proofs of
+These adapt the proofs of
 `SymplecticGeometry.StableMap.ThickenedMap.exists_continuousAt_followedMarks_eq`,
 `SymplecticGeometry.StableMap.ThickenedMap.eventually_followsMarks` and
 `SymplecticGeometry.StableMap.ThickenedMap.eventually_followedMarks_mem` from a smooth family of
@@ -82,47 +77,19 @@ namespace Variation
 
 variable (v : x.Variation) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (α : A)
 
-/-- **Continuing an extra mark along a variation.** For the `k`-th extra mark of a datum `α`,
-there is a path `Q` in the normalization of the segment of `α`, starting at the mark, such that for
-`τ` near `0`, `Q` is smooth at `τ`, `Q τ` lies in the `k`-th neighbourhood `x.markNbhd w α k`, and
-`Q τ` is the only point of it that `v.u τ` and the simplex coordinate of `v.flowLine τ` send into
-the divisor of `α`. The mark lies on a cylinder or on a sphere, and the path is the continuation
-of the mark there (`Variation.exists_continuation_extraMark_cylinder_mem_markNbhd`,
-`Variation.exists_continuation_extraMark_sphere_mem_markNbhd`). -/
-theorem exists_contMDiffAt_continuation_extraMark_mem_markNbhd (k : Fin α.val.2.r) :
-    ∃ Q : ℝ → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-        OnePoint ℂ,
-      Q 0 = (x.marking α).point (.inr k) ∧
-      ∀ᶠ τ in 𝓝 (0 : ℝ), ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) Q τ ∧ Q τ ∈ x.markNbhd w α k ∧
-        ∀ z ∈ x.markNbhd w α k,
-          z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔ z = Q τ := by
-  set m := (x.marking α).point (.inr k)
-  by_cases hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) m).1 ∈
-      range x.domain.cylinders
-  · obtain ⟨i, hi⟩ := hv
-    obtain ⟨y₀, hy⟩ := x.exists_cylinderPoint_eq_extraMarkPoint α k hi.symm
-    obtain ⟨η, hη₀, hev, -⟩ := v.exists_continuation_extraMark_cylinder_mem_markNbhd w hi.symm hy
-    exact ⟨_, (congrArg (x.cylinderMarkPoint α k) hη₀).trans
-        (x.cylinderMarkPoint_eq_point_inr hi.symm hy),
-      hev.mono fun τ h ↦ ⟨(x.contMDiff_cylinderMarkPoint α k).contMDiffAt.comp τ
-        h.1.contMDiffAt, h.2⟩⟩
-  · obtain ⟨ζ, hζ₀, hev, -⟩ := v.exists_continuation_extraMark_sphere_mem_markNbhd w hv
-    exact ⟨_, Sigma.ext rfl (heq_of_eq (hζ₀.trans (TrajectoryDomain.snd_segmentIncl _ _))),
-      hev.mono fun τ h ↦ ⟨(contMDiff_sigmaMk _).contMDiffAt.comp τ h.1, h.2⟩⟩
-
 /-- **The pair of a variation follows the extra marks, near their positions.** There are
 positions `ζ τ` of the extra marks of a datum `α`, equal to the extra marks at `τ = 0` and
 continuous at `0`, such that for `τ` near `0` the pair of `v.u τ` and the simplex coordinate of
 `v.flowLine τ` follows the extra marks of `α` and its followed marks are `ζ τ`. Each `ζ τ k` is
 the continuation of the `k`-th mark
-(`Variation.exists_contMDiffAt_continuation_extraMark_mem_markNbhd`). -/
+(`Variation.exists_continuation_extraMark_mfderiv_eq_markCorrection`). -/
 theorem exists_continuousAt_followedMarks_eq :
     ∃ ζ : ℝ → Fin α.val.2.r →
         Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ,
       ζ 0 = (x.marking α).point ∘ Sum.inr ∧ ContinuousAt ζ 0 ∧
       ∀ᶠ τ in 𝓝 (0 : ℝ), ∃ hf : x.FollowsMarks w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)),
         followedMarks hf = ζ τ := by
-  choose Q hQ₀ hQ using v.exists_contMDiffAt_continuation_extraMark_mem_markNbhd w α
+  choose Q hQ₀ hQ _ using v.exists_continuation_extraMark_mfderiv_eq_markCorrection w α
   refine ⟨fun τ k ↦ Q k τ, funext hQ₀,
     continuousAt_pi.2 fun k ↦ (hQ k).self_of_nhds.1.continuousAt, ?_⟩
   filter_upwards [eventually_all.2 fun k ↦ (hQ k).mono fun _ h ↦ h.2] with τ hτ
