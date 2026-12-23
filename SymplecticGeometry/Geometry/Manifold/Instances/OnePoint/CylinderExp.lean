@@ -16,11 +16,19 @@ Riemann sphere `OnePoint ℂ` regarded as a real surface, is smooth, even real-a
 derivative at `(s, t)` is `(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)`. This makes the differential of
 the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories the honest one.
 
+## Main definitions
+
+* `OnePoint.cylinderExpDeriv`: this derivative at `(s, t)`, as a continuous linear map from the
+  model space `ℝ × ℝ` to the tangent space of the sphere at `e^{2π(s + i t)}`. Unlike the
+  `mfderiv`, whose domain is the tangent space of `ℝ × ℝ` at `(s, t)`, its composites with maps on
+  that tangent space of the sphere are maps on `ℝ × ℝ`, which the lemmas about such maps rewrite.
+
 ## Main results
 
 * `OnePoint.hasMFDerivAt_coe_cylinderExp_mk`, `OnePoint.contMDiff_coe_cylinderExp_mk`,
-  `OnePoint.mfderiv_coe_cylinderExp_mk_apply`: the map into the Riemann sphere is `C^n` for every
-  `n`, with the derivative above. They follow from the plane statements
+  `OnePoint.mfderiv_coe_cylinderExp_mk`, `OnePoint.mfderiv_coe_cylinderExp_mk_apply`: the map into
+  the Riemann sphere is `C^n` for every `n`, with derivative `OnePoint.cylinderExpDeriv`. They
+  follow from the plane statements
   `Complex.hasFDerivAt_cylinderExp_mk` and `Complex.contDiff_cylinderExp_mk` of
   `SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord`, through Tau Ceti's
   `OnePoint.contMDiff_coe_real` and `OnePoint.hasMFDerivAt_coe`, which say that the inclusion
