@@ -1173,7 +1173,7 @@ differentiated in the base.
    `chartImage c` in `S` has its `α`-coordinate in `W` (the upper half of
    the Vietoris topology, applied to the complement of the points of `S`
    with `α`-coordinate off `W`).
-3. **Transverse intersections persist** (`thickened.eventually_isTransverse`,
+3. **Transverse intersections persist** (`thickened.exists_continuousOn_isTransverse`,
    in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀`
    with a representative
    `x₀` transverse to the divisor of a datum `β` with exactly `β.r`
@@ -1791,7 +1791,7 @@ In order; each names what it waits for.
     `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`
     (step 1, parts (c) and (e)). Waits for 8d and 8e.
 8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
-    intersections, `thickened.eventually_isTransverse` (step 3). Waits
+    intersections, `thickened.exists_continuousOn_isTransverse` (step 3). Waits
     for 8f.
 8h. `Thickening/FootprintHomeomorph.lean`: `thickened.exists_extend`,
     `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`

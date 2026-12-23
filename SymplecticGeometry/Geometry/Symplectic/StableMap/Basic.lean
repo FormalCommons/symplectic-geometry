@@ -617,6 +617,13 @@ theorem isCompact_carrier : IsCompact D.carrier := by
   rw [← hc]
   exact isCompact_range (map_continuous p.ι)
 
+/-- The boundary of a divisor is compact: it is the image of the boundary of a compact manifold. -/
+theorem isCompact_boundary : IsCompact D.boundary := by
+  obtain ⟨p, -, hb⟩ := D.exists_parametrization
+  rw [← hb]
+  exact (ModelWithCorners.isClosed_boundary (I := p.J) (M := p.N) (n := ∞)
+    (by simp)).isCompact.image (map_continuous p.ι)
+
 /-- A divisor is empty exactly when its carrier is: its boundary lies in its carrier. -/
 theorem carrier_eq_empty_iff : D.carrier = ∅ ↔ D = ∅ := by
   refine ⟨fun h ↦ Divisor.ext (h.trans carrier_empty.symm) ?_, fun h ↦ h ▸ carrier_empty⟩

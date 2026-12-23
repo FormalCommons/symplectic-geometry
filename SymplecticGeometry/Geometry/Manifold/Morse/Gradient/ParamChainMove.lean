@@ -35,7 +35,7 @@ Neither case puts a condition on how the disc `Γ k` depends on its box paramete
 
 When the last box parameter vanishes, the last piece enters box `k` at a point that depends on
 the first point and the first `k` pieces, and leaves it at the point read from `(0, v)`. For
-this case the file defines a second property of `P`,
+this case `ParamChainChart.lean` defines a second property of `P`,
 `SymplecticGeometry.BoxChainData.IsIndependentOfExitAtBrokenLast`: the first point and the first
 `k` pieces do not depend on `v`. The chart at box `0` has it. Under it, moving the exit point
 along its orbit only moves `v`: forward, the flow of box `k` keeps the unstable axis
@@ -45,23 +45,12 @@ strictly inside the box has a preimage on it
 last piece is the image of the end of the first `k` pieces under the transition, so it does not
 change either.
 
-## Main definitions
-
-* `SymplecticGeometry.BoxChainData.IsIndependentOfExitAtBrokenLast`: when the last box parameter
-  vanishes, the first point and the first `k` pieces of a value of `P` do not depend on the
-  unstable vector `v`, which gives the exit point of the last piece.
-
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.chainEnd_init_eq_of_mem_pieceChains_succ`: two chains whose
-  last pieces enter box `k` at the same point have the same end after their first `k` pieces.
 * `SymplecticGeometry.BoxChainData.fst_eq_and_init_eq_of_mem_paramChains_succ`,
   `SymplecticGeometry.BoxChainData.IsParamChart.fst_eq_and_init_eq_of_fst_last_eq`: such chains,
   with the same first `k` box parameters, have the same first point and the same first `k`
   pieces, when those parameters are positive (or the entrances of the broken pieces agree).
-* `SymplecticGeometry.BoxChainData.isIndependentOfExitAtBrokenLast_zero`: a map whose values at
-  `τ = 0` are the broken chains of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`
-  has the property `IsIndependentOfExitAtBrokenLast`.
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos`,
   `SymplecticGeometry.BoxChainData.HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg`:
   for `τ ∈ (0, a] ^ (k + 1)` and a time `t`, moving the last exit point of `P (τ, y, v)` along
@@ -102,22 +91,6 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-
-omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- **Equal entrance points into box `k` give equal ends of the first `k` pieces.** Two chains
-through `k + 1` boxes along any piece sets (`BoxChainData.pieceChains`) whose last pieces enter
-box `k` at the same point have the same last point after their first `k` pieces: each entrance
-point is the image of that point under the flow for the transition time `D.T k`, and the flow is
-injective. -/
-theorem chainEnd_init_eq_of_mem_pieceChains_succ
-    {F : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ} {k : ℕ}
-    {x x' : Chains M (k + 1)} (hx : x ∈ D.pieceChains F I (k + 1))
-    (hx' : x' ∈ D.pieceChains F I (k + 1))
-    (he : (x.2.2 (Fin.last k)).1 = (x'.2.2 (Fin.last k)).1) :
-    chainEnd x.1 (Fin.init x.2.2) = chainEnd x'.1 (Fin.init x'.2.2) := by
-  rw [(D.mem_pieceChains_succ.1 hx).2.2.2, (D.mem_pieceChains_succ.1 hx').2.2.2] at he
-  exact ((negGradientFlow g hf).toHomeomorph _).injective
-    (by simpa only [Flow.toHomeomorph_apply] using he)
 
 /-- **A chain with box parameters is determined, up to its last piece, by its first parameters
 and its last entrance point.** If each `Φ j` reads the negative gradient flow forward in box `j`
@@ -160,44 +133,6 @@ theorem IsParamChart.fst_eq_and_init_eq_of_fst_last_eq (hΦ : D.ReadsFlow) {Y : 
     (hP.mem_paramChains _ ⟨hτ, hy, hv⟩) (hP.mem_paramChains _ ⟨hτ', hy, hv'⟩) ?_
     (fun j hj ↦ absurd hj (by rw [hx₂]; exact (hpos j).ne')) he
   rw [hx₂, hP.snd_fst_apply τ' hτ' y hy v' hv', hinit]
-
-/-- **A map to chains whose first pieces do not depend on the exit at a broken last box.** On
-the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`, for box parameters `τ` with
-`τ (Fin.last k) = 0`, the values `P (τ, y, v)` and `P (τ, y, v')` have the same first point and
-the same first `k` pieces. -/
-def IsIndependentOfExitAtBrokenLast {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
-    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) : Prop :=
-  ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) = 0 → ∀ y ∈ S,
-    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-      ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-        (P (τ, y, v)).1 = (P (τ, y, v')).1 ∧
-          Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ, y, v')).2.2
-
-theorem isIndependentOfExitAtBrokenLast_def {Y : Type*} (k : ℕ) (a : ℝ) (S : Set Y)
-    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) :
-    D.IsIndependentOfExitAtBrokenLast k a S P ↔
-      ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) = 0 → ∀ y ∈ S,
-        ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-          ∀ v' ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-            (P (τ, y, v)).1 = (P (τ, y, v')).1 ∧
-              Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ, y, v')).2.2 :=
-  Iff.rfl
-
-/-- **At box `0`, the first point does not depend on the exit at a broken box.** A map `P`
-whose value at `τ = 0` is the broken chain that `BoxChainData.exists_isParamChart_zero` gives,
-whose first point is the point read from `(y, 0)` moved back by the transition time `D.T 0`, has
-the property `BoxChainData.IsIndependentOfExitAtBrokenLast`: that first point does not involve
-`v`, and a chain through one box has no earlier pieces. -/
-theorem isIndependentOfExitAtBrokenLast_zero {a : ℝ} {S : Set (D.B 0).stable}
-    {P : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable → Chains M 1}
-    (hP : ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B 0).unstable) (D.r 0),
-      P (0, y, v) = (negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)), 0,
-        fun _ ↦ ((D.B 0).read (y, 0), (D.B 0).read (0, v)))) :
-    D.IsIndependentOfExitAtBrokenLast 0 a S P := by
-  refine (D.isIndependentOfExitAtBrokenLast_def 0 a S P).2
-    fun τ _ hτ0 y hy v hv v' hv' ↦ ⟨?_, Subsingleton.elim _ _⟩
-  obtain rfl : τ = 0 := funext <| Fin.forall_fin_one.2 hτ0
-  rw [hP y hy v hv, hP y hy v' hv']
 
 variable {D} in
 /-- The common step of the moves of the last exit point below: for a time `t ≤ 0`, if the point
