@@ -840,28 +840,265 @@ theorem HasChainExitGraphs.updateBox {X Y : Type*} [TopologicalSpace X] [Topolog
       read_exit := hr ▸ hE.read_exit
       apply_eq := hr ▸ hE.apply_eq }
 
+/-- A step of the proof of `BoxChainData.IsParamChart.exists_succ`: on the new family `P'` of the
+step through box `k + 1`, the member map built from `μ`, the box parameter of box `k` and the slice
+`pr` of the entrance of the last piece gives back the new member map
+`(τ', y, s) ↦ (τ' k, m (Fin.init τ', y), s)`. -/
+private theorem succ_memberMap_apply_eq {X Y W : Type*} [SeminormedAddCommGroup W] {k : ℕ}
+    {a a' δ₁' : ℝ} (ha : a' ≤ a)
+    (hρr : D.ρ₀ (k + 1) ≤ D.r (k + 1))
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
+    {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hPτ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ)
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    (hμ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), μ (P (τ, y, v)) = m (τ, y))
+    {A₁ : Set (ℝ × X × W)}
+    (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+      ν q.1 q.2.1 q.2.2 u ∈ closedBall (0 : (D.B k).unstable) (D.r k))
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
+      (closedBall 0 (D.r (k + 1))))
+    {pr : (D.B (k + 1)).stable → W}
+    (hpr : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+      pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2)
+    {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
+    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
+    (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
+        ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
+          (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) :
+    ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
+      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+        ((P' (τ', x, v')).2.1 (Fin.last k).castSucc,
+          μ ((P' (τ', x, v')).1, Fin.init (P' (τ', x, v')).2.1, Fin.init (P' (τ', x, v')).2.2),
+          pr ((D.B (k + 1)).readStable ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).1)) =
+          (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) := by
+  rintro τ' hτ' ⟨y, s⟩ ⟨hy, hs⟩ v' hv'
+  obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
+  obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
+  have hq := hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩
+  have hinit : Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a) :=
+    mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ Icc_subset_Icc_right ha) hτ'
+  have hνr := hν _ hq u hu
+  have hx : ((P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).1,
+      Fin.init τ',
+        (P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).2.2) =
+      P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) :=
+    Prod.ext rfl (Prod.ext (hPτ _ hinit y hy _ hνr).symm rfl)
+  rw [h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
+    (hread' ⟨hΓr _ hq hu, closedBall_subset_closedBall hρr hu⟩), hpr _ hq u hu, hx,
+    hμ _ hinit y hy _ hνr]
+
+/-- A step of the proof of `BoxChainData.IsParamChart.exists_succ`: the new family `P'` of the
+step through box `k + 1` has its first pieces determined by the entrance point of its last piece
+(`BoxChainData.IsDeterminedByLastEntrance`). Two values with the same `Fin.init τ'` and `(y, s)`
+whose last pieces enter at the same point have the same `u`, since box `k + 1` reads its box
+injectively, so they continue the same value of `P`. -/
+private theorem isDeterminedByLastEntrance_succ_of_discs {X Y W : Type*}
+    [SeminormedAddCommGroup W] {k : ℕ} {a' δ₁' : ℝ}
+    (hρr : D.ρ₀ (k + 1) ≤ D.r (k + 1))
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
+    {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {A₁ : Set (ℝ × X × W)}
+    (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
+      (closedBall 0 (D.r (k + 1))))
+    {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
+    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
+    (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
+        ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
+          (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) :
+    D.IsDeterminedByLastEntrance (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' := by
+  refine (D.isDeterminedByLastEntrance_def _ _ _ _).2 ?_
+  rintro τ hτ τ' hτ' hinit ⟨y, s⟩ ⟨hy, hs⟩ v hv v' hv' he
+  obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ hτ y hy s hs v hv
+  obtain ⟨u', hu', hσ', hentr'⟩ := hP'e τ' hτ' y hy s hs v' hv'
+  have hlast : τ (Fin.last k).castSucc = τ' (Fin.last k).castSucc := by
+    simpa only [Fin.init_def] using congrFun hinit (Fin.last k)
+  rw [hentr, hentr', ← hinit, ← hlast] at he
+  have hq := hm (x := (τ, y, s)) ⟨hτ, hy, hs⟩
+  have huu : u = u' := (Prod.mk.inj ((D.B (k + 1)).injOn_read hread'
+    ⟨hΓr _ hq hu, closedBall_subset_closedBall hρr hu⟩
+    ⟨hΓr _ hq hu', closedBall_subset_closedBall hρr hu'⟩ he)).2
+  obtain ⟨h1, -, h3⟩ := hP' τ ((y, s), v)
+  obtain ⟨h1', -, h3'⟩ := hP' τ' ((y, s), v')
+  rw [h1, h3, h1', h3', hσ, hσ', huu, hinit, hlast]
+  exact ⟨rfl, rfl⟩
+
+/-- A step of the proof of `BoxChainData.IsParamChart.exists_succ`: when the last box parameter
+of `τ'` vanishes, the map `σ` of the step through box `k + 1` sends `(τ', (y, s), v')` to
+`(y, ν (τ' k) (m (Fin.init τ', y)) s 0)`, whatever `v'`. The last piece is broken, so it enters
+at the centre `u = 0` of its disc (`BoxChainData.eq_zero_of_mem_paramChains_of_nonpos`). -/
+private theorem sigma_eq_of_last_eq_zero_succ_of_discs {X Y W : Type*} [SeminormedAddCommGroup W]
+    {k : ℕ} {a a' δ₁' : ℝ} (hρr : D.ρ₀ (k + 1) ≤ D.r (k + 1))
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
+    {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {A₁ : Set (ℝ × X × W)}
+    (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
+      (closedBall 0 (D.r (k + 1))))
+    (htie : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+        ∀ t ∈ Icc 0 a', Γ (k + 1) (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
+            (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
+          Γ' (τ (Fin.last k)) (m (τ, y)) s)
+    {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
+    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
+    (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
+      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+        P' (τ', x, v') ∈ D.paramChains Γ (Icc 0 a) (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
+    (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
+        ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
+          (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) :
+    ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), τ' (Fin.last (k + 1)) = 0 →
+      ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
+        ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+          σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s 0) := by
+  intro τ' hτ' hb y hy s hs v' hv'
+  obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
+  obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
+  have hq := hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩
+  obtain ⟨hmem, hpar⟩ := hP'mem τ' hτ' (y, s) ⟨hy, hs⟩ v' hv'
+  have hdisc : Γ (k + 1) (P' (τ', (y, s), v')).1 (Fin.init (P' (τ', (y, s), v')).2.1)
+      (Fin.init (P' (τ', (y, s), v')).2.2) ((P' (τ', (y, s), v')).2.1 (Fin.last (k + 1))) =
+      Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s := by
+    rw [h1, h2, h3, hσ]
+    exact htie (Fin.init τ') (mapsTo_finInit_univ_pi (fun _ ↦ subset_rfl) hτ') y hy s hs u hu _
+      (hτ' _ (mem_univ _))
+  have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
+    (by rw [hpar, hb]) hread' hρr (hdisc ▸ hΓr _ hq) hu (hdisc ▸ hentr)
+  rw [hσ, hu0]
+
+variable {D} in
+/-- A step of the proof of `BoxChainData.IsParamChart.exists_succ`: for `a' ≤ a` and `a' ≤ τ₁`,
+the new member map `(τ', y, s) ↦ (τ' k, m (Fin.init τ', y), s)` maps
+`[0, a'] ^ (k + 2) × S × closedBall 0 δ₁'` into `[0, τ₁] × A × closedBall 0 δ₁'`, since the member
+map `m` of the exit graphs maps `[0, a] ^ (k + 1) × S` into `A`. -/
+private theorem HasChainExitGraphs.mapsTo_succ {X Y W : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] [SeminormedAddCommGroup W] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {a' τ₁ δ₁' : ℝ} (ha : a' ≤ a)
+    (hτ₁ : a' ≤ τ₁) :
+    MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
+      (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := by
+  rintro ⟨τ', y, s⟩ ⟨hτ', hy, hs⟩
+  exact ⟨⟨(hτ' _ (mem_univ _)).1, (hτ' _ (mem_univ _)).2.trans hτ₁⟩,
+    hE.mapsTo ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
+      (fun _ ↦ Icc_subset_Icc_right ha) hτ', hy⟩, hs⟩
+
+/-- A step of the proof of `BoxChainData.IsParamChart.exists_succ`: let `D'` be `D` with entrance
+radius `ρ₂ ≤ r'`, radius `r'` and transition time `T` at box `k + 1`
+(`BoxChainData.updateBox`). Then the disc `D'.succDisc μ Γ' pr`, put at box `k + 1` of `Γ`, is
+`Γ' (τ k) (m (τ, y)) s` at every box parameter in `[0, a']` on the chain
+`P (τ, y, ν (τ k) (m (τ, y)) s u)`, for `τ ∈ [0, a'] ^ (k + 1)`, `y ∈ S`, `‖s‖ ≤ δ₁'` and
+`‖u‖ ≤ ρ₂`, as `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` asks of the
+discs. This is `BoxChainData.apply_eq_of_eq_succDisc` for `D'`, with the hypotheses stated for
+`D`. -/
+private theorem apply_eq_succDisc_updateBox {X Y W : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] [SeminormedAddCommGroup W] {k : ℕ} {a a' δ₁' ρ₂ r' T T₀ : ℝ}
+    (ha : a' ≤ a) (hρr : ρ₂ ≤ r')
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
+      (D.B (k + 1)).q.target)
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X}
+    {μ : Chains M (k + 1) → X} {γ : X → (D.B k).unstable → (D.B k).stable}
+    {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {A₁ : Set (ℝ × X × W)}
+    (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
+      ν q.1 q.2.1 q.2.2 u ∈ closedBall (0 : (D.B k).unstable) (D.r k) ∧
+        negGradientFlow g hf T ((D.B k).read
+          (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
+          (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u))
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (closedBall 0 r'))
+    {pr : (D.B (k + 1)).stable → W}
+    (hpr : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
+      pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2) :
+    ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
+        ∀ t ∈ Icc 0 a', Function.update Γ (k + 1)
+            ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr) (k + 1)
+            (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
+            (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
+          Γ' (τ (Fin.last k)) (m (τ, y)) s := by
+  have hP₁ := hP.updateBox k.lt_succ_self ρ₂ r' T
+  have hE₁ := hE.updateBox k.lt_succ_self ρ₂ r' T
+  set D' := D.updateBox (k + 1) ρ₂ r' T
+  have hr : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
+  have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
+  have hTT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
+  rw [← hrk, ← hTT] at hν
+  rw [← hr] at hread' hΓr hρr
+  exact D'.apply_eq_of_eq_succDisc ha hρr hread' hP₁.snd_fst_apply hE₁.read_exit hE₁.apply_eq hm
+    hν hΓr hpr (Function.update_self _ _ _)
+
 /-- The step through box `k + 1` once the data at the new box are given, in the form of the
-conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` with the disc of
-box `k + 1` already `BoxChainData.succDisc μ Γ' pr`: the new family `P'` is a parametrization of
-`succChains` (`BoxChainData.IsParamChart`), it has exit graphs `h₁` along it
-(`BoxChainData.HasChainExitGraphs`), its first pieces are determined by the entrance point of
-its last piece (`BoxChainData.IsDeterminedByLastEntrance`), they do not depend on the exit at a
-broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), and at `τ' = 0` it continues
-`P (0, y, z)`. -/
+conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`, for the data
+`D'`, which is `D` with entrance radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1`
+(`BoxChainData.updateBox`), and for `Γ` with the disc `D'.succDisc μ Γ' pr` at box `k + 1`: the
+new family `P'` is a parametrization of `succChains` (`BoxChainData.IsParamChart`), it has exit
+graphs `h₁` along it (`BoxChainData.HasChainExitGraphs`), its first pieces are determined by the
+entrance point of its last piece (`BoxChainData.IsDeterminedByLastEntrance`), they do not depend
+on the exit at a broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), and at
+`τ' = 0` it continues `P (0, y, z)`. -/
 private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [SeminormedAddCommGroup W] [ProperSpace W] {k : ℕ}
-    {a a' δ₁' T₀ T₁ : ℝ} (ha' : 0 < a') (ha : a' ≤ a) (haT₀ : a' ≤ Real.exp (-T₀))
-    (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁)) (hδ₁' : 0 ≤ δ₁') (hρ₀ : 0 ≤ D.ρ₀ (k + 1))
-    (hρr : D.ρ₀ (k + 1) ≤ D.r (k + 1))
+    {a a' δ₁' T₀ T₁ ρ₂ r' T : ℝ} (hr' : r' ≤ D.r (k + 1)) (ha' : 0 < a') (ha : a' ≤ a)
+    (haT₀ : a' ≤ Real.exp (-T₀)) (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁)) (hδ₁' : 0 ≤ δ₁')
+    (hρ₀ : 0 ≤ ρ₂) (hρr : ρ₂ ≤ r')
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
     (hread' : MapsTo (D.B (k + 1)).addL
-      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
-    (hS : ∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ D.r (k + 1) →
+      (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
+      (D.B (k + 1)).q.target)
+    (hS : ∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ r' →
       (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)))
-    (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ D.r (k + 1) →
+    (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ r' →
       (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)))
     {S : Set Y} {G : Set (Chains M (k + 1))}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
@@ -878,135 +1115,106 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
       ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
     {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
     {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
-    (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+    (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
       ν q.1 q.2.1 q.2.2 u ∈ closedBall (0 : (D.B k).unstable) (D.r k) ∧
-        negGradientFlow g hf (D.T (k + 1)) ((D.B k).read
+        negGradientFlow g hf T ((D.B k).read
           (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
           (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u))
-    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
-      (closedBall 0 (D.r (k + 1)) \ {0}))
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 r' \ {0}))
     {pr : (D.B (k + 1)).stable → W}
-    (hpr : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+    (hpr : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
       pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2)
     {h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
-    (hh₁ : IsBoxExitGraphs (D.Φ (k + 1)) (D.r (k + 1)) (D.ρ₀ (k + 1)) T₁
-      (fun q ↦ Γ' q.1 q.2.1 q.2.2) A₁ h₁)
-    (hΓ : Γ (k + 1) = D.succDisc μ Γ' pr)
+    (hh₁ : IsBoxExitGraphs (D.Φ (k + 1)) r' ρ₂ T₁ (fun q ↦ Γ' q.1 q.2.1 q.2.2) A₁ h₁)
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
     (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
+      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) (S ×ˢ closedBall 0 (D.r k)))
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
       Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'c : ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))))
+      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')))
     (hP'inj : InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))))
+      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')))
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
-      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-        P' (τ', x, v') ∈ D.paramChains Γ (Icc 0 a) (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
+      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+        P' (τ', x, v') ∈ (D.updateBox (k + 1) ρ₂ r' T).paramChains (Function.update Γ (k + 1)
+          ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr)) (Icc 0 a) (k + 2) ∧
+        (P' (τ', x, v')).2.1 = τ')
     (hP'h : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
-      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
         ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
           (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) (τ' (Fin.last (k + 1))) v',
             v'))
     (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
-      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
         σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
         ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
           (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u))
     {z : (D.B k).unstable}
     (hνz : ∀ p ∈ A, ν 0 p 0 0 = z) :
-    D.IsParamChart Γ (k + 1) a' (S ×ˢ closedBall 0 δ₁') (D.succChains G Γ a' δ₁' pr) P' ∧
-      D.HasChainExitGraphs (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' A₁
+    (D.updateBox (k + 1) ρ₂ r' T).IsParamChart
+        (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr)) (k + 1) a'
+        (S ×ˢ closedBall 0 δ₁') ((D.updateBox (k + 1) ρ₂ r' T).succChains G
+          (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
+          a' δ₁' pr) P' ∧
+      (D.updateBox (k + 1) ρ₂ r' T).HasChainExitGraphs (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' A₁
         (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
         (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
           pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
         (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
-      D.IsDeterminedByLastEntrance (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' ∧
-      D.IsIndependentOfExitAtBrokenLast (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' ∧
-      ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+      (D.updateBox (k + 1) ρ₂ r' T).IsDeterminedByLastEntrance (k + 1) a'
+        (S ×ˢ closedBall 0 δ₁') P' ∧
+      (D.updateBox (k + 1) ρ₂ r' T).IsIndependentOfExitAtBrokenLast (k + 1) a'
+        (S ×ˢ closedBall 0 δ₁') P' ∧
+      ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
         (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
           Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2 := by
   have ha₁ : a' ≤ 1 := haT₀.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hE.nonneg))
-  have hΓr' : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
-      (closedBall 0 (D.r (k + 1))) := fun q hq ↦ (hΓr q hq).mono_right sdiff_subset
-  have htie := D.apply_eq_of_eq_succDisc ha hρr hread' hP.snd_fst_apply hE.read_exit hE.apply_eq
-    hm hν hΓr' hpr hΓ
-  have hinit : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
-      Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a) := fun τ' hτ' ↦
-    mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ Icc_subset_Icc_right ha) hτ'
-  -- At a broken last box, the last piece enters at the centre of its disc, so `σ` does not
-  -- depend on `v'`.
-  have hσ0 : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), τ' (Fin.last (k + 1)) = 0 →
-      ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
-        ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-          σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s 0) := by
-    intro τ' hτ' hb y hy s hs v' hv'
-    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
-    obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
-    have hq := hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩
-    obtain ⟨hmem, hpar⟩ := hP'mem τ' hτ' (y, s) ⟨hy, hs⟩ v' hv'
-    have hdisc : Γ (k + 1) (P' (τ', (y, s), v')).1 (Fin.init (P' (τ', (y, s), v')).2.1)
-        (Fin.init (P' (τ', (y, s), v')).2.2) ((P' (τ', (y, s), v')).2.1 (Fin.last (k + 1))) =
-        Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s := by
-      rw [h1, h2, h3, hσ]
-      exact htie (Fin.init τ') (mapsTo_finInit_univ_pi (fun _ ↦ subset_rfl) hτ') y hy s hs u hu _
-        (hτ' _ (mem_univ _))
-    have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
-      (by rw [hpar, hb]) hread' hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
-    rw [hσ, hu0]
-  refine ⟨⟨hP.isCompact.prod (isCompact_closedBall _ _), ha', hP'c, hP'inj,
+  have hΓr' : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (closedBall 0 r') :=
+    fun q hq ↦ (hΓr q hq).mono_right (sdiff_subset.trans ball_subset_closedBall)
+  have htie := D.apply_eq_succDisc_updateBox ha hρr hread' hP hE hm hν hΓr' hpr
+  -- The radii and the transition time of box `k + 1` are those of the data `D'`.
+  have hP₁ := (hP.updateBox k.lt_succ_self ρ₂ r' T).update_of_lt k.lt_succ_self
+    ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr)
+  have hE₁ := hE.updateBox k.lt_succ_self ρ₂ r' T
+  have hΦ₁ := hΦ.updateBox hr' ρ₂ T
+  set D' := D.updateBox (k + 1) ρ₂ r' T
+  have hD : D'.ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
+  have hr : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
+  have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
+  have hTT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
+  rw [← hTT] at hν
+  simp only [← hr, ← hrk, ← hD] at hread hread' hS hU hν hΓr hΓr' hpr hh₁ hσm hP'c hP'inj ⊢
+  simp only [← hr, ← hD] at hP'mem hP'h hP'e htie hρ₀ hρr
+  replace hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D'.ρ₀ (k + 1)))
+      (closedBall 0 (D'.r (k + 1)) \ {0}) := fun q hq ↦
+    (hΓr q hq).mono_right (sdiff_subset_sdiff_left ball_subset_closedBall)
+  have hσ0 := D'.sigma_eq_of_last_eq_zero_succ_of_discs hρr hread' hm hΓr' htie hP' hP'mem
+    hP'e
+  refine ⟨⟨hP₁.isCompact.prod (isCompact_closedBall _ _), ha', hP'c, hP'inj,
     fun ⟨τ', x, v'⟩ hq ↦ ?_, fun ⟨τ', x, v'⟩ hq ↦ (hP'mem τ' hq.1 x hq.2.1 v' hq.2.2).2, ?_,
-    D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs hΦ ha ha₁ hP.eq_zero_iff hσm
+    D'.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs hΦ₁ ha ha₁ hP₁.eq_zero_iff hσm
       (fun τ' x ↦ ⟨(hP' τ' x).1, (hP' τ' x).2.2⟩) hP'mem hS hU ((D.B (k + 1)).injOn_read hread')
       hρ₀ hρr (fun τ' hτ' y hy s hs ↦ hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hΓr
       (fun τ' hτ' y hy s hs v' hv' ↦ (hP'e τ' hτ' y hy s hs v' hv').imp fun _ h ↦ ⟨h.1, h.2.1⟩)
       htie⟩, ⟨hA₁, hT₁, hh₁, hmc, hm, hP'h, ?_⟩, ?_, ?_, ?_⟩
   · -- The new chains have box parameters in `[0, a']`.
     obtain ⟨hmem, hpar⟩ := hP'mem τ' hq.1 x hq.2.1 v' hq.2.2
-    exact D.mem_pieceChains_of_forall_mem hmem fun j ↦ by rw [hpar]; exact hq.1 j (mem_univ j)
+    exact D'.mem_pieceChains_of_forall_mem hmem fun j ↦ by rw [hpar]; exact hq.1 j (mem_univ j)
   · -- The positive part of the new cube parametrizes `succChains`.
-    rw [← hP.image_eq]
-    refine D.image_eq_succChains hΦ ha (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ha))
-      hE.nonneg haT₀ hT₁ he le_rfl hρr hread hread' hE.isBoxExitGraphs hE.mapsTo hP.snd_fst_apply
-      hE.read_exit hE.apply_eq hm hν hΓr' hpr hh₁ hΓ hP' hP'mem hP'h
-      fun τ' hτ' y hy s hs v' hv' ↦ ?_
+    rw [← hP₁.image_eq]
+    refine D'.image_eq_succChains hΦ₁ ha (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ha))
+      hE₁.nonneg haT₀ hT₁ he le_rfl hρr hread hread' hE₁.isBoxExitGraphs hE₁.mapsTo
+      hP₁.snd_fst_apply hE₁.read_exit hE₁.apply_eq hm hν hΓr' hpr hh₁
+      (Function.update_self _ _ _) hP' hP'mem hP'h fun τ' hτ' y hy s hs v' hv' ↦ ?_
     obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
     exact ⟨u, hu, hσ, hΓr' _ (hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hu, hentr⟩
   · -- The member map on the new chains gives back the new member map.
-    rintro τ' hτ' ⟨y, s⟩ ⟨hy, hs⟩ v' hv'
-    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
-    obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
-    have hq := hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩
-    have hνr := (hν _ hq u hu).1
-    have hx : ((P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).1,
-        Fin.init τ',
-          (P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).2.2) =
-        P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) :=
-      Prod.ext rfl (Prod.ext (hP.snd_fst_apply _ (hinit τ' hτ') y hy _ hνr).symm rfl)
-    dsimp only
-    rw [h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
-      (hread' ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩), hpr _ hq u hu, hx,
-      hE.apply_eq _ (hinit τ' hτ') y hy _ hνr]
-  · -- Two values with the same `Fin.init τ'` and `(y, s)` whose last pieces enter at the same
-    -- point have the same `u`, since box `k + 1` reads its box injectively, so the same `σ`.
-    refine (D.isDeterminedByLastEntrance_def _ _ _ _).2 ?_
-    rintro τ hτ τ' hτ' hinit ⟨y, s⟩ ⟨hy, hs⟩ v hv v' hv' he
-    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ hτ y hy s hs v hv
-    obtain ⟨u', hu', hσ', hentr'⟩ := hP'e τ' hτ' y hy s hs v' hv'
-    have hlast : τ (Fin.last k).castSucc = τ' (Fin.last k).castSucc := by
-      simpa only [Fin.init_def] using congrFun hinit (Fin.last k)
-    rw [hentr, hentr', ← hinit, ← hlast] at he
-    have hq := hm (x := (τ, y, s)) ⟨hτ, hy, hs⟩
-    have huu : u = u' := (Prod.mk.inj ((D.B (k + 1)).injOn_read hread'
-      ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩
-      ⟨hΓr' _ hq hu', closedBall_subset_closedBall hρr hu'⟩ he)).2
-    obtain ⟨h1, -, h3⟩ := hP' τ ((y, s), v)
-    obtain ⟨h1', -, h3'⟩ := hP' τ' ((y, s), v')
-    rw [h1, h3, h1', h3', hσ, hσ', huu, hinit, hlast]
-    exact ⟨rfl, rfl⟩
+    exact D'.succ_memberMap_apply_eq ha hρr hread' hP₁.snd_fst_apply hE₁.apply_eq hm
+      (fun q hq u hu ↦ (hν q hq u hu).1) hΓr' hpr hP' hP'e
+  · exact D'.isDeterminedByLastEntrance_succ_of_discs hρr hread' hm hΓr' hP' hP'e
   · -- At a broken last box, `σ` does not depend on `v'`, so neither do the first pieces.
     rintro τ' hτ' hb ⟨y, s⟩ ⟨hy, hs⟩ v hv v' hv'
     obtain ⟨h1, -, h3⟩ := hP' τ' ((y, s), v)
@@ -1244,13 +1452,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       a' ≤ Real.exp (-T₁) :=
     ⟨min (min a τ₃) (min (Real.exp (-T₀)) (Real.exp (-T₁))), by simp [hP.pos, hτ₃.1, Real.exp_pos],
       by simp, by simp, by simp, by simp⟩
-  have hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
-      (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
-      (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := fun ⟨τ', y, s⟩ ⟨hτ', hy, hs⟩ ↦
-    ⟨⟨(hτ' _ (mem_univ _)).1, (hτ' _ (mem_univ _)).2.trans (ha3.trans hτ₃.2)⟩,
-      hE.mapsTo ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
-        (fun _ ↦ Icc_subset_Icc_right haa) hτ', hy⟩, hs⟩
+  have hm := hE.mapsTo_succ (W := V.comap (LinearMap.inl ℝ _ _)) (δ₁' := δ₁') haa
+    (ha3.trans hτ₃.2)
   -- The exit coordinate of the broken trajectory is `z`.
   have hνz : ∀ p ∈ A, ν 0 p 0 0 = z := fun p hp ↦
     D.eq_of_negGradientFlow_read_exitGraph_zero hE.isBoxExitGraphs hread hzδ hPz' hTz hp
@@ -1269,49 +1472,24 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     have hu' := closedBall_subset_closedBall hρδ hu
     exact ⟨hν q.1 hq₁ q.2.1 hq.2.1 q.2.2 hq₃ u hu',
       (hslice q.1 hq₁ q.2.1 hq.2.1 q.2.2 hq₃ u hu').2⟩
-  -- Box `k + 1` gets the entrance radius `ρ₂`, the radius `r'` and the transition time `T`.
-  set D' := D.updateBox (k + 1) ρ₂ r' T
-  have hD : D'.ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
-  have hr : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
-  have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
-  have hTT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
-  -- The transition, the discs and the slices over the new members, for the data `D'`.
-  have hνA := hνT
-  rw [← hD, ← hrk, ← hTT] at hνA
-  have hΓr : ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁', MapsTo (Γ' q.1 q.2.1 q.2.2)
-      (closedBall 0 (D'.ρ₀ (k + 1))) (closedBall 0 (D'.r (k + 1)) \ {0}) := fun q hq ↦ by
-    rw [hD, hr]
-    exact (hball q hq).mono_right (sdiff_subset_sdiff_left ball_subset_closedBall)
-  have hρr : D'.ρ₀ (k + 1) ≤ D'.r (k + 1) := hD.trans_le ((le_min_iff.1 hρ₂.2).2.trans_eq hr.symm)
-  have hP₁ := hP.updateBox (Nat.lt_succ_self k) ρ₂ r' T
-  have hE₁ := hE.updateBox (Nat.lt_succ_self k) ρ₂ r' T
-  simp only [← hr, ← hrk] at hread hread' hSs hUu
-  rw [← hr, ← hD] at hh₁
-  -- The step with the disc `D'.succDisc μ Γ' pr` at box `k + 1`.
+  have hρr : ρ₂ ≤ r' := (le_min_iff.1 hρ₂.2).2
+  -- The step with the disc `D'.succDisc μ Γ' pr` at box `k + 1`, `D'` the updated data.
   obtain ⟨σ, P', hP'e, -, hσm, hP'eq, hP'c, hP'mem, hmc, -, hP'h, hinj, hreach⟩ :=
     hP' haa (Icc_subset_Icc_right haa) ha3 haT₁
-      (Γ := Function.update Γ (k + 1) (D'.succDisc μ Γ' pr))
+      (Γ := Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
       (fun τ hτ y hy v hv ↦ ⟨(hP.update_of_lt k.lt_succ_self _).mem_paramChains _ ⟨hτ, hy, hv⟩,
         hP.snd_fst_apply τ hτ y hy v hv⟩)
-      (by
-        simpa only [hD] using D'.apply_eq_of_eq_succDisc haa hρr hread' hP₁.snd_fst_apply
-          hE₁.read_exit hE₁.apply_eq hm (fun q hq u hu ↦ (hνA q hq u hu).1)
-          (fun q hq ↦ (hΓr q hq).mono_right sdiff_subset) (fun q hq u hu ↦ (hνA q hq u hu).2)
-          (Function.update_self _ _ _))
+      (D.apply_eq_succDisc_updateBox haa hρr hread' hP hE hm (fun q hq u hu ↦ (hνT q hq u hu).1)
+        (fun q hq ↦ (hball q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
+        (fun q hq u hu ↦ (hνT q hq u hu).2))
   refine ⟨τ₁, hτ₁.1, a', ⟨ha', haa⟩, T₁, Γ', h₁, P', ε', hε', ν, haT₁, ha3.trans hτ₃.2, ?_⟩
-  -- The radii of the new data, in the hypotheses and the goal.
-  simp only [← hr] at hP'c hP'mem hP'h hP'e ⊢
-  simp only [← hr, ← hrk] at hσm hinj
-  rw [← hD] at hP'e
-  obtain ⟨h1, h2, h3, h4, h5⟩ := D'.isParamChart_succ_aux (hΦ.updateBox hr' _ _) ha'
-    haa haT₀ hT₁ haT₁ hδ₁'.1.le (hρ₂.1.le.trans_eq hD.symm) hρr hread hread' hSs hUu
-    (hP₁.update_of_lt k.lt_succ_self _) hE₁ hA₁ hmc hm (fun q hq u hu ↦ (hνA q hq u hu).1) hΓr
-    (fun q hq u hu ↦ (hνA q hq u hu).2) hh₁
-    (Function.update_self _ _ _) hσm hP'eq hP'c (hinj hP₁.injOn) hP'mem hP'h hP'e hνz
+  obtain ⟨h1, h2, h3, h4, h5⟩ := D.isParamChart_succ_aux hΦ hr' ha' haa haT₀ hT₁ haT₁ hδ₁'.1.le
+    hρ₂.1.le hρr hread hread' hSs hUu hP hE hA₁ hmc hm (fun q hq u hu ↦ (hνT q hq u hu).1) hball
+    (fun q hq u hu ↦ (hνT q hq u hu).2) hh₁ hσm hP'eq hP'c (hinj hP.injOn) hP'mem hP'h hP'e hνz
   -- A chain with box parameters in `[0, a']` is one with box parameters in `[0, a]`.
   exact ⟨h1, h2, h3, h4, h5, hνT, fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ),
-    fun τ' hτ' y hy v hv x hx ↦ hr ▸ hreach τ' hτ' y hy v hv x
-      (D'.pieceChains_mono (Icc_subset_Icc_right haa) _ hx)⟩
+    fun τ' hτ' y hy v hv x hx ↦ hreach τ' hτ' y hy v hv x
+      ((D.updateBox (k + 1) ρ₂ r' T).pieceChains_mono (Icc_subset_Icc_right haa) _ hx)⟩
 
 end BoxChainData
 

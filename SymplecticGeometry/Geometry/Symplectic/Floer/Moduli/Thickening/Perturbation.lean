@@ -24,6 +24,20 @@ by `Fin 2 ⊕ Fin α.r`, a vector `e` of the obstruction space, a point `b₀` o
 and an isomorphism `φ` from the segment marked by `m` to the fibre of the chart over `b₀`, and a
 map `u` on the punctured domain of `D`.
 
+Each term is a family of linear maps on the segment, read on the components of `D`; the reading
+is shared with the regular terms of the regular locus:
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.segmentSphereTerm`: a family `f` of real linear
+  maps from the tangent spaces of the normalization of the segment to a fixed space, read on a
+  component `v` of `D` at a point `z`: zero unless `v` lies in the segment, and otherwise `f` at
+  the point `z` of `v`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.segmentCylinderTerm`: the same family read on the
+  cylinder `i` of `D` at the point with coordinates `(s, t)`: the reading `segmentSphereTerm` on
+  the cylinder at the point `Complex.cylinderExp (s, t)`, composed with the differential of these
+  coordinates; so it is zero unless `a ≤ i < b`.
+
+Both readings are additive in the family and vanish for the zero family.
+
 Write `D.segmentMap a b h u c` (`SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`) for the map
 `u` read on the normalization of the segment, with the value `c` at the points outside the
 punctured domain of `D`.
@@ -36,14 +50,15 @@ punctured domain of `D`.
   other points the pullback depends on the map only through its value there
   (`SymplecticGeometry.CurveChart.pullback_eq_pullback_const`).
 * `SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation`: the term on the cylinder `i`
-  of `D`, at the point with coordinates `(s, t)`: zero unless `a ≤ i < b`, and otherwise the
-  pullback at the point `Complex.cylinderExp (s, t)` of the cylinder `i - a` of the segment
+  of `D`, at the point with coordinates `(s, t)`, the reading `segmentCylinderTerm` of the
+  pullback: zero unless `a ≤ i < b`, and otherwise the pullback at the point
+  `Complex.cylinderExp (s, t)` of the cylinder `i - a` of the segment
   (`SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment_sub`), composed with the
   differential of these coordinates, a real linear map from `ℝ × ℝ` to the tangent space of `M`
   at `u (D.cylinderPoint i (s, t))`.
 * `SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation`: the term on a component `v` of
-  `D` that is not a cylinder: zero unless `v` lies in the segment, and otherwise the pullback at
-  the same point of the segment.
+  `D` that is not a cylinder, the reading `segmentSphereTerm` of the pullback: zero unless `v`
+  lies in the segment, and otherwise the pullback at the same point of the segment.
 
 Each term agrees with the pullback along `segmentMap`
 (`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_apply_of_mem`,
@@ -70,6 +85,121 @@ open scoped Manifold
 namespace SymplecticGeometry
 
 namespace Floer
+
+/-! ### Reading a family of linear maps on a segment -/
+
+namespace TrajectoryDomain
+
+variable {D : TrajectoryDomain} {a b : Fin (D.length + 2)} (h : a < b)
+  {W : Type*} [AddCommGroup W] [Module ℝ W]
+
+/-- **A family of linear maps on a segment, read on a sphere.** For a family `f` of real linear
+maps from the tangent spaces of the normalization of the segment `D.segment a b h` to a fixed
+real vector space `W`, its reading on a component `v` of `D` at the point `z`: zero unless `v`
+lies in the segment, and otherwise `f` at the point `z` of `v` as a component of the segment. -/
+def segmentSphereTerm
+    (f : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
+    (v : D.V) (z : OnePoint ℂ) : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] W :=
+  if hv : v ∈ D.segmentSet a b then f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ else 0
+
+/-- **A family of linear maps on a segment, read on a cylinder.** For a family `f` as in
+`segmentSphereTerm`, its reading on the cylinder `i` of `D` at the point with coordinates
+`p = (s, t)`: the reading `segmentSphereTerm` of `f` on the component `D.cylinders i` at the point
+`Complex.cylinderExp (s, t)`, composed with the differential of the coordinates
+`(s, t) ↦ Complex.cylinderExp (s, t)`. It is zero unless `a ≤ i < b`
+(`segmentCylinderTerm_of_notMem`). -/
+def segmentCylinderTerm
+    (f : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) : (ℝ × ℝ) →ₗ[ℝ] W :=
+  D.segmentSphereTerm h f (D.cylinders i)
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) ∘ₗ
+    (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+      (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+        OnePoint ℂ)) p).toLinearMap
+
+variable (f g : ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ, TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] W)
+
+theorem segmentSphereTerm_def (v : D.V) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h f v z =
+      if hv : v ∈ D.segmentSet a b then f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ else 0 :=
+  (rfl)
+
+theorem segmentCylinderTerm_def (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h f i p =
+      D.segmentSphereTerm h f (D.cylinders i)
+          ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) ∘ₗ
+        (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+          (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+            OnePoint ℂ)) p).toLinearMap :=
+  (rfl)
+
+variable {h}
+
+/-- On a component of the segment, the reading of `f` is `f` at the point `z` of that
+component. -/
+theorem segmentSphereTerm_of_mem {v : D.V} (hv : v ∈ D.segmentSet a b) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h f v z = f ⟨(⟨v, hv⟩ : D.segmentSet a b), z⟩ := by
+  rw [segmentSphereTerm_def, dite_eq_left hv]
+
+/-- Off the segment, the reading of a family on a sphere vanishes. -/
+theorem segmentSphereTerm_of_notMem {v : D.V} (hv : v ∉ D.segmentSet a b) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h f v z = 0 := by
+  rw [segmentSphereTerm_def, dite_eq_right hv]
+
+/-- On a cylinder of the segment, the reading of `f` is `f` at the point
+`Complex.cylinderExp (s, t)` of the cylinder, composed with the differential of the
+coordinates. -/
+theorem segmentCylinderTerm_of_mem {i : Fin (D.length + 1)}
+    (hi : D.cylinders i ∈ D.segmentSet a b) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h f i p =
+      f ⟨(⟨D.cylinders i, hi⟩ : D.segmentSet a b),
+          ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ ∘ₗ
+        (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+          (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
+            OnePoint ℂ)) p).toLinearMap := by
+  rw [segmentCylinderTerm_def, segmentSphereTerm_of_mem _ hi]
+
+/-- Off the segment, the reading of a family on a cylinder vanishes. -/
+theorem segmentCylinderTerm_of_notMem {i : Fin (D.length + 1)}
+    (hi : D.cylinders i ∉ D.segmentSet a b) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h f i p = 0 := by
+  rw [segmentCylinderTerm_def, segmentSphereTerm_of_notMem _ hi]
+  -- the zero on the right is typed by the tangent space of `ℝ × ℝ` at `p`, not `ℝ × ℝ`
+  exact LinearMap.zero_comp _
+
+/-- The reading of the zero family on a sphere vanishes. -/
+@[simp]
+theorem segmentSphereTerm_zero (v : D.V) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h (fun _ ↦ (0 : _ →ₗ[ℝ] W)) v z = 0 := by
+  by_cases hv : v ∈ D.segmentSet a b
+  · exact segmentSphereTerm_of_mem _ hv z
+  · exact segmentSphereTerm_of_notMem _ hv z
+
+/-- The reading of the zero family on a cylinder vanishes. -/
+@[simp]
+theorem segmentCylinderTerm_zero (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h (fun _ ↦ (0 : _ →ₗ[ℝ] W)) i p = 0 := by
+  rw [segmentCylinderTerm_def, segmentSphereTerm_zero]
+  -- the zero on the right is typed by the tangent space of `ℝ × ℝ` at `p`, not `ℝ × ℝ`
+  exact LinearMap.zero_comp _
+
+/-- The reading on a sphere is additive in the family. -/
+theorem segmentSphereTerm_add (v : D.V) (z : OnePoint ℂ) :
+    D.segmentSphereTerm h (fun z ↦ f z + g z) v z =
+      D.segmentSphereTerm h f v z + D.segmentSphereTerm h g v z := by
+  by_cases hv : v ∈ D.segmentSet a b
+  · simp only [segmentSphereTerm_of_mem _ hv]
+  · simp only [segmentSphereTerm_of_notMem _ hv, add_zero]
+
+/-- The reading on a cylinder is additive in the family. -/
+theorem segmentCylinderTerm_add (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.segmentCylinderTerm h (fun z ↦ f z + g z) i p =
+      D.segmentCylinderTerm h f i p + D.segmentCylinderTerm h g i p := by
+  rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentCylinderTerm_def,
+    segmentSphereTerm_add]
+  exact LinearMap.add_comp _ _ _
+
+end TrajectoryDomain
 
 /-! ### The perturbation terms of a datum -/
 
@@ -125,14 +255,17 @@ the normalization of the segment (`cylinderPerturbation_apply_of_mem`). -/
 def cylinderPerturbation (e : α.E) (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
     (u : D.punctured → M) (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (D.cylinderPoint i p)) :=
-  if hi : D.cylinders i ∈ D.segmentSet a b then
-    α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.cylinderPoint i p))
-        ⟨(⟨D.cylinders i, hi⟩ : D.segmentSet a b),
-          ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ ∘ₗ
-      (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) p).toLinearMap
-  else 0
+  D.segmentCylinderTerm h
+    (fun z ↦ α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.cylinderPoint i p)) z) i p
+
+theorem cylinderPerturbation_def (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    α.cylinderPerturbation h m e φ u i p =
+      D.segmentCylinderTerm h
+        (fun z ↦ α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.cylinderPoint i p)) z)
+        i p :=
+  (rfl)
 
 variable (m) in
 /-- **The perturbation term of a datum on a sphere.** On a component `v` of `D` that is not a
@@ -145,10 +278,17 @@ with the pullback for the map `u` on the normalization of the segment
 def spherePerturbation (e : α.E) (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
     (u : D.punctured → M) {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
     TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint hv z)) :=
-  if hvs : v ∈ D.segmentSet a b then
-    α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.spherePoint hv z))
-      ⟨(⟨v, hvs⟩ : D.segmentSet a b), z⟩
-  else 0
+  D.segmentSphereTerm h
+    (fun z' ↦ α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.spherePoint hv z)) z') v z
+
+theorem spherePerturbation_def (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    α.spherePerturbation h m e φ u hv z =
+      D.segmentSphereTerm h
+        (fun z' ↦ α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.spherePoint hv z)) z')
+        v z :=
+  (rfl)
 
 /-- On a cylinder of the segment, the perturbation term is the pullback for the map `u` on the
 normalization of the segment, with any value `c` at the points `0` and `∞` of its cylinders,
@@ -163,8 +303,8 @@ theorem cylinderPerturbation_apply_of_mem (e : α.E)
         (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
           (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
             OnePoint ℂ)) p v) := by
-  simp only [cylinderPerturbation, hi, ↓reduceDIte]
-  rw [α.chart.pullback_eq_pullback_const _ _ (D.segmentMap a b h u c), segmentMap_cylinders]
+  rw [cylinderPerturbation_def, segmentCylinderTerm_of_mem _ hi,
+    α.chart.pullback_eq_pullback_const _ _ (D.segmentMap a b h u c), segmentMap_cylinders]
   -- The codomains of the two sides are tangent spaces of `M` at points that agree only by
   -- `segmentMap_cylinders`; both are `F`, so `exact` closes what `rw` cannot.
   exact LinearMap.comp_apply _ _ v
@@ -178,44 +318,39 @@ theorem spherePerturbation_of_mem (e : α.E)
     α.spherePerturbation h m e φ u hv z =
       α.chart.pullback (α.perturbation e).val φ (D.segmentMap a b h u c)
         ⟨(⟨v, hvs⟩ : D.segmentSet a b), z⟩ := by
-  simp only [spherePerturbation, hvs, ↓reduceDIte]
-  rw [α.chart.pullback_eq_pullback_const _ _
-    (D.segmentMap a b h u c), segmentMap_of_notMem_range h u c (v := ⟨v, hvs⟩) hv]
+  rw [spherePerturbation_def, segmentSphereTerm_of_mem _ hvs,
+    α.chart.pullback_eq_pullback_const _ _ (D.segmentMap a b h u c),
+    segmentMap_of_notMem_range h u c (v := ⟨v, hvs⟩) hv]
 
 /-- Off the segment, the perturbation term on a cylinder vanishes. -/
 theorem cylinderPerturbation_of_notMem (e : α.E)
     (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
     {i : Fin (D.length + 1)} (hi : D.cylinders i ∉ D.segmentSet a b) (p : ℝ × ℝ) :
     α.cylinderPerturbation h m e φ u i p = 0 := by
-  simp [cylinderPerturbation, hi]
+  rw [cylinderPerturbation_def, segmentCylinderTerm_of_notMem _ hi]
 
 /-- Off the segment, the perturbation term on a sphere vanishes. -/
 theorem spherePerturbation_of_notMem (e : α.E)
     (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
     {v : D.V} (hv : v ∉ range D.cylinders) (hvs : v ∉ D.segmentSet a b) (z : OnePoint ℂ) :
     α.spherePerturbation h m e φ u hv z = 0 := by
-  simp [spherePerturbation, hvs]
+  rw [spherePerturbation_def, segmentSphereTerm_of_notMem _ hvs]
 
 /-- The perturbation term on a cylinder vanishes for the zero vector. -/
 @[simp]
 theorem cylinderPerturbation_zero (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
     (u : D.punctured → M) (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     α.cylinderPerturbation h m 0 φ u i p = 0 := by
-  rw [cylinderPerturbation]
-  split_ifs
-  · rw [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero]
-    exact LinearMap.zero_comp _
-  · rfl
+  simp only [cylinderPerturbation_def, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero,
+    TrajectoryDomain.segmentCylinderTerm_zero]
 
 /-- The perturbation term on a sphere vanishes for the zero vector. -/
 @[simp]
 theorem spherePerturbation_zero (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
     (u : D.punctured → M) {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
     α.spherePerturbation h m 0 φ u hv z = 0 := by
-  rw [spherePerturbation]
-  split_ifs
-  · rw [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero]
-  · rfl
+  simp only [spherePerturbation_def, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero,
+    TrajectoryDomain.segmentSphereTerm_zero]
 
 /-- **The perturbation term on a cylinder is invariant under the group of the chart**: for `γ` in
 the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the
@@ -229,10 +364,8 @@ theorem cylinderPerturbation_eq_of_coe_eq_trans_fibreIso
     (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     α.cylinderPerturbation h m' (α.ρ (α.permEquiv γ) e) ψ u i p =
       α.cylinderPerturbation h m e φ u i p := by
-  simp only [cylinderPerturbation]
-  split_ifs
-  · rw [CurveChart.pullback_congr _ _ hψ, pullback_perturbation_trans_fibreIso]
-  · rfl
+  rw [cylinderPerturbation_def, cylinderPerturbation_def, CurveChart.pullback_congr _ _ hψ]
+  simp only [pullback_perturbation_trans_fibreIso]
 
 /-- **The perturbation term on a sphere is invariant under the group of the chart**: for `γ` in
 the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the
@@ -246,10 +379,8 @@ theorem spherePerturbation_eq_of_coe_eq_trans_fibreIso
     (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
     α.spherePerturbation h m' (α.ρ (α.permEquiv γ) e) ψ u hv z =
       α.spherePerturbation h m e φ u hv z := by
-  simp only [spherePerturbation]
-  split_ifs
-  · rw [CurveChart.pullback_congr _ _ hψ, pullback_perturbation_trans_fibreIso]
-  · rfl
+  rw [spherePerturbation_def, spherePerturbation_def, CurveChart.pullback_congr _ _ hψ]
+  simp only [pullback_perturbation_trans_fibreIso]
 
 /-- **The sum of the perturbation terms on a cylinder.** For finitely many data `α j`, each
 attached to the segment between its punctures `a j < b j`, the sum of their terms on the cylinder
