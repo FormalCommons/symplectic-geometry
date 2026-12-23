@@ -115,15 +115,21 @@ theorem exists_continuousOn_apply_flow_mem_of_isCompl {v : (x : M) → TangentSp
   exact ⟨hτx, (hℓK _).1 ((hbox hτx hx).2 rfl), fun t ht htK ↦ (hbox ht hx).1 ((hℓK _).2 htK)⟩
 
 /-- **Small flow times to a slice transverse to the field, near a point.** Under the hypotheses
-of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, for every `η > 0` the orbit of every
-point near `z` meets the slice `π ⁻¹' K` at some time `t` with `|t| < η`. -/
+of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, except that the derivative of `π` along
+the field at `z` may vanish, for every `η > 0` the orbit of every point near `z` meets the slice
+`π ⁻¹' K` at some time `t` with `|t| < η`. If that derivative vanishes, then `K` is the whole
+space and `t = 0` works. -/
 theorem eventually_exists_abs_lt_apply_flow_mem_of_isCompl {v : (x : M) → TangentSpace I x}
     {Φ : Flow ℝ M} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
     (hΦ : flowOf v = ⇑Φ) {π : M → W} {z : M}
     (hπ : ContMDiffAt I 𝓘(ℝ, W) 1 π z) {K : Submodule ℝ W} (hzK : π z ∈ K)
-    (hw : mvfderiv I π z (v z) ≠ 0) (hK : IsCompl (ℝ ∙ mvfderiv I π z (v z)) K) {η : ℝ}
-    (hη : 0 < η) :
+    (hK : IsCompl (ℝ ∙ mvfderiv I π z (v z)) K) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ x in 𝓝 z, ∃ t, |t| < η ∧ π (Φ t x) ∈ K := by
+  by_cases hw : mvfderiv I π z (v z) = 0
+  · rw [hw, Submodule.span_singleton_eq_bot.2 rfl] at hK
+    refine Eventually.of_forall fun x ↦ ⟨0, by simpa using hη, ?_⟩
+    rw [eq_top_of_bot_isCompl hK]
+    exact Submodule.mem_top
   obtain ⟨_, -, U, hU, hzU, τ, hτ0, hτc, hτU⟩ :=
     exists_continuousOn_apply_flow_mem_of_isCompl hv hΦ hπ hzK hw hK
   -- The hitting time is continuous at `z`, where it vanishes, so it is small near `z`.

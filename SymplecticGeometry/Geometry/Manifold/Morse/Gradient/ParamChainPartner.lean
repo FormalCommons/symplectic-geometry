@@ -34,11 +34,11 @@ once.
 
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
-to the slice coordinate `pr ∘ readStable` at `x₁`. By the sign of `t`, the chain is moved by
-`BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg` or
-`…_of_nonpos` (`ParamChainMove/Succ/Uniform.lean`), whose time bounds do not depend on the
-chain; then `BoxChainData.IsSuccChart.exists_eq_of_continues` writes the moved chain as a value
-of `P'`, with slice parameter the slice coordinate of its new entrance point, which is in `H`.
+to the slice coordinate `pr ∘ readStable` at `x₁`. The chain is moved by
+`BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt`
+(`ParamChainMove/Succ/Uniform.lean`), whose time bound does not depend on the chain; then
+`BoxChainData.IsSuccChart.exists_eq_of_continues` writes the moved chain as a value of `P'`,
+with slice parameter the slice coordinate of its new entrance point, which is in `H`.
 
 ## References
 
@@ -75,8 +75,8 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
 `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos`, with
 the slice coordinate `pr` valued in a finite-dimensional space `W` and `a' > 0`. Let `H` be a
 subspace of `W` and `x₁` a point at which `π = pr ∘ readStable` (`readStable` of box `k + 1`)
-is `C¹`, with `π x₁ ∈ H`, and with nonzero derivative along `-∇f` spanning a line complementary
-to `H`. Let `ε > 0`.
+is `C¹`, with `π x₁ ∈ H`, and such that the line spanned by its derivative along `-∇f` is
+complementary to `H`. Let `ε > 0`.
 
 Then there are `ε₀ > 0`, `a₀ > 0` and a neighbourhood `U` of `x₁` with the following property.
 Let `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first
@@ -152,9 +152,6 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
     (hzr : ‖z‖ < D.r k) (hε' : 0 < ε') {H : Submodule ℝ W} {x₁ : M}
     (hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 (fun x ↦ pr ((D.B (k + 1)).readStable x)) x₁)
     (hx₁ : pr ((D.B (k + 1)).readStable x₁) ∈ H)
-    (hw : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      mvfderiv 𝓘(ℝ, E) (fun x ↦ pr ((D.B (k + 1)).readStable x)) x₁
-        (-mgradient 𝓘(ℝ, E) f x₁) ≠ 0)
     (hK : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) (fun x ↦ pr ((D.B (k + 1)).readStable x)) x₁
         (-mgradient 𝓘(ℝ, E) f x₁)) H)
@@ -180,83 +177,29 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
               (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) =
           P' (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
               (b * Real.exp t), (y, s), v') := by
-  -- The moves are asked for a closeness `ε₁ ≤ ε' / 2`, so that the new exit coordinate stays in
+  -- The move is asked for a closeness `ε₁ ≤ ε' / 2`, so that the new exit coordinate stays in
   -- the ball of radius `ε'` about `z` that `exists_eq_of_continues` needs.
   set ε₁ := min ε (ε' / 2)
   have hε₁ : 0 < ε₁ := lt_min hε (by linarith)
-  obtain ⟨ε₀f, hε₀f, a₀f, ha₀f, ηf, hηf, hfwd⟩ :=
-    hs.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg hP hE hdet hind hρ₂.le hΦ
-      hΦk hΦkc hax hρr hγr ha₁ hm hread hΦk₁ hFB hread' hzr hε' hε₁
-  obtain ⟨ε₀b, hε₀b, ηb, hηb, hbwd⟩ :=
-    hs.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos hP hE hdet hind hρ₂0 hρ₂ ha'
-      hΦ hΦk hadd hcont hax' hexp hρr hγr ha₁ hm hread hΦk₁ hadd₁ hcont₁ hax₁ hread' hΓc hzr hε'
-      hε₁
-  -- One time bound `η` for both moves and for the required smallness of the time.
-  set η := min (min ηf ηb) ε
-  have hη : 0 < η := lt_min (lt_min hηf hηb) hε
-  set ε₀ := min (min ε₀f ε₀b) (ε' / 2)
-  have hε₀ : 0 < ε₀ := lt_min (lt_min hε₀f hε₀b) (by linarith)
-  -- The parameters below `a₀` stay below `min a' 1` and `Real.exp (-T₀)` after a time `|t| < η`.
-  set c := min (min a' 1) (Real.exp (-T₀))
-  have hc : 0 < c := lt_min (lt_min ha'0 one_pos) (Real.exp_pos _)
-  set a₀ := min a₀f (c * Real.exp (-η))
-  have ha₀ : 0 < a₀ := lt_min ha₀f (mul_pos hc (Real.exp_pos _))
-  have hgrow {u t : ℝ} (hu0 : 0 ≤ u) (hu : u < a₀) (ht : t ≤ η) : u * Real.exp t ≤ c := by
-    calc u * Real.exp t ≤ u * Real.exp η := by gcongr
-      _ ≤ c * Real.exp (-η) * Real.exp η :=
-        mul_le_mul_of_nonneg_right (hu.le.trans (min_le_right _ _)) (Real.exp_pos _).le
-      _ = c := by rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+  obtain ⟨ε₀m, hε₀m, a₀, ha₀, ηm, hηm, hmove⟩ :=
+    hs.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt hP hE hdet hind hρ₂0 hρ₂ ha'0
+      ha' hΦ hΦk hΦkc hax hadd hcont hax' hexp hρr hγr ha₁ hm hread hΦk₁ hFB hadd₁ hcont₁ hax₁
+      hread' hΓc hzr hε' hε₁
+  set η := min ηm ε
+  have hη : 0 < η := lt_min hηm hε
   -- The orbits near `x₁` reach the slice `pr ∘ readStable ∈ H` in a time `|t| < η`.
   have hU : ∀ᶠ x in 𝓝 x₁, ∃ t, |t| < η ∧
       pr ((D.B (k + 1)).readStable (negGradientFlow g hf t x)) ∈ H := by
     let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     exact Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl
-      (contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hx₁ hw
-      hK hη
-  refine ⟨ε₀, hε₀, a₀, ha₀, {x | ∃ t, |t| < η ∧
+      (contMDiff_neg_mgradient_one hf) (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hx₁ hK hη
+  refine ⟨min ε₀m (ε' / 2), lt_min hε₀m (by linarith), a₀, ha₀, {x | ∃ t, |t| < η ∧
     pr ((D.B (k + 1)).readStable (negGradientFlow g hf t x)) ∈ H}, hU,
     fun {x₀ τ p b q} hx hτ hτk hb y hy v hv hPx hq ↦ ?_⟩
   obtain ⟨t, ht, htH⟩ := hq
-  have hηt : |t| < ε := ht.trans_le (min_le_right _ _)
-  have hb0 : 0 ≤ b := by
-    simpa using ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_mem_pieceChains hx (Fin.last _)).1
-  have hτk0 : 0 ≤ τ (Fin.last k) := (hτ _ (mem_univ _)).1
-  -- The moved chain, its prefix and the closeness of its new exit coordinate, by the sign of `t`.
-  obtain ⟨v'', hv'', hx', hP''⟩ : ∃ v'' : (D.B k).unstable, ‖v'' - v‖ < ε₁ ∧
-      (x₀, (Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
-          (b * Real.exp t) : Fin (k + 2) → ℝ),
-        (Fin.snoc (Function.update p (Fin.last k)
-            ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2))
-          (negGradientFlow g hf t q.1, q.2) : Fin (k + 2) → M × M)) ∈
-        (D.updateBox (k + 1) ρ₂ r' T).paramChains
-          (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
-          (Icc 0 a') (k + 2) ∧
-      P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') =
-        (x₀, Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)),
-          Function.update p (Fin.last k)
-            ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
-    have htη : |t| < η := ht
-    rcases le_total 0 t with ht0 | ht0
-    · have hbt := hgrow hb0 hb (le_of_abs_le htη.le)
-      obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hfwd hx hτ
-        (hτk.trans_le (min_le_left _ _)) y hy v
-        (hv.trans_le ((min_le_left _ _).trans (min_le_left _ _))) hPx t ht0
-        (by
-          have : η ≤ ηf := (min_le_left _ _).trans (min_le_left _ _)
-          linarith [le_abs_self t])
-        (hbt.trans ((min_le_left _ _).trans (min_le_right _ _)))
-        ⟨mul_nonneg hb0 (Real.exp_pos _).le, hbt.trans ((min_le_left _ _).trans (min_le_left _ _))⟩
-      exact ⟨v'', hv'', hx', hP''⟩
-    · have hτt := hgrow hτk0 hτk (t := -t) (by rw [← abs_of_nonpos ht0]; exact htη.le)
-      obtain ⟨v'', -, hv'', -, hx', hP''⟩ := hbwd hx hτ y hy v
-        (hv.trans_le ((min_le_left _ _).trans (min_le_right _ _))) hPx t
-        (by
-          have : η ≤ ηb := (min_le_left _ _).trans (min_le_right _ _)
-          linarith [abs_lt.1 htη])
-        ht0 (hτt.trans (min_le_right _ _))
-        (hτt.trans ((min_le_left _ _).trans (min_le_left _ _)))
-      exact ⟨v'', hv'', hx', hP''⟩
-  refine ⟨t, hηt, v'', hv''.trans_le (min_le_left _ _), hP'', ?_⟩
+  obtain ⟨v'', hv'', hx', hP''⟩ := hmove hx hτ hτk hb y hy v (hv.trans_le (min_le_left _ _)) hPx t
+    (ht.trans_le (min_le_left _ _))
+  refine ⟨t, ht.trans_le (min_le_right _ _), v'', hv''.trans_le (min_le_left _ _), hP'', ?_⟩
   -- The moved chain continues `P (τ'', y, v'')` with `v''` near `z`, so it is a value of `P'`.
   have hv''z : v'' ∈ closedBall z ε' := by
     rw [mem_closedBall, dist_eq_norm]
