@@ -162,14 +162,6 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   rcases (hτ (Fin.last k) trivial).1.eq_or_lt with hτk | hτk
   · -- Box `k` is broken: its parameter stays `0`, and the exit graphs vanish there.
     have hτk' := hτk.symm
-    -- The forms of the clauses of `IsBoxFlow` that the moves at a broken box `k` take.
-    have hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-        closedBall (0 : (D.B k).unstable) (D.r k),
-        ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1) :=
-      fun _ hq ↦ hΦk.continuousOn_apply_neg hq
-    have hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-        closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖ :=
-      fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq
     have hupd : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) = τ := by
       rw [hτk', zero_mul]; exact Function.update_eq_self_iff.2 hτk'.symm
     have hh : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -181,8 +173,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-          hΦ hE hP hΦk.map_zero hΦk.map_add hcont hΦk.fst_apply_neg_eq_zero hexp
-          hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx
+          hΦ hE hP hΦk hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx
           hvz (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hclose ht
           (hback rfl)
       refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hvr]; exact hΦeq, ?_, hP''⟩
@@ -191,8 +182,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       obtain ⟨v'', hv''v, hlt, -, hΦeq, hx'', hP''⟩ :=
         hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-          hΦ hE hP hΦk.map_zero hΦk.map_add hcont hΦk.fst_apply_neg_eq_zero hexp
-          hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb
+          hΦ hE hP hΦk hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb
           hb₁ hcov₀ hclose ht hbtI (hseg hb)
       have hv'' : v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
         mem_closedBall_zero_iff.2 (hv''v.trans hv.le)
