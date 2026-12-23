@@ -17,7 +17,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.FibreCoord
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.Submersion.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 import TauCeti.Topology.Maps.DomRestrict
@@ -648,24 +648,17 @@ theorem contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus (t : Fin 3 ↪ L
         OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ)
           t.snocNone))
       {y | (y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source} := by
-  set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
+  let := curveSmoothLocusChartedSpace (L := L)
   have hopen (t' : Fin 3 ↪ L) : IsOpen {y : curveSmoothLocus L |
       (y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t').source} :=
     (fibreCoordChart hL.out t').open_source.preimage continuous_subtypeVal
   refine fun y hy ↦ ContMDiffAt.contMDiffWithinAt ?_
   set s := curveSmoothLocusTriple y
   have hys := mem_fibreCoordChart_curveSmoothLocusTriple_source y
-  -- The fibre coordinate for `s` is the second coordinate of the product chart at `y`.
-  have hsnd : ContMDiffAt I 𝓘(ℝ, ℂ) ∞
-      (fun y' : curveSmoothLocus L ↦ (fibreCoordChart hL.out s y').2) y := by
-    have h := (contDiff_snd.contMDiff.contMDiffAt).comp y
-      ((contMDiffOn_extChartAt (I := I) (n := ∞) (x := y)).contMDiffAt
-        ((chartAt _ y).open_source.mem_nhds (mem_chart_source _ y)))
-    refine h.congr_of_eventuallyEq (Eventually.of_forall fun y' ↦ ?_)
-    simp [I, s]
-  have hF : ContMDiffAt I I ∞
-      (fun y' : curveSmoothLocus L ↦ (proj hL.out y', (fibreCoordChart hL.out s y').2)) y :=
-    (isSubmersion_proj_curveSmoothLocus L).contMDiff.contMDiffAt.prodMk hsnd
+  -- The chart at `y` with values in `Moduli L × ℂ` is smooth at `y`.
+  have hF := contMDiffAt_chartAt_comp
+    (I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
+    (X := Moduli L × ℂ) (n := ∞) y
   -- At `y`, the cross ratio that gives the fibre coordinate for `t` is finite.
   have hfin : OnePoint.crossRatio (normalizedCoords (proj hL.out y) s (t 0))
       (normalizedCoords (proj hL.out y) s (t 1)) (normalizedCoords (proj hL.out y) s (t 2))
@@ -677,7 +670,9 @@ theorem contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus (t : Fin 3 ↪ L
       (x := (proj hL.out y, (fibreCoordChart hL.out s y).2)) hfin)
   refine (hG.comp y hF).congr_of_eventuallyEq ?_
   filter_upwards [(hopen t).mem_nhds hy, (hopen s).mem_nhds hys] with y' h1 h2
-  rw [Function.comp_apply, ← coe_snd_fibreCoordChart_eq_crossRatio hL.out h2 h1,
+  have hc : chartAt (Moduli L × ℂ) y y' = (proj hL.out y', (fibreCoordChart hL.out s y').2) :=
+    (curveSmoothLocusFibreChart_apply y y').trans (Prod.ext (fst_fibreCoordChart hL.out _ _) rfl)
+  rw [Function.comp_apply, hc, ← coe_snd_fibreCoordChart_eq_crossRatio hL.out h2 h1,
     OnePoint.affineChart_coe, fibreCoordChart_apply]
 
 /-! ### The complex structure of the fibres -/
