@@ -49,7 +49,7 @@ fibre charts in place of the route of [Pardon2016], Proposition B.11.5.
 
 The derivatives of the slices are then continuous at `(c₀, z₀)` in the tangent coordinates, the
 hypothesis `hc` of the continuation lemma, when `Jfam` is the frozen family of a smooth family,
-`σ` has a box as source, `ψ` is `C¹` and `P`, `M` and the charts are pseudo-metrizable; the
+`σ` has a box as source, `ψ` is `C¹` and `M` and the charts are pseudo-metrizable; the
 theorems below, in the namespace `SymplecticGeometry.StableMap`, give `hd` and `hc` together.
 
 * `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`:
@@ -231,8 +231,7 @@ section Derivative
 
 variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
   [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
-  [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace P]
-  [TopologicalSpace.PseudoMetrizableSpace M]
+  [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
   [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
 
 /-- **The map read in the chart along a fibre transport has continuous slice derivatives.** Let
@@ -333,12 +332,13 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
 open scoped TauCeti.ComplexManifold in
 /-- **The map read in the chart along a fibre transport has continuous slice derivatives**, for
 the lift of the normalization of a representative. Let `Jfam` be the frozen family of a smooth
-family of almost complex structures, let the charts of all the data of `A` have unfoldings, let
-`x₀` be a thickened map, and let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus
-of the family of the chart of `α`, over the base, with source a box `V ×ˢ D` such that
-`x₀.b α ∈ V`. Let `Z` be an open set of the normalization of `x₀` such that, for `z ∈ Z`,
-`x₀.φ α z` is not a flag point and its lift `α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)`
-lies in the target of `σ`. Then for every `z₀ ∈ Z`, with `c₀` the class of `x₀`, the family
+family of almost complex structures over a manifold `P`, let the charts of all the data of `A`
+have unfoldings, let `x₀` be a thickened map, and let `σ` be a partial diffeomorphism from
+`B × ℂ` to the smooth locus of the family of the chart of `α`, over the base, with source a box
+`V ×ˢ D` such that `x₀.b α ∈ V`. Let `Z` be an open set of the normalization of `x₀` such
+that, for `z ∈ Z`, `x₀.φ α z` is not a flag point and its lift
+`α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)` lies in the target of `σ`. Then for every
+`z₀ ∈ Z`, with `c₀` the class of `x₀`, the family
 `f (c, z) = thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))`
 has slices `f (c, ·)` differentiable at `z` for every `(c, z)` near `(c₀, z₀)`, whose
 differentials, read in the tangent coordinates at `(c₀, z₀)` and `f (c₀, z₀)`, are continuous at
