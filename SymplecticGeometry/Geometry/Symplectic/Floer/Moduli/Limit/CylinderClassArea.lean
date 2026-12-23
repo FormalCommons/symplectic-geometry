@@ -140,16 +140,14 @@ theorem tendsto_rectangleIntegral_ofAsymptotic [I.Boundaryless] (σ : closedForm
   -- The areas of the two ends tend to `0`.
   have hend₀ := tendsto_area_ofAsymptotic_min_atBot σ hws hx hconv₀ (fun b t ↦ hloopAt b t)
     (hv := fun b ↦ by fun_prop) (hloop := fun b s ↦ hloop (min s b))
-    (h₀ := fun b t ↦ (h₀ t).comp ((tendsto_id.congr'
-      ((eventually_le_atBot b).mono fun _ h ↦ (min_eq_left h).symm)).prodMap tendsto_id))
+    (h₀ := fun b t ↦ (h₀ t).comp_min_fst_atBot b)
     (h₁ := fun b ↦ tendsto_toLoop_cylinderLoopAt hw hloop
       ((eventually_ge_atTop b).mono fun _ ↦ min_eq_right))
   have hend₁ := tendsto_area_ofAsymptotic_max_atTop σ hws hy hconv₁ (fun b t ↦ hloopAt b t)
     (hv := fun b ↦ by fun_prop) (hloop := fun b s ↦ hloop (max s b))
     (h₀ := fun b ↦ tendsto_toLoop_cylinderLoopAt hw hloop
       ((eventually_le_atBot b).mono fun _ ↦ max_eq_right))
-    (h₁ := fun b t ↦ (h₁ t).comp ((tendsto_id.congr'
-      ((eventually_ge_atTop b).mono fun _ h ↦ (max_eq_left h).symm)).prodMap tendsto_id))
+    (h₁ := fun b t ↦ (h₁ t).comp_max_fst_atTop b)
   have h := (tendsto_const_nhds (x := area σ (ofAsymptotic hw hloop h₀ h₁))).sub
     ((hend₀.comp tendsto_neg_atTop_atBot).add hend₁)
   rw [add_zero, sub_zero] at h
@@ -171,8 +169,7 @@ theorem tendsto_rectangleIntegral_ofAsymptotic [I.Boundaryless] (σ : closedForm
         (hw := by fun_prop) (hloop := fun s ↦ hloop (max s T))
         (h₀ := tendsto_toLoop_cylinderLoopAt hw hloop
           ((eventually_le_atBot T).mono fun _ ↦ max_eq_right))
-        (h₁ := fun t ↦ (h₁ t).comp ((tendsto_id.congr'
-          ((eventually_ge_atTop T).mono fun _ h ↦ (max_eq_left h).symm)).prodMap tendsto_id))]
+        (h₁ := fun t ↦ (h₁ t).comp_max_fst_atTop T)]
     ring
   · -- The loop of the upper part at the height `T` is the loop of `w` there.
     convert hsmooth T using 3

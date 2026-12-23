@@ -12,6 +12,7 @@ public import TauCeti.Topology.Homotopy.CylinderLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
 import TauCeti.Topology.Homotopy.Homotopic.Homotopy
+import TauCeti.Topology.Order.ProjIcc
 
 /-!
 # The class of cylinders of a cylinder with asymptotic loops
@@ -73,8 +74,10 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   (`TauCeti.Floer.add_mul_logitClamp`).
 * The statements of these theorems build the hypotheses on the translated and clamped cylinders
   from those on `w`, so that a caller gives only the latter. Near an end where a clamped cylinder
-  agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`),
-  and near an end where it is constant
+  agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp_min_fst_atBot` and
+  `Filter.Tendsto.comp_max_fst_atTop`, the versions in the first of two coordinates of Tau Ceti's
+  `Filter.Tendsto.comp_min_atBot` and `Filter.Tendsto.comp_max_atTop`), and near an end where it
+  is constant
   in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`).
   In a Hausdorff space these limit loops are unique
   (`SymplecticGeometry.eq_of_tendsto_toLoop`).
@@ -242,6 +245,20 @@ theorem tendsto_toLoop_cylinderLoopAt (hw : Continuous w) (hloop : ∀ s, w (s, 
   refine ((hw.tendsto (c, t)).comp (tendsto_const_nhds.prodMk_nhds tendsto_snd)).congr' ?_
   filter_upwards [tendsto_fst.eventually hg] with q hq
   simp [hq]
+
+/-- A map `f` on `ι × α` stopped at `b` in its first coordinate, `(s, t) ↦ f (min s b, t)`, has
+the same limit as `f` as `s → -∞` and `t` tends along `l`. -/
+theorem _root_.Filter.Tendsto.comp_min_fst_atBot {ι α β : Type*} [LinearOrder ι] {f : ι × α → β}
+    {l : Filter α} {l' : Filter β} (h : Tendsto f (atBot ×ˢ l) l') (b : ι) :
+    Tendsto (fun q : ι × α ↦ f (min q.1 b, q.2)) (atBot ×ˢ l) l' :=
+  h.comp ((tendsto_id.comp_min_atBot b).prodMap tendsto_id)
+
+/-- A map `f` on `ι × α` started at `b` in its first coordinate, `(s, t) ↦ f (max s b, t)`, has
+the same limit as `f` as `s → +∞` and `t` tends along `l`. -/
+theorem _root_.Filter.Tendsto.comp_max_fst_atTop {ι α β : Type*} [LinearOrder ι] {f : ι × α → β}
+    {l : Filter α} {l' : Filter β} (h : Tendsto f (atTop ×ˢ l) l') (b : ι) :
+    Tendsto (fun q : ι × α ↦ f (max q.1 b, q.2)) (atTop ×ˢ l) l' :=
+  h.comp ((tendsto_id.comp_max_atTop b).prodMap tendsto_id)
 
 /-- **A cylinder has at most one limit loop along a filter.** If the loops `z` and `z'` are both
 limits of the cylinder `w` along `l` in `s`, in the sense that `w` tends to `z.toLoop t` and to
@@ -412,22 +429,20 @@ concatenation of the classes of its two halves below and above the height `b`: t
 `(s, t) ↦ w (min s b, t)` from `x` to the loop `cylinderLoopAt hw hloop b` of `w` at the height
 `b`, and the cylinder `(s, t) ↦ w (max s b, t)` from that loop to `y`. The hypotheses on the two
 halves are built from those on `w`: near the end where a half agrees with `w`, by
-`Filter.Tendsto.comp` with `Filter.Tendsto.prodMap`, and near the other end by
-`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
+`Filter.Tendsto.comp_min_fst_atBot` and `Filter.Tendsto.comp_max_fst_atTop`, and near the other
+end by `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
 theorem ofAsymptotic_eq_trans (b : ℝ) :
     ofAsymptotic hw hloop h₀ h₁ =
       (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (by fun_prop)
         (fun s ↦ hloop (min s b))
-        (fun t ↦ (h₀ t).comp ((tendsto_id.congr'
-          ((eventually_le_atBot b).mono fun _ h ↦ (min_eq_left h).symm)).prodMap tendsto_id))
+        (fun t ↦ (h₀ t).comp_min_fst_atBot b)
         (tendsto_toLoop_cylinderLoopAt hw hloop
           ((eventually_ge_atTop b).mono fun _ ↦ min_eq_right))).trans
       (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (by fun_prop)
         (fun s ↦ hloop (max s b))
         (tendsto_toLoop_cylinderLoopAt hw hloop
           ((eventually_le_atBot b).mono fun _ ↦ max_eq_right))
-        (fun t ↦ (h₁ t).comp ((tendsto_id.congr'
-          ((eventually_ge_atTop b).mono fun _ h ↦ (max_eq_left h).symm)).prodMap tendsto_id))) := by
+        (fun t ↦ (h₁ t).comp_max_fst_atTop b)) := by
   generalize_proofs hw₀ hloop₀ h₀₀ h₀₁ hw₁ hloop₁ h₁₀ h₁₁
   -- The two halves, concatenated, trace the free homotopy of `w` with its time reparametrized.
   obtain ⟨ρ, hρ, hρ₀, hρ₁, h⟩ := TauCeti.exists_trans_eq_reparamTime_of_cut b
