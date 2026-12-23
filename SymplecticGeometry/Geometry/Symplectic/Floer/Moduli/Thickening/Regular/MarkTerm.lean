@@ -276,9 +276,10 @@ theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q
   have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c (hval ▸ hsrc) d
   rw [hmf] at h0
   obtain ⟨v, w⟩ := d
-  -- the two displacements are both `(v, 0, L w)` (`markDisplacement_apply`), read in tangent
-  -- spaces at points of equal value; `rw` cannot rewrite them in the goal, whose tangent spaces
-  -- are typed through the dimension of the divisor, so this step unfolds `markDisplacement`
+  -- `rw` cannot rewrite the two displacements, whose tangent spaces are typed through the
+  -- dimension of the divisor; `simp` turns both into `(v, 0, L w)`, and these agree at points
+  -- of equal value
+  simp only [markDisplacement_apply] at h0 ⊢
   exact hval ▸ h0
 
 end Cylinder
