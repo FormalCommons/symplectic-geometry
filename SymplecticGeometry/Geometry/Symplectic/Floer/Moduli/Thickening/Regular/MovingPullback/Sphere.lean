@@ -36,7 +36,7 @@ The continued mark is then the only such point in the whole neighbourhood
 `Floer.ThickenedTrajectory.markNbhd x w α k` of the mark, for `τ` near `0`
 (`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_sphere_mem_markNbhd`), by the
 argument away from the mark shared with the cylinder case
-(`ThickenedTrajectory.Variation.eventually_mem_markNbhd_and_mem_divisorPoints_iff`).
+(`ThickenedTrajectory.Variation.eventually_markNbhd_inter_divisorPoints_eq`).
 This adapts the proof of
 `SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd` to the
 segment of a datum and to the map read through a face, as
@@ -121,12 +121,9 @@ theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
     ∃ ζ : ℝ → OnePoint ℂ, ζ 0 = (x.domain.segmentIncl (x.start α) (x.stop α)
         (x.start_lt_stop α) ((x.marking α).point (.inr k))).2 ∧
       (∀ᶠ τ in 𝓝 (0 : ℝ), ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) ζ τ ∧
-        (⟨((x.marking α).point (.inr k)).1, ζ τ⟩ :
-            Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) ∈
-          x.markNbhd w α k ∧
-        ∀ z ∈ x.markNbhd w α k,
-          z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔
-            z = ⟨((x.marking α).point (.inr k)).1, ζ τ⟩) ∧
+        x.markNbhd w α k ∩ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) =
+          {(⟨((x.marking α).point (.inr k)).1, ζ τ⟩ :
+            Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)}) ∧
       PreservesNormalAt 𝓘(ℝ, ℂ) I α.val.2.divisor
         (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.spherePoint hv z))
         (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
@@ -169,7 +166,7 @@ theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
       (T := fun τ ↦ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)))
       fun τ y ↦ mem_divisorPoints_iff_sphereFaceMap_mem v α τ hv (hP y)
   refine ⟨ζ, hζ₀, ?_, hf0 ▸ hder 1⟩
-  filter_upwards [hev, v.eventually_mem_markNbhd_and_mem_divisorPoints_iff w α k
+  filter_upwards [hev, v.eventually_markNbhd_inter_divisorPoints_eq w α k
     (continuous_sigmaMk.continuousAt.comp (x := (0 : ℝ)) hev.self_of_nhds.1.continuousAt)
     (by rw [Function.comp_apply, hζ₀]; exact hPz₀) (by rwa [hPz₀] at hN) (hev.mono fun _ h ↦ h.2)]
     with τ hτ hτM
