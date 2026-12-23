@@ -202,8 +202,8 @@ theorem exists_continuation_extraMark_mfderiv_eq_markCorrection (k : Fin α.val.
   let D : x.domain.punctured → ℝ → E × (Fin n → ℝ) := fun z τ ↦
     (chartDisplacement I (x.u z) (v.u τ z),
       x.domain.simplexCoord (v.flowLine τ) z - x.domain.simplexCoord x.flowLine z)
-  -- restate the goal through `D`, which is a `let` and unfolds by beta reduction
-  show ∃ Q, _ ∧ _ ∧ mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) Q 0 1 =
+  -- restate the goal through `D`, a `let` that unfolds by beta reduction
+  change ∃ Q, _ ∧ _ ∧ mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) Q 0 1 =
     x.markCorrection α k (mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (D (x.extraMarkPoint α k)) 0 1)
   by_cases hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) m).1 ∈
       range x.domain.cylinders
