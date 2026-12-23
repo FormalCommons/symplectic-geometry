@@ -12,6 +12,7 @@ public import Mathlib.Topology.Metrizable.Basic
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import SymplecticGeometry.Topology.Metrizable.Urysohn
+import TauCeti.Topology.Homeomorph.Pi
 
 /-!
 # The topologies of the thickened spaces and the Gromov topology
@@ -189,16 +190,9 @@ theorem firstCountableTopology_thickened [FirstCountableTopology P]
   choose U hUo hKU hUm using hU
   refine ⟨Set.univ ×ˢ Set.univ.pi U, isOpen_univ.prod (isOpen_set_pi Set.finite_univ
     fun α _ ↦ hUo α), fun p hp ↦ ⟨Set.mem_univ _, fun α _ ↦ hKU α ⟨p, hp, rfl⟩⟩, ?_⟩
-  -- The box embeds into the pseudo-metrizable space `M × ∏ α, U α`.
-  let f : ↥(Set.univ ×ˢ Set.univ.pi U) → M × ((α : A) → U α) :=
-    fun p ↦ (p.val.1, fun α ↦ ⟨p.val.2 α, p.property.2 α (Set.mem_univ _)⟩)
-  have hf : IsInducing f := IsInducing.of_comp
-    (continuous_subtypeVal.fst.prodMk (continuous_pi fun α ↦
-      ((continuous_apply α).comp continuous_subtypeVal.snd).subtype_mk _))
-    (continuous_id.prodMap (continuous_pi fun α ↦
-      continuous_subtypeVal.comp (continuous_apply α)))
-    IsInducing.subtypeVal
-  have := hf.pseudoMetrizableSpace
+  -- The box is homeomorphic to the pseudo-metrizable space `M × ∏ α, U α`.
+  have := ((Homeomorph.Set.prod _ _).trans ((Homeomorph.Set.univ M).prodCongr
+    (Homeomorph.Set.univPi U))).isEmbedding.isInducing.pseudoMetrizableSpace
   infer_instance
 
 /-- The image in the charts, the second coordinate of the graph map, depends continuously on the
