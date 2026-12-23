@@ -175,7 +175,6 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
   have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
   have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
-  have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
   have hmA : m (τ, y) ∈ A := hE.mapsTo ⟨hτ, hy⟩
   -- The chain bounds its parameters, and so the moved ones.
   have hb : 0 ≤ b := by
@@ -191,12 +190,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
     (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hrk])
     (by rwa [hρk, hrk]) (by rwa [hρk, hrk]) ha₁ hm (by rwa [hr₁])
     (by rwa [hr₁]) (Function.update_self _ _ _) (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
-    (fun q hq u hu ↦ by
-      rw [hρ₁] at hu
-      exact ⟨by rw [hT₁]; exact hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩)
-    (fun q hq ↦ by
-      rw [hρ₁, hr₁]
-      exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
+    hs.negGradientFlow_read_eq_updateBox hs.mapsTo_closedBall_updateBox
     (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hτT hy (by rwa [hrk]) hPx hb hvz
     (fun s₀ hs₀ v'' hv'' ↦ by
       obtain ⟨s, hs', u, hu, he⟩ := hs.exists_exit_eq s₀ hs₀.2 _ hmA v'' hv''
@@ -582,7 +576,6 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
   have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
   have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
   have hρ₁ : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
-  have hT₁ : (D.updateBox (k + 1) ρ₂ r' T).T (k + 1) = T := D.T_updateBox_self _ _ _ _
   -- The chain bounds its parameters, and so the moved ones, but for the upper bound on the
   -- parameter of box `k`, which grows when `t ≤ 0`.
   have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
@@ -596,12 +589,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     (hdet.updateBox hk ρ₂ r' T) (hind.updateBox hk ρ₂ r' T) (by rwa [hrk]) (by rwa [hrk])
     (by rwa [hrk]) (by rwa [hrk]) (by rwa [hrk]) (by rwa [hρk, hrk]) (by rwa [hρk, hrk]) ha₁ hm
     (Function.update_self _ _ _) (Q := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁')
-    (fun q hq u hu ↦ by
-      rw [hρ₁] at hu
-      exact ⟨by rw [hT₁]; exact hs.negGradientFlow_read_eq q hq u hu, hs.pr_disc q hq u hu⟩)
-    (fun q hq ↦ by
-      rw [hρ₁, hr₁]
-      exact (hs.mapsTo_disc q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
+    hs.negGradientFlow_read_eq_updateBox hs.mapsTo_closedBall_updateBox
     (by rwa [hρ₁, hr₁]) (by rwa [hr₁]) hx hτ hy (by rwa [hrk]) hPx hb.1
     (hb.2.trans (ha'.trans ha₁)) hvz
     (fun s₀ hs₀ v'' hv'' ↦ by
