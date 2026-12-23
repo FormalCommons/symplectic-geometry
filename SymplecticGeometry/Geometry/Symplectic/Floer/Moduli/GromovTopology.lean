@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Mar
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
+import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 
 /-!
 # Marked Floer trajectories and the Gromov topology
@@ -446,23 +447,21 @@ theorem trajectoryModuli.topologicalSpace_def :
 for every `r`, its preimage under forgetting the marks is open in the moduli space of marked
 trajectories with `r` extra marks. -/
 theorem isOpen_trajectoryModuli_iff {s : Set (trajectoryModuli σ p q)} :
-    IsOpen s ↔ ∀ r, IsOpen (forgetMarks r ⁻¹' s) := by
-  rw [trajectoryModuli.topologicalSpace_def, isOpen_iSup_iff]
-  exact forall_congr' fun _ ↦ isOpen_coinduced
+    IsOpen s ↔ ∀ r, IsOpen (forgetMarks r ⁻¹' s) :=
+  isOpen_iff_of_eq_iSup_coinduced trajectoryModuli.topologicalSpace_def
 
 /-- **Continuous maps out of the Gromov topology.** A map out of the moduli space of
 trajectories is continuous exactly when, for every `r`, its composite with forgetting the marks
 is continuous on the moduli space of marked trajectories with `r` extra marks. -/
 theorem continuous_trajectoryModuli_iff {Y : Type*} [TopologicalSpace Y]
-    {g : trajectoryModuli σ p q → Y} : Continuous g ↔ ∀ r, Continuous (g ∘ forgetMarks r) := by
-  rw [trajectoryModuli.topologicalSpace_def, continuous_iSup_dom]
-  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+    {g : trajectoryModuli σ p q → Y} : Continuous g ↔ ∀ r, Continuous (g ∘ forgetMarks r) :=
+  continuous_iff_of_eq_iSup_coinduced trajectoryModuli.topologicalSpace_def
 
 /-- Forgetting the marks is continuous for the Gromov topologies. -/
 @[fun_prop]
 theorem continuous_forgetMarks (r : ℕ) :
     Continuous (forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q) :=
-  continuous_trajectoryModuli_iff.1 continuous_id r
+  continuous_of_eq_iSup_coinduced trajectoryModuli.topologicalSpace_def r
 
 end SymplecticGeometry.Floer
 
