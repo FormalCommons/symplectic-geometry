@@ -747,6 +747,17 @@ theorem vertexEquiv_mem_segmentSet_iff (e : x.Iso y) (α : A) {v : x.domain.V} :
   rw [TrajectoryDomain.vertexEquiv_mem_segmentSet_iff, e.keepsThickening.val_start α,
     e.keepsThickening.val_stop α, TrajectoryDomain.mem_segmentSet_iff]
 
+/-- **An isomorphism carries a cylinder in the segment of a datum to a cylinder in it**: the
+cylinder of `y` of the same index `i` as a cylinder of `x` lies in the segment of `α` in `y` if
+and only if the cylinder `i` of `x` lies in the segment of `α` in `x`. -/
+theorem cylinders_mem_segmentSet_iff (e : x.Iso y) (α : A) (i : Fin (x.domain.length + 1)) :
+    y.domain.cylinders (Fin.cast (congrArg (· + 1)
+        (TrajectoryDomain.length_eq_of_iso (PreTrajectory.Iso.domainIso e.val.hom))) i) ∈
+        y.domain.segmentSet (y.start α) (y.stop α) ↔
+      x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α) := by
+  rw [← TrajectoryDomain.vertexEquiv_cylinders (PreTrajectory.Iso.domainIso e.val.hom) i]
+  exact e.vertexEquiv_mem_segmentSet_iff α
+
 /-- **The restriction to a segment on a component.** The restriction `e.markingIso α` of an
 isomorphism of thickened trajectories to the segment of `α` carries the point `z` of a component
 `v` of the segment of `x` to the point `componentDiffeomorph v z` of the component
