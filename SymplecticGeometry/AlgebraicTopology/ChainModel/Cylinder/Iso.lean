@@ -252,9 +252,9 @@ theorem cylinder_toPLHomeomorph :
 
 /-- The cylinder of `f` sends `(x, t)` to `(f x, t)`. -/
 theorem cylinder_apply (p : X.cylinder) : cylinder f e he p = (f p.1, p.2) := by
-  rw [hom_def, ← coe_toPLHomeomorph, cylinder_toPLHomeomorph,
+  rw [← coe_toPLHomeomorph, cylinder_toPLHomeomorph,
     OrderedTriangulation.PLHomeomorph.coe_prod, OrderedTriangulation.PLHomeomorph.coe_refl,
-    coe_toPLHomeomorph, hom_def]
+    coe_toPLHomeomorph]
   -- `Prod.map f id p` is `(f p.1, p.2)` by the definition of `Prod.map`.
   rfl
 
