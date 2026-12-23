@@ -132,7 +132,7 @@ equation of `x` with the regular terms (`floerOperator_add_regCylinderTerm`). -/
 @[simp]
 theorem cylinderOperator_self (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderOperator w x.u x.e x.flowLine i z = 0 := by
-  rw [cylinderOperator_def, PreTrajectory.simplexCoord_flowLine]
+  rw [cylinderOperator_def]
   exact x.floerOperator_add_regCylinderTerm w i z
 
 /-- **The thickened pseudoholomorphic operator on a sphere with the regular terms**, for a map
@@ -183,8 +183,7 @@ pseudoholomorphic equation of `x` with the regular terms
 @[simp]
 theorem sphereOperator_self {a : x.domain.V} (ha : a ∉ range x.domain.cylinders)
     (z : OnePoint ℂ) : x.sphereOperator w x.u x.e x.flowLine ha z = 0 := by
-  rw [sphereOperator_def, PreTrajectory.simplexCoord_flowLine,
-    x.cauchyRiemannSection_add_regSphereTerm w ha z, map_zero]
+  rw [sphereOperator_def, x.cauchyRiemannSection_add_regSphereTerm w ha z, map_zero]
 
 /-! ### The linearizations along a variation -/
 

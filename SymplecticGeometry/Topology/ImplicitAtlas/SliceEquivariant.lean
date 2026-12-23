@@ -197,7 +197,8 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I ‚ä
   rw [regLocusOrientationSheafEquivariantStructure_def,
     regLocusOrientationSheafEquivariantStructure_def, regZeroSetSliceNormalOrientationIso_def]
   simp only [EquivariantStructure.restrict_def] at hM ‚ä¢
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom,
+    regLocusSliceNormalOrientationIso_hom]
   exact (h1.twist _).comp ((EquivariantStructure.IsHom.pullbackSheafComposeIso_inv_app_twist _ _
     hr).comp (hM.comp (h4.comp h5)))
 
