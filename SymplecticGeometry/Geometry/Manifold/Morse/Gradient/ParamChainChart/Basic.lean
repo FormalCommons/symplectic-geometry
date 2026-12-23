@@ -83,17 +83,13 @@ The step itself, `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`, is 
   cube under `P'` is `succChains G`.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
   a homeomorphism from the cube onto the closure of the chains.
-* `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`: moving the last
-  exit point of a chain of `paramChains` with positive last box parameter `a` along its orbit by
-  a time `t`, with `a` multiplied by `Real.exp (-t)`, gives again a chain of `paramChains`, when
-  the disc of box `k` is the same at both parameters and the moved orbit segment stays in its
-  box; and
-  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
-  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`,
-  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: the same for
-  the exit and the entrance of one piece. The moves of the passage between two boxes are in
-  `ParamChainPassage.lean`, and the moves of the last exit point of a value of a
-  parametrization along its orbit in `ParamChainMove.lean`.
+* `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
+  `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`:
+  moving the exit point of one piece along its orbit by a time `t`, forward when the moved
+  orbit segment stays in its box, and backward with no condition. The moves of the entrance of
+  one piece, of the last exit or entrance of a chain of `paramChains` and of the passage between
+  two boxes are in `ParamChainPassage.lean`, and the moves of the last exit point of a value of
+  a parametrization along its orbit in `ParamChainMove.lean`.
 
 ## References
 
@@ -427,7 +423,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       (D.pieceChains_mono hI _ hx) rfl (by rw [hvν]; exact hxP)
     exact ⟨_, ⟨hτ', ⟨hy, hsδ⟩, hv'⟩, hxv'.symm⟩
 
-/-! ### Moving exits and entrances along their orbits -/
+/-! ### Moving the exit of a piece along its orbit -/
 
 /-- **Moving the exit of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
 (`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0` along the
@@ -466,60 +462,6 @@ theorem mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos (hΦ : D.ReadsFlo
   refine D.mem_segmentPieces.2 ⟨w, hw, hseg', mem_univ _, ?_⟩
   rw [← D.readsFlow_def.1 hΦ j _ _ hs hseg, ← D.readsFlow_def.1 hΦ j _ _ hst hseg',
     ← Flow.map_add, add_comm t]
-
-/-- **Moving the entrance of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
-(`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0`, with any exit
-set. If `s - t ≥ 0` and the image of the entrance point `q.1` under the flow for the time `t` is
-read from a point `(γ'' w, w)` of a disc `γ''`, `‖w‖ ≤ ρ₀ j`, whose orbit under `Φ j` stays in
-the box over `[0, s - t]`, then that image followed by the exit point of `q` is a piece of box
-`j` of box time `s - t` along `γ''`, with free exit. -/
-theorem mk_negGradientFlow_fst_mem_segmentPieces_sub (hΦ : D.ReadsFlow) {j : ℕ}
-    {γ' γ'' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
-    {s t : ℝ} (hs : 0 ≤ s) (hst : 0 ≤ s - t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X s)
-    (he : ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
-      (D.B j).read (γ'' w, w) = negGradientFlow g hf t q.1 ∧
-        ∀ u ∈ Icc 0 (s - t),
-          D.Φ j u (γ'' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
-    (negGradientFlow g hf t q.1, q.2) ∈ D.segmentPieces j γ'' univ (s - t) := by
-  obtain ⟨w, hw, he, hseg⟩ := he
-  refine D.mem_segmentPieces.2 ⟨w, hw, hseg, mem_univ _, ?_⟩
-  rw [← D.readsFlow_def.1 hΦ j _ _ hst hseg, he, ← Flow.map_add, sub_add_cancel,
-    D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hs hq]
-
-/-- **Moving the last exit of a chain along its orbit.** Let each `Φ j` read the flow in box `j`
-(`BoxChainData.ReadsFlow`), and let `(x₀, snoc τ a, snoc p q)` be a chain through the first
-`k + 1` boxes with box parameters in `I` along the discs `Γ` (`BoxChainData.paramChains`), with
-`0 < a ≤ 1`. Let `t` be a time with `a * Real.exp (-t) ∈ I` and `a * Real.exp (-t) ≤ 1`, such
-that the disc of box `k` on the chain `(x₀, τ, p)` is the same at the parameters `a` and
-`a * Real.exp (-t)`, and the orbit of `Φ k` from each point of that disc read as the entrance
-point `q.1` stays in the box over the new box time `-Real.log (a * Real.exp (-t))`. Then moving
-the exit point of box `k` by the flow for the time `t`, and the parameter of box `k` to
-`a * Real.exp (-t)`, gives again a chain of `D.paramChains Γ I (k + 1)`. -/
-theorem snoc_negGradientFlow_snd_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} {k : ℕ}
-    {x₀ : M} {τ : Fin k → ℝ} {p : Fin k → M × M} {a t : ℝ} {q : M × M}
-    (hx : (x₀, (Fin.snoc τ a : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
-      D.paramChains Γ I (k + 1))
-    (ha : 0 < a) (ha₁ : a ≤ 1) (hat₁ : a * Real.exp (-t) ≤ 1) (hatI : a * Real.exp (-t) ∈ I)
-    (hΓ : Γ k x₀ τ p (a * Real.exp (-t)) = Γ k x₀ τ p a)
-    (hseg : ∀ w ∈ closedBall (0 : (D.B k).unstable) (D.ρ₀ k),
-      (D.B k).read (Γ k x₀ τ p a w, w) = q.1 →
-        ∀ u ∈ Icc 0 (-Real.log (a * Real.exp (-t))),
-          D.Φ k u (Γ k x₀ τ p a w, w) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) :
-    (x₀, (Fin.snoc τ (a * Real.exp (-t)) : Fin (k + 1) → ℝ),
-      (Fin.snoc p (q.1, negGradientFlow g hf t q.2) : Fin (k + 1) → M × M)) ∈
-        D.paramChains Γ I (k + 1) := by
-  obtain ⟨hx, -, hq, hfst⟩ := D.mem_pieceChains_snoc.1 hx
-  have hat : 0 < a * Real.exp (-t) := mul_pos ha (Real.exp_pos _)
-  have hlog : -Real.log (a * Real.exp (-t)) = -Real.log a + t := by
-    rw [Real.log_mul ha.ne' (Real.exp_pos _).ne', Real.log_exp]
-    ring
-  rw [D.boxPieces_of_pos ha] at hq
-  rw [hlog] at hseg
-  refine D.mem_pieceChains_snoc.2 ⟨hx, hatI, ?_, hfst⟩
-  rw [D.boxPieces_of_pos hat, hΓ, hlog]
-  exact D.mk_negGradientFlow_snd_mem_segmentPieces_add hΦ
-    (neg_nonneg.2 (Real.log_nonpos ha.le ha₁))
-    (hlog ▸ neg_nonneg.2 (Real.log_nonpos hat.le hat₁)) hq hseg
 
 /-- **A parametrization of chains by a corner cube.** The map `P` parametrizes the set `G` of
 chains through the first `k + 1` boxes along the discs `Γ` by the cube
