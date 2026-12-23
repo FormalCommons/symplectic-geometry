@@ -828,9 +828,8 @@ theorem mfderiv_markingIso_mk (e : x.Iso y) (α : A)
   -- domains, by `Iso.markingIso_mk`.
   have hc : ⇑((e.markingIso α).toIso.componentDiffeomorph v) =
       (PreTrajectory.Iso.domainIso e.val.hom).toIso.componentDiffeomorph v.val :=
-    funext fun z' ↦ eq_of_heq (Sigma.mk.inj_iff.1
-      (((e.markingIso α).toIso.mk_componentDiffeomorph_apply v z').trans
-        (e.markingIso_mk α v z'))).2
+    funext fun z' ↦ ((e.markingIso α).toIso.snd_apply_mk v z').symm.trans
+      (congrArg Sigma.snd (e.markingIso_mk α v z'))
   rw [← AuxiliaryIso.coe_toIso, ← NodalGluing.Iso.realMFDeriv_def]
   refine (NodalGluing.Iso.realMFDeriv_mk (e.markingIso α).toIso v z).trans ?_
   rw [hc]
