@@ -42,6 +42,9 @@ The structure gathers what the earlier files prove of the universal curve:
   `SymplecticGeometry.StableCurve.nodalCurveFamily_verticalStructure_apply`: its projection is
   `proj h`, its smooth locus is included by `Subtype.val`, and the complex structure of its fibres
   is `curveSmoothLocusVerticalStructure`.
+* `SymplecticGeometry.StableCurve.nodalCurveFamily_smoothLocus`,
+  `SymplecticGeometry.StableCurve.nodalCurveFamily_nodes`: its smooth locus is the complement of
+  `nodeLocus L`, and its nodes are the points of `nodeLocus L`.
 * `SymplecticGeometry.StableCurve.nodalCurveFamily_verticalSpace`: its vertical spaces are the
   kernels of the derivative of `proj` on the smooth locus.
 
@@ -95,6 +98,18 @@ theorem nodalCurveFamily_proj : (nodalCurveFamily L).proj = proj hL.out :=
 theorem nodalCurveFamily_incl :
     (nodalCurveFamily L).incl = ((↑) : curveSmoothLocus L → Moduli (Option L)) :=
   (rfl)
+
+/-- The smooth locus of the universal curve, as a family of nodal curves, is the complement of
+the node locus. -/
+@[simp]
+theorem nodalCurveFamily_smoothLocus : (nodalCurveFamily L).smoothLocus = (nodeLocus L)ᶜ := by
+  rw [NodalCurveFamily.smoothLocus_def, nodalCurveFamily_incl, Subtype.range_coe]
+
+/-- The nodes of the universal curve, as a family of nodal curves, are the points of the node
+locus. -/
+@[simp]
+theorem nodalCurveFamily_nodes : (nodalCurveFamily L).nodes = nodeLocus L := by
+  rw [NodalCurveFamily.nodes_def, nodalCurveFamily_smoothLocus, compl_compl]
 
 /-- The vertical tangent space of the universal curve, as a family of nodal curves, at a smooth
 point `y` is the kernel of the derivative of `proj` restricted to the smooth locus. -/
