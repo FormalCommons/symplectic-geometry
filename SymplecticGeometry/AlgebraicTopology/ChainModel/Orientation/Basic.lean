@@ -53,6 +53,9 @@ subcomplexes.
   orientation module of `s`, as a function on finite sets of vertices, is supported on the faces
   of `s` with `X.dim s + 1` elements, so it vanishes on the faces of a stratum of smaller
   dimension.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_val_ofEq_cast`: a relative top cycle of the
+  subcomplex of `s` in a degree equal to `X.dim s`, read in the orientation module of `s`, keeps
+  its function on finite sets of vertices.
 * `SymplecticGeometry.PLCell.simplex_orientation`, `SymplecticGeometry.PLCell.circle_orientation`:
   the orientation modules of the standard simplex and of the model circle.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_orientationProd_tmul`: the value of
@@ -128,6 +131,17 @@ theorem filter_toFinsetFinsupp_orientation_eq_zero {s t : X.Idx}
     have hσc := (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2
     have := (X.isPseudomanifold t).isPure.card_le hσt
     omega
+
+/-- Reading a relative top cycle `w` of the subcomplex of `s` in a degree `n = X.dim s` as an
+element of the orientation module of `s` keeps its function on finite sets of vertices. -/
+theorem toFinsetFinsupp_val_ofEq_cast {s : X.Idx} {n : ℕ} (hs : X.dim s = n)
+    (w : (X.subcomplex s).relativeTopCycles ℤ n) :
+    toFinsetFinsupp ℤ (X.dim s)
+        (LinearEquiv.ofEq _ _ (orientation_def s).symm (cast (by rw [hs]) w) :
+          X.orientation s).val =
+      toFinsetFinsupp ℤ n w.val := by
+  subst hs
+  rfl
 
 end Support
 
