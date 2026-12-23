@@ -13,7 +13,6 @@ public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.Topology.PathSpace.CollaredTrans
-import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 
 /-!
