@@ -6,26 +6,22 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
-import TauCeti.AlgebraicTopology.EilenbergMacLane.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.AddCircle
-import TauCeti.AlgebraicTopology.UniversalCover.Torus.EilenbergMacLane
+import TauCeti.AlgebraicTopology.UniversalCover.Circle.EilenbergMacLane
 
 /-!
-# The torus classes of loops on the torus `AddCircle 1 × AddCircle 1`
+# The torus classes of loops on a torus `AddCircle p × AddCircle q`
 
-This file computes `SymplecticGeometry.torusClasses` for two classes of loops on the torus
-`T = AddCircle 1 × AddCircle 1`.
+This file computes `SymplecticGeometry.torusClasses` for two classes of loops on a torus.
 
-* `SymplecticGeometry.torusClasses_const_eq_bot`: on any space whose second homotopy group at `m`
-  is trivial, the torus classes of the constant loop at `m` are zero, since they are the image of
-  the Hurewicz map on `π₂(X, m)` (`SymplecticGeometry.torusClasses_const`).
-* `SymplecticGeometry.torusClasses_const_addCircleProd`: for the constant loops of `T` the torus
-  classes are zero. The torus is aspherical (Tau Ceti's `AddCircle.isAspherical` and
-  `TauCeti.IsAspherical.prod`), so its second homotopy group is trivial.
-* `SymplecticGeometry.torusClasses_id_prodMk_const_zero`: for the class of the loop
-  `t ↦ (t, 0)` the torus classes are all of `H₂(T; ℤ)`. The cylinder `(s, t) ↦ (t, [s])` from this
-  loop to itself sweeps the torus by the swap of its factors, so its class is
-  `-addCircleProdFundamentalClass 1 1`
+* `SymplecticGeometry.torusClasses_const_addCircleProd_eq_bot`: for the constant loops of any
+  torus `AddCircle p × AddCircle q` the torus classes are zero. The torus is aspherical (Tau Ceti's
+  `AddCircle.isAspherical` and `TauCeti.IsAspherical.prod`), so this is
+  `SymplecticGeometry.torusClasses_const_eq_bot_of_isAspherical`.
+* `SymplecticGeometry.torusClasses_id_prodMk_const_zero_eq_top`: on the torus
+  `T = AddCircle 1 × AddCircle 1`, for the class of the loop `t ↦ (t, 0)` the torus classes are
+  all of `H₂(T; ℤ)`. The cylinder `(s, t) ↦ (t, [s])` from this loop to itself sweeps the torus
+  by the swap of its factors, so its class is `-addCircleProdFundamentalClass 1 1`
   (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_singularHomologyMap` and
   `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`). The class of the torus
   is a fundamental class (`TauCeti.isFundamentalClass_addCircleProdFundamentalClass`), so every
@@ -34,7 +30,8 @@ This file computes `SymplecticGeometry.torusClasses` for two classes of loops on
 
 ## References
 
-* [V. L. Ginzburg, B. Z. Gürel, *Conley conjecture revisited*][GinzburgGurel2016], §2.1
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
+  closed symplectic manifolds*][GinzburgGurel2016], §2.1
 -/
 
 public section
@@ -43,29 +40,18 @@ open TauCeti
 
 namespace SymplecticGeometry
 
-/-- **A space with trivial second homotopy group has no torus classes of constant loops.** If
-`π₂(X, m)` is trivial, the torus classes of the class of the constant loop at `m` are zero. -/
-theorem torusClasses_const_eq_bot {X : Type} [TopologicalSpace X] (m : X)
-    [Subsingleton (HomotopyGroup (Fin 2) X m)] :
-    torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) = ⊥ := by
-  rw [torusClasses_const, eq_bot_iff]
-  rintro _ ⟨a, rfl⟩
-  rw [Subsingleton.elim a 0, map_zero]
-  exact zero_mem _
-
-/-- **The constant loops of the torus have no torus classes.** On the torus
-`AddCircle 1 × AddCircle 1`, the torus classes of the class of a constant loop are zero: the
-torus is aspherical, so its second homotopy group is trivial. -/
-theorem torusClasses_const_addCircleProd (m : AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) :
+/-- **The constant loops of a torus have no torus classes.** On the torus
+`AddCircle p × AddCircle q`, the torus classes of the class of a constant loop are zero: the
+torus is aspherical. -/
+theorem torusClasses_const_addCircleProd_eq_bot {p q : ℝ} (m : AddCircle p × AddCircle q) :
     torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) = ⊥ :=
-  have := ((AddCircle.isAspherical 1 m.1).prod
-    (AddCircle.isAspherical 1 m.2)).subsingleton_homotopyGroup 0
-  torusClasses_const_eq_bot m
+  torusClasses_const_eq_bot_of_isAspherical
+    ((AddCircle.isAspherical p m.1).prod (AddCircle.isAspherical q m.2))
 
 /-- **The loop `t ↦ (t, 0)` of the torus has every class of `H₂` as torus class.** On the torus
 `AddCircle 1 × AddCircle 1`, the torus classes of the class of the loop `t ↦ (t, 0)` are all of
 `H₂(AddCircle 1 × AddCircle 1; ℤ)`. -/
-theorem torusClasses_id_prodMk_const_zero :
+theorem torusClasses_id_prodMk_const_zero_eq_top :
     torusClasses (ZerothHomotopy.mk ((ContinuousMap.id (AddCircle (1 : ℝ))).prodMk
       (ContinuousMap.const (AddCircle (1 : ℝ)) (0 : AddCircle (1 : ℝ))))) = ⊤ := by
   set x := (ContinuousMap.id (AddCircle (1 : ℝ))).prodMk
