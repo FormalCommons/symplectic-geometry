@@ -55,7 +55,9 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   `a + r (b - a)` at the time `r` (`SymplecticGeometry.cylinderSegmentHomotopy_curry`). For a
   cylinder of period one in `t`, its value at the point `t : ℝ` of the circle is
   `w (a + r (b - a), t)` (`SymplecticGeometry.cylinderSegmentHomotopy_apply_coe_of_periodic`), the
-  form that `SymplecticGeometry.CylinderClass.area_eq` asks for.
+  form that `SymplecticGeometry.CylinderClass.area_eq` asks for, and that of
+  `cylinderLoopAt hw hloop b` is `w (b, t)`
+  (`SymplecticGeometry.cylinderLoopAt_apply_coe_of_periodic`).
 * Cutting the class at finite heights. The class of `w` is the concatenation of the classes of its
   halves `(s, t) ↦ w (min s b, t)` and `(s, t) ↦ w (max s b, t)`
   (`SymplecticGeometry.CylinderClass.ofAsymptotic_eq_trans`): Tau Ceti's
@@ -280,6 +282,13 @@ theorem cylinderSegmentHomotopy_apply_coe_of_periodic (hw : Continuous w)
   rw [AddCircle.coe_fract] at h
   rw [h]
   simpa using hp.sub_int_mul_eq (x := t) ⌊t⌋
+
+/-- For a cylinder of period one in `t`, the loop `cylinderLoopAt hw hloop b` is `w (b, t)` at the
+point `t` of the circle, for every `t : ℝ`. -/
+theorem cylinderLoopAt_apply_coe_of_periodic (hw : Continuous w)
+    (hloop : ∀ s, w (s, 0) = w (s, 1)) (hper : ∀ s t, w (s, t + 1) = w (s, t)) (b t : ℝ) :
+    cylinderLoopAt hw hloop b (t : AddCircle (1 : ℝ)) = w (b, t) := by
+  simpa using cylinderSegmentHomotopy_apply_coe_of_periodic hw hloop hper b b 0 t
 
 end SymplecticGeometry
 
