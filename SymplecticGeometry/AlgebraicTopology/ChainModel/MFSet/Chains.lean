@@ -6,17 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Topology.ContinuousMap.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
+public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 
 /-!
-# Chains of an MF-set: generators, faces and the differential over `ℤ`
+# Chains of an MF-set: generators, faces and the differential
 
 For an MF-set `Y` and a topological space `X`, the chains of `Y` on `X` in degree `n` are generated
 by the pairs `(i, σ)` of an index `i` of `Y` whose cell has a greatest stratum of dimension `n` and
@@ -44,7 +47,14 @@ maps from `⊤` to `s` and from `s` to `t`, followed by the transport of orienta
 of these composites vanishes by `PLCell.finsum_finsum_incidence_comp_incidence`, so the
 differential squares to zero, and the chains form a complex of `ℤ`-modules.
 
-This file works over `ℤ`, in which the orientation modules and the incidence maps are defined.
+The orientation modules and the incidence maps are `ℤ`-modules and `ℤ`-linear maps, so the
+complex is first built over `ℤ`. For a commutative ring `R`, the complex of chains with
+coefficients in `R`, `SymplecticGeometry.MFSet.chains`, is its image under Mathlib's extension
+of scalars `ModuleCat.extendScalars (algebraMap ℤ R)`, applied degreewise through
+`CategoryTheory.Functor.mapHomologicalComplex`; it is a complex because the complex over `ℤ` is
+one. Its summand of a generator is `R ⊗[ℤ]` the orientation module
+(`SymplecticGeometry.MFSet.chainsLof`), identified with the extension of scalars by Tau Ceti's
+`ModuleCat.extendScalarsAlgebraMapIso`.
 
 ## Main definitions
 
@@ -62,6 +72,9 @@ This file works over `ℤ`, in which the orientation modules and the incidence m
 * `SymplecticGeometry.MFSet.faceOrientationEquiv`: the transport of orientations from a stratum of
   a cell to the greatest stratum of the cell of its face.
 * `SymplecticGeometry.MFSet.intChainComplex`: the complex of `ℤ`-modules of chains.
+* `SymplecticGeometry.MFSet.chains`: the complex of chains with coefficients in a commutative
+  ring `R`.
+* `SymplecticGeometry.MFSet.chainsLof`: the inclusion over `R` of the summand of a generator.
 
 ## Main results
 
@@ -80,6 +93,12 @@ This file works over `ℤ`, in which the orientation modules and the incidence m
   zero.
 * `SymplecticGeometry.MFSet.intChainComplex_d_intChainsLof`: the differential of the complex of
   chains on the summand of a generator.
+* `SymplecticGeometry.MFSet.chains_hom_ext`: morphisms out of the chains over `R` agree when they
+  agree on the summand of every generator.
+* `SymplecticGeometry.MFSet.chains_d_chainsLof_tmul`: the differential of the chains over `R` on
+  the summand of a generator.
+* `SymplecticGeometry.MFSet.chainsLof_eq_of_idx_eq`: the inclusions over `R` of the summands of
+  two equal generators differ by the base change of the transport of orientations.
 
 ## References
 
@@ -557,6 +576,136 @@ theorem intChainComplex_d_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
         Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
   rw [intChainComplex_d]
   exact Y.intDifferential_intChainsLof g z
+/-! ### The complex of chains over a commutative ring -/
+
+section Chains
+
+open scoped TensorProduct ChangeOfRings
+
+universe w
+
+variable {R : Type w} [CommRing R]
+
+variable (Y X R) in
+/-- The **complex of chains** of an MF-set `Y` on a space `X` with coefficients in a commutative
+ring `R`: the complex of `ℤ`-modules `SymplecticGeometry.MFSet.intChainComplex` with its scalars
+extended to `R`, so that in degree `n` it is `R ⊗[ℤ]` the direct sum, over the generators of
+degree `n`, of the orientation modules of the greatest strata of their cells. -/
+@[expose]
+def chains : ChainComplex (ModuleCat.{max u v w} R) ℕ :=
+  ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).obj (Y.intChainComplex X)
+
+variable (Y X R) in
+/-- `SymplecticGeometry.MFSet.chains` unfolded. -/
+theorem chains_def : Y.chains X R =
+    ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).obj
+      (Y.intChainComplex X) :=
+  (rfl)
+
+variable (Y X R) in
+/-- The module of chains over `R` in degree `n` is the module of chains over `ℤ` with its scalars
+extended to `R`. -/
+theorem chains_X (n : ℕ) :
+    (Y.chains X R).X n =
+      (ModuleCat.extendScalars (algebraMap ℤ R)).obj ((Y.intChainComplex X).X n) :=
+  (rfl)
+
+variable (Y X R) in
+/-- The differential of the chains over `R` is that of the chains over `ℤ` with its scalars
+extended to `R`. -/
+theorem chains_d (i j : ℕ) :
+    (Y.chains X R).d i j =
+      (ModuleCat.extendScalars (algebraMap ℤ R)).map ((Y.intChainComplex X).d i j) :=
+  (rfl)
+
+variable (R) in
+/-- The inclusion of the summand of a generator `g` into the chains over `R` of its degree: the
+base change to `R` of `SymplecticGeometry.MFSet.intChainsLof`, an `R`-linear map from
+`R ⊗[ℤ]` the orientation module of the greatest stratum of the cell of `g`. -/
+def chainsLof {n : ℕ} (g : Y.Generator X n) :
+    R ⊗[ℤ] (Y.cell g.idx).orientation ⊤ →ₗ[R] (Y.chains X R).X n :=
+  (ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))).inv.hom ∘ₗ
+    (Y.intChainsLof g).baseChange R
+
+variable (R) in
+/-- `SymplecticGeometry.MFSet.chainsLof` unfolded: the base change of
+`SymplecticGeometry.MFSet.intChainsLof`, followed by the identification of the tensor product
+with the extension of scalars `ModuleCat.extendScalarsAlgebraMapIso`. -/
+theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
+    chainsLof R g =
+      (ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))).inv.hom ∘ₗ
+        (Y.intChainsLof g).baseChange R :=
+  (rfl)
+
+/-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the element
+`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars. -/
+@[simp]
+theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    chainsLof R g (r ⊗ₜ z) =
+      (r ⊗ₜ[ℤ, algebraMap ℤ R] Y.intChainsLof g z : (Y.chains X R).X n) := by
+  -- `chainsLof R g (r ⊗ z)` is, by its definition, the image of the base change of
+  -- `intChainsLof g` under the inverse comparison, which Tau Ceti evaluates on `r ⊗ m`.
+  exact ModuleCat.extendScalarsAlgebraMapIso_inv_tmul (ModuleCat.of ℤ (Y.intChains X n)) r
+    (Y.intChainsLof g z)
+
+/-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
+every generator. -/
+@[ext]
+theorem chains_hom_ext {M : ModuleCat.{max u v w} R} {n : ℕ} {φ ψ : (Y.chains X R).X n ⟶ M}
+    (h : ∀ g : Y.Generator X n, φ.hom ∘ₗ chainsLof R g = ψ.hom ∘ₗ chainsLof R g) : φ = ψ := by
+  refine (cancel_epi
+    (ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))).inv).mp
+    (ModuleCat.hom_ext (TensorProduct.AlgebraTensorModule.curry_injective
+      (LinearMap.ext fun r => ?_)))
+  refine intChains_hom_ext (M := M) fun g => LinearMap.ext fun z => ?_
+  exact LinearMap.congr_fun (h g) (r ⊗ₜ z)
+
+/-- The differential of the chains over `R` on the summand of a generator `g`: it sends `r ⊗ z`
+to the sum, over the strata `s` of codimension one of the cell of `g`, of the images of
+`r ⊗ c z` in the summands of the faces of `g` at `s`, where `c` is the coefficient
+`SymplecticGeometry.MFSet.faceCoeff` of the face. -/
+theorem chains_d_chainsLof_tmul {n : ℕ} (g : Y.Generator X (n + 1)) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((Y.chains X R).d (n + 1) n).hom (chainsLof R g (r ⊗ₜ z)) =
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+        chainsLof R (g.face s.val s.property) (r ⊗ₜ Y.faceCoeff g.idx s.val s.property z) := by
+  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
+  let := Fintype.ofFinite
+    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
+  -- The extension of scalars of the differential over `ℤ` is its base change.
+  have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
+      (ModuleCat.ofHom (Y.intDifferential X n) :
+        ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n))))
+    (r ⊗ₜ Y.intChainsLof g z)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, ModuleCat.hom_ofHom,
+    intDifferential_intChainsLof, finsum_eq_sum_of_fintype, TensorProduct.tmul_sum,
+    map_sum] at h
+  rw [ModuleCat.extendScalarsAlgebraMapIso_inv_tmul] at h
+  rw [chainsLof_tmul, chains_d, intChainComplex_d]
+  refine h.symm.trans ?_
+  rw [finsum_eq_sum_of_fintype]
+  -- The face `g.face s _` has index `Y.faceIdx g.idx s` by definition, which is what lets
+  -- `chainsLof_tmul` at that face match the summand typed over `Y.faceIdx g.idx s`.
+  exact Finset.sum_congr rfl fun s _ =>
+    (ModuleCat.extendScalarsAlgebraMapIso_inv_tmul _ r _).trans (chainsLof_tmul (R := R) _ r _).symm
+
+/-- The inclusions over `R` of the summands of two generators `g` and `g'` with equal indices,
+whose maps agree through the isomorphism `eqToHom` of cells along that equality, differ by the
+base change of the transport of orientations `PLCell.Iso.orientationEquiv` along that
+isomorphism. -/
+theorem chainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.idx = g'.idx)
+    (hmap : ∀ x, g.map x = g'.map (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x)) :
+    chainsLof R g = chainsLof R g' ∘ₗ
+      (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+        (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R :=
+  TensorProduct.AlgebraTensorModule.ext fun r z =>
+    congrArg (ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n))).inv.hom
+      (congrArg (r ⊗ₜ[ℤ] ·) (Y.intChainsLof_eq_of_idx_eq hidx hmap z))
+
+end Chains
 
 end MFSet
 
