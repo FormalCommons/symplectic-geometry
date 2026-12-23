@@ -68,6 +68,7 @@ theorem equivPath_symm_apply {f₀ f₁ : C(Y, X)} (p : Path f₀ f₁) (q : I �
   Path.toHomotopyWith_apply p _ q
 
 /-- The path of maps of a concatenation of homotopies is the concatenation of their paths. -/
+@[simp]
 theorem equivPath_trans {f₀ f₁ f₂ : C(Y, X)} (F : Homotopy f₀ f₁) (G : Homotopy f₁ f₂) :
     equivPath (F.trans G) = (equivPath F).trans (equivPath G) := by
   ext t y
@@ -110,6 +111,7 @@ theorem toHomotopyGroup_def (F : Homotopy f f) : F.toHomotopyGroup = ⟦equivGen
 `HomotopyGroup (Fin 1) C(Y, X) f`, `a * b` runs a representative of `b` first
 (`HomotopyGroup.mul_spec`), so the class of `F.trans G` is `G.toHomotopyGroup * F.toHomotopyGroup`.
 -/
+@[simp]
 theorem toHomotopyGroup_trans (F G : Homotopy f f) :
     (F.trans G).toHomotopyGroup = G.toHomotopyGroup * F.toHomotopyGroup := by
   rw [toHomotopyGroup_def, toHomotopyGroup_def, toHomotopyGroup_def]
