@@ -1098,14 +1098,9 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
     exact coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords hzS.1.2 hzS.2 _
       (hz.ne (by decide : (0 : Fin 3) ≠ 1)) (hz.ne (by decide : (0 : Fin 3) ≠ 2))
       (hz.ne (by decide : (1 : Fin 3) ≠ 2))
-  have hval (y : Moduli (Option (K ⊕ M))) : (y : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
-      t.snocNone = normalizedCoords (y : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
-        (t.trans .some) none := by
-    rw [normalizedCoords_of_notMem _ t.none_notMem_range_trans_some,
-      Function.Embedding.snocNone_def]
   have hnc₀ := hnc.self_of_nhdsWithin hz₀
   obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1 hsrc
-  rw [hval, hnc₀] at hfin
+  rw [(normalizedCoords_trans_some_none _ t).symm.trans (hnc₀ none)] at hfin
   rw [uniqueCoordLocus_def, mem_ofPred_eq] at huniq
   simp only [hnc₀] at huniq
   have hsub : ∀ᶠ z in 𝓝 z₀, ∀ i : K ⊕ M, G z₀ (some i) ≠ G z₀ none →
@@ -1121,14 +1116,16 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
   have hmem : ∀ᶠ z in 𝓝[S] z₀, (f z : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h t).source := by
     filter_upwards [hnc, nhdsWithin_le_nhds hsub,
       nhdsWithin_le_nhds ((hG none).eventually_ne hfin)] with z hz hz1 hz2
-    refine (mem_fibreCoordChart_source_iff h t).2 ⟨?_, by rwa [hval, hz]⟩
+    refine (mem_fibreCoordChart_source_iff h t).2
+      ⟨?_, by rwa [(normalizedCoords_trans_some_none _ t).symm.trans (hz none)]⟩
     rw [uniqueCoordLocus_def, mem_ofPred_eq]
     simp only [hz]
     exact huniq.anti fun i hi ↦ by_contra fun hne ↦ hz1 i hne hi
   have hchart : ∀ᶠ z in 𝓝[S] z₀, fibreCoordChart h t (f z) =
       (remarkBase h z.1, OnePoint.affineChart (G z none)) := by
     filter_upwards [hnc, self_mem_nhdsWithin] with z hz hzS
-    rw [fibreCoordChart_apply, hval, hz, hfS z hzS, proj_remarkMove hzS.1.2 hzS.2]
+    rw [fibreCoordChart_apply, (normalizedCoords_trans_some_none _ t).symm.trans (hz none),
+      hfS z hzS, proj_remarkMove hzS.1.2 hzS.2]
   have hB : ContMDiffWithinAt ((𝓘(ℝ, EuclideanSpace ℝ
       (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod (ModelWithCorners.pi fun _ : M ↦
         𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))).prod
