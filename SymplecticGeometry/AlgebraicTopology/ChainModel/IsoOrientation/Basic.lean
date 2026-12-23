@@ -211,6 +211,13 @@ theorem orientationEquiv_id (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s) :
   rw [orientationEquivSingularHomology_orientationEquiv _ h rfl rfl]
   simp
 
+/-- The transports of orientation modules along equal isomorphisms of cells agree. -/
+theorem orientationEquiv_congr {e e' : X.Iso Y} (he : e = e') {s : X.Idx} {t : Y.Idx}
+    (h : e.idxIso s = t) (h' : e'.idxIso s = t) :
+    e.orientationEquiv h = e'.orientationEquiv h' := by
+  subst he
+  rfl
+
 /-- The transport of orientation modules along a composite of isomorphisms of cells is the
 composite of the transports. -/
 theorem orientationEquiv_comp (e : X ⟶ Y) (f : Y ⟶ Z) {s : X.Idx} {t : Y.Idx} {r : Z.Idx}
