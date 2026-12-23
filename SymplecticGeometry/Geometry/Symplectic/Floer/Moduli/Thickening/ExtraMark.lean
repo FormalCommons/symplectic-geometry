@@ -132,7 +132,7 @@ theorem faceMap_mem_divisor (α : A) (k : Fin α.val.2.r) :
 the face does (`PreTrajectory.faceMap_def`). -/
 theorem faceMap_mem_divisor_iff (α : A) (z : x.domain.punctured) :
     x.faceMap α.val.fst.val.e z ∈ simplexIncl M _ '' α.val.2.divisor ↔
-      (x.u z, (x.map z).2.1,
+      (x.u z, (x.domain.cylinderCoord z).2,
           simplexFaceRetract α.val.fst.val.e (x.domain.simplexCoord x.flowLine z)) ∈
         simplexIncl M _ '' α.val.2.divisor :=
   -- the dimension of the face and that of the triple of the place type the two sides
