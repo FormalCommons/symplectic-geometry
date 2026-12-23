@@ -220,6 +220,14 @@ variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
 include hσ
 
 /-- Off the flag points, where the lift lies in the target of a partial diffeomorphism `σ` over
+the base, the base coordinate of `σ.symm (normalizationLift c b z)` is `b`. -/
+theorem fst_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) :
+    (σ.symm (c.normalizationLift b z)).1 = b :=
+  (σ.fst_symm_apply (f := c.family.proj ∘ c.family.incl) hσ hzσ).trans
+    (c.proj_incl_normalizationLift b hz)
+
+/-- Off the flag points, where the lift lies in the target of a partial diffeomorphism `σ` over
 the base, the point `(b, (σ.symm (normalizationLift c b z)).2)` lies in the source of `σ`, and
 `σ` sends it to the lift. -/
 theorem apply_mk_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
@@ -227,8 +235,7 @@ theorem apply_mk_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b)
     (b, (σ.symm (c.normalizationLift b z)).2) ∈ σ.source ∧
       σ (b, (σ.symm (c.normalizationLift b z)).2) = c.normalizationLift b z := by
   have hb : (b, (σ.symm (c.normalizationLift b z)).2) = σ.symm (c.normalizationLift b z) :=
-    Prod.ext ((σ.fst_symm_apply (f := c.family.proj ∘ c.family.incl) hσ hzσ).trans
-      (c.proj_incl_normalizationLift b hz)).symm rfl
+    Prod.ext (fst_symm_normalizationLift hσ hz hzσ).symm rfl
   rw [hb]
   exact ⟨σ.map_target hzσ, σ.right_inv hzσ⟩
 

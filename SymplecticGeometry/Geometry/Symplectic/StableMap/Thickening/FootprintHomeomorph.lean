@@ -105,10 +105,8 @@ theorem thickened.fiberTransport_chartBase_normalizationLift_mk (α : A)
         (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀))
       (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)) =
       α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z) := by
-  rw [thickened.chartBase_mk]
-  exact PartialDiffeomorph.fiberTransport_eq_self hzσ
-    ((σ.fst_symm_apply (f := α.val.chart.family.proj ∘ α.val.chart.family.incl) hσ hzσ).trans
-      (α.val.chart.proj_incl_normalizationLift (x₀.b α) hzf))
+  rw [thickened.chartBase_mk, PartialDiffeomorph.fiberTransport_def]
+  exact (α.val.chart.apply_mk_snd_symm_normalizationLift hσ hzf hzσ).2
 
 /-- **At the class of a representative, the map read along a fibre transport is its map.** Let
 `x₀` be a thickened map and `σ` a partial diffeomorphism from `B × ℂ` to the smooth locus of the
