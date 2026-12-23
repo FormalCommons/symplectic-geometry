@@ -812,8 +812,10 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
      `succChains`: its initial parts are values of `P` at positive
      parameters, and its last piece enters at a point read from
      `(Γ' _ _ s u, u)`, of slice `s`. These two inclusions are a lemma
-     `image_eq_succChains`, with hypotheses in the form of those of
-     `exists_eq_of_mem_paramChains_succ`.
+     `image_eq_succChains`, which takes the exit graphs along `P` as
+     `HasChainExitGraphs`, the facts about `σ` and `P'` as
+     `BoxChainData.IsSuccOfDiscs`, and its other hypotheses in the form of
+     those of `exists_eq_of_mem_paramChains_succ`.
 
 3. *The new cube.* The parameter space of the step is `Y × W`, with
    `S' = S ×ˢ closedBall (0 : W) δ₁'`, and the free coordinate
