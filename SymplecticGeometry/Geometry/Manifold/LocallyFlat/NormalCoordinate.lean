@@ -43,6 +43,9 @@ chart at `x` reads `y ↦ (e y).2` (`SymplecticGeometry.IsNormalCoordinate.chart
 the manifold interior and boundary of `C` are the traces on `C` of those of `T`
 (`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), and the inclusion of the
 interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`.
+The charts of `T` enter a normal slice chart only through the manifold interior of `T`, so a
+normal slice chart for one charted structure on `T` is one for any other with the same manifold
+interior (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`).
 
 Normal coordinates pull back along local homeomorphisms. If `f : T' → T` is a local homeomorphism
 that respects the manifold interiors, as every local homeomorphism between spaces charted on
@@ -179,6 +182,17 @@ theorem trans_prodCongr_refl {F' : Type*} [TopologicalSpace F'] [Zero F'] (g : F
     have hy' : y ∈ e.source := by simpa using hy
     rw [he.mem_interior_iff _ hy']
     simp
+
+/-- **A normal slice chart for another charted structure with the same interior.** The charts of
+`T` enter a normal slice chart only through the manifold interior of `T`, so if `T` is also
+charted on `H₀`, for a model `J` on `E₀`, with the same manifold interior, then `e` is a normal
+slice chart of `(ν, C)` for `J` too. -/
+theorem of_interior_eq {E₀ H₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace 𝕜 E₀]
+    [TopologicalSpace H₀] {J : ModelWithCorners 𝕜 E₀ H₀} [ChartedSpace H₀ T]
+    (h : I.interior T = J.interior T) : IsNormalSliceChart J I' ν C e where
+  fst_eq := he.fst_eq
+  isSliceChart := he.isSliceChart
+  mem_interior_iff y hy := by rw [← h, he.mem_interior_iff y hy]
 
 end IsNormalSliceChart
 

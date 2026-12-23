@@ -11,14 +11,24 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
-# The slice isomorphisms of one normal coordinate for two models of the slice
+# Normal coordinates under a change of charts with the same manifold interior
+
+This file compares the isomorphisms that a normal coordinate gives when the charts change but the
+manifold interior does not. Two kinds of change are treated:
+
+* a change of the model of the slice `C`, where the slice isomorphisms of the two models agree
+  through the equality of the two orientation sheaves of `C`;
+* a change of the charted structure of the ambient space, where the product chart isomorphisms of
+  two normal slice charts agree after excision and a change of degree.
+
+## Two models of the slice
 
 Let `ν : T → F` be a normal coordinate of a slice `C ⊆ T` for two models with corners of the
 slice: `I₁` on `E₁` and `I₂` on `E₂`, which may be different vector spaces. So `C` is charted in
 two ways, on `H₁` and on `H₂`. Where the two charted structures have the same manifold interior,
 they give the same orientation sheaf of `C`, since `dim E₁ = dim E₂`
-(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). This file shows that the
-slice isomorphisms that the two models give agree through that equality:
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). The slice isomorphisms
+that the two models give agree through that equality:
 
 * on stalks, for normal slice charts `e` of `(ν, C)` for `I₁` and `e₂` for `I₂`: the stalk
   isomorphism of `e₂` is that of `e` followed, on the second factor, by the identification of the
@@ -44,6 +54,21 @@ follows the proof of `IsNormalCoordinate.sliceOrientationSheafIso_continuousLine
 `SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
 through the stalk isomorphisms, which the stalk statement compares.
+
+## Two charted structures on the ambient space
+
+Let `T'` be charted in two ways, for models `J₁` on `E₀₁` and `J₂` on `E₀₂`, with the same
+manifold interior and `dim E₀₁ = dim E₀₂`, and let `e₁` and `e₂` be normal slice charts of one pair
+`(ν', C')` for the first and for the second. Their product chart isomorphisms land in local
+homology of the manifold interior of `T'` in the two degrees `dim E₀₁` and `dim E₀₂`; after
+excision into `T'` and the change of degree, they agree
+(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_eqToHom_of_interior_eq`).
+
+Read for the first charted structure (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`),
+`e₂` is compared with `e₁` by `IsNormalSliceChart.eqToHom_comp_localHomologyProductChartIso_hom`;
+what is left is the one chart `e₂` read for the two charted structures, where on the source of the
+product chart for the first, which lies in that for the second, both sides are the map of local
+homology of the same map into `T'`, in the two degrees.
 
 ## References
 
@@ -185,6 +210,101 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom (h₁ : IsNormalCoordinate I I
       (h₂.interior_eq.trans h₁.interior_eq.symm) y hyT hy₂ y.property t) _).symm
 
 end IsNormalCoordinate
+
+namespace IsNormalSliceChart
+
+section AmbientInteriorEq
+
+variable {E₀₁ : Type w} [NormedAddCommGroup E₀₁] [NormedSpace ℝ E₀₁] [FiniteDimensional ℝ E₀₁]
+  {H₀₁ : Type*} [TopologicalSpace H₀₁] {J₁ : ModelWithCorners ℝ E₀₁ H₀₁}
+  {E₀₂ : Type w} [NormedAddCommGroup E₀₂] [NormedSpace ℝ E₀₂] [FiniteDimensional ℝ E₀₂]
+  {H₀₂ : Type*} [TopologicalSpace H₀₂] {J₂ : ModelWithCorners ℝ E₀₂ H₀₂}
+  {T' : Type w} [TopologicalSpace T'] [T1Space T'] {ν' : T' → F} {C' : Set T'}
+
+/-- One normal slice chart `e` of `(ν', C')`, for a charted structure `c₂` on `T'`, read also for
+a charted structure `c₁` with the same manifold interior (`IsNormalSliceChart.of_interior_eq`):
+the two product chart isomorphisms, followed by excision into `T'` and, for `c₁`, by the change of
+degree `dim E₀₁ = dim E₀₂`, agree. -/
+private theorem localHomologyProductChartIso_hom_comp_of_interior_eq_self
+    [c₁ : ChartedSpace H₀₁ T'] [c₂ : ChartedSpace H₀₂ T']
+    {e : OpenPartialHomeomorph T' (F × H₂)} (he : IsNormalSliceChart J₂ I₂ ν' C' e)
+    (h : J₂.interior T' = J₁.interior T') (hE : finrank ℝ E₀₁ = finrank ℝ E₀₂) (x : C')
+    (hx : (x : T') ∈ e.source) (hxT : (x : T') ∈ J₂.interior T') :
+    ((he.of_interior_eq h).localHomologyProductChartIso k x hx (h ▸ hxT)).hom ≫
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (J₁.isOpenEmbedding_subtypeVal_interior T') ⟨x, h ▸ hxT⟩ (finrank ℝ E₀₁)).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({(x : T')} : Set T')) hE) =
+      (he.localHomologyProductChartIso k x hx hxT).hom ≫
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (J₂.isOpenEmbedding_subtypeVal_interior T') ⟨x, hxT⟩ (finrank ℝ E₀₂)).hom := by
+  have : Nonempty C' := ⟨x⟩
+  have he' := he.of_interior_eq h
+  have hxT' : (x : T') ∈ J₁.interior T' := h ▸ hxT
+  -- the source `U` of the product chart for `c₁` lies in that for `c₂`
+  have hUs : he'.productChart.source ⊆ he.productChart.source := fun p hp ↦ by
+    rw [mem_productChart_source_iff] at hp ⊢
+    rwa [h]
+  have hxU := he'.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT'⟩
+  rw [← cancel_epi ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      he'.productChart.open_source.isOpenEmbedding_subtypeVal ⟨((0 : F), x), hxU⟩
+      (finrank ℝ E₀₁)).hom ≫
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C')))
+        (he'.finrank_eq_add hx))),
+    Category.assoc, reassoc_of%
+      (he'.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom k x hx
+        hxT'),
+    Category.assoc,
+    ← eqToHom_trans (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C')))
+      hE) (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C')))
+      (he.finrank_eq_add hx)), Category.assoc,
+    eqToHom_naturality_assoc (fun d ↦ (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      he'.productChart.open_source.isOpenEmbedding_subtypeVal ⟨((0 : F), x), hxU⟩ d).hom) hE,
+    reassoc_of%
+      (he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le k x hx
+        hxT he'.productChart.open_source hxU hUs),
+    localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal,
+    localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal, localHomologyMap_comp,
+    localHomologyMap_comp_assoc]
+  -- both sides are the map of local homology of the product chart `U → T'`
+  have hg : (ContinuousMap.subtypeVal (J₁.interior T')).comp he'.productChartInterior =
+      (ContinuousMap.subtypeVal (J₂.interior T')).comp
+        (he.productChartInterior.comp (ContinuousMap.inclusion hUs)) := by
+    ext p
+    simp
+  rw [localHomologyMap_congr _ hg]
+  exact eqToHom_naturality (fun d ↦ localHomologyMap (ModuleCat.of k k) _ _ d) hE
+
+/-- **The product chart isomorphism for two charted structures on the ambient space.** Let `T'`
+be charted in two ways, `c₁` on `H₀₁` for a model `J₁` on `E₀₁` and `c₂` on `H₀₂` for a model `J₂`
+on `E₀₂`, with the same manifold interior and `dim E₀₁ = dim E₀₂`. Let `e₁` be a normal slice
+chart of `(ν', C')` for `J₁` and a model `I₁` on `E₁` of the slice, and `e₂` one for `J₂` and a
+model `I₂` on `E₂`. At a point `x` of `C'` in both sources and in the manifold interior of `T'`,
+the product chart isomorphism of `e₁` followed by excision into `T'` and the change of degree
+`dim E₀₁ = dim E₀₂` is the change of degree `dim F + dim E₁ = dim F + dim E₂` followed by the
+product chart isomorphism of `e₂` and excision into `T'`. -/
+theorem localHomologyProductChartIso_hom_comp_eqToHom_of_interior_eq
+    [c₁ : ChartedSpace H₀₁ T'] [c₂ : ChartedSpace H₀₂ T']
+    {e₁ : OpenPartialHomeomorph T' (F × H₁)} (he₁ : IsNormalSliceChart J₁ I₁ ν' C' e₁)
+    {e₂ : OpenPartialHomeomorph T' (F × H₂)} (he₂ : IsNormalSliceChart J₂ I₂ ν' C' e₂)
+    (h : J₁.interior T' = J₂.interior T') (hE : finrank ℝ E₀₁ = finrank ℝ E₀₂) (x : C')
+    (hx₁ : (x : T') ∈ e₁.source) (hx₂ : (x : T') ∈ e₂.source)
+    (hxT : (x : T') ∈ J₁.interior T') :
+    (he₁.localHomologyProductChartIso k x hx₁ hxT).hom ≫
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (J₁.isOpenEmbedding_subtypeVal_interior T') ⟨x, hxT⟩ (finrank ℝ E₀₁)).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({(x : T')} : Set T')) hE) =
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C')))
+          (((he₁.finrank_eq_add hx₁).symm.trans hE).trans (he₂.finrank_eq_add hx₂))) ≫
+        (he₂.localHomologyProductChartIso k x hx₂ (h ▸ hxT)).hom ≫
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (J₂.isOpenEmbedding_subtypeVal_interior T') ⟨x, h ▸ hxT⟩ (finrank ℝ E₀₂)).hom := by
+  rw [← he₁.eqToHom_comp_localHomologyProductChartIso_hom k (he₂.of_interior_eq h.symm) x hx₁
+      hx₂ hxT, Category.assoc,
+    he₂.localHomologyProductChartIso_hom_comp_of_interior_eq_self k h.symm hE x hx₂ (h ▸ hxT)]
+
+end AmbientInteriorEq
+
+end IsNormalSliceChart
 
 end SymplecticGeometry
 
