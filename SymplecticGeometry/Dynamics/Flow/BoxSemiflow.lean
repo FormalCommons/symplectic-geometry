@@ -28,6 +28,8 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 
 ## Main results
 
+* `SymplecticGeometry.IsBoxSemiflow.mono`: a semiflow on a box is a semiflow on every smaller
+  box.
 * `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
@@ -87,6 +89,15 @@ structure IsBoxSemiflow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) :
   /-- The semigroup law, at points of the box whose image at the inner time lies in the box. -/
   map_add : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
     Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)
+
+/-- A semiflow on a box is a semiflow on every smaller box. -/
+theorem IsBoxSemiflow.mono {r' : ℝ} (hΦ : IsBoxSemiflow Φ r) (hr : r' ≤ r) :
+    IsBoxSemiflow Φ r' :=
+  have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
+      closedBall 0 r ×ˢ closedBall 0 r :=
+    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+  { map_zero := fun x hx ↦ hΦ.map_zero x (hsub hx)
+    map_add := fun a ha b hb x hx h ↦ hΦ.map_add a ha b hb x (hsub hx) (hsub h) }
 
 /-- A semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, conjugated by `Prod.swap`, is a semiflow
 on the box of `Eᵤ × Eₛ` of the same radius. -/
