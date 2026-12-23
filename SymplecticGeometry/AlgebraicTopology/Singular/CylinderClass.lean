@@ -117,7 +117,7 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   (`SymplecticGeometry.CylinderClass.coe_mk_vsub_mk`), and a torus class `h` translates `β` to the
   class `h +ᵥ β` obtained by putting a cylinder from `x` to itself of class `h` before `β`
   (`SymplecticGeometry.CylinderClass.vadd_eq_mk_trans`), whose difference to `β` is `h`
-  (`SymplecticGeometry.CylinderClass.cylinderHomologyClass_of_mk_eq_vadd`). This makes the classes
+  (`SymplecticGeometry.CylinderClass.vadd_vsub`). This makes the classes
   of cylinders from `x` to `y` an `AddTorsor` under the torus classes of the class of `x`, as soon
   as there is one; for `y = x` the difference with `CylinderClass.refl x` is a bijection
   `SymplecticGeometry.CylinderClass.equivTorusClasses` onto the torus classes. All of these keep
@@ -899,6 +899,14 @@ theorem mk_eq_mk_iff {w w' : ContinuousMap.Homotopy x y} :
     mk w = mk w' ↔ w.cylinderHomologyClass w' = 0 :=
   Quotient.eq (r := setoid x y)
 
+/-- Two cylinders from `x` to `y` have one class exactly when their classes against a third
+cylinder `w` are equal. -/
+theorem mk_eq_mk_iff_cylinderHomologyClass_eq {w₁ w₂ : ContinuousMap.Homotopy x y}
+    (w : ContinuousMap.Homotopy x y) :
+    mk w₁ = mk w₂ ↔ w₁.cylinderHomologyClass w = w₂.cylinderHomologyClass w := by
+  rw [mk_eq_mk_iff, ← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ w,
+    ContinuousMap.Homotopy.cylinderHomologyClass_swap w₂ w, ← sub_eq_add_neg, sub_eq_zero]
+
 /-- **Cylinders homotopic relative to their ends have one class**: if two cylinders `w w'` from `x`
 to `y` are homotopic by a homotopy fixing the two ends `{0, 1} × AddCircle 1`, then
 `mk w = mk w'`. -/
@@ -1101,14 +1109,6 @@ theorem cylinderHomologyClass_mem_torusClasses (w w' : ContinuousMap.Homotopy x 
 
 namespace CylinderClass
 
-/-- Two cylinders from `x` to `y` have one class exactly when their classes against a third
-cylinder `w` are equal. -/
-theorem mk_eq_mk_iff_cylinderHomologyClass_eq {w₁ w₂ : ContinuousMap.Homotopy x y}
-    (w : ContinuousMap.Homotopy x y) :
-    mk w₁ = mk w₂ ↔ w₁.cylinderHomologyClass w = w₂.cylinderHomologyClass w := by
-  rw [mk_eq_mk_iff, ← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ w,
-    ContinuousMap.Homotopy.cylinderHomologyClass_swap w₂ w, ← sub_eq_add_neg, sub_eq_zero]
-
 /-- The difference `β -ᵥ β'` of two classes of cylinders from `x` to `y`: the torus class of the
 class of `x` that is the class of `w.cylinderChain - w'.cylinderChain` for cylinders `w` of `β`
 and `w'` of `β'` (`CylinderClass.coe_mk_vsub_mk`). The torus carrying it is oriented as in
@@ -1144,86 +1144,111 @@ theorem coe_mk_vsub_mk (w w' : ContinuousMap.Homotopy x y) :
       w.cylinderHomologyClass w' := by
   rw [mk_vsub_mk]
 
+/-- **The differences of classes of cylinders add up along the middle one.** -/
+@[simp]
+theorem vsub_add_vsub_cancel (β β' β'' : CylinderClass x y) :
+    (β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) + (β' -ᵥ β'') = β -ᵥ β'' := by
+  induction β using ind with | h w =>
+  induction β' using ind with | h w' =>
+  induction β'' using ind with | h w'' =>
+  refine Subtype.ext ?_
+  rw [AddSubgroup.coe_add, coe_mk_vsub_mk, coe_mk_vsub_mk, coe_mk_vsub_mk]
+  -- The sum is taken in the group of `singularHomologyFunctor` and the lemma's in
+  -- `homology 2`, which agree by definition (`singularHomologyFunctor_obj_obj`).
+  exact ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass w w' w''
+
+/-- The difference of a class of cylinders with itself vanishes. -/
+@[simp]
+theorem vsub_self (β : CylinderClass x y) : (β -ᵥ β : torusClasses (ZerothHomotopy.mk x)) = 0 :=
+  add_eq_left.1 (vsub_add_vsub_cancel β β β)
+
+/-- Two classes of cylinders from `x` to `y` are equal exactly when their differences with a third
+class `β` are equal. -/
+theorem vsub_left_cancel_iff {β₁ β₂ : CylinderClass x y} (β : CylinderClass x y) :
+    (β₁ -ᵥ β : torusClasses (ZerothHomotopy.mk x)) = β₂ -ᵥ β ↔ β₁ = β₂ := by
+  induction β₁ using ind with | h w₁ =>
+  induction β₂ using ind with | h w₂ =>
+  induction β using ind with | h w =>
+  rw [mk_eq_mk_iff_cylinderHomologyClass_eq w, Subtype.ext_iff, coe_mk_vsub_mk, coe_mk_vsub_mk]
+  -- The two sides are read in `H₂(X; ℤ)` as `homology 2` and as the group of
+  -- `singularHomologyFunctor`, which agree by definition (`singularHomologyFunctor_obj_obj`).
+  exact Iff.rfl
+
 /-- The translate `h +ᵥ β` of a class of cylinders from `x` to `y` by a torus class `h` of the class
-of `x`: the class `β'` with `β' -ᵥ β = h` (`CylinderClass.cylinderHomologyClass_of_mk_eq_vadd`),
-obtained by putting a cylinder from `x` to itself of class `h` before the cylinders of `β`
+of `x`: the class `β'` with `β' -ᵥ β = h` (`CylinderClass.vadd_vsub`), obtained by putting a
+cylinder from `x` to itself of class `h` before the cylinders of `β`
 (`CylinderClass.vadd_eq_mk_trans`). The translation is written as a sum; the concatenation of
 classes stays `CylinderClass.trans`. -/
 instance : VAdd (torusClasses (ZerothHomotopy.mk x)) (CylinderClass x y) where
   vadd h β := (mk (mem_torusClasses_mk_iff.1 h.property).choose).trans β
 
-/-- **The translation adds its torus class**: if `w''` is a cylinder of the class `h +ᵥ mk w`,
-then the class of `w''.cylinderChain - w.cylinderChain` is `h`. -/
-theorem cylinderHomologyClass_of_mk_eq_vadd {h : torusClasses (ZerothHomotopy.mk x)}
-    {w w'' : ContinuousMap.Homotopy x y} (hw : mk w'' = h +ᵥ mk w) :
-    w''.cylinderHomologyClass w =
-      (h : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-        (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) := by
-  -- `h +ᵥ mk w` is by definition the class of a concatenation.
-  change mk w'' = mk ((mem_torusClasses_mk_iff.1 h.property).choose.trans w) at hw
-  rw [(mk_eq_mk_iff_cylinderHomologyClass_eq w).1 hw,
-    ContinuousMap.Homotopy.cylinderHomologyClass_trans_self,
-    (mem_torusClasses_mk_iff.1 h.property).choose_spec]
+/-- The translate `h +ᵥ β` is the concatenation of the class of a cylinder from `x` to itself of
+class `h`, chosen by `mem_torusClasses_mk_iff`, with `β`. -/
+theorem vadd_def (h : torusClasses (ZerothHomotopy.mk x)) (β : CylinderClass x y) :
+    h +ᵥ β = (mk (mem_torusClasses_mk_iff.1 h.property).choose).trans β :=
+  (rfl)
+
+/-- **The translation adds its torus class**: the difference of `h +ᵥ β` with `β` is `h`. -/
+@[simp]
+theorem vadd_vsub (h : torusClasses (ZerothHomotopy.mk x)) (β : CylinderClass x y) :
+    (h +ᵥ β) -ᵥ β = h := by
+  induction β using ind with | h w =>
+  rw [vadd_def, ← mk_trans]
+  exact Subtype.ext ((coe_mk_vsub_mk _ _).trans
+    ((ContinuousMap.Homotopy.cylinderHomologyClass_trans_self _ w).trans
+      (mem_torusClasses_mk_iff.1 h.property).choose_spec))
+
+/-- Translating `β'` by the difference `β -ᵥ β'` gives `β`. -/
+@[simp]
+theorem vsub_vadd (β β' : CylinderClass x y) :
+    (β -ᵥ β' : torusClasses (ZerothHomotopy.mk x)) +ᵥ β' = β :=
+  (vsub_left_cancel_iff β').1 (vadd_vsub _ β')
+
+/-- A class `β₁` is the translate of `β₂` by `h` exactly when `β₁ -ᵥ β₂ = h`. -/
+theorem eq_vadd_iff_vsub_eq (β₁ β₂ : CylinderClass x y) (h : torusClasses (ZerothHomotopy.mk x)) :
+    β₁ = h +ᵥ β₂ ↔ β₁ -ᵥ β₂ = h := by
+  rw [← vsub_left_cancel_iff β₂, vadd_vsub]
+
+/-- **The translation adds its torus class**, on cylinders: a cylinder `w''` has the class
+`h +ᵥ mk w` exactly when the class of `w''.cylinderChain - w.cylinderChain` is `h`. -/
+theorem vadd_mk_eq_mk_iff {h : torusClasses (ZerothHomotopy.mk x)}
+    {w w'' : ContinuousMap.Homotopy x y} :
+    h +ᵥ mk w = mk w'' ↔
+      w''.cylinderHomologyClass w =
+        (h : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+          (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) := by
+  rw [eq_comm, eq_vadd_iff_vsub_eq, Subtype.ext_iff, coe_mk_vsub_mk]
+  -- The two sides are read in `H₂(X; ℤ)` as `homology 2` and as the group of
+  -- `singularHomologyFunctor`, which agree by definition (`singularHomologyFunctor_obj_obj`).
+  exact Iff.rfl
 
 /-- Translating a class `β` by the class of a cylinder `u` from `x` to itself against the
 constant cylinder gives the concatenation of the class of `u` with `β`. -/
+@[simp]
 theorem vadd_eq_mk_trans (u : ContinuousMap.Homotopy x x) (β : CylinderClass x y) :
     (⟨u.cylinderHomologyClass (ContinuousMap.Homotopy.refl x),
         cylinderHomologyClass_mem_torusClasses _ _⟩ : torusClasses (ZerothHomotopy.mk x)) +ᵥ β =
       (mk u).trans β := by
   induction β using ind with | h w =>
-  obtain ⟨w'', hw''⟩ := mk_surjective
-    ((⟨_, cylinderHomologyClass_mem_torusClasses u (ContinuousMap.Homotopy.refl x)⟩ :
-      torusClasses (ZerothHomotopy.mk x)) +ᵥ mk w)
-  rw [← hw'', ← mk_trans, mk_eq_mk_iff_cylinderHomologyClass_eq w,
-    cylinderHomologyClass_of_mk_eq_vadd hw'',
-    ContinuousMap.Homotopy.cylinderHomologyClass_trans_self]
+  rw [← mk_trans, vadd_mk_eq_mk_iff, ContinuousMap.Homotopy.cylinderHomologyClass_trans_self]
 
 instance : AddAction (torusClasses (ZerothHomotopy.mk x)) (CylinderClass x y) where
-  zero_vadd β := by
-    induction β using ind with | h w =>
-    obtain ⟨w'', hw''⟩ := mk_surjective ((0 : torusClasses (ZerothHomotopy.mk x)) +ᵥ mk w)
-    rw [← hw'', mk_eq_mk_iff_cylinderHomologyClass_eq w,
-      cylinderHomologyClass_of_mk_eq_vadd hw'',
-      ContinuousMap.Homotopy.cylinderHomologyClass_self, ZeroMemClass.coe_zero]
-    -- The two sides are read in `H₂(X; ℤ)` as `homology 2` and as the group of
-    -- `singularHomologyFunctor`, which agree by definition (`singularHomologyFunctor_obj_obj`).
-    rfl
-  add_vadd g h β := by
-    induction β using ind with | h w =>
-    obtain ⟨w₁, hw₁⟩ := mk_surjective (h +ᵥ mk w)
-    obtain ⟨w₂, hw₂⟩ := mk_surjective (g +ᵥ mk w₁)
-    obtain ⟨w₃, hw₃⟩ := mk_surjective ((g + h) +ᵥ mk w)
-    rw [← hw₁, ← hw₂, ← hw₃, mk_eq_mk_iff_cylinderHomologyClass_eq w,
-      cylinderHomologyClass_of_mk_eq_vadd hw₃,
-      ← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ w₁,
-      cylinderHomologyClass_of_mk_eq_vadd hw₂, cylinderHomologyClass_of_mk_eq_vadd hw₁,
-      AddSubgroup.coe_add]
-    -- The two sides are read in `H₂(X; ℤ)` as `homology 2` and as the group of
-    -- `singularHomologyFunctor`, which agree by definition (`singularHomologyFunctor_obj_obj`).
-    rfl
+  zero_vadd β := (vsub_left_cancel_iff β).1 (by rw [vadd_vsub, vsub_self])
+  add_vadd g h β := (vsub_left_cancel_iff β).1 (by
+    rw [vadd_vsub, ← vsub_add_vsub_cancel _ (h +ᵥ β), vadd_vsub, vadd_vsub])
 
 /-- **The torus classes of the class of `x` act simply transitively on the classes of cylinders
 from `x` to `y`**, by the translation `h +ᵥ β` whose difference to `β` is `h`
-(`CylinderClass.cylinderHomologyClass_of_mk_eq_vadd`). Mathlib's `AddTorsor` asks for a point,
-so the instance needs a class from `x` to `y`, which exists exactly when `x` and `y` lie in one
-path component of the free loop space (`CylinderClass.nonempty_iff`). The torus classes are
-indexed by the class of `x`; `torusClasses_congr` moves them to any equal class. The differences
-are oriented as in `ContinuousMap.Homotopy.cylinderHomologyClass_eq_singularHomologyMap`, with
-the homotopy parameter as first coordinate. -/
+(`CylinderClass.vadd_vsub`). Mathlib's `AddTorsor` asks for a point, so the instance needs a class
+from `x` to `y`, which exists exactly when `x` and `y` lie in one path component of the free loop
+space (`CylinderClass.nonempty_iff`). The torus classes are indexed by the class of `x`;
+`torusClasses_congr` moves them to any equal class. The differences are oriented as in
+`ContinuousMap.Homotopy.cylinderHomologyClass_eq_singularHomologyMap`, with the homotopy parameter
+as first coordinate. -/
 instance [Nonempty (CylinderClass x y)] :
     AddTorsor (torusClasses (ZerothHomotopy.mk x)) (CylinderClass x y) where
-  vsub_vadd' β β' := by
-    induction β using ind with | h w =>
-    induction β' using ind with | h w' =>
-    obtain ⟨w'', hw''⟩ := mk_surjective ((mk w -ᵥ mk w' : torusClasses _) +ᵥ mk w')
-    rw [← hw'', mk_eq_mk_iff_cylinderHomologyClass_eq w',
-      cylinderHomologyClass_of_mk_eq_vadd hw'', coe_mk_vsub_mk]
-  vadd_vsub' h β := by
-    induction β using ind with | h w =>
-    obtain ⟨w'', hw''⟩ := mk_surjective (h +ᵥ mk w)
-    rw [← hw'']
-    exact Subtype.ext ((coe_mk_vsub_mk w'' w).trans (cylinderHomologyClass_of_mk_eq_vadd hw''))
+  vsub_vadd' := vsub_vadd
+  vadd_vsub' := vadd_vsub
 
 instance : Nonempty (CylinderClass x x) :=
   ⟨refl x⟩
