@@ -142,13 +142,14 @@ theorem faceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.pu
 
 /-- **The map read through a face is smooth on a sphere**: on a component `v` of the domain that
 is not a cylinder, the map of a pre-trajectory read through a face `e` is smooth, since there it
-is the map of the sphere together with constant coordinates (`PreTrajectory.map_spherePoint`). -/
+is the map of the sphere together with constant coordinates
+(`TrajectoryDomain.cylinderCoord_spherePoint`, `TrajectoryDomain.simplexCoord_spherePoint`). -/
 theorem contMDiff_faceMap_spherePoint {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders) :
     ContMDiff 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin k → ℝ))) (⊤ : ℕ∞)
       (fun z ↦ x.faceMap e (x.domain.spherePoint hv z)) := by
-  simp only [faceMap_def, map_spherePoint, TrajectoryDomain.simplexCoord_spherePoint,
-    ← sphereMap_apply]
+  simp only [faceMap_def, TrajectoryDomain.cylinderCoord_spherePoint,
+    TrajectoryDomain.simplexCoord_spherePoint, ← sphereMap_apply]
   exact (x.contMDiff_sphereMap hv).prodMk contMDiff_const
 
 /-- The map of a pre-trajectory read through a face takes the same value at two points where the
