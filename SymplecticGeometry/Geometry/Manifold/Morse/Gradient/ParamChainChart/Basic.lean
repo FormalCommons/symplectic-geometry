@@ -82,6 +82,9 @@ The step itself, `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`, is 
   step, in the form that `exists_continuousOn_mem_paramChains_succ_of_discs` asks of the discs.
 * `SymplecticGeometry.BoxChainData.image_eq_succChains`: the image of the positive part of the
   cube under `P'` is `succChains G`.
+* `SymplecticGeometry.BoxChainData.IsParamChart.mono`: a parametrization of chains by the cube
+  `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` restricts, for a compact `S₀ ⊆ S`, to one by
+  `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of the image of the positive part of that cube.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
   a homeomorphism from the cube onto the closure of the chains.
 * `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
@@ -506,6 +509,30 @@ theorem IsParamChart.updateBox {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : �
       snd_fst := hr ▸ hP.snd_fst
       image_eq := hr ▸ hP.image_eq
       eq_zero_iff := hr ▸ hP.eq_zero_iff }
+
+variable {D} in
+/-- A parametrization `P` of chains through the first `k + 1` boxes by the cube
+`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`) restricts, for a
+compact set `S₀ ⊆ S`, to a parametrization by `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of
+the image under `P` of the positive part `(0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)`. -/
+theorem IsParamChart.mono {Y : Type*} [TopologicalSpace Y] {k : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) {S₀ : Set Y} (hS₀ : IsCompact S₀) (hS : S₀ ⊆ S) :
+    D.IsParamChart Γ k a S₀
+      (P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S₀ ×ˢ closedBall 0 (D.r k)))) P := by
+  have hK : (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) ×ˢ (S₀ ×ˢ closedBall 0 (D.r k)) ⊆
+      (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (D.r k)) :=
+    prod_mono subset_rfl (prod_mono hS subset_rfl)
+  exact
+    { isCompact := hS₀
+      pos := hP.pos
+      continuousOn := hP.continuousOn.mono hK
+      injOn := hP.injOn.mono hK
+      mem_paramChains := fun q hq ↦ hP.mem_paramChains q (hK hq)
+      snd_fst := fun q hq ↦ hP.snd_fst q (hK hq)
+      image_eq := rfl
+      eq_zero_iff := fun τ hτ y hy ↦ hP.eq_zero_iff τ hτ y (hS hy) }
 
 variable {D} in
 /-- A parametrization of chains through the first `k + 1` boxes (`BoxChainData.IsParamChart`)

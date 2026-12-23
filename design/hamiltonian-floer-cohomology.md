@@ -875,7 +875,10 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `a' ∈ Ioc 0 a` with `a' ≤ τ₁`, `Γ'`, `P'`, `h₁`, `T₁` with
    `a' ≤ Real.exp (-T₁)`,
    `ε' > 0` and `ν` such that, for `D' = D.updateBox (k + 1) ρ₂ r' T` and
-   `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`:
+   `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`, the structure
+   `BoxChainData.IsSuccChart` (in `ParamChainChart/Succ.lean`) holds, with
+   `S' = S ×ˢ closedBall 0 δ₁'` and the chains `D'.succChains G Γ₁ a' δ₁' pr`,
+   whose named fields give, among others:
    `D'.IsParamChart Γ₁ (k + 1) a' S' (D'.succChains G Γ₁ a' δ₁' pr) P'`;
    `D'.HasChainExitGraphs (k + 1) a' S' P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') m' μ' γ' h₁ T₁`,
    with `m' (τ', (y, s)) = (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s)`,
@@ -1032,7 +1035,7 @@ final theorem does not use them.
    `closedBall 0 δ₁'`. This needs only that a chart restricts:
    `IsParamChart.mono` (for a compact
    `S₀ ⊆ S`, with `G` replaced by the image of the positive part over
-   `S₀`), in `ParamChainInduction.lean`, and `HasChainExitGraphs.mono`, in
+   `S₀`), in `ParamChainChart/Basic.lean`, and `HasChainExitGraphs.mono`, in
    `ParamChainChart/ExitGraphs.lean`. The chains left out are those
    whose slice coordinate is moved along the flow out of `H j`; point 4
    says how the induction accounts for them.
