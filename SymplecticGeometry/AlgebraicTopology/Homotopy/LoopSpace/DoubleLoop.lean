@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
+public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Homotopy.LoopSpace.TorusClass
+import TauCeti.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
 import TauCeti.Topology.Instances.AddCircle.UnitInterval
 
 /-!
