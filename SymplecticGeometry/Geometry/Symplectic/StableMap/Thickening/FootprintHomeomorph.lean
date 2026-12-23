@@ -449,7 +449,6 @@ theorem thickened.exists_continuousOn_isTransverse
             IsTransverse x.curve.marking x.u δ.divisor ∧
             ∀ z, x.u z ∈ δ.divisor.carrier ↔
               ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ k c) := by
-  classical
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
   obtain ⟨p, hpc, hpb⟩ := δ.divisor.exists_parametrization
   have hmem (k : Fin δ.r) : x₀.u (z₀ k) ∈ δ.divisor.carrier :=
