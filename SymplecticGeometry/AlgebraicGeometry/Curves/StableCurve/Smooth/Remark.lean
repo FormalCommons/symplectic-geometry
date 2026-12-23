@@ -8,9 +8,11 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 
 /-!
 # Moving marks along the universal curve
@@ -76,6 +78,14 @@ three of them are distinct (`coe_remarkBase_apply_eq_crossRatio_remarkCoords`), 
 quadruple has such an `s` (`exists_remarkCoords_pairwise_ne`), since every component of `C` has
 three labels whose marks project apart onto it.
 
+These coordinates are smooth functions of the pair (`contMDiff_remarkCoords`): normalized
+coordinates of the base point and of the points of the smooth locus, whose inclusion into
+`Moduli (Option (K ⊕ M))` is smooth. Near a position, the first three coordinates of a quadruple
+stay distinct for the same `s`, so each cross ratio of `remarkBase` is there the cross ratio of
+four smooth maps, continuous, and smooth in the affine chart where it is finite. Hence
+`remarkBase` is smooth on the positions (`contMDiffOn_remarkBase`), with no condition of
+stability.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
@@ -112,6 +122,8 @@ three labels whose marks project apart onto it.
   `SymplecticGeometry.StableCurve.exists_remarkCoords_pairwise_ne`: at a position, each cross
   ratio of `remarkBase` is the cross ratio of the coordinates `remarkCoords s` of its labels, for
   every `s` in which the first three are distinct, and such an `s` exists.
+* `SymplecticGeometry.StableCurve.contMDiffOn_remarkBase`: `remarkBase` is smooth on the
+  positions.
 
 ## References
 
@@ -766,6 +778,93 @@ theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 
   exact ⟨s, by simpa only [hg, ne_eq, smul_left_cancel_iff] using hv⟩
 
 end RemarkCoords
+
+/-! ### Smoothness of `remarkBase` -/
+
+section SmoothRemark
+
+open TreeCurve Filter Topology
+open scoped Manifold ContDiff Moduli
+
+variable {K M : Type*} [Fintype K] [Fintype M] [Fact (3 ≤ Fintype.card (K ⊕ M))]
+
+/-- **The coordinates `remarkCoords` are smooth.** For three labels `s` and a label `l`, the
+coordinate `remarkCoords s p l` is a smooth function of the pair `p`, with values in `OnePoint ℂ`
+modelled on `𝓘(ℝ, ℂ)`: for a mark `inl k` it is a normalized coordinate of the base point
+(`Moduli.contMDiff_normalizedCoords`), and for a mark `inr j` a normalized coordinate of the point
+`p.2 j` of the smooth locus, whose inclusion into `Moduli (Option (K ⊕ M))` is smooth
+(`contMDiff_subtypeVal_curveSmoothLocus`). -/
+theorem contMDiff_remarkCoords (s : Fin 3 ↪ K ⊕ M) (l : K ⊕ M) :
+    ContMDiff (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
+        (ModelWithCorners.pi fun _ : M ↦
+          𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+      𝓘(ℝ, ℂ) ∞ fun p ↦ remarkCoords s p l := by
+  rcases l with k | j
+  · exact (Moduli.contMDiff_normalizedCoords s (.inl k)).comp contMDiff_fst
+  · exact (Moduli.contMDiff_normalizedCoords (s.trans .some) none).comp
+      ((contMDiff_subtypeVal_curveSmoothLocus (K ⊕ M)).comp
+        ((contMDiff_apply (i := j)).comp contMDiff_snd))
+
+variable [DecidableEq K] [DecidableEq M] {h : 3 ≤ Fintype.card (K ⊕ M)}
+
+/-- Near a position `p₀`, within the positions, a cross ratio of `remarkBase` is the cross ratio
+of the coordinates `remarkCoords s` for an `s` in which the first three are distinct at `p₀`. -/
+private theorem exists_eventuallyEq_remarkBase_apply
+    {p₀ : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))} (hp₀ : p₀ ∈ remarkPositions h)
+    (q : Fin 4 ↪ K ⊕ M) :
+    ∃ s : Fin 3 ↪ K ⊕ M, (remarkCoords s p₀ (q 0) ≠ remarkCoords s p₀ (q 1) ∧
+      remarkCoords s p₀ (q 0) ≠ remarkCoords s p₀ (q 2) ∧
+      remarkCoords s p₀ (q 1) ≠ remarkCoords s p₀ (q 2)) ∧
+      (fun p ↦ (remarkBase h p : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) q) =ᶠ[𝓝[remarkPositions h] p₀]
+        fun p ↦ OnePoint.crossRatio (remarkCoords s p (q 0)) (remarkCoords s p (q 1))
+          (remarkCoords s p (q 2)) (remarkCoords s p (q 3)) := by
+  obtain ⟨s, hs⟩ := exists_remarkCoords_pairwise_ne hp₀ q
+  have hc (l : K ⊕ M) : Continuous fun p ↦ remarkCoords s p l :=
+    (contMDiff_remarkCoords s l).continuous
+  have hne : ∀ᶠ p in 𝓝 p₀, remarkCoords s p (q 0) ≠ remarkCoords s p (q 1) ∧
+      remarkCoords s p (q 0) ≠ remarkCoords s p (q 2) ∧
+      remarkCoords s p (q 1) ≠ remarkCoords s p (q 2) :=
+    ((isOpen_ne_fun (hc _) (hc _)).inter ((isOpen_ne_fun (hc _) (hc _)).inter
+      (isOpen_ne_fun (hc _) (hc _)))).mem_nhds hs
+  refine ⟨s, hs, ?_⟩
+  filter_upwards [nhdsWithin_le_nhds hne, self_mem_nhdsWithin] with p hp hpos
+  exact coe_remarkBase_apply_eq_crossRatio_remarkCoords hpos q hp.1 hp.2.1 hp.2.2
+
+/-- **`remarkBase` is smooth on the positions.** The map `remarkBase h` is smooth on
+`remarkPositions h`, from the product of the model of `Moduli (K ⊕ M)` with the product model of
+the families of points of the smooth locus of the universal curve, to the model of
+`Moduli (K ⊕ M)`. Near a position, each cross ratio of `remarkBase` is the cross ratio of four
+smooth coordinates `remarkCoords s` (`coe_remarkBase_apply_eq_crossRatio_remarkCoords`), the
+first three of them distinct, so it is continuous, and smooth in the affine chart where it is
+finite; this is enough by `Moduli.contMDiffWithinAt_iff_affineChart`. No stability of the tree
+with moved marks is needed, so this holds on every subset of the positions, such as their
+intersection with `remarkChartSet h t`. -/
+theorem contMDiffOn_remarkBase :
+    ContMDiffOn (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
+        (ModelWithCorners.pi fun _ : M ↦
+          𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))) ∞ (remarkBase h)
+      (remarkPositions h) := by
+  intro p₀ hp₀
+  have hc (s : Fin 3 ↪ K ⊕ M) (l : K ⊕ M) : Continuous fun p ↦ remarkCoords s p l :=
+    (contMDiff_remarkCoords s l).continuous
+  refine Moduli.contMDiffWithinAt_iff_affineChart.2 ⟨?_, fun q hq ↦ ?_⟩
+  · refine Topology.IsInducing.subtypeVal.continuousWithinAt_iff.2
+      (continuousWithinAt_pi.2 fun q ↦ ?_)
+    obtain ⟨s, ⟨h01, h02, h12⟩, hs⟩ := exists_eventuallyEq_remarkBase_apply hp₀ q
+    exact ((hc s _).continuousAt.crossRatio (hc s _).continuousAt (hc s _).continuousAt
+      (hc s _).continuousAt h01 h02 h12).continuousWithinAt.congr_of_eventuallyEq hs
+      (hs.self_of_nhdsWithin hp₀)
+  · obtain ⟨s, -, hs⟩ := exists_eventuallyEq_remarkBase_apply hp₀ q
+    have h₀ : (remarkBase h p₀ : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) q = _ :=
+      hs.self_of_nhdsWithin hp₀
+    rw [h₀] at hq
+    exact (OnePoint.contMDiffAt_affineChart_crossRatio hq (contMDiff_remarkCoords s _).contMDiffAt
+      (contMDiff_remarkCoords s _).contMDiffAt (contMDiff_remarkCoords s _).contMDiffAt
+      (contMDiff_remarkCoords s _).contMDiffAt).contMDiffWithinAt.congr_of_eventuallyEq
+      (hs.fun_comp OnePoint.affineChart) (congrArg OnePoint.affineChart h₀)
+
+end SmoothRemark
 
 end SymplecticGeometry.StableCurve
 
