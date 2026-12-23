@@ -18,7 +18,7 @@ import SymplecticGeometry.Topology.Sheaves.PullbackComp
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Trivialization
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 
 /-!
 # Pulling orientation sheaves back along a local homeomorphism
@@ -176,6 +176,15 @@ reduces both laws to those of the local homology isomorphisms of the restriction
 interiors, since the restriction of `g ∘ f` is that of `g` composed with that of `f`, and that of
 the identity is the identity.
 
+If `N` carries two charted structures on models `I₁` and `I₂` on `E` with the same manifold
+interior, their orientation sheaves are equal (`orientationSheaf_eq_of_finrank_eq_of_interior_eq`
+of `OrientationSheaf/InteriorEq.lean`), and the isomorphisms built from `I₁` and from `I₂` agree
+through that equality
+(`pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`).
+At a point of `M°` both are, by the stalk lemma above, the inverse of the local homology
+isomorphism of `f`, and the two identifications of the stalk at `f x` with local homology agree
+(`eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq`).
+
 For a homeomorphism `f`, the adjoint transpose of this isomorphism under the adjunction between
 pullback and pushforward along `f` is the inverse of the transport
 `orientationSheafPushforwardIsoOfIsHomeomorph` of `OrientationSheaf/Homeomorph.lean`
@@ -240,6 +249,9 @@ which follows from the composition law, the naturality of the unit and the units
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` and
   `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_id`: the composition and
   identity laws of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.
+* `pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: with corners,
+  the isomorphisms for two charted structures on `N` with the same interior agree through the
+  equality of their orientation sheaves.
 * `SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: with corners,
   for a homeomorphism, the adjunction between sheaf pullback and pushforward sends
   `orientationSheafPullbackIsoOfIsLocalHomeomorph` to the inverse of
@@ -1183,6 +1195,40 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_id
   rw [hL]
   -- `exact`: the image of `x` under the restriction of the identity is `x` only up to unfolding
   exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- **Changing the charts of the target of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.**
+Let `N` carry two charted structures, on models `I₁` and `I₂` on `E`, with the same manifold
+interior, so that they give the same orientation sheaf of `N`
+(`orientationSheaf_eq_of_finrank_eq_of_interior_eq`). For a local homeomorphism `f : M → N`, the
+pullback along `f` of the identification of the orientation sheaf for `I₁` with that for `I₂`,
+followed by the isomorphism `f^* 𝔬_N ≅ 𝔬_M` built from `I₂`, is the isomorphism built from
+`I₁`. -/
+@[reassoc]
+theorem pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom
+    {H₁ H₂ : Type*} [TopologicalSpace H₁] [TopologicalSpace H₂] (I₁ : ModelWithCorners ℝ E H₁)
+    (I₂ : ModelWithCorners ℝ E H₂) [ChartedSpace H₁ N] [ChartedSpace H₂ N]
+    (h : I₁.interior N = I₂.interior N) (f : C(M, N)) (hf : IsLocalHomeomorph f) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).map
+        (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ rfl h)) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I₂ f hf).hom =
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I₁ f hf).hom := by
+  refine orientationSheaf_hom_ext k M I fun x ↦ ?_
+  -- compare both sides after `stalkPullbackIso` and the local homology isomorphism of `f` at `x`
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f)
+    (orientationSheaf k N I₁) x.val).hom).1 ?_
+  refine (cancel_mono ((orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val
+      (finrank ℝ E)).hom)).1 ?_
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior,
+    ← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+  have hx₁ := (hf.restrictModelWithCornersInterior I I₁ rfl x).prop
+  -- `exact`: the images of `x` in the two interiors `I₁.interior N` and `I₂.interior N` are both
+  -- `f x`, but only up to unfolding the restrictions of `f`
+  exact (eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁ I₂ rfl h
+    _ hx₁ (h ▸ hx₁)).trans (by rw [eqToHom_refl, Category.comp_id])
 
 /-- **With corners, the pullback along a homeomorphism agrees with the pushforward.** For
 Hausdorff spaces `M` and `N` charted with corners on the same finite-dimensional real normed

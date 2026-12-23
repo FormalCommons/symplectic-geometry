@@ -43,8 +43,6 @@ exit point: the result is again a chain of the step's output, whatever the param
   `τ'' ∈ [0, a'] ^ (k + 1)` and `v''` in the ball of radius `ε'` about `z`, whether `b > 0` or
   `b = 0`, provided that the member of the chain for the step's exit graphs lies in the step's
   set of members, as it does for the values of `P'`.
-* `BoxChainData.mem_boxPieces_of_read_eq`: a piece of a box along a disc into the box is a piece
-  along any other disc of the box through its entrance point.
 
 The time `t` is a hitting time of the slice `H`, small by
 `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl` (`Flow/TransverseSlice.lean`), applied
@@ -61,7 +59,8 @@ member of the step, and
 (`ParamChainMove/Basic.lean`), at the time `0`, puts the entrance point `q.1` on the disc of box
 `k + 1` over `P (τ'', y'', v'')`. The member of the old first pieces lies in the step's set of
 members, so the old disc maps into the box, and `q` enters the box at a point of the old disc in
-the box. The chart reads the points of the box injectively, so `q` is a piece along the new disc.
+the box. The chart reads the points of the box injectively, so `q` is a piece along the new disc
+(`BoxChainData.mem_boxPieces_of_read_eq`, `CornerModel/BoxPieces.lean`).
 
 ## References
 
@@ -233,43 +232,6 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
   refine ⟨s, ⟨hs', ?_⟩, v', hv', hxeq⟩
   rw [hspr]
   simpa using htH
-
-/-- **A piece of a box on another disc through its entrance point.** Let box `j` read the points
-of its closed box of radius `r j`, and let `ρ₀ j ≤ r j`. Let `q` be a piece of box `j` with
-parameter `τ` along a disc `γ₁` that maps the closed ball of radius `ρ₀ j` into the closed ball of
-radius `r j`, and let its entrance point `q.1` be read from a point `(γ₂ w, w)` of a second disc
-`γ₂`, with `‖w‖ ≤ ρ₀ j` and `‖γ₂ w‖ ≤ r j`. Then `q` is also a piece of box `j` with parameter
-`τ` along `γ₂`. -/
-theorem mem_boxPieces_of_read_eq {j : ℕ} {γ₁ γ₂ : (D.B j).unstable → (D.B j).stable}
-    {X : Set ((D.B j).stable × (D.B j).unstable)} {τ : ℝ} {q : M × M}
-    (hread : MapsTo (D.B j).addL
-      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
-      (D.B j).q.target)
-    (hρr : D.ρ₀ j ≤ D.r j) (hγ₁ : MapsTo γ₁ (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
-    (hq : q ∈ D.boxPieces j γ₁ X τ) {w : (D.B j).unstable}
-    (hw : w ∈ closedBall 0 (D.ρ₀ j)) (hγ₂ : γ₂ w ∈ closedBall 0 (D.r j))
-    (he : (D.B j).read (γ₂ w, w) = q.1) :
-    q ∈ D.boxPieces j γ₂ X τ := by
-  -- The points of the closed ball of radius `ρ₀ j` on a disc into the box lie in the box.
-  have hbox {γ : (D.B j).unstable → (D.B j).stable} {w : (D.B j).unstable}
-      (hw : w ∈ closedBall 0 (D.ρ₀ j)) (hγ : γ w ∈ closedBall 0 (D.r j)) :
-      (γ w, w) ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-        closedBall (0 : (D.B j).unstable) (D.r j) :=
-    ⟨hγ, closedBall_subset_closedBall hρr hw⟩
-  rcases lt_or_ge 0 τ with hτ | hτ
-  · rw [D.boxPieces_of_pos hτ, D.mem_segmentPieces] at hq ⊢
-    obtain ⟨w₁, hw₁, hseg, hX, rfl⟩ := hq
-    have heq : (γ₂ w, w) = (γ₁ w₁, w₁) :=
-      (D.B j).injOn_read hread (hbox hw hγ₂) (hbox hw₁ (hγ₁ hw₁)) he
-    exact ⟨w, hw, heq ▸ hseg, heq ▸ hX, by rw [heq]⟩
-  · rw [D.boxPieces_of_nonpos hτ] at hq ⊢
-    obtain ⟨y, hy, hX, rfl⟩ := hq
-    have h0 : (0 : (D.B j).unstable) ∈ closedBall 0 (D.ρ₀ j) :=
-      mem_closedBall_self ((norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw))
-    have hw0 : w = 0 := (D.B j).eq_zero_of_read_eq_read_mk_zero hread hγ₂
-      (closedBall_subset_closedBall hρr hw) (hγ₁ h0) he
-    subst hw0
-    exact ⟨y, hy, hX, Prod.ext he.symm rfl⟩
 
 /-- **Replacing the first `k + 1` pieces of a chain of the step's output by a value of `P` with
 the same last exit point.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a' ≤ a`, `ν` through box
