@@ -199,14 +199,12 @@ theorem HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
     · filter_upwards [hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos hΦ hE hP
         hΦk.map_zero hadd hcont hax hexp hread hΓ hν hΓr hρr₁ hread'
         hx hτ hτk' hy hv hPx hvz
-        (hcov _ ⟨hτ _ trivial, (D.mem_pieceChains_iff.1
-          (D.mem_pieceChains_snoc.1 hx).1 _).1⟩) hε]
+        (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hε]
         with t H ht _ _ _ _ _ hback
       obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ := H ht (hback rfl)
       refine ⟨v'', hv'', hlt, by rw [hτh t v'' hv'', hh v hvr]; exact hΦeq, ?_, hP''⟩
       rwa [zero_mul]
-    · have h0I : (0 : ℝ) ∈ I := hτk' ▸ (D.mem_pieceChains_iff.1
-        (D.mem_pieceChains_snoc.1 hx).1 (Fin.last k)).1
+    · have h0I : (0 : ℝ) ∈ I := hτk' ▸ D.param_mem_of_snoc_mem_pieceChains hx (Fin.last k)
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       filter_upwards [hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos hΦ hE hP
         hΦk.map_zero hadd hcont hax hexp hread hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb hb₁
@@ -353,15 +351,13 @@ theorem HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
     rcases hb.eq_or_lt with rfl | hb
     · filter_upwards [hind.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg hΦ hE hP
         hΦk hax hread hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hvz
-        (hcov _ ⟨hτ _ trivial, (D.mem_pieceChains_iff.1
-          (D.mem_pieceChains_snoc.1 hx).1 _).1⟩) hε]
+        (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hε]
         with t H ht _ _ _ hsegk _ hseg₁
       obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         H ht (by simpa only [hh v hv] using hsegk) (hseg₁ rfl)
       refine ⟨v'', hv'', hlt, by rw [hτh t v'' hv'', hh v hv]; exact hΦeq, ?_, hP''⟩
       rwa [zero_mul]
-    · have h0I : (0 : ℝ) ∈ I := hτk' ▸ (D.mem_pieceChains_iff.1
-        (D.mem_pieceChains_snoc.1 hx).1 (Fin.last k)).1
+    · have h0I : (0 : ℝ) ∈ I := hτk' ▸ D.param_mem_of_snoc_mem_pieceChains hx (Fin.last k)
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       filter_upwards [hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg hΦ hE hP hΦk
         hax hread hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb hvz hcov₀ hε]
