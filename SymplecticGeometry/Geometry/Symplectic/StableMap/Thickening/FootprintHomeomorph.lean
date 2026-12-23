@@ -79,6 +79,16 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
 * `SymplecticGeometry.StableMap.ThickenedMap.mk_mem_newMarkPositions`: pairwise distinct points of
   the smooth locus that are the points in the chart of points of `x` off the ordered marks form,
   with `x.b α`, a position of new marks.
+* `SymplecticGeometry.StableMap.thickened.exists_transition_newMarkingIso`: given, in addition, a
+  family of charts with transitions (`StableMap.HasTransitions`) that contains the chart of `δ`
+  and an arrow `ψ₀` from the curve of `x₀`, with the `z₀ k` as extra marks, to a fibre of the
+  chart of `δ`, every representative of every class near `c₀`, marked by the points over the
+  `ζ k c`, gets an arrow to a fibre of the chart of `δ` over a base point that depends
+  continuously on the class and agrees with `ψ₀` at `x₀`. The arrow is
+  `ThickenedMap.newMarkingIso` followed by the arrow of one transition (`CurveChart.Transition`),
+  taken through the arrow at `c₀` made of the inverse of `x₀.newMarkingIso` and `ψ₀`; the
+  neighbourhood is shrunk to the classes whose position of new marks lies in the open set of the
+  transition.
 
 ## References
 
@@ -628,6 +638,154 @@ theorem thickened.exists_continuousOn_isTransverse
     obtain ⟨k, hkW, -⟩ := hkey z hz
     have h := (hζx k _ (hcO k).1 x hx rfl z hkW).1.mp (hpc ▸ hz)
     exact ((hζx k _ (hcO k).1 x hx rfl z hkW).2 h).2 y' hy'
+
+open scoped TauCeti.ComplexManifold in
+/-- **The fields of a thickened map at one new datum near a class.** Let `Jfam`, `A`, `α ∈ A`,
+`x₀` with class `c₀`, the datum `δ` and the points `z₀ k` be as in
+`thickened.exists_continuousOn_isTransverse`. Let `𝒰` be a family of charts with transitions
+containing the chart of `δ`, and let `ψ₀` be an arrow from the curve of `x₀`, marked by its
+ordered marks and by the `z₀ k` as extra marks (the marking `m₀`), to the fibre of the chart of
+`δ` over `b'₀`.
+
+Then there are an open neighbourhood `O` of `c₀`, maps `ζ k` to the smooth locus of the chart
+of `α`, continuous on `O`, with `ζ k c₀` the point in the chart of `z₀ k`, an arrow `e` from the
+fibre of the chart of `α` over `x₀.b α` with the new marks `ζ · c₀` to the fibre over `b'₀` such
+that `x₀.newMarkingIso` (which acts as `x₀.φ α`) followed by `e` acts as `ψ₀`, a transition `t`
+from the chart of `α` to that of `δ` through `e` (in the proof, the one that
+`HasTransitions.transition` chooses), and a map `b`, continuous on `O`, with `b c₀ = b'₀`, such
+that:
+
+* at `x₀`, the arrow `x₀.newMarkingIso` followed by the arrow of `t` at the centre agrees with
+  `ψ₀` in the total space of the chart of `δ`;
+* for every `c ∈ O` and every thickened map `x` of class `c`, the map `x.u` is transverse to the
+  divisor of `δ`, the points that it sends there are those whose points in the chart of `α` are
+  the `ζ k c`, the pair `(x.b α, ζ · c)` is a position of new marks in the open set of `t`, and
+  `t` sends it to `b c`. So `x.newMarkingIso` followed by the arrow of `t` there is an arrow from
+  the curve of `x`, marked by its ordered marks and the points over the `ζ k c`
+  (`ThickenedMap.newMarking`), to the fibre of the chart of `δ` over `b c`.
+
+This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
+theorem thickened.exists_transition_newMarkingIso
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) (x₀ : ThickenedMap Jfam β A)
+    (hx₀ : Finite (CategoryTheory.Aut x₀)) (δ : Datum I M g n)
+    (hT : IsTransverse x₀.curve.marking x₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, x₀.curve.X i}
+    (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints x₀.u δ.divisor)
+    {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰) (hδ : δ.chart ∈ 𝒰 δ.r)
+    {b'₀ : δ.chart.B} {m₀ : Marking x₀.curve.data (Fin n ⊕ Fin δ.r)}
+    (hm₀l : ∀ a, m₀.point (.inl a) = x₀.curve.marking.point (.inl a))
+    (hm₀r : ∀ k, m₀.point (.inr k) = z₀ k)
+    (ψ₀ : AuxiliaryIso 𝓘(ℂ) ∞ m₀ (δ.chart.fibre b'₀).marking) :
+    ∃ O : Set (thickened Jfam g n β A), IsOpen O ∧
+      CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀ ∈ O ∧
+      ∃ ζ : Fin δ.r → thickened Jfam g n β A → α.val.chart.Y, (∀ k, ContinuousOn (ζ k) O) ∧
+        (∀ k, α.val.chart.family.incl (ζ k (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀)) =
+          x₀.chartPoint α (z₀ k)) ∧
+        ∃ (h₀ : (x₀.b α, fun k ↦ ζ k (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀)) ∈
+            α.val.chart.newMarkPositions δ.r)
+          (e : α.val.chart.fibreWithMarks (x₀.b α) _ h₀ ⟶ δ.chart.fibre b'₀)
+          (t : α.val.chart.Transition δ.chart (x₀.b α) _ h₀ b'₀ e),
+          (∀ z, e.toIso (x₀.newMarkingIso α h₀ z) = ψ₀ z) ∧
+          (∀ z, (δ.chart.fibreHomeomorph (t.base ⟨_, t.center_mem⟩)
+              (Quotient.mk _ ((t.iso ⟨_, t.center_mem⟩).toIso (x₀.newMarkingIso α h₀ z))) :
+                δ.chart.X) = δ.chart.fibreHomeomorph b'₀ (Quotient.mk _ (ψ₀ z))) ∧
+          ∃ b : thickened Jfam g n β A → δ.chart.B, ContinuousOn b O ∧
+            b (CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀) = b'₀ ∧
+            ∀ c ∈ O, ∀ (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)),
+              CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c →
+              IsTransverse x.curve.marking x.u δ.divisor ∧
+              (∀ z, x.u z ∈ δ.divisor.carrier ↔
+                ∃ k, x.chartPoint α z = α.val.chart.family.incl (ζ k c)) ∧
+              ∃ (hy : (x.b α, fun k ↦ ζ k c) ∈ α.val.chart.newMarkPositions δ.r)
+                (hO : ⟨_, hy⟩ ∈ t.O), t.base ⟨_, hO⟩ = b c := by
+  set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
+  obtain ⟨O, hO, hc₀O, ζ, hζc, hζ₀, hζ⟩ :=
+    thickened.exists_continuousOn_isTransverse hJ hA α x₀ hx₀ δ hT hz₀ hz₀D
+  -- For every representative of a class in `O`, the `ζ k` give a position of new marks.
+  have hpos (c : thickened Jfam g n β A) (hc : c ∈ O) (x : ThickenedMap Jfam β A)
+      (hx : Finite (CategoryTheory.Aut x))
+      (hxc : CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c) :
+      (x.b α, fun k ↦ ζ k c) ∈ α.val.chart.newMarkPositions δ.r := by
+    subst hxc
+    obtain ⟨hproj, hinj, hx'⟩ := hζ _ hc
+    obtain ⟨hTx, hiff⟩ := hx' x hx rfl
+    refine α.val.chart.mem_newMarkPositions_iff.mpr ⟨fun k ↦ (hproj k).trans
+      (thickened.chartBase_mk α x hx), fun k l h ↦ hinj (congrArg α.val.chart.family.incl h),
+      fun k a h ↦ ?_⟩
+    have hm := (hiff (x.curve.marking.point (.inl a))).mpr
+      ⟨k, by rw [x.chartPoint_marking_point_inl, ← h]⟩
+    exact hTx.notMem_flagPointSet_union_range _ hm (Or.inr ⟨.inl a, rfl⟩)
+  have h₀ := hpos c₀ hc₀O x₀ hx₀ rfl
+  -- The marking `m₀` is the marking of `x₀` by the points over the new marks `ζ · c₀`.
+  obtain rfl : m₀ = x₀.newMarking α h₀ := Marking.ext fun l ↦ by
+    rcases l with a | k
+    · rw [hm₀l, ThickenedMap.newMarking_point_inl]
+    · rw [hm₀r, ThickenedMap.newMarking_point_inr, x₀.eq_newMarkPoint_iff, hζ₀]
+  -- The arrow to which the transition applies: `ψ₀` read through `x₀.φ α`.
+  have heφ (z : Σ i, x₀.curve.X i) :
+      ((x₀.newMarkingIso α h₀).symm.trans ψ₀).toIso (x₀.newMarkingIso α h₀ z) = ψ₀ z := by
+    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply]
+  set t := h𝒰.transition hδ ((x₀.newMarkingIso α h₀).symm.trans ψ₀)
+  -- The map `F c = (chartBase A α c, ζ · c)` is continuous on `O`, with values in the positions
+  -- of new marks.
+  obtain ⟨F, hFdef⟩ : ∃ F : thickened Jfam g n β A → α.val.chart.B × (Fin δ.r → α.val.chart.Y),
+      ∀ c, F c = (thickened.chartBase A α c, fun k ↦ ζ k c) := ⟨_, fun _ ↦ rfl⟩
+  have hF : ContinuousOn F O := by
+    rw [show F = _ from funext hFdef]
+    exact (thickened.continuous_chartBase α).continuousOn.prodMk (continuousOn_pi.mpr hζc)
+  have hFx {c : thickened Jfam g n β A} {x : ThickenedMap Jfam β A}
+      {hx : Finite (CategoryTheory.Aut x)}
+      (hxc : CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c) :
+      F c = (x.b α, fun k ↦ ζ k c) := by
+    rw [hFdef, ← hxc, thickened.chartBase_mk]
+  have hFO (c : thickened Jfam g n β A) (hc : c ∈ O) : F c ∈ α.val.chart.newMarkPositions δ.r := by
+    induction c using CategoryTheory.ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    rw [hFx rfl]
+    exact hpos _ hc x hx rfl
+  -- Shrink `O` to the classes whose position of new marks lies in the open set of `t`.
+  obtain ⟨V, hV, hVO⟩ := isOpen_induced_iff.mp t.O.isOpen
+  have hmem (c : thickened Jfam g n β A) (hc : c ∈ O ∩ F ⁻¹' V) : ⟨F c, hFO c hc.1⟩ ∈ t.O := by
+    rw [← SetLike.mem_coe, ← hVO]
+    exact hc.2
+  have hc₀O' : c₀ ∈ O ∩ F ⁻¹' V := ⟨hc₀O, by
+    have := t.center_mem
+    rw [← SetLike.mem_coe, ← hVO] at this
+    rw [Set.mem_preimage, hFx rfl]
+    exact this⟩
+  classical
+  obtain ⟨b, hbdef⟩ : ∃ b : thickened Jfam g n β A → δ.chart.B, ∀ c (hc : c ∈ O ∩ F ⁻¹' V),
+      b c = t.base ⟨⟨F c, hFO c hc.1⟩, hmem c hc⟩ :=
+    ⟨fun c ↦ if hc : c ∈ O ∩ F ⁻¹' V then t.base ⟨⟨F c, hFO c hc.1⟩, hmem c hc⟩ else b'₀,
+      fun c hc ↦ by simp only [hc, ↓reduceDIte]⟩
+  -- At a class of the smaller set, `t` sends the position of new marks of every representative
+  -- to `b c`.
+  have hbx (c : thickened Jfam g n β A) (hc : c ∈ O ∩ F ⁻¹' V) (x : ThickenedMap Jfam β A)
+      (hx : Finite (CategoryTheory.Aut x))
+      (hxc : CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c) :
+      ∃ (hy : (x.b α, fun k ↦ ζ k c) ∈ α.val.chart.newMarkPositions δ.r)
+        (hO : ⟨_, hy⟩ ∈ t.O), t.base ⟨_, hO⟩ = b c := by
+    have hy := hFx hxc ▸ hFO c hc.1
+    have hO : ⟨_, hy⟩ ∈ t.O := by
+      convert hmem c hc using 2
+      exact (hFx hxc).symm
+    refine ⟨hy, hO, ?_⟩
+    rw [hbdef c hc]
+    congr 2
+    exact Subtype.ext (hFx hxc).symm
+  refine ⟨O ∩ F ⁻¹' V, hF.isOpen_inter_preimage hO hV, hc₀O', ζ, fun k ↦ (hζc k).mono
+    Set.inter_subset_left, hζ₀, h₀, _, t, heφ, fun z ↦ ?_, b, ?_, ?_, fun c hc x hx hxc ↦
+    ⟨((hζ c hc.1).2.2 x hx hxc).1, ((hζ c hc.1).2.2 x hx hxc).2, hbx c hc x hx hxc⟩⟩
+  · rw [t.fibreHomeomorph_iso_center, heφ]
+  · rw [continuousOn_iff_continuous_domRestrict]
+    have hb : (O ∩ F ⁻¹' V).domRestrict b =
+        t.base ∘ fun c : ↥(O ∩ F ⁻¹' V) ↦ ⟨⟨F c, hFO c c.property.1⟩, hmem c c.property⟩ :=
+      funext fun c ↦ by rw [Set.domRestrict_apply, hbdef c c.property, Function.comp_apply]
+    rw [hb]
+    exact t.continuous_base.comp
+      (((hF.mono Set.inter_subset_left).domRestrict.subtype_mk _).subtype_mk _)
+  · obtain ⟨_, _, h⟩ := hbx c₀ hc₀O' x₀ hx₀ rfl
+    rw [← h]
+    exact t.base_center
 
 end StableMap
 
