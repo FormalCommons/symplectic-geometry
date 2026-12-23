@@ -83,12 +83,18 @@ theorem mem_divisorPoints_iff_cylinderFaceMap_mem (v : x.Variation) (α : A) (τ
   -- the dimension of the face and that of the triple of the place type the two sides
   have hF := congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
     (v.cylinderFaceMap_def α.val.fst.val.e i (τ, y))
-  dsimp only at hF
+  have hG (p : x.domain.punctured) := congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
+    (x.domain.faceMap_def (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) α.val.fst.val.e p)
+  dsimp only at hF hG
   refine (mem_divisorPoints_iff _ _).trans (Iff.trans ?_ (Iff.of_eq hF).symm)
   refine ⟨fun ⟨hp, hd⟩ ↦ ?_, fun hd ↦ ⟨hz ▸ (x.domain.cylinderPoint i y).property, ?_⟩⟩
-  · rwa [hq hp, TrajectoryDomain.cylinderCoord_cylinderPoint,
+  · rw [hq hp] at hd
+    replace hd := (Iff.of_eq (hG _)).mp hd
+    rwa [TrajectoryDomain.cylinderCoord_cylinderPoint,
       TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply] at hd
-  · rwa [hq, TrajectoryDomain.cylinderCoord_cylinderPoint,
+  · rw [hq]
+    refine (Iff.of_eq (hG _)).mpr ?_
+    rwa [TrajectoryDomain.cylinderCoord_cylinderPoint,
       TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply]
 
 end Variation
