@@ -206,6 +206,13 @@ theorem fst_graph (c : thickened Jfam g n β A) : (graph Jfam β A c).1 = thicke
   induction c using ObjectProperty.IsoClasses.ind with
   | h x hx => rw [graph_mk, thickened.param_mk]
 
+/-- The third coordinate of the graph map, at a datum `α`, is the Kuranishi map of `α`. -/
+@[simp]
+theorem snd_snd_graph (c : thickened Jfam g n β A) (α : A) :
+    (graph Jfam β A c).2.2 α = kuranishi A α c := by
+  induction c using ObjectProperty.IsoClasses.ind with
+  | h x hx => rw [graph_mk, kuranishi_mk]
+
 /-- The groups of the data keep the parameter. -/
 @[simp]
 theorem thickened.param_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
@@ -340,7 +347,7 @@ theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
 theorem continuous_kuranishi (α : A) : Continuous (kuranishi (Jfam := Jfam) (β := β) A α) := by
   have h : kuranishi A α = (fun q ↦ q.2.2 α) ∘ graph Jfam β A := by
     funext c
-    induction c using ObjectProperty.IsoClasses.ind with | h x hx => simp
+    rw [Function.comp_apply, snd_snd_graph]
   rw [h]
   exact (continuous_apply α).comp (continuous_snd_snd_graph (Finset.ne_empty_of_mem α.property))
 

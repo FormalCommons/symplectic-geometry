@@ -17,6 +17,7 @@ public import TauCeti.Topology.Instances.AddCircle.UnitInterval
 public import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 public import TauCeti.Topology.Homotopy.HomotopyGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 import TauCeti.Topology.Homotopy.Homotopic.With
 import TauCeti.Topology.PathComponent
@@ -117,6 +118,19 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   (`SymplecticGeometry.torusClasses_const`, by Tau Ceti's
   `TauCeti.range_freeLoopTorusClassHom_const`), and in a path-connected space the spherical
   classes (`SymplecticGeometry.torusClasses_const_eq_sphericalClasses`).
+* Transposed cylinders and the Hurewicz classes at every loop: a cylinder `w` from a loop to
+  itself closes up to a torus (`ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`), and read
+  with its two coordinates exchanged it is a cylinder from the loop `[s] ↦ w (s, 0)` traced by the
+  base point to itself, of the opposite class
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`,
+  `ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg`), by
+  `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass` again. A Hurewicz class at
+  `x 0` is the class of a cylinder `A` of the constant loop
+  (`SymplecticGeometry.torusClasses_const`), whose base point traces a loop `ℓ`. Followed by the
+  cylinder of constant loops along `ℓ⁻¹ · x`, whose transpose is a constant cylinder, and
+  transposed, it gives a cylinder from a loop freely homotopic to `x` to itself with the Hurewicz
+  class up to sign. So the Hurewicz classes at any point joined to the base point of `x` lie in
+  the torus classes of the class of `x` (`SymplecticGeometry.range_hurewiczIntHom_le_torusClasses`).
 * The torsor: the class of two cylinders from `x` to `y` is a torus class of the class of `x`
   (`SymplecticGeometry.cylinderHomologyClass_mem_torusClasses`), so two classes of cylinders have
   a difference `β -ᵥ β'` in `torusClasses (ZerothHomotopy.mk x)`
@@ -899,6 +913,52 @@ theorem mem_range_freeLoopTorusClassHom_iff {h} :
     rw [freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup, cylinderHomologyClass_symm_refl,
       neg_neg, hw]
 
+/-! ### Reading the torus of a cylinder in the other direction -/
+
+/-- **Transposing a cylinder negates its class.** Let `w` be a cylinder from `x` to itself and `v`
+a cylinder from `y` to itself that is `w` with its two coordinates exchanged:
+`v (s, [t]) = w (t, [s])`. Then the class of `v` against the constant cylinder at `y` is minus
+the class of `w` against the constant cylinder at `x`: the two tori differ by the swap of the
+circles, which negates the class of the parameter torus
+(`TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`). -/
+theorem cylinderHomologyClass_refl_eq_neg_of_transpose (w : Homotopy x x) (v : Homotopy y y)
+    (h : ∀ s t : I, v (s, AddCircle.ofUnitInterval 1 t) = w (t, AddCircle.ofUnitInterval 1 s)) :
+    v.cylinderHomologyClass (refl y) = -w.cylinderHomologyClass (refl x) := by
+  obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq (p := 1)
+  -- `ContinuousMap.singularHomologyMap_comp` and
+  -- `singularHomologyMap_prodSwap_addCircleProdFundamentalClass` are equations in `homology 2`, so
+  -- `key` is proved there; the `exact key` below moves it to the group of
+  -- `singularHomologyFunctor`, which agrees with `homology 2` by definition
+  -- (`TauCeti.singularHomologyFunctor_obj_obj`).
+  have key : ContinuousMap.singularHomologyMap ℤ 2 (f.comp prodSwap)
+        (addCircleProdFundamentalClass 1 1) =
+      -ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
+    rw [ContinuousMap.singularHomologyMap_comp,
+      singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg]
+  rw [cylinderHomologyClass_refl_eq_singularHomologyMap w f hf,
+    cylinderHomologyClass_refl_eq_singularHomologyMap v (f.comp prodSwap) fun s t ↦ ?_]
+  · exact key
+  obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
+  rw [ContinuousMap.comp_apply, prodSwap_apply, hf, h]
+
+/-- **The transpose of a cylinder is a cylinder at the loop of its base point.** Let `w` be a
+cylinder from `x` to itself, and `ℓ` the loop `[s] ↦ w (s, 0)` that the base point of the loops
+traces. Then there is a cylinder from `ℓ` to itself whose class against the constant cylinder at
+`ℓ` is minus the class of `w` against the constant cylinder at `x`: the transpose of `w`, by
+`ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose`. -/
+theorem exists_cylinderHomologyClass_refl_eq_neg (w : Homotopy x x)
+    {ℓ : C(AddCircle (1 : ℝ), X)} (hℓ : ∀ s : I, ℓ (AddCircle.ofUnitInterval 1 s) = w (s, 0)) :
+    ∃ v : Homotopy ℓ ℓ, v.cylinderHomologyClass (refl ℓ) = -w.cylinderHomologyClass (refl x) := by
+  obtain ⟨f, hf⟩ := w.exists_apply_ofUnitInterval_eq (p := 1)
+  have h0 (t : AddCircle (1 : ℝ)) : f (t, 0) = ℓ t := by
+    obtain ⟨r, rfl⟩ := AddCircle.surjective_ofUnitInterval t
+    rw [hf, hℓ]
+  let v : Homotopy ℓ ℓ :=
+    { toFun := fun p ↦ f (p.2, AddCircle.ofUnitInterval 1 p.1)
+      map_zero_left := fun t ↦ by simp only [AddCircle.ofUnitInterval_zero, h0]
+      map_one_left := fun t ↦ by simp only [AddCircle.ofUnitInterval_one, h0] }
+  exact ⟨v, cylinderHomologyClass_refl_eq_neg_of_transpose w v fun s t ↦ hf t _⟩
+
 end ContinuousMap.Homotopy
 
 /-! ### The quotient -/
@@ -1168,6 +1228,58 @@ theorem torusClasses_const_eq_sphericalClasses [PathConnectedSpace X] (m : X) :
     torusClasses (ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) m)) =
       sphericalClasses X 1 := by
   rw [torusClasses_const, sphericalClasses_eq_range m]
+
+/-- **The Hurewicz classes lie among the torus classes of every loop.** If `m` is joined by a path
+to the base point `x 0` of a loop `x`, then the image of the Hurewicz map
+`HomotopyGroup.hurewiczIntHom X m 1` on `π₂(X, m)` lies in the torus classes of the class of `x`.
+
+A Hurewicz class at `x 0` is the class of a cylinder `A` of the constant loop at `x 0`
+(`SymplecticGeometry.torusClasses_const`), whose base point traces a loop `ℓ` at `x 0`. Followed
+by the cylinder `(s, t) ↦ (ℓ⁻¹ · x) s` of constant loops, whose class vanishes since its transpose
+is the constant cylinder, it is a cylinder of the constant loop whose base point traces
+`ℓ · (ℓ⁻¹ · x)`, a loop freely homotopic to `x`. Its transpose is a cylinder from that loop to
+itself (`ContinuousMap.Homotopy.exists_cylinderHomologyClass_refl_eq_neg`). -/
+theorem range_hurewiczIntHom_le_torusClasses {m : X} (hm : Joined m (x 0)) :
+    (HomotopyGroup.hurewiczIntHom X m 1).range ≤ torusClasses (ZerothHomotopy.mk x) := by
+  rw [HomotopyGroup.range_hurewiczIntHom_eq_of_joined hm, ← torusClasses_const]
+  intro h hh
+  obtain ⟨A, hA⟩ := mem_torusClasses_mk_iff.1 (neg_mem hh)
+  -- The loop traced by the base point of `A`.
+  let ℓ : Path (x 0) (x 0) :=
+    { toFun := fun s ↦ A (s, 0)
+      source' := by simp
+      target' := by simp }
+  let γ := ℓ.symm.trans x.toLoop
+  let B : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x 0))
+      (ContinuousMap.const _ (x 0)) :=
+    { toFun := fun p ↦ γ p.1
+      map_zero_left := fun _ ↦ by simp
+      map_one_left := fun _ ↦ by simp }
+  have hB (p : I × AddCircle (1 : ℝ)) : B p = γ p.1 := rfl
+  have hB0 : B.cylinderHomologyClass (.refl _) = 0 := by
+    rw [ContinuousMap.Homotopy.cylinderHomologyClass_refl_eq_neg_of_transpose
+      (ContinuousMap.Homotopy.refl (γ.toAddCircle 1)) B fun s t ↦ by
+        simp only [hB, ContinuousMap.Homotopy.refl_apply, AddCircle.ofUnitInterval_apply,
+          Path.toAddCircle_apply_mul],
+      ContinuousMap.Homotopy.cylinderHomologyClass_self, neg_zero]
+  have hW : (A.trans B).cylinderHomologyClass (.refl _) = -h := by
+    rw [← ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ B,
+      ContinuousMap.Homotopy.cylinderHomologyClass_trans_self, hB0, add_zero, hA]
+  -- The base point of `A.trans B` traces `ℓ` followed by `γ`.
+  have hℓ (s : I) : (ℓ.trans γ).toAddCircle 1 (AddCircle.ofUnitInterval 1 s) =
+      A.trans B (s, 0) := by
+    rw [AddCircle.ofUnitInterval_apply, Path.toAddCircle_apply_mul, Path.trans_apply,
+      ContinuousMap.Homotopy.trans_apply]
+    split_ifs <;> simp [ℓ, hB]
+  obtain ⟨v, hv⟩ := (A.trans B).exists_cylinderHomologyClass_refl_eq_neg hℓ
+  have hx : ZerothHomotopy.mk ((ℓ.trans γ).toAddCircle 1) = ZerothHomotopy.mk x := by
+    rw [ZerothHomotopy.mk_eq_mk_iff, ← ContinuousMap.homotopic_iff_joined]
+    have hγ : (ℓ.trans γ).Homotopic x.toLoop :=
+      ((Path.Homotopic.trans_assoc ℓ ℓ.symm x.toLoop).symm.trans
+        ((Path.Homotopic.trans_symm ℓ).hcomp (.refl _))).trans (Path.Homotopic.refl_trans _)
+    simpa using hγ.toAddCircle (p := 1)
+  exact torusClasses_congr hx ▸
+    mem_torusClasses_mk_iff.2 ⟨v, (hv.trans (congrArg _ hW)).trans (neg_neg _)⟩
 
 /-- The class of two cylinders from `x` to `y` is a torus class of the class of `x`. -/
 theorem cylinderHomologyClass_mem_torusClasses (w w' : ContinuousMap.Homotopy x y) :
