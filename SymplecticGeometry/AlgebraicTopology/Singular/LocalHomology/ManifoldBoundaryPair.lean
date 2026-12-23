@@ -272,15 +272,15 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
     IsCollar.isCompact_collarSegment hc z,
     IsCollar.isZero_localHomology_collarSegment hc z R,
     IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z R, fun k ↦ ?_⟩
-  rw [TopPair.hom_ext_of_fst (_ ≫ _) (g := IsCollar.boundaryCollarSegmentMap hc z hDB hKB) ?_]
+  rw [TopPair.ofInclusion_hom_ext (f := _ ≫ _) (g := IsCollar.boundaryCollarSegmentMap hc z hDB hKB)
+    ?_]
   · exact IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hKB R
       (preimage_coe_mem_nhds_subtype.1 (hDo.mem_nhds (by exact hpD : (⟨p, hp⟩ : B) ∈ _))) k
-  · ext x
-    apply Subtype.ext
+  · intro x
     rw [IsCollar.boundaryCollarSegmentMap_fst_apply, TopPair.Hom.fst_comp,
       TopPair.ofSubsetPreimageValIso_hom_fst, Category.comp_id]
-    -- The rewrite with `TopPair.hom_ext_of_fst` gave the map `B ⟶ X ∖ {q}` the types of the inner
-    -- pair of `collarSegmentTriple c z`, which `rw` does not match with those of this lemma.
+    -- The rewrite with `TopPair.ofInclusion_hom_ext` gave the map `B ⟶ X ∖ {q}` the types of the
+    -- inner pair of `collarSegmentTriple c z`, which `rw` does not match with those of this lemma.
     erw [TopPair.ofSubsetMap_fst_apply]
     simp only [ConcreteCategory.hom_ofHom]
     -- Both sides are `x` in `X`, since `ContinuousMap.inclusion` is `Set.inclusion`.
