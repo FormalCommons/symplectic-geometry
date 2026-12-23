@@ -776,23 +776,17 @@ theorem thickened.exists_transition_newMarkingIso
     rw [hFx rfl]
     exact hpos _ hc x hx rfl
   -- Shrink `O` to the classes whose position of new marks lies in the open set of `t`.
-  obtain ⟨V, hV, hVO⟩ := isOpen_induced_iff.mp t.O.isOpen
-  have hmem (c : thickened Jfam g n β A) (hc : c ∈ O ∩ F ⁻¹' V) : ⟨F c, hFO c hc.1⟩ ∈ t.O := by
-    rw [← SetLike.mem_coe, ← hVO]
-    exact hc.2
-  have hc₀O' : c₀ ∈ O ∩ F ⁻¹' V := ⟨hc₀O, by
-    have := t.center_mem
-    rw [← SetLike.mem_coe, ← hVO] at this
-    rw [Set.mem_preimage, hFx rfl]
-    exact this⟩
+  set O' := {c | ∃ hc : c ∈ O, (⟨F c, hFO c hc⟩ : α.val.chart.newMarkPositions δ.r) ∈ t.O}
+  have hmem (c : thickened Jfam g n β A) (hc : c ∈ O') : ⟨F c, hFO c hc.1⟩ ∈ t.O := hc.2
+  have hc₀O' : c₀ ∈ O' := t.mem_setOf_mem_O_of_eq hFO hc₀O (hFx rfl)
   classical
-  obtain ⟨b, hbdef⟩ : ∃ b : thickened Jfam g n β A → δ.chart.B, ∀ c (hc : c ∈ O ∩ F ⁻¹' V),
+  obtain ⟨b, hbdef⟩ : ∃ b : thickened Jfam g n β A → δ.chart.B, ∀ c (hc : c ∈ O'),
       b c = t.base ⟨⟨F c, hFO c hc.1⟩, hmem c hc⟩ :=
-    ⟨fun c ↦ if hc : c ∈ O ∩ F ⁻¹' V then t.base ⟨⟨F c, hFO c hc.1⟩, hmem c hc⟩ else b'₀,
+    ⟨fun c ↦ if hc : c ∈ O' then t.base ⟨⟨F c, hFO c hc.1⟩, hmem c hc⟩ else b'₀,
       fun c hc ↦ by simp only [hc, ↓reduceDIte]⟩
   -- At a class of the smaller set, `t` sends the position of new marks of every representative
   -- to `b c`.
-  have hbx (c : thickened Jfam g n β A) (hc : c ∈ O ∩ F ⁻¹' V) (x : ThickenedMap Jfam β A)
+  have hbx (c : thickened Jfam g n β A) (hc : c ∈ O') (x : ThickenedMap Jfam β A)
       (hx : Finite (CategoryTheory.Aut x))
       (hxc : CategoryTheory.ObjectProperty.IsoClasses.mk x hx = c) :
       ∃ (hy : (x.b α, fun k ↦ ζ k c) ∈ α.val.chart.newMarkPositions δ.r)
@@ -805,17 +799,17 @@ theorem thickened.exists_transition_newMarkingIso
     rw [hbdef c hc]
     congr 2
     exact Subtype.ext (hFx hxc).symm
-  refine ⟨O ∩ F ⁻¹' V, hF.isOpen_inter_preimage hO hV, hc₀O', ζ, fun k ↦ (hζc k).mono
-    Set.inter_subset_left, hζ₀, h₀, _, t, heφ, fun z ↦ ?_, b, ?_, ?_, fun c hc x hx hxc ↦
+  refine ⟨O', t.isOpen_setOf_mem_O hO hF hFO, hc₀O', ζ, fun k ↦ (hζc k).mono
+    (fun _ hc ↦ hc.1), hζ₀, h₀, _, t, heφ, fun z ↦ ?_, b, ?_, ?_, fun c hc x hx hxc ↦
     ⟨((hζ c hc.1).2.2 x hx hxc).1, ((hζ c hc.1).2.2 x hx hxc).2, hbx c hc x hx hxc⟩⟩
   · rw [t.fibreHomeomorph_iso_center, heφ]
   · rw [continuousOn_iff_continuous_domRestrict]
-    have hb : (O ∩ F ⁻¹' V).domRestrict b =
-        t.base ∘ fun c : ↥(O ∩ F ⁻¹' V) ↦ ⟨⟨F c, hFO c c.property.1⟩, hmem c c.property⟩ :=
+    have hb : O'.domRestrict b =
+        t.base ∘ fun c : ↥O' ↦ ⟨⟨F c, hFO c c.property.1⟩, hmem c c.property⟩ :=
       funext fun c ↦ by rw [Set.domRestrict_apply, hbdef c c.property, Function.comp_apply]
     rw [hb]
     exact t.continuous_base.comp
-      (((hF.mono Set.inter_subset_left).domRestrict.subtype_mk _).subtype_mk _)
+      (((hF.mono fun _ (hc : _ ∈ O') ↦ hc.1).domRestrict.subtype_mk _).subtype_mk _)
   · obtain ⟨_, _, h⟩ := hbx c₀ hc₀O' x₀ hx₀ rfl
     rw [← h]
     exact t.base_center

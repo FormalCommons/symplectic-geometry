@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.Topology.ContinuousOn
 import TauCeti.Geometry.Manifold.Submersion.Basic
 import TauCeti.Topology.Constructions.Pi
 
@@ -61,6 +62,9 @@ curve; here the curve moves along the base of the first chart.
 * `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
 * `SymplecticGeometry.CurveChart.Transition.fibreHomeomorph_iso_eq_fibreMap`: the arrows of a
   transition, read in the total space of the second chart, are values of its continuous map.
+* `SymplecticGeometry.CurveChart.Transition.isOpen_setOf_mem_O`: where a position of new marks
+  depends continuously on a point of an open set, the points at which it lies in the open set of a
+  transition form an open set.
 * `SymplecticGeometry.StableMap.HasTransitions.mono`: a subfamily of a family with transitions has
   transitions.
 
@@ -436,6 +440,28 @@ theorem fibreHomeomorph_iso_eq_fibreMap (s : t.O)
   -- `fibreWithMarks`, so `rw` cannot find the quotient map of `gluedCurveHomeomorph_mk`.
   exact congrArg (fun q ↦ (c'.fibreHomeomorph (t.base s) q : c'.X))
     (Iso.gluedCurveHomeomorph_mk (t.iso s).toIso w).symm
+
+section Shrink
+
+variable {Z : Type*} {σ : Z → c.B × (Fin r' → c.Y)} {V : Set Z}
+
+/-- **The points where a continued position of new marks stays in a transition's open set.**
+Let `σ` be continuous on an open set `V` of a space `Z`, with values on `V` in the positions of new
+marks of `c`. Then the set of `z ∈ V` at which `σ z` lies in the open set `O` of a transition is
+open. -/
+theorem isOpen_setOf_mem_O [TopologicalSpace Z] (hV : IsOpen V) (hσ : ContinuousOn σ V)
+    (hσV : Set.MapsTo σ V (c.newMarkPositions r')) :
+    IsOpen {z | ∃ hz : z ∈ V, (⟨σ z, hσV hz⟩ : c.newMarkPositions r') ∈ t.O} :=
+  hσ.isOpen_setOf_mem_of_mapsTo hV hσV t.O.isOpen
+
+/-- A point of `V` at which `σ` takes the value `(b₀, y₀)`, the centre of the transition, lies in
+the set of `Transition.isOpen_setOf_mem_O`. -/
+theorem mem_setOf_mem_O_of_eq (hσV : Set.MapsTo σ V (c.newMarkPositions r')) {z₀ : Z}
+    (hz₀ : z₀ ∈ V) (h : σ z₀ = (b₀, y₀)) :
+    z₀ ∈ {z | ∃ hz : z ∈ V, (⟨σ z, hσV hz⟩ : c.newMarkPositions r') ∈ t.O} :=
+  ⟨hz₀, by convert t.center_mem⟩
+
+end Shrink
 
 end Transition
 

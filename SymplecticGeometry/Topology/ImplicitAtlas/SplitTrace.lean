@@ -168,7 +168,7 @@ theorem mem_interior_regLocusSplitTrace_fstSlice_iff (y : 𝒜.regLocusSplitTrac
       ((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) ∈
         (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)).interior (𝒜.regLocus K) := by
   let := 𝒜.regLocusChartedSpace K
-  rw [IsNormalCoordinate.mem_interior_iff, ModelWithCorners.interior_open, mem_preimage]
+  exact (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).mem_interior_iff_of_opens y
 
 /-- A point of the common trace lies in its manifold interior, for the chart structure of
 `isNormalCoordinate_regLocusSlice_regLocusSplitTrace`, exactly when it lies in the manifold
@@ -181,7 +181,7 @@ theorem mem_interior_regLocusSplitTrace_regLocusSlice_iff (y : 𝒜.regLocusSpli
       ((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) ∈
         (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)).interior (𝒜.regLocus K) := by
   let := 𝒜.regLocusChartedSpace K
-  rw [IsNormalCoordinate.mem_interior_iff, ModelWithCorners.interior_open, mem_preimage]
+  exact (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).mem_interior_iff_of_opens y
 
 /-- **The two chart structures of the common trace have the same manifold interior.** For
 `I ⊆ J ⊆ K`, the manifold interior of `regLocusSplitTrace hIJ hJK` for the chart structure of

@@ -9,11 +9,11 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Bas
 public import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 public import SymplecticGeometry.CategoryTheory.Groupoid.InducedWide
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Operator
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stratum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Transverse
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.CategoryTheory.Conj
@@ -379,33 +379,19 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
   φ (α : A) : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (marking α) (α.val.2.chart.fibre (b α)).marking
   /-- The isomorphism of each datum keeps the label of every extra mark. -/
   perm_φ_eq_one (α : A) : (φ α).perm = 1
-  /-- **The perturbed Floer equation on the cylinders.** -/
+  /-- **The perturbed Floer equation on the cylinders**: the thickened operator
+  `TrajectoryDomain.cylinderOperatorOfTerms` for the perturbation terms of the data vanishes. -/
   floerOperator_add_cylinder (i : Fin (domain.length + 1)) (z : ℝ × ℝ) :
-    ω.floerOperator
-        (fun z x ↦ (σ.J ((flowLine i).curve z.1)).toEndomorphism x)
-        (fun _ _ ↦ 0)
-        (σ.flowLineHamiltonian (flowLine i))
-        (fun z ↦ u (domain.cylinderPoint i z)) z +
-      ((∑ α : A, α.val.2.cylinderPerturbation (start_lt_stop α) (marking α) (e α) (φ α) u i z)
-          (1, 0) +
-        (σ.J ((flowLine i).curve z.1)).toEndomorphism (u (domain.cylinderPoint i z))
-          ((∑ α : A, α.val.2.cylinderPerturbation (start_lt_stop α) (marking α) (e α) (φ α) u i z)
-            (0, 1))) = 0
-  /-- **The perturbed pseudoholomorphic equation on the spheres.** -/
+    domain.cylinderOperatorOfTerms σ u flowLine i z
+      (fun α : A ↦ α.val.2.cylinderPerturbation (start_lt_stop α) (marking α) (e α) (φ α) u i z) =
+      0
+  /-- **The perturbed pseudoholomorphic equation on the spheres**: the thickened operator
+  `TrajectoryDomain.sphereOperatorOfTerms` for the perturbation terms of the data vanishes. -/
   cauchyRiemannSection_add_sphere (v : domain.V) (hv : v ∉ range domain.cylinders)
     (z : OnePoint ℂ) :
-    (cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J ((flowLine (domain.attachedIndex v)).curve
-          (OnePoint.cylinderCoord (domain.attachmentPoint v)).1))
-        (fun z ↦ u (domain.spherePoint hv z)) z :
-        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (domain.spherePoint hv z))) +
-      ∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z).toLinearMap
-        ((σ.J ((flowLine (domain.attachedIndex v)).curve
-          (OnePoint.cylinderCoord (domain.attachmentPoint v)).1)).almostComplexStructureAt
-            (u (domain.spherePoint hv z))).toLinearMap
-        (α.val.2.spherePerturbation (start_lt_stop α) (marking α) (e α) (φ α) u hv z) = 0
+    domain.sphereOperatorOfTerms σ u flowLine hv z
+      (fun α : A ↦ α.val.2.spherePerturbation (start_lt_stop α) (marking α) (e α) (φ α) u hv z) =
+      0
 
 namespace ThickenedTrajectory
 
@@ -480,10 +466,8 @@ theorem isPseudoholomorphic_sphere_of_forall_notMem {v : x.domain.V}
   refine (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
     ((x.contMDiff_sphere v hv).mdifferentiable (by simp))).2 fun z ↦ ?_
   have h0 := x.cauchyRiemannSection_add_sphere v hv z
-  rw [Finset.sum_eq_zero fun α _ ↦ by
-    rw [ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv (hvs α), map_zero],
-    add_zero] at h0
-  exact ContinuousLinearMap.coe_injective h0
+  rwa [TrajectoryDomain.sphereOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _ fun α ↦
+    ThickeningDatum.spherePerturbation_of_notMem _ _ _ _ _ hv (hvs α) z] at h0
 
 /-- For no data, the map is pseudoholomorphic on every sphere. -/
 theorem isPseudoholomorphic_sphere_of_eq_empty (hA : A = ∅) (v : x.domain.V)
@@ -538,11 +522,10 @@ def toThickenedTrajectory (y : Trajectory σ p q) (hy : y.toPreTrajectory.IsBrok
   floerOperator_add_cylinder i z := by
     simpa using y.floerOperator_cylinder i z
   cauchyRiemannSection_add_sphere v hv z := by
-    rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero]
-    have h0 := (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
-      ((y.contMDiff_sphere v hv).mdifferentiable (by simp))).1 (y.isPseudoholomorphic_sphere v hv) z
-    rw [h0]
-    rfl
+    rw [TrajectoryDomain.sphereOperatorOfTerms_of_isEmpty]
+    exact (isPseudoholomorphic_iff_forall_cauchyRiemannSection_eq_zero
+      ((y.contMDiff_sphere v hv).mdifferentiable (by simp))).1
+        (y.isPseudoholomorphic_sphere v hv) z
 
 @[simp]
 theorem toPreTrajectory_toThickenedTrajectory (y : Trajectory σ p q)
@@ -564,6 +547,7 @@ theorem ext_of_eq_empty {x y : ThickenedTrajectory σ p q h 𝔰 ∅}
     (hxy : x.toPreTrajectory = y.toPreTrajectory) : x = y := by
   cases x; cases y; cases hxy
   congr <;> first
+    | exact proof_irrel_heq _ _
     | (funext α; exact isEmptyElim α)
     | (apply Function.hfunext rfl; intro α; exact isEmptyElim α)
 

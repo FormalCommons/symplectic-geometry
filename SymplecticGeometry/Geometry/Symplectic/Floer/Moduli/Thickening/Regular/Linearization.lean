@@ -30,13 +30,10 @@ through finitely many values, in place of the terms at the moving marks. For a m
   pseudoholomorphic equation of the sphere `a` at `z`, for the structure of the flow line `ℓ` of
   the cylinder to which `a` is attached, at the point of attachment.
 
-Both operators are the instances for the regular terms of
-`Floer.ThickenedTrajectory.cylinderOperatorOfTerms` and
-`Floer.ThickenedTrajectory.sphereOperatorOfTerms`, which take the term of each datum as an
-argument, so that other terms, such as the moving ones, give operators of the same form. The
-difference of two operators on a cylinder is the sum of the differences of their terms on `∂ₛ`
-plus the structure applied to it on `∂ₜ` (`cylinderOperatorOfTerms_sub`); on a sphere it is the
-sum of the antilinear parts of the differences of their terms (`sphereOperatorOfTerms_sub`).
+Both operators are the instances for the regular terms of the operators of the domain
+`Floer.TrajectoryDomain.cylinderOperatorOfTerms` and
+`Floer.TrajectoryDomain.sphereOperatorOfTerms`, which take the term of each datum as an
+argument, so that other terms, such as the moving ones, give operators of the same form.
 
 At the data of `x` both vanish (`cylinderOperator_self`, `sphereOperator_self`), by the equations
 of `x` with the regular terms (`floerOperator_add_regCylinderTerm`,
@@ -67,9 +64,6 @@ large while the variations, being preimages of such targets, are only asked to d
 
 ## Main definitions
 
-* `Floer.ThickenedTrajectory.cylinderOperatorOfTerms`,
-  `Floer.ThickenedTrajectory.sphereOperatorOfTerms`: the thickened operators on a cylinder and
-  on a sphere for a given term of each datum.
 * `Floer.ThickenedTrajectory.cylinderOperator`, `Floer.ThickenedTrajectory.sphereOperator`: the
   thickened operator with the regular terms.
 * `Floer.ThickenedTrajectory.cylinderLinearization`,
@@ -113,66 +107,22 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 /-! ### The thickened operator with the regular terms -/
 
-/-- **The thickened Floer operator on a cylinder for given terms**, for a map `u` on the punctured
-domain, flow lines `ℓ` of the cylinders and a family `S` of real-linear maps, one for each datum: at
-the point of coordinates `z` of the cylinder `i`, the Floer operator of `u` for the structure and
-the Hamiltonian of the flow line `ℓ i`, plus the sum of the maps `S α` on `∂ₛ` and the structure
-applied to their sum on `∂ₜ`.
-
-With the regular terms `ThickenedTrajectory.regCylinderTerm` this is
-`ThickenedTrajectory.cylinderOperator`; with the moving terms it is
-`ThickenedTrajectory.movingCylinderOperator`. -/
-def cylinderOperatorOfTerms (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ) (S : A → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i z))) :
-    TangentSpace I (u (x.domain.cylinderPoint i z)) :=
-  ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (x.domain.cylinderPoint i z)) z +
-    ((∑ α : A, S α) (1, 0) +
-      (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-        ((∑ α : A, S α) (0, 1)))
-
-theorem cylinderOperatorOfTerms_def (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ) (S : A → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i z))) :
-    x.cylinderOperatorOfTerms u ℓ i z S =
-      ω.floerOperator (fun z y ↦ (σ.J ((ℓ i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
-          (σ.flowLineHamiltonian (ℓ i)) (fun z ↦ u (x.domain.cylinderPoint i z)) z +
-        ((∑ α : A, S α) (1, 0) +
-          (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-            ((∑ α : A, S α) (0, 1))) :=
-  (rfl)
-
-/-- **The difference of two thickened operators on a cylinder** for the same map and flow lines
-and two families of terms `S` and `S'` is the sum over the data of the differences `S α - S' α` on
-`∂ₛ`, plus the structure applied to that sum on `∂ₜ`: the Floer operators cancel. -/
-theorem cylinderOperatorOfTerms_sub (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ) (S S' : A → (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i z))) :
-    x.cylinderOperatorOfTerms u ℓ i z S - x.cylinderOperatorOfTerms u ℓ i z S' =
-      (∑ α : A, (S α - S' α)) (1, 0) +
-        (σ.J ((ℓ i).curve z.1)).toEndomorphism (u (x.domain.cylinderPoint i z))
-          ((∑ α : A, (S α - S' α)) (0, 1)) := by
-  rw [cylinderOperatorOfTerms_def, cylinderOperatorOfTerms_def, add_sub_add_left_eq_sub,
-    Finset.sum_sub_distrib, LinearMap.sub_apply, LinearMap.sub_apply, map_sub]
-  abel
-
 /-- **The thickened Floer operator on a cylinder with the regular terms**, for a map `u` on the
 punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the cylinders:
-`ThickenedTrajectory.cylinderOperatorOfTerms` for the regular terms
+`TrajectoryDomain.cylinderOperatorOfTerms` for the regular terms
 (`ThickenedTrajectory.regCylinderTerm`). At the point of coordinates `z` of the cylinder `i`, it is
 the Floer operator of `u` for the structure and the Hamiltonian of the flow line `ℓ i`, plus the
 sum of the regular terms on `∂ₛ` and the structure applied to their sum on `∂ₜ`. -/
 def cylinderOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) : TangentSpace I (u (x.domain.cylinderPoint i z)) :=
-  x.cylinderOperatorOfTerms u ℓ i z fun α ↦
+  x.domain.cylinderOperatorOfTerms σ u ℓ i z fun α ↦
     x.regCylinderTerm w α (e α) u (x.domain.simplexCoord ℓ) i z
 
 theorem cylinderOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) :
-    x.cylinderOperator w u e ℓ i z = x.cylinderOperatorOfTerms u ℓ i z fun α ↦
+    x.cylinderOperator w u e ℓ i z = x.domain.cylinderOperatorOfTerms σ u ℓ i z fun α ↦
       x.regCylinderTerm w α (e α) u (x.domain.simplexCoord ℓ) i z :=
   (rfl)
 
@@ -181,78 +131,12 @@ equation of `x` with the regular terms (`floerOperator_add_regCylinderTerm`). -/
 @[simp]
 theorem cylinderOperator_self (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderOperator w x.u x.e x.flowLine i z = 0 := by
-  rw [cylinderOperator_def, cylinderOperatorOfTerms_def]
+  rw [cylinderOperator_def]
   exact x.floerOperator_add_regCylinderTerm w i z
-
-/-- **The thickened pseudoholomorphic operator on a sphere for given terms**, for a map `u` on
-the punctured domain, flow lines `ℓ` of the cylinders and a family `S` of real-linear maps, one for
-each datum: at the point `z` of a component `a` that is not a cylinder, the Cauchy–Riemann section
-of `u` for the structure of the flow line of the cylinder to which `a` is attached, at the point of
-attachment, plus the sum of the antilinear parts of the maps `S α`, as a continuous linear map.
-
-With the regular terms `ThickenedTrajectory.regSphereTerm` this is
-`ThickenedTrajectory.sphereOperator`; with the moving terms it is
-`ThickenedTrajectory.movingSphereOperator`. -/
-def sphereOperatorOfTerms (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
-    (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ)
-    (S : A → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) :
-    TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (u (x.domain.spherePoint ha z)) :=
-  LinearMap.toContinuousLinearMap
-    ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J ((ℓ (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-        (fun z ↦ u (x.domain.spherePoint ha z)) z :
-        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) +
-      ∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z).toLinearMap
-        ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-            (u (x.domain.spherePoint ha z))).toLinearMap
-        (S α))
-
-theorem sphereOperatorOfTerms_def (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
-    (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ)
-    (S : A → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) :
-    x.sphereOperatorOfTerms u ℓ ha z S = LinearMap.toContinuousLinearMap
-      ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J ((ℓ (x.domain.attachedIndex a)).curve
-            (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
-          (fun z ↦ u (x.domain.spherePoint ha z)) z :
-          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) +
-        ∑ α : A, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
-          ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
-            (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-              (u (x.domain.spherePoint ha z))).toLinearMap
-          (S α)) :=
-  (rfl)
-
-/-- **The difference of two thickened operators on a sphere** for the same map and flow lines and
-two families of terms `S` and `S'` is the sum over the data of the antilinear parts of the
-differences `S α - S' α`: the Cauchy–Riemann sections cancel. -/
-theorem sphereOperatorOfTerms_sub (u : x.domain.punctured → M)
-    (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
-    (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ)
-    (S S' : A → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint ha z))) :
-    x.sphereOperatorOfTerms u ℓ ha z S - x.sphereOperatorOfTerms u ℓ ha z S' =
-      LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z).toLinearMap
-        ((σ.J ((ℓ (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-            (u (x.domain.spherePoint ha z))).toLinearMap
-        (S α - S' α)) := by
-  rw [sphereOperatorOfTerms_def, sphereOperatorOfTerms_def, ← map_sub, add_sub_add_left_eq_sub,
-    ← Finset.sum_sub_distrib]
-  simp only [map_sub]
 
 /-- **The thickened pseudoholomorphic operator on a sphere with the regular terms**, for a map
 `u` on the punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the
-cylinders: `ThickenedTrajectory.sphereOperatorOfTerms` for the regular terms
+cylinders: `TrajectoryDomain.sphereOperatorOfTerms` for the regular terms
 (`ThickenedTrajectory.regSphereTerm`). At the point `z` of a component `a` that is not a cylinder,
 it is the Cauchy–Riemann section of `u` for the structure of the flow line of the cylinder to which
 `a` is attached, at the point of attachment, plus the antilinear parts of the regular terms. -/
@@ -260,13 +144,13 @@ def sphereOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
     (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
     TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (u (x.domain.spherePoint ha z)) :=
-  x.sphereOperatorOfTerms u ℓ ha z fun α ↦
+  x.domain.sphereOperatorOfTerms σ u ℓ ha z fun α ↦
     x.regSphereTerm w α (e α) u (x.domain.simplexCoord ℓ) ha z
 
 theorem sphereOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
     (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    x.sphereOperator w u e ℓ ha z = x.sphereOperatorOfTerms u ℓ ha z fun α ↦
+    x.sphereOperator w u e ℓ ha z = x.domain.sphereOperatorOfTerms σ u ℓ ha z fun α ↦
       x.regSphereTerm w α (e α) u (x.domain.simplexCoord ℓ) ha z :=
   (rfl)
 
@@ -276,8 +160,8 @@ pseudoholomorphic equation of `x` with the regular terms
 @[simp]
 theorem sphereOperator_self {a : x.domain.V} (ha : a ∉ range x.domain.cylinders)
     (z : OnePoint ℂ) : x.sphereOperator w x.u x.e x.flowLine ha z = 0 := by
-  rw [sphereOperator_def, sphereOperatorOfTerms_def,
-    x.cauchyRiemannSection_add_regSphereTerm w ha z, map_zero]
+  rw [sphereOperator_def]
+  exact x.cauchyRiemannSection_add_regSphereTerm w ha z
 
 /-! ### The linearizations along a variation -/
 
