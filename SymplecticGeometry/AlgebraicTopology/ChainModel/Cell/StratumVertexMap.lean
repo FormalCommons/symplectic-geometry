@@ -48,7 +48,13 @@ vertices of `L`, which the relative top cycles of `L.vertexScheme` need, is arbi
   the stratum subcomplex of `r` at `s`.
 * `SymplecticGeometry.PLCell.map_stratumVertexMap_pseudomanifoldBoundary`: the image of its
   boundary subcomplex is the boundary subcomplex of the stratum subcomplex.
+* `PLCell.realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap`:
+  the realization of `stratumSimplicialMap r s` keeps the points of the coordinate space.
+* `SymplecticGeometry.PLCell.IsCompatible.card_le_of_mem_vertexScheme`: for a compatible `r`, the
+  faces of `L.vertexScheme` have at most `X.dim s + 1` vertices.
 * `SymplecticGeometry.PLCell.IsCompatible.coe_stratumOrientationMap_apply`: the map on chains.
+* `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap_apply`: the map is that of
+  relative top cycles of `stratumSimplicialMap r s`.
 * `SymplecticGeometry.PLCell.IsCompatible.stratumOrientationMap_injective`: the map is injective.
 
 ## References
@@ -68,7 +74,8 @@ namespace SymplecticGeometry
 
 namespace PLCell
 
-open OrderedTriangulation.Retriangulation PreAbstractSimplicialComplex TauCeti
+open AbstractSimplicialComplex OrderedTriangulation.Retriangulation PreAbstractSimplicialComplex
+  TauCeti
 
 variable {X : PLCell.{u}} (r : X.triangulation.Retriangulation) (s : X.Idx)
 
@@ -143,8 +150,61 @@ def stratumSimplicialMap :
 theorem coe_stratumSimplicialMap : ⇑(stratumSimplicialMap r s) = stratumVertexMap r s :=
   SimplicialMap.coe_ofMapLE _ _
 
+/-- The simplicial map `stratumSimplicialMap r s` carries the faces of Tau Ceti's vertex scheme of
+the complex of the simplices of `r` lying in the closed stratum of `s` onto the stratum subcomplex
+of `r` at `s`. -/
+theorem map_stratumSimplicialMap_vertexScheme [DecidableEq (Vertex r.complex)] :
+    (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex.map
+      (stratumSimplicialMap r s) = stratumSubcomplex r s := by
+  rw [coe_stratumSimplicialMap, map_stratumVertexMap_vertexScheme]
+
+/-- The simplicial map `stratumSimplicialMap r s` carries the faces of the boundary subcomplex,
+as a pseudomanifold of dimension `k`, of Tau Ceti's vertex scheme of the complex of the simplices
+of `r` lying in the closed stratum of `s` onto the boundary subcomplex of the stratum subcomplex
+of `r` at `s`. -/
+theorem map_stratumSimplicialMap_pseudomanifoldBoundary [DecidableEq (Vertex r.complex)]
+    (k : ℕ) :
+    (pseudomanifoldBoundary (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex k).map
+        (stratumSimplicialMap r s) =
+      (stratumSubcomplex r s).pseudomanifoldBoundary k := by
+  rw [coe_stratumSimplicialMap, map_stratumVertexMap_pseudomanifoldBoundary]
+
+/-- The relabelling `stratumSimplicialMap r s` keeps the points of the coordinate space: the
+comparison map of the complex of the simplices of `r` in the closed stratum of `s` is that of
+`r.complex` after the realization of the relabelling, read through
+`Retriangulation.Vertex.realizationHomeomorph`. -/
+theorem realizationToAmbient_realizationHomeomorph_stratumSimplicialMap_realizationMap
+    (y : Realization (r.complex.restrictConvexHull (X.stratumComplex s).space).vertexScheme) :
+    r.complex.realizationToAmbient
+        (Vertex.realizationHomeomorph r.complex ((stratumSimplicialMap r s).realizationMap y)) =
+      (r.complex.restrictConvexHull (X.stratumComplex s).space).realizationToAmbient y := by
+  rw [Geometry.SimplicialComplex.realizationToAmbient_apply,
+    Geometry.SimplicialComplex.realizationToAmbient_apply,
+    Vertex.realizationHomeomorph_apply_val, SimplicialMap.realizationMap_val,
+    coe_stratumSimplicialMap, ← Finsupp.mapDomain_comp, Finsupp.linearCombination_mapDomain]
+  congr 2
+  funext v
+  rw [Function.comp_apply, Function.comp_apply, Vertex.coe_equivVertices_apply,
+    stratumVertexMap_apply_val]
+
 variable {r} (hr : X.IsCompatible r)
-  [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
+
+include hr in
+/-- For a compatible retriangulation `r`, a face of Tau Ceti's vertex scheme of the complex of the
+simplices of `r` in the closed stratum of `s` has at most `X.dim s + 1` vertices. -/
+theorem IsCompatible.card_le_of_mem_vertexScheme {σ : Finset
+      (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices}
+    (hσ : σ ∈ (r.complex.restrictConvexHull
+      (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex) :
+    σ.card ≤ X.dim s + 1 := by
+  classical
+  have hmem := (SimplicialMap.map_le_iff _).mp (map_stratumVertexMap_vertexScheme r s).le hσ
+  rw [← Finset.card_image_of_injective σ (stratumVertexMap_injective r s)]
+  exact (hr.toPLCell.isPseudomanifold s).isPure.card_le hmem
+
+variable [LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices]
 
 /-- For a retriangulation `r` compatible with the strata, the map from the relative top cycles of
 Tau Ceti's vertex scheme of the complex of the simplices of `r` lying in the closed stratum of `s`,
@@ -174,6 +234,24 @@ theorem IsCompatible.coe_stratumOrientationMap_apply
   rw [stratumOrientationMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.coe_ofEq_apply]
   exact coe_relativeTopCyclesMap_apply _ _ z
+
+/-- The map `hr.stratumOrientationMap s` is the map of relative top cycles of the simplicial map
+`stratumSimplicialMap r s`, read in the orientation module. -/
+theorem IsCompatible.stratumOrientationMap_apply
+    (z : relativeTopCycles (r.complex.restrictConvexHull
+        (X.stratumComplex s).space).vertexScheme.toPreAbstractSimplicialComplex ℤ (X.dim s)) :
+    hr.stratumOrientationMap s z =
+      LinearEquiv.ofEq _ _ (orientation_def (X := hr.toPLCell) s).symm
+        (relativeTopCyclesMap ℤ (map_stratumSimplicialMap_vertexScheme r s).le
+          (map_stratumSimplicialMap_pseudomanifoldBoundary r s _).le z) := by
+  apply Subtype.ext
+  rw [hr.coe_stratumOrientationMap_apply s z]
+  refine Eq.trans ?_ (LinearEquiv.coe_ofEq_apply _ _).symm
+  refine Eq.trans ?_ (coe_relativeTopCyclesMap_apply _ _ z).symm
+  simp only [coe_stratumSimplicialMap]
+  -- The two sides differ only in the vertex type, `Vertex r.complex`, which is that of
+  -- `hr.toPLCell` by definition.
+  rfl
 
 /-- The map `hr.stratumOrientationMap s` is injective. -/
 theorem IsCompatible.stratumOrientationMap_injective :
