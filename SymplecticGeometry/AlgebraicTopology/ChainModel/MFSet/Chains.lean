@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Topology.ContinuousMap.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
@@ -543,6 +545,43 @@ theorem intDifferential_comp_intDifferential (n : ℕ) :
   exact (congrArg _ (map_zero _)).trans (map_zero _)
 
 end Differential
+
+/-! ### The complex of chains -/
+
+variable (Y X) in
+/-- The **complex of chains** of an MF-set `Y` on a space `X` over `ℤ`: the `ℤ`-modules of
+chains `SymplecticGeometry.MFSet.intChains`, with the differential
+`SymplecticGeometry.MFSet.intDifferential` from degree `n + 1` to degree `n`. -/
+@[expose]
+def intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ :=
+  ChainComplex.of (fun n => ModuleCat.of ℤ (Y.intChains X n))
+    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) fun n => by
+      rw [← ModuleCat.ofHom_comp, intDifferential_comp_intDifferential]
+      rfl
+
+/-- The module of the complex of chains in degree `n` is the module of chains of degree `n`. -/
+theorem intChainComplex_X (n : ℕ) :
+    (Y.intChainComplex X).X n = ModuleCat.of ℤ (Y.intChains X n) :=
+  (rfl)
+
+/-- The differential of the complex of chains from degree `n + 1` to degree `n` is
+`SymplecticGeometry.MFSet.intDifferential`. -/
+@[simp]
+theorem intChainComplex_d (n : ℕ) :
+    (Y.intChainComplex X).d (n + 1) n = ModuleCat.ofHom (Y.intDifferential X n) :=
+  ChainComplex.of_d (fun n => ModuleCat.of ℤ (Y.intChains X n))
+    (fun n => ModuleCat.ofHom (Y.intDifferential X n)) n
+
+/-- The differential of the complex of chains on the summand of a generator `g`: the sum, over the
+strata `s` of codimension one of its cell, of the inclusions of the summands of the faces of `g`
+at `s` after their coefficients. -/
+theorem intChainComplex_d_intChainsLof {n : ℕ} (g : Y.Generator X (n + 1))
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((Y.intChainComplex X).d (n + 1) n).hom (Y.intChainsLof g z) =
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+        Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
+  rw [intChainComplex_d]
+  exact Y.intDifferential_intChainsLof g z
 
 end MFSet
 
