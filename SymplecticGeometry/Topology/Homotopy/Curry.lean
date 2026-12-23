@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import TauCeti.Topology.Homotopy.Homotopic.With
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
+import Mathlib.Topology.Instances.AddCircle.Real
 
 /-!
 # Homotopies as paths of maps
@@ -118,8 +119,8 @@ theorem exists_apply_ofUnitInterval_eq {p : ℝ} [Fact (0 < p)]
     rintro ⟨s, t⟩ ⟨s', t'⟩ h
     simp only [ContinuousMap.prodMap_apply, Prod.map, Prod.mk.injEq, ContinuousMap.id_apply] at h
     obtain ⟨h1, rfl⟩ := h
-    rcases AddCircle.ofUnitInterval_eq_ofUnitInterval_iff.1 h1 with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      simp
+    rcases AddCircle.ofUnitInterval_eq_ofUnitInterval_iff.1 h1 with
+      rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
   exact ⟨hQ.lift _ hF, fun s t ↦ DFunLike.congr_fun (hQ.lift_comp _ hF) (s, t)⟩
 
 end ContinuousMap.Homotopy
