@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Chart.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodeChart
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
@@ -155,20 +154,6 @@ point as the point of a stable tree `D`: on the components of `D` seen by `c, b,
 both of these points, so the new mark is determined
 (`TreeCurve.eq_of_pointTowardPoint_eq_of_pointTowardPoint_eq`).
 
-These pieces give the node chart of the universal curve at the node
-(`TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag`), in the form `IsNodeChart` of
-`StableMap/NodeChart.lean` that `NodalCurveFamily.exists_nodeChart` asks for. Choose a closed
-neighbourhood `K` of the node on which the node coordinates `z`, `w` are finite, smooth and
-holomorphic on the fibres off the nodes, vanish together exactly at the nodes, and determine a
-point together with its base point. The map `y ↦ (proj y, z y, w y)` is continuous and injective
-on the compact set `K`, so an embedding there. Then pick `ε > 0` and an open set `V` of the base
-such that every point `(b, z, w)` of the model `z w = t_f b` with `b ∈ V`, `‖z‖ < ε` and
-`‖w‖ < ε` is reached from the interior of `K`. Rescaling by `ε`, the map
-`φ y = (proj y, ε⁻¹ z y, ε⁻¹ w y)` sends the points of the interior of `K` over `V` with
-`‖z‖ < ε` and `‖w‖ < ε` onto `nodeModel V (ε⁻² t_f)`. As every point of the node locus is the
-node of a flag of a stable tree of its base point, this gives a node chart at every point of
-`nodeLocus L` (`StableCurve.exists_isNodeChart_of_mem_nodeLocus`).
-
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.nodeCoordFst`,
@@ -230,10 +215,6 @@ node of a flag of a stable tree of its base point, this gives a node chart at ev
 * `exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoordSnd`, in the
   namespace `TreeCurve.ChartLabels`: on a neighbourhood of the node, the differential of their
   values in `ℂ` on the smooth locus is complex linear on the vertical tangent spaces.
-* `TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag`: the rescaled node coordinates form
-  a node chart of the universal curve at the node, onto the model `z w = ε⁻² t_f`.
-* `SymplecticGeometry.StableCurve.exists_isNodeChart_of_mem_nodeLocus`: the universal curve has a
-  node chart at every point of the node locus.
 
 ## References
 
@@ -1226,237 +1207,7 @@ theorem eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd (hC : C.IsStable) (
     (coe_affineChart_of_ne_infty h₁).symm (coe_affineChart_of_ne_infty h₂).symm,
     affineChart_coe]
 
-/-! ### The node chart -/
-
-open scoped Manifold Moduli ContDiff in
-/-- **The node chart of the universal curve at a node.** Let `x₀` be the point of the universal
-curve over the class of a stable tree `C` given by the node of `f`, `z`, `w` the values in `ℂ`
-of its two node coordinates and `t_f` the gluing parameter of `f`, the value in `ℂ` of the cross
-ratio of the base point at `l.coordQuad (.node l f)`. For some `ε > 0`, the map
-`φ y = (proj y, ε⁻¹ z y, ε⁻¹ w y)` is a node chart of the universal curve at `x₀`, onto the model
-`z w = ε⁻² t_f` over an open neighbourhood `V` of the base point of `x₀`.
-
-The radius `ε` is chosen so that, on the points near `x₀` with `‖z‖ < ε` and `‖w‖ < ε`, a point
-is determined by its base point and node coordinates
-(`ChartLabels.eventually_forall_eq_of_proj_eq_of_nodeCoordFst_eq_of_nodeCoordSnd_eq`) and every
-point of the model is reached (`ChartLabels.eventually_exists_mem_proj_eq_and_nodeCoords_eq`).
-These points lie in a closed, so compact, neighbourhood of `x₀` on which the base point and node
-coordinates are injective, hence an embedding. The nodes among them are those where both
-coordinates vanish (`fibreCoordChart_source_subset_compl_nodeLocus` and
-`eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero` in the namespace
-`ChartLabels`). -/
-theorem exists_isNodeChart_fiberHomeomorph_nodeOfFlag [hL : Fact (3 ≤ Fintype.card L)]
-    (hC : C.IsStable) (f : C.Flag) :
-    ∃ ε : ℝ, 0 < ε ∧ ∃ (U : Set (Moduli (Option L))) (V : Set (Moduli L)),
-      IsNodeChart 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out)
-        ((↑) : curveSmoothLocus L → Moduli (Option L)) curveSmoothLocusVerticalStructure
-        (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)) U V
-        (fun b ↦ ((ε : ℂ) ^ 2)⁻¹ * affineChart ((b : (Fin 4 ↪ L) → OnePoint ℂ)
-          ((C.chartLabels hC).coordQuad (.node _ f))))
-        (fun y ↦ (proj hL.out y, ε⁻¹ • (affineChart ((C.chartLabels hC).nodeCoordFst f y),
-          affineChart ((C.chartLabels hC).nodeCoordSnd f y)))) := by
-  set h := hL.out
-  set l := C.chartLabels hC
-  set x₀ : Moduli (Option L) := (fiberHomeomorph hC (nodeOfFlag C.data f)).val
-  set Z : Moduli (Option L) → ℂ := fun y ↦ affineChart (l.nodeCoordFst f y)
-  set W : Moduli (Option L) → ℂ := fun y ↦ affineChart (l.nodeCoordSnd f y)
-  obtain ⟨U₁, hU₁, -, hsm⟩ :=
-    l.exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd f hC
-  obtain ⟨U₂, hU₂, hlin⟩ :=
-    l.exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoordSnd f hC
-  -- A closed neighbourhood `K` of the node on which the local properties hold.
-  obtain ⟨K, hK, hKc, hKP⟩ := exists_mem_nhds_isClosed_subset
-    (((eventually_mem_set.2 hU₁).and (eventually_mem_set.2 hU₂)).and
-      (((l.eventually_nodeCoordFst_ne_infty f hC).and
-      (l.eventually_nodeCoordSnd_ne_infty f hC)).and
-      (((l.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC).and
-        ((l.eventually_mem_fibreCoordChart_source_nodeTripleFst f hC h).and
-          (l.eventually_mem_fibreCoordChart_source_nodeTripleSnd f hC h))).and
-        (l.eventually_forall_eq_of_proj_eq_of_nodeCoordFst_eq_of_nodeCoordSnd_eq f hC h))))
-  set N := interior K
-  have hNo : IsOpen N := isOpen_interior
-  have hN : N ∈ 𝓝 x₀ := interior_mem_nhds.2 hK
-  have hNK : N ⊆ K := interior_subset
-  have hfin₁ : ∀ y ∈ K, (Z y : OnePoint ℂ) = l.nodeCoordFst f y := fun y hy ↦
-    coe_affineChart_of_ne_infty (hKP hy).2.1.1
-  have hfin₂ : ∀ y ∈ K, (W y : OnePoint ℂ) = l.nodeCoordSnd f y := fun y hy ↦
-    coe_affineChart_of_ne_infty (hKP hy).2.1.2
-  -- The base point and the node coordinates form an embedding on `K`.
-  set Φ : Moduli (Option L) → Moduli L × OnePoint ℂ × OnePoint ℂ :=
-    fun y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)
-  have hΦ : Continuous Φ :=
-    (continuous_proj h).prodMk ((l.continuous_nodeCoordFst f).prodMk (l.continuous_nodeCoordSnd f))
-  have hΦK : IsEmbedding (K.domRestrict Φ) := by
-    have := isCompact_iff_compactSpace.1 hKc.isCompact
-    refine ((hΦ.comp continuous_subtypeVal).isClosedEmbedding ?_).isEmbedding
-    rintro ⟨y, hy⟩ ⟨y', hy'⟩ hyy'
-    simp only [Function.comp_apply, Φ, Prod.mk.injEq] at hyy'
-    exact Subtype.ext ((hKP hy).2.2.2 y' hyy'.1.symm hyy'.2.1.symm hyy'.2.2.symm).symm
-  -- The radius `ε` and the open set `V` of the base.
-  obtain ⟨V₀, P, hV₀o, hbV₀, hPo, h0P, hVP⟩ := mem_nhds_prod_iff'.1
-    ((l.eventually_exists_mem_proj_eq_and_nodeCoords_eq f hC h hN).and
-      ((continuous_fst.tendsto _).eventually (l.eventually_apply_coordQuad_node_ne_infty f hC h)))
-  obtain ⟨ε, hε, hεP⟩ := Metric.isOpen_iff.1 hPo _ h0P
-  refine ⟨ε, hε, ?_⟩
-  set U := N ∩ proj h ⁻¹' V₀ ∩ {y | ‖Z y‖ < ε ∧ ‖W y‖ < ε}
-  have hUN : U ⊆ N := fun y hy ↦ hy.1.1
-  have hUK : U ⊆ K := hUN.trans hNK
-  have hZc : ContinuousOn Z K := affineChart.continuousOn.comp
-    (l.continuous_nodeCoordFst f).continuousOn fun y hy ↦ by
-      simpa [affineChart_source] using (hKP hy).2.1.1
-  have hWc : ContinuousOn W K := affineChart.continuousOn.comp
-    (l.continuous_nodeCoordSnd f).continuousOn fun y hy ↦ by
-      simpa [affineChart_source] using (hKP hy).2.1.2
-  have hUo : IsOpen U := by
-    have := ((hZc.mono hNK).prodMk (hWc.mono hNK)).isOpen_inter_preimage hNo
-      ((isOpen_lt (continuous_norm.comp continuous_fst) continuous_const).inter
-        (isOpen_lt (continuous_norm.comp continuous_snd) continuous_const) :
-          IsOpen ({p : ℂ × ℂ | ‖p.1‖ < ε} ∩ {p : ℂ × ℂ | ‖p.2‖ < ε}))
-    convert this.inter (hV₀o.preimage (continuous_proj h)) using 1
-    ext y
-    simp only [U, Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq]
-    tauto
-  have hZ₀ : Z x₀ = 0 :=
-    (congrArg affineChart (l.nodeCoordFst_fiberHomeomorph_nodeOfFlag f hC)).trans
-      (affineChart_coe 0)
-  have hW₀ : W x₀ = 0 :=
-    (congrArg affineChart (l.nodeCoordSnd_fiberHomeomorph_nodeOfFlag f hC)).trans
-      (affineChart_coe 0)
-  have hεC : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hε.ne'
-  refine ⟨U, V₀,
-    { isOpen_source := hUo
-      mem_source := ⟨⟨mem_of_mem_nhds hN, hbV₀⟩, by simp [hZ₀, hW₀, hε]⟩
-      isOpen_base := hV₀o
-      contMDiffOn_gluingParam := ?_
-      isEmbedding := ?_
-      image_eq := ?_
-      fst_apply := fun _ _ ↦ rfl
-      apply_self := by
-        -- Fold the node coordinates back into `Z` and `W`, to rewrite with `hZ₀` and `hW₀`.
-        change (_, ε⁻¹ • (Z x₀, W x₀)) = _
-        rw [hZ₀, hW₀, Prod.mk_zero_zero, smul_zero]
-      notMem_range_iff := ?_
-      contMDiffOn_snd := ?_
-      isComplexLinear := ?_ }⟩
-  · exact contMDiffOn_const.mul ((Moduli.contMDiffOn_affineChart_coe _).mono fun b hb ↦
-      (hVP (Set.mk_mem_prod hb h0P)).2)
-  · -- On `U`, the chart is the embedding `Φ` followed by a continuous map.
-    have hΦU : IsEmbedding (U.domRestrict Φ) := hΦK.comp (IsEmbedding.inclusion hUK)
-    have hφc : Continuous (U.domRestrict fun y ↦ (proj h y, ε⁻¹ • (Z y, W y))) :=
-      ((continuous_proj h).comp continuous_subtypeVal).prodMk
-        ((((hZc.mono hUK).prodMk (hWc.mono hUK)).domRestrict).const_smul (ε⁻¹ : ℝ))
-    refine IsEmbedding.of_comp hφc (g := fun p : Moduli L × ℂ × ℂ ↦
-      (p.1, (((ε : ℂ) * p.2.1 : ℂ) : OnePoint ℂ), (((ε : ℂ) * p.2.2 : ℂ) : OnePoint ℂ)))
-      (continuous_fst.prodMk
-        ((continuous_coe.comp (continuous_const.mul (continuous_fst.comp continuous_snd))).prodMk
-          (continuous_coe.comp (continuous_const.mul (continuous_snd.comp continuous_snd))))) ?_
-    convert hΦU using 1
-    funext ⟨y, hy⟩
-    simp only [Function.comp_apply, Set.domRestrict_apply, Φ, Prod.smul_mk, Prod.mk.injEq,
-      true_and, Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hε.ne',
-      Complex.ofReal_one, one_mul]
-    exact ⟨hfin₁ y (hUK hy), hfin₂ y (hUK hy)⟩
-  · ext ⟨b, z, w⟩
-    simp only [Set.mem_image, mem_nodeModel_iff]
-    constructor
-    · rintro ⟨y, ⟨⟨hyN, hyV⟩, hZy, hWy⟩, hy⟩
-      simp only [Prod.smul_mk, Prod.mk.injEq] at hy
-      obtain ⟨rfl, rfl, rfl⟩ := hy
-      have hyK : y ∈ K := hUK ⟨⟨hyN, hyV⟩, hZy, hWy⟩
-      refine ⟨hyV, ?_, ?_, ?_⟩
-      · rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hε.le)]
-        exact (inv_mul_lt_one₀ hε).2 hZy
-      · rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hε.le)]
-        exact (inv_mul_lt_one₀ hε).2 hWy
-      · rw [l.proj_coordQuad_node_eq_coe_mul f h (hfin₁ y hyK).symm (hfin₂ y hyK).symm,
-          affineChart_coe, Complex.real_smul, Complex.real_smul]
-        push_cast
-        ring
-    · rintro ⟨hb, hz, hw, hzw⟩
-      have hq : (b, (ε : ℂ) * z, (ε : ℂ) * w) ∈ V₀ ×ˢ P := by
-        refine Set.mk_mem_prod hb (hεP ?_)
-        simp only [Metric.mem_ball, Prod.dist_eq, dist_zero_right, norm_mul, Complex.norm_real,
-          Real.norm_of_nonneg hε.le, max_lt_iff]
-        exact ⟨mul_lt_of_lt_one_right hε hz, mul_lt_of_lt_one_right hε hw⟩
-      obtain ⟨y, hyN, rfl, h₁, h₂⟩ := (hVP hq).1 (by
-        rw [mul_mul_mul_comm, hzw, ← mul_assoc, ← sq, mul_inv_cancel₀ (pow_ne_zero 2 hεC),
-          one_mul])
-      have hZy : Z y = ε * z := by simp only [Z, h₁, affineChart_coe]
-      have hWy : W y = ε * w := by simp only [W, h₂, affineChart_coe]
-      refine ⟨y, ⟨⟨hyN, hb⟩, ?_, ?_⟩, ?_⟩
-      · rw [hZy, norm_mul, Complex.norm_real, Real.norm_of_nonneg hε.le]
-        exact mul_lt_of_lt_one_right hε hz
-      · rw [hWy, norm_mul, Complex.norm_real, Real.norm_of_nonneg hε.le]
-        exact mul_lt_of_lt_one_right hε hw
-      · -- Fold the node coordinates back into `Z` and `W`, to rewrite with `hZy` and `hWy`.
-        change (proj h y, ε⁻¹ • (Z y, W y)) = _
-        rw [hZy, hWy, Prod.smul_mk, Complex.real_smul, Complex.real_smul, ← mul_assoc, ← mul_assoc,
-          ← Complex.ofReal_mul, inv_mul_cancel₀ hε.ne', Complex.ofReal_one, one_mul, one_mul]
-  · -- The nodes in `U` are the points where both node coordinates vanish.
-    intro y hy
-    have hyK := hUK hy
-    obtain ⟨hnl, hs₁, hs₂⟩ := (hKP hyK).2.2.1
-    rw [Subtype.range_coe, Set.mem_compl_iff, not_not, Prod.smul_mk, Prod.mk_eq_zero,
-      smul_eq_zero, smul_eq_zero]
-    simp only [inv_eq_zero, hε.ne', false_or]
-    constructor
-    · intro hyN
-      refine ⟨by_contra fun hz ↦ ?_, by_contra fun hw ↦ ?_⟩
-      · exact fibreCoordChart_source_subset_compl_nodeLocus h _
-          (hs₁ fun h' ↦ hz (coe_injective ((hfin₁ y hyK).trans h'))) hyN
-      · exact fibreCoordChart_source_subset_compl_nodeLocus h _
-          (hs₂ fun h' ↦ hw (coe_injective ((hfin₂ y hyK).trans h'))) hyN
-    · rintro ⟨hz, hw⟩
-      exact hnl ((hfin₁ y hyK).symm.trans (congrArg _ hz))
-        ((hfin₂ y hyK).symm.trans (congrArg _ hw))
-  · exact (contDiff_const_smul (𝕜 := ℝ) (F := ℂ × ℂ) (ε⁻¹ : ℝ)).contMDiff.comp_contMDiffOn
-      (hsm.mono fun y hy ↦ (hKP (hUK hy)).1.1)
-  · intro y hy
-    have hd : MDifferentiableAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
-        𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y : curveSmoothLocus L ↦
-          (affineChart (l.nodeCoordFst f y), affineChart (l.nodeCoordSnd f y))) y :=
-      (((hsm.mono fun y hy ↦ (hKP (hUK hy)).1.1) y hy).contMDiffAt
-        ((hUo.preimage continuous_subtypeVal).mem_nhds hy)).mdifferentiableAt (by simp)
-    have := hlin y (hKP (hUK hy)).1.2
-    -- The coordinates of the chart are a constant multiple of the pair of node coordinates.
-    change IsComplexLinear _ _ ((mfderiv _ _ (ε⁻¹ • fun y : curveSmoothLocus L ↦
-      (affineChart (l.nodeCoordFst f y), affineChart (l.nodeCoordSnd f y))) y).toLinearMap ∘ₗ _)
-    rw [const_smul_mfderiv hd]
-    exact this.smul ε⁻¹
-
-
 end TreeCurve
-
-open OnePoint TauCeti NodalGluing in
-open scoped Manifold Moduli in
-/-- **The universal curve has a node chart at every point of the node locus.** For every point
-`x` of `nodeLocus L`, some map `φ : Moduli (Option L) → Moduli L × ℂ × ℂ` over the base is a node
-chart at `x` of the universal curve, with projection `proj`, smooth locus `curveSmoothLocus L`
-and the complex structures `curveSmoothLocusVerticalStructure` of its fibres: it sends an open
-neighbourhood `U` of `x` homeomorphically onto `nodeModel V t` for an open set `V` of the base and
-a smooth function `t`.
-
-The point `x` is the node of a flag `f` of a stable tree `C` of its base point
-(`TreeCurve.exists_toModuli_eq`, `TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff`), and the chart
-is that of `TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag`, made of the node coordinates
-of `f`, with `t` a constant multiple of the gluing parameter of `f`. -/
-theorem exists_isNodeChart_of_mem_nodeLocus {L : Type*} [Fintype L]
-    [hL : Fact (3 ≤ Fintype.card L)] {x : Moduli (Option L)} (hx : x ∈ nodeLocus L) :
-    ∃ (U : Set (Moduli (Option L))) (V : Set (Moduli L)) (t : Moduli L → ℂ)
-      (φ : Moduli (Option L) → Moduli L × ℂ × ℂ),
-      IsNodeChart 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out)
-        ((↑) : curveSmoothLocus L → Moduli (Option L)) curveSmoothLocusVerticalStructure
-        x U V t φ := by
-  classical
-  obtain ⟨C, hC, hCx⟩ := TreeCurve.exists_toModuli_eq (proj hL.out x)
-  obtain ⟨p, hp⟩ := (TreeCurve.fiberHomeomorph hC).surjective ⟨x, hCx.symm⟩
-  have hpN : p ∈ Set.range (nodeOfFlag C.data) := by
-    rw [← nodeSet_eq_range_nodeOfFlag, ← TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff hC, hp]
-    exact hx
-  obtain ⟨f, rfl⟩ := hpN
-  obtain ⟨ε, -, U, V, hφ⟩ := TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag hC f
-  rw [hp] at hφ
-  exact ⟨U, V, _, _, hφ⟩
 
 end StableCurve
 
