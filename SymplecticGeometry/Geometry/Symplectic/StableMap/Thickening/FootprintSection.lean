@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
-import SymplecticGeometry.Topology.Maps.Open
+import TauCeti.Topology.Maps.LocalSections
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import Mathlib.Topology.Maps.Strict.Basic
 
@@ -541,7 +541,7 @@ maps of the data of `B \ A` to the thickened space of `A`.
 
 Each point `d` of the zero set has a section of the footprint map near its image that passes
 through `d` and is continuous there (`thickened.continuousAt_extend`), so the footprint map is
-open by `IsOpenMap.of_sections_nhds`.
+open by `IsOpenMap.of_local_sections`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem isOpenMap_footprintMap_of_ne_empty
@@ -551,7 +551,7 @@ theorem isOpenMap_footprintMap_of_ne_empty
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
     IsOpenMap (footprintMap (Jfam := Jfam) (β := β) h) := by
   obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hA₀
-  refine IsOpenMap.of_sections_nhds fun d ↦ ?_
+  refine IsOpenMap.of_local_sections fun d ↦ ?_
   obtain ⟨O, hO, hdO, s, hs, hsO, hcont⟩ :=
     thickened.continuousAt_extend hJ hA ⟨α, hα⟩ h h𝒰 hB d
   exact ⟨s, hcont, hs, Filter.mem_of_superset (hO.mem_nhds hdO) hsO⟩
