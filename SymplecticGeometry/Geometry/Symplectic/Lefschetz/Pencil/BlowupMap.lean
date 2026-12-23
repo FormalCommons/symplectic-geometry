@@ -269,8 +269,9 @@ theorem contMDiffAt_pencilMap
     obtain ⟨y, -, rfl⟩ := (mem_exceptionalDivisor_iff c).1 h
     exact mem_range_self y)
   -- Near `x`, the pencil map is `π` composed with a lift of the blowdown to `B.complOpens`.
-  obtain ⟨f, hfl, hf, -⟩ :=
-    exists_isLocalDiffeomorphAt_lift_blowdown c hD ((blowdown_mem_complOpens_iff hD).2 hx)
+  obtain ⟨f, -, hfl, hf⟩ :=
+    (isLocalDiffeomorphAt_blowdown_real c hD).exists_subtypeVal_comp_eventuallyEq
+      ((blowdown_mem_complOpens_iff hD).2 hx)
   exact ((hπs (f x)).comp x hfl.contMDiffAt).congr_of_eventuallyEq
     (pencilMap_eventuallyEq_comp hD hf)
 
@@ -321,7 +322,8 @@ theorem isRegularPoint_pencilMap_iff {x : Blowup c} (hx : x ∉ exceptionalDivis
     (hB : blowdown c x ∈ B.complOpens) :
     IsRegularPoint 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (pencilMap c π g) x ↔
       IsRegularPoint 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π ⟨blowdown c x, hB⟩ := by
-  obtain ⟨f, hfd, hf, hfx⟩ := exists_isLocalDiffeomorphAt_lift_blowdown c hx hB
+  obtain ⟨f, hfx, hfd, hf⟩ :=
+    (isLocalDiffeomorphAt_blowdown_real c hx).exists_subtypeVal_comp_eventuallyEq hB
   have hh := pencilMap_eventuallyEq_comp (π := π) (g := g) hx hf
   rw [← hfx, ← hfd.isRegularPoint_comp_iff (by simp)]
   exact ⟨fun h ↦ h.congr_of_eventuallyEq hh.symm, fun h ↦ h.congr_of_eventuallyEq hh⟩

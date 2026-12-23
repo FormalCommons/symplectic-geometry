@@ -291,13 +291,11 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
       (hZ0 ▸ (w α).point_inr_mem_markNbhd _ _ k : Z 0 ∈ x.markNbhd w α k))]
     with t htV htK htN
   obtain ⟨-, hζr, hζu⟩ := hζ t htV
-  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨htN, ?_⟩, fun z ⟨hz, hzt⟩ ↦ ?_⟩
+  refine (w α).markNbhd_inter_eq_singleton_of_forall_mem_closure_diff _ _ htN ?_ ?_
+    fun z hz hzt ↦ htK z hz (mem_transversePoints.1 hzt)
   · rw [mem_transversePoints, ← hp]
     exact hζr
-  · have hzW : z ∈ interior (Sigma.mk m.1 '' W) := by
-      by_contra h
-      exact htK z ⟨subset_closure hz, h⟩ (mem_transversePoints.1 hzt)
-    obtain ⟨z', hz'W, rfl⟩ := interior_subset hzW
+  · rintro _ ⟨z', hz'W, rfl⟩ hzt
     rw [mem_transversePoints, ← hp] at hzt
     exact congrArg (Sigma.mk m.1) (hζu z' hz'W hzt)
 

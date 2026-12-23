@@ -986,16 +986,6 @@ theorem isLocalDiffeomorphAt_blowdown_real {z : Blowup c} (hz : z ∉ exceptiona
   (blowdownRealDiffeomorph c).isLocalDiffeomorphAt_of_coe_eq
     (fun v ↦ (coe_blowdownRealDiffeomorph_apply c v).symm) ⟨z, by simpa using hz⟩
 
-/-- Off the exceptional divisor, the blowdown lifts near the point to a local diffeomorphism of
-real manifolds into each open subset `W` of `M` that contains the blowdown of the point. -/
-theorem exists_isLocalDiffeomorphAt_lift_blowdown {W : Opens M} {z : Blowup c}
-    (hz : z ∉ exceptionalDivisor c) (hW : blowdown c z ∈ W) :
-    ∃ f : Blowup c → W, IsLocalDiffeomorphAt 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ f z ∧
-      Subtype.val ∘ f =ᶠ[𝓝 z] blowdown c ∧ f z = ⟨blowdown c z, hW⟩ := by
-  obtain ⟨f, hfl, hf⟩ :=
-    (isLocalDiffeomorphAt_blowdown_real c hz).exists_subtypeVal_comp_eventuallyEq hW
-  exact ⟨f, hfl, hf, Subtype.ext hf.eq_of_nhds⟩
-
 open scoped TauCeti.ComplexManifold in
 /-- On the range of `inr`, the map `lift c` to the model is a local diffeomorphism of real
 manifolds. -/
