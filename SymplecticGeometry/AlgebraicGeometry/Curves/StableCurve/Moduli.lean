@@ -174,6 +174,12 @@ theorem normalizedCoords_apply_self (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fi
   rw [normalizedCoords_def, dite_eq_left (mem_range_self k)]
   simp
 
+/-- The normalized coordinates of the three normalizing labels are distinct: they are `0`, `1`,
+`∞`. -/
+theorem injective_normalizedCoords_apply_self (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fin 3 ↪ L) :
+    Injective fun k ↦ normalizedCoords w t (t k) :=
+  Fin.injective_three_iff.2 (by simp)
+
 /-- The normalized coordinate of a label that is not one of the three normalizing labels is a
 value of the vector of cross ratios. -/
 theorem normalizedCoords_of_notMem (w : (Fin 4 ↪ L) → OnePoint ℂ) {t : Fin 3 ↪ L} {i : L}

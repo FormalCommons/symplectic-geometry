@@ -160,13 +160,8 @@ theorem exists_normalizedCoords_ne_of_two_pairs {w : (Fin 4 ↪ L) → OnePoint 
     have : ∀ k l : Fin 4, ∃ n, n ≠ k ∧ n ≠ l := by decide
     exact this k l
   -- The normalizing labels have the distinct coordinates `0`, `1`, `∞`.
-  have hinj : Injective fun m : Fin 3 ↦ normalizedCoords w t (t m) := by
-    have hv : (fun m : Fin 3 ↦ normalizedCoords w t (t m)) =
-        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] :=
-      funext (normalizedCoords_apply_self w t)
-    rw [hv]
-    exact Fin.injective_three_iff.2 (by simp)
-  obtain ⟨m, hmk, hmn⟩ := hinj.exists_apply_ne_and_ne (by decide)
+  obtain ⟨m, hmk, hmn⟩ :=
+    (injective_normalizedCoords_apply_self w t).exists_apply_ne_and_ne (by decide)
     (normalizedCoords w t (q k)) (normalizedCoords w t (q n))
   refine ⟨m, fun i hi ↦ ?_⟩
   by_cases h : i = k ∨ i = l
@@ -415,8 +410,7 @@ theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ m
   -- A cluster of at least two labels: those with the normalized coordinate of `a`.
   obtain ⟨a, b, hab, hne⟩ := not_injective_iff.1 hinj
   -- Two labels of `t` lie outside the cluster, since their normalized coordinates are distinct.
-  have ht : Injective fun k ↦ normalizedCoords w t (t k) := Fin.injective_three_iff.2 (by simp)
-  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 ht
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 (injective_normalizedCoords_apply_self w t)
   obtain ⟨j₁, j₂, hj, hj₁, hj₂⟩ : ∃ j₁ j₂, j₁ ≠ j₂ ∧ normalizedCoords w t j₁ ≠
       normalizedCoords w t a ∧ normalizedCoords w t j₂ ≠ normalizedCoords w t a := by
     by_cases h0 : normalizedCoords w t (t 0) = normalizedCoords w t a
