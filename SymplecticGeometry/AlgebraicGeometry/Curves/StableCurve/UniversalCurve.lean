@@ -1301,16 +1301,10 @@ theorem crossRatios_optionQuad_eq_infty_of_pointToward {D : TreeCurve (Option L)
     (haa' : a ≠ a') (ha' : a' ∈ A ↔ a ∈ A) (hb : b ∈ A ↔ a ∉ A) :
     D.crossRatios (optionQuad b a a' hba hba' haa') = OnePoint.infty := by
   have hn (e : L) : D.pointToward v none ≠ D.pointToward v (some e) := by
-    by_cases he : e ∈ A
-    · rw [hA e he]; exact h₁
-    · rw [hAc e he]; exact h₂
+    by_cases he : e ∈ A <;> simp [hA, hAc, he, h₁, h₂]
   have hside : D.pointToward v (some a') = D.pointToward v (some a) ∧
       D.pointToward v (some b) ≠ D.pointToward v (some a) := by
-    by_cases haA : a ∈ A
-    · rw [hA a haA, hA a' (ha'.2 haA), hAc b fun h ↦ hb.1 h haA]
-      exact ⟨rfl, hP.symm⟩
-    · rw [hAc a haA, hAc a' (mt ha'.1 haA), hA b (hb.2 haA)]
-      exact ⟨rfl, hP⟩
+    by_cases haA : a ∈ A <;> simp [hA, hAc, haA, ha', hb, hP, hP.symm]
   simp only [crossRatios_eq_infty_iff_of_pairwise_ne (v := v), coe_optionQuad, Matrix.cons_val,
     hn, hside, ne_eq, not_false_eq_true]
 
