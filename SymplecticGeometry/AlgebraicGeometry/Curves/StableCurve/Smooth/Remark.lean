@@ -148,6 +148,9 @@ read off its fibre coordinate there, which gives smoothness.
 * `SymplecticGeometry.StableCurve.coe_remarkMoveLift`,
   `SymplecticGeometry.StableCurve.contMDiffOn_remarkMoveLift`: at the positions in
   `remarkChartSet h τ`, the lift is `remarkMove`, and it is smooth in the pair and the point.
+* `SymplecticGeometry.StableCurve.exists_isOpen_contMDiffOn_remark`: an open set around a base
+  point with its own marks, at whose positions the tree with moved marks is stable, `remarkBase`
+  is smooth, and the lift is `remarkMove` and smooth.
 
 ## References
 
@@ -1146,6 +1149,45 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
       (by rw [← fst_fibreCoordChart h t, hchart₀]))
     (hA.contMDiffWithinAt.congr_of_eventuallyEq (hchart.mono fun z hz ↦ by dsimp only; rw [hz])
       (by rw [hchart₀]))
+
+/-- **Moving the marks near a base point is smooth off the nodes.** For every
+`b₀ : Moduli (K ⊕ M)` there is an open set `U` of pairs `(b, y)` that contains `b₀` with the
+values at `b₀` of the sections of the marks `inr j`, such that, at the positions in `U`:
+* for every stable tree `C` that represents `b`, the tree with the marks moved to `(b, y)` is
+  stable, so `remarkMove_eq_fiberHomeomorph`, `remarkFiberHomeomorph` and
+  `remarkMove_mem_nodeLocus_iff` apply there;
+* `remarkBase h` is smooth on them;
+* for `x` in the smooth locus over `b`, `remarkMoveLift h (b, y) x` is `remarkMove h (b, y) x`;
+* `((b, y), x) ↦ remarkMoveLift h (b, y) x` is smooth on the pairs with `x` over `b`.
+
+The set is `remarkChartSet h t` for triples `t` given by
+`exists_mem_remarkChartSet_markSection`. -/
+theorem exists_isOpen_contMDiffOn_remark [Fact (3 ≤ Fintype.card (K ⊕ M))]
+    (b₀ : Moduli (K ⊕ M)) :
+    ∃ U : Set (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))), IsOpen U ∧
+      (b₀, fun j ↦ markSectionSmoothLocus (.inr j) b₀) ∈ U ∧
+      (∀ p (hp : p ∈ U ∩ remarkPositions h) {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+        (hb : C.toModuli hC = p.1), (remarkTree hC hp.2 hb).IsStable) ∧
+      ContMDiffOn (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
+          (ModelWithCorners.pi fun _ : M ↦
+            𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))) ∞ (remarkBase h)
+        (U ∩ remarkPositions h) ∧
+      (∀ p ∈ U ∩ remarkPositions h, ∀ x : curveSmoothLocus (K ⊕ M), proj h x = p.1 →
+        (remarkMoveLift h p x : Moduli (Option (K ⊕ M))) = remarkMove h p x) ∧
+      ContMDiffOn ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
+          (ModelWithCorners.pi fun _ : M ↦
+            𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))).prod
+            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)))
+        (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ)) ∞
+        (fun z : (Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))) × curveSmoothLocus (K ⊕ M) ↦
+          remarkMoveLift h z.1 z.2)
+        {z | z.1 ∈ U ∩ remarkPositions h ∧ proj h z.2 = z.1.1} := by
+  obtain ⟨t, ht⟩ := exists_mem_remarkChartSet_markSection h b₀
+  exact ⟨remarkChartSet h t, isOpen_remarkChartSet t, ht,
+    fun _ hp _ hC hb ↦ isStable_remarkTree_of_mem_remarkChartSet hp.2 hp.1 hC hb,
+    contMDiffOn_remarkBase.mono Set.inter_subset_right, fun _ hp _ hx ↦ coe_remarkMoveLift hp hx,
+    contMDiffOn_remarkMoveLift t⟩
 
 end SmoothRemarkMove
 
