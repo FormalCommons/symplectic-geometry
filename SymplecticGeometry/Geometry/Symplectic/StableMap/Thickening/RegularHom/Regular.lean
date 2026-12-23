@@ -85,7 +85,7 @@ omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- Regularity for perturbation terms related by an isomorphism of nodal curves, for structures
 `Jfam p` and `Jfam q` of a family at equal parameters. A step of
 `isRegularAt_regPerturbation_iff_of_hom`, whose two terms are for `Jfam x.p` and `Jfam y.p`. -/
-private theorem isRegularAt_comp_iso_iff_of_eq [I.Boundaryless] {ι ι' Flag Flag' : Type*}
+private theorem isRegularAt_comp_iso_iff_of_eq {ι ι' Flag Flag' : Type*}
     {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
     [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] {C' : ι' → Type*} [∀ i, TopologicalSpace (C' i)]
     [∀ i, ChartedSpace ℂ (C' i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (C' i)]
@@ -105,7 +105,7 @@ maps.** For an arrow `f : x ⟶ y` of thickened maps and a family `w` of unfoldi
 are a regular point (`StableMap.IsRegularAt`, for the nodes of the curve of `x`) of
 `ThickenedMap.regPerturbation x` for the transported family exactly when the map and the vectors
 of `y` are one of `ThickenedMap.regPerturbation y w`, for the nodes of the curve of `y`. -/
-theorem isRegularAt_regPerturbation_iff_of_hom [I.Boundaryless] (f : x ⟶ y)
+theorem isRegularAt_regPerturbation_iff_of_hom (f : x ⟶ y)
     (w : ∀ α : A, α.val.chart.Unfolding (y.b α)) :
     IsRegularAt x.curve.data (x.regPerturbation fun α ↦ (b_eq_of_hom f α).symm ▸ w α) x.u x.e ↔
       IsRegularAt y.curve.data (y.regPerturbation w) y.u y.e := by
@@ -120,7 +120,7 @@ of thickened maps.** For an arrow `f : x ⟶ y` of thickened maps, there is a fa
 at the points `x.b α` for which the map and the vectors of `x` are a regular point of
 `ThickenedMap.regPerturbation x` exactly when there is a family at the points `y.b α` for which
 those of `y` are one of `ThickenedMap.regPerturbation y`. -/
-theorem exists_isRegularAt_regPerturbation_iff_of_hom [I.Boundaryless] (f : x ⟶ y) :
+theorem exists_isRegularAt_regPerturbation_iff_of_hom (f : x ⟶ y) :
     (∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e) ↔
       ∃ w : ∀ α : A, α.val.chart.Unfolding (y.b α),

@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
-import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 
@@ -51,7 +50,9 @@ minus the class of the cylinder against the constant one
 class of `w'` against `w`: a reparametrization does not change the class
 (`ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left`), and the class of
 `w.symm.trans w'` against the constant cylinder is that of `w'` against `w`
-(`ContinuousMap.Homotopy.cylinderHomologyClass_symm_trans_refl`).
+(`ContinuousMap.Homotopy.cylinderHomologyClass_symm_trans_refl`). The glued square and that class
+come together from
+`ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`.
 
 The identification of the glued square with the reparametrized cylinder `w.symm.trans w'` follows
 the proof of Tau Ceti's
@@ -103,16 +104,10 @@ theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
     torusClutchingNumber G' (J.toContMDiff n).toContinuousComplexStructure.Fiber T =
       h.chernHomologyHom G (w'.cylinderHomologyClass w) := by
   rw [Homotopy.cylinderHomologyClass_swap, map_neg]
-  -- On the unit square `T` is the cylinder `w.symm.trans w'` from `y` to itself, reparametrized
-  -- by `Path.transReparam id id`.
-  let v := (w.symm.trans w').reparamTime (Path.transReparam id id)
-    Path.continuous_transReparam_id_id
-    (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl)
-  -- The class of `v` against the constant cylinder is that of `w'` against `w`.
-  have hv :
-      v.cylinderHomologyClass (ContinuousMap.Homotopy.refl y) = w'.cylinderHomologyClass w := by
-    rw [Homotopy.cylinderHomologyClass_reparamTime_left,
-      Homotopy.cylinderHomologyClass_symm_trans_refl]
+  -- On the unit square `T` is a cylinder `v` from `y` to itself whose class against the constant
+  -- cylinder is that of `w'` against `w`.
+  obtain ⟨v, hvT, hv⟩ :=
+    Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq w w' h₀ hw hw'
   have hclass : w.cylinderHomologyClass w' = freeLoopTorusClassHom M _ (Additive.ofMul
       (HomotopyGroup.homeomorphEquiv (AddCircle.freeLoopHomeomorphCircle M) y
         v.toHomotopyGroup)) := by
@@ -132,8 +127,7 @@ theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
     _root_.GenLoop.map_apply, GenLoop.coe_coe,
     ContinuousMap.coe_mk, AddCircle.freeLoopHomeomorphCircle_apply,
     homeomorphCircle_symm_unitToCircle, Homotopy.equivGenLoop_apply, hT]
-  exact (Homotopy.reparamTime_symm_trans_apply_eq_rectangleTrans w w' h₀ hw hw' _
-    (z 1).property).symm
+  exact (hvT _ _ (z 1).property).symm
 
 end TauCeti.SmoothTwoForm
 
