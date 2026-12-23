@@ -101,6 +101,7 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 /-! ### The extra marks and their corrections -/
 
 /-- The `k`-th extra mark of `α` for `γ • x` is the extra mark of label `(γ α).symm k` of `x`. -/
+@[simp]
 theorem smul_extraMarkPoint (k : Fin α.val.2.r) :
     (γ • x).extraMarkPoint α k = x.extraMarkPoint α ((γ α).symm k) := by
   refine Subtype.ext ?_
@@ -179,6 +180,7 @@ private theorem smul_markCorrection_of_notMem_range (k : Fin α.val.2.r)
 
 /-- The correction of the `k`-th extra mark of `α` for `γ • x` is that of the extra mark of
 label `(γ α).symm k` of `x`: the two marks are the same point of the same pre-trajectory. -/
+@[simp]
 theorem smul_markCorrection (k : Fin α.val.2.r)
     (d : TangentSpace I (x.u (x.extraMarkPoint α ((γ α).symm k))) × (Fin n → ℝ)) :
     (γ • x).markCorrection α k d = x.markCorrection α ((γ α).symm k) d := by
