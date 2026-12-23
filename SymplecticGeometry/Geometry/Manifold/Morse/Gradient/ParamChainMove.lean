@@ -46,15 +46,15 @@ this case the file defines a second property of `P`,
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.isDeterminedByLastEntrance_zero`: every map whose values are
-  chains through one box has this property, since the first point is the entrance point moved
-  back by the transition time `D.T 0`.
+  chains through one box has the property `IsDeterminedByLastEntrance`, since the first point
+  is the entrance point moved back by the transition time `D.T 0`.
 * `SymplecticGeometry.BoxChainData.isIndependentOfExitAtBrokenLast_zero`: a map whose values at
   `τ = 0` are the broken chains of `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`
   has the property `IsIndependentOfExitAtBrokenLast`.
 * `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonpos`,
   `BoxChainData.IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg`:
   the theorems `exists_update_negGradientFlow_eq_of_nonpos` and `…_of_nonneg` for box parameters
-  `τ ∈ [0, a] ^ (k + 1)` with `0 < τ k`, under this property.
+  `τ ∈ [0, a] ^ (k + 1)` with `0 < τ k`, under `IsDeterminedByLastEntrance`.
 
 ## References
 
