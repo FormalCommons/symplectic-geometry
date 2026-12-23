@@ -42,7 +42,7 @@ open scoped unitInterval Topology.Homotopy
 
 namespace TauCeti
 
-variable {X : Type} [TopologicalSpace X] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℂ F]
+variable {X : Type*} [TopologicalSpace X] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℂ F]
   [FiniteDimensional ℂ F] (E : X → Type*) [∀ x, AddCommGroup (E x)] [∀ x, Module ℂ (E x)]
   [∀ x, TopologicalSpace (E x)] [TopologicalSpace (TotalSpace F E)] [FiberBundle F E]
   [VectorBundle ℂ F E] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul ℂ (E x)]
