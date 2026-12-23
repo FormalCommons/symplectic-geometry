@@ -184,41 +184,6 @@ theorem isDeterminedByLastEntrance_zero {Y : Type*} {a : ℝ} {S : Set Y} {I : S
         (hP (τ, y, v) ⟨hτ, hy, hv⟩) (hP (τ', y, v') ⟨hτ', hy, hv'⟩) he, Subsingleton.elim _ _⟩
 
 variable {D} in
-/-- The first point and the first `k` pieces of the values of a map with the property
-`BoxChainData.IsDeterminedByLastEntrance`, at a given `y`, are determined by the last entrance
-point over the parameters that share their first `k` parameters with a given `τ`. -/
-private theorem IsDeterminedByLastEntrance.init_eq {Y : Type*} {k : ℕ} {a : ℝ} {S : Set Y}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hdet : D.IsDeterminedByLastEntrance k a S P) (τ : Fin (k + 1) → ℝ) {y : Y} (hy : y ∈ S) :
-    ∀ τ₁ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), Fin.init τ₁ = Fin.init τ →
-      ∀ τ₂ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), Fin.init τ₂ = Fin.init τ →
-        ∀ v₁ ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-          ∀ v₂ ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-            ((P (τ₁, y, v₁)).2.2 (Fin.last k)).1 = ((P (τ₂, y, v₂)).2.2 (Fin.last k)).1 →
-              (P (τ₁, y, v₁)).1 = (P (τ₂, y, v₂)).1 ∧
-                Fin.init (P (τ₁, y, v₁)).2.2 = Fin.init (P (τ₂, y, v₂)).2.2 :=
-  fun τ₁ h₁ e₁ τ₂ h₂ e₂ ↦
-    (D.isDeterminedByLastEntrance_def k a S P).1 hdet τ₁ h₁ τ₂ h₂ (e₁.trans e₂.symm) y hy
-
-variable {D} in
-/-- The same for a parametrization (`BoxChainData.IsParamChart`) and a `τ` whose first `k`
-parameters are positive, by `BoxChainData.IsParamChart.fst_eq_and_init_eq_of_fst_last_eq`. -/
-private theorem IsParamChart.init_eq (hΦ : D.ReadsFlow) {Y : Type*} [TopologicalSpace Y]
-    {k : ℕ} {a : ℝ} {S : Set Y} {G : Set (Chains M (k + 1))}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hP : D.IsParamChart Γ k a S G P) (ha₁ : a ≤ 1) {τ : Fin (k + 1) → ℝ}
-    (hpos : ∀ j, 0 < Fin.init τ j) {y : Y} (hy : y ∈ S) :
-    ∀ τ₁ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), Fin.init τ₁ = Fin.init τ →
-      ∀ τ₂ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), Fin.init τ₂ = Fin.init τ →
-        ∀ v₁ ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-          ∀ v₂ ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-            ((P (τ₁, y, v₁)).2.2 (Fin.last k)).1 = ((P (τ₂, y, v₂)).2.2 (Fin.last k)).1 →
-              (P (τ₁, y, v₁)).1 = (P (τ₂, y, v₂)).1 ∧
-                Fin.init (P (τ₁, y, v₁)).2.2 = Fin.init (P (τ₂, y, v₂)).2.2 :=
-  fun _ h₁ e₁ _ h₂ e₂ _ hv₁ _ hv₂ ↦
-    hP.fst_eq_and_init_eq_of_fst_last_eq hΦ ha₁ h₁ h₂ (e₁.trans e₂.symm) (e₁ ▸ hpos) hy hv₁ hv₂
-
-variable {D} in
 /-- The common step of the moves of the last exit point below: for a time `t ≤ 0`, if the point
 read from `(h (m (τ, y)) (τ k * Real.exp (-t)) v'', v'')` is the image of the last exit point of
 `P (τ, y, v)` under the flow for the time `t`, then moving that exit point by the flow for the
@@ -456,7 +421,8 @@ theorem IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonpos
             negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonpos_aux hΦ hP hΦk hρr hγr ha₁ hm hτ hb hy
-    (hdet.init_eq τ hy) hv ht hta htT
+    (fun τ₁ h₁ e₁ τ₂ h₂ e₂ ↦ (D.isDeterminedByLastEntrance_def k a S P).1 hdet τ₁ h₁ τ₂ h₂
+      (e₁.trans e₂.symm) y hy) hv ht hta htT
 
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization forward along its orbit, with earlier
@@ -496,7 +462,8 @@ theorem IsDeterminedByLastEntrance.exists_update_negGradientFlow_eq_of_nonneg
             negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) =
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonneg_aux hΦ hP hΦk hρr hγr ha₁ hm hτ hb hτT hy
-    (hdet.init_eq τ hy) hv ht hseg
+    (fun τ₁ h₁ e₁ τ₂ h₂ e₂ ↦ (D.isDeterminedByLastEntrance_def k a S P).1 hdet τ₁ h₁ τ₂ h₂
+      (e₁.trans e₂.symm) y hy) hv ht hseg
 
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization back along its orbit.** Let each `Φ j`
@@ -542,7 +509,9 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonpos (hΦ : D.R
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonpos_aux hΦ hP hΦk hρr hγr ha₁ hm
     (fun i _ ↦ Ioc_subset_Icc_self (hτ i trivial)) (hτ _ trivial).1 hy
-    (hP.init_eq hΦ ha₁ (fun j ↦ by simpa only [Fin.init] using (hτ _ trivial).1) hy) hv ht hta htT
+    (fun _ h₁ e₁ _ h₂ e₂ _ hv₁ _ hv₂ ↦ hP.fst_eq_and_init_eq_of_fst_last_eq hΦ ha₁ h₁ h₂
+      (e₁.trans e₂.symm) (e₁ ▸ fun j ↦ by simpa only [Fin.init] using (hτ _ trivial).1) hy hv₁
+      hv₂) hv ht hta htT
 
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization forward along its orbit.** Under the
@@ -581,7 +550,9 @@ theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg (hΦ : D.R
         P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v'') :=
   hE.exists_update_negGradientFlow_eq_of_nonneg_aux hΦ hP hΦk hρr hγr ha₁ hm
     (fun i _ ↦ Ioc_subset_Icc_self (hτ i trivial)) (hτ _ trivial).1 hτT hy
-    (hP.init_eq hΦ ha₁ (fun j ↦ by simpa only [Fin.init] using (hτ _ trivial).1) hy) hv ht hseg
+    (fun _ h₁ e₁ _ h₂ e₂ _ hv₁ _ hv₂ ↦ hP.fst_eq_and_init_eq_of_fst_last_eq hΦ ha₁ h₁ h₂
+      (e₁.trans e₂.symm) (e₁ ▸ fun j ↦ by simpa only [Fin.init] using (hτ _ trivial).1) hy hv₁
+      hv₂) hv ht hseg
 
 end BoxChainData
 
