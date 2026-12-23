@@ -27,7 +27,8 @@ class `ContinuousMap.Homotopy.cylinderHomologyClass w w'` of the two cylinders:
 
 * `IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom`: the clutching number
   of the glued torus, for every almost complex structure tamed by `σ` and every complex model, is
-  `-chernHomologyHom (w.cylinderHomologyClass w')`.
+  `chernHomologyHom (w'.cylinderHomologyClass w)`, the Chern homomorphism on the class of `w'`
+  against `w`.
 
 On the unit square the glued map is the cylinder `w.symm.trans w'` from `y` to itself,
 reparametrized in the homotopy parameter by `Path.transReparam id id`
@@ -74,9 +75,8 @@ the homotopy parameter as first coordinate.
 
 Then for every almost complex structure `J` tamed by a nondegenerate two-form `σ`, regarded at any
 smoothness level `n`, and every complex model fibre `G'`, the torus clutching number of the
-tangent bundle on `T` is `-chernHomologyHom (w.cylinderHomologyClass w')`, minus the Chern
-homomorphism of `σ` on the class of `w` against `w'`; equivalently, it is the Chern homomorphism on
-the class of `w'` against `w`. -/
+tangent bundle on `T` is `chernHomologyHom (w'.cylinderHomologyClass w)`, the Chern homomorphism
+of `σ` on the class of `w'` against `w`. -/
 theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
     (G' : Type*) [NormedAddCommGroup G'] [NormedSpace ℂ G'] [FiniteDimensional ℂ G']
     [Fact (finrank ℝ E = 2 * finrank ℂ G')] {σ : SmoothTwoForm I M} (h : σ.IsNondegenerate)
@@ -89,7 +89,8 @@ theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
     (hT : ∀ z, T z =
       rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((z 0 : ℝ), (z 1 : ℝ))) :
     torusClutchingNumber G' (J.toContMDiff n).toContinuousComplexStructure.Fiber T =
-      -h.chernHomologyHom G (w.cylinderHomologyClass w') := by
+      h.chernHomologyHom G (w'.cylinderHomologyClass w) := by
+  rw [Homotopy.cylinderHomologyClass_swap, map_neg]
   set ū := u ∘ Prod.map (fun s ↦ 1 - s) id
   have hglue (t : ℝ) : ū (1, t) = u' (0, t) := by simp [ū, h₀]
   -- On the unit square `T` is the cylinder `w.symm.trans w'` from `y` to itself, reparametrized
