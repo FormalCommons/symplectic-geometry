@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Carrier
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Orientation
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # The carrier vertex map on the chain induced on a subdivision
@@ -31,6 +32,13 @@ Sperner's lemma says that it is the identity.
   `(n + 1)`-simplex `σ` of `K`, the image of the chain induced by `σ` is a multiple of `σ`. Each
   simplex of `L` in the support of the induced chain lies in the convex hull of `σ`, so `λ` sends
   its vertices into `σ`; its image is then `0` or `±σ`.
+
+The proof adapts that of Tau Ceti's
+`TauCeti.OrderedSimplicialChain.subset_of_mem_support_map_subdivision`, for the abstract
+subdivision operator `TauCeti.subdivision`, to the geometric `subdivisionChain` and
+`carrierVertexMap`. It closes, as the first step of the proof of
+`TauCeti.OrderedSimplicialChain.map_comp_subdivision` does, with
+`TauCeti.OrderedSimplicialChain.eq_single_of_forall_mem_support_subset`.
 
 ## References
 
@@ -66,13 +74,12 @@ theorem map_carrierVertexMap_subdivisionChain_single (hLK : L.space ⊆ K.space)
       Finsupp.single σ (OrderedSimplicialChain.map ℤ (addSingletonsMap (carrierVertexMap hLK) hf)
         (n + 1) (subdivisionChain K L hL (Finsupp.single σ 1)) σ) := by
   refine OrderedSimplicialChain.eq_single_of_forall_mem_support_subset fun d hd => ?_
-  set x := subdivisionChain K L hL (Finsupp.single σ 1)
-  rw [← x.sum_single, map_finsuppSum] at hd
-  obtain ⟨t, ht, hdt⟩ := Finset.mem_biUnion.1 (Finsupp.support_sum hd)
+  obtain ⟨t, ht, hdt⟩ :=
+    OrderedSimplicialChain.exists_mem_support_val_eq_image_of_mem_support_map hd
   obtain ⟨σ', hσ', htσ⟩ :=
     exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain hL ht
   rw [Finset.mem_singleton.1 (Finsupp.support_single_subset hσ')] at htσ
-  rw [OrderedSimplicialChain.val_eq_image_of_mem_support_map_single _ hdt, coe_addSingletonsMap]
+  rw [hdt, coe_addSingletonsMap]
   intro w hw
   obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hw
   have hvσ := carrierVertexMap_mem_of_mem_convexHull hLK
