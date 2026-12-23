@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
+import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -16,6 +17,7 @@ import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -128,7 +130,11 @@ and `TangentBundle.mem_chart_source_iff`.
 * `MDifferentiableAt.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice`: on a boundaryless manifold
   modelled on a product `E₁ × E₂`, the differential at `y` of a map into a normed space, on a
   vector of the form `(0, w)`, is the derivative at the chart image of `y` of its slice in the
-  second factor, read in the extended chart at `y`, applied to `w`.
+  second factor, read in the extended chart at `y`, applied to `w`. The step from the chart to
+  the manifold is Tau Ceti's `MDifferentiableAt.fderiv_writtenInExtChartAt`. When the second
+  factor is a normed field `𝕜'` over `𝕜` and the slice is `𝕜'`-differentiable, the value is
+  `w • deriv m`, by `MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice`.
+  The slice of the inverse chart is continuous (`continuousAt_extChartAt_symm_slice`).
 
 ## References
 
@@ -612,31 +618,58 @@ open Filter Topology
 variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [NormedAddCommGroup E₂]
   [NormedSpace 𝕜 E₂] {J : ModelWithCorners 𝕜 (E₁ × E₂) H}
 
+/-- On a manifold modelled on a product `E₁ × E₂`, let `p` be the image of `y` in the extended
+chart at `y`. The slice `u ↦ (extChartAt J y).symm (p.1, u)` of the inverse of that chart is
+continuous at `p.2`. -/
+theorem continuousAt_extChartAt_symm_slice (y : M) :
+    ContinuousAt (fun u : E₂ ↦ (extChartAt J y).symm ((extChartAt J y y).1, u))
+      (extChartAt J y y).2 :=
+  ContinuousAt.comp (g := (extChartAt J y).symm) (f := fun u : E₂ ↦ ((extChartAt J y y).1, u))
+    (continuousAt_extChartAt_symm y) (continuous_const.prodMk continuous_id).continuousAt
+
 /-- On a boundaryless manifold modelled on a product `E₁ × E₂`, let `g` be a map into a normed
 space, differentiable at `y`, and let `p` be the image of `y` in the extended chart at `y`. If,
 near `p.2`, the slice `u ↦ g ((extChartAt J y).symm (p.1, u))` agrees with a map `m`
 differentiable at `p.2`, then the differential of `g` at `y` sends a vector `v` with `v.1 = 0` to
 the derivative of `m` at `p.2` applied to `v.2`. -/
 theorem MDifferentiableAt.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice [J.Boundaryless]
-    [IsManifold J 1 M] {g : M → F} (hg : MDifferentiableAt J 𝓘(𝕜, F) g y) {m : E₂ → F}
+    {g : M → F} (hg : MDifferentiableAt J 𝓘(𝕜, F) g y) {m : E₂ → F}
     (hm : DifferentiableAt 𝕜 m (extChartAt J y y).2)
     (heq : (fun u ↦ g ((extChartAt J y).symm ((extChartAt J y y).1, u))) =ᶠ[𝓝 (extChartAt J y y).2]
       m)
     (v : E₁ × E₂) (hv : v.1 = 0) :
     mfderiv J 𝓘(𝕜, F) g y v = fderiv 𝕜 m (extChartAt J y y).2 v.2 := by
   set p := extChartAt J y y
-  have h0 : fderiv 𝕜 (g ∘ (extChartAt J y).symm) p = mfderiv J 𝓘(𝕜, F) g y := by
-    refine (SymplecticGeometry.fderiv_comp_extChartAt_symm (mem_extChartAt_source y)).trans
-      (ContinuousLinearMap.ext fun u ↦ ?_)
-    exact congrArg (mfderiv J 𝓘(𝕜, F) g y) (tangentCoordChange_self (I := J) (v := u)
-      (mem_extChartAt_source y))
+  -- With a normed space as target, the coordinate expression is `g` after the inverse chart.
+  have hw : writtenInExtChartAt J 𝓘(𝕜, F) y g = g ∘ (extChartAt J y).symm := by
+    simp [writtenInExtChartAt]
   have hd : DifferentiableAt 𝕜 (g ∘ (extChartAt J y).symm) p := by
-    have := hg.differentiableWithinAt_writtenInExtChartAt
-    rwa [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ] at this
+    rw [← hw]
+    exact hg.differentiableAt_writtenInExtChartAt
   have h1 := hd.hasFDerivAt.comp p.2 (hasFDerivAt_prodMk_right (𝕜 := 𝕜) p.1 p.2)
   have h2 := hm.hasFDerivAt.congr_of_eventuallyEq heq
-  rw [← h0, show v = (0, v.2) from Prod.ext hv rfl]
+  rw [← hg.fderiv_writtenInExtChartAt, hw, show v = (0, v.2) from Prod.ext hv rfl]
   exact congrArg (· v.2) (h1.unique h2)
+
+variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜 𝕜'] [NormedSpace 𝕜' F]
+  [IsScalarTower 𝕜 𝕜' F] {J' : ModelWithCorners 𝕜 (E₁ × 𝕜') H}
+
+/-- On a boundaryless manifold over `𝕜` modelled on a product `E₁ × 𝕜'`, where `𝕜'` is a normed
+field over `𝕜`, let `g` be a map into a normed space over `𝕜'`, differentiable at `y`, and let
+`p` be the image of `y` in the extended chart at `y`. If, near `p.2`, the slice
+`u ↦ g ((extChartAt J' y).symm (p.1, u))` agrees with a map `m` that is `𝕜'`-differentiable at
+`p.2`, then the differential of `g` at `y` sends a vector `v` with `v.1 = 0` to
+`v.2 • deriv m p.2`. -/
+theorem MDifferentiableAt.mfderiv_apply_eq_smul_deriv_of_eventuallyEq_slice [J'.Boundaryless]
+    {g : M → F} (hg : MDifferentiableAt J' 𝓘(𝕜, F) g y) {m : 𝕜' → F}
+    (hm : DifferentiableAt 𝕜' m (extChartAt J' y y).2)
+    (heq : (fun u ↦ g ((extChartAt J' y).symm ((extChartAt J' y y).1, u))) =ᶠ[𝓝
+      (extChartAt J' y y).2] m)
+    (v : E₁ × 𝕜') (hv : v.1 = 0) :
+    (mfderiv J' 𝓘(𝕜, F) g y v : F) = v.2 • deriv m (extChartAt J' y y).2 := by
+  rw [hg.mfderiv_apply_eq_fderiv_of_eventuallyEq_slice (hm.restrictScalars 𝕜) heq v hv,
+    hm.fderiv_restrictScalars 𝕜, ContinuousLinearMap.coe_restrictScalars',
+    fderiv_eq_smul_deriv]
 
 end Slice
 
