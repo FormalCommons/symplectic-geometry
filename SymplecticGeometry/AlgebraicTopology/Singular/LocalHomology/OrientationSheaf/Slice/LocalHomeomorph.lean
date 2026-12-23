@@ -26,7 +26,7 @@ in the manifold interiors of `T'` and of `C'`, this file shows that the stalk is
 for `ν ∘ f` at `x`, correspond under the stalk maps of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `f` and for `f_C`, read
 through `TopCat.Sheaf.stalkPullbackIso`, with the identity on `k ⊗ o_F`
-(`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_pullback`).
+(`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_isLocalHomeomorph_apply`).
 
 The proof reads both stalk isomorphisms through normal slice charts. If `g : T' → T` is an open
 partial homeomorphism that agrees with `f` near `x` and `e` is a normal slice chart at `f x`, then
@@ -111,47 +111,27 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyIsoOfIsLocalHomeomorp
   have hr := hf.isLocalHomeomorph_restrictModelWithCornersInterior I₀ I rfl
   -- the product chart of `g.trans e` lands in the source of `g`, and `f` carries it to the
   -- product chart of `e` after `id × f_C`
-  have hsrc : ∀ p ∈ he'.productChart.source, (he'.productChart p) ∈ g.source ∧
-      (p.1, C.restrictPreimage f p.2) ∈ he.productChart.source ∧
-      f (he'.productChart p) = he.productChart (p.1, C.restrictPreimage f p.2) := by
-    intro p hp
-    rw [mem_productChart_source_iff] at hp
-    obtain ⟨⟨⟨hpg, hpe⟩, hpT⟩, ⟨hpt, hpgt⟩⟩ := hp
-    simp only [mem_preimage,
-      OpenPartialHomeomorph.coe_trans, Function.comp_apply] at hpgt hpt hpe
-    have hfp : f (p.2 : T') = g p.2 := hfg _ hpg
-    have hq : (p.1, (e (g p.2)).2) ∈ e.target := hpt
-    refine ⟨?_, ?_, ?_⟩
-    · rw [productChart_apply, OpenPartialHomeomorph.coe_trans_symm, Function.comp_apply]
-      exact g.map_target hpgt
-    · rw [mem_productChart_source_iff]
-      refine ⟨⟨?_, ?_⟩, ?_⟩
-      · simpa [hfp] using hpe
-      · exact (hf.mem_modelWithCorners_interior_iff I₀ I rfl _).2 hpT
-      · simpa [hfp] using hq
-    · rw [productChart_apply, productChart_apply, OpenPartialHomeomorph.coe_trans_symm,
-        OpenPartialHomeomorph.coe_trans, Function.comp_apply, Function.comp_apply,
-        hfg _ (g.map_target hpgt), g.right_inv hpgt]
-      simp [hfp]
+  have hg (p : he'.productChart.source) : he'.productChart p ∈ g.source :=
+    (he'.productChart_mem_source p.property).1
+  have hfΨ (p : he'.productChart.source) := he.apply_productChart_trans g hfg he' p.property
   have hj := he'.isOpenEmbedding_productChartInterior
   have p0mem := he'.mk_zero_mem_productChart_source_iff.2 ⟨hx', hxT'⟩
   have q0mem := he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩
   -- the map `W' → W` induced by `id × f_C`
   let a : C(he'.productChart.source, he.productChart.source) :=
     ⟨fun p ↦ ⟨((p : F × f ⁻¹' C).1, C.restrictPreimage f (p : F × f ⁻¹' C).2),
-      (hsrc p p.property).2.1⟩, by fun_prop⟩
+      he.mem_productChart_source_trans g hfg he' p.property⟩, by fun_prop⟩
   have hja : ∀ p, (r (he'.productChartInterior p) : T) = he.productChartInterior (a p) := fun p ↦
     -- `r` and `a` are `f` and `id × f_C` by definition
     (congrArg f (he'.coe_productChartInterior_apply p)).trans
-      ((hsrc p p.property).2.2.trans (he.coe_productChartInterior_apply (a p)).symm)
+      ((hfΨ p).trans (he.coe_productChartInterior_apply (a p)).symm)
   have hinj : Function.Injective (Prod.map (id : F → F) (C.restrictPreimage f) ∘
       (Subtype.val : he'.productChart.source → F × f ⁻¹' C)) := by
     intro p q hpq
     have h1 : a p = a q := Subtype.ext hpq
     have h2 : he'.productChart p = he'.productChart q := by
-      refine g.injOn (hsrc p p.property).1 (hsrc q q.property).1 ?_
-      rw [← hfg _ (hsrc p p.property).1, ← hfg _ (hsrc q q.property).1,
-        (hsrc p p.property).2.2, (hsrc q q.property).2.2]
+      refine g.injOn (hg p) (hg q) ?_
+      rw [← hfg _ (hg p), ← hfg _ (hg q), hfΨ p, hfΨ q]
       exact congrArg (fun z : he.productChart.source ↦ he.productChart (z : F × C)) h1
     exact hj.injective (Subtype.ext (by
       rw [coe_productChartInterior_apply, coe_productChartInterior_apply]
@@ -173,7 +153,7 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyIsoOfIsLocalHomeomorp
       fun p q hpq ↦ Subtype.ext (Subtype.ext (g.injOn p.property q.property (by
         rw [← hfg _ p.property, ← hfg _ q.property]; exact congrArg Subtype.val hpq)))
   let jS : C(he'.productChart.source, S) := ⟨fun p ↦ ⟨he'.productChartInterior p, by
-    simpa only [S, mem_preimage, coe_productChartInterior_apply] using (hsrc p p.property).1⟩,
+    simpa only [S, mem_preimage, coe_productChartInterior_apply] using (hg p)⟩,
     by fun_prop⟩
   have hjSpre : jS ⁻¹' {⟨⟨x, hxT'⟩, hxS⟩} ⊆ {⟨((0 : F), x), p0mem⟩} := fun p hp ↦
     he'.productChartInterior_preimage_singleton hx' hxT'
@@ -183,9 +163,9 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyIsoOfIsLocalHomeomorp
       localHomologyMap R a hapre (finrank ℝ E) ≫ (localHomologyIsoOfIsOpenEmbedding R
         he.productChart.open_source.isOpenEmbedding_subtypeVal
         ⟨((0 : F), C.restrictPreimage f x), q0mem⟩ (finrank ℝ E)).hom := by
-    rw [localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal, localHomologyMap_comp,
-      localHomologyIsoOfIsOpenEmbedding_hom]
-    exact localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _
+    rw [localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal, localHomologyMap_comp]
+    exact localHomologyIsoOfIsOpenEmbedding_hom_continuousMap R
+      ((ContinuousMap.subtypeVal _).comp a) hva _ _
   have hLHS : localHomologyMap R he'.productChartInterior
         (he'.productChartInterior_preimage_singleton hx' hxT')
         (finrank ℝ E) ≫
@@ -278,7 +258,7 @@ maps of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for 
 after `TopCat.Sheaf.stalkPullbackIso`. Then the stalk isomorphism
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` of `ν ∘ f` at `x` is that of
 `ν` at `f x`, followed by the identity on `k ⊗ o_F` tensored with the stalk map for `f_C`. -/
-theorem orientationSheafStalkEquiv_pullback {f : C(T', T)} (hf : IsLocalHomeomorph f)
+theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : IsLocalHomeomorph f)
     [ChartedSpace H' (f ⁻¹' C)] (h' : IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C))
     (x : f ⁻¹' C) (hxT : (x : T') ∈ I₀.interior T') (hxC : x ∈ I'.interior (f ⁻¹' C))
     (s : (orientationSheaf k T I).presheaf.stalk (f x)) :

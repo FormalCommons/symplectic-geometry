@@ -567,36 +567,28 @@ theorem localHomologyIsoOfIsLocalHomeomorph_prodMap_orientationLineCross [T1Spac
   have hP2 := ConcreteCategory.congr_hom hP
     (orientationLineCross k F (⟨y, hyg⟩ : U) a (u ⊗ₜ[k] c₀))
   simp only [Iso.trans_hom, ConcreteCategory.comp_apply] at hC hP2
-  have e1 : (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      (IsOpenEmbedding.id.prodMap hU.isOpenEmbedding_subtypeVal) ((0 : F), (⟨y, hyg⟩ : U))
-      (finrank ℝ F + a)).hom =
-      localHomologyMap (ModuleCat.of k k)
-        ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal U))
-        (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
-          (ContinuousMap.preimage_subtypeVal_singleton U ⟨y, hyg⟩).le) (finrank ℝ F + a) := by
-    rw [localHomologyIsoOfIsOpenEmbedding_hom]
-    exact localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _
+  -- the cross product commutes with excision onto `U` and with the map of `g` on `U`
+  have hex := localHomologyIsoOfIsOpenEmbedding_inv_orientationLineCross k F hU ⟨y, hyg⟩ a u
+    ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      hU.isOpenEmbedding_subtypeVal ⟨y, hyg⟩ a).hom c₀)
+  rw [Iso.hom_inv_id_apply] at hex
   have e2 : (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hidU ((0 : F), (⟨y, hyg⟩ : U))
       (finrank ℝ F + a)).hom =
       localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap gU)
         (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
-          (fun _ hz ↦ hgU.injective hz)) (finrank ℝ F + a) := by
-    rw [localHomologyIsoOfIsOpenEmbedding_hom]
-    exact localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _
+          (fun _ hz ↦ hgU.injective hz)) (finrank ℝ F + a) :=
+    localHomologyIsoOfIsOpenEmbedding_hom_continuousMap _ ((ContinuousMap.id F).prodMap gU) hidU _ _
   have e3 : (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hgU (⟨y, hyg⟩ : U) a).hom =
       localHomologyMap (ModuleCat.of k k) gU (S := {(⟨y, hyg⟩ : U)}) (T := {g y})
         (fun _ hz ↦ hgU.injective hz) a :=
-    localHomologyIsoOfIsOpenEmbedding_hom _ _ _ _
-  -- the cross product commutes with excision onto `U` and with the map of `g` on `U`
-  have hex := LinearMap.congr_fun
-    (localHomologyMap_subtypeVal_comp_orientationLineCross k F U ⟨y, hyg⟩ a) (u ⊗ₜ[k] c₀)
+    localHomologyIsoOfIsOpenEmbedding_hom_continuousMap _ gU hgU _ _
   have hmap := LinearMap.congr_fun (localHomologyMap_comp_orientationLineCross k F gU
     (y := (⟨y, hyg⟩ : U)) (y' := g y) (fun _ hz ↦ hgU.injective hz) a) (u ⊗ₜ[k] c₀)
-  simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul] at hex hmap
-  rw [← localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal _ hU.isOpenEmbedding_subtypeVal,
-    ← e1] at hex
+  simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul] at hmap
   rw [← e2, ← e3] at hmap
-  rw [← hex, hP2, hmap, hC]
+  rw [← Iso.inv_hom_id_apply (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      (IsOpenEmbedding.id.prodMap hU.isOpenEmbedding_subtypeVal) ((0 : F), (⟨y, hyg⟩ : U))
+      (finrank ℝ F + a)) (orientationLineCross k F y a _), hex, hP2, hmap, hC]
 
 /-- **Naturality of the cross product with the orientation line, through changes of degree.**
 For a continuous map `g : Y → Y'` with `g ⁻¹' {y'} ⊆ {y}`, the map of local homology of
