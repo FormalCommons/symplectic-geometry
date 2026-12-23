@@ -108,7 +108,7 @@ end CompactnessHypothesis
 
 /-! ### The gluing hypothesis -/
 
-variable [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless]
+variable [FiniteDimensional ℝ F] [T2Space M]
 
 variable (𝒰 : ∀ r, Set (CurveChart g n r)) (Jfam : P → SmoothAlmostComplexStructure I M)
   (bdP : Set P) (d : ℤ) (β : secondHomology M) [DecidableEq (UnfoldableDatum I M 𝒰)] in
@@ -210,7 +210,7 @@ section Mono
 
 variable {𝒰' : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰')]
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] in
+omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The identification of the thickened spaces of equal finite sets of data keeps the parameter. -/
 private theorem param_cast {A A' : Finset (Datum I M g n)} (h : A = A')
     (c : thickened Jfam g n β A) :
@@ -228,7 +228,7 @@ private theorem cast_mem_regLocus_iff {A A' : Finset (Datum I M g n)} (h : A = A
   subst h
   simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] in
+omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The identification of the thickened spaces of equal finite sets of data keeps the Kuranishi
 maps. -/
 private theorem kuranishi_cast {A A' : Finset (Datum I M g n)} (h : A = A') (a : Datum I M g n)
@@ -238,7 +238,7 @@ private theorem kuranishi_cast {A A' : Finset (Datum I M g n)} (h : A = A') (a :
   subst h
   simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] in
+omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The identification of the thickened spaces of equal finite sets of data keeps the zero sets
 of the Kuranishi maps. -/
 private theorem cast_mem_kuranishiZeroSet_iff {A A' B B' : Finset (Datum I M g n)} (hA : A = A')
@@ -249,7 +249,7 @@ private theorem cast_mem_kuranishiZeroSet_iff {A A' B B' : Finset (Datum I M g n
   subst hA hB
   simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] in
+omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The identifications of the thickened spaces of equal finite sets of data intertwine the
 footprint maps. -/
 private theorem footprintMap_cast {A A' B B' : Finset (Datum I M g n)} (hA : A = A')
@@ -268,7 +268,7 @@ variable (h𝒰 : ∀ r, 𝒰' r ⊆ 𝒰 r)
 private abbrev inclusion : UnfoldableDatum I M 𝒰' ↪ UnfoldableDatum I M 𝒰 :=
   Subtype.impEmbedding _ _ fun _ hα ↦ unfoldableCharts_mono h𝒰 _ hα
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [DecidableEq (UnfoldableDatum I M 𝒰)]
+omit [FiniteDimensional ℝ F] [T2Space M] [DecidableEq (UnfoldableDatum I M 𝒰)]
   [DecidableEq (UnfoldableDatum I M 𝒰')] in
 /-- A finite set of data of the smaller family and its image in the larger one have the same
 image in the data. -/
@@ -279,7 +279,7 @@ private theorem map_subtype_map_inclusion (S : Finset (UnfoldableDatum I M 𝒰'
   -- Both embeddings send a datum of `𝒰'` to its underlying datum.
   rfl
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] in
+omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- A product chart of the thickened space of the image of `T` in the larger family, whose second
 coordinate is the Kuranishi map of `T \ S`, gives one of the thickened space of `T` in the smaller
 family, with the same first coordinate. -/
@@ -318,7 +318,7 @@ private theorem exists_openPartialHomeomorph_inclusion {S T : Finset (Unfoldable
         (Finset.mem_map_of_mem _ (Finset.mem_sdiff.1 α.property).1) _ y)).trans
         (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).symm
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [DecidableEq (UnfoldableDatum I M 𝒰)]
+omit [FiniteDimensional ℝ F] [T2Space M] [DecidableEq (UnfoldableDatum I M 𝒰)]
   [DecidableEq (UnfoldableDatum I M 𝒰')] in
 /-- A point of the zero set of the Kuranishi maps of `T \ S` in the smaller family lies, in the
 thickened space of the image of `T`, in that of the image of `T` minus the image of `S`. -/
@@ -330,7 +330,7 @@ private theorem cast_mem_kuranishiZeroSet_inclusion {S T : Finset (UnfoldableDat
     (map_subtype_map_inclusion h𝒰 S), ← kuranishiZeroSet_relabelKuranishi_liftKuranishi]
   exact x.property
 
-omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [DecidableEq (UnfoldableDatum I M 𝒰)]
+omit [FiniteDimensional ℝ F] [T2Space M] [DecidableEq (UnfoldableDatum I M 𝒰)]
   [DecidableEq (UnfoldableDatum I M 𝒰')] in
 /-- The footprint map of the images in the larger family is that of the smaller family, through
 the identifications of the thickened spaces. -/
