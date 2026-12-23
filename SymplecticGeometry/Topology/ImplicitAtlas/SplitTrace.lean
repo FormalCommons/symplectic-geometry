@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.SplitCoordinate
-import SymplecticGeometry.Topology.IsLocalHomeomorph
 
 /-!
 # The common trace of the first slice and of `C_JK` on the common chart domain
@@ -30,9 +29,9 @@ them need not repeat their construction:
   (`interior_regLocusSplitTrace_fstSlice_eq_regLocusSlice`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSplitTraceToFstSlice` and
   `regLocusSplitTraceToRegLocusSlice`: the maps `g₁ : W → h.fstSlice` and `g₂ : W → C_JK` that
-  keep each point of `X_K^reg`. Both are local homeomorphisms, as restrictions of the inclusion
-  of `U` (`IsLocalHomeomorph.restrictPreimage`). For the charts of the second step on the first
-  slice (`h.isNormalCoordinate_fstSlice.chartedSpace`, as in
+  keep each point of `X_K^reg`. Both are open embeddings, as restrictions of the inclusion of
+  `U` (`Topology.IsOpenEmbedding.restrictPreimage`), hence local homeomorphisms. For the charts
+  of the second step on the first slice (`h.isNormalCoordinate_fstSlice.chartedSpace`, as in
   `SymplecticGeometry.IsNormalCoordinate.twoStepSliceOrientationSheafIso`) and those of
   `isNormalCoordinate_regLocusSlice hJK` on `C_JK`, each sends a point into the manifold interior
   of its target exactly when the point lies in the manifold interior of `W` for the matching chart
@@ -196,13 +195,17 @@ theorem coe_regLocusSplitTraceToFstSlice_apply (y : 𝒜.regLocusSplitTrace hIJ 
       ((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) :=
   (rfl)
 
+/-- The map from the common trace to the first slice is an open embedding. -/
+theorem isOpenEmbedding_regLocusSplitTraceToFstSlice :
+    IsOpenEmbedding (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) := by
+  let := 𝒜.regLocusChartedSpace K
+  exact ((𝒜.regLocusSplitDomain hIJ hJK).isOpenEmbedding'.restrictPreimage _).comp
+    (Homeomorph.setCongr (𝒜.regLocusSplitTrace_eq_preimage_fstSlice hIJ hJK)).isOpenEmbedding
+
 /-- The map from the common trace to the first slice is a local homeomorphism. -/
 theorem isLocalHomeomorph_regLocusSplitTraceToFstSlice :
-    IsLocalHomeomorph (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) := by
-  let := 𝒜.regLocusChartedSpace K
-  exact ((𝒜.regLocusSplitDomain hIJ hJK).isOpenEmbedding'.isLocalHomeomorph.restrictPreimage
-    _).comp (Homeomorph.setCongr (𝒜.regLocusSplitTrace_eq_preimage_fstSlice hIJ hJK)
-      ).isLocalHomeomorph
+    IsLocalHomeomorph (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) :=
+  (𝒜.isOpenEmbedding_regLocusSplitTraceToFstSlice hIJ hJK).isLocalHomeomorph
 
 /-- **The map to the first slice respects the interiors.** For `I ⊆ J ⊆ K`, with the first slice
 of the split normal coordinate `h` of `C_IK` charted by `h.isNormalCoordinate_fstSlice.chartedSpace`
@@ -240,10 +243,15 @@ theorem coe_regLocusSplitTraceToRegLocusSlice_apply (y : 𝒜.regLocusSplitTrace
       ((y : 𝒜.regLocusSplitDomain hIJ hJK) : 𝒜.regLocus K) :=
   (rfl)
 
+/-- The map from the common trace to `C_JK` is an open embedding. -/
+theorem isOpenEmbedding_regLocusSplitTraceToRegLocusSlice :
+    IsOpenEmbedding (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK) :=
+  (𝒜.regLocusSplitDomain hIJ hJK).isOpenEmbedding'.restrictPreimage _
+
 /-- The map from the common trace to `C_JK` is a local homeomorphism. -/
 theorem isLocalHomeomorph_regLocusSplitTraceToRegLocusSlice :
     IsLocalHomeomorph (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK) :=
-  (𝒜.regLocusSplitDomain hIJ hJK).isOpenEmbedding'.isLocalHomeomorph.restrictPreimage _
+  (𝒜.isOpenEmbedding_regLocusSplitTraceToRegLocusSlice hIJ hJK).isLocalHomeomorph
 
 /-- **The map to `C_JK` respects the interiors.** For `I ⊆ J ⊆ K`, with `C_JK` charted by
 `isNormalCoordinate_regLocusSlice hJK` and the common trace by
@@ -259,8 +267,9 @@ theorem regLocusSplitTraceToRegLocusSlice_mem_interior_iff (y : 𝒜.regLocusSpl
       y ∈ (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J)).interior
         (𝒜.regLocusSplitTrace hIJ hJK) := by
   let := 𝒜.regLocusChartedSpace K
-  rw [IsNormalCoordinate.mem_interior_iff, mem_interior_regLocusSplitTrace_regLocusSlice_iff,
-    coe_regLocusSplitTraceToRegLocusSlice_apply]
+  exact (𝒜.isNormalCoordinate_regLocusSlice hJK).restrictPreimage_mem_interior_iff
+    (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK)
+    (fun _ ↦ by rw [ModelWithCorners.interior_open, mem_preimage]) y
 
 end TauCeti.ImplicitAtlasWithBoundary
 
