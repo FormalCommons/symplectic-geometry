@@ -1018,18 +1018,17 @@ orientation K-sheaves gives, is that for `E₁` followed by the change of degree
 `dim E₂`. -/
 theorem eqToHom_comp_orientationKSheafStalkIso_hom {E₁ E₂ : Type w} [NormedAddCommGroup E₁]
     [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
-    [FiniteDimensional ℝ E₂] (i₁ : ChartedSpace E₁ M) (i₂ : ChartedSpace E₂ M)
+    [FiniteDimensional ℝ E₂] [i₁ : ChartedSpace E₁ M] [i₂ : ChartedSpace E₂ M]
     (hE : Module.finrank ℝ E₁ = Module.finrank ℝ E₂) (x : M) :
     haveI := ChartedSpace.locallyCompactSpace E₁ M
     eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
       (TopCat.of M)).inverse.obj K).presheaf.stalk x)
-        (TauCeti.orientationKSheaf_congr_of_finrank_eq (M := M) _ (i₁ := i₁) (i₂ := i₂) hE)) ≫
-      (@orientationKSheafStalkIso k _ M _ _ E₂ _ _ _ i₂ x).hom =
-    (@orientationKSheafStalkIso k _ M _ _ E₁ _ _ _ i₁ x).hom ≫
+        (TauCeti.orientationKSheaf_congr_of_finrank_eq _ hE)) ≫
+      (orientationKSheafStalkIso k M (E := E₂) x).hom =
+    (orientationKSheafStalkIso k M (E := E₁) x).hom ≫
       eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M)) hE) := by
   have := ChartedSpace.locallyCompactSpace E₁ M
-  rw [@orientationKSheafStalkIso_def k _ M _ _ E₁ _ _ _ i₁,
-    @orientationKSheafStalkIso_def k _ M _ _ E₂ _ _ _ i₂]
+  rw [orientationKSheafStalkIso_def k M (E := E₁), orientationKSheafStalkIso_def k M (E := E₂)]
   -- the two K-sheaves are equal, and each is local homology by `orientationKSheaf_obj`
   have key : ∀ (n₁ n₂ : ℕ) (hn : n₁ = n₂) (K₁ K₂ : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
       (hK : K₁ = K₂) (h₁ : K₁.obj = TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M n₁)
@@ -1047,9 +1046,9 @@ theorem eqToHom_comp_orientationKSheafStalkIso_hom {E₁ E₂ : Type w} [NormedA
     rintro n₁ _ rfl K₁ _ rfl h₁ h₂
     simp
   exact key _ _ hE _ _
-    (TauCeti.orientationKSheaf_congr_of_finrank_eq (M := M) _ (i₁ := i₁) (i₂ := i₂) hE)
-    (@TauCeti.orientationKSheaf_obj _ _ (ModuleCat.of k k) M _ _ E₁ _ _ _ i₁)
-    (@TauCeti.orientationKSheaf_obj _ _ (ModuleCat.of k k) M _ _ E₂ _ _ _ i₂)
+    (TauCeti.orientationKSheaf_congr_of_finrank_eq _ hE)
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M (E := E₁))
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M (E := E₂))
 
 end OrientationKSheaf
 

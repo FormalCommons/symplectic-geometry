@@ -133,7 +133,7 @@ private theorem eqToHom_comp_pushforwardOrientationKSheafStalkHom {S₁ S₂ : S
     (congrArg (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₁)).inverse.obj
       (orientationKSheaf_congr_of_finrank_eq (ModuleCat.of k k) (M := S₁) (i₁ := i₁) (i₂ := i₂)
         hE)) ⟨x, hx₁⟩
-  have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k i₁ i₂ hE ⟨x, hx₁⟩
+  have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k (i₁ := i₁) (i₂ := i₂) hE ⟨x, hx₁⟩
   have h3 := (eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k)
     (ContinuousMap.subtypeVal S₁) (Subtype.val_injective.preimage_singleton (⟨x, hx₁⟩ : S₁)).subset
       n) hE).symm
