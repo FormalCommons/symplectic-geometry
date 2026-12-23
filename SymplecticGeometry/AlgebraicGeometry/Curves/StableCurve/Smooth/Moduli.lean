@@ -11,6 +11,7 @@ public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
@@ -324,13 +325,12 @@ theorem contMDiff_coe_apply (q : Fin 4 ↪ L) :
     ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
       (fun w : Moduli L ↦ (w : (Fin 4 ↪ L) → OnePoint ℂ) q) := by
   intro w
-  refine contMDiffAt_iff_target.2 ⟨(continuous_coe_apply q).continuousAt, ?_⟩
-  simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp]
-  rcases eq_or_ne ((w : (Fin 4 ↪ L) → OnePoint ℂ) q) OnePoint.infty with h | h
-  · rw [h, OnePoint.chartAt_infty]
-    exact contMDiffAt_invChart_coe (by simp [h])
-  · rw [← OnePoint.coe_affineChart_of_ne_infty h, OnePoint.chartAt_coe]
-    exact contMDiffAt_affineChart_coe h
+  let f : Moduli L → OnePoint ℂ := fun w ↦ (w : (Fin 4 ↪ L) → OnePoint ℂ) q
+  rcases eq_or_ne (f w) OnePoint.infty with h | h
+  · exact (OnePoint.contMDiffAt_iff_of_eq_infty h).2
+      ⟨(continuous_coe_apply q).continuousAt, contMDiffAt_invChart_coe (by simp [f, h])⟩
+  · exact (OnePoint.contMDiffAt_iff_of_ne_infty h).2
+      ⟨(continuous_coe_apply q).continuousAt, contMDiffAt_affineChart_coe h⟩
 
 /-- **The normalized coordinates are smooth maps to the Riemann sphere.** For a triple `t` of
 labels and a label `i`, the normalized coordinate `normalizedCoords w t i` of the mark `i` with

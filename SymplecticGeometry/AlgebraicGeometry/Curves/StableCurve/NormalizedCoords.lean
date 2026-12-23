@@ -159,11 +159,11 @@ theorem normalizedCoords_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → O
   refine tendsto_nhds_unique
     (tendsto_pi_nhds.1 (((continuous_normalizedCoords t').tendsto w).comp hp) i) ?_
   simp only [comp_def, normalizedCoords_crossRatios]
-  let Q : Fin 4 → L := ![t' 0, t' 1, t' 2, i]
-  exact (continuousAt_crossRatio_of_pairwise_ne (p := fun k ↦ normalizedCoords w t (Q k))
-    (h.ne (by decide : (0 : Fin 3) ≠ 1)) (h.ne (by decide : (0 : Fin 3) ≠ 2))
-    (h.ne (by decide : (1 : Fin 3) ≠ 2))).tendsto.comp
-    (tendsto_pi_nhds.2 fun k ↦ hpc (Q k))
+  have hev (j : L) : Continuous fun z : L → OnePoint ℂ ↦ z j := continuous_apply j
+  exact ((hev (t' 0)).continuousAt.crossRatio (hev (t' 1)).continuousAt
+    (hev (t' 2)).continuousAt (hev i).continuousAt (h.ne (by decide : (0 : Fin 3) ≠ 1))
+    (h.ne (by decide : (0 : Fin 3) ≠ 2)) (h.ne (by decide : (1 : Fin 3) ≠ 2))).tendsto.comp
+    (tendsto_pi_nhds.2 hpc)
 
 /-- **The cross ratio across a label, as a product.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`,
 `q` be the quadruples of labels `c, b, a, d`, then `c, d, a, e`, then `c, b, a, e`. If `w q₁` and

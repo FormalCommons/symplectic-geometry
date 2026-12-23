@@ -68,19 +68,11 @@ this set these three coordinates are pairwise distinct (`OnePoint.crossRatio_of_
 -/
 theorem isOpen_setOf_crossRatio_normalizedCoords_ne_infty (t : Fin 3 ↪ L) (t' : Fin 3 → L) :
     IsOpen {p : Moduli L × ℂ | OnePoint.crossRatio (normalizedCoords p.1 t (t' 0))
-      (normalizedCoords p.1 t (t' 1)) (normalizedCoords p.1 t (t' 2)) p.2 ≠ OnePoint.infty} := by
-  refine isOpen_iff_mem_nhds.2 fun p hp ↦ ?_
-  have hne := not_not.1 (mt (OnePoint.crossRatio_of_not_pairwise_ne _) hp)
+      (normalizedCoords p.1 t (t' 1)) (normalizedCoords p.1 t (t' 2)) p.2 ≠ OnePoint.infty} :=
   have hz (k : Fin 3) : Continuous fun p : Moduli L × ℂ ↦ normalizedCoords p.1 t (t' k) :=
     (contMDiff_normalizedCoords t (t' k)).continuous.comp continuous_fst
-  let F : Moduli L × ℂ → Fin 4 → OnePoint ℂ := fun p ↦
-    ![normalizedCoords p.1 t (t' 0), normalizedCoords p.1 t (t' 1),
-      normalizedCoords p.1 t (t' 2), (p.2 : OnePoint ℂ)]
-  have hF : Continuous F := continuous_pi fun k ↦ by
-    fin_cases k
-    exacts [hz 0, hz 1, hz 2, OnePoint.continuous_coe.comp continuous_snd]
-  exact ((OnePoint.continuousAt_crossRatio_of_pairwise_ne (p := F p) hne.1 hne.2.1 hne.2.2).comp
-    hF.continuousAt).eventually_ne hp
+  OnePoint.isOpen_setOf_crossRatio_ne_infty (hz 0) (hz 1) (hz 2)
+    (OnePoint.continuous_coe.comp continuous_snd)
 
 /-- **The change of fibre coordinate is smooth.** For a triple `t` of labels and labels `t' 0`,
 `t' 1`, `t' 2`, let `z k b := normalizedCoords b t (t' k)` for `b : Moduli L`. Then the map
