@@ -44,6 +44,8 @@ composed with either is onto exactly when its range and that kernel span the tan
 * `SymplecticGeometry.Floer.IsTransverseAt.normalEquiv`: for `S` of dimension two and `f`
   transverse to `D` at a point sent into `D`, the normal coordinates of a chart after the
   derivative of `f`, as a linear isomorphism from the tangent space of `S` onto `ℝ × ℝ`.
+* `SymplecticGeometry.Floer.PreservesNormalAt I_S I D f z a v`: moving `z` along `a` while the
+  value moves by `v` keeps the normal coordinates of every chart at `f z` constant to first order.
 
 ## Main results
 
@@ -60,6 +62,10 @@ composed with either is onto exactly when its range and that kernel span the tan
 * `SymplecticGeometry.Floer.IsTransverseAt.normalEquiv_symm_normalDeriv_eq`: the inverse of
   `normalEquiv` after the normal coordinates of the chart is the same map for every chart,
   since all charts have the same kernel of normal coordinates.
+* `SymplecticGeometry.Floer.IsTransverseAt.preservesNormalAt_normalCorrection` and
+  `SymplecticGeometry.Floer.PreservesNormalAt.eq_normalCorrection`: for a transverse map from a
+  surface, the normal correction of `v` is the one tangent vector that keeps the normal
+  coordinates against `v`.
 * `SymplecticGeometry.Floer.isTransverseAt_of_notMem` and
   `SymplecticGeometry.Floer.isTransverse_of_forall_notMem`: a map that misses `D` is transverse
   to it.
@@ -483,6 +489,31 @@ theorem IsTransverseAt.normalEquiv_symm_normalDeriv_eq (c' : DivisorChart I D p'
 
 end NormalEquiv
 
+/-! ### First-order motions that keep the normal coordinates -/
+
+variable (I_S I D) in
+/-- **A first-order motion that keeps the normal coordinates.** For a map
+`f : S → M × S¹ × ℝⁿ`, a tangent vector `a` of `S` at `z` and a tangent vector `v` of
+`X = M × S¹ × ℝⁿ` at `f z`, this says that for every chart `c` of `D` whose source contains `f z`,
+`mfderiv f z a + v` lies in the kernel of the normal coordinates of `c` at `f z`: moving `z` along
+`a` while the value moves by `v` keeps the normal coordinates of every such chart constant to
+first order. It holds vacuously when no chart of `D` has `f z` in its source. -/
+def PreservesNormalAt (f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)) (z : S)
+    (a : TangentSpace I_S z) (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    Prop :=
+  ∀ (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) (c : DivisorChart I D p),
+    f z ∈ c.chart.source →
+      mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z a + v ∈ (c.normalDeriv (f z)).ker
+
+theorem preservesNormalAt_def {a : TangentSpace I_S z}
+    {v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)} :
+    PreservesNormalAt I_S I D f z a v ↔
+      ∀ (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) (c : DivisorChart I D p),
+        f z ∈ c.chart.source →
+          mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z a + v ∈
+            (c.normalDeriv (f z)).ker :=
+  Iff.rfl
+
 /-! ### The normal correction of a transverse map from a surface -/
 
 section NormalCorrection
@@ -537,6 +568,23 @@ theorem IsTransverseAt.eq_normalCorrection_of_add_mem_ker (c : DivisorChart I D 
     a = h.normalCorrection hD hz hS v :=
   (h.eq_neg_normalEquiv_symm_normalDeriv_of_add_mem_ker hz c hc hS hav).trans
     (h.normalCorrection_apply hD hz hS c hc v).symm
+
+/-- **The normal correction keeps the normal coordinates to first order**, against the vector
+that it corrects. -/
+theorem IsTransverseAt.preservesNormalAt_normalCorrection
+    (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    PreservesNormalAt I_S I D f z (h.normalCorrection hD hz hS v) v :=
+  preservesNormalAt_def.2 fun _ c hc ↦ h.mfderiv_normalCorrection_add_mem_ker hD hz hS c hc v
+
+/-- **Only the normal correction keeps the normal coordinates to first order**: a tangent vector
+`a` of `S` at `z` that keeps them against `v` is the normal correction of `v`. -/
+theorem PreservesNormalAt.eq_normalCorrection {a : TangentSpace I_S z}
+    {v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)}
+    (ha : PreservesNormalAt I_S I D f z a v) : a = h.normalCorrection hD hz hS v := by
+  have ⟨q, hq, hqf⟩ := hz
+  obtain ⟨c⟩ := isDivisorModel_iff.1 hD q hq
+  have hc : f z ∈ c.chart.source := hqf ▸ c.mem_source
+  exact h.eq_normalCorrection_of_add_mem_ker hD hz hS c hc (preservesNormalAt_def.1 ha _ c hc)
 
 end NormalCorrection
 

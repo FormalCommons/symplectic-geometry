@@ -21,7 +21,7 @@ a `C^k` map `ζ` of the parameter, and `ζ p` is the only intersection point of 
 near `z₀` (`SymplecticGeometry.Floer.IsTransverseAt.exists_contMDiffOn_continuation_mfderiv`). Its
 derivative at `p₀` keeps `f (p, ζ p)` in `D` to first order: the derivative of `f (p₀, ·)` applied
 to that of `ζ`, plus the partial derivative of `f` in `p`, lies in the kernel of the normal
-coordinates of any chart of `D` at `f (p₀, z₀)`.
+coordinates of any chart of `D` at `f (p₀, z₀)` (`SymplecticGeometry.Floer.PreservesNormalAt`).
 
 The divisor is described only by its charts, not as the image of a manifold, so the continuation
 of `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv` does not apply to it
@@ -74,10 +74,11 @@ points. Suppose that `f (p₀, z₀)` lies in `D` but not in its essential bound
 `f (p₀, ·)` is transverse to `D` at `z₀`. Then for every neighbourhood `U` of `p₀` there are an
 open neighbourhood `V ⊆ U` of `p₀`, a neighbourhood `W` of `z₀` and a map `ζ : P → S`, of class
 `C^k` on `V`, with `ζ p₀ = z₀`, such that for `p ∈ V` the point `ζ p` is the only `z ∈ W` with
-`f (p, z) ∈ D`. Moreover, for every chart `c` of `D` whose source contains `f (p₀, z₀)` and every
-tangent vector `v` of `P` at `p₀`, the derivative of `f (p₀, ·)` at `z₀` applied to the
-derivative of `ζ` along `v`, plus the partial derivative of `f` in `p` at `(p₀, z₀)` along `v`,
-lies in the kernel of the normal coordinates of `c` at `f (p₀, z₀)`.
+`f (p, z) ∈ D`. Moreover, for every tangent vector `v` of `P` at `p₀`, the derivative of `ζ` along
+`v` keeps the normal coordinates to first order (`PreservesNormalAt`) against the partial
+derivative of `f` in `p` at `(p₀, z₀)` along `v`: for every chart `c` of `D` whose source contains
+`f (p₀, z₀)`, the derivative of `f (p₀, ·)` at `z₀` applied to the first, plus the second, lies in
+the kernel of the normal coordinates of `c` at `f (p₀, z₀)`.
 
 The continuation comes from the implicit function theorem, read through a chart of the divisor:
 `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv` applies to the normal
@@ -99,12 +100,9 @@ theorem IsTransverseAt.exists_contMDiffOn_continuation_mfderiv {k : WithTop ℕ�
       ζ p₀ = z₀ ∧ ContMDiffOn IP I_S k ζ V ∧
       (∀ p ∈ V, ζ p ∈ W ∧ f (p, ζ p) ∈ simplexIncl M n '' D ∧
         ∀ z ∈ W, f (p, z) ∈ simplexIncl M n '' D → z = ζ p) ∧
-      ∀ (p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) (c : DivisorChart I D p'),
-        f (p₀, z₀) ∈ c.chart.source → ∀ v : TangentSpace IP p₀,
-          mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (fun z ↦ f (p₀, z)) z₀
-              (mfderiv IP I_S ζ p₀ v) +
-            mfderiv IP (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (fun p ↦ f (p, z₀)) p₀ v ∈
-          (c.normalDeriv (f (p₀, z₀))).ker := by
+      ∀ v : TangentSpace IP p₀, PreservesNormalAt I_S I D (fun z ↦ f (p₀, z)) z₀
+        (mfderiv IP I_S ζ p₀ v)
+        (mfderiv IP (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (fun p ↦ f (p, z₀)) p₀ v) := by
   have : FiniteDimensional ℝ E_S := Module.finite_of_finrank_eq_succ hS
   intro U hU
   obtain ⟨q₀, hq₀D, hq₀⟩ := hmem
@@ -151,7 +149,7 @@ theorem IsTransverseAt.exists_contMDiffOn_continuation_mfderiv {k : WithTop ℕ�
   refine ⟨V ∩ ζ ⁻¹' interior B, hζ.continuousOn.isOpen_inter_preimage hVo isOpen_interior,
     ⟨hp₀V, by rw [mem_preimage, hζ₀]; exact mem_interior_iff_mem_nhds.2 hB⟩,
     fun p hp ↦ (hVU hp.1).1, W ∩ B, inter_mem hW hB, ζ, hζ₀, hζ.mono inter_subset_left,
-    fun p ⟨hpV, hpB⟩ ↦ ?_, fun p' c' hsrc' v ↦ ?_⟩
+    fun p ⟨hpV, hpB⟩ ↦ ?_, fun v ↦ preservesNormalAt_def.2 fun p' c' hsrc' ↦ ?_⟩
   · obtain ⟨hζW, hgζ, huniq⟩ := hζV p hpV
     have hpA := (hVU hpV).2
     refine ⟨⟨hζW, interior_subset hpB⟩, (hiff p hpA _ (interior_subset hpB)).2 hgζ,

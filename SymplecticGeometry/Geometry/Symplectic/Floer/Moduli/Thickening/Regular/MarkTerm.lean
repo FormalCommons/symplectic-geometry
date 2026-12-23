@@ -47,11 +47,9 @@ uniqueness also gives `cylinderMarkCorrection_eq_of_mfderiv_eq`: two marks, poss
 trajectories, have equal corrections where the maps read through the face have equal values and
 derivatives.
 
-The first-order condition on a cylinder, for a motion `a` of the point in `(s, t)` and a
-displacement `b` of the value of the map read through the face, through every chart of the
-divisor, is the predicate `Floer.ThickenedTrajectory.IsCylinderMarkMotion`: the correction
-satisfies it against the displacement read through the face, and is the only vector that does
-(`isCylinderMarkMotion_cylinderMarkCorrection`, `IsCylinderMarkMotion.eq_cylinderMarkCorrection`).
+Through all charts of the divisor at once, the correction is the one vector that keeps the normal
+coordinates against the displacement read through the face (`Floer.PreservesNormalAt`;
+`preservesNormalAt_cylinderMarkCorrection`, `eq_cylinderMarkCorrection_of_preservesNormalAt`).
 
 `Floer.ThickenedTrajectory.markCorrection x α k` puts the two together as a tangent vector of the
 component `OnePoint ℂ` of the curve at the mark, as `StableMap.ThickenedMap.markCorrection` does
@@ -233,6 +231,28 @@ theorem eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker {a : TangentSpace 𝓘(
   rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
   exact (x.isTransverseAt_cylinder_extraMark hk).eq_normalCorrection_of_add_mem_ker _ _ _ c hsrc had
 
+/-- The correction of an extra mark on a cylinder keeps the normal coordinates of the divisor to
+first order against the displacement read through the face. -/
+theorem preservesNormalAt_cylinderMarkCorrection
+    (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
+    PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y
+      (x.cylinderMarkCorrection hk hy d) (x.markDisplacement α (x.domain.cylinderPoint i y) d) := by
+  rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
+  exact (x.isTransverseAt_cylinder_extraMark hk).preservesNormalAt_normalCorrection _ _ _ _
+
+/-- A vector of `ℝ × ℝ` that keeps the normal coordinates of the divisor to first order against a
+displacement `d` read through the face, on the cylinder `i` at a point `y` of coordinates of the
+mark, is the correction of `d`. -/
+theorem eq_cylinderMarkCorrection_of_preservesNormalAt {a : TangentSpace 𝓘(ℝ, ℝ × ℝ) y}
+    {d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)}
+    (h : PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
+      (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y a
+      (x.markDisplacement α (x.domain.cylinderPoint i y) d)) :
+    a = x.cylinderMarkCorrection hk hy d := by
+  rw [x.cylinderMarkCorrection_eq_normalCorrection_apply hk hy]
+  exact h.eq_normalCorrection _ _ _ _
+
 include hk hy in
 /-- **The corrections of two marks on cylinders agree** when the maps read through the face of the
 place of `α`, on the cylinder `i` of `x` and on the cylinder `i'` of a second trajectory `x'`, take
@@ -251,79 +271,17 @@ theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q
         (fun z ↦ x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' z)) y')
     (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
     (x.cylinderMarkCorrection hk hy d : ℝ × ℝ) = x'.cylinderMarkCorrection hk' hy' d := by
-  obtain ⟨p₀, hp₀, hFp₀⟩ := x'.faceMap_cylinderPoint_mem_divisor hy'
-  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
-  have hsrc : x'.faceMap α.val.fst.val.e (x'.domain.cylinderPoint i' y') ∈ c.chart.source :=
-    hFp₀ ▸ c.mem_source
-  refine x'.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker hk' hy' c hsrc ?_
+  refine x'.eq_cylinderMarkCorrection_of_preservesNormalAt hk' hy'
+    (preservesNormalAt_def.2 fun _ c hsrc ↦ ?_)
   have h0 := x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c (hval ▸ hsrc) d
   rw [hmf] at h0
-  rw [← hval]
   obtain ⟨v, w⟩ := d
-  -- the two displacements are `(v, 0, L w)`, read in tangent spaces at points of equal value
-  convert h0 using 2
-  exact (x'.markDisplacement_apply α _ v w).trans (x.markDisplacement_apply α _ v w).symm
+  -- the two displacements are both `(v, 0, L w)` (`markDisplacement_apply`), read in tangent
+  -- spaces at points of equal value; `rw` cannot rewrite them in the goal, whose tangent spaces
+  -- are typed through the dimension of the divisor, so this step unfolds `markDisplacement`
+  exact hval ▸ h0
 
 end Cylinder
-
-section CylinderMotion
-
-variable (i : Fin (x.domain.length + 1)) (y : ℝ × ℝ)
-
-/-- **A first-order motion of a point on a cylinder against a displacement.** A vector `a` of
-`ℝ × ℝ` at the point `y` of coordinates of the cylinder `i` and a tangent vector `b` at the value
-there of the map read through the face of the place of `α` satisfy this when, for every chart `c`
-of the divisor of `α` whose source contains that value, the derivative of the map read through the
-face on the cylinder at `y` applied to `a`, plus `b`, lies in the kernel of the normal coordinates
-of `c`: moving the point by `a` while the map moves by `b` keeps the value on the divisor to first
-order. -/
-def IsCylinderMarkMotion (a : TangentSpace 𝓘(ℝ, ℝ × ℝ) y)
-    (b : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-      (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y))) : Prop :=
-  ∀ (p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k))
-    (c : DivisorChart I α.val.2.divisor p'),
-    x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈ c.chart.source →
-      mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-          (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y a + b ∈
-        (c.normalDeriv _).ker
-
-theorem isCylinderMarkMotion_iff (a : TangentSpace 𝓘(ℝ, ℝ × ℝ) y)
-    (b : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-      (x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y))) :
-    x.IsCylinderMarkMotion α i y a b ↔
-      ∀ (p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin α.val.fst.val.k))
-        (c : DivisorChart I α.val.2.divisor p'),
-        x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈ c.chart.source →
-          mfderiv 𝓘(ℝ, ℝ × ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
-              (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y a + b ∈
-            (c.normalDeriv _).ker :=
-  Iff.rfl
-
-variable {α i k y} (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-    ((x.marking α).point (.inr k))).1 = x.domain.cylinders i)
-  (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k)
-
-/-- The correction of an extra mark on a cylinder is a first-order motion of the mark against the
-displacement read through the face. -/
-theorem isCylinderMarkMotion_cylinderMarkCorrection
-    (d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)) :
-    x.IsCylinderMarkMotion α i y (x.cylinderMarkCorrection hk hy d)
-      (x.markDisplacement α (x.domain.cylinderPoint i y) d) :=
-  fun _ c hsrc ↦ x.mfderiv_cylinderMarkCorrection_add_mem_ker hk hy c hsrc d
-
-/-- A first-order motion of an extra mark on a cylinder against the displacement `d` read through
-the face is the correction of `d`. -/
-theorem IsCylinderMarkMotion.eq_cylinderMarkCorrection {a : TangentSpace 𝓘(ℝ, ℝ × ℝ) y}
-    {d : TangentSpace I (x.u (x.domain.cylinderPoint i y)) × (Fin n → ℝ)}
-    (h : x.IsCylinderMarkMotion α i y a (x.markDisplacement α (x.domain.cylinderPoint i y) d)) :
-    a = x.cylinderMarkCorrection hk hy d := by
-  obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
-  obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
-  have hsrc : x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i y) ∈ c.chart.source :=
-    hFp₀ ▸ c.mem_source
-  exact x.eq_cylinderMarkCorrection_of_mfderiv_add_mem_ker hk hy c hsrc (h _ c hsrc)
-
-end CylinderMotion
 
 /-! ### The correction of a mark on a sphere -/
 
