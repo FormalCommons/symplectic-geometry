@@ -177,15 +177,13 @@ theorem FlowBoxEstimates.apply_mem_of_snd_eq_zero [NormedSpace ℝ Eᵤ] {S : �
       Φ v x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := fun v hv x hx hx0 ↦ by
   obtain ⟨k, _, _, _, hk, -, -, -, hF⟩ := hΦs.exists_boxEstimates v hv
   have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.1)
-  have hle := hF.norm_fst_sub_le x hx ((0 : Eₛ), (0 : Eᵤ))
-    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩
-  rw [hF.fst_apply_zero_left 0 (mem_closedBall_self hr), hx0] at hle
-  simp only [sub_zero, norm_zero, mul_zero, add_zero] at hle
-  refine ⟨mem_closedBall_zero_iff.2 (hle.trans ?_), ?_⟩
-  · exact (mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk)).trans
-      (mem_closedBall_zero_iff.1 hx.1)
-  · rw [← Prod.mk.eta (p := x), hx0, hF.snd_apply_zero_right x.1 hx.1]
-    exact mem_closedBall_self hr
+  refine ⟨mem_closedBall_zero_iff.2 ?_, ?_⟩
+  · exact (norm_fst_apply_le_mul_norm_fst hF.fst_apply_zero_left hF.norm_fst_sub_le hx).trans
+      ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk)).trans
+        (mem_closedBall_zero_iff.1 hx.1))
+  · rw [mem_closedBall_zero_iff, hΦs.flowConeEstimates.snd_apply_eq_zero v hv x hx hx0,
+      norm_zero]
+    exact hr
 
 /-- An orbit segment of length `T ≤ 1` with both ends in the box `‖x‖, ‖y‖ ≤ r` lies in the box,
 when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a semiflow on the box, and the time-`v` maps,

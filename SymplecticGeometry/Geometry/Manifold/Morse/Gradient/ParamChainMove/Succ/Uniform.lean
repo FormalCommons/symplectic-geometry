@@ -8,13 +8,13 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Succ
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Succ.Basic
 
 /-!
 # The forward move of the step's output with one time bound near the broken chain
 
 The forward move of the step's output
-`BoxChainData.IsSuccChart.…_of_nonneg_of_mem_ball` (`ParamChainMove/Succ.lean`),
+`BoxChainData.IsSuccChart.…_of_nonneg_of_mem_ball` (`ParamChainMove/Succ/Basic.lean`),
 holds for all times in a neighbourhood of `0` that depends on the chain. This file gives one
 time bound for all the chains whose exit coordinate `v` is close to the exit vector `z` of the
 broken chain and whose parameter of box `k` is small.
@@ -24,11 +24,11 @@ broken chain and whose parameter of box `k` is small.
 * `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg`: for
   every `ε > 0` there are `ε₀ > 0`, `a₀ > 0` and `η > 0` such that every chain of the updated data
   that continues `P (τ, y, v)` with `‖v - z‖ < ε₀` and `τ k < a₀` can be moved forward along its
-  orbit for every time `t ∈ [0, η)` whose new parameters lie in `[0, a']`, with
-  `‖v'' - v‖ < ε` for the new exit coordinate `v''`.
+  orbit for every time `t ∈ [0, η)` that keeps the new parameter `b * Real.exp t` of box `k + 1`
+  in `[0, a']` and at most `1`, with `‖v'' - v‖ < ε` for the new exit coordinate `v''`.
 
 The proof applies the one-time move
-`BoxChainData.IsSuccChart.…_of_nonneg_of_forall_norm_sub_lt` of `ParamChainMove/Succ.lean`
+`BoxChainData.IsSuccChart.…_of_nonneg_of_forall_norm_sub_lt` of `ParamChainMove/Succ/Basic.lean`
 and supplies its hypotheses uniformly:
 * the closeness of the new exit coordinate from
   `BoxChainData.HasChainExitGraphs.eventually_forall_norm_sub_lt_and_mem_closedBall`;
@@ -82,9 +82,8 @@ vector `z` of the broken chain have `‖z‖ < r k`, let `ε' > 0` and let `ε >
 Then there are `ε₀ > 0`, `a₀ > 0` and `η > 0` with the following property. Let
 `(x₀, snoc τ b, snoc p q)` be a chain of `D'.paramChains Γ₁ (Icc 0 a') (k + 2)` whose first point
 and first `k + 1` pieces are those of `P (τ, y, v)`, with `τ ∈ [0, a] ^ (k + 1)`, `τ k < a₀`,
-`y ∈ S`, `‖v - z‖ < ε₀` and `0 ≤ b`. Then for every time `0 ≤ t < η` with `b * Real.exp t ≤ 1`
-such that `τ k * Real.exp (-t)` and `b * Real.exp t` lie in `[0, a']`, there is `v''` with
-`‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
+`y ∈ S` and `‖v - z‖ < ε₀`. Then for every time `0 ≤ t < η` with `b * Real.exp t ≤ 1` such that
+`b * Real.exp t` lies in `[0, a']`, there is `v''` with `‖v''‖ ≤ r k` and `‖v'' - v‖ < ε` such that:
 * `Φ k` carries the exit coordinate of `P (τ, y, v)` in the time `t` to that of `v''` at the new
   parameter;
 * moving the exit point of box `k` and the entrance point of box `k + 1` by the flow for the time
@@ -135,9 +134,8 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
           (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
           (Icc 0 a') (k + 2) →
       τ ∈ univ.pi (fun _ ↦ Icc 0 a) → τ (Fin.last k) < a₀ → ∀ y ∈ S,
-      ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) → 0 ≤ b →
-      ∀ t, 0 ≤ t → t < η → b * Real.exp t ≤ 1 →
-      τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' → b * Real.exp t ∈ Icc 0 a' →
+      ∀ v : (D.B k).unstable, ‖v - z‖ < ε₀ → P (τ, y, v) = (x₀, τ, p) →
+      ∀ t, 0 ≤ t → t < η → b * Real.exp t ≤ 1 → b * Real.exp t ∈ Icc 0 a' →
       ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖v'' - v‖ < ε ∧
         D.Φ k t (h (m (τ, y)) (τ (Fin.last k)) v, v) =
           (h (m (τ, y)) (τ (Fin.last k) * Real.exp (-t)) v'', v'') ∧
@@ -181,7 +179,14 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
   obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1
     (H₁.and (H₂.and (Iio_mem_nhds zero_lt_one)))
   refine ⟨ε₀, hε₀, min a₂ (Real.exp (-T₀)), lt_min ha₂ (Real.exp_pos _), η, hη, ?_⟩
-  intro x₀ τ p b q hx hτ hτa₀ y hy v hvz hPx hb t ht htη hbt₁ htI hbtI
+  intro x₀ τ p b q hx hτ hτa₀ y hy v hvz hPx t ht htη hbt₁ hbtI
+  have hb : 0 ≤ b := by
+    simpa using ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_mem_pieceChains hx (Fin.last _)).1
+  have hτk : τ (Fin.last k) ∈ Icc 0 a' :=
+    (D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx _
+  have htI : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' :=
+    ⟨mul_nonneg hτk.1 (Real.exp_pos _).le, (mul_le_of_le_one_right hτk.1
+      (Real.exp_le_one_iff.2 (neg_nonpos.2 ht))).trans hτk.2⟩
   obtain ⟨hsegK, hclose, ht₁⟩ := hηt t (mem_ball_zero_iff.2 (by rwa [Real.norm_of_nonneg ht]))
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := (hτa₀.trans_le (min_le_right _ _)).le
   have hvρ : ‖v‖ ≤ ρ := by
@@ -206,8 +211,6 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
       linarith
     obtain ⟨-, -, hq, -⟩ := (D.updateBox (k + 1) ρ₂ r' T).mem_pieceChains_snoc.1 hx
     simp only [Function.update_self] at hq
-    have hτk : τ (Fin.last k) ∈ Icc 0 a' :=
-      (D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx _
     obtain ⟨s, hs', u, hu, hνv⟩ := hs.exists_exit_eq _ hτk _ hmA v hvz'
     have hQ : (τ (Fin.last k), m (τ, y), s) ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁' :=
       ⟨⟨hτk.1, hτk.2.trans hs.le_τ₁⟩, hmA, hs'⟩
