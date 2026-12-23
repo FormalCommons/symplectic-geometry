@@ -211,8 +211,8 @@ theorem thickened.exists_extend
         y₀.chartPoint ⟨α, h α.property⟩ ((y₀.marking γ).point (.inr k)) := by
     rw [hζ₀, ThickenedMap.chartPoint_restrict]
   have he' (γ : B) (hγ : γ.val ∉ A) (z : Σ i, y₀.curve.X i) :
-      (e γ hγ).toIso (y₀.φ ⟨α, h α.property⟩ z) = y₀.φ γ z := by
-    exact (congrArg (e γ hγ).toIso (congrFun (x₀.coe_newMarkingIso α (h₀ γ hγ)) z).symm).trans
+      (e γ hγ).toIso (y₀.φ ⟨α, h α.property⟩ z) = y₀.φ γ z :=
+    (congrArg (e γ hγ).toIso (congrFun (x₀.coe_newMarkingIso α (h₀ γ hγ)) z).symm).trans
       (he γ hγ z)
   set O' := ⋂ (γ : B) (hγ : γ.val ∉ A), O γ hγ
   have hO'O {c} (hc : c ∈ O') (γ : B) (hγ : γ.val ∉ A) : c ∈ O γ hγ :=
