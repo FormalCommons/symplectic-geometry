@@ -6,12 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
-import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 
 /-!
