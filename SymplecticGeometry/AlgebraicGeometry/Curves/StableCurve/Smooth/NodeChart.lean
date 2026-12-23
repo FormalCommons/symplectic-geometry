@@ -109,6 +109,17 @@ near the node (`eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero`,
 `eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero`, in the namespace
 `TreeCurve.ChartLabels`).
 
+In the fibre of the node, the node is the only point at which both coordinates vanish: such a
+point comes from a point of the glued curve of `C` that projects onto each end of `f` at the
+point of `f`, and the node is the only such point
+(`TreeCurve.eq_nodeOfFlag_of_pointTowardPoint_eq` of `Tree.lean`,
+`eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero` in the namespace
+`TreeCurve.ChartLabels`).
+As `Moduli (Option L)` is compact, the points whose base point and node coordinates are near
+those of the node are then near the node
+(`TreeCurve.ChartLabels.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem`).
+
+
 Through the product charts, the node coordinates are smooth on the smooth locus near the node. In
 the product chart of the first end, the first one is the fibre coordinate, smooth by
 `contMDiffOn_affineChart_apply_snocNone_curveSmoothLocus`, and the second is the gluing parameter
@@ -175,6 +186,10 @@ The argument is that of `exists_tangentCoordChange_curveSmoothLocus_zero_prod` i
   `TreeCurve.ChartLabels`: near the node, every point of the model `z w = t_f` with `z ≠ 0`, or
   with `w ≠ 0`, is the base point and the pair of node coordinates of a point of the universal
   curve.
+* `eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero`, in the
+  namespace `TreeCurve.ChartLabels`: in its fibre, the node is the only point where both vanish.
+* `TreeCurve.ChartLabels.eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem`: a point whose base
+  point and node coordinates are near those of the node lies in a given neighbourhood of it.
 * `TreeCurve.ChartLabels.exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd`: on
   a neighbourhood of the node where both are finite, their values in `ℂ` form a smooth map on the
   smooth locus.
@@ -805,6 +820,67 @@ theorem eventually_exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero (h : 3 ≤ Fi
   obtain ⟨τ, hτ⟩ := ne_infty_iff_exists.1 hq
   rw [← hτ, affineChart_coe] at hzw
   exact l.exists_proj_eq_and_nodeCoords_eq_of_snd_ne_zero f h hτ.symm hzw hw0
+
+/-! ### The node in its fibre -/
+
+/-- On the fibre of `proj` over a stable tree `C`, a zero of the first node coordinate projects
+onto the first end of `f` at the point of `f`: the cross ratio of the projections of the marks
+of `c, b, a` with that of the moving point vanishes only where the latter is that of `c`. -/
+theorem pointTowardPoint_fst_eq_of_nodeCoordFst_eq_zero {p : GluedCurve C.data}
+    (hz : l.nodeCoordFst f (fiberHomeomorph hC p) = (0 : ℂ)) :
+    C.pointTowardPoint (C.data.fst f) p = (fstPoint C.data f).2 := by
+  rw [nodeCoordFst_def, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
+    C.crossRatios_addMark_snocNone _ (l.injective_pointToward_nodeTripleFst f)] at hz
+  simpa only [coe_nodeTripleFst, Matrix.cons_val, l.pointToward_fst_quad_two] using
+    (OnePoint.crossRatio_eq_zero_iff.1 hz).2
+
+/-- On the fibre of `proj` over a stable tree `C`, a zero of the second node coordinate
+projects onto the second end of `f` at the point of `f`. -/
+theorem pointTowardPoint_snd_eq_of_nodeCoordSnd_eq_zero {p : GluedCurve C.data}
+    (hw : l.nodeCoordSnd f (fiberHomeomorph hC p) = (0 : ℂ)) :
+    C.pointTowardPoint (C.data.snd f) p = (sndPoint C.data f).2 := by
+  rw [nodeCoordSnd_def, fiberHomeomorph_apply, coe_toFiber, coe_toModuli,
+    C.crossRatios_addMark_snocNone _ (l.injective_pointToward_nodeTripleSnd f)] at hw
+  simpa only [coe_nodeTripleSnd, Matrix.cons_val, l.pointToward_snd_quad_zero] using
+    (OnePoint.crossRatio_eq_zero_iff.1 hw).2
+
+/-- **In its fibre, the node is the only common zero of the node coordinates.** A point `y` of the
+universal curve over the same point of the space of stable curves as the point given by the node
+of `f`, at which both node coordinates vanish, is that point. -/
+theorem eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
+    (h : 3 ≤ Fintype.card L) {y : Moduli (Option L)}
+    (hy : proj h y = proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)))
+    (hz : l.nodeCoordFst f y = (0 : ℂ)) (hw : l.nodeCoordSnd f y = (0 : ℂ)) :
+    y = fiberHomeomorph hC (nodeOfFlag C.data f) := by
+  have hy' : y ∈ proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
+    hy.trans (proj_fiberHomeomorph hC _)
+  -- `y` comes from a point `p` of the glued curve, which projects onto both ends of `f` at the
+  -- point of `f`, so it is the node.
+  obtain ⟨p, hp⟩ := (fiberHomeomorph hC).surjective ⟨y, hy'⟩
+  obtain rfl : (fiberHomeomorph hC p : Moduli (Option L)) = y := congrArg Subtype.val hp
+  rw [eq_nodeOfFlag_of_pointTowardPoint_eq
+    (l.pointTowardPoint_fst_eq_of_nodeCoordFst_eq_zero f hC hz)
+    (l.pointTowardPoint_snd_eq_of_nodeCoordSnd_eq_zero f hC hw)]
+
+/-- **Points with base point and node coordinates near those of the node are near it.** For every
+neighbourhood `N` of the point of the universal curve given by the node of `f`, every point `y`
+whose base point and two node coordinates are close enough to the base point of the node and to
+`0`, `0` lies in `N`. -/
+theorem eventually_nhds_proj_nodeCoordFst_nodeCoordSnd_mem (h : 3 ≤ Fintype.card L)
+    {N : Set (Moduli (Option L))}
+    (hN : N ∈ 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L))) :
+    ∀ᶠ q in 𝓝 (proj h (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+        ((0 : ℂ) : OnePoint ℂ), ((0 : ℂ) : OnePoint ℂ)),
+      ∀ y, proj h y = q.1 → l.nodeCoordFst f y = q.2.1 → l.nodeCoordSnd f y = q.2.2 → y ∈ N := by
+  -- The map `y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)` is continuous on a compact
+  -- space, so closed, and its fibre at the value of the node is the node.
+  have hF : Continuous fun y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y) :=
+    (continuous_proj h).prodMk ((l.continuous_nodeCoordFst f).prodMk (l.continuous_nodeCoordSnd f))
+  filter_upwards [hF.isClosedMap.eventually_nhds_fiber _ fun y hy ↦ by
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Prod.mk.injEq] at hy
+    rwa [l.eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC h
+      hy.1 hy.2.1 hy.2.2]] with q hq y h₁ h₂ h₃
+  exact hq y (by simp [h₁, h₂, h₃])
 
 /-! ### Smoothness of the node coordinates off the nodes -/
 
