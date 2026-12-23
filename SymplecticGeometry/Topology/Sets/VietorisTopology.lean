@@ -8,6 +8,8 @@ module
 public import Mathlib.Topology.MetricSpace.Closeds
 public import Mathlib.Topology.Sets.VietorisTopology
 import SymplecticGeometry.Topology.Bases
+import SymplecticGeometry.Topology.Metrizable.Urysohn
+import TauCeti.Topology.Homeomorph.Pi
 
 /-!
 # The Vietoris topology on `NonemptyCompacts`: continuity of images, Hausdorff distance
@@ -59,7 +61,12 @@ First countability of `Compacts X` is local
 compact subset of `X` lies in an open set `U` with `Compacts U` first countable, since the map
 `Compacts U → Compacts X` induced by the inclusion is an open embedding (Mathlib's
 `Topology.IsOpenEmbedding.compacts_map`), and first countability is local
-(`FirstCountableTopology.of_forall_exists_isOpenEmbedding`).
+(`FirstCountableTopology.of_forall_exists_isOpenEmbedding`). For instance, `Compacts (X × ∀ i, Y i)`
+is first countable when `X` is pseudo-metrizable, `ι` is finite and each `Y i` is regular and
+Hausdorff with second countable open neighbourhoods of its points
+(`TopologicalSpace.Compacts.firstCountableTopology_prod_pi`): a compact set lies in an open box
+`X × ∏ i, U i` with each `U i` metrizable (`IsCompact.exists_isOpen_superset_metrizableSpace`),
+and the box is pseudo-metrizable.
 -/
 
 public section
@@ -296,6 +303,29 @@ theorem firstCountableTopology_of_forall_isCompact {X : Type*} [TopologicalSpace
   refine ⟨Compacts U, _, hc, _, hU.isOpenEmbedding_subtypeVal.compacts_map, ?_⟩
   rw [range_map hU.isOpenEmbedding_subtypeVal.isInducing]
   simpa using hKU
+
+/-- **The compact subsets of `X × ∀ i, Y i` form a first countable space** for the Vietoris
+topology when `X` is pseudo-metrizable, `ι` is finite, and each `Y i` is regular and Hausdorff
+and every point of `Y i` has a second countable open neighbourhood. The spaces `Y i` need not be
+metrizable, but each compact subset lies in an open box `X × ∏ i, U i` with every `U i`
+metrizable, and `firstCountableTopology_of_forall_isCompact` applies. -/
+theorem firstCountableTopology_prod_pi {X ι : Type*} {Y : ι → Type*} [TopologicalSpace X]
+    [PseudoMetrizableSpace X] [Finite ι] [∀ i, TopologicalSpace (Y i)] [∀ i, T3Space (Y i)]
+    (h : ∀ i (y : Y i), ∃ V : Set (Y i), IsOpen V ∧ y ∈ V ∧ SecondCountableTopology V) :
+    FirstCountableTopology (Compacts (X × ∀ i, Y i)) := by
+  refine firstCountableTopology_of_forall_isCompact fun K hK ↦ ?_
+  -- The projection of `K` to each factor `Y i` lies in a metrizable open set.
+  have hU (i : ι) : ∃ U : Set (Y i), IsOpen U ∧ (fun p : X × ∀ i, Y i ↦ p.2 i) '' K ⊆ U ∧
+      MetrizableSpace U :=
+    (hK.image ((continuous_apply i).comp continuous_snd)).exists_isOpen_superset_metrizableSpace
+      fun y _ ↦ h i y
+  choose U hUo hKU hUm using hU
+  refine ⟨univ ×ˢ univ.pi U, isOpen_univ.prod (isOpen_set_pi finite_univ fun i _ ↦ hUo i),
+    fun p hp ↦ ⟨mem_univ _, fun i _ ↦ hKU i ⟨p, hp, rfl⟩⟩, ?_⟩
+  -- The box is homeomorphic to the pseudo-metrizable space `X × ∏ i, U i`.
+  have := ((Homeomorph.Set.prod _ _).trans ((Homeomorph.Set.univ X).prodCongr
+    (Homeomorph.Set.univPi U))).isEmbedding.isInducing.pseudoMetrizableSpace
+  infer_instance
 
 end TopologicalSpace.Compacts
 
