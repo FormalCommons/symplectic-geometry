@@ -484,8 +484,9 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1 (H₁.and (H₀.and H₂))
   refine ⟨ε₀, hε₀, η, hη, ?_⟩
   intro x₀ τ p b q hx y hy v hvz hPx t htη ht htT hta
-  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun j _ ↦ Icc_subset_Icc_right ha'
-    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
+  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a :=
+    (D.updateBox (k + 1) ρ₂ r' T).param_mem_pi_of_snoc_mem_pieceChains hx
+      (Icc_subset_Icc_right ha')
   obtain ⟨h₁, h₀, hclose⟩ :=
     hηt t (mem_ball_zero_iff.2 (by rw [Real.norm_of_nonpos ht]; linarith))
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) :=
@@ -622,8 +623,9 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_abs_lt
   refine ⟨min ε₀f ε₀b, lt_min hε₀f hε₀b, a₀, ha₀, η, hη,
     fun {x₀ τ p b q} hx hτk hb y hy v hv hPx t ht ↦ ?_⟩
   -- The chain keeps `τ` in `[0, a'] ^ (k + 1)`, inside `[0, a] ^ (k + 1)`.
-  have hτ : τ ∈ univ.pi (fun _ ↦ Icc 0 a) := fun j _ ↦ Icc_subset_Icc_right ha'
-    ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx j)
+  have hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a :=
+    (D.updateBox (k + 1) ρ₂ r' T).param_mem_pi_of_snoc_mem_pieceChains hx
+      (Icc_subset_Icc_right ha')
   have hb0 : 0 ≤ b := by
     simpa using ((D.updateBox (k + 1) ρ₂ r' T).param_mem_of_mem_pieceChains hx (Fin.last _)).1
   rcases le_total 0 t with ht0 | ht0

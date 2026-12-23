@@ -149,7 +149,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
   set y₀ : Fin ℓ → α'.val.chart.Y :=
     fun j ↦ α'.val.chart.normalizationLift (x₀.b α') (x₀.φ α' (z₀ j))
   have hy₀ (j : Fin ℓ) : x₀.chartPoint α' (z₀ j) = α'.val.chart.family.incl (y₀ j) := by
-    rw [ThickenedMap.chartPoint_def, α'.val.chart.incl_normalizationLift _ (hz₀f j)]
+    rw [PresentedMap.chartPoint_def, α'.val.chart.incl_normalizationLift _ (hz₀f j)]
   have hinj : Function.Injective y₀ := fun j k h ↦ by
     have h' := (hy₀ j).trans ((congrArg α'.val.chart.family.incl h).trans (hy₀ k).symm)
     exact Sum.inr_injective (d₀.marking.point_injective
@@ -185,24 +185,18 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
   obtain ⟨V, hV, hb₀V, σ, hσ₀, hσ, hσV⟩ :=
     α'.val.chart.exists_contMDiffOn_mem_newMarkPositions h₀
   have hσc : ContinuousOn σ V := continuousOn_pi.mpr fun k ↦ (hσ k).continuousOn
-  obtain ⟨W, hW, hWO⟩ := isOpen_induced_iff.mp t.O.isOpen
-  set O : Set (thickened Jfam g n β {α}) :=
-    thickened.chartBase _ α' ⁻¹' (V ∩ (fun b ↦ (b, σ b)) ⁻¹' W)
-  have hO : IsOpen O := ((continuousOn_id.prodMk hσc).isOpen_inter_preimage hV hW).preimage
+  set O : Set (thickened Jfam g n β {α}) := thickened.chartBase _ α' ⁻¹'
+    {b | ∃ hb : b ∈ V, (⟨(b, σ b), hσV b hb⟩ : α'.val.chart.newMarkPositions ℓ) ∈ t.O}
+  have hO : IsOpen O := (t.isOpen_setOf_mem_O hV (continuousOn_id.prodMk hσc) hσV).preimage
     (thickened.continuous_chartBase α')
   have hpos (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) :
       (thickened.chartBase _ α' c', σ (thickened.chartBase _ α' c')) ∈
         α'.val.chart.newMarkPositions ℓ :=
     hσV _ hc'.1
-  have hsO (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) : ⟨_, hpos c' hc'⟩ ∈ t.O := by
-    rw [← SetLike.mem_coe, ← hWO]
-    exact hc'.2
+  have hsO (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) : ⟨_, hpos c' hc'⟩ ∈ t.O := hc'.2
   have hc₀O : ObjectProperty.IsoClasses.mk x₀ hx₀ ∈ O := by
-    refine ⟨by rw [thickened.chartBase_mk]; exact hb₀V, ?_⟩
-    have := t.center_mem
-    rw [← SetLike.mem_coe, ← hWO] at this
-    simp only [Set.mem_preimage, thickened.chartBase_mk, hσ₀]
-    exact this
+    rw [Set.mem_preimage, thickened.chartBase_mk]
+    exact t.mem_setOf_mem_O_of_eq hσV hb₀V (by rw [hσ₀])
   -- The map that sends a point of the image in the chart of `α` to the chart `c`.
   set S : Set (thickened Jfam g n β {α} × (M × ((a : ({α} : Finset _)) → a.val.chart.X))) :=
     {p | p.1 ∈ O ∧ α'.val.chart.family.proj (p.2.2 α') = thickened.chartBase _ α' p.1}
@@ -239,7 +233,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     obtain ⟨d, hd₁, hd₂⟩ := x.exists_graphDatum_transition α' hz hfin t hy
       (by convert hsO c' hxO using 3 <;> rw [hb])
     refine ⟨d, hd₁, ?_⟩
-    rw [hd₂, graph_mk, ThickenedMap.coe_chartImage, ← Set.range_comp]
+    rw [hd₂, graph_mk, PresentedMap.coe_chartImage, ← Set.range_comp]
     congr 1
     funext w
     have hS : (c', (x.u w, fun a ↦ x.chartPoint a w)) ∈ S :=
@@ -278,7 +272,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
       (TopologicalSpace.Compacts.ext ?_)
     rw [hGO _ hc₀O, GraphDatum.coe_snd_graph]
     simp only [K]
-    rw [graph_mk, ThickenedMap.coe_chartImage,
+    rw [graph_mk, PresentedMap.coe_chartImage,
       ← Set.range_comp]
     congr 1
     funext w

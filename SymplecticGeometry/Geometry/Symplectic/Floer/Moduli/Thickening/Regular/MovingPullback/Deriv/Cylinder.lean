@@ -30,7 +30,7 @@ same linearization along every variation.
 * `Floer.ThickenedTrajectory.movingCylinderOperator x w u e ℓ i z`: the thickened operator on the
   cylinder `i` at the point of coordinates `z` with the moving terms, read on the cylinder as
   `ThickeningDatum.cylinderPerturbation` reads the pullback (zero off the segment of each datum):
-  the instance of `Floer.ThickenedTrajectory.cylinderOperatorOfTerms` for these terms.
+  the instance of `Floer.TrajectoryDomain.cylinderOperatorOfTerms` for these terms.
 
 ## Main results
 
@@ -41,7 +41,7 @@ same linearization along every variation.
 
 ## Proof
 
-Both operators are instances of `ThickenedTrajectory.cylinderOperatorOfTerms`, so the Floer
+Both operators are instances of `TrajectoryDomain.cylinderOperatorOfTerms`, so the Floer
 operators cancel in their difference (`cylinderOperatorOfTerms_sub`): it is the sum `D τ`,
 over the data, of the moving term minus the regular term, applied to `(1, 0)`, plus the structure
 of the flow line at `τ` applied to `D τ (0, 1)`. Off the segment of a datum both of its terms
@@ -105,14 +105,14 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 /-- **The thickened Floer operator on a cylinder with the moving terms**, for a map `u` on the
 punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the cylinders:
-`ThickenedTrajectory.cylinderOperatorOfTerms` for the moving terms
+`TrajectoryDomain.cylinderOperatorOfTerms` for the moving terms
 (`ThickenedTrajectory.movingPullback`) for the target point `u (cylinderPoint i z)`, each read on
 the cylinder (`TrajectoryDomain.segmentCylinderTerm`). It is
 `ThickenedTrajectory.cylinderOperator` with the moving terms in place of the regular ones. -/
 def movingCylinderOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) : TangentSpace I (u (x.domain.cylinderPoint i z)) :=
-  x.cylinderOperatorOfTerms u ℓ i z fun α ↦
+  x.domain.cylinderOperatorOfTerms σ u ℓ i z fun α ↦
     x.domain.segmentCylinderTerm (x.start_lt_stop α)
       (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
         (u (x.domain.cylinderPoint i z))) i z
@@ -120,7 +120,7 @@ def movingCylinderOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.va
 theorem movingCylinderOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) :
-    x.movingCylinderOperator w u e ℓ i z = x.cylinderOperatorOfTerms u ℓ i z fun α ↦
+    x.movingCylinderOperator w u e ℓ i z = x.domain.cylinderOperatorOfTerms σ u ℓ i z fun α ↦
       x.domain.segmentCylinderTerm (x.start_lt_stop α)
         (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
           (u (x.domain.cylinderPoint i z))) i z :=
@@ -212,7 +212,8 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
     rw [← hT, ← hT]
     exact ContinuousLinearMap.inCoordinates_apply_trivializationAt hτ hτ _ Y
   -- The Floer operators cancel (`cylinderOperatorOfTerms_sub`).
-  rw [hT, movingCylinderOperator_def, cylinderOperator_def, cylinderOperatorOfTerms_sub, map_add]
+  rw [hT, movingCylinderOperator_def, cylinderOperator_def,
+    TrajectoryDomain.cylinderOperatorOfTerms_sub, map_add]
   simp only [D, Dα, _root_.sum_apply, ContinuousLinearMap.comp_apply,
     LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply, ← map_sum, hJ]
   -- The two sides differ only by the local definition `γ τ = v.u τ (cylinderPoint i z)`.

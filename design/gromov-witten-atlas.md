@@ -1123,7 +1123,7 @@ differentiated in the base.
    `M × ∀ α : A, 𝒞 α` with the Vietoris topology, and `E_A`. A total
    space `𝒞 α` need not be metrizable, as the base of a chart is any
    manifold; but first countability of the space of compact subsets is
-   local, and the total spaces are metrizable near each compact set:
+   local, and the total spaces are pseudo-metrizable near each compact set:
    - `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
      in `Topology/Sets/VietorisTopology.lean`: if each compact subset of
      `X` lies in an open subset `U` with `Compacts U` first countable,
@@ -1133,15 +1133,15 @@ differentiated in the base.
      contains `K`. For `U` pseudo-metrizable, `Compacts U` is
      pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`),
      hence first countable.
-   - `IsCompact.exists_isOpen_superset_metrizableSpace`, in the new file
-     `Topology/Metrizable/Urysohn.lean`: in a `T3Space` (such as a
-     locally compact Hausdorff space) where each point of `K` has a
+   - `IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`, in the new
+     file `Topology/Metrizable/Urysohn.lean`: in a `RegularSpace` (such
+     as a locally compact Hausdorff space) where each point of `K` has a
      second countable open neighbourhood, the compact set `K` lies in a
-     metrizable open set `U`. Finitely many such neighbourhoods
+     pseudo-metrizable open set `U`. Finitely many such neighbourhoods
      cover `K`; their union `U` is second countable (Mathlib's
      `TopologicalSpace.secondCountableTopology_of_countable_cover`)
-     and, as a subspace, regular and Hausdorff, so metrizable (Mathlib's
-     `metrizableSpace_of_t3_secondCountable`).
+     and, as a subspace, regular, so pseudo-metrizable (Mathlib's
+     `PseudoMetrizableSpace.of_regularSpace_secondCountableTopology`).
    - `NodalCurveFamily.locallyCompactSpace` and
      `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
      `StableMap/NodalCurveFamily.lean`, for a base modelled on a
@@ -1435,21 +1435,20 @@ definition of the Gromov topology.
    and the statements for `thickened A` become its corollaries; the
    library keeps one copy of the analysis, and the alternative of
    proving it again for graph data from Tau Ceti's compactness theorems
-   is not taken. In the new file `Thickening/Presented.lean`, which
-   imports `Thickening/Topology.lean`:
-   - `StableMap.PresentedMap Jfam β A`: the fields of `ThickenedMap`
+   is not taken.
+   - In `Thickening.lean`, ahead of `ThickenedMap`:
+     `StableMap.PresentedMap Jfam β A`, the fields of `ThickenedMap`
      except `isTransverse` and `range_marking_point_inr`, so that the
      marking at `γ` is any marking by `Fin n ⊕ Fin γ.val.r` extending
-     the ordered marks. `ThickenedMap.toPresentedMap` forgets the two
-     fields. `PresentedMap.chartPoint`, `PresentedMap.chartImage` and
-     `PresentedMap.graph`, to
+     the ordered marks, with `PresentedMap.ext`,
+     `PresentedMap.chartPoint` and `PresentedMap.chartImage`.
+     `ThickenedMap` extends `PresentedMap` with those two fields, so
+     `ThickenedMap.toPresentedMap` is its projection and a thickened map
+     has the points and image in the charts of its presented map.
+   - In the new file `Thickening/Presented.lean`, which imports
+     `Thickening/Topology.lean`: `PresentedMap.graph`, to
      `P × Compacts (M × ((γ : A) → γ.val.chart.X)) × ((γ : A) → γ.val.E)`,
-     agree with those of `ThickenedMap`, which stay separate
-     definitions (`Thickening.lean` uses them before this file), by
-     `ThickenedMap.chartPoint_toPresentedMap`,
-     `ThickenedMap.chartImage_toPresentedMap` and
-     `ThickenedMap.graph_toPresentedMap`, and
-     `PresentedMap` has the topology induced by `PresentedMap.graph`. No
+     and the topology of `PresentedMap` induced by it. No
      quotient by isomorphisms is taken: the analysis concerns one map at
      a time, and maps with the same graph are not told apart by the
      topology, so an open set of presented maps contains, with a map,
@@ -2074,7 +2073,7 @@ In order; each names what it waits for.
 8l. A refactor: the first countability of `thickened A` with no
     hypothesis on the total spaces of the charts (step 1):
     `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
-    `IsCompact.exists_isOpen_superset_metrizableSpace`,
+    `IsCompact.exists_isOpen_superset_pseudoMetrizableSpace`,
     `NodalCurveFamily.locallyCompactSpace` and
     `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`; then
     `firstCountableTopology_thickened` and the lemmas of
@@ -2085,10 +2084,11 @@ In order; each names what it waits for.
     Waits for 8h.
 8m. `Thickening/Presented.lean`: `PresentedMap` with its graph and
     topology, `firstCountableTopology` and `thickened.toPresented`, with
-    `ThickenedMap.chartPoint` and `ThickenedMap.chartImage` linked to
-    them and `firstCountableTopology_thickened` moved here and proved
-    through them (*Every Gromov
-    neighbourhood contains one of Pardon's sets*, step 3). Waits for 8l.
+    `PresentedMap` and its points and image in the charts in
+    `Thickening.lean`, extended by `ThickenedMap`, and
+    `firstCountableTopology_thickened` moved here and proved through them
+    (*Every Gromov neighbourhood contains one of Pardon's sets*, step 3).
+    Waits for 8l.
 8n. A refactor: `Thickening/ChartRead.lean` for presented maps (step 4),
     with every use read through `thickened.toPresented`. Waits for 8m.
 8o. A refactor: `Thickening/FibreRegularity.lean` for presented maps

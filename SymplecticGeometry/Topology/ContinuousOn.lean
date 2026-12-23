@@ -16,8 +16,9 @@ sets `s` and `t` need only be closed relative to `s ∪ t`: continuity on each g
 union according to whether it lies in the closure of each set. A special case is that of the
 traces `s ∩ u` and `t ∩ u` of closed sets `s` and `t` on an arbitrary set `u`. The file also
 shows that the preimage of a closed set under a function continuous on `s` is closed relative
-to `s`, and that continuity of `x ↦ f (x, b)` within `s` at `a` is continuity of `f` within the
-slice `s ×ˢ {b}` at `(a, b)`.
+to `s`, that continuity of `x ↦ f (x, b)` within `s` at `a` is continuity of `f` within the
+slice `s ×ˢ {b}` at `(a, b)`, and that, for `f` continuous on an open set `V` with values in `s`
+there, the points of `V` that `f` sends into an open set of the subspace `s` form an open set.
 
 ## Main results
 
@@ -29,6 +30,8 @@ slice `s ×ˢ {b}` at `(a, b)`.
 * `ContinuousOn.closure_inter_preimage_inter`: the preimage of a closed set under a function
   continuous on `s` is closed relative to `s`.
 * `ContinuousWithinAt.prod_singleton_right`: continuity within a slice `s ×ˢ {b}` of a product.
+* `ContinuousOn.isOpen_setOf_mem_of_mapsTo`: for `f` continuous on an open set `V` and mapping it
+  into `s`, the points of `V` that `f` sends into an open set of the subspace `s` form an open set.
 -/
 
 public section
@@ -86,5 +89,15 @@ theorem ContinuousWithinAt.prod_singleton_right {f : α × β → γ} {s : Set �
   refine (h.comp_of_eq continuousWithinAt_fst mapsTo_fst_prod rfl).congr ?_ rfl
   rintro ⟨x, y⟩ ⟨-, rfl : y = b⟩
   rfl
+
+/-- Let `f` be continuous on an open set `V` and map `V` into `s`. For an open set `U` of the
+subspace `s`, the set of `x ∈ V` with `f x ∈ U` is open. -/
+theorem ContinuousOn.isOpen_setOf_mem_of_mapsTo {f : α → β} {V : Set α} {s : Set β} {U : Set s}
+    (hV : IsOpen V) (hf : ContinuousOn f V) (hfV : MapsTo f V s) (hU : IsOpen U) :
+    IsOpen {x | ∃ hx : x ∈ V, (⟨f x, hfV hx⟩ : s) ∈ U} := by
+  obtain ⟨W, hW, rfl⟩ := isOpen_induced_iff.mp hU
+  convert hf.isOpen_inter_preimage hV hW using 1
+  ext
+  simp [exists_prop]
 
 end

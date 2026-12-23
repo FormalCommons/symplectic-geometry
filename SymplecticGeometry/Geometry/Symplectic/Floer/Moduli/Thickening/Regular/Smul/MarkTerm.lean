@@ -38,7 +38,8 @@ regular locus under the action of the groups of the data.
   extra marks of `γ • x` is the entry of label `(γ α).symm k` for `x`, moved by the derivative of
   `ε`; and `Floer.ThickenedTrajectory.mfderiv_mapPosition_inv_fibreIso_smul_markDirection`: the
   differential of `AuxiliaryIso.mapPosition` for `ε⁻¹` carries the motion of the marks of `γ • x`
-  back to that of `x`, the permutation `γ α` of `ε` undoing the relabelling.
+  back to that of `x`, the permutation `γ α` of `ε` undoing the relabelling
+  (`TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_groupoid_inv`).
 * `Floer.ThickenedTrajectory.smul_markTerm`: the mark terms agree. The perturbation of
   `α.val.2.ρ (γ α) e` is `g` acting on that of `e`
   (`ThickeningDatum.coe_perturbation_ρ_permEquiv`), so
@@ -197,10 +198,8 @@ theorem smul_markCorrection (k : Fin α.val.2.r)
 `AuxiliaryIso.reindexPerm` before it is the identity of the segment. -/
 theorem coe_smul_φ :
     ⇑((γ • x).φ α) =
-      ⇑((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))) := by
-  funext z
-  refine (AuxiliaryIso.trans_apply _ _ z).trans ?_
-  exact congrArg _ (AuxiliaryIso.reindexPerm_symm_apply _ _ z)
+      ⇑((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))) :=
+  (congrArg DFunLike.coe (smul_φ γ x α)).trans (AuxiliaryIso.coe_reindexPerm_symm_trans _ _ _)
 
 /-- **The differential of `(γ • x).φ α`**: the real derivative of `x.φ α` at `z` followed by that
 of `α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)` at `x.φ α z`. -/
@@ -259,22 +258,14 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (u : x.domain.punctu
         ((γ • x).markDirection α u s) =
       x.markDirection α u s := by
   set ε := α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)
-  funext j
-  have hperm : (Groupoid.inv ε).perm.symm j = γ α j := by
-    rw [AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.perm_symm, Equiv.symm_symm,
-      α.val.2.perm_fibreIso, MulEquiv.apply_symm_apply]
-  have hpt : (α.val.2.chart.fibre (α.val.2.permEquiv.symm (γ α) • x.b α)).marking.point
-      (.inr (γ α j)) = ε.toIso (x.φ α ((x.marking α).point (.inr j))) := by
-    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inr, AuxiliaryIso.apply_inr, x.perm_φ_eq_one,
-      Equiv.Perm.one_apply, α.val.2.perm_fibreIso, MulEquiv.apply_symm_apply]
-  rw [AuxiliaryIso.mfderiv_mapPosition_apply, hperm]
-  simp only [Function.comp_apply]
-  rw [smul_markDirection_apply, Equiv.symm_apply_apply, hpt]
-  have h := DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε
-    (x.φ α ((x.marking α).point (.inr j)))) (x.markDirection α u s j)
-  rw [Iso.realMFDeriv_def (e := (Groupoid.inv ε).toIso),
-    AuxiliaryIso.coe_toIso (Groupoid.inv ε)] at h
-  exact h
+  have hε : ε.perm = γ α := by
+    rw [α.val.2.perm_fibreIso, MulEquiv.apply_symm_apply]
+  have h := AuxiliaryIso.mfderiv_mapPosition_groupoid_inv ε
+    ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) (x.markDirection α u s)
+  rw [AuxiliaryIso.mapPosition_point_comp_inr] at h
+  refine Eq.trans (congrArg _ (funext fun j ↦ ?_)) h
+  rw [Function.comp_apply, smul_markDirection_apply, AuxiliaryIso.apply_inr, x.perm_φ_eq_one,
+    Equiv.Perm.one_apply, hε]
 
 /-! ### The mark terms and the regular terms -/
 

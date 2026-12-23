@@ -14,6 +14,7 @@ import TauCeti.Analysis.Calculus.Deriv.Mul
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Hadamard's lemma for a section along a map that vanishes at `r = 0`
@@ -210,8 +211,7 @@ private theorem snd_trivialization_hadamardQuotient_zero {e : Trivialization F (
   refine (snd_trivialization_sectionLinearization_apply hg he hd h0 _).trans ?_
   have h1 := congrArg (fun L ↦ L (1 : ℝ)) (mvfderiv_curry_right x (0 : ℝ) hd)
   -- the right side of `h1` is the differential applied to `inr 1 = (0, 1)`
-  refine ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (I := IX.prod 𝓘(ℝ, ℝ)) _ _ _).trans
-      (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
+  refine (DFunLike.congr_fun (mvfderiv_eq_mfderiv (I := IX.prod 𝓘(ℝ, ℝ)) _ _) _).symm.trans
     (h1.symm.trans ?_)
   refine (mvfderiv_eq_fderiv_apply (𝕜 := ℝ) _ _ (1 : ℝ)).trans ?_
   rw [funext (Function.curry_apply _ x)]

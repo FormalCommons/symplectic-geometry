@@ -739,17 +739,8 @@ theorem regSphereTerm_self (e : α.val.2.E) {v : x.domain.V} (hv : v ∉ range x
 coordinate and the vectors of `x`, the Floer equation on the cylinder `i` holds with the sum of
 the regular terms in place of the sum of the perturbation terms. -/
 theorem floerOperator_add_regCylinderTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    ω.floerOperator
-        (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y)
-        (fun _ _ ↦ 0)
-        (σ.flowLineHamiltonian (x.flowLine i))
-        (fun z ↦ x.u (x.domain.cylinderPoint i z)) z +
-      ((∑ α : A, x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z)
-          (1, 0) +
-        (σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
-          ((∑ α : A,
-            x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z)
-            (0, 1))) = 0 := by
+    x.domain.cylinderOperatorOfTerms σ x.u x.flowLine i z
+      (fun α ↦ x.regCylinderTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) i z) = 0 := by
   simp only [regCylinderTerm_self]
   exact x.floerOperator_add_cylinder i z
 
@@ -758,21 +749,10 @@ simplex coordinate and the vectors of `x`, the equation on a sphere holds with t
 in place of the perturbation terms. -/
 theorem cauchyRiemannSection_add_regSphereTerm {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    (cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
-        (fun z ↦ x.u (x.domain.spherePoint hv z)) z :
-        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (x.u (x.domain.spherePoint hv z))) +
-      ∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          z).toLinearMap
-        ((σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1)).almostComplexStructureAt
-            (x.u (x.domain.spherePoint hv z))).toLinearMap
-        (x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) hv z) = 0 := by
+    x.domain.sphereOperatorOfTerms σ x.u x.flowLine hv z
+      (fun α ↦ x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) hv z) = 0 := by
   simp only [regSphereTerm_self]
   exact x.cauchyRiemannSection_add_sphere v hv z
-
 
 end ThickenedTrajectory
 
