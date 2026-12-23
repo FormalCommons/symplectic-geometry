@@ -99,7 +99,8 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   (`EquivariantStructure.restrict_iso_inv_app_germ_stalkPullbackIso_inv`).
 * `SymplecticGeometry.EquivariantStructure.twist`: the equivariant structure of the twist
   `Hom(L, F)` of an equivariant sheaf `F` by the dual of a module `L` with a linear action, with the
-  action on sections (`EquivariantStructure.twist_iso_hom_app_apply`) and as a morphism of sheaves
+  action on sections (`EquivariantStructure.twist_iso_hom_app_apply`, and
+  `EquivariantStructure.twistIso_inv_app` for its inverse) and as a morphism of sheaves
   (`EquivariantStructure.homMk_twistIso_hom`); for `L = k` with the trivial action, the
   identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
   `F` intertwines it with the structure of `F`
@@ -917,6 +918,21 @@ theorem twistIso_hom_app (e : EquivariantStructure ρ F) (σ : Representation k 
       (ihom (ModuleCat.of k L)).map ((e.iso g).hom.app (op V)) ≫
         (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹))).app (F.obj.obj (op V)) :=
   (rfl)
+
+/-- On sections over `V`, the inverse of the isomorphism of `g` of the twist maps
+`φ : L ⟶ F(V)` to `σ(g) ≫ φ ≫ e_g⁻¹`, where `e_g` is the isomorphism of `g` of `e`. -/
+@[simp]
+theorem twistIso_inv_app (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G)
+    (V : Opens Y) :
+    (e.twistIso σ g).inv.app (op V) =
+      (MonoidalClosed.pre (ModuleCat.ofHom (σ g))).app (F.obj.obj (op V)) ≫
+        (ihom (ModuleCat.of k L)).map ((e.iso g).inv.app (op V)) := by
+  rw [← cancel_epi ((e.twistIso σ g).hom.app (op V)), Iso.hom_inv_id_app, twistIso_hom_app,
+    Category.assoc, ← NatTrans.comp_app_assoc, ← MonoidalClosed.pre_map, ← ModuleCat.ofHom_comp,
+    ← Module.End.mul_eq_comp, ← map_mul, inv_mul_cancel, map_one, Module.End.one_eq_id,
+    ModuleCat.ofHom_id, MonoidalClosed.pre_id, NatTrans.id_app, Category.id_comp,
+    ← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
+  simp only [sheafCompose_obj_obj, Presheaf.pushforward_obj_obj, Functor.comp_obj]
 
 /-- As a morphism of sheaves, the isomorphism of `g` of the twist is `Hom(L, -)` applied to the
 isomorphism of `g` of `e`, read through
