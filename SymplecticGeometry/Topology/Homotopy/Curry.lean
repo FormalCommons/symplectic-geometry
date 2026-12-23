@@ -46,6 +46,13 @@ theorem cast_trans {f₀ f₁ f₂ g₀ g₁ g₂ : C(Y, X)} (F : Homotopy f₀ 
   ext
   simp [trans_apply]
 
+/-- Casting the ends of a reversed homotopy reverses the homotopy with its ends cast. -/
+@[simp]
+theorem cast_symm {f₀ f₁ g₀ g₁ : C(Y, X)} (F : Homotopy f₀ f₁) (h₀ : f₀ = g₀) (h₁ : f₁ = g₁) :
+    F.symm.cast h₁ h₀ = (F.cast h₀ h₁).symm := by
+  ext
+  simp
+
 variable [LocallyCompactPair Y X]
 
 /-- **Homotopies are paths of maps.** When `Y` and `X` form a locally compact pair, a homotopy `F`
