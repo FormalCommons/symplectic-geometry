@@ -221,7 +221,10 @@ data, and the cobordism argument for the independence of $J$.
   one-element thickened spaces, which uses a divisor instead of chosen
   points to pick the extra marks on nearby curves. `Gromov.lean` proves
   that the two agree under `DeligneMumfordHypothesis g n`, with the
-  universal curve read through the charts of `DomainCurve.lean`: at every
+  universal curve read through the charts of `DomainCurve.lean`, and,
+  for the inclusion of Pardon's sets in the Gromov neighbourhoods, under
+  the hypotheses of *Every Gromov neighbourhood contains one of Pardon's
+  sets* (*`Gromov.lean`*), which take a family of charts `𝒰`: at every
   stable map, Pardon's sets form a basis of the neighbourhood filter
   (`StableMap.nhds_hasBasis_graph`), so the definition is the plan's.
 
@@ -922,6 +925,10 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   `I J : Finset (UnfoldableDatum 𝒰)`, through
   `unfoldableFootprintMap`.
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
+  Its inclusion that needs analysis is
+  `exists_graphSet_subset_of_mem_nhds`, in `Thickening/OfGraphDatum.lean`;
+  *Every Gromov neighbourhood contains one of Pardon's sets*, below,
+  gives the route.
 - `CompactnessHypothesis Jfam g n β` (*Decisions*).
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
   imports `Thickening/Topology.lean` and `Thickening/Regular/RegLocus.lean`:
@@ -1375,6 +1382,182 @@ differentiated in the base.
    continuous (#22027) and `ψ_{{α}B'}` is open onto its open range
    (step 5). Only the theorems of step 5 and the lemmas named here are
    used, so the case `A = ∅` needs no analysis.
+
+**Every Gromov neighbourhood contains one of Pardon's sets.** This is the
+inclusion of `nhds_hasBasis_graph` that needs analysis: for a stable map
+`x` and a neighbourhood `U` of its class in `moduli Jfam g n β`, there
+are a chart `c : CurveChart g n ℓ`, a rigid datum `d : GraphDatum x c`
+and `N ∈ 𝓝 d.graph` with `graphSet Jfam β c N ⊆ U`
+(`StableMap/GraphNeighbourhood.lean`). The theorem is
+`StableMap.exists_graphSet_subset_of_mem_nhds`, in the new file
+`Thickening/OfGraphDatum.lean`, which imports
+`StableMap/GraphNeighbourhood.lean`, `Thickening/OfStableMap.lean`,
+`Thickening/FootprintHomeomorph.lean` and `Stabilization.lean`. The
+idea: a stable map `y` whose graph in `c` is close to that of `x` is,
+like a thickened map near a given one, a map with an isomorphism to a
+fibre of a chart, close in the graph topology; steps 1–4 of *The
+homeomorphism axiom* then put it, with the points that it sends into the
+divisor of a datum `α` through `x`, in the zero set of `{α}`, close to a
+point over `x`, and that point's preimage of `U` is open by the
+definition of the Gromov topology.
+
+1. **A datum through `x`.** `exists_datum_mem_footprint` gives a datum
+   `α` whose chart lies in `𝒰` and a point of the zero set of `{α}` over
+   the class of `x`; its regularity is not used. Pardon's sets around
+   isomorphic stable maps agree (`GraphDatum.transport`,
+   `GraphDatum.graph_transport`, `GraphDatum.isRigid_transport_iff`), so
+   `x` may be replaced by the stable map of a representative of that
+   point. That representative gives the transversality of `x.u` to the
+   divisor of `α`, an injective `z₀ : Fin α.r → Σ i, x.curve.X i` onto
+   the points sent there, the marking `m₀` by the ordered marks and
+   `z₀`, and an `AuxiliaryIso` `ψ₀` from that marking to the fibre of
+   the chart of `α` over a point `b'₀`. The Gromov topology is the final
+   topology of the footprint maps `ψ_{∅{α'}}` for all data `α'`
+   (`continuous_moduli_iff`, `isOpen_thickened_empty_iff`), so the
+   preimage `V` of the interior of `U` under `ψ_{∅{α}}` is open in the
+   zero set of `{α}`, and it contains every point over the class of `x`.
+2. **A rigid datum of `x`.** `IsUnfoldingCover.exists_graphDatum_isRigid`
+   gives `c` and a rigid `d`. Rigidity is part of what the theorem
+   asserts; the proof does not use it, nor that `c` lies in `𝒰` or has
+   unfoldings, since the analysis asks nothing of a chart (step 1 of
+   *The homeomorphism axiom*) and `HasTransitions 𝒰` asks nothing of the
+   source chart. Of the charts, only that of `α` must lie in `𝒰`.
+3. **Presented maps.** Steps 1–3 of *The homeomorphism axiom* use, of a
+   thickened map, its map, parameter, vectors, isomorphisms `φ γ` to the
+   fibres of the charts and the thickened equation; they use neither the
+   transversality to the divisors of the data, nor that the extra marks
+   are the points sent into them, nor the finiteness of the automorphism
+   group. A stable map with a datum in `c` has all of these for the one
+   chart `c` and no perturbation, but it lies in no thickened space,
+   since nothing ties its extra marks to a divisor, and that `y.u` meets
+   the divisor of `α` transversally is what the analysis is for. So the
+   chain is stated once, for a structure of which both are instances,
+   and the statements for `thickened A` become its corollaries; the
+   library keeps one copy of the analysis, and the alternative of
+   proving it again for graph data from Tau Ceti's compactness theorems
+   is not taken. In the new file `Thickening/Presented.lean`, which
+   imports `Thickening/Topology.lean`:
+   - `StableMap.PresentedMap Jfam β A`: the fields of `ThickenedMap`
+     except `isTransverse` and `range_marking_point_inr`, so that the
+     marking at `γ` is any marking by `Fin n ⊕ Fin γ.val.r` extending
+     the ordered marks. `ThickenedMap.toPresentedMap` forgets the two
+     fields. `PresentedMap.chartPoint`, `PresentedMap.chartImage` and
+     `PresentedMap.graph`, to
+     `P × Compacts (M × ((γ : A) → γ.val.chart.X)) × ((γ : A) → γ.val.E)`,
+     are those of `ThickenedMap`, which are then stated through them, and
+     `PresentedMap` has the topology induced by `PresentedMap.graph`. No
+     quotient by isomorphisms is taken: the analysis concerns one map at
+     a time, and maps with the same graph are not told apart by the
+     topology, so an open set of presented maps contains, with a map,
+     every map with the same graph.
+   - `PresentedMap.firstCountableTopology`, for
+     `[FirstCountableTopology P]` and `M` pseudo-metrizable: the box
+     argument of `firstCountableTopology_thickened` becomes the first
+     countability of `Compacts (M × ((γ : A) → γ.val.chart.X))`, from
+     which both follow.
+   - `thickened.toPresented : thickened Jfam g n β A → PresentedMap Jfam β A`,
+     a chosen representative followed by `toPresentedMap`, with
+     `PresentedMap.graph_toPresented` (its graph is `graph Jfam β A`)
+     and, for `A ≠ ∅`, `thickened.continuous_toPresented`, as both
+     topologies are induced by the same graph. A statement about every
+     representative of every class in an open set of `thickened A`
+     follows from one about the presented maps of the preimage, which
+     contains every representative.
+   - In `Thickening/OfGraphDatum.lean`, so that `Thickening/Presented.lean`
+     and the files of the analysis do not import
+     `StableMap/GraphNeighbourhood.lean`: `Datum.ofChart c h`, for
+     `c : CurveChart g n ℓ` and
+     `h : 2 < 2 * g + n + ℓ`: the empty divisor, the obstruction space
+     `PUnit` with the trivial representation, and the zero perturbation.
+     `GraphDatum.toPresentedMap d : PresentedMap Jfam β {Datum.ofChart c h}`,
+     with vector `0` and the equation from `x.isPseudoholomorphic`, as in
+     `ThickenedMap.ofStableMap`; and `GraphDatum.graph_toPresentedMap`:
+     its graph is the image of `d.graph` under the homeomorphism of
+     `P × Compacts (M × c.X)` onto the graph space of
+     `{Datum.ofChart c h}` (`Homeomorph.piUnique` through
+     `Compacts.map` in the second factor, and the point of `PUnit`). For
+     a datum of `x`, `h` is `IsStableDomainCurve.two_lt_two_mul_add_add`
+     for the fibre over `d.b`.
+4. **Steps 1–3 for presented maps**, a refactor of existing files. The
+   declarations of `Thickening/ChartRead.lean`,
+   `Thickening/FibreRegularity.lean`, `Thickening/WeakSolution.lean` and
+   `Thickening/SliceRegularity.lean`, and those of step 3 in
+   `Thickening/FootprintHomeomorph.lean` (`newMarkPoint`, `newMarking`,
+   `newMarkingIso` and their lemmas, `exists_continuousOn_isTransverse`,
+   `exists_transition_newMarkingIso`), move from `thickened A` and
+   `ThickenedMap` to `PresentedMap`, in its namespace and in the same
+   files, with their proofs: `PresentedMap.chartRead`,
+   `PresentedMap.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`,
+   `PresentedMap.exists_continuousOn_isTransverse`, and so on. The
+   hypotheses `Finite (Aut x)` go, and each `_mk` form merges with its
+   plain form, since the point is the map itself. The `thickened`
+   versions are deleted, and their uses in
+   `Thickening/FootprintSection.lean` read through
+   `thickened.toPresented`. `Thickening/SkewStructure.lean` is already
+   stated for any `A` and does not change.
+5. **From a presented map to a one-datum thickened map.** In
+   `Thickening/OfGraphDatum.lean`:
+   - `PresentedMap.toThickenedMap`: for a presented map `y` over `A`
+     whose data all have the zero perturbation, a datum `δ`, the
+     transversality of `y.u` to the divisor of `δ`, a marking whose
+     extra points are the points sent there, a point `b` of the base of
+     the chart of `δ` and an isomorphism to its fibre, the
+     `ThickenedMap Jfam β {δ}` with these fields and vector `0`; its
+     equation is that of `y`, whose perturbation term vanishes. Its
+     automorphism group is finite (`ThickenedMap.subsingleton_aut`), and
+     `thickenedEmptyEquiv_footprintMap_toThickenedMap`, as
+     `thickenedEmptyEquiv_footprintMap_ofStableMap`: its footprint is
+     the class of the stable map with the map and parameter of `y`, which
+     for `y = d'.toPresentedMap` is the class of the stable map of `d'`.
+   - `PresentedMap.exists_continuousAt_toThickenedMap`: for `A` as above,
+     `γ₀ ∈ A`, `δ` with `δ.chart ∈ 𝒰 δ.r`, `HasTransitions 𝒰`, and a
+     presented map `y₀` transverse to the divisor of `δ` with `z₀`, `m₀`
+     and `ψ₀` as in step 1, there are an open `O ∋ y₀` and a map `s`
+     from `PresentedMap Jfam β A` to the zero set of `{δ}`, continuous at
+     `y₀`, such that for `y ∈ O`, `s y` is the class of a
+     `toThickenedMap` of `y`. Its fields come from
+     `PresentedMap.exists_transition_newMarkingIso` at `γ₀`: the marking
+     `newMarking` at the points over `ζ · y`, the point `t.base` of the
+     transition `t` at `(chartBase γ₀ y, ζ · y)`, and the isomorphism
+     `newMarkingIso` followed by `t.iso`. Continuity at `y₀`: the
+     parameter is that of `y`, the vector is `0`, and the image in the
+     chart of `δ` is the image of `y.chartImage` under
+     `(m, q) ↦ (m, t.fibreMap ((chartBase γ₀ y, ζ · y), q γ₀))`, defined
+     and continuous on the pairs with `q γ₀` over `chartBase γ₀ y`, so
+     `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`
+     applies, as in `thickened.continuousAt_extend`. The open-map clause
+     of `DeligneMumfordHypothesis` and the unfoldings of either chart are
+     not needed: the transition gives the point of the base and its
+     continuity, as in step 4 of *The homeomorphism axiom*.
+6. **The theorem.** `exists_graphSet_subset_of_mem_nhds`: with `α`, `V`,
+   `z₀`, `m₀` and `ψ₀` of step 1, `d` of step 2 and
+   `y₀ := d.toPresentedMap`, whose map is `x.u`, step 5 applies to
+   `A = {Datum.ofChart c h}` and `δ = α`. The class `s y₀` lies over the
+   class of `x`, hence in `V`, so continuity at `y₀` gives a neighbourhood
+   `W ⊆ O` of `y₀` with `s '' W ⊆ V`. As the topology of `PresentedMap`
+   is induced, `W` contains the preimage of a neighbourhood `N'` of
+   `y₀.graph`, and by `GraphDatum.graph_toPresentedMap` the preimage `N`
+   of `N'` under the homeomorphism of step 3 is a neighbourhood of
+   `d.graph`. If the class of `y` lies in `graphSet Jfam β c N`, then
+   by `mk_mem_graphSet_iff` some datum `d'` of `y` has `d'.graph ∈ N`, so
+   `d'.toPresentedMap ∈ W`, and the class of `y`, the footprint of
+   `s d'.toPresentedMap ∈ V`, lies in the interior of `U`.
+
+The theorem takes the hypotheses of `isOpen_range_footprintMap` (the
+smooth family `hJ`, `HasTransitions 𝒰`, `P` a real normed space,
+`F` finite-dimensional, `I.Boundaryless`, `M` pseudo-metrizable and
+Hausdorff) and, for `exists_datum_mem_footprint`, `IsUnfoldingCover 𝒰`,
+`finrank ℝ F = 2 * m` and `M` σ-compact. It does not take
+`DeligneMumfordHypothesis g n`, pseudo-metrizable total spaces of charts
+(#24241) or unfoldings of every
+datum (#24127): it uses the definition of the Gromov topology, not the
+homeomorphism axiom for `A = ∅`, and of the charts only that of `α` lies
+in `𝒰`. `IsUnfoldingCover 𝒰` goes beyond the hypotheses of
+`isOpen_range_footprintMap`: `HasTransitions 𝒰` must hold for a family
+that also covers the stable curves, and the family of all charts, which
+covers them under `DeligneMumfordHypothesis g n`, need not have
+transitions. The milestone theorems take both of `𝒰` already. ERRATA
+entry: *The Gromov–Witten atlas depends on a family of charts*.
 
 ### `Stabilization.lean`
 
@@ -1892,6 +2075,27 @@ In order; each names what it waits for.
     `Thickening/FootprintSection.lean` drop
     `[∀ γ : A, PseudoMetrizableSpace γ.val.chart.X]`, with every use.
     Waits for 8h.
+8m. `Thickening/Presented.lean`: `PresentedMap` with its graph and
+    topology, `firstCountableTopology` and `thickened.toPresented`, with
+    `ThickenedMap.chartPoint`, `ThickenedMap.chartImage` and
+    `firstCountableTopology_thickened` stated through them (*Every Gromov
+    neighbourhood contains one of Pardon's sets*, step 3). Waits for 8l.
+8n. A refactor: `Thickening/ChartRead.lean` for presented maps (step 4),
+    with every use read through `thickened.toPresented`. Waits for 8m.
+8o. A refactor: `Thickening/FibreRegularity.lean` for presented maps
+    (step 4). Waits for 8n.
+8p. A refactor: `Thickening/WeakSolution.lean` and
+    `Thickening/SliceRegularity.lean` for presented maps (step 4). Waits
+    for 8o.
+8q. A refactor: step 3 of *The homeomorphism axiom* in
+    `Thickening/FootprintHomeomorph.lean` for presented maps (step 4).
+    Waits for 8p.
+8r. `Thickening/OfGraphDatum.lean`: `Datum.ofChart`,
+    `GraphDatum.toPresentedMap` (step 3), `PresentedMap.toThickenedMap`,
+    `PresentedMap.exists_continuousAt_toThickenedMap` and
+    `exists_graphSet_subset_of_mem_nhds` (steps 5 and 6); this is
+    #24432. Waits for 8q, 9g and `StableMap/GraphNeighbourhood.lean`
+    (#24430).
 9. `Stabilization.lean`: Lemmas 9.2.7 and 9.2.8. Waits for 3 and 7.
    The covering axiom follows in 9a–9g (*`Stabilization.lean`*, steps
    1–7).

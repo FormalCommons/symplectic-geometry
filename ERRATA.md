@@ -3472,8 +3472,9 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
-  statement `ACZV4@1`; [Pardon2016], Definition 9.2.1 and Theorem
-  9.2.10.
+  statement `ACZV4@1`; `Q40JG` *Thickened moduli spaces of stable maps*,
+  statement `KS994@1`, for the Gromov topology; [Pardon2016], Definitions
+  9.1.3 and 9.2.1 and Theorem 9.2.10.
 - **Difference:** the source indexes its atlas by all thickening data, so
   the index set, the atlas and the Gromov–Witten invariant involve no
   choice, and the plan relies on this for a single class. The design of
@@ -3511,13 +3512,21 @@ Palais1960.
   in a review comment, not from a reading of it. The homeomorphism
   axiom is then
   stated for inclusions `A ⊆ B` whose data of `B \ A` have charts in
-  `𝒰`, which covers every inclusion of the atlas.
+  `𝒰`, which covers every inclusion of the atlas. The design also
+  compares the library's Gromov topology with the source's neighbourhood
+  base (Definition 9.1.3) under hypotheses on `𝒰`: the inclusion of one
+  of the source's sets in every neighbourhood of the library's topology
+  is stated for a family `𝒰` with `IsUnfoldingCover 𝒰` and
+  `HasTransitions 𝒰`, since its route reads a nearby stable map in the
+  chart of a datum through the given one, and needs that chart in `𝒰`.
+  The source defines the topology on the unthickened space by that base,
+  so it needs no such comparison and no such family.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10; the universality
-  of the Deligne–Mumford family with the account of [RobbinSalamon2006],
-  §§5–6 and §13, in the design and in adamtopaz's review comment on
-  #22038, not read for this entry.
-- **Issue:** #21934, #22026, #22335.
+  arXiv:1309.2370, Definitions 9.1.3 and 9.2.1 and Theorem 9.2.10; the
+  universality of the Deligne–Mumford family with the account of
+  [RobbinSalamon2006], §§5–6 and §13, in the design and in adamtopaz's
+  review comment on #22038, not read for this entry.
+- **Issue:** #21934, #22026, #22335, #24550.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 
