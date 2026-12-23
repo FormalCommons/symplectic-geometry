@@ -29,8 +29,8 @@ Near `t = 0`, the map `u t` follows the extra marks for both families
 the followed marks for the first family tend to the extra marks
 (`ThickenedMap.exists_continuousAt_followedMarks_eq`), so they lie in the neighbourhoods of the
 second family, where each is the only point sent into the divisor. Carried to the fibre, they
-tend to the present position of the auxiliary marks, near which the two unfoldings have the same
-base point and the same arrow (`SymplecticGeometry.CurveChart.unfolding_eventuallyEq`). So the
+tend to the present position of the auxiliary marks, near which the arrows of the two unfoldings
+give the same pullback (`SymplecticGeometry.CurveChart.eventually_pullback_unfolding_eq`). So the
 moving terms agree near `t = 0`, and the derivative of their antilinear parts at `0`, which is
 that of the perturbation term (`ThickenedMap.sectionDeriv_movingPullback_eq`), is the same for
 both families (`SymplecticGeometry.StableMap.sectionDeriv_congr_of_eventuallyEq`). This is the
@@ -88,8 +88,8 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
     (x.φ α).continuous_mapPosition.continuousAt.comp hζc
   filter_upwards [hζ, eventually_followsMarks (w := w') (α := α) hu h0,
     hζc.preimage_mem_nhds hN, hpos.preimage_mem_nhds (by
-      rw [hcen]; exact α.val.chart.unfolding_eventuallyEq (w α) (w' α))]
-    with t ⟨h, hζt⟩ h' hN' ⟨hy, hy', hb, hiso⟩ e
+      rw [hcen]; exact α.val.chart.eventually_pullback_unfolding_eq (I := I) (M := M) (w α) (w' α))]
+    with t ⟨h, hζt⟩ h' hN' ⟨hy, hy', hpb⟩ e
   -- The followed marks for `w'` are those for `w`: the only points of the neighbourhoods for `w'`
   -- that `u t` sends into the divisor.
   have hζ' : followedMarks h' = ζ t := funext fun k ↦
@@ -98,20 +98,13 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
   funext z
   ext v
   rw [pullback_movingIso_apply, pullback_movingIso_apply]
-  -- Move both positions to `(x.φ α).mapPosition (ζ t)`, where the arrows agree up to the
-  -- `eqToHom` of the equality `hb` of base points, which does not change the pullback.
-  have key : ∀ (y : (w α).U) (y' : (w' α).U), y = ⟨_, hy⟩ → y' = ⟨_, hy'⟩ →
-      α.val.chart.pullback (α.val.perturbation e).val ((w α).iso y) (fun _ ↦ u t z) (x.φ α z) =
-        α.val.chart.pullback (α.val.perturbation e).val ((w' α).iso y') (fun _ ↦ u t z)
-          (x.φ α z) := by
-    rintro _ _ rfl rfl
-    rw [← hiso]
-    exact (CurveChart.pullback_comp_eqToHom _ _ hb _ _ _).symm
+  -- Move both positions to `(x.φ α).mapPosition (ζ t)`, where the two pullbacks agree.
   have h₁ : (⟨_, mapPosition_followedMarks_mem h⟩ : (w α).U) = ⟨_, hy⟩ :=
     Subtype.ext (congrArg (x.φ α).mapPosition hζt)
   have h₂ : (⟨_, mapPosition_followedMarks_mem h'⟩ : (w' α).U) = ⟨_, hy'⟩ :=
     Subtype.ext (congrArg (x.φ α).mapPosition hζ')
-  exact LinearMap.congr_fun (key _ _ h₁ h₂) _
+  rw [h₁, h₂]
+  exact LinearMap.congr_fun (hpb _ _ _) _
 
 /-- **The perturbation terms of two families of unfoldings have the same derivative** along a
 smooth family through the map of a thickened map: for a smooth family `u` of maps from the
