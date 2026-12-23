@@ -260,7 +260,7 @@ theorem mem_interior_regLocusSplitOverlapFstSlice_iff
         (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)).interior (𝒜.regLocus K) := by
   let := 𝒜.regLocusChartedSpace K
   exact (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
-    ).isNormalCoordinate_fstSlice.mem_interior_opens_iff _ y
+    ).isNormalCoordinate_fstSlice.mem_interior_opens_iff y
 
 /-- A point of the overlap, charted as an open subset of `C_JK`, lies in its manifold interior
 exactly when it lies in the manifold interior of `X_K^reg`. -/
@@ -273,7 +273,7 @@ theorem mem_interior_regLocusSplitOverlapRegLocusSlice_iff
       ((y : 𝒜.regLocusSlice hJK) : 𝒜.regLocus K) ∈
         (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)).interior (𝒜.regLocus K) := by
   let := 𝒜.regLocusChartedSpace K
-  exact (𝒜.isNormalCoordinate_regLocusSlice hJK).mem_interior_opens_iff _ y
+  exact (𝒜.isNormalCoordinate_regLocusSlice hJK).mem_interior_opens_iff y
 
 /-- **The homeomorphism of the overlap respects the interiors.** For `I ⊆ J ⊆ K`, a point of the
 overlap, charted as an open subset of the first slice of the split normal coordinate of `C_IK`,

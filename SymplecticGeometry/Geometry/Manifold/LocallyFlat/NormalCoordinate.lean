@@ -315,7 +315,7 @@ theorem coe_interiorInclusion_apply
 /-- A point of an open subset `U` of the slice, charted as an open subset of the slice with its
 charts `chartedSpace`, lies in the manifold interior of `U` exactly when it lies in the manifold
 interior of `T`. -/
-theorem mem_interior_opens_iff (U : Opens C) (x : U) :
+theorem mem_interior_opens_iff {U : Opens C} (x : U) :
     letI := h.chartedSpace
     x ∈ I'.interior U ↔ ((x : C) : T) ∈ I.interior T := by
   let := h.chartedSpace
