@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Topology.Homotopy.TimeReparam
+import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
 
 /-!
 # Two glued cylinders as a reparametrized concatenation
@@ -25,7 +27,9 @@ cylinder from `y` to itself
 (`ContinuousMap.Homotopy.reparamTime_symm_trans_apply_eq_rectangleTrans`). With
 `ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left` and
 `ContinuousMap.Homotopy.cylinderHomologyClass_symm_trans_refl`, the glued map therefore carries
-the class of `w'` against `w`.
+the class of `w'` against `w`: there is a cylinder from `y` to itself that is the glued map on
+the unit square and whose class against the constant cylinder is `w'.cylinderHomologyClass w`
+(`ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`).
 
 The proof is Tau Ceti's `TauCeti.rectangleTrans_apply_eq_ite`, read through Mathlib's
 `ContinuousMap.Homotopy.trans_apply`. It adapts the private lemmas `trans_reparam_apply` and
@@ -75,6 +79,31 @@ theorem reparamTime_symm_trans_apply_eq_rectangleTrans (w w' : Homotopy x y)
       TauCeti.rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' (s, t) :=
   reparamTime_trans_apply_eq_rectangleTrans _ _ (by simp [h₀])
     (fun s ↦ by rw [symm_apply, hw _ _ ht]; simp [unitInterval.symm]) (hw' · t ht) s
+
+end ContinuousMap.Homotopy
+
+namespace ContinuousMap.Homotopy
+
+variable {M : Type} [TopologicalSpace M] {x y : C(AddCircle (1 : ℝ), M)}
+
+/-- **The class of two glued cylinders with a common start.** Let `w w'` be cylinders from `x` to
+`y` that are, on the unit square, the maps `u u' : ℝ × ℝ → M`: `w (s, [t]) = u (s, t)` and
+`w' (s, [t]) = u' (s, t)` for `s, t ∈ [0, 1]`, with `u (0, t) = u' (0, t)` for every `t`. Then
+there is a cylinder `v` from `y` to itself that is, on the unit square, the concatenation
+`rectangleTrans (u ∘ Prod.map (1 - ·) id) u'` of `u` run backwards and `u'`, and whose class
+against the constant cylinder at `y` is the class of `w'` against `w`. The proof takes for `v`
+the cylinder `w.symm.trans w'` with its homotopy parameter reparametrized by
+`Path.transReparam id id`. -/
+theorem exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq (w w' : Homotopy x y)
+    {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (0, t) = u' (0, t))
+    (hw : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t)) :
+    ∃ v : Homotopy y y,
+      (∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 →
+        v (s, t) = TauCeti.rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' (s, t)) ∧
+      v.cylinderHomologyClass (refl y) = w'.cylinderHomologyClass w :=
+  ⟨_, fun s _ ht ↦ reparamTime_symm_trans_apply_eq_rectangleTrans w w' h₀ hw hw' s ht,
+    by rw [cylinderHomologyClass_reparamTime_left, cylinderHomologyClass_symm_trans_refl]⟩
 
 end ContinuousMap.Homotopy
 
