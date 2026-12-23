@@ -1114,6 +1114,9 @@ theorem finite_aut_iff_of_empty :
 /-- **The stable map of a thickened map for no data** with finite automorphism group: its map and
 parameter, which is pseudoholomorphic (`isPseudoholomorphic_of_eq_empty`) with finite isotropy
 group (`finite_aut_iff_of_empty`). -/
+-- Exposed, as `ThickenedMap.restrict` is, so that the curve of the stable map is that of `x`
+-- in the types of the data of the stable map.
+@[expose]
 def toStableMap (x : ThickenedMap Jfam β (∅ : Finset (Datum I M g n))) (hx : Finite (Aut x)) :
     StableMap Jfam g n β where
   toSmoothNodalMap := x.toSmoothNodalMap

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -24,6 +25,10 @@ makes Pardon's sets open in the Gromov topology of the library.
 
 ## Main results
 
+* `SymplecticGeometry.StableMap.ThickenedMap.exists_graphDatum_transition`: a thickened map whose
+  vectors vanish, with a transition from the chart of one of its data to a chart `c'`, gives a
+  datum in `c'` of its stable map, whose points in `c'` are those of the thickened map in the
+  chart of the datum, read through the map of the transition.
 * `SymplecticGeometry.StableMap.isOpen_preimage_graphSet`: for a family `𝒰` of charts with
   transitions (`SymplecticGeometry.StableMap.HasTransitions`), a chart `c ∈ 𝒰 ℓ` and an open set
   `N` of graphs in `c`, the preimage of `graphSet Jfam β c N` under the footprint map of
@@ -37,14 +42,16 @@ new marks over `x₀.b α`; it is continued over a neighbourhood of `x₀.b α` 
 (`CurveChart.exists_contMDiffOn_mem_newMarkPositions`). A transition from the chart of `α`, with
 these new marks, to `c` (`HasTransitions.transition`), through the arrow made of the inverse of
 `x₀.newMarkingIso` and the arrow of `d₀`, then gives a datum in `c` at every nearby point: the
-arrow `x.newMarkingIso` followed by the arrow of the transition. Its graph is the image of the
-image of `x` in the chart of `α` under the continuous map of the transition
-(`CurveChart.Transition.fibreMap`), so it depends continuously on the point
+arrow `x.newMarkingIso` followed by the arrow of the transition
+(`ThickenedMap.exists_graphDatum_transition`). Its graph is the image of the image of `x` in the
+chart of `α` under the continuous map of the transition (`CurveChart.Transition.fibreMap`,
+`thickened.continuous_fibreMap_chartBase`), so it depends continuously on the point
 (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`), and at `x₀` it
 is the graph of `d₀` (`CurveChart.Transition.fibreHomeomorph_iso_center`). The construction of
 the arrow at `x₀` is that of `thickened.exists_transition_newMarkingIso`, with a continued
 position of new marks in place of the points over a divisor, and the continuity of the graph
-follows the proof of `thickened.continuousAt_extend`.
+follows the proof of `thickened.continuousAt_extend`, with which it shares
+`thickened.continuous_fibreMap_chartBase`.
 
 ## References
 
@@ -67,24 +74,40 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   [IsManifold I ∞ M] {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ}
   {β : secondHomology M}
 
-/-- The stable map of the restriction of a thickened map to no data, with the curve and the map
-of `x` itself. It is `ThickenedMap.toStableMap` (`stableMapOfRestrict_eq`), whose body other
-files do not see; with this one, data on the curve of `x` are data of the stable map. -/
-private abbrev stableMapOfRestrict {A : Finset (Datum I M g n)} (x : ThickenedMap Jfam β A)
-    (hx : ∀ α : A, α.val ∉ (∅ : Finset (Datum I M g n)) → x.e α = 0)
-    (hfin : Finite (Aut (x.restrict (Finset.empty_subset A) hx))) : StableMap Jfam g n β where
-  toSmoothNodalMap := x.toSmoothNodalMap
-  p := x.p
-  isPseudoholomorphic := (x.restrict (Finset.empty_subset A) hx).isPseudoholomorphic_of_eq_empty rfl
-  finite_isotropy := ThickenedMap.finite_aut_iff_of_empty.mp hfin
-
-private theorem stableMapOfRestrict_eq {A : Finset (Datum I M g n)} (x : ThickenedMap Jfam β A)
-    (hx : ∀ α : A, α.val ∉ (∅ : Finset (Datum I M g n)) → x.e α = 0)
-    (hfin : Finite (Aut (x.restrict (Finset.empty_subset A) hx))) :
-    stableMapOfRestrict x hx hfin =
-      (x.restrict (Finset.empty_subset A) hx).toStableMap hfin :=
-  StableMap.ext (ThickenedMap.toStableMap_toSmoothNodalMap hfin).symm
-    (ThickenedMap.toStableMap_p hfin).symm
+/-- **A datum of the stable map of a thickened map through a transition.** Let `x` be a thickened
+map whose vectors all vanish, `α` one of its data, and `t` a transition from the chart of `α` to a
+chart `c'` with `r` extra marks, whose open set contains the position `(x.b α, ζ)` of new marks.
+Then the stable map of `x` has a datum in `c'`, made of the marking of `x` by the points over the
+new marks `ζ` and of the arrow `x.newMarkingIso` followed by the arrow of `t` there. Its parameter
+is that of `x`, and its graph pairs `x.u w`, for each point `w` of the normalization, with the
+image under the map of `t` of the point of `w` in the chart of `α`. -/
+theorem ThickenedMap.exists_graphDatum_transition {A : Finset (Datum I M g n)}
+    (x : ThickenedMap Jfam β A) (α : A)
+    (hz : ∀ a : A, a.val ∉ (∅ : Finset (Datum I M g n)) → x.e a = 0)
+    (hfin : Finite (Aut (x.restrict (Finset.empty_subset A) hz))) {r : ℕ}
+    {c' : CurveChart g n r} {b₀ : α.val.chart.B} {y₀ : Fin r → α.val.chart.Y}
+    {h₀ : (b₀, y₀) ∈ α.val.chart.newMarkPositions r} {b'₀ : c'.B}
+    {ψ₀ : α.val.chart.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀}
+    (t : α.val.chart.Transition c' b₀ y₀ h₀ b'₀ ψ₀) {ζ : Fin r → α.val.chart.Y}
+    (hy : (x.b α, ζ) ∈ α.val.chart.newMarkPositions r) (hO : ⟨_, hy⟩ ∈ t.O) :
+    ∃ d : GraphDatum ((x.restrict (Finset.empty_subset A) hz).toStableMap hfin) c',
+      d.graph.1 = x.p ∧ (d.graph.2 : Set (M × c'.X)) =
+        Set.range fun w ↦
+          (x.u w, t.fibreMap ⟨(⟨_, hO⟩, x.chartPoint α w), x.proj_chartPoint α w⟩) := by
+  refine ⟨⟨x.newMarking α hy, x.newMarking_point_inl α hy, t.base ⟨_, hO⟩,
+    (x.newMarkingIso α hy).trans (t.iso ⟨_, hO⟩)⟩, GraphDatum.fst_graph _, ?_⟩
+  rw [GraphDatum.coe_snd_graph]
+  congr 1
+  funext w
+  refine Prod.ext rfl ?_
+  -- The points of the curve of the stable map of `x` are those of `x` by the exposed definitions
+  -- of `ThickenedMap.toStableMap` and `ThickenedMap.restrict`, which `rw` does not unfold, so the
+  -- steps are composed as terms.
+  exact (congrFun (GraphDatum.chartPoint_def _) w).trans ((c'.pointOf_trans _ _ w).trans
+    ((c'.pointOf_def _ _).trans
+      ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩ (x.newMarkingIso α hy w)).trans
+        (congrArg t.fibreMap (Subtype.ext (Prod.ext rfl
+          (x.fibreHomeomorph_mk_newMarkingIso α hy w)))))))
 
 variable [TopologicalSpace P]
 
@@ -98,7 +121,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     (hz₀ : ∀ a : ({α} : Finset (Datum I M g n)), a.val ∉ (∅ : Finset (Datum I M g n)) →
       x₀.e a = 0)
     (hfin₀ : Finite (Aut (x₀.restrict (Finset.empty_subset _) hz₀)))
-    (d₀ : GraphDatum (stableMapOfRestrict x₀ hz₀ hfin₀) c) :
+    (d₀ : GraphDatum ((x₀.restrict (Finset.empty_subset _) hz₀).toStableMap hfin₀) c) :
     ∃ O : Set (thickened Jfam g n β {α}), IsOpen O ∧ ObjectProperty.IsoClasses.mk x₀ hx₀ ∈ O ∧
       ∃ H : thickened Jfam g n β {α} → P × TopologicalSpace.Compacts (M × c.X),
         ContinuousAt H (ObjectProperty.IsoClasses.mk x₀ hx₀) ∧
@@ -107,7 +130,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
           ObjectProperty.IsoClasses.mk x hx ∈ O →
           ∀ (hz : ∀ a : ({α} : Finset (Datum I M g n)), a.val ∉ (∅ : Finset (Datum I M g n)) →
             x.e a = 0) (hfin : Finite (Aut (x.restrict (Finset.empty_subset _) hz))),
-          ∃ d : GraphDatum (stableMapOfRestrict x hz hfin) c,
+          ∃ d : GraphDatum ((x.restrict (Finset.empty_subset _) hz).toStableMap hfin) c,
             d.graph = H (ObjectProperty.IsoClasses.mk x hx) := by
   classical
   set α' : ({α} : Finset (Datum I M g n)) := ⟨α, Finset.mem_singleton_self α⟩
@@ -131,16 +154,19 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     · exact e.elim
   have h₀ := x₀.mk_mem_newMarkPositions α' hinj (fun j ↦ hy₀ j) hzm
   -- The marking of `d₀` is the marking of `x₀` by the points over these new marks.
+  -- The curve of the stable map of `x₀` is that of `x₀` by the exposed definitions of
+  -- `ThickenedMap.toStableMap` and `ThickenedMap.restrict`, which `rw` does not unfold, so the
+  -- steps on the marking of `d₀` are composed as terms.
   have hm : x₀.newMarking α' h₀ = d₀.marking := Marking.ext fun l ↦ by
     rcases l with a | k
-    · rw [ThickenedMap.newMarking_point_inl, d₀.marking_point_inl]
+    · exact (x₀.newMarking_point_inl α' h₀ a).trans (d₀.marking_point_inl a).symm
     · rw [ThickenedMap.newMarking_point_inr]
       exact ((x₀.eq_newMarkPoint_iff α' h₀).mpr (hy₀ k)).symm
   let ι : AuxiliaryIso 𝓘(ℂ) ∞ (x₀.newMarking α' h₀) d₀.marking :=
     { toIso := Iso.refl 𝓘(ℂ) ∞ _
       perm := Equiv.refl _
-      apply_inl' := fun a ↦ by rw [hm, Iso.refl_apply]
-      apply_inr' := fun j ↦ by rw [hm, Iso.refl_apply, Equiv.refl_apply] }
+      apply_inl' := fun a ↦ by rw [hm]; exact Iso.refl_apply _
+      apply_inr' := fun j ↦ by rw [hm, Equiv.refl_apply]; exact Iso.refl_apply _ }
   -- The transition from the chart of `α` to `c` through the arrow of `d₀`.
   set e := (x₀.newMarkingIso α' h₀).symm.trans (ι.trans d₀.φ)
   have he (w : Σ i, x₀.curve.X i) : e.toIso (x₀.newMarkingIso α' h₀ w) = d₀.φ w := by
@@ -173,18 +199,14 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
   -- The map that sends a point of the image in the chart of `α` to the chart `c`.
   set S : Set (thickened Jfam g n β {α} × (M × ((a : ({α} : Finset _)) → a.val.chart.X))) :=
     {p | p.1 ∈ O ∧ α'.val.chart.family.proj (p.2.2 α') = thickened.chartBase _ α' p.1}
-  let s' (p : S) : t.O := ⟨⟨_, hpos _ p.property.1⟩, hsO _ p.property.1⟩
-  have hs' : Continuous s' :=
-    (((thickened.continuous_chartBase α').comp (continuous_fst.comp continuous_subtypeVal)).prodMk
-      (hσc.comp_continuous ((thickened.continuous_chartBase α').comp
-        (continuous_fst.comp continuous_subtypeVal)) fun p ↦ p.property.1.1)).subtype_mk
-      _ |>.subtype_mk _
-  let Ψ : S → M × c.X := fun p ↦ (p.val.2.1, t.fibreMap ⟨(s' p, p.val.2.2 α'), p.property.2⟩)
+  let Ψ : S → M × c.X := fun p ↦ (p.val.2.1,
+    t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hsO _ p.property.1⟩, p.val.2.2 α'), p.property.2⟩)
   have hΨ : Continuous Ψ :=
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      (t.continuous_fibreMap.comp ((hs'.prodMk ((continuous_apply α').comp
-        (continuous_snd.comp (continuous_snd.comp continuous_subtypeVal)))).subtype_mk
-          fun p ↦ p.property.2))
+      (thickened.continuous_fibreMap_chartBase α' t
+        (ζ := fun c' ↦ σ (thickened.chartBase _ α' c'))
+        (hσc.comp (thickened.continuous_chartBase α').continuousOn
+          fun c' (hc' : c' ∈ O) ↦ hc'.1) hpos hsO)
   obtain ⟨w₀⟩ : Nonempty (Σ i, x₀.curve.X i) := inferInstance
   let Ψ' (c' : thickened Jfam g n β {α}) (q : M × ((a : ({α} : Finset _)) → a.val.chart.X)) :
       M × c.X :=
@@ -200,29 +222,24 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
       (hz : ∀ a : ({α} : Finset (Datum I M g n)), a.val ∉ (∅ : Finset (Datum I M g n)) →
         x.e a = 0)
       (hfin : Finite (Aut (x.restrict (Finset.empty_subset _) hz))) :
-      ∃ d : GraphDatum (stableMapOfRestrict x hz hfin) c, d.graph.1 = x.p ∧
-        (d.graph.2 : Set (M × c.X)) =
+      ∃ d : GraphDatum ((x.restrict (Finset.empty_subset _) hz).toStableMap hfin) c,
+        d.graph.1 = x.p ∧ (d.graph.2 : Set (M × c.X)) =
           Ψ' (ObjectProperty.IsoClasses.mk x hx) ''
             (graph Jfam β {α} (ObjectProperty.IsoClasses.mk x hx)).2.1 := by
     set c' : thickened Jfam g n β {α} := ObjectProperty.IsoClasses.mk x hx
     have hb : thickened.chartBase _ α' c' = x.b α' := thickened.chartBase_mk α' x hx
     have hy : (x.b α', σ (x.b α')) ∈ α'.val.chart.newMarkPositions ℓ := hb ▸ hpos c' hxO
-    let sx : t.O := ⟨⟨_, hy⟩, by convert hsO c' hxO using 3 <;> rw [hb]⟩
-    refine ⟨⟨x.newMarking α' hy, x.newMarking_point_inl α' hy, t.base sx,
-      (x.newMarkingIso α' hy).trans (t.iso sx)⟩, GraphDatum.fst_graph _, ?_⟩
-    rw [GraphDatum.coe_snd_graph, graph_mk, ThickenedMap.coe_chartImage, ← Set.range_comp]
+    obtain ⟨d, hd₁, hd₂⟩ := x.exists_graphDatum_transition α' hz hfin t hy
+      (by convert hsO c' hxO using 3 <;> rw [hb])
+    refine ⟨d, hd₁, ?_⟩
+    rw [hd₂, graph_mk, ThickenedMap.coe_chartImage, ← Set.range_comp]
     congr 1
     funext w
     have hS : (c', (x.u w, fun a ↦ x.chartPoint a w)) ∈ S :=
       ⟨hxO, by rw [x.proj_chartPoint, hb]⟩
     simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
-    refine Prod.ext rfl ?_
-    rw [GraphDatum.chartPoint_def, CurveChart.pointOf_trans, CurveChart.pointOf_def]
-    refine (t.fibreHomeomorph_iso_eq_fibreMap sx (x.newMarkingIso α' hy w)).trans ?_
-    congr 1
-    refine Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_)
-    · simp only [s', sx, hb]
-    · exact x.fibreHomeomorph_mk_newMarkingIso α' hy w
+    refine Prod.ext rfl (congrArg t.fibreMap (Subtype.ext (Prod.ext ?_ rfl)))
+    exact Subtype.ext (Subtype.ext (by simp only [hb]))
   -- The images under `Ψ'` of the images in the chart of `α` are compact on `O`, and depend
   -- continuously on the point at `x₀`.
   set K : thickened Jfam g n β {α} →
@@ -262,12 +279,12 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         (x₀.u w, fun a ↦ x₀.chartPoint a w)) ∈ S :=
       ⟨hc₀O, by rw [x₀.proj_chartPoint, thickened.chartBase_mk]⟩
     simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
-    refine congrArg (Prod.mk _) ?_
-    rw [GraphDatum.chartPoint_def, CurveChart.pointOf_def, ← he, ← t.fibreHomeomorph_iso_center,
-      t.fibreHomeomorph_iso_eq_fibreMap]
+    refine congrArg (Prod.mk _) (Eq.symm ?_)
+    refine (congrFun (GraphDatum.chartPoint_def d₀) w).trans ((c.pointOf_def _ _).trans ?_)
+    rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
-    · simp only [s', thickened.chartBase_mk, hσ₀]
-    · exact (x₀.fibreHomeomorph_mk_newMarkingIso α' h₀ w).symm
+    · simp only [thickened.chartBase_mk, hσ₀]
+    · exact x₀.fibreHomeomorph_mk_newMarkingIso α' h₀ w
   refine ⟨O, hO, hc₀O, H, hHc, hH₀, fun x hx hxO hz hfin ↦ ?_⟩
   obtain ⟨d, hd₁, hd₂⟩ := hdatum x hx hxO hz hfin
   refine ⟨d, Prod.ext ?_ (TopologicalSpace.Compacts.ext ?_)⟩
@@ -282,9 +299,7 @@ the points of the zero set of the thickened space of `{α}` whose image in the m
 the footprint map of `∅ ⊆ {α}` followed by `thickenedEmptyEquiv`, lies in Pardon's set
 `graphSet Jfam β c N` form an open set.
 
-A datum in `c` at one point is carried to the nearby points through a transition from the chart
-of `α` to `c`, at a continued position of the extra marks, and its graph moves continuously. The
-datum need not be rigid, and the chart of `α` need not lie in `𝒰`. -/
+The datum of a point need not be rigid, and the chart of `α` need not lie in `𝒰`. -/
 theorem isOpen_preimage_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     {ℓ : ℕ} {c : CurveChart g n ℓ} (hc : c ∈ 𝒰 ℓ) (α : Datum I M g n)
     {N : Set (P × TopologicalSpace.Compacts (M × c.X))} (hN : IsOpen N) :
@@ -295,9 +310,10 @@ theorem isOpen_preimage_graphSet {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 :
       (hz : ObjectProperty.IsoClasses.mk x hx ∈
         kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α}) :
       thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {α}) ⟨_, hz⟩) =
-        Groupoid.IsoClasses.mk (stableMapOfRestrict x (mk_mem_kuranishiZeroSet_iff.mp hz)
+        Groupoid.IsoClasses.mk
+          ((x.restrict (Finset.empty_subset _) (mk_mem_kuranishiZeroSet_iff.mp hz)).toStableMap
           (ThickenedMap.finite_aut_restrict _ _ hx)) := by
-    rw [footprintMap_mk, thickenedEmptyEquiv_mk, stableMapOfRestrict_eq]
+    rw [footprintMap_mk, thickenedEmptyEquiv_mk]
   rw [isOpen_iff_forall_mem_open]
   rintro ⟨c₀, hc₀⟩ hmem
   induction c₀ using ObjectProperty.IsoClasses.ind with | h x₀ hx₀ => ?_
