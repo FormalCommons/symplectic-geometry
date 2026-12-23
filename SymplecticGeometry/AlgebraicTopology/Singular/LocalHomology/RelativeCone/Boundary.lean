@@ -518,9 +518,8 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap_of_eq {K L : Compact
           TopPair.singularHomologyMap f R k := by
   subst hs ht
   obtain rfl : f = relativeConeTripleInnerMap hLK hL hS.subset :=
-    TopPair.hom_ext_of_fst _ (by
-      ext x
-      exact Subtype.ext ((hf x).trans (relativeConeTripleInnerMap_fst_apply hLK hL _ x).symm))
+    TopPair.ofInclusion_hom_ext fun x ↦
+      (hf x).trans (relativeConeTripleInnerMap_fst_apply hLK hL _ x).symm
   rw [eqToHom_refl, Category.id_comp]
   exact (relativeConeHomologyZeroδ_comp_singularHomologyMap R k hLK hL).trans (congrArg (_ ≫ ·)
     (eqToHom_comp_singularHomologyMap_relativeConeTripleInnerMap R k hLK hL hS subset_rfl _).symm)

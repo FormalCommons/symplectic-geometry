@@ -195,9 +195,7 @@ theorem prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod (f : X.Iso X
           (TopPair.mapsTo_fst_of_hom_ofInclusion (f.closedStratumPairHom hs))
           (TopPair.mapsTo_fst_of_hom_ofInclusion (g.closedStratumPairHom ht))) ≫
         (X'.prodClosedStratumPairIso Y' s' t').hom := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext p
-  refine Subtype.ext ?_
+  refine TopPair.ofInclusion_hom_ext fun p ↦ ?_
   simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
   rw [Iso.closedStratumPairHom_fst_apply, prodClosedStratumPairIso_hom_fst_apply,
     prodClosedStratumPairIso_hom_fst_apply, TopPair.ofSubsetMap_fst_apply, TopCat.tensor_apply,

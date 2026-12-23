@@ -124,10 +124,9 @@ theorem ofSubsetMap_comp_prodExcisionFst_comp_map_prodUnionTripleFstHom (x : M) 
       TopPair.prodExcisionFst ({x}ᶜ : Set (TopCat.of M)) ({y}ᶜ : Set (TopCat.of N)) ≫
         TopTriple.innerPair.map (prodUnionTripleFstHom x y) =
       slicePairHom x y t ht := by
-  refine TopPair.hom_ext_of_fst _ ?_
+  refine TopPair.ofInclusion_hom_ext fun m ↦ ?_
   simp only [TopPair.Hom.fst_comp]
-  ext m
-  rw [← Subtype.coe_inj, slicePairHom_fst_apply, ConcreteCategory.comp_apply,
+  rw [slicePairHom_fst_apply, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, prodUnionTripleFstHom_def,
     TopTriple.innerPair_map_ofSubsetMap_fst_apply]
   refine (TopCat.tensorObjIsoProd_hom_apply M N _).trans (Prod.ext ?_ ?_)
