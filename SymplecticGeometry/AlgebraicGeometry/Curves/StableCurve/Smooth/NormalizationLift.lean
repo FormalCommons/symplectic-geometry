@@ -79,8 +79,9 @@ open scoped Classical in
 For a stable tree of spheres `C`, the map from its normalization `Σ v : C.V, OnePoint ℂ` to
 `curveSmoothLocus L` that sends a point `z` to the image under `fiberHomeomorph hC` of its class
 in the glued curve, which lies off the node locus when `z` is not a flag point
-(`coe_normalizationLift`). At a flag point, whose image is a node, it takes an arbitrary value of
-the smooth locus. -/
+(`coe_normalizationLift`). At a flag point, whose image is a node, it takes the value at the point
+of `C` of a mark section, so that every value lies in the fibre over the point of `C`
+(`proj_normalizationLift`). -/
 noncomputable def normalizationLift (hC : C.IsStable) (z : Σ _ : C.V, OnePoint ℂ) :
     curveSmoothLocus L :=
   haveI : Nonempty L := Fintype.card_pos_iff.1 (by have := C.three_le_card_of_isStable hC; omega)
@@ -114,11 +115,14 @@ theorem continuousAt_normalizationLift (hC : C.IsStable) {z₀ : Σ _ : C.V, One
   exact (continuous_subtypeVal.comp
     ((fiberHomeomorph hC).continuous.comp continuous_quotient_mk')).continuousAt
 
-/-- The lift of the normalization stays in the fibre over the point of `C`. -/
-theorem proj_normalizationLift (hC : C.IsStable) {z : Σ _ : C.V, OnePoint ℂ}
-    (hz : z ∉ flagPointSet C.data) :
+/-- The lift of the normalization takes values in the fibre over the point of `C`. -/
+@[simp]
+theorem proj_normalizationLift (hC : C.IsStable) (z : Σ _ : C.V, OnePoint ℂ) :
     proj (C.three_le_card_of_isStable hC) (normalizationLift hC z) = C.toModuli hC := by
-  rw [coe_normalizationLift hC hz, proj_fiberHomeomorph]
+  unfold normalizationLift
+  split_ifs with h
+  · simp [proj_markSection]
+  · exact proj_fiberHomeomorph hC _
 
 /-- **The fibre coordinate of the lift is a Möbius map.** Let `⟨v, x₀⟩` be a point of the
 normalization of a stable tree that is not a flag point, whose lift lies in the source of
@@ -221,10 +225,8 @@ theorem contMDiffAt_normalizationLift (hC : C.IsStable) {z : Σ _ : C.V, OnePoin
   refine contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart (n := ⊤) ?_ ?_ ?_
   · rw [nhdsWithin_univ]
     exact h.mono fun x hx ↦ hx.2.1
-  · refine (contMDiffWithinAt_const (c := C.toModuli hC)).congr_of_eventuallyEq ?_
-      (proj_normalizationLift hC hz)
-    rw [nhdsWithin_univ]
-    exact h.mono fun x hx ↦ proj_normalizationLift hC hx.1
+  · exact (contMDiffWithinAt_const (c := C.toModuli hC)).congr
+      (fun x _ ↦ proj_normalizationLift hC _) (proj_normalizationLift hC _)
   · exact (contMDiffAt_normalizationLiftFibreCoord hC hz).contMDiffWithinAt
 
 /-- The differential of the lift of the normalization at a point `⟨v, x₀⟩` that is not a flag
@@ -239,7 +241,6 @@ theorem mfderiv_normalizationLift_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoin
   set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
   set y := normalizationLift hC ⟨v, x₀⟩
   set g : OnePoint ℂ → curveSmoothLocus L := fun x ↦ normalizationLift hC ⟨v, x⟩
-  obtain ⟨a, b, c, -, h⟩ := exists_eventually_normalizationLiftFibreCoord_eq hC hz
   have hg : MDifferentiableAt 𝓘(ℝ, ℂ) I g x₀ :=
     (contMDiffAt_sigma_iff.1 (contMDiffAt_normalizationLift hC hz)).mdifferentiableAt
       (by simp)
@@ -248,11 +249,11 @@ theorem mfderiv_normalizationLift_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoin
   have heq : (extChartAt I y ∘ g) =ᶠ[𝓝 x₀] fun x ↦
       (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y)
         (C.toModuli hC), normalizationLiftFibreCoord hC v x₀ x) := by
-    filter_upwards [h] with x hx
+    refine Filter.Eventually.of_forall fun x ↦ ?_
     rw [Function.comp_apply, extChartAt_curveSmoothLocus_apply, curveSmoothLocusChart_apply]
     exact Prod.ext (congrArg
       (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y))
-      (proj_normalizationLift hC hx.1)) (normalizationLiftFibreCoord_def hC v x₀ x).symm
+      (proj_normalizationLift hC _)) (normalizationLiftFibreCoord_def hC v x₀ x).symm
   have h1 := (hasMFDerivAt_extChartAt_self (I := I) y).comp x₀ hg.hasMFDerivAt
   have h2 := ((hasMFDerivAt_const (I := 𝓘(ℝ, ℂ))
     (I' := 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))))
