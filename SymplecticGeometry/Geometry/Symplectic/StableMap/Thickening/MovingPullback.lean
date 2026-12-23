@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FollowedMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # The moving arrow and the moving pullback along an unfolding
@@ -42,6 +43,15 @@ instances of it:
   follow the marks near `τ₀` for two unfoldings `w` and `w'`, with followed marks for `w` tending
   to the auxiliary marks, the moving pullbacks along `w` and along `w'` agree for `τ` near `τ₀`.
   The change of unfolding for stable maps and for Floer trajectories are instances of it.
+* `SymplecticGeometry.CurveChart.Unfolding.exists_hasMFDerivAt_movingPullback_eq_comp`: for sets
+  `D τ`, indexed by the points `τ` of a manifold, whose followed marks `ζ τ` are the auxiliary
+  marks at `τ₀` and whose image `τ ↦ φ.mapPosition (ζ τ)` in the curve over `b` has a derivative
+  `L` at `τ₀`, that image lifts to a map `y` into the open set of the unfolding, sending `τ₀` to
+  its centre, with derivative `L` at `τ₀` (`HasMFDerivAt.exists_subtypeVal_comp_eventuallyEq`),
+  and near `τ₀` the moving pullback is the pullback along the arrow of `w` at `y τ` composed with
+  the differential of `φ`.
+  The derivatives of the moving term along a family of stable maps and along a variation of a
+  Floer trajectory both start from it.
 
 For stable maps, `D` is the set of points that the map sends into the divisor of the datum and
 `u` is the map itself; for Floer trajectories, `D` is the set of points that a pair of a map and
@@ -287,6 +297,56 @@ theorem eventually_movingPullback_eq {ζ : T → Fin r → Σ i, X i}
   exact LinearMap.congr_fun (hpb η _ _) _
 
 end ChangeOfUnfolding
+
+/-! ### Followed marks with a derivative -/
+
+section Derivative
+
+variable {w φ hS} {E' H' T : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace T] [ChartedSpace H' T]
+  {τ₀ : T} {D : T → Set (Σ i, X i)}
+
+/-- **The followed marks, lifted to the unfolding, and the moving pullback along them.** Let
+`D τ` be sets of points of `m`, indexed by the points `τ` of a manifold `T`, whose followed marks
+for `w` are `ζ τ` for `τ` near `τ₀` whenever `D τ` follows the marks, with `ζ τ₀` the auxiliary
+marks of `m`, and such that the image `τ ↦ φ.mapPosition (ζ τ)` of the followed marks in the
+curve over `b` has the derivative `L` at `τ₀`. Then there is a map `y` from `T` to the open set
+`w.U` of the unfolding, with `y τ₀` its centre and with derivative `L` at `τ₀`, such that for `τ`
+near `τ₀`, whenever `D τ` follows the marks, `y τ` is the image of the followed marks, and for
+every relative form `η`, map `u` and point `z`, the moving pullback at `z` is the pullback along
+the arrow `iso` of `w` at `y τ`, at `φ z` and for the constant map with value `u z`, composed with
+the differential of `φ` at `z`. -/
+theorem exists_hasMFDerivAt_movingPullback_eq_comp {ζ : T → Fin r → Σ i, X i}
+    {L : TangentSpace I' τ₀ →L[ℝ]
+      TangentSpace (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) (φ.mapPosition (ζ τ₀))}
+    (hζ₀ : ζ τ₀ = m.point ∘ Sum.inr)
+    (hζ : ∀ᶠ τ in 𝓝 τ₀, ∀ h : w.FollowsMarks φ hS (D τ), followedMarks h = ζ τ)
+    (hL : HasMFDerivAt I' (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      (fun τ ↦ φ.mapPosition (ζ τ)) τ₀ L) :
+    ∃ y : T → w.U, y τ₀ = ⟨_, w.center_mem⟩ ∧
+      HasMFDerivAt I' (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) y τ₀ L ∧
+      ∀ᶠ τ in 𝓝 τ₀, ∀ h : w.FollowsMarks φ hS (D τ),
+        y τ = ⟨_, mapPosition_followedMarks_mem h⟩ ∧
+        ∀ (η : c.family.RelativeForms I M) (u : (Σ i, X i) → M) (z : Σ i, X i),
+          w.movingPullback η φ hS (D τ) u z =
+            c.pullback η (w.iso (y τ)) (fun _ ↦ u z) (φ z) ∘ₗ
+              (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :
+                TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z)) := by
+  -- Carried to the curve over `b`, the tuple `ζ τ₀` is the present position of the marks.
+  have hY0 : φ.mapPosition (ζ τ₀) = (c.fibre b).marking.point ∘ Sum.inr := by
+    rw [hζ₀]
+    exact AuxiliaryIso.mapPosition_point_comp_inr _
+  obtain ⟨y, hy0, hyY, hyd⟩ :=
+    hL.exists_subtypeVal_comp_eventuallyEq (U := w.U) (hY0 ▸ w.center_mem)
+  refine ⟨y, hy0.trans (Subtype.ext hY0), hyd, ?_⟩
+  filter_upwards [hζ, hyY] with τ hft hyt h
+  have hyt' : y τ = ⟨_, mapPosition_followedMarks_mem h⟩ :=
+    Subtype.ext (hyt.trans (congrArg φ.mapPosition (hft h).symm))
+  refine ⟨hyt', fun η u z ↦ ?_⟩
+  rw [hyt']
+  exact movingPullback_eq_comp_of_followsMarks η h u z
+
+end Derivative
 
 end Unfolding
 

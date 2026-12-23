@@ -737,7 +737,7 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply
     (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar
       _).contMDiffAt.comp (φ, r) (contMDiffAt_discBundlePolar IB hkr)
   -- The map `g` with values in `nonzeroOpens hs`, which is all that matters near `(φ, r)`.
-  obtain ⟨g', hg's, hg'⟩ := hgs.exists_subtypeVal_comp_eventuallyEq (hgO _ hx)
+  obtain ⟨g', -, hg's, hg'⟩ := hgs.exists_subtypeVal_comp_eventuallyEq (hgO _ hx)
   -- Near `(φ, r)`, the model primitive is the pull-back of `λ'` along `g'`.
   have hθ : ∀ᶠ y in 𝓝 (φ, r), (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val y =
       TauCeti.mpullback ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I g'

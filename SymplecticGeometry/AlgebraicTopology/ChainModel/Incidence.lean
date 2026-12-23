@@ -404,6 +404,54 @@ theorem incidence_comp_incidence_eq_neg {r s t₁ t₂ : X.Idx} (hdim : X.dim s 
   rw [finsum_eq_sum_of_fintype, hu, sum_pair (by simpa [Subtype.ext_iff] using hne)] at h
   exact eq_neg_of_add_eq_zero_left h
 
+/-- The double sum of the composites of incidence maps vanishes: for a stratum `s` of a cell, a
+family `F` of linear maps out of the orientation modules of the strata of codimension two in `s`,
+and `z` in the orientation module of `s`, the sum over the strata `r < s` of codimension one in
+`s`, and then over the strata `t < r` of codimension one in `r`, of `F t` applied to the image of
+`z` under the incidence maps from `s` to `r` and from `r` to `t`, is zero. It follows from
+`PLCell.incidence_comp_incidence` by summing over `t` first. -/
+theorem finsum_finsum_incidence_comp_incidence {M : Type*} [AddCommGroup M] {s : X.Idx}
+    (F : ∀ t : X.Idx, X.dim s = X.dim t + 2 → X.orientation t →ₗ[ℤ] M) (z : X.orientation s) :
+    ∑ᶠ r : {r : X.Idx // r < s ∧ X.dim s = X.dim r + 1},
+      ∑ᶠ t : {t : X.Idx // t < r.val ∧ X.dim r.val = X.dim t + 1},
+        F t.val (by have := r.prop.2; have := t.prop.2; omega)
+          (X.incidence t.prop.1 t.prop.2 (X.incidence r.prop.1 r.prop.2 z)) = 0 := by
+  classical
+  -- Reindex the pairs of strata `t < r < s` of codimension one by the strata `t` of codimension
+  -- two in `s`, and the strata `r` strictly between `t` and `s`.
+  let E : (Σ r : {r : X.Idx // r < s ∧ X.dim s = X.dim r + 1},
+      {t : X.Idx // t < r.val ∧ X.dim r.val = X.dim t + 1}) ≃
+      Σ t : {t : X.Idx // X.dim s = X.dim t + 2}, Set.Ioo t.val s :=
+    { toFun p := ⟨⟨p.2.val, by have := p.1.prop.2; have := p.2.prop.2; omega⟩,
+        ⟨p.1.val, p.2.prop.1, p.1.prop.1⟩⟩
+      invFun q := ⟨⟨q.2.val, q.2.prop.2, by
+          have := X.dim_eq_add_one_of_lt_of_lt q.2.prop.1 q.2.prop.2 q.1.prop
+          have := q.1.prop
+          omega⟩,
+        ⟨q.1.val, q.2.prop.1, X.dim_eq_add_one_of_lt_of_lt q.2.prop.1 q.2.prop.2 q.1.prop⟩⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  let := Fintype.ofFinite {r : X.Idx // r < s ∧ X.dim s = X.dim r + 1}
+  let := Fintype.ofFinite {t : X.Idx // X.dim s = X.dim t + 2}
+  let (r : X.Idx) := Fintype.ofFinite {t : X.Idx // t < r ∧ X.dim r = X.dim t + 1}
+  let (t : X.Idx) := Fintype.ofFinite (Set.Ioo t s)
+  refine (finsum_eq_sum_of_fintype _).trans <|
+    (sum_congr rfl fun r _ => finsum_eq_sum_of_fintype _).trans <|
+    (Fintype.sum_sigma fun p : Σ r : {r : X.Idx // r < s ∧ X.dim s = X.dim r + 1},
+        {t : X.Idx // t < r.val ∧ X.dim r.val = X.dim t + 1} =>
+      F p.2.val (by have := p.1.prop.2; have := p.2.prop.2; omega)
+        (X.incidence p.2.prop.1 p.2.prop.2 (X.incidence p.1.prop.1 p.1.prop.2 z))).symm.trans <|
+    (Fintype.sum_equiv E _ (fun q => F q.1.val q.1.prop
+      (X.incidence q.2.prop.1 (X.dim_eq_add_one_of_lt_of_lt q.2.prop.1 q.2.prop.2 q.1.prop)
+        (X.incidence q.2.prop.2 (by
+          have := X.dim_eq_add_one_of_lt_of_lt q.2.prop.1 q.2.prop.2 q.1.prop
+          have := q.1.prop
+          omega) z))) fun _ => rfl).trans <|
+    (Fintype.sum_sigma _).trans <| sum_eq_zero fun t _ => ?_
+  exact (map_sum (F t.val t.prop) _ _).symm.trans <|
+    (congrArg _ ((finsum_eq_sum_of_fintype _).symm.trans
+      (X.incidence_comp_incidence t.prop z))).trans (map_zero _)
+
 /-! ### Product strata -/
 
 section Prod
