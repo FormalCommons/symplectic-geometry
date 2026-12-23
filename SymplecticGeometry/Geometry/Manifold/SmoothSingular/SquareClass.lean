@@ -65,6 +65,7 @@ theorem squareClass_eq_neg_hurewicz {X : Type} [TopologicalSpace X] {x : X}
   have h₁ :
       rectangleIntegral (φ.val : RoughForm 𝓘(ℝ, ℂ) (OnePoint ℂ) ℝ 2) v (0, 0) (1, 1) = 1 := by
     rw [← sphereIntegral_mk hφ hdφ hv, ha]
+    -- `φ` is the Fubini–Study form by its definition above.
     exact OnePoint.sphereIntegral_fubiniStudyForm_riemannSphereSquare
   -- The period of `φ` is `1` on the square class of `v` and `-1` on its Hurewicz class.
   have hsq : closedFormHomologyPeriod φ (squareClass hv.genLoop) = 1 := by
@@ -74,6 +75,8 @@ theorem squareClass_eq_neg_hurewicz {X : Type} [TopologicalSpace X] {x : X}
       closedFormHomologyPeriod φ ((hurewicz (ModuleCat.of ℤ ℤ) hv.genLoop).hom 1) = -1 := by
     rw [← HomotopyGroup.hurewiczIntHom_mk, closedFormHomologyPeriod_hurewiczIntHom,
       sphereIntegralHom_apply]
+    -- `toMul (ofMul ⟦v⟧)` is `⟦v⟧`, in `π₂` spelled with `Fin (1 + 1)` rather than `Fin 2`, so
+    -- `toMul_ofMul` does not rewrite it.
     exact congrArg Neg.neg ((sphereIntegral_mk hφ hdφ hv).trans h₁)
   have h : closedFormHomologyPeriod φ (squareClass hv.genLoop) =
       k • closedFormHomologyPeriod φ ((hurewicz (ModuleCat.of ℤ ℤ) hv.genLoop).hom 1) := by
