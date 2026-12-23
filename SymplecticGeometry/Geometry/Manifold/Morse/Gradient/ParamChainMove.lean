@@ -53,8 +53,6 @@ change either.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.chainEnd_init_eq_of_mem_pieceChains_succ`: two chains whose
-  last pieces enter box `k` at the same point have the same end after their first `k` pieces.
 * `SymplecticGeometry.BoxChainData.fst_eq_and_init_eq_of_mem_paramChains_succ`,
   `SymplecticGeometry.BoxChainData.IsParamChart.fst_eq_and_init_eq_of_fst_last_eq`: such chains,
   with the same first `k` box parameters, have the same first point and the same first `k`
@@ -102,22 +100,6 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
-
-omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- **Equal entrance points into box `k` give equal ends of the first `k` pieces.** Two chains
-through `k + 1` boxes along any piece sets (`BoxChainData.pieceChains`) whose last pieces enter
-box `k` at the same point have the same last point after their first `k` pieces: each entrance
-point is the image of that point under the flow for the transition time `D.T k`, and the flow is
-injective. -/
-theorem chainEnd_init_eq_of_mem_pieceChains_succ
-    {F : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I : Set ℝ} {k : ℕ}
-    {x x' : Chains M (k + 1)} (hx : x ∈ D.pieceChains F I (k + 1))
-    (hx' : x' ∈ D.pieceChains F I (k + 1))
-    (he : (x.2.2 (Fin.last k)).1 = (x'.2.2 (Fin.last k)).1) :
-    chainEnd x.1 (Fin.init x.2.2) = chainEnd x'.1 (Fin.init x'.2.2) := by
-  rw [(D.mem_pieceChains_succ.1 hx).2.2.2, (D.mem_pieceChains_succ.1 hx').2.2.2] at he
-  exact ((negGradientFlow g hf).toHomeomorph _).injective
-    (by simpa only [Flow.toHomeomorph_apply] using he)
 
 /-- **A chain with box parameters is determined, up to its last piece, by its first parameters
 and its last entrance point.** If each `Φ j` reads the negative gradient flow forward in box `j`
