@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Sigma
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 
 /-!
@@ -15,46 +16,33 @@ The strata of a cell `C : PLCell` form an MF-set, `SymplecticGeometry.MFSet.face
 are the strata `s : C.Idx`, the cell of `s` is the face `C.face s`, the face index of `s` at a
 stratum `t` of that face is `t.val`, and the face identification is `PLCell.faceFaceIso s t`. The
 two axioms of an MF-set are the compatibilities of `PLCell.faceFaceIso` with `PLCell.faceTopIso`
-and with itself, which hold since all these isomorphisms are the identity on points.
-
-A set of indices of an MF-set that contains the face indices of its members carries an MF-set of
-its own, `SymplecticGeometry.MFSet.restrict`, with the cells and face identifications of the
-ambient MF-set, and its inclusion `SymplecticGeometry.MFSet.restrictι` is a morphism injective on
-indices. The **boundary** `SymplecticGeometry.MFSet.boundary C` of a cell is the sub-MF-set of
-`faces C` of the strata other than `⊤`, with the inclusion
-`SymplecticGeometry.MFSet.boundaryι C`.
-
-The **coproduct** `SymplecticGeometry.MFSet.sigma Y` of a family of MF-sets indexed by a type
-`α : Type u` has as indices the pairs `⟨a, i⟩` of `a : α` and an index `i` of `Y a`, with the
-cells and face identifications of `Y a`; it has the inclusions
-`SymplecticGeometry.MFSet.sigmaι`, the morphism `SymplecticGeometry.MFSet.sigmaDesc` given by a
-morphism out of each summand, and the coproduct `SymplecticGeometry.MFSet.sigmaMap` of a family
-of morphisms, injective on indices when each of them is.
+and with itself, which hold since all these isomorphisms are the identity on points. The
+**boundary** `SymplecticGeometry.MFSet.boundary C` of a cell is the sub-MF-set
+(`SymplecticGeometry.MFSet.restrict`) of `faces C` of the strata other than `⊤`, with the
+inclusion `SymplecticGeometry.MFSet.boundaryι C`.
 
 For a family of cells `C : α → PLCell` and morphisms `b a : boundary (C a) ⟶ Y`, the MF-set
 `SymplecticGeometry.MFSet.attachCells b` attaches each `C a` to `Y` along `b a`: it is the
-pushout (`SymplecticGeometry.MFSet.pushout`) of the coproduct of the inclusions of the boundaries
-into the faces and of the morphism from the coproduct of the boundaries given by the `b a`. A
-morphism from `boundary C` to `Y` is a cell of `Y` for each proper face of `C`, compatible with
-the face identifications, so it prescribes the faces of the attached cell. The morphism
-`SymplecticGeometry.MFSet.toAttachCells b` from `Y` is injective on indices, and the indices not
-in its range are the new indices `SymplecticGeometry.MFSet.attachCellsIdx b a`, one for each
-`a`, whose cell is the face of `C a` at `⊤` and whose face index and identification at a proper
-stratum `s` are those that `b a` gives to `s`, through `PLCell.faceFaceIso`. This is the step of
-Pardon's construction of saturated MF-sets that adds the missing cells, dimension by
-dimension [Pardon2016, §8.7].
+pushout (`SymplecticGeometry.MFSet.pushout`) of the coproduct
+(`SymplecticGeometry.MFSet.sigmaMap`) of the inclusions of the boundaries into the faces and of
+the morphism from the coproduct of the boundaries given by the `b a`. A morphism from
+`boundary C` to `Y` is a cell of `Y` for each proper face of `C`, compatible with the face
+identifications, so it prescribes the faces of the attached cell. The morphism
+`SymplecticGeometry.MFSet.toAttachCells b` from `Y` is injective on indices, and keeps the cells,
+face indices and face identifications of `Y`. The indices not in its range are the new indices
+`SymplecticGeometry.MFSet.attachCellsIdx b a`, one for each `a`, whose cell is the face of `C a`
+at `⊤` and whose face index and identification at a proper stratum `s` are those that `b a` gives
+to `s`, through `PLCell.faceFaceIso`. This is the step of Pardon's construction of saturated
+MF-sets that adds the missing cells, dimension by dimension [Pardon2016, §8.7].
+
+The attachment and its morphisms are not reducible, so that `simp` works with the lemmas below
+rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.faces`: the MF-set of faces of a cell.
-* `SymplecticGeometry.MFSet.restrict`, `SymplecticGeometry.MFSet.restrictι`: the sub-MF-set on a
-  set of indices closed under taking faces, and its inclusion.
 * `SymplecticGeometry.MFSet.boundary`, `SymplecticGeometry.MFSet.boundaryι`: the boundary of a
   cell, the MF-set of its proper faces, and its inclusion into the faces.
-* `SymplecticGeometry.MFSet.sigma`, `SymplecticGeometry.MFSet.sigmaι`,
-  `SymplecticGeometry.MFSet.sigmaDesc`, `SymplecticGeometry.MFSet.sigmaMap`: the coproduct of a
-  family of MF-sets, its inclusions, the morphism out of it given by a family of morphisms, and
-  the coproduct of a family of morphisms.
 * `SymplecticGeometry.MFSet.attachCells`, `SymplecticGeometry.MFSet.toAttachCells`,
   `SymplecticGeometry.MFSet.facesToAttachCells`, `SymplecticGeometry.MFSet.attachCellsIdx`: the
   MF-set obtained by attaching a family of cells along morphisms from their boundaries, the
@@ -63,20 +51,23 @@ dimension [Pardon2016, §8.7].
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.restrictι_injective`, `SymplecticGeometry.MFSet.sigmaMap_injective`:
-  the inclusion of a sub-MF-set, and a coproduct of morphisms injective on indices, are injective
-  on indices.
-* `SymplecticGeometry.MFSet.sigmaι_sigmaDesc`, `SymplecticGeometry.MFSet.sigma_hom_ext`: the
-  morphism out of the coproduct restricts to the given ones, and is determined by them.
 * `SymplecticGeometry.MFSet.toAttachCells_injective`,
   `SymplecticGeometry.MFSet.attachCellsIdx_injective`,
   `SymplecticGeometry.MFSet.toAttachCells_map_ne_attachCellsIdx`,
   `SymplecticGeometry.MFSet.mem_range_or_eq_attachCellsIdx`: the indices of the attachment are
   those of `Y` and the new ones, each once.
+* `SymplecticGeometry.MFSet.attachCells_cell_toAttachCells_map`,
+  `SymplecticGeometry.MFSet.attachCells_faceIdx_toAttachCells_map`,
+  `SymplecticGeometry.MFSet.attachCells_faceIso_toAttachCells_map`: the cells, face indices and
+  face identifications of the indices of `Y`.
 * `SymplecticGeometry.MFSet.attachCells_cell_attachCellsIdx`,
   `SymplecticGeometry.MFSet.attachCells_faceIdx_attachCellsIdx`,
   `SymplecticGeometry.MFSet.attachCells_faceIso_attachCellsIdx`: the cell of a new index, and its
   face indices and face identifications at the proper strata.
+* `SymplecticGeometry.MFSet.facesToAttachCells_map_top`,
+  `SymplecticGeometry.MFSet.facesToAttachCells_map_of_ne_top`,
+  `SymplecticGeometry.MFSet.facesToAttachCells_iso_top`,
+  `SymplecticGeometry.MFSet.facesToAttachCells_iso_of_ne_top`: where the faces of the cells go.
 * `SymplecticGeometry.MFSet.attachCells_condition`,
   `SymplecticGeometry.MFSet.attachCells_isPushout`:
   the square of the attachment commutes, and is a pushout square.
@@ -86,7 +77,6 @@ dimension [Pardon2016, §8.7].
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
 -/
-
 public section
 
 noncomputable section
@@ -139,64 +129,6 @@ theorem faces_faceIso (s : (faces C).ι) (t : ((faces C).cell s).Idx) :
     (faces C).faceIso s t = C.faceFaceIso s t :=
   (rfl)
 
-/-! ### Sub-MF-sets -/
-
-variable (Y : MFSet.{u}) (S : Set Y.ι) (hS : ∀ i ∈ S, ∀ s, Y.faceIdx i s ∈ S)
-
-/-- The **sub-MF-set** of `Y` on a set `S` of indices that contains the face indices of its
-members: its indices are the elements of `S`, with the cells, face indices and face
-identifications of `Y`. -/
-@[expose, reducible]
-def restrict : MFSet.{u} where
-  ι := S
-  cell i := Y.cell i.val
-  faceIdx i s := ⟨Y.faceIdx i.val s, hS _ i.property s⟩
-  faceIso i s := Y.faceIso i.val s
-  faceIdx_top i := Subtype.ext (Y.faceIdx_top i.val)
-  faceIso_top i := Y.faceIso_top i.val
-  faceIdx_faceIdx i s t := Subtype.ext (Y.faceIdx_faceIdx i.val s t)
-  faceIso_faceIso i s t := Y.faceIso_faceIso i.val s t
-
-@[simp]
-theorem restrict_ι : (Y.restrict S hS).ι = S :=
-  (rfl)
-
-@[simp]
-theorem restrict_cell (i : (Y.restrict S hS).ι) : (Y.restrict S hS).cell i = Y.cell i.val :=
-  (rfl)
-
-@[simp]
-theorem restrict_faceIdx_coe (i : (Y.restrict S hS).ι) (s : ((Y.restrict S hS).cell i).Idx) :
-    ((Y.restrict S hS).faceIdx i s).val = Y.faceIdx i.val s :=
-  (rfl)
-
-theorem restrict_faceIso (i : (Y.restrict S hS).ι) (s : ((Y.restrict S hS).cell i).Idx) :
-    (Y.restrict S hS).faceIso i s = Y.faceIso i.val s :=
-  (rfl)
-
-/-- The inclusion of a sub-MF-set: each index goes to itself, through the identity of its
-cell. -/
-@[expose, reducible]
-def restrictι : Y.restrict S hS ⟶ Y where
-  map i := i.val
-  iso i := 𝟙 (Y.cell i.val)
-  -- The face indices and identifications are those of `Y`, so the axioms are those of the
-  -- identity of `Y`.
-  map_faceIdx i s := (Hom.id Y).map_faceIdx i.val s
-  faceIso_comp_iso i s := (Hom.id Y).faceIso_comp_iso i.val s
-
-@[simp]
-theorem restrictι_map (i : (Y.restrict S hS).ι) : (Y.restrictι S hS).map i = i.val :=
-  (rfl)
-
-@[simp]
-theorem restrictι_iso (i : (Y.restrict S hS).ι) : (Y.restrictι S hS).iso i = 𝟙 (Y.cell i.val) :=
-  (rfl)
-
-/-- The inclusion of a sub-MF-set is injective on indices. -/
-theorem restrictι_injective : Function.Injective (Y.restrictι S hS).map :=
-  Subtype.val_injective
-
 /-! ### The boundary of a cell -/
 
 /-- The **boundary** of a cell `C`: the sub-MF-set of the MF-set of faces of `C` on the strata
@@ -244,125 +176,6 @@ theorem top_notMem_range_boundaryι : (⊤ : C.Idx) ∉ Set.range (boundaryι C)
   rintro ⟨s, hs⟩
   exact s.property hs
 
-/-! ### Coproducts of MF-sets -/
-
-section Sigma
-
-variable {α : Type u} (Y : α → MFSet.{u})
-
-/-- The **coproduct** of a family of MF-sets `Y : α → MFSet`: its indices are the pairs of
-`a : α` and an index of `Y a`, with the cells, face indices and face identifications of
-`Y a`. -/
-@[expose, reducible]
-def sigma : MFSet.{u} where
-  ι := Σ a, (Y a).ι
-  cell i := (Y i.1).cell i.2
-  faceIdx i s := ⟨i.1, (Y i.1).faceIdx i.2 s⟩
-  faceIso i s := (Y i.1).faceIso i.2 s
-  faceIdx_top i := congrArg (Sigma.mk i.1) ((Y i.1).faceIdx_top i.2)
-  faceIso_top i := (Y i.1).faceIso_top i.2
-  faceIdx_faceIdx i s t := congrArg (Sigma.mk i.1) ((Y i.1).faceIdx_faceIdx i.2 s t)
-  faceIso_faceIso i s t := (Y i.1).faceIso_faceIso i.2 s t
-
-@[simp]
-theorem sigma_ι : (sigma Y).ι = Σ a, (Y a).ι :=
-  (rfl)
-
-@[simp]
-theorem sigma_cell (i : (sigma Y).ι) : (sigma Y).cell i = (Y i.1).cell i.2 :=
-  (rfl)
-
-@[simp]
-theorem sigma_faceIdx (i : (sigma Y).ι) (s : ((sigma Y).cell i).Idx) :
-    (sigma Y).faceIdx i s = ⟨i.1, (Y i.1).faceIdx i.2 s⟩ :=
-  (rfl)
-
-theorem sigma_faceIso (i : (sigma Y).ι) (s : ((sigma Y).cell i).Idx) :
-    (sigma Y).faceIso i s = (Y i.1).faceIso i.2 s :=
-  (rfl)
-
-/-- The inclusion of a summand into the coproduct of MF-sets: an index `i` of `Y a` goes to
-`⟨a, i⟩`, through the identity of its cell. -/
-@[expose, reducible]
-def sigmaι (a : α) : Y a ⟶ sigma Y where
-  map i := ⟨a, i⟩
-  iso i := 𝟙 ((Y a).cell i)
-  map_faceIdx i s := congrArg (Sigma.mk a) ((Hom.id (Y a)).map_faceIdx i s)
-  faceIso_comp_iso i s := (Hom.id (Y a)).faceIso_comp_iso i s
-
-@[simp]
-theorem sigmaι_map (a : α) (i : (Y a).ι) : (sigmaι Y a).map i = ⟨a, i⟩ :=
-  (rfl)
-
-@[simp]
-theorem sigmaι_iso (a : α) (i : (Y a).ι) : (sigmaι Y a).iso i = 𝟙 ((Y a).cell i) :=
-  (rfl)
-
-variable {Y} {Z : MFSet.{u}}
-
-/-- The morphism out of the coproduct of MF-sets given by a morphism out of each summand: the
-index `⟨a, i⟩` goes where `g a` sends `i`, through the isomorphism of cells of `g a` at `i`. -/
-@[expose, reducible]
-def sigmaDesc (g : ∀ a, Y a ⟶ Z) : sigma Y ⟶ Z where
-  map i := (g i.1).map i.2
-  iso i := (g i.1).iso i.2
-  map_faceIdx i s := (g i.1).map_faceIdx i.2 s
-  faceIso_comp_iso i s := (g i.1).faceIso_comp_iso i.2 s
-
-@[simp]
-theorem sigmaDesc_map (g : ∀ a, Y a ⟶ Z) (i : (sigma Y).ι) :
-    (sigmaDesc g).map i = (g i.1).map i.2 :=
-  (rfl)
-
-@[simp]
-theorem sigmaDesc_iso (g : ∀ a, Y a ⟶ Z) (i : (sigma Y).ι) :
-    (sigmaDesc g).iso i = (g i.1).iso i.2 :=
-  (rfl)
-
-/-- The morphism out of the coproduct given by morphisms out of the summands restricts to each of
-them. -/
-@[reassoc (attr := simp)]
-theorem sigmaι_sigmaDesc (g : ∀ a, Y a ⟶ Z) (a : α) : sigmaι Y a ≫ sigmaDesc g = g a :=
-  hom_ext (fun _ => rfl) fun _ =>
-    (Category.id_comp _ =≫ _).trans <| (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
-
-/-- Morphisms out of the coproduct of MF-sets are equal when their restrictions to the summands
-are. -/
-theorem sigma_hom_ext {f g : sigma Y ⟶ Z} (h : ∀ a, sigmaι Y a ≫ f = sigmaι Y a ≫ g) : f = g := by
-  refine hom_ext (fun i => Hom.congr_map (h i.1) i.2) fun ⟨a, i⟩ => ?_
-  have := Hom.congr_iso (h a) i
-  simp only [comp_iso, Category.id_comp] at this
-  rw [this]
-  exact (Category.assoc _ _ _).trans
-    ((congrArg _ (eqToHom_trans _ _)).trans
-      ((congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)))
-
-variable {Z : α → MFSet.{u}}
-
-/-- The coproduct of a family of morphisms of MF-sets `g a : Y a ⟶ Z a`: the index `⟨a, i⟩` goes
-to `⟨a, (g a).map i⟩`, through the isomorphism of cells of `g a` at `i`. -/
-@[expose, reducible]
-def sigmaMap (g : ∀ a, Y a ⟶ Z a) : sigma Y ⟶ sigma Z :=
-  sigmaDesc fun a => g a ≫ sigmaι Z a
-
-theorem sigmaMap_map (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
-    (sigmaMap g).map i = ⟨i.1, (g i.1).map i.2⟩ :=
-  (rfl)
-
-theorem sigmaMap_iso (g : ∀ a, Y a ⟶ Z a) (i : (sigma Y).ι) :
-    (sigmaMap g).iso i = (g i.1).iso i.2 :=
-  Category.comp_id _
-
-/-- The coproduct of morphisms of MF-sets that are injective on indices is injective on
-indices. -/
-theorem sigmaMap_injective {g : ∀ a, Y a ⟶ Z a} (hg : ∀ a, Function.Injective (g a).map) :
-    Function.Injective (sigmaMap g).map := by
-  rintro ⟨a, i⟩ ⟨a', i'⟩ h
-  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp h
-  exact congrArg (Sigma.mk a) (hg a (eq_of_heq h))
-
-end Sigma
-
 /-! ### Attaching cells along their boundaries -/
 
 section Attach
@@ -379,20 +192,20 @@ theorem sigmaMap_boundaryι_injective (C : α → PLCell.{u}) :
 `b a : boundary (C a) ⟶ Y`: the pushout of the coproduct of the inclusions of the boundaries of
 the `C a` into their faces and of the morphism from the coproduct of the boundaries given by the
 `b a`. -/
-@[expose, reducible]
+@[expose]
 def attachCells : MFSet.{u} :=
   pushout (sigmaMap fun a => boundaryι (C a)) (sigmaDesc b) (sigmaMap_boundaryι_injective C)
 
 /-- The morphism from `Y` to the MF-set obtained by attaching cells to it. -/
-@[expose, reducible]
+@[expose]
 def toAttachCells : Y ⟶ attachCells b :=
-  pushout.inr _ _ _
+  pushout.inr (sigmaMap fun a => boundaryι (C a)) (sigmaDesc b) (sigmaMap_boundaryι_injective C)
 
 /-- The morphism from the coproduct of the faces of the cells to the MF-set obtained by attaching
 them. -/
-@[expose, reducible]
+@[expose]
 def facesToAttachCells : sigma (fun a => faces (C a)) ⟶ attachCells b :=
-  pushout.inl _ _ _
+  pushout.inl (sigmaMap fun a => boundaryι (C a)) (sigmaDesc b) (sigmaMap_boundaryι_injective C)
 
 /-- The square of the attachment commutes: the boundaries go to the same indices of the
 attachment through the faces of the cells and through `Y`. -/
@@ -407,17 +220,36 @@ theorem attachCells_isPushout :
       (toAttachCells b) :=
   pushout.isPushout _ _ _
 
-@[simp]
 theorem toAttachCells_map (i : Y.ι) : (toAttachCells b).map i = .inr i :=
-  (rfl)
-
-@[simp]
-theorem toAttachCells_iso (i : Y.ι) : (toAttachCells b).iso i = 𝟙 (Y.cell i) :=
   (rfl)
 
 /-- The morphism from `Y` to the attachment of cells is injective on indices. -/
 theorem toAttachCells_injective : Function.Injective (toAttachCells b).map :=
   Sum.inr_injective
+
+/-- The cell of an index of `Y` in the attachment is its cell in `Y`. -/
+@[simp]
+theorem attachCells_cell_toAttachCells_map (i : Y.ι) :
+    (attachCells b).cell ((toAttachCells b).map i) = Y.cell i :=
+  (rfl)
+
+@[simp]
+theorem toAttachCells_iso (i : Y.ι) :
+    (toAttachCells b).iso i = eqToHom (attachCells_cell_toAttachCells_map b i).symm :=
+  (rfl)
+
+/-- The face index in the attachment of an index of `Y` is the image of its face index in `Y`. -/
+@[simp]
+theorem attachCells_faceIdx_toAttachCells_map (i : Y.ι) (s : (Y.cell i).Idx) :
+    (attachCells b).faceIdx ((toAttachCells b).map i) s = (toAttachCells b).map (Y.faceIdx i s) :=
+  (rfl)
+
+/-- The face identification in the attachment of an index of `Y` is its face identification in
+`Y`. -/
+@[simp]
+theorem attachCells_faceIso_toAttachCells_map (i : Y.ι) (s : (Y.cell i).Idx) :
+    (attachCells b).faceIso ((toAttachCells b).map i) s = Y.faceIso i s :=
+  (rfl)
 
 /-- The greatest stratum of the cell `C a` is not an index of the coproduct of the boundaries. -/
 theorem top_notMem_range_sigmaMap_boundaryι (a : α) :
@@ -428,12 +260,13 @@ theorem top_notMem_range_sigmaMap_boundaryι (a : α) :
   exact top_notMem_range_boundaryι (C a') ⟨s, eq_of_heq hs⟩
 
 /-- The index of the attached cell `C a` in the attachment. -/
-@[expose, reducible]
+@[expose]
 def attachCellsIdx (a : α) : (attachCells b).ι :=
   .inl ⟨⟨a, ⊤⟩, top_notMem_range_sigmaMap_boundaryι a⟩
 
 /-- The cell of the index of the attached cell `C a` is the face of `C a` at `⊤`, which
 `PLCell.faceTopIso` identifies with `C a`. -/
+@[simp]
 theorem attachCells_cell_attachCellsIdx (a : α) :
     (attachCells b).cell (attachCellsIdx b a) = (C a).face ⊤ :=
   (rfl)
@@ -459,13 +292,51 @@ theorem mem_range_or_eq_attachCellsIdx (p : (attachCells b).ι) :
     · exact absurd ⟨⟨a, ⟨s, h⟩⟩, rfl⟩ hs
   · exact .inl ⟨i, rfl⟩
 
+/-- The greatest stratum of the faces of `C a` goes to the index of the attached cell `C a`. -/
+@[simp]
+theorem facesToAttachCells_map_top (a : α) :
+    (facesToAttachCells b).map ⟨a, ⊤⟩ = attachCellsIdx b a :=
+  congrArg Sigma.fst
+    (pushoutInlData_of_notMem _ (sigmaDesc b) (top_notMem_range_sigmaMap_boundaryι a))
+
+/-- A stratum `s ≠ ⊤` of the faces of `C a` goes to the index of `Y` that `b a` gives to `s`. -/
+@[simp]
+theorem facesToAttachCells_map_of_ne_top (a : α) (s : (C a).Idx) (hs : s ≠ ⊤) :
+    (facesToAttachCells b).map ⟨a, s⟩ = (toAttachCells b).map ((b a).map ⟨s, hs⟩) :=
+  congrArg Sigma.fst (pushoutInlData_map _ (sigmaDesc b) (sigmaMap_boundaryι_injective C)
+    (⟨a, ⟨s, hs⟩⟩ : (sigma fun a => boundary (C a)).ι))
+
+/-- The isomorphism of cells of `facesToAttachCells b` at the greatest stratum of the faces of
+`C a` is the identity, up to the cast along `facesToAttachCells_map_top`. -/
+theorem facesToAttachCells_iso_top (a : α) :
+    (facesToAttachCells b).iso ⟨a, ⊤⟩ =
+      eqToHom (congrArg (attachCells b).cell (facesToAttachCells_map_top b a).symm) :=
+  (pushoutInlData_snd_eq _ (sigmaDesc b)
+    (pushoutInlData_of_notMem _ (sigmaDesc b) (top_notMem_range_sigmaMap_boundaryι a))).trans
+    (Category.id_comp _)
+
+/-- The isomorphism of cells of `facesToAttachCells b` at a stratum `s ≠ ⊤` of the faces of
+`C a` is the isomorphism of cells of `b a` at `s`, up to the cast along
+`facesToAttachCells_map_of_ne_top`. -/
+theorem facesToAttachCells_iso_of_ne_top (a : α) (s : (C a).Idx) (hs : s ≠ ⊤) :
+    (facesToAttachCells b).iso ⟨a, s⟩ =
+      (b a).iso ⟨s, hs⟩ ≫ eqToHom ((attachCells_cell_toAttachCells_map b _).symm.trans
+        (congrArg (attachCells b).cell (facesToAttachCells_map_of_ne_top b a s hs).symm)) := by
+  refine (pushoutInlData_snd_eq _ (sigmaDesc b)
+    (pushoutInlData_map _ (sigmaDesc b) (sigmaMap_boundaryι_injective C)
+      (⟨a, ⟨s, hs⟩⟩ : (sigma fun a => boundary (C a)).ι))).trans ?_
+  -- The isomorphism of cells of the inclusion of the boundary is an identity.
+  simp only [sigmaMap_iso, Category.id_comp, inv_eqToHom, Category.assoc]
+  -- The remaining cast is between two spellings of the face of `C a` at `s`.
+  exact (eqToHom_refl _ _ =≫ _).trans (Category.id_comp _)
+
 /-- The face index of the attached cell `C a` at a stratum `s` other than `⊤` is the index of `Y`
 that `b a` gives to `s`. -/
+@[simp]
 theorem attachCells_faceIdx_attachCellsIdx (a : α) (s : ((C a).face ⊤).Idx) (hs : s.val ≠ ⊤) :
     (attachCells b).faceIdx (attachCellsIdx b a) s =
       (toAttachCells b).map ((b a).map ⟨s.val, hs⟩) :=
-  congrArg Sigma.fst (pushoutInlData_map _ (sigmaDesc b) (sigmaMap_boundaryι_injective C)
-    (⟨a, ⟨s.val, hs⟩⟩ : (sigma fun a => boundary (C a)).ι))
+  facesToAttachCells_map_of_ne_top b a s.val hs
 
 /-- The face identification of the attached cell `C a` at a stratum `s` other than `⊤` is
 `PLCell.faceFaceIso` to the face of `C a` at `s`, followed by the isomorphism of cells of `b a`
@@ -475,13 +346,9 @@ theorem attachCells_faceIso_attachCellsIdx (a : α) (s : ((C a).face ⊤).Idx) (
       (C a).faceFaceIso ⊤ s ≫ (b a).iso ⟨s.val, hs⟩ ≫
         eqToHom (congrArg (attachCells b).cell
           (attachCells_faceIdx_attachCellsIdx b a s hs).symm) := by
-  have h := pushoutInlData_snd_eq _ (sigmaDesc b)
-    (pushoutInlData_map _ (sigmaDesc b) (sigmaMap_boundaryι_injective C)
-      (⟨a, ⟨s.val, hs⟩⟩ : (sigma fun a => boundary (C a)).ι))
-  refine (congrArg (_ ≫ ·) h).trans ?_
-  -- The isomorphism of cells of the inclusion of the boundary is an identity.
-  simp only [Category.assoc, comp_iso, Category.comp_id]
-  exact congrArg (_ ≫ ·) ((IsIso.inv_id (X := _) =≫ _).trans (Category.id_comp _))
+  -- The face identification of the attachment at a new index is that of the faces of `C a`,
+  -- followed by the isomorphism of cells of `facesToAttachCells b` at its face index.
+  exact congrArg (_ ≫ ·) (facesToAttachCells_iso_of_ne_top b a s.val hs)
 
 end Attach
 
