@@ -155,9 +155,9 @@ variable {α k} {i : Fin (x.domain.length + 1)}
   {y : ℝ × ℝ} (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k)
 
 include hk in
-/-- The map read through the face of the place of `α` on the cylinder `i` is transverse to the
-divisor of `α` at every point; in particular at a point of coordinates of the `k`-th extra mark,
-when that mark lies on the cylinder `i`. -/
+/-- When the `k`-th extra mark of `α` lies on the cylinder `i`, the map read through the face of
+the place of `α` on that cylinder is transverse to the divisor of `α` at every point `y`, in
+particular at a point of coordinates of the mark. -/
 theorem isTransverseAt_cylinder_extraMark :
     IsTransverseAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
       (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y :=
@@ -353,7 +353,7 @@ end Sphere
 /-! ### The correction as a tangent vector of the curve -/
 
 /-- A point of coordinates `(s, t)` of the `k`-th extra mark of `α`, when the mark lies on a
-cylinder: `cylinderPoint` of the cylinder of the mark takes the value the mark there
+cylinder: the point of that cylinder with these coordinates is the mark
 (`cylinderPoint_extraMarkCoord`). -/
 def extraMarkCoord
     (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
