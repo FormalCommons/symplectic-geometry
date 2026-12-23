@@ -16,7 +16,8 @@ coordinate of `C_IK`
 (`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff`), and
 `U` for the common chart domain `TauCeti.ImplicitAtlasWithBoundary.regLocusSplitDomain hIJ hJK`,
 an open set of `X_K^reg` charted as an open subset. On `U`, the first slice `h.fstSlice` and the
-slice `C_JK` have the same trace (`preimage_fstSlice_eq_preimage_regLocusSlice`). This file names
+slice `C_JK` have the same trace, since both are the zero set of `s_(K ∖ J)` there
+(`regLocusSplitDomain_inter_fstSlice_eq_inter_regLocusSlice`). This file names
 that trace, its two chart structures and its maps to the two slices, so that statements about
 them need not repeat their construction:
 
@@ -99,7 +100,8 @@ theorem regLocusSplitTrace_eq_preimage_fstSlice :
     letI := 𝒜.regLocusChartedSpace K
     𝒜.regLocusSplitTrace hIJ hJK =
       Subtype.val ⁻¹' (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).fstSlice :=
-  (𝒜.preimage_fstSlice_eq_preimage_regLocusSlice hIJ hJK).symm
+  (Subtype.preimage_coe_eq_preimage_coe_iff.2
+    (𝒜.regLocusSplitDomain_inter_fstSlice_eq_inter_regLocusSlice hIJ hJK)).symm
 
 /-- The common trace is the trace of the overlap `regLocusSplitOverlap hIJ hJK` of the first slice
 and of `C_JK` on the common chart domain. -/
@@ -125,7 +127,8 @@ theorem isNormalCoordinate_fstSlice_regLocusSplitTrace :
       (𝒜.regLocusSplitTrace hIJ hJK) := by
   let := 𝒜.regLocusChartedSpace K
   rw [regLocusSplitTrace_eq_preimage_fstSlice]
-  exact 𝒜.isNormalCoordinate_fstSlice_regLocusSplitDomain hIJ hJK
+  exact (𝒜.isNormalCoordinate_kuranishiSdiff_fstSlice hIJ hJK).restrict
+    (𝒜.regLocusSplitDomain hIJ hJK)
 
 /-- **`s_(K ∖ J)` is a normal coordinate of the common trace for the model of `C_JK`.** For
 `I ⊆ J ⊆ K`, with the common chart domain charted as an open subset of `X_K^reg`, the restriction
@@ -140,7 +143,7 @@ theorem isNormalCoordinate_regLocusSlice_regLocusSplitTrace :
       (𝒜.regLocusSplitTrace hIJ hJK) := by
   let := 𝒜.regLocusChartedSpace K
   rw [regLocusSplitTrace_def]
-  exact 𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitDomain hIJ hJK
+  exact (𝒜.isNormalCoordinate_regLocusSlice hJK).restrict (𝒜.regLocusSplitDomain hIJ hJK)
 
 /-- A point of the common trace lies in its manifold interior, for the chart structure of
 `isNormalCoordinate_fstSlice_regLocusSplitTrace`, exactly when it lies in the manifold interior of
