@@ -582,6 +582,27 @@ theorem eq_of_negGradientFlow_read_eq {c' : M} (B' : NegGradientBoxChart g hf c'
     B.read_eq_symm_add]
   simpa using hT.symm
 
+/-- **A short time of the flow moves the coordinates of a point of a box chart only a little.**
+Let `B.addL w₀` lie in the target of the chart of `B`, and let `ε > 0`. Then for every time `t`
+close enough to `0`, every `w` with `B.addL w` in that target which `B` reads as the image of
+`B.read w₀` under the negative gradient flow for the time `t` satisfies `‖w - w₀‖ < ε`. -/
+theorem eventually_norm_sub_lt_of_read_eq_negGradientFlow
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {w₀ : B.stable × B.unstable}
+    (hw₀ : B.addL w₀ ∈ B.q.target) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ w : B.stable × B.unstable, B.addL w ∈ B.q.target →
+      B.read w = negGradientFlow g hf t (B.read w₀) → ‖w - w₀‖ < ε := by
+  have hF₀ : B.addLEquiv.symm (B.q (negGradientFlow g hf 0 (B.read w₀))) = w₀ := by
+    rw [Flow.map_zero_apply, B.apply_read hw₀, addLEquiv_symm_addL]
+  have hFc : ContinuousAt
+      (fun t ↦ B.addLEquiv.symm (B.q (negGradientFlow g hf t (B.read w₀)))) 0 := by
+    refine B.addLEquiv.symm.continuous.continuousAt.comp (ContinuousAt.comp ?_
+      ((negGradientFlow g hf).continuous continuous_id continuous_const).continuousAt)
+    rw [Flow.map_zero_apply]
+    exact B.q.continuousAt (B.read_mem_source hw₀)
+  filter_upwards [hFc.eventually (ball_mem_nhds _ hε)] with t ht w hw hread
+  rw [← hF₀, ← B.addLEquiv_symm_addL w, ← B.apply_read hw, hread, ← dist_eq_norm]
+  exact ht
+
 /-- The stable coordinate of a point `x` of `M` in a box chart: the vector of the stable subspace
 at the critical point whose reading in the model space is the projection `P (B.q x)` of the chart
 value of `x` onto the range of `P`. -/
