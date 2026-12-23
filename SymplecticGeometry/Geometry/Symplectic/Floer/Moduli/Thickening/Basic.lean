@@ -131,11 +131,13 @@ the punctured domain to `M × S¹ × ℝᵏ`. On the points whose simplex coordi
 this is the inverse of the face map (`simplexFaceRetract_simplexCoordsRestrict`). -/
 def faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     M × AddCircle (1 : ℝ) × (Fin k → ℝ) :=
-  (x.u z, (x.map z).2.1, simplexFaceRetract e (x.domain.simplexCoord x.flowLine z))
+  (x.u z, (x.domain.cylinderCoord z).2,
+    simplexFaceRetract e (x.domain.simplexCoord x.flowLine z))
 
 theorem faceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     x.faceMap e z =
-      (x.u z, (x.map z).2.1, simplexFaceRetract e (x.domain.simplexCoord x.flowLine z)) :=
+      (x.u z, (x.domain.cylinderCoord z).2,
+        simplexFaceRetract e (x.domain.simplexCoord x.flowLine z)) :=
   (rfl)
 
 /-- **The map read through a face is smooth on a sphere**: on a component `v` of the domain that
@@ -153,7 +155,8 @@ theorem contMDiff_faceMap_spherePoint {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)
 map `w` does: it is `w` with its simplex coordinate read in the face. -/
 theorem faceMap_eq_of_map_eq {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {z z' : x.domain.punctured}
     (h : x.map z = x.map z') : x.faceMap e z = x.faceMap e z' := by
-  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, ← snd_snd_map, ← snd_snd_map, h]
+  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, ← fst_snd_map, ← fst_snd_map,
+    ← snd_snd_map, ← snd_snd_map, h]
 
 variable {x} in
 /-- An isomorphism of pre-trajectories intertwines their maps read through a face. -/
@@ -161,8 +164,8 @@ variable {x} in
 theorem Iso.faceMap_puncturedHomeomorph {y : PreTrajectory σ p q} (e : x.Iso y) {k : ℕ}
     (e' : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     y.faceMap e' (TrajectoryDomain.puncturedHomeomorph e.domainIso z) = x.faceMap e' z := by
-  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, e.map_puncturedHomeomorph,
-    e.simplexCoord_puncturedHomeomorph]
+  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, ← fst_snd_map, ← fst_snd_map,
+    e.map_puncturedHomeomorph, e.simplexCoord_puncturedHomeomorph]
 
 @[simp]
 theorem fst_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
@@ -171,7 +174,7 @@ theorem fst_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.pu
 
 @[simp]
 theorem fst_snd_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
-    (x.faceMap e z).2.1 = (x.map z).2.1 :=
+    (x.faceMap e z).2.1 = (x.domain.cylinderCoord z).2 :=
   (rfl)
 
 @[simp]
@@ -181,7 +184,8 @@ theorem snd_snd_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domai
 
 /-- The map read through a face is continuous. -/
 theorem continuous_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) : Continuous (x.faceMap e) :=
-  x.continuous_u.prodMk (((continuous_snd.comp x.continuous_map).fst).prodMk
+  x.continuous_u.prodMk ((continuous_snd.comp
+    (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)).prodMk
     ((contDiff_simplexFaceRetract e (k := 0)).continuous.comp
       (x.domain.continuous_simplexCoord x.flowLine)))
 

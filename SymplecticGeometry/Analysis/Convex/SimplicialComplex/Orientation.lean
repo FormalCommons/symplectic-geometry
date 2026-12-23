@@ -80,7 +80,9 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   `Geometry.SimplicialComplex.subdivisionChain_apply_of_forall_not_subset`: it is `0` where there
   is none.
 * `Geometry.SimplicialComplex.exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain`:
-  each simplex of its support lies in the convex hull of a simplex of the support of `c`.
+  each simplex of its support lies in the convex hull of a simplex of the support of `c`;
+  `Geometry.SimplicialComplex.convexHull_subset_of_mem_support_subdivisionChain_single`: for
+  `c = single σ a`, it lies in the convex hull of `σ`.
 * `Geometry.SimplicialComplex.isUnit_subdivisionChain_apply`: on a finite subdivision of a pure
   complex, its coefficients are units when those of `c` are.
 * `Geometry.SimplicialComplex.boundary_subdivisionChain_apply_of_convexHull_subset`: its boundary
@@ -447,6 +449,20 @@ theorem exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain
   split_ifs at ht with h
   · exact ⟨h.choose, Finsupp.mem_support_iff.2 (left_ne_zero_of_mul ht), h.choose_spec⟩
   · exact absurd rfl ht
+
+/-- Each simplex of the support of the chain induced by a single simplex `σ` of `K`, with any
+coefficient, lies in the convex hull of `σ`. -/
+theorem convexHull_subset_of_mem_support_subdivisionChain_single (hL : L.faces.Finite)
+    {σ : RealizationCell (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex)
+      (n + 1)} {a : ℤ}
+    {t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      (n + 1)}
+    (ht : t ∈ (subdivisionChain K L hL (Finsupp.single σ a)).support) :
+    convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+      convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) := by
+  obtain ⟨σ', hσ', htσ⟩ :=
+    exists_mem_support_convexHull_subset_of_mem_support_subdivisionChain hL ht
+  rwa [Finset.mem_singleton.1 (Finsupp.support_single_subset hσ')] at htσ
 
 /-- **The induced chain has unit coefficients.** Let `L` be a finite subdivision of a geometric
 complex `K` that is pure of dimension `n + 1`. If every coefficient of an `(n + 1)`-chain `c` of
