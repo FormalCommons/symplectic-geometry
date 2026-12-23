@@ -15,8 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart
 between boxes `k` and `k + 1` of a chain of `SymplecticGeometry.BoxChainData.paramChains` along
 its orbit, when both box parameters are positive: the exit point of box `k` and the entrance
 point of box `k + 1` move by the flow for a time `t`, and the two parameters are multiplied by
-`Real.exp (-t)` and `Real.exp t`. The other three theorems of this file do the same when one of
-the two boxes, or both, is broken (parameter `≤ 0`). The parameter of a broken box does not
+`Real.exp (-t)` and `Real.exp t`. Three more theorems of this file do the same when one of the
+two boxes, or both, is broken (parameter `≤ 0`). The parameter of a broken box does not
 change.
 
 A broken piece of box `j` is read from `(γ' 0, 0)` on the stable factor and from a point `(0, w)`

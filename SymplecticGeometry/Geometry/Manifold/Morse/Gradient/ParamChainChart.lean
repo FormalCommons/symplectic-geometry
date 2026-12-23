@@ -109,7 +109,8 @@ place of two and continuity in place of smoothness.
 * `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`: moving the last
   exit point of a chain of `paramChains` with positive last box parameter `a` along its orbit by
   a time `t`, with `a` multiplied by `Real.exp (-t)`, gives again a chain of `paramChains`, when
-  the moved orbit segment stays in its box; and
+  the disc of box `k` is the same at both parameters and the moved orbit segment stays in its
+  box; and
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_fst_mem_segmentPieces_sub`: the same for
