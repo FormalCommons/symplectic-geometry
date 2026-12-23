@@ -42,7 +42,11 @@ Betweenness and distances of components of `S` are those of `C`
 
 * `SymplecticGeometry.StableCurve.TreeCurve.injective_restrictIncl`,
   `SymplecticGeometry.StableCurve.TreeCurve.mem_range_restrictIncl_iff`: the map of normalizations
-  is injective, with image the points on components of `S`.
+  is injective, with image the points on components of `S`;
+  `SymplecticGeometry.StableCurve.TreeCurve.continuous_restrictIncl`: it is continuous.
+* `SymplecticGeometry.StableCurve.TreeCurve.mk_restrictIncl_eq_mk_restrictIncl_iff`: two points
+  of the normalization of the restriction are glued in `C` exactly when they are glued in the
+  restriction.
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_restrict`: the flag points of the
   restriction toward other components are those of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_restrict`: the projections of the marks
@@ -131,6 +135,24 @@ variable (S) in
 of `S`. -/
 theorem range_restrictIncl : range (C.restrictIncl S) = {p | p.1 ∈ S} := by
   rw [restrictIncl_def, Sigma.range_map_val]
+
+variable (S) in
+/-- The map of normalizations of the restriction is continuous. -/
+theorem continuous_restrictIncl : Continuous (C.restrictIncl S) := by
+  rw [restrictIncl_def]
+  exact continuous_sigma_map.2 fun _ ↦ continuous_id
+
+/-- **The gluing of the restriction is that of `C`.** Two points of the normalization of the
+restriction have the same class in the glued curve of `C` exactly when they have the same class
+in the glued curve of the restriction. -/
+theorem mk_restrictIncl_eq_mk_restrictIncl_iff [DecidablePred (· ∈ S)]
+    (hS : (serreGraph C.data).IsConvex S) (hne : S.Nonempty) (m : Marking (C.data.restrict S) L')
+    {z z' : Σ _ : S, OnePoint ℂ} :
+    Quotient.mk (gluedRelSetoid C.data) (C.restrictIncl S z) =
+        Quotient.mk _ (C.restrictIncl S z') ↔
+      Quotient.mk (gluedRelSetoid (C.restrict S hS hne m).data) z = Quotient.mk _ z' := by
+  rw [Quotient.eq, Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, data_restrict,
+    gluedRel_restrict_iff, restrictIncl_def]
 
 /-- The map of normalizations of the restriction sends each flag point of the restriction to the
 flag point of `C` of the same branch. -/

@@ -543,16 +543,16 @@ theorem mk_segmentIncl_eq_mk_segmentIncl_iff (h : a < b)
     Quotient.mk (gluedRelSetoid D.data) (D.segmentIncl a b h z) =
         Quotient.mk _ (D.segmentIncl a b h z') ↔
       Quotient.mk (gluedRelSetoid (D.segment a b h).data) z = Quotient.mk _ z' := by
-  rw [Quotient.eq, Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, segmentIncl_def,
-    StableCurve.TreeCurve.restrictIncl_def]
-  -- the data of the segment is the restriction of that of `D` to its components
-  -- (`TrajectoryDomain.toTreeCurve_segment`), and `segmentIncl` is the inclusion `restrictIncl`
-  exact (gluedRel_restrict_iff (d := D.data) (S := D.segmentSet a b) z z').symm
+  rw [segmentIncl_def]
+  -- the tree of the segment is the restriction of `D` (`toTreeCurve_segment`, which holds by
+  -- `rfl`); `z` and `z'` are typed by its components, so no rewrite along it is type-correct
+  exact D.mk_restrictIncl_eq_mk_restrictIncl_iff (D.isConvex_segmentSet h)
+    ⟨_, D.cylinders_castPred_mem_segmentSet h⟩ (D.segmentMarking h)
 
 /-- The map of normalizations of a segment is continuous. -/
 theorem continuous_segmentIncl (h : a < b) : Continuous (D.segmentIncl a b h) := by
-  rw [segmentIncl_def, StableCurve.TreeCurve.restrictIncl_def]
-  exact continuous_sigma_map.2 fun _ ↦ continuous_id
+  rw [segmentIncl_def]
+  exact D.continuous_restrictIncl _
 
 /-- The points of the normalization of a segment whose classes lie in the punctured domain form
 an open set. -/

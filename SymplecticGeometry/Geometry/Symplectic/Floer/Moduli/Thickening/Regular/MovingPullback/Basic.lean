@@ -23,10 +23,15 @@ charts at the points `x.b α` (`SymplecticGeometry.CurveChart.Unfolding`):
   `k`-th extra mark of `α`, with no other extra mark in its closure, whose closure lies over the
   punctured domain (`ThickenedTrajectory.closure_markNbhd_subset`), and such that tuples of points
   of these neighbourhoods are carried by `x.φ α` into the open set of `w α`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.FollowsMarks x w α u s`: in each of these
-  neighbourhoods exactly one point is sent into the divisor of `α` by `(u, t, s)`, read through
-  the face of the place of `α` as `Floer.PreTrajectory.faceMap` reads the map of `x`; these
-  points are the followed marks (`ThickenedTrajectory.followedMarks`).
+* `SymplecticGeometry.Floer.ThickenedTrajectory.divisorPoints x α u s`: the points over the
+  punctured domain that `(u, t, s)` sends into the divisor of `α`, with `t` the circle
+  coordinate of `x.map` and `s` read through the face of the place of `α`, as
+  `Floer.PreTrajectory.faceMap` reads the map of `x`. The extra marks are such points for the
+  map and the simplex coordinate of `x`
+  (`ThickenedTrajectory.marking_point_inr_mem_divisorPoints`).
+* `SymplecticGeometry.Floer.ThickenedTrajectory.FollowsMarks x w α u s`: each of these
+  neighbourhoods has exactly one point of `x.divisorPoints α u s`; these points are the followed
+  marks (`ThickenedTrajectory.followedMarks`).
 * `ThickenedTrajectory.followsMarks_self` and `ThickenedTrajectory.followedMarks_self`: the map
   and the simplex coordinate of `x` follow the marks, and their followed marks are the extra
   marks. In a neighbourhood of a mark, the only point that the map of `x` sends into the divisor
@@ -156,51 +161,65 @@ theorem mapPosition_mem_of_forall_mem_markNbhd
     (ht : ∀ k, t k ∈ x.markNbhd w α k) : (x.φ α).mapPosition t ∈ (w α).U :=
   (x.exists_markNbhd w α).choose_spec.2.2.2.2 fun k _ ↦ ht k
 
+/-- **The points that a pair `(u, s)` sends into the divisor** of a datum `α`, for a map `u` and
+a simplex coordinate `s` on the punctured domain: the points `z` of the normalization of the
+segment of `α` that lie over the punctured domain and at whose punctured point the triple of `u`,
+the circle coordinate `t` of `x.map` and `s` read in the face of the place of `α` lies in the
+divisor of `α`. At `(x.u, x.map)` this triple is the value of `x.faceMap`
+(`faceMap_mem_divisor_iff`). -/
+def divisorPoints (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ) :
+    Set (Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :=
+  {z | ∃ hz : Quotient.mk (gluedRelSetoid x.domain.data)
+      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
+    (u ⟨_, hz⟩, (x.map ⟨_, hz⟩).2.1, simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
+      simplexIncl M _ '' α.val.2.divisor}
+
+/-- A point lies in `x.divisorPoints α u s` exactly when it lies over the punctured domain and
+the triple of `u`, the circle coordinate of `x.map` and `s` read in the face of the place of `α`
+lies in the divisor of `α` there. -/
+theorem mem_divisorPoints_iff {u : x.domain.punctured → M} {s : x.domain.punctured → Fin n → ℝ}
+    {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ} :
+    z ∈ x.divisorPoints α u s ↔ ∃ hz : Quotient.mk (gluedRelSetoid x.domain.data)
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) z) ∈ x.domain.punctured,
+      (u ⟨_, hz⟩, (x.map ⟨_, hz⟩).2.1, simplexFaceRetract α.val.fst.val.e (s ⟨_, hz⟩)) ∈
+        simplexIncl M _ '' α.val.2.divisor :=
+  Iff.rfl
+
+/-- **The extra marks are points of the divisor** for the map and the simplex coordinate of `x`:
+the `k`-th extra mark of `α` lies in `x.divisorPoints α x.u (x.map ·).2.2`. -/
+theorem marking_point_inr_mem_divisorPoints (k : Fin α.val.2.r) :
+    (x.marking α).point (.inr k) ∈
+      x.divisorPoints α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ) := by
+  have hp : x.extraMarkPoint α k = ⟨_, x.mk_segmentIncl_marking_point_inr_mem_punctured α k⟩ :=
+    Subtype.ext (x.coe_extraMarkPoint α k)
+  refine x.mem_divisorPoints_iff α |>.2 ⟨x.mk_segmentIncl_marking_point_inr_mem_punctured α k, ?_⟩
+  rw [← hp]
+  exact (x.faceMap_mem_divisor_iff α _).1 (x.faceMap_mem_divisor α k)
+
 /-- **A pair `(u, s)` follows the extra marks** of a datum `α`, for a map `u` and a simplex
-coordinate `s` on the punctured domain: for each `k`, exactly one point `z` of the `k`-th
-neighbourhood `x.markNbhd w α k` is sent into the divisor of `α` by `(u, t, s)`, read at the
-punctured point of `z` with `s` in the face of the place of `α`, `t` being the circle coordinate
-of `x.map`. At `(x.u, x.map)` this reading is `x.faceMap` (`PreTrajectory.faceMap_def`). -/
+coordinate `s` on the punctured domain: for each `k`, exactly one point of the `k`-th
+neighbourhood `x.markNbhd w α k` is sent into the divisor of `α` by `(u, s)`, in the sense of
+`x.divisorPoints α u s`. -/
 def FollowsMarks (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ) : Prop :=
-  ∀ k, ∃! z, ∃ hz : z ∈ x.markNbhd w α k,
-    (u ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩,
-      (x.map ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩).2.1,
-      simplexFaceRetract α.val.fst.val.e
-        (s ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩)) ∈
-      simplexIncl M _ '' α.val.2.divisor
+  ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ x.divisorPoints α u s
 
 /-- A pair follows the extra marks of `α` if and only if, for each `k`, exactly one point of the
 `k`-th neighbourhood is sent into the divisor of `α`. -/
 theorem followsMarks_iff (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ) :
-    x.FollowsMarks w α u s ↔ ∀ k, ∃! z, ∃ hz : z ∈ x.markNbhd w α k,
-      (u ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩,
-        (x.map ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩).2.1,
-        simplexFaceRetract α.val.fst.val.e
-          (s ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩)) ∈
-        simplexIncl M _ '' α.val.2.divisor :=
+    x.FollowsMarks w α u s ↔ ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ x.divisorPoints α u s :=
   Iff.rfl
 
-/-- The map of `x`, read through the face of the place of `α`, takes a value in the divisor of
-`α` exactly when the triple of its map, its circle coordinate and its simplex coordinate read in
-the face does (`PreTrajectory.faceMap_def`). -/
-theorem faceMap_mem_divisor_iff (z : x.domain.punctured) :
-    x.faceMap α.val.fst.val.e z ∈ simplexIncl M _ '' α.val.2.divisor ↔
-      (x.u z, (x.map z).2.1, simplexFaceRetract α.val.fst.val.e ((x.map z).2.2 : Fin n → ℝ)) ∈
-        simplexIncl M _ '' α.val.2.divisor :=
-  -- the dimension of the face and that of the triple of the place type the two sides
-  Iff.of_eq (congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor) (x.faceMap_def _ z))
-
 /-- **The only point of a neighbourhood of an extra mark that the map of `x` sends into the
-divisor is the mark**: a point of the `k`-th neighbourhood at whose punctured point the map of
-`x`, read through the face of the place of `α`, takes a value in the divisor of `α` is the
-`k`-th extra mark. -/
+divisor is the mark**: a point of the `k`-th neighbourhood that lies in
+`x.divisorPoints α x.u (x.map ·).2.2` is the `k`-th extra mark. -/
 theorem eq_marking_point_inr_of_mem_markNbhd {k : Fin α.val.2.r}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
     (hz : z ∈ x.markNbhd w α k)
-    (hu : x.faceMap α.val.fst.val.e ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩ ∈
-      simplexIncl M _ '' α.val.2.divisor) :
+    (hu : z ∈ x.divisorPoints α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ)) :
     z = (x.marking α).point (.inr k) := by
-  obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1 hu
+  obtain ⟨hp, hu⟩ := (x.mem_divisorPoints_iff α).1 hu
+  obtain ⟨j, hj⟩ := (x.mem_divisor_iff α _ ⟨_, mem_range_self z, rfl⟩).1
+    ((x.faceMap_mem_divisor_iff α ⟨_, hp⟩).2 hu)
   have hzj : z = (x.marking α).point (.inr j) :=
     ((x.marking α).mk_eq_mk_point_iff _ z).1
       ((TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff (x.start_lt_stop α)).1 hj)
@@ -219,32 +238,20 @@ def followedMarks (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :
 /-- The `k`-th followed mark lies in the `k`-th neighbourhood. -/
 theorem followedMarks_mem_markNbhd (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :
     followedMarks hf k ∈ x.markNbhd w α k :=
-  (hf k).exists.choose_spec.fst
+  (hf k).exists.choose_spec.1
 
 /-- The pair sends each followed mark into the divisor. -/
-theorem followedMarks_mem_divisor (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :
-    (u ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α (followedMarks_mem_markNbhd hf k)⟩,
-      (x.map ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α
-        (followedMarks_mem_markNbhd hf k)⟩).2.1,
-      simplexFaceRetract α.val.fst.val.e
-        (s ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α
-          (followedMarks_mem_markNbhd hf k)⟩)) ∈
-      simplexIncl M _ '' α.val.2.divisor :=
-  (hf k).exists.choose_spec.snd
+theorem followedMarks_mem_divisorPoints (hf : x.FollowsMarks w α u s) (k : Fin α.val.2.r) :
+    followedMarks hf k ∈ x.divisorPoints α u s :=
+  (hf k).exists.choose_spec.2
 
 /-- The point of the `k`-th neighbourhood that a pair following the marks sends into the divisor
 is the `k`-th followed mark. -/
 theorem eq_followedMarks (hf : x.FollowsMarks w α u s) {k : Fin α.val.2.r}
     {z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ}
-    (hz : z ∈ x.markNbhd w α k)
-    (hu : (u ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩,
-      (x.map ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩).2.1,
-      simplexFaceRetract α.val.fst.val.e
-        (s ⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α hz⟩)) ∈
-      simplexIncl M _ '' α.val.2.divisor) :
+    (hz : z ∈ x.markNbhd w α k) (hu : z ∈ x.divisorPoints α u s) :
     z = followedMarks hf k :=
   (hf k).unique ⟨hz, hu⟩ (hf k).exists.choose_spec
-
 /-- The followed marks, carried by `x.φ α`, lie in the open set of the unfolding. -/
 theorem mapPosition_followedMarks_mem (hf : x.FollowsMarks w α u s) :
     (x.φ α).mapPosition (followedMarks hf) ∈ (w α).U :=
@@ -259,22 +266,16 @@ theorem followedMarks_mem_auxiliaryPositions (hf : x.FollowsMarks w α u s) :
 variable (x w α)
 
 /-- **The map and the simplex coordinate of a thickened trajectory follow its extra marks.** -/
-theorem followsMarks_self : x.FollowsMarks w α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ) := by
-  intro k
-  refine ⟨_, ⟨x.point_inr_mem_markNbhd w α k, ?_⟩, fun z ⟨hz, hu⟩ ↦
-    x.eq_marking_point_inr_of_mem_markNbhd w α hz ((x.faceMap_mem_divisor_iff α _).2 hu)⟩
-  have hp : (⟨_, x.mk_segmentIncl_mem_punctured_of_mem_markNbhd w α
-      (x.point_inr_mem_markNbhd w α k)⟩ : x.domain.punctured) = x.extraMarkPoint α k :=
-    Subtype.ext (x.coe_extraMarkPoint α k).symm
-  rw [hp]
-  exact (x.faceMap_mem_divisor_iff α _).1 (x.faceMap_mem_divisor α k)
+theorem followsMarks_self : x.FollowsMarks w α x.u fun z ↦ ((x.map z).2.2 : Fin n → ℝ) :=
+  fun k ↦ ⟨_, ⟨x.point_inr_mem_markNbhd w α k, x.marking_point_inr_mem_divisorPoints α k⟩,
+    fun _ ⟨hz, hu⟩ ↦ x.eq_marking_point_inr_of_mem_markNbhd w α hz hu⟩
 
 /-- The followed marks of the map and the simplex coordinate of a thickened trajectory are its
 extra marks. -/
 theorem followedMarks_self :
     followedMarks (x.followsMarks_self w α) = (x.marking α).point ∘ Sum.inr :=
-  funext fun k ↦ x.eq_marking_point_inr_of_mem_markNbhd w α (followedMarks_mem_markNbhd _ k)
-    ((x.faceMap_mem_divisor_iff α _).2 (followedMarks_mem_divisor (x.followsMarks_self w α) k))
+  funext fun k ↦ (eq_followedMarks _ (x.point_inr_mem_markNbhd w α k)
+    (x.marking_point_inr_mem_divisorPoints α k)).symm
 
 end ThickenedTrajectory
 
