@@ -228,7 +228,7 @@ theorem movingIso_apply (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) :
     movingIso h z = ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩).toIso (x.φ α z) := by
   rw [movingIso]
   refine (AuxiliaryIso.trans_apply _ _ z).trans ?_
-  rw [AuxiliaryIso.coe_withAuxiliary]
+  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
   rfl
 
 /-- **The pullback along the moving arrow through the unfolding**, on a tangent vector: for a map
@@ -244,7 +244,7 @@ theorem pullback_movingIso_apply (e : α.val.E) (h : x.FollowsMarks w α u)
         (x.φ α z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v) := by
   rw [movingIso]
   refine (α.val.chart.pullback_trans_apply (α.val.perturbation e).val _ _ u' z v).trans ?_
-  rw [AuxiliaryIso.coe_withAuxiliary]
+  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
   -- The two sides differ only in how the arrow of the unfolding, a morphism of marked curves, is
   -- read as an `AuxiliaryIso`.
   rfl
@@ -259,7 +259,7 @@ theorem pullback_movingIso_followsMarks_u (e : α.val.E) (u : (Σ i, x.curve.X i
       α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
   rw [movingIso]
   refine α.val.pullback_trans_eq_of_fibreHomeomorph e ((x.φ α).withAuxiliary _ _) _ (x.φ α)
-    (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliary]) ?_ u
+    (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]) ?_ u
   have key : ∀ y : (w α).U, y.val = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr →
       ∀ z, (α.val.chart.fibreHomeomorph ((w α).base y)
         (Quotient.mk _ (((w α).iso y).toIso z)) : α.val.chart.X) =
