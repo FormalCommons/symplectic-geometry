@@ -206,6 +206,50 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
   congr
 
 
+/-- A face `σ` of the subcomplex of `s` with `n + 2` vertices, as an `(n + 1)`-cell of the vertex
+scheme of the stratum complex: its vertex set is the set of points `Pi.single v 1`, `v ∈ σ`, and
+for the order `stratumComplexVerticesLinearOrder s` its vertices in increasing order are these
+points, listed in the increasing order of `σ`. -/
+private theorem exists_realizationCell_stratumComplex {s : X.Idx} {n : ℕ}
+    {σ : Finset X.triangulation.ι} (hσ : σ ∈ X.subcomplex s) (hσc : σ.card = n + 2) :
+    letI := stratumComplexVerticesLinearOrder s
+    ∃ S : RealizationCell (addSingletons (X.stratumComplex s).vertices
+        (X.stratumComplex s).vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
+      S.val.val.map (Function.Embedding.subtype (· ∈ (X.stratumComplex s).vertices)) =
+          σ.map ⟨fun v => Pi.single v (1 : ℝ), Pi.single_left_injective one_ne_zero⟩ ∧
+        ∀ i, (S.vertexEmbedding i : X.triangulation.ι → ℝ) =
+          Pi.single (σ.orderEmbOfFin hσc i) 1 := by
+  classical
+  let := stratumComplexVerticesLinearOrder s
+  let σ₀ : Finset (X.subcomplex s).vertices := σ.subtype (· ∈ (X.subcomplex s).vertices)
+  have hσ₀ : σ₀.map (Function.Embedding.subtype _) = σ :=
+    Finset.subtype_map_of_mem fun _ hv => coe_subset_vertices hσ hv
+  have hσ₀c : σ₀.card = n + 2 := by
+    rw [← Finset.card_map (Function.Embedding.subtype _), hσ₀, hσc]
+  let σ' : Finset (X.stratumComplex s).vertices :=
+    σ₀.map (stratumComplexVerticesEquiv s).toEmbedding
+  have hσ' : σ' ∈ (X.stratumComplex s).vertexScheme.toPreAbstractSimplicialComplex := by
+    rw [← map_stratumComplexVerticesEquiv_restrict s, mem_map_iff]
+    refine ⟨σ₀, ?_, by simp only [σ', Finset.map_eq_image]; congr!⟩
+    rw [mem_restrict_iff_map, hσ₀]
+    exact hσ
+  have hσ'c : σ'.card = n + 2 := by rw [Finset.card_map, hσ₀c]
+  refine ⟨⟨⟨σ', (mem_addSingletons _).mpr (Or.inl hσ')⟩, hσ'c⟩, ?_, fun i => ?_⟩
+  · rw [← hσ₀, Finset.map_map, Finset.map_map]
+    exact congrArg (fun f => Finset.map f σ₀)
+      (Function.Embedding.ext fun v => coe_stratumComplexVerticesEquiv_apply s v)
+  · -- The bijection `stratumComplexVerticesEquiv s` and the inclusion of the vertices of the
+    -- subcomplex of `s` are increasing, so they carry increasing enumerations to each other.
+    have hσi : ⇑(σ.orderEmbOfFin hσc) =
+        fun i => (σ₀.orderEmbOfFin hσ₀c i : X.triangulation.ι) :=
+      (Finset.orderEmbOfFin_unique hσc
+        (fun i => Finset.mem_subtype.mp (Finset.orderEmbOfFin_mem ..))
+        fun _ _ hij => Subtype.coe_lt_coe.mpr ((σ₀.orderEmbOfFin hσ₀c).strictMono hij)).symm
+    rw [hσi, RealizationCell.coe_vertexEmbedding]
+    exact (congrArg Subtype.val (Finset.orderEmbOfFin_map_of_strictMonoOn
+      (fun _ _ _ _ h => strictMono_stratumComplexVerticesEquiv s h) hσ'c i)).trans
+      (coe_stratumComplexVerticesEquiv_apply s _)
+
 open OrderedTriangulation.Retriangulation in
 /-- **The coefficients of the fundamental chain for a compatible retriangulation.** Let `s` be a
 stratum of dimension `n + 1`, `t` a face of the stratum subcomplex of `r` at `s` with `n + 2`
@@ -252,55 +296,25 @@ theorem toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset {s : X.Idx} 
     rw [Finset.map_map]
     exact congrArg (fun f => Finset.map f t')
       (Function.Embedding.ext fun v => (stratumVertexMap_apply_val r s v).symm)
-  -- Lift `σ` to a face `σ'` of the vertex scheme of `K`, and then to a cell `S`.
-  let σ₀ : Finset (X.subcomplex s).vertices := σ.subtype (· ∈ (X.subcomplex s).vertices)
-  have hσ₀ : σ₀.map (Function.Embedding.subtype _) = σ :=
-    Finset.subtype_map_of_mem fun _ hv => coe_subset_vertices hσ hv
-  have hσ₀c : σ₀.card = n + 2 := by
-    rw [← Finset.card_map (Function.Embedding.subtype _), hσ₀, hσc]
-  let σ' : Finset K.vertices := σ₀.map (stratumComplexVerticesEquiv s).toEmbedding
-  have hσ' : σ' ∈ K.vertexScheme.toPreAbstractSimplicialComplex := by
-    rw [← map_stratumComplexVerticesEquiv_restrict s, mem_map_iff]
-    refine ⟨σ₀, ?_, by simp only [σ', Finset.map_eq_image]; congr!⟩
-    rw [mem_restrict_iff_map, hσ₀]
-    exact hσ
-  have hσ'c : σ'.card = n + 2 := by rw [Finset.card_map, hσ₀c]
-  let S : RealizationCell (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex)
-      (n + 1) := ⟨⟨σ', (mem_addSingletons _).mpr (Or.inl hσ')⟩, hσ'c⟩
-  have hS : σ'.map (Function.Embedding.subtype (· ∈ K.vertices)) =
-      σ.map ⟨fun v => Pi.single v (1 : ℝ), Pi.single_left_injective one_ne_zero⟩ := by
-    rw [← hσ₀, Finset.map_map, Finset.map_map]
-    exact congrArg (fun f => Finset.map f σ₀)
-      (Function.Embedding.ext fun v => coe_stratumComplexVerticesEquiv_apply s v)
+  obtain ⟨S, hS, hSv⟩ := exists_realizationCell_stratumComplex (n := n) hσ hσc
   -- The coefficient of the induced chain at `T`, read off through `S`.
   refine ((toFinsetFinsupp_apply_val (subdivisionChain K L
     (r.finite_faces.subset restrictConvexHull_le) c) T).trans ?_)
-  rw [subdivisionChain_apply_of_convexHull_subset _ c T S
-    (by rw [hT, hS]; exact hts)]
+  rw [subdivisionChain_apply_of_convexHull_subset _ c T S (by rw [hT, hS]; exact hts)]
   congr 1
   · -- The coefficient of the chain of `z` on the stratum complex at `S` is that of `z` at `σ`.
     rw [← toFinsetFinsupp_apply_val, hc]
-    have h := congrArg (fun f => f (σ'.map (Function.Embedding.subtype _)))
+    have h := congrArg (fun f => f (S.val.val.map (Function.Embedding.subtype _)))
       (toFinsetFinsupp_stratumComplexChain_apply s z)
     rwa [Finsupp.mapDomain_apply_of_injective (Finset.map_injective _), hS,
       Finsupp.mapDomain_apply_of_injective (Finset.map_injective _)] at h
-  · -- Both vertex maps are increasing, so the vertices of `T` and `S` in increasing order are
-    -- the points of `t` and the points `Pi.single v 1`, `v ∈ σ`, in increasing order.
-    have hσi : ⇑(σ.orderEmbOfFin hσc) =
-        fun i => (σ₀.orderEmbOfFin hσ₀c i : X.triangulation.ι) :=
-      (Finset.orderEmbOfFin_unique hσc
-        (fun i => Finset.mem_subtype.mp (Finset.orderEmbOfFin_mem ..))
-        fun _ _ hij => Subtype.coe_lt_coe.mpr ((σ₀.orderEmbOfFin hσ₀c).strictMono hij)).symm
-    refine congrArg Units.val <| congrArg₂ (simplexSign ℝ (ι := Fin (n + 2))
+  · refine congrArg Units.val <| congrArg₂ (simplexSign ℝ (ι := Fin (n + 2))
       (P := X.triangulation.ι → ℝ)) (funext fun i => ?_) (funext fun i => ?_)
-    -- The vertex sets of the cells `T` and `S` are `t'` and `σ'` by definition.
-    · rw [Finset.orderEmbOfFin_map_of_strictMonoOn
+    · -- `stratumVertexMap r s` is increasing, and the vertex set of `T` is `t'`.
+      rw [Finset.orderEmbOfFin_map_of_strictMonoOn
         (fun _ _ _ _ h => strictMono_stratumVertexMap r s h), RealizationCell.coe_vertexEmbedding]
       exact (stratumVertexMap_apply_val r s _).symm
-    · rw [hσi, RealizationCell.coe_vertexEmbedding]
-      exact (congrArg Subtype.val (Finset.orderEmbOfFin_map_of_strictMonoOn
-        (fun _ _ _ _ h => strictMono_stratumComplexVerticesEquiv s h) hσ'c i)).trans
-        (coe_stratumComplexVerticesEquiv_apply s _)
+    · exact hSv i
 
 /-- The fundamental chain of `z` for a compatible retriangulation `r` vanishes, as a function on
 finite sets of vertices of `r`, at every set that is not a face of the stratum subcomplex of `r`
@@ -310,6 +324,7 @@ theorem toFinsetFinsupp_fundamentalChain_apply_of_notMem (s : X.Idx) (z : X.orie
     (ht : t ∉ stratumSubcomplex r s) :
     toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) t = 0 :=
   toFinsetFinsupp_apply_eq_zero_of_mem_supportedOn (hr.fundamentalChain_mem_supportedOn s z) ht
+
 end IsCompatible
 
 end PLCell
