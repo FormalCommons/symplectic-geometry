@@ -465,6 +465,8 @@ first `k + 1` boxes, with exit graphs `h` of box `k` over `A` and broken chain a
   `(Γ' τ p s u, u)` in box `k + 1`, and `pr (Γ' τ p s u) = s`;
 * for every such member, the disc `Γ' τ p s` maps the closed ball of radius `ρ₂` into the open
   ball of radius `r'` with `0` removed;
+* the discs are jointly continuous: `(q, u) ↦ Γ' q.1 q.2.1 q.2.2 u` is continuous on
+  `([0, τ₁] × A × closedBall 0 δ₁') × closedBall 0 ρ₂`;
 * for `τ ∈ [0, a']` and `p ∈ A`, every exit vector `v` with `‖v - z‖ ≤ ε'` is `ν τ p s u` for
   some `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`;
 * every chain of `D'` along `Γ₁` with box parameters `τ' ∈ [0, a'] ^ (k + 2)` that continues a
@@ -516,6 +518,9 @@ structure IsSuccChart
     ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2
   mapsTo_disc : ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
     MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 r' \ {0})
+  continuousOn_disc : ContinuousOn (fun x : (ℝ × X × W) × (D.B (k + 1)).unstable ↦
+      Γ' x.1.1 x.1.2.1 x.1.2.2 x.2)
+    ((Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall 0 ρ₂)
   exists_exit_eq : ∀ τ ∈ Icc 0 a', ∀ p ∈ A, ∀ v ∈ closedBall z ε',
     ∃ s ∈ closedBall (0 : W) δ₁', ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ν τ p s u = v
   exists_eq_of_continues : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
@@ -650,7 +655,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
   refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT
   refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hTz {V} hV ↦ ?_⟩
-  obtain ⟨C, hC, τ₀, hτ₀, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, -, hΓ00, -, hν, H⟩ :=
+  obtain ⟨C, hC, τ₀, hτ₀, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, -, hΓ00, hΓc, -, hν, H⟩ :=
     H hz' hPz' hTz (fun _ ↦ rfl) hV
   set pr : (D.B (k + 1)).stable → V.comap (LinearMap.inl ℝ _ _) := fun w ↦
     Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩)
@@ -718,6 +723,13 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       negGradientFlow_read_eq := fun q hq u hu ↦ (hνT q hq u hu).1.2
       pr_disc := fun q hq u hu ↦ (hνT q hq u hu).2
       mapsTo_disc := hball
+      -- The continuity of the discs on the larger set `([0, τ₀] × A) × closedBall 0 δ₁ ×
+      -- closedBall 0 δ₂`, restricted and with the factors regrouped.
+      continuousOn_disc := hΓc.comp
+        (f := fun x : (ℝ × X × V.comap (LinearMap.inl ℝ _ _)) × (D.B (k + 1)).unstable ↦
+          ((x.1.1, x.1.2.1), x.1.2.2, x.2)) (by fun_prop) fun x hx ↦
+        ⟨⟨Icc_subset_Icc_right hτ₁.2 hx.1.1, hx.1.2.1⟩,
+          closedBall_subset_closedBall hδ₁'.2 hx.1.2.2, closedBall_subset_closedBall hρδ hx.2⟩
       exists_exit_eq := fun τ hτ ↦ hcov τ (Icc_subset_Icc_right ha3 hτ)
       exists_eq_of_continues := fun τ' hτ' y hy v hv x hx hpar hcont ↦ by
         obtain ⟨s, hs, v', hv', rfl⟩ := hreach τ' hτ' y hy v hv x

@@ -187,8 +187,10 @@ the pair of `(s, t)`, followed by the map of pairs of `f.prod g`, is the product
 pairs of `f` and `g`, followed by the same identification for `s'` and `t'`. -/
 theorem prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod (f : X.Iso X')
     (g : Y.Iso Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
-    (hs : f.idxIso s = s') (ht : g.idxIso t = t') (h : (f.prod g).idxIso (s, t) = (s', t')) :
-    (X.prodClosedStratumPairIso Y s t).hom ≫ (f.prod g).closedStratumPairHom h =
+    (hs : f.idxIso s = s') (ht : g.idxIso t = t') :
+    (X.prodClosedStratumPairIso Y s t).hom ≫
+        (f.prod g).closedStratumPairHom
+          ((Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht)) =
       TopPair.ofSubsetMap (TopPair.Hom.fst (f.closedStratumPairHom hs) ⊗ₘ
           TopPair.Hom.fst (g.closedStratumPairHom ht))
         (TopCat.mapsTo_tensorHom_preimage_union _ _
@@ -211,7 +213,7 @@ the images of the classes under the maps of pairs of `f` and `g`, carried to the
 `(s', t')` in the same way. All degrees are those of `s` and `t`. -/
 theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X')
     (g : Y.Iso Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
-    (hs : f.idxIso s = s') (ht : g.idxIso t = t') (h : (f.prod g).idxIso (s, t) = (s', t')) :
+    (hs : f.idxIso s = s') (ht : g.idxIso t = t') :
     (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
           (preimage_mono (f := X.stratum) Iio_subset_Iic_self)).inv
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) ⊗ₘ
@@ -226,7 +228,9 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X'
       TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ ≫
-      TopPair.singularHomologyMap ((f.prod g).closedStratumPairHom h)
+      TopPair.singularHomologyMap
+        ((f.prod g).closedStratumPairHom
+          ((Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht)))
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ((X.prod Y).dim (s, t)) =
     ((TopPair.singularHomologyMap (f.closedStratumPairHom hs)
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) ≫
@@ -249,7 +253,7 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X'
   rw [TopCat.singularHomologyCrossRelPair_ofInclusion_naturality_assoc,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
   simp only [← TopPair.singularHomologyMap_comp]
-  rw [prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod f g hs ht h,
+  rw [prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod f g hs ht,
     TopPair.singularHomologyMap_comp]
   -- the coefficients `ModuleCat.of (ULift ℤ) (ULift ℤ)` are the monoidal unit by definition
   rfl
@@ -261,10 +265,12 @@ the product orientation `x ⊗ y` of `(s, t)` (`PLCell.orientationProd`) is the 
 of `(s', t')` of the transports of `x` along `f` and of `y` along `g`. No sign appears. -/
 theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X.Iso X') (g : Y.Iso Y')
     {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx} (hs : f.idxIso s = s')
-    (ht : g.idxIso t = t') (h : (f.prod g).idxIso (s, t) = (s', t'))
-    (x : X.orientation s) (y : Y.orientation t) :
-    (f.prod g).orientationEquiv h (X.orientationProd Y s t (x ⊗ₜ y)) =
+    (ht : g.idxIso t = t') (x : X.orientation s) (y : Y.orientation t) :
+    (f.prod g).orientationEquiv ((Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht))
+        (X.orientationProd Y s t (x ⊗ₜ y)) =
       X'.orientationProd Y' s' t' (f.orientationEquiv hs x ⊗ₜ g.orientationEquiv ht y) := by
+  have h : (f.prod g).idxIso (s, t) = (s', t') :=
+    (Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht)
   have hdX : X.dim s = X'.dim s' := by rw [← hs, dim_idxIso]
   have hdY : Y.dim t = Y'.dim t' := by rw [← ht, dim_idxIso]
   apply ((X'.prod Y').orientationEquivSingularHomology (s', t')).injective
@@ -328,7 +334,7 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X.Iso X') (g : Y.Iso
     simp only [TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
       LinearMap.id_apply]
     have hmor := ConcreteCategory.congr_hom
-      (Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod f g hs ht h)
+      (Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod f g hs ht)
       (X.orientationEquivSingularHomology s x ⊗ₜ Y.orientationEquivSingularHomology t y)
     simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hmor
     exact hmor
@@ -341,11 +347,13 @@ tensor product of the transports along `f` and `g` followed by the product isomo
 `(s', t')`. -/
 theorem Iso.orientationEquiv_prod_comp_orientationProd (f : X.Iso X') (g : Y.Iso Y')
     {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx} (hs : f.idxIso s = s')
-    (ht : g.idxIso t = t') (h : (f.prod g).idxIso (s, t) = (s', t')) :
-    ((f.prod g).orientationEquiv h).toLinearMap ∘ₗ (X.orientationProd Y s t).toLinearMap =
+    (ht : g.idxIso t = t') :
+    ((f.prod g).orientationEquiv
+        ((Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht))).toLinearMap ∘ₗ
+        (X.orientationProd Y s t).toLinearMap =
       (X'.orientationProd Y' s' t').toLinearMap ∘ₗ
         TensorProduct.map (f.orientationEquiv hs).toLinearMap (g.orientationEquiv ht).toLinearMap :=
-  TensorProduct.ext' fun x y ↦ Iso.orientationEquiv_prod_orientationProd_tmul f g hs ht h x y
+  TensorProduct.ext' fun x y ↦ Iso.orientationEquiv_prod_orientationProd_tmul f g hs ht x y
 
 end IsoProd
 
