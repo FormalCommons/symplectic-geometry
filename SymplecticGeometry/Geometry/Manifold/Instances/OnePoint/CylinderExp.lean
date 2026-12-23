@@ -42,13 +42,43 @@ namespace OnePoint
 
 open Complex
 
+/-- The differential at `q = (s, t)` of the map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to the
+Riemann sphere, regarded as a real surface: the real linear map
+`(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)` from `ℝ × ℝ` to the tangent space of the sphere at
+`e^{2π(s + i t)}` (`OnePoint.hasMFDerivAt_coe_cylinderExp_mk`). Unlike the `mfderiv` of the map,
+it is typed on the model space `ℝ × ℝ` rather than on the tangent space of `ℝ × ℝ` at `q`, so that
+its composites with maps on the tangent space of the sphere are maps on `ℝ × ℝ`. -/
+noncomputable def cylinderExpDeriv (q : ℝ × ℝ) :
+    (ℝ × ℝ) →L[ℝ] TangentSpace 𝓘(ℝ, ℂ)
+      ((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) :=
+  ((2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))) •
+    (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ) : (ℝ × ℝ) →L[ℝ] ℂ)
+
+theorem cylinderExpDeriv_def (q : ℝ × ℝ) :
+    cylinderExpDeriv q = ((2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))) •
+      (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ) : (ℝ × ℝ) →L[ℝ] ℂ) :=
+  (rfl)
+
+/-- The differential of the cylinder coordinates at `(s, t)` sends `(a, b)` to
+`2π e^{2π(s + i t)} (a + i b)`. -/
+@[simp]
+theorem cylinderExpDeriv_apply (q v : ℝ × ℝ) :
+    cylinderExpDeriv q v =
+      (2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) * (v.1 + v.2 * I) : ℂ) := by
+  -- `rw [cylinderExpDeriv_def]` would leave the map into `ℂ` typed as a map into the tangent
+  -- space, on which `smul_apply` does not fire; restate it as a map into `ℂ` first
+  have h (L : (ℝ × ℝ) →L[ℝ] ℂ) (hL : cylinderExpDeriv q = L) : cylinderExpDeriv q v = L v :=
+    DFunLike.congr_fun hL v
+  rw [h _ (cylinderExpDeriv_def q), smul_apply, ContinuousLinearEquiv.coe_coe,
+    equivRealProdCLM_symm_apply, smul_eq_mul]
+
 /-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to the Riemann sphere, regarded as a real
-surface, has derivative `(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)` at `(s, t)`. -/
+surface, has derivative `OnePoint.cylinderExpDeriv q`, that is
+`(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)`, at `q = (s, t)`. -/
 theorem hasMFDerivAt_coe_cylinderExp_mk (q : ℝ × ℝ) :
     HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
       (fun p : ℝ × ℝ ↦ ((cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) q
-      ((2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))) •
-        (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ)) :=
+      (cylinderExpDeriv q) :=
   (hasMFDerivAt_coe _).comp q (hasFDerivAt_cylinderExp_mk q).hasMFDerivAt
 
 /-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to the Riemann sphere, regarded as a real
@@ -58,22 +88,23 @@ theorem contMDiff_coe_cylinderExp_mk {n : WithTop ℕ∞} :
       (fun p : ℝ × ℝ ↦ ((cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) :=
   contMDiff_coe_real.comp contDiff_cylinderExp_mk.contMDiff
 
+/-- The derivative at `q` of the map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to the Riemann
+sphere, regarded as a real surface, is `OnePoint.cylinderExpDeriv q`. -/
+theorem mfderiv_coe_cylinderExp_mk (q : ℝ × ℝ) :
+    mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
+        (fun p : ℝ × ℝ ↦ ((cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) q =
+      cylinderExpDeriv q :=
+  (hasMFDerivAt_coe_cylinderExp_mk q).mfderiv
+
 /-- The derivative at `(s, t)` of the map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to the Riemann
 sphere, regarded as a real surface, sends `(a, b)` to `2π e^{2π(s + i t)} (a + i b)`. -/
 theorem mfderiv_coe_cylinderExp_mk_apply (q v : ℝ × ℝ) :
     mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
         (fun p : ℝ × ℝ ↦ ((cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) q v =
-      (2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) * (v.1 + v.2 * I) : ℂ) := by
-  -- `rw` with `HasMFDerivAt.mfderiv` would leave a map between tangent spaces applied to `v`,
-  -- on which the lemmas about `ℝ × ℝ →L[ℝ] ℂ` do not fire; evaluate in `ℂ` first.
-  have h (L : (ℝ × ℝ) →L[ℝ] ℂ) (hL : mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-      (fun p : ℝ × ℝ ↦ ((cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) q = L) :
-      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun p : ℝ × ℝ ↦ ((cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) q v =
-        L v := by
-    exact DFunLike.congr_fun hL v
-  rw [h _ (hasMFDerivAt_coe_cylinderExp_mk q).mfderiv, smul_apply, ContinuousLinearEquiv.coe_coe,
-    equivRealProdCLM_symm_apply, smul_eq_mul]
+      (2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) * (v.1 + v.2 * I) : ℂ) :=
+  -- `rw` with `mfderiv_coe_cylinderExp_mk` does not apply: the two sides are typed on the
+  -- tangent space of `ℝ × ℝ` at `q` and on `ℝ × ℝ`
+  (DFunLike.congr_fun (mfderiv_coe_cylinderExp_mk q) v).trans (cylinderExpDeriv_apply q v)
 
 end OnePoint
 
