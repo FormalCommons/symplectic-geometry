@@ -76,7 +76,8 @@ and a point `y₀` of `M`, the field is taken on
 `(A → ℂ) × F`, `F` the model space of `M`, with parameters
 `SymplecticGeometry.StableMap.ChartParameter A P`: the coordinates of points `b γ` of the bases in
 their charts at `b₀ γ`, vectors `e γ` of the obstruction spaces, and a parameter of a family
-`Jfam : P → SmoothAlmostComplexStructure I M`.
+`Jfam : P → SmoothAlmostComplexStructure I M`. The parameter space `P` is a manifold with any
+model `IP`, possibly with boundary, such as `unitInterval`.
 
 * `SymplecticGeometry.StableMap.fibreStructureInCharts`: on the `γ`-component, the fibre
   structure of `γ` read in `σ γ` at `(b γ, w γ)`;
@@ -87,18 +88,22 @@ their charts at `b₀ γ`, vectors `e γ` of the obstruction spaces, and a param
 * `SymplecticGeometry.StableMap.skewStructureInCharts_mul_self`: it squares to `-1` on
   `SymplecticGeometry.StableMap.chartsSource`, where all these charts apply;
 * `SymplecticGeometry.StableMap.contDiffOn_skewStructureInCharts`: for a jointly smooth `Jfam`,
-  it is smooth there jointly in the parameter and the point;
+  with the parameter of `Jfam` read in an extended chart of `P`, it is smooth jointly in the
+  parameter and the point there, wherever that coordinate lies in the chart target;
 * `SymplecticGeometry.StableMap.tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts` and
   `SymplecticGeometry.StableMap.tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts_of_tendsto`:
   along convergent parameters, or convergent points of the bases, vectors and parameters of
-  `Jfam`, its derivatives of every order converge uniformly on compact sets;
+  `Jfam`, its derivatives of every order converge uniformly on compact sets. Reading the
+  parameter of `Jfam` in the chart at the limit, this is
+  `ContDiffOn.tendstoUniformlyOn_iteratedFDeriv_slice_of_uniqueDiffOn`, for parameters in a set
+  with unique derivatives, since the chart target need not be open;
 * `SymplecticGeometry.StableMap.exists_contDiff_cutoff_skewStructureInCharts`: along convergent
   parameters, near a compact set over whose points at the limit parameter the charts apply, the
   skew structures agree with fields that are smooth on all of `(A → ℂ) × F` and square to `-1`
   near that set, and whose derivatives of every order converge uniformly on the whole space, and
   locally uniformly after precomposition with `Prod.snd`. It cuts off the skew structures by
-  `ContDiffOn.exists_contDiff_cutoff_slice` and reads them through `Prod.snd` by Tau Ceti's
-  `tendstoLocallyUniformly_iteratedFDeriv_comp`.
+  `ContDiffOn.exists_contDiff_cutoff_slice_of_uniqueDiffOn` and reads them through `Prod.snd` by
+  Tau Ceti's `tendstoLocallyUniformly_iteratedFDeriv_comp`.
 
 ## References
 
@@ -145,6 +150,13 @@ theorem skewStructure_apply (q : Q) (p : E × V) (v : E × V) :
     skewStructure j J L q p v =
       (j q p.1 v.1, J q p.2 (v.2 + L q p v.1) - L q p (j q p.1 v.1)) := by
   simp [skewStructure_def]
+
+/-- **Reparametrizing the skew structure.** The skew structure at the parameter `f q` is the
+skew structure of the data reparametrized by `f`, at `q`. -/
+theorem skewStructure_comp {Q' : Type*} (f : Q' → Q) (q : Q') (p : E × V) :
+    skewStructure j J L (f q) p =
+      skewStructure (fun q ↦ j (f q)) (fun q ↦ J (f q)) (fun q ↦ L (f q)) q p := by
+  simp only [skewStructure_def]
 
 /-- **The skew structure is Tau Ceti's skew product.** Where `j q w` and `J q x` square to `-1`,
 the skew structure at `(w, x)` is the skew product
@@ -417,7 +429,7 @@ theorem skewStructureInCharts_mul_self (Jfam : P → TauCeti.SmoothAlmostComplex
 
 end Skew
 
-variable [NormedAddCommGroup P]
+variable [TopologicalSpace P]
 
 /-- **The set where the skew structure of the data is read in charts is open**, for a target
 modelled without boundary. -/
@@ -436,44 +448,47 @@ theorem isOpen_chartsSource [I.Boundaryless] : IsOpen (chartsSource P σ b₀ y�
       (by fun_prop)).inter
     ((isOpen_extChartAt_target y₀).preimage (by fun_prop))
 
-variable [NormedSpace ℝ P]
+variable {EP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
 
 include hσ
 
 /-- **The fibre structures of the data read in fibre charts are smooth** jointly in the
-parameter and the point, on the set where the skew structure is read in charts. -/
+parameter and the point, on the set where the skew structure is read in charts, for parameters
+of the family in a normed space `EP`. -/
 theorem contDiffOn_fibreStructureInCharts :
-    ContDiffOn ℝ ∞ (fun r : ChartParameter A P × ((A → ℂ) × F) ↦
-      fibreStructureInCharts σ b₀ r.1 r.2.1) (chartsSource P σ b₀ y₀) := by
-  have h : ∀ γ : A, ContDiffOn ℝ ∞ (fun r : ChartParameter A P × ((A → ℂ) × F) ↦
+    ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      fibreStructureInCharts σ b₀ r.1 r.2.1) (chartsSource EP σ b₀ y₀) := by
+  have h : ∀ γ : A, ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
       γ.val.chart.family.verticalStructureInChart (σ γ)
         ((extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).symm (r.1.1 γ)) (r.2.1 γ) ∘L
         ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : A ↦ ℂ) γ)
-      (chartsSource P σ b₀ y₀) := fun γ ↦ by
-    have hc : ContDiff ℝ ∞ fun r : ChartParameter A P × ((A → ℂ) × F) ↦ (r.1.1 γ, r.2.1 γ) := by
+      (chartsSource EP σ b₀ y₀) := fun γ ↦ by
+    have hc : ContDiff ℝ ∞ fun r : ChartParameter A EP × ((A → ℂ) × F) ↦ (r.1.1 γ, r.2.1 γ) := by
       fun_prop
     exact ((NodalCurveFamily.contDiffOn_verticalStructureInChart_extChartAt_symm (hσ γ)
-      (b₀ γ)).comp hc.contDiffOn fun r (hr : r ∈ chartsSource P σ b₀ y₀) ↦ hr.1 γ).clm_comp
+      (b₀ γ)).comp hc.contDiffOn fun r (hr : r ∈ chartsSource EP σ b₀ y₀) ↦ hr.1 γ).clm_comp
       contDiffOn_const
   exact ((ContinuousLinearMap.piEquivL ℝ (A → ℂ) fun _ : A ↦ ℂ).contDiff.comp_contDiffOn
     (contDiffOn_pi' h))
 
 /-- **The perturbation term of the data read in charts is smooth** jointly in the parameter
 (the coordinates of the bases and the vectors of the obstruction spaces) and the point, on the
-set where the skew structure is read in charts. -/
+set where the skew structure is read in charts, for parameters of the family in a normed space
+`EP`. -/
 theorem contDiffOn_perturbationInCharts :
-    ContDiffOn ℝ ∞ (fun r : ChartParameter A P × ((A → ℂ) × F) ↦
-      perturbationInCharts σ b₀ y₀ r.1 r.2) (chartsSource P σ b₀ y₀) := by
+    ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      perturbationInCharts σ b₀ y₀ r.1 r.2) (chartsSource EP σ b₀ y₀) := by
   simp only [perturbationInCharts_def]
   refine ContDiffOn.sum fun γ _ ↦ ContDiffOn.clm_comp ?_ contDiffOn_const
-  have hφ : ContMDiffOn 𝓘(ℝ, ChartParameter A P × ((A → ℂ) × F))
+  have hφ : ContMDiffOn 𝓘(ℝ, ChartParameter A EP × ((A → ℂ) × F))
       ((𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)).prod (𝓘(ℝ, γ.val.E).prod I)) ∞
-      (fun r : ChartParameter A P × ((A → ℂ) × F) ↦
+      (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
         (((extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).symm (r.1.1 γ), r.2.1 γ),
-          r.1.2.1 γ, (extChartAt I y₀).symm r.2.2)) (chartsSource P σ b₀ y₀) := by
-    have h1 : ContDiff ℝ ∞ fun r : ChartParameter A P × ((A → ℂ) × F) ↦ r.1.1 γ := by fun_prop
-    have h2 : ContDiff ℝ ∞ fun r : ChartParameter A P × ((A → ℂ) × F) ↦ r.2.1 γ := by fun_prop
-    have h3 : ContDiff ℝ ∞ fun r : ChartParameter A P × ((A → ℂ) × F) ↦ r.1.2.1 γ := by fun_prop
+          r.1.2.1 γ, (extChartAt I y₀).symm r.2.2)) (chartsSource EP σ b₀ y₀) := by
+    have h1 : ContDiff ℝ ∞ fun r : ChartParameter A EP × ((A → ℂ) × F) ↦ r.1.1 γ := by fun_prop
+    have h2 : ContDiff ℝ ∞ fun r : ChartParameter A EP × ((A → ℂ) × F) ↦ r.2.1 γ := by fun_prop
+    have h3 : ContDiff ℝ ∞ fun r : ChartParameter A EP × ((A → ℂ) × F) ↦ r.1.2.1 γ := by
+      fun_prop
     refine ContMDiffOn.prodMk (ContMDiffOn.prodMk ?_ h2.contMDiff.contMDiffOn)
       (ContMDiffOn.prodMk h3.contMDiff.contMDiffOn ?_)
     · exact (contMDiffOn_extChartAt_symm (b₀ γ)).comp h1.contMDiff.contMDiffOn
@@ -484,59 +499,135 @@ theorem contDiffOn_perturbationInCharts :
     fun r hr ↦ ⟨(hr.1 γ).2, Set.mem_univ _, ?_⟩).contDiffOn
   simpa using (extChartAt I y₀).map_target hr.2
 
-variable [FiniteDimensional ℝ F]
+variable [FiniteDimensional ℝ F] {HP : Type} [TopologicalSpace HP]
+  {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
 
-/-- **The skew structure of the data read in charts is smooth** jointly in the parameter (the
-coordinates of the bases, the vectors of the obstruction spaces and the parameter of `Jfam`) and
-the point, on the set where it is read in charts, for a jointly smooth family `Jfam`, one that
-freezes a smooth domain-dependent structure (as the families of
-`TauCeti.SmoothTwoForm.TamesSmoothFamily` do). -/
+/-- **The skew structure of the data read in charts is smooth** jointly in the parameter and the
+point, for a jointly smooth family `Jfam` over a manifold `P` with model `IP`, possibly with
+boundary: one that freezes a smooth domain-dependent structure (as the families of
+`TauCeti.SmoothTwoForm.TamesSmoothFamily` do). The parameter of `Jfam` is read in the extended
+chart of `P` at `p₀`; the skew structure is then smooth, as a function of the coordinates of the
+bases, the vectors of the obstruction spaces, the chart coordinate of the parameter of `Jfam`
+and the point, on the set where it is read in charts and that coordinate lies in the chart
+target. -/
 theorem contDiffOn_skewStructureInCharts {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
-    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤,
-      K.freezeSmooth = Jfam) :
-    ContDiffOn ℝ ∞ (fun r : ChartParameter A P × ((A → ℂ) × F) ↦
-      skewStructureInCharts Jfam σ b₀ y₀ r.1 r.2) (chartsSource P σ b₀ y₀) := by
+    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤,
+      K.freezeSmooth = Jfam) (p₀ : P) :
+    ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      skewStructureInCharts Jfam σ b₀ y₀ (r.1.1, r.1.2.1, (extChartAt IP p₀).symm r.1.2.2) r.2)
+      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) := by
   obtain ⟨K, rfl⟩ := hJ
-  rw [skewStructureInCharts_def]
-  refine contDiffOn_skewStructure (contDiffOn_fibreStructureInCharts hσ)
-    ((K.contDiffOn_almostComplexInChartAt_freezeSmooth y₀).comp
+  let f : ChartParameter A EP → ChartParameter A P :=
+    fun q ↦ (q.1, q.2.1, (extChartAt IP p₀).symm q.2.2)
+  have hj : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      fibreStructureInCharts σ b₀ (f r.1) r.2.1)
+      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) :=
+    ((contDiffOn_fibreStructureInCharts hσ).mono inter_subset_left).congr fun r _ ↦ by
+      simp only [f, fibreStructureInCharts_def]
+  have hL : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      perturbationInCharts σ b₀ y₀ (f r.1) r.2)
+      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) :=
+    ((contDiffOn_perturbationInCharts hσ).mono inter_subset_left).congr fun r _ ↦ by
+      simp only [f, perturbationInCharts_def]
+  have hJ : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      TauCeti.Floer.almostComplexInChartAt I y₀
+        (fun p ↦ (K.freezeSmooth p).almostComplexStructureAt) ((f r.1).2.2, r.2.2))
+      (chartsSource EP σ b₀ y₀ ∩ {r | r.1.2.2 ∈ (extChartAt IP p₀).target}) :=
+    (K.contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm p₀ y₀).comp
       ((contDiff_snd.comp (contDiff_snd.comp contDiff_fst)).prodMk
         (contDiff_snd.comp contDiff_snd)).contDiffOn
-      fun r hr ↦ ⟨Set.mem_univ _, hr.2⟩) ?_
-  exact contDiffOn_perturbationInCharts hσ
+      fun r hr ↦ ⟨hr.2, hr.1.2⟩
+  refine (contDiffOn_skewStructure (j := fun q ↦ fibreStructureInCharts σ b₀ (f q))
+    (J := fun q x ↦ TauCeti.Floer.almostComplexInChartAt I y₀
+      (fun p ↦ (K.freezeSmooth p).almostComplexStructureAt) ((f q).2.2, x))
+    (L := fun q ↦ perturbationInCharts σ b₀ y₀ (f q)) hj hJ hL).congr fun r _ ↦ ?_
+  rw [skewStructureInCharts_def]
+  exact skewStructure_comp f r.1 r.2
+
+omit hσ [FiniteDimensional ℝ F] [IsManifold IP ∞ P] in
+/-- Along parameters `q i → q₀`, the parameters read with the parameter of the family in the
+extended chart at `q₀.2.2` converge within the set where that coordinate lies in the chart
+target, and they give back `q i` through the inverse chart, eventually. -/
+theorem tendsto_chartParameter_extChartAt {q₀ : ChartParameter A P} {ι : Type*}
+    {l : Filter ι} {q : ι → ChartParameter A P} (hq : Tendsto q l (𝓝 q₀)) :
+    Tendsto (fun i ↦ ((q i).1, (q i).2.1, extChartAt IP q₀.2.2 (q i).2.2)) l
+      (𝓝[univ ×ˢ univ ×ˢ (extChartAt IP q₀.2.2).target]
+        (q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2)) ∧
+    ∀ᶠ i in l, ((q i).1, (q i).2.1,
+      (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 (q i).2.2)) = q i := by
+  have hq₂ : Tendsto (fun i ↦ (q i).2.2) l (𝓝 q₀.2.2) :=
+    ((continuous_snd.comp continuous_snd).tendsto q₀).comp hq
+  have hs : ∀ᶠ i in l, (q i).2.2 ∈ (extChartAt IP q₀.2.2).source :=
+    hq₂.eventually (extChartAt_source_mem_nhds _)
+  refine ⟨tendsto_nhdsWithin_iff.2 ⟨?_, hs.mono fun i hi ↦
+    ⟨mem_univ _, mem_univ _, (extChartAt IP _).map_source hi⟩⟩, hs.mono fun i hi ↦ ?_⟩
+  · exact hq.fst_nhds.prodMk_nhds (hq.snd_nhds.fst_nhds.prodMk_nhds
+      ((continuousAt_extChartAt q₀.2.2).tendsto.comp hq₂))
+  · rw [(extChartAt IP _).left_inv hi]
+
+omit hσ [FiniteDimensional ℝ F] [IsManifold IP ∞ P] in
+/-- A parameter read with the parameter of the family in the extended chart at that parameter
+gives back the parameter through the inverse chart. -/
+theorem chartParameter_extChartAt_symm_self (q₀ : ChartParameter A P) :
+    (q₀.1, q₀.2.1, (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 q₀.2.2)) = q₀ := by
+  rw [(extChartAt IP _).left_inv (mem_extChartAt_source _)]
+
+private theorem contDiffOn_skewStructureInCharts_inter_prod
+    {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
+    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤,
+      K.freezeSmooth = Jfam) (p₀ : P) :
+    ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦
+      skewStructureInCharts Jfam σ b₀ y₀ (r.1.1, r.1.2.1, (extChartAt IP p₀).symm r.1.2.2) r.2)
+      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP p₀).target) ×ˢ univ) :=
+  (contDiffOn_skewStructureInCharts hσ hJ p₀).mono fun _ hr ↦ ⟨hr.1, hr.2.1.2.2⟩
 
 /-- **`C^ℓ` convergence of the skew structure of the data read in charts on compact sets.** For
-a target modelled without boundary and a jointly smooth family `Jfam`, let `K` be a compact set
-of points with `(q₀, p)` in the set where the skew structure is read in charts for every
-`p ∈ K`. Along parameters `q i → q₀` (bases in charts, vectors of the obstruction spaces and
-parameters of `Jfam`), the derivatives of every order `k` of the skew structure of `q i`
-converge uniformly on `K` to those of the skew structure of `q₀`. -/
+a target modelled without boundary and a jointly smooth family `Jfam` over a manifold `P`, let
+`K` be a compact set of points with `(q₀, p)` in the set where the skew structure is read in
+charts for every `p ∈ K`. Along parameters `q i → q₀` (bases in charts, vectors of the
+obstruction spaces and parameters of `Jfam`), the derivatives of every order `k` of the skew
+structure of `q i` converge uniformly on `K` to those of the skew structure of `q₀`. -/
 theorem tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts [I.Boundaryless]
     {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
-    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤,
+    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤,
       K.freezeSmooth = Jfam)
     {q₀ : ChartParameter A P} {K : Set ((A → ℂ) × F)} (hK : IsCompact K)
     (hKU : ∀ p ∈ K, (q₀, p) ∈ chartsSource P σ b₀ y₀) {ι : Type*} {l : Filter ι}
     {q : ι → ChartParameter A P} (hq : Tendsto q l (𝓝 q₀)) (k : ℕ) :
     TendstoUniformlyOn (fun i ↦ iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀ (q i)))
       (iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀ q₀)) l K := by
-  have h := ContDiffOn.tendstoUniformlyOn_iteratedFDeriv_slice (i := k)
-    ((contDiffOn_skewStructureInCharts hσ hJ).of_le (by exact_mod_cast le_top))
-    isOpen_chartsSource hK hKU hq (g := skewStructureInCharts Jfam σ b₀ y₀)
+  obtain ⟨hψ, hφψ⟩ := tendsto_chartParameter_extChartAt (IP := IP) hq
+  have h := ContDiffOn.tendstoUniformlyOn_iteratedFDeriv_slice_of_uniqueDiffOn (i := k)
+    (a₀ := (q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2))
+    ((contDiffOn_skewStructureInCharts_inter_prod hσ hJ q₀.2.2).of_le
+      (by exact_mod_cast le_top))
+    isOpen_chartsSource
+    (uniqueDiffOn_univ.prod (uniqueDiffOn_univ.prod (uniqueDiffOn_extChartAt_target _)))
+    ⟨mem_univ _, mem_univ _, mem_extChartAt_target _⟩ hK
+    (fun x hx ↦ (by simpa only [mem_chartsSource_iff] using hKU x hx)) hψ
+    (g := fun a ↦ skewStructureInCharts Jfam σ b₀ y₀
+      (a.1, a.2.1, (extChartAt IP q₀.2.2).symm a.2.2))
     (Eventually.of_forall fun _ _ _ ↦ rfl)
-  exact fun u hu ↦ eventually_map.1 (h u hu)
+  have h' : TendstoUniformlyOn (fun i ↦ iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀
+      ((q i).1, (q i).2.1, (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 (q i).2.2))))
+      (iteratedFDeriv ℝ k (skewStructureInCharts Jfam σ b₀ y₀
+        (q₀.1, q₀.2.1, (extChartAt IP q₀.2.2).symm (extChartAt IP q₀.2.2 q₀.2.2)))) l K :=
+    fun u hu ↦ eventually_map.1 (h u hu)
+  rw [chartParameter_extChartAt_symm_self] at h'
+  exact h'.congr (hφψ.mono fun i hi ↦ by rw [hi]; exact eqOn_refl _ _)
 
 /-- **`C^ℓ` convergence of the skew structure of the data read in charts along convergent bases,
 vectors and parameters.** For a target modelled without boundary and a jointly smooth family
-`Jfam`, let the points `b i γ` of the bases converge to points `b' γ` in the chart sources at
-`b₀ γ`, the vectors `e i γ` of the obstruction spaces to `e' γ`, and the parameters `p i` of
-`Jfam` to `p'`. Let `K` be a compact set of points such that `(q', p)` is in the set where the
-skew structure is read in charts for every `p ∈ K`, where `q'` collects the coordinates of the
-`b' γ`, the `e' γ` and `p'`. Then the derivatives of every order `k` of the skew structure at the
-corresponding parameters converge uniformly on `K` to those of the skew structure at `q'`. -/
+`Jfam` over a manifold `P`, let the points `b i γ` of the bases converge to points `b' γ` in the
+chart sources at `b₀ γ`, the vectors `e i γ` of the obstruction spaces to `e' γ`, and the
+parameters `p i` of `Jfam` to `p'`. Let `K` be a compact set of points such that `(q', p)` is in
+the set where the skew structure is read in charts for every `p ∈ K`, where `q'` collects the
+coordinates of the `b' γ`, the `e' γ` and `p'`. Then the derivatives of every order `k` of the
+skew structure at the corresponding parameters converge uniformly on `K` to those of the skew
+structure at `q'`. -/
 theorem tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts_of_tendsto [I.Boundaryless]
     {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
-    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤,
+    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤,
       K.freezeSmooth = Jfam)
     {ι : Type*} {l : Filter ι} {b : ι → (γ : A) → γ.val.chart.B} {b' : (γ : A) → γ.val.chart.B}
     (hb' : ∀ γ, b' γ ∈ (chartAt (CurveChartModel g n γ.val.r) (b₀ γ)).source)
@@ -554,19 +645,19 @@ theorem tendstoUniformlyOn_iteratedFDeriv_skewStructureInCharts_of_tendsto [I.Bo
   exact (continuousAt_extChartAt' (by rw [extChartAt_source]; exact hb' γ)).tendsto.comp (hb γ)
 
 /-- **Cutting off the skew structure of the data read in charts along convergent parameters.**
-For a target modelled without boundary and a jointly smooth family `Jfam`, let `K` be a compact
-set of points with `(q₀, p)` in the set where the skew structure is read in charts for every
-`p ∈ K`, and let `q i → q₀` along `l`. Then there are an open neighbourhood `W` of `K` and
-fields `J₀` and `J i` on `(A → ℂ) × F`, all smooth on the whole space, such that `J₀` agrees with
-the skew structure of `q₀` on `W` and squares to `-1` there; eventually in `l`, each `J i` agrees
-with the skew structure of `q i` on `W` and squares to `-1` there; the derivatives of every
-order of the `J i` converge uniformly on the whole space to those of `J₀`; and, read as fields
-on `D × ((A → ℂ) × F)` that do not depend on the first factor, their derivatives of every order
-converge locally uniformly to those of `J₀`. For `D = ℂ`, these are fields of the form
+For a target modelled without boundary and a jointly smooth family `Jfam` over a manifold `P`,
+let `K` be a compact set of points with `(q₀, p)` in the set where the skew structure is read in
+charts for every `p ∈ K`, and let `q i → q₀` along `l`. Then there are an open neighbourhood `W`
+of `K` and fields `J₀` and `J i` on `(A → ℂ) × F`, all smooth on the whole space, such that `J₀`
+agrees with the skew structure of `q₀` on `W` and squares to `-1` there; eventually in `l`, each
+`J i` agrees with the skew structure of `q i` on `W` and squares to `-1` there; the derivatives
+of every order of the `J i` converge uniformly on the whole space to those of `J₀`; and, read as
+fields on `D × ((A → ℂ) × F)` that do not depend on the first factor, their derivatives of every
+order converge locally uniformly to those of `J₀`. For `D = ℂ`, these are fields of the form
 that Tau Ceti's compactness theorems for the Cauchy–Riemann equation take. -/
 theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
     {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
-    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤,
+    (hJ : ∃ K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤,
       K.freezeSmooth = Jfam)
     {q₀ : ChartParameter A P} {K : Set ((A → ℂ) × F)} (hK : IsCompact K)
     (hKU : ∀ p ∈ K, (q₀, p) ∈ chartsSource P σ b₀ y₀) {ι : Type*} {l : Filter ι}
@@ -583,24 +674,39 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
       ∀ k : ℕ, TendstoLocallyUniformly
         (fun i ↦ iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J i z.2))
         (iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J₀ z.2)) l := by
-  have hKU' : {q₀} ×ˢ K ⊆ chartsSource P σ b₀ y₀ := by
+  obtain ⟨hψ, hφψ⟩ := tendsto_chartParameter_extChartAt (IP := IP) hq
+  have hKU' : {(q₀.1, q₀.2.1, extChartAt IP q₀.2.2 q₀.2.2)} ×ˢ K ⊆ chartsSource EP σ b₀ y₀ := by
     rintro ⟨a, p⟩ ⟨rfl, hp⟩
-    exact hKU p hp
+    simpa only [mem_chartsSource_iff] using hKU p hp
+  -- Naming the slices `f` lets the cut-off lemma match them without unfolding the skew structure.
+  let f : ChartParameter A EP → (A → ℂ) × F → (A → ℂ) × F →L[ℝ] (A → ℂ) × F :=
+    fun a ↦ skewStructureInCharts Jfam σ b₀ y₀ (a.1, a.2.1, (extChartAt IP q₀.2.2).symm a.2.2)
+  have hf : ContDiffOn ℝ ∞ (fun r : ChartParameter A EP × ((A → ℂ) × F) ↦ f r.1 r.2)
+      (chartsSource EP σ b₀ y₀ ∩ (univ ×ˢ univ ×ˢ (extChartAt IP q₀.2.2).target) ×ˢ univ) :=
+    contDiffOn_skewStructureInCharts_inter_prod hσ hJ q₀.2.2
   obtain ⟨W, hW, hKW, hWU, J₀, J, hJ₀, hJi, hJ₀W, hJiW, hconv⟩ :=
-    ContDiffOn.exists_contDiff_cutoff_slice (n := ⊤) (contDiffOn_skewStructureInCharts hσ hJ)
-      isOpen_chartsSource hK hKU' hq
+    ContDiffOn.exists_contDiff_cutoff_slice_of_uniqueDiffOn (n := ⊤) (f := f) hf
+      isOpen_chartsSource
+      (uniqueDiffOn_univ.prod (uniqueDiffOn_univ.prod (uniqueDiffOn_extChartAt_target _))) hK
+      ⟨mem_univ _, mem_univ _, mem_extChartAt_target _⟩ hKU' hψ
+  simp only [f, chartParameter_extChartAt_symm_self] at hJ₀W
   refine ⟨W, hW, hKW, J₀, J, hJ₀, hJi, hJ₀W, fun p hp ↦ ?_, ?_,
     fun k ↦ hconv k (by exact_mod_cast le_top), fun k ↦ ?_⟩
   · rw [hJ₀W hp]
-    exact skewStructureInCharts_mul_self hσ Jfam (hWU.self_of_nhds p hp)
-  · filter_upwards [hJiW, hq.eventually hWU] with i hi hiU
+    exact skewStructureInCharts_mul_self hσ Jfam
+      (by simpa only [mem_chartsSource_iff] using hWU.self_of_nhds p hp)
+  · filter_upwards [hJiW, hφψ, (hψ.mono_right nhdsWithin_le_nhds).eventually hWU]
+      with i hi hφ hiU
+    simp only [f, hφ] at hi
     refine ⟨hi, fun p hp ↦ ?_⟩
     rw [hi hp]
-    exact skewStructureInCharts_mul_self hσ Jfam (hiU p hp)
+    exact skewStructureInCharts_mul_self hσ Jfam
+      (by simpa only [mem_chartsSource_iff] using hiU p hp)
   exact TauCeti.tendstoLocallyUniformly_iteratedFDeriv_comp (n := ⊤) isOpen_univ
     (fun i ↦ (hJi i).contDiffOn) hJ₀.contDiffOn contDiff_snd (mapsTo_univ _ _)
     (fun k _ ↦ tendstoLocallyUniformlyOn_univ.2
       (hconv k (by exact_mod_cast le_top)).tendstoLocallyUniformly) k le_top
+
 
 end Data
 

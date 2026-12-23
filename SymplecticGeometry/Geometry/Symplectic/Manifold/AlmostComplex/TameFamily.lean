@@ -43,7 +43,12 @@ that such a `K` exists.
   `TauCeti.Floer.almostComplexInChartAt`, on the product of the parameter space with the target
   of each chart, with no tameness assumed. It combines Tau Ceti's
   `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_inChart_freezeSmooth` with
-  `TauCeti.Floer.almostComplexInChartAt_almostComplexStructureAt`.
+  `TauCeti.Floer.almostComplexInChartAt_almostComplexStructureAt`. Over a parameter manifold
+  with any model, possibly with boundary, the form
+  `contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm` reads the parameter in an
+  extended chart and is smooth on the product of the two chart targets; it combines Tau Ceti's
+  `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_inChart` with
+  `TauCeti.ContMDiffAlmostComplexStructureFamily.inChart_mk`.
 * `TauCeti.SmoothTwoForm.TamesSmoothFamily.contDiffOn_almostComplexInChartAt`: the special
   case of a smooth family of tame structures.
 
@@ -91,6 +96,22 @@ theorem contDiffOn_almostComplexInChartAt_freezeSmooth [FiniteDimensional ℝ E]
       (Set.univ ×ˢ (extChartAt I α).target) :=
   (K.contDiffOn_inChart_freezeSmooth α).congr fun p _ ↦
     Floer.almostComplexInChartAt_almostComplexStructureAt _ α p
+
+/-- Over a parameter manifold `P` with any model `IP`, possibly with boundary, the frozen
+structures of a smooth domain-dependent structure, with the parameter read in the extended chart
+of `P` at `p₀` and the point in the chart of `M` at `α`, are smooth on the product of the two
+extended chart targets. -/
+theorem contDiffOn_almostComplexInChartAt_freezeSmooth_extChartAt_symm [FiniteDimensional ℝ E]
+    [IsManifold IP ∞ P] (K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤) (p₀ : P) (α : M) :
+    ContDiffOn ℝ ∞
+      (fun z : EP × E ↦ Floer.almostComplexInChartAt I α
+        (fun p ↦ (K.freezeSmooth p).almostComplexStructureAt) ((extChartAt IP p₀).symm z.1, z.2))
+      ((extChartAt IP p₀).target ×ˢ (extChartAt I α).target) := by
+  have h := K.contDiffOn_inChart (p₀, α)
+  rw [extChartAt_prod_target] at h
+  refine h.congr fun z _ ↦ ?_
+  rw [Floer.almostComplexInChartAt_almostComplexStructureAt, inChart_mk]
+  simp [ContMDiffAlmostComplexStructure.inChart_def, SmoothAlmostComplexStructure.inChart_def]
 
 end ContMDiffAlmostComplexStructureFamily
 
