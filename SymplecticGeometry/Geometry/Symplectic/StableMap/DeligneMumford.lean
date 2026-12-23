@@ -255,6 +255,13 @@ theorem fibreMap_of_coe_eq (x : w.U) (hx : (x : Fin r → Σ i, (c.fibre b).X i)
   rw [fibreMap_def]
   exact w.fibreHomeomorph_iso_center z
 
+/-- At the present position of the auxiliary marks, the map of an unfolding is the inclusion of
+the curve over `b` into the total space of the family. -/
+@[simp]
+theorem fibreMap_center (z : Σ i, (c.fibre b).X i) :
+    w.fibreMap (⟨_, w.center_mem⟩, z) = c.fibreHomeomorph b (Quotient.mk _ z) :=
+  w.fibreMap_of_coe_eq _ rfl z
+
 /-! ### Moving an unfolding by the group of the chart -/
 
 variable (γ : c.Γ)
@@ -278,6 +285,22 @@ private theorem toIso_withAuxiliary_trans_iso_comp_fibreIso_apply
   erw [AuxiliaryIso.toIso_trans, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
     Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliaryOfApplyEq]
   rfl
+
+/-- The point of the total space that the arrow of `smul` at a tuple `y` gives to `z`: it is `γ`
+applied to the map of `w` at the tuple that `(c.fibreIso γ b)⁻¹` carries `y` to, and at the image
+of `z` under `(c.fibreIso γ b)⁻¹`. A step of `smul`, proved before it so that its continuity field
+and `fibreMap_smul` share it. -/
+private theorem fibreHomeomorph_toIso_withAuxiliary_trans_iso_comp_fibreIso
+    {y : Fin r → Σ i, (c.fibre (γ • b)).X i}
+    (hy : (Groupoid.inv (c.fibreIso γ b)).mapPosition y ∈ w.U) (z : Σ i, (c.fibre (γ • b)).X i) :
+    (c.fibreHomeomorph (γ • w.base ⟨_, hy⟩) (Quotient.mk _
+      ((((Groupoid.inv (c.fibreIso γ b)).withAuxiliary y
+        ((AuxiliaryIso.mapPosition_mem_auxiliaryPositions_iff _).mp
+          (Set.mem_of_subset_of_mem w.subset_auxiliaryPositions hy))).trans
+        (w.iso ⟨_, hy⟩ ≫ c.fibreIso γ _)).toIso z)) : c.X) =
+      γ • w.fibreMap (⟨_, hy⟩, (Groupoid.inv (c.fibreIso γ b)).toIso z) := by
+  rw [w.toIso_withAuxiliary_trans_iso_comp_fibreIso_apply γ hy z, fibreMap_def,
+    c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk]
 
 /-- **An unfolding moved by an element of the group of the chart**: the unfolding `w` at `b`,
 carried to an unfolding at `γ • b` by the arrow `e = c.fibreIso γ b`.
@@ -340,15 +363,8 @@ def smul : c.Unfolding (γ • b) where
   continuous_fibreHomeomorph_iso := by
     refine ((w.continuous_fibreMap.comp
       ((Continuous.restrictPreimage (AuxiliaryIso.continuous_mapPosition _)).prodMap
-        (Groupoid.inv (c.fibreIso γ b)).continuous)).const_smul γ).congr fun p ↦ ?_
-    obtain ⟨⟨y, hy⟩, z⟩ := p
-    -- `erw` for the reason given in `fibreHomeomorph_iso_center` above.
-    erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
-    simp only [Pi.smul_apply, Function.comp_apply, Prod.map_apply, Set.restrictPreimage_mk,
-      fibreMap_def]
-    have h := c.smul_fibreHomeomorph γ (w.base ⟨_, hy⟩)
-      (Quotient.mk _ ((w.iso ⟨_, hy⟩).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z)))
-    rwa [Iso.gluedCurveHomeomorph_mk] at h
+        (Groupoid.inv (c.fibreIso γ b)).continuous)).const_smul γ).congr fun p ↦
+      (w.fibreHomeomorph_toIso_withAuxiliary_trans_iso_comp_fibreIso γ p.1.property p.2).symm
 
 /-- A tuple lies in the open set of the moved unfolding exactly when the arrow
 `(c.fibreIso γ b)⁻¹` carries it into the open set of `w`. -/
@@ -380,16 +396,13 @@ theorem smul_iso_toIso_apply (y : (w.smul γ).U) (z : Σ i, (c.fibre (γ • b))
         ((Groupoid.inv (c.fibreIso γ b)).toIso z)) :=
   w.toIso_withAuxiliary_trans_iso_comp_fibreIso_apply γ y.property z
 
-/-- The map of the moved unfolding at `(y, z)` is `γ` applied to the map of `w` at the tuple that
-`(c.fibreIso γ b)⁻¹` carries `y` to and at the image of `z` under `(c.fibreIso γ b)⁻¹`. -/
-theorem fibreMap_smul (y : (w.smul γ).U) (z : Σ i, (c.fibre (γ • b)).X i) :
-    (w.smul γ).fibreMap (y, z) = γ • w.fibreMap (⟨_, (w.mem_smul_U_iff γ).mp y.property⟩,
-      (Groupoid.inv (c.fibreIso γ b)).toIso z) := by
-  rw [fibreMap_def, fibreMap_def, smul_iso_toIso_apply, c.smul_fibreHomeomorph,
-    Iso.gluedCurveHomeomorph_mk]
-  -- `rfl`: the two base points agree by `smul_base`, which `rw` cannot apply here, as the arrow
-  -- depends on the base point.
-  rfl
+/-- The map of the moved unfolding at `p = (y, z)` is `γ` applied to the map of `w` at the tuple
+that `(c.fibreIso γ b)⁻¹` carries `y` to and at the image of `z` under `(c.fibreIso γ b)⁻¹`. -/
+@[simp]
+theorem fibreMap_smul (p : (w.smul γ).U × (Σ i, (c.fibre (γ • b)).X i)) :
+    (w.smul γ).fibreMap p = γ • w.fibreMap (⟨_, (w.mem_smul_U_iff γ).mp p.1.property⟩,
+      (Groupoid.inv (c.fibreIso γ b)).toIso p.2) :=
+  w.fibreHomeomorph_toIso_withAuxiliary_trans_iso_comp_fibreIso γ p.1.property p.2
 
 end Unfolding
 
@@ -575,11 +588,10 @@ theorem unfolding_eventuallyEq {b : c.B} (w w' : c.Unfolding b) :
       by_contra h
       obtain ⟨z, hz⟩ := hy δ h
       refine hz ?_
-      rw [Unfolding.fibreMap_def, Unfolding.fibreMap_def, hδ, Iso.gluedCurveHomeomorph_mk]
+      rw [Unfolding.fibreMap_def w, hδ, Iso.gluedCurveHomeomorph_mk]
       simp only [AuxiliaryIso.coe_toIso, AuxiliaryMarkedCurve.comp_def, ← Groupoid.inv_eq_inv,
         AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.trans_apply]
-      exact congrArg (fun z' ↦ (c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _
-        ((w'.iso (i' y)).toIso z')) : c.X)) (AuxiliaryIso.symm_apply_apply _ _)
+      exact congrArg (fun z' ↦ w'.fibreMap (i' y, z')) (AuxiliaryIso.symm_apply_apply _ _)
     obtain ⟨hb, he⟩ := c.exists_eq_eqToHom_of_fibreHomeomorph _ fun u ↦
       ((one_smul c.Γ _).symm.trans (hδ u)).symm
     exact ⟨hb, by rw [← he, IsIso.hom_inv_id_assoc]⟩
