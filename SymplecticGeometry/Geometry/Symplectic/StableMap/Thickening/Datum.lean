@@ -67,7 +67,8 @@ Along a composite of isomorphisms it is the pullback along the second one compos
 differential of the first (`CurveChart.pullback_trans`), and the pullback of `γ • η` along an
 isomorphism followed by `c.fibreIso γ b` is the pullback of `η`
 (`CurveChart.pullback_trans_fibreIso`, and for the perturbation of a datum
-`StableMap.Datum.pullback_perturbation_trans_fibreIso`).
+`StableMap.Datum.pullback_perturbation_trans_fibreIso`, through the equivariance of the
+perturbation read on relative forms, `StableMap.Datum.coe_perturbation_ρ`).
 
 ## References
 
@@ -471,6 +472,13 @@ namespace StableMap.Datum
 variable (α : Datum I M g n) {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
   [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
 
+/-- **The perturbation is equivariant**, as relative forms: the perturbation of `α.ρ γ e` is
+`γ` acting on the perturbation of `e`. -/
+theorem coe_perturbation_ρ (γ : α.Γ) (e : α.E) :
+    (α.perturbation (α.ρ γ e)).val = γ • (α.perturbation e).val := by
+  rw [α.isIntertwiningMap_perturbation.isIntertwining,
+    Representation.ofDistribMulAction_apply_apply, CurveChart.coe_smul_perturbationForms]
+
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of the perturbation of `α.ρ γ e` along `φ` followed by the
 isomorphism `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the
@@ -482,8 +490,7 @@ theorem pullback_perturbation_trans_fibreIso (γ : α.Γ) (e : α.E)
     (z : Σ i, X i) :
     α.chart.pullback (α.perturbation (α.ρ γ e)).val (φ.trans (α.chart.fibreIso γ b)) u z =
       α.chart.pullback (α.perturbation e).val φ u z := by
-  rw [α.isIntertwiningMap_perturbation.isIntertwining,
-    Representation.ofDistribMulAction_apply_apply, CurveChart.coe_smul_perturbationForms]
+  rw [coe_perturbation_ρ]
   exact α.chart.pullback_trans_fibreIso γ _ φ u z
 
 end StableMap.Datum
