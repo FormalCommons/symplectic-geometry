@@ -731,12 +731,8 @@ theorem isDeterminedByLastEntrance_zero {Y : Type*} {a : ℝ} {S : Set Y} {I : S
     D.IsDeterminedByLastEntrance 0 a S P := by
   refine (D.isDeterminedByLastEntrance_def 0 a S P).2
     fun τ hτ τ' hτ' _ y hy v hv v' hv' he ↦ ⟨?_, Subsingleton.elim _ _⟩
-  have h₁ := (D.mem_pieceChains_succ.1 (hP (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.2
-  have h₂ := (D.mem_pieceChains_succ.1 (hP (τ', y, v') ⟨hτ', hy, hv'⟩)).2.2.2
-  rw [chainEnd_zero] at h₁ h₂
-  rw [h₁, h₂] at he
-  exact ((negGradientFlow g hf).toHomeomorph _).injective
-    (by simpa only [Flow.toHomeomorph_apply] using he)
+  simpa only [chainEnd_zero] using D.chainEnd_init_eq_of_mem_pieceChains_succ
+    (hP (τ, y, v) ⟨hτ, hy, hv⟩) (hP (τ', y, v') ⟨hτ', hy, hv'⟩) he
 
 /-- **Exit graphs along a parametrization of chains.** Over the cube
 `K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization `P` of chains through the
