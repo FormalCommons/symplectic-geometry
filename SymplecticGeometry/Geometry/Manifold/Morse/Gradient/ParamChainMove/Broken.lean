@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
 /-!
@@ -16,22 +16,24 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 Let `P` parametrize chains through the first `k + 1` boxes
 (`SymplecticGeometry.BoxChainData.IsParamChart`) with exit graphs
 (`SymplecticGeometry.BoxChainData.HasChainExitGraphs`), and let the disc of box `k + 1` be the disc
-`SymplecticGeometry.BoxChainData.succDisc` of the step. `ParamChainMove.lean` moves the passage
-from box `k` to box `k + 1` of a chain through `k + 2` boxes along its orbit when both box
+`SymplecticGeometry.BoxChainData.succDisc` of the step. `ParamChainMove/Basic.lean` moves the
+passage from box `k` to box `k + 1` of a chain through `k + 2` boxes along its orbit when both box
 parameters are positive. This file does the same when box `k + 1` is broken, its parameter being
 `0`, while box `k` is positive or broken.
 
 A broken piece of box `k + 1` enters the box at the single point read from `(γ'' 0, 0)`, where
 `γ''` is the disc of box `k + 1` on the first `k + 1` pieces. So the moved entrance point has to
 be the point read from `(γ'' 0, 0)` for the disc on the moved first pieces. The moved first
-pieces are a value `P (τ'', y, v'')`, and, by a cover of exit coordinates, `v'' = ν s₀ m s u`,
-the disc on them being `Γ' s₀ m s` (`SymplecticGeometry.BoxChainData.succDisc_eq`); the moved
-entrance point is then read from `(Γ' s₀ m s u, u)`. It is also read from a point `(z, 0)` of the
-stable axis of box `k + 1`: forward because the flow of that box keeps the stable axis
-(`SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`), backward under a premise on the
-backward orbit, which stays in the box only for short times. Since box `k + 1` reads its points
-injectively (`SymplecticGeometry.NegGradientBoxChart.injOn_read`), `u = 0`, and the moved
-entrance point is that of a broken piece on the moved first pieces.
+pieces are a value `P (τ'', y, v'')`, and, by a cover of exit coordinates, `v'' = ν s₀ m s u`;
+`SymplecticGeometry.BoxChainData.HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq`
+(`ParamChainMove/Basic.lean`) then gives the disc `Γ' s₀ m s` on them, and the moved entrance
+point read from `(Γ' s₀ m s u, u)`. It is also read from a point `(z, 0)` of the stable axis of
+box `k + 1`: forward because the flow of that box keeps the stable axis
+(`SymplecticGeometry.BoxChainData.exists_read_zero_eq_negGradientFlow_of_nonneg`), backward
+under a premise on the backward orbit, which stays in the box only for short times
+(`SymplecticGeometry.BoxChainData.read_eq_negGradientFlow_read_of_nonpos`). Since box `k + 1`
+reads its points injectively (`SymplecticGeometry.NegGradientBoxChart.injOn_read`), `u = 0`, and
+the moved entrance point is that of a broken piece on the moved first pieces.
 
 ## Main results
 
@@ -189,65 +191,19 @@ theorem HasChainExitGraphs.snoc_zero_negGradientFlow_mem_paramChains_of_eq
     ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2) with hp''_def
   -- The new exit coordinate `v''` is `ν (τ'' k) (m (τ'', y)) s u` for a member of `Q`.
   obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
-  obtain ⟨hflow, hpr⟩ := hν _ hsQ u hu
-  have hmem : (Γ' (τ'' (Fin.last k)) (m (τ'', y)) s u, u) ∈
-      closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)) :=
-    ⟨hΓr _ hsQ hu, closedBall_subset_closedBall hρr₁ hu⟩
-  -- The moved exit point of box `k` is read from the exit coordinate `v''`.
-  have hexit := hE.read_exit τ'' hτ'' y hy v'' hv''
-  rw [← hPeq] at hexit
-  simp only [hp''_def, Function.update_self] at hexit
-  -- On the moved first pieces, the disc of box `k + 1` is `Γ' (τ'' k) (m (τ'', y)) s`.
-  have hdisc : ∀ r : ℝ, Γ (k + 1) x₀ τ'' p'' r = Γ' (τ'' (Fin.last k)) (m (τ'', y)) s := by
-    intro r
-    have key := D.succDisc_eq (Γ' := Γ') (ν := ν) (pr := pr) hP.snd_fst_apply hE.read_exit
-      hE.apply_eq hτ'' hy (s := s) (u := u) (by rw [hνv]; exact hv'') hflow (hread' hmem) hpr r
-    rw [hνv, ← hPeq] at key
-    rw [hΓ]
-    exact key
-  -- The moved entrance point of box `k + 1` is read from `(Γ' (τ'' k) (m (τ'', y)) s u, u)`.
-  obtain ⟨hx', -, -, hfst⟩ := D.mem_pieceChains_snoc.1 hx
-  rw [chainEnd_succ] at hfst
-  rw [hνv] at hflow
-  have hent : (D.B (k + 1)).read (Γ' (τ'' (Fin.last k)) (m (τ'', y)) s u, u) =
-      negGradientFlow g hf t q.1 := by
-    rw [← hflow, ← hexit, hfst, ← Flow.map_add, ← Flow.map_add, add_comm]
-  -- It is also read from a point of the stable axis, so `u = 0`.
+  obtain ⟨hdisc, hent, hpre⟩ := hE.disc_eq_and_read_eq_and_mem_paramChains_of_eq hP hΓ hν hΓr
+    hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq hu hsQ hνv
+  -- The moved entrance point is also read from a point of the stable axis, so `u = 0`.
   obtain ⟨z, hz, hzq⟩ := hz
   have hr : 0 ≤ D.r (k + 1) := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
-  have hu0 : u = 0 := congrArg Prod.snd ((D.B (k + 1)).injOn_read hread' hmem
-    ⟨hz, mem_closedBall_self hr⟩ (hent.trans hzq.symm))
+  have hu0 : u = 0 := congrArg Prod.snd ((D.B (k + 1)).injOn_read hread'
+    ⟨hΓr _ hsQ hu, closedBall_subset_closedBall hρr₁ hu⟩ ⟨hz, mem_closedBall_self hr⟩
+    (hent.trans hzq.symm))
   subst hu0
-  -- The moved first pieces form a chain with parameters in `I`.
-  have hpre : (x₀, τ'', p'') ∈ D.paramChains Γ I (k + 1) := by
-    have hmem : (x₀, τ'', p'') ∈ D.paramChains Γ (Icc 0 a) (k + 1) := by
-      rw [hPeq]
-      exact hP.mem_paramChains _ ⟨hτ'', hy, hv''⟩
-    exact D.mem_pieceChains_of_forall_mem hmem hτ''I
   refine D.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos hx hpre ?_ le_rfl ?_
   · simp only [chainEnd_succ, hp''_def, Function.update_self]
   · rw [hdisc]
     exact hent
-variable {D} in
-/-- **The forward flow of a box keeps its stable axis, read on the manifold.** If `Φ j` is a
-semiflow on box `j` whose time-`s` maps, `0 < s ≤ 1`, keep the stable axis, and `Φ j` reads the
-flow (`BoxChainData.ReadsFlow`), then for `‖z‖ ≤ r j` and `t ≥ 0` such that the orbit of `(z, 0)`
-under `Φ j` stays in the box over `[0, t]`, the image of the point read from `(z, 0)` under the
-flow for the time `t` is read from a point `(z', 0)` with `‖z'‖ ≤ r j`. -/
-theorem exists_read_zero_eq_negGradientFlow_of_nonneg (hΦ : D.ReadsFlow) {j : ℕ}
-    (hΦj : IsBoxSemiflow (D.Φ j) (D.r j))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j), q.2 = 0 → (D.Φ j s q).2 = 0)
-    {z : (D.B j).stable} (hz : z ∈ closedBall 0 (D.r j)) {t : ℝ} (ht : 0 ≤ t)
-    (hseg : ∀ u ∈ Icc 0 t, D.Φ j u (z, 0) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
-    ∃ z' ∈ closedBall (0 : (D.B j).stable) (D.r j),
-      (D.B j).read (z', 0) = negGradientFlow g hf t ((D.B j).read (z, 0)) := by
-  have hr : 0 ≤ D.r j := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
-  have h0 := snd_flow_eq_zero_of_forall_flow_mem hΦj hax ⟨hz, mem_closedBall_self hr⟩ rfl ht hseg
-  refine ⟨_, (hseg t ⟨ht, le_rfl⟩).1, ?_⟩
-  rw [D.readsFlow_def.1 hΦ j t _ ht hseg]
-  exact congrArg _ (Prod.ext rfl h0.symm)
 
 variable {D} in
 /-- **Moving the passage from a positive box `k` into a broken box `k + 1` back along its orbit,
@@ -360,8 +316,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hseg₂, heq₂⟩ := hback z₁ hz₁ hz₁q
   have hz : (D.B (k + 1)).read (z₂, 0) = negGradientFlow g hf t q.1 := by
-    rw [← hz₁q, ← heq₂, ← D.readsFlow_def.1 hΦ (k + 1) _ _ (neg_nonneg.2 ht) hseg₂,
-      ← Flow.map_add, add_neg_cancel, Flow.map_zero_apply]
+    rw [D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg₂, heq₂, hz₁q]
   refine ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ''
       (fun i ↦ ?_) hv'' hPeq (by simpa only [Function.update_self] using hcov') ⟨z₂, hz₂, hz⟩,
@@ -490,6 +445,7 @@ theorem IsDeterminedByLastEntrance.exists_snoc_zero_negGradientFlow_mem_paramCha
   rcases eq_or_ne i (Fin.last k) with rfl | hi
   · simpa only [Function.update_self] using htI
   · simpa only [Function.update_of_ne hi] using hτI i
+
 variable {D} in
 /-- **Moving the passage from a broken box `k` into a broken box `k + 1` forward along its orbit,
 on the disc of the step.** Let `P` parametrize chains through the first `k + 1` boxes
@@ -500,7 +456,8 @@ flow (`BoxChainData.ReadsFlow`). Let `Φ k` and `Φ (k + 1)` be semiflows on the
 time-`s` maps, `0 < s ≤ 1`, keep the unstable axis of box `k` and the stable axis of box `k + 1`,
 and let the chart of box `k` read its whole box. Let the disc `succDisc μ Γ' pr` of box `k + 1`,
 the transition and the cover by the values of `ν` be as in
-`BoxChainData.IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`.
+`BoxChainData.IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`,
+the cover being asked only at the parameter `τ k` of box `k`.
 
 Let `(x₀, snoc τ 0, snoc p q)` be a chain through the first `k + 2` boxes with box parameters in
 `I`, box `k + 1` being broken, whose first point and first `k + 1` pieces are those of
@@ -556,9 +513,9 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hb : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : v ∈ closedBall 0 (D.r k)) (hPx : P (τ, y, v) = (x₀, τ, p))
     {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε')
-    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
+        (τ (Fin.last k), m (τ, y), s) ∈ Q ∧ ν (τ (Fin.last k)) (m (τ, y)) s u = v'')
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ t →
       (∀ u ∈ Icc 0 t, D.Φ k u (0, v) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) →
@@ -582,7 +539,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) := by rw [hb]; positivity
   obtain ⟨z₁, hz₁, hz₁q⟩ := hE.exists_read_zero_eq_fst_of_snoc_zero_mem_paramChains hP hΓ hν hΓr
     hρr₁ hread' hx hτ hy hv hPx
-    (hcov _ ⟨hτ _ trivial, hτI _⟩ v (mem_closedBall_iff_norm.2 hvz.le))
+    (hcov v (mem_closedBall_iff_norm.2 hvz.le))
   filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hv (lt_min hε (sub_pos.2 hvz))]
     with t hclose ht hsegk hseg₁
   have hτ' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) = τ := by
@@ -602,7 +559,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
   rw [hz₁q] at hz
   exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ hτI hv''
-      hPeq (hcov _ ⟨hτ _ trivial, hτI _⟩ v'' hv''z) ⟨z₂, hz₂, hz⟩, hPeq.symm⟩
+      hPeq (hcov v'' hv''z) ⟨z₂, hz₂, hz⟩, hPeq.symm⟩
 
 variable {D} in
 /-- **Moving the passage from a broken box `k` into a broken box `k + 1` back along its orbit,
@@ -614,7 +571,8 @@ exit at a broken last box (`BoxChainData.IsIndependentOfExitAtBrokenLast`), let 
 `BoxChainData.IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos`, and
 let the chart of box `k` read its whole box. Let the disc `succDisc μ Γ' pr` of box `k + 1`, the
 transition and the cover by the values of `ν` be as in
-`BoxChainData.IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`.
+`BoxChainData.IsDeterminedByLastEntrance.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`,
+the cover being asked only at the parameter `τ k` of box `k`.
 
 Let `(x₀, snoc τ 0, snoc p q)` be a chain through the first `k + 2` boxes with box parameters in
 `I`, box `k + 1` being broken, whose first point and first `k + 1` pieces are those of
@@ -676,9 +634,9 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
     (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) (hb : τ (Fin.last k) = 0) {y : Y} (hy : y ∈ S)
     {v : (D.B k).unstable} (hv : ‖v‖ < D.r k) (hPx : P (τ, y, v) = (x₀, τ, p))
     {z : (D.B k).unstable} {ε' : ℝ} (hvz : ‖v - z‖ < ε')
-    (hcov : ∀ s₀ ∈ Icc 0 a ∩ I, ∀ v'' ∈ closedBall z ε',
+    (hcov : ∀ v'' ∈ closedBall z ε',
       ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-        (s₀, m (τ, y), s) ∈ Q ∧ ν s₀ (m (τ, y)) s u = v'')
+        (τ (Fin.last k), m (τ, y), s) ∈ Q ∧ ν (τ (Fin.last k)) (m (τ, y)) s u = v'')
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 →
       (∀ z₁ ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
@@ -704,7 +662,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
   have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hv.le
   obtain ⟨z₁, hz₁, hz₁q⟩ := hE.exists_read_zero_eq_fst_of_snoc_zero_mem_paramChains hP hΓ hν hΓr
     hρr₁ hread' hx hτ hy hvr hPx
-    (hcov _ ⟨hτ _ trivial, hτI _⟩ v (mem_closedBall_iff_norm.2 hvz.le))
+    (hcov v (mem_closedBall_iff_norm.2 hvz.le))
   filter_upwards [hE.eventually_norm_sub_lt hread hτ hτT hy hvr (lt_min hε (sub_pos.2 hvz))]
     with t hclose ht hback
   have hτ' : Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)) = τ := by
@@ -723,11 +681,10 @@ theorem IsIndependentOfExitAtBrokenLast.exists_snoc_zero_negGradientFlow_mem_par
   -- The moved entrance point of box `k + 1` is read from a point of the stable axis.
   obtain ⟨z₂, hz₂, hseg₂, heq₂⟩ := hback z₁ hz₁ hz₁q
   have hz : (D.B (k + 1)).read (z₂, 0) = negGradientFlow g hf t q.1 := by
-    rw [← hz₁q, ← heq₂, ← D.readsFlow_def.1 hΦ (k + 1) _ _ (neg_nonneg.2 ht) hseg₂,
-      ← Flow.map_add, add_neg_cancel, Flow.map_zero_apply]
+    rw [D.read_eq_negGradientFlow_read_of_nonpos hΦ ht hseg₂, heq₂, hz₁q]
   exact ⟨v'', hv'', hlt.trans_le (min_le_left _ _), hΦeq,
     hE.snoc_zero_negGradientFlow_mem_paramChains_of_eq hP hΓ hν hΓr hρr₁ hread' hx hy hτ hτI hv''
-      hPeq (hcov _ ⟨hτ _ trivial, hτI _⟩ v'' hv''z) ⟨z₂, hz₂, hz⟩, hPeq.symm⟩
+      hPeq (hcov v'' hv''z) ⟨z₂, hz₂, hz⟩, hPeq.symm⟩
 
 end BoxChainData
 

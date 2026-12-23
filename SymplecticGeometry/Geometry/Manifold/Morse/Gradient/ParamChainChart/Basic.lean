@@ -90,7 +90,7 @@ The step itself, `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`, is 
   orbit segment stays in its box, and backward with no condition. The moves of the entrance of
   one piece, of the last exit or entrance of a chain of `paramChains` and of the passage between
   two boxes are in `ParamChainPassage.lean`, and the moves of the last exit point of a value of
-  a parametrization along its orbit in `ParamChainMove.lean`.
+  a parametrization along its orbit in `ParamChainMove/Basic.lean`.
 
 ## References
 
