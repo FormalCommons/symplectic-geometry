@@ -48,6 +48,8 @@ restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
 * `OrderedTriangulation.isPLMap_restrict_val`: the inclusion `A → M` is piecewise linear.
 * `OrderedTriangulation.isPLMap_restrict_inclusion`: the inclusion between the restrictions to
   nested subcomplexes is piecewise linear.
+* `OrderedTriangulation.isPLMap_restrict_right_iff`: a map into `A` is piecewise linear into the
+  restriction exactly when its composite with the inclusion `A → M` is piecewise linear into `s`.
 
 ## References
 
@@ -149,6 +151,31 @@ theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
   rw [restrict_e_symm_val, Set.coe_inclusion hAB, symm_restrict_e_val]
   exact (congrArg (Finsupp.mapDomain · (y.val : P.vertices →₀ ℝ))
     (Set.val_comp_inclusion hV)).symm.trans Finsupp.mapDomain_comp
+
+/-- The barycentric coordinates of a point `x` of `A` for the restriction of `s` to `P` are those
+of `x` for `s`, at the vertices of `P`. -/
+theorem restrict_e_symm_apply (x : A) (v : P.vertices) :
+    ((s.restrict P hP A hA).e.symm x).val v = (s.e.symm x).val v.val := by
+  rw [← s.restrict_e_symm_val hP hA x]
+  exact (Finsupp.mapDomain_apply_of_injective Subtype.val_injective _ v).symm
+
+/-- A map `f` into `A` is piecewise linear into the restriction of `s` to `P` exactly when its
+composite with the inclusion `A → M` is piecewise linear into `s`. In barycentric coordinates,
+a witness for the composite gives one for `f` by restricting functions on the vertices of `s` to
+the vertices of `P`. -/
+theorem isPLMap_restrict_right_iff {N : Type*} [TopologicalSpace N] {r : OrderedTriangulation N}
+    {f : N → A} : r.IsPLMap (s.restrict P hP A hA) f ↔ r.IsPLMap s (Subtype.val ∘ f) := by
+  refine ⟨(s.isPLMap_restrict_val hP hA).comp, fun h => ?_⟩
+  obtain ⟨F, hF, hFf⟩ := isPLMap_iff.mp h
+  -- Restricting functions to the vertices of `P` is a continuous linear map.
+  let L : (s.ι → ℝ) →L[ℝ] (P.vertices → ℝ) :=
+    ContinuousLinearMap.pi fun v => ContinuousLinearMap.proj v.val
+  refine isPLMap_iff.mpr ⟨L ∘ F,
+    (TauCeti.isPLOn_continuousAffineMap L.toContinuousAffineMap univ).comp hF
+      (fun _ _ => mem_univ _), fun y => funext fun v => ?_⟩
+  -- The vertex `v` of the restriction is a vertex of `P`, at which `L` evaluates.
+  exact (congrArg (· v.val) (hFf y)).trans
+    (s.restrict_e_symm_apply hP hA (f (r.e y)) (v : P.vertices)).symm
 
 /-- The restriction of `s` to its whole complex, on `univ`, is piecewise-linearly homeomorphic to
 `s` by the inclusion `univ → M`. -/

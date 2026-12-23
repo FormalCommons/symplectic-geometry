@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.MetricSpace.Closeds
 public import Mathlib.Topology.Sets.VietorisTopology
+import SymplecticGeometry.Topology.Bases
 
 /-!
 # The Vietoris topology on `NonemptyCompacts`: continuity of images, Hausdorff distance
@@ -57,7 +58,8 @@ First countability of `Compacts X` is local
 (`TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`): it holds when each
 compact subset of `X` lies in an open set `U` with `Compacts U` first countable, since the map
 `Compacts U → Compacts X` induced by the inclusion is an open embedding (Mathlib's
-`Topology.IsOpenEmbedding.compacts_map`).
+`Topology.IsOpenEmbedding.compacts_map`), and first countability is local
+(`FirstCountableTopology.of_forall_exists_isOpenEmbedding`).
 -/
 
 public section
@@ -287,16 +289,13 @@ theorem firstCountableTopology_of_forall_isCompact {X : Type*} [TopologicalSpace
     (h : ∀ K : Set X, IsCompact K →
       ∃ U : Set X, IsOpen U ∧ K ⊆ U ∧ FirstCountableTopology (Compacts U)) :
     FirstCountableTopology (Compacts X) := by
-  refine ⟨fun K ↦ ?_⟩
+  refine .of_forall_exists_isOpenEmbedding fun K ↦ ?_
   obtain ⟨U, hU, hKU, hc⟩ := h K K.isCompact
-  -- `K` is the image of a compact subset `L` of `U` under the open embedding
-  -- `Compacts U → Compacts X`, which sends the neighbourhoods of `L` onto those of `K`.
-  have he := hU.isOpenEmbedding_subtypeVal.compacts_map
-  obtain ⟨L, rfl⟩ : K ∈ range (Compacts.map ((↑) : U → X) continuous_subtypeVal) := by
-    rw [range_map hU.isOpenEmbedding_subtypeVal.isInducing]
-    simpa using hKU
-  rw [← he.map_nhds_eq]
-  infer_instance
+  -- `K` is the image of a compact subset of `U` under the open embedding
+  -- `Compacts U → Compacts X` induced by the inclusion.
+  refine ⟨Compacts U, _, hc, _, hU.isOpenEmbedding_subtypeVal.compacts_map, ?_⟩
+  rw [range_map hU.isOpenEmbedding_subtypeVal.isInducing]
+  simpa using hKU
 
 end TopologicalSpace.Compacts
 

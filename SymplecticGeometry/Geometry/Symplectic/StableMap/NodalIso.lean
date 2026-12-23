@@ -28,13 +28,13 @@ flag-pair data. A family `t ↦ u' t` of maps out of `Σ j, C' j` pulls back to 
   curves; `contMDiff_comp_iso` gives the same for a single map that is smooth on each component;
 * `SymplecticGeometry.StableMap.variation_comp`: the variation of `u' t ∘ φ` at `z` is the
   variation of `u' t` at `φ z`;
-* `SymplecticGeometry.StableMap.sectionDeriv_comp`: for a family of sections `S t w` along `u'`
-  and fixed real-linear maps `A z` from the tangent space at `z` to that at `φ z`, the derivative
-  of the family `(S t (φ w)).comp (A w)` along `u' t ∘ φ` at `z` is the derivative of `S` at
-  `φ z` followed by `A z`, when the chart reading of `S` at `φ z` is differentiable at `t = 0`;
-  `sectionDeriv_comp_of_isInvertible` gives the same with no differentiability in `t` when `A z`
-  is invertible; `differentiableAt_sectionInChart_comp` gives the same differentiability for the
-  precomposed family, so that `sectionDeriv_add` applies to sums of such families.
+* `SymplecticGeometry.StableMap.sectionInChart_comp`: for a family of sections `S t w` along `u'`
+  and fixed real-linear maps `A z` from the tangent space at `z` to that at `φ z`, the chart
+  reading at `z` of the family `(S t (φ w)).comp (A w)` along `u' t ∘ φ` is the chart reading of
+  `S` at `φ z` followed by `A z`;
+* `SymplecticGeometry.StableMap.sectionDeriv_comp_of_isInvertible`: when `A z` is invertible, the
+  derivative of that family at `z` is the derivative of `S` at `φ z` followed by `A z`, with no
+  differentiability of `S` in `t`.
 
 These are the steps, on the side of the maps, of the invariance of regularity under isomorphisms
 of thickened maps (Pardon, Definitions 9.2.3 and 9.2.5), where `A z` is the derivative of the
@@ -134,46 +134,14 @@ theorem sectionInChart_comp (y : M) (u' : ℝ → (Σ j, C' j) → M)
   rw [sectionInChart_def]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
-/-- If the chart reading of `S` at `φ z` is differentiable at `t`, so is the chart reading at `z`
-of the family `(S t (φ w)).comp (A w)` along `t ↦ u' t ∘ φ`. -/
-theorem differentiableAt_sectionInChart_comp {y : M}
-    {A : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z).2}
-    {z : Σ i, C i} {t : ℝ} (hS : DifferentiableAt ℝ (sectionInChart y u' S (φ z)) t) :
-    DifferentiableAt ℝ
-      (sectionInChart y (fun t ↦ u' t ∘ φ) (fun t w ↦ (S t (φ w)).comp (A w)) z) t := by
-  rw [sectionInChart_comp]
-  exact hS.clm_comp (differentiableAt_const _)
-
 variable [IsManifold I 1 M]
-
-/-- **The derivative of a family of sections under precomposition.** Let `S t w` be a family of
-sections along `t ↦ u' t` out of `Σ j, C' j`, and let `A z` be a fixed real-linear map from the
-tangent space at `z` of `Σ i, C i` to the tangent space at `φ z`. If `t ↦ u' t (φ z)` is
-continuous at `0` and the reading of `S` in the chart at `u' 0 (φ z)` is differentiable at `0`,
-then the derivative at `z` of the family `(S t (φ w)).comp (A w)` along `t ↦ u' t ∘ φ` is the
-derivative of `S` at `φ z`, followed by `A z`. -/
-theorem sectionDeriv_comp
-    {A : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z).2}
-    {z : Σ i, C i} (hu : ContinuousAt (fun t ↦ u' t (φ z)) 0)
-    (hS : DifferentiableAt ℝ (sectionInChart (u' 0 (φ z)) u' S (φ z)) 0) :
-    sectionDeriv (fun t ↦ u' t ∘ φ) (fun t w ↦ (S t (φ w)).comp (A w)) z =
-      (sectionDeriv u' S (φ z)).comp (A z) := by
-  rw [sectionDeriv_eq_deriv_self (u := fun t ↦ u' t ∘ φ) hu, sectionDeriv_eq_deriv_self hu]
-  simp only [Function.comp_apply, sectionInChart_comp]
-  -- The fibre `TangentSpace 𝓘(ℝ, ℂ) (φ z).2` of `A z` is `ℂ` only up to unfolding, so the rule for
-  -- the derivative of a composite is applied to `A z` read as a map into `ℂ`.
-  have key (R : ℝ → ℂ →L[ℝ] E') (B : ℂ →L[ℝ] ℂ) (hR : DifferentiableAt ℝ R 0) :
-      deriv (fun t ↦ (R t).comp B) 0 = (deriv R 0).comp B := by
-    rw [deriv_clm_comp hR (differentiableAt_const B), deriv_const,
-      ContinuousLinearMap.comp_zero, add_zero]
-  exact key _ (A z) hS
 
 /-- **The derivative of a family of sections under precomposition with an invertible map.** Let
 `S t w` be a family of sections along `t ↦ u' t` out of `Σ j, C' j`, and let `A z` be a fixed
 real-linear map from the tangent space at `z` of `Σ i, C i` to the tangent space at `φ z`. If
 `t ↦ u' t (φ z)` is continuous at `0` and `A z` is invertible, then the derivative at `z` of the
 family `(S t (φ w)).comp (A w)` along `t ↦ u' t ∘ φ` is the derivative of `S` at `φ z`, followed
-by `A z`. Unlike `sectionDeriv_comp`, no differentiability of `S` in `t` is assumed. -/
+by `A z`. No differentiability of `S` in `t` is assumed. -/
 theorem sectionDeriv_comp_of_isInvertible
     {A : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z).2}
     {z : Σ i, C i} (hu : ContinuousAt (fun t ↦ u' t (φ z)) 0) (hA : (A z).IsInvertible) :

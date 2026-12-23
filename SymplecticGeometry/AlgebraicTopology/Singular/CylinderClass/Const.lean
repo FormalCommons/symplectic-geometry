@@ -100,15 +100,15 @@ theorem hurewiczIntHom_transportAlong_vsub_of_forall_eq
   -- stated at any base point equal to the image of the constant loop, so that it applies at the
   -- constant loop of `Circle`.
   set e := AddCircle.freeLoopHomeomorphCircle X
-  have hc : e (const _ m) = const Circle m := by ext; simp [e]
   have htorus : ∀ (c) (hc : e (const _ m) = c),
       freeLoopTorusClassHom X c (Additive.ofMul (homeomorphEquivOfEq e hc W.toHomotopyGroup)) =
         -W.cylinderHomologyClass (.refl _) := by
     rintro c rfl
     rw [homeomorphEquivOfEq_apply, ← homeomorphEquiv_apply]
     exact W.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup
-  rw [transportAlong_vsub_of_forall_eq F h D, map_neg, neg_eq_iff_eq_neg, ← htorus _ hc,
-    homeomorphEquivOfEq_apply, ContinuousMap.Homotopy.toHomotopyGroup_def, HomotopyGroup.map_mk]
+  rw [transportAlong_vsub_of_forall_eq F h D, map_neg, neg_eq_iff_eq_neg,
+    ← htorus _ (AddCircle.freeLoopHomeomorphCircle_const m), homeomorphEquivOfEq_apply,
+    ContinuousMap.Homotopy.toHomotopyGroup_def, HomotopyGroup.map_mk]
   refine (freeLoopTorusClassHom_eq_hurewiczIntHom (F.loopPath h) _ fun t ↦ ?_).symm
   ext z
   obtain ⟨s, rfl⟩ := unitToCircle_surjective z
