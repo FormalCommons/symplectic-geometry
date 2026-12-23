@@ -32,6 +32,8 @@ finite sets, where no complex and no dimension is fixed.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_injective`: the map is injective.
 * `TauCeti.OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff`: its range consists of the
   functions supported on faces of `K` with `n + 1` elements.
+* `TauCeti.OrderedSimplicialChain.mem_supportedOn_iff_toFinsetFinsupp`: a chain is supported on
+  `M` exactly when its function is supported on faces of `M`.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`: it carries the boundary
   `TauCeti.OrderedSimplicialChain.boundary` to `TauCeti.IntervalDiagram.flagFaceSum`. The `j`-th
   face of a cell removes the vertex with exactly `j` smaller vertices in the cell
@@ -138,6 +140,22 @@ lemma toFinsetFinsupp_cast {m : ℕ} (h : m = n) (x : OrderedSimplicialChain K R
       toFinsetFinsupp R m x := by
   subst h
   rfl
+
+/-- A chain is supported on `M` exactly when every set in the support of its function on finite
+sets is a face of `M`. -/
+lemma mem_supportedOn_iff_toFinsetFinsupp {M : PreAbstractSimplicialComplex ι}
+    {x : OrderedSimplicialChain K R n} :
+    x ∈ supportedOn K R M n ↔ ∀ σ ∈ (toFinsetFinsupp R n x).support, σ ∈ M := by
+  classical
+  simp only [mem_supportedOn_iff, support_toFinsetFinsupp, mem_image, forall_exists_index,
+    and_imp, forall_apply_eq_imp_iff₂]
+
+/-- The function on finite sets of a chain supported on `M` vanishes at every finite set that is
+not a face of `M`. -/
+lemma toFinsetFinsupp_apply_eq_zero_of_mem_supportedOn
+    {M : PreAbstractSimplicialComplex ι} {x : OrderedSimplicialChain K R n}
+    (hx : x ∈ supportedOn K R M n) {σ : Finset ι} (hσ : σ ∉ M) : toFinsetFinsupp R n x σ = 0 :=
+  Finsupp.notMem_support_iff.mp fun h ↦ hσ (mem_supportedOn_iff_toFinsetFinsupp.mp hx σ h)
 
 end Semiring
 
