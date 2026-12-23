@@ -96,7 +96,7 @@ theorem map_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
 /-- **The maps `u` agree at the extra marks** of two isomorphic thickened trajectories. -/
 theorem u_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
     y.u (y.extraMarkPoint α k) = x.u (x.extraMarkPoint α k) := by
-  rw [← PreTrajectory.fst_map, e.map_extraMarkPoint α k, PreTrajectory.fst_map]
+  rw [← e.puncturedHomeomorph_extraMarkPoint α k, PreTrajectory.Iso.u_puncturedHomeomorph]
 
 /-- **The simplex coordinates agree at the extra marks** of two isomorphic thickened
 trajectories. -/
