@@ -28,6 +28,9 @@ inclusion of the polyhedron of `P` into that of `Q`.
 
 * `PreAbstractSimplicialComplex.SimplicialMap.mapsTo_realizationMap_realizationPolyhedron`: for
   `P.map f ≤ P'`, the realization of `f` maps the polyhedron of `P` into that of `P'`.
+* `PreAbstractSimplicialComplex.SimplicialMap.realizationMap_mem_realizationPolyhedron_map_iff`:
+  for injective `f`, the realization of `f` sends a point into the polyhedron of `P.map f` exactly
+  when the point lies in the polyhedron of `P`.
 * `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap_id`: the map of polyhedra of the
   identity is the inclusion of polyhedra.
 * `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap_comp`: the map of polyhedra of a
@@ -54,6 +57,15 @@ theorem mapsTo_realizationMap_realizationPolyhedron (h : P.map f ≤ P') :
   fun x hx ↦ mem_realizationPolyhedron.mpr <| h <| by
     rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap]
     exact mem_map_iff.mpr ⟨_, mem_realizationPolyhedron.mp hx, rfl⟩
+
+/-- For an injective simplicial map `f : K → K'`, the realization of `f` sends a point into the
+polyhedron of the image `P.map f` exactly when the point lies in the polyhedron of `P`. -/
+theorem realizationMap_mem_realizationPolyhedron_map_iff (hf : Function.Injective f)
+    {x : Realization K} :
+    f.realizationMap x ∈ realizationPolyhedron K' (P.map f) ↔ x ∈ realizationPolyhedron K P := by
+  rw [mem_realizationPolyhedron, mem_realizationPolyhedron,
+    TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap,
+    image_mem_map_iff hf]
 
 /-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
 `P.map f ≤ P'`, the realization of `f` restricted to a continuous map from the polyhedron of `P`
