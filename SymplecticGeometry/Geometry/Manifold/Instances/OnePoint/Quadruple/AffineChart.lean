@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization

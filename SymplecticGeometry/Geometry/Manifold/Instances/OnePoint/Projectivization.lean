@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 
 /-!
 # Homogeneous coordinates on the projective line
