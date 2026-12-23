@@ -1332,6 +1332,7 @@ theorem hom_ext (hf : Function.Injective f.map) {φ ψ : pushout f g hf ⟶ V}
 variable (f g) in
 /-- The pushout cocone of `f : X ⟶ Y` and `g : X ⟶ Z` with `f.map` injective, with the morphisms
 `inl` and `inr`. -/
+@[expose]
 def cocone (hf : Function.Injective f.map) : Limits.PushoutCocone f g :=
   Limits.PushoutCocone.mk (inl f g hf) (inr f g hf) (condition f g hf)
 
@@ -1343,6 +1344,13 @@ def isColimit (hf : Function.Injective f.map) : Limits.IsColimit (cocone f g hf)
     (fun s => inl_desc hf s.condition) (fun s => inr_desc hf s.condition)
     (fun s _ hl hr => hom_ext hf (hl.trans (inl_desc hf s.condition).symm)
       (hr.trans (inr_desc hf s.condition).symm))
+
+/-- The morphism out of the pushout that `isColimit` gives for a pushout cocone `s` is
+`pushout.desc` of the two legs of `s`. -/
+@[simp]
+theorem isColimit_desc (hf : Function.Injective f.map) (s : Limits.PushoutCocone f g) :
+    (isColimit f g hf).desc s = desc f g s.inl s.inr hf s.condition :=
+  (rfl)
 
 variable (f g) in
 /-- The square of `f : X ⟶ Y`, `g : X ⟶ Z`, `inl` and `inr`, with `f.map` injective, is a pushout
