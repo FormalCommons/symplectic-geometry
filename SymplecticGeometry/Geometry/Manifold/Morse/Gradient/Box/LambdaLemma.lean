@@ -97,8 +97,10 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
   `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and `T`: with `IsBoxFlow.isBoxSemiflow` and
   `IsBoxFlow.continuousOn`, these give the hypotheses of
   `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`;
-* for the reversed flow `t ↦ Φ (-t)`, the same constants with the factors exchanged and `T`
-  replaced by the restriction `S` of `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`, such that on every small box
+* likewise, for the reversed flow `t ↦ Φ (-t)` and every `σ > 0`, there are a slope bound
+  `L ≥ σ` and constants `k < 1 < m` and `ε`, chosen independently of those above, satisfying the
+  same inequalities with the factors exchanged and with `T` replaced by the restriction `S` of
+  `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`, such that on every small box
   `t ↦ Φ (-t)` is a semiflow, `(t, x) ↦ Φ (-t) x` is continuous on `[0, 1]` times the box, and the
   `Prod.swap` conjugates of its time-`s` maps and of `Φ (-1)` satisfy the box and slab estimates:
   these give the hypotheses of `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
