@@ -493,26 +493,14 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   intro x₀ τ p b q hx hτ y hy v hvz hPx t htη ht htT hta
   obtain ⟨h₁, h₀, hclose⟩ :=
     hηt t (mem_ball_zero_iff.2 (by rw [Real.norm_of_nonpos ht]; linarith))
-  have hbI : b ∈ Icc 0 a' := by
-    simpa using (D.updateBox (k + 1) ρ₂ r' T).param_mem_of_mem_pieceChains hx (Fin.last _)
-  have hτk : τ (Fin.last k) ∈ Icc 0 a' :=
-    (D.updateBox (k + 1) ρ₂ r' T).param_mem_of_snoc_mem_pieceChains hx _
-  -- The new parameters lie in `[0, a']`: that of box `k` by `hta`, that of box `k + 1` because
-  -- it shrinks.
-  have htI : τ (Fin.last k) * Real.exp (-t) ∈ Icc 0 a' :=
-    ⟨mul_nonneg hτk.1 (Real.exp_pos _).le, hta⟩
-  have hbtI : b * Real.exp t ∈ Icc 0 a' :=
-    ⟨mul_nonneg hbI.1 (Real.exp_pos _).le,
-      (mul_le_of_le_one_right hbI.1 (Real.exp_le_one_iff.2 ht)).trans hbI.2⟩
   have hτT : τ (Fin.last k) ≤ Real.exp (-T₀) :=
     (le_mul_of_one_le_right (hτ _ trivial).1 (Real.one_le_exp (neg_nonneg.2 ht))).trans htT
   have hv : ‖v‖ < D.r k := by
     linarith [norm_sub_norm_le v z, (min_le_right _ _ : ε₀ ≤ (D.r k - ‖z‖) / 2)]
   have hvz' : v ∈ closedBall z ε' := mem_closedBall_iff_norm.2 (hvz.trans hε₀').le
   refine hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt hP hE
-    hdet hind hρ₂.le ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hτ hy hv hPx hbI.1
-    (hbI.2.trans (ha'.trans ha₁)) hvz'
-    (hclose τ hτ hτT y hy v (mem_closedBall_zero_iff.2 hv.le) hvz.le) ht htT htI hbtI
+    hdet hind hρ₂.le ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hτ hy hv hPx hvz'
+    (hclose τ hτ hτT y hy v (mem_closedBall_zero_iff.2 hv.le) hvz.le) ht htT hta
     (fun hb0 w hw z₁ hz₁ he ↦ ?_) ?_
   · -- At a positive parameter of box `k + 1`, its entrance disc lies in `K`.
     exact h₁ ht x₀ τ p b q hx hb0 (fun w' hw' _ ↦ hKmem hx hτ y hy v hvz' hPx w' hw') (z₁, w)
