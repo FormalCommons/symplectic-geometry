@@ -14,6 +14,7 @@ public import TauCeti.Topology.Triangulable.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
@@ -91,6 +92,11 @@ retriangulations have a common refinement.
   the standard `2`-simplex.
 * `OrderedTriangulation.Retriangulation`: retriangulations, with
   `Retriangulation.toOrderedTriangulation` and `Retriangulation.toPLHomeomorph`.
+* `OrderedTriangulation.Retriangulation.Vertex`: the vertices of a geometric complex in a
+  coordinate space, as a type of their own, which unlike the subtype of the coordinate space has
+  no pointwise order; it is the vertex type of `Retriangulation.toOrderedTriangulation`, ordered by
+  the retriangulation. `Retriangulation.Vertex.vertexScheme` is the vertex scheme relabelled onto
+  it, and `Retriangulation.Vertex.realizationHomeomorph` identifies the two realizations.
 * `OrderedTriangulation.Retriangulation.defaultVerticesOrderIso`: the vertices of the trivial
   retriangulation, the coordinate complex, are the vectors `Pi.single v 1`, ordered as the
   vertices `v` of `s`.
@@ -1004,6 +1010,132 @@ end Circle
 
 /-! ### Retriangulations -/
 
+/-- The vertices of a geometric simplicial complex `L` in a coordinate space `ι → ℝ`, as a type of
+their own: a point of `ι → ℝ` together with the fact that it is a vertex of `L`. The subtype
+`L.vertices` of `ι → ℝ` has the pointwise order of functions; this type has no order of its own,
+so that a retriangulation orders its vertices on it (`Retriangulation.linearOrder`) without a
+second order on the same type. -/
+@[ext]
+structure Retriangulation.Vertex {ι : Type u} (L : Geometry.SimplicialComplex ℝ (ι → ℝ)) where
+  /-- The vertex, as a point of the coordinate space. -/
+  val : ι → ℝ
+  /-- The point is a vertex of `L`. -/
+  property : val ∈ L.vertices
+
+namespace Retriangulation.Vertex
+
+variable {ι : Type u} (L : Geometry.SimplicialComplex ℝ (ι → ℝ))
+
+/-- The vertices of `L`, as a type of their own, are the elements of the subtype `L.vertices`. -/
+def equivVertices : Vertex L ≃ L.vertices where
+  toFun v := ⟨v.val, v.property⟩
+  invFun v := ⟨v.val, v.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+@[simp]
+theorem coe_equivVertices_apply (v : Vertex L) : (equivVertices L v : ι → ℝ) = v.val :=
+  (rfl)
+
+@[simp]
+theorem equivVertices_symm_apply_val (v : L.vertices) :
+    ((equivVertices L).symm v).val = v :=
+  (rfl)
+
+variable {L} in
+/-- A vertex of `L` is determined by its point of the coordinate space. -/
+theorem val_injective : Function.Injective (Vertex.val : Vertex L → ι → ℝ) :=
+  fun _ _ => Vertex.ext
+
+/-- Followed by the inclusion of the subtype `L.vertices`, the relabelling `equivVertices` is the
+point of the coordinate space of a vertex. -/
+theorem equivVertices_toEmbedding_trans_subtype :
+    (equivVertices L).toEmbedding.trans (Function.Embedding.subtype (· ∈ L.vertices)) =
+      ⟨Vertex.val, val_injective⟩ :=
+  Function.Embedding.ext fun v => by
+    rw [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Function.Embedding.coe_subtype,
+      coe_equivVertices_apply, Function.Embedding.coeFn_mk]
+
+instance [Finite L.vertices] : Finite (Vertex L) :=
+  (equivVertices L).finite_iff.2 ‹_›
+
+/-- The vertex scheme of `L` on `Vertex L`: Tau Ceti's `Geometry.SimplicialComplex.vertexScheme`,
+on the subtype `L.vertices`, relabelled along `equivVertices`. Its faces are the finite sets of
+vertices that span a simplex of `L` (`Retriangulation.Vertex.mem_vertexScheme_iff`). -/
+def vertexScheme : AbstractSimplicialComplex (Vertex L) :=
+  open Classical in
+  { L.vertexScheme.toPreAbstractSimplicialComplex.map (equivVertices L).symm with
+    singleton_mem := fun v => PreAbstractSimplicialComplex.mem_map_iff.2
+      ⟨{equivVertices L v}, L.vertexScheme.singleton_mem _, by simp⟩ }
+
+theorem vertexScheme_toPreAbstractSimplicialComplex [DecidableEq (Vertex L)] :
+    (vertexScheme L).toPreAbstractSimplicialComplex =
+      L.vertexScheme.toPreAbstractSimplicialComplex.map (equivVertices L).symm := by
+  -- The definition relabels with classical decidable equality; any other instance gives the
+  -- same family of faces.
+  simp only [vertexScheme]
+  congr!
+
+variable {L} in
+/-- A finite set of vertices of `L` is a face of the vertex scheme on `Vertex L` exactly when its
+points span a simplex of `L`. -/
+@[simp]
+theorem mem_vertexScheme_iff {σ : Finset (Vertex L)} :
+    σ ∈ vertexScheme L ↔ σ.map ⟨Vertex.val, val_injective⟩ ∈ L.faces := by
+  classical
+  rw [← AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+    vertexScheme_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
+    AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+    Geometry.SimplicialComplex.mem_vertexScheme_iff, Finset.map_map,
+    equivVertices_toEmbedding_trans_subtype]
+
+open Classical in
+/-- The relabelling `equivVertices`, as a simplicial map from the vertex scheme on `Vertex L` to
+Tau Ceti's vertex scheme of `L`. -/
+def toVertexScheme : PreAbstractSimplicialComplex.SimplicialMap
+    (vertexScheme L).toPreAbstractSimplicialComplex
+    L.vertexScheme.toPreAbstractSimplicialComplex where
+  toFun := equivVertices L
+  map_face' σ hσ := by
+    rw [vertexScheme_toPreAbstractSimplicialComplex,
+      PreAbstractSimplicialComplex.mem_map_equiv_symm_iff, Finset.map_eq_image,
+      Equiv.coe_toEmbedding] at hσ
+    exact hσ
+
+open Classical in
+@[simp]
+theorem coe_toVertexScheme : ⇑(toVertexScheme L) = equivVertices L :=
+  (rfl)
+
+open Classical in
+/-- The homeomorphism between the realization of the vertex scheme on `Vertex L` and that of Tau
+Ceti's vertex scheme of `L`, which relabels barycentric coordinates along `equivVertices`
+(`Retriangulation.Vertex.realizationHomeomorph_apply`). Its inverse is the realization of the
+inverse relabelling, as a simplicial map by Tau Ceti's
+`PreAbstractSimplicialComplex.SimplicialMap.ofMapLE`. -/
+noncomputable def realizationHomeomorph :
+    Realization (vertexScheme L) ≃ₜ Realization L.vertexScheme :=
+  (toVertexScheme L).realizationHomeomorph
+    (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE (equivVertices L).symm
+      (vertexScheme_toPreAbstractSimplicialComplex L).ge)
+    (DFunLike.ext _ _ fun _ => by simp) (DFunLike.ext _ _ fun _ => by simp)
+
+open Classical in
+/-- `realizationHomeomorph` is the realization of the simplicial map `toVertexScheme`. -/
+theorem realizationHomeomorph_apply (y : Realization (vertexScheme L)) :
+    realizationHomeomorph L y = (toVertexScheme L).realizationMap y := by
+  rw [realizationHomeomorph, PreAbstractSimplicialComplex.SimplicialMap.realizationHomeomorph_apply]
+
+@[simp]
+theorem realizationHomeomorph_apply_val (y : Realization (vertexScheme L)) :
+    (realizationHomeomorph L y).val = Finsupp.mapDomain (equivVertices L) y.val := by
+  classical
+  rw [realizationHomeomorph_apply,
+    PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, coe_toVertexScheme]
+
+end Retriangulation.Vertex
+
 /-- A **retriangulation** of an ordered triangulation `s` of `M`: a finite geometric simplicial
 complex in the coordinate space `s.ι → ℝ` that subdivides the coordinate complex of `s`, with a
 linear order on its vertices. It triangulates `M` (`Retriangulation.toOrderedTriangulation`), and
@@ -1016,8 +1148,8 @@ structure Retriangulation (s : OrderedTriangulation M) where
   finite_faces : complex.faces.Finite
   /-- The complex subdivides the coordinate complex of `s`. -/
   isSubdivision : complex.IsSubdivision s.K.coordComplex
-  /-- The order of the vertices. -/
-  [linearOrder : LinearOrder complex.vertices]
+  /-- The order of the vertices, on the vertices of `complex` as a type of their own. -/
+  [linearOrder : LinearOrder (Retriangulation.Vertex complex)]
 
 namespace Retriangulation
 
@@ -1046,8 +1178,9 @@ instance : Inhabited s.Retriangulation :=
   ⟨{ complex := s.K.coordComplex
      finite_faces := s.K.finite_faces_coordComplex
      isSubdivision := Geometry.SimplicialComplex.IsSubdivision.refl _
-     linearOrder := LinearOrder.lift' s.K.coordComplexVerticesEquiv.symm
-       s.K.coordComplexVerticesEquiv.symm.injective }⟩
+     linearOrder := LinearOrder.lift'
+       ((Vertex.equivVertices _).trans s.K.coordComplexVerticesEquiv.symm)
+       ((Vertex.equivVertices _).trans s.K.coordComplexVerticesEquiv.symm).injective }⟩
 
 @[simp]
 theorem default_complex : (default : s.Retriangulation).complex = s.K.coordComplex :=
@@ -1082,22 +1215,35 @@ theorem coe_e_symm_homeomorph_apply (r : s.Retriangulation)
   simp [homeomorph]
 
 /-- The ordered triangulation of `M` given by a retriangulation `r` of `s`: the vertex scheme of
-`r.complex`, with the order of `r` and the homeomorphism `r.homeomorph`. The body is exposed so
-that its vertex type and complex are those of `r.complex` by definition. -/
+`r.complex` on the vertices of `r` as a type of their own (`Retriangulation.Vertex`), which carry
+only the order of `r`, with the homeomorphism `r.homeomorph` read through the relabelling
+`Retriangulation.Vertex.realizationHomeomorph`. The body is exposed so that its vertex type and
+complex are `Retriangulation.Vertex r.complex` and `Retriangulation.Vertex.vertexScheme r.complex`
+by definition. -/
 @[expose] def toOrderedTriangulation (r : s.Retriangulation) : OrderedTriangulation M where
-  ι := r.complex.vertices
-  K := r.complex.vertexScheme
-  e := r.homeomorph
+  ι := Vertex r.complex
+  K := Vertex.vertexScheme r.complex
+  e := (Vertex.realizationHomeomorph r.complex).trans r.homeomorph
 
 @[simp]
 theorem toOrderedTriangulation_e (r : s.Retriangulation) :
-    r.toOrderedTriangulation.e = r.homeomorph :=
+    r.toOrderedTriangulation.e = (Vertex.realizationHomeomorph r.complex).trans r.homeomorph :=
   (rfl)
+
+/-- Relabelled along `Retriangulation.Vertex.realizationHomeomorph`, the inverse of the
+triangulation homeomorphism of `r.toOrderedTriangulation` is the inverse of `r.homeomorph`. -/
+theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulation) (x : M) :
+    Vertex.realizationHomeomorph r.complex (r.toOrderedTriangulation.e.symm x) =
+      r.homeomorph.symm x :=
+  -- The realization of `r.toOrderedTriangulation.K` is that of `Vertex.vertexScheme r.complex` by
+  -- definition, and the inverse of a composite of homeomorphisms is the composite of the inverses
+  -- (`Homeomorph.symm_trans_apply`, which is `rfl`); `rw` cannot see through the first.
+  (Vertex.realizationHomeomorph r.complex).apply_symm_apply (r.homeomorph.symm x)
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
 def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedTriangulation.ι where
-  toEquiv := s.K.coordComplexVerticesEquiv
+  toEquiv := s.K.coordComplexVerticesEquiv.trans (Vertex.equivVertices _).symm
   map_rel_iff' {v w} := by
     -- The order of `default` is lifted along the inverse bijection (`LinearOrder.lift'`), which
     -- has no lemma stating its order: its comparisons unfold to those of the preimages.
@@ -1106,8 +1252,8 @@ def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedT
     simp only [Equiv.symm_apply_apply]
 
 @[simp]
-theorem coe_defaultVerticesOrderIso_apply (v : s.ι) :
-    ((defaultVerticesOrderIso v).val : s.ι → ℝ) = Pi.single v 1 :=
+theorem defaultVerticesOrderIso_apply_val (v : s.ι) :
+    (defaultVerticesOrderIso v).val = Pi.single v 1 :=
   s.K.coe_coordComplexVerticesEquiv_apply v
 
 /-- The inverse of `defaultVerticesOrderIso` sends the vertex `Pi.single v 1` of the trivial
@@ -1116,7 +1262,7 @@ retriangulation back to `v`. -/
 theorem defaultVerticesOrderIso_symm_mk_single (v : s.ι)
     (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
     defaultVerticesOrderIso.symm ⟨Pi.single v 1, hv⟩ = v :=
-  defaultVerticesOrderIso.symm_apply_eq.mpr (Subtype.ext (coe_defaultVerticesOrderIso_apply v).symm)
+  defaultVerticesOrderIso.symm_apply_eq.mpr (Vertex.ext (defaultVerticesOrderIso_apply_val v).symm)
 
 /-- In the order of the trivial retriangulation, the vertex `Pi.single v 1` is below
 `Pi.single w 1` exactly when `v ≤ w`. -/
@@ -1124,7 +1270,7 @@ theorem defaultVerticesOrderIso_symm_mk_single (v : s.ι)
 theorem default_mk_single_le_mk_single_iff {v w : s.ι}
     (hv : Pi.single v (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices)
     (hw : Pi.single w (1 : ℝ) ∈ (default : s.Retriangulation).complex.vertices) :
-    @LE.le (default : s.Retriangulation).toOrderedTriangulation.ι _ ⟨_, hv⟩ ⟨_, hw⟩ ↔ v ≤ w :=
+    (⟨_, hv⟩ : (default : s.Retriangulation).toOrderedTriangulation.ι) ≤ ⟨_, hw⟩ ↔ v ≤ w :=
   defaultVerticesOrderIso.symm.le_iff_le.symm.trans <| by
     rw [defaultVerticesOrderIso_symm_mk_single, defaultVerticesOrderIso_symm_mk_single]
 
@@ -1135,39 +1281,45 @@ theorem coe_default_e_symm_apply (x : M) :
     ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val =
       Finsupp.mapDomain defaultVerticesOrderIso (s.e.symm x).val := by
   classical
-  have h := coe_e_symm_homeomorph_apply default ((default : s.Retriangulation).homeomorph.symm x)
-  rw [Homeomorph.apply_symm_apply, Geometry.SimplicialComplex.realizationToAmbient_apply] at h
-  rw [← AbstractSimplicialComplex.linearExtension_single_apply,
+  -- `defaultVerticesOrderIso` as a bijection onto `Vertex default.complex`.
+  let e : s.ι ≃ Vertex (default : s.Retriangulation).complex := defaultVerticesOrderIso.toEquiv
+  -- The complex and vertex type of `default.toOrderedTriangulation` are
+  -- `Vertex.vertexScheme default.complex` and `Vertex default.complex` by definition; `change`
+  -- states the goal on the latter, where the lemmas of `Vertex` apply.
+  change ((Vertex.realizationHomeomorph _).symm ((default : s.Retriangulation).homeomorph.symm x) :
+      Realization (Vertex.vertexScheme (default : s.Retriangulation).complex)).val =
+    Finsupp.mapDomain e (s.e.symm x).val
+  set y := (Vertex.realizationHomeomorph _).symm ((default : s.Retriangulation).homeomorph.symm x)
+  have h := coe_e_symm_homeomorph_apply default (Vertex.realizationHomeomorph _ y)
+  rw [Geometry.SimplicialComplex.realizationToAmbient_apply, Vertex.realizationHomeomorph_apply_val,
+    Finsupp.linearCombination_mapDomain, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply,
+    ← AbstractSimplicialComplex.linearExtension_single_apply,
     AbstractSimplicialComplex.linearExtension_apply] at h
-  -- The vertex type of `default.toOrderedTriangulation` is that of `default.complex` by
-  -- definition; `change` states `h` on the former, where the coordinates of `x` live.
-  change Finsupp.linearCombination ℝ (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) _ =
-    Finsupp.linearCombination ℝ
-      (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι => (v.val : s.ι → ℝ))
-      ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val at h
-  have hv : (fun v : (default : s.Retriangulation).toOrderedTriangulation.ι =>
-      (v.val : s.ι → ℝ)) = (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘
-        defaultVerticesOrderIso.symm :=
-    funext fun v => by
-      simpa using coe_defaultVerticesOrderIso_apply (defaultVerticesOrderIso.symm v)
+  have hv : Subtype.val ∘ Vertex.equivVertices (default : s.Retriangulation).complex =
+      (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘ e.symm :=
+    funext fun v => (congrArg Vertex.val (e.apply_symm_apply v)).symm.trans
+      (defaultVerticesOrderIso_apply_val (e.symm v))
   rw [hv, ← Finsupp.linearCombination_mapDomain] at h
-  rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp]
-  simp
+  rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp, Equiv.self_comp_symm,
+    Finsupp.mapDomain_id]
 
 /-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
 coordinates it is the linear map sending each vertex of the retriangulation to its position in
 the coordinate space of `s`. -/
 theorem isPLMap_id (r : s.Retriangulation) : r.toOrderedTriangulation.IsPLMap s id := by
-  have := Fintype.ofFinite r.complex.vertices
-  let F : (r.complex.vertices → ℝ) →L[ℝ] (s.ι → ℝ) :=
-    (Fintype.linearCombination ℝ (Subtype.val : r.complex.vertices → s.ι → ℝ)).toContinuousLinearMap
-  have key (y : Realization r.complex.vertexScheme) :
-      F (y.val : r.complex.vertices → ℝ) = ((s.e.symm (r.homeomorph y)).val : s.ι → ℝ) := by
+  have := Fintype.ofFinite (Vertex r.complex)
+  let F : (Vertex r.complex → ℝ) →L[ℝ] (s.ι → ℝ) :=
+    (Fintype.linearCombination ℝ (Vertex.val : Vertex r.complex → s.ι → ℝ)).toContinuousLinearMap
+  have key (y : Realization (Vertex.vertexScheme r.complex)) :
+      F (y.val : Vertex r.complex → ℝ) =
+        ((s.e.symm (r.homeomorph (Vertex.realizationHomeomorph r.complex y))).val :
+          s.ι → ℝ) := by
     rw [coe_e_symm_homeomorph_apply, Geometry.SimplicialComplex.realizationToAmbient_apply,
+      Vertex.realizationHomeomorph_apply_val, Finsupp.linearCombination_mapDomain,
       Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp)]
     simp [F, Fintype.linearCombination_apply]
-  -- The vertex type and complex of `r.toOrderedTriangulation` are those of `r.complex` by
-  -- definition, so `key` is the required identity.
+  -- The vertex type and complex of `r.toOrderedTriangulation` are `Vertex r.complex` and
+  -- `Vertex.vertexScheme r.complex` by definition, so `key` is the required identity.
   exact ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _, key⟩
 
 /-- The identity of `M` is piecewise linear from `s` to a retriangulation of `s`. -/
