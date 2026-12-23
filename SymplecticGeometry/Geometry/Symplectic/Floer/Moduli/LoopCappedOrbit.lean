@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Torsor.Sigma
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
+public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 
 /-!
@@ -37,7 +38,8 @@ a sigma type, by `+h` and of the torus classes of `R.point c`, is not an instanc
 equivalent to the sigma type of the cappings over the solutions
 (`SymplecticGeometry.Floer.LoopCappedOrbit.toSigma`), which carries an action by `-h`
 (`SymplecticGeometry.Floer.LoopCappedOrbit.toSigma_vadd`), and freeness, the orbits and their
-finiteness come from `SymplecticGeometry/Algebra/Torsor/Sigma.lean` through that equivalence.
+finiteness come from `SymplecticGeometry/Algebra/Torsor/Sigma.lean` through that equivalence,
+whose map of orbit spaces is Tau Ceti's `TauCeti.AddAction.orbitRelQuotientCongr`.
 
 ## Main definitions
 
@@ -206,23 +208,37 @@ instance : IsCancelVAdd (torusClasses c) (LoopCappedOrbit R H c) where
 theorem vadd_eq_self_iff {h : torusClasses c} {p : LoopCappedOrbit R H c} : h +ᵥ p = p ↔ h = 0 :=
   ⟨IsCancelVAdd.eq_zero_of_vadd, fun hh ↦ hh ▸ zero_vadd _ p⟩
 
-/-- Two capped solutions lie in one orbit of the torus classes of `c` exactly when their images in
-the sigma type lie in one orbit of the torus classes of the reference loop of `c`. -/
-theorem addOrbitRel_iff_toSigma {p q : LoopCappedOrbit R H c} :
-    AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c) p q ↔
-      AddAction.orbitRel (torusClasses (ZerothHomotopy.mk (R.point c))) _
-        (toSigma R H c p) (toSigma R H c q) := by
-  rw [AddAction.orbitRel_apply, AddAction.mem_orbit_iff, AddAction.orbitRel_apply,
-    AddAction.mem_orbit_iff]
-  refine ⟨fun ⟨h, hh⟩ ↦ ⟨-R.torusClassesEquiv c h, by rw [← toSigma_vadd, hh]⟩,
-    fun ⟨g, hg⟩ ↦ ⟨-(R.torusClassesEquiv c).symm g, (toSigma R H c).injective ?_⟩⟩
-  rw [toSigma_vadd, map_neg, neg_neg, AddEquiv.apply_symm_apply, hg]
+variable (R H c) in
+/-- The equivalence with the sigma type maps the orbits of the torus classes of `c` onto the orbits
+of the torus classes of the reference loop of `c`, by Tau Ceti's
+`TauCeti.AddAction.orbitRelQuotientCongr` along `toSigma` and `toSigma_vadd`. -/
+def addOrbitRelQuotientEquivSigma :
+    AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c) ≃
+      AddAction.orbitRel.Quotient (torusClasses (ZerothHomotopy.mk (R.point c)))
+        (Σ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+          ZerothHomotopy.mk (periodicSolutionLoop x.property) = c},
+          CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :=
+  AddAction.orbitRelQuotientCongr ((R.torusClassesEquiv c).trans (AddEquiv.neg _))
+    (toSigma R H c) fun h p ↦ by
+      rw [toSigma_vadd, AddEquiv.trans_apply, AddEquiv.neg_apply]
+
+/-- The equivalence of orbit spaces sends the orbit of a capped solution to the orbit of its image
+in the sigma type. -/
+@[simp]
+theorem addOrbitRelQuotientEquivSigma_mk (p : LoopCappedOrbit R H c) :
+    addOrbitRelQuotientEquivSigma R H c
+      (Quotient.mk (AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c)) p) =
+        Quotient.mk (AddAction.orbitRel _ _) (toSigma R H c p) :=
+  AddAction.orbitRelQuotientCongr_mk _ _ _ p
 
 /-- **The orbits of the torus classes are the solutions**: two capped solutions lie in one orbit
 of `torusClasses c` exactly when their periodic solutions agree. -/
 theorem addOrbitRel_iff {p q : LoopCappedOrbit R H c} :
     AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c) p q ↔ p.fst = q.fst := by
-  rw [addOrbitRel_iff_toSigma, Sigma.addOrbitRel_iff, toSigma_apply, toSigma_apply]
+  rw [← Quotient.eq (r := AddAction.orbitRel _ _),
+    ← (addOrbitRelQuotientEquivSigma R H c).injective.eq_iff, addOrbitRelQuotientEquivSigma_mk,
+    addOrbitRelQuotientEquivSigma_mk, Quotient.eq, Sigma.addOrbitRel_iff, toSigma_apply,
+    toSigma_apply]
 
 variable (R H c) in
 /-- **The orbits of the torus classes are the solutions in `c`**: the orbit space of
@@ -233,15 +249,14 @@ def addOrbitRelQuotientEquiv :
     AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c) ≃
       {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
         ZerothHomotopy.mk (periodicSolutionLoop x.property) = c} :=
-  (Quotient.congr (toSigma R H c) fun _ _ ↦ addOrbitRel_iff_toSigma).trans
-    Sigma.addOrbitRelQuotientEquiv
+  (addOrbitRelQuotientEquivSigma R H c).trans Sigma.addOrbitRelQuotientEquiv
 
 /-- The equivalence sends the orbit of a capped solution to its solution. -/
 @[simp]
 theorem addOrbitRelQuotientEquiv_mk (p : LoopCappedOrbit R H c) :
     addOrbitRelQuotientEquiv R H c
       (Quotient.mk (AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c)) p) = p.fst := by
-  rw [addOrbitRelQuotientEquiv, Equiv.trans_apply, Quotient.congr_mk,
+  rw [addOrbitRelQuotientEquiv, Equiv.trans_apply, addOrbitRelQuotientEquivSigma_mk,
     Sigma.addOrbitRelQuotientEquiv_mk, toSigma_apply]
 
 /-- The inverse of the equivalence sends a solution `x` to the orbit of `x` with any capping
@@ -269,7 +284,7 @@ theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManif
     Finite (AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c)) := by
   have := (hω.finite_periodicSolutions_hamiltonianVectorField
     (H := fun t ↦ -H t) hH.neg hnd).to_subtype
-  exact .of_equiv _ (Quotient.congr (toSigma R H c) fun _ _ ↦ addOrbitRel_iff_toSigma).symm
+  exact .of_equiv _ (addOrbitRelQuotientEquiv R H c).symm
 
 end LoopCappedOrbit
 
