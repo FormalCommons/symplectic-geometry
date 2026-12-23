@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainSlope
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Data.Fin.Tuple.Set
 import SymplecticGeometry.Topology.Homeomorph.Closure
 
@@ -263,11 +264,12 @@ theorem apply_eq_of_eq_succDisc {X Y W : Type*} [SeminormedAddCommGroup W] {k : 
 
 /-- **The chains of the step through box `k + 1` are its new chains.** Let `P`, `m`, `h`, `A₁`,
 `ν`, `Γ'`, `h₁`, `σ` and `P'` be as in `BoxChainData.exists_eq_of_mem_paramChains_succ`, where now
-`P (τ, y, v)` has box parameters `τ`, `m` takes values in a set `A` over which `h` are exit graphs
-of box `k` (`SymplecticGeometry.IsBoxExitGraphs`) with `a' ≤ e ^ (-T₀)`, the chart of box `k`
-reads its whole box, the entrance radius of box `k + 1` is at most `R`, the discs `Γ' q` over
-`A₁` have slice `pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2`, `μ (P (τ, y, v)) = m (τ, y)`, the disc of
-box `k + 1` is `BoxChainData.succDisc μ Γ' pr`, and `(0, a'] ⊆ I`.
+`P (τ, y, v)` has box parameters `τ`, `h` are exit graphs of box `k` along `P` for the member
+maps `m` and `μ` (`BoxChainData.HasChainExitGraphs`) with `a' ≤ e ^ (-T₀)`, the chart of box `k`
+reads its whole box, `σ` and `P'` are a step through box `k + 1` from the discs `Γ'` for the
+radii `R` and `r (k + 1)` (`BoxChainData.IsSuccOfDiscs`), the entrance radius of box `k + 1` is
+at most `R`, the discs `Γ' q` over `A₁` have slice `pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2`, the disc
+of box `k + 1` is `BoxChainData.succDisc μ Γ' pr`, and `(0, a'] ⊆ I`.
 
 Then `P'` maps the positive part of its cube,
 `(0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (r (k + 1)))`, onto
@@ -282,29 +284,18 @@ continuing `P (τ, y, v)` enters on the disc `succDisc μ Γ' pr`, at a point re
 from `v` and the exit read from `ν (τ k) (m (τ, y)) s u` to this point, so these are equal, and
 `BoxChainData.exists_eq_of_mem_paramChains_succ` gives `x` as a value of `P'`. -/
 theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
-    [TopologicalSpace X] [SeminormedAddCommGroup W] {I : Set ℝ} {k : ℕ} {a a' δ₁' R T₀ T₁ : ℝ}
-    (ha : a' ≤ a) (hI : Ioc 0 a' ⊆ I) (hT₀ : 0 ≤ T₀) (haT₀ : a' ≤ Real.exp (-T₀))
-    (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁)) (hρ : D.ρ₀ (k + 1) ≤ R) (hR : R ≤ D.r (k + 1))
+    [TopologicalSpace X] [TopologicalSpace Y] [SeminormedAddCommGroup W] {I : Set ℝ} {k : ℕ}
+    {a a' δ₁' R T₀ T₁ : ℝ} (ha : a' ≤ a) (hI : Ioc 0 a' ⊆ I) (haT₀ : a' ≤ Real.exp (-T₀))
+    (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁)) (hρ : D.ρ₀ (k + 1) ≤ R)
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
-    (hread' : MapsTo (D.B (k + 1)).addL
-      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
     {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    {m : (Fin (k + 1) → ℝ) × Y → X} {A : Set X} {γ : X → (D.B k).unstable → (D.B k).stable}
-    {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-    (hh : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h)
-    (hmA : MapsTo m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S) A)
     (hPτ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ)
-    (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
-      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-        ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v))
-    {μ : Chains M (k + 1) → X}
-    (hμ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
-      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), μ (P (τ, y, v)) = m (τ, y))
-    {A₁ : Set (ℝ × X × W)}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {A : Set X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {A₁ : Set (ℝ × X × W)}
     (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
         (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
       ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
@@ -325,8 +316,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
     (hΓ : Γ (k + 1) = D.succDisc μ Γ' pr)
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
-    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
-      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
+    (hsucc : D.IsSuccOfDiscs k a' δ₁' R (D.r (k + 1)) S P m Γ' ν σ P')
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
@@ -334,34 +324,28 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
           (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) (τ' (Fin.last (k + 1))) v',
-            v'))
-    (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
-      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
-        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
-        Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u ∈ closedBall 0 (D.r (k + 1)) ∧
-        ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
-          (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) :
+            v')) :
     P' '' ((univ.pi fun _ ↦ Ioc 0 a') ×ˢ ((S ×ˢ closedBall 0 δ₁') ×ˢ
         closedBall 0 (D.r (k + 1)))) =
       D.succChains (P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k)))) Γ a' δ₁'
         pr := by
+  obtain ⟨-, hT₀, hh, -, hmA, hPh, hμ⟩ := hE
   have hIcc : ∀ {n : ℕ} {b : ℝ}, (univ.pi fun _ : Fin n ↦ Ioc 0 b) ⊆ univ.pi fun _ ↦ Icc 0 b :=
     fun {_ _} ↦ pi_mono fun _ _ ↦ Ioc_subset_Icc_self
-  have htie := D.apply_eq_of_eq_succDisc ha hR hread' hPτ hPh hμ hm hν hΓr hpr hΓ
+  have htie := D.apply_eq_of_eq_succDisc ha hsucc.le hsucc.mapsTo_addL hPτ hPh hμ hm hν hΓr hpr hΓ
   ext x
   constructor
   · -- A value of `P'` is a chain of `succChains`.
     rintro ⟨⟨τ', ⟨y, s⟩, v'⟩, ⟨hτ', ⟨hy, hs⟩, hv'⟩, rfl⟩
     have hτ'c := hIcc hτ'
-    obtain ⟨u, hu, hσ, hΓu, hentr⟩ := hP'e τ' hτ'c y hy s hs v' hv'
+    obtain ⟨u, hu, hσ, hΓu, hentr⟩ := hsucc.exists_entrance τ' hτ'c y hy s hs v' hv'
     obtain ⟨hmem, hpar⟩ := hP'mem τ' hτ'c (y, s) ⟨hy, hs⟩ v' hv'
     have hq := hm (x := (τ', y, s)) ⟨hτ'c, hy, hs⟩
     have hinit : Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Ioc 0 a) :=
       mapsTo_finInit_univ_pi (s := fun _ ↦ Ioc 0 a') (fun _ ↦ Ioc_subset_Ioc_right ha) hτ'
     have hνr : ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u ∈
         closedBall (0 : (D.B k).unstable) (D.r k) := (hν _ hq u hu).1
-    obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
+    obtain ⟨h1, h2, h3⟩ := hsucc.apply_eq τ' ((y, s), v')
     rw [hσ] at h1 h3
     refine ⟨D.mem_pieceChains_of_forall_mem hmem fun j ↦ ?_,
       ⟨(Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u),
@@ -371,7 +355,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
     · rw [h2, h1, h3]
       exact Prod.ext rfl (Prod.ext (hPτ _ (hIcc hinit) y hy _ hνr) rfl)
     · rw [hentr, NegGradientBoxChart.readStable_read _
-        (hread' ⟨hΓu, closedBall_subset_closedBall hR hu⟩), hpr _ hq u hu]
+        (hsucc.mapsTo_addL ⟨hΓu, closedBall_subset_closedBall hsucc.le hu⟩), hpr _ hq u hu]
       exact mem_closedBall_zero_iff.1 hs
   · -- A chain of `succChains` is a value of `P'`.
     rintro ⟨hx, ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, hxP⟩, hs⟩
@@ -418,8 +402,8 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       ⟨hh.mapsTo_closedBall hT₀ hτk hpA hνr, hνr⟩ ⟨hh.mapsTo_closedBall hT₀ hτk hpA hv, hv⟩
       (((negGradientFlow g hf).toHomeomorph _).injective
         (by simpa only [Flow.toHomeomorph_apply] using hexit)))).2
-    obtain ⟨v', hv', hxv'⟩ := D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hR hread' hPh hm
-      hν hΓr hh₁ htie hP' hP'mem hP'h hP'e τ' hτ'c y hy s hsδ u hu' (x₀, τ', ps)
+    obtain ⟨v', hv', hxv'⟩ := D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hPh hm
+      hν hΓr hh₁ htie hP'mem hP'h hsucc τ' hτ'c y hy s hsδ u hu' (x₀, τ', ps)
       (D.pieceChains_mono hI _ hx) rfl (by rw [hvν]; exact hxP)
     exact ⟨_, ⟨hτ', ⟨hy, hsδ⟩, hv'⟩, hxv'.symm⟩
 
