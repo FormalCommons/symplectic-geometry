@@ -446,7 +446,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       (D.pieceChains_mono hI _ hx) rfl (by rw [hvν]; exact hxP)
     exact ⟨_, ⟨hτ', ⟨hy, hsδ⟩, hv'⟩, hxv'.symm⟩
 
-/-! ### Moving exits and entrances along their orbits -/
+/-! ### Moving the exit of a piece along its orbit -/
 
 /-- **Moving the exit of a piece along its orbit.** Let each `Φ j` read the flow in box `j`
 (`BoxChainData.ReadsFlow`), and let `q` be a piece of box `j` of box time `s ≥ 0` along the
