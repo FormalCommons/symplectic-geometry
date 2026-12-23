@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
@@ -62,25 +61,6 @@ open AlgebraicTopology HomotopyGroup Set TauCeti TauCeti.NodalGluing
 open scoped Manifold
 
 namespace SymplecticGeometry.Floer
-
-namespace TrajectoryDomain
-
-variable {D D' : TrajectoryDomain}
-
-/-- **On a sphere, the homeomorphism of punctured domains is the restriction to the component.**
-It carries the point `z` of a component `v` of `D` that is not a cylinder to the point
-`e.toIso.componentDiffeomorph v z` of the component `e.toIso.vertexEquiv v` of `D'`, which is not
-a cylinder either (`vertexEquiv_mem_range_cylinders_iff`). -/
-theorem puncturedHomeomorph_spherePoint (e : D.toTreeCurve.Iso D'.toTreeCurve) {v : D.V}
-    (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
-    puncturedHomeomorph e (D.spherePoint hv z) =
-      D'.spherePoint (mt (vertexEquiv_mem_range_cylinders_iff e).1 hv)
-        (e.toIso.componentDiffeomorph v z) := by
-  ext1
-  rw [coe_puncturedHomeomorph_apply, coe_spherePoint, coe_spherePoint,
-    NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply]
-
-end TrajectoryDomain
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]

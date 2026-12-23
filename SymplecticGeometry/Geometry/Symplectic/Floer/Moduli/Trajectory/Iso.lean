@@ -58,6 +58,9 @@ the coordinates `(s, t)` on it by the translation and rotation of each cylinder.
   read on the glued curve, and at the point with coordinates `(s, t)` of a cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff`: an isomorphism
   carries the components that are not cylinders to the components that are not cylinders.
+* `SymplecticGeometry.Floer.TrajectoryDomain.puncturedHomeomorph_spherePoint`: on a component
+  that is not a cylinder, the homeomorphism of punctured domains is the restriction of the
+  isomorphism to that component.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluedCurveHomeomorph_mem_punctured_iff`: the
   homeomorphism of glued curves induced by an isomorphism preserves the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_vertexEquiv` and
@@ -363,6 +366,19 @@ theorem puncturedHomeomorph_cylinderPoint (e : D.toTreeCurve.Iso D'.toTreeCurve)
         ((cylinderScaling e i * Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) :
           OnePoint ℂ)⟩ := by
   rw [coe_puncturedHomeomorph_apply, coe_cylinderPoint, gluedCurveHomeomorph_mk_cylinders_coe]
+
+/-- **On a sphere, the homeomorphism of punctured domains is the restriction to the component.**
+It carries the point `z` of a component `v` of `D` that is not a cylinder to the point
+`e.toIso.componentDiffeomorph v z` of the component `e.toIso.vertexEquiv v` of `D'`, which is not
+a cylinder either (`vertexEquiv_mem_range_cylinders_iff`). -/
+theorem puncturedHomeomorph_spherePoint (e : D.toTreeCurve.Iso D'.toTreeCurve) {v : D.V}
+    (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    puncturedHomeomorph e (D.spherePoint hv z) =
+      D'.spherePoint (mt (vertexEquiv_mem_range_cylinders_iff e).1 hv)
+        (e.toIso.componentDiffeomorph v z) := by
+  ext1
+  rw [coe_puncturedHomeomorph_apply, coe_spherePoint, coe_spherePoint,
+    NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply]
 
 /-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
 of the punctured domain lying on a component `v`, the coordinates `(s, t)` of its image are its
