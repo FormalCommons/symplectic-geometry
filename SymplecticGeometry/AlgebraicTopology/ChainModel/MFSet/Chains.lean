@@ -1253,6 +1253,8 @@ theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
       (PLCell.Iso.idxIso _).map_top (Y.faceCoeff g.idx s.val s.property z) =
       PLCell.Iso.orientationEquiv (f.iso (g.face s.val s.property).idx)
         (PLCell.Iso.idxIso _).map_top (Y.faceCoeff g.idx s.val s.property z) := rfl
+  -- Matching `h1` against the goal directly makes the elaborator unfold the transports of
+  -- orientations; `convert` matches the left sides, and `hoe` the right ones.
   convert h1 using 1
   exact (congrArg (Z.intChainsLof ((g.face s.val s.property).pushforward f)) hoe).symm
 
