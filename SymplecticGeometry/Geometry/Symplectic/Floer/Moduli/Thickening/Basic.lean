@@ -174,6 +174,17 @@ theorem faceMap_cylinderPoint {X : Type*} {k : ℕ} (u : D.punctured → X)
         simplexFaceRetract e (s (D.cylinderPoint i y))) := by
   rw [faceMap_def, cylinderCoord_cylinderPoint]
 
+/-- The value of `TrajectoryDomain.faceMap` at the point `z` of a component `v` that is not a
+cylinder: its circle coordinate there is that of the point of attachment of `v`
+(`TrajectoryDomain.cylinderCoord_spherePoint`). -/
+theorem faceMap_spherePoint {X : Type*} {k : ℕ} (u : D.punctured → X)
+    (s : D.punctured → Fin n → ℝ) (e : Fin (k + 1) → Fin (n + 1)) {v : D.V}
+    (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    D.faceMap u s e (D.spherePoint hv z) =
+      (u (D.spherePoint hv z), (OnePoint.cylinderCoord (D.attachmentPoint v)).2,
+        simplexFaceRetract e (s (D.spherePoint hv z))) := by
+  rw [faceMap_def, cylinderCoord_spherePoint]
+
 end TrajectoryDomain
 
 namespace PreTrajectory
@@ -212,12 +223,12 @@ theorem faceMap_eq_map {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain
 /-- **The map read through a face is smooth on a sphere**: on a component `v` of the domain that
 is not a cylinder, the map of a pre-trajectory read through a face `e` is smooth, since there it
 is the map of the sphere together with constant coordinates
-(`TrajectoryDomain.cylinderCoord_spherePoint`, `TrajectoryDomain.simplexCoord_spherePoint`). -/
+(`TrajectoryDomain.faceMap_spherePoint`, `TrajectoryDomain.simplexCoord_spherePoint`). -/
 theorem contMDiff_faceMap_spherePoint {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders) :
     ContMDiff 𝓘(ℝ, ℂ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin k → ℝ))) (⊤ : ℕ∞)
       (fun z ↦ x.faceMap e (x.domain.spherePoint hv z)) := by
-  simp only [faceMap_def, TrajectoryDomain.cylinderCoord_spherePoint,
+  simp only [← domain_faceMap, TrajectoryDomain.faceMap_spherePoint,
     TrajectoryDomain.simplexCoord_spherePoint, ← sphereMap_apply]
   exact (x.contMDiff_sphereMap hv).prodMk contMDiff_const
 
