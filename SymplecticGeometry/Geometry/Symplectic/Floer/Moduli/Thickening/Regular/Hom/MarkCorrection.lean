@@ -228,10 +228,6 @@ theorem markingIso_mk_cylinderExp (e : x.Iso y) (α : A)
       ⟨(e.markingIso α).toIso.vertexEquiv v,
         ((Complex.cylinderExp (r.1 + e.val.hom.cylinderShift i, (r.2 : AddCircle (1 : ℝ))) : ℂ) :
           OnePoint ℂ)⟩ := by
-  have ha : (TrajectoryDomain.cylinderScaling (PreTrajectory.Iso.domainIso e.val.hom) i : ℂ) =
-      Complex.cylinderExp (e.val.hom.cylinderShift i, 0) := by
-    rw [← PreTrajectory.Iso.cylinderCoord_cylinderScaling,
-      Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
   -- the components of the two segments are typed as subtypes of the components of the domains
   have hx (w : OnePoint ℂ) : x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ⟨v, w⟩ = ⟨v.val, w⟩ := TrajectoryDomain.segmentIncl_mk _ v w
@@ -243,8 +239,7 @@ theorem markingIso_mk_cylinderExp (e : x.Iso y) (α : A)
   refine y.domain.injective_segmentIncl (y.start_lt_stop α) ?_
   rw [segmentIncl_markingIso_apply, hx, hy, hv, ← AuxiliaryIso.coe_toIso,
     ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-    TrajectoryDomain.componentDiffeomorph_cylinders_coe, ha, ← Complex.cylinderExp_add,
-    Prod.mk_add_mk, zero_add, add_comm (PreTrajectory.Iso.cylinderShift _ i)]
+    PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp]
 
 /-- **The derivative of the restriction of an isomorphism along the cylinder coordinates.** If the
 point `z` of the segment of `α` lies on the cylinder `i` of `x`, at the position
