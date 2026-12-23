@@ -130,7 +130,7 @@ variable (D : TrajectoryDomain)
 /-- The triple of a map `u` and a simplex coordinate `s` on the punctured domain of `D`, read
 through the face `e` of the `n`-simplex: at `z` it is `u z`, the circle coordinate `t` of
 `TrajectoryDomain.cylinderCoord` at `z`, and `s z` read in the coordinates of the face by
-`simplexFaceRetract e`, a map from the punctured domain to `M × S¹ × ℝᵏ`. For the map and the
+`simplexFaceRetract e`, a map from the punctured domain to `X × S¹ × ℝᵏ`. For the map and the
 simplex coordinate of a pre-trajectory it is `PreTrajectory.faceMap`
 (`PreTrajectory.domain_faceMap`). -/
 def faceMap {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.punctured → Fin n → ℝ)
