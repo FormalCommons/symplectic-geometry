@@ -40,6 +40,11 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 * `SymplecticGeometry.IsBoxSemiflow.tendsto_flow_of_forall_flow_mem`: for a semiflow on the box
   that is continuous on `[0, 1] × box`, a limit of orbit segments in the box is one, and the flow
   passes to the limit along them.
+* `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball`: from a point of the open box that
+  `Φ 0` fixes, and along which `Φ` is continuous in time from the right at `0`, short orbit
+  segments stay in the closed box, and
+  `SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball_of_continuousOn` is the same for `Φ`
+  jointly continuous on `[0, 1] × box`.
 * `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
   and the group law holds on the box for all real times, as for a flow read through a chart
   (`Flow.exists_semiflow_prod_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)` are
@@ -197,6 +202,36 @@ theorem IsBoxSemiflow.tendsto_flow_of_forall_flow_mem (hΦ : IsBoxSemiflow Φ r)
     hseg.mono fun _ hi ↦ ⟨le_min hu.1 hi.1, min_le_right _ _⟩
   refine hQb (hQ u hu _ ?_ hστ) hστ
   simpa [min_eq_left hu.2] using (tendsto_const_nhds (x := u)).min hτ
+
+/-- **Short orbit segments from the open box stay in the box.** If `Φ 0` fixes a point `q` of
+the open box `‖x‖, ‖y‖ < r` and `s ↦ Φ s q` is continuous from the right at `0`, then for every
+time `t` close enough to `0` the orbit segment of `q` over `[0, t]` lies in the closed box. -/
+theorem eventually_forall_flow_mem_of_mem_ball {q : Eₛ × Eᵤ}
+    (hq : q ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (h₀ : Φ 0 q = q)
+    (hcont : ContinuousWithinAt (fun s ↦ Φ s q) (Ici 0) 0) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ u ∈ Icc 0 t,
+      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have hnhds : ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r ∈ 𝓝 (Φ 0 q) := by
+    rw [h₀]
+    exact (isOpen_ball.prod isOpen_ball).mem_nhds hq
+  obtain ⟨δ, hδ, hsub⟩ :=
+    mem_nhdsGE_iff_exists_Ico_subset.1 (hcont.preimage_mem_nhdsWithin hnhds)
+  filter_upwards [Iio_mem_nhds hδ] with t ht u hu
+  exact prod_mono ball_subset_closedBall ball_subset_closedBall (hsub ⟨hu.1, hu.2.trans_lt ht⟩)
+
+/-- **Short orbit segments from the open box stay in the box**, for `(t, x) ↦ Φ t x` continuous
+on `[0, 1]` times the closed box: the continuity in time at `q` that
+`SymplecticGeometry.eventually_forall_flow_mem_of_mem_ball` asks for follows. -/
+theorem eventually_forall_flow_mem_of_mem_ball_of_continuousOn {q : Eₛ × Eᵤ}
+    (hq : q ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (h₀ : Φ 0 q = q)
+    (hΦc : ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 p.2)
+      (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r))) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), ∀ u ∈ Icc 0 t,
+      Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have hqb := prod_mono ball_subset_closedBall ball_subset_closedBall hq
+  refine eventually_forall_flow_mem_of_mem_ball hq h₀ ?_
+  exact ((hΦc.comp (Continuous.prodMk_left q).continuousOn fun _ hs ↦ ⟨hs, hqb⟩) 0
+    ⟨le_rfl, zero_le_one⟩).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE zero_lt_one)
 
 /-- If `Φ 0` is the identity on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` and
 `Φ (a + b) x = Φ a (Φ b x)` for all real times `a`, `b` and every point `x` of the box such that
