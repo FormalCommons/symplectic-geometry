@@ -86,10 +86,10 @@ a target of `x` on the cylinder `i`: it is smooth, of period `1` in `t`, and van
 large. A step of `isRegularAt_of_hom`. -/
 private theorem cylinderTarget_comp_add (f : x ⟶ y) (i : Fin (x.domain.length + 1))
     (η : ∀ z : ℝ × ℝ, TangentSpace I (y.u (y.domain.cylinderPoint
-      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) z)))
+      (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i) z)))
     (hs : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
-      (⟨y.u (y.domain.cylinderPoint (Fin.cast (congrArg (· + 1)
-        (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) z), η z⟩ : TangentBundle I M))
+      (⟨y.u (y.domain.cylinderPoint (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i) z),
+        η z⟩ : TangentBundle I M))
     (hp : ∀ z : ℝ × ℝ, η (z.1, z.2 + 1) = η z)
     (hc : ∃ R : ℝ, ∀ z : ℝ × ℝ, R ≤ |z.1| → η z = 0) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) (fun z : ℝ × ℝ ↦
@@ -165,14 +165,14 @@ carried along `Iso.b_eq` to the points `x.b α`, then `y` is regular for `w`. -/
 theorem isRegularAt_of_hom (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α))
     (hx : x.IsRegularAt fun α ↦ Iso.b_eq f α ▸ w α) : y.IsRegularAt w := by
   set ε := f.val.hom.domainIso
-  set hlen := congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso ε)
+  set κ := TrajectoryDomain.cylinderIndexEquiv ε
   set c := f.val.hom.cylinderShift
   rw [isRegularAt_iff] at hx ⊢
   intro η ζ hηs hηp hηc hζs hζa
   -- the targets of `y`, pulled back to `x`
   let η' : ∀ (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ),
       TangentSpace I (x.u (x.domain.cylinderPoint i z)) := fun i z ↦
-    η (Fin.cast hlen i) (z.1 + c i, z.2)
+    η (κ i) (z.1 + c i, z.2)
   let ζ' : ∀ (a : {a // a ∉ range x.domain.cylinders}) (z : OnePoint ℂ),
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint a.prop z)) :=
     fun a z ↦ (ζ ⟨ε.toIso.vertexEquiv a.val,
@@ -185,11 +185,11 @@ theorem isRegularAt_of_hom (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Unfoldi
         a.prop⟩
     sphereTarget_comp_mfderiv f a.prop (ζ a') (hζs a') (hζa a')
   have hη' (i : Fin (x.domain.length + 1)) :=
-    cylinderTarget_comp_add f i (η (Fin.cast hlen i)) (hηs _) (hηp _) (hηc _)
+    cylinderTarget_comp_add f i (η (κ i)) (hηs _) (hηp _) (hηc _)
   obtain ⟨v, hvc, hvs⟩ := hx η' ζ' (fun i ↦ (hη' i).1) (fun i ↦ (hη' i).2.1)
     (fun i ↦ (hη' i).2.2) (fun a ↦ (hζ' a).1) (fun a ↦ (hζ' a).2)
   refine ⟨v.map f, fun i' z' ↦ ?_, fun a' z' ↦ ?_⟩
-  · obtain ⟨i, rfl⟩ : ∃ i, Fin.cast hlen i = i' := ⟨Fin.cast hlen.symm i', by simp⟩
+  · obtain ⟨i, rfl⟩ := κ.surjective i'
     obtain ⟨s, t⟩ := z'
     have hs : s = s - c i + c i := (sub_add_cancel s (c i)).symm
     rw [hs, cylinderLinearization_map f w v i, hvc i]
