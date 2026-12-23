@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Add
+import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Geometry.Symplectic.JHolomorphic.Line
 
 /-!
@@ -168,34 +169,8 @@ theorem tendstoUniformlyOn_loopC1Dist_Icc_add_one (hu : ∀ s t, u (s, t + 1) = 
 `(s, t) ↦ u (-s, t)` and `x` at `(s, t)` is that between `u` and `x` at `(-s, t)`. -/
 theorem loopC1Dist_comp_neg_fst (s t : ℝ) :
     loopC1Dist φ (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x s t = loopC1Dist φ u x (-s) t := by
-  -- The reflection `(s, t) ↦ (-s, t)` is a linear involution of norm at most one.
-  set L : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ :=
-    (ContinuousLinearEquiv.neg ℝ).prodCongr (ContinuousLinearEquiv.refl ℝ ℝ)
-  have hLv (v : ℝ × ℝ) : L v = (-v.1, v.2) := by simp [L, ContinuousLinearEquiv.prodCongr_apply]
-  have hnorm : ‖(L : ℝ × ℝ →L[ℝ] ℝ × ℝ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by simp [hLv, Prod.norm_def]
-  -- So composing with it preserves operator norms.
-  have hcompL (A : ℝ × ℝ →L[ℝ] V) : ‖A.comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ)‖ = ‖A‖ := by
-    have hle (A : ℝ × ℝ →L[ℝ] V) : ‖A.comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ)‖ ≤ ‖A‖ :=
-      (A.opNorm_comp_le _).trans (mul_le_of_le_one_right (norm_nonneg _) hnorm)
-    refine le_antisymm (hle A) ?_
-    have hA : (A.comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ)).comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ) = A := by
-      ext <;> simp [hLv]
-    calc ‖A‖ = ‖(A.comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ)).comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ)‖ := by rw [hA]
-      _ ≤ _ := hle _
-  have hcomp : (φ ∘ fun z : ℝ × ℝ ↦ u (-z.1, z.2)) = (φ ∘ u) ∘ L := by
-    funext z
-    simp [hLv]
-  -- The derivative of the stationary cylinder does not see the reflection.
-  have hB : ((ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) t)).comp
-      (L : ℝ × ℝ →L[ℝ] ℝ × ℝ) = (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) t) := by
-    ext <;> simp [hLv]
-  have hsub (A : ℝ × ℝ →L[ℝ] V) :
-      ‖A.comp (L : ℝ × ℝ →L[ℝ] ℝ × ℝ) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) t)‖ =
-        ‖A - (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ x) t)‖ := by
-    rw [← hcompL (A - _), ContinuousLinearMap.sub_comp, hB]
-  rw [loopC1Dist_def, loopC1Dist_def, hcomp, L.comp_right_fderiv, hLv, hsub]
+  rw [loopC1Dist_def, loopC1Dist_def]
+  exact congrArg _ (TauCeti.norm_fderiv_comp_neg_fst_sub_snd_smulRight (u := φ ∘ u) (z := (s, t)) _)
 
 /-! ### Convergence in `C¹` in the charts at the points of the limit loop -/
 
