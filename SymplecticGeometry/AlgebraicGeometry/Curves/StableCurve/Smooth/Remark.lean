@@ -940,8 +940,9 @@ omit [DecidableEq K] [DecidableEq M] in
 position `p` and a point `w` of the fibre over `p.1`, nodes allowed, for every quadruple `q` of
 `Option (K ⊕ M)` there are three labels `s` and a position `k` such that the coordinates
 `remarkMoveCoords s p w` of the labels of `q` are injective away from `k`, so that
-`coe_remarkMove_apply_eq_crossRatioExtend` applies. Where `q` has the extra mark `none`, `k` is its
-position: the point `w` may be a node or a mark, where its coordinate meets another one. -/
+`coe_remarkMove_apply_eq_crossRatioExtend` applies. The first three coordinates need not be
+distinct for any `s`, since the point `w` may be a node or a mark, where the coordinate of `none`
+meets that of another label. -/
 theorem exists_injOn_remarkMoveCoords (hp : p ∈ remarkPositions h) {w : Moduli (Option (K ⊕ M))}
     (hw : proj h w = p.1) (q : Fin 4 ↪ Option (K ⊕ M)) :
     ∃ (s : Fin 3 ↪ K ⊕ M) (k : Fin 4), InjOn (fun m ↦ remarkMoveCoords s p w (q m)) {k}ᶜ := by
