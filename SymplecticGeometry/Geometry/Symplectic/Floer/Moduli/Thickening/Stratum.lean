@@ -12,12 +12,17 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Pre
 /-!
 # Pre-trajectories broken at least as a stratum
 
-A stratum `𝔰` of the triple `Floer.trajectoryTriple hω harea hc σ p q h` of a trajectory of type
-`(σ, p, q)` keeps some vertices of `σ`, `Stratum.vertices`, and cuts the triple at pairs of a
-vertex `v` and a generator over `v`, its cut pairs `Stratum.cuts`. Through
-`Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair of a vertex `v` and a capped orbit of
-`σ.vertexH v`, the type of the orbits `PreTrajectory.orbit j` at the punctures of a
-pre-trajectory. A pre-trajectory `x` is broken at least as `𝔰` when
+Let `p` and `q` be capped orbits of the vertex Hamiltonians at the vertices `0` and `n` of `σ`. A
+stratum `𝔰` of their triple `Floer.trajectoryTriple hω harea hc σ p q h` keeps some vertices of
+`σ`, `Stratum.vertices`, and cuts the triple at pairs of a vertex `v` and a generator over `v`,
+its cut pairs `Stratum.cuts`. Through `Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair
+of a vertex `v` and a capped orbit of `σ.vertexH v`; forgetting the capping
+(`Floer.sigmaSolution`, through `Floer.DiscCappedOrbit.solution`) gives a vertex with a periodic
+solution, the type of the orbits `PreTrajectory.orbit j` at the punctures of a pre-trajectory.
+The pre-trajectories here are those of type `(σ, x, y, β)` with `x` and `y` the solutions of `p`
+and `q`, for any class `β` of cylinders from `y` to `x`: the generators of the triple are still
+capped by disc classes, so the condition below does not relate `β` to the cappings of `p` and
+`q`. A pre-trajectory `x` is broken at least as `𝔰` when
 
 * every flow line `x.flowLine i` lies in the face of the simplex spanned by `𝔰.vertices`: the
   barycentric coordinates (`simplexCoordsToBary`) of its points vanish at the other vertices;
@@ -37,16 +42,19 @@ at least as this stratum.
 
 The condition does not ask for the cut pairs at punctures in their order. The cut pairs of a
 stratum increase strictly in the lexicographic order of vertex and action
-(`Stratum.strictMono_toLex_cut`), while the orbits of a pre-trajectory run from `q` at the vertex
-`n` (`PreTrajectory.orbit_zero`) to `p` at the vertex `0` (`PreTrajectory.orbit_last`), and their
-vertices decrease (`PreTrajectory.antitone_fst_orbit`). So two cut pairs at different vertices
-can only be orbits at punctures in the reverse order of the pairs. Two cut pairs at the same
-vertex differ in action, and a pre-trajectory, which solves no equation, has no monotone action
-that would order the punctures where they occur; an order of punctures, such as the fields
-`start α < stop α` of a thickened trajectory, has to be asked for separately.
+(`Stratum.strictMono_toLex_cut`), while the orbits of a pre-trajectory run from the solution of
+`q` at the vertex `n` (`PreTrajectory.orbit_zero`) to that of `p` at the vertex `0`
+(`PreTrajectory.orbit_last`), and their vertices decrease (`PreTrajectory.antitone_fst_orbit`).
+So two cut pairs at different vertices can only be orbits at punctures in the reverse order of
+the pairs. Two cut pairs at the same vertex differ in action, and a pre-trajectory, which solves
+no equation, has no monotone action that would order the punctures where they occur; an order of
+punctures, such as the fields `start α < stop α` of a thickened trajectory, has to be asked for
+separately.
 
 ## Main definitions and results
 
+* `Floer.sigmaSolution σ c`: a pair of a vertex `v` of `σ` and a capped orbit of `σ.vertexH v`,
+  read as `v` with the solution of the capped orbit.
 * `Floer.PreTrajectory.IsBrokenAtLeast x 𝔰`: the pre-trajectory `x` is broken at least as `𝔰`,
   with `Floer.PreTrajectory.isBrokenAtLeast_iff` in terms of the cut points `Stratum.cut i`.
 * `Floer.PreTrajectory.isBrokenAtLeast_top`: every pre-trajectory is broken at least as the top
@@ -58,7 +66,8 @@ that would order the punctures where they occur; an order of punctures, such as 
 * `Floer.PreTrajectory.IsBrokenAtLeast.exists_orbit_eq_place_start` and
   `Floer.PreTrajectory.IsBrokenAtLeast.exists_orbit_eq_place_stop`: for an index
   `a : Stratum.atlasIndex Abar 𝔰`, the two ends of its place `Stratum.atlasIndex.place a`, read as
-  pairs of a vertex and a capped orbit, are orbits of a pre-trajectory broken at least as `𝔰`.
+  pairs of a vertex and the solution of a capped orbit, are orbits of a pre-trajectory broken at
+  least as `𝔰`.
 
 ## References
 
@@ -108,10 +117,11 @@ theorem sigmaSolution_mk (v : Fin (n + 1)) (c : DiscCappedOrbit ω (σ.vertexH v
 
 namespace PreTrajectory
 
-/-- A pre-trajectory `x` of type `(σ, p, q)` is **broken at least as** a stratum `𝔰` of the triple
-of the trajectory when its flow lines lie in the face of the simplex spanned by the vertices of
-`𝔰`, and every cut pair of `𝔰`, read through `orbitGeneratorsSigmaEquiv` as a vertex `v` of `σ`
-with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`.
+/-- A pre-trajectory `x` of type `(σ, p.solution, q.solution, β)` is **broken at least as** a
+stratum `𝔰` of the triple of `p` and `q` when its flow lines lie in the face of the simplex
+spanned by the vertices of `𝔰`, and every cut pair of `𝔰`, read through
+`orbitGeneratorsSigmaEquiv` as a vertex `v` of `σ` with a capped orbit of `σ.vertexH v` and then
+by `sigmaSolution` as `v` with a periodic solution, is the orbit `x.orbit j` at some puncture `j`.
 
 It does not ask for the cut pairs at punctures in their order: on different vertices the order
 is forced by `antitone_fst_orbit`, on one vertex it is not. -/
@@ -157,7 +167,7 @@ lemma IsBrokenAtLeast.exists_orbit_eq (hx : x.IsBrokenAtLeast 𝔰)
 
 /-- The orbits of a pre-trajectory broken at least as `𝔰` lie over vertices that `𝔰` keeps: each
 of them is at the start vertex of a flow line, which lies in the face spanned by these vertices,
-or is `p` at the vertex `0`. -/
+or is the solution of `p` at the vertex `0`. -/
 theorem IsBrokenAtLeast.fst_orbit_mem_vertices (hx : x.IsBrokenAtLeast 𝔰)
     (j : Fin (x.domain.length + 2)) : (x.orbit j).1 ∈ 𝔰.vertices := by
   obtain ⟨i, rfl⟩ | rfl := Fin.eq_castSucc_or_eq_last j
@@ -169,17 +179,16 @@ theorem IsBrokenAtLeast.fst_orbit_mem_vertices (hx : x.IsBrokenAtLeast 𝔰)
 
 variable (x) in
 /-- Every pre-trajectory is broken at least as the top stratum: it keeps every vertex, and its cut
-pairs are `p` at the first vertex, the orbit of `x` at the last puncture, and `q` at the last
-vertex, its orbit at the puncture `0`. -/
+pairs are `p` at the first vertex, whose solution is the orbit of `x` at the last puncture, and
+`q` at the last vertex, whose solution is its orbit at the puncture `0`. -/
 theorem isBrokenAtLeast_top :
     x.IsBrokenAtLeast (Stratum.top (trajectoryTriple hω harea hc σ p q h)) where
   simplexCoordsToBary_flowLine_eq_zero _ _ _ hv := (hv (by rw [Stratum.vertices_top]; trivial)).elim
   image_cuts_subset := by
     rw [Stratum.cuts_top, Set.image_pair, Set.pair_subset_iff]
-    exact ⟨⟨Fin.last _, x.orbit_last.trans
-      (by rw [orbitGeneratorsSigmaEquiv_mk_p, sigmaSolution_mk])⟩,
-      ⟨0, x.orbit_zero.trans
-      (by rw [orbitGeneratorsSigmaEquiv_mk_q, sigmaSolution_mk])⟩⟩
+    exact
+      ⟨⟨Fin.last _, x.orbit_last.trans (by rw [orbitGeneratorsSigmaEquiv_mk_p, sigmaSolution_mk])⟩,
+        ⟨0, x.orbit_zero.trans (by rw [orbitGeneratorsSigmaEquiv_mk_q, sigmaSolution_mk])⟩⟩
 
 /-- Going up in the order on strata keeps a pre-trajectory broken at least as the stratum: a
 larger stratum keeps more vertices and has fewer cut pairs. -/
@@ -188,8 +197,8 @@ theorem IsBrokenAtLeast.mono (hx : x.IsBrokenAtLeast 𝔰) (h𝔰 : 𝔰 ≤ �
     hx.simplexCoordsToBary_flowLine_eq_zero i s v fun h ↦ hv (Stratum.vertices_subset_of_le h𝔰 h)
   image_cuts_subset := (Set.image_mono (Stratum.cuts_subset_of_le h𝔰)).trans hx.image_cuts_subset
 /-- A pre-trajectory broken at least as `𝔰` has as an orbit the first end of the place of each
-index of `Stratum.atlasIndex Abar 𝔰`, its first vertex with the generator there, read as a capped
-orbit. -/
+index of `Stratum.atlasIndex Abar 𝔰`, its first vertex with the generator there, read as a vertex
+with the solution of a capped orbit. -/
 theorem IsBrokenAtLeast.exists_orbit_eq_place_start
     {Abar : Triple (orbitGenerators hω harea hc) → Type*}
     (hx : x.IsBrokenAtLeast 𝔰) (a : Stratum.atlasIndex Abar 𝔰) :
@@ -198,8 +207,8 @@ theorem IsBrokenAtLeast.exists_orbit_eq_place_start
   hx.exists_orbit_eq (Stratum.sigma_mk_mem_cuts_of_mem_placesAbove a.place_mem_placesAbove)
 
 /-- A pre-trajectory broken at least as `𝔰` has as an orbit the last end of the place of each
-index of `Stratum.atlasIndex Abar 𝔰`, its last vertex with the generator there, read as a capped
-orbit. -/
+index of `Stratum.atlasIndex Abar 𝔰`, its last vertex with the generator there, read as a vertex
+with the solution of a capped orbit. -/
 theorem IsBrokenAtLeast.exists_orbit_eq_place_stop
     {Abar : Triple (orbitGenerators hω harea hc) → Type*}
     (hx : x.IsBrokenAtLeast 𝔰) (a : Stratum.atlasIndex Abar 𝔰) :

@@ -175,7 +175,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
 
-/-- **A marked thickened Floer trajectory** of type `(σ, p, q)` over the stratum `𝔰`, for the
+/-- **A marked thickened Floer trajectory** of type `(σ, p, q, β)` over the stratum `𝔰`, for the
 finite set `A` of data, with `r'` extra marks: a stable thickened trajectory together with marks
 `marks` on its domain labelled by `Fin 2 ⊕ Fin r'`, such that
 
@@ -404,8 +404,8 @@ end MarkedThickenedTrajectory
 
 /-! ### The classes of marked thickened trajectories -/
 
-/-- **The classes of marked thickened trajectories** of type `(σ, p, q)` over the stratum `𝔰`, for
-the finite set `A` of data, with `r'` extra marks: the quotient by isomorphism in their groupoid
+/-- **The classes of marked thickened trajectories** of type `(σ, p, q, β)` over the stratum `𝔰`,
+for the finite set `A` of data, with `r'` extra marks: the quotient by isomorphism in their groupoid
 (`CategoryTheory.Groupoid.IsoClasses`), with the API of that construction, as `markedModuli` is
 for marked trajectories. -/
 abbrev markedThickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))

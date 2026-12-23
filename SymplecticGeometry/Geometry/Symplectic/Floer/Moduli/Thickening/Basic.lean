@@ -24,10 +24,13 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 /-!
 # Thickened Floer trajectories
 
-A thickened trajectory ([Pardon2016], Definition 10.3.2) over a stratum `𝔰` of the triple
-`Floer.trajectoryTriple hω harea hc σ p q h` of a trajectory of type `(σ, p, q)`, for a finite set
-`A` of indices `α` of `Stratum.atlasIndex Abar 𝔰` with `Abar t = Floer.ThickeningDatum ω t.n`, is
-a pre-trajectory (`Floer.PreTrajectory`) broken at least as `𝔰`
+Let `p` and `q` be capped orbits of the vertex Hamiltonians at the vertices `0` and `n` of `σ`,
+and `β` a class of cylinders from the solution of `q` to that of `p`
+(`Floer.DiscCappedOrbit.solution`). A thickened trajectory of type `(σ, p, q, β)`
+([Pardon2016], Definition 10.3.2) over a stratum `𝔰` of the triple
+`Floer.trajectoryTriple hω harea hc σ p q h`, for a finite set `A` of indices `α` of
+`Stratum.atlasIndex Abar 𝔰` with `Abar t = Floer.ThickeningDatum ω t.n`, is a pre-trajectory
+(`Floer.PreTrajectory`) of type `(σ, p.solution, q.solution, β)` broken at least as `𝔰`
 (`Floer.PreTrajectory.IsBrokenAtLeast`) together with, for each `α ∈ A`:
 
 * punctures `start α < stop α` at which the orbits are the two ends of the place of `α`; the part
@@ -284,15 +287,17 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
 
-/-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, p, q)` over a
-stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ p q h`, for a finite set `A` of indices
-`α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
-`α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory with domain `D`, map `u` and
-flow lines `ℓ i`, broken at least as `𝔰`, with, for each `α ∈ A`,
+/-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, p, q, β)` over
+a stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ p q h`, for a finite set `A` of
+indices `α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
+`α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory of type
+`(σ, p.solution, q.solution, β)` with domain `D`, map `u` and flow lines `ℓ i`, broken at least
+as `𝔰`, with, for each `α ∈ A`,
 
 * punctures `start α < stop α` at which the orbits are the last and the first end of the place of
-  `α`, read through `orbitGeneratorsSigmaEquiv`, since the orbits run from `q` at the puncture
-  `0` to `p` at the last one; the segment of `α` is `D.segment (start α) (stop α) _`;
+  `α`, read through `orbitGeneratorsSigmaEquiv` and `sigmaSolution`, since the orbits run from
+  the solution of `q` at the puncture `0` to that of `p` at the last one; the segment of `α` is
+  `D.segment (start α) (stop α) _`;
 * a marking `marking α` of the segment by `Fin 2 ⊕ Fin r`, `r` the number of extra marks of the
   datum, whose marks `inl` are the two marks of the segment;
 * transversality to the divisor of the datum of the map `(u, t, ℓ)` on each component of the
@@ -334,11 +339,11 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
   stop (α : A) : Fin (domain.length + 2)
   start_lt_stop (α : A) : start α < stop α
   /-- The orbit at the start of the segment of a datum is the last end of its place, the generator
-  over its last vertex: the orbits run from `q` to `p`. -/
+  over its last vertex, read as a periodic solution: the orbits run from `q` to `p`. -/
   orbit_start (α : A) : orbit (start α) = sigmaSolution σ
     (orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩)
   /-- The orbit at the stop of the segment of a datum is the first end of its place, the generator
-  over its first vertex. -/
+  over its first vertex, read as a periodic solution. -/
   orbit_stop (α : A) : orbit (stop α) = sigmaSolution σ
     (orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e 0, α.val.place.p⟩)
   /-- The marking of the segment of a datum by its two marks and its extra marks. -/
@@ -1029,7 +1034,7 @@ end ThickenedTrajectory
 
 /-! ### The thickened spaces -/
 
-/-- **The thickened space of Floer trajectories** of type `(σ, p, q)` over the stratum `𝔰`, for a
+/-- **The thickened space of Floer trajectories** of type `(σ, p, q, β)` over the stratum `𝔰`, for a
 finite set `A` of data: the isomorphism classes of stable thickened trajectories, the quotient of
 the stable thickened trajectories by isomorphism in the groupoid of thickened trajectories
 (`CategoryTheory.ObjectProperty.IsoClasses` of `ThickenedTrajectory.IsStable`), as
