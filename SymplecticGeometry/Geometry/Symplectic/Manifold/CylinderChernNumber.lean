@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
-import TauCeti.Topology.Homotopy.TimeReparam
+import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 
 /-!
 # The Chern number of the torus glued from two cylinders
@@ -32,14 +33,17 @@ class `ContinuousMap.Homotopy.cylinderHomologyClass w w'` of the two cylinders:
 
 On the unit square the glued map is the cylinder `w.symm.trans w'` from `y` to itself,
 reparametrized in the homotopy parameter by `Path.transReparam id id`
-(`TauCeti.rectangleTrans_apply_eq_ite`). Read as a loop of free loops at `y`, that cylinder sweeps
-out the glued torus with its two coordinates exchanged, so the clutching number changes sign
+(`ContinuousMap.Homotopy.reparamTime_symm_trans_apply_eq_rectangleTrans`). Read as a loop of
+free loops at `y`, that cylinder sweeps out the glued torus with its two coordinates exchanged,
+so the clutching number changes sign
 (`TauCeti.torusClutchingNumber_comp_squareSwap`), and it is the Chern homomorphism on the torus
 class of that loop (`IsNondegenerate.chernHomologyHom_freeLoopTorusClassHom`). That torus class is
 minus the class of the cylinder against the constant one
 (`ContinuousMap.Homotopy.freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup`), which is the
-class of `w'` against `w`, since a reparametrization does not change the class (Tau Ceti's
-`ContinuousMap.Homotopy.Homotopic.of_reparam`).
+class of `w'` against `w`: a reparametrization does not change the class
+(`ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left`), and the class of
+`w.symm.trans w'` against the constant cylinder is that of `w'` against `w`
+(`ContinuousMap.Homotopy.cylinderHomologyClass_symm_trans_refl`).
 
 The identification of the glued square with the reparametrized cylinder `w.symm.trans w'` follows
 the proof of Tau Ceti's
@@ -91,26 +95,16 @@ theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
     torusClutchingNumber G' (J.toContMDiff n).toContinuousComplexStructure.Fiber T =
       h.chernHomologyHom G (w'.cylinderHomologyClass w) := by
   rw [Homotopy.cylinderHomologyClass_swap, map_neg]
-  set ū := u ∘ Prod.map (fun s ↦ 1 - s) id
-  have hglue (t : ℝ) : ū (1, t) = u' (0, t) := by simp [ū, h₀]
   -- On the unit square `T` is the cylinder `w.symm.trans w'` from `y` to itself, reparametrized
   -- by `Path.transReparam id id`.
   let v := (w.symm.trans w').reparamTime (Path.transReparam id id)
     Path.continuous_transReparam_id_id
-    (Path.transReparam_zero (by simp)) (Path.transReparam_one (by simp))
+    (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl)
   -- The class of `v` against the constant cylinder is that of `w'` against `w`.
   have hv :
       v.cylinderHomologyClass (ContinuousMap.Homotopy.refl y) = w'.cylinderHomologyClass w := by
-    have hv₀ : v.cylinderHomologyClass (w.symm.trans w') = 0 :=
-      Homotopy.cylinderHomologyClass_eq_zero_of_homotopic
-        (Homotopy.Homotopic.of_reparam (Path.transReparam id id)
-          Path.continuous_transReparam_id_id
-          (Path.transReparam_zero (by simp)) (Path.transReparam_one (by simp))
-          fun s t ↦ Homotopy.reparamTime_apply _ _ _ _ (s, t)).symm
-    rw [← Homotopy.cylinderHomologyClass_add_cylinderHomologyClass _ (w.symm.trans w'), hv₀,
-      zero_add]
-    simpa using (Homotopy.cylinderHomologyClass_trans_symm_refl w.symm w'.symm).trans
-      (Homotopy.cylinderHomologyClass_symm_symm w w')
+    rw [Homotopy.cylinderHomologyClass_reparamTime_left,
+      Homotopy.cylinderHomologyClass_symm_trans_refl]
   have hclass : w.cylinderHomologyClass w' = freeLoopTorusClassHom M _ (Additive.ofMul
       (HomotopyGroup.homeomorphEquiv (AddCircle.freeLoopHomeomorphCircle M) y
         v.toHomotopyGroup)) := by
@@ -129,13 +123,9 @@ theorem IsNondegenerate.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom
     Function.comp_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
     _root_.GenLoop.map_apply, GenLoop.coe_coe,
     ContinuousMap.coe_mk, AddCircle.freeLoopHomeomorphCircle_apply,
-    homeomorphCircle_symm_unitToCircle, Homotopy.equivGenLoop_apply, v,
-    Homotopy.reparamTime_apply, hT, rectangleTrans_apply_eq_ite hglue]
-  rw [Homotopy.trans_apply]
-  split_ifs with hz
-  · rw [Homotopy.symm_apply, hw _ _ (z 1).property]
-    simp [ū, unitInterval.symm]
-  · rw [hw' _ _ (z 1).property]
+    homeomorphCircle_symm_unitToCircle, Homotopy.equivGenLoop_apply, hT]
+  exact (Homotopy.reparamTime_symm_trans_apply_eq_rectangleTrans w w' h₀ hw hw' _
+    (z 1).property).symm
 
 end TauCeti.SmoothTwoForm
 
