@@ -21,7 +21,7 @@ from a manifold `C` to that smooth locus, consider the map
 `f (c, z) := (c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) (lift z))`
 on the product of the thickened space of `A` with `C`, and the fibre coordinate
 `ψ z := (σ.symm (lift z)).2`. `Thickening/ChartRead.lean` proves that `f` is continuous
-(`thickened.continuousAt_chartRead_fiberTransport`); this file proves that its slices
+(`PresentedMap.continuousAt_chartRead_fiberTransport`); this file proves that its slices
 `f (c, ·)` are differentiable, with derivatives continuous in `(c, z)`: the `C¹` regularity
 along the chart in the proof of [Pardon2016], Theorem 9.2.10, which the library proves through
 fibre charts in place of the route of [Pardon2016], Proposition B.11.5.
@@ -71,7 +71,8 @@ space:
   normalization of `x` and `z'` of that of `x₀`, off the flag points, such that `x` assigns to
   `z` the transport of the lift of `z'`, the differential of `x.u` at `z` has the same range as
   that of the slice `f (c, ·)` at `z'`. Near `z`, the map `x.u` is the map read in the chart at
-  `c` along `σ` over `x.b α`, after the fibre coordinate of `x` (`thickened.chartRead_mk`), and
+  `c` along `σ` over `x.b α`, after the fibre coordinate of `x`
+  (`PresentedMap.chartRead_eq_of_mem`), and
   `f (c, ·)` is the same map after the fibre coordinate of `x₀`; both fibre coordinates are local
   diffeomorphisms off the flag points
   (`SymplecticGeometry.CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`),

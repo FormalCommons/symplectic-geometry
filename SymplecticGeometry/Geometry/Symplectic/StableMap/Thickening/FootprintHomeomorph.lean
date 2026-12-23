@@ -38,7 +38,7 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   normalization with Tau Ceti's scoped manifold structure on it. The regularity of the slices of
   `f` comes from
   `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
-  the continuity of `f` from `thickened.continuousAt_chartRead_fiberTransport`, and the
+  the continuity of `f` from `PresentedMap.continuousAt_chartRead_fiberTransport`, and the
   transversality at `c₀` from the slice there being `x₀.u`.
 * `SymplecticGeometry.StableMap.thickened.exists_transverse_continuation_chartPoint`: the same
   point, read in the total space of the chart of `α` and stated for every representative of
@@ -47,7 +47,8 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   (`SymplecticGeometry.NodalCurveFamily.exists_fibreChart`) supplies the map `f`; the continued
   point is transported along `σ`; an open set `W` of the total space around
   `x₀.chartPoint α z₀` is cut out by the fibre coordinate of `σ`, which is a local
-  diffeomorphism on the normalization of `x₀`; `thickened.chartRead_mk` turns the statement on
+  diffeomorphism on the normalization of `x₀`;
+  `PresentedMap.chartRead_eq_of_mem` turns the statement on
   the normalization of `x₀` into one for any representative `x`; and
   `ThickenedMap.range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport` carries
   transversality over to `x.u`.
@@ -64,8 +65,8 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   every representative of every class in `O` is transverse to that divisor, with the points that
   it sends into the divisor exactly those whose points in the chart are the `ζ k c`. Each point
   is followed by `thickened.exists_transverse_continuation_chartPoint`, inside disjoint
-  neighbourhoods; `thickened.eventually_inter_subset`, with the closed set of the points over the
-  divisor, rules out other points near `c₀`, and `thickened.eventually_forall_u_notMem` keeps the
+  neighbourhoods; `PresentedMap.eventually_inter_subset`, with the closed set of the points over the
+  divisor, rules out other points near `c₀`, and `PresentedMap.eventually_forall_u_notMem` keeps the
   boundary of the divisor missed.
 * `SymplecticGeometry.StableMap.ThickenedMap.newMarkingIso`: for a thickened map `x` and a
   position `(x.b α, y)` of new marks of the chart of `α` (`CurveChart.newMarkPositions`), the

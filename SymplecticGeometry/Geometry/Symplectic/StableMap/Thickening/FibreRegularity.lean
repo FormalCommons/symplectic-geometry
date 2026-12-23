@@ -31,23 +31,24 @@ which the library proves through fibre charts in place of the route of [Pardon20
 Proposition B.11.5.
 
 * `SymplecticGeometry.StableMap.thickened.snd_graphPoint_mem_smoothLocus`: over the base, no
-  `γ`-coordinate of `graphPoint A α c y` is a node (from
+  `γ`-coordinate of `(c.toPresented A).graphPoint α y` is a node (from
   `ThickenedMap.chartPoint_mem_smoothLocus_iff`).
 * `SymplecticGeometry.StableMap.thickened.graphCoord A α σ c w`: the graph coordinates `W_c w`
   along a fibre chart `σ : B × ℂ → Y` of the family of `α`, such as
-  `NodalCurveFamily.exists_fibreChart` gives: the point `graphPoint A α c (σ (b, w))` with
-  `b = chartBase A α c`. Its first coordinate is the map `u` read in the chart, and its
+  `NodalCurveFamily.exists_fibreChart` gives: the point
+  `(c.toPresented A).graphPoint α (σ (b, w))` with
+  `b = (c.toPresented A).b α`. Its first coordinate is the map `u` read in the chart, and its
   `γ`-coordinates are the points `v_γ w` of the charts of the other data. Over the base, these lie
   in the smooth locus of the family of `γ` (`thickened.snd_graphCoord_mem_smoothLocus`), where a
   fibre chart of that family reads them in `ℂ`. Where `σ (b, w)` lies over `b`, the
   `α`-coordinate is that point itself, which `σ` reads as `w` (`thickened.snd_graphCoord_self`).
 
-For the topology of the thickened space, from `thickened.continuousAt_graphPoint`:
+For the topology of the thickened space, from `PresentedMap.continuousAt_graphPoint`:
 
 * `SymplecticGeometry.StableMap.thickened.continuousAt_graphCoord`: `(c, w) ↦ W_c w` is jointly
-  continuous where `chartBase A α c` and `w` lie in the box of `σ`, and
+  continuous where `(c.toPresented A).b α` and `w` lie in the box of `σ`, and
   `SymplecticGeometry.StableMap.thickened.continuousAt_graphCoord_of_mem_source`: the same where
-  `(chartBase A α c, w)` lies in the source of a partial diffeomorphism `σ` over the base.
+  `((c.toPresented A).b α, w)` lies in the source of a partial diffeomorphism `σ` over the base.
 * `SymplecticGeometry.StableMap.thickened.eventually_forall_graphCoord_mem` and
   `SymplecticGeometry.StableMap.thickened.tendstoUniformlyOn_graphCoord`: on a compact set `K` of
   the box, the maps `W_c` stay in any open set that contains `W_{c₀} '' K` for `c` near `c₀`, and
@@ -132,7 +133,8 @@ local diffeomorphism (`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLif
 
 * `SymplecticGeometry.StableMap.thickened.graphCoordInCharts_comp_eventuallyEq`: near such a
   point `z`, the graph coordinates in charts after `ψ_α` are `(v, u')`, by
-  `thickened.graphPoint_mk`; so near `ψ_α z` they are `(v, u')` after the local inverse of `ψ_α`
+  `PresentedMap.graphPoint_eq_of_mem`; so near `ψ_α z`
+  they are `(v, u')` after the local inverse of `ψ_α`
   (`SymplecticGeometry.StableMap.thickened.graphCoordInCharts_eventuallyEq_comp_localInverse`).
 * `SymplecticGeometry.StableMap.thickened.differentiableAt_graphCoordInCharts` and
   `SymplecticGeometry.StableMap.thickened.isComplexLinear_fderiv_graphCoordInCharts`: the graph

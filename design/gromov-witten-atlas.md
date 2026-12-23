@@ -1085,14 +1085,17 @@ differentiated in the base.
      `Geometry/Manifold/Submersion/FiberChart.lean`, carries the fibre over
      `b₀` to the fibre over `b`, on the image of `σ`: `y ↦ σ (b, (σ⁻¹ y).2)`, a
      diffeomorphism between open sets of the two fibres.
-   - `thickened.chartBase A α : thickened A → α.val.chart.B`, the class of
-     `x.b α` (well defined by `b_eq_of_hom`), and
-     `thickened.chartRead A α c : α.val.chart.Y → M`: at a point `y` over
-     `chartBase A α c` that is not a node, the first coordinate of the
-     unique point of `chartImage` whose `α`-coordinate is `incl y`;
-     elsewhere any fixed value. `chartRead_mk`: for a representative `x`,
-     `chartRead A α (mk x) y = x.u z` when `chartPoint x α z = incl y`.
-     Both in `Thickening/ChartRead.lean`, which imports
+   - For a presented map `x` (step 3 of *Every Gromov neighbourhood
+     contains one of Pardon's sets*), `PresentedMap.chartRead x α :
+     α.val.chart.Y → M`: at a point `y` over `x.b α` that is not a node,
+     the first coordinate of the unique point of `x.chartImage` whose
+     `α`-coordinate is `incl y`; elsewhere any fixed value.
+     `PresentedMap.chartRead_eq_of_chartPoint_eq`: `x.chartRead α y = x.u z`
+     when `x.chartPoint α z = incl y`. A point `c` of `thickened A` is read
+     through `thickened.toPresented A c`, whose point of the base
+     `(thickened.toPresented A c).b α` is that of every representative
+     (`thickened.b_toPresented_mk`). In
+     `Thickening/ChartRead.lean`, which imports
      `Thickening/Topology.lean` and `StableMap/FibreChart.lean`.
    - `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
      in `Thickening/SliceRegularity.lean`, next to the new file
@@ -1231,18 +1234,18 @@ differentiated in the base.
       derivatives at `(c₀, z₀)`. Each slice is smooth near `z₀`, since
       the maps of thickened maps are smooth and `σ` is a diffeomorphism.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
-   `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
-   `chartImage` under the projection to the base of `α` is the point
-   `chartBase`, and the image of a compact set under a continuous map is
+   `PresentedMap.continuous_b`, in `Thickening/Presented.lean`, since the
+   image of `chartImage` under the projection to the base of `α` is the
+   point `b α`, and the image of a compact set under a continuous map is
    continuous for the Vietoris topology; and
-   `thickened.continuousAt_chartRead_fiberTransport`: `f` above is
+   `PresentedMap.continuousAt_chartRead_fiberTransport`: `f` above is
    continuous at `(c₀, z₀)`, and continuous in `c` at points near it (the
    hypotheses `hf` and `hfp` of the continuation lemma), from the upper
    half of the Vietoris topology, the continuity of `σ` and the fact
    that the `α`-coordinates of `chartImage c` fill the fibre over
    `chartBase A α c`,
    since `chartImage c₀` is the graph of a continuous function on the
-   compact fibre. Also `thickened.eventually_inter_subset`: for a
+   compact fibre. Also `PresentedMap.eventually_inter_subset`: for a
    closed `S ⊆ M × ((γ : A) → γ.val.chart.X)` and an open
    `W ⊆ α.val.chart.X` containing the `α`-coordinates of the points of
    `chartImage c₀` in `S`, eventually near `c₀` every point of
