@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 
 /-!
 # The orientation module of a stratum of a cell
@@ -25,9 +26,9 @@ in positive dimension these generators are the coherent orientations of the subc
 which the chains of a cell and the incidence signs between its strata are built; it is general
 chain-model infrastructure, not tied to circle actions.
 
-For the standard simplex, the orientation module of the face `V` is spanned by the cell of `V`
-itself; for the model circle, it is the module of `1`-cycles of the boundary of the standard
-`2`-simplex.
+For the standard simplex on a finite linearly ordered type, the orientation module of the face
+`V` is spanned by the cell of `V` itself; for the model circle, it is the module of `1`-cycles
+of the boundary of the standard `2`-simplex.
 
 For strata `s` of `X` and `t` of `Y`, the subcomplex of the stratum `(s, t)` of the product cell
 `X.prod Y` is the staircase product of those of `s` and `t`, so its orientation module is the
@@ -56,7 +57,8 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_val_ofEq_cast`: a relative top cycle of the
   subcomplex of `s` in a degree equal to `X.dim s`, read in the orientation module of `s`, keeps
   its function on finite sets of vertices.
-* `SymplecticGeometry.PLCell.simplex_orientation`, `SymplecticGeometry.PLCell.circle_orientation`:
+* `SymplecticGeometry.PLCell.stdSimplex_orientation`,
+  `SymplecticGeometry.PLCell.circle_orientation`:
   the orientation modules of the standard simplex and of the model circle.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_orientationProd_tmul`: the value of
   `SymplecticGeometry.PLCell.orientationProd` on pure tensors, as a function on finite sets of
@@ -223,14 +225,15 @@ end Prod
 
 /-! ### Examples -/
 
-/-- The orientation module of the face `V` of the standard simplex is spanned by the cell of `V`
-itself, with coefficient `1`. -/
-theorem simplex_orientation {n : ℕ} (V : (simplex n).Idx) :
-    (simplex n).orientation V =
-      Submodule.span ℤ {Finsupp.single (simplexTopCell (k := (simplex n).dim V)
+/-- The orientation module of the face `V` of the standard simplex on `ι` is spanned by the cell
+of `V` itself, with coefficient `1`. -/
+theorem stdSimplex_orientation {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
+    (V : (stdSimplex ι).Idx) :
+    (stdSimplex ι).orientation V =
+      Submodule.span ℤ {Finsupp.single (simplexTopCell (k := (stdSimplex ι).dim V)
         (Nat.sub_add_cancel V.property.card_pos).symm) 1} :=
-  -- `(simplex n).subcomplex V` is `simplex V.val` by definition (`simplex_subcomplex`); it is
-  -- matched by unification, since a rewrite would change the type of the chains.
+  -- `(stdSimplex ι).subcomplex V` is `simplex V.val` by definition (`stdSimplex_subcomplex`); it
+  -- is matched by unification, since a rewrite would change the type of the chains.
   (orientation_def V).trans (span_single_simplexTopCell_eq_relativeTopCycles _).symm
 
 /-- The orientation module of the model circle is the module of integral `1`-cycles of the
