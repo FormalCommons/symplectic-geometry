@@ -279,19 +279,12 @@ theorem area_trans (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun 
   have h₀ (t : ℝ) : u₁ (1, t) = u₂ (0, t) := by
     rw [hu₂.apply_zero]
     simpa using (hw₁ 1 t).symm
-  -- The glued map is `w₁.trans w₂` reparametrized by `Path.transReparam id id`, for every `t`:
-  -- `ContinuousMap.Homotopy.reparamTime_trans_apply_eq_rectangleTrans` has this only for
-  -- `t ∈ [0, 1]`, and `area_eq` asks for it on all of `ℝ`, which holds here since `w₁` and `w₂`
-  -- agree with `u₁` and `u₂` for every `t`.
+  -- The glued map is `w₁.trans w₂` reparametrized by `Path.transReparam id id`, for every `t`.
   let w := (w₁.trans w₂).reparamTime (Path.transReparam id id)
     Path.continuous_transReparam_id_id (Path.transReparam_zero le_rfl)
     (Path.transReparam_one le_rfl)
-  have hw (s : unitInterval) (t : ℝ) : w (s, t) = rectangleTrans u₁ u₂ (s, t) := by
-    rw [rectangleTrans_apply_eq_ite h₀, ContinuousMap.Homotopy.reparamTime_apply,
-      ContinuousMap.Homotopy.trans_apply]
-    split_ifs
-    · rw [hw₁]
-    · rw [hw₂]
+  have hw (s : unitInterval) (t : ℝ) : w (s, t) = rectangleTrans u₁ u₂ (s, t) :=
+    ContinuousMap.Homotopy.reparamTime_trans_apply_eq_rectangleTrans _ _ h₀ (hw₁ · t) (hw₂ · t) s
   have hwβ : mk w = mk (w₁.trans w₂) := mk_eq_mk_iff.2 (by
     rw [ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left,
       ContinuousMap.Homotopy.cylinderHomologyClass_self])
