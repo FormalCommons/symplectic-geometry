@@ -42,7 +42,7 @@ The continued mark is then the only such point in the whole neighbourhood
 (`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_cylinder_mem_markNbhd`).
 The uniqueness near the mark extends to all of `markNbhd` by the argument away from the mark
 shared with the sphere case
-(`ThickenedTrajectory.Variation.eventually_mem_markNbhd_and_mem_divisorPoints_iff`). This adapts
+(`ThickenedTrajectory.Variation.eventually_markNbhd_inter_divisorPoints_eq`). This adapts
 the proof of
 `SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd` to the
 segment of a datum and to the map read through a face.
@@ -121,10 +121,8 @@ theorem exists_continuation_extraMark_cylinder_mem_markNbhd (v : x.Variation)
     {y₀ : ℝ × ℝ} (hy : x.domain.cylinderPoint i y₀ = x.extraMarkPoint α k) :
     ∃ η : ℝ → ℝ × ℝ, η 0 = y₀ ∧
       (∀ᶠ τ in 𝓝 (0 : ℝ), ContDiffAt ℝ (⊤ : ℕ∞) η τ ∧
-        x.cylinderMarkPoint α k (η τ) ∈ x.markNbhd w α k ∧
-        ∀ z ∈ x.markNbhd w α k,
-          z ∈ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) ↔
-            z = x.cylinderMarkPoint α k (η τ)) ∧
+        x.markNbhd w α k ∩ x.divisorPoints α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) =
+          {x.cylinderMarkPoint α k (η τ)}) ∧
       PreservesNormalAt 𝓘(ℝ, ℝ × ℝ) I α.val.2.divisor
         (fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)) y₀ (deriv η 0)
         (mfderiv 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
@@ -152,7 +150,7 @@ theorem exists_continuation_extraMark_cylinder_mem_markNbhd (v : x.Variation)
   have hP₀ : x.cylinderMarkPoint α k y₀ = (x.marking α).point (.inr k) :=
     x.cylinderMarkPoint_eq_point_inr hk hy
   refine ⟨η, hη₀, ?_, ?_⟩
-  · filter_upwards [hev, v.eventually_mem_markNbhd_and_mem_divisorPoints_iff w α k
+  · filter_upwards [hev, v.eventually_markNbhd_inter_divisorPoints_eq w α k
       ((x.continuous_cylinderMarkPoint α k).continuousAt.comp (x := (0 : ℝ))
         hev.self_of_nhds.1.continuousAt)
       (by rw [Function.comp_apply, hη₀, hP₀]) (hP₀ ▸ hN) (hev.mono fun _ h ↦ h.2)]
