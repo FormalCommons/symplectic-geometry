@@ -494,7 +494,8 @@ theorem val_attachedIndex_marking_point {y : MarkedPreTrajectory σ p q r}
       x.domain.attachedIndex (x.marking.point l).1 := by
   have hl := TreeCurve.Iso.vertexEquiv_fst_point f l
   rw [← toIso_domainIsoOfMarkedDomainIso] at hl
-  rw [← hl, TrajectoryDomain.attachedIndex_vertexEquiv, Fin.val_cast]
+  rw [← hl, TrajectoryDomain.attachedIndex_vertexEquiv,
+    TrajectoryDomain.val_cylinderIndexEquiv_apply]
 
 /-! ### Arrows of pre-trajectories that keep the extra marks -/
 

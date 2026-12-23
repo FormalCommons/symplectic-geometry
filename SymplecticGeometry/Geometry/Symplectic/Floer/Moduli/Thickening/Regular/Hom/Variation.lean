@@ -86,8 +86,8 @@ def map (f : x ⟶ y) (v : x.Variation) : y.Variation where
   u_zero := funext fun w ↦ by
     rw [Function.comp_apply, v.u_zero, PreTrajectory.Iso.u_puncturedHomeomorph]
   contMDiff_cylinder j := by
-    refine ((v.contMDiff_cylinder (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso (inv f.val.hom).domainIso)) j)).comp
+    refine ((v.contMDiff_cylinder
+      (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j)).comp
       (contMDiff_fst.prodMk (((contDiff_fst.add
         (contDiff_const (c := (inv f.val.hom).cylinderShift j))).prodMk contDiff_snd).contMDiff.comp
           contMDiff_snd))).congr fun p ↦ ?_
@@ -105,8 +105,7 @@ def map (f : x ⟶ y) (v : x.Variation) : y.Variation where
   contDiff_e := v.contDiff_e
   e_zero := by rw [v.e_zero, e_eq_of_hom f]
   c τ j := simplexFlow n ((inv f.val.hom).cylinderShift j)
-    (v.c τ (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso (inv f.val.hom).domainIso)) j))
+    (v.c τ (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j))
   contDiff_c := contDiff_pi.2 fun j ↦ contDiffOn_univ.1 <|
     contDiffOn_simplexFlow_comp contDiffOn_const (contDiff_pi.1 v.contDiff_c _).contDiffOn
       fun τ _ ↦ v.mem_orderPolytope τ _
@@ -134,8 +133,8 @@ def map (f : x ⟶ y) (v : x.Variation) : y.Variation where
           simp only [Function.comp_apply, abs_neg] at this ⊢
           linarith)
         (tendsto_atTop_add_const_right _ (-|b|) tendsto_comap)
-    refine ((v.tendsto_cylinder (Fin.cast (congrArg (· + 1)
-      (TrajectoryDomain.length_eq_of_iso (inv f.val.hom).domainIso)) j)).comp hT).congr fun z ↦ ?_
+    refine ((v.tendsto_cylinder
+      (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j)).comp hT).congr fun z ↦ ?_
     simp only [Function.comp_apply, familyVariationField_apply]
     rw [← PreTrajectory.Iso.u_puncturedHomeomorph (inv f.val.hom),
       PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]
@@ -162,7 +161,7 @@ theorem map_u_puncturedHomeomorph (τ : ℝ) (w : x.domain.punctured) :
 @[simp]
 theorem map_u_cylinderPoint (τ : ℝ) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     (v.map f).u τ (y.domain.cylinderPoint
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
+        (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
         (s + f.val.hom.cylinderShift i, t)) =
       v.u τ (x.domain.cylinderPoint i (s, t)) := by
   rw [← PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint f.val.hom i (s, t),
@@ -179,8 +178,7 @@ variation on the corresponding cylinder of `x`, moved by the flow on the simplex
 which the inverse of `f` translates the cylinder `j`. -/
 theorem map_c (τ : ℝ) (j : Fin (y.domain.length + 1)) :
     (v.map f).c τ j = simplexFlow n ((inv f.val.hom).cylinderShift j)
-      (v.c τ (Fin.cast (congrArg (· + 1)
-        (TrajectoryDomain.length_eq_of_iso (inv f.val.hom).domainIso)) j)) :=
+      (v.c τ (TrajectoryDomain.cylinderIndexEquiv (inv f.val.hom).domainIso j)) :=
   (rfl)
 
 /-- **The flow lines of a variation carried along `f` are translated**: the flow line of the
@@ -190,7 +188,7 @@ cylinder `i` of `y`, translated by `cylinderShift f i`, is that of the variation
 @[simp]
 theorem cylinderShift_vadd_flowLine_map (τ : ℝ) (i : Fin (x.domain.length + 1)) :
     f.val.hom.cylinderShift i +ᵥ (v.map f).flowLine τ
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) =
+        (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i) =
       v.flowLine τ i := by
   rw [SimplexFlowLine.ext_apply_zero_iff, SimplexFlowLine.vadd_apply_zero,
     SimplexFlowLine.apply_eq_simplexFlow, flowLine_apply_zero, flowLine_apply_zero, map_c,
@@ -203,7 +201,7 @@ theorem cylinderShift_vadd_flowLine_map (τ : ℝ) (i : Fin (x.domain.length + 1
 @[simp]
 theorem cylinderVariation_map (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     (v.map f).cylinderVariation
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i)
+        (TrajectoryDomain.cylinderIndexEquiv f.val.hom.domainIso i)
         (s + f.val.hom.cylinderShift i, t) =
       v.cylinderVariation i (s, t) := by
   rw [cylinderVariation_apply, cylinderVariation_apply]
