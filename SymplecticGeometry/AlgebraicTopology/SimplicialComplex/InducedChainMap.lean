@@ -16,7 +16,8 @@ chain of the tuple of its image vertices, with the sign of the permutation that 
 the simplicial map is strictly increasing on every face, no sorting is needed, and the chain map
 is the linear extension `Finsupp.lmapDomain` of the map on cells. When it is only injective, each
 cell goes to its image cell with a sign `±1`, so the chain map sends the support of a chain onto its
-image under the map on cells and changes each coefficient only by a sign.
+image under the map on cells and changes each coefficient only by a sign. For any simplicial map,
+each cell of the image of a chain is spanned by the image of a cell of its support.
 
 ## Main results
 
@@ -25,6 +26,8 @@ image under the map on cells and changes each coefficient only by a sign.
   cells. Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, for the
   inclusion of a subcomplex, is the case of the identity vertex map; the proof here is that of
   Tau Ceti's lemma, for an arbitrary such simplicial map.
+* `TauCeti.OrderedSimplicialChain.exists_mem_support_val_eq_image_of_mem_support_map`: each cell
+  in the support of the image of a chain is spanned by the image of a cell in its support.
 * `TauCeti.OrderedSimplicialChain.exists_map_single_eq_units_smul_single`,
   `TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`: a simplicial map injective
   on a cell sends it to its image cell times a sign; for a map injective on vertices, the
@@ -59,6 +62,18 @@ theorem map_eq_lmapDomain_of_strictMonoOn (R : Type*) [Ring R]
   refine lhom_ext' fun c ↦ LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, lsingle_apply, lmapDomain_apply, mapDomain_single]
   exact map_single_of_strictMonoOn f c (hf _ c.val.property) 1
+
+/-- Each cell in the support of the image `map R f n x` of a chain `x` is spanned by the image
+of the vertices of a cell in the support of `x`. -/
+theorem exists_mem_support_val_eq_image_of_mem_support_map {R : Type*} [Ring R]
+    {f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex} {n : ℕ}
+    {x : OrderedSimplicialChain K R n} {d : RealizationCell L n}
+    (hd : d ∈ (map R f n x).support) :
+    ∃ c ∈ x.support, d.val.val = c.val.val.image f := by
+  rw [← x.sum_single, map_finsuppSum] at hd
+  obtain ⟨c, hc, hdc⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum hd)
+  exact ⟨c, hc, val_eq_image_of_mem_support_map_single f hdc⟩
 
 section Injective
 
