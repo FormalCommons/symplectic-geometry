@@ -35,6 +35,13 @@ only within a set of parameters, such as a family over a closed simplex.
   structure read in the chart. Tau Ceti makes the same rewrite inside the proof of
   `isComplexLinearMap_perturbedMFDeriv_iff_fderiv_extChartAt_comp_stdComplexLineImag_sub`, in
   the namespace `TauCeti.SmoothTwoForm`.
+* `TauCeti.Floer.continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt`: if
+  the family read in the chart at `γ x₀` is continuous within a set of parameters times the chart
+  target, then along maps `c` into the parameters and `γ` into `M`, continuous at `x₀`, the
+  structure `J (c x)` at `γ x`, read in the tangent coordinates at `γ x₀`, is continuous at
+  `x₀`. It is the counterpart for almost complex structures of Tau Ceti's
+  `TauCeti.SmoothTwoForm.continuousWithinAt_hamiltonianVectorField_of_continuousOn_inChartAt`,
+  whose proof it follows.
 * `IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv`, in the
   namespace `TauCeti.SmoothTwoForm`:
   for a nondegenerate `ω` and a family of functions `K` whose differentials in the point of `M`
@@ -68,7 +75,7 @@ only within a set of parameters, such as a family over a closed simplex.
 public section
 
 open Set
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace TauCeti
 
@@ -104,6 +111,39 @@ theorem isComplexLinear_continuousLinearMapAt_almostComplexInChartAt {y : M}
     rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, almostComplexInChartAt_apply,
       PartialEquiv.left_inv _ hy, Bundle.Trivialization.symmL_continuousLinearMapAt _
         (TangentBundle.mem_trivializationAt_baseSet_of_mem_extChartAt_source hy)]
+
+/-- **Continuity in tangent coordinates from continuity in a chart.** Let `c : X → P` and
+`γ : X → M` be continuous at `x₀`, with `c x ∈ S` for `x` near `x₀`, and let the family `J`, read
+in the chart at `γ x₀`, be continuous within `S ×ˢ (extChartAt I (γ x₀)).target` at
+`(c x₀, extChartAt I (γ x₀) (γ x₀))`. Then the structure `J (c x)` at `γ x`, read in the tangent
+coordinates at `γ x₀`, is continuous at `x₀`. -/
+theorem continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt
+    [TopologicalSpace P] {X : Type*} [TopologicalSpace X] {S : Set P} {c : X → P} {γ : X → M}
+    {x₀ : X}
+    (hJ : ContinuousWithinAt (almostComplexInChartAt I (γ x₀) J)
+      (S ×ˢ (extChartAt I (γ x₀)).target) (c x₀, extChartAt I (γ x₀) (γ x₀)))
+    (hc : ContinuousAt c x₀) (hγ : ContinuousAt γ x₀) (hcS : ∀ᶠ x in 𝓝 x₀, c x ∈ S) :
+    ContinuousAt (fun x ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
+      (γ x₀) (γ x) (γ x₀) (γ x) (J (c x) (γ x)).toLinearMap.toContinuousLinearMap) x₀ := by
+  have hsrc : ∀ᶠ x in 𝓝 x₀, γ x ∈ (extChartAt I (γ x₀)).source :=
+    hγ.preimage_mem_nhds (extChartAt_source_mem_nhds (γ x₀))
+  -- The reading in the chart at `(c x, extChartAt I (γ x₀) (γ x))` is continuous at `x₀` ...
+  have hcont : ContinuousAt (fun x ↦ almostComplexInChartAt I (γ x₀) J
+      (c x, extChartAt I (γ x₀) (γ x))) x₀ :=
+    (continuousWithinAt_univ _ _).1 <| ContinuousWithinAt.comp_of_preimage_mem_nhdsWithin
+      (f := fun x ↦ (c x, extChartAt I (γ x₀) (γ x))) hJ
+      (hc.prodMk ((continuousAt_extChartAt (γ x₀)).comp hγ)).continuousWithinAt
+      (by
+        rw [nhdsWithin_univ]
+        filter_upwards [hcS, hsrc] with x hxS hx
+        exact ⟨hxS, (extChartAt I (γ x₀)).map_source hx⟩)
+  -- ... and near `x₀`, where `γ x` lies in the chart, it is the structure in tangent coordinates.
+  refine hcont.congr ?_
+  filter_upwards [hsrc] with x hx
+  ext v
+  rw [almostComplexInChartAt_apply, (extChartAt I (γ x₀)).left_inv hx,
+    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
 
 end Floer
 

@@ -228,17 +228,13 @@ private theorem stalkCompIso_hom_stalkFunctor_map_pre_comp_stalkPullbackIso_inv
     (φC x) Λ u ((TopCat.Sheaf.pullback (ModuleCat.{w} k) ι).obj (orientationSheaf k T I))
     ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φC x)).map
       ((sheafCompose _ (ihom Λ)).map ((TopCat.Sheaf.pullback (ModuleCat.{w} k) ι).map ψ)).hom t) m
-  have h2 := ConcreteCategory.congr_hom
-    (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom (ihom Λ) (φC x)
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) ι).map ψ)) t
-  have h3 := ConcreteCategory.congr_hom
-    (TopCat.Sheaf.stalkPullbackIso_inv_naturality ι ψ (φC x)) (g₀.hom (u m))
+  have h23 := TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
+    (L := Λ) (f := ι) ψ (φC x) t (u m)
   have h4 := ConcreteCategory.congr_hom
     (stalkPullbackIso_inv_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph k
       (I := I) φ hC x) (g₀.hom (u m))
   exact (congrArg (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) ι (orientationSheaf k T I)
-    (φC x)).inv.hom (h1.trans (congrArg (fun f ↦ ModuleCat.Hom.hom f (u m)) h2))).trans
-      (h3.trans h4)
+    (φC x)).inv.hom h1).trans (h23.trans h4)
 
 /-- The first two steps of the first path of the square, on stalks, with germs of `Hom(Λ, -)` read
 as linear maps through `TopCat.Presheaf.stalkCompIso` and composed with the inverse of

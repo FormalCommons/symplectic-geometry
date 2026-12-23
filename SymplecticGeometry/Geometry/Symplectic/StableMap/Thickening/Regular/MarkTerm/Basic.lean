@@ -70,8 +70,8 @@ derivative of the displacement (`ThickenedMap.hasMFDerivAt_markDirection_comp`);
 `u 0 = x.u`, its value on the unit vector is the tuple whose `j`-th entry is `markDirectionL` at
 `σ j` applied to the variation of `u` (`SymplecticGeometry.StableMap.variation`) at the extra mark
 `x_(σ j)` (`ThickenedMap.mfderiv_markDirection_comp_apply_one`). Carried to the
-fibre by `x.φ α`, the tuple of followed marks is then smooth near `t = 0` as a position of the
-auxiliary marks of the fibre, and its derivative at `0` is that of `markDirection` at the values
+fibre by `x.φ α`, the tuple of followed marks, as a position of the auxiliary marks of the fibre,
+then has at `0` the derivative of `markDirection` at the values
 of `u t` at the extra marks, with the entries reindexed by the permutation of `x.φ α`, since
 `mapPosition` puts the image of the `k`-th mark at the place `(x.φ α).perm k`
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, by the chain rule
@@ -484,9 +484,9 @@ marks of `α`, such that for `t` near `0` the followed marks of `u t` are `ζ t`
 (`CurveChart.Unfolding.followedMarks`), whenever `u t` follows the marks, which it does for `t`
 near `0` (`ThickenedMap.eventually_followsMarks`). The tuple `(x.φ α).mapPosition (ζ t)` of
 positions of the auxiliary marks of the fibre over `x.b α`, read in the charts of the
-normalization of that fibre as the unfolding `w α` reads positions, is smooth near `t = 0`, and
-its derivative at `0` is that of the motion of the marks (`ThickenedMap.markDirection`) of the
-values of `u t` at the extra marks, with its entries indexed as the marks of the fibre: the
+normalization of that fibre as the unfolding `w α` reads positions, has at `0` the
+derivative of the motion of the marks (`ThickenedMap.markDirection`) of the values of `u t` at
+the extra marks, with its entries indexed as the marks of the fibre: the
 `j`-th entry is the one of the extra mark `(x.φ α).perm.symm j`, which `x.φ α` carries to the
 `j`-th auxiliary mark of the fibre.
 
@@ -499,8 +499,6 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
     (h0 : u 0 = x.u) :
     ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧
       (∀ᶠ t in 𝓝 0, ∀ h : x.FollowsMarks w α (u t), followedMarks h = ζ t) ∧
-      (∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ)) ∞
-        (fun t ↦ (x.φ α).mapPosition (ζ t)) t) ∧
       HasMFDerivAt 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ))
         (fun t ↦ (x.φ α).mapPosition (ζ t)) 0
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
@@ -508,11 +506,9 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
             (x.φ α).perm.symm) 0) := by
   choose ζ hζ0 hζs hζf hζd using
     fun k ↦ x.exists_contMDiffAt_followedMarks_eq_markCorrection (w := w) hu h0 k
-  refine ⟨fun t k ↦ ζ k t, funext hζ0, ?_, ?_, ?_⟩
+  refine ⟨fun t k ↦ ζ k t, funext hζ0, ?_, ?_⟩
   · filter_upwards [Filter.eventually_all.2 hζf] with t ht h
     exact funext fun k ↦ ht k h
-  · filter_upwards [Filter.eventually_all.2 hζs] with t ht
-    exact (x.φ α).contMDiff_mapPosition.contMDiffAt.comp t (contMDiffAt_pi_iff.2 ht)
   set σ := (x.φ α).perm.symm
   rw [(hasMFDerivAt_markDirection_comp hu σ).mfderiv]
   refine ((x.φ α).hasMFDerivAt_mapPosition_comp fun k ↦

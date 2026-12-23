@@ -121,6 +121,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
 * `TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply`: for the
   twist by a module and a morphism `α` of sheaves on `Y`, the stalk map of `Hom(L, f^* α)`, read
   through `stalkCompIso` and `stalkPullbackIso`, is postcomposition with the stalk map of `α`.
+  Its form as an equality of linear maps is
+  `TopCat.Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_naturality`: the comparison is natural in `G`,
   with its form at a sheaf, `TopCat.Sheaf.pullbackSheafComposeComparison_naturality_app`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_comp_app`: the comparison for `G ⋙ G'`, read
@@ -885,6 +887,30 @@ theorem stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
     Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom,
     ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply, ← ConcreteCategory.comp_apply,
     stalkPullbackIso_inv_naturality, ConcreteCategory.comp_apply]
+
+omit [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] in
+/-- The form of `stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply` as an
+equality of linear maps `L → F'_(f x)`: for a morphism `α : F ⟶ F'` of sheaves on `Y`, read a germ
+of `Hom(L, f^* F)` or `Hom(L, f^* F')` at `x` as such a map by composing its image under
+`stalkCompIso` with the inverse of `stalkPullbackIso`. Then the map of the image of a germ `s`
+under the stalk map at `x` of `Hom(L, f^* α)` is the map of `s` followed by the stalk map of `α`
+at `f x`. -/
+theorem stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv
+    {F F' : Y.Sheaf (ModuleCat.{u} k)} (α : F ⟶ F') (x : X) (s) :
+    ModuleCat.Hom.hom
+        ((Presheaf.stalkCompIso (ihom L) x ((pullback (ModuleCat.{u} k) f).obj F').presheaf).hom
+            ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+              ((sheafCompose _ (ihom L)).map ((pullback (ModuleCat.{u} k) f).map α)).hom s) ≫
+          (stalkPullbackIso (ModuleCat.{u} k) f F' x).inv) =
+      ((Presheaf.stalkFunctor (ModuleCat.{u} k) (f x)).map α.hom).hom ∘ₗ
+        ModuleCat.Hom.hom
+          ((Presheaf.stalkCompIso (ihom L) x ((pullback (ModuleCat.{u} k) f).obj F).presheaf).hom
+              s ≫
+            (stalkPullbackIso (ModuleCat.{u} k) f F x).inv) :=
+  -- the composites compose an element of an internal hom as a morphism, so they are applied to
+  -- `l` by definition
+  LinearMap.ext fun l ↦ stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
+    L f α x s l
 
 end PullbackIhom
 

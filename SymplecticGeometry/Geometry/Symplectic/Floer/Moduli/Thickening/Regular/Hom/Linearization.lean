@@ -236,7 +236,8 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   have hp : (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z) =
       u (y.domain.spherePoint ha' (φ z)) := by
     rw [Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint]
-  rw [sphereOperator_def, sphereOperator_def, hs, hJ, hp, hcr]
+  rw [sphereOperator_def, sphereOperator_def, sphereOperatorOfTerms_def, sphereOperatorOfTerms_def,
+    hs, hJ, hp, hcr]
   ext V
   simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
     LinearMap.add_apply, ContinuousLinearMap.coe_coe, LinearMap.sum_apply]

@@ -13,7 +13,9 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
 Facts about Mathlib's diffeomorphisms `M ≃ₘ^n⟮I, I'⟯ M'` that Mathlib does not state:
 `Diffeomorph.symm` is a bijection, a diffeomorphism composed with its inverse in either order is
-the identity, and two empty manifolds are diffeomorphic even when their models differ.
+the identity, a diffeomorphism of models that reads as a linear equivalence `e` in coordinates
+lets `e.symm` map the range of one model into that of the other, and two empty manifolds are
+diffeomorphic even when their models differ.
 
 Two empty manifolds are diffeomorphic, whatever their models: the empty map is smooth in both
 directions. Mathlib's `Diffeomorph.empty` gives this only when both manifolds have the same model
@@ -26,6 +28,9 @@ such an empty manifold, by Tau Ceti's instance `TopologicalSpace.Opens.isEmpty_b
   `Diffeomorph.symm_symm`.
 * `Diffeomorph.self_comp_symm`, `Diffeomorph.symm_comp_self`: `⇑Φ ∘ ⇑Φ.symm = id` and
   `⇑Φ.symm ∘ ⇑Φ = id`.
+* `Diffeomorph.mapsTo_range_continuousLinearEquiv_symm`: when a diffeomorphism of models
+  `H ≃ₘ^n⟮I, I'⟯ H'` reads as `e : E ≃L[𝕜] E'` in coordinates, `e.symm` maps `range I'` into
+  `range I`.
 
 ## Main definitions
 
@@ -71,6 +76,14 @@ theorem self_comp_symm (Φ : M ≃ₘ^n⟮I, I'⟯ M') : ⇑Φ ∘ ⇑Φ.symm = 
 @[simp]
 theorem symm_comp_self (Φ : M ≃ₘ^n⟮I, I'⟯ M') : ⇑Φ.symm ∘ ⇑Φ = id :=
   funext Φ.symm_apply_apply
+
+/-- When a diffeomorphism of models `Φ` reads as `e` in coordinates, `e.symm` maps the range of
+`I'` into that of `I`: a point `I' z` of the former is `e (I (Φ.symm z))`. -/
+theorem mapsTo_range_continuousLinearEquiv_symm {Φ : H ≃ₘ^n⟮I, I'⟯ H'} {e : E ≃L[𝕜] E'}
+    (hΦ : ∀ y, I' (Φ y) = e (I y)) : Set.MapsTo e.symm (Set.range I') (Set.range I) := by
+  rintro _ ⟨z, rfl⟩
+  refine ⟨Φ.symm z, ?_⟩
+  rw [← e.symm_apply_apply (I (Φ.symm z)), ← hΦ, Φ.apply_symm_apply]
 
 variable [IsEmpty M] [IsEmpty M']
 

@@ -317,6 +317,13 @@ theorem Moduli.continuous_coe_apply (q : Fin 4 ↪ L) :
     Continuous fun w : Moduli L ↦ (w : (Fin 4 ↪ L) → OnePoint ℂ) q :=
   (continuous_apply q).comp continuous_subtypeVal
 
+/-- A normalized coordinate, with respect to three fixed labels `t`, is a continuous function on
+`Moduli L`. -/
+@[fun_prop]
+theorem Moduli.continuous_normalizedCoords_apply (t : Fin 3 ↪ L) (i : L) :
+    Continuous fun w : Moduli L ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i :=
+  (continuous_apply i).comp ((continuous_normalizedCoords t).comp continuous_subtypeVal)
+
 instance : CompactSpace (Moduli L) :=
   isCompact_iff_compactSpace.mp isClosed_moduliSet.isCompact
 

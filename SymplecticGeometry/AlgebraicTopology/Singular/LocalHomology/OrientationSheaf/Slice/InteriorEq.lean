@@ -85,7 +85,7 @@ follows that of `IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEqu
 `SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
 through the stalk isomorphisms, which the stalk statement compares, and
-`TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply` reads the
+`TopCat.Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv` reads the
 twist of the pullback of the equality of the orientation sheaves of `T'` as postcomposition with
 the identification of their stalks.
 
@@ -360,44 +360,17 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq [T2Space T']
     TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
   -- on stalks, the twist of the pullback of the equality of the orientation sheaves of `T'` is
   -- postcomposition with the identification of their stalks
-  have hM : ModuleCat.Hom.hom
-      ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (X := TopCat.of C') (y : C') ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
-              (orientationSheaf k T' J₂)).presheaf).hom
-          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') (y : C')).map
-            ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
-              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-                (TopCat.ofHom (ContinuousMap.subtypeVal C'))).map
-                (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE₀ h)))).hom
-            s) ≫
-        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' J₂) (y : C')).inv) =
-      (eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of T') ↦
-          G.presheaf.stalk (y : T'))
-            (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE₀ h))).hom ∘ₗ
-        ModuleCat.Hom.hom
-          ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-              (X := TopCat.of C') (y : C') ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-                (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
-                  (orientationSheaf k T' J₁)).presheaf).hom s ≫
-            (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-              (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' J₁)
-                (y : C')).inv) := LinearMap.ext fun l ↦
-    -- the composites `_ ≫ (stalkPullbackIso _ _ _ _).inv`, as in the statement of
-    -- `stalkFunctor_map_sliceOrientationSheafIso_hom`, compose an element of an internal hom as a
-    -- morphism, so `ModuleCat.hom_comp` does not rewrite them; they are applied to `l` by
-    -- definition
-    (TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
-      _ _ _ _ _ l).trans
-      (congrArg (fun φ ↦ ModuleCat.Hom.hom φ _) (TopCat.Sheaf.stalkFunctor_map_eqToHom_hom _ _))
-  rw [hM, Module.Invertible.linearMapEquivOfEquivTensor_comp _ _ _ _
+  rw [TopCat.Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+  -- the stalks of `T'` are now taken at the image of `y` under `TopCat.ofHom` of the inclusion,
+  -- while the stalk statement takes them at `(y : T')`. This point also occurs in the types of
+  -- the composed linear maps, so rewriting it fails (the motive is not type correct), and the
+  -- stalk statement is applied by unification instead
+  refine (congrArg (DFunLike.coe _) (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _ _ _
     (h₁.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq k h₂ h hE₀ hC y
-      hyT y.property hy₂), ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans,
-    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
-  -- the two sides differ only in implicit arguments: the charted structure of `C'` is the local
-  -- definition `d₁` on the left and its value `h₁.chartedSpace` on the right
-  rfl
+      hyT y.property hy₂) _)).trans ?_
+  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans, eqToHom_refl, ModuleCat.hom_id,
+    LinearMap.id_apply]
 
 end IsNormalCoordinate
 

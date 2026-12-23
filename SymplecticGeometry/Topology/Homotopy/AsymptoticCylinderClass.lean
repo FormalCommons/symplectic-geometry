@@ -31,7 +31,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   map that `F` passes through is a loop. The constant free homotopy gives the constant homotopy
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl`), the reversed one the reversed one
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm`), and a concatenation the concatenation
-  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans`).
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans`), also with its ends replaced by equal
+  maps (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_trans_cast`).
 * `SymplecticGeometry.CylinderClass.ofAsymptotic`: for loops `x y : C(AddCircle 1, X)` and a
   cylinder `w` whose loops converge, jointly with the angle, to the loop `x.toLoop` as `s → -∞`
   and to `y.toLoop` as `s → +∞` (the hypotheses of `TauCeti.asymptoticLoopHomotopy`), the class
@@ -76,7 +77,11 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   from those on `w`, so that a caller gives only the latter. Near an end where a clamped cylinder
   agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp_min_fst_atBot` and
   `Filter.Tendsto.comp_max_fst_atTop`), and near an end where it is constant
-  in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`).
+  in `s` it is a loop of `w` (`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`, and for the
+  clamped cylinders `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_min_atTop`,
+  `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_max_atBot`,
+  `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_clamp_atBot` and
+  `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_clamp_atTop`).
   In a Hausdorff space these limit loops are unique
   (`SymplecticGeometry.eq_of_tendsto_toLoop`).
 
@@ -190,6 +195,17 @@ theorem toAddCircleHomotopy_trans {c : X} {γ₂ : Path c c}
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   simp only [toAddCircleHomotopy_apply_ofUnitInterval, trans_apply, Homotopy.trans_apply]
 
+/-- The concatenation of two free homotopies gives the concatenation of their homotopies of circle
+maps, with the ends of the circle maps replaced by equal maps `f₀`, `f₁` and `f₂`. For the
+constant loop at `m`, take `Path.toAddCircle_refl m` for each of the three equalities. -/
+theorem toAddCircleHomotopy_trans_cast {c : X} {γ₂ : Path c c} {f₀ f₁ f₂ : C(AddCircle p, X)}
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1)
+    (G : HomotopyWith γ₁.toContinuousMap γ₂.toContinuousMap fun g ↦ g 0 = g 1)
+    (h₀ : γ₀.toAddCircle p = f₀) (h₁ : γ₁.toAddCircle p = f₁) (h₂ : γ₂.toAddCircle p = f₂) :
+    ((F.trans G).toAddCircleHomotopy p).cast h₀ h₂ =
+      ((F.toAddCircleHomotopy p).cast h₀ h₁).trans ((G.toAddCircleHomotopy p).cast h₁ h₂) := by
+  rw [toAddCircleHomotopy_trans, Homotopy.cast_trans _ _ _ h₁]
+
 end ContinuousMap.HomotopyWith
 
 namespace SymplecticGeometry
@@ -243,6 +259,41 @@ theorem tendsto_toLoop_cylinderLoopAt (hw : Continuous w) (hloop : ∀ s, w (s, 
   refine ((hw.tendsto (c, t)).comp (tendsto_const_nhds.prodMk_nhds tendsto_snd)).congr' ?_
   filter_upwards [tendsto_fst.eventually hg] with q hq
   simp [hq]
+
+/-- The cylinder `(s, t) ↦ w (min s b, t)`, stopped at the height `b`, tends to the loop of `w` at
+the height `b` as `s → +∞`. -/
+theorem tendsto_toLoop_cylinderLoopAt_min_atTop (hw : Continuous w)
+    (hloop : ∀ s, w (s, 0) = w (s, 1)) (b : ℝ) (t : I) :
+    Tendsto (fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((cylinderLoopAt hw hloop b).toLoop t)) :=
+  tendsto_toLoop_cylinderLoopAt hw hloop ((eventually_ge_atTop b).mono fun _ ↦ min_eq_right) t
+
+/-- The cylinder `(s, t) ↦ w (max s b, t)`, started at the height `b`, tends to the loop of `w`
+at the height `b` as `s → -∞`. -/
+theorem tendsto_toLoop_cylinderLoopAt_max_atBot (hw : Continuous w)
+    (hloop : ∀ s, w (s, 0) = w (s, 1)) (b : ℝ) (t : I) :
+    Tendsto (fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((cylinderLoopAt hw hloop b).toLoop t)) :=
+  tendsto_toLoop_cylinderLoopAt hw hloop ((eventually_le_atBot b).mono fun _ ↦ max_eq_right) t
+
+/-- The cylinder `(s, t) ↦ w (max (min s b) a, t)`, clamped to the heights `[a, b]`, tends to the
+loop of `w` at the height `a` as `s → -∞`. -/
+theorem tendsto_toLoop_cylinderLoopAt_clamp_atBot (hw : Continuous w)
+    (hloop : ∀ s, w (s, 0) = w (s, 1)) (a b : ℝ) (t : I) :
+    Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((cylinderLoopAt hw hloop a).toLoop t)) :=
+  tendsto_toLoop_cylinderLoopAt hw hloop (g := fun s ↦ max (min s b) a)
+    ((eventually_le_atBot (min a b)).mono fun _ hs ↦ by
+      rw [min_eq_left (hs.trans (min_le_right a b)), max_eq_right (hs.trans (min_le_left a b))]) t
+
+/-- For `a ≤ b`, the cylinder `(s, t) ↦ w (max (min s b) a, t)`, clamped to the heights `[a, b]`,
+tends to the loop of `w` at the height `b` as `s → +∞`. -/
+theorem tendsto_toLoop_cylinderLoopAt_clamp_atTop (hw : Continuous w)
+    (hloop : ∀ s, w (s, 0) = w (s, 1)) {a b : ℝ} (hab : a ≤ b) (t : I) :
+    Tendsto (fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((cylinderLoopAt hw hloop b).toLoop t)) :=
+  tendsto_toLoop_cylinderLoopAt hw hloop (g := fun s ↦ max (min s b) a)
+    ((eventually_ge_atTop b).mono fun _ hs ↦ by rw [min_eq_right hs, max_eq_left hab]) t
 
 /-- **A cylinder has at most one limit loop along a filter.** If the loops `z` and `z'` are both
 limits of the cylinder `w` along `l` in `s`, in the sense that `w` tends to `z.toLoop t` and to
@@ -414,18 +465,17 @@ concatenation of the classes of its two halves below and above the height `b`: t
 `b`, and the cylinder `(s, t) ↦ w (max s b, t)` from that loop to `y`. The hypotheses on the two
 halves are built from those on `w`: near the end where a half agrees with `w`, by
 `Filter.Tendsto.comp_min_fst_atBot` and `Filter.Tendsto.comp_max_fst_atTop`, and near the other
-end by `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
+end by `SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_min_atTop` and
+`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_max_atBot`. -/
 theorem ofAsymptotic_eq_trans (b : ℝ) :
     ofAsymptotic hw hloop h₀ h₁ =
       (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (min q.1 b, q.2)) (by fun_prop)
         (fun s ↦ hloop (min s b))
         (fun t ↦ (h₀ t).comp_min_fst_atBot b)
-        (tendsto_toLoop_cylinderLoopAt hw hloop
-          ((eventually_ge_atTop b).mono fun _ ↦ min_eq_right))).trans
+        (tendsto_toLoop_cylinderLoopAt_min_atTop hw hloop b)).trans
       (ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (max q.1 b, q.2)) (by fun_prop)
         (fun s ↦ hloop (max s b))
-        (tendsto_toLoop_cylinderLoopAt hw hloop
-          ((eventually_le_atBot b).mono fun _ ↦ max_eq_right))
+        (tendsto_toLoop_cylinderLoopAt_max_atBot hw hloop b)
         (fun t ↦ (h₁ t).comp_max_fst_atTop b)) := by
   generalize_proofs hw₀ hloop₀ h₀₀ h₀₁ hw₁ hloop₁ h₁₀ h₁₁
   -- The two halves, concatenated, trace the free homotopy of `w` with its time reparametrized.
@@ -450,16 +500,13 @@ the cylinder `(s, t) ↦ w (max (min s b) a, t)`, which runs from the loop of `w
 to its loop at the height `b`, is the class of `cylinderSegmentHomotopy hw hloop a b`, whose map at
 the time `r` is the loop of `w` at the height `a + r (b - a)`. The hypotheses on the clamped
 cylinder are built from the continuity of `w` and `hloop`, its limits by
-`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt`. -/
+`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_clamp_atBot` and
+`SymplecticGeometry.tendsto_toLoop_cylinderLoopAt_clamp_atTop`. -/
 theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b) :
     ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (max (min q.1 b) a, q.2)) (by fun_prop)
       (fun s ↦ hloop (max (min s b) a))
-      (tendsto_toLoop_cylinderLoopAt hw hloop (g := fun s ↦ max (min s b) a)
-        ((eventually_le_atBot a).mono fun _ hs ↦ by
-          rw [min_eq_left (hs.trans hab.le), max_eq_right hs]))
-      (tendsto_toLoop_cylinderLoopAt hw hloop (g := fun s ↦ max (min s b) a)
-        ((eventually_ge_atTop b).mono fun _ hs ↦ by
-          rw [min_eq_right hs, max_eq_left hab.le])) =
+      (tendsto_toLoop_cylinderLoopAt_clamp_atBot hw hloop a b)
+      (tendsto_toLoop_cylinderLoopAt_clamp_atTop hw hloop hab.le) =
       mk (cylinderSegmentHomotopy hw hloop a b) := by
   -- The free homotopy of the clamped cylinder runs through the loop of `w` at the logit of `r`
   -- clamped to `[a, b]` at the time `r`; so it is `cylinderSegmentHomotopy` with its time

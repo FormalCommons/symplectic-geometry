@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesRestrict
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesRestrict
 import SymplecticGeometry.Data.Finsupp.Basic
 
 /-!
@@ -102,6 +102,17 @@ def faceOrientationEquiv (t : (X.face s).Idx) :
     (relativeTopCyclesRestrictEquiv (X.subcomplex t.val) (X.subcomplex s).vertices ℤ
       (vertices_mono (X.subcomplex_mono t.property)) (X.dim t.val)).trans
       (LinearEquiv.ofEq _ _ (orientation_def t.val).symm)
+
+/-- `PLCell.faceOrientationEquiv` unfolded: the isomorphism
+`PreAbstractSimplicialComplex.relativeTopCyclesRestrictEquiv` of relative top cycles, read in the
+orientation modules. -/
+theorem faceOrientationEquiv_def (t : (X.face s).Idx) :
+    X.faceOrientationEquiv s t =
+      (LinearEquiv.ofEq _ _ (orientation_def t)).trans
+        ((relativeTopCyclesRestrictEquiv (X.subcomplex t.val) (X.subcomplex s).vertices ℤ
+          (vertices_mono (X.subcomplex_mono t.property)) (X.dim t.val)).trans
+          (LinearEquiv.ofEq _ _ (orientation_def t.val).symm)) :=
+  (rfl)
 
 variable {X s}
 
