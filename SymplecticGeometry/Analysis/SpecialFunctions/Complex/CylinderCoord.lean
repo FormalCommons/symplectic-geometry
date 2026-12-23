@@ -238,6 +238,15 @@ theorem coe_cylinderCoordHomeomorph_symm_apply (p : ℝ × AddCircle (1 : ℝ)) 
     (cylinderCoordHomeomorph.symm p : ℂ) = cylinderExp p :=
   (rfl)
 
+/-- The parametrization `(s, t) ↦ exp (2π (s + i t))` of the punctured plane by the cylinder is an
+open map to `ℂ`. -/
+theorem isOpenMap_cylinderExp : IsOpenMap cylinderExp := by
+  have h : cylinderExp = Subtype.val ∘ cylinderCoordHomeomorph.symm :=
+    funext fun p ↦ (coe_cylinderCoordHomeomorph_symm_apply p).symm
+  rw [h]
+  exact (isOpen_ne (x := (0 : ℂ))).isOpenEmbedding_subtypeVal.isOpenMap.comp
+    cylinderCoordHomeomorph.symm.isOpenMap
+
 /-- The first cylindrical coordinate tends to `-∞` at `0`. -/
 theorem tendsto_cylinderCoord_fst_nhdsNE_zero :
     Tendsto (fun z => (cylinderCoord z).1) (𝓝[≠] 0) atBot := by
