@@ -306,7 +306,6 @@ theorem ThickenedMap.mk_mem_newMarkPositions (x : ThickenedMap Jfam β A) (α : 
 
 variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
   [TopologicalSpace.PseudoMetrizableSpace M]
-  [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
 
 open scoped TauCeti.ComplexManifold in
 /-- **A transverse intersection point is followed in the thickened space.** Let `Jfam` be the

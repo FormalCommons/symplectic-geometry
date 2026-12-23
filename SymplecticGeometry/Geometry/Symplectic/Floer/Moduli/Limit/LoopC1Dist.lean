@@ -33,12 +33,16 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
 * `eventually_norm_sub_le_and_norm_fderiv_apply_sub_le`: uniform convergence of the distance to `0`
   makes both of these distances eventually small, uniformly in `t`.
 * `tendstoUniformlyOn_loopC1Dist_iff`: the distance tends to `0` uniformly on `S` if and only if
-  the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`.
+  the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`;
+  `tendsto_loopC1Dist_prod_nhds`: if `S` is a neighbourhood of `t₀`, the distance then tends to
+  `0` jointly as `s` runs along the filter and `t → t₀`.
 * `loopC1Dist_add_one`: for a cylinder and a loop of period one in `t`, the distance has period
   one in `t`, and `tendstoUniformlyOn_loopC1Dist_Icc_add_one` carries its uniform convergence
   to `0` from `[a, b]` over to `[a + 1, b + 1]`.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
   points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it.
+* `tendsto_of_tendstoUniformlyOn_loopC1Dist`, `TendstoLoopC1.tendsto`: this convergence, in one
+  chart or in the charts at all the points of `x`, makes `u (s, t)` tend to `x t₀` as `t → t₀`.
 
 ## References
 
@@ -132,6 +136,15 @@ theorem tendstoUniformlyOn_loopC1Dist_iff {l : Filter ℝ} {S : Set ℝ} :
     rw [loopC1Dist_def]
     linarith
 
+open scoped Topology in
+/-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
+on a neighbourhood `S` of `t₀`, then `loopC1Dist φ u x s t` tends to `0` as `s` runs along `l` and
+`t → t₀`. -/
+theorem tendsto_loopC1Dist_prod_nhds {l : Filter ℝ} {S : Set ℝ} {t₀ : ℝ} (hS : S ∈ 𝓝 t₀)
+    (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) :
+    Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist φ u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
+  (tendsto_prod_principal_iff.2 h).mono_left (prod_mono le_rfl (le_principal_iff.2 hS))
+
 /-- If the cylinder `u` and the loop `x` have period one in `t`, then so has the `C¹` distance
 between them, read through any `φ`. -/
 theorem loopC1Dist_add_one (hu : ∀ s t, u (s, t + 1) = u (s, t)) (hx : ∀ t, x (t + 1) = x t)
@@ -186,6 +199,44 @@ theorem tendstoLoopC1_iff {I : ModelWithCorners ℝ E H} {l : Filter ℝ} :
       TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
         (Set.Icc (t₀ - ρ) (t₀ + ρ)) :=
   Iff.rfl
+
+open scoped Topology in
+/-- **`C¹` convergence of loops in a chart gives convergence of their points.** Suppose that, as
+`s` runs along a filter `l`, the points `u (s, t)` eventually lie in the source of the extended
+chart `e` at `x t₀` for `t ∈ [t₀ - ρ, t₀ + ρ]`, and the `C¹` distance `loopC1Dist e u x` tends to
+`0` uniformly there. If `x` is continuous at `t₀`, then `u (s, t)` tends to `x t₀` as `s` runs
+along `l` and `t → t₀`. -/
+theorem tendsto_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H} {l : Filter ℝ}
+    {t₀ ρ : ℝ} (hρ : 0 < ρ) (hx : ContinuousAt x t₀)
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
+      (Set.Icc (t₀ - ρ) (t₀ + ρ))) :
+    Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) := by
+  set e := extChartAt I (x t₀)
+  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
+  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := by
+    filter_upwards [hsrc.prod_mk hIcc] with p hp
+    exact hp.1 p.2 hp.2
+  -- The points read in the chart converge, jointly in `s` and `t → t₀`.
+  have hd : Tendsto (fun p : ℝ × ℝ ↦ e (u p) - e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
+      (fun p ↦ norm_sub_le_loopC1Dist p.1 p.2) (tendsto_loopC1Dist_prod_nhds hIcc hconv))
+  have hxv : Tendsto (fun p : ℝ × ℝ ↦ e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) :=
+    ((continuousAt_extChartAt (x t₀)).comp hx).tendsto.comp tendsto_snd
+  have hval : Tendsto (fun p ↦ e (u p)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) := by
+    simpa using hd.add hxv
+  exact ((chartAt H (x t₀)).tendsto_extend_comp_iff (I := I)
+    (by simpa [e, extChartAt_source] using hsrc') (mem_chart_source H (x t₀))).1 hval
+
+open scoped Topology in
+/-- If the loops `u (s, ·)` converge to a loop `x` in `C¹` in the charts at the points of `x`, as
+`s` runs along `l`, and `x` is continuous at `t₀`, then `u (s, t)` tends to `x t₀` as `s` runs
+along `l` and `t → t₀`. -/
+theorem TendstoLoopC1.tendsto {I : ModelWithCorners ℝ E H} {l : Filter ℝ}
+    (h : TendstoLoopC1 I u x l) {t₀ : ℝ} (hx : ContinuousAt x t₀) :
+    Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) := by
+  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
+  exact tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx hsrc hconv
 
 end TendstoLoopC1
 
