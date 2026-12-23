@@ -79,6 +79,8 @@ of a configuration `p`, it is the image of `p` under the Möbius map that sends 
   Möbius maps.
 * `SymplecticGeometry.StableCurve.moduliSet_eq_empty_iff`: the space is empty exactly when there
   are fewer than three labels.
+* `SymplecticGeometry.StableCurve.Moduli.nonempty_iff`: the space is nonempty exactly when there
+  are at least three labels.
 * `SymplecticGeometry.StableCurve.dense_smoothLocus`: the configurations are dense.
 * `SymplecticGeometry.StableCurve.surjective_forget`: forgetting marked points is surjective.
 * `SymplecticGeometry.StableCurve.proj_markSection`: the marks give sections of the universal
@@ -282,6 +284,11 @@ theorem moduliSet_eq_empty_iff : moduliSet L = ∅ ↔ Fintype.card L < 3 := by
   obtain ⟨p, -⟩ := Function.Embedding.exists_trans_eq_of_infinite
     (Function.Embedding.ofIsEmpty : Empty ↪ L) (Function.Embedding.ofIsEmpty : Empty ↪ OnePoint ℂ)
   exact (h ▸ crossRatios_mem_moduliSet hL p : crossRatios p ∈ (∅ : Set _))
+
+/-- The space of stable curves with marks labelled by `L` is nonempty exactly when `L` has at
+least three elements. -/
+theorem Moduli.nonempty_iff : Nonempty (Moduli L) ↔ 3 ≤ Fintype.card L := by
+  rw [Set.nonempty_coe_sort, ← ne_empty_iff_nonempty, Ne, moduliSet_eq_empty_iff, not_lt]
 
 /-- The cross ratio at a fixed quadruple of labels is a continuous function on `Moduli L`. -/
 @[fun_prop]

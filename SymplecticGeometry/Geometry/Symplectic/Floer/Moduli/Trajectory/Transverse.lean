@@ -41,6 +41,9 @@ composed with either is onto exactly when its range and that kernel span the tan
   with its derivative at a point.
 * `SymplecticGeometry.Floer.IsTransverseAt I_S I D f z`: `f` is transverse to `D` at `z`.
 * `SymplecticGeometry.Floer.IsTransverse I_S I D f`: `f` is transverse to `D` at every point.
+* `SymplecticGeometry.Floer.IsTransverseAt.normalEquiv`: for `S` of dimension two and `f`
+  transverse to `D` at a point sent into `D`, the normal coordinates of a chart after the
+  derivative of `f`, as a linear isomorphism from the tangent space of `S` onto `ℝ × ℝ`.
 
 ## Main results
 
@@ -48,6 +51,9 @@ composed with either is onto exactly when its range and that kernel span the tan
   contain a point of `D` have the same kernel of normal coordinates there.
 * `SymplecticGeometry.Floer.isTransverseAt_iff`: transversality at a point can be checked through
   any one chart whose source contains the image of the point.
+* `SymplecticGeometry.Floer.IsTransverseAt.normalEquiv_symm_normalDeriv_eq`: the inverse of
+  `normalEquiv` after the normal coordinates of the chart is the same map for every chart,
+  since all charts have the same kernel of normal coordinates.
 * `SymplecticGeometry.Floer.isTransverseAt_of_notMem` and
   `SymplecticGeometry.Floer.isTransverse_of_forall_notMem`: a map that misses `D` is transverse
   to it.
@@ -343,6 +349,101 @@ theorem isTransverseAt_iff_surjective_mfderiv (hz : f z ∈ simplexIncl M n '' D
     ContinuousLinearMap.mfderiv_eq, DivisorChart.normalDeriv_def]
   -- the two sides differ only by the associativity of composition
   exact Iff.rfl
+
+/-! ### The normal coordinates of a transverse map from a surface -/
+
+section NormalEquiv
+
+variable (h : IsTransverseAt I_S I D f z)
+  (hz : f z ∈ simplexIncl M n '' D) (c : DivisorChart I D p) (hc : f z ∈ c.chart.source)
+  (hS : finrank ℝ E_S = 2)
+
+/-- **The normal coordinates of a transverse map from a surface.** If `S` is modelled on a real
+space of dimension two and `f` is transverse to `D` at a point `z` that it sends into `D`, then
+for a chart `c` of `D` whose source contains `f z`, the normal coordinates of `c` composed with the
+derivative of `f` at `z` are a linear isomorphism from the tangent space of `S` at `z` onto
+`ℝ × ℝ`: they are onto by transversality, and both spaces have dimension two. -/
+noncomputable def IsTransverseAt.normalEquiv : TangentSpace I_S z ≃ₗ[ℝ] ℝ × ℝ :=
+  haveI : FiniteDimensional ℝ E_S := Module.finite_of_finrank_eq_succ hS
+  LinearEquiv.ofBijective
+    ((c.normalDeriv (f z)).comp (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z) :
+      TangentSpace I_S z →ₗ[ℝ] ℝ × ℝ)
+    ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by
+        -- the tangent space of `S` at `z` is `E_S` by definition
+        rw [Module.finrank_prod, Module.finrank_self]; exact hS)).2
+      ((isTransverseAt_iff hz c hc).1 h), (isTransverseAt_iff hz c hc).1 h⟩
+
+@[simp]
+theorem IsTransverseAt.normalEquiv_apply (v : TangentSpace I_S z) :
+    h.normalEquiv hz c hc hS v =
+      c.normalDeriv (f z) (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z v) :=
+  (rfl)
+
+/-- The derivative of `f` after the inverse of `IsTransverseAt.normalEquiv` has the prescribed
+normal coordinates. -/
+@[simp]
+theorem IsTransverseAt.normalDeriv_mfderiv_normalEquiv_symm (w : ℝ × ℝ) :
+    c.normalDeriv (f z) (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z
+      ((h.normalEquiv hz c hc hS).symm w)) = w := by
+  rw [← h.normalEquiv_apply hz c hc hS, LinearEquiv.apply_symm_apply]
+
+/-- The inverse of `IsTransverseAt.normalEquiv` sends the normal coordinates of `mfderiv f z v`
+back to `v`. -/
+@[simp]
+theorem IsTransverseAt.normalEquiv_symm_apply_normalDeriv_mfderiv (v : TangentSpace I_S z) :
+    (h.normalEquiv hz c hc hS).symm
+      (c.normalDeriv (f z) (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z v)) = v := by
+  rw [← h.normalEquiv_apply hz c hc hS, LinearEquiv.symm_apply_apply]
+
+/-- The inverse of `IsTransverseAt.normalEquiv` after the normal coordinates, followed by the
+derivative of `f` at `z`, differs from the identity of the tangent space of `X` at `f z` by a
+vector in the kernel of the normal coordinates of `c`. -/
+theorem IsTransverseAt.mfderiv_normalEquiv_symm_normalDeriv_sub_mem_ker
+    (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z
+        ((h.normalEquiv hz c hc hS).symm (c.normalDeriv (f z) v)) - v ∈
+      (c.normalDeriv (f z)).ker := by
+  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
+    h.normalDeriv_mfderiv_normalEquiv_symm, sub_self]
+
+/-- A tangent vector `a` of `S` at `z` such that `mfderiv f z a + v` lies in the kernel of the
+normal coordinates of `c` is minus the inverse of `IsTransverseAt.normalEquiv` applied to the
+normal coordinates of `v`. -/
+theorem IsTransverseAt.eq_neg_normalEquiv_symm_normalDeriv_of_add_mem_ker
+    {a : TangentSpace I_S z} {v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)}
+    (hav : mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z a + v ∈
+      (c.normalDeriv (f z)).ker) :
+    a = -(h.normalEquiv hz c hc hS).symm (c.normalDeriv (f z) v) := by
+  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_add, add_eq_zero_iff_eq_neg] at hav
+  rw [← map_neg, ← hav, h.normalEquiv_symm_apply_normalDeriv_mfderiv]
+
+/-- **The inverse of `normalEquiv` after the normal coordinates does not depend on the chart:
+kernels.** For two charts `c`, `c'` of `D` whose sources contain `f z`, a tangent vector `v` of
+`X` at `f z` minus `mfderiv f z` of the preimage under the `normalEquiv` of `c` of its normal
+coordinates for `c` lies in the kernel of the normal coordinates of `c'` too. -/
+theorem IsTransverseAt.mfderiv_normalEquiv_symm_normalDeriv_sub_mem_ker_of_chart
+    (c' : DivisorChart I D p') (hc' : f z ∈ c'.chart.source)
+    (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z
+        ((h.normalEquiv hz c hc hS).symm (c.normalDeriv (f z) v)) - v ∈
+      (c'.normalDeriv (f z)).ker :=
+  DivisorChart.ker_normalDeriv_eq c c' hz hc hc' ▸
+    h.mfderiv_normalEquiv_symm_normalDeriv_sub_mem_ker hz c hc hS v
+
+/-- **The inverse of `normalEquiv` after the normal coordinates does not depend on the
+chart.** For two charts `c`, `c'` of `D` whose sources contain `f z`, the inverse of
+`IsTransverseAt.normalEquiv` after the normal coordinates is the same map from the tangent space
+of `X` at `f z` to that of `S` at `z`. -/
+theorem IsTransverseAt.normalEquiv_symm_normalDeriv_eq (c' : DivisorChart I D p')
+    (hc' : f z ∈ c'.chart.source)
+    (v : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) (f z)) :
+    (h.normalEquiv hz c hc hS).symm (c.normalDeriv (f z) v) =
+      (h.normalEquiv hz c' hc' hS).symm (c'.normalDeriv (f z) v) := by
+  exact (h.normalEquiv hz c' hc' hS).injective <| by
+    simpa [sub_eq_zero] using
+      h.mfderiv_normalEquiv_symm_normalDeriv_sub_mem_ker_of_chart hz c hc hS c' hc' v
+
+end NormalEquiv
 
 /-- A map is transverse to `D` at a point that it does not send into `D`. -/
 theorem isTransverseAt_of_notMem (h : f z ∉ simplexIncl M n '' D) :
