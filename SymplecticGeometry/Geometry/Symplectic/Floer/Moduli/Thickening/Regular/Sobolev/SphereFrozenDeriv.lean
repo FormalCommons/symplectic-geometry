@@ -27,7 +27,8 @@ real Cauchy–Riemann operator in which neither the structure nor the marks move
 
 The terms are packaged as a perturbation term of the Cauchy–Riemann equation on the spheres of
 the domain (`SymplecticGeometry.StableMap.Perturbation`), as
-`StableMap.ThickenedMap.frozenPerturbation` packages them for stable maps:
+`StableMap.ThickenedMap.frozenPerturbation` and `StableMap.Datum.pullbackPerturbation` package
+them for stable maps, whose constructions this file follows:
 
 * `Floer.ThickeningDatum.isPointwiseTerm_complexAntilinearPart_spherePerturbation`:
   at fixed vector `e`, the antilinear parts, for a structure `J`, of the perturbation term of a
@@ -52,7 +53,7 @@ the domain (`SymplecticGeometry.StableMap.Perturbation`), as
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Section 10.3.
+  pseudo-holomorphic curves*][Pardon2016], Definition 10.3.2.
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Proposition 3.1.1 and Appendix B.
 -/
