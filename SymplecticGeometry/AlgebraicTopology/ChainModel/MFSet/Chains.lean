@@ -40,9 +40,9 @@ the cell of a generator, the face at `t` of the face at `s` is the face of the g
 (`SymplecticGeometry.MFSet.Generator.faceAt`), by `MFSet.faceIdx_faceIdx` and
 `MFSet.faceIso_faceIso`, and the composite of the coefficients is the composite of the incidence
 maps from `⊤` to `s` and from `s` to `t`, followed by the transport of orientations
-`SymplecticGeometry.MFSet.faceOrientationEquiv` [Pardon2016, §8.7.1]. The sum over `s` of these
-composites vanishes by `PLCell.incidence_comp_incidence`, so the differential squares to zero, and
-the chains form a complex of `ℤ`-modules.
+`SymplecticGeometry.MFSet.faceOrientationEquiv` [Pardon2016, §8.7.1]. The sum over `s` and `t`
+of these composites vanishes by `PLCell.finsum_finsum_incidence_comp_incidence`, so the
+differential squares to zero, and the chains form a complex of `ℤ`-modules.
 
 This file works over `ℤ`, in which the orientation modules and the incidence maps are defined.
 
@@ -147,46 +147,87 @@ theorem dim_idxIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (u : ((Y.cell i).face
     (Y.cell (Y.faceIdx i s)).dim ((Y.faceIso i s).idxIso u) = (Y.cell i).dim u.val := by
   rw [PLCell.Iso.dim_idxIso, PLCell.face_dim]
 
+/-- The transport of orientations from a stratum `t` of `Y.cell i` to the greatest stratum of
+`Y.cell (Y.faceIdx i t)`: the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of
+the face at `t`, followed by `PLCell.Iso.orientationEquiv` along `Y.faceIso i t`. -/
+def faceOrientationEquiv (i : Y.ι) (t : (Y.cell i).Idx) :
+    (Y.cell i).orientation t ≃ₗ[ℤ] (Y.cell (Y.faceIdx i t)).orientation ⊤ :=
+  ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans <|
+    (Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top
+
+/-- `SymplecticGeometry.MFSet.faceOrientationEquiv` unfolded. -/
+theorem faceOrientationEquiv_def (i : Y.ι) (t : (Y.cell i).Idx) :
+    Y.faceOrientationEquiv i t =
+      ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans
+        ((Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top) :=
+  (rfl)
+
 /-- The **coefficient of the face** of `Y.cell i` at a stratum `s` of codimension one: the
 isomorphism from the orientation module of the greatest stratum of `Y.cell i` to that of
 `Y.cell (Y.faceIdx i s)` that is the incidence map `PLCell.incidence` from `⊤` to `s`, followed
-by the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of the face at `s`, and by
-the transport of orientations `PLCell.Iso.orientationEquiv` along `Y.faceIso i s`. -/
+by the transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` at `s`. -/
 def faceCoeff (i : Y.ι) (s : (Y.cell i).Idx) (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
     (Y.cell i).orientation ⊤ ≃ₗ[ℤ] (Y.cell (Y.faceIdx i s)).orientation ⊤ :=
   -- `s < ⊤`, since the dimensions differ.
-  ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans <|
-    ((Y.cell i).faceOrientationEquiv s ⊤).symm.trans <|
-      (Y.faceIso i s).orientationEquiv (Y.faceIso i s).idxIso.map_top
+  ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
+    (Y.faceOrientationEquiv i s)
 
-/-- `SymplecticGeometry.MFSet.faceCoeff` unfolded. -/
+/-- `SymplecticGeometry.MFSet.faceCoeff` unfolded: the incidence map followed by the transport of
+orientations `SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
 theorem faceCoeff_def (i : Y.ι) (s : (Y.cell i).Idx)
     (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
     Y.faceCoeff i s hs =
       ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
-        (((Y.cell i).faceOrientationEquiv s ⊤).symm.trans
-          ((Y.faceIso i s).orientationEquiv (Y.faceIso i s).idxIso.map_top)) :=
+        (Y.faceOrientationEquiv i s) :=
   (rfl)
 
 namespace Generator
 
+/-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
+of degree `n` with index `Y.faceIdx g.idx t`, whose map is that of `g` on the face at `t`, read
+through the inverse of the face identification `Y.faceIso g.idx t`. -/
+@[expose]
+def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
+  idx := Y.faceIdx g.idx t
+  dim_top := by rw [dim_top_faceIdx, ht]
+  map := ⟨fun x => g.map ((Y.faceIso g.idx t).symm x).val,
+    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx t).symm))⟩
+
+/-- The index of the face of a generator at `t` is the face index of its index at `t`. -/
+@[simp]
+theorem faceAt_idx {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) : (g.faceAt t ht).idx = Y.faceIdx g.idx t :=
+  (rfl)
+
+/-- The map of the face of a generator at `t` is the map of the generator, read on the face at
+`t` through the inverse of the face identification. -/
+@[simp]
+theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
+    (g.faceAt t ht).map x = g.map ((Y.faceIso g.idx t).symm x).val :=
+  (rfl)
+
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
-cell: the generator of degree `n` with index `Y.faceIdx g.idx s`, whose map is that of `g` on the
-face at `s`, read through the inverse of the face identification `Y.faceIso g.idx s`. -/
+cell: its face `SymplecticGeometry.MFSet.Generator.faceAt` at `s`, a generator of degree `n`. -/
 @[expose]
 def face {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
-    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n where
-  idx := Y.faceIdx g.idx s
-  dim_top := by have := g.dim_top; rw [dim_top_faceIdx]; omega
-  map := ⟨fun x => g.map ((Y.faceIso g.idx s).symm x).val,
-    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx s).symm))⟩
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) : Y.Generator X n :=
+  g.faceAt s (by have := g.dim_top; omega)
+
+/-- The face of a generator at a stratum of codimension one is its face at that stratum, as a
+stratum of dimension `n`. -/
+theorem face_eq_faceAt {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
+    g.face s hs = g.faceAt s (by have := g.dim_top; omega) :=
+  (rfl)
 
 /-- The index of the face of a generator at `s` is the face index of its index at `s`. -/
 @[simp]
 theorem face_idx {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
-    (g.face s hs).idx = Y.faceIdx g.idx s :=
-  (rfl)
+    (g.face s hs).idx = Y.faceIdx g.idx s := by
+  rw [face_eq_faceAt, faceAt_idx]
 
 /-- The map of the face of a generator at `s` is the map of the generator, read on the face at
 `s` through the inverse of the face identification. -/
@@ -194,7 +235,7 @@ theorem face_idx {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
 theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (x : Y.cell (Y.faceIdx g.idx s)) :
     (g.face s hs).map x = g.map ((Y.faceIso g.idx s).symm x).val :=
-  (rfl)
+  faceAt_map_apply g s _ x
 
 end Generator
 
@@ -272,30 +313,6 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
   simp [PLCell.id_def]
 
 /-! ### Faces of faces -/
-
-/-- The transport of orientations from a stratum `t` of `Y.cell i` to the greatest stratum of
-`Y.cell (Y.faceIdx i t)`: the inverse of `PLCell.faceOrientationEquiv` at the greatest stratum of
-the face at `t`, followed by `PLCell.Iso.orientationEquiv` along `Y.faceIso i t`. -/
-def faceOrientationEquiv (i : Y.ι) (t : (Y.cell i).Idx) :
-    (Y.cell i).orientation t ≃ₗ[ℤ] (Y.cell (Y.faceIdx i t)).orientation ⊤ :=
-  ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans <|
-    (Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top
-
-/-- `SymplecticGeometry.MFSet.faceOrientationEquiv` unfolded. -/
-theorem faceOrientationEquiv_def (i : Y.ι) (t : (Y.cell i).Idx) :
-    Y.faceOrientationEquiv i t =
-      ((Y.cell i).faceOrientationEquiv t ⊤).symm.trans
-        ((Y.faceIso i t).orientationEquiv (Y.faceIso i t).idxIso.map_top) :=
-  (rfl)
-
-/-- The coefficient of a face is the incidence map followed by the transport of orientations
-`SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
-theorem faceCoeff_eq_incidence_trans (i : Y.ι) (s : (Y.cell i).Idx)
-    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) :
-    Y.faceCoeff i s hs =
-      ((Y.cell i).incidence (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs).trans
-        (Y.faceOrientationEquiv i s) :=
-  (rfl)
 
 /-- The **coefficient of a face of a face**: for a stratum `u` of codimension one of the face at
 `s` of `Y.cell i`, where `s` has codimension one, the composite of the coefficients of the faces at
@@ -382,38 +399,6 @@ theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
     (congrArg _ h₂.symm)
 
 namespace Generator
-
-/-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
-of degree `n` with index `Y.faceIdx g.idx t`, whose map is that of `g` on the face at `t`, read
-through the inverse of the face identification `Y.faceIso g.idx t`. -/
-@[expose]
-def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
-    (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
-  idx := Y.faceIdx g.idx t
-  dim_top := by rw [dim_top_faceIdx, ht]
-  map := ⟨fun x => g.map ((Y.faceIso g.idx t).symm x).val,
-    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx t).symm))⟩
-
-/-- The index of the face of a generator at `t` is the face index of its index at `t`. -/
-@[simp]
-theorem faceAt_idx {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
-    (ht : (Y.cell g.idx).dim t = n) : (g.faceAt t ht).idx = Y.faceIdx g.idx t :=
-  (rfl)
-
-/-- The map of the face of a generator at `t` is the map of the generator, read on the face at
-`t` through the inverse of the face identification. -/
-@[simp]
-theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
-    (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
-    (g.faceAt t ht).map x = g.map ((Y.faceIso g.idx t).symm x).val :=
-  (rfl)
-
-/-- The face of a generator at a stratum of codimension one is its face at that stratum, as a
-stratum of dimension `n`. -/
-theorem face_eq_faceAt {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
-    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
-    g.face s hs = g.faceAt s (by have := g.dim_top; omega) :=
-  (rfl)
 
 /-- The map of a face of a face of a generator: for a stratum `u` of the face at `s` of the cell
 of `g`, the map of the face of `g.face s hs` at the image of `u` under `Y.faceIso g.idx s` is
@@ -508,64 +493,22 @@ theorem intDifferential_intChainsLof_face {n : ℕ} (g : Y.Generator X (n + 2))
 MF-set over `ℤ`, from degree `n + 2` to degree `n`, vanishes. -/
 theorem intDifferential_comp_intDifferential (n : ℕ) :
     Y.intDifferential X n ∘ₗ Y.intDifferential X (n + 1) = 0 := by
-  classical
   refine intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => ?_
   rw [LinearMap.zero_comp, LinearMap.zero_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
+  -- The strata of codimension one of the cell of `g` lie below `⊤`.
+  let e : {s : (Y.cell g.idx).Idx // s < ⊤ ∧ (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
+      {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
+    Equiv.subtypeEquivRight fun s =>
+      ⟨And.right, fun hs => ⟨lt_top_iff_ne_top.mpr (by rintro rfl; omega), hs⟩⟩
+  refine (finsum_comp_equiv e).symm.trans <| (finsum_congr fun s =>
+    Y.intDifferential_intChainsLof_face g (e s).val (e s).property z).trans ?_
   have hg := g.dim_top
-  refine (finsum_congr fun s : {s : (Y.cell g.idx).Idx //
-      (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} =>
-    Y.intDifferential_intChainsLof_face g s.val s.property z).trans ?_
-  -- Reindex the pairs of strata `t < s < ⊤` of codimensions two and one by the strata `t` of
-  -- codimension two, and `s` strictly between `t` and `⊤`.
-  let E : (Σ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
-      {t : (Y.cell g.idx).Idx // t < s.val ∧
-        (Y.cell g.idx).dim s.val = (Y.cell g.idx).dim t + 1}) ≃
-      Σ t : {t : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim t + 2},
-        Set.Ioo t.val ⊤ :=
-    { toFun p := ⟨⟨p.2.val, by have := p.1.property; have := p.2.property.2; omega⟩,
-        ⟨p.1.val, p.2.property.1, lt_top_iff_ne_top.mpr fun h => by
-          have := p.1.property; rw [h] at this; omega⟩⟩
-      invFun q := ⟨⟨q.2.val, by
-          have := (Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1 q.2.property.2
-            q.1.property
-          have := q.1.property; omega⟩,
-        ⟨q.1.val, q.2.property.1, (Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1
-          q.2.property.2 q.1.property⟩⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
-  let := Fintype.ofFinite
-    {t : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim t + 2}
-  let (s : (Y.cell g.idx).Idx) := Fintype.ofFinite {t : (Y.cell g.idx).Idx // t < s ∧
-    (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1}
-  let (t : (Y.cell g.idx).Idx) := Fintype.ofFinite (Set.Ioo t ⊤)
-  refine (finsum_eq_sum_of_fintype _).trans <|
-    (Finset.sum_congr rfl fun s _ => finsum_eq_sum_of_fintype _).trans <|
-    (Fintype.sum_sigma (fun p : Σ s : {s : (Y.cell g.idx).Idx //
-        (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}, {t : (Y.cell g.idx).Idx //
-          t < s.val ∧ (Y.cell g.idx).dim s.val = (Y.cell g.idx).dim t + 1} =>
-      Y.intChainsLof (g.faceAt p.2.val (by have := p.1.property; have := p.2.property.2; omega))
-        (Y.faceOrientationEquiv g.idx p.2.val ((Y.cell g.idx).incidence p.2.property.1
-          p.2.property.2 ((Y.cell g.idx).incidence
-            (lt_top_iff_ne_top.mpr fun h => by have := p.1.property; rw [h] at this; omega)
-            p.1.property z))))).symm.trans <|
-    (Fintype.sum_equiv E _ (fun q => Y.intChainsLof
-      (g.faceAt q.1.val (by have := q.1.property; omega))
-        (Y.faceOrientationEquiv g.idx q.1.val ((Y.cell g.idx).incidence q.2.property.1
-          ((Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1 q.2.property.2 q.1.property)
-          ((Y.cell g.idx).incidence q.2.property.2 (by
-            have := q.1.property
-            have := (Y.cell g.idx).dim_eq_add_one_of_lt_of_lt q.2.property.1 q.2.property.2
-              q.1.property
-            omega) z)))) fun _ => rfl).trans <|
-    (Fintype.sum_sigma _).trans <| Finset.sum_eq_zero fun t _ => ?_
-  refine (map_sum (Y.intChainsLof (g.faceAt t.val (by have := t.property; omega))) _ _).symm.trans
-    ((congrArg _ (map_sum (Y.faceOrientationEquiv g.idx t.val) _ _).symm).trans ?_)
-  refine (congrArg _ (congrArg _ ((finsum_eq_sum_of_fintype _).symm.trans
-    ((Y.cell g.idx).incidence_comp_incidence t.property z)))).trans ?_
-  exact (congrArg _ (map_zero _)).trans (map_zero _)
+  refine Eq.trans (finsum_congr fun s => finsum_congr fun t => ?_)
+    ((Y.cell g.idx).finsum_finsum_incidence_comp_incidence (M := Y.intChains X n)
+      (fun t ht => Y.intChainsLof (g.faceAt (n := n) t (by omega)) ∘ₗ
+        (Y.faceOrientationEquiv g.idx t).toLinearMap) z)
+  exact (LinearMap.comp_apply _ _ _).symm
 
 end Differential
 
