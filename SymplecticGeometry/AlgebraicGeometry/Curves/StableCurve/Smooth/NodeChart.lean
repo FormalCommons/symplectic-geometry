@@ -12,6 +12,8 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
+import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 
 /-!
 # The node coordinates of the universal curve
@@ -581,7 +583,7 @@ theorem exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd
   -- A factor of the gluing parameter is smooth where the other factor is smooth and not `0`.
   have hdiv {A B : curveSmoothLocus L → ℂ} (hA : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) A y) (hA0 : A y ≠ 0)
       (hAB : ∀ᶠ y' in 𝓝 y, A y' * B y' = G y') : ContMDiffAt I 𝓘(ℝ, ℂ) (⊤ : ℕ∞) B y :=
-    (hG.div₀ hA hA0).congr_of_eventuallyEq <| by
+    (ContMDiffAt.div₀ hG hA hA0).congr_of_eventuallyEq <| by
       filter_upwards [hAB, hA.continuousAt.eventually_ne hA0] with y' h₁ h₂
       simp [← h₁, h₂]
   -- The value in `ℂ` of a node coordinate that is not `0` is not `0`.
