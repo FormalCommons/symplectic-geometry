@@ -129,24 +129,6 @@ theorem thickened.chartRead_fiberTransport_normalizationLift_mk (α : A)
   exact thickened.chartRead_mk α x₀ hx₀
     (by rw [α.val.chart.incl_normalizationLift (x₀.b α) hzf, ThickenedMap.chartPoint_def])
 
-/-- **An ordered mark in the chart.** The point that a thickened map `x` assigns in the chart of
-`α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
-of that chart. -/
-theorem ThickenedMap.chartPoint_marking_point_inl (x : ThickenedMap Jfam β A) (α : A)
-    (i : Fin n) :
-    x.chartPoint α (x.curve.marking.point (.inl i)) =
-      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) := by
-  rw [α.val.chart.incl_markSection, ThickenedMap.chartPoint_def, ← x.marking_point_inl α i,
-    AuxiliaryIso.apply_inl]
-
-/-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
-points of the normalization of a thickened map have the same point in the chart of `α` and the
-first is not a flag point, they are equal. -/
-theorem ThickenedMap.eq_of_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A)
-    {w w' : Σ i, x.curve.X i} (hw : w ∉ flagPointSet x.curve.data)
-    (h : x.chartPoint α w = x.chartPoint α w') : w = w' :=
-  eq_of_mk_eq_of_notMem_flagPointSet hw ((x.chartPoint_eq_chartPoint_iff α).mp h)
-
 /-- **Disjoint neighbourhoods in the chart of points off the nodes and the marks.** For finitely
 many distinct points `z₀ k` of the normalization of a thickened map `x₀`, none of them a flag point
 or an ordered mark, there are pairwise disjoint open sets `W k` of the total space of the chart of
@@ -466,14 +448,11 @@ theorem thickened.exists_continuousOn_isTransverse
       Set.univ Filter.univ_mem
   -- Near `c₀`, the boundary of the divisor stays missed, and the points sent into the divisor
   -- have their points in the chart in the union of the `W k ∩ W' k`.
-  have hbd : IsClosed δ.divisor.boundary := by
-    rw [← hpb]
-    exact ((ModelWithCorners.isClosed_boundary (I := p.J) (M := p.N) (n := ∞)
-      (by simp)).isCompact.image (map_continuous p.ι)).isClosed
   have hS : IsClosed (Prod.fst ⁻¹' δ.divisor.carrier : Set (M × ((γ : A) → γ.val.chart.X))) :=
     δ.divisor.isCompact_carrier.isClosed.preimage continuous_fst
   have hev := (thickened.eventually_forall_u_notMem (Finset.ne_empty_of_mem α.property) x₀ hx₀
-    hbd hT.notMem_boundary).and (thickened.eventually_inter_subset α hS
+    δ.divisor.isCompact_boundary.isClosed hT.notMem_boundary).and
+    (thickened.eventually_inter_subset α hS
       (isOpen_iUnion fun k ↦ (hW k).inter (hW' k).1) (W := ⋃ k, W k ∩ W' k) (c₀ := c₀) (by
         rw [graph_mk]
         rintro q ⟨hq, hqS⟩
