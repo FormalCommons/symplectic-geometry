@@ -52,6 +52,10 @@ exponential weight at the ends; the library asks instead for smooth variations t
 * `Floer.ThickenedTrajectory.Variation.contMDiff_u_apply` and
   `Floer.ThickenedTrajectory.Variation.contDiff_simplexCoord_flowLine_apply`: at each point of the
   punctured domain, the map and the simplex coordinate are smooth in `τ`.
+* `Floer.ThickenedTrajectory.Variation.continuousAt_inCoordinates_toEndomorphism_J_flowLine`: at a
+  point of a cylinder, the structure of the flow line at `τ`, at the point of `u τ`, is continuous
+  in `τ` when read in tangent coordinates, from
+  `Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`.
 * `Floer.ThickenedTrajectory.Variation.cylinderVariation v i z`: the variation of `u` at the point
   `(s, t)` of the cylinder `i`, a tangent vector at `x.u` of that point, and its decay
   (`Variation.tendsto_cylinderVariation`).
@@ -283,6 +287,26 @@ theorem contDiff_simplexCoord_flowLine_apply (z : x.domain.punctured) :
     exact (v.contDiff_flowLine_apply i).comp (contDiff_id.prodMk contDiff_const)
   · simp only [TrajectoryDomain.simplexCoord_spherePoint, SimplexFlowLine.coe_curve_apply]
     exact (v.contDiff_flowLine_apply _).comp (contDiff_id.prodMk contDiff_const)
+
+/-- **Continuity in tangent coordinates of the structure of a flow line along a variation.** At a
+point `z` of the cylinder `i`, the structure of the flow line of the cylinder at `τ`, taken at the
+point of `u τ` there and read in the tangent coordinates at the point of `u τ₀`, is continuous in
+`τ` at `τ₀`. -/
+theorem continuousAt_inCoordinates_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1))
+    (z : ℝ × ℝ) (τ₀ : ℝ) :
+    ContinuousAt (fun τ ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
+      (v.u τ₀ (x.domain.cylinderPoint i z)) (v.u τ (x.domain.cylinderPoint i z))
+      (v.u τ₀ (x.domain.cylinderPoint i z)) (v.u τ (x.domain.cylinderPoint i z))
+      ((σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (v.u τ (x.domain.cylinderPoint i z))))
+      τ₀ := by
+  have hc : Continuous fun τ ↦ (v.flowLine τ i).curve z.1 := by
+    refine continuous_induced_rng.2 ?_
+    simp only [Function.comp_def, SimplexFlowLine.coe_curve_apply]
+    exact (v.contDiff_flowLine_apply i).continuous.comp
+      (continuous_id.prodMk continuous_const : Continuous fun τ : ℝ ↦ (τ, z.1))
+  exact σ.continuousAt_inCoordinates_toEndomorphism_J (c := fun τ ↦ (v.flowLine τ i).curve z.1)
+    (γ := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) hc.continuousAt
+    (v.contMDiff_u_apply _).continuous.continuousAt
 
 /-! ### The variation of the map on the cylinders -/
 
