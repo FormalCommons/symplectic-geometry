@@ -247,9 +247,7 @@ theorem tendsto_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H} 
     Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) := by
   set e := extChartAt I (x t₀)
   have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := by
-    filter_upwards [hsrc.prod_mk hIcc] with p hp
-    exact hp.1 p.2 hp.2
+  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
   -- The points read in the chart converge, jointly in `s` and `t → t₀`.
   have hd : Tendsto (fun p : ℝ × ℝ ↦ e (u p) - e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
     tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
@@ -297,9 +295,7 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCor
   -- The distance tends to `0` jointly in `s` and `t → t₀`.
   have hd : Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist e u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
     tendsto_loopC1Dist_prod_nhds hIcc hconv
-  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := by
-    filter_upwards [hsrc.prod_mk hIcc] with p hp
-    exact hp.1 p.2 hp.2
+  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
   -- The loop read in the chart is `C¹` near `t₀`.
   have hO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source _).preimage hx.continuous
   have ht₀ : x ⁻¹' e.source ∈ 𝓝 t₀ := hO.mem_nhds (mem_extChartAt_source _)
