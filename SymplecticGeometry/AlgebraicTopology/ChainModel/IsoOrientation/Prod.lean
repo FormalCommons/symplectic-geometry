@@ -181,12 +181,12 @@ open CategoryTheory MonoidalCategory Set
 variable {X' Y' : PLCell.{u}}
 
 /-- **The pair of a product stratum is natural in isomorphisms of cells.** For isomorphisms of
-cells `f : X.Iso X'` and `g : Y.Iso Y'` with `f.idxIso s = s'` and `g.idxIso t = t'`, the
+cells `f : X ⟶ X'` and `g : Y ⟶ Y'` with `f.idxIso s = s'` and `g.idxIso t = t'`, the
 identification `PLCell.prodClosedStratumPairIso` of the product of the pairs of `s` and `t` with
 the pair of `(s, t)`, followed by the map of pairs of `f.prod g`, is the product of the maps of
 pairs of `f` and `g`, followed by the same identification for `s'` and `t'`. -/
-theorem prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod (f : X.Iso X')
-    (g : Y.Iso Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
+theorem prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod (f : X ⟶ X')
+    (g : Y ⟶ Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
     (hs : f.idxIso s = s') (ht : g.idxIso t = t') :
     (X.prodClosedStratumPairIso Y s t).hom ≫
         (f.prod g).closedStratumPairHom
@@ -204,15 +204,15 @@ theorem prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod (f : X.Iso X
     Iso.prod_apply_mk, Iso.closedStratumPairHom_fst_apply, Iso.closedStratumPairHom_fst_apply]
 
 /-- **The cross product of the pairs of closed strata is natural in isomorphisms of cells.** For
-isomorphisms of cells `f : X.Iso X'` and `g : Y.Iso Y'` with `f.idxIso s = s'` and
+isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'` with `f.idxIso s = s'` and
 `g.idxIso t = t'`, the cross product of pairs `TopCat.singularHomologyCrossRelPair` of classes of
 the pairs of `s` and `t`, read in the closed strata by `TopPair.ofSubsetPreimageValIso` and carried
 to the pair of `(s, t)` by the unitor of the coefficients and `PLCell.prodClosedStratumPairIso`,
 and then moved to the pair of `(s', t')` by the map of pairs of `f.prod g`, is the cross product of
 the images of the classes under the maps of pairs of `f` and `g`, carried to the pair of
 `(s', t')` in the same way. All degrees are those of `s` and `t`. -/
-theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X')
-    (g : Y.Iso Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
+theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X ⟶ X')
+    (g : Y ⟶ Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
     (hs : f.idxIso s = s') (ht : g.idxIso t = t') :
     (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
           (preimage_mono (f := X.stratum) Iio_subset_Iic_self)).inv
@@ -259,11 +259,11 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X'
   rfl
 
 /-- **Product orientations and products of isomorphisms of cells**, on pure tensors. For
-isomorphisms of cells `f : X.Iso X'` and `g : Y.Iso Y'` with `f.idxIso s = s'` and
+isomorphisms of cells `f : X ⟶ X'` and `g : Y ⟶ Y'` with `f.idxIso s = s'` and
 `g.idxIso t = t'`, and orientations `x` of `s` and `y` of `t`, the transport along `f.prod g` of
 the product orientation `x ⊗ y` of `(s, t)` (`PLCell.orientationProd`) is the product orientation
 of `(s', t')` of the transports of `x` along `f` and of `y` along `g`. No sign appears. -/
-theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X.Iso X') (g : Y.Iso Y')
+theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶ Y')
     {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx} (hs : f.idxIso s = s')
     (ht : g.idxIso t = t') (x : X.orientation s) (y : Y.orientation t) :
     (f.prod g).orientationEquiv ((Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht))
@@ -341,11 +341,11 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X.Iso X') (g : Y.Iso
   exact key _ _ _ hdX hdY _ rfl
 
 /-- **Product orientations and products of isomorphisms of cells.** For isomorphisms of cells
-`f : X.Iso X'` and `g : Y.Iso Y'` with `f.idxIso s = s'` and `g.idxIso t = t'`, the product
+`f : X ⟶ X'` and `g : Y ⟶ Y'` with `f.idxIso s = s'` and `g.idxIso t = t'`, the product
 isomorphism `PLCell.orientationProd` at `(s, t)` followed by the transport along `f.prod g` is the
 tensor product of the transports along `f` and `g` followed by the product isomorphism at
 `(s', t')`. -/
-theorem Iso.orientationEquiv_prod_comp_orientationProd (f : X.Iso X') (g : Y.Iso Y')
+theorem Iso.orientationEquiv_prod_comp_orientationProd (f : X ⟶ X') (g : Y ⟶ Y')
     {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx} (hs : f.idxIso s = s')
     (ht : g.idxIso t = t') :
     ((f.prod g).orientationEquiv
