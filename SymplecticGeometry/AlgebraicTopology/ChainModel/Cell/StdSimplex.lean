@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import TauCeti.Geometry.Convex.ConvexSpace.Topology
+import SymplecticGeometry.Data.Finset.Image
+import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
 /-!
@@ -166,16 +168,6 @@ theorem stdSimplex_stratum_eq_iff {x : stdSimplex ι} {V : (stdSimplex ι).Idx} 
 
 variable {κ : Type u} [LinearOrder κ] [Fintype κ] [Nonempty κ]
 
-/-- The map of indices of `stdSimplexCongr e`: a nonempty set of vertices goes to its image
-under `e`. -/
-private def stdSimplexCongrIdxIso (e : ι ≃ κ) : (stdSimplex ι).Idx ≃o (stdSimplex κ).Idx where
-  toEquiv := e.finsetCongr.subtypeEquiv fun _ => Finset.map_nonempty.symm
-  map_rel_iff' := Finset.map_subset_map
-
-private theorem coe_stdSimplexCongrIdxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι).Idx) :
-    (stdSimplexCongrIdxIso e V).val = V.val.map e.toEmbedding :=
-  (rfl)
-
 /-- The **isomorphism of standard simplices along an equivalence** `e : ι ≃ κ` of vertex types:
 a point goes to the point with its weights pushed forward along `e`, and a nonempty set of
 vertices goes to its image under `e`. -/
@@ -190,10 +182,16 @@ def stdSimplexCongr (e : ι ≃ κ) : Iso (stdSimplex ι) (stdSimplex κ) where
         -- definition (`stdSimplex_triangulation`); it cannot be rewritten, since it occurs in the
         -- type of `y`.
         exact congrArg _ (OrderedTriangulation.weights_stdSimplex_e_apply y) }
-  idxIso := stdSimplexCongrIdxIso e
+  -- On indices, the order isomorphism of finite sets along `e`, restricted to nonempty ones.
+  idxIso :=
+    { toEquiv := e.finsetCongrOrderIso.toEquiv.subtypeEquiv fun _ => by
+        rw [Equiv.toEquiv_finsetCongrOrderIso, Equiv.finsetCongr_apply, Finset.map_nonempty]
+      map_rel_iff' := Subtype.coe_le_coe.symm.trans
+        (e.finsetCongrOrderIso.le_iff_le.trans Subtype.coe_le_coe) }
   stratum_apply' x := Subtype.ext <| by
     rw [OrderedTriangulation.PLHomeomorph.coe_mk, Equiv.coe_stdSimplexHomeomorph,
-      stdSimplex_stratum, stdSimplex_stratum, coe_stdSimplexCongrIdxIso_apply, Subtype.coe_mk,
+      stdSimplex_stratum, stdSimplex_stratum, RelIso.coe_fn_mk, Equiv.subtypeEquiv_apply,
+      Subtype.coe_mk, Subtype.coe_mk, OrderIso.coe_toEquiv, Equiv.finsetCongrOrderIso_apply,
       Subtype.coe_mk, Convexity.StdSimplex.weights_map, ← Equiv.coe_toEmbedding,
       Finsupp.support_mapDomain_embedding]
 
@@ -213,8 +211,10 @@ theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : �
 /-- The map of indices of `stdSimplexCongr e` takes the image under `e`. -/
 @[simp]
 theorem coe_coe_stdSimplexCongr_idxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι).Idx) :
-    ((stdSimplexCongr e).idxIso V).val = V.val.map e.toEmbedding :=
-  coe_stdSimplexCongrIdxIso_apply e V
+    ((stdSimplexCongr e).idxIso V).val = V.val.map e.toEmbedding := by
+  simp only [stdSimplexCongr, RelIso.coe_fn_mk]
+  rw [Equiv.subtypeEquiv_apply, Subtype.coe_mk, OrderIso.coe_toEquiv,
+    Equiv.finsetCongrOrderIso_apply]
 
 /-- The isomorphism of standard simplices along the identity is the identity. -/
 @[simp]
@@ -227,8 +227,7 @@ theorem stdSimplexCongr_refl : stdSimplexCongr (Equiv.refl ι) = Iso.refl (stdSi
 theorem stdSimplexCongr_symm (e : ι ≃ κ) : (stdSimplexCongr e).symm = stdSimplexCongr e.symm :=
   Iso.ext fun x => by
     rw [← Iso.symm_apply_apply (stdSimplexCongr e) (stdSimplexCongr e.symm x),
-      coe_stdSimplexCongr, coe_stdSimplexCongr, ← Convexity.StdSimplex.map_comp,
-      Equiv.self_comp_symm, Convexity.StdSimplex.map_id]
+      coe_stdSimplexCongr, coe_stdSimplexCongr, Convexity.StdSimplex.map_map_symm]
 
 /-- The isomorphisms along `e` and then along `e'` compose to the isomorphism along
 `e.trans e'`. -/

@@ -15,6 +15,7 @@ a left inverse of it gives the set back. `Function.LeftInverse.finset_image_imag
 version of Mathlib's `Function.LeftInverse.image_image`. The lemmas for an equivalence are the
 `Finset` versions of `Equiv.symm_image_image` and `Equiv.image_symm_image`, named with the suffix
 `_of_finset` as Mathlib's `Equiv.image_symm_eq_preimage_of_finset` is.
+An equivalence also carries finite sets to finite sets as an order isomorphism for inclusion.
 
 ## Main results
 
@@ -25,6 +26,9 @@ version of Mathlib's `Function.LeftInverse.image_image`. The lemmas for an equiv
 * `Equiv.symm_image_map_of_finset`, `Equiv.image_map_symm_of_finset`: the same, where the first
   map is `Finset.map` along the equivalence as an embedding, which is the form that
   `Equiv.finsetCongr_apply` gives.
+* `Equiv.finsetCongrOrderIso`: an equivalence `e : α ≃ β` gives the order isomorphism
+  `Finset α ≃o Finset β` whose underlying equivalence is `Equiv.finsetCongr e`. Mathlib has only
+  the order embedding `Finset.mapEmbedding`.
 * `Finset.image_toLex_image_ofLex`, `Finset.image_ofLex_image_toLex`,
   `Finset.image_ofLex_map_toLex`, `Finset.image_toLex_map_ofLex`: the same for the equivalences
   `toLex` and `ofLex` with the lexicographic type synonym, which `simp` does not see as an
@@ -69,6 +73,31 @@ theorem symm_image_map_of_finset [DecidableEq α] (e : α ≃ β) (s : Finset α
 theorem image_map_symm_of_finset [DecidableEq β] (e : α ≃ β) (s : Finset β) :
     (s.map e.symm.toEmbedding).image e = s :=
   e.symm.symm_image_map_of_finset s
+
+/-- The order isomorphism of finite sets, ordered by inclusion, induced by an equivalence
+`e : α ≃ β`: a finite set goes to its image under `e`. Its underlying equivalence is
+`Equiv.finsetCongr e`. -/
+def finsetCongrOrderIso (e : α ≃ β) : Finset α ≃o Finset β where
+  toEquiv := e.finsetCongr
+  map_rel_iff' := Finset.map_subset_map
+
+/-- The order isomorphism `e.finsetCongrOrderIso` maps a finite set along `e`. -/
+@[simp]
+theorem finsetCongrOrderIso_apply (e : α ≃ β) (s : Finset α) :
+    e.finsetCongrOrderIso s = s.map e.toEmbedding :=
+  (rfl)
+
+/-- The underlying equivalence of `e.finsetCongrOrderIso` is `Equiv.finsetCongr e`. -/
+@[simp]
+theorem toEquiv_finsetCongrOrderIso (e : α ≃ β) :
+    e.finsetCongrOrderIso.toEquiv = e.finsetCongr :=
+  (rfl)
+
+/-- The inverse of `e.finsetCongrOrderIso` is `e.symm.finsetCongrOrderIso`. -/
+@[simp]
+theorem finsetCongrOrderIso_symm (e : α ≃ β) :
+    e.finsetCongrOrderIso.symm = e.symm.finsetCongrOrderIso :=
+  (rfl)
 
 end Equiv
 
