@@ -66,7 +66,7 @@ public section
 
 noncomputable section
 
-open Set
+open CategoryTheory Set
 
 namespace SymplecticGeometry
 
@@ -176,7 +176,7 @@ variable {κ : Type u} [LinearOrder κ] [Fintype κ] [Nonempty κ]
 /-- The **isomorphism of standard simplices along an equivalence** `e : ι ≃ κ` of vertex types:
 a point goes to the point with its weights pushed forward along `e`, and a nonempty set of
 vertices goes to its image under `e`. -/
-def stdSimplexCongr (e : ι ≃ κ) : Iso (stdSimplex ι) (stdSimplex κ) where
+def stdSimplexCongr (e : ι ≃ κ) : stdSimplex ι ⟶ stdSimplex κ where
   toPLHomeomorph :=
     { toHomeomorph := e.stdSimplexHomeomorph
       -- In barycentric coordinates, the map pushes the weights forward along `e`.
@@ -206,7 +206,7 @@ def stdSimplexCongr (e : ι ≃ κ) : Iso (stdSimplex ι) (stdSimplex κ) where
 @[simp]
 theorem coe_stdSimplexCongr (e : ι ≃ κ) :
     ⇑(stdSimplexCongr e) = Convexity.StdSimplex.map (R := ℝ) e := by
-  rw [stdSimplexCongr, Iso.coe_mk, OrderedTriangulation.PLHomeomorph.coe_mk,
+  rw [stdSimplexCongr, hom_def, Iso.coe_mk, OrderedTriangulation.PLHomeomorph.coe_mk,
     Equiv.coe_stdSimplexHomeomorph]
 
 /-- The isomorphism `stdSimplexCongr e` reads the weights of a point along `e.symm`. -/
@@ -223,15 +223,15 @@ theorem coe_coe_stdSimplexCongr_idxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι
 
 /-- The isomorphism of standard simplices along the identity is the identity. -/
 @[simp]
-theorem stdSimplexCongr_refl : stdSimplexCongr (Equiv.refl ι) = Iso.refl (stdSimplex ι) :=
-  Iso.ext fun x => by
-    rw [coe_stdSimplexCongr, Iso.coe_refl, Equiv.coe_refl, Convexity.StdSimplex.map_id']
+theorem stdSimplexCongr_refl : stdSimplexCongr (Equiv.refl ι) = 𝟙 (stdSimplex ι) :=
+  ConcreteCategory.hom_ext _ _ fun x => by
+    rw [coe_stdSimplexCongr, id_apply, Equiv.coe_refl, Convexity.StdSimplex.map_id', id]
 
 /-- The inverse of the isomorphism along `e` is the isomorphism along `e.symm`. -/
 @[simp]
-theorem stdSimplexCongr_symm (e : ι ≃ κ) : (stdSimplexCongr e).symm = stdSimplexCongr e.symm :=
-  Iso.ext fun x => by
-    rw [← Iso.symm_apply_apply (stdSimplexCongr e) (stdSimplexCongr e.symm x),
+theorem inv_stdSimplexCongr (e : ι ≃ κ) : inv (stdSimplexCongr e) = stdSimplexCongr e.symm :=
+  ConcreteCategory.hom_ext _ _ fun x => by
+    rw [← IsIso.hom_inv_id_apply (stdSimplexCongr e) (stdSimplexCongr e.symm x),
       coe_stdSimplexCongr, coe_stdSimplexCongr, Convexity.StdSimplex.map_map_symm]
 
 /-- The isomorphisms along `e` and then along `e'` compose to the isomorphism along
@@ -239,9 +239,9 @@ theorem stdSimplexCongr_symm (e : ι ≃ κ) : (stdSimplexCongr e).symm = stdSim
 @[simp]
 theorem stdSimplexCongr_trans {ν : Type u} [LinearOrder ν] [Fintype ν] [Nonempty ν]
     (e : ι ≃ κ) (e' : κ ≃ ν) :
-    (stdSimplexCongr e).trans (stdSimplexCongr e') = stdSimplexCongr (e.trans e') :=
-  Iso.ext fun x => by
-    rw [Iso.trans_apply, coe_stdSimplexCongr, coe_stdSimplexCongr, coe_stdSimplexCongr,
+    stdSimplexCongr e ≫ stdSimplexCongr e' = stdSimplexCongr (e.trans e') :=
+  ConcreteCategory.hom_ext _ _ fun x => by
+    rw [comp_apply, coe_stdSimplexCongr, coe_stdSimplexCongr, coe_stdSimplexCongr,
       Equiv.coe_trans, Convexity.StdSimplex.map_comp]
 
 /-! ### The standard `n`-simplex -/
