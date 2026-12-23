@@ -110,10 +110,10 @@ Then:
 
 Together these say that the pair `(v, u')` is holomorphic for the skew structure of the data:
 
-* `SymplecticGeometry.StableMap.ThickenedMap.mdifferentiableAt_prodMk_inCharts`: `z ↦ (v z, u' z)`
-  is real differentiable at such a point `z`, as `v` is smooth and `u'` is differentiable
+* `SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_prodMk_inCharts`: `z ↦ (v z, u' z)` is
+  smooth at such a point `z`, as `v` and `u'` are
   (`SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_fibreCoordinates` and
-  `SymplecticGeometry.StableMap.ThickenedMap.mdifferentiableAt_uInChart`);
+  `SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_uInChart`);
 * `SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mvfderiv_skewStructureInCharts`: its
   differential is complex linear, from multiplication by `i` to
   `SymplecticGeometry.StableMap.skewStructureInCharts` at the parameter `q` and the point
@@ -143,9 +143,8 @@ local diffeomorphism (`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLif
   (`TauCeti.IsComplexLinear.symm`); composed with the differential of `(v, u')`, no
   inhomogeneous term is left.
 
-Moreover `v` is smooth
-(`SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_fibreCoordinates`, and
-`SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_uInChart` for `u'`), and so on a whole
+Moreover `(v, u')` is smooth
+(`SymplecticGeometry.StableMap.ThickenedMap.contMDiffAt_prodMk_inCharts`), and so on a whole
 neighbourhood:
 
 * `SymplecticGeometry.StableMap.thickened.contDiffAt_graphCoordInCharts`: the graph coordinates in
@@ -619,14 +618,6 @@ theorem contMDiffAt_fibreCoordinates (x : ThickenedMap Jfam β A)
   contMDiffAt_pi_module_iff.2 fun γ ↦
     CurveChart.contMDiffAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
 
-/-- **A thickened map read in a chart of `M` is differentiable.** If `x.u z` lies in the source
-of the extended chart at `y₀`, then `x.uInChart y₀` is real differentiable at `z`. -/
-theorem mdifferentiableAt_uInChart (x : ThickenedMap Jfam β A) {y₀ : M}
-    {z : Σ i, x.curve.X i} (hu : x.u z ∈ (extChartAt I y₀).source) :
-    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) (x.uInChart y₀) z :=
-  (mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp z
-    (x.contMDiff_u.mdifferentiableAt (by simp))
-
 /-- **The thickened equation in fibre charts and a chart of `M`.** Let `x` be a thickened map,
 `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data
 `γ` over the base, `b₀ γ` points of their bases and `y₀` a point of `M`. Let `z` be a point of
@@ -683,30 +674,29 @@ theorem isComplexLinear_mvfderiv_add_perturbationInCharts
   -- The same: `LinearMap.comp_apply` does not rewrite the composite applied to `w`.
   rfl
 
-/-- **The coordinates of a thickened map in charts are differentiable.** Let `x` be a thickened
-map, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of
-the data `γ`, `y₀` a point of `M`, and `z` a point of the normalization such that, for every `γ`,
-`x.φ γ z` is not a flag point and its lift lies in the target of `σ γ`, and such that `x.u z`
-lies in the source of the extended chart at `y₀`. Then `z ↦ (v z, u' z)` is real differentiable
-at `z`, where `v = x.fibreCoordinates σ` and `u' = x.uInChart y₀`. -/
-theorem mdifferentiableAt_prodMk_inCharts (x : ThickenedMap Jfam β A)
-    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
-      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
-    {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
-    (hu : x.u z ∈ (extChartAt I y₀).source) :
-    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F)
-      (fun z ↦ (x.fibreCoordinates σ z, x.uInChart y₀ z)) z :=
-  ((x.contMDiffAt_fibreCoordinates hz hzσ).mdifferentiableAt (by simp)).prodMk_space
-    (x.mdifferentiableAt_uInChart hu)
-
 /-- **A thickened map read in a chart of `M` is smooth.** If `x.u z` lies in the source of the
 extended chart at `y₀`, then `x.uInChart y₀` is smooth at `z`. -/
 theorem contMDiffAt_uInChart (x : ThickenedMap Jfam β A) {y₀ : M}
     {z : Σ i, x.curve.X i} (hu : x.u z ∈ (extChartAt I y₀).source) :
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) ∞ (x.uInChart y₀) z :=
   (contMDiffAt_extChartAt' (by rwa [← extChartAt_source I])).comp z (x.contMDiff_u z)
+
+/-- **The coordinates of a thickened map in charts are smooth.** Let `x` be a thickened
+map, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of
+the data `γ`, `y₀` a point of `M`, and `z` a point of the normalization such that, for every `γ`,
+`x.φ γ z` is not a flag point and its lift lies in the target of `σ γ`, and such that `x.u z`
+lies in the source of the extended chart at `y₀`. Then `z ↦ (v z, u' z)` is smooth at `z`, where
+`v = x.fibreCoordinates σ` and `u' = x.uInChart y₀`. -/
+theorem contMDiffAt_prodMk_inCharts (x : ThickenedMap Jfam β A)
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    {y₀ : M} {z : Σ i, x.curve.X i}
+    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hu : x.u z ∈ (extChartAt I y₀).source) :
+    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F) ∞
+      (fun z ↦ (x.fibreCoordinates σ z, x.uInChart y₀ z)) z :=
+  (x.contMDiffAt_fibreCoordinates hz hzσ).prodMk_space (x.contMDiffAt_uInChart hu)
 
 /-- **The coordinates of a thickened map in charts are holomorphic for the skew structure.** With
 the notation and hypotheses of
@@ -733,7 +723,7 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
         (x.fibreCoordinates σ z, x.uInChart y₀ z)).toLinearMap
       (mvfderiv 𝓘(ℝ, ℂ) (fun z ↦ (x.fibreCoordinates σ z, x.uInChart y₀ z)) z).toLinearMap := by
   have hv := (x.contMDiffAt_fibreCoordinates hz hzσ).mdifferentiableAt (by simp)
-  have hu' := x.mdifferentiableAt_uInChart hu
+  have hu' := (x.contMDiffAt_uInChart hu).mdifferentiableAt (by simp)
   rw [skewStructureInCharts_def]
   refine (isComplexLinear_skewStructure_iff _).2 ⟨?_, ?_⟩
   · refine isComplexLinear_of_apply fun a ↦ funext fun γ ↦ ?_
@@ -900,7 +890,7 @@ theorem thickened.differentiableAt_graphCoordInCharts (x : ThickenedMap Jfam β 
       ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 := by
   have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.φ α) (hz α)
     (hzσ α)
-  have hH := x.mdifferentiableAt_prodMk_inCharts hz hzσ hu
+  have hH := (x.contMDiffAt_prodMk_inCharts hz hzσ hu).mdifferentiableAt (by simp)
   rw [← hψ.localInverse_left_inv hψ.localInverse_mem_target] at hH
   rw [← mdifferentiableAt_iff_differentiableAt,
     (thickened.graphCoordInCharts_eventuallyEq_comp_localInverse x hx α hσ hR y₀ hz hzσ
@@ -941,7 +931,7 @@ theorem thickened.isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional �
   have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α) (x.φ α) (hz α)
     (hzσ α)
   have hsz := hψ.localInverse_left_inv hψ.localInverse_mem_target
-  have hH := x.mdifferentiableAt_prodMk_inCharts hz hzσ hu
+  have hH := (x.contMDiffAt_prodMk_inCharts hz hzσ hu).mdifferentiableAt (by simp)
   rw [← hsz] at hH
   have hE := thickened.graphCoordInCharts_eventuallyEq_comp_localInverse x hx α (hσ α) hR y₀ hz
     hzσ hψ
@@ -995,9 +985,7 @@ theorem thickened.contDiffAt_graphCoordInCharts (x : ThickenedMap Jfam β A)
       ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 := by
   have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.φ α) (hz α)
     (hzσ α)
-  have hH : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F) ∞
-      (fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z')) z :=
-    (x.contMDiffAt_fibreCoordinates hz hzσ).prodMk_space (x.contMDiffAt_uInChart hu)
+  have hH := x.contMDiffAt_prodMk_inCharts hz hzσ hu
   rw [← hψ.localInverse_left_inv hψ.localInverse_mem_target] at hH
   rw [← contMDiffAt_iff_contDiffAt,
     (thickened.graphCoordInCharts_eventuallyEq_comp_localInverse x hx α hσ hR y₀ hz hzσ
