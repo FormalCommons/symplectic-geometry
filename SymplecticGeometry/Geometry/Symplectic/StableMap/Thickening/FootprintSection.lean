@@ -493,7 +493,8 @@ theorem thickened.continuousAt_extend
   let σ (γ : B) (hγ : γ.val ∉ A) (p : S) : (t γ hγ).O :=
     ⟨⟨_, (hb _ p.property.1 γ hγ).fst⟩, (hb _ p.property.1 γ hγ).snd⟩
   have hσ (γ : B) (hγ : γ.val ∉ A) : Continuous (σ γ hγ) :=
-    (((thickened.continuous_b_toPresented α).comp (continuous_fst.comp continuous_subtypeVal)).prodMk
+    (((thickened.continuous_b_toPresented α).comp
+      (continuous_fst.comp continuous_subtypeVal)).prodMk
       (continuous_pi fun k ↦ (hζ γ hγ k).comp_continuous
         (continuous_fst.comp continuous_subtypeVal) fun p ↦ p.property.1)).subtype_mk
       _ |>.subtype_mk _
@@ -514,7 +515,8 @@ theorem thickened.continuousAt_extend
   -- `Ψ` extended to all pairs.
   let Ψ' (c : thickened Jfam g n β A) (q : M × ((a : A) → a.val.chart.X)) :
       M × ((γ : B) → γ.val.chart.X) :=
-    if hp : (c, q) ∈ S then Ψ ⟨(c, q), hp⟩ else Classical.choice (thickened.nonempty_prod_pi d.val)
+    if hp : (c, q) ∈ S then Ψ ⟨(c, q), hp⟩ else Classical.choice
+      ((d.val.toPresented B).nonempty_prod_pi)
   have hΨ' : ContinuousOn (Function.uncurry Ψ') S :=
     continuousOn_iff_continuous_domRestrict.mpr (hΨ.congr fun p ↦
       by simp only [Set.domRestrict_apply, Function.uncurry_def, Ψ', Prod.mk.eta, p.property,
@@ -522,7 +524,8 @@ theorem thickened.continuousAt_extend
   have h₂ : ContinuousAt (fun c ↦ (graph Jfam β B (s c).val).2.1) c₀ := by
     have hS : ∀ᶠ c in 𝓝 c₀, ∀ q ∈ (graph Jfam β A c).2.1, (c, q) ∈ S := by
       filter_upwards [hOn] with c hc q hq
-      exact ⟨hc, thickened.proj_eq_chartBase_of_mem α hq⟩
+      exact ⟨hc, PresentedMap.proj_eq_b_of_mem _ α
+        ((thickened.chartImage_toPresented c).symm ▸ hq)⟩
     refine TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt
       ((continuous_fst_snd_graph hA').continuousAt) hS
       (fun q hq ↦ hΨ'.continuousWithinAt (hS.self_of_nhds q hq)) ?_
@@ -534,7 +537,8 @@ theorem thickened.continuousAt_extend
       hgc]
     intro q hq
     have hq' : q ∈ (graph Jfam β A c).2.1 := hgc ▸ hq
-    have hH : (c, q) ∈ S := ⟨hc, thickened.proj_eq_chartBase_of_mem α hq'⟩
+    have hH : (c, q) ∈ S :=
+      ⟨hc, PresentedMap.proj_eq_b_of_mem _ α ((thickened.chartImage_toPresented c).symm ▸ hq')⟩
     rw [show Ψ' c q = Ψ ⟨(c, q), hH⟩ from dite_eq_left hH]
     refine ⟨rfl, fun a ↦ by simp only [Ψ, a.property, ↓reduceDIte], fun γ hγ hp hO' hq₁ ↦ ?_⟩
     simp only [Ψ, hγ, ↓reduceDIte]
