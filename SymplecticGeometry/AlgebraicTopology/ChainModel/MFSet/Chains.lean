@@ -9,10 +9,10 @@ public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Topology.ContinuousMap.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 
 /-!
@@ -191,8 +191,12 @@ def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
     (ht : (Y.cell g.idx).dim t = n) : Y.Generator X n where
   idx := Y.faceIdx g.idx t
   dim_top := by rw [dim_top_faceIdx, ht]
-  map := ⟨fun x => g.map ((Y.faceIso g.idx t).symm x).val,
-    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous (Y.faceIso g.idx t).symm))⟩
+  map := ⟨fun x => g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx t)) ((Y.cell g.idx).face t))
+      (inv (C := PLCell) (Y.faceIso g.idx t)) x).val,
+    g.map.continuous.comp (continuous_subtypeVal.comp (map_continuous
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx t)) ((Y.cell g.idx).face t))
+      (inv (C := PLCell) (Y.faceIso g.idx t))))⟩
 
 /-- The index of the face of a generator at `t` is the face index of its index at `t`. -/
 @[simp]
@@ -205,7 +209,9 @@ theorem faceAt_idx {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
 @[simp]
 theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.cell g.idx).Idx)
     (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
-    (g.faceAt t ht).map x = g.map ((Y.faceIso g.idx t).symm x).val :=
+    (g.faceAt t ht).map x = g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx t)) ((Y.cell g.idx).face t))
+      (inv (C := PLCell) (Y.faceIso g.idx t)) x).val :=
   (rfl)
 
 /-- The **face** of a generator `g` of degree `n + 1` at a stratum `s` of codimension one of its
@@ -234,7 +240,9 @@ theorem face_idx {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
 @[simp]
 theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (x : Y.cell (Y.faceIdx g.idx s)) :
-    (g.face s hs).map x = g.map ((Y.faceIso g.idx s).symm x).val :=
+    (g.face s hs).map x = g.map (DFunLike.coe
+      (F := PLCell.Iso (Y.cell (Y.faceIdx g.idx s)) ((Y.cell g.idx).face s))
+      (inv (C := PLCell) (Y.faceIso g.idx s)) x).val :=
   faceAt_map_apply g s _ x
 
 end Generator
@@ -310,7 +318,7 @@ theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : Y.Generator X n} (hidx : g.i
         (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
           (PLCell.Iso.idxIso _).map_top z) := by
   obtain rfl := Generator.ext hidx hmap
-  simp [PLCell.id_def]
+  simp
 
 /-! ### Faces of faces -/
 
@@ -390,11 +398,11 @@ theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
   refine (congrArg (PLCell.Iso.orientationEquiv
     (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s u))) (PLCell.Iso.idxIso _).map_top)
       h₁).trans ?_
-  refine ((PLCell.Iso.orientationEquiv_trans_apply _ _ _ _ _).trans
-    (PLCell.Iso.orientationEquiv_trans_apply _ _ _ _ x)).trans ?_
+  refine ((PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ _).trans
+    (PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ x)).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (Y.faceIso_faceIso i s u) _
     (OrderIso.map_top _)) x).trans ?_
-  exact (PLCell.Iso.orientationEquiv_trans_apply _ _
+  exact (PLCell.Iso.orientationEquiv_comp_apply _ _
     (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) (OrderIso.map_top _) x).symm.trans
     (congrArg _ h₂.symm)
 
@@ -416,14 +424,15 @@ theorem face_face_map_apply {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.cell g
   refine congrArg g.map ?_
   obtain ⟨y, rfl⟩ : ∃ y, Y.faceIso _ ((Y.faceIso g.idx s).idxIso u)
       (PLCell.Iso.face (Y.faceIso g.idx s) u y) = x :=
-    ⟨(PLCell.Iso.face (Y.faceIso g.idx s) u).symm ((Y.faceIso _ _).symm x), by
-      rw [PLCell.hom_def, PLCell.Iso.apply_symm_apply, PLCell.Iso.apply_symm_apply]⟩
+    ⟨DFunLike.coe (F := PLCell.Iso _ _) (inv (C := PLCell) (PLCell.Iso.face (Y.faceIso g.idx s) u))
+      (DFunLike.coe (F := PLCell.Iso _ _) (inv (C := PLCell) (Y.faceIso _ _)) x), by
+      simp only [PLCell.hom_def, PLCell.Iso.apply_inv_apply]⟩
   have hy := ConcreteCategory.congr_hom (Y.faceIso_faceIso g.idx s u) y
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hy
-  rw [PLCell.Iso.symm_apply_apply, PLCell.Iso.face_apply_coe, PLCell.hom_def,
-    PLCell.Iso.symm_apply_apply]
+  rw [PLCell.Iso.inv_apply_apply, PLCell.Iso.face_apply_coe, PLCell.hom_def,
+    PLCell.Iso.inv_apply_apply]
   simp only [PLCell.hom_def] at hy ⊢
-  rw [hy, PLCell.Iso.symm_apply_apply]
+  rw [hy, PLCell.Iso.inv_apply_apply]
   exact (PLCell.faceFaceIso_apply_coe _ s u y).symm
 
 end Generator
