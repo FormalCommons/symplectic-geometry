@@ -52,9 +52,10 @@ for stable maps: on a cylinder, the correction in `(s, t)` is carried by the der
 (`markCorrection_of_mem_range`, `markCorrection_of_notMem_range`). On a cylinder the result does
 not depend on the cylinder or the coordinates of the mark that are used
 (`markCorrection_eq_of_cylinderPoint_eq`): two coordinates of the mark differ by an integer in
-`t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`), and both the map read
-through the face and `(s, t) ↦ e^{2π(s + i t)}` are invariant under that translation, so their
-derivatives at the two coordinates agree (`Function.Periodic.mfderiv`).
+`t` (`Floer.TrajectoryDomain.cylinderPoint_eq_cylinderPoint_iff`). The map read through the
+face is invariant under that translation, so its derivatives at the two coordinates agree
+(`Function.Periodic.mfderiv`), and so do those of `(s, t) ↦ e^{2π(s + i t)}`
+(`OnePoint.cylinderExpDeriv_congr`).
 
 The construction adapts `SymplecticGeometry.StableMap.ThickenedMap.markCorrection`, with its
 first-order statement `StableMap.ThickenedMap.mfderiv_markCorrection_add_mem_range` and its
@@ -345,9 +346,7 @@ def markCorrection :
     TangentSpace I (x.u (x.extraMarkPoint α k)) × (Fin n → ℝ) →ₗ[ℝ] ℂ :=
   if hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders then
-    (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) (x.extraMarkCoord α k hv) : (ℝ × ℝ) →L[ℝ] ℂ).toLinearMap ∘ₗ
+    (OnePoint.cylinderExpDeriv (x.extraMarkCoord α k hv)).toLinearMap ∘ₗ
       (x.cylinderMarkCorrection (mem_range.1 hv).choose_spec.symm
         (x.cylinderPoint_extraMarkCoord α k hv) : E × (Fin n → ℝ) →ₗ[ℝ] ℝ × ℝ)
   else (x.sphereMarkCorrection hv : E × (Fin n → ℝ) →ₗ[ℝ] ℂ)
@@ -360,9 +359,7 @@ theorem markCorrection_of_mem_range
       ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders)
     (d : TangentSpace I (x.u (x.extraMarkPoint α k)) × (Fin n → ℝ)) :
     x.markCorrection α k d =
-      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) (x.extraMarkCoord α k hv)
+      OnePoint.cylinderExpDeriv (x.extraMarkCoord α k hv)
         (x.cylinderMarkCorrection (mem_range.1 hv).choose_spec.symm
           (x.cylinderPoint_extraMarkCoord α k hv) d) := by
   simp only [markCorrection, hv, ↓reduceDIte]
@@ -379,9 +376,7 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
     {y : ℝ × ℝ} (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k)
     (d : TangentSpace I (x.u (x.extraMarkPoint α k)) × (Fin n → ℝ)) :
     x.markCorrection α k d =
-      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) y (x.cylinderMarkCorrection hk hy d) := by
+      OnePoint.cylinderExpDeriv y (x.cylinderMarkCorrection hk hy d) := by
   have hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders := ⟨i, hk.symm⟩
   rw [x.markCorrection_of_mem_range α k hv d]
@@ -405,14 +400,8 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
     rw [hyδ]
     exact Function.Periodic.mfderiv (fun w ↦ by
       rw [x.domain.cylinderPoint_eq_cylinderPoint_iff.2 (hδ w)]) y
-  have hexp : mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-      (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-        OnePoint ℂ)) y' =
-      mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-        (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-          OnePoint ℂ)) y := by
-    rw [hyδ]
-    exact Function.Periodic.mfderiv (fun w ↦ by rw [(hδ w).1, (hδ w).2]) y
+  have hexp : OnePoint.cylinderExpDeriv y' = OnePoint.cylinderExpDeriv y :=
+    OnePoint.cylinderExpDeriv_congr h1 h2
   -- by uniqueness, the corrections at the two points of coordinates agree
   obtain ⟨p₀, hp₀, hFp₀⟩ := x.faceMap_cylinderPoint_mem_divisor hy
   obtain ⟨c⟩ := isDivisorModel_iff.1 α.val.2.isDivisorModel_divisor p₀ hp₀
@@ -428,9 +417,10 @@ theorem markCorrection_eq_of_cylinderPoint_eq {i : Fin (x.domain.length + 1)}
     rw [hF, hFy]
     -- `markDisplacement` at the two equal points of the curve has the same body
     exact h0
-  rw [← hC]
-  -- the tangent spaces of `ℝ × ℝ` and of `OnePoint ℂ` are `ℝ × ℝ` and `ℂ` at every point
-  exact congrArg (fun L : ℝ × ℝ →L[ℝ] ℂ ↦ L (x.cylinderMarkCorrection hk hy d)) hexp
+  rw [← hC, hexp]
+  -- `d` is read in the tangent space of `M` at `extraMarkPoint α k` on the left and at the equal
+  -- point `cylinderPoint i y` on the right; both are `E`, which `rw` does not see
+  rfl
 
 /-- On a sphere, the correction of an extra mark is `ThickenedTrajectory.sphereMarkCorrection`. -/
 theorem markCorrection_of_notMem_range
@@ -585,14 +575,9 @@ theorem regCylinderTerm_of_mem (e : α.val.2.E) (u : x.domain.punctured → M)
               x.domain.segmentSet (x.start α) (x.stop α)),
             ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
             (u (x.domain.cylinderPoint i p))).toLinearMap ∘ₗ
-          (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-            (fun q : ℝ × ℝ ↦ ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) :
-              OnePoint ℂ)) p).toLinearMap :
+          (OnePoint.cylinderExpDeriv p).toLinearMap :
           (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (x.domain.cylinderPoint i p))) := by
-  rw [regCylinderTerm_def]
-  -- the reading types the composite on the tangent space of `ℝ × ℝ` at `p`, the statement on
-  -- `ℝ × ℝ`; `exact` sees that they agree, `rw` does not
-  exact congrArg (_ + ·) (TrajectoryDomain.segmentCylinderTerm_of_mem _ hi p)
+  rw [regCylinderTerm_def, TrajectoryDomain.segmentCylinderTerm_of_mem _ hi p]
 
 /-- **At `x`, the regular term on a cylinder is the frozen term**: for the map `x.u` and the
 simplex coordinate of `x`, the mark term vanishes (`ThickenedTrajectory.markTerm_self`). -/

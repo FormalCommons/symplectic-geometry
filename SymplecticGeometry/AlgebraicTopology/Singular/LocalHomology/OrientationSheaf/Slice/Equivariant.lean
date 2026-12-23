@@ -197,12 +197,10 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     Set.preimage_prodMap_singleton_subset
       (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hφCpre
   -- the cross product, after the stalk isomorphism of `C` at a point, is injective
-  set Φ := orientationLineCross k F (φC x) a ∘ₗ TensorProduct.map LinearMap.id
-    (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
-  have hinj : Function.Injective Φ :=
-    (bijective_orientationLineCross_comp_stalkIsoOfMemInterior k F I' ⟨φC x, hφxC⟩).injective
+  have hinj := (orientationLineCrossStalkEquiv k F I' ⟨φC x, hφxC⟩).injective
+  rw [← LinearEquiv.coe_toLinearMap, toLinearMap_orientationLineCrossStalkEquiv] at hinj
   refine hinj ?_
-  simp only [Φ, LinearMap.comp_apply]
+  simp only [LinearMap.comp_apply]
   -- the stalk isomorphism of `φ` on `T` is the map of local homology of `φ` on `T°`; the point
   -- `r x` of `T°` is `⟨φ x, _⟩` only by unfolding `restrictModelWithCornersInterior`, so the
   -- general lemma is applied by a term

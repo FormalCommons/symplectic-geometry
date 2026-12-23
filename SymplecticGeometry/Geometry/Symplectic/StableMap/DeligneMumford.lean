@@ -244,7 +244,7 @@ private theorem toIso_withAuxiliary_trans_iso_comp_fibreIso_apply
   -- `AuxiliaryIso.trans`, whose bodies this file does not see, so `rw`, `simp` and `rfl` alone
   -- fail. The closing `rfl` matches the types of the points.
   erw [AuxiliaryIso.toIso_trans, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
-    Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliary]
+    Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliaryOfApplyEq]
   rfl
 
 /-- **An unfolding moved by an element of the group of the chart**: the unfolding `w` at `b`,

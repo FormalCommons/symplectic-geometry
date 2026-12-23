@@ -59,10 +59,13 @@ merge.
   (`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition`,
   `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`).
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliary`: an arrow, read between the curves with their
-  auxiliary marks moved to a tuple and to the tuple that it carries.
+  auxiliary marks moved to a tuple and to the tuple that it carries: the case of the next arrow
+  with the permutation of the arrow.
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliaryOfApplyEq`: an arrow, read between the curves
   with their auxiliary marks replaced by two tuples, labelled by any type, that it carries to each
-  other (`TauCeti.NodalGluing.AuxiliaryIso.comp_mem_auxiliaryPositions_iff`).
+  other up to a permutation of the labels, which becomes its permutation
+  (`TauCeti.NodalGluing.AuxiliaryIso.comp_mem_auxiliaryPositions_iff`,
+  `TauCeti.NodalGluing.AuxiliaryIso.mem_auxiliaryPositions_of_apply_eq`).
 
 The arrow `CategoryTheory.eqToHom` given by an equality of curves has the identity permutation
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`). The inverse of an arrow in the
@@ -374,6 +377,16 @@ theorem mem_auxiliaryPositions_iff {m : Marking d (N ⊕ R)} {x : R' → Σ i, X
       Function.Injective x ∧ ∀ j, x j ∉ flagPointSet d ∧ ∀ a, x j ≠ m.point (.inl a) :=
   Iff.rfl
 
+/-- Relabelling a tuple by an equivalence `σ : R'' ≃ R'` does not change whether it is a position
+of the auxiliary marks. -/
+@[simp]
+theorem comp_equiv_mem_auxiliaryPositions_iff {R'' : Type*} {m : Marking d (N ⊕ R)}
+    {x : R' → Σ i, X i} (σ : R'' ≃ R') :
+    x ∘ σ ∈ m.auxiliaryPositions ↔ x ∈ m.auxiliaryPositions := by
+  simp only [mem_auxiliaryPositions_iff, Equiv.injective_comp, Function.comp_apply]
+  exact and_congr Iff.rfl
+    (σ.surjective.forall (p := fun j ↦ x j ∉ flagPointSet d ∧ ∀ a, x j ≠ m.point (.inl a))).symm
+
 /-- The auxiliary marks of `m` are at a position of auxiliary marks of `m`. -/
 theorem point_comp_inr_mem_auxiliaryPositions (m : Marking d (N ⊕ R)) :
     m.point ∘ Sum.inr ∈ m.auxiliaryPositions :=
@@ -613,52 +626,6 @@ theorem mfderiv_mapPosition_apply [Fintype R] {X : ι → Type*} [∀ i, Topolog
   -- `rw [ContinuousLinearMap.pi_apply]` fails on the motive.
   rfl
 
-/-- **An arrow carries positions of the auxiliary marks exactly to positions**: a tuple is a
-position of the auxiliary marks of `m` if and only if its image under `e` is one of `m'`. -/
-@[simp]
-theorem mapPosition_mem_auxiliaryPositions_iff {x : R → Σ i, X i} :
-    e.mapPosition x ∈ m'.auxiliaryPositions ↔ x ∈ m.auxiliaryPositions := by
-  rw [Marking.mem_auxiliaryPositions_iff, Marking.mem_auxiliaryPositions_iff]
-  refine and_congr ((EquivLike.comp_injective _ e).trans (Equiv.injective_comp _ _)) ?_
-  simp only [mapPosition_apply, apply_mem_flagPointSet_iff]
-  refine ⟨fun h j ↦ ?_, fun h j ↦ ?_⟩
-  · have := h (e.perm j)
-    rw [Equiv.symm_apply_apply] at this
-    refine ⟨this.1, fun a ha ↦ this.2 a ?_⟩
-    rw [ha, apply_inl]
-  · refine ⟨(h (e.perm.symm j)).1, fun a ha ↦ (h (e.perm.symm j)).2 a ?_⟩
-    rw [← apply_inl e a] at ha
-    exact EquivLike.injective e ha
-
-/-- **An arrow between the curves with their auxiliary marks moved**: the arrow `e` from `m` to
-`m'`, from `m` with its auxiliary marks moved to `x` to `m'` with its auxiliary marks moved to
-`e.mapPosition x`. It has the isomorphism of nodal curves and the permutation of `e`. -/
-noncomputable def withAuxiliary (x : R → Σ i, X i) (hx : x ∈ m.auxiliaryPositions) :
-    AuxiliaryIso I n (m.withAuxiliary x hx)
-      (m'.withAuxiliary (e.mapPosition x) (e.mapPosition_mem_auxiliaryPositions_iff.mpr hx)) where
-  toIso := e.toIso
-  perm := e.perm
-  apply_inl' a := by simp
-  apply_inr' j := by simp [mapPosition_apply]
-
-variable (x : R → Σ i, X i) (hx : x ∈ m.auxiliaryPositions)
-
-/-- The arrow between the curves with their auxiliary marks moved has the isomorphism of nodal
-curves of `e`. -/
-@[simp]
-theorem toIso_withAuxiliary : (e.withAuxiliary x hx).toIso = e.toIso :=
-  (rfl)
-
-/-- The arrow between the curves with their auxiliary marks moved acts as `e`. -/
-@[simp]
-theorem coe_withAuxiliary : ⇑(e.withAuxiliary x hx) = e :=
-  (rfl)
-
-/-- The arrow between the curves with their auxiliary marks moved has the permutation of `e`. -/
-@[simp]
-theorem perm_withAuxiliary : (e.withAuxiliary x hx).perm = e.perm :=
-  (rfl)
-
 section NewLabels
 
 variable {R' : Type*}
@@ -674,40 +641,65 @@ theorem comp_mem_auxiliaryPositions_iff {y : R' → Σ i, X i} :
   refine and_congr Iff.rfl (forall_congr' fun j ↦ and_congr Iff.rfl (forall_congr' fun a ↦ ?_))
   rw [← apply_inl e a, (EquivLike.injective e).ne_iff]
 
-variable {y : R' → Σ i, X i} (hy : y ∈ m.auxiliaryPositions) {y' : R' → Σ i, X' i}
-  (hy' : y' ∈ m'.auxiliaryPositions) (h : ∀ j, e (y j) = y' j)
+/-- **An arrow carries positions of the auxiliary marks exactly to positions**: a tuple is a
+position of the auxiliary marks of `m` if and only if its image under `e` is one of `m'`. -/
+@[simp]
+theorem mapPosition_mem_auxiliaryPositions_iff {x : R → Σ i, X i} :
+    e.mapPosition x ∈ m'.auxiliaryPositions ↔ x ∈ m.auxiliaryPositions := by
+  rw [mapPosition, ← Function.comp_assoc, Marking.comp_equiv_mem_auxiliaryPositions_iff,
+    comp_mem_auxiliaryPositions_iff]
 
-/-- **An arrow between the curves with new auxiliary marks**: for tuples `y` and `y'`, labelled
-by any type `R'`, of positions of the auxiliary marks of `m` and `m'` with `e (y j) = y' j`, the
-arrow `e` read from `m` with its auxiliary marks replaced by `y` to `m'` with its auxiliary marks
-replaced by `y'`. It has the isomorphism of nodal curves of `e` and the identity permutation.
-Unlike `AuxiliaryIso.withAuxiliary`, the labels `R'` of the new marks need not be those of the
-old ones. -/
+variable {y : R' → Σ i, X i} (hy : y ∈ m.auxiliaryPositions) {y' : R' → Σ i, X' i}
+  (σ : Equiv.Perm R') (h : ∀ j, e (y j) = y' (σ j))
+
+include hy h in
+/-- A tuple `y'` with `e (y j) = y' (σ j)` for a permutation `σ` of the labels is a position of
+the auxiliary marks of `m'` when `y` is one of `m`. -/
+theorem mem_auxiliaryPositions_of_apply_eq : y' ∈ m'.auxiliaryPositions := by
+  rw [show y' = (⇑e ∘ y) ∘ σ.symm from funext fun j ↦ by simp [h],
+    Marking.comp_equiv_mem_auxiliaryPositions_iff, comp_mem_auxiliaryPositions_iff]
+  exact hy
+
+/-- **An arrow between the curves with new auxiliary marks**: for a position `y` of the auxiliary
+marks of `m` and a tuple `y'`, both labelled by any type `R'`, with `e (y j) = y' (σ j)` for a
+permutation `σ` of `R'`, the arrow `e` read from `m` with its auxiliary marks replaced by `y` to
+`m'` with its auxiliary marks replaced by `y'`. It has the isomorphism of nodal curves of `e` and
+the permutation `σ`. The labels `R'` of the new marks need not be those of the old ones. -/
 noncomputable def withAuxiliaryOfApplyEq :
-    AuxiliaryIso I n (m.withAuxiliary y hy) (m'.withAuxiliary y' hy') where
+    AuxiliaryIso I n (m.withAuxiliary y hy)
+      (m'.withAuxiliary y' (e.mem_auxiliaryPositions_of_apply_eq hy σ h)) where
   toIso := e.toIso
-  perm := Equiv.refl R'
+  perm := σ
   apply_inl' a := by simp
   apply_inr' j := by simp [h]
 
 /-- The arrow between the curves with new auxiliary marks has the isomorphism of nodal curves of
 `e`. -/
 @[simp]
-theorem toIso_withAuxiliaryOfApplyEq : (e.withAuxiliaryOfApplyEq hy hy' h).toIso = e.toIso :=
+theorem toIso_withAuxiliaryOfApplyEq : (e.withAuxiliaryOfApplyEq hy σ h).toIso = e.toIso :=
   (rfl)
 
 /-- The arrow between the curves with new auxiliary marks acts as `e`. -/
 @[simp]
-theorem coe_withAuxiliaryOfApplyEq : ⇑(e.withAuxiliaryOfApplyEq hy hy' h) = e :=
+theorem coe_withAuxiliaryOfApplyEq : ⇑(e.withAuxiliaryOfApplyEq hy σ h) = e :=
   (rfl)
 
-/-- The arrow between the curves with new auxiliary marks has the identity permutation. -/
+/-- The arrow between the curves with new auxiliary marks has the permutation `σ`. -/
 @[simp]
-theorem perm_withAuxiliaryOfApplyEq :
-    (e.withAuxiliaryOfApplyEq hy hy' h).perm = Equiv.refl R' :=
+theorem perm_withAuxiliaryOfApplyEq : (e.withAuxiliaryOfApplyEq hy σ h).perm = σ :=
   (rfl)
 
 end NewLabels
+
+/-- **An arrow between the curves with their auxiliary marks moved**: the arrow `e` from `m` to
+`m'`, from `m` with its auxiliary marks moved to `x` to `m'` with its auxiliary marks moved to
+`e.mapPosition x`. It is `AuxiliaryIso.withAuxiliaryOfApplyEq` with the permutation of `e`, so it
+has the isomorphism of nodal curves and the permutation of `e`
+(`AuxiliaryIso.toIso_withAuxiliaryOfApplyEq`, `AuxiliaryIso.perm_withAuxiliaryOfApplyEq`). -/
+noncomputable abbrev withAuxiliary (x : R → Σ i, X i) (hx : x ∈ m.auxiliaryPositions) :
+    AuxiliaryIso I n (m.withAuxiliary x hx)
+      (m'.withAuxiliary (e.mapPosition x) (e.mapPosition_mem_auxiliaryPositions_iff.mpr hx)) :=
+  e.withAuxiliaryOfApplyEq hx e.perm fun j ↦ by rw [mapPosition_apply, Equiv.symm_apply_apply]
 
 end TauCeti.NodalGluing.AuxiliaryIso
 
