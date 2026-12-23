@@ -1029,9 +1029,11 @@ differentiated in the base.
    for `Jfam` the frozen family `K.freezeSmooth` of a smooth family `K`
    (`hJ`, a consequence of `TamesSmoothFamily ω IP Jfam`), with the
    parameter space `P` a manifold with model `IP`, `I.Boundaryless`, and
-   `M` and the total spaces of the charts pseudo-metrizable. It takes no
-   hypothesis on the charts of the data of `A`, and neither do steps 2–5
-   for them, so step 6 applies those steps to `{α}` for every datum `α`.
+   `M` pseudo-metrizable. It takes no hypothesis on the charts of the
+   data of `A`: no smoothness beyond the fields of `CurveChart` (below)
+   and no metrizability of their total spaces (the first countability
+   of `thickened A`, below). Neither do steps 2–5, so step 6 applies
+   those steps to `{α}` for every datum `α`.
    What the analysis needs of a chart is that the lift of the
    normalization of a fibre be smooth off the flag points, and the
    fields of `CurveChart` say only that it is differentiable with
@@ -1107,11 +1109,50 @@ differentiated in the base.
    `exists_continuousOn_mem_range_transverse_continuation`, which takes a
    topological parameter; the theorem says nothing at the nodes, which
    transverse points avoid. Its proof runs along sequences `c k → c₀`,
-   `z k → z₀`: `thickened A` is first countable, since `graph` induces
-   its topology from `P`, the compact subsets of `M × ∀ α : A, 𝒞 α`, on
-   which the Vietoris topology is that of the Hausdorff distance, and
-   `E_A` (the theorem assumes `P` a manifold with model `IP`, and `M` and
-   the total spaces of the charts pseudo-metrizable). Its parts:
+   `z k → z₀`: `thickened A` is first countable
+   (`firstCountableTopology_thickened`, in `Thickening/Topology.lean`,
+   for `A ≠ ∅`, `[FirstCountableTopology P]` and `M` pseudo-metrizable),
+   since `graph` induces its topology from `P`, the compact subsets of
+   `M × ∀ α : A, 𝒞 α` with the Vietoris topology, and `E_A`. A total
+   space `𝒞 α` need not be metrizable, as the base of a chart is any
+   manifold; but first countability of the space of compact subsets is
+   local, and the total spaces are metrizable near each compact set:
+   - `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
+     in `Topology/Sets/VietorisTopology.lean`: if each compact subset of
+     `X` lies in an open subset `U` that is pseudo-metrizable, then
+     `Compacts X` is first countable. At `K ⊆ U`, the map
+     `Compacts.map Subtype.val` from `Compacts U` is an open embedding
+     (Mathlib's `Topology.IsOpenEmbedding.compacts_map`) whose image
+     contains `K`, and `Compacts U` is pseudo-metrizable
+     (`TopologicalSpace.Compacts.pseudoMetrizableSpace`).
+   - `IsCompact.exists_isOpen_superset_metrizableSpace`, in the new file
+     `Topology/Metrizable/Urysohn.lean`: in a locally compact Hausdorff
+     space where each point has a second countable open neighbourhood,
+     each compact set `K` lies in a metrizable open set `U`. Finitely
+     many such neighbourhoods cover `K`; their union `U` is second
+     countable (Tau Ceti's `TauCeti.secondCountableTopology_union`, by
+     induction) and regular, as an open subset of a locally compact
+     Hausdorff space, so metrizable (Mathlib's
+     `metrizableSpace_of_t3_secondCountable`).
+   - `NodalCurveFamily.locallyCompactSpace` and
+     `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`, in
+     `StableMap/NodalCurveFamily.lean`, for a base modelled on a
+     finite-dimensional space (as `CurveChartModel g n r` is) and, for
+     the first, `[T2Space X]` (a field of `CurveChart`): the total space
+     is locally compact, since `proj` is proper and the base is locally
+     compact; and each point has a second countable open neighbourhood:
+     at a smooth point, the image under `incl` of a chart domain of `Y`;
+     at a node, the part of the domain of a node chart
+     (`exists_nodeChart`) over a chart domain of the base, which the
+     node chart embeds into a second countable space.
+
+   Applied to the projections of a compact subset of
+   `M × ∀ α : A, 𝒞 α`, with `U = M` for the factor `M`, these give an
+   open box around it that is a finite product of pseudo-metrizable
+   spaces. So `firstCountableTopology_thickened`, and with it steps 1–5,
+   take no hypothesis on the total spaces of the charts (building issue
+   8l); `pseudoMetrizableSpace_thickened` keeps its hypotheses, and no
+   step uses it. The parts of the proof:
    - (a) **Graph coordinates.** On a disc around the point of the fibre of
       `α` over `z₀`, read through `σ`, write the point of `c` over `w` as
       `W_c w = (v, u)`: `u` is the map and `v = (v_γ)_{γ ∈ A}` are the
@@ -1831,7 +1872,7 @@ In order; each names what it waits for.
     maps (#22027).
 8i. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
     `Thickening/FootprintSection.lean`: the case `A = ∅` and both
-    theorems for all `A` (step 6). Waits for 8h and 8k.
+    theorems for all `A` (step 6). Waits for 8h, 8k and 8l.
 8j. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
     (step 5, last part). Waits for 6.
 8k. A refactor: `StableMap/NormalizationLift.lean`:
@@ -1840,6 +1881,18 @@ In order; each names what it waits for.
     smoothness of the lift, from `DeligneMumford.lean` to
     `Thickening/FootprintSection.lean` and `Thickening/Extension.lean`,
     lose that hypothesis, with every use. Waits for 8h.
+8l. A refactor: the first countability of `thickened A` with no
+    hypothesis on the total spaces of the charts (step 1):
+    `TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`,
+    `IsCompact.exists_isOpen_superset_metrizableSpace`,
+    `NodalCurveFamily.locallyCompactSpace` and
+    `NodalCurveFamily.exists_isOpen_mem_secondCountableTopology`; then
+    `firstCountableTopology_thickened` and the lemmas of
+    `Thickening/WeakSolution.lean`, `Thickening/SliceRegularity.lean`,
+    `Thickening/FootprintHomeomorph.lean` and
+    `Thickening/FootprintSection.lean` drop
+    `[∀ γ : A, PseudoMetrizableSpace γ.val.chart.X]`, with every use.
+    Waits for 8h.
 9. `Stabilization.lean`: Lemmas 9.2.7 and 9.2.8. Waits for 3 and 7.
    The covering axiom follows in 9a–9g (*`Stabilization.lean`*, steps
    1–7).
