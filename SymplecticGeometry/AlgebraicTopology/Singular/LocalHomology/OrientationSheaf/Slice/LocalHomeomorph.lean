@@ -77,6 +77,15 @@ splits the comparison along `f_C ∘ φ` by
 the two pullbacks merge by `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and the
 identifications of pullbacks by `TopCat.Sheaf.pullbackCompIsoOfEq_comp`.
 
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_of_eq`
+compares the slice isomorphisms of `ν` on two equal slices `S₁ = S₂`, through a local
+homeomorphism `φ : S₂ → S₁` over the inclusions: it is the step that carries the primed form to a
+slice identified with `C'` by an equation of sets. After `subst`, `φ` is the identity, and the
+statement follows from `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_id`, the
+naturality of `TopCat.Sheaf.pullbackIdIso`, and its coherences
+`TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_id_comp` and
+`TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -753,6 +762,56 @@ theorem
     ((TopCat.Sheaf.pullbackCompIsoOfEq _ rfl).hom.app _)), ← Functor.map_comp, Iso.hom_inv_id_app,
     reassoc_of% h₁]
   simp
+
+omit h in
+/-- **The slice isomorphism of sheaves pulled back to an equal slice.** Let `ν` be a normal
+coordinate of two equal slices `S₁ = S₂` of `T`, each charted by
+`IsNormalCoordinate.chartedSpace`, and let `φ : S₂ → S₁` be a local homeomorphism over the
+inclusions `i₁ : S₁ → T` and `i₂ : S₂ → T`, so that `φ` is the identity on points. Two morphisms
+`φ^* Hom(Λ, i₁^* (orientationSheaf k T I)) ⟶ orientationSheaf k S₂ I'` agree:
+
+* `φ^*` of `sliceOrientationSheafIso` of `ν` on `S₁`, then the comparison
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph` along `φ`;
+* the twist moved past `φ^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), then the twist of the
+  identification `φ^* i₁^* ≅ i₂^*` (`TopCat.Sheaf.pullbackCompIsoOfEq`), and then
+  `sliceOrientationSheafIso` of `ν` on `S₂`.
+
+The map `φ` is given with the equation `i₁ ∘ φ = i₂`, so that the statement applies where `φ` has
+another definition. -/
+theorem
+    pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_of_eq
+    {S₁ S₂ : Set T} (hS : S₁ = S₂) (h₁ : IsNormalCoordinate I I' ν S₁)
+    (h₂ : IsNormalCoordinate I I' ν S₂) {φ : C(S₂, S₁)} (hφ : IsLocalHomeomorph φ)
+    (hφS : (ContinuousMap.subtypeVal S₁).comp φ = ContinuousMap.subtypeVal S₂) :
+    letI := h₁.chartedSpace
+    letI := h₂.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
+        (h₁.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom =
+    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom φ)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₁))).obj
+          (orientationSheaf k T I)) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom φ)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal S₁))
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal S₂))
+            (by rw [← TopCat.ofHom_comp, hφS])).hom.app (orientationSheaf k T I)) ≫
+      (h₂.sliceOrientationSheafIso k).hom := by
+  subst hS
+  -- over equal slices, `φ` is the identity
+  obtain rfl : φ = ContinuousMap.id S₁ :=
+    ContinuousMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun hφS x)
+  let := h₁.chartedSpace
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_id]
+  simp only [Iso.app_hom]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_id_comp]
+  -- `TopCat.ofHom (ContinuousMap.id S₁)` is `𝟙 (TopCat.of S₁)` by `TopCat.ofHom_id`, which is
+  -- `rfl`; `rw` with it fails since the sheaves are typed through it, so both coherences are
+  -- applied by `exact` at `𝟙`
+  exact ((TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of S₁)).hom.naturality
+    (h₁.sliceOrientationSheafIso k).hom).trans
+      (TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id_assoc _ _ _).symm
 
 end IsNormalCoordinate
 
