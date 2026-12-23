@@ -22,13 +22,13 @@ the projective line `OnePoint 𝕜'` and `ζ x` of `𝕜'` that depend on a para
 over `𝕜`, the affine coordinate `OnePoint.affineChart` of the cross ratio
 `OnePoint.crossRatio (a x) (b x) (c x) (ζ x)` is `C^n` at `x₀` as soon as the cross ratio is finite
 at `x₀` and `a`, `b`, `c`, `ζ` are `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`
-(`OnePoint.contMDiffAt_affineChart_crossRatio`). By `contMDiffAt_iff_target`, with Tau Ceti's
-`OnePoint.chartAt_coe` and `OnePoint.chartAt_infty`, a map `f` into `OnePoint 𝕜'` is `C^n` at `x₀`
+(`OnePoint.contMDiffAt_affineChart_crossRatio`). A map `f` into `OnePoint 𝕜'` is `C^n` at `x₀`
 exactly when it is continuous at `x₀` and, read in the affine chart if `f x₀` is finite and in
-the inverted chart `OnePoint.invChart` if `f x₀ = ∞`, is `C^n` at `x₀`. For fixed `a`, `b`, `c`,
-the map `ζ ↦ affineChart (crossRatio a b c ζ)` is `C^n` over `𝕜'`, for every `n`, wherever the
-cross ratio is finite (`OnePoint.contDiffAt_affineChart_crossRatio`); in particular it is
-differentiable over `𝕜'`, so holomorphic for `𝕜' = ℂ`
+the inverted chart `OnePoint.invChart` if `f x₀ = ∞`, is `C^n` at `x₀`
+(`OnePoint.contMDiffAt_iff_of_ne_infty` and `OnePoint.contMDiffAt_iff_of_eq_infty`). For fixed
+`a`, `b`, `c`, the map `ζ ↦ affineChart (crossRatio a b c ζ)` is `C^n` over `𝕜'`, for every `n`,
+wherever the cross ratio is finite (`OnePoint.contDiffAt_affineChart_crossRatio`); in particular
+it is differentiable over `𝕜'`, so holomorphic for `𝕜' = ℂ`
 (`OnePoint.differentiableAt_affineChart_crossRatio`).
 
 The parameter space need not be a manifold over `𝕜'`, and the points are not asked to be

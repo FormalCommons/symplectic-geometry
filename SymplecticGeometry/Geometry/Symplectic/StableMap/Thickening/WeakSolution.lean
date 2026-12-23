@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.UniformConvergence
 import SymplecticGeometry.Analysis.Complex.CauchyRiemann.DerivativeBound
 import SymplecticGeometry.Analysis.Complex.CauchyRiemann.IsothermalChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
+import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
 
@@ -92,11 +93,13 @@ namespace StableMap
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M] {g n : ℕ} {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-  {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  [IsManifold I ∞ M] {g n : ℕ} {P : Type} [TopologicalSpace P] {EP HP : Type}
+  [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP}
+  [ChartedSpace HP P] [IsManifold IP ∞ P] {Jfam : P → SmoothAlmostComplexStructure I M}
+  {β : secondHomology M}
   {A : Finset (Datum I M g n)}
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
+omit [TopologicalSpace P] in
 /-- The graph coordinates of one point `c` of the thickened space, read in a `C¹` chart `e` of `ℂ`
 with invertible derivatives that carry the fibre structure over `thickened.chartBase A α c` to
 multiplication by `i`, are a weak solution, for every exponent, on an open set `T` in the target
@@ -135,7 +138,6 @@ theorem thickened.isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm [FiniteDime
   rw [hJ w hw]
   exact (hU _ (hTU hw)).2
 
-omit [NormedSpace ℝ P] in
 /-- A step of `thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm`. Let the graph
 coordinates `G c` near `c₀` converge to `G c₀` uniformly on the compact subsets of an open set
 `U ∋ w₀`, on which `G c₀` is continuous with values where the skew structure at the parameter of
@@ -183,7 +185,8 @@ private theorem thickened.exists_closedBall_isCompact_eventually_mapsTo [FiniteD
 
 /-- **The graph coordinates in isothermal charts are weak Cauchy–Riemann solutions along a
 sequence.** For a target modelled without boundary on a finite-dimensional space and a jointly
-smooth family `Jfam`, let the charts of all the data of `A` have unfoldings everywhere,
+smooth family `Jfam` over a manifold `P` with model `IP`, possibly with boundary, let the charts
+of all the data of `A` have unfoldings everywhere,
 let `c₀`, `α`, `σ`, `R`, `b₀`, `y₀` and `w₀` satisfy the hypotheses of
 `thickened.exists_isOpen_eventually_forall_graphCoordInCharts`, and let `c k → c₀`. Write
 `G c = thickened.graphCoordInCharts A α (σ α) R y₀ c` and `V = (A → ℂ) × F`. Then for some `N`
@@ -204,7 +207,7 @@ there are partial homeomorphisms `ε₀`, `ε k` of `ℂ`, an open set `T` and f
 * the `u k` take their values on `T` in one compact set, and converge to `u₀` uniformly on `T`. -/
 theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
     [FiniteDimensional ℝ F] [I.Boundaryless]
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
@@ -328,7 +331,7 @@ theorem thickened.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
 their derivatives converge uniformly to that of `G c₀`. -/
 theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
     [FiniteDimensional ℝ F] [I.Boundaryless]
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
@@ -419,13 +422,13 @@ theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
 
 /-- **The derivatives of the graph coordinates in charts are jointly continuous.** Under the
 hypotheses of `thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts`, without the
-sequence, and when `M` and the total spaces of the charts of the data are pseudo-metrizable, the
-map `(c, w) ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w` is continuous at
-`(c₀, w₀)`. -/
+sequence, and when `M` and the total spaces of the charts of the data are pseudo-metrizable,
+the map `(c, w) ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w`
+is continuous at `(c₀, w₀)`. -/
 theorem thickened.continuousAt_fderiv_graphCoordInCharts
     [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
     [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
@@ -442,7 +445,10 @@ theorem thickened.continuousAt_fderiv_graphCoordInCharts
     (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source) :
     ContinuousAt (fun q : thickened Jfam g n β A × ℂ ↦
       fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ q.1) q.2) (c₀, w₀) := by
-  -- The thickened space is first countable, so it is enough to check sequences.
+  -- The thickened space is first countable, so it is enough to check sequences. The parameter
+  -- manifold is first countable, as a charted space over the model `IP`.
+  have : FirstCountableTopology HP := IP.isClosedEmbedding.isInducing.firstCountableTopology
+  have := ChartedSpace.firstCountableTopology (H := HP) (X := P)
   have := firstCountableTopology_thickened (Jfam := Jfam) (g := g) (n := n) (β := β)
     (Finset.ne_empty_of_mem α.property)
   rw [ContinuousAt, tendsto_nhds_iff_seq_tendsto]

@@ -25,6 +25,12 @@ that only need these facts do not pull in the geometry of the Riemann sphere.
   the inverse of the inverted chart at `b / a`.
 * `OnePoint.equivProjectivization_eq_mk_invChart`: a point other than `0` has the homogeneous
   coordinates `[1 : w]`, where `w` is its inverted coordinate.
+* `OnePoint.contMDiffAt_iff_of_ne_infty` and `OnePoint.contMDiffAt_iff_of_eq_infty`: a map from a
+  manifold over `𝕜` to `OnePoint 𝕜'`, modelled on `𝓘(𝕜, 𝕜')`, is `C^n` at a point exactly when it
+  is continuous there and `C^n` there read in the affine chart, or in the inverted chart where its
+  value is `∞`. These are the `ContMDiffAt` versions of Tau Ceti's
+  `OnePoint.mdifferentiableAt_iff_of_ne_infty` and `OnePoint.mdifferentiableAt_iff_of_eq_infty`,
+  and their proofs are adapted from those.
 * `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra`: a point
   of `OnePoint 𝕜'` that moves `C^n` over a manifold over a smaller field `𝕜` has, near each
   parameter, homogeneous coordinates that are `C^n` there. This is the analogue of Tau Ceti's
@@ -68,8 +74,40 @@ theorem equivProjectivization_eq_mk_invChart {x : OnePoint 𝕜'}
   rw [← Equiv.eq_symm_apply, equivProjectivization_symm_mk_eq_invChart_symm _ one_ne_zero, div_one,
     invChart.left_inv (by simpa using hx)]
 
-variable [NormedAlgebra 𝕜 𝕜'] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
   {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
+
+section NormedSpace
+
+variable [NormedSpace 𝕜 𝕜']
+
+omit [DecidableEq 𝕜'] in
+/-- **Smoothness of a map into the projective line at a finite value.** A map
+`f : M → OnePoint 𝕜'`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, is `C^n` at a point `x` with
+`f x ≠ ∞` exactly when it is continuous at `x` and, read in the affine chart, `C^n` at `x`. This is
+the `ContMDiffAt` counterpart of Tau Ceti's `OnePoint.mdifferentiableAt_iff_of_ne_infty`, with the
+same proof. -/
+theorem contMDiffAt_iff_of_ne_infty {f : M → OnePoint 𝕜'} {x : M} (hx : f x ≠ ∞) :
+    ContMDiffAt I 𝓘(𝕜, 𝕜') n f x ↔
+      ContinuousAt f x ∧ ContMDiffAt I 𝓘(𝕜, 𝕜') n (affineChart ∘ f) x := by
+  obtain ⟨z, hz⟩ := ne_infty_iff_exists.1 hx
+  rw [contMDiffAt_iff_target, ← hz]
+  simp only [mfld_simps, chartAt_coe]
+
+omit [DecidableEq 𝕜'] in
+/-- **Smoothness of a map into the projective line at `∞`.** A map `f : M → OnePoint 𝕜'`, with
+`OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, is `C^n` at a point `x` with `f x = ∞` exactly when it is
+continuous at `x` and, read in the inverted chart, `C^n` at `x`. This is the `ContMDiffAt`
+counterpart of Tau Ceti's `OnePoint.mdifferentiableAt_iff_of_eq_infty`, with the same proof. -/
+theorem contMDiffAt_iff_of_eq_infty {f : M → OnePoint 𝕜'} {x : M} (hx : f x = ∞) :
+    ContMDiffAt I 𝓘(𝕜, 𝕜') n f x ↔
+      ContinuousAt f x ∧ ContMDiffAt I 𝓘(𝕜, 𝕜') n (invChart ∘ f) x := by
+  rw [contMDiffAt_iff_target, hx]
+  simp only [mfld_simps, chartAt_infty]
+
+end NormedSpace
+
+variable [NormedAlgebra 𝕜 𝕜']
 
 /-- **Local homogeneous coordinates of a moving point of the projective line.** If
 `f : M → OnePoint 𝕜'` is `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, then near `x₀`
@@ -80,10 +118,8 @@ theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgeb
     ∃ v : M → Fin 2 → 𝕜', ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n v x₀ ∧
       ∀ᶠ x in 𝓝 x₀, ∃ h : v x ≠ 0,
         equivProjectivization 𝕜' (f x) = Projectivization.mk 𝕜' (v x) h := by
-  obtain ⟨hf, hf'⟩ := contMDiffAt_iff_target.1 hf
-  simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp] at hf'
   rcases eq_or_ne (f x₀) ∞ with h | h
-  · rw [h, chartAt_infty] at hf'
+  · obtain ⟨hf, hf'⟩ := (contMDiffAt_iff_of_eq_infty h).1 hf
     refine ⟨fun x ↦ ![1, invChart (f x)], ?_, ?_⟩
     · refine contMDiffAt_pi_module_iff.2 fun i ↦ ?_
       fin_cases i
@@ -92,7 +128,7 @@ theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgeb
     · filter_upwards [hf.eventually_ne (by simp [h] : f x₀ ≠ ((0 : 𝕜') : OnePoint 𝕜'))]
         with x hx
       exact ⟨by simp, equivProjectivization_eq_mk_invChart hx⟩
-  · rw [← coe_affineChart_of_ne_infty h, chartAt_coe] at hf'
+  · obtain ⟨hf, hf'⟩ := (contMDiffAt_iff_of_ne_infty h).1 hf
     refine ⟨fun x ↦ ![affineChart (f x), 1], ?_, ?_⟩
     · refine contMDiffAt_pi_module_iff.2 fun i ↦ ?_
       fin_cases i
