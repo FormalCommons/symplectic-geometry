@@ -32,6 +32,10 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`,
   `TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`: two maps that agree on an open
   set have there the same Floer energy density, and so the same integrability for any measure.
+* `TauCeti.SmoothTwoForm.floerOperator_comp_add_right`: translating the map and the data by a
+  vector of `ℝ × ℝ` translates the Floer operator, as Tau Ceti's
+  `TauCeti.SymplecticForm.floerOperator_comp_add_right` does on a vector space; the velocities are
+  moved by `TauCeti.Manifold.curveVelocity_comp_add_right`.
 
 The two last results follow from Tau Ceti's
 `TauCeti.SmoothTwoForm.floerEnergyDensity_congr_of_eventuallyEq`: the density at a point depends
@@ -147,6 +151,23 @@ theorem integrableOn_floerEnergyDensity_of_eqOn {ω : SmoothTwoForm I M} {Ks Kt 
     (huv : Set.EqOn u v O) :
     MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt v) O μ :=
   hu.congr_fun (eqOn_floerEnergyDensity_of_eqOn hO huv) hO.measurableSet
+
+omit [FiniteDimensional ℝ E] in
+/-- **The Floer operator commutes with translations of the domain**: translating the map and the
+data by `v` translates the Floer operator by `v`. -/
+theorem floerOperator_comp_add_right (ω : SmoothTwoForm I M)
+    (J : ℝ × ℝ → ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x)
+    (Ks Kt : ℝ × ℝ → M → ℝ) (u : ℝ × ℝ → M) (v z : ℝ × ℝ) :
+    ω.floerOperator (fun w ↦ J (w + v)) (fun w ↦ Ks (w + v)) (fun w ↦ Kt (w + v))
+        (fun w ↦ u (w + v)) z =
+      ω.floerOperator J Ks Kt u (z + v) := by
+  have hs : Manifold.curveVelocity I (fun s ↦ u ((s, z.2) + v)) z.1 =
+      Manifold.curveVelocity I (fun s ↦ u (s, (z + v).2)) (z + v).1 :=
+    Manifold.curveVelocity_comp_add_right I (fun s ↦ u (s, (z + v).2)) z.1 v.1
+  have ht : Manifold.curveVelocity I (fun t ↦ u ((z.1, t) + v)) z.2 =
+      Manifold.curveVelocity I (fun t ↦ u ((z + v).1, t)) (z + v).2 :=
+    Manifold.curveVelocity_comp_add_right I (fun t ↦ u ((z + v).1, t)) z.2 v.2
+  rw [floerOperator_def, floerOperator_def, hs, ht]
 
 end SmoothTwoForm
 

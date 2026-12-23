@@ -23,10 +23,10 @@ near `z` inside `ker B.P`, the unstable set contains the orbit of `B.q.symm z`, 
 flow direction there; this file shows that the transported tangent space contains, accordingly,
 the velocity at time `0` of the orbit of `φ T (B.q.symm z)` read in `B'`.
 
-The proof: near time `0`, the orbit `s ↦ B.q (φ s (B.q.symm z))` stays in the ball where `B`
-reads the unstable set inside `ker B.P`, and the unstable set is invariant under the flow
-(`Flow.apply_mem_unstableSet_iff`), so the orbit read in `B` lies in `ker B.P` near `0` and its
-velocity lies in `ker B.P`. Since `φ s ∘ φ T = φ T ∘ φ s`, the orbit of `φ T (B.q.symm z)` read in
+The proof: the unstable set is invariant under the flow (`Flow.apply_mem_unstableSet_iff`), so
+the orbit of `B.q.symm z` stays in it, and its velocity read in `B` lies in `ker B.P`, by
+`SymplecticGeometry.NegGradientBoxChart.map_deriv_comp_negGradientFlow_eq_zero`. Since
+`φ s ∘ φ T = φ T ∘ φ s`, the orbit of `φ T (B.q.symm z)` read in
 `B'` is the transition applied to the orbit read in `B`, and the chain rule, with the derivative
 of the transition from `SymplecticGeometry.exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm`,
 gives its velocity as the image of that vector.
@@ -90,24 +90,17 @@ theorem rangeProdKerEquiv_symm_deriv_mem_transportedTangent (B : NegGradientBoxC
   have hx₀ : x₀ ∈ B.q.source := B.q.map_target hz
   have hqx₀ : B.q x₀ = z := B.q.right_inv hz
   -- The orbit of `x₀` read in `B` has a velocity `v` at time `0`.
-  obtain ⟨v, hγ⟩ : ∃ v, HasDerivAt (fun s ↦ B.q (φ s x₀)) v 0 :=
-    ⟨_, hasDerivAt_comp_negGradientFlow g hf B.mem_maximalAtlas_one (s := 0)
-      (by rwa [Flow.map_zero_apply])⟩
+  set v := deriv (fun s ↦ B.q (φ s x₀)) 0
+  have hγ : HasDerivAt (fun s ↦ B.q (φ s x₀)) v 0 :=
+    (hasDerivAt_comp_negGradientFlow g hf B.mem_maximalAtlas_one (s := 0)
+      (by rwa [Flow.map_zero_apply])).differentiableAt.hasDerivAt
   have hsrc : ∀ᶠ s in 𝓝 0, φ s x₀ ∈ B.q.source := by
     have hcont : Tendsto (fun s ↦ φ s x₀) (𝓝 0) (𝓝 x₀) := by
       simpa using (φ.continuous continuous_id continuous_const).tendsto 0
     exact hcont (B.q.open_source.mem_nhds hx₀)
-  -- Near time `0` the orbit read in `B` stays in `ker B.P`, so `v` lies in `ker B.P`.
-  have hball : ∀ᶠ s in 𝓝 0, ‖B.q (φ s x₀)‖ < ρ :=
-    hγ.continuousAt.norm.eventually_lt continuousAt_const (by simpa [hqx₀] using hzρ)
-  have hker : ∀ᶠ s in 𝓝 0, B.P (B.q (φ s x₀)) = 0 := by
-    filter_upwards [hsrc, hball] with s hs hb
-    refine hU _ (mem_closedBall_zero_iff.2 hb.le) ?_
-    rw [B.q.left_inv hs]
-    exact (Flow.apply_mem_unstableSet_iff φ s).2 hzU
-  have hPv : B.P v = 0 :=
-    (B.P.hasFDerivAt.comp_hasDerivAt 0 hγ).unique
-      ((hasDerivAt_const (0 : ℝ) (0 : E)).congr_of_eventuallyEq hker)
+  -- The orbit stays in the unstable set, which `B` reads in `ker B.P`, so `v` lies in `ker B.P`.
+  have hPv : B.P v = 0 := B.map_deriv_comp_negGradientFlow_eq_zero B.P hU hx₀
+    (by rwa [hqx₀]) (.of_forall fun s ↦ (Flow.apply_mem_unstableSet_iff φ s).2 hzU)
   -- The orbit of `φ T x₀` read in `B'` is the transition applied to the orbit read in `B`.
   obtain ⟨D, hD, -⟩ := exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm g hf
     B.mem_maximalAtlas_one B'.mem_maximalAtlas_one T hx₀ hT

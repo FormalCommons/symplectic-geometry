@@ -36,6 +36,9 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
   `ofUnitInterval p × id` of a map out of `I × Y` that agrees at `(0, y)` and `(1, y)`,
   `ContinuousMap.liftAddCircle`, adapts the descent along `AddCircle.ofUnitInterval` in the proof
   of Tau Ceti's `ContinuousMap.nullhomotopic_iff_homotopic_refl`.
+* `AddCircle.homotopic_id_of_apply_coe_eq`: for a continuous `ρ : ℝ → ℝ` fixing `0` and
+  `1`, a circle map `[t] ↦ [ρ (fract t)]` of `AddCircle 1` is homotopic to the identity, by the
+  straight-line homotopy from `s` to `ρ s` on `[0, 1]`, closed up to the circle.
 * `Function.Periodic.toAddCircle`: a continuous `p`-periodic map `γ : ℝ → X` read as a map from
   `AddCircle p`; its loop under `toLoop` is Tau Ceti's `Function.Periodic.loop` of `γ` at `0`
   (`Function.Periodic.toLoop_toAddCircle_apply`).
@@ -57,6 +60,8 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
 * `AddCircle.isQuotientMap_prodMap_ofUnitInterval_id`: `ofUnitInterval p × id` is a quotient map.
 * `ContinuousMap.Homotopy.exists_apply_ofUnitInterval_eq`: a homotopy from a map to itself is
   traced by a map out of `AddCircle p × Y`.
+* `AddCircle.homotopic_id_of_apply_coe_eq`: a circle map `[t] ↦ [ρ (fract t)]` is homotopic to the
+  identity.
 -/
 
 public section
@@ -244,6 +249,44 @@ theorem exists_apply_ofUnitInterval_eq [Fact (0 < p)] {f₀ : C(Y, X)} (w : Homo
   ⟨w.toContinuousMap.liftAddCircle p fun _ ↦ by simp, fun s t ↦ by simp⟩
 
 end ContinuousMap.Homotopy
+
+namespace AddCircle
+
+/-- **Reading the circle through an endpoint-fixing map of `[0, 1]` is homotopic to the
+identity.** Let `ρ : ℝ → ℝ` be continuous with `ρ 0 = 0` and `ρ 1 = 1`. Then a circle map `g` of
+`AddCircle 1` with `g [t] = [ρ (fract t)]` for every `t : ℝ` is homotopic to the identity. -/
+theorem homotopic_id_of_apply_coe_eq {ρ : ℝ → ℝ} (hρ : Continuous ρ) (hρ₀ : ρ 0 = 0)
+    (hρ₁ : ρ 1 = 1) {g : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ))}
+    (hg : ∀ t : ℝ, g t = (ρ (Int.fract t) : AddCircle (1 : ℝ))) :
+    (ContinuousMap.id _).Homotopic g := by
+  -- The straight-line homotopy from `s` to `ρ s` on `[0, 1]`, which fixes both ends, read
+  -- in the circle, with the coordinate `s` of the circle as the parameter of `w`.
+  let w : ContinuousMap.Homotopy (ContinuousMap.const I (0 : AddCircle (1 : ℝ)))
+      (ContinuousMap.const I 0) :=
+    { toFun := fun p ↦ (((1 - p.2 : ℝ) * p.1 + p.2 * ρ p.1 : ℝ) : AddCircle (1 : ℝ))
+      continuous_toFun := by fun_prop
+      map_zero_left := fun r ↦ by simp [hρ₀]
+      map_one_left := fun r ↦ by simp [hρ₁, AddCircle.coe_period] }
+  have hw (p : I × I) :
+      w p = (((1 - p.2 : ℝ) * p.1 + p.2 * ρ p.1 : ℝ) : AddCircle (1 : ℝ)) := rfl
+  -- `F` traces `w` with the circle coordinate first; the homotopy swaps the two coordinates.
+  obtain ⟨F, hF⟩ := w.exists_apply_ofUnitInterval_eq (p := 1)
+  refine ⟨{ toFun := fun p ↦ F (p.2, p.1)
+            continuous_toFun := by fun_prop
+            map_zero_left := fun a ↦ ?_
+            map_one_left := fun a ↦ ?_ }⟩
+  · obtain ⟨s, rfl⟩ := surjective_ofUnitInterval (p := 1) a
+    rw [hF, hw]
+    simp [ofUnitInterval_apply]
+  · obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective a
+    have ht : (t : AddCircle (1 : ℝ)) =
+        ofUnitInterval 1 ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩ := by
+      simp [ofUnitInterval_apply]
+    dsimp only
+    rw [hg, ht, hF, hw]
+    simp
+
+end AddCircle
 
 namespace Function.Periodic
 
