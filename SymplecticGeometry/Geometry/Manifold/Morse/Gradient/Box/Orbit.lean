@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # The exit and entrance vectors of an orbit in a box chart
@@ -21,6 +23,8 @@ or reaches `c` as a vector of the unstable or the stable subspace of `B`, as sma
 * An orbit that tends to `c` in forward time is eventually read in the range of `P`, and its
   chart value there, as a stable vector, is eventually as small as wanted, and not `0` unless
   the orbit is the rest point `c`, since the chart is injective and sends `c` to `0`.
+* Where the chart reads the stable set of `c` in the range of `P`, an orbit in that set is read
+  with velocity in the range of `P`.
 
 In the gluing through several boxes, the first vector is where the chains leave a box and the
 second where they enter the next one.
@@ -35,6 +39,8 @@ second where they enter the next one.
 * `SymplecticGeometry.NegGradientBoxChart.eventually_stableEquivRange_symm_mem_ball_diff`: an
   orbit tending to `c` other than the rest point is eventually read as a nonzero stable vector of
   arbitrarily small norm.
+* `SymplecticGeometry.NegGradientBoxChart.P_deriv_comp_negGradientFlow`: an orbit in the stable
+  set is read with velocity in the range of `P`.
 
 ## References
 
@@ -155,6 +161,40 @@ theorem eventually_stableEquivRange_symm_mem_ball_diff {ρ : ℝ} (hρ : 0 < ρ)
     refine hxc ?_
     rw [← Flow.fixed_of_mem_stableSet (Flow.mem_stableSet.2 hx) (-T), hTread, ← Flow.map_add,
       neg_add_cancel, Flow.map_zero_apply]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **An orbit in the stable set is read with velocity in the range of `P`.** Let every point `w`
+of the closed ball of radius `ρ` with `B.q.symm w` in the stable set of `c` lie in the range of
+`P`, and let `x` be a point of the stable set of `c` in the source of `B.q` with `‖B.q x‖ < ρ`.
+Then the velocity at time `0` of the orbit `t ↦ B.q (φ t x)` read in `B` lies in the range of
+`P`: `P` fixes it. -/
+theorem P_deriv_comp_negGradientFlow {ρ : ℝ}
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c → w ∈ range B.P)
+    {x : M} (hx : x ∈ B.q.source) (hxρ : ‖B.q x‖ < ρ)
+    (hxS : x ∈ Flow.stableSet (negGradientFlow g hf) c) :
+    B.P (deriv (fun t ↦ B.q (negGradientFlow g hf t x)) 0) =
+      deriv (fun t ↦ B.q (negGradientFlow g hf t x)) 0 := by
+  set φ := negGradientFlow g hf
+  have hγ : HasDerivAt (fun t ↦ B.q (φ t x)) (deriv (fun t ↦ B.q (φ t x)) 0) 0 :=
+    (hasDerivAt_comp_negGradientFlow g hf B.mem_maximalAtlas_one
+      (by rwa [Flow.map_zero_apply])).differentiableAt.hasDerivAt
+  have hsrc : ∀ᶠ t in 𝓝 0, φ t x ∈ B.q.source := by
+    have hcont : Tendsto (fun t ↦ φ t x) (𝓝 0) (𝓝 x) := by
+      simpa using (φ.continuous continuous_id continuous_const).tendsto 0
+    exact hcont (B.q.open_source.mem_nhds hx)
+  have hball : ∀ᶠ t in 𝓝 0, ‖B.q (φ t x)‖ < ρ :=
+    hγ.continuousAt.norm.eventually_lt continuousAt_const (by simpa using hxρ)
+  -- Near time `0` the orbit stays in the stable set and in the ball, so in the range of `P`.
+  have hrange : ∀ᶠ t in 𝓝 0, B.P (B.q (φ t x)) = B.q (φ t x) := by
+    filter_upwards [hsrc, hball] with t hs hb
+    have hw := hS _ (mem_closedBall_zero_iff.2 hb.le) (by
+      rw [B.q.left_inv hs, Flow.apply_mem_stableSet_iff]
+      exact hxS)
+    exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P
+      ⟨_, LinearMap.mem_range.2 hw⟩
+  exact ((B.P.hasFDerivAt.comp_hasDerivAt 0 hγ).congr_of_eventuallyEq
+    (hrange.mono fun t ht ↦ ht.symm)).unique hγ
 
 end NegGradientBoxChart
 
