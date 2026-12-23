@@ -61,7 +61,7 @@ with a closed two-form `ω`, the loops of the map of the cylinder `i` of a traje
 end, as `s → ∞`. -/
 theorem tendstoLoopC1_cylinderMap_atTop [CompactSpace M] [T2Space M] [I.Boundaryless]
     (hω : ω.IsClosed) (i : Fin (x.domain.length + 1)) :
-    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.succ).2.1.val atTop :=
+    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.succ).2.val atTop :=
   tendstoLoopC1_of_floer_of_tendsto_orbit_atTop (H := -σ.vertexH (x.orbit i.succ).1)
     ⟨hω, σ.isNondegenerate⟩
     (σ.contMDiff_uncurry_vertexH _).neg
@@ -76,7 +76,7 @@ with a closed two-form `ω`, the loops of the map of the cylinder `i` of a traje
 end, as `s → -∞`. -/
 theorem tendstoLoopC1_cylinderMap_atBot [CompactSpace M] [T2Space M] [I.Boundaryless]
     (hω : ω.IsClosed) (i : Fin (x.domain.length + 1)) :
-    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.castSucc).2.1.val atBot :=
+    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.castSucc).2.val atBot :=
   tendstoLoopC1_of_floer_of_tendsto_orbit_atBot (H := -σ.vertexH (x.orbit i.castSucc).1)
     ⟨hω, σ.isNondegenerate⟩
     (σ.contMDiff_uncurry_vertexH _).neg

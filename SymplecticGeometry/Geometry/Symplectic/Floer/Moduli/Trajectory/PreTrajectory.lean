@@ -382,6 +382,11 @@ def loop (j : Fin (x.domain.length + 2)) : C(AddCircle (1 : ℝ), M) :=
 theorem loop_def (j : Fin (x.domain.length + 2)) : x.loop j = periodicSolutionLoop (x.orbit j).2 :=
   (rfl)
 
+/-- The loop at the puncture `j` takes the value of the solution `γ j` at the class of `t`. -/
+@[simp]
+theorem loop_coe (j : Fin (x.domain.length + 2)) (t : ℝ) : x.loop j t = (x.orbit j).2.val t := by
+  rw [loop_def, periodicSolutionLoop_coe]
+
 /-- The loop at the first puncture is the loop of `γy`. -/
 theorem loop_zero : x.loop 0 = periodicSolutionLoop γy := by
   rw [loop_def, x.orbit_zero]
