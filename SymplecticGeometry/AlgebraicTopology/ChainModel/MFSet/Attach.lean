@@ -54,6 +54,7 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 * `SymplecticGeometry.MFSet.toAttachCells_injective`,
   `SymplecticGeometry.MFSet.attachCellsIdx_injective`,
   `SymplecticGeometry.MFSet.toAttachCells_map_ne_attachCellsIdx`,
+  `SymplecticGeometry.MFSet.attachCellsIdx_ne_toAttachCells_map`,
   `SymplecticGeometry.MFSet.mem_range_or_eq_attachCellsIdx`: the indices of the attachment are
   those of `Y` and the new ones, each once.
 * `SymplecticGeometry.MFSet.attachCells_cell_toAttachCells_map`,
@@ -227,6 +228,11 @@ theorem toAttachCells_map (i : Y.ι) : (toAttachCells b).map i = .inr i :=
 theorem toAttachCells_injective : Function.Injective (toAttachCells b).map :=
   Sum.inr_injective
 
+@[simp]
+theorem toAttachCells_map_inj {i j : Y.ι} :
+    (toAttachCells b).map i = (toAttachCells b).map j ↔ i = j :=
+  (toAttachCells_injective b).eq_iff
+
 /-- The cell of an index of `Y` in the attachment is its cell in `Y`. -/
 @[simp]
 theorem attachCells_cell_toAttachCells_map (i : Y.ι) :
@@ -276,10 +282,21 @@ theorem attachCellsIdx_injective : Function.Injective (attachCellsIdx b) := by
   intro a a' h
   exact (Sigma.mk.inj_iff.mp (Subtype.ext_iff.mp (Sum.inl_injective h))).1
 
-/-- An index of an attached cell is not an index of `Y`. -/
+@[simp]
+theorem attachCellsIdx_inj {a a' : α} : attachCellsIdx b a = attachCellsIdx b a' ↔ a = a' :=
+  (attachCellsIdx_injective b).eq_iff
+
+/-- An index of `Y` is not the index of an attached cell. -/
+@[simp]
 theorem toAttachCells_map_ne_attachCellsIdx (i : Y.ι) (a : α) :
     (toAttachCells b).map i ≠ attachCellsIdx b a :=
   Sum.inr_ne_inl
+
+/-- The index of an attached cell is not an index of `Y`. -/
+@[simp]
+theorem attachCellsIdx_ne_toAttachCells_map (a : α) (i : Y.ι) :
+    attachCellsIdx b a ≠ (toAttachCells b).map i :=
+  Sum.inl_ne_inr
 
 /-- Every index of the attachment is an index of `Y` or the index of an attached cell. -/
 theorem mem_range_or_eq_attachCellsIdx (p : (attachCells b).ι) :
@@ -295,21 +312,22 @@ theorem mem_range_or_eq_attachCellsIdx (p : (attachCells b).ι) :
 /-- The greatest stratum of the faces of `C a` goes to the index of the attached cell `C a`. -/
 @[simp]
 theorem facesToAttachCells_map_top (a : α) :
-    (facesToAttachCells b).map ⟨a, ⊤⟩ = attachCellsIdx b a :=
+    (facesToAttachCells b).map (⟨a, ⊤⟩ : Σ a, (C a).Idx) = attachCellsIdx b a :=
   congrArg Sigma.fst
     (pushoutInlData_of_notMem _ (sigmaDesc b) (top_notMem_range_sigmaMap_boundaryι a))
 
 /-- A stratum `s ≠ ⊤` of the faces of `C a` goes to the index of `Y` that `b a` gives to `s`. -/
 @[simp]
 theorem facesToAttachCells_map_of_ne_top (a : α) (s : (C a).Idx) (hs : s ≠ ⊤) :
-    (facesToAttachCells b).map ⟨a, s⟩ = (toAttachCells b).map ((b a).map ⟨s, hs⟩) :=
+    (facesToAttachCells b).map (⟨a, s⟩ : Σ a, (C a).Idx) =
+      (toAttachCells b).map ((b a).map ⟨s, hs⟩) :=
   congrArg Sigma.fst (pushoutInlData_map _ (sigmaDesc b) (sigmaMap_boundaryι_injective C)
     (⟨a, ⟨s, hs⟩⟩ : (sigma fun a => boundary (C a)).ι))
 
 /-- The isomorphism of cells of `facesToAttachCells b` at the greatest stratum of the faces of
 `C a` is the identity, up to the cast along `facesToAttachCells_map_top`. -/
 theorem facesToAttachCells_iso_top (a : α) :
-    (facesToAttachCells b).iso ⟨a, ⊤⟩ =
+    (facesToAttachCells b).iso (⟨a, ⊤⟩ : Σ a, (C a).Idx) =
       eqToHom (congrArg (attachCells b).cell (facesToAttachCells_map_top b a).symm) :=
   (pushoutInlData_snd_eq _ (sigmaDesc b)
     (pushoutInlData_of_notMem _ (sigmaDesc b) (top_notMem_range_sigmaMap_boundaryι a))).trans
@@ -319,7 +337,7 @@ theorem facesToAttachCells_iso_top (a : α) :
 `C a` is the isomorphism of cells of `b a` at `s`, up to the cast along
 `facesToAttachCells_map_of_ne_top`. -/
 theorem facesToAttachCells_iso_of_ne_top (a : α) (s : (C a).Idx) (hs : s ≠ ⊤) :
-    (facesToAttachCells b).iso ⟨a, s⟩ =
+    (facesToAttachCells b).iso (⟨a, s⟩ : Σ a, (C a).Idx) =
       (b a).iso ⟨s, hs⟩ ≫ eqToHom ((attachCells_cell_toAttachCells_map b _).symm.trans
         (congrArg (attachCells b).cell (facesToAttachCells_map_of_ne_top b a s hs).symm)) := by
   refine (pushoutInlData_snd_eq _ (sigmaDesc b)
