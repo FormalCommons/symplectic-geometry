@@ -138,8 +138,8 @@ theorem cylinderOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   have hF := ω.floerOperator_comp_add_right
     (fun z y ↦ (σ.J ((ℓ' i').curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
     (σ.flowLineHamiltonian (ℓ' i')) (fun z ↦ u (y.domain.cylinderPoint i' z)) (c, 0) z
-  rw [cylinderOperator_def, cylinderOperator_def, cylinderOperatorOfTerms_def,
-    cylinderOperatorOfTerms_def, hreg]
+  rw [cylinderOperator_def, cylinderOperator_def, TrajectoryDomain.cylinderOperatorOfTerms_def,
+    TrajectoryDomain.cylinderOperatorOfTerms_def, hreg]
   congr 1
   · rw [hz, ← hF]
     congr 1
@@ -237,8 +237,8 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   have hp : (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z) =
       u (y.domain.spherePoint ha' (φ z)) := by
     rw [Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint]
-  rw [sphereOperator_def, sphereOperator_def, sphereOperatorOfTerms_def, sphereOperatorOfTerms_def,
-    hs, hJ, hp, hcr]
+  rw [sphereOperator_def, sphereOperator_def, TrajectoryDomain.sphereOperatorOfTerms_def,
+    TrajectoryDomain.sphereOperatorOfTerms_def, hs, hJ, hp, hcr]
   ext V
   simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
     LinearMap.add_apply, ContinuousLinearMap.coe_coe, LinearMap.sum_apply]

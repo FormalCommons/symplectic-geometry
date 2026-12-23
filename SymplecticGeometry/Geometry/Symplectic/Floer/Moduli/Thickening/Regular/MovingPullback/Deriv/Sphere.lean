@@ -33,7 +33,7 @@ same derivative along every variation.
 * `Floer.ThickenedTrajectory.movingSphereOperator x w u e ℓ ha z`: the thickened operator on the
   sphere `a` at `z` with the moving terms, read on the sphere as
   `ThickeningDatum.spherePerturbation` reads the pullback (zero off the segment of each datum):
-  the instance of `Floer.ThickenedTrajectory.sphereOperatorOfTerms` for these terms.
+  the instance of `Floer.TrajectoryDomain.sphereOperatorOfTerms` for these terms.
 
 ## Main results
 
@@ -47,7 +47,7 @@ same derivative along every variation.
 Both families are read in the chart of `M` at the point `γ 0`, where `γ τ` is the value of
 `v.u τ` at `z`, and their derivatives are those of the readings
 (`StableMap.sectionDeriv_eq_deriv_self`). Both operators are instances of
-`ThickenedTrajectory.sphereOperatorOfTerms`, so the Cauchy–Riemann sections cancel in the
+`TrajectoryDomain.sphereOperatorOfTerms`, so the Cauchy–Riemann sections cancel in the
 difference of the two readings (`sphereOperatorOfTerms_sub`). Off the segment of a datum both of
 its terms vanish; on a sphere of the segment the regular term is the frozen term plus the mark
 term (`regSphereTerm_of_mem`), and the moving term minus these, read in the trivialization at
@@ -106,7 +106,7 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 /-- **The thickened pseudoholomorphic operator on a sphere with the moving terms**, for a map `u`
 on the punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the
-cylinders: `ThickenedTrajectory.sphereOperatorOfTerms` for the moving terms
+cylinders: `TrajectoryDomain.sphereOperatorOfTerms` for the moving terms
 (`ThickenedTrajectory.movingPullback`) for the target point `u (spherePoint ha z)`, each read on
 `a` (`TrajectoryDomain.segmentSphereTerm`): the moving term at the point `z` of `a` when `a` lies
 in the segment of the datum, and zero otherwise. It is `ThickenedTrajectory.sphereOperator` with
@@ -115,7 +115,7 @@ def movingSphereOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
     (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
     TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (u (x.domain.spherePoint ha z)) :=
-  x.sphereOperatorOfTerms u ℓ ha z fun α ↦
+  x.domain.sphereOperatorOfTerms σ u ℓ ha z fun α ↦
     x.domain.segmentSphereTerm (x.start_lt_stop α)
       (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
         (u (x.domain.spherePoint ha z))) a z
@@ -123,7 +123,7 @@ def movingSphereOperator (u : x.domain.punctured → M) (e : ∀ α : A, α.val.
 theorem movingSphereOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.val.2.E)
     (ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n) {a : x.domain.V}
     (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    x.movingSphereOperator w u e ℓ ha z = x.sphereOperatorOfTerms u ℓ ha z fun α ↦
+    x.movingSphereOperator w u e ℓ ha z = x.domain.sphereOperatorOfTerms σ u ℓ ha z fun α ↦
       x.domain.segmentSphereTerm (x.start_lt_stop α)
         (fun z' ↦ x.movingPullback w α (e α) u (x.domain.simplexCoord ℓ) z'
           (u (x.domain.spherePoint ha z))) a z :=
@@ -228,7 +228,7 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
         (Jc τ) (T (γ τ) ∘L LinearMap.toContinuousLinearMap L) u).symm
   refine ContinuousLinearMap.ext fun (u : TangentSpace 𝓘(ℝ, ℂ) z) ↦ ?_
   -- The Cauchy–Riemann sections cancel.
-  have hsub := congrArg (fun L ↦ T (γ τ) (L u)) (x.sphereOperatorOfTerms_sub (v.u τ)
+  have hsub := congrArg (fun L ↦ T (γ τ) (L u)) (x.domain.sphereOperatorOfTerms_sub σ (v.u τ)
     (v.flowLine τ) ha z
     (fun α ↦ x.domain.segmentSphereTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α
       (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)) a z)

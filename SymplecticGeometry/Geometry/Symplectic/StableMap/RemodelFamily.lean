@@ -28,7 +28,8 @@ of `F`, carried by the derivative of the identity `Y → Remodel Ψ Y`, which ma
 tangent spaces onto the new ones. The node charts of `F` stay node charts, with their first
 coordinate read in `Remodel Φ B`. For a continuous linear equivalence `e : E ≃L[ℝ] E'`, the case
 `Φ = e.toDiffeomorph` and `Ψ = (e.prodCongr (.refl ℝ ℂ)).toDiffeomorphModelProd ∞` moves a family
-over a base modelled on `E` to one over a base modelled on `E'` (the `example` at the end).
+over a base modelled on `E` to one over a base modelled on `E'`; there, the derivative of the
+identity `Remodel Ψ Y → Y` applies `e.symm` to the first component of a tangent vector.
 
 ## Main definitions
 
@@ -45,6 +46,11 @@ over a base modelled on `E` to one over a base modelled on `E'` (the `example` a
   `Remodel Ψ Y → Y` is vertical for `F`.
 * `SymplecticGeometry.NodalCurveFamily.mfderiv_remodel_verticalStructure_apply`: that derivative
   carries the fibre structures of the new family to those of `F`.
+* `SymplecticGeometry.NodalCurveFamily.mem_remodel_prodCongr_verticalSpace_iff`,
+  `SymplecticGeometry.NodalCurveFamily.coe_remodel_prodCongr_verticalStructure_apply`: for
+  `Ψ = (e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞`, a vector `v` is
+  vertical for the new family exactly when `(e.symm v.1, v.2)` is vertical for `F`, and the new
+  fibre structure is that of `F` on `(e.symm v.1, v.2)`, followed by `Prod.map e id`.
 
 ## Implementation notes
 
@@ -326,18 +332,65 @@ end API
 
 section ContinuousLinearEquiv
 
+/-! ### Re-modelling along a continuous linear equivalence
+
+For `e : E ≃L[ℝ] E'`, the smooth locus of a family over a base modelled on `E` can be re-modelled
+along `(e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞`, and its base along
+any diffeomorphism `Φ : E ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E')⟯ E'`, such as `e.toDiffeomorph`. A tangent vector of
+the new smooth locus is then compared with the old one by applying `e.symm` to its first
+component (`mfderiv_remodelDiffeomorph_prodCongr_symm_apply`). -/
+
 variable {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   {B : Type*} [TopologicalSpace B] [ChartedSpace E B] [IsManifold 𝓘(ℝ, E) ∞ B]
   {X : Type*} [TopologicalSpace X] {Y : Type*} [TopologicalSpace Y]
   [ChartedSpace (ModelProd E ℂ) Y] [IsManifold (𝓘(ℝ, E).prod 𝓘(ℝ, ℂ)) ∞ Y]
+  (F : NodalCurveFamily 𝓘(ℝ, E) B X Y) (Φ : E ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E')⟯ E') (e : E ≃L[ℝ] E')
 
 /-- A continuous linear equivalence `e : E ≃L[ℝ] E'` moves a family over a base modelled on `E`
 to one over a base modelled on `E'`. -/
-example (F : NodalCurveFamily 𝓘(ℝ, E) B X Y) (e : E ≃L[ℝ] E') :
-    NodalCurveFamily 𝓘(ℝ, E') (Remodel e.toDiffeomorph B) X
+example : NodalCurveFamily 𝓘(ℝ, E') (Remodel e.toDiffeomorph B) X
       (Remodel ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞) Y) :=
   F.remodel _ _
+
+/-- For `Ψ = (e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞`, a tangent
+vector `v` of `Remodel Ψ Y` at `y` is vertical for `F.remodel Φ Ψ` exactly when `(e.symm v.1, v.2)`
+is vertical for `F` at the same point of `Y`. -/
+theorem mem_remodel_prodCongr_verticalSpace_iff
+    {y : Remodel ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞) Y}
+    {v : TangentSpace (𝓘(ℝ, E').prod 𝓘(ℝ, ℂ)) y} :
+    v ∈ (F.remodel Φ
+        ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞)).verticalSpace y ↔
+      (e.symm v.1, v.2) ∈ F.verticalSpace ((remodelDiffeomorph
+        ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞) Y).symm y) := by
+  rw [mem_remodel_verticalSpace_iff, mfderiv_remodelDiffeomorph_prodCongr_symm_apply]
+  -- The two sides differ only in the type of the pair, `E × ℂ` or the tangent space of `Y`
+  -- at the point, which is `E × ℂ` by definition.
+  exact Iff.rfl
+
+/-- For `Ψ = (e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞`, the
+complex structure of the fibres of `F.remodel Φ Ψ` on a vertical vector `v` is
+`Prod.map e id` applied to the structure of `F` on `(e.symm v.1, v.2)`. -/
+theorem coe_remodel_prodCongr_verticalStructure_apply
+    (y : Remodel ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞) Y)
+    (v : (F.remodel Φ
+      ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞)).verticalSpace y) :
+    ((F.remodel Φ ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞)
+        ).verticalStructure y v : TangentSpace (𝓘(ℝ, E').prod 𝓘(ℝ, ℂ)) y) =
+      Prod.map e id (F.verticalStructure _
+        ⟨_, (F.mem_remodel_prodCongr_verticalSpace_iff Φ e).1 v.property⟩ :
+          TangentSpace (𝓘(ℝ, E).prod 𝓘(ℝ, ℂ)) ((remodelDiffeomorph ((e.prodCongr
+            (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞) Y).symm y)) := by
+  have h := F.mfderiv_remodel_verticalStructure_apply Φ
+    ((e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞) y v
+  have hv : (⟨_, (F.mem_remodel_verticalSpace_iff Φ _).1 v.property⟩ : F.verticalSpace _) =
+      ⟨_, (F.mem_remodel_prodCongr_verticalSpace_iff Φ e).1 v.property⟩ :=
+    Subtype.ext (mfderiv_remodelDiffeomorph_prodCongr_symm_apply _ _)
+  rw [hv, mfderiv_remodelDiffeomorph_prodCongr_symm_apply] at h
+  rw [← h, Prod.map_apply, ContinuousLinearEquiv.apply_symm_apply, id_eq]
+  -- `Prod.mk.eta` applies to the vector of the tangent space of `Remodel Ψ Y`, a product by
+  -- definition.
+  exact Prod.mk.eta.symm
 
 end ContinuousLinearEquiv
 
