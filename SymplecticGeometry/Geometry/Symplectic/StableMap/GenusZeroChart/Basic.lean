@@ -133,8 +133,11 @@ theorem genusZeroChart_markSection : (genusZeroChart r).markSection = genusZeroM
 def genusZeroChartPermEquiv : (genusZeroChart r).Γ ≃* Equiv.Perm (Fin r) :=
   MulEquiv.refl _
 
-/-- The equivalence `genusZeroChartPermEquiv r` sends each permutation to itself. -/
-@[simp]
+/-- The equivalence `genusZeroChartPermEquiv r` sends each permutation to itself.
+
+This is not a `simp` lemma. Its right side uses a term of `(genusZeroChart r).Γ` as an element
+of `Equiv.Perm (Fin r)`, which `simp` does not see through, so `genusZeroChartPermEquiv r γ`
+stays the simp normal form. -/
 theorem genusZeroChartPermEquiv_apply (γ : (genusZeroChart r).Γ) :
     genusZeroChartPermEquiv r γ = γ :=
   (rfl)
