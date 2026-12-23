@@ -344,12 +344,6 @@ theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
   -- Faces of faces of `Y.cell i`.
   have hD := LinearEquiv.congr_fun
     (PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (Y.cell i) s u ⊤)
-  -- The transport of orientations along equal isomorphisms of cells.
-  have hiso : ∀ {P Q : PLCell} (f f' : P ⟶ Q), f = f' → ∀ {p : P.Idx} {q : Q.Idx}
-      (h : PLCell.Iso.idxIso f p = q) (h' : PLCell.Iso.idxIso f' p = q) (x),
-      PLCell.Iso.orientationEquiv f h x = PLCell.Iso.orientationEquiv f' h' x := by
-    rintro _ _ f _ rfl _ _ _ _ _
-    rfl
   -- The orientation of the greatest stratum of the face at `u` of the face at `s` that both
   -- sides transport.
   set r := (Y.cell i).incidence hut hdim ((Y.cell i).incidence hsl hs z)
@@ -381,7 +375,8 @@ theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
       h₁).trans ?_
   refine ((PLCell.Iso.orientationEquiv_trans_apply _ _ _ _ _).trans
     (PLCell.Iso.orientationEquiv_trans_apply _ _ _ _ x)).trans ?_
-  refine (hiso _ _ (Y.faceIso_faceIso i s u) _ (OrderIso.map_top _) x).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (Y.faceIso_faceIso i s u) _
+    (OrderIso.map_top _)) x).trans ?_
   exact (PLCell.Iso.orientationEquiv_trans_apply _ _
     (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) (OrderIso.map_top _) x).symm.trans
     (congrArg _ h₂.symm)
