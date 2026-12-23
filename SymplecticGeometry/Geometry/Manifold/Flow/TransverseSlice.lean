@@ -30,6 +30,8 @@ neighbourhood of `z`.
 
 * `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`: the unique small flow time to a slice
   `π ⁻¹' K` transverse to the field, continuous in the point.
+* `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl`: every point near `z` reaches the
+  slice in an arbitrarily small time.
 
 ## References
 
@@ -111,6 +113,26 @@ theorem exists_continuousOn_apply_flow_mem_of_isCompl {v : (x : M) → TangentSp
     fun x hx ↦ (hUsub hx).2.continuousAt.continuousWithinAt, fun x hx ↦ ?_⟩
   have hτx : |τ x| < ε := (hUsub hx).1.2
   exact ⟨hτx, (hℓK _).1 ((hbox hτx hx).2 rfl), fun t ht htK ↦ (hbox ht hx).1 ((hℓK _).2 htK)⟩
+
+/-- **Small flow times to a slice transverse to the field, near a point.** Under the hypotheses
+of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, for every `η > 0` the orbit of every
+point near `z` meets the slice `π ⁻¹' K` at some time `t` with `|t| < η`. -/
+theorem eventually_exists_abs_lt_apply_flow_mem_of_isCompl {v : (x : M) → TangentSpace I x}
+    {Φ : Flow ℝ M} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hΦ : flowOf v = ⇑Φ) {π : M → W} {z : M}
+    (hπ : ContMDiffAt I 𝓘(ℝ, W) 1 π z) {K : Submodule ℝ W} (hzK : π z ∈ K)
+    (hw : mvfderiv I π z (v z) ≠ 0) (hK : IsCompl (ℝ ∙ mvfderiv I π z (v z)) K) {η : ℝ}
+    (hη : 0 < η) :
+    ∀ᶠ x in 𝓝 z, ∃ t, |t| < η ∧ π (Φ t x) ∈ K := by
+  obtain ⟨_, -, U, hU, hzU, τ, hτ0, hτc, hτU⟩ :=
+    exists_continuousOn_apply_flow_mem_of_isCompl hv hΦ hπ hzK hw hK
+  -- The hitting time is continuous at `z`, where it vanishes, so it is small near `z`.
+  have hsmall : ∀ᶠ x in 𝓝 z, |τ x| < η := by
+    filter_upwards [(hτc.continuousAt (hU.mem_nhds hzU)).eventually
+      (Metric.ball_mem_nhds (τ z) hη)] with x hx
+    rwa [hτ0, Real.dist_eq, sub_zero] at hx
+  filter_upwards [hsmall, hU.mem_nhds hzU] with x hx hxU
+  exact ⟨τ x, hx, (hτU x hxU).2.1⟩
 
 end Flow
 
