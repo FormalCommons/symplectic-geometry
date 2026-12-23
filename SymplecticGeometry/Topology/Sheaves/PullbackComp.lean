@@ -510,6 +510,8 @@ theorem pullbackCompIsoOfEq_comp {W : TopCat.{v}} {f : W ⟶ X} {g : X ⟶ Y} {h
         Functor.isoWhiskerRight (pullbackCompIsoOfEq A w) (pullback A f) ≪≫
           pullbackCompIsoOfEq A w' := by
   simp only [pullbackCompIsoOfEq_eq]
+  -- Mathlib's `TopCat.Sheaf.pullback` is by definition the `sheafPullback` of the preimage
+  -- functor, for which Tau Ceti's lemma is stated, and no lemma says so
   exact Functor.sheafPullbackComp'_assoc ((Opens.mapComp g h).symm ≪≫ Opens.mapIso _ _ w)
     ((Opens.mapComp f g).symm ≪≫ Opens.mapIso _ _ e)
     ((Opens.mapComp f k).symm ≪≫ Opens.mapIso _ _ w')
