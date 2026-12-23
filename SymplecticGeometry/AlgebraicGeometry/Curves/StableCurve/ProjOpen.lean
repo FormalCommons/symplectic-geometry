@@ -23,7 +23,7 @@ that is not a node can be followed into all nearby fibres.
 For three labels `t`, write `q` for the quadruple `some (t 0), some (t 1), some (t 2), none`.
 The coordinate of `Moduli (Option L)` at `q` is continuous, and on a stable tree `C` with the
 new mark at a point `y` of its glued curve it is the cross ratio of the projections of the marks
-of `t` onto a component `v` with that of `y` (`TreeCurve.crossRatios_addMark_snoc`), as long as
+of `t` onto a component `v` with that of `y` (`TreeCurve.crossRatios_addMark_snocNone`), as long as
 the marks of `t` project onto `v` at distinct points.
 
 The set `uniqueCoordLocus t` consists of the points of `Moduli (Option L)` at which at most one
@@ -44,7 +44,7 @@ neighbourhoods to neighbourhoods:
 * it is onto, since every fibre of `proj` has a point where the coordinate at `q` takes any given
   value: on a stable tree for the base point, put the new mark at the point with the right
   position on a component where the projections of the marks of `t` are distinct
-  (`SymplecticGeometry.StableCurve.exists_proj_eq_apply_snoc_eq`);
+  (`SymplecticGeometry.StableCurve.exists_proj_eq_apply_snocNone_eq`);
 * its fibre through a point `w` of `uniqueCoordLocus t` is `w`: a point of the glued curve of
   `C` that projects onto `v` at `z` is the image of `z`
   (`SymplecticGeometry.StableCurve.TreeCurve.eq_mk_of_pointTowardPoint_eq`);
@@ -63,9 +63,9 @@ off the node locus.
   each fibre.
 * `SymplecticGeometry.StableCurve.exists_mem_uniqueCoordLocus_of_notMem_nodeLocus`: every point
   off the node locus lies in that set for some triple of labels.
-* `SymplecticGeometry.StableCurve.eq_of_proj_eq_of_apply_snoc_eq`: a point of that set is the
+* `SymplecticGeometry.StableCurve.eq_of_proj_eq_of_apply_snocNone_eq`: a point of that set is the
   only point of its fibre with its coordinate.
-* `SymplecticGeometry.StableCurve.image_prodMk_proj_apply_snoc_mem_nhds`: on that set, the base
+* `SymplecticGeometry.StableCurve.image_prodMk_proj_apply_snocNone_mem_nhds`: on that set, the base
   point together with the coordinate sends neighbourhoods to neighbourhoods.
 * `SymplecticGeometry.StableCurve.image_proj_mem_nhds`: off the node locus, `proj` sends
   neighbourhoods to neighbourhoods.
@@ -93,16 +93,14 @@ Let the marks of three labels `t` project onto a component `v` of `C` at pairwis
 points, and let `z` be a point of `v` that is not a flag point. If the trees with the new mark
 at `y` and at the image of `z` have the same cross ratio at the quadruple
 `some (t 0), some (t 1), some (t 2), none`, then `y` is the image of `z`. -/
-theorem eq_mk_of_crossRatios_addMark_snoc_eq {v : C.V} {z : OnePoint ℂ}
+theorem eq_mk_of_crossRatios_addMark_snocNone_eq {v : C.V} {z : OnePoint ℂ}
     (hz : (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) {t : Fin 3 ↪ L}
     (ht : Function.Injective fun k ↦ C.pointToward v (t k)) {y : GluedCurve C.data}
-    (hy : (C.addMark y).crossRatios
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-      (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :
+    (hy : (C.addMark y).crossRatios t.snocNone =
+      (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios t.snocNone) :
     y = Quotient.mk _ ⟨v, z⟩ := by
-  rw [C.crossRatios_addMark_snoc _ ht, C.crossRatios_addMark_snoc _ ht, pointTowardPoint_mk_self]
-    at hy
+  rw [C.crossRatios_addMark_snocNone _ ht, C.crossRatios_addMark_snocNone _ ht,
+    pointTowardPoint_mk_self] at hy
   exact eq_mk_of_pointTowardPoint_eq hz
     ((OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 ht)).1 hy)
 
@@ -130,18 +128,17 @@ variable {L : Type*} [Fintype L]
 and a value `c`, every point of `Moduli L` is the image under `proj` of a point of
 `Moduli (Option L)` whose coordinate at the quadruple `some (t 0), some (t 1), some (t 2), none`
 is `c`. -/
-theorem exists_proj_eq_apply_snoc_eq (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L) (w : Moduli L)
+theorem exists_proj_eq_apply_snocNone_eq (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L) (w : Moduli L)
     (c : OnePoint ℂ) :
     ∃ w' : Moduli (Option L), proj h w' = w ∧ (w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-        c := by
+      t.snocNone = c := by
   classical
   obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
   obtain ⟨v, hv⟩ := C.exists_injective_pointToward t
   obtain ⟨z, hz⟩ := (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hv)).2 c
   refine ⟨(C.addMark (Quotient.mk _ ⟨v, z⟩)).toModuli (hC.addMark _),
     TreeCurve.proj_toModuli_addMark hC _, ?_⟩
-  rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_addMark_snoc _ _ hv,
+  rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_addMark_snocNone _ _ hv,
     TreeCurve.pointTowardPoint_mk_self, hz]
 
 /-! ### The locus where the new mark has the coordinate of at most one mark -/
@@ -207,7 +204,8 @@ mark.** For a stable tree `C` and a point `x` of its glued curve, the point of `
 lies in `uniqueCoordLocus t` exactly when `x` is the image of a point `z` of a component `v` that
 is not a flag point, where the marks of `t` project onto `v` at pairwise distinct points. Such a
 point is the only point of its fibre with its value at the quadruple
-`some (t 0), some (t 1), some (t 2), none` (`TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq`). -/
+`some (t 0), some (t 1), some (t 2), none`
+(`TreeCurve.eq_mk_of_crossRatios_addMark_snocNone_eq`). -/
 theorem TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff [DecidableEq L] {C : TreeCurve L}
     (hC : C.IsStable) (x : GluedCurve C.data) :
     (C.addMark x).toModuli (hC.addMark x) ∈ uniqueCoordLocus t ↔
@@ -245,12 +243,10 @@ theorem uniqueCoordLocus_subset_compl_nodeLocus : uniqueCoordLocus t ⊆ (nodeLo
 point of its fibre with its coordinate.** If `w` lies in `uniqueCoordLocus t`, then every point
 `w'` of `Moduli (Option L)` with the same image under `proj h` and the same value at the
 quadruple `some (t 0), some (t 1), some (t 2), none` is `w`. -/
-theorem eq_of_proj_eq_of_apply_snoc_eq (h : 3 ≤ Fintype.card L) {w w' : Moduli (Option L)}
+theorem eq_of_proj_eq_of_apply_snocNone_eq (h : 3 ≤ Fintype.card L) {w w' : Moduli (Option L)}
     (hw : w ∈ uniqueCoordLocus t) (hp : proj h w' = proj h w)
-    (hq : (w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-      (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :
+    (hq : (w' : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone =
+      (w : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) :
     w' = w := by
   classical
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
@@ -258,7 +254,7 @@ theorem eq_of_proj_eq_of_apply_snoc_eq (h : 3 ≤ Fintype.card L) {w w' : Moduli
   obtain ⟨y, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC (hp.trans hCw.symm)
   obtain ⟨v, z, hv, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
   rw [TreeCurve.coe_toModuli, TreeCurve.coe_toModuli] at hq
-  simp only [TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq hz hv hq]
+  simp only [TreeCurve.eq_mk_of_crossRatios_addMark_snocNone_eq hz hv hq]
 
 /-- **Every point off the node locus lies in the locus where the new mark has the coordinate of
 at most one mark, for some triple of labels.** -/
@@ -283,19 +279,17 @@ locus where the new mark has the coordinate of at most one mark.** For `w` in
 `uniqueCoordLocus t`, the map `y ↦ (proj h y, y q)`, where `q` is the quadruple
 `some (t 0), some (t 1), some (t 2), none`, sends every neighbourhood of `w` to a neighbourhood
 of the image of `w`. -/
-theorem image_prodMk_proj_apply_snoc_mem_nhds (h : 3 ≤ Fintype.card L)
+theorem image_prodMk_proj_apply_snocNone_mem_nhds (h : 3 ≤ Fintype.card L)
     {w : Moduli (Option L)} (hw : w ∈ uniqueCoordLocus t) {U : Set (Moduli (Option L))}
     (hU : U ∈ 𝓝 w) :
-    (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)))
+    (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone))
         '' U ∈
-      𝓝 (proj h w, (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :=
+      𝓝 (proj h w, (w : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) :=
   ((continuous_proj h).prodMk (Moduli.continuous_coe_apply _)).isClosedMap
     |>.image_mem_nhds_of_isClosed isClosed_univ
-      (fun p _ ↦ let ⟨w', hp, hq⟩ := exists_proj_eq_apply_snoc_eq h t p.1 p.2
+      (fun p _ ↦ let ⟨w', hp, hq⟩ := exists_proj_eq_apply_snocNone_eq h t p.1 p.2
         ⟨w', trivial, Prod.ext hp hq⟩)
-      (fun _ _ hy ↦ eq_of_proj_eq_of_apply_snoc_eq t h hw (congrArg Prod.fst hy)
+      (fun _ _ hy ↦ eq_of_proj_eq_of_apply_snocNone_eq t h hw (congrArg Prod.fst hy)
         (congrArg Prod.snd hy)) hU
 
 end UniqueCoordLocus
@@ -309,7 +303,7 @@ theorem image_proj_mem_nhds (h : 3 ≤ Fintype.card L) {w : Moduli (Option L)}
     (hw : w ∉ nodeLocus L) {U : Set (Moduli (Option L))} (hU : U ∈ 𝓝 w) :
     proj h '' U ∈ 𝓝 (proj h w) := by
   obtain ⟨t, ht⟩ := exists_mem_uniqueCoordLocus_of_notMem_nodeLocus h hw
-  have := isOpenMap_fst.image_mem_nhds (image_prodMk_proj_apply_snoc_mem_nhds t h ht hU)
+  have := isOpenMap_fst.image_mem_nhds (image_prodMk_proj_apply_snocNone_mem_nhds t h ht hU)
   rwa [image_image] at this
 
 /-- **The projection of the universal curve is open off the node locus.** The restriction of
