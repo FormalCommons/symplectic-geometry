@@ -36,7 +36,7 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   and its followed marks are the extra marks
   (`SymplecticGeometry.StableMap.ThickenedMap.followedMarks_u`), since they are the only points
   that `x.u` sends into the divisor
-  (`SymplecticGeometry.CurveChart.Unfolding.followsMarks_of_forall_mem_closure_markNbhd`).
+  (`SymplecticGeometry.CurveChart.Unfolding.followsMarks_of_forall_mem_markNbhd`).
 * `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α e u`: for a map `u` that follows
   the marks, the pullback of the perturbation of `e` along `x.φ α`, read with the extra marks
   moved to the followed marks, followed by the arrow of `w α` to a curve of the chart
@@ -135,15 +135,15 @@ theorem eq_marking_point_inr_of_mem_closure_markNbhd {k : Fin α.val.r} {z : Σ 
 /-- **The map of a thickened map follows its extra marks**, and they are its followed marks
 (`ThickenedMap.followedMarks_u`). -/
 theorem followsMarks_u : x.FollowsMarks w α x.u :=
-  (w α).followsMarks_of_forall_mem_closure_markNbhd _ _
-    (x.marking_point_inr_mem_transversePoints α) fun _ _ ↦
-      x.eq_marking_point_inr_of_mem_closure_markNbhd w α
+  (w α).followsMarks_of_forall_mem_markNbhd _ _
+    (x.marking_point_inr_mem_transversePoints α) fun _ _ hz ↦
+      x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz)
 
 /-- The followed marks of the map of a thickened map are its extra marks. -/
 theorem followedMarks_u : followedMarks (x.followsMarks_u w α) = (x.marking α).point ∘ Sum.inr :=
-  (w α).followedMarks_of_forall_mem_closure_markNbhd _ _
-    (x.marking_point_inr_mem_transversePoints α) fun _ _ ↦
-      x.eq_marking_point_inr_of_mem_closure_markNbhd w α
+  (w α).followedMarks_of_forall_mem_markNbhd _ _
+    (x.marking_point_inr_mem_transversePoints α) fun _ _ hz ↦
+      x.eq_marking_point_inr_of_mem_closure_markNbhd w α (subset_closure hz)
 
 /-- **The moving term** of a datum `α` of a thickened map `x`, for unfoldings `w` of the charts at
 the points `x.b α` ([Pardon2016], Definition 9.2.5): the moving pullback

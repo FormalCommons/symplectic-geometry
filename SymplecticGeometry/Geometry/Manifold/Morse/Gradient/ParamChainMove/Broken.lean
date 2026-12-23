@@ -199,7 +199,8 @@ theorem HasChainExitGraphs.snoc_zero_negGradientFlow_mem_paramChains_of_eq
   -- The new exit coordinate `v''` is `ν (τ'' k) (m (τ'', y)) s u` for a member of `Q`.
   obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
   obtain ⟨hdisc, hent, hpre⟩ := hE.disc_eq_and_read_eq_and_mem_paramChains_of_eq hP hΓ hν hΓr
-    hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq hu hsQ hνv
+    (t := t) hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq
+    (by rw [hp''_def, Function.update_self]) hu hsQ hνv
   -- The moved entrance point is also read from a point of the stable axis, so `u = 0`.
   obtain ⟨z, hz, hzq⟩ := hz
   have hr : 0 ≤ D.r (k + 1) := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
