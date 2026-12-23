@@ -50,7 +50,8 @@ identification of relative top cycles with top-degree relative homology is natur
 they give the result.
 
 The comparison of relative simplicial with relative singular homology takes its coefficient ring
-in the universe of the vertices, so `E` lives in `Type` here, with coefficients in `ℤ`.
+in the universe of the vertices, so `E` lives in `Type` in the main theorem, with coefficients in
+`ℤ`.
 
 ## Main definitions
 
@@ -82,8 +83,10 @@ open AbstractSimplicialComplex PreAbstractSimplicialComplex TauCeti CategoryTheo
 
 namespace Geometry.SimplicialComplex
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {n k : ℕ}
+section Pair
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
+  {k : ℕ}
 
 /-- **Points over the pseudomanifold boundary.** Let `L` be a locally finite subdivision of a
 geometric complex `K` that is pure of dimension `k`, and let `x` and `y` be points of the
@@ -156,7 +159,10 @@ theorem IsSubdivision.coe_realizationPolyhedronPairHom_fst_apply (h : L.IsSubdiv
     (TopPair.Hom.fst (h.realizationPolyhedronPairHom hLf hK ψ hψ) x).val = ψ x.val := by
   rw [realizationPolyhedronPairHom_def, TopPair.ofInclusionMap_fst_apply, ContinuousMap.coe_mk]
 
-variable [LinearOrder K.vertices] [LinearOrder L.vertices]
+end Pair
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E} {n : ℕ}
+  [LinearOrder K.vertices] [LinearOrder L.vertices]
 
 /-- **The induced chain on a finite subdivision has the same relative singular class.** Let `K` be
 a geometric complex in a real normed space, pure of dimension `n + 1`, and `L` a finite
