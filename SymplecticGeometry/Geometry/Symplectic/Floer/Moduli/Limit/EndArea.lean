@@ -31,6 +31,8 @@ loop at height `0` to `x`.
 * `SymplecticGeometry.Floer.tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist`: convergence
   in `C¹` in one chart gives the convergence of the points `u (s, t)` with their velocities along
   `t` in the tangent bundle.
+* `SymplecticGeometry.Floer.TendstoLoopC1.tendsto_tangentBundle`: the same for convergence in `C¹`
+  in the charts at all the points of the limit loop (`SymplecticGeometry.Floer.TendstoLoopC1`).
 * `RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle`:
   if the loops of `u` with their velocities converge in the tangent bundle to `x` with its velocity
   as `s → ∞`, then for a closed `C¹` two-form `φ` and a raw cap `D` of the loop at height `0`, the
@@ -99,6 +101,9 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist [IsManifold I 1 M
     Tendsto (fun p : ℝ × ℝ ↦
       (⟨u p, curveVelocity I (fun t ↦ u (p.1, t)) p.2⟩ : TangentBundle I M))
       (l ×ˢ 𝓝 t₀) (𝓝 ⟨x t₀, curveVelocity I x t₀⟩) := by
+  -- The points converge.
+  have hbase : Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) :=
+    tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx.continuous.continuousAt hsrc hconv
   set e := extChartAt I (x t₀)
   have hIcc : Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   -- The distance tends to `0` jointly in `s` and `t → t₀`.
@@ -117,17 +122,7 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist [IsManifold I 1 M
     contMDiffOn_iff_contDiffOn.1 ((contMDiffOn_extChartAt (n := 1)).comp hx.contMDiffOn
       fun _ h ↦ by simpa [e] using h)
   have hsnd : Tendsto (fun p : ℝ × ℝ ↦ p.2) (l ×ˢ 𝓝 t₀) (𝓝 t₀) := tendsto_snd
-  have hxv := ((hex.continuousOn.continuousAt ht₀).tendsto).comp hsnd
   have hxd := ((hex.continuousOn_deriv_of_isOpen hO le_rfl).continuousAt ht₀).tendsto.comp hsnd
-  -- The points converge.
-  have hval : Tendsto (fun p ↦ e (u p)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) := by
-    have h0 : Tendsto (fun p : ℝ × ℝ ↦ e (u p) - e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
-      tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun p ↦ norm_sub_le_loopC1Dist p.1 p.2) hd)
-    simpa using h0.add hxv
-  have hbase : Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) :=
-    ((chartAt H (x t₀)).tendsto_extend_comp_iff (I := I)
-      (by simpa [e, extChartAt_source] using hsrc') (mem_chart_source H (x t₀))).1 hval
   simp only [curveVelocity_apply]
   refine tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp
     (Q := fun (p : ℝ × ℝ) t ↦ u (p.1, t)) (z := Prod.snd) hx.continuous.continuousAt
@@ -149,6 +144,20 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist [IsManifold I 1 M
     mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
       (by simpa [e] using hp)).comp _ (hu.mdifferentiable one_ne_zero _))
   exact (hasDerivAt_slice_right hdiff).deriv.symm
+
+/-- **`C¹` convergence of loops in charts gives convergence of their velocities in the tangent
+bundle.** If the loops `u (s, ·)` of a `C¹` cylinder converge to a `C¹` loop `x` in `C¹` in the
+charts at the points of `x`, as `s` runs along `l`, then for every `t₀` the points `u (s, t)` with
+their velocities along `t` tend to `x t₀` with its velocity, in the tangent bundle, as `s` runs
+along `l` and `t → t₀`. -/
+theorem TendstoLoopC1.tendsto_tangentBundle [IsManifold I 1 M] {u : ℝ × ℝ → M} {x : ℝ → M}
+    {l : Filter ℝ} (h : TendstoLoopC1 I u x l) (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u)
+    (hx : ContMDiff 𝓘(ℝ) I 1 x) (t₀ : ℝ) :
+    Tendsto (fun p : ℝ × ℝ ↦
+      (⟨u p, curveVelocity I (fun t ↦ u (p.1, t)) p.2⟩ : TangentBundle I M))
+      (l ×ˢ 𝓝 t₀) (𝓝 ⟨x t₀, curveVelocity I x t₀⟩) := by
+  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
+  exact tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
 
 end SymplecticGeometry.Floer
 
@@ -283,9 +292,8 @@ theorem RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_loopC1D
       (𝓝 (RawCap.area φ h₀ D - RawCap.area φ h₁ (RawCap.transportAlong F D))) := by
   refine RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle hφ
     hdφ hu hup hx hxp (fun t _ ↦ ?_) hγ₁ F hF h₀ h₁ D
-  obtain ⟨ρ, hρ, hsrc, hc⟩ := tendstoLoopC1_iff.1 hconv t
-  exact (tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ (hu.of_le (by simp))
-    (hx.of_le (by simp)) hsrc hc).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
+  exact (hconv.tendsto_tangentBundle (hu.of_le (by simp)) (hx.of_le (by simp)) t).mono_left
+    (prod_mono le_rfl nhdsWithin_le_nhds)
 
 end Area
 

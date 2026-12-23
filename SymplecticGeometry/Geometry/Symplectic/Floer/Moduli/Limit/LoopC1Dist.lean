@@ -39,6 +39,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   to `0` from `[a, b]` over to `[a + 1, b + 1]`.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
   points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it.
+* `tendsto_of_tendstoUniformlyOn_loopC1Dist`, `TendstoLoopC1.tendsto`: this convergence, in one
+  chart or in the charts at all the points of `x`, makes `u (s, t)` tend to `x t₀` as `t → t₀`.
 
 ## References
 
@@ -186,6 +188,48 @@ theorem tendstoLoopC1_iff {I : ModelWithCorners ℝ E H} {l : Filter ℝ} :
       TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
         (Set.Icc (t₀ - ρ) (t₀ + ρ)) :=
   Iff.rfl
+
+open scoped Topology in
+/-- **`C¹` convergence of loops in a chart gives convergence of their points.** Suppose that, as
+`s` runs along a filter `l`, the points `u (s, t)` eventually lie in the source of the extended
+chart `e` at `x t₀` for `t ∈ [t₀ - ρ, t₀ + ρ]`, and the `C¹` distance `loopC1Dist e u x` tends to
+`0` uniformly there. If `x` is continuous at `t₀`, then `u (s, t)` tends to `x t₀` as `s` runs
+along `l` and `t → t₀`. -/
+theorem tendsto_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H} {l : Filter ℝ}
+    {t₀ ρ : ℝ} (hρ : 0 < ρ) (hx : ContinuousAt x t₀)
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
+      (Set.Icc (t₀ - ρ) (t₀ + ρ))) :
+    Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) := by
+  set e := extChartAt I (x t₀)
+  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
+  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := by
+    filter_upwards [hsrc.prod_mk hIcc] with p hp
+    exact hp.1 p.2 hp.2
+  -- The points read in the chart converge, jointly in `s` and `t → t₀`.
+  have hd : Tendsto (fun p : ℝ × ℝ ↦ e (u p) - e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 0) := by
+    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
+    filter_upwards [(Metric.tendstoUniformlyOn_iff.1 hconv ε hε).prod_mk hIcc] with p hp
+    have h := hp.1 p.2 hp.2
+    rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg _ _)] at h
+    rw [dist_zero_right]
+    exact (norm_sub_le_loopC1Dist p.1 p.2).trans_lt h
+  have hxv : Tendsto (fun p : ℝ × ℝ ↦ e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) :=
+    ((continuousAt_extChartAt (x t₀)).comp hx).tendsto.comp tendsto_snd
+  have hval : Tendsto (fun p ↦ e (u p)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) := by
+    simpa using hd.add hxv
+  exact ((chartAt H (x t₀)).tendsto_extend_comp_iff (I := I)
+    (by simpa [e, extChartAt_source] using hsrc') (mem_chart_source H (x t₀))).1 hval
+
+open scoped Topology in
+/-- If the loops `u (s, ·)` converge to a loop `x` in `C¹` in the charts at the points of `x`, as
+`s` runs along `l`, and `x` is continuous at `t₀`, then `u (s, t)` tends to `x t₀` as `s` runs
+along `l` and `t → t₀`. -/
+theorem TendstoLoopC1.tendsto {I : ModelWithCorners ℝ E H} {l : Filter ℝ}
+    (h : TendstoLoopC1 I u x l) {t₀ : ℝ} (hx : ContinuousAt x t₀) :
+    Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) := by
+  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
+  exact tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx hsrc hconv
 
 end TendstoLoopC1
 
