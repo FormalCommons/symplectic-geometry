@@ -384,19 +384,15 @@ project onto a component `v` of `C` at pairwise distinct points, the cross ratio
 projections with the projection of `x` onto `v`. -/
 theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 ↪ L}
     (ht : Function.Injective fun k ↦ C.pointToward v (t k)) :
-    (C.addMark x).crossRatios
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
+    (C.addMark x).crossRatios t.snocNone =
       OnePoint.crossRatio (C.pointToward v (t 0)) (C.pointToward v (t 1)) (C.pointToward v (t 2))
         (C.pointTowardPoint v x) := by
-  have hq := Fin.Embedding.coe_snoc_three (t.trans Function.Embedding.some)
-    t.none_notMem_range_trans_some
   have ht' := Fin.injective_three_iff.1 ht
-  have hinj : InjOn (fun m ↦ (Fin.Embedding.snoc (t.trans Function.Embedding.some)
-      t.none_notMem_range_trans_some m).elim (C.pointTowardPoint v x) (C.pointToward v))
+  have hinj : InjOn (fun m ↦ (t.snocNone m).elim (C.pointTowardPoint v x) (C.pointToward v))
       {3}ᶜ :=
-    Fin.injOn_compl_singleton_three_iff.2 (by simpa [hq] using ht')
+    Fin.injOn_compl_singleton_three_iff.2 (by simpa using ht')
   rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
-    simp [hq, ht']
+    simp [ht']
 
 /-! ### Forgetting the new mark -/
 
@@ -464,8 +460,7 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
   -- Three labels whose marks project onto `v` at pairwise distinct points, followed by the new
   -- mark, have the cross ratio of their projections onto `v` with that of the point.
   obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
-  have h := congrFun hxy
-    (Fin.Embedding.snoc (q.trans Function.Embedding.some) q.none_notMem_range_trans_some)
+  have h := congrFun hxy q.snocNone
   rw [C.crossRatios_addMark_snoc _ hq, C.crossRatios_addMark_snoc _ hq] at h
   exact (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hq)).injective h
 

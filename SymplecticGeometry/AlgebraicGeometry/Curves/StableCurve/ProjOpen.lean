@@ -96,10 +96,8 @@ at `y` and at the image of `z` have the same cross ratio at the quadruple
 theorem eq_mk_of_crossRatios_addMark_snoc_eq {v : C.V} {z : OnePoint ℂ}
     (hz : (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) {t : Fin 3 ↪ L}
     (ht : Function.Injective fun k ↦ C.pointToward v (t k)) {y : GluedCurve C.data}
-    (hy : (C.addMark y).crossRatios
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-      (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :
+    (hy : (C.addMark y).crossRatios t.snocNone =
+      (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios t.snocNone) :
     y = Quotient.mk _ ⟨v, z⟩ := by
   rw [C.crossRatios_addMark_snoc _ ht, C.crossRatios_addMark_snoc _ ht, pointTowardPoint_mk_self]
     at hy
@@ -133,8 +131,7 @@ is `c`. -/
 theorem exists_proj_eq_apply_snoc_eq (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L) (w : Moduli L)
     (c : OnePoint ℂ) :
     ∃ w' : Moduli (Option L), proj h w' = w ∧ (w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
-      (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-        c := by
+      t.snocNone = c := by
   classical
   obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
   obtain ⟨v, hv⟩ := C.exists_injective_pointToward t
@@ -247,10 +244,8 @@ point of its fibre with its coordinate.** If `w` lies in `uniqueCoordLocus t`, t
 quadruple `some (t 0), some (t 1), some (t 2), none` is `w`. -/
 theorem eq_of_proj_eq_of_apply_snoc_eq (h : 3 ≤ Fintype.card L) {w w' : Moduli (Option L)}
     (hw : w ∈ uniqueCoordLocus t) (hp : proj h w' = proj h w)
-    (hq : (w' : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-      (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :
+    (hq : (w' : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone =
+      (w : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) :
     w' = w := by
   classical
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
@@ -286,11 +281,9 @@ of the image of `w`. -/
 theorem image_prodMk_proj_apply_snoc_mem_nhds (h : 3 ≤ Fintype.card L)
     {w : Moduli (Option L)} (hw : w ∈ uniqueCoordLocus t) {U : Set (Moduli (Option L))}
     (hU : U ∈ 𝓝 w) :
-    (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)))
+    (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone))
         '' U ∈
-      𝓝 (proj h w, (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :=
+      𝓝 (proj h w, (w : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) :=
   ((continuous_proj h).prodMk (Moduli.continuous_coe_apply _)).isClosedMap
     |>.image_mem_nhds_of_isClosed isClosed_univ
       (fun p _ ↦ let ⟨w', hp, hq⟩ := exists_proj_eq_apply_snoc_eq h t p.1 p.2
