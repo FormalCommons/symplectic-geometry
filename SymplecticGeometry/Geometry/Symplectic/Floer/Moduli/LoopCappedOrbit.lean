@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Torsor.Sigma
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
-public import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 
 /-!
@@ -17,28 +18,38 @@ Fix reference loops `R : SymplecticGeometry.Floer.ReferenceLoops I ω` on a mani
 two-form `ω`, a time-dependent Hamiltonian `H` and a free homotopy class
 `c : ZerothHomotopy C(AddCircle (1 : ℝ), M)` of loops. The one-periodic solutions of
 `X_{H_t} = ω.hamiltonianVectorField (-H_t)` (the sign of `Orbit.lean`, so that
-`ι(X_{H_t}) ω = -dH_t` for a nondegenerate `ω`) whose loops lie in `c` are capped by classes of
-cylinders from the reference loop `R.point c` of `c` to them, in the sense of
-`SymplecticGeometry.CylinderClass`. The torus classes `SymplecticGeometry.torusClasses c` act on
-the cappings, and so on these capped solutions, freely and with the solutions in `c` as orbits.
+`ι(X_{H_t}) ω = -dH_t` for a nondegenerate `ω`) whose loops `TauCeti.periodicSolutionLoop` lie in
+`c` are capped by classes of cylinders from the reference loop `R.point c` of `c` to them, in the
+sense of `SymplecticGeometry.CylinderClass`. The torus classes `SymplecticGeometry.torusClasses c`
+act on the cappings, and so on these capped solutions, freely and with the solutions in `c` as
+orbits.
 
 The torsor of `CylinderClass.lean` on the classes of cylinders from `R.point c` is indexed by
 `torusClasses (ZerothHomotopy.mk (R.point c))`; it is moved to `torusClasses c` along
 `SymplecticGeometry.torusClasses_congr` and `R.mk_point c`. A torus class `h` acts by
 `h +ᵥ (x, x̄) = (x, x̄ - h)`, that is, by the translation by `-h` of the torsor: its difference
-with `x̄` is `-h` (`SymplecticGeometry.Floer.LoopCappedOrbit.coe_vadd_snd_vsub_snd`).
+with `x̄` is `-h` (`SymplecticGeometry.Floer.LoopCappedOrbit.coe_vadd_snd_vsub_snd`). Ginzburg and
+Gürel identify cappings by a coarser relation than that of `CylinderClass.lean`; that file says
+how the two differ.
+
+`LoopCappedOrbit R H c` is a structure, not a sigma type, so that Mathlib's fibrewise action on
+a sigma type, by `+h` and of the torus classes of `R.point c`, is not an instance on it. It is
+equivalent to the sigma type of the cappings over the solutions
+(`SymplecticGeometry.Floer.LoopCappedOrbit.toSigma`), which carries an action by `-h`
+(`SymplecticGeometry.Floer.LoopCappedOrbit.toSigma_vadd`), and freeness, the orbits and their
+finiteness come from `SymplecticGeometry/Algebra/Torsor/Sigma.lean` through that equivalence.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.periodicSolutionLoop`: a `T`-periodic solution, read as a loop on
-  `AddCircle T`.
 * `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the one-periodic solutions whose loops lie in
   `c`, each with a class of cylinders from `R.point c` to its loop.
 * The action of `torusClasses c` on `LoopCappedOrbit R H c`, with
   `SymplecticGeometry.Floer.LoopCappedOrbit.vadd_fst` and
   `SymplecticGeometry.Floer.LoopCappedOrbit.vadd_snd`.
-* `SymplecticGeometry.Floer.LoopCappedOrbit.orbitRelQuotientEquiv`: the orbits of the action are
-  the periodic solutions whose loops lie in `c`.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.toSigma`: the equivalence with the sigma type of the
+  cappings over the solutions.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.addOrbitRelQuotientEquiv`: the orbits of the action
+  are the periodic solutions whose loops lie in `c`.
 
 ## Main results
 
@@ -68,31 +79,6 @@ namespace SymplecticGeometry.Floer
 
 variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-
-section periodicSolutionLoop
-
-variable {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
-
-/-- A `T`-periodic solution `x` of a time-dependent vector field, read as a loop on the circle
-`AddCircle T`: the class of `t` goes to `x t` (`SymplecticGeometry.Floer.periodicSolutionLoop_coe`).
--/
-def periodicSolutionLoop (x : periodicSolutions X T) : C(AddCircle T, M) :=
-  (periodic_of_mem_periodicSolutions x.property).liftContinuousMap
-    (continuous_of_mem_periodicSolutions x.property)
-
-theorem periodicSolutionLoop_def (x : periodicSolutions X T) :
-    periodicSolutionLoop x =
-      (periodic_of_mem_periodicSolutions x.property).liftContinuousMap
-        (continuous_of_mem_periodicSolutions x.property) :=
-  (rfl)
-
-/-- The loop of a periodic solution `x` sends the class of `t` to `x t`. -/
-@[simp]
-theorem periodicSolutionLoop_coe (x : periodicSolutions X T) (t : ℝ) :
-    periodicSolutionLoop x t = x.val t := by
-  rw [periodicSolutionLoop_def, Function.Periodic.liftContinuousMap_coe]
-
-end periodicSolutionLoop
 
 variable [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M}
 
@@ -124,10 +110,10 @@ structure LoopCappedOrbit (R : ReferenceLoops I ω) (H : ℝ → M → ℝ)
     (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) where
   /-- The periodic solution, whose loop lies in the class `c`. -/
   fst : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-    ZerothHomotopy.mk (periodicSolutionLoop x) = c}
+    ZerothHomotopy.mk (periodicSolutionLoop x.property) = c}
   /-- The capping: a class of cylinders from the reference loop of `c` to the loop of the
   solution. -/
-  snd : CylinderClass (R.point c) (periodicSolutionLoop fst.val)
+  snd : CylinderClass (R.point c) (periodicSolutionLoop fst.val.property)
 
 namespace LoopCappedOrbit
 
@@ -168,61 +154,105 @@ instance : AddAction (torusClasses c) (LoopCappedOrbit R H c) where
     · rfl
     · rw [heq_iff_eq, vadd_snd, vadd_snd, vadd_snd, map_add, neg_add, add_vadd]
 
-/-- **The torus classes act freely on the capped solutions**: only `0` fixes a capped solution. -/
-theorem vadd_eq_self_iff {h : torusClasses c} {p : LoopCappedOrbit R H c} : h +ᵥ p = p ↔ h = 0 := by
-  refine ⟨fun hp ↦ ?_, fun hh ↦ hh ▸ zero_vadd _ p⟩
-  have h' : (h +ᵥ p).snd = p.snd := by
-    obtain ⟨x, β⟩ := p
-    exact eq_of_heq (LoopCappedOrbit.ext_iff.1 hp).2
-  have hh := (CylinderClass.eq_vadd_iff_vsub_eq _ _ _).1 ((vadd_snd h p).symm.trans h').symm
-  rwa [CylinderClass.vsub_self, eq_comm, neg_eq_zero, AddEquivClass.map_eq_zero_iff] at hh
+variable (R H c) in
+/-- The capped solutions of `c` as the sigma type, over the one-periodic solutions whose loops lie
+in `c`, of the classes of cylinders from the reference loop of `c` to their loops. -/
+def toSigma : LoopCappedOrbit R H c ≃
+    Σ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x.property) = c},
+      CylinderClass (R.point c) (periodicSolutionLoop x.val.property) where
+  toFun p := ⟨p.fst, p.snd⟩
+  invFun q := ⟨q.1, q.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The equivalence with the sigma type keeps the solution and the capping. -/
+@[simp]
+theorem toSigma_apply (p : LoopCappedOrbit R H c) : toSigma R H c p = ⟨p.fst, p.snd⟩ :=
+  (rfl)
+
+/-- The inverse of the equivalence with the sigma type keeps the solution and the capping. -/
+@[simp]
+theorem toSigma_symm_apply
+    (q : Σ x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x.property) = c},
+      CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :
+    (toSigma R H c).symm q = ⟨q.1, q.2⟩ :=
+  (rfl)
+
+/-- The equivalence with the sigma type turns the action of a torus class `h` of `c` into the
+fibrewise action of `-h`, read as a torus class of the reference loop of `c`. -/
+theorem toSigma_vadd (h : torusClasses c) (p : LoopCappedOrbit R H c) :
+    toSigma R H c (h +ᵥ p) = -R.torusClassesEquiv c h +ᵥ toSigma R H c p :=
+  (rfl)
+
+/-- Over a solution whose loop lies in `c` there is a capping: a class of cylinders from the
+reference loop of `c` to its loop. -/
+instance (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+    ZerothHomotopy.mk (periodicSolutionLoop x.property) = c}) :
+    Nonempty (CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :=
+  CylinderClass.nonempty_iff.2 ((R.mk_point c).trans x.property.symm)
 
 /-- **The torus classes act freely on the capped solutions**, stated with Mathlib's class of
 cancellative actions, which for a group action means free. -/
 instance : IsCancelVAdd (torusClasses c) (LoopCappedOrbit R H c) where
   left_cancel' g _ _ := (vadd_left_cancel_iff g).1
   right_cancel' g h p hgh := by
-    rw [← sub_eq_zero, ← vadd_eq_self_iff (p := h +ᵥ p), vadd_vadd, sub_add_cancel, hgh]
+    have h' := congrArg (toSigma R H c) hgh
+    rw [toSigma_vadd, toSigma_vadd] at h'
+    exact (R.torusClassesEquiv c).injective (neg_injective (IsCancelVAdd.right_cancel _ _ _ h'))
+
+/-- **The torus classes act freely on the capped solutions**: only `0` fixes a capped solution. -/
+theorem vadd_eq_self_iff {h : torusClasses c} {p : LoopCappedOrbit R H c} : h +ᵥ p = p ↔ h = 0 :=
+  ⟨IsCancelVAdd.eq_zero_of_vadd, fun hh ↦ hh ▸ zero_vadd _ p⟩
+
+/-- Two capped solutions lie in one orbit of the torus classes of `c` exactly when their images in
+the sigma type lie in one orbit of the torus classes of the reference loop of `c`. -/
+theorem addOrbitRel_iff_toSigma {p q : LoopCappedOrbit R H c} :
+    AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c) p q ↔
+      AddAction.orbitRel (torusClasses (ZerothHomotopy.mk (R.point c))) _
+        (toSigma R H c p) (toSigma R H c q) := by
+  rw [AddAction.orbitRel_apply, AddAction.mem_orbit_iff, AddAction.orbitRel_apply,
+    AddAction.mem_orbit_iff]
+  refine ⟨fun ⟨h, hh⟩ ↦ ⟨-R.torusClassesEquiv c h, by rw [← toSigma_vadd, hh]⟩,
+    fun ⟨g, hg⟩ ↦ ⟨-(R.torusClassesEquiv c).symm g, (toSigma R H c).injective ?_⟩⟩
+  rw [toSigma_vadd, map_neg, neg_neg, AddEquiv.apply_symm_apply, hg]
 
 /-- **The orbits of the torus classes are the solutions**: two capped solutions lie in one orbit
 of `torusClasses c` exactly when their periodic solutions agree. -/
 theorem addOrbitRel_iff {p q : LoopCappedOrbit R H c} :
     AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c) p q ↔ p.fst = q.fst := by
-  obtain ⟨x, β⟩ := p
-  obtain ⟨y, β'⟩ := q
-  rw [AddAction.orbitRel_apply, AddAction.mem_orbit_iff]
-  refine ⟨fun ⟨h, hh⟩ ↦ by rw [← hh, vadd_fst], ?_⟩
-  rintro (rfl : x = y)
-  refine ⟨-(R.torusClassesEquiv c).symm (β -ᵥ β'), LoopCappedOrbit.ext rfl (heq_of_eq ?_)⟩
-  rw [vadd_snd, map_neg, neg_neg, AddEquiv.apply_symm_apply]
-  exact CylinderClass.vsub_vadd β β'
-
-/-- Over a solution whose loop lies in `c` there is a capping: a class of cylinders from the
-reference loop of `c` to its loop. -/
-instance (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-    ZerothHomotopy.mk (periodicSolutionLoop x) = c}) :
-    Nonempty (CylinderClass (R.point c) (periodicSolutionLoop x.val)) :=
-  CylinderClass.nonempty_iff.2 ((R.mk_point c).trans x.property.symm)
+  rw [addOrbitRel_iff_toSigma, Sigma.addOrbitRel_iff, toSigma_apply, toSigma_apply]
 
 variable (R H c) in
 /-- **The orbits of the torus classes are the solutions in `c`**: the orbit space of
 `LoopCappedOrbit R H c` is equivalent to the set of one-periodic solutions whose loops lie in `c`,
-by the solution of a capped solution. The inverse caps a solution by any class of cylinders. -/
-def orbitRelQuotientEquiv :
+by the solution of a capped solution. The inverse caps a solution by any class of cylinders
+(`SymplecticGeometry.Floer.LoopCappedOrbit.addOrbitRelQuotientEquiv_symm_apply`). -/
+def addOrbitRelQuotientEquiv :
     AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c) ≃
       {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
-        ZerothHomotopy.mk (periodicSolutionLoop x) = c} where
-  toFun := Quotient.lift fst fun _ _ ↦ addOrbitRel_iff.1
-  invFun x := Quotient.mk _ ⟨x, Classical.arbitrary _⟩
-  left_inv := Quotient.ind fun _ ↦ Quotient.sound (addOrbitRel_iff.2 rfl)
-  right_inv _ := rfl
+        ZerothHomotopy.mk (periodicSolutionLoop x.property) = c} :=
+  (Quotient.congr (toSigma R H c) fun _ _ ↦ addOrbitRel_iff_toSigma).trans
+    Sigma.addOrbitRelQuotientEquiv
 
 /-- The equivalence sends the orbit of a capped solution to its solution. -/
 @[simp]
-theorem orbitRelQuotientEquiv_mk (p : LoopCappedOrbit R H c) :
-    orbitRelQuotientEquiv R H c
-      (Quotient.mk (AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c)) p) = p.fst :=
-  (rfl)
+theorem addOrbitRelQuotientEquiv_mk (p : LoopCappedOrbit R H c) :
+    addOrbitRelQuotientEquiv R H c
+      (Quotient.mk (AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c)) p) = p.fst := by
+  rw [addOrbitRelQuotientEquiv, Equiv.trans_apply, Quotient.congr_mk,
+    Sigma.addOrbitRelQuotientEquiv_mk, toSigma_apply]
+
+/-- The inverse of the equivalence sends a solution `x` to the orbit of `x` with any capping
+`β`. -/
+theorem addOrbitRelQuotientEquiv_symm_apply
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x.property) = c})
+    (β : CylinderClass (R.point c) (periodicSolutionLoop x.val.property)) :
+    (addOrbitRelQuotientEquiv R H c).symm x =
+      Quotient.mk (AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R H c)) ⟨x, β⟩ :=
+  (addOrbitRelQuotientEquiv R H c).symm_apply_eq.2 (addOrbitRelQuotientEquiv_mk ⟨x, β⟩).symm
 
 /-- **Finitely many capped solutions up to the torus classes.** Let `M` be a compact boundaryless
 manifold modelled on a finite-dimensional space, `ω` a nondegenerate two-form on it and `H` a
@@ -239,7 +269,7 @@ theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManif
     Finite (AddAction.orbitRel.Quotient (torusClasses c) (LoopCappedOrbit R H c)) := by
   have := (hω.finite_periodicSolutions_hamiltonianVectorField
     (H := fun t ↦ -H t) hH.neg hnd).to_subtype
-  exact .of_equiv _ (orbitRelQuotientEquiv R H c).symm
+  exact .of_equiv _ (Quotient.congr (toSigma R H c) fun _ _ ↦ addOrbitRel_iff_toSigma).symm
 
 end LoopCappedOrbit
 

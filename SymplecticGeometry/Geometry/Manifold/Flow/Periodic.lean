@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
 
@@ -22,6 +23,10 @@ flow of a periodic field; here neither `X` need be periodic nor the flow be comp
 A periodic solution of a `C^n` field is moreover a `C^n` curve
 (`TauCeti.contMDiff_of_mem_periodicSolutions`), by Tau Ceti's
 `TauCeti.contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent`.
+
+A `T`-periodic solution is also a loop on the circle `AddCircle T`
+(`TauCeti.periodicSolutionLoop`), the continuous map that Mathlib's `Function.Periodic.lift`
+gives.
 -/
 
 public section
@@ -31,8 +36,31 @@ open scoped Manifold
 namespace TauCeti
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
-  [IsManifold I 1 M] [BoundarylessManifold I M] {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
+
+section periodicSolutionLoop
+
+/-- A `T`-periodic solution `γ` of a time-dependent vector field, read as a loop on the circle
+`AddCircle T`: the class of `t` goes to `γ t` (`TauCeti.periodicSolutionLoop_coe`). -/
+def periodicSolutionLoop {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) : C(AddCircle T, M) :=
+  (periodic_of_mem_periodicSolutions hγ).liftContinuousMap (continuous_of_mem_periodicSolutions hγ)
+
+theorem periodicSolutionLoop_def {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) :
+    periodicSolutionLoop hγ =
+      (periodic_of_mem_periodicSolutions hγ).liftContinuousMap
+        (continuous_of_mem_periodicSolutions hγ) :=
+  (rfl)
+
+/-- The loop of a periodic solution `γ` sends the class of `t` to `γ t`. -/
+@[simp]
+theorem periodicSolutionLoop_coe {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) (t : ℝ) :
+    periodicSolutionLoop hγ t = γ t := by
+  rw [periodicSolutionLoop_def, Function.Periodic.liftContinuousMap_coe]
+
+end periodicSolutionLoop
+
+variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
 
 /-- **Flowing back over a period fixes a periodic orbit.** For a `C¹` time-dependent vector
 field `X` and a `T`-periodic solution `γ`, flowing back over one period, from time `s + T` to time
