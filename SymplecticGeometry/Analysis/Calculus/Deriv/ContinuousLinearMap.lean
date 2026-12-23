@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
 
 /-!
 # Derivatives of bilinear maps along paths
@@ -28,9 +27,6 @@ This is Tau Ceti's `HasDerivAt.clm_apply_self` for a constant path of forms.
 * `SymplecticGeometry.deriv_apply_apply_eq_neg`: the derivative of a path of skew forms is skew.
 * `ContinuousLinearMap.hasDerivAt_apply_self`: the derivative of `B (u s) (u s)` for a constant
   form `B` that is symmetric on `u t` and `u'`.
-* `ContinuousLinearEquiv.deriv_clm_comp`: composing a path of continuous linear maps on the right
-  with a fixed continuous linear equivalence commutes with the derivative, by Mathlib's
-  `ContinuousLinearEquiv.comp_fderiv` for the equivalence `ContinuousLinearEquiv.arrowCongr`.
 
 ## References
 
@@ -73,24 +69,5 @@ theorem hasDerivAt_apply_self {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   simpa [two_mul] using (hasDerivAt_const t B).clm_apply_self hu hB
 
 end ContinuousLinearMap
-namespace ContinuousLinearEquiv
-
-/-- **Composing on the right with a fixed equivalence commutes with the derivative.** For a path
-`R` of continuous linear maps and a continuous linear equivalence `e`, the derivative of
-`s ↦ R s ∘ e` is that of `R` composed with `e`. No differentiability is assumed: composing with
-`e` is itself a continuous linear equivalence of the spaces of maps. -/
-theorem deriv_clm_comp {F G H : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup H] [NormedSpace 𝕜 H]
-    (e : H ≃L[𝕜] G) (R : 𝕜 → G →L[𝕜] F) (t : 𝕜) :
-    deriv (fun s ↦ (R s).comp (e : H →L[𝕜] G)) t = (deriv R t).comp (e : H →L[𝕜] G) := by
-  have hL : (fun s ↦ (R s).comp (e : H →L[𝕜] G)) =
-      e.symm.arrowCongr (ContinuousLinearEquiv.refl 𝕜 F) ∘ R :=
-    funext fun s ↦ ContinuousLinearMap.ext fun v ↦ by simp
-  rw [hL, ← fderiv_apply_one_eq_deriv, ← fderiv_apply_one_eq_deriv,
-    ContinuousLinearEquiv.comp_fderiv]
-  ext v
-  simp
-
-end ContinuousLinearEquiv
 
 end

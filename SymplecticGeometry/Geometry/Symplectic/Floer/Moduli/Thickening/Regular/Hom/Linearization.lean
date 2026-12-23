@@ -8,8 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
-import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
@@ -59,7 +58,7 @@ curves, to one sphere component and to a structure that moves with the flow line
 `SymplecticGeometry.StableMap.sectionDeriv_comp`, the derivative on a sphere asks for no
 differentiability of the family in the parameter: composing with the differential of a
 biholomorphism is a continuous linear equivalence, which commutes with the derivative
-(`ContinuousLinearEquiv.deriv_clm_comp`).
+(`deriv_comp_continuousLinearEquiv`).
 
 ## References
 
@@ -222,12 +221,8 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
     isPseudoholomorphicAt_ofComplexManifold_iff.2 (φ.mdifferentiable (by simp) z)
   have hlin : IsComplexLinear (j.almostComplexStructureAt z).toLinearMap
       (j.almostComplexStructureAt (φ z)).toLinearMap
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap := by
-    rw [← isComplexLinearMap_iff_isComplexLinear, isComplexLinearMap_iff_apply]
-    intro V
-    simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
-      ContinuousLinearMap.coe_coe]
-    exact hφ.mfderiv_apply_commute V
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap :=
+    (isComplexLinearMap_iff_isComplexLinear _ _ _).1 hφ.mfderiv_isComplexLinear
   set Jy := σ.J ((ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
     (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1)
   have hcr : cauchyRiemannSection j Jy
@@ -237,14 +232,12 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
     rw [hu]
     by_cases hU : MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ u (y.domain.spherePoint ha' z)) (φ z)
     · exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right hU hφ
-    · -- `u ∘ spherePoint` is the composite of `u ∘ spherePoint ∘ φ` with the inverse of `φ`
-      have hU' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I
-          ((fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ) z := fun hd ↦ hU <| by
-        have hd' : MDifferentiableAt 𝓘(ℝ, ℂ) I ((fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ)
-            (φ.symm (φ z)) := by
-          rwa [φ.symm_apply_apply]
-        exact (hd'.comp (φ z) ((φ.symm.contMDiff.restrictScalars' ℝ).mdifferentiableAt
-          (by simp))).congr_of_eventuallyEq (Eventually.of_forall fun w ↦ by simp)
+    · have hU' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I
+          ((fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ) z := by
+        have h := ((φ.restrictScalars' ℝ).isLocalDiffeomorph z).mdifferentiableAt_comp_iff
+          (g := fun z ↦ u (y.domain.spherePoint ha' z)) (I' := I) (by simp)
+        rw [Diffeomorph.coe_restrictScalars'] at h
+        exact h.not.mpr hU
       rw [cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hU',
         cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hU]
       exact (ContinuousLinearMap.zero_comp _).symm
@@ -301,7 +294,7 @@ theorem sphereLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.Un
   have key (B : ℂ →L[ℝ] ℂ) (hB : B.IsInvertible) (R R' : ℝ → ℂ →L[ℝ] E)
       (hR : ∀ t, R' t = (R t).comp B) : (deriv R 0).comp B = deriv R' 0 := by
     obtain ⟨e, rfl⟩ := hB
-    rw [← e.deriv_clm_comp, funext hR]
+    rw [← deriv_comp_continuousLinearEquiv, funext hR]
   have hB : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).IsInvertible := by
     have h := (φ.restrictScalars' ℝ).isInvertible_mfderiv (x := z) (by simp)
     rwa [Diffeomorph.coe_restrictScalars'] at h
