@@ -472,7 +472,7 @@ theorem hasHamiltonian_iff_velocityForm {σ : SmoothTwoForm I M} {Φ : Diffeotop
     refine (mextDeriv_ofFunction_apply _ x v).trans ?_
     exact (MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq
       (hF.mdifferentiableAt (x := (x, t)) (by simp)) .rfl v).symm.trans
-      (DFunLike.congr_fun (mvfderiv_eq_mfderiv F (x, t)) _).symm
+      (mvfderiv_eq_mfderiv_apply F (x, t) _).symm
   rw [hasHamiltonian_iff]
   refine and_congr_right fun hF ↦ ⟨fun h t ↦ ?_, fun h p v ↦ ?_⟩
   · funext x
