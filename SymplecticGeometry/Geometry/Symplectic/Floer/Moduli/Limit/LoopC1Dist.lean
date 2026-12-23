@@ -33,7 +33,9 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
 * `eventually_norm_sub_le_and_norm_fderiv_apply_sub_le`: uniform convergence of the distance to `0`
   makes both of these distances eventually small, uniformly in `t`.
 * `tendstoUniformlyOn_loopC1Dist_iff`: the distance tends to `0` uniformly on `S` if and only if
-  the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`.
+  the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`;
+  `tendsto_loopC1Dist_prod_nhds`: if `S` is a neighbourhood of `t₀`, the distance then tends to
+  `0` jointly as `s` runs along the filter and `t → t₀`.
 * `loopC1Dist_add_one`: for a cylinder and a loop of period one in `t`, the distance has period
   one in `t`, and `tendstoUniformlyOn_loopC1Dist_Icc_add_one` carries its uniform convergence
   to `0` from `[a, b]` over to `[a + 1, b + 1]`.
@@ -134,6 +136,15 @@ theorem tendstoUniformlyOn_loopC1Dist_iff {l : Filter ℝ} {S : Set ℝ} :
     rw [loopC1Dist_def]
     linarith
 
+open scoped Topology in
+/-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
+on a neighbourhood `S` of `t₀`, then `loopC1Dist φ u x s t` tends to `0` as `s` runs along `l` and
+`t → t₀`. -/
+theorem tendsto_loopC1Dist_prod_nhds {l : Filter ℝ} {S : Set ℝ} {t₀ : ℝ} (hS : S ∈ 𝓝 t₀)
+    (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) :
+    Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist φ u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
+  (tendsto_prod_principal_iff.2 h).mono_left (prod_mono le_rfl (le_principal_iff.2 hS))
+
 /-- If the cylinder `u` and the loop `x` have period one in `t`, then so has the `C¹` distance
 between them, read through any `φ`. -/
 theorem loopC1Dist_add_one (hu : ∀ s t, u (s, t + 1) = u (s, t)) (hx : ∀ t, x (t + 1) = x t)
@@ -207,13 +218,9 @@ theorem tendsto_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H} 
     filter_upwards [hsrc.prod_mk hIcc] with p hp
     exact hp.1 p.2 hp.2
   -- The points read in the chart converge, jointly in `s` and `t → t₀`.
-  have hd : Tendsto (fun p : ℝ × ℝ ↦ e (u p) - e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 0) := by
-    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    filter_upwards [(Metric.tendstoUniformlyOn_iff.1 hconv ε hε).prod_mk hIcc] with p hp
-    have h := hp.1 p.2 hp.2
-    rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg _ _)] at h
-    rw [dist_zero_right]
-    exact (norm_sub_le_loopC1Dist p.1 p.2).trans_lt h
+  have hd : Tendsto (fun p : ℝ × ℝ ↦ e (u p) - e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
+      (fun p ↦ norm_sub_le_loopC1Dist p.1 p.2) (tendsto_loopC1Dist_prod_nhds hIcc hconv))
   have hxv : Tendsto (fun p : ℝ × ℝ ↦ e (x p.2)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) :=
     ((continuousAt_extChartAt (x t₀)).comp hx).tendsto.comp tendsto_snd
   have hval : Tendsto (fun p ↦ e (u p)) (l ×ˢ 𝓝 t₀) (𝓝 (e (x t₀))) := by

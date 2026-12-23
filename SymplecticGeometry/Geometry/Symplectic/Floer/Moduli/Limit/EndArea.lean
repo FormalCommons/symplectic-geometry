@@ -107,11 +107,8 @@ theorem tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist [IsManifold I 1 M
   set e := extChartAt I (x t₀)
   have hIcc : Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   -- The distance tends to `0` jointly in `s` and `t → t₀`.
-  have hd : Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist e u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) := by
-    rw [Metric.tendstoUniformlyOn_iff] at hconv
-    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    filter_upwards [(hconv ε hε).prod_mk hIcc] with p hp
-    simpa [dist_comm] using hp.1 p.2 hp.2
+  have hd : Tendsto (fun p : ℝ × ℝ ↦ loopC1Dist e u x p.1 p.2) (l ×ˢ 𝓝 t₀) (𝓝 0) :=
+    tendsto_loopC1Dist_prod_nhds hIcc hconv
   have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ e.source := by
     filter_upwards [hsrc.prod_mk hIcc] with p hp
     exact hp.1 p.2 hp.2
