@@ -35,7 +35,8 @@ space is read through its presented map `SymplecticGeometry.StableMap.thickened.
 
 Since both are defined from the image in the charts alone, presented maps with the same image in
 the charts, such as those of isomorphic thickened maps, have the same `graphPoint` and
-`chartRead` (`PresentedMap.chartRead_eq_of_mem`).
+`chartRead` (`PresentedMap.graphPoint_eq_of_chartImage_eq`,
+`PresentedMap.chartRead_eq_of_chartImage_eq`).
 
 For the topology of the presented maps, induced by the graph map, in which the point `x.b α` of
 the base depends continuously on `x` (`SymplecticGeometry.StableMap.PresentedMap.continuous_b`):
@@ -119,6 +120,13 @@ theorem graphPoint_def (x : PresentedMap Jfam β A) (α : A) (y : α.val.chart.Y
         q ∈ x.chartImage ∧ q.2 α = α.val.chart.family.incl y :=
   (rfl)
 
+/-- **The point over `y` depends only on the image in the charts**: two presented maps with the
+same image in the charts have the same point over every `y`. -/
+theorem graphPoint_eq_of_chartImage_eq {x x' : PresentedMap Jfam β A}
+    (h : x.chartImage = x'.chartImage) (α : A) (y : α.val.chart.Y) :
+    x.graphPoint α y = x'.graphPoint α y := by
+  rw [graphPoint_def, graphPoint_def, h]
+
 /-- The point over `y` lies in the image in the charts and has `α`-coordinate the image of `y`,
 as soon as some point of the image in the charts does. -/
 theorem graphPoint_spec (x : PresentedMap Jfam β A) (α : A) {y : α.val.chart.Y}
@@ -160,6 +168,13 @@ def chartRead (x : PresentedMap Jfam β A) (α : A) (y : α.val.chart.Y) : M :=
 theorem chartRead_def (x : PresentedMap Jfam β A) (α : A) (y : α.val.chart.Y) :
     x.chartRead α y = (x.graphPoint α y).1 :=
   (rfl)
+
+/-- **The map read in the chart depends only on the image in the charts**: two presented maps
+with the same image in the charts read the same map in the chart of every datum. -/
+theorem chartRead_eq_of_chartImage_eq {x x' : PresentedMap Jfam β A}
+    (h : x.chartImage = x'.chartImage) (α : A) (y : α.val.chart.Y) :
+    x.chartRead α y = x'.chartRead α y := by
+  rw [chartRead_def, chartRead_def, graphPoint_eq_of_chartImage_eq h]
 
 /-- The first coordinate of the point over `y` of the image in the charts is the map read in the
 chart. -/

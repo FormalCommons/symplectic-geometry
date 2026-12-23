@@ -140,22 +140,16 @@ theorem proj_chartPoint (x : PresentedMap Jfam β A) (α : A) (z : Σ i, x.curve
 /-- Every point of the fibre of the chart of `α` over `b α` is the point that the presented map
 assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
 theorem exists_chartPoint_eq (x : PresentedMap Jfam β A) (α : A) {p : α.val.chart.X}
-    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p := by
-  obtain ⟨w', hw'⟩ := Quotient.exists_rep
-    ((α.val.chart.fibreHomeomorph (x.b α)).symm ⟨p, α.val.chart.family.mem_fibre_iff.mpr hp⟩)
-  obtain ⟨w, rfl⟩ := EquivLike.surjective (x.φ α).toIso w'
-  refine ⟨w, ?_⟩
-  rw [chartPoint_def, ← AuxiliaryIso.coe_toIso, hw', Homeomorph.apply_symm_apply]
+    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p :=
+  α.val.chart.exists_pointOf_eq (x.φ α) hp
 
 /-- Two points of the normalization of a presented map have the same point in the chart of a
 datum exactly when they have the same image in the glued curve. -/
 theorem chartPoint_eq_chartPoint_iff (x : PresentedMap Jfam β A) (α : A)
     {w w' : Σ i, x.curve.X i} :
     x.chartPoint α w = x.chartPoint α w' ↔
-      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' := by
-  rw [chartPoint_def, chartPoint_def, Subtype.val_inj, EquivLike.apply_eq_iff_eq, Quotient.eq,
-    Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
-    Iso.gluedRel_apply_iff]
+      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' :=
+  α.val.chart.pointOf_eq_pointOf_iff (x.φ α)
 
 /-- The point that a presented map assigns in the chart of a datum depends continuously on the
 point of the normalization. -/

@@ -362,10 +362,8 @@ they have the same image in the glued curve. -/
 theorem chartPoint_eq_chartPoint_iff (x : ThickenedMap Jfam β A) (α : A)
     {w w' : Σ i, x.curve.X i} :
     x.chartPoint α w = x.chartPoint α w' ↔
-      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' := by
-  rw [chartPoint_def, chartPoint_def, Subtype.val_inj, EquivLike.apply_eq_iff_eq, Quotient.eq,
-    Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
-    Iso.gluedRel_apply_iff]
+      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' :=
+  α.val.chart.pointOf_eq_pointOf_iff (x.φ α)
 
 /-- **An ordered mark in the chart.** The point that a thickened map `x` assigns in the chart of
 `α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
