@@ -109,10 +109,9 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
-  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A B C : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 namespace thickenedModuli
@@ -132,17 +131,17 @@ thickened trajectory goes to its vector `e α` of the obstruction space of the d
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the Kuranishi
 maps. -/
-def kuranishi (α : A) : thickenedModuli σ γx γy β h 𝔰 A → obsSpace α.val :=
+def kuranishi (α : A) : thickenedModuli σ p q h 𝔰 A → obsSpace α.val :=
   lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦ congrFun (ThickenedTrajectory.e_eq_of_hom f) α
 
 @[simp]
-theorem kuranishi_mk (α : A) (x : ThickenedTrajectory σ γx γy β h 𝔰 A) (hx : x.IsStable) :
+theorem kuranishi_mk (α : A) (x : ThickenedTrajectory σ p q h 𝔰 A) (hx : x.IsStable) :
     kuranishi A α (mk x hx) = x.e α :=
   lift_mk _ _ x hx
 
 /-- A point of the thickened space of `B` lies in the zero set of the Kuranishi maps of the
 indices of `B \ A` exactly when the vectors of a representative at those indices vanish. -/
-theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ γx γy β h 𝔰 B} {hx : x.IsStable} :
+theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ p q h 𝔰 B} {hx : x.IsStable} :
     mk x hx ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B ↔
       ∀ α : B, α.val ∉ A → x.e α = 0 := by
   simp only [mem_kuranishiZeroSet, kuranishi_mk]
@@ -156,13 +155,13 @@ action on thickened trajectories, which carries arrows to arrows
 (`ThickenedTrajectory.smulHom`), keeps stability (`ThickenedTrajectory.isStable_smul_iff`) and
 satisfies its laws up to the arrows `ThickenedTrajectory.oneSmulHom` and
 `ThickenedTrajectory.mulSmulHom`. -/
-instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ γx γy β h 𝔰 A) :=
+instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q h 𝔰 A) :=
   mulAction (fun γ x hx ↦ (ThickenedTrajectory.isStable_smul_iff γ x).2 hx)
     (fun γ _ _ f ↦ ThickenedTrajectory.smulHom γ f) ThickenedTrajectory.oneSmulHom
     ThickenedTrajectory.mulSmulHom
 
 @[simp]
-theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ γx γy β h 𝔰 A)
+theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
     (hx : x.IsStable) :
     γ • mk x hx = mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx) :=
   ObjectProperty.IsoClasses.smul_mk _ _ γ x hx
@@ -170,7 +169,7 @@ theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTr
 /-- Forgetting the marks intertwines the actions of `Γ_A` on the classes of marked thickened
 trajectories and on the thickened space. -/
 theorem forgetMarks_smul {r' : ℕ} (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : markedThickenedModuli σ γx γy β h 𝔰 A r') :
+    (c : markedThickenedModuli σ p q h 𝔰 A r') :
     forgetMarks r' (γ • c) = γ • forgetMarks r' c := by
   induction c using Groupoid.IsoClasses.ind with | h x => ?_
   rw [markedThickenedModuli.smul_mk, forgetMarks_mk, forgetMarks_mk, smul_mk]
@@ -180,10 +179,9 @@ theorem forgetMarks_smul {r' : ℕ} (γ : (α : A) → Equiv.Perm (Fin α.val.2.
 the marks intertwines the action with the action on the classes of marked thickened trajectories
 (`forgetMarks_smul`), which is by homeomorphisms. -/
 instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
-    (thickenedModuli σ γx γy β h 𝔰 A) where
+    (thickenedModuli σ p q h 𝔰 A) where
   continuous_const_smul γ := continuous_thickenedModuli_iff.2 fun r' ↦ by
-    have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (γx := γx) (γy := γy) (β := β) (h :=
-        h)
+    have hγ : (γ • ·) ∘ forgetMarks r' = forgetMarks (σ := σ) (p := p) (q := q) (h := h)
         (A := A) r' ∘ (γ • ·) :=
       funext fun c ↦ (forgetMarks_smul γ c).symm
     rw [hγ]
@@ -197,20 +195,19 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`),
 the thickened spaces; *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`),
 the continuity of the action. -/
 def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →*
-    (thickenedModuli σ γx γy β h 𝔰 A ≃ₜ thickenedModuli σ γx γy β h 𝔰 A) :=
+    (thickenedModuli σ p q h 𝔰 A ≃ₜ thickenedModuli σ p q h 𝔰 A) :=
   Homeomorph.smulHom _ _
 
-theorem act_def : act (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) (A := A) = Homeomorph.smulHom
-    _ _ :=
+theorem act_def : act (σ := σ) (p := p) (q := q) (h := h) (A := A) = Homeomorph.smulHom _ _ :=
   (rfl)
 
 @[simp]
-theorem act_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (c : thickenedModuli σ γx γy β h 𝔰 A) :
+theorem act_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (c : thickenedModuli σ p q h 𝔰 A) :
     act γ c = γ • c := by
   rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
 
 /-- The action sends the class of a stable thickened trajectory `x` to the class of `γ • x`. -/
-theorem act_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ γx γy β h 𝔰 A)
+theorem act_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
     (hx : x.IsStable) :
     act γ (mk x hx) = mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx) := by
   rw [act_apply, smul_mk]
@@ -220,7 +217,7 @@ the action of `γ` on the thickened space with the representation of `γ α` on 
 space of `α`. `kuranishi_act` states it through `act`. -/
 @[simp]
 theorem kuranishi_smul (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : thickenedModuli σ γx γy β h 𝔰 A) :
+    (c : thickenedModuli σ p q h 𝔰 A) :
     kuranishi A α (γ • c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
   induction c using ind with | h x hx => ?_
   rw [smul_mk, kuranishi_mk, kuranishi_mk, ThickenedTrajectory.smul_e]
@@ -229,7 +226,7 @@ theorem kuranishi_smul (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
 on the obstruction space of `α` (`kuranishi_smul`). This is the form of the field
 `TauCeti.ImplicitAtlas.Core.kuranishi_act`. -/
 theorem kuranishi_act (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : thickenedModuli σ γx γy β h 𝔰 A) :
+    (c : thickenedModuli σ p q h 𝔰 A) :
     kuranishi A α (act γ c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
   rw [act_apply, kuranishi_smul]
 
@@ -242,12 +239,12 @@ Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM
 continuity of the Kuranishi maps. -/
 @[fun_prop]
 theorem continuous_kuranishi (α : A) :
-    Continuous (kuranishi (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) A α) := by
+    Continuous (kuranishi (σ := σ) (p := p) (q := q) (h := h) A α) := by
   refine continuous_thickenedModuli_iff.2 fun r' ↦ ?_
-  have he : Continuous fun c : markedThickenedModuli σ γx γy β h 𝔰 A r' ↦
+  have he : Continuous fun c : markedThickenedModuli σ p q h 𝔰 A r' ↦
       ({fun β : A ↦ kuranishi A β (forgetMarks r' c)} :
         TopologicalSpace.NonemptyCompacts ((β : A) → obsSpace β.val)) := by
-    have hm : Continuous fun c : markedThickenedModuli σ γx γy β h 𝔰 A r' ↦
+    have hm : Continuous fun c : markedThickenedModuli σ p q h 𝔰 A r' ↦
         (markedThickenedModuli.graph c).2.map (fun z ↦ z.2.2) (by fun_prop) :=
       (continuous_snd.comp continuous_snd).nonemptyCompacts_map.comp
         (continuous_snd.comp markedThickenedModuli.continuous_graph)
@@ -273,7 +270,7 @@ vanish, the class of a stable `B`-thickened trajectory goes to the class of its 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the footprint
 maps. -/
 def footprintMap (hAB : A ⊆ B) :
-    kuranishiZeroSet (fun J α ↦ kuranishi J α) A B → thickenedModuli σ γx γy β h 𝔰 A :=
+    kuranishiZeroSet (fun J α ↦ kuranishi J α) A B → thickenedModuli σ p q h 𝔰 A :=
   liftSubtype (fun x hx hc ↦ mk (x.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc))
       (hx.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc)))
     fun _ _ _ _ _ _ f ↦ mk_eq_mk_of_hom _ _ (ThickenedTrajectory.restrictHom hAB _ _ f)
@@ -281,7 +278,7 @@ def footprintMap (hAB : A ⊆ B) :
 /-- The footprint map sends the class of a thickened trajectory to the class of its
 restriction. -/
 @[simp]
-theorem footprintMap_mk (hAB : A ⊆ B) (x : ThickenedTrajectory σ γx γy β h 𝔰 B) (hx : x.IsStable)
+theorem footprintMap_mk (hAB : A ⊆ B) (x : ThickenedTrajectory σ p q h 𝔰 B) (hx : x.IsStable)
     (hc : mk x hx ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B) :
     footprintMap hAB ⟨mk x hx, hc⟩ =
       mk (x.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc))
@@ -302,7 +299,7 @@ theorem kuranishi_footprintMap (hAB : A ⊆ B)
 /-- **The footprint map of `A ⊆ A` is the identity.** -/
 @[simp]
 theorem footprintMap_self (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰))
-    (c : thickenedModuli σ γx γy β h 𝔰 A) :
+    (c : thickenedModuli σ p q h 𝔰 A) :
     footprintMap (subset_refl A) ⟨c, mem_kuranishiZeroSet_self _ c⟩ = c := by
   induction c using ind with | h x hx => ?_
   rw [footprintMap_mk, mk_eq_mk_iff, ThickenedTrajectory.restrict_self]
@@ -336,8 +333,8 @@ theorem footprintMap_act (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.v
 /-- **The image of the footprint map** of `A ⊆ B`: the classes of the restrictions to `A` of the
 stable `B`-thickened trajectories whose vectors vanish at the indices of `B \ A`. -/
 theorem range_footprintMap (hAB : A ⊆ B) :
-    range (footprintMap (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) hAB) =
-      {c | ∃ (y : ThickenedTrajectory σ γx γy β h 𝔰 B) (hy : y.IsStable)
+    range (footprintMap (σ := σ) (p := p) (q := q) (h := h) hAB) =
+      {c | ∃ (y : ThickenedTrajectory σ p q h 𝔰 B) (hy : y.IsStable)
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
         mk (y.restrict hAB hz) (hy.restrict hAB hz) = c} := by
   ext c
@@ -351,10 +348,10 @@ theorem range_footprintMap (hAB : A ⊆ B) :
 /-- **The class of an `A`-thickened trajectory is in the image of the footprint map** of `A ⊆ B`
 exactly when some stable `B`-thickened trajectory whose vectors vanish at the indices of `B \ A`
 has a restriction to `A` with an arrow to it. -/
-theorem mk_mem_range_footprintMap_iff (hAB : A ⊆ B) {x : ThickenedTrajectory σ γx γy β h 𝔰 A}
+theorem mk_mem_range_footprintMap_iff (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰 A}
     {hx : x.IsStable} :
     mk x hx ∈ range (footprintMap hAB) ↔
-      ∃ (y : ThickenedTrajectory σ γx γy β h 𝔰 B) (_ : y.IsStable)
+      ∃ (y : ThickenedTrajectory σ p q h 𝔰 B) (_ : y.IsStable)
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0), Nonempty (y.restrict hAB hz ⟶ x) := by
   simp only [range_footprintMap, mem_ofPred_eq, mk_eq_mk_iff]
 
@@ -372,8 +369,8 @@ its vectors vanish at the indices of `B \ A`: the restriction of its thickened t
 `pos` of the extra marks of the data of `A`. -/
 -- Reducible, as `toMarkedPreTrajectory` is, so that its thickened trajectory is seen to be
 -- `x.toThickenedTrajectory.restrict hAB hx` in the types of the arrows of `restrictHom`.
-abbrev restrict (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 B r')
-    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r' where
+abbrev restrict (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q h 𝔰 B r')
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : MarkedThickenedTrajectory σ p q h 𝔰 A r' where
   toThickenedTrajectory := x.toThickenedTrajectory.restrict hAB hx
   isStable := x.isStable.restrict hAB hx
   marks := x.marks
@@ -382,7 +379,7 @@ abbrev restrict (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ γx γy β h �
   pos l := x.pos ⟨⟨l.1, hAB l.1.property⟩, l.2⟩
   marks_point_inr_pos α k := x.marks_point_inr_pos ⟨α, hAB α.property⟩ k
 
-variable (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 B r')
+variable (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q h 𝔰 B r')
   (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
 
 @[simp]
@@ -416,7 +413,7 @@ theorem graph_restrict :
   simp only [Prod.map_apply, id_eq, Prod.mk.injEq, true_and, Finset.restrict₂_def]
   exact funext fun α ↦ ThickenedTrajectory.restrict_e hAB x.toThickenedTrajectory hx α
 
-variable {x} {y : MarkedThickenedTrajectory σ γx γy β h 𝔰 B r'}
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 B r'}
   {hy : ∀ α : B, α.val ∉ A → y.e α = 0}
 
 variable (hy) in
@@ -438,7 +435,7 @@ open Groupoid.IsoClasses
 
 /-- The class of a marked thickened trajectory of `B` lies over the zero set of the Kuranishi
 maps of the indices of `B \ A` exactly when its vectors at those indices vanish. -/
-theorem mk_mem_preimage_kuranishiZeroSet_iff {x : MarkedThickenedTrajectory σ γx γy β h 𝔰 B r'} :
+theorem mk_mem_preimage_kuranishiZeroSet_iff {x : MarkedThickenedTrajectory σ p q h 𝔰 B r'} :
     mk x ∈ thickenedModuli.forgetMarks r' ⁻¹'
         kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B ↔
       ∀ α : B, α.val ∉ A → x.e α = 0 := by
@@ -451,12 +448,12 @@ footprint map (`forgetMarks_restrict`). -/
 def restrict (hAB : A ⊆ B) (r' : ℕ) :
     (thickenedModuli.forgetMarks r' ⁻¹'
         kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B) →
-      markedThickenedModuli σ γx γy β h 𝔰 A r' :=
+      markedThickenedModuli σ p q h 𝔰 A r' :=
   liftSubtype (fun x hx ↦ mk (x.restrict hAB (mk_mem_preimage_kuranishiZeroSet_iff.1 hx)))
     fun _ _ _ _ f ↦ mk_eq_mk_of_hom (MarkedThickenedTrajectory.restrictHom hAB _ _ f)
 
 @[simp]
-theorem restrict_mk (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 B r')
+theorem restrict_mk (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q h 𝔰 B r')
     (hx : mk x ∈ thickenedModuli.forgetMarks r' ⁻¹'
         kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B) :
     restrict hAB r' ⟨mk x, hx⟩ = mk (x.restrict hAB (mk_mem_preimage_kuranishiZeroSet_iff.1 hx)) :=
@@ -497,11 +494,11 @@ theorem graph_restrict (hAB : A ⊆ B)
 the graph, it restricts the labels and moves the compact set by a continuous projection
 (`graph_restrict`). -/
 theorem continuous_restrict (hAB : A ⊆ B) (r' : ℕ) :
-    Continuous (restrict (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) hAB r') := by
+    Continuous (restrict (σ := σ) (p := p) (q := q) (h := h) hAB r') := by
   refine isInducing_graph.continuous_iff.2 ?_
   simp only [Function.comp_def, graph_restrict]
   have hg := continuous_graph.comp (continuous_subtypeVal (p := (· ∈
-    thickenedModuli.forgetMarks (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) r' ⁻¹'
+    thickenedModuli.forgetMarks (σ := σ) (p := p) (q := q) (h := h) r' ⁻¹'
       kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi J α) A B)))
   exact (continuous_pi fun l ↦ (continuous_apply _).comp (continuous_fst.comp hg)).prodMk
     ((continuous_id.prodMap (continuous_id.prodMap
@@ -524,7 +521,7 @@ continuous (`markedThickenedModuli.continuous_restrict`). This is the form of th
 Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
 continuity of the footprint maps. -/
 theorem continuous_footprintMap (hAB : A ⊆ B) :
-    Continuous (footprintMap (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) hAB) := by
+    Continuous (footprintMap (σ := σ) (p := p) (q := q) (h := h) hAB) := by
   refine (continuous_thickenedModuli_subtype_iff
     (TauCeti.isClosed_kuranishiZeroSet continuous_kuranishi)).2 fun r' ↦ ?_
   have hc : footprintMap hAB ∘ Set.restrictPreimage _ (forgetMarks r') =

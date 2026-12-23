@@ -18,13 +18,12 @@ import SymplecticGeometry.Topology.Constructions.ISupCoinduced
 /-!
 # Marked thickened Floer trajectories and the Gromov topology
 
-The Gromov topology on a thickened space `Floer.thickenedModuli σ γx γy β h 𝔰 A` is defined, as on
+The Gromov topology on a thickened space `Floer.thickenedModuli σ p q h 𝔰 A` is defined, as on
 the moduli space of trajectories, through trajectories with extra marks whose domains are stable
 curves. This file introduces these marked thickened trajectories, their isomorphisms and their
 isomorphism classes, their graphs, and the topologies that these graphs define.
 
-A marked thickened trajectory `SymplecticGeometry.Floer.MarkedThickenedTrajectory σ γx γy β h 𝔰 A
-r'`
+A marked thickened trajectory `SymplecticGeometry.Floer.MarkedThickenedTrajectory σ p q h 𝔰 A r'`
 is a stable thickened trajectory (`Floer.ThickenedTrajectory`) together with a marking `marks`
 of its whole domain by `Fin 2 ⊕ Fin r'`, whose labels `inl` are the marks `x⁻` and `x⁺` and which
 makes the domain a stable tree of spheres: through it the thickened trajectory is a marked
@@ -39,7 +38,7 @@ An isomorphism of marked thickened trajectories is an isomorphism of the thicken
 that carries each extra mark of the domain to the extra mark of the same label. Since the marked
 domain is a stable tree of spheres, there is at most one
 (`MarkedThickenedTrajectory.Iso.instSubsingleton`), and the classes
-`Floer.markedThickenedModuli σ γx γy β h 𝔰 A r'` map to the thickened space by forgetting the marks
+`Floer.markedThickenedModuli σ p q h 𝔰 A r'` map to the thickened space by forgetting the marks
 (`Floer.thickenedModuli.forgetMarks`).
 
 The graph of a marked thickened trajectory, `MarkedThickenedTrajectory.graph`, is the graph of its
@@ -83,7 +82,7 @@ thickened trajectories in place of that of trajectories. The graphs and the topo
 class. The proof that the pair determines the class follows
 `Floer.MarkedTrajectory.Iso.ofMarkedDomainIso`, `Floer.MarkedTrajectory.nonempty_iso_of_graph_eq`,
 `Floer.markedModuli.graph_injective`, `Floer.markedModuli.isEmbedding_graph` and the instance
-`T2Space (Floer.markedModuli σ γx γy β r)` of that file.
+`T2Space (Floer.markedModuli σ p q r)` of that file.
 
 ## Main definitions
 
@@ -103,7 +102,7 @@ class. The proof that the pair determines the class follows
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.graph`: the graph of a marked thickened
   trajectory, and `SymplecticGeometry.Floer.markedThickenedModuli.graph`, the pair of the labels
   `pos` and the graph of a class, which induces the instance
-  `TopologicalSpace (markedThickenedModuli σ γx γy β h 𝔰 A r')`.
+  `TopologicalSpace (markedThickenedModuli σ p q h 𝔰 A r')`.
 * `SymplecticGeometry.Floer.thickenedModuli.instTopologicalSpace`: the Gromov topology on the
   thickened space.
 * The actions of `(α : A) → Equiv.Perm (Fin α.val.2.r)` on marked thickened trajectories and on
@@ -176,7 +175,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
 
-/-- **A marked thickened Floer trajectory** of type `(σ, γx, γy, β)` over the stratum `𝔰`, for the
+/-- **A marked thickened Floer trajectory** of type `(σ, p, q)` over the stratum `𝔰`, for the
 finite set `A` of data, with `r'` extra marks: a stable thickened trajectory together with marks
 `marks` on its domain labelled by `Fin 2 ⊕ Fin r'`, such that
 
@@ -187,14 +186,12 @@ finite set `A` of data, with `r'` extra marks: a stable thickened trajectory tog
   the segment of `α`.
 
 Two data may have a common extra mark, so `pos` need not be injective. -/
-structure MarkedThickenedTrajectory (σ : JHSimplex ω n)
-    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
-    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
-    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx))
-    (h : TrajectoryActionLT hω harea σ γx γy β)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h))
+structure MarkedThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
+    (h : TrajectoryActionLT hω harea σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1
-    extends ThickenedTrajectory σ γx γy β h 𝔰 A where
+    extends ThickenedTrajectory σ p q h 𝔰 A where
   /-- The thickened trajectory is stable. -/
   isStable : toThickenedTrajectory.IsStable
   /-- The marks of the domain: its two marks `x⁻` and `x⁺`, and the extra ones. -/
@@ -213,19 +210,16 @@ structure MarkedThickenedTrajectory (σ : JHSimplex ω n)
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
-  (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r')
+  (x : MarkedThickenedTrajectory σ p q h 𝔰 A r')
 
 /-- **The marked pre-trajectory** of a marked thickened trajectory: its pre-trajectory with the
 marks `marks`. It gives the marked domain, `toCurve` and the graph. It is reducible so that its
 domain is seen to be that of the thickened trajectory. -/
-abbrev toMarkedPreTrajectory : MarkedPreTrajectory σ γx γy β r' where
+abbrev toMarkedPreTrajectory : MarkedPreTrajectory σ p q r' where
   toPreTrajectory := x.toPreTrajectory
   marking := x.marks
   marking_point_inl := x.marks_point_inl
@@ -244,7 +238,7 @@ theorem mk_marks_point_inr_pos (α : A) (k : Fin α.val.2.r) :
 the same thickened trajectory and the same marks are equal: the labels `pos` are determined by the
 marks, which are pairwise distinct. The marks lie on the domains, so their equality is
 heterogeneous. -/
-theorem ext {x y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'}
+theorem ext {x y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
     (hxy : x.toThickenedTrajectory = y.toThickenedTrajectory) (hm : HEq x.marks y.marks) :
     x = y := by
   obtain ⟨x, _, P, _, _, f, hf⟩ := x
@@ -310,7 +304,7 @@ theorem start_le_and_lt_stop_iff (α : A) (i : Fin (x.domain.length + 1)) :
 
 /-- There are no marked thickened trajectories without extra marks
 (`MarkedPreTrajectory.one_le`). -/
-instance : IsEmpty (MarkedThickenedTrajectory σ γx γy β h 𝔰 A 0) :=
+instance : IsEmpty (MarkedThickenedTrajectory σ p q h 𝔰 A 0) :=
   ⟨fun x ↦ isEmptyElim x.toMarkedPreTrajectory⟩
 
 /-! ### Isomorphisms -/
@@ -320,7 +314,7 @@ the groupoid of thickened trajectories, induced on marked thickened trajectories
 `toThickenedTrajectory`, of the arrows whose arrows of pre-trajectories keep the extra marks
 (`MarkedPreTrajectory.KeepsExtraMarks`). It is wide (`isWide_isoSubgroupoid`). -/
 def isoSubgroupoid : Subgroupoid
-    (InducedCategory (ThickenedTrajectory σ γx γy β h 𝔰 A) (toThickenedTrajectory (r' := r'))) where
+    (InducedCategory (ThickenedTrajectory σ p q h 𝔰 A) (toThickenedTrajectory (r' := r'))) where
   arrows x y := {f | MarkedPreTrajectory.KeepsExtraMarks (toMarkedPreTrajectory x)
     (toMarkedPreTrajectory y) f.hom.val.hom}
   inv {_ _ f} hf := by
@@ -335,15 +329,14 @@ def isoSubgroupoid : Subgroupoid
 pre-trajectories keeps the extra marks. -/
 @[simp]
 theorem mem_isoSubgroupoid_arrows_iff
-    {x y : InducedCategory (ThickenedTrajectory σ γx γy β h 𝔰 A) (toThickenedTrajectory (r' := r'))}
+    {x y : InducedCategory (ThickenedTrajectory σ p q h 𝔰 A) (toThickenedTrajectory (r' := r'))}
     {f : x ⟶ y} : f ∈ isoSubgroupoid.arrows x y ↔ MarkedPreTrajectory.KeepsExtraMarks
       (toMarkedPreTrajectory x) (toMarkedPreTrajectory y) f.hom.val.hom :=
   Iff.rfl
 
 /-- The identities keep the extra marks, so `isoSubgroupoid` is wide. -/
 theorem isWide_isoSubgroupoid :
-    (isoSubgroupoid (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) (𝔰 := 𝔰) (A := A) (r' :=
-        r')).IsWide :=
+    (isoSubgroupoid (σ := σ) (p := p) (q := q) (h := h) (𝔰 := 𝔰) (A := A) (r' := r')).IsWide :=
   ⟨fun x ↦ mem_isoSubgroupoid_arrows_iff.2 (by
     rw [InducedCategory.id_hom, InducedWideGroupoid.val_hom_id]
     exact .id (toMarkedPreTrajectory x))⟩
@@ -351,12 +344,12 @@ theorem isWide_isoSubgroupoid :
 /-- **An isomorphism of marked thickened trajectories** from `x` to `y`: an isomorphism of the
 underlying thickened trajectories whose isomorphism of pre-trajectories keeps the extra marks
 (`MarkedPreTrajectory.KeepsExtraMarks`), an element of `isoSubgroupoid.arrows x y`. -/
-abbrev Iso (x y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') : Type :=
+abbrev Iso (x y : MarkedThickenedTrajectory σ p q h 𝔰 A r') : Type :=
   isoSubgroupoid.arrows x y
 
 namespace Iso
 
-variable {x} {y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'}
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
 /-- The isomorphism of pre-trajectories of an isomorphism of marked thickened trajectories keeps
 the extra marks; its isomorphism of marked domains is `(keepsExtraMarks e).markedDomainIso`
@@ -385,7 +378,7 @@ end Iso
 
 section Groupoid
 
-variable {x} {y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'}
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
 /-- **The groupoid of marked thickened trajectories**: its arrows `x ⟶ y` are the isomorphisms of
 marked thickened trajectories `MarkedThickenedTrajectory.Iso x y`, with the identities, composites
@@ -394,7 +387,7 @@ and inverses of the groupoid of thickened trajectories
 `CategoryTheory.InducedWideGroupoid.val_hom_comp`,
 `CategoryTheory.InducedWideGroupoid.val_hom_inv`). There is at most one arrow between two marked
 thickened trajectories (`instSubsingletonHom`). -/
-instance : Groupoid.{0} (MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') :=
+instance : Groupoid.{0} (MarkedThickenedTrajectory σ p q h 𝔰 A r') :=
   InducedWideGroupoid.groupoid isoSubgroupoid isWide_isoSubgroupoid
 
 /-- There is at most one arrow between two marked thickened trajectories. -/
@@ -407,36 +400,29 @@ end MarkedThickenedTrajectory
 
 /-! ### The classes of marked thickened trajectories -/
 
-/-- **The classes of marked thickened trajectories** of type `(σ, γx, γy, β)` over the stratum `𝔰`,
-  for
+/-- **The classes of marked thickened trajectories** of type `(σ, p, q)` over the stratum `𝔰`, for
 the finite set `A` of data, with `r'` extra marks: the quotient by isomorphism in their groupoid
 (`CategoryTheory.Groupoid.IsoClasses`), with the API of that construction, as `markedModuli` is
 for marked trajectories. -/
-abbrev markedThickenedModuli (σ : JHSimplex ω n)
-    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
-    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
-    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx))
-    (h : TrajectoryActionLT hω harea σ γx γy β)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h))
+abbrev markedThickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
+    (h : TrajectoryActionLT hω harea σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1 :=
-  Groupoid.IsoClasses (MarkedThickenedTrajectory σ γx γy β h 𝔰 A r')
+  Groupoid.IsoClasses (MarkedThickenedTrajectory σ p q h 𝔰 A r')
 
 namespace thickenedModuli
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **Forgetting the marks**: the map from the classes of marked thickened trajectories with `r'`
 extra marks to the thickened space that sends the class of a marked thickened trajectory to the
 class of its thickened trajectory, which is stable. It is well defined since an isomorphism of
 marked thickened trajectories is an isomorphism of their thickened trajectories. -/
-def forgetMarks (r' : ℕ) : markedThickenedModuli σ γx γy β h 𝔰 A r' → thickenedModuli σ γx γy β h 𝔰
-    A :=
+def forgetMarks (r' : ℕ) : markedThickenedModuli σ p q h 𝔰 A r' → thickenedModuli σ p q h 𝔰 A :=
   Groupoid.IsoClasses.lift
     (fun x ↦ ObjectProperty.IsoClasses.mk x.toThickenedTrajectory x.isStable)
     fun _ _ e ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ e.val.hom
@@ -444,7 +430,7 @@ def forgetMarks (r' : ℕ) : markedThickenedModuli σ γx γy β h 𝔰 A r' →
 /-- Forgetting the marks of the class of a marked thickened trajectory gives the class of its
 thickened trajectory. -/
 @[simp]
-theorem forgetMarks_mk {r' : ℕ} (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') :
+theorem forgetMarks_mk {r' : ℕ} (x : MarkedThickenedTrajectory σ p q h 𝔰 A r') :
     forgetMarks r' (Groupoid.IsoClasses.mk x) =
       ObjectProperty.IsoClasses.mk x.toThickenedTrajectory x.isStable :=
   Groupoid.IsoClasses.lift_mk ..
@@ -455,14 +441,11 @@ end thickenedModuli
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
-  (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r')
+  (x : MarkedThickenedTrajectory σ p q h 𝔰 A r')
 
 /-- **The graph of a marked thickened trajectory**: the graph of its marked pre-trajectory
 (`MarkedPreTrajectory.graph`) times the point `e` of the product `(α : A) → α.val.2.E` of the
@@ -500,7 +483,7 @@ theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
 
 namespace Iso
 
-variable {x} {y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'}
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
 /-- **Isomorphic marked thickened trajectories have the same graph**: their marked
 pre-trajectories have the same graph (`MarkedPreTrajectory.KeepsExtraMarks.graph_eq`), and their
@@ -539,7 +522,7 @@ theorem exists_val_attachedIndex_eq_iff (α : A) (i : ℕ) :
 
 section MarkedDomainIso
 
-variable {x} {y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'}
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
 /-- For marked thickened trajectories with the same labels `pos`, an isomorphism of the marked
 domains keeps the cylinders of the segment of each datum, as intervals of natural numbers
@@ -628,7 +611,7 @@ end MarkedDomainIso
 
 section GraphEq
 
-variable {x} {y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'}
+variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
 /-- Marked thickened trajectories with the same graph have the same vectors `e`
 (`mem_graph_iff`). -/
@@ -641,7 +624,7 @@ theorem e_eq_of_graph_eq (hg : x.graph = y.graph) : x.e = y.e := by
 graph (`mem_graph_iff`, `e_eq_of_graph_eq`). -/
 theorem graph_toMarkedPreTrajectory_eq_of_graph_eq (hg : x.graph = y.graph) :
     x.toMarkedPreTrajectory.graph = y.toMarkedPreTrajectory.graph := by
-  have key (w : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') c z :
+  have key (w : MarkedThickenedTrajectory σ p q h 𝔰 A r') c z :
       (c, z) ∈ w.toMarkedPreTrajectory.graph ↔ (c, z, w.e) ∈ w.graph := by
     rw [mem_graph_iff, and_iff_left rfl]
   refine SetLike.ext fun ⟨c, z⟩ ↦ ?_
@@ -665,20 +648,16 @@ end MarkedThickenedTrajectory
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 /-- **The action of `Γ_A` on marked thickened trajectories.** A family `γ` of permutations of the
 extra marks of the data acts on the thickened trajectory (`ThickenedTrajectory.smul`) and keeps
 the marked domain; the extra mark `k` of the datum `α` of `γ • x` is the extra mark
 `(γ α)⁻¹ k` of `x`, so its label is `x.pos ⟨α, (γ α)⁻¹ k⟩` (`smul_pos`). -/
-instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTrajectory σ γx γy β h 𝔰 A
-    r')
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTrajectory σ p q h 𝔰 A r')
     where
   smul γ x :=
     { toThickenedTrajectory := γ • x.toThickenedTrajectory
@@ -693,8 +672,7 @@ instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (MarkedThickenedTraje
         rw [x.marks_point_inr_pos, ThickenedTrajectory.point_smul_marking]
         rfl }
 
-variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A
-  r')
+variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : MarkedThickenedTrajectory σ p q h 𝔰 A r')
 
 @[simp]
 theorem smul_toThickenedTrajectory :
@@ -728,7 +706,7 @@ theorem graph_smul :
 
 /-- An arrow `x ⟶ y` of marked thickened trajectories gives the arrow `γ • x ⟶ γ • y`, with the
 same arrow of pre-trajectories (`ThickenedTrajectory.smulHom`). -/
-def smulHom {x y : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r'} (f : x ⟶ y) : γ • x ⟶ γ • y :=
+def smulHom {x y : MarkedThickenedTrajectory σ p q h 𝔰 A r'} (f : x ⟶ y) : γ • x ⟶ γ • y :=
   ⟨InducedCategory.homMk (ThickenedTrajectory.smulHom γ f.val.hom),
     mem_isoSubgroupoid_arrows_iff.2 (by
       rw [InducedCategory.homMk_hom, ThickenedTrajectory.val_hom_smulHom]
@@ -738,26 +716,23 @@ end MarkedThickenedTrajectory
 
 namespace markedThickenedModuli
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 open Groupoid.IsoClasses
 
 /-- **The action of `Γ_A` on the classes of marked thickened trajectories**: `γ` sends the class
 of `x` to the class of `γ • x` (`smul_mk`). -/
-instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (markedThickenedModuli σ γx γy β h 𝔰 A r')
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (markedThickenedModuli σ p q h 𝔰 A r')
     where
   smul γ := lift (fun x ↦ mk (γ • x)) fun _ _ f ↦
     mk_eq_mk_of_hom (MarkedThickenedTrajectory.smulHom γ f)
 
 @[simp]
 theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') : γ • mk x = mk (γ • x) :=
+    (x : MarkedThickenedTrajectory σ p q h 𝔰 A r') : γ • mk x = mk (γ • x) :=
   lift_mk ..
 
 end markedThickenedModuli
@@ -766,12 +741,9 @@ end markedThickenedModuli
 
 namespace markedThickenedModuli
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 open Groupoid.IsoClasses
@@ -780,7 +752,7 @@ open Groupoid.IsoClasses
 the graph (`MarkedThickenedTrajectory.graph`) of any of its marked thickened trajectories
 (`graph_mk`), which does not depend on the choice (`MarkedThickenedTrajectory.Iso.pos_eq`,
 `MarkedThickenedTrajectory.Iso.graph_eq`). -/
-def graph : markedThickenedModuli σ γx γy β h 𝔰 A r' →
+def graph : markedThickenedModuli σ p q h 𝔰 A r' →
     ((Σ α : A, Fin α.val.2.r) → Fin r') × TopologicalSpace.NonemptyCompacts
       (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
         (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) :=
@@ -790,7 +762,7 @@ def graph : markedThickenedModuli σ γx γy β h 𝔰 A r' →
 /-- The graph of the class of a marked thickened trajectory is the pair of its labels `pos` and
 its graph. -/
 @[simp]
-theorem graph_mk (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') :
+theorem graph_mk (x : MarkedThickenedTrajectory σ p q h 𝔰 A r') :
     graph (mk x) = (x.pos, x.graph) :=
   lift_mk ..
 
@@ -798,7 +770,7 @@ theorem graph_mk (x : MarkedThickenedTrajectory σ γx γy β h 𝔰 A r') :
 labels `pos` and the same graph are equal
 (`MarkedThickenedTrajectory.nonempty_iso_of_pos_eq_of_graph_eq`). -/
 theorem graph_injective :
-    Function.Injective (graph : markedThickenedModuli σ γx γy β h 𝔰 A r' → _) := by
+    Function.Injective (graph : markedThickenedModuli σ p q h 𝔰 A r' → _) := by
   intro c c' hg
   induction c using ind with | h x => ?_
   induction c' using ind with | h y => ?_
@@ -809,36 +781,35 @@ theorem graph_injective :
 the product of the topology of the labels `pos`, which is discrete since they form a finite set,
 and the Vietoris topology on the nonempty compact subsets of the product of the universal curve,
 `M × S¹ × Δⁿ` and the obstruction spaces of the data. -/
-instance : TopologicalSpace (markedThickenedModuli σ γx γy β h 𝔰 A r') :=
+instance : TopologicalSpace (markedThickenedModuli σ p q h 𝔰 A r') :=
   .induced graph inferInstance
 
 /-- The topology on the classes of marked thickened trajectories is induced by `graph`. -/
-theorem isInducing_graph : Topology.IsInducing (graph : markedThickenedModuli σ γx γy β h 𝔰 A r' →
-    _) :=
+theorem isInducing_graph : Topology.IsInducing (graph : markedThickenedModuli σ p q h 𝔰 A r' → _) :=
   ⟨rfl⟩
 
 /-- The graph of a class of marked thickened trajectories depends continuously on it. -/
 @[fun_prop]
-theorem continuous_graph : Continuous (graph : markedThickenedModuli σ γx γy β h 𝔰 A r' → _) :=
+theorem continuous_graph : Continuous (graph : markedThickenedModuli σ p q h 𝔰 A r' → _) :=
   isInducing_graph.continuous
 
 /-- For compact Hausdorff `M`, the graph is a topological embedding of the classes of marked
 thickened trajectories into the product of the labels `pos` and the nonempty compact subsets of
 the product of the universal curve, `M × S¹ × Δⁿ` and the obstruction spaces of the data. -/
 theorem isEmbedding_graph :
-    Topology.IsEmbedding (graph : markedThickenedModuli σ γx γy β h 𝔰 A r' → _) :=
+    Topology.IsEmbedding (graph : markedThickenedModuli σ p q h 𝔰 A r' → _) :=
   ⟨isInducing_graph, graph_injective⟩
 
 /-- For compact Hausdorff `M`, the space of classes of marked thickened trajectories is
 Hausdorff. -/
-instance : T2Space (markedThickenedModuli σ γx γy β h 𝔰 A r') :=
+instance : T2Space (markedThickenedModuli σ p q h 𝔰 A r') :=
   isEmbedding_graph.t2Space
 
 /-- **The graph of `γ • c`**: its labels are those of `c` composed with `γ⁻¹` on the extra marks
 of each datum, and its compact set is that of `c` moved by the representation `ρ (γ α)` on the
 obstruction space of each datum `α` (`MarkedThickenedTrajectory.graph_smul`). -/
 theorem graph_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : markedThickenedModuli σ γx γy β h 𝔰 A r') :
+    (c : markedThickenedModuli σ p q h 𝔰 A r') :
     graph (γ • c) = ((fun l ↦ (graph c).1 ⟨l.1, (γ l.1).symm l.2⟩),
       (graph c).2.map (Prod.map id (Prod.map id
         ((Representation.externalPi fun α : A ↦ α.val.2.ρ).toContinuousLinearEquiv γ)))
@@ -852,7 +823,7 @@ theorem graph_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
 graph, `γ` composes the labels with a permutation and moves the compact set by a continuous
 linear map (`graph_smul`). -/
 instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
-    (markedThickenedModuli σ γx γy β h 𝔰 A r') where
+    (markedThickenedModuli σ p q h 𝔰 A r') where
   continuous_const_smul γ := by
     refine isInducing_graph.continuous_iff.2 ?_
     simp only [Function.comp_def, graph_smul]
@@ -869,12 +840,9 @@ end markedThickenedModuli
 
 namespace thickenedModuli
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **The Gromov topology on the thickened space**: the finest topology for which forgetting the
@@ -885,30 +853,27 @@ trajectory has at least one extra mark, so only `1 ≤ r'` counts.
 
 Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
 topology on the thickened spaces. -/
-instance instTopologicalSpace : TopologicalSpace (thickenedModuli σ γx γy β h 𝔰 A) :=
+instance instTopologicalSpace : TopologicalSpace (thickenedModuli σ p q h 𝔰 A) :=
   ⨆ r', .coinduced (forgetMarks r') inferInstance
 
 /-- The Gromov topology on a thickened space is the supremum over `r'` of the topologies
 coinduced by forgetting the marks. -/
 theorem topologicalSpace_def :
-    (instTopologicalSpace : TopologicalSpace (thickenedModuli σ γx γy β h 𝔰 A)) =
+    (instTopologicalSpace : TopologicalSpace (thickenedModuli σ p q h 𝔰 A)) =
       ⨆ r', .coinduced (forgetMarks r') inferInstance :=
   (rfl)
 
 end thickenedModuli
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h : TrajectoryActionLT hω harea σ γx γy β}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {h : TrajectoryActionLT hω harea σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **Open sets of the Gromov topology on a thickened space.** A set of classes of thickened
 trajectories is open exactly when, for every `r'`, its preimage under forgetting the marks is open
 in the space of classes of marked thickened trajectories with `r'` extra marks. -/
-theorem isOpen_thickenedModuli_iff {s : Set (thickenedModuli σ γx γy β h 𝔰 A)} :
+theorem isOpen_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)} :
     IsOpen s ↔ ∀ r', IsOpen (thickenedModuli.forgetMarks r' ⁻¹' s) :=
   isOpen_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
@@ -916,21 +881,21 @@ theorem isOpen_thickenedModuli_iff {s : Set (thickenedModuli σ γx γy β h �
 space is continuous exactly when, for every `r'`, its composite with forgetting the marks is
 continuous on the space of classes of marked thickened trajectories with `r'` extra marks. -/
 theorem continuous_thickenedModuli_iff {Y : Type*} [TopologicalSpace Y]
-    {g : thickenedModuli σ γx γy β h 𝔰 A → Y} :
+    {g : thickenedModuli σ p q h 𝔰 A → Y} :
     Continuous g ↔ ∀ r', Continuous (g ∘ thickenedModuli.forgetMarks r') :=
   continuous_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
 /-- Forgetting the marks is continuous for the Gromov topologies. -/
 @[fun_prop]
 theorem thickenedModuli.continuous_forgetMarks (r' : ℕ) :
-    Continuous (forgetMarks r' : markedThickenedModuli σ γx γy β h 𝔰 A r' →
-      thickenedModuli σ γx γy β h 𝔰 A) :=
+    Continuous (forgetMarks r' : markedThickenedModuli σ p q h 𝔰 A r' →
+      thickenedModuli σ p q h 𝔰 A) :=
   continuous_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def r'
 
 /-- **Closed sets of the Gromov topology on a thickened space.** A set of classes of thickened
 trajectories is closed exactly when, for every `r'`, its preimage under forgetting the marks is
 closed in the space of classes of marked thickened trajectories with `r'` extra marks. -/
-theorem isClosed_thickenedModuli_iff {s : Set (thickenedModuli σ γx γy β h 𝔰 A)} :
+theorem isClosed_thickenedModuli_iff {s : Set (thickenedModuli σ p q h 𝔰 A)} :
     IsClosed s ↔ ∀ r', IsClosed (thickenedModuli.forgetMarks r' ⁻¹' s) :=
   isClosed_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def
 
@@ -939,7 +904,7 @@ of thickened trajectories, with the subspace topology, a map is continuous exact
 `r'`, its composite with forgetting the marks is continuous on the preimage of `s` in the space of
 classes of marked thickened trajectories with `r'` extra marks.
 This is `IsClosed.continuous_iff_of_eq_iSup_coinduced` for the maps `forgetMarks r'`. -/
-theorem continuous_thickenedModuli_subtype_iff {s : Set (thickenedModuli σ γx γy β h 𝔰 A)}
+theorem continuous_thickenedModuli_subtype_iff {s : Set (thickenedModuli σ p q h 𝔰 A)}
     (hs : IsClosed s) {Y : Type*} [TopologicalSpace Y] {g : s → Y} :
     Continuous g ↔ ∀ r', Continuous (g ∘ s.restrictPreimage (thickenedModuli.forgetMarks r')) :=
   hs.continuous_iff_of_eq_iSup_coinduced thickenedModuli.topologicalSpace_def

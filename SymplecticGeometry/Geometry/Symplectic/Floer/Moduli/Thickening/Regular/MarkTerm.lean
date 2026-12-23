@@ -132,13 +132,11 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  (x : ThickenedTrajectory σ γx γy β h 𝔰 A) (α : A)
+  (x : ThickenedTrajectory σ p q h 𝔰 A) (α : A)
 
 /-! ### Displacements -/
 
@@ -233,7 +231,7 @@ include hk hy in
 place of `α`, on the cylinder `i` of `x` and on the cylinder `i'` of a second trajectory `x'`, take
 the same value and have the same derivative at points `y` and `y'` of coordinates of the two
 marks: both corrections of a displacement `d` are then characterized by the same condition. -/
-theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ γx γy β h 𝔰 A}
+theorem cylinderMarkCorrection_eq_of_mfderiv_eq {x' : ThickenedTrajectory σ p q h 𝔰 A}
     {k' : Fin α.val.2.r} {i' : Fin (x'.domain.length + 1)}
     (hk' : (x'.domain.segmentIncl (x'.start α) (x'.stop α) (x'.start_lt_stop α)
       ((x'.marking α).point (.inr k'))).1 = x'.domain.cylinders i')
@@ -465,13 +463,11 @@ namespace ThickenedTrajectory
 
 open scoped TauCeti.ComplexManifold
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  (x : ThickenedTrajectory σ γx γy β h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (α : A)
+  (x : ThickenedTrajectory σ p q h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (α : A)
 
 /-- **The motion of the extra marks** of a datum `α`, for a map `u` and a simplex coordinate `s`
 on the punctured domain: the tuple whose `k`-th entry is the correction of the `k`-th extra mark

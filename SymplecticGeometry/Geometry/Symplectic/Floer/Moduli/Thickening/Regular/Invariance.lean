@@ -74,13 +74,11 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  {x y : ThickenedTrajectory σ γx γy β h 𝔰 A}
+  {x y : ThickenedTrajectory σ p q h 𝔰 A}
 
 /-- A target of `y` on the image of the cylinder `i`, translated by `cylinderShift f i` in `s`, is
 a target of `x` on the cylinder `i`: it is smooth, of period `1` in `t`, and vanishes for `|s|`

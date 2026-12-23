@@ -25,8 +25,7 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 # Thickened Floer trajectories
 
 A thickened trajectory ([Pardon2016], Definition 10.3.2) over a stratum `𝔰` of the triple
-`Floer.trajectoryTriple hω harea hc σ γx γy β h` of a trajectory of type `(σ, γx, γy, β)`, for a
-finite set
+`Floer.trajectoryTriple hω harea hc σ p q h` of a trajectory of type `(σ, p, q)`, for a finite set
 `A` of indices `α` of `Stratum.atlasIndex Abar 𝔰` with `Abar t = Floer.ThickeningDatum ω t.n`, is
 a pre-trajectory (`Floer.PreTrajectory`) broken at least as `𝔰`
 (`Floer.PreTrajectory.IsBrokenAtLeast`) together with, for each `α ∈ A`:
@@ -57,7 +56,7 @@ vanish off the segment of `α`.
   coordinate read in the face `e`, the value of `Floer.TrajectoryDomain.faceMap` at its map and
   simplex coordinate (`Floer.PreTrajectory.domain_faceMap`); an isomorphism of pre-trajectories
   intertwines it (`Floer.PreTrajectory.Iso.faceMap_puncturedHomeomorph`).
-* `Floer.ThickenedTrajectory σ γx γy β h 𝔰 I`: the thickened trajectories.
+* `Floer.ThickenedTrajectory σ p q h 𝔰 I`: the thickened trajectories.
 * `Floer.ThickenedTrajectory.markedSegment x α`: the segment of `α` with the marks of
   `marking α`, a tree curve with marks `Fin 2 ⊕ Fin r`; forgetting the extra marks gives the
   segment back (`Floer.ThickenedTrajectory.reindex_inl_markedSegment`).
@@ -88,7 +87,7 @@ vanish off the segment of `α`.
   data it is the stability of the Floer trajectory
   (`Floer.ThickenedTrajectory.isStable_iff_of_eq_empty`), since the isomorphisms are then those of
   the Floer trajectories (`Floer.ThickenedTrajectory.homEquivOfEqEmpty`).
-* `Floer.thickenedModuli σ γx γy β h 𝔰 A`: the thickened space, the isomorphism classes of stable
+* `Floer.thickenedModuli σ p q h 𝔰 A`: the thickened space, the isomorphism classes of stable
   thickened trajectories, an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`, whose
   API (`mk`, `ind`, `lift`, `mk_eq_mk_iff`) it uses.
 * `Floer.thickenedModuli.equivOfEqEmpty`: for no data, the thickened space is in bijection, by
@@ -190,11 +189,8 @@ end TrajectoryDomain
 
 namespace PreTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  (x : PreTrajectory σ γx γy β)
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : PreTrajectory σ p q)
 
 /-- The map `(u, t, ℓ)` of a pre-trajectory (`PreTrajectory.map`), with its simplex coordinate
 read in the coordinates of the face `e` of the `n`-simplex by `simplexFaceRetract e`, a map from
@@ -245,7 +241,7 @@ theorem faceMap_eq_of_map_eq {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {z z' :
 variable {x} in
 /-- An isomorphism of pre-trajectories intertwines their maps read through a face. -/
 @[simp]
-theorem Iso.faceMap_puncturedHomeomorph {y : PreTrajectory σ γx γy β} (e : x.Iso y) {k : ℕ}
+theorem Iso.faceMap_puncturedHomeomorph {y : PreTrajectory σ p q} (e : x.Iso y) {k : ℕ}
     (e' : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     y.faceMap e' (TrajectoryDomain.puncturedHomeomorph e.domainIso z) = x.faceMap e' z := by
   rw [faceMap_eq_map, faceMap_eq_map, e.map_puncturedHomeomorph]
@@ -285,10 +281,8 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
 
-/-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, γx, γy, β)` over
-  a
-stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ γx γy β h`, for a finite set `A` of
-indices
+/-- **A thickened Floer trajectory** ([Pardon2016], Definition 10.3.2) of type `(σ, p, q)` over a
+stratum `𝔰` of the triple `trajectoryTriple hω harea hc σ p q h`, for a finite set `A` of indices
 `α` of `Stratum.atlasIndex Abar 𝔰`, `Abar t = ThickeningDatum ω t.n`, each with its datum
 `α.val.2` over the face `α.val.fst.val.e` of `σ`: a pre-trajectory with domain `D`, map `u` and
 flow lines `ℓ i`, broken at least as `𝔰`, with, for each `α ∈ A`,
@@ -322,14 +316,12 @@ marks may coincide, and `φ α` permutes no label.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the thickened
 trajectories. -/
-structure ThickenedTrajectory (σ : JHSimplex ω n)
-    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
-    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
-    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx))
-    (h : TrajectoryActionLT hω harea σ γx γy β)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h))
+structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
+    (h : TrajectoryActionLT hω harea σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1
-    extends PreTrajectory σ γx γy β where
+    extends PreTrajectory σ p q where
   /-- The pre-trajectory is broken at least as the stratum. -/
   isBrokenAtLeast : toPreTrajectory.IsBrokenAtLeast 𝔰
   /-- The puncture at which the segment of a datum starts. -/
@@ -340,11 +332,11 @@ structure ThickenedTrajectory (σ : JHSimplex ω n)
   /-- The orbit at the start of the segment of a datum is the last end of its place, the generator
   over its last vertex: the orbits run from `q` to `p`. -/
   orbit_start (α : A) : orbit (start α) =
-    orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e (Fin.last _), α.val.place.q⟩
   /-- The orbit at the stop of the segment of a datum is the first end of its place, the generator
   over its first vertex. -/
   orbit_stop (α : A) : orbit (stop α) =
-    orbitGeneratorsSigmaEquiv hω harea hc σ γx γy β h ⟨α.val.place.e 0, α.val.place.p⟩
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨α.val.place.e 0, α.val.place.p⟩
   /-- The marking of the segment of a datum by its two marks and its extra marks. -/
   marking (α : A) :
     Marking (domain.segment (start α) (stop α) (start_lt_stop α)).data (Fin 2 ⊕ Fin α.val.2.r)
@@ -417,13 +409,11 @@ structure ThickenedTrajectory (σ : JHSimplex ω n)
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  (x : ThickenedTrajectory σ γx γy β h 𝔰 A)
+  (x : ThickenedTrajectory σ p q h 𝔰 A)
 
 /-! #### The marked segments -/
 
@@ -506,7 +496,7 @@ theorem isPseudoholomorphic_sphere_of_eq_empty (hA : A = ∅) (v : x.domain.V)
 
 /-- **For no data, a thickened trajectory is a Floer trajectory**: the Floer trajectory with the
 same pre-trajectory, which solves the unperturbed equations. -/
-def toTrajectoryOfEqEmpty (hA : A = ∅) : Trajectory σ γx γy β where
+def toTrajectoryOfEqEmpty (hA : A = ∅) : Trajectory σ p q where
   toPreTrajectory := x.toPreTrajectory
   floerOperator_cylinder := x.floerOperator_cylinder_of_eq_empty hA
   isPseudoholomorphic_sphere := x.isPseudoholomorphic_sphere_of_eq_empty hA
@@ -520,16 +510,14 @@ end ThickenedTrajectory
 
 namespace Trajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
 /-- A Floer trajectory broken at least as `𝔰` is a thickened trajectory for no data: the
 equations lose their perturbation terms, and every condition on the data is empty. -/
-def toThickenedTrajectory (y : Trajectory σ γx γy β) (hy : y.toPreTrajectory.IsBrokenAtLeast 𝔰) :
-    ThickenedTrajectory σ γx γy β h 𝔰 ∅ where
+def toThickenedTrajectory (y : Trajectory σ p q) (hy : y.toPreTrajectory.IsBrokenAtLeast 𝔰) :
+    ThickenedTrajectory σ p q h 𝔰 ∅ where
   toPreTrajectory := y.toPreTrajectory
   isBrokenAtLeast := hy
   start := isEmptyElim
@@ -557,7 +545,7 @@ def toThickenedTrajectory (y : Trajectory σ γx γy β) (hy : y.toPreTrajectory
     rfl
 
 @[simp]
-theorem toPreTrajectory_toThickenedTrajectory (y : Trajectory σ γx γy β)
+theorem toPreTrajectory_toThickenedTrajectory (y : Trajectory σ p q)
     (hy : y.toPreTrajectory.IsBrokenAtLeast 𝔰) :
     (y.toThickenedTrajectory hy).toPreTrajectory = y.toPreTrajectory :=
   (rfl)
@@ -566,15 +554,13 @@ end Trajectory
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
 /-- Two thickened trajectories for no data with the same pre-trajectory are equal: all their
 other data are indexed by the empty set. -/
-theorem ext_of_eq_empty {x y : ThickenedTrajectory σ γx γy β h 𝔰 ∅}
+theorem ext_of_eq_empty {x y : ThickenedTrajectory σ p q h 𝔰 ∅}
     (hxy : x.toPreTrajectory = y.toPreTrajectory) : x = y := by
   cases x; cases y; cases hxy
   congr <;> first
@@ -585,8 +571,7 @@ theorem ext_of_eq_empty {x y : ThickenedTrajectory σ γx γy β h 𝔰 ∅}
 `𝔰`**: a thickened trajectory has its pre-trajectory, which solves the unperturbed equations,
 and a Floer trajectory broken at least as `𝔰` is a thickened trajectory with no data. -/
 def equivTrajectoryOfEqEmpty :
-    ThickenedTrajectory σ γx γy β h 𝔰 ∅ ≃ {y : Trajectory σ γx γy β //
-        y.toPreTrajectory.IsBrokenAtLeast 𝔰}
+    ThickenedTrajectory σ p q h 𝔰 ∅ ≃ {y : Trajectory σ p q // y.toPreTrajectory.IsBrokenAtLeast 𝔰}
     where
   toFun x := ⟨x.toTrajectoryOfEqEmpty rfl, x.isBrokenAtLeast⟩
   invFun y := y.val.toThickenedTrajectory y.property
@@ -594,13 +579,13 @@ def equivTrajectoryOfEqEmpty :
   right_inv _ := rfl
 
 @[simp]
-theorem toPreTrajectory_equivTrajectoryOfEqEmpty (x : ThickenedTrajectory σ γx γy β h 𝔰 ∅) :
+theorem toPreTrajectory_equivTrajectoryOfEqEmpty (x : ThickenedTrajectory σ p q h 𝔰 ∅) :
     (equivTrajectoryOfEqEmpty x).val.toPreTrajectory = x.toPreTrajectory :=
   (rfl)
 
 @[simp]
 theorem toPreTrajectory_equivTrajectoryOfEqEmpty_symm
-    (y : {y : Trajectory σ γx γy β // y.toPreTrajectory.IsBrokenAtLeast 𝔰}) :
+    (y : {y : Trajectory σ p q // y.toPreTrajectory.IsBrokenAtLeast 𝔰}) :
     (equivTrajectoryOfEqEmpty.symm y).toPreTrajectory = y.val.toPreTrajectory :=
   (rfl)
 
@@ -613,7 +598,7 @@ variable {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰
 so that it restricts to an isomorphism of the segments (`TrajectoryDomain.segmentIso`), keeps the
 vector `e α`, and carries the extra mark of each label `k` of `marking α` of `x` to the extra mark
 of the same label of `y`; it carries the two marks of the segment to those of `y` by itself. -/
-structure KeepsThickening (x y : ThickenedTrajectory σ γx γy β h 𝔰 A)
+structure KeepsThickening (x y : ThickenedTrajectory σ p q h 𝔰 A)
     (f : x.toPreTrajectory ⟶ y.toPreTrajectory) : Prop where
   /-- The isomorphism keeps the puncture at which the segment of each datum starts. -/
   val_start (α : A) : (y.start α : ℕ) = x.start α
@@ -636,7 +621,7 @@ isomorphisms that keep the thickening data (`KeepsThickening`). It is closed und
 inverses by `PreTrajectory.domainIso_comp` and `PreTrajectory.domainIso_inv`, and it is wide
 (`isWide_isoSubgroupoid`). -/
 def isoSubgroupoid : Subgroupoid
-    (InducedCategory (PreTrajectory σ γx γy β) (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))) where
+    (InducedCategory (PreTrajectory σ p q) (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))) where
   arrows x y := {f | KeepsThickening x y f.hom}
   inv {_ _ f} hf := ⟨fun α ↦ (hf.val_start α).symm, fun α ↦ (hf.val_stop α).symm,
     fun α ↦ (hf.e_eq α).symm, fun α k ↦ by
@@ -652,13 +637,13 @@ def isoSubgroupoid : Subgroupoid
 data. -/
 @[simp]
 theorem mem_isoSubgroupoid_arrows_iff
-    {x y : InducedCategory (PreTrajectory σ γx γy β) (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))}
+    {x y : InducedCategory (PreTrajectory σ p q) (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))}
     {f : x ⟶ y} : f ∈ isoSubgroupoid.arrows x y ↔ KeepsThickening x y f.hom :=
   Iff.rfl
 
 /-- The identities keep the thickening data, so `isoSubgroupoid` is wide. -/
 theorem isWide_isoSubgroupoid :
-    (isoSubgroupoid (σ := σ) (γx := γx) (γy := γy) (β := β) (h := h) (𝔰 := 𝔰) (A := A)).IsWide :=
+    (isoSubgroupoid (σ := σ) (p := p) (q := q) (h := h) (𝔰 := 𝔰) (A := A)).IsWide :=
   ⟨fun _ ↦ mem_isoSubgroupoid_arrows_iff.2
     ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ by simp⟩⟩
 
@@ -677,17 +662,17 @@ isomorphism keeps.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
 isomorphisms of thickened trajectories. -/
-abbrev Iso (x y : ThickenedTrajectory σ γx γy β h 𝔰 A) : Type :=
+abbrev Iso (x y : ThickenedTrajectory σ p q h 𝔰 A) : Type :=
   isoSubgroupoid.arrows x y
 
 /-- An isomorphism of thickened trajectories keeps the thickening data. -/
-theorem Iso.keepsThickening {x y : ThickenedTrajectory σ γx γy β h 𝔰 A} (e : x.Iso y) :
+theorem Iso.keepsThickening {x y : ThickenedTrajectory σ p q h 𝔰 A} (e : x.Iso y) :
     KeepsThickening x y e.val.hom :=
   mem_isoSubgroupoid_arrows_iff.1 e.property
 
 section Groupoid
 
-variable {x y : ThickenedTrajectory σ γx γy β h 𝔰 A}
+variable {x y : ThickenedTrajectory σ p q h 𝔰 A}
 
 /-- **The groupoid of thickened trajectories**: its arrows `x ⟶ y` are the isomorphisms
 `ThickenedTrajectory.Iso x y`, with the identities, composites and inverses of the isomorphisms
@@ -696,7 +681,7 @@ of the underlying pre-trajectories (`CategoryTheory.InducedWideGroupoid.val_hom_
 `CategoryTheory.InducedWideGroupoid.val_hom_inv`), which act on the domains by the identities,
 composites and inverses of the isomorphisms of domains (`PreTrajectory.domainIso_id`,
 `PreTrajectory.domainIso_comp`, `PreTrajectory.domainIso_inv`). -/
-instance : Groupoid.{0} (ThickenedTrajectory σ γx γy β h 𝔰 A) :=
+instance : Groupoid.{0} (ThickenedTrajectory σ p q h 𝔰 A) :=
   InducedWideGroupoid.groupoid isoSubgroupoid isWide_isoSubgroupoid
 
 /-- An arrow of thickened trajectories preserves the vectors of the obstruction spaces. -/
@@ -709,7 +694,7 @@ end Groupoid
 
 section ToPreTrajectoryAut
 
-variable (x : ThickenedTrajectory σ γx γy β h 𝔰 A)
+variable (x : ThickenedTrajectory σ p q h 𝔰 A)
 
 /-- **The automorphism of the underlying pre-trajectory** of an automorphism of a thickened
 trajectory, as a group homomorphism: the action on automorphisms of the inclusion of the groupoid
@@ -738,7 +723,7 @@ end ToPreTrajectoryAut
 
 namespace Iso
 
-variable {x y z : ThickenedTrajectory σ γx γy β h 𝔰 A}
+variable {x y z : ThickenedTrajectory σ p q h 𝔰 A}
 
 /-- **The restriction of an isomorphism of thickened trajectories to the segment of a datum**,
 as an isomorphism from the segment marked by `marking α` of `x` to the segment marked by
@@ -975,7 +960,7 @@ end Iso
 
 section Stability
 
-variable (x : ThickenedTrajectory σ γx γy β h 𝔰 A)
+variable (x : ThickenedTrajectory σ p q h 𝔰 A)
 
 /-- **A stable thickened trajectory**: its group of automorphisms, the arrows `x ⟶ x` of the
 groupoid of thickened trajectories (`ThickenedTrajectory.Iso x x`), is finite, as a trajectory is
@@ -991,12 +976,12 @@ theorem isStable_iff_finite_iso : x.IsStable ↔ Finite (x.Iso x) :=
   Groupoid.finite_aut_iff_finite_hom x
 
 /-- **Stability is invariant under isomorphism.** -/
-theorem isStable_iff_of_hom {y : ThickenedTrajectory σ γx γy β h 𝔰 A} (e : x ⟶ y) :
+theorem isStable_iff_of_hom {y : ThickenedTrajectory σ p q h 𝔰 A} (e : x ⟶ y) :
     x.IsStable ↔ y.IsStable :=
   (asIso e).finite_aut_iff
 
 /-- A thickened trajectory isomorphic to a stable one is stable. -/
-theorem IsStable.of_iso {y : ThickenedTrajectory σ γx γy β h 𝔰 A} (hx : x.IsStable) (e : x ⟶ y) :
+theorem IsStable.of_iso {y : ThickenedTrajectory σ p q h 𝔰 A} (hx : x.IsStable) (e : x ⟶ y) :
     y.IsStable :=
   (x.isStable_iff_of_hom e).1 hx
 
@@ -1007,7 +992,7 @@ end Stability
 /-- **For no data, the isomorphisms of thickened trajectories are those of the Floer
 trajectories**: an isomorphism of thickened trajectories is an isomorphism of the underlying
 pre-trajectories, and every condition on the data is empty. -/
-def homEquivOfEqEmpty (x y : ThickenedTrajectory σ γx γy β h 𝔰 ∅) :
+def homEquivOfEqEmpty (x y : ThickenedTrajectory σ p q h 𝔰 ∅) :
     (x ⟶ y) ≃ (x.toTrajectoryOfEqEmpty rfl ⟶ y.toTrajectoryOfEqEmpty rfl) where
   toFun e := InducedCategory.homMk e.val.hom
   invFun f := (⟨⟨f.hom⟩, mem_isoSubgroupoid_arrows_iff.2
@@ -1018,13 +1003,13 @@ def homEquivOfEqEmpty (x y : ThickenedTrajectory σ γx γy β h 𝔰 ∅) :
 /-- The Floer trajectory of the thickened trajectory for no data of a Floer trajectory is that
 trajectory. -/
 @[simp]
-theorem toTrajectoryOfEqEmpty_toThickenedTrajectory (y : Trajectory σ γx γy β)
+theorem toTrajectoryOfEqEmpty_toThickenedTrajectory (y : Trajectory σ p q)
     (hy : y.toPreTrajectory.IsBrokenAtLeast 𝔰) :
     (y.toThickenedTrajectory (h := h) hy).toTrajectoryOfEqEmpty rfl = y :=
   (rfl)
 
 /-- For no data, a thickened trajectory is stable exactly when its Floer trajectory is. -/
-theorem isStable_iff_of_eq_empty (x : ThickenedTrajectory σ γx γy β h 𝔰 ∅) :
+theorem isStable_iff_of_eq_empty (x : ThickenedTrajectory σ p q h 𝔰 ∅) :
     x.IsStable ↔ (x.toTrajectoryOfEqEmpty rfl).IsStable := by
   rw [isStable_iff_finite_iso, Trajectory.isStable_iff_finite_aut,
     Groupoid.finite_aut_iff_finite_hom]
@@ -1034,8 +1019,7 @@ end ThickenedTrajectory
 
 /-! ### The thickened spaces -/
 
-/-- **The thickened space of Floer trajectories** of type `(σ, γx, γy, β)` over the stratum `𝔰`, for
-  a
+/-- **The thickened space of Floer trajectories** of type `(σ, p, q)` over the stratum `𝔰`, for a
 finite set `A` of data: the isomorphism classes of stable thickened trajectories, the quotient of
 the stable thickened trajectories by isomorphism in the groupoid of thickened trajectories
 (`CategoryTheory.ObjectProperty.IsoClasses` of `ThickenedTrajectory.IsStable`), as
@@ -1045,23 +1029,19 @@ trajectories broken at least as `𝔰` (`thickenedModuli.equivOfEqEmpty`).
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the thickened
 spaces, as sets without their topology. -/
-abbrev thickenedModuli (σ : JHSimplex ω n)
-    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
-    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
-    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx))
-    (h : TrajectoryActionLT hω harea σ γx γy β)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h))
+abbrev thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
+    (h : TrajectoryActionLT hω harea σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1 :=
   ObjectProperty.IsoClasses
-    (ThickenedTrajectory.IsStable : ObjectProperty (ThickenedTrajectory σ γx γy β h 𝔰 A))
+    (ThickenedTrajectory.IsStable : ObjectProperty (ThickenedTrajectory σ p q h 𝔰 A))
 
 namespace thickenedModuli
 
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ γx γy β h)}
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 open ObjectProperty.IsoClasses
@@ -1073,13 +1053,13 @@ a stable thickened trajectory goes to the class of its Floer trajectory, which i
 (`ThickenedTrajectory.isStable_iff_of_eq_empty`). The map is injective
 (`toTrajectoryModuli_injective`), with image the classes of the stable trajectories broken at
 least as `𝔰` (`range_toTrajectoryModuli`). -/
-def toTrajectoryModuli : thickenedModuli σ γx γy β h 𝔰 ∅ → trajectoryModuli σ γx γy β :=
+def toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → trajectoryModuli σ p q :=
   lift (fun x hx ↦ mk (x.toTrajectoryOfEqEmpty rfl)
       ((x.isStable_iff_of_eq_empty).1 hx))
     fun x y _ _ e ↦ mk_eq_mk_of_hom _ _ (x.homEquivOfEqEmpty y e)
 
 @[simp]
-theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ γx γy β h 𝔰 ∅) (hx : x.IsStable) :
+theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ p q h 𝔰 ∅) (hx : x.IsStable) :
     toTrajectoryModuli (mk x hx) =
       mk (x.toTrajectoryOfEqEmpty rfl) ((x.isStable_iff_of_eq_empty).1 hx) :=
   lift_mk _ _ x hx
@@ -1087,7 +1067,7 @@ theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ γx γy β h 𝔰 ∅)
 /-- For no data, two stable thickened trajectories whose Floer trajectories are isomorphic are
 isomorphic, so the map to the moduli space of trajectories is injective. -/
 theorem toTrajectoryModuli_injective :
-    Function.Injective (toTrajectoryModuli : thickenedModuli σ γx γy β h 𝔰 ∅ → _) := by
+    Function.Injective (toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → _) := by
   intro c c'
   induction c using ind with | h x hx => ?_
   induction c' using ind with | h y hy => ?_
@@ -1098,7 +1078,7 @@ theorem toTrajectoryModuli_injective :
 /-- For no data, the image of the thickened space in the moduli space of trajectories is the set
 of classes of the stable trajectories broken at least as `𝔰`. -/
 theorem range_toTrajectoryModuli :
-    range (toTrajectoryModuli : thickenedModuli σ γx γy β h 𝔰 ∅ → _) =
+    range (toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → _) =
       {c | ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ mk y hy = c} := by
   ext c
   constructor
@@ -1114,15 +1094,15 @@ theorem range_toTrajectoryModuli :
 
 /-- **For no data, the thickened space is the space of classes of stable trajectories broken at
 least as `𝔰`**: the map to the moduli space of trajectories is a bijection onto these classes. -/
-def equivOfEqEmpty : thickenedModuli σ γx γy β h 𝔰 ∅ ≃
-    {c : trajectoryModuli σ γx γy β //
+def equivOfEqEmpty : thickenedModuli σ p q h 𝔰 ∅ ≃
+    {c : trajectoryModuli σ p q //
       ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ mk y hy = c} :=
   (Equiv.ofInjective _ toTrajectoryModuli_injective).trans
     (Equiv.subtypeEquivRight fun c ↦ by rw [range_toTrajectoryModuli, mem_ofPred_eq])
 
 @[simp]
-theorem coe_equivOfEqEmpty (c : thickenedModuli σ γx γy β h 𝔰 ∅) :
-    (equivOfEqEmpty c : trajectoryModuli σ γx γy β) = toTrajectoryModuli c := by
+theorem coe_equivOfEqEmpty (c : thickenedModuli σ p q h 𝔰 ∅) :
+    (equivOfEqEmpty c : trajectoryModuli σ p q) = toTrajectoryModuli c := by
   rw [equivOfEqEmpty, Equiv.trans_apply, Equiv.subtypeEquivRight_apply_coe, Equiv.ofInjective_apply]
 
 end thickenedModuli
