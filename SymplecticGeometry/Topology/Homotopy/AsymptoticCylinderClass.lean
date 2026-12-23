@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy

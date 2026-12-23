@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 import Mathlib.Algebra.BigOperators.Finprod
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 

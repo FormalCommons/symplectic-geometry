@@ -271,7 +271,7 @@ contains.
 The Tau Ceti declarations of this subsection and the next two were checked
 against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
 
-- `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass.lean`, in the
+- `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Basic.lean`, in the
   namespace `SymplecticGeometry`: pure topology, for `X : Type` (Tau Ceti's
   torus API, `freeLoopTorusClassHom` and the lemmas of `ParameterTorus.lean`,
   takes `Q : Type`) and loops `x y : C(AddCircle (1 : ℝ), X)`. Tau Ceti's
@@ -377,7 +377,7 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   `Geometry/Manifold/SmoothApprox/Basic.lean`), and periodic frames from
   `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isSymplecticFrame_loop`,
   which takes a periodic unitary frame for a compatible structure. The file needs
-  only `ZerothHomotopy` and frames, not `CylinderClass.lean`.
+  only `ZerothHomotopy` and frames, not `CylinderClass/Basic.lean`.
 - `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops I ω`, a class
   `c`, and `X t = ω.hamiltonianVectorField (-(H t))` as in `Orbit.lean`,
   `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$: pairs of a
@@ -486,7 +486,7 @@ The convention: in the laws $a(hp)=a(p)+\langle\omega,h\rangle$ and
 $\operatorname{gr}(hp)=\operatorname{gr}(p)+2\langle c_1,h\rangle$ of
 `D7YBY@5`, the pairings on $H_2(M;\mathbb Z)$ are
 `closedFormHomologyPeriod ω'` and `chernHomologyHom`, and the torsor is the
-one of `CylinderClass.lean`, with the plan's orientation of cylinders.
+one of `CylinderClass/Basic.lean`, with the plan's orientation of cylinders.
 Tau Ceti's numbers of spheres, `firstChernHom` and `sphereIntegralHom`, are
 minus these pairings on Hurewicz classes. So the sign change sits only in the
 comparison with `DiscCappedOrbit`, which is given the negated
@@ -552,7 +552,7 @@ and action laws on both sides force this map on the groups.
   lemmas of `Geometry/Manifold/SmoothSingular/FundamentalClass.lean`.
 
 Issues, in build order: #23503 (cylinder classes) and #23504 (torus
-classes and the torsor) for `CylinderClass.lean`; #23506 for
+classes and the torsor) for `CylinderClass/Basic.lean`; #23506 for
 `ReferenceLoop.lean`, which can start at once; and, after both, #23507 for
 the smooth representatives, the type, the action of `torusClasses c`,
 `action`, `chernHomologyHom` and `grading` with their lemmas, and #23508
@@ -1854,7 +1854,7 @@ refactor of *Gromov–Witten atlas* that its first issue makes. Of
 `Thickening/` takes, and the unfoldings and `StableMap.sectionDeriv` that
 `Regular/` takes.
 
-The files of *Classes of loops and of cylinders*: `CylinderClass.lean` and
+The files of *Classes of loops and of cylinders*: `CylinderClass/Basic.lean` and
 `ReferenceLoop.lean` can start at once, and `LoopCappedOrbit.lean`
 follows both and `Orbit.lean`. The refactor of the merged files to the new
 index waits for `LoopCappedOrbit.lean`.
