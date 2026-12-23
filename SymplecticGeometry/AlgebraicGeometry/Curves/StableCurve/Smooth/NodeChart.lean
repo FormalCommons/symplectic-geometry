@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Chart.Basic
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
@@ -70,7 +70,10 @@ for the second end
 criterion `StableCurve.eventually_mem_uniqueCoordLocus` of `ProjOpen.lean`, whose hypothesis
 on labels holds at the node since no mark projects to the point of `f` on both ends
 (`TreeCurve.ChartLabels.normalizedCoords_nodeTripleFst_ne_zero_or_ne_infty`,
-`TreeCurve.ChartLabels.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty`).
+`TreeCurve.ChartLabels.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty`). With the
+previous paragraph, this puts every point near the node and off the node locus in one of the two
+product charts, where the node coordinate of that end is not `0`
+(`TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`).
 
 ## Main definitions
 
@@ -98,6 +101,9 @@ on labels holds at the node since no mark projects to the point of `f` on both e
   product chart of that end.
 * `TreeCurve.ChartLabels.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero`:
   near the node, a point where both vanish lies in the node locus.
+* `TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`: near the
+  node, a point off the node locus lies in the source of the product chart of one of the two
+  ends, where the node coordinate of that end is not `0`.
 
 ## References
 
@@ -492,6 +498,27 @@ theorem eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
           (l.injective_pointToward_nodeTripleSnd f)]
   filter_upwards [hall] with y hy hz hw
   exact l.mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f h hz hw hy
+
+/-- **Near the node, off the node locus, one of the two product charts applies.** Near the
+point of the universal curve over the class of `C` given by the node of `f`, every point `y`
+outside `nodeLocus L` lies in the source of the product chart
+`fibreCoordChart h (l.nodeTripleFst f)` with `l.nodeCoordFst f y ≠ 0`, or in the source of
+`fibreCoordChart h (l.nodeTripleSnd f)` with `l.nodeCoordSnd f y ≠ 0`. -/
+theorem eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus (h : 3 ≤ Fintype.card L) :
+    ∀ᶠ y in 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+      y ∉ nodeLocus L →
+        (y ∈ (fibreCoordChart h (l.nodeTripleFst f)).source ∧
+            l.nodeCoordFst f y ≠ (0 : ℂ)) ∨
+          (y ∈ (fibreCoordChart h (l.nodeTripleSnd f)).source ∧
+            l.nodeCoordSnd f y ≠ (0 : ℂ)) := by
+  filter_upwards [l.eventually_mem_fibreCoordChart_source_nodeTripleFst f hC h,
+    l.eventually_mem_fibreCoordChart_source_nodeTripleSnd f hC h,
+    l.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC]
+    with y h₁ h₂ hN hy
+  by_cases hz : l.nodeCoordFst f y = (0 : ℂ)
+  · have hw : l.nodeCoordSnd f y ≠ (0 : ℂ) := fun hw ↦ hy (hN hz hw)
+    exact .inr ⟨h₂ hw, hw⟩
+  · exact .inl ⟨h₁ hz, hz⟩
 
 end ChartLabels
 
