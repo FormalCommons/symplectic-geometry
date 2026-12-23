@@ -19,6 +19,8 @@ the coordinates `(s, t)` on it by the translation and rotation of each cylinder.
 
 ## Main definitions
 
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderIndexEquiv`: the bijection of cylinder
+  indices induced by an isomorphism of trajectory domains.
 * `SymplecticGeometry.Floer.TrajectoryDomain.puncturedHomeomorph`: the homeomorphism of punctured
   domains induced by an isomorphism of trajectory domains.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderScaling`: the unit by which an isomorphism
@@ -97,17 +99,69 @@ theorem length_eq_of_iso (e : D.toTreeCurve.Iso D'.toTreeCurve) : D.length = D'.
   rw [length_def, length_def, ← TreeCurve.Iso.vertexEquiv_fst_point e 0,
     ← TreeCurve.Iso.vertexEquiv_fst_point e 1, NodalGluing.Iso.dist_vertexEquiv]
 
+/-- **The bijection of cylinder indices** induced by an isomorphism of trajectory domains: the
+index `i` of a cylinder of `D` goes to the same index `i` among the cylinders of `D'`, which has
+as many (`length_eq_of_iso`). The isomorphism carries the `i`-th cylinder of `D` to the
+`cylinderIndexEquiv e i`-th cylinder of `D'` (`vertexEquiv_cylinders`). -/
+def cylinderIndexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) :
+    Fin (D.length + 1) ≃ Fin (D'.length + 1) :=
+  finCongr (congrArg (· + 1) (length_eq_of_iso e))
+
+theorem cylinderIndexEquiv_def (e : D.toTreeCurve.Iso D'.toTreeCurve) :
+    cylinderIndexEquiv e = finCongr (congrArg (· + 1) (length_eq_of_iso e)) :=
+  (rfl)
+
+/-- The bijection of cylinder indices keeps the value of an index. -/
+@[simp]
+theorem val_cylinderIndexEquiv_apply (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) : (cylinderIndexEquiv e i : ℕ) = i :=
+  (rfl)
+
+/-- The inverse bijection of cylinder indices keeps the value of an index. -/
+@[simp]
+theorem val_cylinderIndexEquiv_symm_apply (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (j : Fin (D'.length + 1)) : ((cylinderIndexEquiv e).symm j : ℕ) = j :=
+  (rfl)
+
+/-- The bijection of cylinder indices does not depend on the isomorphism, only on the two
+domains. -/
+theorem cylinderIndexEquiv_congr (e e' : D.toTreeCurve.Iso D'.toTreeCurve) :
+    cylinderIndexEquiv e = cylinderIndexEquiv e' :=
+  (rfl)
+
+variable (D) in
+/-- The identity of a trajectory domain induces the identity of its cylinder indices. -/
+@[simp]
+theorem cylinderIndexEquiv_refl :
+    cylinderIndexEquiv (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) = Equiv.refl _ :=
+  (rfl)
+
+/-- The inverse of an isomorphism of trajectory domains induces the inverse bijection of cylinder
+indices. -/
+@[simp]
+theorem cylinderIndexEquiv_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) :
+    cylinderIndexEquiv e.symm = (cylinderIndexEquiv e).symm :=
+  (rfl)
+
+/-- A composite of isomorphisms of trajectory domains induces the composite bijection of cylinder
+indices. -/
+@[simp]
+theorem cylinderIndexEquiv_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (e' : D'.toTreeCurve.Iso D''.toTreeCurve) :
+    cylinderIndexEquiv (e.trans e') = (cylinderIndexEquiv e).trans (cylinderIndexEquiv e') :=
+  (rfl)
+
 /-- **An isomorphism of trajectory domains carries cylinders to cylinders, in order**: the `i`-th
 cylinder of `D` to the `i`-th cylinder of `D'`. -/
 @[simp]
 theorem vertexEquiv_cylinders (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D.length + 1)) :
     e.toIso.vertexEquiv (D.cylinders i) =
-      D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i) := by
+      D'.cylinders (cylinderIndexEquiv e i) := by
   refine (D'.cylinders_eq_of_isBetween ?_ ?_).symm
   · simpa only [← TreeCurve.Iso.vertexEquiv_fst_point e, NodalGluing.Iso.isBetween_vertexEquiv_iff]
       using D.isBetween_cylinders i
   · simp only [← TreeCurve.Iso.vertexEquiv_fst_point e, NodalGluing.Iso.dist_vertexEquiv,
-      dist_cylinders, Fin.val_cast]
+      dist_cylinders, val_cylinderIndexEquiv_apply]
 
 /-- An isomorphism of trajectory domains carries the cylinder to which a component is attached to
 the cylinder to which its image is attached. -/
@@ -124,7 +178,7 @@ theorem vertexEquiv_attachedCylinder (e : D.toTreeCurve.Iso D'.toTreeCurve) (v :
 is attached. -/
 theorem attachedIndex_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.V) :
     D'.attachedIndex (e.toIso.vertexEquiv v) =
-      Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) (D.attachedIndex v) := by
+      cylinderIndexEquiv e (D.attachedIndex v) := by
   rw [attachedIndex_eq_iff, ← vertexEquiv_attachedCylinder, ← cylinders_attachedIndex,
     vertexEquiv_cylinders]
 
@@ -228,7 +282,7 @@ theorem cylinderCoord_attachmentPoint_vertexEquiv (e : D.toTreeCurve.Iso D'.toTr
 theorem gluedCurveHomeomorph_mk_cylinders_infty (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (i : Fin (D.length + 1)) :
     e.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨D.cylinders i, ∞⟩) =
-      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i), ∞⟩ := by
+      Quotient.mk _ ⟨D'.cylinders (cylinderIndexEquiv e i), ∞⟩ := by
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
     componentDiffeomorph_cylinders_infty, vertexEquiv_cylinders]
 
@@ -237,7 +291,7 @@ the `i`-th cylinder to the point `cylinderScaling e i * z` of the `i`-th cylinde
 theorem gluedCurveHomeomorph_mk_cylinders_coe (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (i : Fin (D.length + 1)) (z : ℂ) :
     e.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨D.cylinders i, (z : OnePoint ℂ)⟩) =
-      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
+      Quotient.mk _ ⟨D'.cylinders (cylinderIndexEquiv e i),
         ((cylinderScaling e i * z : ℂ) : OnePoint ℂ)⟩ := by
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
     componentDiffeomorph_cylinders_coe, vertexEquiv_cylinders]
@@ -247,7 +301,7 @@ theorem gluedCurveHomeomorph_mk_cylinders_coe (e : D.toTreeCurve.Iso D'.toTreeCu
 theorem gluedCurveHomeomorph_mk_cylinders_zero (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (i : Fin (D.length + 1)) :
     e.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) =
-      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
+      Quotient.mk _ ⟨D'.cylinders (cylinderIndexEquiv e i),
         ((0 : ℂ) : OnePoint ℂ)⟩ := by
   rw [gluedCurveHomeomorph_mk_cylinders_coe, mul_zero]
 
@@ -259,7 +313,7 @@ theorem cylinderScaling_refl (i : Fin (D.length + 1)) :
   have h := gluedCurveHomeomorph_mk_cylinders_coe
     (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) i 1
   rw [AuxiliaryIso.toIso_refl, NodalGluing.Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply,
-    id_eq, Fin.cast_eq_self, mul_one] at h
+    id_eq, cylinderIndexEquiv_refl, Equiv.refl_apply, mul_one] at h
   exact Units.ext
     (OnePoint.coe_injective ((D.toTreeCurve.isClosedEmbedding_mk_sigmaMk _).injective h.symm))
 
@@ -270,11 +324,11 @@ theorem cylinderScaling_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Iso D'
     (e' : D'.toTreeCurve.Iso D''.toTreeCurve) (i : Fin (D.length + 1)) :
     cylinderScaling (e.trans e') i =
       cylinderScaling e i *
-        cylinderScaling e' (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i) := by
+        cylinderScaling e' (cylinderIndexEquiv e i) := by
   have h := gluedCurveHomeomorph_mk_cylinders_coe (e.trans e') i 1
   rw [AuxiliaryIso.toIso_trans, NodalGluing.Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply,
     gluedCurveHomeomorph_mk_cylinders_coe, gluedCurveHomeomorph_mk_cylinders_coe, mul_one, mul_one,
-    Fin.cast_cast, ← Units.val_mul, mul_comm] at h
+    cylinderIndexEquiv_trans, Equiv.trans_apply, ← Units.val_mul, mul_comm] at h
   exact Units.ext
     (OnePoint.coe_injective ((D''.toTreeCurve.isClosedEmbedding_mk_sigmaMk _).injective h.symm))
 
@@ -283,7 +337,7 @@ inverse of the unit of the isomorphism on the cylinder of `D` that it comes from
 @[simp]
 theorem cylinderScaling_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) (j : Fin (D'.length + 1)) :
     cylinderScaling e.symm j =
-      (cylinderScaling e (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)).symm j))⁻¹ := by
+      (cylinderScaling e ((cylinderIndexEquiv e).symm j))⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
   have h := cylinderScaling_trans e.symm e j
   rw [AuxiliaryIso.symm_trans_self, cylinderScaling_refl] at h
@@ -362,7 +416,7 @@ with coordinates `z = (s, t)` of the `i`-th cylinder of `D` to the point
 theorem puncturedHomeomorph_cylinderPoint (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (i : Fin (D.length + 1)) (z : ℝ × ℝ) :
     (puncturedHomeomorph e (D.cylinderPoint i z) : GluedCurve D'.data) =
-      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
+      Quotient.mk _ ⟨D'.cylinders (cylinderIndexEquiv e i),
         ((cylinderScaling e i * Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) :
           OnePoint ℂ)⟩ := by
   rw [coe_puncturedHomeomorph_apply, coe_cylinderPoint, gluedCurveHomeomorph_mk_cylinders_coe]
