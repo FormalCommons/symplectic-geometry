@@ -11,7 +11,9 @@ public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
 public import TauCeti.Topology.Homotopy.Homotopic.Homotopy
+import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+import SymplecticGeometry.Topology.CompactOpen
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 import TauCeti.Topology.Homotopy.Homotopic.With
 import TauCeti.Topology.PathComponent
@@ -73,6 +75,15 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   concatenation (`CylinderClass.trans_symm`, `CylinderClass.symm_trans`). These four laws are
   Tau Ceti's `Homotopic.trans_assoc`, `Homotopic.refl_trans`, `Homotopic.trans_refl` and
   `Homotopic.trans_symm`, passed to classes by `CylinderClass.mk_eq_mk_of_homotopic`.
+* Push-forward and the glued torus: classes of cylinders are natural under continuous maps
+  (`ContinuousMap.Homotopy.singularHomologyMap_cylinderHomologyClass`), and the class of two
+  cylinders `w w'` from `x` to `y` is the push-forward of Tau Ceti's class
+  `TauCeti.addCircleProdFundamentalClass 1 1` of the parameter torus along the torus
+  `AddCircle 1 × AddCircle 1 → X` glued from `w` followed by `w'` reversed, with the homotopy
+  parameter as first coordinate
+  (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_singularHomologyMap`).
+  So the relation that defines `CylinderClass` compares two cylinders through the class of the
+  torus glued from them.
 
 The proof that homotopic cylinders have one class sweeps the standard square along the
 homotopy into the singular `3`-cube
@@ -89,6 +100,16 @@ of generalized loops to its two halves by its `3`-cube `addCube`: here the conca
 homotopy parameter, a `3`-cube whose faces are the squares of `w.trans w'`, `w'`, `w` and of
 the constant cylinder at the far end; the two faces across the seam `t = 0`, `t = 1` cancel.
 Both arguments go through `ContinuousMap.Homotopy.exists_d_eq_cylinderChain_of_face`.
+
+The glued torus is reduced, by naturality, to one universal cylinder: the cylinder
+`(s, t) ↦ ([s], t)` of the torus itself, whose square is the identity of the torus read on the unit
+square. Its class is computed by Tau Ceti's `TauCeti.freeLoopTorusClassHom_ofMul_mk`, which reads
+the torus class of a loop of free loops as the class of its triangulated square, and
+`TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap`, which identifies it with the
+push-forward of the parameter torus. The reduction to the universal loop follows Tau Ceti's proof
+of the latter, which reduces to the universal loop of free loops of the torus. The loop of free
+loops is read on `Circle` through `AddCircle.homeomorphCircle`, and the torus it sweeps is
+evaluated by `TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`.
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -213,6 +234,14 @@ theorem cylinderSquare_apply (w : Homotopy x y) (v : Fin 2 → I) :
     w.cylinderSquare v = w (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
   (rfl)
 
+/-- The square of a cylinder pushed forward along `g : C(X, Y)` is the push-forward along `g` of
+its square: if `V p = g (v p)` for every `p`, then `V.cylinderSquare = g ∘ v.cylinderSquare`. -/
+theorem cylinderSquare_eq_comp {Y : Type} [TopologicalSpace Y] {x' y' : C(AddCircle (1 : ℝ), Y)}
+    (g : C(X, Y)) {v : Homotopy x y} {V : Homotopy x' y'} (hV : ∀ p, V p = g (v p)) :
+    V.cylinderSquare = g.comp v.cylinderSquare := by
+  ext z
+  simp [hV]
+
 /-- The two faces of the square of a cylinder across the seam `t = 0`, `t = 1` are the same path. -/
 theorem face_one_one_cylinderSquare (w : Homotopy x y) :
     SingularCube.face 1 1 w.cylinderSquare = SingularCube.face 1 0 w.cylinderSquare := by
@@ -229,6 +258,18 @@ theorem cylinderChain_def (w : Homotopy x y) :
     w.cylinderChain =
       (SingularCube.orderedChain (X := TopCat.of X) w.cylinderSquare (ModuleCat.of ℤ ℤ)).hom 1 :=
   (rfl)
+
+/-- The chain of a cylinder pushed forward along `g : C(X, Y)` is the push-forward along `g` of
+its chain: if `V p = g (v p)` for every `p`, then `g` maps `v.cylinderChain` to
+`V.cylinderChain`. -/
+theorem singularChains_map_f_cylinderChain {Y : Type} [TopologicalSpace Y]
+    {x' y' : C(AddCircle (1 : ℝ), Y)} (g : C(X, Y)) {v : Homotopy x y} {V : Homotopy x' y'}
+    (hV : ∀ p, V p = g (v p)) :
+    ((singularChains ℤ).map (TopCat.ofHom g)).f 2 v.cylinderChain = V.cylinderChain := by
+  rw [cylinderChain_def, cylinderChain_def, cylinderSquare_eq_comp g hV]
+  exact congrArg (fun φ ↦ φ.hom (1 : ℤ))
+    (SingularCube.orderedChain_naturality (X := TopCat.of X) v.cylinderSquare
+      (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
 
 /-- **The boundary of the chain of a cylinder** from `x` to `y` is the circuit chain of `y` minus
 that of `x`. -/
@@ -548,9 +589,120 @@ theorem cylinderHomologyClass_symm_symm (w w' : Homotopy x y) :
   rw [cylinderHomologyClass_swap w w']
   exact eq_neg_of_add_eq_zero_right h
 
+/-! ### Cylinders pushed forward along a map -/
+
+/-- **Classes of cylinders are natural**: if the cylinders `W W'` of `Y` are the push-forwards
+along `g : C(X, Y)` of the cylinders `w w'` of `X`, then the class of `W W'` is the push-forward
+along `g` of the class of `w w'`. -/
+theorem singularHomologyMap_cylinderHomologyClass {Y : Type} [TopologicalSpace Y]
+    {x' y' : C(AddCircle (1 : ℝ), Y)} (g : C(X, Y)) {w w' : Homotopy x y}
+    {W W' : Homotopy x' y'} (hW : ∀ p, W p = g (w p)) (hW' : ∀ p, W' p = g (w' p)) :
+    ContinuousMap.singularHomologyMap ℤ 2 g (w.cylinderHomologyClass w') =
+      W.cylinderHomologyClass W' := by
+  rw [cylinderHomologyClass_def, cylinderHomologyClass_def,
+    HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+  congr 1
+  refine Subtype.ext ?_
+  simp only [coe_cylinderCycle, map_sub, singularChains_map_f_cylinderChain g hW,
+    singularChains_map_f_cylinderChain g hW']
+
 end Homotopy
 
 end ContinuousMap
+
+/-! ### The torus glued from two cylinders -/
+
+namespace SymplecticGeometry
+
+/-- The loop `t ↦ (0, t)` of the torus `AddCircle 1 × AddCircle 1`. -/
+private def torusBaseLoop : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) :=
+  (ContinuousMap.const _ 0).prodMk (ContinuousMap.id _)
+
+private theorem torusBaseLoop_apply (t : AddCircle (1 : ℝ)) : torusBaseLoop t = (0, t) :=
+  (rfl)
+
+/-- The cylinder `(s, t) ↦ ([s], t)` from `torusBaseLoop` to itself, which winds once around the
+first circle of the torus `AddCircle 1 × AddCircle 1`. -/
+private def torusCylinder : ContinuousMap.Homotopy torusBaseLoop torusBaseLoop where
+  toFun p := (AddCircle.ofUnitInterval 1 p.1, p.2)
+  map_zero_left t := by simp [torusBaseLoop]
+  map_one_left t := by simp [torusBaseLoop]
+
+private theorem torusCylinder_apply (p : I × AddCircle (1 : ℝ)) :
+    torusCylinder p = (AddCircle.ofUnitInterval 1 p.1, p.2) :=
+  (rfl)
+
+/-- The circle `s ↦ (t ↦ (t, s))` of free loops of the torus, read on `Circle` through
+`AddCircle.homeomorphCircle`. The torus that it sweeps out is the identity. -/
+private def torusFreeLoop :
+    C(UnitAddCircle, C(Circle, AddCircle (1 : ℝ) × AddCircle (1 : ℝ))) :=
+  ((AddCircle.homeomorphCircle one_ne_zero).arrowCongr (Homeomorph.refl _)).toContinuousMap.comp
+    (ContinuousMap.curry ContinuousMap.prodSwap)
+
+/-- **The class of the winding cylinder is the class of the parameter torus.** -/
+private theorem cylinderHomologyClass_torusCylinder :
+    torusCylinder.cylinderHomologyClass (ContinuousMap.Homotopy.refl torusBaseLoop) =
+      addCircleProdFundamentalClass 1 1 := by
+  set Λ := (genLoopEquivOfUnique (Fin 1)).symm
+    ((AddCircle.zsmulLoop 1 0 1).map torusFreeLoop.continuous)
+  have hz (t : I) : AddCircle.zsmulLoop 1 0 1 t = ((t : ℝ) : UnitAddCircle) := by
+    rw [AddCircle.zsmulLoop_zero_apply_eq_coe, Int.cast_one, one_mul, one_mul]
+  have hΛ (t : I) : torusFreeLoop (t : ℝ) = Λ (fun _ ↦ t) := by
+    simp [Λ, GenLoop.genLoopEquivOfUnique_symm_apply, Path.map_coe, hz]
+  have hmap : freeLoopTorusMap torusFreeLoop = ContinuousMap.id _ := by
+    ext ⟨t, s⟩ <;> simp [torusFreeLoop]
+  have hcube :
+      freeLoopTorusCube (Λ : SingularCube C(Circle, _) 1) = torusCylinder.cylinderSquare := by
+    ext z <;> simp only [freeLoopTorusCube_apply, GenLoop.coe_coe, ← hΛ] <;>
+      simp [torusFreeLoop, torusCylinder_apply, homeomorphCircle_symm_unitToCircle]
+  have h := (freeLoopTorusClassHom_ofMul_mk Λ).symm.trans
+    (freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap Λ torusFreeLoop hΛ)
+  simp only [hmap, ContinuousMap.singularHomologyMap_id, hcube,
+    HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk,
+    ContinuousMap.Homotopy.orderedTriangulation_cylinderSquare] at h
+  have hu : torusCylinder.cylinderCycle (ContinuousMap.Homotopy.refl torusBaseLoop) =
+      ⟨torusCylinder.cylinderChain, by simp⟩ -
+        ⟨(ContinuousMap.Homotopy.refl torusBaseLoop).cylinderChain, by simp⟩ :=
+    Subtype.ext (by simp)
+  have hrefl : ((singularChains ℤ).obj (TopCat.of _)).moduleCatKerHomologyClass
+      (ChainComplex.next_nat_succ 1)
+      ⟨(ContinuousMap.Homotopy.refl torusBaseLoop).cylinderChain, by simp⟩ = 0 := by
+    rw [HomologicalComplex.moduleCatKerHomologyClass_apply,
+      HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
+        (ChainComplex.prev ℕ 2), HomologicalComplex.iCycles_moduleCatCyclesMk]
+    exact ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl torusBaseLoop
+  rw [ContinuousMap.Homotopy.cylinderHomologyClass_def, hu, map_sub, hrefl, sub_zero,
+    HomologicalComplex.moduleCatKerHomologyClass_apply, ← h]
+
+end SymplecticGeometry
+
+namespace ContinuousMap.Homotopy
+
+/-- **The class of two cylinders is the class of the torus glued from them.** Let `w w'` be
+cylinders from `x` to `y`, and let `f : AddCircle 1 × AddCircle 1 → X` be the torus glued from
+`w` followed by `w'` reversed, with the homotopy parameter as first coordinate and the loop
+coordinate as second: `f ([s], t) = (w.trans w'.symm) (s, t)`. Then the class of the cycle
+`w.cylinderChain - w'.cylinderChain` is the push-forward along `f` of the class
+`TauCeti.addCircleProdFundamentalClass 1 1` of the parameter torus, the cross product of the
+circuit class of the first circle with that of the second, with no sign. -/
+theorem cylinderHomologyClass_eq_singularHomologyMap (w w' : Homotopy x y)
+    (f : C(AddCircle (1 : ℝ) × AddCircle (1 : ℝ), X))
+    (hf : ∀ (s : I) (t : AddCircle (1 : ℝ)),
+      f (AddCircle.ofUnitInterval 1 s, t) = w.trans w'.symm (s, t)) :
+    w.cylinderHomologyClass w' =
+      ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
+  have h₀ := cylinderHomologyClass_eq_zero_of_homotopic (Homotopic.trans_symm w')
+  have h := cylinderHomologyClass_trans_trans w w' w'.symm w'.symm
+  rw [cylinderHomologyClass_self, add_zero] at h
+  rw [← h, ← add_zero ((w.trans w'.symm).cylinderHomologyClass (w'.trans w'.symm)), ← h₀,
+    cylinderHomologyClass_add_cylinderHomologyClass, ← cylinderHomologyClass_torusCylinder]
+  refine (singularHomologyMap_cylinderHomologyClass f (fun p ↦ ?_) (fun p ↦ ?_)).symm
+  · rw [torusCylinder_apply, hf]
+  · have h0 := hf 0 p.2
+    rw [AddCircle.ofUnitInterval_zero, apply_zero] at h0
+    rw [refl_apply, refl_apply, torusBaseLoop_apply, h0]
+
+end ContinuousMap.Homotopy
 
 /-! ### The quotient -/
 
