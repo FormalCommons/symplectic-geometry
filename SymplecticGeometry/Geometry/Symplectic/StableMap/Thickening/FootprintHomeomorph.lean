@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
+import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 
 /-!
 # Transverse intersections persist in the thickened spaces
