@@ -222,9 +222,7 @@ theorem tendsto_deriv_flowLine_atBot (i : Fin (x.domain.length + 1)) :
 /-! ### Joint continuity on the punctured domain -/
 
 /-- **A variation is jointly continuous on the punctured domain**: `(τ, z) ↦ u τ z` is continuous
-on `ℝ × C°`. On a cylinder it is smooth in `(τ, s, t)` and `1`-periodic in `t`, so continuous
-in `τ` and the point of `ℂˣ`; on a component that is not a cylinder it is smooth; and these
-pieces glue over the nodes of the punctured domain. -/
+on `ℝ × C°`, across the nodes between components as well as on each cylinder and each sphere. -/
 theorem continuous_uncurry_u : Continuous fun p : ℝ × x.domain.punctured ↦ v.u p.1 p.2 := by
   refine x.domain.continuous_prod_punctured_of_continuousAt
     (fun p ↦ x.domain.normalizationMap (v.u p.1) (v.u p.1 (x.domain.cylinderPoint 0 0)) p.2)
