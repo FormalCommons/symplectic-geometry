@@ -382,12 +382,7 @@ theorem hurewiczIntHom_transportAlong_vsub_eq_cylinderHomologyClass
       (fun s t ↦ by simp) D,
     add_zero, hurewiczIntHom_transportAlong_vsub_of_forall_eq F₀ h₀ D]
 
-end TauCeti.Floer.RawCap
 /-! ### Two cylinders from a constant loop -/
-
-namespace TauCeti.Floer.RawCap
-
-variable {X : Type} [TopologicalSpace X] {m : X}
 
 /-- **Carrying a raw cap along two cylinders from a constant loop.** Let `F` and `F'` be free
 homotopies of loops from the constant loop at `m` to a loop `γ` at `y`, and `D` a raw cap of the
