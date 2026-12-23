@@ -174,14 +174,6 @@ theorem simplexCoord_spherePoint (ℓ : Fin (D.length + 1) → SimplexFlowLine n
   dsimp only
   rw [alongCylinders_spherePoint]
 
-/-- The simplex coordinate given by flow lines is continuous on the punctured domain. -/
-@[fun_prop]
-theorem continuous_simplexCoord (ℓ : Fin (D.length + 1) → SimplexFlowLine n) :
-    Continuous (D.simplexCoord ℓ) := by
-  rw [simplexCoord_def]
-  exact continuous_subtypeVal.comp (continuousOn_iff_continuous_domRestrict.1
-    (D.continuousOn_alongCylinders fun i ↦ (ℓ i).curve.continuous))
-
 /-- **The simplex coordinate given by flow lines with a parameter.** For a locally compact space
 `Y` and flow lines `ℓ y i` whose points `ℓ y i s` depend jointly continuously on `(y, s)`, the
 simplex coordinate `(y, z) ↦ simplexCoord (ℓ y) z` is continuous on `Y × C°`. -/
@@ -194,6 +186,14 @@ theorem continuous_prod_simplexCoord {Y : Type*} [TopologicalSpace Y] [LocallyCo
     (D.continuous_prod_alongCylinders (c := fun y i s ↦ (ℓ y i).curve s) fun i ↦ ?_)
   exact continuous_induced_rng.2 (by simpa only [Function.comp_def,
     SimplexFlowLine.coe_curve_apply] using hℓ i)
+
+/-- The simplex coordinate given by flow lines is continuous on the punctured domain. -/
+@[fun_prop]
+theorem continuous_simplexCoord (ℓ : Fin (D.length + 1) → SimplexFlowLine n) :
+    Continuous (D.simplexCoord ℓ) :=
+  (D.continuous_prod_simplexCoord (Y := Unit) (ℓ := fun _ ↦ ℓ)
+    fun i ↦ (ℓ i).continuous.comp continuous_snd)
+    |>.comp ((continuous_const (y := ())).prodMk continuous_id)
 
 end TrajectoryDomain
 

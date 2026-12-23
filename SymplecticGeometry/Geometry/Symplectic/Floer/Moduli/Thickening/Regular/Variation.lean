@@ -223,40 +223,9 @@ theorem tendsto_deriv_flowLine_atBot (i : Fin (x.domain.length + 1)) :
 
 /-- **A variation is jointly continuous on the punctured domain**: `(τ, z) ↦ u τ z` is continuous
 on `ℝ × C°`, across the nodes between components as well as on each cylinder and each sphere. -/
-theorem continuous_uncurry_u : Continuous fun p : ℝ × x.domain.punctured ↦ v.u p.1 p.2 := by
-  refine x.domain.continuous_prod_punctured_of_continuousAt
-    (fun p ↦ x.domain.normalizationMap (v.u p.1) (v.u p.1 (x.domain.cylinderPoint 0 0)) p.2)
-    (fun τ z hz ↦ (x.domain.normalizationMap_of_mem _ _ hz).symm) fun τ w z hz ↦ ?_
-  by_cases hw : w ∈ range x.domain.cylinders
-  · obtain ⟨i, rfl⟩ := hw
-    have hz' := x.domain.mk_mem_punctured_iff.1 hz i
-    obtain ⟨w, rfl⟩ := OnePoint.ne_infty_iff_exists.1 fun h ↦ hz'.2 (h ▸ rfl)
-    have hw0 : w ≠ 0 := fun h ↦ hz'.1 (h ▸ rfl)
-    -- The family on the cylinder `i`, in the cylindrical coordinates `(s, t) ∈ ℝ × S¹`.
-    let H : ℝ × (ℝ × AddCircle (1 : ℝ)) → M := fun q ↦
-      v.u q.1 ⟨Quotient.mk _ ⟨x.domain.cylinders i, ((Complex.cylinderExp q.2 : ℂ) : OnePoint ℂ)⟩,
-        x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩
-    have hH : Continuous H := by
-      refine (IsOpenQuotientMap.id.prodMap (IsOpenQuotientMap.id.prodMap
-        (QuotientAddGroup.isOpenQuotientMap_mk
-          (N := AddSubgroup.zmultiples (1 : ℝ))))).continuous_comp_iff.1 ?_
-      have he : H ∘ Prod.map id (Prod.map id QuotientAddGroup.mk) =
-          fun p ↦ v.u p.1 (x.domain.cylinderPoint i p.2) :=
-        funext fun p ↦ congrArg (v.u p.1) (Subtype.ext (x.domain.coe_cylinderPoint i p.2).symm)
-      rw [he]
-      exact (v.contMDiff_cylinder i).continuous
-    refine ((Topology.IsOpenEmbedding.id.prodMap OnePoint.isOpenEmbedding_coe).continuousAt_iff
-      (x := (τ, w))).1 ?_
-    refine (hH.continuousAt.comp (continuousAt_fst.prodMk
-      ((Complex.continuousAt_cylinderCoord hw0).comp continuousAt_snd))).congr ?_
-    filter_upwards [continuousAt_snd.preimage_mem_nhds (isOpen_compl_singleton.mem_nhds hw0)]
-      with q hq
-    refine (x.domain.normalizationMap_eq_of_mk_eq _ _ ?_).symm
-    simp only [Function.comp_apply, Prod.map_snd]
-    rw [Complex.cylinderExp_cylinderCoord hq]
-  · refine ((StableMap.isSmoothFamily_iff.1 v.isSmoothFamily_sphere ⟨w, hw⟩).continuous
-      |>.continuousAt).congr (Filter.Eventually.of_forall fun q ↦ ?_)
-    exact (x.domain.normalizationMap_eq_of_mk_eq _ _ (x.domain.coe_spherePoint hw q.2).symm).symm
+theorem continuous_uncurry_u : Continuous fun p : ℝ × x.domain.punctured ↦ v.u p.1 p.2 :=
+  x.domain.continuous_prod_punctured (fun i ↦ (v.contMDiff_cylinder i).continuous) fun w hw ↦
+    (StableMap.isSmoothFamily_iff.1 v.isSmoothFamily_sphere ⟨w, hw⟩).continuous
 
 /-- **The simplex coordinate along a variation is jointly continuous**: the simplex coordinate
 given by the flow lines of the variation at `τ`, `(τ, z) ↦ simplexCoord (flowLine v τ) z`, is
