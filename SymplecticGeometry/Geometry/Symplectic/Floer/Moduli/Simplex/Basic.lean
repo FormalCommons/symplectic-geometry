@@ -93,6 +93,10 @@ simplex that index broken trajectories do not involve Floer data, and are in
 * `Floer.JHSimplex.contMDiffOn_extend_H`, `Floer.JHSimplex.contMDiff_H`: the Hamiltonians are
   smooth along smooth maps into the simplex, the time and `M`, read through the extension of
   `H` by `0` off the simplex or for a map with values in the simplex.
+* `Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`: for maps `c` into the simplex
+  and `γ` into `M`, both continuous at `x₀`, the structure `σ.J (c x)` at `γ x`, read in the
+  tangent coordinates at `γ x₀`, is continuous at `x₀`, through the smooth extension of `σ.J`
+  read in the chart at `γ x₀`.
 
 ## References
 
@@ -269,6 +273,40 @@ theorem contMDiff_H (σ : JHSimplex ω n) (hk : k ≤ (⊤ : ℕ∞)) {g : N →
   rw [Subtype.val_injective.extend_apply]
 
 end Smooth
+
+/-- **Continuity in tangent coordinates of the structures of a family over the simplex.** Let
+`c : X → orderPolytope (Fin n)` and `γ : X → M` be continuous at `x₀`. Then the structure of the
+point `c x` of the simplex at the point `γ x` of `M`, read in the tangent coordinates at `γ x₀`, is
+continuous at `x₀`. -/
+theorem continuousAt_inCoordinates_toEndomorphism_J (σ : JHSimplex ω n) {X : Type*}
+    [TopologicalSpace X] {c : X → orderPolytope (Fin n)} {γ : X → M} {x₀ : X}
+    (hc : ContinuousAt c x₀) (hγ : ContinuousAt γ x₀) :
+    ContinuousAt (fun x ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
+      (γ x₀) (γ x) (γ x₀) (γ x) ((σ.J (c x)).toEndomorphism (γ x))) x₀ := by
+  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
+  have hsrc : ∀ᶠ x in 𝓝 x₀, γ x ∈ (extChartAt I (γ x₀)).source :=
+    hγ.preimage_mem_nhds (extChartAt_source_mem_nhds (γ x₀))
+  -- The reading of the extension `J'` in the chart at `γ x₀`, at the point of `γ x` in the chart,
+  -- is continuous at `x₀` ...
+  have hcont : ContinuousAt (fun x ↦ Floer.almostComplexInChartAt I (γ x₀)
+      (fun z ↦ (J' z).almostComplexStructureAt) ((c x : Fin n → ℝ), extChartAt I (γ x₀) (γ x)))
+      x₀ :=
+    (continuousWithinAt_univ _ _).1 <| ((hJ' (γ x₀)).continuousOn.continuousWithinAt
+      ⟨(c x₀).property, mem_extChartAt_target (γ x₀)⟩).comp_of_preimage_mem_nhdsWithin
+      ((continuous_subtypeVal.continuousAt.comp hc).prodMk
+        ((continuousAt_extChartAt (γ x₀)).comp hγ)).continuousWithinAt
+      (by
+        rw [nhdsWithin_univ]
+        filter_upwards [hsrc] with x hx
+        exact ⟨(c x).property, (extChartAt I (γ x₀)).map_source hx⟩)
+  -- ... and near `x₀`, where `γ x` lies in the chart, it is the structure in tangent coordinates.
+  refine hcont.congr ?_
+  filter_upwards [hsrc] with x hx
+  ext v
+  rw [← SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt,
+    Floer.almostComplexInChartAt_apply, (extChartAt I (γ x₀)).left_inv hx, hJ'σ,
+    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
 
 /-- The Hamiltonian of a family at a vertex is smooth jointly in the time and the point of `M`. -/
 theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
