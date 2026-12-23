@@ -64,6 +64,8 @@ the isomorphism `hr.isoToPLCell` is realized in barycentric coordinates by the m
 * `SymplecticGeometry.PLCell.IsCompatible.boundary_fundamentalChain`: its boundary is the sum of
   the fundamental chains for `r` of the images of `z` under the incidence maps of `X` to the
   strata of codimension one.
+* `IsCompatible.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`:
+  the transport of `z` to `hr.toPLCell` has the singular class of `z`.
 * `SymplecticGeometry.PLCell.IsCompatible.d_singularChainComplexπ_fundamentalSingularChainOn`,
   `SymplecticGeometry.PLCell.IsCompatible.homologyπ_fundamentalSingularChainOn`: that singular
   chain is a relative cycle of `X.closedStratumPair s`, whose class is
@@ -211,6 +213,20 @@ theorem d_singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx) (z : X.o
         (hr.fundamentalSingularChainOn s z)) = 0 :=
   PLCell.d_singularChainComplexπ_fundamentalSingularChainOn (X := hr.toPLCell) s _ j
 
+/-- The transport of `z : X.orientation s` along `hr.isoToPLCell` to the orientation module of `s`
+in `hr.toPLCell` has the same class as `z` in the singular homology of `X.closedStratumPair s`. -/
+theorem orientationEquivSingularHomology_isoToPLCell_orientationEquiv (s : X.Idx)
+    (z : X.orientation s) :
+    hr.toPLCell.orientationEquivSingularHomology s
+        (hr.isoToPLCell.orientationEquiv (t := s) (by simp) z) =
+      X.orientationEquivSingularHomology s z := by
+  have h := Iso.orientationEquivSingularHomology_orientationEquiv hr.isoToPLCell (t := s)
+    (by simp) rfl rfl z
+  rw [closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h
+  simp only [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_inv,
+    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply] at h
+  exact h
+
 /-- **The fundamental chain for a compatible retriangulation represents the orientation class.**
 The class in the singular homology of `X.closedStratumPair s` of the relative cycle given by the
 fundamental singular chain of `z` for `r` in the closed stratum of `s` is the image of `z` under
@@ -226,12 +242,7 @@ theorem homologyπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) 
       X.orientationEquivSingularHomology s z := by
   have h := PLCell.homologyπ_fundamentalSingularChainOn (X := hr.toPLCell) s
     (hr.isoToPLCell.orientationEquiv (t := s) (by simp) z)
-  have h' := Iso.orientationEquivSingularHomology_orientationEquiv hr.isoToPLCell (t := s)
-    (by simp) rfl rfl z
-  rw [closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h'
-  simp only [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_inv,
-    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply] at h'
-  exact h.trans h'
+  exact h.trans (hr.orientationEquivSingularHomology_isoToPLCell_orientationEquiv s z)
 
 /-- The fundamental singular chain of `s` for `r` and the fundamental singular chain of `s`, both
 in the closed stratum of `s`, are **homologous relative to the strata below `s`**: as relative

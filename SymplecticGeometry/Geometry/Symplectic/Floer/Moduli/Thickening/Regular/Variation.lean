@@ -59,6 +59,13 @@ exponential weight at the ends; the library asks instead for smooth variations t
   (`Variation.cylinderFaceMap_eq_faceMap`); it is jointly smooth
   (`Variation.contMDiff_cylinderFaceMap`), lies in `M × S¹ × Δᵏ` for an injective `e`, and is the
   map of `x` read through the face at `τ = 0` (`Variation.cylinderFaceMap_zero`).
+* `Floer.ThickenedTrajectory.Variation.sphereFaceMap v e hw`: the family read through the face `e`
+  on a component of the domain that is not a cylinder, as a map of `(τ, z)`, the value of
+  `Floer.TrajectoryDomain.faceMap` at `u τ` and the flow lines at `τ`
+  (`Variation.sphereFaceMap_eq_faceMap`), whose last two coordinates depend on `τ` only
+  (`Variation.sphereFaceMap_def`); it is jointly smooth (`Variation.contMDiff_sphereFaceMap`),
+  lies in `M × S¹ × Δᵏ` for an injective `e`, and is the map of `x` read through the face at
+  `τ = 0` (`Variation.sphereFaceMap_zero`).
 * `Floer.ThickenedTrajectory.Variation.const x`: the constant variation, whose variation of `u`
   vanishes (`Variation.cylinderVariation_const`).
 
@@ -300,13 +307,13 @@ theorem cylinderFaceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
 /-- The family read through a face on a cylinder, at the parameter `τ` and the point `y` of the
 cylinder `i`, is the map `TrajectoryDomain.faceMap` of `v.u τ` and the simplex coordinate of the
 flow lines `v.flowLine τ`, at the point `y` of that cylinder. -/
+@[simp]
 theorem cylinderFaceMap_eq_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (τ : ℝ) (y : ℝ × ℝ) :
     v.cylinderFaceMap e i (τ, y) = x.domain.faceMap (v.u τ)
       (x.domain.simplexCoord (v.flowLine τ)) e (x.domain.cylinderPoint i y) := by
-  rw [cylinderFaceMap_def, TrajectoryDomain.faceMap_def,
-    TrajectoryDomain.cylinderCoord_cylinderPoint, TrajectoryDomain.simplexCoord_cylinderPoint,
-    SimplexFlowLine.coe_curve_apply]
+  rw [cylinderFaceMap_def, TrajectoryDomain.faceMap_cylinderPoint,
+    TrajectoryDomain.simplexCoord_cylinderPoint, SimplexFlowLine.coe_curve_apply]
 
 @[simp]
 theorem fst_cylinderFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
@@ -357,6 +364,93 @@ theorem cylinderFaceMap_zero {k : ℕ} (e : Fin (k + 1) → Fin (n + 1))
     (i : Fin (x.domain.length + 1)) (y : ℝ × ℝ) :
     v.cylinderFaceMap e i (0, y) = x.faceMap e (x.domain.cylinderPoint i y) := by
   rw [cylinderFaceMap_eq_faceMap, u_zero, flowLine_zero, PreTrajectory.domain_faceMap]
+
+/-! ### The family read through a face on a sphere -/
+
+/-- **The family of a variation read through a face on a sphere**: at the parameter `τ` and the
+point `z` of a component `w` of the domain that is not a cylinder, the map
+`TrajectoryDomain.faceMap` of `v.u τ` and the simplex coordinate of the flow lines `v.flowLine τ`,
+read through the face `e` at the point `z` of `w`. At `τ = 0` it is the map of `x` read through
+the face on that component (`Variation.sphereFaceMap_zero`). -/
+def sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (p : ℝ × OnePoint ℂ) :
+    M × AddCircle (1 : ℝ) × (Fin k → ℝ) :=
+  x.domain.faceMap (v.u p.1) (x.domain.simplexCoord (v.flowLine p.1)) e
+    (x.domain.spherePoint hw p.2)
+
+/-- The family read through a face on a sphere, at the parameter `τ` and the point `z` of the
+component `w`, is the map `TrajectoryDomain.faceMap` of `v.u τ` and the simplex coordinate of the
+flow lines `v.flowLine τ`, at the point `z` of that component. -/
+theorem sphereFaceMap_eq_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (τ : ℝ) (z : OnePoint ℂ) :
+    v.sphereFaceMap e hw (τ, z) = x.domain.faceMap (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
+      e (x.domain.spherePoint hw z) :=
+  (rfl)
+
+/-- The family read through a face on a sphere is the triple of the map `v.u τ` there, the circle
+coordinate of the point of attachment of the component, and the point of the flow line of the
+cylinder it is attached to at the time of that point, read in the face `e`: the last two
+coordinates depend on `τ` only. -/
+theorem sphereFaceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (p : ℝ × OnePoint ℂ) :
+    v.sphereFaceMap e hw p =
+      (v.u p.1 (x.domain.spherePoint hw p.2),
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).2,
+        simplexFaceRetract e (v.flowLine p.1 (x.domain.attachedIndex w)
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).1)) := by
+  rw [← Prod.mk.eta (p := p), sphereFaceMap_eq_faceMap, TrajectoryDomain.faceMap_def,
+    TrajectoryDomain.cylinderCoord_spherePoint, TrajectoryDomain.simplexCoord_spherePoint,
+    SimplexFlowLine.coe_curve_apply]
+
+@[simp]
+theorem fst_sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (p : ℝ × OnePoint ℂ) :
+    (v.sphereFaceMap e hw p).1 = v.u p.1 (x.domain.spherePoint hw p.2) := by
+  rw [sphereFaceMap_def]
+
+@[simp]
+theorem fst_snd_sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (p : ℝ × OnePoint ℂ) :
+    (v.sphereFaceMap e hw p).2.1 = (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).2 := by
+  rw [sphereFaceMap_def]
+
+@[simp]
+theorem snd_snd_sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (p : ℝ × OnePoint ℂ) :
+    (v.sphereFaceMap e hw p).2.2 = simplexFaceRetract e (v.flowLine p.1
+      (x.domain.attachedIndex w) (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).1) := by
+  rw [sphereFaceMap_def]
+
+/-- The family read through a face on a sphere is jointly smooth in the parameter and the point
+of the sphere. -/
+theorem contMDiff_sphereFaceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) :
+    ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin k → ℝ))) (⊤ : ℕ∞)
+      (v.sphereFaceMap e hw) := by
+  have hℓ : ContDiff ℝ (⊤ : ℕ∞) fun τ : ℝ ↦ simplexFaceRetract e (v.flowLine τ
+      (x.domain.attachedIndex w) (OnePoint.cylinderCoord (x.domain.attachmentPoint w)).1) :=
+    (contDiff_simplexFaceRetract e).comp
+      ((v.contDiff_flowLine_apply _).comp (contDiff_id.prodMk contDiff_const))
+  rw [show v.sphereFaceMap e hw = _ from funext (v.sphereFaceMap_def e hw)]
+  exact (StableMap.isSmoothFamily_iff.1 v.isSmoothFamily_sphere ⟨w, hw⟩).prodMk
+    (contMDiff_const.prodMk (hℓ.contMDiff.comp contMDiff_fst))
+
+/-- For an injective `e`, the family read through the face `e` on a sphere takes its values in
+`M × S¹ × Δᵏ`. -/
+theorem sphereFaceMap_mem_range_simplexIncl {k : ℕ} {e : Fin (k + 1) → Fin (n + 1)}
+    (he : Function.Injective e) {w : x.domain.V} (hw : w ∉ range x.domain.cylinders)
+    (p : ℝ × OnePoint ℂ) :
+    v.sphereFaceMap e hw p ∈ range (simplexIncl M k) := by
+  rw [range_simplexIncl, sphereFaceMap_def]
+  exact ⟨mem_univ _, mem_univ _, mapsTo_simplexFaceRetract he
+    ((v.flowLine p.1 _).apply_mem_orderPolytope _)⟩
+
+/-- At `τ = 0` the family read through a face on a sphere is the map of `x` read through that
+face on the sphere. -/
+theorem sphereFaceMap_zero {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {w : x.domain.V}
+    (hw : w ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    v.sphereFaceMap e hw (0, z) = x.faceMap e (x.domain.spherePoint hw z) := by
+  rw [sphereFaceMap_eq_faceMap, u_zero, flowLine_zero, PreTrajectory.domain_faceMap]
 
 /-! ### The constant variation -/
 

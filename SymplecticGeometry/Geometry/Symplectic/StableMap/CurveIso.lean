@@ -9,9 +9,9 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeri
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
+import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
 import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionSmoothness
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
 # The Cauchy–Riemann operator, its linearization and regularity under isomorphisms of curves
@@ -30,7 +30,8 @@ real derivative `TauCeti.NodalGluing.Iso.realMFDeriv` of `e`.
   `Σ i, C i` as a complex manifold;
 * `SymplecticGeometry.StableMap.delbar_comp_iso`: `∂bar_J (u' ∘ e) (z) = ∂bar_J u' (e z) ∘ de_z`
   for every map `u'` from the normalization of the target curve, with no differentiability
-  hypothesis, since both sides vanish where `u'` is not differentiable;
+  hypothesis, by
+  `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt`;
 * `SymplecticGeometry.StableMap.linearization_comp_iso`: if perturbation terms `η` and `η'` on
   the two normalizations are related by `e`, so that `η` at `v ∘ e` and `z` is `η'` at `v` and
   `e z` followed by `de_z`, then along a smooth family `t ↦ (u' t, ε t)` the vertical
@@ -48,9 +49,9 @@ real derivative `TauCeti.NodalGluing.Iso.realMFDeriv` of `e`.
   `SymplecticGeometry.StableMap.IsSmoothFamily.comp_iso`. The converse applies the forward
   direction to `e.symm`.
 
-Reading `∂bar_J` on the whole normalization lets Tau Ceti's
-`TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right` apply to `e` itself, so that no
-component reading of `e` is needed.
+Reading `∂bar_J` on the whole normalization lets
+`TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt` apply to `e`
+itself, so that no component reading of `e` is needed.
 
 ## References
 
@@ -99,17 +100,11 @@ theorem delbar_comp_iso (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') (u' : (Σ j, C'
     (z : Σ i, C i) :
     delbar J (u' ∘ e) z = (delbar J u' (e z)).comp (e.realMFDeriv z) := by
   -- Both sides are read on the whole normalizations; the tangent spaces there and on the
-  -- components are both `ℂ` by definition, so the two closing steps below typecheck.
+  -- components are both `ℂ` by definition, so the closing step below typechecks.
   rw [← cauchyRiemannSection_sigma_eq_delbar, ← cauchyRiemannSection_sigma_eq_delbar,
     e.realMFDeriv_def]
-  by_cases hu : MDifferentiableAt 𝓘(ℝ, ℂ) I u' (e z)
-  · exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right hu (e.isPseudoholomorphicAt z)
-  · have hu' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I (u' ∘ e) z :=
-      ((e.isLocalDiffeomorph_real z).mdifferentiableAt_comp_iff (g := u') (I' := I)
-        (by simp)).not.mpr hu
-    rw [cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hu',
-      cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hu]
-    exact (ContinuousLinearMap.zero_comp _).symm
+  exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt
+    (e.isPseudoholomorphicAt z) (e.isLocalDiffeomorph_real z) (by simp) u'
 
 /-- **The vertical linearization under an isomorphism of nodal curves.** Let `e` be an
 isomorphism of nodal curves, and let the perturbation terms `η` and `η'` be related by `e`: for

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -18,14 +19,22 @@ segment of `α` that does not lie over a puncture
 (`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), so a point of the
 punctured domain (`Floer.ThickenedTrajectory.extraMarkPoint`), and the map of `x`, read through the
 face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the divisor of `α`
-(`Floer.ThickenedTrajectory.faceMap_mem_divisor`). On a cylinder the mark is the point of some
-coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and then lies at `e^{2π(s + i t)}`
-on its component of the segment (`snd_marking_point_inr_eq_of_cylinderPoint_eq`); on a sphere it
-is the point
+(`Floer.ThickenedTrajectory.faceMap_mem_divisor`), away from its essential boundary
+(`Floer.ThickenedTrajectory.faceMap_notMem_essBoundary`). On a cylinder the mark is the point of
+some coordinates `(s, t)` (`exists_cylinderPoint_eq_extraMarkPoint`), and then lies at
+`e^{2π(s + i t)}` on its component of the segment (`snd_marking_point_inr_eq_of_cylinderPoint_eq`);
+on a sphere it is the point
 `spherePoint` of its position (`spherePoint_eq_extraMarkPoint`); in both cases the map read
 through the face on that component is transverse to the divisor at the mark and sends it into
 the divisor (`isTransverseAt_cylinder_extraMark`, `faceMap_cylinderPoint_mem_divisor`,
 `isTransverseAt_sphere_extraMark`, `faceMap_spherePoint_mem_divisor`).
+
+For `y = (s, t)`, the point `e^{2π(s + i t)}` of the component of the `k`-th extra mark of `α` in
+the normalization of the segment is `Floer.ThickenedTrajectory.cylinderMarkPoint x α k y`. When
+the mark lies on the cylinder `i`, this point lies over the point of coordinates `y` of the
+cylinder (`coe_cylinderPoint_eq_mk_segmentIncl_cylinderMarkPoint`), it is the mark at the
+coordinates of the mark (`cylinderMarkPoint_eq_point_inr`), and `y ↦ cylinderMarkPoint x α k y` is
+continuous and open, since `(s, t) ↦ e^{2π(s + i t)}` is (`Complex.isOpenMap_cylinderExp`).
 
 The divisor has a chart at each of its points, so a map whose derivative there has rank
 at most one is not transverse to it
@@ -125,6 +134,17 @@ theorem faceMap_mem_divisor (α : A) (k : Fin α.val.2.r) :
     x.faceMap α.val.fst.val.e (x.extraMarkPoint α k) ∈ simplexIncl M _ '' α.val.2.divisor :=
   (x.mem_divisor_iff α _ ⟨_, mem_range_self _, rfl⟩).2 ⟨k, rfl⟩
 
+/-- **The map sends each extra mark off the essential boundary of the divisor.** At the extra
+mark `k` of a datum `α`, the map of `x` read through the face of the place of `α` takes a value
+outside the essential boundary of the divisor of `α`. -/
+theorem faceMap_notMem_essBoundary (α : A) (k : Fin α.val.2.r) :
+    x.faceMap α.val.fst.val.e (x.extraMarkPoint α k) ∉
+      simplexIncl M _ '' essBoundary I α.val.2.divisor := by
+  rw [← ThickeningDatum.essBoundary_def]
+  refine Set.disjoint_left.1 (x.disjoint_closure_essBoundary α) (subset_closure ⟨_, ?_, rfl⟩)
+  rw [mem_ofPred_eq, coe_extraMarkPoint]
+  exact mem_image_of_mem _ (mem_range_self _)
+
 /-- If the `k`-th extra mark of `α` lies on the cylinder `i`, it is the point of that cylinder of
 some coordinates `(s, t)`. -/
 theorem exists_cylinderPoint_eq_extraMarkPoint (α : A) (k : Fin α.val.2.r)
@@ -199,6 +219,75 @@ theorem snd_marking_point_inr_eq_of_cylinderPoint_eq
     have hz0 : z ≠ 0 := fun h0' ↦ h0 (by rw [hz, h0'])
     rw [hPeq, hz, TrajectoryDomain.cylinderCoord_mk_cylinders] at hc
     rw [← hc, Complex.cylinderExp_cylinderCoord hz0]
+
+/-! #### The point of the component of a mark at coordinates of a cylinder -/
+
+section CylinderMarkPoint
+
+variable (α k)
+
+/-- **The point of the component of an extra mark at coordinates `(s, t)`.** For the `k`-th extra
+mark of a datum `α` and `y = (s, t)`, the point `e^{2π(s + i t)}` of the component of the mark in
+the normalization of the segment of `α`. When the mark lies on the cylinder `i`, this point lies
+over the point of coordinates `y` of that cylinder
+(`coe_cylinderPoint_eq_mk_segmentIncl_cylinderMarkPoint`). -/
+noncomputable def cylinderMarkPoint (y : ℝ × ℝ) :
+    Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ :=
+  ⟨((x.marking α).point (.inr k)).1,
+    ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
+
+theorem cylinderMarkPoint_def (y : ℝ × ℝ) :
+    x.cylinderMarkPoint α k y = ⟨((x.marking α).point (.inr k)).1,
+      ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :=
+  (rfl)
+
+@[simp]
+theorem fst_cylinderMarkPoint (y : ℝ × ℝ) :
+    (x.cylinderMarkPoint α k y).1 = ((x.marking α).point (.inr k)).1 := by
+  rw [cylinderMarkPoint_def]
+
+@[simp]
+theorem snd_cylinderMarkPoint (y : ℝ × ℝ) :
+    (x.cylinderMarkPoint α k y).2 =
+      ((Complex.cylinderExp (y.1, (y.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
+  rw [cylinderMarkPoint_def]
+
+@[fun_prop]
+theorem continuous_cylinderMarkPoint : Continuous (x.cylinderMarkPoint α k) := by
+  simp_rw [funext (x.cylinderMarkPoint_def α k)]
+  exact continuous_sigmaMk.comp (OnePoint.contMDiff_coe_cylinderExp_mk (n := 0)).continuous
+
+/-- The map `(s, t) ↦ e^{2π(s + i t)}` into the component of an extra mark is open. -/
+theorem isOpenMap_cylinderMarkPoint : IsOpenMap (x.cylinderMarkPoint α k) := by
+  simp_rw [funext (x.cylinderMarkPoint_def α k)]
+  exact (isOpenMap_sigmaMk.comp OnePoint.isOpenEmbedding_coe.isOpenMap).comp
+    (Complex.isOpenMap_cylinderExp.comp (IsOpenMap.id.prodMap
+      (QuotientAddGroup.isOpenMap_coe (N := AddSubgroup.zmultiples (1 : ℝ)))))
+
+variable {α k}
+  (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+    ((x.marking α).point (.inr k))).1 = x.domain.cylinders i)
+include hk
+
+/-- When the `k`-th extra mark of `α` lies on the cylinder `i`, the point `cylinderMarkPoint` at
+`y` lies over the point of coordinates `y` of that cylinder. -/
+theorem coe_cylinderPoint_eq_mk_segmentIncl_cylinderMarkPoint (y : ℝ × ℝ) :
+    (x.domain.cylinderPoint i y : GluedCurve x.domain.data) = Quotient.mk _
+      (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        (x.cylinderMarkPoint α k y)) := by
+  rw [TrajectoryDomain.coe_cylinderPoint, cylinderMarkPoint_def,
+    TrajectoryDomain.segmentIncl_mk (x.start_lt_stop α) ((x.marking α).point (.inr k)).1]
+  rw [← hk, TrajectoryDomain.fst_segmentIncl]
+
+/-- When the `k`-th extra mark of `α` lies on the cylinder `i` at the point of coordinates `y`,
+the point `cylinderMarkPoint` at `y` is the mark. -/
+theorem cylinderMarkPoint_eq_point_inr {y : ℝ × ℝ}
+    (hy : x.domain.cylinderPoint i y = x.extraMarkPoint α k) :
+    x.cylinderMarkPoint α k y = (x.marking α).point (.inr k) := by
+  rw [cylinderMarkPoint_def]
+  exact Sigma.ext rfl (heq_of_eq (x.snd_marking_point_inr_eq_of_cylinderPoint_eq hk hy).symm)
+
+end CylinderMarkPoint
 
 end Cylinder
 
