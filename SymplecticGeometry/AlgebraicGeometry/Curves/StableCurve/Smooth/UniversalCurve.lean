@@ -81,10 +81,12 @@ near that point, a product of a cross ratio of the base point and one of the pre
 the four marks form two pairs of equal coordinates instead, such a cross ratio, if finite, is near
 the point a product of two cross ratios, each with three marks of distinct coordinates, through
 a mark of the triple whose coordinate differs from both
-(`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). As in `Smooth/Moduli.lean`, the
-instances on the base are scoped, and the structure on `curveSmoothLocus L` is given directly
-rather than through charts of `Moduli (Option L)`. The hypothesis `3 ≤ Fintype.card L` is a `Fact`
-instance: for two labels the smooth locus is a single point, which has no chart of this model.
+(`exists_apply_eq_crossRatioOfPair_factors_of_two_pairs`). At most one label shares the coordinate
+of the new mark, so these three cases cover every finite cross ratio with the new mark. As in
+`Smooth/Moduli.lean`, the instances on the base are scoped, and the structure on
+`curveSmoothLocus L` is given directly rather than through charts of `Moduli (Option L)`. The
+hypothesis `3 ≤ Fintype.card L` is a `Fact` instance: for two labels the smooth locus is a
+single point, which has no chart of this model.
 
 The complex structure of the fibres comes last. In the product chart at a point `y` and the chart
 of `Moduli L` at `proj y`, the projection is the first projection, so its differential at `y` is
@@ -168,6 +170,8 @@ along the fibres is read off for functions built from fibre coordinates.
 * `SymplecticGeometry.StableCurve.contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs`: so
   is a finite cross ratio of four marks that form two pairs, each pair with one normalized
   coordinate at the point and the two coordinates distinct.
+* `contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem`, in the namespace
+  `SymplecticGeometry.StableCurve`: every finite cross ratio with the new mark is smooth.
 * `SymplecticGeometry.StableCurve.exists_tangentCoordChange_curveSmoothLocus_zero_prod`: the
   changes of product chart are complex linear on the vertical vectors.
 * `SymplecticGeometry.StableCurve.mem_ker_mfderiv_proj_curveSmoothLocus_iff`: the vertical tangent
@@ -1095,6 +1099,47 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs {y₀ : curv
   exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_coe_eq_mul h₁ h₂ h hq₁ hq₂
     (contMDiffAt_affineChart_apply_curveSmoothLocus ht hq₁ a₁ ha₁)
     (contMDiffAt_affineChart_apply_curveSmoothLocus ht hq₂ a₂ ha₂)
+
+/-- **A finite cross ratio with the new mark is smooth on the smooth locus.** Let `y₀` be a point
+of the smooth locus and `q` a quadruple of `Option L` that contains the new mark `none` and at
+which `y₀` is finite. Then the value at `q`, read in `ℂ`, is smooth at `y₀`.
+
+Take the normalized coordinates at `y₀` with respect to the triple `curveSmoothLocusTriple y₀`.
+At most one label shares the coordinate of `none`, so by `Fin.exists_ne_or_eq_or_two_pairs`
+either three marks of `q` have pairwise distinct coordinates
+(`contMDiffAt_affineChart_apply_curveSmoothLocus`), or the three labels share one coordinate
+(`contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq`), or the marks form two
+pairs of equal coordinates (`contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs`). -/
+theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem (y₀ : curveSmoothLocus L)
+    {q : Fin 4 ↪ Option L}
+    (hq : ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q ≠ OnePoint.infty)
+    (hnone : none ∈ Set.range q) :
+    ContMDiffAt (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞
+      (fun y : curveSmoothLocus L ↦
+        OnePoint.affineChart (((y : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) q))
+      y₀ := by
+  set t := curveSmoothLocusTriple y₀
+  have ht := mem_fibreCoordChart_curveSmoothLocusTriple_source y₀
+  obtain ⟨k, hk⟩ := hnone
+  set N : Option L → OnePoint ℂ := normalizedCoords
+    ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans .some)
+  -- Two distinct labels of `q` do not both share the coordinate of `none`.
+  have huniq (i j : Fin 4) (hi : i ≠ k) (hj : j ≠ k) (hij : i ≠ j) (hi' : N (q i) = N (q k)) :
+      N (q j) ≠ N (q k) := by
+    intro hj'
+    obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (hk ▸ q.injective.ne hi)
+    obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 (hk ▸ q.injective.ne hj)
+    rw [ha, hk] at hi'
+    rw [hb, hk] at hj'
+    have hab : a = b :=
+      ((mem_uniqueCoordLocus_iff t).1 ((mem_fibreCoordChart_source_iff hL.out t).1 ht).1) hi' hj'
+    exact hij (q.injective (by rw [ha, hb, hab]))
+  rcases Fin.exists_ne_or_eq_or_two_pairs (fun i ↦ N (q i)) k huniq with
+    ⟨l, hl⟩ | heq | ⟨s, hs, hN⟩
+  · exact contMDiffAt_affineChart_apply_curveSmoothLocus ht hq l hl
+  · refine contMDiffAt_affineChart_apply_curveSmoothLocus_of_normalizedCoords_eq ht hq ⟨k, hk⟩
+      fun i j hi hj ↦ heq i j (fun e ↦ hi (e ▸ hk)) fun e ↦ hj (e ▸ hk)
+  · exact contMDiffAt_affineChart_apply_curveSmoothLocus_of_two_pairs ht hq s hs hN
 
 /-! ### The complex structure of the fibres -/
 
