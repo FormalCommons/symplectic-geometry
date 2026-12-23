@@ -103,7 +103,7 @@ trajectories. -/
 theorem simplexCoord_extraMarkPoint (e : x.Iso y) (α : A) (k : Fin α.val.2.r) :
     y.domain.simplexCoord y.flowLine (y.extraMarkPoint α k) =
       x.domain.simplexCoord x.flowLine (x.extraMarkPoint α k) := by
-  simp only [PreTrajectory.simplexCoord_flowLine, e.map_extraMarkPoint α k]
+  rw [← PreTrajectory.snd_snd_map, ← PreTrajectory.snd_snd_map, e.map_extraMarkPoint α k]
 
 /-- **The maps read through a face agree at the extra marks** of two isomorphic thickened
 trajectories, for every face `e'` of the simplex. -/
