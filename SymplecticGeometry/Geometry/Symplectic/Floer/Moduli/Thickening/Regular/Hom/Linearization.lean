@@ -138,7 +138,8 @@ theorem cylinderOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   have hF := ω.floerOperator_comp_add_right
     (fun z y ↦ (σ.J ((ℓ' i').curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
     (σ.flowLineHamiltonian (ℓ' i')) (fun z ↦ u (y.domain.cylinderPoint i' z)) (c, 0) z
-  rw [cylinderOperator_def, cylinderOperator_def, hreg]
+  rw [cylinderOperator_def, cylinderOperator_def, cylinderOperatorOfTerms_def,
+    cylinderOperatorOfTerms_def, hreg]
   congr 1
   · rw [hz, ← hF]
     congr 1
