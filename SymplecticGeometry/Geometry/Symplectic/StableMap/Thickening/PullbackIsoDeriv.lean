@@ -159,7 +159,7 @@ theorem pullbackIsoDeriv_eq_zero {z : Σ i, (c.fibre b).X i}
       c.family.incl p.1 = x → η p = 0)
     (q : M) : c.pullbackIsoDeriv η w z q = 0 := by
   refine pullbackIsoDeriv_eq_zero_of_eventually ?_
-  rw [← w.fibreHomeomorph_iso_center z] at h
+  rw [← w.fibreMap_of_coe_eq ⟨_, w.center_mem⟩ rfl z] at h
   exact ((Continuous.prodMk_left z).continuousAt.eventually
     (eventually_pullback_iso_eq_zero_of_eventually h)).mono fun _ hy ↦ hy q
 
