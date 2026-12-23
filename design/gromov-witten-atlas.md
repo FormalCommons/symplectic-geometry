@@ -1038,8 +1038,9 @@ differentiated in the base.
    complex linear differential. That is enough, for every chart:
    `CurveChart.contMDiffAt_normalizationLift`, in
    `StableMap/NormalizationLift.lean`, for `b : c.B` and `z` off the flag
-   points, with no unfolding. Read in a trivialization `σ` as below, the
-   fibre coordinate `ζ z' = (σ.symm (c.normalizationLift b z')).2` has,
+   points, with no unfolding. Read in a trivialization `σ`
+   (`NodalCurveFamily.exists_fibreChart`, in the list below), the fibre
+   coordinate `ζ z' = (σ.symm (c.normalizationLift b z')).2` has,
    near `z`, a differential that is complex linear from `i` to the fibre
    structure `j_b` read in `σ`, which is smooth on the slice of the
    source of `σ` over `b` and squares to `−1`

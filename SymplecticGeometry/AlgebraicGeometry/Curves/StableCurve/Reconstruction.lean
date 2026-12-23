@@ -377,6 +377,38 @@ theorem exists_pointToward_ne_and_ne [Fintype L] (hC : C.IsStable) (u : C.V) (x 
   · exact ⟨j, hj, fun h' ↦ hij (h.trans h'.symm)⟩
   · exact ⟨i, hi, h⟩
 
+/-- **A point is determined by its projections onto two components where no mark meets both.**
+On a stable tree, let `x` and `y` be points of the glued curve with the same projections onto
+the components `v₁` and `v₂`, and suppose that no mark projects onto `v₁` at the projection of
+`x` and onto `v₂` at the projection of `x`. Then `x = y`. On every other component `v`, both
+points project to the flag point toward `v₁`, or both to the flag point toward `v₂`: otherwise a
+mark that projects onto `v` away from these two flag points would project onto `v₁` and `v₂` as
+excluded. -/
+theorem eq_of_pointTowardPoint_eq_of_pointTowardPoint_eq [Fintype L] (hC : C.IsStable)
+    {v₁ v₂ : C.V} {x y : GluedCurve C.data} (h₁ : C.pointTowardPoint v₁ x = C.pointTowardPoint v₁ y)
+    (h₂ : C.pointTowardPoint v₂ x = C.pointTowardPoint v₂ y)
+    (hx : ∀ i, C.pointToward v₁ i ≠ C.pointTowardPoint v₁ x ∨
+      C.pointToward v₂ i ≠ C.pointTowardPoint v₂ x) :
+    x = y := by
+  refine eq_of_forall_pointTowardPoint_eq fun v ↦ ?_
+  by_cases hv₁ : v = v₁
+  · rw [hv₁, h₁]
+  by_cases hv₂ : v = v₂
+  · rw [hv₂, h₂]
+  by_cases hf₁ : C.flagPointToward v₁ v = C.pointTowardPoint v₁ x
+  · by_cases hf₂ : C.flagPointToward v₂ v = C.pointTowardPoint v₂ x
+    · -- A mark projecting onto `v` away from the flag points toward `v₁` and `v₂` is excluded.
+      obtain ⟨i, hi₁, hi₂⟩ := exists_pointToward_ne_and_ne hC v (C.flagPointToward v v₁)
+        (C.flagPointToward v v₂)
+      exact ((hx i).elim (· ((pointToward_eq_flagPointToward_of_pointToward_ne hv₁ hi₁).trans hf₁))
+        (· ((pointToward_eq_flagPointToward_of_pointToward_ne hv₂ hi₂).trans hf₂))).elim
+    · rw [pointTowardPoint_eq_flagPointToward_of_pointTowardPoint_ne (Ne.symm hv₂) (Ne.symm hf₂),
+        pointTowardPoint_eq_flagPointToward_of_pointTowardPoint_ne (Ne.symm hv₂)
+          (by rw [← h₂]; exact Ne.symm hf₂)]
+  · rw [pointTowardPoint_eq_flagPointToward_of_pointTowardPoint_ne (Ne.symm hv₁) (Ne.symm hf₁),
+      pointTowardPoint_eq_flagPointToward_of_pointTowardPoint_ne (Ne.symm hv₁)
+        (by rw [← h₁]; exact Ne.symm hf₁)]
+
 /-- **A tree is stable exactly when every component is seen by three labels.** A tree of spheres
 is stable exactly when, for each component `v`, the marks of three distinct labels project onto
 `v` to pairwise distinct points. -/

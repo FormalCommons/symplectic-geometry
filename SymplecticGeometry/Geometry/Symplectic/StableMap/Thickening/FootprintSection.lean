@@ -308,7 +308,7 @@ Away from `c₀`, `y` comes from `thickened.exists_restrict_eq_transition`; at `
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_extend
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
     {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r)
     (d : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
@@ -349,7 +349,7 @@ theorem thickened.exists_extend
   rw [hc₀]
   -- One datum of `B \ A` at a time: the fields of the extension near `c₀`.
   choose O hO hc₀O ζ hζc hζ₀ h₀ e t he _ b hbc hb₀ hcl using fun (γ : B) (hγ : γ.val ∉ A) ↦
-    thickened.exists_transition_newMarkingIso hJ hA α x₀ hx₀ γ.val (y₀.isTransverse γ)
+    thickened.exists_transition_newMarkingIso hJ α x₀ hx₀ γ.val (y₀.isTransverse γ)
       (z₀ := fun k ↦ (y₀.marking γ).point (.inr k))
       ((y₀.marking γ).point_injective.comp Sum.inr_injective) (y₀.range_marking_point_inr γ)
       h𝒰 (hB γ hγ) (m₀ := y₀.marking γ) (y₀.marking_point_inl γ) (fun _ ↦ rfl) (y₀.φ γ)
@@ -426,7 +426,7 @@ of `A` and reads those at `B \ A` through the continuous maps of the transitions
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.continuousAt_extend
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
     {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r)
     (d : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
@@ -436,7 +436,7 @@ theorem thickened.continuousAt_extend
         s (footprintMap h d) = d ∧ (∀ c ∈ O, footprintMap h (s c) = c) ∧
         ContinuousAt s (footprintMap h d) := by
   obtain ⟨O, hO, hc₀, -, s, hs₀, hsO, _, _, _, _, ζ, hζ, _, _, _, t, _, _, _, hcl⟩ :=
-    thickened.exists_extend hJ hA α h h𝒰 hB d
+    thickened.exists_extend hJ α h h𝒰 hB d
   refine ⟨O, hO, hc₀, s, hs₀, hsO, ?_⟩
   set c₀ := footprintMap h d
   have hA' : A ≠ ∅ := Finset.ne_empty_of_mem α.property
@@ -534,7 +534,7 @@ theorem thickened.continuousAt_extend
   exact h₁.prodMk (h₂.prodMk h₃)
 
 /-- **The footprint maps are open for `A ≠ ∅`.** Let `Jfam` be the freezing of a smooth family of
-almost complex structures, let `A ≠ ∅` be a finite set of data whose charts have unfoldings, let
+almost complex structures, let `A ≠ ∅` be a finite set of data, let
 `A ⊆ B`, and let `𝒰` be a family of charts with transitions that contains the charts of the data
 of `B \ A`. Then the footprint map of `A ⊆ B` is an open map from the zero set of the Kuranishi
 maps of the data of `B \ A` to the thickened space of `A`.
@@ -546,14 +546,14 @@ open by `IsOpenMap.of_local_sections`.
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem isOpenMap_footprintMap_of_ne_empty
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
+    (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
     IsOpenMap (footprintMap (Jfam := Jfam) (β := β) h) := by
   obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hA₀
   refine IsOpenMap.of_local_sections fun d ↦ ?_
   obtain ⟨O, hO, hdO, s, hs, hsO, hcont⟩ :=
-    thickened.continuousAt_extend hJ hA ⟨α, hα⟩ h h𝒰 hB d
+    thickened.continuousAt_extend hJ ⟨α, hα⟩ h h𝒰 hB d
   exact ⟨s, hcont, hs, Filter.mem_of_superset (hO.mem_nhds hdO) hsO⟩
 
 /-- **The range of a footprint map is open for `A ≠ ∅`**: under the hypotheses of
@@ -564,11 +564,11 @@ thickened space of `A`. This is the form of the field
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem isOpen_range_footprintMap_of_ne_empty
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
+    (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
     IsOpen (Set.range (footprintMap (Jfam := Jfam) (β := β) h)) :=
-  (isOpenMap_footprintMap_of_ne_empty hJ hA hA₀ h h𝒰 hB).isOpen_range
+  (isOpenMap_footprintMap_of_ne_empty hJ hA₀ h h𝒰 hB).isOpen_range
 
 /-- **A footprint map is a quotient map onto its range for `A ≠ ∅`**: under the hypotheses of
 `isOpenMap_footprintMap_of_ne_empty`, the footprint map of `A ⊆ B`, as a map onto its image, is
@@ -578,12 +578,12 @@ the field `TauCeti.ImplicitAtlas.Core.isQuotientMap_footprintMap`, for `A ≠ �
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem isQuotientMap_footprintMap_of_ne_empty
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
-    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
+    (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
     Topology.IsQuotientMap (Set.rangeFactorization (footprintMap (Jfam := Jfam) (β := β) h)) :=
   Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.mp
-    ((isOpenMap_footprintMap_of_ne_empty hJ hA hA₀ h h𝒰 hB).isStrictMap
+    ((isOpenMap_footprintMap_of_ne_empty hJ hA₀ h h𝒰 hB).isStrictMap
       (continuous_footprintMap h))
 
 end StableMap

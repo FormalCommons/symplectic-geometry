@@ -334,6 +334,17 @@ theorem isCompatible_default : X.IsCompatible default := fun s => by
   exact (Geometry.SimplicialComplex.IsSubdivision.refl _).restrictConvexHull
     (stratumComplex_le s)
 
+/-- For the trivial retriangulation, the complex of the simplices in the closed stratum of `s` is
+the stratum complex of `s`. -/
+theorem default_complex_restrictConvexHull_space_stratumComplex (s : X.Idx) :
+    (default : X.triangulation.Retriangulation).complex.restrictConvexHull
+      (X.stratumComplex s).space = X.stratumComplex s := by
+  rw [OrderedTriangulation.Retriangulation.default_complex]
+  -- The lemma is stated in normed spaces, and the coordinate space is normed with the sup norm,
+  -- which needs a `Fintype` instance.
+  have := Fintype.ofFinite X.triangulation.ι
+  exact Geometry.SimplicialComplex.restrictConvexHull_space_of_le (stratumComplex_le s)
+
 /-- A retriangulation that subdivides a retriangulation compatible with the strata is compatible
 with the strata. -/
 theorem IsCompatible.of_isSubdivision {r r' : X.triangulation.Retriangulation}

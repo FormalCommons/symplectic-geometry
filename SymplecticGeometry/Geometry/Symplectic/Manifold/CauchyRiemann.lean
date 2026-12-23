@@ -5,20 +5,24 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 
 /-!
-# The Cauchy–Riemann section in charts
+# The Cauchy–Riemann section in charts and under local diffeomorphisms
 
 Let `(M, j)` and `(M', J)` be manifolds with smooth almost complex structures and `u : M → M'`.
 Tau Ceti's chart results in `TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann` assume that `u`
 is pseudoholomorphic, so they only say that the coordinate Cauchy–Riemann operator vanishes. This
 file reads every value of Tau Ceti's Cauchy–Riemann section `∂bar_J u = (du + J ∘ du ∘ j) / 2` in
-charts, and shows that two maps with the same germ at a point have the same section there:
+charts, shows that two maps with the same germ at a point have the same section there, and shows
+that precomposing a map with a pseudoholomorphic local diffeomorphism precomposes its section with
+the derivative of that diffeomorphism, with no differentiability hypothesis on the map:
 
 * `Filter.EventuallyEq.cauchyRiemannSection_eq`: if `u` and `u'` agree near `x`, their
   Cauchy–Riemann sections at `x` are equal.
@@ -32,8 +36,13 @@ charts, and shows that two maps with the same germ at a point have the same sect
   the extended charts at any `b` and at `u b` whose sources contain `x` and `u x`, at the chart
   image of `x`, with `-2 J ∘ ∂bar_J u (x)` read in the tangent coordinates of these charts.
 
-Both rest on `TauCeti.mfderiv_comp_sub_comp_mfderiv_eq_neg_two_smul_cauchyRiemannSection`, which
-says that `du ∘ j - J ∘ du = -2 J ∘ ∂bar_J u`.
+* `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt`: if
+  `φ` is pseudoholomorphic and a local diffeomorphism at `x`, then `∂bar_J (u ∘ φ) (x)` is
+  `∂bar_J u (φ x) ∘ dφ_x` for every map `u`, differentiable at `φ x` or not.
+
+The two chart formulas rest on
+`TauCeti.mfderiv_comp_sub_comp_mfderiv_eq_neg_two_smul_cauchyRiemannSection`, which says that
+`du ∘ j - J ∘ du = -2 J ∘ ∂bar_J u`.
 
 The germ lemma follows Tau Ceti's `Filter.EventuallyEq.cauchyRiemannLinearization_eq`, its
 counterpart for the linearization in coordinates. The chart formula follows Tau Ceti's
@@ -41,7 +50,10 @@ counterpart for the linearization in coordinates. The chart formula follows Tau 
 case where `∂bar_J u (x) = 0`. Its form in any charts extends
 `TauCeti.IsPseudoholomorphicAt.cauchyRiemannOperator_writtenInExtChartAt_eq_zero_of_mem` in the
 same way; the derivative of the chart expression is read with Tau Ceti's
-`MDifferentiableAt.fderiv_writtenInExtChartAt_eq_inTangentCoordinates`.
+`MDifferentiableAt.fderiv_writtenInExtChartAt_eq_inTangentCoordinates`. The naturality lemma is
+the proof of Tau Ceti's `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right`, which
+asks `u` to be differentiable at `φ x`, with Tau Ceti's chain rule
+`IsLocalDiffeomorphAt.mfderiv_comp`, which needs no such hypothesis, in place of `mfderiv_comp`.
 
 ## References
 
@@ -137,6 +149,29 @@ theorem cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannS
   rw [cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates j J
     (mem_extChartAt_source x) (mem_extChartAt_source (u x)) hu]
   exact congrArg _ (Manifold.inCoordinates_tangentSpace_self x (u x) _)
+
+section Naturality
+
+variable {E₀ H₀ M₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [TopologicalSpace H₀]
+  {I₀ : ModelWithCorners ℝ E₀ H₀} [TopologicalSpace M₀] [ChartedSpace H₀ M₀] [IsManifold I₀ ∞ M₀]
+
+/-- **Naturality of the Cauchy–Riemann section under a pseudoholomorphic local diffeomorphism.**
+If `φ` is pseudoholomorphic for `j₀` and `j` at `x` and a `C^n` local diffeomorphism at `x`, with
+`n ≠ 0`, then `∂bar_J (u ∘ φ) (x) = ∂bar_J u (φ x) ∘ dφ_x` for every map `u`. Where `u` is not
+differentiable at `φ x`, neither is `u ∘ φ` at `x`, and both sides vanish. -/
+theorem cauchyRiemannSection_comp_of_isPseudoholomorphicAt_of_isLocalDiffeomorphAt
+    {j₀ : SmoothAlmostComplexStructure I₀ M₀} {j : SmoothAlmostComplexStructure I M}
+    {J : SmoothAlmostComplexStructure I' M'} {n : WithTop ℕ∞} {φ : M₀ → M} {x : M₀}
+    (hφ : IsPseudoholomorphicAt j₀ j φ x) (hφ' : IsLocalDiffeomorphAt I₀ I n φ x) (hn : n ≠ 0)
+    (u : M → M') :
+    cauchyRiemannSection j₀ J (u ∘ φ) x =
+      (cauchyRiemannSection j J u (φ x)).comp (mfderiv I₀ I φ x) := by
+  ext v
+  simp only [cauchyRiemannSection_apply, hφ'.mfderiv_comp hn u, ContinuousLinearMap.comp_apply,
+    Function.comp_apply]
+  rw [hφ.mfderiv_apply_commute]
+
+end Naturality
 
 end TauCeti
 
