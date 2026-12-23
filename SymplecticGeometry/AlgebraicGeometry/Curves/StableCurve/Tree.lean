@@ -1372,8 +1372,7 @@ theorem Iso.flagPointToward_vertexEquiv (e : C.Iso C') {u w : C.V} (h : u ≠ w)
     (fun _ hb hc ↦ by subst hb; exact e.toIso.crosses_branchEquiv_iff.2 hc)
     (fun b hb _ ↦ by
       subst hb
-      exact congrArg Sigma.snd ((e.toIso.flagPoint_branchEquiv b).trans
-        (e.toIso.mk_componentDiffeomorph_apply _ _).symm))
+      exact (congrArg Sigma.snd (e.toIso.flagPoint_branchEquiv b)).trans (e.toIso.snd_apply_mk _ _))
 
 /-- **An isomorphism carries projections of points to projections.** For an isomorphism
 `e : C.Iso C'` and a point `x` of the glued curve of `C`, the projection of the image of `x` under

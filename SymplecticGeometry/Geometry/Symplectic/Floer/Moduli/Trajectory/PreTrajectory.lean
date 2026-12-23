@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
 
@@ -792,7 +792,7 @@ theorem mfderiv_componentDiffeomorph_cylinders_cylinderExp (e : x ⟶ y)
   set c := e.cylinderShift i
   have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ
       ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) :=
-    (φ.contMDiff.restrictScalars' ℝ).mdifferentiableAt (by simp)
+    e.domainIso.toIso.mdifferentiableAt_componentDiffeomorph_real _ _
   have h1 := hφ.hasMFDerivAt.comp p (OnePoint.hasMFDerivAt_coe_cylinderExp_mk p)
   have hτ : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) (fun q : ℝ × ℝ ↦ (q.1 + c, q.2)) p
       (ContinuousLinearMap.id ℝ (ℝ × ℝ)) := by
