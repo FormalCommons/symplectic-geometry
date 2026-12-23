@@ -1,0 +1,180 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
+
+/-!
+# The slice comparison of orientation sheaves on the slice of `X_J^reg` over `X_I^reg`
+
+Let `𝒜` be an implicit atlas with boundary and `I ⊆ J`. The slice `C = regLocusSlice h` of the
+regular locus `X_J^reg` over `X_I^reg` is the slice of the normal coordinate `s_(J∖I)`
+(`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice`), and its footprint map
+`ψ_C = regLocusSliceFootprint h : C → X_I^reg` is a local homeomorphism
+(`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint`). This file names
+the isomorphism
+
+`Φ^C_IJ : Hom(k ⊗ o(E_(J∖I)), i^* o_(X_J^reg)) ≅ ψ_C^* o_(X_I^reg)`
+
+of sheaves of `k`-modules on `C`, where `i : C → X_J^reg` is the inclusion and
+`E_(J∖I) = ∏_(α ∈ J∖I) E_α`:
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso`, the slice isomorphism
+`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` of `s_(J∖I)` followed by the
+inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ_C`. At a
+point of the manifold interior of `C`, its stalk map is read through the normal factor of the slice
+on stalks: `stalkFunctor_map_regLocusSliceNormalOrientationIso_hom`, from
+`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`.
+
+The slice comparison over the regular zeros, `regZeroSetSliceNormalOrientationIso` in
+`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`, is the pullback of this isomorphism
+to the regular zeros of the slice.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.1.3
+  and A.6.2.
+-/
+
+public section
+
+noncomputable section
+
+open SymplecticGeometry CategoryTheory TopCat TensorProduct
+
+universe w
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+variable (k : Type w) [CommRing k]
+
+/-- **The slice comparison of orientation sheaves on the slice** `C = regLocusSlice h` of
+`X_J^reg` over `X_I^reg`, for `I ⊆ J`. With `i : C → X_J^reg` the inclusion,
+`ψ_C = regLocusSliceFootprint h : C → X_I^reg` and `E_(J∖I) = ∏_(α ∈ J∖I) E_α`, this is the
+isomorphism `Hom(k ⊗ o(E_(J∖I)), i^* o_(X_J^reg)) ≅ ψ_C^* o_(X_I^reg)` of sheaves of `k`-modules
+on `C`, for the charts of `C` as the slice of the normal coordinate `s_(J∖I)`
+(`isNormalCoordinate_regLocusSlice`): the slice isomorphism
+`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso`, which cancels the normal
+directions of `C` against `k ⊗ o(E_(J∖I))`, followed by the inverse of the identification
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` of the orientation sheaf of
+`C` with the pullback of that of `X_I^reg` along the local homeomorphism `ψ_C`
+(`isLocalHomeomorph_regLocusSliceFootprint`). -/
+def regLocusSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace I
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((Sheaf.pullback (ModuleCat.{w} k)
+          (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+          (orientationSheaf k (𝒜.regLocus J)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ≅
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regLocusSliceFootprint h))).obj
+        (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
+  letI := 𝒜.regLocusChartedSpace J
+  letI := 𝒜.regLocusChartedSpace I
+  letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  (𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+      (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm
+
+theorem regLocusSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regLocusSliceNormalOrientationIso k h =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.regLocusChartedSpace I
+      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+      (𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k ≪≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+          (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).symm :=
+  (rfl)
+
+/-- The forward map of `regLocusSliceNormalOrientationIso` is that of the slice isomorphism
+followed by the inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
+for the footprint `ψ_C` of the slice. -/
+theorem regLocusSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
+    (𝒜.regLocusSliceNormalOrientationIso k h).hom =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.regLocusChartedSpace I
+      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+      ((𝒜.isNormalCoordinate_regLocusSlice h).sliceOrientationSheafIso k).hom ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+          (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).inv := by
+  rw [regLocusSliceNormalOrientationIso_def, Iso.trans_hom, Iso.symm_hom]
+
+/-- **The stalks of the slice comparison on the slice at interior points.** For `I ⊆ J`, let `x`
+be a point of the slice `C = regLocusSlice h` in its manifold interior, for its charts as the slice
+of the normal coordinate `s_(J∖I)`. Read a germ `s` at `x` of `Hom(k ⊗ o(E_(J∖I)), i^* o_(X_J^reg))`
+as a linear map `f` from `k ⊗ o(E_(J∖I))` to the stalk at `x` of the orientation sheaf of
+`X_J^reg`, through `TopCat.Presheaf.stalkCompIso` and the inverse of
+`TopCat.Sheaf.stalkPullbackIso` along the inclusion `i : C → X_J^reg`. Then the stalk map at `x` of
+`regLocusSliceNormalOrientationIso` sends `s` to the image, under the stalk map at `x` of the
+inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ_C`, of the
+element of the stalk at `x` of the orientation sheaf of `C` that
+`Module.Invertible.linearMapEquivOfEquivTensor` attaches to `f` through the normal factor of the
+slice on stalks, `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv`. -/
+theorem stalkFunctor_map_regLocusSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J)
+    (x : 𝒜.regLocusSlice h)
+    (hx : letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+      x ∈ (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)).interior (𝒜.regLocusSlice h))
+    (s : letI := 𝒜.regLocusChartedSpace J
+      ↑(Presheaf.stalk (X := TopCat.of (𝒜.regLocusSlice h))
+        ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+          ((Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+            (orientationSheaf k (𝒜.regLocus J)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))).obj x)) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace I
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    (Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (𝒜.regLocusSlice h)) x).map
+        (𝒜.regLocusSliceNormalOrientationIso k h).hom.hom s =
+      (Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (𝒜.regLocusSlice h)) x).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+          (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).inv.hom
+        (Module.Invertible.linearMapEquivOfEquivTensor
+          ((𝒜.isNormalCoordinate_regLocusSlice h).orientationSheafStalkEquiv k x
+            (((𝒜.isNormalCoordinate_regLocusSlice h).mem_interior_iff _).1 hx) hx)
+          (((Presheaf.stalkCompIso (ihom (ModuleCat.of k
+              (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+              (X := TopCat.of (𝒜.regLocusSlice h)) x
+              ((Sheaf.pullback (ModuleCat.{w} k)
+                (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+                (orientationSheaf k (𝒜.regLocus J)
+                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))).presheaf).hom s ≫
+            (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+              (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
+              (orientationSheaf k (𝒜.regLocus J)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))) x).inv).hom)) := by
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace I
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  rw [regLocusSliceNormalOrientationIso_hom, Sheaf.stalkFunctor_map_comp_hom_apply]
+  exact congrArg _
+    ((𝒜.isNormalCoordinate_regLocusSlice h).stalkFunctor_map_sliceOrientationSheafIso_hom k
+      ⟨x, hx⟩ s)
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+end
