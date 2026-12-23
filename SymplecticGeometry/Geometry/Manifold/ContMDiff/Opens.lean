@@ -70,14 +70,15 @@ theorem contMDiff_subtype_iff {n : WithTop ℕ∞} {U : Opens M} {f : M → N} :
       (h x x.property).contMDiffAt (U.isOpen.mem_nhds x.property)⟩
 
 /-- Let `f : M → N` be `C^n` at `x`, with `f x` in an open subset `W` of `N`. Then `f` lifts to
-`W` near `x`: there is a map `g : M → W` that is `C^n` at `x` and agrees with `f`, read in `N`,
-on a neighbourhood of `x`. -/
+`W` near `x`: there is a map `g : M → W` with `g x = f x`, that is `C^n` at `x` and agrees with
+`f`, read in `N`, on a neighbourhood of `x`. -/
 theorem ContMDiffAt.exists_subtypeVal_comp_eventuallyEq {n : WithTop ℕ∞} {f : M → N} {x : M}
     (hf : ContMDiffAt J I' n f x) {W : Opens N} (hx : f x ∈ W) :
-    ∃ g : M → W, ContMDiffAt J I' n g x ∧ Subtype.val ∘ g =ᶠ[𝓝 x] f := by
-  obtain ⟨g, -, hg⟩ :=
+    ∃ g : M → W, g x = ⟨f x, hx⟩ ∧ ContMDiffAt J I' n g x ∧ Subtype.val ∘ g =ᶠ[𝓝 x] f := by
+  obtain ⟨g, hgx, hg⟩ :=
     hf.continuousAt.exists_subtypeVal_comp_eventuallyEq (W.isOpen.mem_nhds hx)
-  exact ⟨g, (TauCeti.ContMDiffAt.subtypeVal_comp_iff W g x).1 (hf.congr_of_eventuallyEq hg), hg⟩
+  exact ⟨g, hgx, (TauCeti.ContMDiffAt.subtypeVal_comp_iff W g x).1 (hf.congr_of_eventuallyEq hg),
+    hg⟩
 
 /-- Let `U` be an open subset of `M` and `g : P × U → N` a map that is `C^n` at `(p, x)`. A map
 `f : P × M → N` with `f (p', x') = g (p', ⟨x', _⟩)` for every `p'` and every `x' ∈ U` is `C^n`

@@ -91,7 +91,8 @@ theorem exists_isLefschetzChart_pencilMap (J : SmoothAlmostComplexStructure 𝓘
     (hx : x ∈ criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (pencilMap c π g)) :
     ∃ φ i, IsLefschetzChart (almostComplexStructure c J hJ) (pencilMap c π g) x φ i ∧
       φ.source ⊆ (exceptionalDivisor c)ᶜ ∩ blowdown c ⁻¹' (B.complOpens : Set M) := by
-  obtain ⟨f, hfl, hf, hfx⟩ := exists_isLocalDiffeomorphAt_lift_blowdown c hD hB
+  obtain ⟨f, hfx, hfl, hf⟩ :=
+    (isLocalDiffeomorphAt_blowdown_real c hD).exists_subtypeVal_comp_eventuallyEq hB
   have hcrit : f x ∈ criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π :=
     hfx ▸ (mem_criticalSet_pencilMap_iff hD hB).1 hx
   obtain ⟨ψ, i, hψ⟩ := hπ.exists_model (f x) hcrit
