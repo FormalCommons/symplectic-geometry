@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -21,6 +22,9 @@ map extends its presented map. This file gives a presented map its graph
 (`SymplecticGeometry.StableMap.PresentedMap.graph`), with values in
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, and
 gives the presented maps the topology induced by the graph, without a quotient by isomorphisms.
+In it, the image in the charts and the point `b α` of the base of each chart depend continuously
+on the map (`SymplecticGeometry.StableMap.PresentedMap.continuous_chartImage`,
+`SymplecticGeometry.StableMap.PresentedMap.continuous_b`).
 
 The space of compact subsets of `M × ((α : A) → α.val.chart.X)` is first countable when `M` is
 pseudo-metrizable (`SymplecticGeometry.StableMap.firstCountableTopology_compacts_chart`), a case
@@ -62,6 +66,14 @@ variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
 
 namespace PresentedMap
 
+/-- **The image in the charts lies over the point of the base**: every point `q` of the image of
+`x` in the charts has its `α`-coordinate in the fibre over `x.b α`. -/
+theorem proj_eq_b_of_mem (x : PresentedMap Jfam β A) (α : A)
+    {q : M × ((γ : A) → γ.val.chart.X)} (hq : q ∈ x.chartImage) :
+    α.val.chart.family.proj (q.2 α) = x.b α := by
+  obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
+  exact x.proj_chartPoint α w
+
 /-- **The graph** of a presented map: its parameter, its image in `M` times the total spaces of the
 charts of the data (`chartImage`), and its vectors. -/
 def graph (x : PresentedMap Jfam β A) :
@@ -85,6 +97,33 @@ theorem isInducing_graph : IsInducing (graph (Jfam := Jfam) (β := β) (A := A))
 @[fun_prop]
 theorem continuous_graph : Continuous (graph (Jfam := Jfam) (β := β) (A := A)) :=
   isInducing_graph.continuous
+
+/-- The image in the charts, the second coordinate of the graph, depends continuously on the
+presented map. -/
+@[fun_prop]
+theorem continuous_chartImage : Continuous (chartImage (Jfam := Jfam) (β := β) (A := A)) :=
+  (continuous_fst.comp continuous_snd).comp continuous_graph
+
+/-- **The point of the base of the chart depends continuously on the presented map**: the image
+of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
+@[fun_prop]
+theorem continuous_b (α : A) : Continuous fun x : PresentedMap Jfam β A ↦ x.b α := by
+  have hπ : Continuous fun q : M × ((γ : A) → γ.val.chart.X) ↦ α.val.chart.family.proj (q.2 α) :=
+    α.val.chart.family.continuous_proj.comp ((continuous_apply α).comp continuous_snd)
+  refine TopologicalSpace.Compacts.isEmbedding_singleton.continuous_iff.mpr ?_
+  have h : (fun b ↦ ({b} : TopologicalSpace.Compacts _)) ∘ (fun x : PresentedMap Jfam β A ↦ x.b α) =
+      TopologicalSpace.Compacts.map _ hπ ∘ chartImage := by
+    funext x
+    refine TopologicalSpace.Compacts.ext ?_
+    rw [Function.comp_apply, Function.comp_apply, TopologicalSpace.Compacts.coe_map,
+      TopologicalSpace.Compacts.coe_singleton]
+    refine (Set.eq_singleton_iff_nonempty_unique_mem.mpr ⟨Set.Nonempty.image _ ?_, ?_⟩).symm
+    · obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
+      exact ⟨_, x.mk_mem_chartImage w⟩
+    · rintro _ ⟨q, hq, rfl⟩
+      exact x.proj_eq_b_of_mem α hq
+  rw [h]
+  exact hπ.compacts_map.comp continuous_chartImage
 
 end PresentedMap
 
@@ -160,6 +199,12 @@ theorem graph_toPresented (c : thickened Jfam g n β A) :
   | h x hx => rw [PresentedMap.graph_def, p_toPresented, param_mk, chartImage_toPresented_mk,
       graph_mk, funext (e_toPresented _), funext fun α ↦ kuranishi_mk α x hx]
 
+/-- The image in the charts of the presented map of a point is the image in the charts of the
+point, the second coordinate of its graph. -/
+theorem chartImage_toPresented (c : thickened Jfam g n β A) :
+    (toPresented A c).chartImage = (graph Jfam β A c).2.1 := by
+  rw [← graph_toPresented, PresentedMap.graph_def]
+
 variable [TopologicalSpace P]
 
 /-- For a set of data that is not empty, the topology of the thickened space is induced by the
@@ -177,6 +222,13 @@ is not empty. -/
 theorem continuous_toPresented (hA : A ≠ ∅) :
     Continuous (toPresented (Jfam := Jfam) (g := g) (n := n) (β := β) A) :=
   (isInducing_toPresented hA).continuous
+
+/-- The point of the base of the chart of a datum `α` of `A` at the presented map of a point of
+the thickened space of `A` depends continuously on the point. -/
+@[fun_prop]
+theorem continuous_b_toPresented (α : A) :
+    Continuous fun c : thickened Jfam g n β A ↦ (toPresented A c).b α :=
+  (PresentedMap.continuous_b α).comp (continuous_toPresented (Finset.ne_empty_of_mem α.property))
 
 end thickened
 

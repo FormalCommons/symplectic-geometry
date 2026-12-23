@@ -52,13 +52,13 @@ these new marks, to `c` (`HasTransitions.transition`), through the arrow made of
 arrow `x.newMarkingIso` followed by the arrow of the transition
 (`ThickenedMap.exists_graphDatum_transition`). Its graph is the image of the image of `x` in the
 chart of `α` under the continuous map of the transition (`CurveChart.Transition.fibreMap`,
-`thickened.continuous_fibreMap_chartBase`), so it depends continuously on the point
+`thickened.continuous_fibreMap_b_toPresented`), so it depends continuously on the point
 (`TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`), and at `x₀` it
 is the graph of `d₀` (`CurveChart.Transition.fibreHomeomorph_iso_center`). The construction of
 the arrow at `x₀` is that of `thickened.exists_transition_newMarkingIso`, with a continued
 position of new marks in place of the points over a divisor, and the continuity of the graph
 follows the proof of `thickened.continuousAt_extend`, with which it shares
-`thickened.continuous_fibreMap_chartBase`.
+`thickened.continuous_fibreMap_b_toPresented`.
 
 ## References
 
@@ -185,28 +185,28 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
   obtain ⟨V, hV, hb₀V, σ, hσ₀, hσ, hσV⟩ :=
     α'.val.chart.exists_contMDiffOn_mem_newMarkPositions h₀
   have hσc : ContinuousOn σ V := continuousOn_pi.mpr fun k ↦ (hσ k).continuousOn
-  set O : Set (thickened Jfam g n β {α}) := thickened.chartBase _ α' ⁻¹'
+  set O : Set (thickened Jfam g n β {α}) := (fun c' ↦ (c'.toPresented _).b α') ⁻¹'
     {b | ∃ hb : b ∈ V, (⟨(b, σ b), hσV b hb⟩ : α'.val.chart.newMarkPositions ℓ) ∈ t.O}
   have hO : IsOpen O := (t.isOpen_setOf_mem_O hV (continuousOn_id.prodMk hσc) hσV).preimage
-    (thickened.continuous_chartBase α')
+    (thickened.continuous_b_toPresented α')
   have hpos (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) :
-      (thickened.chartBase _ α' c', σ (thickened.chartBase _ α' c')) ∈
+      ((c'.toPresented _).b α', σ ((c'.toPresented _).b α')) ∈
         α'.val.chart.newMarkPositions ℓ :=
     hσV _ hc'.1
   have hsO (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) : ⟨_, hpos c' hc'⟩ ∈ t.O := hc'.2
   have hc₀O : ObjectProperty.IsoClasses.mk x₀ hx₀ ∈ O := by
-    rw [Set.mem_preimage, thickened.chartBase_mk]
+    rw [Set.mem_preimage, thickened.b_toPresented_mk]
     exact t.mem_setOf_mem_O_of_eq hσV hb₀V (by rw [hσ₀])
   -- The map that sends a point of the image in the chart of `α` to the chart `c`.
   set S : Set (thickened Jfam g n β {α} × (M × ((a : ({α} : Finset _)) → a.val.chart.X))) :=
-    {p | p.1 ∈ O ∧ α'.val.chart.family.proj (p.2.2 α') = thickened.chartBase _ α' p.1}
+    {p | p.1 ∈ O ∧ α'.val.chart.family.proj (p.2.2 α') = (p.1.toPresented _).b α'}
   let Ψ : S → M × c.X := fun p ↦ (p.val.2.1,
     t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hsO _ p.property.1⟩, p.val.2.2 α'), p.property.2⟩)
   have hΨ : Continuous Ψ :=
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      (thickened.continuous_fibreMap_chartBase α' t
-        (ζ := fun c' ↦ σ (thickened.chartBase _ α' c'))
-        (hσc.comp (thickened.continuous_chartBase α').continuousOn
+      (thickened.continuous_fibreMap_b_toPresented α' t
+        (ζ := fun c' ↦ σ ((c'.toPresented _).b α'))
+        (hσc.comp (thickened.continuous_b_toPresented α').continuousOn
           fun c' (hc' : c' ∈ O) ↦ hc'.1) hpos hsO)
   obtain ⟨w₀⟩ : Nonempty (Σ i, x₀.curve.X i) := inferInstance
   let Ψ' (c' : thickened Jfam g n β {α}) (q : M × ((a : ({α} : Finset _)) → a.val.chart.X)) :
@@ -228,7 +228,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
           Ψ' (ObjectProperty.IsoClasses.mk x hx) ''
             (graph Jfam β {α} (ObjectProperty.IsoClasses.mk x hx)).2.1 := by
     set c' : thickened Jfam g n β {α} := ObjectProperty.IsoClasses.mk x hx
-    have hb : thickened.chartBase _ α' c' = x.b α' := thickened.chartBase_mk α' x hx
+    have hb : (c'.toPresented _).b α' = x.b α' := congrFun (thickened.b_toPresented_mk x hx) α'
     have hy : (x.b α', σ (x.b α')) ∈ α'.val.chart.newMarkPositions ℓ := hb ▸ hpos c' hxO
     obtain ⟨d, hd₁, hd₂⟩ := x.exists_graphDatum_transition α' hz hfin t hy
       (by convert hsO c' hxO using 3 <;> rw [hb])
@@ -247,7 +247,8 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
       TopologicalSpace.Compacts (M × ((a : ({α} : Finset _)) → a.val.chart.X)) :=
     fun c' ↦ (graph Jfam β {α} c').2.1
   have hKS (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) : ∀ q ∈ K c', (c', q) ∈ S :=
-    fun _ hq ↦ ⟨hc', thickened.proj_eq_chartBase_of_mem α' hq⟩
+    fun _ hq ↦ ⟨hc', PresentedMap.proj_eq_b_of_mem _ α'
+      ((thickened.chartImage_toPresented c').symm ▸ hq)⟩
   have hcpt (c' : thickened Jfam g n β {α}) (hc' : c' ∈ O) : IsCompact (Ψ' c' '' K c') :=
     (K c').isCompact.image_of_continuousOn (hΨ'.comp (Continuous.prodMk_right c').continuousOn
       (hKS c' hc'))
@@ -278,13 +279,13 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     funext w
     have hS : ((ObjectProperty.IsoClasses.mk x₀ hx₀ : thickened Jfam g n β {α}),
         (x₀.u w, fun a ↦ x₀.chartPoint a w)) ∈ S :=
-      ⟨hc₀O, by rw [x₀.proj_chartPoint, thickened.chartBase_mk]⟩
+      ⟨hc₀O, by rw [x₀.proj_chartPoint, thickened.b_toPresented_mk]⟩
     simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
     refine congrArg (Prod.mk _) (Eq.symm ?_)
     refine (congrFun (GraphDatum.chartPoint_def d₀) w).trans ((c.pointOf_def _ _).trans ?_)
     rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
-    · simp only [thickened.chartBase_mk, hσ₀]
+    · simp only [thickened.b_toPresented_mk, hσ₀]
     · exact x₀.fibreHomeomorph_mk_newMarkingIso α' h₀ w
   refine ⟨O, hO, hc₀O, H, hHc, hH₀, fun x hx hxO hz hfin ↦ ?_⟩
   obtain ⟨d, hd₁, hd₂⟩ := hdatum x hx hxO hz hfin
