@@ -101,13 +101,28 @@ theorem comp_def (f : X ⟶ Y) (g : Y ⟶ Z) : f ≫ g = Iso.trans f g :=
   (rfl)
 
 /-- The inverse in the groupoid of cells is `PLCell.Iso.symm`. -/
-theorem inv_def (f : X ⟶ Y) : Groupoid.inv f = Iso.symm f :=
-  (rfl)
+theorem inv_def (f : X ⟶ Y) : inv f = Iso.symm f := by
+  rw [← Groupoid.inv_eq_inv]
+  rfl
 
 /-- The identity of a cell maps a point to itself. -/
 @[simp]
 theorem id_apply (X : PLCell.{u}) (x : X) : DFunLike.coe (F := Iso X X) (𝟙 X) x = x := by
   rw [id_def, Iso.coe_refl, id]
+
+/-- A composite of isomorphisms of cells maps a point to the image under the second of its image
+under the first. -/
+@[simp]
+theorem comp_apply (f : X ⟶ Y) (g : Y ⟶ Z) (x : X) :
+    DFunLike.coe (F := Iso X Z) (f ≫ g) x =
+      DFunLike.coe (F := Iso Y Z) g (DFunLike.coe (F := Iso X Y) f x) := by
+  rw [comp_def, Iso.trans_apply]
+
+/-- The inverse of an isomorphism of cells `f` maps a point to its image under `Iso.symm f`. -/
+@[simp]
+theorem inv_apply (f : X ⟶ Y) (y : Y) :
+    DFunLike.coe (F := Iso Y X) (inv f) y = Iso.symm f y := by
+  rw [inv_def]
 
 /-- The map of indices of the identity of a cell is the identity. -/
 @[simp]
@@ -121,11 +136,16 @@ theorem comp_idxIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     Iso.idxIso (f ≫ g) = (Iso.idxIso f).trans (Iso.idxIso g) := by
   rw [comp_def, Iso.trans_idxIso]
 
+/-- The map of indices of the inverse of an isomorphism of cells is the inverse of its map of
+indices. -/
+@[simp]
+theorem inv_idxIso (f : X ⟶ Y) : Iso.idxIso (inv f) = (Iso.idxIso f).symm := by
+  rw [inv_def, Iso.symm_idxIso]
+
 /-- The inverse of the isomorphism of cells given by `h : X = Y` is that given by `h.symm`. -/
 @[simp]
 theorem symm_eqToHom (h : X = Y) : Iso.symm (eqToHom h) = eqToHom h.symm := by
-  subst h
-  rw [eqToHom_refl, id_def, Iso.refl_symm]
+  rw [← inv_def, inv_eqToHom]
 
 /-- The isomorphism of cells given by `h : X = Y` maps a point `x` to `x`, cast along the
 equality of the underlying types. -/
@@ -221,7 +241,7 @@ theorem face_comp (f : X ⟶ Y) (g : Y ⟶ Z) (s : X.Idx) :
     face (f ≫ g) s = face f s ≫ face g (f.idxIso s) ≫
       eqToHom (congrArg Z.face (by rw [comp_idxIso, OrderIso.trans_apply])) := by
   refine Iso.ext fun x => Subtype.ext ?_
-  simp [comp_def]
+  simp
 
 /-- The face of the inverse of `f` at the image `f.idxIso s` of `s` is the inverse of the face of
 `f` at `s`, followed by the isomorphism `eqToHom` between the faces of `X` at `s` and at
@@ -230,7 +250,7 @@ theorem face_symm (f : Iso X Y) (s : X.Idx) :
     f.symm.face (f.idxIso s) = (f.face s).symm ≫
       eqToHom (congrArg X.face (by rw [symm_idxIso, OrderIso.symm_apply_apply])) := by
   refine Iso.ext fun y => Subtype.ext ?_
-  simp [comp_def]
+  simp
 
 /-- The face of an isomorphism of cells `f : X ⟶ Y` at the greatest stratum, read through the
 isomorphisms `faceTopIso` of the faces at the greatest strata with the cells (and the isomorphism
@@ -239,7 +259,7 @@ theorem face_top (f : X ⟶ Y) :
     face f ⊤ ≫ eqToHom (congrArg Y.face f.idxIso.map_top) ≫ Y.faceTopIso =
       X.faceTopIso ≫ f := by
   refine Iso.ext fun x => ?_
-  simp [comp_def]
+  simp
 
 /-- The face at `t` of the face of `f : Iso X Y` at `s`, read through the isomorphisms
 `faceFaceIso` of faces of faces with faces (and the isomorphism `eqToHom` between the faces of `Y`
@@ -249,7 +269,7 @@ theorem face_face (f : Iso X Y) (s : X.Idx) (t : (X.face s).Idx) :
       eqToHom (congrArg Y.face (f.face_idxIso_apply_coe s t)) =
       X.faceFaceIso s t ≫ f.face t.val := by
   refine Iso.ext fun x => Subtype.ext ?_
-  simp [comp_def]
+  simp
 
 end Iso
 
