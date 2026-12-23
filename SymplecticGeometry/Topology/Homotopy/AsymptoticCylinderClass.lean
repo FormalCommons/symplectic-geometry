@@ -59,6 +59,11 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   class of the constant cylinder.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_comp_add`: the class does not change under a
   translation of the cylinder.
+* `SymplecticGeometry.CylinderClass.ofAsymptotic_comp_neg`: reflecting the cylinder in `s` reverses
+  its class, since the reflected cylinder traces the reversed free homotopy
+  (`TauCeti.eq_asymptoticLoopHomotopy`).
+* `SymplecticGeometry.CylinderClass.ofAsymptotic_congr`: the class depends only on the values of
+  the cylinder.
 
 ## References
 
@@ -149,6 +154,16 @@ theorem ofAsymptotic_def :
         x.toAddCircle_toLoop y.toAddCircle_toLoop) :=
   (rfl)
 
+/-- **The class depends only on the cylinder**: two cylinders with the same values have the same
+class. -/
+theorem ofAsymptotic_congr {w' : ℝ × ℝ → X} (h : ∀ q, w' q = w q) {hw' : Continuous w'}
+    {hloop' : ∀ s, w' (s, 0) = w' (s, 1)}
+    {h₀' : ∀ t : I, Tendsto w' (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))}
+    {h₁' : ∀ t : I, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))} :
+    ofAsymptotic hw' hloop' h₀' h₁' = ofAsymptotic hw hloop h₀ h₁ := by
+  obtain rfl : w' = w := funext h
+  rfl
+
 /-- **A stationary cylinder has the class of the constant cylinder**: if `w (s, t) = x.toLoop t`
 for all `s` and all `t ∈ [0, 1]`, the class of `w` from `x` to itself is `CylinderClass.refl x`. -/
 theorem ofAsymptotic_of_forall_eq
@@ -161,6 +176,32 @@ theorem ofAsymptotic_of_forall_eq
   ext q
   rw [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.refl_apply,
     ContinuousMap.Homotopy.refl_apply, x.toAddCircle_toLoop]
+
+/-- **Reflecting a cylinder reverses its class.** The cylinder `(s, t) ↦ w (-s, t)`, whose loops
+converge to the loop of `y` as `s → -∞` and to that of `x` as `s → +∞`, has the reverse of the
+class of `w`. -/
+theorem ofAsymptotic_comp_neg {hw' : Continuous fun q : ℝ × ℝ ↦ w (-q.1, q.2)}
+    {hloop' : ∀ s, w (-s, 0) = w (-s, 1)}
+    {h₀' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (-q.1, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (y.toLoop t))}
+    {h₁' : ∀ t : I, Tendsto (fun q : ℝ × ℝ ↦ w (-q.1, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (x.toLoop t))} :
+    ofAsymptotic hw' hloop' h₀' h₁' = (ofAsymptotic hw hloop h₀ h₁).symm := by
+  -- The reflected cylinder traces the reversed free homotopy, since `log` of `(1 - r) / r` is
+  -- minus `log` of `r / (1 - r)`.
+  have hG : (TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁).symm =
+      TauCeti.asymptoticLoopHomotopy hw' hloop' h₀' h₁' := by
+    refine TauCeti.eq_asymptoticLoopHomotopy hw' hloop' h₀' h₁' fun r t hr ↦ ?_
+    have hr' : ((σ r : I) : ℝ) ∈ Set.Ioo 0 1 := by
+      rw [unitInterval.coe_symm_eq]
+      exact ⟨by linarith [hr.2], by linarith [hr.1]⟩
+    rw [ContinuousMap.HomotopyWith.symm_apply,
+      TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo hw hloop h₀ h₁ hr', unitInterval.coe_symm_eq,
+      sub_sub_cancel, ← Real.log_inv, inv_div]
+  rw [ofAsymptotic_def, ofAsymptotic_def, ← hG,
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm, ← mk_symm]
+  refine congrArg mk (ContinuousMap.Homotopy.ext fun q ↦ ?_)
+  simp only [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.symm_apply]
 
 /-- **Translating a cylinder does not change its class.** The cylinder `(s, t) ↦ w (s + a, t)`
 has the same class as `w`. -/
