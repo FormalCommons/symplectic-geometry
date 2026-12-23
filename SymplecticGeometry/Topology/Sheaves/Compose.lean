@@ -73,6 +73,9 @@ is also compatible with composing continuous maps: along `h = f ≫ g` it is the
 `g` pulled back by `f`, followed by the comparison along `f`, read through Tau Ceti's
 `TopCat.Sheaf.pullbackCompIsoOfEq`; this is checked the same way, with the unit for a composite
 map from `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`.
+Along the identity of `X`, the comparison followed by `G` applied to Tau Ceti's
+`TopCat.Sheaf.pullbackIdIso` is `TopCat.Sheaf.pullbackIdIso` for `G ∘ F`, checked the same way
+with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app`.
 
 ## Main declarations
 
@@ -124,6 +127,9 @@ map from `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_of_comp_eq`: the comparison along a composite
   `f ≫ g = h`, read through `TopCat.Sheaf.pullbackCompIsoOfEq`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`.
+* `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
+  `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
+  `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
 -/
 
 public section
@@ -727,6 +733,33 @@ theorem pullbackSheafComposeIso_hom_app_of_comp_eq
       (pullbackSheafComposeIso G h).hom.app F ≫
         (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).inv.app F) := by
   simpa only [pullbackSheafComposeIso_hom] using pullbackSheafComposeComparison_app_of_comp_eq G e F
+
+/-- The comparison morphism `(𝟙 X)^* (G ∘ F) ⟶ G ∘ (𝟙 X)^* F` along the identity of `X`, followed
+by `G` applied to the isomorphism `(𝟙 X)^* F ≅ F` of Tau Ceti's `TopCat.Sheaf.pullbackIdIso`, is
+that isomorphism for `B` at `G ∘ F`. -/
+@[reassoc]
+theorem pullbackSheafComposeComparison_app_id (F : X.Sheaf A) :
+    (pullbackSheafComposeComparison G (𝟙 X)).app F ≫
+        (sheafCompose _ G).map ((pullbackIdIso A X).hom.app F) =
+      (pullbackIdIso B X).hom.app ((sheafCompose _ G).obj F) := by
+  refine pullback_hom_ext (𝟙 X) (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app',
+    ObjectProperty.FullSubcategory.comp_hom, sheafCompose_map_hom, Functor.whiskerRight_app]
+  rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,
+    ← G.map_comp, pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app,
+    pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app]
+  simp only [sheafCompose_obj_obj, Functor.comp_map]
+
+/-- The form of `pullbackSheafComposeComparison_app_id` for the isomorphism
+`(𝟙 X)^* (G ∘ F) ≅ G ∘ (𝟙 X)^* F` of `pullbackSheafComposeIso`, for a functor `G` that preserves
+the colimits that define the stalks at every point of `X`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_hom_app_id [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    (F : X.Sheaf A) :
+    (pullbackSheafComposeIso G (𝟙 X)).hom.app F ≫
+        (sheafCompose _ G).map ((pullbackIdIso A X).hom.app F) =
+      (pullbackIdIso B X).hom.app ((sheafCompose _ G).obj F) := by
+  simpa only [pullbackSheafComposeIso_hom] using pullbackSheafComposeComparison_app_id G F
 
 end PullbackComp
 
