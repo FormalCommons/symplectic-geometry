@@ -41,7 +41,7 @@ that does not use the equations serves both.
   from its punctured domain to `M × S¹ × Δⁿ`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.simplexCoord`: the simplex coordinate on the punctured
   domain given by flow lines of the cylinders; for those of a pre-trajectory it is the third
-  component of its map `w` (`SymplecticGeometry.Floer.PreTrajectory.simplexCoord_flowLine`).
+  component of its map `w` (`SymplecticGeometry.Floer.PreTrajectory.snd_snd_map`).
 * `SymplecticGeometry.Floer.PreTrajectory.punctureLoop`: the loop `t ↦ (γ_j(t), t, e_{v_j})` in
   `M × S¹ × Δⁿ` over the puncture `j`, from the orbit of `γ j` and the vertex of its Hamiltonian.
 * `SymplecticGeometry.Floer.PreTrajectory.Iso`: the isomorphisms of pre-trajectories,
@@ -107,7 +107,7 @@ variable (D : TrajectoryDomain) {n : ℕ}
 cylinders: the curves `(ℓ i).curve` in `orderPolytope (Fin n)`, read along the cylinders
 (`TrajectoryDomain.alongCylinders`), as functions to `Fin n → ℝ`. On the cylinder `i` at the
 coordinate `s` it is `(ℓ i).curve s`. For the flow lines of a pre-trajectory it is the third
-component of its map `w` (`PreTrajectory.simplexCoord_flowLine`). -/
+component of its map `w` (`PreTrajectory.snd_snd_map`). -/
 def simplexCoord (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (z : D.punctured) : Fin n → ℝ :=
   (D.alongCylinders (fun i s ↦ (ℓ i).curve s) z : orderPolytope (Fin n))
 
@@ -115,6 +115,20 @@ theorem simplexCoord_def (ℓ : Fin (D.length + 1) → SimplexFlowLine n) :
     D.simplexCoord ℓ = fun z : D.punctured ↦
       ((D.alongCylinders (fun i s ↦ (ℓ i).curve s) z : orderPolytope (Fin n)) : Fin n → ℝ) :=
   (rfl)
+
+/-- The simplex coordinate given by flow lines lies in the simplex `orderPolytope (Fin n)`. -/
+theorem simplexCoord_mem (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (z : D.punctured) :
+    D.simplexCoord ℓ z ∈ orderPolytope (Fin n) := by
+  rw [simplexCoord_def]
+  exact Subtype.property _
+
+/-- The simplex coordinate given by flow lines, as a point of `orderPolytope (Fin n)`, is the
+family of their curves read along the cylinders. -/
+theorem mk_simplexCoord (ℓ : Fin (D.length + 1) → SimplexFlowLine n) (z : D.punctured) :
+    (⟨D.simplexCoord ℓ z, D.simplexCoord_mem ℓ z⟩ : orderPolytope (Fin n)) =
+      D.alongCylinders (fun i s ↦ (ℓ i).curve s) z := by
+  ext1
+  exact congrFun (D.simplexCoord_def ℓ) z
 
 end TrajectoryDomain
 
@@ -345,22 +359,22 @@ theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.
 
 /-- **The map `w = (u, t, ℓ(s))` of a pre-trajectory**, from the punctured domain to
 `M × S¹ × Δⁿ`: its first component is `u`, its second the coordinate `t` of
-`TrajectoryDomain.cylinderCoord`, and its third the flow lines `ℓ i` of the pre-trajectory, as
-curves in `orderPolytope (Fin n)` (`SimplexFlowLine.curve`), read along the cylinders
-(`TrajectoryDomain.alongCylinders`). On the cylinder `i` it is `(u, t, ℓ i s)` in the
+`TrajectoryDomain.cylinderCoord`, and its third the simplex coordinate given by the flow lines
+`ℓ i` of the pre-trajectory (`TrajectoryDomain.simplexCoord`), as a point of
+`orderPolytope (Fin n)`. On the cylinder `i` it is `(u, t, ℓ i s)` in the
 coordinates `(s, t)` (`map_cylinderPoint`); on a tree of spheres, `s` and `t` are those of its
 point of attachment (`map_spherePoint`). It is continuous (`continuous_map`). -/
 def map (z : x.domain.punctured) : M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
   (x.u z, (x.domain.cylinderCoord z).2,
-    x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z)
+    ⟨x.domain.simplexCoord x.flowLine z, x.domain.simplexCoord_mem x.flowLine z⟩)
 
 theorem map_def : x.map = fun z ↦ (x.u z, (x.domain.cylinderCoord z).2,
-    x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z) :=
+    ⟨x.domain.simplexCoord x.flowLine z, x.domain.simplexCoord_mem x.flowLine z⟩) :=
   (rfl)
 
 theorem map_apply (z : x.domain.punctured) :
     x.map z = (x.u z, (x.domain.cylinderCoord z).2,
-      x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z) := by
+      ⟨x.domain.simplexCoord x.flowLine z, x.domain.simplexCoord_mem x.flowLine z⟩) := by
   rw [map_def]
 
 /-- The first component of the map `w` is `u`. -/
@@ -374,20 +388,12 @@ theorem fst_snd_map (z : x.domain.punctured) :
     (x.map z).2.1 = (x.domain.cylinderCoord z).2 := by
   rw [map_apply]
 
-/-- The third component of the map `w` is given by the flow lines `ℓ i`, as curves in
-`orderPolytope (Fin n)`, read along the cylinders. -/
+/-- The third component of the map `w`, as a function to `Fin n → ℝ`, is the simplex coordinate
+given by the flow lines `ℓ i`. -/
 @[simp]
 theorem snd_snd_map (z : x.domain.punctured) :
-    (x.map z).2.2 = x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z := by
+    ((x.map z).2.2 : Fin n → ℝ) = x.domain.simplexCoord x.flowLine z := by
   rw [map_apply]
-
-/-- The simplex coordinate given by the flow lines of a pre-trajectory is the third component of
-its map `w`. -/
-@[simp]
-theorem simplexCoord_flowLine :
-    x.domain.simplexCoord x.flowLine = fun z ↦ ((x.map z).2.2 : Fin n → ℝ) := by
-  funext z
-  rw [TrajectoryDomain.simplexCoord_def, snd_snd_map]
 
 /-- **The map `w` on a cylinder.** At the class of a point `z ≠ 0` of the cylinder `i`, the map
 `w` is `(u, t, ℓ i s)`, with `(s, t)` the cylindrical coordinates of `z`, given by
@@ -398,7 +404,8 @@ theorem map_mk_cylinders (i : Fin (x.domain.length + 1)) {z : ℂ} (hz : z ≠ 0
       (x.u ⟨Quotient.mk _ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩,
           x.domain.mk_coe_mem_punctured _ hz⟩, (Complex.cylinderCoord z).2,
         (x.flowLine i).curve (Complex.cylinderCoord z).1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_mk_cylinders,
+  rw [map_apply, TrajectoryDomain.mk_simplexCoord,
+    TrajectoryDomain.cylinderCoord_mk_cylinders,
     TrajectoryDomain.alongCylinders_mk_cylinders _ _ _ hz]
 
 /-- **The map `w` in the coordinates of a cylinder.** At the point with coordinates `(s, t)` of
@@ -408,7 +415,8 @@ theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.map (x.domain.cylinderPoint i z) =
       (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
         (x.flowLine i).curve z.1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
+  rw [map_apply, TrajectoryDomain.mk_simplexCoord,
+    TrajectoryDomain.cylinderCoord_cylinderPoint,
     TrajectoryDomain.alongCylinders_cylinderPoint]
 
 /-- **The map `w` on a tree of spheres.** At the point `z` of a component `v` that is not a
@@ -420,13 +428,14 @@ theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (
       (x.u (x.domain.spherePoint hv z), (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).2,
         (x.flowLine (x.domain.attachedIndex v)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_spherePoint,
+  rw [map_apply, TrajectoryDomain.mk_simplexCoord,
+    TrajectoryDomain.cylinderCoord_spherePoint,
     TrajectoryDomain.alongCylinders_spherePoint]
 
 /-- The map `w` of a pre-trajectory is continuous on the punctured domain. -/
 @[fun_prop]
 theorem continuous_map : Continuous x.map := by
-  rw [map_def]
+  simp only [map_def, TrajectoryDomain.mk_simplexCoord]
   refine x.continuous_u.prodMk (Continuous.prodMk ?_ ?_)
   · exact continuous_snd.comp
       (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
