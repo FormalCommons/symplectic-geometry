@@ -381,21 +381,14 @@ theorem cylinderSubcomplex_atOne (σ : Face X.triangulation.K) :
 theorem mem_vertices_cylinderSubcomplex_atOne_iff {σ : Face X.triangulation.K}
     {v : X.triangulation.ι ×ₗ Fin 2} :
     v ∈ (X.cylinderSubcomplex (atOne σ)).vertices ↔ (ofLex v).1 ∈ σ.val ∧ (ofLex v).2 = 1 := by
-  rw [cylinderSubcomplex_atOne, PreAbstractSimplicialComplex.mem_vertices,
-    PreAbstractSimplicialComplex.mem_map_iff]
+  rw [cylinderSubcomplex_atOne, PreAbstractSimplicialComplex.mem_vertices_map_iff]
   constructor
-  · rintro ⟨W, hW, hWv⟩
-    obtain ⟨hne, hsub⟩ := PreAbstractSimplicialComplex.mem_simplex.mp hW
-    obtain ⟨a, ha⟩ := hne
-    have h := hWv ▸ Finset.mem_image_of_mem (fun a => toLex (a, (1 : Fin 2))) ha
-    rw [Finset.mem_singleton] at h
-    subst h
-    exact ⟨hsub ha, rfl⟩
+  · rintro ⟨a, ha, rfl⟩
+    rw [ofLex_toLex]
+    exact ⟨PreAbstractSimplicialComplex.mem_vertices_simplex_iff.mp ha, rfl⟩
   · rintro ⟨h₁, h₂⟩
-    refine ⟨{(ofLex v).1}, PreAbstractSimplicialComplex.mem_simplex.mpr
-      ⟨Finset.singleton_nonempty _, Finset.singleton_subset_iff.mpr h₁⟩, ?_⟩
-    rw [Finset.image_singleton, ← h₂]
-    rfl
+    refine ⟨(ofLex v).1, PreAbstractSimplicialComplex.mem_vertices_simplex_iff.mpr h₁, ?_⟩
+    rw [← h₂, Prod.mk.eta, toLex_ofLex]
 
 /-- The boundary subcomplex of the subcomplex of `s × Δ¹`: the case `interval s` of
 `mem_pseudomanifoldBoundary_cylinderSubcomplex_iff`. -/
