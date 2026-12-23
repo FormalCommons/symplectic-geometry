@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
@@ -60,6 +61,9 @@ total space.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiffOn_invChart_coe`,
   `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_invChart_coe`: every cross ratio, read in
   `ℂ` by the inverted chart, is smooth where it is not `0`.
+* `SymplecticGeometry.StableCurve.Moduli.contMDiff_coe_apply`,
+  `SymplecticGeometry.StableCurve.Moduli.contMDiff_normalizedCoords`: every cross ratio, and
+  every normalized coordinate, is a smooth map to the Riemann sphere `OnePoint ℂ`.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_iff_affineChart`: a map into `Moduli L` is
   `C^n` at a point, for every `n : ℕ∞`, if and only if it is continuous there and its cross
   ratios that are finite there are `C^n` there.
@@ -294,8 +298,7 @@ theorem contMDiffOn_invChart_coe (q : Fin 4 ↪ L) :
       {w | (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ ((0 : ℂ) : OnePoint ℂ)} := by
   let q' : Fin 4 ↪ L := (Equiv.swap (0 : Fin 4) 2).toEmbedding.trans q
   have h : ⇑q' = ![q 2, q 1, q 0, q 3] := by
-    funext i
-    fin_cases i <;> simp [q', Equiv.swap_apply_of_ne_of_ne]
+    simp only [q', Function.Embedding.coe_trans, Equiv.coe_toEmbedding, Fin.comp_swap_zero_two]
   refine ((contMDiffOn_affineChart_coe q').congr fun w _ ↦
     invChart_coe_eq_affineChart_coe w h).mono fun w hw ↦ ?_
   simp only [mem_ofPred_eq, apply_eq_inversion_smul_of_coe_eq_swap_first_third (w := w)
@@ -311,6 +314,38 @@ theorem contMDiffAt_invChart_coe {q : Fin 4 ↪ L} {w : Moduli L}
       (fun w : Moduli L ↦ OnePoint.invChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q)) w :=
   (contMDiffOn_invChart_coe q).contMDiffAt
     ((isOpen_ne_fun (continuous_coe_apply q) continuous_const).mem_nhds hw)
+
+/-- **The cross ratios are smooth maps to the Riemann sphere.** For every quadruple `q` of labels,
+the cross ratio `w ↦ w q` is a smooth map from `Moduli L` to `OnePoint ℂ`, with `OnePoint ℂ`
+modelled on `𝓘(ℝ, ℂ)`: near a point where it is finite it is read in the affine chart
+(`contMDiffAt_affineChart_coe`), and near a point where it is `∞` in the inverted chart
+(`contMDiffAt_invChart_coe`). -/
+theorem contMDiff_coe_apply (q : Fin 4 ↪ L) :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
+      (fun w : Moduli L ↦ (w : (Fin 4 ↪ L) → OnePoint ℂ) q) := by
+  intro w
+  refine contMDiffAt_iff_target.2 ⟨(continuous_coe_apply q).continuousAt, ?_⟩
+  simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp]
+  rcases eq_or_ne ((w : (Fin 4 ↪ L) → OnePoint ℂ) q) OnePoint.infty with h | h
+  · rw [h, OnePoint.chartAt_infty]
+    exact contMDiffAt_invChart_coe (by simp [h])
+  · rw [← OnePoint.coe_affineChart_of_ne_infty h, OnePoint.chartAt_coe]
+    exact contMDiffAt_affineChart_coe h
+
+/-- **The normalized coordinates are smooth maps to the Riemann sphere.** For a triple `t` of
+labels and a label `i`, the normalized coordinate `normalizedCoords w t i` of the mark `i` with
+respect to the marks of `t` is a smooth function of `w : Moduli L`, with values in `OnePoint ℂ`
+modelled on `𝓘(ℝ, ℂ)`: it is constant if `i` is a label of `t`, and a cross ratio of `w`
+otherwise (`contMDiff_coe_apply`). -/
+theorem contMDiff_normalizedCoords (t : Fin 3 ↪ L) (i : L) :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
+      (fun w : Moduli L ↦ normalizedCoords w t i) := by
+  by_cases hi : i ∈ range t
+  · obtain ⟨k, rfl⟩ := hi
+    simp only [normalizedCoords_apply_self]
+    exact contMDiff_const
+  · simp only [normalizedCoords_of_notMem _ hi]
+    exact contMDiff_coe_apply _
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
