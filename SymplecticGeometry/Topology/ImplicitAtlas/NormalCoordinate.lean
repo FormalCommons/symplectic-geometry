@@ -43,7 +43,11 @@ homeomorphism (`isLocalHomeomorph_regLocusSliceFootprintRestrict`), by Mathlib's
 `IsLocalHomeomorph.of_comp`. Conversely, a point of the slice of `X_K^reg` over `X_J^reg`
 whose footprint `ψ_JK` lies in the slice of `X_J^reg` over `X_I^reg` lies in the slice of
 `X_K^reg` over `X_I^reg`
-(`TauCeti.ImplicitAtlasWithBoundary.preimage_regLocusSliceFootprint_regLocusSlice`). For any
+(`TauCeti.ImplicitAtlasWithBoundary.preimage_regLocusSliceFootprint_regLocusSlice`), so the
+inclusion is a homeomorphism of the slice of `X_K^reg` over `X_I^reg` onto that preimage
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSlicePreimageHomeomorph`), which followed by the
+restriction of `ψ_JK` is `regLocusSliceFootprintRestrict`
+(`restrictPreimage_comp_regLocusSlicePreimageHomeomorph`). For any
 implicit atlas, on `Z_JK`, `s_(J ∖ I) ∘ ψ_JK` is the
 component of `s_(K ∖ I)` along `E_(J ∖ I)` for the splitting `LinearEquiv.piFinsetSdiff`
 (`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_footprintMap`, from Tau Ceti's field
