@@ -737,7 +737,7 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
           (fun z ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) z a :=
       fun a ↦ by
         rw [hv.mvfderiv_prodMk_apply hu']
-        exact (mvfderiv_apply_apply hv a γ).trans (DFunLike.congr_fun (mvfderiv_eq_mfderiv _ z) a)
+        exact (mvfderiv_apply_apply hv a γ).trans (mvfderiv_eq_mfderiv_apply _ z a)
     refine (e _).trans ((CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift_comp
       (hσ γ) (hz γ) (hzσ γ)).apply a |>.trans ?_)
     rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, fibreStructureInCharts_apply,

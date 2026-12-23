@@ -75,7 +75,7 @@ theorem IsGradientLikeAt.mem_criticalPoints_of_eventuallyEq_const {γ : ℝ → 
     γ t₀ ∈ criticalPoints 𝓘(ℝ, E) f := by
   by_contra h
   exact (hX.mvfderiv_apply_pos h).ne' <|
-    (DFunLike.congr_fun (mvfderiv_eq_mfderiv ..) _).trans <|
+    (mvfderiv_eq_mfderiv_apply ..).trans <|
     hγ.mfderiv_apply_eq_zero_of_eventuallyEq_const hf hfγ
 
 namespace IsGradientLike
