@@ -273,6 +273,13 @@ theorem IsSubdivision.coe_carrierSimplicialMap [DecidableEq K.vertices] (h : L.I
     ⇑h.carrierSimplicialMap = carrierVertexMap h.space_eq.le :=
   (rfl)
 
+/-- The carrier vertex map of a subdivision `L` of `K` sends the faces of the vertex scheme of
+`L` to faces of the vertex scheme of `K`. -/
+theorem IsSubdivision.map_carrierVertexMap_le [DecidableEq K.vertices] (h : L.IsSubdivision K) :
+    L.vertexScheme.toPreAbstractSimplicialComplex.map (carrierVertexMap h.space_eq.le) ≤
+      K.vertexScheme.toPreAbstractSimplicialComplex :=
+  h.coe_carrierSimplicialMap ▸ h.carrierSimplicialMap.map_le
+
 end Geometry.SimplicialComplex
 
 end
