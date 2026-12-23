@@ -277,7 +277,11 @@ theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.cell g.idx)
 variable {X' X'' : Type*} [TopologicalSpace X'] [TopologicalSpace X'']
 
 /-- The **image of a generator** under a continuous map `f : X → X'`: the generator of the same
-degree with the same index, whose map is that of the generator followed by `f`. -/
+degree with the same index, whose map is that of the generator followed by `f`.
+
+It is reducible so that the summand of the image, the orientation module of the cell of its
+index, is seen as the summand of the generator wherever that summand is the type of an
+argument. -/
 @[expose, reducible]
 def postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : Y.Generator X' n where
   idx := g.idx
@@ -785,7 +789,6 @@ theorem intChainsMap_intChainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n)
 @[simp]
 theorem intChainsMap_id (n : ℕ) :
     Y.intChainsMap (ContinuousMap.id X) n = LinearMap.id :=
-  
   intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, intChainsMap_intChainsLof, LinearMap.id_comp]
     -- The image of `g` under the identity is `g` itself, by definition.
@@ -794,7 +797,6 @@ theorem intChainsMap_id (n : ℕ) :
 /-- The map of chains induced by a composite is the composite of the maps of chains. -/
 theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     Y.intChainsMap (f'.comp f) n = Y.intChainsMap f' n ∘ₗ Y.intChainsMap f n :=
-  
   intChains_hom_ext (M := Y.intChains X'' n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsMap_intChainsLof]
@@ -875,6 +877,14 @@ def chainsMap (f : C(X, X')) : Y.chains X R ⟶ Y.chains X' R :=
     (Y.intChainComplexMap f)
 
 variable (R) in
+/-- `SymplecticGeometry.MFSet.chainsMap` unfolded. -/
+theorem chainsMap_def (f : C(X, X')) :
+    chainsMap (Y := Y) R f =
+      ((ModuleCat.extendScalars (algebraMap ℤ R)).mapHomologicalComplex _).map
+        (Y.intChainComplexMap f) :=
+  (rfl)
+
+variable (R) in
 /-- The map of chains over `R` induced by `f`, in degree `n`, is the extension of scalars of
 `SymplecticGeometry.MFSet.intChainsMap`. -/
 theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
@@ -906,7 +916,7 @@ variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/
 @[simp]
 theorem chainsMap_id : chainsMap (Y := Y) R (ContinuousMap.id X) = 𝟙 _ := by
-  rw [chainsMap, intChainComplexMap_id, CategoryTheory.Functor.map_id]
+  rw [chainsMap_def, intChainComplexMap_id, CategoryTheory.Functor.map_id]
   -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
   rfl
 
@@ -914,7 +924,7 @@ variable (R) in
 /-- The map of chains over `R` induced by a composite is the composite of the maps of chains. -/
 theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     chainsMap (Y := Y) R (f'.comp f) = chainsMap R f ≫ chainsMap R f' := by
-  rw [chainsMap, intChainComplexMap_comp, CategoryTheory.Functor.map_comp]
+  rw [chainsMap_def, intChainComplexMap_comp, CategoryTheory.Functor.map_comp]
   -- The chains over `R` are by definition (`chains_def`) the image of the chains over `ℤ`.
   rfl
 
