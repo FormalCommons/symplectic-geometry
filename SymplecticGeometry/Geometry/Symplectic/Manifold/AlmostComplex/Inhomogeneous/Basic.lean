@@ -39,9 +39,9 @@ It also builds such a section from a map of total spaces:
   and the frozen structures on `M`. Tau Ceti has the direction from terms to antilinear maps.
 * `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`: when such a family is `Cⁿ`
   as a map `TP × M → TM`, so is its complex-antilinear part for almost complex structures of `P`
-  and of `M`. Its proof is that of
-  `SymplecticGeometry.StableMap.Datum.contMDiff_complexAntilinearPart_pullback_tangentBundle`,
-  done for any such family.
+  and of `M`. The antilinear part `½ (T v + J (T (j v)))` is assembled with Tau Ceti's
+  `ContMDiff.add_sectionAlong` and `ContMDiff.smul_totalSpace`, and Mathlib's
+  `ContMDiff.clm_bundle_apply`.
 
 On the chart source at `q₀`, the trivialization `T_{q₀}` is the derivative of the extended chart
 (`TangentBundle.continuousLinearMapAt_trivializationAt`). The first result is Tau Ceti's
