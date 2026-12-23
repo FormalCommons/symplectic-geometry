@@ -104,7 +104,7 @@ theorem exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms {α : N → Smoot
       mvfderiv I (g t) z v = (SmoothForm.mpullback _ hψ Ω).val (z, t) ![(v, (0 : EN))] := by
     have h1 : mvfderiv I (g t) z v = mextDeriv (RoughForm.ofFunction I (g t)) z ![v] :=
       ((mextDeriv_ofFunction_apply _ z v).trans
-        (DFunLike.congr_fun (mvfderiv_eq_mfderiv ..) _).symm).symm
+        (mvfderiv_eq_mfderiv_apply ..).symm).symm
     rw [h1, hdg t, ← hΩ t]
     -- The vectors `v` and `(v, 0)` are stated in the model spaces, so the two evaluation lemmas
     -- are applied by unification rather than by `rw`.
