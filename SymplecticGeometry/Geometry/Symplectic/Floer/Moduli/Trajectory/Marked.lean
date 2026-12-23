@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
@@ -206,7 +206,7 @@ theorem markPoint_injective : Function.Injective x.markPoint := fun i j h ↦ by
 /-- No extra mark is a node. -/
 theorem markPoint_notMem_nodeSet (i : Fin r) :
     (x.markPoint i : GluedCurve x.domain.data) ∉ nodeSet x.domain.data := by
-  rw [coe_markPoint, ← Set.mem_preimage, preimage_nodeSet]
+  rw [coe_markPoint, mk_mem_nodeSet_iff]
   exact x.marking.point_notMem_flagPointSet _
 
 /-! ### The domain as a fibre of the universal curve -/

@@ -310,10 +310,14 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 ### `UniversalCurve.lean`
 
 - `TreeCurve.fiberHomeomorph C`, `fiberHomeomorph_mark` (marks go to
-  `markSection`), `nodeLocus L` with `isClosed_nodeLocus` and
+  `markSection`).
+- `TreeCurve.forget_fiberHomeomorph` (decision 5).
+
+### `NodeLocus.lean`
+
+- `nodeLocus L` with `isClosed_nodeLocus` and
   `fiberHomeomorph_symm_mem_nodeSet_iff` (the node locus meets the fibre
   in the image of the nodes).
-- `TreeCurve.forget_fiberHomeomorph` (decision 5).
 
 ### `ProjOpen.lean`
 
@@ -428,7 +432,7 @@ are rational in them.
     for a Hausdorff total space `X` and a manifold `Y`, its smooth locus,
     modelled on `ModelProd (CurveChartModel 0 2 r) ℂ`. The library takes
     `X := Moduli (Option L)` with `proj` and `Y` the open complement of
-    `nodeLocus L` (`UniversalCurve.lean`), with charts of product form:
+    `nodeLocus L` (`NodeLocus.lean`), with charts of product form:
     the chart of the base at `proj x` composed with `proj`, and one fibre
     coordinate, the cross ratio of the new label `none` with three labels
     whose projections onto the component of `x` are distinct. In these
