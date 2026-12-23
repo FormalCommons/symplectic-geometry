@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.IsLocalHomeomorph
 public import Mathlib.Topology.Sets.OpenCover
+import TauCeti.Topology.IsLocalHomeomorph.Basic
 
 /-!
 # Open sets on which a local homeomorphism is an open embedding
@@ -17,6 +18,10 @@ source of an open partial homeomorphism that agrees with `f`, and `f` is an open
 source (Mathlib's `OpenPartialHomeomorph.isOpenEmbedding_restrict`). Indexing the cover by these
 open sets lets a construction that is made over each open set on which `f` is an open embedding
 be glued along it.
+
+The restriction `s.restrictPreimage f : f ⁻¹' s → s` of a local homeomorphism to the preimage of
+any set `s ⊆ Y` is a local homeomorphism (`IsLocalHomeomorph.restrictPreimage`), by Tau Ceti's
+`IsLocalHomeomorph.of_isEmbedding_of_range_eq`; `s` need not be open.
 -/
 
 public section
@@ -33,6 +38,13 @@ theorem isOpenCover_isOpenEmbedding_comp_val (hf : IsLocalHomeomorph f) :
   refine IsOpenCover.mk (eq_top_iff.2 fun x _ ↦ ?_)
   obtain ⟨e, hx, rfl⟩ := hf x
   exact Opens.mem_iSup.2 ⟨⟨⟨e.source, e.open_source⟩, e.isOpenEmbedding_restrict⟩, hx⟩
+
+/-- The restriction `f ⁻¹' s → s` of a local homeomorphism `f : X → Y` to the preimage of a set
+`s ⊆ Y` is a local homeomorphism. -/
+protected theorem restrictPreimage (hf : IsLocalHomeomorph f) (s : Set Y) :
+    IsLocalHomeomorph (s.restrictPreimage f) :=
+  hf.of_isEmbedding_of_range_eq IsEmbedding.subtypeVal IsEmbedding.subtypeVal rfl <| by
+    rw [Subtype.range_val, Subtype.range_val]
 
 end IsLocalHomeomorph
 
