@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
 # The thickened operators and their linearizations under an isomorphism
@@ -189,6 +191,90 @@ theorem cylinderLinearization_map (f : x ⟶ y) (w : ∀ α : A, α.val.2.chart.
   -- the instance arguments of the two sides are those of the tangent spaces at points that agree
   -- only propositionally; both are `E`
   rfl
+
+
+/-- **The thickened operator on a sphere under an isomorphism.** For an isomorphism `f : x ⟶ y`
+of thickened trajectories, with isomorphism of domains `ε` and homeomorphism of punctured domains
+`ι`, a family `w` of unfoldings at the points `y.b α`, transported along `Iso.b_eq` to the points
+`x.b α`, a map `u` on the punctured domain of `y`, vectors `e` of the obstruction spaces, and flow
+lines `ℓ` of the cylinders of `x` and `ℓ'` of those of `y` such that `ℓ' i` translated by
+`cylinderShift f i` is `ℓ i`, the thickened operator of `x` for `u ∘ ι`, `e` and `ℓ` at the point
+`z` of a component `a` that is not a cylinder is that of `y` for `u`, `e` and `ℓ'` at the point
+`ε.toIso.componentDiffeomorph a z` of the component `ε.toIso.vertexEquiv a`, composed with the
+real differential at `z` of `ε.toIso.componentDiffeomorph a`. -/
+theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
+    (w : ∀ α : A, α.val.2.chart.Unfolding (y.b α)) (u : y.domain.punctured → M)
+    (e : ∀ α : A, α.val.2.E) {ℓ : Fin (x.domain.length + 1) → SimplexFlowLine n}
+    {ℓ' : Fin (y.domain.length + 1) → SimplexFlowLine n}
+    (hℓ : ∀ i, f.val.hom.cylinderShift i +ᵥ ℓ' (Fin.cast (congrArg (· + 1)
+      (TrajectoryDomain.length_eq_of_iso f.val.hom.domainIso)) i) = ℓ i)
+    {a : x.domain.V} (ha : a ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    x.sphereOperator (fun α ↦ Iso.b_eq f α ▸ w α)
+        (u ∘ TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso) e ℓ ha z =
+      (y.sphereOperator w u e ℓ'
+          (mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff f.val.hom.domainIso).1 ha)
+          (f.val.hom.domainIso.toIso.componentDiffeomorph a z)).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (f.val.hom.domainIso.toIso.componentDiffeomorph a) z) := by
+  set ε := f.val.hom.domainIso
+  set φ := ε.toIso.componentDiffeomorph a
+  set ha' := mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 ha
+  set j := SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
+  have hJ : (ℓ (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1 =
+      (ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
+        (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1 := by
+    rw [TrajectoryDomain.cylinderCoord_attachmentPoint_vertexEquiv _ ha,
+      PreTrajectory.Iso.cylinderCoord_cylinderScaling, Prod.fst_add,
+      TrajectoryDomain.attachedIndex_vertexEquiv, ← SimplexFlowLine.curve_vadd, hℓ]
+  have hu : (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) =
+      (fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ :=
+    funext fun z ↦ by
+      rw [Function.comp_apply, Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint]
+  have hφ : IsPseudoholomorphicAt j j φ z :=
+    isPseudoholomorphicAt_ofComplexManifold_iff.2 (φ.mdifferentiable (by simp) z)
+  have hlin : IsComplexLinear (j.almostComplexStructureAt z).toLinearMap
+      (j.almostComplexStructureAt (φ z)).toLinearMap
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z).toLinearMap := by
+    rw [← isComplexLinearMap_iff_isComplexLinear, isComplexLinearMap_iff_apply]
+    intro V
+    simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+      ContinuousLinearMap.coe_coe]
+    exact hφ.mfderiv_apply_commute V
+  set Jy := σ.J ((ℓ' (y.domain.attachedIndex (ε.toIso.vertexEquiv a))).curve
+    (OnePoint.cylinderCoord (y.domain.attachmentPoint (ε.toIso.vertexEquiv a))).1)
+  have hcr : cauchyRiemannSection j Jy
+        (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) z =
+      (cauchyRiemannSection j Jy (fun z ↦ u (y.domain.spherePoint ha' z)) (φ z)).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) := by
+    rw [hu]
+    by_cases hU : MDifferentiableAt 𝓘(ℝ, ℂ) I (fun z ↦ u (y.domain.spherePoint ha' z)) (φ z)
+    · exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right hU hφ
+    · -- `u ∘ spherePoint` is the composite of `u ∘ spherePoint ∘ φ` with the inverse of `φ`
+      have hU' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I
+          ((fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ) z := fun hd ↦ hU <| by
+        have hd' : MDifferentiableAt 𝓘(ℝ, ℂ) I ((fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ)
+            (φ.symm (φ z)) := by
+          rwa [φ.symm_apply_apply]
+        exact (hd'.comp (φ z) ((φ.symm.contMDiff.restrictScalars' ℝ).mdifferentiableAt
+          (by simp))).congr_of_eventuallyEq (Eventually.of_forall fun w ↦ by simp)
+      rw [cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hU',
+        cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hU]
+      exact (ContinuousLinearMap.zero_comp _).symm
+  have hs : x.domain.simplexCoord ℓ =
+      y.domain.simplexCoord ℓ' ∘ TrajectoryDomain.puncturedHomeomorph ε :=
+    funext fun w ↦ (PreTrajectory.Iso.simplexCoord_puncturedHomeomorph_of_cylinderShift_vadd
+      f.val.hom hℓ w).symm
+  have hp : (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z) =
+      u (y.domain.spherePoint ha' (φ z)) := by
+    rw [Function.comp_apply, TrajectoryDomain.puncturedHomeomorph_spherePoint]
+  rw [sphereOperator_def, sphereOperator_def, hs, hJ, hp, hcr]
+  ext V
+  simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
+    LinearMap.add_apply, ContinuousLinearMap.coe_coe, LinearMap.sum_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  rw [regSphereTerm_comp_puncturedHomeomorph f w α (e α) u _ ha z]
+  exact LinearMap.congr_fun (hlin.complexAntilinearPart_comp_right _) V
 
 end ThickenedTrajectory
 
