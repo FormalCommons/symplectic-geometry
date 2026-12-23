@@ -414,7 +414,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
-| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod.lean` |
+| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
@@ -561,7 +561,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   it, and a homeomorphism from its `Realization` onto `M`, as in
   `TauCeti.PLStructure` but with a vertex order and without the
   combinatorial manifold condition; with `compactSpace`, the standard
-  simplex `OrderedTriangulation.simplex n`, and transport along a
+  simplex `OrderedTriangulation.stdSimplex ι`, and transport along a
   homeomorphism.
 - `OrderedTriangulation.IsPLMap s t f`: the condition of
   `TauCeti.PLStructure.IsPLMap`, through `TauCeti.IsPLOn` in barycentric
@@ -589,7 +589,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 - `PLCell`: a type with an `OrderedTriangulation` and a stratification by
   subcomplexes as in Decision 3, each closed stratum satisfying the
   pseudomanifold conditions given there; `PLCell.face`, `.prod` (in
-  `ChainModel/Cell/Prod.lean`),
+  `ChainModel/Cell/Prod/Basic.lean`),
   `.cylinder` (the stratification of $M\times[0,1]$ that refines the top
   end by the simplices; in `ChainModel/Cylinder.lean`), `.simplex n` (in
   `ChainModel/Cell/StdSimplex.lean`), `.circle` (the model circle with

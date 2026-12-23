@@ -489,14 +489,14 @@ the lemmas on them. -/
 @[expose, reducible]
 noncomputable def cylinder : PLCell.{u} where
   carrier := X × Convexity.StdSimplex ℝ (Fin 2)
-  triangulation := X.triangulation.prod (OrderedTriangulation.simplex 1)
+  triangulation := X.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))
   Idx := X.CylinderIdx
   stratum := X.cylinderStratum
   subcomplex := X.cylinderSubcomplex
   subcomplex_le c := by
     refine le_of_le_of_eq ?_
       (AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex
-        (K := X.triangulation.K) (L := (OrderedTriangulation.simplex 1).K)).symm
+        (K := X.triangulation.K) (L := (OrderedTriangulation.stdSimplex (Fin 2)).K)).symm
     cases c with
     | interval s => exact orderedProdLex_mono (X.subcomplex_le s) fun _ h => h
     | atZero s => exact orderedProdLex_mono (X.subcomplex_le s) fun _ h => (mem_simplex.mp h).1
@@ -504,18 +504,19 @@ noncomputable def cylinder : PLCell.{u} where
       exact orderedProdLex_mono (simplex_le_iff.mpr fun _ => σ.property)
         fun _ h => (mem_simplex.mp h).1
   stratum_le_iff p c := by
-    have hw : ((OrderedTriangulation.simplex 1).e.symm p.2).val.support = p.2.weights.support :=
-      congrArg Finsupp.support (OrderedTriangulation.coe_simplex_e_symm_apply 1 p.2)
+    have hw :
+        ((OrderedTriangulation.stdSimplex (Fin 2)).e.symm p.2).val.support = p.2.weights.support :=
+      congrArg Finsupp.support (OrderedTriangulation.coe_stdSimplex_e_symm_apply p.2)
     have key : ∀ (A : PreAbstractSimplicialComplex X.triangulation.ι)
         (B : PreAbstractSimplicialComplex (Fin 2)),
-        (X.triangulation.prod (OrderedTriangulation.simplex 1)).e.symm p ∈
+        (X.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).e.symm p ∈
             AbstractSimplicialComplex.realizationPolyhedron _ (A.orderedProdLex B) ↔
           X.triangulation.e.symm p.1 ∈ AbstractSimplicialComplex.realizationPolyhedron _ A ∧
             p.2.weights.support ∈ B :=
       fun A B =>
         (OrderedTriangulation.prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff _ _ p).trans
           (by rw [AbstractSimplicialComplex.mem_realizationPolyhedron
-              (x := (OrderedTriangulation.simplex 1).e.symm p.2), hw])
+              (x := (OrderedTriangulation.stdSimplex (Fin 2)).e.symm p.2), hw])
     have hne := p.2.support_weights_nonempty
     have hx := AbstractSimplicialComplex.support_nonempty _ (X.triangulation.e.symm p.1)
     cases c with
@@ -606,7 +607,7 @@ and `cylinderStratum_cylinderAt*`; it does with the lemmas `cylinderStratum_le_*
 /-- The cylinder of a cell `X` is triangulated by the product of the triangulations of `X` and of
 the standard `1`-simplex. -/
 theorem cylinder_triangulation :
-    X.cylinder.triangulation = X.triangulation.prod (OrderedTriangulation.simplex 1) :=
+    X.cylinder.triangulation = X.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2)) :=
   (rfl)
 
 /-- The stratum map of the cylinder of a cell is `cylinderStratum`. -/
