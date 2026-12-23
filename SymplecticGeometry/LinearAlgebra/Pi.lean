@@ -30,7 +30,10 @@ The lemmas `LinearEquiv.piFinsetSdiff_symm_apply_of_mem` and
 `LinearEquiv.piFinsetSdiff_symm_apply_of_notMem` evaluate the gluing at an index of `I` and of
 `J ∖ I` without a `dite`, as Tau Ceti's `Representation.externalPiExtend_apply_of_mem` and
 `Representation.externalPiExtend_apply_of_notMem` do. They are not `@[simp]`, since `simp`
-proves them from `LinearEquiv.piFinsetSdiff_symm_apply`.
+proves them from `LinearEquiv.piFinsetSdiff_symm_apply`. Likewise
+`LinearEquiv.piFinsetSdiffSdiff_symm_apply_of_mem` and
+`LinearEquiv.piFinsetSdiffSdiff_symm_apply_of_notMem` evaluate the inverse of
+`LinearEquiv.piFinsetSdiffSdiff` at an index of `J ∖ I` and of `K ∖ J`.
 -/
 
 public section
@@ -150,6 +153,26 @@ theorem snd_piFinsetSdiffSdiff_apply {K : Finset ι} (hIJ : I ⊆ J) (hJK : J �
     (piFinsetSdiffSdiff R M hIJ hJK x).2 j =
       x ⟨j, Finset.sdiff_subset_sdiff hJK subset_rfl j.property⟩ :=
   (rfl)
+
+/-- At an index of `J`, the gluing of a family on `K ∖ J` and a family on `J ∖ I` into a family
+on `K ∖ I` takes the value of the second. -/
+theorem piFinsetSdiffSdiff_symm_apply_of_mem {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (p : (∀ i : (K \ J : Finset ι), M i) × ∀ i : (J \ I : Finset ι), M i)
+    {i : (K \ I : Finset ι)} (hi : (i : ι) ∈ J) :
+    (piFinsetSdiffSdiff R M hIJ hJK).symm p i =
+      p.2 ⟨i, Finset.mem_sdiff.2 ⟨hi, (Finset.mem_sdiff.1 i.property).2⟩⟩ := by
+  simp [piFinsetSdiffSdiff_def, piFinsetSdiff_symm_apply_of_mem R M _ _
+    (Finset.mem_sdiff.2 ⟨hi, (Finset.mem_sdiff.1 i.property).2⟩)]
+
+/-- At an index of `K ∖ I` outside `J`, the gluing of a family on `K ∖ J` and a family on `J ∖ I`
+into a family on `K ∖ I` takes the value of the first. -/
+theorem piFinsetSdiffSdiff_symm_apply_of_notMem {K : Finset ι} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+    (p : (∀ i : (K \ J : Finset ι), M i) × ∀ i : (J \ I : Finset ι), M i)
+    {i : (K \ I : Finset ι)} (hi : (i : ι) ∉ J) :
+    (piFinsetSdiffSdiff R M hIJ hJK).symm p i =
+      p.1 ⟨i, Finset.mem_sdiff.2 ⟨(Finset.mem_sdiff.1 i.property).1, hi⟩⟩ := by
+  simp [piFinsetSdiffSdiff_def,
+    piFinsetSdiff_symm_apply_of_notMem R M _ _ fun h ↦ hi (Finset.mem_sdiff.1 h).1]
 
 end LinearEquiv
 

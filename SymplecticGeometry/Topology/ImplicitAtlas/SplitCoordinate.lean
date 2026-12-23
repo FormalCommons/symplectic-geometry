@@ -32,7 +32,8 @@ The slice isomorphism of `s_(K ∖ I)` on `C_IK` is then the twist by the identi
 orientation lines along this isomorphism followed by the two-step slice isomorphism of the split
 map: this is
 `IsNormalCoordinate.sliceOrientationSheafIso_hom_eq_pre_comp_twoStepSliceOrientationSheafIso_hom`
-for the normal coordinate above.
+applied to the unsplit normal coordinate `s_(K ∖ I)` of `C_IK`
+(`isNormalCoordinate_regLocusSlice` for `I ⊆ K`) and to `L = LinearEquiv.piFinsetSdiffSdiff`.
 
 ## References
 
