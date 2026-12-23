@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.NodeChart.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodeChart
+import SymplecticGeometry.Topology.Compactness.LocallyCompact
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 
 /-!
@@ -20,11 +21,12 @@ and the two node coordinates `l.nodeCoordFst f`, `l.nodeCoordSnd f` of
 
 Let `x₀` be the point of the universal curve over the class of a stable tree `C` given by the node
 of a flag `f`, and `z`, `w` the values in `ℂ` of the node coordinates. Near `x₀` a point is
-determined by its base point and its node coordinates, so on every closed, hence compact, set near
-`x₀` the map `y ↦ (proj y, z y, w y)` is a closed embedding
-(`TreeCurve.ChartLabels.exists_mem_nhds_isClosedEmbedding_domRestrict_proj_nodeCoords`).
+determined by its base point and its node coordinates, so on an open neighbourhood of
+`x₀` the map `y ↦ (proj y, z y, w y)` is an embedding
+(`TreeCurve.ChartLabels.exists_isOpen_mem_isEmbedding_domRestrict_proj_nodeCoords`, by
+`ContinuousOn.exists_isOpen_isEmbedding_domRestrict`).
 
-Choose a closed neighbourhood `K` of `x₀` inside such a set, on which the node coordinates are
+Choose a closed neighbourhood `K` of `x₀` inside it, on which the node coordinates are
 finite, smooth and fibrewise complex linear off the nodes, vanish together exactly at the nodes,
 and which no section of a mark over base points near that of `x₀` meets
 (`StableCurve.eventually_forall_markSection_ne` of `NodeLocus.lean`). Then pick `ε > 0` and an open
@@ -41,13 +43,14 @@ Theorem 5.6, for the cross-ratio coordinates of McDuff–Salamon [McDuffSalamon2
 
 ## Main results
 
-* `TreeCurve.ChartLabels.exists_mem_nhds_isClosedEmbedding_domRestrict_proj_nodeCoords`: near the
-  node, the base point and the node coordinates are a closed embedding on every closed set.
+* `TreeCurve.ChartLabels.exists_isOpen_mem_isEmbedding_domRestrict_proj_nodeCoords`: on an open
+  neighbourhood of the node, the base point and the node coordinates are an embedding.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag`: the
   rescaled node coordinates form a node chart of the universal curve at the node, onto the model
   `z w = ε⁻² t_f`, whose domain meets no section of a mark over its base.
 * `SymplecticGeometry.StableCurve.exists_isNodeChart_of_mem_nodeLocus`: the universal curve has a
-  node chart at every point of the node locus.
+  node chart at every point of the node locus, whose domain meets no section of a mark over its
+  base.
 
 ## References
 
@@ -71,23 +74,25 @@ open Filter OnePoint Topology TauCeti NodalGluing
 
 variable {L : Type*} {C : TreeCurve L} (l : C.ChartLabels) (f : C.Flag) [Fintype L]
 
-/-- **Near the node, the base point and the node coordinates embed every closed set.** Let `x₀`
-be the point of the universal curve over the class of `C` given by the node of `f`. Some
-neighbourhood `N` of `x₀` is such that, on every closed set `K ⊆ N`, the map
-`y ↦ (proj y, l.nodeCoordFst f y, l.nodeCoordSnd f y)` is a closed embedding. -/
-theorem exists_mem_nhds_isClosedEmbedding_domRestrict_proj_nodeCoords [DecidableEq L]
+/-- **Near the node, the base point and the node coordinates are an embedding.** Let `x₀` be the
+point of the universal curve over the class of `C` given by the node of `f`. On some open
+neighbourhood `W` of `x₀`, the map `y ↦ (proj y, l.nodeCoordFst f y, l.nodeCoordSnd f y)` is a
+topological embedding. -/
+theorem exists_isOpen_mem_isEmbedding_domRestrict_proj_nodeCoords [DecidableEq L]
     (hC : C.IsStable) (h : 3 ≤ Fintype.card L) :
-    ∃ N ∈ 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
-      ∀ K ⊆ N, IsClosed K → IsClosedEmbedding
-        (K.domRestrict fun y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)) := by
-  refine ⟨_, l.eventually_forall_eq_of_proj_eq_of_nodeCoordFst_eq_of_nodeCoordSnd_eq f hC h,
-    fun K hKN hK ↦ ?_⟩
-  have := isCompact_iff_compactSpace.1 hK.isCompact
-  refine (((continuous_proj h).prodMk ((l.continuous_nodeCoordFst f).prodMk
-    (l.continuous_nodeCoordSnd f))).comp continuous_subtypeVal).isClosedEmbedding ?_
-  rintro ⟨y, hy⟩ ⟨y', hy'⟩ hyy'
-  simp only [Function.comp_apply, Prod.mk.injEq] at hyy'
-  exact Subtype.ext (hKN hy y' hyy'.1.symm hyy'.2.1.symm hyy'.2.2.symm).symm
+    ∃ W : Set (Moduli (Option L)), IsOpen W ∧
+      (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)) ∈ W ∧
+      IsEmbedding (W.domRestrict fun y ↦ (proj h y, l.nodeCoordFst f y, l.nodeCoordSnd f y)) := by
+  have hN := l.eventually_forall_eq_of_proj_eq_of_nodeCoordFst_eq_of_nodeCoordSnd_eq f hC h
+  obtain ⟨W, hWo, hxW, -, he⟩ :=
+    ((continuous_proj h).prodMk ((l.continuous_nodeCoordFst f).prodMk
+      (l.continuous_nodeCoordSnd f))).continuousOn.exists_isOpen_isEmbedding_domRestrict
+      (fun y hy y' _ hyy' ↦ by
+        simp only [Prod.mk.injEq] at hyy'
+        exact (interior_subset hy y' hyy'.1.symm hyy'.2.1.symm hyy'.2.2.symm).symm)
+      isOpen_interior isCompact_singleton
+      (Set.singleton_subset_iff.2 (mem_interior_iff_mem_nhds.2 hN))
+  exact ⟨W, hWo, Set.singleton_subset_iff.1 hxW, he⟩
 
 /-- The image of the rescaled node coordinates: if the node coordinates are finite on `N`, and
 every point `(b, z, w)` with `b ∈ V`, `‖z‖ < ε`, `‖w‖ < ε` and `z w = t_f b` is the base point
@@ -175,16 +180,17 @@ theorem exists_isNodeChart_fiberHomeomorph_nodeOfFlag [hL : Fact (3 ≤ Fintype.
     l.exists_mem_nhds_contMDiffOn_affineChart_nodeCoordFst_nodeCoordSnd f hC
   obtain ⟨U₂, hU₂, hlin⟩ :=
     l.exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoordSnd f hC
-  obtain ⟨N₀, hN₀, hemb⟩ := l.exists_mem_nhds_isClosedEmbedding_domRestrict_proj_nodeCoords f hC h
+  obtain ⟨N₀, hN₀o, hxN₀, hemb⟩ :=
+    l.exists_isOpen_mem_isEmbedding_domRestrict_proj_nodeCoords f hC h
   obtain ⟨V₁, N₁, hV₁o, hbV₁, hN₁o, hxN₁, hmark⟩ :=
     mem_nhds_prod_iff'.1 (eventually_forall_markSection_ne hx₀ (proj h x₀))
   have hnl := l.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC
   have hs₁ := l.eventually_mem_fibreCoordChart_source_nodeTripleFst f hC h
   have hs₂ := l.eventually_mem_fibreCoordChart_source_nodeTripleSnd f hC h
   -- A closed neighbourhood `K` of the node inside all of them.
-  obtain ⟨K, hK, hKc, hKS⟩ := exists_mem_nhds_isClosed_subset
-    (inter_mem (inter_mem (inter_mem (inter_mem (inter_mem (inter_mem hU₁ hU₂) hN₀)
-      (hN₁o.mem_nhds hxN₁)) hnl) hs₁) hs₂)
+  obtain ⟨K, hK, -, hKS⟩ := exists_mem_nhds_isClosed_subset
+    (inter_mem (inter_mem (inter_mem (inter_mem (inter_mem (inter_mem hU₁ hU₂)
+      (hN₀o.mem_nhds hxN₀)) (hN₁o.mem_nhds hxN₁)) hnl) hs₁) hs₂)
   simp only [Set.subset_inter_iff] at hKS
   obtain ⟨⟨⟨⟨⟨⟨hKU₁, hKU₂⟩, hKN₀⟩, hKN₁⟩, hKnl⟩, hKs₁⟩, hKs₂⟩ := hKS
   set N := interior K
@@ -241,8 +247,8 @@ theorem exists_isNodeChart_fiberHomeomorph_nodeOfFlag [hL : Fact (3 ≤ Fintype.
       isComplexLinear := ?_ }, ?_⟩
   · exact contMDiffOn_const.mul ((Moduli.contMDiffOn_affineChart_coe _).mono fun b hb ↦
       (hVP (Set.mk_mem_prod hb.1 h0P)).2)
-  · -- On `U`, the chart is the embedding of `K` followed by a continuous map.
-    have hΦU := (hemb K hKN₀ hKc).isEmbedding.comp (IsEmbedding.inclusion hUK)
+  · -- On `U`, the chart is the embedding of `N₀` followed by a continuous map.
+    have hΦU := hemb.comp (IsEmbedding.inclusion (hUK.trans hKN₀))
     have hφc : Continuous (U.domRestrict fun y ↦ (proj h y, ε⁻¹ • (Z y, W y))) :=
       ((continuous_proj h).comp continuous_subtypeVal).prodMk
         ((((hZc.mono hUK).prodMk (hWc.mono hUK)).domRestrict).const_smul (ε⁻¹ : ℝ))
@@ -304,7 +310,8 @@ open scoped Manifold Moduli in
 chart at `x` of the universal curve, with projection `proj`, smooth locus `curveSmoothLocus L`
 and the complex structures `curveSmoothLocusVerticalStructure` of its fibres: it sends an open
 neighbourhood `U` of `x` homeomorphically onto `nodeModel V t` for an open set `V` of the base and
-a smooth function `t`.
+a smooth function `t`. Moreover `U` contains the point `markSection i b` of no mark `i` over any
+`b ∈ V`.
 
 The point `x` is the node of a flag `f` of a stable tree `C` of its base point
 (`TreeCurve.exists_toModuli_eq`, `TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff`), and the chart
@@ -316,7 +323,7 @@ theorem exists_isNodeChart_of_mem_nodeLocus {L : Type*} [Fintype L]
       (φ : Moduli (Option L) → Moduli L × ℂ × ℂ),
       IsNodeChart 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out)
         ((↑) : curveSmoothLocus L → Moduli (Option L)) curveSmoothLocusVerticalStructure
-        x U V t φ := by
+        x U V t φ ∧ ∀ i, ∀ b ∈ V, markSection i b ∉ U := by
   classical
   obtain ⟨C, hC, hCx⟩ := TreeCurve.exists_toModuli_eq (proj hL.out x)
   obtain ⟨p, hp⟩ := (TreeCurve.fiberHomeomorph hC).surjective ⟨x, hCx.symm⟩
@@ -324,9 +331,9 @@ theorem exists_isNodeChart_of_mem_nodeLocus {L : Type*} [Fintype L]
     rw [← nodeSet_eq_range_nodeOfFlag, ← TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff hC, hp]
     exact hx
   obtain ⟨f, rfl⟩ := hpN
-  obtain ⟨ε, -, U, V, hφ, -⟩ := TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag hC f
+  obtain ⟨ε, -, U, V, hφ, hmk⟩ := TreeCurve.exists_isNodeChart_fiberHomeomorph_nodeOfFlag hC f
   rw [hp] at hφ
-  exact ⟨U, V, _, _, hφ⟩
+  exact ⟨U, V, _, _, hφ, hmk⟩
 
 end StableCurve
 
