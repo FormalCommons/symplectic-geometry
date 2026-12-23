@@ -25,16 +25,15 @@ the mark for `τ = 0` (`Floer.ThickenedTrajectory.isTransverseAt_sphere_extraMar
 continuation of transverse intersection points with a divisor off its essential boundary
 (`Floer.IsTransverseAt.exists_contMDiffOn_continuation_mfderiv`) gives a smooth path `ζ` of points
 of the sphere, starting at the mark, which is locally the only point sent into the divisor, and
-which stays on the divisor to first order
-(`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_sphere`). This is the
-hypothesis of `Floer.ThickenedTrajectory.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker`, so the
-derivative of `ζ` at `0` is the correction of the mark.
+which stays on the divisor to first order. That condition takes the form of the hypothesis of
+`Floer.ThickenedTrajectory.eq_sphereMarkCorrection_of_mfderiv_add_mem_ker`, with the derivative
+in `τ` of the family at the mark in place of the displacement of the mark.
 
 The continued mark is then the only such point in the whole neighbourhood
 `Floer.ThickenedTrajectory.markNbhd x w α k` of the mark, for `τ` near `0`
 (`Floer.ThickenedTrajectory.Variation.exists_continuation_extraMark_sphere_mem_markNbhd`), by the
 argument away from the mark shared with the cylinder case
-(`ThickenedTrajectory.Variation.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints`).
+(`ThickenedTrajectory.Variation.eventually_mem_markNbhd_and_mem_divisorPoints_iff`).
 This adapts the proof of
 `SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd` to the
 segment of a datum and to the map read through a face, as
@@ -95,17 +94,14 @@ theorem mem_divisorPoints_iff_sphereFaceMap_mem (v : x.Variation) (α : A) (τ :
       GluedCurve x.domain.data) = x.domain.spherePoint hw z.2 := by
     rw [TrajectoryDomain.coe_spherePoint]
     exact congrArg (Quotient.mk _) (Sigma.ext hz (heq_of_eq (TrajectoryDomain.snd_segmentIncl _ z)))
-  have hq (hp) : (⟨_, hp⟩ : x.domain.punctured) = x.domain.spherePoint hw z.2 := Subtype.ext hQ
   -- the dimension of the face and that of the triple of the place type the two sides, which
-  -- agree only up to unfolding, so `rw [sphereFaceMap_def]` fails
-  have hF := congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
-    (v.sphereFaceMap_def α.val.fst.val.e hw (τ, z.2))
-  dsimp only at hF
-  refine (mem_divisorPoints_iff _ _).trans (Iff.trans ?_ (Iff.of_eq hF).symm)
-  exact ⟨fun ⟨hp, hd⟩ ↦ hq hp ▸ hd,
-    fun hd ↦ ⟨hQ ▸ (x.domain.spherePoint hw z.2).property, (hq _).symm ▸ hd⟩⟩
+  -- agree only up to unfolding, so `rw [sphereFaceMap_eq_faceMap]` fails
+  exact (x.mem_divisorPoints_iff_of_coe_eq α hQ.symm).trans
+    (Iff.of_eq (congrArg (· ∈ simplexIncl M _ '' α.val.2.divisor)
+      (v.sphereFaceMap_eq_faceMap α.val.fst.val.e hw τ z.2).symm))
 
-/-- **Continuing an extra mark near its position on a sphere.** Let `v` be a variation of `x`,
+/-- **Continuing an extra mark near its position on a sphere**, a step of
+`exists_continuation_extraMark_sphere_mem_markNbhd`. Let `v` be a variation of `x`,
 let the `k`-th extra mark `m` of a datum `α` lie on a component of the domain that is not a
 cylinder, at the point `z₀` of that sphere, and write `⟨m.1, z⟩` for the point `z` of the
 component of `m` in the normalization of the segment of `α`. Then there are a map
@@ -116,7 +112,7 @@ every chart `c` of the divisor whose source contains the value of `x` at the mar
 the face of the place of `α`, the derivative of that map on the sphere at `z₀` applied to the
 derivative of `ζ` at `0`, plus the derivative at `0` of the family of `v` read through the face at
 `z₀`, lies in the kernel of the normal coordinates of `c`. -/
-theorem exists_continuation_extraMark_sphere (v : x.Variation) {α : A} {k : Fin α.val.2.r}
+private theorem exists_continuation_extraMark_sphere (v : x.Variation) {α : A} {k : Fin α.val.2.r}
     (hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 ∉ range x.domain.cylinders) :
     ∃ ζ : ℝ → OnePoint ℂ, ζ 0 = (x.domain.segmentIncl (x.start α) (x.stop α)
@@ -172,11 +168,8 @@ theorem exists_continuation_extraMark_sphere (v : x.Variation) {α : A} {k : Fin
   have htr : IsTransverseAt 𝓘(ℝ, ℂ) I α.val.2.divisor (fun z ↦ f (0, z)) z₀ :=
     hf0 ▸ x.isTransverseAt_sphere_extraMark hv
   have hess : f (0, z₀) ∉ simplexIncl M _ '' essBoundary I α.val.2.divisor := by
-    rw [← ThickeningDatum.essBoundary_def]
-    refine Set.disjoint_left.1 (x.disjoint_closure_essBoundary α) (subset_closure ?_)
-    refine hf₀ ▸ ⟨x.domain.spherePoint hv z₀, ?_, rfl⟩
-    rw [mem_ofPred_eq, x.spherePoint_eq_extraMarkPoint α k hv, coe_extraMarkPoint]
-    exact mem_image_of_mem _ (mem_range_self _)
+    rw [hf₀, x.spherePoint_eq_extraMarkPoint α k hv]
+    exact x.faceMap_notMem_essBoundary α k
   -- the real structure of the Riemann sphere, from its complex one
   have : IsManifold 𝓘(ℝ, ℂ) (⊤ : ℕ∞) (OnePoint ℂ) :=
     IsManifold.restrictScalars_of_ne_zero _ (by simp : (⊤ : WithTop ℕ∞) ≠ 0) inferInstance
@@ -266,7 +259,7 @@ theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
           (c.normalDeriv (x.faceMap α.val.fst.val.e (x.domain.spherePoint hv
             (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
               ((x.marking α).point (.inr k))).2))).ker := by
-  obtain ⟨ζ, hζ₀, N, hN, hev, hder⟩ := v.exists_continuation_extraMark_sphere hv
+  obtain ⟨ζ, hζ₀, N, hN, hev, hder⟩ := exists_continuation_extraMark_sphere v hv
   set m := (x.marking α).point (.inr k)
   have hζ := (continuous_sigmaMk (σ := fun _ :
       (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V ↦ OnePoint ℂ)
@@ -275,16 +268,9 @@ theorem exists_continuation_extraMark_sphere_mem_markNbhd (v : x.Variation)
       Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) = m :=
     Sigma.ext rfl (heq_of_eq (hζ₀.trans (TrajectoryDomain.snd_segmentIncl _ _)))
   refine ⟨ζ, hζ₀, ?_, hder⟩
-  filter_upwards [hev,
-    v.eventually_forall_mem_closure_markNbhd_diff_notMem_divisorPoints w α k hN,
-    hζ.preimage_mem_nhds ((x.isOpen_markNbhd w α k).mem_nhds (by
-      rw [Function.comp_apply, hζm]; exact x.point_inr_mem_markNbhd w α k))]
-    with τ ⟨hd, hτN, hiff⟩ hτK hτM
-  refine ⟨hd, hτM, fun z hz ↦ ⟨fun hzD ↦ ?_, fun h ↦ (hiff _ (h ▸ hτN)).2 h⟩⟩
-  have hzN : z ∈ interior N := by
-    by_contra h
-    exact hτK z ⟨subset_closure hz, h⟩ hzD
-  exact (hiff z (interior_subset hzN)).1 hzD
+  filter_upwards [hev, v.eventually_mem_markNbhd_and_mem_divisorPoints_iff w α k hζ hζm hN
+    (hev.mono fun _ h ↦ h.2)] with τ hτ hτM
+  exact ⟨hτ.1, hτM⟩
 
 end Variation
 
