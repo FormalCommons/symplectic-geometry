@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesRestrict
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The chain of an orientation on the stratum complex
@@ -51,6 +52,8 @@ chain of the trivial retriangulation
 * `SymplecticGeometry.PLCell.map_stratumComplexVerticesEquiv_restrict`: it carries the faces of
   the restricted subcomplex of `s` onto those of the vertex scheme of the stratum complex.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_stratumComplexChain_apply`: the coefficient formula.
+* `SymplecticGeometry.PLCell.exists_realizationCell_stratumComplex`: a face of the subcomplex of
+  `s` as a cell of the vertex scheme of the stratum complex, with its vertices in increasing order.
 
 ## References
 
@@ -204,6 +207,52 @@ theorem toFinsetFinsupp_stratumComplexChain_apply (z : X.orientation s) :
   simp only [Function.comp_apply, Finset.map_eq_image, Finset.image_image]
   congr 1
   exact funext (coe_stratumComplexVerticesEquiv_apply s)
+
+open AbstractSimplicialComplex in
+/-- A face `σ` of the subcomplex of `s` with `n + 2` vertices, as an `(n + 1)`-cell of the vertex
+scheme of the stratum complex: its vertex set is the set of points `Pi.single v 1`, `v ∈ σ`, and
+for the order `stratumComplexVerticesLinearOrder s` its vertices in increasing order are these
+points, listed in the increasing order of `σ`. -/
+theorem exists_realizationCell_stratumComplex {s : X.Idx} {n : ℕ}
+    {σ : Finset X.triangulation.ι} (hσ : σ ∈ X.subcomplex s) (hσc : σ.card = n + 2) :
+    letI := stratumComplexVerticesLinearOrder s
+    ∃ S : RealizationCell (addSingletons (X.stratumComplex s).vertices
+        (X.stratumComplex s).vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
+      S.val.val.map (Function.Embedding.subtype (· ∈ (X.stratumComplex s).vertices)) =
+          σ.map ⟨fun v => Pi.single v (1 : ℝ), Pi.single_left_injective one_ne_zero⟩ ∧
+        ∀ i, (S.vertexEmbedding i : X.triangulation.ι → ℝ) =
+          Pi.single (σ.orderEmbOfFin hσc i) 1 := by
+  classical
+  let := stratumComplexVerticesLinearOrder s
+  let σ₀ : Finset (X.subcomplex s).vertices := σ.subtype (· ∈ (X.subcomplex s).vertices)
+  have hσ₀ : σ₀.map (Function.Embedding.subtype _) = σ :=
+    Finset.subtype_map_of_mem fun _ hv => coe_subset_vertices hσ hv
+  have hσ₀c : σ₀.card = n + 2 := by
+    rw [← Finset.card_map (Function.Embedding.subtype _), hσ₀, hσc]
+  let σ' : Finset (X.stratumComplex s).vertices :=
+    σ₀.map (stratumComplexVerticesEquiv s).toEmbedding
+  have hσ' : σ' ∈ (X.stratumComplex s).vertexScheme.toPreAbstractSimplicialComplex := by
+    rw [← map_stratumComplexVerticesEquiv_restrict s, mem_map_iff]
+    refine ⟨σ₀, ?_, by simp only [σ', Finset.map_eq_image]; congr!⟩
+    rw [mem_restrict_iff_map, hσ₀]
+    exact hσ
+  have hσ'c : σ'.card = n + 2 := by rw [Finset.card_map, hσ₀c]
+  refine ⟨addSingletonsCell hσ' hσ'c, ?_, fun i => ?_⟩
+  · rw [addSingletonsCell_val_val, ← hσ₀, Finset.map_map, Finset.map_map]
+    exact congrArg (fun f => Finset.map f σ₀)
+      (Function.Embedding.ext fun v => coe_stratumComplexVerticesEquiv_apply s v)
+  · -- The bijection `stratumComplexVerticesEquiv s` and the inclusion of the vertices of the
+    -- subcomplex of `s` are increasing, so they carry increasing enumerations to each other.
+    have hσi : ⇑(σ.orderEmbOfFin hσc) =
+        fun i => (σ₀.orderEmbOfFin hσ₀c i : X.triangulation.ι) :=
+      (Finset.orderEmbOfFin_unique hσc
+        (fun i => Finset.mem_subtype.mp (Finset.orderEmbOfFin_mem ..))
+        fun _ _ hij => Subtype.coe_lt_coe.mpr ((σ₀.orderEmbOfFin hσ₀c).strictMono hij)).symm
+    rw [hσi, RealizationCell.coe_vertexEmbedding]
+    simp only [addSingletonsCell_val_val]
+    exact (congrArg Subtype.val (Finset.orderEmbOfFin_map_of_strictMonoOn
+      (fun _ _ _ _ h => strictMono_stratumComplexVerticesEquiv s h) hσ'c i)).trans
+      (coe_stratumComplexVerticesEquiv_apply s _)
 
 end PLCell
 

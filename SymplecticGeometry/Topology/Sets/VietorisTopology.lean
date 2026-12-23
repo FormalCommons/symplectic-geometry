@@ -52,6 +52,12 @@ pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`): Mathlib's
 uniform structure on `Compacts` (`TopologicalSpace.Compacts.uniformSpace`) induces the Vietoris
 topology, and is countably generated when the uniformity of the space is. For a metrizable space,
 instance search then finds that the compact subsets form a metrizable space, as they are Hausdorff.
+
+First countability of `Compacts X` is local
+(`TopologicalSpace.Compacts.firstCountableTopology_of_forall_isCompact`): it holds when each
+compact subset of `X` lies in an open set `U` with `Compacts U` first countable, since the map
+`Compacts U → Compacts X` induced by the inclusion is an open embedding (Mathlib's
+`Topology.IsOpenEmbedding.compacts_map`).
 -/
 
 public section
@@ -272,6 +278,25 @@ instance pseudoMetrizableSpace {α : Type*} [TopologicalSpace α] [PseudoMetriza
   have : (uniformity (Compacts α)).IsCountablyGenerated :=
     (uniformity_basis_dist_inv_nat_succ (α := α)).uniformity_compacts.isCountablyGenerated
   UniformSpace.pseudoMetrizableSpace
+
+/-- **First countability of the space of compact sets is local.** If each compact subset of `X`
+lies in an open set `U` such that `Compacts U` is first countable, then `Compacts X` is first
+countable for the Vietoris topology. By `TopologicalSpace.Compacts.pseudoMetrizableSpace`, this
+holds when each compact subset of `X` lies in a pseudo-metrizable open set. -/
+theorem firstCountableTopology_of_forall_isCompact {X : Type*} [TopologicalSpace X]
+    (h : ∀ K : Set X, IsCompact K →
+      ∃ U : Set X, IsOpen U ∧ K ⊆ U ∧ FirstCountableTopology (Compacts U)) :
+    FirstCountableTopology (Compacts X) := by
+  refine ⟨fun K ↦ ?_⟩
+  obtain ⟨U, hU, hKU, hc⟩ := h K K.isCompact
+  -- `K` is the image of a compact subset `L` of `U` under the open embedding
+  -- `Compacts U → Compacts X`, which sends the neighbourhoods of `L` onto those of `K`.
+  have he := hU.isOpenEmbedding_subtypeVal.compacts_map
+  obtain ⟨L, rfl⟩ : K ∈ range (Compacts.map ((↑) : U → X) continuous_subtypeVal) := by
+    rw [range_map hU.isOpenEmbedding_subtypeVal.isInducing]
+    simpa using hKU
+  rw [← he.map_nhds_eq]
+  infer_instance
 
 end TopologicalSpace.Compacts
 

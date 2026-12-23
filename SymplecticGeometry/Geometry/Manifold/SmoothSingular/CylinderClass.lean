@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
@@ -34,6 +35,15 @@ the form that `SymplecticGeometry.CylinderClass.exists_isSmoothCylinder` gives t
 (`SymplecticGeometry.CylinderClass.closedFormHomologyPeriod_vsub`). In particular two smooth
 representatives of one class have the same rectangle integral
 (`SymplecticGeometry.CylinderClass.rectangleIntegral_eq_of_mk_eq`).
+
+This makes the **area** `SymplecticGeometry.CylinderClass.area σ β` of a class of cylinders
+between smooth loops well defined: the rectangle integral of any smooth representative
+(`SymplecticGeometry.CylinderClass.area_eq`). It is `0` on the constant class (`area_refl`),
+changes sign under reversal (`area_symm`), adds up under gluing (`area_trans`), and a torus class
+`h` adds the period of `σ` on `h` (`area_vadd`). Gluing goes through Tau Ceti's
+`TauCeti.rectangleTrans` and `TauCeti.rectangleIntegral_rectangleTrans`, reversal through
+`TauCeti.rectangleIntegral_comp_prodMap_one_sub`. The area is a total function: it is `0` when
+one of the two loops is not smooth, so that it needs no proof of smoothness as an argument.
 
 The proof goes through the torus. Tau Ceti's concatenation `TauCeti.rectangleTrans` of `u` run
 backwards and `u'` is smooth, and its rectangle integral is the difference of the two
@@ -180,6 +190,145 @@ theorem rectangleIntegral_eq_of_mk_eq (σ : closedForms I M 2)
   -- (`TauCeti.singularHomologyFunctor_obj_obj`), so `map_zero` applies only up to that
   -- identification and cannot be rewritten with.
   exact sub_eq_zero.1 (hper.symm.trans (map_zero _))
+
+section Area
+
+variable [BoundarylessManifold I M] {z : C(AddCircle (1 : ℝ), M)}
+
+omit [SigmaCompactSpace M] in
+open Classical in
+/-- **The area of a class of cylinders.** For a closed two-form `σ` and a class `β` of cylinders
+from `x` to `y`, whose periodic extensions `t ↦ x t` and `t ↦ y t` to `ℝ` are smooth, the area of
+`β` is the rectangle integral `∫_{[0,1]²} u^* σ` of a smooth representative `u` of `β`, the one
+that `SymplecticGeometry.CylinderClass.exists_isSmoothCylinder` chooses. It does not depend on
+that choice (`SymplecticGeometry.CylinderClass.area_eq`). When one of the two loops is not
+smooth, the area is `0` by convention. -/
+noncomputable def area (σ : closedForms I M 2) (β : CylinderClass x y) : ℝ :=
+  if h : ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ x t) ∧ ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ y t) then
+    rectangleIntegral σ.val.val (exists_isSmoothCylinder h.1 h.2 β).choose (0, 0) (1, 1)
+  else 0
+
+omit [SigmaCompactSpace M] in
+open Classical in
+/-- The area is the rectangle integral of the chosen smooth representative when both loops are
+smooth, and `0` otherwise. -/
+theorem area_def (σ : closedForms I M 2) (β : CylinderClass x y) :
+    area σ β =
+      if h : ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ x t) ∧ ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ y t) then
+        rectangleIntegral σ.val.val (exists_isSmoothCylinder h.1 h.2 β).choose (0, 0) (1, 1)
+      else 0 :=
+  (rfl)
+
+omit [SigmaCompactSpace M] in
+/-- The area of a class of cylinders between two loops one of which is not smooth is `0`. -/
+theorem area_eq_zero_of_not_contMDiff (σ : closedForms I M 2) (β : CylinderClass x y)
+    (h : ¬(ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ x t) ∧ ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ y t))) :
+    area σ β = 0 := by
+  rw [area_def, dite_eq_right h]
+
+/-- **The area on any smooth representative.** If a class `β` of cylinders from `x` to `y` is
+the class of a cylinder `w` that is the restriction of a smooth cylinder `u` from `t ↦ x t` to
+`t ↦ y t` (`TauCeti.IsSmoothCylinder`), `w (s, t) = u (s, t)` for `s ∈ [0, 1]` and `t : ℝ`,
+then the area of `β` for a closed two-form `σ` is `∫_{[0,1]²} u^* σ`. -/
+theorem area_eq (σ : closedForms I M 2)
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ x t) (fun t : ℝ ↦ y t) u)
+    (hw : ∀ (s : unitInterval) (t : ℝ), w (s, t) = u (s, t)) (hwβ : mk w = β) :
+    area σ β = rectangleIntegral σ.val.val u (0, 0) (1, 1) := by
+  -- The two loops are the edges `s = 0` and `s = 1` of `u`, so they are smooth.
+  have hedge (s : ℝ) : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ u (s, t) :=
+    hu.contMDiff.comp (contDiff_const.prodMk contDiff_id).contMDiff
+  have hx : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ x t := by
+    simpa only [hu.apply_zero] using hedge 0
+  have hy : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ y t := by
+    convert hedge 1 using 2 with t
+    simpa using hw 1 t
+  obtain ⟨w₀, hu₀, hw₀, hwβ₀⟩ := (exists_isSmoothCylinder hx hy β).choose_spec
+  rw [area_def, dite_eq_left ⟨hx, hy⟩]
+  exact rectangleIntegral_eq_of_mk_eq σ hu₀ hw₀ hu hw (hwβ₀.trans hwβ.symm)
+
+/-- **The area of the reversed class** is minus the area: for a closed two-form `σ` and a class
+`β` of cylinders from `x` to `y`, the area of `β.symm`, from `y` to `x`, is minus that of `β`. -/
+@[simp]
+theorem area_symm (σ : closedForms I M 2) (β : CylinderClass x y) :
+    area σ β.symm = -area σ β := by
+  by_cases h : ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ x t) ∧ ContMDiff 𝓘(ℝ) I ∞ (fun t : ℝ ↦ y t)
+  · obtain ⟨u, w, hu, hw, rfl⟩ := exists_isSmoothCylinder h.1 h.2 β
+    -- `u` run backwards is a smooth cylinder from its edge `u (1, ·)`, which is `y`.
+    have hu₁ : (fun t : ℝ ↦ u (1, t)) = fun t : ℝ ↦ y t :=
+      funext fun t ↦ by simpa using (hw 1 t).symm
+    have hus := hu.comp_prodMap_one_sub
+    rw [hu₁] at hus
+    have hφ : IsSmoothForm I 0 σ.val.val := σ.val.isSmoothForm.of_le (by simp)
+    rw [← mk_symm, area_eq σ hus (w := w.symm) (fun s t ↦ ?_) rfl, area_eq σ hu hw rfl,
+      rectangleIntegral_comp_prodMap_one_sub hφ (hu.contMDiff.of_le (by simp))]
+    rw [ContinuousMap.Homotopy.symm_apply, hw]
+    simp [unitInterval.symm]
+  · rw [area_eq_zero_of_not_contMDiff σ β h, area_eq_zero_of_not_contMDiff σ β.symm
+      fun h' ↦ h ⟨h'.2, h'.1⟩, neg_zero]
+
+/-- **The area of glued classes** is the sum of the areas: for a closed two-form `σ`, loops
+`x y z` whose periodic extensions to `ℝ` are smooth, and classes `β` of cylinders from `x` to `y`
+and `β'` from `y` to `z`, the area of `β.trans β'` is the area of `β` plus that of `β'`. -/
+theorem area_trans (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ x t)
+    (hy : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ y t) (hz : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ z t)
+    (β : CylinderClass x y) (β' : CylinderClass y z) :
+    area σ (β.trans β') = area σ β + area σ β' := by
+  obtain ⟨u₁, w₁, hu₁, hw₁, rfl⟩ := exists_isSmoothCylinder hx hy β
+  obtain ⟨u₂, w₂, hu₂, hw₂, rfl⟩ := exists_isSmoothCylinder hy hz β'
+  -- The two smooth cylinders meet along `y` for every `t`, so they glue smoothly.
+  have h₀ (t : ℝ) : u₁ (1, t) = u₂ (0, t) := by
+    rw [hu₂.apply_zero]
+    simpa using (hw₁ 1 t).symm
+  -- The glued map is `w₁.trans w₂` reparametrized by `Path.transReparam id id`, for every `t`:
+  -- `ContinuousMap.Homotopy.reparamTime_trans_apply_eq_rectangleTrans` has this only for
+  -- `t ∈ [0, 1]`, and `area_eq` asks for it on all of `ℝ`, which holds here since `w₁` and `w₂`
+  -- agree with `u₁` and `u₂` for every `t`.
+  let w := (w₁.trans w₂).reparamTime (Path.transReparam id id)
+    Path.continuous_transReparam_id_id (Path.transReparam_zero le_rfl)
+    (Path.transReparam_one le_rfl)
+  have hw (s : unitInterval) (t : ℝ) : w (s, t) = rectangleTrans u₁ u₂ (s, t) := by
+    rw [rectangleTrans_apply_eq_ite h₀, ContinuousMap.Homotopy.reparamTime_apply,
+      ContinuousMap.Homotopy.trans_apply]
+    split_ifs
+    · rw [hw₁]
+    · rw [hw₂]
+  have hwβ : mk w = mk (w₁.trans w₂) := mk_eq_mk_iff.2 (by
+    rw [ContinuousMap.Homotopy.cylinderHomologyClass_reparamTime_left,
+      ContinuousMap.Homotopy.cylinderHomologyClass_self])
+  have hφ : IsSmoothForm I 0 σ.val.val := σ.val.isSmoothForm.of_le (by simp)
+  rw [← mk_trans, area_eq σ (hu₁.trans hu₂ h₀) hw hwβ, area_eq σ hu₁ hw₁ rfl,
+    area_eq σ hu₂ hw₂ rfl, rectangleIntegral_rectangleTrans hφ (hu₁.contMDiff.of_le (by simp))
+      (hu₂.contMDiff.of_le (by simp)) h₀]
+
+/-- **The area of the constant class** is `0`: for a closed two-form `σ` and a loop `x`, the area
+of the class of the constant cylinder at `x` vanishes. -/
+@[simp]
+theorem area_refl (σ : closedForms I M 2) (x : C(AddCircle (1 : ℝ), M)) :
+    area σ (refl x) = 0 := by
+  by_cases hx : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ x t
+  · have h := area_trans σ hx hx hx (refl x) (refl x)
+    rw [refl_trans] at h
+    linarith
+  · exact area_eq_zero_of_not_contMDiff σ _ fun h ↦ hx h.1
+
+/-- **A torus class adds its period to the area.** For a closed two-form `σ`, loops `x y` whose
+periodic extensions to `ℝ` are smooth, a class `β` of cylinders from `x` to `y` and a torus class
+`h` of `x`, the area of `h +ᵥ β` is the area of `β` plus the period
+`TauCeti.closedFormHomologyPeriod σ h` of `σ` on `h`, with sign `+`. -/
+theorem area_vadd (σ : closedForms I M 2) (hx : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ x t)
+    (hy : ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ y t) (h : torusClasses (ZerothHomotopy.mk x))
+    (β : CylinderClass x y) :
+    area σ (h +ᵥ β) = area σ β + closedFormHomologyPeriod σ (h :
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+        (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
+  obtain ⟨u, w, hu, hw, hwβ⟩ := exists_isSmoothCylinder hx hy β
+  obtain ⟨u', w', hu', hw', hwβ'⟩ := exists_isSmoothCylinder hx hy (h +ᵥ β)
+  have hper := closedFormHomologyPeriod_vsub σ hu' hw' hwβ' hu hw hwβ
+  rw [vadd_vsub] at hper
+  rw [area_eq σ hu' hw' hwβ', area_eq σ hu hw hwβ, hper]
+  ring
+
+end Area
 
 end SymplecticGeometry.CylinderClass
 
