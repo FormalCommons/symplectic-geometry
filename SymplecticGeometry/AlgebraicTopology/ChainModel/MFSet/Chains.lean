@@ -466,6 +466,44 @@ theorem intChainsLof_face_face {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.cel
     (Generator.face_face_map_apply g s hs u _ _) _).trans
     (congrArg _ (Y.orientationEquiv_faceCoeff_faceCoeff g.idx s hs u hut hdim z))
 
+/-- The differential on the summand of the face of a generator `g` at a stratum `s` of
+codimension one: the sum, over the strata `t < s` of codimension one in `s`, of the summands of
+the faces of `g` at `t`, through the incidence maps from `⊤` to `s` and from `s` to `t` followed
+by `SymplecticGeometry.MFSet.faceOrientationEquiv`. -/
+theorem intDifferential_intChainsLof_face {n : ℕ} (g : Y.Generator X (n + 2))
+    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Y.intDifferential X n (Y.intChainsLof (g.face s hs) (Y.faceCoeff g.idx s hs z)) =
+      ∑ᶠ t : {t : (Y.cell g.idx).Idx // t < s ∧ (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1},
+        Y.intChainsLof (g.faceAt t.val (by have := g.dim_top; have := t.property.2; omega))
+          (Y.faceOrientationEquiv g.idx t.val ((Y.cell g.idx).incidence t.property.1
+            t.property.2 ((Y.cell g.idx).incidence
+              (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs z))) := by
+  have hdim (t' : (Y.cell (Y.faceIdx g.idx s)).Idx) :
+      (Y.cell (Y.faceIdx g.idx s)).dim t' =
+        (Y.cell g.idx).dim ((Y.faceIso g.idx s).idxIso.symm t').val :=
+    (congrArg _ (OrderIso.apply_symm_apply _ t').symm).trans (Y.dim_idxIso_faceIso _ _ _)
+  have htop := Y.dim_top_faceIdx g.idx s
+  -- The strata of codimension one of the cell of `g.face s` are those of the face at `s`.
+  let e : {t : (Y.cell g.idx).Idx // t < s ∧
+        (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1} ≃
+      {t' : (Y.cell (Y.faceIdx g.idx s)).Idx // (Y.cell (Y.faceIdx g.idx s)).dim ⊤ =
+        (Y.cell (Y.faceIdx g.idx s)).dim t' + 1} :=
+    { toFun t := ⟨(Y.faceIso g.idx s).idxIso ⟨t.val, t.property.1.le⟩,
+        htop.trans (t.property.2.trans
+          (congrArg (· + 1) (Y.dim_idxIso_faceIso _ _ ⟨t.val, t.property.1.le⟩).symm))⟩
+      invFun t' := ⟨((Y.faceIso g.idx s).idxIso.symm t'.val).val,
+        lt_of_le_of_ne ((Y.faceIso g.idx s).idxIso.symm t'.val).property fun h => by
+          have h₁ := hdim t'.val; have := t'.property; rw [h] at h₁; omega,
+        by have := hdim t'.val; have := t'.property; omega⟩
+      left_inv t := Subtype.ext (congrArg (fun v : ((Y.cell g.idx).face s).Idx => v.val)
+        ((Y.faceIso g.idx s).idxIso.symm_apply_apply ⟨t.val, t.property.1.le⟩))
+      right_inv t' := Subtype.ext ((Y.faceIso g.idx s).idxIso.apply_symm_apply t'.val) }
+  refine (intDifferential_intChainsLof _ _).trans <|
+    (finsum_comp_equiv e).symm.trans (finsum_congr fun t => ?_)
+  exact intChainsLof_face_face g s hs ⟨t.val, t.property.1.le⟩ t.property.1
+    t.property.2 z
+
 /-- The **differential squares to zero**: the composite of the differentials of the chains of an
 MF-set over `ℤ`, from degree `n + 2` to degree `n`, vanishes. -/
 theorem intDifferential_comp_intDifferential (n : ℕ) :
@@ -475,42 +513,9 @@ theorem intDifferential_comp_intDifferential (n : ℕ) :
   rw [LinearMap.zero_comp, LinearMap.zero_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
   have hg := g.dim_top
-  -- Each face of a face of `g` is a face of `g` at a stratum `t < s` of codimension one in `s`.
-  have hface (s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}) :
-      Y.intDifferential X n
-        (Y.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z)) =
-      ∑ᶠ t : {t : (Y.cell g.idx).Idx // t < s.val ∧
-          (Y.cell g.idx).dim s.val = (Y.cell g.idx).dim t + 1},
-        Y.intChainsLof (g.faceAt t.val (by omega))
-          (Y.faceOrientationEquiv g.idx t.val ((Y.cell g.idx).incidence t.property.1
-            t.property.2 ((Y.cell g.idx).incidence
-              (lt_top_iff_ne_top.mpr fun h => by have := s.property; rw [h] at this; omega)
-              s.property z))) := by
-    have hdim (t' : (Y.cell (Y.faceIdx g.idx s.val)).Idx) :
-        (Y.cell (Y.faceIdx g.idx s.val)).dim t' =
-          (Y.cell g.idx).dim ((Y.faceIso g.idx s.val).idxIso.symm t').val :=
-      (congrArg _ (OrderIso.apply_symm_apply _ t').symm).trans (Y.dim_idxIso_faceIso _ _ _)
-    have htop := Y.dim_top_faceIdx g.idx s.val
-    -- The strata of codimension one of the cell of `g.face s` are those of the face at `s`.
-    let e : {t : (Y.cell g.idx).Idx // t < s.val ∧
-          (Y.cell g.idx).dim s.val = (Y.cell g.idx).dim t + 1} ≃
-        {t' : (Y.cell (Y.faceIdx g.idx s.val)).Idx // (Y.cell (Y.faceIdx g.idx s.val)).dim ⊤ =
-          (Y.cell (Y.faceIdx g.idx s.val)).dim t' + 1} :=
-      { toFun t := ⟨(Y.faceIso g.idx s.val).idxIso ⟨t.val, t.property.1.le⟩,
-          htop.trans (t.property.2.trans
-            (congrArg (· + 1) (Y.dim_idxIso_faceIso _ _ ⟨t.val, t.property.1.le⟩).symm))⟩
-        invFun t' := ⟨((Y.faceIso g.idx s.val).idxIso.symm t'.val).val,
-          lt_of_le_of_ne ((Y.faceIso g.idx s.val).idxIso.symm t'.val).property fun h => by
-            have h₁ := hdim t'.val; have := t'.property; rw [h] at h₁; omega,
-          by have := hdim t'.val; have := t'.property; omega⟩
-        left_inv t := Subtype.ext (congrArg (fun v : ((Y.cell g.idx).face s.val).Idx => v.val)
-          ((Y.faceIso g.idx s.val).idxIso.symm_apply_apply ⟨t.val, t.property.1.le⟩))
-        right_inv t' := Subtype.ext ((Y.faceIso g.idx s.val).idxIso.apply_symm_apply t'.val) }
-    refine (intDifferential_intChainsLof _ _).trans <|
-      (finsum_comp_equiv e).symm.trans (finsum_congr fun t => ?_)
-    exact intChainsLof_face_face g s.val s.property ⟨t.val, t.property.1.le⟩ t.property.1
-      t.property.2 z
-  rw [finsum_congr hface]
+  refine (finsum_congr fun s : {s : (Y.cell g.idx).Idx //
+      (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} =>
+    Y.intDifferential_intChainsLof_face g s.val s.property z).trans ?_
   -- Reindex the pairs of strata `t < s < ⊤` of codimensions two and one by the strata `t` of
   -- codimension two, and `s` strictly between `t` and `⊤`.
   let E : (Σ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
