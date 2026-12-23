@@ -98,22 +98,6 @@ private def pushforwardOrientationKSheafStalkHom (S : Set M) (i : ChartedSpace E
     localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal S)
       (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset _
 
-omit [T2Space M] in
-private theorem eqToHom_comp_stalkPushforwardIso_hom {S : Set M}
-    {G₁ G₂ : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of S)} (hG : G₁ = G₂) (x : S) :
-    eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of S) ↦
-      ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-        (TopCat.ofHom (ContinuousMap.subtypeVal S))).obj G).presheaf.stalk x.val) hG) ≫
-      (TopCat.Presheaf.stalkPushforwardIso (TopCat.isInducing_ofHom_subtypeVal S)
-        G₂.presheaf x).hom =
-    (TopCat.Presheaf.stalkPushforwardIso (TopCat.isInducing_ofHom_subtypeVal S)
-        G₁.presheaf x).hom ≫
-      eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of S) ↦
-        G.presheaf.stalk x) hG) := by
-  subst hG
-  rw [eqToHom_refl, eqToHom_refl]
-  exact (Category.id_comp _).trans (Category.comp_id _).symm
-
 private theorem eqToHom_comp_orientationKSheafStalkIso_hom {S : Type w} [TopologicalSpace S]
     [T2Space S] (i₁ i₂ : ChartedSpace E S) {l : LocallyCompactSpace S} (x : S) :
     eqToHom (congrArg (fun K ↦ ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
@@ -149,7 +133,21 @@ private theorem eqToHom_comp_pushforwardOrientationKSheafStalkHom {S₁ S₂ : S
         pushforwardOrientationKSheafStalkHom k S₂ i₂ ⟨x, hx₂⟩ =
       pushforwardOrientationKSheafStalkHom k S₁ i₁ ⟨x, hx₁⟩ := by
   subst hS
-  have h1 := eqToHom_comp_stalkPushforwardIso_hom k (S := S₁)
+  -- the comparison of stalks along `S₁ → M` for two equal sheaves on `S₁`
+  have hpush : ∀ {G₁ G₂ : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of S₁)} (hG : G₁ = G₂) (y : S₁),
+      eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of S₁) ↦
+        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal S₁))).obj G).presheaf.stalk y.val) hG) ≫
+        (TopCat.Presheaf.stalkPushforwardIso (TopCat.isInducing_ofHom_subtypeVal S₁)
+          G₂.presheaf y).hom =
+      (TopCat.Presheaf.stalkPushforwardIso (TopCat.isInducing_ofHom_subtypeVal S₁)
+          G₁.presheaf y).hom ≫
+        eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of S₁) ↦
+          G.presheaf.stalk y) hG) := by
+    rintro G₁ _ rfl y
+    rw [eqToHom_refl, eqToHom_refl]
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
+  have h1 := hpush
     (congrArg (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of S₁)).inverse.obj
       (orientationKSheaf_congr_chartedSpace (ModuleCat.of k k) S₁ E i₁ i₂)) ⟨x, hx₁⟩
   have h2 := eqToHom_comp_orientationKSheafStalkIso_hom k i₁ i₂ (l := l₁) ⟨x, hx₁⟩

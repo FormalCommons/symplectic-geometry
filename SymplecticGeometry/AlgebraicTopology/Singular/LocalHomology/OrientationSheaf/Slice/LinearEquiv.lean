@@ -14,7 +14,7 @@ import SymplecticGeometry.Topology.Sheaves.Compose
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 
 /-!
-# The stalk isomorphism of a normal slice chart after a linear change of the normal factor
+# The slice isomorphisms after a linear change of the normal factor
 
 Let `e : T → F × H'` be a normal slice chart of `(ν, C)` (`SymplecticGeometry.IsNormalSliceChart`)
 and `L : F ≃L[ℝ] F'` a continuous linear equivalence. Then `e` followed by `L × id` is a normal
@@ -33,13 +33,33 @@ The stalk isomorphisms of the normal coordinates `ν` and `L ∘ ν` differ by `
 charts of `C` (`IsNormalCoordinate.orientationSheafStalkEquiv_continuousLinearEquiv_comp_apply`),
 since each is that of any of its normal slice charts at `x`.
 
+The same holds for sheaves. The charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of `C`
+for `ν` and for `L ∘ ν` are picked by choice and need not agree, but they have the same manifold
+interior, so they give the same orientation sheaf of `C`
+(`SymplecticGeometry.orientationSheaf_eq_of_interior_eq`). Through this equality, the slice
+isomorphism `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` of `L ∘ ν` is the
+precomposition with `M` on the twist, `sheafCompose_map` of `MonoidalClosed.pre` (the `hom` of
+`sheafComposeMapIso` of the image of `M` under `MonoidalClosed.internalHom`), followed by the slice
+isomorphism of `ν`
+(`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_continuousLinearEquiv_comp_hom`).
+On the way, the stalk isomorphisms for two charts of `C` with the same interior differ only by the
+identification of the stalks of the two orientation sheaves
+(`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_eq_of_interior_eq` and its form
+for normal coordinates).
+
 The product chart of `e'` is that of `e` after `L⁻¹ × id`, which gives the first statement, as in
 `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap` for
 an automorphism `L` together with a homeomorphism of `T`. The second follows from it and from the
 naturality of the cross product with the orientation line in the linear factor
 (`SymplecticGeometry.eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross`), as
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_homeomorph_apply` follows from
-the automorphism case.
+the automorphism case. The statement for sheaves follows the proof in `Slice/Transport.lean` of
+`sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom`, in the
+namespace `SymplecticGeometry.IsNormalCoordinate`: `SymplecticGeometry.orientationSheaf_hom_ext`
+reduces it to the stalks at interior points, where
+`IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
+through `Module.Invertible.linearMapEquivOfEquivTensor` and the stalk isomorphisms, and the stalk
+statement above compares them.
 
 ## References
 
