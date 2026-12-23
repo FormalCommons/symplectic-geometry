@@ -1,0 +1,236 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FollowedMarks
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+
+/-!
+# The moving arrow and the moving pullback along an unfolding
+
+Let `w` be an unfolding of a chart `c` of stable curves at `b`, `φ` an isomorphism of curves with
+auxiliary marks from a marked curve `m` to the curve over `b`, and `D` a set of points of `m`
+that follows the auxiliary marks (`SymplecticGeometry.CurveChart.Unfolding.FollowsMarks`). The
+moving term of a thickening datum, for stable maps ([Pardon2016], §9.1 and Definition 9.2.5) as
+for Floer trajectories ([Pardon2016], §10 and Appendix C), pulls the perturbation back along `φ`
+with the auxiliary marks moved to the followed marks. This file has that construction once, for
+a relative form `η` of the chart and a map `u` from `m` to the target, so that both families are
+instances of it:
+
+* `SymplecticGeometry.CurveChart.Unfolding.movingIso h`: for `h : w.FollowsMarks φ hS D`, the
+  arrow `φ`, read with the auxiliary marks of `m` moved to the followed marks, followed by the
+  arrow `iso` of `w` at their image to a curve of the chart. On a point it is that arrow of `w`
+  at `φ z` (`CurveChart.Unfolding.movingIso_apply`), and its pullback is the pullback along that
+  arrow, for a constant map, composed with the differential of `φ`
+  (`CurveChart.Unfolding.pullback_movingIso_apply`), by the pullback along a composite
+  (`SymplecticGeometry.CurveChart.pullback_trans_apply`). When the followed marks are the
+  auxiliary marks, its pullback is the pullback along `φ`
+  (`CurveChart.Unfolding.pullback_movingIso_of_followedMarks_eq`), by
+  `SymplecticGeometry.CurveChart.Unfolding.pullback_withAuxiliary_trans_iso_of_mapPosition_eq`.
+* `SymplecticGeometry.CurveChart.Unfolding.movingPullback w η φ hS D u`: the pullback of `η`, for
+  the map `u`, along `movingIso h` when `D` follows the marks, and along `φ` otherwise. It is
+  linear in `η` (`CurveChart.Unfolding.movingPullback_add`,
+  `CurveChart.Unfolding.movingPullback_smul`),
+  equal to the pullback along `φ` when the followed marks are the auxiliary marks
+  (`CurveChart.Unfolding.movingPullback_of_followedMarks_eq`), and, when `D` follows the marks,
+  the pullback along the arrow of `w` at the image of the followed marks composed with the
+  differential of `φ` (`CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`).
+
+For stable maps, `D` is the set of points that the map sends into the divisor of the datum and
+`u` is the map itself; for Floer trajectories, `D` is the set of points that a pair of a map and
+a simplex coordinate sends into the divisor, and `u` is the constant map at a target point,
+since the pullback at a point depends on the map only through its value there
+(`SymplecticGeometry.CurveChart.pullback_eq_pullback_const`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §9.1, Definition 9.2.5, §10 and Appendix C.
+-/
+
+public noncomputable section
+
+open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
+
+namespace SymplecticGeometry
+
+namespace CurveChart
+
+namespace Unfolding
+
+open TauCeti TauCeti.NodalGluing
+
+variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  {g n r : ℕ} {c : CurveChart g n r} {b : c.B} (w : c.Unfolding b)
+  (η : c.family.RelativeForms I M)
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+  {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)}
+  (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+  {S : Set (Σ i, X i)} (hS : ∀ k, S ∈ 𝓝 (m.point (.inr k))) (D : Set (Σ i, X i))
+
+/-! ### The moving arrow -/
+
+section MovingIso
+
+variable {w φ hS D}
+
+/-- **The moving arrow**, for a set `D` that follows the auxiliary marks: the isomorphism `φ`,
+from the curve `m` with its auxiliary marks moved to the followed marks to the curve over `b`
+with its auxiliary marks moved to their image, followed by the arrow `iso` of the unfolding `w`
+there to a curve of the chart. -/
+def movingIso (h : w.FollowsMarks φ hS D) :
+    AuxiliaryIso 𝓘(ℂ) ∞
+      (m.withAuxiliary (followedMarks h) (followedMarks_mem_auxiliaryPositions h))
+      (c.fibre (w.base ⟨_, mapPosition_followedMarks_mem h⟩)).marking :=
+  (φ.withAuxiliary _ _).trans (w.iso ⟨_, mapPosition_followedMarks_mem h⟩)
+
+theorem movingIso_def (h : w.FollowsMarks φ hS D) :
+    movingIso h =
+      (φ.withAuxiliary _ (followedMarks_mem_auxiliaryPositions h)).trans
+        (w.iso ⟨_, mapPosition_followedMarks_mem h⟩) :=
+  (rfl)
+
+/-- The moving arrow sends `z` to the image of `φ z` under the arrow `iso` of the unfolding at
+the image of the followed marks. -/
+theorem movingIso_apply (h : w.FollowsMarks φ hS D) (z : Σ i, X i) :
+    movingIso h z = (w.iso ⟨_, mapPosition_followedMarks_mem h⟩).toIso (φ z) := by
+  rw [movingIso_def]
+  refine (AuxiliaryIso.trans_apply _ _ z).trans ?_
+  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
+  -- The arrow `iso` of the unfolding, a morphism of marked curves, is read as an
+  -- `AuxiliaryIso` on the left and through `toIso` on the right; both act alike.
+  rfl
+
+/-- **The pullback along the moving arrow through the unfolding**, on a tangent vector: for a
+set `D` that follows the auxiliary marks and any map `u`, the pullback of `η` along `movingIso h`
+for `u` at `z`, on `v`, is the pullback along the arrow `iso` of the unfolding `w` at the image
+of the followed marks, at `φ z` and for the constant map with value `u z`, on the image of `v`
+under the differential of `φ` at `z`. -/
+theorem pullback_movingIso_apply (h : w.FollowsMarks φ hS D) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    c.pullback η (movingIso h) u z v =
+      c.pullback η (w.iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z) (φ z)
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
+  rw [movingIso_def]
+  refine (c.pullback_trans_apply η _ _ u z v).trans ?_
+  rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
+  -- The two sides differ only in how the arrow of the unfolding, a morphism of marked curves, is
+  -- read as an `AuxiliaryIso`.
+  rfl
+
+/-- **The moving arrow at the auxiliary marks**: if the followed marks are the auxiliary marks
+of `m`, then for every map `u` the pullback of `η` along the moving arrow is the pullback along
+`φ`, since the arrow of the unfolding at the present position of the marks is an identity of
+the total space of the chart. -/
+theorem pullback_movingIso_of_followedMarks_eq (h : w.FollowsMarks φ hS D)
+    (hm : followedMarks h = m.point ∘ Sum.inr) (u : (Σ i, X i) → M) :
+    c.pullback η (movingIso h) u = c.pullback η φ u := by
+  rw [movingIso_def]
+  exact w.pullback_withAuxiliary_trans_iso_of_mapPosition_eq η φ _ _
+    ((congrArg φ.mapPosition hm).trans (AuxiliaryIso.mapPosition_point_comp_inr _)) u
+
+end MovingIso
+
+/-! ### The moving pullback -/
+
+section MovingPullback
+
+open scoped Classical in
+/-- **The moving pullback** of a relative form `η` for a map `u`: when `D` follows the auxiliary
+marks, the pullback of `η` along the moving arrow `CurveChart.Unfolding.movingIso`, from the
+curve with its auxiliary marks moved to the followed marks to a curve of the chart; otherwise
+the pullback along `φ`. -/
+def movingPullback (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
+  if h : w.FollowsMarks φ hS D then c.pullback η (movingIso h) u z else c.pullback η φ u z
+
+open scoped Classical in
+theorem movingPullback_def (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    w.movingPullback η φ hS D u z =
+      if h : w.FollowsMarks φ hS D then c.pullback η (movingIso h) u z
+      else c.pullback η φ u z :=
+  (rfl)
+
+variable {w φ hS D} in
+/-- When `D` follows the auxiliary marks, the moving pullback is the pullback along the moving
+arrow. -/
+theorem movingPullback_of_followsMarks (h : w.FollowsMarks φ hS D) (u : (Σ i, X i) → M) :
+    w.movingPullback η φ hS D u = c.pullback η (movingIso h) u :=
+  funext fun z ↦ (w.movingPullback_def η φ hS D u z).trans (dite_eq_left h)
+
+variable {D} in
+/-- When `D` does not follow the auxiliary marks, the moving pullback is the pullback along
+`φ`. -/
+theorem movingPullback_of_not_followsMarks (h : ¬w.FollowsMarks φ hS D) (u : (Σ i, X i) → M) :
+    w.movingPullback η φ hS D u = c.pullback η φ u :=
+  funext fun z ↦ (w.movingPullback_def η φ hS D u z).trans (dite_eq_right h)
+
+/-- The moving pullback of the zero form is zero. -/
+@[simp]
+theorem movingPullback_zero (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    w.movingPullback (0 : c.family.RelativeForms I M) φ hS D u z = 0 := by
+  simp only [movingPullback_def]
+  split_ifs <;> simp
+
+/-- The moving pullback is additive in the relative form. -/
+theorem movingPullback_add (η' : c.family.RelativeForms I M) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) :
+    w.movingPullback (η + η') φ hS D u z =
+      w.movingPullback η φ hS D u z + w.movingPullback η' φ hS D u z := by
+  simp only [movingPullback_def]
+  split_ifs <;> simp only [CurveChart.pullback_add]
+
+/-- The moving pullback is homogeneous in the relative form. -/
+theorem movingPullback_smul (t : ℝ) (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    w.movingPullback (t • η) φ hS D u z = t • w.movingPullback η φ hS D u z := by
+  simp only [movingPullback_def]
+  split_ifs <;> simp only [CurveChart.pullback_smul]
+
+variable {w φ hS D} in
+/-- **The moving pullback at the auxiliary marks**: if `D` follows the auxiliary marks and its
+followed marks are the auxiliary marks, the moving pullback is the pullback along `φ`. -/
+theorem movingPullback_of_followedMarks_eq (h : w.FollowsMarks φ hS D)
+    (hm : followedMarks h = m.point ∘ Sum.inr) (u : (Σ i, X i) → M) :
+    w.movingPullback η φ hS D u = c.pullback η φ u :=
+  (movingPullback_of_followsMarks η h u).trans (pullback_movingIso_of_followedMarks_eq η h hm u)
+
+variable {w φ hS D} in
+/-- **The moving pullback through the unfolding**, on a tangent vector: when `D` follows the
+auxiliary marks, the moving pullback at `z`, on `v`, is the pullback of `η` along the arrow `iso`
+of the unfolding `w` at the image of the followed marks, at `φ z` and for the constant map with
+value `u z`, on the image of `v` under the differential of `φ` at `z`. -/
+theorem movingPullback_apply_of_followsMarks (h : w.FollowsMarks φ hS D) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    w.movingPullback η φ hS D u z v =
+      c.pullback η (w.iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z) (φ z)
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
+  rw [movingPullback_of_followsMarks η h]
+  exact pullback_movingIso_apply η h u z v
+
+variable {w φ hS D} in
+/-- **The moving pullback through the unfolding**, as linear maps: when `D` follows the
+auxiliary marks, the moving pullback at `z` is the pullback of `η` along the arrow `iso` of the
+unfolding `w` at the image of the followed marks, at `φ z` and for the constant map with value
+`u z`, composed with the differential of `φ` at `z`. -/
+theorem movingPullback_eq_comp_of_followsMarks (h : w.FollowsMarks φ hS D) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) :
+    w.movingPullback η φ hS D u z =
+      c.pullback η (w.iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z) (φ z) ∘ₗ
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :
+          TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z)) := by
+  ext v
+  exact movingPullback_apply_of_followsMarks η h u z v
+
+end MovingPullback
+
+end Unfolding
+
+end CurveChart
+
+end SymplecticGeometry
+
+end

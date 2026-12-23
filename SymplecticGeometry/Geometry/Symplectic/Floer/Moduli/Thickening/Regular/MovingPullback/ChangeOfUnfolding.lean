@@ -49,7 +49,7 @@ open scoped Manifold Topology
 namespace SymplecticGeometry
 
 open CurveChart.Unfolding (eq_followedMarks followedMarks followedMarks_mem
-  mapPosition_followedMarks_mem)
+  mapPosition_followedMarks_mem movingPullback_apply_of_followsMarks)
 
 namespace Floer
 
@@ -113,7 +113,8 @@ theorem eventually_movingPullback_eq :
     (eq_followedMarks hf' (hN' k trivial) (hζτ ▸ followedMarks_mem hf k)).symm
   funext z y
   ext ξ
-  rw [movingPullback_apply_of_followsMarks e hf, movingPullback_apply_of_followsMarks e hf']
+  refine (movingPullback_apply_of_followsMarks _ hf _ z ξ).trans
+    (Eq.trans ?_ (movingPullback_apply_of_followsMarks _ hf' _ z ξ).symm)
   -- Move both positions to `(x.φ α).mapPosition (ζ τ)`, where the two pullbacks agree.
   have h₁ : (⟨_, mapPosition_followedMarks_mem hf⟩ : (w α).U) = ⟨_, hy⟩ :=
     Subtype.ext (congrArg (x.φ α).mapPosition hζτ)
