@@ -459,21 +459,6 @@ theorem TreeCurve.toIso_remarkTreeIso {C C' : TreeCurve (K ⊕ M)} (hC : C.IsSta
     (e : C.Iso C') : (remarkTreeIso hC hC' hp hb hb' e).toIso = e.toIso :=
   Iso.toIso_moveMarks ..
 
-omit [DecidableEq K] [DecidableEq M] in
-/-- The stable tree that the definitions of `remarkBase` and `remarkMove` choose to represent a
-point of `Moduli (K ⊕ M)`. -/
-private def reprTree (b : Moduli (K ⊕ M)) : TreeCurve (K ⊕ M) :=
-  (exists_toModuli_eq b).choose
-
-omit [DecidableEq K] [DecidableEq M] in
-private theorem isStable_reprTree (b : Moduli (K ⊕ M)) : (reprTree b).IsStable :=
-  (exists_toModuli_eq b).choose_spec.choose
-
-omit [DecidableEq K] [DecidableEq M] in
-private theorem toModuli_reprTree (b : Moduli (K ⊕ M)) :
-    (reprTree b).toModuli (isStable_reprTree b) = b :=
-  (exists_toModuli_eq b).choose_spec.choose_spec
-
 variable (h) in
 open Classical in
 /-- **The base point with moved marks.** At a position `p = (b, y)`, the point of

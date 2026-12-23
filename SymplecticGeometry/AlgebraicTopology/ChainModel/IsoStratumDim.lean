@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homolo
 /-!
 # Isomorphisms of cells keep the dimensions of strata
 
-An isomorphism of cells `e : X.Iso Y` (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear
+An isomorphism of cells `e : X ⟶ Y` (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear
 homeomorphism, not a simplicial isomorphism of the triangulations, so it is not clear from the
 definition that it keeps the dimensions of the strata. This file proves that it does,
 `Y.dim (e.idxIso s) = X.dim s`, through singular homology.
@@ -74,20 +74,21 @@ namespace Iso
 
 /-- The map of pairs `X.closedStratumPair s ⟶ Y.closedStratumPair t` induced by an isomorphism of
 cells `e` with `e.idxIso s = t`: the homeomorphism of `e`, restricted to the closed stratum. -/
-def closedStratumPairHom (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+def closedStratumPairHom (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     X.closedStratumPair s ⟶ Y.closedStratumPair t :=
   TopPair.ofInclusionMap _ _
     ⟨fun x ↦ ⟨e x, by
-      simpa only [mem_preimage, mem_Iic, stratum_apply, ← h, OrderIso.le_iff_le] using x.property⟩,
+      simpa only [mem_preimage, mem_Iic, stratum_apply, idxIso_hom, ← h, OrderIso.le_iff_le] using
+        x.property⟩,
       by fun_prop⟩
     fun x hx ↦ by
-      simpa only [mem_preimage, mem_Iio, ContinuousMap.coe_mk, stratum_apply, ← h,
+      simpa only [mem_preimage, mem_Iio, ContinuousMap.coe_mk, stratum_apply, idxIso_hom, ← h,
         OrderIso.lt_iff_lt] using hx
 
 /-- On ambient spaces, `PLCell.Iso.closedStratumPairHom` is the homeomorphism of the isomorphism
 of cells. -/
 @[simp]
-theorem closedStratumPairHom_fst_apply (e : X.Iso Y) {s : X.Idx} {t : Y.Idx}
+theorem closedStratumPairHom_fst_apply (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx}
     (h : e.idxIso s = t) (x : (X.closedStratumPair s).fst) :
     (TopPair.Hom.fst (e.closedStratumPairHom h) x).val = e x.val :=
   congrArg Subtype.val (TopPair.ofInclusionMap_fst_apply _ _ x)
@@ -159,7 +160,7 @@ theorem closedStratumPairIso_symm (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.i
 
 /-- The dimension of the image of a stratum under an isomorphism of cells is at most that of the
 stratum. -/
-theorem dim_idxIso_le (e : X.Iso Y) (s : X.Idx) : Y.dim (e.idxIso s) ≤ X.dim s := by
+theorem dim_idxIso_le (e : X ⟶ Y) (s : X.Idx) : Y.dim (e.idxIso s) ≤ X.dim s := by
   by_contra! hlt
   have := Y.nontrivial_singularHomology_closedStratumPair (e.idxIso s)
   exact not_subsingleton _ <| ModuleCat.isZero_iff_subsingleton.mp <|
@@ -169,7 +170,7 @@ theorem dim_idxIso_le (e : X.Iso Y) (s : X.Idx) : Y.dim (e.idxIso s) ≤ X.dim s
 /-- **Isomorphisms of cells keep the dimensions of strata.** The stratum `e.idxIso s` of `Y` has
 the dimension of the stratum `s` of `X`. -/
 @[simp]
-theorem dim_idxIso (e : X.Iso Y) (s : X.Idx) : Y.dim (e.idxIso s) = X.dim s :=
+theorem dim_idxIso (e : X ⟶ Y) (s : X.Idx) : Y.dim (e.idxIso s) = X.dim s :=
   (e.dim_idxIso_le s).antisymm <| by
     simpa only [inv_idxIso, OrderIso.symm_apply_apply] using
       dim_idxIso_le (inv e : Y ⟶ X) (e.idxIso s)

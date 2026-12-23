@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Icc
@@ -117,16 +118,12 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
     (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂ : ρ₂ ≤ r')
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k s q).1 = 0)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
       m (Function.update τ (Fin.last k) s, y) = m (τ, y))
-    (hΦk₁ : IsBoxSemiflow (D.Φ (k + 1)) r')
-    (hax₁ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r', q.2 = 0 → (D.Φ (k + 1) s q).2 = 0)
+    (hΦk₁ : IsBoxFlow (D.Φ (k + 1)) r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
@@ -171,6 +168,12 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
           Function.update p (Fin.last k)
             ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   have hk : k < k + 1 := k.lt_succ_self
+  -- The forms of the box-flow properties of boxes `k` and `k + 1` that the move of
+  -- `ParamChainMove/Icc.lean` takes.
+  have hΦks := hΦk.isBoxSemiflow
+  have hax := hΦk.fst_apply_eq_zero
+  have hΦk₁s := hΦk₁.isBoxSemiflow
+  have hax₁ := hΦk₁.snd_apply_eq_zero
   have hrk : (D.updateBox (k + 1) ρ₂ r' T).r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
   have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
   have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
@@ -209,10 +212,9 @@ Let `P` be a parametrization of chains through the first `k + 1` boxes
 `pr`, the bound `a'` and the exit coordinate `ν` form a step through box `k + 1` for
 `D' = D.updateBox (k + 1) ρ₂ r' T` (`BoxChainData.IsSuccChart`), with `ρ₂ ≤ r'`, as
 `BoxChainData.IsParamChart.exists_succ_of_brokenChain` gives them. Let `D'` read the flow in its
-boxes, let `Φ k` and `Φ (k + 1)` be semiflows on the boxes of radii `r k` and `r'` whose
-time-`s` maps, `0 < s ≤ 1`, keep the unstable axis of box `k` and the stable axis of box
-`k + 1`, let the charts of these boxes read them, and let `m` not depend on the last box
-parameter.
+boxes, let `Φ k` and `Φ (k + 1)` be flows on the boxes of radii `r k` and `r'`, forward and
+backward in time (`SymplecticGeometry.IsBoxFlow`), let the charts of these boxes read them, and
+let `m` not depend on the last box parameter.
 
 Let `(x₀, snoc τ b, snoc p q)` be a chain through the first `k + 2` boxes of `D'` along the discs
 `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)` with box parameters in `[0, a']`
@@ -252,9 +254,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
     (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂ : ρ₂ ≤ r')
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k s q).1 = 0)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -262,9 +262,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
-    (hΦk₁ : IsBoxSemiflow (D.Φ (k + 1)) r')
-    (hax₁ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r', q.2 = 0 → (D.Φ (k + 1) s q).2 = 0)
+    (hΦk₁ : IsBoxFlow (D.Φ (k + 1)) r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
@@ -305,7 +303,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall hread hτ hτT hy hv hvz hε]
     with t hclose
   exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
-    hP hE hdet hind hρ₂ hΦ hΦk hax hρr hγr ha₁ hm hΦk₁ hax₁ hread' hx hτ hτT hy hv hPx
+    hP hE hdet hind hρ₂ hΦ hΦk hρr hγr ha₁ hm hΦk₁ hread' hx hτ hτT hy hv hPx
     (mem_closedBall_iff_norm.2 hvz.le) hclose
 
 /-- **A piece of box `j` with a positive parameter, entered later along its orbit.** Let the maps
@@ -348,11 +346,10 @@ theorem forall_flow_mem_of_mem_boxPieces_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
 /-- **Moving the last entrance point of a chain of the step's output forward, for all short
 times.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a'`, `ν` through box `k + 1` for
 `D' = D.updateBox (k + 1) ρ₂ r' T`, the discs `Γ₁ = Function.update Γ (k + 1)
-(D'.succDisc μ Γ' pr)`, the semiflows `Φ k` and `Φ (k + 1)` and the chain
-`(x₀, snoc τ b, snoc p q)` be as in
+(D'.succDisc μ Γ' pr)`, the flows `Φ k` and `Φ (k + 1)` on the boxes of radii `r k` and `r'`
+and the chain `(x₀, snoc τ b, snoc p q)` be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`, with
-`0 ≤ ρ₂`, and let `(t, w) ↦ Φ k t w` and `(t, w) ↦ Φ (k + 1) t w` be continuous on `[0, 1]`
-times the boxes of radii `r k` and `r'`. Suppose there is room in both boxes: the exit
+`0 ≤ ρ₂`. Suppose there is room in both boxes: the exit
 coordinate `(h (m (τ, y)) (τ k) v, v)` of `P (τ, y, v)` lies in the open box of radius `r k`, and
 the disc `D'.succDisc μ Γ' pr` on `(x₀, τ, p)` maps the closed ball of radius `ρ₂` into the open
 ball of radius `r'`.
@@ -380,12 +377,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
     (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂0 : 0 ≤ ρ₂) (hρ₂ : ρ₂ ≤ r')
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hΦkc : ContinuousOn (fun q : ℝ × ((D.B k).stable × (D.B k).unstable) ↦ D.Φ k q.1 q.2)
-      (Icc 0 1 ×ˢ (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-        closedBall (0 : (D.B k).unstable) (D.r k))))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k s q).1 = 0)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -393,13 +385,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
-    (hΦk₁ : IsBoxSemiflow (D.Φ (k + 1)) r')
-    (hΦk₁c : ContinuousOn
-      (fun q : ℝ × ((D.B (k + 1)).stable × (D.B (k + 1)).unstable) ↦ D.Φ (k + 1) q.1 q.2)
-      (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) r')))
-    (hax₁ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r', q.2 = 0 → (D.Φ (k + 1) s q).2 = 0)
+    (hΦk₁ : IsBoxFlow (D.Φ (k + 1)) r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
@@ -437,7 +423,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
       closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k) :=
     ⟨mem_closedBall_zero_iff.2 hhv.le, mem_closedBall_zero_iff.2 hv.le⟩
   have H₁ := eventually_forall_flow_mem_of_mem_ball_of_continuousOn (Φ := D.Φ k)
-    ⟨mem_ball_zero_iff.2 hhv, mem_ball_zero_iff.2 hv⟩ (hΦk.map_zero _ he₀) hΦkc
+    ⟨mem_ball_zero_iff.2 hhv, mem_ball_zero_iff.2 hv⟩ (hΦk.map_zero _ he₀) hΦk.continuousOn
   -- The last piece, along the disc `succDisc μ Γ' pr` on `(x₀, τ, p)`.
   obtain ⟨-, -, hq, -⟩ := (D.updateBox (k + 1) ρ₂ r' T).mem_pieceChains_snoc.1 hx
   simp only [Function.update_self] at hq
@@ -457,7 +443,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
           (0 : (D.B (k + 1)).unstable)) ∈ closedBall 0 r' ×ˢ closedBall 0 r' :=
         ⟨ball_subset_closedBall h0, mem_closedBall_self hr'.le⟩
       filter_upwards [eventually_forall_flow_mem_of_mem_ball_of_continuousOn (Φ := D.Φ (k + 1))
-        ⟨h0, mem_ball_self hr'⟩ (hΦk₁.map_zero _ hy₀) hΦk₁c] with t ht
+        ⟨h0, mem_ball_self hr'⟩ (hΦk₁.map_zero _ hy₀) hΦk₁.continuousOn] with t ht
       intro _ z₁ hz₁ he
       rw [(D.updateBox (k + 1) ρ₂ r' T).boxPieces_of_nonpos le_rfl] at hq
       obtain ⟨_, -, -, hq⟩ := hq
@@ -467,7 +453,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
       exact ht
     · exact Eventually.of_forall fun _ h ↦ absurd h hb0
   filter_upwards [hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg hP hE hdet hind hρ₂
-    hΦ hΦk hax hρr hγr ha₁ hm hread hΦk₁ hax₁ hread' hx hτ hτT hy
+    hΦ hΦk hρr hγr ha₁ hm hread hΦk₁ hread' hx hτ hτT hy
     (mem_closedBall_zero_iff.2 hv.le) hPx hvz hε, H₁, H₃] with t H h₁ h₃ ht hbt hbta
   refine H ht hbt hbta h₁ (fun hb0 w hw z₁ hz₁ he ↦ ?_) h₃
   -- At a box `k + 1` with a positive parameter, the moved entrance coordinate follows the orbit
@@ -476,7 +462,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
     have hl := Real.log_le_log (by positivity) hbt
     rw [Real.log_mul hb0.ne' (Real.exp_pos t).ne', Real.log_exp, Real.log_one] at hl
     linarith
-  have := forall_flow_mem_of_mem_boxPieces_of_pos hΦ (by rwa [hr₁]) (by rwa [hr₁]) hΓr'
+  have := forall_flow_mem_of_mem_boxPieces_of_pos hΦ (by rw [hr₁]; exact hΦk₁.isBoxSemiflow)
+    (by rwa [hr₁]) hΓr'
     (by rwa [hρ₁, hr₁]) hb0 hq ht htb (by rw [hr₁]; exact closedBall_subset_closedBall hρ₂ hw)
     (by rwa [hr₁]) he
   rwa [hr₁] at this
@@ -513,17 +500,7 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
     (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂ : ρ₂ ≤ r') (ha' : a' ≤ a)
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -572,6 +549,17 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
           Function.update p (Fin.last k)
             ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) := by
   have hk : k < k + 1 := k.lt_succ_self
+  -- The forms of the box-flow properties of box `k` that the move of `ParamChainMove/Icc.lean`
+  -- takes.
+  have hΦks := hΦk.isBoxSemiflow
+  have hadd := hΦk.map_add
+  have hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1) :=
+    fun _ hq ↦ hΦk.continuousOn_apply_neg hq
+  have hax := hΦk.fst_apply_neg_eq_zero
+  have hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖ :=
+    fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq
   have hrk : (D.updateBox (k + 1) ρ₂ r' T).r k = D.r k := D.r_updateBox_of_ne hk.ne _ _ _
   have hρk : (D.updateBox (k + 1) ρ₂ r' T).ρ₀ k = D.ρ₀ k := D.ρ₀_updateBox_of_ne hk.ne _ _ _
   have hr₁ : (D.updateBox (k + 1) ρ₂ r' T).r (k + 1) = r' := D.r_updateBox_self _ _ _ _
@@ -609,7 +597,8 @@ Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a'`, `ν` through box `k + 1` for
 `D' = D.updateBox (k + 1) ρ₂ r' T` and the discs `Γ₁ = Function.update Γ (k + 1)
 (D'.succDisc μ Γ' pr)` be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg`. Let `Φ k` be a
-semiflow on box `k` with the hypotheses of
+flow on the box of radius `r k`, forward and backward in time (`SymplecticGeometry.IsBoxFlow`),
+which gives the hypotheses on `Φ k` of
 `BoxChainData.HasChainExitGraphs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`, let the
 charts of boxes `k` and `k + 1` read their boxes of radii `r k` and `r'`, and let `m` not depend
 on the last box parameter.
@@ -650,17 +639,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
     (hdet : D.IsDeterminedByLastEntrance k a S P)
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂ : ρ₂ ≤ r') (ha' : a' ≤ a)
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -713,7 +692,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos
   filter_upwards [hE.eventually_norm_sub_lt_and_mem_closedBall_of_nonpos hread hτ hy
     (mem_closedBall_zero_iff.2 hv.le) hvz hε] with t hclose ht htT
   exact hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-    hP hE hdet hind hρ₂ ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread' hx hy hv hPx
+    hP hE hdet hind hρ₂ ha' hΦ hΦk hρr hγr ha₁ hm hread' hx hy hv hPx
     (mem_closedBall_iff_norm.2 hvz.le) (hclose ht htT) ht htT
 
 /-- **The orbit in the last box moved back for a short time, at a positive parameter,
@@ -772,10 +751,10 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompac
 
 /-- **The orbit in the last box of a chain moved back for a short time, at a positive
 parameter.** Let `D` read the flow in its boxes, let the chart of box `j` read its box of radius
-`r j`, let `Φ j` be a semiflow on that box with the group law across signs and continuous
-backward orbits, and let `(x₀, snoc τ b, snoc p q)` be a chain through the first `j + 1` boxes of
-`D.paramChains Γ I (j + 1)` with last parameter `b > 0`, whose entrance disc of box `j` lies in
-the open box over the closed ball of radius `ρ₀ j`.
+`r j`, let `Φ j` be a flow on that box, forward and backward in time
+(`SymplecticGeometry.IsBoxFlow`), and let `(x₀, snoc τ b, snoc p q)` be a chain through the
+first `j + 1` boxes of `D.paramChains Γ I (j + 1)` with last parameter `b > 0`, whose entrance
+disc of box `j` lies in the open box over the closed ball of radius `ρ₀ j`.
 
 Then for every time `t ≤ 0` close enough to `0`, every point `y` of the box of radius `r j` that
 box `j` reads as the image of the entrance point `q.1` under the flow for the time `t` has its
@@ -788,13 +767,7 @@ It is the case of
 `BoxChainData.eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact` where
 `K` is the single entrance-disc point that box `j` reads as `q.1`. -/
 theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
-    (hΦj : IsBoxSemiflow (D.Φ j) (D.r j))
-    (hadd : ∀ s s' : ℝ, ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j),
-      D.Φ j s' y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) →
-        D.Φ j (s + s') y = D.Φ j s (D.Φ j s' y))
-    (hcont : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j), ContinuousOn (fun s ↦ D.Φ j (-s) y) (Icc 0 1))
+    (hΦj : IsBoxFlow (D.Φ j) (D.r j))
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
@@ -821,9 +794,11 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.Re
       (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2)
       (Icc 0 1 ×ˢ {y₀}) (0, y) := by
     rintro y rfl
-    exact (hcont _ (hbox w₀ hw₀) 0 ⟨le_rfl, zero_le_one⟩).prod_singleton_right
-  filter_upwards [eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact hΦ hΦj
-    hadd hread isCompact_singleton (singleton_subset_iff.2 (hroom w₀ hw₀)) hc I] with t ht ht0
+    exact (hΦj.continuousOn_apply_neg (hbox w₀ hw₀) 0
+      ⟨le_rfl, zero_le_one⟩).prod_singleton_right
+  filter_upwards [eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact hΦ
+    hΦj.isBoxSemiflow hΦj.map_add hread isCompact_singleton
+    (singleton_subset_iff.2 (hroom w₀ hw₀)) hc I] with t ht ht0
   -- Box `j` reads only the point `y₀` of the entrance disc as `q.1`.
   refine ht ht0 x₀ τ p b q hx hb fun w hw hwq ↦ ?_
   rw [hq] at hwq
@@ -894,11 +869,10 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
   exact ⟨hfwd, hret⟩
 
 /-- **The orbit in the last box of a chain moved back for a short time, at the parameter `0`.**
-Let `Φ j` be a semiflow on the box of radius `r j` with the group law across signs and
-continuous backward orbits, whose time-`(-s)` maps, `0 < s ≤ 1`, keep the stable axis on the
-box, let the chart of box `j` read that box, and let `(x₀, snoc τ 0, snoc p q)` be a chain of
-`D.paramChains Γ I (j + 1)` whose point `(Γ j x₀ τ p 0 0, 0)` of the entrance disc lies in the
-open box.
+Let `Φ j` be a flow on the box of radius `r j`, forward and backward in time
+(`SymplecticGeometry.IsBoxFlow`), let the chart of box `j` read that box, and let
+`(x₀, snoc τ 0, snoc p q)` be a chain of `D.paramChains Γ I (j + 1)` whose point
+`(Γ j x₀ τ p 0 0, 0)` of the entrance disc lies in the open box.
 
 Then for every time `t ≤ 0` close enough to `0`, every point `(z₁, 0)` of the box that box `j`
 reads as the entrance point `q.1` is reached at the time `-t` from a point `(z₂, 0)` of the box
@@ -907,15 +881,7 @@ parameter `0` of
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`, for the
 radius `r j` in place of `r'`. -/
 theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
-    (hΦj : IsBoxSemiflow (D.Φ j) (D.r j))
-    (hadd : ∀ s s' : ℝ, ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j),
-      D.Φ j s' y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) →
-        D.Φ j (s + s') y = D.Φ j s (D.Φ j s' y))
-    (hcont : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j), ContinuousOn (fun s ↦ D.Φ j (-s) y) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-      closedBall (0 : (D.B j).unstable) (D.r j), y.2 = 0 → (D.Φ j (-s) y).2 = 0)
+    (hΦj : IsBoxFlow (D.Φ j) (D.r j))
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
@@ -938,19 +904,19 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
       (fun s : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j (-s.1) s.2)
       (Icc 0 1 ×ˢ {y₀}) (0, y) := by
     rintro y rfl
-    exact (hcont _ hy₀K 0 ⟨le_rfl, zero_le_one⟩).prod_singleton_right
-  filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj hadd hax hread
-    isCompact_singleton (singleton_subset_iff.2 hroom) hc I] with t ht ht0
+    exact (hΦj.continuousOn_apply_neg hy₀K 0 ⟨le_rfl, zero_le_one⟩).prod_singleton_right
+  filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj.isBoxSemiflow
+    hΦj.map_add hΦj.snd_apply_neg_eq_zero hread isCompact_singleton (singleton_subset_iff.2 hroom)
+    hc I] with t ht ht0
   exact ht ht0 x₀ τ p q hx rfl
 
 /-- **Moving the last entrance point of a chain of the step's output back, for all short
 times.** Let `P`, `h`, `m`, the step `Γ'`, `pr`, `a'`, `ν` through box `k + 1` for
 `D' = D.updateBox (k + 1) ρ₂ r' T`, the discs `Γ₁ = Function.update Γ (k + 1)
-(D'.succDisc μ Γ' pr)`, the semiflow `Φ k` and the chain `(x₀, snoc τ b, snoc p q)` be as in
+(D'.succDisc μ Γ' pr)`, the flow `Φ k` and the chain `(x₀, snoc τ b, snoc p q)` be as in
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`, with
-`0 ≤ ρ₂`. Let `Φ (k + 1)` be a semiflow on the box of radius `r'` with the group law across
-signs and continuous backward orbits, whose time-`(-s)` maps, `0 < s ≤ 1`, keep the stable axis
-on the box. Suppose there is room in box `k + 1`: for `‖w‖ ≤ ρ₂`, the point
+`0 ≤ ρ₂`. Let `Φ (k + 1)` be a flow on the box of radius `r'`, forward and backward in time
+(`SymplecticGeometry.IsBoxFlow`). Suppose there is room in box `k + 1`: for `‖w‖ ≤ ρ₂`, the point
 `(D'.succDisc μ Γ' pr x₀ τ p b w, w)` of the entrance disc lies in the open box of radius `r'`
 (so `ρ₂ < r'` when the unstable space of box `k + 1` is nontrivial).
 
@@ -978,17 +944,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
     (hind : D.IsIndependentOfExitAtBrokenLast k a S P) (hρ₂0 : 0 ≤ ρ₂) (hρ₂ : ρ₂ ≤ r')
     (ha' : a' ≤ a)
     (hΦ : (D.updateBox (k + 1) ρ₂ r' T).ReadsFlow)
-    (hΦk : IsBoxSemiflow (D.Φ k) (D.r k))
-    (hadd : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k),
-      D.Φ k s' q ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) →
-        D.Φ k (s + s') q = D.Φ k s (D.Φ k s' q))
-    (hcont : ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), ContinuousOn (fun s ↦ D.Φ k (-s) q) (Icc 0 1))
-    (hax : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → (D.Φ k (-s) q).1 = 0)
-    (hexp : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
-      closedBall (0 : (D.B k).unstable) (D.r k), q.1 = 0 → ‖q.2‖ ≤ ‖(D.Φ k s q).2‖)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k))
     (hρr : D.ρ₀ k ≤ D.r k)
     (hγr : ∀ p ∈ A, MapsTo (γ p) (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k))) (ha₁ : a ≤ 1)
     (hm : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ s ∈ Icc 0 a, ∀ y ∈ S,
@@ -996,16 +952,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
-    (hΦk₁ : IsBoxSemiflow (D.Φ (k + 1)) r')
-    (hadd₁ : ∀ s s' : ℝ, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r',
-      D.Φ (k + 1) s' q ∈ closedBall 0 r' ×ˢ closedBall 0 r' →
-        D.Φ (k + 1) (s + s') q = D.Φ (k + 1) s (D.Φ (k + 1) s' q))
-    (hcont₁ : ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r',
-      ContinuousOn (fun s ↦ D.Φ (k + 1) (-s) q) (Icc 0 1))
-    (hax₁ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
-      closedBall (0 : (D.B (k + 1)).unstable) r', q.2 = 0 → (D.Φ (k + 1) (-s) q).2 = 0)
+    (hΦk₁ : IsBoxFlow (D.Φ (k + 1)) r')
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
       (D.B (k + 1)).q.target)
@@ -1047,7 +994,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
         ∀ u ∈ Icc 0 (-Real.log b - t), D.Φ (k + 1) u y ∈ closedBall 0 r' ×ˢ closedBall 0 r' := by
     rcases lt_or_ge 0 b with hb0 | hb0
     · have H := eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos hΦ (j := k + 1)
-        (by rwa [hr₁]) (by rwa [hr₁]) (by rwa [hr₁]) (by rwa [hr₁]) hx hb0
+        (by rwa [hr₁]) (by rwa [hr₁]) hx hb0
         (fun w hw ↦ by
           rw [hρ₁] at hw
           rw [hr₁, Function.update_self]
@@ -1063,7 +1010,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
           D.Φ (k + 1) (-t) (z₂, 0) = (z₁, 0) := by
     rcases eq_or_ne b 0 with rfl | hb0
     · have H := eventually_exists_flow_eq_of_read_eq_of_zero (j := k + 1)
-        (by rwa [hr₁]) (by rwa [hr₁]) (by rwa [hr₁]) (by rwa [hr₁]) (by rwa [hr₁]) hx
+        (by rwa [hr₁]) (by rwa [hr₁]) hx
         (by
           rw [hr₁, Function.update_self]
           exact hroom 0 (mem_closedBall_self hρ₂0))
@@ -1071,7 +1018,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
       exact H.mono fun _ H _ ↦ H
     · exact Eventually.of_forall fun _ h ↦ absurd h hb0
   filter_upwards [hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos hP hE hdet hind hρ₂
-    ha' hΦ hΦk hadd hcont hax hexp hρr hγr ha₁ hm hread hread' hx hy hv hPx hvz hε,
+    ha' hΦ hΦk hρr hγr ha₁ hm hread hread' hx hy hv hPx hvz hε,
     H₁, H₀] with t H h₁ h₀ ht htT hta
   exact H ht htT hta
     (fun hb0 w hw z₁ hz₁ he ↦ h₁ hb0 ht (z₁, w) ⟨hz₁, closedBall_subset_closedBall hρ₂ hw⟩ he)

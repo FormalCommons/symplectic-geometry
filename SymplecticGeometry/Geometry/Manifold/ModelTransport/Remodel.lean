@@ -11,12 +11,14 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 
 /-!
 # A manifold re-modelled along a diffeomorphism of model spaces
@@ -53,6 +55,10 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
   manifold charted on a complex vector space.
 * `SymplecticGeometry.remodelDiffeomorphRestrictScalars 𝕜' Ψ M`: in that setting, the identity of
   `M` as a `C^n` diffeomorphism over `𝕜'` onto `Remodel Ψ M`.
+* An action on `M` acts on `Remodel Φ M` by the same maps, so that `remodelHomeomorph Φ M`
+  commutes with it (`SymplecticGeometry.remodelHomeomorph_smul`,
+  `SymplecticGeometry.remodelHomeomorph_symm_smul`); an action on `M` by `C^n` maps is one by
+  `C^n` maps on `Remodel Φ M`, by `ContMDiffConstSMul.of_diffeomorph`.
 
 ## Main results
 
@@ -144,6 +150,12 @@ instance [ConnectedSpace M] : ConnectedSpace (Remodel Φ M) := inferInstanceAs (
 instance [PathConnectedSpace M] : PathConnectedSpace (Remodel Φ M) :=
   inferInstanceAs (PathConnectedSpace M)
 
+/-- An action on `M` acts on its copy `Remodel Φ M` by the same maps. -/
+instance {α : Type*} [SMul α M] : SMul α (Remodel Φ M) := inferInstanceAs (SMul α M)
+
+instance {α : Type*} [Monoid α] [MulAction α M] : MulAction α (Remodel Φ M) :=
+  inferInstanceAs (MulAction α M)
+
 /-- The charts of `Remodel Φ M` are the charts of `M` followed by `Φ`. -/
 instance [ChartedSpace H M] : ChartedSpace H' (Remodel Φ M) :=
   Φ.toHomeomorph.chartedSpaceComp M
@@ -166,6 +178,14 @@ theorem remodelHomeomorph_apply (x : M) : remodelHomeomorph Φ M x = (x : Remode
 /-- The inverse homeomorphism sends a point `x` of the copy to `x`, as a point of `M`. -/
 theorem remodelHomeomorph_symm_apply (x : Remodel Φ M) :
     (remodelHomeomorph Φ M).symm x = (x : M) := (rfl)
+
+/-- The homeomorphism onto the copy commutes with an action on `M`. -/
+theorem remodelHomeomorph_smul {α : Type*} [SMul α M] (a : α) (x : M) :
+    remodelHomeomorph Φ M (a • x) = a • remodelHomeomorph Φ M x := (rfl)
+
+/-- The inverse homeomorphism commutes with an action on `M`. -/
+theorem remodelHomeomorph_symm_smul {α : Type*} [SMul α M] (a : α) (x : Remodel Φ M) :
+    (remodelHomeomorph Φ M).symm (a • x) = a • (remodelHomeomorph Φ M).symm x := (rfl)
 
 variable {M} in
 /-- A chart `c` of `M`, carried to `Remodel Φ M`: `c` followed by `Φ`. -/
@@ -296,6 +316,12 @@ theorem coe_remodelDiffeomorph_symm :
 /-- `remodelDiffeomorph Φ M` sends a point `x` of `M` to `x`, as a point of the copy. -/
 theorem remodelDiffeomorph_apply (x : M) : remodelDiffeomorph Φ M x = (x : Remodel Φ M) := by
   rw [coe_remodelDiffeomorph, remodelHomeomorph_apply]
+
+/-- If an action on `M` is by `C^n` maps, then so is the same action on `Remodel Φ M`. -/
+instance {α : Type*} [SMul α M] [ContMDiffConstSMul I n α M] :
+    ContMDiffConstSMul I' n α (Remodel Φ M) :=
+  .of_diffeomorph (remodelDiffeomorph Φ M).symm contMDiff_const_smul fun a x ↦ by
+    rw [coe_remodelDiffeomorph_symm, remodelHomeomorph_symm_smul]
 
 /-- A point `x` of `M` lies off a finite set `B` of `Remodel Φ M`, seen as a set of `M`, exactly
 when `remodelDiffeomorph Φ M x` lies off `B`. -/

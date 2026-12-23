@@ -51,6 +51,12 @@ identity `Remodel Ψ Y → Y` applies `e.symm` to the first component of a tange
   `Ψ = (e.prodCongr (ContinuousLinearEquiv.refl ℝ ℂ)).toDiffeomorphModelProd ∞`, a vector `v` is
   vertical for the new family exactly when `(e.symm v.1, v.2)` is vertical for `F`, and the new
   fibre structure is that of `F` on `(e.symm v.1, v.2)`, followed by `Prod.map e id`.
+* `SymplecticGeometry.NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace`,
+  `SymplecticGeometry.NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp`:
+  if the differential of a map `f : N → Y` at `z` takes vertical values for `F`
+  and is complex linear from an endomorphism `j` of the tangent space at `z` to the fibre
+  structure of `F`, then the differential of `f` read into `Remodel Ψ Y` takes vertical values
+  for `F.remodel Φ Ψ` and is complex linear from `j` to the fibre structure of `F.remodel Φ Ψ`.
 
 ## Implementation notes
 
@@ -327,6 +333,68 @@ theorem mfderiv_remodel_verticalStructure_apply (y : Remodel Ψ Y)
         (F.verticalStructure _ ((verticalSpaceEquiv F Φ Ψ y).symm v)) :=
     congrArg Subtype.val (AlmostComplexStructure.transport_apply _ _ _)
   rw [← hv, hJ, ← coe_verticalSpaceEquiv_symm_apply, LinearEquiv.symm_apply_apply]
+
+variable {E'' G : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace G]
+  {J : ModelWithCorners ℝ E'' G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+
+/-- If the differential of a map `f : N → Y` at `z` sends `v` to a vector that is vertical for
+`F`, then the differential of `f` read into `Remodel Ψ Y` sends `v` to a vector that is vertical
+for `F.remodel Φ Ψ`. -/
+theorem mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace {f : N → Y} {z : N}
+    {v : TangentSpace J z}
+    (hv : mfderiv J (I.prod 𝓘(ℝ, ℂ)) f z v ∈ F.verticalSpace (f z)) :
+    mfderiv J (I'.prod 𝓘(ℝ, ℂ)) (remodelHomeomorph Ψ Y ∘ f) z v ∈
+      (F.remodel Φ Ψ).verticalSpace ((remodelHomeomorph Ψ Y ∘ f) z) := by
+  rw [mem_remodel_verticalSpace_iff, ← coe_remodelDiffeomorph,
+    Diffeomorph.mfderiv_diffeomorph_comp _ (by simp), ContinuousLinearMap.comp_apply,
+    Function.comp_apply, Diffeomorph.mfderiv_symm_apply_mfderiv_apply _ (by simp),
+    Diffeomorph.symm_apply_apply]
+  exact hv
+
+/-- Let the differential of a map `f : N → Y` at `z` take vertical values for `F` and be complex
+linear from an endomorphism `j` of the tangent space at `z` to the fibre structure of `F`. Then
+the differential of `f` read into `Remodel Ψ Y`, which takes vertical values for `F.remodel Φ Ψ`
+(`mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace`), is complex linear from `j` to the
+fibre structure of `F.remodel Φ Ψ`. -/
+theorem isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp {f : N → Y}
+    {z : N} {j : TangentSpace J z →ₗ[ℝ] TangentSpace J z}
+    (hv : ∀ v, mfderiv J (I.prod 𝓘(ℝ, ℂ)) f z v ∈ F.verticalSpace (f z))
+    (h : IsComplexLinear j (F.verticalStructure (f z)).toLinearMap
+      (LinearMap.codRestrict _
+        (mfderiv J (I.prod 𝓘(ℝ, ℂ)) f z : TangentSpace J z →ₗ[ℝ] _) hv)) :
+    IsComplexLinear j
+      ((F.remodel Φ Ψ).verticalStructure ((remodelHomeomorph Ψ Y ∘ f) z)).toLinearMap
+      (LinearMap.codRestrict _
+        (mfderiv J (I'.prod 𝓘(ℝ, ℂ)) (remodelHomeomorph Ψ Y ∘ f) z :
+          TangentSpace J z →ₗ[ℝ] _)
+        fun v ↦ F.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace Φ Ψ (hv v)) := by
+  refine isComplexLinear_of_apply fun w ↦ Subtype.ext ?_
+  -- The fibre structure of `F` at a point equal to `f z`, on a vector equal to the image of `w`.
+  have key (p : Y) (hp : p = f z) (a : F.verticalSpace p)
+      (ha : (a : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) = mfderiv J (I.prod 𝓘(ℝ, ℂ)) f z w) :
+      ((F.verticalStructure p).toLinearMap a : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) =
+        mfderiv J (I.prod 𝓘(ℝ, ℂ)) f z (j w) := by
+    subst hp
+    obtain ⟨a, ha'⟩ := a
+    subst ha
+    exact (congrArg Subtype.val (h.apply w)).symm
+  have hp : (remodelDiffeomorph Ψ Y).symm ((remodelHomeomorph Ψ Y ∘ f) z) = f z := by
+    rw [coe_remodelDiffeomorph_symm, Function.comp_apply, Homeomorph.symm_apply_apply]
+  -- The derivative of the identity `Remodel Ψ Y → Y` undoes that of `Y → Remodel Ψ Y`.
+  have hd (u : TangentSpace J z) :
+      mfderiv (I'.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (remodelDiffeomorph Ψ Y).symm
+          ((remodelHomeomorph Ψ Y ∘ f) z)
+          (mfderiv J (I'.prod 𝓘(ℝ, ℂ)) (remodelHomeomorph Ψ Y ∘ f) z u) =
+        mfderiv J (I.prod 𝓘(ℝ, ℂ)) f z u := by
+    rw [← coe_remodelDiffeomorph, Diffeomorph.mfderiv_diffeomorph_comp _ (by simp),
+      ContinuousLinearMap.comp_apply, Function.comp_apply,
+      Diffeomorph.mfderiv_symm_apply_mfderiv_apply _ (by simp)]
+  refine Function.LeftInverse.injective (fun v ↦
+    (remodelDiffeomorph Ψ Y).symm.mfderiv_symm_apply_mfderiv_apply (by simp) _ v) ?_
+  rw [LinearMap.codRestrict_apply, ContinuousLinearMap.coe_coe, hd,
+    mfderiv_remodel_verticalStructure_apply]
+  refine (key _ hp _ ?_).symm
+  rw [Subtype.coe_mk, LinearMap.codRestrict_apply, ContinuousLinearMap.coe_coe, hd]
 
 end API
 
