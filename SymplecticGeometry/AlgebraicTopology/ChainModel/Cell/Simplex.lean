@@ -13,18 +13,28 @@ import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 /-!
 # Faces of the standard simplex
 
-The face of the standard simplex `PLCell.simplex n`, in any universe, at a nonempty set `V` of
-vertices is isomorphic to the standard simplex of dimension `V.card - 1` in the same universe
-(`SymplecticGeometry.PLCell.simplexFaceIso`). The isomorphism keeps the order of the vertices: it
-is read through the increasing enumeration `SymplecticGeometry.PLCell.simplexEnum V` of `V`,
-which is `V.orderEmbOfFin` read through `ULift` on both sides, so that a point whose
-weights are supported in `V` goes to the point with the same weights, listed in the order of `V`.
-On points it is the inverse of `Convexity.StdSimplex.mapHomeomorphOfInjective` along the
-enumeration, that is, Tau Ceti's `Convexity.StdSimplex.comap`. Its inverse, Mathlib's
-`Convexity.StdSimplex.map` along the enumeration, is the realization of a map of vertices, hence
-piecewise linear
-(`OrderedTriangulation.isPLMap_of_mapDomain`). Its map of indices sends a nonempty set `W ⊆ V`
-to its preimage under the enumeration.
+The face of the standard simplex `PLCell.stdSimplex ι` on a nonempty finite linearly ordered type
+`ι` at a nonempty set `V` of vertices is isomorphic to the standard simplex on `V`
+(`SymplecticGeometry.PLCell.stdSimplexFaceIso`). A point whose weights are supported in `V` goes
+to the point with the same weights on `V`: on points the isomorphism is the inverse of
+`Convexity.StdSimplex.mapHomeomorphOfInjective` along the inclusion of `V`, that is, Tau Ceti's
+`Convexity.StdSimplex.comap`. Its inverse, Mathlib's `Convexity.StdSimplex.map` along the
+inclusion, is the realization of a map of vertices, hence piecewise linear
+(`OrderedTriangulation.isPLMap_of_mapDomain`). Its map of indices sends a nonempty set `W ⊆ V` to
+its preimage under the inclusion. These identifications are compatible with the top stratum
+(`SymplecticGeometry.PLCell.stdSimplexFaceIso_top_comp_stdSimplexCongr`) and with faces of faces
+(`SymplecticGeometry.PLCell.stdSimplexFaceIso_face_comp_stdSimplexFaceIso`), up to the
+isomorphisms `SymplecticGeometry.PLCell.stdSimplexCongr` along the evident equivalences of vertex
+types.
+
+For the standard `n`-simplex `PLCell.simplex n`, in any universe, the face at `V` is then
+isomorphic to the standard simplex of dimension `V.card - 1` in the same universe
+(`SymplecticGeometry.PLCell.simplexFaceIso`): this is `stdSimplexFaceIso V` followed by
+`stdSimplexCongr` along the inverse of the increasing enumeration
+`SymplecticGeometry.PLCell.simplexEnum V` of `V`, which is `V.orderIsoOfFin` read through `ULift`
+(`SymplecticGeometry.PLCell.simplexFaceIso_def`). So a point whose weights are supported in `V`
+goes to the point with the same weights, listed in the order of `V`, and a nonempty set `W ⊆ V`
+goes to its preimage under the enumeration.
 
 These identifications are strictly transitive: at the top stratum, `simplexFaceIso` is
 `PLCell.faceTopIso` (`SymplecticGeometry.PLCell.simplexFaceIso_top_comp_eqToHom`), and the face
@@ -32,12 +42,15 @@ of `simplexFaceIso n V` at `W`, followed by `simplexFaceIso` of the image of `W`
 `PLCell.faceFaceIso` followed by `simplexFaceIso n W`
 (`SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`), both up to the
 isomorphisms `CategoryTheory.eqToHom` of the groupoid of cells along equalities of dimensions.
-Both follow from the uniqueness of increasing enumerations (`Finset.orderEmbOfFin_unique`, read
-through `ULift` as `SymplecticGeometry.PLCell.simplexEnum_unique`).
+Both follow from the formula for the weights and the uniqueness of increasing enumerations
+(`Finset.orderEmbOfFin_unique`, read through `ULift` as
+`SymplecticGeometry.PLCell.simplexEnum_unique`).
 This is what makes the standard simplices with their faces an MF-set [Pardon2016, §8.7].
 
 ## Main definitions
 
+* `SymplecticGeometry.PLCell.stdSimplexFaceIso`: the face of the standard simplex on `ι` at `V`
+  is the standard simplex on `V`.
 * `SymplecticGeometry.PLCell.simplexEnum`: the increasing enumeration of a nonempty set of
   vertices of the standard simplex.
 * `SymplecticGeometry.PLCell.simplexFaceIso`: the face of the standard simplex at `V` is the
@@ -45,9 +58,17 @@ This is what makes the standard simplices with their faces an MF-set [Pardon2016
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.weights_stdSimplexFaceIso_apply`,
+  `SymplecticGeometry.PLCell.coe_inv_stdSimplexFaceIso_apply`,
+  `SymplecticGeometry.PLCell.coe_stdSimplexFaceIso_idxIso_apply`: the maps of points and of
+  indices of `stdSimplexFaceIso`.
+* `SymplecticGeometry.PLCell.stdSimplexFaceIso_top_comp_stdSimplexCongr`,
+  `SymplecticGeometry.PLCell.stdSimplexFaceIso_face_comp_stdSimplexFaceIso`: the compatibility of
+  `stdSimplexFaceIso` with the top stratum and with faces of faces.
 * `SymplecticGeometry.PLCell.weights_simplexFaceIso_apply`,
   `SymplecticGeometry.PLCell.coe_inv_simplexFaceIso_apply`,
-  `SymplecticGeometry.PLCell.coe_simplexFaceIso_idxIso_apply`: the maps of points and of indices.
+  `SymplecticGeometry.PLCell.coe_simplexFaceIso_idxIso_apply`: the maps of points and of indices
+  of `simplexFaceIso`.
 * `SymplecticGeometry.PLCell.simplexFaceIso_top_comp_eqToHom`: at the top stratum, the
   identification is `faceTopIso`.
 * `SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`: the identifications are
@@ -230,6 +251,41 @@ theorem coe_coe_stdSimplexFaceIso_idxIso_symm_apply (V : (stdSimplex ι).Idx)
     (U : (stdSimplex V.val).Idx) :
     ((stdSimplexFaceIso V).idxIso.symm U).val.val = U.val.map (Function.Embedding.subtype _) :=
   (rfl)
+
+/-- At the top stratum, the isomorphism from the face of the standard simplex on `ι` to the
+standard simplex on the set of all vertices, followed by the isomorphism along the equivalence of
+that set with `ι`, is the isomorphism `faceTopIso` from the face at the top stratum to the
+cell. -/
+theorem stdSimplexFaceIso_top_comp_stdSimplexCongr :
+    stdSimplexFaceIso (⊤ : (stdSimplex ι).Idx) ≫
+        stdSimplexCongr (Equiv.subtypeUnivEquiv Finset.mem_univ) =
+      (stdSimplex ι).faceTopIso := by
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
+  refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+  rw [comp_apply, weights_stdSimplexCongr_apply, weights_stdSimplexFaceIso_apply, coe_faceTopIso]
+  -- The inverse of `Equiv.subtypeUnivEquiv` sends `i` to `⟨i, _⟩` by definition.
+  rfl
+
+/-- The identifications of the faces of the standard simplex on `ι` with standard simplices are
+compatible with faces of faces: for `W ⊆ V`, the face at `W` of the isomorphism
+`stdSimplexFaceIso V`, followed by `stdSimplexFaceIso` at the preimage of `W` under the inclusion
+of `V` and the isomorphism along the equivalence of that preimage with `W`, is the isomorphism
+`faceFaceIso` of a face of a face with a face, followed by `stdSimplexFaceIso W`. -/
+theorem stdSimplexFaceIso_face_comp_stdSimplexFaceIso (V : (stdSimplex ι).Idx)
+    (W : ((stdSimplex ι).face V).Idx) :
+    (stdSimplexFaceIso V).face W ≫ stdSimplexFaceIso ((stdSimplexFaceIso V).idxIso W) ≫
+        stdSimplexCongr ((Equiv.subtypeEquivRight (q := fun j : V.val => j.val ∈ W.val.val)
+          fun j => (Iff.of_eq (congrArg (j ∈ ·) (coe_stdSimplexFaceIso_idxIso_apply V W))).trans
+            Finset.mem_preimage).trans
+          (Equiv.subtypeSubtypeEquivSubtype fun hj => W.property hj)) =
+      (stdSimplex ι).faceFaceIso V W ≫ stdSimplexFaceIso W.val := by
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
+  refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+  rw [comp_apply, comp_apply, weights_stdSimplexCongr_apply, weights_stdSimplexFaceIso_apply,
+    Iso.face_apply_coe, weights_stdSimplexFaceIso_apply, comp_apply,
+    weights_stdSimplexFaceIso_apply, faceFaceIso_apply_coe]
+  -- The inverse of the equivalence sends `i` to `⟨⟨i, _⟩, _⟩` by definition.
+  rfl
 
 end StdSimplex
 
