@@ -380,6 +380,14 @@ def comap (π : H →* G) : EquivariantStructure (ρ.comp π) F :=
 theorem comap_iso (π : H →* G) (h : H) : (e.comap π).iso h = e.iso (π h) :=
   mk'_iso _ _ _ h
 
+/-- Restricting along the identity of `G` changes nothing. -/
+@[simp]
+theorem comap_id : e.comap (MonoidHom.id G) = e := by
+  ext g : 2
+  rw [comap_iso]
+  -- `MonoidHom.id_apply` cannot be rewritten: the type of `e.iso` depends on the element
+  rfl
+
 end General
 
 section Invariants
