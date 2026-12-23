@@ -164,8 +164,7 @@ theorem snd_snd_faceMap {X : Type*} {k : ℕ} (u : D.punctured → X) (s : D.pun
   (rfl)
 
 /-- The value of `TrajectoryDomain.faceMap` at the point of the cylinder `i` with coordinates
-`y = (s, t)`: its circle coordinate there is `t`
-(`TrajectoryDomain.cylinderCoord_cylinderPoint`). -/
+`y`: its circle coordinate there is `y.2` (`TrajectoryDomain.cylinderCoord_cylinderPoint`). -/
 theorem faceMap_cylinderPoint {X : Type*} {k : ℕ} (u : D.punctured → X)
     (s : D.punctured → Fin n → ℝ) (e : Fin (k + 1) → Fin (n + 1)) (i : Fin (D.length + 1))
     (y : ℝ × ℝ) :
