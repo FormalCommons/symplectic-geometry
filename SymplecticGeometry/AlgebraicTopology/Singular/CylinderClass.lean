@@ -43,9 +43,11 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `TauCeti.SingularCube.orderedChain_boundary`: the two faces at the seam `t = 0` and `t = 1`
   agree and cancel.
 * `ContinuousMap.Homotopy.cylinderHomologyClass w w'`: the class of the cycle
-  `w.cylinderChain - w'.cylinderChain` in `((singularChains ℤ).obj (TopCat.of X)).homology 2`,
-  which is by definition the group `H₂(X; ℤ)` of `singularHomologyFunctor`
-  (`TauCeti.singularHomologyFunctor_obj_obj`). It is additive in the sense of
+  `w.cylinderChain - w'.cylinderChain` in the group `H₂(X; ℤ)` of `singularHomologyFunctor`,
+  where `SymplecticGeometry.torusClasses` lives. That group is by definition
+  `((singularChains ℤ).obj (TopCat.of X)).homology 2` (`TauCeti.singularHomologyFunctor_obj_obj`),
+  where Tau Ceti's kernel classes land, and `ContinuousMap.Homotopy.cylinderHomologyClass_def`
+  reads the class there. It is additive in the sense of
   `ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass`, and it vanishes for
   two cylinders that are homotopic relative to their ends
   (`ContinuousMap.Homotopy.cylinderHomologyClass_eq_zero_of_homotopic`): their chains differ
@@ -392,27 +394,41 @@ theorem cylinderCycle_add_cylinderCycle (w w' w'' : Homotopy x y) :
   Subtype.ext (by simp)
 
 /-- The class in `H₂(X; ℤ)` of the cycle `w.cylinderChain - w'.cylinderChain` of two cylinders
-from `x` to `y`. Its group is that of `singularHomologyFunctor`
-(`TauCeti.singularHomologyFunctor_obj_obj`). -/
+from `x` to `y`, in the group of `singularHomologyFunctor`, where `torusClasses` lives. -/
 def cylinderHomologyClass (w w' : Homotopy x y) :
-    ((singularChains ℤ).obj (TopCat.of X)).homology 2 :=
+    ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+      (TopCat.of X) :=
   ((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass (by simp) (w.cylinderCycle w')
 
+/-- The class of two cylinders is the kernel class of their cycle, read in
+`((singularChains ℤ).obj (TopCat.of X)).homology 2`, the group in which Tau Ceti's
+`HomologicalComplex.moduleCatKerHomologyClass` lands; the two groups agree by definition
+(`TauCeti.singularHomologyFunctor_obj_obj`). -/
 theorem cylinderHomologyClass_def (w w' : Homotopy x y) :
-    w.cylinderHomologyClass w' =
-      ((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass (by simp)
-        (w.cylinderCycle w') :=
+    @Eq (((singularChains ℤ).obj (TopCat.of X)).homology 2) (w.cylinderHomologyClass w')
+      (((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass (by simp)
+        (w.cylinderCycle w')) :=
   (rfl)
+
+-- The class lives in the group of `singularHomologyFunctor` and `cylinderHomologyClass_def` reads
+-- it in `homology 2`, where Tau Ceti's kernel class map lands. The two groups agree by
+-- definition (`TauCeti.singularHomologyFunctor_obj_obj`), so the closing `exact h` of the
+-- proofs of `cylinderHomologyClass_self`, `cylinderHomologyClass_add_cylinderHomologyClass` and
+-- `cylinderHomologyClass_eq_zero_iff` moves a statement proved in `homology 2` to that group.
 
 @[simp]
 theorem cylinderHomologyClass_self (w : Homotopy x y) : w.cylinderHomologyClass w = 0 := by
-  rw [cylinderHomologyClass_def, cylinderCycle_self, map_zero]
+  have h := (cylinderHomologyClass_def w w).trans
+    ((congrArg _ (cylinderCycle_self w)).trans (map_zero _))
+  exact h
 
 /-- The classes of two pairs of cylinders add up along the middle one. -/
 theorem cylinderHomologyClass_add_cylinderHomologyClass (w w' w'' : Homotopy x y) :
     w.cylinderHomologyClass w' + w'.cylinderHomologyClass w'' = w.cylinderHomologyClass w'' := by
-  rw [cylinderHomologyClass_def, cylinderHomologyClass_def, cylinderHomologyClass_def, ← map_add,
-    cylinderCycle_add_cylinderCycle]
+  have h := (map_add (((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass
+    (ChainComplex.next_nat_succ 1)) (w.cylinderCycle w') (w'.cylinderCycle w'')).symm.trans
+      (congrArg _ (cylinderCycle_add_cylinderCycle w w' w''))
+  exact h
 
 /-- Exchanging two cylinders negates their class. -/
 theorem cylinderHomologyClass_swap (w w' : Homotopy x y) :
@@ -425,10 +441,15 @@ theorem cylinderHomologyClass_eq_zero_iff {w w' : Homotopy x y} :
     w.cylinderHomologyClass w' = 0 ↔
       ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
         ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
-  rw [cylinderHomologyClass_def, HomologicalComplex.moduleCatKerHomologyClass_apply,
-    HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
-      (ChainComplex.prev ℕ 2),
-    HomologicalComplex.iCycles_moduleCatCyclesMk, coe_cylinderCycle]
+  have h : ((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass
+      (ChainComplex.next_nat_succ 1) (w.cylinderCycle w') = 0 ↔
+      ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
+        ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
+    rw [HomologicalComplex.moduleCatKerHomologyClass_apply,
+      HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
+        (ChainComplex.prev ℕ 2),
+      HomologicalComplex.iCycles_moduleCatCyclesMk, coe_cylinderCycle]
+  exact h
 
 /-- **A singular `3`-cube whose faces are squares of cylinders gives a relation between their
 chains**: if the faces of `K` at `0` and `1` in its first coordinate are the squares of `w₀₀`
@@ -607,16 +628,21 @@ theorem cylinderHomologyClass_trans_trans (w₁ w₂ : Homotopy x y) (v₁ v₂ 
       w₁.cylinderHomologyClass w₂ + v₁.cylinderHomologyClass v₂ := by
   obtain ⟨b₁, hb₁⟩ := exists_d_eq_cylinderChain_trans_sub w₁ v₁
   obtain ⟨b₂, hb₂⟩ := exists_d_eq_cylinderChain_trans_sub w₂ v₂
-  rw [← sub_eq_zero, cylinderHomologyClass_def, cylinderHomologyClass_def,
-    cylinderHomologyClass_def, ← map_add, ← map_sub,
-    HomologicalComplex.moduleCatKerHomologyClass_apply,
-    HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
-      (ChainComplex.prev ℕ 2),
-    HomologicalComplex.iCycles_moduleCatCyclesMk]
-  refine ⟨b₁ - b₂, ?_⟩
-  rw [map_sub, hb₁, hb₂, Submodule.coe_sub, Submodule.coe_add, coe_cylinderCycle,
-    coe_cylinderCycle, coe_cylinderCycle]
-  abel
+  set κ := ((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass
+    (ChainComplex.next_nat_succ 1)
+  have h : κ ((w₁.trans v₁).cylinderCycle (w₂.trans v₂)) =
+      κ (w₁.cylinderCycle w₂) + κ (v₁.cylinderCycle v₂) := by
+    rw [← sub_eq_zero, ← map_add, ← map_sub, HomologicalComplex.moduleCatKerHomologyClass_apply,
+      HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := 3)
+        (ChainComplex.prev ℕ 2),
+      HomologicalComplex.iCycles_moduleCatCyclesMk]
+    refine ⟨b₁ - b₂, ?_⟩
+    rw [map_sub, hb₁, hb₂, Submodule.coe_sub, Submodule.coe_add, coe_cylinderCycle,
+      coe_cylinderCycle, coe_cylinderCycle]
+    abel
+  -- `h` is read in `homology 2`, the goal in the group of `singularHomologyFunctor`; the two
+  -- agree by definition (`TauCeti.singularHomologyFunctor_obj_obj`).
+  exact h
 
 /-! ### Reversal of cylinders -/
 
@@ -640,14 +666,22 @@ along `g` of the class of `w w'`. -/
 theorem singularHomologyMap_cylinderHomologyClass {Y : Type} [TopologicalSpace Y]
     {x' y' : C(AddCircle (1 : ℝ), Y)} (g : C(X, Y)) {w w' : Homotopy x y}
     {W W' : Homotopy x' y'} (hW : ∀ p, W p = g (w p)) (hW' : ∀ p, W' p = g (w' p)) :
-    ContinuousMap.singularHomologyMap ℤ 2 g (w.cylinderHomologyClass w') =
+    (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).map
+        (TopCat.ofHom g)).hom (w.cylinderHomologyClass w') =
       W.cylinderHomologyClass W' := by
-  rw [cylinderHomologyClass_def, cylinderHomologyClass_def,
-    HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
-  congr 1
-  refine Subtype.ext ?_
-  simp only [coe_cylinderCycle, map_sub, singularChains_map_f_cylinderChain g hW,
-    singularChains_map_f_cylinderChain g hW']
+  -- `h` is read in `homology 2` with Tau Ceti's `singularHomologyMap`, where the kernel class map
+  -- and its naturality live; the goal uses the functor's map on the functor's group. The two agree
+  -- by definition (`TauCeti.singularHomologyFunctor_obj_obj`,
+  -- `ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`).
+  have h : ContinuousMap.singularHomologyMap ℤ 2 g (w.cylinderHomologyClass w') =
+      W.cylinderHomologyClass W' := by
+    rw [cylinderHomologyClass_def, cylinderHomologyClass_def,
+      HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+    congr 1
+    refine Subtype.ext ?_
+    simp only [coe_cylinderCycle, map_sub, singularChains_map_f_cylinderChain g hW,
+      singularChains_map_f_cylinderChain g hW']
+  exact h
 
 end Homotopy
 
@@ -731,7 +765,8 @@ theorem cylinderHomologyClass_refl_eq_singularHomologyMap (w : Homotopy x x)
     (f : C(AddCircle (1 : ℝ) × AddCircle (1 : ℝ), X))
     (hf : ∀ (s : I) (t : AddCircle (1 : ℝ)), f (AddCircle.ofUnitInterval 1 s, t) = w (s, t)) :
     w.cylinderHomologyClass (refl x) =
-      ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
+      (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).map
+        (TopCat.ofHom f)).hom (addCircleProdFundamentalClass 1 1) := by
   rw [← SymplecticGeometry.cylinderHomologyClass_torusCylinder]
   refine (singularHomologyMap_cylinderHomologyClass f (fun p ↦ ?_) (fun p ↦ ?_)).symm
   · rw [SymplecticGeometry.torusCylinder_apply, hf]
@@ -770,7 +805,8 @@ theorem cylinderHomologyClass_eq_singularHomologyMap (w w' : Homotopy x y)
     (hf : ∀ (s : I) (t : AddCircle (1 : ℝ)),
       f (AddCircle.ofUnitInterval 1 s, t) = w.trans w'.symm (s, t)) :
     w.cylinderHomologyClass w' =
-      ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1) := by
+      (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).map
+        (TopCat.ofHom f)).hom (addCircleProdFundamentalClass 1 1) := by
   rw [← cylinderHomologyClass_trans_symm_refl]
   exact cylinderHomologyClass_refl_eq_singularHomologyMap _ f hf
 
@@ -804,10 +840,20 @@ theorem freeLoopTorusClassHom_homeomorphEquiv_toHomotopyGroup (w : Homotopy x x)
   rw [HomotopyGroup.homeomorphEquiv_apply, toHomotopyGroup_def, HomotopyGroup.map_mk]
   refine (freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap _ (e.toContinuousMap.comp ℓ)
     fun t ↦ by simp [hℓ]).trans ?_
+  -- Tau Ceti's `freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap` and
+  -- `singularHomologyMap_prodSwap_addCircleProdFundamentalClass` are equations in `homology 2`, so
+  -- `h` is proved there; the closing `exact h` moves it to the group of `singularHomologyFunctor`,
+  -- which agrees with `homology 2` by definition (`TauCeti.singularHomologyFunctor_obj_obj`).
+  have h : ContinuousMap.singularHomologyMap ℤ 2 (freeLoopTorusMap (e.toContinuousMap.comp ℓ))
+        (addCircleProdFundamentalClass 1 1) =
+      -ContinuousMap.singularHomologyMap ℤ 2
+        ((freeLoopTorusMap (e.toContinuousMap.comp ℓ)).comp prodSwap)
+        (addCircleProdFundamentalClass 1 1) := by
+    rw [ContinuousMap.singularHomologyMap_comp,
+      singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg, neg_neg]
   rw [cylinderHomologyClass_refl_eq_singularHomologyMap w
-      ((freeLoopTorusMap (e.toContinuousMap.comp ℓ)).comp prodSwap) fun s t ↦ ?_,
-    ContinuousMap.singularHomologyMap_comp,
-    singularHomologyMap_prodSwap_addCircleProdFundamentalClass, map_neg, neg_neg]
+    ((freeLoopTorusMap (e.toContinuousMap.comp ℓ)).comp prodSwap) fun s t ↦ ?_]
+  · exact h
   rw [ContinuousMap.comp_apply, prodSwap_apply, freeLoopTorusMap_comp_freeLoopHomeomorphCircle]
   simp [hℓ]
 
@@ -1161,10 +1207,7 @@ theorem mk_vsub_mk (w w' : ContinuousMap.Homotopy x y) :
 `w.cylinderChain - w'.cylinderChain`. -/
 @[simp]
 theorem coe_mk_vsub_mk (w w' : ContinuousMap.Homotopy x y) :
-    ((mk w -ᵥ mk w' : torusClasses (ZerothHomotopy.mk x)) :
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-          (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) =
-      w.cylinderHomologyClass w' := by
+    ↑(mk w -ᵥ mk w' : torusClasses (ZerothHomotopy.mk x)) = w.cylinderHomologyClass w' := by
   rw [mk_vsub_mk]
 
 /-- **The differences of classes of cylinders add up along the middle one.** -/
@@ -1175,10 +1218,8 @@ theorem vsub_add_vsub_cancel (β β' β'' : CylinderClass x y) :
   induction β' using ind with | h w' =>
   induction β'' using ind with | h w'' =>
   refine Subtype.ext ?_
-  rw [AddSubgroup.coe_add, coe_mk_vsub_mk, coe_mk_vsub_mk, coe_mk_vsub_mk]
-  -- The sum is taken in the group of `singularHomologyFunctor` and the lemma's in
-  -- `homology 2`, which agree by definition (`singularHomologyFunctor_obj_obj`).
-  exact ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass w w' w''
+  rw [AddSubgroup.coe_add, coe_mk_vsub_mk, coe_mk_vsub_mk, coe_mk_vsub_mk,
+    ContinuousMap.Homotopy.cylinderHomologyClass_add_cylinderHomologyClass]
 
 /-- The difference of a class of cylinders with itself vanishes. -/
 @[simp]
@@ -1194,9 +1235,6 @@ theorem vsub_left_cancel_iff {β₁ β₂ β : CylinderClass x y} :
   induction β₂ using ind with | h w₂ =>
   induction β using ind with | h w =>
   rw [mk_eq_mk_iff_cylinderHomologyClass_eq w, Subtype.ext_iff, coe_mk_vsub_mk, coe_mk_vsub_mk]
-  -- The two sides are read in `H₂(X; ℤ)` as `homology 2` and as the group of
-  -- `singularHomologyFunctor`, which agree by definition (`singularHomologyFunctor_obj_obj`).
-  exact Iff.rfl
 
 /-- The translate `h +ᵥ β` of a class of cylinders from `x` to `y` by a torus class `h` of the class
 of `x`: the class `β'` with `β' -ᵥ β = h` (`CylinderClass.vadd_vsub`), obtained by putting a
@@ -1238,14 +1276,8 @@ theorem eq_vadd_iff_vsub_eq (β₁ : CylinderClass x y) (h : torusClasses (Zerot
 `h +ᵥ mk w` exactly when the class of `w''.cylinderChain - w.cylinderChain` is `h`. -/
 theorem vadd_mk_eq_mk_iff {h : torusClasses (ZerothHomotopy.mk x)}
     {w w'' : ContinuousMap.Homotopy x y} :
-    h +ᵥ mk w = mk w'' ↔
-      w''.cylinderHomologyClass w =
-        (h : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-          (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) := by
+    h +ᵥ mk w = mk w'' ↔ w''.cylinderHomologyClass w = ↑h := by
   rw [eq_comm, eq_vadd_iff_vsub_eq, Subtype.ext_iff, coe_mk_vsub_mk]
-  -- The two sides are read in `H₂(X; ℤ)` as `homology 2` and as the group of
-  -- `singularHomologyFunctor`, which agree by definition (`singularHomologyFunctor_obj_obj`).
-  exact Iff.rfl
 
 /-- Translating a class `β` by the class of a cylinder `u` from `x` to itself against the
 constant cylinder gives the concatenation of the class of `u` with `β`. -/
@@ -1301,10 +1333,7 @@ theorem equivTorusClasses_symm_apply (h : torusClasses (ZerothHomotopy.mk x)) :
 the class of `w.cylinderChain - (Homotopy.refl x).cylinderChain`. -/
 @[simp]
 theorem coe_equivTorusClasses_mk (w : ContinuousMap.Homotopy x x) :
-    (equivTorusClasses x (mk w) :
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-          (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) =
-      w.cylinderHomologyClass (ContinuousMap.Homotopy.refl x) := by
+    ↑(equivTorusClasses x (mk w)) = w.cylinderHomologyClass (ContinuousMap.Homotopy.refl x) := by
   rw [equivTorusClasses_apply, ← mk_refl, coe_mk_vsub_mk]
 
 end CylinderClass

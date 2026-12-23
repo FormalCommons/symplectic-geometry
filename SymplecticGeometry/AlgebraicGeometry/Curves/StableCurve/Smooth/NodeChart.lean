@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Chart.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -48,8 +49,16 @@ Wherever both are finite, their product is the cross ratio of the base point at
 (`TreeCurve.ChartLabels.proj_coordQuad_node_eq_coe_mul`). As both functions are continuous and
 vanish at the node, they are finite near it, and there `z w = t_f ∘ proj`, read in `ℂ` through
 the affine chart of the Riemann sphere
-(`TreeCurve.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`). This is the
-local model of a node used by Robbin–Salamon [RobbinSalamon2006] in the proof of their
+(`TreeCurve.eventually_affineChart_nodeCoordFst_mul_nodeCoordSnd`).
+
+Near the node, the points where both coordinates vanish lie in the node locus
+(`TreeCurve.ChartLabels.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero`).
+At the node each label lies on one side of `f`, which the normalized coordinates of the base point
+in the frames `c, b, a` and `a, d, c` detect by open conditions. Wherever these hold and both
+coordinates vanish, a stable tree of the point has, on the component of the moving point, only the
+moving point and two flag points as projections of marks, one for each side
+(`TreeCurve.ChartLabels.mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero`). This is
+the local model of a node used by Robbin–Salamon [RobbinSalamon2006] in the proof of their
 Theorem 5.6, for the cross-ratio coordinates of McDuff–Salamon [McDuffSalamon2012],
 Appendix D.
 
@@ -61,7 +70,10 @@ for the second end
 criterion `StableCurve.eventually_mem_uniqueCoordLocus` of `ProjOpen.lean`, whose hypothesis
 on labels holds at the node since no mark projects to the point of `f` on both ends
 (`TreeCurve.ChartLabels.normalizedCoords_nodeTripleFst_ne_zero_or_ne_infty`,
-`TreeCurve.ChartLabels.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty`).
+`TreeCurve.ChartLabels.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty`). With the
+previous paragraph, this puts every point near the node and off the node locus in one of the two
+product charts, where the node coordinate of that end is not `0`
+(`TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`).
 
 ## Main definitions
 
@@ -87,6 +99,11 @@ on labels holds at the node since no mark projects to the point of `f` on both e
   `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels` (the full names are longer than a line):
   near the node, a point at which one node coordinate is not `0` lies in the source of the
   product chart of that end.
+* `TreeCurve.ChartLabels.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero`:
+  near the node, a point where both vanish lies in the node locus.
+* `TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus`: near the
+  node, a point off the node locus lies in the source of the product chart of one of the two
+  ends, where the node coordinate of that end is not `0`.
 
 ## References
 
@@ -364,6 +381,144 @@ theorem eventually_mem_fibreCoordChart_source_nodeTripleSnd (h : 3 ≤ Fintype.c
       (l.normalizedCoords_nodeTripleSnd_ne_zero_or_ne_infty f hC ht'),
     l.eventually_nodeCoordSnd_ne_infty f hC] with y hy hinf hy0
   exact (mem_fibreCoordChart_source_iff h _).2 ⟨hy hy0, hinf⟩
+
+/-! ### Where both node coordinates vanish -/
+
+omit [DecidableEq L] in
+/-- **Where both node coordinates vanish, the point is in the node locus**, under a condition on
+the base point that holds near the node. Let `l.quad f = a, b, c, d`, and let `y` be a point of
+the universal curve at which both node coordinates are `0`. Suppose that every label `e` has, on
+the base point `proj h y`, a normalized coordinate other than that of `c` with respect to
+`c, b, a`, or other than that of `a` with respect to `a, d, c`. Then `y ∈ nodeLocus L`.
+
+In a stable tree of `y`, let `v` be the component of the moving point. The first coordinate
+vanishes, so on the component seen by `some c, some b, some a` the moving point projects where
+`some c` does; this component is not `v`, and every label whose mark projects there elsewhere
+projects onto `v` at the flag point toward it. The same holds for the second coordinate, and by
+the condition every label is of one of the two kinds. So on `v` the marks project to the point of
+the moving point and to two flag points, which split the labels as the node locus asks. -/
+theorem mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero
+    (h : 3 ≤ Fintype.card L) {y : Moduli (Option L)}
+    (hz : l.nodeCoordFst f y = (0 : ℂ)) (hw : l.nodeCoordSnd f y = (0 : ℂ))
+    (hy : ∀ e : L,
+      normalizedCoords (proj h y) (l.nodeTripleFst f) e ≠
+          normalizedCoords (proj h y) (l.nodeTripleFst f) (l.quad f 2) ∨
+        normalizedCoords (proj h y) (l.nodeTripleSnd f) e ≠
+          normalizedCoords (proj h y) (l.nodeTripleSnd f) (l.quad f 0)) :
+    y ∈ nodeLocus L := by
+  obtain ⟨D, hD, rfl⟩ := TreeCurve.exists_toModuli_eq y
+  -- The component of the moving point.
+  set v := (D.marking.point none).1
+  -- The marks of the other labels project onto `v` away from the moving point.
+  have hm (e : L) : D.pointToward v (Option.some e) ≠ D.pointToward v none :=
+    (TreeCurve.fst_marking_point_eq_iff hD).1 rfl _ (Option.some_ne_none e)
+  rw [nodeCoordFst_def, TreeCurve.coe_toModuli] at hz
+  rw [nodeCoordSnd_def, TreeCurve.coe_toModuli] at hw
+  obtain ⟨u₁, -, hu₁⟩ :=
+    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hz
+  obtain ⟨u₂, -, hu₂⟩ :=
+    TreeCurve.exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero hw
+  set P₁ := D.flagPointToward v u₁
+  set P₂ := D.flagPointToward v u₂
+  have hself (t : Fin 3 ↪ L) (k : Fin 3) :
+      normalizedCoords D.crossRatios (t.trans .some) (Option.some (t k)) =
+        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] k := by
+    simpa using normalizedCoords_apply_self D.crossRatios (t.trans .some) k
+  -- `a`, `b` project onto `v` at `P₁`, and `c`, `d` at `P₂`.
+  have hP₁ (k : Fin 3) (hk : k ≠ 0) :
+      D.pointToward v (Option.some (l.nodeTripleFst f k)) = P₁ :=
+    hu₁ _ <| by
+      rw [hself, hself]
+      fin_cases k <;> simp at hk ⊢
+  have hP₂ (k : Fin 3) (hk : k ≠ 0) :
+      D.pointToward v (Option.some (l.nodeTripleSnd f k)) = P₂ :=
+    hu₂ _ <| by
+      rw [hself, hself]
+      fin_cases k <;> simp at hk ⊢
+  simp only [coe_nodeTripleFst, coe_nodeTripleSnd] at hP₁ hP₂
+  have ha := hP₁ 2 (by decide)
+  have hb := hP₁ 1 (by decide)
+  have hc := hP₂ 2 (by decide)
+  have hd := hP₂ 1 (by decide)
+  simp only [Matrix.cons_val] at ha hb hc hd
+  -- By the condition on the base point, every label projects onto `v` at `P₁` or at `P₂`.
+  simp only [normalizedCoords_proj, TreeCurve.coe_toModuli] at hy
+  rw [show l.nodeTripleFst f 0 = l.quad f 2 by simp] at hu₁
+  rw [show l.nodeTripleSnd f 0 = l.quad f 0 by simp] at hu₂
+  have hP (e : L) :
+      D.pointToward v (Option.some e) = P₁ ∨ D.pointToward v (Option.some e) = P₂ :=
+    (hy e).imp (hu₁ e) (hu₂ e)
+  -- The two flag points differ: otherwise the marks would project onto `v` at two points only.
+  have hP₁₂ : P₁ ≠ P₂ := by
+    intro hPP
+    obtain ⟨i, hi, hi'⟩ := TreeCurve.exists_pointToward_ne_and_ne hD v (D.pointToward v none) P₁
+    cases i with
+    | none => exact hi rfl
+    | some i => exact hi' ((hP i).elim id (·.trans hPP.symm))
+  exact TreeCurve.toModuli_mem_nodeLocus_of_pointToward hD (v := v)
+    (A := {e | D.pointToward v (Option.some e) = P₁}) hP₁₂ (fun h' ↦ hm _ (ha.trans h'.symm))
+    (fun h' ↦ hm _ (hc.trans h'.symm)) (fun _ he ↦ he) (fun e he ↦ (hP e).resolve_left he)
+    ⟨l.quad f 0, ha, l.quad f 1, hb, (l.quad f).injective.ne (by decide)⟩
+    ⟨l.quad f 2, fun h' ↦ hP₁₂ (h'.symm.trans hc), l.quad f 3, fun h' ↦ hP₁₂ (h'.symm.trans hd),
+      (l.quad f).injective.ne (by decide)⟩
+
+/-- **Near the node, where both node coordinates vanish, the point is in the node locus.** At the
+point of the universal curve over the class of a stable tree `C` given by the node of `f`, every
+label lies on one side of `f`: its mark projects onto the first end away from the point of `f`, or
+onto the second end away from the point of `f`. Read through the normalized coordinates of the base
+point, these conditions are open, so they hold near the node, and there
+`mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero` applies. -/
+theorem eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero :
+    ∀ᶠ y in 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+      l.nodeCoordFst f y = (0 : ℂ) → l.nodeCoordSnd f y = (0 : ℂ) → y ∈ nodeLocus L := by
+  set h := C.three_le_card_of_isStable hC
+  set x : Moduli (Option L) := (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L))
+  have hx : proj h x = C.toModuli hC := proj_fiberHomeomorph hC _
+  have hcont (t : Fin 3 ↪ L) (e : L) :
+      Continuous fun y : Moduli (Option L) ↦ normalizedCoords (proj h y) t e := by
+    fun_prop
+  have hall : ∀ᶠ y in 𝓝 x, ∀ e : L,
+      normalizedCoords (proj h y) (l.nodeTripleFst f) e ≠
+          normalizedCoords (proj h y) (l.nodeTripleFst f) (l.quad f 2) ∨
+        normalizedCoords (proj h y) (l.nodeTripleSnd f) e ≠
+          normalizedCoords (proj h y) (l.nodeTripleSnd f) (l.quad f 0) := by
+    refine eventually_all.2 fun e ↦ ?_
+    have he := C.not_pointToward_fst_eq_and_pointToward_snd_eq f e
+    rw [← l.pointToward_fst_quad_two f, ← l.pointToward_snd_quad_zero f, not_and_or] at he
+    rcases he with he | he
+    · refine Filter.mem_of_superset ((isOpen_ne_fun (hcont _ e) (hcont _ _)).mem_nhds ?_)
+        fun _ ↦ Or.inl
+      rwa [Set.mem_ofPred_eq, hx, TreeCurve.coe_toModuli, Ne,
+        ← C.pointToward_eq_pointToward_iff_normalizedCoords_eq
+          (l.injective_pointToward_nodeTripleFst f)]
+    · refine Filter.mem_of_superset ((isOpen_ne_fun (hcont _ e) (hcont _ _)).mem_nhds ?_)
+        fun _ ↦ Or.inr
+      rwa [Set.mem_ofPred_eq, hx, TreeCurve.coe_toModuli, Ne,
+        ← C.pointToward_eq_pointToward_iff_normalizedCoords_eq
+          (l.injective_pointToward_nodeTripleSnd f)]
+  filter_upwards [hall] with y hy hz hw
+  exact l.mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f h hz hw hy
+
+/-- **Near the node, off the node locus, one of the two product charts applies.** Near the
+point of the universal curve over the class of `C` given by the node of `f`, every point `y`
+outside `nodeLocus L` lies in the source of the product chart
+`fibreCoordChart h (l.nodeTripleFst f)` with `l.nodeCoordFst f y ≠ 0`, or in the source of
+`fibreCoordChart h (l.nodeTripleSnd f)` with `l.nodeCoordSnd f y ≠ 0`. -/
+theorem eventually_mem_fibreCoordChart_source_of_notMem_nodeLocus (h : 3 ≤ Fintype.card L) :
+    ∀ᶠ y in 𝓝 (fiberHomeomorph hC (nodeOfFlag C.data f) : Moduli (Option L)),
+      y ∉ nodeLocus L →
+        (y ∈ (fibreCoordChart h (l.nodeTripleFst f)).source ∧
+            l.nodeCoordFst f y ≠ (0 : ℂ)) ∨
+          (y ∈ (fibreCoordChart h (l.nodeTripleSnd f)).source ∧
+            l.nodeCoordSnd f y ≠ (0 : ℂ)) := by
+  filter_upwards [l.eventually_mem_fibreCoordChart_source_nodeTripleFst f hC h,
+    l.eventually_mem_fibreCoordChart_source_nodeTripleSnd f hC h,
+    l.eventually_mem_nodeLocus_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero f hC]
+    with y h₁ h₂ hN hy
+  by_cases hz : l.nodeCoordFst f y = (0 : ℂ)
+  · have hw : l.nodeCoordSnd f y ≠ (0 : ℂ) := fun hw ↦ hy (hN hz hw)
+    exact .inr ⟨h₂ hw, hw⟩
+  · exact .inl ⟨h₁ hz, hz⟩
 
 end ChartLabels
 

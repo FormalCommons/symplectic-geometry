@@ -118,6 +118,9 @@ in the `k`-th set, for each `k`, is carried by `x.φ α` into the open set of th
 def markNbhd (k : Fin α.val.r) : Set (Σ i, x.curve.X i) :=
   (x.exists_markNbhd w α).choose k
 
+theorem markNbhd_def (k : Fin α.val.r) : x.markNbhd w α k = (x.exists_markNbhd w α).choose k :=
+  (rfl)
+
 /-- The neighbourhoods of the extra marks are open. -/
 theorem isOpen_markNbhd (k : Fin α.val.r) : IsOpen (x.markNbhd w α k) :=
   (x.exists_markNbhd w α).choose_spec.1 k
@@ -155,6 +158,10 @@ variable {x w α} {u : (Σ i, x.curve.X i) → M}
 `k`-th neighbourhood that the map sends into the divisor. -/
 def followedMarks (h : x.FollowsMarks w α u) (k : Fin α.val.r) : Σ i, x.curve.X i :=
   (h k).exists.choose
+
+theorem followedMarks_def (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
+    followedMarks h k = ((x.followsMarks_iff w α u).1 h k).exists.choose :=
+  (rfl)
 
 /-- The `k`-th followed mark lies in the `k`-th neighbourhood. -/
 theorem followedMarks_mem_markNbhd (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
@@ -214,13 +221,21 @@ noncomputable def movingIso (h : x.FollowsMarks w α u) :
       (α.val.chart.fibre ((w α).base ⟨_, mapPosition_followedMarks_mem h⟩)).marking :=
   ((x.φ α).withAuxiliary _ _).trans ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩)
 
+theorem movingIso_def (h : x.FollowsMarks w α u) :
+    movingIso h =
+      ((x.φ α).withAuxiliary _ (followedMarks_mem_auxiliaryPositions h)).trans
+        ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) :=
+  (rfl)
+
 /-- The arrow along which the moving term pulls back is `x.φ α` followed by the arrow `iso` of
 the unfolding at the image of the followed marks. -/
 theorem movingIso_apply (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) :
     movingIso h z = ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩).toIso (x.φ α z) := by
-  rw [movingIso]
+  rw [movingIso_def]
   refine (AuxiliaryIso.trans_apply _ _ z).trans ?_
   rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
+  -- The arrow `iso` of the unfolding, a morphism of marked curves, is read as an
+  -- `AuxiliaryIso` on the left and through `toIso` on the right; both act alike.
   rfl
 
 /-- **The pullback along the moving arrow through the unfolding**, on a tangent vector: for a map
@@ -234,7 +249,7 @@ theorem pullback_movingIso_apply (e : α.val.E) (h : x.FollowsMarks w α u)
       α.val.chart.pullback (α.val.perturbation e).val
           ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u' z)
         (x.φ α z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v) := by
-  rw [movingIso]
+  rw [movingIso_def]
   refine (α.val.chart.pullback_trans_apply (α.val.perturbation e).val _ _ u' z v).trans ?_
   rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
   -- The two sides differ only in how the arrow of the unfolding, a morphism of marked curves, is
@@ -249,7 +264,7 @@ identity of the total space of the chart. -/
 theorem pullback_movingIso_followsMarks_u (e : α.val.E) (u : (Σ i, x.curve.X i) → M) :
     α.val.chart.pullback (α.val.perturbation e).val (movingIso (x.followsMarks_u w α)) u =
       α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
-  rw [movingIso]
+  rw [movingIso_def]
   exact (w α).pullback_withAuxiliary_trans_iso_of_mapPosition_eq _ (x.φ α) _ _
     ((congrArg (x.φ α).mapPosition (x.followedMarks_u w α)).trans
       (AuxiliaryIso.mapPosition_point_comp_inr _)) u
@@ -280,13 +295,21 @@ noncomputable def movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
   if h : x.FollowsMarks w α u then α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u z
   else α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z
 
+open scoped Classical in
+theorem movingPullback_def (e : α.val.E) (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
+    x.movingPullback w α e u z =
+      if h : x.FollowsMarks w α u then
+        α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u z
+      else α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z :=
+  (rfl)
+
 /-- For a map that follows the extra marks, the moving term is the pullback along the arrow
 `ThickenedMap.movingIso`. -/
 theorem movingPullback_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
     (h : x.FollowsMarks w α u) :
     x.movingPullback w α e u = α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u := by
   funext z
-  simp [movingPullback, h]
+  exact (x.movingPullback_def w α e u z).trans (dite_eq_left h)
 
 /-- For a map that does not follow the extra marks, the moving term is the pullback along the
 fixed isomorphism `x.φ α`. -/
@@ -294,13 +317,13 @@ theorem movingPullback_of_not_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X 
     (h : ¬x.FollowsMarks w α u) :
     x.movingPullback w α e u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
   funext z
-  simp [movingPullback, h]
+  exact (x.movingPullback_def w α e u z).trans (dite_eq_right h)
 
 /-- The moving term of the zero vector is zero. -/
 @[simp]
 theorem movingPullback_zero (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
     x.movingPullback w α 0 u z = 0 := by
-  unfold movingPullback
+  simp only [movingPullback_def]
   split_ifs <;> simp
 
 /-- The moving term is additive in the vector of the obstruction space. -/
@@ -308,14 +331,14 @@ theorem movingPullback_add (e e' : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
     x.movingPullback w α (e + e') u z =
       x.movingPullback w α e u z + x.movingPullback w α e' u z := by
-  unfold movingPullback
+  simp only [movingPullback_def]
   split_ifs <;> simp only [map_add, Submodule.coe_add, CurveChart.pullback_add]
 
 /-- The moving term is homogeneous in the vector of the obstruction space. -/
 theorem movingPullback_smul (t : ℝ) (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
     x.movingPullback w α (t • e) u z = t • x.movingPullback w α e u z := by
-  unfold movingPullback
+  simp only [movingPullback_def]
   split_ifs <;> simp only [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
 
 /-- **At the map of a thickened map, the moving term is the frozen one**: the followed marks are
