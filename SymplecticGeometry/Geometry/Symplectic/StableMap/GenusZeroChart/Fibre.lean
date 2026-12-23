@@ -32,8 +32,8 @@ normalization is `StableCurve.normalizationLift` read in `GenusZeroSmoothLocus r
 differentiability, verticality and complex linearity carry over to the new model through the
 change of coordinates `genusZeroModelEquiv r` on the base factor
 (`mdifferentiableAt_genusZeroSmoothLocus_comp_iff`,
-`NodalCurveFamily.mfderiv_remodelHomeomorph_prodCongr_comp_mem_remodel_verticalSpace`,
-`NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_prodCongr_comp`). The
+`NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace`,
+`NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp`). The
 mark sections are `markSectionSmoothLocus` read on the new models; they pass through the marks
 of the tree by `TreeCurve.fiberHomeomorph_mark`.
 
@@ -189,13 +189,13 @@ theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
       ((contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp))
   · rw [genusZeroNodalCurveFamily_def]
     exact ⟨fun w ↦
-        NodalCurveFamily.mfderiv_remodelHomeomorph_prodCongr_comp_mem_remodel_verticalSpace
+        NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace
           (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-          (genusZeroModelEquiv r).toContinuousLinearEquiv
+          (genusZeroSmoothLocusModelDiffeomorph r)
           (mfderiv_normalizationLift_mem_verticalSpace hC hz w),
-      NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_prodCongr_comp
+      NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp
         (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-        (genusZeroModelEquiv r).toContinuousLinearEquiv
+        (genusZeroSmoothLocusModelDiffeomorph r)
         (mfderiv_normalizationLift_mem_verticalSpace hC hz)
         (isComplexLinear_mfderiv_normalizationLift hC hz)⟩
 
