@@ -444,10 +444,6 @@ instance : HomeomorphClass (Iso X Y) X Y where
   inv_continuous f := f.toPLHomeomorph.symm.toHomeomorph.continuous
 
 @[simp]
-theorem coe_toPLHomeomorph (f : Iso X Y) : ⇑f.toPLHomeomorph = f :=
-  (rfl)
-
-@[simp]
 theorem coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
     (φ : X.Idx ≃o Y.Idx) (hh : ∀ x, Y.stratum (h x) = φ (X.stratum x)) :
     ⇑(⟨h, φ, hh⟩ : Iso X Y) = h :=
@@ -462,15 +458,6 @@ theorem ext {f g : Iso X Y} (h : ∀ x, f x = g x) : f = g :=
 theorem toPLHomeomorph_injective :
     Function.Injective (toPLHomeomorph : Iso X Y → _) := fun _ _ h =>
   ext fun x => congrArg (· x) h
-
-/-- An isomorphism of cells maps strata to strata. -/
-@[simp]
-theorem stratum_apply (f : Iso X Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
-  f.stratum_apply' x
-
-/-- An isomorphism of cells is piecewise linear. -/
-theorem isPLMap (f : Iso X Y) : X.triangulation.IsPLMap Y.triangulation f :=
-  f.toPLHomeomorph.isPLMap
 
 end Iso
 
@@ -541,6 +528,23 @@ instance instConcreteCategory : ConcreteCategory.{u} PLCell.{u} Iso where
 /-- A morphism of the groupoid of cells, as a bundled map, is the isomorphism of cells itself. -/
 theorem hom_def (f : X ⟶ Y) : ConcreteCategory.hom f = f :=
   (rfl)
+
+/-- The map of points of the piecewise-linear homeomorphism of a morphism `f` of the groupoid
+of cells is the map of points of `f`. -/
+@[simp]
+theorem Iso.coe_toPLHomeomorph (f : X ⟶ Y) : ⇑f.toPLHomeomorph = ⇑(ConcreteCategory.hom f) :=
+  (rfl)
+
+/-- A morphism `f` of the groupoid of cells maps a point of the stratum of index `s` into the
+stratum of index `f.idxIso s`. -/
+@[simp]
+theorem Iso.stratum_apply (f : X ⟶ Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
+  f.stratum_apply' x
+
+/-- The map of points of a morphism of the groupoid of cells is piecewise linear. -/
+theorem Iso.isPLMap (f : X ⟶ Y) :
+    X.triangulation.IsPLMap Y.triangulation ⇑(ConcreteCategory.hom f) :=
+  f.toPLHomeomorph.isPLMap
 
 /-- An isomorphism of cells, as a morphism of the groupoid of cells, is itself. -/
 theorem ofHom_def (f : Iso X Y) : (ConcreteCategory.ofHom f : X ⟶ Y) = f :=
