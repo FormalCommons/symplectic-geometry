@@ -79,8 +79,6 @@ application of these chain models.
 * `SymplecticGeometry.MFSet.faceIso_top`, `SymplecticGeometry.MFSet.faceIso_faceIso`: the two
   axioms of the face identifications; `SymplecticGeometry.MFSet.faceIso_comp_faceIso` states the
   second as a rewriting rule.
-* `SymplecticGeometry.MFSet.eqToHom_comp_faceIso`: the face identifications at equal strata
-  agree, up to the isomorphisms `eqToHom` along the equalities of faces and of face indices.
 * `SymplecticGeometry.MFSet.Hom.ext`: morphisms are equal when their maps of indices and their
   isomorphisms of cells agree, up to the cast along the equality of indices.
 * `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
@@ -173,15 +171,6 @@ theorem faceIso_comp_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((Y.cell i).fa
   rw [← Category.assoc, ← Y.faceIso_faceIso]
   simp
 
-/-- The face identifications at equal strata `s = t` agree, up to the isomorphisms `eqToHom`
-along the equalities of the faces and of the face indices. -/
-@[reassoc]
-theorem eqToHom_comp_faceIso (i : Y.ι) {s t : (Y.cell i).Idx} (h : s = t) :
-    eqToHom (congrArg (Y.cell i).face h) ≫ Y.faceIso i t =
-      Y.faceIso i s ≫ eqToHom (congrArg Y.cell (congrArg (Y.faceIdx i) h)) := by
-  subst h
-  simp
-
 /-! ### Morphisms -/
 
 variable {Y} {Z W V : MFSet.{u}}
@@ -247,7 +236,7 @@ protected def comp (f : Hom Y Z) (g : Hom Z W) : Hom Y W where
         (g := fun j => W.cell (g.map j)) g.iso (f.map_faceIdx i s).symm,
       reassoc_of% g.faceIso_comp_iso, PLCell.Iso.face_comp]
     -- What is left differs only by `eqToHom` along equalities of strata and of indices.
-    simp [eqToHom_comp_faceIso_assoc]
+    simp [← eqToHom_naturality_assoc (C := PLCell.{u}) (W.faceIso _)]
 
 end Hom
 
@@ -535,7 +524,8 @@ theorem faceIso_comp_cellComparison {j j' : J} {i : (F.obj j).ι} {i' : (F.obj j
     Category.assoc, IsIso.inv_hom_id, Category.comp_id, ← cellMap_comp_eqToHom F g
       (map_faceIdx_cellMap F g hfg.symm _) (congrArg ((F.obj k).faceIdx _) hu)]
   simp only [Category.assoc]
-  rw [reassoc_of% faceIso_comp_cellMap, ← eqToHom_comp_faceIso _ _ hu]
+  rw [reassoc_of% faceIso_comp_cellMap,
+    eqToHom_naturality (C := PLCell.{u}) ((F.obj k).faceIso _) hu]
   -- What is left is the face at `s` of the composite `cellMap F f rfl`, read through `face_comp`.
   have key : ∀ (a : (F.obj j).cell i ⟶ (F.obj k).cell ((F.map f).map i))
       (_ : cellComparison F h ≫ cellMap F g hfg.symm = a)
@@ -756,7 +746,7 @@ theorem pushoutFaceIso_inlData (hf : Function.Injective f.map) (j : Y.ι) (s : (
     rw [← eqToHom_naturality_assoc (C := PLCell.{u}) (fun s => PLCell.Iso.face (g.iso x) s)
       (by simp : s = PLCell.Iso.idxIso (inv (C := PLCell.{u}) (f.iso x)) ((f.iso x).idxIso s))]
     simp only [eqToHom_trans_assoc]
-    rw [Z.eqToHom_comp_faceIso_assoc (g.map x)
+    rw [← eqToHom_naturality_assoc (C := PLCell.{u}) (Z.faceIso (g.map x))
       (by simp : (g.iso x).idxIso s =
         PLCell.Iso.idxIso (inv (C := PLCell.{u}) (f.iso x) ≫ g.iso x) ((f.iso x).idxIso s))]
     -- What is left differs only by `eqToHom`, whose types are written with `pushoutCell` on one
