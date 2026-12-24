@@ -520,6 +520,12 @@ theorem coe_toDiscCappedOrbit_fst (p : LoopCappedOrbit R H c) :
     ((toDiscCappedOrbit hc p).fst : ℝ → M) = p.fst.val.val :=
   (rfl)
 
+/-- The disc-capped orbit of a capped solution has that solution, as a `1`-periodic solution. -/
+@[simp]
+theorem solution_toDiscCappedOrbit (p : LoopCappedOrbit R H c) :
+    (toDiscCappedOrbit hc p).solution = p.fst.val :=
+  Subtype.ext (by rw [DiscCappedOrbit.coe_solution, coe_toDiscCappedOrbit_fst])
+
 /-- **The comparison with the disc-capped orbits is injective.** -/
 theorem toDiscCappedOrbit_injective :
     Function.Injective
@@ -565,7 +571,7 @@ theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
       (toDiscCappedOrbit hc : LoopCappedOrbit R H c → DiscCappedOrbit ω H) := by
   refine ⟨toDiscCappedOrbit_injective hc, fun ⟨x, q⟩ ↦ ?_⟩
   have hx : ZerothHomotopy.mk
-      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩) = c := by
+      (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset x)) = c := by
     obtain ⟨m, hm⟩ := hc
     rw [← hm]
     exact (CylinderClass.nonempty_iff.1 (CylinderClass.nonempty_const_of_nullhomotopic m
