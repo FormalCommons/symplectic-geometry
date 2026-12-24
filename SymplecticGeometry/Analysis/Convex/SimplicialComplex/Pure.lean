@@ -55,8 +55,9 @@ it that is pure of dimension `0`.
   most as many vertices as some face of the subdivided complex.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le`: a face of a subdivision of a pure
   `k`-dimensional complex has at most `k + 1` vertices.
-* `Geometry.SimplicialComplex.IsSubdivision.exists_convexHull_subset_card_eq`: the convex hull
-  of a face of such a subdivision lies in that of a `k`-simplex of the subdivided complex.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_card_eq_convexHull_subset_convexHull`: the
+  convex hull of a face of such a subdivision lies in that of a `k`-simplex of the subdivided
+  complex.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le_card_of_maximal`: a maximal face of a locally
   finite subdivision has at least as many vertices as any face of the subdivided complex
   containing it.
@@ -203,7 +204,7 @@ theorem IsSubdivision.card_le (h : L.IsSubdivision K)
 
 /-- In a subdivision `L` of a pure `k`-dimensional complex `K`, the convex hull of every face of
 `L` lies in that of a face of `K` with `k + 1` vertices. -/
-theorem IsSubdivision.exists_convexHull_subset_card_eq (h : L.IsSubdivision K)
+theorem IsSubdivision.exists_card_eq_convexHull_subset_convexHull (h : L.IsSubdivision K)
     (hK : K.IsPure k) (hs : s ∈ L.faces) :
     ∃ t ∈ K.faces, t.card = k + 1 ∧ convexHull 𝕜 (s : Set E) ⊆ convexHull 𝕜 (t : Set E) := by
   obtain ⟨t, ht, hst⟩ := h.exists_convexHull_subset hs
@@ -299,7 +300,7 @@ theorem IsSubdivision.isPure (h : L.IsSubdivision K)
   -- Every face of `L` lies in a maximal one, since the numbers of vertices are bounded.
   obtain ⟨u, hsu, hu⟩ :=
     PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le (fun _ => h.card_le hK) hs
-  obtain ⟨t', ht', hcard, hut'⟩ := h.exists_convexHull_subset_card_eq hK hu.prop
+  obtain ⟨t', ht', hcard, hut'⟩ := h.exists_card_eq_convexHull_subset_convexHull hK hu.prop
   have hle := h.card_le_card_of_maximal hL hu ht' hut'
   exact ⟨u, hu.prop, hsu, le_antisymm (h.card_le hK hu.prop) (hcard ▸ hle)⟩
 
