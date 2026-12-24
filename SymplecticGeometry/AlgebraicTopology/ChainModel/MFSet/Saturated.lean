@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.ObjectProperty.Retract
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Attach
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FilteredColimit
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Representative
 
@@ -15,9 +14,9 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Representative
 # Saturated MF-sets
 
 An MF-set `Y` is **saturated**, `SymplecticGeometry.MFSet.IsSaturated Y`, when its cells are
-collared (`SymplecticGeometry.PLCell.IsCollared`), and every collared cell whose proper faces are
-already cells of `Y`, compatibly with the face identifications, is itself a cell of `Y` with
-these faces. In the language of `ChainModel/MFSet/Attach.lean`: for every collared cell
+collared (`SymplecticGeometry.MFSet.HasCollaredCells`), and every collared cell whose proper
+faces are already cells of `Y`, compatibly with the face identifications, is itself a cell of
+`Y` with these faces. In the language of `ChainModel/MFSet/Attach.lean`: for every collared cell
 `C : PLCell` and every morphism `b : boundary C ⟶ Y` from the MF-set of its proper faces, there is
 a morphism `f : faces C ⟶ Y` from the MF-set of all its faces with `boundaryι C ≫ f = b`. The index
 `f.map ⊤` is then the required index of `Y`, and `f.iso ⊤`, after `PLCell.faceTopIso`, is an
@@ -53,8 +52,8 @@ dimension by dimension. Since the cells of a universe do not form a type of that
 cells attached are the collared members of the family `SymplecticGeometry.PLCell.representative`,
 one cell of each isomorphism class, which is enough by
 `SymplecticGeometry.MFSet.isSaturated_iff_of_forall_nonempty_iso`. The cells of every `Y n`, and
-so those of the colimit, are collared (`SymplecticGeometry.MFSet.isCollared_attachCells_cell`,
-`SymplecticGeometry.MFSet.isCollared_filteredColimit_cell`). A morphism from the boundary of a
+so those of the colimit, are collared (`SymplecticGeometry.MFSet.hasCollaredCells_attachCells`,
+`SymplecticGeometry.MFSet.hasCollaredCells_filteredColimit`). A morphism from the boundary of a
 cell to the colimit factors through some `Y n`, since the boundary has finitely many indices
 (`SymplecticGeometry.MFSet.exists_comp_ofSequenceι_eq`), and so extends over the faces of the
 cell in `Y (n + 1)`.
@@ -65,7 +64,7 @@ cell in `Y (n + 1)`.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.IsSaturated.isCollared_cell`,
+* `SymplecticGeometry.MFSet.IsSaturated.hasCollaredCells`,
   `SymplecticGeometry.MFSet.IsSaturated.exists_extension`: the cells of a saturated MF-set are
   collared, and a morphism from the boundary of a collared cell into it extends over the faces of
   the cell.
@@ -81,9 +80,6 @@ cell in `Y (n + 1)`.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton`,
   `SymplecticGeometry.MFSet.IsSaturated.nonempty_ι`: a saturated MF-set has a cell isomorphic to
   each cell with a single stratum, and is not empty.
-* `SymplecticGeometry.MFSet.isCollared_attachCells_cell`,
-  `SymplecticGeometry.MFSet.isCollared_filteredColimit_cell`: attaching collared cells, and
-  filtered colimits, keep the cells collared.
 * `SymplecticGeometry.MFSet.exists_saturated_embedding`: every MF-set whose cells are collared
   has a morphism injective on indices into a saturated MF-set.
 
@@ -108,30 +104,24 @@ universe u
 
 variable {Y Z : MFSet.{u}}
 
-/-- A morphism of MF-sets carries collared cells to collared cells and back: the cell of an
-index is collared if and only if the cell of its image is. -/
-theorem Hom.isCollared_cell_map_iff (f : Y ⟶ Z) (i : Y.ι) :
-    (Z.cell (f.map i)).IsCollared ↔ (Y.cell i).IsCollared :=
-  (PLCell.Iso.isCollared_iff (f.iso i)).symm
-
-/-- An MF-set `Y` is **saturated** when its cells are collared (`PLCell.IsCollared`), and every
+/-- An MF-set `Y` is **saturated** when its cells are collared (`MFSet.HasCollaredCells`), and every
 morphism `b : boundary C ⟶ Y` from the boundary of a collared cell `C` extends over the faces of
 `C`: there is a morphism `f : faces C ⟶ Y` whose restriction `boundaryι C ≫ f` to the boundary
 is `b`. So every collared cell whose proper faces are identified with cells of `Y`, compatibly,
 is the cell of an index of `Y`, with these face identifications. -/
 def IsSaturated (Y : MFSet.{u}) : Prop :=
-  (∀ i, (Y.cell i).IsCollared) ∧
+  Y.HasCollaredCells ∧
     ∀ C : PLCell.{u}, C.IsCollared → ∀ b : boundary C ⟶ Y, ∃ f : faces C ⟶ Y, boundaryι C ≫ f = b
 
 theorem isSaturated_iff :
-    Y.IsSaturated ↔ (∀ i, (Y.cell i).IsCollared) ∧
+    Y.IsSaturated ↔ Y.HasCollaredCells ∧
       ∀ C : PLCell.{u}, C.IsCollared → ∀ b : boundary C ⟶ Y,
         ∃ f : faces C ⟶ Y, boundaryι C ≫ f = b :=
   Iff.rfl
 
 /-- The cells of a saturated MF-set are collared. -/
-theorem IsSaturated.isCollared_cell (hY : Y.IsSaturated) (i : Y.ι) : (Y.cell i).IsCollared :=
-  hY.1 i
+theorem IsSaturated.hasCollaredCells (hY : Y.IsSaturated) : Y.HasCollaredCells :=
+  hY.1
 
 /-- In a saturated MF-set, a morphism from the boundary of a collared cell extends over its
 faces. -/
@@ -155,7 +145,7 @@ isomorphism: `Y` is saturated if and only if its cells are collared and every mo
 `boundary (R s) ⟶ Y` extends over `faces (R s)` whenever `R s` is collared. -/
 theorem isSaturated_iff_of_forall_nonempty_iso {σ : Sort*} (R : σ → PLCell.{u})
     (hR : ∀ C : PLCell.{u}, C.IsCollared → ∃ s, Nonempty (C ≅ R s)) :
-    Y.IsSaturated ↔ (∀ i, (Y.cell i).IsCollared) ∧
+    Y.IsSaturated ↔ Y.HasCollaredCells ∧
       ∀ s, (R s).IsCollared → ∀ b : boundary (R s) ⟶ Y,
         ∃ g : faces (R s) ⟶ Y, boundaryι (R s) ≫ g = b := by
   refine ⟨fun hY => ⟨hY.1, fun s hs b => hY.exists_extension hs b⟩,
@@ -167,7 +157,7 @@ theorem isSaturated_iff_of_forall_nonempty_iso {σ : Sort*} (R : σ → PLCell.{
 saturated MF-set, and a morphism from a boundary to the retract is extended through the
 saturated MF-set and brought back by the retraction. -/
 theorem IsSaturated.of_retract (h : Retract Z Y) (hY : Y.IsSaturated) : Z.IsSaturated := by
-  refine ⟨fun i => (h.i.isCollared_cell_map_iff i).mp (hY.isCollared_cell _), fun C hC b => ?_⟩
+  refine ⟨hY.hasCollaredCells.of_hom h.i, fun C hC b => ?_⟩
   obtain ⟨f, hf⟩ := hY.exists_extension hC (b ≫ h.i)
   exact ⟨f ≫ h.r, by rw [← Category.assoc, hf, Category.assoc, h.retract, Category.comp_id]⟩
 
@@ -187,28 +177,6 @@ theorem IsSaturated.exists_nonempty_iso_of_subsingleton (hY : Y.IsSaturated) (C 
 /-- A saturated MF-set has an index. -/
 theorem IsSaturated.nonempty_ι (hY : Y.IsSaturated) : Nonempty Y.ι :=
   ⟨(hY.exists_nonempty_iso_of_subsingleton (PLCell.simplex.{u} 0)).choose⟩
-
-/-! ### Collared cells of attachments and of filtered colimits -/
-
-/-- Attaching collared cells to an MF-set whose cells are collared gives an MF-set whose cells
-are collared: the cell of an attached cell `C a` is its face at the greatest stratum. -/
-theorem isCollared_attachCells_cell {α : Type u} {C : α → PLCell.{u}}
-    (b : ∀ a, boundary (C a) ⟶ Y) (hY : ∀ i, (Y.cell i).IsCollared)
-    (hC : ∀ a, (C a).IsCollared) (p : (attachCells b).ι) :
-    ((attachCells b).cell p).IsCollared := by
-  obtain ⟨i, rfl⟩ | ⟨a, rfl⟩ := mem_range_or_eq_attachCellsIdx b p
-  · exact ((toAttachCells b).isCollared_cell_map_iff i).mpr (hY i)
-  · rw [attachCells_cell_attachCellsIdx]
-    exact (hC a).face ⊤
-
-/-- The filtered colimit of a filtered diagram of MF-sets whose cells are collared has collared
-cells: its cell at an index is the cell of a term of the diagram at a representative of that
-index. -/
-theorem isCollared_filteredColimit_cell {J : Type u} [Category J] [IsFiltered J]
-    {F : J ⥤ MFSet.{u}} (hF : ∀ j i, ((F.obj j).cell i).IsCollared)
-    (x : (filteredColimit F).ι) : ((filteredColimit F).cell x).IsCollared := by
-  rw [filteredColimit_cell]
-  exact hF _ _
 
 /-! ### Embedding an MF-set into a saturated one -/
 
@@ -243,11 +211,11 @@ private theorem saturationSeqMap_injective (Y : MFSet.{u}) (n : ℕ) :
 
 /-- If the cells of `Y` are collared, so are those of every step, since only collared cells are
 attached. -/
-private theorem isCollared_saturationSeq_cell (hY : ∀ i, (Y.cell i).IsCollared) :
-    ∀ n i, ((saturationSeq Y n).cell i).IsCollared
+private theorem hasCollaredCells_saturationSeq (hY : Y.HasCollaredCells) :
+    ∀ n, (saturationSeq Y n).HasCollaredCells
   | 0 => hY
   | n + 1 =>
-    isCollared_attachCells_cell _ (isCollared_saturationSeq_cell hY n) fun p => p.1.property
+    hasCollaredCells_attachCells _ (hasCollaredCells_saturationSeq hY n) fun p => p.1.property
 
 /-- Every morphism from the boundary of a collared member of the representing family to a step
 extends over its faces after the morphism to the next step. -/
@@ -263,11 +231,11 @@ private theorem exists_extension_saturationSeqMap {s : CollaredRepresentative.{u
 cells are those of the steps, and a morphism from the boundary of a collared cell factors through
 a step, since the boundary has finitely many indices, and extends over the faces in the next
 step. -/
-private theorem isSaturated_filteredColimit_saturationSeqMap (hY : ∀ i, (Y.cell i).IsCollared) :
+private theorem isSaturated_filteredColimit_saturationSeqMap (hY : Y.HasCollaredCells) :
     (filteredColimit (sequenceDiagram (saturationSeqMap Y))).IsSaturated := by
   refine (isSaturated_iff_of_forall_nonempty_iso _ fun C _ =>
     PLCell.exists_nonempty_iso_representative C).mpr
-      ⟨isCollared_filteredColimit_cell fun j => isCollared_saturationSeq_cell hY j.down,
+      ⟨hasCollaredCells_filteredColimit fun j => hasCollaredCells_saturationSeq hY j.down,
         fun s hs b => ?_⟩
   obtain ⟨n, g, rfl⟩ := exists_comp_ofSequenceι_eq _ (saturationSeqMap_injective Y) b
   obtain ⟨h, hh⟩ := exists_extension_saturationSeqMap (s := ⟨s, hs⟩) g
@@ -278,7 +246,7 @@ private theorem isSaturated_filteredColimit_saturationSeqMap (hY : ∀ i, (Y.cel
 proof of his Lemma 8.7.7 uses [Pardon2016, §8.7], for the cells `PLCell` of this library and the
 saturation `SymplecticGeometry.MFSet.IsSaturated` that they give, which are not Pardon's. The
 hypothesis on the cells of `Y` is needed, since the cells of a saturated MF-set are collared. -/
-theorem exists_saturated_embedding (Y : MFSet.{u}) (hY : ∀ i, (Y.cell i).IsCollared) :
+theorem exists_saturated_embedding (Y : MFSet.{u}) (hY : Y.HasCollaredCells) :
     ∃ (Z : MFSet.{u}) (f : Y ⟶ Z), Function.Injective f.map ∧ Z.IsSaturated :=
   ⟨_, ofSequenceι (saturationSeqMap Y) 0,
     ofSequenceι_map_injective _ (saturationSeqMap_injective Y) 0,

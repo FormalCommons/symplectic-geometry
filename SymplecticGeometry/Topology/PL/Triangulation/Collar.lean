@@ -258,6 +258,14 @@ theorem collarPushParam_single_zero (b : StdSimplex ℝ (Fin 2)) :
   simp only [Set.Icc.coe_zero]
   linarith [(StdSimplex.homeomorphI b).property.1]
 
+/-- The push of the collar parameter `0` by a time `u` has parameter `u / 4`. -/
+theorem coe_homeomorphI_collarPushParam_single_zero_left (u : StdSimplex ℝ (Fin 2)) :
+    (StdSimplex.homeomorphI (collarPushParam (StdSimplex.single 0, u)) : ℝ) =
+      (StdSimplex.homeomorphI u : ℝ) / 4 := by
+  rw [coe_homeomorphI_collarPushParam, StdSimplex.homeomorphI_single_zero, Set.Icc.coe_zero,
+    max_eq_right (by linarith [(StdSimplex.homeomorphI u).property.1])]
+  ring
+
 /-- For a fixed time, the push of a collar parameter is strictly increasing in the
 parameter. -/
 theorem collarPushParam_lt_collarPushParam {b b' : StdSimplex ℝ (Fin 2)}

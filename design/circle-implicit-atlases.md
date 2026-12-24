@@ -335,19 +335,17 @@ choices.
   - *Products.* The closed strata of `X.prod Y` are the products
     $S\times T$ of closed strata, and
     $\partial(S\times T)=\partial S\times T\cup S\times\partial T$.
-    Collars $c_S,c_T$ give one by rounding the corner. Let $h$ be the
-    homeomorphism from $[0,1]\times[0,1/2]$ onto the trapezoid
-    $\{(a,b):0\le a\le 1/2,\ a\le b\le 1\}$ that is affine on the two
-    triangles cut by the diagonal through $(0,0)$ and sends the corners
-    $(0,0),(1,0),(0,1/2),(1,1/2)$ to $(0,0),(0,1),(1/2,1/2),(1/2,1)$. For
-    $x\in\partial S$ and $u\in[0,1/2]$, the collar sends $((x,c_T(y,b)),u)$
-    to $(c_S(x,a'),c_T(y,b'))$, where $(a',b')=h(b,u)$, and $((x,t),u)$ to
-    $(c_S(x,u),t)$ for $t$ off the image of $c_T$; symmetrically for
-    $y\in\partial T$. The pieces agree where they meet (at $b=1$, and at
-    the corner, where both give $(c_S(x,u),c_T(y,u))$), so the map is PL
-    by `OrderedTriangulation.isPLMap_of_locally`; its image is the set
-    where the smaller of the two collar coordinates is at most $1/2$, and
-    rescaling $[0,1/2]$ to $[0,1]$ gives the collar.
+    Collars $c_S,c_T$ give one by rounding the corner, with collar depth
+    $1/4$. For $u\in[0,1]$, let the push along $c_T$ send $c_T(y,b)$ to
+    $c_T(y,\max(b,u/4+b/2))$ and fix the points off the image of $c_T$
+    (`PLCell.BoundaryCollar.push`), and likewise along $c_S$. For
+    $x\in\partial S$ the push of $x=c_S(x,0)$ is $c_S(x,u/4)$, so the map
+    `PLCell.BoundaryCollar.prodFun` sending $((x,y),u)$ to the pair of
+    pushes is $((x,t),u)\mapsto(c_S(x,u/4),\text{push of }t)$ on
+    $\partial S\times T$, symmetrically on $S\times\partial T$, and
+    $(c_S(x,u/4),c_T(y,u/4))$ at the corner. It is PL as a pair of PL
+    pushes; on $[0,1)$ its image is the set where the smaller of the two
+    collar coordinates is less than $1/4$.
   - *Cylinders.* The closed strata of `X.cylinder` are the
     $S\times\Delta^1$, the $S\times\{0\}$ and the simplices of the top end;
     refining the top end does not change the boundary of a closed stratum

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Dynamics.Flow.Stable
 import Mathlib.Topology.Order.MonotoneConvergence
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Lyapunov
@@ -205,7 +206,7 @@ theorem strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet {a b x : α}
     (hx : x ∈ unstableSet φ a ∩ stableSet φ b) : StrictAnti fun t ↦ g (φ t x) := by
   refine hstrict x (not_forall.1 fun hfix ↦ hab ?_)
   -- A rest point is the limit of its own orbit in both directions of time.
-  exact (eq_of_mem_unstableSet hfix hx.1).symm.trans (eq_of_mem_stableSet hfix hx.2)
+  exact eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hx
 
 /-- **A connecting orbit lies strictly between the values at its ends.** Let `g` strictly decrease
 along the orbit of every point that the flow `φ` moves, and be continuous at `a` and `b`. Then a

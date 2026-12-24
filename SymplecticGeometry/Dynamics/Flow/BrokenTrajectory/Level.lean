@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import TauCeti.Dynamics.Flow.Lyapunov
@@ -230,8 +231,7 @@ theorem mem_chain_of_mem_chain (hf : Continuous f)
       rcases hzj with ⟨l', hl'⟩ | ⟨j', s, hs⟩
       · -- `z j` is not a rest point, since it joins two distinct rest points.
         have hfix : ∀ t, φ t (z j) = z j := fun t ↦ hl' ▸ hx'c l' t
-        exact absurd ((eq_of_mem_unstableSet hfix (hz j).1).symm.trans
-          (eq_of_mem_stableSet hfix (hz j).2)) (hxne j)
+        exact absurd (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix (hz j)) (hxne j)
       · refine Or.inl ⟨j'.succ, by_contra fun hne ↦ ?_⟩
         have h' : z j ∈ φ.stableSet (x' j'.succ) :=
           hs ▸ (apply_mem_stableSet_iff φ s).2 (hz' j').2
@@ -720,7 +720,7 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a := by
     by_contra! hfix
-    exact hq ((eq_of_mem_unstableSet hfix hm.1).symm.trans (eq_of_mem_stableSet hfix hm.2))
+    exact hq (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hm)
   obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
     ⟨hb.1, hb.2⟩
@@ -742,7 +742,7 @@ theorem apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq
   have hs := (brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem hf hstrict hdense
     hw hne hm hq).1
   rw [hwq] at hs
-  exact hne ((eq_of_mem_unstableSet hqfix hs.1).symm.trans (eq_of_mem_stableSet hqfix hs.2))
+  exact hne (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hqfix hs)
 
 /-- **Above a rest point at which it breaks, a broken trajectory runs into that point.** Let `q`
 be a rest point that is the point of a recorded broken trajectory from `p` to `r`, on levels
@@ -815,7 +815,7 @@ theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a := by
     by_contra! hfix
-    exact hq ((eq_of_mem_unstableSet hfix hm.1).symm.trans (eq_of_mem_stableSet hfix hm.2))
+    exact hq (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hm)
   obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
     ⟨hb.1, hb.2⟩
@@ -1049,7 +1049,7 @@ private theorem tendsto_of_isLevelPoint_of_flow (hdense : Ioo (f r) (f p) ⊆ cl
   have hmz := isInvariant_unstableSet_inter_stableSet φ _ _ t₀ (hz j)
   have hmove : ∃ s, φ s (φ t₀ (z j)) ≠ φ t₀ (z j) := by
     by_contra! hfix
-    exact hxne j ((eq_of_mem_unstableSet hfix hmz.1).symm.trans (eq_of_mem_stableSet hfix hmz.2))
+    exact hxne j (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hmz)
   -- Shrink `U` to a closed neighbourhood containing no rest point.
   obtain ⟨U₁, ⟨hU₁, hU₁c⟩, hU₁U⟩ := (closed_nhds_basis _).mem_iff.1
     (inter_mem hU ((isClosed_setOf_forall_apply_eq φ).compl_mem_nhds

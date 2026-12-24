@@ -333,23 +333,20 @@ def smul : c.Unfolding (γ • b) where
       (Set.mem_of_subset_of_mem w.subset_auxiliaryPositions y.property))).trans
     (w.iso ⟨_, y.property⟩ ≫ c.fibreIso γ _)
   pointOf_iso_center z := by
-    refine (c.pointOf_def _ z).trans ?_
     let x : w.U :=
       ⟨(Groupoid.inv (c.fibreIso γ b)).mapPosition ((c.fibre (γ • b)).marking.point ∘ Sum.inr),
         by rw [AuxiliaryIso.mapPosition_point_comp_inr]; exact w.center_mem⟩
-    have hx := w.fibreMap_of_coe_eq x (AuxiliaryIso.mapPosition_point_comp_inr _)
-      ((Groupoid.inv (c.fibreIso γ b)).toIso z)
-    rw [fibreMap_def] at hx
-    have h := c.smul_fibreHomeomorph γ (w.base x)
-      (Quotient.mk _ ((w.iso x).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z)))
-    have hz : (c.fibreIso γ b).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z) = z := by
+    refine (c.pointOf_trans _ _ z).trans ((c.smul_pointOf γ _ _).symm.trans ?_)
+    refine (congrArg (γ • ·) (w.fibreMap_eq_pointOf (x, _)).symm).trans ?_
+    rw [w.fibreMap_of_coe_eq x (AuxiliaryIso.mapPosition_point_comp_inr _), c.smul_fibreHomeomorph,
+      Iso.gluedCurveHomeomorph_mk]
+    -- `erw`: after `coe_withAuxiliaryOfApplyEq` the point lies over the curve with its auxiliary
+    -- marks moved, which is the fibre only after unfolding, so `rw` does not find the pattern.
+    erw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]
+    have hz : ∀ z : Σ i, (c.fibre (γ • b)).X i,
+        (c.fibreIso γ b).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z) = z := fun z ↦ by
       rw [AuxiliaryMarkedCurve.toIso_groupoid_inv, Iso.apply_symm_apply (c.fibreIso γ b).toIso z]
-    rw [Iso.gluedCurveHomeomorph_mk, hx, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
-      hz] at h
-    -- `erw`: the moved curve between the two arrows is written differently here and in the
-    -- lemma, and the two agree only after unfolding, so `rw` does not find the pattern.
-    erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
-    exact h.symm
+    exact congrArg (fun q ↦ ((c.fibreHomeomorph (γ • b) (Quotient.mk _ q) : c.X))) (hz z)
   contMDiffOn_normalizationLift_iso := by
     obtain ⟨f, hf, hfi⟩ := c.exists_contMDiff_smul_incl γ
     refine (hf.comp_contMDiffOn (w.contMDiffOn_normalizationLift_iso.comp
@@ -359,7 +356,8 @@ def smul : c.Unfolding (γ • b) where
       fun p hp ↦ ⟨trivial, ?_⟩)).congr fun p hp ↦ ?_
     · simpa [Iso.apply_mem_flagPointSet_iff] using hp.2
     · obtain ⟨y, z⟩ := p
-      -- `erw` for the reason given in `pointOf_iso_center` above.
+      -- `erw`: the moved curve between the two arrows is written differently here and in the
+      -- lemma, and the two agree only after unfolding, so `rw` does not find the pattern.
       erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
       exact c.normalizationLift_fibreIso γ (w.base ⟨_, y.property⟩) hfi
         ((Iso.apply_mem_flagPointSet_iff (w.iso ⟨_, y.property⟩).toIso _).not.mpr
