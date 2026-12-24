@@ -269,6 +269,7 @@ def restrictBoundary : X.BoundaryPLTriangulation where
 
 /-- The triangulation of the restriction of a PL triangulation to the boundary is the restriction
 of its triangulation. -/
+@[simp]
 theorem restrictBoundary_triangulation :
     (T.restrictBoundary hP hA).triangulation = T.triangulation.restrict P hP X.boundary hA :=
   (rfl)
@@ -276,6 +277,7 @@ theorem restrictBoundary_triangulation :
 /-- A face of the subcomplex of the stratum `s` in the restriction of a PL triangulation to the
 boundary is a set of vertices of `P` that, as a set of vertices of the triangulation, is a face of
 the subcomplex of `s` and of `P`. -/
+@[simp]
 theorem mem_restrictBoundary_subcomplex_iff (s : X.Idx)
     (σ : Finset (T.restrictBoundary hP hA).triangulation.ι) :
     σ ∈ (T.restrictBoundary hP hA).subcomplex s ↔
@@ -283,6 +285,13 @@ theorem mem_restrictBoundary_subcomplex_iff (s : X.Idx)
         σ.map (Function.Embedding.subtype _) ∈ P :=
   (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).trans
     PreAbstractSimplicialComplex.mem_inf
+
+/-- The restriction of a PL triangulation to the boundary does not depend on the subcomplex `P`:
+it is the restriction to the boundary subcomplex. -/
+theorem restrictBoundary_eq :
+    T.restrictBoundary hP hA = T.restrictBoundary T.boundarySubcomplex_le T.boundary_eq_image := by
+  obtain rfl := T.eq_boundarySubcomplex hP hA
+  rfl
 
 end PLTriangulation
 
@@ -308,6 +317,16 @@ instance : Inhabited X.BoundaryPLTriangulation :=
 theorem refl_triangulation : (refl X).triangulation = X.boundaryTriangulation :=
   X.boundaryTriangulation_def.symm
 
+/-- The subcomplex of the stratum `s` in the boundary triangulation consists of the faces of the
+subcomplex of `s` in the triangulation of the cell that lie in the pseudomanifold boundary of the
+subcomplex of the greatest stratum, as sets of vertices of that boundary. -/
+@[simp]
+theorem refl_subcomplex (s : X.Idx) :
+    (refl X).subcomplex s =
+      (X.subcomplex s ⊓ (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).restrict
+        ((X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤)).vertices :=
+  (rfl)
+
 @[simp]
 theorem refl_toPLHomeomorph :
     (refl X).toPLHomeomorph = OrderedTriangulation.PLHomeomorph.refl X.boundaryTriangulation :=
@@ -325,25 +344,17 @@ variable {X : PLCell.{u}}
 
 /-- The restriction of the triangulation of a cell to the boundary is the boundary
 triangulation. -/
-theorem restrictBoundary_refl {P : PreAbstractSimplicialComplex X.triangulation.ι}
-    (hP : P ≤ X.triangulation.K.toPreAbstractSimplicialComplex)
-    (hA : X.boundary = X.triangulation.e ''
-      AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K P) :
+@[simp]
+theorem restrictBoundary_refl {P : PreAbstractSimplicialComplex (refl X).triangulation.ι}
+    (hP : P ≤ (refl X).triangulation.K.toPreAbstractSimplicialComplex)
+    (hA : X.boundary = (refl X).triangulation.e ''
+      AbstractSimplicialComplex.realizationPolyhedron (refl X).triangulation.K P) :
     (refl X).restrictBoundary hP hA = BoundaryPLTriangulation.refl X := by
   obtain rfl : P = (X.subcomplex ⊤).pseudomanifoldBoundary (X.dim ⊤) :=
     ((refl X).eq_boundarySubcomplex hP hA).trans
       ((refl X).eq_boundarySubcomplex X.pseudomanifoldBoundary_top_le
         (X.boundary_def.trans (X.preimage_Iio ⊤))).symm
   rfl
-
-/-- The triangulation of the restriction of the triangulation of a cell to the boundary is the
-boundary triangulation. -/
-theorem restrictBoundary_refl_triangulation {P : PreAbstractSimplicialComplex X.triangulation.ι}
-    (hP : P ≤ X.triangulation.K.toPreAbstractSimplicialComplex)
-    (hA : X.boundary = X.triangulation.e ''
-      AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K P) :
-    ((refl X).restrictBoundary hP hA).triangulation = X.boundaryTriangulation := by
-  rw [restrictBoundary_refl, BoundaryPLTriangulation.refl_triangulation]
 
 end PLTriangulation
 
