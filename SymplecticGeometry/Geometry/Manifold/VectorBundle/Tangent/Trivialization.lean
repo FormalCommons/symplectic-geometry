@@ -5,15 +5,21 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Topology.VectorBundle.Hom
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
+import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # Tangent vectors in the trivializations of the tangent bundle
 
 Facts on the coordinates of a tangent vector, and of a linear map into a tangent space, in a
-trivialization of the tangent bundle.
+trivialization of the tangent bundle, and the derivative of such coordinates along a curve.
 
 * `TangentBundle.trivializationAt_apply_self_snd`: in the trivialization at its own base point,
   a tangent vector `v` at `x` has coordinate vector `v`. This is the fibre version of Tau Ceti's
@@ -28,6 +34,15 @@ trivialization of the tangent bundle.
   of continuous linear maps from a trivial bundle with fibre `F` to the tangent bundle, and its
   inverse, over a point of the chart at `y`: they compose a map with the derivative of the
   extended chart at `y`, and with the inverse of that derivative.
+* `SymplecticGeometry.hasDerivAt_trivializationAt_sum_apply_add_apply`: along a curve `γ`, the
+  fibre coordinate in the trivialization at `γ 0` of `t τ (1, 0) + Φ τ (t τ (0, 1))`, for a field
+  `Φ τ` of endomorphisms continuous at `0` in tangent coordinates and a finite sum `t τ` of maps
+  `ℝ × ℝ → T_(γ τ) M` whose readings vanish at `0`, has at `0` the derivative given by the
+  derivatives of these readings and `Φ 0`, without a term for the motion of `Φ`. The
+  trivialization carries `Φ τ` to its expression in tangent coordinates
+  (`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`), which is applied to
+  a sum of readings that vanishes at `0` (`HasFDerivWithinAt.clm_apply_of_eq_zero`). The
+  Cauchy–Riemann type operators on cylinders have terms of this form.
 -/
 
 public section
@@ -95,5 +110,77 @@ theorem symmL_trivializationAt_hom_trivial_apply (y : M) {x : M}
   exact e.symmL_continuousLinearMapAt hb _
 
 end TangentBundle
+
+namespace SymplecticGeometry
+
+open Filter
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E E}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold I 1 M]
+
+/-- **The derivative of `t (1, 0) + Φ (t (0, 1))`, read in a trivialization.** Let `γ` be a curve
+in `M` continuous at `0`, `Φ τ` an endomorphism of the tangent space at `γ τ` whose expression in
+the tangent coordinates at `γ 0` is continuous at `0`, and `t i τ` finitely many linear maps from
+`ℝ × ℝ` to the tangent space at `γ τ`. Suppose that each `t i τ`, read in the trivialization of the
+tangent bundle at `γ 0`, vanishes at `τ = 0` and has there the derivative `S i`. Then the fibre
+coordinate in that trivialization of `t τ (1, 0) + Φ τ (t τ (0, 1))`, with `t τ = ∑ i, t i τ`, has
+at `0` the derivative `S (1, 0) + Φ 0 (S (0, 1))`, with `S = ∑ i, S i`: since the terms vanish at
+`0`, the motion of `Φ` does not enter.
+
+Expressions of this form are the terms of the Cauchy–Riemann type operators on cylinders, where
+`Φ` is an almost complex structure along the curve. -/
+theorem hasDerivAt_trivializationAt_sum_apply_add_apply {ι : Type*} [Fintype ι] {γ : ℝ → M}
+    (hγ : ContinuousAt γ 0) (Φ : ∀ τ, TangentSpace I (γ τ) →L[ℝ] TangentSpace I (γ τ))
+    (hΦ : ContinuousAt (fun τ ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
+      (TangentSpace I) (γ 0) (γ τ) (γ 0) (γ τ) (Φ τ)) 0)
+    (t : ι → ∀ τ, (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (γ τ))
+    (S : ι → (ℝ × ℝ) →L[ℝ] TangentSpace I (γ 0))
+    (ht : ∀ i, HasDerivAt (fun τ ↦
+      (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ τ) ∘L
+        LinearMap.toContinuousLinearMap (t i τ)) (S i) 0)
+    (ht0 : ∀ i, (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ 0) ∘L
+        LinearMap.toContinuousLinearMap (t i 0) = 0) :
+    HasDerivAt (fun τ ↦ (trivializationAt E (TangentSpace I) (γ 0)
+        ⟨γ τ, (∑ i, t i τ) (1, 0) + Φ τ ((∑ i, t i τ) (0, 1))⟩).2)
+      ((∑ i, S i) (1, 0) + Φ 0 ((∑ i, S i) (0, 1)) : E) 0 := by
+  set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
+    fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
+  set Φc : ℝ → E →L[ℝ] E := fun τ ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
+    (TangentSpace I) (γ 0) (γ τ) (γ 0) (γ τ) (Φ τ)
+  -- On the base set, the fibre coordinate is the reading `T`.
+  have hT {τ : ℝ} (hτ : γ τ ∈ (trivializationAt E (TangentSpace I) (γ 0)).baseSet)
+      (Y : TangentSpace I (γ τ)) : (trivializationAt E (TangentSpace I) (γ 0) ⟨γ τ, Y⟩).2 =
+        T (γ τ) Y :=
+    ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt_apply_of_mem ℝ hτ Y).symm
+  -- The sum of the terms read in the trivialization at `γ 0`.
+  set D : ℝ → (ℝ × ℝ) →L[ℝ] E := fun τ ↦ ∑ i, T (γ τ) ∘L LinearMap.toContinuousLinearMap (t i τ)
+  have hD : HasDerivAt D (∑ i, S i) 0 := HasDerivAt.fun_sum (u := Finset.univ) fun i _ ↦ ht i
+  have hD0 : D 0 = 0 := Finset.sum_eq_zero fun i _ ↦ ht0 i
+  have hD' (r : ℝ × ℝ) : HasDerivAt (fun τ ↦ D τ r) ((∑ i, S i) r) 0 := by
+    have h := hD.clm_apply (hasDerivAt_const (0 : ℝ) r)
+    rwa [map_zero, add_zero] at h
+  have hΦD : HasDerivAt (fun τ ↦ Φc τ (D τ (0, 1))) (Φc 0 ((∑ i, S i) (0, 1))) 0 := by
+    have h := hasFDerivWithinAt_univ.1
+      ((hD' (0, 1)).hasFDerivAt.hasFDerivWithinAt.clm_apply_of_eq_zero hΦ.continuousWithinAt
+        (by simp [hD0]))
+    exact h.hasDerivAt.congr_deriv (congrArg (Φc 0)
+      ((ContinuousLinearMap.toSpanSingleton_apply ℝ _ 1).trans (one_smul ℝ _)))
+  -- The sum of the readings is the reading of the sum.
+  have hsum (τ : ℝ) (r : ℝ × ℝ) : D τ r = T (γ τ) ((∑ i, t i τ) r) := by
+    simp only [D, _root_.sum_apply, ContinuousLinearMap.comp_apply,
+      LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply, map_sum]
+  refine (((hD' (1, 0)).add hΦD).congr_deriv ?_).congr_of_eventuallyEq ?_
+  · -- In the tangent coordinates at `γ 0`, `Φ 0` reads as itself.
+    exact congrArg _ (congrFun (congrArg DFunLike.coe
+      (TauCeti.Manifold.inCoordinates_tangentSpace_self (γ 0) (γ 0) (Φ 0))) _)
+  · filter_upwards [ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt
+      (F₁ := E) (F₂ := E) hγ hγ Φ (fun τ ↦ (∑ i, t i τ) (0, 1)),
+      hγ.eventually_mem_baseSet_trivializationAt E (TangentSpace I)] with τ hΦτ hτ
+    rw [hT hτ, hT hτ] at hΦτ
+    simp only [Pi.add_apply, hsum]
+    rw [hT hτ, map_add]
+    exact congrArg _ hΦτ.symm
+
+end SymplecticGeometry
 
 end
