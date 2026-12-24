@@ -22,6 +22,11 @@ associator and the unitors of `ModuleCat R` from `LinearEquiv.toModuleIso` in th
 
 * `LinearEquiv.toModuleIsoOfTensor`: a linear equivalence `M ⊗[R] N ≃ₗ[R] P` as an isomorphism
   `ModuleCat.of R M ⊗ ModuleCat.of R N ≅ ModuleCat.of R P`.
+
+## Main statements
+
+* `LinearEquiv.toModuleIsoOfTensor_def`: it is `e.toModuleIso`, so that other files can connect it
+  to isomorphisms still written with `LinearEquiv.toModuleIso`.
 -/
 
 public section
@@ -41,6 +46,11 @@ source is the monoidal product `ModuleCat.of R M ⊗ ModuleCat.of R N`. -/
 def toModuleIsoOfTensor (e : M ⊗[R] N ≃ₗ[R] P) :
     ModuleCat.of R M ⊗ ModuleCat.of R N ≅ ModuleCat.of R P :=
   e.toModuleIso
+
+/-- `LinearEquiv.toModuleIsoOfTensor e` is `e.toModuleIso`, read at the monoidal-product source. -/
+theorem toModuleIsoOfTensor_def (e : M ⊗[R] N ≃ₗ[R] P) :
+    e.toModuleIsoOfTensor = e.toModuleIso :=
+  (rfl)
 
 /-- The forward map of `LinearEquiv.toModuleIsoOfTensor e` is `e`. -/
 @[simp]
