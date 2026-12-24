@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.DominantDel
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -350,10 +351,9 @@ private theorem mvfderiv_eq_comp_mfderiv_pencilMap {i : Fin 2} {g : M → ℂ}
   ext v
   rw [hev.mvfderiv_eq, mvfderiv_comp_apply_of_differentiableAt
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0).differentiableAt
-    (hc.comp y hp), mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply, mfderiv_comp y hc hp]
+    (hc.comp y hp), mvfderiv_eq_mfderiv_apply, mfderiv_comp y hc hp]
   simp only [ContinuousLinearMap.fderiv, ContinuousLinearMap.comp_apply]
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [mvfderiv_eq_mfderiv_apply]
 
 /-- **The derivative of the pencil quotient through the pencil map.** Where the first component
 of the pair does not vanish and the pencil map is differentiable, the derivative of the pencil

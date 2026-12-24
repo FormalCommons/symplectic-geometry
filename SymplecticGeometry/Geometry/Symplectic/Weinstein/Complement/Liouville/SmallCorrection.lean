@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarBound
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Order.Compact
@@ -193,8 +194,7 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
   -- The differential of the radius takes the radial component.
   have hS (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
       mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) Prod.snd p v = v.2 := by
-    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
-    TauCeti.mfderiv_snd_apply]
+    rw [mvfderiv_eq_mfderiv_apply, TauCeti.mfderiv_snd_apply]
   -- The differential of `q ↦ χ q.2` is `χ'(r) dr`.
   have hχsnd (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
       mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun q ↦ χ q.2) p v =
