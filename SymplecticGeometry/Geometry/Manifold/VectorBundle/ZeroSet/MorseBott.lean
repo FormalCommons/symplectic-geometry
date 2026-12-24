@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Morse.Bott.Lemma
 import TauCeti.Topology.Order.Sublevel
 import TauCeti.Topology.VectorBundle.Trivialization
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The zero set of a transverse section is a Morse–Bott minimum of `‖s‖²`
@@ -151,11 +152,11 @@ theorem ker_criticalHessian_norm_sq_le_ker_sectionLinearization (hm2 : 2 ≤ m) 
     have : inner ℝ (A (mfderiv J 𝓘(ℝ, F') φ z u)) (A (mfderiv J 𝓘(ℝ, F') φ z u)) ≤ 0 := by
       linarith
     exact real_inner_self_nonpos.1 this
-  have hdφ : mfderiv J 𝓘(ℝ, F') (fun y ↦ (e ⟨y, s y⟩).2) z u = 0 :=
-    (injective_iff_map_eq_zero A).1 hAinj _ hA
+  have hdφ : mvfderiv J (fun y ↦ (e ⟨y, s y⟩).2) z u = 0 :=
+    (mvfderiv_eq_mfderiv_apply _ z u).trans ((injective_iff_map_eq_zero A).1 hAinj _ hA)
   rw [LinearMap.mem_ker, sectionLinearization_eq_symmL_comp continuousAt_id hzb
     (hφ2.mdifferentiableAt two_ne_zero) hz]
-  simp [mvfderiv, hdφ]
+  simp [hdφ]
 
 end SymplecticGeometry
 
