@@ -35,8 +35,8 @@ follow those of that file.
 ## Main results
 
 * `Floer.JHSimplex.contDiffOn_flowHamiltonianVectorField`: the map is smooth on the simplex. The
-  flow of the simplex is smooth (`Floer.contDiffOn_simplexFlow_comp`), so the Hamiltonian vector
-  fields along it, read in the chart at `q`, are smooth
+  flow of the simplex at time `s₀` is smooth (`Floer.contDiffOn_simplexFlow_apply`), so the
+  Hamiltonian vector fields along it, read in the chart at `q`, are smooth
   (`Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`); at the centre of the
   chart, the reading is the vector field itself
   (`TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self`).

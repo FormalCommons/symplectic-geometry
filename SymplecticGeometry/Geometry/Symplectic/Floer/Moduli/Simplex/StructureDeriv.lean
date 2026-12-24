@@ -33,8 +33,8 @@ of `T_q M` depends smoothly on `c`, and that its derivatives anticommute with it
 
 * `Floer.JHSimplex.contDiffOn_flowStructure`: the map is smooth on the simplex. It reads the
   smooth extension of `σ.J` (`Floer.JHSimplex.exists_contDiffOn_J`) in the chart at `q`, along the
-  flow of the simplex, which is smooth (`Floer.contDiffOn_simplexFlow_comp`); at the centre of
-  the chart, the reading is the structure itself
+  flow of the simplex at time `s₀`, which is smooth (`Floer.contDiffOn_simplexFlow_apply`); at
+  the centre of the chart, the reading is the structure itself
   (`TauCeti.SmoothAlmostComplexStructure.inChart_extChartAt_self`).
 * `Floer.JHSimplex.hasFDerivWithinAt_flowStructure`: at a point `c₀` of the simplex, the map has
   derivative `σ.flowStructureDeriv s₀ q c₀` within the simplex. The simplex is convex with
