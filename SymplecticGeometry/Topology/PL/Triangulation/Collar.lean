@@ -235,6 +235,7 @@ noncomputable def collarPushParam (p : StdSimplex ℝ (Fin 2) × StdSimplex ℝ 
 
 /-- The parameter of the push of a collar parameter `b` by a time `u` is
 `max b (u / 4 + b / 2)`. -/
+@[simp]
 theorem coe_homeomorphI_collarPushParam (p : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2)) :
     (StdSimplex.homeomorphI (collarPushParam p) : ℝ) =
       max (StdSimplex.homeomorphI p.1 : ℝ)
@@ -299,10 +300,7 @@ theorem isPLMap_collarPushParam :
         fun p : Fin 2 ×ₗ Fin 2 => (ofLex p).2)).smulRight (1 / 4 : ℝ))
   -- The affine map `r ↦ (1 - r, r)` onto the line of `Δ¹`.
   let B : ℝ →ᴬ[ℝ] (Fin 2 → ℝ) :=
-    (ContinuousLinearMap.pi fun i : Fin 2 =>
-        if i = 1 then ContinuousLinearMap.id ℝ ℝ
-        else -ContinuousLinearMap.id ℝ ℝ).toContinuousAffineMap +
-      ContinuousAffineMap.const ℝ ℝ ((fun i => if i = 1 then 0 else 1 : Fin 2 → ℝ))
+    ContinuousAffineMap.lineMap (Pi.single 0 1) (Pi.single 1 1)
   refine OrderedTriangulation.isPLMap_of_locally fun y => ⟨univ, isOpen_univ, mem_univ _,
     B ∘ Prod.snd ∘ cornerRounding ∘ L, ?_, fun y' _ => ?_⟩
   · refine (isPLOn_continuousAffineMap B univ).comp ?_ fun _ _ => mem_univ _
@@ -332,9 +330,9 @@ theorem isPLMap_collarPushParam :
     refine funext fun i : Fin 2 => ?_
     simp only [Function.comp_apply, hL, cornerRounding_apply]
     fin_cases i
-    · simp [B]
+    · simp [B, ContinuousAffineMap.coe_lineMap_eq, AffineMap.lineMap_apply_module]
       linarith
-    · simp [B, hw₁]
+    · simp [B, hw₁, ContinuousAffineMap.coe_lineMap_eq, AffineMap.lineMap_apply_module]
 
 end SymplecticGeometry
 

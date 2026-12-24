@@ -56,7 +56,10 @@ the image of `c`. It is the identity at `u = 0`, injective at each time, and map
 (`SymplecticGeometry.PLCell.BoundaryCollar.isPLMap_push`): it is read through the collar on the
 open image of `∂X × [0, 1)`, and is the first projection off the closed image of
 `∂X × [0, 1/2]`, as the push of a parameter `b ≥ 1/2` is `b`; the two descriptions glue by
-`SymplecticGeometry.OrderedTriangulation.isPLMap_of_forall_exists_isPLMap_comp`. This is the
+`SymplecticGeometry.OrderedTriangulation.isPLMap_of_forall_exists_isPLMap_comp`. The definition
+by `Function.extend` and the proof by gluing these two open sets adapt, from continuity to
+piecewise linearity, the push that Tau Ceti uses for `TauCeti.IsCollar.complHomotopyEquiv`
+(`TauCeti/Geometry/Manifold/Boundary/Collar/Retraction.lean`). This is the
 second coordinate of the collar of the boundary of a product of cells on the side where the
 first factor is in its boundary, built by rounding the corner.
 
