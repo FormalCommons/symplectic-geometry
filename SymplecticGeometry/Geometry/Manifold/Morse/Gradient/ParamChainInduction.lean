@@ -106,6 +106,39 @@ universe u
 open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold NNReal
 
+/-- A family indexed by `Fin (k + 2)`, evaluated at the times `Function.update t (k + 1) s` of
+each index and of the next one, is `Fin.snoc` of the family indexed by `Fin (k + 1)` evaluated at
+the times `t`, with its last entry evaluated at the times `t k` and `s` instead, and of the last
+entry evaluated at the times `s` and `t (k + 2)`. -/
+theorem Fin.apply_update_eq_snoc_update {α β : Type*} {k : ℕ} (F : Fin (k + 2) → β → β → α)
+    (t : ℕ → β) (s : β) :
+    (fun j : Fin (k + 2) ↦
+        F j (Function.update t (k + 1) s j) (Function.update t (k + 1) s ((j : ℕ) + 1))) =
+      Fin.snoc (Function.update (fun j : Fin (k + 1) ↦ F j.castSucc (t j) (t ((j : ℕ) + 1)))
+        (Fin.last k) (F (Fin.last k).castSucc (t k) s)) (F (Fin.last (k + 1)) s (t (k + 2))) := by
+  funext j
+  induction j using Fin.lastCases with
+  | last =>
+    rw [Fin.snoc_last, Fin.val_last, Function.update_self, Function.update_of_ne (by omega)]
+  | cast i =>
+    rw [Fin.snoc_castSucc, Fin.val_castSucc]
+    induction i using Fin.lastCases with
+    | last =>
+      rw [Function.update_self, Fin.val_last, Function.update_of_ne (by omega),
+        Function.update_self]
+    | cast i =>
+      rw [Function.update_of_ne (Fin.castSucc_ne_last i), Fin.val_castSucc,
+        Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
+
+/-- If `0 ≤ s < C / exp (2 ε)` and `|u|, |v| < ε`, then `s * exp (u - v) < C`. -/
+theorem Real.mul_exp_sub_lt_of_lt_div_exp {s u v ε C : ℝ} (hs0 : 0 ≤ s)
+    (hs : s < C / Real.exp (2 * ε)) (hu : |u| < ε) (hv : |v| < ε) : s * Real.exp (u - v) < C := by
+  have h1 : Real.exp (u - v) < Real.exp (2 * ε) :=
+    Real.exp_lt_exp.2 (by linarith [le_abs_self u, neg_abs_le v])
+  calc s * Real.exp (u - v) ≤ s * Real.exp (2 * ε) := by gcongr
+    _ < C / Real.exp (2 * ε) * Real.exp (2 * ε) := by gcongr
+    _ = C := div_mul_cancel₀ _ (Real.exp_pos _).ne'
+
 namespace SymplecticGeometry
 
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -751,9 +784,9 @@ parameters in `[0, a]` and below `δ`, whose piece `j` enters box `j` at a point
 box `0` has its stable reading in `S₀`. Then there are times `t j`, with `|t j| < ε`, `t 0 = 0`
 and `t j = 0` for `j > k`, such that the chain with the same first point, the box parameters
 `c.2.1 j * exp (t j - t (j + 1))` and the pieces `(φ (t j) (c.2.2 j).1, φ (t (j + 1)) (c.2.2 j).2)`
-is `P (τ', y, v)` for its box parameters `τ'`, some `y ∈ S` and `‖v‖ ≤ r k`: the entrance point
-of each box `j ≥ 1` and the exit point of the box before it are moved along their common orbit by
-the time `t j`. -/
+is `P (τ', y, v)` for its box parameters `τ'`, which lie in `[0, a]`, some `y ∈ S` and `‖v‖ ≤ r k`:
+the entrance point of each box `j ≥ 1` and the exit point of the box before it are moved along
+their common orbit by the time `t j`. -/
 theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > (0 : ℝ), ∃ N : ℕ → Set M,
@@ -765,6 +798,8 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
         (∀ j : Fin (k + 1), (j : ℕ) < k → (c.2.2 j).2 ∈ V j) →
         (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
         ∃ t : ℕ → ℝ, t 0 = 0 ∧ (∀ j, k < j → t j = 0) ∧ (∀ j, |t j| < ε) ∧
+          (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
+            univ.pi (fun _ ↦ Icc 0 a) ∧
           ∃ y ∈ S, ∃ v ∈ closedBall (0 : (D.B k).unstable) (r k),
             P (fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)), y, v) =
               (c.1, fun j : Fin (k + 1) ↦ c.2.1 j * Real.exp (t j - t ((j : ℕ) + 1)),
@@ -775,11 +810,11 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     refine ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ ↦ univ,
       fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun c hc _ _ _ h0 ↦ ?_⟩
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩ := hcov c hc h0
-    refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, y, hy, v, hv, ?_⟩
-    simp only [Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply]
     have h1 := hgc.isParamChart.snd_fst _ ⟨hτ, hy, hv⟩
-    rw [h1]
-    exact Prod.ext rfl (Prod.ext h1 rfl)
+    refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, ?_, y, hy, v, hv, ?_⟩ <;>
+      simp only [Pi.zero_apply, sub_self, Real.exp_zero, mul_one, Flow.map_zero_apply, h1]
+    · exact hτ
+    · exact Prod.ext rfl (Prod.ext h1 rfl)
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
       h₁ P' ν hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hbox hread ih =>
     have ht' := IsGluingTower.succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hbox
@@ -796,23 +831,18 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     -- Exit points of box `k` near that of the broken chain have exit coordinate near `z`.
     obtain ⟨Vk, hVk, hVkv⟩ := hgc.hasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_le_exp
       hgc.mapsTo_addL (mem_closedBall_zero_iff.2 hz.le) hε₀
-    have hw : (D.B k).read (0, z) = (D.B k).q.symm ((D.B k).unstableEquivKer z) := by
-      rw [NegGradientBoxChart.read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add]
-    -- The bound on the box parameters, so that the moved parameters stay below `a₀`, `a'` and
-    -- `exp (-T₀)`.
+    -- The bound on the box parameters, so that the moved parameters stay below `δ`, `a₀`, `a'`
+    -- and `exp (-T₀)`.
     set C := min δ (min a₀ (min a' (Real.exp (-T₀))))
     have hC0 : 0 < C := lt_min hδ (lt_min ha₀ (lt_min ha' (Real.exp_pos _)))
+    have hCδ : C ≤ δ := min_le_left _ _
+    have hCa₀ : C ≤ a₀ := (min_le_right _ _).trans (min_le_left _ _)
+    have hCa' : C ≤ a' := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+    have hCT : C ≤ Real.exp (-T₀) :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     have hexp : 0 < Real.exp (2 * ε) := Real.exp_pos _
-    have hδC : C / Real.exp (2 * ε) * Real.exp (2 * ε) = C := div_mul_cancel₀ _ hexp.ne'
     have hδ'C : C / Real.exp (2 * ε) ≤ C :=
       div_le_self hC0.le (Real.one_le_exp (by positivity))
-    have hmove : ∀ {s u v : ℝ}, 0 ≤ s → s < C / Real.exp (2 * ε) → |u| < ε → |v| < ε →
-        s * Real.exp (u - v) < C := fun {s u v} hs0 hs hu hv ↦ by
-      have h1 : Real.exp (u - v) < Real.exp (2 * ε) := Real.exp_lt_exp.2 (by
-        linarith [le_abs_self u, neg_abs_le v])
-      calc s * Real.exp (u - v) ≤ s * Real.exp (2 * ε) := by gcongr
-        _ < C / Real.exp (2 * ε) * Real.exp (2 * ε) := by gcongr
-        _ = C := hδC
     refine ⟨C / Real.exp (2 * ε), div_pos hC0 hexp,
       fun j ↦ N' j ∩ Function.update N (k + 1) U j, fun j hj ↦ inter_mem (hN' j hj) ?_,
       Function.update V k Vk, fun j hj ↦ ?_, ?_⟩
@@ -824,7 +854,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
       · rw [Function.update_of_ne hj.ne, Function.update_of_ne hj.ne]
         exact hV j hj
-      · rw [Function.update_self, Function.update_self, ← hw]
+      · rw [Function.update_self, Function.update_self, ← NegGradientBoxChart.read_zero_left]
         exact hVk
     rintro ⟨x₀, τc, pc⟩ hc hcδ hcN hcV h0
     obtain ⟨τ, b, rfl⟩ : ∃ τ b, τc = Fin.snoc τ b :=
@@ -839,9 +869,9 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     have hτ0 : ∀ j, 0 ≤ τ j := fun j ↦ (param_mem_of_mem_pieceChains _ hpre j).1
     have hτδ : ∀ j, τ j < C / Real.exp (2 * ε) := fun j ↦ by
       simpa only [Fin.snoc_castSucc] using hcδ j.castSucc
-    obtain ⟨t, ht0, htk, htε, y, hy, v, hv, hPv⟩ :=
+    obtain ⟨t, ht0, htk, htε, -, y, hy, v, hv, hPv⟩ :=
       hpart (x₀, τ, p) (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ hpre)
-        (fun j ↦ (hτδ j).trans_le (hδ'C.trans (min_le_left _ _)))
+        (fun j ↦ (hτδ j).trans_le (hδ'C.trans hCδ))
         (fun j hj ↦ by
           have := (hcN j.castSucc hj).2
           rwa [Fin.snoc_castSucc, Fin.val_castSucc,
@@ -856,11 +886,10 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
       dsimp only; rwa [← Fin.castSucc_zero, Fin.snoc_castSucc])
     simp only [Fin.snoc_castSucc, Fin.init_snoc, Fin.snoc_last] at hμ
     have hτ' : ∀ j : Fin (k + 1), τ j * Real.exp (t j - t ((j : ℕ) + 1)) < C :=
-      fun j ↦ hmove (hτ0 j) (hτδ j) (htε _) (htε _)
+      fun j ↦ Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (htε _) (htε _)
     have hτ'a : (fun j : Fin (k + 1) ↦ τ j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
         univ.pi fun _ ↦ Icc 0 a' := fun j _ ↦
-      ⟨mul_nonneg (hτ0 j) (Real.exp_pos _).le, ((hτ' j).trans_le
-        ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))).le⟩
+      ⟨mul_nonneg (hτ0 j) (Real.exp_pos _).le, ((hτ' j).trans_le hCa').le⟩
     -- The partner of the first `k + 1` pieces has the same last exit point as the chain.
     have hend : negGradientFlow g hf (t ((Fin.last k : ℕ) + 1)) (p (Fin.last k)).2 =
         (p (Fin.last k)).2 := by
@@ -870,67 +899,36 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
       rwa [Fin.snoc_castSucc, Fin.val_castSucc, Fin.val_last, Function.update_self] at this
     have hvz : ‖v - z‖ < ε₀ := hVkv _ (fun j _ ↦ ⟨(hτ'a j trivial).1,
         (hτ'a j trivial).2.trans ha'a⟩)
-      ((hτ' _).le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans
-        (min_le_right _ _)))) y hy v hv (by rw [hPv]; dsimp only; rwa [hend])
+      ((hτ' _).le.trans hCT) y hy v hv (by rw [hPv]; dsimp only; rwa [hend])
     obtain ⟨tn, htn, -, -, -, s, hs', v', hv', heq⟩ :=
       hnext hc hμ
         (lt_of_lt_of_le (by simpa only [Fin.snoc_last] using hcδ (Fin.last _))
-          (hδ'C.trans ((min_le_right _ _).trans (min_le_left _ _))))
+          (hδ'C.trans hCa₀))
         (by simpa only [Fin.snoc_last, Fin.val_last, Function.update_self] using
           (hcN (Fin.last _) (by simp)).2)
-        hτ'a ((hτ' _).trans_le ((min_le_right _ _).trans (min_le_left _ _))) y hy v hvz hPv hend
+        hτ'a ((hτ' _).trans_le hCa₀) y hy v hvz hPv hend
     -- The times of the partner: those of the first pieces, and `tn` at box `k + 1`.
-    have hk1 : ∀ j : ℕ, j ≤ k → Function.update t (k + 1) tn j = t j :=
-      fun j hj ↦ Function.update_of_ne (by omega) _ _
-    have hk2 : Function.update t (k + 1) tn (k + 1 + 1) = 0 := by
-      rw [Function.update_of_ne (by omega), htk _ (by omega)]
-    refine ⟨Function.update t (k + 1) tn, by rw [hk1 0 (by omega), ht0],
-      fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], fun j ↦ ?_, (y, s),
-      ⟨hy, hs'⟩, v', by rwa [Function.update_self], ?_⟩
-    · rw [Function.update_apply]
+    have htε' : ∀ j, |Function.update t (k + 1) tn j| < ε := fun j ↦ by
+      rw [Function.update_apply]
       split_ifs
       exacts [htn, htε j]
-    have hτeq : (fun j : Fin (k + 2) ↦ (Fin.snoc τ b : Fin (k + 2) → ℝ) j *
-        Real.exp (Function.update t (k + 1) tn j - Function.update t (k + 1) tn ((j : ℕ) + 1))) =
-        Fin.snoc (Function.update (fun j : Fin (k + 1) ↦ τ j * Real.exp (t j - t ((j : ℕ) + 1)))
-          (Fin.last k) (τ (Fin.last k) * Real.exp (t (Fin.last k) - t ((Fin.last k : ℕ) + 1)) *
-            Real.exp (-tn))) (b * Real.exp tn) := by
-      funext j
-      induction j using Fin.lastCases with
-      | last => simp only [Fin.snoc_last, Fin.val_last, Function.update_self, hk2, sub_zero]
-      | cast i =>
-        simp only [Fin.snoc_castSucc, Fin.val_castSucc]
-        induction i using Fin.lastCases with
-        | last =>
-          simp only [Function.update_self, Fin.val_last, hk1 k le_rfl, htk (k + 1) (by omega),
-            mul_assoc, ← Real.exp_add, sub_eq_add_neg, neg_zero, add_zero]
-        | cast i =>
-          simp only [Function.update_of_ne (Fin.castSucc_ne_last i), Fin.val_castSucc,
-            hk1 i (by omega), hk1 (i + 1) (by omega)]
-    have hpeq : (fun j : Fin (k + 2) ↦
-        (negGradientFlow g hf (Function.update t (k + 1) tn j)
-          ((Fin.snoc p q : Fin (k + 2) → M × M) j).1,
-        negGradientFlow g hf (Function.update t (k + 1) tn ((j : ℕ) + 1))
-          ((Fin.snoc p q : Fin (k + 2) → M × M) j).2)) =
-        Fin.snoc (Function.update (fun j : Fin (k + 1) ↦ (negGradientFlow g hf (t j) (p j).1,
-            negGradientFlow g hf (t ((j : ℕ) + 1)) (p j).2)) (Fin.last k)
-          (negGradientFlow g hf (t (Fin.last k)) (p (Fin.last k)).1,
-            negGradientFlow g hf tn
-              (negGradientFlow g hf (t ((Fin.last k : ℕ) + 1)) (p (Fin.last k)).2)))
-          (negGradientFlow g hf tn q.1, q.2) := by
-      funext j
-      induction j using Fin.lastCases with
-      | last =>
-        simp only [Fin.snoc_last, Fin.val_last, Function.update_self, hk2, Flow.map_zero_apply]
-      | cast i =>
-        simp only [Fin.snoc_castSucc, Fin.val_castSucc]
-        induction i using Fin.lastCases with
-        | last =>
-          simp only [Function.update_self, Fin.val_last, hk1 k le_rfl, htk (k + 1) (by omega),
-            Flow.map_zero_apply]
-        | cast i =>
-          simp only [Function.update_of_ne (Fin.castSucc_ne_last i), Fin.val_castSucc,
-            hk1 i (by omega), hk1 (i + 1) (by omega)]
+    refine ⟨Function.update t (k + 1) tn, by rw [Function.update_of_ne (by omega), ht0],
+      fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], htε',
+      fun j _ ↦ ⟨mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le,
+        (Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1 (hcδ j)
+          (htε' _) (htε' _)).le.trans hCa'⟩, (y, s), ⟨hy, hs'⟩, v',
+      by rwa [Function.update_self], ?_⟩
+    -- Reindex the moved parameters and pieces as those of the first `k + 1` pieces, with the
+    -- last of them moved by `tn`, followed by the last piece.
+    have hτeq := Fin.apply_update_eq_snoc_update
+      (fun j u u' ↦ (Fin.snoc τ b : Fin (k + 2) → ℝ) j * Real.exp (u - u')) t tn
+    have hpeq := Fin.apply_update_eq_snoc_update
+      (fun j u u' ↦ (negGradientFlow g hf u ((Fin.snoc p q : Fin (k + 2) → M × M) j).1,
+        negGradientFlow g hf u' ((Fin.snoc p q : Fin (k + 2) → M × M) j).2)) t tn
+    simp only [Fin.snoc_castSucc, Fin.snoc_last, htk (k + 2) (by omega), sub_zero,
+      Flow.map_zero_apply] at hτeq hpeq
+    simp only [Fin.val_last, htk (k + 1) (by omega), sub_zero, Flow.map_zero_apply, mul_assoc,
+      ← Real.exp_add, ← sub_eq_add_neg] at heq
     rw [hτeq, hpeq, heq]
 
 end IsGluingTower
@@ -973,7 +971,7 @@ into its set of members every chain of `D'` near the broken chain whose entrance
 `0` has its stable reading in `S`, and by
 `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, such a chain with small
 box parameters, its entrance points and the exit points before them moved along their orbits by
-small times, is a value of `P`. -/
+small times, is a value of `P` at box parameters in the cube of the tower. -/
 theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n : ℕ)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
     (hnd : ∀ j < n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
@@ -1105,8 +1103,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
     rw [hpiece]
     induction j using Fin.lastCases with
     | last =>
-      rw [f₄, NegGradientBoxChart.read_eq_symm_add, map_zero, Submodule.coe_zero, zero_add,
-        Fin.val_last, Function.update_self]
+      rw [f₄, NegGradientBoxChart.read_zero_left, Fin.val_last, Function.update_self]
     | cast i =>
       rw [f₃ i, Fin.val_castSucc, Function.update_of_ne i.isLt.ne]
 
