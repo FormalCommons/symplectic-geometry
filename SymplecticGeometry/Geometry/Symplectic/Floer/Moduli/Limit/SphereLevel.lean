@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EnergyOn
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import Mathlib.Topology.Instances.AddCircle.Real
 import SymplecticGeometry.Data.Fintype.Pigeonhole
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereType
 import TauCeti.Topology.Sequences.Basic
 
 /-!
@@ -36,12 +38,22 @@ The result is stated for every sphere component, not only for those attached to 
 directly: the others share the cylinder and the point of attachment of the component below
 which they lie (`SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_of_isAncestor`).
 
+Combined with the fixed combinatorial type of
+`SymplecticGeometry.Floer.Trajectory.exists_strictMono_forall_parent_eq_optionMap`, this gives,
+along one subsequence of trajectories of bounded energy, a fixed forest `Fin k` of sphere
+components with its parent map, identified with the sphere components of each trajectory, each
+component sitting on the cylinder of a fixed level with converging attachment coordinates.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.exists_strictMono_attachedIndex_eq_tendsto_cylinderCoord`:
   along a subsequence, each sphere component is attached to the cylinder of a fixed level of the
   chain, and the coordinates of its attachment point, relative to the shift of that level,
   converge.
+* `SymplecticGeometry.Floer.Trajectory.exists_strictMono_parent_eq_optionMap_attachedIndex_eq`:
+  along one subsequence of trajectories of bounded energy, the sphere components have a fixed
+  combinatorial type, and each of them lies on a fixed level of the chain, with converging
+  attachment coordinates.
 
 ## References
 
@@ -119,6 +131,43 @@ theorem exists_strictMono_attachedIndex_eq_tendsto_cylinderCoord [I.Boundaryless
     exact (hlev _ a).1.symm
   · exact (hw a).fst_nhds
   · exact (hw a).snd_nhds
+
+/-- **A fixed combinatorial type of the sphere components on the levels of a chain, along a
+subsequence.** Let `ω` be a closed two-form on a compact boundaryless Hausdorff manifold, `x ν`
+stable trajectories of type `(σ, γx, γy, β)` of energy at most `E₀`, and `L` levels along them,
+the level `l` on the cylinder `c ν l` of `x ν` with the shift `τ ν l`, such that no energy is lost
+between the levels, as in `exists_strictMono_attachedIndex_eq_tendsto_cylinderCoord`.
+
+Then there are a strictly monotone `φ : ℕ → ℕ`, a number `k`, a map `p : Fin k → Option (Fin k)`
+and, for every `ν`, an equivalence `e ν` between `Fin k` and the components of the domain of
+`x (φ ν)` that are not cylinders, such that `e ν` carries `p` to the parent map of that domain
+(`TrajectoryDomain.parent`, where `none` means attached to a cylinder directly). Moreover, each
+`a : Fin k` has a level `i a`, a real `s₀ a` and a point `t₀ a` of the circle such that for every
+`ν` the component `e ν a` is attached to the cylinder `c (φ ν) (i a)`, and the coordinates
+`(s, t)` of its attachment point satisfy `s - τ (φ ν) (i a) → s₀ a` and `t → t₀ a`. -/
+theorem exists_strictMono_parent_eq_optionMap_attachedIndex_eq [I.Boundaryless]
+    [CompactSpace M] [T2Space M] (hω : ω.IsClosed) {E₀ : ℝ} (x : ℕ → Trajectory σ γx γy β)
+    (hx : ∀ ν, (x ν).IsStable) (hE : ∀ ν, (x ν).energy ≤ E₀) {L : ℕ}
+    (c : ∀ ν, Fin L → Fin ((x ν).domain.length + 1)) (τ : ℕ → Fin L → ℝ)
+    (hlost : ∀ ε > 0, ∃ R ν₀, ∀ ν ≥ ν₀,
+      (x ν).energyOn (fun j ↦ {s | ∀ l, c ν l = j → R < |s - τ ν l|}) < ε) :
+    ∃ (φ : ℕ → ℕ) (k : ℕ) (p : Fin k → Option (Fin k))
+      (e : ∀ ν, Fin k ≃ {v // v ∉ range (x (φ ν)).domain.cylinders})
+      (i : Fin k → Fin L) (s₀ : Fin k → ℝ) (t₀ : Fin k → AddCircle (1 : ℝ)), StrictMono φ ∧
+      (∀ ν a, (x (φ ν)).domain.parent (e ν a) = (p a).map (e ν)) ∧
+      ∀ a, (∀ ν, (x (φ ν)).domain.attachedIndex (e ν a) = c (φ ν) (i a)) ∧
+        Tendsto (fun ν ↦ (OnePoint.cylinderCoord
+          ((x (φ ν)).domain.attachmentPoint (e ν a))).1 - τ (φ ν) (i a)) atTop (𝓝 (s₀ a)) ∧
+        Tendsto (fun ν ↦ (OnePoint.cylinderCoord
+          ((x (φ ν)).domain.attachmentPoint (e ν a))).2) atTop (𝓝 (t₀ a)) := by
+  obtain ⟨φ, k, p, e, hφ, he⟩ := exists_strictMono_forall_parent_eq_optionMap hω x hx hE
+  have hlost' (ε : ℝ) (hε : 0 < ε) : ∃ R ν₀, ∀ ν ≥ ν₀,
+      (x (φ ν)).energyOn (fun j ↦ {s | ∀ l, c (φ ν) l = j → R < |s - τ (φ ν) l|}) < ε := by
+    obtain ⟨R, ν₀, hR⟩ := hlost ε hε
+    exact ⟨R, ν₀, fun ν hν ↦ hR _ (hν.trans (hφ.id_le ν))⟩
+  obtain ⟨ψ, i, s₀, t₀, hψ, h⟩ := exists_strictMono_attachedIndex_eq_tendsto_cylinderCoord hω
+    (x ∘ φ) (fun ν ↦ hx (φ ν)) (fun ν ↦ c (φ ν)) (fun ν ↦ τ (φ ν)) hlost' fun ν ↦ e ν
+  exact ⟨φ ∘ ψ, k, p, fun ν ↦ e (ψ ν), i, s₀, t₀, hφ.comp hψ, fun ν ↦ he (ψ ν), h⟩
 
 end Trajectory
 
