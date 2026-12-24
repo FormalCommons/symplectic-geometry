@@ -836,8 +836,8 @@ composite (`regZeroSetSliceOrientationIso_def`) of
   by the exchange of the two factors with the Koszul sign `(-1)^(a b)`,
   `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`), as the precomposition with its inverse
   `Representation.orientationSplittingKoszulIso`, whose source is the monoidal product; then the
-  currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by `k ⊗ o(E_J)` the
-  twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
+  currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by
+  `k ⊗ o(E_J)` the twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
 * inside the twist by `k ⊗ o(E_I)`, the slice comparison
   `regZeroSetSliceNormalOrientationIso`;
 * the twist by `k ⊗ o(E_I)` moved back past the pullback along `ψ`.
