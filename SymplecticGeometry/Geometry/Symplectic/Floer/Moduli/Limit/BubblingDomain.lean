@@ -71,6 +71,8 @@ which is `attachTreesLift` read through the order of the points.
 * `chainAttachTreesLift_attachTreesInlPunctured`,
   `chainAttachTreesLift_chainAttachTreesInrPunctured`, `continuous_chainAttachTreesLift`: the glued
   map reads as the given maps on the pieces, and is continuous when they are.
+* `ext_chainAttachTrees`, `chainAttachTreesLift_unique`: maps on the punctured domain that agree
+  on the pieces are equal, so the glued map is the only one that reads as the given maps.
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
 
@@ -376,35 +378,55 @@ theorem disjoint_range_chainAttachTreesInrPunctured {x y : (i : Fin (k + 1)) × 
 variable {M : Type*} (f : (chain k).punctured → M) (g : (x : (i : Fin (k + 1)) × Z i) →
   GluedCurve (T x).data → M)
 
+/-- **Maps on the punctured domain of the domain of a bubbling limit are equal** when they agree
+on the image of the punctured domain of the chain and on the image of the glued curve of every
+tree. -/
+theorem ext_chainAttachTrees {u v : (chainAttachTrees Z T).punctured → M}
+    (hl : ∀ y, u ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y) =
+      v ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y))
+    (hr : ∀ x b, u (chainAttachTreesInrPunctured Z T x b) =
+      v (chainAttachTreesInrPunctured Z T x b)) :
+    u = v := by
+  funext p
+  have hp := mem_univ p
+  rw [← range_attachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured Z T] at hp
+  obtain ⟨y, rfl⟩ | hp := hp
+  · exact hl y
+  · obtain ⟨x, b, rfl⟩ := mem_iUnion.1 hp
+    exact hr x b
+
 /-- The condition at the marks, for the trees in the order of the points of attachment. -/
 private theorem chainAttachTreesLift_aux
-    (hfg : ∀ x, g x (Quotient.mk _ ((T x).marking.point none)) =
-      f ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1,
-        ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
-        (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩)
+    (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
+      g x (Quotient.mk _ ((T x).marking.point none)) =
+        f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t)))
     (a : Fin (Fintype.card ((i : Fin (k + 1)) × Z i))) :
     g ((Fintype.equivFin _).symm a)
         (Quotient.mk _ ((chainTrees Z T a).marking.point none)) =
-      f ⟨_, (chainAttachPoints Z).mk_point_mem_punctured a⟩ :=
-  (hfg _).trans (congrArg f (Subtype.ext
-    (congrArg (Quotient.mk _) (chainAttachPoints_point Z a).symm)))
+      f ⟨_, (chainAttachPoints Z).mk_point_mem_punctured a⟩ := by
+  obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective ((Fintype.equivFin _).symm a).2.val.2
+  have hst : ((((Fintype.equivFin _).symm a).2.val.1, t) : ℝ × AddCircle (1 : ℝ)) =
+      ((Fintype.equivFin _).symm a).2.val := Prod.ext rfl ht
+  refine (hfg _ hst).trans (congrArg f (Subtype.ext ?_))
+  rw [coe_cylinderPoint, ← chainCylindersEquiv_apply]
+  refine congrArg (Quotient.mk _) ?_
+  rw [chainAttachPoints_point, ← hst]
 
 /-- **A map on the punctured domain of the domain of a bubbling limit**, glued from a map `f` on
 the punctured domain of the chain and maps `g x` on the glued curves of the trees `T x`, where
-`g x` takes at the mark of `T x` the value of `f` at the point of coordinates `x.2` of the
-cylinder `x.1`. It is `attachTreesLift`, with the trees indexed by their points. -/
+`g x` takes at the mark of `T x` the value of `f` at the point `cylinderPoint x.1 (s, t)` of
+coordinates `x.2 = (s, t)`. It is `attachTreesLift`, with the trees indexed by their points. -/
 def chainAttachTreesLift
-    (hfg : ∀ x, g x (Quotient.mk _ ((T x).marking.point none)) =
-      f ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1,
-        ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
-        (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩) :
+    (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
+      g x (Quotient.mk _ ((T x).marking.point none)) =
+        f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t))) :
     (chainAttachTrees Z T).punctured → M :=
   (chain k).attachTreesLift (chainAttachPoints Z) (chainTrees Z T) f
     (fun a ↦ g ((Fintype.equivFin _).symm a)) (chainAttachTreesLift_aux Z T f g hfg)
 
-variable (hfg : ∀ x, g x (Quotient.mk _ ((T x).marking.point none)) =
-  f ⟨Quotient.mk _ ⟨chainCylindersEquiv k x.1, ((Complex.cylinderExp x.2.val : ℂ) : OnePoint ℂ)⟩,
-    (chain k).mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩)
+variable (hfg : ∀ x {s t : ℝ}, ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val →
+  g x (Quotient.mk _ ((T x).marking.point none)) =
+    f ((chain k).cylinderPoint (Fin.cast (by rw [length_chain]) x.1) (s, t)))
 
 /-- The glued map is `attachTreesLift` of the chain, with the trees in the order of the points of
 attachment. -/
@@ -434,6 +456,15 @@ theorem continuous_chainAttachTreesLift [TopologicalSpace M] (hf : Continuous f)
     (hg : ∀ x, Continuous (g x)) : Continuous (chainAttachTreesLift Z T f g hfg) := by
   rw [chainAttachTreesLift_def]
   exact (chain k).continuous_attachTreesLift _ _ _ _ _ hf fun _ ↦ hg _
+
+/-- **The glued map is the only map that reads as `f` on the punctured domain of the chain and as
+`g x` on the glued curve of every tree `T x`.** -/
+theorem chainAttachTreesLift_unique {u : (chainAttachTrees Z T).punctured → M}
+    (hl : ∀ y, u ((chain k).attachTreesInlPunctured (chainAttachPoints Z) (chainTrees Z T) y) =
+      f y)
+    (hr : ∀ x b, u (chainAttachTreesInrPunctured Z T x b) = g x b) :
+    u = chainAttachTreesLift Z T f g hfg :=
+  ext_chainAttachTrees Z T (by simp [hl]) (by simp [hr])
 
 end TrajectoryDomain
 

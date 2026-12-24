@@ -23,7 +23,17 @@ punctured domain, the first meets the image of `T a` only at the image of its ma
 of two trees are disjoint; so the maps glue, by Mathlib's `Set.liftCover`. These images are
 closed: each is the preimage of the image of a compact glued curve in the Hausdorff glued curve of
 the new domain. So the glued map is continuous, by Mathlib's `LocallyFinite.continuous` on this
-finite closed cover.
+finite closed cover. A map on the punctured domain of `D.attachTrees P T` is determined by its
+values on these pieces (`ext_attachTrees`), so the glued map is the only one that reads as `f` and
+as the maps `g a` (`attachTreesLift_unique`).
+
+The construction and its reading lemmas adapt Tau Ceti's `ContinuousMap.glueClosedEmbeddings`
+(its private underlying function and the lemmas `glueClosedEmbeddings_apply_left` and
+`glueClosedEmbeddings_apply_right`) from two closed embeddings to the finite family made of
+`attachTreesInlPunctured` and the maps `attachTreesInrPunctured a`; the extensionality and
+uniqueness lemmas adapt `ContinuousMap.ext_of_range_union_range` and
+`ContinuousMap.eq_glueClosedEmbeddings` in the same way. The continuity is proved differently
+here, by `LocallyFinite.continuous`.
 
 A map on the glued curve of a tree is in turn given by maps on its spheres that agree at the two
 points of each node, by Tau Ceti's `TauCeti.NodalGluing.GluedCurve.lift`, which is continuous
@@ -39,6 +49,9 @@ when they are (`TauCeti.NodalGluing.GluedCurve.continuous_lift`).
 * `attachTreesLift_attachTreesInlPunctured`, `attachTreesLift_attachTreesInrPunctured`: it reads
   as `f` and as `g a` on the pieces.
 * `continuous_attachTreesLift`: it is continuous when `f` and every `g a` are.
+* `ext_attachTrees`: maps on the punctured domain of `D.attachTrees P T` that agree on the pieces
+  are equal.
+* `attachTreesLift_unique`: the glued map is the only map that reads as `f` and as every `g a`.
 
 All names above are in the namespace `SymplecticGeometry.Floer.TrajectoryDomain`.
 
@@ -85,6 +98,21 @@ private theorem iUnion_cover : ⋃ i, cover D P T i = univ := by
   rw [← D.range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured P T,
     iUnion_option]
   rfl
+
+/-- **Maps on the punctured domain of a trajectory domain with trees attached are equal** when
+they agree on the image of the punctured domain of `D` and on the image of the glued curve of
+every tree. -/
+theorem ext_attachTrees {u v : (D.attachTrees P T).punctured → M}
+    (hl : ∀ y, u (D.attachTreesInlPunctured P T y) = v (D.attachTreesInlPunctured P T y))
+    (hr : ∀ a b, u (D.attachTreesInrPunctured P T a b) = v (D.attachTreesInrPunctured P T a b)) :
+    u = v := by
+  funext x
+  have hx := mem_univ x
+  rw [← D.range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured P T] at hx
+  obtain ⟨y, rfl⟩ | hx := hx
+  · exact hl y
+  · obtain ⟨a, b, rfl⟩ := mem_iUnion.1 hx
+    exact hr a b
 
 variable {D P T f g}
 
@@ -161,6 +189,14 @@ theorem continuous_attachTreesLift [TopologicalSpace M] (hf : Continuous f)
     cases i with
     | none => exact hf.comp (Homeomorph.continuous _)
     | some a => exact (hg a).comp (Homeomorph.continuous _)
+
+/-- **The glued map is the only map that reads as `f` on the punctured domain of `D` and as `g a`
+on the glued curve of every tree `T a`.** -/
+theorem attachTreesLift_unique {u : (D.attachTrees P T).punctured → M}
+    (hl : ∀ y, u (D.attachTreesInlPunctured P T y) = f y)
+    (hr : ∀ a b, u (D.attachTreesInrPunctured P T a b) = g a b) :
+    u = D.attachTreesLift P T f g hfg :=
+  D.ext_attachTrees P T (by simp [hl]) (by simp [hr])
 
 end TrajectoryDomain
 
