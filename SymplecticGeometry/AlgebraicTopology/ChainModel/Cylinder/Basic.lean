@@ -225,6 +225,30 @@ instance : OrderTop X.CylinderIdx where
 theorem top_eq_interval : (⊤ : X.CylinderIdx) = interval ⊤ :=
   (rfl)
 
+/-- Every stratum of the cylinder lies in `⊤ × Δ¹`: `le_top` in the form that `simp` reaches
+after `top_eq_interval`. -/
+@[simp]
+theorem le_interval_top (a : X.CylinderIdx) : a ≤ interval ⊤ :=
+  le_top
+
+/-- No stratum of the cylinder is strictly greater than `⊤ × Δ¹`: `not_top_lt` in the form that
+`simp` reaches after `top_eq_interval`. -/
+@[simp]
+theorem not_interval_top_lt (a : X.CylinderIdx) : ¬interval ⊤ < a :=
+  not_top_lt
+
+/-- A stratum of the cylinder is not strictly below `⊤ × Δ¹` exactly when it is `⊤ × Δ¹`:
+`not_lt_top_iff` in the form that `simp` reaches after `top_eq_interval`. -/
+@[simp]
+theorem not_lt_interval_top_iff {a : X.CylinderIdx} : ¬a < interval ⊤ ↔ a = interval ⊤ :=
+  not_lt_top_iff
+
+example (a : X.CylinderIdx) : a ≤ ⊤ := by simp
+
+example (a : X.CylinderIdx) : ¬⊤ < a := by simp
+
+example (a : X.CylinderIdx) : ¬a < ⊤ ↔ a = ⊤ := by simp
+
 /-- The strata of the cylinder are those of `X`, twice, and the faces of its triangulating
 complex: `s × Δ¹` goes to the first summand, `s × {0}` to the second and `σ × {1}` to the
 third. -/
@@ -672,6 +696,12 @@ theorem cylinder_idx_le_iff {c d : X.cylinder.Idx} : c ≤ d ↔ @LE.le X.Cylind
 @[simp]
 theorem cylinder_idx_lt_iff {c d : X.cylinder.Idx} : c < d ↔ @LT.lt X.CylinderIdx _ c d :=
   Iff.rfl
+
+example (c : X.cylinder.Idx) : c ≤ ⊤ := by simp
+
+example (c : X.cylinder.Idx) : ¬⊤ < c := by simp
+
+example (c : X.cylinder.Idx) : ¬c < ⊤ ↔ c = ⊤ := by simp
 
 /-- The subcomplexes of the strata of the cylinder of a cell are given by `cylinderSubcomplex`. -/
 @[simp]
