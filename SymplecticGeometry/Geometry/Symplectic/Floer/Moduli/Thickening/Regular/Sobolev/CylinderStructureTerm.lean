@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereStructureDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowStructureDeriv
 
 /-!
 # The motion of the structure and the Hamiltonian on a cylinder of a variation
