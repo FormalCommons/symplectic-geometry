@@ -53,6 +53,8 @@ cross ratios of the clutching are read off from those of the two trees:
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inr`: the nodes of the two trees
   stay where they are.
+* `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_clutch_inl`: a component of `C₁` has the
+  same special points in the clutching as in `C₁`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inl_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inl_inl_inl_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.isBetween_serreGraph_clutch_inr_inr_iff`,
@@ -194,6 +196,21 @@ theorem flagPoint_clutch_some_inr (f : C₂.Flag) (b : Bool) :
   rw [clutch_data, NodalGluing.flagPoint_clutch_some_inr]
   -- The two sides agree once `Sigma.map` is unfolded.
   rfl
+
+/-- **The special points of a component of `C₁` in the clutching** are its special points in
+`C₁`: the glued mark `none` becomes a point of the new node. -/
+theorem specialPoints_clutch_inl (u : C₁.V) :
+    (C₁.clutch C₂).marking.specialPoints (.inl u) = C₁.marking.specialPoints u := by
+  rw [clutch_marking, Marking.specialPoints_selfClutch]
+  ext x
+  simp only [Marking.mem_specialPoints_iff, flagPointSet_sum, Sum.exists, Option.exists,
+    Fin.exists_fin_two, Marking.point_sumClutch_inl_inl, Marking.point_sumClutch_inl_inr,
+    Marking.point_sumClutch_inr_zero, Marking.point_sumClutch_inr_one, mem_union, mem_image,
+    Sigma.map, id_eq, Sum.inl.injEq, reduceCtorEq, false_and, and_false, exists_false, or_false,
+    heq_eq_eq, Sigma.ext_iff]
+  refine or_congr ⟨?_, fun h ↦ ⟨_, h, rfl, rfl⟩⟩ or_comm
+  rintro ⟨⟨_, _⟩, hy, rfl, rfl⟩
+  exact hy
 
 /-- **The clutching of two trees of spheres is stable exactly when both trees are.** -/
 theorem isStable_clutch_iff [Fintype L₁] [Fintype L₂] :
