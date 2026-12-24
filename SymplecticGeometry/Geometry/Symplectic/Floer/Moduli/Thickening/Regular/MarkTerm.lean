@@ -703,6 +703,14 @@ theorem compMarkTermLinearMap_apply {F : Type*} [NormedAddCommGroup F] [NormedSp
     x.compMarkTermLinearMap w α T u s z e = (T ∘L x.markTerm w α e u s z y : ℂ →L[ℝ] F) :=
   (rfl)
 
+theorem compMarkTermLinearMap_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {y : M} (T : TangentSpace I y →L[ℝ] F) (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    x.compMarkTermLinearMap w α T u s z =
+      (ContinuousLinearMap.compL ℝ ℂ E F T).toLinearMap ∘ₗ x.markTermLinearMap w α u s z y :=
+  (rfl)
+
 /-- **The regular term of a datum on a cylinder**, for a vector `e`, a map `u` and a simplex
 coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates `p`: the
 frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus the
