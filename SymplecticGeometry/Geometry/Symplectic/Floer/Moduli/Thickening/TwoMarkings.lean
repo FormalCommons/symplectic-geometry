@@ -10,6 +10,7 @@ import Mathlib.Topology.Sequences
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stability
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.TwoMarkings
+import SymplecticGeometry.Logic.Embedding.Cover
 
 /-!
 # Two markings of one sequence of marked thickened trajectories
@@ -19,7 +20,8 @@ Two classes of marked thickened trajectories with the same image in `thickenedMo
 of its marks, along embeddings `e : Fin r' ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover
 `Fin k` (`SymplecticGeometry.Floer.markedThickenedModuli.exists_restrictMarks_eq_and_eq`). For two
 sequences `c ν` and `c' ν` of such classes, the covering condition bounds `k` by `r' + s`, so only
-finitely many triples `(k, e, e')` occur, and one of them occurs for infinitely many `ν`. Along
+finitely many triples `(k, e, e')` occur, and one of them occurs for infinitely many `ν`
+(`Function.Embedding.exists_strictMono_of_forall_exists_cover`). Along
 those `ν`, the merged classes have one `k`, `e` and `e'`
 (`markedThickenedModuli.exists_strictMono_restrictMarks_eq_and_eq`).
 
@@ -128,29 +130,16 @@ theorem exists_strictMono_restrictMarks_eq_and_eq (c : ℕ → markedThickenedMo
       (hd' : ∀ ν, d ν ∈ restrictMarksSet e'),
       StrictMono φ ∧ k ≤ r' + s ∧ (∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t) ∧
         ∀ ν, restrictMarks ⟨d ν, hd ν⟩ = c (φ ν) ∧ restrictMarks ⟨d ν, hd' ν⟩ = c' (φ ν) := by
-  -- The triples: a number `k ≤ r' + s` and two embeddings into `Fin k`.
-  let T := Σ k : Fin (r' + s + 1), (Fin r' ↪ Fin k) × (Fin s ↪ Fin k)
-  -- The triple `t` merges `c ν` and `c' ν`.
-  let P : ℕ → T → Prop := fun ν t ↦ ∃ (d : markedThickenedModuli σ p q β h 𝔰 A t.1)
-    (hd : d ∈ restrictMarksSet t.2.1) (hd' : d ∈ restrictMarksSet t.2.2),
-    restrictMarks ⟨d, hd⟩ = c ν ∧ restrictMarks ⟨d, hd'⟩ = c' ν
-  have hP : ∀ ν, ∃ t : T, P ν t ∧ ∀ u, (∃ i, t.2.1 i = u) ∨ ∃ j, t.2.2 j = u := by
-    intro ν
-    obtain ⟨k, e, e', d, hd, hd', hdc, hdc', he⟩ := exists_restrictMarks_eq_and_eq _ _ (hcc' ν)
-    have hk : k ≤ r' + s := by
-      have hsurj : Function.Surjective (Sum.elim e e') := fun u ↦ by
-        rcases he u with ⟨i, hi⟩ | ⟨j, hj⟩
-        exacts [⟨.inl i, hi⟩, ⟨.inr j, hj⟩]
-      simpa using Fintype.card_le_of_surjective _ hsurj
-    exact ⟨⟨⟨k, by omega⟩, e, e'⟩, ⟨d, hd, hd', hdc, hdc'⟩, he⟩
-  choose F hF hFcov using hP
-  obtain ⟨t, ht⟩ := Finite.exists_infinite_fiber F
-  obtain ⟨φ, hφ, hφt⟩ := extraction_of_frequently_atTop (P := fun ν ↦ F ν = t)
-    (Nat.frequently_atTop_iff_infinite.2 (Set.infinite_coe_iff.1 ht))
-  have hPt : ∀ ν, P (φ ν) t := fun ν ↦ hφt ν ▸ hF (φ ν)
-  choose d hd hd' hdc hdc' using hPt
-  refine ⟨φ, t.1, t.2.1, t.2.2, d, hd, hd', hφ, Nat.lt_succ_iff.1 t.1.isLt,
-    hφt 0 ▸ hFcov (φ 0), fun ν ↦ ⟨hdc ν, hdc' ν⟩⟩
+  -- One triple `(k, e, e')` merges `c ν` and `c' ν` along a subsequence.
+  obtain ⟨φ, k, e, e', hφ, hk, he, hP⟩ :=
+    Function.Embedding.exists_strictMono_of_forall_exists_cover (P := fun ν k e e' ↦
+      ∃ (d : markedThickenedModuli σ p q β h 𝔰 A k) (hd : d ∈ restrictMarksSet e)
+        (hd' : d ∈ restrictMarksSet e'),
+        restrictMarks ⟨d, hd⟩ = c ν ∧ restrictMarks ⟨d, hd'⟩ = c' ν) fun ν ↦ by
+      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', he⟩ := exists_restrictMarks_eq_and_eq _ _ (hcc' ν)
+      exact ⟨k, e, e', ⟨d, hd, hd', hdc, hdc'⟩, he⟩
+  choose d hd hd' hdc hdc' using hP
+  exact ⟨φ, k, e, e', d, hd, hd', hφ, hk, he, fun ν ↦ ⟨hdc ν, hdc' ν⟩⟩
 
 variable {m k : ℕ} {e : Fin m ↪ Fin k}
 
