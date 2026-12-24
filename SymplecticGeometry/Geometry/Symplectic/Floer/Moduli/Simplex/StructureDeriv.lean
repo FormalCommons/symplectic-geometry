@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
@@ -20,7 +21,8 @@ Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex
 `orderPolytope (Fin n)`. For a time `s₀` and a point `q` of `M`, follow the
 flow line `Floer.SimplexFlowLine.through c _` of a point `c` of the simplex to its point at time
 `s₀`, and take there the structure of `σ` at `q`. This file shows that the resulting endomorphism
-of `T_q M` depends smoothly on `c`, and that its derivatives anticommute with it.
+of `T_q M` depends smoothly on `c`, that its derivatives anticommute with it, and that these
+derivatives depend smoothly on `q`.
 
 ## Main definitions
 
@@ -44,6 +46,13 @@ of `T_q M` depends smoothly on `c`, and that its derivatives anticommute with it
   derivative `J̇ = σ.flowStructureDeriv s₀ q c₀ ċ` anticommutes with the structure `J` at `c₀`,
   `J̇ ∘L J = -(J ∘L J̇)`, since `J ∘L J = -1` on the whole simplex
   (`HasFDerivWithinAt.mul_apply_add_apply_mul_eq_zero`).
+* `Floer.JHSimplex.contMDiff_flowStructureDeriv`: for fixed `s₀`, `c₀` and `ċ`, the derivatives
+  `σ.flowStructureDeriv s₀ q c₀ ċ` are smooth in `q`, as a section of the bundle of endomorphisms
+  of `TM`; `Floer.JHSimplex.contMDiff_flowStructureDeriv_tangentBundle` gives the same as a
+  smooth map of `TM` to itself. In the chart at a point of `M`, the derivative is the derivative
+  within the simplex, in the starting point, of the structures read in the chart, which are
+  jointly smooth in the starting point and the point of the chart; such a derivative is smooth
+  in the other variable (`ContDiffWithinAt.fderivWithin''`).
 
 ## References
 
@@ -53,7 +62,7 @@ of `T_q M` depends smoothly on `c`, and that its derivatives anticommute with it
 
 public section
 
-open Set TauCeti
+open Bundle Set TauCeti
 open scoped Manifold Topology
 
 namespace SymplecticGeometry.Floer.JHSimplex
@@ -146,6 +155,98 @@ theorem flowStructureDeriv_comp_toEndomorphism (σ : JHSimplex ω n) (s₀ : ℝ
   rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def] at h
   rw [← flowStructure_of_mem σ s₀ q hc₀]
   exact eq_neg_of_add_eq_zero_left (by rwa [add_comm] at h)
+
+/-- In the tangent coordinates at `α` of a point `q` of the source of the chart at `α`, the
+derivative of the structure along the flow lines is the derivative within the simplex, in the
+starting point, of the structures along the flow lines read in the chart at `α`. -/
+private theorem inCoordinates_flowStructureDeriv (σ : JHSimplex ω n) (s₀ : ℝ) {α q : M}
+    (hq : q ∈ (extChartAt I α).source) {c₀ : Fin n → ℝ} (hc₀ : c₀ ∈ orderPolytope (Fin n))
+    (ċ : Fin n → ℝ) :
+    ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α q α q
+        (σ.flowStructureDeriv s₀ q c₀ ċ) =
+      fderivWithin ℝ (fun c ↦ Floer.almostComplexInChartAt I α
+        (fun c x ↦ (σ.J (SimplexFlowLine.curveThrough s₀ c)).almostComplexStructureAt x)
+        (c, extChartAt I α q)) (orderPolytope (Fin n)) c₀ ċ := by
+  set L := (trivializationAt E (TangentSpace I) α).continuousLinearMapAt ℝ q
+  set L' := (trivializationAt E (TangentSpace I) α).symmL ℝ q
+  -- Reading an endomorphism of `T_q M` in the tangent coordinates at `α` is linear.
+  set Φ : (E →L[ℝ] E) →L[ℝ] (E →L[ℝ] E) :=
+    ContinuousLinearMap.compL ℝ E E E L ∘L (ContinuousLinearMap.compL ℝ E E E).flip L'
+  have hΦ : ∀ A, Φ A = ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I)
+      α q α q A := fun A ↦ by
+    ext v
+    simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply]
+    -- `Φ A` is `L ∘L A ∘L L'` by the definitions of `compL` and `flip`.
+    rfl
+  -- On the simplex, the reading in the chart at `α` is `Φ` of the structure along the flow lines.
+  have hEq : EqOn (fun c ↦ Floer.almostComplexInChartAt I α
+      (fun c x ↦ (σ.J (SimplexFlowLine.curveThrough s₀ c)).almostComplexStructureAt x)
+      (c, extChartAt I α q)) (Φ ∘ σ.flowStructure s₀ q) (orderPolytope (Fin n)) := fun c hc ↦ by
+    dsimp only
+    rw [Function.comp_apply, hΦ, Floer.almostComplexInChartAt_extChartAt hq,
+      SimplexFlowLine.curveThrough_of_mem s₀ hc,
+      SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt,
+      flowStructure_of_mem σ s₀ q hc]
+  rw [((Φ.hasFDerivAt.comp_hasFDerivWithinAt c₀
+    (σ.hasFDerivWithinAt_flowStructure s₀ q hc₀)).congr' hEq hc₀).fderivWithin
+      (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty c₀ hc₀),
+    ContinuousLinearMap.comp_apply, hΦ]
+
+/-- **The derivative of the structure along the flow lines is smooth in the point of `M`.** For a
+time `s₀`, a starting point `c₀` and a direction `ċ`, the endomorphisms
+`σ.flowStructureDeriv s₀ q c₀ ċ` of `T_q M` form a smooth section of the bundle of endomorphisms
+of `TM`. -/
+theorem contMDiff_flowStructureDeriv (σ : JHSimplex ω n) (s₀ : ℝ) (c₀ ċ : Fin n → ℝ) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun q : M ↦
+      TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) q
+        (σ.flowStructureDeriv s₀ q c₀ ċ) := by
+  by_cases hc₀ : c₀ ∈ orderPolytope (Fin n)
+  swap
+  · -- Off the simplex, which is closed, the derivative within it is `0`.
+    refine (Bundle.contMDiff_zeroSection ℝ _).congr fun q ↦ ?_
+    rw [flowStructureDeriv_def, fderivWithin_zero_of_notMem_closure
+      (by rwa [isClosed_orderPolytope.closure_eq])]
+    rfl
+  intro q₀
+  rw [contMDiffAt_hom_bundle]
+  refine ⟨contMDiffAt_id, ?_⟩
+  -- The structures along the flow lines, read in the chart at `q₀`, are smooth on the simplex
+  -- times the chart target; so is their derivative within the simplex in the starting point.
+  set F := Floer.almostComplexInChartAt I q₀
+    (fun c x ↦ (σ.J (SimplexFlowLine.curveThrough s₀ c)).almostComplexStructureAt x)
+  have hF : ContDiffOn ℝ (⊤ : ℕ∞) F (orderPolytope (Fin n) ×ˢ (extChartAt I q₀).target) :=
+    σ.contDiffOn_almostComplexInChartAt_J_comp (SimplexFlowLine.contDiffOn_coe_curveThrough s₀) q₀
+  have hD : ContDiffWithinAt ℝ (⊤ : ℕ∞)
+      (fun x ↦ fderivWithin ℝ (fun c ↦ F (c, x)) (orderPolytope (Fin n)) c₀ ċ)
+      (extChartAt I q₀).target (extChartAt I q₀ q₀) := by
+    refine ContDiffWithinAt.clm_apply ?_ contDiffWithinAt_const
+    refine ContDiffWithinAt.fderivWithin'' (f := fun x c ↦ F (c, x)) (g := fun _ ↦ c₀)
+      (n := (⊤ : ℕ∞)) ?_ contDiffWithinAt_const
+      (Filter.Eventually.of_forall fun _ ↦ uniqueDiffOn_convex convex_orderPolytope
+        interior_orderPolytope_nonempty c₀ hc₀) (by simp)
+      (Filter.mem_of_superset self_mem_nhdsWithin (image_subset_iff.2 fun _ _ ↦ hc₀))
+    rw [insert_eq_of_mem (mem_extChartAt_target q₀)]
+    exact (hF.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
+      fun _ (hp : _ ∈ (extChartAt I q₀).target ×ˢ orderPolytope (Fin n)) ↦ ⟨hp.2, hp.1⟩) _
+      ⟨mem_extChartAt_target q₀, hc₀⟩
+  have hext : ContMDiffOn I 𝓘(ℝ, E) (⊤ : ℕ∞) (extChartAt I q₀) (extChartAt I q₀).source := by
+    rw [extChartAt_source I]
+    exact contMDiffOn_extChartAt
+  refine ((hD.comp_contMDiffWithinAt (hext q₀ (mem_extChartAt_source q₀))
+    fun _ hy ↦ (extChartAt I q₀).map_source hy).contMDiffAt
+      (extChartAt_source_mem_nhds (I := I) q₀)).congr_of_eventuallyEq ?_
+  filter_upwards [extChartAt_source_mem_nhds (I := I) q₀] with q hq
+  exact inCoordinates_flowStructureDeriv σ s₀ hq hc₀ ċ
+
+/-- **The derivative of the structure along the flow lines, applied to tangent vectors, is
+smooth.** For a time `s₀`, a starting point `c₀` and a direction `ċ`, the map
+`w ↦ (w.proj, σ.flowStructureDeriv s₀ w.proj c₀ ċ w.snd)` of `TM` to itself is smooth. -/
+theorem contMDiff_flowStructureDeriv_tangentBundle (σ : JHSimplex ω n) (s₀ : ℝ)
+    (c₀ ċ : Fin n → ℝ) :
+    ContMDiff I.tangent I.tangent (⊤ : ℕ∞) fun w : TangentBundle I M ↦
+      (⟨w.proj, σ.flowStructureDeriv s₀ w.proj c₀ ċ w.snd⟩ : TangentBundle I M) :=
+  ((σ.contMDiff_flowStructureDeriv s₀ c₀ ċ).comp
+    (contMDiff_proj (TangentSpace I))).clm_bundle_apply contMDiff_id
 
 end SymplecticGeometry.Floer.JHSimplex
 
