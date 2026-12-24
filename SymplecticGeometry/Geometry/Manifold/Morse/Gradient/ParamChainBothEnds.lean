@@ -22,10 +22,9 @@ their orbit by a small time, and its last exit point moves along its own orbit b
 
 This file proves this by putting together the two ends: the time at box `0` vanishes because
 the orbit of the entrance point meets the slice `y₀ + H₀` at one small time only
-(`SymplecticGeometry.BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff`), as in
-`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`;
-then the first point is that of the chain moved by `BoxChainData.Chains.flowMove`, and the
-uniqueness with the last exit moved,
+(`BoxChainData.IsGluingTower.exists_forall_flowMove_eq_of_readStable_mem`); then the first
+point is that of the chain moved by `BoxChainData.Chains.flowMove`, and the uniqueness with the
+last exit moved,
 `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le`,
 applies.
 
@@ -44,7 +43,7 @@ public section
 
 universe u
 
-open Bundle Metric Set Topology TauCeti
+open Bundle Metric Set Topology
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -127,25 +126,12 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem_of_norm_s
           ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
   obtain ⟨ε₀, hε₀, N, hN, η, hη, δ, hδ, huniq⟩ :=
     ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le hU hz₀ hzρ hz₀0 hzU hH
-  obtain ⟨ε₁, hε₁, U, hUo, heU, t₀, -, -, ht₀⟩ :=
-    D.exists_continuousOn_readStable_flowMove_mem_iff hy₀t hd hH₀
-  refine ⟨min ε₀ ε₁, lt_min hε₀ hε₁, N, hN, U, hUo.mem_nhds heU, η, hη, δ, hδ,
-    fun q hq q' hq' hqδ hq'T hqη hqH hq'H hqU hqN t htk htε hPq ↦ ?_⟩
-  have hiff := (ht₀ (P q) hqU).2.2
-  -- The entrance points into box `0` of `P q` and of `P q'` lie on the slice `y₀ + H₀`.
-  have hq0 : (D.B 0).readStable ((P q).2.2 0).1 - y₀ ∈ H₀ := hS₀ (ht.readStable_mem_of_mem q hq)
-  have hq'0 :
-      (D.B 0).readStable (((P q).flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ := by
-    have := hS₀ (ht.readStable_mem_of_mem q' hq')
-    rwa [hPq] at this
-  -- So the orbit of the first meets the slice at the times `0` and `t 0`, and `t 0` vanishes.
-  have ht0 : t 0 = 0 := by
-    have h0 : (0 : ℕ → ℝ) 0 = t₀ ((P q).2.2 0).1 :=
-      (hiff 0 (by rw [Pi.zero_apply, abs_zero]; exact hε₁)).1 (by rwa [Chains.flowMove_zero])
-    rw [(hiff t ((htε 0).trans_le (min_le_right _ _))).1 hq'0, ← h0, Pi.zero_apply]
-  -- Then `P q'` is `P q` moved by `t`, with the last exit moved by `t (k + 1)` only.
-  rw [ht0, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
-    Prod.mk.eta] at hPq
+  obtain ⟨ε₁, hε₁, N₀, hN₀, hslice⟩ :=
+    ht.exists_forall_flowMove_eq_of_readStable_mem hy₀t hd hH₀ hS₀
+  refine ⟨min ε₀ ε₁, lt_min hε₀ hε₁, N, hN, N₀, hN₀, η, hη, δ, hδ,
+    fun q hq q' hq' hqδ hq'T hqη hqH hq'H hq0 hqN t htk htε hPq ↦ ?_⟩
+  -- The time at box `0` vanishes, so `P q'` is `P q` moved by `t`.
+  obtain ⟨ht0, hPq⟩ := hslice q hq q' hq' hq0 t ((htε 0).trans_le (min_le_right _ _)) hPq
   exact huniq q hq q' hq' hqδ hq'T hqη hqH hq'H hqN t ht0 htk
     (fun j ↦ (htε j).trans_le (min_le_left _ _)) hPq
 
