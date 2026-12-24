@@ -175,6 +175,7 @@ theorem Homotopic.collaredTrans {z : X} (p : Path x y) (q : Path y z) :
 
 /-- The homotopy of constant maps along a path, run backwards, is the homotopy of constant maps
 along the reversed path. -/
+@[simp]
 theorem toHomotopyConst_symm {Y : Type*} [TopologicalSpace Y] (p : Path x y) :
     (p.toHomotopyConst (Y := Y)).symm = p.symm.toHomotopyConst := by
   ext
