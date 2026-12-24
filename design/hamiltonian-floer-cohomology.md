@@ -967,8 +967,10 @@ final theorem does not use them.
    `0, …, n`. What it asks at box `j + 1`:
    - the Morse data: `c (j + 1)`, `c (j + 2)` critical, the chart
      hypotheses `hρq`, `hU` at box `j` and `hρq'`, `hS'` at box `j + 1`,
-     `hread`, `IsBoxSemiflow`, the continuity of `Φ`, and `hSs`, `hUu` at
-     box `j + 1`, as indexed families of hypotheses;
+     `hread`, the continuity of `Φ`, and `hSs`, `hUu` at box `j + 1`, as
+     indexed families of hypotheses, and `hflow`: `IsBoxFlow (D.Φ (j + 1)) δ`
+     for every small enough `δ > 0`, a hypothesis of its own, apart from the
+     box estimates below;
    - the broken trajectory: a point of the orbit from `c (j + 1)` to
      `c (j + 2)`, for each `j`. The induction picks on it the exit vector
      `z j` of box `j`, close enough to `c (j + 1)` for `hzδ` and `hzρ`,
