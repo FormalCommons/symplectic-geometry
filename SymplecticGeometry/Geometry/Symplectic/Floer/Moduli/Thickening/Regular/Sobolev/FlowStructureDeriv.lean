@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Struct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineVariation
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
 /-!
 # The structure of a flow line along a variation of a thickened Floer trajectory
