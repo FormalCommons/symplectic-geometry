@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Category.TopCat.Basic
+public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
@@ -28,6 +28,12 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
   `TopCat.of Z`, so that it can be passed where an action on an object of `TopCat` is expected.
   The inclusion `TopCat.ofHom (ContinuousMap.subtypeVal Z)` is equivariant for it
   (`TopCat.ofHom_subtypeVal_restrictAction`).
+
+## Main results
+
+* `TopCat.mapsTo_map_obj_of_apply_eq`: if `q ∘ ρ g = q` for every `g`, then each `ρ g` maps the
+  preimage under `q` of an open into itself; `TopCat.restrictPreimage_restrictAction_apply`: the
+  restriction of `q` to such a preimage is invariant under the restricted action.
 -/
 
 public section
@@ -119,6 +125,24 @@ theorem ofHom_subtypeVal_restrictAction (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y)
     (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (z : TopCat.of Z) :
     ofHom (ContinuousMap.subtypeVal Z) (restrictAction ρ Z hZ g z) =
       ρ g (ofHom (ContinuousMap.subtypeVal Z) z) := (rfl)
+
+open TopologicalSpace
+
+/-- If `q ∘ ρ g = q` for every `g`, then each `ρ g` maps the preimage under `q` of an open `U` of
+`X` into itself. -/
+theorem mapsTo_map_obj_of_apply_eq {M : Type*} [Monoid M] {X : TopCat.{u}} {ρ : M →* (Y ≃ₜ Y)}
+    (q : Y ⟶ X) (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X) (g : M) :
+    Set.MapsTo (ρ g) ((Opens.map q).obj U : Set Y) ((Opens.map q).obj U) :=
+  Function.Semiconj.mapsTo_preimage (f := q) (fb := id) (hq g) (Set.mapsTo_id _)
+
+/-- If `q ∘ ρ g = q` for every `g`, then the restriction `q⁻¹ U → U` of `q` to the preimage of an
+open `U` of `X` is invariant under the restricted action of `G` on `q⁻¹ U`. -/
+theorem restrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} (q : Y ⟶ X)
+    (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X) (g : G) (w : TopCat.of ((Opens.map q).obj U)) :
+    (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (restrictAction ρ _ (mapsTo_map_obj_of_apply_eq q hq U) g w) =
+      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) w :=
+  Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
 
 end TopCat
 

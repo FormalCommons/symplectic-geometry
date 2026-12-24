@@ -43,6 +43,8 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree`: a rooted tree of bubble levels.
+* `SymplecticGeometry.Floer.BubbleLevelTree.recenter`: the same tree with its root pinned to
+  another point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData`: the nodes of its tree of spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.treeCurve`: its tree of spheres, with its mark at
   `∞` of the root's sphere.
@@ -60,6 +62,8 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
   parent `j` joins the point `w i` of the sphere of `j` to the point `∞` of the sphere of `i`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.notMem_flagPointSet_nodeData`: the point `∞` of the
   root's sphere is not a node point.
+* `SymplecticGeometry.Floer.BubbleLevelTree.forall_infty_eq_recenter_iff`: maps on the spheres
+  of the levels that agree at the nodes do so for the tree pinned at another point too.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isTree_serreGraph_nodeData`: the components and
   nodes form a tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.specialPoints_treeCurve`: the special points of the
@@ -226,6 +230,83 @@ theorem isTree_serreGraph_nodeData : (serreGraph T.nodeData).IsTree := by
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hcard]
   have : 0 < Fintype.card T.ι := Fintype.card_pos_iff.2 ⟨T.root⟩
   omega
+
+section recenter
+
+open Classical in
+/-- **A rooted tree of bubble levels with its root pinned to another point** `w₁`: the same
+levels, root, parent map and bubbling points of the levels other than the root, with the value of
+`w` at the root changed from `w₀` to `w₁`. The root has no parent, so only the pinned value
+changes. A family of levels `TauCeti.SmoothTwoForm.BubbleTreeLevels`, whose tree is pinned at the
+point of the first rescaling at which its root is found, gives in this way a tree pinned at `0`,
+as a bubbling limit `SymplecticGeometry.Floer.BubblingLimit` holds at each point of attachment.
+
+It is reducible, so that the levels of `T.recenter w₁` are seen to be those of `T`, and maps on
+the levels of `T`, such as spheres, serve as maps on those of `T.recenter w₁`. -/
+abbrev recenter (w₁ : ℝ × ℝ) : BubbleLevelTree w₁ where
+  ι := T.ι
+  root := T.root
+  parent := T.parent
+  parent_eq_none_iff := T.parent_eq_none_iff
+  wellFounded_parent := T.wellFounded_parent
+  w := Function.update T.w T.root w₁
+  w_root := Function.update_self _ _ _
+  injOn_w j := (T.injOn_w j).congr fun i hi ↦
+    (Function.update_of_ne (fun h ↦ by simp [h] at hi) _ _).symm
+
+variable (w₁ : ℝ × ℝ)
+
+@[simp]
+theorem recenter_root : (T.recenter w₁).root = T.root :=
+  rfl
+
+@[simp]
+theorem recenter_parent : (T.recenter w₁).parent = T.parent :=
+  rfl
+
+open Classical in
+theorem recenter_w : (T.recenter w₁).w = Function.update T.w T.root w₁ :=
+  rfl
+
+/-- The bubbling point of a level other than the root does not change under `recenter`. -/
+theorem recenter_w_of_ne {i : T.ι} (hi : i ≠ T.root) : (T.recenter w₁).w i = T.w i :=
+  by classical exact Function.update_of_ne hi _ _
+
+/-- The bubbling point of a level with a parent does not change under `recenter`. -/
+theorem recenter_w_of_parent_eq_some {i j : T.ι} (h : T.parent i = some j) :
+    (T.recenter w₁).w i = T.w i :=
+  T.recenter_w_of_ne w₁ fun hi ↦ by simp [hi] at h
+
+open Classical in
+/-- Pinning the root of a tree to the point at which it is pinned gives the same tree. -/
+@[simp]
+theorem recenter_self : T.recenter w₀ = T :=
+  BubbleLevelTree.ext rfl .rfl .rfl <| heq_of_eq <|
+    Function.update_eq_self_iff.2 T.w_root.symm
+
+open Classical in
+/-- Pinning the root twice is pinning it to the second point. -/
+@[simp]
+theorem recenter_recenter (w₂ : ℝ × ℝ) : (T.recenter w₁).recenter w₂ = T.recenter w₂ :=
+  BubbleLevelTree.ext rfl .rfl .rfl <| heq_of_eq <| Function.update_idem (f := T.w) _ _
+
+/-- **Pinning the root does not change how spheres are attached**: maps `u a` on the spheres of
+the levels in which each child's sphere takes at `∞` the value of its parent's sphere at the point
+`w` of the child, the hypothesis of `lift`, are such maps for `T.recenter w₁` exactly when they are
+for `T`. -/
+theorem forall_infty_eq_recenter_iff {M : Type*} {u : T.ι → OnePoint ℂ → M} :
+    (∀ {a b : (T.recenter w₁).ι}, (T.recenter w₁).parent a = some b →
+        u a ∞ = u b (equivRealProdCLM.symm ((T.recenter w₁).w a) : ℂ)) ↔
+      ∀ {a b : T.ι}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ) := by
+  constructor
+  · intro hu a b h
+    rw [← T.recenter_w_of_parent_eq_some w₁ h]
+    exact hu h
+  · intro hu a b h
+    rw [T.recenter_w_of_parent_eq_some w₁ h]
+    exact hu h
+
+end recenter
 
 section lift
 
