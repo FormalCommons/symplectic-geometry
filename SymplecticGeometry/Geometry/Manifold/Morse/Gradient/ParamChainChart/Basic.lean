@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChar
 import SymplecticGeometry.Data.Fin.Tuple.Set
 public import SymplecticGeometry.Data.Fin.Tuple.PadEnds
 import TauCeti.Topology.Homeomorph.CompactQuotient
+import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.Topology.Homeomorph.Closure
 
 /-!
@@ -606,12 +607,12 @@ parametrization of chains through `n + 1` boxes by the cube
 `τ ∈ [0, a'] ^ (n + 1)`, `τ 0 = 0` if `bs`, `τ n = 0` if `be`, `y ∈ S₀` and `v ∈ K`; at an end
 with a box one takes `K = {0}`.
 
-Then `(τ, y, v) ↦ P (Fin.padEnds bs.toNat τ, y, v)` is a homeomorphism `e` from
-`[0, a'] ^ k × S₀ × K` onto `P '' F`: the box parameters of `e (τ, y, v)` are `τ` with a `0` put
-first if `bs` and last if `be`. At each index `i` where these box parameters are positive, the
-piece `i` of `e (τ, y, v)` is a piece of box time `-Real.log` of that parameter, and the
-parameter vanishes exactly when that piece enters on the stable set and leaves on the unstable
-set of the critical point `c (i + 1)`. -/
+Then `(τ, y, v) ↦ P (Fin.padEnds _ τ, y, v)`, with `τ` shifted by `bs.toNat` places, is a
+homeomorphism `e` from `[0, a'] ^ k × S₀ × K` onto `P '' F`: the box parameters of `e (τ, y, v)`
+are `τ` with a `0` put first if `bs` and last if `be`. At each index `i` where these box
+parameters are positive, the piece `i` of `e (τ, y, v)` is a piece of box time `-Real.log` of
+that parameter, and the parameter vanishes exactly when that piece enters on the stable set and
+leaves on the unstable set of the critical point `c (i + 1)`. -/
 theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] {n : ℕ} {a : ℝ}
     {S : Set Y} {G : Set (Chains M (n + 1))}
     {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)}
@@ -622,37 +623,39 @@ theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] 
     ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S₀ ×ˢ K) : Set _) ≃ₜ
         P '' {q | q.1 ∈ univ.pi (fun _ ↦ Icc 0 a') ∧ (bs = true → q.1 0 = 0) ∧
           (be = true → q.1 (Fin.last n) = 0) ∧ q.2.1 ∈ S₀ ∧ q.2.2 ∈ K},
-      ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds bs.toNat q.val.1, q.val.2) ∧
-        (e q : Chains M (n + 1)).2.1 = Fin.padEnds bs.toNat q.val.1 ∧
-        (∀ i : Fin (n + 1), 0 < Fin.padEnds bs.toNat q.val.1 i →
+      ∀ q, (e q : Chains M (n + 1)) =
+          P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
+        (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
+        (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
           (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
             (Γ i (e q : Chains M (n + 1)).1
-              (fun l : Fin i ↦ Fin.padEnds bs.toNat q.val.1 (Fin.castLE i.isLt.le l))
+              (fun l : Fin i ↦
+                Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
               (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
-              (Fin.padEnds bs.toNat q.val.1 i))
-            univ (-Real.log (Fin.padEnds bs.toNat q.val.1 i))) ∧
-        ∀ i : Fin (n + 1), Fin.padEnds bs.toNat q.val.1 i = 0 ↔
+              (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
+            univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
+        ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
           ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
             ((e q : Chains M (n + 1)).2.2 i).2 ∈
               (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
   set Q := (univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S₀ ×ˢ K)
   set ι : (Fin k → ℝ) × Y × (D.B n).unstable → (Fin (n + 1) → ℝ) × Y × (D.B n).unstable :=
-    Prod.map (Fin.padEnds bs.toNat) id
-  have himι : Fin.padEnds bs.toNat '' univ.pi (fun _ : Fin k ↦ Icc 0 a') =
+    Prod.map (Fin.padEnds (Nat.le.intro hk.symm)) id
+  have himι : Fin.padEnds (Nat.le.intro hk.symm) '' univ.pi (fun _ : Fin k ↦ Icc 0 a') =
       {τ : Fin (n + 1) → ℝ | τ ∈ univ.pi (fun _ ↦ Icc 0 a') ∧ (bs = true → τ 0 = 0) ∧
         (be = true → τ (Fin.last n) = 0)} :=
-    Fin.padEnds_image_univ_pi bs be hk ⟨le_rfl, ha'⟩
+    Fin.padEnds_image_univ_pi hk ⟨le_rfl, ha'⟩
   have hQ : MapsTo ι Q ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r n))) := by
     rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
     refine ⟨fun i _ ↦ ?_, hS hy, hKr hv⟩
-    have hτ' := (himι ▸ mem_image_of_mem (Fin.padEnds bs.toNat) hτ).1 i (mem_univ i)
+    have hτ' := (himι ▸ mem_image_of_mem (Fin.padEnds _) hτ).1 i (mem_univ i)
     exact Icc_subset_Icc_right ha hτ'
   have hcont : ContinuousOn (P ∘ ι) Q :=
     hP.continuousOn.comp ((Fin.continuous_padEnds _).prodMap continuous_id).continuousOn hQ
   have hinj : InjOn (P ∘ ι) Q := fun q hq q' hq' hqq' ↦ by
     have h := hP.injOn (hQ hq) (hQ hq') hqq'
     simp only [ι, Prod.map, Prod.mk.injEq] at h
-    exact Prod.ext (Fin.padEnds_injective _ (by omega) h.1) h.2
+    exact Prod.ext (Fin.padEnds_injective _ h.1) h.2
   have himage : (P ∘ ι) '' Q = P '' {q | q.1 ∈ univ.pi (fun _ ↦ Icc 0 a') ∧
       (bs = true → q.1 0 = 0) ∧ (be = true → q.1 (Fin.last n) = 0) ∧ q.2.1 ∈ S₀ ∧ q.2.2 ∈ K} := by
     rw [image_comp, prodMap_image_prod, himι, image_id]
@@ -663,11 +666,9 @@ theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] 
     (isCompact_univ_pi fun _ ↦ isCompact_Icc).prod (hS₀.prod hK)
   refine ⟨(hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage), fun q ↦ ?_⟩
   have he : ((hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage) q :
-      Chains M (n + 1)) = P (Fin.padEnds bs.toNat q.val.1, q.val.2) := by
-    -- Mathlib states no value lemma for `Homeomorph.setCongr`, so it is unfolded to
-    -- `Set.equivOfEq`.
-    simp only [Homeomorph.setCongr, Homeomorph.trans_apply, IsCompact.imageHomeomorph_apply,
-      Prod.map_def, id_eq, Function.comp_apply, Homeomorph.homeomorph_mk_coe, equivOfEq_apply, ι]
+      Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) := by
+    simp only [Homeomorph.trans_apply, Homeomorph.setCongr_apply,
+      IsCompact.imageHomeomorph_apply, Prod.map_def, id_eq, Function.comp_apply, ι]
   obtain ⟨hτ, hy, hv⟩ := hQ q.property
   rw [he]
   exact ⟨rfl, hP.snd_fst_apply _ hτ _ hy _ hv,

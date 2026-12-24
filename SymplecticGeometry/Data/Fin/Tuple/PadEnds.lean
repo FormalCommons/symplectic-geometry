@@ -5,18 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Bool.Basic
-public import Mathlib.Data.Fin.Basic
-public import Mathlib.Data.Set.Operations
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Topology.Constructions
+import Mathlib.Algebra.Group.Pi.Basic
 
 /-!
 # Padding a tuple with zeros
 
-`Fin.padEnds m τ : Fin n → α` is the `k`-tuple `τ` shifted by `m` places and padded with zeros:
-its entry at `m + j` is `τ j`, and its other entries are `0`. For booleans `bs` and `be` with
-`n = bs.toNat + k + be.toNat`, `Fin.padEnds bs.toNat τ` is `τ` with a `0` put first if `bs` and a
-`0` put last if `be`.
+For `h : m + k ≤ n`, `Fin.padEnds h τ : Fin n → α` is the `k`-tuple `τ` shifted by `m` places
+and padded with zeros: it is `Function.extend` of `τ` by `0` along the shift
+`j ↦ Fin.castLE h (Fin.natAdd m j)`, so its entry at `m + j` is `τ j` and its other entries
+are `0`. For booleans `bs` and `be` with `n = bs.toNat + k + be.toNat` and `m = bs.toNat`, it is
+`τ` with a `0` put first if `bs` and a `0` put last if `be`.
 
 The gluing of Morse trajectories through `n` boxes uses it to describe the box parameters of
 the chains of a face of a corner cube: a box at an end of the trajectory has box parameter `0`.
@@ -27,69 +28,69 @@ the chains of a face of a corner cube: a box at an end of the trajectory has box
 
 ## Main results
 
-* `Fin.padEnds_natAdd`, `Fin.padEnds_zero`, `Fin.padEnds_last`: the coordinates of
-  `Fin.padEnds bs.toNat τ`.
-* `Fin.padEnds_injective`, `Fin.continuous_padEnds`.
+* `Fin.padEnds_natAdd`, `Fin.padEnds_apply_zero`, `Fin.padEnds_apply_last`: the coordinates of
+  `Fin.padEnds h τ`.
+* `Fin.padEnds_zero`, `Fin.padEnds_injective`, `Fin.continuous_padEnds`.
 * `Fin.padEnds_image_univ_pi`: for `n + 1 = bs.toNat + k + be.toNat`, the image under
-  `Fin.padEnds bs.toNat` of the box `univ.pi fun _ ↦ s`, with `0 ∈ s`, is the set of tuples of
-  that box whose first entry vanishes if `bs` and whose last entry vanishes if `be`.
+  `Fin.padEnds` of the box `univ.pi fun _ ↦ s`, with `0 ∈ s`, is the set of tuples of that box
+  whose first entry vanishes if `bs` and whose last entry vanishes if `be`.
 -/
 
 public section
 
-open Set
+open Set Function
 
 namespace Fin
 
-variable {α : Type*} [Zero α] {n k : ℕ}
+variable {α : Type*} [Zero α] {m n k : ℕ}
 
-/-- The `k`-tuple `τ` shifted by `m` places and padded with zeros: the `n`-tuple whose entry at
-`m + j` is `τ j`, for `j < k`, and whose other entries are `0`. For
+/-- The `k`-tuple `τ` shifted by `m` places and padded with zeros: `Function.extend` of `τ` by
+`0` along the shift `j ↦ Fin.castLE h (Fin.natAdd m j)` of `Fin k` into `Fin n`. For
 `n = bs.toNat + k + be.toNat` and `m = bs.toNat`, this is `τ` with a `0` put first if `bs` and a
 `0` put last if `be`. -/
-def padEnds (m : ℕ) (τ : Fin k → α) : Fin n → α :=
-  fun i ↦ if hi : m ≤ i ∧ (i : ℕ) < m + k then τ ⟨i - m, by omega⟩ else 0
+noncomputable def padEnds (h : m + k ≤ n) (τ : Fin k → α) : Fin n → α :=
+  extend ((natAddEmb m).trans (castLEEmb h)) τ 0
 
-theorem padEnds_def (m : ℕ) (τ : Fin k → α) (i : Fin n) :
-    padEnds m τ i = if hi : m ≤ i ∧ (i : ℕ) < m + k then τ ⟨i - m, by omega⟩ else 0 :=
+theorem padEnds_def (h : m + k ≤ n) (τ : Fin k → α) :
+    padEnds h τ = extend ((natAddEmb m).trans (castLEEmb h)) τ 0 :=
   (rfl)
 
-/-- The entry of `Fin.padEnds m τ` at `m + j` is `τ j`. -/
+/-- The entry of `Fin.padEnds h τ` at `m + j` is `τ j`. -/
 @[simp]
-theorem padEnds_natAdd (m : ℕ) (τ : Fin k → α) (j : Fin k) (h : m + k ≤ n) :
-    padEnds m τ (⟨m + j, by omega⟩ : Fin n) = τ j := by
-  simp [padEnds_def]
+theorem padEnds_natAdd (h : m + k ≤ n) (τ : Fin k → α) (j : Fin k) :
+    padEnds h τ (castLE h (natAdd m j)) = τ j := by
+  rw [padEnds_def]
+  exact ((natAddEmb m).trans (castLEEmb h)).injective.extend_apply τ 0 j
 
-/-- The entries of `Fin.padEnds m τ` before `m` vanish. -/
-theorem padEnds_of_lt (m : ℕ) (τ : Fin k → α) {i : Fin n} (hi : (i : ℕ) < m) :
-    padEnds m τ i = 0 := by
-  rw [padEnds_def, dite_eq_right_of_eq_false (eq_false (by omega))]
+/-- The entries of `Fin.padEnds h τ` at indices outside `[m, m + k)` vanish. -/
+theorem padEnds_apply_of_notMem_Ico {h : m + k ≤ n} (τ : Fin k → α) {i : Fin n}
+    (hi : (i : ℕ) ∉ Ico m (m + k)) : padEnds h τ i = 0 := by
+  rw [padEnds_def, extend_apply' _ _ _ fun ⟨j, hj⟩ ↦ hi (by simp [← hj]),
+    Pi.zero_apply]
 
-/-- The entries of `Fin.padEnds m τ` from `m + k` on vanish. -/
-theorem padEnds_of_le (m : ℕ) (τ : Fin k → α) {i : Fin n} (hi : m + k ≤ i) :
-    padEnds m τ i = 0 := by
-  rw [padEnds_def, dite_eq_right_of_eq_false (eq_false (by omega))]
+/-- Padding the zero tuple gives the zero tuple. -/
+@[simp]
+theorem padEnds_zero (h : m + k ≤ n) : padEnds h (0 : Fin k → α) = 0 := by
+  rw [padEnds_def, extend_zero]
 
-/-- The first entry of `Fin.padEnds bs.toNat τ` vanishes if `bs`. -/
-theorem padEnds_zero {bs : Bool} (hbs : bs = true) (τ : Fin k → α) :
-    padEnds bs.toNat τ (0 : Fin (n + 1)) = 0 :=
-  padEnds_of_lt _ τ (by simp [hbs])
+/-- The first entry of `Fin.padEnds h τ` vanishes if `0 < m`. -/
+theorem padEnds_apply_zero {h : m + k ≤ n + 1} (hm : 0 < m) (τ : Fin k → α) :
+    padEnds h τ 0 = 0 :=
+  padEnds_apply_of_notMem_Ico τ (by simp only [val_zero, mem_Ico]; omega)
 
-/-- The last entry of `Fin.padEnds bs.toNat τ` vanishes if `be` and
-`n + 1 = bs.toNat + k + be.toNat`. -/
-theorem padEnds_last (bs : Bool) {be : Bool} (hbe : be = true)
-    (h : n + 1 = bs.toNat + k + be.toNat) (τ : Fin k → α) :
-    padEnds bs.toNat τ (Fin.last n) = 0 :=
-  padEnds_of_le _ τ (by simp only [hbe, Bool.toNat_true, val_last] at h ⊢; omega)
+/-- The last entry of `Fin.padEnds h τ` vanishes if `m + k ≤ n`. -/
+theorem padEnds_apply_last {h : m + k ≤ n + 1} (hn : m + k ≤ n) (τ : Fin k → α) :
+    padEnds h τ (last n) = 0 :=
+  padEnds_apply_of_notMem_Ico τ (by simp only [val_last, mem_Ico]; omega)
 
 /-- For `n + 1 = bs.toNat + k + be.toNat`, an index `i : Fin (n + 1)` is `bs.toNat + j` for some
 `j : Fin k`, or the first index when `bs`, or the last index when `be`. -/
-theorem eq_natAdd_or_eq_zero_or_eq_last (bs be : Bool) (h : n + 1 = bs.toNat + k + be.toNat)
+theorem eq_natAdd_or_eq_zero_or_eq_last {bs be : Bool} (h : n + 1 = bs.toNat + k + be.toNat)
     (i : Fin (n + 1)) :
-    (∃ j : Fin k, i = ⟨bs.toNat + j, by omega⟩) ∨ (bs = true ∧ i = 0) ∨
-      (be = true ∧ i = Fin.last n) := by
+    (∃ j : Fin k, i = castLE (Nat.le.intro h.symm) (natAdd bs.toNat j)) ∨ (bs = true ∧ i = 0) ∨
+      (be = true ∧ i = last n) := by
   by_cases hi : bs.toNat ≤ i ∧ (i : ℕ) < bs.toNat + k
-  · exact Or.inl ⟨⟨i - bs.toNat, by omega⟩, Fin.ext (by simp only; omega)⟩
+  · exact Or.inl ⟨⟨i - bs.toNat, by omega⟩, Fin.ext (by simp only [val_castLE, val_natAdd]; omega)⟩
   · right
     have hi' : (bs = true ∧ (i : ℕ) = 0) ∨ (be = true ∧ (i : ℕ) = n) := by
       have := i.isLt
@@ -104,44 +105,50 @@ theorem eq_natAdd_or_eq_zero_or_eq_last (bs be : Bool) (h : n + 1 = bs.toNat + k
     · exact Or.inl ⟨hb, Fin.ext hi0⟩
     · exact Or.inr ⟨hb, Fin.ext hil⟩
 
-theorem padEnds_injective (m : ℕ) (h : m + k ≤ n) :
-    Function.Injective (padEnds (α := α) (n := n) m : (Fin k → α) → Fin n → α) :=
-  fun τ τ' hττ' ↦ funext fun j ↦ by
-    simpa [padEnds_natAdd _ _ _ h] using congrFun hττ' ⟨m + j, by omega⟩
+/-- Padding is injective: `τ` is read off at the shifted indices. -/
+theorem padEnds_injective (h : m + k ≤ n) :
+    Injective (padEnds (α := α) h) := fun τ τ' hττ' ↦
+  extend_injective ((natAddEmb m).trans (castLEEmb h)).injective (0 : Fin n → α)
+    (by simpa only [padEnds_def] using hττ')
 
-theorem continuous_padEnds [TopologicalSpace α] (m : ℕ) :
-    Continuous (padEnds (α := α) (n := n) m : (Fin k → α) → Fin n → α) := by
+/-- Padding is continuous: each entry is an entry of `τ` or the constant `0`. -/
+theorem continuous_padEnds [TopologicalSpace α] (h : m + k ≤ n) :
+    Continuous (padEnds (α := α) h) := by
   refine continuous_pi fun i ↦ ?_
-  simp only [padEnds_def]
+  simp only [padEnds_def, extend_def]
   split_ifs
   · exact continuous_apply _
   · exact continuous_const
 
 /-- **The image of a box under `Fin.padEnds`.** For `n + 1 = bs.toNat + k + be.toNat` and a set
-`s ∋ 0`, the tuples `Fin.padEnds bs.toNat τ` with `τ` in the box `univ.pi fun _ ↦ s` are the
-tuples of the box `univ.pi fun _ ↦ s` whose first entry vanishes if `bs` and whose last entry
-vanishes if `be`. -/
-theorem padEnds_image_univ_pi (bs be : Bool) (h : n + 1 = bs.toNat + k + be.toNat) {s : Set α}
+`s ∋ 0`, the tuples `Fin.padEnds _ τ` with `τ` in the box `univ.pi fun _ ↦ s` are the tuples of
+the box `univ.pi fun _ ↦ s` whose first entry vanishes if `bs` and whose last entry vanishes if
+`be`. -/
+theorem padEnds_image_univ_pi {bs be : Bool} (h : n + 1 = bs.toNat + k + be.toNat) {s : Set α}
     (hs : 0 ∈ s) :
-    padEnds bs.toNat '' univ.pi (fun _ : Fin k ↦ s) =
+    padEnds (Nat.le.intro h.symm) '' univ.pi (fun _ : Fin k ↦ s) =
       {τ : Fin (n + 1) → α | τ ∈ univ.pi (fun _ ↦ s) ∧ (bs = true → τ 0 = 0) ∧
-        (be = true → τ (Fin.last n) = 0)} := by
-  have hk : bs.toNat + k ≤ n + 1 := by omega
+        (be = true → τ (last n) = 0)} := by
+  have hz : bs = true → ∀ τ : Fin k → α, padEnds (Nat.le.intro h.symm) τ 0 = 0 := fun hbs τ ↦
+    padEnds_apply_zero (by simp [hbs]) τ
+  have hl : be = true → ∀ τ : Fin k → α, padEnds (Nat.le.intro h.symm) τ (last n) = 0 :=
+    fun hbe τ ↦ padEnds_apply_last (by simp only [hbe, Bool.toNat_true] at h; omega) τ
   ext τ
   constructor
   · rintro ⟨τ, hτ, rfl⟩
-    refine ⟨fun i _ ↦ ?_, fun hbs ↦ padEnds_zero hbs τ, fun hbe ↦ padEnds_last bs hbe h τ⟩
-    rcases eq_natAdd_or_eq_zero_or_eq_last bs be h i with ⟨j, rfl⟩ | ⟨hbs, rfl⟩ | ⟨hbe, rfl⟩
-    · rw [padEnds_natAdd _ _ _ hk]
+    refine ⟨fun i _ ↦ ?_, fun hbs ↦ hz hbs τ, fun hbe ↦ hl hbe τ⟩
+    rcases eq_natAdd_or_eq_zero_or_eq_last h i with ⟨j, rfl⟩ | ⟨hbs, rfl⟩ | ⟨hbe, rfl⟩
+    · rw [padEnds_natAdd]
       exact hτ j (mem_univ j)
-    · rwa [padEnds_zero hbs]
-    · rwa [padEnds_last bs hbe h]
+    · rwa [hz hbs]
+    · rwa [hl hbe]
   · rintro ⟨hτ, hτ0, hτl⟩
-    refine ⟨fun j ↦ τ ⟨bs.toNat + j, by omega⟩, fun j _ ↦ hτ _ (mem_univ _), funext fun i ↦ ?_⟩
-    rcases eq_natAdd_or_eq_zero_or_eq_last bs be h i with ⟨j, rfl⟩ | ⟨hbs, rfl⟩ | ⟨hbe, rfl⟩
-    · rw [padEnds_natAdd _ _ _ hk]
-    · rw [padEnds_zero hbs, hτ0 hbs]
-    · rw [padEnds_last bs hbe h, hτl hbe]
+    refine ⟨fun j ↦ τ (castLE (Nat.le.intro h.symm) (natAdd bs.toNat j)),
+      fun j _ ↦ hτ _ (mem_univ _), funext fun i ↦ ?_⟩
+    rcases eq_natAdd_or_eq_zero_or_eq_last h i with ⟨j, rfl⟩ | ⟨hbs, rfl⟩ | ⟨hbe, rfl⟩
+    · rw [padEnds_natAdd]
+    · rw [hz hbs, hτ0 hbs]
+    · rw [hl hbe, hτl hbe]
 
 end Fin
 
