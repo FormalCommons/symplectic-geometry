@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderIntegrable
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCount
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
 import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
@@ -38,12 +38,11 @@ component in the forest of sphere components
 component's parent (`TauCeti.exists_isAncestor_forall_parent_ne`).
 It is attached to the same cylinder at the same point, so it is counted. Its degree in the dual
 tree is at most one
-(`SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`), hence so is its
-number of special points
-(`SymplecticGeometry.Floer.TrajectoryDomain.encard_specialPoints_le_degree`),
-and it is not trivial on a stable trajectory
-(`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`). Its energy is
-therefore at least `ħ`, as in `SymplecticGeometry.Floer.Trajectory.natCard_mul_le_energy`. With
+(`SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`), while a trivial
+sphere component of a stable trajectory has degree greater than two
+(`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_degree`). So the leaf is not trivial, and
+its energy is at least `ħ`
+(`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`). With
 the quantum of `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`, this gives a
 single `ħ > 0` for all stable trajectories of `σ`.
 
@@ -254,17 +253,12 @@ theorem IsStable.le_energyOn (hx : x.IsStable) {ħ : ℝ}
       S (x.domain.attachedIndex w) := by
     rw [← x.domain.attachedIndex_of_isAncestor hvw, ← x.domain.attachmentPoint_of_isAncestor hvw]
     exact hS
-  -- The leaf `w` has at most one special point, so it is not trivial on a stable trajectory.
-  have htriv : ¬ x.IsTrivialComponent w := fun h ↦ by
-    have h2 := (IsStable.two_lt_encard_specialPoints x hx h).trans_le
-      ((x.domain.toTreeCurve.specialPoints_markingSumEmpty w).symm ▸
-        x.domain.encard_specialPoints_le_degree w.property)
-    exact absurd ((h2.trans_le (x.domain.degree_le_one_of_forall_parent_ne hw))) (by decide)
-  rw [PreTrajectory.isTrivialComponent_iff_of_notMem_range _ w.property] at htriv
-  refine le_trans ?_ (x.sphereEnergy_le_energyOn w.property hwS)
-  rw [sphereEnergy_def]
-  exact hħ _ _ (x.contMDiff_sphereMap w.property) (x.isPseudoholomorphic_sphereMap w.property)
-    htriv
+  -- The leaf `w` has degree at most one, so it is not trivial on a stable trajectory.
+  have htriv : ¬ x.IsTrivialComponent w := fun h ↦ absurd
+    ((hx.two_lt_degree x w.property h).trans_le (x.domain.degree_le_one_of_forall_parent_ne hw))
+    (by decide)
+  exact (x.le_sphereEnergy_of_not_isTrivialComponent hħ w.property htriv).trans
+    (x.sphereEnergy_le_energyOn w.property hwS)
 
 /-- **A uniform energy quantum for the regions where sphere components are attached.** Let `ω`
 be a closed two-form on a compact boundaryless Hausdorff manifold `M`, and `σ` a family of Floer
