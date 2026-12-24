@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
 
@@ -60,6 +61,7 @@ public section
 
 open Complex Metric OnePoint Set Topology
 open scoped Manifold TauCeti.ComplexManifold
+open SymplecticGeometry (complexCurveOrientation)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -126,9 +128,7 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-            (finCongr ((finrank_real_of_complex ℂ).symm.trans
-              Complex.finrank_real_complex))) V =
+          (complexCurveOrientation ℂ (OnePoint ℂ)) V =
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y := by
   obtain ⟨V, hVv, hVq, hV, hVh⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint
   refine ⟨V, hVv, hVq, hV, hVh, ?_⟩
@@ -150,9 +150,7 @@ theorem IsBubbleLevel.exists_isPseudoholomorphic_onePoint_sphereIntegral_eq
       ∃ hV : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V,
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-            (finCongr ((finrank_real_of_complex ℂ).symm.trans
-              Complex.finrank_real_complex))) V =
+          (complexCurveOrientation ℂ (OnePoint ℂ)) V =
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ∧
       sphereIntegral ω.val (V ∞) (HomotopyGroup.map ⟨V, hV.continuous⟩ rfl ⟦riemannSphereSquare⟧) =
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y := by

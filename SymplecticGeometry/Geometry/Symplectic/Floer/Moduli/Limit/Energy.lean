@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajector
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Curvature
@@ -164,23 +165,19 @@ def sphereEnergy {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) : ℝ :=
   ω.energy (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
     (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-    ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-      (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-    (x.sphereMap hv)
+    (complexCurveOrientation ℂ (OnePoint ℂ)) (x.sphereMap hv)
 
 theorem sphereEnergy_def {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     x.sphereEnergy hv = ω.energy (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-        (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-      (x.sphereMap hv) :=
+      (complexCurveOrientation ℂ (OnePoint ℂ)) (x.sphereMap hv) :=
   (rfl)
 
 /-- The energy of a sphere is nonnegative, since its almost complex structure is tamed by `ω`. -/
 theorem sphereEnergy_nonneg {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     0 ≤ x.sphereEnergy hv := by
-  rw [sphereEnergy_def]
+  rw [sphereEnergy_def, complexCurveOrientation_def]
   exact (σ.tames _).energy_nonneg
     (SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold _)
 

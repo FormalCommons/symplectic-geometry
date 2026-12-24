@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 
 /-!
 # The energy of a pseudoholomorphic sphere is the area of its class
@@ -60,10 +61,10 @@ theorem energy_eq_area_sphericalClass {ω : SmoothTwoForm I M}
     (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       J u) :
     ω.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) u =
+        (SymplecticGeometry.complexCurveOrientation ℂ (OnePoint ℂ)) u =
       area (SymplecticGeometry.sphericalClass u) := by
-  rw [SymplecticGeometry.coe_sphericalClass, harea, sphereIntegralHom_apply, toMul_ofMul]
+  rw [SymplecticGeometry.complexCurveOrientation_def, SymplecticGeometry.coe_sphericalClass, harea,
+    sphereIntegralHom_apply, toMul_ofMul]
   exact ω.energy_eq_sphereIntegral ((SmoothForm.isClosed_def ω).2 hdσ) hu hhol
 
 end SmoothTwoForm
