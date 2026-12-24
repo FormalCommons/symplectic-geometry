@@ -44,6 +44,13 @@ boxes then run along the same orbits, piece by piece.
   points and components on the same orbits, then times `t` move the points of `c` onto those of
   `c'` under the negative gradient flow, as `BoxChainData.Chains.flowMove` moves them, except at
   the replaced ends.
+* `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_of_chainLevelPoints_eq`: the two
+  together, so that two chains with the same record run along the same orbits, piece by piece.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq` and
+  `SymplecticGeometry.BoxChainData.IsGluingTower.exists_negGradientFlow_eq_of_chainLevelPoints_eq`:
+  the same for two values `e q`, `e q'` of a chart of the chains of the ends
+  (`BoxChainData.IsBrokenEndChainsChart`), as `BoxChainData.exists_homeomorph_brokenEndChains`
+  gives it, for the chart of the induction (`BoxChainData.IsGluingTower`).
 
 The first follows from the uniqueness of a broken trajectory with a given record on dense
 levels (`Flow.length_eq_of_chain_of_chain`, `Flow.eq_of_chain_of_chain`,
@@ -408,6 +415,158 @@ theorem exists_negGradientFlow_eq_of_orbit_eq (hΦ : D.ReadsFlow)
   rw [hfol'.entrance_zero, hfol.entrance_zero, ← hφ, ← Flow.map_add, add_comm (t _),
     Flow.map_add, Fin.val_zero] at h0
   rw [← φ.map_neg_apply_map (D.T 0) c'.1, h0, φ.map_neg_apply_map]
+
+/-- **Two chains with the same record run along the same orbits, piece by piece.** Let `c` and
+`c'` be chains through `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), whose boxes
+sit at critical points, and which run along broken trajectories between the same ends
+(`BoxChainData.RunsAlongBroken` with the same `bs`, `be`, `xs`, `ye`): `xs' = D.c 1` if `bs` and
+`xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the values
+`f (D.c (i + 1))` strictly decrease in `i`, with `f (D.c 1) < f xs` if `bs` is false and
+`f ye < f (D.c (n + 1))` if `be` is false. Let the levels of `lv` strictly between `f ye'` and
+`f xs'` be dense in `Ioo (f ye') (f xs')`, and none of them a critical value of `f`. If the points
+of `c` and of `c'` on these levels are the same, then there are times `t` that move the points of
+`c` onto those of `c'` as `BoxChainData.Chains.flowMove` moves them: the entrance point into
+box `j` by `t j`, except into box `0` if `bs`, the exit point from box `j` by `t (j + 1)`, except
+from the last box if `be`, and the first point by `t 0` if `bs` is false. -/
+theorem exists_negGradientFlow_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFlow)
+    {P P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)} {I I' : Set ℝ}
+    {c c' : Chains M (n + 1)} (hc : c ∈ D.pieceChains P I (n + 1))
+    (hc' : c' ∈ D.pieceChains P' I' (n + 1))
+    (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    {bs be : Bool} {xs ye : M} (hrun : D.RunsAlongBroken c bs be xs ye)
+    (hrun' : D.RunsAlongBroken c' bs be xs ye)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆
+      closure (range fun i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ↦
+        lv i))
+    (heq : D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) =
+      D.chainLevelPoints c' lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
+    ∃ t : ℕ → ℝ, (bs = false → c'.1 = negGradientFlow g hf (t 0) c.1) ∧
+      (∀ j : Fin (n + 1), ¬(bs = true ∧ j = 0) →
+        (c'.2.2 j).1 = negGradientFlow g hf (t j) (c.2.2 j).1) ∧
+      ∀ j : Fin (n + 1), ¬(be = true ∧ j = Fin.last n) →
+        (c'.2.2 j).2 = negGradientFlow g hf (t (j + 1)) (c.2.2 j).2 := by
+  obtain ⟨k, x, z, z', -, -, -, hxne, ⟨hz, -, hcov⟩, ⟨hz', -, hcov'⟩, horb⟩ :=
+    D.exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq hΦ hc hc' hcrit hrun hrun' hlv
+      hdense heq
+  exact D.exists_negGradientFlow_eq_of_orbit_eq hΦ (D.followsFlow_of_mem_pieceChains hc)
+    (D.followsFlow_of_mem_pieceChains hc') hrun hrun'
+    (D.param_eq_zero_iff_of_chainLevelPoints_eq hΦ hc hc' hcrit hrun hrun' hanti hxs hye hlv
+      hdense heq) hxne hz hcov hz' hcov' horb
+
+section GluingTower
+
+variable {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+  {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {a₀ : ℝ} {Y : Type _}
+  [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (n + 1))}
+  {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {X : Type _}
+  [TopologicalSpace X] {A : Set X} {m : (Fin (n + 1) → ℝ) × Y → X} {μ : Chains M (n + 1) → X}
+  {γ : X → (D.B n).unstable → (D.B n).stable} {h : X → ℝ → (D.B n).unstable → (D.B n).stable}
+  {T₀ : ℝ}
+
+/-- **Two chains of the ends with the same record break at the same boxes.** Let `P` be the chart
+through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'` of `D`
+with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in their boxes and
+the boxes sit at critical points. Let `e` be a chart of the chains of the ends
+`D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of
+the cube, as `BoxChainData.exists_homeomorph_brokenEndChains` gives it. Put `xs' = D.c 1` if `bs`
+and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the values
+`f (D.c (i + 1))` strictly decrease in `i`, with `f (D.c 1) < f xs` if `bs` is false and
+`f ye < f (D.c (n + 1))` if `be` is false. Let the levels of `lv` strictly between `f ye'` and
+`f xs'` be dense in `Ioo (f ye') (f xs')`, and none of them a critical value of `f`. If the points
+of `e q` and of `e q'` on these levels are the same, then the box parameter of `e q` at a box `i`
+is `0` if and only if that of `e q'` is. -/
+theorem IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
+    (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆
+      closure (range fun i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ↦
+        lv i))
+    {q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (heq : D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) =
+      D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)))
+    (i : Fin (n + 1)) :
+    (e q : Chains M (n + 1)).2.1 i = 0 ↔ (e q' : Chains M (n + 1)).2.1 i = 0 :=
+  BoxChainData.param_eq_zero_iff_of_chainLevelPoints_eq
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
+    (ht.mem_paramChains_of_isBrokenEndChainsChart he q)
+    (ht.mem_paramChains_of_isBrokenEndChainsChart he q') (fun j ↦ hcrit j (by omega))
+    (he.runsAlongBroken ht.isGluingChart.le_one q) (he.runsAlongBroken ht.isGluingChart.le_one q')
+    hanti hxs hye hlv hdense
+    ((D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl _ _ _ _).trans
+      (heq.trans (D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl
+        _ _ _ _).symm)) i
+
+/-- **Two chains of the ends with the same record run along the same orbits, piece by piece.**
+Let `P` be the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for
+the data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow
+in their boxes and the boxes sit at critical points. Let `e` be a chart of the chains of the ends
+`D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of
+the cube, as `BoxChainData.exists_homeomorph_brokenEndChains` gives it. Put `xs' = D.c 1` if `bs`
+and `xs' = xs` otherwise, and `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise. Let the values
+`f (D.c (i + 1))` strictly decrease in `i`, with `f (D.c 1) < f xs` if `bs` is false and
+`f ye < f (D.c (n + 1))` if `be` is false. Let the levels of `lv` strictly between `f ye'` and
+`f xs'` be dense in `Ioo (f ye') (f xs')`, and none of them a critical value of `f`. If the points
+of `e q` and of `e q'` on these levels are the same, then there are times `t` that move the
+points of `e q` onto those of `e q'` as `BoxChainData.Chains.flowMove` moves them: the entrance
+point into box `j` by `t j`, except into box `0` if `bs`, the exit point from box `j` by
+`t (j + 1)`, except from the last box if `be`, and the first point by `t 0` if `bs` is false. -/
+theorem IsGluingTower.exists_negGradientFlow_eq_of_chainLevelPoints_eq
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
+    (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆
+      closure (range fun i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ↦
+        lv i))
+    {q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (heq : D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) =
+      D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs))) :
+    ∃ t : ℕ → ℝ,
+      (bs = false → (e q' : Chains M (n + 1)).1 =
+        negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1) ∧
+      (∀ j : Fin (n + 1), ¬(bs = true ∧ j = 0) →
+        ((e q' : Chains M (n + 1)).2.2 j).1 =
+          negGradientFlow g hf (t j) ((e q : Chains M (n + 1)).2.2 j).1) ∧
+      ∀ j : Fin (n + 1), ¬(be = true ∧ j = Fin.last n) →
+        ((e q' : Chains M (n + 1)).2.2 j).2 =
+          negGradientFlow g hf (t (j + 1)) ((e q : Chains M (n + 1)).2.2 j).2 :=
+  BoxChainData.exists_negGradientFlow_eq_of_chainLevelPoints_eq
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
+    (ht.mem_paramChains_of_isBrokenEndChainsChart he q)
+    (ht.mem_paramChains_of_isBrokenEndChainsChart he q') (fun j ↦ hcrit j (by omega))
+    (he.runsAlongBroken ht.isGluingChart.le_one q) (he.runsAlongBroken ht.isGluingChart.le_one q')
+    hanti hxs hye hlv hdense
+    ((D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl _ _ _ _).trans
+      (heq.trans (D.chainLevelPoints_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl
+        _ _ _ _).symm))
+
+end GluingTower
 
 end BoxChainData
 
