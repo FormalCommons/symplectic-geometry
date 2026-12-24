@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The zero section of a vector bundle
@@ -323,9 +324,11 @@ theorem zeroSectionVerticalPart_mfderiv {b : N → B} {s : ∀ y, V (b y)} {x : 
   have h := (TauCeti.Manifold.hasMFDerivAt_totalSpace_iff.1 hs.hasMFDerivAt).2
   refine (zeroSectionVerticalPart_apply (IB := IB) (b x) _).trans ?_
   refine (congrArg Prod.snd (zeroSectionTangentEquiv_apply (I := IB) (b x) _)).trans ?_
-  rw [sectionLinearization_def, ContinuousLinearMap.comp_apply, mvfderiv, h.mfderiv]
-  -- both sides are the inverse of the trivialization at `b x` applied to the fibre coordinate
-  -- of the differential: `NormedSpace.fromTangentSpace` is the identity of `F`
+  rw [sectionLinearization_def, ContinuousLinearMap.comp_apply, mvfderiv_eq_mfderiv_apply,
+    h.mfderiv]
+  -- both sides are the inverse of the trivialization at `b x` applied to the fibre coordinate of
+  -- the differential; `ContinuousLinearMap.comp_apply` does not rewrite the right side, whose
+  -- composition is typed with the tangent space of the total space
   rfl
 
 end TauCeti.Bundle

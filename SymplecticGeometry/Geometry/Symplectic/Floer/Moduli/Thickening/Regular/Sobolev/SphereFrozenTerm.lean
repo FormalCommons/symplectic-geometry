@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPert
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Solution
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackTangentBundle
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The frozen inhomogeneous term on the spheres of a thickened Floer trajectory
@@ -34,10 +33,13 @@ proofs follow those of `StableMap/Thickening/Regular/FrozenTerm.lean`:
   `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`).
   At a point `z` the term depends on the map only through its value at `z`
   (`ThickeningDatum.spherePerturbation_eq_const`).
+* `SymplecticGeometry.Floer.ThickeningDatum.sphereTerm`: for a structure `J`, that antilinear
+  part as an inhomogeneous term on the sphere, built with
+  `TauCeti.DomainDependentHomSection.ofContMDiffTangentBundle` (`sphereTerm_tangentHom`).
 * `SymplecticGeometry.Floer.ThickenedTrajectory.sphereFrozenTerm`: the inhomogeneous term for
-  `J_a` on the component `⟨a, ha⟩` of the spheres of `x`, whose value at `(y, q)` is the sum of
-  those antilinear parts (`sphereFrozenTerm_tangentHom`), built with
-  `TauCeti.DomainDependentHomSection.ofContMDiffTangentBundle`. Along any map `u`, the sum of the
+  `J_a` on the component `⟨a, ha⟩` of the spheres of `x`, the sum over the data of their terms
+  `ThickeningDatum.sphereTerm`, whose value at `(y, q)` is the sum of those antilinear parts
+  (`sphereFrozenTerm_tangentHom`). Along any map `u`, the sum of the
   antilinear parts of the terms at `y` is its value at `(y, u (spherePoint ha y))`
   (`sum_complexAntilinearPart_spherePerturbation_eq_sphereFrozenTerm`), the hypothesis of
   `StableMap.linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_add`.
@@ -126,6 +128,50 @@ theorem contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle
     (fun z q ↦ α.spherePerturbation h m e φ (fun _ ↦ q) hv z)
     (α.contMDiff_spherePerturbation_tangentBundle h m e φ hv)
 
+variable (m) in
+/-- **The inhomogeneous term of a datum on a sphere.** On a component `v` of `D` that is not a
+cylinder, for a structure `J` of `M` and a vector `e` of the obstruction space, this is the
+inhomogeneous term for `J` on the component `⟨v, hv⟩` of the spheres of `D` whose value at
+`(y, q)` is the antilinear part, for the structure of the Riemann sphere and for `J` at `q`, of
+the perturbation term `α.spherePerturbation h m e φ` at the constant map with value `q`, at `y`
+(`sphereTerm_tangentHom`). -/
+def sphereTerm (J : SmoothAlmostComplexStructure I M) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {v : D.V}
+    (hv : v ∉ range D.cylinders) :
+    StableMap.ComponentInhomogeneousTerm (fun _ : {v // v ∉ range D.cylinders} ↦ OnePoint ℂ) J ⊤
+      ⟨v, hv⟩ :=
+  ⟨DomainDependentHomSection.ofContMDiffTangentBundle
+      (fun y ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+          y.1).toLinearMap
+        (J.almostComplexStructureAt y.2).toLinearMap
+        (α.spherePerturbation h m e φ (fun _ ↦ y.2) hv y.1)))
+      (α.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle h m J e φ hv), by
+    refine (mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear _ _ _).2
+      fun y : OnePoint ℂ × M ↦ ?_
+    -- The section is over the component `(fun _ ↦ OnePoint ℂ) ⟨v, hv⟩`, whose instances `rw` does
+    -- not identify with those of `OnePoint ℂ`.
+    erw [DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle,
+      LinearMap.coe_toContinuousLinearMap]
+    simp only [SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt,
+      ContMDiffAlmostComplexStructureFamily.freeze_const]
+    exact isComplexAntilinear_complexAntilinearPart (AlmostComplexStructure.square_neg _)
+      (AlmostComplexStructure.square_neg _) _⟩
+
+/-- The value of the inhomogeneous term of a datum on a sphere at `(y, q)`: the antilinear part,
+for `J` at `q`, of the perturbation term at the constant map with value `q`, at `y`. -/
+@[simp]
+theorem sphereTerm_tangentHom (J : SmoothAlmostComplexStructure I M) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) {v : D.V}
+    (hv : v ∉ range D.cylinders) (y : OnePoint ℂ × M) :
+    (α.sphereTerm h m J e φ hv).val.tangentHom y =
+      LinearMap.toContinuousLinearMap (complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+          y.1).toLinearMap
+        (J.almostComplexStructureAt y.2).toLinearMap
+        (α.spherePerturbation h m e φ (fun _ ↦ y.2) hv y.1)) :=
+  DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle _ _ y
+
 end ThickeningDatum
 
 /-! ### The frozen term on a sphere of a thickened trajectory -/
@@ -157,36 +203,22 @@ coordinate `s` of the point of attachment, this is the inhomogeneous term for `J
 component `⟨a, ha⟩` of the spheres of `x` whose value at `(y, q)` is the sum over the data `α`
 of the antilinear parts, for the structure of the Riemann sphere and for `J_a` at `q`, of the
 perturbation terms `ThickeningDatum.spherePerturbation` of `e α` at the constant map with value
-`q`, at `y` (`sphereFrozenTerm_tangentHom`). -/
+`q`, at `y` (`sphereFrozenTerm_tangentHom`): the sum over the data of their terms
+`ThickeningDatum.sphereTerm`. -/
 def sphereFrozenTerm (e : ∀ α : A, α.val.2.E) :
     StableMap.ComponentInhomogeneousTerm (fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
       (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) ⊤ ⟨a, ha⟩ :=
-  ⟨DomainDependentHomSection.ofContMDiffTangentBundle
-      (fun y ↦ LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
-          y.1).toLinearMap
-        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
-            y.2).toLinearMap
-        (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
-          (fun _ ↦ y.2) ha y.1)))
-      (by
-        refine (ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun (α : A) _ ↦
-          α.val.2.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle
-            (x.start_lt_stop α) (x.marking α)
-            (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-              (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) (e α) (x.φ α) ha).congr
-          fun p ↦ ?_
-        simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply]),
-    (mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear _ _ _).2 fun y ↦ by
-      simp only [SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt,
-        ContMDiffAlmostComplexStructureFamily.freeze_const,
-        DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle,
-        LinearMap.coe_toContinuousLinearMap]
-      exact Finset.sum_induction _ (IsComplexAntilinear _ _) (fun _ _ ↦ .add)
-        isComplexAntilinear_zero fun α _ ↦ isComplexAntilinear_complexAntilinearPart
-          (AlmostComplexStructure.square_neg _) (AlmostComplexStructure.square_neg _) _⟩
+  ∑ α : A, α.val.2.sphereTerm (x.start_lt_stop α) (x.marking α)
+    (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) (e α) (x.φ α) ha
+
+/-- The frozen inhomogeneous term on a sphere is the sum over the data of their terms
+`ThickeningDatum.sphereTerm`, all for the structure `J_a`. -/
+theorem sphereFrozenTerm_def (e : ∀ α : A, α.val.2.E) :
+    x.sphereFrozenTerm ha e = ∑ α : A, α.val.2.sphereTerm (x.start_lt_stop α) (x.marking α)
+      (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) (e α) (x.φ α) ha := (rfl)
 
 /-- The value of the frozen inhomogeneous term on a sphere at `(y, q)`: the sum over the data of
 the antilinear parts, for `J_a` at `q`, of the perturbation terms at the constant map with value
@@ -201,8 +233,9 @@ theorem sphereFrozenTerm_tangentHom (e : ∀ α : A, α.val.2.E) (y : OnePoint �
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
             y.2).toLinearMap
         (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
-          (fun _ ↦ y.2) ha y.1)) :=
-  DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle _ _ y
+          (fun _ ↦ y.2) ha y.1)) := by
+  rw [sphereFrozenTerm_def, Submodule.coe_sum, DomainDependentHomSection.tangentHom_sum, map_sum]
+  simp only [ThickeningDatum.sphereTerm_tangentHom]
 
 /-- Along any map `u` on the punctured domain, the sum over the data of the antilinear parts, for
 `J_a`, of the perturbation terms of the vectors `e` on the sphere `a` at `y` is the frozen

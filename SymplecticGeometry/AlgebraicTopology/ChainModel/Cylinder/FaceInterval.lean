@@ -20,14 +20,14 @@ a cell, to the cylinder `(X.face s).cylinder` of the face of `X` at `s`
 `atOne σ` to the indices of the same kind of `(X.face s).cylinder`, with `σ` read on the vertices
 of the subcomplex of `s` (its preimage under `SymplecticGeometry.PLCell.faceVertexEmb`).
 
-The map of points is piecewise linear since its two coordinates are: the first is the projection
-to `X`, corestricted to the closed stratum of `s`
-(`SymplecticGeometry.OrderedTriangulation.isPLMap_restrict_right_iff`), and the second the
-projection to `Δ¹`. In barycentric coordinates it is the realization of the map of vertices
+The map of points is the realization of the map of vertices
 `SymplecticGeometry.PLCell.cylinderFaceIntervalVertexEmb`, which sends a vertex `(a, i)` of the
-face to the vertex `(a, i)` of `(X.face s).cylinder`
+face to the vertex `(a, i)` of `(X.face s).cylinder`: it is piecewise linear, and its barycentric
+coordinates are those of the point pushed forward along that map
 (`SymplecticGeometry.PLCell.cylinder_e_symm_cylinderFaceIntervalIso_val`). As for the faces of
-products of cells (`SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val`), this is the case of
+products of cells (`SymplecticGeometry.PLCell.faceProdIso`,
+`SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val`), both facts are the cases of
+`SymplecticGeometry.OrderedTriangulation.isPLMap_of_restrictProd` and
 `SymplecticGeometry.OrderedTriangulation.restrictProd_e_symm_val` for the restriction of the
 product triangulation `X × Δ¹` to the staircase product of the subcomplex of `s` with the full
 complex on `Fin 2`, with the triangulation of `Δ¹` taken whole as the second factor.
@@ -209,11 +209,19 @@ noncomputable def cylinderFaceIntervalIso :
           right_inv _ := rfl
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
-      isPLMap :=
-        ((OrderedTriangulation.isPLMap_restrict_right_iff _ (X.subcomplex_le s)
-          (X.preimage_Iic s)).mpr
-          ((OrderedTriangulation.isPLMap_fst _ _).comp isPLMap_face_val)).prodMk
-          ((OrderedTriangulation.isPLMap_snd _ _).comp isPLMap_face_val) }
+      isPLMap := OrderedTriangulation.isPLMap_of_restrictProd X.triangulation
+        (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤)
+        (X.cylinder.subcomplex_le (interval s : X.CylinderIdx))
+        (X.cylinder.preimage_Iic (interval s : X.CylinderIdx)) (g := Function.Embedding.refl _)
+        id Subtype.val (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ rfl) strictMono_faceVertexEmb
+        strictMono_id (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
+        (fun σ h ↦ by
+          rwa [Finset.map_refl, ← AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex,
+            AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+            ← OrderedTriangulation.stdSimplex_K] at h)
+        (fun _ ↦ face_e_symm_val _)
+        (fun _ ↦ (congrArg (Finsupp.mapDomain · _) (Function.Embedding.coe_refl _)).trans
+          Finsupp.mapDomain_id) }
   idxIso := cylinderFaceIntervalIdxIso s
   stratum_apply' := by
     rintro ⟨⟨x, t⟩, hp⟩
@@ -262,9 +270,9 @@ theorem cylinder_e_symm_cylinderFaceIntervalIso_val
   OrderedTriangulation.restrictProd_e_symm_val X.triangulation
     (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤)
     (X.cylinder.subcomplex_le (interval s : X.CylinderIdx))
-    (X.cylinder.preimage_Iic (interval s : X.CylinderIdx)) id Subtype.val
-    (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ rfl) strictMono_faceVertexEmb
-    ((Function.Embedding.coe_refl _).symm ▸ strictMono_id)
+    (X.cylinder.preimage_Iic (interval s : X.CylinderIdx)) (g := Function.Embedding.refl _) id
+    Subtype.val (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ rfl) strictMono_faceVertexEmb
+    strictMono_id
     (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
     (fun σ h ↦ by
       rwa [Finset.map_refl, ← AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex,
