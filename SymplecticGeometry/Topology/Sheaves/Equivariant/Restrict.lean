@@ -168,6 +168,8 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
     Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app]
   simp only [Category.assoc, Opens.eqToHom_sheafRestrict_obj_obj_obj'_comp,
     Sheaf.eqToHom_pushforward_obj_obj_obj_comp, Sheaf.pushforwardObjObjIso_hom_def]
+  -- `erw`: the identities are those of the presheaf category of `F` and of the pushforward,
+  -- which `Category.id_comp` sees only up to unfolding
   erw [Category.id_comp, Category.comp_id]
   have hnat := (Sheaf.pullbackPushforwardUnit
     (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y))) F).naturality
@@ -270,6 +272,7 @@ theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens
     rfl
   · simp only [← ConcreteCategory.comp_apply]
     refine ConcreteCategory.congr_hom ?_ t
+    -- `erw`: the restriction map of `F` is written with `F.obj`, the unit with `F.presheaf`
     erw [(Sheaf.pullbackPushforwardUnit _ F).naturality_assoc]
     rw [Presheaf.pushforward_obj_map]
     simp only [Category.assoc, ← Functor.map_comp]
