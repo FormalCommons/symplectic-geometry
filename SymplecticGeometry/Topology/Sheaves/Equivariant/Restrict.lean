@@ -48,9 +48,10 @@ and along `q_U` for its restriction `i^* φ` (equivariant by `EquivariantStructu
 and the isomorphism intertwines the restriction to `U` of the first with the second. Before the
 lift, this is the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage` and of the
 restriction to `q⁻¹ U` of the unit of `i^* ⊣ i_*` followed by
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso`, which is the isomorphism `F|_{q⁻¹ U} ≅ i^* F`
-of the uniqueness of left adjoints
-(`TopologicalSpace.Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom`); the lift
+`TopologicalSpace.Opens.sheafRestrictPushforwardIso`, which is the component at `F` of the inverse
+of Tau Ceti's isomorphism `CategoryTheory.Adjunction.sheafPullbackIso` between the two left
+adjoints of `i_*`
+(`TopologicalSpace.Opens.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp`); the lift
 then follows since the inclusion of the invariant sections is a monomorphism.
 
 The construction and the proofs follow those of
