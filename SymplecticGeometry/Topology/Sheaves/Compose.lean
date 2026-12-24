@@ -135,7 +135,9 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   `f ≫ g = h`, read through `TopCat.Sheaf.pullbackCompIsoOfEq`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and that form solved for the
   isomorphism along `h`,
-  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`.
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`, and solved for
+  the pullback by `f` of the isomorphism along `g`,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
   `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
@@ -872,9 +874,7 @@ theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_ho
           (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) := by
   rw [← cancel_mono ((pullbackSheafComposeIso G f).hom.app _), Category.assoc, Category.assoc,
     Category.assoc, Iso.inv_hom_id_app, pullbackSheafComposeIso_hom_app_of_comp_eq]
-  -- `erw`: the identity left over is at `(pullback A f ⋙ sheafCompose _ G).obj (g^* F)`, which
-  -- `Category.comp_id` matches only after unfolding `Functor.comp_obj`
-  erw [Category.comp_id]
+  simp [-pullbackSheafComposeIso_hom]
 
 /-- The comparison morphism `(𝟙 X)^* (G ∘ F) ⟶ G ∘ (𝟙 X)^* F` along the identity of `X`, followed
 by `G` applied to the isomorphism `(𝟙 X)^* F ≅ F` of Tau Ceti's `TopCat.Sheaf.pullbackIdIso`, is
