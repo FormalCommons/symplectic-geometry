@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Homeomorph.Defs
 import SymplecticGeometry.Topology.Homeomorph.FiberwiseStrictMono
+import TauCeti.Topology.ContinuousOn.Extension
 
 /-!
 # Changing a gluing parameter by a bounded correction of its logarithm
@@ -57,18 +58,15 @@ theorem exists_homeomorph_mul_exp_neg (hQ : IsCompact Q) (hb : 0 < b)
       (∀ p ∈ Q, {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r y.2)} ∈ 𝓝[Ici 0 ×ˢ Q] (0, p)) ∧
       ∃ G : (Icc 0 b ×ˢ Q : Set (ℝ × X)) ≃ₜ {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r y.2)},
         ∀ x, (G x : ℝ × X) = ((x : ℝ × X).1 * Real.exp (-k x), (x : ℝ × X).2) := by
-  classical
-  let F : ℝ × X → ℝ := fun z ↦
-    if h : z ∈ Icc 0 b ×ˢ Q then z.1 * Real.exp (-k ⟨z, h⟩) else 0
+  let F : ℝ × X → ℝ := Function.extend Subtype.val
+    (fun x : (Icc 0 b ×ˢ Q : Set (ℝ × X)) ↦ (x : ℝ × X).1 * Real.exp (-k x)) fun _ ↦ 0
   have hFS : ∀ x : (Icc 0 b ×ˢ Q : Set (ℝ × X)), F x = (x : ℝ × X).1 * Real.exp (-k x) :=
-    fun x ↦ dite_eq_left x.property
+    fun x ↦ Function.extend_val_apply x.property
   -- `F` is continuous on `[0, b] × Q`: by continuity of `k` where `τ > 0`, and by the bound on
   -- `k` at `τ = 0`.
   have hF : ContinuousOn F (Icc 0 b ×ˢ Q) := by
-    rw [continuousOn_iff_continuous_domRestrict]
-    have hres : (Icc 0 b ×ˢ Q).domRestrict F =
-        fun x : (Icc 0 b ×ˢ Q : Set (ℝ × X)) ↦ (x : ℝ × X).1 * Real.exp (-k x) := funext hFS
-    rw [hres, continuous_iff_continuousAt]
+    refine Continuous.continuousOn_extend_subtypeVal ?_ _
+    rw [continuous_iff_continuousAt]
     intro x
     have hfst : Continuous fun y : (Icc 0 b ×ˢ Q : Set (ℝ × X)) ↦ (y : ℝ × X).1 :=
       continuous_fst.comp continuous_subtypeVal

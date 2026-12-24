@@ -28,7 +28,9 @@ structure:
   the derivative of the structure at `q = x.u (x.domain.spherePoint ha z)`
   (`Variation.deriv_toEndomorphism_J_flowLine` for `ċ = deriv v.c 0 i`), `L₀` is the differential
   at `z` of `x.u` on the sphere plus the regular terms of `x`
-  (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the structure of the sphere at `z`;
+  (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the structure of the sphere at `z`. It
+  is linear in `ċ`, as `J̇` is (`ThickenedTrajectory.sphereStructureTerm_add`,
+  `ThickenedTrajectory.sphereStructureTerm_smul`);
 * `Floer.ThickenedTrajectory.Variation.sphereLinearization_eq_sectionDeriv_add`: the sphere
   linearization is `StableMap.sectionDeriv` of
   `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z (regular terms at τ)`, plus
@@ -138,6 +140,32 @@ theorem sphereStructureTerm_apply (ċ : Fin n → ℝ) (z : OnePoint ℂ)
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z t)) :
         E) :=
   (rfl)
+
+/-- The term from the motion of the structure is additive in the direction `ċ`, since
+`JHSimplex.flowStructureDeriv` is linear in it. -/
+theorem sphereStructureTerm_add (ċ ċ' : Fin n → ℝ) (z : OnePoint ℂ) :
+    x.sphereStructureTerm w ha (ċ + ċ') z =
+      x.sphereStructureTerm w ha ċ z + x.sphereStructureTerm w ha ċ' z := by
+  simp only [sphereStructureTerm_def, map_add, ContinuousLinearMap.add_comp, smul_add]
+  -- The two sides differ only in the instances of the sum: on maps into `E`, the target of
+  -- `flowStructureDeriv`, and on maps into the tangent space of `M`, which is `E`.
+  rfl
+
+/-- The term from the motion of the structure is homogeneous in the direction `ċ`, since
+`JHSimplex.flowStructureDeriv` is linear in it. -/
+theorem sphereStructureTerm_smul (t : ℝ) (ċ : Fin n → ℝ) (z : OnePoint ℂ) :
+    x.sphereStructureTerm w ha (t • ċ) z = t • x.sphereStructureTerm w ha ċ z := by
+  simp only [sphereStructureTerm_def, map_smul, ContinuousLinearMap.smul_comp, smul_smul]
+  -- As in `sphereStructureTerm_add`, the right side is a scalar multiple of maps into the tangent
+  -- space of `M`, so `smul_smul` does not rewrite it there; `exact` sees through the types.
+  rw [mul_comm]
+  exact (smul_smul t (2⁻¹ : ℝ) _).symm
+
+/-- The term from the motion of the structure vanishes in the direction `0`. -/
+@[simp]
+theorem sphereStructureTerm_zero (z : OnePoint ℂ) :
+    x.sphereStructureTerm w ha 0 z = 0 := by
+  simpa using x.sphereStructureTerm_smul w ha 0 0 z
 
 /-- **The differential plus the regular terms of `x` is complex linear on a sphere**, from the
 structure `j` of the sphere at `z` to the structure of the flow line of `x` at the point of

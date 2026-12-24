@@ -123,6 +123,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   through `stalkCompIso` and `stalkPullbackIso`, is postcomposition with the stalk map of `α`.
   Its form as an equality of linear maps is
   `TopCat.Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv`.
+* `TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality`: the isomorphism is natural in the sheaf,
+  with the composite functors unfolded.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_naturality`: the comparison is natural in `G`,
   with its form at a sheaf, `TopCat.Sheaf.pullbackSheafComposeComparison_naturality_app`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_comp_app`: the comparison for `G ⋙ G'`, read
@@ -688,6 +690,19 @@ theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app {
     pullbackSheafComposeIso_hom, ← pullbackSheafComposeComparison_naturality_app_assoc f η F,
     ← pullbackSheafComposeIso_hom, Iso.hom_inv_id_app]
   exact (Category.comp_id _).symm
+
+/-- The identification `f^* (G ∘ F) ≅ G ∘ f^* F` of `pullbackSheafComposeIso` is natural in the
+sheaf `F`, written with the composite functors unfolded, the form in which `rw` finds it in
+composites of pullbacks. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_hom_naturality (G : A ⥤ B)
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] {F F' : Y.Sheaf A} (φ : F ⟶ F') :
+    (pullback B f).map ((sheafCompose _ G).map φ) ≫ (pullbackSheafComposeIso G f).hom.app F' =
+      (pullbackSheafComposeIso G f).hom.app F ≫ (sheafCompose _ G).map ((pullback A f).map φ) :=
+  (pullbackSheafComposeIso G f).hom.naturality φ
 
 /-- The inverse `G ∘ f^* F ≅ f^* (G ∘ F)` of `pullbackSheafComposeIso` is natural in the sheaf
 `F`, written with the composite functors unfolded, the form in which `rw` finds it in composites
