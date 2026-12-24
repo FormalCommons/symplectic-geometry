@@ -553,8 +553,7 @@ theorem exists_chartPoint_apply_eq_smul {x y : ThickenedMap Jfam β A}
   obtain ⟨δ, hb, hδ⟩ := α.val.chart.exists_smul_fibreHomeomorph_eq φf
   refine ⟨δ, hb, fun w ↦ ?_⟩
   rw [CurveChart.Presentation.chartPoint_apply, CurveChart.Presentation.chartPoint_apply,
-      CurveChart.pointOf_def, CurveChart.pointOf_def, hδ,
-      Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso]
+    CurveChart.smul_pointOf_of_smul_fibreHomeomorph _ hδ]
   simp [φf]
 
 /-! ### Isomorphisms of thickened maps -/
@@ -807,7 +806,9 @@ theorem nonempty_hom_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
       ∃ ψ : AuxiliaryIso 𝓘(ℂ) ∞ (x.presentation α).marking (y.presentation α).marking, ∀ w,
         α.val.chart.pointOf φ' (ψ w) = α.val.chart.pointOf φ w := by
     rintro b _ rfl φ φ'
-    exact ⟨φ.trans φ'.symm, fun w ↦ by simp [CurveChart.pointOf_def]⟩
+    exact ⟨φ.trans φ'.symm, fun w ↦ by
+      rw [← CurveChart.pointOf_trans, AuxiliaryIso.trans_assoc, AuxiliaryIso.symm_trans_self,
+        AuxiliaryIso.trans_refl]⟩
   obtain ⟨ψ, hψ⟩ := key hb (x.presentation α).φ (y.presentation α).φ
   -- Forget the extra marks of `α`: `ψ` respects the ordered marks of the curves.
   let ψ₀ : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking :=
