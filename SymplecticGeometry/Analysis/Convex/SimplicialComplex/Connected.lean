@@ -63,7 +63,9 @@ adjacent `k`-simplices of `L` lie in `k`-simplices `σ`, `σ'` of `K`, their com
 
 * `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj`: any two faces of `L` with
   `k + 1` vertices inside the convex hull of a face of `K` with `k + 1` vertices are joined by a
-  chain of adjacent faces of `L` with `k + 1` vertices.
+  chain of adjacent faces of `L` with `k + 1` vertices;
+  `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj_and_convexHull_subset`: the
+  chain can be taken inside that convex hull.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_facetAdj_of_facetAdj`: when `K` is pure of
   dimension `k`, two adjacent `k`-simplices of `K` contain, in their convex hulls, two adjacent
   `k`-simplices of `L`.
@@ -96,19 +98,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : Simplicia
   {σ σ' t₁ t₂ : Finset E} {k : ℕ}
 
 /-- **The top simplices of a subdivision of a simplex are connected through faces of codimension
-one.** Let `L` be a locally finite subdivision of `K`, for instance a finite one, and `σ` a face of
-`K` with `k + 1` vertices. Any two faces `t₁`, `t₂` of `L` with `k + 1` vertices whose convex
-hulls lie in that of `σ` are joined by a chain of faces of `L` with `k + 1` vertices, any two
-consecutive ones sharing a face of `L` with `k` vertices.
-
-When `K` is the complex of the faces of `σ`, the convex hull of every face of `L` lies in that of
-`σ`, and this says that any two top simplices of `L` are joined by such a chain. -/
-theorem IsSubdivision.reflTransGen_facetAdj (h : L.IsSubdivision K)
+one, inside the simplex.** Let `L` be a locally finite subdivision of `K`, for instance a finite
+one, and `σ` a face of `K` with `k + 1` vertices. Any two faces `t₁`, `t₂` of `L` with `k + 1`
+vertices whose convex hulls lie in that of `σ` are joined by a chain of faces of `L` with `k + 1`
+vertices, any two consecutive ones sharing a face of `L` with `k` vertices, and each of them with
+its convex hull in that of `σ`. -/
+theorem IsSubdivision.reflTransGen_facetAdj_and_convexHull_subset (h : L.IsSubdivision K)
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
     (hσk : σ.card = k + 1) (ht₁ : t₁ ∈ L.faces) (ht₁k : t₁.card = k + 1)
     (ht₁σ : convexHull ℝ (t₁ : Set E) ⊆ convexHull ℝ (σ : Set E)) (ht₂ : t₂ ∈ L.faces)
     (ht₂k : t₂.card = k + 1) (ht₂σ : convexHull ℝ (t₂ : Set E) ⊆ convexHull ℝ (σ : Set E)) :
-    Relation.ReflTransGen (L.FacetAdj k) t₁ t₂ := by
+    Relation.ReflTransGen (fun t t' => L.FacetAdj k t t' ∧
+      convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) ∧
+        convexHull ℝ (t' : Set E) ⊆ convexHull ℝ (σ : Set E)) t₁ t₂ := by
   classical
   set T := {t ∈ L.faces | t.card = k + 1 ∧ convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)}
   set P := affineSpan ℝ (σ : Set E)
@@ -181,8 +183,25 @@ theorem IsSubdivision.reflTransGen_facetAdj (h : L.IsSubdivision K)
     have h₂ : t.val ∩ t'.val = t'.val :=
       Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by rw [t'.prop.2.1]; omega)
     exact htt' (Subtype.ext (h₁.symm.trans h₂))
-  exact .single (PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq t.prop.1 t'.prop.1
-    t.prop.2.1 t'.prop.2.1 hne hcard)
+  exact .single ⟨PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq t.prop.1 t'.prop.1
+    t.prop.2.1 t'.prop.2.1 hne hcard, t.prop.2.2, t'.prop.2.2⟩
+
+/-- **The top simplices of a subdivision of a simplex are connected through faces of codimension
+one.** Let `L` be a locally finite subdivision of `K`, for instance a finite one, and `σ` a face of
+`K` with `k + 1` vertices. Any two faces `t₁`, `t₂` of `L` with `k + 1` vertices whose convex
+hulls lie in that of `σ` are joined by a chain of faces of `L` with `k + 1` vertices, any two
+consecutive ones sharing a face of `L` with `k` vertices.
+
+When `K` is the complex of the faces of `σ`, the convex hull of every face of `L` lies in that of
+`σ`, and this says that any two top simplices of `L` are joined by such a chain. -/
+theorem IsSubdivision.reflTransGen_facetAdj (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hσ : σ ∈ K.faces)
+    (hσk : σ.card = k + 1) (ht₁ : t₁ ∈ L.faces) (ht₁k : t₁.card = k + 1)
+    (ht₁σ : convexHull ℝ (t₁ : Set E) ⊆ convexHull ℝ (σ : Set E)) (ht₂ : t₂ ∈ L.faces)
+    (ht₂k : t₂.card = k + 1) (ht₂σ : convexHull ℝ (t₂ : Set E) ⊆ convexHull ℝ (σ : Set E)) :
+    Relation.ReflTransGen (L.FacetAdj k) t₁ t₂ :=
+  Relation.ReflTransGen.mono (fun _ _ hadj => hadj.1) _ _
+    (h.reflTransGen_facetAdj_and_convexHull_subset hL hσ hσk ht₁ ht₁k ht₁σ ht₂ ht₂k ht₂σ)
 
 /-- **Crossing a codimension-one face of `K` in a subdivision.** Let `L` be a locally finite
 subdivision of a pure `k`-dimensional complex `K`, and `σ`, `σ'` two `k`-simplices of `K` sharing a
