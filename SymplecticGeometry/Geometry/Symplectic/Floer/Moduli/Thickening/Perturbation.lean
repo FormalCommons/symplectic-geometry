@@ -372,7 +372,7 @@ theorem eventually_pullback_eq_zero_of_notMem_punctured
   CurveChart.eventually_pullback_eq_zero
     (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear
       (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property)
-      (α.chart.fibreHomeomorph_mk_mem_nodes_union_markSet φ
+      (α.chart.pointOf_mem_nodes_union_markSet φ
         (((D.segment a b h).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hz₀).imp_right
           fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, hm]⟩)))
 

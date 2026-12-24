@@ -264,11 +264,11 @@ the fibre over `b` that `φ` gives to `z`. -/
 theorem chartPoint_toThickenedMap_mk (z : Σ i, y.curve.X i) :
     ((y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).presentation
         ⟨δ, Finset.mem_singleton_self δ⟩).chartPoint z =
-      δ.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) := by
+      δ.chart.pointOf φ z := by
   rw [toThickenedMap_presentation_mk]
   -- The presentation is over the curve of `y.toThickenedMap …`, which is that of `y` by
-  -- definition, so `chartPoint_apply` applies to it up to unfolding.
-  exact CurveChart.Presentation.chartPoint_apply (C := y.curve) _ z
+  -- definition, so `chartPoint_def` applies to it up to unfolding.
+  exact congrFun (CurveChart.Presentation.chartPoint_def (C := y.curve) _) z
 
 /-- **The class of the thickened map for one datum of a presented map is in the zero set** of
 every `A'`: its vector vanishes. -/
@@ -411,7 +411,7 @@ theorem exists_continuousAt_toThickenedMap
     refine Prod.ext (congrFun (toThickenedMap_u ..) w) (funext fun γ ↦ ?_)
     obtain rfl : γ = ⟨δ, Finset.mem_singleton_self δ⟩ := Subsingleton.elim _ _
     refine (chartPoint_toThickenedMap_mk ..).trans ?_
-    rw [AuxiliaryIso.trans_apply]
+    rw [CurveChart.pointOf_trans, CurveChart.pointOf_def]
     refine ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hOt y hyO⟩
       (y.newMarkingIso γ₀ (hpos y hyO) w)).trans (congrArg t.fibreMap (Subtype.ext
         (a2 := ⟨(⟨_, hOt y hyO⟩, (y.presentation γ₀).chartPoint w),
