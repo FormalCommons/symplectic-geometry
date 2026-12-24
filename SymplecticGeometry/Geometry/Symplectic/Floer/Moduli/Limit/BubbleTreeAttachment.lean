@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
@@ -46,11 +47,24 @@ In the namespace `TauCeti.SmoothTwoForm`:
   at every level and every bubbling point, the instance of
   `TauCeti.SmoothTwoForm.IsBubbleTreeWith` for `IsAttachedChild`;
   `IsBubbleTreeWith.isBubbleTree` forgets the attachment;
+* `IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric`: a level whose
+  root is an `IsConvergentRoot` is attached to its children at a point where the neck below it
+  has the bounds of `IsSmallNeck`, with threshold `δ' ≤ δ`;
 * `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`: a
   bubble tree with neck energy below a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`,
   `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) of
   solutions for the data at parameters in `C` on an open neighbourhood in `D` of the limit of its
-  root is an `IsAttachedBubbleTree`.
+  root is an `IsAttachedBubbleTree`;
+* `IsNondegenerate.exists_pos_forall_isAttachedChild_parametric`: for solutions at parameters
+  `pₙ → p₀` with integrable energy densities on an open `Ω ⊆ D`, and every mass gap below a
+  threshold that depends only on the data and `J₀`, every level whose root is an
+  `IsConvergentRoot c₀`, `c₀ ∈ Ω`, is attached to its children at each of its bubbling points,
+  without a given tree or given neck bounds;
+* `BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some` and
+  `IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric`: in a
+  `BubbleTreeSpheres` that is `BubbleTreeLevels.IsBalanced` and whose levels are attached, such
+  as one for the property `IsConvergentRoot c₀` with a mass gap below that threshold, the sphere of
+  each level at `∞` is the sphere of its parent at the point where the level is found.
 
 ## Proof
 
@@ -67,14 +81,19 @@ third applies the first with the parent at `cₙ` by `κₙ` as outer rescaling,
 
 The constant `k` is there for the trees of `IsBubbleTreeNeck`, whose annulus bound starts at
 `2 κₙ ε''ₙ`, that is at a quarter of the child scale `8 κₙ ε''ₙ`, and for the root-neck bounds of
-the second theorem, whose annulus starts at `2 ε'ₙ`. The last theorem turns the
-neck bounds of such a tree into attachment (`IsBubbleTreeWith.imp_of_imp`): it applies the third
-with `k = 8` at each level, to every child level whose unit disc keeps the mass up to `η`; the
-unit condition of a child tree is this condition for its top level. Along the tree the composed
-scales tend to `0` and the composed centres to the limit `c₀` of the root
+the second theorem, whose annulus starts at `2 ε'ₙ`. The attachment at one level from the bounds
+of `IsSmallNeck` applies the third with `k = 8` to every child level whose unit disc keeps the
+mass up to `η`. At a level whose root is an `IsConvergentRoot c₀`, the composed scales tend to
+`0` and the composed centres to `c₀`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`), so the necks
 eventually lie in the neighbourhood of `c₀` on which the maps are solutions
-(`Complex.eventually_forall_norm_sub_le_mem`).
+(`Complex.eventually_forall_norm_sub_le_mem`). The tree theorem applies this at each level of
+the tree (`IsBubbleTreeWith.imp_of_imp`); the unit condition of a child tree is the condition on
+its top level. The theorem for every level instead proves the bounds of `IsSmallNeck` at the
+level, by `IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`, as the proof of
+`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric` does. In a balanced
+`BubbleTreeSpheres`, a level is a child level of its parent whose unit disc keeps the mass of
+its point up to `η`, by the field `unit` of `BubbleTreeLevels.IsBalanced`.
 
 ## References
 
@@ -85,8 +104,8 @@ eventually lie in the neighbourhood of `c₀` on which the maps are solutions
 
 public section
 
-open Complex Filter Function Metric Set Topology
-open scoped Manifold
+open Complex Filter Function MeasureTheory Metric Set Topology
+open scoped Manifold OnePoint
 
 open SymplecticGeometry (IsConvergentRoot)
 
@@ -135,6 +154,29 @@ abbrev IsAttachedBubbleTree (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ
     (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η : ℝ) (u : ℕ → ℝ × ℝ → M) :
     (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop :=
   IsBubbleTreeWith ω Ks Kt J₀ e η u (IsAttachedChild ω Ks Kt J₀ e η u)
+
+/-- **The sphere of a level of a balanced family is attached to the sphere of its parent.** Let
+`T` be a `BubbleTreeSpheres` for a property `P` of the roots that is
+`BubbleTreeLevels.IsBalanced` for the mass gap `η`, and suppose that every level of `T` is attached
+to its children at each of its bubbling points (`IsAttachedChild`). Then for levels `a` and `b`
+with `T.parent a = some b`, the sphere of `a` at `∞` is the sphere of `b` at the point `T.w a` at
+which `a` is found, read in the complex coordinate.
+
+The level `a` is a child level of `b` at `T.w a`, and its unit disc keeps the mass of `T.w a` up to
+`η` by the field `unit` of `BubbleTreeLevels.IsBalanced`. -/
+theorem BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m η : ℝ}
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (hT : T.IsBalanced η)
+    (hatt : ∀ i, ∀ z ∈ T.Z i, IsAttachedChild ω Ks Kt J₀ e η u (T.s i) (T.ε i) (T.ε' i) (T.s' i)
+      (T.v i) (T.m' i) z)
+    {a b : T.ι} (hab : T.parent a = some b) :
+    T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a)) := by
+  have hl := T.isBubbleLevel a
+  rw [T.s_eq_of_parent_eq_some hab, T.ε_eq_of_parent_eq_some hab] at hl
+  rw [T.sphere_infty, T.sphere_coe, ContinuousLinearEquiv.apply_symm_apply]
+  refine (hatt b _ (T.mapsTo_w b hab) hl ?_).symm
+  rw [← T.mass_eq_of_parent_eq_some hab]
+  exact (hT.unit a).2
 
 end Tree
 
@@ -392,48 +434,44 @@ theorem IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric
   filter_upwards [hZ] with y hy
   exact hpar.tendstoLocallyUniformlyOn.tendsto_at hy
 
-/-- **The necks of a bubble tree of solutions for data at converging parameters are attached.**
-Under the hypotheses on the data of
+/-- **A level with a convergent root is attached to its children at a point with small neck
+energy, for data at parameters in a compact window.** Under the hypotheses on the data of
 `IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric`, there is `δ > 0` with the
 following property. Let `uₙ` be eventually `C³` solutions of the Floer equation for the data at
-parameters `pₙ`, eventually in `C`, on an open set `Ω ⊆ D`. Let a bubble tree of rescalings
-`w ↦ uₙ(sₙ + εₙ w)` at `w₀`, whose root is an `IsConvergentRoot` for some `c₀ ∈ Ω` (eventually
-positive root scales `εₙ → ε₀` and root centres with `sₙ + εₙ w₀ → c₀`), have neck energy below
-a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`). Then every child level is attached to its parent, as
-`IsAttachedBubbleTree` says.
+parameters `pₙ`, eventually in `C`, on an open set `Ω ⊆ D`. Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level whose root is an `IsConvergentRoot` for some
+`c₀ ∈ Ω`, and let `z` be a point at which the neck between the level and its children has the
+bounds of `IsSmallNeck`, with threshold `δ' ≤ δ` for the annulus. Then every child level at `z`
+whose unit disc keeps the mass `m' z` up to `η` is attached to the level at `z`
+(`IsAttachedChild`).
 
-The theorem takes the soft-rescaling hypotheses of Tau Ceti's
-`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the bounds of
-`IsSmallNeck` that `IsBubbleTreeNeck` gives at each pair, for the child scale `8 κₙ ε''ₙ`: the
-`annulus` bound for the annulus, for every child level whose unit disc keeps the mass up to `η`,
-and the `inner` and `outer` bounds for the collars. -/
-theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+The soft-rescaling hypotheses of
+`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric` are taken from the bounds of
+`IsSmallNeck`, for the child scale `8 κₙ ε''ₙ`: the `annulus` bound for the annulus, and the
+`inner` and `outer` bounds for the collars. -/
+theorem IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
     (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∀ ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄
-      ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃η δ' m : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄,
-      IsBubbleTreeNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ' u s ε w₀ m →
+      ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z : Finset (ℝ × ℝ)⦄
+      ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a η δ' : ℝ⦄ ⦃c₀ z : ℝ × ℝ⦄,
+      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+      IsConvergentRoot c₀ s ε w₀ →
+      IsSmallNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ' u s ε ε' s' v m' z →
       δ' ≤ δ → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
       (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
       (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
         (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
-      IsConvergentRoot c₀ s ε w₀ →
-      IsAttachedBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m := by
+      IsAttachedChild ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε ε' s' v m' z := by
   obtain ⟨δ, hδ, hatt⟩ :=
     hω.exists_pos_forall_eq_of_isBubbleLevel_parametric (J₀ := J₀) he he_inj hC hD hF
-  refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hr ↦ ?_⟩
+  refine ⟨δ, hδ, fun p u Ω s ε w₀ ε' s' Z v q m' a η δ' c₀ z hlevel hP hneck hδ' hp hΩ hΩD hc₀
+    hu hfl ↦ isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  -- The roots that the induction keeps, `IsConvergentRoot c₀`: eventually positive converging
-  -- scales, and centres whose point at the root tends to `c₀`. The root of each child tree has
-  -- the same properties.
-  refine htree.imp_of_imp (IsConvergentRoot c₀) hr
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z)
-    fun s ε w₀ ε' s' Z v q m' a hlevel hP z _ hneck ↦
-      isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_
-  -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`, and the root of the child tree at `z` has
-  -- the same properties as that of the level.
+  -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`, and the root of the child level at `z` is
+  -- again an `IsConvergentRoot` for `c₀`.
   have hκ := (hlevel.tendsto_mul_scale_and_tendsto_add_smul hP).1
   have hPc := hlevel.isConvergentRoot hP
   obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
@@ -455,6 +493,128 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
   · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
       (hneck.inner hc η' hη')] with R hR
     simpa only [h8, id] using hR
+
+/-- **The necks of a bubble tree of solutions for data at converging parameters are attached.**
+Under the hypotheses on the data of
+`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric`, there is `δ > 0` with the
+following property. Let `uₙ` be eventually `C³` solutions of the Floer equation for the data at
+parameters `pₙ`, eventually in `C`, on an open set `Ω ⊆ D`. Let a bubble tree of rescalings
+`w ↦ uₙ(sₙ + εₙ w)` at `w₀`, whose root is an `IsConvergentRoot` for some `c₀ ∈ Ω` (eventually
+positive root scales `εₙ → ε₀` and root centres with `sₙ + εₙ w₀ → c₀`), have neck energy below
+a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`). Then every child level is attached to its parent, as
+`IsAttachedBubbleTree` says.
+
+The proof applies `IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric`
+at each level, with the bounds of `IsSmallNeck` that `IsBubbleTreeNeck` gives there; the root of
+each child tree is again an `IsConvergentRoot` for `c₀`. -/
+theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ > 0, ∀ ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄
+      ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃η δ' m : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄,
+      IsBubbleTreeNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ' u s ε w₀ m →
+      δ' ≤ δ → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      IsConvergentRoot c₀ s ε w₀ →
+      IsAttachedBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m := by
+  obtain ⟨δ, hδ, hatt⟩ :=
+    hω.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
+  refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hr ↦ ?_⟩
+  -- The roots that the induction keeps, `IsConvergentRoot c₀`: eventually positive converging
+  -- scales, and centres whose point at the root tends to `c₀`. The root of each child tree has
+  -- the same properties.
+  exact htree.imp_of_imp (IsConvergentRoot c₀) hr
+    (fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z)
+    fun _ _ _ _ _ _ _ _ _ _ hlevel hP _ _ hneck ↦
+      hatt hlevel hP hneck hδ' hp hΩ hΩD hc₀ hu hfl
+
+/-- **Every level with a convergent root is attached to its children, for data at converging
+parameters in a compact window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly
+tame over a window `C × D`, with `C` and `D` compact (`IsNondegenerate.IsUniformFloerData`). Then
+there is `δ₀ > 0`, depending only on the data and `J₀`, with the following property. Let `uₙ` be
+maps that, for all large `n`, are `C³` on an open set `Ω ⊆ D` and solve the Floer equation there
+for the data at parameters `pₙ → p₀`, eventually in `C`, with energy densities eventually
+integrable on `Ω`, and let `c₀ ∈ Ω` and `η < δ₀`. Then every level
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root is an `IsConvergentRoot` for `c₀` is
+attached, for the mass gap `η`, to its children at each of its bubbling points
+(`IsAttachedChild`).
+
+Unlike `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`,
+no tree and no neck bounds are given: at each level the bounds of `IsSmallNeck` come from
+`IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`, with the fields `loc` and `dens` of the
+`IsNeckRootProperty` of `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`; the
+energy densities are integrable on the balls about the composed centres of the child levels since
+these balls eventually lie in `Ω`. -/
+theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃η : ℝ⦄
+      ⦃c₀ : ℝ × ℝ⦄, η < δ₀ →
+      Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
+      ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+        ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+        IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
+        IsConvergentRoot c₀ s ε w₀ → ∀ z ∈ Z,
+        IsAttachedChild ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε ε' s' v m' z := by
+  obtain ⟨δ₁, hδ₁, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  obtain ⟨δ₂, hδ₂, hatt⟩ :=
+    hω.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p p₀ u Ω η c₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint
+    s ε w₀ ε' s' Z v q m' a hl hr z hz ↦ ?_⟩
+  have hPη := hP (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hp hpC hΩ hΩD hc₀ hu hfl hint
+  have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
+    hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
+  have hκ := (hl.tendsto_mul_scale_and_tendsto_add_smul hr).1
+  have hPc := hl.isConvergentRoot hr z
+  -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`, with
+  -- threshold `min δ₁ δ₂`. The balls about the composed centres of a child level eventually lie
+  -- in `Ω`, where the energy densities are integrable.
+  have hsn := hl.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hκ.eventually self_mem_nhdsWithin) hη
+    (hPη.loc hl hr z hz) fun _ _ _ _ _ _ _ hc ↦ by
+      have hκc := hc.tendsto_mul_scale_and_tendsto_add_smul hPc
+      refine ⟨hc.eventually_mul_pos hPc.eventually_pos, .of_forall fun R ↦ ?_, hPη.dens hc hPc⟩
+      simpa using (eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
+        (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀) hJt hfl hint hκc.2
+        (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) 0 R).mono fun _ hn ↦ hn.1
+  exact hatt hl hr hsn (min_le_right _ _) hpC hΩ hΩD hc₀ hu hfl
+
+/-- **The spheres of a balanced family of levels with a convergent root are attached to their
+parents, for data at converging parameters in a compact window.** With the Floer data of
+`IsNondegenerate.exists_pos_forall_isAttachedChild_parametric`, there is `δ₀ > 0` with the
+following property. Let `uₙ` be maps that, for all large `n`, are `C³` on an open set `Ω ⊆ D` and
+solve the Floer equation there for the data at parameters `pₙ → p₀`, eventually in `C`, with
+energy densities eventually integrable on `Ω`, and let `c₀ ∈ Ω` and `η < δ₀`. Let `T` be a
+`BubbleTreeSpheres` for the property `IsConvergentRoot c₀` of the roots that is
+`BubbleTreeLevels.IsBalanced` for `η`. Then for levels `a` and `b` with `T.parent a = some b`, the
+sphere of `a` at `∞` is the sphere of `b` at the point `T.w a`, read in the complex coordinate. -/
+theorem IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃η : ℝ⦄
+      ⦃c₀ : ℝ × ℝ⦄ ⦃s₀ : ℕ → ℝ × ℝ⦄ ⦃ε₀ : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃m : ℝ⦄, η < δ₀ →
+      Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
+      ∀ (T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+        (IsConvergentRoot c₀) s₀ ε₀ w₀ m), T.IsBalanced η →
+      ∀ ⦃a b : T.ι⦄, T.parent a = some b →
+        T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a)) := by
+  obtain ⟨δ₀, hδ₀, hatt⟩ :=
+    hω.exists_pos_forall_isAttachedChild_parametric (J₀ := J₀) he he_inj hC hD hF
+  exact ⟨δ₀, hδ₀, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl hint T hT a b hab ↦
+    T.sphere_infty_eq_of_parent_eq_some hT
+      (fun i ↦ hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel i) (T.prop i)) hab⟩
 
 end TauCeti.SmoothTwoForm
 
