@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Generators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
+import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 
 /-!
 # Pre-trajectories broken at least as a stratum
@@ -65,6 +66,10 @@ separately.
 * `Floer.PreTrajectory.Capping x`: the cappings of a pre-trajectory by classes of cylinders, at
   most one
   (`Floer.PreTrajectory.Capping.instSubsingleton`).
+* `Floer.PreTrajectory.Capping.trans_eq`: a pre-trajectory of class `β` that has a capping
+  satisfies `q.snd.trans β = p.snd`. Its cappings telescope along the cylinders
+  (`CylinderClass.vsub_trans_chain`) to the class condition of `β`
+  (`Floer.PreTrajectory.val_vsub_chain_cylinderClass`).
 * `Floer.PreTrajectory.IsBrokenAtLeast x 𝔰`: the pre-trajectory `x` is broken at least as `𝔰`,
   with `Floer.PreTrajectory.isBrokenAtLeast_iff` in terms of the cut points `Stratum.cut i`, and
   `Floer.PreTrajectory.IsBrokenAtLeast.capping`, its capping.
@@ -203,6 +208,47 @@ instance instSubsingleton : Subsingleton x.Capping where
     obtain ⟨f', _, _, _, _⟩ := o'
     obtain rfl : f = f' := orbit_eq ⟨f, ‹_›, ‹_›, ‹_›, ‹_›⟩ ⟨f', ‹_›, ‹_›, ‹_›, ‹_›⟩
     rfl
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- The capping of a capped solution equal to `⟨v, o⟩`, read as a class of cylinders to the loop
+of the solution of `o`, is the capping of `o`. -/
+private theorem cast_snd_eq {v : Fin (n + 1)} {o : LoopCappedOrbit R (σ.vertexH v) c}
+    {a : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c} (ha : a = ⟨v, o⟩)
+    (h : periodicSolutionLoop a.2.solution = periodicSolutionLoop o.solution) :
+    a.2.snd.cast rfl h = o.snd := by
+  subst ha
+  exact CylinderClass.cast_rfl _
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- **A capping of a pre-trajectory forces its class**: if a pre-trajectory `x` of type
+`(σ, p.solution, q.solution, β)` has a capping, then the capping of `q` followed by `β` is the
+capping of `p`. Along the cylinders, the cappings of the capping differ from `q.snd` followed by
+the classes of the cylinders by minus the classes of the attached spheres, and so does `β` from
+the concatenation of these classes (`PreTrajectory.val_vsub_chain_cylinderClass`). -/
+theorem trans_eq (o : x.Capping) : q.snd.trans β = p.snd := by
+  -- the cappings of `o`, read as classes of cylinders to the loops `x.loop j`
+  let d (j : Fin (x.domain.length + 2)) : CylinderClass (R.point c) (x.loop j) :=
+    (o.orbit j).2.snd.cast rfl (x.loop_eq_periodicSolutionLoop (o.sigmaSolution_orbit j)).symm
+  have hstep (i : Fin (x.domain.length + 1)) :
+      (d i.succ -ᵥ (d i.castSucc).trans (x.cylinderClass i)).val =
+        -(x.attachedSphereClass i).val := by
+    rw [← o.val_vsub_trans_cylinderClass i, ← CylinderClass.coe_cast_vsub_cast rfl
+      (x.loop_eq_periodicSolutionLoop (o.sigmaSolution_orbit i.succ)).symm]
+    simp only [d, CylinderClass.cast_cast, CylinderClass.cast_rfl, CylinderClass.cast_trans rfl
+      (x.loop_eq_periodicSolutionLoop (o.sigmaSolution_orbit i.castSucc)).symm]
+  have hp : (d (Fin.last _)).cast rfl x.loop_last = p.snd := by
+    simp only [d, CylinderClass.cast_cast]
+    exact cast_snd_eq o.orbit_last _
+  have hq : (d 0).cast rfl x.loop_zero = q.snd := by
+    simp only [d, CylinderClass.cast_cast]
+    exact cast_snd_eq o.orbit_zero _
+  refine (CylinderClass.vsub_left_cancel_iff (β := q.snd.trans
+    ((CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last))).1
+    (Subtype.ext ?_)
+  rw [CylinderClass.coe_trans_vsub_trans, x.val_vsub_chain_cylinderClass, ← hp, ← hq,
+    ← CylinderClass.cast_trans, CylinderClass.coe_cast_vsub_cast, CylinderClass.vsub_trans_chain,
+    AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum, ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun i _ ↦ (hstep i).symm
 
 end Capping
 
