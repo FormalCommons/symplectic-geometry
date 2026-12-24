@@ -187,7 +187,20 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
     ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
   simp only [← Functor.map_comp_assoc]
   congr 1
-  · trace_state
+  · congr 1
+    simp only [Functor.map_comp, Category.assoc]
+    repeat rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
+    rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_assoc _ rfl,
+      TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_assoc _
+        (𝒜.ofHom_regZeroSetSliceInclusion_comp_inclusion hIJ hJK).symm,
+      ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
+      ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
+    simp only [← Functor.map_comp_assoc]
+    congr 1
+    · trace_state
+      sorry
+    congr 2
+    trace_state
     sorry
   congr 2
   -- the identifications of pullbacks of `o_(X_I^reg)` agree: both are canonical isomorphisms
