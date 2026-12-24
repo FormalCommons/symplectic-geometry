@@ -60,12 +60,13 @@ In the namespace `TauCeti.SmoothTwoForm`:
   threshold that depends only on the data and `J₀`, every level whose root is an
   `IsConvergentRoot c₀`, `c₀ ∈ Ω`, is attached to its children at each of its bubbling points,
   without a given tree or given neck bounds;
-* `BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some` and
-  `IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric`: in a
-  `BubbleTreeSpheres`, the sphere of a level at `∞` is the sphere of its parent at the point
-  where the level is found, if the parent is attached to its children there and the level keeps
-  its mass up to the gap; this holds at every level of one for the property `IsConvergentRoot c₀`
-  that is `BubbleTreeLevels.IsBalanced` with a mass gap below that threshold.
+* `BubbleTreeSpheres.sphere_infty_eq_of_parent_eq_some`: in a `BubbleTreeSpheres`, the sphere of
+  a level at `∞` is the sphere of its parent at the point where the level is found, if the parent
+  is attached to its children there and the level keeps its mass up to the gap;
+* `IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric`: so the spheres of a
+  `BubbleTreeSpheres` for the property `IsConvergentRoot c₀` that is `BubbleTreeLevels.IsBalanced`
+  with a mass gap below that threshold are attached
+  (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`).
 
 ## Proof
 
@@ -426,11 +427,11 @@ theorem IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric
     filter_upwards [nhdsWithin_le_nhds h₁, self_mem_nhdsWithin] with y hy (hyz : y ≠ z) hyZ
     exact hy (by simp [hyZ, hyz])
   -- The child is attached to the limit `v` of the parent off `Z`, which is continuous at `z`;
-  -- both limits are read through `e` in the Hausdorff space `F`.
-  have he' : Continuous e := MDifferentiable.continuous he
-  refine he_inj (tendsto_nhds_unique ((he'.tendsto _).comp
-    ((hpar.contMDiff.continuous.tendsto z).mono_left nhdsWithin_le_nhds))
-    ((he'.tendsto _).comp (h hch hκ0 hρ hk hp hΩ hΩD hu hfl hAΩ hE hin hout ?_)))
+  -- `M` is Hausdorff, as `e` is a continuous injection into `F`.
+  have : T2Space M := .of_injective_continuous he_inj (MDifferentiable.continuous he)
+  refine tendsto_nhds_unique
+    ((hpar.contMDiff.continuous.tendsto z).mono_left nhdsWithin_le_nhds)
+    (h hch hκ0 hρ hk hp hΩ hΩD hu hfl hAΩ hE hin hout ?_)
   filter_upwards [hZ] with y hy
   exact hpar.tendstoLocallyUniformlyOn.tendsto_at hy
 
@@ -588,9 +589,11 @@ following property. Let `uₙ` be maps that, for all large `n`, are `C³` on an 
 solve the Floer equation there for the data at parameters `pₙ → p₀`, eventually in `C`, with
 energy densities eventually integrable on `Ω`, and let `c₀ ∈ Ω` and `η < δ₀`. Let `T` be a
 `BubbleTreeSpheres` for the property `IsConvergentRoot c₀` of the roots that is
-`BubbleTreeLevels.IsBalanced` for `η`. Then for levels `a` and `b` with `T.parent a = some b`, the
-sphere of `a` at `∞` is the sphere of `b` at the point `T.w a`, read in the complex coordinate. -/
-theorem IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_parametric
+`BubbleTreeLevels.IsBalanced` for `η`. Then the spheres of `T` are attached
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`): for levels `a` and `b` with
+`T.parent a = some b`, the sphere of `a` at `∞` is the sphere of `b` at the point `T.w a`, read in
+the complex coordinate. -/
+theorem IsNondegenerate.exists_pos_forall_isAttached_sphere_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
     (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
@@ -603,14 +606,14 @@ theorem IsNondegenerate.exists_pos_forall_sphere_infty_eq_of_parent_eq_some_para
       (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
       ∀ (T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
         (IsConvergentRoot c₀) s₀ ε₀ w₀ m), T.IsBalanced η →
-      ∀ ⦃a b : T.ι⦄, T.parent a = some b →
-        T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a)) := by
+      T.IsAttached T.sphere := by
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     hω.exists_pos_forall_isAttachedChild_parametric (J₀ := J₀) he he_inj hC hD hF
-  exact ⟨δ₀, hδ₀, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl hint T hT a b hab ↦
-    T.sphere_infty_eq_of_parent_eq_some hab
-      (hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel b) (T.prop b) _ (T.mapsTo_w b hab))
-      (hT.unit a).2⟩
+  exact ⟨δ₀, hδ₀, fun p p₀ u Ω η c₀ s₀ ε₀ w₀ m hη hp hpC hΩ hΩD hc₀ hu hfl hint T hT ↦
+    SymplecticGeometry.Floer.BubbleLevelTree.isAttached_iff.2 fun a b hab ↦
+      T.sphere_infty_eq_of_parent_eq_some hab
+        (hatt hη hp hpC hΩ hΩD hc₀ hu hfl hint (T.isBubbleLevel b) (T.prop b) _ (T.mapsTo_w b hab))
+        (hT.unit a).2⟩
 
 end TauCeti.SmoothTwoForm
 
