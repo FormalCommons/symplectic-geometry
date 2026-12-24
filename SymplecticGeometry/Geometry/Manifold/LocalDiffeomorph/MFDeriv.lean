@@ -275,7 +275,7 @@ invertible at each point of its source. -/
 theorem isInvertible_fderiv (Φ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, F) E F n) (hn : n ≠ 0) {x : E}
     (hx : x ∈ Φ.source) : (fderiv 𝕜 Φ x).IsInvertible := by
   have := Φ.isInvertible_mfderiv hn hx
-  rwa [mfderiv_eq_fderiv] at this
+  rwa [mfderiv_eq_fderiv'] at this
 
 end NormedSpace
 
@@ -321,7 +321,7 @@ theorem fderiv_comp_symm (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n
       (mfderiv I 𝓘(𝕜, G) g (Φ.symm w)).comp (mfderiv 𝓘(𝕜, F) I Φ.symm w) := by
   have h := (Φ.symm.isLocalDiffeomorphAt _ _ _ (by simpa using hw)).mfderiv_comp (I' := 𝓘(𝕜, G))
     hn g
-  rwa [mfderiv_eq_fderiv] at h
+  rwa [mfderiv_eq_fderiv'] at h
 
 /-- **The derivative of a map composed with a partial diffeomorphism.** For a partial
 diffeomorphism `Φ` from a normed space `F` into `M`, of nonzero regularity, and `x` in its source,
@@ -331,7 +331,7 @@ theorem fderiv_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 
     {x : F} (hx : x ∈ Φ.source) :
     fderiv 𝕜 (g ∘ Φ) x = (mfderiv I 𝓘(𝕜, G) g (Φ x)).comp (mfderiv 𝓘(𝕜, F) I Φ x) := by
   have h := (Φ.isLocalDiffeomorphAt _ _ _ hx).mfderiv_comp (I' := 𝓘(𝕜, G)) hn g
-  rwa [mfderiv_eq_fderiv] at h
+  rwa [mfderiv_eq_fderiv'] at h
 
 /-- For a partial diffeomorphism `Φ` from a normed space `F` into `M`, of nonzero regularity, and
 `x` in its source, two maps `f` and `g` from `M` into a normed space whose differentials at `Φ x`
@@ -540,7 +540,7 @@ theorem isInvertible_fderiv_extChartAt_comp_comp {F F' : Type*} [NormedAddCommGr
   have hκ := isInvertible_mfderiv_extChartAt (I := 𝓘(𝕜, E)) (x := x)
     (by rwa [extChartAt_source])
   have h := TauCeti.isInvertible_mfderiv_comp hκ (Φ.isInvertible_mfderiv hn hp)
-  rw [mfderiv_eq_fderiv] at h
+  rw [mfderiv_eq_fderiv'] at h
   rw [← Function.comp_assoc, L.comp_right_fderiv, L.apply_symm_apply]
   exact h.comp ⟨L, rfl⟩
 

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Continuity of a partial derivative within a set, with a parameter in a manifold
@@ -55,8 +56,5 @@ theorem ContMDiffOn.continuousOn_fderivWithin_fst {S : Set V} (hS : UniqueDiffOn
   -- `mfderivWithin` uses the normed-space instances on tangent fibres, whereas the model-space
   -- lemma uses those on `V` and `F'`. `erw` unfolds these fibre instances; `rw` cannot match them.
   erw [inTangentCoordinates_model_space (I := 𝓘(𝕜, V)) (I' := 𝓘(𝕜, F'))] at h
-  -- Mathlib identifies the tangent spaces of a normed space with the space itself by
-  -- definitional equality: the identifications `NormedSpace.fromTangentSpace` in
-  -- `mfderivWithin_eq_fderivWithin` are identities, which `exact` unfolds.
   refine h.continuousWithinAt.congr (fun _ _ ↦ ?_) ?_ <;>
-    exact (mfderivWithin_eq_fderivWithin (f := fun z ↦ F z _) (s := S)).symm
+    exact (mfderivWithin_eq_fderivWithin' (fun z ↦ F z _) S _).symm

@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.Add
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.SphereAntilinearDeriv
 
 /-!
 # The derivative of the moving terms on a sphere along a variation
@@ -51,8 +51,9 @@ term (`regSphereTerm_of_mem`), and the moving term minus these, read in the triv
 (`Variation.hasDerivAt_movingPullback_sub`, with the identity of `ℂ`).
 So the difference of the two readings is the chart reading of a sum of antilinear parts, for the
 structure of the flow line at `τ`, of terms that vanish at `0` with derivative zero, and has
-derivative zero (`Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, for the
-moving point of the simplex at the attachment); the two readings then have the same derivative
+derivative zero (`Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, in
+`Thickening/Regular/SphereAntilinearDeriv.lean`, for the moving point of the simplex at the
+attachment); the two readings then have the same derivative
 (`HasDerivAt.deriv_eq_deriv_of_sub`).
 
 The proof adapts `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback_eq`, in

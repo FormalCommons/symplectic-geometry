@@ -154,13 +154,11 @@ theorem Variation.pi_markDirectionL_comp_fderiv_displacement_apply_one (v : x.Va
     (α : A) :
     ContinuousLinearMap.pi (fun j ↦ x.markDirectionL α j ∘L
         fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1 =
-      x.markVelocity α (fun z ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1,
-        deriv v.c 0) := by
+      x.markVelocity α (fun z ↦ v.mapVariation z, deriv v.c 0) := by
   funext k
   rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.comp_apply, fderiv_apply_one_eq_deriv,
     (v.hasDerivAt_displacement_simplexCoordDeriv _).deriv]
-  exact (x.markVelocity_apply α (fun z ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1)
-    (deriv v.c 0) k).symm
+  exact (x.markVelocity_apply α (fun z ↦ v.mapVariation z) (deriv v.c 0) k).symm
 
 /-! ### The finite term on a sphere -/
 
@@ -316,8 +314,7 @@ theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Var
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (x.sphereFrozenTerm ha x.e) ξ z ζ))
         (x.sphereFiniteTerm w ha z
-          ((fun z' ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z') 0 : ℝ →L[ℝ] E) 1, deriv v.c 0),
-            deriv v.e 0) ζ) := by
+          ((fun z' ↦ v.mapVariation z', deriv v.c 0), deriv v.e 0) ζ) := by
   have hu : ContinuousAt (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt
   -- At the point, the operator is the frozen operator plus the antilinear parts of the mark
