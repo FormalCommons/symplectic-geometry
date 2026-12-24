@@ -88,12 +88,6 @@ section Invariant
 
 variable {c : Chains M (n + 1)} {S : Set M}
 
-/-- The first point of a chain that follows the flow and its entrance point into box `0` lie in
-the same invariant sets of the flow. -/
-theorem FollowsFlow.entrance_zero_mem_iff (hc : D.FollowsFlow c)
-    (hS : IsInvariant (negGradientFlow g hf) S) : (c.2.2 0).1 ∈ S ↔ c.1 ∈ S := by
-  rw [hc.entrance_zero, hS.flow_apply_mem_iff]
-
 /-- The entrance and the exit point of a piece that runs along one orbit of the flow lie in the
 same invariant sets of the flow. -/
 theorem exit_mem_iff_entrance_mem_of_ne_zero {c : Chains M n}

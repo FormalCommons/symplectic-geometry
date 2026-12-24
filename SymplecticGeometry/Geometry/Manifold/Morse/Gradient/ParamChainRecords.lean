@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Dynamics.Flow.Lyapunov
 
@@ -34,6 +33,10 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
 * `SymplecticGeometry.BoxChainData.RunsAlongBroken`: a chain whose pieces of nonzero box
   parameter are pieces of their boxes and whose pieces of box parameter `0` break at the critical
   point of their box, with given broken ends `bs`, `be` and ends `xs`, `ye` where it is not broken.
+* `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`: a map from a cube to the chains of
+  the ends `BoxChainData.brokenEndChains` that is a chart with zeros put at the ends of its box
+  parameters, whose chains start in the unstable set of `xs` and end in the stable set of `ye`
+  where they are not broken, with the bounds on the cube that the chart of the induction needs.
 * `SymplecticGeometry.BoxChainData.chainOrbits`: the points of the orbits that a chain runs
   along, and the critical points of its boxes.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints`: for levels `lv : ι → ℝ` and `a b : ℝ`, the
@@ -80,6 +83,9 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   replaces its first point and first entrance point by `D.c 1`, or its last exit point by
   `D.c (n + 1)` (`SymplecticGeometry.BoxChainData.replaceEnds`), which changes the orbits of the
   chain only above `f xs'` or below `f ye'`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.mem_paramChains_and_runsAlongBroken`: the
+  chains of such a chart, for the chart of the induction (`BoxChainData.IsGluingTower`), are
+  chains of the induction and run along broken trajectories.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace`:
   the corollary for the values of the homeomorphism of
   `BoxChainData.exists_homeomorph_brokenEndChains`, from the properties that theorem returns.
@@ -1063,15 +1069,63 @@ theorem IsGluingTower.mem_paramChains_of_isPadEndsChart
   exact ht.isGluingChart.isParamChart.mem_paramChains _
     ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
 
+omit [TopologicalSpace Y] in
+variable (Γ P) in
+/-- **A chart of the chains of the ends.** For a set `K` of exit vectors of the last box, booleans
+`bs`, `be` with `n + 1 = bs.toNat + k + be.toNat`, and points `xs`, `ye`, a map `e` from the cube
+`[0, a] ^ k × (S × K)` to the chains of the ends `D.brokenEndChains G bs be a K` has this property
+when:
+* `a ≤ a₀`;
+* `K` lies in the closed ball of radius `D.r n`;
+* every chain of `D.brokenEndChains G bs be a K` starts in the unstable set of `xs` if `bs` is
+  false, and leaves the last box in the stable set of `ye` if `be` is false;
+* `e` is a chart `P` with zeros put at the ends of its box parameters
+  (`BoxChainData.IsPadEndsChart`).
+
+These are the properties that `BoxChainData.exists_homeomorph_brokenEndChains` gives its
+homeomorphism, for `D` the data with the new fields `ρ₀`, `r` and `T` and `a₀` the size `b` of the
+cube of the induction, so that the anonymous constructor builds this structure from them. -/
+structure IsBrokenEndChainsChart {bs be : Bool} {k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
+    (a₀ : ℝ) {a : ℝ} {K : Set (D.B n).unstable} (xs ye : M)
+    (e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      D.brokenEndChains G bs be a K) : Prop where
+  le_size : a ≤ a₀
+  subset_closedBall : K ⊆ closedBall 0 (D.r n)
+  ends : ∀ c ∈ D.brokenEndChains G bs be a K,
+    (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
+    (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye)
+  isPadEndsChart : D.IsPadEndsChart Γ P hk e
+
+variable {D} in
+/-- **The chains of a chart of the chains of the ends run along broken trajectories.** Let `P` be
+the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'`
+of `D` with the fields `ρ₀`, `r` and `T`, and let `e` be a chart of the chains of the ends of `D'`
+(`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of the cube. Then each chain `e q`
+lies in `D'.paramChains Γ (Icc 0 a₀) (n + 1)` and runs along a broken trajectory between its ends
+(`BoxChainData.RunsAlongBroken`). -/
+theorem IsGluingTower.mem_paramChains_and_runsAlongBroken
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
+    (e q : Chains M (n + 1)) ∈
+        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a₀)
+          (n + 1) ∧
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).RunsAlongBroken
+        (e q : Chains M (n + 1)) bs be xs ye :=
+  ⟨ht.mem_paramChains_of_isPadEndsChart he.le_size he.subset_closedBall he.isPadEndsChart q,
+    he.isPadEndsChart.runsAlongBroken (he.le_size.trans ht.isGluingChart.le_one) he.ends q⟩
+
 /-- **The chains of the ends record broken trajectories between the ends.** Let `P` be the chart
 through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'` of `D`
 with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in their boxes and
-the boxes sit at critical points. Let `e` be a map from `[0, a] ^ k × (S × K)`, with `a` at most
-the size of the cube and `K` in the closed ball of radius `r n`, to the chains of the ends
-`D'.brokenEndChains G bs be a K`, with the properties that
-`BoxChainData.exists_homeomorph_brokenEndChains` gives its homeomorphism, and let these chains
-start in the unstable set of `xs` when `bs` is false and leave the last box in the stable set of
-`ye` when `be` is false. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise,
+the boxes sit at critical points. Let `e` be a chart of the chains of the ends
+`D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of
+the cube: its chains start in the unstable set of `xs` when `bs` is false and leave the last box
+in the stable set of `ye` when `be` is false. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise,
 `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise, and let `xs' ≠ ye'`. If no level of `lv`
 strictly between `f ye'` and `f xs'` is a critical value of `f`, then for every `q` the points of
 the chain `e q` on these levels lie in the space of broken trajectories from `xs'` to `ye'`. -/
@@ -1079,15 +1133,11 @@ theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
     (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
-    (hk : n + 1 = bs.toNat + k + be.toNat) {a : ℝ} (ha : a ≤ a₀) {K : Set (D.B n).unstable}
-    (hK : K ⊆ closedBall 0 (r n)) {xs ye : M}
-    (hends : ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs
-        be a K,
-      (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
-      (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye))
-    (e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K)
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsPadEndsChart Γ P hk e)
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
     (hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye)
     (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
       ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
@@ -1098,8 +1148,8 @@ theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
         (cond be (D.c (n + 1)) ye) :=
   BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (hΦ.of_le ht.r_le)
-    (ht.mem_paramChains_of_isPadEndsChart ha hK he q) (fun j ↦ hcrit j (by omega))
-    (he.runsAlongBroken (ha.trans ht.isGluingChart.le_one) hends q) hne hlv
+    (ht.mem_paramChains_and_runsAlongBroken he q).1 (fun j ↦ hcrit j (by omega))
+    (ht.mem_paramChains_and_runsAlongBroken he q).2 hne hlv
 
 end GluingTower
 
