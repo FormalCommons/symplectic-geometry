@@ -52,6 +52,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex.lean`.
   `Fintype.card ι - 1`.
 * `SymplecticGeometry.PLCell.simplex_dim_top`: the top stratum of the standard `n`-simplex has
   dimension `n`.
+* `SymplecticGeometry.PLCell.simplex_card_sub_one_le`,
+  `SymplecticGeometry.PLCell.simplex_card_sub_one_lt`: the other strata have smaller dimension.
 * `SymplecticGeometry.PLCell.coe_stdSimplexCongr`,
   `SymplecticGeometry.PLCell.coe_coe_stdSimplexCongr_idxIso_apply`: the maps of points and of
   indices of `stdSimplexCongr`.
@@ -300,6 +302,21 @@ theorem simplex_dim {n : ℕ} (V : (simplex.{u} n).Idx) : (simplex.{u} n).dim V 
 theorem simplex_dim_top {n : ℕ} : (simplex.{u} n).dim ⊤ = n := by
   rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin,
     Nat.add_sub_cancel]
+
+/-- A stratum of the standard `n`-simplex has dimension at most `n`. -/
+theorem simplex_card_sub_one_le {n : ℕ} (V : (simplex.{u} n).Idx) : V.val.card - 1 ≤ n := by
+  have := Finset.card_le_univ V.val
+  rw [Fintype.card_ulift, Fintype.card_fin] at this
+  omega
+
+/-- A stratum of the standard `n`-simplex other than the top one has dimension less than `n`. -/
+theorem simplex_card_sub_one_lt {n : ℕ} {V : (simplex.{u} n).Idx} (hV : V ≠ ⊤) :
+    V.val.card - 1 < n := by
+  have := (Finset.card_lt_iff_ne_univ V.val).mpr
+    fun h => hV (Subtype.ext (h.trans coe_top_simplex.symm))
+  rw [Fintype.card_ulift, Fintype.card_fin] at this
+  have := V.property.card_pos
+  omega
 
 /-- The stratum of a point of the standard simplex is the support of its weights. -/
 theorem simplex_stratum {n : ℕ} (x : simplex.{u} n) :

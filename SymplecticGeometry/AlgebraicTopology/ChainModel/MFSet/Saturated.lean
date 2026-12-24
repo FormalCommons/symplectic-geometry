@@ -224,6 +224,159 @@ theorem exists_saturated_embedding (Y : MFSet.{u}) :
 
 end Embedding
 
+/-! ### A morphism from the standard simplicial MF-set -/
+
+section Simplicial
+
+variable {Y : MFSet.{u}}
+
+variable (Y) in
+/-- An index of `Y` with an isomorphism from the standard `n`-simplex to its cell. -/
+private abbrev SimplexData (n : ℕ) : Type u :=
+  Σ y : Y.ι, PLCell.simplex.{u} n ⟶ Y.cell y
+
+/-- The face of `a` at the stratum `V` of the standard simplex is `b`, read through
+`PLCell.simplexFaceIso` and the equality `V.card - 1 = k` of dimensions. -/
+private def FaceRel {n k : ℕ} (a : SimplexData Y n) (V : (PLCell.simplex.{u} n).Idx)
+    (hk : V.val.card - 1 = k) (b : SimplexData Y k) : Prop :=
+  ∃ h : b.1 = Y.faceIdx a.1 (a.2.idxIso V),
+    PLCell.simplexFaceIso n V ≫ eqToHom (congrArg PLCell.simplex hk) ≫ b.2 =
+      a.2.face V ≫ Y.faceIso a.1 (a.2.idxIso V) ≫ eqToHom (congrArg Y.cell h.symm)
+
+private theorem faceRel_top {n : ℕ} (a : SimplexData Y n)
+    (hk : (⊤ : (PLCell.simplex.{u} n).Idx).val.card - 1 = n) : FaceRel a ⊤ hk a := by
+  have hm : a.2.idxIso ⊤ = ⊤ := (PLCell.Iso.idxIso a.2).map_top
+  refine ⟨by rw [hm, Y.faceIdx_top], ?_⟩
+  have h1 := PLCell.simplexFaceIso_top_comp_eqToHom.{u} n
+  have h2 := PLCell.Iso.face_top a.2
+  have h3 := eqToHom_naturality (Y.faceIso a.1) hm
+  have h4 : Y.faceIso a.1 (a.2.idxIso ⊤) = eqToHom (congrArg (Y.cell a.1).face hm) ≫
+      (Y.cell a.1).faceTopIso ≫ eqToHom (by rw [hm, Y.faceIdx_top]) := by
+    rw [← cancel_mono (eqToHom (congrArg (Y.cell ∘ Y.faceIdx a.1) hm)), h3, Y.faceIso_top]
+    simp
+  rw [← Category.assoc, h1, ← h2, h4]
+  simp
+
+/-- The indices of the standard simplicial MF-set below `n` are closed under taking faces. -/
+private theorem simplicial_faceIdx_mem_lt {n : ℕ} :
+    ∀ i ∈ {m : simplicial.{u}.ι | m.down < n}, ∀ s,
+      simplicial.faceIdx i s ∈ {m : simplicial.{u}.ι | m.down < n} :=
+  fun _ hi s => lt_of_le_of_lt (PLCell.simplex_card_sub_one_le s) hi
+
+variable (Y) in
+/-- Indices of `Y` with isomorphisms from the standard simplices of dimension below `n`,
+compatible with the faces. -/
+private structure Stage (n : ℕ) where
+  data : ∀ m, m < n → SimplexData Y m
+  rel : ∀ m (hm : m < n) (V : (PLCell.simplex.{u} m).Idx) k (hk : V.val.card - 1 = k)
+    (hk' : k < n), FaceRel (data m hm) V hk (data k hk')
+
+variable {n : ℕ}
+
+/-- A stage, as a morphism from the sub-MF-set of the standard simplicial MF-set below `n`. -/
+private def Stage.toHom (d : Stage Y n) :
+    simplicial.restrict {m | m.down < n} simplicial_faceIdx_mem_lt ⟶ Y where
+  map i := (d.data i.val.down i.property).1
+  iso i := (d.data i.val.down i.property).2
+  map_faceIdx i s := (d.rel _ i.property s _ rfl _).1
+  faceIso_comp_iso i s := by
+    obtain ⟨_, h⟩ := d.rel _ i.property s _ rfl
+      (lt_of_le_of_lt (PLCell.simplex_card_sub_one_le s) i.property)
+    rw [eqToHom_refl, Category.id_comp] at h
+    exact h
+
+/-- The morphism from the boundary of the standard `n`-simplex given by a stage. -/
+private def Stage.boundaryHom (d : Stage Y n) : boundary (PLCell.simplex.{u} n) ⟶ Y :=
+  restrictLift (boundaryι _ ≫ simplicial.facesHom ⟨n⟩)
+    (fun V => PLCell.simplex_card_sub_one_lt V.property) ≫ d.toHom
+
+/-- An extension over the faces of the standard `n`-simplex of the morphism from its boundary. -/
+private def Stage.extension (hY : Y.IsSaturated) (d : Stage Y n) :
+    faces (PLCell.simplex.{u} n) ⟶ Y :=
+  (hY.exists_extension d.boundaryHom).choose
+
+private theorem Stage.boundaryι_extension (hY : Y.IsSaturated) (d : Stage Y n) :
+    boundaryι _ ≫ d.extension hY = d.boundaryHom :=
+  (hY.exists_extension d.boundaryHom).choose_spec
+
+/-- The data at `n` given by the extension. -/
+private def Stage.next (hY : Y.IsSaturated) (d : Stage Y n) : SimplexData Y n :=
+  ⟨(d.extension hY).map ⊤, inv (PLCell.simplex.{u} n).faceTopIso ≫ (d.extension hY).iso ⊤⟩
+
+private theorem Stage.faceRel_next (hY : Y.IsSaturated) (d : Stage Y n)
+    {V : (PLCell.simplex.{u} n).Idx} (hV : V ≠ ⊤) :
+    FaceRel (d.next hY) V rfl (d.data _ (PLCell.simplex_card_sub_one_lt hV)) := by
+  have H := (boundaryι _ ≫= facesMap_comp_facesHom (d.extension hY)).trans
+    (d.boundaryι_extension hY)
+  refine ⟨(Hom.congr_map H ⟨V, hV⟩).symm, ?_⟩
+  have h : 𝟙 _ ≫ PLCell.Iso.face (d.next hY).2 V ≫
+      Y.faceIso (d.next hY).1 ((d.next hY).2.idxIso V) =
+      ((𝟙 _ ≫ PLCell.simplexFaceIso n V) ≫ (d.data _ (PLCell.simplex_card_sub_one_lt hV)).2) ≫
+        eqToHom (congrArg Y.cell (Hom.congr_map H ⟨V, hV⟩).symm) :=
+    Hom.congr_iso H ⟨V, hV⟩
+  rw [Category.id_comp, Category.id_comp] at h
+  refine Eq.symm ((Category.assoc _ _ _).symm.trans ((h =≫ _).trans ?_))
+  rw [eqToHom_refl, Category.id_comp]
+  erw [Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
+/-- The next stage: the data of `d` below `n`, and `Stage.next` at `n`. -/
+private def Stage.succ (hY : Y.IsSaturated) (d : Stage Y n) : Stage Y (n + 1) where
+  data m hm := if h : m < n then d.data m h else
+    (Nat.eq_of_lt_succ_of_not_lt hm h).symm ▸ d.next hY
+  rel m hm V k hk hk' := by
+    by_cases h : m < n
+    · have hkn : k < n := hk ▸ lt_of_le_of_lt (PLCell.simplex_card_sub_one_le V) h
+      rw [dite_eq_left h, dite_eq_left hkn]
+      exact d.rel m h V k hk hkn
+    · obtain rfl : m = n := Nat.eq_of_lt_succ_of_not_lt hm h
+      rw [dite_eq_right h]
+      by_cases hV : V = ⊤
+      · subst hV
+        obtain rfl : k = m := hk.symm.trans PLCell.simplex_dim_top
+        rw [dite_eq_right h]
+        exact faceRel_top _ hk
+      · subst hk
+        rw [dite_eq_left (PLCell.simplex_card_sub_one_lt hV)]
+        exact d.faceRel_next hY hV
+
+private theorem Stage.succ_data_of_lt (hY : Y.IsSaturated) (d : Stage Y n) {m : ℕ}
+    (hm : m < n + 1) (h : m < n) : (d.succ hY).data m hm = d.data m h :=
+  dite_eq_left h
+
+variable (Y) in
+/-- The stages of the construction, by induction on the dimension. -/
+private def stages (hY : Y.IsSaturated) : (n : ℕ) → Stage Y n
+  | 0 => ⟨fun m h => absurd h (Nat.not_lt_zero m), fun m h => absurd h (Nat.not_lt_zero m)⟩
+  | n + 1 => (stages hY n).succ hY
+
+private theorem stages_data (hY : Y.IsSaturated) {m n : ℕ} (h : m < n) :
+    (stages Y hY n).data m h = (stages Y hY (m + 1)).data m (Nat.lt_succ_self m) := by
+  induction n with
+  | zero => exact absurd h (Nat.not_lt_zero m)
+  | succ n ih =>
+    rcases Nat.lt_succ_iff_lt_or_eq.mp h with h' | rfl
+    · exact ((stages Y hY n).succ_data_of_lt hY h h').trans (ih h')
+    · rfl
+
+/-- **A saturated MF-set receives a morphism from the standard simplicial MF-set.** -/
+theorem IsSaturated.nonempty_simplicial_hom (hY : Y.IsSaturated) :
+    Nonempty (simplicial.{u} ⟶ Y) := by
+  let D (n : ℕ) : SimplexData Y n := (stages Y hY (n + 1)).data n (Nat.lt_succ_self n)
+  have hD (n : ℕ) (V : (PLCell.simplex.{u} n).Idx) : FaceRel (D n) V rfl (D _) := by
+    have := (stages Y hY (n + 1)).rel n (Nat.lt_succ_self n) V _ rfl
+      (Nat.lt_succ_of_le (PLCell.simplex_card_sub_one_le V))
+    rwa [stages_data hY (m := V.val.card - 1)] at this
+  exact ⟨{
+    map n := (D n.down).1
+    iso n := (D n.down).2
+    map_faceIdx n V := (hD n.down V).1.trans rfl
+    faceIso_comp_iso n V := by
+      obtain ⟨_, h⟩ := hD n.down V
+      rw [eqToHom_refl, Category.id_comp] at h
+      exact h }⟩
+
+end Simplicial
+
 end MFSet
 
 end SymplecticGeometry

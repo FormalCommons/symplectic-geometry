@@ -323,6 +323,55 @@ def boundaryFunctorι : boundaryFunctor.{u} ⟶ facesFunctor where
 
 end Iso
 
+/-! ### Morphisms from the faces of a cell -/
+
+section FacesHom
+
+/-- The morphism to an MF-set `Y` from the MF-set of faces of the cell of an index `i`: a
+stratum `s` goes to the face index `Y.faceIdx i s`, through the face identification
+`Y.faceIso i s`. -/
+@[expose, reducible]
+def facesHom (Y : MFSet.{u}) (i : Y.ι) : faces (Y.cell i) ⟶ Y where
+  map := Y.faceIdx i
+  iso := Y.faceIso i
+  map_faceIdx s t := (Y.faceIdx_faceIdx i s t).symm
+  faceIso_comp_iso s t := (Y.faceIso_faceIso i s t).symm
+
+@[simp]
+theorem facesHom_map (Y : MFSet.{u}) (i : Y.ι) (s : (faces (Y.cell i)).ι) :
+    (Y.facesHom i).map s = Y.faceIdx i s :=
+  (rfl)
+
+@[simp]
+theorem facesHom_iso (Y : MFSet.{u}) (i : Y.ι) (s : (faces (Y.cell i)).ι) :
+    (Y.facesHom i).iso s = Y.faceIso i s :=
+  (rfl)
+
+/-- The morphisms from the faces of the cells to an MF-set are natural: for a morphism
+`g : X ⟶ Y` and an index `i` of `X`, the morphism from the faces of the cell of `i`, followed by
+`g`, is the morphism of faces given by `g.iso i`, followed by the morphism from the faces of the
+cell of `g.map i`. -/
+theorem facesMap_iso_comp_facesHom {X Y : MFSet.{u}} (g : X ⟶ Y) (i : X.ι) :
+    facesMap (g.iso i) ≫ Y.facesHom (g.map i) = X.facesHom i ≫ g :=
+  hom_ext (fun t => (g.map_faceIdx i t).symm) fun t =>
+    (Category.assoc _ _ _).trans (g.faceIso_comp_iso i t).symm
+
+/-- The morphism of faces given by `PLCell.faceTopIso` is the morphism from the faces of the
+cell of `⊤` in the MF-set of faces of `C`. -/
+theorem facesMap_faceTopIso (C : PLCell.{u}) : facesMap C.faceTopIso = (faces C).facesHom ⊤ :=
+  hom_ext (fun t => C.faceTopIso_idxIso_apply t) fun t => PLCell.Iso.face_faceTopIso C t
+
+/-- A morphism `g` from the MF-set of faces of a cell `C` is determined by the index of the
+greatest stratum and its isomorphism of cells: it is the morphism of faces given by the
+isomorphism `inv C.faceTopIso ≫ g.iso ⊤` from `C` to the cell of `g.map ⊤`, followed by the
+morphism from the faces of that cell. -/
+theorem facesMap_comp_facesHom {C : PLCell.{u}} {Y : MFSet.{u}} (g : faces C ⟶ Y) :
+    facesMap (inv C.faceTopIso ≫ g.iso ⊤) ≫ Y.facesHom (g.map ⊤) = g := by
+  rw [facesMap_comp, Category.assoc, facesMap_iso_comp_facesHom, ← facesMap_faceTopIso,
+    facesMap_inv, IsIso.inv_hom_id_assoc]
+
+end FacesHom
+
 /-! ### Attaching cells along their boundaries -/
 
 section Attach
