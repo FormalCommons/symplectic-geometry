@@ -122,6 +122,7 @@ theorem weights_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex.{u} m
 
 /-- The barycentric coordinates of a point of the standard `m`-simplex, for its triangulation,
 are its weights. -/
+@[simp]
 theorem coe_simplex_triangulation_e_symm_apply {m : ℕ} (y : simplex.{u} m) :
     ((simplex.{u} m).triangulation.e.symm y).val = Convexity.StdSimplex.weights y :=
   OrderedTriangulation.coe_stdSimplex_e_symm_apply y
