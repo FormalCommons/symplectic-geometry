@@ -194,8 +194,8 @@ theorem mem_pseudomanifoldBoundary_vertexScheme_iff (K : SimplicialComplex 𝕜 
     σ ∈ K.vertexScheme.toPreAbstractSimplicialComplex.pseudomanifoldBoundary k ↔
       σ.map (Function.Embedding.subtype (· ∈ K.vertices)) ∈ K.pseudomanifoldBoundary k := by
   rw [vertexScheme_toPreAbstractSimplicialComplex,
-    PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict fun _ hv =>
-      Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv),
+    PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
+      vertices_toPreAbstractSimplicialComplex.subset,
     PreAbstractSimplicialComplex.mem_restrict_iff_map]
 
 end VertexScheme
