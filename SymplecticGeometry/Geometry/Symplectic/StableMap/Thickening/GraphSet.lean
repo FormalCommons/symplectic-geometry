@@ -108,10 +108,10 @@ theorem ThickenedMap.exists_graphDatum_transition {A : Finset (Datum I M g n)}
   -- of `ThickenedMap.toStableMap` and `ThickenedMap.restrict`, which `rw` does not unfold, so the
   -- steps are composed as terms.
   exact (congrFun (CurveChart.Presentation.chartPoint_def _) w).trans
-    ((c'.pointOf_trans _ _ w).trans ((c'.pointOf_def _ _).trans
-      ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩ (x.newMarkingIso α hy w)).trans
+    ((c'.pointOf_trans _ _ w).trans
+      ((t.pointOf_iso_eq_fibreMap ⟨_, hO⟩ (x.newMarkingIso α hy w)).trans
         (congrArg t.fibreMap (Subtype.ext (Prod.ext rfl
-          (x.fibreHomeomorph_mk_newMarkingIso α hy w)))))))
+          (x.fibreHomeomorph_mk_newMarkingIso α hy w))))))
 
 variable [TopologicalSpace P]
 
@@ -149,7 +149,8 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     fun j ↦ α'.val.chart.normalizationLift (x₀.presentation α').b ((x₀.presentation α').φ (z₀ j))
   have hy₀ (j : Fin ℓ) : (x₀.presentation α').chartPoint (z₀ j) =
       α'.val.chart.family.incl (y₀ j) := by
-    rw [CurveChart.Presentation.chartPoint_apply, α'.val.chart.incl_normalizationLift _ (hz₀f j)]
+    rw [CurveChart.Presentation.chartPoint_apply,
+      α'.val.chart.incl_normalizationLift_eq_pointOf _ (hz₀f j)]
   have hinj : Function.Injective y₀ := fun j k h ↦ by
     have h' := (hy₀ j).trans ((congrArg α'.val.chart.family.incl h).trans (hy₀ k).symm)
     exact Sum.inr_injective (d₀.marking.point_injective
@@ -283,8 +284,9 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         rw [(x₀.presentation α').proj_chartPoint, thickened.b_presentation_toPresented_mk]⟩
     simp only [Function.comp_apply, Ψ', Function.curry_apply, Function.extend_val_apply hS, Ψ]
     refine congrArg (Prod.mk _) (Eq.symm ?_)
-    refine (d₀.chartPoint_apply w).trans ?_
-    rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
+    refine ((d₀.chartPoint_apply w).trans (CurveChart.pointOf_def _ _ _)).trans ?_
+    rw [← he w, ← t.fibreHomeomorph_iso_center, AuxiliaryIso.coe_toIso, ← CurveChart.pointOf_def,
+      t.pointOf_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
     · simp only [thickened.b_presentation_toPresented_mk, hσ₀]
     · exact x₀.fibreHomeomorph_mk_newMarkingIso α' h₀ w
