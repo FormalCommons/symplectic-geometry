@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.UnitSlope
@@ -653,8 +654,7 @@ theorem mvfderiv_eq_mvfderiv_modelLevel_comp_symm (h : IsJOrthogonallyAttached E
     rw [hd, hval] at hv
     rw [TauCeti.mvfderiv_comp_apply_of_differentiableAt
       (hsymm ▸ (contDiff_modelLevel (n := 1)).differentiable one_ne_zero p)
-      (Φ.symm.mdifferentiableAt hn hιt), mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-      NormedSpace.fromTangentSpace_apply, hsymm]
+      (Φ.symm.mdifferentiableAt hn hιt), mvfderiv_eq_mfderiv_apply, hsymm]
     exact congrArg _ hv
   -- Every tangent vector at `ι x` is `A v` for `v = dΦ⁻¹ (ι x) w`.
   refine ContinuousLinearMap.ext fun w ↦ ?_

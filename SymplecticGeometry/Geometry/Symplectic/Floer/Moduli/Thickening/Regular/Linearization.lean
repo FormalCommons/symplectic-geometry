@@ -36,8 +36,8 @@ Both operators are the instances for the regular terms of the operators of the d
 argument, so that other terms, such as the moving ones, give operators of the same form.
 
 At the data of `x` both vanish (`cylinderOperator_self`, `sphereOperator_self`), by the equations
-of `x` with the regular terms (`floerOperator_add_regCylinderTerm`,
-`cauchyRiemannSection_add_regSphereTerm`). The linearizations along a variation `v` are their
+of `x` with the regular terms (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`,
+`sphereOperatorOfTerms_regSphereTerm_eq_zero`). The linearizations along a variation `v` are their
 derivatives at `τ = 0` along `τ ↦ (v.u τ, v.e τ, v.flowLine τ)`:
 
 * `Floer.ThickenedTrajectory.cylinderLinearization x w v i z`, Tau Ceti's
@@ -128,12 +128,12 @@ theorem cylinderOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.
   (rfl)
 
 /-- **At `x`, the thickened operator on a cylinder vanishes**: this is the perturbed Floer
-equation of `x` with the regular terms (`floerOperator_add_regCylinderTerm`). -/
+equation of `x` with the regular terms (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`). -/
 @[simp]
 theorem cylinderOperator_self (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderOperator w x.u x.e x.flowLine i z = 0 := by
   rw [cylinderOperator_def]
-  exact x.floerOperator_add_regCylinderTerm w i z
+  exact x.cylinderOperatorOfTerms_regCylinderTerm_eq_zero w i z
 
 /-- **The thickened pseudoholomorphic operator on a sphere with the regular terms**, for a map
 `u` on the punctured domain, vectors `e` of the obstruction spaces and flow lines `ℓ` of the
@@ -157,12 +157,12 @@ theorem sphereOperator_def (u : x.domain.punctured → M) (e : ∀ α : A, α.va
 
 /-- **At `x`, the thickened operator on a sphere vanishes**: this is the perturbed
 pseudoholomorphic equation of `x` with the regular terms
-(`cauchyRiemannSection_add_regSphereTerm`). -/
+(`sphereOperatorOfTerms_regSphereTerm_eq_zero`). -/
 @[simp]
 theorem sphereOperator_self {a : x.domain.V} (ha : a ∉ range x.domain.cylinders)
     (z : OnePoint ℂ) : x.sphereOperator w x.u x.e x.flowLine ha z = 0 := by
   rw [sphereOperator_def]
-  exact x.cauchyRiemannSection_add_regSphereTerm w ha z
+  exact x.sphereOperatorOfTerms_regSphereTerm_eq_zero w ha z
 
 /-! ### The linearizations along a variation -/
 

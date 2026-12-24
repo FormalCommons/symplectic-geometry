@@ -946,7 +946,9 @@ final theorem does not use them.
    conclusion is `D.IsParamChart Γ 0 a S G P ∧
    D.HasChainExitGraphs 0 a S P S m μ γ h T` together with the broken
    chain `P (0, y₀, v) = (negGradientFlow g hf (-D.T 0) e, 0, fun _ ↦ (e,
-   (D.B 0).read (0, v)))`, `e = (D.B 0).read (y₀, 0)`. So the first point
+   (D.B 0).read (0, v)))`, `e = (D.B 0).read (y₀, 0)`, and that every
+   `x ∈ D.paramChains Γ (Icc 0 a) 1` with `μ x ∈ S` is `P q` for a point
+   `q` of the cube. So the first point
    is the image of the entrance point under the flow for time `-D.T 0`,
    which makes the transition clause of `pieceChains` hold by definition.
    The disc `Γ 0` on the chain `P (τ, y, v)` is `γ y`, by `readStable_read`.
@@ -965,8 +967,10 @@ final theorem does not use them.
    `0, …, n`. What it asks at box `j + 1`:
    - the Morse data: `c (j + 1)`, `c (j + 2)` critical, the chart
      hypotheses `hρq`, `hU` at box `j` and `hρq'`, `hS'` at box `j + 1`,
-     `hread`, `IsBoxSemiflow`, the continuity of `Φ`, and `hSs`, `hUu` at
-     box `j + 1`, as indexed families of hypotheses;
+     `hread`, the continuity of `Φ`, and `hSs`, `hUu` at box `j + 1`, as
+     indexed families of hypotheses, and `hflow`: `IsBoxFlow (D.Φ (j + 1)) δ`
+     for every small enough `δ > 0`, a hypothesis of its own, apart from the
+     box estimates below;
    - the broken trajectory: a point of the orbit from `c (j + 1)` to
      `c (j + 2)`, for each `j`. The induction picks on it the exit vector
      `z j` of box `j`, close enough to `c (j + 1)` for `hzδ` and `hzρ`,
