@@ -10,7 +10,7 @@ public import TauCeti.Topology.Sets.Compacts
 import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
-# Open embeddings in `TopCat`: compact subsets and the range
+# Open embeddings in `TopCat`: compact subsets and the range; restriction to a preimage
 
 Let `f : Y ⟶ X` be an open embedding and `V` an open subset of `Y`. The compact subsets of `V`
 correspond to the compact subsets of `X` inside the image `f(V)`: the image of a compact subset of
@@ -25,12 +25,17 @@ An open embedding `f : X ⟶ Y` is also a homeomorphism of `X` onto its range, t
 For an open map `f`, the image of the preimage of an open `W` lies in `W`
 (`IsOpenMap.functor_obj_map_obj_le`), stated in `Opens Y` so that it can feed `homOfLE`.
 
+A continuous map `f : X ⟶ Y` restricts to a map `f⁻¹(U) → U` over an open `U` of `Y`; the file
+names it as a morphism of `TopCat`, `TopologicalSpace.Opens.ofHomRestrictPreimage`.
+
 ## Main definitions
 
 * `Topology.IsOpenEmbedding.compactsInsideOrderIso`: for an open embedding `f` and an open `V` of
   its domain, the order isomorphism between the compact subsets of `V` and those of `f(V)`.
 * `Topology.IsOpenEmbedding.isoFunctorObjTop`: for an open embedding `f : X ⟶ Y`, the isomorphism
   in `TopCat` of `X` with the open subset `f(X)` of `Y`.
+* `TopologicalSpace.Opens.ofHomRestrictPreimage`: the restriction `f⁻¹(U) → U` of a morphism
+  `f : X ⟶ Y` of `TopCat` to the preimage of an open `U` of `Y`.
 -/
 
 public section
@@ -114,3 +119,25 @@ theorem functor_obj_map_isoFunctorObjTop_hom (V : Opens (hf.isOpenMap.functor.ob
 end Range
 
 end Topology.IsOpenEmbedding
+
+namespace TopologicalSpace.Opens
+
+variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y)
+
+/-- The restriction `f⁻¹(U) → U` of a continuous map `f : X ⟶ Y` to the preimage of an open
+`U` of `Y`, as a morphism of `TopCat`: `TopCat.ofHom` of Mathlib's
+`ContinuousMap.restrictPreimage`. It is reducible, as `Opens.ofHomVal` is, so that it unifies with
+that term where it is written out. -/
+abbrev ofHomRestrictPreimage : TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U :=
+  TopCat.ofHom (f.hom.restrictPreimage U)
+
+lemma ofHomRestrictPreimage_def :
+    U.ofHomRestrictPreimage f = TopCat.ofHom (f.hom.restrictPreimage U) :=
+  (rfl)
+
+/-- The restriction `f⁻¹(U) → U` of `f` sends a point `x` of `f⁻¹(U)` to `f x`. -/
+lemma coe_ofHomRestrictPreimage_apply (x : (Opens.map f).obj U) :
+    (U.ofHomRestrictPreimage f x : Y) = f x :=
+  (rfl)
+
+end TopologicalSpace.Opens

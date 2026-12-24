@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linea
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.LinearAlgebra.Pi
 import SymplecticGeometry.RepresentationTheory.SMulOfUnit
 import TauCeti.Algebra.Module.Equiv.Basic
@@ -236,20 +236,14 @@ def orientationSplittingKoszulIso (h : I ⊆ J) :
     ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A), E α)) ⊗
         ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I, E α)) ≅
       ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : J, E α)) :=
-  (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso
+  (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIsoOfTensor
 
-/-- `orientationSplittingKoszulIso` is the isomorphism of `k`-modules given by the inverse of the
-linear equivalence underlying `orientationSplittingKoszul`. -/
+/-- `orientationSplittingKoszulIso` is the inverse of the linear equivalence underlying
+`orientationSplittingKoszul`, read as an isomorphism out of the monoidal product by
+`LinearEquiv.toModuleIsoOfTensor`. -/
 theorem orientationSplittingKoszulIso_def (h : I ⊆ J) :
     orientationSplittingKoszulIso ρ k h =
-      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso :=
-  (rfl)
-
-/-- The forward map of `orientationSplittingKoszulIso`, as a morphism of `ModuleCat k`, is the
-linear map underlying the inverse of the Koszul-signed splitting `orientationSplittingKoszul`. -/
-theorem orientationSplittingKoszulIso_hom (h : I ⊆ J) :
-    (orientationSplittingKoszulIso ρ k h).hom =
-      ModuleCat.ofHom (orientationSplittingKoszul ρ k h).symm.toIntertwiningMap.toLinearMap :=
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIsoOfTensor :=
   (rfl)
 
 /-- The forward map of `orientationSplittingKoszulIso` is the inverse of the Koszul-signed
@@ -257,16 +251,27 @@ splitting `orientationSplittingKoszul`. -/
 @[simp]
 theorem orientationSplittingKoszulIso_hom_hom (h : I ⊆ J) :
     (orientationSplittingKoszulIso ρ k h).hom.hom =
-      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toLinearMap :=
-  (rfl)
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toLinearMap := by
+  rw [orientationSplittingKoszulIso_def, LinearEquiv.toModuleIsoOfTensor_hom_hom]
 
 /-- The inverse map of `orientationSplittingKoszulIso` is the Koszul-signed splitting
 `orientationSplittingKoszul`. -/
 @[simp]
 theorem orientationSplittingKoszulIso_inv_hom (h : I ⊆ J) :
     (orientationSplittingKoszulIso ρ k h).inv.hom =
-      (orientationSplittingKoszul ρ k h).toLinearEquiv.toLinearMap :=
-  (rfl)
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.toLinearMap := by
+  rw [orientationSplittingKoszulIso_def, LinearEquiv.toModuleIsoOfTensor_inv_hom,
+    LinearEquiv.symm_symm]
+
+/-- The forward map of `orientationSplittingKoszulIso`, as a morphism of `ModuleCat k`, is the
+linear map underlying the inverse of the Koszul-signed splitting `orientationSplittingKoszul`,
+read as an intertwining map. -/
+theorem orientationSplittingKoszulIso_hom (h : I ⊆ J) :
+    (orientationSplittingKoszulIso ρ k h).hom =
+      ModuleCat.ofHom (orientationSplittingKoszul ρ k h).symm.toIntertwiningMap.toLinearMap := by
+  ext : 1
+  rw [orientationSplittingKoszulIso_hom_hom, ModuleCat.hom_ofHom,
+    Representation.Equiv.toLinearMap_symm]
 
 /-- **Associativity of the Koszul-signed splitting of orientation lines** for `I ⊆ J ⊆ K`.
 Splitting `k ⊗ o(E_K)` along `I ⊆ K` and then the first factor along `J ∖ I ⊆ K ∖ I`, and
