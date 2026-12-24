@@ -95,6 +95,8 @@ dimension this adds no simplex of the dimension of the orientation.
   pseudomanifold conditions together.
 * `PreAbstractSimplicialComplex.relativeTopCycles_succ_eq_comap`: in positive dimension, the
   relative top cycles are the chains whose boundary is supported on the boundary subcomplex.
+* `PreAbstractSimplicialComplex.ncard_cofacets_eq_one_of_boundary_ne_zero`: so the boundary of a
+  relative top cycle is nonzero only at codimension-one faces that lie in exactly one top simplex.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_iff_mem_relativeTopCycles`: a coherent
   orientation is an integral relative top cycle with coefficients `±1`.
 * `PreAbstractSimplicialComplex.eq_or_eq_neg_of_mem_relativeTopCycles_of_subset`: a relative top
@@ -711,6 +713,18 @@ theorem mem_relativeTopCycles_succ_iff {n : ℕ}
   rw [relativeTopCycles_succ_eq_comap, Submodule.mem_comap,
     OrderedSimplicialChain.mem_supportedOn_iff]
 
+/-- The boundary of a relative top cycle `z` of dimension `n + 1` is supported on the
+`n`-simplices of `K` that lie in exactly one `(n + 1)`-simplex of `K`. -/
+theorem ncard_cofacets_eq_one_of_boundary_ne_zero {n : ℕ}
+    {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)}
+    (hz : z ∈ K.relativeTopCycles R (n + 1)) {τ : RealizationCell (addSingletons ι K) n}
+    (hτ : OrderedSimplicialChain.boundary R n z τ ≠ 0) :
+    (K.cofacets (n + 1) τ.val.val).ncard = 1 := by
+  obtain ⟨-, ρ, -, hρ, h1, hτρ⟩ :=
+    mem_pseudomanifoldBoundary.mp (mem_relativeTopCycles_succ_iff.mp hz τ
+      (Finsupp.mem_support_iff.mpr hτ))
+  rwa [Finset.eq_of_subset_of_card_le hτρ (by rw [hρ, τ.property])]
+
 /-- A coherent orientation is exactly an integral relative top cycle whose coefficients are
 units, that is `±1`. -/
 theorem isCoherentOrientation_iff_mem_relativeTopCycles {n : ℕ}
@@ -774,10 +788,7 @@ theorem eq_or_eq_neg_of_mem_relativeTopCycles_of_subset {n : ℕ}
   -- `τ` is not in the boundary subcomplex, so its boundary coefficient vanishes.
   have hτ : OrderedSimplicialChain.boundary R n z τ = 0 := by
     by_contra hτ
-    obtain ⟨-, ρ, -, hρ, h1, hτρ⟩ :=
-      mem_pseudomanifoldBoundary.mp (mem_relativeTopCycles_succ_iff.mp hz τ
-        (Finsupp.mem_support_iff.mpr hτ))
-    obtain rfl := Finset.eq_of_subset_of_card_le hτρ (by rw [hρ, τ.property])
+    have := ncard_cofacets_eq_one_of_boundary_ne_zero hz hτ
     omega
   rw [boundary_apply_eq_add_of_ncard_cofacets_eq_two z hne hσ hσ' h2] at hτ
   rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ with h | h <;>

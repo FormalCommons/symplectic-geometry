@@ -348,10 +348,7 @@ theorem IsSubdivision.exists_ncard_cofacets_eq (h : L.IsSubdivision K)
       (L.cofacets k τ).ncard = (K.cofacets k ρ).ncard := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
     Nat.exists_eq_add_one.2 (hρk ▸ (K.nonempty_of_mem_faces hρ).card_pos)
-  -- A vertex of `ρ` lies in the convex hull of a face of `L` with `k` vertices inside `ρ`.
-  obtain ⟨x, hx⟩ := K.nonempty_of_mem_faces hρ
-  obtain ⟨τ, ⟨hτ, hτk, hτρ⟩, -⟩ := mem_iUnion₂.1 <|
-    h.convexHull_subset_biUnion_card_eq hL hρ hρk (subset_convexHull ℝ _ hx)
+  obtain ⟨τ, hτ, hτk, hτρ⟩ := h.exists_card_eq_convexHull_subset hL hρ hρk
   exact ⟨τ, hτ, hτk, hτρ, h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk hτρ⟩
 
 /-- **The cofacet condition of pseudomanifolds holds on a subdivision exactly when it holds on
