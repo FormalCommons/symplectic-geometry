@@ -1512,7 +1512,7 @@ definition of the Gromov topology.
 5. **From a presented map to a one-datum thickened map.** In
    `Thickening/OfGraphDatum.lean`:
    - `PresentedMap.toThickenedMap`: for a presented map `y` over `A`
-     whose data all have the zero perturbation, a datum `δ`, the
+     whose perturbation terms vanish, a datum `δ`, the
      transversality of `y.u` to the divisor of `δ`, a marking whose
      extra points are the points sent there, a point `b` of the base of
      the chart of `δ` and an isomorphism to its fibre, the
@@ -1523,8 +1523,9 @@ definition of the Gromov topology.
      `thickenedEmptyEquiv_footprintMap_ofStableMap`: its footprint is
      the class of the stable map with the map and parameter of `y`, which
      for `y = d'.toPresentedMap` is the class of the stable map of `d'`.
-   - `PresentedMap.exists_continuousAt_toThickenedMap`: for `A` as above,
-     `γ₀ ∈ A`, `δ` with `δ.chart ∈ 𝒰 δ.r`, `HasTransitions 𝒰`, and a
+   - `PresentedMap.exists_continuousAt_toThickenedMap`: for `A` whose
+     data all have the zero perturbation, `γ₀ ∈ A`, `δ` with
+     `δ.chart ∈ 𝒰 δ.r`, `HasTransitions 𝒰`, and a
      presented map `y₀` transverse to the divisor of `δ` with `z₀`, `m₀`
      and `ψ₀` as in step 1, there are an open `O ∋ y₀` and a map `s`
      from `PresentedMap Jfam β A` to the zero set of `{δ}`, continuous at
