@@ -58,6 +58,10 @@ the flow for the time at box `0` only.
   `BoxChainData.Chains.flowMove` with the times `t` enters box `0` on the slice `y₀ + H₀` exactly
   when `t 0` is `t₀` of the entrance point of `c`; the flow for the time `t₀` keeps that entrance
   point in the chart of box `0`, where its stable coordinate is meaningful.
+* `BoxChainData.IsGluingTower.exists_forall_flowMove_eq_of_readStable_mem`: for a chart of the
+  induction over a base set in the slice `y₀ + H₀`, a chain whose entrance point into box `0` and
+  first point are moved along their orbits by a small time, and which is again a chain of the
+  chart, is moved by the time `0` at box `0`.
 * `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`:
   for a chart of the induction over a base set in the slice `y₀ + H₀`, the partner is unique also
   when the entrance point into box `0` and the first point are moved along their orbits by a
@@ -287,6 +291,56 @@ variable {D} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
   {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
   {T₀ : ℝ}
+
+/-- **The time at box `0` of a partner over a slice.** Let `P` be a chart of the induction
+through the first `k + 1` boxes over a base set `S₀` of stable vectors of box `0`
+(`BoxChainData.IsGluingTower`), let `y₀` be a stable vector of box `0` with `(D.B 0).addL (y₀, 0)`
+in the target of the chart, `e` the point read from `(y₀, 0)`, `d ≠ 0` the velocity at time `0`
+of the stable coordinate along the orbit of `e` under the negative gradient flow `φ`, and `H₀` a
+complement of `ℝ ∙ d`, with `S₀` inside the slice `y₀ + H₀`. Then there are `ε > 0` and a
+neighbourhood `N₀` of `e` with the following property. Let `q` and `q'` be points of the cube
+`[0, a] ^ (k + 1) × S × closedBall 0 (r k)` of the chart, such that the piece `0` of `P q` enters
+box `0` at a point of `N₀`, and let `t` be times with `|t 0| < ε`. If `P q'` is the chain
+`(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`) with its first point replaced by that of
+`P q` moved by `φ (t 0)`, then `t 0 = 0`, and `P q'` is `(P q).flowMove φ t` itself.
+
+Both entrance points into box `0` are read in `S₀`, so lie on the slice, and by
+`BoxChainData.exists_continuousOn_readStable_flowMove_mem_iff` the orbit of the first meets the
+slice at only one small time. -/
+theorem exists_forall_flowMove_eq_of_readStable_mem
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {y₀ : (D.B 0).stable}
+    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
+    (hd : deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
+      0)
+    {H₀ : Submodule ℝ (D.B 0).stable}
+    (hH₀ : IsCompl (ℝ ∙ deriv (fun t ↦
+      (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
+    (hS₀ : S₀ ⊆ {y | y - y₀ ∈ H₀}) :
+    ∃ ε > (0 : ℝ), ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)),
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+        ((P q).2.2 0).1 ∈ N₀ → ∀ t : ℕ → ℝ, |t 0| < ε →
+        P q' = (negGradientFlow g hf (t 0) (P q).1,
+          ((P q).flowMove (negGradientFlow g hf) t).2) →
+        t 0 = 0 ∧ P q' = (P q).flowMove (negGradientFlow g hf) t := by
+  obtain ⟨ε, hε, U, hUo, heU, t₀, -, -, ht₀⟩ :=
+    D.exists_continuousOn_readStable_flowMove_mem_iff hy₀t hd hH₀
+  refine ⟨ε, hε, U, hUo.mem_nhds heU, fun q hq q' hq' hqU t ht0ε hPq ↦ ?_⟩
+  have hiff := (ht₀ (P q) hqU).2.2
+  -- The entrance points into box `0` of `P q` and of `P q'` lie on the slice.
+  have hq0 : (D.B 0).readStable ((P q).2.2 0).1 - y₀ ∈ H₀ := hS₀ (ht.readStable_mem_of_mem q hq)
+  have hq'0 :
+      (D.B 0).readStable (((P q).flowMove (negGradientFlow g hf) t).2.2 0).1 - y₀ ∈ H₀ := by
+    have := hS₀ (ht.readStable_mem_of_mem q' hq')
+    rwa [hPq] at this
+  -- So the orbit of the first meets the slice at the times `0` and `t 0`, and `t 0` vanishes.
+  have ht0 : t 0 = 0 := by
+    have h0 : (0 : ℕ → ℝ) 0 = t₀ ((P q).2.2 0).1 :=
+      (hiff 0 (by rw [Pi.zero_apply, abs_zero]; exact hε)).1 (by rwa [Chains.flowMove_zero])
+    rw [(hiff t ht0ε).1 hq'0, ← h0, Pi.zero_apply]
+  refine ⟨ht0, ?_⟩
+  rwa [ht0, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
+    Prod.mk.eta] at hPq
 
 /-- **Uniqueness of the partner, with the entrance into box `0` moved.** Let `P` be a chart of
 the induction through the first `k + 1` boxes over a base set `S₀` of stable vectors of box `0`

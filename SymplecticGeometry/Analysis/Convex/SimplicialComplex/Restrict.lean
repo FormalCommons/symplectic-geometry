@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import TauCeti.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
@@ -28,6 +30,8 @@ Mathlib and Tau Ceti do not state.
 * `Geometry.SimplicialComplex.restrict_eq_restrict_of_space_inter_subset`: a complex that
   restricts to `L` on `|L|` restricts as `L` does on every set whose points in the complex
   lie in `|L|`.
+* `Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset`:
+  the vertices of the precomplex of a restriction of `K` are vertices of `K`.
 -/
 
 public section
@@ -52,6 +56,14 @@ theorem restrict_eq_restrict_of_space_inter_subset (hKL : K.restrict L.space = L
     exact mem_restrict_faces.2 ⟨hs, fun x hx => hB ⟨K.subset_space hs hx, hsB hx⟩⟩
   · rw [← hKL] at hs
     exact (mem_restrict_faces.1 hs).1
+
+/-- The vertices of the precomplex of the simplices of `K` whose closed simplices lie in `B` are
+vertices of `K`. -/
+theorem vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset :
+    PreAbstractSimplicialComplex.vertices (K.restrictConvexHull B).toPreAbstractSimplicialComplex ⊆
+      K.vertices := fun _ hv =>
+  vertices_mono restrictConvexHull_le
+    (mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv))
 
 end Restrict
 

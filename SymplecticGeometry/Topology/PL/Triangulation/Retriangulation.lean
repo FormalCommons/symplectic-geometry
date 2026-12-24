@@ -177,6 +177,16 @@ theorem toOrderedTriangulation_e (r : s.Retriangulation) :
     r.toOrderedTriangulation.e = (Vertex.realizationHomeomorph r.complex).trans r.homeomorph :=
   s.ofSpaceEq_e r.finite_faces r.space_complex
 
+/-- The triangulation homeomorphism of `r.toOrderedTriangulation` sends a point `y` to the image
+under `r.homeomorph` of its relabelling along `Vertex.realizationHomeomorph`. -/
+theorem toOrderedTriangulation_e_apply (r : s.Retriangulation)
+    (y : Realization r.toOrderedTriangulation.K) :
+    r.toOrderedTriangulation.e y = r.homeomorph (Vertex.realizationHomeomorph r.complex y) := by
+  rw [toOrderedTriangulation_e]
+  -- The realizations of `r.toOrderedTriangulation.K` and of `Vertex.vertexScheme r.complex` are
+  -- the same type by definition, which `rw` cannot see through.
+  exact Homeomorph.trans_apply _ _ y
+
 /-- Relabelled along `Vertex.realizationHomeomorph`, the inverse of the
 triangulation homeomorphism of `r.toOrderedTriangulation` is the inverse of `r.homeomorph`. -/
 theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulation) (x : M) :
@@ -195,9 +205,7 @@ theorem coe_e_symm_toOrderedTriangulation_e_apply (r : s.Retriangulation)
     (y : Realization r.toOrderedTriangulation.K) :
     ((s.e.symm (r.toOrderedTriangulation.e y)).val : s.ι → ℝ) =
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) := by
-  conv_lhs => rw [← r.homeomorph.apply_symm_apply (r.toOrderedTriangulation.e y)]
-  rw [coe_e_symm_homeomorph_apply, ← realizationHomeomorph_toOrderedTriangulation_e_symm,
-    Homeomorph.symm_apply_apply]
+  rw [toOrderedTriangulation_e_apply, coe_e_symm_homeomorph_apply]
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
