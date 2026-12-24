@@ -246,7 +246,7 @@ faces `SymplecticGeometry.MFSet.faces C`, and an isomorphism of cells `f` to
 
 It is reducible, like `SymplecticGeometry.MFSet.facesMap`, so that the lemmas about
 `SymplecticGeometry.MFSet.facesMap` apply to `facesFunctor.map f`. -/
-@[expose, reducible, simps]
+@[expose, reducible, simps obj map]
 def facesFunctor : PLCell.{u} ⥤ MFSet.{u} where
   obj := faces
   map := facesMap
@@ -300,7 +300,7 @@ boundary `SymplecticGeometry.MFSet.boundary C`, and an isomorphism of cells `f` 
 
 It is reducible, like `SymplecticGeometry.MFSet.boundaryMap`, so that the lemmas about
 `SymplecticGeometry.MFSet.boundaryMap` apply to `boundaryFunctor.map f`. -/
-@[expose, reducible, simps]
+@[expose, reducible, simps obj map]
 def boundaryFunctor : PLCell.{u} ⥤ MFSet.{u} where
   obj := boundary
   map := boundaryMap
