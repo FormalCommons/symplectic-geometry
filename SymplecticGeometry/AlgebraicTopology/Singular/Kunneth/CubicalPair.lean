@@ -122,24 +122,14 @@ theorem π_tensorHom_π_singularCrossProductPairOfCubical :
         cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map)) ≫
       singularCrossProductPairOfCubical k A B =
       singularCrossProductOfCubicalApp k X Y ≫
-        TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
-          (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) := by
-  rw [singularCrossProductPairOfCubical_def]
-  have ha : (cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset A).map) ⊗ₘ
-        cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map)) ≫
-        (cubicalToSingularRel k (ofSubset A) ⊗ₘ cubicalToSingularRel k (ofSubset B)) =
-      ((cubicalToSingular k).app X ⊗ₘ (cubicalToSingular k).app Y) ≫
-        (TopPair.singularChainComplexπOfSubset (ModuleCat.of k k) A ⊗ₘ
-          TopPair.singularChainComplexπOfSubset (ModuleCat.of k k) B) := by
-    rw [tensorHom_comp_tensorHom, π_cubicalToSingularRel, π_cubicalToSingularRel, singularRelπ_eq,
-      singularRelπ_eq]
-    exact (tensorHom_comp_tensorHom (C := ChainComplex (ModuleCat.{u} k) ℕ) _ _ _ _).symm
-  rw [reassoc_of% ha, singularCrossProductOfCubicalApp_def]
-  -- Tau Ceti writes the chains of `X` and `Y` as `(singularChains k).obj _`, and the lemma as
-  -- `(toSSet.obj _).chainComplex _`; these agree only up to unfolding, so `rw` cannot use the
-  -- lemma or reassociate the right side, and the steps are matched by terms.
-  exact (congrArg (_ ≫ ·) (TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor
-    k X Y A B)).trans (Category.assoc _ _ _).symm
+        singularRelπ k (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)) := by
+  rw [singularCrossProductPairOfCubical_def, tensorHom_comp_tensorHom_assoc,
+    π_cubicalToSingularRel, π_cubicalToSingularRel, ← tensorHom_comp_tensorHom_assoc,
+    TopCat.singularRelπ_tensorHom_singularRelπ_shufflePair_leftUnitor,
+    singularCrossProductOfCubicalApp_def, Category.assoc]
+  -- The two sides differ only in writing `X` and `Y` as the ambient spaces of the pairs
+  -- `TopPair.ofSubset A` and `TopPair.ofSubset B`, which they are by definition.
+  rfl
 
 /-- Tau Ceti's homotopy `TauCeti.cubicalSingularCrossProductHomotopy`, followed by the projection
 to the chains of `(X × Y, A × Y ∪ X × B)`, vanishes on `N(Z; k) ⊗ N(W; k)` for maps `f : Z ⟶ X` and
@@ -206,7 +196,8 @@ def cubicalSingularCrossProductPairHomotopy :
               (singularRelπ_eq k _)).trans (Category.assoc _ _ _).symm))))
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
       (tensorHom_def' (C := ChainComplex (ModuleCat.{u} k) ℕ) _ _).symm).trans
-        (π_tensorHom_π_singularCrossProductPairOfCubical k A B)))
+        ((π_tensorHom_π_singularCrossProductPairOfCubical k A B).trans
+          (congrArg (singularCrossProductOfCubicalApp k X Y ≫ ·) (singularRelπ_eq k _)))))
 
 /-- On `N(X; k) ⊗ N(Y; k)`, the homotopy `TauCeti.cubicalSingularCrossProductPairHomotopy` is Tau
 Ceti's homotopy `TauCeti.cubicalSingularCrossProductHomotopy` followed by the projection to the
