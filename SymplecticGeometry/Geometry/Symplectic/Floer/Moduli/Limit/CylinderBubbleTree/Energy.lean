@@ -47,7 +47,7 @@ The trees are those of
 subsequence on which the parameters `r_k` of the data `σ.cylinderJ φ`, `0`, `σ.cylinderKt φ` of the
 shifted cylinders converge in their compact set `C`
 (`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`). To each tree applies the
-library's `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`
+library's `IsNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`), for these data,
 which are uniform over `C × closedBall 0 S`, on the domain `ball 0 S` that holds `Z`, with root
 centres `0`, root scales `1`, `w₀ = c₀ = z`. Its hypotheses at the root are:
@@ -142,10 +142,10 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_of_isBubbleTree_cylinderMap
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧
-        ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
+        T.IsStable := by
   -- The thresholds of the sum over a tree and of the neck at the root.
   obtain ⟨δa, hδa, hsum⟩ :=
-    σ.isNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+    σ.isNondegenerate.exists_pos_forall_exists_isStable_of_isBubbleTree_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δb, hδb, hneck⟩ :=
     exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap he he_inj hZ
@@ -247,7 +247,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧
-        ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
+        T.IsStable := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
