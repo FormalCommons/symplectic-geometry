@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Presen
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import TauCeti.Topology.ContinuousOn.Extension
 
@@ -389,8 +388,10 @@ theorem exists_continuousAt_toThickenedMap
       (t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hOt _ p.property.1⟩, p.val.2.2 γ₀), p.property.2⟩))
   have hΨ : Continuous Ψ :=
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      ((Homeomorph.continuous _).comp (thickened.continuous_fibreMap_b_toPresented γ₀ t
-        (continuous_b γ₀) (continuousOn_pi.mpr hζc) hpos hOt))
+      ((Homeomorph.continuous _).comp (t.continuous_fibreMap_comp (continuous_b γ₀)
+        (continuousOn_pi.mpr hζc) hpos hOt
+        (fun q : M × ((a : A) → a.val.chart.X) ↦ q.2 γ₀)
+        ((continuous_apply γ₀).comp continuous_snd)))
   let Ψ' := Function.curry (Function.extend Subtype.val Ψ fun _ ↦
     Classical.choice (Y y₀ hy₀O).toPresentedMap.nonempty_prod_pi)
   have hΨ' : ContinuousOn (Function.uncurry Ψ') S := by

@@ -62,6 +62,10 @@ curve; here the curve moves along the base of the first chart.
 * `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
 * `SymplecticGeometry.CurveChart.Transition.fibreHomeomorph_iso_eq_fibreMap`: the arrows of a
   transition, read in the total space of the second chart, are values of its continuous map.
+* `SymplecticGeometry.CurveChart.Transition.continuous_fibreMap_comp`: the map of a transition,
+  at new marks that move continuously with a point `x` of a space `X` and applied to a point of
+  the total space that moves continuously with a point `y` of a space `Y`, is continuous in
+  `(x, y)`.
 * `SymplecticGeometry.CurveChart.Transition.isOpen_setOf_mem_O`: where a position of new marks
   depends continuously on a point of an open set, the points at which it lies in the open set of a
   transition form an open set.
@@ -425,6 +429,27 @@ theorem fibreMap_def (p : {p : t.O × c.X // c.family.proj p.2 = p.1.val.val.1})
 theorem continuous_fibreMap : Continuous t.fibreMap := by
   rw [show t.fibreMap = _ from funext t.fibreMap_def]
   exact t.continuous_fibreHomeomorph_iso
+
+/-- **The map of a transition along moving new marks is continuous.** Let `bX` be a continuous map
+from a space `X` to the base of `c`, and let `ζ` be continuous on a set `O` of `X`, such that for
+`x ∈ O` the new marks `ζ x` over `bX x` form a position of new marks that lies in the open set of
+`t`. Let `pY` be a continuous map from a space `Y` to the total space of `c`. Then the map of `t`
+at the position given by `x`, applied to `pY y`, is continuous in the pairs `(x, y)` with `x ∈ O`
+and `pY y` over `bX x`. -/
+theorem continuous_fibreMap_comp {X : Type*} [TopologicalSpace X] {bX : X → c.B}
+    (hbX : Continuous bX) {O : Set X} {ζ : X → Fin r' → c.Y} (hζ : ContinuousOn ζ O)
+    (hp : ∀ x ∈ O, (bX x, ζ x) ∈ c.newMarkPositions r')
+    (ht : ∀ x (hx : x ∈ O), ⟨_, hp x hx⟩ ∈ t.O) {Y : Type*} [TopologicalSpace Y] (pY : Y → c.X)
+    (hpY : Continuous pY) :
+    Continuous fun q : {q : X × Y // q.1 ∈ O ∧ c.family.proj (pY q.2) = bX q.1} ↦
+      t.fibreMap ⟨(⟨⟨_, hp _ q.property.1⟩, ht _ q.property.1⟩, pY q.val.2), q.property.2⟩ := by
+  have h₁ : Continuous fun q : {q : X × Y // q.1 ∈ O ∧ c.family.proj (pY q.2) = bX q.1} ↦
+      q.val.1 :=
+    continuous_fst.comp continuous_subtypeVal
+  have h₂ := ((hbX.comp h₁).prodMk
+    (hζ.comp_continuous h₁ fun q ↦ q.property.1)).subtype_mk (fun q ↦ hp _ q.property.1)
+  exact t.continuous_fibreMap.comp (((h₂.subtype_mk fun q ↦ ht _ q.property.1).prodMk
+    (hpY.comp (continuous_snd.comp continuous_subtypeVal))).subtype_mk fun q ↦ q.property.2)
 
 /-- **The arrows of a transition through its continuous map.** For `s ∈ O` and a point `w` of the
 normalization of the fibre with the new marks given by `s`, the point of the total space of `c'`
