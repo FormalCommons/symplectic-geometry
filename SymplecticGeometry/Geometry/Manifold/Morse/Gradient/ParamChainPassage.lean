@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.ParamChains
+public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 
 /-!
@@ -32,6 +33,12 @@ positive (`SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramCha
 moving the entrance of the last box while the chain before it is replaced by one whose last point
 is moved by the same time, for a positive and for a broken last box.
 
+The exit of a broken box is a point read from some `(0, w)`. The last section finds such points on
+the orbits of the points of the unstable set near a point read from `(0, y₀)`, `‖y₀‖ ≤ r j`: inside
+the box the chart reads them on the unstable factor directly, and on its boundary one first flows
+back for a short time, which brings the unstable coordinate strictly inside
+(`SymplecticGeometry.IsBoxFlow.apply_neg_mem_and_norm_snd_lt`).
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.snoc_negGradientFlow_snd_mem_paramChains`,
@@ -51,6 +58,10 @@ is moved by the same time, for a positive and for a broken last box.
   `SymplecticGeometry.BoxChainData.snoc_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_pos`,
   `SymplecticGeometry.BoxChainData.snoc_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_nonpos`:
   moving the passage between the last two boxes when box `k + 1`, box `k`, or both are broken.
+* `SymplecticGeometry.BoxChainData.eventually_exists_read_zero_eq_of_mem_unstableSet`,
+  `SymplecticGeometry.BoxChainData.eventually_exists_read_zero_eq_negGradientFlow_mem`: near a
+  point of the unstable factor of a box, inside it or on its boundary, the points of the unstable
+  set have on their orbits a nearby point of that factor.
 
 ## References
 
@@ -60,7 +71,7 @@ is moved by the same time, for a positive and for a broken last box.
 
 public section
 
-open Bundle Metric Set TauCeti
+open Bundle Filter Metric Set TauCeti Topology
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -412,6 +423,117 @@ theorem snoc_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_nonpos {I : Set �
   D.snoc_negGradientFlow_fst_mem_paramChains_of_nonpos hx
     (D.snoc_negGradientFlow_snd_mem_paramChains_of_nonpos (D.mem_pieceChains_snoc.1 hx).1 ha hw)
     (by simp only [chainEnd_snoc]) hb hread
+
+/-! ### Points of the unstable set near the unstable factor of a box -/
+
+/-- **Near the open unstable factor, the unstable set is read on it.** Let box `j` read its box
+of radius `r j` inside its chart, and let the points of that box whose reading lies in the
+unstable set of `c (j + 1)` be those on the unstable factor. For `‖y₀‖ < r j`, every point near
+the point read from `(0, y₀)` that lies in the unstable set of `c (j + 1)` is read from a point
+`(0, y)` with `‖y‖ ≤ r j`. -/
+theorem eventually_exists_read_zero_eq_of_mem_unstableSet {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+        closedBall (0 : (D.B j).unstable) (D.r j),
+      (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
+    {y₀ : (D.B j).unstable} (hy₀ : ‖y₀‖ < D.r j) :
+    ∀ᶠ x in 𝓝 ((D.B j).read (0, y₀)),
+      x ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) →
+        ∃ y ∈ closedBall (0 : (D.B j).unstable) (D.r j), (D.B j).read (0, y) = x := by
+  have hr : 0 < D.r j := (norm_nonneg _).trans_lt hy₀
+  have h0 : ((0 : (D.B j).stable), y₀) ∈
+      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
+    ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀.le⟩
+  have hsrc := (D.B j).read_mem_source (hread h0)
+  -- The two coordinates of a point near `read (0, y₀)` are near `(0, y₀)`.
+  have hφ : ContinuousAt (fun x ↦ (D.B j).addLEquiv.symm ((D.B j).q x))
+      ((D.B j).read (0, y₀)) :=
+    (D.B j).addLEquiv.symm.continuous.continuousAt.comp ((D.B j).q.continuousAt hsrc)
+  have hφ0 : (D.B j).addLEquiv.symm ((D.B j).q ((D.B j).read (0, y₀))) = (0, y₀) := by
+    rw [(D.B j).apply_read (hread h0), NegGradientBoxChart.addLEquiv_symm_addL]
+  have hball : ball (0 : (D.B j).stable) (D.r j) ×ˢ ball (0 : (D.B j).unstable) (D.r j) ∈
+      𝓝 (((0 : (D.B j).stable), y₀)) :=
+    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩
+  rw [← hφ0] at hball
+  filter_upwards [(D.B j).q.open_source.mem_nhds hsrc, hφ hball] with x hx hxφ hxU
+  rw [mem_preimage, NegGradientBoxChart.addLEquiv_symm_q] at hxφ
+  have hxread := (D.B j).read_readStable_readUnstable hx
+  have hK : ((D.B j).readStable x, (D.B j).readUnstable x) ∈
+      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
+    ⟨ball_subset_closedBall hxφ.1, ball_subset_closedBall hxφ.2⟩
+  have h1 : (D.B j).readStable x = 0 := hU _ hK (by rwa [hxread])
+  exact ⟨_, hK.2, by rw [← h1, hxread]⟩
+
+/-- **Points of the unstable set near a point of the unstable factor of a box.** Let each `Φ j`
+read the flow in box `j` (`BoxChainData.ReadsFlow`), let `Φ j` be a flow on the box of radius
+`r j > 0` (`SymplecticGeometry.IsBoxFlow`), read by box `j` inside its chart, and let the points
+of that box whose reading lies in the unstable set of `c (j + 1)` be those on the unstable factor.
+Let `‖y₀‖ ≤ r j`, so that the point read from `(0, y₀)` may be an exit point of the box. Then for
+every neighbourhood `V` of that point, every point near it that lies in the unstable set of
+`c (j + 1)` has on its orbit, at some time `t`, a point read from some `(0, y)` with `‖y‖ ≤ r j`
+that lies in `V`. -/
+theorem eventually_exists_read_zero_eq_negGradientFlow_mem (hΦ : D.ReadsFlow) {j : ℕ}
+    (hΦj : IsBoxFlow (D.Φ j) (D.r j)) (hr : 0 < D.r j)
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+        closedBall (0 : (D.B j).unstable) (D.r j),
+      (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
+    {y₀ : (D.B j).unstable} (hy₀ : ‖y₀‖ ≤ D.r j) {V : Set M}
+    (hV : V ∈ 𝓝 ((D.B j).read (0, y₀))) :
+    ∀ᶠ x in 𝓝 ((D.B j).read (0, y₀)),
+      x ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) →
+        ∃ t : ℝ, ∃ y ∈ closedBall (0 : (D.B j).unstable) (D.r j),
+          (D.B j).read (0, y) = negGradientFlow g hf t x ∧ (D.B j).read (0, y) ∈ V := by
+  rcases hy₀.lt_or_eq with hlt | heq
+  · filter_upwards [D.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU hlt, hV]
+      with x hx hxV hxU
+    obtain ⟨y, hy, rfl⟩ := hx hxU
+    exact ⟨0, y, hy, by rw [Flow.map_zero_apply], hxV⟩
+  -- On the boundary of the box, flow back for a short time `s` that keeps the point in `V`.
+  set φ := negGradientFlow g hf
+  set o := (D.B j).read (0, y₀)
+  have hy0 : y₀ ≠ 0 := by
+    rintro rfl
+    rw [norm_zero] at heq
+    exact hr.ne heq
+  have h0 : ((0 : (D.B j).stable), y₀) ∈
+      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) :=
+    ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀⟩
+  have hcont : Tendsto (fun s : ℝ ↦ φ (-s) o) (𝓝[>] 0) (𝓝 o) := by
+    have h := (φ.continuous continuous_neg (continuous_const (y := o))).tendsto (0 : ℝ)
+    rw [neg_zero, Flow.map_zero_apply] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  obtain ⟨s, hsV, hs⟩ :=
+    ((hcont.eventually (interior_mem_nhds.2 hV)).and (Ioc_mem_nhdsGT zero_lt_one)).exists
+  obtain ⟨hK, hfst, hlt⟩ := hΦj.apply_neg_mem_and_norm_snd_lt hy₀ hy0 hs
+  -- The orbit of `Φ j (-s) (0, y₀)` over `[0, s]` is the backward orbit of `(0, y₀)`.
+  have hseg : ∀ u ∈ Icc 0 s, D.Φ j u (D.Φ j (-s) (0, y₀)) ∈
+      closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j) := by
+    intro u hu
+    rw [← hΦj.map_add u (-s) _ h0 hK]
+    rcases hu.2.eq_or_lt with rfl | hus
+    · rw [add_neg_cancel, hΦj.map_zero _ h0]
+      exact h0
+    · rw [show u + -s = -(s - u) by ring]
+      exact (hΦj.apply_neg_mem_and_norm_snd_lt hy₀ hy0
+        ⟨sub_pos.2 hus, by linarith [hs.2, hu.1]⟩).1
+  have hw : (D.B j).read (0, (D.Φ j (-s) (0, y₀)).2) = φ (-s) o := by
+    have h := D.read_eq_negGradientFlow_read_of_nonpos hΦ (neg_nonpos.2 hs.1.le)
+      (by rwa [neg_neg])
+    rw [neg_neg, ← hΦj.map_add s (-s) _ h0 hK, add_neg_cancel, hΦj.map_zero _ h0] at h
+    rw [← h]
+    exact congrArg _ (Prod.ext hfst.symm rfl)
+  have h1 := D.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU (heq ▸ hlt)
+  rw [hw] at h1
+  have hc : Tendsto (φ (-s)) (𝓝 o) (𝓝 (φ (-s) o)) :=
+    (φ.continuous continuous_const continuous_id).tendsto o
+  filter_upwards [hc.eventually (h1.and (isOpen_interior.mem_nhds hsV))] with x ⟨hx, hxV⟩ hxU
+  obtain ⟨y, hy, hxy⟩ := hx ((Flow.apply_mem_unstableSet_iff φ (-s)).2 hxU)
+  exact ⟨-s, y, hy, hxy, hxy ▸ interior_subset hxV⟩
 
 end BoxChainData
 
