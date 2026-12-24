@@ -33,7 +33,9 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
 
 * `TopCat.mapsTo_map_obj_of_apply_eq`: if `q ∘ ρ g = q` for every `g`, then each `ρ g` maps the
   preimage under `q` of an open into itself; `TopCat.restrictPreimage_restrictAction_apply`: the
-  restriction of `q` to such a preimage is invariant under the restricted action.
+  restriction of `q` to such a preimage is invariant under the restricted action; and
+  `TopCat.restrictPreimage_restrictAction_comp_apply`: the restriction `p ⁻¹' Z → Z` of a map
+  `p` equivariant along a hom of groups is equivariant for the restricted actions.
 -/
 
 public section
@@ -142,6 +144,23 @@ theorem restrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →* (Y �
     U.ofHomRestrictPreimage q (restrictAction ρ _ (mapsTo_map_obj_of_apply_eq q hq U) g w) =
       U.ofHomRestrictPreimage q w :=
   Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
+
+/-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'` and each `ρ' g'` maps a subset `Z` of `Y'`
+into itself, then the restriction `p ⁻¹' Z → Z` of `p` is equivariant along `π` for the restricted
+actions. -/
+theorem restrictPreimage_restrictAction_comp_apply {G' : Type*} [Group G'] {Y' : TopCat.{u}}
+    {ρ : G →* (Y ≃ₜ Y)} {ρ' : G' →* (Y' ≃ₜ Y')} {π : G →* G'} {p : Y ⟶ Y'}
+    (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) (Z : Set Y') (hZ : ∀ g, Set.MapsTo (ρ' g) Z Z)
+    (g : G) (w : TopCat.of (p ⁻¹' Z)) :
+    (ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z)
+        (restrictAction ρ _ (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hZ (π g))) g w) =
+      ((restrictAction ρ' Z hZ).comp π) g
+        ((ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) w) :=
+  Subtype.ext <| (congrArg p (restrictAction_apply_coe ρ _ _ g w)).trans <| by
+    have h := hp g w
+    rw [MonoidHom.comp_apply] at h ⊢
+    exact h.trans (restrictAction_apply_coe ρ' Z hZ (π g)
+      ((ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) w)).symm
 
 end TopCat
 
