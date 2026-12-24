@@ -648,20 +648,18 @@ theorem flagPointToward_eq_flagPoint_iff {u w : C.V} {e : (serreGraph C.data).E}
     (huw : u ≠ w) (hu : (serreGraph C.data).src e = u) :
     C.flagPointToward u w = (flagPoint C.data e).2 ↔ (serreGraph C.data).Crosses u w e := by
   refine ⟨fun h ↦ ?_, flagPointToward_eq_flagPoint hu⟩
-  obtain ⟨e', hu', he'⟩ := exists_crosses_of_ne (C := C) huw
-  rw [flagPointToward_eq_flagPoint hu' he'] at h
-  obtain rfl : e' = e := flagPoint_injective C.data <|
-    Sigma.ext ((serreGraph_src e').symm.trans (hu'.trans (hu.symm.trans (serreGraph_src e))))
-      (heq_of_eq h)
-  exact he'
+  rw [← flagPoint_dartToward huw] at h
+  obtain rfl : C.dartToward huw = e := flagPoint_injective C.data <|
+    Sigma.ext ((serreGraph_src _).symm.trans
+      ((src_dartToward huw).trans (hu.symm.trans (serreGraph_src e)))) (heq_of_eq h)
+  exact crosses_dartToward huw
 
 /-- **The flag point toward a component beyond another.** If a component `a ≠ x` lies between `x`
 and `w`, the flag point on `x` toward `w` is the flag point on `x` toward `a`. -/
 theorem flagPointToward_eq_of_isBetween {x a w : C.V} (hxa : x ≠ a)
     (h : (serreGraph C.data).IsBetween x a w) : C.flagPointToward x w = C.flagPointToward x a := by
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
-  rw [flagPointToward_eq_flagPoint hs he,
-    flagPointToward_eq_flagPoint hs (h.crosses_of_crosses_left he)]
+  rw [← flagPoint_dartToward hxa, flagPointToward_eq_flagPoint (src_dartToward hxa)
+    (h.crosses_of_crosses_left (crosses_dartToward hxa))]
 
 /-- **Carrying the flag point toward a component to another tree.** Let `u ≠ w` be components of
 `C` and `u'`, `w'` components of a tree `C'`. Suppose that a map `g` of branches sends each branch
@@ -678,9 +676,10 @@ theorem flagPointToward_eq_apply_flagPointToward {L' : Type*} {C' : TreeCurve L'
     (hfp : ∀ e, (serreGraph C.data).src e = u → (serreGraph C.data).Crosses u w e →
       (flagPoint C'.data (g e)).2 = h (flagPoint C.data e).2) :
     C'.flagPointToward u' w' = h (C.flagPointToward u w) := by
-  obtain ⟨e, hs, hc⟩ := exists_crosses_of_ne (C := C) huw
-  rw [flagPointToward_eq_flagPoint hs hc,
-    flagPointToward_eq_flagPoint (hsrc e hs hc) (hcr e hs hc), hfp e hs hc]
+  have hs := src_dartToward huw
+  have hc := crosses_dartToward huw
+  rw [← flagPoint_dartToward huw, flagPointToward_eq_flagPoint (hsrc _ hs hc) (hcr _ hs hc),
+    hfp _ hs hc]
 
 /-- The flag point of a component toward itself is the junk value `∞`. -/
 @[simp]
@@ -692,9 +691,10 @@ between `a` and `b` in the tree exactly when the flag points on `x` toward `a` a
 differ. -/
 theorem isBetween_iff_flagPointToward_ne {a x b : C.V} (hxa : x ≠ a) (hxb : x ≠ b) :
     (serreGraph C.data).IsBetween a x b ↔ C.flagPointToward x a ≠ C.flagPointToward x b := by
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
-  rw [flagPointToward_eq_flagPoint hs he, ne_comm, Ne, flagPointToward_eq_flagPoint_iff hxb hs]
-  exact C.isTree.isAcyclic.isBetween_iff_not_crosses hs he (C.isTree.nonempty_path x b)
+  have hs := src_dartToward hxa
+  rw [← flagPoint_dartToward hxa, ne_comm, Ne, flagPointToward_eq_flagPoint_iff hxb hs]
+  exact C.isTree.isAcyclic.isBetween_iff_not_crosses hs (crosses_dartToward hxa)
+    (C.isTree.nonempty_path x b)
 
 /-- **A component away from a node sees both of its ends in the same direction.** For a component
 `v` that is neither of the two components joined by the node `f`, the flag point on `v` toward
