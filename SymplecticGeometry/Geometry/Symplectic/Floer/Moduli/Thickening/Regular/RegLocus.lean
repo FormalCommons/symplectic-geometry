@@ -16,8 +16,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sm
 # The regular locus of the thickened spaces of Floer trajectories
 
 For a finite set `A` of indices of thickening data, the regular locus
-`SymplecticGeometry.Floer.thickenedModuli.regLocus σ p q h 𝔰 A` is the set of points of the
-thickened space `SymplecticGeometry.Floer.thickenedModuli σ p q h 𝔰 A` whose thickened
+`SymplecticGeometry.Floer.thickenedModuli.regLocus σ p q β h 𝔰 A` is the set of points of the
+thickened space `SymplecticGeometry.Floer.thickenedModuli σ p q β h 𝔰 A` whose thickened
 trajectories `x` have a trivial automorphism group and are regular
 (`SymplecticGeometry.Floer.ThickenedTrajectory.IsRegularAt`) for some family `w` of unfoldings
 of the charts at the points `x.b α` ([Pardon2016], the paragraph after Definition 10.3.2;
@@ -77,7 +77,9 @@ namespace thickenedModuli
 open ObjectProperty.IsoClasses
 
 variable (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-  (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (h : TrajectoryActionLT hω harea σ p q)
+  (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
+  (β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution))
+  (h : TrajectoryActionLT hω harea σ p q)
   (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
   (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰))
 
@@ -94,19 +96,19 @@ that decay and of smooth targets of compact support.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the regular
 loci. -/
-def regLocus : Set (thickenedModuli σ p q h 𝔰 A) :=
+def regLocus : Set (thickenedModuli σ p q β h 𝔰 A) :=
   {c | lift (fun x _ ↦ Subsingleton (Aut x) ∧
       ∃ w : ∀ α : A, α.val.2.chart.Unfolding (x.b α), x.IsRegularAt w)
     (fun _ _ _ _ f ↦ propext <| and_congr (Iso.subsingleton_aut_iff (asIso f))
       (ThickenedTrajectory.exists_isRegularAt_iff_of_hom f)) c}
 
-variable {σ p q h 𝔰 A}
+variable {σ p q β h 𝔰 A}
 
 /-- The class of a stable thickened trajectory `x` is in the regular locus exactly when the
 automorphism group of `x` is trivial and `x` is regular for some family `w` of unfoldings at the
 points `x.b α`. -/
-theorem mk_mem_regLocus_iff (x : ThickenedTrajectory σ p q h 𝔰 A) (hx : x.IsStable) :
-    mk x hx ∈ regLocus σ p q h 𝔰 A ↔ Subsingleton (Aut x) ∧
+theorem mk_mem_regLocus_iff (x : ThickenedTrajectory σ p q β h 𝔰 A) (hx : x.IsStable) :
+    mk x hx ∈ regLocus σ p q β h 𝔰 A ↔ Subsingleton (Aut x) ∧
       ∃ w : ∀ α : A, α.val.2.chart.Unfolding (x.b α), x.IsRegularAt w := by
   rw [regLocus, Set.mem_ofPred_eq, lift_mk]
 
@@ -115,8 +117,8 @@ every index of `A` has unfoldings (`CurveChart.HasUnfoldings`), the class of a s
 trajectory `x` is in the regular locus exactly when the automorphism group of `x` is trivial and
 `x` is regular for every family `w` of unfoldings at the points `x.b α`. -/
 theorem mem_regLocus_iff_forall (hA : ∀ α : A, α.val.2.chart.HasUnfoldings)
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (hx : x.IsStable) :
-    mk x hx ∈ regLocus σ p q h 𝔰 A ↔ Subsingleton (Aut x) ∧
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (hx : x.IsStable) :
+    mk x hx ∈ regLocus σ p q β h 𝔰 A ↔ Subsingleton (Aut x) ∧
       ∀ w : ∀ α : A, α.val.2.chart.Unfolding (x.b α), x.IsRegularAt w := by
   rw [mk_mem_regLocus_iff]
   refine and_congr_right fun _ ↦ ⟨fun ⟨w, hw⟩ w' ↦
@@ -129,8 +131,8 @@ stable thickened trajectory `x` regular for the unfoldings `w`, the thickened tr
 is regular for the unfoldings `(w α).smul (α.val.2.permEquiv.symm (γ α))` at the points
 `(γ • x).b α`. This is the form of the field `TauCeti.ImplicitAtlas.Core.act_mem_regLocus`. -/
 theorem act_mem_regLocus (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    {c : thickenedModuli σ p q h 𝔰 A} (hc : c ∈ regLocus σ p q h 𝔰 A) :
-    γ • c ∈ regLocus σ p q h 𝔰 A := by
+    {c : thickenedModuli σ p q β h 𝔰 A} (hc : c ∈ regLocus σ p q β h 𝔰 A) :
+    γ • c ∈ regLocus σ p q β h 𝔰 A := by
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [smul_mk, mk_mem_regLocus_iff]
   obtain ⟨hs, w, hw⟩ := (mk_mem_regLocus_iff x hx).1 hc

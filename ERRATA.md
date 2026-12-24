@@ -3105,6 +3105,8 @@ Palais1960.
 
 ## Items of the plan
 
+**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016.
+
 ### Flow modules ask for the commutation identities of their maps
 
 - **Kind:** `difference`.

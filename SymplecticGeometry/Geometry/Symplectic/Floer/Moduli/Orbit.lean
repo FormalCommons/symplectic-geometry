@@ -572,6 +572,28 @@ theorem vadd_fst (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) : (h +ᵥ
 theorem vadd_snd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) : (h +ᵥ p).2 = h +ᵥ p.2 :=
   (rfl)
 
+/-- The orbit of a capped orbit, as a `1`-periodic solution of any class of loops. -/
+def solution (p : DiscCappedOrbit ω H) :
+    periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 :=
+  Set.inclusion contractiblePeriodicSolutions_subset p.1
+
+/-- The solution of a capped orbit is its orbit. -/
+@[simp]
+theorem coe_solution (p : DiscCappedOrbit ω H) : (p.solution : ℝ → M) = p.1 :=
+  (rfl)
+
+/-- The solution of a capped orbit is its orbit, as an element of the set of all `1`-periodic
+solutions. -/
+theorem solution_def (p : DiscCappedOrbit ω H) :
+    p.solution = ⟨p.1.val, contractiblePeriodicSolutions_subset p.1.property⟩ :=
+  (rfl)
+
+/-- Translating a capped orbit by a spherical class does not change its solution. -/
+@[simp]
+theorem solution_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
+    (h +ᵥ p).solution = p.solution :=
+  (rfl)
+
 /-- **Finitely many capped orbits up to the spherical classes.** Let `M` be a compact boundaryless
 manifold modelled on a finite-dimensional space, `ω` a nondegenerate two-form on it and `H` a
 jointly `C²` time-dependent Hamiltonian. If every contractible `1`-periodic orbit `γ` of

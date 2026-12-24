@@ -30,8 +30,8 @@ This file puts together what the files of `Box/` prove about the negative gradie
 `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`
 (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`) ask of a flow:
 
-* the semiflow `Φ` on every small box, continuous in time and point together for `|t| ≤ 1`,
-  keeping both axes, of
+* the map `Φ`, on every small box the identity at time `0` with the group law across signs,
+  continuous in time and point together for `|t| ≤ 1`, keeping both axes, of
   `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` (`Box/Flow.lean`);
 * the box estimates of its time-`s` maps, `0 < s ≤ 1`, and of its time-`(-s)` maps, of
   `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm` and
@@ -89,13 +89,14 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
 * for every small `δ > 0`, every real `t` and every `x` in the box of radius `δ` with `Φ t x`
   in the box, `φ t` keeps `B.read x = q.symm (B.addL x)` in the source of `q`, and
   `B.addL (Φ t x) = q (φ t (B.read x))`;
+* on every small box, `Φ` is a flow on the box forward and backward in time
+  (`SymplecticGeometry.IsBoxFlow`);
 * for every `σ > 0` there are a slope bound `L ≥ σ`, constants `k < 1 < m` and `ε`, and `T`, the
   restriction of `ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`, with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
-  `k L + ε ≤ m L`, such that on every small box `Φ` is a flow on the box forward and backward in
-  time (`SymplecticGeometry.IsBoxFlow`), its time-`s` maps satisfy
+  `k L + ε ≤ m L`, such that on every small box the time-`s` maps of `Φ` satisfy
   `SymplecticGeometry.FlowBoxEstimates` with slope bound `L`, and `Φ 1` satisfies
   `SymplecticGeometry.SlabBoxEstimates` with `k`, `ε` and `T`: with `IsBoxFlow.isBoxSemiflow` and
-  `IsBoxFlow.continuousOn`, these give the hypotheses of
+  `IsBoxFlow.continuousOn` on the small boxes of the clause above, these give the hypotheses of
   `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`;
 * likewise, for the reversed flow `t ↦ Φ (-t)` and every `σ > 0`, there are a slope bound
   `L ≥ σ` and constants `k < 1 < m` and `ε`, chosen independently of those above, satisfying the
@@ -103,7 +104,7 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
   `ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`, such that on every small box the `Prod.swap` conjugates of the
   time-`s` maps of `t ↦ Φ (-t)` and of `Φ (-1)` satisfy the box and slab estimates: with
   `IsBoxFlow.isBoxSemiflow_neg` and `IsBoxFlow.continuousOn_apply_neg` on the small boxes of the
-  clause above, these give the hypotheses of `exists_forall_flow_neg_lipschitzOnWith`. -/
+  third clause above, these give the hypotheses of `exists_forall_flow_neg_lipschitzOnWith`. -/
 theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -119,13 +120,13 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
         negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
           B.addL (Φ t x) = B.q (negGradientFlow g hf t (B.read x))) ∧
+      (∀ᶠ δ in 𝓝[>] 0, IsBoxFlow Φ δ) ∧
       (∀ σ : ℝ≥0, 0 < σ → ∃ (k m ε L : ℝ≥0) (T : B.unstable ≃L[ℝ] B.unstable),
         (∀ y : B.unstable, (T y : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp B.A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
         k < 1 ∧ 1 < m ∧ σ ≤ L ∧
         m + ε * (1 + L) ≤ ‖(T.symm : B.unstable →L[ℝ] B.unstable)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
-        ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow Φ δ ∧ FlowBoxEstimates Φ δ L ∧
-          SlabBoxEstimates (Φ 1) δ k ε T) ∧
+        ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates Φ δ L ∧ SlabBoxEstimates (Φ 1) δ k ε T) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ (k m ε L : ℝ≥0) (S : B.stable ≃L[ℝ] B.stable),
         (∀ x : B.stable, (S x : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
@@ -137,7 +138,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
           SlabBoxEstimates (fun p : B.unstable × B.stable ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints B
-  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1
+  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.1
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
   -- with it on the box, since `B.addL` is injective.
   obtain ⟨F, hF, T, hTA, hest⟩ := exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf hc
@@ -148,22 +149,28 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.1], hs.2⟩
-  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.2.1, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
+  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1, ?_, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
+  · -- Any slope bound does for the box estimates that `IsBoxFlow` asks for; take `1`.
+    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B 1
+      one_pos
+    filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₁] with δ
+      ⟨h₀, hcont, hcont', h₁, h₂, _, _, hadd⟩ hδ hδ₁
+    -- The axis clauses of `IsBoxFlow` at the times `-s` are those over `[-1, 1]`, at the points
+    -- `(x, 0)` and `(0, y)` of the box.
+    exact ⟨h₀, ⟨1, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
+      (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs))⟩, hcont, hcont', hadd,
+      fun s hs ⟨x, y⟩ hq hy ↦ by
+        dsimp only at hy; subst hy; exact h₂ (-s) (hneg s hs) x hq.1,
+      fun s hs ⟨x, y⟩ hq hx ↦ by
+        dsimp only at hx; subst hx; exact h₁ (-s) (hneg s hs) y hq.2⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B L
       (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨hfwd, _, hcont, hcont', h₁, h₂, _, _, hadd⟩ hδ hδ₀ hδ₁
-    have hflowδ := hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
-      (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs))
-    -- The axis clauses of `IsBoxFlow` at the times `-s` are those over `[-1, 1]`, at the points
-    -- `(x, 0)` and `(0, y)` of the box.
-    refine ⟨⟨hfwd.map_zero, ⟨L, hflowδ⟩, hcont, hcont', hadd,
-      fun s hs ⟨x, y⟩ hq hy ↦ by
-        dsimp only at hy; subst hy; exact h₂ (-s) (hneg s hs) x hq.1,
-      fun s hs ⟨x, y⟩ hq hx ↦ by
-        dsimp only at hx; subst hx; exact h₁ (-s) (hneg s hs) y hq.2⟩, hflowδ,
+      ⟨_, _, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
+    refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
+      (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
     exact B.addL_injective ((hF p).trans (hδ 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ
@@ -171,7 +178,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       B L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, S, hSA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨_, _, _, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
+      ⟨_, _, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
     refine ⟨hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ (-s) (hneg s hs))
       (fun s hs ↦ h₁ (-s) (hneg s hs)) (fun s hs ↦ h₂ (-s) (hneg s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
@@ -223,19 +230,16 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
             LipschitzOnWith τ g' (closedBall 0 δ) ∧
               ∀ z ∈ closedBall (0 : B.stable) δ, ‖g' z‖ ≤ τ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hsum, -, hfwd, hbwd⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf
-    hc hind hind' B
+  obtain ⟨Φ, hsum, -, hflow, hfwd, hbwd⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g
+    hf hc hind hind' B
   refine ⟨Φ, hsum, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
-    exact ⟨L, hσL, hev.mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
+    exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_lipschitzOnWith hΦ.isBoxSemiflow
         (fun x hx ↦ hΦ.continuousOn.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
         hτ⟩
-  · -- The backward semiflow and its continuity come from the forward clause, whose constants
-    -- and radii are chosen independently: intersect the two filters.
-    obtain ⟨_, _, _, _, _, -, -, -, -, -, -, hflow⟩ := hfwd σ hσ
-    obtain ⟨k, m, ε, L, S, -, hk, hm, hσL, hmL, hL, hev⟩ := hbwd σ hσ
-    exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨⟨hΦ, _⟩, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
+  · obtain ⟨k, m, ε, L, S, -, hk, hm, hσL, hmL, hL, hev⟩ := hbwd σ hσ
+    exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_neg_lipschitzOnWith hΦ.isBoxSemiflow_neg
         (fun _ ↦ hΦ.continuousOn_apply_neg) hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hτ⟩
 

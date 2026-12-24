@@ -421,8 +421,8 @@ open scoped Classical in
 `e : M → F` an injective `C¹` map into a normed space. There is a threshold `δ > 0` with the
 following property.
 
-Let `x_k` be Floer trajectories of types `(σ, p_k, q_k)` with energies `Trajectory.energy` at most
-`E₀`, let `v_k` be components of their domains that are not cylinders, and let `g_k` be
+Let `x_k` be Floer trajectories of types `(σ, γx k, γy k, β k)` with energies `Trajectory.energy` at
+most `E₀`, let `v_k` be components of their domains that are not cylinders, and let `g_k` be
 diffeomorphisms of the Riemann sphere that are pseudoholomorphic for its complex structure, such as
 the Möbius maps `Diffeomorph.constSmul`. Let `b_k` be the point of the simplex at the point of
 attachment of `v_k`, so that the sphere `w_k = x_k.sphereMap hv_k ∘ g_k` is pseudoholomorphic for
@@ -445,8 +445,10 @@ along the subsequence,
   masses of the points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`. -/
 theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimplex ω n)
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ > 0, ∀ ⦃p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)⦄
-      ⦃q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))⦄ ⦃x : ∀ k, Trajectory σ (p k) (q k)⦄
+    ∃ δ > 0, ∀ ⦃γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
+      ⦃γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))⦄
+      ⦃x : ∀ k, Trajectory σ (γx k) (γy k) (β k)⦄
       ⦃v : ∀ k, (x k).domain.V⦄ (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄ ⦃E₀ : ℝ⦄,
       (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -518,7 +520,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
             ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
               ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
   obtain ⟨δ, hδ, H⟩ := σ.exists_pos_forall_tendsto_onePoint_subseq_off_finset he he_inj
-  refine ⟨δ, hδ, fun p q x v hv g E₀ hg hE ↦ ?_⟩
+  refine ⟨δ, hδ, fun γx γy β x v hv g E₀ hg hE ↦ ?_⟩
   -- The spheres `w k` are smooth and pseudoholomorphic, with the energies of the `v k`.
   have hwC (k : ℕ) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ (x k).sphereMap (hv k) (g k z) :=
     ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff

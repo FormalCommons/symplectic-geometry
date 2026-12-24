@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -41,12 +40,12 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_fst_apply_zero_left`: on every small box,
   a map agreeing with a time map in the box chart sends the unstable axis into itself.
 * `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm`: the negative gradient
-  flow in the box chart satisfies, on every small box, the hypotheses on the flow of
-  `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
-  `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`, and its time maps keep both axes,
-  as the axis fields of their `SymplecticGeometry.BoxEstimates` ask; it also satisfies the group
-  law across signs on the box, the hypothesis `hadd` of
-  `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`.
+  flow in the box chart is, on every small box, the identity at time `0` and satisfies the group
+  law across signs, from which `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg` gives the
+  semiflows that `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
+  `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` take; it is continuous there for
+  `|t| ≤ 1`, and its time maps keep both axes, as the axis fields of their
+  `SymplecticGeometry.BoxEstimates` ask.
 
 ## References
 
@@ -155,25 +154,25 @@ which has the norm of the metric at `c`, and let `Eₛ = B.stable` and `Eᵤ = B
 images under `ι` of the range and the kernel of `B.P`.
 
 Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that on the box `closedBall 0 δ ×ˢ closedBall 0 δ`,
-for every small enough `δ > 0`: `Φ` and `t ↦ Φ (-t)` are semiflows on the box
-(`SymplecticGeometry.IsBoxSemiflow`); `(t, x) ↦ Φ t x` and `(t, x) ↦ Φ (-t) x` are continuous
-on `[0, 1]` times the box; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into
-that axis; `Φ s` is the time-`s` map `q ∘ φ s ∘ q.symm` read through `B.addL`, where
-`B.addL x = ι.symm (x.1 + x.2)`: `B.addL (Φ s x) = q (φ s (B.read x))`, with
-`B.read x = q.symm (B.addL x)`; and at every real time `t` at which `Φ t x` lies in the box,
+for every small enough `δ > 0`: `Φ 0` is the identity on the box; `(t, x) ↦ Φ t x` and
+`(t, x) ↦ Φ (-t) x` are continuous on `[0, 1]` times the box; for `s ∈ [-1, 1]`, `Φ s` maps the
+points of the box on each axis into that axis; `Φ s` is the time-`s` map `q ∘ φ s ∘ q.symm` read
+through `B.addL`, where `B.addL x = ι.symm (x.1 + x.2)`: `B.addL (Φ s x) = q (φ s (B.read x))`,
+with `B.read x = q.symm (B.addL x)`; and at every real time `t` at which `Φ t x` lies in the box,
 `φ t` keeps `B.read x` in the source of `q`, and `B.addL (Φ t x) = q (φ t (B.read x))`; and
 for all real times `a` and `b`, of either sign, `Φ (a + b) x = Φ a (Φ b x)` whenever `Φ b x` lies
-in the box. The first four give the hypotheses on the flow of
-`exists_forall_flow_lipschitzOnWith` and `exists_forall_flow_neg_lipschitzOnWith`. The two axis
-properties give, for `0 < |s| ≤ 1`, the axis fields `fst_apply_zero_left` and
-`snd_apply_zero_right` of the `BoxEstimates` that those theorems take for `Φ s`, and for `Φ (-s)`
-of its `Prod.swap` conjugate. The last is the hypothesis `hadd` of
-`isBoxSemiflow_and_isBoxSemiflow_neg`. -/
+in the box. The first and the last are the hypotheses `h₀` and `hadd` of
+`isBoxSemiflow_and_isBoxSemiflow_neg`, so `Φ` and `t ↦ Φ (-t)` are semiflows on the box
+(`SymplecticGeometry.IsBoxSemiflow`); with the two continuity statements, this gives the
+hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
+`exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
+axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
+theorems take for `Φ s`, and for `Φ (-s)` of its `Prod.swap` conjugate. -/
 theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable, ∀ᶠ δ in 𝓝[>] 0,
-      IsBoxSemiflow Φ δ ∧ IsBoxSemiflow (fun t ↦ Φ (-t)) δ ∧
+      (∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ, Φ 0 x = x) ∧
       ContinuousOn (fun p : ℝ × (B.stable × B.unstable) ↦ Φ p.1 p.2)
         (Icc 0 1 ×ˢ (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ)) ∧
       ContinuousOn (fun p : ℝ × (B.stable × B.unstable) ↦ Φ (-p.1) p.2)
@@ -212,9 +211,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
       B.addL (Φ t x) = B.q (φ t (B.read x)) := by
     rw [NegGradientBoxChart.addL_eq_iff, h, hq']
     simp [ι, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply]
-  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃, h₄⟩ ↦
-    have ⟨hfwd, hbwd⟩ := isBoxSemiflow_and_isBoxSemiflow_neg h₀ hadd
-    ⟨hfwd, hbwd,
+  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃, h₄⟩ ↦ ⟨h₀,
     hcont.mono (prod_mono (Icc_subset_Icc (by norm_num) le_rfl) subset_rfl),
     hcont.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn fun p hp ↦
       ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2], hp.2⟩,

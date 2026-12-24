@@ -7,6 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
+public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
+public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
@@ -18,22 +22,28 @@ import TauCeti.Algebra.Order.Floor.Ring
 /-!
 # Pre-trajectories
 
-A pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ p q`, for a family `σ` of Floer data
-over the `n`-simplex and capped orbits `p` at the vertex `0` and `q` at the vertex `n`, has the
-data of a Floer trajectory (`SymplecticGeometry.Floer.Trajectory`) and every condition on them
-except the two equations: a domain `SymplecticGeometry.Floer.TrajectoryDomain`, a flow line on
-the simplex for each cylinder, capped orbits `q = γ 0, …, γ (k + 1) = p` at the ends of the
-cylinders, and a continuous map `u` on the punctured domain, smooth on each component, that
-converges to the loops of `γ i` and `γ (i + 1)` at the two ends of the cylinder `i`, with the disc
-classes glued along the chain by `SymplecticGeometry.Floer.DiscClass.transportCylinder` and the
-spherical classes `SymplecticGeometry.sphericalClass` of the attached spheres. A Floer trajectory
+A pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ γx γy β`, for a family `σ` of Floer
+data over the `n`-simplex, periodic solutions `γx` at the vertex `0` and `γy` at the vertex `n`,
+of any classes of loops, and a class of cylinders `β` from the loop of `γy` to the loop of `γx`,
+has the data of a Floer trajectory (`SymplecticGeometry.Floer.Trajectory`) and every condition on
+them except the two equations: a domain `SymplecticGeometry.Floer.TrajectoryDomain`, a flow line
+on the simplex for each cylinder, periodic solutions `γy = γ 0, …, γ (k + 1) = γx` at the ends of
+the cylinders, and a continuous map `u` on the punctured domain, smooth on each component, that
+converges to the loops of `γ i` and `γ (i + 1)` at the two ends of the cylinder `i`. The classes
+of cylinders of its cylinders (`SymplecticGeometry.CylinderClass.ofAsymptotic`), concatenated
+along the chain (`SymplecticGeometry.CylinderClass.chain`), with the classes of the spheres with
+their complex orientation added, give `β`: these are minus their spherical classes
+`SymplecticGeometry.sphericalClass`. A Floer trajectory
 is a pre-trajectory that solves the Floer equation on its cylinders and whose spheres are
 pseudoholomorphic; thickened trajectories solve a perturbed equation instead. Everything here
 that does not use the equations serves both.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.PreTrajectory`: the pre-trajectories of type `(σ, p, q)`.
+* `SymplecticGeometry.Floer.PreTrajectory`: the pre-trajectories of type `(σ, γx, γy, β)`.
+* `SymplecticGeometry.Floer.PreTrajectory.loop` and
+  `SymplecticGeometry.Floer.PreTrajectory.cylinderClass`: the loop of the periodic solution at a
+  puncture, and the class of cylinders of the map of a cylinder.
 * `SymplecticGeometry.Floer.PreTrajectory.cylinderMap` and
   `SymplecticGeometry.Floer.PreTrajectory.sphereMap`: the maps of a pre-trajectory on its
   cylinders, in the coordinates `(s, t)`, and on its spheres.
@@ -45,13 +55,13 @@ that does not use the equations serves both.
   domain given by flow lines of the cylinders; for those of a pre-trajectory it is the third
   component of its map `w` (`SymplecticGeometry.Floer.PreTrajectory.snd_snd_map`).
 * `SymplecticGeometry.Floer.PreTrajectory.punctureLoop`: the loop `t ↦ (γ_j(t), t, e_{v_j})` in
-  `M × S¹ × Δⁿ` over the puncture `j`, from the orbit of `γ j` and the vertex of its Hamiltonian.
+  `M × S¹ × Δⁿ` over the puncture `j`, from the loop of `γ j` and the vertex of its Hamiltonian.
 * `SymplecticGeometry.Floer.PreTrajectory.Iso`: the isomorphisms of pre-trajectories,
   isomorphisms of their domains as trees of spheres with two marks
   (`SymplecticGeometry.StableCurve.TreeCurve.Iso`, Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`)
   that intertwine their maps `w`. They are the arrows of a `CategoryTheory.Groupoid` instance on
-  the pre-trajectories of type `(σ, p, q)`, whose identities, composites and inverses act on the
-  domains by those of the isomorphisms of domains
+  the pre-trajectories of type `(σ, γx, γy, β)`, whose identities, composites and inverses act on
+  the domains by those of the isomorphisms of domains
   (`SymplecticGeometry.Floer.PreTrajectory.domainIso_id`,
   `SymplecticGeometry.Floer.PreTrajectory.domainIso_comp` and
   `SymplecticGeometry.Floer.PreTrajectory.domainIso_inv`).
@@ -66,8 +76,8 @@ that does not use the equations serves both.
   vertex `n` to the vertex `0`, each starting where the one before ends, so that the vertices
   of the orbits decrease along the punctures
   (`SymplecticGeometry.Floer.PreTrajectory.antitone_fst_orbit`).
-* `SymplecticGeometry.Floer.PreTrajectory.snd_snd_orbit_succ`: the disc classes along the chain,
-  through the maps of the cylinders and of the spheres.
+* `SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`: `β` is the concatenation
+  of the classes of the cylinders, translated by the classes of the attached spheres.
 * `SymplecticGeometry.Floer.PreTrajectory.continuous_map`: the map `w` is continuous.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_simplexCoord`: the simplex
   coordinate of flow lines that depend jointly continuously on a parameter of a locally compact
@@ -212,19 +222,20 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
-/-- **A pre-trajectory** of type `(σ, p, q)`, for a family `σ = (J, H)` of Floer data over the
-`n`-simplex, a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` of
-the Hamiltonian at the vertex `n`: the data of a Floer trajectory (`Trajectory`) with every
-condition on them other than the Floer equation on the cylinders and the pseudoholomorphy of the
-spheres. It consists of
+/-- **A pre-trajectory** of type `(σ, γx, γy, β)`, for a family `σ = (J, H)` of Floer data over
+the `n`-simplex, a one-periodic solution `γx` of the Hamiltonian at the vertex `0`, a one-periodic
+solution `γy` of the Hamiltonian at the vertex `n`, of any classes of loops, and a class of
+cylinders `β` from the loop of `γy` to the loop of `γx`: the data of a Floer trajectory
+(`Trajectory`) with every condition on them other than the Floer equation on the cylinders and the
+pseudoholomorphy of the spheres. It consists of
 
 * a domain `D = domain`, whose cylinders `D.cylinders i`, `i ≤ k := D.length`, carry the
   coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint`;
 * a flow line `ℓ i = flowLine i` on the simplex for each cylinder, possibly constant at a vertex;
-* capped orbits `γ 0, …, γ (k + 1)`, `γ j = orbit j`, each recorded with the vertex of the
-  Hamiltonian whose orbit it is: `γ 0` is `q` at the vertex `n`, `γ (k + 1)` is `p` at the vertex
-  `0`, and the vertices of `γ i` and `γ (i + 1)` are the start and end vertices of `ℓ i`, so that
-  the flow lines run from the vertex `n` to the vertex `0` (`startVertex_flowLine_zero`,
+* periodic solutions `γ 0, …, γ (k + 1)`, `γ j = orbit j`, each recorded with the vertex of the
+  Hamiltonian whose solution it is: `γ 0` is `γy` at the vertex `n`, `γ (k + 1)` is `γx` at the
+  vertex `0`, and the vertices of `γ i` and `γ (i + 1)` are the start and end vertices of `ℓ i`,
+  so that the flow lines run from the vertex `n` to the vertex `0` (`startVertex_flowLine_zero`,
   `startVertex_flowLine_succ`, `endVertex_flowLine_last`);
 * a continuous map `u` to `M` on the punctured domain `D.punctured`;
 
@@ -234,22 +245,31 @@ such that
 * on every component `v` that is not a cylinder, the map `z ↦ u (D.spherePoint _ z)` from the
   Riemann sphere is smooth;
 * on the cylinder `i`, the loops `t ↦ u (D.cylinderPoint i (s, t))` converge, jointly in `t`, to
-  the loop of the orbit of `γ i` as `s → -∞` and to that of `γ (i + 1)` as `s → +∞`;
-* the disc class of `γ (i + 1)` is that of `γ i`, carried along the cylinder `i`
-  (`DiscClass.transportCylinder`), with the spheres attached to the cylinder `i` added to the
-  disc. A disc class `⟦(D, h)⟧` stands for `D - h`, and a spherical class `h` acts by
-  `⟦(D, h')⟧ ↦ ⟦(D, h' + h)⟧`, so that adding spheres of total class `A` is the action of `-A`. -/
+  the loop of `γ i` as `s → -∞` and to that of `γ (i + 1)` as `s → +∞`, so that the cylinder has
+  a class `CylinderClass.ofAsymptotic` from the loop of `γ i` to that of `γ (i + 1)`;
+* `β` is the concatenation of these classes (`CylinderClass.chain`) translated by the classes of
+  all the spheres: the difference of the two classes, read in `H₂(M; ℤ)`, is minus the sum of
+  the spherical classes `sphericalClass` of the spheres. The spherical class is a Hurewicz class,
+  on which a closed two-form takes minus its integral over the sphere
+  (`TauCeti.closedFormHomologyPeriod_hurewiczIntHom`), so the class of a sphere with the complex
+  orientation of the Riemann sphere is minus its spherical class. Since the translation by a torus
+  class commutes with concatenation, this says that `β` is the concatenation of the classes of
+  the cylinders, each with the classes of the spheres attached to it added. -/
 @[ext]
-structure PreTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 where
+structure PreTrajectory (σ : JHSimplex ω n)
+    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
+    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
+    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) : Type 1 where
   /-- The domain. -/
   domain : TrajectoryDomain
   /-- The flow line on the simplex of each cylinder. -/
   flowLine : Fin (domain.length + 1) → SimplexFlowLine n
-  /-- The capped orbits at the ends of the cylinders, each with the vertex of its Hamiltonian. -/
-  orbit : Fin (domain.length + 2) → Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)
-  orbit_zero : orbit 0 = ⟨Fin.last n, q⟩
-  orbit_last : orbit (Fin.last _) = ⟨0, p⟩
+  /-- The periodic solutions at the ends of the cylinders, each with the vertex of its
+  Hamiltonian. -/
+  orbit : Fin (domain.length + 2) →
+    Σ v : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1
+  orbit_zero : orbit 0 = ⟨Fin.last n, γy⟩
+  orbit_last : orbit (Fin.last _) = ⟨0, γx⟩
   fst_orbit_castSucc : ∀ i, (orbit i.castSucc).1 = (flowLine i).startVertex
   fst_orbit_succ : ∀ i, (orbit i.succ).1 = (flowLine i).endVertex
   /-- The map on the punctured domain. -/
@@ -260,22 +280,28 @@ structure PreTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertex
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ u (domain.spherePoint hv z)
   tendsto_atBot : ∀ i (t : unitInterval),
     Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (orbitLoop (orbit i.castSucc).2.1 t))
+      (𝓝 ((periodicSolutionLoop (orbit i.castSucc).2).toLoop t))
   tendsto_atTop : ∀ i (t : unitInterval),
     Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (orbitLoop (orbit i.succ).2.1 t))
-  discClass_succ : ∀ i, (orbit i.succ).2.2 =
-    -(∑ᶠ (v) (hv : v ∉ range domain.cylinders) (_ : domain.attachedIndex v = i),
-      sphericalClass ⟨fun z ↦ u (domain.spherePoint hv z),
-        continuous_u.comp (domain.continuous_spherePoint hv)⟩) +ᵥ
-      DiscClass.transportCylinder (continuous_u.comp (domain.continuous_cylinderPoint i))
-        (fun s ↦ congrArg u (domain.cylinderPoint_one i s).symm)
-        (tendsto_atBot i) (tendsto_atTop i) (orbit i.castSucc).2.2
+      (𝓝 ((periodicSolutionLoop (orbit i.succ).2).toLoop t))
+  vsub_chain_ofAsymptotic :
+    (β -ᵥ (CylinderClass.chain (fun j ↦ periodicSolutionLoop (orbit j).2) fun i ↦
+        CylinderClass.ofAsymptotic (continuous_u.comp (domain.continuous_cylinderPoint i))
+          (fun s ↦ congrArg u (domain.cylinderPoint_one i s).symm)
+          (tendsto_atBot i) (tendsto_atTop i)).cast
+        (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_zero)
+        (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_last)).val =
+      -(∑ᶠ (v) (hv : v ∉ range domain.cylinders),
+        sphericalClass ⟨fun z ↦ u (domain.spherePoint hv z),
+          continuous_u.comp (domain.continuous_spherePoint hv)⟩).val
 
 namespace PreTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : PreTrajectory σ p q)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : PreTrajectory σ γx γy β)
 
 /-! #### The flow lines run from the vertex `n` to the vertex `0` -/
 
@@ -351,19 +377,61 @@ theorem mdifferentiableAt_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ �
     MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) z :=
   ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
 
-/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
-of `γ i`. -/
+/-! #### The loops at the punctures and the classes of the cylinders -/
+
+/-- **The loop at the puncture `j`**: the loop of the periodic solution `γ j`, as a map from the
+circle `AddCircle 1`. -/
+def loop (j : Fin (x.domain.length + 2)) : C(AddCircle (1 : ℝ), M) :=
+  periodicSolutionLoop (x.orbit j).2
+
+theorem loop_def (j : Fin (x.domain.length + 2)) : x.loop j = periodicSolutionLoop (x.orbit j).2 :=
+  (rfl)
+
+/-- The loop at the puncture `j` takes the value of the solution `γ j` at the class of `t`. -/
+@[simp]
+theorem loop_coe (j : Fin (x.domain.length + 2)) (t : ℝ) : x.loop j t = (x.orbit j).2.val t := by
+  rw [loop_def, periodicSolutionLoop_coe]
+
+/-- The loop at the first puncture is the loop of `γy`. -/
+theorem loop_zero : x.loop 0 = periodicSolutionLoop γy := by
+  rw [loop_def, x.orbit_zero]
+
+/-- The loop at the last puncture is the loop of `γx`. -/
+theorem loop_last : x.loop (Fin.last _) = periodicSolutionLoop γx := by
+  rw [loop_def, x.orbit_last]
+
+/-- The loop at a puncture is smooth on the real line. -/
+theorem contMDiff_loop_coe [I.Boundaryless] (j : Fin (x.domain.length + 2)) :
+    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ x.loop j t := by
+  rw [loop_def]
+  exact contMDiff_periodicSolutionLoop_coe (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) _
+
+/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of `γ i`. -/
 theorem tendsto_cylinderMap_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
-    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop (x.orbit i.castSucc).2.1 t)) := by
-  rw [cylinderMap_def]
+    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 ((x.loop i.castSucc).toLoop t)) := by
+  rw [cylinderMap_def, loop_def]
   exact x.tendsto_atBot i t
 
-/-- At `s → +∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
-of `γ (i + 1)`. -/
+/-- At `s → +∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of
+`γ (i + 1)`. -/
 theorem tendsto_cylinderMap_atTop (i : Fin (x.domain.length + 1)) (t : unitInterval) :
-    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop (x.orbit i.succ).2.1 t)) := by
-  rw [cylinderMap_def]
+    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ((x.loop i.succ).toLoop t)) := by
+  rw [cylinderMap_def, loop_def]
   exact x.tendsto_atTop i t
+
+/-- **The class of the cylinder `i`**: the class of cylinders `CylinderClass.ofAsymptotic` of its
+map, from the loop of `γ i` to the loop of `γ (i + 1)`, without the spheres attached to it. -/
+def cylinderClass (i : Fin (x.domain.length + 1)) :
+    CylinderClass (x.loop i.castSucc) (x.loop i.succ) :=
+  CylinderClass.ofAsymptotic (x.continuous_cylinderMap i) (fun s ↦ (x.cylinderMap_one i s).symm)
+    (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
+
+theorem cylinderClass_def (i : Fin (x.domain.length + 1)) :
+    x.cylinderClass i =
+      CylinderClass.ofAsymptotic (x.continuous_cylinderMap i)
+        (fun s ↦ (x.cylinderMap_one i s).symm)
+        (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i) :=
+  (rfl)
 
 /-! #### The maps of the spheres -/
 
@@ -411,18 +479,15 @@ theorem sum_attachedSphereClass :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun v _ ↦ by simp
 
-/-- **The disc classes along the chain**, through the maps of the cylinders and of the spheres:
-the disc class of `γ (i + 1)` is that of `γ i` carried along the map of the cylinder `i`, translated
-by minus the class `attachedSphereClass i` of the spheres attached to the cylinder `i`, that is
-with these spheres added to the disc. -/
-theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.2 =
-    -x.attachedSphereClass i +ᵥ
-      DiscClass.transportCylinder (x.continuous_cylinderMap i)
-        (fun s ↦ (x.cylinderMap_one i s).symm)
-        (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
-        (x.orbit i.castSucc).2.2 := by
-  rw [attachedSphereClass_def]
-  exact x.discClass_succ i
+/-- **The class of a pre-trajectory through its levels**: `β` differs from the concatenation of
+the classes of the cylinders (`cylinderClass`), read from the loop of `γy` to the loop of `γx`, by
+minus the sum of the spherical classes `attachedSphereClass i` of the spheres attached to the
+cylinders, in `H₂(M; ℤ)`: by the classes of the spheres with their complex orientation. -/
+theorem val_vsub_chain_cylinderClass :
+    (β -ᵥ (CylinderClass.chain x.loop x.cylinderClass).cast x.loop_zero x.loop_last).val =
+      -(∑ i, x.attachedSphereClass i).val := by
+  rw [sum_attachedSphereClass]
+  exact x.vsub_chain_ofAsymptotic
 
 /-! #### The map `w` of a pre-trajectory -/
 
@@ -512,27 +577,27 @@ theorem continuous_map : Continuous x.map := by
 /-! #### The map `w` at the ends of the cylinders -/
 
 /-- **The loop over the puncture `j`**, for `j ≤ k + 1`: the loop
-`t ↦ (γ_j(t), t, e_{v_j})` in `M × S¹ × Δⁿ`, with `γ_j` the loop of the orbit of `γ j`
-(`orbitLoop`) and `e_{v_j}` the vertex of the simplex of its Hamiltonian
+`t ↦ (γ_j(t), t, e_{v_j})` in `M × S¹ × Δⁿ`, with `γ_j` the loop of `γ j`
+(`loop`) and `e_{v_j}` the vertex of the simplex of its Hamiltonian
 (`simplexVertexPt`). At the negative end of the cylinder `i` the map `w` accumulates exactly on
 the loop over `i`, and at its positive end on the loop over `i + 1`
 (`mapClusterPt_map_cylinderPoint_atBot_iff`, `mapClusterPt_map_cylinderPoint_atTop_iff`). -/
 def punctureLoop (j : Fin (x.domain.length + 2)) :
     C(unitInterval, M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) where
-  toFun t := (orbitLoop (x.orbit j).2.1 t, ((t : ℝ) : AddCircle (1 : ℝ)),
+  toFun t := ((x.loop j).toLoop t, ((t : ℝ) : AddCircle (1 : ℝ)),
     simplexVertexPt n (x.orbit j).1)
-  continuous_toFun := (orbitLoop (x.orbit j).2.1).continuous.prodMk
+  continuous_toFun := (x.loop j).toLoop.continuous.prodMk
     (((AddCircle.continuous_mk' 1).comp continuous_subtypeVal).prodMk continuous_const)
 
 theorem punctureLoop_apply (j : Fin (x.domain.length + 2)) (t : unitInterval) :
-    x.punctureLoop j t = (orbitLoop (x.orbit j).2.1 t, ((t : ℝ) : AddCircle (1 : ℝ)),
+    x.punctureLoop j t = ((x.loop j).toLoop t, ((t : ℝ) : AddCircle (1 : ℝ)),
       simplexVertexPt n (x.orbit j).1) :=
   (rfl)
 
 /-- The first component of the loop over a puncture is the loop of its orbit. -/
 @[simp]
 theorem fst_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
-    (x.punctureLoop j t).1 = orbitLoop (x.orbit j).2.1 t := by
+    (x.punctureLoop j t).1 = (x.loop j).toLoop t := by
   rw [punctureLoop_apply]
 
 /-- The second component of the loop over a puncture is the class of `t` in the circle. -/
@@ -554,11 +619,9 @@ orbit is closed, so the values at `0` and `1` agree. -/
 theorem punctureLoop_eq_of_fst_snd_eq (j : Fin (x.domain.length + 2)) {a b : unitInterval}
     (h : (x.punctureLoop j a).2.1 = (x.punctureLoop j b).2.1) :
     x.punctureLoop j a = x.punctureLoop j b := by
-  have hp := periodic_of_mem_periodicSolutions
-    (contractiblePeriodicSolutions_subset (x.orbit j).2.1.property)
   rw [fst_snd_punctureLoop, fst_snd_punctureLoop] at h
-  rw [punctureLoop_apply, punctureLoop_apply, orbitLoop_apply, orbitLoop_apply,
-    ← hp.lift_coe, ← hp.lift_coe, h]
+  rw [punctureLoop_apply, punctureLoop_apply, ContinuousMap.toLoop_apply,
+    ContinuousMap.toLoop_apply, mul_one, mul_one, h]
 
 /-- At `s → -∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
 in `t`, to the loop over the puncture `i`. -/
@@ -643,7 +706,7 @@ is a `StableCurve.TreeCurve.Iso`, that is Tau Ceti's `NodalGluing.AuxiliaryIso` 
 marks: the notion of isomorphism of *Stable curves*, and the one of Tau Ceti's isotropy groups
 `NodalGluing.AuxiliaryAut.isotropy`. -/
 @[ext]
-structure Iso (x y : PreTrajectory σ p q) : Type where
+structure Iso (x y : PreTrajectory σ γx γy β) : Type where
   /-- The isomorphism of the domains. -/
   domainIso : x.domain.toTreeCurve.Iso y.domain.toTreeCurve
   /-- The isomorphism intertwines the maps `w` of the two pre-trajectories. -/
@@ -654,7 +717,7 @@ attribute [simp] Iso.map_puncturedHomeomorph
 
 namespace Iso
 
-variable {x} {y z : PreTrajectory σ p q}
+variable {x} {y z : PreTrajectory σ γx γy β}
 
 /-- An isomorphism of pre-trajectories intertwines their maps `u`. -/
 @[simp]
@@ -674,13 +737,13 @@ end Iso
 
 section Groupoid
 
-variable {x} {y z : PreTrajectory σ p q}
+variable {x} {y z : PreTrajectory σ γx γy β}
 
-/-- **The groupoid of pre-trajectories** of type `(σ, p, q)`: its arrows `x ⟶ y` are the
+/-- **The groupoid of pre-trajectories** of type `(σ, γx, γy, β)`: its arrows `x ⟶ y` are the
 isomorphisms of pre-trajectories `PreTrajectory.Iso x y`. The identities, composites and inverses
 act on the domains by the identities, composites and inverses of the isomorphisms of domains
 (`domainIso_id`, `domainIso_comp`, `domainIso_inv`). -/
-instance : Groupoid.{0} (PreTrajectory σ p q) where
+instance : Groupoid.{0} (PreTrajectory σ γx γy β) where
   Hom := Iso
   id x := ⟨NodalGluing.AuxiliaryIso.refl _ _ _, fun w ↦ by simp⟩
   comp e e' := ⟨e.domainIso.trans e'.domainIso, fun w ↦ by simp⟩
@@ -719,7 +782,7 @@ end Groupoid
 
 namespace Iso
 
-variable {x} {y z : PreTrajectory σ p q}
+variable {x} {y z : PreTrajectory σ γx γy β}
 
 /-! #### On a cylinder, an isomorphism is a translation in `s` -/
 

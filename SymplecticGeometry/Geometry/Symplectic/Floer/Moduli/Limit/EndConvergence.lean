@@ -49,7 +49,7 @@ cylinder `(s, t) ↦ x t`.
 * `SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_orbit_atTop` and `..._atBot`: the
   same at the ends of a Floer half-cylinder for a smooth `1`-periodic Hamiltonian and a fixed smooth
   almost complex structure tamed by a symplectic form, whose joint limit at the end is a
-  contractible periodic orbit. The energy of the end is finite by
+  periodic orbit. The energy of the end is finite by
   `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc` (and its counterpart at
   `-∞`); the map `e` is a Whitney embedding of `M` (Mathlib's
   `exists_embedding_euclidean_of_compact`), with the uniform tameness constant of Tau Ceti's
@@ -364,7 +364,7 @@ theorem tendstoLoopC1_of_floer_of_tendsto_atBot
 `ω` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of period one in time
 (with Tau Ceti's sign, `ι(X_{H_t}) ω = dH_t`), and `J₀` a smooth almost complex structure tamed by
 `ω`. Let `u` be a smooth map of period one in `t` that solves the Floer equation
-`∂_s u + J₀(u) (∂_t u - X_{H_t}(u)) = 0` for `s` large, and let `γ` be a contractible `1`-periodic
+`∂_s u + J₀(u) (∂_t u - X_{H_t}(u)) = 0` for `s` large, and let `γ` be a `1`-periodic
 orbit of `X_H` with `u (s, t') → γ t` as `s → ∞` and `t' → t`. Then the loops of `u` converge
 to `γ` in `C¹` in the charts at the points of `γ`.
 
@@ -378,7 +378,7 @@ theorem tendstoLoopC1_of_floer_of_tendsto_orbit_atTop [CompactSpace M] [T2Space 
     (hfl : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
       (J₀.almostComplexStructureAt (u (s, t)))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
-    (γ : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
     (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t))) :
     TendstoLoopC1 I u γ.val atTop := by
   have hn := hω.isNondegenerate
@@ -410,7 +410,7 @@ theorem tendstoLoopC1_of_floer_of_tendsto_orbit_atTop [CompactSpace M] [T2Space 
 /-- **`C¹` convergence at the negative end of a Floer half-cylinder for a fixed structure.** The
 statement of `tendstoLoopC1_of_floer_of_tendsto_orbit_atTop` as `s → -∞`: for `ω` symplectic on a
 closed manifold, `H` smooth of period one, `J₀` smooth and tamed by `ω`, and `u` smooth of period
-one in `t`, solving the Floer equation for `s` small, and `γ` a contractible `1`-periodic orbit
+one in `t`, solving the Floer equation for `s` small, and `γ` a `1`-periodic orbit
 with `u (s, t') → γ t` as `s → -∞` and `t' → t`, the loops of `u` converge to `γ` in `C¹` in
 the charts at the points of `γ`. -/
 theorem tendstoLoopC1_of_floer_of_tendsto_orbit_atBot [CompactSpace M] [T2Space M]
@@ -420,7 +420,7 @@ theorem tendstoLoopC1_of_floer_of_tendsto_orbit_atBot [CompactSpace M] [T2Space 
     (hfl : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
       (J₀.almostComplexStructureAt (u (s, t)))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
-    (γ : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
     (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t))) :
     TendstoLoopC1 I u γ.val atBot := by
   have hn := hω.isNondegenerate

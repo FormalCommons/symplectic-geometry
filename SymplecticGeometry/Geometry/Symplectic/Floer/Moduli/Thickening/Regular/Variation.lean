@@ -109,6 +109,7 @@ namespace ThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
@@ -128,7 +129,7 @@ points at time `0` of the flow lines of `x` at `τ = 0`, such that
   `x.u` (Tau Ceti's `familyVariationField`), tends to the zero section of the tangent bundle as
   `|s| → ∞`. -/
 @[ext]
-structure Variation (x : ThickenedTrajectory σ p q h 𝔰 A) where
+structure Variation (x : ThickenedTrajectory σ p q β h 𝔰 A) where
   /-- The maps of the family. -/
   u : ℝ → x.domain.punctured → M
   u_zero : u 0 = x.u
@@ -168,7 +169,7 @@ namespace Variation
 
 attribute [simp] u_zero e_zero c_zero
 
-variable {x : ThickenedTrajectory σ p q h 𝔰 A} (v : x.Variation)
+variable {x : ThickenedTrajectory σ p q β h 𝔰 A} (v : x.Variation)
 
 /-! ### The flow lines of a variation -/
 

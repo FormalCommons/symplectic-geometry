@@ -50,8 +50,10 @@ namespace Trajectory
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
 
 /-- **`C¹` convergence at the positive end of a cylinder of a trajectory.** On a closed manifold
 with a closed two-form `ω`, the loops of the map of the cylinder `i` of a trajectory converge in
@@ -59,13 +61,13 @@ with a closed two-form `ω`, the loops of the map of the cylinder `i` of a traje
 end, as `s → ∞`. -/
 theorem tendstoLoopC1_cylinderMap_atTop [CompactSpace M] [T2Space M] [I.Boundaryless]
     (hω : ω.IsClosed) (i : Fin (x.domain.length + 1)) :
-    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.succ).2.1.val atTop :=
+    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.succ).2.val atTop :=
   tendstoLoopC1_of_floer_of_tendsto_orbit_atTop (H := -σ.vertexH (x.orbit i.succ).1)
     ⟨hω, σ.isNondegenerate⟩
     (σ.contMDiff_uncurry_vertexH _).neg
     ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2.1
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
     (x.tendsto_cylinderMap_atTop_nhds i)
 
 /-- **`C¹` convergence at the negative end of a cylinder of a trajectory.** On a closed manifold
@@ -74,13 +76,13 @@ with a closed two-form `ω`, the loops of the map of the cylinder `i` of a traje
 end, as `s → -∞`. -/
 theorem tendstoLoopC1_cylinderMap_atBot [CompactSpace M] [T2Space M] [I.Boundaryless]
     (hω : ω.IsClosed) (i : Fin (x.domain.length + 1)) :
-    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.castSucc).2.1.val atBot :=
+    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.castSucc).2.val atBot :=
   tendstoLoopC1_of_floer_of_tendsto_orbit_atBot (H := -σ.vertexH (x.orbit i.castSucc).1)
     ⟨hω, σ.isNondegenerate⟩
     (σ.contMDiff_uncurry_vertexH _).neg
     ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2.1
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i)
 
 end Trajectory

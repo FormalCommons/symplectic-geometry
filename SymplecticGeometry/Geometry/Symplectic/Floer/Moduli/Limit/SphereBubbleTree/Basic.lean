@@ -343,8 +343,10 @@ pseudoholomorphic for the structures `σ.J` at the points of the simplex that th
 `x_k` reach at the attachment points of the `v_k`, the discs are open, and the energy densities of
 `v₀` and `v₀'` are integrable on the smaller sets `D_r \ Z` and `D_{r⁻¹} \ Z'`. -/
 theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
-    {p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)} {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-    {x : ∀ k, Trajectory σ (p k) (q k)} {v : ∀ k, (x k).domain.V}
+    {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {γy : ℕ →
+        periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β : ∀
+        k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
+    {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
     (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -377,8 +379,9 @@ theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
 
 /-- **Bubble trees at the bubbling points of the sphere components of trajectories.** Let `M` be a
 compact boundaryless manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F`
-an injective `C¹` map into a normed space. Let `x_k` be trajectories of types `(σ, p_k, q_k)`,
-`v_k` components of their domains that are not cylinders, and `g_k` diffeomorphisms of the
+an injective `C¹` map into a normed space. Let `x_k` be trajectories of types
+`(σ, γx k, γy k, β k)`, `v_k` components of their domains that are not cylinders, and
+`g_k` diffeomorphisms of the
 Riemann sphere that are pseudoholomorphic for its complex structure, and write
 `w_k = x_k.sphereMap hv_k ∘ g_k`. Write `D_s` for the Euclidean disc `|z| < s` in the real
 coordinates `Complex.equivRealProdCLM`. Let the points of the simplex that the flow lines of
@@ -399,8 +402,10 @@ These are the convergence, the integrable limit readings and the masses that
 trees are found along a further subsequence of it. -/
 theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_sphereMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)} {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-    {x : ∀ k, Trajectory σ (p k) (q k)} {v : ∀ k, (x k).domain.V}
+    {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {γy : ℕ →
+        periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β : ∀
+        k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
+    {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
     (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -454,8 +459,10 @@ the spheres `w_{χ k} = x_{χ k}.sphereMap hv_{χ k} ∘ g_{χ k}`, and every po
 structure `σ.J b₀`. -/
 theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_sphereMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)} {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-    {x : ∀ k, Trajectory σ (p k) (q k)} {v : ∀ k, (x k).domain.V}
+    {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {γy : ℕ →
+        periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β : ∀
+        k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
+    {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
     (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))

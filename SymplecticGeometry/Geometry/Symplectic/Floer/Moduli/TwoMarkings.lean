@@ -112,7 +112,7 @@ is an isomorphism of trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`)
   contractions of the common limit curve collapse the same components.
 * `SymplecticGeometry.Floer.MarkedTrajectory.nonempty_hom_toTrajectory`,
   `SymplecticGeometry.Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk`: the two limits
-  have isomorphic trajectories, so the same class in `trajectoryModuli σ p q`.
+  have isomorphic trajectories, so the same class in `trajectoryModuli σ γx γy β`.
 
 ## References
 
@@ -140,8 +140,11 @@ namespace markedModuli
 
 open Groupoid.IsoClasses
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r s : ℕ}
 
 /-- **Two markings of one sequence of trajectories merge along a subsequence.** Let `c ν` and
 `c' ν` be classes of marked trajectories with `r` and `s` extra marks and the same trajectory for
@@ -149,17 +152,17 @@ every `ν`. There are a strictly monotone `φ : ℕ → ℕ`, a number `k ≤ r 
 `e : Fin r ↪ Fin k` and `e' : Fin s ↪ Fin k` whose ranges cover `Fin k`, and classes `d ν` with
 `k` extra marks, such that keeping the marks of `d ν` along `e` gives `c (φ ν)` and keeping them
 along `e'` gives `c' (φ ν)`, for every `ν`. -/
-theorem exists_strictMono_restrictMarks_eq_and_eq (c : ℕ → markedModuli σ p q r)
-    (c' : ℕ → markedModuli σ p q s) (h : ∀ ν, forgetMarks r (c ν) = forgetMarks s (c' ν)) :
+theorem exists_strictMono_restrictMarks_eq_and_eq (c : ℕ → markedModuli σ γx γy β r)
+    (c' : ℕ → markedModuli σ γx γy β s) (h : ∀ ν, forgetMarks r (c ν) = forgetMarks s (c' ν)) :
     ∃ (φ : ℕ → ℕ) (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k)
-      (d : ℕ → markedModuli σ p q k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
+      (d : ℕ → markedModuli σ γx γy β k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
       (hd' : ∀ ν, d ν ∈ restrictMarksSet e'),
       StrictMono φ ∧ k ≤ r + s ∧ (∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t) ∧
         ∀ ν, restrictMarks ⟨d ν, hd ν⟩ = c (φ ν) ∧ restrictMarks ⟨d ν, hd' ν⟩ = c' (φ ν) := by
   -- The patterns: a number `k ≤ r + s` and two embeddings into `Fin k`.
   let T := Σ k : Fin (r + s + 1), (Fin r ↪ Fin k) × (Fin s ↪ Fin k)
   -- The pattern `t` merges `c ν` and `c' ν`.
-  let P : ℕ → T → Prop := fun ν t ↦ ∃ (d : markedModuli σ p q t.1)
+  let P : ℕ → T → Prop := fun ν t ↦ ∃ (d : markedModuli σ γx γy β t.1)
     (hd : d ∈ restrictMarksSet t.2.1) (hd' : d ∈ restrictMarksSet t.2.2),
     restrictMarks ⟨d, hd⟩ = c ν ∧ restrictMarks ⟨d, hd'⟩ = c' ν
   have hP : ∀ ν, ∃ t : T, P ν t ∧ ∀ u, (∃ i, t.2.1 i = u) ∨ ∃ j, t.2.2 j = u := by
@@ -190,9 +193,9 @@ stable curves, and such that keeping their marks along `e` gives classes that te
 Gromov topology. Then forgetting the marks of `w` outside the range of `markLabelEmbedding e`
 gives the point of the marked domain of `c`. -/
 theorem forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
-    {d : ι → markedModuli σ p q k} (hd : ∀ i, d i ∈ restrictMarksSet e)
+    {d : ι → markedModuli σ γx γy β k} (hd : ∀ i, d i ∈ restrictMarksSet e)
     {w : Moduli (Fin 2 ⊕ Fin k)} (hdw : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 w))
-    {c : markedModuli σ p q m} (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
+    {c : markedModuli σ γx γy β m} (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
     StableCurve.forget (markLabelEmbedding e) c.three_le_card w = markedDomain c := by
   refine tendsto_nhds_unique ?_ ((continuous_markedDomain.tendsto c).comp hc)
   refine (((continuous_forget _ c.three_le_card).tendsto _).comp hdw).congr fun i ↦ ?_
@@ -203,10 +206,10 @@ theorem forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
 the marks outside the range of `markLabelEmbedding e` forgotten and the unstable components
 contracted, has the point of the marked domain of `c`. -/
 theorem toModuli_forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
-    {d : ι → markedModuli σ p q k} (hd : ∀ i, d i ∈ restrictMarksSet e)
+    {d : ι → markedModuli σ γx γy β k} (hd : ∀ i, d i ∈ restrictMarksSet e)
     {C : TreeCurve (Fin 2 ⊕ Fin k)} (hC : C.IsStable)
     (hdC : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 (C.toModuli hC)))
-    {c : markedModuli σ p q m} (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
+    {c : markedModuli σ γx γy β m} (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
     (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ c.three_le_card) =
       markedDomain c := by
   rw [← C.toModuli_forget _ hC c.three_le_card, forget_eq_markedDomain hd hdC hc]
@@ -217,10 +220,10 @@ the tree `C` with the marks outside the range of `markLabelEmbedding e` forgotte
 the marked domain of `x`. Composed with the contraction `C.contraction (markLabelEmbedding e)`,
 such an isomorphism maps the glued curve of `C` onto that of the marked domain of `x`. -/
 theorem nonempty_iso_forget_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
-    {d : ι → markedModuli σ p q k} (hd : ∀ i, d i ∈ restrictMarksSet e)
+    {d : ι → markedModuli σ γx γy β k} (hd : ∀ i, d i ∈ restrictMarksSet e)
     {C : TreeCurve (Fin 2 ⊕ Fin k)} (hC : C.IsStable)
     (hdC : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 (C.toModuli hC)))
-    {x : MarkedTrajectory σ p q m}
+    {x : MarkedTrajectory σ γx γy β m}
     (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 (mk x))) :
     Nonempty ((C.forget (markLabelEmbedding e)).Iso x.markedDomain) := by
   rw [TreeCurve.nonempty_iso_iff_toModuli_eq (C.isStable_forget _ x.three_le_card)
@@ -235,9 +238,9 @@ classes that tend to `c₂`. Then along a strictly monotone `ψ` the marked doma
 `markLabelEmbedding e` (resp. `markLabelEmbedding e'`) forgotten has the point of the marked
 domain of `c₁` (resp. `c₂`). -/
 theorem exists_strictMono_tendsto_markedDomain {e : Fin r ↪ Fin k} {e' : Fin s ↪ Fin k}
-    (d : ℕ → markedModuli σ p q k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
-    (hd' : ∀ ν, d ν ∈ restrictMarksSet e') {c₁ : markedModuli σ p q r}
-    {c₂ : markedModuli σ p q s} (h₁ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd ν⟩) atTop (𝓝 c₁))
+    (d : ℕ → markedModuli σ γx γy β k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
+    (hd' : ∀ ν, d ν ∈ restrictMarksSet e') {c₁ : markedModuli σ γx γy β r}
+    {c₂ : markedModuli σ γx γy β s} (h₁ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd ν⟩) atTop (𝓝 c₁))
     (h₂ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd' ν⟩) atTop (𝓝 c₂)) :
     ∃ (ψ : ℕ → ℕ) (C : TreeCurve (Fin 2 ⊕ Fin k)) (hC : C.IsStable), StrictMono ψ ∧
       Tendsto (fun ν ↦ markedDomain (d (ψ ν))) atTop (𝓝 (C.toModuli hC)) ∧
@@ -257,11 +260,14 @@ end markedModuli
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m k : ℕ} {e : Fin m ↪ Fin k}
-  {ι : Type*} {l : Filter ι} {ys : ι → MarkedTrajectory σ p q k}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {m k : ℕ} {e : Fin m ↪ Fin k}
+  {ι : Type*} {l : Filter ι} {ys : ι → MarkedTrajectory σ γx γy β k}
   (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
-  {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ p q m}
+  {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ γx γy β m}
   (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : NodalGluing.GluedCurve C.data}
 
 /-- **Points of the domains that tend to a given point of the limit curve.** Let the marked
@@ -269,7 +275,7 @@ domains of a sequence of marked trajectories `ys ν` tend to the point of a stab
 let `z` be a point of the glued curve of `C` that is neither a node nor one of the marks `x⁻`,
 `x⁺`. Then there are points `zs ν` of the punctured domains of the `ys ν` whose images on the
 universal curve tend to the point of `z` in the fibre over `C`. -/
-theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ p q k}
+theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ γx γy β k}
     (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
       (𝓝 (C.toModuli hC)))
     (hz : z ∉ NodalGluing.nodeSet C.data)
@@ -395,8 +401,11 @@ end MarkedTrajectory
 
 namespace MarkedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {k r s : ℕ} {e : Fin r ↪ Fin k}
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {k r s : ℕ} {e : Fin r ↪ Fin k}
   {e' : Fin s ↪ Fin k} [CompactSpace M] [T2Space M]
 
 /-- **A component collapsed by one contraction and kept by the other is trivial.** Let the marked
@@ -406,10 +415,10 @@ class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with t
 to the marked domains of `x₁` and `x₂`. If the contraction along `e` sends the whole sphere of a
 component `v` of `C` to one point, and the contraction along `e'` keeps `v` in coordinates as the
 component `w`, then the component of the domain of `x₂` that `f₂` sends `w` to is trivial. -/
-theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTrajectory σ p q k}
+theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
     (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
       (𝓝 (Groupoid.IsoClasses.mk x₁)))
     (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
@@ -474,7 +483,7 @@ omit [CompactSpace M] [T2Space M] in
 a tree curve `D` to the marked domain of `x₂`. If `f₂` sends a component `w` of `D` to a trivial
 component of `x₂`, then `w` has three pairwise distinct points, each a flag point of `w` toward
 another component of `D`, or the projection onto `w` of the mark of a label `inl j`. -/
-theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ p q s}
+theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ γx γy β s}
     {D : TreeCurve (Fin 2 ⊕ Fin s)} (f₂ : D.Iso x₂.markedDomain) {w : D.V}
     (hw : x₂.IsTrivialComponent (f₂.toIso.vertexEquiv w)) :
     ∃ P : Fin 3 ↪ OnePoint ℂ, ∀ i,
@@ -508,10 +517,10 @@ to the class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C`
 forgotten to the marked domains of `x₁` and `x₂`. Then a component of `C` is collapsed by
 forgetting the marks outside the range of `markLabelEmbedding e` exactly when it is collapsed by
 forgetting those outside the range of `markLabelEmbedding e'`. -/
-theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ p q k}
+theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
     (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
       (𝓝 (Groupoid.IsoClasses.mk x₁)))
     (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
@@ -536,10 +545,10 @@ trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`
 classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the class of `x₁`
 (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten to the marked
 domains of `x₁` and `x₂`. Then the trajectories underlying `x₁` and `x₂` are isomorphic. -/
-theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
+theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
     (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
       (𝓝 (Groupoid.IsoClasses.mk x₁)))
     (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
@@ -591,11 +600,11 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
 
 /-- **The two marked limits have the same trajectory class.** Under the hypotheses of
 `nonempty_hom_toTrajectory`, forgetting the extra marks of the classes of `x₁` and `x₂` gives the
-same point of `trajectoryModuli σ p q`. -/
-theorem forgetMarks_mk_eq_forgetMarks_mk {ys : ℕ → MarkedTrajectory σ p q k}
+same point of `trajectoryModuli σ γx γy β`. -/
+theorem forgetMarks_mk_eq_forgetMarks_mk {ys : ℕ → MarkedTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
-    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    {x₁ : MarkedTrajectory σ γx γy β r} {x₂ : MarkedTrajectory σ γx γy β s}
     (hx₁ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e (hys ν))) atTop
       (𝓝 (Groupoid.IsoClasses.mk x₁)))
     (hx₂ : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk ((ys ν).restrictMarks e' (hys' ν))) atTop

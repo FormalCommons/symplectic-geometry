@@ -14,8 +14,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 # Bubble trees at the bubbling points of the cylinders of a sequence of trajectories
 
 Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M`, let `x_ν` be Floer
-trajectories of type `(σ, p, q_ν)`, and for every `ν` pick a cylinder `i_ν` of `x_ν` and a shift
-`c_ν`. The convergence theorem of
+trajectories of type `(σ, γx, γy ν, β ν)`, and for every `ν` pick a cylinder `i_ν` of `x_ν` and a
+shift `c_ν`. The convergence theorem of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling` finds a subsequence
 along which the starting points `ℓ_{i_ν}(c_ν)` of the shifted flow lines converge to the starting
 point of a flow line `ℓ`, and the shifted cylinder maps
@@ -90,14 +90,15 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
-  {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {F : Type*}
+      [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
 omit [I.Boundaryless] in
 /-- **Uniform data along the shifted cylinders over a ball about a finite set.** Let `M` be a
 compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a
-`C¹` map into a normed space. For trajectories `x_ν` of type `(σ, p, q_ν)`, cylinders `i_ν` of
-`x_ν`, reals `c_ν` and a finite set `Z` of `ℝ²`, there are a compact set `C` of parameters, a map
+`C¹` map into a normed space. For trajectories `x_ν` of type `(σ, γx, γy ν, β ν)`, cylinders `i_ν`
+of `x_ν`, reals `c_ν` and a finite set `Z` of `ℝ²`, there are a compact set `C` of parameters, a map
 `φ` from the parameters to the simplex, parameters `r_ν ∈ C`, a radius `S`, constants `c'`, `B`
 and a set `W` such that:
 
@@ -112,7 +113,9 @@ for the data at `r_ν` (`isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderK
 uniform over a closed ball whose interior holds `Z`. -/
 theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
     (he : ContMDiff I 𝓘(ℝ, F) 1 e)
-    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
     (i : (k : ℕ) → Fin ((x k).domain.length + 1)) (c : ℕ → ℝ) (Z : Finset (ℝ × ℝ)) :
     ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n))
       (r : ℕ → Fin (n + 1) → ℝ) (S c' B : ℝ) (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
@@ -132,7 +135,7 @@ theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
 /-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
 trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
 `n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. Let `x_ν` be
-trajectories of type `(σ, p, q_ν)`, `i_ν` a cylinder of `x_ν` and `c_ν` a real, and write
+trajectories of type `(σ, γx, γy ν, β ν)`, `i_ν` a cylinder of `x_ν` and `c_ν` a real, and write
 `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)` and
 `K_ν (s, t) = σ.flowLineHamiltonian ℓ_ν (c_ν + s, t)`, `ℓ_ν` being the flow line of the cylinder
 `i_ν`. Let `ℓ` be a flow line of the simplex with `ℓ_ν (c_ν) → ℓ 0`, let `v` be a map of period
@@ -153,7 +156,9 @@ These are the convergence of the starting points and the masses that
 provides along its subsequence, so the trees are found along a further subsequence of it. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
     {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
@@ -245,7 +250,9 @@ which every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η`, fo
 `σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
     {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))

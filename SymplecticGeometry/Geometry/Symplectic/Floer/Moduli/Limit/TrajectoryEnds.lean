@@ -58,8 +58,10 @@ namespace Trajectory
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
 
 /-! ### The data at the ends -/
 
@@ -161,20 +163,20 @@ theorem eventually_floerEnergyDensity_eq_atBot (i : Fin (x.domain.length + 1)) :
 /-- At `s → ∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
 positive end, at every real time `t`. -/
 theorem tendsto_cylinderMap_atTop_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
-    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 t) (𝓝 ((x.orbit i.succ).2.1.val t)) :=
+    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 t) (𝓝 ((x.orbit i.succ).2.val t)) :=
   Periodic.tendsto_prod_nhds_of_forall_mem_Ico
     (periodic_of_mem_periodicSolutions
-      (contractiblePeriodicSolutions_subset (x.orbit i.succ).2.1.property))
+      (x.orbit i.succ).2.property)
     one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atTop i ⟨t, Ico_subset_Icc_self ht⟩) t
 
 /-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
 negative end, at every real time `t`. -/
 theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
-    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 t) (𝓝 ((x.orbit i.castSucc).2.1.val t)) :=
+    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 t) (𝓝 ((x.orbit i.castSucc).2.val t)) :=
   Periodic.tendsto_prod_nhds_of_forall_mem_Ico
     (periodic_of_mem_periodicSolutions
-      (contractiblePeriodicSolutions_subset (x.orbit i.castSucc).2.1.property))
+      (x.orbit i.castSucc).2.property)
     one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, Ico_subset_Icc_self ht⟩) t
 
@@ -182,14 +184,14 @@ theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ)
 to the loop of the orbit at its positive end. -/
 theorem tendsto_cylinderLoops_atTop (i : Fin (x.domain.length + 1)) :
     Tendsto (cylinderLoops (x.cylinderMap i) (x.continuous_cylinderMap i)) atTop
-      (𝓝 (orbitLoop (x.orbit i.succ).2.1).toContinuousMap) :=
+      (𝓝 ((x.loop i.succ).toLoop).toContinuousMap) :=
   tendsto_cylinderLoops_of_forall_tendsto _ (x.tendsto_cylinderMap_atTop i)
 
 /-- At `s → -∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge in `C(I, M)`
 to the loop of the orbit at its negative end. -/
 theorem tendsto_cylinderLoops_atBot (i : Fin (x.domain.length + 1)) :
     Tendsto (cylinderLoops (x.cylinderMap i) (x.continuous_cylinderMap i)) atBot
-      (𝓝 (orbitLoop (x.orbit i.castSucc).2.1).toContinuousMap) :=
+      (𝓝 ((x.loop i.castSucc).toLoop).toContinuousMap) :=
   tendsto_cylinderLoops_of_forall_tendsto _ (x.tendsto_cylinderMap_atBot i)
 
 end Trajectory

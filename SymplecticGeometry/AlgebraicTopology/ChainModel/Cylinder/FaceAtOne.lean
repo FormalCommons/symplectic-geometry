@@ -163,8 +163,8 @@ private theorem e_symm_fst_eq_mapDomain_weights_cylinderFaceAtOneHomeomorph
     (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).symm.trans
       (OrderedTriangulation.e_symm_val_of_realizationMap (cylinderFaceAtOneSimplicialMap σ)
         (cylinderFaceAtOneHomeomorph_e σ) x)
-  rw [h, ← Finsupp.mapDomain_comp, OrderedTriangulation.prod_e_symm_fst_val X.triangulation
-    (OrderedTriangulation.stdSimplex (Fin 2)) x.val, ← face_e_symm_val x, ← Finsupp.mapDomain_comp]
+  rw [h, ← Finsupp.mapDomain_comp, cylinder_e_symm_fst_val x.val, ← face_e_symm_val x,
+    ← Finsupp.mapDomain_comp]
   -- Both composites of vertex maps send `(a, 1)` to `a`.
   congr 1
   funext v
@@ -260,6 +260,10 @@ theorem snd_inv_cylinderFaceAtOneIso_apply (y : stdSimplex σ.val) :
   Convexity.StdSimplex.support_weights_eq_singleton.mp
     ((Convexity.StdSimplex.support_weights_eq_singleton_one_iff _).mpr
       (cylinderStratum_le_atOne_iff.mp (inv (cylinderFaceAtOneIso σ) y).property).1)
+
+example (y : stdSimplex σ.val) :
+    (inv (cylinderFaceAtOneIso σ) y).val.2 = Convexity.StdSimplex.single 1 := by
+  simp
 
 /-- The inverse of the map of indices of `cylinderFaceAtOneIso σ` sends a nonempty set `W` of
 vertices of `σ` to the stratum `τ × {1}` of the face `τ` of the triangulating complex that `W`

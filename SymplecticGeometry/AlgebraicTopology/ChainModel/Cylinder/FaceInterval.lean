@@ -366,6 +366,10 @@ theorem inv_cylinderFaceIntervalIso_apply_coe (q : (X.face s).cylinder) :
       (congrArg (fun r : (X.face s).cylinder => r.2)
         (IsIso.inv_hom_id_apply (cylinderFaceIntervalIso X s) q)))
 
+example (q : (X.face s).cylinder) :
+    (inv (cylinderFaceIntervalIso X s) q).val = (q.1.val, q.2) := by
+  simp
+
 /-- The isomorphism from the face of `X.cylinder` at `interval s` to `(X.face s).cylinder` maps
 the stratum `t × Δ¹` to `t × Δ¹`. -/
 @[simp]

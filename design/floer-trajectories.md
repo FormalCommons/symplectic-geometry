@@ -773,15 +773,17 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
   domain $C^\circ$ as an open subset of Tau Ceti's `GluedCurve`, and the
   coordinates $(s,t)$ on each cylinder, extended to the trees by their
   value at the root, as in `4YYDM`.
-- `Floer.Trajectory σ p q` (in `FloerTrajectory.lean`, which imports these files),
-  for `σ : JHSimplex ω n`, `p : DiscCappedOrbit (σ.vertexH 0)`
-  and `q : DiscCappedOrbit (σ.vertexH n)`: a domain, a broken flow line `ℓ` on
-  the simplex with one level per cylinder, a smooth map `u` on the domain
+- `Floer.Trajectory σ γx γy β` (in `FloerTrajectory.lean`, which imports these
+  files), for `σ : JHSimplex ω n`, periodic solutions `γx` of `σ.vertexH 0` and
+  `γy` of `σ.vertexH n`, and `β : CylinderClass` from the loop of `γy` to that
+  of `γx`: a domain, a broken flow line `ℓ` on the simplex with one level per
+  cylinder, a smooth map `u` on the domain
   without the marked points and the nodes between cylinders, the plan's
   Floer equation on each cylinder for $(J,H)$ at $\ell_i(s)$, holomorphic
   spheres for $J$ at the point of attachment, limits $\gamma_i$ at the ends
-  of the cylinders running from $q$ to $p$, and the disc classes glued
-  along the chain (through `DiscClass`). API: `Floer.PreTrajectory.map w`
+  of the cylinders running from `γy` to `γx`, and the classes of the cylinders
+  concatenated along the chain (`CylinderClass.chain`), which differ from `β`
+  by the classes of the spheres. API: `Floer.PreTrajectory.map w`
   (the map to $X=M\times S^1\times\Delta^n$ of `4YYDM`, defined with
   `PreTrajectory` in `Trajectory/PreTrajectory.lean` since isomorphisms
   use it), `Floer.PreTrajectory.Iso` (a Tau Ceti
@@ -805,7 +807,7 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
   constant.
   `IsPrestableMap.finite_isotropy_iff` itself does not apply, since the
   cylinders are not holomorphic for a fixed structure on $M$.
-- `Floer.trajectoryModuli σ p q : Type 1` (in `FloerTrajectory.lean`), the
+- `Floer.trajectoryModuli σ γx γy β : Type 1` (in `FloerTrajectory.lean`), the
   isomorphism classes of stable trajectories (an abbreviation for
   `CategoryTheory.ObjectProperty.IsoClasses` of `Trajectory.IsStable`, whose
   API it uses). Its topology
@@ -1006,7 +1008,7 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   identity on each component; `cylinders_segment` (the cylinder `j` of the
   segment is the cylinder `a + j` of `D`); `length_segment`; and
   `mem_range_segmentIncl_iff`.
-- `Floer.ThickenedTrajectory σ p q h 𝔰 I` (`Basic.lean`), for a stratum
+- `Floer.ThickenedTrajectory σ p q β h 𝔰 I` (`Basic.lean`), for a stratum
   `𝔰 : Stratum (Floer.trajectoryTriple σ p q h)` and a finite subset `I` of
   the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$, which is
   `Stratum.atlasIndex Abar 𝔰` for `Abar t := Floer.ThickeningDatum ω t.n`
@@ -1014,14 +1016,24 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   sets of its subtype `Floer.UnfoldableThickeningDatum 𝒞`).
   The place of `α ∈ I` gives its face $\sigma_\alpha$ of `σ` and its two
   ends, capped orbits over vertices of `σ`. The structure extends
-  `Floer.PreTrajectory σ p q`: the fields of `Trajectory` other than its
-  two equations `floerOperator_cylinder` and `isPseudoholomorphic_sphere`,
+  `Floer.PreTrajectory σ p.solution q.solution β`: the fields of `Trajectory`
+  other than its two equations `floerOperator_cylinder` and
+  `isPseudoholomorphic_sphere`,
   which a refactor takes out of `Trajectory` first, together with `map`,
   `cylinderMap`, `Iso` and the lemmas about them that do not use the
   equations, so that `Trajectory` extends it. Its own fields are:
+  - the pre-trajectory is broken at least as `𝔰`
+    (`PreTrajectory.IsBrokenAtLeast`, `Stratum.lean`), which asks for a
+    capping by disc classes (`PreTrajectory.Capping`): capped orbits
+    `Σ v, DiscCappedOrbit ω (σ.vertexH v)` at the punctures whose solutions
+    are the orbits there, with `q` at the first and `p` at the last, and
+    each disc class carried to the next along the cylinder between them
+    (`DiscClass.transportCylinder`), with the classes of the attached
+    spheres added. It is unique, and the cut pairs of `𝔰` are among its
+    capped orbits;
   - for each `α`, punctures `start α < stop α` in
-    `Fin (domain.length + 2)` at which `orbit` takes the two ends of the
-    place of `α` (read through `trajectoryTriple`). Then
+    `Fin (domain.length + 2)` at which the capped orbits of the capping take
+    the two ends of the place of `α` (read through `trajectoryTriple`). Then
     $C_\alpha$ is `domain.segment (start α) (stop α) _`, and the flow lines
     of its cylinders lie in $\sigma_\alpha$;
   - for each `α`, its own marks: `marking α : Marking` on the data of
@@ -1089,7 +1101,7 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   trajectories of `GromovTopology.lean` record the marks of each `α` among
   their extra marks by a map `Σ α : I, Fin (r α) → Fin r'`, which need not
   be injective, since the marks of different data may coincide.
-  `Floer.thickenedModuli σ p q h 𝔰 I` is the quotient of the stable ones by
+  `Floer.thickenedModuli σ p q β h 𝔰 I` is the quotient of the stable ones by
   isomorphism, an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`
   of `ThickenedTrajectory.IsStable`.
 - The atlas data (`Atlas.lean`), with the types of the fields of
@@ -1303,7 +1315,7 @@ in *The comparison with weighted Sobolev spaces*, below.
   difference (*Regular loci of thickened Floer trajectories ask for
   smooth decaying variations*).
 - **The definition** (`Regular/RegLocus.lean`):
-  `Floer.thickenedModuli.regLocus σ p q h 𝔰 A : Set (thickenedModuli σ p q h 𝔰 A)`,
+  `Floer.thickenedModuli.regLocus σ p q β h 𝔰 A : Set (thickenedModuli σ p q β h 𝔰 A)`,
   of the type of the field `regLocus` of `TauCeti.ImplicitAtlas.Core` at
   `A`: the classes of the `x` with `Subsingleton (Aut x)` and
   `∃ w, x.IsRegularAt w`, through `ObjectProperty.IsoClasses.lift`, as
@@ -1631,7 +1643,7 @@ Imports `Trajectory/` and the genus-zero spaces of *Stable curves*, and for
 the thickened version `Thickening/`. It
 uses nothing of holomorphic curves.
 
-- `Floer.MarkedTrajectory σ p q r`: a stable trajectory with `r ≥ 1` extra
+- `Floer.MarkedTrajectory σ γx γy β r`: a stable trajectory with `r ≥ 1` extra
   points on $C^\circ$, distinct and off the nodes, making the domain with
   $x^\pm$ a stable curve. It extends `Floer.MarkedPreTrajectory`, which is
   in `Trajectory/Marked.lean` with `Floer.MarkedPreTrajectory.toCurve`, the
@@ -1643,7 +1655,7 @@ uses nothing of holomorphic curves.
   of $\{(z,w(z))\}$, which is the graph of `4YYDM` together with the loops
   $L_i$ over the points $y_i$; with `mem_graph_iff` and
   `isCompact_graph`, all in `Trajectory/Marked.lean`.
-- `Floer.markedModuli σ p q r`, the classes of marked trajectories (an
+- `Floer.markedModuli σ γx γy β r`, the classes of marked trajectories (an
   abbreviation for `CategoryTheory.Groupoid.IsoClasses`), and
   `Floer.markedModuli.graph_injective` (a class is determined by its
   graph). Its topology is induced by `graph` from the Vietoris topology of
@@ -1652,9 +1664,9 @@ uses nothing of holomorphic curves.
   `𝒵` and `X` it is the topology of the Hausdorff distance of graphs, by
   `IsCompact.nhds_hausdorff_eq_nhds_vietoris`. This is the statement of
   `4YYDM` that the topology does not depend on the metrics.
-- `Floer.forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q`
+- `Floer.forgetMarks r : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β`
   (the plan's $f_r$) and the instance
-  `TopologicalSpace (trajectoryModuli σ p q) := ⨆ r, coinduced (forgetMarks r) _`,
+  `TopologicalSpace (trajectoryModuli σ γx γy β) := ⨆ r, coinduced (forgetMarks r) _`,
   with `Floer.isOpen_trajectoryModuli_iff` (open exactly when every
   preimage is, from `isOpen_iSup_iff`) and `continuous_forgetMarks`. Its
   docstring carries the milestone line of `96N76`.
@@ -1725,9 +1737,9 @@ uses nothing of holomorphic curves.
 
   So `ι` keeps `start`, `stop`, `e` and each `marking α`, and is an
   isomorphism of marked thickened trajectories. The topology on
-  `markedThickenedModuli σ p q h 𝔰 A r'` is induced by the class's pair,
+  `markedThickenedModuli σ p q β h 𝔰 A r'` is induced by the class's pair,
   with `isInducing_graph`, `continuous_graph` and `isEmbedding_graph`. The
-  topology on `thickenedModuli σ p q h 𝔰 A` is the supremum over `r'` of
+  topology on `thickenedModuli σ p q β h 𝔰 A` is the supremum over `r'` of
   the topologies coinduced by `thickenedModuli.forgetMarks`, as on
   `trajectoryModuli`. The atlas maps change `pos` only through finite
   maps: `act γ` composes it with the relabelling by `γ`, and
@@ -1776,15 +1788,16 @@ of their own, so that `Compactness.lean` holds only the statements of
 - `Limit/Energy.lean`: `Floer.Trajectory.energy` (the sum of the Floer
   energies of the cylinders, through `TauCeti.SmoothTwoForm.floerEnergyDensity`,
   and the areas of the spheres), `energy_nonneg`, and the identity
-  `energy = a q - a p + ∫ curvature`, with the curvature of
+  `energy = a(β) + ∫ H_n(γy) - ∫ H_0(γx) - ∫ curvature`, with `a(β)` the
+  area `CylinderClass.area` of `β` and the curvature of
   $K=H_{\ell(s)}dt$ equal to $\partial_s(H_{\ell(s)})$ and bounded by
   $c(\sigma)$ since `simplexFlowField` has $\int|\dot\ell_j|\,ds\le1$ in
   each coordinate along a flow line. Uses the one-cylinder identity at
-  disc classes,
-  `DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
-  (`Limit/CylinderEnergy.lean`), on each cylinder, and the gluing of cap
-  classes along a cylinder of `Floer/CylinderAction/CapClass.lean` for the
-  disc classes along the chain.
+  classes of cylinders,
+  `IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`
+  (`Limit/CylinderClassEnergy.lean`), on each cylinder, and the additivity
+  of `CylinderClass.area` along `CylinderClass.chain` (`area_chain`) and
+  under the spherical classes (`area_vadd`) for `β`.
 - `Limit/Bubbling.lean`: the sphere trees of the limit, for any closed
   $M$, starting from Tau Ceti's bubble tree at each bubbling point
   (`IsNondegenerate.exists_pos_forall_exists_isBubbleTree_of_tendsto_setIntegral_ball`,
@@ -1817,8 +1830,10 @@ then pinned.
 Imports `Hausdorff.lean`, `Limit/`, and `Module.lean`, the files under
 `Stratum/` and `Basic.lean` of *Flow category diagrams*.
 
-- `Floer.Trajectory.energy_le`: $0\le E\le a(q)-a(p)+c(\sigma)$ for every
-  trajectory, with `Floer.JHSimplex.variation σ` the plan's $c(\sigma)$
+- `Floer.Trajectory.energy_le`:
+  $0\le E\le a(\beta)+\int_0^1H_n(\gamma_y)-\int_0^1H_0(\gamma_x)+c(\sigma)$
+  for every trajectory, with $a(\beta)$ the area `CylinderClass.area` of `β`
+  and `Floer.JHSimplex.variation σ` the plan's $c(\sigma)$
   (defined in `Simplex/Basic.lean` as the sum over $j$ of the maxima of
   $|\partial H/\partial x_j|$).
 - `Floer.exists_subseq_eq_tendsto`: for $q_\nu$ with $a(q_\nu)$ bounded above
