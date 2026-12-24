@@ -39,9 +39,9 @@ step (`SymplecticGeometry.EquivariantStructure.IsHom.comp`): the identifications
 pullbacks (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app_of_eq` and
 its inverse), the moves of a twist past a pullback
 (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist` and
-its inverse), the signed splitting `Representation.orientationSplittingKoszul`, an equivalence of
-representations of `Γ_J`
-(`SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeMapIso_hom_app`), the
+its inverse), the precomposition with the inverse of the signed splitting
+`Representation.orientationSplittingKoszul`, an equivalence of representations of `Γ_J`
+(`SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app`), the
 currying (`SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`),
 the slice isomorphism for the normal coordinate `s_(J∖I)`
 (`SymplecticGeometry.IsNormalCoordinate.isHom_sliceOrientationSheafIso_hom`), and the isomorphism
@@ -233,39 +233,21 @@ theorem isHom_regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
       (Finset.restrict₂MonoidHom Γ h))
     (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h)
   rw [← EquivariantStructure.comap_twist, EquivariantStructure.restrict_def] at hT
-  have hD : (𝒜.regZeroSetSliceOrientationIso k h).hom =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
-          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).hom.app _ ≫
-        (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-          (Representation.orientationSplittingKoszul ρ k h).symm.toLinearEquiv.toModuleIso.op)
-          ).hom.app _ ≫
-        (Sheaf.sheafComposeIhomTensorIso
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).hom.app _ ≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
-          (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
-        (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-          (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) := by
-    rw [regZeroSetSliceOrientationIso_def]
-    -- `Iso.trans_hom` cannot be rewritten: the composite is formed only up to the identification
-    -- of `ModuleCat.of k (L₁ ⊗[k] L₂)` with the monoidal product of `L₁` and `L₂`
-    rfl
-  rw [hD]
+  rw [regZeroSetSliceOrientationIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
   rw [EquivariantStructure.restrict_def, regZeroSetOrientationEquivariantStructure_def,
     regZeroSetOrientationEquivariantStructure_def, EquivariantStructure.restrict_def,
     EquivariantStructure.restrict_def]
   refine (EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist _
       ((Representation.externalPi fun α : J ↦ ρ α).orientation.baseChange k) _).comp ?_
-  have hU := EquivariantStructure.isHom_twist_sheafComposeMapIso_hom_app
+  have hU := EquivariantStructure.isHom_twist_sheafCompose_map_pre_app
     (L₁ := (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)) ⊗[k]
       (k ⊗[ℤ] orientationModule ((α : I) → E α)))
     (L₂ := k ⊗[ℤ] orientationModule ((α : J) → E α))
     (((𝒜.regLocusOrientationSheafEquivariantStructure k J).restrict (𝒜.regZeroSet J)
       (𝒜.mapsTo_regLocusAct_regZeroSet J)).pullback _ hw)
-    (Representation.orientationSplittingKoszul ρ k h).symm
+    (Representation.orientationSplittingKoszul ρ k h).symm.toIntertwiningMap
   rw [EquivariantStructure.restrict_def] at hU
+  rw [Representation.orientationSplittingKoszulIso_hom]
   refine hU.comp ((EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app _ _ _).comp
     (hN.comp hT))
 
