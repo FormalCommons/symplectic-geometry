@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.Subgroup.Unitary.LieAlgebra
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # The derivative of a unitary representation
@@ -52,8 +53,7 @@ theorem mfderiv_coe_eq_lieAlgebraEquiv (φ : G →* unitary R)
     (hφ : MDifferentiableAt I (model R) φ 1) (ξ : GroupLieAlgebra I G) :
     mfderiv I 𝓘(ℝ, R) (fun g ↦ (φ g : R)) 1 ξ =
       (lieAlgebraEquiv R (φ.groupLieAlgebraMap I (model R) ξ) : R) := by
-  rw [coe_lieAlgebraEquiv_apply, MonoidHom.groupLieAlgebraMap_apply]
-  -- `tangentSpaceCastModel` is the identity of the model space.
+  rw [coe_lieAlgebraEquiv_apply, MonoidHom.groupLieAlgebraMap_apply, tangentSpaceCastModel_apply]
   exact mfderiv_comp_apply_of_eq 1 ((contMDiff_val 1).mdifferentiableAt (by simp)) hφ
     (map_one φ) ξ
 

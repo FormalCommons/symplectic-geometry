@@ -3777,13 +3777,17 @@ Palais1960.
   gives, for a Morse function $f$ on a compact $M$, a bound $\varepsilon_0>0$
   such that for $0<\varepsilon\le\varepsilon_0$ every contractible orbit of
   $\varepsilon f$ is constant at a critical point $p$ and has grading
-  $\operatorname{ind}_p(f)$ with the constant disc. It does not prove one
-  bound for all Morse functions of small $C^2$ norm. It follows Tau Ceti's
+  $\operatorname{ind}_p(f)$ with the constant disc, and
+  `SymplecticGeometry.Floer.LoopCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
+  gives the same for the orbits of a class of constant loops capped by
+  classes of cylinders whose disc class is that of the constant disc. Neither
+  proves one bound for all Morse functions of small $C^2$ norm. The first
+  follows Tau Ceti's
   `TauCeti.Floer.CappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex_sub`,
-  which has the same form.
+  which has the same form, and the second is read from the first.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its LaTeX source),
   §10.2 and §10.5, and the plan's statement.
-- **Issue:** #17680.
+- **Issue:** #17680, #24257.
 
 ### Novikov completions are right modules over the ring of the opposite group
 

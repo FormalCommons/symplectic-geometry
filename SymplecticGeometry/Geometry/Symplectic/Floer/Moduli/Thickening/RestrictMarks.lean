@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.GromovTopology
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Open
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
@@ -61,6 +63,26 @@ These follow `Floer.markedModuli.markedDomain`, `Floer.markedModuli.proj_fst_of_
 `Floer.markedModuli.continuous_restrictMarks`, also in that file, with the labels `pos` added to the
 set and to the graph.
 
+On `restrictMarksSet e`, the topology is induced by the class with fewer marks together with the
+point of the marked domain (`markedThickenedModuli.isInducing_restrictMarks_markedDomain`). The
+labels `pos` of a class are `e` composed with those of the class with fewer marks, and the point
+`x.e` of the obstruction spaces of a representative `x` is that of the class with fewer marks, so
+both follow it. What is
+left is the compact set of the marked pre-trajectory, which lies in the compact product of the
+universal curve and `M × S¹ × Δⁿ`; there forgetting marks is injective over the point of the
+marked domain, which is what `TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`
+asks for. That lemma needs a compact space, which the factor of the obstruction spaces is not, so
+that point is taken off before it is applied and put back after
+(`Continuous.nonemptyCompacts_map'`). Keeping only the extra marks `e i` is then an open map on
+`restrictMarksSet e` (`markedThickenedModuli.isOpenMap_restrictMarks`): a nearby class with
+fewer marks gets back the forgotten marks from a stable tree near the marked domain
+(`MarkedThickenedTrajectory.exists_restrictMarks_eq`).
+
+These follow the proofs of `Floer.markedModuli.isInducing_restrictMarks_markedDomain` and
+`Floer.markedModuli.isOpenMap_restrictMarks`, also in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff`, with the labels `pos` and the
+point `x.e` of the obstruction spaces added.
+
 Two classes with the same image in `thickenedModuli` merge: both are obtained, by keeping marks,
 from one class with more marks (`markedThickenedModuli.exists_restrictMarks_eq_and_eq`, from
 `MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). The merged marked
@@ -104,6 +126,10 @@ adapt `Floer.MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso` and
   extra marks is continuous there.
 * `SymplecticGeometry.Floer.thickenedModuli.forgetMarks_restrictMarks`: it commutes with
   forgetting all extra marks.
+* `SymplecticGeometry.Floer.markedThickenedModuli.isInducing_restrictMarks_markedDomain`: there
+  the topology is induced by the class with fewer marks and the point of the marked domain.
+* `SymplecticGeometry.Floer.markedThickenedModuli.isOpenMap_restrictMarks`: keeping only some
+  extra marks is an open map there.
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`:
   two marked thickened trajectories with isomorphic thickened trajectories are both obtained, up
   to isomorphism, from one with more marks by keeping some of its extra marks.
@@ -117,9 +143,11 @@ adapt `Floer.MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso` and
   forgetting of some of the added marks where the remaining ones keep the domain stable, which
   this file gives for one marked thickened trajectory, and the step of its proof where this
   forgetting is continuous on the open set where it is defined, which this file gives for classes
-  of marked thickened trajectories; and the idea of its proof of putting the added marks of two
-  markings of one domain together, which this file gives for classes of marked thickened
-  trajectories.
+  of marked thickened trajectories; the steps of its proof where the graphs with all the
+  added marks converge and where the added marks are followed into nearby trajectories, which
+  this file gives as the openness of keeping some of the extra marks; and the idea of its proof
+  of putting the added marks of two markings of one domain together, which this file gives for
+  classes of marked thickened trajectories.
 -/
 
 public noncomputable section
@@ -636,6 +664,191 @@ theorem continuous_restrictMarks :
     rw [this]
     exact ((continuous_forget _ h').prodMap continuous_id).nonemptyCompacts_map.comp
       ((continuous_snd.comp continuous_graph).comp continuous_subtypeVal)
+
+/-! ### Keeping only some of the extra marks is an open map -/
+
+open Topology
+
+/-- All points of the compact set of the graph of a class have the same last component, the point
+`x.e` of the obstruction spaces of any representative `x`
+(`MarkedThickenedTrajectory.coe_graph`). -/
+private theorem snd_snd_eq_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+    {y y' : Moduli (Option (Fin 2 ⊕ Fin r')) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
+    (hy : y ∈ (graph c).2) (hy' : y' ∈ (graph c).2) : y.2.2 = y'.2.2 := by
+  induction c using ind with | h x => ?_
+  rw [graph_mk, ← SetLike.mem_coe, MarkedThickenedTrajectory.coe_graph] at hy hy'
+  obtain ⟨_, -, rfl⟩ := hy
+  obtain ⟨_, -, rfl⟩ := hy'
+  rfl
+
+/-- The compact set of the graph of a class is the set of its points without their last
+component, each completed by the last component `y₀.2.2` of any one of its points `y₀`
+(`snd_snd_eq_of_mem_graph`). -/
+private theorem coe_graph_snd_eq_image {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+    {y₀ : Moduli (Option (Fin 2 ⊕ Fin r')) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
+    (hy₀ : y₀ ∈ (graph c).2) :
+    ((graph c).2 : Set _) = (fun z : Moduli (Option (Fin 2 ⊕ Fin r')) ×
+        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (z.1, z.2, y₀.2.2)) ''
+      ((fun y : Moduli (Option (Fin 2 ⊕ Fin r')) ×
+        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E) ↦
+          (y.1, y.2.1)) '' (graph c).2) := by
+  rw [image_image]
+  refine ((image_congr fun y hy ↦ ?_).trans (image_id _)).symm
+  have := snd_snd_eq_of_mem_graph hy₀ hy
+  exact Prod.ext rfl (Prod.ext rfl this)
+
+/-- **The kept marks and the domain determine the topology** near a class whose kept marks are
+stable and contain the marks of the data: on the open set `restrictMarksSet e`, the Gromov
+topology is induced by the map that sends a class to the class with only the extra marks `e i`
+kept and to the point of its marked domain.
+
+The map is continuous (`continuous_restrictMarks`, `continuous_markedDomain`). Conversely, the
+labels `pos` of a class are `e` composed with those of the class with fewer marks
+(`comp_graph_fst_restrictMarks`), so they converge with it. The compact set of the graph of a
+class is that of its marked pre-trajectory times the point `x.e` of the obstruction spaces of a
+representative `x`, which is that of the class with fewer marks. The compact sets of the marked
+pre-trajectories lie in the compact space of the product of the universal curve and
+`M × S¹ × Δⁿ`, over the points of the marked domains (`proj_fst_of_mem_graph`), and forgetting
+marks, times the identity, carries them onto those with fewer marks (`graph_snd_restrictMarks`);
+this map is injective over a point where the kept marks are stable
+(`StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`), so they converge
+(`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`), and so do the compact sets
+of the graphs with the points of the obstruction spaces added. -/
+theorem isInducing_restrictMarks_markedDomain :
+    IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
+        (A := A) e ↦
+      (restrictMarks c, markedDomain (c : markedThickenedModuli σ p q β h 𝔰 A r')) := by
+  set F := fun c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
+      (A := A) e ↦ (restrictMarks c, markedDomain (c : markedThickenedModuli σ p q β h 𝔰 A r'))
+  have hcont : Continuous F :=
+    continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
+  refine isInducing_iff_nhds.2 fun c ↦ le_antisymm (hcont.tendsto c).le_comap ?_
+  obtain ⟨c, hc⟩ := c
+  induction c using ind with | h x => ?_
+  have h₃ := three_le_card (mk x)
+  have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
+  have hl := Filter.tendsto_comap (f := F) (x := 𝓝 (F ⟨mk x, hc⟩))
+  have hR := (continuous_fst.tendsto _).comp hl
+  rw [← Filter.tendsto_id', (isInducing_graph.comp IsInducing.subtypeVal).tendsto_nhds_iff,
+    Prod.tendsto_iff]
+  constructor
+  · -- The labels are `e` composed with those of the class with fewer marks.
+    have := ((continuous_of_discreteTopology
+      (f := ((e ∘ ·) : ((Σ α : A, Fin α.val.2.r) → Fin m) → _))).tendsto _).comp
+        (((continuous_fst.comp continuous_graph).tendsto _).comp hR)
+    convert this using 1
+    · exact funext fun c ↦ (comp_graph_fst_restrictMarks c).symm
+    · exact congrArg 𝓝 (comp_graph_fst_restrictMarks _).symm
+  -- The projection forgetting the vectors of the obstruction spaces, the vectors, and the compact
+  -- sets without the vectors, for the classes with `r'` and with `m` extra marks.
+  let π (k : ℕ) := fun y : Moduli (Option (Fin 2 ⊕ Fin k)) ×
+    (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E) ↦ (y.1, y.2.1)
+  have hπ (k : ℕ) : Continuous (π k) := by fun_prop
+  let K (k : ℕ) (c : markedThickenedModuli σ p q β h 𝔰 A k) := (graph c).2.map (π k) (hπ k)
+  have hKc (k : ℕ) : Continuous (K k) := (hπ k).nonemptyCompacts_map.comp
+    (continuous_snd.comp continuous_graph)
+  let v (c : markedThickenedModuli σ p q β h 𝔰 A m) : (α : A) → α.val.2.E :=
+    (graph c).2.nonempty.some.2.2
+  have hv : Continuous v := TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq
+    (continuous_snd.comp continuous_graph) (continuous_snd.comp continuous_snd)
+    fun c _ hy ↦ snd_snd_eq_of_mem_graph hy (graph c).2.nonempty.some_mem
+  -- The compact set of the graph of a class is the one without the vectors, with the vector of
+  -- the class with fewer marks added.
+  have hG (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
+      (A := A) e) : (graph (c : markedThickenedModuli σ p q β h 𝔰 A r')).2 =
+        (K r' c).map (fun z ↦ (z.1, z.2, v (restrictMarks c))) (by fun_prop) := by
+    obtain ⟨y₀, hy₀⟩ := (graph (c : markedThickenedModuli σ p q β h 𝔰 A r')).2.nonempty
+    have hy₁ : Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id y₀ ∈
+        (graph (restrictMarks c)).2 := by
+      rw [graph_snd_restrictMarks, ← SetLike.mem_coe, TopologicalSpace.NonemptyCompacts.coe_map]
+      exact mem_image_of_mem _ hy₀
+    refine TopologicalSpace.NonemptyCompacts.ext ?_
+    have hv₀ : y₀.2.2 = v (restrictMarks c) :=
+      snd_snd_eq_of_mem_graph hy₁ (graph (restrictMarks c)).2.nonempty.some_mem
+    rw [TopologicalSpace.NonemptyCompacts.coe_map, TopologicalSpace.NonemptyCompacts.coe_map]
+    conv_lhs => rw [coe_graph_snd_eq_image hy₀]
+    simp only [π, hv₀]
+  -- The compact sets without the vectors converge, since their images under forgetting marks do.
+  have hKl : Filter.Tendsto (fun c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h)
+      (𝔰 := 𝔰) (A := A) e ↦ K r' (c : markedThickenedModuli σ p q β h 𝔰 A r'))
+      (Filter.comap F (𝓝 (F ⟨mk x, hc⟩))) (𝓝 (K r' (mk x))) := by
+    refine TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn
+      ((continuous_forget (markLabelEmbedding e).optionMap h').prodMap continuous_id)
+      ((continuous_proj h₃).comp continuous_fst)
+      (b := fun c ↦ markedDomain c.val) (Filter.Eventually.of_forall fun c y hy ↦ ?_)
+      (fun y hy ↦ ?_) ((continuous_snd.tendsto _).comp hl) ?_ ?_
+    · obtain ⟨y', hy', rfl⟩ := hy
+      exact proj_fst_of_mem_graph hy'
+    · obtain ⟨y', hy', rfl⟩ := hy
+      exact proj_fst_of_mem_graph hy'
+    · have hK (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
+          (A := A) e) : (K r' c).map (Prod.map (StableCurve.forget
+            (markLabelEmbedding e).optionMap h') id) ((continuous_forget _ h').prodMap
+              continuous_id) = K m (restrictMarks c) := by
+        simp only [K, graph_snd_restrictMarks, ← TopologicalSpace.NonemptyCompacts.map_comp]
+        -- Both maps send `(w, z, u)` to `(forget w, z)`, by the definitions of `π` and `Prod.map`.
+        rfl
+      simp only [hK]
+      rw [show (K r' (mk x)).map _ _ = _ from hK ⟨mk x, hc⟩]
+      exact ((hKc m).tendsto _).comp hR
+    · rintro ⟨w, y⟩ hw ⟨w', y'⟩ hw' hww'
+      simp only [Prod.map, Prod.mk.injEq, id] at hww'
+      simp only [F, mem_preimage, Function.comp_apply, mem_singleton_iff, markedDomain_mk] at hw hw'
+      rw [TreeCurve.injOn_forget_of_isStable_reindex _ x.isStable_markedDomain
+        (mk_mem_restrictMarksSet_iff.1 hc).2 hw hw' hww'.1, hww'.2]
+  simp only [Function.comp_apply, id, hG]
+  rw [show (graph (mk x)).2 = _ from hG ⟨mk x, hc⟩]
+  exact ((Continuous.nonemptyCompacts_map' (f := Prod.fst)
+    (g := fun (q : _ × ((α : A) → α.val.2.E)) z ↦ (z.1, z.2, q.2)) continuous_fst
+      (by fun_prop)).tendsto (K r' (mk x), v (restrictMarks ⟨mk x, hc⟩))).comp
+        (hKl.prodMk_nhds ((hv.tendsto _).comp hR))
+
+/-- **Extra marks can be followed: keeping only some of the extra marks is an open map** on the
+open set of classes whose kept marks are stable and contain the marks of the data. In other words,
+if `(x, P ⊔ Q)` is a marked thickened trajectory whose domain stays stable with only the marks
+`P`, which contain the marks of the data, then every class near that of `(x, P)` is the class of
+some `(y, P')` that carries marks `Q'` such that the class of `(y, P' ⊔ Q')` is near that of
+`(x, P ⊔ Q)`.
+
+Near the class of `(x, P ⊔ Q)`, the topology is that of the class with fewer marks and the point
+of the marked domain (`isInducing_restrictMarks_markedDomain`). Forgetting marks on the spaces of
+stable curves sends neighbourhoods of the point of the marked domain to neighbourhoods
+(`StableCurve.image_forget_mem_nhds`). So the point of the marked domain of a nearby `(y, P')` is
+obtained by forgetting marks from the point of a stable tree `C` near that of `(x, P ⊔ Q)`, and
+the marks of `C` carried to the domain of `y` give `Q'`
+(`MarkedThickenedTrajectory.exists_restrictMarks_eq`). -/
+theorem isOpenMap_restrictMarks :
+    IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h)
+      (𝔰 := 𝔰) (A := A) e → _) := by
+  refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
+  obtain ⟨c, hc⟩ := c
+  induction c using ind with | h x => ?_
+  have h' := (restrictMarks ⟨mk x, hc⟩).three_le_card
+  -- A neighbourhood `V × W` of the class with fewer marks and of the point of the marked domain
+  -- whose preimage lies in `U`.
+  rw [isInducing_restrictMarks_markedDomain.nhds_eq_comap, Filter.mem_comap] at hU
+  obtain ⟨t, ht, htU⟩ := hU
+  obtain ⟨V, hV, W, hW, hVW⟩ := mem_nhds_prod_iff.1 ht
+  -- The point of the marked domain lies in the open set where the kept marks stay stable.
+  have hxS : markedDomain (mk x) ∈ reindexStableLocus (markLabelEmbedding e) := by
+    rw [markedDomain_mk, TreeCurve.toModuli_mem_reindexStableLocus_iff]
+    exact (mk_mem_restrictMarksSet_iff.1 hc).2
+  have hWS := image_forget_mem_nhds (markLabelEmbedding e) h' hxS
+    (Filter.inter_mem hW ((isOpen_reindexStableLocus _).mem_nhds hxS))
+  rw [← markedDomain_restrictMarks ⟨mk x, hc⟩] at hWS
+  refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
+  rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
+  induction d using ind with | h y => ?_
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+  have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
+  rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
+  obtain ⟨z, hpos, hz, hzy, hzC⟩ := MarkedThickenedTrajectory.exists_restrictMarks_eq y hC h hwd
+  refine ⟨⟨mk z, mk_mem_restrictMarksSet hpos hz⟩, htU (hVW ⟨?_, ?_⟩), ?_⟩
+  · simpa only [restrictMarks_mk, hzy] using hdV
+  · simpa only [markedDomain_mk, hzC] using hwW
+  · simp only [restrictMarks_mk, hzy]
 
 /-! ### Merging two markings of one thickened trajectory -/
 

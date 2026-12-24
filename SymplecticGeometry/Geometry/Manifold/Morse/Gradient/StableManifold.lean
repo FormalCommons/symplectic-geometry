@@ -116,6 +116,10 @@ submanifold given by a slice chart.
 * `SymplecticGeometry.finrank_span_mtangentConeAt_stableSet_negGradientFlow` and
   `SymplecticGeometry.finrank_span_mtangentConeAt_unstableSet_negGradientFlow`: these tangent
   spaces have dimension the Morse coindex and the Morse index.
+* `SymplecticGeometry.isOpen_stableSet_negGradientFlow_of_manifoldMorseIndex_eq_zero` and
+  `SymplecticGeometry.isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`: the
+  stable set of a critical point of index `0` and the unstable set of one of index `finrank ℝ E`
+  are open.
 
 ## Implementation notes
 
@@ -130,7 +134,11 @@ private `TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
 to every point of the set follows Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.exists_stableSet_chart`
 (`TauCeti.Geometry.Manifold.Morse.Stable.Manifold`), for the negative gradient of any metric in
-place of an adapted pseudo-gradient.
+place of an adapted pseudo-gradient. The openness of the stable set of a critical point of index
+`0` and of the unstable set of one of index `finrank ℝ E` follows Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.isOpen_stableSet_of_manifoldMorseIndex_eq_zero` and
+`TauCeti.IsAdaptedPseudoGradient.isOpen_unstableSet_of_manifoldMorseIndex_eq_finrank`, in the same
+file, with the slice charts of this file in place of those of an adapted pseudo-gradient.
 
 ## References
 
@@ -661,6 +669,39 @@ theorem finrank_span_mtangentConeAt_unstableSet_negGradientFlow
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
   rw [hslice.finrank_span_mtangentConeAt one_ne_zero hq L.isClosed_of_finiteDimensional hyq hy,
     hL]
+
+/-- **The stable set of a nondegenerate minimum is open.** Let `g` be a smooth Riemannian
+metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a nondegenerate critical
+point of `f` of Morse index `0`. Then the stable set of `a` under the flow of `-∇f` is open. -/
+theorem isOpen_stableSet_negGradientFlow_of_manifoldMorseIndex_eq_zero
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f a = 0) :
+    IsOpen (Flow.stableSet (negGradientFlow g hf) a) := by
+  -- The slice of the stable set has full dimension, so each slice chart's source lies in it.
+  obtain ⟨L, hL, hS⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow g hf ha
+  have hLtop : L = ⊤ := Submodule.eq_top_of_finrank_eq (by omega)
+  refine isOpen_iff_mem_nhds.2 fun p hp ↦ ?_
+  obtain ⟨q, hpq, -, hslice⟩ := hS 1 hf p hp
+  rw [hLtop, Submodule.top_coe] at hslice
+  exact Filter.mem_of_superset (q.open_source.mem_nhds hpq) (isSliceChart_univ_iff.1 hslice)
+
+/-- **The unstable set of a nondegenerate maximum is open.** Let `g` be a smooth Riemannian
+metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a nondegenerate critical
+point of `f` of Morse index `finrank ℝ E`. Then the unstable set of `a` under the flow of `-∇f` is
+open. -/
+theorem isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f a = finrank ℝ E) :
+    IsOpen (Flow.unstableSet (negGradientFlow g hf) a) := by
+  -- The slice of the unstable set has full dimension, so each slice chart's source lies in it.
+  obtain ⟨L, hL, hS⟩ := exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow g hf ha
+  have hLtop : L = ⊤ := Submodule.eq_top_of_finrank_eq (hL.trans hind)
+  refine isOpen_iff_mem_nhds.2 fun p hp ↦ ?_
+  obtain ⟨q, hpq, -, hslice⟩ := hS 1 hf p hp
+  rw [hLtop, Submodule.top_coe] at hslice
+  exact Filter.mem_of_superset (q.open_source.mem_nhds hpq) (isSliceChart_univ_iff.1 hslice)
 
 end SymplecticGeometry
 
