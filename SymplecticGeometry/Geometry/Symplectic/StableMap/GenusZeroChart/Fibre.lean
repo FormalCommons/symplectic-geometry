@@ -84,7 +84,7 @@ variable {r : ℕ}
 with labels `Fin 2 ⊕ Fin r` whose point of `Moduli (Fin 2 ⊕ Fin r)` is `b`, chosen by
 `TreeCurve.reprTree`. -/
 def genusZeroTree (b : GenusZeroBase r) : TreeCurve (Fin 2 ⊕ Fin r) :=
-  TreeCurve.reprTree ((remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b)
+  TreeCurve.reprTree ((genusZeroBaseHomeomorph r).symm b)
 
 /-- The tree over a point of the base is stable. -/
 theorem isStable_genusZeroTree (b : GenusZeroBase r) : (genusZeroTree b).IsStable :=
@@ -94,7 +94,7 @@ theorem isStable_genusZeroTree (b : GenusZeroBase r) : (genusZeroTree b).IsStabl
 @[simp]
 theorem toModuli_genusZeroTree (b : GenusZeroBase r) :
     (genusZeroTree b).toModuli (isStable_genusZeroTree b) =
-      (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm b :=
+      (genusZeroBaseHomeomorph r).symm b :=
   TreeCurve.toModuli_reprTree _
 
 /-! ### The sections of the marks -/
@@ -104,14 +104,13 @@ variable (r) in
 `markSectionSmoothLocus k` of the smooth locus, read from `GenusZeroBase r` to
 `GenusZeroSmoothLocus r`. -/
 def genusZeroMarkSection (k : Fin 2 ⊕ Fin r) : GenusZeroBase r → GenusZeroSmoothLocus r :=
-  remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ markSectionSmoothLocus k ∘
-    (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm
+  genusZeroSmoothLocusHomeomorph r ∘ markSectionSmoothLocus k ∘ (genusZeroBaseHomeomorph r).symm
 
 variable (r) in
 theorem genusZeroMarkSection_def (k : Fin 2 ⊕ Fin r) :
     genusZeroMarkSection r k =
-      remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ markSectionSmoothLocus k ∘
-        (remodelHomeomorph (genusZeroBaseModelDiffeomorph r) _).symm :=
+      genusZeroSmoothLocusHomeomorph r ∘ markSectionSmoothLocus k ∘
+        (genusZeroBaseHomeomorph r).symm :=
   (rfl)
 
 variable [hr : Fact (3 ≤ Fintype.card (Fin 2 ⊕ Fin r))]
@@ -178,13 +177,12 @@ theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
                 (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) f z :
                   TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) := by
   set hC := isStable_genusZeroTree b
-  refine ⟨remodelHomeomorph (genusZeroSmoothLocusModelDiffeomorph r) _ ∘ normalizationLift hC,
-    fun z hz ↦ ⟨?_, ?_, ?_⟩⟩
-  · rw [genusZeroNodalCurveFamily_incl, Function.comp_apply, Function.comp_apply,
-      Homeomorph.symm_apply_apply, coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
+  refine ⟨genusZeroSmoothLocusHomeomorph r ∘ normalizationLift hC, fun z hz ↦ ⟨?_, ?_, ?_⟩⟩
+  · rw [genusZeroNodalCurveFamily_incl_apply, Function.comp_apply, Homeomorph.symm_apply_apply,
+      coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
   · exact mdifferentiableAt_genusZeroSmoothLocus_comp_iff.2
       ((contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp))
-  · rw [genusZeroNodalCurveFamily_def]
+  · rw [genusZeroNodalCurveFamily_def, genusZeroSmoothLocusHomeomorph_def]
     exact ⟨fun w ↦
         NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace
           (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
