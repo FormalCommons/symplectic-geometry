@@ -469,6 +469,19 @@ theorem card_coe_simplexFaceIso_idxIso_apply (V : (simplex.{u} n).Idx)
   rw [← (simplexFaceIso n V).idxIso.symm_apply_apply W, OrderIso.apply_symm_apply,
     coe_coe_simplexFaceIso_idxIso_symm_apply, Finset.card_map]
 
+/-- The increasing enumeration of all vertices of the standard `n`-simplex is the identity, up to
+the cast along `univ.card - 1 + 1 = n + 1`. -/
+theorem simplexEnum_top_apply
+    (i : ULift.{u} (Fin ((⊤ : (simplex.{u} n).Idx).val.card - 1 + 1))) :
+    simplexEnum ⊤ i = ⟨Fin.cast (congrArg (· + 1) (simplex_dim_top (n := n))) i.down⟩ := by
+  have hc : (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card - 1 + 1 = n + 1 := by
+    rw [Finset.card_univ, Fintype.card_ulift, Fintype.card_fin, Nat.add_sub_cancel]
+  have h := simplexEnum_unique (⊤ : (simplex.{u} n).Idx)
+    (f := fun j => ⟨Fin.cast hc j.down⟩) (fun _ => Finset.mem_univ _)
+    fun _ _ hij => Fin.cast_strictMono hc hij
+  rw [← h]
+  rfl
+
 /-- At the top stratum, the isomorphism from the face of the standard simplex to a standard
 simplex, followed by the isomorphism `eqToHom` between standard simplices of dimensions
 `univ.card - 1` and `n`, is the isomorphism `faceTopIso` from the face at the top stratum to the
@@ -479,14 +492,7 @@ theorem simplexFaceIso_top_comp_eqToHom (n : ℕ) :
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
   rw [comp_apply, weights_eqToHom_simplex_apply simplex_dim_top, weights_simplexFaceIso_apply,
-    coe_faceTopIso]
-  -- The increasing enumeration of all vertices is the identity, up to the cast.
-  have hc : (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card - 1 + 1 = n + 1 := by
-    rw [Finset.card_univ, Fintype.card_ulift, Fintype.card_fin, Nat.add_sub_cancel]
-  have h := simplexEnum_unique (⊤ : (simplex.{u} n).Idx)
-    (f := fun j => ⟨Fin.cast hc j.down⟩) (fun _ => Finset.mem_univ _)
-    fun _ _ hij => Fin.cast_strictMono hc hij
-  rw [← h]
+    coe_faceTopIso, simplexEnum_top_apply]
   exact congrArg _ (ULift.ext (Fin.ext rfl))
 
 /-- The increasing enumeration of the image `U` of a stratum `W` of the face of the standard
