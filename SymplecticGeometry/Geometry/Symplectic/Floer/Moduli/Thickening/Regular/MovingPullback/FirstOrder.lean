@@ -59,12 +59,14 @@ is the first-order part of the moving term of [Pardon2016], §10 and Appendix C.
 adapts the proof of
 `SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd`,
 `Floer.ThickenedTrajectory.Variation.hasMFDerivAt_markDirection` that of
-`SymplecticGeometry.StableMap.ThickenedMap.hasMFDerivAt_markDirection_comp`, and the last two
-adapt the proofs of
-`SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection` and
-`SymplecticGeometry.StableMap.ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, from a
-smooth family of maps on the normalization of a stable map to a variation of a thickened
+`SymplecticGeometry.StableMap.ThickenedMap.hasMFDerivAt_markDirection_comp`, and
+`Floer.ThickenedTrajectory.Variation.exists_contMDiffAt_followedMarks_eq_markCorrection` that of
+`SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`,
+from a smooth family of maps on the normalization of a stable map to a variation of a thickened
 trajectory, read on the normalization of the segment of a datum.
+`Floer.ThickenedTrajectory.Variation.exists_hasMFDerivAt_mapPosition_followedMarks` is, as for
+stable maps, an instance of
+`SymplecticGeometry.CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`.
 
 ## References
 
@@ -322,7 +324,8 @@ Entry by entry, this is the chain rule for `x.φ α` after the followed mark, wh
 mark correction of that of the displacement
 (`Variation.exists_contMDiffAt_followedMarks_eq_markCorrection`), while the derivative of
 `markDirection` is the differential of `x.φ α` after the mark correction of that of the
-displacement (`Variation.hasMFDerivAt_markDirection`). -/
+displacement (`Variation.hasMFDerivAt_markDirection`); both families share this step
+(`CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`). -/
 theorem exists_hasMFDerivAt_mapPosition_followedMarks :
     ∃ ζ : ℝ → Fin α.val.2.r →
         Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ,
@@ -334,26 +337,18 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
         (fun τ ↦ (x.φ α).mapPosition (ζ τ)) 0
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
           (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0) := by
-  choose ζ hζ0 hζs hζf hζd using v.exists_contMDiffAt_followedMarks_eq_markCorrection w α
-  refine ⟨fun τ k ↦ ζ k τ, funext hζ0, ?_, ?_⟩
-  · filter_upwards [eventually_all.2 hζf] with τ hτ hf
-    exact funext fun k ↦ hτ k hf
-  rw [(v.hasMFDerivAt_markDirection α).mfderiv]
-  refine ((x.φ α).hasMFDerivAt_mapPosition_comp fun k ↦
-    ((hζs k).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
-      (ContinuousLinearMap.ext fun a ↦ funext fun j ↦ ?_)
-  have hp : (x.φ α).perm.symm j = j := by
-    rw [x.perm_φ_eq_one, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
-  rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.pi_apply, hp]
-  have hφ : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ j 0) : ℂ →L[ℝ] ℂ) =
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr j)) := by
-    rw [hζ0]
-  have h := hζd j a
-  rw [mfderiv_eq_fderiv'] at h
-  -- `hφ` moves the point `ζ j 0` to the extra mark, where `rw [hζ0]` fails on the motive.
-  refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
-  rw [ContinuousLinearMap.comp_apply, x.markDirectionL_apply]
-  exact DFunLike.congr_fun hφ _
+  refine CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks
+    (a := fun k b ↦ x.markCorrection α k (mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ))
+      (v.displacement (x.extraMarkPoint α k)) 0 b)) (fun k ↦ ?_) fun b j ↦ ?_
+  · obtain ⟨ζ, hζ0, hζs, hζf, hζd⟩ := v.exists_contMDiffAt_followedMarks_eq_markCorrection w α k
+    exact ⟨ζ, hζ0, hζs.self_of_nhds.mdifferentiableAt (by simp), hζf, hζd⟩
+  · have hp : (x.φ α).perm.symm j = j := by
+      rw [x.perm_φ_eq_one, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
+    rw [(v.hasMFDerivAt_markDirection α).mfderiv, ContinuousLinearMap.pi_apply,
+      ContinuousLinearMap.comp_apply, hp, markDirectionL_apply, mfderiv_eq_fderiv']
+    -- The two sides agree once the tangent spaces of `ℝ` and of `E × (Fin n → ℝ)` are unfolded
+    -- to these spaces.
+    rfl
 
 end Variation
 

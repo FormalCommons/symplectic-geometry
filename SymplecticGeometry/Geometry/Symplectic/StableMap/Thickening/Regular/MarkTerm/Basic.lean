@@ -75,9 +75,10 @@ fibre by `x.φ α`, the tuple of followed marks, as a position of the auxiliary 
 then has at `0` the derivative of `markDirection` at the values
 of `u t` at the extra marks, with the entries reindexed by the permutation of `x.φ α`, since
 `mapPosition` puts the image of the `k`-th mark at the place `(x.φ α).perm k`
-(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, by the chain rule
-`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition_comp`). This reindexed tuple is the
-direction in which the mark term moves the auxiliary marks of the fibre.
+(`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, an instance of
+`CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`, which applies the chain
+rule `TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition_comp`). This reindexed tuple is
+the direction in which the mark term moves the auxiliary marks of the fibre.
 
 ## References
 
@@ -493,7 +494,10 @@ the extra marks, with its entries indexed as the marks of the fibre: the
 Componentwise this is the chain rule for `x.φ α` after the `k`-th followed mark, whose derivative
 is the mark correction of that of the displacement
 (`ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`), while `markDirection` is
-the differential of `x.φ α` applied to the mark correction of the displacement; as in Pardon's
+the differential of `x.φ α` applied to the mark correction of the displacement
+(`ThickenedMap.hasMFDerivAt_markDirection_comp`, `ThickenedMap.markDirectionL_apply`). Stable
+maps and Floer trajectories share this chain-rule step
+(`CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`). This follows Pardon's
 moving marks ([Pardon2016], §9.1 and Definition 9.2.5). -/
 theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
     (h0 : u 0 = x.u) :
@@ -504,26 +508,17 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
           (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
             (x.φ α).perm.symm) 0) := by
-  choose ζ hζ0 hζs hζf hζd using
-    fun k ↦ x.exists_contMDiffAt_followedMarks_eq_markCorrection (w := w) hu h0 k
-  refine ⟨fun t k ↦ ζ k t, funext hζ0, ?_, ?_⟩
-  · filter_upwards [Filter.eventually_all.2 hζf] with t ht h
-    exact funext fun k ↦ ht k h
-  set σ := (x.φ α).perm.symm
-  rw [(hasMFDerivAt_markDirection_comp hu σ).mfderiv]
-  refine ((x.φ α).hasMFDerivAt_mapPosition_comp fun k ↦
-    ((hζs k).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
-      (ContinuousLinearMap.ext fun v ↦ funext fun j ↦ ?_)
-  have h := hζd (σ j) v
-  rw [mfderiv_eq_fderiv'] at h
-  have hφ : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ (σ j) 0) : ℂ →L[ℝ] ℂ) =
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr (σ j))) := by
-    rw [hζ0]
-  rw [ContinuousLinearMap.pi_apply, ContinuousLinearMap.pi_apply]
-  -- `hφ` moves the point `ζ (σ j) 0` to the extra mark, where `rw [hζ0]` fails on the motive.
-  refine (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ h).trans ?_)
-  rw [ContinuousLinearMap.comp_apply, x.markDirectionL_apply]
-  exact DFunLike.congr_fun hφ _
+  refine CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks
+    (a := fun k v ↦ x.markCorrection α k (mfderiv 𝓘(ℝ) 𝓘(ℝ, F)
+      (fun t ↦ chartDisplacement I (x.u ((x.marking α).point (.inr k)))
+        (u t ((x.marking α).point (.inr k)))) 0 v)) (fun k ↦ ?_) fun v j ↦ ?_
+  · obtain ⟨ζ, hζ0, hζs, hζf, hζd⟩ :=
+      x.exists_contMDiffAt_followedMarks_eq_markCorrection (w := w) hu h0 k
+    exact ⟨ζ, hζ0, hζs.self_of_nhds.mdifferentiableAt (by simp), hζf, hζd⟩
+  · rw [(hasMFDerivAt_markDirection_comp hu _).mfderiv, ContinuousLinearMap.pi_apply,
+      ContinuousLinearMap.comp_apply, markDirectionL_apply, mfderiv_eq_fderiv']
+    -- The two sides agree once the tangent spaces of `ℝ` and of `F` are unfolded to these spaces.
+    rfl
 
 end MarkTerm
 
