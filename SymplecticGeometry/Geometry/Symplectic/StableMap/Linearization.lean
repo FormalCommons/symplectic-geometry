@@ -88,7 +88,11 @@ For a family `u t` of maps from the normalization, jointly `C²` near `(0, x)` o
   derivative of the chart `ψ` of the complex curve `C i` is the identity at `x`. So the reading
   is `J_φ(v t) ∘ CR(v t) / 2` at the chart centre, for the reading `v t` of `u t`, and it is
   differentiable at `t = 0`
-  (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_delbar`).
+  (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_delbar`). The differentials of
+  the restrictions of `u t` alone read in `φ` as the derivatives of `v t` at the chart centre
+  (`SymplecticGeometry.StableMap.sectionInChart_mfderiv_eventuallyEq`), so that reading is
+  differentiable at `t = 0` too
+  (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_mfderiv`).
 * `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization`:
   where `∂bar_J (u 0) (z) = 0`, it is Tau Ceti's half-normalized coordinate linearization
   `TauCeti.normalizedCauchyRiemannLinearization` of that reading, since the coordinate operator
@@ -322,6 +326,24 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] {u : ℝ → (Σ i, C i) → M} {i : ι} {x : C i}
 
+omit [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] in
+/-- At a time `t` where the restriction of `u t` to `C i` is differentiable at `x` and
+`u t ⟨i, x⟩` lies in the extended chart `φ` of `M` at `u 0 ⟨i, x⟩`, the reading in `φ` of the
+differentials at `x` of the restrictions of `u t` to `C i` is, at `t`, the derivative at
+`ψ x` of the reading `w ↦ φ (u t ⟨i, ψ⁻¹ w⟩)` of `u t`, for the extended chart `ψ` of `C i` at
+`x`. -/
+theorem sectionInChart_mfderiv_apply {t : ℝ} (hs : u t ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source)
+    (hd : MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x) (a : TangentSpace 𝓘(ℝ, ℂ) x) :
+    sectionInChart (u 0 ⟨i, x⟩) u
+        (fun t z ↦ mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨z.1, y⟩) z.2) ⟨i, x⟩ t a =
+      fderiv ℝ (fun w ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
+        (extChartAt 𝓘(ℝ, ℂ) x x) a := by
+  have hs' : u t ⟨i, x⟩ ∈ (chartAt H' (u 0 ⟨i, x⟩)).source := by rwa [← extChartAt_source I]
+  have h := mfderiv_comp x (mdifferentiableAt_extChartAt hs') hd
+  rw [((mdifferentiableAt_extChartAt hs').comp x hd).mfderiv_eq_fderiv_extChartAt_conj rfl,
+    extChartAt_model_space_eq_id] at h
+  exact (sectionInChart_apply _ u _ ⟨i, x⟩ t a).trans congr($h a).symm
+
 /-- At a time `t` where the restriction of `u t` to `C i` is differentiable at `x` and
 `u t ⟨i, x⟩` lies in the chart of `M` at `u 0 ⟨i, x⟩`, the reading of `∂bar_J (u t)` at `⟨i, x⟩`
 in that chart is `(dv + J_φ(v) ∘ dv ∘ i) / 2` at the chart centre, for the reading `v` of `u t`
@@ -341,12 +363,8 @@ private theorem sectionInChart_delbar_apply (J : SmoothAlmostComplexStructure I 
       mfderiv I 𝓘(ℝ, E') (extChartAt I (u 0 ⟨i, x⟩)) (u t ⟨i, x⟩)
         (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x a) =
       fderiv ℝ (extChartAt I (u 0 ⟨i, x⟩) ∘ (fun y ↦ u t ⟨i, y⟩) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
-        (extChartAt 𝓘(ℝ, ℂ) x x) a := by
-    have hs' : u t ⟨i, x⟩ ∈ (chartAt H' (u 0 ⟨i, x⟩)).source := by rwa [← extChartAt_source I]
-    have h := mfderiv_comp x (mdifferentiableAt_extChartAt hs') hd
-    rw [((mdifferentiableAt_extChartAt hs').comp x hd).mfderiv_eq_fderiv_extChartAt_conj rfl,
-      extChartAt_model_space_eq_id] at h
-    exact congr($h a).symm
+        (extChartAt 𝓘(ℝ, ℂ) x x) a :=
+    (sectionInChart_apply _ u _ ⟨i, x⟩ t a).symm.trans (sectionInChart_mfderiv_apply hs hd a)
   -- The derivative of the chart intertwines `J` with the structure read in the chart.
   have hJ (a : TangentSpace I (u t ⟨i, x⟩)) :
       mfderiv I 𝓘(ℝ, E') (extChartAt I (u 0 ⟨i, x⟩)) (u t ⟨i, x⟩) (J (u t ⟨i, x⟩) a) =
@@ -445,6 +463,43 @@ theorem differentiableAt_sectionInChart_delbar [I.Boundaryless]
   simp_rw [← hux]
   exact differentiableAt_inv_two_smul_comp_cauchyRiemannOperator
     (Complex.I • ContinuousLinearMap.id ℝ ℂ) Jc v 0 (ψ x) hv2 hJ0
+
+/-- **The differential of a family of maps, read in a chart.** Near `t = 0`, the reading in the
+extended chart `φ` of `M` at `u 0 ⟨i, x⟩` of the differentials at `x` of the restrictions of `u t`
+to `C i` is the derivative at `ψ x` of `w ↦ φ (u t ⟨i, ψ⁻¹ w⟩)`, for the extended chart `ψ` of
+`C i` at `x`, for a family jointly `C²` near `(0, x)` on `C i`. -/
+theorem sectionInChart_mfderiv_eventuallyEq
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    sectionInChart (u 0 ⟨i, x⟩) u
+        (fun t z ↦ mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨z.1, y⟩) z.2) ⟨i, x⟩ =ᶠ[𝓝 0] fun t ↦
+      fderiv ℝ (fun w ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
+        (extChartAt 𝓘(ℝ, ℂ) x x) := by
+  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
+    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
+  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source :=
+    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
+  have hdiff : ∀ᶠ t in 𝓝 (0 : ℝ), MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
+    have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
+      (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
+    filter_upwards [ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
+      with t ht
+    exact (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)
+  filter_upwards [hsrc, hdiff] with t hs hd
+  ext a
+  exact sectionInChart_mfderiv_apply hs hd a
+
+/-- **The differential of a smooth family of maps is differentiable in a chart.** For a family
+`u t` of maps from the normalization, jointly `C²` near `(0, x)` on the component `C i`, the
+reading in the extended chart of `M` at `u 0 ⟨i, x⟩` of the differentials at `x` of the
+restrictions of `u t` to `C i` is differentiable at `t = 0`, by Mathlib's `ContDiffAt.fderiv`
+applied to that reading in charts. -/
+theorem differentiableAt_sectionInChart_mfderiv
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    DifferentiableAt ℝ (sectionInChart (u 0 ⟨i, x⟩) u
+      (fun t z ↦ mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨z.1, y⟩) z.2) ⟨i, x⟩) 0 :=
+  ((contDiffAt_uncurry_extChartAt hu).fderiv (m := 1)
+    (contDiffAt_const (c := extChartAt 𝓘(ℝ, ℂ) x x)) (by norm_num)).differentiableAt
+      one_ne_zero |>.congr_of_eventuallyEq (sectionInChart_mfderiv_eventuallyEq hu)
 
 /-- **The derivative of `∂bar_J` along a family of maps, in charts.** Let `u t` be a family of
 maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`. Then the
