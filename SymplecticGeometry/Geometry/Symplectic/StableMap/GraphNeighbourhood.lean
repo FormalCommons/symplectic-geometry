@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartPresentation
 public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
@@ -25,9 +25,12 @@ defines these sets, with the universal curve read through a chart of curves
 ## Main definitions
 
 * `SymplecticGeometry.StableMap.GraphDatum x c`: for a stable map `x` and a chart
-  `c : CurveChart g n ℓ`, a marking of the curve of `x` by `Fin n ⊕ Fin ℓ` that extends the marks
-  of `x`, a point `b` of the base of `c`, and an arrow `φ` from the curve so marked to the fibre of
-  `c` over `b`. The arrows of `TauCeti.NodalGluing.AuxiliaryIso` may permute the `ℓ` extra marks.
+  `c : CurveChart g n ℓ`, a presentation of the curve of `x` in `c`
+  (`SymplecticGeometry.CurveChart.Presentation`, `StableMap/ChartPresentation.lean`): a marking
+  of the curve of `x` by `Fin n ⊕ Fin ℓ` that extends the marks of `x`, a point `b` of the base
+  of `c`, and an arrow `φ` from the curve so marked to the fibre of `c` over `b`, with its points
+  in the chart (`SymplecticGeometry.CurveChart.Presentation.chartPoint`). The arrows of
+  `TauCeti.NodalGluing.AuxiliaryIso` may permute the `ℓ` extra marks.
 * `SymplecticGeometry.StableMap.GraphDatum.IsRigid`: the curve marked by such a datum has no
   automorphism other than the identity that fixes each of its marks, the extra ones one by one
   (`TauCeti.NodalGluing.AuxiliaryAut.ordered`). This is Pardon's condition on the extra marks.
@@ -60,7 +63,7 @@ Pardon's extra marks are ordered, and his graph lies in the universal curve over
 $\overline{\mathcal M}_{g,n+\ell}$. A chart `CurveChart g n ℓ` is a chart of the quotient by the
 permutations of the extra marks, and an arrow `φ` of a datum may permute them. This does not
 change the sets: relabelling the extra marks of a datum along the permutation of `φ`
-(`SymplecticGeometry.StableMap.GraphDatum.relabel`) gives a datum whose arrow fixes every label,
+(`SymplecticGeometry.CurveChart.Presentation.relabel`) gives a datum whose arrow fixes every label,
 with the same graph (`SymplecticGeometry.StableMap.GraphDatum.graph_relabel`), and which is rigid
 exactly when the first is (`SymplecticGeometry.StableMap.GraphDatum.isRigid_relabel_iff`). So a
 rigid datum gives a rigid datum with ordered extra marks, as Pardon asks, and the same graph. The
@@ -94,19 +97,12 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 
 /-- **Pardon's data at a stable map in a chart of curves** ([Pardon2016], Definition 9.1.3): for a
 stable map `x` and a chart `c` of curves of genus `g` with `n` ordered and `ℓ` extra marks, a
-marking of the curve of `x` by `Fin n ⊕ Fin ℓ` whose first `n` marks are those of `x`, a point `b`
-of the base of `c`, and an arrow `φ` from the curve of `x` with this marking to the fibre of `c`
-over `b`. The arrow may permute the `ℓ` extra marks. -/
-@[ext]
-structure GraphDatum (x : StableMap Jfam g n β) (c : CurveChart g n ℓ) where
-  /-- The marking by the marks of `x` and `ℓ` extra points. -/
-  marking : Marking x.curve.data (Fin n ⊕ Fin ℓ)
-  /-- The marking extends the marks of `x`. -/
-  marking_point_inl (i : Fin n) : marking.point (.inl i) = x.curve.marking.point (.inl i)
-  /-- The point of the base of the chart. -/
-  b : c.B
-  /-- The arrow from the curve, marked by `marking`, to the fibre of the chart over `b`. -/
-  φ : AuxiliaryIso 𝓘(ℂ) ∞ marking (c.fibre b).marking
+presentation of the curve of `x` in `c` (`SymplecticGeometry.CurveChart.Presentation`): a marking
+of the curve of `x` by `Fin n ⊕ Fin ℓ` whose first `n` marks are those of `x`, a point `b` of the
+base of `c`, and an arrow `φ` from the curve of `x` with this marking to the fibre of `c` over
+`b`. The arrow may permute the `ℓ` extra marks. -/
+abbrev GraphDatum (x : StableMap Jfam g n β) (c : CurveChart g n ℓ) : Type :=
+  c.Presentation x.curve
 
 namespace GraphDatum
 
@@ -123,19 +119,6 @@ theorem isRigid_def (d : GraphDatum x c) :
   Iff.rfl
 
 variable (d : GraphDatum x c)
-
-/-- The point of the total space of the chart that a datum assigns to a point `w` of the
-normalization of the curve: the image of `φ w` in the fibre over `b`
-(`SymplecticGeometry.CurveChart.pointOf`). -/
-noncomputable def chartPoint : (Σ i, x.curve.X i) → c.X :=
-  c.pointOf d.φ
-
-theorem chartPoint_def : d.chartPoint = c.pointOf d.φ :=
-  (rfl)
-
-/-- The point that a datum assigns to a point of the normalization depends continuously on it. -/
-theorem continuous_chartPoint : Continuous d.chartPoint :=
-  d.chartPoint_def ▸ c.continuous_pointOf d.φ
 
 /-- **The graph of a stable map with Pardon's data**: its parameter, together with the image of
 the normalization of its curve under the map and the point in the chart,
@@ -158,129 +141,56 @@ theorem mem_snd_graph_iff {q : M × c.X} :
     q ∈ d.graph.2 ↔ ∃ w, (x.u w, d.chartPoint w) = q :=
   Set.mem_range
 
-/-! ### Relabelling the extra marks -/
+/-! ### Relabelling the extra marks
 
-/-- **A datum relabelled along the permutation of its arrow**: the extra mark `j` gets the label
-`d.φ.perm j`, the point of the base stays, and the arrow to the fibre is the same isomorphism of
-curves, which now fixes every label (`perm_φ_relabel`). Neither the graph (`graph_relabel`) nor
-rigidity (`isRigid_relabel_iff`) changes, so data whose arrows permute the extra marks give no
-other sets than those whose arrows fix them. -/
-@[expose] noncomputable def relabel : GraphDatum x c where
-  marking := d.marking.reindex (Equiv.sumCongr (Equiv.refl _) d.φ.perm.symm).toEmbedding
-  marking_point_inl i := by simp [d.marking_point_inl]
-  b := d.b
-  φ := (AuxiliaryIso.reindexPerm 𝓘(ℂ) ∞ d.marking d.φ.perm).symm.trans d.φ
-
-@[simp]
-theorem marking_relabel :
-    d.relabel.marking =
-      d.marking.reindex (Equiv.sumCongr (Equiv.refl _) d.φ.perm.symm).toEmbedding :=
-  (rfl)
-
-@[simp]
-theorem b_relabel : d.relabel.b = d.b :=
-  (rfl)
-
-@[simp]
-theorem φ_relabel :
-    d.relabel.φ = (AuxiliaryIso.reindexPerm 𝓘(ℂ) ∞ d.marking d.φ.perm).symm.trans d.φ :=
-  (rfl)
-
-/-- The arrow of a relabelled datum fixes every extra mark. -/
-theorem perm_φ_relabel : d.relabel.φ.perm = Equiv.refl _ := by
-  simp
-
-/-- Relabelling a datum does not change its points in the chart. -/
-@[simp]
-theorem chartPoint_relabel : d.relabel.chartPoint = d.chartPoint := by
-  funext w
-  rw [chartPoint_def, chartPoint_def]
-  -- `φ_relabel` does not rewrite `c.pointOf d.relabel.φ`, whose implicit marking and point of the
-  -- base are those of `d.relabel`, on which the type of `φ` depends; `pointOf_trans` applies to
-  -- it up to unfolding `relabel`.
-  exact (c.pointOf_trans _ d.φ w).trans
-    (congrArg (c.pointOf d.φ) (AuxiliaryIso.reindexPerm_symm_apply d.marking d.φ.perm w))
+Relabelling the extra marks of a datum along the permutation of its arrow
+(`SymplecticGeometry.CurveChart.Presentation.relabel`) gives a datum whose arrow fixes every
+label. Neither the graph (`graph_relabel`) nor rigidity (`isRigid_relabel_iff`) changes, so data
+whose arrows permute the extra marks give no other sets than those whose arrows fix them. -/
 
 /-- **Relabelling a datum does not change its graph.** -/
 @[simp]
-theorem graph_relabel : d.relabel.graph = d.graph := by
-  refine Prod.ext (d.relabel.fst_graph.trans d.fst_graph.symm) (TopologicalSpace.Compacts.ext ?_)
-  rw [coe_snd_graph, coe_snd_graph, chartPoint_relabel]
+theorem graph_relabel : graph d.relabel = d.graph := by
+  refine Prod.ext ((fst_graph d.relabel).trans d.fst_graph.symm) (TopologicalSpace.Compacts.ext ?_)
+  rw [coe_snd_graph, coe_snd_graph, CurveChart.Presentation.chartPoint_relabel]
 
 /-- **Relabelling a datum does not change whether it is rigid**: the relabelling arrow
 identifies the automorphisms that fix every mark. -/
 @[simp]
-theorem isRigid_relabel_iff : d.relabel.IsRigid ↔ d.IsRigid := by
-  rw [isRigid_def, isRigid_def, marking_relabel]
+theorem isRigid_relabel_iff : IsRigid d.relabel ↔ d.IsRigid := by
+  rw [isRigid_def, isRigid_def, CurveChart.Presentation.marking_relabel]
   exact (AuxiliaryIso.reindexPerm 𝓘(ℂ) ∞ d.marking d.φ.perm).subsingleton_ordered_congr.symm
 
 /-! ### Carrying a datum along an arrow of stable maps -/
 
-/-- **A datum carried along an arrow of stable maps** `f : x ⟶ y`: the marking carried to the
-curve of `y` along the isomorphism of curves of `f`, the same point of the base, and the arrow to
-the fibre preceded by the inverse of that isomorphism (`TauCeti.NodalGluing.AuxiliaryIso.ofMap`).
--/
-@[expose] noncomputable def transport (f : x ⟶ y) : GraphDatum y c where
-  marking := d.marking.map (AuxiliaryIso.toIso (I := 𝓘(ℂ)) (n := ∞) (homToElements f).hom)
-  marking_point_inl i := by
-    rw [Marking.point_map, d.marking_point_inl, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl]
-  b := d.b
-  φ := (AuxiliaryIso.ofMap _ d.marking).symm.trans d.φ
+/-- **A datum carried along an arrow of stable maps** `f : x ⟶ y`: the presentation carried
+along the isomorphism of curves of `f` (`SymplecticGeometry.CurveChart.Presentation.map`). -/
+noncomputable def transport (f : x ⟶ y) : GraphDatum y c :=
+  d.map ((homToElements f).hom : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
 
 variable (f : x ⟶ y)
 
-@[simp]
-theorem marking_transport :
-    (d.transport f).marking =
-      d.marking.map (AuxiliaryIso.toIso (I := 𝓘(ℂ)) (n := ∞) (homToElements f).hom) :=
+theorem transport_def :
+    d.transport f =
+      d.map ((homToElements f).hom : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) :=
   (rfl)
-
-@[simp]
-theorem b_transport : (d.transport f).b = d.b :=
-  (rfl)
-
-@[simp]
-theorem φ_transport :
-    (d.transport f).φ = (AuxiliaryIso.ofMap
-      (AuxiliaryIso.toIso (I := 𝓘(ℂ)) (n := ∞) (homToElements f).hom) d.marking).symm.trans d.φ :=
-  (rfl)
-
-/-- The arrow of a transported datum permutes the extra marks as that of the datum does. -/
-theorem perm_φ_transport : (d.transport f).φ.perm = d.φ.perm := by
-  simp
-
-/-- Carrying a datum along `f : x ⟶ y` moves its points in the chart along the isomorphism of
-curves of `f`. -/
-@[simp]
-theorem chartPoint_transport_apply (w : Σ i, x.curve.X i) :
-    (d.transport f).chartPoint (DFunLike.coe
-      (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (homToElements f).hom w) =
-      d.chartPoint w := by
-  rw [chartPoint_def, chartPoint_def]
-  -- `φ_transport` does not rewrite `c.pointOf (d.transport f).φ`, whose implicit marking and
-  -- point of the base are those of `d.transport f`, on which the type of `φ` depends;
-  -- `pointOf_trans` applies to it up to unfolding `transport`.
-  refine (c.pointOf_trans (AuxiliaryIso.ofMap _ d.marking).symm d.φ _).trans
-    (congrArg (c.pointOf d.φ) ?_)
-  rw [← AuxiliaryIso.coe_toIso ((homToElements f).hom :
-      AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking), ← AuxiliaryIso.coe_ofMap _ d.marking,
-    AuxiliaryIso.symm_apply_apply]
 
 /-- **Carrying a datum along an arrow of stable maps does not change its graph.** -/
 @[simp]
 theorem graph_transport : (d.transport f).graph = d.graph := by
   let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
   refine Prod.ext (p_eq_of_hom f).symm (TopologicalSpace.Compacts.ext ?_)
-  rw [coe_snd_graph, coe_snd_graph, ← (EquivLike.surjective e).range_comp]
+  rw [coe_snd_graph, coe_snd_graph, ← (EquivLike.surjective e).range_comp, transport_def]
   congr 1
   funext w
-  simp only [Function.comp_apply, e, SmoothNodalMap.u_map_hom_apply, chartPoint_transport_apply]
+  simp only [Function.comp_apply, e, SmoothNodalMap.u_map_hom_apply,
+    CurveChart.Presentation.chartPoint_map_apply]
 
 /-- **Carrying a datum along an arrow of stable maps does not change whether it is rigid**:
 conjugation by the isomorphism of curves identifies the automorphisms that fix every mark. -/
 @[simp]
 theorem isRigid_transport_iff : (d.transport f).IsRigid ↔ d.IsRigid := by
-  rw [isRigid_def, isRigid_def, marking_transport]
+  rw [isRigid_def, isRigid_def, transport_def, CurveChart.Presentation.marking_map]
   exact (AuxiliaryIso.ofMap _ d.marking).subsingleton_ordered_congr.symm
 
 end GraphDatum
