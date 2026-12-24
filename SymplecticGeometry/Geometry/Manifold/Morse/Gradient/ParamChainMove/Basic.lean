@@ -641,9 +641,9 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonp
         Function.update (P (τ, y, v)).2.2 (Fin.last k)
           (((P (τ, y, v)).2.2 (Fin.last k)).1,
             negGradientFlow g hf t ((P (τ, y, v)).2.2 (Fin.last k)).2)) = P (τ, y, v'') := by
-  obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_lt hΦk.map_zero
-    hΦk.map_add (fun _ hq ↦ hΦk.continuousOn_apply_neg hq) hΦk.fst_apply_neg_eq_zero
-    (fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq) hv (neg_nonneg.2 ht)
+  obtain ⟨v'', hv'', hseg, hΦeq⟩ := exists_forall_flow_mem_and_flow_eq_of_norm_lt
+    hΦk.toIsBoxLocalFlow (fun s hs q hq _ ↦ hΦk.norm_snd_le_norm_snd_apply s hs q hq) hv
+    (neg_nonneg.2 ht)
   have hvr : v ∈ closedBall (0 : (D.B k).unstable) (D.r k) := mem_closedBall_zero_iff.2 hv.le
   refine ⟨v'', hv'', hseg, hΦeq,
     hind.update_negGradientFlow_eq_of_read_eq hE hP hτ hb hy hvr

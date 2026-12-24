@@ -433,24 +433,17 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonpos
   have hε₀' : ε₀ < ε' := (min_le_left _ _).trans_lt (by linarith)
   -- One compact set in the open box `k + 1` for the entrance discs of all these chains.
   obtain ⟨K, hK, hKr, hKmem⟩ := hs.exists_isCompact_forall_succDisc_mem hP hE hρ₂ hread'
-  have hKb : K ⊆ closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall 0 r' :=
-    hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
-  have hcK : ∀ w ∈ K, ContinuousWithinAt
-      (fun s : ℝ × ((D.B (k + 1)).stable × (D.B (k + 1)).unstable) ↦ D.Φ (k + 1) (-s.1) s.2)
-      (Icc 0 1 ×ˢ K) (0, w) :=
-    fun w hw ↦ (hΦk₁.continuousOn_neg.mono (prod_mono subset_rfl hKb)) _ ⟨⟨le_rfl, zero_le_one⟩, hw⟩
   -- One neighbourhood of times for the orbits in box `k + 1` and for the closeness of `v''`.
   have H₁ := eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact
     (D := D.updateBox (k + 1) ρ₂ r' T)
     (Γ := Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
-    hΦ (j := k + 1) (by rw [hr₁]; exact hΦk₁.isBoxSemiflow) (by rw [hr₁]; exact hΦk₁.map_add)
-    (by rwa [hr₁]) hK (by rwa [hr₁]) hcK
+    hΦ (j := k + 1) (by rw [hr₁]; exact hΦk₁.toIsBoxLocalFlow) (by rwa [hr₁]) hK (by rwa [hr₁])
     (Icc 0 a')
   have H₀ := eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact
     (D := D.updateBox (k + 1) ρ₂ r' T)
     (Γ := Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr))
-    (j := k + 1) (by rw [hr₁]; exact hΦk₁.isBoxSemiflow) (by rw [hr₁]; exact hΦk₁.map_add)
-    (by rw [hr₁]; exact hΦk₁.snd_apply_neg_eq_zero) (by rwa [hr₁]) hK (by rwa [hr₁]) hcK (Icc 0 a')
+    (j := k + 1) (by rw [hr₁]; exact hΦk₁.toIsBoxLocalFlow) (by rwa [hr₁]) hK (by rwa [hr₁])
+    (Icc 0 a')
   rw [hr₁, hρ₁] at H₁
   rw [hr₁] at H₀
   simp only [Function.update_self] at H₁ H₀
