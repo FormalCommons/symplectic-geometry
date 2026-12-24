@@ -169,7 +169,7 @@ theorem toPresentedMap_p : d.toPresentedMap.p = x.p :=
 
 @[simp]
 theorem toPresentedMap_e : d.toPresentedMap.e = 0 :=
-  funext fun _ ↦ PresentedMap.ofStableMap_e ..
+  PresentedMap.ofStableMap_e ..
 
 /-- The presentation of the curve of `d.toPresentedMap` in the chart of its datum is `d`. -/
 @[simp]
@@ -374,7 +374,7 @@ theorem exists_continuousAt_toThickenedMap
     refine ContinuousAt.congr (f := fun _ ↦ 0) continuousAt_const ?_
     filter_upwards [hgraph] with y ⟨hyO, hyg⟩
     rw [hyg, PresentedMap.snd_snd_graph]
-    exact funext fun α ↦ by simp [Y]
+    simp [Y]
   -- The image in the chart of `δ` of `s y` is the image of that of `y` under a map `Ψ'` that
   -- reads the coordinate at `γ₀` through the map of the transition `t`, and that is continuous
   -- on the set `S` of pairs `(y, q)` with `y ∈ O` and `q` over `(y.presentation γ₀).b`.

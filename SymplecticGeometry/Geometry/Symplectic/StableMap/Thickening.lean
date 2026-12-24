@@ -345,7 +345,7 @@ theorem ofDelbarEqZero_p : (ofDelbarEqZero u p hu A d).p = p :=
 
 /-- The vectors of the presented map with vector `0` vanish. -/
 @[simp]
-theorem ofDelbarEqZero_e (α : A) : (ofDelbarEqZero u p hu A d).e α = 0 :=
+theorem ofDelbarEqZero_e : (ofDelbarEqZero u p hu A d).e = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is `d α`. -/
@@ -384,7 +384,7 @@ theorem ofStableMap_p : (ofStableMap x A d).p = x.p :=
 
 /-- The vectors of the presented map of a stable map vanish. -/
 @[simp]
-theorem ofStableMap_e (α : A) : (ofStableMap x A d).e α = 0 :=
+theorem ofStableMap_e : (ofStableMap x A d).e = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is `d α`. -/
