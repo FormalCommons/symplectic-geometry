@@ -40,7 +40,7 @@ counterpart on the spheres.
 
 public section
 
-open Bundle TauCeti TauCeti.NodalGluing
+open TauCeti TauCeti.NodalGluing
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
