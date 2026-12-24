@@ -760,6 +760,7 @@ theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIs
       (orientationSheaf k T I)) s l₁ l₂).trans ?_
   rw [baseChangeOrientationModuleCrossIso_hom_hom, TensorProduct.mk_apply,
     LinearEquiv.coe_toLinearMap]
+  -- `rfl`: the two sides apply the same morphism, through `ModuleCat.Hom.hom` and its field `hom'`
   rfl
 
 
