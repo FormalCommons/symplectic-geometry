@@ -542,6 +542,30 @@ theorem strictMono_faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
   OrderedTriangulation.strictMono_restrictProdVertexEmb _ _ _ _ _ _
     strictMono_faceVertexEmb strictMono_faceVertexEmb
 
+/-- The map of points of `faceProdIso` is piecewise linear, and in barycentric coordinates it
+pushes the weights forward along `faceProdVertexEmb`: the case of
+`OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the restrictions of the
+triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`, stated once for the
+definition of `faceProdIso` and for `prod_e_symm_faceProdIso_val`. -/
+private theorem isPLMap_and_e_symm_val_faceProd (s : X.Idx) (t : Y.Idx) :
+    ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.IsPLMap
+        ((X.face s).prod (Y.face t)).triangulation
+        (Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)) ∧
+      ∀ x : (X.prod Y).face ((s, t) : (X.prod Y).Idx),
+        (((X.face s).prod (Y.face t)).triangulation.e.symm
+            (Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t) x)).val =
+          Finsupp.mapDomain (faceProdVertexEmb X Y s t)
+            (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e.symm x).val :=
+  OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd X.triangulation Y.triangulation
+    (P := X.subcomplex s) (Q := Y.subcomplex t)
+    (f := X.faceVertexEmb s) (g := Y.faceVertexEmb t)
+    ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
+    ((X.prod Y).preimage_Iic ((s, t) : (X.prod Y).Idx)) id id (fun _ ↦ faceVertexEmb_apply _)
+    (fun _ ↦ faceVertexEmb_apply _) strictMono_faceVertexEmb strictMono_faceVertexEmb
+    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
+    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr) (fun _ ↦ face_e_symm_val _)
+    (fun _ ↦ face_e_symm_val _)
+
 /-- The face of the product of cells `X` and `Y` at `(s, t)` is isomorphic to the product of the
 face of `X` at `s` and the face of `Y` at `t`: the closed stratum of `(s, t)` is the product of the
 closed strata, the map of points sends `⟨(x, y), h⟩` to `(⟨x, _⟩, ⟨y, _⟩)`, and the map of indices
@@ -550,14 +574,7 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
     (X.prod Y).face ((s, t) : (X.prod Y).Idx) ⟶ (X.face s).prod (Y.face t) where
   toPLHomeomorph :=
     { toHomeomorph := Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)
-      isPLMap := OrderedTriangulation.isPLMap_of_restrictProd X.triangulation Y.triangulation
-        (P := X.subcomplex s) (Q := Y.subcomplex t)
-        ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
-        ((X.prod Y).preimage_Iic ((s, t) : (X.prod Y).Idx)) id id (fun _ ↦ faceVertexEmb_apply _)
-        (fun _ ↦ faceVertexEmb_apply _) strictMono_faceVertexEmb strictMono_faceVertexEmb
-        (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
-        (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr) (fun _ ↦ face_e_symm_val _)
-        (fun _ ↦ face_e_symm_val _) }
+      isPLMap := (isPLMap_and_e_symm_val_faceProd X Y s t).1 }
   idxIso :=
     { Equiv.Set.prod (Iic s) (Iic t) with map_rel_iff' := Iff.rfl }
   stratum_apply' _ := (rfl)
@@ -572,14 +589,7 @@ theorem prod_e_symm_faceProdIso_val {s : X.Idx} {t : Y.Idx}
       Finsupp.mapDomain (faceProdVertexEmb X Y s t)
         (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e.symm x).val :=
   -- `faceProdIso` is unfolded to its map of points by the elaborator.
-  OrderedTriangulation.restrictProd_e_symm_val X.triangulation Y.triangulation
-    (P := X.subcomplex s) (Q := Y.subcomplex t)
-    ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
-    ((X.prod Y).preimage_Iic ((s, t) : (X.prod Y).Idx)) id id (fun _ ↦ faceVertexEmb_apply _)
-    (fun _ ↦ faceVertexEmb_apply _) strictMono_faceVertexEmb strictMono_faceVertexEmb
-    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
-    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr) (fun _ ↦ face_e_symm_val _)
-    (fun _ ↦ face_e_symm_val _) x
+  (isPLMap_and_e_symm_val_faceProd X Y s t).2 x
 
 /-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
 point to a pair whose first coordinate is the first coordinate of the point. -/

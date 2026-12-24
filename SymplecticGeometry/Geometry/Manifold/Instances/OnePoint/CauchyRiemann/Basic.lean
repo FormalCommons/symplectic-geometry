@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Existen
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore
 import SymplecticGeometry.Analysis.Complex.Beltrami.Orientation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.LocalFrame
 import TauCeti.Geometry.Manifold.VectorBundle.Holomorphic.CauchyRiemann
@@ -139,9 +140,10 @@ theorem frameCovariantDerivative_twistCore_localTriv {y x : OnePoint ℂ}
   have hg := ((twistCore (𝕜 := ℂ) k).localTriv y).mdifferentiableAt_section_iff 𝓘(ℝ, ℂ) s
     (by simpa using hx) |>.1 hs
   simp only [twistCore_localTriv_apply] at hg
-  -- `mvfderiv` is `mfderiv` read in the model space `ℂ` through the identity `fromTangentSpace`.
   have hA : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun p ↦ twistTransition k p y p * s p) x
-      (mvfderiv 𝓘(ℝ, ℂ) (fun p ↦ twistTransition k p y p * s p) x) := hg.hasMFDerivAt
+      (mvfderiv 𝓘(ℝ, ℂ) (fun p ↦ twistTransition k p y p * s p) x) := by
+    rw [mvfderiv_eq_mfderiv]
+    exact hg.hasMFDerivAt
   refine frameCovariantDerivative_eq_symmL_comp Complex.basisOneI hA (fun i ↦ ?_)
   filter_upwards [((chartAt ℂ y).open_source.mem_nhds hx)] with z hz
   have h := ((twistCore (𝕜 := ℂ) k).localTriv y).localFrameCoeff_eq_coeff (I := 𝓘(ℝ, ℂ))

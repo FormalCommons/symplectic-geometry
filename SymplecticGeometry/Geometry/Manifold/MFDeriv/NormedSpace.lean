@@ -44,6 +44,8 @@ In the same way, for a map between normed spaces, `mfderiv_eq_fderiv'` says that
 the self models is `fderiv`, and `mfderiv_eq_fderiv_apply` says the same applied to a vector;
 Mathlib's `mfderiv_eq_fderiv` writes the identifications `NormedSpace.fromTangentSpace` on both
 sides of `fderiv`, and the proof goes through Tau Ceti's `TauCeti.mvfderiv_eq_fderiv_apply`.
+`mfderivWithin_eq_fderivWithin'` and `mfderivWithin_eq_fderivWithin_apply` are the same statements
+for derivatives within a set, read off Mathlib's `mfderivWithin_eq_fderivWithin`.
 `mvfderiv_extChartAt_comp` says that the differential of a map into a manifold, read in an
 extended chart at `y`, is its manifold differential followed by the tangent coordinates of the
 chart at `y`: the chain rule and Mathlib's `TangentBundle.continuousLinearMapAt_trivializationAt`.
@@ -171,6 +173,25 @@ is its Fréchet derivative, the tangent spaces of `E` and `F` being `E` and `F` 
 theorem mfderiv_eq_fderiv' (f : E → F) (x : E) :
     mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f x = fderiv 𝕜 f x :=
   ContinuousLinearMap.ext (mfderiv_eq_fderiv_apply f x)
+
+/-- For a map `f` between normed spaces, its manifold differential within `s` at `x` between the
+self models, applied to a vector `v`, is its Fréchet derivative within `s` applied to `v`, the
+tangent spaces of `E` and `F` being `E` and `F` themselves. Not `@[simp]`, for the reason given at
+`mfderiv_eq_fderiv_apply`. -/
+theorem mfderivWithin_eq_fderivWithin_apply (f : E → F) (s : Set E) (x : E)
+    (v : TangentSpace 𝓘(𝕜, E) x) :
+    mfderivWithin 𝓘(𝕜, E) 𝓘(𝕜, F) f s x v = fderivWithin 𝕜 f s x v := by
+  rw [mfderivWithin_eq_fderivWithin, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe,
+    NormedSpace.fromTangentSpace_symm_apply, NormedSpace.fromTangentSpace_apply]
+
+/-- For a map `f` between normed spaces, its manifold differential within `s` at `x` between the
+self models is its Fréchet derivative within `s`, the tangent spaces of `E` and `F` being `E` and
+`F` themselves. Mathlib's `mfderivWithin_eq_fderivWithin` states this through the identifications
+`NormedSpace.fromTangentSpace`. -/
+theorem mfderivWithin_eq_fderivWithin' (f : E → F) (s : Set E) (x : E) :
+    mfderivWithin 𝓘(𝕜, E) 𝓘(𝕜, F) f s x = fderivWithin 𝕜 f s x :=
+  ContinuousLinearMap.ext (mfderivWithin_eq_fderivWithin_apply f s x)
 
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}

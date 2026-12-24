@@ -11,6 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Geometry.Manifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 
 /-!
@@ -307,9 +308,8 @@ theorem mfderiv_chartDisc_apply [I.Boundaryless] {z : ℝ × ℝ}
     (contDiff_chartDiscCoord.differentiable (by simp) z).mdifferentiableAt
   have h : chartDisc I b w₁ w₂ r = (extChartAt I b).symm ∘ chartDiscCoord I b w₁ w₂ r :=
     funext (chartDisc_def I b w₁ w₂ r)
-  rw [h, mfderiv_comp z hsymm hc, mfderiv_eq_fderiv]
-  -- `NormedSpace.fromTangentSpace` is the identity of `ℝ × ℝ` and of `E` by definition.
-  rfl
+  rw [h]
+  exact (mfderiv_comp_apply z hsymm hc v).trans (congrArg _ (mfderiv_eq_fderiv_apply _ z v))
 
 /-- **The derivative in `s` of the disc.** Where the disc in the chart lies in the target of
 the chart, the derivative of the disc sends `(1, 0)` to the image, under the derivative of the
