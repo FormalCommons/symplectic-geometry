@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 
 /-!
@@ -353,15 +354,14 @@ point `cylinderPoint (attachedIndex v) p` of the cylinder to which `v` is attach
 theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders)
     (z : OnePoint ℂ) (p : ℝ × ℝ) :
     Joined (D.spherePoint hv z) (D.cylinderPoint (D.attachedIndex v) p) := by
+  -- Induction on the distance to the attached cylinder, which drops by one from a component to
+  -- its parent (`dist_of_parent_eq_some`).
   obtain ⟨n, hn⟩ : ∃ n, (serreGraph D.data).dist v (D.attachedCylinder v) = n := ⟨_, rfl⟩
   induction n using Nat.strong_induction_on generalizing v z with
   | _ n ih =>
-  -- The first branch `e` on the path from `v` to its cylinder, and its node.
-  obtain ⟨e, hs, he⟩ := TreeCurve.exists_crosses_of_ne
-    (fun h ↦ hv (D.attachedCylinder_eq_self_iff.1 h.symm) : v ≠ D.attachedCylinder v)
-  have hsv : (serreGraph D.data).src e ∉ range D.cylinders := hs ▸ hv
-  have hci : D.attachedCylinder ((serreGraph D.data).tgt e) = D.attachedCylinder v :=
-    (D.attachedCylinder_tgt hsv).trans (congrArg _ hs)
+  -- The branch `e` from `v` towards its cylinder, and its node.
+  set e := D.parentDart ⟨v, hv⟩
+  have hs : (serreGraph D.data).src e = v := src_parentDart _
   set w : D.V := (serreGraph D.data).tgt e
   set q := (flagPoint D.data ((serreGraph D.data).rev e)).2
   -- The node glues the flag point of `e` on `v` to the point `q` of `w`.
@@ -379,10 +379,12 @@ theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders
   have hz : Joined (D.spherePoint hv z) (D.spherePoint hv (flagPoint D.data e).2) :=
     (PathConnectedSpace.joined z _).map (D.continuous_spherePoint hv)
   refine hz.trans ?_
-  by_cases hwr : w ∈ range D.cylinders
-  · -- The branch `e` reaches the cylinder: the node is a point of the cylinder.
+  cases hpar : D.parent ⟨v, hv⟩ with
+  | none =>
+    -- The branch `e` reaches the cylinder: the node is a point of the cylinder.
     have hwc : w = D.cylinders (D.attachedIndex v) := by
-      rw [cylinders_attachedIndex, ← hci, D.attachedCylinder_eq_self_iff.2 hwr]
+      rw [cylinders_attachedIndex]
+      exact parent_eq_none_iff.1 hpar
     have hmem : Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders (D.attachedIndex v), q⟩ ∈
         D.punctured := by
       rw [← hwc, ← hglue]
@@ -392,18 +394,16 @@ theorem joined_spherePoint_cylinderPoint {v : D.V} (hv : v ∉ range D.cylinders
       Subtype.ext (by rw [coe_spherePoint, hp', hglue, hwc])
     rw [heq]
     exact (PathConnectedSpace.joined p' p).map (D.continuous_cylinderPoint _)
-  · -- The branch `e` reaches another tree component, nearer to the cylinder.
-    have hidx : D.attachedIndex w = D.attachedIndex v := by
-      rw [attachedIndex_eq_iff, hci, cylinders_attachedIndex]
-    have hlt : (serreGraph D.data).dist w (D.attachedCylinder w) < n := by
-      have := he.dist_src_eq
-      rw [hs] at this
-      rw [hci]
+  | some u =>
+    -- The branch `e` reaches the parent `u` of `v`, nearer to the cylinder.
+    have hw : w = u.val := parent_eq_some_iff.1 hpar
+    have hlt : (serreGraph D.data).dist u.val (D.attachedCylinder u) < n := by
+      have := dist_of_parent_eq_some hpar
       lia
-    have heq : D.spherePoint hv (flagPoint D.data e).2 = D.spherePoint hwr q :=
-      Subtype.ext (by rw [coe_spherePoint, coe_spherePoint, hglue])
-    rw [heq, ← hidx]
-    exact ih _ hlt hwr q rfl
+    have heq : D.spherePoint hv (flagPoint D.data e).2 = D.spherePoint u.property q :=
+      Subtype.ext (by rw [coe_spherePoint, coe_spherePoint, hglue, hw])
+    rw [heq, ← attachedIndex_of_parent_eq_some hpar]
+    exact ih _ hlt u.property q rfl
 
 /-- **Every point of the punctured domain lies on a cylinder or on a tree of spheres**: it is
 `cylinderPoint i p` for a cylinder `i` and coordinates `p`, or `spherePoint hv y` for a point `y`

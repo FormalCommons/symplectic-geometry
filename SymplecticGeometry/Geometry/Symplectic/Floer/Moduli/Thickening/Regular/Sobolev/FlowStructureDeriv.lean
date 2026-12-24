@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.StructureDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 
 /-!
@@ -32,20 +31,15 @@ every cylinder `i` and every time `s₀`; on a sphere `a` they are used with
   cylinder. It is the chain rule, `Floer.JHSimplex.hasFDerivWithinAt_flowStructure` composed with
   `τ ↦ v.χ τ i`, which stays in the simplex. `deriv_toEndomorphism_J_flowLine` gives the
   derivative itself.
-* `Floer.ThickenedTrajectory.Variation.contDiffAt_almostComplexInChartAt_J_flowLine`: the family
-  `(τ, y) ↦ σ.J ((v.flowLine τ i).curve s₀)` at `y`, read in the chart at `q`
-  (`TauCeti.Floer.almostComplexInChartAt`), is smooth at every point of `ℝ` times the target of
-  the chart, in particular at `(0, extChartAt I q q)`. It follows from
-  `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`, since the point at time `s₀` of the
-  flow line is smooth in `τ` (`Floer.ThickenedTrajectory.Variation.contDiff_flowLine_apply`, which
-  rests on `Floer.contDiffOn_simplexFlow_comp`).
 * `Floer.ThickenedTrajectory.Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`: the
-  same structure at `y`, read in the tangent coordinates at `q₀`, is smooth in `(τ, y)` at every
-  point `(τ₀, y₀)` with `y₀` in the source of the chart at `q₀`. Through `mdifferentiableAt`, this
-  is the hypothesis on the moving structure in
+  structure `σ.J ((v.flowLine τ i).curve s₀)` at `y`, read in the tangent coordinates at `q₀`, is
+  smooth in `(τ, y)` at every point `(τ₀, y₀)` with `y₀` in the source of the chart at `q₀`.
+  Through `mdifferentiableAt`, this is the hypothesis on the moving structure in
   `StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp`, with the parameter `τ`. It
-  follows from the above and
-  `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt`.
+  follows from `Floer.JHSimplex.contMDiffAt_inCoordinates_toEndomorphism_J_comp`, since the point
+  at time `s₀` of the flow line is smooth in `τ`
+  (`Floer.ThickenedTrajectory.Variation.contDiff_flowLine_apply`, which rests on
+  `Floer.contDiffOn_simplexFlow_comp`).
 
 ## References
 
@@ -107,20 +101,6 @@ theorem deriv_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : 
       σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) :=
   (v.hasDerivAt_toEndomorphism_J_flowLine i s₀ y).deriv
 
-/-- **Joint smoothness of the structure of a flow line along a variation, in a chart.** The
-family `(τ, y) ↦ σ.J ((v.flowLine τ i).curve s₀)` at `y`, read in the chart at `q₀`, is smooth at
-`(τ₀, z)` for every parameter `τ₀` and every point `z` of the target of the chart; in particular
-at `(0, extChartAt I q₀ q₀)`. -/
-theorem contDiffAt_almostComplexInChartAt_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : ℝ)
-    (q₀ : M) (τ₀ : ℝ) {z : E} (hz : z ∈ (extChartAt I q₀).target) :
-    ContDiffAt ℝ (⊤ : ℕ∞) (Floer.almostComplexInChartAt I q₀
-      fun τ y ↦ (σ.J ((v.flowLine τ i).curve s₀)).almostComplexStructureAt y) (τ₀, z) := by
-  have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun τ ↦ ((v.flowLine τ i).curve s₀ : Fin n → ℝ)) univ := by
-    simp only [SimplexFlowLine.coe_curve_apply]
-    exact ((v.contDiff_flowLine_apply i).comp (contDiff_id.prodMk contDiff_const)).contDiffOn
-  exact (σ.contDiffOn_almostComplexInChartAt_J_comp hg q₀).contDiffAt
-    (prod_mem_nhds Filter.univ_mem ((isOpen_extChartAt_target q₀).mem_nhds hz))
-
 /-- **Joint smoothness of the structure of a flow line along a variation, in tangent
 coordinates.** The structure `σ.J ((v.flowLine τ i).curve s₀)` at `y`, read in the tangent
 coordinates at `q₀`, is smooth in `(τ, y)` at `(τ₀, y₀)` for every parameter `τ₀` and every point
@@ -130,12 +110,10 @@ theorem contMDiffAt_inCoordinates_toEndomorphism_J_flowLine (i : Fin (x.domain.l
     ContMDiffAt (𝓘(ℝ).prod I) 𝓘(ℝ, E →L[ℝ] E) (⊤ : ℕ∞)
       (fun y : ℝ × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) q₀
         y.2 q₀ y.2 ((σ.J ((v.flowLine y.1 i).curve s₀)).toEndomorphism y.2)) (τ₀, y₀) := by
-  refine (TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt hy₀
-    (v.contDiffAt_almostComplexInChartAt_J_flowLine i s₀ q₀ τ₀
-      ((extChartAt I q₀).map_source hy₀))).congr_of_eventuallyEq
-    (Filter.Eventually.of_forall fun y ↦ ?_)
-  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    LinearMap.toContinuousLinearMap_coe]
+  have hg : ContDiff ℝ (⊤ : ℕ∞) (fun τ ↦ ((v.flowLine τ i).curve s₀ : Fin n → ℝ)) := by
+    simp only [SimplexFlowLine.coe_curve_apply]
+    exact (v.contDiff_flowLine_apply i).comp (contDiff_id.prodMk contDiff_const)
+  exact σ.contMDiffAt_inCoordinates_toEndomorphism_J_comp hg q₀ τ₀ hy₀
 
 end ThickenedTrajectory.Variation
 
