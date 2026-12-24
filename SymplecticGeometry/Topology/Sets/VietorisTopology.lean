@@ -346,6 +346,22 @@ theorem _root_.Homeomorph.compactsCongr_symm {α β : Type*} [TopologicalSpace �
     [TopologicalSpace β] (f : α ≃ₜ β) : f.compactsCongr.symm = f.symm.compactsCongr :=
   (rfl)
 
+@[simp]
+theorem _root_.Homeomorph.toEquiv_compactsCongr {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (f : α ≃ₜ β) : f.compactsCongr.toEquiv = Compacts.equiv f :=
+  (rfl)
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_refl (α : Type*) [TopologicalSpace α] :
+    (Homeomorph.refl α).compactsCongr = Homeomorph.refl _ :=
+  Homeomorph.ext Compacts.map_id
+
+@[simp]
+theorem _root_.Homeomorph.compactsCongr_trans {α β γ : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] [TopologicalSpace γ] (f : α ≃ₜ β) (g : β ≃ₜ γ) :
+    (f.trans g).compactsCongr = f.compactsCongr.trans g.compactsCongr :=
+  Homeomorph.ext fun K ↦ Compacts.map_comp g f g.continuous f.continuous K
+
 end TopologicalSpace.Compacts
 
 end
