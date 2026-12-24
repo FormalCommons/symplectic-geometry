@@ -95,6 +95,10 @@ equal, `M` being Hausdorff. The remaining points are finitely many, and the glue
 is a perfect space, in which cofinite sets are dense, so by continuity (`Continuous.ext_on`) `ι`
 is an isomorphism of pre-trajectories (`MarkedPreTrajectory.nonempty_hom_toPreTrajectory`), and of
 trajectories when the limits are trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`).
+Since `g` commutes with the two contractions, `ι` carries an extra mark `inr j₁` of the first
+limit to the extra mark `inr j₂` of the second whenever `e j₁ = e' j₂`
+(`MarkedPreTrajectory.exists_hom_toPreTrajectory_apply_marking_point_inr`): both are images of the
+mark `inr (e j₁)` of `C` (`StableCurve.TreeCurve.contraction_mk_marking_point`).
 
 ## Main results
 
@@ -121,6 +125,9 @@ trajectories when the limits are trajectories (`MarkedTrajectory.nonempty_hom_to
   `SymplecticGeometry.Floer.MarkedTrajectory.isContractedBy_iff_isContractedBy`: the two
   contractions of the common limit curve collapse the same components, given three special points
   on each trivial component of the limits, which stability gives for trajectories.
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.exists_hom_toPreTrajectory_apply_marking_point_inr`:
+  the isomorphism of the pre-trajectories of the two limits carries marks that come from one mark
+  of the common limit curve to each other.
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.nonempty_hom_toPreTrajectory`,
   `SymplecticGeometry.Floer.MarkedTrajectory.nonempty_hom_toTrajectory`,
   `SymplecticGeometry.Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk`: the two limits
@@ -556,11 +563,14 @@ theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedPreTrajectory σ �
         (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw))).imp
           fun _ h i ↦ (h i).imp_right fun ⟨j, hj⟩ ↦ ⟨.inl j, ⟨.inl j, rfl⟩, hj⟩)⟩
 
-/-- **The two marked limits have isomorphic pre-trajectories.** Under the hypotheses of
-`isContractedBy_iff_isContractedBy`, including that every trivial component of the domains of
-`x₁` and `x₂` carries more than two special points, the pre-trajectories underlying `x₁` and `x₂`
-are isomorphic. -/
-theorem nonempty_hom_toPreTrajectory {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
+/-- **The two marked limits have isomorphic pre-trajectories, by an isomorphism that keeps the
+common marks.** Under the hypotheses of `isContractedBy_iff_isContractedBy`, including that every
+trivial component of the domains of `x₁` and `x₂` carries more than two special points, there is
+an arrow from the pre-trajectory underlying `x₁` to the one underlying `x₂` whose isomorphism of
+domains carries the extra mark `inr j₁` of `x₁` to the extra mark `inr j₂` of `x₂` whenever
+`e j₁ = e' j₂`, that is, whenever both marks come from the same mark of `C`. -/
+theorem exists_hom_toPreTrajectory_apply_marking_point_inr
+    {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
     (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
     {x₁ : MarkedPreTrajectory σ γx γy β r} {x₂ : MarkedPreTrajectory σ γx γy β s}
@@ -575,7 +585,8 @@ theorem nonempty_hom_toPreTrajectory {ys : ℕ → MarkedPreTrajectory σ γx γ
       2 < (x₁.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard)
     (h₂ : ∀ v, x₂.IsTrivialComponent v →
       2 < (x₂.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
-    Nonempty (x₁.toPreTrajectory ⟶ x₂.toPreTrajectory) := by
+    ∃ F : x₁.toPreTrajectory ⟶ x₂.toPreTrajectory, ∀ j₁ j₂, e j₁ = e' j₂ →
+      PreTrajectory.Iso.domainIso F (x₁.marking.point (.inr j₁)) = x₂.marking.point (.inr j₂) := by
   -- The isomorphism of the two forgotten curves with only `x⁻` and `x⁺` kept, which commutes with
   -- the two contractions.
   obtain ⟨g, hg⟩ := TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff
@@ -583,7 +594,22 @@ theorem nonempty_hom_toPreTrajectory {ys : ℕ → MarkedPreTrajectory σ γx γ
     (Function.Embedding.ext fun _ ↦ rfl)
   -- Read through `f₁` and `f₂`, it is an isomorphism `ι` of the domains of `x₁` and `x₂`.
   set ι := x₁.domainIsoOfReindexIso (((f₁.reindex .inl).symm.trans g).trans (f₂.reindex .inl))
-  refine ⟨⟨ι, fun z ↦ ?_⟩⟩
+  refine ⟨⟨ι, fun z ↦ ?_⟩, fun j₁ j₂ hj ↦ ?_⟩
+  swap
+  -- The marks `inr j₁` of `x₁` and `inr j₂` of `x₂` are the images under `f₁` and `f₂` of the two
+  -- contractions of the mark `inr (e j₁)` of `C`, and marks are not flag points.
+  · have hmark {m : ℕ} {e₀ : Fin m ↪ Fin k} {x : MarkedPreTrajectory σ γx γy β m}
+        (f : (C.forget (markLabelEmbedding e₀)).Iso x.markedDomain) (j : Fin m) :
+        f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e₀)
+          (Quotient.mk _ (C.marking.point (.inr (e₀ j))))) =
+          Quotient.mk _ (x.marking.point (.inr j)) := by
+      rw [show (Sum.inr (e₀ j) : Fin 2 ⊕ Fin k) = markLabelEmbedding e₀ (.inr j) from rfl,
+        TreeCurve.contraction_mk_marking_point,
+        TreeCurve.Iso.gluedCurveHomeomorph_mk_marking_point, marking_markedDomain]
+    rw [← NodalGluing.Marking.mk_eq_mk_point_iff, ← hmark f₂, ← hj, ← hg,
+      ← NodalGluing.AuxiliaryIso.coe_toIso,
+      ← NodalGluing.Iso.gluedCurveHomeomorph_mk, ← hmark f₁,
+      MarkedPreTrajectory.gluedCurveHomeomorph_domainIsoOfReindexIso_trans]
   -- The points of the punctured domain of `x₁` that are images of points of `C` neither nodes
   -- nor `x⁻`, `x⁺`: there `w` of `x₁` and `w` of `x₂` through `ι` are limits of `w` of the `ys ν`
   -- at the same points.
@@ -615,6 +641,28 @@ theorem nonempty_hom_toPreTrajectory {ys : ℕ → MarkedPreTrajectory σ γx γ
     (x₂.continuous_map.comp (TrajectoryDomain.puncturedHomeomorph ι).continuous)
     x₁.continuous_map hgood) z
 
+/-- **The two marked limits have isomorphic pre-trajectories.** Under the hypotheses of
+`isContractedBy_iff_isContractedBy`, including that every trivial component of the domains of
+`x₁` and `x₂` carries more than two special points, the pre-trajectories underlying `x₁` and `x₂`
+are isomorphic (`exists_hom_toPreTrajectory_apply_marking_point_inr`). -/
+theorem nonempty_hom_toPreTrajectory {ys : ℕ → MarkedPreTrajectory σ γx γy β k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedPreTrajectory σ γx γy β r} {x₂ : MarkedPreTrajectory σ γx γy β s}
+    (hx₁ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e (hys ν)).graph) atTop (𝓝 x₁.graph))
+    (hx₂ : Tendsto (fun ν ↦ ((ys ν).restrictMarks e' (hys' ν)).graph) atTop (𝓝 x₂.graph))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
+    (h₁ : ∀ v, x₁.IsTrivialComponent v →
+      2 < (x₁.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard)
+    (h₂ : ∀ v, x₂.IsTrivialComponent v →
+      2 < (x₂.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
+    Nonempty (x₁.toPreTrajectory ⟶ x₂.toPreTrajectory) :=
+  let ⟨F, _⟩ := exists_hom_toPreTrajectory_apply_marking_point_inr hys hys' hx₁ hx₂ hd f₁ f₂ h₁ h₂
+  ⟨F⟩
 
 end MarkedPreTrajectory
 
