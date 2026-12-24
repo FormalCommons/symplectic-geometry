@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Linearized
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
+import TauCeti.Geometry.Manifold.Flow.Periodic
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.MFDeriv
 
 /-!
@@ -38,6 +39,10 @@ bundle, with the isomorphisms `Φ(t)`.
 * `TauCeti.contDiff_linearizedFlowAlong_symm_comp`: a frame along a solution, smooth into the
   tangent bundle, is smooth into the fibre at the start of the solution once composed with the
   inverse of the linearized flow.
+* `TauCeti.linearizedFlowAlong_add_period_apply`: along a periodic solution of a periodic field,
+  the linearized flow over one more period is the linearized flow composed with the derivative of
+  the return map. It is Tau Ceti's
+  `TauCeti.mfderiv_timeDependentFlowOf_add_period_apply_of_isFixedPt` read along the solution.
 
 ## References
 
@@ -48,7 +53,7 @@ bundle, with the isomorphisms `Φ(t)`.
 public section
 
 open scoped Manifold ContDiff
-open Bundle Filter
+open Bundle Filter Function
 
 namespace TauCeti
 
@@ -98,6 +103,24 @@ theorem contDiff_linearizedFlowAlong_symm_comp [FiniteDimensional ℝ E] {F : Ty
       (V := TangentSpace I) (f := γ) (A := fun t ↦ linearizedFlowAlong hX hγ t)
       (fun v ↦ (contMDiff_totalSpaceMk_linearizedFlowAlong hX hγ hmn hXn v).contMDiffAt)
       fun w ↦ (hψ w).contMDiffAt
+
+/-- **The linearized flow along a periodic solution.** If the field `X` and the solution `γ`
+have period `T`, then the linearized flow over the time `t + T` is the linearized flow over the
+time `t` composed with the derivative `dφ_{0,T}(γ 0)` of the return map:
+`Φ(t + T) = Φ(t) ∘ dφ_{0,T}(γ 0)`. -/
+theorem linearizedFlowAlong_add_period_apply {T : ℝ} (hper : Periodic X T) (hγT : γ T = γ 0)
+    (t : ℝ) (v : TangentSpace I (γ 0)) :
+    linearizedFlowAlong hX hγ (t + T) v =
+      linearizedFlowAlong hX hγ t (mfderiv I I (timeDependentFlowOf X 0 T) (γ 0) v) := by
+  have hfix : IsFixedPt (timeDependentFlowOf X 0 (0 + T)) (γ 0) := by
+    rw [zero_add]
+    exact (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 T).trans hγT
+  have h := mfderiv_timeDependentFlowOf_add_period_apply_of_isFixedPt hX hper
+    (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 (0 + T)) hfix v t
+  have e : timeDependentFlowOf X 0 (0 + T) = timeDependentFlowOf X 0 T := by rw [zero_add]
+  rw [e] at h
+  exact (linearizedFlowAlong_apply hX hγ (t + T) v).trans
+    (h.trans (linearizedFlowAlong_apply hX hγ t _).symm)
 
 end TauCeti
 

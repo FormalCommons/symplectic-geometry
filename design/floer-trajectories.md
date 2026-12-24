@@ -1537,7 +1537,7 @@ solutions of the linear equation.
   for `F` the Floer operator and `P` the frozen perturbation terms, and
   `F + P` vanishes at `x`; its principal part is $\partial_s+i\partial_t$,
   it has period one in `t`, and it tends at `±∞` to the stationary fields
-  $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoop ±`,
+  $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoopAtBot`, `Φ.limitLoopAtTop`,
   infinitesimally symplectic, whose return maps are conjugate to the
   derivatives of the return maps of the orbits, as in
   `CovariantLinearization/UnitaryFrame.lean`.
@@ -1594,7 +1594,8 @@ solutions of the linear equation.
   here.
 - `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
-  `S = Φ.limitLoop ± ∓ δ' • Complex.I` have
+  `S = Φ.limitLoopAtBot + δ' • Complex.I` and
+  `S = Φ.limitLoopAtTop - δ' • Complex.I` have
   `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`, that is, return maps
   with no eigenvalue one;
   and the finite term read in the frames decays faster than
