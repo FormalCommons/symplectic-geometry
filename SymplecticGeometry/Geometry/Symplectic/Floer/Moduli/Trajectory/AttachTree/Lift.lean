@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.AttachTree.Finite
+import SymplecticGeometry.Topology.UnionLift
 
 /-!
 # Maps on a trajectory domain with trees attached, glued from maps on the pieces
@@ -20,20 +21,14 @@ the value of `f` at the class of `P.point a`, define a map
 
 The images of the punctured domain of `D` and of the glued curves of the trees cover the new
 punctured domain, the first meets the image of `T a` only at the image of its mark, and the images
-of two trees are disjoint; so the maps glue, by Mathlib's `Set.liftCover`. These images are
-closed: each is the preimage of the image of a compact glued curve in the Hausdorff glued curve of
-the new domain. So the glued map is continuous, by Mathlib's `LocallyFinite.continuous` on this
-finite closed cover. A map on the punctured domain of `D.attachTrees P T` is determined by its
-values on these pieces (`ext_attachTrees`), so the glued map is the only one that reads as `f` and
-as the maps `g a` (`attachTreesLift_unique`).
-
-The construction and its reading lemmas adapt Tau Ceti's `ContinuousMap.glueClosedEmbeddings`
-(its private underlying function and the lemmas `glueClosedEmbeddings_apply_left` and
-`glueClosedEmbeddings_apply_right`) from two closed embeddings to the finite family made of
-`attachTreesInlPunctured` and the maps `attachTreesInrPunctured a`; the extensionality and
-uniqueness lemmas adapt `ContinuousMap.ext_of_range_union_range` and
-`ContinuousMap.eq_glueClosedEmbeddings` in the same way. The continuity is proved differently
-here, by `LocallyFinite.continuous`.
+of two trees are disjoint; so the maps glue, by `Set.liftCoverRange` applied to the finite family
+made of `attachTreesInlPunctured` and the maps `attachTreesInrPunctured a`. These maps are
+embeddings with closed images: each image is the preimage of the image of a compact glued curve in
+the Hausdorff glued curve of the new domain. So the glued map is continuous, by
+`Set.continuous_liftCoverRange`. A map on the punctured domain of `D.attachTrees P T` is
+determined by its values on these pieces (`ext_attachTrees`, from
+`Set.eq_of_iUnion_range_eq_univ`), so the glued map is the only one that reads as `f` and as the
+maps `g a` (`attachTreesLift_unique`).
 
 A map on the glued curve of a tree is in turn given by maps on its spheres that agree at the two
 points of each node, by Tau Ceti's `TauCeti.NodalGluing.GluedCurve.lift`, which is continuous
@@ -75,26 +70,27 @@ variable {n : ℕ} (D : TrajectoryDomain) (P : D.AttachPoints n)
   (T : Fin n → TreeCurve (Option Empty)) {M : Type*}
   (f : D.punctured → M) (g : (a : Fin n) → GluedCurve (T a).data → M)
 
-/-- The pieces of the punctured domain of the attached domain: the image of the punctured domain
-of `D`, and the images of the glued curves of the trees. -/
-private def cover : Option (Fin n) → Set (D.attachTrees P T).punctured
-  | none => range (D.attachTreesInlPunctured P T)
-  | some a => range (D.attachTreesInrPunctured P T a)
+/-- The pieces of the punctured domain of the attached domain: the punctured domain of `D`, and
+the glued curves of the trees. -/
+private def Piece : Option (Fin n) → Type
+  | none => D.punctured
+  | some a => GluedCurve (T a).data
 
-/-- The maps `f` and `g a` on the pieces, through the inverses of the embeddings. -/
-private def pieceMap : (i : Option (Fin n)) → cover D P T i → M
-  | none => f ∘ (D.isEmbedding_attachTreesInlPunctured P T).toHomeomorph.symm
-  | some a => g a ∘ (D.isEmbedding_attachTreesInrPunctured P T a).toHomeomorph.symm
+private instance : ∀ i, TopologicalSpace (Piece D T i)
+  | none => inferInstanceAs (TopologicalSpace D.punctured)
+  | some a => inferInstanceAs (TopologicalSpace (GluedCurve (T a).data))
 
-private theorem pieceMap_none (y : D.punctured) :
-    pieceMap D P T f g none ⟨D.attachTreesInlPunctured P T y, mem_range_self y⟩ = f y :=
-  congrArg f ((D.isEmbedding_attachTreesInlPunctured P T).toHomeomorph_symm_apply y)
+/-- The embeddings of the pieces in the punctured domain of the attached domain. -/
+private def piece : ∀ i, Piece D T i → (D.attachTrees P T).punctured
+  | none => D.attachTreesInlPunctured P T
+  | some a => D.attachTreesInrPunctured P T a
 
-private theorem pieceMap_some (a : Fin n) (b : GluedCurve (T a).data) :
-    pieceMap D P T f g (some a) ⟨D.attachTreesInrPunctured P T a b, mem_range_self b⟩ = g a b :=
-  congrArg (g a) ((D.isEmbedding_attachTreesInrPunctured P T a).toHomeomorph_symm_apply b)
+/-- The maps `f` and `g a` on the pieces. -/
+private def pieceMap : ∀ i, Piece D T i → M
+  | none => f
+  | some a => g a
 
-private theorem iUnion_cover : ⋃ i, cover D P T i = univ := by
+private theorem iUnion_range_piece : ⋃ i, range (piece D P T i) = univ := by
   rw [← D.range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured P T,
     iUnion_option]
   rfl
@@ -105,42 +101,39 @@ every tree. -/
 theorem ext_attachTrees {u v : (D.attachTrees P T).punctured → M}
     (hl : ∀ y, u (D.attachTreesInlPunctured P T y) = v (D.attachTreesInlPunctured P T y))
     (hr : ∀ a b, u (D.attachTreesInrPunctured P T a b) = v (D.attachTreesInrPunctured P T a b)) :
-    u = v := by
-  funext x
-  have hx := mem_univ x
-  rw [← D.range_attachTreesInlPunctured_union_iUnion_range_attachTreesInrPunctured P T] at hx
-  obtain ⟨y, rfl⟩ | hx := hx
-  · exact hl y
-  · obtain ⟨a, b, rfl⟩ := mem_iUnion.1 hx
-    exact hr a b
+    u = v :=
+  eq_of_iUnion_range_eq_univ (iUnion_range_piece D P T) fun
+    | none, y => hl y
+    | some a, b => hr a b
 
 variable {D P T f g}
 
 private theorem pieceMap_agree
     (hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
-      f ⟨_, P.mk_point_mem_punctured a⟩)
-    (i j : Option (Fin n)) (x : (D.attachTrees P T).punctured) (hi : x ∈ cover D P T i)
-    (hj : x ∈ cover D P T j) : pieceMap D P T f g i ⟨x, hi⟩ = pieceMap D P T f g j ⟨x, hj⟩ := by
-  -- On the image of `D` and of `T a` at once, the point is the image of the mark of `T a`.
-  have mixed (a : Fin n) (x) (hi : x ∈ cover D P T none) (hj : x ∈ cover D P T (some a)) :
-      pieceMap D P T f g none ⟨x, hi⟩ = pieceMap D P T f g (some a) ⟨x, hj⟩ := by
-    have hx : x ∈ range (D.attachTreesInlPunctured P T) ∩
-        range (D.attachTreesInrPunctured P T a) := ⟨hi, hj⟩
+      f ⟨_, P.mk_point_mem_punctured a⟩) (i j : Option (Fin n)) (x : Piece D T i)
+    (x' : Piece D T j) (h : piece D P T i x = piece D P T j x') :
+    pieceMap D T f g i x = pieceMap D T f g j x' := by
+  -- A point of `D` and a point of `T a` with the same image are `P.point a` and the mark.
+  have mixed (a : Fin n) (y : D.punctured) (b : GluedCurve (T a).data)
+      (h : D.attachTreesInlPunctured P T y = D.attachTreesInrPunctured P T a b) :
+      f y = g a b := by
+    have hy : D.attachTreesInlPunctured P T y ∈ range (D.attachTreesInlPunctured P T) ∩
+        range (D.attachTreesInrPunctured P T a) := ⟨mem_range_self y, b, h.symm⟩
     rw [D.range_attachTreesInlPunctured_inter_range_attachTreesInrPunctured P T a,
-      mem_singleton_iff] at hx
-    subst hx
-    have hm := (D.attachTreesInrPunctured_mk_marking_point_none P T a).symm
-    rw [pieceMap_none]
-    simp_rw [hm]
-    rw [pieceMap_some, hfg]
+      mem_singleton_iff] at hy
+    have hb := h.symm.trans hy
+    rw [← D.attachTreesInrPunctured_mk_marking_point_none P T a] at hb
+    rw [D.attachTreesInlPunctured_injective P T hy, D.attachTreesInrPunctured_injective P T a hb,
+      hfg]
   match i, j with
-  | none, none => rfl
-  | none, some b => exact mixed b x hi hj
-  | some a, none => exact (mixed a x hj hi).symm
+  | none, none => exact congrArg f (D.attachTreesInlPunctured_injective P T h)
+  | none, some b => exact mixed b x x' h
+  | some a, none => exact (mixed a x' x h.symm).symm
   | some a, some b =>
     obtain rfl | hab := eq_or_ne a b
-    · rfl
-    · exact ((D.disjoint_range_attachTreesInrPunctured P T hab).ne_of_mem hi hj rfl).elim
+    · exact congrArg (g a) (D.attachTreesInrPunctured_injective P T a h)
+    · exact ((D.disjoint_range_attachTreesInrPunctured P T hab).ne_of_mem
+        (mem_range_self x) (mem_range_self x') h).elim
 
 variable (D P T f g)
 
@@ -148,47 +141,46 @@ variable (D P T f g)
 map `f` on the punctured domain of `D` and maps `g a` on the glued curves of the trees `T a`,
 where `g a` takes at the mark of `T a` the value of `f` at the class of `P.point a`. -/
 def attachTreesLift
-    (hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
+    (_hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
       f ⟨_, P.mk_point_mem_punctured a⟩) :
     (D.attachTrees P T).punctured → M :=
-  liftCover (cover D P T) (pieceMap D P T f g) (pieceMap_agree hfg) (iUnion_cover D P T)
+  liftCoverRange (piece D P T) (pieceMap D T f g) (iUnion_range_piece D P T)
 
 variable (hfg : ∀ a, g a (Quotient.mk _ ((T a).marking.point none)) =
   f ⟨_, P.mk_point_mem_punctured a⟩)
 
-/-- The glued map is the map that `Set.liftCover` glues from the maps on the pieces. -/
+/-- The glued map is the map that `Set.liftCoverRange` glues from the maps on the pieces. -/
 private theorem attachTreesLift_def : D.attachTreesLift P T f g hfg =
-    liftCover (cover D P T) (pieceMap D P T f g) (pieceMap_agree hfg) (iUnion_cover D P T) :=
+    liftCoverRange (piece D P T) (pieceMap D T f g) (iUnion_range_piece D P T) :=
   (rfl)
 
 /-- **The glued map reads as `f` on the punctured domain of `D`.** -/
 @[simp]
 theorem attachTreesLift_attachTreesInlPunctured (y : D.punctured) :
     D.attachTreesLift P T f g hfg (D.attachTreesInlPunctured P T y) = f y := by
-  rw [attachTreesLift_def, liftCover_of_mem (i := none) (mem_range_self y), pieceMap_none]
+  rw [attachTreesLift_def]
+  exact liftCoverRange_apply _ (pieceMap_agree hfg) none y
 
 /-- **The glued map reads as `g a` on the glued curve of `T a`.** -/
 @[simp]
 theorem attachTreesLift_attachTreesInrPunctured (a : Fin n) (b : GluedCurve (T a).data) :
     D.attachTreesLift P T f g hfg (D.attachTreesInrPunctured P T a b) = g a b := by
-  rw [attachTreesLift_def, liftCover_of_mem (i := some a) (mem_range_self b), pieceMap_some]
+  rw [attachTreesLift_def]
+  exact liftCoverRange_apply _ (pieceMap_agree hfg) (some a) b
 
 /-- **The glued map is continuous** when `f` and every `g a` are. -/
 theorem continuous_attachTreesLift [TopologicalSpace M] (hf : Continuous f)
     (hg : ∀ a, Continuous (g a)) : Continuous (D.attachTreesLift P T f g hfg) := by
-  refine (locallyFinite_of_finite (cover D P T)).continuous (iUnion_cover D P T) ?_ ?_
+  rw [attachTreesLift_def]
+  refine continuous_liftCoverRange _ (pieceMap_agree hfg) ?_ ?_ (locallyFinite_of_finite _) ?_
+  · rintro (_ | a)
+    exacts [(D.isEmbedding_attachTreesInlPunctured P T).isInducing,
+      (D.isEmbedding_attachTreesInrPunctured P T a).isInducing]
   · rintro (_ | a)
     exacts [D.isClosed_range_attachTreesInlPunctured P T,
       D.isClosed_range_attachTreesInrPunctured P T a]
-  · intro i
-    have h : (cover D P T i).domRestrict (D.attachTreesLift P T f g hfg) =
-        pieceMap D P T f g i := by
-      ext x
-      rw [domRestrict_apply, attachTreesLift_def, liftCover_coe]
-    rw [continuousOn_iff_continuous_domRestrict, h]
-    cases i with
-    | none => exact hf.comp (Homeomorph.continuous _)
-    | some a => exact (hg a).comp (Homeomorph.continuous _)
+  · rintro (_ | a)
+    exacts [hf, hg a]
 
 /-- **The glued map is the only map that reads as `f` on the punctured domain of `D` and as `g a`
 on the glued curve of every tree `T a`.** -/
