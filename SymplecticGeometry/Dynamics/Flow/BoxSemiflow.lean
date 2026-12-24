@@ -75,7 +75,9 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 * `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`: short negative
   times at a point `x` of the open box satisfy the hypothesis of the previous lemma, and
   `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact` is
-  the same with one time bound for all points of a compact set inside the open box.
+  the same with one time bound for all points of a compact set inside the open box;
+  `IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`
+  is the latter for a flow on the box over the times `[-1, 1]`.
 
 ## References
 
@@ -473,6 +475,34 @@ theorem continuousOn_apply_neg (hΦ : IsBoxLocalFlow Φ r) {q : Eₛ × Eᵤ}
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     ContinuousOn (fun s ↦ Φ (-s) q) (Icc 0 1) :=
   hΦ.continuousOn_neg.comp (by fun_prop) fun _ hs ↦ mk_mem_prod hs hq
+
+/-- **Moving the points of a compact subset of the open box back for a short time, uniformly,
+under a flow on the box.** Let `Φ` be a flow on the box of radius `r` over the times `[-1, 1]`
+and `K` a compact subset of the open box. Then for every `t ≤ 0` close enough to `0`, and every
+`x ∈ K`:
+* the orbit of `x` over `[t, 0]` lies in the box;
+* the orbit of `Φ t x` over `[0, -t]` lies in the box;
+* `Φ (-t)` carries `Φ t x` back to `x`;
+* for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
+  over `[0, T - t]` lies in the box.
+
+This is
+`SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`, with
+its hypotheses supplied by the flow. -/
+theorem eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact
+    (hΦ : IsBoxLocalFlow Φ r) {K : Set (Eₛ × Eᵤ)} (hK : IsCompact K)
+    (hKr : K ⊆ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
+    ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 → ∀ x ∈ K,
+      (∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      (∀ u ∈ Icc 0 (-t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ (-t) (Φ t x) = x ∧
+      ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have hKb : K ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
+  exact SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact
+    hK hKr (fun x hx ↦ hΦ.map_zero x (hKb hx)) (fun x hx a b ↦ hΦ.map_add a b x (hKb hx))
+    fun x hx ↦ hΦ.continuousOn_neg.mono (prod_mono subset_rfl hKb) _ ⟨⟨le_rfl, zero_le_one⟩, hx⟩
 
 end IsBoxLocalFlow
 

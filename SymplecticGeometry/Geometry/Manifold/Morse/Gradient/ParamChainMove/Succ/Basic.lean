@@ -52,7 +52,7 @@ all short times when the discs leave room in their boxes.
   conditions with one neighbourhood of times for all chains whose entrance points lie in a given
   compact subset of the open box (at a positive parameter, the points of the entrance disc that
   box `j` reads as `q.1`; at the parameter `0`, the point `(Γ j x₀ τ p 0 0, 0)`), from
-  `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`.
+  `IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`.
 * `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem_ball`:
   the backward move for all short times `t ≤ 0`, with no orbit hypothesis left, when the entrance
   disc of box `k + 1` lies in the open box. It removes the two orbit hypotheses of
@@ -717,12 +717,8 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompac
           (D.B j).read y = negGradientFlow g hf t q.1 →
           ∀ u ∈ Icc 0 (-Real.log b - t),
             D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by
-  have hKb : K ⊆ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall 0 (D.r j) :=
-    hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
-  filter_upwards [eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact hK hKr
-    (fun y hy ↦ hΦj.map_zero y (hKb hy)) (fun y hy a b ↦ hΦj.map_add a b y (hKb hy))
-    (fun y hy ↦
-      hΦj.continuousOn_neg.mono (prod_mono subset_rfl hKb) _ ⟨⟨le_rfl, zero_le_one⟩, hy⟩)]
+  filter_upwards
+    [hΦj.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact hK hKr]
     with t ht ht0 x₀ τ p b q hx hb hK y hy hyq u hu
   obtain ⟨-, -, hq, -⟩ := D.mem_pieceChains_snoc.1 hx
   rw [D.boxPieces_of_pos hb] at hq
@@ -812,10 +808,8 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
             D.Φ j (-t) (z₂, 0) = (z₁, 0) := by
   have hKb : K ⊆ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall 0 (D.r j) :=
     hKr.trans (prod_mono ball_subset_closedBall ball_subset_closedBall)
-  filter_upwards [eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact hK hKr
-    (fun y hy ↦ hΦj.map_zero y (hKb hy)) (fun y hy a b ↦ hΦj.map_add a b y (hKb hy))
-    (fun y hy ↦
-      hΦj.continuousOn_neg.mono (prod_mono subset_rfl hKb) _ ⟨⟨le_rfl, zero_le_one⟩, hy⟩),
+  filter_upwards
+    [hΦj.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact hK hKr,
     Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 0)] with t ht ht1 ht0 x₀ τ p q hx hxK
   obtain ⟨-, -, hq, -⟩ := D.mem_pieceChains_snoc.1 hx
   rw [D.boxPieces_of_nonpos le_rfl] at hq
