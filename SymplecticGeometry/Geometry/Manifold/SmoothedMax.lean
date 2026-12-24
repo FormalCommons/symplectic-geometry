@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The smoothed maximum of real functions on a manifold
@@ -102,13 +103,11 @@ theorem MDifferentiableAt.mvfderiv_smoothedMax (hf : MDifferentiableAt I 𝓘(�
     (hg : MDifferentiableAt I 𝓘(ℝ) g x) (δ : ℝ) :
     mvfderiv I (fun y ↦ SymplecticGeometry.smoothedMax δ (f y) (g y)) x =
       ((1 + smoothedSign δ (f x - g x)) / 2) • mvfderiv I f x +
-        (1 - (1 + smoothedSign δ (f x - g x)) / 2) • mvfderiv I g x :=
-  -- For a real-valued function, `mvfderiv` is `mfderiv` followed by the identification of the
-  -- tangent space of `ℝ` with `ℝ`, which is the identity by definition. Rewriting with
-  -- `mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply` does not get through the scalar multiples,
-  -- whose types
-  -- name different tangent spaces of `ℝ`, so the statement is checked by unfolding.
-  hf.mfderiv_smoothedMax hg δ
+        (1 - (1 + smoothedSign δ (f x - g x)) / 2) • mvfderiv I g x := by
+  rw [mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv]
+  -- `MDifferentiableAt.mfderiv_smoothedMax` types the differentials of `f` and `g` with targets the
+  -- tangent spaces of `ℝ`, which are `ℝ` by definition.
+  exact hf.mfderiv_smoothedMax hg δ
 
 namespace SymplecticGeometry
 

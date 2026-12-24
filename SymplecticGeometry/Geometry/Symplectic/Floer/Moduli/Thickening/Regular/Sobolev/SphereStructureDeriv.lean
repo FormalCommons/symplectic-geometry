@@ -71,9 +71,10 @@ namespace ThickenedTrajectory.Variation
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  {x : ThickenedTrajectory σ p q h 𝔰 A} (v : x.Variation)
+  {x : ThickenedTrajectory σ p q β h 𝔰 A} (v : x.Variation)
 
 /-- Along a variation, the structure of the flow line of a cylinder at a fixed time, at a point
 of `M`, is the structure along the flow lines of the simplex at the starting point `v.c τ i`. -/

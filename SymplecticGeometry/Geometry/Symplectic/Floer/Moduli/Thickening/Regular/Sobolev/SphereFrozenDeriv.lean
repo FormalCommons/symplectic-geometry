@@ -168,9 +168,10 @@ namespace ThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  (x : ThickenedTrajectory σ p q h 𝔰 A) (J : SmoothAlmostComplexStructure I M)
+  (x : ThickenedTrajectory σ p q β h 𝔰 A) (J : SmoothAlmostComplexStructure I M)
 
 /-- **The frozen perturbation term on the spheres of a thickened trajectory**, for a structure
 `J` of `M`: the sum over the data `α` of `x` of their perturbation terms on the spheres

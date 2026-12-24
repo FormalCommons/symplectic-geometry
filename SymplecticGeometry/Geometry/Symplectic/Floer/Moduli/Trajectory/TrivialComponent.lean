@@ -12,7 +12,7 @@ import TauCeti.Algebra.Order.Floor.Ring
 /-!
 # Trivial components of a pre-trajectory
 
-A component of the domain of a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ p q` is
+A component of the domain of a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ γx γy β` is
 trivial when its data do not move: a sphere on which the map `u` is constant, or a cylinder whose
 flow line is constant and whose map does not depend on `s`. The condition uses neither the Floer
 equation nor the pseudoholomorphy of the spheres, so it serves Floer trajectories
@@ -55,8 +55,10 @@ open scoped Manifold Topology
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : PreTrajectory σ p q)
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : PreTrajectory σ γx γy β)
 
 /-- **A trivial component** of the domain of a pre-trajectory: a component `v` on which its data
 do not move. On a cylinder `v = x.domain.cylinders i`, the flow line `ℓ i` is
