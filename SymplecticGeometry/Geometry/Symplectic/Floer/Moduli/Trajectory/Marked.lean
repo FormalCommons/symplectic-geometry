@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Order.Filter.Ultrafilter
@@ -59,6 +60,11 @@ image of the closure is the closure of the image, so forgetting marks, times the
 target, carries the graph onto the graph with fewer marks
 (`MarkedPreTrajectory.graph_restrictMarks`). None of this uses the Floer equations; the marked
 Floer trajectories of `SymplecticGeometry.Floer.MarkedTrajectory` keep and add marks through it.
+
+Every trajectory domain has extra marks with which it is stable, and they can be made to pass
+through any finite set of points of its normalization that are neither flag points nor marks of
+the domain (`TrajectoryDomain.exists_marking_isStable_subset_range`): three new marks on every
+component are enough.
 
 ## Main definitions
 
@@ -119,6 +125,9 @@ Floer trajectories of `SymplecticGeometry.Floer.MarkedTrajectory` keep and add m
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.exists_restrictMarks_eq`: a marked pre-trajectory
   whose marked domain is isomorphic to a stable tree with more marks, with those forgotten, is the
   marked pre-trajectory with fewer marks of one whose marked domain has the point of that tree.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_marking_isStable_subset_range`: extra marks,
+  through a given finite set of points that are neither flag points nor marks, with which a
+  trajectory domain is stable.
 
 ## References
 
@@ -926,6 +935,25 @@ theorem exists_restrictMarks_eq (y : MarkedPreTrajectory σ γx γy β m)
   exact ((TreeCurve.nonempty_iso_iff_toModuli_eq hC hPC).1 ⟨g⟩).symm
 
 end MarkedPreTrajectory
+
+/-! ### Marks that make a domain stable -/
+
+/-- **Marking a trajectory domain stably, through given points.** For a finite set `S` of points
+of the normalization of a trajectory domain `D`, none of them a flag point or a mark of `D`, there
+are `r` extra marks, labelled through `Sum.inr`, among which every point of `S` is one, which
+together with the marks of `D`, labelled through `Sum.inl`, make the domain a stable tree of
+spheres: three new marks on every component are enough. -/
+theorem TrajectoryDomain.exists_marking_isStable_subset_range (D : TrajectoryDomain)
+    {S : Set (Σ _ : D.V, OnePoint ℂ)} (hS : S.Finite)
+    (hSm : ∀ x ∈ S, x ∉ flagPointSet D.data ∧ ∀ l, x ≠ D.marking.point l) :
+    ∃ (r : ℕ) (m : Marking D.data (Fin 2 ⊕ Fin r)),
+      (∀ l, m.point (.inl l) = D.marking.point l) ∧
+        S ⊆ range (fun j ↦ m.point (.inr j)) ∧ (D.toTreeCurve.withMarking m).IsStable := by
+  obtain ⟨r, m, hm, hSr, h3⟩ :=
+    D.marking.exists_reindex_inl_eq_subset_range_le_encard_specialPoints hS hSm 3
+  refine ⟨r, m, fun l ↦ ?_, hSr, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
+    lt_of_lt_of_le (by norm_num) (h3 v)⟩
+  rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
 
 end SymplecticGeometry.Floer
 

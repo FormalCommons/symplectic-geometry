@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Open
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
@@ -93,7 +92,7 @@ back the first one (`MarkedTrajectory.restrictMarks_extendMarks`).
 Every stable trajectory is the trajectory of a marked one
 (`MarkedTrajectory.exists_toTrajectory_eq`): three new marks on every component of its domain,
 away from the nodes and the marks `x⁻`, `x⁺`, make the domain stable
-(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_le_encard_specialPoints`). So every class of
+(`Floer.TrajectoryDomain.exists_marking_isStable_subset_range`). So every class of
 stable trajectories is in the range of `forgetMarks r` for some `r` (`exists_forgetMarks_eq`),
 without any compactness of `M`.
 
@@ -696,10 +695,9 @@ trajectory with some number `r` of extra marks: three new marks on every compone
 away from its special points, make the domain stable. -/
 theorem exists_toTrajectory_eq {x : Trajectory σ γx γy β} (hx : x.IsStable) :
     ∃ (r : ℕ) (y : MarkedTrajectory σ γx γy β r), y.toTrajectory = x := by
-  obtain ⟨r, m, hm, h3⟩ := x.domain.marking.exists_reindex_inl_eq_le_encard_specialPoints 3
-  refine ⟨r, ⟨x, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
-    lt_of_lt_of_le (by norm_num) (h3 v), hx⟩, rfl⟩
-  rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
+  obtain ⟨r, m, hm, -, hst⟩ :=
+    x.domain.exists_marking_isStable_subset_range finite_empty fun _ h ↦ h.elim
+  exact ⟨r, ⟨x, m, hm, hst, hx⟩, rfl⟩
 
 end MarkedTrajectory
 
