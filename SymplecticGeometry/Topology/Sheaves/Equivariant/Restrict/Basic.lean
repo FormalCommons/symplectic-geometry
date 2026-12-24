@@ -426,8 +426,7 @@ pushforwards along `q` that `φ` induces with the pushforward along `q⁻¹ U �
 theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ : F₁ ⟶ F₂}
     (hφ : IsHom e₁ e₂ φ) :
     e₁.sheafRestrictInvariantPushforwardToPushforward q hq U ≫
-        (Sheaf.pushforward _ (ofHom (q.hom.restrictPreimage U) :
-          TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).map
+        (Sheaf.pushforward _ (U.ofHomRestrictPreimage q)).map
           ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).map
             φ) =
       U.sheafRestrict.map (invariantPushforwardMap q hq φ hφ) ≫
@@ -465,7 +464,7 @@ theorem sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardMap {φ : 
     (hφ : IsHom e₁ e₂ φ) :
     e₁.sheafRestrictInvariantPushforwardHom q hq U ≫
         invariantPushforwardMap
-          (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+          (U.ofHomRestrictPreimage q)
           (restrictPreimage_restrictAction_apply q hq U)
           ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).map
             φ) (hφ.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)) =
@@ -475,7 +474,7 @@ theorem sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardMap {φ : 
   -- whose domain is `q⁻¹ U` as a set rather than as an open
   rw [← @cancel_mono _ _ _ _ _
     ((e₂.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardι
-      (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+      (U.ofHomRestrictPreimage q)
       (restrictPreimage_restrictAction_apply q hq U))
     (mono_invariantPushforwardι _ _ _)]
   simp only [Category.assoc, invariantPushforwardMap_comp_invariantPushforwardι]
@@ -492,7 +491,7 @@ theorem sheafRestrictInvariantPushforwardIso_trans_invariantPushforwardMapIso (�
     (hφ : IsHom e₁ e₂ φ.hom) :
     e₁.sheafRestrictInvariantPushforwardIso q hq U ≪≫
         invariantPushforwardMapIso
-          (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+          (U.ofHomRestrictPreimage q)
           (restrictPreimage_restrictAction_apply q hq U)
           ((Sheaf.pullback _
             (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).mapIso φ)
