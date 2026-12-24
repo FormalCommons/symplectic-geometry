@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
+import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Connection
 
 /-!
 # The coefficient field of a cylinder frame does not depend on the connection
@@ -27,17 +28,14 @@ frozen perturbation field. Each of `D` and `Z` depends on `cov`, but their sum d
 
 ## Proof
 
-Let `Δ = cov.difference cov'` be the difference tensor of the two connections, `y` the point of
-`x.u` at `z`, `ξ` the field `w ↦ Φ w a` along the cylinder, `F` the Floer operator of `x.u` on the
-cylinder and `P = x.cylinderFrozenField i z x.e` the frozen perturbation field. Changing the
-connection adds `Δ(ξ, F)` to `D ξ` (Tau Ceti's
-`TauCeti.SmoothTwoForm.floerLinearization_sub_floerLinearization`) and `Δ(P(y), ξ)` to `Z ξ`
-(`CovariantDerivative.difference_apply`). The tensor of two torsion-free connections is symmetric
-(`CovariantDerivative.IsTorsionFree.difference_apply_comm`), so the sum of the two changes is
-`Δ(ξ, F + P(y))`, and `F + P(y) = 0` is the perturbed Floer equation of `x`
-(`ThickenedTrajectory.floerOperator_add_cylinderFrozenField_eq_zero`). This is the argument of
-Tau Ceti's `TauCeti.SmoothTwoForm.floerLinearization_eq_of_floerOperator_eq_zero`, with the term
-`Z` added.
+The term `Z` is the covariant derivative of the frozen perturbation field
+`P = x.cylinderFrozenField i z x.e` at the point of `x.u`, and there `x` solves the perturbed Floer
+equation `F + P = 0`, with `F` the Floer operator of `x.u` on the cylinder
+(`ThickenedTrajectory.floerOperator_add_cylinderFrozenField_eq_zero`). At a solution of a
+perturbed Floer equation, the covariant linearization plus the covariant derivative of the
+perturbation field is the same for any two torsion-free connections
+(`TauCeti.SmoothTwoForm.floerLinearization_add_eq_of_floerOperator_add_eq_zero`), and the claim is
+that fact for `P`.
 
 ## References
 
@@ -87,52 +85,25 @@ theorem zeroOrderCoeff_eq_of_isTorsionFree (htor : cov.IsTorsionFree)
   refine ContinuousLinearMap.ext fun a ↦ ?_
   rw [zeroOrderCoeff_apply, zeroOrderCoeff_apply]
   congr 1
-  set y := x.u (x.domain.cylinderPoint i z)
   have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z' ↦ x.u (x.domain.cylinderPoint i z') :=
     x.contMDiff_cylinder i
   have hKs : MDifferentiableAt I I.tangent (fun y : M ↦
-      (⟨y, ω.hamiltonianVectorField (fun _ ↦ (0 : ℝ)) y⟩ : TangentBundle I M)) y := by
+      (⟨y, ω.hamiltonianVectorField (fun _ ↦ (0 : ℝ)) y⟩ : TangentBundle I M))
+      (x.u (x.domain.cylinderPoint i z)) := by
     simp only [SmoothTwoForm.hamiltonianVectorField_const, Pi.zero_apply]
     exact Bundle.mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type)
-  -- The change of `D`.
-  have hD := ω.floerLinearization_sub_floerLinearization htor htor'
+  rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def]
+  exact ω.floerLinearization_add_eq_of_floerOperator_add_eq_zero htor htor'
     (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
     (σ.flowLineHamiltonian (x.flowLine i)) (u := fun z' ↦ x.u (x.domain.cylinderPoint i z'))
     (fun w ↦ Φ w a) (z := z)
     ((hu.comp (contDiff_id.prodMk contDiff_const).contMDiff).mdifferentiableAt (by simp))
     ((hu.comp (contDiff_const.prodMk contDiff_id).contMDiff).mdifferentiableAt (by simp))
-    ((σ.J ((x.flowLine i).curve z.1)).mdifferentiableAt_toEndomorphism y) hKs
-    ((σ.contMDiff_hamiltonianVectorField_flowLineHamiltonian (x.flowLine i) z y).mdifferentiableAt
+    ((σ.J ((x.flowLine i).curve z.1)).mdifferentiableAt_toEndomorphism _) hKs
+    ((σ.contMDiff_hamiltonianVectorField_flowLineHamiltonian (x.flowLine i) z _).mdifferentiableAt
       (by simp))
-  -- The change of `Z`. The vector `Φ z a` is read in `E`; the tensor `Δ` at `y` takes it in the
-  -- tangent space there, which `show` names so that `rw` finds it in the goal below.
-  have hZ : x.cylinderFrozenDeriv i z cov (Φ z a) - x.cylinderFrozenDeriv i z cov' (Φ z a) =
-      cov.difference cov' y (show TangentSpace I y from Φ z a)
-        (x.cylinderFrozenField i z x.e y) := by
-    rw [htor.difference_apply_comm htor',
-      cov.difference_apply cov' (x.mdifferentiableAt_cylinderFrozenField i z x.e y),
-      cylinderFrozenDeriv_def, cylinderFrozenDeriv_def]
-    exact (sub_apply _ _ _).symm
-  rw [← sub_eq_zero]
-  calc _ = (ω.floerLinearization cov
-          (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-          (σ.flowLineHamiltonian (x.flowLine i)) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
-          (fun w ↦ Φ w a) z -
-        ω.floerLinearization cov'
-          (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-          (σ.flowLineHamiltonian (x.flowLine i)) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
-          (fun w ↦ Φ w a) z) +
-        (x.cylinderFrozenDeriv i z cov (Φ z a) - x.cylinderFrozenDeriv i z cov' (Φ z a)) := by
-        abel
-    _ = cov.difference cov' y (Φ z a)
-          (ω.floerOperator (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-              (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-              (fun z' ↦ x.u (x.domain.cylinderPoint i z')) z +
-            x.cylinderFrozenField i z x.e y) := by
-        rw [hD, hZ]
-        exact (map_add _ _ _).symm
-    _ = 0 := by
-        rw [x.floerOperator_add_cylinderFrozenField_eq_zero i z, map_zero]
+    (x.mdifferentiableAt_cylinderFrozenField i z x.e _)
+    (x.floerOperator_add_cylinderFrozenField_eq_zero i z)
 
 /-- **The coefficient field of a cylinder frame does not depend on the torsion-free
 connection.** For torsion-free connections `cov` and `cov'` on `TM`,
