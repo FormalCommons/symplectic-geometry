@@ -343,13 +343,15 @@ theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
   have hax₂ {x : Eₛ} (hx : x ∈ closedBall 0 r) : (x, (0 : Eᵤ)) ∈ closedBall (0 : Eₛ × Eᵤ) r := by
     simpa [mem_closedBall_zero_iff] using hx
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
-  all_goals try simp only [closedBall_prod_same, Prod.mk_zero_zero]
-  · intro x hx
+  · rw [closedBall_prod_same]
+    intro x hx
     have h := (hr hx).1
     rw [hΦ (by rw [Flow.map_zero_apply]; exact q.map_target h), Flow.map_zero_apply,
       q.right_inv h, j.symm_apply_apply]
-  · exact fun a b x _ hb ↦ hadd (key hb)
+  · rw [closedBall_prod_same]
+    exact fun a b x _ hb ↦ hadd (key hb)
   · -- On `[-1, 1]` times the box, `Φ` is `j.symm ∘ q ∘ φ t ∘ q.symm ∘ j`, with no cut-off.
+    rw [closedBall_prod_same]
     have hφ : ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ φ p.1 (q.symm (j p.2)))
         (Icc (-1) 1 ×ˢ closedBall 0 r) :=
       φ.cont'.comp_continuousOn (continuousOn_fst.prodMk
@@ -367,9 +369,11 @@ theorem exists_prod_comp_comp_symm_of_isCompl (φ : Flow ℝ M) {c : M}
     rw [hΦ h.1, Submodule.coe_symm_prodEquivOfIsTopCompl,
       Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero]
     exact h.2.1 (by simp [hj])
-  · intro s hs x hx
+  · rw [closedBall_prod_same]
+    intro s hs x hx
     rw [hΦ ((hr hx).2 s hs).1, ← hj, j.apply_symm_apply, ← hj x, comp_apply, comp_apply]
   · -- Where `Φ t x` lies in the box, there is no cut-off at time `t`.
+    rw [closedBall_prod_same]
     intro t x _ hxt
     have h := key hxt
     rw [← hj x]

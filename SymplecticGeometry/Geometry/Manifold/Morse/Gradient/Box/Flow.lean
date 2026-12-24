@@ -61,7 +61,7 @@ keep `B.stable` and `B.unstable` near `0`, uniformly for times in a compact set
 public section
 
 open Bundle Filter Function Metric Set Topology TauCeti TauCeti.Manifold
-open scoped ContDiff Manifold NNReal
+open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
 
