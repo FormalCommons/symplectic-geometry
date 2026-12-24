@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainExits
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.ExitGraphs
 import SymplecticGeometry.Data.Fin.Tuple.Set
+public import SymplecticGeometry.Data.Fin.Tuple.PadEnds
+import TauCeti.Topology.Homeomorph.CompactQuotient
 import SymplecticGeometry.Topology.Homeomorph.Closure
 
 /-!
@@ -87,6 +89,14 @@ The step itself, `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`, is 
   `[0, a] ^ (k + 1) × S₀ × closedBall 0 (r k)` of the image of the positive part of that cube.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
   a homeomorphism from the cube onto the closure of the chains.
+* `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph_padEnds`: restricted to the
+  face of the cube where the first box parameter vanishes if the first box sits at the start of
+  the trajectory and the last one vanishes if the last box sits at its end, and the other
+  coordinates lie in compact sets (`{0}` for the last free coordinate at an end with a box), such
+  a parametrization is a homeomorphism
+  from `[0, a'] ^ k × S₀ × K` onto the chains of that face, with box parameters `τ` padded by
+  `Fin.padEnds`. `IsParamChart.mem_segmentPieces_of_pos` reads the pieces of its chains at
+  positive box parameters as orbit segments.
 * `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add`,
   `SymplecticGeometry.BoxChainData.mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos`:
   moving the exit point of one piece along its orbit by a time `t`, forward when the moved
@@ -566,6 +576,102 @@ theorem IsParamChart.exists_homeomorph {Y : Type*} [TopologicalSpace Y] {k : ℕ
   rw [closure_prod_eq, closure_pi_set]
   refine prod_mono (pi_mono fun _ _ ↦ ?_) subset_closure
   rw [closure_Ioc hP.pos.ne]
+
+variable {D} in
+/-- The pieces of the chains of a parametrization (`BoxChainData.IsParamChart`) at a positive
+box parameter: for `(τ, y, v)` in the cube with `0 < τ i`, the piece `i` of `P (τ, y, v)` is a
+piece of box `i` of box time `-Real.log (τ i)` (`BoxChainData.segmentPieces`), along the
+entrance disc that `Γ i` gives on the chain through the first `i` boxes, with free exit. -/
+theorem IsParamChart.mem_segmentPieces_of_pos {Y : Type*} [TopologicalSpace Y] {n : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (n + 1))}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)}
+    (hP : D.IsParamChart Γ n a S G P) {τ : Fin (n + 1) → ℝ}
+    (hτ : τ ∈ univ.pi fun _ ↦ Icc 0 a) {y : Y} (hy : y ∈ S) {v : (D.B n).unstable}
+    (hv : v ∈ closedBall 0 (D.r n)) {i : Fin (n + 1)} (hi : 0 < τ i) :
+    (P (τ, y, v)).2.2 i ∈ D.segmentPieces i
+      (Γ i (P (τ, y, v)).1 (fun l : Fin i ↦ τ (Fin.castLE i.isLt.le l))
+        (fun l : Fin i ↦ (P (τ, y, v)).2.2 (Fin.castLE i.isLt.le l)) (τ i))
+      univ (-Real.log (τ i)) := by
+  have h := (D.mem_pieceChains_iff.1 (hP.mem_paramChains (τ, y, v) ⟨hτ, hy, hv⟩) i).2.1
+  rw [hP.snd_fst_apply τ hτ y hy v hv, D.boxPieces_of_pos hi] at h
+  exact h
+
+variable {D} in
+/-- **A parametrization restricted to the face of the ends of a trajectory.** Let `P` be a
+parametrization of chains through `n + 1` boxes by the cube
+`[0, a] ^ (n + 1) × S × closedBall 0 (r n)` (`BoxChainData.IsParamChart`), and let the booleans
+`bs` and `be` say whether the first and the last box sit at the ends of the trajectory, with
+`n + 1 = bs.toNat + k + be.toNat`. For `0 ≤ a' ≤ a`, a compact `S₀ ⊆ S` and a compact
+`K ⊆ closedBall 0 (r n)`, let `F` be the set of points `(τ, y, v)` of the cube with
+`τ ∈ [0, a'] ^ (n + 1)`, `τ 0 = 0` if `bs`, `τ n = 0` if `be`, `y ∈ S₀` and `v ∈ K`; at an end
+with a box one takes `K = {0}`.
+
+Then `(τ, y, v) ↦ P (Fin.padEnds bs.toNat τ, y, v)` is a homeomorphism `e` from
+`[0, a'] ^ k × S₀ × K` onto `P '' F`: the box parameters of `e (τ, y, v)` are `τ` with a `0` put
+first if `bs` and last if `be`. At each index `i` where these box parameters are positive, the
+piece `i` of `e (τ, y, v)` is a piece of box time `-Real.log` of that parameter, and the
+parameter vanishes exactly when that piece enters on the stable set and leaves on the unstable
+set of the critical point `c (i + 1)`. -/
+theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] {n : ℕ} {a : ℝ}
+    {S : Set Y} {G : Set (Chains M (n + 1))}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)}
+    (hP : D.IsParamChart Γ n a S G P) (bs be : Bool) {k : ℕ}
+    (hk : n + 1 = bs.toNat + k + be.toNat) {a' : ℝ} (ha' : 0 ≤ a') (ha : a' ≤ a)
+    {S₀ : Set Y} (hS₀ : IsCompact S₀) (hS : S₀ ⊆ S) {K : Set (D.B n).unstable}
+    (hK : IsCompact K) (hKr : K ⊆ closedBall 0 (D.r n)) :
+    ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S₀ ×ˢ K) : Set _) ≃ₜ
+        P '' {q | q.1 ∈ univ.pi (fun _ ↦ Icc 0 a') ∧ (bs = true → q.1 0 = 0) ∧
+          (be = true → q.1 (Fin.last n) = 0) ∧ q.2.1 ∈ S₀ ∧ q.2.2 ∈ K},
+      ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds bs.toNat q.val.1, q.val.2) ∧
+        (e q : Chains M (n + 1)).2.1 = Fin.padEnds bs.toNat q.val.1 ∧
+        (∀ i : Fin (n + 1), 0 < Fin.padEnds bs.toNat q.val.1 i →
+          (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
+            (Γ i (e q : Chains M (n + 1)).1
+              (fun l : Fin i ↦ Fin.padEnds bs.toNat q.val.1 (Fin.castLE i.isLt.le l))
+              (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+              (Fin.padEnds bs.toNat q.val.1 i))
+            univ (-Real.log (Fin.padEnds bs.toNat q.val.1 i))) ∧
+        ∀ i : Fin (n + 1), Fin.padEnds bs.toNat q.val.1 i = 0 ↔
+          ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+            ((e q : Chains M (n + 1)).2.2 i).2 ∈
+              (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
+  set Q := (univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S₀ ×ˢ K)
+  set ι : (Fin k → ℝ) × Y × (D.B n).unstable → (Fin (n + 1) → ℝ) × Y × (D.B n).unstable :=
+    Prod.map (Fin.padEnds bs.toNat) id
+  have himι : Fin.padEnds bs.toNat '' univ.pi (fun _ : Fin k ↦ Icc 0 a') =
+      {τ : Fin (n + 1) → ℝ | τ ∈ univ.pi (fun _ ↦ Icc 0 a') ∧ (bs = true → τ 0 = 0) ∧
+        (be = true → τ (Fin.last n) = 0)} :=
+    Fin.padEnds_image_univ_pi bs be hk ⟨le_rfl, ha'⟩
+  have hQ : MapsTo ι Q ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r n))) := by
+    rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
+    refine ⟨fun i _ ↦ ?_, hS hy, hKr hv⟩
+    have hτ' := (himι ▸ mem_image_of_mem (Fin.padEnds bs.toNat) hτ).1 i (mem_univ i)
+    exact Icc_subset_Icc_right ha hτ'
+  have hcont : ContinuousOn (P ∘ ι) Q :=
+    hP.continuousOn.comp ((Fin.continuous_padEnds _).prodMap continuous_id).continuousOn hQ
+  have hinj : InjOn (P ∘ ι) Q := fun q hq q' hq' hqq' ↦ by
+    have h := hP.injOn (hQ hq) (hQ hq') hqq'
+    simp only [ι, Prod.map, Prod.mk.injEq] at h
+    exact Prod.ext (Fin.padEnds_injective _ (by omega) h.1) h.2
+  have himage : (P ∘ ι) '' Q = P '' {q | q.1 ∈ univ.pi (fun _ ↦ Icc 0 a') ∧
+      (bs = true → q.1 0 = 0) ∧ (be = true → q.1 (Fin.last n) = 0) ∧ q.2.1 ∈ S₀ ∧ q.2.2 ∈ K} := by
+    rw [image_comp, prodMap_image_prod, himι, image_id]
+    congr 1
+    ext ⟨τ, y, v⟩
+    simp only [mem_prod, mem_ofPred_eq, and_assoc]
+  have hQc : IsCompact Q :=
+    (isCompact_univ_pi fun _ ↦ isCompact_Icc).prod (hS₀.prod hK)
+  refine ⟨(hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage), fun q ↦ ?_⟩
+  have he : ((hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage) q :
+      Chains M (n + 1)) = P (Fin.padEnds bs.toNat q.val.1, q.val.2) := by
+    -- Mathlib states no value lemma for `Homeomorph.setCongr`, so it is unfolded to
+    -- `Set.equivOfEq`.
+    simp only [Homeomorph.setCongr, Homeomorph.trans_apply, IsCompact.imageHomeomorph_apply,
+      Prod.map_def, id_eq, Function.comp_apply, Homeomorph.homeomorph_mk_coe, equivOfEq_apply, ι]
+  obtain ⟨hτ, hy, hv⟩ := hQ q.property
+  rw [he]
+  exact ⟨rfl, hP.snd_fst_apply _ hτ _ hy _ hv,
+    fun i hi ↦ hP.mem_segmentPieces_of_pos hτ hy hv hi, hP.eq_zero_iff _ hτ _ hy _ hv⟩
 
 /-- **A map to chains whose first pieces are determined by the last entrance point.** On the
 cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`, two values `P (τ, y, v)` and `P (τ', y, v')`
