@@ -50,7 +50,7 @@ $\mathbb Q[[\Gamma_c]]$ in place of $\mathbb Q[[\pi]]$.
   its $\Gamma_c$-equivariant atlas and $\Gamma_c$-invariant coherent
   orientations. The flow spaces are the capped spaces of *Floer
   trajectories*, which depend only on $(\sigma,x,y,\beta)$, so the
-  equivariance is `Floer.trajectoryModuli_vadd`.
+  equivariance is `Floer.cappedTrajectoryModuli_vadd`.
 - **`Cohomology/Basic.lean`.** `Floer.floerComplex ω R c`,
   `Floer.floerModule ω R c z`, free over $\mathbb Q[[\Gamma_c]]$ of rank
   the number of solutions in `TauCeti.periodicSolutions X 1` whose loop lies
