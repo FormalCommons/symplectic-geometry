@@ -103,9 +103,12 @@ These give the openness of `forgetMarks r` (`isOpenMap_forgetMarks`). Let `U` be
 class `c'` with `s` extra marks have the same trajectory as some `c ∈ U`. Merge `c` and `c'` into
 one class `d`. The classes near `d` that give a class in `U` when their marks are kept as in `c`
 form an open set, since keeping marks is continuous; keeping the marks of `c'` on it is open and
-lands in the preimage of the image of `U`. Forgetting the marks on the disjoint union over `r` of
-the spaces of marked trajectories is then continuous, open and onto, so the countable bases of
-these spaces give one of the space of trajectories (`trajectoryModuli.secondCountableTopology`).
+lands in the preimage of the image of `U`. This argument is pure topology, and is stated once, for
+any family of maps that define a final topology, as
+`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`.
+Forgetting the marks on the disjoint union over `r` of the spaces of marked trajectories is then
+continuous, open and onto, so the countable bases of these spaces give one of the space of
+trajectories (`trajectoryModuli.secondCountableTopology`).
 
 Since `forgetMarks r` is continuous and open, and `markedModuli` has a countable base, a sequence
 of classes of trajectories that tends to `forgetMarks r c` lifts, for large `ν`, to a sequence of
@@ -693,33 +696,23 @@ extra marks has the same trajectory as `c ∈ U`, both come from one class `d` b
 its marks (`markedModuli.exists_restrictMarks_eq_and_eq`); keeping the marks of `c` is continuous
 near `d` and keeping those of `c'` is open (`markedModuli.continuous_restrictMarks`,
 `markedModuli.isOpenMap_restrictMarks`), so the image of `U` contains a neighbourhood of `c'`.
+This is `IsOpenMap.of_le_iSup_coinduced_of_exists_restrict` for the maps `forgetMarks r`.
 
 Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
 the maps forgetting the marks are open. -/
 theorem isOpenMap_forgetMarks (r : ℕ) :
-    IsOpenMap (forgetMarks r : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β) := by
-  intro U hU
-  refine isOpen_trajectoryModuli_iff.2 fun s ↦ isOpen_iff_mem_nhds.2 ?_
-  rintro c' ⟨c, hcU, hcc'⟩
-  obtain ⟨k, e, e', d, hd, hd', hdc, hdc', -⟩ :=
-    markedModuli.exists_restrictMarks_eq_and_eq c c' hcc'
-  -- The classes with `k` extra marks whose kept marks along `e` are stable and give a class in
-  -- `U` form an open set, since `restrictMarksSet e` is open.
-  have hT : IsOpen (Subtype.val '' (markedModuli.restrictMarks ⁻¹' U :
-      Set (markedModuli.restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e))) :=
-    markedModuli.isOpen_restrictMarksSet.isOpenMap_subtypeVal _
-      (markedModuli.continuous_restrictMarks.isOpen_preimage U hU)
-  have hdT : (⟨d, hd'⟩ : markedModuli.restrictMarksSet e') ∈ Subtype.val ⁻¹'
-      (Subtype.val '' (markedModuli.restrictMarks ⁻¹' U :
-        Set (markedModuli.restrictMarksSet (σ := σ) (γx := γx) (γy := γy) (β := β) e))) :=
-    ⟨⟨d, hd⟩, by rwa [mem_preimage, hdc], rfl⟩
-  have h := markedModuli.isOpenMap_restrictMarks.image_mem_nhds
-    ((hT.preimage continuous_subtypeVal).mem_nhds hdT)
-  rw [hdc'] at h
-  refine Filter.mem_of_superset h ?_
-  rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
-  refine ⟨_, hd''U, ?_⟩
-  rw [markedModuli.forgetMarks_restrictMarks, markedModuli.forgetMarks_restrictMarks, hd'']
+    IsOpenMap (forgetMarks r : markedModuli σ γx γy β r → trajectoryModuli σ γx γy β) :=
+  IsOpenMap.of_le_iSup_coinduced_of_exists_restrict (E := fun r k ↦ Fin r ↪ Fin k)
+    (S := fun _ _ e ↦ markedModuli.restrictMarksSet e)
+    (ρ := fun _ _ _ ↦ markedModuli.restrictMarks) trajectoryModuli.topologicalSpace_def.le
+    (fun _ _ _ ↦ markedModuli.isOpen_restrictMarksSet)
+    (fun _ _ _ ↦ markedModuli.continuous_restrictMarks)
+    (fun _ _ _ ↦ markedModuli.isOpenMap_restrictMarks)
+    (fun _ _ _ ↦ markedModuli.forgetMarks_restrictMarks)
+    (fun _ _ c c' h ↦ by
+      obtain ⟨k, e, e', d, hd, hd', hdc, hdc', -⟩ :=
+        markedModuli.exists_restrictMarks_eq_and_eq c c' h
+      exact ⟨k, e, e', d, hd, hd', hdc, hdc'⟩) r
 
 open Filter in
 /-- **The sequential criterion for convergence of trajectories**, for compact Hausdorff `M`. Let
