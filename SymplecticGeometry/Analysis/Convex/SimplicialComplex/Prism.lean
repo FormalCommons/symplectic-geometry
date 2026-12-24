@@ -5,13 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
+import Mathlib.Analysis.Convex.Combination
+import SymplecticGeometry.Analysis.Convex.Intrinsic
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
-import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.OpenSimplex
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
-import TauCeti.Analysis.Convex.SimplicialComplex.Map
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
+import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
 
 /-!
 # Triangulating a prism with given ends
@@ -23,17 +26,20 @@ of `K`, and which restricts to the copy of `L₀` at height `0` and to the copy 
 height `1` (`Geometry.SimplicialComplex.exists_prism_extending`).
 
 The copy of a complex at height `c` is its image under `x ↦ (x, c)`
-(`Geometry.SimplicialComplex.atLevel`), built with Tau Ceti's
-`Geometry.SimplicialComplex.map`.
+(`Geometry.SimplicialComplex.atLevel`), which is Tau Ceti's `Geometry.SimplicialComplex.map`
+along that map (`Geometry.SimplicialComplex.atLevel_eq_map`), so Tau Ceti's API for `map`
+applies to it. In particular a subdivision of `K` gives a subdivision of its copy
+(`Geometry.SimplicialComplex.IsSubdivision.atLevel`).
 
-The proof applies Tau Ceti's relative subdivision of a family of compact convex cells,
-`Geometry.SimplicialComplex.exists_subdivision_extending`, to the prisms over the faces of `K`,
-with the two ends as the prescribed complex. The intrinsic interior of a prism is the open
-simplex of its base times `(0,1)`, so distinct prisms have disjoint intrinsic interiors (Tau
-Ceti's `Geometry.SimplicialComplex.pairwise_disjoint_intrinsicInterior`), and the intrinsic
-frontier of a prism lies in its two ends and the prisms over the proper faces of its base (Tau
-Ceti's `Geometry.SimplicialComplex.intrinsicFrontier_convexHull_subset_iUnion`). The prisms are
-then coned off in order of dimension.
+The proof follows Tau Ceti's `Geometry.SimplicialComplex.IsSubdivision.exists_extension`, with
+the prisms over the faces of `K` as the cells to attach and the two ends as the prescribed
+complex: both feed Tau Ceti's relative subdivision of a family of compact convex cells,
+`Geometry.SimplicialComplex.exists_subdivision_extending`. The intrinsic interior of a prism is
+the open simplex of its base times `(0,1)`, so distinct prisms have disjoint intrinsic
+interiors (Tau Ceti's `Geometry.SimplicialComplex.pairwise_disjoint_intrinsicInterior`), and the
+intrinsic frontier of a prism lies in its two ends and the prisms over the proper faces of its
+base (`IsClosed.intrinsicFrontier_prod_eq` and Tau Ceti's
+`Geometry.SimplicialComplex.intrinsicFrontier_convexHull_subset_iUnion`).
 
 ## Main definitions
 
@@ -41,6 +47,8 @@ then coned off in order of dimension.
 
 ## Main results
 
+* `Geometry.SimplicialComplex.IsSubdivision.space_restrict_atLevel`: the copy at height `c` of a
+  subdivision of `K` covers the copy of each closed simplex of `K` there.
 * `Geometry.SimplicialComplex.exists_prism_extending`: a finite triangulation of `|K| × [0,1]`,
   subordinate to the prisms over the faces of `K`, with prescribed subdivisions of `K` at both
   ends.
@@ -55,12 +63,20 @@ public section
 
 open Set
 
-namespace Geometry.SimplicialComplex
-
 section AtLevel
 
 variable {𝕜 E : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [AddCommGroup E]
-  [Module 𝕜 E] {K : SimplicialComplex 𝕜 E} {c : 𝕜} {t : Finset (E × 𝕜)}
+  [Module 𝕜 E]
+
+/-- The convex hull of the copy of a set `s` at height `c` in `E × 𝕜` is the copy of the convex
+hull of `s`. -/
+theorem convexHull_image_prodMk_left (s : Set E) (c : 𝕜) :
+    convexHull 𝕜 ((fun x => (x, c)) '' s) = convexHull 𝕜 s ×ˢ {c} := by
+  rw [← prod_singleton, convexHull_prod, convexHull_singleton]
+
+namespace Geometry.SimplicialComplex
+
+variable {K L : SimplicialComplex 𝕜 E} {c : 𝕜} {t : Finset (E × 𝕜)}
 
 /-- The copy of a geometric simplicial complex `K` in `E` at height `c` in `E × 𝕜`: its faces are
 the images of the faces of `K` under `x ↦ (x, c)`. -/
@@ -68,26 +84,51 @@ noncomputable def atLevel (K : SimplicialComplex 𝕜 E) (c : 𝕜) : Simplicial
   K.map (fun x => (x, c)) (Prod.mk_left_injective c).injOn fun _ _ =>
     ⟨(AffineMap.id 𝕜 E).prod (AffineMap.const 𝕜 E c), fun x _ => by simp⟩
 
+theorem atLevel_eq_map (K : SimplicialComplex 𝕜 E) (c : 𝕜) :
+    K.atLevel c = K.map (fun x => (x, c)) (Prod.mk_left_injective c).injOn fun _ _ =>
+      ⟨(AffineMap.id 𝕜 E).prod (AffineMap.const 𝕜 E c), fun x _ => by simp⟩ :=
+  (rfl)
+
 theorem mem_atLevel_faces :
     t ∈ (K.atLevel c).faces ↔ ∃ s ∈ K.faces, (fun x => (x, c)) '' (s : Set E) = t := by
-  unfold atLevel
+  rw [atLevel_eq_map]
   exact mem_map_faces
 
 theorem image_mem_atLevel_faces [DecidableEq E] [DecidableEq 𝕜] {s : Finset E}
     (hs : s ∈ K.faces) : s.image (fun x => (x, c)) ∈ (K.atLevel c).faces := by
-  unfold atLevel
+  rw [atLevel_eq_map]
   exact image_mem_map_faces hs
 
 @[simp]
 theorem space_atLevel : (K.atLevel c).space = K.space ×ˢ {c} := by
-  unfold atLevel
+  rw [atLevel_eq_map]
   exact space_map.trans prod_singleton.symm
 
 theorem finite_faces_atLevel_iff : (K.atLevel c).faces.Finite ↔ K.faces.Finite := by
-  unfold atLevel
+  rw [atLevel_eq_map]
   exact finite_faces_map_iff
 
+/-- The copy of a subdivision of `K` at height `c` subdivides the copy of `K` there. -/
+theorem IsSubdivision.atLevel (h : L.IsSubdivision K) :
+    (L.atLevel c).IsSubdivision (K.atLevel c) := by
+  rw [atLevel_eq_map, atLevel_eq_map]
+  exact h.map
+
+/-- Let `L` subdivide `K`, and `σ` be a face of `K`. The simplices of the copy of `L` at height
+`c` with their vertices in the copy of the closed simplex `σ` cover that copy. -/
+theorem IsSubdivision.space_restrict_atLevel (h : L.IsSubdivision K) {σ : Finset E}
+    (hσ : σ ∈ K.faces) :
+    ((L.atLevel c).restrict (convexHull 𝕜 (σ : Set E) ×ˢ {c})).space =
+      convexHull 𝕜 (σ : Set E) ×ˢ {c} := by
+  classical
+  have := h.atLevel.space_restrict (image_mem_atLevel_faces (c := c) hσ)
+  rwa [Finset.coe_image, convexHull_image_prodMk_left] at this
+
+end Geometry.SimplicialComplex
+
 end AtLevel
+
+namespace Geometry.SimplicialComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
@@ -106,7 +147,8 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
       P.restrict {p | p.2 = 0} = L₀.atLevel 0 ∧ P.restrict {p | p.2 = 1} = L₁.atLevel 1 := by
   classical
   have := hK.to_subtype
-  -- the two ends, glued
+  -- The prescribed complex `L`: the copies of `L₀` at height `0` and of `L₁` at height `1`,
+  -- glued. They lie in disjoint hyperplanes, so their simplices meet properly.
   let A : Bool → SimplicialComplex ℝ (E × ℝ) := fun b => bif b then L₁.atLevel 1 else L₀.atLevel 0
   have hAlev : ∀ b, (A b).space ⊆ {p | p.2 = bif b then 1 else 0} := by
     rintro (_ | _) p hp <;>
@@ -121,19 +163,16 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
     · rintro p ⟨hps, hpt⟩
       have h1 := hAlev i (convexHull_subset_space hs hps)
       have h2 := hAlev j (convexHull_subset_space ht hpt)
-      revert hij h1 h2
       cases i <;> cases j <;> simp_all
   let L := glue A hglue
-  have hLspace : L.space = K.space ×ˢ {0} ∪ K.space ×ˢ {1} := by
-    ext p
+  have hLspace : L.space = K.space ×ˢ {0, 1} := by
+    ext ⟨x, t⟩
     simp only [L, space_glue, mem_iUnion, Bool.exists_bool, A, Bool.cond_false, Bool.cond_true,
-      space_atLevel, h₀.space_eq, h₁.space_eq, mem_union]
-  have hLfin : L.faces.Finite := by
-    refine (finite_iUnion fun b => ?_).subset fun s hs => mem_iUnion.2 ((mem_glue_faces hglue).1 hs)
-    cases b
-    · exact finite_faces_atLevel_iff.2 hL₀
-    · exact finite_faces_atLevel_iff.2 hL₁
-  -- the prisms over the faces of `K`
+      space_atLevel, h₀.space_eq, h₁.space_eq, mem_prod, mem_singleton_iff, mem_insert_iff]
+    tauto
+  have hLfin : L.faces.Finite :=
+    finite_faces_glue hglue (by rintro (_ | _) <;> exact finite_faces_atLevel_iff.2 ‹_›)
+  -- The cells to attach: the prisms over the faces of `K`.
   let P : K.faces → Set (E × ℝ) := fun σ => convexHull ℝ ((σ : Finset E) : Set E) ×ˢ Icc 0 1
   have hPv : ∀ σ, Convex ℝ (P σ) := fun σ => (convex_convexHull ℝ _).prod (convex_Icc 0 1)
   have hPri : ∀ σ, intrinsicInterior ℝ (P σ) =
@@ -143,6 +182,7 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
   choose q hq using fun σ : K.faces => (convexHull_nonempty_iff.2
     (Finset.coe_nonempty.2 (nonempty_of_mem_faces σ.property))).intrinsicInterior
     (convex_convexHull ℝ _)
+  -- Each simplex of `L` lies in a prism.
   have hLP : ∀ s ∈ L.faces, ∃ σ ∈ K.faces,
       (s : Set (E × ℝ)) ⊆ convexHull ℝ (σ : Set E) ×ˢ Icc 0 1 := by
     intro s hs
@@ -152,11 +192,10 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
           (s : Set (E × ℝ)) ⊆ convexHull ℝ (σ : Set E) ×ˢ Icc 0 1 := by
       intro L' c h hc hs
       obtain ⟨u, hu, hus⟩ := mem_atLevel_faces.1 hs
-      rw [← hus]
       obtain ⟨σ, hσ, huσ⟩ := h.exists_convexHull_subset hu
-      refine ⟨σ, hσ, ?_⟩
-      rintro _ ⟨x, hx, rfl⟩
-      exact ⟨huσ (subset_convexHull ℝ _ hx), hc⟩
+      refine ⟨σ, hσ, hus ▸ (subset_convexHull ℝ _).trans ?_⟩
+      rw [convexHull_image_prodMk_left]
+      exact prod_mono huσ (singleton_subset_iff.2 hc)
     cases b
     · exact key h₀ (by simp) hb
     · exact key h₁ (by simp) hb
@@ -164,63 +203,41 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
     (fun σ => ((σ : Finset E).finite_toSet.isCompact_convexHull ℝ).prod isCompact_Icc) hPv
     (fun σ => (q σ, 1 / 2)) (fun σ => by rw [hPri]; exact ⟨hq σ, by norm_num, by norm_num⟩)
     (locallyFinite_of_finite P)
+    -- distinct prisms have disjoint intrinsic interiors
     (fun σ τ hστ => by
       dsimp only
       rw [hPri, hPri]
       exact (pairwise_disjoint_intrinsicInterior K hστ).set_prod_left _ _)
+    -- the intrinsic frontier of a prism lies in its ends, which are in `|L|`, and in the prisms
+    -- over the proper faces of its base
     (fun σ => by
-      rintro ⟨x, t⟩ hxt
-      have hcl : IsClosed (P σ) :=
-        ((σ : Finset E).finite_toSet.isClosed_convexHull ℝ).prod isClosed_Icc
-      rw [← hcl.sdiff_intrinsicInterior, hPri] at hxt
-      obtain ⟨⟨hx, ht⟩, hn⟩ := hxt
-      by_cases htI : t ∈ Ioo (0 : ℝ) 1
-      · have hxf : x ∈ intrinsicFrontier ℝ (convexHull ℝ ((σ : Finset E) : Set E)) := by
-          rw [← ((σ : Finset E).finite_toSet.isClosed_convexHull ℝ).sdiff_intrinsicInterior]
-          exact ⟨hx, fun h => hn ⟨h, htI⟩⟩
-        obtain ⟨τ, hτ, hτ'⟩ :=
+      rw [((σ : Finset E).finite_toSet.isClosed_convexHull ℝ).intrinsicFrontier_prod_eq
+        isClosed_Icc, intrinsicFrontier_Icc zero_lt_one]
+      rintro ⟨x, t⟩ (⟨hxf, ht⟩ | ⟨hx, ht⟩)
+      · obtain ⟨τ, hτ, hτ'⟩ :=
           mem_iUnion₂.1 (intrinsicFrontier_convexHull_subset_iUnion σ.property hxf)
         obtain ⟨⟨hne, hτσ⟩, hxτ⟩ := mem_iUnion.1 hτ'
-        refine Or.inr (mem_iUnion₂.2 ⟨⟨τ, hτ⟩, ⟨fun h => hne (congrArg Subtype.val h),
+        exact Or.inr (mem_iUnion₂.2 ⟨⟨τ, hτ⟩, ⟨fun h => hne (congrArg Subtype.val h),
           prod_mono hτσ subset_rfl⟩, ⟨hxτ, ht⟩⟩)
-      · have hxK : x ∈ K.space := convexHull_subset_space σ.property hx
-        left
-        rw [hLspace]
-        rcases (show t = 0 ∨ t = 1 by
-          simp only [mem_Ioo, not_and_or, not_lt] at htI
-          rcases htI with h | h
-          · exact Or.inl (le_antisymm h ht.1)
-          · exact Or.inr (le_antisymm ht.2 h)) with rfl | rfl
-        · exact Or.inl ⟨hxK, rfl⟩
-        · exact Or.inr ⟨hxK, rfl⟩)
+      · rw [hLspace]
+        exact Or.inl ⟨convexHull_subset_space σ.property hx, ht⟩)
+    -- the part of `|L|` in a prism, its two ends, is covered by the simplices of `L` there
     (fun σ => by
-      rintro ⟨x, t⟩ ⟨⟨hx, ht⟩, hxL⟩
-      have key : ∀ {L' : SimplicialComplex ℝ E} {c : ℝ}, L'.IsSubdivision K → L'.atLevel c ≤ L →
-          t = c → (x, t) ∈ (L.restrict (P σ)).space := by
-        rintro L' c h hle rfl
-        have hxr : x ∈ (L'.restrict (convexHull ℝ ((σ : Finset E) : Set E))).space := by
-          rw [h.space_restrict σ.property]
-          exact hx
-        obtain ⟨u, hu, hxu⟩ := mem_space_iff.1 hxr
-        obtain ⟨hu, huσ⟩ := mem_restrict_faces.1 hu
-        refine mem_space_iff.2 ⟨u.image (fun y => (y, t)),
-          mem_restrict_faces.2 ⟨hle (image_mem_atLevel_faces hu), ?_⟩, ?_⟩
-        · intro p hp
-          obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hp)
-          exact ⟨huσ hy, ht⟩
-        · have hcoe : ⇑((AffineMap.id ℝ E).prod (AffineMap.const ℝ E t)) = fun y => (y, t) := by
-            ext <;> simp
-          rw [Finset.coe_image, ← hcoe, ← AffineMap.image_convexHull]
-          exact ⟨x, hxu, by simp⟩
+      rintro ⟨x, t⟩ ⟨⟨hx, -⟩, hxL⟩
       rw [hLspace] at hxL
-      rcases hxL with ⟨-, h⟩ | ⟨-, h⟩
-      · exact key h₀ (le_glue hglue false) h
-      · exact key h₁ (le_glue hglue true) h)
+      have key : ∀ {L' : SimplicialComplex ℝ E} {c : ℝ}, L'.IsSubdivision K → L'.atLevel c ≤ L →
+          c ∈ Icc (0 : ℝ) 1 →
+          convexHull ℝ ((σ : Finset E) : Set E) ×ˢ {c} ⊆ (L.restrict (P σ)).space :=
+        fun h hle hc => (h.space_restrict_atLevel σ.property).symm.subset.trans
+          (space_mono fun _ hs => mem_restrict_faces.2 ⟨hle (mem_restrict_faces.1 hs).1,
+            (mem_restrict_faces.1 hs).2.trans (prod_mono subset_rfl (singleton_subset_iff.2 hc))⟩)
+      rcases hxL.2 with rfl | rfl
+      · exact key h₀ (le_glue hglue false) (by simp) ⟨hx, rfl⟩
+      · exact key h₁ (le_glue hglue true) (by simp) ⟨hx, rfl⟩)
+    -- the intrinsic interior of a prism misses both ends
     (fun σ => by
       rw [hPri, hLspace]
-      refine Set.disjoint_left.2 ?_
-      rintro ⟨x, t⟩ ⟨-, ht⟩ (⟨-, h⟩ | ⟨-, h⟩) <;>
-        simp only [mem_singleton_iff] at h <;> subst h <;> simp at ht)
+      exact disjoint_prod.2 (Or.inr (by simp)))
     (fun σ => hLfin.subset fun _ hs => (mem_restrict_faces.1 hs).1)
   have hMspace : M.space = K.space ×ˢ Icc 0 1 := by
     rw [hMs, hLspace]
@@ -229,14 +246,14 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
       congr 1
       rw [space, biUnion_eq_iUnion]
     rw [hU]
-    refine union_eq_right.2 (union_subset (prod_mono subset_rfl ?_) (prod_mono subset_rfl ?_)) <;>
-      simp
+    exact union_eq_right.2 (prod_mono subset_rfl (by simp [insert_subset_iff]))
   have hMface : ∀ s ∈ M.faces, ∃ σ : K.faces, (s : Set (E × ℝ)) ⊆ P σ := by
     intro s hs
     rcases hMf s hs with hs | ⟨σ, -, h⟩
     · obtain ⟨σ, hσ, h⟩ := hLP s hs
       exact ⟨⟨σ, hσ⟩, h⟩
     · exact ⟨σ, h⟩
+  -- Since `M` restricts to `L` on `|L|`, its two ends are those of `L`.
   have hlevel : ∀ {L' : SimplicialComplex ℝ E} {c : ℝ} (b : Bool),
       A b = L'.atLevel c → (bif b then (1 : ℝ) else 0) = c →
       M.restrict {p | p.2 = c} = L'.atLevel c := by
@@ -261,9 +278,8 @@ theorem exists_prism_extending {K L₀ L₁ : SimplicialComplex ℝ E} (hK : K.f
     · rintro ⟨x, t⟩ ⟨hxM, rfl⟩
       rw [hMspace] at hxM
       rw [hLspace]
-      cases b <;> simp only [Bool.cond_false, Bool.cond_true] at hc <;> subst hc
-      · exact Or.inl ⟨hxM.1, rfl⟩
-      · exact Or.inr ⟨hxM.1, rfl⟩
+      refine ⟨hxM.1, ?_⟩
+      cases b <;> simp only [Bool.cond_false, Bool.cond_true] at hc <;> subst hc <;> simp
   refine ⟨M, ?_, hMspace, fun s hs => ?_, hlevel false rfl rfl, hlevel true rfl rfl⟩
   · refine (finite_iUnion fun σ => (hMP σ).2).subset fun s hs => ?_
     obtain ⟨σ, h⟩ := hMface s hs
