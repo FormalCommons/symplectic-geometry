@@ -66,6 +66,7 @@ public section
 noncomputable section
 
 open AbstractSimplicialComplex Set
+open Geometry.SimplicialComplex (Vertex)
 
 namespace SymplecticGeometry
 
@@ -88,7 +89,7 @@ structure Retriangulation (s : OrderedTriangulation M) where
   /-- The complex subdivides the coordinate complex of `s`. -/
   isSubdivision : complex.IsSubdivision s.K.coordComplex
   /-- The order of the vertices, on the vertices of `complex` as a type of their own. -/
-  [linearOrder : LinearOrder (Retriangulation.Vertex complex)]
+  [linearOrder : LinearOrder complex.Vertex]
 
 namespace Retriangulation
 
@@ -158,10 +159,10 @@ theorem coe_e_symm_homeomorph_apply (r : s.Retriangulation)
 
 /-- The ordered triangulation of `M` given by a retriangulation `r` of `s`: `ofSpaceEq` for
 `r.complex`, ordered by `r`. Its vertex scheme is that of `r.complex` on the vertices of `r` as a
-type of their own (`Retriangulation.Vertex`), with the homeomorphism `r.homeomorph` read through
-the relabelling `Retriangulation.Vertex.realizationHomeomorph`. The body is exposed so that its
-vertex type and complex are `Retriangulation.Vertex r.complex` and
-`Retriangulation.Vertex.vertexScheme r.complex` by definition. -/
+type of their own (`Geometry.SimplicialComplex.Vertex`), with the homeomorphism `r.homeomorph`
+read through the relabelling `Geometry.SimplicialComplex.Vertex.realizationHomeomorph`. The body
+is exposed so that its vertex type and complex are `r.complex.Vertex` and
+`Vertex.vertexScheme r.complex` by definition. -/
 @[expose] def toOrderedTriangulation (r : s.Retriangulation) : OrderedTriangulation M :=
   s.ofSpaceEq r.complex r.finite_faces r.space_complex
 
@@ -177,7 +178,7 @@ theorem toOrderedTriangulation_e (r : s.Retriangulation) :
   s.ofSpaceEq_e r.finite_faces r.space_complex
 
 /-- The triangulation homeomorphism of `r.toOrderedTriangulation` sends a point `y` to the image
-under `r.homeomorph` of its relabelling along `Retriangulation.Vertex.realizationHomeomorph`. -/
+under `r.homeomorph` of its relabelling along `Vertex.realizationHomeomorph`. -/
 theorem toOrderedTriangulation_e_apply (r : s.Retriangulation)
     (y : Realization r.toOrderedTriangulation.K) :
     r.toOrderedTriangulation.e y = r.homeomorph (Vertex.realizationHomeomorph r.complex y) := by
@@ -186,7 +187,7 @@ theorem toOrderedTriangulation_e_apply (r : s.Retriangulation)
   -- the same type by definition, which `rw` cannot see through.
   exact Homeomorph.trans_apply _ _ y
 
-/-- Relabelled along `Retriangulation.Vertex.realizationHomeomorph`, the inverse of the
+/-- Relabelled along `Vertex.realizationHomeomorph`, the inverse of the
 triangulation homeomorphism of `r.toOrderedTriangulation` is the inverse of `r.homeomorph`. -/
 theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulation) (x : M) :
     Vertex.realizationHomeomorph r.complex (r.toOrderedTriangulation.e.symm x) =
@@ -195,6 +196,18 @@ theorem realizationHomeomorph_toOrderedTriangulation_e_symm (r : s.Retriangulati
   -- definition, and the inverse of a composite of homeomorphisms is the composite of the inverses
   -- (`Homeomorph.symm_trans_apply`, which is `rfl`); `rw` cannot see through the first.
   (Vertex.realizationHomeomorph r.complex).apply_symm_apply (r.homeomorph.symm x)
+
+/-- In the barycentric coordinates of `s`, the triangulation homeomorphism of
+`r.toOrderedTriangulation` is the comparison map of the realization of the vertex scheme of
+`r.complex` into the coordinate space, read through the relabelling
+`Vertex.realizationHomeomorph`. -/
+theorem coe_e_symm_toOrderedTriangulation_e_apply (r : s.Retriangulation)
+    (y : Realization r.toOrderedTriangulation.K) :
+    ((s.e.symm (r.toOrderedTriangulation.e y)).val : s.ι → ℝ) =
+      r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) := by
+  conv_lhs => rw [← r.homeomorph.apply_symm_apply (r.toOrderedTriangulation.e y)]
+  rw [coe_e_symm_homeomorph_apply, ← realizationHomeomorph_toOrderedTriangulation_e_symm,
+    Homeomorph.symm_apply_apply]
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/

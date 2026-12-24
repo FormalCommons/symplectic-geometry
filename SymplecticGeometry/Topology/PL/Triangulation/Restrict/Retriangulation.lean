@@ -23,7 +23,7 @@ of `t`. In the barycentric coordinates of `t`, the polyhedron of `A` is the unde
 the coordinate subcomplex `t.K.coordSubcomplex A`
 (`AbstractSimplicialComplex.space_coordSubcomplex`). The simplices of `r` whose closed simplices
 lie in that space form a subcomplex of the vertex scheme of `r`, on the vertices of `r` as a type
-of their own (`OrderedTriangulation.Retriangulation.Vertex`): the **subcomplex of `r` over `A`**,
+of their own (`Geometry.SimplicialComplex.Vertex`): the **subcomplex of `r` over `A`**,
 `OrderedTriangulation.Retriangulation.subcomplexOver r A`. It grows with `A`, and is the whole
 vertex scheme over `t.K`.
 
@@ -74,6 +74,7 @@ public section
 noncomputable section
 
 open AbstractSimplicialComplex Set
+open Geometry.SimplicialComplex (Vertex)
 
 namespace SymplecticGeometry
 

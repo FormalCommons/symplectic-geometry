@@ -42,8 +42,8 @@ retriangulation and any other have a compatible common refinement
 (`SymplecticGeometry.OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`).
 
 The ordered triangulation that `r` gives has as vertex type the vertices of `r` as a type of their
-own (`SymplecticGeometry.OrderedTriangulation.Retriangulation.Vertex`), which carries only the
-order of `r` and not the pointwise order of the coordinate space. On it, the simplices of `r`
+own (`Geometry.SimplicialComplex.Vertex`), which carries only the order of `r` and not the
+pointwise order of the coordinate space. On it, the simplices of `r`
 lying in the closed stratum of `s` form the **stratum subcomplex**
 `SymplecticGeometry.PLCell.stratumSubcomplex r s` of the vertex scheme on the vertices of `r`: the
 subcomplex of `r` over the subcomplex of `s`
@@ -52,7 +52,7 @@ specializes. It grows with `s` and is the whole vertex scheme at `⊤`. When `r`
 polyhedron in the realization of the vertex scheme is the set of points that Tau Ceti's comparison
 map `Geometry.SimplicialComplex.realizationToAmbient` sends into the stratum complex of `s`, read
 through the relabelling of the realizations
-`SymplecticGeometry.OrderedTriangulation.Retriangulation.Vertex.realizationHomeomorph`, and it is
+`Geometry.SimplicialComplex.Vertex.realizationHomeomorph`, and it is
 a pseudomanifold of dimension `X.dim s`, for the order of `r`
 (`SymplecticGeometry.OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff`).
 
@@ -189,7 +189,7 @@ namespace SymplecticGeometry
 
 namespace PLCell
 
-open OrderedTriangulation.Retriangulation (Vertex)
+open Geometry.SimplicialComplex (Vertex)
 
 universe u
 
