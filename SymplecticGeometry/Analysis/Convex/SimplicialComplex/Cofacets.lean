@@ -13,11 +13,11 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import SymplecticGeometry.Analysis.Convex.Side
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Sides
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.OpenSimplex
+import TauCeti.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 import TauCeti.Topology.Algebra.Affine.Segment
 

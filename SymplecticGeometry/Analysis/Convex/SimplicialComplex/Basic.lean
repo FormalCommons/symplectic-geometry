@@ -26,6 +26,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   simplices form a locally finite family has the same property.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite`: the simplices of a complex with
   finitely many faces form a locally finite family.
+* `Geometry.SimplicialComplex.exists_maximal_mem_convexHull`: in a locally finite complex, each
+  point of the space lies in the convex hull of a maximal face.
 * `Geometry.SimplicialComplex.not_convexHull_subset_of_subset_of_card_eq`: if the convex hull of a
   nonempty finite set `τ` with `k` points lies in that of no face of a complex with `k` vertices,
   it lies in that of no subset of a face with as many points as `τ`.
@@ -45,16 +47,24 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   contains `t`.
 * `Geometry.SimplicialComplex.eq_of_convexHull_subset_of_card_eq`: the convex hull of a face `s`
   of a complex lies in that of at most one face of another complex with as many vertices.
+* `Geometry.SimplicialComplex.biUnion_convexHull_mem_nhdsWithin_space`: near a point of
+  the intrinsic interior of a face `t` of a locally finite complex, the space of the complex lies
+  in the union of the faces containing `t`.
+* `Geometry.SimplicialComplex.convexHull_mem_nhdsWithin_space_of_maximal`: near a point of the
+  intrinsic interior of a maximal face of a locally finite complex, the space of the complex lies
+  in that face.
 -/
 
 public section
+
+open Set Filter Topology
 
 namespace Geometry.SimplicialComplex
 
 section Ring
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
-  {K L : SimplicialComplex 𝕜 E} {σ τ : Finset E} {k : ℕ}
+  {K L : SimplicialComplex 𝕜 E} {σ τ : Finset E} {k : ℕ} {x : E}
 
 /-- A geometric simplicial complex with finitely many simplices has finitely many vertices. -/
 theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
@@ -74,6 +84,22 @@ theorem locallyFinite_convexHull_of_finite [TopologicalSpace E] (hK : K.faces.Fi
     LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
   haveI : Finite K.faces := hK.to_subtype
   locallyFinite_of_finite _
+
+/-- In a locally finite geometric complex `L`, every point of the space of `L` lies in the convex
+hull of a maximal face of `L`. -/
+theorem exists_maximal_mem_convexHull [TopologicalSpace E]
+    (hL : LocallyFinite fun f : L.faces => convexHull 𝕜 (f : Set E)) (hx : x ∈ L.space) :
+    ∃ u, Maximal (· ∈ L.faces) u ∧ x ∈ convexHull 𝕜 (u : Set E) := by
+  -- The faces of `L` whose convex hull contains `x` form a finite nonempty family.
+  set S := {s | s ∈ L.faces ∧ x ∈ convexHull 𝕜 (s : Set E)}
+  have hSfin : S.Finite := by
+    refine ((hL.point_finite x).image Subtype.val).subset fun s ⟨hs, hxs⟩ => ?_
+    exact ⟨⟨s, hs⟩, hxs, rfl⟩
+  obtain ⟨s, hs, hxs⟩ := mem_iUnion₂.1 hx
+  obtain ⟨u, -, hu⟩ := hSfin.exists_le_maximal (a := s) ⟨hs, hxs⟩
+  -- A maximal member of that family is a maximal face of `L`.
+  exact ⟨u, ⟨hu.prop.1, fun f hf huf =>
+    hu.2 ⟨hf, convexHull_mono (Finset.coe_subset.2 huf) hu.prop.2⟩ huf⟩, hu.prop.2⟩
 
 /-- Let `τ` be a nonempty finite set with `k` points whose convex hull lies in that of no face of
 `K` with `k` vertices. Then its convex hull lies in that of no subset of a face `σ` of `K` with as
@@ -153,6 +179,36 @@ theorem eq_of_convexHull_subset_of_card_eq (hs : s ∈ L.faces) (ht : t ∈ K.fa
     (subset_of_mem_intrinsicInterior_of_convexHull_subset hs ht ht' hst hconv hx
       (hconv' (intrinsicInterior_subset hx)))
     (by rw [← hst, ← hst'])
+
+/-- **Near a point of an open face, a locally finite complex is covered by the faces through that
+face.** If `L` is locally finite, `t` is a face of `L` and `x` lies in the intrinsic interior of
+the convex hull of `t`, then every point of the space of `L` close enough to `x` lies in the
+convex hull of a face of `L` containing `t`.
+
+A face of `L` whose convex hull contains `x` contains `t`: this is
+`subset_of_mem_intrinsicInterior_of_mem_convexHull`. -/
+theorem biUnion_convexHull_mem_nhdsWithin_space
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
+    (ht : t ∈ L.faces) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (t : Set E))) :
+    (⋃ s ∈ L.faces, ⋃ (_ : t ⊆ s), convexHull ℝ (s : Set E)) ∈ 𝓝[L.space] x := by
+  -- Close to `x`, a face whose convex hull contains the point also contains `x` in its hull, so
+  -- it contains `t`.
+  filter_upwards [nhdsWithin_le_nhds
+      (hL.eventually_subset (fun f => f.val.finite_toSet.isClosed_convexHull ℝ) x),
+    self_mem_nhdsWithin] with y hy hyL
+  obtain ⟨f, hf, hyf⟩ := mem_iUnion₂.1 hyL
+  exact mem_iUnion₂.2 ⟨f, hf, mem_iUnion.2
+    ⟨subset_of_mem_intrinsicInterior_of_mem_convexHull ht hf hx (hy (a := ⟨f, hf⟩) hyf), hyf⟩⟩
+
+/-- If `s` is a maximal face of a locally finite complex `L` and `x` lies in the intrinsic
+interior of the convex hull of `s`, then every point of the space of `L` close enough to `x` lies
+in the convex hull of `s`. -/
+theorem convexHull_mem_nhdsWithin_space_of_maximal
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
+    (hs : Maximal (· ∈ L.faces) s) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E))) :
+    convexHull ℝ (s : Set E) ∈ 𝓝[L.space] x :=
+  mem_of_superset (biUnion_convexHull_mem_nhdsWithin_space hL hs.prop hx) <|
+    iUnion₂_subset fun f hf => iUnion_subset fun hsf => by rw [(hs.2 hf hsf).antisymm hsf]
 
 end Real
 
