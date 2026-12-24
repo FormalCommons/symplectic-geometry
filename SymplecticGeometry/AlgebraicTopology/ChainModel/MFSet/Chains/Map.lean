@@ -278,6 +278,14 @@ theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X 
     ((chainsMap R f).f n).hom (chainsLof R g x) = chainsLof R (g.postcomp f) x :=
   LinearMap.congr_fun (chainsMap_f_chainsLof R f g) x
 
+/-- The map of chains over `R` induced by a continuous map `f`, read through
+`SymplecticGeometry.MFSet.chainsXIso`, is the base change of the map of chains over `ℤ`. -/
+theorem chainsMap_f_chainsXIso_inv (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((chainsMap R f).f n).hom ((Y.chainsXIso X R n).inv x) =
+      (Y.chainsXIso X' R n).inv ((Y.intChainsMap f n).baseChange R x) := by
+  rw [chainsMap_f]
+  exact extendScalars_map_chainsXIso_inv _ x
+
 variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/
 @[simp]

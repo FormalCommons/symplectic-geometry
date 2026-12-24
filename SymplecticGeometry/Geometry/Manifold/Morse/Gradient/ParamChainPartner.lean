@@ -198,6 +198,7 @@ theorem IsSuccChart.exists_eq_negGradientFlow_snoc_of_mem_nhds
   obtain ⟨t, ht, htH⟩ := hq
   obtain ⟨v'', hv'', hx', hP''⟩ := hmove hx hτk hb y hy v (hv.trans_le (min_le_left _ _)) hPx t
     (ht.trans_le (min_le_left _ _))
+  simp only [Chains.flowMove_single_snoc, Chains.flowMove_single_last] at hx' hP''
   refine ⟨t, ht.trans_le (min_le_right _ _), v'', hv''.trans_le (min_le_left _ _), hP'', ?_⟩
   -- The moved chain continues `P (τ'', y, v'')` with `v''` near `z`, so it is a value of `P'`.
   have hv''z : v'' ∈ closedBall z ε' := by
