@@ -39,6 +39,9 @@ restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
 * `OrderedTriangulation.restrict`: the restriction of an ordered triangulation to a subcomplex.
 * `OrderedTriangulation.restrictTopPLHomeomorph`: the restriction to the whole complex, on
   `univ`, is piecewise-linearly homeomorphic to the triangulation itself.
+* `OrderedTriangulation.PLHomeomorph.restrict`: a piecewise-linear homeomorphism that maps one
+  restricted set onto another restricts to a piecewise-linear homeomorphism between the
+  restrictions.
 
 ## Main results
 
@@ -194,6 +197,39 @@ def restrictTopPLHomeomorph :
 @[simp]
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=
   (rfl)
+
+namespace PLHomeomorph
+
+variable {s} {N : Type*} [TopologicalSpace N] {t : OrderedTriangulation N}
+  {R : PreAbstractSimplicialComplex t.ι} (hR : R ≤ t.K.toPreAbstractSimplicialComplex)
+  {C : Set N} (hC : C = t.e '' realizationPolyhedron t.K R)
+
+/-- The **restriction of a piecewise-linear homeomorphism** `f` from `s` to `t` to sets `A ⊆ M`
+and `C ⊆ N` triangulated by the restrictions of `s` and `t` to subcomplexes, when `f` maps `A`
+onto `C`: the piecewise-linear homeomorphism between these restrictions that maps a point as `f`
+does. -/
+def restrict (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
+    PLHomeomorph (s.restrict P hP A hA) (t.restrict R hR C hC) where
+  toHomeomorph := f.toHomeomorph.subtype fun x => by rw [coe_toHomeomorph, h]
+  isPLMap := (t.isPLMap_restrict_right_iff hR hC).mpr
+    (f.isPLMap_coe.comp (s.isPLMap_restrict_val hP hA))
+
+/-- The restriction of a piecewise-linear homeomorphism maps a point as the homeomorphism
+does. -/
+@[simp]
+theorem coe_restrict_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) (x : A) :
+    (f.restrict hP hA hR hC h x : N) = f x :=
+  (rfl)
+
+/-- The inverse of the restriction of a piecewise-linear homeomorphism maps a point as the
+inverse of the homeomorphism does. -/
+@[simp]
+theorem coe_restrict_symm_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) (y : C) :
+    ((f.restrict hP hA hR hC h).symm y : M) = f.symm y := by
+  rw [← congrArg Subtype.val ((f.restrict hP hA hR hC h).apply_symm_apply y), coe_restrict_apply,
+    symm_apply_apply]
+
+end PLHomeomorph
 
 end OrderedTriangulation
 
