@@ -154,7 +154,7 @@ lemma interPairSndIso_inv_hom :
 
 /-- The inverse of `TopPair.interPairSndIso A B` followed by the embedding of the subspace of
 `(A, A ∩ B)` is the inclusion of `A ∩ B` into `A`. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma interPairSndIso_inv_comp_map :
     (interPairSndIso A B).inv ≫ (interPair A B).map =
       TopCat.ofHom (ContinuousMap.inclusion Set.inter_subset_left) := by
@@ -215,7 +215,7 @@ instance epi_singularChainComplexπFst : Epi (P.singularChainComplexπFst R) :=
 
 /-- The quotient map from the singular chains of the ambient space to the relative singular chains
 is natural in the coefficient object. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma singularChainComplexπFst_coefficient_naturality {M N : C} (φ : M ⟶ N) :
     ((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj P.fst) ≫
         P.singularChainComplexπFst N =
@@ -230,7 +230,7 @@ is natural in maps of pairs `u : P ⟶ Q`.
 This is Tau Ceti's `TopPair.singularChainComplexπ_pair_naturality`, with the quotient maps written
 as `TopPair.singularChainComplexπFst`, so that it and its `reassoc` form rewrite composites with
 chain maps into the chains of `P.fst`. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma singularChainComplexπFst_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q) :
     SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R ≫ Q.singularChainComplexπFst R =
       P.singularChainComplexπFst R ≫ P.singularChainComplexMap u R :=
@@ -239,7 +239,7 @@ lemma singularChainComplexπFst_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q
 
 /-- The quotient map from the singular chains of the ambient space to the relative singular chains
 is natural in maps of pairs `u : P ⟶ Q`, in each degree `p`. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma singularChainComplexπFst_f_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q) (p : ℕ) :
     (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R).f p ≫
         (Q.singularChainComplexπFst R).f p =
@@ -279,7 +279,7 @@ written as `TopPair.singularChainComplexπOfSubset`. Tau Ceti's lemma does not s
 the implicit objects of its composites are written differently, so rewriting from right to left
 by it finds no instance in a goal stated with `TopPair.singularChainComplexπOfSubset`, as in the
 Künneth files under `Singular/Kunneth/`, while this lemma and its `reassoc` form do. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma singularChainComplexπOfSubset_naturality (g : X ⟶ Y) {A : Set X} {B : Set Y}
     (hA : Set.MapsTo g A B) :
     SSet.chainComplexMap (TopCat.toSSet.map g) R ≫ singularChainComplexπOfSubset R B =
@@ -289,7 +289,7 @@ lemma singularChainComplexπOfSubset_naturality (g : X ⟶ Y) {A : Set X} {B : S
 
 /-- The quotient map from the singular chains of `X` to the relative singular chains of `(X, A)`
 is natural in the coefficient object. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma singularChainComplexπOfSubset_coefficient_naturality (A : Set X) {M N : C} (φ : M ⟶ N) :
     ((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj X) ≫
         singularChainComplexπOfSubset N A =
@@ -318,7 +318,7 @@ lemma chainComplexMap_comp_singularChainComplexπOfSubset_eq_zero_of_range_subse
 open MonoidalCategory in
 /-- The product `f × g : Z × W ⟶ X × Y` of maps such that `f` lands in `A` or `g` lands in `B`
 sends singular chains to zero in the chains of `X × Y` relative to `A × Y ∪ X × B`. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma chainComplexMap_tensorHom_comp_singularChainComplexπOfSubset_eq_zero
     {X Y Z W : TopCat.{w}} {A : Set X} {B : Set Y} {f : Z ⟶ X} {g : W ⟶ Y}
     (h : Set.range f ⊆ A ∨ Set.range g ⊆ B) :
@@ -362,7 +362,7 @@ lemma homologyMap_singularChainComplexπFst (n : ℕ) :
 
 /-- The map from the singular homology of the ambient space `P.fst` to the relative singular
 homology of `P` is natural in the coefficient object. -/
-@[reassoc, elementwise nosimp]
+@[reassoc, elementwise]
 lemma singularHomologyπFst_coefficient_naturality {M N : C} (φ : M ⟶ N) (n : ℕ) :
     HomologicalComplex.homologyMap
         (((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj P.fst)) n ≫
@@ -516,7 +516,7 @@ lemma homologyMap_eq_singularHomologyπ_comp_excisionIso_inv {X : TopCat.{w}} {A
 into `A'` and `B` into `B'`, the inverse of the excision of `(A, B)` followed by the map
 `(A, A ∩ B) ⟶ (A', A' ∩ B')` of `g` is the map `(X, B) ⟶ (Y, B')` of `g` followed by the inverse
 of the excision of `(A', B')`. -/
-@[reassoc, elementwise nosimp]
+@[reassoc]
 lemma singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap {X Y : TopCat.{w}}
     {A B : Set X} {A' B' : Set Y} (h : interior A ∪ interior B = Set.univ)
     (h' : interior A' ∪ interior B' = Set.univ) (g : X ⟶ Y) (hA : Set.MapsTo g A A')
@@ -536,7 +536,7 @@ variable {R} {R' : C}
 /-- The relative class of a point in zeroth singular homology is natural in the coefficient
 object: the change of coefficients along `φ : R ⟶ R'` sends the class of `x` with coefficient `r`
 to the class of `x` with coefficient `φ r`. -/
-@[reassoc, elementwise nosimp]
+@[reassoc, elementwise]
 lemma singularHomology₀Section_singularHomologyπ_coefficient_naturality (φ : R ⟶ R')
     (P : TopPair.{w}) (x : P.fst) :
     (TauCeti.singularHomology₀Section R x ≫ P.singularHomologyπ R 0) ≫
