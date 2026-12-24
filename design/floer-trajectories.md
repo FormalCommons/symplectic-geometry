@@ -1483,9 +1483,11 @@ solutions of the linear equation.
     target point of the frozen perturbation terms, the structure applied to
     the second one included; the mark terms vanish at `x`, and no term in
     `cov.difference` is needed;
-  - `x.cylinderFiniteTerm w i z`, a continuous linear map from the vectors at the
-    extra marks, the directions `ċ` and the directions `ė` to the tangent
-    space at `x.u (cylinderPoint i z)`: the
+  - `x.cylinderFiniteTerm w i z`, a continuous linear map
+    `((x.extraMarks → E) × (Fin _ → Fin n → ℝ)) × (∀ α : A, α.val.2.E) →L[ℝ] E`
+    from the vectors at the extra marks, the directions `ċ` and the directions
+    `ė` to the tangent space at `x.u (cylinderPoint i z)`, with the tangent
+    spaces read as `E`, so that it has an operator norm: the
     derivative of `x.cylinderOperator w` at fixed `x.u` along
     `(c, e)`, which is a plain derivative since the base point does not
     move, through the structure and the Hamiltonian of the flow line

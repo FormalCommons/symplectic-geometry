@@ -99,26 +99,30 @@ points of the flow lines and directions `ė` of the vectors of the obstruction s
 is the sum of the motion of the structure and the Hamiltonian of the flow line in the direction
 `ċ i` (`cylinderStructureL`), of the frozen perturbation field `x.cylinderFrozenField i z ė` at
 `y`, and of the mark terms in the direction of the velocity of the marks (`cylinderMarkL`)
-(`cylinderFiniteTerm_apply`). -/
+(`cylinderFiniteTerm_apply`). The vectors `vs` and the value are read in `E`, which is each
+tangent space of `M` by definition, so that the map has an operator norm. -/
 def cylinderFiniteTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    (((∀ z : x.extraMarks, TangentSpace I (x.u z)) × (Fin (x.domain.length + 1) → Fin n → ℝ)) ×
-      (∀ α : A, α.val.2.E)) →L[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
+    (((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) →L[ℝ]
+      E :=
   (x.cylinderStructureL w i z).comp
       ((ContinuousLinearMap.proj i).comp
         ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.fst ℝ _ _))) +
-    (LinearMap.toContinuousLinearMap
-      (LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (x.u (x.domain.cylinderPoint i z)) ∘ₗ
+    -- The field is valued in the tangent spaces, which are `E` only by definition, so the type of
+    -- its value at `y` is given.
+    (LinearMap.toContinuousLinearMap (show (∀ α : A, α.val.2.E) →ₗ[ℝ] E from
+      LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (x.u (x.domain.cylinderPoint i z)) ∘ₗ
         x.cylinderFrozenField i z)).comp (ContinuousLinearMap.snd ℝ _ _) +
     (x.cylinderMarkL w i z).comp (ContinuousLinearMap.fst ℝ _ _)
 
 /-- The value of the term of finite rank on a cylinder at `((vs, ċ), ė)`. -/
 @[simp]
 theorem cylinderFiniteTerm_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ)
-    (Q : ((∀ z : x.extraMarks, TangentSpace I (x.u z)) ×
-      (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
+    (Q : ((x.extraMarks → E) × (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
     x.cylinderFiniteTerm w i z Q =
-      x.cylinderStructureL w i z (Q.1.2 i) +
-        x.cylinderFrozenField i z Q.2 (x.u (x.domain.cylinderPoint i z)) +
+      -- The frozen field is valued in the tangent space, which `+` does not identify with `E` by
+      -- itself, so the type of the first sum is given.
+      HAdd.hAdd (α := E) (β := E) (x.cylinderStructureL w i z (Q.1.2 i))
+          (x.cylinderFrozenField i z Q.2 (x.u (x.domain.cylinderPoint i z))) +
         x.cylinderMarkL w i z Q.1 :=
   (rfl)
 
@@ -265,11 +269,14 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) (htor : cov.IsTorsionFree)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderLinearization w v i z =
-      ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z +
-        x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z) +
-        x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.c 0), deriv v.e 0) := by
+      -- The term of finite rank is valued in `E`, which `+` does not identify with the tangent
+      -- space by itself, so the type of the last sum is given.
+      HAdd.hAdd (α := E) (β := E)
+        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+            (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+            (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z +
+          x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z))
+        (x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.c 0), deriv v.e 0)) := by
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).mdifferentiableAt (by simp)
