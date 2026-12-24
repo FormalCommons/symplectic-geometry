@@ -26,8 +26,9 @@ identifications comes from `PLCell.prodComm_face_comp_faceProdIso`, and its squa
 and its naturality from the corresponding identities of `PLCell.prodComm`. The associator
 `SymplecticGeometry.MFSet.prodAssoc Y Z W : (Y.prod Z).prod W ≅ Y.prod (Z.prod W)` acts by the
 reassociation of triples (`Equiv.prodAssoc`) on indices and by `PLCell.prodAssoc` on cells, and
-its inverse by the inverses of both; their compatibility with the face identifications comes from
-`PLCell.prodAssoc_face_comp_faceProdIso` and `PLCell.inv_prodAssoc_face_comp_faceProdIso`. The
+its inverse by the inverses of both; its compatibility with the face identifications comes from
+`PLCell.prodAssoc_face_comp_faceProdIso`. Both isomorphisms are built from their morphisms by
+`SymplecticGeometry.MFSet.isoOfEquiv`, since they are bijective on indices. The
 naturality of the associator, the pentagon identity and the two hexagon identities with the
 symmetry are checked index by index with `MFSet.hom_ext`, from the corresponding identities of
 `PLCell.prodAssoc` and `PLCell.prodComm`. This is the product of MF-sets of Pardon
@@ -343,33 +344,20 @@ private theorem prodComm_faceIso_comp_iso (p : Y.ι × Z.ι)
 variable (Y Z) in
 /-- The **symmetry of the product of MF-sets**, `Y.prod Z ≅ Z.prod Y`: its morphism acts by
 `Prod.swap` on indices and by the symmetries `PLCell.prodComm` of the product cells, and its
-inverse is the symmetry in the other order.
+inverse, given by `SymplecticGeometry.MFSet.isoOfEquiv`, is the symmetry in the other order
+(`SymplecticGeometry.MFSet.prodComm_inv`).
 
 As for `SymplecticGeometry.MFSet.prod`, the body is exposed and `implicit_reducible`, so that the
 isomorphism of cells at an index unfolds to `PLCell.prodComm` when implicit arguments are unified,
 and `simp` can rewrite with `prodComm_hom_iso` and `prodComm_inv_iso` in other files. -/
 @[expose, implicit_reducible]
-def prodComm : Y.prod Z ≅ Z.prod Y where
-  hom :=
+def prodComm : Y.prod Z ≅ Z.prod Y :=
+  isoOfEquiv
     { map := Prod.swap
       iso p := PLCell.prodComm (Y.cell p.1) (Z.cell p.2)
       map_faceIdx := by exact prodComm_map_faceIdx Y Z
       faceIso_comp_iso := by exact prodComm_faceIso_comp_iso Y Z }
-  inv :=
-    { map := Prod.swap
-      iso q := PLCell.prodComm (Z.cell q.1) (Y.cell q.2)
-      map_faceIdx := by exact prodComm_map_faceIdx Z Y
-      faceIso_comp_iso := by exact prodComm_faceIso_comp_iso Z Y }
-  hom_inv_id := hom_ext (fun _ => rfl) fun (p : Y.ι × Z.ι) => by
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the cells of
-    -- `p.swap.swap` and of `p` agree by definition.
-    rw [comp_iso]
-    erw [PLCell.prodComm_comp_prodComm]
-    exact Category.comp_id _
-  inv_hom_id := hom_ext (fun _ => rfl) fun (q : Z.ι × Y.ι) => by
-    rw [comp_iso]
-    erw [PLCell.prodComm_comp_prodComm]
-    exact Category.comp_id _
+    (Equiv.prodComm Y.ι Z.ι) fun p => (Equiv.prodComm_apply p).symm
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets acts on indices by `Prod.swap`. -/
@@ -386,12 +374,6 @@ theorem prodComm_hom_iso (p : Y.ι × Z.ι) :
   (rfl)
 
 variable (Y Z) in
-/-- The inverse of the symmetry of the product of MF-sets is the symmetry in the other order. -/
-@[simp]
-theorem prodComm_inv : (prodComm Y Z).inv = (prodComm Z Y).hom :=
-  (rfl)
-
-variable (Y Z) in
 /-- The inverse of the symmetry of the product of MF-sets acts on indices by `Prod.swap`. It is not
 `@[simp]`, since `simp` proves it by `prodComm_inv` and `prodComm_hom_map`. -/
 theorem prodComm_inv_map (q : Z.ι × Y.ι) : (prodComm Y Z).inv.map q = q.swap :=
@@ -402,8 +384,21 @@ variable (Y Z) in
 the symmetry `PLCell.prodComm` of the cells of `q.1` and `q.2`. -/
 @[simp]
 theorem prodComm_inv_iso (q : Z.ι × Y.ι) :
-    (prodComm Y Z).inv.iso q = PLCell.prodComm (Z.cell q.1) (Y.cell q.2) :=
-  (rfl)
+    (prodComm Y Z).inv.iso q = PLCell.prodComm (Z.cell q.1) (Y.cell q.2) := by
+  unfold prodComm
+  simp only [isoOfEquiv_inv_iso, PLCell.inv_prodComm]
+  -- The `eqToHom` is along an equality of cells of `q` and of `q.swap.swap`, which are the same
+  -- index by definition, so it is closed as an identity.
+  exact Category.id_comp _
+
+variable (Y Z) in
+/-- The inverse of the symmetry of the product of MF-sets is the symmetry in the other order. -/
+@[simp]
+theorem prodComm_inv : (prodComm Y Z).inv = (prodComm Z Y).hom :=
+  hom_ext (fun _ => rfl) fun q => by
+    rw [prodComm_inv_iso, prodComm_hom_iso]
+    -- The `eqToHom` is along `rfl` up to definitional unfolding, as in `prodComm_inv_iso`.
+    exact Category.comp_id _
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets is its own inverse: its square is the identity. -/
@@ -416,7 +411,7 @@ variable (Y Z) in
 /-- The symmetry of the product of MF-sets in one order is the inverse of that in the other. -/
 @[simp]
 theorem prodComm_symm : (prodComm Y Z).symm = prodComm Z Y :=
-  Iso.ext (rfl)
+  Iso.ext (prodComm_inv Y Z)
 
 /-- **Naturality of the symmetry** of the product of MF-sets: for `f : Y ⟶ Y'` and
 `g : Z ⟶ Z'`, `(f × g) ≫ β = β ≫ (g × f)`. -/
@@ -478,83 +473,22 @@ private theorem prodAssoc_faceIso_comp_iso (p : (Y.ι × Z.ι) × W.ι)
   -- the cells by definition (`prod_cell`), but not syntactically.
   rfl
 
-/-- The inverse of the associator of the product of MF-sets sends face indices to face indices. -/
-private theorem prodAssoc_symm_map_faceIdx (q : Y.ι × (Z.ι × W.ι))
-    (s : ((Y.cell q.1).prod ((Z.cell q.2.1).prod (W.cell q.2.2))).Idx) :
-    ((((Y.prod (Z.prod W)).faceIdx q s).1, ((Y.prod (Z.prod W)).faceIdx q s).2.1),
-        ((Y.prod (Z.prod W)).faceIdx q s).2.2) =
-      ((Y.prod Z).prod W).faceIdx ((q.1, q.2.1), q.2.2)
-        ((inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2))).idxIso s) := by
-  rw [PLCell.inv_idxIso]
-  exact Prod.ext
-    (Prod.ext
-      (congrArg (Y.faceIdx q.1)
-        (congrArg Prod.fst (PLCell.fst_prodAssoc_idxIso_symm_apply _ _ _ s)).symm)
-      (congrArg (Z.faceIdx q.2.1)
-        (congrArg Prod.snd (PLCell.fst_prodAssoc_idxIso_symm_apply _ _ _ s)).symm))
-    (congrArg (W.faceIdx q.2.2) (PLCell.snd_prodAssoc_idxIso_symm_apply _ _ _ s).symm)
-
-/-- The inverse of the associator of the product of MF-sets is compatible with the face
-identifications, by `PLCell.inv_prodAssoc_face_comp_faceProdIso` and the naturality of the
-inverse of `PLCell.prodAssoc`. -/
-private theorem prodAssoc_symm_faceIso_comp_iso (q : Y.ι × (Z.ι × W.ι))
-    (s : ((Y.cell q.1).prod ((Z.cell q.2.1).prod (W.cell q.2.2))).Idx) :
-    (Y.prod (Z.prod W)).faceIso q s ≫
-        inv (PLCell.prodAssoc (Y.cell (Y.faceIdx q.1 s.1)) (Z.cell (Z.faceIdx q.2.1 s.2.1))
-          (W.cell (W.faceIdx q.2.2 s.2.2))) =
-      PLCell.Iso.face (inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2))) s ≫
-        ((Y.prod Z).prod W).faceIso ((q.1, q.2.1), q.2.2)
-          ((inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2))).idxIso s) ≫
-        eqToHom (congrArg ((Y.prod Z).prod W).cell
-          (prodAssoc_symm_map_faceIdx Y Z W q s).symm) := by
-  obtain ⟨s₁, ⟨s₂, s₃⟩⟩ := s
-  rw [dcongr_arg (((Y.prod Z).prod W).faceIso ((q.1, q.2.1), q.2.2))
-    ((DFunLike.congr_fun (PLCell.inv_idxIso _) _).trans
-        (PLCell.prodAssoc_idxIso_symm_apply_mk s₁ s₂ s₃) :
-      _ = ((((s₁, s₂) : ((Y.cell q.1).prod (Z.cell q.2.1)).Idx), s₃) :
-        (((Y.cell q.1).prod (Z.cell q.2.1)).prod (W.cell q.2.2)).Idx))]
-  simp only [prod_faceIso, Category.assoc]
-  rw [← Category.id_comp (W.faceIso q.2.2 s₃), ← Category.id_comp (Y.faceIso q.1 s₁)]
-  simp only [PLCell.Iso.prod_comp, Category.assoc]
-  simp only [Category.id_comp]
-  erw [PLCell.prod_prod_comp_inv_prodAssoc,
-    ← PLCell.inv_prodAssoc_face_comp_faceProdIso_assoc (Y.cell q.1) (Z.cell q.2.1)
-      (W.cell q.2.2) s₁ s₂ s₃]
-  simp
-  -- The two sides differ only by the cell of `(q.1, q.2.1)` in `Y.prod Z`, which is the product of
-  -- the cells by definition (`prod_cell`), but not syntactically.
-  rfl
-
 /-- The **associator of the product of MF-sets**, `(Y.prod Z).prod W ≅ Y.prod (Z.prod W)`: its
 morphism acts by `Equiv.prodAssoc` on indices and by the associators `PLCell.prodAssoc` of the
-product cells, and its inverse acts by the inverse of `Equiv.prodAssoc` and by the inverses of
-the associators of cells.
+product cells; its inverse, given by `SymplecticGeometry.MFSet.isoOfEquiv`, acts by the inverse
+of `Equiv.prodAssoc` and by the inverses of the associators of cells.
 
 As for `SymplecticGeometry.MFSet.prodComm`, the body is exposed and `implicit_reducible`, so that
 the isomorphisms of cells at an index unfold to `PLCell.prodAssoc` and its inverse when implicit
 arguments are unified. -/
 @[expose, implicit_reducible]
-def prodAssoc : (Y.prod Z).prod W ≅ Y.prod (Z.prod W) where
-  hom :=
+def prodAssoc : (Y.prod Z).prod W ≅ Y.prod (Z.prod W) :=
+  isoOfEquiv
     { map p := (p.1.1, (p.1.2, p.2))
       iso p := PLCell.prodAssoc (Y.cell p.1.1) (Z.cell p.1.2) (W.cell p.2)
       map_faceIdx := by exact prodAssoc_map_faceIdx Y Z W
       faceIso_comp_iso := by exact prodAssoc_faceIso_comp_iso Y Z W }
-  inv :=
-    { map q := ((q.1, q.2.1), q.2.2)
-      iso q := inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2))
-      map_faceIdx := by exact prodAssoc_symm_map_faceIdx Y Z W
-      faceIso_comp_iso := by exact prodAssoc_symm_faceIso_comp_iso Y Z W }
-  hom_inv_id := hom_ext (fun _ => rfl) fun (p : (Y.ι × Z.ι) × W.ι) => by
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the index reached from `p`
-    -- and back is `((p.1.1, p.1.2), p.2)`, whose cell agrees with that of `p` by definition.
-    rw [comp_iso]
-    erw [IsIso.hom_inv_id (PLCell.prodAssoc (Y.cell p.1.1) (Z.cell p.1.2) (W.cell p.2))]
-    exact Category.comp_id _
-  inv_hom_id := hom_ext (fun _ => rfl) fun (q : Y.ι × (Z.ι × W.ι)) => by
-    rw [comp_iso]
-    erw [IsIso.inv_hom_id (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2))]
-    exact Category.comp_id _
+    (Equiv.prodAssoc Y.ι Z.ι W.ι) fun p => (Equiv.prodAssoc_apply Y.ι Z.ι W.ι p).symm
 
 /-- The associator of the product of MF-sets acts on indices by `Equiv.prodAssoc`. -/
 @[simp]
@@ -581,8 +515,12 @@ the inverse of the associator `PLCell.prodAssoc` of the cells of `q.1`, `q.2.1` 
 @[simp]
 theorem prodAssoc_inv_iso (q : Y.ι × (Z.ι × W.ι)) :
     (prodAssoc Y Z W).inv.iso q =
-      inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2)) :=
-  (rfl)
+      inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2)) := by
+  unfold prodAssoc
+  simp only [isoOfEquiv_inv_iso]
+  -- The `eqToHom` is along an equality of cells of `q` and of the image of
+  -- `((q.1, q.2.1), q.2.2)`, which is `q` by definition, so it is closed as an identity.
+  exact Category.id_comp _
 
 variable {Y Z W} {W' : MFSet.{u}}
 
