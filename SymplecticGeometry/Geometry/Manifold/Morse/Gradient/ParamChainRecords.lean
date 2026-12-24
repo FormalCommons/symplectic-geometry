@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
 
 /-!
 # The gluing through several boxes: the points of a chain on given levels
@@ -17,6 +18,13 @@ critical point of the box otherwise. This file collects these orbits, together w
 points of the boxes, into one set of points, and picks on each level of a family of levels a
 point of that set. The family has the type of the records of `Flow.brokenTrajectorySpace`; where
 the set meets a level in a single point, the value on that level is that point.
+
+When the pieces of the chain either stay on one orbit or break at the critical point of their
+box, and the chain starts in the unstable set of a rest point `p` and ends in the stable set of a
+rest point `r`, these orbits form a broken trajectory from `p` to `r`: a chain of rest points
+joined by trajectories through points of the set, whose orbits contain every point of the set that
+the flow moves. It is built box by box, adding the critical point of a box to the chain of rest
+points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
 
 ## Main definitions
 
@@ -33,6 +41,8 @@ the set meets a level in a single point, the value on that level is that point.
   on the level `lv i`, the value at `i` is such a point.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints_eq`: if moreover only one point of
   `chainOrbits` lies on that level, the value is that point.
+* `SymplecticGeometry.BoxChainData.exists_brokenTrajectory_chainOrbits`: the broken trajectory,
+  in the sense of `Flow.brokenTrajectoryRecords`, that a chain runs along.
 
 ## References
 
@@ -118,6 +128,22 @@ theorem isInvariant_chainOrbits {c : Chains M n}
     ((Flow.isInvariant_orbit _ _ t).union_union (Flow.isInvariant_orbit _ _ t)).union_union
       (by simp [MapsTo, negGradientFlow_eq_self g hf (hc j)]))
 
+/-- The orbits that a chain through `n + 1` boxes runs along: those of the chain through its
+first `n` boxes, the orbits of the entrance and the exit point of its last piece, and the critical
+point of its last box. -/
+theorem chainOrbits_succ (c : Chains M (n + 1)) :
+    D.chainOrbits c = D.chainOrbits (c.1, Fin.init c.2.1, Fin.init c.2.2) ∪
+      ((negGradientFlow g hf).orbit (c.2.2 (Fin.last n)).1 ∪
+        (negGradientFlow g hf).orbit (c.2.2 (Fin.last n)).2 ∪ {D.c (n + 1)}) := by
+  ext m
+  simp only [mem_union, D.mem_chainOrbits_iff, Fin.exists_fin_succ', Flow.mem_orbit_iff,
+    mem_singleton_iff, Fin.val_last, Fin.val_castSucc, Fin.init, or_assoc]
+
+/-- The orbits that a chain runs along contain those of the chain through its first boxes. -/
+theorem chainOrbits_init_subset (c : Chains M (n + 1)) :
+    D.chainOrbits (c.1, Fin.init c.2.1, Fin.init c.2.2) ⊆ D.chainOrbits c :=
+  (D.chainOrbits_succ c).symm ▸ subset_union_left
+
 /-- **The points of a chain on given levels.** For a chain `c` through `n` boxes, levels
 `lv : ι → ℝ` and `a b : ℝ`, the family on the levels in `Ioo a b` (of the type of the points of
 `Flow.brokenTrajectorySpace` for `a = f y` and `b = f x`) whose value at `i` is a point of
@@ -165,6 +191,167 @@ theorem chainLevelPoints_eq {m : M} (hm : m ∈ D.chainOrbits c) (hfm : f m = lv
     D.chainLevelPoints c lv a b i = m :=
   huniq _ (D.chainLevelPoints_mem_chainOrbits ⟨m, hm, hfm⟩)
     (D.apply_chainLevelPoints ⟨m, hm, hfm⟩)
+
+/-- The last point of a chain lies on the orbits that it runs along. -/
+theorem chainEnd_mem_chainOrbits : ∀ {n : ℕ} (c : Chains M n), chainEnd c.1 c.2.2 ∈ D.chainOrbits c
+  | 0, c => by simpa only [chainEnd_zero] using D.fst_mem_chainOrbits c
+  | _ + 1, c => by simpa only [chainEnd_succ] using D.exit_mem_chainOrbits c _
+
+/-- The step of `BoxChainData.exists_brokenTrajectory_chainOrbits`: a broken trajectory from `p`
+through components in `chainOrbits c`, whose last rest point is the start of a trajectory through
+the last point of `c`, such that every point of `chainOrbits c` is a rest point, on the orbit of a
+component, or on the orbit of the last point of `c`. -/
+private theorem exists_brokenTrajectory_chainEnd {p : M} :
+    ∀ {n : ℕ} (c : Chains M n),
+      (∀ j : Fin n, (c.2.2 j).1 = negGradientFlow g hf (D.T j)
+        (chainEnd c.1 fun l : Fin j ↦ c.2.2 (Fin.castLE j.isLt.le l))) →
+      (∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) →
+      (∀ j : Fin n, (∃ t, negGradientFlow g hf t (c.2.2 j).1 = (c.2.2 j).2) ∨
+        (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+          (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))) →
+      c.1 ∈ (negGradientFlow g hf).unstableSet p →
+      ∃ (k : ℕ) (x : Fin (k + 1) → M) (z : Fin k → M), x 0 = p ∧
+        (∀ j t, negGradientFlow g hf t (x j) = x j) ∧ (∀ j : Fin k, x j.castSucc ≠ x j.succ) ∧
+        (∀ j : Fin k, z j ∈ (negGradientFlow g hf).unstableSet (x j.castSucc) ∩
+          (negGradientFlow g hf).stableSet (x j.succ)) ∧
+        (∀ j, z j ∈ D.chainOrbits c) ∧
+        chainEnd c.1 c.2.2 ∈ (negGradientFlow g hf).unstableSet (x (Fin.last k)) ∧
+        ∀ m ∈ D.chainOrbits c, (∀ t, negGradientFlow g hf t m = m) ∨
+          (∃ j t, negGradientFlow g hf t (z j) = m) ∨
+            ∃ t, negGradientFlow g hf t (chainEnd c.1 c.2.2) = m
+  | 0, c, _, _, _, hp =>
+    ⟨0, fun _ ↦ p, Fin.elim0, rfl, fun _ ↦ Flow.fixed_of_mem_unstableSet hp, fun j ↦ j.elim0,
+      fun j ↦ j.elim0, fun j ↦ j.elim0, by simpa only [chainEnd_zero] using hp, fun m hm ↦ by
+        rcases (D.mem_chainOrbits_iff).1 hm with h | ⟨j, -⟩
+        · exact Or.inr (Or.inr (by simpa only [chainEnd_zero] using h))
+        · exact j.elim0⟩
+  | n + 1, c, hT, hcrit, hpiece, hp => by
+    set φ := negGradientFlow g hf
+    -- Points on the orbit of `y` lie on the orbit of every point of that orbit.
+    have shift : ∀ {y y' m : M} {s : ℝ}, φ s y = y' → (∃ t, φ t y = m) → ∃ t, φ t y' = m :=
+      fun {y y' m s} hy ⟨t, ht⟩ ↦ ⟨t - s, by rw [← hy, ← Flow.map_add, sub_add_cancel, ht]⟩
+    obtain ⟨k, x, z, hx0, hxrest, hxne, hz, hzc, he, hcov⟩ :=
+      exists_brokenTrajectory_chainEnd (c.1, Fin.init c.2.1, Fin.init c.2.2)
+        (fun j ↦ hT j.castSucc) (fun j ↦ hcrit j.castSucc) (fun j ↦ hpiece j.castSucc) hp
+    -- The last piece runs from `a = φ (T n) e` to `b`, the last point of `c`.
+    set e := chainEnd c.1 (Fin.init c.2.2)
+    have ha : φ (D.T n) e = (c.2.2 (Fin.last n)).1 := by
+      rw [hT (Fin.last n)]
+      rfl
+    have hb : chainEnd c.1 c.2.2 = (c.2.2 (Fin.last n)).2 := chainEnd_succ _ _
+    have hsrest : ∀ t, φ t (D.c (n + 1)) = D.c (n + 1) :=
+      fun t ↦ negGradientFlow_eq_self g hf (by simpa using hcrit (Fin.last n)) t
+    have hau : (c.2.2 (Fin.last n)).1 ∈ φ.unstableSet (x (Fin.last k)) :=
+      ha ▸ Flow.isInvariant_unstableSet _ _ _ he
+    have hsub := D.chainOrbits_init_subset c
+    have hmem : ∀ m ∈ D.chainOrbits c, m ∈ D.chainOrbits (c.1, Fin.init c.2.1, Fin.init c.2.2) ∨
+        (∃ t, φ t (c.2.2 (Fin.last n)).1 = m) ∨ (∃ t, φ t (c.2.2 (Fin.last n)).2 = m) ∨
+          m = D.c (n + 1) := fun m hm ↦ by
+      simpa only [D.chainOrbits_succ c, mem_union, Flow.mem_orbit_iff, mem_singleton_iff,
+        or_assoc] using hm
+    rcases hpiece (Fin.last n) with ⟨s, hs⟩ | ⟨has, hbu⟩
+    · -- The last piece does not break: the orbit of `e` goes on through `b`.
+      have heb : φ (s + D.T n) e = chainEnd c.1 c.2.2 := by rw [Flow.map_add, ha, hs, hb]
+      refine ⟨k, x, z, hx0, hxrest, hxne, hz, fun j ↦ hsub (hzc j),
+        heb ▸ Flow.isInvariant_unstableSet _ _ _ he, fun m hm ↦ ?_⟩
+      rcases hmem m hm with hm | hm | hm | rfl
+      · rcases hcov m hm with h | h | h
+        · exact Or.inl h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inr (Or.inr (shift heb h))
+      · exact Or.inr (Or.inr (shift (by rw [hs, hb]) hm))
+      · exact Or.inr (Or.inr (hb ▸ hm))
+      · exact Or.inl hsrest
+    by_cases hxs : x (Fin.last k) = D.c (n + 1)
+    · -- The last piece breaks at the last rest point: its entrance point is that rest point.
+      have hac : (c.2.2 (Fin.last n)).1 = D.c (n + 1) := by
+        simp only [Fin.val_last] at has
+        exact eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hxs ▸ hau, has⟩
+      have hec : e = D.c (n + 1) := by
+        rw [← Flow.map_neg_apply_map φ (D.T n) e, ha, hac, hsrest]
+      refine ⟨k, x, z, hx0, hxrest, hxne, hz, fun j ↦ hsub (hzc j),
+        by simpa [hb, hxs] using hbu, fun m hm ↦ ?_⟩
+      rcases hmem m hm with hm | ⟨t, rfl⟩ | hm | rfl
+      · rcases hcov m hm with h | h | ⟨t, rfl⟩
+        · exact Or.inl h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inl fun t' ↦ by rw [hec, hsrest, hsrest]
+      · exact Or.inl fun t' ↦ by rw [hac, hsrest, hsrest]
+      · exact Or.inr (Or.inr (hb ▸ hm))
+      · exact Or.inl hsrest
+    · -- The last piece breaks at a new rest point: prolong the broken trajectory.
+      simp only [Fin.val_last] at has hbu
+      obtain ⟨hxne', hz'⟩ := Flow.chain_snoc hxne hz hxs ⟨hau, has⟩
+      refine ⟨k + 1, Fin.snoc x (D.c (n + 1)), Fin.snoc z (c.2.2 (Fin.last n)).1,
+        by rw [← Fin.castSucc_zero, Fin.snoc_castSucc, hx0], fun j ↦ ?_, hxne', hz', fun j ↦ ?_,
+        by rwa [Fin.snoc_last, hb], fun m hm ↦ ?_⟩
+      · induction j using Fin.lastCases with
+        | last => simpa only [Fin.snoc_last] using hsrest
+        | cast j => simpa only [Fin.snoc_castSucc] using hxrest j
+      · induction j using Fin.lastCases with
+        | last => simpa only [Fin.snoc_last] using D.entrance_mem_chainOrbits c (Fin.last n)
+        | cast j => simpa only [Fin.snoc_castSucc] using hsub (hzc j)
+      rcases hmem m hm with hm | hm | hm | rfl
+      · rcases hcov m hm with h | ⟨j, h⟩ | h
+        · exact Or.inl h
+        · exact Or.inr (Or.inl ⟨j.castSucc, by simpa only [Fin.snoc_castSucc] using h⟩)
+        · exact Or.inr (Or.inl ⟨Fin.last k, by simpa only [Fin.snoc_last] using shift ha h⟩)
+      · exact Or.inr (Or.inl ⟨Fin.last k, by simpa only [Fin.snoc_last] using hm⟩)
+      · exact Or.inr (Or.inr (hb ▸ hm))
+      · exact Or.inl hsrest
+
+/-- **The broken trajectory that a chain runs along.** Let `c` be a chain through `n` boxes whose
+entrance points are the images under the transitions `negGradientFlow g hf (D.T j)` of the last
+points of the shorter chains, whose boxes sit at critical points `D.c (j + 1)`, and each of whose
+pieces either runs along one orbit or enters the box in the stable set and leaves it in the
+unstable set of `D.c (j + 1)`. If `c` starts in the unstable set of `p` and ends in the stable set
+of `r`, there is a broken trajectory from `p` to `r`, as in `Flow.brokenTrajectoryRecords`: a
+chain of rest points `p = x 0, …, x k = r`, consecutive ones distinct, joined by trajectories
+through points `z j`. Its components `z j` lie in `BoxChainData.chainOrbits c`, and every point of
+`chainOrbits c` is a rest point or lies on the orbit of some `z j`. -/
+theorem exists_brokenTrajectory_chainOrbits {c : Chains M n}
+    (hT : ∀ j : Fin n, (c.2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd c.1 fun l : Fin j ↦ c.2.2 (Fin.castLE j.isLt.le l)))
+    (hcrit : ∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hpiece : ∀ j : Fin n, (∃ t, negGradientFlow g hf t (c.2.2 j).1 = (c.2.2 j).2) ∨
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+        (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    {p r : M} (hp : c.1 ∈ (negGradientFlow g hf).unstableSet p)
+    (hr : chainEnd c.1 c.2.2 ∈ (negGradientFlow g hf).stableSet r) :
+    ∃ (k : ℕ) (x : Fin (k + 1) → M) (z : Fin k → M), x 0 = p ∧ x (Fin.last k) = r ∧
+      (∀ j t, negGradientFlow g hf t (x j) = x j) ∧ (∀ j : Fin k, x j.castSucc ≠ x j.succ) ∧
+      (∀ j : Fin k, z j ∈ (negGradientFlow g hf).unstableSet (x j.castSucc) ∩
+        (negGradientFlow g hf).stableSet (x j.succ)) ∧
+      (∀ j, z j ∈ D.chainOrbits c) ∧
+      ∀ m ∈ D.chainOrbits c, (∀ t, negGradientFlow g hf t m = m) ∨
+        ∃ j t, negGradientFlow g hf t (z j) = m := by
+  obtain ⟨k, x, z, hx0, hxrest, hxne, hz, hzc, he, hcov⟩ :=
+    D.exists_brokenTrajectory_chainEnd c hT hcrit hpiece hp
+  by_cases hxr : x (Fin.last k) = r
+  · -- The last point of `c` joins `r` to itself, so it is `r`.
+    have her : chainEnd c.1 c.2.2 = r :=
+      eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hxr ▸ he, hr⟩
+    refine ⟨k, x, z, hx0, hxr, hxrest, hxne, hz, hzc, fun m hm ↦ ?_⟩
+    rcases hcov m hm with h | h | ⟨t, rfl⟩
+    · exact Or.inl h
+    · exact Or.inr h
+    · exact Or.inl fun t' ↦ by
+        rw [her, Flow.fixed_of_mem_stableSet hr, Flow.fixed_of_mem_stableSet hr]
+  · -- Otherwise the last point of `c` is the component of a last trajectory, to `r`.
+    obtain ⟨hxne', hz'⟩ := Flow.chain_snoc hxne hz hxr ⟨he, hr⟩
+    refine ⟨k + 1, Fin.snoc x r, Fin.snoc z (chainEnd c.1 c.2.2),
+      by rw [← Fin.castSucc_zero, Fin.snoc_castSucc, hx0], Fin.snoc_last _ _, fun j ↦ ?_, hxne',
+      hz', fun j ↦ ?_, fun m hm ↦ ?_⟩
+    · induction j using Fin.lastCases with
+      | last => simpa only [Fin.snoc_last] using Flow.fixed_of_mem_stableSet hr
+      | cast j => simpa only [Fin.snoc_castSucc] using hxrest j
+    · induction j using Fin.lastCases with
+      | last => simpa only [Fin.snoc_last] using D.chainEnd_mem_chainOrbits c
+      | cast j => simpa only [Fin.snoc_castSucc] using hzc j
+    rcases hcov m hm with h | ⟨j, h⟩ | h
+    · exact Or.inl h
+    · exact Or.inr ⟨j.castSucc, by simpa only [Fin.snoc_castSucc] using h⟩
+    · exact Or.inr ⟨Fin.last k, by simpa only [Fin.snoc_last] using h⟩
 
 end BoxChainData
 
