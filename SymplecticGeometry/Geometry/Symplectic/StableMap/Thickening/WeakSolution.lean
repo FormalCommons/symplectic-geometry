@@ -18,14 +18,13 @@ import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
 
 /-!
 # The graph coordinates in isothermal charts are weak Cauchy–Riemann solutions
-
-Let `c k → c₀` be a sequence of presented maps over a finite set `A` of data (in the graph
-topology of `Thickening/Presented.lean`), and let the graph coordinates of `c₀` along a fibre
-chart `σ α`, read in charts (`PresentedMap.graphCoordInCharts`), satisfy at a point `w₀` the
-hypotheses of `PresentedMap.exists_isOpen_eventually_forall_graphCoordInCharts`. This
-file reads them, for all but finitely many `k`, in isothermal charts `ε k` of the fibre
-structures over the points `(c k).b α`, and shows that they then have every property that Tau
-Ceti's compactness theorems for the Cauchy–Riemann equation ask of a sequence:
+Let `c k → c₀` be a sequence of presented maps over a finite set `A` of data (in the graph topology
+of `Thickening/Presented.lean`), and let the graph coordinates of `c₀` along a fibre chart `σ α`,
+read in charts (`PresentedMap.graphCoordInCharts`), satisfy at a point `w₀` the hypotheses of
+`PresentedMap.exists_isOpen_eventually_forall_graphCoordInCharts`. This file reads them, for all but
+finitely many `k`, in isothermal charts `ε k` of the fibre structures over the points
+`((c k).presentation α).b`, and shows that they then have every property that Tau Ceti's compactness
+theorems for the Cauchy–Riemann equation ask of a sequence:
 
 * `PresentedMap.exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm`, in the namespace
   `SymplecticGeometry.StableMap`:
@@ -52,7 +51,7 @@ nearby maps in it; `SymplecticGeometry.StableMap.exists_contDiff_cutoff_skewStru
 cuts off the skew structures at the parameters `(c k).chartParameter b₀`, which converge by
 `PresentedMap.continuousOn_chartParameter`, outside it. The isothermal charts are those of
 `NodalCurveFamily.exists_isothermal_charts_verticalStructureInChart_tendstoUniformlyOn`
-along the converging points `(c k).b α`.
+along the converging points `((c k).presentation α).b`.
 `PresentedMap.isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm` shows, for one map `c` and one
 such chart, with `TauCeti.isWeakCauchyRiemannOn_comp_symm_of_isComplexLinear`, that the map read
 in it is a weak solution; it is applied to `c₀` and to each `c (k + N)`. The uniform convergence
@@ -104,7 +103,7 @@ namespace PresentedMap
 
 omit [TopologicalSpace P] in
 /-- The graph coordinates of one presented map `c`, read in a `C¹` chart `e` of `ℂ`
-with invertible derivatives that carry the fibre structure over `c.b α` to
+with invertible derivatives that carry the fibre structure over `(c.presentation α).b` to
 multiplication by `i`, are a weak solution, for every exponent, on an open set `T` in the target
 of `e`, of the homogeneous equation for a field `J` on `(A → ℂ) × F`. This holds if `e⁻¹` maps
 `T` into a set `U` on which the graph coordinates are smooth and holomorphic from the fibre
@@ -118,14 +117,14 @@ theorem isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm [FiniteDimensional �
     {c : PresentedMap Jfam β A} {U : Set ℂ}
     (hU : ∀ w ∈ U, ContDiffAt ℝ ∞ (c.graphCoordInCharts α (σ α) R y₀) w ∧
       IsComplexLinear (α.val.chart.family.verticalStructureInChart (σ α)
-          (c.b α) w).toLinearMap
+          (c.presentation α).b w).toLinearMap
         (skewStructureInCharts Jfam σ b₀ y₀ (c.chartParameter b₀)
           (c.graphCoordInCharts α (σ α) R y₀ w)).toLinearMap
         (fderiv ℝ (c.graphCoordInCharts α (σ α) R y₀) w).toLinearMap)
     {e : OpenPartialHomeomorph ℂ ℂ} (he : ContDiffOn ℝ 1 e e.source)
     (heinv : ∀ z ∈ e.source, (fderiv ℝ e z).IsInvertible)
     (hej : ∀ z ∈ e.source, ∀ v, fderiv ℝ e z (α.val.chart.family.verticalStructureInChart (σ α)
-      (c.b α) z v) = Complex.I * fderiv ℝ e z v)
+      (c.presentation α).b z v) = Complex.I * fderiv ℝ e z v)
     {T : TopologicalSpace.Opens ℂ} (hT : (T : Set ℂ) ⊆ e.target) (hTU : MapsTo e.symm T U)
     {J : (A → ℂ) × F → (A → ℂ) × F →L[ℝ] (A → ℂ) × F}
     (hJ : ∀ w ∈ (T : Set ℂ), J (c.graphCoordInCharts α (σ α) R y₀ (e.symm w)) =
@@ -198,7 +197,7 @@ there are partial homeomorphisms `ε₀`, `ε k` of `ℂ`, an open set `T` and f
 
 * `ε₀` and every `ε k` have one source containing `w₀`, are `C¹` there, and the `ε k` converge to
   `ε₀` with their derivatives uniformly on it; their derivatives carry the fibre structure read in
-  `σ α` over `c₀.b α`, resp. over `(c (k + N)).b α`, to
+  `σ α` over `(c₀.presentation α).b`, resp. over `((c (k + N)).presentation α).b`, to
   multiplication by `i`;
 * `T` contains `ε₀ w₀` and lies in the targets of `ε₀` and of every `ε k`, the inverses are `C¹`
   on `T`, and they converge to `ε₀⁻¹` with their derivatives uniformly on `T`;
@@ -219,20 +218,20 @@ theorem exists_isWeakCauchyRiemannOn_graphCoordInCharts_comp_symm
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : PresentedMap Jfam β A} {w₀ : ℂ}
-    (hw : (c₀.b α, w₀) ∈ (σ α).source)
+    (hw : ((c₀.presentation α).b, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (c₀.graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, c₀.b γ ∈
+    (hb : ∀ γ, (c₀.presentation γ).b ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (c₀.graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source)
     {c : ℕ → PresentedMap Jfam β A} (hc : Tendsto c atTop (𝓝 c₀)) :
     ∃ (N : ℕ) (ε₀ : OpenPartialHomeomorph ℂ ℂ) (ε : ℕ → OpenPartialHomeomorph ℂ ℂ),
       w₀ ∈ ε₀.source ∧ ContDiffOn ℝ 1 ε₀ ε₀.source ∧
       (∀ z ∈ ε₀.source, ∀ v, fderiv ℝ ε₀ z (α.val.chart.family.verticalStructureInChart (σ α)
-        (c₀.b α) z v) = Complex.I * fderiv ℝ ε₀ z v) ∧
+        (c₀.presentation α).b z v) = Complex.I * fderiv ℝ ε₀ z v) ∧
       (∀ k, (ε k).source = ε₀.source ∧ ContDiffOn ℝ 1 (ε k) ε₀.source ∧
         ∀ z ∈ ε₀.source, ∀ v, fderiv ℝ (ε k) z (α.val.chart.family.verticalStructureInChart
-          (σ α) ((c (k + N)).b α) z v) = Complex.I * fderiv ℝ (ε k) z v) ∧
+          (σ α) ((c (k + N)).presentation α).b z v) = Complex.I * fderiv ℝ (ε k) z v) ∧
       TendstoUniformlyOn (fun k ↦ ⇑(ε k)) ε₀ atTop ε₀.source ∧
       TendstoUniformlyOn (fun k ↦ fderiv ℝ (ε k)) (fderiv ℝ ε₀) atTop ε₀.source ∧
       ∃ T : TopologicalSpace.Opens ℂ, ε₀ w₀ ∈ T ∧ (T : Set ℂ) ⊆ ε₀.target ∧
@@ -342,10 +341,10 @@ theorem exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : PresentedMap Jfam β A} {w₀ : ℂ}
-    (hw : (c₀.b α, w₀) ∈ (σ α).source)
+    (hw : ((c₀.presentation α).b, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (c₀.graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, c₀.b γ ∈
+    (hb : ∀ γ, (c₀.presentation γ).b ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (c₀.graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source)
     {c : ℕ → PresentedMap Jfam β A} (hc : Tendsto c atTop (𝓝 c₀)) :
@@ -438,10 +437,10 @@ theorem continuousAt_fderiv_graphCoordInCharts
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : PresentedMap Jfam β A} {w₀ : ℂ}
-    (hw : (c₀.b α, w₀) ∈ (σ α).source)
+    (hw : ((c₀.presentation α).b, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (c₀.graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, c₀.b γ ∈
+    (hb : ∀ γ, (c₀.presentation γ).b ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (c₀.graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source) :
     ContinuousAt (fun q : PresentedMap Jfam β A × ℂ ↦

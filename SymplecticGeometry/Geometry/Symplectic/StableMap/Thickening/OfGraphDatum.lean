@@ -47,8 +47,8 @@ data is not empty (`SymplecticGeometry.StableMap.ThickenedMap.finite_aut`).
   on the parameter, `Homeomorph.piUnique` through `Homeomorph.compactsCongr` on the compact
   part, and the unique point of the obstruction space.
 * `SymplecticGeometry.StableMap.GraphDatum.toPresentedMap d`: the presented map over `{δ₀}` with
-  the smooth nodal map and the parameter of `x`, the marking, point of the base and isomorphism of
-  `d`, and the vector `0`. Its equation is the pseudoholomorphy of `x`, as for
+  the smooth nodal map and the parameter of `x`, the presentation `d` of its curve in `c`, and
+  the vector `0`. Its equation is the pseudoholomorphy of `x`, as for
   `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`; here `h` comes from the stability of
   the fibres of `c` (`IsStableDomainCurve.two_lt_two_mul_add_add`).
 * `SymplecticGeometry.StableMap.PresentedMap.toThickenedMap`: the thickened map over `{δ}` with
@@ -160,10 +160,7 @@ pseudoholomorphy of `x`. -/
   toSmoothNodalMap := x.toSmoothNodalMap
   p := x.p
   e _ := 0
-  marking := uniqueElim d.marking
-  marking_point_inl := Unique.forall_iff.mpr (by exact d.marking_point_inl)
-  b := uniqueElim d.b
-  φ := uniqueElim (by exact d.φ)
+  presentation := uniqueElim (by exact d)
   delbar_add_sum_eq_zero z := by
     simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
       add_zero, x.isPrestableMap.delbar_eq_zero z, ContinuousLinearMap.toLinearMap_zero]
@@ -180,29 +177,11 @@ theorem toPresentedMap_p : d.toPresentedMap.p = x.p :=
 theorem toPresentedMap_e : d.toPresentedMap.e = 0 :=
   (rfl)
 
-/-- The marking of `d.toPresentedMap` at its datum is that of `d`. -/
+/-- The presentation of the curve of `d.toPresentedMap` in the chart of its datum is `d`. -/
 @[simp]
-theorem toPresentedMap_marking_mk :
-    d.toPresentedMap.marking ⟨_, Finset.mem_singleton_self _⟩ = d.marking :=
+theorem toPresentedMap_presentation_mk :
+    d.toPresentedMap.presentation ⟨_, Finset.mem_singleton_self _⟩ = d :=
   (rfl)
-
-/-- The point of the base of `d.toPresentedMap` at its datum is that of `d`. -/
-@[simp]
-theorem toPresentedMap_b_mk : d.toPresentedMap.b ⟨_, Finset.mem_singleton_self _⟩ = d.b :=
-  (rfl)
-
-/-- The isomorphism of `d.toPresentedMap` at its datum is that of `d`. -/
-@[simp]
-theorem toPresentedMap_φ_mk : d.toPresentedMap.φ ⟨_, Finset.mem_singleton_self _⟩ = d.φ :=
-  (rfl)
-
-/-- The point that `d.toPresentedMap` assigns in the chart of its datum is the point that `d`
-assigns in `c`. -/
-@[simp]
-theorem chartPoint_toPresentedMap_mk (w : Σ i, x.curve.X i) :
-    d.toPresentedMap.chartPoint ⟨_, Finset.mem_singleton_self _⟩ w = d.chartPoint w := by
-  exact (PresentedMap.chartPoint_def d.toPresentedMap _ w).trans
-    ((c.pointOf_def d.φ w).symm.trans (congrFun d.chartPoint_def w).symm)
 
 /-- **The graph of the presented map of a datum** is the image of the graph of the datum under
 `chartGraphHomeomorph`. -/
@@ -216,7 +195,9 @@ theorem graph_toPresentedMap [TopologicalSpace P] :
   congr 1
   funext w
   refine Prod.ext (rfl) ((Homeomorph.piUnique _).eq_symm_apply.mpr ?_)
-  exact d.chartPoint_toPresentedMap_mk w
+  -- At its unique datum, the presentation of `d.toPresentedMap` is `d`, over the curve of
+  -- `d.toPresentedMap`, which is that of `x` by definition.
+  exact congrArg (·.chartPoint w) d.toPresentedMap_presentation_mk
 
 end GraphDatum
 
@@ -275,34 +256,28 @@ theorem toThickenedMap_p : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).p = y
 theorem toThickenedMap_e : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).e = 0 :=
   funext fun _ ↦ ThickenedMap.ofDelbarEqZero_e ..
 
--- The families of `toThickenedMap` are `uniqueElim` of `m'`, `b` and `φ`, so at the
--- default element `⟨δ, Finset.mem_singleton_self δ⟩` of `{δ}` they are these by `rfl`.
+-- The family of presentations of `toThickenedMap` is `uniqueElim` of the one given by `m'`, `b`
+-- and `φ`, so at the default element `⟨δ, Finset.mem_singleton_self δ⟩` of `{δ}` it is that one
+-- by `rfl`.
 
-/-- The marking of `y.toThickenedMap …` at its datum is `m'`. -/
+/-- The presentation of `y.toThickenedMap …` at its datum is the one given by `m'`, `b` and
+`φ`. -/
 @[simp]
-theorem toThickenedMap_marking_mk :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).marking ⟨δ, Finset.mem_singleton_self δ⟩ = m' :=
-  (rfl)
-
-/-- The point of the base of `y.toThickenedMap …` at its datum is `b`. -/
-@[simp]
-theorem toThickenedMap_b_mk :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).b ⟨δ, Finset.mem_singleton_self δ⟩ = b :=
-  (rfl)
-
-/-- The isomorphism of `y.toThickenedMap …` at its datum is `φ`. -/
-@[simp]
-theorem toThickenedMap_φ_mk :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).φ ⟨δ, Finset.mem_singleton_self δ⟩ = φ :=
+theorem toThickenedMap_presentation_mk :
+    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).presentation ⟨δ, Finset.mem_singleton_self δ⟩ =
+      ⟨m', hm₁, b, φ⟩ :=
   (rfl)
 
 /-- The point that `y.toThickenedMap …` assigns to `z` in the chart of its datum is the point of
 the fibre over `b` that `φ` gives to `z`. -/
-@[simp]
 theorem chartPoint_toThickenedMap_mk (z : Σ i, y.curve.X i) :
-    (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).chartPoint ⟨δ, Finset.mem_singleton_self δ⟩ z =
-      δ.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) :=
-  (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).chartPoint_def _ z
+    ((y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).presentation
+        ⟨δ, Finset.mem_singleton_self δ⟩).chartPoint z =
+      δ.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) := by
+  rw [toThickenedMap_presentation_mk]
+  -- The presentation is over the curve of `y.toThickenedMap …`, which is that of `y` by
+  -- definition, so `chartPoint_apply` applies to it up to unfolding.
+  exact CurveChart.Presentation.chartPoint_apply (C := y.curve) _ z
 
 /-- **The class of the thickened map for one datum of a presented map is in the zero set** of
 every `A'`: its vector vanishes. -/
@@ -411,9 +386,9 @@ theorem exists_continuousAt_toThickenedMap
     exact (toThickenedMap_e ..).symm
   -- The image in the chart of `δ` of `s y` is the image of that of `y` under a map `Ψ'` that
   -- reads the coordinate at `γ₀` through the map of the transition `t`, and that is continuous
-  -- on the set `S` of pairs `(y, q)` with `y ∈ O` and `q` over `y.b γ₀`.
+  -- on the set `S` of pairs `(y, q)` with `y ∈ O` and `q` over `(y.presentation γ₀).b`.
   let S : Set (PresentedMap Jfam β A × (M × ((a : A) → a.val.chart.X))) :=
-    {p | p.1 ∈ O ∧ γ₀.val.chart.family.proj (p.2.2 γ₀) = p.1.b γ₀}
+    {p | p.1 ∈ O ∧ γ₀.val.chart.family.proj (p.2.2 γ₀) = (p.1.presentation γ₀).b}
   let Ψ : S → M × ((γ : ({δ} : Finset (Datum I M g n))) → γ.val.chart.X) := fun p ↦
     (p.val.2.1, (Homeomorph.piUnique fun γ : ({δ} : Finset (Datum I M g n)) ↦ γ.val.chart.X).symm
       (t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hOt _ p.property.1⟩, p.val.2.2 γ₀), p.property.2⟩))
@@ -442,7 +417,7 @@ theorem exists_continuousAt_toThickenedMap
     refine congrArg Set.range (funext fun (w : Σ i, y.curve.X i) ↦ ?_)
     have hH := hyS _ (y.mk_mem_chartImage w)
     -- The curve of `Y y hyO` is that of `y` by definition, so `w` is a point of both.
-    change _ = Ψ' y (y.u w, fun α ↦ y.chartPoint α w)
+    change _ = Ψ' y (y.u w, fun α ↦ (y.presentation α).chartPoint w)
     rw [show Ψ' y _ = Ψ ⟨_, hH⟩ from dite_eq_left hH]
     refine Prod.ext (congrFun (toThickenedMap_u ..) w) (funext fun γ ↦ ?_)
     obtain rfl : γ = ⟨δ, Finset.mem_singleton_self δ⟩ := Subsingleton.elim _ _
@@ -450,7 +425,8 @@ theorem exists_continuousAt_toThickenedMap
     rw [AuxiliaryIso.trans_apply]
     refine ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hOt y hyO⟩
       (y.newMarkingIso γ₀ (hpos y hyO) w)).trans (congrArg t.fibreMap (Subtype.ext
-        (a2 := ⟨(⟨_, hOt y hyO⟩, y.chartPoint γ₀ w), y.proj_chartPoint γ₀ w⟩)
+        (a2 := ⟨(⟨_, hOt y hyO⟩, (y.presentation γ₀).chartPoint w),
+            (y.presentation γ₀).proj_chartPoint w⟩)
         (Prod.ext rfl (y.fibreHomeomorph_mk_newMarkingIso γ₀ _ w))))).trans ?_
     -- `⟨δ, _⟩` is the default point of `{δ}`, at which `Homeomorph.piUnique` evaluates.
     exact ((Homeomorph.piUnique fun γ : ({δ} : Finset (Datum I M g n)) ↦

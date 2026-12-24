@@ -220,11 +220,11 @@ data, and the cobordism argument for the independence of $J$.
   footprint maps $\psi_{\varnothing\{\alpha\}}$ from the zero sets of the
   one-element thickened spaces, which uses a divisor instead of chosen
   points to pick the extra marks on nearby curves. `Gromov.lean` proves
-  that the two agree under `DeligneMumfordHypothesis g n`, with the
-  universal curve read through the charts of `DomainCurve.lean`, and,
-  for the inclusion of Pardon's sets in the Gromov neighbourhoods, under
-  the hypotheses of *Every Gromov neighbourhood contains one of Pardon's
-  sets* (*`Gromov.lean`*), which take a family of charts `𝒰`: at every
+  that the two agree, with the universal curve read through the charts
+  of `DomainCurve.lean`, under the hypotheses of *Every Gromov
+  neighbourhood contains one of Pardon's sets* (*`Gromov.lean`*), which
+  take a family of charts `𝒰`; the base is indexed by charts of `𝒰`
+  with unfoldings and rigid data in them: at every
   stable map, Pardon's sets form a basis of the neighbourhood filter
   (`StableMap.nhds_hasBasis_graph`), so the definition is the plan's.
 
@@ -1087,14 +1087,14 @@ differentiated in the base.
      diffeomorphism between open sets of the two fibres.
    - For a presented map `x` (step 3 of *Every Gromov neighbourhood
      contains one of Pardon's sets*), `PresentedMap.chartRead x α :
-     α.val.chart.Y → M`: at a point `y` over `x.b α` that is not a node,
+     α.val.chart.Y → M`: at a point `y` over `(x.presentation α).b` that is not a node,
      the first coordinate of the unique point of `x.chartImage` whose
      `α`-coordinate is `incl y`; elsewhere any fixed value.
      `PresentedMap.chartRead_eq_of_chartPoint_eq`: `x.chartRead α y = x.u z`
-     when `x.chartPoint α z = incl y`. A point `c` of `thickened A` is read
+     when `(x.presentation α).chartPoint z = incl y`. A point `c` of `thickened A` is read
      through `thickened.toPresented A c`, whose point of the base
-     `(thickened.toPresented A c).b α` is that of every representative
-     (`thickened.b_toPresented_mk`). In
+     `((thickened.toPresented A c).presentation α).b` is that of every representative
+     (`thickened.b_presentation_toPresented_mk`). In
      `Thickening/ChartRead.lean`, which imports
      `Thickening/Presented.lean` and `StableMap/FibreChart.lean`.
    - `PresentedMap.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`,
@@ -1102,13 +1102,13 @@ differentiated in the base.
      `Thickening/FibreRegularity.lean`, which imports
      `Thickening/ChartRead.lean`: for `α ∈ A`, a presented map `x₀`, a
      trivialization `σ` as above with source `V ×ˢ D`, where
-     `b₀ := x₀.b α ∈ V`,
+     `b₀ := (x₀.presentation α).b ∈ V`,
      an open set `Z` of the normalization of
      `x₀`, off the flag points, whose image under
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
-     normalizations that `x₀.φ α` gives) lies in that of `σ`,
+     normalizations that `(x₀.presentation α).φ` gives) lies in that of `σ`,
      the map `f (c, z) := c.chartRead α (fiberTransport σ
-     (c.b α) (lift z))` on `PresentedMap Jfam β A × Σ i, C i` has, at every
+     ((c.presentation α).b) (lift z))` on `PresentedMap Jfam β A × Σ i, C i` has, at every
      `(x₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
      `(x₀, z₀)` whose derivatives, in tangent coordinates, are continuous
      at `(x₀, z₀)`. At `c = x₀` the slice is `x₀.u` near `z₀`, so its
@@ -1443,7 +1443,7 @@ definition of the Gromov topology.
      except `isTransverse` and `range_marking_point_inr`, so that the
      marking at `γ` is any marking by `Fin n ⊕ Fin γ.val.r` extending
      the ordered marks, with `PresentedMap.ext`,
-     `PresentedMap.chartPoint`, `PresentedMap.chartImage` and
+     `PresentedMap.chartImage` and
      `PresentedMap.graph`, to
      `P × Compacts (M × ((γ : A) → γ.val.chart.X)) × ((γ : A) → γ.val.E)`,
      whose lift to the classes is `graph Jfam β A`.
@@ -1530,12 +1530,12 @@ definition of the Gromov topology.
      `toThickenedMap` of `y`. Its fields come from
      `PresentedMap.exists_transition_newMarkingIso` at `γ₀`: the marking
      `newMarking` at the points over `ζ · y`, the point `t.base` of the
-     transition `t` at `(y.b γ₀, ζ · y)`, and the isomorphism
+     transition `t` at `((y.presentation γ₀).b, ζ · y)`, and the isomorphism
      `newMarkingIso` followed by `t.iso`. Continuity at `y₀`: the
      parameter is that of `y`, the vector is `0`, and the image in the
      chart of `δ` is the image of `y.chartImage` under
-     `(m, q) ↦ (m, t.fibreMap ((y.b γ₀, ζ · y), q γ₀))`, defined
-     and continuous on the pairs with `q γ₀` over `y.b γ₀`, so
+     `(m, q) ↦ (m, t.fibreMap (((y.presentation γ₀).b, ζ · y), q γ₀))`, defined
+     and continuous on the pairs with `q γ₀` over `(y.presentation γ₀).b`, so
      `TopologicalSpace.Compacts.continuousAt_of_coe_eq_image_of_continuousWithinAt`
      applies, as in `thickened.continuousAt_extend`. The open-map clause
      of `DeligneMumfordHypothesis` and the unfoldings of either chart are
@@ -1763,7 +1763,7 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
    `b_eq_of_hom`: `ThickenedMap.subsingleton_aut (x : ThickenedMap Jfam β A)
    (hA : A.Nonempty) : Subsingleton (Aut x)`. It holds for every
    thickened map over a nonempty set of data: for a datum `α` of `A`,
-   an automorphism `f` satisfies `x.chartPoint α (f w) = x.chartPoint α w`
+   an automorphism `f` satisfies `(x.presentation α).chartPoint (f w) = (x.presentation α).chartPoint w`
    (`chartPoint_map_hom_apply`); since `φ α` is an isomorphism and
    `fibreHomeomorph` is injective, the glued homeomorphism of `f` is the
    identity, so `f` is the identity (`Iso.gluedCurveHomeomorph_injective`,
