@@ -621,10 +621,8 @@ theorem faceProdVertexEmb_trans_faceVertexEmb (s : X.Idx) (t : Y.Idx) :
         (((X.faceVertexEmb s).prodMap (Y.faceVertexEmb t)).congr toLex toLex) =
       (X.prod Y).faceVertexEmb ((s, t) : (X.prod Y).Idx) :=
   Function.Embedding.ext fun v ↦
-    (congrArg toLex (Prod.ext
-      ((faceVertexEmb_apply _).trans (faceProdVertexEmb_apply_fst_coe X Y s t v))
-      ((faceVertexEmb_apply _).trans (faceProdVertexEmb_apply_snd_coe X Y s t v)))).trans
-        (faceVertexEmb_apply v).symm
+    (DFunLike.congr_fun (OrderedTriangulation.restrictProdVertexEmb_trans_congr_prodMap _ _ _ _ _ _
+      _ _) v).trans (faceVertexEmb_apply v).symm
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` is strictly increasing:
 both orders are lexicographic, and the vertices of the faces carry the orders of the vertices of

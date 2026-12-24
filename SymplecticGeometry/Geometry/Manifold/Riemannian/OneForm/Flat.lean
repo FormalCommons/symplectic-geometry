@@ -44,8 +44,8 @@ linear map, not a smooth form.
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
-  Springer, 2018, Chapter 2 (the musical isomorphisms).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Graduate Texts in
+  Mathematics 176, Springer, 2018, Chapter 2 (the musical isomorphisms).
 -/
 
 public section
