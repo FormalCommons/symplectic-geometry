@@ -77,7 +77,7 @@ exponential weight at the ends; the library asks instead for smooth variations t
   lies in `M × S¹ × Δᵏ` for an injective `e`, and is the map of `x` read through the face at
   `τ = 0` (`Variation.sphereFaceMap_zero`).
 * `Floer.ThickenedTrajectory.Variation.const x`: the constant variation, whose variation of `u`
-  vanishes (`Variation.cylinderVariation_const`).
+  vanishes (`Variation.mapVariation_const`, `Variation.cylinderVariation_const`).
 
 ## References
 
@@ -310,27 +310,6 @@ theorem continuousAt_inCoordinates_toEndomorphism_J_flowLine (i : Fin (x.domain.
     (γ := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) hc.continuousAt
     (v.contMDiff_u_apply _).continuous.continuousAt
 
-/-! ### The variation of the map on the cylinders -/
-
-/-- **The variation of the map on a cylinder**: at the point `(s, t)` of the cylinder `i`, the
-derivative at `τ = 0` of `τ ↦ u τ (cylinderPoint i (s, t))`, Tau Ceti's variation field of the
-family on the cylinder, a tangent vector of `M` at the point of `x.u`. -/
-def cylinderVariation (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
-  familyVariationField I (fun τ z ↦ v.u τ (x.domain.cylinderPoint i z)) 0 z
-
-theorem cylinderVariation_def (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    v.cylinderVariation i z =
-      familyVariationField I (fun τ z ↦ v.u τ (x.domain.cylinderPoint i z)) 0 z :=
-  (rfl)
-
-/-- The variation of the map at a point of a cylinder is the velocity at `0` of the curve of its
-values there. -/
-theorem cylinderVariation_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    v.cylinderVariation i z =
-      Manifold.curveVelocity I (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) 0 := by
-  rw [cylinderVariation_def, familyVariationField_apply]
-
 /-! ### The variation of the map at a point -/
 
 /-- **The variation of the map at a point** `z` of the punctured domain: the derivative at
@@ -354,12 +333,6 @@ theorem mapVariation_eq_mfderiv (z : x.domain.punctured) :
     v.mapVariation z = mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 (1 : ℝ) := by
   rw [mapVariation_apply, Manifold.curveVelocity_apply]
 
-/-- On a cylinder, the variation of the map at a point is the variation of the map on that
-cylinder. -/
-theorem mapVariation_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    v.mapVariation (x.domain.cylinderPoint i z) = v.cylinderVariation i z := by
-  rw [mapVariation_apply, cylinderVariation_apply]
-
 /-- At a point `z` of the punctured domain, the curve `τ ↦ u τ z` has derivative at `0` the map
 `t ↦ t • v.mapVariation z`. -/
 theorem hasMFDerivAt_u_apply (z : x.domain.punctured) :
@@ -368,13 +341,41 @@ theorem hasMFDerivAt_u_apply (z : x.domain.punctured) :
   rw [mapVariation_apply]
   exact Manifold.hasMFDerivAt_curveVelocity ((v.contMDiff_u_apply z).mdifferentiableAt (by simp))
 
+/-! ### The variation of the map on the cylinders -/
+
+/-- **The variation of the map on a cylinder**: at the point `(s, t)` of the cylinder `i`, the
+variation of the map at the point `cylinderPoint i (s, t)` of the punctured domain, the
+derivative at `τ = 0` of `τ ↦ u τ (cylinderPoint i (s, t))`, a tangent vector of `M` at the point
+of `x.u`. -/
+def cylinderVariation (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
+  v.mapVariation (x.domain.cylinderPoint i z)
+
+theorem cylinderVariation_def (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    v.cylinderVariation i z = v.mapVariation (x.domain.cylinderPoint i z) :=
+  (rfl)
+
+/-- On a cylinder, the variation of the map at a point is the variation of the map on that
+cylinder. -/
+@[simp]
+theorem mapVariation_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    v.mapVariation (x.domain.cylinderPoint i z) = v.cylinderVariation i z :=
+  (rfl)
+
+/-- The variation of the map at a point of a cylinder is the velocity at `0` of the curve of its
+values there. -/
+theorem cylinderVariation_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    v.cylinderVariation i z =
+      Manifold.curveVelocity I (fun τ ↦ v.u τ (x.domain.cylinderPoint i z)) 0 := by
+  rw [cylinderVariation_def, mapVariation_apply]
+
 /-- **Decay of a variation.** On each cylinder, the variation of the map tends to the zero
 section of the tangent bundle of `M` as `|s| → ∞`. -/
 theorem tendsto_cylinderVariation (i : Fin (x.domain.length + 1)) :
     Tendsto (fun z : ℝ × ℝ ↦
         (⟨x.u (x.domain.cylinderPoint i z), v.cylinderVariation i z⟩ : TangentBundle I M))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝ˢ (range (zeroSection E (TangentSpace I)))) :=
-  v.tendsto_cylinder i
+  (v.tendsto_cylinder i).congr fun z ↦ by rw [cylinderVariation_apply, familyVariationField_apply]
 
 /-! ### The family read through a face on a cylinder -/
 
@@ -587,9 +588,15 @@ theorem flowLine_const (τ : ℝ) : (const x).flowLine τ = x.flowLine := by
 
 /-- The variation of the map of the constant variation vanishes. -/
 @[simp]
+theorem mapVariation_const (z : x.domain.punctured) : (const x).mapVariation z = 0 := by
+  rw [mapVariation_def]
+  exact familyVariationField_eq_zero (Eventually.of_forall fun _ ↦ rfl)
+
+/-- The variation of the map of the constant variation vanishes on each cylinder. -/
+@[simp]
 theorem cylinderVariation_const (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    (const x).cylinderVariation i z = 0 :=
-  familyVariationField_eq_zero (Eventually.of_forall fun _ ↦ rfl)
+    (const x).cylinderVariation i z = 0 := by
+  rw [cylinderVariation_def, mapVariation_const]
 
 end Variation
 
