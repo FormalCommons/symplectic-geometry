@@ -228,6 +228,12 @@ theorem chainLevelPoints_def (c : Chains M n) (lv : ι → ℝ) (a b : ℝ) :
         @Classical.epsilon M ⟨c.1⟩ fun m ↦ m ∈ D.chainOrbits c ∧ f m = lv i :=
   (rfl)
 
+/-- The points of a chain on given levels depend on the data only through the critical points
+`D.c` of its boxes: data `D'` with the same critical points give the same points. -/
+theorem chainLevelPoints_eq_of_c_eq {D' : BoxChainData g hf} (h : D'.c = D.c) (c : Chains M n)
+    (lv : ι → ℝ) (a b : ℝ) : D'.chainLevelPoints c lv a b = D.chainLevelPoints c lv a b := by
+  rw [chainLevelPoints_def, chainLevelPoints_def, chainOrbits_def, chainOrbits_def, h]
+
 variable {c : Chains M n} {lv : ι → ℝ} {a b : ℝ} {i : lv ⁻¹' Ioo a b}
 
 /-- If some point of the orbits that a chain runs along lies on the level `lv i`, the point of the
