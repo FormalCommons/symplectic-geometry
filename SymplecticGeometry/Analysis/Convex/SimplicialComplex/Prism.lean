@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
-import Mathlib.Analysis.Convex.Combination
+import SymplecticGeometry.Analysis.Convex.Combination
 import SymplecticGeometry.Analysis.Convex.Intrinsic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
@@ -67,12 +67,6 @@ section AtLevel
 
 variable {𝕜 E : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [AddCommGroup E]
   [Module 𝕜 E]
-
-/-- The convex hull of the copy of a set `s` at height `c` in `E × 𝕜` is the copy of the convex
-hull of `s`. -/
-theorem convexHull_image_prodMk_left (s : Set E) (c : 𝕜) :
-    convexHull 𝕜 ((fun x => (x, c)) '' s) = convexHull 𝕜 s ×ˢ {c} := by
-  rw [← prod_singleton, convexHull_prod, convexHull_singleton]
 
 namespace Geometry.SimplicialComplex
 
