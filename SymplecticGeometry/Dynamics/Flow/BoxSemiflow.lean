@@ -44,8 +44,6 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   and backward in time over `[0, 1]`, and
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_apply_neg`: at each point of the box,
   `s ↦ Φ (-s) q` is continuous on `[0, 1]`.
-* `SymplecticGeometry.IsBoxLocalFlow.fst_apply_neg_eq_zero`: its time-`(-s)` maps, `0 < s ≤ 1`,
-  keep the unstable axis.
 * `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
   a semiflow on the box of `Eᵤ × Eₛ`.
 * `SymplecticGeometry.IsBoxSemiflow.forall_mem_Icc_of_step`: induction along the semiflow in
@@ -72,12 +70,12 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   law across signs at `x`, if the orbit of `x` over `[t, 0]` lies in the box, then `Φ (-t)`
   carries `Φ t x` back to `x`, and `Φ t x` has its orbit in the box over `[0, T - t]` whenever
   the orbit of `x` lies in the box over `[0, T]`.
-* `SymplecticGeometry.eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball`: short negative
-  times at a point `x` of the open box satisfy the hypothesis of the previous lemma, and
-  `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact` is
-  the same with one time bound for all points of a compact set inside the open box;
-  `IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`
-  is the latter for a flow on the box over the times `[-1, 1]`.
+* `SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`:
+  short negative times, with one bound for all points of a compact set inside the open box,
+  satisfy the hypothesis of the previous lemma; the lemma of the same name in the namespace
+  `SymplecticGeometry.IsBoxLocalFlow`,
+  `IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`,
+  is the same for a flow on the box over the times `[-1, 1]`.
 
 ## References
 
@@ -371,36 +369,6 @@ theorem eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact
   exact ⟨hback, forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem (h₀ x hx) (hadd x hx) ht0
     hback⟩
 
-/-- **Moving a point of the open box back for a short time.** Let `Φ 0` fix `x`, let the group
-law `Φ (a + b) x = Φ a (Φ b x)` hold for all real times `a`, `b` such that `Φ b x` lies in the box
-of radius `r` in both factors, and let `s ↦ Φ (-s) x` be continuous within `[0, 1]` at `0`. If
-`x` lies in the open box, then for every `t ≤ 0` close enough to `0`:
-* the orbit of `x` over `[t, 0]` lies in the box;
-* the orbit of `Φ t x` over `[0, -t]` lies in the box;
-* `Φ (-t)` carries `Φ t x` back to `x`;
-* for every `T` such that the orbit of `x` over `[0, T]` lies in the box, the orbit of `Φ t x`
-  over `[0, T - t]` lies in the box.
-
-This is the case `K = {x}` of
-`SymplecticGeometry.eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact`. -/
-theorem eventually_forall_flow_mem_and_flow_neg_flow_eq_of_mem_ball {x : Eₛ × Eᵤ}
-    (h₀ : Φ 0 x = x)
-    (hadd : ∀ a b : ℝ,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
-    (hcont : ContinuousWithinAt (fun s ↦ Φ (-s) x) (Icc 0 1) 0)
-    (hx : x ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
-    ∀ᶠ t in 𝓝 (0 : ℝ), t ≤ 0 →
-      (∀ u ∈ Icc t 0, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-      (∀ u ∈ Icc 0 (-t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-      Φ (-t) (Φ t x) = x ∧
-      ∀ T : ℝ, (∀ u ∈ Icc 0 T, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-        ∀ u ∈ Icc 0 (T - t), Φ u (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
-  refine (eventually_forall_mem_forall_flow_mem_and_flow_neg_flow_eq_of_isCompact
-    isCompact_singleton (singleton_subset_iff.2 hx) (fun _ h ↦ h ▸ h₀) (fun _ h ↦ h ▸ hadd)
-    fun y hy ↦ ?_).mono fun t ht ht0 ↦ ht ht0 x rfl
-  rw [mem_singleton_iff.1 hy]
-  exact hcont.prod_singleton_right
-
 /-- **A flow on the box over the times `[-1, 1]`.** On the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`,
 `Φ 0` is the identity; `Φ (a + b) x = Φ a (Φ b x)` for all real `a`, `b` and every point `x` of
 the box such that `Φ b x` lies in the box; `(t, x) ↦ Φ t x` is continuous on `[-1, 1]` times the
@@ -462,13 +430,6 @@ theorem continuousOn_neg (hΦ : IsBoxLocalFlow Φ r) :
   hΦ.continuousOn.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn
     fun p hp ↦ ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2],
       hp.2⟩
-
-/-- The time-`(-s)` maps of a flow on the box, `0 < s ≤ 1`, keep the unstable axis `x = 0`. -/
-theorem fst_apply_neg_eq_zero (hΦ : IsBoxLocalFlow Φ r) :
-    ∀ s ∈ Ioc (0 : ℝ) 1, ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      q.1 = 0 → (Φ (-s) q).1 = 0 := fun s hs ⟨x, y⟩ hq hx ↦ by
-  dsimp only at hx; subst hx
-  exact hΦ.fst_apply_zero_left (-s) ⟨neg_le_neg hs.2, by linarith [hs.1]⟩ y hq.2
 
 /-- At each point `q` of the box, `s ↦ Φ (-s) q` is continuous on `[0, 1]`. -/
 theorem continuousOn_apply_neg (hΦ : IsBoxLocalFlow Φ r) {q : Eₛ × Eᵤ}

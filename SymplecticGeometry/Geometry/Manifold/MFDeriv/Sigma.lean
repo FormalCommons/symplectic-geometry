@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import TauCeti.Geometry.Manifold.ContMDiff.Sigma
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Derivatives of maps out of and into a disjoint union
@@ -73,9 +74,7 @@ theorem mfderiv_sigma (F : (Σ i, M i) → N) {i : ι} (x : M i) :
   by_cases h : MDifferentiableAt I I' (F ∘ Sigma.mk i) x
   · simp only [mfderiv, mdifferentiableAt_sigma_iff.2 h, h, ↓reduceIte,
       writtenInExtChartAt_sigma, extChartAt_sigmaMk_apply]
-    -- The two sides differ only in `tangentSpaceCastModel` at `⟨i, x⟩` and at `x`, which are
-    -- both the identity of `E`.
-    rfl
+    rw [tangentSpaceCastModel_symm_comp_comp, tangentSpaceCastModel_symm_comp_comp]
   · simp only [mfderiv, mt mdifferentiableAt_sigma_iff.1 h, h, ↓reduceIte]
     -- Both sides are the zero map, at tangent spaces that are both `E` and `E'` by definition.
     rfl

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Gro
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Open
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
+import SymplecticGeometry.Topology.Maps.Open
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
@@ -76,10 +77,12 @@ that point is taken off before it is applied and put back after
 (`Continuous.nonemptyCompacts_map'`). Keeping only the extra marks `e i` is then an open map on
 `restrictMarksSet e` (`markedThickenedModuli.isOpenMap_restrictMarks`): a nearby class with
 fewer marks gets back the forgotten marks from a stable tree near the marked domain
-(`MarkedThickenedTrajectory.exists_restrictMarks_eq`).
+(`MarkedThickenedTrajectory.exists_restrictMarks_eq`). As for
+`Floer.markedModuli.isOpenMap_restrictMarks`, these steps are the hypotheses of the criterion
+`IsOpenMap.of_isInducing_prodMk_of_exists_lift`.
 
-These follow the proofs of `Floer.markedModuli.isInducing_restrictMarks_markedDomain` and
-`Floer.markedModuli.isOpenMap_restrictMarks`, also in
+The inducing property follows the proof of
+`Floer.markedModuli.isInducing_restrictMarks_markedDomain`, in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff`, with the labels `pos` and the
 point `x.e` of the obstruction spaces added.
 
@@ -88,7 +91,8 @@ from one class with more marks (`markedThickenedModuli.exists_restrictMarks_eq_a
 `MarkedThickenedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). The merged marked
 thickened trajectory is built on the domain of one representative, with the marks of the other
 carried over by the isomorphism of domains and the two families merged
-(`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`). Its labels `pos` lie in the
+(`MarkedPreTrajectory.exists_extendMarks_of_iso`, from
+`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`). Its labels `pos` lie in the
 ranges of both embeddings: the isomorphism carries the mark of each extra mark of a datum in one
 representative to that of the other, and the merged marks are pairwise distinct. These proofs
 adapt `Floer.MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso` and
@@ -409,37 +413,16 @@ theorem exists_restrictMarks_eq_and_nonempty_iso {s : ℕ}
       (hz' : (z.toMarkedPreTrajectory.markedDomain.reindex (markLabelEmbedding e')).IsStable),
       z.restrictMarks e hpos hz = x ∧ Nonempty (x' ⟶ z.restrictMarks e' hpos' hz') ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
-  -- `z` has the thickened trajectory of `x`. Its extra marks are the points of the domain of `x`
-  -- that carry an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of
-  -- domains `F`.
-  set F := PreTrajectory.Iso.domainIso f.val.hom
-  have hP (l : Fin 2) :
-      x.marks.point (.inl l) = (x'.marks.map F.toIso).point (.inl l) := by
-    rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marks_point_inl, x.marks_point_inl]
-    exact (TreeCurve.Iso.apply_point _ l).symm
-  obtain ⟨k, e, e', R, hRe, hRe', he⟩ := x.marks.exists_reindex_sumMap_eq_and_eq _ hP
-  replace hRe : R.reindex (markLabelEmbedding e) = x.marks := hRe
-  have hRe'' (l) : F (x'.marks.point l) = (R.reindex (markLabelEmbedding e')).point l := by
-    rw [markLabelEmbedding, hRe', Marking.point_map, AuxiliaryIso.coe_toIso]
-  -- The domain with all these marks is stable, since it is with fewer of them.
-  have hst : (x.domain.toTreeCurve.withMarking R).IsStable := by
-    refine TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e) ?_
-    rw [TreeCurve.reindex_withMarking, hRe]
-    exact x.isStable_markedDomain
-  -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
-  have hz' : ((x.extendMarks R hRe hst).toMarkedPreTrajectory.markedDomain.reindex
-      (markLabelEmbedding e')).IsStable := by
-    rw [toMarkedPreTrajectory_extendMarks, MarkedPreTrajectory.markedDomain_extendMarks,
-      TreeCurve.reindex_withMarking]
-    exact (TreeCurve.Iso.mk' (C := x'.toMarkedPreTrajectory.markedDomain)
-      (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
-      fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
+  -- `z` has the thickened trajectory of `x`, with the merged marks (`exists_extendMarks_of_iso`).
+  obtain ⟨k, e, e', R, hRe, hst, hRe'', hz', he⟩ :=
+    x.toMarkedPreTrajectory.exists_extendMarks_of_iso x'.toMarkedPreTrajectory f.val.hom
+  rw [← toMarkedPreTrajectory_extendMarks] at hz'
   have hz : ((x.extendMarks R hRe hst).toMarkedPreTrajectory.markedDomain.reindex
       (markLabelEmbedding e)).IsStable := by
     rw [toMarkedPreTrajectory_extendMarks]
     exact MarkedPreTrajectory.isStable_reindex_markedDomain_extendMarks hRe hst
   -- The mark of `x` of the label `pos ⟨α, i⟩` and the mark of `x'` of the same datum carried over
-  -- by `F` are the same point of the domain, so they have the same label in `R`.
+  -- by the isomorphism of domains of `f` are one point, so they have the same label in `R`.
   have hpos (a : Σ α : A, Fin α.val.2.r) : e (x.pos a) = e' (x'.pos a) := by
     obtain ⟨α, i⟩ := a
     refine Sum.inr_injective (R.point_injective ?_)
@@ -619,6 +602,19 @@ theorem graph_snd_restrictMarks
   exact MarkedThickenedTrajectory.graph_restrictMarks (mk_mem_restrictMarksSet_iff.1 hc).1
     (mk_mem_restrictMarksSet_iff.1 hc).2
 
+/-- **Keeping some extra marks keeps the vectors of the obstruction spaces** of a class, since it
+keeps the thickened trajectory of a representative
+(`MarkedThickenedTrajectory.toThickenedTrajectory_restrictMarks`). -/
+@[simp]
+theorem obsVector_restrictMarks
+    (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰) (A := A) e) :
+    obsVector (restrictMarks c) = obsVector (c : markedThickenedModuli σ p q β h 𝔰 A r') := by
+  obtain ⟨c, hc⟩ := c
+  induction c using ind with | h x => ?_
+  rw [restrictMarks_mk, obsVector_mk, obsVector_mk]
+  exact congrArg ThickenedTrajectory.e
+    (MarkedThickenedTrajectory.toThickenedTrajectory_restrictMarks _ _)
+
 /-- **The classes whose kept marks are stable and contain the marks of the data form an open
 set.** Whether the kept marks are stable depends only on the point of the marked domain
 (`StableCurve.TreeCurve.toModuli_mem_reindexStableLocus_iff`), so this condition is the preimage
@@ -669,36 +665,6 @@ theorem continuous_restrictMarks :
 
 open Topology
 
-/-- All points of the compact set of the graph of a class have the same last component, the point
-`x.e` of the obstruction spaces of any representative `x`
-(`MarkedThickenedTrajectory.coe_graph`). -/
-private theorem snd_snd_eq_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
-    {y y' : Moduli (Option (Fin 2 ⊕ Fin r')) ×
-      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
-    (hy : y ∈ (graph c).2) (hy' : y' ∈ (graph c).2) : y.2.2 = y'.2.2 := by
-  induction c using ind with | h x => ?_
-  rw [graph_mk, ← SetLike.mem_coe, MarkedThickenedTrajectory.coe_graph] at hy hy'
-  obtain ⟨_, -, rfl⟩ := hy
-  obtain ⟨_, -, rfl⟩ := hy'
-  rfl
-
-/-- The compact set of the graph of a class is the set of its points without their last
-component, each completed by the last component `y₀.2.2` of any one of its points `y₀`
-(`snd_snd_eq_of_mem_graph`). -/
-private theorem coe_graph_snd_eq_image {c : markedThickenedModuli σ p q β h 𝔰 A r'}
-    {y₀ : Moduli (Option (Fin 2 ⊕ Fin r')) ×
-      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
-    (hy₀ : y₀ ∈ (graph c).2) :
-    ((graph c).2 : Set _) = (fun z : Moduli (Option (Fin 2 ⊕ Fin r')) ×
-        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (z.1, z.2, y₀.2.2)) ''
-      ((fun y : Moduli (Option (Fin 2 ⊕ Fin r')) ×
-        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E) ↦
-          (y.1, y.2.1)) '' (graph c).2) := by
-  rw [image_image]
-  refine ((image_congr fun y hy ↦ ?_).trans (image_id _)).symm
-  have := snd_snd_eq_of_mem_graph hy₀ hy
-  exact Prod.ext rfl (Prod.ext rfl this)
-
 /-- **The kept marks and the domain determine the topology** near a class whose kept marks are
 stable and contain the marks of the data: on the open set `restrictMarksSet e`, the Gromov
 topology is induced by the map that sends a class to the class with only the extra marks `e i`
@@ -741,35 +707,21 @@ theorem isInducing_restrictMarks_markedDomain :
     convert this using 1
     · exact funext fun c ↦ (comp_graph_fst_restrictMarks c).symm
     · exact congrArg 𝓝 (comp_graph_fst_restrictMarks _).symm
-  -- The projection forgetting the vectors of the obstruction spaces, the vectors, and the compact
-  -- sets without the vectors, for the classes with `r'` and with `m` extra marks.
+  -- The projection forgetting the vectors of the obstruction spaces, and the compact sets without
+  -- the vectors, for the classes with `r'` and with `m` extra marks.
   let π (k : ℕ) := fun y : Moduli (Option (Fin 2 ⊕ Fin k)) ×
     (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E) ↦ (y.1, y.2.1)
   have hπ (k : ℕ) : Continuous (π k) := by fun_prop
   let K (k : ℕ) (c : markedThickenedModuli σ p q β h 𝔰 A k) := (graph c).2.map (π k) (hπ k)
   have hKc (k : ℕ) : Continuous (K k) := (hπ k).nonemptyCompacts_map.comp
     (continuous_snd.comp continuous_graph)
-  let v (c : markedThickenedModuli σ p q β h 𝔰 A m) : (α : A) → α.val.2.E :=
-    (graph c).2.nonempty.some.2.2
-  have hv : Continuous v := TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq
-    (continuous_snd.comp continuous_graph) (continuous_snd.comp continuous_snd)
-    fun c _ hy ↦ snd_snd_eq_of_mem_graph hy (graph c).2.nonempty.some_mem
-  -- The compact set of the graph of a class is the one without the vectors, with the vector of
+  -- The compact set of the graph of a class is the one without the vectors, with the vectors of
   -- the class with fewer marks added.
   have hG (c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h) (𝔰 := 𝔰)
       (A := A) e) : (graph (c : markedThickenedModuli σ p q β h 𝔰 A r')).2 =
-        (K r' c).map (fun z ↦ (z.1, z.2, v (restrictMarks c))) (by fun_prop) := by
-    obtain ⟨y₀, hy₀⟩ := (graph (c : markedThickenedModuli σ p q β h 𝔰 A r')).2.nonempty
-    have hy₁ : Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id y₀ ∈
-        (graph (restrictMarks c)).2 := by
-      rw [graph_snd_restrictMarks, ← SetLike.mem_coe, TopologicalSpace.NonemptyCompacts.coe_map]
-      exact mem_image_of_mem _ hy₀
-    refine TopologicalSpace.NonemptyCompacts.ext ?_
-    have hv₀ : y₀.2.2 = v (restrictMarks c) :=
-      snd_snd_eq_of_mem_graph hy₁ (graph (restrictMarks c)).2.nonempty.some_mem
-    rw [TopologicalSpace.NonemptyCompacts.coe_map, TopologicalSpace.NonemptyCompacts.coe_map]
-    conv_lhs => rw [coe_graph_snd_eq_image hy₀]
-    simp only [π, hv₀]
+        (K r' c).map (fun z ↦ (z.1, z.2, obsVector (restrictMarks c))) (by fun_prop) := by
+    rw [obsVector_restrictMarks]
+    exact graph_snd_eq_map_obsVector _
   -- The compact sets without the vectors converge, since their images under forgetting marks do.
   have hKl : Filter.Tendsto (fun c : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h)
       (𝔰 := 𝔰) (A := A) e ↦ K r' (c : markedThickenedModuli σ p q β h 𝔰 A r'))
@@ -802,8 +754,8 @@ theorem isInducing_restrictMarks_markedDomain :
   rw [show (graph (mk x)).2 = _ from hG ⟨mk x, hc⟩]
   exact ((Continuous.nonemptyCompacts_map' (f := Prod.fst)
     (g := fun (q : _ × ((α : A) → α.val.2.E)) z ↦ (z.1, z.2, q.2)) continuous_fst
-      (by fun_prop)).tendsto (K r' (mk x), v (restrictMarks ⟨mk x, hc⟩))).comp
-        (hKl.prodMk_nhds ((hv.tendsto _).comp hR))
+      (by fun_prop)).tendsto (K r' (mk x), obsVector (restrictMarks ⟨mk x, hc⟩))).comp
+        (hKl.prodMk_nhds ((continuous_obsVector.tendsto _).comp hR))
 
 /-- **Extra marks can be followed: keeping only some of the extra marks is an open map** on the
 open set of classes whose kept marks are stable and contain the marks of the data. In other words,
@@ -818,37 +770,37 @@ stable curves sends neighbourhoods of the point of the marked domain to neighbou
 (`StableCurve.image_forget_mem_nhds`). So the point of the marked domain of a nearby `(y, P')` is
 obtained by forgetting marks from the point of a stable tree `C` near that of `(x, P ⊔ Q)`, and
 the marks of `C` carried to the domain of `y` give `Q'`
-(`MarkedThickenedTrajectory.exists_restrictMarks_eq`). -/
+(`MarkedThickenedTrajectory.exists_restrictMarks_eq`). These three steps are the hypotheses of
+the criterion `IsOpenMap.of_isInducing_prodMk_of_exists_lift`. -/
 theorem isOpenMap_restrictMarks :
     IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) (β := β) (h := h)
       (𝔰 := 𝔰) (A := A) e → _) := by
-  refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
-  obtain ⟨c, hc⟩ := c
-  induction c using ind with | h x => ?_
-  have h' := (restrictMarks ⟨mk x, hc⟩).three_le_card
-  -- A neighbourhood `V × W` of the class with fewer marks and of the point of the marked domain
-  -- whose preimage lies in `U`.
-  rw [isInducing_restrictMarks_markedDomain.nhds_eq_comap, Filter.mem_comap] at hU
-  obtain ⟨t, ht, htU⟩ := hU
-  obtain ⟨V, hV, W, hW, hVW⟩ := mem_nhds_prod_iff.1 ht
-  -- The point of the marked domain lies in the open set where the kept marks stay stable.
-  have hxS : markedDomain (mk x) ∈ reindexStableLocus (markLabelEmbedding e) := by
-    rw [markedDomain_mk, TreeCurve.toModuli_mem_reindexStableLocus_iff]
-    exact (mk_mem_restrictMarksSet_iff.1 hc).2
-  have hWS := image_forget_mem_nhds (markLabelEmbedding e) h' hxS
-    (Filter.inter_mem hW ((isOpen_reindexStableLocus _).mem_nhds hxS))
-  rw [← markedDomain_restrictMarks ⟨mk x, hc⟩] at hWS
-  refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
-  rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
-  induction d using ind with | h y => ?_
-  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-  have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
-  rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
-  obtain ⟨z, hpos, hz, hzy, hzC⟩ := MarkedThickenedTrajectory.exists_restrictMarks_eq y hC h hwd
-  refine ⟨⟨mk z, mk_mem_restrictMarksSet hpos hz⟩, htU (hVW ⟨?_, ?_⟩), ?_⟩
-  · simpa only [restrictMarks_mk, hzy] using hdV
-  · simpa only [markedDomain_mk, hzC] using hwW
-  · simp only [restrictMarks_mk, hzy]
+  -- Without three labels there is no class with fewer marks, and nothing to show.
+  obtain h' | h' := le_or_gt 3 (Fintype.card (Fin 2 ⊕ Fin m))
+  swap
+  · intro U _
+    convert isOpen_empty
+    exact eq_empty_of_forall_notMem fun d _ ↦ absurd d.three_le_card (by omega)
+  refine .of_isInducing_prodMk_of_exists_lift (p := StableCurve.forget (markLabelEmbedding e) h')
+    (T := reindexStableLocus (markLabelEmbedding e)) isInducing_restrictMarks_markedDomain
+    continuous_markedDomain (fun c s hs ↦ ?_) fun d w hwS hwd ↦ ?_
+  · -- The point of the marked domain lies in the open set where the kept marks stay stable.
+    obtain ⟨c, hc⟩ := c
+    induction c using ind with | h x => ?_
+    have hxS : markedDomain (mk x) ∈ reindexStableLocus (markLabelEmbedding e) := by
+      rw [markedDomain_mk, TreeCurve.toModuli_mem_reindexStableLocus_iff]
+      exact (mk_mem_restrictMarksSet_iff.1 hc).2
+    rw [markedDomain_restrictMarks]
+    exact image_forget_mem_nhds _ _ hxS (Filter.inter_mem hs
+      ((isOpen_reindexStableLocus _).mem_nhds hxS))
+  · -- The marks of a stable tree over the marked domain of `d` give back the forgotten marks.
+    induction d using ind with | h y => ?_
+    obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+    have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
+    rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
+    obtain ⟨z, hpos, hz, hzy, hzC⟩ := MarkedThickenedTrajectory.exists_restrictMarks_eq y hC h hwd
+    exact ⟨⟨mk z, mk_mem_restrictMarksSet hpos hz⟩, by simp only [restrictMarks_mk, hzy],
+      by simp only [markedDomain_mk, hzC]⟩
 
 /-! ### Merging two markings of one thickened trajectory -/
 

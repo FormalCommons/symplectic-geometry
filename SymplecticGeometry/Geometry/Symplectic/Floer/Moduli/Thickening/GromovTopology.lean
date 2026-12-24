@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
+import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
 # Marked thickened Floer trajectories and the Gromov topology
@@ -97,7 +98,10 @@ class. The proof that the pair determines the class follows
   the extra marks (`MarkedPreTrajectory.KeepsExtraMarks`).
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso.ofMarkedDomainIso`: the isomorphism of
   marked thickened trajectories with the same labels `pos` and the same vectors `e` given by an
-  isomorphism of their marked domains that intertwines their maps `w`.
+  isomorphism of their marked domains that intertwines their maps `w`. It is built by
+  `MarkedThickenedTrajectory.toThickenedTrajectoryHom`: the arrow of thickened trajectories, for
+  any numbers of extra marks, of an arrow of pre-trajectories that keeps the extra marks of the
+  data.
 * `SymplecticGeometry.Floer.markedThickenedModuli`: their isomorphism classes, an abbreviation
   for `CategoryTheory.Groupoid.IsoClasses`.
 * `SymplecticGeometry.Floer.thickenedModuli.forgetMarks`: the map from these classes to the
@@ -106,6 +110,9 @@ class. The proof that the pair determines the class follows
   trajectory, and `SymplecticGeometry.Floer.markedThickenedModuli.graph`, the pair of the labels
   `pos` and the graph of a class, which induces the instance
   `TopologicalSpace (markedThickenedModuli σ p q β h 𝔰 A r')`.
+* `SymplecticGeometry.Floer.markedThickenedModuli.obsVector`: the vectors of the obstruction
+  spaces of a class, the last component of every point of its graph, which depend continuously
+  on the class (`markedThickenedModuli.continuous_obsVector`).
 * `SymplecticGeometry.Floer.thickenedModuli.instTopologicalSpace`: the Gromov topology on the
   thickened space.
 * The actions of `(α : A) → Equiv.Perm (Fin α.val.2.r)` on marked thickened trajectories and on
@@ -552,47 +559,74 @@ theorem exists_val_attachedIndex_eq_iff (α : A) (i : ℕ) :
   obtain ⟨k, hk⟩ := (x.start_le_and_lt_stop_iff α ⟨i, by have := (x.stop α).isLt; lia⟩).1 hi
   exact ⟨k, congrArg Fin.val hk⟩
 
+section DomainIso
+
+variable {x} {s : ℕ} {y : MarkedThickenedTrajectory σ p q β h 𝔰 A s}
+
+/-- An isomorphism of the domains that carries each extra mark of each datum of `x` to that of
+`y` keeps the cylinders of the segment of each datum, as intervals of natural numbers
+(`exists_val_attachedIndex_eq_iff`, `TrajectoryDomain.attachedIndex_vertexEquiv`). -/
+private theorem Ico_start_stop_eq_of_domainIso (f : x.domain.toTreeCurve.Iso y.domain.toTreeCurve)
+    (hf : ∀ α k, f (x.marks.point (.inr (x.pos ⟨α, k⟩))) = y.marks.point (.inr (y.pos ⟨α, k⟩)))
+    (α : A) : Ico (y.start α : ℕ) (y.stop α) = Ico (x.start α : ℕ) (x.stop α) := by
+  ext i
+  rw [mem_Ico, mem_Ico, ← exists_val_attachedIndex_eq_iff, ← exists_val_attachedIndex_eq_iff]
+  simp only [← hf, ← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply,
+    TrajectoryDomain.attachedIndex_vertexEquiv, TrajectoryDomain.val_cylinderIndexEquiv_apply]
+
+/-- **An isomorphism of the domains keeps the starts of the segments** when it carries each extra
+mark of each datum of `x` to that of `y`. -/
+theorem val_start_eq_of_domainIso (f : x.domain.toTreeCurve.Iso y.domain.toTreeCurve)
+    (hf : ∀ α k, f (x.marks.point (.inr (x.pos ⟨α, k⟩))) = y.marks.point (.inr (y.pos ⟨α, k⟩)))
+    (α : A) : (y.start α : ℕ) = x.start α :=
+  ((Ico_eq_Ico_iff (.inl (Fin.lt_def.1 (y.start_lt_stop α)))).1
+    (Ico_start_stop_eq_of_domainIso f hf α)).1
+
+/-- **An isomorphism of the domains keeps the stops of the segments** when it carries each extra
+mark of each datum of `x` to that of `y`. -/
+theorem val_stop_eq_of_domainIso (f : x.domain.toTreeCurve.Iso y.domain.toTreeCurve)
+    (hf : ∀ α k, f (x.marks.point (.inr (x.pos ⟨α, k⟩))) = y.marks.point (.inr (y.pos ⟨α, k⟩)))
+    (α : A) : (y.stop α : ℕ) = x.stop α :=
+  ((Ico_eq_Ico_iff (.inl (Fin.lt_def.1 (y.start_lt_stop α)))).1
+    (Ico_start_stop_eq_of_domainIso f hf α)).2
+
+/-- **An arrow of thickened trajectories from one of pre-trajectories.** For marked thickened
+trajectories `x` and `y`, with possibly different numbers of extra marks, and the same vectors
+`e`, an arrow `f` of their pre-trajectories whose isomorphism of domains carries the extra mark
+`inr (pos ⟨α, k⟩)` of `x` to the extra mark `inr (pos ⟨α, k⟩)` of `y`, for each extra mark `k` of
+each datum `α`, is an arrow of their thickened trajectories: it keeps `start` and `stop`
+(`val_start_eq_of_domainIso`, `val_stop_eq_of_domainIso`) and the extra marks of the data
+(`marks_point_inr_pos`). -/
+def toThickenedTrajectoryHom (f : x.toPreTrajectory ⟶ y.toPreTrajectory)
+    (hf : ∀ α k, PreTrajectory.Iso.domainIso f (x.marks.point (.inr (x.pos ⟨α, k⟩))) =
+      y.marks.point (.inr (y.pos ⟨α, k⟩)))
+    (he : x.e = y.e) : x.toThickenedTrajectory ⟶ y.toThickenedTrajectory :=
+  ⟨InducedCategory.homMk f, ThickenedTrajectory.mem_isoSubgroupoid_arrows_iff.2
+    ⟨val_start_eq_of_domainIso _ hf, val_stop_eq_of_domainIso _ hf, fun α ↦ congrFun he.symm α,
+      fun α k ↦ by
+        rw [InducedCategory.homMk_hom, ← x.marks_point_inr_pos, ← y.marks_point_inr_pos]
+        exact hf α k⟩⟩
+
+/-- The arrow of pre-trajectories of `toThickenedTrajectoryHom f hf he` is `f`. -/
+@[simp]
+theorem val_hom_toThickenedTrajectoryHom (f : x.toPreTrajectory ⟶ y.toPreTrajectory)
+    (hf : ∀ α k, PreTrajectory.Iso.domainIso f (x.marks.point (.inr (x.pos ⟨α, k⟩))) =
+      y.marks.point (.inr (y.pos ⟨α, k⟩)))
+    (he : x.e = y.e) : (toThickenedTrajectoryHom f hf he).val.hom = f :=
+  InducedCategory.homMk_hom f
+
+end DomainIso
+
 section MarkedDomainIso
 
 variable {x} {y : MarkedThickenedTrajectory σ p q β h 𝔰 A r'}
 
-/-- For marked thickened trajectories with the same labels `pos`, an isomorphism of the marked
-domains keeps the cylinders of the segment of each datum, as intervals of natural numbers
-(`exists_val_attachedIndex_eq_iff`). -/
-private theorem Ico_start_stop_eq_of_markedDomainIso
-    (f : x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain)
-    (hpos : x.pos = y.pos) (α : A) :
-    Ico (y.start α : ℕ) (y.stop α) = Ico (x.start α : ℕ) (x.stop α) := by
-  ext i
-  rw [mem_Ico, mem_Ico, ← exists_val_attachedIndex_eq_iff, ← exists_val_attachedIndex_eq_iff,
-    hpos]
-  simp only [MarkedPreTrajectory.val_attachedIndex_marking_point f]
-
-/-- **An isomorphism of the marked domains keeps the starts of the segments** of marked thickened
-trajectories with the same labels `pos`. -/
-theorem val_start_eq_of_markedDomainIso
-    (f : x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain)
-    (hpos : x.pos = y.pos) (α : A) :
-    (y.start α : ℕ) = x.start α :=
-  ((Ico_eq_Ico_iff (.inl (Fin.lt_def.1 (y.start_lt_stop α)))).1
-    (Ico_start_stop_eq_of_markedDomainIso f hpos α)).1
-
-/-- **An isomorphism of the marked domains keeps the stops of the segments** of marked thickened
-trajectories with the same labels `pos`. -/
-theorem val_stop_eq_of_markedDomainIso
-    (f : x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain)
-    (hpos : x.pos = y.pos) (α : A) :
-    (y.stop α : ℕ) = x.stop α :=
-  ((Ico_eq_Ico_iff (.inl (Fin.lt_def.1 (y.start_lt_stop α)))).1
-    (Ico_start_stop_eq_of_markedDomainIso f hpos α)).2
-
 /-- **An isomorphism of marked thickened trajectories from one of marked domains.** For marked
 thickened trajectories `x` and `y` with the same labels `pos` and the same vectors `e`, an
 isomorphism `f` of the marked domains such that `w_y ∘ f = w_x` on the punctured domain of `x`,
-for the maps `w = PreTrajectory.map`, is an isomorphism of marked thickened trajectories: it keeps
-`start` and `stop` (`val_start_eq_of_markedDomainIso`, `val_stop_eq_of_markedDomainIso`), and it
-carries the extra mark `inr k` of each datum `α` of `x`, which is the mark `inr (pos ⟨α, k⟩)` of
-the domain (`marks_point_inr_pos`), to that of `y`. -/
+for the maps `w = PreTrajectory.map`, is an isomorphism of marked thickened trajectories: its
+arrow of thickened trajectories is `toThickenedTrajectoryHom`, since `f` carries each mark of `x`
+to the mark of `y` of the same label. -/
 def Iso.ofMarkedDomainIso
     (f : x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain)
     (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph
@@ -602,17 +636,12 @@ def Iso.ofMarkedDomainIso
       x.toMarkedPreTrajectory.domainIsoOfMarkedDomainIso f (x.marks.point l) = y.marks.point l := by
     rw [MarkedPreTrajectory.coe_domainIsoOfMarkedDomainIso]
     exact TreeCurve.Iso.apply_point f l
-  let g : x.toThickenedTrajectory ⟶ y.toThickenedTrajectory :=
-    ⟨InducedCategory.homMk ⟨x.toMarkedPreTrajectory.domainIsoOfMarkedDomainIso f, hf⟩,
-      ThickenedTrajectory.mem_isoSubgroupoid_arrows_iff.2
-        ⟨val_start_eq_of_markedDomainIso f hpos, val_stop_eq_of_markedDomainIso f hpos,
-          fun α ↦ congrFun he.symm α, fun α k ↦ by
-            rw [InducedCategory.homMk_hom, ← x.marks_point_inr_pos, ← y.marks_point_inr_pos,
-              ← hpos]
-            exact hι (.inr _)⟩⟩
-  ⟨InducedCategory.homMk g, mem_isoSubgroupoid_arrows_iff.2 ⟨fun i ↦ by
-    rw [InducedCategory.homMk_hom]
-    exact hι (.inr i)⟩⟩
+  let g : x.toPreTrajectory ⟶ y.toPreTrajectory :=
+    ⟨x.toMarkedPreTrajectory.domainIsoOfMarkedDomainIso f, hf⟩
+  ⟨InducedCategory.homMk (toThickenedTrajectoryHom g (fun α k ↦ hpos ▸ hι (.inr _)) he),
+    mem_isoSubgroupoid_arrows_iff.2 ⟨fun i ↦ by
+      rw [InducedCategory.homMk_hom, val_hom_toThickenedTrajectoryHom]
+      exact hι (.inr i)⟩⟩
 
 /-- The isomorphism of pre-trajectories of `Iso.ofMarkedDomainIso f hf hpos he` has the
 isomorphism of domains that forgets the extra marks of `f`. -/
@@ -850,6 +879,52 @@ theorem isEmbedding_graph :
 Hausdorff. -/
 instance : T2Space (markedThickenedModuli σ p q β h 𝔰 A r') :=
   isEmbedding_graph.t2Space
+
+/-- **The vectors of the obstruction spaces of a class**: the vectors `e` of any of its marked
+thickened trajectories (`obsVector_mk`), which do not depend on the choice, since isomorphic marked
+thickened trajectories have the same graph (`MarkedThickenedTrajectory.Iso.graph_eq`,
+`MarkedThickenedTrajectory.e_eq_of_graph_eq`). -/
+def obsVector : markedThickenedModuli σ p q β h 𝔰 A r' → (α : A) → α.val.2.E :=
+  lift (fun x ↦ x.e) fun _ _ f ↦
+    MarkedThickenedTrajectory.e_eq_of_graph_eq (MarkedThickenedTrajectory.Iso.graph_eq f)
+
+@[simp]
+theorem obsVector_mk (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
+    obsVector (mk x) = x.e :=
+  lift_mk ..
+
+/-- Every point of the compact set of the graph of a class has the vectors of the obstruction
+spaces of the class as its last component. -/
+theorem snd_snd_eq_obsVector_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+    {z : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
+    (hz : z ∈ (graph c).2) : z.2.2 = obsVector c := by
+  induction c using ind with | h x => ?_
+  obtain ⟨d, y, v⟩ := z
+  rw [graph_mk, MarkedThickenedTrajectory.mem_graph_iff] at hz
+  rw [obsVector_mk, hz.2]
+
+/-- **The compact set of the graph of a class** is its projection to the universal curve and
+`M × S¹ × Δⁿ`, with the vectors of the obstruction spaces of the class added to each point
+(`snd_snd_eq_obsVector_of_mem_graph`). -/
+theorem graph_snd_eq_map_obsVector (c : markedThickenedModuli σ p q β h 𝔰 A r') :
+    (graph c).2 = ((graph c).2.map (fun z ↦ (z.1, z.2.1)) (by fun_prop)).map
+      (fun z ↦ (z.1, z.2, obsVector c)) (by fun_prop) := by
+  refine TopologicalSpace.NonemptyCompacts.ext ?_
+  rw [TopologicalSpace.NonemptyCompacts.coe_map, TopologicalSpace.NonemptyCompacts.coe_map,
+    image_image]
+  refine ((image_congr fun z hz ↦ ?_).trans (image_id _)).symm
+  exact Prod.ext rfl (Prod.ext rfl (snd_snd_eq_obsVector_of_mem_graph hz).symm)
+
+/-- **The vectors of the obstruction spaces depend continuously on the class**: they are the last
+component of every point of the compact set of its graph (`snd_snd_eq_obsVector_of_mem_graph`),
+which depends continuously on the class. -/
+@[fun_prop]
+theorem continuous_obsVector :
+    Continuous (obsVector : markedThickenedModuli σ p q β h 𝔰 A r' → _) :=
+  TopologicalSpace.NonemptyCompacts.continuous_of_forall_mem_eq
+    (continuous_snd.comp continuous_graph) (continuous_snd.comp continuous_snd)
+    fun _ _ hz ↦ snd_snd_eq_obsVector_of_mem_graph hz
 
 /-- **The graph of `γ • c`**: its labels are those of `c` composed with `γ⁻¹` on the extra marks
 of each datum, and its compact set is that of `c` moved by the representation `ρ (γ α)` on the

@@ -254,6 +254,17 @@ theorem newMarking_point_inr (k : Fin r') :
     (x.newMarking α hy).point (.inr k) = x.newMarkPoint α hy k := by
   rw [newMarking_def, Marking.point_withAuxiliary_inr]
 
+/-- **The extra marks of the marking by the points over new marks are the points sent into a
+divisor** `D`, when the points that `x.u` sends into `D` are those whose points in the chart of
+`α` are the new marks `y k`. -/
+theorem range_newMarking_point_inr {D : Divisor I M}
+    (h : ∀ z, x.u z ∈ D.carrier ↔ ∃ k, (x.presentation α).chartPoint z = α.val.chart.family.incl
+        (y k)) :
+    Set.range (fun k ↦ (x.newMarking α hy).point (.inr k)) = transversePoints x.u D := by
+  ext z
+  simp only [newMarking_point_inr, Set.mem_range, mem_transversePoints, h z]
+  exact exists_congr fun k ↦ eq_comm.trans (x.eq_newMarkPoint_iff α hy)
+
 /-- **The curve of `x`, marked by the points over new marks, is the fibre with these new marks.**
 The isomorphism `(x.presentation α).φ`, read from the marking by the points over the new marks to
 the fibre of the chart of `α` over `(x.presentation α).b` with the new marks `y`

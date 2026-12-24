@@ -53,10 +53,10 @@ charts (`SymplecticGeometry.CurveChart.Transition`).
   section takes the given representative of `d`; elsewhere it takes the extension of the class
   given by `thickened.exists_restrict_eq_transition`.
 * `SymplecticGeometry.StableMap.thickened.continuous_fibreMap_b_toPresented`: the map of a
-  transition from the chart of a datum `α ∈ A`, at a position of new marks over
-  `((c.toPresented A).presentation α).b` that varies continuously with `c`, is continuous in `c` and
-  in the point of the chart of `α` over `((c.toPresented A).presentation α).b` that it is applied
-  to.
+  transition from the chart of a datum `α ∈ A`, at a position of new marks over a point `bX x` of
+  the base that varies continuously with a point `x` of a space `X` (here
+  `((c.toPresented A).presentation α).b`), is continuous in `x` and in the point of the chart of `α`
+  over `bX x` that it is applied to.
 * `SymplecticGeometry.StableMap.thickened.continuousAt_extend`: this section is continuous at
   `c₀`. Its parameter and its vectors are those of the class at the data of `A` and `0` at those
   of `B \ A`. Its image in the charts is that of the class, with the coordinates at `B \ A` read
@@ -176,12 +176,8 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
     (hO : ∀ γ hγ, ⟨_, hp γ hγ⟩ ∈ (t γ hγ).O) :
     ∃ (y : ThickenedMap Jfam β B) (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0), y.restrict h hz = x ∧
       y.FollowsTransitions h α ζ t := by
-  have hm₂ (γ : B) (hγ : γ.val ∉ A) :
-      Set.range (fun k ↦ (x.newMarking α (hp γ hγ)).point (.inr k)) =
-        transversePoints x.u γ.val.divisor := by
-    ext z
-    simp only [PresentedMap.newMarking_point_inr, Set.mem_range, mem_transversePoints, hiff γ hγ z]
-    exact exists_congr fun k ↦ eq_comm.trans (x.eq_newMarkPoint_iff α (hp γ hγ))
+  have hm₂ (γ : B) (hγ : γ.val ∉ A) :=
+    x.range_newMarking_point_inr α (hp γ hγ) (hiff γ hγ)
   set y := x.extend h hT (fun γ hγ ↦ x.newMarking α (hp γ hγ))
     (fun γ hγ i ↦ x.newMarking_point_inl α (hp γ hγ) i) hm₂
     (fun γ hγ ↦ (t γ hγ).base ⟨_, hO γ hγ⟩)
@@ -305,28 +301,29 @@ theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h 
   exact Subtype.ext (Subtype.ext (Prod.ext hyb rfl))
 
 /-- **Reading the images in the charts through a transition is continuous.** Let `α ∈ A`, let `t` be
-a transition from the chart of `α` to a chart `c'` with `r` extra marks, and let `ζ` be continuous
-on a set `O` of the thickened space of `A`, such that for `c ∈ O` the new marks `ζ c` over
-`((c.toPresented A).presentation α).b` form a position of new marks that lies in the open set of
-`t`. Then the map of `t` at this position, applied to the `α`-coordinate of `q`, is continuous in
-the pairs `(c, q)` with `c ∈ O` and the `α`-coordinate of `q` over
-`((c.toPresented A).presentation α).b`. -/
-theorem thickened.continuous_fibreMap_b_toPresented [TopologicalSpace P] (α : A) {r : ℕ}
+a transition from the chart of `α` to a chart `c'` with `r` extra marks, let `bX` be a continuous
+map from a space `X` to the base of the chart of `α`, and let `ζ` be continuous on a set `O` of `X`,
+such that for `x ∈ O` the new marks `ζ x` over `bX x` form a position of new marks that lies in the
+open set of `t`. Then the map of `t` at this position, applied to the `α`-coordinate of `q`, is
+continuous in the pairs `(x, q)` with `x ∈ O` and the `α`-coordinate of `q` over `bX x`. On the
+thickened space of `A`, `bX` is `fun c ↦ ((c.toPresented A).presentation α).b`, which is continuous
+by `thickened.continuous_b_toPresented`. -/
+theorem thickened.continuous_fibreMap_b_toPresented (α : A) {r : ℕ}
     {c' : CurveChart g n r} {b₀ : α.val.chart.B} {y₀ : Fin r → α.val.chart.Y}
     {h₀ : (b₀, y₀) ∈ α.val.chart.newMarkPositions r} {b'₀ : c'.B}
     {ψ₀ : α.val.chart.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀}
-    (t : α.val.chart.Transition c' b₀ y₀ h₀ b'₀ ψ₀) {O : Set (thickened Jfam g n β A)}
-    {ζ : thickened Jfam g n β A → Fin r → α.val.chart.Y} (hζ : ContinuousOn ζ O)
-    (hp : ∀ c ∈ O, (((c.toPresented A).presentation α).b, ζ c) ∈ α.val.chart.newMarkPositions r)
-    (ht : ∀ c (hc : c ∈ O), ⟨_, hp c hc⟩ ∈ t.O) :
-    Continuous fun q : {q : thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X)) //
-        q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = ((q.1.toPresented A).presentation α).b} ↦
+    (t : α.val.chart.Transition c' b₀ y₀ h₀ b'₀ ψ₀) {X : Type*} [TopologicalSpace X]
+    {bX : X → α.val.chart.B} (hbX : Continuous bX) {O : Set X}
+    {ζ : X → Fin r → α.val.chart.Y} (hζ : ContinuousOn ζ O)
+    (hp : ∀ x ∈ O, (bX x, ζ x) ∈ α.val.chart.newMarkPositions r)
+    (ht : ∀ x (hx : x ∈ O), ⟨_, hp x hx⟩ ∈ t.O) :
+    Continuous fun q : {q : X × (M × ((a : A) → a.val.chart.X)) //
+        q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = bX q.1} ↦
       t.fibreMap ⟨(⟨⟨_, hp _ q.property.1⟩, ht _ q.property.1⟩, q.val.2.2 α), q.property.2⟩ := by
-  have h₁ : Continuous fun q : {q : thickened Jfam g n β A × (M × ((a : A) → a.val.chart.X)) //
-      q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = ((q.1.toPresented A).presentation α).b} ↦
-          q.val.1 :=
+  have h₁ : Continuous fun q : {q : X × (M × ((a : A) → a.val.chart.X)) //
+      q.1 ∈ O ∧ α.val.chart.family.proj (q.2.2 α) = bX q.1} ↦ q.val.1 :=
     continuous_fst.comp continuous_subtypeVal
-  have h₂ := (((thickened.continuous_b_toPresented α).comp h₁).prodMk
+  have h₂ := ((hbX.comp h₁).prodMk
     (hζ.comp_continuous h₁ fun q ↦ q.property.1)).subtype_mk (fun q ↦ hp _ q.property.1)
   exact t.continuous_fibreMap.comp (((h₂.subtype_mk fun q ↦ ht _ q.property.1).prodMk
     ((continuous_apply α).comp (continuous_snd.comp (continuous_snd.comp
@@ -605,7 +602,8 @@ theorem thickened.continuousAt_extend
       exact (continuous_apply _).comp
         (continuous_snd.comp (continuous_snd.comp continuous_subtypeVal))
     · simp only [hγ, ↓reduceDIte]
-      exact thickened.continuous_fibreMap_b_toPresented α (t γ hγ) (ζ := fun c k ↦ ζ γ hγ k c)
+      exact thickened.continuous_fibreMap_b_toPresented α (t γ hγ)
+        (thickened.continuous_b_toPresented α) (ζ := fun c k ↦ ζ γ hγ k c)
         (continuousOn_pi.mpr (hζ γ hγ)) (fun c hc ↦ (hb c hc γ hγ).fst)
         (fun c hc ↦ (hb c hc γ hγ).snd)
   -- `Ψ` extended to all pairs.

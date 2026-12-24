@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import
     SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
@@ -42,7 +43,8 @@ behaviour at `x.u`:
   the antilinear part, for `Jfam x.p` at `y`, of the derivative in the marks of the pullback
   (`CurveChart.pullbackIsoDeriv`) at `(x.presentation α).φ z`, for the constant map with value `y`,
   in a direction `d` of the auxiliary marks, composed with the differential of
-  `(x.presentation α).φ` at `z`; linear in `d`.
+  `(x.presentation α).φ` at `z`; linear in `d`. The last two steps form the continuous linear map
+  `ThickenedMap.antilinearPartComp x α z y`.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTerm x w α z y ys`: `markTermIn` in the direction
   `markDirection x α ys ∘ (x.presentation α).φ.perm.symm`, whose `j`-th entry is the one of the
   extra mark that `(x.presentation α).φ` carries to the `j`-th auxiliary mark of the fibre, the mark
@@ -163,39 +165,75 @@ theorem eq_markCorrection_of_mfderiv_add_mem (k : Fin α.val.r) {a : ℂ}
   ((x.isTransverse α).eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem _ _ h).trans
     (x.markCorrection_apply α k v).symm
 
+/-- **The antilinear part after the differential of `(x.presentation α).φ`**: for a point `z` and a
+target point `y`, the continuous real linear map sending `T : ℂ →L[ℝ] F` to the antilinear part, for
+the structure of the curve at `z` and `Jfam x.p` at `y`, of `T` composed with the differential of
+`(x.presentation α).φ` at `z` (`ThickenedMap.antilinearPartComp_apply`). -/
+def antilinearPartComp (z : Σ i, x.curve.X i) (y : M) : (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F :=
+  complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).toEndomorphism z.2)
+    ((Jfam x.p).toEndomorphism y) ∘L
+    (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z)
+
+theorem antilinearPartComp_def (z : Σ i, x.curve.X i) (y : M) :
+    x.antilinearPartComp α z y =
+      complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).toEndomorphism z.2)
+        ((Jfam x.p).toEndomorphism y) ∘L
+      (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) :=
+  (rfl)
+
+/-- The antilinear part after the differential of `(x.presentation α).φ`, applied to `T`, is the
+antilinear part of `T.comp` that differential. -/
+theorem antilinearPartComp_apply (z : Σ i, x.curve.X i) (y : M) (T : ℂ →L[ℝ] F) :
+    x.antilinearPartComp α z y T = LinearMap.toContinuousLinearMap (complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      ((Jfam x.p).almostComplexStructureAt y).toLinearMap
+      ((T.comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ]
+          F) : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
+  rw [antilinearPartComp_def]
+  refine (congrArg (complexAntilinearPartContinuousLinearMap _ _)
+    (ContinuousLinearMap.compL_flip_apply _ _)).trans ?_
+  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
+  exact complexAntilinearPartContinuousLinearMap_apply (V := ℂ) (W := F) _ _ _
+
 /-- **The mark terms of a datum in a given direction**: for a point `z`, a target point `y`, a
 direction `d` of the auxiliary marks of the curve over `(x.presentation α).b` and a vector `e`, the
 antilinear part, for the structure of the curve at `z` and `Jfam x.p` at `y`, of the derivative in
 the marks along `d` of the pullback of the perturbation of `e` (`CurveChart.pullbackIsoDeriv`) at
 `(x.presentation α).φ z`, for the constant map with value `y`, composed with the differential of
-`(x.presentation α).φ` at `z`. -/
+`(x.presentation α).φ` at `z` (`ThickenedMap.antilinearPartComp`). -/
 def markTermIn (z : Σ i, x.curve.X i) (y : M) :
     (Fin α.val.r → ℂ) →ₗ[ℝ] α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
   (((ContinuousLinearMap.coeLM ℝ).comp
       (α.val.chart.pullbackIsoDerivₗ I (w α) ((x.presentation α).φ z) y ∘ₗ
       Submodule.inclusion α.val.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
-      α.val.perturbation)).flip).compr₂
-    (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-        z.2).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
-      (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
-      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z)).toLinearMap)
+      α.val.perturbation)).flip).compr₂ (x.antilinearPartComp α z y).toLinearMap
 
 theorem markTermIn_def (z : Σ i, x.curve.X i) (y : M) : x.markTermIn w α z y =
     (((ContinuousLinearMap.coeLM ℝ).comp
         (α.val.chart.pullbackIsoDerivₗ I (w α) ((x.presentation α).φ z) y ∘ₗ
       Submodule.inclusion α.val.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
-      α.val.perturbation)).flip).compr₂
-      (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-          z.2).toLinearMap
-        ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
-        (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
-        ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z)).toLinearMap) :=
+      α.val.perturbation)).flip).compr₂ (x.antilinearPartComp α z y).toLinearMap :=
   (rfl)
+
+/-- The value of the mark terms of a datum in a given direction is the antilinear part after the
+differential of `(x.presentation α).φ` of the derivative in the marks of the pullback. -/
+theorem markTermIn_apply_eq_antilinearPartComp (z : Σ i, x.curve.X i) (y : M)
+    (d : Fin α.val.r → ℂ) (e : α.val.E) :
+    x.markTermIn w α z y d e = x.antilinearPartComp α z y
+      (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) ((x.presentation α).φ z) y
+          d) := by
+  rw [markTermIn_def]
+  -- `antilinearPartComp` has values in `ℂ →L[ℝ] F`, and `markTermIn` in the same maps typed by
+  -- tangent spaces, whose instances differ, so `simp` cannot rewrite with `compr₂_apply`; the
+  -- value of the `compr₂` of the flip is matched with that of `antilinearPartComp` by `trans`.
+  refine (congrFun (ContinuousLinearMap.coe_coe (x.antilinearPartComp α z y))
+    (α.val.chart.pullbackIsoDerivₗ I (w α) ((x.presentation α).φ z) y (Submodule.inclusion
+      α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e)) d)).trans ?_
+  rw [CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion]
 
 /-- The value of the mark terms of a datum in a given direction, unbundled. -/
 theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → ℂ) (e : α.val.E) :
@@ -206,15 +244,8 @@ theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → �
       (((α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) ((x.presentation α).φ z) y
           d).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
-          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
-  simp only [markTermIn_def, LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.comp_apply,
-    ContinuousLinearMap.coeLM_apply, CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion,
-    LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe]
-  -- `simp` cannot rewrite the flip of `compL` at the differential of `(x.presentation α).φ`, which
-  -- is typed by
-  -- tangent spaces; `compL_flip_apply` closes the goal by `exact`.
-  exact congrArg (fun f : ℂ →ₗ[ℝ] F ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart _ _ f))
-    (congrArg ContinuousLinearMap.toLinearMap (ContinuousLinearMap.compL_flip_apply _ _))
+          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) :=
+  (x.markTermIn_apply_eq_antilinearPartComp w α z y d e).trans (x.antilinearPartComp_apply α z y _)
 
 variable [FiniteDimensional ℝ F]
 
@@ -322,10 +353,12 @@ smooth in the target point
 is smooth in the values, also after reindexing (`ThickenedMap.contMDiff_markDirection_comp`). -/
 theorem isMultipointTerm_markTerm (e : α.val.E) :
     Perturbation.IsMultipointTerm (Jfam x.p) fun z y ys ↦ x.markTerm w α z y ys e where
-  isComplexAntilinear z y ys :=
-    isComplexAntilinear_complexAntilinearPart (AlmostComplexStructure.square_neg _)
+  isComplexAntilinear z y ys := by
+    rw [markTerm_apply, LinearMap.coe_toContinuousLinearMap]
+    exact isComplexAntilinear_complexAntilinearPart (AlmostComplexStructure.square_neg _)
       (AlmostComplexStructure.square_neg _) _
   contMDiffOn_continuousLinearMapAt_comp z y₀ := by
+    simp only [markTerm_apply]
     have h := ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z)).contMDiff.comp_contMDiffOn
         (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv (w α)
@@ -338,8 +371,6 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
       contMDiffOn_fst _ (fun p hp ↦ by simpa using hp.1) (h.congr fun p _ ↦ ?_)).of_le
         (by simp)
     ext v
-    simp only [LinearMap.flip_apply, LinearMap.comp_apply, CurveChart.pullbackIsoDerivₗ_apply,
-      Submodule.coe_inclusion]
     -- Both sides compose the same maps. `simp` cannot rewrite them, since the differential of
     -- `(x.presentation α).φ` is typed by tangent spaces, but pointwise forms of `compL_flip_apply`
     -- close the goal.
