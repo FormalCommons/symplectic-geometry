@@ -30,16 +30,16 @@ fibre charts in place of the route of [Pardon2016], Proposition B.11.5.
   coordinate of the graph coordinates `W_c (ψ z)` along `σ`, for every `c` and `z`;
 * `SymplecticGeometry.StableMap.thickened.extChartAt_chartRead_fiberTransport`: so, read in the
   extended chart of `M` at `y₀`, it is the second component of the graph coordinates in charts
-  (`thickened.graphCoordInCharts`) at `ψ z`.
+  of `c.toPresented A` (`PresentedMap.graphCoordInCharts`) at `ψ z`.
 * `SymplecticGeometry.StableMap.thickened.eventually_mdifferentiableAt_chartRead_fiberTransport`:
   when `((c₀.toPresented A).b α, ψ z₀)` lies in the source of `σ` and `ψ` is differentiable
   near `z₀`, the slices `f (c, ·)` are differentiable at `z` for every `(c, z)` near `(c₀, z₀)`: the
   hypothesis `hd` of `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`.
   Near `(c₀, ψ z₀)` the graph coordinates in charts are smooth
-  (`thickened.exists_isOpen_eventually_forall_graphCoordInCharts`, with the charts of
-  `thickened.exists_fibreCharts_graphCoordInCharts`), and the graph coordinates are jointly
-  continuous (`PresentedMap.continuousAt_graphCoord_of_mem_source`), so `f (c, ·)` stays in the
-  chart of `M`.
+  (`PresentedMap.exists_isOpen_eventually_forall_graphCoordInCharts`, with the charts of
+  `PresentedMap.exists_fibreCharts_graphCoordInCharts`, at `c₀.toPresented A`), and the graph
+  coordinates are jointly continuous (`PresentedMap.continuousAt_graphCoord_of_mem_source`), so
+  `f (c, ·)` stays in the chart of `M`.
 * `SymplecticGeometry.StableMap.thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk`:
   the same for the lift `α.val.chart.normalizationLift (x₀.b α) ∘ x₀.φ α` on the normalization of
   a representative `x₀` of `c₀`, on an open set `Z` off the flag points that it maps into the
@@ -120,8 +120,8 @@ theorem thickened.extChartAt_chartRead_fiberTransport (α : A)
     (R : (γ : A) → γ.val.chart.X → ℂ) (y₀ : M) (c : thickened Jfam g n β A)
     (y : α.val.chart.Y) :
     extChartAt I y₀ ((c.toPresented A).chartRead α (σ.fiberTransport ((c.toPresented A).b α) y)) =
-      (thickened.graphCoordInCharts A α σ R y₀ c (σ.symm y).2).2 := by
-  rw [thickened.chartRead_fiberTransport, thickened.graphCoordInCharts_apply]
+      ((c.toPresented A).graphCoordInCharts α σ R y₀ (σ.symm y).2).2 := by
+  rw [thickened.chartRead_fiberTransport, PresentedMap.graphCoordInCharts_apply]
 
 section Slices
 
@@ -149,9 +149,11 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
       (σ.fiberTransport ((q.1.toPresented A).b α) (lift z))) q.2 := by
   -- Charts for the graph coordinates in charts at `(c₀, ψ z₀)`, with `σ` at `α`.
   obtain ⟨τ, R, b₀, y₀, rfl, hτ, hR, hγ, hb, hu⟩ :=
-    thickened.exists_fibreCharts_graphCoordInCharts α c₀ σ hσ hz₀
+    PresentedMap.exists_fibreCharts_graphCoordInCharts α (c₀.toPresented A) σ hσ hz₀
   obtain ⟨U, hU, hwU, hev, -⟩ :=
-    thickened.exists_isOpen_eventually_forall_graphCoordInCharts hτ hR hz₀ hγ hb hu
+    PresentedMap.exists_isOpen_eventually_forall_graphCoordInCharts hτ hR hz₀ hγ hb hu
+  replace hev := ((thickened.continuous_toPresented (Finset.ne_empty_of_mem α.property)).tendsto
+    c₀).eventually hev
   set ψ : C → ℂ := fun z ↦ ((τ α).symm (lift z)).2
   -- The graph coordinates are jointly continuous over the source of `τ α`.
   have hW : ∀ {c : thickened Jfam g n β A} {z : C},
@@ -184,7 +186,7 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport
     funext fun z ↦ thickened.chartRead_fiberTransport α (τ α) q.1 (lift z)
   have hfc : extChartAt I y₀ ∘ (fun z ↦ (q.1.toPresented A).chartRead α
       ((τ α).fiberTransport ((q.1.toPresented A).b α) (lift z))) =
-      Prod.snd ∘ thickened.graphCoordInCharts A α (τ α) R y₀ q.1 ∘ ψ :=
+      Prod.snd ∘ (q.1.toPresented A).graphCoordInCharts α (τ α) R y₀ ∘ ψ :=
     funext fun z ↦ thickened.extChartAt_chartRead_fiberTransport α (τ α) R y₀ q.1 (lift z)
   refine (mdifferentiableAt_iff_target_of_mem_source (y := y₀)
     (by rw [thickened.chartRead_fiberTransport]; exact hqs)).2 ⟨?_, ?_⟩
@@ -285,13 +287,13 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
   -- Charts for the graph coordinates in charts at `(c₀, ψ z₀)`, with `σ` at `α`, read in the
   -- chart of `M` at `f (c₀, z₀)`.
   obtain ⟨τ, R, b₀, -, rfl, hτ, hR, hγ, hb, -⟩ :=
-    thickened.exists_fibreCharts_graphCoordInCharts α c₀ σ hσ hw
+    PresentedMap.exists_fibreCharts_graphCoordInCharts α (c₀.toPresented A) σ hσ hw
   set y₀ := (c₀.toPresented A).chartRead α
     ((τ α).fiberTransport ((c₀.toPresented A).b α) (lift z₀))
   have hu : ((c₀.toPresented A).graphCoord α (τ α) (ψ z₀)).1 ∈ (extChartAt I y₀).source := by
     rw [← thickened.chartRead_fiberTransport]
     exact mem_extChartAt_source y₀
-  set G := thickened.graphCoordInCharts A α (τ α) R y₀
+  set G := (fun c : thickened Jfam g n β A ↦ (c.toPresented A).graphCoordInCharts α (τ α) R y₀)
   set u₀ := extChartAt I' z₀ z₀
   set ψ' : E' → ℂ := ψ ∘ (extChartAt I' z₀).symm
   have hψ'u₀ : ψ' u₀ = ψ z₀ := by simp [ψ', u₀]
@@ -301,7 +303,9 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
     simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_coe, Function.id_comp] at h
     exact h.2.contDiffAt (range_mem_nhds_isInteriorPoint hz₀')
   obtain ⟨U, hU, hwU, hev, -⟩ :=
-    thickened.exists_isOpen_eventually_forall_graphCoordInCharts hτ hR hw hγ hb hu
+    PresentedMap.exists_isOpen_eventually_forall_graphCoordInCharts hτ hR hw hγ hb hu
+  replace hev := ((thickened.continuous_toPresented (Finset.ne_empty_of_mem α.property)).tendsto
+    c₀).eventually hev
   -- Near `(c₀, u₀)`, the derivative of the slice is given by the chain rule.
   have hchain : ∀ᶠ q in 𝓝 (c₀, u₀),
       (ContinuousLinearMap.snd ℝ _ _).comp ((fderiv ℝ (G q.1) (ψ' q.2)).comp (fderiv ℝ ψ' q.2)) =
