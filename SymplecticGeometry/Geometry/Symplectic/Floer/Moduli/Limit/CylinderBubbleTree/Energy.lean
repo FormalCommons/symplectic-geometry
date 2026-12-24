@@ -106,8 +106,9 @@ the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these res
 Moreover:
 
 * the levels are `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`: the masses of the
-  bubbling points of each level lie between `η` and its mass minus `η`, and its mass is the area
-  of its map plus the masses of its bubbling points;
+  bubbling points of each level lie between `η` and its mass minus `η`, its mass is the area
+  of its map plus the masses of its bubbling points, and its normalisation is positive and at
+  least its mass minus `η`;
 * each level whose map is constant has at least two bubbling points.
 
 The energy of the sphere of each level is the area of its map: this is
