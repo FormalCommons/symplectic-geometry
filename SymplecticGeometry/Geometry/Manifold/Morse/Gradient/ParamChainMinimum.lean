@@ -403,11 +403,11 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
     simp only [Fin.val_last, htk1, Flow.map_zero_apply]
   have hvz : ‖v - z₀‖ < ε₀ := hVkv τ' hτ'a (hlast.le.trans (min_le_right _ _)) y hy v hv
     (by rw [hPv, hend]; exact hcN'.1)
-  -- Move the last exit point of the partner by a time `s` at which its orbit meets the slice.
+  -- Move the last exit point of the partner by a time `s` taking its orbit to the slice.
   obtain ⟨s, hs, hsH⟩ := hcN'.2
   obtain ⟨hτ''a, hτ''T, v'', hv'', hmv⟩ := hmove τ' hτ'a (hlast.trans_le (min_le_left _ _)) y hy
     v hvz s (hs.trans_le (min_le_left _ _))
-  -- Move the last exit point of the partner by a time `s` taking its orbit to the slice.
+  have ht' : t + Pi.single (k + 1) s = Function.update t (k + 1) s := by
     rw [Pi.update_eq_sub_add_single, htk1, Pi.single_zero, sub_zero]
   rw [hPv, Chains.flowMove_flowMove, ht'] at hmv
   set τ'' := Function.update τ' (Fin.last k) (τ' (Fin.last k) * Real.exp (-s)) with hτ''
