@@ -9,7 +9,7 @@ public import Mathlib.Order.Hom.Lex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Product
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import SymplecticGeometry.Order.Prod.Lex.Basic
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 import SymplecticGeometry.Data.Finset.Image
 
 /-!
@@ -25,8 +25,7 @@ simplicial maps.
 
 ## Main definitions
 
-* `AbstractSimplicialComplex.orderedProdLex K L`: the ordered product on `α ×ₗ β`, with the
-  relabelling simplicial maps `orderedProdToLex` and `orderedProdOfLex`, mutually inverse.
+* `AbstractSimplicialComplex.orderedProdLex K L`: the ordered product on `α ×ₗ β`.
 * `PreAbstractSimplicialComplex.orderedProdLex K L`: the same relabelling for pre-complexes,
   for subcomplexes that do not contain every vertex; for complexes it is the underlying
   pre-complex of `AbstractSimplicialComplex.orderedProdLex`
@@ -290,49 +289,7 @@ theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
     PreAbstractSimplicialComplex.mem_orderedProdLex_iff, ← mem_toPreAbstractSimplicialComplex,
     orderedProd_toPreAbstractSimplicialComplex]
 
-variable (K L)
-
-/-- The relabelling `toLex`, as a simplicial map from the ordered product to
-`K.orderedProdLex L`. -/
-def orderedProdToLex :
-    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProd L).toPreAbstractSimplicialComplex
-      (K.orderedProdLex L).toPreAbstractSimplicialComplex where
-  toFun := toLex
-  map_face' _ hσ := mem_orderedProdLex_iff.mpr (by simpa using hσ)
-
-/-- The relabelling `ofLex`, as a simplicial map from `K.orderedProdLex L` to the ordered
-product. -/
-def orderedProdOfLex :
-    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
-      (K.orderedProd L).toPreAbstractSimplicialComplex where
-  toFun := ofLex
-  map_face' _ hσ := mem_orderedProdLex_iff.mp hσ
-
-@[simp]
-theorem coe_orderedProdToLex : ⇑(orderedProdToLex K L) = toLex :=
-  (rfl)
-
-@[simp]
-theorem coe_orderedProdOfLex : ⇑(orderedProdOfLex K L) = ofLex :=
-  (rfl)
-
-/-- Relabelling through `toLex` and back is the identity. -/
-@[simp]
-theorem orderedProdOfLex_comp_orderedProdToLex :
-    (orderedProdOfLex K L).comp (orderedProdToLex K L) =
-      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
-  DFunLike.ext _ _ fun x => by simp
-
-/-- Relabelling through `ofLex` and back is the identity. -/
-@[simp]
-theorem orderedProdToLex_comp_orderedProdOfLex :
-    (orderedProdToLex K L).comp (orderedProdOfLex K L) =
-      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
-  DFunLike.ext _ _ fun x => by simp
-
 /-! ### The symmetry -/
-
-variable {K L}
 
 /-- Swapping the coordinates carries the faces of `K.orderedProd L` to faces of
 `L.orderedProd K`. -/
