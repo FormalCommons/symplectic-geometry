@@ -765,6 +765,17 @@ theorem marking_restrictMarks :
     (x.restrictMarks e h).marking = x.marking.reindex (markLabelEmbedding e) :=
   (rfl)
 
+/-- An arrow of pre-trajectories that keeps the extra marks of `x` and `y` keeps those of the
+marked pre-trajectories with only the extra marks `e i` kept. -/
+theorem KeepsExtraMarks.restrictMarks {y : MarkedPreTrajectory σ γx γy β r}
+    {f : x.toPreTrajectory ⟶ y.toPreTrajectory} (hf : KeepsExtraMarks x y f)
+    (hy : (y.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
+    KeepsExtraMarks (x.restrictMarks e h) (y.restrictMarks e hy) f :=
+  ⟨fun i ↦ by
+    rw [marking_restrictMarks, marking_restrictMarks, Marking.point_reindex,
+      Marking.point_reindex]
+    exact hf.apply_marking_point_inr (e i)⟩
+
 /-- The marked domain of the marked pre-trajectory with fewer marks is the marked domain with the
 other marks forgotten, without contracting. -/
 theorem markedDomain_restrictMarks :
