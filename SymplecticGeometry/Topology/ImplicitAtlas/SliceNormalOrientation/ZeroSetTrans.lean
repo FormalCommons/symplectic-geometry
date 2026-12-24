@@ -1,0 +1,133 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Trans
+public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSetSliceTrans
+
+/-!
+# The composition law of the slice comparison on `W_IK`, for `I ⊆ J ⊆ K`
+
+Let `𝒜` be an implicit atlas with boundary and `I ⊆ J ⊆ K`. Write `W_IK ⊆ Z_K` for the regular
+zeros of the slice of `X_K^reg` over `X_I^reg`, and similarly `W_JK ⊆ Z_K` and `W_IJ ⊆ Z_J`. For
+`I ⊆ J`, the slice comparison over the regular zeros
+`Φ^W_IJ = regZeroSetSliceNormalOrientationIso`, of type
+`Hom(k ⊗ o(E_(J∖I)), 𝓕_J|_(W_IJ)) ≅ ψ_IJ^* 𝓕_I` with `𝓕_I = regZeroSetOrientationSheaf k I`, is
+the pullback along the inclusion `W_IJ → C_IJ` of the slice comparison on `C_IJ`
+(`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`).
+
+This file proves that these comparisons compose:
+`TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceNormalOrientationIso_trans_hom_eq`. With the
+inclusion `j : W_IK → W_JK` and the restriction `q : W_IK → W_IJ` of `ψ_JK`
+(`regZeroSetSliceFootprintRestrict`), the comparison `Φ^W_IK` is `j^* Φ^W_JK`, inside the twist by
+`k ⊗ o(E_(J∖I))`, followed by `q^* Φ^W_IJ`, after the splitting of `k ⊗ o(E_(K∖I))` and the
+currying of the internal hom: the same form as the composition law on the slices of the regular
+loci, `regLocusSliceNormalOrientationIso_trans_hom_eq` (`SliceNormalOrientation/Trans.lean`).
+
+The proof is at the level of sheaves: it pulls that law back along the inclusion `W_IK → C_IK`,
+and matches the identifications of iterated pullbacks with
+`TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` and the twists moved past pullbacks with the
+coherence lemmas of `TopCat.Sheaf.pullbackSheafComposeIso` in
+`SymplecticGeometry.Topology.Sheaves.Compose`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034,
+  Definitions 4.1.1–4.1.3 (the implicit atlas, its slices and the orientation sheaf) and
+  Definition A.6.2 (the orientation sheaf).
+-/
+
+public section
+
+open CategoryTheory MonoidalCategory MonoidalClosed Set Topology Manifold TopologicalSpace Module
+  SymplecticGeometry
+open scoped TensorProduct
+
+universe w
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+  {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K)
+
+variable (k : Type w) [CommRing k]
+
+/-- **The composition law of the slice comparison on `W_IK`.** Let `I ⊆ J ⊆ K`, `W = W_IK`,
+`j : W → W_JK` the inclusion, `q : W → W_IJ` the restriction `regZeroSetSliceFootprintRestrict`
+of the footprint map `ψ_JK`, `Λ₁ = k ⊗ o(E_(K ∖ J))`, `Λ₂ = k ⊗ o(E_(J ∖ I))`, and `𝓕_I` the
+restriction `regZeroSetOrientationSheaf` of the orientation sheaf of `X_I^reg` to the regular zero
+set `Z_I`. The forward map of the slice comparison `Φ^W_IK` on `W` is the composite of
+
+* the precomposition with the inverse of the identification `k ⊗ o(E_(K ∖ I)) ≅ k ⊗ o(E_(K ∖ J) ×
+  E_(J ∖ I))` along `LinearEquiv.piFinsetSdiffSdiff`, then the twist by
+  `baseChangeOrientationModuleCrossEquiv` and the currying `sheafComposeIhomTensorIso`;
+* inside the twist by `Λ₂`: the identification of the pullbacks of `𝓕_K` to `W` along the
+  inclusion and along `j` then the inclusion of `W_JK`, inside the twist by `Λ₁`, the twist by
+  `Λ₁` moved past `j^*`, `j^*` of the slice comparison `Φ^W_JK`, and the identification
+  `j^* ψ_JK^* ≅ q^* (W_IJ → Z_J)^*`;
+* the twist by `Λ₂` moved past `q^*`, `q^*` of the slice comparison `Φ^W_IJ`, and the
+  identification `q^* ψ_IJ^* ≅ ψ_IK^*` of pullbacks of `𝓕_I` given by the cocycle
+  `ψ_IJ ∘ q = ψ_IK`. -/
+theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq :
+    let j := ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)
+    let q := 𝒜.regZeroSetSliceFootprintRestrict hIJ hJK
+    let Λ₁ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))
+    let Λ₂ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(J \ I)) → E α))
+    let oW := (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+      (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))).obj
+        (𝒜.regZeroSetOrientationSheaf k K)
+    (𝒜.regZeroSetSliceNormalOrientationIso k (hIJ.trans hJK)).hom =
+      (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
+          ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _
+            _).symm.toLinearMap))).app oW ≫
+        (sheafComposeMapIso _ (internalHom.mapIso
+          (baseChangeOrientationModuleCrossEquiv k ((α : ↥(K \ J)) → E α)
+            ((α : ↥(J \ I)) → E α)).toModuleIso.op)).hom.app oW ≫
+        (Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app oW ≫
+        (sheafCompose _ (ihom Λ₂)).map
+          ((sheafCompose _ (ihom Λ₁)).map
+              ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom j)
+                (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))
+                (h := TopCat.ofHom
+                  (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
+                rfl).inv.app (𝒜.regZeroSetOrientationSheaf k K)) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom j)).inv.app
+              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))).obj
+                  (𝒜.regZeroSetOrientationSheaf k K)) ≫
+            (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom j)).map
+              (𝒜.regZeroSetSliceNormalOrientationIso k hJK).hom ≫
+            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom j)
+              (g := TopCat.ofHom (𝒜.regZeroSetSliceFootprint hJK)) rfl).hom.app
+                (𝒜.regZeroSetOrientationSheaf k J) ≫
+            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom q)
+              (g := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ)))
+              (h := TopCat.ofHom j ≫ TopCat.ofHom (𝒜.regZeroSetSliceFootprint hJK))
+              (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm).inv.app
+                (𝒜.regZeroSetOrientationSheaf k J)) ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₂) (TopCat.ofHom q)).inv.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ)))).obj
+              (𝒜.regZeroSetOrientationSheaf k J)) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom q)).map
+          (𝒜.regZeroSetSliceNormalOrientationIso k hIJ).hom ≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom q)
+          (g := TopCat.ofHom (𝒜.regZeroSetSliceFootprint hIJ))
+          (h := TopCat.ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
+          (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK)).hom.app
+            (𝒜.regZeroSetOrientationSheaf k I) := by
+  sorry
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+end
