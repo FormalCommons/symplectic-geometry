@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
-import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
@@ -184,33 +183,12 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) G hG hy hu' hs hs₀]
   -- The moving term at `u 0 z` is a fixed continuous linear map of the pullback, which is
   -- differentiable in the position with derivative `CurveChart.pullbackIsoDeriv` at the centre.
-  set Λ : (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F := LinearMap.toContinuousLinearMap
-    (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-        z.2).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt (u 0 z)).toLinearMap ∘ₗ
-      (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
-      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap)
-  -- `Λ` is the antilinear part after the differential of `x.φ α`, written as a `.comp`.
-  have hΛ : ∀ T : ℂ →L[ℝ] F, Λ T = LinearMap.toContinuousLinearMap (complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-        z.2).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt (u 0 z)).toLinearMap
-      ((T.comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
-        TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := fun T ↦ by
-    simp only [Λ, LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply,
-      ContinuousLinearMap.coeLM_apply, ContinuousLinearMap.coe_coe]
-    -- `simp` cannot rewrite the flip of `compL` at the differential of `x.φ α`, which is typed by
-    -- tangent spaces; `compL_flip_apply` closes the goal by `exact`.
-    exact congrArg
-      (fun f : ℂ →ₗ[ℝ] F ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart _ _ f))
-      (congrArg ContinuousLinearMap.toLinearMap (ContinuousLinearMap.compL_flip_apply _ _))
-  have hGΛ : (fun p ↦ G p (u 0 z)) = fun p : (w α).U ↦ Λ (LinearMap.toContinuousLinearMap
-      (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p) (fun _ ↦ u 0 z) (x.φ α z) :
-        ℂ →ₗ[ℝ] TangentSpace I (u 0 z))) := by
+  have hGa : (fun p ↦ G p (u 0 z)) = fun p : (w α).U ↦ x.antilinearPartComp α z (u 0 z)
+      (LinearMap.toContinuousLinearMap
+        (α.val.chart.pullback (α.val.perturbation f).val ((w α).iso p) (fun _ ↦ u 0 z) (x.φ α z) :
+          ℂ →ₗ[ℝ] TangentSpace I (u 0 z))) := by
     funext p
-    rw [hΛ]
+    rw [antilinearPartComp_apply]
     -- The two sides differ by the coercions of a composite and of `toContinuousLinearMap`.
     exact congrArg
       (fun f : ℂ →ₗ[ℝ] F ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart _ _ f))
@@ -221,17 +199,18 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
   have key : ∀ c' : (w α).U, c' = ⟨_, (w α).center_mem⟩ → ∀ v,
       mfderiv (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ))
         𝓘(ℝ, ℂ →L[ℝ] F) (fun p ↦ G p (u 0 z)) c' v =
-      Λ (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v) := by
+      x.antilinearPartComp α z (u 0 z)
+        (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v) := by
     rintro _ rfl v
-    rw [hGΛ]
-    exact congrArg (fun L ↦ L v) (Λ.hasMFDerivAt.comp _ (CurveChart.hasMFDerivAt_pullback_iso
-      (w := w α) (α.val.chart.perturbationForms_le_smoothRelativeForms
-        (α.val.perturbation f).property) (x.φ α z) (u 0 z))).mfderiv
+    rw [hGa]
+    exact congrArg (fun L ↦ L v)
+      ((x.antilinearPartComp α z (u 0 z)).hasMFDerivAt.comp _ (CurveChart.hasMFDerivAt_pullback_iso
+          (w := w α) (α.val.chart.perturbationForms_le_smoothRelativeForms
+            (α.val.perturbation f).property) (x.φ α z) (u 0 z))).mfderiv
   refine congrArg _ ((key _ hy0 _).trans ((congrArg
-    (fun v ↦ Λ (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v))
-      hyv).trans ?_))
-  rw [hΛ]
-  exact (markTermIn_apply ..).symm
+    (fun v ↦ x.antilinearPartComp α z (u 0 z)
+      (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v))
+      hyv).trans (markTermIn_apply_eq_antilinearPartComp ..).symm))
 
 /-- **The moving term of a datum along a smooth family, read in a chart, has a derivative.** Let
 `u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with

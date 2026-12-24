@@ -96,7 +96,10 @@ In `simp` normal form, a point of the punctured domain of `D₁` or of `D₂`, s
 simp lemmas, as are the `coe_*` lemmas of the restricted maps of `Trajectory/AttachTree/Basic.lean`.
 The points `cylinderPoint` and `spherePoint` stay as they are, since their API is stated on
 them (`coe_cylinderPoint` and `coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp
-lemmas).
+lemmas). Likewise the simp lemmas `range_concatInlPunctured` and `range_concatInrPunctured` turn
+membership in the range of `concatInlPunctured` or `concatInrPunctured` into membership of the
+underlying point in the image of `D₁.punctured` under `concatInlMap`, or of `D₂.punctured` under
+`concatInrMap`.
 
 ## References
 
@@ -613,15 +616,24 @@ theorem continuous_concatInlPunctured : Continuous (D₁.concatInlPunctured D₂
 theorem continuous_concatInrPunctured : Continuous (D₁.concatInrPunctured D₂) :=
   (D₁.isEmbedding_concatInrPunctured D₂).continuous
 
+/-- The image of the punctured domain of `D₁` in that of the concatenation is the preimage of the
+image of `D₁.punctured` under `concatInlMap`. -/
+@[simp]
+theorem range_concatInlPunctured :
+    range (D₁.concatInlPunctured D₂) = Subtype.val ⁻¹' (D₁.concatInlMap D₂ '' D₁.punctured) :=
+  MapsTo.range_restrict _ _ _ _
+
+/-- The image of the punctured domain of `D₂` in that of the concatenation is the preimage of the
+image of `D₂.punctured` under `concatInrMap`. -/
+@[simp]
+theorem range_concatInrPunctured :
+    range (D₁.concatInrPunctured D₂) = Subtype.val ⁻¹' (D₁.concatInrMap D₂ '' D₂.punctured) :=
+  MapsTo.range_restrict _ _ _ _
+
 /-- **The punctured domain of a concatenation** is covered by those of the two pieces. -/
 theorem range_concatInlPunctured_union_range_concatInrPunctured :
     range (D₁.concatInlPunctured D₂) ∪ range (D₁.concatInrPunctured D₂) = univ := by
-  -- The types are given: a bare `rw [MapsTo.range_restrict]` does not match.
-  have h₁ : range (D₁.concatInlPunctured D₂) =
-      Subtype.val ⁻¹' (D₁.concatInlMap D₂ '' D₁.punctured) := MapsTo.range_restrict _ _ _ _
-  have h₂ : range (D₁.concatInrPunctured D₂) =
-      Subtype.val ⁻¹' (D₁.concatInrMap D₂ '' D₂.punctured) := MapsTo.range_restrict _ _ _ _
-  rw [h₁, h₂, ← preimage_union]
+  rw [range_concatInlPunctured, range_concatInrPunctured, ← preimage_union]
   refine preimage_val_eq_univ_of_subset fun x hx ↦ ?_
   obtain ⟨a, rfl⟩ | ⟨b, rfl⟩ :=
     (D₁.range_concatInlMap_union_range_concatInrMap D₂).ge (mem_univ x)

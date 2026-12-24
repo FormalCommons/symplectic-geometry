@@ -57,7 +57,10 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 * `SymplecticGeometry.BoxChainData.Chains.flowMove`: a chain moved along the orbits of a flow,
   its entrance point into each box `j` and the exit point before it by the time `t j`, with its
   box parameters changed to match; the identity for `t = 0` (`Chains.flowMove_zero`), and two
-  moves compose by adding their times (`Chains.flowMove_flowMove`).
+  moves compose by adding their times (`Chains.flowMove_flowMove`). On a chain with one more
+  piece at its end it is computed piece by piece (`Chains.flowMove_snoc`); with the times
+  `Pi.single (k + 1) t`, it moves only the passage after box `k` (`Chains.flowMove_single_last`,
+  `Chains.flowMove_single_snoc`).
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
@@ -296,6 +299,45 @@ theorem flowMove_flowMove (φ : Flow ℝ M) (t t' : ℕ → ℝ) (c : Chains M n
   · rw [mul_assoc, ← Real.exp_add]
     ring_nf
   · rw [add_comm (t j), add_comm (t _), Flow.map_add, Flow.map_add]
+
+/-- The move of a chain with one more piece `q` and box parameter `b` at its end: the move of the
+shorter chain, with the parameter `b * exp (t k - t (k + 1))` and the piece `q` moved by the times
+`t k` and `t (k + 1)` at its end. -/
+theorem flowMove_snoc (φ : Flow ℝ M) (t : ℕ → ℝ) {k : ℕ} (x₀ : M) (τ : Fin k → ℝ) (b : ℝ)
+    (p : Fin k → M × M) (q : M × M) :
+    flowMove φ t ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 1)) =
+      (x₀, Fin.snoc (flowMove φ t ((x₀, τ, p) : Chains M k)).2.1
+          (b * Real.exp (t k - t (k + 1))),
+        Fin.snoc (flowMove φ t ((x₀, τ, p) : Chains M k)).2.2
+          (φ (t k) q.1, φ (t (k + 1)) q.2)) := by
+  simp only [flowMove_def, Prod.mk.injEq, true_and]
+  constructor <;> refine funext fun j ↦ Fin.lastCases ?_ (fun i ↦ ?_) j <;>
+    simp only [Fin.snoc_last, Fin.snoc_castSucc, Fin.val_last, Fin.val_castSucc]
+
+/-- The move of a chain through `k + 1` boxes by the times that vanish except at `k + 1`, where
+they are `t`: only the last exit point moves, by `φ t`, and the last box parameter is multiplied
+by `exp (-t)`. -/
+theorem flowMove_single_last (φ : Flow ℝ M) {k : ℕ} (c : Chains M (k + 1)) (t : ℝ) :
+    c.flowMove φ (Pi.single (k + 1) t) =
+      (c.1, Function.update c.2.1 (Fin.last k) (c.2.1 (Fin.last k) * Real.exp (-t)),
+        Function.update c.2.2 (Fin.last k)
+          ((c.2.2 (Fin.last k)).1, φ t (c.2.2 (Fin.last k)).2)) := by
+  simp only [flowMove_def, Prod.mk.injEq, true_and]
+  constructor <;> refine funext fun j ↦ Fin.lastCases (by simp) (fun i ↦ ?_) j <;>
+    simp [i.isLt.ne, (i.isLt.trans k.lt_succ_self).ne, Fin.castSucc_ne_last]
+
+/-- The move of a chain through `k + 2` boxes by the times that vanish except at `k + 1`, where
+they are `t`: the passage from box `k` to box `k + 1` moves by `φ t`, the parameter of box `k` is
+multiplied by `exp (-t)` and that of box `k + 1` by `exp t`. -/
+theorem flowMove_single_snoc (φ : Flow ℝ M) {k : ℕ} (x₀ : M) (τ : Fin (k + 1) → ℝ) (b : ℝ)
+    (p : Fin (k + 1) → M × M) (q : M × M) (t : ℝ) :
+    flowMove φ (Pi.single (k + 1) t) ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 2)) =
+      (x₀, Fin.snoc (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
+          (b * Real.exp t),
+        Fin.snoc (Function.update p (Fin.last k) ((p (Fin.last k)).1, φ t (p (Fin.last k)).2))
+          (φ t q.1, q.2)) := by
+  rw [flowMove_snoc, flowMove_single_last]
+  simp
 
 end flowMove
 

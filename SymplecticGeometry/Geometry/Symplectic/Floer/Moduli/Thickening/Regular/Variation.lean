@@ -164,7 +164,7 @@ structure Variation (x : ThickenedTrajectory σ p q β h 𝔰 A) where
   /-- On each cylinder, the variation of `u` tends to the zero section at both ends. -/
   tendsto_cylinder (i : Fin (x.domain.length + 1)) :
     Tendsto (fun z : ℝ × ℝ ↦ (⟨x.u (x.domain.cylinderPoint i z),
-        familyVariationField I (fun τ z ↦ u τ (x.domain.cylinderPoint i z)) 0 z⟩ :
+        familyVariationField I u 0 (x.domain.cylinderPoint i z)⟩ :
           TangentBundle I M))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝ˢ (range (zeroSection E (TangentSpace I))))
 
@@ -374,8 +374,8 @@ section of the tangent bundle of `M` as `|s| → ∞`. -/
 theorem tendsto_cylinderVariation (i : Fin (x.domain.length + 1)) :
     Tendsto (fun z : ℝ × ℝ ↦
         (⟨x.u (x.domain.cylinderPoint i z), v.cylinderVariation i z⟩ : TangentBundle I M))
-      (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝ˢ (range (zeroSection E (TangentSpace I)))) :=
-  (v.tendsto_cylinder i).congr fun z ↦ by rw [cylinderVariation_apply, familyVariationField_apply]
+      (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝ˢ (range (zeroSection E (TangentSpace I)))) := by
+  simpa only [cylinderVariation_def, mapVariation_def] using v.tendsto_cylinder i
 
 /-! ### The family read through a face on a cylinder -/
 
