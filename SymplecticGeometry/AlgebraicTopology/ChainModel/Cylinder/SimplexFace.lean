@@ -61,6 +61,8 @@ faces.
   `SymplecticGeometry.PLCell.cylinderFaceIntervalSimplexIso_face_comp_atZero`,
   `SymplecticGeometry.PLCell.cylinderFaceIntervalSimplexIso_face_comp_atOne`: the faces of the
   face at `V × Δ¹`, at the strata `W × Δ¹`, `W × {0}` and `τ × {1}`.
+* `SymplecticGeometry.PLCell.cylinderFaceIntervalSimplexIso_top_comp_eqToHom`: at the greatest
+  stratum `⊤ × Δ¹`, the identification is `faceTopIso`.
 * `SymplecticGeometry.PLCell.card_coe_cylinderFaceAtZeroSimplexIso_idxIso_apply`,
   `SymplecticGeometry.PLCell.cylinderFaceIntervalSimplexIso_idxIso_interval`,
   `SymplecticGeometry.PLCell.cylinderFaceIntervalSimplexIso_idxIso_atZero`,
@@ -279,6 +281,28 @@ theorem card_of_cylinderFaceIntervalSimplexIso_idxIso_eq_atOne
     ρ.val.card = τ.val.card := by
   rw [← map_simplexEnum_of_cylinderFaceIntervalSimplexIso_idxIso_eq_atOne ht hρ,
     Finset.card_map]
+
+variable (n) in
+/-- At the greatest stratum `⊤ × Δ¹`, the identification of the face of the cylinder on the
+standard `n`-simplex with the cylinder on the standard simplex of dimension `⊤.card - 1`, followed
+by the isomorphism `eqToHom` along `⊤.card - 1 = n`, is the isomorphism `faceTopIso` from the face
+at the greatest stratum to the cylinder. -/
+theorem cylinderFaceIntervalSimplexIso_top_comp_eqToHom :
+    cylinderFaceIntervalSimplexIso (⊤ : (simplex.{u} n).Idx) ≫
+        eqToHom (congrArg (fun j => (simplex.{u} j).cylinder) (simplex_dim_top (n := n))) =
+      (simplex.{u} n).cylinder.faceTopIso := by
+  -- `faceTopIso` is the inclusion of the face at `⊤ × Δ¹`, read as the face at `⊤`, which is
+  -- the same stratum only up to unfolding `cylinder_top`; `erw` sees through it.
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext ?_ ?_
+  · refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+    rw [comp_apply, weights_fst_eqToHom_cylinder_simplex_apply simplex_dim_top,
+      weights_fst_cylinderFaceIntervalSimplexIso_apply]
+    erw [coe_faceTopIso]
+    rw [simplexEnum_top_apply]
+    exact congrArg _ (ULift.ext (Fin.ext rfl))
+  · rw [comp_apply, snd_eqToHom_cylinder_apply (congrArg simplex.{u} simplex_dim_top),
+      snd_cylinderFaceIntervalSimplexIso_apply]
+    erw [coe_faceTopIso]
 
 /-- The identifications of the faces of the cylinder on the standard simplex along the interval
 with cylinders on standard simplices are compatible with faces at the strata `W × Δ¹`: for a
