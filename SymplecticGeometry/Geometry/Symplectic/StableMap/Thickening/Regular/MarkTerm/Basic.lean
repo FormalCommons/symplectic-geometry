@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.ChartDisplacement
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 
 /-!
@@ -434,12 +435,11 @@ theorem mfderiv_markDirection_comp_apply_one (hu : IsSmoothFamily I u) (h0 : u 0
   have h := (hasMFDerivAt_chartDisplacement_comp I
     (g := fun t ↦ u t ((x.marking α).point (.inr (σ j))))
     ((hu.contMDiff_apply_left _).mdifferentiable (by simp) 0) (congrFun h0 _)).mfderiv
-  rw [mfderiv_eq_fderiv] at h
+  rw [mfderiv_eq_fderiv'] at h
   rw [variation_apply, Manifold.curveVelocity_apply, ← h]
   -- The vector `1` lies in `TangentSpace 𝓘(ℝ) 0`, which is `ℝ` only up to unfolding, so
   -- `ContinuousLinearMap.pi_apply` and `ContinuousLinearMap.comp_apply` do not rewrite the left
-  -- side, and `NormedSpace.fromTangentSpace` is the identity of `ℝ` and of `F` by definition: the
-  -- two sides agree up to these unfoldings.
+  -- side; the two sides agree up to this unfolding.
   rfl
 
 /-- **The followed marks move smoothly, with their derivative given by the mark correction.** Let
@@ -516,8 +516,8 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
       x.exists_contMDiffAt_followedMarks_eq_markCorrection (w := w) hu h0 k
     exact ⟨ζ, hζ0, hζs.self_of_nhds.mdifferentiableAt (by simp), hζf, hζd⟩
   · rw [(hasMFDerivAt_markDirection_comp hu _).mfderiv, ContinuousLinearMap.pi_apply,
-      ContinuousLinearMap.comp_apply, markDirectionL_apply, mfderiv_eq_fderiv]
-    -- `NormedSpace.fromTangentSpace` is the identity of `ℝ` and of `F` by definition.
+      ContinuousLinearMap.comp_apply, markDirectionL_apply, mfderiv_eq_fderiv']
+    -- The two sides agree once the tangent spaces of `ℝ` and of `F` are unfolded to these spaces.
     rfl
 
 end MarkTerm
