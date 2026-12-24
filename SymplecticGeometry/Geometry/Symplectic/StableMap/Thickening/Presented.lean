@@ -104,6 +104,17 @@ presented map. -/
 theorem continuous_chartImage : Continuous (chartImage (Jfam := Jfam) (β := β) (A := A)) :=
   (continuous_fst.comp continuous_snd).comp continuous_graph
 
+/-- The parameter, the first coordinate of the graph, depends continuously on the presented
+map. -/
+@[fun_prop]
+theorem continuous_p : Continuous fun x : PresentedMap Jfam β A ↦ x.p :=
+  continuous_fst.comp continuous_graph
+
+/-- The vectors, the last coordinate of the graph, depend continuously on the presented map. -/
+@[fun_prop]
+theorem continuous_e : Continuous fun x : PresentedMap Jfam β A ↦ x.e :=
+  (continuous_snd.comp continuous_snd).comp continuous_graph
+
 /-- **The point of the base of the chart depends continuously on the presented map**: the image
 of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
 @[fun_prop]
