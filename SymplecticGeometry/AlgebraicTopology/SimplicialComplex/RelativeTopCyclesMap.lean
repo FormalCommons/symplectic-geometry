@@ -58,7 +58,7 @@ each simplex and moves its vertex set by `f`; the case `f = Subtype.val` is
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2,
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1,
   where the orientation modules of the strata of a cell are relative top cycles of subcomplexes.
 -/
 
