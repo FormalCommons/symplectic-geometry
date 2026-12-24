@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderIntegrable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCount
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import SymplecticGeometry.Combinatorics.ParentForest
 
@@ -24,9 +24,10 @@ For a Floer trajectory `x` and, for each cylinder `j`, a set `S j` of values of 
   cylinders and whose point of attachment, on the cylinder `j` to which they are attached, has its
   coordinate `s` in `S j`.
 
-So a sphere component counts toward the region of the cylinders where it is attached. Over the
-whole of every cylinder this is the energy of the trajectory. It is nonnegative; on a closed
-manifold with a closed `ω`, where the energy densities are integrable
+So a sphere component counts toward the region of the cylinders where it is attached. The
+definition and its first properties are in `Limit/Energy.lean`, with the energy of the
+trajectory: over the whole of every cylinder it is that energy, and it is nonnegative. This file
+proves that on a closed manifold with a closed `ω`, where the energy densities are integrable
 (`SymplecticGeometry.Floer.Trajectory.integrableOn_floerEnergyDensity_cylinderMap`), it is
 monotone in `S`, at most the energy of the trajectory, and additive over disjoint regions.
 
@@ -46,20 +47,12 @@ its energy is at least `ħ`
 the quantum of `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`, this gives a
 single `ħ > 0` for all stable trajectories of `σ`.
 
-## Main definitions
-
-* `SymplecticGeometry.Floer.Trajectory.energyOn`: the energy of a trajectory over a region of its
-  cylinders, with the sphere components attached there.
-
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.energyOn_univ`: over all of every cylinder, it is the
-  energy of the trajectory.
-* `SymplecticGeometry.Floer.Trajectory.energyOn_nonneg`,
-  `SymplecticGeometry.Floer.Trajectory.energyOn_mono`,
+* `SymplecticGeometry.Floer.Trajectory.energyOn_mono`,
   `SymplecticGeometry.Floer.Trajectory.energyOn_le_energy` and
-  `SymplecticGeometry.Floer.Trajectory.energyOn_union`: it is nonnegative and, on a closed
-  manifold with a closed `ω`, monotone, at most the energy, and additive over disjoint regions.
+  `SymplecticGeometry.Floer.Trajectory.energyOn_union`: on a closed manifold with a closed `ω`,
+  the energy over a region is monotone, at most the energy, and additive over disjoint regions.
 * `SymplecticGeometry.Floer.Trajectory.IsStable.le_energyOn`: on a stable trajectory, the energy
   over a region where a sphere component is attached is at least the energy quantum of spheres.
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_le_energyOn`: a single quantum `ħ > 0`
@@ -92,60 +85,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
   (x : Trajectory σ γx γy β)
-
-/-- **The energy of a trajectory over a region of its cylinders.** For a set `S j` of values of
-`s` on each cylinder `j`, the sum of the integrals over `S j × [0, 1]` of the Floer energy
-densities of the cylinders (the integrands of `cylinderEnergy`) and of the energies
-`sphereEnergy` of the components that are not cylinders whose point of attachment has its
-coordinate `s` in `S` of the cylinder to which they are attached. The integrals are Bochner
-integrals, so they are `0` where the density is not integrable. -/
-def energyOn (S : Fin (x.domain.length + 1) → Set ℝ) : ℝ :=
-  ∑ j, (∫ z in S j ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (x.flowLine j)) (x.cylinderMap j) z) +
-    ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders)
-      (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
-        S (x.domain.attachedIndex v)), x.sphereEnergy hv
-
-theorem energyOn_def (S : Fin (x.domain.length + 1) → Set ℝ) :
-    x.energyOn S = ∑ j, (∫ z in S j ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-        (σ.flowLineHamiltonian (x.flowLine j)) (x.cylinderMap j) z) +
-      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders)
-        (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
-          S (x.domain.attachedIndex v)), x.sphereEnergy hv :=
-  (rfl)
-
-/-- **Over all of every cylinder, the energy is that of the trajectory.** -/
-@[simp]
-theorem energyOn_univ : x.energyOn (fun _ ↦ univ) = x.energy := by
-  simp only [energyOn_def, energy_def, cylinderEnergy_def, mem_univ, finsum_true]
-
-/-- The energy of a trajectory over a region of its cylinders is nonnegative. -/
-theorem energyOn_nonneg (S : Fin (x.domain.length + 1) → Set ℝ) : 0 ≤ x.energyOn S := by
-  rw [energyOn_def]
-  exact add_nonneg (Finset.sum_nonneg fun j _ ↦ setIntegral_nonneg_of_ae_restrict
-      (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg j)))
-    (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv)
-
-/-- **A sphere component counts toward a region where it is attached.** The energy of a sphere
-component attached at a point of `S` is at most the energy of the trajectory over `S`. -/
-theorem sphereEnergy_le_energyOn {S : Fin (x.domain.length + 1) → Set ℝ} {v : x.domain.V}
-    (hv : v ∉ range x.domain.cylinders)
-    (hS : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
-      S (x.domain.attachedIndex v)) :
-    x.sphereEnergy hv ≤ x.energyOn S := by
-  classical
-  have hnn (v' : x.domain.V) : 0 ≤ ∑ᶠ (hv' : v' ∉ range x.domain.cylinders)
-      (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v')).1 ∈
-        S (x.domain.attachedIndex v')), x.sphereEnergy hv' :=
-    finsum_nonneg fun hv' ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv'
-  rw [energyOn_def, finsum_eq_sum_of_fintype]
-  refine le_add_of_nonneg_of_le (Finset.sum_nonneg fun j _ ↦ setIntegral_nonneg_of_ae_restrict
-    (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg j))) ?_
-  calc x.sphereEnergy hv = ∑ᶠ (hv' : v ∉ range x.domain.cylinders)
-        (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
-          S (x.domain.attachedIndex v)), x.sphereEnergy hv' := by
-        simp only [finsum_eq_dif, hv, hS, not_false_eq_true, ↓reduceDIte]
-    _ ≤ _ := Finset.single_le_sum (fun v' _ ↦ hnn v') (Finset.mem_univ v)
 
 section Closed
 
@@ -235,14 +174,7 @@ complex structures of `σ` has energy at least `ħ`. If a component `v` that is 
 attached at a point whose coordinate `s` lies in `S` of its attached cylinder, then the energy of
 `x` over `S` is at least `ħ`: a leaf of the forest of sphere components below `v` is attached at
 the same point, and it is not trivial. -/
-theorem IsStable.le_energyOn (hx : x.IsStable) {ħ : ℝ}
-    (hħ : ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
-      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J b) u →
-        (¬ ∀ z z', u z = u z') →
-          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) u)
+theorem IsStable.le_energyOn (hx : x.IsStable) {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ)
     {S : Fin (x.domain.length + 1) → Set ℝ} {v : x.domain.V} (hv : v ∉ range x.domain.cylinders)
     (hS : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
       S (x.domain.attachedIndex v)) :
