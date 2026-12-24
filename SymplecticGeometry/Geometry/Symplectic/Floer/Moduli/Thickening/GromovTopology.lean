@@ -565,14 +565,13 @@ variable {x} {s : ℕ} {y : MarkedThickenedTrajectory σ p q β h 𝔰 A s}
 
 /-- An isomorphism of the domains that carries each extra mark of each datum of `x` to that of
 `y` keeps the cylinders of the segment of each datum, as intervals of natural numbers
-(`exists_val_attachedIndex_eq_iff`, `TrajectoryDomain.attachedIndex_vertexEquiv`). -/
+(`exists_val_attachedIndex_eq_iff`, `TrajectoryDomain.val_attachedIndex_fst_apply`). -/
 private theorem Ico_start_stop_eq_of_domainIso (f : x.domain.toTreeCurve.Iso y.domain.toTreeCurve)
     (hf : ∀ α k, f (x.marks.point (.inr (x.pos ⟨α, k⟩))) = y.marks.point (.inr (y.pos ⟨α, k⟩)))
     (α : A) : Ico (y.start α : ℕ) (y.stop α) = Ico (x.start α : ℕ) (x.stop α) := by
   ext i
   rw [mem_Ico, mem_Ico, ← exists_val_attachedIndex_eq_iff, ← exists_val_attachedIndex_eq_iff]
-  simp only [← hf, ← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply,
-    TrajectoryDomain.attachedIndex_vertexEquiv, TrajectoryDomain.val_cylinderIndexEquiv_apply]
+  simp only [← hf, TrajectoryDomain.val_attachedIndex_fst_apply]
 
 /-- **An isomorphism of the domains keeps the starts of the segments** when it carries each extra
 mark of each datum of `x` to that of `y`. -/
