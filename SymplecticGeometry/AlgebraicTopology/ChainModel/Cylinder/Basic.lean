@@ -243,11 +243,19 @@ theorem not_interval_top_lt {a : X.CylinderIdx} : ¬interval ⊤ < a :=
 theorem not_lt_interval_top_iff {a : X.CylinderIdx} : ¬a < interval ⊤ ↔ a = interval ⊤ :=
   not_lt_top_iff
 
+/-- A stratum of the cylinder contains `⊤ × Δ¹` exactly when it is `⊤ × Δ¹`: `top_le_iff` in the
+form that `simp` reaches after `top_eq_interval`. -/
+@[simp]
+theorem interval_top_le_iff {a : X.CylinderIdx} : interval ⊤ ≤ a ↔ a = interval ⊤ :=
+  top_le_iff
+
 example (a : X.CylinderIdx) : a ≤ ⊤ := by simp
 
 example (a : X.CylinderIdx) : ¬⊤ < a := by simp
 
 example (a : X.CylinderIdx) : ¬a < ⊤ ↔ a = ⊤ := by simp
+
+example (a : X.CylinderIdx) : ⊤ ≤ a ↔ a = ⊤ := by simp
 
 /-- The strata of the cylinder are those of `X`, twice, and the faces of its triangulating
 complex: `s × Δ¹` goes to the first summand, `s × {0}` to the second and `σ × {1}` to the
@@ -702,6 +710,8 @@ example (c : X.cylinder.Idx) : c ≤ ⊤ := by simp
 example (c : X.cylinder.Idx) : ¬⊤ < c := by simp
 
 example (c : X.cylinder.Idx) : ¬c < ⊤ ↔ c = ⊤ := by simp
+
+example (c : X.cylinder.Idx) : ⊤ ≤ c ↔ c = ⊤ := by simp
 
 /-- The subcomplexes of the strata of the cylinder of a cell are given by `cylinderSubcomplex`. -/
 @[simp]
