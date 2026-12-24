@@ -541,7 +541,7 @@ theorem chainsCross_chainsLof_tmul {p q n : ℕ} (h : p + q = n) (g : Y.Generato
     chainsCross_tmul_tmul, intChainsCross_tmul]
   -- The summand of `(g.prod g').cast h` is the orientation module of the product of cells only
   -- up to unfolding, which `rw` cannot see under `chainsLof`; `exact` unifies up to it.
-  exact ((chainsLof_apply _ _).trans (congrArg _ (LinearMap.baseChange_tmul _ _ _))).symm
+  exact (chainsLof_tmul _ _ _).symm
 
 /-- The **Leibniz rule** for the cross product of chains over `R`, on chains of degrees `p + 1`
 and `q + 1`: the base change of `SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross`. -/
