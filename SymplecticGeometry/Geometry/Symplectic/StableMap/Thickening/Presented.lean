@@ -117,25 +117,13 @@ theorem continuous_e : Continuous fun x : PresentedMap Jfam β A ↦ x.e :=
   ((continuous_snd.comp continuous_snd).comp continuous_graph).congr snd_snd_graph
 
 /-- **The point of the base of the chart depends continuously on the presented map**: the image
-of the image in the charts under the projection to the base of `α` is the point `x.b α`. -/
+in the charts lies over the point `x.b α` under the projection to the base of `α`. -/
 @[fun_prop]
-theorem continuous_b (α : A) : Continuous fun x : PresentedMap Jfam β A ↦ x.b α := by
-  have hπ : Continuous fun q : M × ((γ : A) → γ.val.chart.X) ↦ α.val.chart.family.proj (q.2 α) :=
-    α.val.chart.family.continuous_proj.comp ((continuous_apply α).comp continuous_snd)
-  refine TopologicalSpace.Compacts.isEmbedding_singleton.continuous_iff.mpr ?_
-  have h : (fun b ↦ ({b} : TopologicalSpace.Compacts _)) ∘ (fun x : PresentedMap Jfam β A ↦ x.b α) =
-      TopologicalSpace.Compacts.map _ hπ ∘ chartImage := by
-    funext x
-    refine TopologicalSpace.Compacts.ext ?_
-    rw [Function.comp_apply, Function.comp_apply, TopologicalSpace.Compacts.coe_map,
-      TopologicalSpace.Compacts.coe_singleton]
-    refine (Set.eq_singleton_iff_nonempty_unique_mem.mpr ⟨Set.Nonempty.image _ ?_, ?_⟩).symm
-    · obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
-      exact ⟨_, x.mk_mem_chartImage w⟩
-    · rintro _ ⟨q, hq, rfl⟩
-      exact x.proj_eq_b_of_mem α hq
-  rw [h]
-  exact hπ.compacts_map.comp continuous_chartImage
+theorem continuous_b (α : A) : Continuous fun x : PresentedMap Jfam β A ↦ x.b α :=
+  TopologicalSpace.Compacts.continuous_of_forall_mem_eq continuous_chartImage
+    (fun x ↦ ⟨_, x.mk_mem_chartImage (Classical.arbitrary _)⟩)
+    (α.val.chart.family.continuous_proj.comp ((continuous_apply α).comp continuous_snd))
+    fun x _ hq ↦ x.proj_eq_b_of_mem α hq
 
 end PresentedMap
 

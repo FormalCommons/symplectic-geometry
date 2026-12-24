@@ -17,9 +17,13 @@ of `Y` with these faces. In the language of `ChainModel/MFSet/Attach.lean`: for 
 `C : PLCell` and every morphism `b : boundary C ⟶ Y` from the MF-set of its proper faces, there is
 a morphism `f : faces C ⟶ Y` from the MF-set of all its faces with `boundaryι C ≫ f = b`. The index
 `f.map ⊤` is then the required index of `Y`, and `f.iso ⊤`, after `PLCell.faceTopIso`, is an
-isomorphism of its cell with `C` that respects the given face identifications. This is Pardon's
-definition of a saturated MF-set [Pardon2016, §8.7.1], with Pardon's PL manifolds with cells read
-as the cells `PLCell` of this library. In particular every morphism from the boundary of a
+isomorphism of its cell with `C` that respects the given face identifications. This has the form
+of Pardon's definition of a saturated MF-set [Pardon2016, §8.7.1], with the cells `PLCell` of this
+library in place of his PL manifolds with cells. It is not Pardon's notion: `PLCell` is a wider
+class of cells, and by `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton` a saturated MF-set
+here has a cell isomorphic to every `PLCell` with a single stratum, also to one that is not a
+manifold, so it is none of Pardon's MF-sets (`ERRATA.md`, *Cells of MF-sets are wider than
+Pardon's PL manifolds with cells*). In particular every morphism from the boundary of a
 standard simplex, or of a cylinder `PLCell.cylinder`, to a saturated MF-set extends over its
 faces; these are the cells that Pardon's proof of his Lemma 8.7.7 asks for.
 
