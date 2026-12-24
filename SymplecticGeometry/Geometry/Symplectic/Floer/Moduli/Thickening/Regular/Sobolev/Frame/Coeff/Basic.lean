@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.TorsionFree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
+public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Periodic
 
@@ -24,11 +25,14 @@ on jets `(ζ, ∂ₛζ, ∂ₜζ)`.
 
 ## Main definitions
 
+* `CylinderFrame.zeroOrderCoeff Φ cov`: the coefficient of order zero of this operator, whose
+  value at `z` sends `a` to `(Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`.
 * `CylinderFrame.frameCoeffOf Φ cov`: for a connection `cov` on `TM`, the field
-  `ℝ × ℝ → F × F × F →L[ℝ] F` whose value at `z` on `(a, b, c)` is
-  `(Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a)) + b + Complex.I • c`.
-* `CylinderFrame.frameCoeff Φ`: the same field for a smooth torsion-free connection chosen once
-  and for all (`CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree`).
+  `ℝ × ℝ → F × F × F →L[ℝ] F` of the operator, Tau Ceti's `TauCeti.firstOrderJetCoeff` for
+  `∂ₛ + i ∂ₜ` and the coefficient of order zero; its value at `z` on `(a, b, c)` is
+  `b + Complex.I • c + (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`.
+* `CylinderFrame.frameCoeff Φ`: the same field for the smooth torsion-free connection
+  `CovariantDerivative.torsionFreeConnection I M`.
 
 ## Main results
 
@@ -94,42 +98,6 @@ namespace CylinderFrame
 
 variable (Φ : x.CylinderFrame i F)
 
-/-- The space in which a frame is read is finite-dimensional over `ℝ`, since each value of the
-frame is an isomorphism onto `E`. -/
-theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :=
-  (Φ.toEquiv 0).symm.toLinearEquiv.finiteDimensional
-
-/-- Along the line of fixed `t` through `z`, a frame applied to a fixed vector has differentiable
-coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
-theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :
-    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (V := TangentSpace I)
-      (fun s ↦ x.u (x.domain.cylinderPoint i (s, z.2))) (fun s ↦ Φ (s, z.2) v)
-      (x.u (x.domain.cylinderPoint i z))) z.1 := by
-  have h := ((Φ.contMDiff v).comp
-    (contDiff_id.prodMk (contDiff_const (c := z.2))).contMDiff).mdifferentiableAt (x := z.1)
-      (by simp)
-  simp only [Function.comp_def, id_eq] at h
-  rw [PreTrajectory.cylinderMap_def] at h
-  exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
-
-/-- Along the line of fixed `s` through `z`, a frame applied to a fixed vector has differentiable
-coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
-theorem differentiableAt_sectionCoord_snd (v : F) (z : ℝ × ℝ) :
-    DifferentiableAt ℝ (sectionCoord ℝ (F := E) (V := TangentSpace I)
-      (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) (fun t ↦ Φ (z.1, t) v)
-      (x.u (x.domain.cylinderPoint i z))) z.2 := by
-  have h := ((Φ.contMDiff v).comp
-    ((contDiff_const (c := z.1)).prodMk contDiff_id).contMDiff).mdifferentiableAt (x := z.2)
-      (by simp)
-  simp only [Function.comp_def, id_eq] at h
-  rw [PreTrajectory.cylinderMap_def] at h
-  exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
-
-/-- A frame at `z` undoes the inverse of its value at `z`. -/
-@[simp]
-theorem apply_toEquiv_symm_apply (z : ℝ × ℝ) (y : E) : Φ z ((Φ.toEquiv z).symm y) = y := by
-  rw [← toEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
-
 variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 
 /-- The covariant linearization along the cylinder, on the frame applied to a fixed vector, is
@@ -170,72 +138,83 @@ private theorem floerLinearization_frame_smul (r : ℝ) (a : F) (z : ℝ × ℝ)
       (fun z' ↦ x.u (x.domain.cylinderPoint i z')) ξ z) (funext fun w ↦ map_smul (Φ w) r a))
     (SmoothTwoForm.floerLinearization_smul _ _ _ _ _ _ _ _ r)
 
-/-- The term of order zero of the operator read in the frame, before the inverse of the frame:
-`a ↦ D (w ↦ Φ w a) z + Z (Φ z a)`, linear in `a` (`floerLinearization_add`,
-`floerLinearization_smul`). -/
-private def zeroOrderTerm (z : ℝ × ℝ) : F →ₗ[ℝ] E where
-  -- The two terms lie in the tangent space at `x.u` of the point; the sum is taken in `E`.
-  toFun a := HAdd.hAdd (α := E) (β := E)
-    (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-      (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-      (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z)
-    (x.cylinderFrozenDeriv i z cov (Φ z a))
-  map_add' a a' := by
-    have hZ : x.cylinderFrozenDeriv i z cov (Φ z (a + a')) = HAdd.hAdd (α := E) (β := E)
-        (x.cylinderFrozenDeriv i z cov (Φ z a)) (x.cylinderFrozenDeriv i z cov (Φ z a')) := by
-      rw [map_add (Φ z)]
-      exact map_add _ _ _
-    rw [floerLinearization_frame_add, hZ]
-    abel
-  map_smul' r a := by
-    have hZ : x.cylinderFrozenDeriv i z cov (Φ z (r • a)) = HSMul.hSMul (α := ℝ) (β := E) r
-        (x.cylinderFrozenDeriv i z cov (Φ z a)) := by
-      rw [map_smul (Φ z)]
-      exact map_smul _ _ _
-    rw [floerLinearization_frame_smul, hZ]
-    exact (smul_add r _ _).symm
+/-- The coefficient of order zero of the operator read in the frame: the map
+`a ↦ (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`, which is linear in `a` (`floerLinearization_add`,
+`floerLinearization_smul`) and so continuous, since `F` is finite-dimensional. -/
+def zeroOrderCoeff (z : ℝ × ℝ) : F →L[ℝ] F :=
+  haveI := Φ.finiteDimensional
+  LinearMap.toContinuousLinearMap <| ((Φ.toEquiv z).symm : E →ₗ[ℝ] F) ∘ₗ
+    { -- The two terms lie in the tangent space at `x.u` of the point; the sum is taken in `E`.
+      toFun a := HAdd.hAdd (α := E) (β := E)
+        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z)
+        (x.cylinderFrozenDeriv i z cov (Φ z a))
+      map_add' a a' := by
+        have hZ : x.cylinderFrozenDeriv i z cov (Φ z (a + a')) = HAdd.hAdd (α := E) (β := E)
+            (x.cylinderFrozenDeriv i z cov (Φ z a)) (x.cylinderFrozenDeriv i z cov (Φ z a')) := by
+          rw [map_add (Φ z)]
+          exact map_add _ _ _
+        rw [floerLinearization_frame_add, hZ]
+        abel
+      map_smul' r a := by
+        have hZ : x.cylinderFrozenDeriv i z cov (Φ z (r • a)) = HSMul.hSMul (α := ℝ) (β := E) r
+            (x.cylinderFrozenDeriv i z cov (Φ z a)) := by
+          rw [map_smul (Φ z)]
+          exact map_smul _ _ _
+        rw [floerLinearization_frame_smul, hZ]
+        exact (smul_add r _ _).symm }
+
+/-- The value of the coefficient of order zero of the operator read in a frame. -/
+theorem zeroOrderCoeff_apply (z : ℝ × ℝ) (a : F) :
+    Φ.zeroOrderCoeff cov z a =
+      (Φ.toEquiv z).symm
+        (HAdd.hAdd (α := E) (β := E)
+          (ω.floerLinearization cov
+            (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+            (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+            (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z)
+          (x.cylinderFrozenDeriv i z cov (Φ z a))) :=
+  (rfl)
 
 /-- **The coefficient field of a cylinder frame for a connection.** For a connection `cov` on
 `TM`, with `D` Tau Ceti's covariant linearization of the Floer operator for the structure and
 the Hamiltonian of the flow line `x.flowLine i`, along the cylinder, and `Z` the covariant
-derivative `x.cylinderFrozenDeriv i z cov` of the frozen perturbation field: the field whose
-value at `z` sends `(a, b, c)` to `(Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a)) + b + Complex.I • c`
-(`CylinderFrame.frameCoeffOf_apply`). On the jet of a map `ζ` it is the operator `Φ⁻¹ (D + Z) Φ`
-applied to `ζ` (`CylinderFrame.apply_frameCoeffOf`). -/
+derivative `x.cylinderFrozenDeriv i z cov` of the frozen perturbation field: Tau Ceti's field
+`TauCeti.firstOrderJetCoeff` of the operator `∂ₛ + i ∂ₜ + C`, for the coefficient of order zero
+`C = CylinderFrame.zeroOrderCoeff Φ cov z`. Its value at `z` sends `(a, b, c)` to
+`b + Complex.I • c + (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))` (`CylinderFrame.frameCoeffOf_apply`).
+On the jet of a map `ζ` it is the operator `Φ⁻¹ (D + Z) Φ` applied to `ζ`
+(`CylinderFrame.apply_frameCoeffOf`). -/
 def frameCoeffOf (z : ℝ × ℝ) : F × F × F →L[ℝ] F :=
-  haveI := Φ.finiteDimensional
-  LinearMap.toContinuousLinearMap
-    { toFun v := (Φ.toEquiv z).symm (Φ.zeroOrderTerm cov z v.1) + v.2.1 + Complex.I • v.2.2
-      map_add' v v' := by
-        simp only [Prod.fst_add, Prod.snd_add, map_add, smul_add]
-        abel
-      map_smul' r v := by
-        simp only [Prod.smul_fst, Prod.smul_snd, map_smul, smul_add, RingHom.id_apply,
-          smul_comm r Complex.I] }
+  firstOrderJetCoeff (Complex.I • ContinuousLinearMap.id ℝ F) (Φ.zeroOrderCoeff cov z)
 
-private theorem frameCoeffOf_apply_zeroOrderTerm (z : ℝ × ℝ) (v : F × F × F) :
-    Φ.frameCoeffOf cov z v =
-      (Φ.toEquiv z).symm (Φ.zeroOrderTerm cov z v.1) + v.2.1 + Complex.I • v.2.2 :=
+theorem frameCoeffOf_def (z : ℝ × ℝ) :
+    Φ.frameCoeffOf cov z =
+      firstOrderJetCoeff (Complex.I • ContinuousLinearMap.id ℝ F) (Φ.zeroOrderCoeff cov z) :=
   (rfl)
 
 /-- The value of the coefficient field of a frame for a connection. -/
 theorem frameCoeffOf_apply (z : ℝ × ℝ) (v : F × F × F) :
     Φ.frameCoeffOf cov z v =
-      (Φ.toEquiv z).symm
+      v.2.1 + Complex.I • v.2.2 +
+        (Φ.toEquiv z).symm
           (HAdd.hAdd (α := E) (β := E)
             (ω.floerLinearization cov
               (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
               (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
               (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w v.1) z)
-            (x.cylinderFrozenDeriv i z cov (Φ z v.1))) + v.2.1 + Complex.I • v.2.2 :=
-  (rfl)
+            (x.cylinderFrozenDeriv i z cov (Φ z v.1))) := by
+  rw [frameCoeffOf_def, firstOrderJetCoeff_apply, zeroOrderCoeff_apply,
+    smul_apply, ContinuousLinearMap.id_apply]
 
 /-- **The principal part of the coefficient field is `∂ₛ + i ∂ₜ`**: on a jet whose value is
 zero, the field is `(0, b, c) ↦ b + Complex.I • c`. -/
 @[simp]
 theorem frameCoeffOf_apply_zero_fst (z : ℝ × ℝ) (b c : F) :
     Φ.frameCoeffOf cov z (0, b, c) = b + Complex.I • c := by
-  rw [frameCoeffOf_apply_zeroOrderTerm, map_zero, map_zero, zero_add]
+  rw [frameCoeffOf_def, firstOrderJetCoeff_apply, map_zero, add_zero,
+    smul_apply, ContinuousLinearMap.id_apply]
 
 /-- **The defining property of the coefficient field.** Let `ζ : ℝ × ℝ → F` be differentiable
 along the two coordinate lines through `z`. On the jet `(ζ z, ∂ₛζ z, ∂ₜζ z)`, the coefficient
@@ -310,6 +289,7 @@ theorem apply_frameCoeffOf_jet {ζ : ℝ × ℝ → F} {z : ℝ × ℝ} (hζ : D
 
 /-- **The coefficient field has period one in `t`**, since the frame, the map, the structure and
 the Hamiltonian of the flow line, and the frozen perturbation field have period one. -/
+@[simp]
 theorem frameCoeffOf_add_one (s t : ℝ) :
     Φ.frameCoeffOf cov (s, t + 1) = Φ.frameCoeffOf cov (s, t) := by
   have hL : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) :=
@@ -326,16 +306,13 @@ theorem frameCoeffOf_add_one (s t : ℝ) :
 
 /-! ### The coefficient field for a chosen torsion-free connection -/
 
-/-- **The coefficient field of a cylinder frame**: `frameCoeffOf Φ cov` for a smooth torsion-free
-connection `cov` on `TM`, chosen by
-`CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree`. -/
+/-- **The coefficient field of a cylinder frame**: `frameCoeffOf Φ cov` for the smooth
+torsion-free connection `cov = CovariantDerivative.torsionFreeConnection I M` on `TM`. -/
 def frameCoeff : ℝ × ℝ → F × F × F →L[ℝ] F :=
-  Φ.frameCoeffOf
-    (CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree (I := I) (M := M)).choose
+  Φ.frameCoeffOf (CovariantDerivative.torsionFreeConnection I M)
 
-theorem frameCoeff_def : Φ.frameCoeff = Φ.frameCoeffOf
-    (CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree
-      (I := I) (M := M)).choose :=
+theorem frameCoeff_def :
+    Φ.frameCoeff = Φ.frameCoeffOf (CovariantDerivative.torsionFreeConnection I M) :=
   (rfl)
 
 /-- The principal part of the coefficient field of a frame is `∂ₛ + i ∂ₜ`. -/
@@ -345,6 +322,7 @@ theorem frameCoeff_apply_zero_fst (z : ℝ × ℝ) (b c : F) :
   rw [frameCoeff_def, frameCoeffOf_apply_zero_fst]
 
 /-- The coefficient field of a frame has period one in `t`. -/
+@[simp]
 theorem frameCoeff_add_one (s t : ℝ) : Φ.frameCoeff (s, t + 1) = Φ.frameCoeff (s, t) := by
   rw [frameCoeff_def, frameCoeffOf_add_one]
 
@@ -356,17 +334,28 @@ theorem apply_frameCoeff {ζ : ℝ × ℝ → F} {z : ℝ × ℝ}
     Φ z (Φ.frameCoeff z
         (ζ z, deriv (fun s ↦ ζ (s, z.2)) z.1, deriv (fun t ↦ ζ (z.1, t)) z.2)) =
       HAdd.hAdd (α := E) (β := E)
-        (ω.floerLinearization
-          (CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree
-            (I := I) (M := M)).choose
+        (ω.floerLinearization (CovariantDerivative.torsionFreeConnection I M)
           (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (ζ w)) z)
-        (x.cylinderFrozenDeriv i z
-          (CovariantDerivative.exists_contMDiffCovariantDerivative_isTorsionFree
-            (I := I) (M := M)).choose (Φ z (ζ z))) := by
+        (x.cylinderFrozenDeriv i z (CovariantDerivative.torsionFreeConnection I M)
+          (Φ z (ζ z))) := by
   rw [frameCoeff_def]
   exact Φ.apply_frameCoeffOf _ hs ht
+
+/-- The defining property of the coefficient field of a frame on Tau Ceti's jets, for the
+connection that it is built on (`CylinderFrame.apply_frameCoeffOf_jet`). -/
+theorem apply_frameCoeff_jet {ζ : ℝ × ℝ → F} {z : ℝ × ℝ} (hζ : DifferentiableAt ℝ ζ z) :
+    Φ z (Φ.frameCoeff z (StripSobolev.jet ζ z)) =
+      HAdd.hAdd (α := E) (β := E)
+        (ω.floerLinearization (CovariantDerivative.torsionFreeConnection I M)
+          (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (ζ w)) z)
+        (x.cylinderFrozenDeriv i z (CovariantDerivative.torsionFreeConnection I M)
+          (Φ z (ζ z))) := by
+  rw [frameCoeff_def]
+  exact Φ.apply_frameCoeffOf_jet _ hζ
 
 end CylinderFrame
 

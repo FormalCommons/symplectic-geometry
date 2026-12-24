@@ -197,6 +197,7 @@ theorem segmentCylinderTerm_of_notMem {i : Fin (D.length + 1)}
 
 /-- The reading of a family on a cylinder has period one in `t`: it depends on `(s, t)` only
 through the point `Complex.cylinderExp (s, t)` and the differential of the coordinates there. -/
+@[simp]
 theorem segmentCylinderTerm_add_one (i : Fin (D.length + 1)) (s t : ℝ) :
     D.segmentCylinderTerm h f i (s, t + 1) = D.segmentCylinderTerm h f i (s, t) := by
   have ht : ((t + 1 : ℝ) : AddCircle (1 : ℝ)) = t := AddCircle.coe_add_period 1 t
@@ -438,6 +439,7 @@ theorem cylinderPerturbation_def (e : α.E)
 /-- The perturbation term of a datum on a cylinder has period one in `t`. The two sides are maps
 into the tangent spaces at `u (D.cylinderPoint i (s, t + 1))` and `u (D.cylinderPoint i (s, t))`,
 which are the same point (`TrajectoryDomain.cylinderPoint_add_one`). -/
+@[simp]
 theorem cylinderPerturbation_add_one (e : α.E)
     (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
     (i : Fin (D.length + 1)) (s t : ℝ) :
