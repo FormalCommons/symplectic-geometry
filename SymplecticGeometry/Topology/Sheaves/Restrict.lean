@@ -116,6 +116,11 @@ isomorphisms together.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
+* `TopologicalSpace.Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom`: the
+  restriction to `U` of the unit `F ⟶ ι_* ι^* F` of the pullback, followed by
+  `sheafRestrictPushforwardIso`, is the isomorphism `F|_U ≅ ι^* F` that the uniqueness of left
+  adjoints of `ι_*` gives; so it is natural in `F`
+  (`sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality`).
 * `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
@@ -606,7 +611,7 @@ lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
         (TopCat.Sheaf.pushforward A
           (TopCat.ofHom (ContinuousMap.inclusion h) :
             TopCat.of U ⟶ TopCat.of V)).map g :=
-  (V.pushforwardCompSheafRestrictIso A).hom.naturality
+  V.sheafRestrictPushforwardIso_hom_naturality
     ((TopCat.Sheaf.pushforward A
       (TopCat.ofHom (ContinuousMap.inclusion h) :
         TopCat.of U ⟶ TopCat.of V)).map g)
@@ -739,6 +744,43 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
       (g := V.ofHomVal) rfl).symm ≪≫
         Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _ :=
   (rfl)
+
+/-- For the inclusion `ι : U → X` of an open subset, the restriction to `U` of the unit
+`F ⟶ ι_* ι^* F` of the pullback, followed by the isomorphism `(ι_* ι^* F)|_U ≅ ι^* F` of
+`sheafRestrictPushforwardIso`, is the component at `F` of the isomorphism `F|_U ≅ ι^* F` that the
+uniqueness of left adjoints gives, both functors being left adjoint to `ι_*`. -/
+theorem sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom (F : X.Sheaf C) :
+    U.sheafRestrict.map ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F) ≫
+        (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F)).hom =
+      ((U.sheafRestrictPushforwardAdjunction C).leftAdjointUniq
+        (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal)).hom.app F := by
+  refine ((U.sheafRestrictPushforwardAdjunction C).homEquiv F _).injective
+    (Eq.trans ?_ (Adjunction.homEquiv_leftAdjointUniq_hom_app
+      (U.sheafRestrictPushforwardAdjunction C)
+      (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal) F).symm)
+  rw [← sheafRestrictPushforwardAdjunction_counit_app]
+  -- `exact`: `homEquiv_counit` writes the source as `(𝟭 _).obj F`, which `rw` does not match
+  -- with `F`
+  exact (congrArg _ (Adjunction.homEquiv_counit _ _ _ _).symm).trans (Equiv.apply_symm_apply _ _)
+
+/-- For the inclusion `ι : U → X` of an open subset, the restriction to `U` of the unit
+`F ⟶ ι_* ι^* F` of the pullback, followed by the isomorphism `(ι_* ι^* F)|_U ≅ ι^* F` of
+`sheafRestrictPushforwardIso`, is natural in the sheaf `F`. -/
+@[reassoc]
+theorem sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality
+    {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    U.sheafRestrict.map φ ≫
+        U.sheafRestrict.map
+          ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F') ≫
+        (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F')).hom =
+      (U.sheafRestrict.map
+          ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F) ≫
+        (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F)).hom) ≫
+        (TopCat.Sheaf.pullback C U.ofHomVal).map φ := by
+  rw [sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom,
+    sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom]
+  exact ((U.sheafRestrictPushforwardAdjunction C).leftAdjointUniq
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal)).hom.naturality φ
 
 end Pullback
 
