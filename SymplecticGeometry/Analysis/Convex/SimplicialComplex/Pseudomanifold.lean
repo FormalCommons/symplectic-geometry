@@ -95,6 +95,9 @@ and the carrier vertex map sends every vertex of `t` into that carrier.
   boundary subcomplex of `K`.
 * `Geometry.SimplicialComplex.mem_pseudomanifoldBoundary_vertexScheme_iff`: the boundary
   subcomplex of the vertex scheme of a geometric complex is that of the complex.
+* `Geometry.SimplicialComplex.forall_reflTransGen_facetAdj_vertexScheme_iff`: the top simplices
+  of the vertex scheme are connected through codimension-one faces exactly when those of the
+  complex are.
 * `Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff`: the
   description of the boundary subcomplex of `L` on the vertex schemes.
 * `Geometry.SimplicialComplex.IsSubdivision.map_pseudomanifoldBoundary_le`: the carrier vertex map
@@ -161,6 +164,28 @@ theorem reflTransGen_facetAdj_vertexScheme_iff (K : SimplicialComplex 𝕜 E) (k
   rw [Finset.map_eq_image, Finset.map_eq_image, Function.Embedding.coe_subtype,
     ← PreAbstractSimplicialComplex.reflTransGen_facetAdj_map_image_iff Subtype.val_injective,
     map_val_vertexScheme]
+
+/-- Any two faces with `k + 1` vertices of the vertex scheme of a geometric complex `K` are joined
+by a chain of faces with `k + 1` vertices, consecutive ones sharing a face with `k` vertices,
+exactly when any two faces of `K` with `k + 1` vertices are: the condition `facets_connected` of
+`PreAbstractSimplicialComplex.IsPseudomanifold` holds on the vertex scheme exactly when it holds
+on the faces of `K`. -/
+theorem forall_reflTransGen_facetAdj_vertexScheme_iff (K : SimplicialComplex 𝕜 E) (k : ℕ) :
+    (∀ σ ∈ K.vertexScheme.toPreAbstractSimplicialComplex, σ.card = k + 1 →
+      ∀ σ' ∈ K.vertexScheme.toPreAbstractSimplicialComplex, σ'.card = k + 1 →
+        Relation.ReflTransGen (K.vertexScheme.toPreAbstractSimplicialComplex.FacetAdj k) σ σ') ↔
+      ∀ σ ∈ K.faces, σ.card = k + 1 → ∀ σ' ∈ K.faces, σ'.card = k + 1 →
+        Relation.ReflTransGen (K.FacetAdj k) σ σ' := by
+  constructor
+  · intro hK σ hσ hσk σ' hσ' hσ'k
+    obtain ⟨σ, hσK, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ
+    obtain ⟨σ', hσ'K, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ'
+    rw [Finset.card_map] at hσk hσ'k
+    exact (reflTransGen_facetAdj_vertexScheme_iff K k).1 (hK σ hσK hσk σ' hσ'K hσ'k)
+  · intro hK σ hσ hσk σ' hσ' hσ'k
+    rw [reflTransGen_facetAdj_vertexScheme_iff]
+    exact hK _ (mem_vertexScheme_iff.1 hσ) (by rw [Finset.card_map, hσk])
+      _ (mem_vertexScheme_iff.1 hσ') (by rw [Finset.card_map, hσ'k])
 
 /-- A face of the vertex scheme of a geometric complex `K` lies in the boundary subcomplex of the
 vertex scheme exactly when the corresponding face of `K` lies in the boundary subcomplex of `K`. -/
@@ -348,10 +373,7 @@ theorem IsSubdivision.exists_ncard_cofacets_eq (h : L.IsSubdivision K)
       (L.cofacets k τ).ncard = (K.cofacets k ρ).ncard := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
     Nat.exists_eq_add_one.2 (hρk ▸ (K.nonempty_of_mem_faces hρ).card_pos)
-  -- A vertex of `ρ` lies in the convex hull of a face of `L` with `k` vertices inside `ρ`.
-  obtain ⟨x, hx⟩ := K.nonempty_of_mem_faces hρ
-  obtain ⟨τ, ⟨hτ, hτk, hτρ⟩, -⟩ := mem_iUnion₂.1 <|
-    h.convexHull_subset_biUnion_card_eq hL hρ hρk (subset_convexHull ℝ _ hx)
+  obtain ⟨τ, hτ, hτk, hτρ⟩ := h.exists_card_eq_and_convexHull_subset hL hρ hρk
   exact ⟨τ, hτ, hτk, hτρ, h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk hτρ⟩
 
 /-- **The cofacet condition of pseudomanifolds holds on a subdivision exactly when it holds on
