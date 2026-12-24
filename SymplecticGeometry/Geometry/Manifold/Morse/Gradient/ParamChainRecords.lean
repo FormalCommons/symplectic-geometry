@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
-import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
+public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
@@ -406,6 +406,75 @@ theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {z₀ zₙ : M} 
     (fun _ ↦ strictAnti_negGradientFlow g hf) hxne hxc (by simpa using hz₀) (by simpa using hzₙ)
     hQm (hclass m' hm' hfm') (fun l e ↦ hlv l (by omega) (hfm ▸ e).symm)
     (hfm.trans hfm'.symm)).symm
+
+/-- **A chain meets every level between its ends.** Under the hypotheses of
+`BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r`, every value `v` between
+`f r` and `f p` that is not a critical value of `f` is the value of a point of
+`BoxChainData.chainOrbits c`. -/
+theorem exists_mem_chainOrbits_apply_eq {c : Chains M n}
+    (hT : ∀ j : Fin n, (c.2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd c.1 fun l : Fin j ↦ c.2.2 (Fin.castLE j.isLt.le l)))
+    (hcrit : ∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hpiece : ∀ j : Fin n, (∃ t, negGradientFlow g hf t (c.2.2 j).1 = (c.2.2 j).2) ∨
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+        (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    {p r : M} (hp : c.1 ∈ (negGradientFlow g hf).unstableSet p)
+    (hr : chainEnd c.1 c.2.2 ∈ (negGradientFlow g hf).stableSet r) {v : ℝ}
+    (hv : v ∈ Icc (f r) (f p)) (hvc : ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ v) :
+    ∃ m ∈ D.chainOrbits c, f m = v := by
+  obtain ⟨k, x, z, hx0, hxr, hxrest, -, hz, hzc, -⟩ :=
+    D.exists_brokenTrajectory_chainOrbits hT hcrit hpiece hp hr
+  obtain ⟨m, ⟨l, rfl⟩ | ⟨j, t, rfl⟩, hfm⟩ :=
+    Flow.exists_value_eq_of_chain hf.continuous hz (by rwa [hx0, hxr])
+  · exact absurd hfm (hvc _ ((forall_negGradientFlow_eq_self_iff g hf).1 (hxrest l)))
+  · exact ⟨_, D.isInvariant_chainOrbits hcrit t (hzc j), hfm⟩
+
+/-- **Points of a chain on the levels record a broken trajectory.** Under the hypotheses of
+`BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, let no level of `lv`
+strictly between `f r` and `f p` be a critical value of `f`. Then every family of points of
+`BoxChainData.chainOrbits c` on these levels lies in the space of broken trajectories from `p`
+to `r`. -/
+theorem mem_brokenTrajectorySpace_of_mem_chainOrbits {c : Chains M n}
+    (hT : ∀ j : Fin n, (c.2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd c.1 fun l : Fin j ↦ c.2.2 (Fin.castLE j.isLt.le l)))
+    (hcrit : ∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hpiece : ∀ j : Fin n, (∃ t, negGradientFlow g hf t (c.2.2 j).1 = (c.2.2 j).2) ∨
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+        (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    {p r : M} (hp : c.1 ∈ (negGradientFlow g hf).unstableSet p)
+    (hr : chainEnd c.1 c.2.2 ∈ (negGradientFlow g hf).stableSet r) (hpr : p ≠ r)
+    (hlv : ∀ i : lv ⁻¹' Ioo (f r) (f p), ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i)
+    {w : lv ⁻¹' Ioo (f r) (f p) → M} (hw : ∀ i, w i ∈ D.chainOrbits c ∧ f (w i) = lv i) :
+    w ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv p r := by
+  obtain ⟨k, x, z, hx0, hxr, hxrest, hxne, hz, -, hcov⟩ :=
+    D.exists_brokenTrajectory_chainOrbits hT hcrit hpiece hp hr
+  refine Flow.mem_brokenTrajectorySpace.2
+    ⟨hpr, Flow.mem_brokenTrajectoryRecords.2
+      ⟨k, x, z, hx0, hxr, hxrest, hxne, hz, fun i ↦ ⟨(hw i).2, ?_⟩⟩⟩
+  rcases hcov _ (hw i).1 with hrest | h
+  · exact absurd (hw i).2 (hlv i _ ((forall_negGradientFlow_eq_self_iff g hf).1 hrest))
+  · exact h
+
+/-- **The points of a chain on the levels record a broken trajectory.** Under the hypotheses of
+`BoxChainData.exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, if no level of `lv`
+strictly between `f r` and `f p` is a critical value of `f`, the points
+`BoxChainData.chainLevelPoints c lv (f r) (f p)` of the chain on these levels lie in the space of
+broken trajectories from `p` to `r`. -/
+theorem chainLevelPoints_mem_brokenTrajectorySpace {c : Chains M n}
+    (hT : ∀ j : Fin n, (c.2.2 j).1 = negGradientFlow g hf (D.T j)
+      (chainEnd c.1 fun l : Fin j ↦ c.2.2 (Fin.castLE j.isLt.le l)))
+    (hcrit : ∀ j : Fin n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hpiece : ∀ j : Fin n, (∃ t, negGradientFlow g hf t (c.2.2 j).1 = (c.2.2 j).2) ∨
+      (c.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+        (c.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    {p r : M} (hp : c.1 ∈ (negGradientFlow g hf).unstableSet p)
+    (hr : chainEnd c.1 c.2.2 ∈ (negGradientFlow g hf).stableSet r) (hpr : p ≠ r)
+    (hlv : ∀ i : lv ⁻¹' Ioo (f r) (f p), ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i) :
+    D.chainLevelPoints c lv (f r) (f p) ∈
+      (negGradientFlow g hf).brokenTrajectorySpace f lv p r :=
+  D.mem_brokenTrajectorySpace_of_mem_chainOrbits hT hcrit hpiece hp hr hpr hlv fun i ↦
+    D.chainLevelPoints_spec (D.exists_mem_chainOrbits_apply_eq hT hcrit hpiece hp hr
+      (Ioo_subset_Icc_self i.2) (hlv i))
 
 /-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
 `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), so that each entrance point is the
