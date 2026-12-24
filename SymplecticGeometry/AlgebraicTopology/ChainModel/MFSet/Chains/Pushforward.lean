@@ -451,11 +451,8 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
 theorem chainsPushforward_f_chainsXIso_inv (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
     ((chainsPushforward X R f).f n).hom ((Y.chainsXIso X R n).inv x) =
       (Z.chainsXIso X R n).inv ((intChainsPushforward f n).baseChange R x) := by
-  rw [chainsPushforward_f, chainsXIso_def, chainsXIso_def]
-  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom (intChainsPushforward f n) :
-        ModuleCat.of ℤ (Y.intChains X n) ⟶ ModuleCat.of ℤ (Z.intChains X n)))) x).symm
+  rw [chainsPushforward_f]
+  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
