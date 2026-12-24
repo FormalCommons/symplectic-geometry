@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
-import SymplecticGeometry.Data.Fin.Tuple.Snoc
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
@@ -845,7 +844,6 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     exact hτ
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r' T' δ₁' τ₁ a' T₁ ε' G' Γ'
       h₁ P' ν hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread ih =>
-    simp only [Chains.flowMove_def] at ih ⊢
     have ht' := IsGluingTower.succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw
       hbox hread
     have hgc := hprev.isGluingChart
@@ -911,26 +909,29 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
           have := hcV j.castSucc (by simp only [Fin.val_castSucc]; omega)
           rwa [Fin.snoc_castSucc, Fin.val_castSucc, Function.update_of_ne hj.ne] at this)
         h0
-    dsimp only at hPv
     -- The member of the chain for the step's exit graphs lies in the step's set of members.
     have hμ := hmem _ hc (fun j hj ↦ (hcN j hj).1) (by
       dsimp only; rwa [← Fin.castSucc_zero, Fin.snoc_castSucc])
     simp only [Fin.snoc_castSucc, Fin.init_snoc, Fin.snoc_last] at hμ
-    have hτ' : ∀ j : Fin (k + 1), τ j * Real.exp (t j - t ((j : ℕ) + 1)) < C :=
-      fun j ↦ Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (hsub (htε _) (htε _))
-    have hτ'a : (fun j : Fin (k + 1) ↦ τ j * Real.exp (t j - t ((j : ℕ) + 1))) ∈
-        univ.pi fun _ ↦ Icc 0 a' := fun j _ ↦
-      ⟨mul_nonneg (hτ0 j) (Real.exp_pos _).le, ((hτ' j).trans_le hCa').le⟩
+    -- The partner of the first `k + 1` pieces, and its box parameters.
+    set c' := Chains.flowMove (negGradientFlow g hf) t ((x₀, τ, p) : Chains M (k + 1))
+    have hτ' : ∀ j, c'.2.1 j < C := fun j ↦ by
+      rw [Chains.flowMove_snd_fst]
+      exact Real.mul_exp_sub_lt_of_lt_div_exp (hτ0 j) (hτδ j) (hsub (htε _) (htε _))
+    have hτ'a : c'.2.1 ∈ univ.pi fun _ ↦ Icc 0 a' := fun j _ ↦
+      ⟨by rw [Chains.flowMove_snd_fst]; exact mul_nonneg (hτ0 j) (Real.exp_pos _).le,
+        ((hτ' j).trans_le hCa').le⟩
     -- The partner of the first `k + 1` pieces has the same last exit point as the chain.
-    have hend : negGradientFlow g hf (t ((Fin.last k : ℕ) + 1)) (p (Fin.last k)).2 =
-        (p (Fin.last k)).2 := by
+    have hend : (c'.2.2 (Fin.last k)).2 = (p (Fin.last k)).2 := by
+      rw [Chains.flowMove_snd_snd]
+      dsimp only
       rw [htk _ (by simp), Flow.map_zero_apply]
     have hpk : (p (Fin.last k)).2 ∈ Vk := by
       have := hcV (Fin.last k).castSucc (by simp)
       rwa [Fin.snoc_castSucc, Fin.val_castSucc, Fin.val_last, Function.update_self] at this
     have hvz : ‖v - z‖ < ε₀ := hVkv _ (fun j _ ↦ ⟨(hτ'a j trivial).1,
         (hτ'a j trivial).2.trans ha'a⟩)
-      ((hτ' _).le.trans hCT) y hy v hv (by rw [hPv]; dsimp only; rwa [hend])
+      ((hτ' _).le.trans hCT) y hy v hv (by rwa [hPv, hend])
     obtain ⟨tn, htn, -, -, -, s, hs', v', hv', heq⟩ :=
       hnext hc hμ
         (lt_of_lt_of_le (by simpa only [Fin.snoc_last] using hcδ (Fin.last _))
@@ -938,29 +939,36 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
         (by simpa only [Fin.snoc_last, Fin.val_last, Function.update_self] using
           (hcN (Fin.last _) (by simp)).2)
         hτ'a ((hτ' _).trans_le hCa₀) y hy v hvz hPv hend
-    -- The times of the partner: those of the first pieces, and `tn` at box `k + 1`.
+    -- The times of the partner: those of the first pieces, and `tn` at box `k + 1`, where `t`
+    -- vanishes. So the partner is the chain moved by `t`, then at the passage into box `k + 1`
+    -- by `tn`.
+    have htn' : Function.update t (k + 1) tn = t + Pi.single (k + 1) tn := by
+      refine funext fun j ↦ ?_
+      rcases eq_or_ne j (k + 1) with rfl | hj
+      · rw [Function.update_self, Pi.add_apply, htk _ (by omega), Pi.single_eq_same, zero_add]
+      · rw [Function.update_of_ne hj, Pi.add_apply, Pi.single_eq_of_ne hj, add_zero]
+    have hmove : Chains.flowMove (negGradientFlow g hf) (Function.update t (k + 1) tn)
+          ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 2)) =
+        Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) tn)
+          ((x₀, Fin.snoc c'.2.1 b, Fin.snoc c'.2.2 q) : Chains M (k + 2)) := by
+      rw [htn', ← Chains.flowMove_flowMove, Chains.flowMove_snoc, htk (k + 1) (by omega),
+        htk (k + 2) (by omega), sub_zero, Real.exp_zero, mul_one, Flow.map_zero_apply,
+        Flow.map_zero_apply]
     have htε' : ∀ j, |Function.update t (k + 1) tn j| < ε := fun j ↦ by
       rw [Function.update_apply]
       split_ifs
       exacts [htn, htε j]
     refine ⟨Function.update t (k + 1) tn, by rw [Function.update_of_ne (by omega), ht0],
       fun j hj ↦ by rw [Function.update_of_ne (by omega), htk j (by omega)], htε',
-      fun j _ ↦ ⟨mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le,
+      fun j _ ↦ ?_, (y, s), ⟨hy, hs'⟩, v', by rwa [Function.update_self], ?_⟩
+    · rw [Chains.flowMove_snd_fst]
+      exact ⟨mul_nonneg (param_mem_of_mem_pieceChains _ hc j).1 (Real.exp_pos _).le,
         (Real.mul_exp_sub_lt_of_lt_div_exp (param_mem_of_mem_pieceChains _ hc j).1 (hcδ j)
-          (hsub (htε' _) (htε' _))).le.trans hCa'⟩, (y, s), ⟨hy, hs'⟩, v',
-      by rwa [Function.update_self], ?_⟩
-    -- Reindex the moved parameters and pieces as those of the first `k + 1` pieces, with the
-    -- last of them moved by `tn`, followed by the last piece.
-    have hτeq := Fin.apply_update_eq_snoc_update
-      (fun j u u' ↦ (Fin.snoc τ b : Fin (k + 2) → ℝ) j * Real.exp (u - u')) t tn
-    have hpeq := Fin.apply_update_eq_snoc_update
-      (fun j u u' ↦ (negGradientFlow g hf u ((Fin.snoc p q : Fin (k + 2) → M × M) j).1,
-        negGradientFlow g hf u' ((Fin.snoc p q : Fin (k + 2) → M × M) j).2)) t tn
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, htk (k + 2) (by omega), sub_zero,
-      Flow.map_zero_apply] at hτeq hpeq
-    simp only [Chains.flowMove_single_snoc, Fin.val_last, htk (k + 1) (by omega), sub_zero,
-      Flow.map_zero_apply, mul_assoc, ← Real.exp_add, ← sub_eq_add_neg] at heq
-    rw [hτeq, hpeq, heq]
+          (hsub (htε' _) (htε' _))).le.trans hCa'⟩
+    rw [Chains.flowMove_fst] at heq
+    rw [hmove]
+    conv_lhs => rw [Chains.flowMove_single_snoc]
+    exact heq.symm
 
 /-- **The times of a move between two members of the chart vanish.** For a chart of the
 induction through the first `k + 1` boxes, whose steps start from the exit points `w j`, there are
@@ -989,7 +997,6 @@ theorem exists_forall_eq_zero_of_apply_eq
         μ (c.flowMove (negGradientFlow g hf) t) =
           m ((c.flowMove (negGradientFlow g hf) t).2.1, y') →
         ∀ j, 0 < j → t j = 0 := by
-  simp only [Chains.flowMove_def]
   induction ht with
   | zero =>
     exact ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _),
@@ -1005,32 +1012,42 @@ theorem exists_forall_eq_zero_of_apply_eq
         (contMDiff_neg_mgradient_one hf)
         (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ (hπ0 ▸ H.zero_mem) hw hK
     refine ⟨min ε ε₁, lt_min hε hε₁, Function.update N (k + 1) U, fun j hj ↦ ?_,
-      fun c y hy hμ hcN t htk htε y' hy' hμ' ↦ ?_⟩
+      fun ⟨x₀, τc, pc⟩ y hy hμ hcN t htk htε y' hy' hμ' ↦ ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
       · rw [Function.update_of_ne (by omega : j + 1 ≠ k + 1),
           Function.update_of_ne (by omega : j + 1 ≠ k + 1), Function.update_of_ne hj.ne]
         exact hN j hj
       · rw [Function.update_self, Function.update_self, Function.update_self]
         exact hU.mem_nhds hxU
+    obtain ⟨τ, b, rfl⟩ : ∃ τ b, τc = Fin.snoc τ b :=
+      ⟨Fin.init τc, τc (Fin.last _), (Fin.snoc_init_self τc).symm⟩
+    obtain ⟨p, q, rfl⟩ : ∃ p q, pc = Fin.snoc p q :=
+      ⟨Fin.init pc, pc (Fin.last _), (Fin.snoc_init_self pc).symm⟩
+    dsimp only at hcN
     -- The members give the member of the first `k + 1` pieces and the slice coordinate of the
-    -- entrance point into box `k + 1`, which lies in `H`.
-    simp only [Prod.mk.injEq] at hμ hμ'
+    -- entrance point into box `k + 1`, which lies in `H`; for the moved chain, by
+    -- `Chains.flowMove_snoc`, those of the first `k + 1` pieces moved by `t`.
+    set c' := Chains.flowMove (negGradientFlow g hf) t ((x₀, τ, p) : Chains M (k + 1))
+    simp only [Prod.mk.injEq, Chains.flowMove_snoc, Fin.init_snoc, Fin.snoc_last] at hμ hμ'
     obtain ⟨-, hμ₁, hμ₂⟩ := hμ
     obtain ⟨-, hμ₁', hμ₂'⟩ := hμ'
-    have he : (c.2.2 (Fin.last (k + 1))).1 ∈ U := by
-      simpa only [Fin.val_last, Function.update_self] using hcN (Fin.last (k + 1)) (by simp)
+    have hc' : ((x₀, c'.2.1, c'.2.2) : Chains M (k + 1)) = c' :=
+      Prod.ext (Chains.flowMove_fst (negGradientFlow g hf) t (x₀, τ, p)).symm rfl
+    rw [hc'] at hμ₁'
+    have he : q.1 ∈ U := by
+      simpa only [Fin.snoc_last, Fin.val_last, Function.update_self] using
+        hcN (Fin.last (k + 1)) (by simp)
     -- So the time of the move at box `k + 1`, at which the orbit is again on the slice, is `0`.
     have htk1 : t (k + 1) = 0 := by
       refine hτ _ he (by rw [hμ₂]; exact hy.2.2) _ ((htε _).trans_le (min_le_right _ _)) ?_
-      simp only [Fin.val_last] at hμ₂'
       rw [hμ₂']
       exact hy'.2.2
     -- The first `k + 1` pieces, moved by the same times, by induction: their member is that of
     -- the data before the step, and the time at box `k + 1` vanishes.
-    refine huniq (c.1, Fin.init c.2.1, Fin.init c.2.2) y.1 hy.1 hμ₁ (fun i hi ↦ ?_) t
+    refine huniq (x₀, τ, p) y.1 hy.1 hμ₁ (fun i hi ↦ ?_) t
       (fun i hi ↦ ?_) (fun i ↦ (htε i).trans_le (min_le_left _ _)) y'.1 hy'.1 hμ₁'
     · have := hcN i.castSucc hi
-      rwa [Fin.val_castSucc, Function.update_of_ne (by omega)] at this
+      rwa [Fin.snoc_castSucc, Fin.val_castSucc, Function.update_of_ne (by omega)] at this
     · rcases (Nat.succ_le_of_lt hi).eq_or_lt with rfl | hi
       · exact htk1
       · exact htk i hi
