@@ -33,6 +33,9 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
   `SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord`, through Tau Ceti's
   `OnePoint.contMDiff_coe_real` and `OnePoint.hasMFDerivAt_coe`, which say that the inclusion
   `ℂ → OnePoint ℂ` is smooth with the identity as derivative.
+* `OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`: for a fixed `w`, the tangent vectors
+  `OnePoint.cylinderExpDeriv q w` form a `C^n` map into the tangent bundle of the sphere, by
+  Mathlib's `ContMDiff.contMDiff_tangentMap`.
 
 ## References
 
@@ -44,7 +47,7 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
 public section
 
 open Real
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace OnePoint
 
@@ -120,6 +123,27 @@ theorem mfderiv_coe_cylinderExp_mk_apply (q v : ℝ × ℝ) :
   -- `rw` with `mfderiv_coe_cylinderExp_mk` does not apply: the two sides are typed on the
   -- tangent space of `ℝ × ℝ` at `q` and on `ℝ × ℝ`
   (DFunLike.congr_fun (mfderiv_coe_cylinderExp_mk q) v).trans (cylinderExpDeriv_apply q v)
+
+
+/-- **The differential of the cylinder coordinates on a fixed vector is smooth.** For a fixed
+`w ∈ ℝ × ℝ`, the map sending `q` to the tangent vector `OnePoint.cylinderExpDeriv q w` of the
+Riemann sphere at `e^{2π(s + i t)}`, `q = (s, t)`, is `C^n` from `ℝ × ℝ` to the tangent bundle of
+the sphere, for every `n`. It is the tangent map of the cylinder coordinates
+(`ContMDiff.contMDiff_tangentMap`) on the constant vector field `w` of `ℝ × ℝ`. -/
+theorem contMDiff_cylinderExpDeriv_tangentBundle {n : WithTop ℕ∞} (w : ℝ × ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ).tangent n fun q : ℝ × ℝ ↦
+      (⟨((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ),
+        cylinderExpDeriv q w⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)) := by
+  have hT := (contMDiff_coe_cylinderExp_mk (n := n + 1)).contMDiff_tangentMap (m := n) le_rfl
+  have hw : ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent n fun q : ℝ × ℝ ↦
+      ((tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ × ℝ)).symm (q, w) :
+        TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) :=
+    contMDiff_tangentBundleModelSpaceHomeomorph_symm.comp
+      (contMDiff_id.prodMk_space contMDiff_const)
+  refine (hT.comp hw).congr fun q ↦ ?_
+  -- the tangent map unfolds to the point and the `mfderiv` at `q` on the vector `w`
+  exact Bundle.TotalSpace.ext rfl (heq_of_eq ((mfderiv_coe_cylinderExp_mk_apply q w).trans
+    (cylinderExpDeriv_apply q w).symm).symm)
 
 end OnePoint
 

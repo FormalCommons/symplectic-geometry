@@ -9,9 +9,12 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Ope
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Family
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
@@ -35,9 +38,10 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   `x.u (x.domain.cylinderPoint i z)`, as a continuous linear map of `e` valued in `E`;
 * `ThickenedTrajectory.floerOperator_add_cylinderFrozenField_eq_zero`: at `x`, the Floer
   operator of the flow line plus the field for `x.e` vanishes, by the perturbed Floer equation;
-* `ThickenedTrajectory.contMDiff_cylinderFrozenField`: the field is smooth, by
-  `ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle` and
-  `TauCeti.SmoothAlmostComplexStructure.contMDiff_apply`;
+* `ThickenedTrajectory.contMDiff_uncurry_cylinderFrozenField`,
+  `ThickenedTrajectory.contMDiff_cylinderFrozenField`: the field is smooth jointly in `z` and the
+  point of `M`, by `ThickeningDatum.contMDiff_uncurry_cylinderPerturbation_tangentBundle` and
+  `Floer.JHSimplex.contMDiff_toEndomorphism_J_comp`, and so smooth on `M` for each `z`;
 * `ThickenedTrajectory.eventually_cylinderFrozenField_eq_zero_atTop`,
   `ThickenedTrajectory.eventually_cylinderFrozenField_eq_zero_atBot`: the field, as a linear map
   of `e`, is zero at `(s, t)` for `s` large and for `s` small enough, since the perturbation terms
@@ -45,6 +49,9 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`);
 * `ThickenedTrajectory.cylinderFrozenDeriv`: the covariant derivative, for a connection `cov`, of
   the field at the vectors `x.e` at the point `x.u (x.domain.cylinderPoint i z)`;
+* `ThickenedTrajectory.continuous_cylinderFrozenDeriv_apply`: for a continuous connection,
+  `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous into `TM` along any section `ξ` that
+  is, by `CovariantDerivative.continuous_family_apply` applied to the joint smoothness above;
 * `ThickenedTrajectory.alongCurve_cylinderFrozen_variation`: along a variation `v` of `x`, the
   covariant derivative at `τ = 0` of `P_τ (1, 0) + J_x (P_τ (0, 1))`, `P_τ` the sum of the
   perturbation terms of the vectors `v.e τ α` at the map `v.u τ`, is `cylinderFrozenDeriv`
@@ -179,21 +186,34 @@ theorem cylinderFrozenFieldL_apply (e : ∀ α : A, α.val.2.E) :
       x.cylinderFrozenField i z e (x.u (x.domain.cylinderPoint i z)) :=
   (rfl)
 
+/-- **The frozen perturbation field on a cylinder is smooth jointly in the point of the cylinder
+and the point of `M`**: `(z, y) ↦ x.cylinderFrozenField i z e y` is a smooth map from
+`(ℝ × ℝ) × M` to the tangent bundle of `M`, lying over the projection to `M`. -/
+theorem contMDiff_uncurry_cylinderFrozenField (e : ∀ α : A, α.val.2.E) :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞)
+      fun q : (ℝ × ℝ) × M ↦ (⟨q.2, x.cylinderFrozenField i q.1 e q.2⟩ : TangentBundle I M) := by
+  have hP (w : ℝ × ℝ) : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) I.tangent (⊤ : ℕ∞)
+      fun q : (ℝ × ℝ) × M ↦
+        (⟨q.2, (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
+          (x.φ α) (fun _ ↦ q.2) i q.1) w⟩ : TangentBundle I M) := by
+    simp only [LinearMap.sum_apply]
+    exact ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun α _ ↦
+      α.val.2.contMDiff_uncurry_cylinderPerturbation_tangentBundle (x.start_lt_stop α)
+        (x.marking α) (e α) (x.φ α) i w
+  -- The structure of the flow line at `z.1`, as a family of endomorphisms of `TM` in `(z, y)`.
+  have hJ := σ.contMDiff_toEndomorphism_J_comp (k := ⊤)
+    (g := fun z : ℝ × ℝ ↦ (x.flowLine i).curve z.1) (by
+      simp only [SimplexFlowLine.coe_curve_apply]
+      exact (x.flowLine i).contDiff.comp contDiff_fst)
+  simp only [cylinderFrozenField_apply]
+  exact (hP (1, 0)).add_sectionAlong (hJ.clm_bundle_apply (hP (0, 1)))
+
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/
 theorem contMDiff_cylinderFrozenField (e : ∀ α : A, α.val.2.E) :
     ContMDiff I I.tangent (⊤ : ℕ∞)
-      fun y : M ↦ (⟨y, x.cylinderFrozenField i z e y⟩ : TangentBundle I M) := by
-  have hP (w : ℝ × ℝ) : ContMDiff I I.tangent (⊤ : ℕ∞) fun y : M ↦
-      (⟨y, (∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
-        (x.φ α) (fun _ ↦ y) i z) w⟩ : TangentBundle I M) := by
-    simp only [LinearMap.sum_apply]
-    exact ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_id fun α _ ↦
-      α.val.2.contMDiff_cylinderPerturbation_tangentBundle (x.start_lt_stop α) (x.marking α)
-        (e α) (x.φ α) i z w
-  simp only [cylinderFrozenField_apply]
-  exact (hP (1, 0)).add_sectionAlong
-    ((σ.J ((x.flowLine i).curve z.1)).contMDiff_apply (b := id) (hP (0, 1)))
+      fun y : M ↦ (⟨y, x.cylinderFrozenField i z e y⟩ : TangentBundle I M) :=
+  (x.contMDiff_uncurry_cylinderFrozenField i e).comp (contMDiff_const.prodMk contMDiff_id)
 
 /-- The frozen perturbation field on a cylinder is differentiable at every point, as a section of
 the tangent bundle of `M`. -/
@@ -258,6 +278,24 @@ theorem cylinderFrozenDeriv_add_one (cov : CovariantDerivative I E (fun y : M �
     (s t : ℝ) : x.cylinderFrozenDeriv i (s, t + 1) cov = x.cylinderFrozenDeriv i (s, t) cov := by
   rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def, cylinderFrozenField_add_one,
     x.domain.cylinderPoint_add_one i s t]
+
+/-- **Continuity of the covariant derivative of the frozen perturbation field along a section.**
+Let `cov` be a continuous connection on `TM`, and `ξ z` a tangent vector of `M` at the point
+`x.u (x.domain.cylinderPoint i z)` for each `z`, depending continuously on `z` as a map into the
+tangent bundle. Then `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous, as a map into the
+tangent bundle. It is `CovariantDerivative.continuous_family_apply` for the family of fields
+`x.cylinderFrozenField i z x.e`, which is smooth in `(z, y)`
+(`contMDiff_uncurry_cylinderFrozenField`). -/
+theorem continuous_cylinderFrozenDeriv_apply
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
+    [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
+    {ξ : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hξ : Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), ξ z⟩ : TangentBundle I M)) :
+    Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFrozenDeriv i z cov (ξ z)⟩ :
+      TangentBundle I M) := by
+  simp only [cylinderFrozenDeriv_def]
+  exact cov.continuous_family_apply
+    ((x.contMDiff_uncurry_cylinderFrozenField i x.e).of_le (by simp)) hξ
 
 variable {x}
 
