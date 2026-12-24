@@ -13,8 +13,8 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudo
 # Collars of products of cells
 
 This file is about the boundary `SymplecticGeometry.PLCell.boundary` of the product `X.prod Y` of
-two cells, and the first steps towards collaring it from collars of `∂X` and `∂Y` by rounding the
-corner [RourkeSanderson1972, Chapter 2].
+two cells, and its collar built from collars of `∂X` and `∂Y` by rounding the corner
+[RourkeSanderson1972, Chapter 2].
 
 A point `(x, y)` of `X.prod Y` lies in the boundary exactly when `x` lies in `∂X` or `y` in `∂Y`
 (`SymplecticGeometry.PLCell.mem_boundary_prod_iff`), so that `∂(X × Y) = ∂X × Y ∪ X × ∂Y`
@@ -50,6 +50,18 @@ collar depth `1/4`; written as a pair of pushes it needs no gluing along the two
 piecewise linear, the inclusion at `u = 0`, and injective: two points with the same image are
 pushed for the same time, which across the corner follows by comparing collar parameters.
 
+On `∂(X × Y) × [0, 1)` the corner-rounded map is a topological collar (`TauCeti.IsCollar`,
+`SymplecticGeometry.PLCell.BoundaryCollar.isCollar_prodFun`). Being injective and continuous on
+a compact space, it is an embedding. Its image there is the set of pairs `(x, y)` with `x` in
+the image under `cX` of the points of parameter less than `1/4`, or `y` in that under `cY`
+(`SymplecticGeometry.PLCell.BoundaryCollar.image_prodFun_setOf_lt_one`), which is open since
+the collars are open embeddings on `[0, 1)`. To reach a pair `(cX (x, a), t)` with `a < 1/4`,
+push for the time `4a`; the second coordinate `t` is then a push if each of its collar parameters
+is at least `a`, by inverting `SymplecticGeometry.cornerRounding`
+(`SymplecticGeometry.PLCell.BoundaryCollar.exists_push_eq`), and otherwise the roles of the two
+factors are exchanged. So the corner-rounded map is a collar of the boundary of `X.prod Y`,
+`SymplecticGeometry.PLCell.BoundaryCollar.prod`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.boundaryProdInl`, `SymplecticGeometry.PLCell.boundaryProdInr`: the
@@ -61,6 +73,8 @@ pushed for the same time, which across the corner follows by comparing collar pa
   `SymplecticGeometry.PLCell.boundaryProdInrSubcomplex`: the same two, as subcomplexes of the
   boundary triangulation of the product.
 * `SymplecticGeometry.PLCell.BoundaryCollar.prodFun`: the corner-rounded map of two collars.
+* `SymplecticGeometry.PLCell.BoundaryCollar.prod`: the collar of the boundary of `X.prod Y` that
+  it gives.
 
 ## Main results
 
@@ -77,6 +91,9 @@ pushed for the same time, which across the corner follows by comparing collar pa
   `SymplecticGeometry.PLCell.BoundaryCollar.prodFun_single_zero`,
   `SymplecticGeometry.PLCell.BoundaryCollar.prodFun_injective`: the corner-rounded map is
   piecewise linear, the inclusion of the boundary at `0`, and injective.
+* `SymplecticGeometry.PLCell.BoundaryCollar.image_prodFun_setOf_lt_one`,
+  `SymplecticGeometry.PLCell.BoundaryCollar.isCollar_prodFun`: its image on
+  `∂(X × Y) × [0, 1)`, and it is a topological collar there.
 
 ## References
 
@@ -505,6 +522,113 @@ theorem prodFun_injective : Function.Injective (cX.prodFun cY) := by
     · exact cY.eq_of_push_coe_eq_push_coe (x := ⟨_, hy⟩) (x' := ⟨_, hy'⟩) h₂
   subst hu
   exact Prod.ext (Subtype.ext (Prod.ext (cX.push_injective u h₁) (cY.push_injective u h₂))) rfl
+
+/-- A pair `(cX q, t)`, with `q` of parameter less than `1/4` and every collar parameter of `t` at
+least that of `q`, is the image under the corner-rounded map of a point `((q.1, y), u)` with `u`
+of parameter `4 * q.2 < 1`. -/
+private theorem mk_apply_mem_image_prodFun {q : X.boundary × Convexity.StdSimplex ℝ (Fin 2)}
+    {t : Y} (hq : (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1 / 4)
+    (ht : ∀ r, cY r = t →
+      (Convexity.StdSimplex.homeomorphI q.2 : ℝ) ≤ Convexity.StdSimplex.homeomorphI r.2) :
+    ((cX q, t) : X × Y) ∈
+      cX.prodFun cY '' (univ ×ˢ {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1}) := by
+  obtain ⟨u, hu, hpush⟩ := cX.exists_push_coe_eq_apply q hq.le
+  obtain ⟨y, hy⟩ := cY.exists_push_eq u fun r hr => by linarith [ht r hr]
+  refine ⟨(⟨((q.1.val, y) : X × Y), mem_boundary_prod_iff.mpr (Or.inl q.1.property)⟩, u),
+    ⟨mem_univ _, show (_ : ℝ) < 1 by linarith⟩, ?_⟩
+  rw [prodFun_apply]
+  exact Prod.ext hpush hy
+
+/-- A pair `(s, cY r)`, with `r` of parameter less than `1/4` and every collar parameter of `s` at
+least that of `r`, is the image under the corner-rounded map of a point `((x, r.1), u)` with `u`
+of parameter `4 * r.2 < 1`. -/
+private theorem mk_apply_mem_image_prodFun' {r : Y.boundary × Convexity.StdSimplex ℝ (Fin 2)}
+    {s : X} (hr : (Convexity.StdSimplex.homeomorphI r.2 : ℝ) < 1 / 4)
+    (hs : ∀ q, cX q = s →
+      (Convexity.StdSimplex.homeomorphI r.2 : ℝ) ≤ Convexity.StdSimplex.homeomorphI q.2) :
+    ((s, cY r) : X × Y) ∈
+      cX.prodFun cY '' (univ ×ˢ {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1}) := by
+  obtain ⟨u, hu, hpush⟩ := cY.exists_push_coe_eq_apply r hr.le
+  obtain ⟨x, hx⟩ := cX.exists_push_eq u fun q hq => by linarith [hs q hq]
+  refine ⟨(⟨((x, r.1.val) : X × Y), mem_boundary_prod_iff.mpr (Or.inr r.1.property)⟩, u),
+    ⟨mem_univ _, show (_ : ℝ) < 1 by linarith⟩, ?_⟩
+  rw [prodFun_apply]
+  exact Prod.ext hx hpush
+
+/-- **The image of `∂(X × Y) × [0, 1)` under the corner-rounded map** is the set of pairs
+`(x, y)` such that `x` is `cX (x₀, a)` with `a` of parameter less than `1/4`, or `y` is
+`cY (y₀, b)` with `b` of parameter less than `1/4`. -/
+theorem image_prodFun_setOf_lt_one :
+    cX.prodFun cY '' (univ ×ˢ {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1}) =
+      ({p : X × Y | p.1 ∈ cX '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1 / 4} ∨
+        p.2 ∈ cY '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1 / 4}} :
+        Set (X × Y)) := by
+  refine Subset.antisymm ?_ ?_
+  · rintro _ ⟨⟨x, u⟩, ⟨-, hu : (_ : ℝ) < 1⟩, rfl⟩
+    have hu' : (Convexity.StdSimplex.homeomorphI
+        (collarPushParam (Convexity.StdSimplex.single 0, u)) : ℝ) < 1 / 4 := by
+      rw [coe_homeomorphI_collarPushParam_single_zero_left]
+      linarith
+    rw [prodFun_apply]
+    rcases mem_boundary_prod_iff.mp x.property with hx | hy
+    · exact Or.inl ⟨(⟨_, hx⟩, _), hu', (cX.push_coe ⟨_, hx⟩ u).symm⟩
+    · exact Or.inr ⟨(⟨_, hy⟩, _), hu', (cY.push_coe ⟨_, hy⟩ u).symm⟩
+  · rintro ⟨s, t⟩
+      (⟨q, hq : (_ : ℝ) < _, rfl : cX q = s⟩ | ⟨r, hr : (_ : ℝ) < _, rfl : cY r = t⟩)
+    · by_cases ht : ∀ r, cY r = t →
+          (Convexity.StdSimplex.homeomorphI q.2 : ℝ) ≤ Convexity.StdSimplex.homeomorphI r.2
+      · exact mk_apply_mem_image_prodFun cX cY hq ht
+      · push Not at ht
+        obtain ⟨r, rfl, hr⟩ := ht
+        exact mk_apply_mem_image_prodFun' cX cY (hr.trans hq) fun q' hq' => by
+          rw [cX.injective hq']
+          exact hr.le
+    · by_cases hs : ∀ q, cX q = s →
+          (Convexity.StdSimplex.homeomorphI r.2 : ℝ) ≤ Convexity.StdSimplex.homeomorphI q.2
+      · exact mk_apply_mem_image_prodFun' cX cY hr hs
+      · push Not at hs
+        obtain ⟨q, rfl, hq⟩ := hs
+        exact mk_apply_mem_image_prodFun cX cY (hq.trans hr) fun r' hr' => by
+          rw [cY.injective hr']
+          exact hq.le
+
+/-- **The corner-rounded map is a topological collar** of the boundary of `X.prod Y` on
+`∂(X × Y) × [0, 1)`, read through `Convexity.StdSimplex.homeomorphI`: it is an embedding, as an
+injective continuous map from a compact space, and its image is open
+(`SymplecticGeometry.PLCell.BoundaryCollar.image_prodFun_setOf_lt_one`), as the collars of `∂X`
+and `∂Y` are open embeddings on `[0, 1)`. -/
+theorem isCollar_prodFun :
+    TauCeti.IsCollar (Subtype.val : (X.prod Y).boundary → X.prod Y) fun p =>
+      cX.prodFun cY (p.1, Convexity.StdSimplex.homeomorphI.symm
+        (inclusion Ico_subset_Icc_self p.2)) where
+  isOpenEmbedding := by
+    have hK := ((cX.isPLMap_prodFun cY).isClosedEmbedding (cX.prodFun_injective cY)).isEmbedding
+    refine ⟨hK.comp (Topology.IsEmbedding.id.prodMap
+      (Convexity.StdSimplex.homeomorphI.symm.isEmbedding.comp
+        (Topology.IsEmbedding.inclusion _))), ?_⟩
+    rw [Convexity.StdSimplex.range_apply_homeomorphI_symm_inclusion_Ico,
+      image_prodFun_setOf_lt_one]
+    exact ((cX.isOpen_image_setOf_lt (by norm_num)).preimage continuous_fst).union
+      ((cY.isOpen_image_setOf_lt (by norm_num)).preimage continuous_snd)
+  apply_zero x := by
+    have h0 : (inclusion Ico_subset_Icc_self ⟨(0 : ℝ), by norm_num⟩ : unitInterval) = 0 :=
+      Subtype.ext (by rw [coe_inclusion, Subtype.coe_mk, Icc.coe_zero])
+    rw [h0, Convexity.StdSimplex.homeomorphI_symm_zero, prodFun_single_zero]
+
+/-- **The collar of the boundary of a product of cells** built from collars `cX` and `cY` of the
+boundaries of the factors by rounding the corner: the corner-rounded map
+`SymplecticGeometry.PLCell.BoundaryCollar.prodFun`, which sends `((x, y), u)` to the pair of the
+pushes of `x` along `cX` and of `y` along `cY` at the time `u`. -/
+def prod : (X.prod Y).BoundaryCollar where
+  toFun := cX.prodFun cY
+  isPLMap' := cX.isPLMap_prodFun cY
+  injective' := cX.prodFun_injective cY
+  isCollar' := cX.isCollar_prodFun cY
+
+/-- The collar of the boundary of a product of cells is the corner-rounded map. -/
+@[simp]
+theorem coe_prod : ⇑(cX.prod cY) = cX.prodFun cY :=
+  (rfl)
 
 end BoundaryCollar
 

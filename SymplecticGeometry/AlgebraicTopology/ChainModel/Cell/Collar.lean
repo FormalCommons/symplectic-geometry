@@ -114,6 +114,10 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   collar into itself and fixes the points off it.
 * `SymplecticGeometry.PLCell.BoundaryCollar.eq_of_push_coe_eq_push_coe`: two points of the
   boundary pushed to the same point were pushed for the same time.
+* `SymplecticGeometry.PLCell.BoundaryCollar.exists_push_eq`: at the time `u`, a point whose
+  collar parameters are all at least `u / 4` is a push.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isOpen_image_setOf_lt`: the image of the points of
+  parameter less than `r ≤ 1` is open.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -269,6 +273,31 @@ theorem coe_boundaryPLHomeomorph_symm_apply (f : X ⟶ Y) (y : Y.boundary) :
 
 end Iso
 
+/-- The points of `Δ¹` that `Convexity.StdSimplex.homeomorphI` reads in `[0, 1)` are those of
+parameter less than `1`. -/
+theorem _root_.Convexity.StdSimplex.range_homeomorphI_symm_inclusion_Ico :
+    range (fun t : Ico (0 : ℝ) 1 =>
+      Convexity.StdSimplex.homeomorphI.symm (inclusion Ico_subset_Icc_self t)) =
+      {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1} := by
+  ext u
+  refine ⟨?_, fun hu => ⟨⟨_, (Convexity.StdSimplex.homeomorphI u).property.1, hu⟩, ?_⟩⟩
+  · rintro ⟨t, rfl⟩
+    simpa only [mem_ofPred_eq, Homeomorph.apply_symm_apply, coe_inclusion] using t.property.2
+  · exact (Homeomorph.symm_apply_eq _).mpr (Subtype.ext (coe_inclusion _ _))
+
+/-- The image of `A × [0, 1)` under a map `f` on `A × Δ¹` read through
+`Convexity.StdSimplex.homeomorphI` is the image under `f` of the points of `A × Δ¹` whose second
+coordinate has parameter less than `1`. -/
+theorem _root_.Convexity.StdSimplex.range_apply_homeomorphI_symm_inclusion_Ico {A Z : Type*}
+    (f : A × Convexity.StdSimplex ℝ (Fin 2) → Z) :
+    (range fun p : A × Ico (0 : ℝ) 1 =>
+      f (p.1, Convexity.StdSimplex.homeomorphI.symm (inclusion Ico_subset_Icc_self p.2))) =
+      f '' (univ ×ˢ {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1}) := by
+  rw [← Convexity.StdSimplex.range_homeomorphI_symm_inclusion_Ico, ← range_id,
+    ← range_prodMap, ← range_comp]
+  -- The map read through the parametrization is `f ∘ Prod.map id _` by definition.
+  rfl
+
 /-! ### Collars of the boundary -/
 
 /-- A **collar of the boundary** of a cell `X`: a map `∂X × Δ¹ → X`, with `Δ¹` the standard
@@ -336,6 +365,25 @@ theorem isClosedEmbedding (c : X.BoundaryCollar) : IsClosedEmbedding c :=
 /-- The image of a collar of the boundary is closed. -/
 theorem isClosed_range (c : X.BoundaryCollar) : IsClosed (range c) :=
   c.isClosedEmbedding.isClosed_range
+
+/-- For `r ≤ 1`, the image under a collar of the boundary of the points of parameter less
+than `r` is open. -/
+theorem isOpen_image_setOf_lt (c : X.BoundaryCollar) {r : ℝ} (hr : r ≤ 1) :
+    IsOpen (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < r}) := by
+  have hU : IsOpen {q : X.boundary × Convexity.StdSimplex ℝ (Fin 2) |
+      (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < r} :=
+    isOpen_lt (continuous_subtypeVal.comp
+      (Convexity.StdSimplex.homeomorphI.continuous.comp continuous_snd)) continuous_const
+  obtain ⟨W, hW, hWc⟩ := c.isClosedEmbedding.isInducing.isOpen_iff.mp hU
+  have hO := hW.inter c.isCollar.isOpenEmbedding.isOpen_range
+  rw [Convexity.StdSimplex.range_apply_homeomorphI_symm_inclusion_Ico] at hO
+  convert hO using 1
+  rw [← hWc, image_preimage_eq_inter_range]
+  refine Subset.antisymm ?_ fun z ⟨hz, q, _, hq⟩ => ⟨hz, q, hq⟩
+  rintro _ ⟨hz, q, rfl⟩
+  have hq : q ∈ c ⁻¹' W := hz
+  rw [hWc] at hq
+  exact ⟨hz, q, ⟨mem_univ _, lt_of_lt_of_le hq hr⟩, rfl⟩
 
 /-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
 barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,
@@ -494,6 +542,43 @@ theorem eq_of_push_coe_eq_push_coe (c : X.BoundaryCollar) {x x' : X.boundary}
     (congrArg Prod.snd (c.injective h))
   simp only [coe_homeomorphI_collarPushParam_single_zero_left] at h2
   exact Convexity.StdSimplex.homeomorphI.injective (Subtype.ext (by linarith))
+
+/-- A point `c q` of the image of a collar, with `q` of parameter at most `1/4`, is the push of
+the boundary point `q.1` at a time of parameter four times that of `q`. -/
+theorem exists_push_coe_eq_apply (c : X.BoundaryCollar)
+    (q : X.boundary × Convexity.StdSimplex ℝ (Fin 2))
+    (hq : (Convexity.StdSimplex.homeomorphI q.2 : ℝ) ≤ 1 / 4) :
+    ∃ u, (Convexity.StdSimplex.homeomorphI u : ℝ) = 4 * Convexity.StdSimplex.homeomorphI q.2 ∧
+      c.push (q.1, u) = c q := by
+  have h₀ := (Convexity.StdSimplex.homeomorphI q.2).property.1
+  refine ⟨Convexity.StdSimplex.homeomorphI.symm ⟨4 * Convexity.StdSimplex.homeomorphI q.2,
+    by linarith, by linarith⟩, by rw [Homeomorph.apply_symm_apply], ?_⟩
+  rw [push_coe]
+  refine congrArg c (Prod.ext rfl (Convexity.StdSimplex.homeomorphI.injective (Subtype.ext ?_)))
+  rw [coe_homeomorphI_collarPushParam_single_zero_left, Homeomorph.apply_symm_apply]
+  ring
+
+/-- At the time `u`, a point all of whose collar parameters are at least `u / 4` is the push of
+some point: it is fixed if it lies off the image of the collar, and `c (y, b)` is the push of
+`c (y, b₀)` for `b₀ = min b (2 * (b - u / 4))`, the first coordinate of
+`SymplecticGeometry.cornerRounding.symm (u / 4, b)`. -/
+theorem exists_push_eq (c : X.BoundaryCollar) (u : Convexity.StdSimplex ℝ (Fin 2)) {z : X}
+    (hz : ∀ q, c q = z →
+      (Convexity.StdSimplex.homeomorphI u : ℝ) / 4 ≤ Convexity.StdSimplex.homeomorphI q.2) :
+    ∃ y, c.push (y, u) = z := by
+  by_cases h : z ∈ range c
+  · obtain ⟨q, rfl⟩ := h
+    have hq := hz q rfl
+    obtain ⟨hb₀, hb₁⟩ := (Convexity.StdSimplex.homeomorphI q.2).property
+    set a := (Convexity.StdSimplex.homeomorphI u : ℝ) / 4
+    set b := (Convexity.StdSimplex.homeomorphI q.2 : ℝ)
+    refine ⟨c (q.1, Convexity.StdSimplex.homeomorphI.symm ⟨min b (2 * (b - a)),
+      le_min hb₀ (by linarith), (min_le_left _ _).trans hb₁⟩), ?_⟩
+    rw [push_apply]
+    refine congrArg c (Prod.ext rfl (Convexity.StdSimplex.homeomorphI.injective (Subtype.ext ?_)))
+    rw [coe_homeomorphI_collarPushParam, Homeomorph.apply_symm_apply]
+    simpa using congrArg Prod.snd (cornerRounding.apply_symm_apply (a, b))
+  · exact ⟨z, c.push_of_notMem_range h u⟩
 
 /-- **The push along a collar is piecewise linear** from the product of the triangulation of
 `X` with that of `Δ¹` to the triangulation of `X`. On the image of `∂X × [0, 1)`, which is
