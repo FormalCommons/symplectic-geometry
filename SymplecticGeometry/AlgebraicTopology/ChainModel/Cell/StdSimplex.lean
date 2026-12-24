@@ -125,9 +125,13 @@ def stdSimplex : PLCell.{u} where
           (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩
 
 /-- The standard simplex on `ι` is triangulated by `OrderedTriangulation.stdSimplex ι`. As a
-`dsimp` lemma, it rewrites `(stdSimplex ι).triangulation` to `OrderedTriangulation.stdSimplex ι`,
-so that the `OrderedTriangulation.stdSimplex_*` lemmas apply to it. -/
-@[simp]
+`dsimp` lemma, `simp only [stdSimplex_triangulation]` rewrites `(stdSimplex ι).triangulation` to
+`OrderedTriangulation.stdSimplex ι`, so that the `OrderedTriangulation.stdSimplex_*` lemmas apply
+to it.
+
+It is not a `simp` lemma: `simp` would also rewrite `(stdSimplex ι).triangulation.ι` in implicit
+type arguments, after which the general lemmas stated for `X.triangulation`, such as
+`PLCell.Iso.faceOrderIso_apply_val`, no longer match when `X` is a standard simplex. -/
 theorem stdSimplex_triangulation :
     (stdSimplex ι).triangulation = OrderedTriangulation.stdSimplex ι :=
   -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
@@ -184,9 +188,8 @@ variable (ι) in
 /-- The faces of the triangulation of the standard simplex on `ι`, the full complex on `ι`
 (`OrderedTriangulation.stdSimplex_K`), are its nonempty sets of vertices, and so are its strata:
 the order isomorphism between the two that keeps the set of vertices. The faces are stated for
-`OrderedTriangulation.stdSimplex ι`, the form to which `simp` rewrites the triangulation of
-`stdSimplex ι` (`stdSimplex_triangulation`); faces of `(stdSimplex ι).triangulation.K` are
-accepted too. -/
+`OrderedTriangulation.stdSimplex ι`, the form to which `stdSimplex_triangulation` rewrites the
+triangulation of `stdSimplex ι`; faces of `(stdSimplex ι).triangulation.K` are accepted too. -/
 def stdSimplexIdxOrderIso :
     @TauCeti.SetLike.Face ι _ _ (OrderedTriangulation.stdSimplex ι).K ≃o (stdSimplex ι).Idx where
   toEquiv := Equiv.subtypeEquivRight fun σ =>

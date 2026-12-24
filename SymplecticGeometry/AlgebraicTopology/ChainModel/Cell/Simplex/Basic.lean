@@ -311,6 +311,20 @@ theorem stdSimplexFaceIso_face_comp_stdSimplexFaceIso (V : (stdSimplex ι).Idx)
   -- The inverse of the equivalence sends `i` to `⟨⟨i, _⟩, _⟩` by definition.
   rfl
 
+/- `simp` computes the vertices of the image of a face under the order isomorphism of faces
+that an equivalence of vertices realizing `stdSimplexFaceIso V` gives
+(`Iso.faceOrderIso_apply_val`): `stdSimplex_triangulation` is not a `simp` lemma, since
+rewriting the triangulation of a standard simplex would keep the general lemmas on
+`X.triangulation` from applying. -/
+
+example (V : (stdSimplex ι).Idx)
+    (e : ((stdSimplex ι).face V).triangulation.ι ≃ (stdSimplex V.val).triangulation.ι)
+    (he : ∀ x, ((stdSimplex V.val).triangulation.e.symm (stdSimplexFaceIso V x)).val =
+      Finsupp.mapDomain e (((stdSimplex ι).face V).triangulation.e.symm x).val)
+    (σ : TauCeti.SetLike.Face ((stdSimplex ι).face V).triangulation.K) :
+    (Iso.faceOrderIso (stdSimplexFaceIso V) e he σ).val = σ.val.map e.toEmbedding := by
+  simp
+
 end StdSimplex
 
 variable {n : ℕ}
