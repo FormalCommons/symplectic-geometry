@@ -43,7 +43,9 @@ indices into the colimit of the sequence
 MF-sets in every universe. The morphism from its term `Y n` to the colimit is
 `SymplecticGeometry.MFSet.ofSequenceι`, whose source is `Y n` itself rather than the term of the
 diagram at `⟨n⟩`, which is `Y n` only after unfolding. So `simp` and `reassoc` apply to its
-composites with the morphisms of the sequence (`SymplecticGeometry.MFSet.comp_ofSequenceι_succ`).
+composites with the morphisms of the sequence (`SymplecticGeometry.MFSet.comp_ofSequenceι_succ`),
+and two morphisms out of the colimit are equal when their composites with these morphisms are
+(`SymplecticGeometry.MFSet.ofSequence_hom_ext`).
 
 Along morphisms injective on indices, a morphism from an MF-set with finitely many indices to the
 filtered colimit factors through a term of the diagram
@@ -333,6 +335,14 @@ def ofSequenceι (n : ℕ) : Y n ⟶ filteredColimit (sequenceDiagram f) :=
 theorem ofSequenceι_def (n : ℕ) :
     ofSequenceι f n = filteredColimitι (sequenceDiagram f) ⟨n⟩ :=
   (rfl)
+
+variable {f} in
+/-- Two morphisms out of the colimit of a sequence of MF-sets are equal when their composites
+with the morphisms `ofSequenceι f n` are. -/
+@[ext 1200]
+theorem ofSequence_hom_ext {V : MFSet.{u}} {φ ψ : filteredColimit (sequenceDiagram f) ⟶ V}
+    (h : ∀ n, ofSequenceι f n ≫ φ = ofSequenceι f n ≫ ψ) : φ = ψ :=
+  filteredColimit.hom_ext fun ⟨n⟩ => h n
 
 /-- In the diagram indexed by `ULift ℕ` of a sequence of morphisms of MF-sets that are injective on
 indices, every morphism is injective on indices. -/
