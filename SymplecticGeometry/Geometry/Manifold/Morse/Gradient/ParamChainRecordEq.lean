@@ -122,18 +122,13 @@ theorem exists_brokenTrajectory_orbit_eq_of_chainLevelPoints_eq (hΦ : D.ReadsFl
         ∀ m ∈ D.chainOrbits (D.replaceEnds bs be c'), (∀ t, negGradientFlow g hf t m = m) ∨
           ∃ j t, negGradientFlow g hf t (z' j) = m) ∧
       ∀ j, (negGradientFlow g hf).orbit (z j) = (negGradientFlow g hf).orbit (z' j) := by
-  have hcrit₁ : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit 0
-  have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   have hstrict := fun y ↦ strictAnti_negGradientFlow (x := y) g hf
   -- The broken trajectories along the orbits of the two chains with replaced ends.
-  obtain ⟨hĉT, hĉpiece, hĉp, hĉr⟩ :=
-    hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit₁ hcritₙ
-  obtain ⟨hĉT', hĉpiece', hĉp', hĉr'⟩ :=
-    hrun'.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit₁ hcritₙ
-  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ :=
-    D.exists_brokenTrajectory_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr
+  obtain ⟨k, x, z, hx0, hxl, hxc, hxne, hz, hzc, hcov⟩ := D.exists_brokenTrajectory_chainOrbits
+    (hrun.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc) hcrit)
   obtain ⟨k', x', z', hx0', hxl', hxc', hxne', hz', hzc', hcov'⟩ :=
-    D.exists_brokenTrajectory_chainOrbits hĉT' (fun j ↦ hcrit j) hĉpiece' hĉp' hĉr'
+    D.exists_brokenTrajectory_chainOrbits
+      (hrun'.replaceEnds_spec hΦ (D.followsFlow_of_mem_pieceChains hc') hcrit)
   -- The common record is a point of a component of each broken trajectory on each level: it
   -- lies on the orbits of each chain with replaced ends, and on no rest point.
   have hw : ∀ i, f (D.chainLevelPoints c lv _ _ i) = lv i ∧
