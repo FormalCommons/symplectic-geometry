@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
+public import TauCeti.Combinatorics.DepthFirstForest.Basic
+public import TauCeti.Combinatorics.Graph.Serre.Degree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.ParentForest
 
@@ -45,7 +47,10 @@ sphere component reaches `none` within as many steps as there are sphere compone
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_of_parent_eq_some`,
   `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_of_parent_eq_some` and
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_of_parent_eq_some`: a component and
-  its parent are attached to the same cylinder, at the same point.
+  its parent are attached to the same cylinder, at the same point; so are a component and each
+  component below it
+  (`SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_of_isAncestor`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_of_isAncestor`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.dist_of_parent_eq_some`: the parent is one step
   closer to the attached cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.wellFounded_parent` and
@@ -55,6 +60,10 @@ sphere component reaches `none` within as many steps as there are sphere compone
   `SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_rev_parentDart_of_parent_eq_some`: the two
   points of the node between a component and its parent are the flag points of each toward the
   other.
+* `SymplecticGeometry.Floer.TrajectoryDomain.eq_parentDart_of_forall_parent_ne` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`: a component that
+  is no component's parent has only the branch towards its attached cylinder, so its degree in the
+  dual tree is at most one.
 
 ## References
 
@@ -218,6 +227,22 @@ theorem attachmentPoint_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}}
     (by rw [parent_eq_some_iff.1 h]; exact u.property)
   rwa [parent_eq_some_iff.1 h, src_parentDart] at hu
 
+/-- A component and each component below it in the forest of sphere components are attached to
+the cylinder of the same index. -/
+theorem attachedIndex_of_isAncestor {u v : {v // v ∉ range D.cylinders}}
+    (h : IsAncestor D.parent u v) : D.attachedIndex u = D.attachedIndex v := by
+  induction h using IsAncestor.tail_induction_on with
+  | refl => rfl
+  | tail _ hc ih => exact ih.trans (attachedIndex_of_parent_eq_some hc)
+
+/-- A component and each component below it in the forest of sphere components are attached at
+the same point. -/
+theorem attachmentPoint_of_isAncestor {u v : {v // v ∉ range D.cylinders}}
+    (h : IsAncestor D.parent u v) : D.attachmentPoint u = D.attachmentPoint v := by
+  induction h using IsAncestor.tail_induction_on with
+  | refl => rfl
+  | tail _ hc ih => exact ih.trans (attachmentPoint_of_parent_eq_some hc)
+
 /-- **The attachment point of a root.** If a component `v` has no parent, its attachment point is
 the flag point, on its attached cylinder, of the node that joins `v` to that cylinder. -/
 theorem attachmentPoint_of_parent_eq_none {v : {v // v ∉ range D.cylinders}}
@@ -279,6 +304,46 @@ theorem iterate_bind_parent_eq_none (v : {v // v ∉ range D.cylinders}) {n : �
     (hn : Nat.card {v // v ∉ range D.cylinders} ≤ n) :
     (fun o ↦ o.bind D.parent)^[n] (some v) = none :=
   TauCeti.iterate_bind_parent_eq_none (D.wellFounded_parent) v hn
+
+/-! ### Leaves of the forest of sphere components -/
+
+/-- **The one branch out of a leaf.** If a component `w` that is not a cylinder is the parent of
+no component, every branch of the dual tree out of `w` is the branch towards its attached
+cylinder. -/
+theorem eq_parentDart_of_forall_parent_ne {w : {v // v ∉ range D.cylinders}}
+    (hw : ∀ u, D.parent u ≠ some w) {e : (serreGraph D.data).E}
+    (he : (serreGraph D.data).src e = w.val) : e = D.parentDart w := by
+  have hp : (serreGraph D.data).Crosses w.val (D.attachedCylinder w) (D.parentDart w) := by
+    rw [parentDart_def]
+    exact TreeCurve.crosses_dartToward _
+  by_cases hc : (serreGraph D.data).Crosses w.val ((serreGraph D.data).tgt e) (D.parentDart w)
+  · rw [← he] at hc
+    exact ((D.isTree.isAcyclic.crosses_src_tgt_iff e).1 hc).symm
+  -- Otherwise `w` lies between its attached cylinder and the target of `e`, which is then a
+  -- sphere component whose parent is `w`.
+  have hb := (D.isTree.isAcyclic.isBetween_iff_not_crosses (src_parentDart w) hp
+    (D.isTree.nonempty_path _ _)).2 hc
+  have hct := D.attachedCylinder_tgt (e := e) (he ▸ w.property)
+  rw [he] at hct
+  have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
+    rw [D.attachedCylinder_eq_self_iff.2 ht] at hct
+    rw [← hct] at hb
+    have hw' := (SerreGraph.isBetween_self_iff (Γ := serreGraph D.data)).1 hb
+    rw [hct] at hw'
+    exact D.ne_attachedCylinder w.property hw'
+  refine (hw ⟨_, ht⟩ (parent_eq_some_iff_exists.2
+    ⟨⟨(serreGraph D.data).rev e, ?_, ?_⟩, ?_⟩)).elim
+  · rw [SerreGraph.src_rev]
+  · rw [SerreGraph.tgt_rev, he]
+  · rw [hct]
+    exact hb.symm
+
+/-- **A leaf has degree at most one.** If a component `w` that is not a cylinder is the parent of
+no component, its degree in the dual tree is at most one. -/
+theorem degree_le_one_of_forall_parent_ne {w : {v // v ∉ range D.cylinders}}
+    (hw : ∀ u, D.parent u ≠ some w) : (serreGraph D.data).degree w.val ≤ 1 :=
+  SerreGraph.degree_le_one_iff.2 fun _ _ he hf ↦
+    (eq_parentDart_of_forall_parent_ne hw he).trans (eq_parentDart_of_forall_parent_ne hw hf).symm
 
 end TrajectoryDomain
 
