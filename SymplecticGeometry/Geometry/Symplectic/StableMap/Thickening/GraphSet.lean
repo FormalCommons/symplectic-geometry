@@ -106,8 +106,8 @@ theorem ThickenedMap.exists_graphDatum_transition {A : Finset (Datum I M g n)}
   -- The points of the curve of the stable map of `x` are those of `x` by the exposed definitions
   -- of `ThickenedMap.toStableMap` and `ThickenedMap.restrict`, which `rw` does not unfold, so the
   -- steps are composed as terms.
-  exact (congrFun (GraphDatum.chartPoint_def _) w).trans ((c'.pointOf_trans _ _ w).trans
-    ((c'.pointOf_def _ _).trans
+  exact (congrFun (CurveChart.Presentation.chartPoint_def _) w).trans
+    ((c'.pointOf_trans _ _ w).trans ((c'.pointOf_def _ _).trans
       ((t.fibreHomeomorph_iso_eq_fibreMap ⟨_, hO⟩ (x.newMarkingIso α hy w)).trans
         (congrArg t.fibreMap (Subtype.ext (Prod.ext rfl
           (x.fibreHomeomorph_mk_newMarkingIso α hy w)))))))
@@ -278,7 +278,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
       ⟨hc₀O, by rw [x₀.proj_chartPoint, thickened.b_toPresented_mk]⟩
     simp only [Function.comp_apply, Ψ', hS, ↓reduceDIte, Ψ]
     refine congrArg (Prod.mk _) (Eq.symm ?_)
-    refine (congrFun (GraphDatum.chartPoint_def d₀) w).trans ((c.pointOf_def _ _).trans ?_)
+    refine (congrFun d₀.chartPoint_def w).trans ((c.pointOf_def _ _).trans ?_)
     rw [← he w, ← t.fibreHomeomorph_iso_center, t.fibreHomeomorph_iso_eq_fibreMap]
     refine congrArg t.fibreMap (Subtype.ext (Prod.ext (Subtype.ext (Subtype.ext ?_)) ?_))
     · simp only [thickened.b_toPresented_mk, hσ₀]

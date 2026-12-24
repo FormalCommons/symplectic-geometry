@@ -131,7 +131,9 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   with currying the twists, `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_of_comp_eq`: the comparison along a composite
   `f ≫ g = h`, read through `TopCat.Sheaf.pullbackCompIsoOfEq`, with its form for the isomorphism,
-  `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`.
+  `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and that form solved for the
+  isomorphism along `h`,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
   `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
@@ -738,6 +740,24 @@ theorem pullbackSheafComposeIso_hom_app_of_comp_eq
       (pullbackSheafComposeIso G h).hom.app F ≫
         (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).inv.app F) := by
   simpa only [pullbackSheafComposeIso_hom] using pullbackSheafComposeComparison_app_of_comp_eq G e F
+
+/-- `pullbackSheafComposeIso_hom_app_of_comp_eq` solved for the isomorphism along `h`: the
+identification `f^* g^* (G ∘ F) ≅ h^* (G ∘ F)` followed by `h^* (G ∘ F) ≅ G ∘ h^* F` is the
+isomorphism along `g` pulled back by `f`, then the one along `f` at `g^* F`, then `G` applied to
+the identification `f^* g^* F ≅ h^* F`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G] (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq B e).hom.app ((sheafCompose _ G).obj F) ≫
+        (pullbackSheafComposeIso G h).hom.app F =
+      (pullback B f).map ((pullbackSheafComposeIso G g).hom.app F) ≫
+        (pullbackSheafComposeIso G f).hom.app ((pullback A g).obj F) ≫
+          (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).hom.app F) := by
+  rw [← cancel_epi ((pullbackCompIsoOfEq _ e).inv.app _), Iso.inv_hom_id_app_assoc,
+    pullbackSheafComposeIso_hom_app_of_comp_eq_assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
+    CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- The comparison morphism `(𝟙 X)^* (G ∘ F) ⟶ G ∘ (𝟙 X)^* F` along the identity of `X`, followed
 by `G` applied to the isomorphism `(𝟙 X)^* F ≅ F` of Tau Ceti's `TopCat.Sheaf.pullbackIdIso`, is
