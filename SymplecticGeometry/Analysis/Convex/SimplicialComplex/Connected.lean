@@ -240,8 +240,8 @@ theorem IsSubdivision.reflTransGen_facetAdj_of_forall (h : L.IsSubdivision K)
     (ht₁ : t₁ ∈ L.faces) (ht₁k : t₁.card = k + 1) (ht₂ : t₂ ∈ L.faces)
     (ht₂k : t₂.card = k + 1) :
     Relation.ReflTransGen (L.FacetAdj k) t₁ t₂ := by
-  obtain ⟨σ₁, hσ₁, hσ₁k, ht₁σ₁⟩ := h.exists_convexHull_subset_card_eq hK ht₁
-  obtain ⟨σ₂, hσ₂, hσ₂k, ht₂σ₂⟩ := h.exists_convexHull_subset_card_eq hK ht₂
+  obtain ⟨σ₁, hσ₁, hσ₁k, ht₁σ₁⟩ := h.exists_card_eq_convexHull_subset_convexHull hK ht₁
+  obtain ⟨σ₂, hσ₂, hσ₂k, ht₂σ₂⟩ := h.exists_card_eq_convexHull_subset_convexHull hK ht₂
   -- Follow a chain from `σ₁` to `σ₂` in `K`: every `k`-simplex of `L` inside a `k`-simplex of the
   -- chain is joined to `t₁`.
   suffices H : ∀ σ, Relation.ReflTransGen (K.FacetAdj k) σ₁ σ → σ ∈ K.faces →
@@ -334,7 +334,7 @@ theorem IsSubdivision.reflTransGen_facetAdj_of_forall_subdivision (h : L.IsSubdi
     intro s' hs' hs'k ht's'
     obtain ⟨ρ, -, -, htρ, -⟩ := PreAbstractSimplicialComplex.facetAdj_iff.1 htt'
     obtain ⟨ht, -, -⟩ := PreAbstractSimplicialComplex.mem_cofacets.1 htρ
-    obtain ⟨s, hs, hsk, hts⟩ := h.exists_convexHull_subset_card_eq hK ht
+    obtain ⟨s, hs, hsk, hts⟩ := h.exists_card_eq_convexHull_subset_convexHull hK ht
     obtain rfl | hss' := eq_or_facetAdj_of_facetAdj htt' hs hsk hs' hs'k hts ht's'
     · exact ih s hs hsk hts
     · exact (ih s hs hsk hts).tail hss'
