@@ -328,10 +328,10 @@ for some `y ∈ S` and `‖v‖ ≤ r k` with `ι (v - z₀) ∈ H`.
 The times are those of the partner of
 `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_paramChains`, whose last exit
 point is that of `c`, with `t (k + 1)` replaced by the time `s` at which the orbit of that point
-meets the slice `ι (readUnstable · - z₀) ∈ H`. This time comes from
-`Flow.exists_continuousOn_apply_flow_mem_of_isCompl`, with the transversality of
-`NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`, and is small near
-`x₀`; the last exit point of the partner is moved by `s` with
+meets the slice `ι (readUnstable · - z₀) ∈ H`. For points near `x₀`, such a time `s` with
+`|s|` small comes from `Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl`, with the
+transversality of `NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`; the
+last exit point of the partner is moved by `s` with
 `BoxChainData.IsGluingTower.exists_forall_update_negGradientFlow_eq_of_abs_lt`. -/
 theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D.ReadsFlow)
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {ρ : ℝ}
@@ -365,30 +365,28 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
   have hz : (D.B k).addL (0, z₀) ∈ (D.B k).q.target :=
     hgc.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg z₀).trans hz₀.le),
       mem_closedBall_zero_iff.2 hz₀.le⟩
-  -- Near the point read from `(0, z₀)`, the orbits meet the slice `ι (readUnstable · - z₀) ∈ H`
-  -- at a time `τ x`, continuous in the point and `0` at the point read from `(0, z₀)`.
-  obtain ⟨ε₁, -, U, hUo, hxU, τ, hτ0, hτc, hτ⟩ := by
-    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    obtain ⟨hπ, hπ0, hw, hK⟩ := (D.B k).contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ
-      hz₀0 hzU hH
-    exact Flow.exists_continuousOn_apply_flow_mem_of_isCompl (contMDiff_neg_mgradient_one hf)
-      (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hπ0 hw hK
   -- The bounds of the move of the last exit point.
   obtain ⟨η, hη, ε₀, hε₀, δ₀, hδ₀, hmove⟩ :=
     ht.exists_forall_update_negGradientFlow_eq_of_abs_lt hΦ hz₀
   -- Last exit points near the point read from `(0, z₀)` have last free coordinate near `z₀`.
   obtain ⟨Vk, hVk, hVkv⟩ := hE.exists_mem_nhds_norm_sub_lt_of_le_exp hgc.mapsTo_addL
     (mem_closedBall_zero_iff.2 hz₀.le) hε₀
-  -- The hitting time is small near the point read from `(0, z₀)`.
-  have hτs : {x | |τ x| < min η (ε / 2)} ∈ 𝓝 ((D.B k).read (0, z₀)) := by
-    have hτt := ((hτc.continuousAt (hUo.mem_nhds hxU)).abs).tendsto
-    rw [hτ0, abs_zero] at hτt
-    exact hτt.eventually (gt_mem_nhds (lt_min hη (half_pos hε)))
+  -- Near the point read from `(0, z₀)`, the orbits meet the slice `ι (readUnstable · - z₀) ∈ H`
+  -- at a small time.
+  have hτs : ∀ᶠ x in 𝓝 ((D.B k).read (0, z₀)), ∃ s, |s| < min η (ε / 2) ∧
+      (D.B k).unstableEquivKer ((D.B k).readUnstable (negGradientFlow g hf s x) - z₀) ∈ H := by
+    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    obtain ⟨hπ, hπ0, -, hK⟩ := (D.B k).contMDiffAt_readUnstable_and_isCompl_span_mvfderiv hU hz hzρ
+      hz₀0 hzU hH
+    exact Flow.eventually_exists_abs_lt_apply_flow_mem_of_isCompl (contMDiff_neg_mgradient_one hf)
+      (flowOf_neg_mgradient_eq_negGradientFlow g hf) hπ hπ0 hK (lt_min hη (half_pos hε))
   obtain ⟨δ₁, hδ₁, N, hN, V, hV, hpart⟩ :=
     ht.exists_eq_negGradientFlow_of_mem_paramChains hΦ (half_pos hε)
   refine ⟨min δ₁ (min δ₀ (Real.exp (-T₀)) / Real.exp ε),
     lt_min hδ₁ (div_pos (lt_min hδ₀ (Real.exp_pos _)) (Real.exp_pos _)), N, hN, V, hV,
-    U ∩ Vk ∩ {x | |τ x| < min η (ε / 2)}, inter_mem (inter_mem (hUo.mem_nhds hxU) hVk) hτs, ?_⟩
+    Vk ∩ {x | ∃ s, |s| < min η (ε / 2) ∧
+      (D.B k).unstableEquivKer ((D.B k).readUnstable (negGradientFlow g hf s x) - z₀) ∈ H},
+    inter_mem hVk hτs, ?_⟩
   intro c hc hcδ hcN hcV hcN' h0
   -- The partner, with the times `t`, whose last exit point is that of `c`.
   obtain ⟨t, ht0, htk, htε, hτ'a, y, hy, v, hv, hPv⟩ :=
@@ -406,26 +404,17 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
     rw [Chains.flowMove_def]
     simp only [Fin.val_last, htk1, Flow.map_zero_apply]
   have hvz : ‖v - z₀‖ < ε₀ := hVkv τ' hτ'a (hlast.le.trans (min_le_right _ _)) y hy v hv
-    (by rw [hPv, hend]; exact hcN'.1.2)
-  -- Move the last exit point of the partner by the hitting time `s` of the slice.
-  set s := τ (c.2.2 (Fin.last k)).2
-  have hs : |s| < min η (ε / 2) := hcN'.2
+    (by rw [hPv, hend]; exact hcN'.1)
+  -- Move the last exit point of the partner by a time `s` at which its orbit meets the slice.
+  obtain ⟨s, hs, hsH⟩ := hcN'.2
   obtain ⟨hτ''a, hτ''T, v'', hv'', hmv⟩ := hmove τ' hτ'a (hlast.trans_le (min_le_left _ _)) y hy
     v hvz s (hs.trans_le (min_le_left _ _))
   have ht' : t + Pi.single (k + 1) s = Function.update t (k + 1) s := by
-    ext j
-    rcases eq_or_ne j (k + 1) with rfl | hj
-    · rw [Pi.add_apply, Pi.single_eq_same, Function.update_self, htk1, zero_add]
-    · rw [Pi.add_apply, Pi.single_eq_of_ne hj, Function.update_of_ne hj, add_zero]
+    rw [Pi.update_eq_sub_add_single, htk1, Pi.single_zero, sub_zero]
   rw [hPv, Chains.flowMove_flowMove, ht'] at hmv
   set τ'' := Function.update τ' (Fin.last k) (τ' (Fin.last k) * Real.exp (-s)) with hτ''
-  have hτ''mem : τ'' ∈ univ.pi fun _ ↦ Icc 0 a := by
-    intro j _
-    rcases eq_or_ne j (Fin.last k) with rfl | hj
-    · rw [hτ'', Function.update_self]
-      exact hτ''a
-    · rw [hτ'', Function.update_of_ne hj]
-      exact hτ'a j trivial
+  have hτ''mem : τ'' ∈ univ.pi fun _ ↦ Icc 0 a :=
+    (update_mem_pi_iff_of_mem hτ'a).2 fun _ ↦ hτ''a
   have hτ''k : τ'' (Fin.last k) ≤ Real.exp (-T₀) := by
     rw [hτ'', Function.update_self]
     exact hτ''T
@@ -445,7 +434,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
     · exact hs.trans_le ((min_le_right _ _).trans (half_le_self hε.le))
     · exact (htε j).trans (half_lt_self hε)
   · rw [← hrd]
-    exact (hτ _ hcN'.1.1).2.1
+    exact hsH
 
 end IsGluingTower
 
