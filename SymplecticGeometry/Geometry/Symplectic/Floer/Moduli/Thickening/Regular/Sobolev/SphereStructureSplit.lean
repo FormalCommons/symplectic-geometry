@@ -31,7 +31,7 @@ structure:
   at `z` of `x.u` on the sphere plus the regular terms of `x`
   (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the structure of the sphere at `z`. It
   is the composite of `JHSimplex.flowStructureDeriv`, a continuous linear map in `ċ`, with the
-  composition on the right by `L₀ ∘L j` (`ContinuousLinearMap.compL`), scaled by `½`;
+  composition on the right by `L₀ ∘L j` (`ContinuousLinearMap.precomp`), scaled by `½`;
 * `Floer.ThickenedTrajectory.Variation.sphereLinearization_eq_sectionDeriv_add`: the sphere
   linearization is `StableMap.sectionDeriv` of
   `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z (regular terms at τ)`, plus
@@ -120,7 +120,7 @@ flow line `i` to which `a` is attached, at its time of attachment `s₀`, `L₀`
 def sphereStructureTerm (z : OnePoint ℂ) :
     (Fin n → ℝ) →L[ℝ]
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
-  (2⁻¹ : ℝ) • (ContinuousLinearMap.compL ℝ ℂ E E).flip
+  (2⁻¹ : ℝ) • ContinuousLinearMap.precomp E
       (x.sphereDiffRegTerms w ha z ∘L
         (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) ∘L
     σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
@@ -128,7 +128,7 @@ def sphereStructureTerm (z : OnePoint ℂ) :
 
 theorem sphereStructureTerm_def (z : OnePoint ℂ) :
     x.sphereStructureTerm w ha z =
-      (2⁻¹ : ℝ) • (ContinuousLinearMap.compL ℝ ℂ E E).flip
+      (2⁻¹ : ℝ) • ContinuousLinearMap.precomp E
           (x.sphereDiffRegTerms w ha z ∘L
             (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) ∘L
         σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
