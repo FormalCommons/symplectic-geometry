@@ -26,7 +26,7 @@ A broken piece of box `k + 1` enters the box at the single point read from `(γ'
 `γ''` is the disc of box `k + 1` on the first `k + 1` pieces. So the moved entrance point has to
 be the point read from `(γ'' 0, 0)` for the disc on the moved first pieces. The moved first
 pieces are a value `P (τ'', y, v'')`, and, by a cover of exit coordinates, `v'' = ν s₀ m s u`;
-`BoxChainData.HasChainExitGraphs.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq`
+`BoxChainData.HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq`
 (`ParamChainMove/Basic.lean`) then gives the disc `Γ' s₀ m s` on them, and the moved entrance
 point read from `(Γ' s₀ m s u, u)`. It is also read from a point `(z, 0)` of the stable axis of
 box `k + 1`: forward because the flow of that box keeps the stable axis
@@ -203,9 +203,10 @@ theorem HasChainExitGraphs.snoc_zero_negGradientFlow_mem_paramChains_of_eq
     Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
         ((x₀, Fin.snoc τ 0, Fin.snoc p q) : Chains M (k + 2)) ∈ D.paramChains Γ I (k + 2) := by
   rw [Chains.flowMove_single_snoc, zero_mul]
-  obtain ⟨s, u, hu, hsQ, hdisc, hent, hpre⟩ :=
-    hE.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq hP hΓ hν hΓr hρr₁ hread' hx
-      hτ hy hs₀ hs₀I hv'' hPeq hcov
+  obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
+  obtain ⟨hdisc, hent, hpre⟩ :=
+    hE.disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq hP hΓ hν hΓr hρr₁ hread' hx
+      hτ hy hs₀ hs₀I hv'' hPeq hu hsQ hνv
   -- The moved entrance point is also read from a point of the stable axis, so `u = 0`.
   obtain ⟨z, hz, hzq⟩ := hz
   have hu0 : u = 0 := (D.B (k + 1)).eq_zero_of_read_eq_read_mk_zero hread' (hΓr _ hsQ hu)

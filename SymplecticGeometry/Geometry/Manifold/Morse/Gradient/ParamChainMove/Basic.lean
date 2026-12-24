@@ -870,15 +870,14 @@ transition and the discs `Γ'` be as in
 and `τ ∈ [0, a] ^ (k + 1)`. Write `s₀ = τ k * Real.exp (-t)` and let `τ''` be `τ` with `s₀` at
 its last index. Suppose that `s₀ ∈ [0, a] ∩ I`, that the move
 `Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)` of `(x₀, τ, p)` is
-`P (τ'', y, v'')` with `‖v''‖ ≤ r k`, and that `v'' = ν s₀ (m (τ'', y)) s u` for some `s` and
-some `u` with `(s₀, m (τ'', y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Then there are such `s` and
-`u` with the following, `p''` being the pieces of that move:
+`P (τ'', y, v'')` with `‖v''‖ ≤ r k`, and that `v'' = ν s₀ (m (τ'', y)) s u` with
+`(s₀, m (τ'', y), s) ∈ Q` and `‖u‖ ≤ ρ₀ (k + 1)`. Then, `p''` being the pieces of that move:
 * on `(x₀, τ'', p'')`, the disc of box `k + 1` is `Γ' s₀ (m (τ'', y)) s`, whatever the parameter
   of box `k + 1`;
 * the image of the entrance point `q.1` under the flow for the time `t` is read from
   `(Γ' s₀ (m (τ'', y)) s u, u)`;
 * `(x₀, τ'', p'')` is a chain of `D.paramChains Γ I (k + 1)`. -/
-theorem HasChainExitGraphs.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq
+theorem HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq
     {X Y W : Type*} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
     {G : Set (Chains M (k + 1))}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
@@ -910,15 +909,12 @@ theorem HasChainExitGraphs.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flo
     (hPeq : Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
         ((x₀, τ, p) : Chains M (k + 1)) =
       P (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y, v''))
-    (hcov : ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-      (τ (Fin.last k) * Real.exp (-t),
-          m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y), s) ∈ Q ∧
-        ν (τ (Fin.last k) * Real.exp (-t))
-          (m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y)) s u = v'') :
-    ∃ s : W, ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
-      (τ (Fin.last k) * Real.exp (-t),
-          m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y), s) ∈ Q ∧
-      (∀ r : ℝ, Γ (k + 1) x₀ (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
+    {s : W} {u : (D.B (k + 1)).unstable} (hu : u ∈ closedBall 0 (D.ρ₀ (k + 1)))
+    (hsQ : (τ (Fin.last k) * Real.exp (-t),
+      m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y), s) ∈ Q)
+    (hνv : ν (τ (Fin.last k) * Real.exp (-t))
+      (m (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)), y)) s u = v'') :
+    (∀ r : ℝ, Γ (k + 1) x₀ (Function.update τ (Fin.last k) (τ (Fin.last k) * Real.exp (-t)))
           (Function.update p (Fin.last k)
             ((p (Fin.last k)).1, negGradientFlow g hf t (p (Fin.last k)).2)) r =
         Γ' (τ (Fin.last k) * Real.exp (-t))
@@ -941,13 +937,11 @@ theorem HasChainExitGraphs.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flo
     · simpa only [e₁] using hs₀I
     · simpa only [hτ''_def, Function.update_of_ne hi] using
         D.param_mem_of_snoc_mem_pieceChains hx i
-  -- The new exit coordinate `v''` is `ν s₀ (m (τ'', y)) s u` for a member of `Q`.
-  obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
   rw [← e₁] at hsQ hνv
   obtain ⟨hdisc, hent, hpre⟩ := hE.disc_eq_and_read_eq_and_mem_paramChains_of_eq hP hΓ hν hΓr
     (t := t) hρr₁ hread' hx hy hτ'' hτ''I hv'' hPeq (by rw [Function.update_self]) hu hsQ hνv
-  rw [e₁] at hsQ hdisc hent
-  exact ⟨s, u, hu, hsQ, hdisc, hent, hpre⟩
+  rw [e₁] at hdisc hent
+  exact ⟨hdisc, hent, hpre⟩
 
 variable {D} in
 /-- **Moving the entrance point of box `k + 1` along its orbit, on the disc of the step.** Let
@@ -1022,9 +1016,10 @@ theorem HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq (hΦ : D.R
     Chains.flowMove (negGradientFlow g hf) (Pi.single (k + 1) t)
         ((x₀, Fin.snoc τ b, Fin.snoc p q) : Chains M (k + 2)) ∈ D.paramChains Γ I (k + 2) := by
   rw [Chains.flowMove_single_snoc]
-  obtain ⟨s, u, hu, hsQ, hdisc, hent, hpre⟩ :=
-    hE.exists_disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq hP hΓ hν hΓr hρr₁ hread' hx
-      hτ hy hs₀ hs₀I hv'' hPeq hcov
+  obtain ⟨s, u, hu, hsQ, hνv⟩ := hcov
+  obtain ⟨hdisc, hent, hpre⟩ :=
+    hE.disc_eq_and_read_eq_and_mem_paramChains_of_flowMove_eq hP hΓ hν hΓr hρr₁ hread' hx
+      hτ hy hs₀ hs₀I hv'' hPeq hu hsQ hνv
   have hlog : -Real.log (b * Real.exp t) = -Real.log b - t := by
     rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
     ring
