@@ -58,7 +58,7 @@ and the metric is nondegenerate, which gives the formula.
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, third
   edition][McDuffSalamon2017], Example 4.3.6 and Exercise 4.3.7.
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018),
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018),
   Theorem 8.2 (the Gauss formula).
 -/
 
