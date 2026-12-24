@@ -104,21 +104,14 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **A variation of a thickened trajectory** `x` ([Pardon2016], §10 and Appendix C), the curve

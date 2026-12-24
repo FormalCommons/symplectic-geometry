@@ -31,6 +31,14 @@ respect identities and composites, so they are the maps of functors
 groupoid of cells; in particular they are isomorphisms. The inclusions of the boundaries form a
 natural transformation `SymplecticGeometry.MFSet.boundaryFunctorι` between these functors.
 
+The face identifications of an index `i` of an MF-set `Y` form a morphism
+`SymplecticGeometry.MFSet.facesHom Y i : faces (Y.cell i) ⟶ Y`, which sends a stratum `s` to
+`Y.faceIdx i s` through `Y.faceIso i s`; its two axioms are those of `Y`. These morphisms commute
+with the morphisms of MF-sets (`SymplecticGeometry.MFSet.facesMap_iso_comp_facesHom`), and every
+morphism from the faces of a cell is one of them, read through an isomorphism of cells: it is
+determined by the image of the greatest stratum and its isomorphism of cells
+(`SymplecticGeometry.MFSet.facesMap_comp_facesHom`).
+
 For a family of cells `C : α → PLCell` and morphisms `b a : boundary (C a) ⟶ Y`, the MF-set
 `SymplecticGeometry.MFSet.attachCells b` attaches each `C a` to `Y` along `b a`: it is the
 pushout (`SymplecticGeometry.MFSet.pushout`) of the coproduct
@@ -58,6 +66,8 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
 * `SymplecticGeometry.MFSet.facesFunctor`, `SymplecticGeometry.MFSet.boundaryFunctor`,
   `SymplecticGeometry.MFSet.boundaryFunctorι`: faces and boundaries as functors on the groupoid
   of cells, and the inclusions of the boundaries as a natural transformation between them.
+* `SymplecticGeometry.MFSet.facesHom`: the morphism to an MF-set from the faces of the cell of
+  one of its indices.
 * `SymplecticGeometry.MFSet.attachCells`, `SymplecticGeometry.MFSet.toAttachCells`,
   `SymplecticGeometry.MFSet.facesToAttachCells`, `SymplecticGeometry.MFSet.attachCellsIdx`: the
   MF-set obtained by attaching a family of cells along morphisms from their boundaries, the
@@ -71,6 +81,10 @@ rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
   `SymplecticGeometry.MFSet.boundaryMap_comp_boundaryι`, `SymplecticGeometry.MFSet.facesMap_inv`,
   `SymplecticGeometry.MFSet.boundaryMap_inv`: faces and boundaries are functorial in
   isomorphisms of cells, compatibly with the inclusions of the boundaries.
+* `SymplecticGeometry.MFSet.facesMap_iso_comp_facesHom`,
+  `SymplecticGeometry.MFSet.facesMap_faceTopIso`, `SymplecticGeometry.MFSet.facesMap_comp_facesHom`:
+  the morphisms from the faces of the cells commute with the morphisms of MF-sets, and every
+  morphism from the faces of a cell is determined by its greatest stratum.
 * `SymplecticGeometry.MFSet.toAttachCells_injective`,
   `SymplecticGeometry.MFSet.attachCellsIdx_injective`,
   `SymplecticGeometry.MFSet.toAttachCells_map_ne_attachCellsIdx`,
@@ -322,6 +336,55 @@ def boundaryFunctorι : boundaryFunctor.{u} ⟶ facesFunctor where
   naturality _ _ f := boundaryMap_comp_boundaryι f
 
 end Iso
+
+/-! ### Morphisms from the faces of a cell -/
+
+section FacesHom
+
+/-- The morphism to an MF-set `Y` from the MF-set of faces of the cell of an index `i`: a
+stratum `s` goes to the face index `Y.faceIdx i s`, through the face identification
+`Y.faceIso i s`. -/
+@[expose, reducible]
+def facesHom (Y : MFSet.{u}) (i : Y.ι) : faces (Y.cell i) ⟶ Y where
+  map := Y.faceIdx i
+  iso := Y.faceIso i
+  map_faceIdx s t := (Y.faceIdx_faceIdx i s t).symm
+  faceIso_comp_iso s t := (Y.faceIso_faceIso i s t).symm
+
+@[simp]
+theorem facesHom_map (Y : MFSet.{u}) (i : Y.ι) (s : (faces (Y.cell i)).ι) :
+    (Y.facesHom i).map s = Y.faceIdx i s :=
+  (rfl)
+
+@[simp]
+theorem facesHom_iso (Y : MFSet.{u}) (i : Y.ι) (s : (faces (Y.cell i)).ι) :
+    (Y.facesHom i).iso s = Y.faceIso i s :=
+  (rfl)
+
+/-- The morphisms from the faces of the cells to an MF-set are natural: for a morphism
+`g : X ⟶ Y` and an index `i` of `X`, the morphism from the faces of the cell of `i`, followed by
+`g`, is the morphism of faces given by `g.iso i`, followed by the morphism from the faces of the
+cell of `g.map i`. -/
+theorem facesMap_iso_comp_facesHom {X Y : MFSet.{u}} (g : X ⟶ Y) (i : X.ι) :
+    facesMap (g.iso i) ≫ Y.facesHom (g.map i) = X.facesHom i ≫ g :=
+  hom_ext (fun t => (g.map_faceIdx i t).symm) fun t =>
+    (Category.assoc _ _ _).trans (g.faceIso_comp_iso i t).symm
+
+/-- The morphism of faces given by `PLCell.faceTopIso` is the morphism from the faces of the
+cell of `⊤` in the MF-set of faces of `C`. -/
+theorem facesMap_faceTopIso (C : PLCell.{u}) : facesMap C.faceTopIso = (faces C).facesHom ⊤ :=
+  hom_ext (fun t => C.faceTopIso_idxIso_apply t) fun t => PLCell.Iso.face_faceTopIso C t
+
+/-- A morphism `g` from the MF-set of faces of a cell `C` is determined by the index of the
+greatest stratum and its isomorphism of cells: it is the morphism of faces given by the
+isomorphism `inv C.faceTopIso ≫ g.iso ⊤` from `C` to the cell of `g.map ⊤`, followed by the
+morphism from the faces of that cell. -/
+theorem facesMap_comp_facesHom {C : PLCell.{u}} {Y : MFSet.{u}} (g : faces C ⟶ Y) :
+    facesMap (inv C.faceTopIso ≫ g.iso ⊤) ≫ Y.facesHom (g.map ⊤) = g := by
+  rw [facesMap_comp, Category.assoc, facesMap_iso_comp_facesHom, ← facesMap_faceTopIso,
+    facesMap_inv, IsIso.inv_hom_id_assoc]
+
+end FacesHom
 
 /-! ### Attaching cells along their boundaries -/
 

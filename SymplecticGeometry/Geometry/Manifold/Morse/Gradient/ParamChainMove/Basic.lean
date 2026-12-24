@@ -89,6 +89,12 @@ themselves are in `ParamChainMove/Passage.lean`.
   chain, with `‖v - z‖ < ε'`, and
   `HasChainExitGraphs.eventually_norm_sub_lt_and_mem_closedBall_of_nonpos` its form for times
   `t ≤ 0` with `τ k * Real.exp (-t) ≤ Real.exp (-T₀)`, without asking `τ k ≤ Real.exp (-T₀)`.
+* `BoxChainData.HasChainExitGraphs.exists_forall_norm_le_and_eventually_forall_flow_mem`: near
+  an exit vector `z₀` with `‖z₀‖ < r k`, the stable parts of the exit points with a small last
+  box parameter have norm at most `ρ = (‖z₀‖ + r k) / 2 < r k`, by the flatness of the exit
+  graphs, and one time bound keeps the short orbits of all the points of the compact box of
+  radius `ρ` in the box of radius `r k`
+  (`SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact`).
 * `SymplecticGeometry.BoxChainData.HasChainExitGraphs.snoc_negGradientFlow_mem_paramChains_of_eq`:
   for a chain through `k + 2` boxes and a disc of box `k + 1` given by
   `SymplecticGeometry.BoxChainData.succDisc`, once the first `k + 1` pieces with the exit point of
@@ -660,6 +666,48 @@ theorem HasChainExitGraphs.eventually_forall_norm_sub_lt {X Y : Type*} [Topologi
   rw [hE.read_exit τ'' hτ'' y hy v'' hv'', hE.read_exit τ hτ y hy v hv] at heq
   exact (norm_snd_le _).trans_lt
     (ht _ (hbox τ hτ hτT y hy v hv) _ (hread (hbox τ'' hτ'' hτ''T y hy v'' hv'')) heq)
+
+variable {D} in
+/-- **The exit points near an exit vector lie in a smaller closed box, whose short orbits stay
+in the box.** Let `P` have exit graphs `h` over the member map `m`
+(`BoxChainData.HasChainExitGraphs`), let `Φ k` be a flow on the box of radius `r k`
+(`SymplecticGeometry.IsBoxFlow`), and let `‖z₀‖ < r k`. Write `ρ = (‖z₀‖ + r k) / 2`, so that
+`‖z₀‖ < ρ < r k`. Then there is `δ > 0` such that:
+* for every `τ ∈ [0, a] ^ (k + 1)` with `τ k < δ`, every `y ∈ S` and every `‖v‖ ≤ r k`, the
+  stable part `h (m (τ, y)) (τ k) v` of the exit point has norm at most `ρ`;
+* for every time `t` close enough to `0`, every point of the closed box of radius `ρ` stays in
+  the closed box of radius `r k` under `Φ k u` for every `u ∈ [0, t]`. -/
+theorem HasChainExitGraphs.exists_forall_norm_le_and_eventually_forall_flow_mem {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ} {a : ℝ} {S : Set Y}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {A : Set X}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {T₀ : ℝ} (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
+    (hΦk : IsBoxFlow (D.Φ k) (D.r k)) {z₀ : (D.B k).unstable} (hz₀ : ‖z₀‖ < D.r k) :
+    ∃ δ > (0 : ℝ),
+      (∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) < δ → ∀ y ∈ S,
+        ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+          ‖h (m (τ, y)) (τ (Fin.last k)) v‖ ≤ (‖z₀‖ + D.r k) / 2) ∧
+      ∀ᶠ t in 𝓝 (0 : ℝ), ∀ q ∈ closedBall (0 : (D.B k).stable) ((‖z₀‖ + D.r k) / 2) ×ˢ
+        closedBall (0 : (D.B k).unstable) ((‖z₀‖ + D.r k) / 2), ∀ u ∈ Icc 0 t,
+          D.Φ k u q ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+            closedBall (0 : (D.B k).unstable) (D.r k) := by
+  have hρ0 : 0 < (‖z₀‖ + D.r k) / 2 := by linarith [norm_nonneg z₀]
+  have hρr : (‖z₀‖ + D.r k) / 2 < D.r k := by linarith
+  have hKbox := prod_mono (closedBall_subset_closedBall (x := (0 : (D.B k).stable)) hρr.le)
+    (closedBall_subset_closedBall (x := (0 : (D.B k).unstable)) hρr.le)
+  -- The stable part of the exit point is small for a small last box parameter.
+  obtain ⟨δ, hδ, hδs⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
+    (hE.isBoxExitGraphs.eventuallyFlatOn.eventually_norm_le hρ0)
+  refine ⟨δ, hδ, fun τ hτ hτδ y hy v hv ↦ hδs ⟨(hτ _ trivial).1, hτδ⟩ _ (hE.mapsTo ⟨hτ, hy⟩) v hv,
+    ?_⟩
+  -- One time bound for the orbits of all the points of the compact box of radius `ρ`.
+  exact eventually_forall_mem_forall_flow_mem_of_isCompact (Φ := D.Φ k)
+    ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
+    (prod_mono (closedBall_subset_ball hρr) (closedBall_subset_ball hρr))
+    (fun q hq ↦ hΦk.map_zero q (hKbox hq))
+    (fun q hq ↦ (hΦk.continuousOn_Icc_zero_one _ ⟨⟨le_rfl, zero_le_one⟩, hKbox hq⟩).mono
+      (prod_mono subset_rfl hKbox))
 
 variable {D} in
 /-- **The exit coordinate moves little when the last exit point moves for a short time.** Let

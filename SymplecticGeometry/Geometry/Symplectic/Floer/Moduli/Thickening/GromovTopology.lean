@@ -86,7 +86,7 @@ thickened trajectories in place of that of trajectories. The graphs and the topo
 class. The proof that the pair determines the class follows
 `Floer.MarkedTrajectory.Iso.ofMarkedDomainIso`, `Floer.MarkedTrajectory.nonempty_iso_of_graph_eq`,
 `Floer.markedModuli.graph_injective`, `Floer.markedModuli.isEmbedding_graph` and the instance
-`T2Space (Floer.markedModuli σ p.solution q.solution β r)` of that file.
+`T2Space (Floer.markedModuli σ p.fst.val q.fst.val β r)` of that file.
 `MarkedThickenedTrajectory.tendsto_graph_of_tendsto_mk` is
 `Floer.MarkedTrajectory.tendsto_graph_of_tendsto_mk` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit` for marked thickened
@@ -163,7 +163,7 @@ trajectories.
   and, on a closed set of a thickened space with the subspace topology, a map is continuous
   exactly when its composites with the maps `forgetMarks r'`, restricted to the preimages of
   that set, are.
-* `SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`: the pair of `γ • c`, and the
+* `SymplecticGeometry.Floer.markedThickenedModuli.graph_smul`: the pair of `γ • χ`, and the
   instance `ContinuousConstSMul` on the classes of marked thickened trajectories that it gives.
 
 ## References
@@ -188,14 +188,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 /-- **A marked thickened Floer trajectory** of type `(σ, p, q, β)` over the stratum `𝔰`, for the
 finite set `A` of data, with `r'` extra marks: a stable thickened trajectory together with marks
@@ -208,11 +201,11 @@ finite set `A` of data, with `r'` extra marks: a stable thickened trajectory tog
   the segment of `α`.
 
 Two data may have a common extra mark, so `pos` need not be injective. -/
-structure MarkedThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution))
-    (h : TrajectoryActionLT hω harea σ p q)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
+structure MarkedThickenedTrajectory (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
+    (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
+    (β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val))
+    (h : TrajectoryActionLT σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1
     extends ThickenedTrajectory σ p q β h 𝔰 A where
   /-- The thickened trajectory is stable. -/
@@ -233,18 +226,18 @@ structure MarkedThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit �
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
   (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r')
 
 /-- **The marked pre-trajectory** of a marked thickened trajectory: its pre-trajectory with the
 marks `marks`. It gives the marked domain, `toCurve` and the graph. It is reducible so that its
 domain is seen to be that of the thickened trajectory. -/
-abbrev toMarkedPreTrajectory : MarkedPreTrajectory σ p.solution q.solution β r' where
+abbrev toMarkedPreTrajectory : MarkedPreTrajectory σ p.fst.val q.fst.val β r' where
   toPreTrajectory := x.toPreTrajectory
   marking := x.marks
   marking_point_inl := x.marks_point_inl
@@ -430,39 +423,39 @@ end MarkedThickenedTrajectory
 for the finite set `A` of data, with `r'` extra marks: the quotient by isomorphism in their groupoid
 (`CategoryTheory.Groupoid.IsoClasses`), with the API of that construction, as `markedModuli` is
 for marked trajectories. -/
-abbrev markedThickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution))
-    (h : TrajectoryActionLT hω harea σ p q)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
+abbrev markedThickenedModuli (σ : JHSimplex ω n) (p : LoopCappedOrbit R (σ.vertexH 0) c)
+    (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
+    (β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val))
+    (h : TrajectoryActionLT σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) (r' : ℕ) : Type 1 :=
   Groupoid.IsoClasses (MarkedThickenedTrajectory σ p q β h 𝔰 A r')
 
 namespace markedThickenedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 /-- A class of marked thickened trajectories with `r'` extra marks has at least three marks
 (`MarkedPreTrajectory.three_le_card`). -/
-theorem three_le_card (c : markedThickenedModuli σ p q β h 𝔰 A r') :
+theorem three_le_card (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
     3 ≤ Fintype.card (Fin 2 ⊕ Fin r') := by
-  induction c using Groupoid.IsoClasses.ind with
+  induction χ using Groupoid.IsoClasses.ind with
   | h x => exact x.toMarkedPreTrajectory.three_le_card
 
 end markedThickenedModuli
 
 namespace thickenedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **Forgetting the marks**: the map from the classes of marked thickened trajectories with `r'`
@@ -488,11 +481,11 @@ end thickenedModuli
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
   (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r')
 
@@ -503,31 +496,31 @@ obstruction spaces of the data, a nonempty compact subset of the product of the 
 def graph : TopologicalSpace.NonemptyCompacts
     (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) :=
-  x.toMarkedPreTrajectory.graph.map (fun c ↦ (c.1, c.2, x.e)) (by fun_prop)
+  x.toMarkedPreTrajectory.graph.map (fun w ↦ (w.1, w.2, x.e)) (by fun_prop)
 
 /-- The graph of a marked thickened trajectory, as a set, is the image of the graph of its marked
-pre-trajectory under `(c, y) ↦ (c, y, e)`. -/
+pre-trajectory under `(w, y) ↦ (w, y, e)`. -/
 theorem coe_graph :
     (x.graph : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E))) =
-      (fun c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
-        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (c.1, c.2, x.e)) ''
+      (fun w : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
+        (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (w.1, w.2, x.e)) ''
           x.toMarkedPreTrajectory.graph :=
   TopologicalSpace.NonemptyCompacts.coe_map _ _
 
 /-- Dropping the factor of the obstruction spaces carries the graph of a marked thickened
 trajectory onto the graph of its marked pre-trajectory. -/
 theorem graph_map_fst_snd_fst (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
-    x.graph.map (fun c ↦ (c.1, c.2.1)) (by fun_prop) = x.toMarkedPreTrajectory.graph := by
+    x.graph.map (fun w ↦ (w.1, w.2.1)) (by fun_prop) = x.toMarkedPreTrajectory.graph := by
   ext c
   rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, image_image, image_id']
 
-/-- **The points of the graph.** A point `(c, y, v)` lies in the graph of a marked thickened
-trajectory exactly when `(c, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
+/-- **The points of the graph.** A point `(χ, y, v)` lies in the graph of a marked thickened
+trajectory exactly when `(χ, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
 @[simp]
-theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
+theorem mem_graph_iff {χ : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
     {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} {v : (α : A) → α.val.2.E} :
-    (c, y, v) ∈ x.graph ↔ (c, y) ∈ x.toMarkedPreTrajectory.graph ∧ v = x.e := by
+    (χ, y, v) ∈ x.graph ↔ (χ, y) ∈ x.toMarkedPreTrajectory.graph ∧ v = x.e := by
   rw [← SetLike.mem_coe, coe_graph]
   constructor
   · rintro ⟨⟨c', y'⟩, hc, he⟩
@@ -535,7 +528,7 @@ theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
     obtain ⟨rfl, rfl, rfl⟩ := he
     exact ⟨hc, rfl⟩
   · rintro ⟨hc, rfl⟩
-    exact ⟨(c, y), hc, rfl⟩
+    exact ⟨(χ, y), hc, rfl⟩
 
 namespace Iso
 
@@ -725,11 +718,11 @@ end MarkedThickenedTrajectory
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 /-- **The action of `Γ_A` on marked thickened trajectories.** A family `γ` of permutations of the
@@ -795,11 +788,11 @@ end MarkedThickenedTrajectory
 
 namespace markedThickenedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 open Groupoid.IsoClasses
@@ -822,11 +815,11 @@ end markedThickenedModuli
 
 namespace markedThickenedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 open Groupoid.IsoClasses
@@ -911,11 +904,11 @@ theorem obsVector_mk (x : MarkedThickenedTrajectory σ p q β h 𝔰 A r') :
 
 /-- Every point of the compact set of the graph of a class has the vectors of the obstruction
 spaces of the class as its last component. -/
-theorem snd_snd_eq_obsVector_of_mem_graph {c : markedThickenedModuli σ p q β h 𝔰 A r'}
+theorem snd_snd_eq_obsVector_of_mem_graph {χ : markedThickenedModuli σ p q β h 𝔰 A r'}
     {z : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)}
-    (hz : z ∈ (graph c).2) : z.2.2 = obsVector c := by
-  induction c using ind with | h x => ?_
+    (hz : z ∈ (graph χ).2) : z.2.2 = obsVector χ := by
+  induction χ using ind with | h x => ?_
   obtain ⟨d, y, v⟩ := z
   rw [graph_mk, MarkedThickenedTrajectory.mem_graph_iff] at hz
   rw [obsVector_mk, hz.2]
@@ -923,9 +916,9 @@ theorem snd_snd_eq_obsVector_of_mem_graph {c : markedThickenedModuli σ p q β h
 /-- **The compact set of the graph of a class** is its projection to the universal curve and
 `M × S¹ × Δⁿ`, with the vectors of the obstruction spaces of the class added to each point
 (`snd_snd_eq_obsVector_of_mem_graph`). -/
-theorem graph_snd_eq_map_obsVector (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    (graph c).2 = ((graph c).2.map (fun z ↦ (z.1, z.2.1)) (by fun_prop)).map
-      (fun z ↦ (z.1, z.2, obsVector c)) (by fun_prop) := by
+theorem graph_snd_eq_map_obsVector (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
+    (graph χ).2 = ((graph χ).2.map (fun z ↦ (z.1, z.2.1)) (by fun_prop)).map
+      (fun z ↦ (z.1, z.2, obsVector χ)) (by fun_prop) := by
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [TopologicalSpace.NonemptyCompacts.coe_map, TopologicalSpace.NonemptyCompacts.coe_map,
     image_image]
@@ -942,16 +935,16 @@ theorem continuous_obsVector :
     (continuous_snd.comp continuous_graph) (continuous_snd.comp continuous_snd)
     fun _ _ hz ↦ snd_snd_eq_obsVector_of_mem_graph hz
 
-/-- **The graph of `γ • c`**: its labels are those of `c` composed with `γ⁻¹` on the extra marks
-of each datum, and its compact set is that of `c` moved by the representation `ρ (γ α)` on the
+/-- **The graph of `γ • χ`**: its labels are those of `χ` composed with `γ⁻¹` on the extra marks
+of each datum, and its compact set is that of `χ` moved by the representation `ρ (γ α)` on the
 obstruction space of each datum `α` (`MarkedThickenedTrajectory.graph_smul`). -/
 theorem graph_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (c : markedThickenedModuli σ p q β h 𝔰 A r') :
-    graph (γ • c) = ((fun l ↦ (graph c).1 ⟨l.1, (γ l.1).symm l.2⟩),
-      (graph c).2.map (Prod.map id (Prod.map id
+    (χ : markedThickenedModuli σ p q β h 𝔰 A r') :
+    graph (γ • χ) = ((fun l ↦ (graph χ).1 ⟨l.1, (γ l.1).symm l.2⟩),
+      (graph χ).2.map (Prod.map id (Prod.map id
         ((Representation.externalPi fun α : A ↦ α.val.2.ρ).toContinuousLinearEquiv γ)))
         (by fun_prop)) := by
-  induction c using ind with
+  induction χ using ind with
   | h x =>
     rw [smul_mk, graph_mk, graph_mk, MarkedThickenedTrajectory.graph_smul]
     exact Prod.ext (funext (MarkedThickenedTrajectory.smul_pos γ x)) rfl
@@ -975,11 +968,11 @@ end markedThickenedModuli
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {r' : ℕ}
 
 variable {ι : Type*} {l : Filter ι}
@@ -1015,11 +1008,11 @@ end MarkedThickenedTrajectory
 
 namespace thickenedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **The Gromov topology on the thickened space**: the finest topology for which forgetting the
@@ -1042,11 +1035,11 @@ theorem topologicalSpace_def :
 
 end thickenedModuli
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- **Open sets of the Gromov topology on a thickened space.** A set of classes of thickened

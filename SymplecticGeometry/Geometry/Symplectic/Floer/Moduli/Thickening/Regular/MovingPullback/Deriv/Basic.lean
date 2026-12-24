@@ -66,7 +66,7 @@ So the moving and the frozen terms differ, to first order, by the partial deriva
 the position (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`), which is
 `CurveChart.pullbackIsoDeriv` on that velocity (`CurveChart.hasMFDerivAt_pullback_iso`). The
 mark term is the derivative `CurveChart.pullbackIsoDeriv` at `γ τ`, which is continuous in `γ τ`
-(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`), applied to a direction
+(`CurveChart.contMDiffOn_inTangentCoordinatesL_comp_pullbackIsoDeriv`), applied to a direction
 that vanishes at `0`; so its derivative at `0` is the same
 (`HasFDerivWithinAt.clm_apply_of_eq_zero`). Along `v.e τ α`, the three terms are linear in the
 vector, and their difference vanishes at `0`
@@ -100,21 +100,14 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
 variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 namespace ThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
 
@@ -172,10 +165,22 @@ theorem hasDerivAt_markTerm (f : α.val.2.E) {γ : ℝ → M} (hγ : MDifferenti
     -- Both sides are `T (γ τ)` after the derivative in the marks on `m τ`, after `dφ`.
     rfl
   have hK : ContinuousAt K 0 := by
-    have hQ := ((α.val.2.chart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv (w α) hη
+    have hQ := ((α.val.2.chart.contMDiffOn_inTangentCoordinatesL_comp_pullbackIsoDeriv (w α) hη
       (x.φ α z) (γ 0)).contMDiffAt ((chartAt E (γ 0)).open_source.mem_nhds
         (mem_chart_source E (γ 0)))).continuousAt.comp hγ.continuousAt
-    exact continuousAt_const.clm_comp hQ
+    -- The reading in coordinates at `x.φ α z` itself is `T` on the target and the identity on
+    -- the source.
+    refine ((continuousAt_const (y := (ContinuousLinearMap.compL ℝ ℂ ℂ E).flip dφ)).clm_comp
+      hQ).congr (.of_forall fun τ ↦ ?_)
+    ext d : 1
+    simp only [K, Function.comp_apply, ContinuousLinearMap.comp_apply]
+    -- `compL_flip_apply` does not rewrite either side, as `dφ` is typed by tangent spaces, so
+    -- the two arguments of `(compL ℝ ℂ ℂ E).flip dφ` are compared instead.
+    congr 1
+    ext u
+    -- `compL_apply` does not rewrite the right side either, as `T (γ τ)` is typed by tangent
+    -- spaces; `exact` unfolds `compL` instead.
+    exact inTangentCoordinatesL_self_apply ..
   have hm0 : m 0 = 0 := by
     simp only [m, v.u_zero, v.flowLine_zero, markDirection_self]
   have hmd := v.hasMFDerivAt_markDirection α
