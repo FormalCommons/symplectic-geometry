@@ -540,6 +540,15 @@ theorem regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace :
   ext x
   simp
 
+/-- For `I ⊆ J ⊆ K`, the inclusion `regLocusSliceToRegLocusSplitTrace` of `C_IK` in the common
+trace, followed by `regLocusSplitTraceToRegLocusSlice`, is the inclusion of `C_IK` in `C_JK`. -/
+theorem regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace :
+    (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK).comp
+        (𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK) =
+      ContinuousMap.inclusion (𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK) := by
+  ext x
+  simp
+
 /-- **`C_IK` onto the preimage of `ψ_JK⁻¹(C_IJ)`.** For `I ⊆ J ⊆ K`, write `g₂` for
 `regLocusSplitTraceToRegLocusSlice`. The homeomorphism from `C_IK` onto `g₂⁻¹(ψ_JK⁻¹(C_IJ))` that
 keeps each point of `X_K^reg` (`coe_regLocusSliceFootprintSplitTraceHomeomorph_apply`). -/

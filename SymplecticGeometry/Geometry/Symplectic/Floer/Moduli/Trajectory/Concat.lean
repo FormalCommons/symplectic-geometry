@@ -92,7 +92,7 @@ cylinders.
 In `simp` normal form, a point of the punctured domain of `D₁` or of `D₂`, sent by
 `concatInlPunctured` or `concatInrPunctured` and seen in the glued curve, is its image under
 `concatInlMap` or `concatInrMap`: `coe_concatInlPunctured` and `coe_concatInrPunctured` are
-simp lemmas, as are the `coe_*` lemmas of the restricted maps of `Trajectory/AttachTree.lean`.
+simp lemmas, as are the `coe_*` lemmas of the restricted maps of `Trajectory/AttachTree/Basic.lean`.
 The points `cylinderPoint` and `spherePoint` stay as they are, since their API is stated on
 them (`coe_cylinderPoint` and `coe_spherePoint` in `Trajectory/Coordinates.lean` are not simp
 lemmas).

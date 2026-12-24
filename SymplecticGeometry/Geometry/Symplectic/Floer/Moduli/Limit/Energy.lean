@@ -254,11 +254,7 @@ theorem sphereEnergy_eq_neg_closedFormHomologyPeriod {v : x.domain.V}
       -closedFormHomologyPeriod ⟨ω, hωc⟩ (sphericalClass (x.sphereMap hv)).val := by
   have h := x.sphereEnergy_eq_area (SmoothForm.isSmoothForm_of_leInfty ω 1)
     ((mem_closedForms I _).mp hωc) (area := -closedFormHomologyPeriod ⟨ω, hωc⟩)
-    -- `closedFormHomologyPeriod_hurewiczIntHom` is stated on `((singularChains ℤ).obj _).homology`,
-    -- and the Hurewicz class here on `((singularHomologyFunctor _ 2).obj _).obj _`, a type that
-    -- agrees with it only after unfolding the functor, so `rw` cannot match it.
-    (fun y a ↦ (AddMonoidHom.neg_apply _ _).trans
-      (by erw [closedFormHomologyPeriod_hurewiczIntHom, neg_neg])) hv
+    (neg_closedFormHomologyPeriod_hurewiczIntHom ⟨ω, hωc⟩) hv
   exact h.trans (AddMonoidHom.neg_apply _ _)
 
 include hωc in

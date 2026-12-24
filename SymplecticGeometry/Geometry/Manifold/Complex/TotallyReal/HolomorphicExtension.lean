@@ -106,11 +106,8 @@ theorem _root_.ContMDiffOn.exists_complexification_partialDiffeomorph_symm_comp_
       ((he (Φ z)).comp z (hΦR z hz)).mdifferentiableAt hn
     have hf (u' : ι → ℂ) : fderiv ℝ (Ψ.symm ∘ e ∘ Φ) z u' =
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, G) Ψ.symm (e (Φ z))
-          (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) (e ∘ Φ) z u') := by
-      refine Eq.trans ?_ (mfderiv_comp_apply z (Ψ.symm.mdifferentiableAt hn hz.2) hd u')
-      rw [mfderiv_eq_fderiv]
-      -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` and of `G`, by definition.
-      rfl
+          (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) (e ∘ Φ) z u') :=
+      TauCeti.fderiv_comp_apply_eq_mfderiv (f := e ∘ Φ) (Ψ.symm.mdifferentiableAt hn hz.2) hd u'
     have hi := hP.mfderiv_apply_commute u
     rw [ofComplexManifold_apply] at hi
     rw [hf, hf, hi]

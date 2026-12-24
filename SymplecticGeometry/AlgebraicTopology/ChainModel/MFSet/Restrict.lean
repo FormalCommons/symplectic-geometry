@@ -17,7 +17,10 @@ MF-set of its own, `SymplecticGeometry.MFSet.restrict Y S hS`: its indices are t
 on indices.
 
 A morphism into `Y` whose indices lie in `S` is a morphism into the sub-MF-set
-(`SymplecticGeometry.MFSet.restrictLift`). The range of the map of indices of any morphism
+(`SymplecticGeometry.MFSet.restrictLift`). A morphism of MF-sets that is injective on indices is
+a monomorphism (`SymplecticGeometry.MFSet.mono_of_injective`); in particular the inclusion of a
+sub-MF-set is one, so the lift is the only morphism into the sub-MF-set with the given composite
+(`SymplecticGeometry.MFSet.eq_restrictLift_iff`). The range of the map of indices of any morphism
 `ψ : X ⟶ Y` contains the face indices of its members, and when `ψ` is injective on indices, `X`
 is isomorphic to the sub-MF-set on that range (`SymplecticGeometry.MFSet.isoRestrictRange`). So a
 morphism into `Y` whose indices lie in the range of `ψ` factors through `ψ`
@@ -37,6 +40,8 @@ morphism into `Y` whose indices lie in the range of `ψ` factors through `ψ`
 
 * `SymplecticGeometry.MFSet.restrictι_injective`: the inclusion of a sub-MF-set is injective on
   indices.
+* `SymplecticGeometry.MFSet.mono_of_injective`, `SymplecticGeometry.MFSet.eq_restrictLift_iff`:
+  a morphism injective on indices is a monomorphism, and the lift into a sub-MF-set is unique.
 * `SymplecticGeometry.MFSet.exists_comp_eq_of_injective`: a morphism whose indices lie in the
   range of a morphism injective on indices factors through it.
 
@@ -142,6 +147,32 @@ theorem restrictLift_restrictι (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) :
   hom_ext (fun _ => rfl) fun x => by
     rw [comp_iso, restrictι_iso, Category.comp_id]
     exact (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+
+/-- A morphism of MF-sets that is injective on indices is a monomorphism. -/
+theorem mono_of_injective (ψ : X ⟶ Y) (hψ : Function.Injective ψ.map) : Mono ψ where
+  right_cancellation {W} g h e := by
+    have hmap (w : W.ι) : g.map w = h.map w := hψ (by simpa using Hom.congr_map e w)
+    refine hom_ext hmap fun w => ?_
+    -- `Hom.congr_iso e w`, with the isomorphisms of cells of the composites unfolded, and the
+    -- cast stated along the equality of indices of `ψ`.
+    have key : g.iso w ≫ ψ.iso (g.map w) = (h.iso w ≫ ψ.iso (h.map w)) ≫
+        eqToHom (congrArg (fun j => Y.cell (ψ.map j)) (hmap w).symm) := by
+      have := Hom.congr_iso e w
+      rwa [comp_iso, comp_iso] at this
+    -- Compose with the isomorphism of cells of `ψ`, and move it across the `eqToHom`.
+    rw [← cancel_mono (ψ.iso (h.map w)), Category.assoc, ← eqToHom_naturality (f := X.cell)
+      (g := fun j => Y.cell (ψ.map j)) ψ.iso (hmap w), reassoc_of% key]
+    simp
+
+/-- The inclusion of a sub-MF-set is a monomorphism. -/
+instance mono_restrictι : Mono (Y.restrictι S hS) :=
+  mono_of_injective _ (restrictι_injective Y S hS)
+
+/-- A morphism into a sub-MF-set is `SymplecticGeometry.MFSet.restrictLift φ h` if and only if
+its composite with the inclusion is `φ`. -/
+theorem eq_restrictLift_iff (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (g : X ⟶ Y.restrict S hS) :
+    g = restrictLift φ h ↔ g ≫ Y.restrictι S hS = φ := by
+  rw [← cancel_mono (Y.restrictι S hS), restrictLift_restrictι]
 
 /-- The range of the map of indices of a morphism of MF-sets contains the face indices of its
 members. -/

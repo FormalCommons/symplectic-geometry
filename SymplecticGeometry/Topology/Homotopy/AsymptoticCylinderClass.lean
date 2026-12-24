@@ -26,7 +26,9 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
 * `ContinuousMap.HomotopyWith.toAddCircleHomotopy p F`: a free homotopy `F` of loops on `I`, from
   `γ₀ : Path a a` to `γ₁ : Path b b`, read as a homotopy from `γ₀.toAddCircle p` to
   `γ₁.toAddCircle p`; at the time `s` and the point `t * p` of the circle it is `F (s, t)`
-  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul`). It is the descent
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul`), and for `p = 1` it is `g (s, t)`
+  at every `t : ℝ` when `F` agrees on the unit square with a map `g` of period one in `t`
+  (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_one_apply_coe_of_periodic`). It is the descent
   `ContinuousMap.liftAddCircle` of `F` with its coordinates exchanged, whose ends agree since each
   map that `F` passes through is a loop. The constant free homotopy gives the constant homotopy
   (`ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl`), the reversed one the reversed one
@@ -170,6 +172,18 @@ theorem toAddCircleHomotopy_apply_ofUnitInterval
     (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) (s t : I) :
     F.toAddCircleHomotopy p (s, AddCircle.ofUnitInterval p t) = F (s, t) := by
   rw [AddCircle.ofUnitInterval_apply, toAddCircleHomotopy_apply_mul]
+
+/-- If `F` agrees on the unit square with a map `g` of period one in its second variable, then
+`F.toAddCircleHomotopy 1` sends the time `s` and the point `t` of the circle to `g (s, t)`, for
+every `t : ℝ`. -/
+theorem toAddCircleHomotopy_one_apply_coe_of_periodic
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) {g : ℝ × ℝ → X}
+    (hg : ∀ s t, g (s, t + 1) = g (s, t)) (hF : ∀ s t : I, F (s, t) = g (s, t)) (s : I)
+    (t : ℝ) : F.toAddCircleHomotopy 1 (s, (t : AddCircle (1 : ℝ))) = g (s, t) := by
+  rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy]
+  exact liftAddCircle_one_apply_coe_of_periodic (F.toContinuousMap.comp prodSwap)
+    (fun s ↦ by simpa using F.prop s) (g := fun t (s : I) ↦ g (s, t)) (fun t s ↦ hg s t)
+    (fun t s ↦ hF s t) t s
 
 /-- The constant free homotopy of a loop gives the constant homotopy of its circle map. -/
 @[simp]
@@ -405,12 +419,9 @@ theorem cylinderSegmentHomotopy_apply_coe_of_periodic (hw : Continuous w)
     (hloop : ∀ s, w (s, 0) = w (s, 1)) (hper : ∀ s t, w (s, t + 1) = w (s, t)) (a b : ℝ) (r : I)
     (t : ℝ) :
     cylinderSegmentHomotopy hw hloop a b (r, (t : AddCircle (1 : ℝ))) = w (a + r * (b - a), t) := by
-  have hp : Function.Periodic (fun t ↦ w (a + r * (b - a), t)) 1 := fun t ↦ hper _ t
-  have h := cylinderSegmentHomotopy_apply_coe hw hloop a b r
-    ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-  rw [AddCircle.coe_fract] at h
-  rw [h]
-  simpa using hp.sub_int_mul_eq (x := t) ⌊t⌋
+  rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy]
+  exact ContinuousMap.liftAddCircle_one_apply_coe_of_periodic _ _
+    (g := fun t (r : I) ↦ w (a + r * (b - a), t)) (fun t r ↦ hper _ t) (fun _ _ ↦ by simp) t r
 
 /-- For a cylinder of period one in `t`, the loop `cylinderLoopAt hw hloop b` is `w (b, t)` at the
 point `t` of the circle, for every `t : ℝ`. -/

@@ -463,7 +463,7 @@ private theorem polyDeriv_comp_fderiv_chartLift (z : X) :
     (X.polyDeriv (chartLift X z (chartAt (Fin n → ℂ) z z))).comp
       (fderiv ℂ (chartLift X z) (chartAt (Fin n → ℂ) z z)) = 0 := by
   have h := (X.poly.hasFDerivAt_eval _).comp _ (X.differentiableAt_chartLift z).hasFDerivAt
-  refine h.unique ((hasFDerivAt_const (0 : ℂ) _).congr_of_eventuallyEq ?_)
+  refine h.unique (hasFDerivAt_zero_of_eventually_const (0 : ℂ) ?_)
   filter_upwards [X.eventually_mem_affineOpen z] with y hy
   simp only [Function.comp_apply, chartLift, insertNth_one_affineChart_eq_normalizedRep _ hy,
     normalizedRep_def, X.isHomogeneous.eval_smul,
@@ -478,8 +478,8 @@ private theorem proj_comp_fderiv_chartLift (z : X) :
   have h := (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin (n + 2) ↦ ℂ)
       ((twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ (Fin (n + 2) → ℂ)))).hasFDerivAt.comp _
     (X.differentiableAt_chartLift z).hasFDerivAt
-  refine h.unique ((hasFDerivAt_const (1 : ℂ) _).congr_of_eventuallyEq (Filter.Eventually.of_forall
-    fun y ↦ ?_))
+  refine h.unique (hasFDerivAt_zero_of_eventually_const (1 : ℂ)
+    (Filter.Eventually.of_forall fun y ↦ ?_))
   simp only [Function.comp_apply, ContinuousLinearMap.proj_apply, chartLift,
     Fin.insertNth_apply_same]
 
