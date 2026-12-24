@@ -495,7 +495,7 @@ theorem invariantPushforwardι_hom_comp (hp : ∀ g y, p (ρ g y) = p y) (g : G)
 /-- The inclusion of the sheaf of invariant sections into `p_* F` is a monomorphism. -/
 instance mono_invariantPushforwardι (hp : ∀ g y, p (ρ g y) = p y) :
     Mono (e.invariantPushforwardι p hp) :=
-  Sheaf.instMonoModuleCatFixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)
+  Sheaf.mono_fixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)
 
 /-- The cone over the action of `G` on `p_* F` whose point is the sheaf of invariant sections
 and whose legs are its inclusion into `p_* F`: the cone `TopCat.Sheaf.fixedPointsCone` of the

@@ -108,7 +108,7 @@ theorem eventually_pullback_iso_eq_zero_of_eventually {y₀ : w.U} {z₀ : Σ i,
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   filter_upwards [w.continuous_fibreMap.continuousAt.eventually h.eventually_nhds]
     with p hp q
-  rw [Unfolding.fibreMap_def, AuxiliaryIso.coe_toIso, ← c.pointOf_def (w.iso p.1) p.2] at hp
+  rw [Unfolding.fibreMap_eq_pointOf] at hp
   exact (eventually_pullback_eq_zero hp).self_of_nhds _
 
 /-- **The pullback along an unfolding vanishes near a set where the form vanishes nearby, jointly
@@ -135,8 +135,8 @@ theorem eventually_pullback_iso_eq_zero_of_mem_flagPointSet
     {z₀ : Σ i, (c.fibre b).X i} (hz₀ : z₀ ∈ flagPointSet (c.fibre b).data) :
     ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, c.pullback η (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   refine eventually_pullback_iso_eq_zero_of_mem_relativeFormsVanishingNear hη ?_
-  rw [Unfolding.fibreMap_def, c.fibreHomeomorph_mk_mem_nodes_iff]
-  exact (Iso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀
+  rw [Unfolding.fibreMap_eq_pointOf]
+  exact (c.pointOf_mem_nodes_iff _ _).2 ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀)
 
 end Vanishing
 
@@ -164,7 +164,7 @@ theorem pullback_withAuxiliary_trans_iso_of_mapPosition_eq {t : Fin r → Σ i, 
     c.pullback η ((φ.withAuxiliary t ht).trans (w.iso ⟨_, hU⟩)) u = c.pullback η φ u := by
   refine c.pullback_trans_eq_of_fibreHomeomorph η (φ.withAuxiliary t ht) _ φ
     (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliaryOfApplyEq]) ?_ u
-  exact fun z ↦ (w.fibreMap_def _).symm.trans (w.fibreMap_of_coe_eq _ hc z)
+  exact fun z ↦ (w.fibreMap_eq_pointOf _).symm.trans (w.fibreMap_of_coe_eq _ hc z)
 
 /-- **The pullback through an unfolding at its centre**: for every arrow `φ` to the curve over
 `b` and every map `u`, the pullback of `η` along `φ` at `z` is the pullback along the arrow of

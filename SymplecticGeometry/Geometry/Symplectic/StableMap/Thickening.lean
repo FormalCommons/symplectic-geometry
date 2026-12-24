@@ -552,7 +552,8 @@ theorem exists_chartPoint_apply_eq_smul {x y : ThickenedMap Jfam β A}
     ((x.presentation α).φ.symm.trans (markingIso e he α)).trans (y.presentation α).φ
   obtain ⟨δ, hb, hδ⟩ := α.val.chart.exists_smul_fibreHomeomorph_eq φf
   refine ⟨δ, hb, fun w ↦ ?_⟩
-  rw [CurveChart.Presentation.chartPoint_apply, CurveChart.Presentation.chartPoint_apply, hδ,
+  rw [CurveChart.Presentation.chartPoint_apply, CurveChart.Presentation.chartPoint_apply,
+      CurveChart.pointOf_def, CurveChart.pointOf_def, hδ,
       Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso]
   simp [φf]
 
