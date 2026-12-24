@@ -56,9 +56,7 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   into `D.c 1` before it and one out of `D.c (n + 1)` after it, the value at a level that is not
   the value of one of these points is the point of these orbits on that level. Inside, this is
   `Flow.eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`, which says that such a
-  broken trajectory with its two half-orbits meets the level at most once;
-  `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_followsFlow` is the same for a
-  chain that follows the flow, whose entrance points follow from its exit points.
+  broken trajectory with its two half-orbits meets the level at most once.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace`: for a chain
   that runs from `p` to `r ≠ p` (`BoxChainData.RunsFromTo`), if no level of `lv`
   strictly between `f r` and `f p` is a critical value of `f`, the points of the chain on these
@@ -529,39 +527,6 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace {c : Chains M n}
   D.mem_brokenTrajectorySpace_of_mem_chainOrbits hc hpr hlv fun i ↦
     D.chainLevelPoints_spec (D.exists_mem_chainOrbits_apply_eq hc
       (Ioo_subset_Icc_self i.property) (hlv i))
-
-/-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
-`n + 1` boxes that follows the flow (`BoxChainData.FollowsFlow`), so that each entrance point is
-the image under the flow of the previous exit point. Let its first point lie on the orbit of a
-point `z₀` that tends to `D.c 1` in forward time, its exit point from box `j < n` on the orbit
-of `x j`, which runs from `D.c (j + 1)` to `D.c (j + 2) ≠ D.c (j + 1)`, and its last exit point
-on the orbit of a point `zₙ` that comes from `D.c (n + 1)` in backward time.
-Then on a level `lv i` that is none of the values
-`f (D.c (j + 1))`, `j ≤ n`, the point of the chain at `i` is the point `m` of any of these orbits
-on that level. -/
-theorem chainLevelPoints_eq_of_followsFlow
-    {c : Chains M (n + 1)} (hT : D.FollowsFlow c) {z₀ zₙ : M} {x : ℕ → M}
-    (hfst : c.1 ∈ (negGradientFlow g hf).orbit z₀)
-    (hexit : ∀ j : Fin n, (c.2.2 j.castSucc).2 ∈ (negGradientFlow g hf).orbit (x j))
-    (hlast : (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).orbit zₙ)
-    (hz₀ : z₀ ∈ (negGradientFlow g hf).stableSet (D.c 1))
-    (hx : ∀ j < n, x j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
-      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
-    (hzₙ : zₙ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
-    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
-    (hlv : ∀ j ≤ n, lv i ≠ f (D.c (j + 1))) {m : M}
-    (hm : m ∈ (negGradientFlow g hf).orbit z₀ ∨ (∃ j < n, m ∈ (negGradientFlow g hf).orbit (x j)) ∨
-      m ∈ (negGradientFlow g hf).orbit zₙ)
-    (hfm : f m = lv i) :
-    D.chainLevelPoints c lv a b i = m := by
-  -- The chain follows the flow, so its entrance point into box `0` lies on the orbit of its first
-  -- point.
-  refine D.chainLevelPoints_eq_of_mem_orbit hfst
-    ((hT.entrance_zero_mem_iff (Flow.isInvariant_orbit _ _)).2 hfst) (fun j ↦ ?_) hexit hlast hz₀
-    hx hzₙ hcc hlv hm hfm
-  -- The entrance point into box `j + 1` is the image under the flow of the exit point of box `j`.
-  rw [hT.entrance_succ j]
-  exact Flow.isInvariant_orbit _ _ _ (hexit j)
 
 /-- **A chain with its broken ends at the critical points.** For a chain `c` through `n + 1`
 boxes, the chain with the same box parameters whose first point and entrance point into box `0`
