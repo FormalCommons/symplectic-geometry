@@ -57,8 +57,10 @@ The outer collars and the annulus are bounded by the library's
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`), for the
 energy densities of the `uₖ` and of `v`. The masses are a hypothesis of the
 theorem on the trees; the energy density of `v` has period one in `t` and is integrable over the
-strip, so it is integrable near `z`; and the energy densities of the `uₖ` are continuous and
-nonnegative, as those of solutions of the Floer equation for the data of
+strip, so it is integrable near `z`
+(`TauCeti.SmoothTwoForm.integrableAtFilter_floerEnergyDensity_of_periodic`); and the energy
+densities of the `uₖ` are continuous and nonnegative, as those of solutions of the Floer
+equation for the data of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`.
 
 The inner collars come from
@@ -80,7 +82,7 @@ the three bounds above. Its data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt �
 `rₖ`, uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`
 (`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`), with the open ball, which
 holds `z`, as the domain. These choices follow the proof of the library's
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap`
+`exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Attachment.lean`).
 
 ## References
@@ -203,12 +205,8 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
         (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) :=
     .of_forall fun r ↦ .of_forall fun k ↦ ⟨hint (χ k) z r, .of_forall (hnn (χ k))⟩
   -- The energy density of the limit has period one in `t`, so it is integrable near `z`.
-  have hf : IntegrableAtFilter
-      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) :=
-    ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem
-      (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2),
-      ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
-        (σ.flowLineHamiltonian_add_one ℓ) hvper hvint⟩
+  have hf := ω.integrableAtFilter_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
+    (σ.flowLineHamiltonian_add_one _) hvper hvint (hZ hz).2
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
   have hscale : Tendsto ε' atTop (𝓝 0) := tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale

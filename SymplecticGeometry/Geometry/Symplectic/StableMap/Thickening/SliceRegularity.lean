@@ -421,7 +421,7 @@ theorem range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {α : A}
   have hLz : α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z) = σ
       ((x.presentation α).b, ψ₀ z') := by
     apply α.val.chart.family.isOpenEmbedding_incl.injective
-    rw [α.val.chart.incl_normalizationLift (x.presentation α).b hz,
+    rw [α.val.chart.incl_normalizationLift_eq_pointOf _ hz,
         ← (x.presentation α).chartPoint_apply, h, σ.fiberTransport_def]
   have hzσ : α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z) ∈
       σ.target :=
@@ -443,8 +443,8 @@ theorem range_mfderiv_u_eq_range_mfderiv_chartRead_fiberTransport {α : A}
     refine (chartRead_eq_of_mem (q := (x.u w, fun γ ↦ (x.presentation γ).chartPoint w)) _ α
       (x.mk_mem_chartImage w) ?_).symm
     dsimp only
-    rw [(x.presentation α).chartPoint_apply, α.val.chart.incl_normalizationLift (x.presentation α).b
-        hw.1]
+    rw [(x.presentation α).chartPoint_apply,
+      α.val.chart.incl_normalizationLift_eq_pointOf _ hw.1]
   have hf : (fun w ↦ x.chartRead α (σ.fiberTransport (x.presentation α).b
       (α.val.chart.normalizationLift (x₀.presentation α).b ((x₀.presentation α).φ w)))) = F ∘ ψ₀ :=
     funext fun w ↦ by rw [σ.fiberTransport_def]; rfl

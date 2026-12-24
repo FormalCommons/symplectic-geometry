@@ -371,11 +371,11 @@ theorem exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested_parametric
     hω.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric
       he he_inj hC hD hF
   refine ⟨δ, hδ, fun ι l _ p u Ω s c' ε κ ρ z₀ f x g y hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout
-    hs hf hx hg hy ↦ he_inj ?_⟩
-  have he' : Continuous e := MDifferentiable.continuous he
-  -- Both `x` and `y` are limits of `f` at `z₀`, read through `e` in the Hausdorff space `F`.
-  exact tendsto_nhds_unique ((he'.tendsto x).comp hx)
-    ((he'.tendsto y).comp (hlim hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout hs hf hg hy))
+    hs hf hx hg hy ↦ ?_⟩
+  -- Both `x` and `y` are limits of `f` at `z₀`, in `M`, which is Hausdorff since `e` is a
+  -- continuous injection into `F`.
+  have : T2Space M := .of_injective_continuous he_inj (MDifferentiable.continuous he)
+  exact tendsto_nhds_unique hx (hlim hεκ hκ hρ hp hΩ hΩD hu hfl hAΩ hE hin hout hs hf hg hy)
 
 end IsNondegenerate
 
