@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 public import SymplecticGeometry.Topology.ImplicitAtlas.SplitTrace
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 
 /-!
 # The slice isomorphisms of the two steps of the split coordinate and of the slices over `X_J^reg`
@@ -60,6 +61,20 @@ through the homeomorphisms of `C_IK` onto these preimages
 (`regLocusSliceSndSliceSplitTraceHomeomorph` and `regLocusSliceFootprintSplitTraceHomeomorph`),
 and compares the two readings on `W`, for its two chart structures, by
 `IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_of_interior_eq`.
+
+The first step is then also read on `C_IK`, in the form that the first step of
+`SymplecticGeometry.IsNormalCoordinate.twoStepSliceFstIso` takes. That uses the charts of
+`IsNormalCoordinate.isNormalCoordinate_fstSlice` on the first slice, which are chosen from another
+normal coordinate than those of `isNormalCoordinate_kuranishiSdiff_fstSlice`, with a function
+that is equal to `s_(K ∖ J)` only by `TauCeti.fst_piFinsetSdiffSdiff_kuranishiSdiff`. So
+`TauCeti.ImplicitAtlasWithBoundary.sliceOrientationSheafIso_fstSlice_hom_comp_eqToHom` first
+identifies the two slice isomorphisms of the first slice, by the general step
+`IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom_of_eq`. The inclusion of `C_IK`
+into the first slice, through the second slice, is not a local homeomorphism; it factors through
+`W` as `g₁ ∘ j` (`regLocusSliceToRegLocusSplitTrace`), and
+`TauCeti.ImplicitAtlasWithBoundary.pullback_map_sliceOrientationSheafIso_fstSlice_comp` is the
+pullback along `j` of the comparison on `W`, with the comparison along `g₁` changed to the charts
+of the first step by `pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`.
 
 ## References
 
@@ -183,6 +198,190 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom
     (𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK)
     (𝒜.isLocalHomeomorph_regLocusSplitTraceToRegLocusSlice hIJ hJK)
     (𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK)
+
+/-- **The two chart structures of the first slice give the same slice isomorphism.** For
+`I ⊆ J ⊆ K`, write `h` for the split normal coordinate `L ∘ s_(K ∖ I)` of `C_IK`. Its first slice
+`C₁ = h.fstSlice` is cut out by two normal coordinates with the same function: the first
+component of `h` (`h.isNormalCoordinate_fstSlice`) and `s_(K ∖ J)`
+(`isNormalCoordinate_kuranishiSdiff_fstSlice`), which agree by
+`fst_piFinsetSdiffSdiff_kuranishiSdiff`. Their charts of `C₁` have the same manifold interior, and
+through the equality of the two orientation sheaves of `C₁` that this gives, the slice
+isomorphism of the first is that of the second. -/
+theorem sliceOrientationSheafIso_fstSlice_hom_comp_eqToHom :
+    letI := 𝒜.regLocusChartedSpace K
+    let h := 𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+    let h₁ := 𝒜.isNormalCoordinate_kuranishiSdiff_fstSlice hIJ hJK
+    (letI := h.isNormalCoordinate_fstSlice.chartedSpace;
+      (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom) ≫
+        eqToHom (orientationSheaf_eq_of_interior_eq k
+          (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
+          h.isNormalCoordinate_fstSlice.chartedSpace h₁.chartedSpace
+          (h.isNormalCoordinate_fstSlice.interior_eq.trans h₁.interior_eq.symm)) =
+      (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) := by
+  let := 𝒜.regLocusChartedSpace K
+  exact (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+    ).isNormalCoordinate_fstSlice.sliceOrientationSheafIso_hom_comp_eqToHom_of_eq k
+    (𝒜.isNormalCoordinate_kuranishiSdiff_fstSlice hIJ hJK)
+    (funext fun y ↦ fst_piFinsetSdiffSdiff_kuranishiSdiff ℝ 𝒜.kuranishi hIJ hJK (y : T K))
+
+/-- **The first-step slice isomorphisms on the first slice and on `C_JK`, read on `C_IK`.** Let
+`I ⊆ J ⊆ K`, write `h` for the split normal coordinate `L ∘ s_(K ∖ I)` of `C = C_IK`, with
+`C₁ = h.fstSlice` charted by `h.isNormalCoordinate_fstSlice` and `C₂ = C_JK` charted by
+`isNormalCoordinate_regLocusSlice hJK`. Write `ψ₁ : C → h.sndSlice` for the inverse of
+`h.sndSliceHomeomorph`, `i₂ : h.sndSlice → C₁` for the inclusion, `W` for the common trace with
+its two chart structures, `g₁ : W → C₁` and `g₂ : W → C₂` for the maps
+`regLocusSplitTraceToFstSlice` and `regLocusSplitTraceToRegLocusSlice`, `j : C → W` for the
+inclusion `regLocusSliceToRegLocusSplitTrace`, so that `i₂ ∘ ψ₁ = g₁ ∘ j`, and `Hom(Λ, -)` for the
+twist by `Λ = k ⊗ o(E_(K ∖ J))`. The map `i₂ ∘ ψ₁` is not a local homeomorphism, so the
+orientation sheaves are compared through `W`: given that the two model spaces of `W` have the same
+dimension (`hE`), two morphisms from `ψ₁^* i₂^* Hom(Λ, (orientationSheaf k X_K^reg)|_C₁)` to
+`j^* g₂^* (orientationSheaf k C₂)` agree:
+
+* `ψ₁^* i₂^*` of the slice isomorphism of `h.isNormalCoordinate_fstSlice`, then the
+  identification `ψ₁^* i₂^* ≅ j^* g₁^*` and `j^*` of the comparison along `g₁`, of the equality of
+  the two orientation sheaves of `W` and of the inverse of the comparison along `g₂`;
+* the identification `ψ₁^* i₂^* ≅ j^* g₁^*`, then `j^*` of the right side of
+  `pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom` without its last comparison: the
+  twist moved past `g₁^*`, the twist of the identifications `g₁^* ≅ (f ∘ i_W)^* ≅ g₂^*` of the
+  pullbacks from `X_K^reg`, the twist moved back before `g₂^*`, and `g₂^*` of the slice
+  isomorphism of `s_(K ∖ J)` on `C₂`.
+
+The first is the form in which the first step of `IsNormalCoordinate.twoStepSliceFstIso` meets
+the chain of `pullback_map_sliceOrientationSheafIso_sndSlice_comp`. -/
+theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
+    (hE : finrank ℝ
+        (((α : ↥(J \ I)) → E α) × ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) =
+      finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))))) :
+    letI := 𝒜.regLocusChartedSpace K
+    let h := 𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+    let C₂ := 𝒜.regLocusSlice hJK
+    let W := 𝒜.regLocusSplitTrace hIJ hJK
+    let f := ContinuousMap.subtypeVal (𝒜.regLocusSplitDomain hIJ hJK : Set (𝒜.regLocus K))
+    let g₁ := 𝒜.regLocusSplitTraceToFstSlice hIJ hJK
+    let g₂ := 𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK
+    let j := 𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK
+    let ψ₁ := h.sndSliceHomeomorph.symm.toContinuousMap
+    let i₂ := ContinuousMap.subtypeVal h.sndSlice
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
+    letI := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
+    letI := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace
+    have hψ₁ : TopCat.ofHom ψ₁ ≫ TopCat.ofHom i₂ = TopCat.ofHom j ≫ TopCat.ofHom g₁ := by
+      dsimp only [ψ₁, i₂, g₁, j]
+      rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+        ← 𝒜.restrictPreimage_comp_regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK,
+        ← 𝒜.subtypeVal_comp_regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK]
+      rfl
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ₁)).map
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom i₂)).map
+          (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) hψ₁).hom.app
+        (orientationSheaf k h.fstSlice
+          (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom j)
+        (g := TopCat.ofHom g₁) rfl).inv.app
+        (orientationSheaf k h.fstSlice
+          (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom j)).map
+        ((orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ g₁
+            (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK)).hom ≫
+          eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k
+            (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+              (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
+            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
+            (c₁ := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace)
+            (c₂ := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace)
+            hE (𝒜.interior_regLocusSplitTrace_fstSlice_eq_regLocusSlice hIJ hJK)) ≫
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ g₂
+            (𝒜.isLocalHomeomorph_regLocusSplitTraceToRegLocusSlice hIJ hJK)).inv) =
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) hψ₁).hom.app
+        ((sheafCompose _
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
+            (orientationSheaf k (𝒜.regLocus K)
+              (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))))) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom j)
+        (g := TopCat.ofHom g₁) rfl).inv.app _ ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom j)).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))
+            (TopCat.ofHom g₁)).hom.app
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
+              (orientationSheaf k (𝒜.regLocus K)
+                (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
+          (sheafCompose _
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
+                (g := TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))
+                (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
+                (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+                  𝒜.subtypeVal_comp_regLocusSplitTraceToFstSlice hIJ hJK])).hom.app
+                (orientationSheaf k (𝒜.regLocus K)
+                  (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))) ≫
+              (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₂)
+                (g := TopCat.ofHom (ContinuousMap.subtypeVal C₂))
+                (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
+                (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+                  𝒜.subtypeVal_comp_regLocusSplitTraceToRegLocusSlice hIJ hJK])).inv.app
+                (orientationSheaf k (𝒜.regLocus K)
+                  (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
+          (TopCat.Sheaf.pullbackSheafComposeIso
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))
+            (TopCat.ofHom g₂)).inv.app
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C₂))).obj
+              (orientationSheaf k (𝒜.regLocus K)
+                (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g₂)).map
+            ((𝒜.isNormalCoordinate_regLocusSlice hJK).sliceOrientationSheafIso k).hom) := by
+  -- unfold the abbreviations of the statement, so that the lemmas below rewrite it
+  dsimp only
+  let := 𝒜.regLocusChartedSpace K
+  let h := 𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+  let h₁ := 𝒜.isNormalCoordinate_kuranishiSdiff_fstSlice hIJ hJK
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  let := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
+  let := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace
+  let := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace
+  -- the slice isomorphism of the first slice for its charts as a slice of `h`, written through
+  -- that for the charts of `s_(K ∖ J)`
+  have e₁ : (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom =
+      (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) ≫
+        eqToHom (orientationSheaf_eq_of_interior_eq k
+          (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+            (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
+          h₁.chartedSpace h.isNormalCoordinate_fstSlice.chartedSpace
+          (h₁.interior_eq.trans h.isNormalCoordinate_fstSlice.interior_eq.symm)) := by
+    rw [← 𝒜.sliceOrientationSheafIso_fstSlice_hom_comp_eqToHom hIJ hJK k]
+    simp
+  -- the comparison along `g₁` for the two chart structures of the first slice, stated with `@`
+  -- since both are instances on the same type
+  have e₂ := @pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k
+    _ _ _ _ _ _ _ _ _ _ _ _ _
+    (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))) _ _ _ _ _
+    (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
+    (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
+    h₁.chartedSpace h.isNormalCoordinate_fstSlice.chartedSpace
+    (h₁.interior_eq.trans h.isNormalCoordinate_fstSlice.interior_eq.symm)
+    (𝒜.regLocusSplitTraceToFstSlice hIJ hJK)
+    (𝒜.isLocalHomeomorph_regLocusSplitTraceToFstSlice hIJ hJK)
+  have e₃ := 𝒜.pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom hIJ hJK k hE
+  -- move `ψ₁^* i₂^*` of the slice isomorphism to `j^* g₁^*`
+  rw [← Functor.comp_map, NatTrans.naturality_assoc, NatTrans.naturality_assoc, Functor.comp_map,
+    ← Functor.map_comp]
+  -- what is left is a comparison under `j^*`: `g₁^*` of the slice isomorphism, read for the charts
+  -- of `s_(K ∖ J)`, followed by the comparisons on `W`, is the comparison on `W`
+  congr 3
+  rw [e₁, Functor.map_comp, Category.assoc, reassoc_of% e₂, reassoc_of% e₃]
+  simp
 
 /-- **The second-step slice isomorphisms on the first slice and on `C_JK`, read on `C_IK`.** Let
 `I ⊆ J ⊆ K`, write `h` for the split normal coordinate `L ∘ s_(K ∖ I)` of `C = C_IK`, with

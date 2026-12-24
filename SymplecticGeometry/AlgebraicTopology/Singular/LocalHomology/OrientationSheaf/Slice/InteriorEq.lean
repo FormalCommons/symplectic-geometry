@@ -49,6 +49,11 @@ These three statements are the special cases, for one charted structure on the a
 the statements for two charted structures below, where the identification of the two
 orientation sheaves of the ambient space is the identity; they are proved from those.
 
+Two normal coordinates of `C` for one model whose functions are equal give charts of `C` that are
+chosen apart, so they need not be the same term; their slice isomorphisms still agree through the
+equality of the two orientation sheaves of `C`
+(`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_eqToHom_of_eq`).
+
 ## Two charted structures on the ambient space
 
 Let `T'` be charted in two ways, for models `J₁` on `E₀₁` and `J₂` on `E₀₂`, with the same
@@ -446,6 +451,21 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom (h₁ : IsNormalCoordinate I I
           (h₂.interior_eq.trans h₁.interior_eq.symm)) =
       (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) := by
   simpa using h₁.sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq k h₂ rfl rfl hE
+
+/-- **The slice isomorphisms of two normal coordinates with equal functions.** Let `ν` and `ν'`
+be normal coordinates of `C` for the same model `I₁` of the slice, with `ν = ν'`. The charts
+`IsNormalCoordinate.chartedSpace` of `C` that they give are chosen from each normal coordinate,
+so they need not be the same term, but they have the same manifold interior and so give the same
+orientation sheaf of `C` (`SymplecticGeometry.orientationSheaf_eq_of_interior_eq`). Through this
+equality, the slice isomorphism of `ν` is that of `ν'`. -/
+theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_eq {ν' : T → F}
+    (h : IsNormalCoordinate I I₁ ν C) (h' : IsNormalCoordinate I I₁ ν' C) (hν : ν = ν') :
+    (letI := h.chartedSpace; (h.sliceOrientationSheafIso k).hom) ≫
+        eqToHom (orientationSheaf_eq_of_interior_eq k I₁ h.chartedSpace h'.chartedSpace
+          (h.interior_eq.trans h'.interior_eq.symm)) =
+      (letI := h'.chartedSpace; (h'.sliceOrientationSheafIso k).hom) := by
+  subst hν
+  simp
 
 end IsNormalCoordinate
 
