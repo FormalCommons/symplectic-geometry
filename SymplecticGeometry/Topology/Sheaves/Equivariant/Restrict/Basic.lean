@@ -47,8 +47,10 @@ maps of invariant pushforwards (`EquivariantStructure.invariantPushforwardMap`),
 and along `q_U` for its restriction `i^* φ` (equivariant by `EquivariantStructure.IsHom.restrict`),
 and the isomorphism intertwines the restriction to `U` of the first with the second. Before the
 lift, this is the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage` and of the
-restriction to `q⁻¹ U` of the unit of `i^* ⊣ i_*` followed by
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso`, which is the component at `F` of the inverse
+restriction to `q⁻¹ U` of the unit of `i^* ⊣ i_*` followed by `IsOpen.sheafRestrictPushforwardIso`
+(`IsOpen.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality`), the isomorphism
+`TopologicalSpace.Opens.sheafRestrictPushforwardIso` for `i` written as `ContinuousMap.subtypeVal`
+as in the rest of this file; that composite is the component at `F` of the inverse
 of Tau Ceti's isomorphism `CategoryTheory.Adjunction.sheafPullbackIso` between the two left
 adjoints of `i_*`
 (`TopologicalSpace.Opens.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp`); the lift
@@ -98,16 +100,18 @@ noncomputable def sheafRestrictInvariantPushforwardToPushforward :
   U.sheafRestrict.map (e.invariantPushforwardι q hq) ≫
     (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage q U _).hom.app F ≫
       (Sheaf.pushforward _ _).map (((Opens.map q).obj U).sheafRestrict.map
-        ((Sheaf.pullbackPushforwardAdjunction _ ((Opens.map q).obj U).ofHomVal).unit.app F) ≫
-          (((Opens.map q).obj U).sheafRestrictPushforwardIso _).hom)
+        ((Sheaf.pullbackPushforwardAdjunction _
+          (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).unit.app F) ≫
+          (((Opens.map q).obj U).isOpen.sheafRestrictPushforwardIso _).hom)
 
 theorem sheafRestrictInvariantPushforwardToPushforward_def :
     e.sheafRestrictInvariantPushforwardToPushforward q hq U =
       U.sheafRestrict.map (e.invariantPushforwardι q hq) ≫
         (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage q U _).hom.app F ≫
           (Sheaf.pushforward _ _).map (((Opens.map q).obj U).sheafRestrict.map
-            ((Sheaf.pullbackPushforwardAdjunction _ ((Opens.map q).obj U).ofHomVal).unit.app F) ≫
-              (((Opens.map q).obj U).sheafRestrictPushforwardIso _).hom) := (rfl)
+            ((Sheaf.pullbackPushforwardAdjunction _
+              (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).unit.app F) ≫
+              (((Opens.map q).obj U).isOpen.sheafRestrictPushforwardIso _).hom) := (rfl)
 
 /-- On sections over an open `V` of `U`, `sheafRestrictInvariantPushforwardToPushforward` sends
 an invariant section of `F` over `q⁻¹ V` to its image under the unit `F ⟶ i_* i^* F`, restricted
@@ -135,7 +139,7 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
       (U.ofHomRestrictPreimage q) _
         V))).trans ?_
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    Opens.sheafRestrictPushforwardIso_hom_hom_app,
+    IsOpen.sheafRestrictPushforwardIso_hom_hom_app,
     Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app]
   simp only [Category.assoc, Opens.eqToHom_sheafRestrict_obj_obj_obj'_comp,
     Sheaf.eqToHom_pushforward_obj_obj_obj_comp, Sheaf.pushforwardObjObjIso_hom_def]
@@ -452,8 +456,9 @@ theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ 
   refine ((Functor.map_comp _ _ _).symm.trans ?_).trans (Functor.map_comp _ _ _)
   refine congrArg _ ?_
   -- the naturality of the restriction of the unit of the inclusion followed by
-  -- `sheafRestrictPushforwardIso`
-  exact (Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality _ φ).symm
+  -- `IsOpen.sheafRestrictPushforwardIso`
+  exact (IsOpen.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality
+    ((Opens.map q).obj U).isOpen φ).symm
 
 /-- `sheafRestrictInvariantPushforwardHom` is natural in the equivariant sheaf: for an equivariant
 morphism `φ : F₁ ⟶ F₂`, it intertwines the restriction to `U` of the map of invariant pushforwards

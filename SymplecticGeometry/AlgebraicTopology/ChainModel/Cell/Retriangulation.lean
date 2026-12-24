@@ -7,14 +7,13 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
-public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
+public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Retriangulation
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import TauCeti.LinearAlgebra.ExtendByZero
 public import Mathlib.LinearAlgebra.Pi
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.IsPseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
@@ -41,25 +40,23 @@ The trivial retriangulation is compatible, compatibility passes to subdivisions 
 `Geometry.SimplicialComplex.IsSubdivision.restrictConvexHull`), and so a compatible
 retriangulation and any other have a compatible common refinement
 (`SymplecticGeometry.OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`).
+Since every retriangulation subdivides the trivial one, every retriangulation is in fact
+compatible (`SymplecticGeometry.PLCell.isCompatible`).
 
 The ordered triangulation that `r` gives has as vertex type the vertices of `r` as a type of their
 own (`Geometry.SimplicialComplex.Vertex`), which carries only the order of `r` and not the
 pointwise order of the coordinate space. On it, the simplices of `r`
 lying in the closed stratum of `s` form the **stratum subcomplex**
-`SymplecticGeometry.PLCell.stratumSubcomplex r s` of the vertex scheme on the vertices of `r`. It
-grows with `s` and is the whole vertex scheme at `⊤`. When `r` is compatible, its polyhedron in
-the realization of the vertex scheme is the set of points that Tau Ceti's comparison map
-`Geometry.SimplicialComplex.realizationToAmbient` sends into the stratum complex of `s`, read
+`SymplecticGeometry.PLCell.stratumSubcomplex r s` of the vertex scheme on the vertices of `r`: the
+subcomplex of `r` over the subcomplex of `s`
+(`SymplecticGeometry.OrderedTriangulation.Retriangulation.subcomplexOver`), whose API it
+specializes. It grows with `s` and is the whole vertex scheme at `⊤`. When `r` is compatible, its
+polyhedron in the realization of the vertex scheme is the set of points that Tau Ceti's comparison
+map `Geometry.SimplicialComplex.realizationToAmbient` sends into the stratum complex of `s`, read
 through the relabelling of the realizations
-`Geometry.SimplicialComplex.Vertex.realizationHomeomorph`.
-It is then also a pseudomanifold of dimension `X.dim s`, for the order of `r`: the
-pseudomanifold conditions on the subcomplex of `s` pass to the vertex scheme of the stratum
-complex, which relabels it, then to the vertex scheme of its subdivision by the simplices of `r`
-(`Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme`), and finally to the
-vertices of `r`, first as a subtype and then as a type of their own
-(`PreAbstractSimplicialComplex.isPseudomanifold_map_iff`). The two transfers that do not
-subdivide compare two complexes with the same image in a common type, by
-`PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map`.
+`Geometry.SimplicialComplex.Vertex.realizationHomeomorph`, and it is
+a pseudomanifold of dimension `X.dim s`, for the order of `r`
+(`SymplecticGeometry.OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff`).
 
 The stratum complex of `s` is pure of dimension `X.dim s`, and its boundary subcomplex as a
 pseudomanifold of that dimension is spanned by the simplices of the stratum complexes below `s`:
@@ -130,6 +127,8 @@ codimension-one one, since there are finitely many strata.
 * `SymplecticGeometry.PLCell.isCompatible_default`: the trivial retriangulation is compatible.
 * `SymplecticGeometry.PLCell.IsCompatible.of_isSubdivision`: a subdivision of a compatible
   retriangulation is compatible.
+* `SymplecticGeometry.PLCell.isCompatible`: every retriangulation is compatible, being a
+  subdivision of the trivial one.
 * `SymplecticGeometry.PLCell.IsCompatible.exists_isSubdivision_isSubdivision`: a compatible
   retriangulation and any other have a compatible common refinement.
 * `SymplecticGeometry.PLCell.IsCompatible.mem_realizationPolyhedron_stratumSubcomplex_iff`: for a
@@ -359,6 +358,13 @@ theorem IsCompatible.of_isSubdivision {r r' : X.triangulation.Retriangulation}
     rw [(hr s).space_eq] at hA
     exact hA.trans (hr s)
 
+/-- Every retriangulation of the triangulation of a cell is compatible with the strata: it
+subdivides the trivial retriangulation, which is compatible. -/
+theorem isCompatible (r : X.triangulation.Retriangulation) : X.IsCompatible r :=
+  isCompatible_default.of_isSubdivision <| by
+    rw [OrderedTriangulation.Retriangulation.default_complex]
+    exact r.isSubdivision
+
 /-- A retriangulation compatible with the strata and any other retriangulation have a common
 subdivision which is a retriangulation compatible with the strata. In particular, so do two
 compatible retriangulations. -/
@@ -372,36 +378,26 @@ theorem IsCompatible.exists_isSubdivision_isSubdivision {r₁ : X.triangulation.
 /-! ### The stratum subcomplexes of a retriangulation -/
 
 /-- The **stratum subcomplex** of a retriangulation `r` of the triangulation of a cell `X` at a
-stratum `s`: the subcomplex of the vertex scheme on the vertices of `r` (`Vertex r.complex`)
-whose faces are the simplices of `r` whose closed simplices lie in the closed stratum of `s`
-(`SymplecticGeometry.PLCell.mem_stratumSubcomplex_iff`). It is the restriction of these
-simplices to the subtype `r.complex.vertices`, relabelled along `Vertex.equivVertices`. -/
+stratum `s`: the subcomplex of `r` over the subcomplex of `s`
+(`OrderedTriangulation.Retriangulation.subcomplexOver`). It is a subcomplex of the vertex scheme
+on the vertices of `r` (`Vertex r.complex`), whose faces are the simplices of `r` whose closed
+simplices lie in the closed stratum of `s` (`SymplecticGeometry.PLCell.mem_stratumSubcomplex_iff`).
+-/
 noncomputable def stratumSubcomplex (r : X.triangulation.Retriangulation) (s : X.Idx) :
     PreAbstractSimplicialComplex (Vertex r.complex) :=
-  open Classical in
-  (PreAbstractSimplicialComplex.restrict
-    (r.complex.restrictConvexHull (X.stratumComplex s).space).toPreAbstractSimplicialComplex
-    r.complex.vertices).map (Vertex.equivVertices r.complex).symm
+  r.subcomplexOver (X.subcomplex s)
+
+/-- The stratum subcomplex of `r` at `s` is the subcomplex of `r` over the subcomplex of `s`. -/
+theorem stratumSubcomplex_eq_subcomplexOver (r : X.triangulation.Retriangulation) (s : X.Idx) :
+    stratumSubcomplex r s = r.subcomplexOver (X.subcomplex s) :=
+  (rfl)
 
 theorem stratumSubcomplex_def (r : X.triangulation.Retriangulation) (s : X.Idx)
     [DecidableEq (Vertex r.complex)] :
     stratumSubcomplex r s = (PreAbstractSimplicialComplex.restrict
       (r.complex.restrictConvexHull (X.stratumComplex s).space).toPreAbstractSimplicialComplex
-      r.complex.vertices).map (Vertex.equivVertices r.complex).symm := by
-  -- The definition relabels with classical decidable equality; any other instance gives the
-  -- same family of faces.
-  simp only [stratumSubcomplex]
-  congr!
-
-/-- The vertices of the simplices of `r` whose closed simplices lie in the closed stratum of `s`
-are vertices of `r`. -/
-theorem vertices_restrictConvexHull_stratumComplex_subset (r : X.triangulation.Retriangulation)
-    (s : X.Idx) :
-    PreAbstractSimplicialComplex.vertices
-        (r.complex.restrictConvexHull (X.stratumComplex s).space).toPreAbstractSimplicialComplex ⊆
-      r.complex.vertices := fun _ hv =>
-  Geometry.SimplicialComplex.vertices_mono Geometry.SimplicialComplex.restrictConvexHull_le
-    (Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv))
+      r.complex.vertices).map (Vertex.equivVertices r.complex).symm :=
+  r.subcomplexOver_def _
 
 /-- A finite set of vertices of `r` is a face of the stratum subcomplex of `r` at `s` exactly when,
 as a finite set of points, it is a simplex of `r` whose closed simplex lies in the closed stratum
@@ -412,37 +408,26 @@ theorem mem_stratumSubcomplex_iff {r : X.triangulation.Retriangulation} {s : X.I
     σ ∈ stratumSubcomplex r s ↔
       σ.map ⟨Vertex.val, Vertex.val_injective⟩ ∈ r.complex.faces ∧
         convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ :
-          Set (X.triangulation.ι → ℝ)) ⊆ (X.stratumComplex s).space := by
-  classical
-  rw [stratumSubcomplex_def, PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
-    PreAbstractSimplicialComplex.mem_restrict_iff_map, Finset.map_map,
-    Vertex.equivVertices_toEmbedding_trans_subtype, ← PreAbstractSimplicialComplex.mem_faces,
-    Geometry.SimplicialComplex.mem_restrictConvexHull_faces]
+          Set (X.triangulation.ι → ℝ)) ⊆ (X.stratumComplex s).space :=
+  OrderedTriangulation.Retriangulation.mem_subcomplexOver_iff
 
 /-- The stratum subcomplexes of `r` are subcomplexes of the vertex scheme on the vertices of `r`,
 the complex of the ordered triangulation that `r` gives. -/
 theorem stratumSubcomplex_le (r : X.triangulation.Retriangulation) (s : X.Idx) :
     stratumSubcomplex r s ≤ (Vertex.vertexScheme r.complex).toPreAbstractSimplicialComplex :=
-  fun _ hσ => AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex.2 <|
-    Vertex.mem_vertexScheme_iff.2 (mem_stratumSubcomplex_iff.1 hσ).1
+  r.subcomplexOver_le _
 
 /-- The stratum subcomplexes of `r` are monotone in the stratum. -/
 theorem stratumSubcomplex_mono (r : X.triangulation.Retriangulation) {s t : X.Idx}
-    (hst : s ≤ t) : stratumSubcomplex r s ≤ stratumSubcomplex r t := fun _ hσ => by
-  obtain ⟨hσr, hσs⟩ := mem_stratumSubcomplex_iff.1 hσ
-  exact mem_stratumSubcomplex_iff.2
-    ⟨hσr, hσs.trans (Geometry.SimplicialComplex.space_mono (stratumComplex_mono hst))⟩
+    (hst : s ≤ t) : stratumSubcomplex r s ≤ stratumSubcomplex r t :=
+  r.subcomplexOver_mono (X.subcomplex_mono hst)
 
 /-- The stratum subcomplex of `r` at the greatest stratum is the vertex scheme on the vertices of
 `r`. -/
 @[simp]
 theorem stratumSubcomplex_top (r : X.triangulation.Retriangulation) :
-    stratumSubcomplex r ⊤ = (Vertex.vertexScheme r.complex).toPreAbstractSimplicialComplex := by
-  classical
-  rw [stratumSubcomplex_def, stratumComplex_top,
-    Geometry.SimplicialComplex.restrictConvexHull_eq_self.2 r.space_complex.le,
-    ← Geometry.SimplicialComplex.vertexScheme_toPreAbstractSimplicialComplex,
-    Vertex.vertexScheme_toPreAbstractSimplicialComplex]
+    stratumSubcomplex r ⊤ = (Vertex.vertexScheme r.complex).toPreAbstractSimplicialComplex :=
+  r.subcomplexOver_of_le X.subcomplex_top.ge
 
 /-- For a retriangulation `r` compatible with the strata, a point of the realization of the vertex
 scheme on the vertices of `r` lies in the polyhedron of the stratum subcomplex of `r` at `s`
@@ -450,49 +435,23 @@ exactly when its image in the coordinate space, through the realization of Tau C
 scheme of `r.complex` (`Vertex.realizationHomeomorph`), lies in the stratum complex of `s`, that
 is, in the closed stratum of `s` in barycentric coordinates. -/
 theorem IsCompatible.mem_realizationPolyhedron_stratumSubcomplex_iff
-    {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r) (s : X.Idx)
+    {r : X.triangulation.Retriangulation} (_hr : X.IsCompatible r) (s : X.Idx)
     (y : AbstractSimplicialComplex.Realization (Vertex.vertexScheme r.complex)) :
     y ∈ AbstractSimplicialComplex.realizationPolyhedron (Vertex.vertexScheme r.complex)
         (stratumSubcomplex r s) ↔
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) ∈
-        (X.stratumComplex s).space := by
-  classical
-  have hf : Function.Injective (Vertex.toVertexScheme r.complex) := by
-    rw [Vertex.coe_toVertexScheme]
-    exact (Vertex.equivVertices r.complex).injective
-  rw [← (Vertex.toVertexScheme r.complex).realizationMap_mem_realizationPolyhedron_map_iff hf,
-    ← Vertex.realizationHomeomorph_apply, stratumSubcomplex_def,
-    PreAbstractSimplicialComplex.map_map, Vertex.coe_toVertexScheme, Equiv.self_comp_symm,
-    PreAbstractSimplicialComplex.map_id,
-    Geometry.SimplicialComplex.mem_realizationPolyhedron_restrict_iff
-      Geometry.SimplicialComplex.restrictConvexHull_le, (hr s).space_eq]
+        (X.stratumComplex s).space :=
+  -- Every retriangulation satisfies the compatibility hypothesis, which this proof does not use.
+  OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff y
 
 /-- **The stratum subcomplexes are pseudomanifolds.** For a retriangulation `r` compatible with
 the strata, the stratum subcomplex of `r` at `s`, on the vertices of `r` with the order that `r`
 gives them, is a pseudomanifold of dimension `X.dim s`, the dimension of the stratum. -/
 theorem IsCompatible.isPseudomanifold_stratumSubcomplex {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) (s : X.Idx) : (stratumSubcomplex r s).IsPseudomanifold (X.dim s) := by
-  classical
-  -- The coordinate space is normed with the sup norm, which needs a `Fintype` instance.
-  have := Fintype.ofFinite X.triangulation.ι
-  -- The pseudomanifold conditions on the vertex schemes below, and on the subtype of the vertices
-  -- of `r`, hold for any linear orders.
-  let : LinearOrder r.complex.vertices := IsWellOrder.linearOrder WellOrderingRel
-  let : LinearOrder (X.stratumComplex s).vertices := IsWellOrder.linearOrder WellOrderingRel
-  let : LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices :=
-    IsWellOrder.linearOrder WellOrderingRel
-  rw [stratumSubcomplex_def, PreAbstractSimplicialComplex.isPseudomanifold_map_iff
-    (Vertex.equivVertices r.complex).symm.injective]
-  have hK := (PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map
-    (Pi.single_left_injective (one_ne_zero (α := ℝ))) Subtype.val_injective
-    ((toPreAbstractSimplicialComplex_stratumComplex s).symm.trans
-      (Geometry.SimplicialComplex.map_val_vertexScheme _).symm)).1 (X.isPseudomanifold s)
-  have hL := (hr s).isPseudomanifold_vertexScheme
-    (r.finite_faces.subset Geometry.SimplicialComplex.restrictConvexHull_le) hK
-  exact (PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective
-    Subtype.val_injective ((Geometry.SimplicialComplex.map_val_vertexScheme _).trans
-      (PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset
-        (vertices_restrictConvexHull_stratumComplex_subset r s)).symm)).1 hL
+    (_hr : X.IsCompatible r) (s : X.Idx) : (stratumSubcomplex r s).IsPseudomanifold (X.dim s) :=
+  -- Every retriangulation satisfies the compatibility hypothesis, which this proof does not use.
+  (OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff
+    (X.subcomplex_le s)).2 (X.isPseudomanifold s)
 
 /-- For a retriangulation `r` compatible with the strata, a finite set of vertices of `r` lies in
 the boundary subcomplex of the stratum subcomplex of `r` at `s`, as a pseudomanifold of dimension
@@ -521,7 +480,7 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
       (Vertex.equivVertices r.complex).symm.injective,
     PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
     PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      (vertices_restrictConvexHull_stratumComplex_subset r s),
+      Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset,
     PreAbstractSimplicialComplex.mem_restrict_iff_map, Finset.map_map,
     Vertex.equivVertices_toEmbedding_trans_subtype]
   refine ((hr s).mem_pseudomanifoldBoundary_iff hLf (isPure_stratumComplex s) hσL).trans ?_
@@ -575,10 +534,8 @@ noncomputable def IsCompatible.toPLCell {r : X.triangulation.Retriangulation}
   subcomplex := stratumSubcomplex r
   subcomplex_le := stratumSubcomplex_le r
   stratum_le_iff x s := by
-    refine (coe_e_symm_mem_space_stratumComplex_iff x s).symm.trans <| Iff.trans ?_
-      (hr.mem_realizationPolyhedron_stratumSubcomplex_iff s _).symm
-    rw [OrderedTriangulation.Retriangulation.realizationHomeomorph_toOrderedTriangulation_e_symm,
-      ← OrderedTriangulation.Retriangulation.coe_e_symm_homeomorph_apply,
+    rw [X.stratum_le_iff x s, stratumSubcomplex_eq_subcomplexOver,
+      OrderedTriangulation.Retriangulation.mem_realizationPolyhedron_subcomplexOver_iff_e_symm_mem,
       Homeomorph.apply_symm_apply]
   closure_preimage_singleton := X.closure_preimage_singleton
   dim := X.dim

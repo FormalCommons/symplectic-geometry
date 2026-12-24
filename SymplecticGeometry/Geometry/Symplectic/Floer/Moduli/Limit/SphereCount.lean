@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+import Mathlib.Algebra.BigOperators.Ring.Nat
+import SymplecticGeometry.Combinatorics.Graph.Serre.Degree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
@@ -34,8 +36,10 @@ The count has two halves.
   which has at least three special points on a stable trajectory
   (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`), has degree at least
   three, and every sphere component has degree at least one, the tree being connected
-  (`TauCeti.SerreGraph.Preconnected.degree_ne_zero`). Hence there are at most twice as many sphere
-  components as non-trivial ones
+  (`TauCeti.SerreGraph.Preconnected.degree_ne_zero`). Since the darts issuing from the sphere
+  components number the sum of their degrees (`TauCeti.SerreGraph.degree_eq_natCard` with
+  Mathlib's `Finset.card_preimage_eq_sum_card_image_eq`), there are at
+  most twice as many sphere components as non-trivial ones
   (`SymplecticGeometry.Floer.Trajectory.IsStable.natCard_notMem_range_cylinders_le`).
 
 Without stability there is no such bound, since trivial sphere components with two special points
@@ -83,46 +87,41 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
       2 * Nat.card {v // v ∉ range x.domain.cylinders ∧ ¬ x.IsTrivialComponent v} := by
   classical
   set C := range x.domain.cylinders
-  -- The degree of a component in the dual tree, as a natural number.
-  let deg (v : x.domain.V) : ℕ :=
-    (Finset.univ.filter fun e : x.domain.Flag × Bool ↦ (flagPoint x.domain.data e).1 = v).card
-  have hdeg_eq (v : x.domain.V) : (serreGraph x.domain.data).degree v = deg v := by
-    rw [serreGraph_degree, ← Finset.coe_filter_univ, Set.encard_coe_eq_coe_finsetCard]
+  set Γ := serreGraph x.domain.data
+  -- The darts of `serreGraph` are the branches `Flag × Bool` by definition.
+  have : Finite Γ.E := inferInstanceAs (Finite (x.domain.Flag × Bool))
   -- Every sphere component has a dart, and a trivial one has three.
   have hdeg (v : x.domain.V) (hv : v ∈ Finset.univ.filter (· ∉ C)) :
-      3 ≤ deg v + 2 * if ¬ x.IsTrivialComponent v then 1 else 0 := by
+      3 ≤ Nat.card {e // Γ.src e = v} + 2 * if ¬ x.IsTrivialComponent v then 1 else 0 := by
     have hvC : v ∉ C := (Finset.mem_filter.1 hv).2
     split_ifs with htriv
     · have h2 := (IsStable.two_lt_encard_specialPoints x hx htriv).trans_le
         ((x.domain.toTreeCurve.specialPoints_markingSumEmpty v).symm ▸
           x.domain.encard_specialPoints_le_degree hvC)
-      rw [hdeg_eq] at h2
-      have : 2 < deg v := by exact_mod_cast h2
+      rw [SerreGraph.degree_eq_natCard (Γ := Γ) v] at h2
+      have : 2 < Nat.card {e // Γ.src e = v} := by exact_mod_cast h2
       omega
     · have h1 := ((SerreGraph.connected_iff _).1 x.domain.isTree.connected).2.degree_ne_zero
         (b := x.domain.cylinders 0) fun h ↦ hvC ⟨0, h⟩
-      rw [hdeg_eq] at h1
-      have : deg v ≠ 0 := by exact_mod_cast h1
+      rw [SerreGraph.degree_eq_natCard (Γ := Γ) v] at h1
+      have : Nat.card {e // Γ.src e = v} ≠ 0 := by exact_mod_cast h1
       omega
   have hsum := Finset.sum_le_sum hdeg
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, smul_eq_mul,
     Finset.sum_boole, Nat.cast_id, Finset.filter_filter] at hsum
   -- The darts issuing from the sphere components number at most twice the sphere components.
-  -- The darts of `serreGraph` are the branches `Flag × Bool` by definition; the statement names
-  -- that type to count with its `Fintype` instance.
-  have hcount : Nat.card {e : x.domain.Flag × Bool // (serreGraph x.domain.data).src e ∉ C} ≤
-      2 * Nat.card {v : x.domain.V // v ∉ C} :=
+  have hcount : Nat.card {e // Γ.src e ∉ C} ≤ 2 * Nat.card {v : x.domain.V // v ∉ C} :=
     x.domain.isTree.card_src_notMem_le x.domain.isConvex_range_cylinders
-  simp only [serreGraph_src] at hcount
-  have hfib : (Finset.univ.filter fun e : x.domain.Flag × Bool ↦
-      (flagPoint x.domain.data e).1 ∉ C).card = ∑ v ∈ Finset.univ.filter (· ∉ C), deg v := by
-    rw [Finset.card_eq_sum_card_fiberwise (f := fun e ↦ (flagPoint x.domain.data e).1)
-      (t := Finset.univ.filter (· ∉ C))
-      fun e he ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 he).2⟩]
-    refine Finset.sum_congr rfl fun v hv ↦ congrArg Finset.card (Finset.ext fun e ↦ ?_)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ (Finset.mem_filter.1 hv).2, h⟩⟩
-  simp only [Nat.card_eq_fintype_card, Fintype.card_subtype] at hcount ⊢
+  -- They are counted by the degrees of the sphere components. The vertices of `Γ` are the
+  -- components `x.domain.V`, where the `Fintype` instance lives, so the type is given.
+  have hfib : Nat.card {e // Γ.src e ∉ C} =
+      ∑ v ∈ Finset.univ.filter (· ∉ C), Nat.card {e // Γ.src e = v} :=
+    (Nat.card_congr (Equiv.subtypeEquivRight fun e ↦
+      (Finset.mem_filter_univ (α := x.domain.V) (Γ.src e)).symm)).trans
+      (Finset.card_preimage_eq_sum_card_image_eq (f := Γ.src)
+        (s := Finset.univ.filter (α := x.domain.V) (· ∉ C)) fun _ _ ↦ Set.toFinite _)
+  rw [hfib] at hcount
+  simp only [Nat.card_eq_fintype_card, Fintype.card_subtype] at hcount hsum ⊢
   omega
 
 /-- **The non-trivial sphere components carry energy.** If every non-constant pseudoholomorphic
