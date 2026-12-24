@@ -217,9 +217,8 @@ theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
     rw [hx, Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
       Equiv.coe_toEmbedding]
   refine SetLike.ext fun σ => ?_
-  rw [← g.symm_symm, PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
-    t.mem_iff_of_stratum_le_iff hL h, t'.mem_iff_of_stratum_le_iff hL' h', ← hg, ← g.symm_symm,
-    PreAbstractSimplicialComplex.mem_map_equiv_symm_iff]
+  rw [PreAbstractSimplicialComplex.mem_map_equiv_iff, t.mem_iff_of_stratum_le_iff hL h,
+    t'.mem_iff_of_stratum_le_iff hL' h', ← hg, PreAbstractSimplicialComplex.mem_map_equiv_iff]
   refine and_congr_right fun _ => forall_congr' fun x => imp_congr_left ?_
   rw [hsupp]
   generalize (t.e.symm x).val.support = τ
