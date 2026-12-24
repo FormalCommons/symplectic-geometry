@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Stable Hamiltonian structures: wedge criterion, invariance and the model
@@ -575,11 +576,9 @@ private theorem mfderiv_stripChart_apply (hε : 0 < ε) (y : M) (s : ℝ) (w : T
     (p := ((0 : ℝ), y)) (hc.contMDiff.mdifferentiableAt (by simp)) mdifferentiableAt_id (s, w)
   rw [Manifold.tangentSpaceProdEquiv_symm_apply, Manifold.tangentSpaceProdEquiv_symm_apply] at h
   refine h.trans ?_
-  rw [mfderiv_id, mfderiv_eq_fderiv, hc'.hasFDerivAt.fderiv]
+  rw [mfderiv_id, mfderiv_eq_fderiv', hc'.hasFDerivAt.fderiv]
   refine Prod.ext ?_ rfl
-  -- The tangent spaces of `ℝ` are `ℝ`, and the casts between them are the identity.
-  change s • (1 : ℝ) = _
-  rw [smul_eq_mul, mul_one]
+  exact (ContinuousLinearMap.toSpanSingleton_apply ℝ (1 : ℝ) s).trans (mul_one s)
 
 variable [IsManifold I ∞ M]
 

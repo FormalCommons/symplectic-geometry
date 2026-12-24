@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Symplectic.ExistsCompatible
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Nondegenerate two-forms and maps between manifolds
@@ -154,14 +155,14 @@ theorem mpullback_constSmooth_apply_eq_iff (σ₁ : SymplecticForm V) (σ₂ : S
   · intro h v w
     have := (mpullback_apply_pair f σ₂.constSmooth.val z v w).symm.trans
       (congrArg (fun α ↦ α ![v, w]) h)
-    rw [mfderiv_eq_fderiv, hσ₂, hσ₁' z v w] at this
-    simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
-      NormedSpace.fromTangentSpace_apply] at this
+    rw [mfderiv_eq_fderiv', hσ₂, hσ₁' z v w] at this
+    simp only [NormedSpace.fromTangentSpace_apply] at this
     exact this
   · intro h
     refine ContinuousAlternatingMap.ext_fin_two fun v w ↦ ?_
-    rw [mpullback_apply_pair, mfderiv_eq_fderiv, hσ₂, hσ₁]
-    simpa using h _ _
+    rw [mpullback_apply_pair, mfderiv_eq_fderiv', hσ₂, hσ₁]
+    simp only [NormedSpace.fromTangentSpace_apply]
+    exact h v w
 
 /-- The pullback of the constant form `σ.constSmooth` along the projection `A × V → V` pairs two
 vectors `(a₁, b₁)` and `(a₂, b₂)` to `σ b₁ b₂`. -/

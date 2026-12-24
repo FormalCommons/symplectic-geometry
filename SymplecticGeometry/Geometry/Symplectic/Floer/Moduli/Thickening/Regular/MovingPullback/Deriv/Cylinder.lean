@@ -8,9 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
-import SymplecticGeometry.Topology.VectorBundle.Coordinates
-import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
 # The derivative of the moving terms on a cylinder along a variation
@@ -52,10 +51,11 @@ derivative zero there (`Variation.hasDerivAt_movingPullback_sub` at the point
 `Complex.cylinderExp z` of the segment, with the linear map `OnePoint.cylinderExpDeriv z`).
 The structure read in tangent coordinates is continuous in `τ`
 (`Variation.continuousAt_inCoordinates_toEndomorphism_J_flowLine`). So the reading of the
-difference is a family of linear maps, continuous at `0`, applied to a family that vanishes at `0`
-with derivative zero, and has derivative zero (`HasFDerivWithinAt.clm_apply_of_eq_zero`); then the
-two families have the same linearization (`TauCeti.sectionLinearization_eq_of_hasMFDerivAt_sub`),
-whether or not either one is differentiable.
+difference has derivative zero
+(`SymplecticGeometry.hasDerivAt_trivializationAt_sum_apply_add_apply`, with these terms,
+derivatives `0`, and the structure of the flow line at `γ τ` as `Φ τ`); then the two families
+have the same linearization (`TauCeti.sectionLinearization_eq_of_hasMFDerivAt_sub`), whether or
+not either one is differentiable.
 
 The proof adapts `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback_eq`, in
 `SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegPerturbationDeriv`, from
@@ -147,18 +147,14 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
     (v.contMDiff_u_apply (x.domain.cylinderPoint i z)).continuous.continuousAt
   set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
     fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-  -- The structure of the flow line at `γ τ`, read in the tangent coordinates at `γ 0`.
-  set Jc : ℝ → E →L[ℝ] E := fun τ ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
-    (TangentSpace I) (γ 0) (γ τ) (γ 0) (γ τ)
-    ((σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (γ τ))
-  have hJc : ContinuousAt Jc 0 := v.continuousAt_inCoordinates_toEndomorphism_J_flowLine i z 0
-  -- The moving term of each datum minus its regular term, read in the trivialization at `γ 0`:
-  -- it vanishes at `0` with derivative zero, and so does their sum `D`.
-  set Dα : A → ℝ → (ℝ × ℝ) →L[ℝ] E := fun α τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-    (x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α (v.e τ α)
+  -- The moving term of each datum minus its regular term: read in the trivialization at `γ 0`,
+  -- it vanishes at `0` with derivative zero.
+  set t : A → ∀ τ, (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (γ τ) := fun α τ ↦
+    x.domain.segmentCylinderTerm (x.start_lt_stop α) (fun z' ↦ x.movingPullback w α (v.e τ α)
         (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z' (γ τ)) i z -
-      x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z)
-  have hDα (α : A) : HasDerivAt (Dα α) 0 0 ∧ Dα α 0 = 0 := by
+      x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z
+  have ht (α : A) : HasDerivAt (fun τ ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap (t α τ)) 0 0 ∧
+      T (γ 0) ∘L LinearMap.toContinuousLinearMap (t α 0) = 0 := by
     by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
     · -- `OnePoint.cylinderExpDeriv z` lands in the tangent space of `OnePoint ℂ` at the point,
       -- which is `ℂ`; the `show` gives it the type that the shared lemma asks for.
@@ -167,7 +163,7 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
         ⟨(⟨x.domain.cylinders i, hi⟩ : x.domain.segmentSet (x.start α) (x.stop α)),
           ((Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩
         (show (ℝ × ℝ) →L[ℝ] ℂ from OnePoint.cylinderExpDeriv z)
-      simp only [Dα, TrajectoryDomain.segmentCylinderTerm_of_mem _ hi,
+      simp only [t, TrajectoryDomain.segmentCylinderTerm_of_mem _ hi,
         regCylinderTerm_of_mem (hi := hi), ThickeningDatum.cylinderPerturbation_def]
       -- Composing each term with the differential of the coordinates is composing their
       -- difference: both sides apply `T (γ τ)` to the same vector. `simp` does not see through
@@ -175,7 +171,7 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
       exact ⟨hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
           ContinuousLinearMap.ext fun _ ↦ rfl),
         (ContinuousLinearMap.ext fun _ ↦ rfl).trans h0⟩
-    · simp only [Dα, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi,
+    · simp only [t, TrajectoryDomain.segmentCylinderTerm_of_notMem _ hi,
         regCylinderTerm_of_notMem (hi := hi), sub_zero]
       -- `LinearMap.toContinuousLinearMap 0` is `0`, which `simp` does not see through the
       -- tangent spaces.
@@ -183,41 +179,24 @@ theorem sectionLinearization_movingCylinderOperator (i : Fin (x.domain.length + 
         (Eventually.of_forall fun τ ↦ ?_), ?_⟩ <;>
       exact ContinuousLinearMap.ext fun _ ↦
         (ContinuousLinearMap.comp_apply _ _ _).trans (map_zero _)
-  set D : ℝ → (ℝ × ℝ) →L[ℝ] E := fun τ ↦ ∑ α : A, Dα α τ
-  have hD : HasDerivAt D 0 0 := by
-    have h := HasDerivAt.fun_sum (u := Finset.univ) fun α _ ↦ (hDα α).1
-    rwa [Finset.sum_const_zero] at h
-  have hD0 : D 0 = 0 := Finset.sum_eq_zero fun α _ ↦ (hDα α).2
-  have hD' (r : ℝ × ℝ) : HasDerivAt (fun τ ↦ D τ r) 0 0 := by
-    simpa using hD.clm_apply (hasDerivAt_const (0 : ℝ) r)
-  have hJD : HasDerivAt (fun τ ↦ Jc τ (D τ (0, 1))) 0 0 := by
-    have h := hasFDerivWithinAt_univ.1
-      ((hD' (0, 1)).hasFDerivAt.hasFDerivWithinAt.clm_apply_of_eq_zero hJc.continuousWithinAt
-        (by simp [hD0]))
-    simpa using h.hasDerivAt
-  have h1 : HasFDerivAt (fun τ ↦ D τ (1, 0) + Jc τ (D τ (0, 1))) (0 : ℝ →L[ℝ] E) 0 := by
-    simpa using ((hD' (1, 0)).fun_add hJD).hasFDerivAt
+  -- With the structure of the flow line at `γ τ` as `Φ τ`, the shared lemma gives the reading of
+  -- the difference of the two operators derivative zero.
+  have h := hasDerivAt_trivializationAt_sum_apply_add_apply hγ
+    (fun τ ↦ (σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (γ τ))
+    (v.continuousAt_inCoordinates_toEndomorphism_J_flowLine i z 0) t (fun _ ↦ 0)
+    (fun α ↦ (ht α).1) (fun α ↦ (ht α).2)
+  have h0 := (h.congr_deriv (show _ = (0 : E) by
+    rw [Finset.sum_const_zero, zero_apply, zero_apply, map_zero, add_zero]
+    -- The zero of the tangent space at `γ 0` is that of `E`, its model fibre, by definition.
+    rfl)).hasFDerivAt
+  rw [ContinuousLinearMap.toSpanSingleton_zero] at h0
   rw [cylinderLinearization_def, sectionLinearization_eq_of_hasMFDerivAt_sub (I := 𝓘(ℝ)) (F := E)
     (s' := fun τ ↦ x.cylinderOperator w (v.u τ) (v.e τ) (v.flowLine τ) i z) hγ]
-  refine hasMFDerivAt_iff_hasFDerivAt.2 (h1.congr_of_eventuallyEq ?_)
-  filter_upwards [hγ.eventually (FiberBundle.eventually_mem_baseSet_trivializationAt E
-    (TangentSpace I) (γ 0))] with τ hτ
-  set e := trivializationAt E (TangentSpace I) (γ 0)
-  -- The reading in the trivialization is `T (γ τ)`.
-  have hT (Y : TangentSpace I (γ τ)) : (e ⟨γ τ, Y⟩).2 = T (γ τ) Y :=
-    congrFun (e.coe_continuousLinearEquivAt_eq hτ) Y
-  -- The trivialization carries the structure at `γ τ` to `Jc τ`.
-  have hJ (Y : TangentSpace I (γ τ)) :
-      Jc τ (T (γ τ) Y) = T (γ τ) ((σ.J ((v.flowLine τ i).curve z.1)).toEndomorphism (γ τ) Y) := by
-    rw [← hT, ← hT]
-    exact ContinuousLinearMap.inCoordinates_apply_trivializationAt hτ hτ _ Y
+  refine hasMFDerivAt_iff_hasFDerivAt.2 (h0.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦ ?_))
   -- The Floer operators cancel (`cylinderOperatorOfTerms_sub`).
-  rw [hT, movingCylinderOperator_def, cylinderOperator_def,
-    TrajectoryDomain.cylinderOperatorOfTerms_sub, map_add]
-  simp only [D, Dα, _root_.sum_apply, ContinuousLinearMap.comp_apply,
-    LinearMap.coe_toContinuousLinearMap', LinearMap.sum_apply, ← map_sum, hJ]
-  -- The two sides differ only by the local definition `γ τ = v.u τ (cylinderPoint i z)`.
-  rfl
+  dsimp only
+  rw [movingCylinderOperator_def, cylinderOperator_def,
+    TrajectoryDomain.cylinderOperatorOfTerms_sub]
 
 end Variation
 

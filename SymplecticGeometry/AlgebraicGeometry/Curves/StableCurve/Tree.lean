@@ -16,6 +16,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -77,7 +78,9 @@ distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
 The flag points depend only on the gluing data, so a new marking `m` of the same components and
 nodes, `TreeCurve.withMarking C m`, keeps them, and its projections are computed from the points
-of `m` and the flag points of `C`.
+of `m` and the flag points of `C`. Extra marks, through any finite set of points of the
+normalization that are neither flag points nor marks, make a tree of spheres stable
+(`TreeCurve.exists_marking_isStable_subset_range`): three new marks on every component are enough.
 
 The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
 cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
@@ -114,6 +117,9 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.ofConfig`: the curve of a configuration of points.
 * `SymplecticGeometry.StableCurve.TreeCurve.withMarking`: a tree of spheres with another marking
   of the same gluing data.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_marking_isStable_subset_range`: extra marks,
+  through a given finite set of points that are neither flag points nor marks, with which a tree
+  of spheres is stable.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`: the projection of a point of the
   glued curve onto a component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
@@ -531,6 +537,22 @@ theorem marking_withMarking : (C.withMarking m).marking = m :=
 
 end WithMarking
 
+/-- **Marking a tree of spheres stably, through given points.** For a finite set `S` of points of
+the normalization of a tree of spheres `C`, none of them a flag point or a mark of `C`, there are
+`r` extra marks, labelled through `Sum.inr`, among which every point of `S` is one, which together
+with the marks of `C`, labelled through `Sum.inl`, make `C` a stable tree of spheres: three new
+marks on every component are enough. -/
+theorem exists_marking_isStable_subset_range [Fintype L] {S : Set (Σ _ : C.V, OnePoint ℂ)}
+    (hS : S.Finite) (hSm : ∀ x ∈ S, x ∉ flagPointSet C.data ∧ ∀ l, x ≠ C.marking.point l) :
+    ∃ (r : ℕ) (m : Marking C.data (L ⊕ Fin r)),
+      (∀ l, m.point (.inl l) = C.marking.point l) ∧
+        S ⊆ range (fun j ↦ m.point (.inr j)) ∧ (C.withMarking m).IsStable := by
+  obtain ⟨r, m, hm, hSr, h3⟩ :=
+    C.marking.exists_reindex_inl_eq_subset_range_le_encard_specialPoints hS hSm 3
+  refine ⟨r, m, fun l ↦ ?_, hSr, (isStable_iff_forall_two_lt_encard _).2 fun v ↦
+    lt_of_lt_of_le (by norm_num) (h3 v)⟩
+  rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
+
 /-! ### Projections of the marks onto the components -/
 
 section PointToward
@@ -677,9 +699,7 @@ private theorem ite_fstPoint_eq_ite_sndPoint (v : C.V) (f : C.Flag) :
       else C.flagPointToward v (fstPoint C.data f).1) =
     if (sndPoint C.data f).1 = v then (sndPoint C.data f).2
       else C.flagPointToward v (sndPoint C.data f).1 := by
-  have h1 : (fstPoint C.data f).1 = C.data.fst f := by rw [fstPoint_def]
-  have h2 : (sndPoint C.data f).1 = C.data.snd f := by rw [sndPoint_def]
-  rw [h1, h2]
+  rw [fst_fstPoint, fst_sndPoint]
   by_cases hf : C.data.fst f = v
   · subst hf
     simp only [↓reduceIte, (data_fst_ne_data_snd f).symm, flagPointToward_data_fst_data_snd]
