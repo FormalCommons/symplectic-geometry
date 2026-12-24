@@ -27,9 +27,11 @@ carried in both arguments along the fibre equivalence of that trivialization
 It is the counterpart for bilinear forms of Tau Ceti's
 `ContinuousLinearMap.inCoordinates_eq_conjContinuousAlgEquiv`, for endomorphisms.
 
-The file also gives a way to compute the coordinate expression of any fibrewise continuous
-linear map `ϕ : E₁ x →L[𝕜] E₂ y`: it is `c : F₁ →L[𝕜] F₂` as soon as `ϕ` takes each vector with
-coordinate `w` to one with coordinate `c w`
+The file also gives ways to compute the coordinate expression of any fibrewise continuous
+linear map `ϕ : E₁ x →L[𝕜] E₂ y`. At each vector of `F₁` it is `ϕ` between the continuous linear
+maps of the two trivializations, wherever `x` and `y` lie
+(`ContinuousLinearMap.inCoordinates_apply`). It is `c : F₁ →L[𝕜] F₂` as soon as `ϕ` takes each
+vector with coordinate `w` to one with coordinate `c w`
 (`ContinuousLinearMap.inCoordinates_eq_of_forall_apply`). Conversely, inside the two base sets,
 the coordinate expression of `ϕ` takes the coordinate of each vector `v` to the coordinate of
 `ϕ v` (`ContinuousLinearMap.inCoordinates_apply_trivializationAt`). For a field of linear maps
@@ -111,6 +113,17 @@ theorem ContinuousLinearMap.inCoordinates_eq_of_forall_apply {x₀ x : B} {y₀ 
   simp only [inCoordinates, comp_apply, Trivialization.symmL_apply _ hx,
     Trivialization.continuousLinearMapAt_apply_of_mem _ _ hy, h,
     Trivialization.apply_mk_symm _ hx]
+
+/-- A continuous linear map `ϕ : E₁ x →L[𝕜] E₂ y` read in the trivializations at `x₀` and `y₀`
+sends `v` to the coordinate at `y₀` of `ϕ` applied to the vector over `x` with coordinate `v` at
+`x₀`, both taken through the continuous linear maps of the trivializations, wherever `x` and `y`
+lie. -/
+theorem ContinuousLinearMap.inCoordinates_apply (x₀ x : B) (y₀ y : B') (ϕ : E₁ x →L[𝕜] E₂ y)
+    (v : F₁) :
+    ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x y₀ y ϕ v =
+      (trivializationAt F₂ E₂ y₀).continuousLinearMapAt 𝕜 y
+        (ϕ ((trivializationAt F₁ E₁ x₀).symmL 𝕜 x v)) :=
+  (rfl)
 
 /-- Let `x` lie in the base set of the trivialization of `E₁` at `x₀`, and `y` in that of the
 trivialization of `E₂` at `y₀`. Then a continuous linear map `ϕ : E₁ x →L[𝕜] E₂ y` read in these
