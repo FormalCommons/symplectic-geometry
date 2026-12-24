@@ -185,8 +185,36 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
       (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK),
     ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
     ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
-  trace_state
-  sorry
+  simp only [← Functor.map_comp_assoc]
+  congr 1
+  · trace_state
+    sorry
+  congr 2
+  -- the identifications of pullbacks of `o_(X_I^reg)` agree: both are canonical isomorphisms
+  -- between pullbacks along maps equal to `W_IK → X_I^reg`
+  have hm : (TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+      TopCat.ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ) =
+      TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprint (hIJ.trans hJK)) := by
+    rw [Category.assoc, 𝒜.ofHom_regLocusSliceFootprintRestrict_comp]
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq _
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp (hIJ.trans hJK))).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (e := rfl) (e' := hm)]
+  have hw : TopCat.ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) ≫
+      TopCat.ofHom (𝒜.regZeroSetSliceInclusion hIJ) ≫ TopCat.ofHom (𝒜.regLocusSliceFootprint hIJ) =
+      TopCat.ofHom (𝒜.regZeroSetSliceInclusion (hIJ.trans hJK)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprint (hIJ.trans hJK)) := by
+    rw [← Category.assoc, 𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion,
+      Category.assoc, 𝒜.ofHom_regLocusSliceFootprintRestrict_comp]
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (w := 𝒜.ofHom_regZeroSetSliceFootprint_comp hIJ)
+      (w' := hw), Functor.map_comp_assoc]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id,
+    Iso.inv_hom_id_app_assoc]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp
+      (e := 𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK)
+      (e' := hm), Iso.inv_hom_id_app_assoc]
 
 
 /-- **The composition law of the slice comparison on `W_IK`.** Let `I ⊆ J ⊆ K`, `W = W_IK`,
