@@ -244,12 +244,11 @@ theorem isComplexAntilinear_sphereStructureTerm (ċ : Fin n → ℝ) (z : OnePoi
   set J := (σ.J ((x.flowLine i).curve s₀)).toEndomorphism q₀
   set K : TangentSpace I q₀ →L[ℝ] TangentSpace I q₀ :=
     σ.flowStructureDeriv s₀ q₀ (x.flowLine i 0) ċ
-  -- `K` anticommutes with `J`.
+  -- `K` anticommutes with `J`, since the flow line through `x.flowLine i 0` is `x.flowLine i`.
   have hKJ : K ∘L J = -(J ∘L K) := by
     have h := σ.flowStructureDeriv_comp_toEndomorphism s₀ q₀
       ((x.flowLine i).apply_mem_orderPolytope 0) ċ
-    rw [SimplexFlowLine.through_apply_zero_self] at h
-    exact h
+    rwa [SimplexFlowLine.through_apply_zero_self] at h
   -- `flowStructureDeriv` is typed on the model `E` rather than on `TangentSpace I q₀`, so
   -- evaluating `hKJ` at a vector gives the antilinearity of `K` on the tangent space.
   have hK : IsComplexAntilinear (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
