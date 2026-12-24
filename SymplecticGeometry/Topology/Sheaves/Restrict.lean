@@ -417,6 +417,15 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
   -- `homOfLE` and `eqToHom` of the same inclusion of opens agree by definition
   rfl
 
+/-- The preimage of an open `V` of `U` under the restriction `f⁻¹(U) → U` of `f` lies in the
+preimage under the inclusion `f⁻¹(U) → X` of `f⁻¹(V)`. -/
+theorem map_restrictPreimage_obj_le (V : Opens U) :
+    (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
+        TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)).obj V ≤
+      (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal ((Opens.map f).obj U : Set X)))).obj
+        ((Opens.map f).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :=
+  fun _ hw ↦ ⟨_, hw, rfl⟩
+
 end RestrictPreimage
 
 section ConstantSheaf
