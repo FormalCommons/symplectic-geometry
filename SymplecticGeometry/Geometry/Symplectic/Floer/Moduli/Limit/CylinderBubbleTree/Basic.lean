@@ -51,8 +51,9 @@ ball about a finite set, which the files on these trees share, are
 `exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`. The hypotheses on the
 shifted cylinders that the parametric theorems take, at these parameters and on a ball, are
 `cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`: the
-Hamiltonians are those along the flow lines, and the shifted cylinders are `C³`, solve the Floer
-equation and have integrable energy densities.
+Hamiltonians are those along the flow lines, and, stated eventually in `k` as the parametric
+theorems take them, the shifted cylinders are `C³`, solve the Floer equation and have integrable
+energy densities.
 
 ## Proof
 
@@ -144,13 +145,15 @@ and let `r_k` be parameters with `φ r_k` the point at time `c_k` of the flow li
 cylinder `i_k`. Write `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`. Then:
 
 * the Hamiltonians `σ.cylinderKt φ r_k` at `(s, t)` are those along `ℓ_k` at `(c_k + s, t)`;
-* on every ball `B` of `ℝ²`, the `u_k` are `C³`, they solve the Floer equation for the
-  structures `σ.cylinderJ φ r_k` and the perturbations `σ.cylinderKt φ r_k dt`, written as complex
-  linearity of their perturbed derivatives, and their energy densities for these data are
-  integrable.
+* on every ball `B` of `ℝ²`, eventually in `k`, the `u_k` are `C³`, they solve the Floer
+  equation for the structures `σ.cylinderJ φ r_k` and the perturbations `σ.cylinderKt φ r_k dt`,
+  written as complex linearity of their perturbed derivatives, and their energy densities for these
+  data are integrable.
 
-These are the hypotheses on the maps that the parametric theorems on bubble trees and their necks
-take, for the shifted cylinders and the data of the family at their parameters. -/
+The proof gives these three facts for every `k`; they are stated eventually in `k`, the form in
+which the parametric theorems take them. These are the hypotheses on the maps that the
+parametric theorems on bubble trees and their necks take, for the shifted cylinders and the data
+of the family at their parameters. -/
 theorem cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap
     {P : Type*}
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
