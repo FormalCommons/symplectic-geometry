@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Perturbation
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
@@ -268,9 +269,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     filter_upwards [ball_mem_nhds (0 : E) hr₀, hβ1.eventually_nhds] with z hz hβz
     have hD : fderiv ℝ (β * (H ∘ e.symm)) z = fderiv ℝ (H ∘ e.symm) z :=
       Filter.EventuallyEq.fderiv_eq (by filter_upwards [hβz] with w hw; simp [hw])
-    rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-    NormedSpace.fromTangentSpace_symm_apply, mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-    NormedSpace.fromTangentSpace_symm_apply, hY, hYe _ z hz,
+    rw [← mvfderiv_eq_mfderiv_apply, ← mvfderiv_eq_mfderiv_apply, hY, hYe _ z hz,
       Set.Icc.coe_one, one_smul, hD, ← (h z hz).2.2.1, add_sub_cancel]
   refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs
       (hCc.of_isClosed_subset (isClosed_tsupport G) hGC) hgl,

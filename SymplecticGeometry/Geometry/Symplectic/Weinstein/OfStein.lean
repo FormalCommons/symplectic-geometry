@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metr
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -335,8 +336,7 @@ theorem mul_mvfderiv_dCLiouvilleField_comp {g g' g'' : ℝ → ℝ} {φ ψ a b :
     SmoothForm.extDerivWedgeₗ_apply, hcast, RoughForm.wedge_apply_one_one,
     mextDeriv_ofFunction_apply, covectorComplexStructure_apply_vec,
     SmoothForm.mextDerivₗ_ofFunction_apply, SmoothAlmostComplexStructure.apply_apply, map_neg,
-    mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-    NormedSpace.fromTangentSpace_symm_apply] at key
+    ← mvfderiv_eq_mfderiv_apply] at key
   linear_combination -key
 
 variable [FiniteDimensional ℂ E]
