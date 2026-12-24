@@ -298,13 +298,8 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
   have hMkd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, E)
       (fun τ ↦ (trivializationAt E (TangentSpace I) (γ 0) ⟨γ τ, v.markPart w i z τ⟩).2) 0 :=
     (v.hasDerivAt_trivializationAt_cylinderMarkTerms w i z).differentiableAt.mdifferentiableAt
-  have hMkc : DifferentiableAt ℝ (sectionCoord ℝ (F := E) γ (v.markPart w i z) (γ 0)) 0 :=
-    (differentiableAt_sectionCoord_iff γ _ hγ hbase).2
-      ((mdifferentiableAt_totalSpace_iff _ _).2 ⟨hγ, hMkd⟩)
-  have hd := toTriv _ (by rw [sectionCoord_fun_add]; exact hFPc.add hMkc)
-  simp only [← congrFun (v.cylinderOperatorOfTerms_eq_parts w i z)] at hd
   -- The linearization of the frozen family splits along its parts.
-  rw [v.cylinderLinearization_eq_sectionLinearization_add w i z hd,
+  rw [v.cylinderLinearization_eq_sectionLinearization_add w i z,
     v.cylinderOperatorOfTerms_eq_parts w i z,
     sectionLinearization_add hγ.continuousAt (toTriv _ hFPc) hMkd]
   -- The sum of the two linearizations is applied to the unit vector of the tangent space of `ℝ`,
