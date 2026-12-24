@@ -147,7 +147,7 @@ theorem IsSaturated.exists_simplicial_restrict_lt_succ (hY : Y.IsSaturated)
       restrictLift (restrictι _ _ _) (fun i => Nat.lt_succ_of_lt i.property) ≫ g = f := by
   obtain ⟨e, he⟩ := hY.exists_extension (boundaryHom f)
   refine ⟨simplicialRestrictHomMk (succData f e) (faceRel_succData f e he), ?_⟩
-  refine simplicialRestrict_hom_ext fun i => ?_
+  refine hom_ext_sigma fun i => ?_
   rw [← simplicialRestrict_data_eq_of_comp (fun _ hi => Nat.lt_succ_of_lt hi) rfl i,
     simplicialRestrictHomMk_data]
   exact succData_of_lt f e ⟨i.val, Nat.lt_succ_of_lt i.property⟩ i.property

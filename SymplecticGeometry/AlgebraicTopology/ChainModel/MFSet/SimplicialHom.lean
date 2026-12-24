@@ -23,13 +23,12 @@ The same holds for the sub-MF-sets of `SymplecticGeometry.MFSet.simplicial`
 a sub-MF-set out of such data (`SymplecticGeometry.MFSet.simplicialRestrictHomMk`), and
 conversely reads the data and its compatibility off a morphism
 (`SymplecticGeometry.MFSet.faceRel_simplicialRestrict_hom`); the data determine the morphism
-(`SymplecticGeometry.MFSet.simplicialRestrict_hom_ext`), and a morphism that restricts to another
+(`SymplecticGeometry.MFSet.hom_ext_sigma`), and a morphism that restricts to another
 has the same data on the smaller set
 (`SymplecticGeometry.MFSet.simplicialRestrict_data_eq_of_comp`).
 A morphism from the whole of `SymplecticGeometry.MFSet.simplicial` is built in the same way
 (`SymplecticGeometry.MFSet.simplicialHomMk`), and the data of such a morphism are read off in the
-same way (`SymplecticGeometry.MFSet.faceRel_simplicial_hom`,
-`SymplecticGeometry.MFSet.simplicial_hom_ext`).
+same way (`SymplecticGeometry.MFSet.faceRel_simplicial_hom`).
 
 ## Main definitions
 
@@ -47,9 +46,8 @@ same way (`SymplecticGeometry.MFSet.faceRel_simplicial_hom`,
   simplicial MF-set below `n` are closed under taking faces.
 * `SymplecticGeometry.MFSet.faceRel_simplicialRestrict_hom`: the data of a morphism from a
   sub-MF-set of the standard simplicial MF-set are compatible with the faces.
-* `SymplecticGeometry.MFSet.simplicialRestrict_hom_ext`: such a morphism is determined by its data.
-* `SymplecticGeometry.MFSet.faceRel_simplicial_hom`, `SymplecticGeometry.MFSet.simplicial_hom_ext`:
-  the same for a morphism from the whole standard simplicial MF-set.
+* `SymplecticGeometry.MFSet.faceRel_simplicial_hom`: the same for a morphism from the whole
+  standard simplicial MF-set.
 
 ## References
 
@@ -181,14 +179,6 @@ theorem faceRel_simplicialRestrict_hom (f : simplicial.restrict S hS ⟶ Y) (i :
   rw [eqToHom_refl, Category.id_comp]
   exact h
 
-/-- Two morphisms from a sub-MF-set of the standard simplicial MF-set are equal when their data
-are equal at each index. -/
-theorem simplicialRestrict_hom_ext {f g : simplicial.restrict S hS ⟶ Y}
-    (h : ∀ i : S, (⟨f.map i, f.iso i⟩ : SimplexData Y i.val.down) = ⟨g.map i, g.iso i⟩) :
-    f = g :=
-  hom_ext (fun i => congrArg Sigma.fst (h i)) fun i =>
-    eq_of_heq ((comp_eqToHom_heq _ _).trans (Sigma.mk.inj_iff.mp (h i)).2)
-
 /-- If a morphism `g` from the sub-MF-set of the standard simplicial MF-set on `T` restricts to
 `f` on a subset `S`, then the data of `g` at each index in `S` are those of `f`. -/
 theorem simplicialRestrict_data_eq_of_comp {T : Set simplicial.{u}.ι}
@@ -247,14 +237,6 @@ theorem faceRel_simplicial_hom (f : simplicial.{u} ⟶ Y) (n : ℕ)
   rw [simplicial_faceIso] at h
   rw [eqToHom_refl, Category.id_comp]
   exact h
-
-/-- Two morphisms from the standard simplicial MF-set are equal when their data are equal at each
-index. -/
-theorem simplicial_hom_ext {f g : simplicial.{u} ⟶ Y}
-    (h : ∀ n : simplicial.{u}.ι, (⟨f.map n, f.iso n⟩ : SimplexData Y n.down) = ⟨g.map n, g.iso n⟩) :
-    f = g :=
-  hom_ext (fun n => congrArg Sigma.fst (h n)) fun n =>
-    eq_of_heq ((comp_eqToHom_heq _ _).trans (Sigma.mk.inj_iff.mp (h n)).2)
 
 end MFSet
 
