@@ -250,8 +250,7 @@ theorem singularKronecker_relativeDeRhamHom_mk_relClass_curveLift_smul
     {g : EuclideanSpace ℝ (Fin 2) → ℂ} (hgτ : ∀ x : fullSimplex 2, g x = τ.toContinuousMap x)
     (hg : IsOpenEmbedding (g ∘ ((↑) : U → EuclideanSpace ℝ (Fin 2))))
     (ho : ∀ x ∈ U, Manifold.Orientation.IsOrientationPreservingAt
-      (Manifold.Orientation.euclideanSpace 2) ((complexManifoldOrientation ℂ ℂ).reindex
-        (finCongr Complex.two_mul_finrank_self)) g x)
+      (Manifold.Orientation.euclideanSpace 2) Manifold.Orientation.complex g x)
     (hD : ∀ t : ℂ, curveLift (· • v) t ∈ closedNbhd n (l + ε) → t ∈ g '' fullSimplex 2)
     (hτr : ∀ x, curveLift (· • v) (τ.toContinuousMap x) ∈ openNbhd n r)
     (hface : ∀ (i : Fin 3) (x : fullSimplex 1),
@@ -451,7 +450,7 @@ private theorem exists_smoothSimplex_singularKronecker_relClass [SigmaCompactSpa
       (fun w hw hZ ↦ hψ.eq_zero_of_lineDisc_mem_range hv hw hZ) hA (hAμ _ hA) σ₀
       (U := ⊤) (subset_univ _) (fun x ↦ (hσ₀ x).symm) hφ
       (fun x _ ↦ (Complex.isOrientationPreservingAt_orthonormalBasisOneI_repr (g x)).comp
-        (reindex_complexManifoldOrientation_complex _ ▸ hgo x)) h0 (fun x ↦ hσ₀ x ▸ hRgB x) S.val hs
+        (hgo x)) h0 (fun x ↦ hσ₀ x ▸ hRgB x) S.val hs
 
 open CategoryTheory in
 /-- **The relative class of `ω̃_{ψ,l,ε} - π^* σ` is `π l²` times the dual class of the divisor.**

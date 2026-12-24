@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCompactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
@@ -522,10 +523,8 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
   have hwC (k : ℕ) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ (x k).sphereMap (hv k) (g k z) :=
     ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff
   have hwhol (k : ℕ) := ((x k).isPseudoholomorphic_sphereMap (hv k)).comp (hg k)
-  have ho :=
-    SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold
-      (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)
-  rw [← complexCurveOrientation_def (M := OnePoint ℂ) (Module.finrank_self ℂ)] at ho
+  have ho := orientation_eq_orientationAt_complexCurveOrientation (M := OnePoint ℂ)
+    (Module.finrank_self ℂ)
   have hwE (k : ℕ) := (x k).sphereEnergy_def (hv k) ▸
     ω.energy_comp_diffeomorph ho ho (g k) (by simp) (isPseudoholomorphic_iff.1 (hg k))
   obtain ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', W, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hv₀, hconv,
