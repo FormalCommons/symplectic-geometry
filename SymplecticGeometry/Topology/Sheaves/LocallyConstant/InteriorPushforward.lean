@@ -70,8 +70,7 @@ theorem isLocallyConstantIn_pushforward_interior
   obtain ⟨U, hxU, ⟨e⟩⟩ := hG x
   let ι : TopCat.of (I.interior M) ⟶ TopCat.of M :=
     TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M))
-  let g : TopCat.of ((Opens.map ι).obj U) ⟶ TopCat.of U :=
-    TopCat.ofHom (ι.hom.restrictPreimage U)
+  let g : TopCat.of ((Opens.map ι).obj U) ⟶ TopCat.of U := U.ofHomRestrictPreimage ι
   have hι : IsOpenEmbedding ι := I.isOpenEmbedding_subtypeVal_interior M
   have hrange : Set.range ι = I.interior M := Subtype.range_val
   -- `U ∩ M°` is dense in `U`, and the points of `U` have arbitrarily small neighbourhoods whose

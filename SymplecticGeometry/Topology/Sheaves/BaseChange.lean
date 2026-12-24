@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import Mathlib.Topology.IsLocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
@@ -127,9 +128,9 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   transpose of a composite through the base change morphism.
 * `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`: the
   same on sections over an open of `Y`.
-* `TopologicalSpace.Opens.ofHom_restrictPreimage_comp_inclusion'`: the square formed by the
-  restriction of `f` over an open `V` and the inclusions of `V` and `f⁻¹ V` commutes.
-* `TopologicalSpace.Opens.pullbackPushforwardBaseChange`: the base change morphism of that square.
+* `TopologicalSpace.Opens.pullbackPushforwardBaseChange`: the base change morphism of the square
+  `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'`, formed by the restriction of `f`
+  over an open `V` and the inclusions of `V` and `f⁻¹ V`.
 * `TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`: the base change morphism of
   a commutative square on the stalks at the images `i' x'` of the points of `X'`.
 * `TopologicalSpace.Opens.stalkFunctor_map_pullbackPushforwardBaseChange_app`: at a point `x` of
@@ -648,13 +649,6 @@ namespace TopologicalSpace.Opens
 
 variable {X Y : TopCat.{v}}
 
-/-- For a continuous map `f : X ⟶ Y` and an open `V` of `Y`, the restriction `f⁻¹ V → V` of `f`
-followed by the inclusion of `V` is the inclusion of `f⁻¹ V` followed by `f`. -/
-theorem ofHom_restrictPreimage_comp_inclusion' (f : X ⟶ Y) (V : Opens Y) :
-    (TopCat.ofHom (f.hom.restrictPreimage V) : TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) ≫
-      V.inclusion' = ((Opens.map f).obj V).inclusion' ≫ f :=
-  rfl
-
 variable (A : Type u) [Category.{v} A] {FA : A → A → Type*} {CA : A → Type v}
   [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{v} A FA] [HasColimits A]
   [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
@@ -665,17 +659,16 @@ variable (A : Type u) [Category.{v} A] {FA : A → A → Type*} {CA : A → Type
 morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G`, natural in the sheaf `G` on `V`, where `j_V` and
 `j_U` are the inclusions of `V` and `U` and `f|_U : U → V` is the restriction of `f`. It is
 `TopCat.Sheaf.pullbackPushforwardBaseChange` for the square
-`TopologicalSpace.Opens.ofHom_restrictPreimage_comp_inclusion'`. -/
+`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'`. -/
 noncomputable def pullbackPushforwardBaseChange (f : X ⟶ Y) (V : Opens Y) :
     TopCat.Sheaf.pushforward A V.inclusion' ⋙ TopCat.Sheaf.pullback A f ⟶
-      TopCat.Sheaf.pullback A (TopCat.ofHom (f.hom.restrictPreimage V) :
-          TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) ⋙
+      TopCat.Sheaf.pullback A (V.ofHomRestrictPreimage f) ⋙
         TopCat.Sheaf.pushforward A ((Opens.map f).obj V).inclusion' :=
-  TopCat.Sheaf.pullbackPushforwardBaseChange A (ofHom_restrictPreimage_comp_inclusion' f V)
+  TopCat.Sheaf.pullbackPushforwardBaseChange A (ofHomRestrictPreimage_comp_inclusion' f V)
 
 theorem pullbackPushforwardBaseChange_def (f : X ⟶ Y) (V : Opens Y) :
     pullbackPushforwardBaseChange A f V =
-      TopCat.Sheaf.pullbackPushforwardBaseChange A (ofHom_restrictPreimage_comp_inclusion' f V) :=
+      TopCat.Sheaf.pullbackPushforwardBaseChange A (ofHomRestrictPreimage_comp_inclusion' f V) :=
   (rfl)
 
 /-- For a continuous map `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V`, a sheaf `G`
@@ -690,20 +683,20 @@ theorem stalkFunctor_map_pullbackPushforwardBaseChange_app (f : X ⟶ Y) (V : Op
     (TopCat.Presheaf.stalkFunctor A x.val).map ((pullbackPushforwardBaseChange A f V).app G).hom ≫
         (TopCat.Presheaf.stalkPushforwardIso (X := TopCat.of ((Opens.map f).obj V))
           ((Opens.map f).obj V).isOpenEmbedding.isInducing
-          ((TopCat.Sheaf.pullback A (TopCat.ofHom (f.hom.restrictPreimage V))).obj G).presheaf
+          ((TopCat.Sheaf.pullback A (V.ofHomRestrictPreimage f)).obj G).presheaf
           x).hom ≫
-        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (f.hom.restrictPreimage V)) G x).inv =
+        (TopCat.Sheaf.stalkPullbackIso _ (V.ofHomRestrictPreimage f) G x).inv =
       (TopCat.Sheaf.stalkPullbackIso _ f
           ((TopCat.Sheaf.pushforward (X := TopCat.of V) A V.inclusion').obj G) x.val).inv ≫
         (TopCat.Presheaf.stalkPushforwardIso (X := TopCat.of V) V.isOpenEmbedding.isInducing
-          G.presheaf (f.hom.restrictPreimage V x)).hom := by
+          G.presheaf (V.ofHomRestrictPreimage f x)).hom := by
   have e := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app A
-    (ofHom_restrictPreimage_comp_inclusion' f V) G x
+    (ofHomRestrictPreimage_comp_inclusion' f V) G x
   have h₁ := TopCat.Presheaf.stalkPushforwardIso_hom (C := A) (X := TopCat.of ((Opens.map f).obj V))
     ((Opens.map f).obj V).isOpenEmbedding.isInducing
-    ((TopCat.Sheaf.pullback A (TopCat.ofHom (f.hom.restrictPreimage V))).obj G).presheaf x
+    ((TopCat.Sheaf.pullback A (V.ofHomRestrictPreimage f)).obj G).presheaf x
   have h₂ := TopCat.Presheaf.stalkPushforwardIso_hom (C := A) (X := TopCat.of V)
-    V.isOpenEmbedding.isInducing G.presheaf (f.hom.restrictPreimage V x)
+    V.isOpenEmbedding.isInducing G.presheaf (V.ofHomRestrictPreimage f x)
   refine (whisker_eq _ (eq_whisker h₁ _)).trans (Eq.trans ?_ (whisker_eq _ h₂).symm)
   rw [pullbackPushforwardBaseChange_def]
   -- the two stalks of `(j_V)_* G` are at `f x` and `j_V (f|_U x)`, equal points only by
@@ -735,12 +728,12 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
     IsIso ((TopCat.Presheaf.stalkFunctor A x).map
       ((pullbackPushforwardBaseChange A f V).app G).hom) := by
   set U := (Opens.map f).obj V
-  set f' : TopCat.of U ⟶ TopCat.of V := TopCat.ofHom (f.hom.restrictPreimage V)
+  set f' : TopCat.of U ⟶ TopCat.of V := V.ofHomRestrictPreimage f
   set F := (TopCat.Sheaf.pushforward A V.inclusion').obj G
   set P := (TopCat.Sheaf.pullback A f').obj G
   rw [pullbackPushforwardBaseChange_def]
   set α := ((TopCat.Sheaf.pullbackPushforwardBaseChange A
-    (ofHom_restrictPreimage_comp_inclusion' f V)).app G).hom
+    (ofHomRestrictPreimage_comp_inclusion' f V)).app G).hom
   refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun N hxN ↦ ?_
   obtain ⟨e, hxe, he⟩ := hf x
   set O : Opens X := N ⊓ ⟨e.source, e.open_source⟩
@@ -755,7 +748,7 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
     have h := e.isOpenEmbedding_comp (U.isOpenEmbedding.comp O'.isOpen.isOpenEmbedding_subtypeVal)
       (by rintro _ ⟨u, rfl⟩; exact u.property.2)
     rw [← he] at h
-    -- `j_V ∘ f|_U` is `f ∘ j_U` by definition (`ofHom_restrictPreimage_comp_inclusion'` is
+    -- `j_V ∘ f|_U` is `f ∘ j_U` by definition (`ofHomRestrictPreimage_comp_inclusion'` is
     -- `rfl`), and the codomains of `f|_U` and of the open `V` agree only by unfolding, so the
     -- composite is not rewritten but given by `exact`
     exact V.isOpenEmbedding.of_comp _ h
@@ -775,7 +768,7 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
     refine (Category.assoc _ _ _).trans ((whisker_eq _ (α.naturality i.op)).trans ?_)
     refine (Category.assoc _ _ _).symm.trans ((eq_whisker
       (TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app
-        A (ofHom_restrictPreimage_comp_inclusion' f V) G Wy) _).trans ?_)
+        A (ofHomRestrictPreimage_comp_inclusion' f V) G Wy) _).trans ?_)
     -- the restrictions of `(j_U)_* P` are those of `P`, and two restrictions of `P` with the
     -- same source and target agree
     exact (Category.assoc _ _ _).trans <| whisker_eq _ ((P.presheaf.map_comp _ _).symm.trans
@@ -800,8 +793,7 @@ the base change morphism `TopologicalSpace.Opens.pullbackPushforwardBaseChange`.
 noncomputable def pullbackPushforwardBaseChangeIso {f : X ⟶ Y} (hf : IsLocalHomeomorph f)
     (V : Opens Y) :
     TopCat.Sheaf.pushforward A V.inclusion' ⋙ TopCat.Sheaf.pullback A f ≅
-      TopCat.Sheaf.pullback A (TopCat.ofHom (f.hom.restrictPreimage V) :
-          TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) ⋙
+      TopCat.Sheaf.pullback A (V.ofHomRestrictPreimage f) ⋙
         TopCat.Sheaf.pushforward A ((Opens.map f).obj V).inclusion' :=
   have : ∀ G, IsIso ((pullbackPushforwardBaseChange A f V).app G) :=
     isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph A hf V
@@ -855,19 +847,16 @@ theorem pullbackPushforwardBaseChange_comp_app (f : X ⟶ Y) (g : Y ⟶ Z) (W : 
           ((TopCat.Sheaf.pushforward A W.inclusion').obj G) ≫
         (TopCat.Sheaf.pullback A f).map ((pullbackPushforwardBaseChange A g W).app G) ≫
         (pullbackPushforwardBaseChange A f ((Opens.map g).obj W)).app
-          ((TopCat.Sheaf.pullback A (TopCat.ofHom (g.hom.restrictPreimage W) :
-            TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)).obj G) ≫
+          ((TopCat.Sheaf.pullback A (W.ofHomRestrictPreimage g)).obj G) ≫
         (TopCat.Sheaf.pushforward A ((Opens.map (f ≫ g)).obj W).inclusion').map
           ((TopCat.Sheaf.pullbackCompIsoOfEq A
-            (f := (TopCat.ofHom (f.hom.restrictPreimage ((Opens.map g).obj W)) :
-              TopCat.of ((Opens.map (f ≫ g)).obj W) ⟶ TopCat.of ((Opens.map g).obj W)))
-            (g := (TopCat.ofHom (g.hom.restrictPreimage W) :
-              TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)) rfl).hom.app G) := by
+            (f := ((Opens.map g).obj W).ofHomRestrictPreimage f)
+            (g := W.ofHomRestrictPreimage g) rfl).hom.app G) := by
   rw [pullbackPushforwardBaseChange_def, pullbackPushforwardBaseChange_def,
     pullbackPushforwardBaseChange_def]
   -- the square of `f ≫ g` is the pasting of those of `g` and `f` up to unfolding the restrictions
   exact TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app A
-    (ofHom_restrictPreimage_comp_inclusion' f _) (ofHom_restrictPreimage_comp_inclusion' g W) G
+    (ofHomRestrictPreimage_comp_inclusion' f _) (ofHomRestrictPreimage_comp_inclusion' g W) G
 
 /-- For local homeomorphisms `f : X ⟶ Y` and `g : Y ⟶ Z` and an open `W` of `Z`, with
 `V = g⁻¹ W` and `U = f⁻¹ V`, the base change isomorphism of `f ≫ g` over `W` at a sheaf `G` on
@@ -882,14 +871,11 @@ theorem pullbackPushforwardBaseChangeIso_comp_hom_app {f : X ⟶ Y} {g : Y ⟶ Z
           ((TopCat.Sheaf.pushforward A W.inclusion').obj G) ≫
         (TopCat.Sheaf.pullback A f).map ((pullbackPushforwardBaseChangeIso A hg W).hom.app G) ≫
         (pullbackPushforwardBaseChangeIso A hf ((Opens.map g).obj W)).hom.app
-          ((TopCat.Sheaf.pullback A (TopCat.ofHom (g.hom.restrictPreimage W) :
-            TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)).obj G) ≫
+          ((TopCat.Sheaf.pullback A (W.ofHomRestrictPreimage g)).obj G) ≫
         (TopCat.Sheaf.pushforward A ((Opens.map (f ≫ g)).obj W).inclusion').map
           ((TopCat.Sheaf.pullbackCompIsoOfEq A
-            (f := (TopCat.ofHom (f.hom.restrictPreimage ((Opens.map g).obj W)) :
-              TopCat.of ((Opens.map (f ≫ g)).obj W) ⟶ TopCat.of ((Opens.map g).obj W)))
-            (g := (TopCat.ofHom (g.hom.restrictPreimage W) :
-              TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)) rfl).hom.app G) := by
+            (f := ((Opens.map g).obj W).ofHomRestrictPreimage f)
+            (g := W.ofHomRestrictPreimage g) rfl).hom.app G) := by
   simp only [pullbackPushforwardBaseChangeIso_hom]
   exact pullbackPushforwardBaseChange_comp_app A f g W G
 
@@ -919,7 +905,7 @@ theorem isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq {f : 
     (G : (TopCat.of V).Sheaf A) :
     IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange A h).app G) := by
   subst hW
-  obtain rfl : f' = TopCat.ofHom (f.hom.restrictPreimage V) := by
+  obtain rfl : f' = Opens.ofHomRestrictPreimage f ⟨V, hV⟩ := by
     ext x
     exact ConcreteCategory.congr_hom h x
   -- for the open set `⟨V, hV⟩`, `Opens.inclusion'` is `ContinuousMap.subtypeVal`, and the spaces
