@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
@@ -23,6 +24,11 @@ smoothly on the tangent vector and on `q` together.
 * `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle`: on each component `X i` of
   the source of `φ`, the map `(v, q) ↦ (q, c.pullback η φ (fun _ ↦ q) z v)` from `TX_i × M` to
   `TM`, with `z` the base point of `v`, is smooth.
+* `SymplecticGeometry.CurveChart.contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle`: the same
+  for the derivative in the marks of the pullback along an unfolding `w`
+  (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`) at `φ z`, in a direction `d`, composed with
+  the differential of `φ` at `z`. This composite is the mark term of a thickened Floer trajectory,
+  and that of a thickened stable map before its antilinear part is taken.
 
 Off the flag points the lift of the normalization after `φ` is smooth
 (`SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`), so its differential is smooth
@@ -33,6 +39,15 @@ composite of such a section with that differential is smooth by Tau Ceti's
 Near a flag point the pullback vanishes (`CurveChart.eventually_pullback_eq_zero`). The proof
 follows the one in the target point alone,
 `SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`.
+
+For the derivative in the marks, the composite read through the trivializations at `z₀` and `q₀`
+is the product of the derivative read through the trivialization at `φ z₀`, smooth by
+`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`, and of the
+differential of `φ` in tangent coordinates, smooth by Mathlib's `ContMDiffAt.mfderiv`; the tangent
+vector is read through the inclusion of the tangent bundle of the component into that of the curve
+(`TauCeti.contMDiff_sigmaMk_tangentBundle`). These are the steps of the proof of
+`SymplecticGeometry.StableMap.ThickenedMap.contMDiff_markTermIn_tangentBundle` that come before
+its antilinear part.
 
 The perturbations of [Pardon2016], Definitions 9.2.1 and 9.2.3, are such forms: smooth sections
 over the universal curve times `M` that vanish near the nodes and the marks.
@@ -159,6 +174,79 @@ theorem contMDiff_pullback_tangentBundle (hη : η ∈ c.family.smoothRelativeFo
   rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hq']
   exact congrArg _ ((CurveChart.pullback_apply ..).trans
     ((hy _).trans (congrArg _ (hV.trans hvec.symm))))
+
+/-- **The derivative in the marks of the pullback, after the differential of `φ`, is smooth
+jointly in the point of the curve and the target point.** Let `η` be smooth and vanish near the
+nodes, `w` an unfolding of `c` at `b` and `d` a direction of the auxiliary marks. For an
+isomorphism `φ` from a marked curve to the fibre over `b`, on each component `X i` of the curve,
+the map that sends a tangent vector `v` at `z` and a point `q` of `M` to the derivative in the
+marks of the pullback of `η` along `w` (`CurveChart.pullbackIsoDeriv`) at `φ ⟨i, z⟩` and `q`, in
+the direction `d`, applied to the image of `v` under the differential of `φ`, as a tangent vector
+at `q`, is smooth from `TX_i × M` to `TM`. -/
+theorem contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
+    (hη : η ∈ c.family.smoothRelativeForms I M)
+    (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes) (w : c.Unfolding b)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (i : ι) (d : Fin r → ℂ) :
+    ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦
+        (⟨p.2, (c.pullbackIsoDeriv η w (φ ⟨i, p.1.proj⟩) p.2 d).comp
+          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ ⟨i, p.1.proj⟩) p.1.snd⟩ : TangentBundle I M) := by
+  rintro ⟨v₀, q₀⟩
+  set z₀ : Σ i, X i := ⟨i, v₀.proj⟩
+  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
+  set Tw := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) (φ z₀)
+  set T := trivializationAt F (TangentSpace I) q₀
+  set zf : TangentBundle 𝓘(ℝ, ℂ) (X i) × M → Σ i, X i := fun p ↦ ⟨i, p.1.proj⟩
+  have hzf : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ) ∞ zf :=
+    (contMDiff_sigmaMk i).comp ((contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ))).comp contMDiff_fst)
+  have hφ : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ φ := φ.contMDiff_real
+  -- The derivative of the pullback at `φ z`, read through `Tw` on the source.
+  have h1 : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun p ↦ T.continuousLinearMapAt ℝ p.2 ∘L c.pullbackIsoDeriv η w (φ (zf p)) p.2 d ∘L
+        Tw.symmL ℝ (φ (zf p))) (v₀, q₀) := by
+    refine (((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp w hη hη' (φ z₀)
+      (mem_chart_source H q₀)).clm_apply (contMDiffAt_const (c := d))).comp (v₀, q₀)
+      (((hφ.comp hzf) (v₀, q₀)).prodMk contMDiffAt_snd)).congr_of_eventuallyEq
+      (.of_forall fun p ↦ ?_)
+    simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
+    -- `flip_apply` and `compL_apply` do not fire on the semilinear forms here; both sides agree
+    -- by unfolding `compL` and `flip`.
+    rfl
+  -- The differential of `φ`, read through `Tz` on the source and `Tw` on the target.
+  have h2 := ContMDiffAt.mfderiv (x₀ := (v₀, q₀)) (fun _ ↦ φ) zf
+    (hφ.comp contMDiff_snd).contMDiffAt (hzf _) (by simp)
+  simp +unfoldPartialApp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates] at h2
+  -- Their product is the composite read through `Tz` on the source and `T` on the target.
+  have hL : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun p ↦ T.continuousLinearMapAt ℝ p.2 ∘L
+        ((c.pullbackIsoDeriv η w (φ (zf p)) p.2 d).comp
+          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (zf p)) : ℂ →L[ℝ] F) ∘L Tz.symmL ℝ (zf p)) (v₀, q₀) := by
+    refine (h1.clm_comp h2).congr_of_eventuallyEq ?_
+    filter_upwards [((hφ.comp hzf).continuous.continuousAt (x := (v₀, q₀))).preimage_mem_nhds
+      (Tw.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' _))] with p hp
+    ext v
+    -- Both sides are `T` applied to the derivative on `dφ (Tz.symmL v)`, once `Tw.symmL` undoes
+    -- `Tw`; the composites have middle spaces that are `ℂ` only by definition.
+    exact congrArg (T.continuousLinearMapAt ℝ p.2)
+      (congrArg (c.pullbackIsoDeriv η w (φ (zf p)) p.2 d)
+        (Tw.symmL_continuousLinearMapAt (R := ℝ) hp _).symm)
+  -- The coordinate of the tangent vector in `Tz`.
+  have hv := ((contMDiffAt_totalSpace_iff (IM := 𝓘(ℝ, ℂ).tangent.prod I) (IB := 𝓘(ℝ, ℂ))
+    (F := ℂ) (E := TangentSpace 𝓘(ℝ, ℂ))).1
+    (((contMDiff_sigmaMk_tangentBundle (M := X) (m := ∞) i).comp contMDiff_fst) (v₀, q₀))).2
+  refine contMDiffAt_totalSpace_iff.2 ⟨contMDiffAt_snd, (hL.clm_apply hv).congr_of_eventuallyEq ?_⟩
+  filter_upwards [(hzf _).continuousAt.preimage_mem_nhds
+      (Tz.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' z₀)),
+    continuousAt_snd.preimage_mem_nhds (T.open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt' q₀))] with p hz hq
+  have hv' (v : TangentSpace 𝓘(ℝ, ℂ) (zf p)) : Tz.symmL ℝ (zf p) ((Tz ⟨zf p, v⟩).2) = v := by
+    rw [← Tz.continuousLinearMapAt_apply_of_mem (R := ℝ) hz, Tz.symmL_continuousLinearMapAt hz]
+  refine (T.continuousLinearMapAt_apply_of_mem (R := ℝ) hq _).symm.trans ?_
+  simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
+  -- The tangent spaces at `p.1.proj` and at `zf p` are both `ℂ`, but only by definition.
+  exact congrArg (T.continuousLinearMapAt ℝ p.2)
+    (congrArg (c.pullbackIsoDeriv η w (φ (zf p)) p.2 d)
+      (congrArg (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (zf p)) (hv' p.1.snd).symm))
 
 end TangentBundle
 
