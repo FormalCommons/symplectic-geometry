@@ -779,10 +779,9 @@ theorem mfderiv_mapPosition_groupoid_inv [Fintype R] {C C' : AuxiliaryMarkedCurv
   refine (mfderiv_mapPosition_apply _ _ _ j).trans ?_
   rw [hperm, mapPosition_apply]
   -- `Equiv.symm_apply_apply` cannot rewrite the point of the derivative of `ε`, through which
-  -- the vector is typed; it is generalized together with that point.
-  generalize hk : ε.perm.symm (ε.perm j) = k
-  rw [Equiv.symm_apply_apply] at hk
-  subst hk
+  -- the vector is typed, so that point is first changed by `Iso.realMFDeriv_congr_point_apply`.
+  rw [ε.toIso.realMFDeriv_congr_point_apply (congrArg x (ε.perm.symm_apply_apply j)),
+    ε.perm.symm_apply_apply]
   have h := DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε (x j))
     (v j)
   rw [Iso.realMFDeriv_def (e := (CategoryTheory.Groupoid.inv ε).toIso),
