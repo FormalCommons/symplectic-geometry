@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # The gluing through several boxes: the points of a chain on given levels
@@ -53,6 +55,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
+
+/-- **An orbit of the negative gradient flow meets a level at most once.** Two points of one orbit
+of the negative gradient flow of `f` with the same value of `f` are equal: `f` strictly decreases
+along an orbit that is not a rest point. -/
+theorem eq_of_mem_orbit_negGradientFlow_of_apply_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {z p q : M} (hp : p ∈ (negGradientFlow g hf).orbit z)
+    (hq : q ∈ (negGradientFlow g hf).orbit z) (h : f p = f q) : p = q := by
+  obtain ⟨s, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
+  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hq
+  by_cases hmove : ∃ u, negGradientFlow g hf u z ≠ z
+  · rw [(strictAnti_negGradientFlow g hf hmove).injective h]
+  · push Not at hmove
+    rw [hmove s, hmove t]
 
 namespace BoxChainData
 
@@ -165,6 +180,95 @@ theorem chainLevelPoints_eq {m : M} (hm : m ∈ D.chainOrbits c) (hfm : f m = lv
     D.chainLevelPoints c lv a b i = m :=
   huniq _ (D.chainLevelPoints_mem_chainOrbits ⟨m, hm, hfm⟩)
     (D.apply_chainLevelPoints ⟨m, hm, hfm⟩)
+
+/-- **The point of a chain on a level, along a broken trajectory.** Let the points of a chain `c`
+through `n + 1` boxes lie on orbits `O 0, …, O (n + 1)` of the negative gradient flow: its first
+point and the entrance point of box `j` on the orbit of `O j`, the exit point of box `j` on that
+of `O (j + 1)`. Let these orbits run between the points `D.c k` of the boxes, in order: `O 0`
+tends to `D.c 1` in forward time, `O k` runs from `D.c k` to `D.c (k + 1) ≠ D.c k` for
+`1 ≤ k ≤ n`, and `O (n + 1)` comes from `D.c (n + 1)` in backward time. Then on a level `lv i`
+that is none of the values `f (D.c k)`, `1 ≤ k ≤ n + 1`, the point of the chain at `i` is the
+point `m` of any of these orbits on that level. -/
+theorem chainLevelPoints_eq_of_mem_orbit {c : Chains M (n + 1)} {O : ℕ → M}
+    (hfst : c.1 ∈ (negGradientFlow g hf).orbit (O 0))
+    (hent : ∀ j : Fin (n + 1), (c.2.2 j).1 ∈ (negGradientFlow g hf).orbit (O j))
+    (hexit : ∀ j : Fin (n + 1), (c.2.2 j).2 ∈ (negGradientFlow g hf).orbit (O (j + 1)))
+    (hO₀ : O 0 ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hO : ∀ k, 1 ≤ k → k ≤ n → O k ∈ (negGradientFlow g hf).unstableSet (D.c k) ∩
+      (negGradientFlow g hf).stableSet (D.c (k + 1)))
+    (hOn : O (n + 1) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hcc : ∀ k, 1 ≤ k → k ≤ n → D.c k ≠ D.c (k + 1))
+    (hlv : ∀ k, 1 ≤ k → k ≤ n + 1 → lv i ≠ f (D.c k)) {k : ℕ} (hk : k ≤ n + 1) {m : M}
+    (hm : m ∈ (negGradientFlow g hf).orbit (O k)) (hfm : f m = lv i) :
+    D.chainLevelPoints c lv a b i = m := by
+  set φ := negGradientFlow g hf
+  have hanti : ∀ p, Antitone fun t ↦ f (φ t p) := antitone_negGradientFlow g hf
+  have hcont : ∀ p, ContinuousAt f p := fun _ ↦ hf.continuous.continuousAt
+  have horb {p z : M} (t : ℝ) (hp : p ∈ φ.orbit z) : φ t p ∈ φ.orbit z :=
+    Flow.isInvariant_orbit _ _ t hp
+  have hsymm {q z p : M} (hq : q ∈ φ.orbit z) (hp : p ∈ φ.orbit z) : p ∈ φ.orbit q := by
+    obtain ⟨s, rfl⟩ := (Flow.mem_orbit_iff _).1 hq
+    obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
+    exact (Flow.mem_orbit_iff _).2 ⟨t - s, by rw [← Flow.map_add, sub_add_cancel]⟩
+  -- Along an orbit, `f` lies above the limit in forward time and below that in backward time.
+  have hst {z p q : M} (hz : z ∈ φ.stableSet q) (hp : p ∈ φ.orbit z) : f q ≤ f p := by
+    obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
+    exact Flow.le_of_mem_stableSet_of_antitone ((Flow.apply_mem_stableSet_iff φ t).2 hz)
+      (hcont _) (hanti _)
+  have hun {z p q : M} (hz : z ∈ φ.unstableSet q) (hp : p ∈ φ.orbit z) : f p ≤ f q := by
+    obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
+    exact Flow.le_of_mem_unstableSet_of_antitone ((Flow.apply_mem_unstableSet_iff φ t).2 hz)
+      (hcont _) (hanti _)
+  -- The orbit of `O k` meets the level `lv i` only between `f (D.c (k + 1))` and `f (D.c k)`.
+  have hband : ∀ k ≤ n + 1, ∀ p ∈ φ.orbit (O k), f p = lv i →
+      (1 ≤ k → lv i < f (D.c k)) ∧ (k ≤ n → f (D.c (k + 1)) < lv i) := by
+    intro k hk p hp hfp
+    rw [← hfp]
+    rcases Nat.eq_zero_or_pos k with rfl | hk1
+    · exact ⟨by omega, fun _ ↦ (hst hO₀ hp).lt_of_ne fun h ↦
+        hlv 1 le_rfl (by omega) (hfp.symm.trans h.symm)⟩
+    rcases hk.lt_or_eq with hkn | rfl
+    · obtain ⟨hu, hs⟩ := hO k hk1 (by omega)
+      exact ⟨fun _ ↦ (hun hu hp).lt_of_ne fun h ↦ hlv k hk1 hk (hfp.symm.trans h),
+        fun _ ↦ (hst hs hp).lt_of_ne fun h ↦
+          hlv (k + 1) (by omega) (by omega) (hfp.symm.trans h.symm)⟩
+    · exact ⟨fun _ ↦ (hun hOn hp).lt_of_ne fun h ↦ hlv (n + 1) (by omega) le_rfl
+        (hfp.symm.trans h), fun h ↦ absurd h (by omega)⟩
+  -- The values `f (D.c k)` decrease with `k`.
+  have hdec : ∀ k, 1 ≤ k → k ≤ n → f (D.c (k + 1)) < f (D.c k) := fun k hk1 hkn ↦
+    Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone (hcc k hk1 hkn) (hcont _) (hcont _)
+      hanti (fun _ hy t ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
+        (strictAnti_negGradientFlow g hf) hy t) (hO k hk1 hkn)
+  have hle : ∀ k k', 1 ≤ k → k ≤ k' → k' ≤ n + 1 → f (D.c k') ≤ f (D.c k) := by
+    intro k k' hk1 hkk' hk'
+    induction k', hkk' using Nat.le_induction with
+    | base => exact le_rfl
+    | succ k' hkk' ih => exact (hdec k' (by omega) (by omega)).le.trans (ih (by omega))
+  -- Every point of the chain's orbits on the level lies on one of the orbits `O k`.
+  have hclass : ∀ p ∈ D.chainOrbits c, f p = lv i → ∃ k ≤ n + 1, p ∈ φ.orbit (O k) := by
+    intro p hp hfp
+    rcases D.mem_chainOrbits_iff.1 hp with ⟨t, rfl⟩ | ⟨j, ⟨t, rfl⟩ | ⟨t, rfl⟩ | rfl⟩
+    · exact ⟨0, by omega, horb t hfst⟩
+    · exact ⟨j, by omega, horb t (hent j)⟩
+    · exact ⟨j + 1, by omega, horb t (hexit j)⟩
+    · exact (hlv _ (by omega) (by omega) hfp.symm).elim
+  have hmc : m ∈ D.chainOrbits c := by
+    rcases hk.lt_or_eq with hkn | rfl
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 (hsymm (hent ⟨k, hkn⟩) hm)
+      exact D.negGradientFlow_entrance_mem_chainOrbits c _ t
+    · obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1
+        (hsymm (by simpa using hexit (Fin.last n)) hm)
+      exact D.negGradientFlow_exit_mem_chainOrbits c _ t
+  refine D.chainLevelPoints_eq hmc hfm fun m' hm' hfm' ↦ ?_
+  obtain ⟨k', hk', hm'k⟩ := hclass m' hm' hfm'
+  have hb := hband k hk m hm hfm
+  have hb' := hband k' hk' m' hm'k hfm'
+  obtain rfl : k' = k := by
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with h | h
+    · linarith [hle (k' + 1) k (by omega) h hk, hb'.2 (by omega), hb.1 (by omega)]
+    · linarith [hle (k + 1) k' (by omega) h hk', hb.2 (by omega), hb'.1 (by omega)]
+  exact eq_of_mem_orbit_negGradientFlow_of_apply_eq hf hm'k hm (hfm'.trans hfm.symm)
 
 end BoxChainData
 
