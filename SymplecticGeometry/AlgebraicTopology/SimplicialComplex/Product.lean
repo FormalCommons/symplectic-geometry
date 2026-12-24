@@ -9,6 +9,7 @@ public import Mathlib.Order.Hom.Lex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Product
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import SymplecticGeometry.Order.Prod.Lex.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
 import SymplecticGeometry.Data.Finset.Image
 
 /-!
@@ -16,7 +17,8 @@ import SymplecticGeometry.Data.Finset.Image
 
 Tau Ceti's ordered (staircase) product `AbstractSimplicialComplex.orderedProd K L` of complexes
 on linearly ordered vertex types lives on `α × β`, which carries only the coordinatewise partial
-order. This file relabels its vertices through `toLex`, so that the vertex type `α ×ₗ β` is
+order. This file relabels its vertices through `toLex`, as the image complex
+`AbstractSimplicialComplex.mapEquiv`, so that the vertex type `α ×ₗ β` is
 linearly ordered; on each face the lexicographic order agrees with the coordinatewise one
 (`Prod.Lex.le_of_toLex_le`). It then gives the symmetry and the associator of these products as
 simplicial maps.
@@ -262,9 +264,12 @@ variable {α β : Type*} [LinearOrder α] [LinearOrder β]
 order agrees with the coordinatewise one. -/
 def orderedProdLex (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
     AbstractSimplicialComplex (α ×ₗ β) :=
-  PreAbstractSimplicialComplex.toAbstractSimplicialComplex (α ×ₗ β)
-    ((K.orderedProd L).toPreAbstractSimplicialComplex.map toLex) fun v =>
-      ⟨{ofLex v}, (K.orderedProd L).singleton_mem (ofLex v), by simp⟩
+  (K.orderedProd L).mapEquiv toLex
+
+/-- `K.orderedProdLex L` is the image of the ordered product under the equivalence `toLex`. -/
+theorem orderedProdLex_def (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
+    K.orderedProdLex L = (K.orderedProd L).mapEquiv toLex :=
+  (rfl)
 
 variable {K : AbstractSimplicialComplex α} {L : AbstractSimplicialComplex β}
 
@@ -274,14 +279,8 @@ underlying pre-complexes. -/
 theorem orderedProdLex_toPreAbstractSimplicialComplex :
     (K.orderedProdLex L).toPreAbstractSimplicialComplex =
       K.toPreAbstractSimplicialComplex.orderedProdLex L.toPreAbstractSimplicialComplex := by
-  -- `orderedProdLex` forgets to the image of the ordered product under `toLex` by definition;
-  -- Tau Ceti's `orderedProd` is not unfolded here, so rewrite with its lemma instead.
-  have : (K.orderedProdLex L).toPreAbstractSimplicialComplex =
-      (K.orderedProd L).toPreAbstractSimplicialComplex.map toLex := by
-    ext σ
-    rfl
-  rw [this, orderedProd_toPreAbstractSimplicialComplex,
-    PreAbstractSimplicialComplex.orderedProdLex_def]
+  rw [orderedProdLex_def, toPreAbstractSimplicialComplex_mapEquiv,
+    orderedProd_toPreAbstractSimplicialComplex, PreAbstractSimplicialComplex.orderedProdLex_def]
 
 /-- A face of `K.orderedProdLex L` is a finite set whose image under `ofLex` is a face of the
 ordered product. -/

@@ -157,13 +157,22 @@ def toAddCircleHomotopy
     obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
     simp
 
+/-- The underlying continuous map of `F.toAddCircleHomotopy p`: the lift of `F`, with its
+arguments swapped, to a map on `AddCircle p × I`, with its arguments swapped back. -/
+theorem toAddCircleHomotopy_def
+    (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) :
+    (F.toAddCircleHomotopy p).toContinuousMap =
+      ((F.toContinuousMap.comp prodSwap).liftAddCircle p fun s ↦ by simpa using F.prop s).comp
+        prodSwap :=
+  (rfl)
+
 /-- At the time `s`, the homotopy `F.toAddCircleHomotopy p` sends the point `t * p` of the circle
 to `F (s, t)`. -/
 @[simp]
 theorem toAddCircleHomotopy_apply_mul
     (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) (s t : I) :
     F.toAddCircleHomotopy p (s, ((t * p : ℝ) : AddCircle p)) = F (s, t) := by
-  rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy]
+  rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy_def]
   simp
 
 /-- At the time `s`, the homotopy `F.toAddCircleHomotopy p` sends the point
@@ -180,7 +189,7 @@ theorem toAddCircleHomotopy_one_apply_coe_of_periodic
     (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) {g : ℝ × ℝ → X}
     (hg : ∀ s t, g (s, t + 1) = g (s, t)) (hF : ∀ s t : I, F (s, t) = g (s, t)) (s : I)
     (t : ℝ) : F.toAddCircleHomotopy 1 (s, (t : AddCircle (1 : ℝ))) = g (s, t) := by
-  rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy]
+  rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy_def]
   exact liftAddCircle_one_apply_coe_of_periodic (F.toContinuousMap.comp prodSwap)
     (fun s ↦ by simpa using F.prop s) (g := fun t (s : I) ↦ g (s, t)) (fun t s ↦ hg s t)
     (fun t s ↦ hF s t) t s
@@ -393,6 +402,15 @@ def cylinderSegmentHomotopy (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s,
     obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
     simp [AddCircle.ofUnitInterval_apply]
 
+/-- The underlying continuous map of `cylinderSegmentHomotopy hw hloop a b`: the lift of
+`(t, r) ↦ w (a + r (b - a), t)` to a map on `AddCircle 1 × I`, with its arguments swapped. -/
+theorem cylinderSegmentHomotopy_def (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
+    (a b : ℝ) :
+    (cylinderSegmentHomotopy hw hloop a b).toContinuousMap =
+      ((⟨fun q : I × I ↦ w (a + q.2 * (b - a), q.1), by fun_prop⟩ : C(I × I, X)).liftAddCircle 1
+        fun r ↦ by simpa using hloop _).comp ContinuousMap.prodSwap :=
+  (rfl)
+
 /-- At the time `r` and the point `t ∈ [0, 1]` of the circle, `cylinderSegmentHomotopy` is
 `w (a + r (b - a), t)`. -/
 @[simp]
@@ -400,7 +418,7 @@ theorem cylinderSegmentHomotopy_apply_coe (hw : Continuous w) (hloop : ∀ s, w 
     (a b : ℝ) (r t : I) :
     cylinderSegmentHomotopy hw hloop a b (r, ((t : ℝ) : AddCircle (1 : ℝ))) =
       w (a + r * (b - a), t) := by
-  rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy]
+  rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy_def]
   simp
 
 /-- At the time `r`, `cylinderSegmentHomotopy hw hloop a b` is the loop of `w` at the height
@@ -419,7 +437,7 @@ theorem cylinderSegmentHomotopy_apply_coe_of_periodic (hw : Continuous w)
     (hloop : ∀ s, w (s, 0) = w (s, 1)) (hper : ∀ s t, w (s, t + 1) = w (s, t)) (a b : ℝ) (r : I)
     (t : ℝ) :
     cylinderSegmentHomotopy hw hloop a b (r, (t : AddCircle (1 : ℝ))) = w (a + r * (b - a), t) := by
-  rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy]
+  rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy_def]
   exact ContinuousMap.liftAddCircle_one_apply_coe_of_periodic _ _
     (g := fun t (r : I) ↦ w (a + r * (b - a), t)) (fun t r ↦ hper _ t) (fun _ _ ↦ by simp) t r
 
