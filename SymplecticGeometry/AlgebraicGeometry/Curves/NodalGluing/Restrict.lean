@@ -21,9 +21,10 @@ It is the curve made of the components of `S` and the nodes between them; Tau Ce
 `TauCeti.NodalGluing.FlagPairData.deleteComponent` is the case of the complement of one
 component, up to the choice of index types.
 
-The flag points of the restriction are flag points of `d`, and two points on components of `S`
-are glued by the restriction exactly when they are glued by `d`. The Serre graph of the
-restriction is the subgraph of `serreGraph d` induced on `S`
+The flag points of the restriction are the flag points of `d` of the flag pairs with both
+components in `S` (`TauCeti.NodalGluing.mem_flagPointSet_restrict_iff`), and two points on
+components of `S` are glued by the restriction exactly when they are glued by `d`. The Serre
+graph of the restriction is the subgraph of `serreGraph d` induced on `S`
 (`TauCeti.NodalGluing.serreGraphRestrictIso`). So when the Serre graph of `d` is a tree and `S`
 is convex and nonempty, the Serre graph of the restriction is a tree, and when `S` is convex the
 paths of the restriction between components of `S` cross the same branches as those of `d`,
@@ -132,13 +133,26 @@ theorem sigmaMap_flagPoint_restrict (p : {f : Flag // d.fst f ∈ S ∧ d.snd f 
       Sigma.map_mk]
     rfl
 
+/-- **The flag points of the restriction.** A point on a component of `S` is a flag point of the
+restriction exactly when, in `d`, it is a flag point of a flag pair with both components in
+`S`. -/
+theorem mem_flagPointSet_restrict_iff {y : Σ i : S, X i} :
+    y ∈ flagPointSet (d.restrict S) ↔ ∃ p : Flag × Bool, (d.fst p.1 ∈ S ∧ d.snd p.1 ∈ S) ∧
+      flagPoint d p = Sigma.map Subtype.val (fun _ ↦ id) y := by
+  rw [flagPointSet_eq_range]
+  constructor
+  · rintro ⟨q, rfl⟩
+    exact ⟨(q.1.val, q.2), q.1.property, (sigmaMap_flagPoint_restrict q).symm⟩
+  · rintro ⟨p, hp, hpy⟩
+    exact ⟨(⟨p.1, hp⟩, p.2), Sigma.map_val_injective ((sigmaMap_flagPoint_restrict _).trans hpy)⟩
+
 /-- A flag point of the restriction is a flag point of `d`. -/
 theorem sigmaMap_mem_flagPointSet_of_mem_flagPointSet_restrict
     {y : Σ i : S, X i} (hy : y ∈ flagPointSet (d.restrict S)) :
     Sigma.map Subtype.val (fun _ ↦ id) y ∈ flagPointSet d := by
-  rw [flagPointSet_eq_range] at hy ⊢
-  obtain ⟨p, rfl⟩ := hy
-  exact ⟨_, (sigmaMap_flagPoint_restrict p).symm⟩
+  obtain ⟨p, -, hpy⟩ := mem_flagPointSet_restrict_iff.1 hy
+  rw [flagPointSet_eq_range]
+  exact ⟨p, hpy⟩
 
 /-- **Restricting does not change the gluing of the remaining points.** Two points on components
 of `S` are the two points of a flag pair of the restriction exactly when they are the two points

@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.RightInverse
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The flat and model `∂̄` and `∂` on `StdSpace ι`
@@ -226,13 +227,12 @@ theorem flatDbar_eq_zero_iff (f : StdSpace ι → ℂ) (z : StdSpace ι) :
       ∀ v, fderiv ℝ f z (stdComplexStructure ι v) = Complex.I * fderiv ℝ f z v := by
   have h := (stdComplexStructure ι).constSmooth.dbarFunction_eq_zero_iff f z
   simp only [mvfderiv_eq_fderiv, smul_eq_mul, ContinuousLinearMap.comp_apply,
-    dbarFunction_eq_flatDbar_comp, ContinuousLinearMap.ext_iff] at h
+    dbarFunction_eq_flatDbar_comp, ContinuousLinearMap.ext_iff, ContinuousLinearEquiv.coe_coe,
+    NormedSpace.fromTangentSpace_apply] at h
   rw [ContinuousLinearMap.ext_iff]
   refine h.trans (forall_congr' fun v ↦ ?_)
-  -- `v` lies in the type synonym `TangentSpace _ z`, so the lemmas take it explicitly.
-  simp only [ContinuousLinearEquiv.coe_coe, NormedSpace.fromTangentSpace_apply,
-    AlmostComplexStructure.constSmooth_apply _ z v,
-    NormedSpace.fromTangentSpace_apply (𝕜 := ℝ) z ((stdComplexStructure ι).toLinearMap v)]
+  -- `v` lies in the type synonym `TangentSpace _ z`, so the lemma takes it explicitly.
+  simp only [AlmostComplexStructure.constSmooth_apply _ z v]
 
 /-- The flat `∂̄` is additive on functions differentiable at `z`. -/
 theorem flatDbar_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)

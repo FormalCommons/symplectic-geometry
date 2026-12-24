@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
 public import TauCeti.Geometry.Symplectic.Liouville.Radial.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Volume
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The one-form of a family of weights on the standard model
@@ -168,7 +169,7 @@ theorem mpullback_weightRotation_weightOneForm (k θ : ι → ℝ) :
       (R z).y j = Real.sin (θ j) * z.x j + Real.cos (θ j) * z.y j := by
     simp [R]
   refine SmoothBundleForm.ext fun z v ↦ ?_
-  rw [SmoothForm.mpullback_apply, weightOneForm_apply, weightOneForm_apply, mfderiv_eq_fderiv]
+  rw [SmoothForm.mpullback_apply, weightOneForm_apply, weightOneForm_apply, mfderiv_eq_fderiv']
   -- The pulled-back map is `R` written as a function, so its derivative is `R`.
   change ∑ j, k j * ((R z).x j * (fderiv ℝ R z (v 0)).y j -
     (R z).y j * (fderiv ℝ R z (v 0)).x j) = _

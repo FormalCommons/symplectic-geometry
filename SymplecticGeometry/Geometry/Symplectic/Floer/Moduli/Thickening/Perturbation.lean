@@ -61,6 +61,10 @@ punctured domain of `D`.
   `D` that is not a cylinder, the reading `segmentSphereTerm` of the pullback: zero unless `v`
   lies in the segment, and otherwise the pullback at the same point of the segment.
 
+The reading on a sphere of a family that depends smoothly on a point of `M`, on each component of
+the segment, is smooth on every component of `D`
+(`SymplecticGeometry.Floer.TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle`).
+
 Each term agrees with the pullback along `segmentMap`
 (`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_apply_of_mem`,
 `SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation_of_mem`), vanishes off the segment
@@ -204,6 +208,33 @@ theorem segmentCylinderTerm_smul (c : ℝ) (i : Fin (D.length + 1)) (p : ℝ × 
     D.segmentCylinderTerm h (fun z ↦ c • f z) i p = c • D.segmentCylinderTerm h f i p := by
   rw [segmentCylinderTerm_def, segmentCylinderTerm_def, segmentSphereTerm_smul,
     LinearMap.smul_comp]
+
+open scoped TauCeti.ComplexManifold in
+/-- **The reading on a sphere of a smooth family is smooth.** Let `f q` be a family of linear
+maps on the segment for each point `q` of a manifold `M`, with values in the tangent space of `M`
+at `q`, such that on each component `c` of the segment the map sending a tangent vector `w` at
+`z` and a point `q` of `M` to `f q` at the point `z` of `c`, applied to `w`, is `C^n` from
+`T(OnePoint ℂ) × M` to `TM`. Then on every component `v` of `D` the same holds for the reading
+`segmentSphereTerm` of `f q` on `v`: on the segment it is `f q`, and off it it is zero. -/
+theorem contMDiff_segmentSphereTerm_tangentBundle
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCorners ℝ F F}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace F M] [IsManifold I 1 M] {n : WithTop ℕ∞}
+    (f : ∀ q : M, ∀ z : Σ _ : (D.segment a b h).V, OnePoint ℂ,
+      TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I q)
+    (hf : ∀ c : D.segmentSet a b, ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent n
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
+        (⟨p.2, f p.2 ⟨c, p.1.proj⟩ p.1.snd⟩ : TangentBundle I M))
+    (v : D.V) :
+    ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent n
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
+        (⟨p.2, D.segmentSphereTerm h (f p.2) v p.1.proj p.1.snd⟩ : TangentBundle I M) := by
+  by_cases hv : v ∈ D.segmentSet a b
+  · refine (hf ⟨v, hv⟩).congr fun p ↦ ?_
+    rw [segmentSphereTerm_of_mem _ hv]
+  · refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).congr
+      fun p ↦ ?_
+    rw [segmentSphereTerm_of_notMem _ hv]
+    simp only [Function.comp_apply, Bundle.zeroSection, LinearMap.zero_apply]
 
 end TrajectoryDomain
 
