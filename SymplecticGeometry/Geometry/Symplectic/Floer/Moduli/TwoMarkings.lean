@@ -603,8 +603,9 @@ theorem exists_hom_toPreTrajectory_apply_marking_point_inr
         f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e₀)
           (Quotient.mk _ (C.marking.point (.inr (e₀ j))))) =
           Quotient.mk _ (x.marking.point (.inr j)) := by
-      rw [show (Sum.inr (e₀ j) : Fin 2 ⊕ Fin k) = markLabelEmbedding e₀ (.inr j) from rfl,
-        TreeCurve.contraction_mk_marking_point,
+      have hl : markLabelEmbedding e₀ (.inr j) = .inr (e₀ j) := by
+        rw [Function.Embedding.coe_sumMap, Sum.map_inr]
+      rw [← hl, TreeCurve.contraction_mk_marking_point,
         TreeCurve.Iso.gluedCurveHomeomorph_mk_marking_point, marking_markedDomain]
     rw [← NodalGluing.Marking.mk_eq_mk_point_iff, ← hmark f₂, ← hj, ← hg,
       ← NodalGluing.AuxiliaryIso.coe_toIso,
