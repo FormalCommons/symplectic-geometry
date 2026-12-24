@@ -47,6 +47,8 @@ The structure gathers what the earlier files prove of the universal curve:
   `nodeLocus L`, and its nodes are the points of `nodeLocus L`.
 * `SymplecticGeometry.StableCurve.nodalCurveFamily_verticalSpace`: its vertical spaces are the
   kernels of the derivative of `proj` on the smooth locus.
+* `SymplecticGeometry.StableCurve.isNodeChart_nodalCurveFamily_iff`: its node charts are the
+  node charts of `proj` with the smooth locus `curveSmoothLocus L`.
 
 ## References
 
@@ -135,6 +137,20 @@ theorem nodalCurveFamily_verticalStructure_apply (y : curveSmoothLocus L)
       (curveSmoothLocusVerticalStructure y ⟨v, (nodalCurveFamily_verticalSpace L y).le v.property⟩ :
         TangentSpace (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ)) y) :=
   (rfl)
+
+variable {L} in
+/-- **The node charts of the universal curve.** A map is a node chart of the universal curve, as
+a family of nodal curves, exactly when it is a node chart of `proj` with the smooth locus
+`curveSmoothLocus L` and the complex structures `curveSmoothLocusVerticalStructure` of its
+fibres. -/
+theorem isNodeChart_nodalCurveFamily_iff {x : Moduli (Option L)} {U : Set (Moduli (Option L))}
+    {V : Set (Moduli L)} {t : Moduli L → ℂ} {φ : Moduli (Option L) → Moduli L × ℂ × ℂ} :
+    IsNodeChart 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (nodalCurveFamily L).proj
+        (nodalCurveFamily L).incl (nodalCurveFamily L).verticalStructure x U V t φ ↔
+      IsNodeChart 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out)
+        ((↑) : curveSmoothLocus L → Moduli (Option L)) curveSmoothLocusVerticalStructure
+        x U V t φ :=
+  Iff.rfl
 
 end SymplecticGeometry.StableCurve
 
