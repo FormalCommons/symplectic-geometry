@@ -65,6 +65,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 * `SymplecticGeometry.PLCell.coe_stdSimplexCongr`,
   `SymplecticGeometry.PLCell.coe_coe_stdSimplexCongr_idxIso_apply`: the maps of points and of
   indices of `stdSimplexCongr`.
+* `SymplecticGeometry.PLCell.e_symm_stdSimplexCongr_apply_val`: in barycentric coordinates,
+  `stdSimplexCongr e` pushes the weights forward along `e`.
 
 ## References
 

@@ -289,13 +289,15 @@ theorem coe_coe_stdSimplexFaceIso_idxIso_symm_apply (V : (stdSimplex ι).Idx)
   (rfl)
 
 /-- The isomorphism of standard simplices along an equivalence `e : ι ≃ κ` of vertex types is
-the isomorphism `Iso.ofVertexEquiv` given by `e` and the order isomorphism of strata of
+the isomorphism `Iso.ofVertexEquiv e h hg`, for every order isomorphism of strata `h` with the
+compatibility `hg`; for instance `h` may be the order isomorphism of strata of
 `stdSimplexCongr e`, which takes images under `e`. -/
 theorem stdSimplexCongr_eq_ofVertexEquiv {κ : Type u} [LinearOrder κ] [Fintype κ] [Nonempty κ]
-    (e : ι ≃ κ) :
-    stdSimplexCongr e = Iso.ofVertexEquiv e (stdSimplexCongr e).idxIso fun _ _ =>
-      Iso.map_mem_subcomplex_iff (stdSimplexCongr e) (e_symm_stdSimplexCongr_apply_val e) rfl :=
-  Iso.eq_ofVertexEquiv (stdSimplexCongr e) e (e_symm_stdSimplexCongr_apply_val e)
+    (e : ι ≃ κ) (h : (stdSimplex ι).Idx ≃o (stdSimplex κ).Idx)
+    (hg : ∀ s σ, σ.map e.toEmbedding ∈ (stdSimplex κ).subcomplex (h s) ↔
+      σ ∈ (stdSimplex ι).subcomplex s) :
+    stdSimplexCongr e = Iso.ofVertexEquiv e h hg :=
+  Iso.eq_ofVertexEquiv e h hg _ (e_symm_stdSimplexCongr_apply_val e)
 
 /-- At the top stratum, the isomorphism from the face of the standard simplex on `ι` to the
 standard simplex on the set of all vertices, followed by the isomorphism along the equivalence of

@@ -320,12 +320,11 @@ theorem ofVertexEquiv_idxIso : Iso.idxIso (ofVertexEquiv g h hg) = h :=
   (rfl)
 
 /-- An isomorphism of cells `f` that an equivalence of vertices `g` realizes is the isomorphism
-`ofVertexEquiv` given by `g` and the order isomorphism of strata of `f`, whose hypothesis then
-holds by `map_mem_subcomplex_iff`. -/
-theorem eq_ofVertexEquiv (f : X ⟶ Y) (g : X.triangulation.ι ≃ Y.triangulation.ι)
+`ofVertexEquiv g h hg`, for every order isomorphism of strata `h` with the compatibility `hg`. -/
+theorem eq_ofVertexEquiv (f : X ⟶ Y)
     (hf : ∀ x, (Y.triangulation.e.symm (f x)).val =
       Finsupp.mapDomain g (X.triangulation.e.symm x).val) :
-    f = ofVertexEquiv g f.idxIso fun _ _ => map_mem_subcomplex_iff (φ := g.toEmbedding) f hf rfl :=
+    f = ofVertexEquiv g h hg :=
   ConcreteCategory.hom_ext _ _ fun x => Y.triangulation.e.symm.injective <| Subtype.ext <| by
     rw [hf, e_symm_ofVertexEquiv_apply_val]
 
