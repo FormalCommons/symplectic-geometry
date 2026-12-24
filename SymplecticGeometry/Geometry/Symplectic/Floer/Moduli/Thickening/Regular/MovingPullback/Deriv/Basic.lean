@@ -401,33 +401,37 @@ theorem hasDerivAt_movingPullback_sub {F : Type*} [NormedAddCommGroup F] [Normed
             ℂ →L[ℝ] E))) 0 0 := by
     set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
       fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-    -- The readings of the three terms at time `τ`, as linear maps of the vector. For `Lm` and
-    -- `Lf` the linearity is checked on each tangent vector, through the linearity of `T (γ τ)`;
-    -- `Lk` is `compMarkTermLinearMap` at `T (γ τ)`.
+    -- The readings of the three terms at time `τ`, as linear maps of the vector: the moving
+    -- term (`movingPullbackLinearMap`) and the frozen term (`CurveChart.pullbackₗ` after the
+    -- perturbation) made continuous and followed by `T (γ τ)`, and `compMarkTermLinearMap` at
+    -- `T (γ τ)`.
     let Lm : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-      { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-          (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ))
-        map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [movingPullback_add]
-          exact map_add (T (γ τ)) _ _
-        map_smul' := fun a f ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [movingPullback_smul]
-          exact map_smul (T (γ τ)) a _ }
+      (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
+        LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+        x.movingPullbackLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
     let Lf : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-      { toFun := fun f ↦ T (γ τ) ∘L LinearMap.toContinuousLinearMap
-          (α.val.2.chart.pullback (α.val.2.perturbation f).val (x.φ α) (fun _ ↦ γ τ) z)
-        map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [map_add, Submodule.coe_add, CurveChart.pullback_add]
-          exact map_add (T (γ τ)) _ _
-        map_smul' := fun a f ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
-          exact map_smul (T (γ τ)) a _ }
+      (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
+        LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
+        α.val.2.chart.pullbackₗ (x.φ α) (fun _ ↦ γ τ) z ∘ₗ
+        (α.val.2.chart.perturbationForms I M).subtype ∘ₗ α.val.2.perturbation
     let Lk : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
       x.compMarkTermLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z
     have hL (τ : ℝ) (f : α.val.2.E) : (Lm τ - (Lf τ + Lk τ)) f =
-        Lm τ f - (Lf τ f + (T (γ τ) ∘L
-          x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) : ℂ →L[ℝ] E)) :=
-      congrArg (fun g ↦ Lm τ f - (Lf τ f + g)) (x.compMarkTermLinearMap_apply w α _ _ _ z f)
+        (T (γ τ) ∘L LinearMap.toContinuousLinearMap
+            (x.movingPullback w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)) :
+            ℂ →L[ℝ] E) -
+          ((T (γ τ) ∘L LinearMap.toContinuousLinearMap
+              (α.val.2.chart.pullback (α.val.2.perturbation f).val (x.φ α) (fun _ ↦ γ τ) z) :
+              ℂ →L[ℝ] E) +
+            (T (γ τ) ∘L
+              x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :
+              ℂ →L[ℝ] E)) := by
+      rw [← movingPullbackLinearMap_apply, ← CurveChart.pullbackₗ_apply,
+        ← compMarkTermLinearMap_apply]
+      -- What is left is `LinearMap.comp_apply` and `ContinuousLinearMap.compL_apply` on `Lm`, `Lf`
+      -- and `Lk`; `rw` and `simp` do not match the inner compositions, whose types are tangent
+      -- spaces.
+      rfl
     have hL0 : Lm 0 - (Lf 0 + Lk 0) = 0 := by
       ext f : 1
       rw [hL]
