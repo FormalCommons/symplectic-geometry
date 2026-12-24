@@ -621,8 +621,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   pushing forward along the associator and the symmetry of MF-sets, built
   from `PLCell.prodAssoc`, `PLCell.prodComm` and the transport of
   orientations of `ChainModel/IsoOrientation/Prod.lean`.
-- `MFSet.IsSaturated`, `MFSet.exists_saturated_embedding`, and
-  `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.4), canonical: it does
+- `MFSet.IsSaturated` (in `ChainModel/MFSet/Saturated.lean`),
+  `MFSet.exists_saturated_embedding`, and `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.4), canonical: it does
   not depend on the morphism from the simplicial MF-set.
 
 ### `AlgebraicTopology/ChainModel/CircleMFSet.lean`
