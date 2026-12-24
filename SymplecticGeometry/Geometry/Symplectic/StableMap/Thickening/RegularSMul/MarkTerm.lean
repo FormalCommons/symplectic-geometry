@@ -27,9 +27,9 @@ of the data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 
 ## Main results
 
-* `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_smul_φ`: the real derivative of
-  `((γ • x).presentation α).φ` is that of `(x.presentation α).φ` followed by that of `ε`, the chain
-  rule for `(x.presentation α).φ.trans ε`.
+* `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_smul_φ`, the case `d = x.presentation α` of
+  `SymplecticGeometry.CurveChart.Presentation.mfderiv_smul_φ`: the real derivative of
+  `((γ • x).presentation α).φ` is that of `(x.presentation α).φ` followed by that of `ε`.
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markDirection_apply`: each entry of the motion of
   the extra marks of `γ • x` is the corresponding entry for `x` moved by the real derivative of `ε`
   at the image of the mark under `(x.presentation α).φ`. The mark correction and the displacement of
@@ -102,12 +102,8 @@ theorem mfderiv_smul_φ (z : Σ i, x.curve.X i) :
       ((α.val.chart.fibreIso (γ α) (x.presentation α).b).toIso.realMFDeriv
           ((x.presentation α).φ z)).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) := by
-  rw [smul_presentation, CurveChart.Presentation.φ_smul, AuxiliaryIso.mfderiv_trans,
-      Iso.realMFDeriv_def]
-  -- `rfl`: `Iso.realMFDeriv` types its codomain as the tangent space at the component point
-  -- `(e z).2`, while `mfderiv` on the sigma type uses the tangent space at `e z`. Both are `ℂ`,
-  -- so the two sides agree only once `TangentSpace` is unfolded.
-  rfl
+  rw [smul_presentation]
+  exact (x.presentation α).mfderiv_smul_φ (γ α) z
 
 variable [FiniteDimensional ℝ F]
 
