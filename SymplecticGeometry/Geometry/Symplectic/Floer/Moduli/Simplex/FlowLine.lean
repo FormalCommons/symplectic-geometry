@@ -374,6 +374,25 @@ theorem endVertex_eq_endVertex_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
   rw [val_endVertex ℓ₁ 0, val_endVertex ℓ₂ 0]
   exact congrArg Finset.card (Finset.filter_congr fun k _ ↦ h k)
 
+/-- In a family of flow lines whose end vertex is that at `τ₀` near `τ₀`, a coordinate equal to
+`1` at `τ₀` is `1` on every line near `τ₀`, at every time. -/
+theorem eventually_apply_eq_one {X : Type*} [TopologicalSpace X] {ℓ : X → SimplexFlowLine n}
+    {τ₀ : X} (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) {k : Fin n}
+    (hk : ℓ τ₀ 0 k = 1) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 1 := by
+  filter_upwards [he] with τ hτ s
+  rwa [apply_eq_one_iff, endVertex_eq_endVertex_iff.1 hτ]
+
+/-- In a family of flow lines whose start vertex is that at `τ₀` near `τ₀`, a coordinate equal
+to `0` at `τ₀` is `0` on every line near `τ₀`, at every time. -/
+theorem eventually_apply_eq_zero {X : Type*} [TopologicalSpace X] {ℓ : X → SimplexFlowLine n}
+    {τ₀ : X} (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) {k : Fin n}
+    (hk : ℓ τ₀ 0 k = 0) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 0 := by
+  have h0 (τ : X) : 0 ≤ ℓ τ 0 k := ((ℓ τ).apply_mem_Icc 0 k).1
+  filter_upwards [hs] with τ hτ s
+  have h := startVertex_eq_startVertex_iff.1 hτ k
+  rw [(h0 τ).lt_iff_ne', (h0 τ₀).lt_iff_ne', ne_eq, ne_eq, not_iff_not] at h
+  rw [apply_eq_zero_iff, h, hk]
+
 /-- Each point of a flow line has a positive barycentric coordinate (`simplexCoordsToBary`) at the
 start vertex of the line. -/
 theorem simplexCoordsToBary_startVertex_pos (ℓ : SimplexFlowLine n) (s : ℝ) :
