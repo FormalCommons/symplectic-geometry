@@ -17,7 +17,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Transport
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 import SymplecticGeometry.Algebra.Torsor.Sigma
-import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.CylinderIndex
+import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Transport
 import TauCeti.Algebra.Order.ToIntervalMod
 import TauCeti.Geometry.Symplectic.ExistsCompatible
