@@ -86,9 +86,10 @@ namespace ThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
-  {x y : ThickenedTrajectory σ p q h 𝔰 A}
+  {x y : ThickenedTrajectory σ p q β h 𝔰 A}
 
 /-- **The derivative in the marks through an isomorphism.** For an isomorphism `e : x.Iso y` of
 thickened trajectories, a datum `α`, a relative form `η` of the chart of `α` and an unfolding `w`

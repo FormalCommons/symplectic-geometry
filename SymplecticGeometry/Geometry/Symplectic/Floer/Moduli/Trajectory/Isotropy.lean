@@ -16,7 +16,7 @@ import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 /-!
 # The isotropy group of a pre-trajectory
 
-The map `w = (u, t, ℓ(s))` of a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ p q` is
+The map `w = (u, t, ℓ(s))` of a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ γx γy β` is
 defined on the punctured domain only. Tau Ceti's isotropy groups
 `TauCeti.NodalGluing.AuxiliaryAut.isotropy` take maps on the normalization of a curve, so the map
 `w` is extended there by a value `y₀` at the other points. The isotropy group of that extension
@@ -93,8 +93,10 @@ open scoped Manifold
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : PreTrajectory σ p q)
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : PreTrajectory σ γx γy β)
 
 open scoped ContDiff
 

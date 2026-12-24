@@ -220,14 +220,15 @@ namespace Trajectory
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 /-- On a compact manifold, the integrals over `ℝ × [0, 1]` of the curvature of the perturbation
 `K = G dt` of each cylinder of a Floer trajectory `x`, along the map `x.cylinderMap i` of that
 cylinder, add up to at most `σ.variation` in absolute value. -/
 theorem abs_sum_setIntegral_hamiltonianCurvature_le_variation [CompactSpace M]
-    (x : Trajectory σ p q) :
+    (x : Trajectory σ γx γy β) :
     |∑ i, ∫ z in univ ×ˢ Icc 0 1,
       ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) z
         (x.cylinderMap i z)| ≤ σ.variation :=

@@ -53,9 +53,12 @@ namespace MarkedTrajectory
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] [T2Space M]
-  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {ι : Type*} {l : Filter ι}
-  {xs : ι → MarkedTrajectory σ p q r} {x : MarkedTrajectory σ p q r}
+  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+    {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ} {ι : Type*} {l : Filter ι}
+  {xs : ι → MarkedTrajectory σ γx γy β r} {x : MarkedTrajectory σ γx γy β r}
   {u : ι → StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))}
   {y : ι → M × AddCircle (1 : ℝ) × orderPolytope (Fin n)}
 

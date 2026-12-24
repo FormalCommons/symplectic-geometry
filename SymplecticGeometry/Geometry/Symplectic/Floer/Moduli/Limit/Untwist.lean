@@ -44,7 +44,7 @@ structures, with a seam:
   `Floer.untwistStructure hc hX J`; `Floer.tames_untwistStructure`: a symplectic `σ` tames
   `Floer.untwistStructure hc hX J t` at `y` when it tames `J t` at `φ_{0, t} y`.
 * `Floer.eventually_forall_untwist_mem`: if the loops of `u` converge to the loop of a
-  contractible `1`-periodic orbit `x`, then `v (s, t) → x 0` uniformly in `t ∈ [0, 1]`.
+  `1`-periodic orbit `x`, then `v (s, t) → x 0` uniformly in `t ∈ [0, 1]`.
 * `Floer.floerEnergyDensity_eq_eval₂_untwist`: for symplectic `σ`, the Floer energy density of `u`
   is the area density `σ(∂ₛ v, ∂ₜ v)` of `v`.
 * `Floer.continuousOn_almostComplexInChartAt_untwistStructure`: if `J` is continuous in the chart
@@ -200,12 +200,12 @@ theorem tames_untwistStructure [I.Boundaryless] (hσ : σ.IsSymplectic)
   hσ.tames_transport_timeDependentFlowMFDerivEquiv_symm hH hc hX 0 t y hJ
 
 /-- **The limit at the fixed point.** If the loops `t ↦ u (s, t)` of a continuous `u` converge along
-a filter `l` to the loop of a contractible `1`-periodic solution `x`, then the untwisted map
+a filter `l` to the loop of a `1`-periodic solution `x`, then the untwisted map
 converges to `x 0` along `l`, uniformly in `t ∈ [0, 1]`: every neighbourhood of `x 0` eventually
 contains `v (s, t)` for all `t ∈ [0, 1]`. -/
 theorem eventually_forall_untwist_mem {u : ℝ × ℝ → M} (hu : Continuous u) {l : Filter ℝ}
-    (x : contractiblePeriodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
-    (hlim : Tendsto (cylinderLoops u hu) l (𝓝 (orbitLoop x).toContinuousMap)) :
+    (x : periodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
+    (hlim : Tendsto (cylinderLoops u hu) l (𝓝 (periodicSolutionLoop x).toLoop.toContinuousMap)) :
     ∀ W ∈ 𝓝 (x.val 0), ∀ᶠ s in l, ∀ t ∈ Icc (0 : ℝ) 1, untwist σ H u (s, t) ∈ W := by
   have hv := continuous_untwist hc hX hu
   have hw : Continuous fun z : ℝ × ℝ ↦
@@ -215,7 +215,8 @@ theorem eventually_forall_untwist_mem {u : ℝ × ℝ → M} (hu : Continuous u)
   have hloops : cylinderLoops _ hw = cylinderLoops u hu :=
     ContinuousMap.ext fun s ↦ ContinuousMap.ext fun t ↦ by
       simp only [cylinderLoops_apply, timeDependentFlowOf_untwist hc hX]
-  rw [← hloops, tendsto_cylinderLoops_timeDependentFlowOf_orbitLoop_iff hc hX 0 hv hw] at hlim
+  rw [← hloops, ← timeDependentFlowPathHomeomorph_const_eq_toLoop_periodicSolutionLoop hc hX 0 x,
+    tendsto_cylinderLoops_timeDependentFlowOf_iff hc hX 0 hv hw] at hlim
   intro W hW
   obtain ⟨V, hVW, hV, hxV⟩ := mem_nhds_iff.1 hW
   have hmem : ∀ᶠ s in l, MapsTo (cylinderLoops (untwist σ H u) hv s) univ V :=

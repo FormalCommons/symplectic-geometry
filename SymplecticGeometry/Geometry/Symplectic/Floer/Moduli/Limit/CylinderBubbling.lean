@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRegular
 # Convergence off bubbling points on the cylinders of a sequence of trajectories
 
 Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M` with a closed
-nondegenerate two-form `ω`, and let `x_ν` be Floer trajectories of type `(σ, p, q_ν)` with
+nondegenerate two-form `ω`, and let `x_ν` be Floer trajectories of type `(σ, γx, γy ν, β ν)` with
 energies `Trajectory.energy` at most `E₀`. For every `ν` pick a cylinder `i_ν` of `x_ν` and a
 shift `c_ν`, and look at the shifted cylinder maps `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)`.
 This file proves that, with a threshold `δ > 0` chosen before the sequence, along a subsequence the
@@ -71,14 +71,18 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   [T2Space M] {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
-  {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {F : Type*}
+      [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
 /-- The energy density of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
 trajectory, for the Hamiltonian along the shifted flow line, is integrable over the strip
 `ℝ × [0, 1)`, and its integral there is at most the energy of the trajectory. -/
 theorem integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy
-    (hω : ω.IsClosed) {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+    (hω : ω.IsClosed)
+    {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+    (x : Trajectory σ γx γy β)
     (i : Fin (x.domain.length + 1)) (c : ℝ) :
     IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
         (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
@@ -122,8 +126,9 @@ be a compact boundaryless Hausdorff manifold with a closed two-form `ω`, `σ` a
 data over the `n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. There is a
 threshold `δ > 0` with the following property.
 
-Let `x_ν` be trajectories of type `(σ, p, q_ν)` with energies at most `E₀`, and for every `ν` let
-`i_ν` be a cylinder of `x_ν` and `c_ν` a real. Write `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)`
+Let `x_ν` be trajectories of type `(σ, γx, γy ν, β ν)` with energies at most `E₀`, and for every `ν`
+let `i_ν` be a cylinder of `x_ν` and `c_ν` a real. Write
+`u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)`
 for the shifted cylinder maps and `K_ν (s, t) = σ.flowLineHamiltonian ℓ_ν (c_ν + s, t)` for the
 Hamiltonians along the shifted flow lines, `ℓ_ν` being the flow line of the cylinder `i_ν`. Then
 there are a subsequence, a flow line `ℓ` of the simplex whose starting point `ℓ 0` is the limit of
@@ -147,8 +152,10 @@ translates `Z + (0, k)` of `Z`, along the subsequence
 The threshold depends on `σ` and on the auxiliary map `e`, and not on the trajectories. -/
 theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset
     (hω : ω.IsClosed) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ > 0, ∀ ⦃q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))⦄
-      ⦃x : (k : ℕ) → Trajectory σ p (q k)⦄ ⦃i : (k : ℕ) → Fin ((x k).domain.length + 1)⦄
+    ∃ δ > 0, ∀
+      ⦃γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)⦄
+      ⦃x : (k : ℕ) → Trajectory σ γx (γy k) (β k)⦄ ⦃i : (k : ℕ) → Fin ((x k).domain.length + 1)⦄
       ⦃c : ℕ → ℝ⦄ ⦃E₀ : ℝ⦄, (∀ k, (x k).energy ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
         (m : ℝ × ℝ → ℝ),
@@ -197,7 +204,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
   obtain ⟨δ, hδ, h⟩ :=
     exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset
       σ he he_inj hU hCU hC hφ hφC
-  refine ⟨δ, hδ, fun q x i c E₀ hE ↦ ?_⟩
+  refine ⟨δ, hδ, fun γy β x i c E₀ hE ↦ ?_⟩
   -- The parameters of the shifted cylinders.
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
   have hbd (k : ℕ) := integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy

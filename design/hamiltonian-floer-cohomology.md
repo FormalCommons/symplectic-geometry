@@ -1290,8 +1290,9 @@ Building issue 6 builds on the weighted realization of *Floer
 trajectories* (`Thickening/Regular/Sobolev/`, its subsection *The
 comparison with weighted Sobolev spaces*) and adds only its index, as the
 approving review of #23871 asks. Below, `x : Floer.ThickenedTrajectory σ p
-q h 𝔰 I` with `σ : JHSimplex ω n`, so `p` and `q` are the capped ends at
-$s=+\infty$ and $s=-\infty$, and the exponent of the Sobolev spaces is
+q β h 𝔰 I` with `σ : JHSimplex ω n`, so `p` and `q` are the capped ends at
+$s=+\infty$ and $s=-\infty$, `β : CylinderClass` goes from the loop of
+`q.solution` to that of `p.solution`, and the exponent of the Sobolev spaces is
 written `r`, `2 < r < ∞`, as `p` is taken.
 
 **The operator.** The theorem is about `x.sobolevL w Φ 𝒜 κ r` itself, for

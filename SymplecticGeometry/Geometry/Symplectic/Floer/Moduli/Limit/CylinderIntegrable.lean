@@ -53,8 +53,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   [T2Space M]
-  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+    {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : Trajectory σ γx γy β)
 
 /-- **Finite energy at the positive end of a cylinder.** On a closed manifold with a closed
 two-form `ω`, the Floer energy density of the map of the cylinder `i` of a trajectory is
@@ -79,8 +82,8 @@ theorem eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc (hω : ω.IsClos
       ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
     (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ v)
     ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun s hs t _ ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2.1
-    (x.tendsto_cylinderLoops_atTop i)).congr_fun
+    (fun s hs t _ ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2
+    (by rw [← PreTrajectory.loop_def]; exact x.tendsto_cylinderLoops_atTop i)).congr_fun
     (fun z hz ↦ ((ha z.1 (hs₀.trans hz.1)).2 z.2).symm)
     (measurableSet_Ici.prod measurableSet_Icc)
 
@@ -107,8 +110,8 @@ theorem eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc (hω : ω.IsClos
       ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
     (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ v)
     ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun s hs t _ ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2.1
-    (x.tendsto_cylinderLoops_atBot i)).congr_fun
+    (fun s hs t _ ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2
+    (by rw [← PreTrajectory.loop_def]; exact x.tendsto_cylinderLoops_atBot i)).congr_fun
     (fun z hz ↦ ((ha z.1 (hz.1.trans hs₀)).2 z.2).symm)
     (measurableSet_Iic.prod measurableSet_Icc)
 

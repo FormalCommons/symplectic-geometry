@@ -90,6 +90,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
   {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
@@ -100,7 +101,7 @@ change under the relabelling by `γ`, written with the expanded fields of `γ �
 `ThickenedTrajectory.smul` and of `ThickenedTrajectory.cylinderPerturbation_smul`. -/
 private theorem cylinderPerturbation_reindex_trans_fibreIso
     (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     α.val.2.cylinderPerturbation (x.start_lt_stop α)
         ((x.marking α).reindex (Equiv.sumCongr (Equiv.refl _) (γ α).symm).toEmbedding)
@@ -121,7 +122,7 @@ change under the relabelling by `γ`, written with the expanded fields of `γ �
 `ThickenedTrajectory.smul` and of `ThickenedTrajectory.spherePerturbation_smul`. -/
 private theorem spherePerturbation_reindex_trans_fibreIso
     (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A) (e : α.val.2.E) (u : x.domain.punctured → M)
     {v : x.domain.V} (hv : v ∉ Set.range x.domain.cylinders) (z : OnePoint ℂ) :
     α.val.2.spherePerturbation (x.start_lt_stop α)
         ((x.marking α).reindex (Equiv.sumCongr (Equiv.refl _) (γ α).symm).toEmbedding)
@@ -146,7 +147,7 @@ to the arrows `oneSmulHom` and `mulSmulHom`. -/
 -- Exposed, as `ThickenedTrajectory.restrict` is, so that the pre-trajectory of `γ • x` is that of
 -- `x` in the types of its fields and arrows.
 @[expose] def smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : ThickenedTrajectory σ p q h 𝔰 A where
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : ThickenedTrajectory σ p q β h 𝔰 A where
   toPreTrajectory := x.toPreTrajectory
   isBrokenAtLeast := x.isBrokenAtLeast
   start := x.start
@@ -174,16 +175,17 @@ to the arrows `oneSmulHom` and `mulSmulHom`. -/
     simp only [spherePerturbation_reindex_trans_fibreIso]
     exact x.cauchyRiemannSection_add_sphere v hv z
 
-instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (ThickenedTrajectory σ p q h 𝔰 A) :=
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (ThickenedTrajectory σ p q β h 𝔰 A) :=
   ⟨smul⟩
 
-theorem smul_def (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A) :
+theorem smul_def (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) :
     γ • x = smul γ x :=
   (rfl)
 
 section Fields
 
-variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
+variable (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q β h 𝔰 A)
 
 @[simp]
 theorem smul_toPreTrajectory : (γ • x).toPreTrajectory = x.toPreTrajectory :=
@@ -256,7 +258,7 @@ end Fields
 
 section Arrows
 
-variable {x y z : ThickenedTrajectory σ p q h 𝔰 A}
+variable {x y z : ThickenedTrajectory σ p q β h 𝔰 A}
 
 /-- **The action on arrows**: an arrow `f : x ⟶ y` of thickened trajectories gives an arrow
 `γ • x ⟶ γ • y` with the same isomorphism of pre-trajectories, which keeps the relabelled data
@@ -278,7 +280,7 @@ theorem val_hom_smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x �
 
 @[simp]
 theorem smulHom_id (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : smulHom γ (𝟙 x) = 𝟙 (γ • x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : smulHom γ (𝟙 x) = 𝟙 (γ • x) :=
   InducedWideGroupoid.hom_ext (by
     rw [val_hom_smulHom, InducedWideGroupoid.val_hom_id, InducedWideGroupoid.val_hom_id]
     -- The identity of `x.toPreTrajectory` is that of `(γ • x).toPreTrajectory`
@@ -304,14 +306,14 @@ theorem smulHom_comp (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ 
 -- `map` lemmas by `rfl`.
 @[expose, simps]
 def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
-    ThickenedTrajectory σ p q h 𝔰 A ⥤ ThickenedTrajectory σ p q h 𝔰 A where
+    ThickenedTrajectory σ p q β h 𝔰 A ⥤ ThickenedTrajectory σ p q β h 𝔰 A where
   obj x := γ • x
   map := smulHom γ
   map_id := smulHom_id γ
   map_comp := smulHom_comp γ
 
 /-- **The action of `1` is the identity up to an arrow**, the identity of the pre-trajectory. -/
-def oneSmulHom (x : ThickenedTrajectory σ p q h 𝔰 A) :
+def oneSmulHom (x : ThickenedTrajectory σ p q β h 𝔰 A) :
     (1 : (α : A) → Equiv.Perm (Fin α.val.2.r)) • x ⟶ x :=
   ⟨⟨𝟙 x.toPreTrajectory⟩, mem_isoSubgroupoid_arrows_iff.2
     { val_start _ := rfl
@@ -324,13 +326,13 @@ def oneSmulHom (x : ThickenedTrajectory σ p q h 𝔰 A) :
 
 /-- The arrow `oneSmulHom x` is the identity of the pre-trajectory. -/
 @[simp]
-theorem val_hom_oneSmulHom (x : ThickenedTrajectory σ p q h 𝔰 A) :
+theorem val_hom_oneSmulHom (x : ThickenedTrajectory σ p q β h 𝔰 A) :
     (oneSmulHom x).val.hom = 𝟙 x.toPreTrajectory :=
   (rfl)
 
 /-- **The action is multiplicative up to an arrow**, the identity of the pre-trajectory. -/
 def mulSmulHom (γ δ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : (γ * δ) • x ⟶ γ • δ • x :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : (γ * δ) • x ⟶ γ • δ • x :=
   ⟨⟨𝟙 x.toPreTrajectory⟩, mem_isoSubgroupoid_arrows_iff.2
     { val_start _ := rfl
       val_stop _ := rfl
@@ -343,7 +345,7 @@ def mulSmulHom (γ δ : (α : A) → Equiv.Perm (Fin α.val.2.r))
 /-- The arrow `mulSmulHom γ δ x` is the identity of the pre-trajectory. -/
 @[simp]
 theorem val_hom_mulSmulHom (γ δ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) :
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) :
     (mulSmulHom γ δ x).val.hom = 𝟙 x.toPreTrajectory :=
   (rfl)
 
@@ -379,7 +381,7 @@ theorem homOfSmulHom_smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f 
 /-- The functor `smulFunctor γ` is fully faithful: an arrow `f : γ • x ⟶ γ • y` is the image of
 exactly one arrow `x ⟶ y`, namely `homOfSmulHom γ f`. -/
 def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
-    (smulFunctor (σ := σ) (p := p) (q := q) (h := h) γ).FullyFaithful where
+    (smulFunctor (σ := σ) (p := p) (q := q) (β := β) (h := h) γ).FullyFaithful where
   preimage := homOfSmulHom γ
   map_preimage := smulHom_homOfSmulHom γ
   preimage_map := homOfSmulHom_smulHom γ
@@ -387,38 +389,38 @@ def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
 /-- **The action of `γ` on automorphism groups**: the functor `smulFunctor γ` is full and
 faithful, so it maps the automorphism group of `x` isomorphically onto that of `γ • x`. -/
 def autSmulMulEquiv (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : Aut x ≃* Aut (γ • x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Aut x ≃* Aut (γ • x) :=
   (fullyFaithfulSmulFunctor γ).autMulEquivOfFullyFaithful x
 
 @[simp]
 theorem autSmulMulEquiv_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (f : Aut x) :
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (f : Aut x) :
     autSmulMulEquiv γ x f = (smulFunctor γ).mapAut x f :=
   (rfl)
 
 @[simp]
 theorem autSmulMulEquiv_symm_apply_hom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) (g : Aut (γ • x)) :
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) (g : Aut (γ • x)) :
     ((autSmulMulEquiv γ x).symm g).asIso.hom = homOfSmulHom γ g.asIso.hom :=
   (rfl)
 
 /-- **The action keeps the finiteness of the automorphism group**: `γ • x` has a finite
 automorphism group exactly when `x` has. -/
 theorem finite_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
   (autSmulMulEquiv γ x).toEquiv.finite_iff.symm
 
 /-- **The action keeps the triviality of the automorphism group**: `γ • x` has a trivial
 automorphism group exactly when `x` has. -/
 theorem subsingleton_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
   (autSmulMulEquiv γ x).toEquiv.subsingleton_congr.symm
 
 /-- **The action keeps stability**: `γ • x` is stable exactly when `x` is, since `smulFunctor γ`
 identifies their groups of automorphisms (`finite_aut_smul_iff`). -/
 @[simp]
 theorem isStable_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : (γ • x).IsStable ↔ x.IsStable := by
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : (γ • x).IsStable ↔ x.IsStable := by
   rw [isStable_def, isStable_def]
   exact finite_aut_smul_iff γ x
 

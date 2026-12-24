@@ -15,7 +15,7 @@ import SymplecticGeometry.Order.Filter.Ultrafilter
 /-!
 # Marked pre-trajectories, their domains in the universal curve and their graphs
 
-A marked pre-trajectory `SymplecticGeometry.Floer.MarkedPreTrajectory σ p q r` is a Floer
+A marked pre-trajectory `SymplecticGeometry.Floer.MarkedPreTrajectory σ γx γy β r` is a Floer
 pre-trajectory (`SymplecticGeometry.Floer.PreTrajectory`) together with `r` further marks on its
 domain, pairwise distinct, distinct from the marks `x⁻` and `x⁺` and away from the nodes, such
 that the domain with all `2 + r` marks is a stable tree of spheres. The marks are labelled by
@@ -48,8 +48,8 @@ isomorphism that intertwines their maps `w`
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.MarkedPreTrajectory`: the marked pre-trajectories of type `(σ, p, q)`
-  with `r` extra marks.
+* `SymplecticGeometry.Floer.MarkedPreTrajectory`: the marked pre-trajectories of type
+  `(σ, γx, γy, β)` with `r` extra marks.
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.markedDomain`: the domain with all its marks, a
   stable tree of spheres (the field `MarkedPreTrajectory.isStable_markedDomain`).
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.toCurve`: the glued curve of the domain, sent onto
@@ -110,7 +110,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
 
-/-- **A marked pre-trajectory** of type `(σ, p, q)` with `r` extra marks: a pre-trajectory
+/-- **A marked pre-trajectory** of type `(σ, γx, γy, β)` with `r` extra marks: a pre-trajectory
 together with marks on its domain labelled by `Fin 2 ⊕ Fin r`, such that
 
 * the mark of `inl l` is the mark `l` of the domain (`x⁻` for `l = 0`, `x⁺` for `l = 1`);
@@ -118,9 +118,11 @@ together with marks on its domain labelled by `Fin 2 ⊕ Fin r`, such that
 
 Being a `Marking`, the marks are pairwise distinct and none of them is a node point; the extra
 marks `inr i` therefore lie in the punctured domain (`markPoint`). -/
-structure MarkedPreTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1
-    extends PreTrajectory σ p q where
+structure MarkedPreTrajectory (σ : JHSimplex ω n)
+    (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
+    (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
+    (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) (r : ℕ) : Type 1
+    extends PreTrajectory σ γx γy β where
   /-- The marks of the domain: its two marks `x⁻` and `x⁺`, and the extra ones. -/
   marking : Marking domain.data (Fin 2 ⊕ Fin r)
   /-- The marks of the labels `inl l` are those of the domain. -/
@@ -130,13 +132,16 @@ structure MarkedPreTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
 
 namespace MarkedPreTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} (x : MarkedPreTrajectory σ p q r)
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  {r : ℕ} (x : MarkedPreTrajectory σ γx γy β r)
 
 /-- **Extensionality of marked pre-trajectories.** Two marked pre-trajectories with the same
 pre-trajectory and the same marks are equal. The marks lie on the domains of the pre-trajectories,
 so their equality is heterogeneous. -/
-theorem ext {x y : MarkedPreTrajectory σ p q r} (h : x.toPreTrajectory = y.toPreTrajectory)
+theorem ext {x y : MarkedPreTrajectory σ γx γy β r} (h : x.toPreTrajectory = y.toPreTrajectory)
     (hm : HEq x.marking y.marking) : x = y := by
   obtain ⟨x, P, _, _⟩ := x
   obtain ⟨y, Q, _, _⟩ := y
@@ -172,18 +177,18 @@ theorem reindex_inl_markedDomain :
 
 /-- A marked pre-trajectory has at least three marks, its two ends and its extra marks: its marked
 domain is a stable tree of spheres. -/
-theorem three_le_card (x : MarkedPreTrajectory σ p q r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) :=
+theorem three_le_card (x : MarkedPreTrajectory σ γx γy β r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) :=
   x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain
 
 /-- A marked pre-trajectory has at least one extra mark: a stable tree of spheres has at least three
 marks. -/
-theorem one_le (x : MarkedPreTrajectory σ p q r) : 1 ≤ r := by
+theorem one_le (x : MarkedPreTrajectory σ γx γy β r) : 1 ≤ r := by
   have h := x.three_le_card
   simp only [Fintype.card_sum, Fintype.card_fin] at h
   omega
 
 /-- There are no marked pre-trajectories without extra marks (`MarkedPreTrajectory.one_le`). -/
-instance : IsEmpty (MarkedPreTrajectory σ p q 0) :=
+instance : IsEmpty (MarkedPreTrajectory σ γx γy β 0) :=
   ⟨fun x ↦ by simpa using x.one_le⟩
 
 /-- **The `i`-th extra mark**, as a point of the punctured domain. -/
@@ -421,7 +426,7 @@ with their extra marks forgotten, where `x` has `r` extra marks and `y` has `s`:
 same isomorphism of nodal curves, as an isomorphism of the domains of the pre-trajectories, which
 carries `x⁻` and `x⁺` to themselves. Its source and target are those of `f` only up to the
 equality `reindex_inl_markedDomain`, so it is built from the same isomorphism of nodal curves. -/
-def domainIsoOfReindexIso {s : ℕ} {y : MarkedPreTrajectory σ p q s}
+def domainIsoOfReindexIso {s : ℕ} {y : MarkedPreTrajectory σ γx γy β s}
     (f : (x.markedDomain.reindex .inl).Iso (y.markedDomain.reindex .inl)) :
     x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
   TreeCurve.Iso.mk' f.toIso fun l ↦ by
@@ -432,7 +437,7 @@ def domainIsoOfReindexIso {s : ℕ} {y : MarkedPreTrajectory σ p q s}
 
 /-- Forgetting the extra marks keeps the isomorphism of nodal curves. -/
 @[simp]
-theorem toIso_domainIsoOfReindexIso {s : ℕ} {y : MarkedPreTrajectory σ p q s}
+theorem toIso_domainIsoOfReindexIso {s : ℕ} {y : MarkedPreTrajectory σ γx γy β s}
     (f : (x.markedDomain.reindex .inl).Iso (y.markedDomain.reindex .inl)) :
     (x.domainIsoOfReindexIso f).toIso = f.toIso :=
   TreeCurve.Iso.toIso_mk' ..
@@ -441,7 +446,8 @@ theorem toIso_domainIsoOfReindexIso {s : ℕ} {y : MarkedPreTrajectory σ p q s}
 `f₂ : D₂ ≅ y.markedDomain`, and let `g` be an isomorphism of `D₁` and `D₂` with the extra marks
 forgotten. On glued curves, the isomorphism of domains given by `f₁⁻¹`, `g` and `f₂` sends the
 image under `f₁` of a point `z` to the image under `f₂` of the image of `z` under `g`. -/
-theorem gluedCurveHomeomorph_domainIsoOfReindexIso_trans {s : ℕ} {y : MarkedPreTrajectory σ p q s}
+theorem gluedCurveHomeomorph_domainIsoOfReindexIso_trans {s : ℕ}
+    {y : MarkedPreTrajectory σ γx γy β s}
     {D₁ : TreeCurve (Fin 2 ⊕ Fin r)} {D₂ : TreeCurve (Fin 2 ⊕ Fin s)} (f₁ : D₁.Iso x.markedDomain)
     (g : (D₁.reindex .inl).Iso (D₂.reindex .inl)) (f₂ : D₂.Iso y.markedDomain)
     (z : GluedCurve D₁.data) :
@@ -468,19 +474,19 @@ theorem gluedCurveHomeomorph_domainIsoOfReindexIso_trans {s : ℕ} {y : MarkedPr
 /-- **Forgetting the extra marks** of an isomorphism of marked domains: `domainIsoOfReindexIso`
 of the isomorphism `f.reindex .inl` of `StableCurve.TreeCurve.Iso.reindex`, with the same
 isomorphism of nodal curves, as an isomorphism of the domains of the pre-trajectories. -/
-def domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ p q r}
+def domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ γx γy β r}
     (f : x.markedDomain.Iso y.markedDomain) : x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
   x.domainIsoOfReindexIso (f.reindex .inl)
 
 /-- Forgetting the extra marks keeps the isomorphism of nodal curves. -/
 @[simp]
-theorem toIso_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ p q r}
+theorem toIso_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ γx γy β r}
     (f : x.markedDomain.Iso y.markedDomain) : (x.domainIsoOfMarkedDomainIso f).toIso = f.toIso :=
   (x.toIso_domainIsoOfReindexIso _).trans (TreeCurve.Iso.toIso_reindex ..)
 
 /-- Forgetting the extra marks, the isomorphism acts on points as before. -/
 @[simp]
-theorem coe_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ p q r}
+theorem coe_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ γx γy β r}
     (f : x.markedDomain.Iso y.markedDomain) : ⇑(x.domainIsoOfMarkedDomainIso f) = ⇑f := by
   rw [← AuxiliaryIso.coe_toIso, toIso_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
 
@@ -488,7 +494,7 @@ variable {x} in
 /-- An isomorphism of the marked domains of two marked pre-trajectories keeps the index of the
 cylinder to which the mark of each label is attached
 (`TrajectoryDomain.attachedIndex_vertexEquiv`). -/
-theorem val_attachedIndex_marking_point {y : MarkedPreTrajectory σ p q r}
+theorem val_attachedIndex_marking_point {y : MarkedPreTrajectory σ γx γy β r}
     (f : x.markedDomain.Iso y.markedDomain) (l : Fin 2 ⊕ Fin r) :
     (y.domain.attachedIndex (y.marking.point l).1 : ℕ) =
       x.domain.attachedIndex (x.marking.point l).1 := by
@@ -505,7 +511,7 @@ mark of `y`, for every `i`. It carries the marks `x⁻` and `x⁺` to themselves
 (`KeepsExtraMarks.apply_marking_point`). The isomorphisms of marked Floer trajectories and of
 marked thickened trajectories are the arrows whose arrows of pre-trajectories keep the extra
 marks. -/
-structure KeepsExtraMarks (x y : MarkedPreTrajectory σ p q r)
+structure KeepsExtraMarks (x y : MarkedPreTrajectory σ γx γy β r)
     (f : x.toPreTrajectory ⟶ y.toPreTrajectory) : Prop where
   /-- The isomorphism of domains carries each extra mark to the extra mark of the same label. -/
   apply_marking_point_inr (i : Fin r) :
@@ -513,7 +519,7 @@ structure KeepsExtraMarks (x y : MarkedPreTrajectory σ p q r)
 
 namespace KeepsExtraMarks
 
-variable {x} {y z : MarkedPreTrajectory σ p q r}
+variable {x} {y z : MarkedPreTrajectory σ γx γy β r}
 
 variable (x) in
 /-- The identity keeps the extra marks. -/
@@ -564,7 +570,7 @@ end KeepsExtraMarks
 /-- **Arrows that keep the extra marks are unique.** Two arrows of pre-trajectories from `x` to
 `y` that keep the extra marks are equal, since their isomorphisms of marked domains are
 isomorphisms of stable trees of spheres (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`). -/
-theorem hom_ext_of_keepsExtraMarks {x y : MarkedPreTrajectory σ p q r}
+theorem hom_ext_of_keepsExtraMarks {x y : MarkedPreTrajectory σ γx γy β r}
     {f g : x.toPreTrajectory ⟶ y.toPreTrajectory} (hf : KeepsExtraMarks x y f)
     (hg : KeepsExtraMarks x y g) : f = g := by
   have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.markedDomain) x.isStable_markedDomain
@@ -575,7 +581,7 @@ theorem hom_ext_of_keepsExtraMarks {x y : MarkedPreTrajectory σ p q r}
 /-- **`toCurve` is compatible with isomorphisms of marked domains.** For an isomorphism
 `f` from the marked domain of `x` to that of `y`, `toCurve` of `y` at the image of a point `w` of
 the glued curve of `x` under `f` is `toCurve` of `x` at `w`. -/
-theorem toCurve_gluedCurveHomeomorph_of_iso {x y : MarkedPreTrajectory σ p q r}
+theorem toCurve_gluedCurveHomeomorph_of_iso {x y : MarkedPreTrajectory σ γx γy β r}
     (f : x.markedDomain.Iso y.markedDomain) (w : GluedCurve x.domain.data) :
     y.toCurve (f.toIso.gluedCurveHomeomorph w) = x.toCurve w := by
   rw [toCurve_def, toCurve_def]
@@ -583,7 +589,7 @@ theorem toCurve_gluedCurveHomeomorph_of_iso {x y : MarkedPreTrajectory σ p q r}
 
 namespace KeepsExtraMarks
 
-variable {x} {y : MarkedPreTrajectory σ p q r} {f : x.toPreTrajectory ⟶ y.toPreTrajectory}
+variable {x} {y : MarkedPreTrajectory σ γx γy β r} {f : x.toPreTrajectory ⟶ y.toPreTrajectory}
 
 /-- **`toCurve` is compatible with arrows that keep the extra marks.** For an arrow `f` of
 pre-trajectories from `x` to `y` that keeps the extra marks, `toCurve` of `y` at the image of a
@@ -642,7 +648,7 @@ theorem image_fst_graph [CompactSpace M] [T2Space M] :
 
 section GraphEq
 
-variable {x} {y : MarkedPreTrajectory σ p q r}
+variable {x} {y : MarkedPreTrajectory σ γx γy β r}
 
 /-- Marked pre-trajectories with the same graph have marked domains with the same point in the
 space of stable curves: the projections of their graphs are the fibres of the universal curve over
