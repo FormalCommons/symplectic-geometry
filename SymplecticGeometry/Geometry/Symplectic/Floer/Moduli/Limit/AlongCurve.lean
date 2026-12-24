@@ -8,7 +8,6 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Tendsto
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 
@@ -25,9 +24,9 @@ along the lines `s ↦ u (s, t)` to `0`.
 
 Both follow from `CovariantDerivative.tendsto_alongCurve_of_tendsto_deriv`, which reads the
 covariant derivatives in the one chart of `TM` at `(γ t₀, η t₀)`: there they are given by the
-derivatives of the cylinder read in that chart, whose convergence in each direction is what the
-`C¹` distance `loopC1Dist` controls (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`),
-as in the proof of `tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist` for velocities.
+derivatives of the cylinder along its coordinate lines, read in that chart. Their convergence is
+`TendstoLoopC1.tendsto_deriv_extChartAt_comp_slice_right` and `_slice_left`, from the file of
+`loopC1Dist`.
 The limit along the first coordinate lines is the covariant derivative at `t₀` along the constant
 curve `s ↦ γ t₀` of the constant field `s ↦ η t₀`, which is `0` by Tau Ceti's
 `CovariantDerivative.alongCurve_const_const`.
@@ -75,22 +74,11 @@ theorem TendstoLoopC1.tendsto_alongCurve_snd
       (l ×ˢ 𝓝 t₀) (𝓝 ⟨γ t₀, cov.alongCurve γ η t₀⟩) := by
   set U : ℝ × ℝ → TangentBundle I M := fun z ↦ ⟨u z, ξ z⟩
   set X : ℝ → TangentBundle I M := fun t ↦ ⟨γ t, η t⟩
-  set φ := extChartAt I.tangent (X t₀)
-  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
-  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, U p ∈ φ.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
-  have hd := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
-    (hX.continuousAt_deriv_extChartAt_comp t₀) (0, 1)
-  rw [one_smul] at hd
   refine cov.tendsto_alongCurve_of_tendsto_deriv (c := fun p t ↦ U (p.1, t)) (τ := Prod.snd)
     (c₀ := X) (Eventually.of_forall fun p ↦ (hU.mdifferentiable one_ne_zero _).comp p.2
       (hasDerivAt_prodMk_right p.1 p.2).differentiableAt.mdifferentiableAt)
-    (hX.mdifferentiable one_ne_zero t₀) (h.tendsto hX.continuous.continuousAt) (hd.congr' ?_)
-  filter_upwards [hsrc'] with ⟨s, t⟩ hp
-  have hdiff : DifferentiableAt ℝ (φ ∘ U) (s, t) :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by simpa [φ] using hp)).comp _ (hU.mdifferentiable one_ne_zero _))
-  exact (hasDerivAt_slice_right hdiff).deriv.symm
+    (hX.mdifferentiable one_ne_zero t₀) (h.tendsto hX.continuous.continuousAt) ?_
+  exact h.tendsto_deriv_extChartAt_comp_slice_right (hU.mdifferentiable one_ne_zero) hX t₀
 
 /-- **Covariant derivatives along the first coordinate lines pass to `C¹` limits of loops.**
 Let `cov` be a continuous connection on `TM`, `z ↦ (u z, ξ z)` a `C¹` cylinder in `TM` and
@@ -110,24 +98,14 @@ theorem TendstoLoopC1.tendsto_alongCurve_fst
       (l ×ˢ 𝓝 t₀) (𝓝 ⟨γ t₀, 0⟩) := by
   set U : ℝ × ℝ → TangentBundle I M := fun z ↦ ⟨u z, ξ z⟩
   set X : ℝ → TangentBundle I M := fun t ↦ ⟨γ t, η t⟩
-  set φ := extChartAt I.tangent (X t₀)
-  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
-  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
-  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, U p ∈ φ.source := mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
-  have hd := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
-    (hX.continuousAt_deriv_extChartAt_comp t₀) (1, 0)
-  rw [zero_smul, ← deriv_const (0 : ℝ) (φ (X t₀))] at hd
-  have hlim := cov.tendsto_alongCurve_of_tendsto_deriv (c := fun p s ↦ U (s, p.2)) (τ := Prod.fst)
-    (c₀ := fun _ ↦ X t₀) (τ₀ := 0) (Eventually.of_forall fun p ↦
+  have hlim := cov.tendsto_alongCurve_of_tendsto_deriv (c := fun p s ↦ U (s, p.2))
+    (τ := Prod.fst) (c₀ := fun _ ↦ X t₀) (τ₀ := 0) (Eventually.of_forall fun p ↦
       (hU.mdifferentiable one_ne_zero _).comp p.1
         (hasDerivAt_prodMk_left p.1 p.2).differentiableAt.mdifferentiableAt)
-    mdifferentiableAt_const (h.tendsto hX.continuous.continuousAt) (hd.congr' ?_)
+    mdifferentiableAt_const (h.tendsto hX.continuous.continuousAt) ?_
   · simpa only [alongCurve_const_const] using hlim
-  filter_upwards [hsrc'] with ⟨s, t⟩ hp
-  have hdiff : DifferentiableAt ℝ (φ ∘ U) (s, t) :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by simpa [φ] using hp)).comp _ (hU.mdifferentiable one_ne_zero _))
-  exact (hasDerivAt_slice_left hdiff).deriv.symm
+  have hd := h.tendsto_deriv_extChartAt_comp_slice_left (hU.mdifferentiable one_ne_zero) hX t₀
+  rwa [← deriv_const (0 : ℝ) (extChartAt I.tangent (X t₀) (X t₀))] at hd
 
 end SymplecticGeometry.Floer
 

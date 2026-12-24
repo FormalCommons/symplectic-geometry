@@ -32,7 +32,7 @@ covariant derivative of a family of sections in the same way.
 
 * `CovariantDerivative.alongCurve_eq_symmL_extChartAt`: the covariant derivative of a curve in
   `TM` along its base curve, read in the chart of `TM` at any point over whose base set the curve
-  passes.
+  passes, for curves over any complete nontrivially normed field.
 * `CovariantDerivative.tendsto_alongCurve_of_tendsto_deriv`: if curves `c i` in `TM` and times
   `τ i` are such that `c i (τ i)` tends to `c₀ τ₀` and the derivatives of their readings in the
   chart of `TM` at `c₀ τ₀` tend to that of `c₀`, then their covariant derivatives at `τ i` tend
@@ -50,27 +50,29 @@ open scoped Manifold Topology
 
 namespace CovariantDerivative
 
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+variable {E H M : Type*} [NormedAddCommGroup E] [TopologicalSpace H] [TopologicalSpace M]
+  [ChartedSpace H M]
 
 section Chart
 
-variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] {I : ModelWithCorners 𝕜 E H} [IsManifold I 2 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- **The covariant derivative of a curve in `TM`, read in a fixed chart.** Let `c : ℝ → TM` be
+/-- **The covariant derivative of a curve in `TM`, read in a fixed chart.** Let `c : 𝕜 → TM` be
 differentiable at `τ`, and let `X₀ ∈ TM` lie over a point `y₀` whose trivialization has
 `(c τ).proj` in its base set. Write `φ` for the chart of `TM` at `X₀` and `D` for the derivative
 of `φ ∘ c` at `τ`. Then the covariant derivative at `τ` of the field `t ↦ (c t).snd` along the
 curve `t ↦ (c t).proj` is the vector at `(c τ).proj` with coordinates
 `D.2 + Γ((c τ).proj)((φ (c τ)).2, D.1)` in the trivialization at `y₀`, `Γ` being the Christoffel
 map of `cov` there. -/
-theorem alongCurve_eq_symmL_extChartAt {c : ℝ → TangentBundle I M} {X₀ : TangentBundle I M}
-    {τ : ℝ} (hc : MDifferentiableAt 𝓘(ℝ) I.tangent c τ)
+theorem alongCurve_eq_symmL_extChartAt {c : 𝕜 → TangentBundle I M} {X₀ : TangentBundle I M}
+    {τ : 𝕜} (hc : MDifferentiableAt 𝓘(𝕜) I.tangent c τ)
     (hX : (c τ).proj ∈ (trivializationAt E (TangentSpace I) X₀.proj).baseSet) :
     cov.alongCurve (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) τ =
-      (trivializationAt E (TangentSpace I) X₀.proj).symmL ℝ (c τ).proj
+      (trivializationAt E (TangentSpace I) X₀.proj).symmL 𝕜 (c τ).proj
         ((deriv (extChartAt I.tangent X₀ ∘ c) τ).2 +
-          christoffelMap (Module.finBasis ℝ E)
+          christoffelMap (Module.finBasis 𝕜 E)
             (cov.isCovariantDerivativeOn
               (s := (trivializationAt E (TangentSpace I) X₀.proj).baseSet))
             (c τ).proj (extChartAt I.tangent X₀ (c τ)).2
@@ -79,12 +81,12 @@ theorem alongCurve_eq_symmL_extChartAt {c : ℝ → TangentBundle I M} {X₀ : T
   set φ := extChartAt I.tangent X₀
   have hsrc : c τ ∈ (chartAt (ModelProd H E) X₀).source := by
     simpa [eB] using hX
-  have hφc : DifferentiableAt ℝ (φ ∘ c) τ :=
+  have hφc : DifferentiableAt 𝕜 (φ ∘ c) τ :=
     mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt hsrc).comp _ hc)
-  have hγ : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ (c t).proj) τ :=
+  have hγ : MDifferentiableAt 𝓘(𝕜) I (fun t ↦ (c t).proj) τ :=
     (mdifferentiableAt_proj (TangentSpace I)).comp _ hc
-  have hV : DifferentiableWithinAt ℝ
-      (sectionCoord ℝ (F := E) (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) (c τ).proj) Set.univ τ :=
+  have hV : DifferentiableWithinAt 𝕜
+      (sectionCoord 𝕜 (F := E) (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) (c τ).proj) Set.univ τ :=
     (mdifferentiableAt_iff_differentiableAt.1 (mdifferentiableAt_sectionCoord (V := TangentSpace I)
       (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) hc
       (FiberBundle.mem_baseSet_trivializationAt' _))).differentiableWithinAt
@@ -92,19 +94,19 @@ theorem alongCurve_eq_symmL_extChartAt {c : ℝ → TangentBundle I M} {X₀ : T
   have hfst : (extChartAt I X₀.proj ∘ fun t ↦ (c t).proj) = fun t ↦ (φ (c t)).1 := by
     funext t
     simp [φ]
-  have hsnd : sectionCoord ℝ (F := E) (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) X₀.proj =ᶠ[𝓝 τ]
+  have hsnd : sectionCoord 𝕜 (F := E) (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) X₀.proj =ᶠ[𝓝 τ]
       fun t ↦ (φ (c t)).2 := by
     filter_upwards [((FiberBundle.continuous_proj E (TangentSpace I)).continuousAt.comp
       hc.continuousAt).preimage_mem_nhds (eB.open_baseSet.mem_nhds hX)] with t ht
     rw [sectionCoord_apply, extChartAt_totalSpace_apply_snd]
-    exact (eB.continuousLinearMapAt_apply_of_mem (R := ℝ) ht _)
+    exact (eB.continuousLinearMapAt_apply_of_mem (R := 𝕜) ht _)
   have hD₁ : deriv (extChartAt I X₀.proj ∘ fun t ↦ (c t).proj) τ = (deriv (φ ∘ c) τ).1 := by
     rw [hfst]
-    exact ((ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt τ hφc.hasDerivAt).deriv
-  have hD₂ : deriv (sectionCoord ℝ (F := E) (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) X₀.proj) τ =
+    exact ((ContinuousLinearMap.fst 𝕜 E E).hasFDerivAt.comp_hasDerivAt τ hφc.hasDerivAt).deriv
+  have hD₂ : deriv (sectionCoord 𝕜 (F := E) (fun t ↦ (c t).proj) (fun t ↦ (c t).snd) X₀.proj) τ =
       (deriv (φ ∘ c) τ).2 := by
     rw [hsnd.deriv_eq]
-    exact ((ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt τ hφc.hasDerivAt).deriv
+    exact ((ContinuousLinearMap.snd 𝕜 E E).hasFDerivAt.comp_hasDerivAt τ hφc.hasDerivAt).deriv
   rw [← alongCurveWithin_univ, ← symmL_alongCurveInChartWithin cov _ _ hX hγ.mdifferentiableWithinAt
     hV, alongCurveInChartWithin_apply, derivWithin_univ, derivWithin_univ, hD₂, hsnd.eq_of_nhds,
     ← hD₁]
@@ -115,7 +117,8 @@ section Tendsto
 
 open scoped ContDiff
 
-variable [IsManifold I ∞ M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+variable [NormedSpace ℝ E] [FiniteDimensional ℝ E] {I : ModelWithCorners ℝ E H}
+  [IsManifold I ∞ M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
 /-- **Covariant derivatives along converging curves in `TM`.** Let `cov` be a continuous
 connection on `TM`, and let `c i : ℝ → TM` be curves and `τ i` times, indexed along a filter `l`,
