@@ -495,8 +495,10 @@ Componentwise this is the chain rule for `x.φ α` after the `k`-th followed mar
 is the mark correction of that of the displacement
 (`ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`), while `markDirection` is
 the differential of `x.φ α` applied to the mark correction of the displacement
-(`CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`); as in Pardon's moving
-marks ([Pardon2016], §9.1 and Definition 9.2.5). -/
+(`ThickenedMap.hasMFDerivAt_markDirection_comp`, `ThickenedMap.markDirectionL_apply`). Stable
+maps and Floer trajectories share this chain-rule step
+(`CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`). This follows Pardon's
+moving marks ([Pardon2016], §9.1 and Definition 9.2.5). -/
 theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
     (h0 : u 0 = x.u) :
     ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧

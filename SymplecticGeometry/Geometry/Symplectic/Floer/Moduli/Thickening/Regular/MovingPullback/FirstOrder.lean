@@ -62,8 +62,9 @@ adapts the proof of
 `Floer.ThickenedTrajectory.Variation.exists_contMDiffAt_followedMarks_eq_markCorrection` that of
 `SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`,
 from a smooth family of maps on the normalization of a stable map to a variation of a thickened
-trajectory, read on the normalization of the segment of a datum. The last lemma is, as for stable
-maps, an instance of
+trajectory, read on the normalization of the segment of a datum.
+`Floer.ThickenedTrajectory.Variation.exists_hasMFDerivAt_mapPosition_followedMarks` is, as for
+stable maps, an instance of
 `SymplecticGeometry.CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`.
 
 ## References

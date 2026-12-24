@@ -380,14 +380,10 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks {a : Fin r → TangentSpac
     exact funext fun k ↦ hτ k h
   refine (φ.hasMFDerivAt_mapPosition_comp fun k ↦ (hζd k).hasMFDerivAt).congr_mfderiv
     (ContinuousLinearMap.ext fun v ↦ funext fun j ↦ ?_)
-  -- `hφ` moves the point `ζ _ τ₀` to the auxiliary mark, where `rw [hζ₀]` fails on the motive,
-  -- since the type of the tangent vector depends on the point.
-  have hφ : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (ζ (φ.perm.symm j) τ₀) : ℂ →L[ℝ] ℂ) =
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (m.point (.inr (φ.perm.symm j))) := by
-    rw [hζ₀]
   rw [ContinuousLinearMap.pi_apply]
   exact (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ (hζa _ v)).trans
-    ((DFunLike.congr_fun hφ _).trans (hL v j).symm))
+    ((DFunLike.congr_fun (mfderiv_congr_point (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, ℂ)) (f := φ)
+      (hζ₀ (φ.perm.symm j))) _).trans (hL v j).symm))
 
 end Derivative
 
