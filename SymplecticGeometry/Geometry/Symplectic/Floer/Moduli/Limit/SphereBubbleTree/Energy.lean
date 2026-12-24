@@ -13,8 +13,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck
+import SymplecticGeometry.MeasureTheory.Integral.PuncturedBall
 import SymplecticGeometry.MeasureTheory.Measure.Prod
-import TauCeti.MeasureTheory.Integral.EnergyConcentration
 
 /-!
 # No energy is lost on the necks of the bubble trees of spheres over the simplex
@@ -65,9 +65,10 @@ To the tree at each point applies the library's
 Its hypotheses at the root are:
 
 * the concentration of the mass, with the error `g r` the energy of the limit `v` over
-  `B_r(z) \ {z}`, which tends to `0` by Tau Ceti's
-  `TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`, since the energy density of `v`
-  is integrable near `z`;
+  `B_r(z) \ {z}`, which tends to `0` by the library's
+  `MeasureTheory.IntegrableAtFilter.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`
+  (`SymplecticGeometry/MeasureTheory/Integral/PuncturedBall.lean`), since the energy density of
+  `v` is integrable near `z`;
 * the vanishing of the energy of the neck between the limit and the root,
   `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint`
   (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereRootNeck.lean`).
@@ -149,12 +150,10 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
   refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ J₀ η hη hηδ z hz hzV hT ↦ ?_⟩
   -- The energy density of the limit is integrable near `z`, since `Z` is a null set, so its
   -- energy over the punctured balls about `z` tends to `0`.
-  obtain ⟨ρ, hρ, hρV⟩ := Metric.isOpen_iff.1 hV z hzV
   have hg0 : Tendsto (fun r ↦ ∫ y in ball z r \ {z},
       ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) (𝓝[>] 0) (𝓝 0) :=
-    tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ
-      ((hvint.congr_set_ae (sdiff_null_ae_eq_self (Z.finite_toSet.measure_zero _)).symm).mono_set
-        (sdiff_subset.trans hρV))
+    IntegrableAtFilter.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero ⟨V, hV.mem_nhds hzV,
+      hvint.congr_set_ae (sdiff_null_ae_eq_self (Z.finite_toSet.measure_zero _)).symm⟩
   refine hsum (p := p ∘ χ) (Ω := ball 0 S) (c₀ := z) hT hη (hηδ.trans_le (min_le_left _ _))
     (hm₀ z hz hzV) (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball
     ball_subset_closedBall (hS hz)

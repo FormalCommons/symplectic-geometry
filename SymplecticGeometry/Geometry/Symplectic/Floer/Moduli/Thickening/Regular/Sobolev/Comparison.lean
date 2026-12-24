@@ -215,22 +215,11 @@ private theorem sectionLinearization_markPart :
   unfold markPart
   exact v.sectionLinearization_cylinderMarkTerms w i z
 
-/-- The marks do not move at `x`, so the mark part vanishes at `0`. -/
-private theorem markPart_zero : v.markPart w i z 0 = 0 := by
-  have hm0 (α : A) z' (y : M) :
-      x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z' y = 0 := by
-    rw [v.u_zero, v.flowLine_zero, markTerm_self]
-  simp only [markPart, hm0, ContinuousLinearMap.toLinearMap_zero,
-    TrajectoryDomain.segmentCylinderTerm_zero, Finset.sum_const_zero, LinearMap.zero_apply,
-    map_zero, add_zero]
-
-include w in
 /-- The Floer part plus the frozen perturbation part vanishes at `0`. -/
 private theorem floerPart_add_frozenPart_zero : v.floerPart i z 0 + v.frozenPart i z 0 = 0 := by
-  have h := congrFun (v.cylinderOperatorOfTerms_eq_parts w i z) 0
-  rw [v.markPart_zero, add_zero, v.flowLine_zero, v.u_zero, v.e_zero,
-    x.cylinderOperatorOfTerms_regCylinderTerm_eq_zero w i z] at h
-  exact h.symm
+  have h := x.floerOperator_add_cylinderFrozenField_eq_zero i z
+  rw [← v.u_zero, ← v.e_zero, cylinderFrozenField_apply_cylinderPoint] at h
+  exact h
 
 end Variation
 
@@ -285,7 +274,7 @@ theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
   -- which `rw` does not identify with `1 : ℝ`.
   erw [add_apply]
   rw [CovariantDerivative.sectionLinearization_one_eq_alongCurve cov hγ.continuousAt
-      (v.floerPart_add_frozenPart_zero w i z),
+      (v.floerPart_add_frozenPart_zero i z),
     CovariantDerivative.alongCurve_add cov γ _ _ hFlc hPc, (v.floerPart_spec i z cov htor).2,
     v.alongCurve_frozenPart i z cov, v.sectionLinearization_markPart w i z,
     cylinderFiniteTerm_apply, cylinderFrozenFieldL_apply,
