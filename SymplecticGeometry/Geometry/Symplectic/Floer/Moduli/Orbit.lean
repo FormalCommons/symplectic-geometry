@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 import SymplecticGeometry.Algebra.Torsor.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Transport
 import TauCeti.Geometry.Symplectic.ExistsCompatible
+import TauCeti.Geometry.Symplectic.Floer.Cap.Disc
 
 /-!
 # Disc classes and capped orbits, their action and their grading
@@ -61,6 +62,16 @@ Chern number, a quotient of these classes; this file builds the classes with the
   spherical class (`SymplecticGeometry.torusClasses_const_le_sphericalClasses`), and is
   injective. It is bijective when the torus classes of the constant loop are all the spherical
   classes and a cylinder exists, as on a path-connected `M`.
+  Two computations make it concrete. A cylinder from the constant loop at `x 0` that is a smooth
+  based cap `u` of the loop of `x` run backwards goes to the disc class of the raw cap of `u`
+  (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_of_isSmoothBasedCap`): read as a free
+  homotopy of loops, the cylinder is Tau Ceti's `TauCeti.Floer.IsSmoothBasedCap.freeHomotopy`, and
+  `TauCeti.Floer.IsSmoothBasedCap.transportAlong_freeHomotopy` computes the transport along it.
+  Prefixing a class with the cylinder of the constant maps along a path `ℓ` from `m` to `m'`
+  (`Path.toHomotopyConst`) does not change its disc class
+  (`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`), since the trivial
+  cap is carried to the trivial cap along constant loops
+  (`TauCeti.Floer.RawCap.transportAlong_id_of_forall_apply_eq`).
 * **Comparison with Tau Ceti's cap classes.** On a path-connected `M`,
   `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass` sends `⟦(D, h)⟧` to the translate of the
   cap class of `D` by minus the class of `h` in the period group, for Tau Ceti's recapping of
@@ -147,6 +158,10 @@ Chern number, a quotient of these classes; this file builds the classes with the
   class of a class of cylinders from a constant loop is equivariant and injective, and bijective
   when the torus classes of the constant loop are all the spherical classes, such as on a
   path-connected space.
+* `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_of_isSmoothBasedCap`: a cylinder that is
+  a smooth based cap run backwards has the disc class of the cap.
+* `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`: moving the
+  constant loop of a class of cylinders along a path keeps its disc class.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass_vadd`: the comparison turns the translation
   by `h` into Tau Ceti's translation by minus the class of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.finite_quotient`: on a compact manifold, a
@@ -487,6 +502,47 @@ theorem ofCylinderClass_bijective_of_pathConnectedSpace [PathConnectedSpace M] :
     Function.Bijective (ofCylinderClass (x := x) (m := m)) :=
   have := CylinderClass.nonempty_const_of_nullhomotopic m (nullhomotopic_periodicSolutionLoop x)
   ofCylinderClass_bijective (torusClasses_const_eq_sphericalClasses m)
+
+/-- **The disc class of a cylinder that is a smooth based cap run backwards.** Let `u` be a smooth
+based cap of the loop of `x` (`TauCeti.Floer.IsSmoothBasedCap`), with its centre at `x 0`, and
+`w` a cylinder from the constant map at `x 0` to the loop of `x` that sends `(s, t)` to
+`u (1 - s, t)` for `s, t ∈ [0, 1]`. Then the class of `w` goes to the disc class of the raw cap of
+`u`. -/
+theorem ofCylinderClass_mk_of_isSmoothBasedCap {u : ℝ × ℝ → M}
+    (hu : IsSmoothBasedCap I (orbitLoop x) u)
+    (w : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x.val 0))
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩))
+    (hw : ∀ s t : unitInterval, w (s, ((t : ℝ) : AddCircle (1 : ℝ))) = u (1 - s, t)) :
+    ofCylinderClass (CylinderClass.mk w) = mk hu.homotopyClass := by
+  rw [ofCylinderClass_mk, ← hu.transportAlong_freeHomotopy]
+  congr 2
+  ext q
+  rw [ContinuousMap.Homotopy.toLoopHomotopy_apply, AddCircle.ofUnitInterval_apply, mul_one, hw,
+    IsSmoothBasedCap.freeHomotopy_apply]
+
+/-- **Moving the centre of a class of cylinders along a path.** For a path `ℓ` from `m` to `m'`
+and a class `β` of cylinders from the constant map at `m'` to the loop of `x`, the class of the
+cylinder of the constant maps at the points of `ℓ` followed by `β`, a class of cylinders from the
+constant map at `m`, has the disc class of `β`. -/
+@[simp]
+theorem ofCylinderClass_mk_toHomotopyConst_trans {m' : M} (ℓ : Path m m')
+    (β : CylinderClass (ContinuousMap.const (AddCircle (1 : ℝ)) m')
+      (periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)) :
+    ofCylinderClass ((CylinderClass.mk ℓ.toHomotopyConst).trans β) = ofCylinderClass β := by
+  induction β using CylinderClass.ind with | h w =>
+  rw [← CylinderClass.mk_trans, ofCylinderClass_mk, ofCylinderClass_mk]
+  -- Read as a free homotopy of loops, the glued cylinder runs through the constant loops along
+  -- `ℓ` and then through the loops of `w`.
+  have hK : (ℓ.toHomotopyConst.trans w).toLoopHomotopy (Path.toAddCircle_refl m)
+      (toAddCircle_orbitLoop x) = ℓ.constLoopsHomotopy.trans
+        (w.toLoopHomotopy (Path.toAddCircle_refl m') (toAddCircle_orbitLoop x)) := by
+    ext q
+    simp only [ContinuousMap.Homotopy.toLoopHomotopy_apply, ContinuousMap.Homotopy.trans_apply,
+      ContinuousMap.HomotopyWith.trans_apply, Path.constLoopsHomotopy_apply,
+      Path.toHomotopyConst_apply]
+  rw [hK, RawCap.transportAlong_trans,
+    RawCap.transportAlong_id_of_forall_apply_eq _ fun _ _ ↦ by
+      rw [Path.constLoopsHomotopy_apply, Path.constLoopsHomotopy_apply]]
 
 end ofCylinderClass
 
