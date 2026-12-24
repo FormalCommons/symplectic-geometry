@@ -46,6 +46,8 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData`: the nodes of its tree of spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.treeCurve`: its tree of spheres, with its mark at
   `∞` of the root's sphere.
+* `SymplecticGeometry.Floer.BubbleLevelTree.lift`: the map on that tree of spheres given by maps
+  on the spheres of the levels that agree at the nodes.
 
 ## Main results
 
@@ -60,6 +62,9 @@ of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
   root's sphere is not a node point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isTree_serreGraph_nodeData`: the components and
   nodes form a tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.lift_mk`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.continuous_lift`: that map reads as the given map on
+  the sphere of each level, and is continuous when they are.
 
 ## References
 
@@ -219,6 +224,45 @@ theorem isTree_serreGraph_nodeData : (serreGraph T.nodeData).IsTree := by
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hcard]
   have : 0 < Fintype.card T.ι := Fintype.card_pos_iff.2 ⟨T.root⟩
   omega
+
+section lift
+
+variable {M : Type*}
+
+/-- **A map on the tree of spheres of a rooted tree of levels**, given one map `u a` on the
+sphere of each level `a`, such that the sphere of each child takes at `∞` the value of its
+parent's sphere at the point `w` of the child: the map `u a` on the component of `a`
+(`lift_mk`). It descends from the disjoint union of the spheres through
+`TauCeti.NodalGluing.GluedCurve.lift`, since the maps agree at the two points of every node. -/
+def lift (u : T.ι → OnePoint ℂ → M)
+    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ)) :
+    GluedCurve T.nodeData → M :=
+  GluedCurve.lift _ (fun y ↦ u y.1 y.2) fun f ↦ by
+    simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
+    exact (hu (nodeData_fst_eq_iff.1 rfl)).symm
+
+theorem lift_def (u : T.ι → OnePoint ℂ → M)
+    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ)) :
+    T.lift u hu =
+      GluedCurve.lift _ (fun y ↦ u y.1 y.2) fun f ↦ by
+        simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
+        exact (hu (nodeData_fst_eq_iff.1 rfl)).symm :=
+  (rfl)
+
+/-- **The map on a tree of spheres reads as `u a` on the sphere of the level `a`.** -/
+@[simp]
+theorem lift_mk (u : T.ι → OnePoint ℂ → M)
+    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ))
+    (a : T.ι) (z : OnePoint ℂ) : T.lift u hu (Quotient.mk _ ⟨a, z⟩) = u a z :=
+  GluedCurve.lift_mk _ _ _ _
+
+/-- **The map on a tree of spheres is continuous** when every `u a` is. -/
+theorem continuous_lift [TopologicalSpace M] {u : T.ι → OnePoint ℂ → M}
+    (hu : ∀ {a b}, T.parent a = some b → u a ∞ = u b (equivRealProdCLM.symm (T.w a) : ℂ))
+    (hc : ∀ a, Continuous (u a)) : Continuous (T.lift u hu) :=
+  GluedCurve.continuous_lift _ _ _ (continuous_sigma hc)
+
+end lift
 
 /-- **The tree of spheres of a rooted tree of levels**: the tree of spheres with one sphere for
 each level, in which the sphere of each level `i` other than the root is glued by its point `∞`
