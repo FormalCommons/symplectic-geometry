@@ -425,14 +425,11 @@ theorem isPLMap_of_locally {s : OrderedTriangulation M} {t : OrderedTriangulatio
           ∀ y' : Realization s.K, (y'.val : s.ι → ℝ) ∈ V →
             F y'.val = ((t.e.symm (f (s.e y'))).val : t.ι → ℝ)) :
     s.IsPLMap t f := by
-  classical
-  let G : (s.ι → ℝ) → (t.ι → ℝ) := fun z =>
-    if hz : z ∈ range fun y : Realization s.K => (y.val : s.ι → ℝ) then
-      ((t.e.symm (f (s.e hz.choose))).val : t.ι → ℝ) else 0
-  have hG (y : Realization s.K) : G y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) := by
-    have hz : (y.val : s.ι → ℝ) ∈ range fun y : Realization s.K => (y.val : s.ι → ℝ) :=
-      mem_range_self y
-    simp only [G, hz, ↓reduceDIte, injective_realization_coe _ hz.choose_spec]
+  let G : (s.ι → ℝ) → (t.ι → ℝ) :=
+    Function.extend (fun y : Realization s.K => (y.val : s.ι → ℝ))
+      (fun y => ((t.e.symm (f (s.e y))).val : t.ι → ℝ)) 0
+  have hG (y : Realization s.K) : G y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+    (injective_realization_coe s.K).extend_apply _ _ y
   refine ⟨G, TauCeti.isPLOn_of_locally fun x hx => ?_, hG⟩
   obtain ⟨y, rfl⟩ := hx
   obtain ⟨V, hV, hyV, F, hF, hFf⟩ := h y

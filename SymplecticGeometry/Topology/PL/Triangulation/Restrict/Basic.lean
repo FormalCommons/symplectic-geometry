@@ -233,13 +233,11 @@ theorem isPLMap_of_forall_restrict {N : Type*} [TopologicalSpace N] {t : Ordered
     · rw [Function.comp_apply, hL y hy, hFf, Function.comp_apply, Homeomorph.apply_symm_apply]
   choose G hG hGf using key
   -- The map read in coordinates, defined on the coordinate image of the realization.
-  let H : (s.ι → ℝ) → (t.ι → ℝ) := fun z =>
-    if hz : z ∈ range fun y : Realization s.K => (y.val : s.ι → ℝ) then
-      ((t.e.symm (f (s.e hz.choose))).val : t.ι → ℝ) else 0
-  have hH (y : Realization s.K) : H y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) := by
-    have hz : (y.val : s.ι → ℝ) ∈ range fun y : Realization s.K => (y.val : s.ι → ℝ) :=
-      mem_range_self y
-    simp only [H, hz, ↓reduceDIte, injective_realization_coe _ hz.choose_spec]
+  let H : (s.ι → ℝ) → (t.ι → ℝ) :=
+    Function.extend (fun y : Realization s.K => (y.val : s.ι → ℝ))
+      (fun y => ((t.e.symm (f (s.e y))).val : t.ι → ℝ)) 0
+  have hH (y : Realization s.K) : H y.val = ((t.e.symm (f (s.e y))).val : t.ι → ℝ) :=
+    (injective_realization_coe s.K).extend_apply _ _ y
   refine isPLMap_iff.2 ⟨H, Geometry.SimplicialComplex.isPLOn_of_space_cover
     (fun j => s.K.coordSubcomplex (P j))
     (fun j => s.K.finite_faces_coordComplex.subset (coordSubcomplex_le _)) ?_ fun j => ?_, hH⟩
@@ -262,7 +260,6 @@ theorem isPLMap_of_restrict_of_restrict {N : Type*} [TopologicalSpace N]
   s.isPLMap_of_forall_restrict (fun b => cond b P Q) (Bool.forall_bool.2 ⟨hQ, hP⟩)
     (fun b => cond b A B) (Bool.forall_bool.2 ⟨hB, hA⟩) (by rwa [← union_eq_iUnion])
     (Bool.forall_bool.2 ⟨hfB, hfA⟩)
-
 
 /-- The restriction of `s` to its whole complex, on `univ`, is piecewise-linearly homeomorphic to
 `s` by the inclusion `univ → M`. -/
