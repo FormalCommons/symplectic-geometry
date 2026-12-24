@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBothEnds
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMaximum
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMinimum
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The gluing through several boxes: the chains of the ends of a broken trajectory
@@ -32,6 +34,16 @@ a given compact set, which is `{0}` at an end with a box.
   `G` with exit graphs (`SymplecticGeometry.BoxChainData.IsGluingChart`), this set is the image
   under `P` of the face of the cube given by the same conditions on the parameters, when `a` is
   at most the size of the cube and `e ^ (-T₀)`, and `K` lies in the closed ball of radius `r n`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.`
+  `exists_forall_eq_of_apply_eq_negGradientFlow_of_start`
+  and its variant `…_of_start_of_norm_sub_le`: the uniqueness of the partner for a chart of the
+  induction, with the first point moved when box `0` does not sit at the start, by cases on
+  that boolean, and with the last exit moved in the variant.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.`
+  `exists_isCompact_forall_snd_last_mem_stableSet_and_forall_eq`: the set `K` of last free
+  coordinates, `{0}` at an end with a box and a slice transverse to the flow at a minimum, small
+  enough that the chains leave the last box in the stable set of the minimum and that the
+  partner is unique.
 * `SymplecticGeometry.BoxChainData.exists_homeomorph_brokenEndChains`: for a trajectory broken
   at `k` critical points, with a box at each of its critical points but a start that is a
   maximum and an end that is a minimum, a homeomorphism from `[0, a] ^ k × S × K` onto the
@@ -45,7 +57,9 @@ a given compact set, which is `{0}` at an end with a box.
   (`SymplecticGeometry.BoxChainData.IsGluingTower.fst_mem_unstableSet`); at a minimum, `K` is a
   compact slice through an exit vector on the last orbit, from
   `SymplecticGeometry.BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet`,
-  and the chains leave the last box in the stable set of the minimum. The homeomorphism is
+  and the chains leave the last box in the stable set of the minimum. When the slices at both
+  ends are complements of the lines of the field, the partner of a value of the homeomorphism is
+  unique for small moves along the orbits. The homeomorphism is
   `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph_padEnds` on the chart of
   `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain`.
 
@@ -145,6 +159,258 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
     · rwa [hread τ hτ y hy v (hK hv)]
 
 
+namespace IsGluingTower
+
+variable {D} {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ}
+  {a : ℝ} {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (k + 1))}
+  {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
+  [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+  {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+  {T₀ : ℝ}
+
+/-- **Uniqueness of the partner, with the start moved at a maximum.** Let `P` be a chart of the
+induction through the first `k + 1` boxes over a base set `S₀` (`BoxChainData.IsGluingTower`),
+and let the boolean `bs` say whether box `0` sits at the start of the trajectory. If `bs` is
+false, let `y₀`, `d ≠ 0` and the complement `H₀` of `ℝ ∙ d` be as in
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`, with
+`S₀` inside the slice `y₀ + H₀`. Then there are `ε > 0`, the sets `N j` of
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow` and a neighbourhood
+`N₀` of the point read in box `0` from `(y₀, 0)` with the following property. Let `q` and `q'` be
+points of the cube of the chart such that the piece `0` of `P q` enters box `0` at a point of
+`N₀` and the piece `j` enters box `j` at a point of `N j` for `1 ≤ j ≤ k`, and let `t j` be times
+with `|t j| < ε`, `t 0 = 0` if `bs`, and `t j = 0` for `j > k`. If `P q'` is the chain
+`(P q).flowMove φ t` (`BoxChainData.Chains.flowMove`) with its first point replaced by that of
+`P q` moved by `φ (t 0)`, then `q' = q`.
+
+This is `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow` if `bs`, with
+`N₀` the whole space, and
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem`
+otherwise. -/
+theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_start
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {bs : Bool}
+    {y₀ : (D.B 0).stable} {H₀ : Submodule ℝ (D.B 0).stable}
+    (hy₀ : bs = false → (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀ ∧
+      S₀ ⊆ {y | y - y₀ ∈ H₀}) :
+    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
+      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
+      ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)),
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+        ((P q).2.2 0).1 ∈ N₀ → (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
+        ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (∀ j, k < j → t j = 0) → (∀ j, |t j| < ε) →
+        P q' = (negGradientFlow g hf (t 0) (P q).1,
+          ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
+  cases bs with
+  | true =>
+    obtain ⟨ε, hε, N, hN, hu⟩ := ht.exists_forall_eq_of_apply_eq_negGradientFlow
+    refine ⟨ε, hε, N, hN, univ, univ_mem, fun q hq q' hq' _ hqN t ht0 htk htε hPq ↦ ?_⟩
+    rw [ht0 rfl, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
+      Prod.mk.eta] at hPq
+    exact hu q hq q' hq' hqN t (ht0 rfl) htk htε hPq
+  | false =>
+    obtain ⟨hy₀t, hd, hH₀, hS₀⟩ := hy₀ rfl
+    obtain ⟨ε, hε, N, hN, N₀, hN₀, hu⟩ :=
+      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem hy₀t hd hH₀ hS₀
+    exact ⟨ε, hε, N, hN, N₀, hN₀, fun q hq q' hq' hq0 hqN t _ htk htε hPq ↦
+      hu q hq q' hq' hq0 hqN t htk htε hPq⟩
+
+/-- **Uniqueness of the partner, with the last exit moved and the start moved at a maximum.**
+For a chart `P` of the induction through the first `k + 1` boxes, let `bs`, `y₀` and `H₀` be as
+in `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_start`, and `z₀`,
+`ρ` and `H` as in
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le`, with
+`ι` the identification `unstableEquivKer`. Then there are `ε > 0`, the sets `N j`, a
+neighbourhood `N₀` of the point read in box `0` from `(y₀, 0)`, and `η > 0`, `δ > 0` with the
+following property. Let `q` and `q'` be points of the cube of the chart with `q.1 k < δ`,
+`q'.1 k ≤ e ^ (-T₀)`, `‖q.2.2 - z₀‖ ≤ η` and last free coordinates `v` with `ι (v - z₀) ∈ H`,
+such that the piece `0` of `P q` enters box `0` at a point of `N₀` and the piece `j` enters box
+`j` at a point of `N j` for `1 ≤ j ≤ k`, and let `t j` be times with `|t j| < ε`, `t 0 = 0` if
+`bs`, and `t j = 0` for `j > k + 1`. If `P q'` is the chain `(P q).flowMove φ t` with its first
+point replaced by that of `P q` moved by `φ (t 0)`, then `q' = q`.
+
+This is `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le`
+if `bs`, with `N₀` the whole space, and
+`BoxChainData.IsGluingTower.`
+`exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem_of_norm_sub_le` otherwise. -/
+theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_start_of_norm_sub_le
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {bs : Bool}
+    {y₀ : (D.B 0).stable} {H₀ : Submodule ℝ (D.B 0).stable}
+    (hy₀ : bs = false → (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀ ∧
+      S₀ ⊆ {y | y - y₀ ∈ H₀}) {ρ : ℝ}
+    (hU : ∀ v ∈ closedBall (0 : E) ρ, (D.B k).q.symm v ∈
+      Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) → (D.B k).P v = 0)
+    {z₀ : (D.B k).unstable} (hz₀ : ‖z₀‖ < r k)
+    (hzρ : ‖((D.B k).unstableEquivKer z₀ : E)‖ < ρ) (hz₀0 : z₀ ≠ 0)
+    (hzU : (D.B k).read (0, z₀) ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)))
+    {H : Submodule ℝ (LinearMap.ker ((D.B k).P : E →ₗ[ℝ] E))}
+    (hH : IsCompl (ℝ ∙ deriv (fun t ↦ (D.B k).unstableEquivKer
+      ((D.B k).readUnstable (negGradientFlow g hf t ((D.B k).read (0, z₀))) - z₀)) 0) H) :
+    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
+      (∀ j < k, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T (j + 1)) (w j))) ∧
+      ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)), ∃ η > (0 : ℝ), ∃ δ > (0 : ℝ),
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+        q.1 (Fin.last k) < δ → q'.1 (Fin.last k) ≤ Real.exp (-T₀) → ‖q.2.2 - z₀‖ ≤ η →
+        (D.B k).unstableEquivKer (q.2.2 - z₀) ∈ H →
+        (D.B k).unstableEquivKer (q'.2.2 - z₀) ∈ H →
+        ((P q).2.2 0).1 ∈ N₀ → (∀ j : Fin (k + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
+        ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (∀ j, k + 1 < j → t j = 0) →
+        (∀ j, |t j| < ε) →
+        P q' = (negGradientFlow g hf (t 0) (P q).1,
+          ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
+  cases bs with
+  | true =>
+    obtain ⟨ε, hε, N, hN, η, hη, δ, hδ, hu⟩ :=
+      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_norm_sub_le hU hz₀ hzρ hz₀0 hzU hH
+    refine ⟨ε, hε, N, hN, univ, univ_mem, η, hη, δ, hδ,
+      fun q hq q' hq' hqδ hq'T hqη hqH hq'H _ hqN t ht0 htk htε hPq ↦ ?_⟩
+    rw [ht0 rfl, Flow.map_zero_apply, ← Chains.flowMove_fst (negGradientFlow g hf) t (P q),
+      Prod.mk.eta] at hPq
+    exact hu q hq q' hq' hqδ hq'T hqη hqH hq'H hqN t (ht0 rfl) htk htε hPq
+  | false =>
+    obtain ⟨hy₀t, hd, hH₀, hS₀⟩ := hy₀ rfl
+    obtain ⟨ε, hε, N, hN, N₀, hN₀, η, hη, δ, hδ, hu⟩ :=
+      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_readStable_mem_of_norm_sub_le hy₀t hd
+        hH₀ hS₀ hU hz₀ hzρ hz₀0 hzU hH
+    exact ⟨ε, hε, N, hN, N₀, hN₀, η, hη, δ, hδ,
+      fun q hq q' hq' hqδ hq'T hqη hqH hq'H hq0 hqN t _ htk htε hPq ↦
+        hu q hq q' hq' hqδ hq'T hqη hqH hq'H hq0 hqN t htk htε hPq⟩
+
+end IsGluingTower
+
+variable {D} in
+/-- **The last free coordinates at the end of a broken trajectory, with the uniqueness of the
+partner.** Let `P` be a chart of the induction through the first `n + 1` boxes over a base set
+`S₀` (`BoxChainData.IsGluingTower`), with radii `r'` and transition times `T'`, whose last
+box sits at a critical point `c (n + 1)`, and let `bs`, `y₀` and `H₀` be as in
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_start`. Let the
+boolean `be` say whether the last box sits at the end `ye` of the trajectory; if it does not,
+let `ye ≠ c (n + 1)` be a nondegenerate critical point of index `0`, a minimum, and let the
+point `x n` lie in the unstable set of `c (n + 1)`, with forward orbit tending to `ye`, inside a
+ball of radius `ρ > 0` on which box `n` reads that unstable set in `ker P`.
+
+Then there are a compact set `K` of unstable vectors of box `n` in the closed ball of radius
+`r' n` and `δ > 0` such that:
+* `K = {0}` if `be`; otherwise `K` is the slice `ι (v - z₀) ∈ H` cut to a closed ball about
+  `z₀` of positive radius (`ι` the identification `unstableEquivKer`), for an exit vector `z₀`
+  whose point lies on the orbit of `x n` and a complement `H` in `ker P` of the line of the
+  velocity of `ι (readUnstable (φ t (read (0, z₀))) - z₀)` at `t = 0`;
+* if `be` is false, for box parameters in `[0, a]` with last one below `δ`, `y ∈ S'` and
+  `v ∈ K`, the last exit point of `P (τ, y, v)` lies in the stable set of `ye`;
+* the partner is unique: there are `ε > 0`, the sets `N j` of
+  `BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow` and a neighbourhood
+  `N₀` of the point read in box `0` from `(y₀, 0)` such that two points `q`, `q'` of the cube
+  of the chart with `q.1 n < δ`, `q'.1 n ≤ e ^ (-T₀)` and last free coordinates in `K` are
+  equal if `P q'` is `P q` with its points moved by `φ` for times `|t j| < ε`, its first point
+  by `t 0` as its entrance point into box `0`, with `t 0 = 0` if `bs`, `t (n + 1) = 0` if
+  `be` and `t j = 0` for `j > n + 1`, and the points of `P q` lie in `N₀` and the `N j`.
+
+At a minimum the radius of `K` is at most the bound `η` of
+`BoxChainData.IsGluingTower.exists_forall_eq_of_apply_eq_negGradientFlow_of_start_of_norm_sub_le`
+and the `δ` at most its own. -/
+theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_forall_eq
+    {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀' r' T' : ℕ → ℝ}
+    {Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+    {n : ℕ} {a : ℝ} {Y : Type u} [TopologicalSpace Y] {S' : Set Y}
+    {G : Set (Chains M (n + 1))} {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)}
+    {X : Type u} [TopologicalSpace X] {A : Set X} {m : (Fin (n + 1) → ℝ) × Y → X}
+    {μ : Chains M (n + 1) → X} {γ : X → (D.B n).unstable → (D.B n).stable}
+    {h : X → ℝ → (D.B n).unstable → (D.B n).stable} {T₀ : ℝ}
+    (ht : D.IsGluingTower x S₀ w ρ₀' r' T' Γ' n a S' G P A m μ γ h T₀)
+    (hcn : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (n + 1)) = 0) (hr : 0 < r' n) {bs : Bool}
+    {y₀ : (D.B 0).stable} {H₀ : Submodule ℝ (D.B 0).stable}
+    (hy₀ : bs = false → (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀ ∧
+      S₀ ⊆ {y | y - y₀ ∈ H₀}) (be : Bool) {ye : M} {ρ : ℝ}
+    (hye : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
+      x n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
+      Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ 0 < ρ ∧
+      (∀ w ∈ closedBall (0 : E) ρ,
+        (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
+          (D.B n).P w = 0) ∧ D.c (n + 1) ≠ ye) :
+    ∃ (K : Set (D.B n).unstable) (δ : ℝ), 0 < δ ∧
+    IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧ (be = true → K = {0}) ∧
+    (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
+      (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
+      (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
+        ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0) H ∧
+      K = {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε) ∧
+    (be = false → ∀ τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a), τ (Fin.last n) < δ →
+      ∀ y ∈ S', ∀ v ∈ K,
+        ((P (τ, y, v)).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye) ∧
+    ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
+      (∀ j < n, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T' (j + 1)) (w j))) ∧
+      ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)),
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)),
+      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)),
+        q.1 (Fin.last n) < δ → q'.1 (Fin.last n) ≤ Real.exp (-T₀) → q.2.2 ∈ K →
+        q'.2.2 ∈ K → ((P q).2.2 0).1 ∈ N₀ →
+        (∀ j : Fin (n + 1), 0 < (j : ℕ) → ((P q).2.2 j).1 ∈ N j) →
+        ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+        (∀ j, n + 1 < j → t j = 0) → (∀ j, |t j| < ε) →
+        P q' = (negGradientFlow g hf (t 0) (P q).1,
+          ((P q).flowMove (negGradientFlow g hf) t).2) → q' = q := by
+  cases be with
+  | true =>
+    obtain ⟨ε, hε, N, hN, N₀, hN₀, hu⟩ :=
+      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_start hy₀
+    refine ⟨{0}, 1, one_pos, isCompact_singleton,
+      singleton_subset_iff.2 (mem_closedBall_self hr.le), fun _ ↦ rfl,
+      fun h ↦ absurd h (by decide), fun h ↦ absurd h (by decide), ε, hε, N, hN, N₀, hN₀,
+      fun q hq q' hq' _ _ _ _ hq0 hqN t ht0 htn htk htε hPq ↦
+        hu q hq q' hq' hq0 hqN t ht0 (fun j hj ↦ ?_) htε hPq⟩
+    rcases (Nat.succ_le_of_lt hj).eq_or_lt with rfl | hj
+    · exact htn rfl
+    · exact htk j hj
+  | false =>
+    obtain ⟨hyend, hyei, hxn, hxn', hρn, hUn, hcye⟩ := hye rfl
+    obtain ⟨z₀, t, hz₀, hzρ, hz₀x, hz₀t⟩ :=
+      (D.B n).exists_unstableEquivKer_tendsto_negGradientFlow hρn hUn hxn hxn' hr
+    rw [← NegGradientBoxChart.read_zero_left] at hz₀t hz₀x
+    have hzU : (D.B n).read (0, z₀) ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) := by
+      rw [hz₀x]
+      exact (Flow.apply_mem_unstableSet_iff _ t).2 hxn
+    -- `z₀ ≠ 0`: otherwise the critical point `c (n + 1)`, at rest, would tend to `ye ≠ c (n + 1)`.
+    have hz₀0 : z₀ ≠ 0 := by
+      rintro rfl
+      rw [Prod.mk_zero_zero, NegGradientBoxChart.read_zero] at hz₀t
+      exact hcye (Flow.eq_of_mem_stableSet (negGradientFlow_eq_self g hf
+        (mem_criticalPoints_iff_mfderiv_eq_zero.2 hcn)) (Flow.mem_stableSet.2 hz₀t))
+    obtain ⟨H, hH⟩ := Submodule.exists_isCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
+      ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0)
+    obtain ⟨ε, hε, N, hN, N₀, hN₀, η, hη, δ₁, hδ₁, hu⟩ :=
+      ht.exists_forall_eq_of_apply_eq_negGradientFlow_of_start_of_norm_sub_le hy₀ hUn hz₀ hzρ
+        hz₀0 hzU hH
+    -- The slice `ι (v - z₀) ∈ H`, cut to a ball about `z₀` of radius at most `η`.
+    set H₁ : Submodule ℝ (D.B n).unstable :=
+      H.comap ((D.B n).unstableEquivKer : (D.B n).unstable →L[ℝ] _).toLinearMap
+    obtain ⟨εK, hεK, δK, hδK, -, -, hKr, hKs⟩ :=
+      ht.exists_isCompact_forall_snd_last_mem_stableSet hyend hyei hz₀
+        (Flow.mem_stableSet.2 hz₀t) H₁
+    have hKK : {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ (min εK η) ⊆
+        {v | v - z₀ ∈ H₁} ∩ closedBall z₀ εK :=
+      inter_subset_inter subset_rfl (closedBall_subset_closedBall (min_le_left _ _))
+    refine ⟨{v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ (min εK η),
+      min δK δ₁, lt_min hδK hδ₁,
+      (isCompact_closedBall z₀ _).inter_left (H₁.isClosed_setOf_sub_mem z₀), hKK.trans hKr,
+      fun h ↦ absurd h (by decide),
+      fun _ ↦ ⟨z₀, t, min εK η, H, hz₀x, lt_min hεK hη, hH, rfl⟩,
+      fun _ τ hτ hτδ y hy v hv ↦ hKs τ hτ (hτδ.trans_le (min_le_left _ _)) y hy v (hKK hv),
+      ε, hε, N, hN, N₀, hN₀,
+      fun q hq q' hq' hqδ hq'T hqK hq'K hq0 hqN t ht0 _ htk htε hPq ↦
+        hu q hq q' hq' (hqδ.trans_le (min_le_right _ _)) hq'T
+          ((mem_closedBall_iff_norm.1 hqK.2).trans (min_le_right _ _)) hqK.1 hq'K.1 hq0 hqN t
+          ht0 htk htε hPq⟩
 /-- **The chains through `k` breaks near a broken trajectory, with their ends.** Take the data
 of `BoxChainData.exists_isParamChart_of_brokenChain` for `n + 1` boxes, and let the booleans
 `bs` and `be` say whether the first box sits at the start and the last box at the end of the
@@ -152,12 +418,13 @@ trajectory, with `n + 1 = bs.toNat + k + be.toNat`, so that the trajectory break
 critical points of the other boxes.
 * Let `y₀ ≠ 0` be a stable vector of box `0` with `‖y₀‖ < r 0`, and `H₀` a subspace of the
   stable space of box `0`. If `bs` is false, the start `xs` is a nondegenerate critical point of
-  index `finrank ℝ E`, a maximum, the chart of box `0` reads `(y₀, 0)`, and the point read from
-  `(y₀, 0)` lies in the unstable set of `xs`.
-* Let `H₁` be a subspace of the unstable space of box `n`. If `be` is false, the end `ye` is a
-  nondegenerate critical point of index `0`, a minimum, and the point `x n` lies in the unstable
-  set of the critical point `c (n + 1)` of the last box, with forward orbit tending to `ye`,
-  inside a ball of radius `ρ n > 0` on which box `n` reads that unstable set in `ker P`.
+  index `finrank ℝ E`, a maximum, the chart of box `0` reads `(y₀, 0)`, the point read from
+  `(y₀, 0)` lies in the unstable set of `xs`, the velocity `d` at time `0` of the stable
+  coordinate along its orbit is nonzero, and `H₀` is a complement of `ℝ ∙ d`.
+* If `be` is false, the end `ye ≠ c (n + 1)` is a nondegenerate critical point of index `0`, a
+  minimum, and the point `x n` lies in the unstable set of the critical point `c (n + 1)` of the
+  last box, with forward orbit tending to `ye`, inside a ball of radius `ρ n > 0` on which box
+  `n` reads that unstable set in `ker P`.
 
 Then there are an entrance radius `ρ₁ ∈ (0, ρ₀ 0]` of box `0`, new entrance radii `ρ₀'`, radii
 `r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`
@@ -171,9 +438,12 @@ such that:
 * for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
   is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
 * `0 < a ≤ b`, and `K` is a compact subset of the closed ball of radius `r' n`, equal to `{0}`
-  if `be` is true, and if `be` is false equal to the intersection of the slice `z₀ + H₁` with a
-  closed ball about `z₀` of positive radius, for an exit vector `z₀` of box `n` whose point lies
-  on the orbit through `x n`.
+  if `be` is true, and if `be` is false equal to the intersection of the slice
+  `ι (v - z₀) ∈ H` with a closed ball about `z₀` of positive radius, for an exit vector `z₀` of
+  box `n` whose point lies on the orbit through `x n`, `ι` the identification
+  `unstableEquivKer` of the unstable space with `ker P`, and `H` a complement in `ker P` of the
+  line of the velocity of `ι (readUnstable (φ t (read (0, z₀))) - z₀)` at `t = 0`, `φ` the
+  negative gradient flow. The base set and `K` are small enough for the uniqueness below.
 
 For the data `D'` of `D` with the fields `ρ₀'`, `r'`, `T'`, every chain of
 `D'.brokenEndChains G bs be a K` starts in the unstable set of `xs` if `bs` is false and leaves
@@ -184,7 +454,16 @@ box parameters of `e (τ, s, v)`. At each break where such a parameter is positi
 `e (τ, s, v)` is a piece of the box of box time `-Real.log` of it, along the disc of `Γ'`, and
 the parameter vanishes exactly when that piece is broken at the critical point of its box
 (`BoxChainData.IsPadEndsChart`). In particular the broken chain `P (0, ι y₀, v₀)`, with
-`v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at `(0, ι y₀, v₀)`. -/
+`v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at `(0, ι y₀, v₀)`.
+
+The partner of a value of `e` is unique: there are `ε > 0`, neighbourhoods `N j` of the
+entrance points `φ (T' j) (w (j - 1))` into the boxes `1 ≤ j ≤ n` and a neighbourhood `N₀` of
+the point read in box `0` from `(y₀, 0)` such that `q' = q` whenever `e q'` is `e q` with its
+first point moved by `φ (t 0)` and its pieces moved along their orbits by the times `t`
+(`BoxChainData.Chains.flowMove`), where `|t j| < ε`, `t 0 = 0` if `bs`, `t (n + 1) = 0` if `be`
+and `t j = 0` for `j > n + 1`, and `e q` enters box `0` in `N₀` and box `j` in `N j`. This is
+`BoxChainData.IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_forall_eq` read
+through `Fin.padEnds`. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
@@ -233,15 +512,19 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       manifoldMorseIndex 𝓘(ℝ, E) f xs = Module.finrank ℝ E ∧
       (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
       (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet xs)
-    (H₀ : Submodule ℝ (D.B 0).stable) {ye : M}
+    (H₀ : Submodule ℝ (D.B 0).stable)
+    (hH₀ : bs = false →
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
+    {ye : M}
     (hye : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
       manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
       x n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
       Tendsto (fun t ↦ negGradientFlow g hf t (x n)) atTop (𝓝 ye) ∧ 0 < ρ n ∧
-      ∀ w ∈ closedBall (0 : E) (ρ n),
+      (∀ w ∈ closedBall (0 : E) (ρ n),
         (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
-          (D.B n).P w = 0)
-    (H₁ : Submodule ℝ (D.B n).unstable) :
+          (D.B n).P w = 0) ∧ D.c (n + 1) ≠ ye) :
     ∃ (ρ₁ : ℝ) (ρ₀' r' T' : ℕ → ℝ)
       (Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
         (D.B j).stable)
@@ -263,9 +546,12 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
         ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
       0 < a ∧ a ≤ b ∧ IsCompact S ∧ IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧
       (be = true → K = {0}) ∧
-      (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ),
+      (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
+        (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
         (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
-        K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε) ∧
+        IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
+          ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0) H ∧
+        K = {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε) ∧
       (∀ c ∈ ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
           be a K,
         (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
@@ -273,7 +559,17 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
           ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
             be a K,
-        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsPadEndsChart Γ' P hk e := by
+        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsPadEndsChart Γ' P hk e ∧
+        ∃ ε > (0 : ℝ), ∃ N : ℕ → Set M,
+          (∀ j < n, N (j + 1) ∈ 𝓝 (negGradientFlow g hf (T' (j + 1)) (w j))) ∧
+          ∃ N₀ ∈ 𝓝 ((D.B 0).read (y₀, 0)), ∀ q q',
+            ((e q : Chains M (n + 1)).2.2 0).1 ∈ N₀ →
+            (∀ j : Fin (n + 1), 0 < (j : ℕ) → ((e q : Chains M (n + 1)).2.2 j).1 ∈ N j) →
+            ∀ t : ℕ → ℝ, (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+            (∀ j, n + 1 < j → t j = 0) → (∀ j, |t j| < ε) →
+            (e q' : Chains M (n + 1)) =
+              (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
+                ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q := by
   -- The base set: `{y₀}` at a start with a box, a slice through `y₀` at a maximum.
   obtain ⟨S₀, hS₀c, hy₀S₀, hS₀t, hS₀f, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ :
       ∃ S₀ : Set (D.B 0).stable, IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
@@ -305,30 +601,17 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (hρ₁ ▸ (min_le_left _ _).trans hρ₀r) hflow hest hx hx' hS₀c hS₀0 hS₀r
       hΓ₁
   have hg := ht.isGluingChart
-  -- The last free coordinates: `{0}` at an end with a box, a slice at a minimum.
-  obtain ⟨K, δ, hδ, hKc, hKr, hK0, hKz, hKs⟩ : ∃ (K : Set (D.B n).unstable) (δ : ℝ), 0 < δ ∧
-      IsCompact K ∧ K ⊆ closedBall 0 (r' n) ∧ (be = true → K = {0}) ∧
-      (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ),
-        (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ 0 < ε ∧
-        K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε) ∧
-      (be = false → ∀ τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a), τ (Fin.last n) < δ →
-        ∀ y ∈ S', ∀ v ∈ K,
-          ((P (τ, y, v)).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye) := by
-    cases be with
-    | true =>
-      exact ⟨{0}, 1, one_pos, isCompact_singleton,
-        singleton_subset_iff.2 (mem_closedBall_self (hpos n le_rfl).le), fun _ ↦ rfl,
-        fun h ↦ absurd h (by decide), fun h ↦ absurd h (by decide)⟩
-    | false =>
-      obtain ⟨hyend, hyei, hxn, hxn', hρn, hUn⟩ := hye rfl
-      obtain ⟨z₀, t, hz₀, -, hz₀x, hz₀t⟩ :=
-        (D.B n).exists_unstableEquivKer_tendsto_negGradientFlow hρn hUn hxn hxn' (hpos n le_rfl)
-      rw [← NegGradientBoxChart.read_zero_left] at hz₀t hz₀x
-      obtain ⟨ε, hε, δ, hδ, hKc, -, hKr, hKs⟩ :=
-        ht.exists_isCompact_forall_snd_last_mem_stableSet hyend hyei hz₀
-          (Flow.mem_stableSet.2 hz₀t) H₁
-      exact ⟨{v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε, δ, hδ, hKc, hKr,
-        fun h ↦ absurd h (by decide), fun _ ↦ ⟨z₀, t, ε, hz₀x, hε, rfl⟩, fun _ ↦ hKs⟩
+  have hy₀ : bs = false → (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀ ∧
+      S₀ ⊆ {y | y - y₀ ∈ H₀} := fun hbs ↦
+    ⟨(hxs hbs).2.2.1, (hH₀ hbs).1, (hH₀ hbs).2, (hS₀f hbs).1⟩
+  -- The last free coordinates: `{0}` at an end with a box, a slice at a minimum, small enough
+  -- for the uniqueness of the partner, which comes with them.
+  obtain ⟨K, δ, hδ, hKc, hKr, hK0, hKz, hKs, ε, hε, N, hN, N₀, hN₀, huniq⟩ :=
+    ht.exists_isCompact_forall_snd_last_mem_stableSet_and_forall_eq (hc n le_rfl)
+      (hpos n le_rfl) hy₀ be hye
   -- The cube of the end chains.
   set a' := min a (min (δ / 2) (Real.exp (-T₀)))
   have ha' : 0 < a' :=
@@ -339,19 +622,46 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   have himg := hg.brokenEndChains_eq_image bs be ha'a ha'T hKr
   obtain ⟨e, he⟩ := hg.isParamChart.exists_homeomorph_padEnds bs be hk ha'.le ha'a
     hg.isParamChart.isCompact subset_rfl hKc hKr
+  set e' := e.trans (Homeomorph.setCongr himg.symm)
+  have he' : ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsPadEndsChart Γ' P hk
+      e' :=
+    he.congr fun _ ↦ rfl
+  -- The point of the cube of `P` at which `e'` takes each of its values.
+  have hcube (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S' ×ˢ K) : Set _)) :
+      (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
+        (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)) ∧
+      Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.last n) < δ ∧
+      Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.last n) ≤ Real.exp (-T₀) ∧
+      q.val.2.2 ∈ K := by
+    obtain ⟨hτ, hy, hv⟩ := q.property
+    have hτ' := ((Set.ext_iff.1
+      (Fin.padEnds_image_univ_pi hk (s := Icc 0 a') ⟨le_rfl, ha'.le⟩) _).1
+      (mem_image_of_mem _ hτ)).1
+    exact ⟨⟨fun i _ ↦ Icc_subset_Icc_right ha'a (hτ' i (mem_univ i)), hy, hKr hv⟩,
+      (hτ' _ (mem_univ _)).2.trans_lt ha'δ, (hτ' _ (mem_univ _)).2.trans ha'T, hv⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
     hS₀t, hS₀f, hbr, ha', ha'a, hg.isParamChart.isCompact, hKc, hKr, hK0, hKz, fun c hc ↦ ?_,
-    e.trans (Homeomorph.setCongr himg.symm), he.congr fun _ ↦ rfl⟩
-  rw [himg] at hc
-  obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
-  have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
-    fun i _ ↦ Icc_subset_Icc_right ha'a (hτ i (mem_univ i))
-  refine ⟨fun hbs ↦ ?_, fun hbe ↦
-    hKs hbe τ hτa ((hτ _ (mem_univ _)).2.trans_lt ha'δ) y hy v hv⟩
-  exact ht.fst_mem_unstableSet hρs.le (hρ₁.trans_le (min_le_right _ _)) (hS₀U hbs)
-    (hΓ'.trans hΓ₁)
-    _ ⟨hτa, hy, hKr hv⟩
+    e', he', ε, hε, N, hN, N₀, hN₀, fun q q' hq0 hqN t ht0 htn htk htε hPq ↦ ?_⟩
+  · rw [himg] at hc
+    obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
+    have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
+      fun i _ ↦ Icc_subset_Icc_right ha'a (hτ i (mem_univ i))
+    refine ⟨fun hbs ↦ ?_, fun hbe ↦
+      hKs hbe τ hτa ((hτ _ (mem_univ _)).2.trans_lt ha'δ) y hy v hv⟩
+    exact ht.fst_mem_unstableSet hρs.le (hρ₁.trans_le (min_le_right _ _)) (hS₀U hbs)
+      (hΓ'.trans hΓ₁)
+      _ ⟨hτa, hy, hKr hv⟩
+  · -- Pass to the points of the cube of `P` at which `e'` takes these values.
+    have hv (p : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S' ×ˢ K) : Set _)) :=
+      (isPadEndsChart_def.1 he' p).1
+    rw [hv q', hv q] at hPq
+    rw [hv q] at hq0 hqN
+    obtain ⟨hq, hqδ, -, hqK⟩ := hcube q
+    obtain ⟨hq', -, hq'T, hq'K⟩ := hcube q'
+    have h := huniq _ hq _ hq' hqδ hq'T hqK hq'K hq0 hqN t ht0 htn htk htε hPq
+    exact Subtype.ext (Prod.ext (Fin.padEnds_injective _ (Prod.ext_iff.1 h).1)
+      (Prod.ext_iff.1 h).2)
 
 end BoxChainData
 

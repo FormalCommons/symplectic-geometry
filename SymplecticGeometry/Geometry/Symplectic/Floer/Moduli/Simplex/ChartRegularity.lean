@@ -32,7 +32,11 @@ chart:
   `-σ.H (g q) (τ q)`, read in the chart at any point of `M`, are `Cᵏ` jointly in `q ∈ S` and the
   point of the chart, from `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn` (in the
   namespace `TauCeti.SmoothTwoForm.IsNondegenerate`) applied to the smooth extension of `σ.H`
-  given by `Floer.JHSimplex.contMDiffOn_extend_H`; it needs no compactness either.
+  given by `Floer.JHSimplex.contMDiffOn_extend_H`; it needs no compactness either;
+* `Floer.JHSimplex.contMDiff_toEndomorphism_J_comp`: for a `Cᵏ` map `g` from a normed space into
+  the simplex and a boundaryless model, `(q, y) ↦ (σ.J (g q)) y` is a `Cᵏ` map into the bundle
+  of endomorphisms of `TM`, from the first item through
+  `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt`.
 
 ## References
 
@@ -42,7 +46,7 @@ chart:
 
 public section
 
-open Function Set TauCeti
+open Bundle Function Set TauCeti
 open scoped Manifold
 
 namespace SymplecticGeometry.Floer.JHSimplex
@@ -116,5 +120,28 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp (σ : JHSimplex ω
     ((σ.isNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn hK α).of_le
       (by exact_mod_cast le_top)) (hg.prodMk hτ)
     (fun _ hq ↦ hq.1) fun q hq ↦ ⟨⟨(g q.1).property, mem_univ _⟩, hq.2⟩
+
+
+/-- **The structures of a family over the simplex along a smooth map form a smooth family of
+endomorphisms.** If `g : Q → orderPolytope (Fin n)` is `Cᵏ` on a normed space `Q`, then
+`(q, y) ↦ (σ.J (g q)) y` is a `Cᵏ` map from `Q × M` to the bundle of endomorphisms of `TM`,
+lying over the projection to `M`. -/
+theorem contMDiff_toEndomorphism_J_comp [I.Boundaryless] (σ : JHSimplex ω n) {Q : Type*}
+    [NormedAddCommGroup Q] [NormedSpace ℝ Q] {g : Q → orderPolytope (Fin n)} {k : ℕ∞}
+    (hg : ContDiff ℝ k fun q ↦ (g q : Fin n → ℝ)) :
+    ContMDiff (𝓘(ℝ, Q).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) k fun p : Q × M ↦
+      TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) p.2
+        ((σ.J (g p.1)).toEndomorphism p.2) := by
+  rintro ⟨q₀, y₀⟩
+  rw [contMDiffAt_hom_bundle]
+  refine ⟨contMDiffAt_snd, ?_⟩
+  have hJ := (σ.contDiffOn_almostComplexInChartAt_J_comp hg.contDiffOn y₀).contDiffAt
+    (prod_mem_nhds (x := q₀) Filter.univ_mem
+      ((isOpen_extChartAt_target y₀).mem_nhds (mem_extChartAt_target y₀)))
+  refine (Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt
+    (mem_extChartAt_source y₀) hJ).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun p ↦ ?_)
+  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
+  exact congrArg _ ((LinearMap.toContinuousLinearMap_eq_iff_eq_toLinearMap _ _).2 rfl).symm
 
 end SymplecticGeometry.Floer.JHSimplex

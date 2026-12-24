@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
-public import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict.IsOpen
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
