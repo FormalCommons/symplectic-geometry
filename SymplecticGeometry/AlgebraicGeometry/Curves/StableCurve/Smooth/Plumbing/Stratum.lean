@@ -217,7 +217,7 @@ theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ 
       (by rw [hq, Marking.specialPoint_inr, hi])
       (by rw [hq, Marking.specialPoint_inr, pointToward_of_fst_eq hi])
     exact pointToward_of_fst_eq (C := C.moveSpecialPoints x hx) hi
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_fst_ne hi
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hi)
   have he₀ := C.marking.specialPoint_inl e
   obtain rfl : q = .inl e := C.marking.eq_of_specialPoint_snd_eq
     ((congrArg Sigma.fst hq).trans (hs.symm.trans ((serreGraph_src e).trans

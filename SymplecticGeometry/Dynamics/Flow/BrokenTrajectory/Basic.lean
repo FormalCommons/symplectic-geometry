@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Data.Fin.Basic
 import TauCeti.Dynamics.Flow.LevelCrossing
@@ -80,6 +81,8 @@ In the namespace `Flow`:
   `value_apply_flow_mem_Ioo_of_chain`, `value_apply_flow_mem_Icc_of_chain`,
   `eq_of_value_apply_flow_mem_Ioo_of_chain`, `value_notMem_Ioo_of_chain`, `value_mem_Icc_of_chain`,
   `chain_snoc`, `exists_chain_snoc_or_eq`: chains joined by trajectories.
+* `mem_orbit_of_chain_of_orbit_eq`: on two broken trajectories with the same rest points and
+  components on the same orbits, two points with the same limits lie on one orbit.
 * `eq_of_value_eq_of_chain`, `exists_value_eq_of_chain`: a broken trajectory meets each level
   between the levels of its ends in exactly one point.
 * `eq_of_value_eq_of_chain_of_mem_stableSet_of_mem_unstableSet`: a broken trajectory, with a
@@ -203,6 +206,49 @@ theorem strictAnti_apply_of_chain_of_strictAnti [T1Space M] (hf : Continuous f)
     StrictAnti fun j ↦ f (x j) :=
   strictAnti_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
     (fun y hy t ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t) hxne hz
+
+/-- **Points with the same limits on two broken trajectories along the same orbits lie on one
+orbit.** Let `f` be continuous on a Hausdorff space and decrease strictly along the orbit of each
+point that `φ` moves. Let `x 0, …, x k` be a chain of points, consecutive ones distinct, and let
+the points `z j` and `z' j` both join `x j` to `x (j + 1)`, with `φ.orbit (z j) = φ.orbit (z' j)`.
+If `y` is a rest point or lies on the orbit of some `z j`, `y'` is a rest point or lies on the orbit
+of some `z' j`, and both lie in `Wᵘ(a) ∩ Wˢ(b)`, then `y'` lies on the orbit of `y`. -/
+theorem mem_orbit_of_chain_of_orbit_eq [T2Space M] (hf : Continuous f)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {k : ℕ}
+    {x : Fin (k + 1) → M} {z z' : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (hz' : ∀ j : Fin k, z' j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (horb : ∀ j, φ.orbit (z j) = φ.orbit (z' j)) {a b y y' : M}
+    (hy : (∀ t, φ t y = y) ∨ ∃ j t, φ t (z j) = y)
+    (hy' : (∀ t, φ t y' = y') ∨ ∃ j t, φ t (z' j) = y')
+    (hyab : y ∈ φ.unstableSet a ∩ φ.stableSet b) (hy'ab : y' ∈ φ.unstableSet a ∩ φ.stableSet b) :
+    y' ∈ φ.orbit y := by
+  -- A point on the orbit of a component has the ends of that component as its limits.
+  have hlim : ∀ {w : Fin k → M},
+      (∀ j : Fin k, w j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) →
+      ∀ {u : M}, u ∈ φ.unstableSet a ∩ φ.stableSet b → ∀ j t, φ t (w j) = u →
+        a = x j.castSucc ∧ b = x j.succ := by
+    rintro w hw u hu j t rfl
+    exact ⟨by_contra fun h ↦ disjoint_left.1 (disjoint_unstableSet h) hu.1
+      ((apply_mem_unstableSet_iff φ t).2 (hw j).1), by_contra fun h ↦
+        disjoint_left.1 (disjoint_stableSet h) hu.2 ((apply_mem_stableSet_iff φ t).2 (hw j).2)⟩
+  rcases hy with hy | ⟨j, t, rfl⟩
+  · -- A rest point is both limits, and the only point of `Wᵘ(y) ∩ Wˢ(y)`.
+    obtain rfl := eq_of_mem_unstableSet hy hyab.1
+    obtain rfl := eq_of_mem_stableSet hy hyab.2
+    rw [eq_of_mem_unstableSet_inter_stableSet_of_antitone hf.continuousAt
+      (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
+      (fun y hy t ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t) hy'ab]
+    exact φ.mem_orbit_self _
+  obtain ⟨rfl, rfl⟩ := hlim hz hyab j t rfl
+  rcases hy' with hy' | ⟨j', t', rfl⟩
+  · exact absurd (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hy' hy'ab) (hxne j)
+  -- The two components start at the same rest point, so they are the same component.
+  obtain ⟨h1, -⟩ := hlim hz' hy'ab j' t' rfl
+  obtain rfl : j = j' := Fin.castSucc_injective _
+    ((strictAnti_apply_of_chain_of_strictAnti hf hstrict hxne hz).injective (congrArg f h1))
+  rw [orbit_apply, horb j]
+  exact φ.mem_orbit _ _
 
 /-- **The second point of a chain of at least two steps lies strictly between its ends.** For a
 continuous function on a `T₁` space, antitone along the orbits and constant only along the orbits

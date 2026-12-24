@@ -1092,7 +1092,8 @@ final theorem does not use them.
 
    The conclusion: there are `a > 0`, compact sets `S` and `K` and a homeomorphism
    `e` from `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K)` onto that set of
-   chains, such that `e (τ, s, v)` is the value at `(τ', s, v)` of the
+   chains, with the properties of `BoxChainData.IsBrokenEndChainsChart`,
+   such that `e (τ, s, v)` is the value at `(τ', s, v)` of the
    chart `P` of the induction, which the theorem returns with its
    `IsGluingTower`, where the box parameters `τ'` are `τ` with a `0`
    put first if `x` has a box and last if `y` has one, so that for

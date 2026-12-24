@@ -326,7 +326,7 @@ theorem markVector_congr_of_crosses (x : C.Flag × Bool ⊕ L → R) {t t' : C.F
   by_cases hv : (C.marking.point i).1 = v
   · subst hv
     rw [markVector_fst, markVector_fst]
-  obtain ⟨e, rfl, he⟩ := exists_crosses_of_fst_ne hv
+  obtain ⟨e, rfl, he⟩ := exists_crosses_of_ne (Ne.symm hv)
   -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
   have hdist :
       (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
@@ -467,7 +467,7 @@ theorem exists_markVector_zero_eq_smul (x : C.Flag × Bool ⊕ L → K)
   · subst hv
     exact ⟨.inr i, by rw [Marking.specialPoint_inr, pointToward_fst], 1, one_ne_zero,
       by rw [markVector_fst, one_smul]⟩
-  obtain ⟨e, rfl, he⟩ := exists_crosses_of_fst_ne hv
+  obtain ⟨e, rfl, he⟩ := exists_crosses_of_ne (Ne.symm hv)
   -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
   have hdist :
       (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
