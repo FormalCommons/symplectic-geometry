@@ -51,7 +51,7 @@ applies it to the perturbation of a thickening datum.
   (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`), and the same holds for
   its complex-antilinear part in each direction of the marks
   (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`),
-  since the change of source coordinates commutes with taking that part.
+  since taking the antilinear part for `J` at `q` keeps smoothness in `q`.
 * Transport and the group of the chart. Along an unfolding transported by an equality of base
   points the derivative is the one at the image of the point under `eqToHom`
   (`CurveChart.pullbackIsoDeriv_eqRec`). For `γ` in the group of the chart and
