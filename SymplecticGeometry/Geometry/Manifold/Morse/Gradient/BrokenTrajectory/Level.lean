@@ -77,7 +77,7 @@ holds near `w₀` as soon as no critical point of `w₀` has another value in `[
 points of `f` through which `w₀` does not pass may have their values there. For the transit time,
 this holds as well when the critical points of `f` are only assumed isolated, since on the compact
 manifold `M` they are then finitely many
-(`TauCeti.finite_criticalPoints_inter_of_forall_eventually_notMem`).
+(`TauCeti.finite_criticalPoints_of_forall_eventually_eq`).
 
 ## Main results
 
@@ -716,7 +716,7 @@ This is
 `SymplecticGeometry.eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff_of_finite`
 with the isolation of the critical points, the hypothesis of the continuity results above, in place
 of their finiteness: on the compact manifold `M`, isolated critical points are finitely many
-(`TauCeti.finite_criticalPoints_inter_of_forall_eventually_notMem`). -/
+(`TauCeti.finite_criticalPoints_of_forall_eventually_eq`). -/
 theorem eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff {a : ℝ} {q : M}
     {w₀ : c ⁻¹' Ioo (f y) (f x) → M}
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -733,14 +733,10 @@ theorem eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff {a : �
       ((negGradientFlow g hf).brokenTrajectoryTransitTime f x y
           ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b = ⊤ ↔
         (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
-          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q) = q) := by
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
-    simpa using finite_criticalPoints_inter_of_forall_eventually_notMem (hf.of_le one_le_two)
-      isCompact_univ fun q' hq' ↦ by
-        filter_upwards [nhdsWithin_le_nhds (hisol q' hq'.1), self_mem_nhdsWithin] with z h hz hc
-        exact hz (h hc)
-  exact eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff_of_finite g hf hfin
-    hdense hw₀ hq₀ hqc ha hb hq honly
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q) = q) :=
+  eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff_of_finite g hf
+    (finite_criticalPoints_of_forall_eventually_eq (hf.of_le one_le_two) hisol) hdense hw₀ hq₀ hqc
+    ha hb hq honly
 
 end SymplecticGeometry
 
