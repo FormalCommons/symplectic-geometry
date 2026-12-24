@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
+import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 
 /-!
 # Continuity in tangent coordinates of the Floer vector on a cylinder along a variation
@@ -25,12 +26,13 @@ cylinder at `τ`, and `S_τ` the sum of the regular terms of the data for `v.e �
 simplex coordinate of the flow lines at `τ`. Splitting off the motion of the structure by the
 product rule `HasFDerivWithinAt.clm_apply_of_eq_zero` asks that this vector, read in the
 trivialization of `TM` at `γ 0`, be continuous at `τ = 0`. This file proves it
-(`Variation.continuousAt_trivializationAt_curveVelocity_sub_add_regCylinderTerm`), term by
-term:
+(`continuousAt_trivializationAt_curveVelocity_sub_hamiltonianVectorField_add_regCylinderTerm`
+in `Floer.ThickenedTrajectory.Variation`), term by term:
 
 * the velocity, since the family is jointly smooth on the cylinder
-  (`Floer.ThickenedTrajectory.Variation.contMDiff_cylinder`), so that its differential in the
-  circle coordinate, read in tangent coordinates, is continuous (`ContMDiffAt.mfderiv`);
+  (`Floer.ThickenedTrajectory.Variation.contMDiff_cylinder`), so that its velocities in the circle
+  coordinate form a smooth curve in the tangent bundle (Tau Ceti's
+  `ContMDiffAt.contMDiffAt_curveVelocity_snd_slice`);
 * the Hamiltonian vector field, which is jointly smooth in the parameter and the point
   (`Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`);
 * the perturbation term of each datum, which depends on the map only through its value at the
@@ -89,20 +91,19 @@ private theorem continuousAt_curveVelocity :
       (v.u 0 (x.domain.cylinderPoint i z))).continuousLinearMapAt ℝ
         (v.u τ (x.domain.cylinderPoint i z))
         (curveVelocity I (fun t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) z.2)) 0 := by
-  have hf : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) I (⊤ : ℕ∞)
-      (Function.uncurry fun τ t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) :=
-    (v.contMDiff_cylinder i).comp (contMDiff_fst.prodMk
-      ((contDiff_const.prodMk contDiff_id).contMDiff.comp contMDiff_snd))
-  have h := ((hf.contMDiffAt (x := (0, z.2))).mfderiv _ (fun _ ↦ z.2) contMDiffAt_const
-    (m := 0) (by exact_mod_cast le_top)).continuousAt.clm_apply
-      (continuousAt_const (y := (1 : ℝ)))
-  refine h.congr (Eventually.of_forall fun τ ↦ ?_)
-  simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
-    TangentBundle.symmL_model_space, ContinuousLinearMap.comp_apply, curveVelocity_apply]
-  -- The differential composed with the identity of `ℝ` and applied to `1` is the differential
-  -- applied to `1`; its target is a tangent space of `M`, through which `simp` does not see
-  -- `ContinuousLinearMap.comp_apply`.
-  rfl
+  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
+  set e := trivializationAt E (TangentSpace I) (γ 0)
+  have hγ : Continuous γ := (v.contMDiff_u_apply _).continuous
+  have hf : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 1
+      (fun p : ℝ × ℝ ↦ v.u p.1 (x.domain.cylinderPoint i (z.1, p.2))) (0, z.2) :=
+    ((v.contMDiff_cylinder i).comp (contDiff_fst.contMDiff.prodMk
+      (contDiff_const.prodMk contDiff_snd).contMDiff)).contMDiffAt.of_le (m := 1) (by simp)
+  have hV := hf.contMDiffAt_curveVelocity_snd_slice
+    (f := fun τ t ↦ v.u τ (x.domain.cylinderPoint i (z.1, t))) (m := 0) (by norm_num)
+  refine ((FiberBundle.continuousAt_totalSpace _ _).1 hV.continuousAt).2.congr ?_
+  filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds
+    (FiberBundle.mem_baseSet_trivializationAt' (γ 0)))] with τ hτ
+  exact (e.continuousLinearMapAt_apply_of_mem (R := ℝ) hτ _).symm
 
 /-- The Hamiltonian vector field of the flow line of the cylinder `i` at `τ`, at the point
 `v.u τ (cylinderPoint i z)` and read in the trivialization at `v.u 0 (cylinderPoint i z)`, is
@@ -203,7 +204,7 @@ plus the sum over the data `α` of the regular terms
 `x.regCylinderTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) i z` on `(0, 1)`.
 Then the fibre coordinate of `W τ` in the trivialization of the tangent bundle of `M` at `γ 0` is
 continuous at `τ = 0`. -/
-theorem continuousAt_trivializationAt_curveVelocity_sub_add_regCylinderTerm :
+theorem continuousAt_trivializationAt_curveVelocity_sub_hamiltonianVectorField_add_regCylinderTerm :
     ContinuousAt (fun τ ↦ (trivializationAt E (TangentSpace I)
       (v.u 0 (x.domain.cylinderPoint i z))
         ⟨v.u τ (x.domain.cylinderPoint i z),
