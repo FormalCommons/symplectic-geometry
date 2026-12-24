@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
+import SymplecticGeometry.Geometry.Convex.ConvexSpace.BoundaryCollar
 
 /-!
 # Collars of products of cells
@@ -600,20 +601,13 @@ and `∂Y` are open embeddings on `[0, 1)`. -/
 theorem isCollar_prodFun :
     TauCeti.IsCollar (Subtype.val : (X.prod Y).boundary → X.prod Y) fun p =>
       cX.prodFun cY (p.1, Convexity.StdSimplex.homeomorphI.symm
-        (inclusion Ico_subset_Icc_self p.2)) where
-  isOpenEmbedding := by
-    have hK := ((cX.isPLMap_prodFun cY).isClosedEmbedding (cX.prodFun_injective cY)).isEmbedding
-    refine ⟨hK.comp (Topology.IsEmbedding.id.prodMap
-      (Convexity.StdSimplex.homeomorphI.symm.isEmbedding.comp
-        (Topology.IsEmbedding.inclusion _))), ?_⟩
-    rw [Convexity.StdSimplex.range_apply_homeomorphI_symm_inclusion_Ico,
-      image_prodFun_setOf_lt_one]
-    exact ((cX.isOpen_image_setOf_lt (by norm_num)).preimage continuous_fst).union
-      ((cY.isOpen_image_setOf_lt (by norm_num)).preimage continuous_snd)
-  apply_zero x := by
-    have h0 : (inclusion Ico_subset_Icc_self ⟨(0 : ℝ), by norm_num⟩ : unitInterval) = 0 :=
-      Subtype.ext (by rw [coe_inclusion, Subtype.coe_mk, Icc.coe_zero])
-    rw [h0, Convexity.StdSimplex.homeomorphI_symm_zero, prodFun_single_zero]
+        (inclusion Ico_subset_Icc_self p.2)) := by
+  refine Convexity.StdSimplex.isCollar_of_isEmbedding
+    ((cX.isPLMap_prodFun cY).isClosedEmbedding (cX.prodFun_injective cY)).isEmbedding ?_
+    (cX.prodFun_single_zero cY)
+  rw [image_prodFun_setOf_lt_one]
+  exact ((cX.isOpen_image_setOf_lt (by norm_num)).preimage continuous_fst).union
+    ((cY.isOpen_image_setOf_lt (by norm_num)).preimage continuous_snd)
 
 /-- **The collar of the boundary of a product of cells** built from collars `cX` and `cY` of the
 boundaries of the factors by rounding the corner: the corner-rounded map

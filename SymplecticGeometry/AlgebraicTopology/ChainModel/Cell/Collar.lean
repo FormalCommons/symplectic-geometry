@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 import SymplecticGeometry.Topology.PL.Triangulation.Local
+import TauCeti.Geometry.Manifold.Boundary.Collar.Deformation
 
 /-!
 # Collared cells
@@ -273,31 +274,6 @@ theorem coe_boundaryPLHomeomorph_symm_apply (f : X ⟶ Y) (y : Y.boundary) :
 
 end Iso
 
-/-- The points of `Δ¹` that `Convexity.StdSimplex.homeomorphI` reads in `[0, 1)` are those of
-parameter less than `1`. -/
-theorem _root_.Convexity.StdSimplex.range_homeomorphI_symm_inclusion_Ico :
-    range (fun t : Ico (0 : ℝ) 1 =>
-      Convexity.StdSimplex.homeomorphI.symm (inclusion Ico_subset_Icc_self t)) =
-      {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1} := by
-  ext u
-  refine ⟨?_, fun hu => ⟨⟨_, (Convexity.StdSimplex.homeomorphI u).property.1, hu⟩, ?_⟩⟩
-  · rintro ⟨t, rfl⟩
-    simpa only [mem_ofPred_eq, Homeomorph.apply_symm_apply, coe_inclusion] using t.property.2
-  · exact (Homeomorph.symm_apply_eq _).mpr (Subtype.ext (coe_inclusion _ _))
-
-/-- The image of `A × [0, 1)` under a map `f` on `A × Δ¹` read through
-`Convexity.StdSimplex.homeomorphI` is the image under `f` of the points of `A × Δ¹` whose second
-coordinate has parameter less than `1`. -/
-theorem _root_.Convexity.StdSimplex.range_apply_homeomorphI_symm_inclusion_Ico {A Z : Type*}
-    (f : A × Convexity.StdSimplex ℝ (Fin 2) → Z) :
-    (range fun p : A × Ico (0 : ℝ) 1 =>
-      f (p.1, Convexity.StdSimplex.homeomorphI.symm (inclusion Ico_subset_Icc_self p.2))) =
-      f '' (univ ×ˢ {u | (Convexity.StdSimplex.homeomorphI u : ℝ) < 1}) := by
-  rw [← Convexity.StdSimplex.range_homeomorphI_symm_inclusion_Ico, ← range_id,
-    ← range_prodMap, ← range_comp]
-  -- The map read through the parametrization is `f ∘ Prod.map id _` by definition.
-  rfl
-
 /-! ### Collars of the boundary -/
 
 /-- A **collar of the boundary** of a cell `X`: a map `∂X × Δ¹ → X`, with `Δ¹` the standard
@@ -370,20 +346,17 @@ theorem isClosed_range (c : X.BoundaryCollar) : IsClosed (range c) :=
 than `r` is open. -/
 theorem isOpen_image_setOf_lt (c : X.BoundaryCollar) {r : ℝ} (hr : r ≤ 1) :
     IsOpen (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < r}) := by
-  have hU : IsOpen {q : X.boundary × Convexity.StdSimplex ℝ (Fin 2) |
-      (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < r} :=
-    isOpen_lt (continuous_subtypeVal.comp
-      (Convexity.StdSimplex.homeomorphI.continuous.comp continuous_snd)) continuous_const
-  obtain ⟨W, hW, hWc⟩ := c.isClosedEmbedding.isInducing.isOpen_iff.mp hU
-  have hO := hW.inter c.isCollar.isOpenEmbedding.isOpen_range
-  rw [Convexity.StdSimplex.range_apply_homeomorphI_symm_inclusion_Ico] at hO
-  convert hO using 1
-  rw [← hWc, image_preimage_eq_inter_range]
-  refine Subset.antisymm ?_ fun z ⟨hz, q, _, hq⟩ => ⟨hz, q, hq⟩
-  rintro _ ⟨hz, q, rfl⟩
-  have hq : q ∈ c ⁻¹' W := hz
-  rw [hWc] at hq
-  exact ⟨hz, q, ⟨mem_univ _, lt_of_lt_of_le hq hr⟩, rfl⟩
+  convert c.isCollar.isOpen_collarPart r using 1
+  ext z
+  rw [TauCeti.mem_collarPart_iff]
+  constructor
+  · rintro ⟨q, hq, rfl⟩
+    refine ⟨(q.1, ⟨_, (Convexity.StdSimplex.homeomorphI q.2).property.1, lt_of_lt_of_le hq hr⟩),
+      hq, ?_⟩
+    simp only [Subtype.coe_eta, Homeomorph.symm_apply_apply]
+  · rintro ⟨p, hp, rfl⟩
+    exact ⟨_, by simpa only [mem_ofPred_eq, Homeomorph.apply_symm_apply, coe_inclusion] using hp,
+      rfl⟩
 
 /-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
 barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,
