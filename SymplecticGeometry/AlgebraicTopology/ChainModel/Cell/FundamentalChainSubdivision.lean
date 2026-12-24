@@ -138,7 +138,6 @@ namespace IsCompatible
 
 variable {X : PLCell.{u}} {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r)
 
-open OrderedTriangulation.Retriangulation in
 /-- **The fundamental chain for a compatible retriangulation is the induced chain.** Let `r` be a
 retriangulation compatible with the strata of a cell `X`, `s` a stratum of dimension `n + 1`,
 `K` its stratum complex and `L` the complex of the simplices of `r` in the closed stratum of `s`,
@@ -205,7 +204,6 @@ theorem toFinsetFinsupp_fundamentalChain_eq_mapDomain_subdivisionChain
   -- The two images differ only in the instance `DecidableEq (Vertex r.complex)` they use.
   congr
 
-open OrderedTriangulation.Retriangulation in
 /-- **The coefficients of the fundamental chain for a compatible retriangulation.** Let `s` be a
 stratum of dimension `n + 1`, `t` a face of the stratum subcomplex of `r` at `s` with `n + 2`
 vertices, and `σ` a face of the subcomplex of `s` with `n + 2` vertices such that the convex hull
@@ -278,7 +276,7 @@ theorem toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset {s : X.Idx} 
 finite sets of vertices of `r`, at every set that is not a face of the stratum subcomplex of `r`
 at `s`. -/
 theorem toFinsetFinsupp_fundamentalChain_apply_of_notMem (s : X.Idx) (z : X.orientation s)
-    {t : Finset (OrderedTriangulation.Retriangulation.Vertex r.complex)}
+    {t : Finset r.complex.Vertex}
     (ht : t ∉ stratumSubcomplex r s) :
     toFinsetFinsupp ℤ (X.dim s) (hr.fundamentalChain s z) t = 0 :=
   toFinsetFinsupp_apply_eq_zero_of_mem_supportedOn (hr.fundamentalChain_mem_supportedOn s z) ht

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import TauCeti.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # Bubble trees at the bubbling points of the cylinders of a sequence of trajectories
@@ -47,7 +48,12 @@ provides along its subsequence:
 
 The parametrization, the parameters of the shifted cylinders and the data uniform over a closed
 ball about a finite set, which the files on these trees share, are
-`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`.
+`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`. The hypotheses on the
+shifted cylinders that the parametric theorems take, at these parameters and on a ball, are
+`cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap`: the
+Hamiltonians are those along the flow lines, and, stated eventually in `k` as the parametric
+theorems take them, the shifted cylinders are `C³`, solve the Floer equation and have integrable
+energy densities.
 
 ## Proof
 
@@ -132,6 +138,48 @@ theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
     σ.exists_pos_subset_ball_isUniformFloerData_cylinderJ_cylinderKt_closedBall hU hCU hφ he Z
   exact ⟨C, φ, r, S, c', B, _, hC, hrC, hr', hKt, hS, hF⟩
 
+omit [I.Boundaryless] [CompactSpace M] in
+/-- **The shifted cylinders solve the Floer equation for the data at their parameters.** Let
+`x_k` be trajectories of type `(σ, γx, γy k, β k)`, `i_k` a cylinder of `x_k` and `c_k` a real,
+and let `r_k` be parameters with `φ r_k` the point at time `c_k` of the flow line `ℓ_k` of the
+cylinder `i_k`. Write `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`. Then:
+
+* the Hamiltonians `σ.cylinderKt φ r_k` at `(s, t)` are those along `ℓ_k` at `(c_k + s, t)`;
+* on every ball `B` of `ℝ²`, eventually in `k`, the `u_k` are `C³`, they solve the Floer
+  equation for the structures `σ.cylinderJ φ r_k` and the perturbations `σ.cylinderKt φ r_k dt`,
+  written as complex linearity of their perturbed derivatives, and their energy densities for these
+  data are integrable.
+
+The proof gives these three facts for every `k`; they are stated eventually in `k`, the form in
+which the parametric theorems take them. These are the hypotheses on the maps that the
+parametric theorems on bubble trees and their necks take, for the shifted cylinders and the data
+of the family at their parameters. -/
+theorem cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap
+    {P : Type*}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
+        : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
+        Trajectory σ γx (γy k) (β k)}
+    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} (φ : P → orderPolytope (Fin n))
+    {r : ℕ → P} (hr' : ∀ k, (φ (r k) : Fin n → ℝ) = (x k).flowLine (i k) (c k)) (y : ℝ × ℝ)
+    (R : ℝ) :
+    (fun k ↦ σ.cylinderKt φ (r k)) =
+        (fun k w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2)) ∧
+      (∀ᶠ k in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3
+        (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) (ball y R)) ∧
+      (∀ᶠ k in atTop, ∀ w ∈ ball y R, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (σ.cylinderJ φ (r k) w ((x k).cylinderMap (i k) (c k + w.1, w.2)))
+        (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.cylinderKt φ (r k))
+          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) w).toLinearMap) ∧
+      (∀ᶠ k in atTop, IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (r k))
+        (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R)) :=
+  ⟨funext fun k ↦ funext (σ.cylinderKt_eq_of_eq φ (hr' k)),
+    .of_forall fun k ↦ (((x k).contMDiff_cylinderMap_comp_add (i k) (c k)).of_le
+      (by simp)).contMDiffOn,
+    .of_forall fun k w _ ↦
+      (x k).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i k) (hr' k) w,
+    .of_forall fun k ↦ ((x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k)
+      (c k)).continuousOn.integrableOn_ball⟩
+
 /-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
 trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
 `n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. Let `x_ν` be
@@ -203,14 +251,13 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
   -- The energy densities of the shifted cylinders are continuous, so integrable on `V`.
   have hint (k : ℕ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (r k))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) V :=
-    (((x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k) (c k)
-      ).continuousOn.integrableOn_compact (isCompact_closedBall 0 S)).mono_set
-      (inter_subset_left.trans ball_subset_closedBall)
+    ((x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k) (c k)
+      ).continuousOn.integrableOn_ball.mono_set inter_subset_left
   -- The energy density of the limit has period one in `t`, so it is integrable on `V`.
   have hvV : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ r₀) v) V := by
     rw [hK₀]
-    exact (ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
-      (σ.flowLineHamiltonian_add_one ℓ) hvper hvint).mono_set inter_subset_right
+    exact (ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic 0 (fun _ _ ↦ rfl)
+      (σ.flowLineHamiltonian_add_one ℓ) hvper hvint).mono_set fun y hy ↦ by simpa using hy.2
   have hJ₀ (z : ℝ × ℝ) (y : M) (w : TangentSpace I y) :
       σ.cylinderJ φ r₀ z y w = σ.J (ℓ.curve z.1) y w := by
     rw [σ.cylinderJ_eq_of_eq φ hr₀, zero_add,

@@ -3145,8 +3145,9 @@ Palais1960.
   stratum have empty boundary and are collared, the suspended torus above
   among them. So the class of cells of saturated MF-sets is still wider
   than Pardon's, and the library's saturation cannot be compared with
-  his. `SymplecticGeometry.MFSet.IsSaturated` asks for a filler of every
-  collared `PLCell` whose proper faces are cells of the MF-set; by
+  his. `SymplecticGeometry.MFSet.IsSaturated` asks that every cell of the
+  MF-set be collared, and for a filler of every collared `PLCell` whose
+  proper faces are cells of the MF-set; by
   `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton`, an MF-set that
   is saturated in this sense has a cell isomorphic to every `PLCell` with
   one stratum, such as the suspended torus above. So it is none of
@@ -3160,14 +3161,15 @@ Palais1960.
   resolution, whose models (`FlowChainModel`, planned) are saturated in
   the library's sense, and the library is to prove these lemmas for that
   saturation. The extension step, Proposition 8.7.11, needs saturated
-  models, and `MFSet.exists_saturated_embedding` gives them, as
-  the embedding into a saturated MF-set does in Pardon's proof. So the
+  models, and `MFSet.exists_saturated_embedding` gives them for an
+  MF-set whose cells are collared, as the embedding into a saturated
+  MF-set does in Pardon's proof. So the
   groups are defined, and the milestones keep their hypotheses and
   conclusions, although the library's models are not Pardon's.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
   §8.7.1, the definition of a PL manifold with cells and the proof of
   Lemma 8.7.7.
-- **Issue:** #24945, #25507.
+- **Issue:** #24945, #25507, #25583.
 
 ### Circle cells of $S^1$-MF-sets are trivial circle bundles
 

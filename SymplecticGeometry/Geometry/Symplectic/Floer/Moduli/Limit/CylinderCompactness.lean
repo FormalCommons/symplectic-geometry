@@ -11,6 +11,7 @@ import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Group.Integral
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
+import TauCeti.MeasureTheory.Integral.IntegrableOn
 import TauCeti.MeasureTheory.Measure.BubblingSet
 import TauCeti.Topology.Compactness.Compact
 
@@ -147,8 +148,7 @@ private theorem exists_pos_forall_subseq_ball_add_int
       exact hfl k (y + c))
     (fun k ↦ by
       rw [hρ k]
-      exact (((hcont k).comp (continuous_id.add continuous_const)).continuousOn
-        |>.integrableOn_compact (isCompact_closedBall 0 1)).mono_set ball_subset_closedBall)
+      exact ((hcont k).comp (continuous_id.add continuous_const)).continuousOn.integrableOn_ball)
     (fun k ↦ by
       rw [hρ k, setIntegral_ball_comp_add_right, zero_add]
       exact hE k)
@@ -160,8 +160,7 @@ private theorem exists_pos_forall_subseq_ball_add_int
     rw [hρ] at hk
     rw [← setIntegral_ball_comp_add_right]
     exact hk.trans (setIntegral_mono_set
-      (((hcont _).comp (continuous_id.add continuous_const)).continuousOn
-        |>.integrableOn_compact (isCompact_closedBall z ε) |>.mono_set ball_subset_closedBall)
+      ((hcont _).comp (continuous_id.add continuous_const)).continuousOn.integrableOn_ball
       (Eventually.of_forall fun y ↦ hnn _ _) inter_subset_left.eventuallySubset)
   · obtain ⟨A, hA⟩ := hbd _ (hL.image (continuous_sub_right c)) (image_subset_iff.2 hLZ)
     refine ⟨A, fun k y hy ↦ ?_⟩
