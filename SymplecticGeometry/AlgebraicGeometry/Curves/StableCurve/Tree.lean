@@ -1013,7 +1013,7 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
   · refine iff_of_false (fun h ↦ C.marking.point_ne_flagPoint i e ?_)
       (hi ▸ SerreGraph.not_crosses_self _ e)
     rw [pointToward_of_fst_eq hi] at h
-    exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
+    rw [flagPoint_eq_mk_of_serreGraph_src_eq hv, ← h, ← hi]
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
 /-- **The mark of `i` lies beyond a node, seen from its first end.** The projection of the mark of

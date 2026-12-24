@@ -484,8 +484,8 @@ theorem exists_markVector_zero_eq_smul (x : C.Flag × Bool ⊕ L → K)
     rw [hq'] at hq
     exact (congrArg Sigma.snd hq).symm.trans (congrArg Sigma.snd (C.marking.specialPoint_inl _))
   refine ⟨.inl e, ?_, c * (x q - x (.inl ((serreGraph C.data).rev e))), mul_ne_zero hc hne, ?_⟩
-  · exact (C.marking.specialPoint_inl e).trans
-      (Sigma.ext (serreGraph_src e).symm (heq_of_eq (pointToward_eq_flagPoint rfl he).symm))
+  · exact (C.marking.specialPoint_inl e).trans ((flagPoint_eq_mk_of_serreGraph_src_eq rfl).trans
+      (congrArg _ (pointToward_eq_flagPoint rfl he).symm))
   · refine (C.markVector_eq_mulVec_of_crosses x 0 he).trans ?_
     rw [hm, Matrix.mulVec_smul, plumbingMatrix_zero_mulVec, smul_smul]
 
