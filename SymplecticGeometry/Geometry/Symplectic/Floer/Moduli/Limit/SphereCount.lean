@@ -24,8 +24,9 @@ The count has two halves.
 
 * **Energy.** A sphere component that is not trivial (`PreTrajectory.IsTrivialComponent`), that
   is, on which `u` is not constant, has energy at least the quantum `ħ` of
-  `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`, and the energies of the sphere
-  components add up to at most the energy of the trajectory
+  `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`
+  (`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`), and the
+  energies of the sphere components add up to at most the energy of the trajectory
   (`SymplecticGeometry.Floer.Trajectory.sum_sphereEnergy_le_energy`). So at most `E₀ / ħ` sphere
   components are not trivial (`SymplecticGeometry.Floer.Trajectory.natCard_mul_le_energy`).
 * **Stability.** The cylinders form a convex set of the dual tree of the domain
@@ -36,7 +37,8 @@ The count has two halves.
   (`SymplecticGeometry.Floer.TrajectoryDomain.encard_specialPoints_le_degree`), so a trivial one,
   which has at least three special points on a stable trajectory
   (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`), has degree at least
-  three, and every sphere component has degree at least one, the tree being connected
+  three (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_degree`), and every sphere
+  component has degree at least one, the tree being connected
   (`TauCeti.SerreGraph.Preconnected.degree_ne_zero`). Since the darts issuing from the sphere
   components number the sum of their degrees (`TauCeti.SerreGraph.degree_eq_natCard` with
   Mathlib's `Finset.card_preimage_eq_sum_card_image_eq`), there are at
@@ -80,6 +82,34 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
   (x : Trajectory σ γx γy β)
 
+/-- **A trivial sphere component of a stable trajectory has degree at least three.** On a stable
+trajectory, a trivial component (`PreTrajectory.IsTrivialComponent`) that is not a cylinder has
+degree greater than `2` in the dual tree of the domain, since it has more than two special points
+and no more special points than its degree. -/
+theorem IsStable.two_lt_degree (hx : x.IsStable) {v : x.domain.V}
+    (hv : v ∉ range x.domain.cylinders) (h : x.IsTrivialComponent v) :
+    2 < (serreGraph x.domain.data).degree v :=
+  (IsStable.two_lt_encard_specialPoints x hx h).trans_le
+    ((x.domain.toTreeCurve.specialPoints_markingSumEmpty v).symm ▸
+      x.domain.encard_specialPoints_le_degree hv)
+
+/-- **A non-trivial sphere component carries the energy quantum.** If every non-constant
+pseudoholomorphic sphere for the almost complex structures of `σ` has energy at least `ħ`, then
+every component of a trajectory that is neither a cylinder nor trivial has energy at least `ħ`. -/
+theorem le_sphereEnergy_of_not_isTrivialComponent {ħ : ℝ}
+    (hħ : ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (σ.J b) u →
+        (¬ ∀ z z', u z = u z') →
+          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            (complexCurveOrientation ℂ (OnePoint ℂ)) u)
+    {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (h : ¬ x.IsTrivialComponent v) :
+    ħ ≤ x.sphereEnergy hv := by
+  rw [PreTrajectory.isTrivialComponent_iff_of_notMem_range _ hv] at h
+  rw [sphereEnergy_def]
+  exact hħ _ _ (x.contMDiff_sphereMap hv) (x.isPseudoholomorphic_sphereMap hv) h
+
 /-- **The sphere components of a stable trajectory are at most twice the non-trivial ones.** On a
 stable trajectory, the components that are not cylinders number at most twice the components that
 are neither cylinders nor trivial (`PreTrajectory.IsTrivialComponent`). -/
@@ -94,9 +124,7 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
       3 ≤ Nat.card {e // Γ.src e = v} + 2 * if ¬ x.IsTrivialComponent v then 1 else 0 := by
     have hvC : v ∉ C := (Finset.mem_filter.1 hv).2
     split_ifs with htriv
-    · have h2 := (IsStable.two_lt_encard_specialPoints x hx htriv).trans_le
-        ((x.domain.toTreeCurve.specialPoints_markingSumEmpty v).symm ▸
-          x.domain.encard_specialPoints_le_degree hvC)
+    · have h2 := hx.two_lt_degree x hvC htriv
       rw [SerreGraph.degree_eq_natCard (Γ := Γ) v] at h2
       have : 2 < Nat.card {e // Γ.src e = v} := by exact_mod_cast h2
       omega
@@ -142,9 +170,8 @@ theorem natCard_mul_le_energy {ħ : ℝ}
     Finset.univ.filter fun v ↦ v ∉ range x.domain.cylinders ∧ ¬ x.IsTrivialComponent v
   have hK (v : x.domain.V) (hv : v ∈ K) : ħ ≤ g v := by
     obtain ⟨hvC, htriv⟩ := (Finset.mem_filter.1 hv).2
-    simp only [g, finsum_eq_dif, hvC, not_false_eq_true, ↓reduceDIte, sphereEnergy_def]
-    rw [PreTrajectory.isTrivialComponent_iff_of_notMem_range _ hvC] at htriv
-    exact hħ _ _ (x.contMDiff_sphereMap hvC) (x.isPseudoholomorphic_sphereMap hvC) htriv
+    simp only [g, finsum_eq_dif, hvC, not_false_eq_true, ↓reduceDIte]
+    exact x.le_sphereEnergy_of_not_isTrivialComponent hħ hvC htriv
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   calc (K.card : ℝ) * ħ = ∑ _ ∈ K, ħ := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ v ∈ K, g v := Finset.sum_le_sum hK
