@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.CategoryTheory.Limits.HasLimits
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 public import SymplecticGeometry.CategoryTheory.Limits.Types.ColimitTypeFiltered
+import Mathlib.CategoryTheory.Limits.Types.CardinalFiltered
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 
 /-!
@@ -44,8 +45,10 @@ Along morphisms injective on indices, a morphism from an MF-set with finitely ma
 filtered colimit factors through a term of the diagram
 (`SymplecticGeometry.MFSet.exists_comp_filteredColimitι_eq`): its finitely many image indices
 are images of indices of a single term
-(`SymplecticGeometry.MFSet.exists_forall_mem_range_filteredColimitι_map`), and a morphism whose
-indices lie in the range of a morphism injective on indices factors through it
+(`SymplecticGeometry.MFSet.exists_forall_mem_range_filteredColimitι_map`, from the same statement
+for filtered colimits of types,
+`CategoryTheory.Limits.Types.FilteredColimit.jointly_surjective_of_isColimit_of_hasCardinalLT`),
+and a morphism whose indices lie in the range of a morphism injective on indices factors through it
 (`SymplecticGeometry.MFSet.exists_comp_eq_of_injective`). The same holds for the colimit of a
 sequence (`SymplecticGeometry.MFSet.exists_comp_filteredColimitι_ofSequence_eq`).
 
@@ -267,14 +270,11 @@ indices of a single term of the diagram. -/
 theorem exists_forall_mem_range_filteredColimitι_map {α : Type*} [Finite α]
     (x : α → (filteredColimit F).ι) :
     ∃ j, ∀ a, x a ∈ Set.range (filteredColimitι F j).map := by
-  classical
-  have := Fintype.ofFinite α
-  obtain ⟨k, hk⟩ :=
-    IsFiltered.sup_objs_exists (Finset.univ.image fun a => (colimitRep F (x a)).1)
-  refine ⟨k, fun a => ?_⟩
-  obtain ⟨f⟩ := hk (Finset.mem_image_of_mem _ (Finset.mem_univ a))
-  refine ⟨(F.map f).map (colimitRep F (x a)).2, ?_⟩
-  rw [← comp_map, map_comp_filteredColimitι, filteredColimitι_map, ιColimitType_colimitRep]
+  have : IsCardinalFiltered J Cardinal.aleph0.{0} := (isCardinalFiltered_aleph0_iff J).2 ‹_›
+  obtain ⟨j, y, hy⟩ := Limits.Types.FilteredColimit.jointly_surjective_of_isColimit_of_hasCardinalLT
+    _ ((Functor.CoconeTypes.isColimit_iff _).1 (F ⋙ indexFunctor).isColimit_coconeTypes).some
+    ((hasCardinalLT_aleph0_iff _).2 ‹_›) x
+  exact ⟨j, fun a => ⟨y a, by simpa [filteredColimitι_map] using hy a⟩⟩
 
 variable {F} in
 /-- In a filtered diagram of MF-sets whose morphisms are injective on indices, a morphism from an
@@ -310,6 +310,15 @@ theorem ofSequence_map_injective (hf : ∀ n, Function.Injective (f n).map) {m n
     rw [comp_map, comp_map] at h
     exact ih (homOfLE hmn) (hf n h)
 
+/-- In the diagram indexed by `ULift ℕ` of a sequence of morphisms of MF-sets that are injective on
+indices, every morphism is injective on indices. -/
+theorem ofSequence_uliftMap_injective (hf : ∀ n, Function.Injective (f n).map)
+    ⦃m n : ULift.{u} ℕ⦄ (g : m ⟶ n) :
+    Function.Injective
+      ((ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f).map g).map := by
+  rw [Functor.comp_map]
+  exact ofSequence_map_injective f hf _
+
 /-- For a sequence of morphisms of MF-sets that are injective on indices, the morphism from each
 term to the colimit of the sequence is injective on indices. The sequence is indexed by
 `ULift ℕ`, so that it is a diagram in the universe of the MF-sets. -/
@@ -317,8 +326,7 @@ theorem filteredColimitι_ofSequence_map_injective (hf : ∀ n, Function.Injecti
     (n : ℕ) :
     Function.Injective (filteredColimitι
       (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩).map :=
-  filteredColimitι_map_injective
-    (fun _ _ g => by rw [Functor.comp_map]; exact ofSequence_map_injective f hf _) _
+  filteredColimitι_map_injective (ofSequence_uliftMap_injective f hf) _
 
 /-- For a sequence of morphisms of MF-sets that are injective on indices, a morphism from an
 MF-set with finitely many indices to the colimit of the sequence factors through the morphism
@@ -328,8 +336,7 @@ theorem exists_comp_filteredColimitι_ofSequence_eq (hf : ∀ n, Function.Inject
     (φ : X ⟶ filteredColimit (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f)) :
     ∃ (n : ℕ) (g : X ⟶ Y n), g ≫ filteredColimitι
       (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩ = φ := by
-  obtain ⟨⟨n⟩, g, hg⟩ := exists_comp_filteredColimitι_eq
-    (fun _ _ g => by rw [Functor.comp_map]; exact ofSequence_map_injective f hf _) φ
+  obtain ⟨⟨n⟩, g, hg⟩ := exists_comp_filteredColimitι_eq (ofSequence_uliftMap_injective f hf) φ
   -- The term of the diagram at `⟨n⟩` is `Y n` by definition of `Functor.ofSequence`.
   exact ⟨n, g, hg⟩
 
