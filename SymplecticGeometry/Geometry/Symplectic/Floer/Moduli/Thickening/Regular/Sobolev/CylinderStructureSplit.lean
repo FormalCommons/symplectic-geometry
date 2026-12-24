@@ -87,7 +87,7 @@ namespace ThickenedTrajectory.Variation
 
 variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
-  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A} (v : x.Variation)
@@ -207,7 +207,7 @@ theorem hasDerivAt_trivializationAt_cylinderOperator_sub (i : Fin (x.domain.leng
   -- At `τ = 0`, the readings at `γ 0` are the vector and the structure themselves.
   have hWc : Wc 0 = W 0 := TangentBundle.trivializationAt_apply_self_snd (γ 0) (W 0)
   have hJc : J0c 0 = Jt 0 (γ 0) := inCoordinates_tangentSpace_self (γ 0) (γ 0) (Jt 0 (γ 0))
-  rw [hWc, hJc, cylinderStructureTerm_def]
+  rw [hWc, hJc, cylinderStructureTerm_def, cylinderStructureL_apply]
   simp only [W, S, Jt, Xt, γ, v.e_zero, v.flowLine_zero]
   -- The value of `v.u 0` is `x.u`; it also occurs in the types of the tangent spaces, so it is
   -- generalized before the substitution.

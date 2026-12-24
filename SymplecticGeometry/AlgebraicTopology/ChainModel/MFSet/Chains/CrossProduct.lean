@@ -68,7 +68,10 @@ chains. So is the naturality of these morphisms of complexes, both in morphisms 
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsPushforward`, and in continuous maps,
 `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`: these are adapted from
-`cubicalCrossProduct_naturality` in the same file.
+`cubicalCrossProduct_naturality` in the same file. The reduction of the associativity of these
+morphisms of complexes, `SymplecticGeometry.MFSet.intChainComplexCross_assoc` and
+`SymplecticGeometry.MFSet.chainsProd_assoc`, to the summands of degrees `(p, q, r)` is adapted from
+Tau Ceti's `truncLE'TensorHom_assoc` (`TauCeti/Algebra/Homology/Monoidal/TruncLE.lean`).
 
 ## Main definitions
 
@@ -105,6 +108,14 @@ chains. So is the naturality of these morphisms of complexes, both in morphisms 
   `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`: naturality of the cross product, over `ℤ`
   and over `R`, in continuous maps of the two spaces; a map of only one space is the case where the
   other map is the identity.
+* `SymplecticGeometry.MFSet.intChainsCross_assoc`,
+  `SymplecticGeometry.MFSet.intChainComplexCross_assoc`,
+  `SymplecticGeometry.MFSet.chainsCross_assoc`, `SymplecticGeometry.MFSet.chainsProd_assoc`:
+  associativity of the cross product, over `ℤ` and
+  over `R`, after pushing forward along the associators of MF-sets and of spaces.
+* `SymplecticGeometry.MFSet.intChains_tensor_tensor_hom_ext`,
+  `SymplecticGeometry.MFSet.chains_tensor_tensor_hom_ext`: linear maps out of an iterated tensor
+  product of chains are determined on generators.
 
 ## References
 
@@ -738,6 +749,256 @@ theorem chainsProd_comp_chainsMap {X₁ X₁' : Type} [TopologicalSpace X₁] [T
 end Complex
 
 end Ring
+
+
+/-! ### Associativity
+
+The cross product is strictly associative: the two ways of composing it on three factors agree
+once the iterated product of the first three MF-sets on `(X × X') × X''` is pushed forward along
+the associator `MFSet.prodAssoc` of MF-sets and along the associator `Homeomorph.prodAssoc` of
+spaces. On generators this holds because the pushforward of `(g.prod g').prod g''` along these
+associators has the same index and map as `g.prod (g'.prod g'')`, and because the transport of
+orientations along `PLCell.prodAssoc` takes the iterated product orientation `(z ⊗ w) ⊗ v` to
+`z ⊗ (w ⊗ v)` (`PLCell.orientationEquiv_prodAssoc_orientationProd_tmul`). -/
+
+section Associativity
+
+variable {Y Y' Y'' : MFSet.{u}} {X : Type v} {X' : Type w} {X'' : Type*} [TopologicalSpace X]
+  [TopologicalSpace X'] [TopologicalSpace X'']
+
+/-- The inclusions of the summands of two generators of the form `⟨i, _, σ⟩` and `⟨i, _, σ'⟩`,
+with the same index `i`, agree when their maps agree. -/
+private theorem intChainsLof_mk_congr {X₀ : Type*} [TopologicalSpace X₀] {n : ℕ} {Z : MFSet.{u}}
+    {i : Z.ι} {hi hi' : (Z.cell i).dim ⊤ = n} {σ σ' : C(Z.cell i, X₀)} (h : σ = σ')
+    (x : (Z.cell i).orientation ⊤) :
+    Z.intChainsLof (⟨i, hi, σ⟩ : Z.Generator X₀ n) x = Z.intChainsLof ⟨i, hi', σ'⟩ x := by
+  subst h
+  rfl
+
+/-- The map of the pushforward of `(g.prod g').prod g''` along the associators of MF-sets and of
+spaces is the map of `g.prod (g'.prod g'')`, on the cell of their common index. -/
+private theorem Generator.map_postcomp_pushforward_prodAssoc {m n k mn nk l : ℕ}
+    (g : Y.Generator X m) (g' : Y'.Generator X' n) (g'' : Y''.Generator X'' k)
+    (hmn : m + n = mn) (hl : mn + k = l) (hnk : n + k = nk) (hl' : m + nk = l) :
+    ((((((g.prod g').cast hmn).prod g'').cast hl).pushforward (prodAssoc Y Y' Y'').hom).postcomp
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap).map =
+      (((g.prod ((g'.prod g'').cast hnk)).cast hl').map :
+        C((Y.prod (Y'.prod Y'')).cell (g.idx, (g'.idx, g''.idx)), X × X' × X'')) :=
+  -- On a point `x`, both sides are `(g.map x.1, (g'.map x.2.1, g''.map x.2.2))` once the inverse
+  -- of `PLCell.prodAssoc` is read as the inverse of `Equiv.prodAssoc`.
+  ContinuousMap.ext fun x =>
+    congrArg (fun y => Homeomorph.prodAssoc X X' X'' (((g.prod g').prod g'').map y))
+      (congrFun (PLCell.coe_inv_prodAssoc (Y.cell g.idx) (Y'.cell g'.idx) (Y''.cell g''.idx)) x)
+
+/-- Two linear maps out of the iterated tensor product of the chains of degrees `p`, `q` and `r`
+of `Y`, `Y'` and `Y''` agree when they agree on the iterated tensor products of elements of the
+summands of generators. -/
+theorem intChains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q r : ℕ}
+    {f f' : (Y.intChains X p ⊗[ℤ] Y'.intChains X' q) ⊗[ℤ] Y''.intChains X'' r →ₗ[ℤ] M}
+    (h : ∀ (g : Y.Generator X p) (z : (Y.cell g.idx).orientation ⊤) (g' : Y'.Generator X' q)
+      (w : (Y'.cell g'.idx).orientation ⊤) (g'' : Y''.Generator X'' r)
+      (v : (Y''.cell g''.idx).orientation ⊤),
+      f ((Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w) ⊗ₜ Y''.intChainsLof g'' v) =
+        f' ((Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w) ⊗ₜ Y''.intChainsLof g'' v)) :
+    f = f' := by
+  classical
+  refine TensorProduct.ext (intChains_tensor_hom_ext fun g z g' w => ?_)
+  refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
+  simpa [intChainsLof_def] using h g z g' w g'' v
+
+/-- **Associativity of the cross product** of chains over `ℤ`: the cross product of chains of
+degrees `p`, `q` and `r`, taken first on the first two factors, then pushed forward along the
+associator `MFSet.prodAssoc` of MF-sets and the associator `Homeomorph.prodAssoc` of spaces, is
+the cross product taken first on the last two factors, after the associator of tensor
+products. -/
+theorem intChainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n)
+    (hk : q + r = k) (hn' : p + k = n) :
+    (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n ∘ₗ
+        intChainsPushforward (prodAssoc Y Y' Y'').hom n ∘ₗ
+          intChainsCross (Y.prod Y') Y'' (X × X') X'' m r n hn ∘ₗ
+            (intChainsCross Y Y' X X' p q m hm).rTensor (Y''.intChains X'' r) =
+      intChainsCross Y (Y'.prod Y'') X (X' × X'') p k n hn' ∘ₗ
+        (intChainsCross Y' Y'' X' X'' q r k hk).lTensor (Y.intChains X p) ∘ₗ
+          (TensorProduct.assoc ℤ _ _ _).toLinearMap := by
+  refine intChains_tensor_tensor_hom_ext fun g z g' w g'' v => ?_
+  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
+    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul, intChainsCross_tmul]
+  -- The outer cross products are rewritten by instances of `intChainsCross_tmul` stated here, as
+  -- `rw` cannot unify its orientation with a product orientation, which lies in the orientation
+  -- module of the product cell only up to unfolding.
+  rw [intChainsCross_tmul hn ((g.prod g').cast hm) g''
+      ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) v,
+    intChainsCross_tmul hn' g ((g'.prod g'').cast hk) z
+      ((Y'.cell g'.idx).orientationProd (Y''.cell g''.idx) ⊤ ⊤ (w ⊗ₜ v))]
+  refine (congrArg (intChainsMap _ n) (intChainsPushforward_intChainsLof _ _ _)).trans <|
+    (intChainsMap_intChainsLof _ _ _).trans ?_
+  -- The two generators have the index `(g.idx, (g'.idx, g''.idx))` and the same map; they are
+  -- compared through that index, as unifying them directly unfolds their maps.
+  refine (intChainsLof_mk_congr (X₀ := X × X' × X'') (Z := Y.prod (Y'.prod Y'')) (n := n)
+    (i := (g.idx, (g'.idx, g''.idx)))
+    (hi' := ((g.prod ((g'.prod g'').cast hk)).cast hn').dim_top)
+    (σ' := ((g.prod ((g'.prod g'').cast hk)).cast hn').map)
+    (Generator.map_postcomp_pushforward_prodAssoc g g' g'' hm hn hk hn') _).trans ?_
+  refine congrArg
+    ((Y.prod (Y'.prod Y'')).intChainsLof ((g.prod ((g'.prod g'').cast hk)).cast hn')) ?_
+  -- The isomorphism of cells of `prodAssoc` at the index of the generator is `PLCell.prodAssoc`
+  -- (`prodAssoc_hom_iso`), so the two transports of orientations agree
+  -- (`PLCell.Iso.orientationEquiv_congr`).
+  have e : PLCell.Iso.orientationEquiv
+        ((prodAssoc Y Y' Y'').hom.iso (((((g.prod g').cast hm).prod g'').cast hn).idx))
+        (PLCell.Iso.idxIso _).map_top =
+      PLCell.Iso.orientationEquiv
+        (PLCell.prodAssoc (Y.cell g.idx) (Y'.cell g'.idx) (Y''.cell g''.idx))
+        (PLCell.prodAssoc_idxIso_apply_mk ⊤ ⊤ ⊤) :=
+    PLCell.Iso.orientationEquiv_congr (prodAssoc_hom_iso Y Y' Y'' _) _ _
+  rw [e]
+  exact PLCell.orientationEquiv_prodAssoc_orientationProd_tmul ⊤ ⊤ ⊤ z w v
+
+section Complex
+
+-- As for `SymplecticGeometry.MFSet.intChainComplexCross`, the MF-sets have indices in `Type` and
+-- the spaces are in `Type`.
+variable {Y Y' Y'' : MFSet.{0}} {X X' X'' : Type} [TopologicalSpace X] [TopologicalSpace X']
+  [TopologicalSpace X'']
+
+variable (Y Y' Y'' X X' X'') in
+open HomologicalComplex in
+/-- **Associativity of the cross product** of complexes of chains of MF-sets over `ℤ`, with no
+homotopy: the cross product of the chains of `Y`, `Y'` and `Y''` taken first on the first two
+factors, then pushed forward along the associator `MFSet.prodAssoc` of MF-sets and the associator
+`Homeomorph.prodAssoc` of spaces, is the cross product taken first on the last two factors, after
+the associator of the tensor product of complexes [Pardon2016, §8.7]. -/
+@[reassoc]
+theorem intChainComplexCross_assoc :
+    (intChainComplexCross Y Y' X X' ▷ Y''.intChainComplex X'') ≫
+        intChainComplexCross (Y.prod Y') Y'' (X × X') X'' ≫
+        intChainComplexPushforward ((X × X') × X'') (prodAssoc Y Y' Y'').hom ≫
+          (Y.prod (Y'.prod Y'')).intChainComplexMap
+            (Homeomorph.prodAssoc X X' X'').toContinuousMap =
+      (α_ _ _ _).hom ≫ (Y.intChainComplex X ◁ intChainComplexCross Y' Y'' X' X'') ≫
+        intChainComplexCross Y (Y'.prod Y'') X (X' × X'') := by
+  ext n : 1
+  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
+  have h' : p + q + r = n := h
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
+  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
+  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h' (by omega),
+    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
+    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
+  exact ModuleCat.hom_ext (intChainsCross_assoc (Y := Y) (Y' := Y') (Y'' := Y'') (X := X)
+    (X' := X') (X'' := X'') rfl h' rfl (by omega))
+
+end Complex
+
+section Ring
+
+universe t
+
+variable {R : Type t} [CommRing R]
+
+/-- Two `R`-linear maps out of the iterated tensor product over `R` of the chains of degrees `p`,
+`q` and `r` of `Y`, `Y'` and `Y''` agree when they agree on the iterated tensor products of the
+elements `1 ⊗ a`, `1 ⊗ b` and `1 ⊗ c`, for chains `a`, `b` and `c` over `ℤ`. -/
+theorem chains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module R M] {p q r : ℕ}
+    {f f' : ((Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q) ⊗[R] (Y''.chains X'' R).X r →ₗ[R] M}
+    (h : ∀ (a : Y.intChains X p) (b : Y'.intChains X' q) (c : Y''.intChains X'' r),
+      f (((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b)) ⊗ₜ
+          (Y''.chainsXIso X'' R r).inv (1 ⊗ₜ c)) =
+        f' (((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b)) ⊗ₜ
+          (Y''.chainsXIso X'' R r).inv (1 ⊗ₜ c))) :
+    f = f' := by
+  refine TensorProduct.ext (chains_tensor_hom_ext fun a b => LinearMap.ext fun y => ?_)
+  obtain ⟨y, rfl⟩ : ∃ y', (Y''.chainsXIso X'' R r).inv y' = y :=
+    ⟨_, Iso.hom_inv_id_apply _ y⟩
+  induction y using TensorProduct.inductionOn with
+  | tmul s c =>
+    rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul]
+    simpa using congrArg (s • ·) (h a b c)
+  | add y y' hy hy' => rw [map_add, map_add, map_add, hy, hy']
+
+/-- The left side of `SymplecticGeometry.MFSet.chainsCross_assoc` on `(1 ⊗ a) ⊗ (1 ⊗ b) ⊗
+(1 ⊗ c)`: `1` tensored with the left side of `SymplecticGeometry.MFSet.intChainsCross_assoc` on
+`(a ⊗ b) ⊗ c`. -/
+private theorem chainsMap_chainsPushforward_chainsCross_chainsCross_tmul {p q r m n : ℕ}
+    (hm : p + q = m) (hn : m + r = n) (a : Y.intChains X p) (b : Y'.intChains X' q)
+    (c : Y''.intChains X'' r) :
+    ((chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap).f n).hom
+        (((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f n).hom
+          (chainsCross (Y.prod Y') Y'' (X × X') X'' R m r n hn
+            ((chainsCross Y Y' X X' R p q m hm
+              ((Y.chainsXIso X R p).inv (1 ⊗ₜ a) ⊗ₜ (Y'.chainsXIso X' R q).inv (1 ⊗ₜ b))) ⊗ₜ
+              (Y''.chainsXIso X'' R r).inv (1 ⊗ₜ c)))) =
+      ((Y.prod (Y'.prod Y'')).chainsXIso (X × X' × X'') R n).inv
+        (1 ⊗ₜ (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
+          (intChainsPushforward (prodAssoc Y Y' Y'').hom n
+            (intChainsCross (Y.prod Y') Y'' (X × X') X'' m r n hn
+              (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c)))) := by
+  rw [chainsCross_tmul_tmul, chainsCross_tmul_tmul, chainsPushforward_f_chainsXIso_inv,
+    LinearMap.baseChange_tmul, chainsMap_f_chainsXIso_inv, LinearMap.baseChange_tmul, mul_one,
+    mul_one]
+
+/-- **Associativity of the cross product** of chains over `R`: the base change of
+`SymplecticGeometry.MFSet.intChainsCross_assoc`. -/
+theorem chainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n)
+    (hk : q + r = k) (hn' : p + k = n) :
+    ((chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap).f n).hom ∘ₗ
+        ((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f n).hom ∘ₗ
+          chainsCross (Y.prod Y') Y'' (X × X') X'' R m r n hn ∘ₗ
+            (chainsCross Y Y' X X' R p q m hm).rTensor ((Y''.chains X'' R).X r) =
+      chainsCross Y (Y'.prod Y'') X (X' × X'') R p k n hn' ∘ₗ
+        (chainsCross Y' Y'' X' X'' R q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
+          (TensorProduct.assoc R _ _ _).toLinearMap := by
+  refine chains_tensor_tensor_hom_ext fun a b c => ?_
+  have key := LinearMap.congr_fun (intChainsCross_assoc hm hn hk hn') ((a ⊗ₜ b) ⊗ₜ c)
+  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
+    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul] at key ⊢
+  rw [chainsMap_chainsPushforward_chainsCross_chainsCross_tmul, key, chainsCross_tmul_tmul,
+    chainsCross_tmul_tmul, mul_one, mul_one]
+
+section Complex
+
+-- As for `SymplecticGeometry.MFSet.chainsProd`, the MF-sets have indices in `Type` and the
+-- spaces are in `Type`.
+variable {Y Y' Y'' : MFSet.{0}} {X X' X'' : Type} [TopologicalSpace X] [TopologicalSpace X']
+  [TopologicalSpace X''] {R : Type t} [CommRing R]
+
+variable (Y Y' Y'' X X' X'' R) in
+open HomologicalComplex in
+/-- **Associativity of the cross product** of complexes of chains of MF-sets over `R`, with no
+homotopy: the cross product of the chains of `Y`, `Y'` and `Y''` taken first on the first two
+factors, then pushed forward along the associator `MFSet.prodAssoc` of MF-sets and the associator
+`Homeomorph.prodAssoc` of spaces, is the cross product taken first on the last two factors, after
+the associator of the tensor product of complexes [Pardon2016, §8.7]. -/
+@[reassoc]
+theorem chainsProd_assoc :
+    (chainsProd Y Y' X X' R ▷ Y''.chains X'' R) ≫ chainsProd (Y.prod Y') Y'' (X × X') X'' R ≫
+        chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom ≫
+          chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap =
+      (α_ _ _ _).hom ≫ (Y.chains X R ◁ chainsProd Y' Y'' X' X'' R) ≫
+        chainsProd Y (Y'.prod Y'') X (X' × X'') R := by
+  ext n : 1
+  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
+  have h' : p + q + r = n := h
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
+  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
+  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h' (by omega),
+    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  -- `erw`: the summands `(Y.chains X R).X p ⊗ (Y'.chains X' R).X q` and
+  -- `(Y'.chains X' R).X q ⊗ (Y''.chains X'' R).X r` are reached here through the monoidal
+  -- structure of `ModuleCat`, which agrees with the domain of `ιTensorObj_chainsProd_f` only
+  -- after unfolding, as in `chainsProd`.
+  erw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
+  refine ModuleCat.hom_ext ?_
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
+    ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
+  exact chainsCross_assoc rfl h' rfl (by omega)
+
+end Complex
+
+end Ring
+
+end Associativity
 
 end MFSet
 

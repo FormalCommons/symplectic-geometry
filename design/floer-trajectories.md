@@ -1160,8 +1160,8 @@ instead takes the `sectionCoord` derivative of the whole left side of
 `cylinderOperatorOfTerms_eq_zero`, which is zero at `x`; the derivative of a
 section at a zero needs no connection, so this operator is intrinsic.
 How it relates to Tau Ceti's `floerLinearization` (that operator plus
-terms of order zero, from `floerLinearization_sub_floerLinearization`,
-the derivative of the perturbation in `u` and the direction of `ℓ`) is
+terms of order zero, from the derivative of the perturbation in `u` and
+the direction of `ℓ`) is
 in *The comparison with weighted Sobolev spaces*, below.
 
 - **Variations.** `Floer.ThickenedTrajectory.Variation x`
@@ -1478,14 +1478,16 @@ solutions of the linear equation.
 **Files**, all in `Thickening/Regular/Sobolev/`:
 
 - `Comparison.lean`. For a torsion-free connection `cov` on `M`:
-  - `x.cylinderZeroOrder w cov i z : E →L[ℝ] E`: the sum of
-    `cov.difference` applied to the Floer operator of `x.u` on the cylinder,
-    which is minus the sum of the regular terms
-    (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`), and of the covariant derivative
-    in the target point of those terms, the structure applied to the
-    second one included;
-  - `x.cylinderFiniteTerm w i z`, a linear map from the vectors at the
-    extra marks, the directions `ċ` and the directions `ė` to `E`: the
+  - the term of order zero is `x.cylinderFrozenDeriv i z cov`
+    (`Sobolev/CylinderFrozenDeriv.lean`), the covariant derivative in the
+    target point of the frozen perturbation terms, the structure applied to
+    the second one included; the mark terms vanish at `x`, and no term in
+    `cov.difference` is needed;
+  - `x.cylinderFiniteTerm w i z`, a continuous linear map
+    `((x.extraMarks → E) × (Fin _ → Fin n → ℝ)) × (∀ α : A, α.val.2.E) →L[ℝ] E`
+    from the vectors at the extra marks, the directions `ċ` and the directions
+    `ė` to the tangent space at `x.u (cylinderPoint i z)`, with the tangent
+    spaces read as `E`, so that it has an operator norm: the
     derivative of `x.cylinderOperator w` at fixed `x.u` along
     `(c, e)`, which is a plain derivative since the base point does not
     move, through the structure and the Hamiltonian of the flow line
@@ -1496,18 +1498,16 @@ solutions of the linear equation.
     variation `v`, `x.cylinderLinearization w v i z` is Tau Ceti's
     `ω.floerLinearization cov` for the structure and the Hamiltonian of
     `x.flowLine i`, applied to `v.cylinderVariation i` at `z`, plus
-    `x.cylinderZeroOrder w cov i z (v.cylinderVariation i z)` plus
+    `x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z)` plus
     `x.cylinderFiniteTerm w i z` of the variation at the extra marks,
-    `deriv v.c 0 i` and `deriv v.e 0`. It is built on
-    `TauCeti.SmoothTwoForm.floerLinearization_sub_floerLinearization`,
-    since the Floer operator of `x.u` does not vanish, and its
-    estimate in a chart is
-    `TauCeti.SymplecticForm.norm_floerLinearization_sub_floerLinearization_le`;
-  - `x.exists_norm_cylinderFiniteTerm_le_exp`: there are `C` and
-    `λ > 0` with `‖x.cylinderFiniteTerm w i z‖ ≤ C * exp (-λ * |z.1|)`;
-    the part from the flow line vanishes for `|s|` large, since the
-    structure and the Hamiltonian are constant there along the families
-    of `Simplex/FlowLineVariation.lean`.
+    `deriv v.c 0` and `deriv v.e 0`. The Floer operator plus the frozen
+    perturbation terms vanishes at `x`, so its linearization is its
+    covariant derivative, which `TauCeti.SmoothTwoForm.alongCurve_floerOperator`
+    splits;
+  - the operator norm of `x.cylinderFiniteTerm w i z` depends on the
+    chart that `ChartedSpace E M` picks at `x.u (cylinderPoint i z)`, and
+    rescaling those charts along a sequence of points makes it unbounded,
+    so its decay is stated in a frame, in `FiniteTermDecay.lean`.
 - `SphereComparison.lean`: `x.sphereLinearization_eq_add`, on each
   sphere the derivative at the fixed structure `J_a` is a smooth real
   Cauchy–Riemann operator on `(J_a).pullbackComplexStructure (x.u on a)`
@@ -1531,9 +1531,11 @@ solutions of the linear equation.
   `frameCoeff Φ`, the coefficient field on jets of
   $\Phi^{-1}(D+Z)\Phi$, with `D` the covariant linearization and `Z` the
   term of order zero of `Comparison.lean`, from
-  `floerLinearization_apply_apply`; it does not depend on `cov`
-  (`floerLinearization_sub_floerLinearization` and the definition of
-  `cylinderZeroOrder`); its principal part is $\partial_s+i\partial_t$,
+  `floerLinearization_apply_apply`; it does not depend on `cov`, at every
+  jet: a change of connection by `A` adds `A(ξ, F(u))` to `D`
+  (`floerLinearization_sub_floerLinearization`) and `A(ξ, P(u))` to `Z`,
+  for `F` the Floer operator and `P` the frozen perturbation terms, and
+  `F + P` vanishes at `x`; its principal part is $\partial_s+i\partial_t$,
   it has period one in `t`, and it tends at `±∞` to the stationary fields
   $\partial_s+i(\partial_t-T^\pm_t)$ of loops `Φ.limitLoop ±`,
   infinitesimally symplectic, whose return maps are conjugate to the
@@ -1554,6 +1556,29 @@ solutions of the linear equation.
   unitary for `ω` there. The frames converge at the ends because `∂ₛu`
   decays exponentially there (`ExponentialDecay/Manifold.lean`, in a Darboux
   chart around each orbit).
+- `FiniteTermDecay.lean`, importing `Comparison.lean` and `Frame.lean`:
+  `Φ.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w` for
+  `Φ : x.CylinderFrame i F`: there are `C` and `λ > 0` with
+  `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
+  for all `z`, `ContinuousLinearMap.inverse` being a true inverse since
+  `Φ z` is invertible. Both `Φ z` and the value of the finite term are
+  read in the chart at `x.u (cylinderPoint i z)`, so the composite does
+  not depend on the charts of `M`; its domain is read in the charts at
+  the finitely many values at the extra marks, which changes the norm
+  only by a constant. The frame is chosen over a metric on `TM`, such as
+  that of the tame structure, because `Weighted.lean` puts exactly
+  $e^{\kappa}\Phi^{-1}$ of the finite term into `sobolevL`, so the bound
+  is used as it stands. Proof: on `|z.1| ≤ R` by continuity of
+  `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z` and period one in
+  `t`; for `R ≤ |z.1|` the frame is unitary for `ω` and the structure
+  compatible, so `‖(Φ z).inverse v‖` is the length of `v` in the metric
+  $\omega(\cdot,J\cdot)$, and the part from the flow line vanishes for
+  `|s|` large, since the structure and the Hamiltonian are constant there
+  along the families of `Simplex/FlowLineVariation.lean`
+  (`Variation.eventually_cylinderStructureTerm_eq_zero_atTop` and
+  `_atBot`), while the frozen-field and mark parts decay, or vanish,
+  with the perturbation forms near the punctures; the docstring says
+  which.
 - `Decay.lean`: linear exponential decay in a frame. If `ζ` is smooth,
   tends to zero at `+∞` uniformly in `t`, and the operator of
   `frameCoeff Φ` on `ζ` is at most `C exp (-λ s)`, then for every
@@ -1567,16 +1592,19 @@ solutions of the linear equation.
   `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves decay for
   the nonlinear equation by an action argument, which does not apply
   here.
-- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
+- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
   `S = Φ.limitLoop ± ∓ δ' • Complex.I` have
   `LinearMap.det (1 - dysonSeriesLeft S 1) ≠ 0`, that is, return maps
   with no eigenvalue one;
-  and `δ` is less than the rate `λ` of
-  `exists_norm_cylinderFiniteTerm_le_exp`; the spheres are compact and
-  need no rate. `exists_isAdmissibleWeight`: every `δ > 0` small enough is
-  admissible, since the return maps depend continuously on `δ'` and are
-  nondegenerate at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  and the finite term read in the frames decays faster than
+  $e^{-\delta|s|}$: there are `C` and `λ > δ` with
+  `‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-λ * |z.1|)`
+  for every `i` and `z`; the spheres are compact and need no rate.
+  `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
+  since the return maps depend continuously on `δ'` and are nondegenerate
+  at `δ' = 0`, and by `exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`
+  on each of the finitely many cylinders. Then `x.sobolevDomain Φ 𝒜 κ p`,
   `isClosed_sobolevDomain`, the codomain
   $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
   `zeroOneSobolevSections (𝒜 a) volume p 0`, and
@@ -1633,10 +1661,11 @@ Issues of the comparison, in build order:
 3. `Sobolev/Frame.lean`. Waits for 1.
 4. `Sobolev/FrameExists.lean`. Waits for 3; split again if it is large.
 5. `Sobolev/Decay.lean`. Waits for 3.
-6. `Sobolev/Weighted.lean`. Waits for 2 and 5.
+6. `Sobolev/Weighted.lean`. Waits for 2, 5 and 9.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
 8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
    locus (`Regular/RegLocus.lean`).
+9. `Sobolev/FiniteTermDecay.lean`. Waits for 3.
 
 ### `GromovTopology.lean`: the Gromov topology
 

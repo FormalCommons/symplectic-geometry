@@ -268,6 +268,23 @@ theorem pushforwardComp_def (f : X ⟶ Y) (g : Y ⟶ Z) :
       (Functor.sheafPushforwardContinuousComp' (Opens.mapComp f g).symm C _ _ _).symm :=
   (rfl)
 
+/-- The identification `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` is natural in the sheaf,
+written with the composite functor unfolded, the form in which `rw` finds it. -/
+@[reassoc]
+theorem pushforwardComp_hom_naturality (f : X ⟶ Y) (g : Y ⟶ Z) {F F' : X.Sheaf C}
+    (φ : F ⟶ F') :
+    (pushforward C (f ≫ g)).map φ ≫ (pushforwardComp C f g).hom.app F' =
+      (pushforwardComp C f g).hom.app F ≫ (pushforward C g).map ((pushforward C f).map φ) :=
+  (pushforwardComp C f g).hom.naturality φ
+
+/-- The inverse form of `TopCat.Sheaf.pushforwardComp_hom_naturality`. -/
+@[reassoc]
+theorem pushforwardComp_inv_naturality (f : X ⟶ Y) (g : Y ⟶ Z) {F F' : X.Sheaf C}
+    (φ : F ⟶ F') :
+    (pushforward C g).map ((pushforward C f).map φ) ≫ (pushforwardComp C f g).inv.app F' =
+      (pushforwardComp C f g).inv.app F ≫ (pushforward C (f ≫ g)).map φ :=
+  (pushforwardComp C f g).inv.naturality φ
+
 /-- On sections over `U`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the identification
 `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` at a sheaf `F` is the restriction of `F` along
 `f⁻¹ (g⁻¹ U) = (f ≫ g)⁻¹ U`. -/
@@ -342,6 +359,27 @@ theorem pushforwardCompPushforwardIso_def {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f�
     pushforwardCompPushforwardIso C h =
       (pushforwardComp C f₁ g₁).symm ≪≫ pushforwardEq C h ≪≫ pushforwardComp C f₂ g₂ :=
   (rfl)
+
+/-- The identification `pushforwardCompPushforwardIso C h : g₁_* ∘ f₁_* ≅ g₂_* ∘ f₂_*` is natural
+in the sheaf, written with the composite functors unfolded, the form in which `rw` finds it. -/
+@[reassoc]
+theorem pushforwardCompPushforwardIso_hom_naturality {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+    {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    (pushforward C g₁).map ((pushforward C f₁).map φ) ≫
+        (pushforwardCompPushforwardIso C h).hom.app F' =
+      (pushforwardCompPushforwardIso C h).hom.app F ≫
+        (pushforward C g₂).map ((pushforward C f₂).map φ) :=
+  (pushforwardCompPushforwardIso C h).hom.naturality φ
+
+/-- The inverse form of `TopCat.Sheaf.pushforwardCompPushforwardIso_hom_naturality`. -/
+@[reassoc]
+theorem pushforwardCompPushforwardIso_inv_naturality {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+    {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    (pushforward C g₂).map ((pushforward C f₂).map φ) ≫
+        (pushforwardCompPushforwardIso C h).inv.app F' =
+      (pushforwardCompPushforwardIso C h).inv.app F ≫
+        (pushforward C g₁).map ((pushforward C f₁).map φ) :=
+  (pushforwardCompPushforwardIso C h).inv.naturality φ
 
 /-- On sections over `W`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the identification
 `pushforwardCompPushforwardIso C h` at a sheaf `F` is the restriction of `F` along

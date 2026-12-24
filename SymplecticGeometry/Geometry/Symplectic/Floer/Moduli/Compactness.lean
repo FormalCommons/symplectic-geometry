@@ -99,8 +99,8 @@ clause, the energy bound, for the capped solutions of `LoopCappedOrbit`. -/
 theorem energy_le_action_sub_action_add_variation (R : ReferenceLoops I ω)
     {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)} (p : LoopCappedOrbit R (σ.vertexH 0) c)
     (q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c)
-    {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
-    (hβ : q.snd.trans β = p.snd) (x : Trajectory σ p.fst.val q.fst.val β) :
+    {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+    (hβ : q.snd.trans β = p.snd) (x : Trajectory σ p.solution q.solution β) :
     0 ≤ x.energy ∧ x.energy ≤
       LoopCappedOrbit.action (by simpa only [Pi.neg_apply] using
           σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n)) q -
