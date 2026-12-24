@@ -60,8 +60,11 @@ of the stratum of the corresponding point of `X`. The subcomplex of `t : J` is t
 of the subcomplex of `f.symm t`, and its dimension is that of `f.symm t`. The body is exposed so
 that the underlying space, the vertex type and the index poset are those given here by
 definition. The finiteness of `ι'`, which follows from `e`, is an instance argument so that the
-triangulation `OrderedTriangulation.ofRealization` of the realization can be stated. -/
-@[expose]
+triangulation `OrderedTriangulation.ofRealization` of the realization can be stated. It is
+`implicit_reducible`, as `OrderedTriangulation.ofRealization` is, so that `J` and the index type
+`(X.relabel e f).Idx` are unified when implicit arguments are, and the simp lemmas below apply to
+terms such as `(X.relabel e f).dim (f s)`. -/
+@[expose, implicit_reducible]
 def relabel : PLCell.{u} where
   carrier := AbstractSimplicialComplex.Realization (X.triangulation.K.mapEquiv e.toEquiv)
   triangulation := OrderedTriangulation.ofRealization (X.triangulation.K.mapEquiv e.toEquiv)
@@ -89,6 +92,9 @@ def relabel : PLCell.{u} where
     have hf : f ⁻¹' {t} = {f.symm t} := by
       ext s
       exact f.eq_symm_apply.symm
+    -- The stratum of the relabelled cell is by definition `f ∘ X.stratum ∘ g`, and the
+    -- closed stratum is the preimage of `Iic t`; the goal is stated in that form so that
+    -- `Homeomorph.preimage_closure` applies.
     change closure (g ⁻¹' (X.stratum ⁻¹' (f ⁻¹' {t}))) = g ⁻¹' (X.stratum ⁻¹' (f ⁻¹' Iic t))
     rw [← g.preimage_closure, hf, X.closure_preimage_singleton, f.preimage_Iic]
   dim t := X.dim (f.symm t)
@@ -186,6 +192,14 @@ theorem inv_relabelIso_apply (y : X.relabel e f) :
   obtain ⟨x, rfl⟩ : ∃ x, X.relabelIso e f x = y := ⟨_, IsIso.inv_hom_id_apply _ y⟩
   rw [IsIso.hom_inv_id_apply, relabelIso_apply, Homeomorph.symm_apply_apply,
     Homeomorph.apply_symm_apply]
+
+/-- Reading back through `realizationMapEquiv` the image of a point `x` of `X` under the
+isomorphism to its relabelling gives the point of the realization that `x` corresponds to. -/
+@[simp]
+theorem realizationMapEquiv_symm_relabelIso_apply (x : X) :
+    (X.triangulation.K.realizationMapEquiv e.toEquiv).symm (X.relabelIso e f x) =
+      X.triangulation.e.symm x := by
+  rw [relabelIso_apply, Homeomorph.symm_apply_apply]
 
 /-- The barycentric coordinates of the image of a point `y` of the relabelling of `X` under the
 inverse of `relabelIso` are those of `y` pulled back along `e`. -/
