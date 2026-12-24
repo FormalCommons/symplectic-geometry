@@ -154,6 +154,15 @@ theorem ext {x y : MarkedTrajectory σ γx γy β r} (h : x.toTrajectory = y.toT
   cases hm
   rfl
 
+/-- Two marked trajectories with the same marked pre-trajectory are equal: the other fields of a
+marked trajectory are propositions about its pre-trajectory. -/
+theorem ext_of_toMarkedPreTrajectory {x y : MarkedTrajectory σ γx γy β r}
+    (h : x.toMarkedPreTrajectory = y.toMarkedPreTrajectory) : x = y := by
+  obtain ⟨⟨x, _, _⟩, _, _, _, _⟩ := x
+  obtain ⟨⟨y, _, _⟩, _, _, _, _⟩ := y
+  cases h
+  rfl
+
 /-- There are no marked trajectories without extra marks (`MarkedPreTrajectory.one_le`). -/
 instance : IsEmpty (MarkedTrajectory σ γx γy β 0) :=
   ⟨fun x ↦ isEmptyElim x.toMarkedPreTrajectory⟩
