@@ -66,16 +66,16 @@ space `Moduli (Option (Fin 2 ⊕ Fin r))` by `γ` relabels its image in `GenusZe
 theorem genusZeroNodalCurveFamily_proj_smul (γ : Equiv.Perm (Fin r))
     (x : Moduli (Option (Fin 2 ⊕ Fin r))) :
     (genusZeroNodalCurveFamily r).proj (γ • x) = γ • (genusZeroNodalCurveFamily r).proj x := by
-  rw [genusZeroNodalCurveFamily_proj, Function.comp_apply, Function.comp_apply, proj_smul_sum,
-    remodelHomeomorph_smul]
+  rw [genusZeroNodalCurveFamily_proj_apply, genusZeroNodalCurveFamily_proj_apply, proj_smul_sum,
+    genusZeroBaseHomeomorph_smul]
 
 /-- **The inclusion of the smooth locus of the genus-zero family is equivariant.** The inclusion
 of `GenusZeroSmoothLocus r` into `Moduli (Option (Fin 2 ⊕ Fin r))` takes the relabelling by `γ`
 to the relabelling by `γ`. -/
 theorem genusZeroNodalCurveFamily_incl_smul (γ : Equiv.Perm (Fin r)) (y : GenusZeroSmoothLocus r) :
     (genusZeroNodalCurveFamily r).incl (γ • y) = γ • (genusZeroNodalCurveFamily r).incl y := by
-  rw [genusZeroNodalCurveFamily_incl, Function.comp_apply, Function.comp_apply,
-    remodelHomeomorph_symm_smul, coe_smul_curveSmoothLocus_sum]
+  rw [genusZeroNodalCurveFamily_incl_apply, genusZeroNodalCurveFamily_incl_apply,
+    genusZeroSmoothLocusHomeomorph_symm_smul, coe_smul_curveSmoothLocus_sum]
 
 end SymplecticGeometry
 

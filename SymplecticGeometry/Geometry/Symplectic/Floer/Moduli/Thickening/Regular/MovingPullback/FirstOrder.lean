@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Sphere
@@ -367,9 +368,9 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
   · have hp : (x.φ α).perm.symm j = j := by
       rw [x.perm_φ_eq_one, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
     rw [(v.hasMFDerivAt_markDirection α).mfderiv, ContinuousLinearMap.pi_apply,
-      ContinuousLinearMap.comp_apply, hp, markDirectionL_apply, mfderiv_eq_fderiv]
-    -- `NormedSpace.fromTangentSpace` is the identity of `ℝ` and of `E × (Fin n → ℝ)` by
-    -- definition.
+      ContinuousLinearMap.comp_apply, hp, markDirectionL_apply, mfderiv_eq_fderiv']
+    -- The two sides agree once the tangent spaces of `ℝ` and of `E × (Fin n → ℝ)` are unfolded
+    -- to these spaces.
     rfl
 
 end Variation
