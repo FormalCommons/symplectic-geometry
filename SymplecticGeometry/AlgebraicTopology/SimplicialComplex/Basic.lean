@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Cell
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 import TauCeti.Data.Finset.Sort
 
 /-!
@@ -27,6 +28,13 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
   `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
   supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
+* `PreAbstractSimplicialComplex.mem_vertices_map_iff`, `PreAbstractSimplicialComplex.vertices_map`:
+  the vertices of the image `K.map f` are the images under `f` of the vertices of `K`; this is Tau
+  Ceti's `PreAbstractSimplicialComplex.singleton_mem_map_iff` stated with `vertices`.
+* `PreAbstractSimplicialComplex.mem_vertices_simplex_iff`,
+  `PreAbstractSimplicialComplex.vertices_simplex`: the vertices of the simplex `simplex s` are the
+  elements of `s`; this is Tau Ceti's `PreAbstractSimplicialComplex.singleton_mem_simplex` stated
+  with `vertices`.
 * `PreAbstractSimplicialComplex.coe_faceUnion`: for a precomplex with finitely many faces, Tau
   Ceti's finite vertex set `faceUnion` is `vertices`.
 * `PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset`: Tau Ceti's
@@ -196,6 +204,26 @@ theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
 theorem coe_subset_vertices {P : PreAbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ P) :
     (σ : Set ι) ⊆ P.vertices :=
   fun _ hv ↦ singleton_mem_of_mem hσ hv
+
+/-- A vertex of the image `K.map f` is the image under `f` of a vertex of `K`, and conversely. -/
+theorem mem_vertices_map_iff {κ : Type*} [DecidableEq κ] {K : PreAbstractSimplicialComplex ι}
+    {f : ι → κ} {y : κ} : y ∈ (K.map f).vertices ↔ ∃ x ∈ K.vertices, f x = y :=
+  singleton_mem_map_iff
+
+/-- The vertices of the image `K.map f` are the images under `f` of the vertices of `K`. -/
+@[simp]
+theorem vertices_map {κ : Type*} [DecidableEq κ] (K : PreAbstractSimplicialComplex ι)
+    (f : ι → κ) : (K.map f).vertices = f '' K.vertices :=
+  Set.ext fun _ ↦ mem_vertices_map_iff
+
+/-- The vertices of the simplex on a finite set `s` are the elements of `s`. -/
+theorem mem_vertices_simplex_iff {s : Finset ι} {v : ι} : v ∈ (simplex s).vertices ↔ v ∈ s :=
+  singleton_mem_simplex
+
+/-- The vertex set of the simplex on a finite set `s` is `s`. -/
+@[simp]
+theorem vertices_simplex (s : Finset ι) : (simplex s).vertices = s :=
+  Set.ext fun _ ↦ mem_vertices_simplex_iff
 
 /-- For a precomplex with finitely many faces, Tau Ceti's finite vertex set `faceUnion` is the
 set of its vertices. -/
