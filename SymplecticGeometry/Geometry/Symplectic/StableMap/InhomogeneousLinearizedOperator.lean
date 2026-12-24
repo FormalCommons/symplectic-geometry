@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPerturbation
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
@@ -89,12 +90,11 @@ theorem sectionInChart_eventuallyEq_inhomogeneousTermInChart (J : SmoothAlmostCo
   have ht' : u t ⟨i, x⟩ ∈ (chartAt H' (u 0 ⟨i, x⟩)).source := by
     rwa [← extChartAt_source I]
   rw [inhomogeneousTermInChart_extChartAt J ν (mem_extChartAt_source x) ht, sectionInChart_def,
-    hst, ContinuousLinearMap.inCoordinates,
+    hst, ContinuousLinearMap.inCoordinates_tangentSpace_source_self,
     TangentBundle.continuousLinearMapAt_trivializationAt ht']
-  ext v
-  exact congrArg (mfderiv I 𝓘(ℝ, E') (extChartAt I (u 0 ⟨i, x⟩)) (u t ⟨i, x⟩))
-    (congrArg (ν.val.tangentHom (x, u t ⟨i, x⟩))
-      (Manifold.symmL_trivializationAt_self (𝕜 := ℝ) (I := 𝓘(ℝ, ℂ)) x v).symm)
+  -- The two sides differ only in the implicit types and instances of the composites, the
+  -- tangent space at `x` on one side and `ℂ` on the other.
+  rfl
 
 /-- **The derivative of the term `ν(x, u t ⟨i, x⟩)` in a chart.** Let `ν` be at least `C¹`, let
 `t ↦ u t ⟨i, x⟩` be differentiable at `0`, and let `s` be a family of sections whose value at

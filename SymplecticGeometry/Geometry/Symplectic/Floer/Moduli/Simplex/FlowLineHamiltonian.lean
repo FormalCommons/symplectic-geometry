@@ -30,6 +30,9 @@ Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`.
 * `Floer.JHSimplex.contMDiff_flowLineHamiltonian`: `G` is smooth jointly in `(s, t)` and the
   point of `M`, from the joint smoothness of `σ.H` on the simplex and the smoothness of the flow
   line (`Floer.SimplexFlowLine.contDiff`).
+* `Floer.JHSimplex.contMDiff_hamiltonianVectorField_flowLineHamiltonian`: at each time, the
+  Hamiltonian vector field of `G` is a smooth section of the tangent bundle, by Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_hamiltonianVectorField`.
 * `Floer.JHSimplex.eventually_flowLineHamiltonian_eq_of_tendsto`: along any filter on which the
   points `(ℓ a).curve (s a)` of a family of flow lines tend to a vertex, `G` along `ℓ a` at
   `(s a, t)` is eventually minus the Hamiltonian of that vertex. The statements for one line at
@@ -111,6 +114,16 @@ theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLi
   refine (σ.contMDiff_H le_rfl hg (contDiff_snd.contMDiff.comp contMDiff_fst)
     contMDiff_snd).neg.congr fun p ↦ ?_
   rw [uncurry_apply_pair, flowLineHamiltonian_apply, comp_apply]
+
+/-- At each time `z`, the Hamiltonian vector field of the Hamiltonian along a flow line is smooth,
+as a section of the tangent bundle of `M`. -/
+theorem contMDiff_hamiltonianVectorField_flowLineHamiltonian (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) (z : ℝ × ℝ) :
+    ContMDiff I I.tangent (⊤ : ℕ∞) fun y : M ↦
+      (⟨y, ω.hamiltonianVectorField (σ.flowLineHamiltonian ℓ z) y⟩ : TangentBundle I M) :=
+  σ.isNondegenerate.contMDiff_hamiltonianVectorField (by exact_mod_cast le_top)
+    (((σ.contMDiff_flowLineHamiltonian ℓ).comp
+      (contMDiff_const.prodMk contMDiff_id)).of_le (by exact_mod_cast le_top))
 
 /-- Along a filter on which the point at time `s a` of the flow line `ℓ a` tends to the vertex
 `i`, the Hamiltonian along `ℓ a` at `(s a, t)` is eventually minus the Hamiltonian of the vertex,
