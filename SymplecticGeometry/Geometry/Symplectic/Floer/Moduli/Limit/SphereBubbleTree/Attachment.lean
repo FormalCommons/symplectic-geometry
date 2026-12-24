@@ -258,6 +258,27 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
     fun z hz hzV ↦ hatt ⟨_, invChart_symm_eq_smul⟩ (Finset.mem_union_right _ hz)
       (hT' z hz hzV) le_rfl⟩
 
+/-- **A limit at a point of a reading of a continuous sphere is its value there.** Let
+`w₀ : OnePoint ℂ → X` be continuous, `c : ℂ → OnePoint ℂ` the restriction to `ℂ` of a Möbius
+transformation, `V` an open set of `ℝ × ℝ` and `Z` a finite set, and let `v` agree on `V \ Z` with
+the reading `y ↦ w₀ (c y)` of `w₀`, in the real coordinates `Complex.equivRealProdCLM`. If `X`
+is Hausdorff, and `v y → q` as `y → z`, `y ≠ z`, at a point `z ∈ V`, then `w₀ (c z) = q`. -/
+theorem eq_of_tendsto_nhdsNE_of_forall_eq {X : Type*} [TopologicalSpace X] [T2Space X]
+    {w₀ : OnePoint ℂ → X} (hw₀ : Continuous w₀) {c : ℂ → OnePoint ℂ}
+    (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) {V : Set (ℝ × ℝ)} (hV : IsOpen V)
+    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → X}
+    (hwv : ∀ y ∈ V \ ↑Z, w₀ (c (equivRealProdCLM.symm y)) = v y) {z : ℝ × ℝ} (hzV : z ∈ V)
+    {q : X} (hq : Tendsto v (𝓝[≠] z) (𝓝 q)) : w₀ (c (equivRealProdCLM.symm z)) = q := by
+  obtain ⟨g, hg⟩ := hc
+  have hcont : Continuous fun y : ℝ × ℝ ↦ w₀ (c (equivRealProdCLM.symm y)) := by
+    simp only [hg]
+    exact hw₀.comp ((contMDiff_const_smul (I := 𝓘(ℝ, ℂ)) (n := 1) g).continuous.comp
+      (continuous_coe.comp equivRealProdCLM.symm.continuous))
+  have hZz : ∀ᶠ y in 𝓝[≠] z, y ∈ V \ ↑Z :=
+    nhdsNE_of_nhdsNE_sdiff_finite (nhdsWithin_le_nhds (hV.mem_nhds hzV)) inferInstance
+  exact tendsto_nhds_unique_of_eventuallyEq ((hcont.tendsto z).mono_left nhdsWithin_le_nhds) hq
+    (hZz.mono hwv)
+
 /-- **The root of each attached bubble tree is attached to the limit sphere.** Under the
 hypotheses of `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint`, let
 `w₀ : OnePoint ℂ → M` be continuous, and suppose that, at every `y ∈ V \ Z`, the affine readings
@@ -333,35 +354,18 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_and_eq_onePo
     he_inj hw hhol ⟨_, invChart_symm_eq_smul⟩ hV' hvint' hm' hv'
   obtain ⟨η₁, hη₁, htree⟩ := σ.exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
     he he_inj hb hw hhol hV hV' hvint hvint' hm hm' hm₀ hm₀'
-  -- A limit of `v` at `z` along the punctured neighbourhoods is the value of `w₀` there, for `v`
-  -- the reading of `w₀` in a chart `c = (g • ·)` off `Z`.
-  have key : ∀ {c : ℂ → OnePoint ℂ}, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
-      ∀ {V : Set (ℝ × ℝ)}, IsOpen V → ∀ {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M},
-      (∀ y ∈ V \ ↑Z, w₀ (c (equivRealProdCLM.symm y)) = v y) → ∀ {z : ℝ × ℝ}, z ∈ V →
-      ∀ {q' : M}, Tendsto v (𝓝[≠] z) (𝓝 q') → w₀ (c (equivRealProdCLM.symm z)) = q' := by
-    intro c hc V hV Z v hwv z hzV q' hq
-    obtain ⟨g, hg⟩ := hc
-    have hcont : Continuous fun y : ℝ × ℝ ↦ w₀ (c (equivRealProdCLM.symm y)) := by
-      simp only [hg]
-      exact hw₀.comp ((contMDiff_const_smul (I := 𝓘(ℝ, ℂ)) (n := 1) g).continuous.comp
-        (continuous_coe.comp equivRealProdCLM.symm.continuous))
-    have hZz : ∀ᶠ y in 𝓝[≠] z, y ∈ V \ ↑Z :=
-      nhdsNE_of_nhdsNE_sdiff_finite (nhdsWithin_le_nhds (hV.mem_nhds hzV)) inferInstance
-    have hq' : Tendsto (fun y : ℝ × ℝ ↦ w₀ (c (equivRealProdCLM.symm y))) (𝓝[≠] z) (𝓝 q') :=
-      hq.congr' (hZz.mono fun y hy ↦ (hwv y hy).symm)
-    exact he_inj (tendsto_nhds_unique
-      ((he.continuous.tendsto _).comp ((hcont.tendsto z).mono_left nhdsWithin_le_nhds))
-      ((he.continuous.tendsto _).comp hq'))
   have hδ : 0 < min δr δr' := lt_min hδr hδr'
+  have : T2Space M := .of_injective_continuous he_inj he.continuous
   refine ⟨min η₁ (min δr δr' / 2), lt_min hη₁ (half_pos hδ), fun η hη hηη₁ ↦ ?_⟩
   have hηδ : η < min δr δr' := (hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδ)
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη (hηη₁.trans (min_le_left _ _))
   exact ⟨χ, hχ,
-    fun z hz hzV ↦ ⟨hT z hz hzV, fun ε' s' Z'' v'' q' m'' a hl hmη ↦ key hc hV hw₀v hzV
-      (hroot hχ hz hzV hl hmη (hηδ.trans_le (min_le_left _ _)))⟩,
+    fun z hz hzV ↦ ⟨hT z hz hzV, fun ε' s' Z'' v'' q' m'' a hl hmη ↦
+      eq_of_tendsto_nhdsNE_of_forall_eq hw₀ hc hV hw₀v hzV
+        (hroot hχ hz hzV hl hmη (hηδ.trans_le (min_le_left _ _)))⟩,
     fun z hz hzV ↦ ⟨hT' z hz hzV, fun ε' s' Z'' v'' q' m'' a hl hmη ↦
-      key ⟨_, invChart_symm_eq_smul⟩ hV' hw₀v' hzV
-        (hroot' hχ hz hzV hl hmη (hηδ.trans_le (min_le_right _ _)))⟩⟩
+      eq_of_tendsto_nhdsNE_of_forall_eq hw₀ ⟨_, invChart_symm_eq_smul⟩ hV'
+        hw₀v' hzV (hroot' hχ hz hzV hl hmη (hηδ.trans_le (min_le_right _ _)))⟩⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
