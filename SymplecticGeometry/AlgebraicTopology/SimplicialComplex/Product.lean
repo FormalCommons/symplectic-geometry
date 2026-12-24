@@ -53,6 +53,11 @@ simplicial maps.
   coordinates carry faces to faces.
 * `AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`: the symmetry keeps the order of the
   vertices of each face (it is not monotone on all vertices).
+* `PreAbstractSimplicialComplex.mem_orderedProd_of_image_prodMap_mem`,
+  `PreAbstractSimplicialComplex.mem_orderedProdLex_of_image_prodMap_mem`: for strictly increasing
+  maps of vertices `f` and `g` along which faces of the factors pull back, faces of the staircase
+  product pull back along `Prod.map f g`; `image_prodMap_mem_orderedProd_iff` and
+  `image_prodMap_mem_orderedProdLex_iff` are the two-sided versions.
 
 The proof of `PreAbstractSimplicialComplex.map_orderedProd_swap` follows that of Tau Ceti's
 `PreAbstractSimplicialComplex.map_join_swap`, with the staircase product in place of the join.
@@ -170,6 +175,79 @@ theorem orderedProdLex_simplex_singleton (b : β) :
   rw [orderedProdLex_def, orderedProd_simplex_singleton, map_map, Function.comp_def]
 
 end SimplexSingleton
+
+end PreAbstractSimplicialComplex
+
+namespace PreAbstractSimplicialComplex
+
+/-! ### Pulling faces back along coordinatewise maps of vertices -/
+
+section PullBack
+
+variable {α β γ δ : Type*} [Preorder α] [Preorder β] [DecidableEq α] [DecidableEq β]
+  [LinearOrder γ] [LinearOrder δ] {K : PreAbstractSimplicialComplex α}
+  {L : PreAbstractSimplicialComplex β} {K' : PreAbstractSimplicialComplex γ}
+  {L' : PreAbstractSimplicialComplex δ} {f : γ → α} {g : δ → β}
+
+/-- Let `f` and `g` be strictly increasing maps of vertices such that a finite set whose image
+under `f` (resp. `g`) is a face of `K` (resp. `L`) is a face of `K'` (resp. `L'`). Then a finite
+set of pairs whose image under `Prod.map f g` is a face of `K.orderedProd L` is a face of
+`K'.orderedProd L'`. -/
+theorem mem_orderedProd_of_image_prodMap_mem (hf : StrictMono f) (hg : StrictMono g)
+    (hK : ∀ σ : Finset γ, σ.image f ∈ K → σ ∈ K') (hL : ∀ σ : Finset δ, σ.image g ∈ L → σ ∈ L')
+    {σ : Finset (γ × δ)} (hσ : σ.image (Prod.map f g) ∈ K.orderedProd L) :
+    σ ∈ K'.orderedProd L' := by
+  obtain ⟨h₁, h₂, h₃⟩ := mem_orderedProd_iff.mp hσ
+  refine mem_orderedProd_iff.mpr ⟨hK _ ?_, hL _ ?_, fun p hp q hq hpq => ?_⟩
+  · simpa [Finset.image_image, Function.comp_def] using h₁
+  · simpa [Finset.image_image, Function.comp_def] using h₂
+  · -- `Prod.map f g` is injective and reflects the coordinatewise order.
+    simpa [Prod.le_def, hf.le_iff_le, hg.le_iff_le] using
+      h₃ (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hp))
+        (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq))
+        ((hf.injective.prodMap hg.injective).ne hpq)
+
+/-- Let `f` and `g` be strictly increasing maps of vertices such that a finite set is a face of
+`K'` (resp. `L'`) exactly when its image under `f` (resp. `g`) is a face of `K` (resp. `L`). Then a
+finite set of pairs is a face of `K'.orderedProd L'` exactly when its image under `Prod.map f g` is
+a face of `K.orderedProd L`. -/
+theorem image_prodMap_mem_orderedProd_iff (hf : StrictMono f) (hg : StrictMono g)
+    (hK : ∀ σ : Finset γ, σ.image f ∈ K ↔ σ ∈ K') (hL : ∀ σ : Finset δ, σ.image g ∈ L ↔ σ ∈ L')
+    {σ : Finset (γ × δ)} :
+    σ.image (Prod.map f g) ∈ K.orderedProd L ↔ σ ∈ K'.orderedProd L' := by
+  refine ⟨mem_orderedProd_of_image_prodMap_mem hf hg (fun σ => (hK σ).mp)
+    (fun σ => (hL σ).mp), fun hσ => ?_⟩
+  -- Pushing faces forward is the simplicial map `orderedProdMap` of the factors.
+  simpa [Prod.map_def] using
+    (SimplicialMap.orderedProdMap ⟨f, fun τ => (hK τ).mpr⟩ ⟨g, fun τ => (hL τ).mpr⟩
+      hf.monotone hg.monotone).map_face hσ
+
+/-- The version of `mem_orderedProd_of_image_prodMap_mem` on the lexicographic vertex types: a
+finite set of vertices of `γ ×ₗ δ` whose image under `Prod.map f g`, read through `ofLex` and
+`toLex`, is a face of `K.orderedProdLex L` is a face of `K'.orderedProdLex L'`. -/
+theorem mem_orderedProdLex_of_image_prodMap_mem (hf : StrictMono f) (hg : StrictMono g)
+    (hK : ∀ σ : Finset γ, σ.image f ∈ K → σ ∈ K') (hL : ∀ σ : Finset δ, σ.image g ∈ L → σ ∈ L')
+    {σ : Finset (γ ×ₗ δ)}
+    (hσ : σ.image (fun p => toLex (Prod.map f g (ofLex p))) ∈ K.orderedProdLex L) :
+    σ ∈ K'.orderedProdLex L' := by
+  rw [mem_orderedProdLex_iff, Finset.image_image] at hσ
+  rw [mem_orderedProdLex_iff]
+  refine mem_orderedProd_of_image_prodMap_mem hf hg hK hL ?_
+  simpa [Finset.image_image, Function.comp_def] using hσ
+
+/-- The version of `image_prodMap_mem_orderedProd_iff` on the lexicographic vertex types: a
+finite set of vertices of `γ ×ₗ δ` is a face of `K'.orderedProdLex L'` exactly when its image under
+`Prod.map f g`, read through `ofLex` and `toLex`, is a face of `K.orderedProdLex L`. -/
+theorem image_prodMap_mem_orderedProdLex_iff (hf : StrictMono f) (hg : StrictMono g)
+    (hK : ∀ σ : Finset γ, σ.image f ∈ K ↔ σ ∈ K') (hL : ∀ σ : Finset δ, σ.image g ∈ L ↔ σ ∈ L')
+    {σ : Finset (γ ×ₗ δ)} :
+    σ.image (fun p => toLex (Prod.map f g (ofLex p))) ∈ K.orderedProdLex L ↔
+      σ ∈ K'.orderedProdLex L' := by
+  rw [mem_orderedProdLex_iff, mem_orderedProdLex_iff,
+    ← image_prodMap_mem_orderedProd_iff hf hg hK hL]
+  simp [Finset.image_image, Function.comp_def]
+
+end PullBack
 
 end PreAbstractSimplicialComplex
 

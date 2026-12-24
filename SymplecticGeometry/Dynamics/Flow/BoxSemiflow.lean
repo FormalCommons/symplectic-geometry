@@ -62,8 +62,8 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   the same with one time bound for all points of a compact set inside the open box.
 * `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
   and the group law holds on the box for all real times, as for a flow read through a chart
-  (`Flow.exists_semiflow_prod_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)` are
-  semiflows on the box.
+  (`Flow.exists_prod_comp_comp_symm_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)`
+  are semiflows on the box.
 
 ## References
 

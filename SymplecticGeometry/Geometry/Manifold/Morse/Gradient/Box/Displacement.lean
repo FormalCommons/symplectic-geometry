@@ -17,7 +17,7 @@ import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 Let `c` be a critical point of a `C²` function `f` on a compact manifold with a Riemannian metric
 `g`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`), with chart `q`. Read
 the negative gradient flow `φ` on `Eₛ × Eᵤ`, with `Eₛ = B.stable` and `Eᵤ = B.unstable`, as by
-`SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm`. This file shows that
+`SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead`. This file shows that
 there is a constant `K` such that on every small box, for `h ∈ [0, 1]`, the time-`h` map moves a
 point `p = (x, y)` by at most `K * h` in the unstable factor, and by at most `K * h * ‖x‖` in the
 stable factor. These are the hypotheses on the semiflow of
@@ -69,7 +69,7 @@ with the time-`h` map `q ∘ φ h ∘ q.symm` read through `B.addL`,
 `B.addL (Φ h p) = q (φ h (B.read p))`, every point `p` of that box and every `h ∈ [0, 1]`
 satisfy `‖(Φ h p).2 - p.2‖ ≤ K * h` and `‖(Φ h p).1 - p.1‖ ≤ K * h * ‖p.1‖`. The constant `K`
 depends neither on `r` nor on `Φ`. The map `Φ` of
-`SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies the hypothesis
+`SymplecticGeometry.NegGradientBoxChart.exists_isFlowRead` satisfies the hypothesis
 on every small enough box. -/
 theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f)

@@ -29,7 +29,10 @@ A morphism of MF-sets `f : Y ⟶ Z` is a map of indices `f.map` with an isomorph
 `f.iso i : Y.cell i ⟶ Z.cell (f.map i)` for each index, compatible with the face
 identifications: `f.map` sends the face index of `i` at `s` to that of `f.map i` at the image
 of `s`, and the face of `f.iso i` at `s` (`PLCell.Iso.face`) intertwines the face
-identifications. MF-sets and their morphisms form a category.
+identifications. MF-sets and their morphisms form a category. A morphism that is bijective on
+indices is an isomorphism, `SymplecticGeometry.MFSet.isoOfEquiv`: its inverse acts by the inverse
+bijection and by the inverses of the isomorphisms of cells, which are compatible with the face
+identifications by `SymplecticGeometry.MFSet.Hom.inv_face_comp_faceIso`.
 
 The standard simplicial MF-set `SymplecticGeometry.MFSet.simplicial`, in any universe, has an
 index for each natural number `n` (in `ULift ℕ`), with the standard simplex `PLCell.simplex n` as
@@ -80,6 +83,8 @@ application of these chain models.
 * `SymplecticGeometry.MFSet.Hom.id`, `SymplecticGeometry.MFSet.Hom.comp`: the identity and the
   composite of morphisms.
 * `SymplecticGeometry.MFSet.instCategory`: the category of MF-sets.
+* `SymplecticGeometry.MFSet.isoOfEquiv`: the isomorphism given by a morphism of MF-sets that is
+  bijective on indices.
 * `SymplecticGeometry.MFSet.simplicial`: the standard simplicial MF-set.
 * `SymplecticGeometry.MFSet.cellMap`: in a diagram of MF-sets, the isomorphism of cells along a
   morphism of the index category.
@@ -326,7 +331,100 @@ theorem inv_face_comp_faceIso (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx) :
   rw [IsIso.eq_comp_inv]
   simp only [Category.assoc, f.faceIso_comp_iso]
 
+/-! ### Morphisms bijective on indices -/
+
+/-- A step of `SymplecticGeometry.MFSet.isoOfEquiv`: for a morphism `f` injective on indices, an
+isomorphism of cells `ψ` from the cell of `j` to that of `k`, equal to the inverse of `f.iso k`
+up to the cast along `f.map k = j`, sends face indices to face indices. -/
+private theorem isoOfEquiv_map_faceIdx (f : Y ⟶ Z) (hf : Function.Injective f.map) {k : Y.ι}
+    {j : Z.ι} (hk : f.map k = j) (ψ : Z.cell j ⟶ Y.cell k)
+    (hψ : ψ = eqToHom (congrArg Z.cell hk.symm) ≫ inv (f.iso k)) (s : (Z.cell j).Idx)
+    {k' : Y.ι} (hk' : f.map k' = Z.faceIdx j s) :
+    k' = Y.faceIdx k (ψ.idxIso s) := by
+  subst hk hψ
+  obtain ⟨t, rfl⟩ := (f.iso k).idxIso.surjective s
+  exact hf (by simp [hk'])
+
+/-- A step of `SymplecticGeometry.MFSet.isoOfEquiv`: the isomorphism of cells `ψ` of
+`isoOfEquiv_map_faceIdx` is compatible with the face identifications, by
+`SymplecticGeometry.MFSet.Hom.inv_face_comp_faceIso`. -/
+private theorem isoOfEquiv_faceIso_comp_iso (f : Y ⟶ Z) (hf : Function.Injective f.map)
+    {k : Y.ι} {j : Z.ι} (hk : f.map k = j) (ψ : Z.cell j ⟶ Y.cell k)
+    (hψ : ψ = eqToHom (congrArg Z.cell hk.symm) ≫ inv (f.iso k)) (s : (Z.cell j).Idx)
+    {k' : Y.ι} (hk' : f.map k' = Z.faceIdx j s) :
+    Z.faceIso j s ≫ eqToHom (congrArg Z.cell hk'.symm) ≫ inv (f.iso k') =
+      ψ.face s ≫ Y.faceIso k (ψ.idxIso s) ≫
+        eqToHom (congrArg Y.cell (isoOfEquiv_map_faceIdx f hf hk ψ hψ s hk').symm) := by
+  generalize isoOfEquiv_map_faceIdx f hf hk ψ hψ s hk' = h
+  subst hk
+  rw [eqToHom_refl, Category.id_comp] at hψ
+  subst hψ h
+  obtain ⟨t, rfl⟩ := (f.iso k).idxIso.surjective s
+  have ht : t = (inv (f.iso k)).idxIso ((f.iso k).idxIso t) := by simp
+  rw [PLCell.Iso.face_inv, Category.assoc,
+    ← eqToHom_naturality_assoc (C := PLCell.{u}) (Y.faceIso k) ht,
+    reassoc_of% inv_face_comp_faceIso, eqToHom_trans,
+    eqToHom_naturality (C := PLCell.{u}) (fun i => inv (f.iso i)) (congrArg (Y.faceIdx k) ht)]
+  simp
+
 end Hom
+
+/-- The **isomorphism of MF-sets given by a morphism `f : Y ⟶ Z` that is bijective on
+indices**, for an equivalence `e` of indices that agrees with `f.map`. Its inverse acts on
+indices by `e.symm`, and on the cell of `j` by the inverse of the isomorphism of cells of `f` at
+`e.symm j`, after the cast along `f.map (e.symm j) = j`. -/
+@[expose]
+def isoOfEquiv (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map i = e i) : Y ≅ Z where
+  hom := f
+  inv :=
+    { map := e.symm
+      iso j := eqToHom (congrArg Z.cell ((he _).trans (e.apply_symm_apply j)).symm) ≫
+        inv (f.iso (e.symm j))
+      map_faceIdx j s := by
+        exact Hom.isoOfEquiv_map_faceIdx f (funext he ▸ e.injective)
+          ((he _).trans (e.apply_symm_apply j)) _ rfl s ((he _).trans (e.apply_symm_apply _))
+      faceIso_comp_iso j s := by
+        exact Hom.isoOfEquiv_faceIso_comp_iso f (funext he ▸ e.injective)
+          ((he _).trans (e.apply_symm_apply j)) _ rfl s ((he _).trans (e.apply_symm_apply _)) }
+  hom_inv_id := by
+    refine hom_ext (fun i => by simp [he]) fun i => ?_
+    -- The index reached from `i` and back is `e.symm (f.map i)`, which is `i`.
+    have key : ∀ (k : Y.ι) (h : k = i), (f.iso i ≫
+        eqToHom (congrArg Z.cell (congrArg f.map h).symm) ≫ inv (f.iso k)) ≫
+          eqToHom (congrArg Y.cell h) = 𝟙 (Y.cell i) := by
+      intro k h
+      subst h
+      simp
+    rw [comp_iso, id_iso]
+    exact key (e.symm (f.map i)) (by simp [he])
+  inv_hom_id := by
+    refine hom_ext (fun j => by simp [he]) fun j => ?_
+    simp only [comp_iso, Category.assoc, IsIso.inv_hom_id, Category.comp_id, id_iso]
+    -- The two `eqToHom` are along equalities of cells written with the indices of `isoOfEquiv`
+    -- and of the composite, which agree by definition but not syntactically.
+    exact (eqToHom_trans _ _).trans (eqToHom_refl _ _)
+
+/-- The morphism of `SymplecticGeometry.MFSet.isoOfEquiv f e he` is `f`. -/
+@[simp]
+theorem isoOfEquiv_hom (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map i = e i) :
+    (isoOfEquiv f e he).hom = f :=
+  (rfl)
+
+/-- The inverse of `SymplecticGeometry.MFSet.isoOfEquiv f e he` acts on indices by `e.symm`. -/
+@[simp]
+theorem isoOfEquiv_inv_map (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map i = e i) (j : Z.ι) :
+    (isoOfEquiv f e he).inv.map j = e.symm j :=
+  (rfl)
+
+/-- The isomorphism of cells at `j` of the inverse of `SymplecticGeometry.MFSet.isoOfEquiv f e he`
+is the cast along `f.map (e.symm j) = j`, followed by the inverse of the isomorphism of cells of
+`f` at `e.symm j`. -/
+@[simp]
+theorem isoOfEquiv_inv_iso (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map i = e i) (j : Z.ι) :
+    (isoOfEquiv f e he).inv.iso j =
+      eqToHom (congrArg Z.cell ((he _).trans (e.apply_symm_apply j)).symm) ≫
+        inv (f.iso (e.symm j)) :=
+  (rfl)
 
 section Filtered
 
