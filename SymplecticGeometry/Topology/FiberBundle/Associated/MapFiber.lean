@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.FiberBundle.Associated.Basic
 public import TauCeti.Topology.FiberBundle.MapFiber
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Classes of the bundle associated with the fibres of a map

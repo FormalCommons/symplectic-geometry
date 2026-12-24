@@ -12,10 +12,10 @@ public import TauCeti.Geometry.Manifold.Projectivization.LineBundle
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.Topology.FiberBundle.Pullback
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ClassifyingMap
 import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
-import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Hermitian line bundles with a prescribed Euler class

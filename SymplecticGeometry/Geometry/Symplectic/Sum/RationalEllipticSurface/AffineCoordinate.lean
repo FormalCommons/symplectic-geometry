@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.Basic
 public import TauCeti.Topology.FiberBundle.MapFiber
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Symplectic.Sum.ProductNeighborhood
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet

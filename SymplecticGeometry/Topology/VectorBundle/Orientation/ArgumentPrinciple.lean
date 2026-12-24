@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryDegree
 public import TauCeti.Topology.FiberBundle.Pullback
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Degree
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv
 
