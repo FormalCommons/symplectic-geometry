@@ -120,8 +120,8 @@ section JHSimplex
 
 open scoped Manifold Topology
 
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace HM] {I : ModelWithCorners ℝ E HM} [TopologicalSpace M] [ChartedSpace HM M]
   [IsManifold I (⊤ : ℕ∞) M]
 
 /-- A **family of Floer data over the `n`-simplex**, for a two-form `ω` on `M`: a family `J` of
@@ -610,9 +610,9 @@ open Opposite
 
 universe uE uH uM
 
-variable {E : Type uE} {H : Type uH} {M : Type uM} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+variable {E : Type uE} {HM : Type uH} {M : Type uM} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace HM] {I : ModelWithCorners ℝ E HM} [TopologicalSpace M]
+  [ChartedSpace HM M] [IsManifold I (⊤ : ℕ∞) M]
 
 /-- The **simplicial set of Floer data** of a two-form `ω`: its `n`-simplices are the families
 `JHSimplex ω n` of Floer data over the `n`-simplex, and a morphism `f` of `SimplexCategory` acts

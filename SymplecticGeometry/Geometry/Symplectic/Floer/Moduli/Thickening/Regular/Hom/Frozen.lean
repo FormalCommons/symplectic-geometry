@@ -147,12 +147,12 @@ along `x.φ α` for `u ∘ ι` on the cylinder `i` of `x` at the point with coor
 one along `y.φ α` for `u` on the cylinder `i` of `y` at `(s + cylinderShift f i, t)`: on each
 cylinder, `f` is the translation by `cylinderShift f i` in `s`. -/
 theorem cylinderPerturbation_comp_puncturedHomeomorph (f : x ⟶ y) (α : A) (e : α.val.2.E)
-    (u : y.domain.punctured → M) (i : Fin (x.domain.length + 1)) (p : ℝ × ℝ) :
+    (u : y.domain.punctured → M) (i : Fin (x.domain.length + 1)) (a : ℝ × ℝ) :
     α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α)
-        (u ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) i p =
+        (u ∘ TrajectoryDomain.puncturedHomeomorph (PreTrajectory.Iso.domainIso f.val.hom)) i a =
       α.val.2.cylinderPerturbation (y.start_lt_stop α) (y.marking α) e (y.φ α) u
         (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso f.val.hom) i)
-        (p.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, p.2) := by
+        (a.1 + PreTrajectory.Iso.cylinderShift f.val.hom i, a.2) := by
   set ε := PreTrajectory.Iso.domainIso f.val.hom
   by_cases hi : x.domain.cylinders i ∈ x.domain.segmentSet (x.start α) (x.stop α)
   · have hi' := (Iso.cylinders_mem_segmentSet_iff f α i).2 hi
@@ -166,9 +166,9 @@ theorem cylinderPerturbation_comp_puncturedHomeomorph (f : x ⟶ y) (α : A) (e 
       ((Iso.markingIso_mk f α ⟨_, hi⟩ _).trans ?_) ?_
     · rw [Function.comp_apply, PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]
     · exact Sigma.ext (Subtype.ext (TrajectoryDomain.vertexEquiv_cylinders ε i))
-        (heq_of_eq (PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp f.val.hom i p))
+        (heq_of_eq (PreTrajectory.Iso.componentDiffeomorph_cylinders_cylinderExp f.val.hom i a))
     · rw [Iso.mfderiv_markingIso_mk]
-      exact PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp f.val.hom i p V
+      exact PreTrajectory.Iso.mfderiv_componentDiffeomorph_cylinders_cylinderExp f.val.hom i a V
   · have hi' := mt (Iso.cylinders_mem_segmentSet_iff f α i).1 hi
     rw [ThickeningDatum.cylinderPerturbation_of_notMem _ _ _ _ _ hi,
       ThickeningDatum.cylinderPerturbation_of_notMem _ _ _ _ _ hi']
