@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformDa
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
 /-!
