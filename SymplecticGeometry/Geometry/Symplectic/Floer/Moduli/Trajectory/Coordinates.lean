@@ -659,7 +659,6 @@ theorem cylinderLift_cylinderPoint (u : Fin (D.length + 1) → ℝ × ℝ → X)
 /-- **The map from maps on the cylinders is constant on a component that is not a cylinder**,
 with the value of `u` at its point of attachment: if that point has coordinates `p = (s, t)` on
 the cylinder to which the component is attached, the value is `u (attachedIndex v) p`. -/
-@[simp]
 theorem cylinderLift_spherePoint (u : Fin (D.length + 1) → ℝ × ℝ → X)
     (hu : ∀ i s t, u i (s, t + 1) = u i (s, t)) {v : D.V} (hv : v ∉ range D.cylinders)
     (z : OnePoint ℂ) {p : ℝ × ℝ}

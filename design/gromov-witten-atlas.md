@@ -220,11 +220,11 @@ data, and the cobordism argument for the independence of $J$.
   footprint maps $\psi_{\varnothing\{\alpha\}}$ from the zero sets of the
   one-element thickened spaces, which uses a divisor instead of chosen
   points to pick the extra marks on nearby curves. `Gromov.lean` proves
-  that the two agree under `DeligneMumfordHypothesis g n`, with the
-  universal curve read through the charts of `DomainCurve.lean`, and,
-  for the inclusion of Pardon's sets in the Gromov neighbourhoods, under
-  the hypotheses of *Every Gromov neighbourhood contains one of Pardon's
-  sets* (*`Gromov.lean`*), which take a family of charts `𝒰`: at every
+  that the two agree, with the universal curve read through the charts
+  of `DomainCurve.lean`, under the hypotheses of *Every Gromov
+  neighbourhood contains one of Pardon's sets* (*`Gromov.lean`*), which
+  take a family of charts `𝒰`; the base is indexed by charts of `𝒰`
+  with unfoldings and rigid data in them: at every
   stable map, Pardon's sets form a basis of the neighbourhood filter
   (`StableMap.nhds_hasBasis_graph`), so the definition is the plan's.
 
