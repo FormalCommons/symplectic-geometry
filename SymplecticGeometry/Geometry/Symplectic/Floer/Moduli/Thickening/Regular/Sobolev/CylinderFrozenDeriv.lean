@@ -33,6 +33,8 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   (`cylinderFrozenField_apply`);
 * `ThickenedTrajectory.cylinderFrozenFieldL`: the field at the point
   `x.u (x.domain.cylinderPoint i z)`, as a continuous linear map of `e` valued in `E`;
+* `ThickenedTrajectory.floerOperator_add_cylinderFrozenField_eq_zero`: at `x`, the Floer
+  operator of the flow line plus the field for `x.e` vanishes, by the perturbed Floer equation;
 * `ThickenedTrajectory.contMDiff_cylinderFrozenField`: the field is smooth, by
   `ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle` and
   `TauCeti.SmoothAlmostComplexStructure.contMDiff_apply`;
@@ -144,6 +146,19 @@ theorem cylinderFrozenField_apply_cylinderPoint (e : ∀ α : A, α.val.2.E)
           ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
             (x.φ α) u i z) (0, 1)) := by
   simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ u]
+
+/-- **The Floer operator of the flow line plus the frozen perturbation field vanishes at `x`.**
+At the point with coordinates `z` of the cylinder `i`, the Floer operator of `x.u` for the
+structure and the Hamiltonian of `x.flowLine i`, plus the frozen perturbation field of the vectors
+`x.e` at the point `x.u (x.domain.cylinderPoint i z)`, is zero: this is the perturbed Floer
+equation of `x` (`ThickenedTrajectory.cylinderOperatorOfTerms_eq_zero`). -/
+theorem floerOperator_add_cylinderFrozenField_eq_zero :
+    ω.floerOperator (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+        (fun z' ↦ x.u (x.domain.cylinderPoint i z')) z +
+      x.cylinderFrozenField i z x.e (x.u (x.domain.cylinderPoint i z)) = 0 := by
+  rw [cylinderFrozenField_apply_cylinderPoint, ← TrajectoryDomain.cylinderOperatorOfTerms_def]
+  exact x.cylinderOperatorOfTerms_eq_zero i z
 
 /-- **The frozen perturbation field on a cylinder at the point of `x`, as a continuous linear
 map.** The map `e ↦ x.cylinderFrozenField i z e y` at `y = x.u (x.domain.cylinderPoint i z)`,

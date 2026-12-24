@@ -228,7 +228,7 @@ theorem IsSubdivision.exists_isCoherentOrientation_subdivisionChain_eq (h : L.Is
   have hsub : subdivisionChain K L hL c = d := by
     ext t
     obtain ⟨σ, hσ, hσk, htσ⟩ :=
-      h.exists_convexHull_subset_card_eq hK (map_subtype_mem_faces_of_realizationCell t)
+      h.exists_card_eq_convexHull_subset_convexHull hK (map_subtype_mem_faces_of_realizationCell t)
     obtain ⟨σ', rfl⟩ := exists_realizationCell_map_subtype_eq hσ hσk
     rw [subdivisionChain_apply_of_convexHull_subset hL c t σ' htσ, hc,
       mul_simplexSign_eq h hK hL hd (hf σ') htσ, mul_assoc, ← Units.val_mul, Int.units_mul_self,
