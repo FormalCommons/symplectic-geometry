@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ImmersionDiff
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -180,7 +181,7 @@ theorem mvfderiv_snd_comp {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜
     {g : N → M × F'} {x : N} (hg : MDifferentiableAt J (I.prod 𝓘(𝕜, F')) g x) :
     mvfderiv J (Prod.snd ∘ g) x =
       ContinuousLinearMap.snd 𝕜 E F' ∘L mfderiv J (I.prod 𝓘(𝕜, F')) g x :=
-  ContinuousLinearMap.ext hg.mfderiv_snd_apply
+  ContinuousLinearMap.ext fun v ↦ (mvfderiv_eq_mfderiv_apply _ x v).trans (hg.mfderiv_snd_apply v)
 
 end MDifferentiableAt
 
@@ -337,12 +338,12 @@ theorem HasDerivAt.mfderiv_comp_prodMap_id_apply {Ψ : 𝕜 × M → M''}
   have hφm : MDifferentiableAt 𝓘(𝕜, 𝕜) 𝓘(𝕜, 𝕜) φ s := hφ.differentiableAt.mdifferentiableAt
   rw [mfderiv_comp (s, y) hΨ (hφm.prodMap mdifferentiableAt_id),
     mfderiv_prodMap hφm mdifferentiableAt_id]
-  simp only [mfderiv_eq_fderiv, hφ.hasFDerivAt.fderiv]
-  -- The tangent spaces of `𝕜` and `𝕜 × M` are type synonyms of `𝕜` and `𝕜 × E`: the
-  -- identifications `NormedSpace.fromTangentSpace`, `ContinuousLinearMap.prodMap` and
-  -- `ContinuousLinearMap.toSpanSingleton` evaluate by definition, and their evaluation lemmas do
-  -- not rewrite there.
-  exact congrArg (mfderiv (𝓘(𝕜, 𝕜).prod I) I'' Ψ (φ s, y))
-    (Prod.ext (mul_comm a φ') (by rw [mfderiv_id]; rfl))
+  refine congrArg (mfderiv (𝓘(𝕜, 𝕜).prod I) I'' Ψ (φ s, y)) (Prod.ext ?_ ?_)
+  -- The tangent space of `𝕜 × M` is a type synonym of the product of the tangent spaces of `𝕜`
+  -- and `M`, so the evaluation lemmas of `ContinuousLinearMap.prodMap` do not rewrite here: each
+  -- coordinate is the corresponding factor of the product map applied to its coordinate.
+  · exact (mfderiv_eq_fderiv_apply φ s a).trans <| by
+      rw [hφ.hasFDerivAt.fderiv, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, mul_comm]
+  · exact DFunLike.congr_fun (mfderiv_id (I := I) (x := y)) w
 
 end

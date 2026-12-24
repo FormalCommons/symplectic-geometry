@@ -34,7 +34,7 @@ and their union is the union of the closed strata below `s`
 (`PLCell.biUnion_pseudomanifoldBoundary_stratumComplex`).
 
 The map depends only on `L`, not on a retriangulation of `X` that `L` may come from. This is the
-map through which Pardon's proof of Lemma 8.7.4 compares the orientation classes of a stratum
+map through which Pardon's proof of Lemma 8.7.7 compares the orientation classes of a stratum
 read in two compatible triangulations. Since the stratum complex `K` is a finite subdivision of
 itself, it has such a map too, and the map of `L` factors through it along the map of pairs
 `Geometry.SimplicialComplex.IsSubdivision.realizationPolyhedronPairHom` of any continuous map
@@ -57,7 +57,7 @@ itself, it has such a map too, and the map of `L` factors through it along the m
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
-  Lemma 8.7.4.
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6).
 -/
 
 public section

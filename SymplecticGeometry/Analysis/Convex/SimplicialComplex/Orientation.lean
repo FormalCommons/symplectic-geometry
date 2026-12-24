@@ -67,7 +67,7 @@ at which the boundary of `c` is nonzero, so `ρ` is in the boundary subcomplex o
 is in that of `L`
 (`Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_vertexScheme_iff`).
 
-This is the orientation of a subdivision used in the proof of [Pardon2016], Lemma 8.7.4.
+This is the orientation of a subdivision used in the proof of [Pardon2016], Lemma 8.7.7.
 
 ## Main definitions
 
@@ -116,7 +116,7 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
-  Lemma 8.7.4.
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6).
 -/
 
 public section

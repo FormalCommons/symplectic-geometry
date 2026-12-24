@@ -259,10 +259,9 @@ theorem mfderiv_chartSphereFamily_snd_apply [IsManifold I 1 M]
     mdifferentiableAt_extChartAt_symm (hc ▸ hs)
   have htr : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (c + ·) (s : E) :=
     (differentiableAt_const_add_iff c).2 differentiableAt_id |>.mdifferentiableAt
-  have htv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (c + ·) (s : E) v = v := by
-    rw [mfderiv_eq_fderiv, fderiv_const_add, fderiv_fun_id]
-    -- `NormedSpace.fromTangentSpace` is the identity of `E` by definition.
-    rfl
+  have htv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (c + ·) (s : E) v = v :=
+    (mfderiv_eq_fderiv_apply _ _ v).trans <| by
+      rw [fderiv_const_add, fderiv_fun_id, ContinuousLinearMap.id_apply]
   -- The slice is this composition by definition of `chartSphereFamily`, and `v` is a tangent
   -- vector at `s` and at `c + s` because both tangent spaces are `E`; `rw` cannot see through
   -- either, since the type of the derivative depends on the function and the point.

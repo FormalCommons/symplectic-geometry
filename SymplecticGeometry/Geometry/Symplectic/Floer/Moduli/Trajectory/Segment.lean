@@ -174,15 +174,6 @@ theorem cylinders_pred_mem_segmentSet (h : a < b) :
   rw [cylinders_mem_segmentSet_iff, Fin.val_pred]
   lia
 
-/-- The two flag points of a node with both ends in the segment lie on components of the
-segment. -/
-private theorem fst_flagPoint_mem_segmentSet {f : D.Flag} (hf : D.data.fst f ∈ D.segmentSet a b)
-    (hf' : D.data.snd f ∈ D.segmentSet a b) (c : Bool) :
-    (flagPoint D.data (f, c)).1 ∈ D.segmentSet a b := by
-  cases c
-  · rwa [flagPoint_false, fstPoint_def]
-  · rwa [flagPoint_true, sndPoint_def]
-
 /-- A step of `segmentMarking`: the point `0` of the cylinder `a` is not a flag point of a node
 with both ends in the segment. -/
 private theorem flagPoint_ne_cylinders_castPred_zero (h : a < b) {f : D.Flag}
@@ -198,7 +189,7 @@ private theorem flagPoint_ne_cylinders_castPred_zero (h : a < b) {f : D.Flag}
   · have := flagPoint_injective D.data (h'.trans hq.symm)
     simp at this
   · -- The other branch of the node is on the cylinder `a - 1`, outside the segment.
-    have hmem := fst_flagPoint_mem_segmentSet hf hf' (!c)
+    have hmem := forall_fst_flagPoint_mem_iff.2 ⟨hf, hf'⟩ (!c)
     rw [h', cylinders_mem_segmentSet_iff] at hmem
     have := congrArg Fin.val hj
     rw [Fin.val_succ, Fin.coe_castPred] at this
@@ -219,7 +210,7 @@ private theorem flagPoint_ne_cylinders_pred_infty (h : a < b) {f : D.Flag}
   · have := flagPoint_injective D.data (h'.trans hq.symm)
     simp at this
   · -- The other branch of the node is on the cylinder `b`, outside the segment.
-    have hmem := fst_flagPoint_mem_segmentSet hf hf' (!c)
+    have hmem := forall_fst_flagPoint_mem_iff.2 ⟨hf, hf'⟩ (!c)
     rw [h', cylinders_mem_segmentSet_iff] at hmem
     have := congrArg Fin.val hj
     rw [Fin.val_castSucc, Fin.val_pred] at this
@@ -556,7 +547,7 @@ theorem segmentIncl_notMem_flagPointSet (h : a < b) {z : Σ _ : (D.segment a b h
     (hp : Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured) :
     D.segmentIncl a b h z ∉ flagPointSet D.data := by
   intro hmem
-  rw [flagPointSet_eq_range] at hmem hz
+  rw [flagPointSet_eq_range] at hmem
   obtain ⟨p, hpz⟩ := hmem
   have hS (c : Bool) : (flagPoint D.data (p.1, c)).1 ∈ D.segmentSet a b := by
     have hz' : (flagPoint D.data p).1 ∈ D.segmentSet a b :=
@@ -566,16 +557,10 @@ theorem segmentIncl_notMem_flagPointSet (h : a < b) {z : Σ _ : (D.segment a b h
     · rw [← hpz] at hp
       rw [mem_segmentSet_iff, D.attachedIndex_flagPoint_not hp]
       exact hz'
-  have hf : D.data.fst p.1 ∈ D.segmentSet a b ∧ D.data.snd p.1 ∈ D.segmentSet a b := by
-    have h0 := hS false
-    have h1 := hS true
-    rw [flagPoint_false, fstPoint_def] at h0
-    rw [flagPoint_true, sndPoint_def] at h1
-    exact ⟨h0, h1⟩
   -- The data of the segment is the restriction of that of `D` (`toTreeCurve_segment`, by `rfl`).
-  refine hz ⟨(⟨p.1, hf⟩, p.2), D.injective_segmentIncl h ?_⟩
-  rw [segmentIncl_def]
-  exact (D.restrictIncl_flagPoint (S := D.segmentSet a b) (⟨p.1, hf⟩, p.2)).trans hpz
+  refine hz ((mem_flagPointSet_restrict_iff (d := D.data) (S := D.segmentSet a b)).2
+    ⟨p, forall_fst_flagPoint_mem_iff.1 hS, ?_⟩)
+  rw [hpz, segmentIncl_def, D.restrictIncl_def]
 
 
 /-- **The gluing of a segment is that of the domain.** Two points of the normalization of the
