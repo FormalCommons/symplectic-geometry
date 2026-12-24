@@ -1,0 +1,263 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.StructureDeriv
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereChartContinuity
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereRegularDeriv
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereStructureDeriv
+
+/-!
+# The sphere linearization: the frozen structure and the motion of the structure
+
+Let `v` be a variation of a thickened Floer trajectory `x` and `a` a sphere of its domain, attached
+to the cylinder `i = x.domain.attachedIndex a` at the time `s₀`. The thickened operator on `a`
+uses the structure `σ.J ((v.flowLine τ i).curve s₀)`, which moves with `τ`. This file splits the
+sphere linearization `x.sphereLinearization w v ha z` into the derivative of the same family of
+operators with the structure frozen at that of `x`, and an explicit term from the motion of the
+structure:
+
+* `Floer.ThickenedTrajectory.Variation.sphereLinearization_eq_sectionDeriv_add`: the sphere
+  linearization is `StableMap.sectionDeriv` of
+  `τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z (regular terms at τ)`, plus
+  `½ • (J̇ ∘L L₀ ∘L j)`, where `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) (deriv v.c 0 i)`
+  is the derivative of the structure at `q = x.u (x.domain.spherePoint ha z)`
+  (`Variation.deriv_toEndomorphism_J_flowLine`), `L₀` is the differential at `z` of `x.u` on the
+  sphere plus the regular terms of `x` (`ThickenedTrajectory.sphereDiffRegTerms`), and `j` is the
+  structure of the sphere at `z`;
+* `Floer.ThickenedTrajectory.Variation.isComplexAntilinear_smul_flowStructureDeriv_comp`: that
+  term is complex antilinear from `j` to the structure of `x` at `q`, since `J̇` anticommutes with
+  that structure (`JHSimplex.flowStructureDeriv_comp_toEndomorphism`) and `L₀` is complex linear
+  (`ThickenedTrajectory.isComplexLinear_sphereDiffRegTerms`), its antilinear part being the
+  thickened operator of `x`, which vanishes (`ThickenedTrajectory.sphereOperator_self`).
+
+## Proof
+
+The thickened operator on a sphere is the antilinear part of the differential plus the sum of the
+terms (`TrajectoryDomain.sphereOperatorOfTerms_eq_smul`), so both families have the form
+`½ (L τ + J ∘ L τ ∘ j)` of `StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp`, with
+the parameter `τ` itself: in the first the structure is `σ.J ((v.flowLine τ i).curve s₀)`, in the
+second it is frozen at `τ = 0`. Its hypotheses are
+`Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`,
+`ThickenedTrajectory.continuousAt_sectionInChart_mfderiv_add_regSphereTerm` and
+`Variation.differentiableAt_sectionInChart_sphereOperatorOfTerms_regSphereTerm`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10 and Appendix C.
+-/
+
+public noncomputable section
+
+open AlgebraicTopology HomotopyGroup Set TauCeti
+open scoped Manifold Topology TauCeti.ComplexManifold
+
+namespace SymplecticGeometry
+
+namespace Floer
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+  [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
+  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+    (TopCat.of M) →+ ℝ}
+  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
+    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
+      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
+  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+    (TopCat.of M) →+ ℤ}
+  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+
+namespace ThickenedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+  (x : ThickenedTrajectory σ p q β h 𝔰 A) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+  {a : x.domain.V} (ha : a ∉ range x.domain.cylinders)
+
+/-- The differential at `z` of `x.u` on the sphere `a`, plus the regular terms of `x` there:
+the map whose antilinear part, for the structure of the sphere and that of the flow line of `x`
+at the point of attachment, is the thickened operator `x.sphereOperator w x.u x.e x.flowLine`. -/
+def sphereDiffRegTerms (z : OnePoint ℂ) :
+    TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
+  mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u (x.domain.spherePoint ha y)) z +
+    ∑ α : A, LinearMap.toContinuousLinearMap
+      (x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) ha z)
+
+theorem sphereDiffRegTerms_def (z : OnePoint ℂ) :
+    x.sphereDiffRegTerms w ha z =
+      mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u (x.domain.spherePoint ha y)) z +
+        ∑ α : A, LinearMap.toContinuousLinearMap
+          (x.regSphereTerm w α (x.e α) x.u (x.domain.simplexCoord x.flowLine) ha z) :=
+  (rfl)
+
+/-- **The differential plus the regular terms of `x` is complex linear on a sphere**, from the
+structure `j` of the sphere at `z` to the structure of the flow line of `x` at the point of
+attachment, at `x.u (x.domain.spherePoint ha z)`: its antilinear part is the thickened operator of
+`x`, which vanishes (`sphereOperator_self`). -/
+theorem isComplexLinear_sphereDiffRegTerms (z : OnePoint ℂ) :
+    IsComplexLinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
+        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
+          (x.u (x.domain.spherePoint ha z)) :
+        TangentSpace I (x.u (x.domain.spherePoint ha z)) →ₗ[ℝ]
+          TangentSpace I (x.u (x.domain.spherePoint ha z)))
+      (x.sphereDiffRegTerms w ha z).toLinearMap := by
+  -- `½ (L + J ∘ L ∘ j)` is the thickened operator of `x`, which vanishes.
+  have h0 := x.sphereOperator_self w ha z
+  rw [sphereOperator_def, TrajectoryDomain.sphereOperatorOfTerms_eq_smul,
+    ← sphereDiffRegTerms_def] at h0
+  refine (isComplexLinear_iff_complexAntilinearPart_eq_zero
+    (LinearMap.ext fun u ↦ congrArg (fun T ↦ T u) ((σ.J _).square_neg _)) _).2
+    (LinearMap.ext fun v ↦ ?_)
+  -- Both sides are `½ (L v + J (L (j v)))`, by the operations on continuous linear maps.
+  rw [complexAntilinearPart_apply]
+  exact congrArg (fun T ↦ T v) h0
+
+namespace Variation
+
+variable {x} (v : x.Variation)
+
+/-- **The sphere linearization splits into the derivative at the frozen structure and the motion
+of the structure.** Let `v` be a variation of `x`, `a` a sphere of its domain attached to the
+cylinder `i` at the time `s₀`, and `q = x.u (x.domain.spherePoint ha z)`. Then
+`x.sphereLinearization w v ha z` is the derivative (`StableMap.sectionDeriv`) of the family
+`τ ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine ha z` of the regular terms of
+`v.e τ`, `v.u τ` and `v.flowLine τ`, whose structure is that of `x`, plus `½ • (J̇ ∘L L₀ ∘L j)`.
+Here `J̇ = σ.flowStructureDeriv s₀ q (x.flowLine i 0) (deriv v.c 0 i)` is the derivative at
+`τ = 0` of the structure `σ.J ((v.flowLine τ i).curve s₀)` at `q`, `L₀` is
+`x.sphereDiffRegTerms w ha z` and `j` is the structure of the sphere at `z`. -/
+theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
+    x.sphereLinearization w v ha z =
+      HAdd.hAdd
+        (α := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)))
+        (StableMap.sectionDeriv (I := I)
+          (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+          (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2))
+          (fun τ z' ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine z'.1.prop z'.2
+            fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
+              z'.1.prop z'.2)
+          ⟨⟨a, ha⟩, z⟩)
+        ((2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+            (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0)
+            (deriv v.c 0 (x.domain.attachedIndex a)) ∘L x.sphereDiffRegTerms w ha z ∘L
+          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z)) := by
+  set i := x.domain.attachedIndex a
+  set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+  set jz := (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z
+  have hu : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
+    (v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨a, ha⟩, z⟩).mdifferentiableAt (by simp)
+  have key := StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp (I := I)
+    (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ) (IP := 𝓘(ℝ))
+    (u := fun τ (z' : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ) ↦
+      v.u τ (x.domain.spherePoint z'.1.prop z'.2)) (z := ⟨⟨a, ha⟩, z⟩)
+    (s := fun τ z' ↦ x.sphereOperator w (v.u τ) (v.e τ) (v.flowLine τ) z'.1.prop z'.2)
+    (s₀ := fun τ z' ↦ x.domain.sphereOperatorOfTerms σ (v.u τ) x.flowLine z'.1.prop z'.2
+      fun α ↦ x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ))
+        z'.1.prop z'.2)
+    (fun τ q ↦ (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism q) (y := id)
+    (fun τ z' ↦ mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ v.u τ (x.domain.spherePoint z'.1.prop y)) z'.2 +
+      ∑ α : A, LinearMap.toContinuousLinearMap
+        (x.regSphereTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'.1.prop
+          z'.2))
+    jz
+    ((v.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine i s₀ _ 0
+      (mem_extChartAt_source _)).mdifferentiableAt (by simp))
+    mdifferentiableAt_id hu (continuousAt_sectionInChart_mfderiv_add_regSphereTerm w ha v z)
+    (Filter.Eventually.of_forall fun τ ↦ ?_) (Filter.Eventually.of_forall fun τ ↦ ?_)
+    (Or.inr (v.differentiableAt_sectionInChart_sphereOperatorOfTerms_regSphereTerm w ha z))
+  · -- The derivative of the structure in `τ`, and the family `L` at `τ = 0`.
+    have hJd : mfderiv (M' := E →L[ℝ] E) 𝓘(ℝ) 𝓘(ℝ, E →L[ℝ] E) (fun τ ↦
+        (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism (v.u 0 (x.domain.spherePoint ha z)))
+          (id 0) (mfderiv 𝓘(ℝ) 𝓘(ℝ) id 0 (1 : ℝ)) =
+        σ.flowStructureDeriv s₀ (x.u (x.domain.spherePoint ha z)) (x.flowLine i 0)
+          (deriv v.c 0 i) := by
+      refine ((v.hasDerivAt_toEndomorphism_J_flowLine i s₀
+        (v.u 0 (x.domain.spherePoint ha z))).hasFDerivAt.mfderiv_apply _).trans ?_
+      rw [mfderiv_id]
+      simp only [v.u_zero]
+      -- The identifications of the tangent spaces of `ℝ` and of `E →L[ℝ] E` with these spaces are
+      -- identities, so the left side is `1 • J̇`.
+      exact one_smul ℝ (σ.flowStructureDeriv s₀ (x.u (x.domain.spherePoint ha z)) (x.flowLine i 0)
+        (deriv v.c 0 i))
+    have hL : (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ v.u 0 (x.domain.spherePoint ha y)) z +
+        ∑ α : A, LinearMap.toContinuousLinearMap (x.regSphereTerm w α (v.e 0 α) (v.u 0)
+          (x.domain.simplexCoord (v.flowLine 0)) ha z) : ℂ →L[ℝ] E) =
+        x.sphereDiffRegTerms w ha z := by
+      rw [sphereDiffRegTerms_def, v.u_zero, v.e_zero, v.flowLine_zero]
+    dsimp only at key
+    rw [sphereLinearization_def, key, hJd, hL]
+    -- The two sides differ only in the base points of the tangent spaces of `M` in their types,
+    -- `v.u 0` and `x.u` at the point, both of which are `E`.
+    rfl
+  · rw [sphereOperator_def, TrajectoryDomain.sphereOperatorOfTerms_eq_smul, id]
+  · rw [TrajectoryDomain.sphereOperatorOfTerms_eq_smul, id, v.flowLine_zero]
+
+/-- **The motion of the structure contributes an antilinear term.** The term
+`½ • (J̇ ∘L L₀ ∘L j)` of `sphereLinearization_eq_sectionDeriv_add` is complex antilinear from the
+structure `j` of the sphere at `z` to the structure of the flow line of `x` at the point of
+attachment, at `q = x.u (x.domain.spherePoint ha z)`. -/
+theorem isComplexAntilinear_smul_flowStructureDeriv_comp (z : OnePoint ℂ) :
+    IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
+        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
+          (x.u (x.domain.spherePoint ha z)) :
+        TangentSpace I (x.u (x.domain.spherePoint ha z)) →ₗ[ℝ]
+          TangentSpace I (x.u (x.domain.spherePoint ha z)))
+      ((2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+            (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0)
+            (deriv v.c 0 (x.domain.attachedIndex a)) ∘L x.sphereDiffRegTerms w ha z ∘L
+          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism
+            z)).toLinearMap := by
+  set i := x.domain.attachedIndex a
+  set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
+  set q₀ := x.u (x.domain.spherePoint ha z)
+  set j := (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z
+  set J := (σ.J ((x.flowLine i).curve s₀)).toEndomorphism q₀
+  set K : TangentSpace I q₀ →L[ℝ] TangentSpace I q₀ :=
+    σ.flowStructureDeriv s₀ q₀ (x.flowLine i 0) (deriv v.c 0 i)
+  set L := x.sphereDiffRegTerms w ha z
+  -- `K` anticommutes with `J`, `L` is complex linear, and `j` squares to `-1`.
+  have hKJ : K ∘L J = -(J ∘L K) := by
+    have h := σ.flowStructureDeriv_comp_toEndomorphism s₀ q₀ (v.mem_orderPolytope 0 i)
+      (deriv v.c 0 i)
+    rw [← v.flowLine_def, v.flowLine_zero, show v.c 0 i = x.flowLine i 0 by rw [v.c_zero]] at h
+    exact h
+  have hJK (y) : J (K y) = -K (J y) := by
+    have h := congrArg (fun T ↦ T y) hKJ
+    -- Evaluate the composite and the negation of continuous linear maps at `y`.
+    change K (J y) = -J (K y) at h
+    rw [h, neg_neg]
+  have hLj (y) : L (j y) = J (L y) := (x.isComplexLinear_sphereDiffRegTerms w ha z).apply y
+  have hjj (y) : j (j y) = -y := congrArg (fun T ↦ T y)
+    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).square_neg z)
+  have hJJ (y) : J (J y) = -y := congrArg (fun T ↦ T y) ((σ.J _).square_neg q₀)
+  refine isComplexAntilinear_of_apply fun y ↦ ?_
+  -- Evaluate the scalar multiple of the composite at `j y` and at `y`; `K` is a map of `E`, the
+  -- model of the tangent spaces of `M`.
+  change (2⁻¹ : ℝ) • K (L (j (j y))) = -J ((2⁻¹ : ℝ) • K (L (j y)))
+  rw [hjj, hLj, map_smul, hJK, hJJ, map_neg, map_neg, neg_neg, smul_neg]
+
+end Variation
+
+end ThickenedTrajectory
+
+end Floer
+
+end SymplecticGeometry
+
+end
