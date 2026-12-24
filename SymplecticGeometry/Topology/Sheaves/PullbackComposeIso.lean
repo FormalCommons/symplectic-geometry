@@ -139,6 +139,21 @@ theorem pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app
     Iso.inv_hom_id_app]
   simp [-pullbackSheafComposeIso_hom]
 
+/-- `pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app` solved for the first two
+morphisms: the inverse along `f` at `g^* F` followed by the pullback by `f` of the inverse along
+`g` is `G` applied to the identification `f^* g^* F ≅ h^* F`, then the inverse along `h`, then
+the identification `h^* (G ∘ F) ≅ f^* g^* (G ∘ F)`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app (F : Z.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) ≫
+        (pullback B f).map ((pullbackSheafComposeIso G g).inv.app F) =
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).hom.app F) ≫
+        (pullbackSheafComposeIso G h).inv.app F ≫
+          (pullbackCompIsoOfEq B e).inv.app ((sheafCompose _ G).obj F) := by
+  rw [← pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc G e,
+    Iso.hom_inv_id_app]
+  simp [-pullbackSheafComposeIso_hom]
+
 end PullbackComp
 
 section IhomTensor

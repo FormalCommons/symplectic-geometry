@@ -178,6 +178,13 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
   dsimp only [regZeroSetOrientationSheaf, Functor.comp_obj]
   simp only [Functor.map_comp, Category.assoc]
   repeat rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
+  -- the twist by `k ⊗ o(E_(J∖I))` moved past the pullbacks along the two sides of the square
+  -- `W_IK → C_IK → C_IJ`, `W_IK → W_IJ → C_IJ`
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_assoc _ rfl,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_assoc _
+      (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp_regZeroSetSliceInclusion hIJ hJK),
+    ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
+    ← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
   trace_state
   sorry
 
