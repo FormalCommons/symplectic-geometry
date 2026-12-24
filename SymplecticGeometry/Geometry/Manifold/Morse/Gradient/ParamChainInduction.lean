@@ -69,6 +69,10 @@ by the step.
   every chain whose entrance points into these boxes lie in them and whose entrance point into
   box `0` has its stable reading in the base set; `HasChainExitGraphs.apply_eq` gives this
   only on the values of the chart.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.isBoxFlow`,
+  `SymplecticGeometry.BoxChainData.IsGluingTower.mapsTo_addL`: every box `j ≤ k` of the
+  induction, not only the last, has a flow on its box of radius `r j` and a chart that reads
+  that box.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_mem`: every value of a chart
   of the induction on its cube enters box `0` at a point whose stable reading lies in the base
   set. The member maps of the steps keep that reading, which gives the induction.
@@ -657,6 +661,31 @@ theorem r_le (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T
     split_ifs with hj
     · exact hj ▸ hr'
     · exact ih j
+
+/-- The flow of each box `j ≤ k` of the induction is a flow on its box of radius `r j`, forward
+and backward in time (`SymplecticGeometry.IsBoxFlow`). -/
+theorem isBoxFlow (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ}
+    (hj : j ≤ k) : IsBoxFlow (D.Φ j) (r j) := by
+  induction ht generalizing j with
+  | zero hgc _ => exact Nat.le_zero.1 hj ▸ hgc.isBoxFlow
+  | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hbox _ ih =>
+    rcases Nat.of_le_succ hj with hj | rfl
+    · rw [Function.update_of_ne (by omega)]
+      exact ih hj
+    · rwa [Function.update_self]
+
+/-- The chart of each box `j ≤ k` of the induction reads its box of radius `r j`. -/
+theorem mapsTo_addL (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ}
+    (hj : j ≤ k) : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (r j) ×ˢ closedBall (0 : (D.B j).unstable) (r j))
+      (D.B j).q.target := by
+  induction ht generalizing j with
+  | zero hgc _ => exact Nat.le_zero.1 hj ▸ hgc.mapsTo_addL
+  | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hread ih =>
+    rcases Nat.of_le_succ hj with hj | rfl
+    · rw [Function.update_of_ne (by omega)]
+      exact ih hj
+    · rwa [Function.update_self]
 
 /-- Each chart of the induction has the properties of `BoxChainData.IsGluingChart`. -/
 theorem isGluingChart (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
