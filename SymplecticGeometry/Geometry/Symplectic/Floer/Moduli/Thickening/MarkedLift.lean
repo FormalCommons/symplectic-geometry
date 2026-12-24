@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.GromovTopology
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
 /-!
@@ -15,7 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 A stable thickened Floer trajectory is the thickened trajectory of a marked thickened trajectory
 (`SymplecticGeometry.Floer.MarkedThickenedTrajectory.exists_toThickenedTrajectory_eq`). Its marks
 are built on the domain in one step
-(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_subset_range_le_encard_specialPoints`): the
+(`StableCurve.TreeCurve.exists_marking_isStable_subset_range`): the
 extra marks of all data, carried into the domain by the inclusions of their segments, are among
 the new marks, and three new marks on every component make the domain stable. Each extra mark of
 a datum lies in the punctured domain
@@ -91,13 +90,10 @@ theorem exists_toThickenedTrajectory_eq {x : ThickenedTrajectory σ p q β h �
     refine ⟨TrajectoryDomain.segmentIncl_notMem_flagPointSet _
       ((x.marking l.1).point_notMem_flagPointSet _) hp, fun l' hl' ↦ ?_⟩
     exact x.domain.mk_marking_point_notMem_punctured l' (hl' ▸ hp)
-  obtain ⟨r', m, hm, hS, h3⟩ :=
-    x.domain.marking.exists_reindex_inl_eq_subset_range_le_encard_specialPoints (finite_range g)
-      (fun _ ⟨l, hl⟩ ↦ hl ▸ hg l) 3
+  obtain ⟨r', m, hm, hS, hst⟩ :=
+    x.domain.exists_marking_isStable_subset_range (finite_range g) fun _ ⟨l, hl⟩ ↦ hl ▸ hg l
   choose pos hpos using fun l ↦ hS (mem_range_self (f := g) l)
-  refine ⟨r', ⟨x, hx, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
-    lt_of_lt_of_le (by norm_num) (h3 v), pos, fun α k ↦ hpos ⟨α, k⟩⟩, rfl⟩
-  rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
+  exact ⟨r', ⟨x, hx, m, hm, hst, pos, fun α k ↦ hpos ⟨α, k⟩⟩, rfl⟩
 
 end MarkedThickenedTrajectory
 
