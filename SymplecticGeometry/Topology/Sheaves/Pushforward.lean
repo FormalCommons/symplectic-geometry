@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import TauCeti.Topology.Sheaves.Functors
 import Mathlib.CategoryTheory.Sites.Equivalence
+import TauCeti.CategoryTheory.Sites.Continuous
 import TauCeti.Topology.Sheaves.Homeomorph
 
 /-!
@@ -30,6 +31,10 @@ identifications of pushforwards along equal maps, along the identity, and along 
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`).
 * `TopCat.Sheaf.pushforwardObjIso`: the identification of the underlying presheaf of `f_* F` with
   the pushforward of the underlying presheaf of `F`.
+* `TopCat.Sheaf.preservesLimitsOfShape_pushforward`: the pushforward functor preserves the
+  limits of every shape that the category of values has. It is Tau Ceti's instance
+  `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance
+  search does not find through the definition of `TopCat.Sheaf.pushforward`.
 * `TopCat.Sheaf.pushforwardEq` and `TopCat.Sheaf.pushforwardComp`: the natural isomorphisms
   `f_* ≅ g_*` for `f = g` and `(f ≫ g)_* ≅ g_* ∘ f_*` of pushforward functors, given by
   Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousIso` and
@@ -160,6 +165,17 @@ theorem pushforward_map_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y) {F F
   -- both sides are the component of `α` over `f⁻¹ U`, up to identities that hold only after
   -- unfolding the pushforward
   (Category.comp_id _).trans (Category.id_comp _).symm
+
+/-- The pushforward of sheaves along a continuous map preserves the limits of every shape that
+`C` has, since limits of sheaves are computed on the underlying presheaves. It is Tau Ceti's
+`CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous` for
+`TopologicalSpace.Opens.map f`, which instance search does not find through the definition of
+`TopCat.Sheaf.pushforward`. -/
+instance preservesLimitsOfShape_pushforward {I : Type*} [Category* I]
+    [Limits.HasLimitsOfShape I C] (f : X ⟶ Y) :
+    Limits.PreservesLimitsOfShape I (pushforward C f) :=
+  inferInstanceAs <|
+    Limits.PreservesLimitsOfShape I ((Opens.map f).sheafPushforwardContinuous C _ _)
 
 variable (C) in
 /-- An equality `f = g` of continuous maps identifies the pushforward functors along `f` and `g`,
