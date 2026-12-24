@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionDeriv
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenTerm
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereMarkDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 
@@ -34,13 +34,13 @@ term:
   the map only through its value at the point (`ThickeningDatum.spherePerturbation_eq_const`), is
   smooth in that value (`ThickeningDatum.contMDiff_spherePerturbation_tangentBundle`) and linear
   in the vector, which moves continuously (`Variation.contDiff_e`);
-* the mark term of each datum (`ThickenedTrajectory.markTerm`), which vanishes off the segment of
-  the datum, is linear in the vector, and for a fixed vector has a derivative at `0`
-  (`Variation.hasDerivAt_markTerm`).
+* the mark term of each datum (`ThickenedTrajectory.markTerm`), which read in the
+  trivialization has a derivative at `0`
+  (`Variation.hasDerivAt_trivializationAt_segmentSphereTerm`).
 
-Both are a linear family on a finite-dimensional obstruction space, continuous at `0` on each
-vector, applied to the vector of the variation; `ContinuousAt.linearMap_apply` gives their
-continuity.
+The perturbation terms are a linear family on a finite-dimensional obstruction space
+(`ThickeningDatum.compSpherePerturbationLinearMap`), continuous at `0` on each vector, applied
+to the vector of the variation; `ContinuousAt.linearMap_apply` gives their continuity.
 
 ## References
 
@@ -112,16 +112,12 @@ private theorem continuousAt_sectionInChart_spherePerturbation (α : A) :
       (DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle _ _ (z, γ τ))
   -- The family of linear maps `e ↦ G e (γ τ)`, continuous at `0` on each vector.
   let c : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    { toFun := fun e ↦ G e (γ τ)
-      map_add' := fun e e' ↦ ContinuousLinearMap.ext fun u ↦ by
-        simp only [G]
-        rw [ThickeningDatum.spherePerturbation_add]
-        exact map_add (T (γ τ)) _ _
-      map_smul' := fun r e ↦ ContinuousLinearMap.ext fun u ↦ by
-        simp only [G]
-        rw [ThickeningDatum.spherePerturbation_smul]
-        exact map_smul (T (γ τ)) r _ }
-  refine (ContinuousAt.linearMap_apply (L := c) hG
+    α.val.2.compSpherePerturbationLinearMap (x.start_lt_stop α) (x.marking α) (x.φ α)
+      (fun _ ↦ γ τ) ha z (T (γ τ))
+  have hc (e : α.val.2.E) (τ : ℝ) : c τ e = G e (γ τ) := by
+    simp only [c, G, ThickeningDatum.compSpherePerturbationLinearMap_apply]
+  refine (ContinuousAt.linearMap_apply (L := c)
+    (fun e ↦ (hG e).congr (Eventually.of_forall fun τ ↦ (hc e τ).symm))
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt).congr ?_
   filter_upwards [StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self
     (I := I) (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
@@ -131,7 +127,7 @@ private theorem continuousAt_sectionInChart_spherePerturbation (α : A) :
           p.1.prop p.2)) (z := ⟨⟨a, ha⟩, z⟩) hγ] with τ hτ
   rw [hτ]
   -- The term at `v.u τ` is that at the constant map with value `γ τ`.
-  simp only [c, G, LinearMap.coe_mk, AddHom.coe_mk, Function.comp_apply]
+  simp only [hc, G, Function.comp_apply]
   rw [ThickeningDatum.spherePerturbation_eq_const _ _ _ _ (v.u τ)]
   rfl
 
@@ -147,28 +143,9 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
           (fun z' ↦ (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
             (v.u τ (x.domain.spherePoint p.1.prop p.2))).toLinearMap) p.1.val p.2))
       ⟨⟨a, ha⟩, z⟩) 0 := by
-  set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.spherePoint ha z)
-  by_cases hvs : a ∈ x.domain.segmentSet (x.start α) (x.stop α)
-  swap
-  · refine (continuousAt_const (y := (0 : ℂ →L[ℝ] E))).congr (Eventually.of_forall fun τ ↦ ?_)
-    rw [StableMap.sectionInChart_def]
-    beta_reduce
-    rw [TrajectoryDomain.segmentSphereTerm_of_notMem _ hvs, map_zero]
-    exact (ContinuousLinearMap.comp_zero _).symm
-  set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
-    fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
-  set pz : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ :=
-    ⟨(⟨a, hvs⟩ : x.domain.segmentSet (x.start α) (x.stop α)), z⟩
-  have hγd : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
-    (v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨a, ha⟩, z⟩).mdifferentiableAt (by simp)
-  -- The family of linear maps `f ↦ T (γ τ) ∘ markTerm f`, continuous at `0` on each vector.
-  let c : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    x.compMarkTermLinearMap w α (T (γ τ)) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) pz
-  refine (ContinuousAt.linearMap_apply (L := c)
-    (fun f ↦ by
-      simp only [c, compMarkTermLinearMap_apply]
-      exact (v.hasDerivAt_markTerm w α f hγd pz).continuousAt)
-    ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt).congr ?_
+  have hγ : ContinuousAt (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
+    (v.isSmoothFamily_sphere.continuous ⟨⟨a, ha⟩, z⟩).continuousAt
+  refine (v.hasDerivAt_trivializationAt_segmentSphereTerm w ha z α).1.continuousAt.congr ?_
   filter_upwards [StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp_self
     (I := I) (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
     (u := fun τ p ↦ v.u τ (x.domain.spherePoint p.1.prop p.2))
@@ -176,9 +153,9 @@ private theorem continuousAt_sectionInChart_segmentSphereTerm (α : A) :
       (x.domain.segmentSphereTerm (x.start_lt_stop α)
         (fun z' ↦ (x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z'
           (v.u τ (x.domain.spherePoint p.1.prop p.2))).toLinearMap) p.1.val p.2))
-    (z := ⟨⟨a, ha⟩, z⟩) hγd.continuousAt] with τ hτ
-  rw [hτ, compMarkTermLinearMap_apply, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
-  rfl
+    (z := ⟨⟨a, ha⟩, z⟩) hγ] with τ hτ
+  -- The two sides differ only in the proof that `a` is not a cylinder.
+  exact hτ.symm
 
 /-- **The differential plus the regular terms on a sphere is continuous in a chart along a
 variation.** Let `v` be a variation of a thickened trajectory `x`, `a` a sphere of its domain and
