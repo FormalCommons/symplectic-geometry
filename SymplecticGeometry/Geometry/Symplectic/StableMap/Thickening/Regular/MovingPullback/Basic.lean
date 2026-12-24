@@ -45,8 +45,9 @@ the moving term follows them, for unfoldings `w α` of the charts at the points
   map `u` and the points that `u` sends into the divisor, so its API applies to it. It is linear in
   the vector `e`, as the bundled moving pullback
   `SymplecticGeometry.CurveChart.Unfolding.movingPullbackₗ` after the perturbation of `α`, and for
-  a map that follows the marks it is the pullback along the arrow of the unfolding at `(x.presentation α).φ z`, for the
-  constant map with value `u z`, composed with the differential of `(x.presentation α).φ`
+  a map that follows the marks it is the pullback along the arrow of the unfolding at
+  `(x.presentation α).φ z`, for the constant map with value `u z`, composed with the differential
+  of `(x.presentation α).φ`
   (`SymplecticGeometry.CurveChart.Unfolding.movingPullback_eq_comp_of_followsMarks`). At `u = x.u`
   it is the pullback along `(x.presentation α).φ`
   (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the followed marks are the
