@@ -737,8 +737,8 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompac
 
 /-- **The orbit in the last box of a chain moved back for a short time, at a positive
 parameter.** Let `D` read the flow in its boxes, let the chart of box `j` read its box of radius
-`r j`, let `Φ j` be a flow on that box, forward and backward in time
-(`SymplecticGeometry.IsBoxFlow`), and let `(x₀, snoc τ b, snoc p q)` be a chain through the
+`r j`, let `Φ j` be a flow on that box over the times `[-1, 1]`
+(`SymplecticGeometry.IsBoxLocalFlow`), and let `(x₀, snoc τ b, snoc p q)` be a chain through the
 first `j + 1` boxes of `D.paramChains Γ I (j + 1)` with last parameter `b > 0`, whose entrance
 disc of box `j` lies in the open box over the closed ball of radius `ρ₀ j`.
 
@@ -753,7 +753,7 @@ It is the case of
 `BoxChainData.eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact` where
 `K` is the single entrance-disc point that box `j` reads as `q.1`. -/
 theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
-    (hΦj : IsBoxFlow (D.Φ j) (D.r j))
+    (hΦj : IsBoxLocalFlow (D.Φ j) (D.r j))
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
@@ -775,9 +775,9 @@ theorem eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos (hΦ : D.Re
   rw [D.boxPieces_of_pos hb] at hq
   obtain ⟨w₀, hw₀, -, -, hq⟩ := D.mem_segmentPieces.1 hq
   filter_upwards [eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos_of_isCompact hΦ
-    hΦj.toIsBoxLocalFlow hread isCompact_singleton (singleton_subset_iff.2 (hroom w₀ hw₀)) I]
+    hΦj hread isCompact_singleton (singleton_subset_iff.2 (hroom w₀ hw₀)) I]
     with t ht ht0
-  -- Box `j` reads only the point `y₀` of the entrance disc as `q.1`.
+  -- Box `j` reads only the point `(Γ j x₀ τ p b w₀, w₀)` of the entrance disc as `q.1`.
   refine ht ht0 x₀ τ p b q hx hb fun w hw hwq ↦ ?_
   rw [hq] at hwq
   exact (D.B j).injOn_read hread (hbox w hw) (hbox w₀ hw₀) hwq
@@ -838,8 +838,8 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact {j : ℕ}
   exact ⟨hfwd, hret⟩
 
 /-- **The orbit in the last box of a chain moved back for a short time, at the parameter `0`.**
-Let `Φ j` be a flow on the box of radius `r j`, forward and backward in time
-(`SymplecticGeometry.IsBoxFlow`), let the chart of box `j` read that box, and let
+Let `Φ j` be a flow on the box of radius `r j` over the times `[-1, 1]`
+(`SymplecticGeometry.IsBoxLocalFlow`), let the chart of box `j` read that box, and let
 `(x₀, snoc τ 0, snoc p q)` be a chain of `D.paramChains Γ I (j + 1)` whose point
 `(Γ j x₀ τ p 0 0, 0)` of the entrance disc lies in the open box.
 
@@ -850,7 +850,7 @@ parameter `0` of
 `BoxChainData.IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos`, for the
 radius `r j` in place of `r'`. -/
 theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
-    (hΦj : IsBoxFlow (D.Φ j) (D.r j))
+    (hΦj : IsBoxLocalFlow (D.Φ j) (D.r j))
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
       (D.B j).q.target)
@@ -864,8 +864,8 @@ theorem eventually_exists_flow_eq_of_read_eq_of_zero {j : ℕ}
         ∃ z₂ ∈ closedBall (0 : (D.B j).stable) (D.r j),
           (∀ u ∈ Icc 0 (-t), D.Φ j u (z₂, 0) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) ∧
           D.Φ j (-t) (z₂, 0) = (z₁, 0) := by
-  filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj.toIsBoxLocalFlow
-    hread isCompact_singleton (singleton_subset_iff.2 hroom) I] with t ht ht0
+  filter_upwards [eventually_exists_flow_eq_of_read_eq_of_zero_of_isCompact hΦj hread
+    isCompact_singleton (singleton_subset_iff.2 hroom) I] with t ht ht0
   exact ht ht0 x₀ τ p q hx rfl
 
 /-- **Moving the last entrance point of a chain of the step's output back, for all short
@@ -952,7 +952,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
         ∀ u ∈ Icc 0 (-Real.log b - t), D.Φ (k + 1) u y ∈ closedBall 0 r' ×ˢ closedBall 0 r' := by
     rcases lt_or_ge 0 b with hb0 | hb0
     · have H := eventually_forall_flow_mem_of_read_eq_negGradientFlow_of_pos hΦ (j := k + 1)
-        (by rwa [hr₁]) (by rwa [hr₁]) hx hb0
+        (by rw [hr₁]; exact hΦk₁.toIsBoxLocalFlow) (by rwa [hr₁]) hx hb0
         (fun w hw ↦ by
           rw [hρ₁] at hw
           rw [hr₁, Function.update_self]
@@ -968,7 +968,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_mem
           D.Φ (k + 1) (-t) (z₂, 0) = (z₁, 0) := by
     rcases eq_or_ne b 0 with rfl | hb0
     · have H := eventually_exists_flow_eq_of_read_eq_of_zero (j := k + 1)
-        (by rwa [hr₁]) (by rwa [hr₁]) hx
+        (by rw [hr₁]; exact hΦk₁.toIsBoxLocalFlow) (by rwa [hr₁]) hx
         (by
           rw [hr₁, Function.update_self]
           exact hroom 0 (mem_closedBall_self hρ₂0))
