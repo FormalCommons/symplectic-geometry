@@ -6,8 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.ToTop
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
+public import TauCeti.AlgebraicTopology.Singular.Relative
 
 /-!
 # The chains of the standard simplicial MF-set are the singular chains
@@ -43,12 +44,22 @@ generator of a singular simplex `σ` at the strata of codimension one, which are
 `(-1) ^ i` found above. The MF-set, the space and the ring are taken in one universe, that of
 `TauCeti.singularChains`, so that both complexes live in the same category of modules.
 
+On a pair `P` (Mathlib's `TopPair`), the relative chains `SymplecticGeometry.MFSet.relChains` of
+`simplicial` and Tau Ceti's relative singular chains `TopPair.singularChainComplex` are both
+cokernels of the map of chains induced by the inclusion of the pair, and the isomorphism of the
+absolute chains carries one of these maps to the other. So they are isomorphic
+(`SymplecticGeometry.MFSet.simplicialRelChainsIso`), compatibly with the projections from the
+chains on the space and naturally in maps of pairs. The construction follows Tau Ceti's
+`TopPair.singularChainsRepForget₂Iso`, which compares two such cokernels in the same way.
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.simplicialGeneratorEquiv`: the generators of degree `n` of the chains
   of `simplicial` are the singular `n`-simplices.
 * `SymplecticGeometry.MFSet.simplicialChainsIso`: the chains of `simplicial` are isomorphic to the
   singular chains, as complexes of `R`-modules.
+* `SymplecticGeometry.MFSet.simplicialRelChainsIso`: the relative chains of `simplicial` on a pair
+  are isomorphic to the relative singular chains.
 
 ## Main results
 
@@ -63,6 +74,9 @@ generator of a singular simplex `σ` at the strata of codimension one, which are
   generator of a singular simplex are the generators of its faces, with the signs `(-1) ^ i`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`,
   `SymplecticGeometry.MFSet.simplicialChainsNatIso`: the isomorphism is natural in the space.
+* `SymplecticGeometry.MFSet.relChainsπ_simplicialRelChainsIso_hom`,
+  `SymplecticGeometry.MFSet.relChainsMap_comp_simplicialRelChainsIso_hom`: the relative isomorphism
+  commutes with the projections from the absolute chains and is natural in maps of pairs.
 
 ## References
 
@@ -74,7 +88,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Finset TauCeti.OrderedSimplicialChain
+open CategoryTheory Limits Finset TauCeti.OrderedSimplicialChain
 
 namespace SymplecticGeometry
 
@@ -536,6 +550,99 @@ standard simplicial MF-set with the singular chains is the inverse of
 theorem simplicialChainsNatIso_inv_app (X : TopCat.{u}) :
     (simplicialChainsNatIso R).inv.app X = (simplicialChainsIso X R).inv :=
   (rfl)
+
+/-! ### Relative chains -/
+
+section Relative
+
+variable (P : TopPair.{u})
+
+/-- The isomorphism of the chains of the standard simplicial MF-set with the singular chains
+carries the map of chains induced by the inclusion of a pair to the map of singular chains of the
+inclusion of the pair of singular simplicial sets. -/
+@[reassoc]
+theorem chainsPairMap_comp_simplicialChainsIso_hom :
+    simplicial.{u}.chainsPairMap P R ≫ (simplicialChainsIso P.fst R).hom =
+      (simplicialChainsIso P.snd R).hom ≫
+        SSet.chainComplexMap (TopPair.toSSetPair.obj P).hom (ModuleCat.of R R) := by
+  rw [chainsPairMap, chainsMap_comp_simplicialChainsIso_hom, TopPair.toSSetPair_obj_hom,
+    TauCeti.singularChainComplexFunctor_obj_map]
+  -- The two sides are the same maps; they differ only in the middle object of the composite,
+  -- `(singularChains R).obj P.snd` on one side and the singular chains of
+  -- `(TopPair.toSSetPair.obj P).left` on the other, which agree only after unfolding
+  -- `TauCeti.singularChains` and `TopPair.toSSetPair`, beyond the reducible transparency at
+  -- which `rw` closes goals.
+  rfl
+
+/-- **The relative chains of the standard simplicial MF-set on a pair are the relative singular
+chains** [Pardon2016, §8.7]: both are cokernels of the map of chains induced by the inclusion of
+the pair, and `SymplecticGeometry.MFSet.simplicialChainsIso` identifies these maps
+(`SymplecticGeometry.MFSet.chainsPairMap_comp_simplicialChainsIso_hom`).
+
+As for the absolute chains, the MF-set, the pair and the ring are in one universe `u`. -/
+def simplicialRelChainsIso :
+    simplicial.{u}.relChains P R ≅ P.singularChainComplex (ModuleCat.of R R) :=
+  IsColimit.coconePointsIsoOfNatIso (simplicial.isColimitRelChainsCokernelCofork P R)
+    ((TopPair.toSSetPair.obj P).isColimitCokernelCoforkChainComplex (ModuleCat.of R R))
+    (parallelPair.ext (simplicialChainsIso P.snd R) (simplicialChainsIso P.fst R)
+      (chainsPairMap_comp_simplicialChainsIso_hom R P)
+      (by simp only [parallelPair_map_right, zero_comp, comp_zero]))
+
+/-- The isomorphism of the relative chains of the standard simplicial MF-set with the relative
+singular chains commutes with the projections from the chains on the space. -/
+@[reassoc (attr := simp)]
+theorem relChainsπ_simplicialRelChainsIso_hom :
+    simplicial.{u}.relChainsπ P R ≫ (simplicialRelChainsIso R P).hom =
+      (simplicialChainsIso P.fst R).hom ≫ P.singularChainComplexπ (ModuleCat.of R R) :=
+  IsColimit.comp_coconePointsIsoOfNatIso_hom (simplicial.isColimitRelChainsCokernelCofork P R)
+    ((TopPair.toSSetPair.obj P).isColimitCokernelCoforkChainComplex (ModuleCat.of R R)) _
+    WalkingParallelPair.one
+
+/-- The inverse of the isomorphism of the relative chains of the standard simplicial MF-set with
+the relative singular chains commutes with the projections from the chains on the space. -/
+@[reassoc (attr := simp)]
+theorem singularChainComplexπ_simplicialRelChainsIso_inv :
+    P.singularChainComplexπ (ModuleCat.of R R) ≫ (simplicialRelChainsIso R P).inv =
+      (simplicialChainsIso P.fst R).inv ≫ simplicial.{u}.relChainsπ P R := by
+  -- The source of `P.singularChainComplexπ` is `(singularChains R).obj P.fst` only after
+  -- unfolding `TopPair.toSSetPair`, so `rw` cannot match the composites; they are composed as
+  -- terms.
+  refine (Iso.comp_inv_eq _).2
+    ((Iso.inv_hom_id_assoc (simplicialChainsIso P.fst R) _).symm.trans ?_)
+  exact ((simplicialChainsIso P.fst R).inv ≫=
+    (relChainsπ_simplicialRelChainsIso_hom R P).symm).trans (Category.assoc _ _ _).symm
+
+variable {P} in
+/-- **The isomorphism of the relative chains of the standard simplicial MF-set with the relative
+singular chains is natural in maps of pairs.** -/
+@[reassoc]
+theorem relChainsMap_comp_simplicialRelChainsIso_hom {P' : TopPair.{u}} (φ : P ⟶ P') :
+    simplicial.{u}.relChainsMap R φ ≫ (simplicialRelChainsIso R P').hom =
+      (simplicialRelChainsIso R P).hom ≫
+        TopPair.singularChainComplexMap φ (ModuleCat.of R R) := by
+  ext1
+  rw [relChainsπ_relChainsMap_assoc, relChainsπ_simplicialRelChainsIso_hom,
+    relChainsπ_simplicialRelChainsIso_hom_assoc]
+  -- The absolute square, then the naturality of Tau Ceti's projection. The singular chains
+  -- `(singularChains R).obj` are the source of `TopPair.singularChainComplexπ` only after
+  -- unfolding `TopPair.toSSetPair`, so `rw` cannot match the composites; they are composed as
+  -- terms.
+  exact ((chainsMap_comp_simplicialChainsIso_hom_assoc R (TopPair.Hom.fst φ) _).trans
+    (_ ≫= TopPair.singularChainComplexπ_pair_naturality φ (ModuleCat.of R R))).trans
+      (Category.assoc _ _ _).symm
+
+variable {P} in
+/-- The inverse of the isomorphism of the relative chains of the standard simplicial MF-set with
+the relative singular chains is natural in maps of pairs. -/
+@[reassoc]
+theorem singularChainComplexMap_comp_simplicialRelChainsIso_inv {P' : TopPair.{u}}
+    (φ : P ⟶ P') :
+    TopPair.singularChainComplexMap φ (ModuleCat.of R R) ≫ (simplicialRelChainsIso R P').inv =
+      (simplicialRelChainsIso R P).inv ≫ simplicial.{u}.relChainsMap R φ := by
+  rw [Iso.comp_inv_eq, Category.assoc, relChainsMap_comp_simplicialRelChainsIso_hom,
+    Iso.inv_hom_id_assoc]
+
+end Relative
 
 end Singular
 
