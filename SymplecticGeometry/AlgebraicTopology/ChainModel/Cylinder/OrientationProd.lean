@@ -25,7 +25,7 @@ modules (`PLCell.orientationCylinderProd`).
 This map is combinatorial: on functions on finite sets of vertices it pushes forward along
 `PLCell.cylinderProdVertex`. Composed with `PLCell.orientationCylinderInterval`, it sends an
 orientation `z` of `s` to the product orientation `PLCell.orientationProd` of `z` and of the
-orientation of the top stratum of `simplex 1` with coefficient `1` on its edge.
+standard generator `PLCell.stdSimplexOrientation ⊤` of the top stratum of `simplex 1`.
 
 ## Main definitions
 
@@ -38,12 +38,11 @@ orientation of the top stratum of `simplex 1` with coefficient `1` on its edge.
 
 * `SymplecticGeometry.PLCell.map_cylinderProdVertex_subcomplex_interval`: the vertex embedding
   carries the subcomplex of `interval s` onto that of `(s, ⊤)`.
-* `SymplecticGeometry.PLCell.map_cylinderProdVertex_pseudomanifoldBoundary`: and the boundary
-  subcomplex onto the boundary subcomplex.
+* `SymplecticGeometry.PLCell.map_cylinderProdVertex_pseudomanifoldBoundary`: and, in each
+  degree, the boundary subcomplex onto the boundary subcomplex.
 * `SymplecticGeometry.PLCell.orientationCylinderProd_injective`: the induced map is injective.
 * `SymplecticGeometry.PLCell.orientationCylinderProd_orientationCylinderInterval`: its value on
-  `orientationCylinderInterval s z` is `orientationProd s ⊤ (z ⊗ o)`, for the orientation `o` of
-  `simplex 1` with function `Finsupp.single Finset.univ 1`.
+  `orientationCylinderInterval s z` is `orientationProd s ⊤ (z ⊗ stdSimplexOrientation ⊤)`.
 
 ## References
 
@@ -83,15 +82,22 @@ theorem cylinderProdVertex_apply (a : X.triangulation.ι) (i : Fin 2) :
     X.cylinderProdVertex (toLex (a, i)) = toLex (a, ULift.up i) :=
   (rfl)
 
+/-- The coordinates of `PLCell.cylinderProdVertex p` are those of `p`, the second one lifted by
+`ULift.up`. -/
+@[simp]
+theorem ofLex_cylinderProdVertex (p : X.cylinder.triangulation.ι) :
+    ofLex (α := X.triangulation.ι × ULift.{u} (Fin (1 + 1))) (X.cylinderProdVertex p) =
+      ((ofLex (α := X.triangulation.ι × Fin 2) p).1,
+        ULift.up (ofLex (α := X.triangulation.ι × Fin 2) p).2) :=
+  (rfl)
+
 /-- The vertex embedding from the cylinder to `X.prod (simplex 1)` is strictly increasing. -/
 theorem strictMono_cylinderProdVertex :
     StrictMono (X.cylinderProdVertex :
       X.triangulation.ι ×ₗ Fin 2 → X.triangulation.ι ×ₗ ULift.{u} (Fin 2)) := by
   intro p q h
-  rw [Prod.Lex.lt_iff] at h ⊢
-  -- The coordinates of the image of `p` are `(ofLex p).1` and `ULift.up (ofLex p).2` by
-  -- definition; `p` has the vertex type of the cylinder, which is a lexicographic product only
-  -- after unfolding `X.cylinder`, so no lemma stated on `toLex` pairs rewrites it.
+  rw [Prod.Lex.lt_iff] at h
+  rw [Prod.Lex.lt_iff, ofLex_cylinderProdVertex, ofLex_cylinderProdVertex]
   exact h.imp id (And.imp_right ULift.up_lt.mpr)
 
 /-- The vertex embedding `PLCell.cylinderProdVertex` carries the subcomplex of the stratum
@@ -116,12 +122,12 @@ theorem map_cylinderProdVertex_subcomplex_interval (s : X.Idx) :
 
 /-- The vertex embedding `PLCell.cylinderProdVertex` carries the boundary subcomplex of the
 stratum `interval s` of the cylinder onto that of the stratum `(s, ⊤)` of `X.prod (simplex 1)`,
-both as pseudomanifolds of dimension `X.cylinder.dim (interval s)`. -/
-theorem map_cylinderProdVertex_pseudomanifoldBoundary (s : X.Idx) :
-    ((X.cylinder.subcomplex (CylinderIdx.interval s)).pseudomanifoldBoundary
-        (X.cylinder.dim (CylinderIdx.interval s))).map X.cylinderProdVertex =
+both as pseudomanifolds of dimension `k`. -/
+theorem map_cylinderProdVertex_pseudomanifoldBoundary (s : X.Idx) (k : ℕ) :
+    ((X.cylinder.subcomplex (CylinderIdx.interval s)).pseudomanifoldBoundary k).map
+        X.cylinderProdVertex =
       ((X.prod (simplex.{u} 1)).subcomplex ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx)
-        ).pseudomanifoldBoundary (X.cylinder.dim (CylinderIdx.interval s)) := by
+        ).pseudomanifoldBoundary k := by
   rw [← map_cylinderProdVertex_subcomplex_interval,
     pseudomanifoldBoundary_map X.cylinderProdVertex.injective]
 
@@ -150,7 +156,7 @@ def orientationCylinderProd (s : X.Idx) :
         ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx)).relativeTopCycles ℤ n)
       (cylinder_dim_interval_eq_prod_simplex_dim s)).toLinearMap ∘ₗ
   relativeTopCyclesMap ℤ (map_cylinderProdVertex_subcomplex_interval s).le
-      (map_cylinderProdVertex_pseudomanifoldBoundary s).le ∘ₗ
+      (map_cylinderProdVertex_pseudomanifoldBoundary s _).le ∘ₗ
   (LinearEquiv.ofEq _ _ (orientation_def (X := X.cylinder) (CylinderIdx.interval s))).toLinearMap
 
 /-- The definition of `PLCell.orientationCylinderProd`. -/
@@ -163,7 +169,7 @@ theorem orientationCylinderProd_def (s : X.Idx) :
             ((s, ⊤) : (X.prod (simplex.{u} 1)).Idx)).relativeTopCycles ℤ n)
           (cylinder_dim_interval_eq_prod_simplex_dim s)).toLinearMap ∘ₗ
         relativeTopCyclesMap ℤ (map_cylinderProdVertex_subcomplex_interval s).le
-          (map_cylinderProdVertex_pseudomanifoldBoundary s).le ∘ₗ
+          (map_cylinderProdVertex_pseudomanifoldBoundary s _).le ∘ₗ
         (LinearEquiv.ofEq _ _
           (orientation_def (X := X.cylinder) (CylinderIdx.interval s))).toLinearMap :=
   (rfl)
@@ -194,20 +200,24 @@ theorem toFinsetFinsupp_orientationCylinderProd_apply (s : X.Idx)
   funext σ
   exact (Finset.map_eq_image _ _).symm
 
-/-- **The orientation of `s × Δ¹` in the product with `simplex 1`.** Let `o` be an orientation
-of the top stratum of `simplex 1` whose function on finite sets of vertices is `1` on the edge
-`univ` and `0` elsewhere. For an orientation `z` of `s`, the map `PLCell.orientationCylinderProd`
-sends `PLCell.orientationCylinderInterval s z` to the product orientation
-`PLCell.orientationProd` of `z` and `o`. -/
-theorem orientationCylinderProd_orientationCylinderInterval (s : X.Idx) (z : X.orientation s)
-    {o : (simplex.{u} 1).orientation ⊤}
-    (ho : toFinsetFinsupp ℤ ((simplex.{u} 1).dim ⊤) o.val =
-      Finsupp.single (Finset.univ : Finset (ULift.{u} (Fin 2))) 1) :
+/-- **The orientation of `s × Δ¹` in the product with `simplex 1`.** For an orientation `z` of
+`s`, the map `PLCell.orientationCylinderProd` sends `PLCell.orientationCylinderInterval s z` to
+the product orientation `PLCell.orientationProd` of `z` and of the standard generator
+`PLCell.stdSimplexOrientation ⊤` of the top stratum of `simplex 1`, the edge with its vertices in
+increasing order. -/
+theorem orientationCylinderProd_orientationCylinderInterval (s : X.Idx) (z : X.orientation s) :
     X.orientationCylinderProd s (X.orientationCylinderInterval s z) =
-      X.orientationProd (simplex.{u} 1) s ⊤ (z ⊗ₜ o) := by
+      X.orientationProd (simplex.{u} 1) s ⊤ (z ⊗ₜ stdSimplexOrientation ⊤) := by
+  -- `simplex 1` is `stdSimplex (ULift (Fin 2))` by definition (`simplex_eq_stdSimplex`), but
+  -- rewriting with that equation changes the type of `⊤`; so the lemma for `stdSimplex` is
+  -- applied to the cell `simplex 1` directly.
+  have hstd : toFinsetFinsupp ℤ ((simplex.{u} 1).dim ⊤)
+      (stdSimplexOrientation (⊤ : (simplex.{u} 1).Idx)).val =
+        Finsupp.single (Finset.univ : Finset (ULift.{u} (Fin 2))) 1 :=
+    toFinsetFinsupp_stdSimplexOrientation _
   refine Subtype.ext <| toFinsetFinsupp_injective ?_
   rw [toFinsetFinsupp_orientationCylinderProd_apply, toFinsetFinsupp_orientationCylinderInterval,
-    toFinsetFinsupp_orientationProd_tmul, ho]
+    toFinsetFinsupp_orientationProd_tmul, hstd]
   -- `cylinderProdVertex` is the product of the identity with `ULift.up` by definition, so
   -- `staircaseProd_mapDomain_map` is matched by unification.
   refine (staircaseProd_mapDomain_map (φ := Function.Embedding.refl X.triangulation.ι)
