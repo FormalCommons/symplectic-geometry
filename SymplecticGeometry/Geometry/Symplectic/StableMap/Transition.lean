@@ -383,10 +383,7 @@ structure Transition (c' : CurveChart g n r') (b₀ : c.B) (y₀ : Fin r' → c.
   /-- The arrow from the fibre with the new marks given by `s` to the fibre over `base s`. -/
   iso : ∀ s : O, c.fibreWithMarks s.val.val.1 s.val.val.2 s.val.property ⟶ c'.fibre (base s)
   /-- At `(b₀, y₀)`, `iso` is `ψ₀`, read in the total space of `c'`. -/
-  fibreHomeomorph_iso_center : ∀ z,
-    (c'.fibreHomeomorph (base ⟨_, center_mem⟩)
-        (Quotient.mk _ ((iso ⟨_, center_mem⟩).toIso z)) : c'.X) =
-      c'.fibreHomeomorph b'₀ (Quotient.mk _ (ψ₀.toIso z))
+  pointOf_iso_center : ∀ z, c'.pointOf (iso ⟨_, center_mem⟩) z = c'.pointOf ψ₀ z
   /-- The image under `iso s` of a point of the total space of `c` over the base point of `s`
   depends continuously on the pair, nodes included. -/
   continuous_fibreHomeomorph_iso :
@@ -403,9 +400,10 @@ variable {c' : CurveChart g n r'} {b₀ : c.B} {y₀ : Fin r' → c.Y}
 
 /-- **A transition sends `(b₀, y₀)` to `b'₀`.** -/
 @[simp]
-theorem base_center (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) : t.base ⟨_, t.center_mem⟩ = b'₀ :=
-  c'.eq_of_fibreHomeomorph (fun z ↦ (t.iso ⟨_, t.center_mem⟩).toIso (ψ₀.toIso.symm z)) fun z ↦ by
-    rw [t.fibreHomeomorph_iso_center, Iso.apply_symm_apply]
+theorem base_center (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) : t.base ⟨_, t.center_mem⟩ = b'₀ := by
+  obtain ⟨p, hp⟩ := c'.family.nonempty_fibre b'₀
+  obtain ⟨z, -⟩ := c'.exists_pointOf_eq ψ₀ (c'.family.mem_fibre_iff.mp hp)
+  simpa only [proj_pointOf] using congrArg c'.family.proj (t.pointOf_iso_center z)
 
 variable (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀)
 
