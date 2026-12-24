@@ -52,6 +52,13 @@ instances of it:
   the differential of `φ`.
   The derivatives of the moving term along a family of stable maps and along a variation of a
   Floer trajectory both start from it.
+* `SymplecticGeometry.CurveChart.Unfolding.exists_hasMFDerivAt_mapPosition_followedMarks`: when
+  each auxiliary mark has a continuation that is differentiable at `τ₀` and is the followed mark
+  near `τ₀`, the tuple of continuations is the tuple of followed marks near `τ₀`, and its image
+  under `φ.mapPosition` has at `τ₀` the derivative whose `j`-th entry is the differential of `φ`
+  at the mark `φ.perm.symm j` after the derivative of its continuation, by the chain rule
+  `TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition_comp`. It gives the derivative `L`
+  that the lemma above asks for, for stable maps and for Floer trajectories.
 
 For stable maps, `D` is the set of points that the map sends into the divisor of the datum and
 `u` is the map itself; for Floer trajectories, `D` is the set of points that a pair of a map and
@@ -345,6 +352,38 @@ theorem exists_hasMFDerivAt_movingPullback_eq_comp {ζ : T → Fin r → Σ i, X
   refine ⟨hyt', fun η u z ↦ ?_⟩
   rw [hyt']
   exact movingPullback_eq_comp_of_followsMarks η h u z
+
+/-- **The followed marks, carried to the curve over `b`, with a derivative.** Let `D τ` be sets
+of points of `m`, indexed by the points `τ` of a manifold `T`, and suppose that each auxiliary
+mark `k` has a continuation `ζ`: equal to the mark at `τ₀`, differentiable at `τ₀` with
+derivative `a k` there, and for `τ` near `τ₀` the `k`-th followed mark of `D τ` whenever `D τ`
+follows the marks. Let `L` be a linear map whose `j`-th entry at `v` is the differential of `φ`
+at the auxiliary mark `φ.perm.symm j`, applied to `a (φ.perm.symm j) v`. Then the tuple `ζ τ` of
+these continuations is the tuple of auxiliary marks at `τ₀`, is for `τ` near `τ₀` the tuple of
+followed marks of `D τ` whenever `D τ` follows the marks, and its image
+`τ ↦ φ.mapPosition (ζ τ)` in the curve over `b` has derivative `L` at `τ₀`. -/
+theorem exists_hasMFDerivAt_mapPosition_followedMarks {a : Fin r → TangentSpace I' τ₀ → ℂ}
+    {L : TangentSpace I' τ₀ →L[ℝ] (Fin r → ℂ)}
+    (hζ : ∀ k, ∃ ζ : T → Σ i, X i, ζ τ₀ = m.point (.inr k) ∧
+      MDifferentiableAt I' 𝓘(ℝ, ℂ) ζ τ₀ ∧
+      (∀ᶠ τ in 𝓝 τ₀, ∀ h : w.FollowsMarks φ hS (D τ), followedMarks h k = ζ τ) ∧
+      ∀ v, mfderiv I' 𝓘(ℝ, ℂ) ζ τ₀ v = a k v)
+    (hL : ∀ v j, L v j =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ (m.point (.inr (φ.perm.symm j))) (a (φ.perm.symm j) v)) :
+    ∃ ζ : T → Fin r → Σ i, X i, ζ τ₀ = m.point ∘ Sum.inr ∧
+      (∀ᶠ τ in 𝓝 τ₀, ∀ h : w.FollowsMarks φ hS (D τ), followedMarks h = ζ τ) ∧
+      HasMFDerivAt I' (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+        (fun τ ↦ φ.mapPosition (ζ τ)) τ₀ L := by
+  choose ζ hζ₀ hζd hζf hζa using hζ
+  refine ⟨fun τ k ↦ ζ k τ, funext hζ₀, ?_, ?_⟩
+  · filter_upwards [Filter.eventually_all.2 hζf] with τ hτ h
+    exact funext fun k ↦ hτ k h
+  refine (φ.hasMFDerivAt_mapPosition_comp fun k ↦ (hζd k).hasMFDerivAt).congr_mfderiv
+    (ContinuousLinearMap.ext fun v ↦ funext fun j ↦ ?_)
+  rw [ContinuousLinearMap.pi_apply]
+  exact (ContinuousLinearMap.comp_apply _ _ _).trans ((congrArg _ (hζa _ v)).trans
+    ((DFunLike.congr_fun (mfderiv_congr_point (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, ℂ)) (f := φ)
+      (hζ₀ (φ.perm.symm j))) _).trans (hL v j).symm))
 
 end Derivative
 
