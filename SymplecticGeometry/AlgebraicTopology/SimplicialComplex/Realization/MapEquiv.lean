@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
+public import TauCeti.Topology.Homeomorph.Cast
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 
 /-!
@@ -100,6 +101,14 @@ theorem realizationMapEquiv_symm_apply_val (y : Realization (K.mapEquiv e)) :
   -- The set-congruence transports do not move the underlying point.
   exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val
     (L := K.mapEquiv e) e.toEmbedding rfl rfl le_rfl _
+
+/-- Tau Ceti's `Homeomorph.cast` between the realizations of two equal complexes on the same
+vertex type keeps barycentric coordinates. -/
+@[simp]
+theorem realization_cast_apply_val {K K' : AbstractSimplicialComplex ι} (h : K = K')
+    (x : Realization K) : (Homeomorph.cast (fun K => Realization K) h x).val = x.val := by
+  subst h
+  simp
 
 variable {K e} {L : AbstractSimplicialComplex κ}
 
