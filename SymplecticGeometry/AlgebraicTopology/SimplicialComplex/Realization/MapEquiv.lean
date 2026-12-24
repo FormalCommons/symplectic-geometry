@@ -14,9 +14,9 @@ import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 # Realizations of a complex relabelled along an equivalence of vertices
 
 For the image `AbstractSimplicialComplex.mapEquiv K e` of an abstract simplicial complex `K` on
-`ι` under an equivalence `e : ι ≃ κ`,
-the homeomorphism `AbstractSimplicialComplex.realizationMapEquiv K e` of realizations pushes
-barycentric coordinates forward along `e`, and its inverse pulls them back.
+`ι` under an equivalence `e : ι ≃ κ`, the homeomorphism
+`AbstractSimplicialComplex.realizationMapEquiv K e` of realizations pushes barycentric coordinates
+forward along `e`, and its inverse pulls them back.
 
 ## Main definitions
 
