@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.IsPseudomanifold
+import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Prod
@@ -18,9 +19,11 @@ The **product** `SymplecticGeometry.PLCell.prod X Y` of cells is `X × Y`, trian
 product of the triangulations (`SymplecticGeometry.OrderedTriangulation.prod`), with strata
 indexed by `X.Idx × Y.Idx` under the product order: the stratum of `(x, y)` is the pair of the
 strata of `x` and `y`, the subcomplex of `(s, t)` is the staircase product of those of `s` and `t`,
-and its dimension is `X.dim s + Y.dim t`. Its pseudomanifold conditions are those of staircase
-products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`), and its
-stratification is the product of those of the factors
+and its dimension is `X.dim s + Y.dim t`, so that `(s, t)` has codimension one exactly when one of
+`s` and `t` has codimension one and the other is the greatest stratum
+(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). Its pseudomanifold conditions are
+those of staircase products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`),
+and its stratification is the product of those of the factors
 (`SymplecticGeometry.PLCell.isStratification_prod`, by `TauCeti.IsStratification.prodMap`). The
 two projections are piecewise linear (`SymplecticGeometry.PLCell.isPLMap_prod_fst`), and send
 each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symmetry
@@ -52,6 +55,8 @@ triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`).
 
 * `SymplecticGeometry.PLCell.isPLMap_prod_fst`, `SymplecticGeometry.PLCell.isPLMap_prod_snd`:
   the projections from a product of cells are piecewise linear.
+* `SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`: the strata of codimension one of a
+  product of cells.
 * `SymplecticGeometry.PLCell.prod_e_symm_prodComm_val`,
   `SymplecticGeometry.PLCell.prod_e_symm_prodAssoc_val`: in barycentric coordinates, the symmetry
   and the associator are the realizations of the maps that exchange and reassociate the
@@ -245,6 +250,26 @@ theorem prod_subcomplex (s : (X.prod Y).Idx) :
 theorem prod_dim (s : (X.prod Y).Idx) :
     (X.prod Y).dim s = X.dim (s : X.Idx × Y.Idx).1 + Y.dim (s : X.Idx × Y.Idx).2 :=
   (rfl)
+
+/-- A stratum `(s, t)` of a product of cells has codimension one exactly when either `s` has
+codimension one and `t` is the greatest stratum, or `s` is the greatest stratum and `t` has
+codimension one. -/
+theorem prod_dim_top_eq_dim_add_one_iff (s : X.Idx) (t : Y.Idx) :
+    (X.prod Y).dim ⊤ = (X.prod Y).dim ((s, t) : (X.prod Y).Idx) + 1 ↔
+      (X.dim ⊤ = X.dim s + 1 ∧ t = ⊤) ∨ (s = ⊤ ∧ Y.dim ⊤ = Y.dim t + 1) := by
+  simp only [prod_dim, fst_top_prod, snd_top_prod]
+  have hs := X.dim_strictMono.monotone (le_top : s ≤ ⊤)
+  have ht := Y.dim_strictMono.monotone (le_top : t ≤ ⊤)
+  constructor
+  · intro h
+    rcases (le_top : s ≤ ⊤).eq_or_lt with rfl | hs'
+    · exact Or.inr ⟨rfl, by omega⟩
+    · have := X.dim_strictMono hs'
+      refine Or.inl ⟨by omega, ?_⟩
+      by_contra ht'
+      have := Y.dim_strictMono (lt_top_iff_ne_top.mpr ht')
+      omega
+  · rintro (⟨h, rfl⟩ | ⟨rfl, h⟩) <;> omega
 
 /-- `prod_subcomplex` for a stratum given as a pair `(s, t)`. `simp [prod_subcomplex]` does not
 prove this: it reaches two sides that print alike but that it cannot identify. -/
