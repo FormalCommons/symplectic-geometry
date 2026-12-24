@@ -63,6 +63,12 @@ is at least `a`, by inverting `SymplecticGeometry.cornerRounding`
 factors are exchanged. So the corner-rounded map is a collar of the boundary of `X.prod Y`,
 `SymplecticGeometry.PLCell.BoundaryCollar.prod`.
 
+A face of `X.prod Y` is isomorphic to the product of a face of `X` and a face of `Y`
+(`SymplecticGeometry.PLCell.faceProdIso`), so this collar, carried along that isomorphism, shows
+that the product of two collared cells is collared (`SymplecticGeometry.PLCell.IsCollared.prod`).
+For instance, `N.prod PLCell.circle` is collared for a collared cell `N`, as the model circle is
+(`SymplecticGeometry.PLCell.isCollared_circle`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.boundaryProdInl`, `SymplecticGeometry.PLCell.boundaryProdInr`: the
@@ -95,6 +101,7 @@ factors are exchanged. So the corner-rounded map is a collar of the boundary of 
 * `SymplecticGeometry.PLCell.BoundaryCollar.image_prodFun_setOf_lt_one`,
   `SymplecticGeometry.PLCell.BoundaryCollar.isCollar_prodFun`: its image on
   `∂(X × Y) × [0, 1)`, and it is a topological collar there.
+* `SymplecticGeometry.PLCell.IsCollared.prod`: the product of two collared cells is collared.
 
 ## References
 
@@ -625,6 +632,19 @@ theorem coe_prod : ⇑(cX.prod cY) = cX.prodFun cY :=
   (rfl)
 
 end BoundaryCollar
+
+/-! ### Products of collared cells -/
+
+/-- **The product of two collared cells is collared**: the face of `X.prod Y` at `(s, t)` is
+isomorphic to the product of the faces of `X` at `s` and of `Y` at `t`
+(`SymplecticGeometry.PLCell.faceProdIso`), whose boundary has the collar
+`SymplecticGeometry.PLCell.BoundaryCollar.prod` built from collars of the boundaries of the two
+faces. -/
+theorem IsCollared.prod (hX : X.IsCollared) (hY : Y.IsCollared) : (X.prod Y).IsCollared := by
+  refine isCollared_iff.mpr fun ⟨s, t⟩ => ?_
+  obtain ⟨cX⟩ := isCollared_iff.mp hX s
+  obtain ⟨cY⟩ := isCollared_iff.mp hY t
+  exact (Iso.nonempty_boundaryCollar_iff (faceProdIso X Y s t)).mpr ⟨cX.prod cY⟩
 
 end PLCell
 
