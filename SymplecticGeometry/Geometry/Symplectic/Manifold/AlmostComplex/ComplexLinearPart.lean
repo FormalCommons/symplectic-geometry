@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
@@ -43,6 +44,12 @@ family are `Cⁿ`. In the namespace `SmoothAlmostComplexStructure`, this is
 that `f` maps into that base set and at a point follow from it
 (`contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp`,
 `contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`).
+
+For smooth almost complex structures on two manifolds, the continuous antilinear-part operator
+`TauCeti.complexAntilinearPartContinuousLinearMap` for their endomorphisms at two points, applied
+to a continuous map between the tangent spaces there, is Tau Ceti's algebraic
+`TauCeti.complexAntilinearPart` for the pointwise almost complex structures
+(`SmoothAlmostComplexStructure.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply`).
 
 ## References
 
@@ -182,6 +189,23 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart {V : Type*}
       (fun y ↦ e.continuousLinearMapAt ℝ y ∘L LinearMap.toContinuousLinearMap
         (complexAntilinearPart j (J.almostComplexStructureAt y).toLinearMap (L y))) s :=
   J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp j contMDiffOn_id e hs hL
+
+/-- For smooth almost complex structures `J'` on `N` and `J` on `M`, the continuous operator
+`TauCeti.complexAntilinearPartContinuousLinearMap` for `J'` at `z` and `J` at `y` sends a
+continuous real-linear map `F : T_z N → T_y M` to Tau Ceti's `TauCeti.complexAntilinearPart` of
+`F` for the almost complex structures of the two tangent spaces. -/
+theorem complexAntilinearPartContinuousLinearMap_toEndomorphism_apply {E' H' N : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' ∞ N]
+    (J' : SmoothAlmostComplexStructure I' N) (z : N) (y : M)
+    (F : TangentSpace I' z →L[ℝ] TangentSpace I y) :
+    complexAntilinearPartContinuousLinearMap (V := E') (W := E) (J'.toEndomorphism z)
+        (J.toEndomorphism y) F =
+      LinearMap.toContinuousLinearMap (complexAntilinearPart
+        (J'.almostComplexStructureAt z).toLinearMap (J.almostComplexStructureAt y).toLinearMap
+        (F : TangentSpace I' z →ₗ[ℝ] TangentSpace I y)) := by
+  rw [almostComplexStructureAt_toLinearMap, almostComplexStructureAt_toLinearMap]
+  exact complexAntilinearPartContinuousLinearMap_apply (V := E') (W := E) _ _ _
 
 end TauCeti.SmoothAlmostComplexStructure
 
