@@ -226,31 +226,23 @@ theorem isComplexAntilinear_smul_flowStructureDeriv_comp (z : OnePoint ℂ) :
   set i := x.domain.attachedIndex a
   set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
   set q₀ := x.u (x.domain.spherePoint ha z)
-  set j := (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z
   set J := (σ.J ((x.flowLine i).curve s₀)).toEndomorphism q₀
   set K : TangentSpace I q₀ →L[ℝ] TangentSpace I q₀ :=
     σ.flowStructureDeriv s₀ q₀ (x.flowLine i 0) (deriv v.c 0 i)
-  set L := x.sphereDiffRegTerms w ha z
-  -- `K` anticommutes with `J`, `L` is complex linear, and `j` squares to `-1`.
+  -- `K` anticommutes with `J`.
   have hKJ : K ∘L J = -(J ∘L K) := by
     have h := σ.flowStructureDeriv_comp_toEndomorphism s₀ q₀ (v.mem_orderPolytope 0 i)
       (deriv v.c 0 i)
     rw [← v.flowLine_def, v.flowLine_zero, show v.c 0 i = x.flowLine i 0 by rw [v.c_zero]] at h
     exact h
-  have hJK (y) : J (K y) = -K (J y) := by
-    have h := congrArg (fun T ↦ T y) hKJ
-    -- Evaluate the composite and the negation of continuous linear maps at `y`.
-    change K (J y) = -J (K y) at h
-    rw [h, neg_neg]
-  have hLj (y) : L (j y) = J (L y) := (x.isComplexLinear_sphereDiffRegTerms w ha z).apply y
-  have hjj (y) : j (j y) = -y := congrArg (fun T ↦ T y)
-    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).square_neg z)
-  have hJJ (y) : J (J y) = -y := congrArg (fun T ↦ T y) ((σ.J _).square_neg q₀)
-  refine isComplexAntilinear_of_apply fun y ↦ ?_
-  -- Evaluate the scalar multiple of the composite at `j y` and at `y`; `K` is a map of `E`, the
-  -- model of the tangent spaces of `M`.
-  change (2⁻¹ : ℝ) • K (L (j (j y))) = -J ((2⁻¹ : ℝ) • K (L (j y)))
-  rw [hjj, hLj, map_smul, hJK, hJJ, map_neg, map_neg, neg_neg, smul_neg]
+  -- `flowStructureDeriv` is typed on the model `E` rather than on `TangentSpace I q₀`, so
+  -- evaluating `hKJ` at a vector gives the antilinearity of `K` on the tangent space.
+  have hK : IsComplexAntilinear (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
+      (J : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀)
+      (K : TangentSpace I q₀ →ₗ[ℝ] TangentSpace I q₀) :=
+    isComplexAntilinear_of_apply fun y ↦ congrArg (fun T ↦ T y) hKJ
+  exact (hK.comp_isComplexLinear ((x.isComplexLinear_sphereDiffRegTerms w ha z).comp
+    (isComplexLinear_of_apply fun _ ↦ rfl))).smul (2⁻¹ : ℝ)
 
 end Variation
 
