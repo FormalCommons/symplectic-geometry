@@ -125,8 +125,8 @@ theorem mvfderiv_mfderiv_self_neg_of_eventuallyEq {γ : F → M} {g : M → ℝ}
     linarith
   -- `x` is read as a tangent vector at `x` only up to unfolding, which `rw` does not do.
   refine (mvfderiv_comp_apply x hg hγ x).symm.trans_lt ?_
-  rw [hgγ.mvfderiv_eq, mvfderiv_eq_fderiv]
-  exact key
+  rw [hgγ.mvfderiv_eq]
+  exact (TauCeti.mvfderiv_eq_fderiv_apply _ x x).trans_lt key
 
 end Radial
 
@@ -193,7 +193,7 @@ theorem mdifferentiableAt_apply (h : IsJOrthogonallyAttached E φ ι) {x : F} (h
 theorem fderiv_comp_apply (h : IsJOrthogonallyAttached E φ ι) {x : F} (hx : ‖x‖ = 1) (u : F) :
     fderiv ℝ (φ ∘ ι) x u = mvfderiv 𝓘(ℝ, E) φ (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u) := by
   have h1 := mvfderiv_comp_apply x (h.mdifferentiableAt_apply hx) (h.mdifferentiableAt hx) u
-  rwa [mvfderiv_eq_fderiv] at h1
+  exact (TauCeti.mvfderiv_eq_fderiv_apply _ x u).symm.trans h1
 
 /-- On the unit sphere, the radial derivative of `φ ∘ ι` at `x` is `dφ (dι_x x)`. -/
 theorem fderiv_comp_apply_self (h : IsJOrthogonallyAttached E φ ι) {x : F} (hx : ‖x‖ = 1) :
