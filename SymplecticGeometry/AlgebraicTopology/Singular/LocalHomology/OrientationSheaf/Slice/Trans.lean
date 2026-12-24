@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.SliceOfSlice
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.TransStalk
@@ -51,15 +52,16 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
 `c = baseChangeOrientationModuleCrossEquiv k F₁ F₂`.
 
 * The twist `Hom(L, -) ≅ Hom(L₁ ⊗ L₂, -)` by Tau Ceti's
-  `TauCeti.baseChangeOrientationModuleCrossEquiv k F₁ F₂ : L₁ ⊗ L₂ ≃ L`: `sheafComposeMapIso` of
-  the image of the isomorphism under Mathlib's `CategoryTheory.MonoidalClosed.internalHom`,
+  `TauCeti.baseChangeOrientationModuleCrossEquiv k F₁ F₂ : L₁ ⊗ L₂ ≃ L`, read as the isomorphism
+  `TauCeti.baseChangeOrientationModuleCrossIso k F₁ F₂` out of the monoidal product:
+  `sheafComposeMapIso` of its image under Mathlib's `CategoryTheory.MonoidalClosed.internalHom`,
   whose `hom` is `sheafCompose_map` of `MonoidalClosed.pre` (`sheafComposeMapIso_hom`)
   (`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`).
 * The currying `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))`,
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
   (`TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`; with the twist
   before it,
-  `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply`).
+  `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre`).
 * The pullbacks composed, `i^* ≅ ψ^* (i₁ ∘ i₂)^* ≅ ψ^* i₂^* i₁^*`, by Tau Ceti's
   `TopCat.Sheaf.pullbackCompIsoOfEq`
   (`TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app` and its
@@ -158,7 +160,7 @@ be a normal coordinate of `C`, with the first slice `C₁`, the second slice `C�
 `Hom_k(k ⊗ o_(F₁ × F₂), i^* (orientationSheaf k T I)) ≅
   ψ^* Hom_k(k ⊗ o_F₂, i₂^* (orientationSheaf k C₁))`
 
-made of the twist by `baseChangeOrientationModuleCrossEquiv k F₁ F₂`, the currying
+made of the twist by `baseChangeOrientationModuleCrossIso k F₁ F₂`, the currying
 `sheafComposeIhomTensorIso`, the composition of the pullbacks along `C → C₂ → C₁ → T`, the twists
 moved past the pullbacks (`TopCat.Sheaf.pullbackSheafComposeIso`) and the slice isomorphism of the
 first step pulled back to `C` and twisted by `k ⊗ o_F₂`
@@ -177,8 +179,10 @@ def twoStepSliceFstIso :
             (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂)))) :=
   letI := h.chartedSpace
   letI := h.isNormalCoordinate_fstSlice.chartedSpace
-  (sheafComposeMapIso _ (internalHom.mapIso
-      (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.op)).app _ ≪≫
+  (sheafComposeMapIso _ (internalHom.mapIso (baseChangeOrientationModuleCrossIso k F₁ F₂).op :
+      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (F₁ × F₂))) ≅
+        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁) ⊗
+          ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).app _ ≪≫
     (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
       (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).app _ ≪≫
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).mapIso
@@ -208,8 +212,10 @@ theorem twoStepSliceFstIso_def :
     letI := h.chartedSpace
     letI := h.isNormalCoordinate_fstSlice.chartedSpace
     h.twoStepSliceFstIso k =
-      (sheafComposeMapIso _ (internalHom.mapIso
-          (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.op)).app _ ≪≫
+      (sheafComposeMapIso _ (internalHom.mapIso (baseChangeOrientationModuleCrossIso k F₁ F₂).op :
+          ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (F₁ × F₂))) ≅
+            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁) ⊗
+              ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).app _ ≪≫
         (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).app _ ≪≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).mapIso
@@ -237,16 +243,17 @@ theorem twoStepSliceFstIso_def :
           (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).symm.app _ :=
   (rfl)
 
-/-- The morphism of `twoStepSliceFstIso` is the composite of those of its steps: the twist by
-`baseChangeOrientationModuleCrossEquiv k F₁ F₂`, the currying `sheafComposeIhomTensorIso`, the
-twisted inverses of the compositions of pullbacks, the inverses of the comparisons
-`pullbackSheafComposeIso` and the pulled back slice isomorphism of the first step. -/
+/-- The morphism of `twoStepSliceFstIso` is the composite of those of its steps: the
+precomposition `MonoidalClosed.pre` with `baseChangeOrientationModuleCrossIso k F₁ F₂`, the
+currying `sheafComposeIhomTensorIso`, the twisted inverses of the compositions of pullbacks, the
+inverses of the comparisons `pullbackSheafComposeIso` and the pulled back slice isomorphism of the
+first step. -/
 theorem twoStepSliceFstIso_hom :
     letI := h.chartedSpace
     letI := h.isNormalCoordinate_fstSlice.chartedSpace
     (h.twoStepSliceFstIso k).hom =
-      (sheafComposeMapIso _ (internalHom.mapIso
-          (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.op)).hom.app _ ≫
+      (sheafCompose_map _
+          (MonoidalClosed.pre (baseChangeOrientationModuleCrossIso k F₁ F₂).hom)).app _ ≫
         (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).hom.app _ ≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).map
@@ -271,12 +278,14 @@ theorem twoStepSliceFstIso_hom :
                   (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom)) ≫
         (TopCat.Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
-          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ :=
-  (rfl)
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ := by
+  rw [twoStepSliceFstIso_def, Iso.trans_hom, Iso.app_hom, sheafComposeMapIso_hom]
+  -- the remaining steps are the forward maps of the isomorphisms of the definition
+  rfl
 
 /-- The morphism of `twoStepSliceFstIso`, followed by the comparison `pullbackSheafComposeIso`
-that moves the twist by `k ⊗ o_F₂` past `ψ^*`, is the twist by
-`baseChangeOrientationModuleCrossEquiv k F₁ F₂`, the currying `sheafComposeIhomTensorIso`, and,
+that moves the twist by `k ⊗ o_F₂` past `ψ^*`, is the precomposition `MonoidalClosed.pre` with
+`baseChangeOrientationModuleCrossIso k F₁ F₂`, the currying `sheafComposeIhomTensorIso`, and,
 twisted by `k ⊗ o_F₂`, the composition of the pullbacks, the inverses of the comparisons
 `pullbackSheafComposeIso` along `ψ` and `i₂` for `k ⊗ o_F₁` and the pulled back slice isomorphism
 of the first step. -/
@@ -290,8 +299,8 @@ theorem twoStepSliceFstIso_hom_comp_pullbackSheafComposeIso_hom :
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj
             (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂))) =
-      (sheafComposeMapIso _ (internalHom.mapIso
-          (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.op)).hom.app _ ≫
+      (sheafCompose_map _
+          (MonoidalClosed.pre (baseChangeOrientationModuleCrossIso k F₁ F₂).hom)).app _ ≫
         (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).hom.app _ ≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).map
@@ -319,7 +328,6 @@ theorem twoStepSliceFstIso_hom_comp_pullbackSheafComposeIso_hom :
   -- `erw` and `rfl`: the objects in `twoStepSliceFstIso_hom` are written `(F ⋙ G).obj X`, which
   -- is `G.obj (F.obj X)` only by unfolding `Functor.comp`
   erw [Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-  rfl
 
 /-- **The slice isomorphism through a slice of a slice.** Let `ν : T → F₁ × F₂` be a normal
 coordinate of `C`, cut out in two steps through the first slice `C₁` and the second slice `C₂`,
@@ -745,12 +753,14 @@ theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIs
     (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) y).inv ≫
     eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk
       (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal y).symm))) ?_
-  -- the twist by `baseChangeOrientationModuleCrossEquiv`, then the currying
-  exact
-    TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply
-      (X := TopCat.of C) y (baseChangeOrientationModuleCrossEquiv k F₁ F₂)
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-        (orientationSheaf k T I)) s l₁ l₂
+  -- the twist by `baseChangeOrientationModuleCrossIso`, then the currying
+  refine (TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre
+    (X := TopCat.of C) y (baseChangeOrientationModuleCrossIso k F₁ F₂).hom
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+      (orientationSheaf k T I)) s l₁ l₂).trans ?_
+  rw [baseChangeOrientationModuleCrossIso_hom_hom, TensorProduct.mk_apply,
+    LinearEquiv.coe_toLinearMap]
+  rfl
 
 
 /-- A step of `stalkFunctor_map_twoStepSliceOrientationSheafIso_hom`: the point `ψ y` of the
