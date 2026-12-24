@@ -294,7 +294,7 @@ theorem mfderiv_apply_eq_smul_one_Icc {E H M : Type*} [NormedAddCommGroup E] [No
     {r : ℝ} (h : mfderiv I 𝓘(ℝ) (Subtype.val ∘ f) t v = r) :
     mfderiv I (𝓡∂ 1) f t v = r • (1 : TangentSpace (𝓡∂ 1) (f t)) := by
   refine (TauCeti.eq_mvfderiv_subtypeVal_smul_one_Icc _ _).trans ?_
-  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  rw [mvfderiv_eq_mfderiv_apply,
     ← mfderiv_comp_apply t (mdifferentiableAt_subtypeVal_Icc _) hf, h]
 
 /-- Let `Φ : M × [x, y] → F`, with `F` a normed space, be differentiable at `(p, t)` and affine in
