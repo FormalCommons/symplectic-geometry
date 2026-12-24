@@ -186,6 +186,9 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
       ι.exp_conjContinuousAlgEquiv_apply]
   have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) :=
     ι.conjContinuousAlgEquiv_apply_apply P v
+  have hrange (v : TangentSpace 𝓘(ℝ, E) c) : v ∈ range Pᵥ ↔ ι.symm v ∈ range P := by
+    refine ⟨fun ⟨w, hw⟩ ↦ ⟨ι.symm w, by rw [← hw, hPᵥ, ι.symm_apply_apply]⟩, fun ⟨w, hw⟩ ↦
+      ⟨ι w, by rw [hPᵥ, ι.symm_apply_apply, hw, ι.apply_symm_apply]⟩⟩
   have hLc : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
       ι.conjContinuousAlgEquiv (exp A) :=
     (ContinuousLinearMap.coe_expEquiv Aᵥ).trans (ι.exp_conjContinuousAlgEquiv A)
@@ -204,8 +207,12 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
       (hΦd.comp _ ι.symm.hasFDerivAt))
     (hP.map ι.conjContinuousAlgEquiv)
     (hLc ▸ hAP.exp_left.map ι.conjContinuousAlgEquiv)
-    (hι.eventually (hax₁.mono fun z hz ↦ hz 1 rfl))
-    (hι.eventually (hax₂.mono fun z hz ↦ by simpa only [mem_ofPred_eq] using hz 1 rfl))
+    ((hι.eventually (hax₁.mono fun z hz ↦ hz 1 rfl)).mono fun v hv hPv ↦ by
+      rw [hrange] at hPv ⊢
+      simpa only [Φ, comp_apply, ι.symm_apply_apply] using hv hPv)
+    ((hι.eventually (hax₂.mono fun z hz ↦ hz 1 rfl)).mono fun v hv hPv ↦ by
+      rw [hPᵥ, ι.map_eq_zero_iff] at hPv ⊢
+      simpa only [Φ, comp_apply, ι.symm_apply_apply, mem_ofPred_eq] using hv hPv)
     (Real.exp_lt_one_iff.2 (neg_lt_zero.2 (NNReal.coe_pos.2 hα)))
     (fun v ↦ by
       rw [hPᵥ, hL, ι.symm_apply_apply]

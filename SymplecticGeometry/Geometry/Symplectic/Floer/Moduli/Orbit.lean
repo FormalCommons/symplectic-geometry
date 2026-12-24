@@ -169,7 +169,9 @@ Chern number, a quotient of these classes; this file builds the classes with the
   of a smooth based cap `u` of the loop of `x`, from the constant loop at `x 0` to the loop of `x`;
   its class has the disc class of the cap, and its area is the integral over the cap run
   backwards. A smooth based cap starts at `x` on the whole line `s = 0`
-  (`TauCeti.Floer.IsSmoothBasedCap.apply_zero_eq_orbit`).
+  (`TauCeti.Floer.IsSmoothBasedCap.apply_zero_eq_orbit`), so it is a smooth cylinder from the
+  loop of `x` to the constant loop at `x 0`
+  (`TauCeti.Floer.IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop`).
 * `SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`: moving the
   constant loop of a class of cylinders along a path keeps its disc class.
 * `TauCeti.Floer.IsSmoothBasedCap.orbitCylinderClass`,
@@ -531,6 +533,18 @@ theorem _root_.TauCeti.Floer.IsSmoothBasedCap.apply_zero_eq_orbit {u : ℝ × �
       rw [zero_add] at ht
       exact (hu.apply_zero ⟨t, ht.1, ht.2.le⟩).trans (orbitLoop_apply x _)) t
 
+/-- **A smooth based cap of an orbit as a smooth cylinder.** A smooth based cap `u` of the loop of
+a contractible `1`-periodic orbit `x` is a smooth cylinder (`TauCeti.IsSmoothCylinder`) from the
+loop `TauCeti.periodicSolutionLoop` of `x`, read on `ℝ`, to the constant loop at the centre
+`x 0`. -/
+theorem _root_.TauCeti.Floer.IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop
+    {u : ℝ × ℝ → M} (hu : IsSmoothBasedCap I (orbitLoop x) u) :
+    IsSmoothCylinder I
+      (fun t : ℝ ↦ periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩ t)
+      (fun _ ↦ x.val 0) u := by
+  convert IsSmoothBasedCap.isSmoothCylinder hu using 2 with t
+  rw [periodicSolutionLoop_coe, IsSmoothBasedCap.apply_zero_eq_orbit hu]
+
 /-- **The cylinder of a smooth based cap run backwards.** For a smooth based cap `u` of the loop
 of a contractible `1`-periodic orbit `x`, the cylinder `(s, t) ↦ u (1 - s, t)` from the constant
 map at the centre `x 0` to the loop `TauCeti.periodicSolutionLoop` of `x` on `AddCircle 1`: Tau
@@ -596,12 +610,11 @@ theorem _root_.SymplecticGeometry.CylinderClass.area_mk_orbitHomotopy [FiniteDim
     (σ : closedForms I M 2) {u : ℝ × ℝ → M} (hu : IsSmoothBasedCap I (orbitLoop x) u) :
     CylinderClass.area σ (CylinderClass.mk (IsSmoothBasedCap.orbitHomotopy hu)) =
       rectangleIntegral σ.val.val (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
-  have hv := (IsSmoothBasedCap.isSmoothCylinder hu).comp_prodMap_one_sub
-  rw [funext (hu.apply_one_eq_apply_zero (isSmoothBasedCap_refl _)),
-    funext (IsSmoothBasedCap.apply_zero_eq_orbit hu)] at hv
+  have hv := (IsSmoothBasedCap.isSmoothCylinder_periodicSolutionLoop hu).comp_prodMap_one_sub
+  rw [funext (hu.apply_one_eq_apply_zero (isSmoothBasedCap_refl _))] at hv
   exact CylinderClass.area_eq σ (x := ContinuousMap.const _ (x.val 0))
     (y := periodicSolutionLoop ⟨x.val, contractiblePeriodicSolutions_subset x.property⟩)
-    (by simpa only [periodicSolutionLoop_coe, ContinuousMap.const_apply] using hv)
+    (by simpa only [ContinuousMap.const_apply] using hv)
     (IsSmoothBasedCap.orbitHomotopy_apply hu) rfl
 
 /-- **Moving the centre of a class of cylinders along a path.** For a path `ℓ` from `m` to `m'`
