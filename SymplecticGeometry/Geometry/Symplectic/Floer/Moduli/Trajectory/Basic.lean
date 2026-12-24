@@ -762,7 +762,7 @@ the dual tree lies on the path toward `v`. -/
 theorem exists_crosses_attachedCylinder {v : D.V} (hv : v ∉ range D.cylinders) :
     ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
       (serreGraph D.data).Crosses (D.attachedCylinder v) v e :=
-  TreeCurve.exists_crosses_of_ne (mt D.attachedCylinder_eq_self_iff.1 hv)
+  TreeCurve.exists_crosses_of_ne (D.ne_attachedCylinder hv).symm
 
 /-- **The point of attachment of a component.** For a component `v` that is not a cylinder, the
 flag point, on the cylinder to which `v` is attached, of the branch of the dual tree out of that

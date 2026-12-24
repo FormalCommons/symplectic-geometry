@@ -267,7 +267,7 @@ theorem attachmentPoint_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) {v : 
       e.toIso.componentDiffeomorph (D.cylinders (D.attachedIndex v)) (D.attachmentPoint v) := by
   have h : D.cylinders (D.attachedIndex v) ≠ v := by
     rw [cylinders_attachedIndex]
-    exact mt D.attachedCylinder_eq_self_iff.1 hv
+    exact (D.ne_attachedCylinder hv).symm
   rw [attachmentPoint_def, attachmentPoint_def, ← vertexEquiv_attachedCylinder,
     ← cylinders_attachedIndex, TreeCurve.Iso.flagPointToward_vertexEquiv e h]
 

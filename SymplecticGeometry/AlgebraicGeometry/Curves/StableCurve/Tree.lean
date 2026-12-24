@@ -559,38 +559,6 @@ theorem exists_marking_isStable_subset_range [Fintype L] {S : Set (Σ _ : C.V, O
 
 section PointToward
 
-variable (C)
-
-open Classical in
-/-- **The flag point toward a component.** For two components `u` and `w`, `C.flagPointToward u w`
-is the flag point on `u` of the branch out of `u` that starts the path in the tree from `u` to `w`
-(`flagPointToward_eq_flagPoint_iff`). For `u = w` there is no such branch, and its value `∞`
-carries no meaning. -/
-def flagPointToward (u w : C.V) : OnePoint ℂ :=
-  if h : ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e then
-    (flagPoint C.data h.choose).2
-  else OnePoint.infty
-
-open Classical in
-/-- The definition of the flag point toward a component. -/
-theorem flagPointToward_def (u w : C.V) : C.flagPointToward u w =
-    if h : ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e then
-      (flagPoint C.data h.choose).2
-    else OnePoint.infty :=
-  (rfl)
-
-variable {C}
-
-/-- If the branch `e` out of `u` lies on the path in the tree from `u` to `w`, the flag point on
-`u` toward `w` is the flag point of `e`. -/
-theorem flagPointToward_eq_flagPoint {u w : C.V} {e : (serreGraph C.data).E}
-    (hu : (serreGraph C.data).src e = u) (he : (serreGraph C.data).Crosses u w e) :
-    C.flagPointToward u w = (flagPoint C.data e).2 := by
-  have h : ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e := ⟨e, hu, he⟩
-  have hc : h.choose = e :=
-    C.isTree.isAcyclic.eq_of_crosses_of_src_eq h.choose_spec.2 he (h.choose_spec.1.trans hu.symm)
-  rw [flagPointToward_def, dite_eq_left_of_eq_true (eq_true h), hc]
-
 /-- A component `u` other than `w` is the source of a branch on the path in the tree from `u` to
 `w`. -/
 theorem exists_crosses_of_ne {u w : C.V} (h : u ≠ w) :
@@ -629,10 +597,38 @@ theorem eq_dartToward {u w : C.V} (h : u ≠ w) {e : (serreGraph C.data).E}
   C.isTree.isAcyclic.eq_of_crosses_of_src_eq he (crosses_dartToward h)
     (hs.trans (src_dartToward h).symm)
 
+variable (C)
+
+open Classical in
+/-- **The flag point toward a component.** For two components `u ≠ w`, `C.flagPointToward u w`
+is the flag point on `u` of the branch `C.dartToward` out of `u` that starts the path in the tree
+from `u` to `w` (`flagPoint_dartToward`, `flagPointToward_eq_flagPoint_iff`). For `u = w` there is
+no such branch, and its value `∞` carries no meaning. -/
+def flagPointToward (u w : C.V) : OnePoint ℂ :=
+  if h : u = w then OnePoint.infty else (flagPoint C.data (C.dartToward h)).2
+
+open Classical in
+/-- The definition of the flag point toward a component. -/
+theorem flagPointToward_def (u w : C.V) : C.flagPointToward u w =
+    if h : u = w then OnePoint.infty else (flagPoint C.data (C.dartToward h)).2 :=
+  (rfl)
+
+variable {C}
+
 /-- The flag point of the branch toward `w` is the flag point on `u` toward `w`. -/
 theorem flagPoint_dartToward {u w : C.V} (h : u ≠ w) :
-    (flagPoint C.data (C.dartToward h)).2 = C.flagPointToward u w :=
-  (flagPointToward_eq_flagPoint (src_dartToward h) (crosses_dartToward h)).symm
+    (flagPoint C.data (C.dartToward h)).2 = C.flagPointToward u w := by
+  rw [flagPointToward_def, dite_eq_right h]
+
+/-- If the branch `e` out of `u` lies on the path in the tree from `u` to `w`, the flag point on
+`u` toward `w` is the flag point of `e`. -/
+theorem flagPointToward_eq_flagPoint {u w : C.V} {e : (serreGraph C.data).E}
+    (hu : (serreGraph C.data).src e = u) (he : (serreGraph C.data).Crosses u w e) :
+    C.flagPointToward u w = (flagPoint C.data e).2 := by
+  have huw : u ≠ w := by
+    rintro rfl
+    exact SerreGraph.not_crosses_self _ e he
+  rw [← flagPoint_dartToward huw, ← eq_dartToward huw hu he]
 
 /-- The target of the branch toward `w` lies between `u` and `w`. -/
 theorem isBetween_tgt_dartToward {u w : C.V} (h : u ≠ w) :
@@ -688,13 +684,10 @@ theorem flagPointToward_eq_apply_flagPointToward {L' : Type*} {C' : TreeCurve L'
   rw [flagPointToward_eq_flagPoint hs hc,
     flagPointToward_eq_flagPoint (hsrc e hs hc) (hcr e hs hc), hfp e hs hc]
 
-open Classical in
 /-- The flag point of a component toward itself is the junk value `∞`. -/
 @[simp]
 theorem flagPointToward_self (u : C.V) : C.flagPointToward u u = OnePoint.infty := by
-  rw [flagPointToward_def, dite_eq_right_iff]
-  rintro ⟨e, -, he⟩
-  exact absurd he (SerreGraph.not_crosses_self _ e)
+  rw [flagPointToward_def, dite_eq_left rfl]
 
 /-- **Betweenness read off from flag points.** A component `x`, other than `a` and `b`, lies
 between `a` and `b` in the tree exactly when the flag points on `x` toward `a` and toward `b`
