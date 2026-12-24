@@ -38,9 +38,13 @@ taking faces, so it induces a map of complexes. Over `R` this gives the functor
   `SymplecticGeometry.MFSet.chainsMap_comp`: the map of chains over `R` sends the summand of a
   generator to that of its image, and is functorial; on elements, see
   `SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`.
-* `SymplecticGeometry.MFSet.chainsMap_hom_inv_id`, `SymplecticGeometry.MFSet.chainsMap_inv_hom_id`:
-  the maps of chains over `R` induced by an isomorphism of spaces and by its inverse compose to the
-  identity, so that `simp` proves this of `chainsFunctor` as well as its functoriality.
+* `SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_eq_id`: the maps of chains over `R` induced
+  by a continuous map and by a left inverse of it compose to the identity. Its cases for a
+  homeomorphism, `SymplecticGeometry.MFSet.chainsMap_homeomorph_hom_inv_id` and
+  `SymplecticGeometry.MFSet.chainsMap_homeomorph_inv_hom_id`, and for an isomorphism in `TopCat`,
+  `SymplecticGeometry.MFSet.chainsMap_hom_inv_id` and
+  `SymplecticGeometry.MFSet.chainsMap_inv_hom_id`, are simp lemmas, so that `simp`
+  proves this of `chainsFunctor` as well as its functoriality.
 
 ## References
 
@@ -152,6 +156,7 @@ theorem intChainsMap_id (n : ℕ) :
     rfl
 
 /-- The map of chains induced by a composite is the composite of the maps of chains. -/
+@[simp]
 theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     Y.intChainsMap (f'.comp f) n = Y.intChainsMap f' n ∘ₗ Y.intChainsMap f n :=
   intChains_hom_ext (M := Y.intChains X'' n) fun g => LinearMap.ext fun z => by
@@ -160,21 +165,17 @@ theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     -- The image of `g` under `f'.comp f` is its image under `f` and then `f'`, by definition.
     rfl
 
+-- The differential sums over the strata of codimension one of a cell; this makes them a `Fintype`.
+attribute [local instance] PLCell.fintypeCodimOne in
 /-- The maps of chains induced by a continuous map commute with the differential, since taking
 the faces of a generator commutes with its image under the map. -/
 theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
     Y.intDifferential X' n ∘ₗ Y.intChainsMap f (n + 1) =
       Y.intChainsMap f n ∘ₗ Y.intDifferential X n := by
   refine intChains_hom_ext (M := Y.intChains X' n) fun g => LinearMap.ext fun z => ?_
-  -- The strata of a cell are finitely many, so the strata of codimension one form a finite type.
-  let := Fintype.ofFinite
-    {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1}
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsMap_intChainsLof]
   refine (intDifferential_intChainsLof (g.postcomp f) z).trans ?_
-  -- Instance search does not unfold `postcomp`, so the strata of the image need their own.
-  let := Fintype.ofFinite {s : (Y.cell (g.postcomp f).idx).Idx //
-    (Y.cell (g.postcomp f).idx).dim ⊤ = (Y.cell (g.postcomp f).idx).dim s + 1}
   rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum]
   -- The faces of the image of `g` are the images of the faces of `g` (`face_postcomp`), with the
   -- same coefficients, since the image has the index of `g`.
@@ -216,6 +217,7 @@ theorem intChainComplexMap_id : Y.intChainComplexMap (ContinuousMap.id X) = 𝟙
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a composite is the composite of the maps of
 complexes. -/
+@[simp, reassoc]
 theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     Y.intChainComplexMap (f'.comp f) = Y.intChainComplexMap f ≫ Y.intChainComplexMap f' := by
   ext n : 1
@@ -294,12 +296,37 @@ theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
   rfl
 
 variable (R) in
+/-- If `g ∘ f` is the identity of `X`, then the map of chains over `R` induced by `f` followed by
+the one induced by `g` is the identity. -/
+@[reassoc]
+theorem chainsMap_comp_chainsMap_eq_id {f : C(X, X')} {g : C(X', X)}
+    (hfg : g.comp f = ContinuousMap.id X) :
+    chainsMap (Y := Y) R f ≫ chainsMap R g = 𝟙 _ := by
+  rw [← chainsMap_comp, hfg, chainsMap_id]
+
+variable (R) in
+/-- For a homeomorphism `h : X ≃ₜ X'`, the map of chains over `R` induced by `h` followed by the
+one induced by its inverse is the identity. -/
+@[reassoc (attr := simp)]
+theorem chainsMap_homeomorph_hom_inv_id (h : X ≃ₜ X') :
+    chainsMap (Y := Y) R h.toContinuousMap ≫ chainsMap R h.symm.toContinuousMap = 𝟙 _ :=
+  chainsMap_comp_chainsMap_eq_id R h.symm_comp_toContinuousMap
+
+variable (R) in
+/-- For a homeomorphism `h : X ≃ₜ X'`, the map of chains over `R` induced by the inverse of `h`
+followed by the one induced by `h` is the identity. -/
+@[reassoc (attr := simp)]
+theorem chainsMap_homeomorph_inv_hom_id (h : X ≃ₜ X') :
+    chainsMap (Y := Y) R h.symm.toContinuousMap ≫ chainsMap R h.toContinuousMap = 𝟙 _ :=
+  chainsMap_comp_chainsMap_eq_id R h.toContinuousMap_comp_symm
+
+variable (R) in
 /-- For an isomorphism `e : X₁ ≅ X₂` of topological spaces, the map of chains over `R` induced by
 `e` followed by the one induced by its inverse is the identity. -/
 @[reassoc (attr := simp)]
 theorem chainsMap_hom_inv_id {X₁ X₂ : TopCat.{v}} (e : X₁ ≅ X₂) :
-    chainsMap (Y := Y) R e.hom.hom ≫ chainsMap R e.inv.hom = 𝟙 _ := by
-  rw [← chainsMap_comp, ← TopCat.hom_comp, e.hom_inv_id, TopCat.hom_id, chainsMap_id]
+    chainsMap (Y := Y) R e.hom.hom ≫ chainsMap R e.inv.hom = 𝟙 _ :=
+  chainsMap_comp_chainsMap_eq_id R (by rw [← TopCat.hom_comp, e.hom_inv_id, TopCat.hom_id])
 
 variable (R) in
 /-- For an isomorphism `e : X₁ ≅ X₂` of topological spaces, the map of chains over `R` induced by

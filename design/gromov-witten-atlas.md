@@ -915,7 +915,7 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   charts in `𝒰`, under `HasTransitions 𝒰` and
   `TamesSmoothFamily ω IP Jfam`, which step 1 uses for the smoothness of
   `Jfam`; *The homeomorphism axiom*, below, gives the route.
-  Their steps up to `thickened.exists_transition_newMarkingIso` are in
+  Their steps up to `PresentedMap.exists_transition_newMarkingIso` are in
   the new file `Thickening/FootprintHomeomorph.lean`, which imports
   `Thickening/FibreRegularity.lean`, `Thickening/Restrict.lean` and
   `StableMap/Transition.lean` and needs no regular locus, so that this
@@ -1255,19 +1255,18 @@ differentiated in the base.
    `chartImage c` in `S` has its `α`-coordinate in `W` (the upper half of
    the Vietoris topology, applied to the complement of the points of `S`
    with `α`-coordinate off `W`).
-3. **Transverse intersections persist** (`thickened.exists_continuousOn_isTransverse`,
-   in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀`
-   with a representative
+3. **Transverse intersections persist** (`PresentedMap.exists_continuousOn_isTransverse`,
+   in `Thickening/FootprintHomeomorph.lean`): for `α ∈ A` and a presented map
    `x₀` transverse to the divisor of a datum `β` with exactly `β.r`
-   points, there are a neighbourhood `O` of `c₀` and continuous
+   points, there are a neighbourhood `O` of `x₀` and continuous
    `ζ k : O → Y` of the chart of `α`, `k : Fin β.r`, such that every
-   representative of every `c ∈ O` is transverse to that divisor, and its
+   presented map `x ∈ O` is transverse to that divisor, and its
    points sent into it are exactly those with `α`-coordinates
-   `incl (ζ k c)`, distinct, off the ordered marks and the nodes. For
+   `incl (ζ k x)`, distinct, off the ordered marks and the nodes. For
    each `k`, the continuation lemma
    `exists_continuousOn_mem_range_transverse_continuation`
    (`Geometry/Manifold/Transversality/IntersectionContinuation.lean`),
-   with parameter space `thickened A`, the map `f` of step 1 at the
+   with parameter space the presented maps, the map `f` of step 1 at the
    `k`-th point, and `ι` an embedding of the divisor
    (`Divisor.Parametrization`), follows the point uniquely in a
    neighbourhood `W k` and keeps it transverse; the dimensions add up
@@ -2061,7 +2060,7 @@ In order; each names what it waits for.
     `PresentedMap.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`
     (step 1, parts (c) and (e)). Waits for 8d and 8e.
 8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
-    intersections, `thickened.exists_continuousOn_isTransverse` (step 3). Waits
+    intersections, `PresentedMap.exists_continuousOn_isTransverse` (step 3). Waits
     for 8f.
 8h. `Thickening/FootprintSection.lean`: `thickened.exists_extend`,
     `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`

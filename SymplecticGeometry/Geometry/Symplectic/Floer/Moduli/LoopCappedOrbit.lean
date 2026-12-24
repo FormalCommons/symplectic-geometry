@@ -22,8 +22,12 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.CylinderIndex
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CylinderChernNumber
+import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
+import SymplecticGeometry.Topology.Homotopy.Path
+import TauCeti.Geometry.Symplectic.Floer.Cap.Disc
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 
 /-!
@@ -108,6 +112,13 @@ into the same translation of its disc class
 comparison of the torus class of a self-cylinder of the constant loop with the Hurewicz class of
 the sphere it closes up to.
 
+To compare quantities of the two sides, each solution of such a class gets one capping built from
+a smooth based cap `u` of its loop, centred at `x 0`, and a smooth curve `ℓ` from `x 0` to
+`m` (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_contMDiff_curve_point`): the class of the
+glued smooth cylinder `TauCeti.rectangleTrans u (fun q ↦ ℓ q.1)`, run backwards. Its disc class is
+the class of `u`, since moving the centre along the constant loops of a path keeps the disc class
+(`SymplecticGeometry.Floer.DiscClass.ofCylinderClass_mk_toHomotopyConst_trans`).
+
 On a compact boundaryless manifold with a closed `ω`, the comparison keeps the action
 (`SymplecticGeometry.Floer.LoopCappedOrbit.action_toDiscCappedOrbit`), the disc-capped orbits
 being given the action of `ω` with the area `-closedFormHomologyPeriod ω` of spherical classes.
@@ -173,6 +184,9 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_mk_orb
   `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit_bijective`: the comparison with the
   disc-capped orbits is injective, sends the action of `h` to that of `-h`, and is bijective on a
   path-connected manifold.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap`: on a
+  class of constant loops, a capping whose disc class is that of a smooth based cap and whose
+  reverse has an explicit smooth representative.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.action_toDiscCappedOrbit`: for a closed `ω` on a
   compact manifold, the comparison with the disc-capped orbits keeps the action.
 
@@ -500,6 +514,23 @@ theorem changeReference_vadd (δ : CylinderClass (R'.point c) (R.point c)) (h : 
 
 end changeReference
 
+/-- **A smooth curve from a solution to the reference loop.** For a periodic solution `x` whose
+loop lies in `c`, there is a smooth curve `ℓ : ℝ → M` equal to `x 0` on `(-∞, 0]` and to
+`R.point c 0` on `[1, ∞)`. The loops of `x` and `R.point c` both lie in `c`, so their values at
+`0` lie in one path component of `M`, which is connected, so Tau Ceti's
+`IsPreconnected.exists_contMDiff_curve` joins them. -/
+theorem exists_contMDiff_curve_point
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c}) :
+    ∃ ℓ : ℝ → M, ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) ℓ ∧ (∀ s ≤ 0, ℓ s = x.val.val 0) ∧
+      ∀ s, 1 ≤ s → ℓ s = R.point c 0 := by
+  have hj : Joined (x.val.val 0) (R.point c 0) := by
+    have h := (ZerothHomotopy.mk_eq_mk_iff.1 (x.property.trans (R.mk_point c).symm)).map
+      (continuous_eval_const ((0 : ℝ) : AddCircle (1 : ℝ)))
+    rwa [periodicSolutionLoop_coe, QuotientAddGroup.mk_zero] at h
+  exact isPathConnected_pathComponent.isConnected.isPreconnected.exists_contMDiff_curve
+    (mem_pathComponent_self _) hj
+
 /-! ### Comparison with the disc-capped orbits on a class of constant loops -/
 
 section toDiscCappedOrbit
@@ -594,6 +625,85 @@ theorem toDiscCappedOrbit_bijective [PathConnectedSpace M] :
   obtain ⟨β, rfl⟩ := (CylinderClass.ofEq (R.point_eq_const hc).symm).transLeft.surjective β
   refine ⟨⟨⟨_, hx⟩, β⟩, ?_⟩
   rw [toDiscCappedOrbit_mk, ← CylinderClass.transLeft_apply, hβ]
+
+/-- **A capping from a smooth based cap and a smooth curve.** Let `x` be a solution of `c`, `u` a
+smooth based cap of its loop (`TauCeti.Floer.IsSmoothBasedCap`), centred at `x 0`, and `ℓ` a
+smooth curve from `x 0` at `s = 0` to `R.point c 0` at `s = 1`. Then `rectangleTrans u v`, for
+the cylinder `v (s, t) = ℓ s` of constant loops along `ℓ`, is a smooth cylinder from the loop of
+`x` to `R.point c`, and there is a capping `β` of `x` whose reverse is the class of its
+restriction `w` to `[0, 1] × ℝ` and whose disc-capped orbit has the disc class of `u`. -/
+theorem exists_toDiscCappedOrbit_eq_of_isSmoothBasedCap
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop x) = c}) {u : ℝ × ℝ → M}
+    (hu : TauCeti.Floer.IsSmoothBasedCap I (orbitLoop (⟨x.val.val,
+      mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩ :
+        contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)) u)
+    {ℓ : ℝ → M} (hℓ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) ℓ) (hℓ₀ : ℓ 0 = x.val.val 0)
+    (hℓ₁ : ℓ 1 = R.point c 0) :
+    ∃ β : CylinderClass (R.point c) (periodicSolutionLoop x.val),
+      toDiscCappedOrbit hc ⟨x, β⟩ =
+        ⟨⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩,
+          DiscClass.mk hu.homotopyClass⟩ ∧
+      IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t) (fun t : ℝ ↦ R.point c t)
+        (rectangleTrans u fun q ↦ ℓ q.1) ∧
+      ∃ w : ContinuousMap.Homotopy (periodicSolutionLoop x.val) (R.point c),
+        (∀ (s : unitInterval) (t : ℝ), w (s, t) = rectangleTrans u (fun q ↦ ℓ q.1) (s, t)) ∧
+          CylinderClass.mk w = β.symm := by
+  let x' : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 :=
+    ⟨x.val.val, mem_contractiblePeriodicSolutions_of_mk_eq hc x.property⟩
+  have hpt := R.point_eq_const hc
+  -- The cap run backwards, as a cylinder from the constant loop at `x 0` to the loop of `x`.
+  let wcap : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x.val.val 0))
+      (periodicSolutionLoop x.val) :=
+    (hu.freeHomotopy.toAddCircleHomotopy 1).cast (Path.toAddCircle_refl _)
+      (toAddCircle_orbitLoop x')
+  have hwcap (s t : unitInterval) : wcap (s, ((t : ℝ) : AddCircle (1 : ℝ))) = u (1 - s, t) := by
+    simpa [wcap] using hu.freeHomotopy.toAddCircleHomotopy_apply_mul (p := 1) s t
+  -- The cap itself, as a cylinder from the loop of `x` to the constant loop, agrees with `u` on
+  -- `[0, 1] × ℝ`, since `u` is periodic in `t`.
+  have hu' (s : unitInterval) (t : ℝ) : wcap.symm (s, t) = u (s, t) := by
+    have hper : Function.Periodic (fun r ↦ u (s, r)) 1 := fun r ↦ hu.apply_add_one (s, r)
+    have h := hwcap (unitInterval.symm s)
+      ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
+    rw [ContinuousMap.Homotopy.symm_apply, ← AddCircle.coe_fract t, h, unitInterval.coe_symm_eq,
+      sub_sub_cancel]
+    simpa using hper.sub_int_mul_eq (x := t) ⌊t⌋
+  -- The cylinder of constant loops along `ℓ`, ending at the reference loop.
+  let p : Path (x.val.val 0) (R.point c 0) :=
+    ⟨⟨fun s ↦ ℓ s, hℓ.continuous.comp continuous_subtypeVal⟩, hℓ₀, hℓ₁⟩
+  let wℓ : ContinuousMap.Homotopy (ContinuousMap.const (AddCircle (1 : ℝ)) (x.val.val 0))
+      (R.point c) :=
+    p.toHomotopyConst.cast rfl hpt.symm
+  obtain ⟨h₀, W, hW, hWβ⟩ :=
+    CylinderClass.exists_mk_eq_trans_rectangleTrans (w' := wℓ) (v := fun q ↦ ℓ q.1) hu'
+      fun _ _ ↦ by simp [wℓ, p]
+  have hv : IsSmoothCylinder I (fun _ ↦ x.val.val 0) (fun t : ℝ ↦ R.point c t)
+      (fun q : ℝ × ℝ ↦ ℓ q.1) :=
+    IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) (fun _ ↦ hℓ₀)
+      (fun t _ ↦ by rw [hℓ₁, R.point_apply_eq_of_const c hc (t : AddCircle (1 : ℝ))])
+      fun _ _ ↦ rfl
+  have hcap : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t)
+      (fun _ ↦ x.val.val 0) u := by
+    convert hu.isSmoothCylinder using 2 with t
+    simpa using hu' 0 t
+  refine ⟨(CylinderClass.mk W).symm, ?_, hcap.trans hv h₀, W, hW,
+    (CylinderClass.symm_symm _).symm⟩
+  -- Along `R.point c = const m`, the reversed cylinder along `ℓ` is the cylinder along `ℓ.symm`.
+  have hℓ' : ∀ {y : C(AddCircle (1 : ℝ), M)} (h : y = ContinuousMap.const _ (R.point c 0)),
+      (CylinderClass.ofEq h.symm).trans
+        (CylinderClass.mk (p.toHomotopyConst.cast rfl h.symm)).symm =
+          CylinderClass.mk p.symm.toHomotopyConst := by
+    rintro _ rfl
+    have hcast : p.toHomotopyConst.cast rfl rfl = p.toHomotopyConst (Y := AddCircle (1 : ℝ)) :=
+      ContinuousMap.Homotopy.ext (ContinuousMap.Homotopy.cast_apply _ _ _)
+    rw [CylinderClass.ofEq_rfl, CylinderClass.refl_trans, ← CylinderClass.mk_symm, hcast,
+      Path.toHomotopyConst_symm]
+  rw [toDiscCappedOrbit_mk]
+  refine Sigma.ext rfl (heq_of_eq ?_)
+  rw [hWβ, CylinderClass.trans_symm_rev, ← CylinderClass.trans_assoc,
+    hℓ' hpt, ← CylinderClass.mk_symm, ContinuousMap.Homotopy.symm_symm,
+    DiscClass.ofCylinderClass_mk_toHomotopyConst_trans,
+    DiscClass.ofCylinderClass_mk_of_isSmoothBasedCap hu wcap hwcap]
 
 end toDiscCappedOrbit
 

@@ -89,8 +89,10 @@ when it is so read into or on `Remodel Φ M`
 derivatives of composites follow from Tau Ceti's
 `Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`,
 `Diffeomorph.mfderiv_diffeomorph_comp`, `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff` and
-`IsLocalDiffeomorphAt.mfderiv_comp`. Likewise, for `m ≤ n`, a map into or out of `M` is `C^m`
-exactly when it is so read into or on `Remodel Φ M`
+`IsLocalDiffeomorphAt.mfderiv_comp`. The identity of `M` is `C^n` both ways
+(`SymplecticGeometry.contMDiff_remodelHomeomorph`,
+`SymplecticGeometry.contMDiff_remodelHomeomorph_symm`), and, for `m ≤ n`, a map into or out of
+`M` is `C^m` exactly when it is so read into or on `Remodel Φ M`
 (`SymplecticGeometry.contMDiff_remodelHomeomorph_comp_iff`,
 `SymplecticGeometry.contMDiff_comp_remodelHomeomorph_symm_iff`), by Mathlib's
 `Diffeomorph.contMDiff_diffeomorph_comp_iff` and `Diffeomorph.contMDiff_comp_diffeomorph_iff`;
@@ -644,6 +646,16 @@ section ContMDiff
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
   {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
   {m : ℕ∞ω} {Φ M}
+
+/-- The identity `M → Remodel Φ M` is `C^n`, from the model `I` to the model `I'`. -/
+theorem contMDiff_remodelHomeomorph : ContMDiff I I' n (remodelHomeomorph Φ M) := by
+  rw [← coe_remodelDiffeomorph]
+  exact (remodelDiffeomorph Φ M).contMDiff
+
+/-- The identity `Remodel Φ M → M` is `C^n`, from the model `I'` to the model `I`. -/
+theorem contMDiff_remodelHomeomorph_symm : ContMDiff I' I n (remodelHomeomorph Φ M).symm := by
+  rw [← coe_remodelDiffeomorph_symm]
+  exact (remodelDiffeomorph Φ M).symm.contMDiff
 
 /-- For `m ≤ n`, a map `f : N → M` followed by the identity `M → Remodel Φ M` is `C^m` exactly
 when `f` is. -/
