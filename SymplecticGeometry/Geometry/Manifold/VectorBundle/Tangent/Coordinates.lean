@@ -134,6 +134,11 @@ at each vector (`inTangentCoordinatesL_apply`). Applied to the members of a fami
 Mathlib's `inTangentCoordinates` (`inTangentCoordinatesL_eq_inTangentCoordinates`). Read on the
 source at its own base point, it is followed only by the trivialization on the target
 (`inTangentCoordinatesL_self_apply`), by Tau Ceti's `TauCeti.Manifold.symmL_trivializationAt_self`.
+The same holds for Mathlib's `ContinuousLinearMap.inCoordinates` of a map from a tangent space to
+the fibre of any vector bundle, read on the source at its own base point
+(`ContinuousLinearMap.inCoordinates_tangentSpace_source_self`). Tau Ceti's
+`TauCeti.Manifold.inCoordinates_tangentSpace_self` treats maps between tangent spaces read at
+their own base points on both sides, where the map is unchanged.
 -/
 
 public section
@@ -569,6 +574,30 @@ theorem continuousAt_tangentCoordChange_mfderiv_apply {F : Type*} [NormedAddComm
         ⟨mem_chart_source E (g y), hy⟩ _))
 
 end RestrictScalars
+
+section InCoordinatesSelf
+
+variable {B F' : Type*} [TopologicalSpace B] [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {W : B → Type*} [∀ y, AddCommMonoid (W y)] [∀ y, Module 𝕜 (W y)]
+  [TopologicalSpace (Bundle.TotalSpace F' W)] [∀ y, TopologicalSpace (W y)] [FiberBundle F' W]
+  [VectorBundle 𝕜 F' W]
+
+/-- A linear map from a tangent space `T_x M` to a fibre `W y` of a vector bundle, read on the
+source in the canonical trivialization at `x` itself and on the target in the trivialization at
+`y₀`, is the map followed by the trivialization at `y₀`: over its own base point, the inverse of
+the canonical trivialization is the identity. -/
+theorem _root_.ContinuousLinearMap.inCoordinates_tangentSpace_source_self (x : M) (y₀ y : B)
+    (ϕ : TangentSpace I x →L[𝕜] W y) :
+    ContinuousLinearMap.inCoordinates E (TangentSpace I) F' W x x y₀ y ϕ =
+      (trivializationAt F' W y₀).continuousLinearMapAt 𝕜 y ∘L ϕ := by
+  ext v
+  simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
+    TauCeti.Manifold.symmL_trivializationAt_self]
+  -- The right side has the tangent space at `x` as its middle space, so `simp` does not rewrite
+  -- it with `comp_apply`.
+  exact (ContinuousLinearMap.comp_apply ..).symm
+
+end InCoordinatesSelf
 
 section InCoordinatesL
 

@@ -10,6 +10,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -147,7 +148,7 @@ the chart source at `y₀`. On that set the trivialization is the derivative of 
 at `y₀` (`TangentBundle.continuousLinearMapAt_trivializationAt`). It is the case `b = (x, ·)`,
 `zf = x`, `D = id` of `contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`, where the inverse
 of the trivialization at `x`, taken over `x` itself, is the identity
-(`TauCeti.Manifold.symmL_trivializationAt_self`). -/
+(`ContinuousLinearMap.inCoordinates_tangentSpace_source_self`). -/
 theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
     (A : DomainDependentHomSection I M IP P n) (x : P) (y₀ : M) :
     ContMDiffOn (M' := EP →L[ℝ] E) I 𝓘(ℝ, EP →L[ℝ] E) n
@@ -163,8 +164,12 @@ theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
     (contMDiffAt_const.prodMk contMDiffAt_id) hD hy
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y' ↦ ?_)).contMDiffWithinAt
   -- The source change, the inverse of the trivialization at `x` taken over `x`, is the identity.
-  ext v
-  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := IP) x v).symm
+  have h' := ContinuousLinearMap.inCoordinates_tangentSpace_source_self (I := IP) (F' := E) x y₀ y'
+    (A.tangentHom (x, y'))
+  rw [ContinuousLinearMap.inCoordinates] at h'
+  dsimp only [id]
+  simp only [ContinuousLinearMap.id_comp]
+  exact h'.symm
 
 section OfTotalSpace
 
