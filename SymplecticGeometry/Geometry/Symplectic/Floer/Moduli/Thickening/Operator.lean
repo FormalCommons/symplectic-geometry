@@ -38,7 +38,8 @@ unperturbed operator when every term vanishes
 particular for an empty family (`cylinderOperatorOfTerms_of_isEmpty`,
 `sphereOperatorOfTerms_of_isEmpty`), and the difference of two operators for the same map and flow
 lines depends only on the differences of the terms (`cylinderOperatorOfTerms_sub`,
-`sphereOperatorOfTerms_sub`).
+`sphereOperatorOfTerms_sub`). On a sphere, the operator is the antilinear part of the differential
+plus the sum of the terms (`sphereOperatorOfTerms_eq_smul`).
 
 ## References
 
@@ -220,6 +221,30 @@ theorem sphereOperatorOfTerms_sub (u : D.punctured → M)
   rw [sphereOperatorOfTerms_def, sphereOperatorOfTerms_def, ← map_sub, add_sub_add_left_eq_sub,
     ← Finset.sum_sub_distrib]
   simp only [map_sub]
+
+/-- **The thickened operator on a sphere as an antilinear part.** For a map `u`, flow lines `ℓ`
+and terms `S`, the thickened operator on a sphere is `½ (L + J ∘ L ∘ j)`, where `L` is the
+differential of `u` on the sphere at `z` plus the sum of the terms, `J` the structure of the flow
+line of the cylinder to which the sphere is attached, at the point of attachment, and `j` the
+structure of the sphere. -/
+theorem sphereOperatorOfTerms_eq_smul (u : D.punctured → M)
+    (ℓ : Fin (D.length + 1) → SimplexFlowLine n) {a : D.V} (ha : a ∉ range D.cylinders)
+    (z : OnePoint ℂ)
+    (S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) :
+    D.sphereOperatorOfTerms σ u ℓ ha z S =
+      (2⁻¹ : ℝ) • ((mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u (D.spherePoint ha y)) z +
+          ∑ α, LinearMap.toContinuousLinearMap (S α)) +
+        (σ.J ((ℓ (D.attachedIndex a)).curve
+          (OnePoint.cylinderCoord (D.attachmentPoint a)).1)).toEndomorphism
+            (u (D.spherePoint ha z)) ∘L
+          (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u (D.spherePoint ha y)) z +
+            ∑ α, LinearMap.toContinuousLinearMap (S α)) ∘L
+          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) := by
+  ext v
+  simp [sphereOperatorOfTerms_def, cauchyRiemannSection_def, complexAntilinearPart_apply,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap, map_sum, smul_add,
+    Finset.smul_sum, Finset.sum_add_distrib]
+  abel
 
 end SymplecticGeometry.Floer.TrajectoryDomain
 
