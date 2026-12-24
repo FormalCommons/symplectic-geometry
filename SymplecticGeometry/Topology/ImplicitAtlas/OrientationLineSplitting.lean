@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linea
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.LinearAlgebra.Pi
 import SymplecticGeometry.RepresentationTheory.SMulOfUnit
 import TauCeti.Algebra.Module.Equiv.Basic
@@ -44,6 +45,8 @@ commutative ring `k`, this file identifies the orientation line `k ⊗ o(E_J)` w
   exchange of the two factors (`Representation.TensorProduct.comm`) and by the scalar unit
   `(-1)^(dim E_I · dim E_(J∖I))` (`Representation.Equiv.smulOfUnit`). It is again an equivalence
   of representations of `Γ_J`, since a scalar commutes with every action.
+* `Representation.orientationSplittingKoszulIso`: its inverse as an isomorphism of `ModuleCat k`
+  out of the monoidal product of the two factors.
 * `Representation.orientationSplittingKoszul_assoc`: its associativity law for `I ⊆ J ⊆ K`, which
   holds without a further sign: both ways of splitting `k ⊗ o(E_K)` into
   `k ⊗ o(E_(K∖J))`, `k ⊗ o(E_(J∖I))` and `k ⊗ o(E_I)` carry the sign `(-1)^(a b + a c + b c)`,
@@ -222,6 +225,48 @@ theorem orientationSplittingKoszul_toLinearEquiv (h : I ⊆ J) :
         LinearEquiv.smulOfUnit ((-1 : kˣ) ^
           (finrank ℝ (∀ α : I, E α) * finrank ℝ (∀ α : (J \ I : Finset A), E α))) :=
   LinearEquiv.ext (orientationSplittingKoszul_apply ρ k h)
+
+open CategoryTheory MonoidalCategory in
+/-- **The inverse of the Koszul-signed splitting as an isomorphism of `k`-modules out of the
+monoidal product**: the inverse of `orientationSplittingKoszul ρ k h`, read as an isomorphism
+`(k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I)) ≅ k ⊗ o(E_J)` in `ModuleCat k` whose source is the monoidal
+product of the two factors. Its precomposition `CategoryTheory.MonoidalClosed.pre` therefore lands
+in `ihom` of that monoidal product, where the currying of internal homs starts. -/
+def orientationSplittingKoszulIso (h : I ⊆ J) :
+    ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A), E α)) ⊗
+        ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I, E α)) ≅
+      ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : J, E α)) :=
+  (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso
+
+/-- `orientationSplittingKoszulIso` is the isomorphism of `k`-modules given by the inverse of the
+linear equivalence underlying `orientationSplittingKoszul`. -/
+theorem orientationSplittingKoszulIso_def (h : I ⊆ J) :
+    orientationSplittingKoszulIso ρ k h =
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso :=
+  (rfl)
+
+/-- The forward map of `orientationSplittingKoszulIso`, as a morphism of `ModuleCat k`, is the
+linear map underlying the inverse of the Koszul-signed splitting `orientationSplittingKoszul`. -/
+theorem orientationSplittingKoszulIso_hom (h : I ⊆ J) :
+    (orientationSplittingKoszulIso ρ k h).hom =
+      ModuleCat.ofHom (orientationSplittingKoszul ρ k h).symm.toIntertwiningMap.toLinearMap :=
+  (rfl)
+
+/-- The forward map of `orientationSplittingKoszulIso` is the inverse of the Koszul-signed
+splitting `orientationSplittingKoszul`. -/
+@[simp]
+theorem orientationSplittingKoszulIso_hom_hom (h : I ⊆ J) :
+    (orientationSplittingKoszulIso ρ k h).hom.hom =
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toLinearMap :=
+  (rfl)
+
+/-- The inverse map of `orientationSplittingKoszulIso` is the Koszul-signed splitting
+`orientationSplittingKoszul`. -/
+@[simp]
+theorem orientationSplittingKoszulIso_inv_hom (h : I ⊆ J) :
+    (orientationSplittingKoszulIso ρ k h).inv.hom =
+      (orientationSplittingKoszul ρ k h).toLinearEquiv.toLinearMap :=
+  (rfl)
 
 /-- **Associativity of the Koszul-signed splitting of orientation lines** for `I ⊆ J ⊆ K`.
 Splitting `k ⊗ o(E_K)` along `I ⊆ K` and then the first factor along `J ∖ I ⊆ K ∖ I`, and
