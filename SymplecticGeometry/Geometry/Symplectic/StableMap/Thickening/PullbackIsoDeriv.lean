@@ -50,10 +50,8 @@ applies it to the perturbation of a thickening datum.
   with no condition near the nodes
   (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`), and the same holds for
   its complex-antilinear part in each direction of the marks
-  (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`;
-  jointly, for a form that vanishes near the nodes,
-  `CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv_comp`),
-  since the change of source coordinates commutes with taking that part.
+  (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`),
+  since taking the antilinear part for `J` at `q` keeps smoothness in `q`.
 * Transport and the group of the chart. Along an unfolding transported by an equality of base
   points the derivative is the one at the image of the point under `eqToHom`
   (`CurveChart.pullbackIsoDeriv_eqRec`). For `γ` in the group of the chart and
@@ -389,43 +387,6 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIso
     (fun _ hq ↦ by simpa using hq)
     ((c.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv w hη z q₀).clm_apply
       contMDiffOn_const)
-
-variable (c w) in
-/-- **The antilinear part of the derivative of the pullback along an unfolding is smooth in the
-point and the target point.** Let `η` be a smooth relative form that vanishes near the nodes. For
-points `z₀` of the normalization of the curve over `b` and `q₀` of `M`, and a direction `v` of the
-space of tuples, the complex-antilinear part, for the complex structure of the component of `z`
-and for `J` at `q`, of the derivative in the marks at `v` of the pullback of `η` at `z` along
-`w.iso y`, for the constant map with value `q`, read on the source in the trivialization of the
-tangent bundle of the normalization at `z₀` and on the target in the trivialization of the
-tangent bundle of `M` at `q₀`, is smooth in `(z, q)` at `(z₀, q₁)` for every `q₁` in the chart
-source at `q₀`.
-
-This follows from `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp` by
-`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, in the namespace
-`TauCeti.SmoothAlmostComplexStructure`, as
-`CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso_comp` does:
-the change of source coordinates near `z₀` is complex linear, so it commutes with taking the
-antilinear part. -/
-theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv_comp
-    (J : SmoothAlmostComplexStructure I M) (hη : η ∈ c.family.smoothRelativeForms I M)
-    (hη' : η ∈ c.family.relativeFormsVanishingNear I M c.family.nodes)
-    (z₀ : Σ i, (c.fibre b).X i) (v : Fin r → ℂ) {q₀ q₁ : M} (hq₁ : q₁ ∈ (chartAt H q₀).source) :
-    ContMDiffAt (M' := ℂ →L[ℝ] F) (𝓘(ℝ, ℂ).prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
-      (fun p : (Σ i, (c.fibre b).X i) × M ↦
-        (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2 ∘L
-          LinearMap.toContinuousLinearMap (complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              ((c.fibre b).X p.1.1)).almostComplexStructureAt p.1.2).toLinearMap
-            (J.almostComplexStructureAt p.2).toLinearMap
-            ((c.pullbackIsoDeriv η w p.1 p.2 v : ℂ →ₗ[ℝ] F) : ℂ →ₗ[ℝ] TangentSpace I p.2)) ∘L
-          (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1)
-      (z₀, q₁) := by
-  simp_rw [← SmoothAlmostComplexStructure.almostComplexStructureAt_ofComplexManifold_sigma]
-  exact J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
-    (continuousAt_fst (p := (z₀, q₁))) contMDiffAt_snd hq₁
-    ((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp w hη hη' z₀ hq₁).clm_apply
-      (contMDiffAt_const (c := v)))
 
 /-! ### Transport of the unfolding and the action of the group of the chart -/
 

@@ -27,8 +27,9 @@ proofs follow those of `StableMap/Thickening/Regular/FrozenTerm.lean`:
 * `SymplecticGeometry.Floer.ThickeningDatum.contMDiff_spherePerturbation_tangentBundle`: the
   perturbation term of a datum on a sphere, at the constant map with value `q`, is smooth in this
   sense, jointly in the point of the sphere and in `q`, by
-  `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle` on the segment and since it
-  vanishes off it; and so is its antilinear part
+  `SymplecticGeometry.CurveChart.contMDiff_pullback_tangentBundle` on the segment, read on every
+  component by `TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle`; and so is its
+  antilinear part
   (`ThickeningDatum.contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle`, by
   `SymplecticGeometry.contMDiff_complexAntilinearPart_tangentBundle`).
   At a point `z` the term depends on the map only through its value at `z`
@@ -57,7 +58,7 @@ proofs follow those of `StableMap/Thickening/Regular/FrozenTerm.lean`:
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup Set Bundle TauCeti TauCeti.NodalGluing
+open AlgebraicTopology HomotopyGroup Set TauCeti TauCeti.NodalGluing
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
@@ -94,16 +95,13 @@ theorem contMDiff_spherePerturbation_tangentBundle (e : α.E)
     ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
       fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
         (⟨p.2, α.spherePerturbation h m e φ (fun _ ↦ p.2) hv p.1.proj p.1.snd⟩ :
-          TangentBundle I M) := by
-  by_cases hvs : v ∈ D.segmentSet a b
-  · refine (α.chart.contMDiff_pullback_tangentBundle
+          TangentBundle I M) :=
+  (TrajectoryDomain.contMDiff_segmentSphereTerm_tangentBundle
+    (fun q ↦ α.chart.pullback (α.perturbation e).val φ fun _ ↦ q)
+    (α.chart.contMDiff_pullback_tangentBundle
       (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
       (α.chart.perturbationForms_le_relativeFormsVanishingNear_nodes (α.perturbation e).property)
-      φ (⟨v, hvs⟩ : D.segmentSet a b)).congr fun p ↦ ?_
-    rw [spherePerturbation_def, TrajectoryDomain.segmentSphereTerm_of_mem _ hvs]
-  · refine ((contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).congr fun p ↦ ?_
-    rw [spherePerturbation_of_notMem _ _ _ _ _ hv hvs]
-    simp only [Function.comp_apply, zeroSection, LinearMap.zero_apply]
+      φ) v).congr fun p ↦ by rw [spherePerturbation_def]
 
 variable (m) in
 /-- **The antilinear part of the perturbation term on a sphere is smooth in the point and the

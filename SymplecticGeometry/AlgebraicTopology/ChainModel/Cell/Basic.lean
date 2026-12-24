@@ -30,7 +30,9 @@ up to isomorphism of cells, generate the chains, and the pseudomanifold conditio
 orientation modules, the incidence signs and the fundamental chains. Nothing here is specific to
 circle actions. Pardon [Pardon2016, §8.7.1] asks the closed strata to be PL manifolds with
 boundary; the pseudomanifold conditions are weaker (see
-`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`).
+`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`), so this class of
+cells is wider than Pardon's (`ERRATA.md`, *Cells of MF-sets are wider than Pardon's PL manifolds
+with cells*).
 
 The **face** `SymplecticGeometry.PLCell.face X s` of a cell `X` at a stratum `s` is the closed
 stratum `X.stratum ⁻¹' Iic s`, triangulated by the restriction of the triangulation of `X` to the
@@ -82,7 +84,9 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
 * `SymplecticGeometry.PLCell.eq_of_stratum_le_of_subcomplex_eq_simplex`: if the subcomplex of a
   stratum is a single vertex, its closed stratum is a point.
-* `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear.
+* `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear;
+  `SymplecticGeometry.PLCell.isPLMap_face_iff`: a map into a face is piecewise linear exactly when
+  its composite with that inclusion is.
 * `SymplecticGeometry.PLCell.Iso.ext`: an isomorphism of cells is determined by its map of
   points.
 
@@ -444,6 +448,13 @@ theorem isStratification_face :
 theorem isPLMap_face_val :
     (X.face s).triangulation.IsPLMap X.triangulation (Subtype.val : X.face s → X) :=
   X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) (X.preimage_Iic s)
+
+/-- A map into the face of `X` at `s` is piecewise linear exactly when its composite with the
+inclusion of the face into `X` is piecewise linear. -/
+theorem isPLMap_face_iff {N : Type*} [TopologicalSpace N] {r : OrderedTriangulation N}
+    {f : N → X.face s} :
+    r.IsPLMap (X.face s).triangulation f ↔ r.IsPLMap X.triangulation (Subtype.val ∘ f) :=
+  X.triangulation.isPLMap_restrict_right_iff (X.subcomplex_le s) (X.preimage_Iic s)
 
 /-- The inclusion of the face of `X` at `s` into `X` maps the stratum of index `t` of the face
 onto the stratum of index `t` of `X`. -/

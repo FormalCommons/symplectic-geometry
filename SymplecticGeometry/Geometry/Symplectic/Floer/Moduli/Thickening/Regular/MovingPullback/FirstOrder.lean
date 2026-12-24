@@ -146,19 +146,18 @@ theorem contDiff_displacement (z : x.domain.punctured) : ContDiff ℝ (⊤ : ℕ
 
 /-- **The velocity of the displacement of a variation.** At a point `z` of the punctured domain,
 the displacement `v.displacement z` has velocity at `0` the pair of the velocity of
-`τ ↦ v.u τ z`, read as a vector of `E`, and the velocity of the simplex coordinate of
-`v.flowLine τ` at `z`. -/
+`τ ↦ v.u τ z` (`Variation.mapVariation`), read as a vector of `E`, and the velocity of the
+simplex coordinate of `v.flowLine τ` at `z`. -/
 theorem hasDerivAt_displacement (z : x.domain.punctured) :
     HasDerivAt (v.displacement z)
-      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1,
-        deriv (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z) 0) 0 := by
+      (v.mapVariation z, deriv (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z) 0) 0 := by
   have hu : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 :=
     (v.contMDiff_u_apply z).mdifferentiableAt (by simp)
   have hs : DifferentiableAt ℝ (fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z) 0 :=
     (v.contDiff_simplexCoord_flowLine_apply z).differentiable (by simp) 0
-  have hD : HasDerivAt (fun τ ↦ chartDisplacement I (x.u z) (v.u τ z))
-      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1) 0 :=
-    hasFDerivAt_iff_hasDerivAt.1 (hasMFDerivAt_iff_hasFDerivAt.1
+  have hD : HasDerivAt (fun τ ↦ chartDisplacement I (x.u z) (v.u τ z)) (v.mapVariation z) 0 := by
+    rw [mapVariation_eq_mfderiv]
+    exact hasFDerivAt_iff_hasDerivAt.1 (hasMFDerivAt_iff_hasFDerivAt.1
       (hasMFDerivAt_chartDisplacement_comp I hu (by rw [u_zero])))
   refine (hD.prodMk (hs.hasDerivAt.sub_const (x.domain.simplexCoord x.flowLine z)))
     |>.congr_of_eventuallyEq (.of_forall fun τ ↦ ?_)
@@ -178,8 +177,6 @@ theorem mfderiv_faceMap_apply_one (α : A) (z : x.domain.punctured) :
       x.markDisplacement α z (mfderiv 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (v.displacement z) 0 1) := by
   set L := simplexFaceRetract α.val.fst.val.e
   set s := fun τ ↦ x.domain.simplexCoord (v.flowLine τ) z
-  have hu : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 :=
-    (v.contMDiff_u_apply z).mdifferentiableAt (by simp)
   have hs : DifferentiableAt ℝ s 0 :=
     (v.contDiff_simplexCoord_flowLine_apply z).differentiable (by simp) 0
   -- the affine map `L` is its linear part plus a constant
@@ -187,28 +184,32 @@ theorem mfderiv_faceMap_apply_one (α : A) (z : x.domain.punctured) :
     (L.linear.toContinuousLinearMap.hasFDerivAt.add_const (L 0)).congr_of_eventuallyEq
       (.of_forall fun y ↦ congrFun L.decomp y)
   have hP : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, E × (Fin n → ℝ)) (v.displacement z) 0
-      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E).prod (fderiv ℝ s 0)) :=
+      (((1 : ℝ →L[ℝ] ℝ).smulRight (v.mapVariation z)).prod (fderiv ℝ s 0)) :=
     hasMFDerivAt_iff_hasFDerivAt.2 ((v.hasDerivAt_displacement z).hasFDerivAt.congr_fderiv
       (ContinuousLinearMap.ext_ring (by
         simp only [ContinuousLinearMap.toSpanSingleton_apply, one_smul]
         -- `ContinuousLinearMap.prod_apply` cannot be rewritten at, since the first factor is a
-        -- map to `TangentSpace I (x.u z)`, a synonym of `E`; it holds by definition
-        exact Prod.ext rfl fderiv_apply_one_eq_deriv.symm)))
+        -- map to `TangentSpace I (x.u z)`, a synonym of `E`; it is applied factor by factor
+        exact Prod.ext (one_smul ℝ _).symm fderiv_apply_one_eq_deriv.symm)))
   have hF : HasMFDerivAt 𝓘(ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin α.val.fst.val.k → ℝ)))
       (fun τ ↦ (v.u τ z, (x.domain.cylinderCoord z).2, L (s τ))) 0
-      ((mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0).prod
+      (((1 : ℝ →L[ℝ] ℝ).smulRight (v.mapVariation z)).prod
         ((0 : ℝ →L[ℝ] ℝ).prod (L.linear.toContinuousLinearMap ∘L fderiv ℝ s 0))) :=
-    hu.hasMFDerivAt.prodMk ((hasMFDerivAt_const _ _).prodMk
+    (v.hasMFDerivAt_u_apply z).prodMk ((hasMFDerivAt_const _ _).prodMk
       ((hL _).comp 0 hs.hasFDerivAt).hasMFDerivAt)
   rw [hP.mfderiv, show (fun τ ↦ x.domain.faceMap (v.u τ)
       (x.domain.simplexCoord (v.flowLine τ)) α.val.fst.val.e z) =
     fun τ ↦ (v.u τ z, (x.domain.cylinderCoord z).2, L (s τ)) from
       funext fun τ ↦ TrajectoryDomain.faceMap_def _ _ _ _ _, hF.mfderiv]
-  refine Eq.trans ?_ (x.markDisplacement_apply α z (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 1)
-    (fderiv ℝ s 0 1)).symm
-  -- both sides are `(a, 0, L b)` up to `ContinuousLinearMap.prod_apply` and the coercion of
-  -- `L.linear` to a continuous linear map, which hold by definition
-  rfl
+  have h1 : ((1 : ℝ →L[ℝ] ℝ).smulRight (v.mapVariation z)).prod (fderiv ℝ s 0) (1 : ℝ) =
+      (v.mapVariation z, fderiv ℝ s 0 1) := by
+    simp
+  refine Eq.trans ?_ ((congrArg (x.markDisplacement α z) h1).trans
+    (x.markDisplacement_apply α z (v.mapVariation z) (fderiv ℝ s 0 1))).symm
+  -- both sides are `(a, 0, L b)`, the first factor by `one_smul`, and the others up to
+  -- `ContinuousLinearMap.prod_apply` and the coercion of `L.linear` to a continuous linear map,
+  -- which hold by definition
+  exact Prod.ext (one_smul ℝ (v.mapVariation z)) rfl
 
 /-! ### The continued marks and the followed marks -/
 

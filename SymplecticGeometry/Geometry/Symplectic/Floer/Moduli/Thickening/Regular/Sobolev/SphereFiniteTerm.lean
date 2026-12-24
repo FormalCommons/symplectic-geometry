@@ -153,13 +153,10 @@ the extra marks of a datum `α` (`Variation.markVelocity v α`, the velocity at 
 by `Variation.hasMFDerivAt_markDirection`) is the linear map `markVelocity x α` applied to the
 variation of `v.u` at the extra marks and to `deriv v.c 0`. -/
 theorem Variation.markVelocity_eq (v : x.Variation) (α : A) :
-    v.markVelocity α =
-      x.markVelocity α (fun z ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1,
-        deriv v.c 0) := by
+    v.markVelocity α = x.markVelocity α (fun z ↦ v.mapVariation z, deriv v.c 0) := by
   funext k
   rw [v.markVelocity_apply, (v.hasDerivAt_displacement_simplexCoordDeriv _).deriv]
-  exact (x.markVelocity_apply α (fun z ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z) 0 : ℝ →L[ℝ] E) 1)
-    (deriv v.c 0) k).symm
+  exact (x.markVelocity_apply α (fun z ↦ v.mapVariation z) (deriv v.c 0) k).symm
 
 /-! ### The finite term on a sphere -/
 
@@ -315,8 +312,7 @@ theorem Variation.sectionDeriv_sphereOperatorOfTerms_regSphereTerm_eq (v : x.Var
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (x.sphereFrozenTerm ha x.e) ξ z ζ))
         (x.sphereFiniteTerm w ha z
-          ((fun z' ↦ (mfderiv 𝓘(ℝ) I (fun τ ↦ v.u τ z') 0 : ℝ →L[ℝ] E) 1, deriv v.c 0),
-            deriv v.e 0) ζ) := by
+          ((fun z' ↦ v.mapVariation z', deriv v.c 0), deriv v.e 0) ζ) := by
   have hu : ContinuousAt (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
     (v.contMDiff_u_apply (x.domain.spherePoint ha z)).continuous.continuousAt
   -- At the point, the operator is the frozen operator plus the antilinear parts of the mark

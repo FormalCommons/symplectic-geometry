@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Continuation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The points sent into a divisor by a variation, read on a cylinder
@@ -157,9 +158,8 @@ theorem exists_continuation_extraMark_cylinder_mem_markNbhd (v : x.Variation)
       (by rw [Function.comp_apply, hη₀, hP₀]) (hP₀ ▸ hN) (hev.mono fun _ h ↦ h.2)]
       with τ hτ hτM
     exact ⟨hτ.1.contDiffAt, hτM⟩
-  · have hd : mfderiv 𝓘(ℝ) 𝓘(ℝ, ℝ × ℝ) η 0 1 = deriv η 0 := by
-      rw [mfderiv_eq_fderiv]
-      exact fderiv_apply_one_eq_deriv (𝕜 := ℝ)
+  · have hd : mfderiv 𝓘(ℝ) 𝓘(ℝ, ℝ × ℝ) η 0 1 = deriv η 0 :=
+      (mfderiv_eq_fderiv_apply η 0 1).trans (fderiv_apply_one_eq_deriv (F := ℝ × ℝ))
     exact hf0 ▸ hd ▸ hder 1
 
 end Variation

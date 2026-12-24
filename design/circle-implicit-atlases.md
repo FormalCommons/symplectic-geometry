@@ -15,7 +15,7 @@ resolution.
 
 Sources: Pardon [Pardon2016], §8 (Definitions 8.2.1, 8.3.1, 8.4.2, Lemmas
 8.1.2–8.1.4, 8.5.1, Proposition 8.5.2, Theorems 8.5.3, 8.6.1, Corollary
-8.6.2, §8.7 with Lemmas 8.7.4, 8.7.6, Proposition 8.7.11 and Theorem
+8.6.2, §8.7 with Lemmas 8.7.7, 8.7.10, Proposition 8.7.11 and Theorem
 8.7.13), and Appendix A.5 (Lemma A.5.5) for purity; A. Dress, *Zur
 Spektralsequenz von Faserungen*, Invent. Math. 3 (1967), 172–178, which
 Pardon's own model of equivariant chains follows and this design does not
@@ -285,7 +285,7 @@ choices.
   carry a coherent orientation. This gives the orientation module of each
   stratum, free of rank one, the incidence signs and the relation between
   them that makes $d^2=0$, and the fundamental chains of Pardon's proof of
-  Lemma 8.7.4; the vertex order makes the simplices singular simplices.
+  Lemma 8.7.7; the vertex order makes the simplices singular simplices.
 - **Why not `TauCeti.PLStructure`.** A `PLStructure` asks that the
   triangulating complex be a combinatorial manifold: every vertex link is
   a combinatorial sphere or ball. Pardon's proofs never use links, and
@@ -308,7 +308,7 @@ choices.
   a subcomplex come from Tau Ceti's theorems on geometric complexes (*What
   there is*), applied to the realization of `K` in `ι → ℝ`, where
   barycentric coordinates live. These are the triangulations that
-  Pardon's proof of Lemma 8.7.4 uses.
+  Pardon's proof of Lemma 8.7.7 uses.
 - **Products, and where strict associativity lives.** The product of
   cells `M` and `M'` is `M × M'`, triangulated by
   `AbstractSimplicialComplex.orderedProdLex` on `ι ×ₗ ι'` through
@@ -316,7 +316,7 @@ choices.
   lexicographic order is linear and agrees with the coordinatewise one on
   the chains that are the faces. Simplices are the full complexes on
   `Fin (n + 1)`, and the cylinders $M\times[0,1]$ of Pardon's proof of
-  Lemma 8.7.4 are products with the standard $1$-simplex whose top end is
+  Lemma 8.7.7 are products with the standard $1$-simplex whose top end is
   stratified by the simplices of `K`. The model circle is
   `AddCircle (1 : ℝ)`, triangulated by the boundary of the standard
   $2$-simplex through the parametrization that is affine on each third,
@@ -361,7 +361,7 @@ choices.
   $(BS^1)_\mathcal Y$ be a union of compact polyhedra and the maps to it PL,
   and approximates singular simplices by PL ones. Here the maps to
   $(ES^1)_\mathcal Y$ are only continuous. The standard simplicial
-  $S^1$-MF-set of the proof of Lemma 8.7.6 is indexed by the continuous maps
+  $S^1$-MF-set of the proof of Lemma 8.7.10 is indexed by the continuous maps
   $f:\Delta^n\to(ES^1)_\mathcal Y/S^1$, and its generator over $f$ is the
   $S^1$-cell over $\Delta^n$ with a lift of $f$, chosen by induction on
   $n$: over $\partial\Delta^n$ the generators of the faces, glued along
@@ -415,8 +415,8 @@ records.
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
 | `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
-| `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
-| `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
+| `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.7) |
+| `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.10) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
 | `AlgebraicTopology/FlowCategory/Circle/Partition.lean` | the doubled atlas of a partition into closed invariant parts, and the invariance of $\mathbb H$ under it |
 | `AlgebraicTopology/FlowCategory/Circle.lean` | the five resolutions and the isomorphism $\mathbb H(\mathcal X)\cong\mathbb H(\mathcal X^0)$ |
@@ -622,7 +622,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   from `PLCell.prodAssoc`, `PLCell.prodComm` and the transport of
   orientations of `ChainModel/IsoOrientation/Prod.lean`.
 - `MFSet.IsSaturated` (in `ChainModel/MFSet/Saturated.lean`),
-  `MFSet.exists_saturated_embedding`, and `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.4), canonical: it does
+  `MFSet.exists_saturated_embedding`, and `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.7), canonical: it does
   not depend on the morphism from the simplicial MF-set.
 
 ### `AlgebraicTopology/ChainModel/CircleMFSet.lean`
@@ -654,7 +654,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   occurs), `exists_saturated_embedding` (through
   `TauCeti.MilnorTotalSpace`, as in Decision 3), the standard simplicial
   $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
-  8.7.6): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
+  8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
   with the transfer inducing $\pi^!$ on homology.
 
 ### `AlgebraicTopology/FlowCategory/ChainModel.lean`
@@ -746,13 +746,17 @@ any atlas, as in the plan; the plan's part 2 is Pardon's
 $\pi_*[X]^{\rm vir}=0$ in degree $d$, where the class lives. Pardon's chain
 model (Dress's) is replaced by Decision 1. Decision 3 keeps his MF-sets and
 $S^1$-MF-sets, takes as cells triangulated compact spaces whose strata
-have only the pseudomanifold properties that his proofs of Lemmas 8.7.4
-and 8.7.6 use, takes only trivial circle bundles as $S^1$-cells, and puts
+have only the pseudomanifold properties that his proofs of Lemmas 8.7.7
+and 8.7.10 use, takes only trivial circle bundles as $S^1$-cells, and puts
 no PL structure on the universal spaces; the plan allows another
 strictly associative model in place of the adapted ones. The wider class
-of cells makes saturation, and Lemmas 8.7.4 and 8.7.6 as the library
+of cells makes saturation, and Lemmas 8.7.7 and 8.7.10 as the library
 states them, not comparable with Pardon's, which `ERRATA.md` records
-(*Cells of MF-sets are wider than Pardon's PL manifolds with cells*).
+(*Cells of MF-sets are wider than Pardon's PL manifolds with cells*). The
+trivial circle bundles make the saturation of $S^1$-MF-sets ask, over
+each base, only for the trivial bundle, where Pardon's asks for every
+bundle pulled back from $(BS^1)_\mathcal Y$, which `ERRATA.md` records
+too (*Circle cells of $S^1$-MF-sets are trivial circle bundles*).
 
 ## What it uses
 

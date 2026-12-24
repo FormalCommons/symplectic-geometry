@@ -22,9 +22,9 @@ into the cells of a family at equal indices.
 An isomorphism of cells `f : X ⟶ Y` maps the closed stratum of `s` onto that of `f.idxIso s`, so
 it restricts to an isomorphism of faces `PLCell.Iso.face f s : X.face s ⟶ Y.face (f.idxIso s)`.
 Its map of points is that of `f`, and its map of indices is that of `f`, restricted to
-`Set.Iic s`. The restriction is piecewise linear by
-`OrderedTriangulation.isPLMap_restrict_right_iff`, since its composite with the inclusion of the
-face of `Y` is the composite of `f` with the inclusion of the face of `X`.
+`Set.Iic s`. The restriction is piecewise linear by `PLCell.isPLMap_face_iff`, since its
+composite with the inclusion of the face of `Y` is the composite of `f` with the inclusion of the
+face of `X`.
 
 Faces of isomorphisms are compatible with identities, inverses and composites
 (`PLCell.Iso.face_id`, `PLCell.Iso.face_inv`, `PLCell.Iso.face_comp`), with the face of the
@@ -118,9 +118,7 @@ def face (f : X ⟶ Y) (s : X.Idx) : X.face s ⟶ Y.face (Iso.idxIso f s) where
         rw [OrderedTriangulation.PLHomeomorph.coe_toHomeomorph, coe_toPLHomeomorph, mem_preimage,
           mem_preimage, mem_Iic, mem_Iic, stratum_apply, OrderIso.le_iff_le]
       -- The composite with the inclusion of the face of `Y` is `f` on the face of `X`.
-      isPLMap := (OrderedTriangulation.isPLMap_restrict_right_iff _ (Y.subcomplex_le _)
-        (Y.preimage_Iic _)).mpr <|
-        f.isPLMap.comp isPLMap_face_val }
+      isPLMap := isPLMap_face_iff.mpr <| f.isPLMap.comp isPLMap_face_val }
   idxIso :=
     { toFun t := ⟨f.idxIso t.val, f.idxIso.monotone t.property⟩
       invFun t := ⟨f.idxIso.symm t.val, f.idxIso.symm_apply_le.mpr t.property⟩
