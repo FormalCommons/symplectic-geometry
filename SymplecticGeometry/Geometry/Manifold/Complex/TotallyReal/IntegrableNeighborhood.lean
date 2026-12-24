@@ -1008,9 +1008,7 @@ theorem isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff
   have hdv (v : ι → ℝ) : mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, ι → ℂ) (h.subtype hhS) ⟨_, hxS⟩
       (Complex.piOfRealCLM ι v) = ρ' v := by
     refine (Diffeomorph.mfderiv_subtype_apply h hhS _ _).trans ?_
-    rw [mfderiv_eq_fderiv, hd]
-    -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` by definition.
-    rfl
+    exact (mfderiv_eq_fderiv_apply _ _ _).trans (by rw [hd, ContinuousLinearMap.comp_apply])
   rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
     SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
     SmoothAlmostComplexStructure.isMaximalTotallyReal_pullback_iff]
@@ -1267,9 +1265,7 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
     refine (DFunLike.congr_fun ((e.subtype hhS).mfderivToContinuousLinearEquiv_coe (by simp)
       (x := ⟨E x, hxS⟩)) v).trans ?_
     refine (Diffeomorph.mfderiv_subtype_apply e hhS _ _).trans ?_
-    rw [mfderiv_eq_fderiv]
-    -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` by definition.
-    rfl
+    exact mfderiv_eq_fderiv_apply _ _ _
   have hre : Complex.piReCLM ι (E x) = x := by
     ext i
     simp [E, Complex.piReCLM_apply, Complex.piOfRealCLM_apply]
