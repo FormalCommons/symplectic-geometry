@@ -160,6 +160,8 @@ theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     -- The image of `g` under `f'.comp f` is its image under `f` and then `f'`, by definition.
     rfl
 
+-- The differential sums over the strata of codimension one of a cell; this makes them a `Fintype`.
+attribute [local instance] PLCell.fintypeCodimOne in
 /-- The maps of chains induced by a continuous map commute with the differential, since taking
 the faces of a generator commutes with its image under the map. -/
 theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :

@@ -131,10 +131,11 @@ theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W) (g : Y.Ge
 
 /-- The image under a morphism of MF-sets of the image of a generator under a continuous map is
 the image under the continuous map of its image. -/
+@[simp]
 theorem pushforward_postcomp {X' : Type*} [TopologicalSpace X'] {n : ℕ} (f : Y ⟶ Z)
     (h : C(X, X')) (g : Y.Generator X n) :
     (g.postcomp h).pushforward f = (g.pushforward f).postcomp h :=
-  (rfl)
+  rfl
 
 /-- The image under `f` of the face of a generator `g` at `s`, and the face of the image of `g`
 at `(f.iso g.idx).idxIso s`, have the same map, through the isomorphism `eqToHom` of cells along

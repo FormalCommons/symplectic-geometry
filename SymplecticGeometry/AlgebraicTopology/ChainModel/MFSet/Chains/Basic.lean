@@ -307,13 +307,11 @@ theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ}
   classical
   exact DirectSum.linearMap_ext ℤ fun g => by simpa [intChainsLof_def] using h g
 
-section Differential
+-- The differential sums over the strata of codimension one of a cell, here and in the section on
+-- chains with coefficients; this makes them a `Fintype`.
+attribute [local instance] PLCell.fintypeCodimOne
 
-/-- The strata of codimension one of a cell, over which the differential sums, form a finite type,
-since a cell has finitely many strata. -/
-noncomputable instance _root_.SymplecticGeometry.PLCell.fintypeCodimOne (C : PLCell.{u}) :
-    Fintype {s : C.Idx // C.dim ⊤ = C.dim s + 1} :=
-  Fintype.ofFinite _
+section Differential
 
 variable (Y X) in
 /-- The **differential** of the chains of an MF-set over `ℤ`, from degree `n + 1` to degree `n`:
