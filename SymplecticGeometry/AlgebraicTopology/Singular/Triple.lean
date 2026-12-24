@@ -41,6 +41,8 @@ along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
   triple is natural in the coefficients;
   `TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality` is its form for nested
   subsets.
+* `TauCeti.TopTriple.singularHomologyδ_comp_singularHomologyCongrDegreeIso_hom`: the connecting
+  morphism of a triple commutes with the changes of degree `TopPair.singularHomologyCongrDegreeIso`.
 * `TauCeti.TopTriple.singularHomologyδOfSubset_naturality`: the connecting morphism of triples of
   nested subsets is natural along the map of triples `TauCeti.TopTriple.ofSubsetMap` given by a
   continuous map.
@@ -166,6 +168,26 @@ lemma singularHomologyδOfSubset_coefficient_naturality (n m : ℕ) (hm : m + 1 
   (ofSubset h).singularHomologyδ_coefficient_naturality φ n m hm
 
 end Coefficient
+
+section CongrDegree
+
+variable (T : TopTriple.{w})
+
+/-- The connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` of a triple `(X, A, B)` commutes with the
+identifications `TopPair.singularHomologyCongrDegreeIso` of the homologies in equal degrees: for
+`n = n'` and `m = m'`, the connecting morphism in degrees `(n, m)` followed by the change of
+degree along `m = m'` is the change of degree along `n = n'` followed by the connecting morphism
+in degrees `(n', m')`. -/
+@[reassoc, elementwise nosimp]
+lemma singularHomologyδ_comp_singularHomologyCongrDegreeIso_hom {n m n' m' : ℕ}
+    (hm : m + 1 = n) (hm' : m' + 1 = n') (hn : n = n') (hmm : m = m') :
+    T.singularHomologyδ R n m hm ≫ ((innerPair.obj T).singularHomologyCongrDegreeIso R hmm).hom =
+      ((outerPair.obj T).singularHomologyCongrDegreeIso R hn).hom ≫
+        T.singularHomologyδ R n' m' hm' := by
+  subst hn hmm
+  simp
+
+end CongrDegree
 
 section Naturality
 

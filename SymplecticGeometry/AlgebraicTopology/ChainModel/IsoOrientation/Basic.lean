@@ -10,6 +10,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 
 /-!
 # Transport of orientation modules along isomorphisms of cells
@@ -82,7 +84,9 @@ The homeomorphism of `e` maps this triple to the triple of `e.idxIso t < e.idxIs
 (`SymplecticGeometry.PLCell.Iso.lowerStrataTripleHom`), compatibly with the maps of pairs of
 closed strata and their inclusions, so the naturality of connecting morphisms of triples
 (`TauCeti.TopTriple.singularHomologyδ_naturality`) carries the incidence map of `X` to that of
-`Y`.
+`Y`. The dimensions of the strata of `X` and of `Y` agree only propositionally: the changes of
+degree pass the connecting morphism of the triple of `Y` by
+`TauCeti.TopTriple.singularHomologyδ_comp_singularHomologyCongrDegreeIso_hom`.
 
 ## Main definitions
 
@@ -638,37 +642,31 @@ theorem orientationEquiv_incidence (e : X ⟶ Y) {t s : X.Idx} {t' s' : Y.Idx}
     TopPair.singularHomologyCongrDegreeIso_inv, TopPair.singularHomologyCongrDegreeIso_inv,
     eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
     LinearMap.id_apply]
-  -- The degrees of `X` and of `Y` agree only propositionally: generalize them, then move the
-  -- connecting morphism of `X` to that of `Y` by naturality along `e.lowerStrataTripleHom`.
-  have key : ∀ (a b : ℕ) (ha : X.dim s = a) (hb : X.dim t = b) (hab : b + 1 = a),
-      (TopPair.singularHomologyMap (Y.closedStratumPairToLowerStrataPair hts')
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) b).hom
-        ((TopPair.singularHomologyMap (e.closedStratumPairHom ht)
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) b).hom
-          (((X.closedStratumPair t).singularHomologyCongrDegreeIso
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hb).hom.hom
-            (X.orientationEquivSingularHomology t (X.incidence hts hdim z)))) =
-      ((Y.lowerStrataTriple t' s').singularHomologyδ (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          a b hab).hom
-        ((TopPair.singularHomologyMap (e.closedStratumPairHom hs)
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) a).hom
-          (((X.closedStratumPair s).singularHomologyCongrDegreeIso
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ha).hom.hom
-            (X.orientationEquivSingularHomology s z))) := by
-    rintro _ _ rfl rfl hab
-    have hnat := TopTriple.singularHomologyδ_naturality (e.lowerStrataTripleHom ht hs)
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (X.dim t) hab
-    rw [outerPair_map_lowerStrataTripleHom] at hnat
-    rw [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_hom,
-      eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
-      LinearMap.id_apply, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ← TopPair.singularHomologyMap_comp,
-      ← closedStratumPairToLowerStrataPair_comp_innerPair_map e ht hs hts hts',
-      TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
-      ← lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology hts hdim z,
-      ← LinearMap.comp_apply, ← ModuleCat.hom_comp, hnat, ModuleCat.hom_comp,
-      LinearMap.comp_apply]
-  exact key _ _ hsd htd hdim'.symm
+  -- The degrees of `X` and of `Y` agree only propositionally: move the changes of degree of both
+  -- sides past the maps of pairs and the connecting morphism, then move the connecting morphism of
+  -- `X` to that of `Y` by naturality along `e.lowerStrataTripleHom`.
+  rw [← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+    ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+    ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply]
+  -- The pairs of `Y.lowerStrataTriple t' s'` are `Y.closedStratumPair s'` and
+  -- `Y.lowerStrataPair t' s'` only up to unfolding, so `rw` does not find the changes of degree
+  -- of the connecting morphism: `Eq.trans` and `congrArg` match them up to definitional equality.
+  refine Eq.trans (congrArg _ ?_)
+    (TopTriple.singularHomologyδ_comp_singularHomologyCongrDegreeIso_hom_apply
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.lowerStrataTriple t' s') hdim.symm
+      hdim'.symm hsd htd ((TopPair.singularHomologyMap (e.closedStratumPairHom hs)
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s)).hom
+        (X.orientationEquivSingularHomology s z)))
+  have hnat := TopTriple.singularHomologyδ_naturality (e.lowerStrataTripleHom ht hs)
+    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (X.dim t) hdim.symm
+  rw [outerPair_map_lowerStrataTripleHom] at hnat
+  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    ← TopPair.singularHomologyMap_comp,
+    ← closedStratumPairToLowerStrataPair_comp_innerPair_map e ht hs hts hts',
+    TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+    ← lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology hts hdim z,
+    ← LinearMap.comp_apply, ← ModuleCat.hom_comp, hnat, ModuleCat.hom_comp,
+    LinearMap.comp_apply]
 
 /-- **Transport of orientation modules commutes with incidence**, as an equality of linear
 isomorphisms `X.orientation s ≃ₗ[ℤ] Y.orientation t'`: the incidence map of `X` from `s` to `t`

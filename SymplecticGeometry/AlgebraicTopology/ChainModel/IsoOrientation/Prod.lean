@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.ProdCross
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.StaircaseProd
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # Transport of product orientations along isomorphisms of products of cells
@@ -60,8 +61,11 @@ identification of the product of the pairs of `s` and `t` with the pair of `(s, 
 (`SymplecticGeometry.PLCell.prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod`), and the
 cross product of pairs is natural in maps of pairs of nested subsets
 (`TopCat.singularHomologyCrossRelPair_ofInclusion_naturality`). Since the dimensions of the strata
-of `X` and of `X'` agree only propositionally, the comparison generalizes the degrees. No sign
-appears.
+of `X` and of `X'` agree only propositionally, the changes of degree
+`TopPair.singularHomologyCongrDegreeIso` are moved past the maps of pairs, the change of
+coefficients and the cross product
+(`TopCat.singularHomologyCrossRelPair_comp_singularHomologyCongrDegreeIso_hom`), so that the
+comparison takes place in the degrees of the strata of `X` and `Y`. No sign appears.
 
 ## Main results
 
@@ -273,72 +277,41 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
     (Iso.prod_idxIso_apply_mk f g s t).trans (Prod.ext hs ht)
   have hdX : X.dim s = X'.dim s' := by rw [← hs, dim_idxIso]
   have hdY : Y.dim t = Y'.dim t' := by rw [← ht, dim_idxIso]
+  have hn : (X.prod Y).dim (s, t) = (X'.prod Y').dim (s', t') := by
+    rw [prod_dim, prod_dim, hdX, hdY]
   apply ((X'.prod Y').orientationEquivSingularHomology (s', t')).injective
-  rw [orientationEquivSingularHomology_orientationEquiv _ h
-      (show (X.prod Y).dim (s, t) = (X'.prod Y').dim (s', t') by rw [prod_dim, prod_dim, hdX, hdY])
-      rfl,
+  rw [orientationEquivSingularHomology_orientationEquiv _ h hn rfl,
     orientationEquivSingularHomology_orientationProd_tmul,
     orientationEquivSingularHomology_orientationProd_tmul,
     orientationEquivSingularHomology_orientationEquiv f hs hdX rfl,
     orientationEquivSingularHomology_orientationEquiv g ht hdY rfl]
   simp only [TopPair.singularHomologyCongrDegreeIso_inv, eqToHom_refl, ModuleCat.hom_id,
     LinearMap.id_apply]
-  -- The degrees of the strata of `X`, `Y` and of `X'`, `Y'` agree only propositionally:
-  -- generalize those of `X'` and `Y'`, then compare the two sides in a common degree.
-  have key : ∀ (p q n : ℕ) (hp : X.dim s = p) (hq : Y.dim t = q)
-      (hn : (X.prod Y).dim (s, t) = n) (hpq : p + q = n),
-      (TopPair.singularHomologyMap ((f.prod g).closedStratumPairHom h)
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) n).hom
-        ((((X.prod Y).closedStratumPair (s, t)).singularHomologyCongrDegreeIso
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hn).hom.hom
-          ((TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X.stratum ⁻¹' Iic s))
-              (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s))
-              (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
-              ((X.prod Y).dim (s, t)) rfl ≫
-            TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
-            TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _).hom
-            ((TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
-                  (preimage_mono (f := X.stratum) Iio_subset_Iic_self)).inv
-                  (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s)).hom
-                (X.orientationEquivSingularHomology s x) ⊗ₜ
-              (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y)
-                  (preimage_mono (f := Y.stratum) Iio_subset_Iic_self)).inv
-                  (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t)).hom
-                (Y.orientationEquivSingularHomology t y)))) =
-      (TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X'.stratum ⁻¹' Iic s'))
-          (TopCat.of ↥(Y'.stratum ⁻¹' Iic t')) (Subtype.val ⁻¹' (X'.stratum ⁻¹' Iio s'))
-          (Subtype.val ⁻¹' (Y'.stratum ⁻¹' Iio t')) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) p q n hpq ≫
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
-        TopPair.singularHomologyMap (X'.prodClosedStratumPairIso Y' s' t').hom
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _).hom
-        ((TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X')
-              (preimage_mono (f := X'.stratum) Iio_subset_Iic_self)).inv
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) p).hom
-            ((TopPair.singularHomologyMap (f.closedStratumPairHom hs)
-                (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) p).hom
-              (((X.closedStratumPair s).singularHomologyCongrDegreeIso
-                  (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hp).hom.hom
-                (X.orientationEquivSingularHomology s x))) ⊗ₜ
-          (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y')
-              (preimage_mono (f := Y'.stratum) Iio_subset_Iic_self)).inv
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) q).hom
-            ((TopPair.singularHomologyMap (g.closedStratumPairHom ht)
-                (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) q).hom
-              (((Y.closedStratumPair t).singularHomologyCongrDegreeIso
-                  (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hq).hom.hom
-                (Y.orientationEquivSingularHomology t y)))) := by
-    rintro _ _ _ rfl rfl rfl _
-    simp only [TopPair.singularHomologyCongrDegreeIso_hom, eqToHom_refl, ModuleCat.hom_id,
-      LinearMap.id_apply]
-    have hmor := ConcreteCategory.congr_hom
-      (Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod f g hs ht)
-      (X.orientationEquivSingularHomology s x ⊗ₜ Y.orientationEquivSingularHomology t y)
-    simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hmor
-    exact hmor
-  exact key _ _ _ hdX hdY _ rfl
+  -- The degrees of the strata of `X`, `Y` and of `X'`, `Y'` agree only propositionally: move the
+  -- changes of degree of both sides past the maps of pairs, the cross product and the change of
+  -- coefficients, then compare the two sides in the degrees of `X` and `Y`.
+  -- `R'` is given below so that the coefficients of the change of degree are written as those of
+  -- the map of pairs after it; they are the monoidal unit `𝟙_ (ModuleCat (ULift ℤ))` only by
+  -- definition, so `rw` would not match the two forms.
+  conv_lhs => rw [← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply]
+  conv_rhs =>
+    rw [← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+      ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+      ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+      ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
+      ← ModuleCat.MonoidalCategory.tensorHom_tmul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+      ← TopCat.singularHomologyCrossRelPair_comp_singularHomologyCongrDegreeIso_hom_assoc
+        (n := (X.prod Y).dim (s, t)) (h := rfl) (hn := hn),
+      ← TopPair.singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_hom_assoc
+        (R' := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)),
+      ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom, ← Category.assoc,
+      ← Category.assoc, ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
+  refine congrArg _ ?_
+  have hmor := ConcreteCategory.congr_hom
+    (Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod f g hs ht)
+    (X.orientationEquivSingularHomology s x ⊗ₜ Y.orientationEquivSingularHomology t y)
+  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hmor
+  exact hmor
 
 /-- **Product orientations and products of isomorphisms of cells.** For isomorphisms of cells
 `f : X ⟶ X'` and `g : Y ⟶ Y'` with `f.idxIso s = s'` and `g.idxIso t = t'`, the product

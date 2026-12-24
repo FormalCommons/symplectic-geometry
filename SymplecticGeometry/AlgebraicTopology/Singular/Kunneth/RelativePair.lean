@@ -71,6 +71,8 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
 * `TopCat.singularHomologyCrossRelPair_ofInclusion_naturality`: the same for maps of pairs of
   nested subsets, each pair read as a subspace pair of the larger subset through
   `TopPair.ofSubsetPreimageValIso`.
+* `TopCat.singularHomologyCrossRelPair_comp_singularHomologyCongrDegreeIso_hom`: the cross
+  product commutes with the changes of degree `TopPair.singularHomologyCongrDegreeIso`.
 * `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
   objects, from Tau Ceti's `TopCat.shufflePair_coefficient_naturality`.
 * `TopCat.singularHomologyCrossRelPair_comp_braiding`: graded commutativity, which is Tau Ceti's
@@ -319,6 +321,29 @@ theorem singularHomologyCrossRelPair_naturality {X' Y' : TopCat.{w}} {A' : Set X
         (TopPair.ofSubsetMap (f ⊗ₘ g) (mapsTo_tensorHom_preimage_union f g hf hg)) (R ⊗ S) n := by
   rw [singularHomologyCrossRelPair_def, singularHomologyCrossRelPair_def, Category.assoc]
   exact homologyCross_comp_homologyMap_shufflePair_naturality X Y A B R S p q n h f hf g hg
+
+/-- **The cross product of two pairs and changes of degree.** For `p = p'`, `q = q'` and
+`n = n'`, the cross product in degrees `(p, q, n)` followed by the change of degree
+`TopPair.singularHomologyCongrDegreeIso` along `n = n'` is the tensor product of the changes of
+degree along `p = p'` and `q = q'` followed by the cross product in degrees `(p', q', n')`. -/
+@[reassoc]
+theorem singularHomologyCrossRelPair_comp_singularHomologyCongrDegreeIso_hom {p' q' n' : ℕ}
+    (h' : p' + q' = n') (hp : p = p') (hq : q = q') (hn : n = n')
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorLeft (((TopPair.ofSubset A).singularChainComplex R).homology p'))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight (((TopPair.ofSubset B).singularChainComplex S).cycles q'))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight
+        (((TopPair.ofSubset B).singularChainComplex S).X ((ComplexShape.down ℕ).prev q')))] :
+    singularHomologyCrossRelPair X Y A B R S p q n h ≫
+        ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCongrDegreeIso
+          (R ⊗ S) hn).hom =
+      (((TopPair.ofSubset A).singularHomologyCongrDegreeIso R hp).hom ⊗ₘ
+          ((TopPair.ofSubset B).singularHomologyCongrDegreeIso S hq).hom) ≫
+        singularHomologyCrossRelPair X Y A B R S p' q' n' h' := by
+  subst hp hq hn
+  simp
 
 section Coefficients
 
