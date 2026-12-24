@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geometric
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
 import TauCeti.Topology.PL.Simplicial
@@ -33,8 +33,7 @@ under `F` of a subdivision `K'` of `K`
 (`Geometry.SimplicialComplex.IsSubdivision.existsUnique_isSubdivision_map_eq`). Then `K'` and `L`
 are the two retriangulations, and `F` maps the vertices of one onto those of the other. On each
 closed simplex `F` is affine, so it takes a point with given barycentric coordinates in `K'` to
-the point with the same coordinates in `L`
-(`Geometry.SimplicialComplex.apply_realizationToAmbient`).
+the point with the same coordinates in `L` (`AbstractSimplicialComplex.apply_linearExtension`).
 
 ## Main results
 
@@ -72,22 +71,29 @@ variable {r : s.Retriangulation} {r' : t.Retriangulation} {F : (s.ι → ℝ) �
 
 /-- Let `G` be a map on the coordinate space of `s` that is affine on each simplex of a
 retriangulation `r`. Then `G` takes the barycentric coordinate vector of a point `x` in `s` to
-the combination of the images of the vertices of `r`, weighted by the barycentric coordinates of
-`x` in `r.toOrderedTriangulation`. For `G = id` this expresses the coordinates of `x` in `s`
-through those in `r.toOrderedTriangulation`. -/
+the linear extension, over the realization of `r.toOrderedTriangulation`, of the images of the
+vertices of `r`, evaluated at the barycentric coordinates of `x` in `r.toOrderedTriangulation`.
+For `G = id` this expresses the coordinates of `x` in `s` through those in
+`r.toOrderedTriangulation`. -/
 theorem apply_coe_e_symm_val {E : Type*} [AddCommGroup E] [Module ℝ E] (r : s.Retriangulation)
     {G : (s.ι → ℝ) → E}
     (hG : ∀ σ ∈ r.complex.faces, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] E,
       EqOn G g (convexHull ℝ (σ : Set (s.ι → ℝ)))) (x : M) :
     G (s.e.symm x).val =
-      Finsupp.linearCombination ℝ (fun v : Vertex r.complex => G v.val)
-        (r.toOrderedTriangulation.e.symm x).val := by
+      r.toOrderedTriangulation.K.linearExtension (fun v : Vertex r.complex => G v.val)
+        (r.toOrderedTriangulation.e.symm x) := by
   have h := coe_e_symm_homeomorph_apply r (r.homeomorph.symm x)
   rw [Homeomorph.apply_symm_apply] at h
-  rw [h, Geometry.SimplicialComplex.apply_realizationToAmbient hG,
+  have hG' : ∀ σ ∈ r.complex.vertexScheme, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] E,
+      EqOn G g (convexHull ℝ (Subtype.val '' (σ : Set r.complex.vertices))) := fun σ hσ => by
+    simpa only [Finset.coe_map, Function.Embedding.coe_subtype] using
+      hG _ (Geometry.SimplicialComplex.mem_vertexScheme_iff.1 hσ)
+  rw [h, Geometry.SimplicialComplex.realizationToAmbient_apply, ← linearExtension_apply,
+    apply_linearExtension hG', linearExtension_apply,
     ← realizationHomeomorph_toOrderedTriangulation_e_symm]
   -- The complex of `r.toOrderedTriangulation` is `Vertex.vertexScheme r.complex` by definition,
-  -- which `rw` does not see; the relabelling is applied by a term.
+  -- which `rw` does not see; the right side and the relabelling are rewritten by terms.
+  refine .trans ?_ (linearExtension_apply _ _).symm
   exact (congrArg (Finsupp.linearCombination ℝ _)
     (Vertex.realizationHomeomorph_apply_val r.complex _)).trans
       ((Finsupp.linearCombination_mapDomain _ _ _).trans
@@ -100,23 +106,16 @@ those of `r'`. These are the vertex types of `r.toOrderedTriangulation` and
 `r'.toOrderedTriangulation`. -/
 def vertexEquivOfMapEq (h : r.complex.map F hF haff = r'.complex) :
     Vertex r.complex ≃ Vertex r'.complex :=
-  Equiv.ofBijective
-    (fun v : Vertex r.complex => (⟨F v.val, by
-      rw [← h, Geometry.SimplicialComplex.vertices_map]
-      exact mem_image_of_mem F v.property⟩ : Vertex r'.complex))
-    ⟨fun v w hvw => Vertex.ext <| hF (r.complex.vertices_subset_space v.property)
-      (r.complex.vertices_subset_space w.property) (congrArg Vertex.val hvw), fun w => by
-      have hw : ∀ y ∈ r'.complex.vertices, y ∈ F '' r.complex.vertices := by
-        rw [← h, Geometry.SimplicialComplex.vertices_map]
-        exact fun _ => id
-      obtain ⟨x, hx, hxw⟩ := hw _ w.property
-      exact ⟨⟨x, hx⟩, Vertex.ext hxw⟩⟩
+  (Vertex.equivVertices _).trans <| (BijOn.equiv F (by
+    rw [← h, Geometry.SimplicialComplex.vertices_map]
+    exact (hF.mono r.complex.vertices_subset_space).bijOn_image)).trans
+      (Vertex.equivVertices _).symm
 
 @[simp]
 theorem vertexEquivOfMapEq_apply_val (h : r.complex.map F hF haff = r'.complex)
     (v : Vertex r.complex) :
-    (vertexEquivOfMapEq h v).val = F v.val :=
-  (rfl)
+    (vertexEquivOfMapEq h v).val = F v.val := by
+  simp [vertexEquivOfMapEq, BijOn.equiv]
 
 /-- The bijection of vertices `vertexEquivOfMapEq h` carries the simplices of `r` onto those of
 `r'`. -/
@@ -174,10 +173,11 @@ theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     ⟨AffineMap.id ℝ _, fun _ _ => by rw [AffineMap.coe_id]⟩
   have hv := PLHomeomorph.e_symm_ofVertexEquiv_apply_val (s := r.toOrderedTriangulation)
     (t := r'.toOrderedTriangulation) (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h) x
-  refine (apply_coe_e_symm_val r' hid _).trans ?_
+  refine (apply_coe_e_symm_val r' hid _).trans ((linearExtension_apply _ _).trans ?_)
   rw [← hf, apply_coe_e_symm_val r haff, hv]
   -- As in `apply_coe_e_symm_val`, the vertex types are those of the retriangulations only by
-  -- definition, so the push-forward is moved by a term.
+  -- definition, so the right side and the push-forward are rewritten by terms.
+  refine .trans ?_ (linearExtension_apply _ _).symm
   exact (Finsupp.linearCombination_mapDomain _ _ _).trans
     (congrArg (fun φ => Finsupp.linearCombination ℝ φ _)
       (funext fun v => vertexEquivOfMapEq_apply_val h v))
@@ -225,14 +225,12 @@ theorem exists_retriangulation_ofVertexEquiv_eq (f : PLHomeomorph s t) :
   obtain ⟨K', ⟨hK'K, hK'L⟩, -⟩ := hLK.existsUnique_isSubdivision_map_eq
   have hK'fin : K'.faces.Finite :=
     Geometry.SimplicialComplex.finite_faces_map_iff.1 (hK'L ▸ hLfin)
-  -- The retriangulations are `K'` and `L`, built with the constructor rather than with
-  -- `Retriangulation.ofIsSubdivision`, whose body is not exposed, so that their complexes are `K'`
-  -- and `L` by reduction and `hK'L` applies as it is.
-  exact ⟨@Retriangulation.mk _ _ s K' hK'fin (hK'K.trans hK)
-      (IsWellOrder.linearOrder WellOrderingRel),
-    @Retriangulation.mk _ _ t L hLfin hLt (IsWellOrder.linearOrder WellOrderingRel), _, _,
-    Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L fun x => by
-      simpa using hFf (s.e.symm x)⟩
+  obtain ⟨r, rfl⟩ : ∃ r : s.Retriangulation, r.complex = K' :=
+    ⟨Retriangulation.ofIsSubdivision K' hK'fin (hK'K.trans hK), by simp⟩
+  obtain ⟨r', rfl⟩ : ∃ r' : t.Retriangulation, r'.complex = L :=
+    ⟨Retriangulation.ofIsSubdivision L hLfin hLt, by simp⟩
+  exact ⟨r, r', _, _, Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq hK'L fun x => by
+    simpa using hFf (s.e.symm x)⟩
 
 end PLHomeomorph
 
