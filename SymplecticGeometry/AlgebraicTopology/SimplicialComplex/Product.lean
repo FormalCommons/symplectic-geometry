@@ -33,7 +33,9 @@ simplicial maps.
 * `AbstractSimplicialComplex.orderedProdLexComm`: the symmetry
   `toLex (a, b) ↦ toLex (b, a)`, a simplicial involution.
 * `AbstractSimplicialComplex.orderedProdLexMap`: the product `toLex (a, b) ↦ toLex (f a, g b)` of
-  monotone simplicial maps `f` and `g`.
+  monotone simplicial maps `f` and `g`, which takes identities to the identity and composites to
+  composites (`orderedProdLexMap_id`, `orderedProdLexMap_comp`) and commutes with the symmetry
+  (`orderedProdLexComm_comp_orderedProdLexMap`).
 * `AbstractSimplicialComplex.orderedProdLexAssoc` and `orderedProdLexAssocSymm`: the associator,
   whose vertex map is Mathlib's order isomorphism `Prod.Lex.prodLexAssoc`, and its inverse, as
   mutually inverse simplicial maps. So the associator is an isomorphism of complexes that keeps
@@ -415,6 +417,45 @@ theorem orderedProdLexMap_apply
       L'.toPreAbstractSimplicialComplex) (hf : Monotone f) (hg : Monotone g) (p : α ×ₗ β) :
     orderedProdLexMap f g hf hg p = toLex (f (ofLex p).1, g (ofLex p).2) :=
   (rfl)
+
+/-- The product of the identity maps is the identity. -/
+@[simp]
+theorem orderedProdLexMap_id
+    (h₁ : Monotone
+      (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex))
+    (h₂ : Monotone
+      (PreAbstractSimplicialComplex.SimplicialMap.id L.toPreAbstractSimplicialComplex)) :
+    orderedProdLexMap (PreAbstractSimplicialComplex.SimplicialMap.id _)
+        (PreAbstractSimplicialComplex.SimplicialMap.id _) h₁ h₂ =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun p => by simp
+
+/-- The product of composites is the composite of the products. -/
+theorem orderedProdLexMap_comp {ε ζ : Type*} [LinearOrder ε] [LinearOrder ζ]
+    {K'' : AbstractSimplicialComplex ε} {L'' : AbstractSimplicialComplex ζ}
+    (f' : PreAbstractSimplicialComplex.SimplicialMap K'.toPreAbstractSimplicialComplex
+      K''.toPreAbstractSimplicialComplex)
+    (g' : PreAbstractSimplicialComplex.SimplicialMap L'.toPreAbstractSimplicialComplex
+      L''.toPreAbstractSimplicialComplex)
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      K'.toPreAbstractSimplicialComplex)
+    (g : PreAbstractSimplicialComplex.SimplicialMap L.toPreAbstractSimplicialComplex
+      L'.toPreAbstractSimplicialComplex) (hf' : Monotone f') (hg' : Monotone g')
+    (hf : Monotone f) (hg : Monotone g) (h₁ : Monotone (f'.comp f)) (h₂ : Monotone (g'.comp g)) :
+    orderedProdLexMap (f'.comp f) (g'.comp g) h₁ h₂ =
+      (orderedProdLexMap f' g' hf' hg').comp (orderedProdLexMap f g hf hg) :=
+  DFunLike.ext _ _ fun p => by simp
+
+/-- The symmetry of ordered products is natural with respect to products of monotone simplicial
+maps: swapping after `f × g` is `g × f` after swapping. -/
+theorem orderedProdLexComm_comp_orderedProdLexMap
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      K'.toPreAbstractSimplicialComplex)
+    (g : PreAbstractSimplicialComplex.SimplicialMap L.toPreAbstractSimplicialComplex
+      L'.toPreAbstractSimplicialComplex) (hf : Monotone f) (hg : Monotone g) :
+    (orderedProdLexComm K' L').comp (orderedProdLexMap f g hf hg) =
+      (orderedProdLexMap g f hg hf).comp (orderedProdLexComm K L) :=
+  DFunLike.ext _ _ fun p => by simp
 
 end OrderedProdLexMap
 
