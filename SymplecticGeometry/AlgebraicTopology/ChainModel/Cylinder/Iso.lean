@@ -221,8 +221,9 @@ noncomputable def cylinder : X.cylinder ⟶ Y.cylinder where
     (faceOrderIso_mem_subcomplex_iff f e he)
   stratum_apply' p := by
     obtain ⟨x, t⟩ := p
-    simp only [OrderedTriangulation.PLHomeomorph.coe_prod, coe_toPLHomeomorph,
-      OrderedTriangulation.PLHomeomorph.coe_refl, Prod.map_apply, id_eq]
+    rw [OrderedTriangulation.PLHomeomorph.coe_prod, coe_toPLHomeomorph,
+      OrderedTriangulation.PLHomeomorph.coe_refl, Prod.map_apply, id_eq, cylinder_stratum,
+      cylinder_stratum]
     have hst : Y.stratum (f x) = f.idxIso (X.stratum x) := Iso.stratum_apply f x
     obtain hc | hc | hc : (∃ s, X.cylinderStratum (x, t) = .interval s) ∨
         (∃ s, X.cylinderStratum (x, t) = .atZero s) ∨
@@ -309,8 +310,7 @@ theorem cylinder_idxIso_symm_atOne (σ : Face Y.triangulation.K) :
 
 /-- The inverse of the cylinder of `f` sends `(y, t)` to `(f⁻¹ y, t)`. -/
 theorem inv_cylinder_apply (p : Y.cylinder) : inv (cylinder f e he) p = (inv f p.1, p.2) := by
-  have h : cylinder f e he (inv f p.1, p.2) = p := by
-    rw [cylinder_apply, IsIso.inv_hom_id_apply]
+  have h : cylinder f e he (inv f p.1, p.2) = p := Prod.ext (by simp) (by simp)
   exact (congrArg (inv (cylinder f e he)) h).symm.trans (IsIso.hom_inv_id_apply _ _)
 
 theorem fst_inv_cylinder_apply (p : Y.cylinder) : (inv (cylinder f e he) p).1 = inv f p.1 := by
@@ -343,6 +343,17 @@ theorem cylinder_comp (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation
   ConcreteCategory.hom_ext _ _ fun p => by
     rw [cylinder_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, cylinder_apply,
       cylinder_apply]
+
+/-! `simp` computes the coordinates of the cylinder of `f` and of its inverse, the latter through
+`inv_cylinder`. -/
+
+example (p : X.cylinder) : (cylinder f e he p).1 = f p.1 := by simp
+
+example (p : X.cylinder) : (cylinder f e he p).2 = p.2 := by simp
+
+example (p : Y.cylinder) : (inv (cylinder f e he) p).1 = inv f p.1 := by simp
+
+example (p : Y.cylinder) : (inv (cylinder f e he) p).2 = p.2 := by simp
 
 end Cylinder
 
@@ -380,6 +391,13 @@ theorem fst_cylinderFaceFaceIso_apply_coe (p : ((X.face s).face t).cylinder) :
 theorem snd_cylinderFaceFaceIso_apply (p : ((X.face s).face t).cylinder) :
     (X.cylinderFaceFaceIso s t p).2 = p.2 := by
   rw [cylinderFaceFaceIso_def, Iso.snd_cylinder_apply]
+
+example (p : ((X.face s).face t).cylinder) :
+    (X.cylinderFaceFaceIso s t p).1.val = p.1.val.val := by
+  simp
+
+example (p : ((X.face s).face t).cylinder) : (X.cylinderFaceFaceIso s t p).2 = p.2 := by
+  simp
 
 end FaceFace
 
