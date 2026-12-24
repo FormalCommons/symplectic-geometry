@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
@@ -76,6 +77,11 @@ that does not use the equations serves both.
   vertex `n` to the vertex `0`, each starting where the one before ends, so that the vertices
   of the orbits decrease along the punctures
   (`SymplecticGeometry.Floer.PreTrajectory.antitone_fst_orbit`).
+* `SymplecticGeometry.Floer.PreTrajectory.eventually_flowLineHamiltonian_eq_atTop` and
+  `SymplecticGeometry.Floer.PreTrajectory.eventually_J_curve_eq_atTop`: near the positive end of
+  the cylinder `i`, the Hamiltonian along its flow line is minus that of the vertex of the orbit
+  `x.orbit i.succ`, and the almost complex structure along it is that of this vertex; the
+  versions with `atBot` say the same at the negative end, with the orbit `x.orbit i.castSucc`.
 * `SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`: `β` is the concatenation
   of the classes of the cylinders, translated by the classes of the attached spheres.
 * `SymplecticGeometry.Floer.PreTrajectory.continuous_map`: the map `w` is continuous.
@@ -335,6 +341,38 @@ theorem antitone_fst_orbit : Antitone fun j ↦ (x.orbit j).1 :=
   Fin.antitone_iff_succ_le.2 fun i ↦ by
     simpa only [x.fst_orbit_succ, x.fst_orbit_castSucc] using
       (x.flowLine i).endVertex_le_startVertex
+
+/-! #### The data at the ends of the cylinders -/
+
+/-- Near `s = ∞`, the Hamiltonian along the flow line of the cylinder `i` is minus the Hamiltonian
+of the vertex of the orbit at its positive end. -/
+theorem eventually_flowLineHamiltonian_eq_atTop (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atTop, ∀ t, σ.flowLineHamiltonian (x.flowLine i) (s, t) =
+      -σ.vertexH (x.orbit i.succ).1 t := by
+  rw [x.fst_orbit_succ]
+  exact σ.eventually_flowLineHamiltonian_eq_atTop _
+
+/-- Near `s = -∞`, the Hamiltonian along the flow line of the cylinder `i` is minus the
+Hamiltonian of the vertex of the orbit at its negative end. -/
+theorem eventually_flowLineHamiltonian_eq_atBot (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atBot, ∀ t, σ.flowLineHamiltonian (x.flowLine i) (s, t) =
+      -σ.vertexH (x.orbit i.castSucc).1 t := by
+  rw [x.fst_orbit_castSucc]
+  exact σ.eventually_flowLineHamiltonian_eq_atBot _
+
+/-- Near `s = ∞`, the almost complex structure along the flow line of the cylinder `i` is that of
+the vertex of the orbit at its positive end. -/
+theorem eventually_J_curve_eq_atTop (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atTop, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.succ).1 := by
+  rw [x.fst_orbit_succ]
+  exact σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atTop
+
+/-- Near `s = -∞`, the almost complex structure along the flow line of the cylinder `i` is that of
+the vertex of the orbit at its negative end. -/
+theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atBot, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.castSucc).1 := by
+  rw [x.fst_orbit_castSucc]
+  exact σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atBot
 
 /-! #### The maps of the cylinders -/
 
