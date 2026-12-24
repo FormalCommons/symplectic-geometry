@@ -63,10 +63,12 @@ The construction of `SymplecticGeometry.MFSet.intChainComplexCross` and of
 compatibility with the differentials, summand by summand, are adapted from Tau Ceti's
 `cubicalCrossProduct` and its proof
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized cubical
-chains. So is the naturality of these morphisms of complexes,
+chains. So is the naturality of these morphisms of complexes, both in morphisms of MF-sets,
+`SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexPushforward` and
+`SymplecticGeometry.MFSet.chainsProd_comp_chainsPushforward`, and in continuous maps,
 `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
-`SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`, adapted from `cubicalCrossProduct_naturality`
-in the same file.
+`SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`: these are adapted from
+`cubicalCrossProduct_naturality` in the same file.
 
 ## Main definitions
 
