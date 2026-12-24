@@ -112,6 +112,9 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.chains_d_chainsLof`,
   `SymplecticGeometry.MFSet.chains_d_chainsLof_tmul`: the differential of the chains over `R` on
   the summand of a generator.
+* `SymplecticGeometry.MFSet.extendScalars_map_chainsXIso_inv`: read through
+  `SymplecticGeometry.MFSet.chainsXIso`, the extension of scalars of a linear map between modules
+  of chains over `ℤ` is its base change.
 * `SymplecticGeometry.MFSet.chains_d_chainsXIso_inv`: the differential of the chains over `R` is
   the base change of the differential over `ℤ`.
 * `SymplecticGeometry.MFSet.chainsLof_eq_of_idx_eq`: the inclusions over `R` of the summands of
@@ -781,16 +784,26 @@ theorem chainsXIso_def (n : ℕ) :
     Y.chainsXIso X R n = ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of ℤ (Y.intChains X n)) :=
   (rfl)
 
+/-- The extension of scalars to `R` of a `ℤ`-linear map `φ` between modules of chains over `ℤ`,
+read through `SymplecticGeometry.MFSet.chainsXIso`, is the base change of `φ` to `R`. -/
+theorem extendScalars_map_chainsXIso_inv {X' : Type v} [TopologicalSpace X'] {m n : ℕ}
+    (φ : Y.intChains X m →ₗ[ℤ] Y.intChains X' n) (x : R ⊗[ℤ] Y.intChains X m) :
+    ((ModuleCat.extendScalars (algebraMap ℤ R)).map (ModuleCat.ofHom φ)).hom
+        ((Y.chainsXIso X R m).inv x) =
+      (Y.chainsXIso X' R n).inv (φ.baseChange R x) := by
+  rw [chainsXIso_def, chainsXIso_def]
+  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
+      (ModuleCat.ofHom φ : ModuleCat.of ℤ (Y.intChains X m) ⟶ ModuleCat.of ℤ (Y.intChains X' n))))
+    x).symm
+
 /-- The differential of the chains over `R`, read through `SymplecticGeometry.MFSet.chainsXIso`,
 is the base change of the differential over `ℤ`. -/
 theorem chains_d_chainsXIso_inv (n : ℕ) (x : R ⊗[ℤ] Y.intChains X (n + 1)) :
     ((Y.chains X R).d (n + 1) n).hom ((Y.chainsXIso X R (n + 1)).inv x) =
       (Y.chainsXIso X R n).inv ((Y.intDifferential X n).baseChange R x) := by
-  rw [chains_d, intChainComplex_d, chainsXIso_def, chainsXIso_def]
-  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom (Y.intDifferential X n) :
-        ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n)))) x).symm
+  rw [chains_d, intChainComplex_d]
+  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (R) in
 /-- The inclusion of the summand of a generator `g` into the chains over `R` of its degree: the
@@ -893,24 +906,15 @@ theorem chains_d_chainsLof {n : ℕ} (g : Y.Generator X (n + 1))
     exact Finset.sum_congr rfl fun s _ => by rw [map_add]; exact (map_add _ _ _).symm
   | tmul r z =>
     simp only [LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
-    -- The extension of scalars of the differential over `ℤ` is its base change.
-    have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-      (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-        (ModuleCat.ofHom (Y.intDifferential X n) :
-          ModuleCat.of ℤ (Y.intChains X (n + 1)) ⟶ ModuleCat.of ℤ (Y.intChains X n))))
-      (r ⊗ₜ Y.intChainsLof g z)
-    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-      ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, ModuleCat.hom_ofHom,
-      intDifferential_intChainsLof, finsum_eq_sum_of_fintype, TensorProduct.tmul_sum,
-      map_sum] at h
-    rw [ModuleCat.extendScalarsAlgebraMapIso_inv_tmul] at h
-    rw [chainsLof_tmul, chains_d, intChainComplex_d]
-    refine h.symm.trans ?_
+    -- The differential over `R` is the base change of the differential over `ℤ`.
+    rw [chainsLof_apply, LinearMap.baseChange_tmul, chains_d_chainsXIso_inv,
+      LinearMap.baseChange_tmul, intDifferential_intChainsLof, finsum_eq_sum_of_fintype,
+      TensorProduct.tmul_sum, map_sum]
     -- The face `g.face s _` has index `Y.faceIdx g.idx s` by definition, which is what lets
-    -- `chainsLof_tmul` at that face match the summand typed over `Y.faceIdx g.idx s`.
+    -- `chainsLof_apply` at that face match the summand typed over `Y.faceIdx g.idx s`.
     exact Finset.sum_congr rfl fun s _ =>
-      (ModuleCat.extendScalarsAlgebraMapIso_inv_tmul _ r _).trans
-        (chainsLof_tmul (R := R) _ r _).symm
+      (congrArg (Y.chainsXIso X R n).inv (LinearMap.baseChange_tmul _ _ _).symm).trans
+        (chainsLof_apply (R := R) _ _).symm
 
 /-- The differential of the chains over `R` on the summand of a generator `g`: it sends `r ⊗ z`
 to the sum, over the strata `s` of codimension one of the cell of `g`, of the images of

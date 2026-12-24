@@ -283,11 +283,8 @@ theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X 
 theorem chainsMap_f_chainsXIso_inv (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
     ((chainsMap R f).f n).hom ((Y.chainsXIso X R n).inv x) =
       (Y.chainsXIso X' R n).inv ((Y.intChainsMap f n).baseChange R x) := by
-  rw [chainsMap_f, chainsXIso_def, chainsXIso_def]
-  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ModuleCat.extendScalarsAlgebraMapIso_inv_naturality (S := R)
-      (ModuleCat.ofHom (Y.intChainsMap f n) :
-        ModuleCat.of ℤ (Y.intChains X n) ⟶ ModuleCat.of ℤ (Y.intChains X' n)))) x).symm
+  rw [chainsMap_f]
+  exact extendScalars_map_chainsXIso_inv _ x
 
 variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/

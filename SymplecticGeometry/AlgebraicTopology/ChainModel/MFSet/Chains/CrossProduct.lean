@@ -54,7 +54,10 @@ The construction of `SymplecticGeometry.MFSet.intChainComplexCross` and of
 compatibility with the differentials, summand by summand, are adapted from Tau Ceti's
 `cubicalCrossProduct` and its proof
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized cubical
-chains.
+chains. So is the naturality of these morphisms of complexes,
+`SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
+`SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`, adapted from `cubicalCrossProduct_naturality`
+in the same file.
 
 ## Main definitions
 
@@ -361,7 +364,6 @@ theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g
   (congrArg (fun φ => φ.hom (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w))
     (ιTensorObj_intChainComplexCross_f p q n h)).trans (intChainsCross_tmul h g g' z w)
 
-
 /-- **Naturality of the cross product** of complexes of chains over `ℤ` in continuous maps: for
 `f : X → X₁` and `f' : X' → X₁'`, the cross product followed by the map of complexes induced by
 `f × f'` is the tensor product of the maps of complexes induced by `f` and `f'` followed by the
@@ -608,7 +610,6 @@ theorem chainsProd_f_ιTensorObj_chainsLof_tmul {p q n : ℕ} (h : p + q = n)
         ((r * s) ⊗ₜ (Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) :=
   (congrArg (fun φ => φ.hom (chainsLof R g (r ⊗ₜ z) ⊗ₜ chainsLof R g' (s ⊗ₜ w)))
     (ιTensorObj_chainsProd_f p q n h)).trans (chainsCross_chainsLof_tmul h g g' r s z w)
-
 
 /-- **Naturality of the cross product** of complexes of chains over `R` in continuous maps: for
 `f : X → X₁` and `f' : X' → X₁'`, the cross product followed by the map of complexes induced by
