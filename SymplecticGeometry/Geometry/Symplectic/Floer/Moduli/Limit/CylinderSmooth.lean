@@ -82,8 +82,8 @@ a family of Floer data over the `n`-simplex, `ℓ` a flow line of the simplex an
 finite set. Let `v : ℝ × ℝ → M` have period one in `t`, be `C¹` and solve the Floer equation for
 the structures `σ.J (ℓ s)` and the Hamiltonian `σ.flowLineHamiltonian ℓ` at every point `y` with
 `(y.1, Int.fract y.2) ∉ Z`, and let its energy density be integrable over the strip `ℝ × [0, 1)`.
-If `v` has a limit at every point of `Z`, then there is a map `v'` that agrees with `v` at those
-points, has period one in `t`, is smooth, and solves the Floer equation, in the form
+If `v` has a limit at every point of `Z`, then there is a map `v'` that agrees with `v` off the
+points over `Z`, has period one in `t`, is smooth, and solves the Floer equation, in the form
 `floerOperator … = 0`, at every point of `ℝ × ℝ`. -/
 theorem exists_eqOn_contMDiff_floerOperator_eq_zero_of_tendsto (σ : JHSimplex ω n)
     (ℓ : SimplexFlowLine n) {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M}
