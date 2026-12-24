@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.RegularValue
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
@@ -391,8 +392,8 @@ theorem eventually_surjective_sectionLinearization_uncurry [CompleteSpace 𝕜] 
       (hq0 : s q.1 q.2 = 0) :
       Surjective (sectionLinearization (F := F) I b (s q.1) q.2) ↔
         Surjective (mfderiv I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s q.1 y⟩).2) q.2) := by
-    rw [surjective_sectionLinearization_iff (e := e) hb.continuousAt hq hqd hq0, mvfderiv,
-      ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe, EquivLike.comp_surjective]
+    rw [surjective_sectionLinearization_iff (e := e) hb.continuousAt hq hqd hq0,
+      ← TauCeti.isRegularPoint_iff_surjective_mvfderiv, isRegularPoint_iff]
   filter_upwards [ContMDiffAt.eventually_surjective_mfderiv
       (F := fun a' y ↦ (e ⟨b y, s a' y⟩).2) hs le_rfl
       ((hiff (a, x) (mem_baseSet_trivializationAt F E (b x)) hdiff.self_of_nhds hx).1 hsurj),
