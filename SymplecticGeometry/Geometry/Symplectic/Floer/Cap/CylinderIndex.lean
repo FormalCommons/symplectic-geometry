@@ -22,7 +22,9 @@ gives the index `TauCeti.IsSmoothCylinder.conleyZehnderIndex`, read in a frame o
 that extends `φ₀`.
 
 A smooth based cap runs from its loop to the constant loop at its centre `x`, so it is a smooth
-cylinder to that constant loop (`TauCeti.Floer.IsSmoothBasedCap.isSmoothCylinder`). This file
+cylinder to that constant loop (`TauCeti.Floer.IsSmoothBasedCap.isSmoothCylinder`); by
+periodicity it is at `x` on the whole line `s = 1`
+(`TauCeti.Floer.IsSmoothBasedCap.apply_one_eq`). This file
 shows that the two indices then agree for every constant reference frame `φ₀` along the constant
 loop (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_isSmoothBasedCap_conleyZehnderIndex`). A
 frame over the cap that is constant on the three edges is a frame of the cylinder extending its
@@ -73,6 +75,14 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 open SmoothTwoForm
 
 namespace Floer
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **A smooth based cap stays at its centre on the whole line `s = 1`.** For a smooth based cap
+`u` of a loop at `x`, `u (1, t) = x` for every `t : ℝ`, not only for `t ∈ [0, 1]`, since `u` is
+`1`-periodic in `t`. -/
+theorem IsSmoothBasedCap.apply_one_eq {x : M} {γ : Ω M x} {u : ℝ × ℝ → M}
+    (hu : IsSmoothBasedCap I γ u) (t : ℝ) : u (1, t) = x :=
+  hu.apply_one_eq_apply_zero (isSmoothBasedCap_refl x) t
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **A smooth based cap is a smooth cylinder to the constant loop.** A smooth based cap `u` of a
