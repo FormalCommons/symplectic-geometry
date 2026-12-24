@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
@@ -27,7 +27,8 @@ its preimage under the inclusion. These identifications are compatible with the 
 (`SymplecticGeometry.PLCell.stdSimplexFaceIso_top_comp_stdSimplexCongr`) and with faces of faces
 (`SymplecticGeometry.PLCell.stdSimplexFaceIso_face_comp_stdSimplexFaceIso`), up to the
 isomorphisms `SymplecticGeometry.PLCell.stdSimplexCongr` along the evident equivalences of vertex
-types.
+types. The isomorphism `stdSimplexCongr e` is the isomorphism `PLCell.Iso.ofVertexEquiv` given
+by the equivalence of vertices `e` (`SymplecticGeometry.PLCell.stdSimplexCongr_eq_ofVertexEquiv`).
 
 For the standard `n`-simplex `PLCell.simplex n`, in any universe, the face at `V` is then
 isomorphic to the standard simplex of dimension `V.card - 1` in the same universe
@@ -286,6 +287,15 @@ theorem coe_coe_stdSimplexFaceIso_idxIso_symm_apply (V : (stdSimplex ι).Idx)
     (U : (stdSimplex V.val).Idx) :
     ((stdSimplexFaceIso V).idxIso.symm U).val.val = U.val.map (Function.Embedding.subtype _) :=
   (rfl)
+
+/-- The isomorphism of standard simplices along an equivalence `e : ι ≃ κ` of vertex types is
+the isomorphism `Iso.ofVertexEquiv` given by `e` and the order isomorphism of strata of
+`stdSimplexCongr e`, which takes images under `e`. -/
+theorem stdSimplexCongr_eq_ofVertexEquiv {κ : Type u} [LinearOrder κ] [Fintype κ] [Nonempty κ]
+    (e : ι ≃ κ) :
+    stdSimplexCongr e = Iso.ofVertexEquiv e (stdSimplexCongr e).idxIso fun _ _ =>
+      Iso.map_mem_subcomplex_iff (stdSimplexCongr e) (e_symm_stdSimplexCongr_apply_val e) rfl :=
+  Iso.eq_ofVertexEquiv (stdSimplexCongr e) e (e_symm_stdSimplexCongr_apply_val e)
 
 /-- At the top stratum, the isomorphism from the face of the standard simplex on `ι` to the
 standard simplex on the set of all vertices, followed by the isomorphism along the equivalence of

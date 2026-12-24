@@ -266,6 +266,16 @@ theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : �
       Convexity.StdSimplex.weights (x : Convexity.StdSimplex ℝ ι) (e.symm j) := by
   rw [coe_stdSimplexCongr, Convexity.StdSimplex.weights_map, Finsupp.mapDomain_equiv_apply]
 
+/-- The isomorphism `stdSimplexCongr e` pushes barycentric coordinates forward along `e`: the
+equivalence of vertices `e` realizes it. -/
+theorem e_symm_stdSimplexCongr_apply_val (e : ι ≃ κ) (x : stdSimplex ι) :
+    ((stdSimplex κ).triangulation.e.symm (stdSimplexCongr e x)).val =
+      Finsupp.mapDomain e ((stdSimplex ι).triangulation.e.symm x).val := by
+  dsimp only [stdSimplex_triangulation]
+  rw [OrderedTriangulation.coe_stdSimplex_e_symm_apply,
+    OrderedTriangulation.coe_stdSimplex_e_symm_apply, coe_stdSimplexCongr,
+    Convexity.StdSimplex.weights_map]
+
 /-- The map of indices of `stdSimplexCongr e` takes the image under `e`. -/
 @[simp]
 theorem coe_coe_stdSimplexCongr_idxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι).Idx) :
