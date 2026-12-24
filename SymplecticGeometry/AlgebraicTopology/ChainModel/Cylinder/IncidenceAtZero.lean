@@ -177,6 +177,7 @@ theorem incidence_orientationCylinderInterval_atZero (s : X.Idx) (z : X.orientat
     staircaseProd_single_singleton_right, smul_neg, pow_succ, mul_neg_one, neg_smul]
   exact fun σ hσ ↦ Finset.card_pos.mp (by
     rw [(mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]; omega)
+
 /-- **The incidence map of the cylinder at `s × {0}`, in the face.** For a stratum `s` of a cell
 `X` and an orientation `z` of `s`, the incidence map of `X.cylinder` from `interval s` to
 `atZero s` sends `z ⊠ [0, 1]` (`PLCell.orientationCylinderInterval`) to an orientation of
@@ -198,7 +199,6 @@ theorem orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero {s : X.Idx}
   -- `LinearEquiv.trans_apply` holds by `rfl`; the goal is not type-correct at the transparency of
   -- `rw`, since the greatest stratum of the face is read in the stratum of the cylinder.
   exact (congrArg _ (LinearEquiv.symm_apply_apply _ _)).trans (LinearEquiv.apply_symm_apply _ _)
-
 
 end PLCell
 

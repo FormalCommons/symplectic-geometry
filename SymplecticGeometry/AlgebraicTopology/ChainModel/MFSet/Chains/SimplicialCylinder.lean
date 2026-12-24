@@ -103,15 +103,6 @@ theorem prism_map_apply {n : ℕ} (g : simplicial.{u}.Generator X n)
     (p : (simplex.{u} g.idx.down).cylinder) : g.prism.map p = g.map p.1 :=
   (rfl)
 
-/-- The stratum `⊤ × {0}` of the cylinder on the cell of a generator of degree `n` of the standard
-simplicial MF-set has codimension one in the cylinder. -/
-theorem dim_top_prism_eq_dim_atZero_top_add_one {n : ℕ} (g : simplicial.{u}.Generator X n) :
-    (simplicialCylinder.{u}.cell g.prism.idx).dim ⊤ =
-      (simplicialCylinder.{u}.cell g.prism.idx).dim
-        (atZero ⊤ : (simplex.{u} g.idx.down).CylinderIdx) + 1 :=
-  (cylinder_dim_interval (X := simplex.{u} g.idx.down) ⊤).trans
-    (congrArg (· + 1) (cylinder_dim_atZero (X := simplex.{u} g.idx.down) ⊤).symm)
-
 /-- The face of the prism of a generator `g` at the end `0`, the stratum `⊤ × {0}`, is the face at
 the greatest stratum of the image of `g` under the inclusion `simplicialCylinderι₀` of the
 end `0`. -/
@@ -201,6 +192,18 @@ def intChainsPrism (n : ℕ) :
     simplicialCylinder.intChainsLof g.prism ∘ₗ
       ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤).toLinearMap
 
+variable (X) in
+open scoped Classical in
+/-- The prism map of chains is the sum over the generators `g` of the maps `z ↦ z × [0, 1]`
+from the summand of `g` to that of its prism. -/
+theorem intChainsPrism_def (n : ℕ) :
+    intChainsPrism X n =
+      (DirectSum.toModule ℤ (simplicial.{u}.Generator X n) _ fun g =>
+        simplicialCylinder.intChainsLof g.prism ∘ₗ
+          ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤).toLinearMap :
+        simplicial.{u}.intChains X n →ₗ[ℤ] simplicialCylinder.{u}.intChains X (n + 1)) :=
+  (rfl)
+
 /-- The prism map on the summand of a generator `g`: the summand of its prism, on the orientation
 `z × [0, 1]`. -/
 @[simp]
@@ -210,7 +213,7 @@ theorem intChainsPrism_intChainsLof {n : ℕ} (g : simplicial.{u}.Generator X n)
       simplicialCylinder.intChainsLof g.prism
         ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z) := by
   classical
-  rw [intChainsPrism, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsPrism_def, intChainsLof_def, DirectSum.toModule_lof]
   -- The summand of the prism is the orientation module of `interval ⊤` only up to unfolding
   -- `PLCell.cylinder`, so `LinearMap.comp_apply` is applied as a term.
   exact LinearMap.comp_apply ..
