@@ -150,7 +150,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧
-        ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
+        T.IsStable := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=

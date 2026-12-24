@@ -158,7 +158,7 @@ theorem
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
         T.IsBalanced η ∧
-        (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
+        T.IsStable ∧
         (∀ ⦃a b : T.ι⦄, T.parent a = some b →
           T.sphere a ∞ = T.sphere b (equivRealProdCLM.symm (T.w a))) ∧
         Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) := by

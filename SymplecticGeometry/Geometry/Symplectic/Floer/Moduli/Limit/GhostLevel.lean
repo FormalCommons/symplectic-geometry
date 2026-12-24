@@ -38,8 +38,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `IsBubbleLevel.two_le_card_of_forall_eq`: a ghost level of positive mass whose bubbling points
   carry masses at most the mass minus `η > 0`, and with no energy lost on the neck below it, has at
   least two bubbling points.
-* `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`: in a family of levels of positive mass
-  that is balanced for a mass gap `η > 0`, each ghost level has at least two bubbling points.
+* `BubbleTreeLevels.IsBalanced.isStable`: a family of levels of positive mass
+  that is balanced for a mass gap `η > 0` has stable ghost levels (`BubbleTreeLevels.IsStable`):
+  each ghost level has at least two bubbling points.
 * `IsBubbleTree.exists_two_le_card_of_tendsto`: under the hypotheses of
   `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a tree of positive mass with mass gap
   `η > 0`, the family of levels that that theorem gives, closed under taking the child at each
@@ -125,12 +126,14 @@ theorem IsBubbleLevel.two_le_card_of_forall_eq
 
 /-- **The ghost levels of a balanced family of levels are stable.** In a `BubbleTreeLevels` `L`
 of mass `m > 0` that is `BubbleTreeLevels.IsBalanced` for some `η > 0`, each level whose map is
-constant has at least two bubbling points. Every level has positive mass: the root has mass `m`,
-and every other level has the mass of a bubbling point of its parent, which is at least `η`. -/
-theorem BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq
+constant has at least two bubbling points (`BubbleTreeLevels.IsStable`). Every level has positive
+mass: the root has mass `m`, and every other level has the mass of a bubbling point of its
+parent, which is at least `η`. -/
+theorem BubbleTreeLevels.IsBalanced.isStable
     {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {η m : ℝ}
     {L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m} (hL : L.IsBalanced η) (hη : 0 < η)
-    (hm₀ : 0 < m) (i : L.ι) (hv : ∀ y y', L.v i y = L.v i y') : 2 ≤ (L.Z i).card := by
+    (hm₀ : 0 < m) : L.IsStable := by
+  refine BubbleTreeLevels.isStable_iff.2 fun i hv ↦ ?_
   have hpos : 0 < L.mass i := by
     by_cases hi : i = L.root
     · simpa [hi] using hm₀
@@ -166,9 +169,9 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     ∃ L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m, L.IsBalanced η ∧
       (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
-      ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
+      L.IsStable := by
   obtain ⟨L, hL, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
-  exact ⟨L, hL, hsum, fun i hv ↦ hL.two_le_card_of_forall_eq hη hm₀ i hv⟩
+  exact ⟨L, hL, hsum, hL.isStable hη hm₀⟩
 
 end Tree
 
@@ -227,15 +230,15 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
       ∃ T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
           (IsConvergentRoot c₀) s ε w₀ m, T.IsBalanced η ∧
-        ∀ i, (∀ y y', T.v i y = T.v i y') → 2 ≤ (T.Z i).card := by
+        T.IsStable := by
   obtain ⟨δ₀, hδ₀, hT⟩ :=
     hω.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m c₀ g h hη₀ hη hm₀ hp hpC hΩ hΩD hc₀ hu hfl hint
     hr hg hconc hneck₀ ↦ ?_⟩
   -- The family of the energy theorem; its balance gives the bound at the ghost levels
-  -- (`BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`).
+  -- (`BubbleTreeLevels.IsBalanced.isStable`).
   obtain ⟨T, hTb⟩ := hT h hη hp hpC hΩ hΩD hc₀ hu hfl hint hr hg hconc hneck₀
-  exact ⟨T, hTb, hTb.two_le_card_of_forall_eq hη₀ hm₀⟩
+  exact ⟨T, hTb, hTb.isStable hη₀ hm₀⟩
 
 end Parametric
 
