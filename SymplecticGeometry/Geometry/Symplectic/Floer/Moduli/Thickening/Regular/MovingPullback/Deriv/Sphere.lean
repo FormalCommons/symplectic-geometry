@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.Add
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.SphereAntilinearDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionDeriv
 
 /-!
 # The derivative of the moving terms on a sphere along a variation
@@ -51,10 +51,10 @@ term (`regSphereTerm_of_mem`), and the moving term minus these, read in the triv
 (`Variation.hasDerivAt_movingPullback_sub`, with the identity of `ℂ`).
 So the difference of the two readings is the chart reading of a sum of antilinear parts, for the
 structure of the flow line at `τ`, of terms that vanish at `0` with derivative zero, and has
-derivative zero (`Floer.JHSimplex.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, in
-`Thickening/Regular/SphereAntilinearDeriv.lean`, for the moving point of the simplex at the
-attachment); the two readings then have the same derivative
-(`HasDerivAt.deriv_eq_deriv_of_sub`).
+derivative zero (`StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart`, whose
+structure, that of the moving point of the simplex at the attachment, is continuous in tangent
+coordinates by `Floer.JHSimplex.continuousAt_inCoordinates_toEndomorphism_J`); the two readings
+then have the same derivative (`HasDerivAt.deriv_eq_deriv_of_sub`).
 
 The proof adapts `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback_eq`, in
 `SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegPerturbationDeriv`, from
@@ -183,11 +183,20 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
       -- The derivative is the zero map between the tangent spaces, which is that of `ℂ →L[ℝ] E`,
       -- their model spaces, by definition.
       exact hasDerivAt_const (0 : ℝ) (0 : ℂ →L[ℝ] E)
+  -- The structure `σ.J (g τ)` at `γ τ`, read in the tangent coordinates at `γ 0`, is continuous
+  -- at `0`.
+  have hJ := σ.continuousAt_inCoordinates_toEndomorphism_J
+    (continuous_induced_rng.2 hg).continuousAt hγ
+  simp only [← SmoothAlmostComplexStructure.toContinuousLinearMap_almostComplexStructureAt] at hJ
   -- The antilinear parts of these differences have derivative zero at `0`.
-  have hKD := σ.hasDerivAt_sectionInChart_sum_complexAntilinearPart
-    (V := {a // a ∉ range x.domain.cylinders})
-    (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (p := ⟨⟨a, ha⟩, z⟩) hγ hg t
-    (fun _ ↦ 0) (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
+  have hKD := StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart
+    (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+    (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩) hγ
+    (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+      (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
+    (fun τ w' ↦ ((σ.J (g τ)).almostComplexStructureAt
+      (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap)
+    hJ t (fun _ ↦ 0) (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
   rw [sphereLinearization_def, StableMap.sectionDeriv_eq_deriv_self hγ,
     StableMap.sectionDeriv_eq_deriv_self hγ]
   refine HasDerivAt.deriv_eq_deriv_of_sub
