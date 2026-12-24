@@ -151,25 +151,16 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_of_isBubbleTree_cylinderMap
     exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap he he_inj hZ
       hvper hvint hm
   refine ⟨min δa δb, lt_min hδa hδb, fun η hη hηδ χ hχ r₁ hrχ z hz hT ↦ ?_⟩
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters.
-  have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
-      σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
-    funext fun k ↦ hKt (χ k)
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters, and the
+  -- shifted cylinders are smooth solutions of the Floer equation for these data, with energy
+  -- densities integrable on balls.
+  obtain ⟨hK, hu, hfl, hint⟩ :=
+    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
+      (fun k ↦ hr' (χ k)) 0 S
   rw [← hK] at hT ⊢
-  -- The shifted cylinders are smooth solutions of the Floer equation for the data at the
-  -- parameters, with continuous energy densities, so integrable on balls.
   refine hsum (p := fun k ↦ r (χ k)) (Ω := ball 0 S) (c₀ := z) hT
     hη (hηδ.trans_le (min_le_left _ _)) (hm₀ z hz) hrχ (.of_forall fun k ↦ hrC _) isOpen_ball
-    ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦ (((x _).contMDiff_cylinderMap_comp_add (i _) (c _)).of_le
-      (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦
-      (x _).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i _) (hr' _) y)
-    (.of_forall fun k ↦
-      (((x _).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r _) (i _) (c _)
-        ).continuousOn.integrableOn_compact (isCompact_closedBall 0 S)).mono_set
-        ball_subset_closedBall)
-    (IsConvergentRoot.zero_one z)
+    ball_subset_closedBall (hS hz) hu hfl hint (IsConvergentRoot.zero_one z)
     (ω.tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_of_periodic
       (fun _ _ ↦ rfl) (σ.flowLineHamiltonian_add_one _) hvper hvint (hZ hz).2) ?_
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩

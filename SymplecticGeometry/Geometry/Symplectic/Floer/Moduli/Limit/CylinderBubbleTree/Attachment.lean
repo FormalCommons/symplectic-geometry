@@ -183,7 +183,7 @@ theorem
               (equivRealProdCLM w) < η') := by
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset `C`,
   -- parameters of the shifted cylinders in `C`, and data uniform over `C × D`.
-  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', -, hS, hF⟩ :=
     exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   -- The attachment threshold for each of the finitely many frozen structures, and a threshold
   -- below all of them.
@@ -201,19 +201,15 @@ theorem
   refine ⟨δ₀, hδ₀, η₁, hη₁, fun δ η hη hηη₁ hηδ hδδ₀ ↦ ?_⟩
   obtain ⟨χ, hχ, hT⟩ := htree hη hηη₁ hηδ
   refine ⟨χ, hχ, fun z hz ↦ ⟨?_, (hT z hz).2⟩⟩
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
-  have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
-      σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
-    funext fun k ↦ hKt (χ k)
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
+  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
+  obtain ⟨hK, hu, hfl, -⟩ :=
+    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
+      (fun k ↦ hr' (χ k)) 0 S
   have htz := (hT z hz).1
   rw [← hK] at htz ⊢
   exact hatt z (p := r ∘ χ) htz (hδδ₀.trans (hδ₀z z hz).le) (.of_forall fun k ↦ hrC (χ k))
-    isOpen_ball ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦
-      (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦
-      (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
-    (IsConvergentRoot.zero_one z)
+    isOpen_ball ball_subset_closedBall (hS hz) hu hfl (IsConvergentRoot.zero_one z)
 
 /-- **The levels at a bubbling point that keep its mass are attached to the limit cylinder.**
 Under the hypotheses of
@@ -277,20 +273,17 @@ theorem exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_c
   obtain ⟨hout, hann, hin⟩ :=
     eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ
       hvper hvint hm hχ hz hlev
-  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
-  have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
-      σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
-    funext fun k ↦ hKt (χ k)
+  -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`,
+  -- and the shifted cylinders are smooth solutions of the Floer equation for these data.
+  obtain ⟨hK, hu, hfl, -⟩ :=
+    cylinderKt_eq_and_eventually_contMDiffOn_isComplexLinearMap_integrableOn_cylinderMap φ
+      (fun k ↦ hr' (χ k)) 0 S
   have hlev' := hlev
   rw [← hK] at hlev'
   -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
   -- off `z` is `v`.
   refine hroot (p := fun k ↦ r (χ k)) hlev' le_rfl (.of_forall fun k ↦ hrC (χ k))
-    isOpen_ball ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦
-      (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
-    (.of_forall fun k y _ ↦
-      (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
+    isOpen_ball ball_subset_closedBall (hS hz) hu hfl
     (by simpa only [hKt] using hout) (by simpa only [hKt] using hann hmη hηδ)
     (by simpa only [hKt] using hin) ?_
   -- Near `z`, the points other than `z` do not lie over `Z`, and there the shifted cylinders
