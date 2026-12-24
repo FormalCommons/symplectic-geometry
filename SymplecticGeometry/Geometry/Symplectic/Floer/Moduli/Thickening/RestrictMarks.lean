@@ -166,22 +166,15 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
-  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℝ}
-  {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
-      ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
-  {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ}
-  {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 namespace MarkedThickenedTrajectory
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {m r' : ℕ}
 
 /-! ### Keeping only some of the extra marks -/
@@ -385,7 +378,7 @@ theorem exists_restrictMarks_eq {e : Fin m ↪ Fin r'} (y : MarkedThickenedTraje
   have hm := congr_arg_heq MarkedPreTrajectory.marking hxy
   rw [MarkedPreTrajectory.marking_restrictMarks] at hm
   have hPy : P.reindex (markLabelEmbedding e) = y.marks := eq_of_heq hm
-  have hext : (⟨y.toPreTrajectory, P, hP, hst⟩ : MarkedPreTrajectory σ p.solution q.solution β r') =
+  have hext : (⟨y.toPreTrajectory, P, hP, hst⟩ : MarkedPreTrajectory σ p.fst.val q.fst.val β r') =
       (y.extendMarks P hPy hst).toMarkedPreTrajectory := by
     rw [toMarkedPreTrajectory_extendMarks]
     refine MarkedPreTrajectory.ext ?_ ?_
@@ -447,11 +440,11 @@ namespace markedThickenedModuli
 
 open Groupoid.IsoClasses
 
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
-  {h : TrajectoryActionLT hω harea σ p q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.fst.val) (periodicSolutionLoop p.fst.val)}
+  {h : TrajectoryActionLT σ p q}
+  {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {m r' : ℕ}
 
 /-- **The point of the marked domain** of a class of marked thickened trajectories with `r'` extra
