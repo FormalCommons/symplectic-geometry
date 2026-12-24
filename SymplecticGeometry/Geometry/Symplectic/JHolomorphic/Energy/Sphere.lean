@@ -63,6 +63,9 @@ theorem energy_eq_area_sphericalClass {ω : SmoothTwoForm I M}
     ω.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         (SymplecticGeometry.complexCurveOrientation ℂ (OnePoint ℂ)) u =
       area (SymplecticGeometry.sphericalClass u) := by
+  -- Unfold: Tau Ceti's `energy_eq_sphereIntegral` is stated with
+  -- `complexManifoldOrientation ℂ (OnePoint ℂ)` reindexed to `Fin 2`, which is
+  -- `complexCurveOrientation` by definition.
   rw [SymplecticGeometry.complexCurveOrientation_def, SymplecticGeometry.coe_sphericalClass, harea,
     sphereIntegralHom_apply, toMul_ofMul]
   exact ω.energy_eq_sphereIntegral ((SmoothForm.isClosed_def ω).2 hdσ) hu hhol

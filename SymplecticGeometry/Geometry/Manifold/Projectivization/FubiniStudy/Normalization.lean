@@ -317,6 +317,9 @@ theorem integralTopForm_mpullback_map_fubiniStudyForm {n : ℕ}
     ComplexProjectiveSpace.projectivizationFubiniStudyForm_def, SmoothForm.mpullback_smul,
     SmoothForm.mpullback_mpullback, Submodule.coe_smul, integralTopForm_smul,
     SmoothForm.coe_mpullback, complexCurveOrientation_def]
+  -- `complexCurveOrientation_def` above: Tau Ceti's `integralTopForm_mpullback_eq_sphereIntegral`
+  -- is stated with `complexManifoldOrientation ℂ (OnePoint ℂ)` reindexed to `Fin 2`, which is
+  -- `complexCurveOrientation` by definition.
   -- On the Riemann sphere, the line has area `1` for Tau Ceti's form. The map `u` is given so
   -- that unification does not unfold the composite.
   rw [(integralTopForm_mpullback_eq_sphereIntegral
