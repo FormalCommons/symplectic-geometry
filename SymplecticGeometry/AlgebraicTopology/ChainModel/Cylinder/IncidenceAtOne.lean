@@ -128,7 +128,8 @@ theorem toFinsetFinsupp_incidence_orientationCylinderInterval_atOne
   -- vertex type of the cylinder is `X.triangulation.ι ×ₗ Fin 2` by definition, but not
   -- syntactically; the decidability instances of the restrictions are matched up to defeq too.
   erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd,
-    IntervalDiagram.filter_single_univ_fin_two_mem_simplex_singleton, hf,
+    PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset
+      (by decide : ¬ (univ : Finset (Fin 2)) ⊆ {1}), hf,
     IntervalDiagram.filter_mem_simplex_one_flagFaceSum_single_univ_fin_two]
   rw [map_zero, zero_add, staircaseProd_single_single, mul_one,
     staircaseProdFinset_singleton_right (X.triangulation.K.isRelLowerSet_faces.prop_of_mem

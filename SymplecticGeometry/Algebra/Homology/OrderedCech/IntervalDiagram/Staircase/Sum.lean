@@ -61,9 +61,10 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 * `TauCeti.IntervalDiagram.flagFaceSum_single_univ_fin_two`: the boundary of the interval `univ`
   of `Fin 2` is `[1] - [0]`; its parts on the simplices on `{0}` and on `{1}` are `-[0]` and `[1]`
   (`TauCeti.IntervalDiagram.filter_mem_simplex_zero_flagFaceSum_single_univ_fin_two`,
-  `TauCeti.IntervalDiagram.filter_mem_simplex_one_flagFaceSum_single_univ_fin_two`), and the
-  interval itself lies on neither
-  (`TauCeti.IntervalDiagram.filter_single_univ_fin_two_mem_simplex_singleton`).
+  `TauCeti.IntervalDiagram.filter_mem_simplex_one_flagFaceSum_single_univ_fin_two`).
+* `PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset`: a function on finite
+  sets supported at a set `s` restricts to `0` on the simplex on `t` when `s` is not a subset of
+  `t`; so the interval `univ` of `Fin 2` itself restricts to `0` on either end.
 * `TauCeti.IntervalDiagram.flagFaceSum_flagFaceSum`: the face operator squares to zero. The
   faces `(s.erase v).erase w` and `(s.erase w).erase v` agree and come with opposite signs
   (`Finset.neg_one_pow_card_filter_lt_mul_erase`), so they cancel in pairs by Tau Ceti's
@@ -134,6 +135,14 @@ noncomputable section
 open Finset
 
 universe u w₁ w₂
+
+/-- A function on finite sets supported at `s` restricts to `0` on the simplex on `t` when `s` is
+not a subset of `t`, since `s` is then not a face of that simplex. -/
+theorem PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset {ι M : Type*}
+    [Zero M] {s t : Finset ι} [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex t)]
+    (h : ¬ s ⊆ t) (m : M) :
+    (Finsupp.single s m).filter (· ∈ PreAbstractSimplicialComplex.simplex t) = 0 :=
+  Finsupp.filter_single_of_neg _ fun hs ↦ h (PreAbstractSimplicialComplex.mem_simplex.mp hs).2
 
 namespace TauCeti
 
@@ -206,16 +215,6 @@ lemma flagFaceSum_single_univ_fin_two :
     flagFaceSum (Finsupp.single (univ : Finset (Fin 2)) 1) =
       Finsupp.single {1} 1 - Finsupp.single {0} 1 := by
   rw [univ_fin2, flagFaceSum_single_pair Fin.zero_lt_one]
-
-/-- The interval `univ = {0, 1}` of `Fin 2` is not a face of the simplex on one of its vertices,
-so a function on finite sets of `Fin 2` supported at `univ` restricts to `0` there. -/
-lemma filter_single_univ_fin_two_mem_simplex_singleton {M : Type*} [Zero M] (i : Fin 2)
-    [DecidablePred (· ∈ PreAbstractSimplicialComplex.simplex {i})] (m : M) :
-    (Finsupp.single (univ : Finset (Fin 2)) m).filter
-        (· ∈ PreAbstractSimplicialComplex.simplex {i}) = 0 :=
-  Finsupp.filter_single_of_neg _ fun h ↦ by
-    have := card_le_card (PreAbstractSimplicialComplex.mem_simplex.mp h).2
-    simp at this
 
 /-- The part of the boundary `[1] - [0]` of the interval `univ = {0, 1}` of `Fin 2` on the
 simplex on the vertex `0` is `-[0]`. -/

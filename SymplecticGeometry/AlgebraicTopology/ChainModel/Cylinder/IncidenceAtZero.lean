@@ -171,7 +171,8 @@ theorem incidence_orientationCylinderInterval_atZero (s : X.Idx) (z : X.orientat
   -- order of the vertex type `Fin 2` of the cylinder is that of `Fin 2` only up to unfolding.
   erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd,
     IntervalDiagram.filter_mem_simplex_zero_flagFaceSum_single_univ_fin_two,
-    IntervalDiagram.filter_single_univ_fin_two_mem_simplex_singleton]
+    PreAbstractSimplicialComplex.filter_single_mem_simplex_of_not_subset
+      (by decide : ¬ (Finset.univ : Finset (Fin 2)) ⊆ {0})]
   rw [filter_toFinsetFinsupp_orientation, map_zero, zero_add, map_neg,
     staircaseProd_single_singleton_right, smul_neg, pow_succ, mul_neg_one, neg_smul]
   exact fun σ hσ ↦ Finset.card_pos.mp (by
