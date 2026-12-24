@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Ope
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
-import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenTerm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowHamiltonianDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearMap
@@ -59,8 +58,9 @@ cylinder counterpart of `differentiableAt_sectionInChart_sphereFrozen`
   `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine` and by
   `ContMDiffAt.clm_bundle_apply`; its perturbation part is the linear family
   `x.cylinderFrozenField i z` applied to `v.e τ`, differentiable by
-  `HasDerivAt.linearMap_apply`. Inside the base set the reading is linear (Tau Ceti's
-  `TauCeti.Manifold.sectionCoord`), so the reading of the sum is differentiable.
+  `CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply`. Inside the base set
+  the reading is linear (Tau Ceti's `TauCeti.Manifold.sectionCoord`), so the reading of the sum is
+  differentiable.
 
 ## References
 
@@ -242,18 +242,13 @@ theorem differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPertur
   -- The frozen perturbation field of `v.e τ` along `γ`: a family of linear maps of the vectors,
   -- differentiable on each vector, applied to the differentiable curve `v.e`.
   set F := x.cylinderFrozenField i z
-  set L : ℝ → (∀ α : A, α.val.2.E) →ₗ[ℝ] E := fun τ ↦
-    (LinearMap.proj τ ∘ₗ LinearMap.proj (γ 0)) ∘ₗ sectionCoord ℝ (F := E) γ ∘ₗ
-      LinearMap.pi fun r ↦ LinearMap.proj (γ r) ∘ₗ F
-  have hP : DifferentiableAt ℝ (fun τ ↦ L τ (v.e τ)) 0 :=
-    (HasDerivAt.linearMap_apply (fun f ↦ (differentiableAt_sectionCoord _ _
-      ((x.mdifferentiableAt_cylinderFrozenField i z f (γ 0)).comp 0 hγ) hx).hasDerivAt)
-      ((v.contDiff_e.differentiable (by simp)) 0).hasDerivAt).differentiableAt
+  have hP := CovariantDerivative.differentiableAt_sectionCoord_linearMap_apply_apply F
+    (fun e ↦ x.mdifferentiableAt_cylinderFrozenField i z e _) hγ
+    ((v.contDiff_e.differentiable (by simp)) 0)
   refine (hF₀.add hP).congr_of_eventuallyEq ?_
   filter_upwards [hγ.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds hx)] with τ hτ
   have hτ' : γ τ ∈ e.baseSet := hτ
-  simp only [Pi.add_apply, sectionCoord_apply, L, LinearMap.comp_apply, LinearMap.pi_apply,
-    LinearMap.proj_apply]
+  simp only [Pi.add_apply, sectionCoord_apply]
   -- Inside the base set, the fibre coordinate is the linear reading at `γ τ`.
   rw [← e.continuousLinearMapAt_apply_of_mem ℝ hτ', ← map_add]
   congr 1
