@@ -42,9 +42,7 @@ points of coordinates `(s, t)` are none of them. The domain is therefore
 
 A map on the punctured domain is glued from a map on the punctured domain of the chain and maps on
 the glued curves of the trees that agree at the marks (`TrajectoryDomain.chainAttachTreesLift`),
-which is `attachTreesLift` read through the order of the points. A map on the punctured domain of
-the chain itself is given by one map `u i (s, t)` of period one in `t` on each cylinder
-(`TrajectoryDomain.chainLift`).
+which is `attachTreesLift` read through the order of the points.
 
 ## Main definitions
 
@@ -55,8 +53,6 @@ the chain itself is given by one map `u i (s, t)` of period one in `t` on each c
 * `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesEquiv`: its components.
 * `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesInrPunctured`: the glued curves of
   the trees in its punctured domain.
-* `SymplecticGeometry.Floer.TrajectoryDomain.chainLift`: a map on the punctured domain of the
-  chain, from maps on its cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.chainAttachTreesLift`: a map on its punctured domain
   glued from maps on the pieces.
 
@@ -72,8 +68,6 @@ the chain itself is given by one map `u i (s, t)` of period one in `t` on each c
 * `range_attachTreesInlPunctured_union_iUnion_range_chainAttachTreesInrPunctured`,
   `range_attachTreesInlPunctured_inter_range_chainAttachTreesInrPunctured`,
   `disjoint_range_chainAttachTreesInrPunctured`: the covering, and where the images meet.
-* `chainLift_cylinderPoint`, `continuous_chainLift`: the map on the chain reads as the given maps
-  on the cylinders, and is continuous when they are.
 * `chainAttachTreesLift_attachTreesInlPunctured`,
   `chainAttachTreesLift_chainAttachTreesInrPunctured`, `continuous_chainAttachTreesLift`: the glued
   map reads as the given maps on the pieces, and is continuous when they are.
@@ -378,48 +372,6 @@ theorem disjoint_range_chainAttachTreesInrPunctured {x y : (i : Fin (k + 1)) × 
   rw [range_chainAttachTreesInrPunctured, range_chainAttachTreesInrPunctured]
   exact (chain k).disjoint_range_attachTreesInrPunctured _ _
     ((Fintype.equivFin _).injective.ne hxy)
-
-/-! ### Maps on the punctured domain of the chain -/
-
-section chainLift
-
-variable {M : Type*} (u : Fin (k + 1) → ℝ × ℝ → M) (hu : ∀ i s t, u i (s, t + 1) = u i (s, t))
-
-/-- **A map on the punctured domain of the chain**, from one map `u i : ℝ × ℝ → M` of period one
-in `t` for each cylinder `i`: the point of coordinates `(s, t)` of the cylinder `i` goes to
-`u i (s, t)` (`chainLift_cylinderPoint`). At a point of the punctured domain, `i` is the index of
-its cylinder and `(s, t)` are its coordinates `cylinderCoord`, with `t ∈ ℝ/ℤ`, at which `u i (s, ·)`
-is read through `Function.Periodic.lift`. -/
-def chainLift (z : (chain k).punctured) : M :=
-  Function.Periodic.lift
-    (f := fun t ↦ u (Fin.cast (by rw [length_chain]) ((chain k).alongCylinders (fun i _ ↦ i) z))
-      (((chain k).cylinderCoord z).1, t))
-    (fun t ↦ hu _ _ t) ((chain k).cylinderCoord z).2
-
-theorem chainLift_def (z : (chain k).punctured) :
-    chainLift u hu z = Function.Periodic.lift
-      (f := fun t ↦ u (Fin.cast (by rw [length_chain]) ((chain k).alongCylinders (fun i _ ↦ i) z))
-        (((chain k).cylinderCoord z).1, t))
-      (fun t ↦ hu _ _ t) ((chain k).cylinderCoord z).2 :=
-  (rfl)
-
-/-- **The map from the maps of the cylinders reads as `u i` on the cylinder `i`.** -/
-@[simp]
-theorem chainLift_cylinderPoint (i : Fin ((chain k).length + 1)) (p : ℝ × ℝ) :
-    chainLift u hu ((chain k).cylinderPoint i p) = u (Fin.cast (by rw [length_chain]) i) p := by
-  rw [chainLift_def, alongCylinders_cylinderPoint, cylinderCoord_cylinderPoint]
-  exact Function.Periodic.lift_coe _ p.2
-
-/-- **The map from the maps of the cylinders is continuous** when every `u i` is. -/
-theorem continuous_chainLift [TopologicalSpace M] (hc : ∀ i, Continuous (u i)) :
-    Continuous (chainLift u hu) := by
-  refine ((chain k).continuous_prod_punctured (Y := Unit) (f := fun q ↦ chainLift u hu q.2)
-    (fun i ↦ ?_) fun v hv ↦ (hv ((cylinders_chain_bijective k).2 v)).elim).comp
-    ((continuous_const (y := ())).prodMk continuous_id)
-  simp only [chainLift_cylinderPoint]
-  exact (hc _).comp continuous_snd
-
-end chainLift
 
 /-! ### Maps glued from maps on the pieces -/
 

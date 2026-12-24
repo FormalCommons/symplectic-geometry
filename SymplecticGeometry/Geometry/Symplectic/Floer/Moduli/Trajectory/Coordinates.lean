@@ -37,6 +37,9 @@ read off as a map on the glued curve.
   `NodalGluing.GluedCurve.lift` of the same formula on the normalization,
   `SymplecticGeometry.Floer.TrajectoryDomain.sigmaAlongCylinders`, set to `c 0 0` off the
   punctured domain, where the nodes between consecutive cylinders join different indices.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift`: for one map `u i : ℝ × ℝ → X` of
+  period one in `t` per cylinder, the map on the punctured domain that sends the point of
+  coordinates `(s, t)` of the cylinder `i` to `u i (s, t)`.
 
 ## Main results
 
@@ -74,6 +77,10 @@ read off as a map on the glued curve.
   each cylinder, and in `y` and the point of each component that is not a cylinder; and
   `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_alongCylinders`, the same for a
   family of curves read along the cylinders that depends on a parameter.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift_cylinderPoint` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.continuous_cylinderLift`: the map from maps on the
+  cylinders reads as `u i` on the cylinder `i`, and is continuous when every component is a
+  cylinder and every `u i` is continuous.
 
 ## Implementation notes
 
@@ -616,6 +623,47 @@ theorem continuousOn_alongCylinders [TopologicalSpace X] {c : Fin (D.length + 1)
   continuousOn_iff_continuous_domRestrict.2
     ((D.continuous_prod_alongCylinders (Y := Unit) (c := fun _ ↦ c)
       fun i ↦ (hc i).comp continuous_snd).comp ((continuous_const (y := ())).prodMk continuous_id))
+
+/-! ### Maps given on the cylinders -/
+
+/-- **A map on the punctured domain from maps on the cylinders**, given one map
+`u i : ℝ × ℝ → X` of period one in `t` for each cylinder `i`: the point of coordinates `(s, t)` of
+the cylinder `i` goes to `u i (s, t)` (`cylinderLift_cylinderPoint`). At a point of the punctured
+domain, `i` is the index of its attached cylinder (read with `alongCylinders`) and `(s, t)` are
+its coordinates `cylinderCoord`, with `t ∈ ℝ/ℤ`, at which `u i (s, ·)` is read through
+`Function.Periodic.lift`. On a component that is not a cylinder it is constant, with the value
+of `u` at its point of attachment. -/
+def cylinderLift (u : Fin (D.length + 1) → ℝ × ℝ → X) (hu : ∀ i s t, u i (s, t + 1) = u i (s, t))
+    (z : D.punctured) : X :=
+  Function.Periodic.lift
+    (f := fun t ↦ u (D.alongCylinders (fun i _ ↦ i) z) ((D.cylinderCoord z).1, t))
+    (fun t ↦ hu _ _ t) (D.cylinderCoord z).2
+
+theorem cylinderLift_def (u : Fin (D.length + 1) → ℝ × ℝ → X)
+    (hu : ∀ i s t, u i (s, t + 1) = u i (s, t)) (z : D.punctured) :
+    D.cylinderLift u hu z = Function.Periodic.lift
+      (f := fun t ↦ u (D.alongCylinders (fun i _ ↦ i) z) ((D.cylinderCoord z).1, t))
+      (fun t ↦ hu _ _ t) (D.cylinderCoord z).2 :=
+  (rfl)
+
+/-- **The map from maps on the cylinders reads as `u i` on the cylinder `i`.** -/
+@[simp]
+theorem cylinderLift_cylinderPoint (u : Fin (D.length + 1) → ℝ × ℝ → X)
+    (hu : ∀ i s t, u i (s, t + 1) = u i (s, t)) (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.cylinderLift u hu (D.cylinderPoint i p) = u i p := by
+  simp only [cylinderLift_def, alongCylinders_cylinderPoint, cylinderCoord_cylinderPoint]
+  exact Function.Periodic.lift_coe _ p.2
+
+/-- **The map from maps on the cylinders is continuous** when every component is a cylinder and
+every `u i` is continuous. -/
+theorem continuous_cylinderLift [TopologicalSpace X] (hD : Function.Surjective D.cylinders)
+    {u : Fin (D.length + 1) → ℝ × ℝ → X} (hu : ∀ i s t, u i (s, t + 1) = u i (s, t))
+    (hc : ∀ i, Continuous (u i)) : Continuous (D.cylinderLift u hu) := by
+  refine (D.continuous_prod_punctured (Y := Unit) (f := fun q ↦ D.cylinderLift u hu q.2)
+    (fun i ↦ ?_) fun v hv ↦ (hv (hD v)).elim).comp
+    ((continuous_const (y := ())).prodMk continuous_id)
+  simp only [cylinderLift_cylinderPoint]
+  exact (hc _).comp continuous_snd
 
 end TrajectoryDomain
 

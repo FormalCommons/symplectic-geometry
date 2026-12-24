@@ -61,10 +61,10 @@ point of coordinates `p`.
 The map of the limit, `SymplecticGeometry.Floer.BubblingLimit.map`, is the map on the punctured
 domain that is the map of the level `i` on the cylinder `i` and the sphere of the level `a` on the
 component of `a` (`map_cylinderPoint`, `map_spherePoint`). On each tree, the spheres agree at the
-nodes, so they define a map `treeMap x` on its glued curve, through Tau Ceti's
-`TauCeti.NodalGluing.GluedCurve.lift`; at its mark it agrees with the map of the level, and
-`TrajectoryDomain.chainAttachTreesLift` glues these maps with the maps of the levels on the chain
-into a continuous map (`continuous_map`).
+nodes, so they define a map `treeMap x` on its glued curve (`bubbleTreeLift`); at its mark it
+agrees with the map of the level, and `TrajectoryDomain.chainAttachTreesLift` glues these maps
+with the map `TrajectoryDomain.cylinderLift` of the levels on the chain into a continuous map
+(`continuous_map`).
 
 ## Main definitions
 
@@ -355,33 +355,26 @@ theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)
 
 /-! ### The map on the domain -/
 
-/-- The spheres of the levels of the tree at `x` agree at the two points of every node: the
-sphere of a child takes at `∞` the value of its parent's sphere at its bubbling point. -/
-theorem sphere_fstPoint_eq_sphere_sndPoint (x : (i : Fin (L.k + 1)) × L.Z i)
-    (f : (L.tree x).Flag) :
-    L.sphere x (fstPoint (L.tree x).data f).1 (fstPoint (L.tree x).data f).2 =
-      L.sphere x (sndPoint (L.tree x).data f).1 (sndPoint (L.tree x).data f).2 := by
-  simp only [fstPoint_def, sndPoint_def, bubbleTreeData_fstPt, bubbleTreeData_snd,
-    bubbleTreeData_sndPt]
-  exact (L.sphere_infty_of_parent_eq_some x (bubbleTreeData_fst_eq_iff.1 rfl)).symm
-
 /-- **The map of the tree of spheres at `x`** on its glued curve: the sphere `L.sphere x a` on
-the component of the level `a`. It descends from the disjoint union of the spheres through
-`TauCeti.NodalGluing.GluedCurve.lift`, since the spheres agree at the two points of every node
-(`sphere_fstPoint_eq_sphere_sndPoint`). -/
+the component of the level `a`. It is `bubbleTreeLift` of the spheres, which agree at the nodes
+by the field `sphere_infty_of_parent_eq_some`. -/
 def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).data → M :=
-  GluedCurve.lift _ (fun y ↦ L.sphere x y.1 y.2) (L.sphere_fstPoint_eq_sphere_sndPoint x)
+  bubbleTreeLift (L.sphere x) (L.sphere_infty_of_parent_eq_some x)
+
+theorem treeMap_def (x : (i : Fin (L.k + 1)) × L.Z i) :
+    L.treeMap x = bubbleTreeLift (L.sphere x) (L.sphere_infty_of_parent_eq_some x) :=
+  (rfl)
 
 /-- **The map of a tree of spheres reads as the sphere of each level.** -/
 @[simp]
 theorem treeMap_mk (x : (i : Fin (L.k + 1)) × L.Z i) (a : L.ι x) (z : OnePoint ℂ) :
-    L.treeMap x (Quotient.mk _ ⟨a, z⟩) = L.sphere x a z :=
-  GluedCurve.lift_mk _ _ _ _
+    L.treeMap x (Quotient.mk _ ⟨a, z⟩) = L.sphere x a z := by
+  rw [treeMap_def, bubbleTreeLift_mk]
 
 /-- **The map of a tree of spheres is continuous.** -/
-theorem continuous_treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : Continuous (L.treeMap x) :=
-  GluedCurve.continuous_lift _ _ _
-    (continuous_sigma fun a ↦ (L.contMDiff_sphere x a).continuous)
+theorem continuous_treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : Continuous (L.treeMap x) := by
+  rw [treeMap_def]
+  exact continuous_bubbleTreeLift _ fun a ↦ (L.contMDiff_sphere x a).continuous
 
 /-- The map of the tree at `x = ⟨i, (s, t)⟩` takes at its mark, the point `∞` of the root's
 sphere, the value of the map of the level `i` at `(s, t)`. -/
@@ -391,38 +384,36 @@ theorem treeMap_mk_marking_point_none (x : (i : Fin (L.k + 1)) × L.Z i) {s t : 
   rw [marking_point_bubbleTreeCurve, treeMap_mk, show s = x.2.val.1 from congrArg Prod.fst hst]
   exact L.sphere_root_infty x t (congrArg Prod.snd hst)
 
-/-- The maps of the trees agree at their marks with the map of the levels on the chain, as
-`TrajectoryDomain.chainAttachTreesLift` asks. -/
-theorem treeMap_mk_marking_point_none_eq_chainLift (x : (i : Fin (L.k + 1)) × L.Z i)
-    {s t : ℝ} (hst : ((s, t) : ℝ × AddCircle (1 : ℝ)) = x.2.val) :
-    L.treeMap x (Quotient.mk _ ((L.tree x).marking.point none)) =
-      TrajectoryDomain.chainLift L.cylinderMap L.cylinderMap_add_one
-        ((TrajectoryDomain.chain L.k).cylinderPoint
-          (Fin.cast (by rw [TrajectoryDomain.length_chain]) x.1) (s, t)) := by
-  rw [L.treeMap_mk_marking_point_none x hst, TrajectoryDomain.chainLift_cylinderPoint,
-    Fin.cast_cast, Fin.cast_eq_self]
-
 /-- **The map of a bubbling limit** on the punctured domain of the limit: the map of the level `i`
 on the cylinder `i` (`map_cylinderPoint`), and the sphere of the level `a` of the tree at `x` on
 the component of that level (`map_spherePoint`). It is glued by
-`TrajectoryDomain.chainAttachTreesLift` from the map `TrajectoryDomain.chainLift` of the maps of
-the levels on the chain and the maps `treeMap x` of the trees, which agree at the marks of the
-trees by the field `sphere_root_infty`. -/
+`TrajectoryDomain.chainAttachTreesLift` from the map `TrajectoryDomain.cylinderLift` of the maps
+of the levels on the chain and the maps `treeMap x` of the trees, which agree at the marks of the
+trees by the field `sphere_root_infty` (`treeMap_mk_marking_point_none`). -/
 def map : L.domain.punctured → M :=
   TrajectoryDomain.chainAttachTreesLift L.Z L.tree
-    (TrajectoryDomain.chainLift L.cylinderMap L.cylinderMap_add_one) L.treeMap
-    fun x _ _ ↦ L.treeMap_mk_marking_point_none_eq_chainLift x
+    ((TrajectoryDomain.chain L.k).cylinderLift
+      (fun i ↦ L.cylinderMap (Fin.cast (by rw [TrajectoryDomain.length_chain]) i))
+      fun _ ↦ L.cylinderMap_add_one _)
+    L.treeMap fun x _ _ hst ↦ by
+      rw [L.treeMap_mk_marking_point_none x hst, TrajectoryDomain.cylinderLift_cylinderPoint,
+        Fin.cast_cast, Fin.cast_eq_self]
 
 theorem map_def : L.map = TrajectoryDomain.chainAttachTreesLift L.Z L.tree
-    (TrajectoryDomain.chainLift L.cylinderMap L.cylinderMap_add_one) L.treeMap
-    fun x _ _ ↦ L.treeMap_mk_marking_point_none_eq_chainLift x :=
+    ((TrajectoryDomain.chain L.k).cylinderLift
+      (fun i ↦ L.cylinderMap (Fin.cast (by rw [TrajectoryDomain.length_chain]) i))
+      fun _ ↦ L.cylinderMap_add_one _)
+    L.treeMap fun x _ _ hst ↦ by
+      rw [L.treeMap_mk_marking_point_none x hst, TrajectoryDomain.cylinderLift_cylinderPoint,
+        Fin.cast_cast, Fin.cast_eq_self] :=
   (rfl)
 
 /-- **The map of a bubbling limit is continuous.** -/
 theorem continuous_map : Continuous L.map := by
   rw [map_def]
   exact TrajectoryDomain.continuous_chainAttachTreesLift _ _ _ _ _
-    (TrajectoryDomain.continuous_chainLift _ _ fun i ↦ (L.contMDiff_cylinderMap i).continuous)
+    (TrajectoryDomain.continuous_cylinderLift _ (TrajectoryDomain.cylinders_chain_bijective _).2 _
+      fun i ↦ (L.contMDiff_cylinderMap _).continuous)
     L.continuous_treeMap
 
 /-- The map of a bubbling limit reads as `treeMap x` on the glued curve of the tree at `x`. -/
@@ -442,8 +433,8 @@ theorem map_cylinderPoint (i : Fin (L.k + 1)) (p : ℝ × ℝ) :
     (TrajectoryDomain.chainAttachPoints L.Z) (TrajectoryDomain.chainTrees L.Z L.tree)
     (Fin.cast (by rw [TrajectoryDomain.length_chain]) i) p
   rw [Fin.cast_cast] at h
-  rw [← h, map_def, TrajectoryDomain.chainAttachTreesLift_attachTreesInlPunctured,
-    TrajectoryDomain.chainLift_cylinderPoint, Fin.cast_cast, Fin.cast_eq_self]
+  rw [← h, map_def, TrajectoryDomain.chainAttachTreesLift_attachTreesInlPunctured]
+  simp only [TrajectoryDomain.cylinderLift_cylinderPoint, Fin.cast_cast, Fin.cast_eq_self]
 
 /-- **The map of a bubbling limit reads as the sphere of each level of the trees**: at the point
 `z` of the component of the level `a` of the tree at `x`, it takes the value
