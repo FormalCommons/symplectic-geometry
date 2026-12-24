@@ -773,8 +773,8 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
     -- `chainEnd_zero` matches.
     change (c.2.2 0).1 = negGradientFlow g hf (D.T 0)
       (chainEnd c.1 fun l : Fin 0 ↦ c.2.2 (Fin.castLE (by omega) l)) at h0
-    have := Flow.isInvariant_stableSet _ _ (-D.T 0) (hent h)
-    rwa [h0, chainEnd_zero, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
+    rw [chainEnd_zero] at h0
+    exact (Flow.apply_mem_stableSet_iff _ (D.T 0)).1 (h0 ▸ hent h)
   have hĉT := D.entrance_replaceEnds_eq_negGradientFlow hc hcrit₁ bs be
   have hĉpiece :=
     D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hseg hzero hbs hbe
