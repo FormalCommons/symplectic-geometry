@@ -33,8 +33,8 @@ smooth everywhere with injective differential everywhere; the smoothness here is
 
 ## References
 
-* J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018), Chapter 2
-  (pullback metrics).
+* [J. M. Lee, *Introduction to Riemannian Manifolds*][Lee2018], 2nd ed., Springer GTM 176 (2018),
+  Chapter 2 (pullback metrics).
 -/
 
 public section
