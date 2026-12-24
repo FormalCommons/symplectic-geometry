@@ -131,13 +131,13 @@ theorem regZeroSetOverlapInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
             (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
           (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
             (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g x) =
-      ((restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-            (𝒜.mapsTo_regLocusAct_regZeroSet J))
-          (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h)).comp
-        (MonoidHom.id _)) g (𝒜.regZeroSetOverlapInclusion h x) := by
+      restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
+        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
+          (𝒜.mapsTo_regLocusAct_regZeroSet J))
+        (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g
+        (𝒜.regZeroSetOverlapInclusion h x) := by
   refine Subtype.ext ?_
-  rw [MonoidHom.comp_apply, MonoidHom.id_apply, restrictAction_apply_coe,
+  rw [restrictAction_apply_coe,
     coe_regZeroSetOverlapInclusion_apply, coe_regZeroSetOverlapInclusion_apply,
     restrictAction_apply_coe]
 
