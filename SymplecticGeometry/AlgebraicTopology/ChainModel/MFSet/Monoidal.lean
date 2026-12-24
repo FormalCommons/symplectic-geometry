@@ -16,11 +16,12 @@ The MF-set of the point `SymplecticGeometry.MFSet.point` has one index, whose ce
 standard `0`-simplex `PLCell.simplex 0`; its only face is identified with it through
 `PLCell.simplexFaceIso 0`. It is a unit for the product of MF-sets: the left unitor
 `SymplecticGeometry.MFSet.pointProd Y : point.prod Y ≅ Y` acts on indices by the second
-projection and on cells by the unitor `PLCell.simplexZeroProd`, and the right unitor
-`SymplecticGeometry.MFSet.prodPoint Y : Y.prod point ≅ Y` by the first projection and
-`PLCell.prodSimplexZero`. Their compatibility with the face identifications comes from
-`PLCell.simplexZeroProd_face_comp_eqToHom` and `PLCell.prodSimplexZero_face_comp_eqToHom`, and
-their naturality and the triangle identity from those of the unitors of cells.
+projection and on cells by the unitor `PLCell.simplexZeroProd`; its compatibility with the face
+identifications comes from `PLCell.simplexZeroProd_face_comp_eqToHom`. The right unitor
+`SymplecticGeometry.MFSet.prodPoint Y : Y.prod point ≅ Y` is the symmetry `MFSet.prodComm`
+followed by the left unitor; by `PLCell.prodComm_comp_simplexZeroProd`, it acts by the first
+projection and `PLCell.prodSimplexZero`. The naturality of the unitors and the triangle identity
+come from those of the unitors of cells.
 
 With the product `MFSet.prod`, the product of morphisms `MFSet.prodMap`, the associator
 `MFSet.prodAssoc` and the symmetry `MFSet.prodComm`, these make MF-sets a symmetric monoidal
@@ -234,95 +235,16 @@ theorem pointProd_inv_iso (j : Y.ι) :
 
 /-! ### The right unitor -/
 
-/-- The right unitor of MF-sets sends face indices to face indices. -/
-private theorem prodPoint_map_faceIdx (p : Y.ι × point.{u}.ι)
-    (s : ((Y.cell p.1).prod (PLCell.simplex.{u} 0)).Idx) :
-    ((Y.prod point).faceIdx p s).1 =
-      Y.faceIdx p.1 ((PLCell.prodSimplexZero (Y.cell p.1)).idxIso s) :=
-  congrArg (Y.faceIdx p.1) (PLCell.prodSimplexZero_idxIso_apply _ s).symm
-
-/-- The right unitor of MF-sets is compatible with the face identifications, by the identity of
-the faces of `PLCell.prodSimplexZero` with `PLCell.faceProdIso`
-(`PLCell.prodSimplexZero_face_comp_eqToHom`) and the naturality of `PLCell.prodSimplexZero`. -/
-private theorem prodPoint_faceIso_comp_iso (p : Y.ι × point.{u}.ι)
-    (s : ((Y.cell p.1).prod (PLCell.simplex.{u} 0)).Idx) :
-    (Y.prod point).faceIso p s ≫ PLCell.prodSimplexZero (Y.cell (Y.faceIdx p.1 s.1)) =
-      PLCell.Iso.face (PLCell.prodSimplexZero (Y.cell p.1)) s ≫
-        Y.faceIso p.1 ((PLCell.prodSimplexZero (Y.cell p.1)).idxIso s) ≫
-        eqToHom (congrArg Y.cell (prodPoint_map_faceIdx Y p s).symm) := by
-  obtain ⟨s₁, s₂⟩ := s
-  obtain rfl : s₂ = ⊤ := Subsingleton.elim _ _
-  rw [prod_faceIso, dcongr_arg (Y.faceIso p.1) (PLCell.prodSimplexZero_idxIso_apply (Y.cell p.1)
-    ((s₁, ⊤) : ((Y.cell p.1).prod (PLCell.simplex.{u} 0)).Idx))]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  rw [reassoc_of% PLCell.prodSimplexZero_face_comp_eqToHom,
-    ← PLCell.prod_id_comp_prodSimplexZero, PLCell.Iso.prod_comp_assoc]
-  simp
-  -- As in `pointProd_faceIso_comp_iso`.
-  rfl
-
-/-- The inverse of the right unitor of MF-sets sends face indices to face indices. -/
-private theorem prodPoint_symm_map_faceIdx (j : Y.ι) (s : (Y.cell j).Idx) :
-    ((Y.faceIdx j s, PUnit.unit) : Y.ι × point.{u}.ι) =
-      (Y.prod point).faceIdx (j, PUnit.unit)
-        ((inv (PLCell.prodSimplexZero (Y.cell j))).idxIso s) :=
-  Prod.ext (congrArg (Y.faceIdx j) (by
-    rw [PLCell.inv_idxIso, PLCell.prodSimplexZero_idxIso_symm_apply])) rfl
-
-/-- The inverse of the right unitor of MF-sets is compatible with the face identifications: this
-follows from the compatibility of the right unitor through `MFSet.Hom.inv_face_comp_faceIso`. -/
-private theorem prodPoint_symm_faceIso_comp_iso (j : Y.ι) (s : (Y.cell j).Idx) :
-    Y.faceIso j s ≫ inv (PLCell.prodSimplexZero (Y.cell (Y.faceIdx j s))) =
-      PLCell.Iso.face (inv (PLCell.prodSimplexZero (Y.cell j))) s ≫
-        (Y.prod point).faceIso (j, PUnit.unit)
-          ((inv (PLCell.prodSimplexZero (Y.cell j))).idxIso s) ≫
-        eqToHom (congrArg (Y.prod point).cell (prodPoint_symm_map_faceIdx Y j s).symm) := by
-  obtain ⟨t, rfl⟩ := (PLCell.prodSimplexZero (Y.cell j)).idxIso.surjective s
-  have h : inv (PLCell.Iso.face (PLCell.prodSimplexZero (Y.cell j)) t) ≫
-      (Y.prod point).faceIso (j, PUnit.unit) t =
-        Y.faceIso j ((PLCell.prodSimplexZero (Y.cell j)).idxIso t) ≫
-          eqToHom (congrArg Y.cell (prodPoint_map_faceIdx Y (j, PUnit.unit) t).symm) ≫
-          inv (PLCell.prodSimplexZero (Y.cell (Y.faceIdx j t.1))) :=
-    Hom.inv_face_comp_faceIso (Y := Y.prod point) (Z := Y)
-      ⟨fun p => p.1, fun p => PLCell.prodSimplexZero (Y.cell p.1), prodPoint_map_faceIdx Y,
-        prodPoint_faceIso_comp_iso Y⟩ (j, PUnit.unit) t
-  rw [PLCell.Iso.face_inv, dcongr_arg ((Y.prod point).faceIso (j, PUnit.unit))
-    (by rw [PLCell.inv_idxIso, OrderIso.symm_apply_apply] :
-      (inv (PLCell.prodSimplexZero (Y.cell j))).idxIso
-        ((PLCell.prodSimplexZero (Y.cell j)).idxIso t) = t)]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [reassoc_of% h, dcongr_arg (fun k : Y.ι => inv (PLCell.prodSimplexZero (Y.cell k)))
-    (prodPoint_map_faceIdx Y (j, PUnit.unit) t).symm]
-  simp
-  -- As in `pointProd_symm_faceIso_comp_iso`.
-  rfl
-
-/-- The **right unitor of MF-sets**, `Y.prod point ≅ Y`: its morphism acts on indices by the
-first projection and on cells by the right unitors `PLCell.prodSimplexZero` of cells, and its
-inverse by `j ↦ (j, PUnit.unit)` and by the inverses of the unitors of cells.
+/-- The **right unitor of MF-sets**, `Y.prod point ≅ Y`: the symmetry `MFSet.prodComm Y point`
+followed by the left unitor `MFSet.pointProd Y`. Its morphism acts on indices by the first
+projection and on cells by the right unitors `PLCell.prodSimplexZero` of cells
+(`SymplecticGeometry.MFSet.prodPoint_hom_iso`), and its inverse by `j ↦ (j, PUnit.unit)` and by
+the inverses of the unitors of cells (`SymplecticGeometry.MFSet.prodPoint_inv_iso`).
 
 As for `SymplecticGeometry.MFSet.pointProd`, the body is exposed and `implicit_reducible`. -/
 @[expose, implicit_reducible]
-def prodPoint : Y.prod point ≅ Y where
-  hom :=
-    { map p := p.1
-      iso p := PLCell.prodSimplexZero (Y.cell p.1)
-      map_faceIdx := by exact prodPoint_map_faceIdx Y
-      faceIso_comp_iso := by exact prodPoint_faceIso_comp_iso Y }
-  inv :=
-    { map j := (j, PUnit.unit)
-      iso j := inv (PLCell.prodSimplexZero (Y.cell j))
-      map_faceIdx := by exact prodPoint_symm_map_faceIdx Y
-      faceIso_comp_iso := by exact prodPoint_symm_faceIso_comp_iso Y }
-  hom_inv_id := hom_ext (fun _ => rfl) fun (p : Y.ι × point.{u}.ι) => by
-    -- As in `pointProd`.
-    rw [comp_iso]
-    erw [IsIso.hom_inv_id (PLCell.prodSimplexZero (Y.cell p.1))]
-    exact Category.comp_id _
-  inv_hom_id := hom_ext (fun _ => rfl) fun (j : Y.ι) => by
-    rw [comp_iso]
-    erw [IsIso.inv_hom_id (PLCell.prodSimplexZero (Y.cell j))]
-    exact Category.comp_id _
+def prodPoint : Y.prod point ≅ Y :=
+  prodComm Y point ≪≫ pointProd Y
 
 /-- The right unitor of MF-sets acts on indices by the first projection. -/
 @[simp]
@@ -333,8 +255,13 @@ theorem prodPoint_hom_map (p : Y.ι × point.{u}.ι) : (prodPoint Y).hom.map p =
 `PLCell.prodSimplexZero` of the cell of `p.1`. -/
 @[simp]
 theorem prodPoint_hom_iso (p : Y.ι × point.{u}.ι) :
-    (prodPoint Y).hom.iso p = PLCell.prodSimplexZero (Y.cell p.1) :=
-  (rfl)
+    (prodPoint Y).hom.iso p = PLCell.prodSimplexZero (Y.cell p.1) := by
+  simp only [prodPoint, Iso.trans_hom, comp_iso, prodComm_hom_iso, pointProd_hom_iso]
+  -- `erw`, and `rfl` to close: the cell of the index `((prodComm Y point).hom.map p).2` is
+  -- `Y.cell p.1`, and the cell of `p.2` in `point` is `PLCell.simplex 0`, both by definition but
+  -- not syntactically.
+  erw [PLCell.prodComm_comp_simplexZeroProd]
+  rfl
 
 /-- The inverse of the right unitor of MF-sets sends `j` to `(j, PUnit.unit)`. -/
 @[simp]
@@ -345,8 +272,11 @@ theorem prodPoint_inv_map (j : Y.ι) : (prodPoint Y).inv.map j = (j, PUnit.unit)
 of the right unitor `PLCell.prodSimplexZero` of the cell of `j`. -/
 @[simp]
 theorem prodPoint_inv_iso (j : Y.ι) :
-    (prodPoint Y).inv.iso j = inv (PLCell.prodSimplexZero (Y.cell j)) :=
-  (rfl)
+    (prodPoint Y).inv.iso j = inv (PLCell.prodSimplexZero (Y.cell j)) := by
+  simp only [prodPoint, Iso.trans_inv, comp_iso, pointProd_inv_iso, prodComm_inv_iso]
+  -- `erw`: the cell of the only index of `point` is `PLCell.simplex 0` by definition.
+  erw [← PLCell.prodComm_comp_prodSimplexZero, IsIso.inv_comp, Category.assoc,
+    IsIso.inv_hom_id, Category.comp_id]
 
 /-! ### Naturality and the triangle identity -/
 
