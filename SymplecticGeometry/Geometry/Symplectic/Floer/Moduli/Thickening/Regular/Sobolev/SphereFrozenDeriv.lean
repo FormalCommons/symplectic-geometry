@@ -36,8 +36,8 @@ them for stable maps, whose constructions this file follows:
   inhomogeneous terms `ThickeningDatum.sphereTerm`, so this is
   `StableMap.Perturbation.isPointwiseTerm_tangentHom`;
 * `ThickeningDatum.spherePullbackPerturbation`: the perturbation term with parameters in `α.E`
-  that they give, linear in `e` (`ThickeningDatum.spherePerturbation_add`,
-  `ThickeningDatum.spherePerturbation_smul`), by `StableMap.Perturbation.ofPointwiseLinear`;
+  that they give, linear in `e` (`ThickeningDatum.spherePerturbationLinearMap`), by
+  `StableMap.Perturbation.ofPointwiseLinear`;
 * `Floer.ThickenedTrajectory.sphereFrozenPerturbation`: the sum over the data of `x` of these
   terms, each read on its own vector;
 * `ThickenedTrajectory.delbar_add_sphereFrozenPerturbation_toFun`: `∂bar_J` plus that term is
@@ -110,14 +110,13 @@ def spherePullbackPerturbation :
     (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := E)
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z.2)
         (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
-      { toFun := fun e ↦ α.spherePerturbation h m e φ (fun _ ↦ y) z.1.prop z.2
-        map_add' := fun e e' ↦ α.spherePerturbation_add h e e' φ _ z.1.prop z.2
-        map_smul' := fun c e ↦ α.spherePerturbation_smul h c e φ _ z.1.prop z.2 })
+      α.spherePerturbationLinearMap h m φ (fun _ ↦ y) z.1.prop z.2)
     fun e ↦ by
       convert α.isPointwiseTerm_complexAntilinearPart_spherePerturbation h m J φ e using 3 with z y
-      -- The two sides differ by `LinearMap.comp_apply` and the coercions of
-      -- `LinearMap.toContinuousLinearMap` and of the linear map in `e`, which `simp` cannot
-      -- rewrite here since the maps are typed by tangent spaces on one side only.
+      -- Once the right side is written with `spherePerturbationLinearMap`, the two sides differ
+      -- by `LinearMap.comp_apply` and the coercion of `LinearMap.toContinuousLinearMap`, which
+      -- `simp` cannot rewrite here since the maps are typed by tangent spaces on one side only.
+      rw [← spherePerturbationLinearMap_apply]
       exact J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _
 
 /-- The value of the perturbation term of a datum on the spheres: the antilinear part, for `J` at
@@ -132,7 +131,8 @@ theorem spherePullbackPerturbation_toFun_apply
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.spherePerturbation h m e φ (fun _ ↦ u z) z.1.prop z.2)) := by
-  rw [spherePullbackPerturbation, StableMap.Perturbation.ofPointwiseLinear_toFun_apply]
+  rw [spherePullbackPerturbation, StableMap.Perturbation.ofPointwiseLinear_toFun_apply,
+    ← spherePerturbationLinearMap_apply]
   exact J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 (u z) _
 
 end ThickeningDatum

@@ -11,13 +11,12 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Movin
 
 /-!
 # The moving terms and the perturbation term of the regular locus have the same derivative
-
-For a thickened map `x` and unfoldings `w` of the charts at the points `x.b α`, the perturbation
-term `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` that the regular locus uses
-depends on a map only through its value at the point and its values at the extra marks, while
-the moving terms `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α` pull the
-perturbations back along arrows that follow the extra marks as the map moves. This file shows
-that the two agree to first order at `x.u`:
+For a thickened map `x` and unfoldings `w` of the charts at the points `(x.presentation α).b`, the
+perturbation term `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` that the regular
+locus uses depends on a map only through its value at the point and its values at the extra marks,
+while the moving terms `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α` pull the
+perturbations back along arrows that follow the extra marks as the map moves. This file shows that
+the two agree to first order at `x.u`:
 
 * `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_movingPullback_eq`: along a smooth
   family `t ↦ (u t, e t)` with `u 0 = x.u`, at every point `z`, the derivative at `t = 0` of the
@@ -62,7 +61,7 @@ namespace ThickenedMap
 
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)} {x : ThickenedMap Jfam β A}
-  {w : ∀ α : A, α.val.chart.Unfolding (x.b α)} [FiniteDimensional ℝ F] [T2Space M]
+  {w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b} [FiniteDimensional ℝ F] [T2Space M]
   {u : ℝ → (Σ i, x.curve.X i) → M}
 
 /-- **The moving terms and the perturbation term of the regular locus have the same derivative.**
@@ -90,9 +89,10 @@ theorem sectionDeriv_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.chart.pullback (α.val.perturbation (e t α)).val (x.φ α) (u t) z))) z) 0 := by
+        (α.val.chart.pullback (α.val.perturbation (e t α)).val (x.presentation α).φ (u t) z))) z)
+            0 := by
     simpa only [Datum.pullbackPerturbation_toFun_apply] using
-      (α.val.pullbackPerturbation (Jfam x.p) (x.φ α)).differentiableAt_sectionInChart u
+      (α.val.pullbackPerturbation (Jfam x.p) (x.presentation α).φ).differentiableAt_sectionInChart u
         (fun t ↦ e t α) z hu (he' α)
   -- The chart reading of the mark terms of one datum is differentiable.
   have hM (α : A) := (hasDerivAt_sectionInChart_markTerm (w := w) hu h0
