@@ -76,7 +76,9 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
   (`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`,
   with `TopCat.Sheaf.stalkPullbackIso_hom_naturality` for the pullbacks).
 * The isomorphism `ψ^* (orientationSheaf k C₂ I₂) ≅ orientationSheaf k C I₂`,
-  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ`.
+  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ`
+  (`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm`,
+  through the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of `φ`).
 
 On stalks at a point of `C` in the manifold interior of `T`, the steps above follow the stalk
 isomorphisms of
@@ -88,13 +90,7 @@ reads `twoStepSliceOrientationSheafIso` on such stalks through the stalk isomorp
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads the slice isomorphism of
 `ν` in one step. Its proof puts together the stalk lemmas of the steps above, the decomposition
 `Module.Invertible.linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply` on the side of
-linear algebra, and, for the last step, its stalk map: since `ψ` is the inverse of a
-homeomorphism, the last step is the identification of `ψ^*` with the pushforward
-along `φ` followed by the transport `orientationSheafPushforwardIsoOfIsHomeomorph` along `φ`
-(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`,
-of `OrientationSheaf/LocalHomeomorph.lean`), which
-`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph`
-reads on stalks (`OrientationSheaf/Homeomorph.lean`).
+linear algebra.
 
 Since both lemmas read the stalk maps through the same stalk isomorphism of `ν`, and a morphism
 into an orientation sheaf is determined by its stalks at interior points
@@ -838,15 +834,10 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
     (h.isNormalCoordinate_sndSlice.sliceOrientationSheafIso k).hom y) z
   simp only [ConcreteCategory.comp_apply] at hB
   rw [← hB]
-  -- the last step on stalks: the pullback along `ψ = φ⁻¹` is the identification of `ψ^*` with the
-  -- pushforward along `φ` followed by the transport along `φ`, which the stalk lemma of the
-  -- transport reads through `orientationSheafStalkIsoOfIsHomeomorph`
-  have hCD :=
-    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfIsHomeomorph
-      k I₂ I₂ h.sndSliceHomeomorph y
-  rw [pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom]
-    at hCD
-  replace hCD := fun z ↦ ConcreteCategory.congr_hom hCD z
+  -- the last step on stalks, read through `orientationSheafStalkIsoOfIsHomeomorph`
+  have hCD := fun z ↦ ConcreteCategory.congr_hom
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm
+      k I₂ I₂ h.sndSliceHomeomorph y) z
   simp only [ConcreteCategory.comp_apply] at hCD
   rw [hCD]
   -- `erw` here and below: the sheaves of the steps agree with those of the stalk lemmas only up to
