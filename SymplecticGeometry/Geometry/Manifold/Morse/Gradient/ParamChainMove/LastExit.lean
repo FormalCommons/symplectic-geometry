@@ -25,11 +25,12 @@ The forward moves need the orbit of the exit point `(h (m (τ, y)) (τ k) v, v)`
 of radius `r k` for the time `s`. All these exit points lie in the closed box of a radius
 `ρ < r k`: `‖v‖ ≤ ρ` since `v` is near `z₀`, and the stable part has norm at most `ρ` for small
 `τ k`, by the flatness of the exit graphs, and one time bound serves the orbits of all the points
-of that compact box: both come from
-`BoxChainData.HasChainExitGraphs.exists_forall_norm_le_and_eventually_forall_flow_mem`
-(`ParamChainMove/Basic.lean`), which the proof of
+of that compact box. The first comes from `BoxChainData.HasChainExitGraphs.exists_forall_norm_le`
+(`ParamChainChart/ExitGraphs.lean`), the second from
+`SymplecticGeometry.IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_of_isCompact`
+(`Dynamics/Flow/BoxSemiflow.lean`), and the proof of
 `BoxChainData.IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg`
-(`ParamChainMove/Succ/Uniform.lean`) uses in the same way for the moves of the step's output.
+(`ParamChainMove/Succ/Uniform.lean`) uses both in the same way for the moves of the step's output.
 The bound `δ` is chosen against `Real.exp η`, so that the moved parameter stays in `[0, a]` and
 below `Real.exp (-T₀)`.
 
@@ -103,8 +104,11 @@ theorem IsGluingChart.exists_forall_update_negGradientFlow_eq_of_abs_lt (hΦ : D
   set ρ := (‖z₀‖ + D.r k) / 2 with hρ_def
   have hρ0 : 0 < ρ := by linarith [norm_nonneg z₀]
   have hρr : ρ < D.r k := by linarith
-  obtain ⟨a₂, ha₂, ha₂s, hηt⟩ := hE.exists_forall_norm_le_and_eventually_forall_flow_mem hΦk hz₀
-  obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1 hηt
+  obtain ⟨a₂, ha₂, ha₂s⟩ := hE.exists_forall_norm_le hρ0
+  obtain ⟨η, hη, hηt⟩ := Metric.eventually_nhds_iff_ball.1
+    (hΦk.eventually_forall_mem_forall_flow_mem_of_isCompact
+      ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
+      (prod_mono (closedBall_subset_ball hρr) (closedBall_subset_ball hρr)))
   -- A bound on positive parameters that keeps them in `[0, a]` after a factor `Real.exp η`.
   obtain ⟨δ₁, hδ₁, hδ₁a⟩ : ∃ δ₁ > (0 : ℝ), ∀ b, 0 < b → b ≤ a → b < δ₁ →
       b * Real.exp η ≤ a := by
