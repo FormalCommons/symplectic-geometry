@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+public import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
@@ -38,7 +39,8 @@ applies it to the perturbation of a thickening datum.
   `CurveChart.pullbackIsoDerivₗ`, with `CurveChart.pullbackIsoDeriv_add`, `_smul` and `_sum` for
   smooth forms, and `CurveChart.pullbackIsoDeriv_zero`.
 * Smoothness, for a smooth relative form. Read on the source in the trivialization at a fixed
-  point `z₀` and on the target in a trivialization of `TM`, the derivative is smooth jointly in
+  point `z₀` and on the target in a trivialization of `TM`
+  (`ContinuousLinearMap.inCoordinatesL`), the derivative is smooth jointly in
   `z` and `q` at a point `z₀` that is not a flag point
   (`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp_of_notMem`), by Tau
   Ceti's `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at a fixed
@@ -270,32 +272,33 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp_of_notMem
     (hq₁ : q₁ ∈ (chartAt H q₀).source) :
     ContMDiffAt (𝓘(ℝ, ℂ).prod I) 𝓘(ℝ, (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
       (fun p : (Σ i, (c.fibre b).X i) × M ↦
-        ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-            ((trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1) ∘L
-          ContinuousLinearMap.compL ℝ ℂ F F
-            ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2)) ∘L
-          c.pullbackIsoDeriv η w p.1 p.2)
+        -- `inCoordinatesL` is typed by tangent spaces, so `∘L` with `pullbackIsoDeriv` does not
+        -- elaborate; `compL` takes it as a map of `ℂ →L[ℝ] F`.
+        ContinuousLinearMap.compL ℝ (Fin r → ℂ) (ℂ →L[ℝ] F) (ℂ →L[ℝ] F)
+          (ContinuousLinearMap.inCoordinatesL ℂ (TangentSpace 𝓘(ℝ, ℂ)) F (TangentSpace I)
+            z₀ p.1 q₀ p.2)
+          (c.pullbackIsoDeriv η w p.1 p.2))
       (z₀, q₁) := by
   set y₀ : w.U := ⟨_, w.center_mem⟩
-  set T := trivializationAt F (TangentSpace I) q₀
-  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
-  -- The pullback along `w.iso y`, read through `Tz` and `T`, as a function of `(z, q)` and `y`.
+  -- The reading in coordinates at `(z, q)`, a continuous linear map of `ℂ →L[ℝ] F`.
+  set L : (Σ i, (c.fibre b).X i) × M → (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F := fun p ↦
+    ContinuousLinearMap.inCoordinatesL ℂ (TangentSpace 𝓘(ℝ, ℂ)) F (TangentSpace I) z₀ p.1 q₀ p.2
+  -- The pullback along `w.iso y`, read in coordinates, as a function of `(z, q)` and `y`.
   set G : (Σ i, (c.fibre b).X i) × M → w.U → ℂ →L[ℝ] F := fun p y ↦
-    T.continuousLinearMapAt ℝ p.2 ∘L
-      LinearMap.toContinuousLinearMap
-        (c.pullback η (w.iso y) (fun _ ↦ p.2) p.1 : ℂ →ₗ[ℝ] TangentSpace I p.2) ∘L
-      Tz.symmL ℝ p.1
+    L p (LinearMap.toContinuousLinearMap
+      (c.pullback η (w.iso y) (fun _ ↦ p.2) p.1 : ℂ →ₗ[ℝ] TangentSpace I p.2))
   have hG : ContMDiffAt ((𝓘(ℝ, ℂ).prod I).prod (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)))
-      𝓘(ℝ, ℂ →L[ℝ] F) ∞ (Function.uncurry G) ((z₀, q₁), y₀) :=
-    (c.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp hη w hz₀ y₀ hq₁).comp
-      ((z₀, q₁), y₀) (contMDiffAt_snd.prodMk contMDiffAt_fst)
+      𝓘(ℝ, ℂ →L[ℝ] F) ∞ (Function.uncurry G) ((z₀, q₁), y₀) := by
+    refine ((c.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp hη w hz₀ y₀ hq₁).comp
+      ((z₀, q₁), y₀) (contMDiffAt_snd.prodMk contMDiffAt_fst)).congr_of_eventuallyEq
+      -- `inCoordinatesL_apply`, then `ContinuousLinearMap.inCoordinates` unfolded by `exact`.
+      (.of_forall fun ⟨p, y⟩ ↦ ContinuousLinearMap.inCoordinatesL_apply ..)
   refine (TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
     (by simp)).congr_of_eventuallyEq (.of_forall fun p ↦ ?_)
-  -- `G p` is the pullback followed by a fixed continuous linear map of `ℂ →L[ℝ] F`.
+  -- `G p` is the pullback followed by the fixed continuous linear map `L p` of `ℂ →L[ℝ] F`.
   -- The `mfderiv` in `pullbackIsoDeriv` unfolds here to `mvfderiv`, its value in `ℂ →L[ℝ] F`.
-  exact (((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (Tz.symmL ℝ p.1) ∘L
-    ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ p.2)).mvfderiv_comp
-      ((c.contMDiff_pullback_iso hη w p.1 p.2).mdifferentiableAt (by simp))).symm
+  exact ((L p).mvfderiv_comp
+    ((c.contMDiff_pullback_iso hη w p.1 p.2).mdifferentiableAt (by simp))).symm
 
 variable (c w) in
 /-- **The derivative of the pullback along an unfolding is smooth in the point and the target
@@ -316,50 +319,44 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp
     (z₀ : Σ i, (c.fibre b).X i) {q₀ q₁ : M} (hq₁ : q₁ ∈ (chartAt H q₀).source) :
     ContMDiffAt (𝓘(ℝ, ℂ).prod I) 𝓘(ℝ, (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
       (fun p : (Σ i, (c.fibre b).X i) × M ↦
-        ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-            ((trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1) ∘L
-          ContinuousLinearMap.compL ℝ ℂ F F
-            ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2)) ∘L
-          c.pullbackIsoDeriv η w p.1 p.2)
+        ContinuousLinearMap.compL ℝ (Fin r → ℂ) (ℂ →L[ℝ] F) (ℂ →L[ℝ] F)
+          (ContinuousLinearMap.inCoordinatesL ℂ (TangentSpace 𝓘(ℝ, ℂ)) F (TangentSpace I)
+            z₀ p.1 q₀ p.2)
+          (c.pullbackIsoDeriv η w p.1 p.2))
       (z₀, q₁) := by
   by_cases hz₀ : z₀ ∈ flagPointSet (c.fibre b).data
   · refine contMDiffAt_const (c := 0).congr_of_eventuallyEq ?_
     filter_upwards [continuousAt_fst.preimage_mem_nhds
       (eventually_pullbackIsoDeriv_eq_zero_of_mem w hη' hz₀)] with p hp
-    rw [hp, ContinuousLinearMap.comp_zero]
+    rw [hp, map_zero]
   exact c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp_of_notMem w hη hz₀ hq₁
 
 variable (c w) in
 /-- **The derivative of the pullback along an unfolding is smooth in the target point.** Let `η`
 be a smooth relative form. For a point `z` of the normalization of the curve over `b`, the
 derivative in the marks of the pullback of `η` at `z` along `w.iso y`, for the constant map with
-value `q`, read in the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `q` on the
-chart source at `q₀`.
+value `q`, read on the source in the trivialization of the tangent bundle of the normalization at
+`z` itself and on the target in the trivialization of the tangent bundle of `M` at `q₀`, is smooth
+in `q` on the chart source at `q₀`.
 
 At a flag point the derivative is zero for every `q`
 (`CurveChart.pullbackIsoDeriv_eq_zero_of_mem`). Elsewhere this is
 `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp_of_notMem` at the point
-`z`, where the source change is the identity (`TauCeti.Manifold.symmL_trivializationAt_self`). -/
+`z`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
     (hη : η ∈ c.family.smoothRelativeForms I M)
     (z : Σ i, (c.fibre b).X i) (q₀ : M) :
     ContMDiffOn I 𝓘(ℝ, (Fin r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
-      (fun q ↦ ContinuousLinearMap.compL ℝ ℂ F F
-        ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ q) ∘L
-          c.pullbackIsoDeriv η w z q)
+      (fun q ↦ ContinuousLinearMap.compL ℝ (Fin r → ℂ) (ℂ →L[ℝ] F) (ℂ →L[ℝ] F)
+        (ContinuousLinearMap.inCoordinatesL ℂ (TangentSpace 𝓘(ℝ, ℂ)) F (TangentSpace I) z z q₀ q)
+        (c.pullbackIsoDeriv η w z q))
       (chartAt H q₀).source := by
   by_cases hz : z ∈ flagPointSet (c.fibre b).data
   · refine contMDiffOn_const (c := 0).congr fun q _ ↦ ?_
-    rw [pullbackIsoDeriv_eq_zero_of_mem η w hz, ContinuousLinearMap.comp_zero]
-  intro q₁ hq₁
-  -- The statement off the flag points at `z`, along `q ↦ (z, q)`; its source change at `z` is
-  -- the identity.
-  refine (((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp_of_notMem w hη hz
-      hq₁).comp q₁
-      (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq
-      (.of_forall fun q ↦ ?_)).contMDiffWithinAt
-  ext v u
-  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := 𝓘(ℝ, ℂ)) z u).symm
+    rw [pullbackIsoDeriv_eq_zero_of_mem η w hz, map_zero]
+  -- The statement off the flag points at `z`, along `q ↦ (z, q)`.
+  exact fun q₁ hq₁ ↦ ((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp_of_notMem w
+    hη hz hq₁).comp q₁ (contMDiffAt_const.prodMk contMDiffAt_id)).contMDiffWithinAt
 
 /-! ### Transport of the unfolding and the action of the group of the chart -/
 

@@ -209,15 +209,10 @@ theorem contMDiff_pullbackIsoDeriv_comp_mfderiv_tangentBundle
       (mem_chart_source H q₀)).clm_apply (contMDiffAt_const (c := d))).comp (v₀, q₀)
       (((hφ.comp hzf) (v₀, q₀)).prodMk contMDiffAt_snd)).congr_of_eventuallyEq
       (.of_forall fun p ↦ ?_)
-    simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
-    -- `simp` cannot rewrite the flip of `compL` here, since `Tw.symmL` is typed by tangent
-    -- spaces; `compL_flip_apply` gives the equation in a form that `exact` accepts.
-    have hR (g : ℂ →L[ℝ] ℂ) (T : F →L[ℝ] F) (Q : ℂ →L[ℝ] F) :
-        (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip g (ContinuousLinearMap.compL ℝ ℂ F F T Q) =
-          T ∘L Q ∘L g := by
-      rw [ContinuousLinearMap.compL_flip_apply, ContinuousLinearMap.compL_apply,
-        ContinuousLinearMap.comp_assoc]
-    exact (hR _ _ _).symm
+    simp only [Function.comp_apply]
+    -- `ContinuousLinearMap.inCoordinates` is unfolded by `exact`.
+    exact (ContinuousLinearMap.inCoordinatesL_apply ℂ (TangentSpace 𝓘(ℝ, ℂ)) F (TangentSpace I)
+      (φ z₀) (φ (zf p)) q₀ p.2 _).symm
   -- The differential of `φ`, read through `Tz` on the source and `Tw` on the target.
   have h2 := ContMDiffAt.mfderiv (x₀ := (v₀, q₀)) (fun _ ↦ φ) zf
     (hφ.comp contMDiff_snd).contMDiffAt (hzf _) (by simp)

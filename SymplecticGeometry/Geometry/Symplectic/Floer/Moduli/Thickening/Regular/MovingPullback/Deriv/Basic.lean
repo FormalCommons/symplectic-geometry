@@ -175,7 +175,24 @@ theorem hasDerivAt_markTerm (f : α.val.2.E) {γ : ℝ → M} (hγ : MDifferenti
     have hQ := ((α.val.2.chart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv (w α) hη
       (x.φ α z) (γ 0)).contMDiffAt ((chartAt E (γ 0)).open_source.mem_nhds
         (mem_chart_source E (γ 0)))).continuousAt.comp hγ.continuousAt
-    exact continuousAt_const.clm_comp hQ
+    -- The reading in coordinates at `x.φ α z` itself is `T` on the target and the identity on
+    -- the source.
+    set L : M → (ℂ →L[ℝ] E) →L[ℝ] ℂ →L[ℝ] E := fun q ↦
+      ContinuousLinearMap.inCoordinatesL ℂ (TangentSpace 𝓘(ℝ, ℂ)) E (TangentSpace I)
+        (x.φ α z) (x.φ α z) (γ 0) q
+    have hL (q : M) (Q : ℂ →L[ℝ] E) (u : ℂ) : L q Q u = T q (Q u) :=
+      (congrArg (fun A : ℂ →L[ℝ] E ↦ A u) (ContinuousLinearMap.inCoordinatesL_apply ℂ
+        (TangentSpace 𝓘(ℝ, ℂ)) E (TangentSpace I) (x.φ α z) (x.φ α z) (γ 0) q Q)).trans
+        (congrArg (T q ∘ Q) (Manifold.symmL_trivializationAt_self (x.φ α z) u))
+    refine ((continuousAt_const (y := (ContinuousLinearMap.compL ℝ ℂ ℂ E).flip dφ)).clm_comp
+      hQ).congr (.of_forall fun τ ↦ ?_)
+    ext d : 1
+    simp only [K, Function.comp_apply, ContinuousLinearMap.comp_apply]
+    congr 1
+    ext u
+    -- `compL_apply` does not rewrite the left side, whose middle space `inCoordinatesL` types by
+    -- tangent spaces; `exact` unfolds `compL` instead.
+    exact hL _ _ _
   have hm0 : m 0 = 0 := by
     simp only [m, v.u_zero, v.flowLine_zero, markDirection_self]
   have hmd := v.hasMFDerivAt_markDirection α
