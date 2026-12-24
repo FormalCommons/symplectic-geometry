@@ -330,6 +330,7 @@ theorem exists_comp_filteredColimitι_ofSequence_eq (hf : ∀ n, Function.Inject
       (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩ = φ := by
   obtain ⟨⟨n⟩, g, hg⟩ := exists_comp_filteredColimitι_eq
     (fun _ _ g => by rw [Functor.comp_map]; exact ofSequence_map_injective f hf _) φ
+  -- The term of the diagram at `⟨n⟩` is `Y n` by definition of `Functor.ofSequence`.
   exact ⟨n, g, hg⟩
 
 end Sequence
