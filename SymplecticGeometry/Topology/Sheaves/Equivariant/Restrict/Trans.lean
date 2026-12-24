@@ -22,6 +22,13 @@ to `U` first, then to the open `relativeOpen h` of `U`, using
 `EquivariantStructure.invariantPushforwardNestedRestrictIso` upstairs. This file shows that the
 two identifications agree.
 
+The proof compares sections upstairs, through `EquivariantStructure.invariantPushforwardObjEquiv`:
+on both sides a section of `F` is sent to its images under the units of the inclusions into `Y`,
+and these correspond under `TopCat.Sheaf.pullbackCompIsoOfComm` for the square of inclusions
+(`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`), up to
+restrictions that naturality moves past the units. Its last steps follow those of
+`EquivariantStructure.sheafRestrict_map_toInvariantPushforwardPullbackComp_comp`.
+
 ## Main results
 
 * `EquivariantStructure.sheafRestrictInvariantPushforwardIso_trans`: the two identifications
