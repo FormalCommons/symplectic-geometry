@@ -35,7 +35,7 @@ The standard `n`-simplex `SymplecticGeometry.PLCell.simplex n : PLCell.{u}` is t
 `ι = ULift.{u} (Fin (n + 1))`, in every universe `u`; its lemmas restate those of
 `stdSimplex` with `ULift (Fin (n + 1))` as vertices, and `simplex_dim_top` says that its top stratum
 has dimension `n`. The identification of its faces with standard simplices of lower dimension is
-in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex.lean`.
+in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 
 ## Main definitions
 
