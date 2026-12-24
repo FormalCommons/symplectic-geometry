@@ -1158,18 +1158,13 @@ open Classical in
 Tau Ceti's vertex scheme of `L`. -/
 def toVertexScheme : PreAbstractSimplicialComplex.SimplicialMap
     (vertexScheme L).toPreAbstractSimplicialComplex
-    L.vertexScheme.toPreAbstractSimplicialComplex where
-  toFun := equivVertices L
-  map_face' σ hσ := by
-    rw [vertexScheme_toPreAbstractSimplicialComplex,
-      PreAbstractSimplicialComplex.mem_map_equiv_symm_iff, Finset.map_eq_image,
-      Equiv.coe_toEmbedding] at hσ
-    exact hσ
+    L.vertexScheme.toPreAbstractSimplicialComplex :=
+  L.vertexScheme.ofMapEquiv (equivVertices L).symm
 
 open Classical in
 @[simp]
 theorem coe_toVertexScheme : ⇑(toVertexScheme L) = equivVertices L :=
-  (rfl)
+  (AbstractSimplicialComplex.coe_ofMapEquiv _ _).trans (congrArg _ (Equiv.symm_symm _))
 
 open Classical in
 /-- The homeomorphism between the realization of the vertex scheme on `Vertex L` and that of Tau
