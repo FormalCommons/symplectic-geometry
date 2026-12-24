@@ -58,6 +58,36 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
               (Opens.relativeOpen h)).hom) ≫
         (invariantPushforwardNestedRestrictIso e hq h).hom =
       (e.sheafRestrictInvariantPushforwardIso q hq U').hom := by
+  rw [← Category.assoc, ← Iso.eq_comp_inv, ← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom]
+  ext D s
+  obtain ⟨D⟩ := D
+  -- the restriction of `F` to `q⁻¹ U`, restricted again to the preimage of `relativeOpen h`
+  set M := (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).restrict _
+    (mapsTo_map_obj_of_apply_eq _ (restrictPreimage_restrictAction_apply q hq U)
+      (Opens.relativeOpen h)) with hM
+  have inj : Function.Injective fun x ↦
+      (M.invariantPushforwardObjEquiv
+        ((Opens.relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q))
+        (restrictPreimage_restrictAction_apply _ (restrictPreimage_restrictAction_apply q hq U)
+          (Opens.relativeOpen h)) ((Opens.map (Opens.relativeOpenIso h).hom).obj D)
+        ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
+          (M.invariantPushforward
+            ((Opens.relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q))
+            (restrictPreimage_restrictAction_apply _ (restrictPreimage_restrictAction_apply q hq U)
+              (Opens.relativeOpen h))) D).hom x)).val := by
+    intro x y hxy
+    exact (ConcreteCategory.injective_of_mono_of_preservesPullback
+      (Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom _ D).hom)
+      ((M.invariantPushforwardObjEquiv _ _ _).injective (Subtype.ext hxy))
+  apply inj
+  dsimp only
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [
+    coe_invariantPushforwardObjEquiv_invariantPushforwardNestedRestrictIso_inv_app_apply,
+    coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.nestedRestrictionIso_hom_app_hom_app]
+  trace_state
   sorry
 
 end EquivariantStructure
