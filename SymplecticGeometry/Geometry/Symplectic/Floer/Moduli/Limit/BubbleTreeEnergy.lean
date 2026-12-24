@@ -61,7 +61,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeSpheres.energy_sphere`: the energy of the sphere of each level is the area of its
   map.
 * `BubbleTreeSpheres.two_le_natCard_of_sphere_eq`: a level with a constant sphere has at least
-  two children, if each level with a constant map has at least two bubbling points. With the
+  two children, if its map, when constant, has at least two bubbling points. With the
   tree pinned at `0` (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`), and the attachment
   of the spheres carried over by
   `SymplecticGeometry.Floer.BubbleLevelTree.forall_infty_eq_recenter_iff`, the levels, spheres
@@ -645,8 +645,8 @@ theorem BubbleTreeSpheres.energy_sphere {P : (ℕ → ℝ × ℝ) → (ℕ → �
   exact energy_eq_integral_eval₂_of_forall_eq (T.contMDiff_sphere i)
     (T.isPseudoholomorphic_sphere i) (T.sphere_coe i)
 
-/-- **A level with a constant sphere has at least two children**, if every level with a constant
-map has at least two bubbling points, as `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`
+/-- **A level with a constant sphere has at least two children**, if its map, when constant, has
+at least two bubbling points, as `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`
 gives for positive masses. The sphere of a level is its map on the plane (`sphere_coe`), and a
 level has as many children as bubbling points
 (`BubbleTreeLevels.natCard_subtype_parent_eq_some`). With the tree
@@ -654,12 +654,12 @@ level has as many children as bubbling points
 `two_le_natCard_of_sphere_eq` of `SymplecticGeometry.Floer.BubblingLimit`. -/
 theorem BubbleTreeSpheres.two_le_natCard_of_sphere_eq
     {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
-    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
-    (hT : ∀ i, (∀ y y', T.v i y = T.v i y') → 2 ≤ (T.Z i).card) (i : T.ι)
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (i : T.ι)
+    (hT : (∀ y y', T.v i y = T.v i y') → 2 ≤ (T.Z i).card)
     (hi : ∀ z z', T.sphere i z = T.sphere i z') :
     2 ≤ Nat.card {j // T.parent j = Option.some i} := by
   rw [T.natCard_subtype_parent_eq_some]
-  refine hT i fun y y' ↦ ?_
+  refine hT fun y y' ↦ ?_
   simpa using hi (equivRealProdCLM.symm y) (equivRealProdCLM.symm y')
 
 /-- **The spheres of a family of levels.** If the mass `m` of a `BubbleTreeLevels` `L` is the

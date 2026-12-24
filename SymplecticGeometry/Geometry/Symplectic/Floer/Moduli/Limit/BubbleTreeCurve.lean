@@ -241,10 +241,9 @@ changes. A family of levels `TauCeti.SmoothTwoForm.BubbleTreeLevels`, whose tree
 point of the first rescaling at which its root is found, gives in this way a tree pinned at `0`,
 as a bubbling limit `SymplecticGeometry.Floer.BubblingLimit` holds at each point of attachment.
 
-It is exposed, so that the levels of `T.recenter w₁` are seen to be those of `T`, and maps on
+It is reducible, so that the levels of `T.recenter w₁` are seen to be those of `T`, and maps on
 the levels of `T`, such as spheres, serve as maps on those of `T.recenter w₁`. -/
-@[expose]
-def recenter (w₁ : ℝ × ℝ) : BubbleLevelTree w₁ where
+abbrev recenter (w₁ : ℝ × ℝ) : BubbleLevelTree w₁ where
   ι := T.ι
   root := T.root
   parent := T.parent
@@ -278,26 +277,18 @@ theorem recenter_w_of_parent_eq_some {i j : T.ι} (h : T.parent i = some j) :
     (T.recenter w₁).w i = T.w i :=
   T.recenter_w_of_ne w₁ fun hi ↦ by simp [hi] at h
 
+open Classical in
 /-- Pinning the root of a tree to the point at which it is pinned gives the same tree. -/
 @[simp]
-theorem recenter_self : T.recenter w₀ = T := by
-  refine BubbleLevelTree.ext rfl .rfl .rfl (heq_of_eq ?_)
-  funext i
-  by_cases h : i = T.root
-  · subst h
-    exact (T.recenter w₀).w_root.trans T.w_root.symm
-  · exact T.recenter_w_of_ne w₀ h
+theorem recenter_self : T.recenter w₀ = T :=
+  BubbleLevelTree.ext rfl .rfl .rfl <| heq_of_eq <|
+    Function.update_eq_self_iff.2 T.w_root.symm
 
+open Classical in
 /-- Pinning the root twice is pinning it to the second point. -/
 @[simp]
-theorem recenter_recenter (w₂ : ℝ × ℝ) : (T.recenter w₁).recenter w₂ = T.recenter w₂ := by
-  refine BubbleLevelTree.ext rfl .rfl .rfl (heq_of_eq ?_)
-  funext i
-  by_cases h : i = T.root
-  · subst h
-    exact ((T.recenter w₁).recenter w₂).w_root.trans (T.recenter w₂).w_root.symm
-  · exact ((T.recenter w₁).recenter_w_of_ne w₂ h).trans
-      ((T.recenter_w_of_ne w₁ h).trans (T.recenter_w_of_ne w₂ h).symm)
+theorem recenter_recenter (w₂ : ℝ × ℝ) : (T.recenter w₁).recenter w₂ = T.recenter w₂ :=
+  BubbleLevelTree.ext rfl .rfl .rfl <| heq_of_eq <| Function.update_idem (f := T.w) _ _
 
 /-- **Pinning the root does not change how spheres are attached**: maps `u a` on the spheres of
 the levels in which each child's sphere takes at `∞` the value of its parent's sphere at the point
