@@ -177,6 +177,9 @@ theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
     rw [hJφ p (hCU hp)]
     exact congrArg σ.J (Subtype.ext hpb.symm)
   rw [hb] at hhol ⊢
+  -- Unfold: Tau Ceti's `SmoothTwoForm.energy_eq_sphereIntegral` is stated with
+  -- `complexManifoldOrientation ℂ (OnePoint ℂ)` reindexed to `Fin 2`, which is
+  -- `complexCurveOrientation` by definition.
   rw [complexCurveOrientation_def, SmoothTwoForm.energy_eq_sphereIntegral hω hu hhol]
   exact h hp u hu hhol hnc
 

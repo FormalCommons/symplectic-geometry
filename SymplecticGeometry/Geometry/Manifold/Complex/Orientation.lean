@@ -44,6 +44,8 @@ reindexes the canonical orientation once, for every such `E` and `M`:
   indexed by `Fin 2`, with `SymplecticGeometry.complexCurveOrientation_def`;
 * `SymplecticGeometry.orientationAt_complexCurveOrientation`: at every point it is Tau Ceti's
   complex orientation `TauCeti.complexOrientation E` of the model, reindexed to `Fin 2`;
+* `SymplecticGeometry.orientation_eq_orientationAt_complexCurveOrientation_of_apply_one_eq_I_smul`:
+  a real tangent frame `(e, i e)`, for multiplication by `i` on `E`, induces it at every point;
 * `SymplecticGeometry.complexCurveOrientation_complex`: on `ℂ` itself it is the standard
   orientation `TauCeti.Manifold.Orientation.complex`, and so is Tau Ceti's
   `complexManifoldOrientation ℂ ℂ` reindexed to `Fin 2`
@@ -211,6 +213,18 @@ theorem orientationAt_complexCurveOrientation (h : finrank ℂ E = 1) (x : M) :
         (complexOrientation E) := by
   rw [complexCurveOrientation_def, orientationAt_reindex_complexManifoldOrientation]
 
+/-- **A complex curve is oriented by its complex frames.** On a complex curve, a real frame
+`(b 0, b 1)` of the tangent plane at `x` with `b 1 = i • b 0`, multiplication by `i` being that of
+the model space `E`, induces the orientation `complexCurveOrientation` at `x`. -/
+theorem orientation_eq_orientationAt_complexCurveOrientation_of_apply_one_eq_I_smul
+    (h : finrank ℂ E = 1) (x : M) (b : Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, E) x))
+    (hb : (show E from b 1) = Complex.I • (show E from b 0)) :
+    b.orientation = (complexCurveOrientation E M h).orientationAt x := by
+  rw [orientationAt_complexCurveOrientation]
+  -- The tangent plane `TangentSpace 𝓘(ℝ, E) x` is `E` itself, with its complex structure.
+  let b' : Basis (Fin 2) ℝ E := b
+  exact b'.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h hb
+
 /-- On `ℂ`, as a complex curve, `complexCurveOrientation` is the standard orientation
 `Manifold.Orientation.complex` of `ℂ`, the constant orientation given by `Complex.orientation`,
 the orientation of the basis `(1, i)`. -/
@@ -243,9 +257,9 @@ theorem apply_pos_of_isPositiveAt_complexCurveOrientation (h : finrank ℂ E = 1
   let c : Basis (Fin 2) ℝ E := basisOfLinearIndependentOfCardEqFinrank hli
     (by rw [Fintype.card_fin, finrank_real_eq_two_of_finrank_complex_eq_one h])
   have hc : ⇑c = ![v, Complex.I • v] := coe_basisOfLinearIndependentOfCardEqFinrank _ _
-  have := hφ.apply_pos (c := c) (by
-    rw [orientationAt_complexCurveOrientation]
-    exact c.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h (by simp [hc]))
+  have hc₁ : c 1 = Complex.I • c 0 := by simp [hc]
+  have := hφ.apply_pos (c := c)
+    (orientation_eq_orientationAt_complexCurveOrientation_of_apply_one_eq_I_smul h x c hc₁)
   convert this using 2
   exact hc.symm
 
