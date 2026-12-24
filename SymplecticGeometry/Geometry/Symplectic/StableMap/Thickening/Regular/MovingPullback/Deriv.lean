@@ -263,7 +263,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
     T t ∘ₗ (w α).movingPullbackₗ (x.presentation α).φ (fun _ ↦ Filter.univ_mem)
       (transversePoints (u t) α.val.divisor) (u t) z ∘ₗ P
   let Lf : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
-    T t ∘ₗ α.val.chart.pullbackₗ (x.presentation α).φ (u t) z ∘ₗ P
+    T t ∘ₗ α.val.chart.perturbationPullbackₗ α.val.perturbation (x.presentation α).φ (u t) z
   have hLm (f : α.val.E) : (fun t ↦ Lm t f) = sectionInChart (u 0 z) u
       (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
@@ -283,8 +283,8 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
         (α.val.chart.pullback (α.val.perturbation f).val (x.presentation α).φ (u t) z))) z := by
     funext t
-    simp only [Lf, T, P, LinearMap.comp_apply, Submodule.subtype_apply,
-      CurveChart.pullbackₗ_apply, sectionInChart_def]
+    simp only [Lf, T, LinearMap.comp_apply, CurveChart.perturbationPullbackₗ_apply,
+      sectionInChart_def]
     -- What is left applies Mathlib's composites `compL` and `∘ₗ`; `simp` does not rewrite them,
     -- since `T` reads the tangent spaces of `M` as the model `F`.
     rfl
