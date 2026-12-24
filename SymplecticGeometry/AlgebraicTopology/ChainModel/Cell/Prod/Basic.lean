@@ -574,10 +574,8 @@ def faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
     ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι ↪
       ((X.face s).prod (Y.face t)).triangulation.ι :=
   OrderedTriangulation.restrictProdVertexEmb X.triangulation Y.triangulation
-    (P := X.subcomplex s) (Q := Y.subcomplex t)
-    ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
-    ((X.prod Y).preimage_Iic ((s, t) : (X.prod Y).Idx)) (X.faceVertexEmb s) (Y.faceVertexEmb t) id
-    id (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ faceVertexEmb_apply _)
+    (P := X.subcomplex s) (Q := Y.subcomplex t) (X.faceVertexEmb s) (Y.faceVertexEmb t) id id
+    (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ faceVertexEmb_apply _)
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
 whose first coordinate, as a vertex of `X`, is the first coordinate of the vertex. -/
@@ -585,7 +583,7 @@ whose first coordinate, as a vertex of `X`, is the first coordinate of the verte
 theorem faceProdVertexEmb_apply_fst_coe (s : X.Idx) (t : Y.Idx)
     (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
     (ofLex (faceProdVertexEmb X Y s t v)).1.val = (ofLex v.val).1 :=
-  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_fst _ _ _ _
+  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_fst _ _
     (X.faceVertexEmb s) (Y.faceVertexEmb t) id id _ _ v)
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
@@ -594,7 +592,7 @@ whose second coordinate, as a vertex of `Y`, is the second coordinate of the ver
 theorem faceProdVertexEmb_apply_snd_coe (s : X.Idx) (t : Y.Idx)
     (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
     (ofLex (faceProdVertexEmb X Y s t v)).2.val = (ofLex v.val).2 :=
-  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_snd _ _ _ _
+  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_snd _ _
     (X.faceVertexEmb s) (Y.faceVertexEmb t) id id _ _ v)
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)`, followed by the
@@ -615,7 +613,7 @@ both orders are lexicographic, and the vertices of the faces carry the orders of
 `X` and of `Y`. -/
 theorem strictMono_faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
     StrictMono (faceProdVertexEmb X Y s t) :=
-  OrderedTriangulation.strictMono_restrictProdVertexEmb _ _ _ _ _ _ _ _
+  OrderedTriangulation.strictMono_restrictProdVertexEmb _ _ _ _ _ _
     strictMono_faceVertexEmb strictMono_faceVertexEmb
 
 /-- The face of the product of cells `X` and `Y` at `(s, t)` is isomorphic to the product of the

@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The Hopf maps
@@ -322,7 +323,7 @@ theorem mfderiv_affineLift_apply (j : Fin (n + 1)) (w : Fin n → 𝕜)
   have hlift : Subtype.val ∘ affineLift 𝕜 j = fun w ↦ Pi.single j 1 + L w := by
     funext w k
     induction k using j.succAboveCases <;> simp [hL]
-  rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, mfderiv_eq_fderiv, hlift,
+  rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, mfderiv_eq_fderiv_apply, hlift,
     fderiv_const_add, ContinuousLinearMap.fderiv]
   exact hL u
 
