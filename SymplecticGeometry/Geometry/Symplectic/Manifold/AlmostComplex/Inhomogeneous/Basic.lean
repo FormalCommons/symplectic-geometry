@@ -6,11 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
-public import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Topology.FiberBundle.Pullback
+import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -32,22 +31,6 @@ bundle of `M`:
 
 The fibre maps of a finite sum of sections are the sums of their fibre maps
 (`TauCeti.DomainDependentHomSection.tangentHom_sum`).
-
-The sum and the other additive operations come from Mathlib's
-`ContMDiffSection.instAddCommGroup`, which needs multiplication by a real scalar to be
-continuous on the fibres `(ContMDiffMap.snd *ᵖ TangentSpace I) q` of the vertical tangent
-bundle, for the action of their module structure. Without other instances this is found through
-Tau Ceti's `Bundle.Pullback.instContinuousSMul`. Once Tau Ceti's `Bundle.Pullback.instSMul` of
-`TauCeti/Topology/FiberBundle/Pullback.lean` is in scope, as it is in every file that imports
-`TauCeti.Topology.FiberBundle.MapFiber` (for example through
-`SymplecticGeometry/Topology/FiberBundle/Trivialization.lean`), instance search takes that
-action instead of the module's, the two agree only after their instances are unfolded, and the
-search fails. This file therefore imports `SymplecticGeometry/Topology/VectorBundle/Pullback.lean`
-publicly, whose `Bundle.Pullback.instContinuousConstSMul` gives the continuity for the module's
-action directly; the two examples after `tangentHom_sum` check the additive structure with Tau
-Ceti's action in scope. A lower priority for Tau Ceti's `Bundle.Pullback.instSMul`, or its
-definition through the module structure where the fibres have one, would remove the conflict in
-Tau Ceti itself.
 
 It also builds such a section from a map of total spaces:
 
@@ -74,6 +57,15 @@ the proof of Tau Ceti's `TauCeti.InhomogeneousTerm.contMDiff_compField`: by
 `TauCeti.contMDiff_hom_bundle_iff` it is the smoothness of a map from the horizontal to the
 vertical tangent bundle of `P × M`, read through `Bundle.Pullback.contMDiff_lift` and
 `Bundle.Pullback.contMDiff_iff`.
+
+## Implementation notes
+
+The additive structure of these sections needs `Bundle.Pullback.instContinuousConstSMul` of
+`SymplecticGeometry/Topology/FiberBundle/Pullback.lean` once Tau Ceti's
+`Bundle.Pullback.instSMul` is in scope. The import of
+`SymplecticGeometry.Topology.FiberBundle.Trivialization`, through which that action reaches the
+library, is there only so that the two examples after `tangentHom_sum` test this case; without
+it they would pass without testing anything.
 
 ## References
 
@@ -107,7 +99,7 @@ theorem tangentHom_sum {κ : Type*} (s : Finset κ) (A : κ → DomainDependentH
     fun B B' ↦ tangentHom_add B B' q) A s
 
 /- The additive structure of the sections is found with Tau Ceti's scalar action
-`Bundle.Pullback.instSMul` on the fibres of pull-backs in scope, which this file imports. -/
+`Bundle.Pullback.instSMul` on the fibres of pull-backs in scope. -/
 noncomputable example : AddCommGroup (DomainDependentHomSection I M IP P n) := inferInstance
 
 noncomputable example : AddCommMonoid (DomainDependentHomSection I M IP P n) := inferInstance
