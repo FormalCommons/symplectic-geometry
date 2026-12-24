@@ -45,9 +45,9 @@ is the product of the derivative read through the trivialization at `φ z₀`, s
 `CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`, and of the
 differential of `φ` in tangent coordinates, smooth by Mathlib's `ContMDiffAt.mfderiv`; the tangent
 vector is read through the inclusion of the tangent bundle of the component into that of the curve
-(`TauCeti.contMDiff_sigmaMk_tangentBundle`). These are the steps of the proof of
-`SymplecticGeometry.StableMap.ThickenedMap.contMDiff_markTermIn_tangentBundle` that come before
-its antilinear part.
+(`TauCeti.contMDiff_sigmaMk_tangentBundle`). The mark terms of a thickened stable map are the
+antilinear parts of these composites, so their smoothness,
+`SymplecticGeometry.StableMap.ThickenedMap.contMDiff_markTermIn_tangentBundle`, follows.
 
 The perturbations of [Pardon2016], Definitions 9.2.1 and 9.2.3, are such forms: smooth sections
 over the universal curve times `M` that vanish near the nodes and the marks.
