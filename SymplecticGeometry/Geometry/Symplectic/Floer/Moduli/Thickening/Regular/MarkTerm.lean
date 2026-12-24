@@ -659,6 +659,23 @@ theorem markTerm_smul (t : ℝ) (e : α.val.2.E) (u : x.domain.punctured → M)
     smul_apply]
   exact ContinuousLinearMap.smul_comp _ _ _
 
+/-- The mark term (`ThickenedTrajectory.markTerm`) of a datum at a point `z` of its segment, for a
+target point `y`, as a linear map of the vector of the obstruction space (`markTerm_add`,
+`markTerm_smul`). -/
+def markTermLinearMap (u : x.domain.punctured → M) (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) : α.val.2.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y where
+  toFun e := x.markTerm w α e u s z y
+  map_add' e e' := x.markTerm_add w α e e' u s z y
+  map_smul' t e := x.markTerm_smul w α t e u s z y
+
+@[simp]
+theorem markTermLinearMap_apply (u : x.domain.punctured → M)
+    (s : x.domain.punctured → Fin n → ℝ)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ)
+    (y : M) (e : α.val.2.E) : x.markTermLinearMap w α u s z y e = x.markTerm w α e u s z y :=
+  (rfl)
+
 /-- **The regular term of a datum on a cylinder**, for a vector `e`, a map `u` and a simplex
 coordinate `s` on the punctured domain, on the cylinder `i` at the point of coordinates `p`: the
 frozen term `ThickeningDatum.cylinderPerturbation` at the fixed isomorphism `x.φ α`, plus the

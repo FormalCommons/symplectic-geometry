@@ -35,8 +35,8 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
   since the moving term is the frozen one at `x` (`ThickenedTrajectory.movingPullback_self`) and
   the mark term vanishes there (`ThickenedTrajectory.markTerm_self`);
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_markTerm`: the reading of the mark term has at
-  `0` the derivative `CurveChart.pullbackIsoDeriv` at `γ 0` on the velocity of the motion of the
-  marks, after the differential of `x.φ α`;
+  `0` the derivative given by the mark term in a direction (`ThickenedTrajectory.markTermIn`) at
+  `γ 0`, in the direction of the velocity of the motion of the marks;
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_markTerm_e`, along `v.e τ α`: the reading of
   the mark term vanishes at `0`, and its derivative there is the mark term of `x.e α` in the
   direction of the velocity of the marks (`ThickenedTrajectory.markTermIn`);
@@ -138,21 +138,20 @@ theorem movingPullback_zero_eq (f : α.val.2.E)
 /-- **The derivative of the mark term along a variation.** Let `γ` be a path in `M`
 differentiable at `0`. At a point `z` of the normalization of the segment of `α`, read through
 the trivialization of the tangent bundle of `M` at `γ 0`, the mark term of `f` along `v` at `z`
-for the target point `γ τ` has, at `τ = 0`, the derivative obtained by applying
-`CurveChart.pullbackIsoDeriv` at `x.φ α z` and `γ 0` to the derivative at `0` of the motion of
-the marks `τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`, composed with
-the differential of `x.φ α` at `z`. The motion of the marks vanishes at `0`, so the motion of
-`γ τ` does not enter. -/
+for the target point `γ τ` has, at `τ = 0`, the derivative given by the mark term of `f` in a
+direction (`ThickenedTrajectory.markTermIn`) at `z` and `γ 0`, in the direction of the derivative
+at `0` of the motion of the marks
+`τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))`. The motion of the marks
+vanishes at `0`, so the motion of `γ τ` does not enter. -/
 theorem hasDerivAt_markTerm (f : α.val.2.E) {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ) I γ 0)
     (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
     HasDerivAt (fun τ ↦
       ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ τ) ∘L
           x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :
         ℂ →L[ℝ] E))
-      ((α.val.2.chart.pullbackIsoDeriv (α.val.2.perturbation f).val (w α) (x.φ α z) (γ 0)
-          (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
-            (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1)).comp
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) : ℂ →L[ℝ] E) 0 := by
+      (x.markTermIn w α f z (γ 0) (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
+        (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1) :
+          ℂ →L[ℝ] E) 0 := by
   set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
     fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
   set η := (α.val.2.perturbation f).val
@@ -186,7 +185,7 @@ theorem hasDerivAt_markTerm (f : α.val.2.E) {γ : ℝ → M} (hγ : MDifferenti
     exact hasFDerivWithinAt_univ.1 ((hasMFDerivAt_iff_hasFDerivAt.1
       hmd).hasFDerivWithinAt.clm_apply_of_eq_zero hK.continuousWithinAt hm0)
   rw [hk]
-  refine h3.hasDerivAt.congr_deriv ?_
+  refine h3.hasDerivAt.congr_deriv (Eq.trans ?_ (x.markTermIn_apply w α f z (γ 0) _).symm)
   -- At `γ 0`, the trivialization at `γ 0` is the identity.
   ext u
   exact Manifold.continuousLinearMapAt_trivializationAt_self (γ 0) _
@@ -218,25 +217,23 @@ theorem hasDerivAt_markTerm_e {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ
     rw [v.u_zero, v.flowLine_zero, markTerm_self]
   -- The reading of the mark term at a time `τ`, as a linear map of the vector.
   let L : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-    { toFun := fun f ↦ T (γ τ) ∘L
-        x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
-      map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-        rw [markTerm_add]
-        exact map_add (T (γ τ)) _ _
-      map_smul' := fun c f ↦ ContinuousLinearMap.ext fun u ↦ by
-        rw [markTerm_smul]
-        exact map_smul (T (γ τ)) c _ }
+    (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
+      x.markTermLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
+  -- `L τ f` is `T (γ τ)` after `markTermLinearMap` at `f`, which `simp` does not see through
+  -- the tangent spaces.
+  have hL (τ : ℝ) (f : α.val.2.E) : L τ f =
+      T (γ τ) ∘L x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :=
+    congrArg (fun g ↦ T (γ τ) ∘L g) (x.markTermLinearMap_apply w α _ _ z _ f)
   have hL0 : L 0 = 0 := by
-    ext f u
-    -- the value of the composite at `u`, typed by the tangent spaces, which `rw` needs
-    change T (γ 0) (x.markTerm w α f (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z (γ 0) u) = 0
-    rw [hm0]
-    exact map_zero _
+    ext f : 1
+    rw [hL, hm0]
+    exact ContinuousLinearMap.comp_zero _
   have hd := ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero (L := L)
-    (fun f ↦ v.hasDerivAt_markTerm w α f hγ z) hL0
+    (fun f ↦ (v.hasDerivAt_markTerm w α f hγ z).congr_of_eventuallyEq
+      (Eventually.of_forall fun τ ↦ hL τ f)) hL0
     ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt
   rw [Function.comp_apply, v.e_zero, (v.hasMFDerivAt_markDirection α).mfderiv] at hd
-  refine ⟨hd.congr_deriv (x.markTermIn_apply w α (x.e α) z (γ 0) _).symm, ?_⟩
+  refine ⟨hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦ (hL τ _).symm), ?_⟩
   rw [hm0]
   exact ContinuousLinearMap.comp_zero _
 
@@ -327,12 +324,13 @@ theorem hasDerivAt_movingPullback_sub_of_const (f : α.val.2.E) {γ : ℝ → M}
   have ha : mfderiv (M' := ℂ →L[ℝ] E) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ))
       𝓘(ℝ, ℂ →L[ℝ] E) (fun p ↦ Φ (p, γ 0)) (y 0)
         (mfderiv 𝓘(ℝ) (ModelWithCorners.pi fun _ : Fin α.val.2.r ↦ 𝓘(ℝ, ℂ)) y 0 1) =
-      Λ (α.val.2.chart.pullbackIsoDeriv η (w α) (x.φ α z) (γ 0)
-        (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
-          (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1)) :=
+      x.markTermIn w α f z (γ 0) (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
+        (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 1) :=
     (key _ hy0 _).trans
       (congrArg (fun u ↦ Λ (α.val.2.chart.pullbackIsoDeriv η (w α) (x.φ α z) (γ 0) u))
-        (congrArg (fun L ↦ L 1) hy.mfderiv))
+        (congrArg (fun L ↦ L 1) hy.mfderiv)) |>.trans
+      -- `Λ` composes with the differential of `x.φ α`, as `markTermIn` does.
+      (x.markTermIn_apply w α f z (γ 0) _).symm
   -- The three derivatives, as vectors of `ℂ →L[ℝ] E`; the derivatives of `h1` and `h2` are
   -- typed by tangent spaces, whose instances differ from those of `ℂ →L[ℝ] E`.
   have h1' : HasFDerivAt (𝕜 := ℝ) (F := ℂ →L[ℝ] E) (fun τ ↦ Φ (y τ, γ τ)) _ 0 := h1
@@ -430,21 +428,26 @@ theorem hasDerivAt_movingPullback_sub {F : Type*} [NormedAddCommGroup F] [Normed
           rw [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
           exact map_smul (T (γ τ)) a _ }
     let Lk : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
-      { toFun := fun f ↦ T (γ τ) ∘L
-          x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
-        map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [markTerm_add]
-          exact map_add (T (γ τ)) _ _
-        map_smul' := fun a f ↦ ContinuousLinearMap.ext fun u ↦ by
-          rw [markTerm_smul]
-          exact map_smul (T (γ τ)) a _ }
+      (ContinuousLinearMap.compL ℝ ℂ E E (T (γ τ))).toLinearMap ∘ₗ
+        x.markTermLinearMap w α (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
+    have hL (τ : ℝ) (f : α.val.2.E) : (Lm τ - (Lf τ + Lk τ)) f =
+        Lm τ f - (Lf τ f + (T (γ τ) ∘L
+          x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) : ℂ →L[ℝ] E)) :=
+      -- As above, `Lk τ f` is `T (γ τ)` after the mark term of `f`.
+      congrArg (fun g ↦ Lm τ f - (Lf τ f + (T (γ τ) ∘L g : ℂ →L[ℝ] E)))
+        (x.markTermLinearMap_apply w α _ _ z _ f)
     have hL0 : Lm 0 - (Lf 0 + Lk 0) = 0 := by
-      ext f u
+      ext f : 1
+      rw [hL]
+      ext u
       have h := congrArg (fun L ↦ T (γ 0) (L u)) (v.movingPullback_zero_eq w α f z (γ 0))
       exact sub_eq_zero.2 (h.trans (map_add _ _ _))
-    exact ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero (L := fun τ ↦ Lm τ - (Lf τ + Lk τ))
-      (fun f ↦ v.hasDerivAt_movingPullback_sub_of_const w α f hγ z) hL0
-      ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt
+    exact (ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero
+      (L := fun τ ↦ Lm τ - (Lf τ + Lk τ))
+      (fun f ↦ (v.hasDerivAt_movingPullback_sub_of_const w α f hγ z).congr_of_eventuallyEq
+        (Eventually.of_forall fun τ ↦ hL τ f)) hL0
+      ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt).congr_of_eventuallyEq
+      (Eventually.of_forall fun τ ↦ (hL τ _).symm)
   refine ⟨?_, ?_⟩
   · have hd := hd0.clm_comp (hasDerivAt_const (0 : ℝ) C)
     rw [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_comp, add_zero] at hd
