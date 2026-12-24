@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere.FromTauCeti
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
@@ -53,6 +54,7 @@ frames `(e, i e)` of the sphere are positive for the orientation of its complex 
 public section
 
 open scoped Manifold ContDiff TauCeti.ComplexManifold
+open SymplecticGeometry (complexCurveOrientation complexCurveOrientation_def)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -71,12 +73,11 @@ theorem energy_eq_integral_eval₂_of_forall_eq (hu : ContMDiff 𝓘(ℝ, ℂ) I
     (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       J u) {w : ℝ × ℝ → X} (huw : ∀ z : ℂ, u z = w (Complex.equivRealProdCLM z)) :
     form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) u =
+        (complexCurveOrientation ℂ (OnePoint ℂ)) u =
       ∫ y, form.eval₂ (w y) (mfderiv 𝓘(ℝ, ℝ × ℝ) I w y stdComplexLineReal)
         (mfderiv 𝓘(ℝ, ℝ × ℝ) I w y stdComplexLineImag) := by
   simp_rw [eval₂_mfderiv_eq_of_forall_eq hu huw]
-  rw [energy_eq_integralTopForm_mpullback hhol.isPseudoholomorphicAt,
+  rw [complexCurveOrientation_def, energy_eq_integralTopForm_mpullback hhol.isPseudoholomorphicAt,
     integralTopForm_mpullback_eq_integral_eval₂ hu]
   exact ((Complex.volume_preserving_equiv_real_prod.symm).integral_comp
     Complex.measurableEquivRealProd.symm.measurableEmbedding _).symm
@@ -87,12 +88,10 @@ both taken for the complex structure and orientation of the Riemann sphere. This
 `TauCeti.SmoothTwoForm.energy_comp_diffeomorph` for the biholomorphism `x ↦ g • x`. -/
 theorem energy_comp_smul (g : GL (Fin 2) ℂ) :
     form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
-        (fun x ↦ u (g • x)) =
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (fun x ↦ u (g • x)) =
       form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) u := by
+        (complexCurveOrientation ℂ (OnePoint ℂ)) u := by
+  rw [complexCurveOrientation_def]
   have ho :=
     SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold
       (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)

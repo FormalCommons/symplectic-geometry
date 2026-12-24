@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Pulled-back sections of a pull-back bundle

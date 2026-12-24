@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import TauCeti.Topology.VectorBundle.Associated.Metric
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
+public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.Analysis.Normed.Module.Normalize
 
 /-!
