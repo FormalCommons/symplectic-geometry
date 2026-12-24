@@ -42,7 +42,9 @@ properties. The Morse–Smale condition for it is in
   (`SymplecticGeometry.eventually_forall_negGradientFlow_eq_self_imp_eq`,
   `SymplecticGeometry.forall_eventually_forall_negGradientFlow_eq_self_imp_eq`), and near a point
   that is not critical each orbit meets a level at most once
-  (`SymplecticGeometry.eventually_subsingleton_negGradientFlow_eq`); a point along
+  (`SymplecticGeometry.eventually_subsingleton_negGradientFlow_eq`) and two points of one orbit
+  near it are joined by a small time
+  (`SymplecticGeometry.exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem`); a point along
   whose orbit `f` is constant is critical
   (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
@@ -179,6 +181,19 @@ theorem eventually_subsingleton_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 
   have hanti := strictAnti_negGradientFlow g hf
     (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hy))
   exact fun s hs t ht ↦ hanti.injective (hs.trans ht.symm)
+
+/-- **Near a point that is not critical, two points of one orbit are joined by a small time.** If
+`p` is not a critical point of `f` and `ε > 0`, then `p` has a neighbourhood `V` such that,
+whenever both `x` and its image under the negative gradient flow at a time `t` lie in `V`, then
+`|t| < ε`; `t` is not assumed small, so an orbit cannot leave `V` and come back. -/
+theorem exists_mem_nhds_forall_abs_lt_of_negGradientFlow_mem (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {p : M} (hp : p ∉ criticalPoints 𝓘(ℝ, E) f) {ε : ℝ} (hε : 0 < ε) :
+    ∃ V ∈ 𝓝 p, ∀ x ∈ V, ∀ t, negGradientFlow g hf t x ∈ V → |t| < ε := by
+  have hlt : f (negGradientFlow g hf ε p) < f p := by
+    simpa only [Flow.map_zero_apply] using strictAnti_negGradientFlow g hf
+      (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hp)) hε
+  exact Flow.exists_mem_nhds_forall_abs_lt_of_apply_mem hf.continuous hlt
+    (Eventually.of_forall (antitone_negGradientFlow g hf))
 
 /-- **Isolated critical points are isolated rest points.** If no critical point of `f` other than
 `q` lies near `q`, then no rest point of the negative gradient flow other than `q` lies near
