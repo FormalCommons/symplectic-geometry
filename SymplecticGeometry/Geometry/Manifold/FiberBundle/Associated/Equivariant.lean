@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
-public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
 # Associated bundles of an equivariant map of principal bundles, over the base

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Associated.EulerClass
-public import SymplecticGeometry.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Power
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
 
