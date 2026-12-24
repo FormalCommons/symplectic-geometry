@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Homology
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # Transport of orientations along the faces of an isomorphism of cells
@@ -90,12 +91,11 @@ theorem faceOrientationEquiv_orientationEquiv_face {u : (X.face s).Idx}
     orientationEquivSingularHomology_orientationEquiv _ rfl rfl ((e.face s).dim_idxIso u) z,
     orientationEquivSingularHomology_orientationEquiv e h₂ rfl ht (X.faceOrientationEquiv s u z),
     orientationEquivSingularHomology_faceOrientationEquiv]
-  simp only [TopPair.singularHomologyCongrDegreeIso_inv]
-  have hnat := ConcreteCategory.congr_hom (eqToHom_naturality (fun k ↦ TopPair.singularHomologyMap
-    (Y.faceClosedStratumPairHom (e.idxIso s) ((e.face s).idxIso u))
-    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) k) ht.symm)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
-  refine (hnat _).symm.trans (congrArg (ModuleCat.Hom.hom _) ?_)
+  -- Move the change of degree of the stratum of `Y` past the inclusion of its face.
+  refine (TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv_apply
+    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+    (Y.faceClosedStratumPairHom (e.idxIso s) ((e.face s).idxIso u)) ht _).symm.trans
+      (congrArg (ModuleCat.Hom.hom _) ?_)
   have hcomp := ConcreteCategory.congr_hom (congrArg
     (TopPair.singularHomologyMap · (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim u.val))
     (faceClosedStratumPairHom_comp_closedStratumPairHom e s rfl h₂))
