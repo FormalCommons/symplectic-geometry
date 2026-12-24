@@ -27,8 +27,11 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.floerEnergyDensity_zero_fun_const`: a constant map has zero area
   density.
 * `TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`: for data and
-  a map of period one in `t`, the Floer energy density is integrable over the strip
-  `ℝ × (-1, 1)` once it is integrable over `ℝ × [0, 1)`.
+  a map of period one in `t`, the Floer energy density is integrable over every strip
+  `ℝ × (a - 1, a + 1)` once it is integrable over `ℝ × [0, 1)`.
+* `Metric.ball_subset_univ_prod_Ioo_sub_add`: a ball of radius `r` about `z` in `α × ℝ` lies in
+  the strip `α × (z.2 - r, z.2 + r)`. So a disc of radius at most one about `z` lies in the strip
+  of height two about `z.2`, where the previous result gives integrability.
 * `TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`,
   `TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`: two maps that agree on an open
   set have there the same Floer energy density, and so the same integrability for any measure.
@@ -48,7 +51,11 @@ into complex linearity of the perturbed derivative.
 
 The integrability over the strip of height two combines Tau Ceti's
 `TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`, which makes the density periodic,
-with `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`.
+with `TauCeti.integrableOn_prod_Ico_iff_of_periodic`, which moves integrability to the band
+`ℝ × [a, a + 1)`, and `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`. The inclusion of a
+ball in a strip is the open-interval form of the private lemma
+`TauCeti.ball_subset_univ_prod_Ico_sub_add` of Tau Ceti's
+`TauCeti/MeasureTheory/Integral/Bochner/PeriodicStrip.lean`, proved in the same way.
 
 The first result is Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff` with the
 structures given by their endomorphisms. The two families of endomorphisms agree only after
@@ -118,20 +125,21 @@ theorem floerEnergyDensity_zero_fun_const (ω : SmoothTwoForm I M) (x : M) (z : 
   exact (congrArg₂ _ (zero_apply _) (zero_apply _)).trans (SmoothBundleForm.eval₂_zero_left _ _ _)
 
 omit [FiniteDimensional ℝ E] in
-/-- **The energy density of a periodic map, on the strip of height two.** Let the perturbation
+/-- **The energy density of a periodic map, on a strip of height two.** Let the perturbation
 `Ks ds + Kt dt` and the map `u` have period one in `t`, and let the Floer energy density of `u`
-be integrable over the strip `ℝ × [0, 1)`. Then it is integrable over the strip `ℝ × (-1, 1)`,
-which is a neighbourhood of every point of `ℝ × [0, 1)`. -/
+be integrable over the strip `ℝ × [0, 1)`. Then, for every `a : ℝ`, it is integrable over the
+strip `ℝ × (a - 1, a + 1)`, which is a neighbourhood of every point of `ℝ × {a}`. -/
 theorem integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (ω : SmoothTwoForm I M)
-    {Ks Kt : ℝ × ℝ → M → ℝ} (hKs : ∀ s t, Ks (s, t + 1) = Ks (s, t))
+    (a : ℝ) {Ks Kt : ℝ × ℝ → M → ℝ} (hKs : ∀ s t, Ks (s, t + 1) = Ks (s, t))
     (hKt : ∀ s t, Kt (s, t + 1) = Kt (s, t)) {u : ℝ × ℝ → M}
     (hu : ∀ s t, u (s, t + 1) = u (s, t))
     (h : MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u) (Set.univ ×ˢ Set.Ico 0 1)) :
     MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u)
-      (Set.univ ×ˢ Set.Ioo (-1) 1) := by
-  refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := MeasureTheory.volume) (a := 0)
-    (ω.floerEnergyDensity_add_one_of_periodic hKs hKt hu) (by rwa [zero_add])).mono_set ?_
-  exact Set.prod_mono subset_rfl fun t ht ↦ by simpa using Set.Ioo_subset_Ico_self ht
+      (Set.univ ×ˢ Set.Ioo (a - 1) (a + 1)) := by
+  have hper := ω.floerEnergyDensity_add_one_of_periodic hKs hKt hu
+  refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := MeasureTheory.volume) hper
+    ((integrableOn_prod_Ico_iff_of_periodic one_pos hper a).2 h)).mono_set ?_
+  exact Set.prod_mono subset_rfl Set.Ioo_subset_Ico_self
 
 omit [FiniteDimensional ℝ E] in
 /-- If two maps `u`, `v` of the plane agree on an open set `O`, their Floer energy densities agree
@@ -172,5 +180,13 @@ theorem floerOperator_comp_add_right (ω : SmoothTwoForm I M)
 end SmoothTwoForm
 
 end TauCeti
+
+/-- A ball of radius `r` about a point `z` of `α × ℝ` lies in the strip `α × (z.2 - r, z.2 + r)`,
+for the sup distance of the product. -/
+theorem Metric.ball_subset_univ_prod_Ioo_sub_add {α : Type*} [PseudoMetricSpace α] (z : α × ℝ)
+    (r : ℝ) : Metric.ball z r ⊆ Set.univ ×ˢ Set.Ioo (z.2 - r) (z.2 + r) := by
+  obtain ⟨x, a⟩ := z
+  rw [← ball_prod_same, Real.ball_eq_Ioo]
+  exact Set.prod_mono (Set.subset_univ _) subset_rfl
 
 end

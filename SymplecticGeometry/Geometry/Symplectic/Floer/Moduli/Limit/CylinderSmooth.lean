@@ -14,7 +14,6 @@ import SymplecticGeometry.Topology.Algebra.Order.Floor
 import TauCeti.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
-import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
@@ -49,9 +48,10 @@ filled map there: by continuity off the translates of `Z`, and at a translate fr
 `(y₀.1, Int.fract y₀.2)` and the periodicity of `v`
 (`SymplecticGeometry.tendsto_nhdsNE_of_tendsto_nhdsNE_fract_snd`). The energy density is periodic
 (Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`), so it is integrable on
-every strip of height two (`TauCeti.integrableOn_prod_Ico_iff_of_periodic`,
-`TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`). The structures and the Hamiltonian vector
-fields along `ℓ`, read in charts, are smooth
+the strip of height two about `y₀`
+(`TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`), which
+contains the unit disc about `y₀` (`Metric.ball_subset_univ_prod_Ioo_sub_add`).
+The structures and the Hamiltonian vector fields along `ℓ`, read in charts, are smooth
 (`Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`,
 `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp`). So the removal of a
 puncture with a given limit,
@@ -116,18 +116,8 @@ theorem exists_pos_contMDiffOn_ball_and_isComplexLinearMap_of_tendsto (σ : JHSi
     exact σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg.contDiffOn
       contDiff_snd.contDiffOn α
   -- The energy density of `v` is integrable on the strip of height two about `y₀`.
-  have hfper := ω.floerEnergyDensity_add_one_of_periodic (Ks := fun _ _ ↦ 0) (fun _ _ ↦ rfl)
-    (σ.flowLineHamiltonian_add_one ℓ) hvper
-  have hint : IntegrableOn
-      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-      (univ ×ˢ Ico (y₀.2 - 1) (y₀.2 + 1)) :=
-    integrableOn_prod_Ico_sub_add_of_periodic (μ := volume) hfper
-      ((integrableOn_prod_Ico_iff_of_periodic one_pos hfper y₀.2).2 hvint)
-  have hball {r : ℝ} (hr : r ≤ 1) : ball y₀ r ⊆ univ ×ˢ Ico (y₀.2 - 1) (y₀.2 + 1) := by
-    intro y hy
-    have h := (mem_ball.1 hy).trans_le hr
-    simp only [Prod.dist_eq, max_lt_iff, Real.dist_eq, abs_lt] at h
-    exact ⟨mem_univ _, by linarith, by linarith⟩
+  have hint := ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic y₀.2 (fun _ _ ↦ rfl)
+    (σ.flowLineHamiltonian_add_one ℓ) hvper hvint
   -- A disc of radius at most `1` about `y₀` whose other points do not lie over `Z`.
   obtain ⟨r₀, hr₀, hr₀G⟩ : ∃ r > 0, ball y₀ r \ {y₀} ⊆ G := by
     have h := eventually_nhdsNE_fract_snd_notMem Z y₀
@@ -151,7 +141,8 @@ theorem exists_pos_contMDiffOn_ball_and_isComplexLinearMap_of_tendsto (σ : JHSi
       (Ks := fun _ _ ↦ 0) (ℓ := ⊤) le_top (fun α ↦ (hJ α).mono (hsub α))
       (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
       (fun α ↦ (hXt α).mono (hsub α)) (hv.mono hrG) (fun z hz ↦ hvfl z (hrG hz))
-      (hint.mono_set (hball (min_le_right _ _))) hlim
+      (hint.mono_set ((ball_subset_ball (min_le_right _ _)).trans
+        (ball_subset_univ_prod_Ioo_sub_add y₀ 1))) hlim
       (σ.tames_symplecticFormAt_J _ _)
   refine ⟨r, hr, hsm.congr fun y hy ↦ (heq hy).symm, fun z hz ↦ ?_⟩
   have hev : v' =ᶠ[𝓝 z] update v y₀ (v' y₀) :=

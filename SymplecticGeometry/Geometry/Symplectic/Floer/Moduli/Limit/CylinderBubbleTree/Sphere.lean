@@ -258,8 +258,9 @@ theorem
   have hg : Tendsto (fun r ↦ ∫ y in ball z r \ {z},
       ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) (𝓝[>] 0) (𝓝 0) :=
     tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ
-      ((ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
-        (σ.flowLineHamiltonian_add_one ℓ) hvper hvint).mono_set (sdiff_subset.trans hρsub))
+      ((ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic 0 (fun _ _ ↦ rfl)
+        (σ.flowLineHamiltonian_add_one ℓ) hvper hvint).mono_set
+          (sdiff_subset.trans (by simpa only [zero_sub, zero_add] using hρsub)))
   have hTz := hTχ z hz
   rw [← hK] at hTz hlim ⊢
   -- Every level whose root is an `IsConvergentRoot` for `z` is attached to its children.

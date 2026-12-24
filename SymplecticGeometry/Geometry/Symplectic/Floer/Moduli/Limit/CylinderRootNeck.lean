@@ -205,9 +205,9 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
   -- The energy density of the limit has period one in `t`, so it is integrable near `z`.
   have hf : IntegrableAtFilter
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) :=
-    ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem
-      (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2),
-      ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
+    ⟨univ ×ˢ Ioo (0 - 1) (0 + 1), prod_mem_nhds univ_mem
+      (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (by linarith [(hZ hz).2.2])),
+      ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic 0 (fun _ _ ↦ rfl)
         (σ.flowLineHamiltonian_add_one ℓ) hvper hvint⟩
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
