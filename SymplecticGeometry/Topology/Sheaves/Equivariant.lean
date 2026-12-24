@@ -447,6 +447,31 @@ theorem pushforwardAction_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) :
     Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
   exact congrArg (· ≫ _) (congrArg F.obj.map (Subsingleton.elim _ _))
 
+/-- The action commutes with pushing forward further: for continuous maps `f : X ⟶ Z` and
+`q : Y ⟶ Z` with `p ≫ f = q`, the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of
+`f_* p_* F` with `q_* F` takes the pushforward along `f` of the action of `g` on `p_* F` to the
+action of `g` on `q_* F`. -/
+theorem pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app
+    (hp : ∀ g y, p (ρ g y) = p y) {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
+    (hq : ∀ g y, q (ρ g y) = q y) (hpq : p ≫ f = q) (g : G) :
+    (Sheaf.pushforward _ f).map (ObjectProperty.homMk (e.pushforwardAction p hp g)) ≫
+        (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F =
+      (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F ≫
+        ObjectProperty.homMk (e.pushforwardAction q hq g) := by
+  ext ⟨W⟩ : 3
+  rw [← cancel_mono (Sheaf.pushforwardObjObjIso q F W).hom,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc,
+    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc, ObjectProperty.homMk_hom,
+    ObjectProperty.homMk_hom, pushforwardAction_app, pushforwardAction_app]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id,
+    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+  rw [← (e.iso g).hom.naturality, Presheaf.pushforward_obj_map, ← F.obj.map_comp_assoc,
+    ← F.obj.map_comp_assoc]
+  -- two restrictions of `F` between the same opens agree
+  exact congrArg (_ ≫ _ ≫ F.obj.map · ≫ _) (Subsingleton.elim _ _)
+
 /-- The action of `G` on the sheaf `p_* F`, as a monoid hom to its endomorphisms. Through
 `CategoryTheory.SingleObj.functor`, it is a functor `SingleObj G ⥤ X.Sheaf (ModuleCat k)`. -/
 def pushforwardActionHom (hp : ∀ g y, p (ρ g y) = p y) :
