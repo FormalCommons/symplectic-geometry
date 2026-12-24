@@ -75,7 +75,8 @@ In the namespace `Flow`:
 
 * `trajectoryRecords φ f p r c`, `brokenTrajectoryRecords φ f p r c`: the trajectories and the
   broken trajectories from `p` to `r`, recorded on the levels `c`.
-* `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `value_apply_one_mem_Ioo_of_chain`,
+* `antitone_apply_of_chain`, `strictAnti_apply_of_chain`,
+  `strictAnti_apply_of_chain_of_strictAnti`, `value_apply_one_mem_Ioo_of_chain`,
   `value_apply_flow_mem_Ioo_of_chain`, `value_apply_flow_mem_Icc_of_chain`,
   `eq_of_value_apply_flow_mem_Ioo_of_chain`, `value_notMem_Ioo_of_chain`, `value_mem_Icc_of_chain`,
   `chain_snoc`, `exists_chain_snoc_or_eq`: chains joined by trajectories.
@@ -191,6 +192,18 @@ theorem strictAnti_apply_of_chain [T1Space M] (hf : Continuous f)
     lt_of_mem_unstableSet_inter_stableSet_of_antitone (hxne j) hf.continuousAt hf.continuousAt
       hanti hrest (hz j)
 
+/-- **`f` decreases strictly along a chain joined by trajectories**, for a strict Lyapunov
+function. For a continuous function on a `T₁` space that decreases strictly along the orbit of
+each point that `φ` moves, if consecutive points `x j ≠ x (j + 1)` of a chain are joined by
+trajectories, then `j ↦ f (x j)` is strictly antitone. -/
+theorem strictAnti_apply_of_chain_of_strictAnti [T1Space M] (hf : Continuous f)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {k : ℕ}
+    {x : Fin (k + 1) → M} {z : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) :
+    StrictAnti fun j ↦ f (x j) :=
+  strictAnti_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
+    (fun y hy t ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t) hxne hz
+
 /-- **The second point of a chain of at least two steps lies strictly between its ends.** For a
 continuous function on a `T₁` space, antitone along the orbits and constant only along the orbits
 of rest points, if consecutive points `x j ≠ x (j + 1)` of a chain `x 0, …, x (k + 2)` are joined
@@ -294,10 +307,8 @@ theorem eq_of_value_eq_of_chain [T1Space M] (hf : Continuous f)
     (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hm' : (∃ l, x l = m') ∨ ∃ j t, φ t (z j) = m')
     (h : f m = f m') : m = m' := by
   have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
-  have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
-    apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
   rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩ <;> rcases hm' with ⟨l', rfl⟩ | ⟨j', t', rfl⟩
-  · rw [(strictAnti_apply_of_chain hf hanti hrest hxne hz).injective h]
+  · rw [(strictAnti_apply_of_chain_of_strictAnti hf hstrict hxne hz).injective h]
   · exact absurd (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j' t')
       (value_notMem_Ioo_of_chain hf hanti hz l j')
   · exact absurd (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
