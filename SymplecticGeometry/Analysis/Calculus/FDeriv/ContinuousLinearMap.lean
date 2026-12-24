@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
@@ -43,6 +44,10 @@ and `A` are continuous and `B` is differentiable at `x`.
   finite-dimensional space such that `t ↦ L t f` has derivative `L' f` at `x` for every `f`, the
   derivative at `x` of the family of continuous linear maps sends `f` to `L' f`. Tau Ceti's
   `TauCeti.differentiableAt_clm_apply` gives the differentiability of that family.
+* `ContinuousAt.linearMap_apply`: a family `L t` of linear maps on a finite-dimensional space
+  that is continuous at `x` on each vector, applied to a family `e t` of vectors continuous at
+  `x`, is continuous at `x`. Mathlib's `continuousAt_clm_apply` makes the family of continuous
+  linear maps continuous at `x`, and `ContinuousAt.clm_apply` applies it.
 * `HasDerivAt.linearMap_apply`: the product rule for a family `L t` of linear
   maps on a finite-dimensional space applied to a differentiable family `e t` of vectors: the
   derivative at `x` is `L x e' + L' (e x)`, where `e'` is the derivative of `e` and `L'` that of
@@ -148,6 +153,17 @@ theorem deriv_toContinuousLinearMap_apply [CompleteSpace 𝕜] [FiniteDimensiona
   have h := hd.clm_apply (hasDerivAt_const x f)
   simp only [LinearMap.coe_toContinuousLinearMap', map_zero, add_zero] at h
   exact h.unique (hL f)
+
+/-- **A family of linear maps on a finite-dimensional space, applied to a family of vectors, is
+continuous.** Let `L t` be linear maps on a finite-dimensional space such that `t ↦ L t f` is
+continuous at `x` for every vector `f`, and let `e` be continuous at `x`. Then `t ↦ L t (e t)` is
+continuous at `x`. -/
+theorem _root_.ContinuousAt.linearMap_apply [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+    {X : Type*} [TopologicalSpace X] {L : X → E →ₗ[𝕜] G} {e : X → E} {x : X}
+    (hL : ∀ f, ContinuousAt (fun t ↦ L t f) x) (he : ContinuousAt e x) :
+    ContinuousAt (fun t ↦ L t (e t)) x :=
+  (continuousAt_clm_apply (f := fun t ↦ LinearMap.toContinuousLinearMap (L t)) |>.2 hL).clm_apply
+    he
 
 /-- **The product rule for a family of linear maps on a finite-dimensional space, applied to a
 family of vectors.** Let `L t` be linear maps on a finite-dimensional space such that
