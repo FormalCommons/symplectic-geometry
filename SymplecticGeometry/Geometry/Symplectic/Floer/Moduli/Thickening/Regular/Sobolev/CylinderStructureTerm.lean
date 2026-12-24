@@ -139,9 +139,11 @@ structure at `q` along the variation, `Ẋ` the derivative
 `σ.flowHamiltonianVectorFieldDeriv z.1 z.2 q (x.flowLine i 0) (deriv v.χ 0 i)` of the Hamiltonian
 vector field at `q`, `J_q` and `X_H` the structure and the Hamiltonian vector field of
 `x.flowLine i` at `z`, `∂ₜ u` the velocity of `t ↦ x.u (cylinderPoint i (z.1, t))` at `z.2`, and
-`S` the sum of the regular terms of `x` at `z`. -/
+`S` the sum of the regular terms of `x` at `z`. It is typed in the tangent space at
+`v.u 0 (cylinderPoint i z)`, which is `q` (`Variation.u_zero`), as the linearizations along the
+curve `τ ↦ v.u τ (cylinderPoint i z)` to which it is added are. -/
 def cylinderStructureTerm (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    TangentSpace I (x.u (x.domain.cylinderPoint i z)) :=
+    TangentSpace I (v.u 0 (x.domain.cylinderPoint i z)) :=
   x.cylinderStructureL w i z (deriv v.χ 0 i)
 
 theorem cylinderStructureTerm_def (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
