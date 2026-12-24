@@ -646,6 +646,10 @@ theorem attachedCylinder_eq_self_iff {v : D.V} :
   rintro ⟨i, rfl⟩
   exact D.attachedCylinder_cylinders i
 
+/-- A component that is not a cylinder is not the cylinder to which it is attached. -/
+theorem ne_attachedCylinder {v : D.V} (hv : v ∉ range D.cylinders) : v ≠ D.attachedCylinder v :=
+  fun h ↦ hv (D.attachedCylinder_eq_self_iff.1 h.symm)
+
 /-- The index of the cylinder to which a component is attached: its distance from the component
 of `x⁻` (`cylinders_attachedIndex`). -/
 def attachedIndex (v : D.V) : Fin (D.length + 1) :=
