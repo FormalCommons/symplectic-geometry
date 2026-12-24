@@ -1032,7 +1032,7 @@ differentiated in the base.
    Gromov–Schwarz lemma, bootstrapping and Arzelà–Ascoli, along his
    gluing construction. The library proves it instead through
    trivializations of the charts, as the theorem
-   `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
+   `PresentedMap.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`,
    for `Jfam` the frozen family `K.freezeSmooth` of a smooth family `K`
    (`hJ`, a consequence of `TamesSmoothFamily ω IP Jfam`), with the
    parameter space `P` a manifold with model `IP`, `I.Boundaryless`, and
@@ -1097,21 +1097,21 @@ differentiated in the base.
      (`thickened.b_toPresented_mk`). In
      `Thickening/ChartRead.lean`, which imports
      `Thickening/Presented.lean` and `StableMap/FibreChart.lean`.
-   - `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
+   - `PresentedMap.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`,
      in `Thickening/SliceRegularity.lean`, next to the new file
      `Thickening/FibreRegularity.lean`, which imports
-     `Thickening/ChartRead.lean`: for `A ≠ ∅`, `α ∈ A`, `c₀`, a
+     `Thickening/ChartRead.lean`: for `α ∈ A`, a presented map `x₀`, a
      trivialization `σ` as above with source `V ×ˢ D`, where
-     `b₀ := (c₀.toPresented A).b α ∈ V`,
-     an open set `Z` of the normalization of a
-     representative `x₀` of `c₀`, off the flag points, whose image under
+     `b₀ := x₀.b α ∈ V`,
+     an open set `Z` of the normalization of
+     `x₀`, off the flag points, whose image under
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
      normalizations that `x₀.φ α` gives) lies in that of `σ`,
-     the map `f (c, z) := (c.toPresented A).chartRead α (fiberTransport σ
-     ((c.toPresented A).b α) (lift z))` on `thickened A × Σ i, C i` has, at every
-     `(c₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
-     `(c₀, z₀)` whose derivatives, in tangent coordinates, are continuous
-     at `(c₀, z₀)`. At `c = c₀` the slice is `x₀.u` near `z₀`, so its
+     the map `f (c, z) := c.chartRead α (fiberTransport σ
+     (c.b α) (lift z))` on `PresentedMap Jfam β A × Σ i, C i` has, at every
+     `(x₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
+     `(x₀, z₀)` whose derivatives, in tangent coordinates, are continuous
+     at `(x₀, z₀)`. At `c = x₀` the slice is `x₀.u` near `z₀`, so its
      derivative at `z₀` is that of `x₀.u`, with no comparison of the
      normalization with the fibre needed.
 
@@ -2056,7 +2056,7 @@ In order; each names what it waits for.
     Waits for 8c.
 8f. `Thickening/FibreRegularity.lean`: the standard domain;
     `Thickening/SliceRegularity.lean`:
-    `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`
+    `PresentedMap.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`
     (step 1, parts (c) and (e)). Waits for 8d and 8e.
 8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
     intersections, `thickened.exists_continuousOn_isTransverse` (step 3). Waits
