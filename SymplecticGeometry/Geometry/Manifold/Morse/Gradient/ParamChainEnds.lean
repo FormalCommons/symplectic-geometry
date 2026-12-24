@@ -120,10 +120,8 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
   have hread : ∀ τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a'), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B n).unstable) (D.r n),
         (D.B n).readUnstable ((P (τ, y, v)).2.2 (Fin.last n)).2 = v := fun τ hτ y hy v hv ↦
-    have hτ' : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) := fun i _ ↦ hI (hτ i (mem_univ i))
-    hg.hasChainExitGraphs.readUnstable_snd_last hg.mapsTo_addL hτ' hy
-      (hg.hasChainExitGraphs.mapsTo_closedBall_of_le_exp hτ'
-        (((hτ _ (mem_univ _)).2).trans haT) hy) hv
+    hg.hasChainExitGraphs.readUnstable_snd_last_of_le_exp hg.mapsTo_addL
+      (fun i _ ↦ hI (hτ i (mem_univ i))) (((hτ _ (mem_univ _)).2).trans haT) hy hv
   ext c
   constructor
   · rintro ⟨hc, hτ, hbs, hbe, hcK⟩
@@ -317,7 +315,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   obtain ⟨ρ₀', r', T', -, hpos, -, -, Γ', hΓ', w, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ,
       h, T₀, ht, hbr⟩ :=
     D₁.exists_isParamChart_of_brokenChain hMS n hc hnd hind hind' hρ hρ' hρq hU hρq' hS' hcc
-      (D₁.readsFlow_def.2 (D.readsFlow_def.1 hΦ))
+      (hΦ.of_le fun _ ↦ le_rfl)
       hr hread hSs hUu hΦ₀ hΦs hΦ₁ hκ hθ hθσ hσ (hρ₁ ▸ lt_min hρ₀ hρs)
       (hρ₁ ▸ (min_le_left _ _).trans hρ₀r) hflow hest hx hx' hS₀c hS₀0 hS₀r
       hΓ₁
@@ -341,22 +339,11 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       obtain ⟨z₀, t, hz₀, -, hz₀x, hz₀t⟩ :=
         (D.B n).exists_unstableEquivKer_tendsto_negGradientFlow hρn hUn hxn hxn' (hpos n le_rfl)
       rw [← NegGradientBoxChart.read_zero_left] at hz₀t hz₀x
-      obtain ⟨ε, hε, δ, hδ, -, -, hKs⟩ :=
+      obtain ⟨ε, hε, δ, hδ, hKc, -, hKr, hKs⟩ :=
         ht.exists_isCompact_forall_snd_last_mem_stableSet hyend hyei hz₀
           (Flow.mem_stableSet.2 hz₀t) H₁
-      -- Shrink the ball about `z₀` into the closed ball of radius `r' n`.
-      set ε' := min ε (r' n - ‖z₀‖)
-      have hε' : 0 < ε' := lt_min hε (sub_pos.2 hz₀)
-      have hH₁ : IsClosed {v : (D.B n).unstable | v - z₀ ∈ H₁} :=
-        H₁.isClosed_of_finiteDimensional.preimage (continuous_sub_right z₀)
-      refine ⟨{v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε', δ, hδ,
-        (isCompact_closedBall z₀ ε').inter_left hH₁,
-        inter_subset_right.trans (closedBall_subset_closedBall' ?_),
-        fun h ↦ absurd h (by decide), fun _ ↦ ⟨z₀, t, ε', hz₀x, hε', rfl⟩,
-        fun _ τ hτ hτδ y hy v hv ↦
-          hKs τ hτ hτδ y hy v ⟨hv.1, closedBall_subset_closedBall (min_le_left _ _) hv.2⟩⟩
-      rw [dist_zero_right]
-      linarith [min_le_right ε (r' n - ‖z₀‖)]
+      exact ⟨{v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε, δ, hδ, hKc, hKr,
+        fun h ↦ absurd h (by decide), fun _ ↦ ⟨z₀, t, ε, hz₀x, hε, rfl⟩, fun _ ↦ hKs⟩
   -- The cube of the end chains.
   set a' := min a (min (δ / 2) (Real.exp (-T₀)))
   have ha' : 0 < a' :=
