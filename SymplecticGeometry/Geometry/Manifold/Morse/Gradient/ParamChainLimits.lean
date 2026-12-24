@@ -21,7 +21,7 @@ set and in the unstable set of which point each of them lies: the critical point
 box of parameter `0` after it, or before it, and the ends `xs'` and `ye'` of the chain where there
 is no such box. Here `bs` and `be` say whether the chain is broken at its first and at its last
 box, and `xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`, as in
-`SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`.
+`SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_runsAlongBroken`.
 
 ## Main results
 
