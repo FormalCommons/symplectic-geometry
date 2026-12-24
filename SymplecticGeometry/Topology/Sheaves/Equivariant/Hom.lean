@@ -23,7 +23,10 @@ or pulled back along an equivariant map (`EquivariantStructure.pullback`). For g
 identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant sheaf,
 given by `TopCat.Sheaf.pullbackCompIsoOfEq`, is equivariant; the proof checks
 this on the images of sections under the units of the pullback adjunctions, through
-`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`.
+`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`. So is the
+identification `f^* g^* F'' ≅ f'^* g'^* F''` of `TopCat.Sheaf.pullbackCompIsoOfComm` for a
+commutative square `f ≫ g = f' ≫ g'` of equivariant maps, when the two composites of the homs
+of groups agree, since it is built from two such identifications.
 
 For a group `G`, a commutative ring `k` and sheaves of `k`-modules, the twists
 `EquivariantStructure.twist` by modules with linear actions of `G` are functorial: in the sheaf,
@@ -49,7 +52,9 @@ functorial in `φ`.
   images of sections under the unit of the pullback adjunction; and
   `IsHom.pullbackCompIsoOfEq_inv_app` and `IsHom.pullbackCompIsoOfEq_hom_app` for the
   identification of the pullbacks along two composable equivariant maps, which
-  `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map.
+  `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map;
+  `IsHom.pullbackCompIsoOfComm_hom_app` and `IsHom.pullbackCompIsoOfComm_inv_app` for the
+  identification of the two iterated pullbacks around a commutative square.
 * `SymplecticGeometry.EquivariantStructure.IsHom.twist`,
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
@@ -407,6 +412,57 @@ theorem IsHom.pullbackCompIsoOfEq_inv_app_of_eq {q : Y ⟶ Y''}
   exact IsHom.pullbackCompIsoOfEq_inv_app hp hp'
 
 end PullbackComp
+
+section PullbackSquare
+
+variable {G Gₓ G' G'' : Type*} [Group G] [Group Gₓ] [Group G'] [Group G'']
+  {W X Y Z : TopCat.{u}} {ρ : G →* (W ≃ₜ W)} {ρₓ : Gₓ →* (X ≃ₜ X)} {ρ' : G' →* (Y ≃ₜ Y)}
+  {ρ'' : G'' →* (Z ≃ₜ Z)} {A : Type*} [Category.{u} A] {FA : A → A → Type*}
+  {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA]
+  [Limits.HasColimits A] [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
+  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {F'' : Z.Sheaf A}
+  {e'' : EquivariantStructure ρ'' F''} {πf : G →* Gₓ} {πg : Gₓ →* G''} {πf' : G →* G'}
+  {πg' : G' →* G''} {f : W ⟶ X} {g : X ⟶ Z} {f' : W ⟶ Y} {g' : Y ⟶ Z}
+  (hf : ∀ a w, f (ρ a w) = (ρₓ.comp πf) a (f w)) (hg : ∀ a x, g (ρₓ a x) = (ρ''.comp πg) a (g x))
+  (hf' : ∀ a w, f' (ρ a w) = (ρ'.comp πf') a (f' w))
+  (hg' : ∀ a y, g' (ρ' a y) = (ρ''.comp πg') a (g' y))
+
+/-- For a commutative square `f ≫ g = f' ≫ g'` of maps, equivariant along homs of groups whose
+two composites `πg ∘ πf` and `πg' ∘ πf'` agree, the identification `f^* g^* F'' ≅ f'^* g'^* F''`
+of `TopCat.Sheaf.pullbackCompIsoOfComm` is equivariant: from the structure of the pullback along
+`f` of the pullback along `g`, restricted along `πf`, to that of the pullback along `f'` of the
+pullback along `g'`, restricted along `πf'`. -/
+theorem IsHom.pullbackCompIsoOfComm_hom_app (w : f ≫ g = f' ≫ g')
+    (hπ : πg.comp πf = πg'.comp πf') :
+    IsHom (((e''.comap πg).pullback g hg).comap πf |>.pullback f hf)
+      (((e''.comap πg').pullback g' hg').comap πf' |>.pullback f' hf')
+      ((Sheaf.pullbackCompIsoOfComm A w).hom.app F'') := by
+  rw [Sheaf.pullbackCompIsoOfComm_hom_app]
+  -- the middle structure, on `(f' ≫ g')^* F''`, is restricted along `πg ∘ πf` on the left and
+  -- along `πg' ∘ πf'` on the right; generalizing it lets `hπ` identify the two
+  have key : ∀ (σ : G →* G'') (_ : πg'.comp πf' = σ)
+      (hq : ∀ a w, (f' ≫ g') (ρ a w) = (ρ''.comp σ) a ((f' ≫ g') w)),
+      IsHom ((e''.comap σ).pullback (f' ≫ g') hq)
+        (((e''.comap πg').pullback g' hg').comap πf' |>.pullback f' hf')
+        ((Sheaf.pullbackCompIsoOfEq A (f := f') (g := g') rfl).inv.app F'') := by
+    rintro _ rfl _
+    exact IsHom.pullbackCompIsoOfEq_inv_app hf' hg'
+  exact (IsHom.pullbackCompIsoOfEq_hom_app_of_eq hf hg
+    (hπ ▸ comp_apply_eq_comp_comp_apply πf' πg' f' g' hf' hg') w).comp (key _ hπ.symm _)
+
+/-- The inverse `f'^* g'^* F'' ≅ f^* g^* F''` of the identification of
+`TopCat.Sheaf.pullbackCompIsoOfComm`, for a commutative square `f ≫ g = f' ≫ g'` of maps
+equivariant along homs of groups with `πg ∘ πf = πg' ∘ πf'`, is equivariant. -/
+theorem IsHom.pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g')
+    (hπ : πg.comp πf = πg'.comp πf') :
+    IsHom (((e''.comap πg').pullback g' hg').comap πf' |>.pullback f' hf')
+      (((e''.comap πg).pullback g hg).comap πf |>.pullback f hf)
+      ((Sheaf.pullbackCompIsoOfComm A w).inv.app F'') :=
+  IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm A w).app F'')
+    (IsHom.pullbackCompIsoOfComm_hom_app hf hg hf' hg' w hπ)
+
+end PullbackSquare
 
 section Twist
 
