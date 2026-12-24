@@ -34,7 +34,7 @@ map `SymplecticGeometry.PLCell.stratumComplexChain`. As a function on finite set
 value is that of `z` moved along `v ↦ Pi.single v 1`
 (`SymplecticGeometry.PLCell.toFinsetFinsupp_stratumComplexChain_apply`), as for the fundamental
 chain of the trivial retriangulation
-(`SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_default`).
+(`OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_default`).
 
 ## Main definitions
 

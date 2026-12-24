@@ -21,19 +21,19 @@ class of `z` in the singular homology of `X.closedStratumPair s`
 (`SymplecticGeometry.PLCell.orientationEquivSingularHomology_stratumComplexChain`).
 
 The proof applies
-`SymplecticGeometry.PLCell.IsCompatible.orientationEquivSingularHomology_stratumOrientationMap` to
-the trivial retriangulation `default`, for which the complex of the simplices in the closed stratum
-of `s` is `K`
-(`SymplecticGeometry.PLCell.default_complex_restrictConvexHull_space_stratumComplex`). It moves
-back from the cell triangulated by `default` to `X` by
-`IsCompatible.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`. What remains is to
-see that the image of the chain in the orientation module of `s` in that cell is the transport
-of `z`: both are compared as functions on finite sets of vertices, through
+`OrderedTriangulation.Retriangulation.orientationEquivSingularHomology_stratumOrientationMap`
+to the trivial retriangulation `default`, for which the complex of the simplices in the closed
+stratum of `s` is `K`
+(`SymplecticGeometry.PLCell.default_complex_restrictConvexHull_space_stratumComplex`). It moves back
+from the cell triangulated by `default` to `X` by
+`Retriangulation.orientationEquivSingularHomology_isoToPLCell_orientationEquiv`.
+What remains is to see that the image of the chain in the orientation module of `s` in that cell is
+the transport of `z`: both are compared as functions on finite sets of vertices, through
 `SymplecticGeometry.PLCell.toFinsetFinsupp_stratumComplexChain_apply` and
 `SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`, as in
-`SymplecticGeometry.PLCell.IsCompatible.toFinsetFinsupp_fundamentalChain_default`. Since the
-complex of `default` equals `K` only up to an equation, these steps are proved for any complex
-`L` with that equation, and then for `L = K`.
+`OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_default`.
+Since the complex of `default` equals `K` only up to an equation, these steps are proved for any
+complex `L` with that equation, and then for `L = K`.
 
 ## Main results
 
@@ -68,7 +68,7 @@ variable {X : PLCell.{u}} {s : X.Idx}
 /-- For the trivial retriangulation, a relative top cycle `c` of the vertex scheme of the
 complex of the simplices in the closed stratum of `s`, whose vertices are ordered through a strictly
 increasing labelling `f` by vertices of the triangulation of `X`, is sent by the map
-`IsCompatible.stratumOrientationMap` to the transport of `z` along `isoToPLCell`, provided that `c`
+`stratumOrientationMap` to the transport of `z` along `isoToPLCell`, provided that `c`
 is `z` moved along `v ↦ Pi.single v 1` on finite sets of points. -/
 private theorem stratumOrientationMap_default_eq
     [o : LinearOrder ((default : X.triangulation.Retriangulation).complex.restrictConvexHull
@@ -85,9 +85,9 @@ private theorem stratumOrientationMap_default_eq
       Finsupp.mapDomain
         (Finset.map ⟨fun v => Pi.single v (1 : ℝ), Pi.single_left_injective one_ne_zero⟩)
         (toFinsetFinsupp ℤ (X.dim s) z.val)) :
-    isCompatible_default.stratumOrientationMap s c =
-      (isCompatible_default (X := X)).isoToPLCell.orientationEquiv (t := s)
-        (by rw [IsCompatible.isoToPLCell_idxIso, OrderIso.refl_apply]) z := by
+    (default : X.triangulation.Retriangulation).stratumOrientationMap s c =
+      (default : X.triangulation.Retriangulation).isoToPLCell.orientationEquiv (t := s)
+        (by rw [isoToPLCell_idxIso, OrderIso.refl_apply]) z := by
   classical
   -- The relabelling of the vertices is `defaultVerticesOrderIso` after `f`.
   have hφ : stratumVertexMap default s = defaultVerticesOrderIso ∘ f := funext fun v =>
@@ -99,13 +99,13 @@ private theorem stratumOrientationMap_default_eq
     rw [hφ]
     exact defaultVerticesOrderIso.strictMono (hfm hvw)
   refine (congrArg (toFinsetFinsupp ℤ (X.dim s))
-    ((isCompatible_default.coe_stratumOrientationMap_apply s c).trans
+    (((default : X.triangulation.Retriangulation).coe_stratumOrientationMap_apply s c).trans
       (coe_relativeTopCyclesMap_apply _ _ c).symm)).trans
     ((toFinsetFinsupp_relativeTopCyclesMap_apply (fun _ _ _ _ _ _ hvw => hmono hvw)
       (map_stratumVertexMap_vertexScheme default s).le
       (map_stratumVertexMap_pseudomanifoldBoundary default s _).le c).trans ?_)
   rw [Iso.toFinsetFinsupp_orientationEquiv_apply _ (fun x ↦ by
-      rw [IsCompatible.isoToPLCell_apply]
+      rw [isoToPLCell_apply]
       exact coe_default_e_symm_apply x)
       (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z]
   -- Compare both sides after reading the vertices as points of the coordinate space.
@@ -154,10 +154,11 @@ private theorem orientationEquivSingularHomology_eq_of_eq
           (relativeTopCyclesEquivHomology le_rfl hcard
             (relativeTopCyclesAddEquiv _ ULift.ringEquiv.symm (X.dim s) c))) := by
   subst hL
-  have h₁ := isCompatible_default.orientationEquivSingularHomology_stratumOrientationMap s c
+  have h₁ := orientationEquivSingularHomology_stratumOrientationMap
+    (default : X.triangulation.Retriangulation) s c
   rw [stratumOrientationMap_default_eq f hf hfm z c hc] at h₁
-  exact (isCompatible_default.orientationEquivSingularHomology_isoToPLCell_orientationEquiv
-    s z).symm.trans h₁
+  exact (orientationEquivSingularHomology_isoToPLCell_orientationEquiv
+    (default : X.triangulation.Retriangulation) s z).symm.trans h₁
 
 variable (s)
 

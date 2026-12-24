@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Dynamics.Flow.Lyapunov
 
@@ -708,8 +709,8 @@ theorem mem_chainOrbits_replaceEnds_of_mem_pieceChains
     {xs ye m : M} (hm : m ∈ D.chainOrbits c)
     (hfm : f m ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
     m ∈ D.chainOrbits (D.replaceEnds bs be c) := by
-  refine D.mem_chainOrbits_replaceEnds (fun h ↦ (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
-      ((D.followsFlow_of_mem_pieceChains hc).entrance_zero ▸ hent h)) hent hexit hm
+  refine D.mem_chainOrbits_replaceEnds (fun h ↦ ((D.followsFlow_of_mem_pieceChains hc)
+      |>.entrance_zero_mem_iff (Flow.isInvariant_stableSet _ _)).1 (hent h)) hent hexit hm
     (fun h ↦ ?_) (fun h ↦ ?_)
   · simpa [h] using hfm.2
   · simpa [h] using hfm.1

@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 import SymplecticGeometry.Topology.PL.Triangulation.Local
+import TauCeti.Geometry.Manifold.Boundary.Collar.Deformation
 
 /-!
 # Collared cells
@@ -71,8 +72,8 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 
 * collars are carried along isomorphisms of cells (`SymplecticGeometry.PLCell.BoundaryCollar.map`),
   so collared cells are closed under isomorphisms (`SymplecticGeometry.PLCell.IsCollared.of_iso`),
-  in particular under passing to the cell of a compatible retriangulation
-  (`SymplecticGeometry.PLCell.IsCompatible.isCollared_toPLCell`);
+  in particular under passing to the cell of a retriangulation
+  (`SymplecticGeometry.OrderedTriangulation.Retriangulation.isCollared_toPLCell`);
 * a face of a face of `X` is isomorphic to a face of `X` (`SymplecticGeometry.PLCell.faceFaceIso`),
   so the faces of a collared cell are collared (`SymplecticGeometry.PLCell.IsCollared.face`);
 * a cell with one stratum has empty boundary, and an empty boundary has a collar
@@ -114,6 +115,10 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
   collar into itself and fixes the points off it.
 * `SymplecticGeometry.PLCell.BoundaryCollar.eq_of_push_coe_eq_push_coe`: two points of the
   boundary pushed to the same point were pushed for the same time.
+* `SymplecticGeometry.PLCell.BoundaryCollar.exists_push_eq`: at the time `u`, a point whose
+  collar parameters are all at least `u / 4` is a push.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isOpen_image_setOf_lt`: the image of the points of
+  parameter less than `r ≤ 1` is open.
 * `SymplecticGeometry.PLCell.IsCollared.of_iso`, `SymplecticGeometry.PLCell.Iso.isCollared_iff`:
   collared cells are closed under isomorphisms.
 * `SymplecticGeometry.PLCell.IsCollared.face`: the faces of a collared cell are collared.
@@ -337,6 +342,22 @@ theorem isClosedEmbedding (c : X.BoundaryCollar) : IsClosedEmbedding c :=
 theorem isClosed_range (c : X.BoundaryCollar) : IsClosed (range c) :=
   c.isClosedEmbedding.isClosed_range
 
+/-- For `r ≤ 1`, the image under a collar of the boundary of the points of parameter less
+than `r` is open. -/
+theorem isOpen_image_setOf_lt (c : X.BoundaryCollar) {r : ℝ} (hr : r ≤ 1) :
+    IsOpen (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < r}) := by
+  convert c.isCollar.isOpen_collarPart r using 1
+  ext z
+  rw [TauCeti.mem_collarPart_iff]
+  constructor
+  · rintro ⟨q, hq, rfl⟩
+    refine ⟨(q.1, ⟨_, (Convexity.StdSimplex.homeomorphI q.2).property.1, lt_of_lt_of_le hq hr⟩),
+      hq, ?_⟩
+    simp only [Subtype.coe_eta, Homeomorph.symm_apply_apply]
+  · rintro ⟨p, hp, rfl⟩
+    exact ⟨_, by simpa only [mem_ofPred_eq, Homeomorph.apply_symm_apply, coe_inclusion] using hp,
+      rfl⟩
+
 /-- **A collar of the boundary has a piecewise-linear inverse on its image**: some map of
 barycentric coordinates, piecewise linear on the coordinates of the points of the image of `c`,
 sends the coordinates of `c p` for the triangulation of `X` to those of `p` for the product
@@ -495,6 +516,43 @@ theorem eq_of_push_coe_eq_push_coe (c : X.BoundaryCollar) {x x' : X.boundary}
   simp only [coe_homeomorphI_collarPushParam_single_zero_left] at h2
   exact Convexity.StdSimplex.homeomorphI.injective (Subtype.ext (by linarith))
 
+/-- A point `c q` of the image of a collar, with `q` of parameter at most `1/4`, is the push of
+the boundary point `q.1` at a time of parameter four times that of `q`. -/
+theorem exists_push_coe_eq_apply (c : X.BoundaryCollar)
+    (q : X.boundary × Convexity.StdSimplex ℝ (Fin 2))
+    (hq : (Convexity.StdSimplex.homeomorphI q.2 : ℝ) ≤ 1 / 4) :
+    ∃ u, (Convexity.StdSimplex.homeomorphI u : ℝ) = 4 * Convexity.StdSimplex.homeomorphI q.2 ∧
+      c.push (q.1, u) = c q := by
+  have h₀ := (Convexity.StdSimplex.homeomorphI q.2).property.1
+  refine ⟨Convexity.StdSimplex.homeomorphI.symm ⟨4 * Convexity.StdSimplex.homeomorphI q.2,
+    by linarith, by linarith⟩, by rw [Homeomorph.apply_symm_apply], ?_⟩
+  rw [push_coe]
+  refine congrArg c (Prod.ext rfl (Convexity.StdSimplex.homeomorphI.injective (Subtype.ext ?_)))
+  rw [coe_homeomorphI_collarPushParam_single_zero_left, Homeomorph.apply_symm_apply]
+  ring
+
+/-- At the time `u`, a point all of whose collar parameters are at least `u / 4` is the push of
+some point: it is fixed if it lies off the image of the collar, and `c (y, b)` is the push of
+`c (y, b₀)` for `b₀ = min b (2 * (b - u / 4))`, the first coordinate of
+`SymplecticGeometry.cornerRounding.symm (u / 4, b)`. -/
+theorem exists_push_eq (c : X.BoundaryCollar) (u : Convexity.StdSimplex ℝ (Fin 2)) {z : X}
+    (hz : ∀ q, c q = z →
+      (Convexity.StdSimplex.homeomorphI u : ℝ) / 4 ≤ Convexity.StdSimplex.homeomorphI q.2) :
+    ∃ y, c.push (y, u) = z := by
+  by_cases h : z ∈ range c
+  · obtain ⟨q, rfl⟩ := h
+    have hq := hz q rfl
+    obtain ⟨hb₀, hb₁⟩ := (Convexity.StdSimplex.homeomorphI q.2).property
+    set a := (Convexity.StdSimplex.homeomorphI u : ℝ) / 4
+    set b := (Convexity.StdSimplex.homeomorphI q.2 : ℝ)
+    refine ⟨c (q.1, Convexity.StdSimplex.homeomorphI.symm ⟨min b (2 * (b - a)),
+      le_min hb₀ (by linarith), (min_le_left _ _).trans hb₁⟩), ?_⟩
+    rw [push_apply]
+    refine congrArg c (Prod.ext rfl (Convexity.StdSimplex.homeomorphI.injective (Subtype.ext ?_)))
+    rw [coe_homeomorphI_collarPushParam, Homeomorph.apply_symm_apply]
+    simpa using congrArg Prod.snd (cornerRounding.apply_symm_apply (a, b))
+  · exact ⟨z, c.push_of_notMem_range h u⟩
+
 /-- **The push along a collar is piecewise linear** from the product of the triangulation of
 `X` with that of `Δ¹` to the triangulation of `X`. On the image of `∂X × [0, 1)`, which is
 open, it is read through the collar by the piecewise-linear map
@@ -598,12 +656,12 @@ theorem isCollared_of_subsingleton [Subsingleton X.Idx] : X.IsCollared := fun s 
 theorem isCollared_circle : circle.IsCollared :=
   isCollared_of_subsingleton
 
-/-- A collared cell stays collared when it is triangulated by a compatible retriangulation. -/
-theorem IsCompatible.isCollared_toPLCell {r : X.triangulation.Retriangulation}
-    (hr : X.IsCompatible r) (h : X.IsCollared) : hr.toPLCell.IsCollared :=
-  h.of_iso hr.isoToPLCell
-
 end PLCell
+
+/-- A collared cell stays collared when it is triangulated by a retriangulation. -/
+theorem OrderedTriangulation.Retriangulation.isCollared_toPLCell {X : PLCell}
+    (r : X.triangulation.Retriangulation) (h : X.IsCollared) : r.toPLCell.IsCollared :=
+  h.of_iso r.isoToPLCell
 
 end SymplecticGeometry
 

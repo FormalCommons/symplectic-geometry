@@ -321,7 +321,7 @@ choices.
   - *Faces and isomorphisms.* A face of `X.face s` is a face of `X`, so
     the faces of a collared cell are collared, and a collar is carried
     along an isomorphism of cells, in particular to the cell of a
-    compatible retriangulation (`PLCell.IsCompatible.toPLCell`).
+    retriangulation (`OrderedTriangulation.Retriangulation.toPLCell`).
   - *Cells with one stratum*, the model circle among them, are collared,
     since their boundary is empty; so
     `MFSet.IsSaturated.exists_nonempty_iso_of_subsingleton` keeps its
@@ -789,17 +789,17 @@ The steps, in building order:
 1. **Subdivided cells**, `ChainModel/Cell/Subdivision.lean`.
    `PLCell.subdivision X`: the cell with the space and strata of `X`,
    triangulated by the barycentric subdivision of its triangulation with
-   the vertices ordered by decreasing rank. It is built as the compatible
-   retriangulation (`PLCell.IsCompatible.toPLCell`) whose complex is the
+   the vertices ordered by decreasing rank. It is built as the cell of the
+   retriangulation (`OrderedTriangulation.Retriangulation.toPLCell`) whose complex is the
    barycentric subdivision of `X.triangulation.K.coordComplex`, so that
    the pseudomanifold conditions come from
-   `PLCell.IsCompatible.isPseudomanifold_stratumSubcomplex`. The
+   `PLCell.isPseudomanifold_stratumSubcomplex`. The
    abstract complex and the homeomorphism of realizations are Tau Ceti's
    (`TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision`,
    `AbstractSimplicialComplex.orderedBarycentricSubdivisionRealizationHomeomorph`,
    which is affine on each simplex). API: the isomorphism
    `PLCell.subdivisionIso X : X ⟶ X.subdivision`, the identity on points
-   (`PLCell.IsCompatible.isoToPLCell`); an isomorphism of cells realized
+   (`OrderedTriangulation.Retriangulation.isoToPLCell`); an isomorphism of cells realized
    by an equivalence of vertices gives one of the subdivisions,
    `PLCell.Iso.subdivision`, realized by the equivalence of faces, which
    is strictly monotone on every face of the subdivision; and the
