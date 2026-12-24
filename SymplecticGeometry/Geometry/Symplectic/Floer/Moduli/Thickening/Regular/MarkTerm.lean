@@ -603,11 +603,10 @@ theorem eventually_markTermIn_eq_zero_of_notMem_punctured (e : α.val.2.E)
   have h0 := (CurveChart.eventually_pullbackIsoDeriv_eq_zero (w := w α)
     (α.val.2.chart.perturbationForms_le_relativeFormsVanishingNear
       (α.val.2.perturbation e).property)).filter_mono (nhds_le_nhdsSet
-        (α.val.2.chart.fibreHomeomorph_mk_mem_nodes_union_markSet (x.φ α)
+        (α.val.2.chart.pointOf_mem_nodes_union_markSet (x.φ α)
           ((x.domain.segment (x.start α) (x.stop α)
             (x.start_lt_stop α)).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured
               hz₀ |>.imp_right fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, x.marking_point_inl α]⟩)))
-  rw [← CurveChart.pointOf_def] at h0
   filter_upwards [hc.continuousAt.preimage_mem_nhds h0] with z hz y
   refine ContinuousLinearMap.ext fun d ↦ ?_
   rw [markTermIn_apply, hz (x.φ α z) (CurveChart.pointOf_def ..).symm y]
