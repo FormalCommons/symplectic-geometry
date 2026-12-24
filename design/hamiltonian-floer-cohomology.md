@@ -1056,7 +1056,7 @@ final theorem does not use them.
    says how the induction accounts for them.
 
 4. *The final theorem* (`BoxChainData.exists_homeomorph_brokenEndChains`,
-   in `ParamChainInduction.lean`). Take a trajectory from `x` to `y` broken
+   in `ParamChainEnds.lean`). Take a trajectory from `x` to `y` broken
    at `k` critical points. Each of its critical points gets a box, except
    `x` if it is a maximum and `y` if it is a minimum, so there are `k + 2`,
    `k + 1` or `k` boxes, numbered along the trajectory and sitting at
@@ -1090,15 +1090,18 @@ final theorem does not use them.
      field points at that exit point, small enough that every exit point it
      gives lies in the stable set of `y`.
 
-   The conclusion: there are `a > 0`, a compact `S` and a homeomorphism
-   `e` from `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ S` onto that set of
-   chains, such that the box parameters of `e (τ, s)` are `τ` with a `0`
+   The conclusion: there are `a > 0`, compact sets `S` and `K` and a homeomorphism
+   `e` from `(univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K)` onto that set of
+   chains, such that `e (τ, s, v)` is the value at `(τ', s, v)` of the
+   chart `P` of the induction, which the theorem returns with its
+   `IsGluingTower`, where the box parameters `τ'` are `τ` with a `0`
    put first if `x` has a box and last if `y` has one, so that for
    `τ j > 0` the piece of the `j`-th break is an orbit segment of box time
    `-Real.log (τ j)` (`boxPieces_of_pos`), and `τ j = 0` exactly when that
-   piece is broken at that break (the faces of `IsParamChart`). The case
+   piece is broken at that break (the faces of `IsParamChart`). The given
+   broken chain is a value of `e` at `τ = 0`. The case
    of no break, `k = 0`, is covered when `x` or `y` has a box: the base
-   chart and at most one step, and `e` is a homeomorphism from `S` onto
+   chart and at most one step, and `e` is a homeomorphism from `S ×ˢ K` onto
    unbroken chains from `x` to `y` near the given one. When `x` is a
    maximum, `y` a minimum and `k = 0`, there is no box: the trajectories
    from `x` to `y` meet a level between `f y` and `f x` in an open subset
@@ -1118,7 +1121,7 @@ final theorem does not use them.
    unique near the broken chain, since the field at `z' (j + 1)` is not in
    `H j` (nor in `H₀`, `H₁` at the ends), and comes from the clause for the
    slices in `closedBall 0 δ₁'`, which the restated step keeps. What `Corners.lean` gets: the map from the cube to broken
-   trajectories, sending `(τ, s)` to the orbits that `e (τ, s)` runs
+   trajectories, sending `(τ, s, v)` to the orbits that `e (τ, s, v)` runs
    along, is a homeomorphism onto a neighbourhood of the given broken
    trajectory among the broken trajectories from `x` to `y`. It is
    injective by the uniqueness of the partner, its image is a
