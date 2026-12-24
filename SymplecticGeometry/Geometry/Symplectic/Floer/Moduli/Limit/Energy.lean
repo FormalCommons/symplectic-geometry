@@ -77,6 +77,9 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy`: the energy of a sphere.
 * `SymplecticGeometry.Floer.Trajectory.energy`: the energy of a trajectory, the sum of the
   energies of its cylinders and of its spheres.
+* `SymplecticGeometry.Floer.Trajectory.energyOn`: the energy of a trajectory over a region of its
+  cylinders, with the sphere components attached there; its further properties are in
+  `Limit/EnergyOn.lean`.
 
 ## Main results
 
@@ -85,6 +88,11 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
   `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` and
   `SymplecticGeometry.Floer.Trajectory.energy_nonneg`: the energy density, the energies of the
   pieces and the energy of a trajectory are nonnegative.
+* `SymplecticGeometry.Floer.Trajectory.energyOn_univ` and
+  `SymplecticGeometry.Floer.Trajectory.sphereEnergy_le_energyOn`: over all of every cylinder the
+  energy over a region is the energy, and a sphere counts toward a region where it is attached;
+  so the energy of a sphere is at most the energy of the trajectory
+  (`SymplecticGeometry.Floer.Trajectory.sphereEnergy_le_energy`).
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_area`: the energy of a sphere is the area
   of its spherical class.
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod`: the
@@ -224,22 +232,71 @@ theorem sum_sphereEnergy_le_energy :
   rw [energy_def, finsum_eq_sum_of_fintype]
   exact le_add_of_nonneg_left (Finset.sum_nonneg fun i _ ↦ x.cylinderEnergy_nonneg i)
 
-/-- **The energy of a sphere is at most the energy of the trajectory**, since the energies of the
-cylinders and of the other spheres are nonnegative. -/
-theorem sphereEnergy_le_energy {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
-    x.sphereEnergy hv ≤ x.energy := by
-  classical
-  have hnn (v' : x.domain.V) :
-      0 ≤ ∑ᶠ (hv' : v' ∉ range x.domain.cylinders), x.sphereEnergy hv' :=
-    finsum_nonneg fun hv' ↦ x.sphereEnergy_nonneg hv'
-  refine le_trans ?_ x.sum_sphereEnergy_le_energy
-  calc x.sphereEnergy hv = ∑ᶠ (hv' : v ∉ range x.domain.cylinders), x.sphereEnergy hv' := by
-        rw [finsum_eq_dif, dite_eq_left hv]
-    _ ≤ _ := Finset.single_le_sum (fun v' _ ↦ hnn v') (Finset.mem_univ v)
-
 /-- **The energy of a Floer trajectory is nonnegative.** -/
 theorem energy_nonneg : 0 ≤ x.energy :=
   (x.cylinderEnergy_nonneg 0).trans (x.cylinderEnergy_le_energy 0)
+
+/-! ### The energy over a region of the cylinders -/
+
+/-- **The energy of a trajectory over a region of its cylinders.** For a set `S j` of values of
+`s` on each cylinder `j`, the sum of the integrals over `S j × [0, 1]` of the Floer energy
+densities of the cylinders (the integrands of `cylinderEnergy`) and of the energies
+`sphereEnergy` of the components that are not cylinders whose point of attachment has its
+coordinate `s` in `S` of the cylinder to which they are attached. The integrals are Bochner
+integrals, so they are `0` where the density is not integrable. -/
+def energyOn (S : Fin (x.domain.length + 1) → Set ℝ) : ℝ :=
+  ∑ j, (∫ z in S j ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
+      (σ.flowLineHamiltonian (x.flowLine j)) (x.cylinderMap j) z) +
+    ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders)
+      (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
+        S (x.domain.attachedIndex v)), x.sphereEnergy hv
+
+theorem energyOn_def (S : Fin (x.domain.length + 1) → Set ℝ) :
+    x.energyOn S = ∑ j, (∫ z in S j ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (σ.flowLineHamiltonian (x.flowLine j)) (x.cylinderMap j) z) +
+      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders)
+        (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
+          S (x.domain.attachedIndex v)), x.sphereEnergy hv :=
+  (rfl)
+
+/-- **Over all of every cylinder, the energy is that of the trajectory.** -/
+@[simp]
+theorem energyOn_univ : x.energyOn (fun _ ↦ univ) = x.energy := by
+  simp only [energyOn_def, energy_def, cylinderEnergy_def, mem_univ, finsum_true]
+
+/-- The energy of a trajectory over a region of its cylinders is nonnegative. -/
+theorem energyOn_nonneg (S : Fin (x.domain.length + 1) → Set ℝ) : 0 ≤ x.energyOn S := by
+  rw [energyOn_def]
+  exact add_nonneg (Finset.sum_nonneg fun j _ ↦ setIntegral_nonneg_of_ae_restrict
+      (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg j)))
+    (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv)
+
+/-- **A sphere component counts toward a region where it is attached.** The energy of a sphere
+component attached at a point of `S` is at most the energy of the trajectory over `S`. -/
+theorem sphereEnergy_le_energyOn {S : Fin (x.domain.length + 1) → Set ℝ} {v : x.domain.V}
+    (hv : v ∉ range x.domain.cylinders)
+    (hS : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
+      S (x.domain.attachedIndex v)) :
+    x.sphereEnergy hv ≤ x.energyOn S := by
+  classical
+  have hnn (v' : x.domain.V) : 0 ≤ ∑ᶠ (hv' : v' ∉ range x.domain.cylinders)
+      (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v')).1 ∈
+        S (x.domain.attachedIndex v')), x.sphereEnergy hv' :=
+    finsum_nonneg fun hv' ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv'
+  rw [energyOn_def, finsum_eq_sum_of_fintype]
+  refine le_add_of_nonneg_of_le (Finset.sum_nonneg fun j _ ↦ setIntegral_nonneg_of_ae_restrict
+    (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg j))) ?_
+  calc x.sphereEnergy hv = ∑ᶠ (hv' : v ∉ range x.domain.cylinders)
+        (_ : (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1 ∈
+          S (x.domain.attachedIndex v)), x.sphereEnergy hv' := by
+        simp only [finsum_eq_dif, hv, hS, not_false_eq_true, ↓reduceDIte]
+    _ ≤ _ := Finset.single_le_sum (fun v' _ ↦ hnn v') (Finset.mem_univ v)
+
+/-- **The energy of a sphere is at most the energy of the trajectory**, since the energies of the
+cylinders and of the other spheres are nonnegative. -/
+theorem sphereEnergy_le_energy {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
+    x.sphereEnergy hv ≤ x.energy :=
+  (x.sphereEnergy_le_energyOn hv (mem_univ _)).trans_eq x.energyOn_univ
 
 /-! ### The energy identity -/
 

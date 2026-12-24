@@ -1006,27 +1006,10 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
         (Sheaf.pushforwardObjObjIso (actionHom σ h) _ _).hom ≫
           ((Sheaf.pullback A f).obj F).obj.map
             (eqToHom (congrArg op (map_actionHom_mul_obj σ g h V).symm)) := by
-  -- the comparison `σ(g)_* σ(h)_* f^* F ⟶ σ(g h)_* f^* F`, as a morphism of sheaves
-  let γ : (Sheaf.pushforward A (actionHom σ g)).obj
-        ((Sheaf.pushforward A (actionHom σ h)).obj ((Sheaf.pullback A f).obj F)) ⟶
-      (Sheaf.pushforward A (actionHom σ (g * h))).obj ((Sheaf.pullback A f).obj F) :=
-    (Sheaf.pushforwardComp A (actionHom σ h) (actionHom σ g)).inv.app _ ≫
-      (Sheaf.pushforwardEq A (actionHom_mul σ g h).symm).hom.app _
-  have hγ_app (W : (Opens X)ᵒᵖ) : γ.hom.app W ≫
-      (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ W.unop).hom =
-        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ W.unop).hom ≫
-          (Sheaf.pushforwardObjObjIso (actionHom σ h) _ _).hom ≫
-          ((Sheaf.pullback A f).obj F).obj.map
-            (eqToHom (congrArg op (map_actionHom_mul_obj σ g h W.unop).symm)) := by
-    -- unfold the local `γ`, a composite of two identifications of pushforwards
-    simp only [γ]
-    rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
-      Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
-      Sheaf.pushforwardComp_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
-      eqToHom_trans]
   have hcomp : e.pullbackAction f hf (g * h) =
       e.pullbackAction f hf g ≫
-        (Sheaf.pushforward A (actionHom σ g)).map (e.pullbackAction f hf h) ≫ γ := by
+        (Sheaf.pushforward A (actionHom σ g)).map (e.pullbackAction f hf h) ≫
+          (Sheaf.pushforwardCompIsoOfEq A (actionHom_mul σ g h).symm).hom.app _ := by
     refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
       Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
@@ -1034,7 +1017,8 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
       ← cancel_mono
         (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ ((Opens.map f).obj U)).hom]
     simp only [Category.assoc]
-    rw [hγ_app, Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    rw [Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+      Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
       pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
       pullbackPushforwardUnit_app_comp_pullbackAction_app, iso_mul_inv_app_assoc,
       (e.pullbackAction f hf h).hom.naturality_assoc,
@@ -1046,7 +1030,8 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     simp only [← Functor.map_comp]
     exact congrArg (_ ≫ _ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
   rw [hcomp, ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc, hγ_app,
+    NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc,
+    Sheaf.pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
     Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc]
 
 /-- For `g * h = 1`, the action of `g` followed by that of `h`, each read through

@@ -33,9 +33,11 @@ or one Hamiltonian, or for a compact family of them, hold with one constant for 
   namespace `TauCeti.SmoothTwoForm.IsNondegenerate`; the reduction to times in `[0, 1]`
   adapts the proof of Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_norm_mvfderiv_hamiltonianVectorField_le`;
-* `Floer.JHSimplex.exists_pos_forall_le_energy`: for a closed `ω` on a boundaryless Hausdorff `M`
-  there is `ħ > 0` such that every nonconstant smooth sphere `u : OnePoint ℂ → M` that is
-  pseudoholomorphic for a structure of `σ` has energy `TauCeti.SmoothTwoForm.energy` at least `ħ`.
+* `Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`: for a closed `ω` on a boundaryless
+  Hausdorff `M` there is `ħ > 0` such that every nonconstant smooth
+  sphere `u : OnePoint ℂ → M` that is pseudoholomorphic for a structure of `σ` has energy
+  `TauCeti.SmoothTwoForm.energy` at least `ħ`;
+  such an `ħ` is an energy quantum for `σ`, `Floer.JHSimplex.IsSphereEnergyQuantum`.
   The energy is that of the spheres of a trajectory,
   `SymplecticGeometry.Floer.Trajectory.sphereEnergy`: the energy for the complex structure and the
   complex orientation of the Riemann sphere. The bound is Tau Ceti's
@@ -74,6 +76,35 @@ namespace SymplecticGeometry.Floer.JHSimplex
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+
+section Quantum
+
+attribute [local instance] Complex.finrank_real_complex_fact
+
+/-- **An energy quantum for the spheres of a family of Floer data.** A real number `ħ` is an
+energy quantum for `σ` if, for every point `b` of the simplex, every smooth sphere
+`u : OnePoint ℂ → M` that is pseudoholomorphic for `σ.J b` and not constant has energy at least
+`ħ`, the energy for the complex structure and the complex orientation of the Riemann sphere. -/
+def IsSphereEnergyQuantum (σ : JHSimplex ω n) (ħ : ℝ) : Prop :=
+  ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
+    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (σ.J b) u →
+      (¬ ∀ z z', u z = u z') →
+        ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (complexCurveOrientation ℂ (OnePoint ℂ)) u
+
+theorem isSphereEnergyQuantum_iff (σ : JHSimplex ω n) (ħ : ℝ) :
+    σ.IsSphereEnergyQuantum ħ ↔ ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (σ.J b) u →
+        (¬ ∀ z z', u z = u z') →
+          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            (complexCurveOrientation ℂ (OnePoint ℂ)) u :=
+  Iff.rfl
+
+end Quantum
 
 variable [CompactSpace M]
 
@@ -152,14 +183,8 @@ two-form on a compact boundaryless Hausdorff manifold `M`, and `σ` a family of 
 `n`-simplex. There is `ħ > 0` such that for every point `b` of the simplex, every smooth sphere
 `u : OnePoint ℂ → M` that is pseudoholomorphic for `σ.J b` and not constant has energy at least
 `ħ`, the energy for the complex structure and the complex orientation of the Riemann sphere. -/
-theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
-    ∃ ħ > 0, ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
-      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J b) u →
-        (¬ ∀ z z', u z = u z') →
-          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) u := by
+theorem exists_pos_isSphereEnergyQuantum (hω : ω.IsClosed) (σ : JHSimplex ω n) :
+    ∃ ħ > 0, σ.IsSphereEnergyQuantum ħ := by
   obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφU, hφC⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
   -- On `U`, the family `J' ∘ φ` takes the values of `σ.J`, so it is tamed by `ω` there.
@@ -171,7 +196,7 @@ theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
       (S := U ×ˢ (extChartAt I α).target) ((hJ' α).of_le (by simp)) (hφ.of_le (by simp))
       (fun _ hq ↦ hq.1) fun q hq ↦ ⟨hφU hq.1, hq.2⟩).congr fun q _ ↦ by simp)
     (fun p hp ↦ by rw [hJφ p (hCU hp)]; exact σ.tames _)
-  refine ⟨ħ, hħ, fun b u hu hhol hnc ↦ ?_⟩
+  refine ⟨ħ, hħ, (isSphereEnergyQuantum_iff σ ħ).2 fun b u hu hhol hnc ↦ ?_⟩
   obtain ⟨p, hp, hpb⟩ := hφC b.property
   have hb : σ.J b = J' (φ p) := by
     rw [hJφ p (hCU hp)]
