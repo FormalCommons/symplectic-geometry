@@ -774,7 +774,7 @@ theorem contMDiff_of_incl_eq_smul (γ : c.Γ) {f : c.Y → c.Y}
 
 /-- Transporting a point of the glued curve of `fibre b₁` along an equality `b₁ = b₂` does not
 move its image in the total space. -/
-private theorem coe_fibreHomeomorph_eqToHom {b₁ b₂ : c.B} (h : b₁ = b₂)
+theorem coe_fibreHomeomorph_eqToHom {b₁ b₂ : c.B} (h : b₁ = b₂)
     (z : GluedCurve (c.fibre b₁).data) :
     (c.fibreHomeomorph b₂ ((eqToHom (congrArg c.fibre h)).toIso.gluedCurveHomeomorph z) : c.X) =
       c.fibreHomeomorph b₁ z := by

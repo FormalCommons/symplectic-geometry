@@ -56,8 +56,9 @@ external product of the representations of the data
 the pullback of the perturbation is invariant
 (`SymplecticGeometry.StableMap.Datum.pullback_perturbation_trans_fibreIso`). The action carries
 arrows to arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
-`ThickenedMap.smulFunctor`), and its laws hold up to the arrows
-`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, which are the identity on the curves.
+`ThickenedMap.smulFunctor`), and it is a `MulAction`, since the action on presentations is one
+(`SymplecticGeometry.CurveChart.Presentation`) and the representations of the data are
+multiplicative.
 The functor is full and faithful (`ThickenedMap.fullyFaithfulSmulFunctor`), so the action keeps
 the finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`, from
 `CategoryTheory.Functor.FullyFaithful.finite_aut_iff`) and
@@ -826,9 +827,8 @@ namespace ThickenedMap
 groups of the data of `A` moves the point `b α` of the base of the chart of `α` to
 `γ α • b α`, the isomorphism `φ α` to `φ α` followed by the isomorphism `fibreIso (γ α) (b α)`
 of fibres, and the vector `e α` to `α.ρ (γ α) (e α)`, and keeps the map, the parameter and the
-markings. The action laws hold up to the arrows
-`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, since `fibreIso` need not be
-multiplicative. -/
+markings. It is a `MulAction` (the instance below), since the action on the presentation at each
+datum is one. -/
 instance : SMul ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
   smul γ x :=
     { x with
@@ -888,6 +888,16 @@ theorem chartImage_smul :
 
 end Fields
 
+/-- **The action of the groups of the data on thickened maps is a `MulAction`**: the
+representations `α.ρ` are multiplicative on the vectors, and the action on the presentation at
+each datum is a `MulAction` (`CurveChart.Presentation`). -/
+instance : MulAction ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
+  one_smul x := ThickenedMap.ext (by simp) (by simp) (funext fun α ↦ by simp)
+    fun α ↦ heq_of_eq (by rw [smul_presentation, Pi.one_apply, one_smul])
+  mul_smul γ δ x := ThickenedMap.ext (by simp) (by simp) (funext fun α ↦ by simp)
+    fun α ↦ heq_of_eq (by rw [smul_presentation, smul_presentation, smul_presentation,
+      Pi.mul_apply, mul_smul])
+
 variable {x y z : ThickenedMap Jfam β A}
 
 /-- **The action is compatible with arrows**: an arrow `f : x ⟶ y` of thickened maps gives an
@@ -917,27 +927,6 @@ theorem smulHom_id (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
 theorem smulHom_comp (γ : (α : A) → α.val.Γ) (f : x ⟶ y) (f' : y ⟶ z) :
     smulHom γ (f ≫ f') = smulHom γ f ≫ smulHom γ f' :=
   hom_ext (Functor.Elements.Hom.ext (by simp))
-
-/-- The arrow `1 • x ⟶ x`, with the identity of the curve. -/
-def oneSmulHom (x : ThickenedMap Jfam β A) : (1 : (α : A) → α.val.Γ) • x ⟶ x :=
-  homMkOfAuxiliaryIso (smul_p 1 x) (funext fun α ↦ by simp) (AuxiliaryIso.refl _ _ _)
-    (funext fun _ ↦ by simp) fun α w ↦ by simp
-
-@[simp]
-theorem homToElements_oneSmulHom_hom (x : ThickenedMap Jfam β A) :
-    (homToElements (oneSmulHom x)).hom = AuxiliaryIso.refl 𝓘(ℂ) ∞ x.curve.marking :=
-  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
-
-/-- The arrow `(γ * δ) • x ⟶ γ • δ • x`, with the identity of the curve. -/
-def mulSmulHom (γ δ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) : (γ * δ) • x ⟶ γ • δ • x :=
-  homMkOfAuxiliaryIso (smul_p _ x) (funext fun α ↦ by simp)
-    (AuxiliaryIso.refl _ _ _) (funext fun _ ↦ by simp) fun α w ↦ by
-      simp [mul_smul]
-
-@[simp]
-theorem homToElements_mulSmulHom_hom (γ δ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
-    (homToElements (mulSmulHom γ δ x)).hom = AuxiliaryIso.refl 𝓘(ℂ) ∞ x.curve.marking :=
-  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
 
 /-- The action of `γ` as a functor on the groupoid of thickened maps: it sends `x` to `γ • x` and
 an arrow `f` to `ThickenedMap.smulHom γ f`. -/
@@ -1012,11 +1001,12 @@ end ThickenedMap
 the groups of the data of `A` sends the class of a thickened map `x` to the class of `γ • x`
 (`thickened.smul_mk`). It is the action `ObjectProperty.IsoClasses.mulAction` defined by the
 action on thickened maps, which carries arrows to arrows (`ThickenedMap.smulHom`), keeps the
-finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`) and satisfies its laws
-up to the arrows `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`. -/
+finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`) and satisfies its laws,
+since the action on thickened maps is a `MulAction`. -/
 instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) :=
   ObjectProperty.IsoClasses.mulAction (fun γ x hx ↦ (ThickenedMap.finite_aut_smul_iff γ x).mpr hx)
-    (fun γ _ _ e ↦ ThickenedMap.smulHom γ e) ThickenedMap.oneSmulHom ThickenedMap.mulSmulHom
+    (fun γ _ _ e ↦ ThickenedMap.smulHom γ e) (fun x ↦ eqToHom (one_smul _ x))
+    fun γ δ x ↦ eqToHom (mul_smul γ δ x)
 
 @[simp]
 theorem thickened.smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
