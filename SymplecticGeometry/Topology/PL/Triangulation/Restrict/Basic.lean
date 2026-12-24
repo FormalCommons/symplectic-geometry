@@ -221,13 +221,26 @@ theorem coe_restrict_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x �
     (f.restrict hP hA hR hC h x : N) = f x :=
   (rfl)
 
+@[simp]
+theorem restrict_toHomeomorph (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
+    (f.restrict hP hA hR hC h).toHomeomorph =
+      f.toHomeomorph.subtype fun x => by rw [coe_toHomeomorph, h] :=
+  (rfl)
+
 /-- The inverse of the restriction of a piecewise-linear homeomorphism maps a point as the
 inverse of the homeomorphism does. -/
 @[simp]
 theorem coe_restrict_symm_apply (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) (y : C) :
     ((f.restrict hP hA hR hC h).symm y : M) = f.symm y := by
-  rw [← congrArg Subtype.val ((f.restrict hP hA hR hC h).apply_symm_apply y), coe_restrict_apply,
-    symm_apply_apply]
+  rw [← coe_toHomeomorph, symm_toHomeomorph, restrict_toHomeomorph,
+    Homeomorph.subtype_symm_apply_coe, coe_toHomeomorph_symm]
+
+/-- The inverse of the restriction of a piecewise-linear homeomorphism `f` is the restriction of
+the inverse of `f`. -/
+theorem restrict_symm (f : PLHomeomorph s t) (h : ∀ x, f x ∈ C ↔ x ∈ A) :
+    (f.restrict hP hA hR hC h).symm =
+      f.symm.restrict hR hC hP hA fun y => by rw [← h, apply_symm_apply] :=
+  ext fun y => Subtype.ext <| by rw [coe_restrict_symm_apply, coe_restrict_apply]
 
 end PLHomeomorph
 

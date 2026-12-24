@@ -289,12 +289,7 @@ def map (f : X ⟶ Y) (c : X.BoundaryCollar) : Y.BoundaryCollar where
       (ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph.isOpenEmbedding
     have hval : ((ConcreteCategory.hom f).toPLHomeomorph.toHomeomorph ∘ Subtype.val ∘
         ⇑(Iso.boundaryPLHomeomorph f).symm.toHomeomorph) = Subtype.val :=
-      funext fun y => by
-        rw [Function.comp_apply, Function.comp_apply,
-          OrderedTriangulation.PLHomeomorph.coe_toHomeomorph,
-          OrderedTriangulation.PLHomeomorph.coe_toHomeomorph, Iso.coe_toPLHomeomorph,
-          Iso.coe_boundaryPLHomeomorph_symm_apply]
-        exact IsIso.inv_hom_id_apply f y.val
+      funext fun y => by simp
     rw [hval] at h
     exact h
 
