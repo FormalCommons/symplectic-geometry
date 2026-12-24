@@ -20,8 +20,9 @@ the subcomplex of `t : J` is the image under `e` of the subcomplex of `f.symm t`
 dimension. The isomorphism of cells `SymplecticGeometry.PLCell.relabelIso X e f` from `X` to the
 relabelled cell pushes barycentric coordinates forward along `e`, and maps strata along `f`.
 
-The relabelled complex and the homeomorphism of realizations are
-`AbstractSimplicialComplex.mapEquiv` and `AbstractSimplicialComplex.realizationMapEquiv`
+The relabelled complex is `AbstractSimplicialComplex.mapEquiv`
+(`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/MapEquiv.lean`), and the homeomorphism
+of realizations is `AbstractSimplicialComplex.realizationMapEquiv`
 (`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Realization/MapEquiv.lean`).
 
 ## Main definitions
