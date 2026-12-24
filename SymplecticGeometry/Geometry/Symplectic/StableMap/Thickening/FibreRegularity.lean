@@ -21,33 +21,33 @@ import SymplecticGeometry.Topology.UniformSpace.HeineCantor
 
 /-!
 # Graph coordinates along a fibre chart
-
-For a datum `α` of a nonempty finite set `A` of thickening data, a presented map `x` and a point
-`y` of the smooth locus of the family of the chart of `α` over `x.b α`, the image of `x` in the
-charts has exactly one point, `x.graphPoint α y` of `Thickening/ChartRead.lean`, whose
+For a datum `α` of a nonempty finite set `A` of thickening data, a presented map `x` and a point `y`
+of the smooth locus of the family of the chart of `α` over `(x.presentation α).b`, the image of `x`
+in the charts has exactly one point, `x.graphPoint α y` of `Thickening/ChartRead.lean`, whose
 `α`-coordinate is the image of `y` in the total space. This file studies how that point moves with
 `x` along a fibre chart, as a step of the `C¹` regularity along the chart in the proof of
-[Pardon2016], Theorem 9.2.10, which the library proves through fibre charts in place of the route
-of [Pardon2016], Proposition B.11.5.
+[Pardon2016], Theorem 9.2.10, which the library proves through fibre charts in place of the route of
+[Pardon2016], Proposition B.11.5.
 
 * `SymplecticGeometry.StableMap.PresentedMap.snd_graphPoint_mem_smoothLocus`: over the base, no
   `γ`-coordinate of `x.graphPoint α y` is a node (from
-  `PresentedMap.chartPoint_mem_smoothLocus_iff`).
+  `CurveChart.Presentation.chartPoint_mem_smoothLocus_iff`).
 * `SymplecticGeometry.StableMap.PresentedMap.graphCoord x α σ w`: the graph coordinates `W_x w`
   along a fibre chart `σ : B × ℂ → Y` of the family of `α`, such as
-  `NodalCurveFamily.exists_fibreChart` gives: the point `x.graphPoint α (σ (x.b α, w))`. Its
-  first coordinate is the map `u` read in the chart, and its `γ`-coordinates are the points
-  `v_γ w` of the charts of the other data. Over the base, these lie in the smooth locus of the
-  family of `γ` (`PresentedMap.snd_graphCoord_mem_smoothLocus`), where a fibre chart of that
-  family reads them in `ℂ`. Where `σ (x.b α, w)` lies over `x.b α`, the `α`-coordinate is that
-  point itself, which `σ` reads as `w` (`PresentedMap.snd_graphCoord_self`).
+  `NodalCurveFamily.exists_fibreChart` gives: the point
+  `x.graphPoint α (σ ((x.presentation α).b, w))`. Its first coordinate is the map `u` read in the
+  chart, and its `γ`-coordinates are the points `v_γ w` of the charts of the other data. Over the
+  base, these lie in the smooth locus of the family of `γ`
+  (`PresentedMap.snd_graphCoord_mem_smoothLocus`), where a fibre chart of that family reads them in
+  `ℂ`. Where `σ ((x.presentation α).b, w)` lies over `(x.presentation α).b`, the `α`-coordinate is
+  that point itself, which `σ` reads as `w` (`PresentedMap.snd_graphCoord_self`).
 
 For the topology of presented maps, from `PresentedMap.continuousAt_graphPoint`:
 
-* `SymplecticGeometry.StableMap.PresentedMap.continuousAt_graphCoord`: `(x, w) ↦ W_x w` is
-  jointly continuous where `x.b α` and `w` lie in the box of `σ`, and
-  `SymplecticGeometry.StableMap.PresentedMap.continuousAt_graphCoord_of_mem_source`: the same
-  where `(x.b α, w)` lies in the source of a partial diffeomorphism `σ` over the base.
+* `SymplecticGeometry.StableMap.PresentedMap.continuousAt_graphCoord`: `(x, w) ↦ W_x w` is jointly
+  continuous where `(x.presentation α).b` and `w` lie in the box of `σ`, and
+  `SymplecticGeometry.StableMap.PresentedMap.continuousAt_graphCoord_of_mem_source`: the same where
+  `((x.presentation α).b, w)` lies in the source of a partial diffeomorphism `σ` over the base.
 * `SymplecticGeometry.StableMap.PresentedMap.eventually_forall_graphCoord_mem` and
   `SymplecticGeometry.StableMap.PresentedMap.tendstoUniformlyOn_graphCoord`: on a compact set `K`
   of the box, the maps `W_x` stay in any open set that contains `W_{x₀} '' K` for `x` near `x₀`,
@@ -59,14 +59,13 @@ For the topology of presented maps, from `PresentedMap.continuousAt_graphPoint`:
   all the components of `W_x`; along a sequence `x k → x₀` it follows by composition with the
   sequence. For points of the thickened space, these compose with the continuity of
   `thickened.toPresented` (`thickened.continuous_toPresented`).
-
-The `γ`-coordinates are holomorphic, since `x.φ γ`, the isomorphism of the presented map `x` to
-the fibre over `x.b γ`, is. For a chart `c` of stable curves, an isomorphism `φ` from a marked
-curve to the fibre of `c` over `b` and a partial diffeomorphism `σ` from `B × ℂ` to the smooth
-locus over the base, let
-`ψ z = (σ.symm (c.normalizationLift b (φ z))).2`; with `c = γ.val.chart`, `b = x.b γ` and
-`φ = x.φ γ` this is `v_γ` read on the normalization of `x`. Where `φ z` is not a flag point and
-its lift lies in the target of `σ`, `ψ` is smooth at `z`, with differential that of
+The `γ`-coordinates are holomorphic, since `(x.presentation γ).φ`, the isomorphism of the presented
+map `x` to the fibre over `(x.presentation γ).b`, is. For a chart `c` of stable curves, an
+isomorphism `φ` from a marked curve to the fibre of `c` over `b` and a partial diffeomorphism `σ`
+from `B × ℂ` to the smooth locus over the base, let
+`ψ z = (σ.symm (c.normalizationLift b (φ z))).2`; with `c = γ.val.chart`, `b = (x.presentation γ).b`
+and `φ = (x.presentation γ).φ` this is `v_γ` read on the normalization of `x`. Where `φ z` is not a
+flag point and its lift lies in the target of `σ`, `ψ` is smooth at `z`, with differential that of
 the lift read in `σ` after that of `φ`
 (`SymplecticGeometry.CurveChart.contMDiffAt_snd_symm_normalizationLift_comp` and
 `SymplecticGeometry.CurveChart.mfderiv_snd_symm_normalizationLift_comp`, in
@@ -93,11 +92,12 @@ linear, from multiplication by `i` to `J_p` at `x.u z`. For fibre charts `σ γ`
 points `b₀ γ` of their bases and a point `y₀` of `M`, the coordinates have names:
 
 * `SymplecticGeometry.StableMap.PresentedMap.fibreCoordinates x σ`: the map `v = (v_γ)_γ`, whose
-  `γ`-component is `ψ` above for `c = γ.val.chart`, `b = x.b γ` and `φ = x.φ γ`;
+  `γ`-component is `ψ` above for `c = γ.val.chart`, `b = (x.presentation γ).b` and
+  `φ = (x.presentation γ).φ`;
 * `SymplecticGeometry.StableMap.PresentedMap.uInChart x y₀`: the map `u' = extChartAt I y₀ ∘ x.u`;
 * `SymplecticGeometry.StableMap.PresentedMap.chartParameter x b₀`: the parameter `q` of the skew
-  structure in charts made of the coordinates of the `x.b γ` in the charts at the `b₀ γ`, the
-  vectors `x.e` and the parameter `x.p`.
+  structure in charts made of the coordinates of the `(x.presentation γ).b` in the charts at the
+  `b₀ γ`, the vectors `x.e` and the parameter `x.p`.
 
 Then:
 
@@ -124,13 +124,12 @@ Together these say that the pair `(v, u')` is holomorphic for the skew structure
   (`SymplecticGeometry.StableMap.isComplexLinear_skewStructure_iff`). This is Gromov's graph
   construction ([McDuffSalamon2012], Section 8.1), with the coordinates `v` of the curve in the
   place of the identity of a Riemann surface.
-
-The graph coordinates themselves are then holomorphic on the disc of `σ α`. Read them in charts
-by maps `R γ` on the total spaces of the families that are the fibre coordinates of the `σ γ` on
-their targets, and by the chart of `M` at `y₀`
+The graph coordinates themselves are then holomorphic on the disc of `σ α`. Read them in charts by
+maps `R γ` on the total spaces of the families that are the fibre coordinates of the `σ γ` on their
+targets, and by the chart of `M` at `y₀`
 (`SymplecticGeometry.StableMap.PresentedMap.graphCoordInCharts`). On the normalization of `x`,
-`ψ_α z = ((σ α).symm (normalizationLift (x.b α) (x.φ α z))).2` is a local diffeomorphism
-(`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`), and:
+`ψ_α z = ((σ α).symm (normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2` is a
+local diffeomorphism (`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`), and:
 
 * `SymplecticGeometry.StableMap.PresentedMap.graphCoordInCharts_comp_eventuallyEq`: near such a
   point `z`, the graph coordinates in charts after `ψ_α` are `(v, u')`, by
@@ -158,7 +157,7 @@ Since those hypotheses at `z` hold near `z` and every point near `w` is `ψ_α` 
 * `PresentedMap.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts`:
   near such a `w`, the graph coordinates in charts are smooth with complex linear differential,
   into the skew structure at the parameter `x.chartParameter b₀`, which is continuous where the
-  points `x.b γ` lie in the charts at the `b₀ γ`
+  points `(x.presentation γ).b` lie in the charts at the `b₀ γ`
   (`SymplecticGeometry.StableMap.PresentedMap.continuousOn_chartParameter`).
 
 The same hypotheses at one point `(x₀, w₀)` give them on a whole product of neighbourhoods:
@@ -177,12 +176,12 @@ The same hypotheses at one point `(x₀, w₀)` give them on a whole product of 
   `PresentedMap.tendstoUniformlyOn_graphCoord` for the reading in charts, which is continuous on
   the open set where the hypotheses hold
   (`SymplecticGeometry.NodalCurveFamily.continuousOn_image_target_of_forall_eq_snd_symm`).
-* `SymplecticGeometry.StableMap.PresentedMap.exists_fibreCharts_graphCoordInCharts`: the charts
-  that this needs at `(x₀, w₀)` exist for any fibre chart `σα` of the family of `α` whose source
-  holds `(x₀.b α, w₀)`: a fibre chart (`NodalCurveFamily.exists_fibreChart`) around each
+* `SymplecticGeometry.StableMap.PresentedMap.exists_fibreCharts_graphCoordInCharts`: the charts that
+  this needs at `(x₀, w₀)` exist for any fibre chart `σα` of the family of `α` whose source holds
+  `((x₀.presentation α).b, w₀)`: a fibre chart (`NodalCurveFamily.exists_fibreChart`) around each
   `γ`-coordinate of `W_{x₀} w₀`, which lies in the smooth locus, with `σα` at `α`; its fibre
   coordinate extended from the smooth locus (`Function.extend`) as `R γ`; and the charts at the
-  `x₀.b γ` and at the first coordinate.
+  `(x₀.presentation γ).b` and at the first coordinate.
 
 For a point `c` of the thickened space, these are read at `thickened.toPresented A c`, and
 statements near a point `c₀` follow by the continuity of `thickened.toPresented`
@@ -214,59 +213,62 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 
 namespace PresentedMap
 
-/-- **No coordinate of the point over `y` is a node**: for `y` in the fibre over `x.b α`, the
-`γ`-coordinate of the point over `y` lies in the smooth locus of the family of the chart of `γ`,
-for every datum `γ` of `A`. That point comes from a point of the normalization whose
-`α`-coordinate is not a node, hence which is not a flag point
-(`PresentedMap.chartPoint_mem_smoothLocus_iff`). -/
+/-- **No coordinate of the point over `y` is a node**: for `y` in the fibre over
+`(x.presentation α).b`, the `γ`-coordinate of the point over `y` lies in the smooth locus of the
+family of the chart of `γ`, for every datum `γ` of `A`. That point comes from a point of the
+normalization whose `α`-coordinate is not a node, hence which is not a flag point
+(`CurveChart.Presentation.chartPoint_mem_smoothLocus_iff`). -/
 theorem snd_graphPoint_mem_smoothLocus (x : PresentedMap Jfam β A) (α : A) {y : α.val.chart.Y}
-    (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = x.b α) (γ : A) :
+    (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = (x.presentation α).b) (γ : A) :
     (x.graphPoint α y).2 γ ∈ γ.val.chart.family.smoothLocus := by
   have hα := x.snd_graphPoint_self α hy
   obtain ⟨z, hz⟩ := x.mem_chartImage_iff.mp (x.graphPoint_mem α hy)
   rw [← hz] at hα ⊢
-  exact (x.chartPoint_mem_smoothLocus_iff γ z).mpr
-    ((x.chartPoint_mem_smoothLocus_iff α z).mp
+  exact ((x.presentation γ).chartPoint_mem_smoothLocus_iff z).mpr
+    (((x.presentation α).chartPoint_mem_smoothLocus_iff z).mp
       (α.val.chart.family.mem_smoothLocus_iff.mpr ⟨y, hα.symm⟩))
 
-/-- **The graph coordinates along a fibre chart.** For a map `σ : B × ℂ → Y` to the smooth locus
-of the family of the chart of a datum `α`, such as a fibre chart of
+/-- **The graph coordinates along a fibre chart.** For a map `σ : B × ℂ → Y` to the smooth locus of
+the family of the chart of a datum `α`, such as a fibre chart of
 `NodalCurveFamily.exists_fibreChart`, the graph coordinates `W_x w` of a presented map `x` at
-`w ∈ ℂ` are the point of the image of `x` in the charts over `σ (x.b α, w)`. Its first
-coordinate is the map read in the chart (`PresentedMap.fst_graphCoord`); its `γ`-coordinates are
-the points of the charts of the other data over that point; where `σ (x.b α, w)` lies over
-`x.b α`, its `α`-coordinate is that point itself (`PresentedMap.snd_graphCoord_self`). -/
+`w ∈ ℂ` are the point of the image of `x` in the charts over `σ ((x.presentation α).b, w)`. Its
+first coordinate is the map read in the chart (`PresentedMap.fst_graphCoord`); its `γ`-coordinates
+are the points of the charts of the other data over that point; where `σ ((x.presentation α).b, w)`
+lies over `(x.presentation α).b`, its `α`-coordinate is that point itself
+(`PresentedMap.snd_graphCoord_self`). -/
 def graphCoord (x : PresentedMap Jfam β A) (α : A) (σ : α.val.chart.B × ℂ → α.val.chart.Y)
     (w : ℂ) : M × ((γ : A) → γ.val.chart.X) :=
-  x.graphPoint α (σ (x.b α, w))
+  x.graphPoint α (σ ((x.presentation α).b, w))
 
 theorem graphCoord_def (x : PresentedMap Jfam β A) (α : A)
     (σ : α.val.chart.B × ℂ → α.val.chart.Y) (w : ℂ) :
-    x.graphCoord α σ w = x.graphPoint α (σ (x.b α, w)) :=
+    x.graphCoord α σ w = x.graphPoint α (σ ((x.presentation α).b, w)) :=
   (rfl)
 
 /-- The first coordinate of the graph coordinates is the map read in the chart, through `σ`. -/
 @[simp]
 theorem fst_graphCoord (x : PresentedMap Jfam β A) (α : A)
     (σ : α.val.chart.B × ℂ → α.val.chart.Y) (w : ℂ) :
-    (x.graphCoord α σ w).1 = x.chartRead α (σ (x.b α, w)) := by
+    (x.graphCoord α σ w).1 = x.chartRead α (σ ((x.presentation α).b, w)) := by
   rw [graphCoord_def, fst_graphPoint]
 
 /-- The graph coordinates lie in the image in the charts where `σ` lies over the base. -/
 theorem graphCoord_mem (x : PresentedMap Jfam β A) (α : A)
     {σ : α.val.chart.B × ℂ → α.val.chart.Y} {w : ℂ}
-    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ (x.b α, w))) = x.b α) :
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ ((x.presentation α).b, w))) =
+        (x.presentation α).b) :
     x.graphCoord α σ w ∈ x.chartImage := by
   rw [graphCoord_def]
   exact x.graphPoint_mem α hσ
 
 /-- **The `α`-coordinate of the graph coordinates is the point itself**: where `σ` lies over the
-base, the `α`-coordinate of `W_x w` is `σ (x.b α, w)`, which the inverse of a fibre chart `σ`
-reads as `w`. -/
+base, the `α`-coordinate of `W_x w` is `σ ((x.presentation α).b, w)`, which the inverse of a fibre
+chart `σ` reads as `w`. -/
 theorem snd_graphCoord_self (x : PresentedMap Jfam β A) (α : A)
     {σ : α.val.chart.B × ℂ → α.val.chart.Y} {w : ℂ}
-    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ (x.b α, w))) = x.b α) :
-    (x.graphCoord α σ w).2 α = α.val.chart.family.incl (σ (x.b α, w)) := by
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ ((x.presentation α).b, w))) =
+        (x.presentation α).b) :
+    (x.graphCoord α σ w).2 α = α.val.chart.family.incl (σ ((x.presentation α).b, w)) := by
   rw [graphCoord_def]
   exact x.snd_graphPoint_self α hσ
 
@@ -275,7 +277,8 @@ theorem snd_graphCoord_self (x : PresentedMap Jfam β A) (α : A)
 every datum `γ` of `A`, so that a fibre chart of that family can read it. -/
 theorem snd_graphCoord_mem_smoothLocus (x : PresentedMap Jfam β A) (α : A)
     {σ : α.val.chart.B × ℂ → α.val.chart.Y} {w : ℂ}
-    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ (x.b α, w))) = x.b α) (γ : A) :
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ ((x.presentation α).b, w))) =
+        (x.presentation α).b) (γ : A) :
     (x.graphCoord α σ w).2 γ ∈ γ.val.chart.family.smoothLocus := by
   rw [graphCoord_def]
   exact x.snd_graphPoint_mem_smoothLocus α hσ γ
@@ -289,48 +292,48 @@ variable [TopologicalSpace P]
 /-- **The graph coordinates are jointly continuous.** Let `σ : B × ℂ → Y` be continuous on a box
 `V ×ˢ D` of open sets and lie over the base there, as a fibre chart of
 `NodalCurveFamily.exists_fibreChart` does. Then `(x, w) ↦ x.graphCoord α σ w` is continuous at
-every `(x, w)` with `x.b α ∈ V` and `w ∈ D`. -/
+every `(x, w)` with `(x.presentation α).b ∈ V` and `w ∈ D`. -/
 theorem continuousAt_graphCoord (α : A) {V : Set α.val.chart.B} {D : Set ℂ}
     (hV : IsOpen V) (hD : IsOpen D) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
     (hσc : ContinuousOn σ (V ×ˢ D))
     (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
-    {x : PresentedMap Jfam β A} {w : ℂ} (hx : x.b α ∈ V) (hw : w ∈ D) :
+    {x : PresentedMap Jfam β A} {w : ℂ} (hx : (x.presentation α).b ∈ V) (hw : w ∈ D) :
     ContinuousAt (fun q : PresentedMap Jfam β A × ℂ ↦ q.1.graphCoord α σ q.2) (x, w) := by
-  have hT : Continuous fun q : PresentedMap Jfam β A × ℂ ↦ (q.1.b α, q.2) :=
+  have hT : Continuous fun q : PresentedMap Jfam β A × ℂ ↦ ((q.1.presentation α).b, q.2) :=
     ((continuous_b α).comp continuous_fst).prodMk continuous_snd
-  have hN : (fun q : PresentedMap Jfam β A × ℂ ↦ (q.1.b α, q.2)) ⁻¹' (V ×ˢ D) ∈ 𝓝 (x, w) :=
+  have hN : (fun q : PresentedMap Jfam β A × ℂ ↦ ((q.1.presentation α).b, q.2)) ⁻¹' (V ×ˢ D) ∈ 𝓝
+      (x, w) :=
     hT.continuousAt.preimage_mem_nhds ((hV.prod hD).mem_nhds ⟨hx, hw⟩)
   simp_rw [graphCoord_def]
   refine continuousAt_graphPoint α continuous_fst.continuousAt
     ((hσc.continuousAt ((hV.prod hD).mem_nhds ⟨hx, hw⟩)).comp
-      (f := fun q : PresentedMap Jfam β A × ℂ ↦ (q.1.b α, q.2)) hT.continuousAt) ?_
+      (f := fun q : PresentedMap Jfam β A × ℂ ↦ ((q.1.presentation α).b, q.2)) hT.continuousAt) ?_
   filter_upwards [hN] with q hq
   exact hσ _ hq
 
 /-- **The graph coordinates are jointly continuous at a point of the source of a partial
-diffeomorphism.** Let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus of the
-family of the chart of `α` that lies over the base on its source. Then
-`(x, w) ↦ x.graphCoord α σ w` is continuous at every `(x, w)` such that `(x.b α, w)` lies in the
-source of `σ`. -/
+diffeomorphism.** Let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus of the family
+of the chart of `α` that lies over the base on its source. Then `(x, w) ↦ x.graphCoord α σ w` is
+continuous at every `(x, w)` such that `((x.presentation α).b, w)` lies in the source of `σ`. -/
 theorem continuousAt_graphCoord_of_mem_source (α : A)
     {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
     (hσ : ∀ q ∈ σ.source, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
-    {x : PresentedMap Jfam β A} {w : ℂ} (hxw : (x.b α, w) ∈ σ.source) :
+    {x : PresentedMap Jfam β A} {w : ℂ} (hxw : ((x.presentation α).b, w) ∈ σ.source) :
     ContinuousAt (fun q : PresentedMap Jfam β A × ℂ ↦ q.1.graphCoord α σ q.2) (x, w) := by
   obtain ⟨V, D, hV, hD, hxV, hwD, hVD⟩ := isOpen_prod_iff.mp σ.open_source _ _ hxw
   exact continuousAt_graphCoord α hV hD (σ.contMDiffOn.continuousOn.mono hVD)
     (fun q hq ↦ hσ q (hVD hq)) hxV hwD
 
 /-- **The graph coordinates stay close on compact sets.** With `σ` as in
-`PresentedMap.continuousAt_graphCoord`, let `K ⊆ D` be compact and `x₀.b α ∈ V`. If `O` is an
-open set that contains `W_{x₀} w` for every `w ∈ K`, then `W_x w ∈ O` for every `w ∈ K` and
-every presented map `x` near `x₀`. -/
+`PresentedMap.continuousAt_graphCoord`, let `K ⊆ D` be compact and `(x₀.presentation α).b ∈ V`. If
+`O` is an open set that contains `W_{x₀} w` for every `w ∈ K`, then `W_x w ∈ O` for every `w ∈ K`
+and every presented map `x` near `x₀`. -/
 theorem eventually_forall_graphCoord_mem (α : A) {V : Set α.val.chart.B} {D : Set ℂ}
     (hV : IsOpen V) (hD : IsOpen D) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
     (hσc : ContinuousOn σ (V ×ˢ D))
     (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
-    {x₀ : PresentedMap Jfam β A} (hx₀ : x₀.b α ∈ V) {K : Set ℂ}
+    {x₀ : PresentedMap Jfam β A} (hx₀ : (x₀.presentation α).b ∈ V) {K : Set ℂ}
     (hK : IsCompact K) (hKD : K ⊆ D) {O : Set (M × ((γ : A) → γ.val.chart.X))} (hO : IsOpen O)
     (hKO : ∀ w ∈ K, x₀.graphCoord α σ w ∈ O) :
     ∀ᶠ x in 𝓝 x₀, ∀ w ∈ K, x.graphCoord α σ w ∈ O :=
@@ -339,25 +342,25 @@ theorem eventually_forall_graphCoord_mem (α : A) {V : Set α.val.chart.B} {D : 
       (hO.mem_nhds (hKO w hw))
 
 /-- **The graph coordinates converge uniformly on compact sets.** With `σ` as in
-`PresentedMap.continuousAt_graphCoord`, let `K ⊆ D` be compact and `x₀.b α ∈ V`, and let `Φ` be
-a map from `M × ((γ : A) → γ.val.chart.X)` to a uniform space, continuous on an open set `O`
-that contains `W_{x₀} w` for every `w ∈ K`. Then `Φ ∘ W_x` converges to `Φ ∘ W_{x₀}` uniformly
-on `K` as `x` tends to `x₀`. To read a `γ`-coordinate in a fibre chart of the family of `γ`,
-take for `O` the points whose `γ`-coordinate lies in its domain; every `v_γ w` lies in the
-smooth locus (`PresentedMap.snd_graphCoord_mem_smoothLocus`), and
+`PresentedMap.continuousAt_graphCoord`, let `K ⊆ D` be compact and `(x₀.presentation α).b ∈ V`, and
+let `Φ` be a map from `M × ((γ : A) → γ.val.chart.X)` to a uniform space, continuous on an open set
+`O` that contains `W_{x₀} w` for every `w ∈ K`. Then `Φ ∘ W_x` converges to `Φ ∘ W_{x₀}` uniformly
+on `K` as `x` tends to `x₀`. To read a `γ`-coordinate in a fibre chart of the family of `γ`, take
+for `O` the points whose `γ`-coordinate lies in its domain; every `v_γ w` lies in the smooth locus
+(`PresentedMap.snd_graphCoord_mem_smoothLocus`), and
 `PresentedMap.tendstoUniformlyOn_snd_graphCoord` treats a map continuous on all of it. -/
 theorem tendstoUniformlyOn_graphCoord (α : A) {V : Set α.val.chart.B} {D : Set ℂ}
     (hV : IsOpen V) (hD : IsOpen D) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
     (hσc : ContinuousOn σ (V ×ˢ D))
     (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
-    {x₀ : PresentedMap Jfam β A} (hx₀ : x₀.b α ∈ V) {K : Set ℂ}
+    {x₀ : PresentedMap Jfam β A} (hx₀ : (x₀.presentation α).b ∈ V) {K : Set ℂ}
     (hK : IsCompact K) (hKD : K ⊆ D) {E : Type*} [UniformSpace E]
     {O : Set (M × ((γ : A) → γ.val.chart.X))} (hO : IsOpen O)
     {Φ : M × ((γ : A) → γ.val.chart.X) → E} (hΦ : ContinuousOn Φ O)
     (hKO : ∀ w ∈ K, x₀.graphCoord α σ w ∈ O) :
     TendstoUniformlyOn (fun x w ↦ Φ (x.graphCoord α σ w))
       (fun w ↦ Φ (x₀.graphCoord α σ w)) (𝓝 x₀) K := by
-  let s : Set (PresentedMap Jfam β A) := (fun x ↦ x.b α) ⁻¹' V ∩
+  let s : Set (PresentedMap Jfam β A) := (fun x ↦ (x.presentation α).b) ⁻¹' V ∩
     {x | ∀ w ∈ K, x.graphCoord α σ w ∈ O}
   have hs : s ∈ 𝓝 x₀ :=
     Filter.inter_mem ((continuous_b α).continuousAt.preimage_mem_nhds (hV.mem_nhds hx₀))
@@ -381,7 +384,7 @@ theorem tendstoUniformlyOn_snd_graphCoord (α : A) {V : Set α.val.chart.B}
     {D : Set ℂ} (hV : IsOpen V) (hD : IsOpen D) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
     (hσc : ContinuousOn σ (V ×ˢ D))
     (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
-    {x₀ : PresentedMap Jfam β A} (hx₀ : x₀.b α ∈ V) {K : Set ℂ}
+    {x₀ : PresentedMap Jfam β A} (hx₀ : (x₀.presentation α).b ∈ V) {K : Set ℂ}
     (hK : IsCompact K) (hKD : K ⊆ D) (γ : A) {E : Type*} [UniformSpace E]
     {Φ : γ.val.chart.X → E} (hΦ : ContinuousOn Φ γ.val.chart.family.smoothLocus) :
     TendstoUniformlyOn (fun x w ↦ Φ ((x.graphCoord α σ w).2 γ))
@@ -401,12 +404,11 @@ end StableMap
 namespace CurveChart
 
 /-! ### The coordinates of a curve in a fibre chart
-
-For a chart `c` of stable curves, an isomorphism `φ` from a marked curve to the fibre over `b`,
-and a partial diffeomorphism `σ` from `B × ℂ` to the smooth locus over the base, the coordinate
-`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` reads the curve in `σ`. For a presented map `x`
-and a datum `γ`, with `c = γ.val.chart`, `b = x.b γ` and `φ = x.φ γ`, it is the coordinate
-`v_γ` of the graph coordinates. -/
+For a chart `c` of stable curves, an isomorphism `φ` from a marked curve to the fibre over `b`, and
+a partial diffeomorphism `σ` from `B × ℂ` to the smooth locus over the base, the coordinate
+`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` reads the curve in `σ`. For a presented map `x` and a
+datum `γ`, with `c = γ.val.chart`, `b = (x.presentation γ).b` and `φ = (x.presentation γ).φ`, it is
+the coordinate `v_γ` of the graph coordinates. -/
 
 open TauCeti.NodalGluing
 
@@ -524,20 +526,22 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {A : Finset (Datum I M g n)}
 
 /-- **The coordinates of the curve in fibre charts.** For a presented map `x` and partial
-diffeomorphisms `σ γ` from `B × ℂ` to the smooth loci of the chart families of the data `γ`, the
-map `v` on the normalization of `x` whose `γ`-component at `z` is the `ℂ`-coordinate in `σ γ` of
-the lift of `x.φ γ z` to the normalization of the fibre over `x.b γ`. -/
+diffeomorphisms `σ γ` from `B × ℂ` to the smooth loci of the chart families of the data `γ`, the map
+`v` on the normalization of `x` whose `γ`-component at `z` is the `ℂ`-coordinate in `σ γ` of the
+lift of `(x.presentation γ).φ z` to the normalization of the fibre over `(x.presentation γ).b`. -/
 def fibreCoordinates (x : PresentedMap Jfam β A)
     (σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞) :
     (Σ i, x.curve.X i) → A → ℂ :=
-  fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2
+  fun z γ ↦ ((σ γ).symm
+      (γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z))).2
 
 theorem fibreCoordinates_def (x : PresentedMap Jfam β A)
     (σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞) :
     x.fibreCoordinates σ =
-      fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2 :=
+      fun z γ ↦ ((σ γ).symm
+          (γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z))).2 :=
   (rfl)
 
 @[simp]
@@ -546,7 +550,8 @@ theorem fibreCoordinates_apply (x : PresentedMap Jfam β A)
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞)
     (z : Σ i, x.curve.X i) (γ : A) :
     x.fibreCoordinates σ z γ =
-      ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2 :=
+      ((σ γ).symm
+          (γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z))).2 :=
   (rfl)
 
 /-- **A presented map read in a chart of `M`.** The map `u'` on the normalization of a presented
@@ -563,23 +568,25 @@ theorem uInChart_apply (x : PresentedMap Jfam β A) (y₀ : M) (z : Σ i, x.curv
     x.uInChart y₀ z = extChartAt I y₀ (x.u z) :=
   (rfl)
 
-/-- **The parameter of a presented map in charts.** For a presented map `x` and points `b₀ γ` of
-the bases of the charts of the data `γ`, the parameter of the skew structure in charts given by
-the coordinates of the points `x.b γ` in the extended charts at `b₀ γ`, the vectors `x.e` and
-the parameter `x.p`. -/
+/-- **The parameter of a presented map in charts.** For a presented map `x` and points `b₀ γ` of the
+bases of the charts of the data `γ`, the parameter of the skew structure in charts given by the
+coordinates of the points `(x.presentation γ).b` in the extended charts at `b₀ γ`, the vectors `x.e`
+and the parameter `x.p`. -/
 def chartParameter (x : PresentedMap Jfam β A) (b₀ : (γ : A) → γ.val.chart.B) :
     ChartParameter A P :=
-  ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.b γ)), x.e, x.p)
+  ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.presentation γ).b), x.e, x.p)
 
 theorem chartParameter_def (x : PresentedMap Jfam β A) (b₀ : (γ : A) → γ.val.chart.B) :
     x.chartParameter b₀ =
-      ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.b γ)), x.e, x.p) :=
+      ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.presentation γ).b), x.e,
+          x.p) :=
   (rfl)
 
 @[simp]
 theorem fst_chartParameter_apply (x : PresentedMap Jfam β A) (b₀ : (γ : A) → γ.val.chart.B)
     (γ : A) :
-    (x.chartParameter b₀).1 γ = extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.b γ) :=
+    (x.chartParameter b₀).1 γ = extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)
+        (x.presentation γ).b :=
   (rfl)
 
 @[simp]
@@ -592,29 +599,30 @@ theorem snd_snd_chartParameter (x : PresentedMap Jfam β A) (b₀ : (γ : A) →
     (x.chartParameter b₀).2.2 = x.p :=
   (rfl)
 
-/-- **The coordinates of the curve in fibre charts are smooth.** Let `x` be a presented map,
-`σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data
-`γ`, and `z` a point of the normalization such that, for every `γ`, `x.φ γ z` is not a flag point
-and its lift lies in the target of `σ γ`. Then `x.fibreCoordinates σ` is smooth at `z`. -/
+/-- **The coordinates of the curve in fibre charts are smooth.** Let `x` be a presented map, `σ γ`
+partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data `γ`, and
+`z` a point of the normalization such that, for every `γ`, `(x.presentation γ).φ z` is not a flag
+point and its lift lies in the target of `σ γ`. Then `x.fibreCoordinates σ` is smooth at `z`. -/
 theorem contMDiffAt_fibreCoordinates (x : PresentedMap Jfam β A)
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) :
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target) :
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ) ∞ (x.fibreCoordinates σ) z :=
   contMDiffAt_pi_module_iff.2 fun γ ↦
     CurveChart.contMDiffAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
 
-/-- **The thickened equation in fibre charts and a chart of `M`.** Let `x` be a presented map,
-`σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data
-`γ` over the base, `b₀ γ` points of their bases and `y₀` a point of `M`. Let `z` be a point of
-the normalization such that, for every `γ`, `x.φ γ z` is not a flag point, its lift lies in the
-target of `σ γ` and `x.b γ` lies in the source of the extended chart at `b₀ γ`, and such that
-`x.u z` lies in the source of the extended chart at `y₀`. Write `u' = x.uInChart y₀`,
-`v = x.fibreCoordinates σ` and `q = x.chartParameter b₀`. Then
-`du' z + perturbationInCharts σ b₀ y₀ q (v z, u' z) ∘ dv z` is complex linear, from
-multiplication by `i` to `J_{x.p}` read in the chart at `y₀` at `u' z`. -/
+/-- **The thickened equation in fibre charts and a chart of `M`.** Let `x` be a presented map, `σ γ`
+partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data `γ` over
+the base, `b₀ γ` points of their bases and `y₀` a point of `M`. Let `z` be a point of the
+normalization such that, for every `γ`, `(x.presentation γ).φ z` is not a flag point, its lift lies
+in the target of `σ γ` and `(x.presentation γ).b` lies in the source of the extended chart at
+`b₀ γ`, and such that `x.u z` lies in the source of the extended chart at `y₀`. Write
+`u' = x.uInChart y₀`, `v = x.fibreCoordinates σ` and `q = x.chartParameter b₀`. Then
+`du' z + perturbationInCharts σ b₀ y₀ q (v z, u' z) ∘ dv z` is complex linear, from multiplication
+by `i` to `J_{x.p}` read in the chart at `y₀` at `u' z`. -/
 theorem isComplexLinear_mvfderiv_add_perturbationInCharts
     [FiniteDimensional ℝ F] (x : PresentedMap Jfam β A)
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
@@ -622,9 +630,10 @@ theorem isComplexLinear_mvfderiv_add_perturbationInCharts
     (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
       γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
-    (hb : ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
+    (hb : ∀ γ, (x.presentation γ).b ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : x.u z ∈ (extChartAt I y₀).source) :
     IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
       (Floer.almostComplexInChartAt I y₀ (fun p ↦ (Jfam p).almostComplexStructureAt)
@@ -669,18 +678,19 @@ theorem contMDiffAt_uInChart (x : PresentedMap Jfam β A) {y₀ : M}
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, F) ∞ (x.uInChart y₀) z :=
   (contMDiffAt_extChartAt' (by rwa [← extChartAt_source I])).comp z (x.contMDiff_u z)
 
-/-- **The coordinates of a presented map in charts are smooth.** Let `x` be a presented
-map, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of
-the data `γ`, `y₀` a point of `M`, and `z` a point of the normalization such that, for every `γ`,
-`x.φ γ z` is not a flag point and its lift lies in the target of `σ γ`, and such that `x.u z`
-lies in the source of the extended chart at `y₀`. Then `z ↦ (v z, u' z)` is smooth at `z`, where
-`v = x.fibreCoordinates σ` and `u' = x.uInChart y₀`. -/
+/-- **The coordinates of a presented map in charts are smooth.** Let `x` be a presented map, `σ γ`
+partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data `γ`, `y₀`
+a point of `M`, and `z` a point of the normalization such that, for every `γ`,
+`(x.presentation γ).φ z` is not a flag point and its lift lies in the target of `σ γ`, and such that
+`x.u z` lies in the source of the extended chart at `y₀`. Then `z ↦ (v z, u' z)` is smooth at `z`,
+where `v = x.fibreCoordinates σ` and `u' = x.uInChart y₀`. -/
 theorem contMDiffAt_prodMk_inCharts (x : PresentedMap Jfam β A)
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
     (hu : x.u z ∈ (extChartAt I y₀).source) :
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F) ∞
       (fun z ↦ (x.fibreCoordinates σ z, x.uInChart y₀ z)) z :=
@@ -702,9 +712,10 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
     (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
       γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
-    (hb : ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
+    (hb : ∀ γ, (x.presentation γ).b ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : x.u z ∈ (extChartAt I y₀).source) :
     IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
       (skewStructureInCharts Jfam σ b₀ y₀ (x.chartParameter b₀)
@@ -718,7 +729,9 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
     -- The `γ`-component of the derivative is the derivative of `ψ_γ`.
     have e : ∀ a, (mvfderiv 𝓘(ℝ, ℂ) (fun z ↦ (x.fibreCoordinates σ z, x.uInChart y₀ z)) z a).1 γ =
         mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
-          (fun z ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) z a :=
+          (fun z ↦ ((σ γ).symm
+              (γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z))).2) z
+                  a :=
       fun a ↦ by
         rw [hv.mvfderiv_prodMk_apply hu']
         exact (mvfderiv_apply_apply hv a γ).trans (mvfderiv_eq_mfderiv_apply _ z a)
@@ -737,17 +750,16 @@ theorem isComplexLinear_mvfderiv_skewStructureInCharts
       (hv.mvfderiv_prodMk_apply hu' a)
 
 /-! ### The graph coordinates in charts
-
-For a presented map `x`, a datum `α` and fibre charts `σ γ` of all the data, the graph
-coordinates `W_x` along `σ α` are read in charts by a map `R γ` on the total space of the family
-of `γ` that is the fibre coordinate of `σ γ` on its target, and by the extended chart of `M` at
-`y₀` (`PresentedMap.graphCoordInCharts`). On the normalization of `x`, the fibre coordinate
-`ψ_α z = ((σ α).symm (normalizationLift (x.b α) (x.φ α z))).2` is a local diffeomorphism
-(`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`), and `W_x ∘ ψ_α` read in
-charts is `(v, u')`, with `v = x.fibreCoordinates σ` and `u' = x.uInChart y₀`
-(`PresentedMap.graphCoordInCharts_comp_eventuallyEq`). So `W_x` read in charts is `(v, u')`
-after the local inverse of `ψ_α`, and it is holomorphic, from the fibre structure read in `σ α`
-to the skew structure of the data, since both `(v, u')` and the local inverse are. -/
+For a presented map `x`, a datum `α` and fibre charts `σ γ` of all the data, the graph coordinates
+`W_x` along `σ α` are read in charts by a map `R γ` on the total space of the family of `γ` that is
+the fibre coordinate of `σ γ` on its target, and by the extended chart of `M` at `y₀`
+(`PresentedMap.graphCoordInCharts`). On the normalization of `x`, the fibre coordinate
+`ψ_α z = ((σ α).symm (normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2` is a
+local diffeomorphism (`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`), and
+`W_x ∘ ψ_α` read in charts is `(v, u')`, with `v = x.fibreCoordinates σ` and `u' = x.uInChart y₀`
+(`PresentedMap.graphCoordInCharts_comp_eventuallyEq`). So `W_x` read in charts is `(v, u')` after
+the local inverse of `ψ_α`, and it is holomorphic, from the fibre structure read in `σ α` to the
+skew structure of the data, since both `(v, u')` and the local inverse are. -/
 
 /-- **The graph coordinates read in charts.** For a map `σ : B × ℂ → Y` to the smooth locus of
 the family of the chart of a datum `α`, maps `R γ` from the total spaces of the families of the
@@ -775,14 +787,14 @@ theorem graphCoordInCharts_apply (α : A) (σ : α.val.chart.B × ℂ → α.val
         extChartAt I y₀ (x.graphCoord α σ w).1) :=
   (rfl)
 
-/-- **The graph coordinates in charts along the fibre coordinate.** Let `x` be a presented map,
-`α` a datum, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families
-of the data `γ`, with `σ α` over the base, `R γ` maps on the total spaces of those families that
-agree with `y ↦ ((σ γ).symm y).2` on the targets of the `σ γ`, and `z` a point of the
-normalization such that, for every `γ`, `x.φ γ z` is not a flag point and its lift lies in the
-target of `σ γ`. Then near `z`, the graph coordinates of `x` along `σ α` read in
-charts (`PresentedMap.graphCoordInCharts`), after
-`ψ_α z' = ((σ α).symm (normalizationLift (x.b α) (x.φ α z'))).2`, are
+/-- **The graph coordinates in charts along the fibre coordinate.** Let `x` be a presented map, `α`
+a datum, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the
+data `γ`, with `σ α` over the base, `R γ` maps on the total spaces of those families that agree with
+`y ↦ ((σ γ).symm y).2` on the targets of the `σ γ`, and `z` a point of the normalization such that,
+for every `γ`, `(x.presentation γ).φ z` is not a flag point and its lift lies in the target of
+`σ γ`. Then near `z`, the graph coordinates of `x` along `σ α` read in charts
+(`PresentedMap.graphCoordInCharts`), after
+`ψ_α z' = ((σ α).symm (normalizationLift (x.presentation α).b ((x.presentation α).φ z'))).2`, are
 `z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z')`. -/
 theorem graphCoordInCharts_comp_eventuallyEq (x : PresentedMap Jfam β A) (α : A)
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
@@ -791,28 +803,34 @@ theorem graphCoordInCharts_comp_eventuallyEq (x : PresentedMap Jfam β A) (α : 
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     (y₀ : M) {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) :
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target) :
     (fun z' ↦ x.graphCoordInCharts α (σ α) R y₀
-        ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z'))).2) =ᶠ[𝓝 z]
+        ((σ α).symm
+            (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z'))).2)
+                =ᶠ[𝓝 z]
       fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z') := by
   filter_upwards [Filter.eventually_all.2 fun γ ↦
     CurveChart.eventually_notMem_flagPointSet_and_normalizationLift_mem_target (hz γ) (hzσ γ)]
     with z' hz'
   obtain ⟨-, hy⟩ := α.val.chart.apply_mk_snd_symm_normalizationLift hσ (hz' α).1 (hz' α).2
-  -- Near `z`, the point of `σ α` at `ψ_α z'` is the lift of `x.φ α z'`, which is the point of
-  -- `z'` in the chart of `α`, so `W_x (ψ_α z')` is the point of `x` at `z'`.
-  have hW : x.graphCoord α (σ α) ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z'))).2 =
-        (x.u z', fun γ ↦ x.chartPoint γ z') := by
+  -- Near `z`, the point of `σ α` at `ψ_α z'` is the lift of `(x.presentation α).φ z'`, which is the
+  -- point of `z'` in the chart of `α`, so `W_x (ψ_α z')` is the point of `x` at `z'`.
+  have hW : x.graphCoord α (σ α)
+      ((σ α).symm (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z'))).2
+          =
+        (x.u z', fun γ ↦ (x.presentation γ).chartPoint z') := by
     rw [graphCoord_def, hy]
     refine x.graphPoint_eq_of_mem α (x.mk_mem_chartImage z') ?_
     dsimp only
-    rw [x.chartPoint_def, α.val.chart.incl_normalizationLift (x.b α) (hz' α).1]
+    rw [(x.presentation α).chartPoint_apply, α.val.chart.incl_normalizationLift (x.presentation α).b
+        (hz' α).1]
   rw [graphCoordInCharts_apply, hW, uInChart_apply]
   refine Prod.ext (funext fun γ ↦ ?_) rfl
   dsimp only
-  rw [fibreCoordinates_apply, x.chartPoint_def,
-    ← γ.val.chart.incl_normalizationLift (x.b γ) (hz' γ).1]
+  rw [fibreCoordinates_apply, (x.presentation γ).chartPoint_apply,
+    ← γ.val.chart.incl_normalizationLift (x.presentation γ).b (hz' γ).1]
   exact hR γ _ (hz' γ).2
 
 /-- **The graph coordinates in charts are `(v, u')` after the local inverse of `ψ_α`.** With the
@@ -826,12 +844,15 @@ theorem graphCoordInCharts_eventuallyEq_comp_localInverse (x : PresentedMap Jfam
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     (y₀ : M) {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
     (hψ : IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞
-      (fun z' ↦ ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z'))).2) z) :
+      (fun z' ↦ ((σ α).symm
+          (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z'))).2) z) :
     x.graphCoordInCharts α (σ α) R y₀ =ᶠ[𝓝
-        ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2]
+        ((σ α).symm
+            (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2]
       (fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z')) ∘ hψ.localInverse := by
   filter_upwards [hψ.tendsto_localInverse.eventually
       (x.graphCoordInCharts_comp_eventuallyEq α hσ hR y₀ hz hzσ),
@@ -843,7 +864,7 @@ datum, and `σ`, `R`, `y₀` and `z` as in
 `PresentedMap.graphCoordInCharts_comp_eventuallyEq`, with `x.u z` in the source of the extended
 chart at `y₀`. Then the graph coordinates of `x` along `σ α` read in charts
 (`PresentedMap.graphCoordInCharts`) are real differentiable at
-`ψ_α z = ((σ α).symm (normalizationLift (x.b α) (x.φ α z))).2`. -/
+`ψ_α z = ((σ α).symm (normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2`. -/
 theorem differentiableAt_graphCoordInCharts (x : PresentedMap Jfam β A) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
@@ -851,13 +872,16 @@ theorem differentiableAt_graphCoordInCharts (x : PresentedMap Jfam β A) {α : A
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
     (hu : x.u z ∈ (extChartAt I y₀).source) :
     DifferentiableAt ℝ
       (x.graphCoordInCharts α (σ α) R y₀)
-      ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 := by
-  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.φ α) (hz α)
+      ((σ α).symm
+          (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2 := by
+  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.presentation α).φ
+      (hz α)
     (hzσ α)
   have hH := (x.contMDiffAt_prodMk_inCharts hz hzσ hu).mdifferentiableAt (by simp)
   rw [← hψ.localInverse_left_inv hψ.localInverse_mem_target] at hH
@@ -867,13 +891,13 @@ theorem differentiableAt_graphCoordInCharts (x : PresentedMap Jfam β A) {α : A
   exact hH.comp _ (hψ.mdifferentiableAt_localInverse (by simp))
 
 /-- **The graph coordinates in charts are holomorphic.** With the notation and hypotheses of
-`PresentedMap.differentiableAt_graphCoordInCharts`, where now the condition on `σ γ` holds for
-every datum `γ`, let also `b₀ γ` be points of the bases of the charts of the data with `x.b γ`
-in the source of the extended chart at `b₀ γ`. Then the differential at `ψ_α z` of the graph
-coordinates read in charts (`PresentedMap.graphCoordInCharts`) is complex linear, from the fibre
-structure read in `σ α` at `(x.b α, ψ_α z)` to the skew structure of the data read in charts
-(`SymplecticGeometry.StableMap.skewStructureInCharts`) at the parameter `x.chartParameter b₀`
-and the value of the graph coordinates in charts at `ψ_α z`. -/
+`PresentedMap.differentiableAt_graphCoordInCharts`, where now the condition on `σ γ` holds for every
+datum `γ`, let also `b₀ γ` be points of the bases of the charts of the data with
+`(x.presentation γ).b` in the source of the extended chart at `b₀ γ`. Then the differential at
+`ψ_α z` of the graph coordinates read in charts (`PresentedMap.graphCoordInCharts`) is complex
+linear, from the fibre structure read in `σ α` at `((x.presentation α).b, ψ_α z)` to the skew
+structure of the data read in charts (`SymplecticGeometry.StableMap.skewStructureInCharts`) at the
+parameter `x.chartParameter b₀` and the value of the graph coordinates in charts at `ψ_α z`. -/
 theorem isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional ℝ F]
     (x : PresentedMap Jfam β A) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
@@ -883,19 +907,27 @@ theorem isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional ℝ F]
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
-    (hb : ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
+    (hb : ∀ γ, (x.presentation γ).b ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : x.u z ∈ (extChartAt I y₀).source) :
     IsComplexLinear
-      (α.val.chart.family.verticalStructureInChart (σ α) (x.b α)
-        ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2).toLinearMap
+      (α.val.chart.family.verticalStructureInChart (σ α) (x.presentation α).b
+        ((σ α).symm
+            (α.val.chart.normalizationLift (x.presentation α).b
+                ((x.presentation α).φ z))).2).toLinearMap
       (skewStructureInCharts Jfam σ b₀ y₀ (x.chartParameter b₀)
         (x.graphCoordInCharts α (σ α) R y₀
-          ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2)).toLinearMap
+          ((σ α).symm
+              (α.val.chart.normalizationLift (x.presentation α).b
+                  ((x.presentation α).φ z))).2)).toLinearMap
       (fderiv ℝ (x.graphCoordInCharts α (σ α) R y₀)
-        ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2).toLinearMap := by
-  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α) (x.φ α) (hz α)
+        ((σ α).symm
+            (α.val.chart.normalizationLift (x.presentation α).b
+                ((x.presentation α).φ z))).2).toLinearMap := by
+  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α)
+      (x.presentation α).φ (hz α)
     (hzσ α)
   have hsz := hψ.localInverse_left_inv hψ.localInverse_mem_target
   have hH := (x.contMDiffAt_prodMk_inCharts hz hzσ hu).mdifferentiableAt (by simp)
@@ -910,7 +942,9 @@ theorem isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional ℝ F]
   -- The inverse of the differential of `ψ_α` is the differential of the local inverse.
   have hinv : (hψ.mfderivToContinuousLinearEquiv (by simp)).toLinearEquiv.symm.toLinearMap =
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) hψ.localInverse
-        ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2).toLinearMap := by
+        ((σ α).symm
+            (α.val.chart.normalizationLift (x.presentation α).b
+                ((x.presentation α).φ z))).2).toLinearMap := by
     rw [← ContinuousLinearEquiv.toLinearEquiv_symm,
       ← ContinuousLinearEquiv.toLinearMap_toContinuousLinearMap,
       IsLocalDiffeomorphAt.mfderivToContinuousLinearEquiv_symm_coe]
@@ -918,7 +952,9 @@ theorem isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional ℝ F]
   -- The differential of `(v, u')` at the image of `ψ_α z` by the local inverse, which is `z`.
   have hd : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F)
       (fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z'))
-      (hψ.localInverse ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2) =
+      (hψ.localInverse
+          ((σ α).symm
+              (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2) =
         mvfderiv 𝓘(ℝ, ℂ) (fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z')) z := by
     rw [hsz, mvfderiv_eq_mfderiv]
   rw [hE.eq_of_nhds, hE.fderiv_eq, Function.comp_apply, hsz]
@@ -934,7 +970,7 @@ theorem isComplexLinear_fderiv_graphCoordInCharts [FiniteDimensional ℝ F]
 `α` a datum, and `σ`, `R`, `y₀` and `z` as in
 `PresentedMap.differentiableAt_graphCoordInCharts`. Then the graph coordinates of `x` along `σ α`
 read in charts (`PresentedMap.graphCoordInCharts`) are smooth at
-`ψ_α z = ((σ α).symm (normalizationLift (x.b α) (x.φ α z))).2`. -/
+`ψ_α z = ((σ α).symm (normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2`. -/
 theorem contDiffAt_graphCoordInCharts (x : PresentedMap Jfam β A) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
@@ -942,13 +978,16 @@ theorem contDiffAt_graphCoordInCharts (x : PresentedMap Jfam β A) {α : A}
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {y₀ : M} {z : Σ i, x.curve.X i}
-    (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
-    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target)
+    (hz : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data)
+    (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+        (σ γ).target)
     (hu : x.u z ∈ (extChartAt I y₀).source) :
     ContDiffAt ℝ ∞
       (x.graphCoordInCharts α (σ α) R y₀)
-      ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 := by
-  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.φ α) (hz α)
+      ((σ α).symm
+          (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2 := by
+  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ (x.presentation α).φ
+      (hz α)
     (hzσ α)
   have hH := x.contMDiffAt_prodMk_inCharts hz hzσ hu
   rw [← hψ.localInverse_left_inv hψ.localInverse_mem_target] at hH
@@ -957,25 +996,27 @@ theorem contDiffAt_graphCoordInCharts (x : PresentedMap Jfam β A) {α : A}
       hψ).contMDiffAt_iff]
   exact hH.comp _ hψ.contMDiffAt_localInverse
 
-/-- **The parameter in charts is continuous** on the presented maps `x` whose points `x.b γ` lie
-in the sources of the extended charts at the `b₀ γ`. -/
+/-- **The parameter in charts is continuous** on the presented maps `x` whose points
+`(x.presentation γ).b` lie in the sources of the extended charts at the `b₀ γ`. -/
 theorem continuousOn_chartParameter [TopologicalSpace P] (b₀ : (γ : A) → γ.val.chart.B) :
     ContinuousOn (fun x : PresentedMap Jfam β A ↦ x.chartParameter b₀)
-      {x | ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source} := by
+      {x | ∀ γ, (x.presentation γ).b ∈
+          (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source} := by
   simp only [chartParameter_def]
   refine ContinuousOn.prodMk (continuousOn_pi.2 fun γ ↦ ?_)
     (continuous_e.prodMk continuous_p).continuousOn
   exact (continuousOn_extChartAt (b₀ γ)).comp (continuous_b γ).continuousOn fun _ hx ↦ hx γ
 
 /-- **Every coordinate of the graph coordinates lies in a fibre chart.** If `(b, w)` lies in the
-source of `σ α`, with `b = x.b α`, and `σ α (b, w)` lies over `b`, then the `α`-coordinate of
-the graph coordinates of `x` at `w` lies in the image of the target of `σ α`; so if every other
-`γ`-coordinate lies in the image of the target of `σ γ`, all of them do. -/
+source of `σ α`, with `b = (x.presentation α).b`, and `σ α (b, w)` lies over `b`, then the
+`α`-coordinate of the graph coordinates of `x` at `w` lies in the image of the target of `σ α`; so
+if every other `γ`-coordinate lies in the image of the target of `σ γ`, all of them do. -/
 theorem snd_graphCoord_mem_image_target {x : PresentedMap Jfam β A} {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
-    {w : ℂ} (hw : (x.b α, w) ∈ (σ α).source)
-    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ α (x.b α, w))) = x.b α)
+    {w : ℂ} (hw : ((x.presentation α).b, w) ∈ (σ α).source)
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ α ((x.presentation α).b, w))) =
+        (x.presentation α).b)
     (hγ : ∀ γ, γ ≠ α → (x.graphCoord α (σ α) w).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target) (γ : A) :
     (x.graphCoord α (σ α) w).2 γ ∈ γ.val.chart.family.incl '' (σ γ).target := by
@@ -986,26 +1027,29 @@ theorem snd_graphCoord_mem_image_target {x : PresentedMap Jfam β A} {α : A}
 /-- **A point of the fibre chart is the fibre coordinate of a point of the curve.** Let `x` be a
 presented map, `α` a datum, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the
 chart families of the data `γ`, with `σ α` over the base, `y₀` a point of `M`, and `w ∈ ℂ` with
-`(x.b α, w)` in the source of `σ α`, such that the `γ`-coordinate of the graph coordinates
-`W_x w` lies in the image of the target of `σ γ` for every other datum `γ`, and their first
-coordinate lies in the source of the extended chart of `M` at `y₀`. Then `w = ψ_α z` for a point
-`z` of the normalization of `x` such that, for every `γ`, `x.φ γ z` is not a flag point and its
-lift lies in the target of `σ γ`, and such that `x.u z` lies in the source of the extended chart
-at `y₀`. -/
+`((x.presentation α).b, w)` in the source of `σ α`, such that the `γ`-coordinate of the graph
+coordinates `W_x w` lies in the image of the target of `σ γ` for every other datum `γ`, and their
+first coordinate lies in the source of the extended chart of `M` at `y₀`. Then `w = ψ_α z` for a
+point `z` of the normalization of `x` such that, for every `γ`, `(x.presentation γ).φ z` is not a
+flag point and its lift lies in the target of `σ γ`, and such that `x.u z` lies in the source of the
+extended chart at `y₀`. -/
 theorem exists_eq_snd_symm_normalizationLift (x : PresentedMap Jfam β A) {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
     (hσ : ∀ q ∈ (σ α).source, α.val.chart.family.proj (α.val.chart.family.incl (σ α q)) = q.1)
-    {y₀ : M} {w : ℂ} (hw : (x.b α, w) ∈ (σ α).source)
+    {y₀ : M} {w : ℂ} (hw : ((x.presentation α).b, w) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (x.graphCoord α (σ α) w).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
     (hu : (x.graphCoord α (σ α) w).1 ∈ (extChartAt I y₀).source) :
     ∃ z : Σ i, x.curve.X i,
-      (∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data) ∧
-      (∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) ∧
+      (∀ γ, (x.presentation γ).φ z ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data) ∧
+      (∀ γ, γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z) ∈
+          (σ γ).target) ∧
       x.u z ∈ (extChartAt I y₀).source ∧
-      ((σ α).symm (α.val.chart.normalizationLift (x.b α) (x.φ α z))).2 = w := by
-  have hy : α.val.chart.family.proj (α.val.chart.family.incl (σ α (x.b α, w))) = x.b α :=
+      ((σ α).symm (α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z))).2 =
+          w := by
+  have hy : α.val.chart.family.proj (α.val.chart.family.incl (σ α ((x.presentation α).b, w))) =
+      (x.presentation α).b :=
     hσ _ hw
   have hmem := x.graphCoord_mem α hy
   have hα := x.snd_graphCoord_self α hy
@@ -1015,15 +1059,21 @@ theorem exists_eq_snd_symm_normalizationLift (x : PresentedMap Jfam β A) {α : 
   dsimp only at hα hγ' hu
   -- `z` is not a flag point, since its point in the chart of `α` is not a node.
   have hzf : z ∉ flagPointSet x.curve.data :=
-    (x.chartPoint_mem_smoothLocus_iff α z).mp
+    ((x.presentation α).chartPoint_mem_smoothLocus_iff z).mp
       (α.val.chart.family.mem_smoothLocus_iff.mpr ⟨_, hα.symm⟩)
-  have hzγ : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data := fun γ ↦
+  have hzγ : ∀ γ, (x.presentation γ).φ z ∉ flagPointSet
+      (γ.val.chart.fibre (x.presentation γ).b).data := fun γ ↦
     (AuxiliaryIso.apply_mem_flagPointSet_iff _ _).not.mpr hzf
-  -- The lift of `x.φ γ z` is the point of the smooth locus over the point of `z` in the chart.
-  have hL : ∀ γ, γ.val.chart.family.incl (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z)) =
-      x.chartPoint γ z := fun γ ↦ by
-    rw [γ.val.chart.incl_normalizationLift (x.b γ) (hzγ γ), x.chartPoint_def]
-  have hLα : α.val.chart.normalizationLift (x.b α) (x.φ α z) = σ α (x.b α, w) :=
+  -- The lift of `(x.presentation γ).φ z` is the point of the smooth locus over the point of `z` in
+  -- the chart.
+  have hL : ∀ γ,
+      γ.val.chart.family.incl
+          (γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z)) =
+      (x.presentation γ).chartPoint z := fun γ ↦ by
+    rw [γ.val.chart.incl_normalizationLift (x.presentation γ).b (hzγ γ),
+        (x.presentation γ).chartPoint_apply]
+  have hLα : α.val.chart.normalizationLift (x.presentation α).b ((x.presentation α).φ z) = σ α
+      ((x.presentation α).b, w) :=
     α.val.chart.family.isOpenEmbedding_incl.injective ((hL α).trans hα)
   refine ⟨z, hzγ, fun γ ↦ ?_, hu, ?_⟩
   · obtain ⟨y, hyt, hyz⟩ := hγ' γ
@@ -1034,12 +1084,12 @@ theorem exists_eq_snd_symm_normalizationLift (x : PresentedMap Jfam β A) {α : 
 /-- **The graph coordinates in charts are smooth and holomorphic near a point.** Let `x` be a
 presented map, `α` a datum, `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the
 chart families of the data `γ` over the base, `R`, `b₀` and `y₀` as in
-`PresentedMap.isComplexLinear_fderiv_graphCoordInCharts`, with `x.b γ` in the source of the
-extended chart at `b₀ γ` for every `γ`, and `w ∈ ℂ` as in
+`PresentedMap.isComplexLinear_fderiv_graphCoordInCharts`, with `(x.presentation γ).b` in the source
+of the extended chart at `b₀ γ` for every `γ`, and `w ∈ ℂ` as in
 `PresentedMap.exists_eq_snd_symm_normalizationLift`. Then at every point `w'` near `w` the graph
 coordinates `G` of `x` along `σ α` read in charts (`PresentedMap.graphCoordInCharts`) are smooth,
 and their differential at `w'` is complex linear, from the fibre structure read in `σ α` at
-`(x.b α, w')` to the skew structure of the data read in charts
+`((x.presentation α).b, w')` to the skew structure of the data read in charts
 (`SymplecticGeometry.StableMap.skewStructureInCharts`) at the parameter `x.chartParameter b₀` and
 the point `G w'`. -/
 theorem eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
@@ -1051,14 +1101,15 @@ theorem eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {w : ℂ}
-    (hw : (x.b α, w) ∈ (σ α).source)
+    (hw : ((x.presentation α).b, w) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (x.graphCoord α (σ α) w).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hb : ∀ γ, (x.presentation γ).b ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (x.graphCoord α (σ α) w).1 ∈ (extChartAt I y₀).source) :
     ∀ᶠ w' in 𝓝 w,
       ContDiffAt ℝ ∞ (x.graphCoordInCharts α (σ α) R y₀) w' ∧
-      IsComplexLinear (α.val.chart.family.verticalStructureInChart (σ α) (x.b α) w').toLinearMap
+      IsComplexLinear
+          (α.val.chart.family.verticalStructureInChart (σ α) (x.presentation α).b w').toLinearMap
         (skewStructureInCharts Jfam σ b₀ y₀ (x.chartParameter b₀)
           (x.graphCoordInCharts α (σ α) R y₀ w')).toLinearMap
         (fderiv ℝ (x.graphCoordInCharts α (σ α) R y₀) w').toLinearMap := by
@@ -1066,11 +1117,13 @@ theorem eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts
   -- `ψ_α z'`, with `z'` its image under the local inverse of `ψ_α` near `z`, and the hypotheses
   -- at `z` still hold at `z'`.
   obtain ⟨z, hz, hzσ, hzu, rfl⟩ := x.exists_eq_snd_symm_normalizationLift (hσ α) hw hγ hu
-  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α) (x.φ α)
+  have hψ := CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ α)
+      (x.presentation α).φ
     (hz α) (hzσ α)
   -- The hypotheses at `z` hold near `z`.
-  have hev : ∀ᶠ z' in 𝓝 z, (∀ γ, x.φ γ z' ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data ∧
-      γ.val.chart.normalizationLift (x.b γ) (x.φ γ z') ∈ (σ γ).target) ∧
+  have hev : ∀ᶠ z' in 𝓝 z,
+      (∀ γ, (x.presentation γ).φ z' ∉ flagPointSet (γ.val.chart.fibre (x.presentation γ).b).data ∧
+      γ.val.chart.normalizationLift (x.presentation γ).b ((x.presentation γ).φ z') ∈ (σ γ).target) ∧
       x.u z' ∈ (extChartAt I y₀).source :=
     (Filter.eventually_all.2 fun γ ↦
       CurveChart.eventually_notMem_flagPointSet_and_normalizationLift_mem_target (hz γ)
@@ -1097,10 +1150,10 @@ theorem graphCoordInCharts_mem_chartsSource {x : PresentedMap Jfam β A} {α : A
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {w : ℂ}
-    (hw : (x.b α, w) ∈ (σ α).source)
+    (hw : ((x.presentation α).b, w) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (x.graphCoord α (σ α) w).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, x.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hb : ∀ γ, (x.presentation γ).b ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (x.graphCoord α (σ α) w).1 ∈ (extChartAt I y₀).source) :
     (x.chartParameter b₀, x.graphCoordInCharts α (σ α) R y₀ w) ∈ chartsSource P σ b₀ y₀ := by
   have hy := hσ α _ hw
@@ -1132,7 +1185,7 @@ theorem tendstoUniformlyOn_graphCoordInCharts [TopologicalSpace P] {α : A}
     {y₀ : M} {V : Set α.val.chart.B} {D : Set ℂ} (hV : IsOpen V) (hD : IsOpen D)
     (hσc : ContinuousOn (σ α) (V ×ˢ D))
     (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ α q)) = q.1)
-    {x₀ : PresentedMap Jfam β A} (hx₀ : x₀.b α ∈ V) {K : Set ℂ}
+    {x₀ : PresentedMap Jfam β A} (hx₀ : (x₀.presentation α).b ∈ V) {K : Set ℂ}
     (hK : IsCompact K) (hKD : K ⊆ D) {O : Set (M × ((γ : A) → γ.val.chart.X))} (hO : IsOpen O)
     (hOR : ∀ p ∈ O, (∀ γ, p.2 γ ∈ γ.val.chart.family.incl '' (σ γ).target) ∧
       p.1 ∈ (extChartAt I y₀).source)
@@ -1159,8 +1212,8 @@ theorem tendstoUniformlyOn_graphCoordInCharts [TopologicalSpace P] {α : A}
 `G x = x.graphCoordInCharts α (σ α) R y₀`. Then there is an open set `U ∋ w₀` such that:
 
 * for every `x` near `x₀` and every `w ∈ U`, `G x` is smooth at `w`, its differential at `w` is
-  complex linear from the fibre structure read in `σ α` at `(x.b α, w)` to the skew structure of
-  the data read in charts at `x.chartParameter b₀` and `G x w`, and the pair
+  complex linear from the fibre structure read in `σ α` at `((x.presentation α).b, w)` to the skew
+  structure of the data read in charts at `x.chartParameter b₀` and `G x w`, and the pair
   `(x.chartParameter b₀, G x w)` lies in `chartsSource P σ b₀ y₀`;
 * on every compact subset of `U`, `G x` converges uniformly to `G x₀` as `x` tends to `x₀`. -/
 theorem exists_isOpen_eventually_forall_graphCoordInCharts [TopologicalSpace P]
@@ -1172,15 +1225,16 @@ theorem exists_isOpen_eventually_forall_graphCoordInCharts [TopologicalSpace P]
     {R : (γ : A) → γ.val.chart.X → ℂ}
     (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
     {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {w₀ : ℂ}
-    (hw : (x₀.b α, w₀) ∈ (σ α).source)
+    (hw : ((x₀.presentation α).b, w₀) ∈ (σ α).source)
     (hγ : ∀ γ, γ ≠ α → (x₀.graphCoord α (σ α) w₀).2 γ ∈
       γ.val.chart.family.incl '' (σ γ).target)
-    (hb : ∀ γ, x₀.b γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hb : ∀ γ, (x₀.presentation γ).b ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
     (hu : (x₀.graphCoord α (σ α) w₀).1 ∈ (extChartAt I y₀).source) :
     ∃ U : Set ℂ, IsOpen U ∧ w₀ ∈ U ∧
       (∀ᶠ x in 𝓝 x₀, ∀ w ∈ U,
         (ContDiffAt ℝ ∞ (x.graphCoordInCharts α (σ α) R y₀) w ∧
-          IsComplexLinear (α.val.chart.family.verticalStructureInChart (σ α) (x.b α) w).toLinearMap
+          IsComplexLinear
+              (α.val.chart.family.verticalStructureInChart (σ α) (x.presentation α).b w).toLinearMap
             (skewStructureInCharts Jfam σ b₀ y₀ (x.chartParameter b₀)
               (x.graphCoordInCharts α (σ α) R y₀ w)).toLinearMap
             (fderiv ℝ (x.graphCoordInCharts α (σ α) R y₀) w).toLinearMap) ∧
@@ -1220,9 +1274,9 @@ theorem exists_isOpen_eventually_forall_graphCoordInCharts [TopologicalSpace P]
   -- For `x` near `x₀`, the same holds on that disc, and the bases lie in the charts.
   have hev := eventually_forall_graphCoord_mem α hV hD hσc hσV hbV
     (isCompact_closedBall w₀ r) (fun w hw ↦ (hr hw).2) hO (fun w hw ↦ (hr hw).1)
-  have hV' : ∀ᶠ x in 𝓝 x₀, PresentedMap.b x α ∈ V :=
+  have hV' : ∀ᶠ x in 𝓝 x₀, (x.presentation α).b ∈ V :=
     (continuous_b α).continuousAt.eventually_mem (hV.mem_nhds hbV)
-  have hb' : ∀ᶠ x in 𝓝 x₀, ∀ γ, PresentedMap.b x γ ∈
+  have hb' : ∀ᶠ x in 𝓝 x₀, ∀ γ, (x.presentation γ).b ∈
       (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source :=
     Filter.eventually_all.2 fun γ ↦
       (continuous_b γ).continuousAt.eventually_mem ((isOpen_extChartAt_source _).mem_nhds (hb γ))
@@ -1230,7 +1284,7 @@ theorem exists_isOpen_eventually_forall_graphCoordInCharts [TopologicalSpace P]
     fun K hKU hK ↦ ?_⟩
   · filter_upwards [hev, hV', hb'] with x hxO hxV hxb w hwU
     have hwK := Metric.ball_subset_closedBall hwU
-    have hwσ : (x.b α, w) ∈ (σ α).source := hVD ⟨hxV, (hr hwK).2⟩
+    have hwσ : ((x.presentation α).b, w) ∈ (σ α).source := hVD ⟨hxV, (hr hwK).2⟩
     obtain ⟨hxγ, hxu⟩ := hmemO.1 (hxO w hwK)
     exact ⟨(x.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts hσ hR hwσ
         (fun γ _ ↦ hxγ γ) hxb hxu).self_of_nhds,
@@ -1240,20 +1294,20 @@ theorem exists_isOpen_eventually_forall_graphCoordInCharts [TopologicalSpace P]
       (fun p hp ↦ ⟨fun γ ↦ Set.mem_iInter.1 hp.1 γ, hp.2⟩)
       fun w hw ↦ (hr (Metric.ball_subset_closedBall (hKU hw))).1
 
-/-- **Charts for the graph coordinates in charts at a point.** Let `σα` be a partial
-diffeomorphism from `B × ℂ` to the smooth locus of the family of the chart of `α`, over the base,
-such as a fibre chart of `NodalCurveFamily.exists_fibreChart`, and let `(x₀.b α, w₀)` lie in its
+/-- **Charts for the graph coordinates in charts at a point.** Let `σα` be a partial diffeomorphism
+from `B × ℂ` to the smooth locus of the family of the chart of `α`, over the base, such as a fibre
+chart of `NodalCurveFamily.exists_fibreChart`, and let `((x₀.presentation α).b, w₀)` lie in its
 source. Then there are partial diffeomorphisms `σ γ` over the base for all data `γ`, with
 `σ α = σα`, maps `R γ` that read the fibre coordinate of `σ γ` on the image of its target, points
 `b₀ γ` of the bases and a point `y₀` of `M` such that, at `(x₀, w₀)`, the `γ`-coordinate of the
-graph coordinates lies in the image of the target of `σ γ` for `γ ≠ α`, each `x₀.b γ` lies in
-the chart at `b₀ γ`, and the first coordinate lies in the chart at `y₀`: the hypotheses of
+graph coordinates lies in the image of the target of `σ γ` for `γ ≠ α`, each `(x₀.presentation γ).b`
+lies in the chart at `b₀ γ`, and the first coordinate lies in the chart at `y₀`: the hypotheses of
 `PresentedMap.exists_isOpen_eventually_forall_graphCoordInCharts` at `(x₀, w₀)`. -/
 theorem exists_fibreCharts_graphCoordInCharts (α : A) (x₀ : PresentedMap Jfam β A)
     (σα : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞)
     (hσα : ∀ q ∈ σα.source, α.val.chart.family.proj (α.val.chart.family.incl (σα q)) = q.1)
-    {w₀ : ℂ} (hw : (x₀.b α, w₀) ∈ σα.source) :
+    {w₀ : ℂ} (hw : ((x₀.presentation α).b, w₀) ∈ σα.source) :
     ∃ (σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
         (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞)
       (R : (γ : A) → γ.val.chart.X → ℂ) (b₀ : (γ : A) → γ.val.chart.B) (y₀ : M),
@@ -1263,7 +1317,7 @@ theorem exists_fibreCharts_graphCoordInCharts (α : A) (x₀ : PresentedMap Jfam
       (∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2) ∧
       (∀ γ, γ ≠ α → (x₀.graphCoord α σα w₀).2 γ ∈
         γ.val.chart.family.incl '' (σ γ).target) ∧
-      (∀ γ, x₀.b γ ∈
+      (∀ γ, (x₀.presentation γ).b ∈
         (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source) ∧
       (x₀.graphCoord α σα w₀).1 ∈ (extChartAt I y₀).source := by
   classical
@@ -1284,7 +1338,7 @@ theorem exists_fibreCharts_graphCoordInCharts (α : A) (x₀ : PresentedMap Jfam
   refine ⟨Function.update τ α σα,
     fun γ ↦ Function.extend γ.val.chart.family.incl
       (fun y ↦ ((Function.update τ α σα γ).symm y).2) 0,
-    fun γ ↦ x₀.b γ, (x₀.graphCoord α σα w₀).1,
+    fun γ ↦ (x₀.presentation γ).b, (x₀.graphCoord α σα w₀).1,
     Function.update_self α σα τ, fun γ ↦ ?_, fun γ y _ ↦
       γ.val.chart.family.isOpenEmbedding_incl.injective.extend_apply _ _ y,
     fun γ h ↦ hσ_ne γ h ▸ hτγ γ, fun γ ↦ mem_extChartAt_source _, mem_extChartAt_source _⟩
