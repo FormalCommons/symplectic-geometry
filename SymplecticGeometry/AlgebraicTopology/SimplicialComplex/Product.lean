@@ -32,6 +32,8 @@ simplicial maps.
   (`AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex`).
 * `AbstractSimplicialComplex.orderedProdLexComm`: the symmetry
   `toLex (a, b) ↦ toLex (b, a)`, a simplicial involution.
+* `AbstractSimplicialComplex.orderedProdLexMap`: the product `toLex (a, b) ↦ toLex (f a, g b)` of
+  monotone simplicial maps `f` and `g`.
 * `AbstractSimplicialComplex.orderedProdLexAssoc` and `orderedProdLexAssocSymm`: the associator,
   whose vertex map is Mathlib's order isomorphism `Prod.Lex.prodLexAssoc`, and its inverse, as
   mutually inverse simplicial maps. So the associator is an isomorphism of complexes that keeps
@@ -66,7 +68,8 @@ simplicial maps.
 The proof of `PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex` follows the face
 condition of Tau Ceti's `PreAbstractSimplicialComplex.SimplicialMap.orderedProdMap`, with the
 face condition assumed only for the projections of this face and the vertices relabelled
-through `toLex`.
+through `toLex`. `AbstractSimplicialComplex.orderedProdLexMap` is the version of that simplicial
+map on the lexicographic vertex types, and gets its face condition from this lemma.
 
 The proof of `PreAbstractSimplicialComplex.map_orderedProd_swap` follows that of Tau Ceti's
 `PreAbstractSimplicialComplex.map_join_swap`, with the staircase product in place of the join.
@@ -376,6 +379,44 @@ theorem monotoneOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ 
 theorem strictMonoOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K.orderedProdLex L) :
     StrictMonoOn (orderedProdLexComm K L) σ :=
   (monotoneOn_orderedProdLexComm hσ).strictMonoOn_of_injOn fun p _ q _ h ↦ by simpa using h
+
+/-! ### Products of monotone simplicial maps -/
+
+section OrderedProdLexMap
+
+variable {γ δ : Type*} [LinearOrder γ] [LinearOrder δ] {K' : AbstractSimplicialComplex γ}
+  {L' : AbstractSimplicialComplex δ}
+
+/-- The product of monotone simplicial maps `f : K → K'` and `g : L → L'`, a simplicial map
+from `K.orderedProdLex L` to `K'.orderedProdLex L'` with vertex map
+`toLex (a, b) ↦ toLex (f a, g b)`: the version on the lexicographic vertex types of Tau Ceti's
+`PreAbstractSimplicialComplex.SimplicialMap.orderedProdMap`. -/
+def orderedProdLexMap
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      K'.toPreAbstractSimplicialComplex)
+    (g : PreAbstractSimplicialComplex.SimplicialMap L.toPreAbstractSimplicialComplex
+      L'.toPreAbstractSimplicialComplex) (hf : Monotone f) (hg : Monotone g) :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
+      (K'.orderedProdLex L').toPreAbstractSimplicialComplex where
+  toFun p := toLex (f (ofLex p).1, g (ofLex p).2)
+  map_face' σ hσ := by
+    rw [orderedProdLex_toPreAbstractSimplicialComplex] at hσ ⊢
+    obtain ⟨h₁, h₂, -⟩ := PreAbstractSimplicialComplex.mem_orderedProd_iff.mp
+      (PreAbstractSimplicialComplex.mem_orderedProdLex_iff.mp hσ)
+    refine PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex hf hg hσ ?_ ?_
+    · simpa [Finset.image_image, Function.comp_def] using f.map_face h₁
+    · simpa [Finset.image_image, Function.comp_def] using g.map_face h₂
+
+@[simp]
+theorem orderedProdLexMap_apply
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      K'.toPreAbstractSimplicialComplex)
+    (g : PreAbstractSimplicialComplex.SimplicialMap L.toPreAbstractSimplicialComplex
+      L'.toPreAbstractSimplicialComplex) (hf : Monotone f) (hg : Monotone g) (p : α ×ₗ β) :
+    orderedProdLexMap f g hf hg p = toLex (f (ofLex p).1, g (ofLex p).2) :=
+  (rfl)
+
+end OrderedProdLexMap
 
 /-! ### The associator -/
 
