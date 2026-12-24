@@ -102,8 +102,29 @@ theorem sheafRestrictInvariantPushforwardIso_trans :
     coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply]
   simp only [Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
   erw [Sheaf.pushforwardObjObjIso_hom_def, coe_invariantPushforwardObjEquiv_map_apply]
-  erw [CategoryTheory.id_apply]
   rw [NatTrans.naturality_apply]
+  -- the open of `X` over which `s` is a section of the invariant pushforward
+  set A : Opens X := U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+    ((Opens.relativeOpen h).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+      ((Opens.map (Opens.relativeOpenIso h).hom).obj D)) with hA
+  set t : F.obj.obj (op ((Opens.map q).obj A)) :=
+    (e.invariantPushforwardObjEquiv q hq A s).val with ht
+  have key := Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
+    (A := ModuleCat.{u} k) (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm F
+    ((Opens.map q).obj A) t
+  have hinv : ∀ (O : Opens ((Opens.map (Opens.ofHomRestrictPreimage q U)).obj
+      (Opens.relativeOpen h))) x, ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+        (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom.app
+          (op O) (((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+        (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).hom.app F).hom.app
+          (op O) x) = x := fun O x ↦ by
+    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
+      ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app]
+    rfl
+  have key' := congrArg (((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+    (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom.app _) key
+  rw [hinv] at key'
+  erw [key']
   trace_state
   sorry
 
