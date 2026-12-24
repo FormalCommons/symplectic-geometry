@@ -630,7 +630,7 @@ def IsPadEndsChart {Y : Type*} {n : ℕ}
         ((e q : Chains M (n + 1)).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1))
 
 variable {D} in
-theorem isPadEndsChart_iff {Y : Type*} {n : ℕ}
+theorem isPadEndsChart_def {Y : Type*} {n : ℕ}
     {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
     {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
     {C : Set (Chains M (n + 1))} {e : Q → C} :
@@ -650,6 +650,17 @@ theorem isPadEndsChart_iff {Y : Type*} {n : ℕ}
             ((e q : Chains M (n + 1)).2.2 i).2 ∈
               (negGradientFlow g hf).unstableSet (D.c (i + 1)) :=
   Iff.rfl
+
+variable {D} in
+/-- Whether a map is a chart `P` with zeros put at the ends of its box parameters depends only on
+the chains that it gives, not on the set of chains that it lands in. -/
+theorem IsPadEndsChart.congr {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C C' : Set (Chains M (n + 1))} {e : Q → C} {e' : Q → C'} (he : D.IsPadEndsChart Γ P hk e)
+    (h : ∀ q, (e' q : Chains M (n + 1)) = e q) : D.IsPadEndsChart Γ P hk e' := by
+  rw [isPadEndsChart_def] at he ⊢
+  simpa only [h] using he
 
 variable {D} in
 /-- **A parametrization restricted to the face of the ends of a trajectory.** Let `P` be a
@@ -706,7 +717,7 @@ theorem IsParamChart.exists_homeomorph_padEnds {Y : Type*} [TopologicalSpace Y] 
   have hQc : IsCompact Q :=
     (isCompact_univ_pi fun _ ↦ isCompact_Icc).prod (hS₀.prod hK)
   refine ⟨(hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage),
-    isPadEndsChart_iff.2 fun q ↦ ?_⟩
+    isPadEndsChart_def.2 fun q ↦ ?_⟩
   have he : ((hQc.imageHomeomorph hcont hinj).trans (Homeomorph.setCongr himage) q :
       Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) := by
     simp only [Homeomorph.trans_apply, Homeomorph.setCongr_apply,

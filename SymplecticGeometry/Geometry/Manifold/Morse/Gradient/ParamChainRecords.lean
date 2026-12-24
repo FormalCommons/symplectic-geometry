@@ -854,7 +854,7 @@ theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
         (f (cond bs (D.c 1) xs)) ∈
       (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
         (cond be (D.c (n + 1)) ye) := by
-  obtain ⟨hP, hpar, hseg, hzero⟩ := isPadEndsChart_iff.1 he q
+  obtain ⟨hP, hpar, hseg, hzero⟩ := isPadEndsChart_def.1 he q
   have hmem := (e q).property
   obtain ⟨-, hτ, hbs, hbe, -⟩ := mem_brokenEndChains_iff _ |>.1 hmem
   have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
