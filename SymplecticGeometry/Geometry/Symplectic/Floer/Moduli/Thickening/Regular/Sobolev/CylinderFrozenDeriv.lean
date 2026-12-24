@@ -31,6 +31,8 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   `y ↦ P_e y (1, 0) + J_x y (P_e y (0, 1))` on `M`, `P_e y` the sum of the perturbation terms of
   the vectors `e α` at the constant map with value `y`, as a linear map of `e`
   (`cylinderFrozenField_apply`);
+* `ThickenedTrajectory.cylinderFrozenFieldL`: the field at the point
+  `x.u (x.domain.cylinderPoint i z)`, as a continuous linear map of `e` valued in `E`;
 * `ThickenedTrajectory.contMDiff_cylinderFrozenField`: the field is smooth, by
   `ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle` and
   `TauCeti.SmoothAlmostComplexStructure.contMDiff_apply`;
@@ -142,6 +144,25 @@ theorem cylinderFrozenField_apply_cylinderPoint (e : ∀ α : A, α.val.2.E)
           ((∑ α : A, α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) (e α)
             (x.φ α) u i z) (0, 1)) := by
   simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_eq_const _ _ _ _ u]
+
+/-- **The frozen perturbation field on a cylinder at the point of `x`, as a continuous linear
+map.** The map `e ↦ x.cylinderFrozenField i z e y` at `y = x.u (x.domain.cylinderPoint i z)`,
+valued in `E`, which is the tangent space of `M` at `y` by definition, so that it has an operator
+norm and adds to other maps valued in `E` (`cylinderFrozenFieldL_apply`). -/
+def cylinderFrozenFieldL : (∀ α : A, α.val.2.E) →L[ℝ] E :=
+  LinearMap.toContinuousLinearMap
+    -- The field is valued in the tangent spaces, which are `E` only by definition, so the type of
+    -- its value at `y` is given.
+    (show (∀ α : A, α.val.2.E) →ₗ[ℝ] E from
+      LinearMap.proj (φ := fun y : M ↦ TangentSpace I y) (x.u (x.domain.cylinderPoint i z)) ∘ₗ
+        x.cylinderFrozenField i z)
+
+/-- The value of the frozen perturbation field on a cylinder at the point of `x`, read in `E`. -/
+@[simp]
+theorem cylinderFrozenFieldL_apply (e : ∀ α : A, α.val.2.E) :
+    x.cylinderFrozenFieldL i z e =
+      x.cylinderFrozenField i z e (x.u (x.domain.cylinderPoint i z)) :=
+  (rfl)
 
 /-- **The frozen perturbation field on a cylinder is smooth**, as a section of the tangent
 bundle of `M`. -/
