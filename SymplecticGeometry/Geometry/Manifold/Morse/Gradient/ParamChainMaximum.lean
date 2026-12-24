@@ -59,19 +59,17 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 /-- **The base set at a start that is a maximum.** Let `x` be a nondegenerate critical point of
-`f` of index `finrank ℝ E`, a maximum, let box `0` read its box of radius `r 0` inside its chart,
-and let the point read from `(y₀, 0)`, for a stable vector `y₀ ≠ 0` with `‖y₀‖ < r 0`, lie in the
-unstable set of `x`. Then for every subspace `H₀` of the stable space of box `0` there are a
-compact set `S` of the affine slice `{y | y - y₀ ∈ H₀}` that is a neighbourhood of `y₀` in it,
-with `0 ∉ S` and `S ⊆ closedBall 0 (r 0)`, and a radius `ρ > 0` such that the point read from
-`(y, w)` lies in the unstable set of `x` for every `y ∈ S` and `‖w‖ ≤ ρ`. -/
+`f` of index `finrank ℝ E`, a maximum, and let `y₀ ≠ 0` be a stable vector with `‖y₀‖ < r 0`
+such that `(D.B 0).addL (y₀, 0)` lies in the chart's target and the point read from `(y₀, 0)`
+lies in the unstable set of `x`. Then for every subspace `H₀` of the stable space of box `0`
+there are a compact set `S` of the affine slice `{y | y - y₀ ∈ H₀}` that is a neighbourhood of
+`y₀` in it, with `0 ∉ S` and `S ⊆ closedBall 0 (r 0)`, and a radius `ρ > 0` such that the point
+read from `(y, w)` lies in the unstable set of `x` for every `y ∈ S` and `‖w‖ ≤ ρ`. -/
 theorem exists_isCompact_forall_read_mem_unstableSet {x : M}
     (hx : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f x = finrank ℝ E)
-    (hread : MapsTo (D.B 0).addL
-      (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
-      (D.B 0).q.target)
     {y₀ : (D.B 0).stable} (hy₀ : y₀ ≠ 0) (hy₀r : ‖y₀‖ < D.r 0)
+    (hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target)
     (he : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet x)
     (H₀ : Submodule ℝ (D.B 0).stable) :
     ∃ S : Set (D.B 0).stable, IsCompact S ∧ S ⊆ {y | y - y₀ ∈ H₀} ∧
@@ -79,10 +77,9 @@ theorem exists_isCompact_forall_read_mem_unstableSet {x : M}
       ∃ ρ > 0, ∀ y ∈ S, ∀ w : (D.B 0).unstable, ‖w‖ ≤ ρ →
         (D.B 0).read (y, w) ∈ (negGradientFlow g hf).unstableSet x := by
   -- The points `(y, w)` read into the unstable set form a neighbourhood of `(y₀, 0)`.
-  have hr0 : 0 ≤ D.r 0 := (norm_nonneg _).trans hy₀r.le
   have hV : (D.B 0).addL ⁻¹' (D.B 0).q.target ∈ 𝓝 ((y₀, 0) : (D.B 0).stable × (D.B 0).unstable) :=
     ((D.B 0).q.open_target.preimage (D.B 0).addL.continuous).mem_nhds
-      (hread ⟨mem_closedBall_zero_iff.2 hy₀r.le, mem_closedBall_self hr0⟩)
+      hy₀t
   have hU : (D.B 0).read ⁻¹' (negGradientFlow g hf).unstableSet x ∈
       𝓝 ((y₀, 0) : (D.B 0).stable × (D.B 0).unstable) :=
     (((D.B 0).continuousOn_read (mapsTo_preimage _ _)).continuousAt hV).preimage_mem_nhds
