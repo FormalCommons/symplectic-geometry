@@ -32,9 +32,9 @@ field `CylinderFrame.frameCoeff Φ` at the ends.
 
 Three facts hold near each end: the covariant derivative of the frozen perturbation field
 vanishes (`ThickenedTrajectory.eventually_cylinderFrozenDeriv_eq_zero_atTop`); the structure
-along the flow line is that of the vertex (`JHSimplex.eventually_J_eq_vertexJ_of_tendsto`); and
-the Hamiltonian along it is minus that of the vertex
-(`JHSimplex.eventually_flowLineHamiltonian_eq_atTop`). The covariant linearization at a point
+along the flow line is that of the vertex (`PreTrajectory.eventually_J_curve_eq_atTop`); and the
+Hamiltonian along it is minus that of the vertex
+(`PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`). The covariant linearization at a point
 sees its data only at that point (`TauCeti.SmoothTwoForm.floerLinearization_congr_data`), so
 these pointwise equalities suffice.
 
@@ -114,10 +114,8 @@ theorem eventually_zeroOrderCoeff_eq_atTop :
           (fun _ y ↦ (σ.vertexJ (x.orbit i.succ).1).toEndomorphism y) (fun _ _ ↦ 0)
           (fun w ↦ -σ.vertexH (x.orbit i.succ).1 w.2)
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) (s, t)) := by
-  have hJ := σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atTop
-  have hH := σ.eventually_flowLineHamiltonian_eq_atTop (x.flowLine i)
-  rw [← x.fst_orbit_succ] at hJ hH
-  filter_upwards [hJ, hH, x.eventually_cylinderFrozenDeriv_eq_zero_atTop i cov] with s hJ hH hZ t
+  filter_upwards [x.eventually_J_curve_eq_atTop i, x.eventually_flowLineHamiltonian_eq_atTop i,
+    x.eventually_cylinderFrozenDeriv_eq_zero_atTop i cov] with s hJ hH hZ t
   exact Φ.zeroOrderCoeff_apply_of_eq cov hJ (hH t) (hZ t)
 
 /-- **Near `-∞`, the coefficient of order zero of a frame is that of the vertex data.** For `s`
@@ -133,10 +131,8 @@ theorem eventually_zeroOrderCoeff_eq_atBot :
           (fun _ y ↦ (σ.vertexJ (x.orbit i.castSucc).1).toEndomorphism y) (fun _ _ ↦ 0)
           (fun w ↦ -σ.vertexH (x.orbit i.castSucc).1 w.2)
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) (s, t)) := by
-  have hJ := σ.eventually_J_eq_vertexJ_of_tendsto (x.flowLine i).tendsto_curve_atBot
-  have hH := σ.eventually_flowLineHamiltonian_eq_atBot (x.flowLine i)
-  rw [← x.fst_orbit_castSucc] at hJ hH
-  filter_upwards [hJ, hH, x.eventually_cylinderFrozenDeriv_eq_zero_atBot i cov] with s hJ hH hZ t
+  filter_upwards [x.eventually_J_curve_eq_atBot i, x.eventually_flowLineHamiltonian_eq_atBot i,
+    x.eventually_cylinderFrozenDeriv_eq_zero_atBot i cov] with s hJ hH hZ t
   exact Φ.zeroOrderCoeff_apply_of_eq cov hJ (hH t) (hZ t)
 
 end CylinderFrame
