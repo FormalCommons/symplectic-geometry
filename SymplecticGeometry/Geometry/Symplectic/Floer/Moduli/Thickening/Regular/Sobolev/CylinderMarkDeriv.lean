@@ -40,6 +40,14 @@ cylinders of `Sobolev/SphereMarkDeriv.lean`.
 
 ## Main results
 
+* `Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero_atTop`,
+  `Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero_atBot`: `cylinderMarkL w i (s, t)`
+  is the zero map for `s` large and for `s` small enough, for every `t`. The points `∞` and `0` of
+  a cylinder are nodes or marks of each segment that contains it, and the mark terms vanish near
+  those (`Floer.ThickenedTrajectory.eventually_markTermIn_eq_zero_of_notMem_punctured`), so
+  `Floer.TrajectoryDomain.eventually_segmentCylinderTerm_eq_zero` applies
+  (`Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero`, for any filter of coordinates
+  converging to such a point).
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_trivializationAt_segmentCylinderTerm`: the
   mark term of one datum, read on the cylinder in the trivialization at `γ 0`, as a continuous
   linear map on `ℝ × ℝ`, vanishes at `0` and has there the derivative given by its mark term in
@@ -147,6 +155,63 @@ theorem cylinderMarkL_apply (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
             (x.markTermIn w α (x.e α) z' (x.u (x.domain.cylinderPoint i z))
               (x.markVelocity α P)).toLinearMap) i z) (0, 1)) :=
   (rfl)
+
+variable (x) in
+/-- **The mark terms on a cylinder vanish along a filter of coordinates converging to a node or a
+mark.** Let `l` be a filter on `ℝ` such that `Complex.cylinderExp (s, t)` tends to the point `z₀`
+of the Riemann sphere along `l ×ˢ ⊤`, and suppose that the point `z₀` of the cylinder `i` is not
+in the punctured domain. Then for `s` eventually along `l`, `x.cylinderMarkL w i (s, t)` is the
+zero map for every `t`: the mark term of each datum, in every direction and at every target
+point, vanishes near `z₀` (`eventually_markTermIn_eq_zero_of_notMem_punctured`), and there are
+finitely many data. -/
+theorem eventually_cylinderMarkL_eq_zero (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1)) {l : Filter ℝ} {z₀ : OnePoint ℂ}
+    (hl : Tendsto (fun p : ℝ × ℝ ↦
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)) (l ×ˢ ⊤) (𝓝 z₀))
+    (hz₀ : Quotient.mk _ ⟨x.domain.cylinders i, z₀⟩ ∉ x.domain.punctured) :
+    ∀ᶠ s in l, ∀ t, x.cylinderMarkL w i (s, t) = 0 := by
+  filter_upwards [eventually_all.2 fun α : A ↦
+    x.domain.eventually_segmentCylinderTerm_eq_zero (h := x.start_lt_stop α) (i := i)
+      (W := fun j : M × (Fin α.val.2.r → ℂ) ↦ TangentSpace I j.1)
+      (fun j z' ↦ (x.markTermIn w α (x.e α) z' j.1 j.2).toLinearMap) hl fun hi ↦
+        ((continuous_sigmaMk.tendsto _).eventually
+          (x.eventually_markTermIn_eq_zero_of_notMem_punctured w α (x.e α)
+            (z₀ := ⟨⟨x.domain.cylinders i, hi⟩, z₀⟩) fun hp ↦ hz₀ (by
+              simpa only [TrajectoryDomain.segmentIncl_mk] using
+                TrajectoryDomain.mk_segmentIncl_mem_punctured _ hp))).mono
+          fun _ hz j ↦ by simp [hz j.1]] with s hs t
+  have hs' (α : A) (y : M) (d : Fin α.val.2.r → ℂ) :
+      x.domain.segmentCylinderTerm (x.start_lt_stop α)
+        (fun z' ↦ (x.markTermIn w α (x.e α) z' y d).toLinearMap) i (s, t) = 0 :=
+    hs α t (y, d)
+  refine ContinuousLinearMap.ext fun P ↦ ?_
+  simp only [cylinderMarkL_apply, hs', Finset.sum_const_zero, LinearMap.zero_apply, map_zero,
+    add_zero, zero_apply]
+  -- The zero on the left is that of the tangent space of `M` at the point, which is `E` by
+  -- definition; the zero on the right is that of `E`.
+  rfl
+
+variable (x) in
+/-- **The mark terms on a cylinder vanish near the end `s → +∞`**: for `s` large,
+`x.cylinderMarkL w i (s, t)` is the zero map for every `t`. This is the case of the point `∞` of
+`eventually_cylinderMarkL_eq_zero`. -/
+theorem eventually_cylinderMarkL_eq_zero_atTop (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atTop, ∀ t, x.cylinderMarkL w i (s, t) = 0 :=
+  x.eventually_cylinderMarkL_eq_zero w i
+    (OnePoint.map_cylinderExp_atTop_prod_top.trans_le nhdsWithin_le_nhds)
+    (x.domain.mk_cylinders_infty_notMem_punctured i)
+
+variable (x) in
+/-- **The mark terms on a cylinder vanish near the end `s → -∞`**: for `s` small enough,
+`x.cylinderMarkL w i (s, t)` is the zero map for every `t`. This is the case of the point `0` of
+`eventually_cylinderMarkL_eq_zero`. -/
+theorem eventually_cylinderMarkL_eq_zero_atBot (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+    (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in atBot, ∀ t, x.cylinderMarkL w i (s, t) = 0 :=
+  x.eventually_cylinderMarkL_eq_zero w i
+    (OnePoint.map_cylinderExp_atBot_prod_top.trans_le nhdsWithin_le_nhds)
+    (x.domain.mk_cylinders_zero_notMem_punctured i)
 
 namespace Variation
 
