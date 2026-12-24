@@ -1241,7 +1241,7 @@ in *The comparison with weighted Sobolev spaces*, below.
   `(u, t, ℓ)` meets the divisor of `α`, so they move with `u` and with
   `ℓ`, the divisor lying in $M\times S^1\times\Delta^n$; the coordinate
   `t` of a point of the fixed curve does not move. As for stable maps,
-  the regular locus uses a term that depends on `(u, c)` only through
+  the regular locus uses a term that depends on `(u, χ)` only through
   finitely many values and has the first-order behaviour of Pardon's
   term (`Regular/MarkTerm.lean`):
   - `Floer.IsTransverseAt.normalEquiv` (`Trajectory/Transverse.lean`):
