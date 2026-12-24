@@ -622,6 +622,56 @@ theorem pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply
   exact (ConcreteCategory.comp_apply _ _ _).symm.trans
     (hn.trans (ConcreteCategory.comp_apply _ _ _))
 
+/-- The inverse form of
+`pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`: on sections over the
+preimage of an open set `U` of `Z`, the inverse of the identification `f^* g^* F ≅ f'^* g'^* F` of
+`TopCat.Sheaf.pullbackCompIsoOfComm` sends the image of a section `t` of `F` over `U` under the
+unit for `g'` and then under the unit for `f'` to the image of `t` under the unit for `g` and then
+under the unit for `f`, restricted along `f⁻¹ (g⁻¹ U) = f'⁻¹ (g'⁻¹ U)`. It is not the forward
+lemma for `w.symm`, whose identification is not the inverse of the one for `w`. -/
+theorem pullbackCompIsoOfComm_inv_app_hom_app_pullbackPushforwardUnit_app_apply
+    (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) (U : Opens Z) (t : ToType (F.obj.obj (op U))) :
+    ((pullbackCompIsoOfComm A w).inv.app F).hom.app
+        (op ((Opens.map f').obj ((Opens.map g').obj U)))
+        ((pullbackPushforwardUnit f' ((pullback A g').obj F)).app (op ((Opens.map g').obj U))
+          ((pullbackPushforwardUnit g' F).app (op U) t)) =
+      ((pullback A f).obj ((pullback A g).obj F)).obj.map
+          (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) w))
+        ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+          ((pullbackPushforwardUnit g F).app (op U) t)) := by
+  -- by the forward lemma, the image under the units for `g'` and `f'` is the restriction along
+  -- `w` of the image under the forward identification of the one for `g` and `f`
+  have key : (pullbackPushforwardUnit f' ((pullback A g').obj F)).app (op ((Opens.map g').obj U))
+        ((pullbackPushforwardUnit g' F).app (op U) t) =
+      ((pullback A f').obj ((pullback A g').obj F)).obj.map
+          (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) w))
+        (((pullbackCompIsoOfComm A w).hom.app F).hom.app
+          (op ((Opens.map f).obj ((Opens.map g).obj U)))
+          ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+            ((pullbackPushforwardUnit g F).app (op U) t))) := by
+    rw [pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply]
+    refine ((ConcreteCategory.id_apply _).symm.trans (ConcreteCategory.congr_hom ?_ _)).trans
+      (ConcreteCategory.comp_apply _ _ _)
+    -- the two restrictions compose to the restriction along an equality of an open with itself
+    exact ((((pullback A f').obj ((pullback A g').obj F)).obj.map_id
+      (op ((Opens.map f').obj ((Opens.map g').obj U)))).symm.trans (congrArg _
+        ((eqToHom_refl _ _).symm.trans (eqToHom_trans _ _).symm))).trans
+      (((pullback A f').obj ((pullback A g').obj F)).obj.map_comp _ _)
+  rw [key]
+  -- the naturality of the inverse in the open set, stated with explicit objects, since the open
+  -- sets `(f' ≫ g')⁻¹ U` and `f'⁻¹ (g'⁻¹ U)` agree only by unfolding
+  have hn := ConcreteCategory.congr_hom (((pullbackCompIsoOfComm A w).inv.app F).hom.naturality
+      (eqToHom (congrArg (fun φ : W ⟶ Z ↦ op ((Opens.map φ).obj U)) w)))
+    (((pullbackCompIsoOfComm A w).hom.app F).hom.app
+      (op ((Opens.map f).obj ((Opens.map g).obj U)))
+      ((pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+        ((pullbackPushforwardUnit g F).app (op U) t)))
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans
+    (hn.trans ((ConcreteCategory.comp_apply _ _ _).trans (congrArg _ ?_)))
+  exact (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
+    (congrArg (fun φ ↦ φ.hom.app (op ((Opens.map f).obj ((Opens.map g).obj U))))
+      ((pullbackCompIsoOfComm A w).hom_inv_id_app F)) _).trans (ConcreteCategory.id_apply _))
+
 end Square
 
 end TopCat.Sheaf
