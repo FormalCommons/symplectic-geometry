@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Retriangulation
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.IsPseudomanifold
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
@@ -39,7 +40,21 @@ of `r` over `A` is a triangulation of the polyhedron of `A` by `r`:
   subdivision by simplices of `r`
   (`Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme_iff`), and finally to
   the vertices of `r`, first as a subtype and then as a type of their own. Each step is an
-  equivalence.
+  equivalence;
+* for a family of subcomplexes `A` of `t.K` indexed by a preorder, with `A s` pure of dimension
+  `d` and containing `A u` for `u < s`, the boundary subcomplex of `A s`, as a pseudomanifold
+  of dimension `d`, is spanned by the `A u` with `u < s` exactly when the same holds for the
+  subcomplexes of `r` over them. Both conditions say that a closed simplex of `A s`, or of `r`
+  over `A s`, lies in the boundary of the polyhedron of `A s` exactly when it lies in the union
+  of the polyhedra of the `A u`: for the simplices of `r` by
+  `Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_iff`, and in both cases
+  because a closed simplex lying in that union lies in one of the polyhedra, the one that
+  contains its centroid
+  (`Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space`).
+  The condition passes from the simplices of `r` to those of `A s` because each closed simplex
+  of `A s` is a union of closed simplices of `r`
+  (`Geometry.SimplicialComplex.IsSubdivision.convexHull_subset_of_forall`), and back because the
+  condition on `A s` makes the two sets equal.
 
 For a cell `X` and a stratum `s`, the subcomplex of `r` over the subcomplex of `s` is the stratum
 subcomplex `SymplecticGeometry.PLCell.stratumSubcomplex r s`.
@@ -59,6 +74,12 @@ subcomplex `SymplecticGeometry.PLCell.stratumSubcomplex r s`.
   the same, read in `M`: the point corresponds to a point of the polyhedron of `A`.
 * `OrderedTriangulation.Retriangulation.isPseudomanifold_subcomplexOver_iff`: the subcomplex
   over a subcomplex `A` of `t.K` is a pseudomanifold of dimension `k` exactly when `A` is.
+* `OrderedTriangulation.Retriangulation.mem_pseudomanifoldBoundary_subcomplexOver_iff`: the
+  boundary subcomplex of the subcomplex over a pure subcomplex `A`, read on closed simplices.
+* `OrderedTriangulation.Retriangulation.forall_mem_pseudomanifoldBoundary_subcomplexOver_iff`:
+  at an index, the boundary condition of a cell holds for a family of subcomplexes exactly when
+  it holds for the subcomplexes of `r` over them; in the same namespace,
+  `forall_forall_mem_pseudomanifoldBoundary_subcomplexOver_iff` gives it for the whole family.
 
 ## References
 
@@ -223,6 +244,198 @@ theorem isPseudomanifold_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplic
     (Pi.single_left_injective (one_ne_zero (α := ℝ)))
     ((Geometry.SimplicialComplex.map_val_vertexScheme _).trans
       (AbstractSimplicialComplex.toPreAbstractSimplicialComplex_coordSubcomplex_of_le hA))
+
+/-- For a subcomplex `A` of `t.K`, pure of dimension `k`, a face of the subcomplex of `r` over `A`
+lies in its boundary subcomplex, as a pseudomanifold of dimension `k`, exactly when its closed
+simplex lies in the union of the closed simplices of the boundary subcomplex of the coordinate
+subcomplex of `A`. -/
+theorem mem_pseudomanifoldBoundary_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplicialComplex)
+    {k : ℕ} (hk : A.IsPure k) {σ : Finset (Vertex r.complex)} (hσ : σ ∈ r.subcomplexOver A) :
+    σ ∈ (r.subcomplexOver A).pseudomanifoldBoundary k ↔
+      convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆
+        ⋃ ρ ∈ (t.K.coordSubcomplex A).pseudomanifoldBoundary k,
+          convexHull ℝ (ρ : Set (t.ι → ℝ)) := by
+  classical
+  -- The results on subdivisions of pure complexes are stated in normed spaces.
+  have := Fintype.ofFinite t.ι
+  have hLf := Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite
+    (r.finite_faces.subset fun _ h => Geometry.SimplicialComplex.restrictConvexHull_le
+      (B := (t.K.coordSubcomplex A).space) h)
+  have hσL : σ.map ⟨Vertex.val, Vertex.val_injective⟩ ∈
+      (r.complex.restrictConvexHull (t.K.coordSubcomplex A).space).faces :=
+    Geometry.SimplicialComplex.mem_restrictConvexHull_faces.2 (mem_subcomplexOver_iff.1 hσ)
+  have hpure : (t.K.coordSubcomplex A).IsPure k := by
+    rw [AbstractSimplicialComplex.toPreAbstractSimplicialComplex_coordSubcomplex_of_le hA,
+      PreAbstractSimplicialComplex.isPure_map_iff _ (Pi.linearIndependent_single_one _ ℝ).injective]
+    exact hk
+  rw [subcomplexOver_def, PreAbstractSimplicialComplex.pseudomanifoldBoundary_map
+      (Vertex.equivVertices r.complex).symm.injective,
+    PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
+    PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
+      Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset,
+    PreAbstractSimplicialComplex.mem_restrict_iff_map, Finset.map_map,
+    Vertex.equivVertices_toEmbedding_trans_subtype]
+  exact (r.isSubdivision.restrictConvexHull
+    (t.K.coordSubcomplex_le A)).mem_pseudomanifoldBoundary_iff
+    hLf hpure hσL
+
+/-- **The boundary condition of a stratified subcomplex passes both ways along a
+retriangulation.** Let `A` be a family of precomplexes on the vertices of `t`, indexed by a
+preorder, and `s` an index such that `A s` is a subcomplex of `t.K`, pure of dimension `d`, which
+contains `A u` for every `u < s`. Then the boundary subcomplex of `A s`, as a pseudomanifold of
+dimension `d`, consists of the faces of the `A u` with `u < s` exactly when the same holds for the
+subcomplexes of `r` over them. -/
+theorem forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} [Preorder P]
+    (A : P → PreAbstractSimplicialComplex t.ι) {d : ℕ} {s : P}
+    (hAs : A s ≤ t.K.toPreAbstractSimplicialComplex) (hle : ∀ u < s, A u ≤ A s)
+    (hd : (A s).IsPure d) :
+    (∀ σ, σ ∈ (r.subcomplexOver (A s)).pseudomanifoldBoundary d ↔
+        ∃ u < s, σ ∈ r.subcomplexOver (A u)) ↔
+      ∀ σ, σ ∈ (A s).pseudomanifoldBoundary d ↔ ∃ u < s, σ ∈ A u := by
+  classical
+  have := Fintype.ofFinite t.ι
+  set S := t.K.coordSubcomplex (A s)
+  set D := ⋃ ρ ∈ S.pseudomanifoldBoundary d, convexHull ℝ (ρ : Set (t.ι → ℝ))
+  set U := ⋃ (u) (_ : u < s), (t.K.coordSubcomplex (A u)).space with hU
+  set f : t.ι → t.ι → ℝ := fun v => Pi.single v 1
+  have hf : Function.Injective f := (Pi.linearIndependent_single_one _ ℝ).injective
+  have hSu : ∀ u < s, t.K.coordSubcomplex (A u) ≤ S :=
+    fun u hu => AbstractSimplicialComplex.coordSubcomplex_mono (hle u hu)
+  have hUS : U ⊆ S.space :=
+    iUnion₂_subset fun u hu => Geometry.SimplicialComplex.space_mono (hSu u hu)
+  have hDS : D ⊆ S.space := iUnion₂_subset fun ρ hρ =>
+    Geometry.SimplicialComplex.convexHull_subset_space
+      (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ _ hρ)
+  have hpure : S.IsPure d := by
+    rw [AbstractSimplicialComplex.toPreAbstractSimplicialComplex_coordSubcomplex_of_le hAs,
+      PreAbstractSimplicialComplex.isPure_map_iff _ hf]
+    exact hd
+  -- A face of `S` lies in the boundary subcomplex of `S` exactly when its closed simplex lies in
+  -- `D`, and in some `coordSubcomplex (A u)` with `u < s` exactly when its closed simplex lies
+  -- in `U`.
+  have hCD : ∀ ρ ∈ S.faces, ρ ∈ S.pseudomanifoldBoundary d ↔ convexHull ℝ (ρ : Set _) ⊆ D :=
+    fun ρ hρ => (Geometry.SimplicialComplex.IsSubdivision.refl S).mem_pseudomanifoldBoundary_iff
+      (Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite
+        (t.K.finite_faces_coordComplex.subset (t.K.coordSubcomplex_le _))) hpure hρ
+  have hCU : ∀ ρ ∈ t.K.coordComplex.faces,
+      (∃ u < s, ρ ∈ (t.K.coordSubcomplex (A u)).faces) ↔ convexHull ℝ (ρ : Set _) ⊆ U := by
+    refine fun ρ hρ => ⟨fun ⟨u, hu, hρu⟩ => ?_, fun h => ?_⟩
+    · exact (Geometry.SimplicialComplex.convexHull_subset_space hρu).trans
+        (subset_iUnion₂_of_subset u hu subset_rfl)
+    · rw [hU, iUnion₂_congr fun u _ => congrArg Geometry.SimplicialComplex.space
+        (Geometry.SimplicialComplex.restrictConvexHull_space_of_le
+          (t.K.coordSubcomplex_le (A u))).symm] at h
+      obtain ⟨u, hu, hρu⟩ :=
+        Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space hρ h
+      refine ⟨u, hu, ?_⟩
+      rw [← Geometry.SimplicialComplex.restrictConvexHull_space_of_le
+        (t.K.coordSubcomplex_le (A u))]
+      exact Geometry.SimplicialComplex.mem_restrictConvexHull_faces.2 ⟨hρ, hρu⟩
+  have hRU : ∀ σ ∈ r.subcomplexOver (A s),
+      (∃ u < s, σ ∈ r.subcomplexOver (A u)) ↔
+        convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆ U := by
+    refine fun σ hσ => ⟨fun ⟨u, hu, hσu⟩ => ?_, fun h => ?_⟩
+    · exact (mem_subcomplexOver_iff.1 hσu).2.trans
+        (subset_iUnion₂_of_subset u hu subset_rfl)
+    · rw [hU, iUnion₂_congr fun u _ =>
+        (r.isSubdivision.restrictConvexHull (t.K.coordSubcomplex_le (A u))).space_eq.symm] at h
+      obtain ⟨u, hu, hσu⟩ :=
+        Geometry.SimplicialComplex.exists_convexHull_subset_of_subset_biUnion_space
+        (mem_subcomplexOver_iff.1 hσ).1 h
+      exact ⟨u, hu, mem_subcomplexOver_iff.2 ⟨(mem_subcomplexOver_iff.1 hσ).1, hσu⟩⟩
+  -- Both conditions say that a closed simplex, of `r` or of `S`, lies in `D` exactly when it
+  -- lies in `U`.
+  have hR : (∀ σ, σ ∈ (r.subcomplexOver (A s)).pseudomanifoldBoundary d ↔
+        ∃ u < s, σ ∈ r.subcomplexOver (A u)) ↔
+      ∀ σ ∈ r.subcomplexOver (A s),
+        convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆ D ↔
+          convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆ U := by
+    refine ⟨fun h σ hσ => ?_, fun h σ => ?_⟩
+    · rw [← mem_pseudomanifoldBoundary_subcomplexOver_iff hAs hd hσ, ← hRU σ hσ]
+      exact h σ
+    · by_cases hσ : σ ∈ r.subcomplexOver (A s)
+      · rw [mem_pseudomanifoldBoundary_subcomplexOver_iff hAs hd hσ, hRU σ hσ]
+        exact h σ hσ
+      · exact iff_of_false
+          (fun h => hσ (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ _ h))
+          fun ⟨u, hu, hσu⟩ => hσ (r.subcomplexOver_mono (hle u hu) hσu)
+  have hA : (∀ σ, σ ∈ (A s).pseudomanifoldBoundary d ↔ ∃ u < s, σ ∈ A u) ↔
+      ∀ ρ ∈ S.faces, convexHull ℝ (ρ : Set (t.ι → ℝ)) ⊆ D ↔
+        convexHull ℝ (ρ : Set (t.ι → ℝ)) ⊆ U := by
+    have hSf : ∀ u, A u ≤ t.K.toPreAbstractSimplicialComplex →
+        (t.K.coordSubcomplex (A u)).toPreAbstractSimplicialComplex = (A u).map f := fun _ hu =>
+      AbstractSimplicialComplex.toPreAbstractSimplicialComplex_coordSubcomplex_of_le hu
+    -- For a face `σ` of `A s`, the two sides of the condition for `σ` say that the closed simplex
+    -- of its image in `S` lies in `D` and in `U`.
+    have key : ∀ σ ∈ A s, (σ ∈ (A s).pseudomanifoldBoundary d ↔
+          convexHull ℝ (σ.image f : Set (t.ι → ℝ)) ⊆ D) ∧
+        ((∃ u < s, σ ∈ A u) ↔ convexHull ℝ (σ.image f : Set (t.ι → ℝ)) ⊆ U) := by
+      intro σ hσ
+      have hσS : σ.image f ∈ S.faces := by
+        rw [PreAbstractSimplicialComplex.mem_faces, hSf s hAs]
+        exact PreAbstractSimplicialComplex.image_mem_map_iff hf |>.2 hσ
+      refine ⟨?_, ?_⟩
+      · rw [← hCD _ hσS, ← PreAbstractSimplicialComplex.mem_faces, hSf s hAs,
+          PreAbstractSimplicialComplex.pseudomanifoldBoundary_map hf,
+          PreAbstractSimplicialComplex.image_mem_map_iff hf, PreAbstractSimplicialComplex.mem_faces]
+      · rw [← hCU _ (t.K.coordSubcomplex_le _ hσS)]
+        refine exists_congr fun u => and_congr_right fun hu => ?_
+        rw [PreAbstractSimplicialComplex.mem_faces, hSf u ((hle u hu).trans hAs),
+          PreAbstractSimplicialComplex.image_mem_map_iff hf]
+    refine ⟨fun h ρ hρ => ?_, fun h σ => ?_⟩
+    · rw [PreAbstractSimplicialComplex.mem_faces, hSf s hAs,
+        PreAbstractSimplicialComplex.mem_map_iff] at hρ
+      obtain ⟨σ, hσ, rfl⟩ := hρ
+      rw [← (key σ hσ).1, ← (key σ hσ).2]
+      exact h σ
+    · by_cases hσ : σ ∈ A s
+      · rw [(key σ hσ).1, (key σ hσ).2]
+        refine h _ ?_
+        rw [PreAbstractSimplicialComplex.mem_faces, hSf s hAs]
+        exact PreAbstractSimplicialComplex.image_mem_map_iff hf |>.2 hσ
+      · exact iff_of_false
+          (fun h => hσ (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ _ h))
+          fun ⟨u, hu, hσu⟩ => hσ (hle u hu hσu)
+  rw [hR, hA]
+  constructor
+  · -- Each closed simplex of `S` is a union of closed simplices of `r`, which lie in `S`.
+    intro h ρ hρ
+    have hρC := t.K.coordSubcomplex_le _ hρ
+    have step : ∀ {X Y : Set (t.ι → ℝ)}, X ⊆ S.space → (∀ σ ∈ r.subcomplexOver (A s),
+        convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆ X →
+          convexHull ℝ (σ.map ⟨Vertex.val, Vertex.val_injective⟩ : Set (t.ι → ℝ)) ⊆ Y) →
+        convexHull ℝ (ρ : Set (t.ι → ℝ)) ⊆ X → convexHull ℝ (ρ : Set (t.ι → ℝ)) ⊆ Y :=
+      fun hX hXY => r.isSubdivision.convexHull_subset_of_forall (fun τ hτ hτX => by
+        obtain ⟨σ, rfl⟩ := Vertex.exists_map_val_eq_of_mem_faces hτ
+        exact hXY σ (mem_subcomplexOver_iff.2 ⟨hτ, hτX.trans hX⟩) hτX) hρC
+    exact ⟨step hDS fun σ hσ => (h σ hσ).1, step hUS fun σ hσ => (h σ hσ).2⟩
+  · -- The condition on `S` says that `D = U`, both being unions of closed simplices of `S`.
+    intro h
+    have hDU : D = U := by
+      refine Subset.antisymm (iUnion₂_subset fun ρ hρ => ?_) (iUnion₂_subset fun u hu => ?_)
+      · have hρS := PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ _ hρ
+        exact (h ρ hρS).1 (subset_biUnion_of_mem
+          (u := fun ρ : Finset (t.ι → ℝ) => convexHull ℝ (ρ : Set (t.ι → ℝ))) hρ)
+      · intro x hx
+        obtain ⟨ρ, hρ, hxρ⟩ := Geometry.SimplicialComplex.mem_space_iff.1 hx
+        exact (h ρ (hSu u hu hρ)).2 ((Geometry.SimplicialComplex.convexHull_subset_space hρ).trans
+          (subset_iUnion₂_of_subset u hu subset_rfl)) hxρ
+    exact fun σ _ => hDU ▸ Iff.rfl
+
+/-- **The boundary condition of a stratified subcomplex passes both ways along a
+retriangulation**, for the whole family: for a monotone family `A` of subcomplexes of `t.K`
+indexed by a preorder, with `A s` pure of dimension `d s`, the boundary subcomplex of each `A s`
+consists of the faces of the `A u` with `u < s` exactly when the same holds for the subcomplexes
+of `r` over them. -/
+theorem forall_forall_mem_pseudomanifoldBoundary_subcomplexOver_iff {P : Type*} [Preorder P]
+    (A : P → PreAbstractSimplicialComplex t.ι) (d : P → ℕ)
+    (hA : ∀ s, A s ≤ t.K.toPreAbstractSimplicialComplex) (hmono : Monotone A)
+    (hd : ∀ s, (A s).IsPure (d s)) :
+    (∀ s σ, σ ∈ (r.subcomplexOver (A s)).pseudomanifoldBoundary (d s) ↔
+        ∃ u < s, σ ∈ r.subcomplexOver (A u)) ↔
+      ∀ s σ, σ ∈ (A s).pseudomanifoldBoundary (d s) ↔ ∃ u < s, σ ∈ A u :=
+  forall_congr' fun s => forall_mem_pseudomanifoldBoundary_subcomplexOver_iff A (hA s)
+    (fun _ hu => hmono hu.le) (hd s)
 
 end Retriangulation
 

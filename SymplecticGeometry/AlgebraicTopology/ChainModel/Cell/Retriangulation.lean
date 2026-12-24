@@ -13,9 +13,6 @@ public import TauCeti.LinearAlgebra.ExtendByZero
 public import Mathlib.LinearAlgebra.Pi
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geometric
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
-import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
 
@@ -59,13 +56,10 @@ a pseudomanifold of dimension `X.dim s`, for the order of `r`
 The stratum complex of `s` is pure of dimension `X.dim s`, and its boundary subcomplex as a
 pseudomanifold of that dimension is spanned by the simplices of the stratum complexes below `s`:
 the subcomplex of `s` has this property by the axioms of a cell, and relabeling vertices by
-`v ↦ Pi.single v 1` keeps it. For a compatible `r`, the stratum subcomplex at `s` comes from a
-finite subdivision of the stratum complex of `s`, so by
-`Geometry.SimplicialComplex.IsSubdivision.mem_pseudomanifoldBoundary_iff` a face lies in its
-boundary subcomplex exactly when its closed simplex lies in the union of the closed strata below
-`s`. Each of these is a union of closed simplices of `r`, and the closed simplex containing the
-centroid of the face contains the whole face, so the face then lies in the stratum subcomplex of
-one stratum below `s`.
+`v ↦ Pi.single v 1` keeps it. The boundary subcomplex of the stratum subcomplex of `r` at `s` is
+then spanned by the stratum subcomplexes of `r` below `s`, since this condition passes from a
+family of subcomplexes of the triangulation to the subcomplexes of `r` over them
+(`OrderedTriangulation.Retriangulation.forall_mem_pseudomanifoldBoundary_subcomplexOver_iff`).
 
 These are the axioms of a cell: a compatible retriangulation `r` triangulates a cell
 (`SymplecticGeometry.PLCell.IsCompatible.toPLCell`) with the underlying space, strata and
@@ -446,48 +440,15 @@ theorem IsCompatible.isPseudomanifold_stratumSubcomplex {r : X.triangulation.Ret
 the boundary subcomplex of the stratum subcomplex of `r` at `s`, as a pseudomanifold of dimension
 `X.dim s`, exactly when it is a face of the stratum subcomplex of `r` at some stratum `t < s`. -/
 theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
-    {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r) (s : X.Idx)
+    {r : X.triangulation.Retriangulation} (_hr : X.IsCompatible r) (s : X.Idx)
     {σ : Finset (Vertex r.complex)} :
     σ ∈ (stratumSubcomplex r s).pseudomanifoldBoundary (X.dim s) ↔
       ∃ t < s, σ ∈ stratumSubcomplex r t := by
-  classical
-  -- The results on subdivisions of pure complexes are stated in normed spaces.
-  have := Fintype.ofFinite X.triangulation.ι
-  set L := r.complex.restrictConvexHull (X.stratumComplex s).space
-  have hLf := Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite
-    (r.finite_faces.subset fun _ h => Geometry.SimplicialComplex.restrictConvexHull_le (B :=
-      (X.stratumComplex s).space) h)
-  -- Both sides only hold for faces of the stratum subcomplex at `s`.
-  by_cases hσ : σ ∈ stratumSubcomplex r s
-  swap
-  · exact iff_of_false (fun h => hσ (PreAbstractSimplicialComplex.pseudomanifoldBoundary_le _ _ h))
-      fun ⟨t, hts, hσt⟩ => hσ (stratumSubcomplex_mono r hts.le hσt)
-  obtain ⟨hσr, hσs⟩ := mem_stratumSubcomplex_iff.1 hσ
-  have hσL : σ.map ⟨Vertex.val, Vertex.val_injective⟩ ∈ L.faces :=
-    Geometry.SimplicialComplex.mem_restrictConvexHull_faces.2 ⟨hσr, hσs⟩
-  rw [stratumSubcomplex_def r s, PreAbstractSimplicialComplex.pseudomanifoldBoundary_map
-      (Vertex.equivVertices r.complex).symm.injective,
-    PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
-    PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset,
-    PreAbstractSimplicialComplex.mem_restrict_iff_map, Finset.map_map,
-    Vertex.equivVertices_toEmbedding_trans_subtype]
-  refine ((hr s).mem_pseudomanifoldBoundary_iff hLf (isPure_stratumComplex s) hσL).trans ?_
-  rw [biUnion_pseudomanifoldBoundary_stratumComplex]
-  constructor
-  · -- The centroid of the face lies in a closed stratum `t < s`, which is a union of closed
-    -- simplices of `r`; the closed simplex of the face lies in the one containing the centroid.
-    intro hsub
-    have hx := r.complex.centroid_mem_intrinsicInterior_convexHull hσr
-    obtain ⟨t, hts, hxt⟩ := mem_iUnion₂.1 (hsub (intrinsicInterior_subset hx))
-    rw [← (hr t).space_eq] at hxt
-    obtain ⟨τ, hτ, hxτ⟩ := Geometry.SimplicialComplex.mem_space_iff.1 hxt
-    obtain ⟨hτr, hτt⟩ := Geometry.SimplicialComplex.mem_restrictConvexHull_faces.1 hτ
-    exact ⟨t, hts, mem_stratumSubcomplex_iff.2 ⟨hσr,
-      (Geometry.SimplicialComplex.subset_convexHull_of_mem_intrinsicInterior hσr subset_rfl
-        hτr hx hxτ).trans hτt⟩⟩
-  · rintro ⟨t, hts, hσt⟩
-    exact fun x hx => mem_iUnion₂.2 ⟨t, hts, (mem_stratumSubcomplex_iff.1 hσt).2 hx⟩
+  -- Every retriangulation satisfies the compatibility hypothesis, which this proof does not use.
+  simp only [stratumSubcomplex_eq_subcomplexOver]
+  exact (OrderedTriangulation.Retriangulation.forall_mem_pseudomanifoldBoundary_subcomplexOver_iff
+    (r := r) X.subcomplex (X.subcomplex_le s) (fun _ hu => X.subcomplex_mono hu.le)
+    (X.isPseudomanifold s).isPure).2 (X.mem_pseudomanifoldBoundary_iff s) σ
 
 /-- If the vertex `v` of the triangulation of `X` is a face of the subcomplex of `s`, a vertex `w`
 of a retriangulation `r` at the point `Pi.single v 1` is a face of the stratum subcomplex of `r`
