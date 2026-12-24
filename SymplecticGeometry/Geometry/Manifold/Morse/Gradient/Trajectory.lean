@@ -35,6 +35,8 @@ point (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
   (`SymplecticGeometry.mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow`);
 * the orbit of `z` meets each level `{f = c}` with `f b < c < f a` exactly once
   (`SymplecticGeometry.existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet`);
+  any orbit, between any two points or not, meets each level at most once
+  (`SymplecticGeometry.eq_of_mem_orbit_negGradientFlow_of_apply_eq`);
 * the action map `(t, z) ↦ (φ t z, z)` on `Wᵘ(a) ∩ Wˢ(b)`, with its subspace topology, is proper
   (`SymplecticGeometry.isProperMap_negGradientFlow_restrict_pair`);
 * the space of unparametrized trajectories from `a` to `b`, the quotient of `Wᵘ(a) ∩ Wˢ(b)` by
@@ -144,6 +146,19 @@ theorem existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet
     (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
     hf.continuous.continuousAt hf.continuous.continuousAt
     (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz) hz hc
+
+/-- **An orbit of the negative gradient flow meets a level at most once.** Two points of the orbit
+of `z` under the negative gradient flow of `f` with the same value of `f` are equal: `f` strictly
+decreases along an orbit that is not a rest point. -/
+theorem eq_of_mem_orbit_negGradientFlow_of_apply_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {p q : M} (hp : p ∈ (negGradientFlow g hf).orbit z)
+    (hq : q ∈ (negGradientFlow g hf).orbit z) (h : f p = f q) : p = q := by
+  obtain ⟨s, rfl⟩ := (Flow.mem_orbit_iff _).1 hp
+  obtain ⟨t, rfl⟩ := (Flow.mem_orbit_iff _).1 hq
+  by_cases hmove : ∃ u, negGradientFlow g hf u z ≠ z
+  · rw [(strictAnti_negGradientFlow g hf hmove).injective h]
+  · push Not at hmove
+    rw [hmove s, hmove t]
 
 /-- **Time translation on trajectories is a proper action.** For distinct points `a` and `b`, the
 action map `(t, z) ↦ (φ t z, z)` of the negative gradient flow `φ` of `f` on `Wᵘ(a) ∩ Wˢ(b)`,
