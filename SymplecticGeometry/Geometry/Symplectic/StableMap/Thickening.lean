@@ -32,8 +32,12 @@ the perturbation of `e α` is pulled back along `φ α`
 (`SymplecticGeometry.CurveChart.pullback`).
 It extends `SymplecticGeometry.StableMap.PresentedMap Jfam β A`, the structure of all these
 fields but the transversality of `u` to the divisors and the condition that the extra marks of
-each datum are the points sent into its divisor; a presented map has its points in the charts
-of the data (`PresentedMap.chartPoint`), and thickened maps use them through this extension.
+each datum are the points sent into its divisor. At each datum, a presented map holds one
+presentation of its curve in the chart (`SymplecticGeometry.CurveChart.Presentation`, of
+`StableMap/ChartPresentation.lean`, the structure of Pardon's data at a stable map), and
+`PresentedMap.marking`, `PresentedMap.b` and `PresentedMap.φ` abbreviate its fields. A presented
+map has its points in the charts of the data (`PresentedMap.chartPoint`), those of these
+presentations, and thickened maps use them through this extension.
 The isomorphisms of thickened maps are the arrows of the map groupoid between thickened maps with
 the same parameter and vectors that intertwine the `φ α`. As for
 `SymplecticGeometry.StableMap`, the groupoid is induced from the product of a discrete groupoid
@@ -163,9 +167,10 @@ variable {P : Type}
 /-- **A presented map** for a finite set `A` of thickening data, for a family `Jfam` of almost
 complex structures on `M` over `P`, in the class `β`: a smooth map `u` of class `β` from a
 prestable domain with `n` ordered marks (`SymplecticGeometry.StableMap.SmoothNodalMap`, which it
-extends), a parameter `p`, and for each datum `α ∈ A` a vector `e α` of its obstruction space, a
+extends), a parameter `p`, and for each datum `α ∈ A` a vector `e α` of its obstruction space and
+a presentation of the curve in the chart of `α` (`SymplecticGeometry.CurveChart.Presentation`): a
 marking `marking α` with `n + r α` labels whose first `n` points are the marks of the curve, a
-point `b α` of the base of its chart and an isomorphism `φ α` from the curve with `marking α` to
+point `b α` of the base of the chart and an isomorphism `φ α` from the curve with `marking α` to
 the fibre of the chart over `b α`, such that `u` solves the thickened equation.
 
 These are the fields of `SymplecticGeometry.StableMap.ThickenedMap` except that `u` need not be
@@ -259,18 +264,16 @@ theorem continuous_chartPoint (x : PresentedMap Jfam β A) (α : A) :
 /-- Every point of the fibre of the chart of `α` over `b α` is the point that the presented map
 assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
 theorem exists_chartPoint_eq (x : PresentedMap Jfam β A) (α : A) {p : α.val.chart.X}
-    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p := by
-  simpa only [chartPoint_eq, CurveChart.Presentation.chartPoint_def] using
-    α.val.chart.exists_pointOf_eq (x.φ α) hp
+    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p :=
+  (x.presentation α).exists_chartPoint_eq hp
 
 /-- Two points of the normalization have the same point in the chart of a datum exactly when
 they have the same image in the glued curve. -/
 theorem chartPoint_eq_chartPoint_iff (x : PresentedMap Jfam β A) (α : A)
     {w w' : Σ i, x.curve.X i} :
     x.chartPoint α w = x.chartPoint α w' ↔
-      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' := by
-  rw [chartPoint_eq, CurveChart.Presentation.chartPoint_def]
-  exact α.val.chart.pointOf_eq_pointOf_iff (x.φ α)
+      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' :=
+  (x.presentation α).chartPoint_eq_chartPoint_iff
 
 /-- **An ordered mark in the chart.** The point that a presented map `x` assigns in the chart of
 `α` to its `i`-th ordered mark is the value at `x.b α` of the section of the `i`-th ordered mark
@@ -278,9 +281,8 @@ of that chart. -/
 theorem chartPoint_marking_point_inl (x : PresentedMap Jfam β A) (α : A)
     (i : Fin n) :
     x.chartPoint α (x.curve.marking.point (.inl i)) =
-      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) := by
-  rw [α.val.chart.incl_markSection, chartPoint_def, ← x.marking_point_inl α i,
-    AuxiliaryIso.apply_inl]
+      α.val.chart.family.incl (α.val.chart.markSection (.inl i) (x.b α)) :=
+  (x.presentation α).chartPoint_marking_point_inl i
 
 /-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
 points of the normalization of a presented map have the same point in the chart of `α` and the
@@ -288,16 +290,15 @@ first is not a flag point, they are equal. -/
 theorem eq_of_chartPoint_eq (x : PresentedMap Jfam β A) (α : A)
     {w w' : Σ i, x.curve.X i} (hw : w ∉ flagPointSet x.curve.data)
     (h : x.chartPoint α w = x.chartPoint α w') : w = w' :=
-  eq_of_mk_eq_of_notMem_flagPointSet hw ((x.chartPoint_eq_chartPoint_iff α).mp h)
+  (x.presentation α).eq_of_chartPoint_eq hw h
 
 /-- The point that a presented map assigns to `z` in the chart of a datum lies in the smooth locus
 of the family of the chart exactly when `z` is not a flag point of the curve: `φ α` and the
 homeomorphism of the glued curve with the fibre both match the nodes. -/
 theorem chartPoint_mem_smoothLocus_iff (x : PresentedMap Jfam β A) (α : A)
     (z : Σ i, x.curve.X i) :
-    x.chartPoint α z ∈ α.val.chart.family.smoothLocus ↔ z ∉ flagPointSet x.curve.data := by
-  rw [chartPoint_def, α.val.chart.fibreHomeomorph_mk_mem_smoothLocus_iff,
-    AuxiliaryIso.apply_mem_flagPointSet_iff]
+    x.chartPoint α z ∈ α.val.chart.family.smoothLocus ↔ z ∉ flagPointSet x.curve.data :=
+  (x.presentation α).chartPoint_mem_smoothLocus_iff z
 
 /-- The image of the normalization of a presented map under the map and the points in the charts
 of the data, a compact subset of `M × ((α : A) → α.val.chart.X)`. -/

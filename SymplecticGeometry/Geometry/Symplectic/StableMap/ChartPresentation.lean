@@ -39,6 +39,9 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
 * `SymplecticGeometry.CurveChart.Presentation.proj_chartPoint`: these points lie over `b`.
 * `SymplecticGeometry.CurveChart.Presentation.continuous_chartPoint`: they depend continuously on
   the point of the normalization.
+* `SymplecticGeometry.CurveChart.Presentation.exists_chartPoint_eq`: every point of the fibre over
+  `b` is one of them, and `SymplecticGeometry.CurveChart.Presentation.chartPoint_eq_chartPoint_iff`:
+  two points of the normalization have the same point exactly when they are glued.
 * `SymplecticGeometry.CurveChart.Presentation.chartPoint_relabel`: relabelling does not change the
   points in the chart, and `SymplecticGeometry.CurveChart.Presentation.chartPoint_map_apply`:
   carrying a presentation along `e : C ≅ C'` moves them along `e`.
@@ -107,6 +110,39 @@ it. -/
 @[fun_prop]
 theorem continuous_chartPoint : Continuous d.chartPoint :=
   d.chartPoint_def ▸ c.continuous_pointOf d.φ
+
+/-- Every point of the fibre of the chart over `b` is the point that the presentation assigns to
+some point of the normalization: the converse of `proj_chartPoint`. -/
+theorem exists_chartPoint_eq {p : c.X} (hp : c.family.proj p = d.b) : ∃ w, d.chartPoint w = p :=
+  d.chartPoint_def ▸ c.exists_pointOf_eq d.φ hp
+
+/-- Two points of the normalization have the same point in the chart exactly when they have the
+same image in the glued curve. -/
+theorem chartPoint_eq_chartPoint_iff {w w' : Σ i, C.X i} :
+    d.chartPoint w = d.chartPoint w' ↔ (Quotient.mk _ w : GluedCurve C.data) = Quotient.mk _ w' :=
+  d.chartPoint_def ▸ c.pointOf_eq_pointOf_iff d.φ
+
+/-- **Off the nodes, the point in the chart determines the point of the normalization.** If two
+points of the normalization have the same point in the chart and the first is not a flag point,
+they are equal. -/
+theorem eq_of_chartPoint_eq {w w' : Σ i, C.X i} (hw : w ∉ flagPointSet C.data)
+    (h : d.chartPoint w = d.chartPoint w') : w = w' :=
+  eq_of_mk_eq_of_notMem_flagPointSet hw (d.chartPoint_eq_chartPoint_iff.mp h)
+
+/-- **An ordered mark in the chart.** The point that a presentation assigns to the `i`-th ordered
+mark of the curve is the value at `b` of the section of the `i`-th ordered mark of the chart. -/
+theorem chartPoint_marking_point_inl (i : Fin n) :
+    d.chartPoint (C.marking.point (.inl i)) = c.family.incl (c.markSection (.inl i) d.b) := by
+  rw [c.incl_markSection, chartPoint_def, pointOf_def, ← d.marking_point_inl i,
+    AuxiliaryIso.apply_inl]
+
+/-- The point that a presentation assigns to `w` lies in the smooth locus of the family of the
+chart exactly when `w` is not a flag point of the curve: `φ` and the homeomorphism of the glued
+curve with the fibre both match the nodes. -/
+theorem chartPoint_mem_smoothLocus_iff (w : Σ i, C.X i) :
+    d.chartPoint w ∈ c.family.smoothLocus ↔ w ∉ flagPointSet C.data := by
+  rw [chartPoint_def, pointOf_def, c.fibreHomeomorph_mk_mem_smoothLocus_iff,
+    AuxiliaryIso.apply_mem_flagPointSet_iff]
 
 /-! ### Rigidity -/
 
