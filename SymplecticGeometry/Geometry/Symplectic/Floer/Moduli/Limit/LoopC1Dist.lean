@@ -42,7 +42,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   `TendstoLoopC1.comp_neg_fst` turns convergence as `s → +∞` into that of the reflected cylinder
   as `s → -∞`.
 * `tendsto_of_tendstoUniformlyOn_loopC1Dist`, `TendstoLoopC1.tendsto`: this convergence, in one
-  chart or in the charts at all the points of `x`, makes `u (s, t)` tend to `x t₀` as `t → t₀`.
+  chart or in the charts at all the points of `x`, makes `u (s, t)` tend to `x t₀` as `t → t₀`;
+  so in a Hausdorff space the continuous limit loop is unique (`TendstoLoopC1.unique`).
 * `tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist`, `TendstoLoopC1.tendsto_tangentBundle`:
   for a `C¹` cylinder and a `C¹` loop, it also makes the velocity of `u (s, ·)` at `t` tend to
   that of `x` at `t₀`, in the tangent bundle. The velocity of a curve is read in the chart at
@@ -218,6 +219,14 @@ theorem TendstoLoopC1.tendsto {I : ModelWithCorners ℝ E H} {l : Filter ℝ}
     Tendsto u (l ×ˢ 𝓝 t₀) (𝓝 (x t₀)) := by
   obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
   exact tendsto_of_tendstoUniformlyOn_loopC1Dist hρ hx hsrc hconv
+
+/-- **The `C¹` limit of the loops of a cylinder is unique**: if the loops `u (s, ·)` converge to
+two continuous loops `x` and `y` in `C¹` in local charts, along a nontrivial filter, in a Hausdorff
+space, then `x = y`. -/
+theorem TendstoLoopC1.unique [T2Space M] {I : ModelWithCorners ℝ E H} {l : Filter ℝ} [l.NeBot]
+    {y : ℝ → M} (hx : TendstoLoopC1 I u x l) (hy : TendstoLoopC1 I u y l) (hxc : Continuous x)
+    (hyc : Continuous y) : x = y :=
+  funext fun _ ↦ tendsto_nhds_unique (hx.tendsto hxc.continuousAt) (hy.tendsto hyc.continuousAt)
 
 open scoped Manifold Topology
 open TauCeti TauCeti.Manifold

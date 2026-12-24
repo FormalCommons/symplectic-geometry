@@ -34,6 +34,11 @@ variation of `x` is a covariant one, which depends on the connection. This file 
 * `ThickenedTrajectory.contMDiff_cylinderFrozenField`: the field is smooth, by
   `ThickeningDatum.contMDiff_cylinderPerturbation_tangentBundle` and
   `TauCeti.SmoothAlmostComplexStructure.contMDiff_apply`;
+* `ThickenedTrajectory.eventually_cylinderFrozenField_eq_zero_atTop`,
+  `ThickenedTrajectory.eventually_cylinderFrozenField_eq_zero_atBot`: the field, as a linear map
+  of `e`, is zero at `(s, t)` for `s` large and for `s` small enough, since the perturbation terms
+  vanish near the ends of the cylinder
+  (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`);
 * `ThickenedTrajectory.cylinderFrozenDeriv`: the covariant derivative, for a connection `cov`, of
   the field at the vectors `x.e` at the point `x.u (x.domain.cylinderPoint i z)`;
 * `ThickenedTrajectory.alongCurve_cylinderFrozen_variation`: along a variation `v` of `x`, the
@@ -160,6 +165,32 @@ theorem mdifferentiableAt_cylinderFrozenField (e : ∀ α : A, α.val.2.E) (y : 
     MDifferentiableAt I I.tangent
       (fun y : M ↦ (⟨y, x.cylinderFrozenField i z e y⟩ : TangentBundle I M)) y :=
   (x.contMDiff_cylinderFrozenField i z e y).mdifferentiableAt (by simp)
+
+/-- **The frozen perturbation field on a cylinder vanishes near the end `s → +∞`.** For `s`
+large, the field at the point with coordinates `(s, t)` is zero for every `t`, as a linear map of
+the vectors of the obstruction spaces: every perturbation term of a datum vanishes there, for all
+vectors and maps (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`), and there are
+finitely many data. -/
+theorem eventually_cylinderFrozenField_eq_zero_atTop :
+    ∀ᶠ s in atTop, ∀ t, x.cylinderFrozenField i (s, t) = 0 := by
+  filter_upwards [eventually_all.2 fun α : A ↦
+    α.val.2.eventually_cylinderPerturbation_eq_zero_atTop (x.start_lt_stop α)
+      (x.marking_point_inl α) (x.φ α) i] with s hs t
+  refine LinearMap.ext fun e ↦ funext fun y ↦ ?_
+  simp [hs _ t]
+
+/-- **The frozen perturbation field on a cylinder vanishes near the end `s → -∞`.** For `s`
+small enough, the field at the point with coordinates `(s, t)` is zero for every `t`, as a linear
+map of the vectors of the obstruction spaces: every perturbation term of a datum vanishes there,
+for all vectors and maps (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atBot`), and
+there are finitely many data. -/
+theorem eventually_cylinderFrozenField_eq_zero_atBot :
+    ∀ᶠ s in atBot, ∀ t, x.cylinderFrozenField i (s, t) = 0 := by
+  filter_upwards [eventually_all.2 fun α : A ↦
+    α.val.2.eventually_cylinderPerturbation_eq_zero_atBot (x.start_lt_stop α)
+      (x.marking_point_inl α) (x.φ α) i] with s hs t
+  refine LinearMap.ext fun e ↦ funext fun y ↦ ?_
+  simp [hs _ t]
 
 /-- **The covariant derivative of the frozen perturbation field in the target point.** For a
 connection `cov` on `TM`, the covariant derivative of the frozen perturbation field
