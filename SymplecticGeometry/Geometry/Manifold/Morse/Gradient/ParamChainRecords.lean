@@ -58,6 +58,25 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   `P (0, s, v₀)` broken along the trajectory, the value of the chain at a level is the point of
   the broken trajectory on that level. This chain is the value of the homeomorphism of
   `BoxChainData.exists_homeomorph_brokenEndChains` at `(0, ι y₀, v₀)`.
+* `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace`: under the
+  hypotheses of `exists_brokenTrajectory_chainOrbits`, from `p` to `r ≠ p`, the points of the
+  chain on levels strictly between `f r` and `f p` that are not critical values lie in
+  `Flow.brokenTrajectorySpace`. The steps are
+  `SymplecticGeometry.BoxChainData.exists_mem_chainOrbits_apply_eq` (such a level meets the
+  orbits of the chain) and
+  `SymplecticGeometry.BoxChainData.mem_brokenTrajectorySpace_of_mem_chainOrbits` (any family of
+  points of these orbits on the levels lies in that space).
+* `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains`:
+  the same for a chain of `BoxChainData.pieceChains` whose pieces of nonzero box parameter are
+  pieces of their boxes and whose pieces of box parameter `0` break at the critical point of
+  their box, between its ends `xs'` and `ye'`: the critical point of the first box if the chain is
+  broken there (`bs`) and a point `xs` whose unstable set it starts in otherwise, and likewise at
+  the last box. At a broken end the chain does not start in the unstable set of `xs'`; the proof
+  replaces its first entrance point by `D.c 1`, or its last exit point by `D.c (n + 1)`, which
+  changes the orbits of the chain only above `f xs'` or below `f ye'`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace`:
+  the corollary for the values of the homeomorphism of
+  `BoxChainData.exists_homeomorph_brokenEndChains`, from the properties that theorem returns.
 
 ## References
 
@@ -475,7 +494,7 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace {c : Chains M n}
       (negGradientFlow g hf).brokenTrajectorySpace f lv p r :=
   D.mem_brokenTrajectorySpace_of_mem_chainOrbits hT hcrit hpiece hp hr hpr hlv fun i ↦
     D.chainLevelPoints_spec (D.exists_mem_chainOrbits_apply_eq hT hcrit hpiece hp hr
-      (Ioo_subset_Icc_self i.2) (hlv i))
+      (Ioo_subset_Icc_self i.property) (hlv i))
 
 /-- **The point on a level of a chain along a broken trajectory.** Let `c` be a chain through
 `n + 1` boxes along any piece sets (`BoxChainData.pieceChains`), so that each entrance point is the
@@ -653,13 +672,13 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
   refine D.mem_brokenTrajectorySpace_of_mem_chainOrbits hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr hne
     hlv fun i ↦ ?_
   obtain ⟨m, hm, hfm⟩ := D.exists_mem_chainOrbits_apply_eq hĉT (fun j ↦ hcrit j) hĉpiece hĉp hĉr
-    (Ioo_subset_Icc_self i.2) (hlv i)
+    (Ioo_subset_Icc_self i.property) (hlv i)
   obtain ⟨hmem, hfw⟩ := D.chainLevelPoints_spec (a := f (cond be (D.c (n + 1)) ye))
     (b := f (cond bs (D.c 1) xs)) (i := i) ⟨m, hsub hm, hfm⟩
   refine ⟨?_, hfw⟩
   -- A point of the orbits of `c` on the level is not in the stable set of `xs'`, where `f` is
   -- at least `f xs'`, nor in the unstable set of `ye'`, where `f` is at most `f ye'`.
-  have hlt := i.2
+  have hlt := i.property
   have hns : ∀ m' ∈ φ.stableSet (cond bs (D.c 1) xs), f m' = lv i → False := fun m' hm' he ↦ by
     have := Flow.le_of_mem_stableSet_of_antitone hm' hf.continuous.continuousAt
       (antitone_negGradientFlow g hf m')
@@ -758,6 +777,71 @@ theorem IsGluingTower.chainLevelPoints_eq_of_mem_orbit
     (hlast ▸ Flow.mem_orbit_self _ _) hy₀ (fun j hj ↦ ⟨hx j hj, Flow.mem_stableSet.2 (hx' j hj)⟩)
     hv₀ hcc hlv hp hfp
 
+
+/-- **The chains of the ends record broken trajectories between the ends.** Let `P` be the chart
+through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the data `D'` of `D`
+with the fields `ρ₀`, `r` and `T`, whose maps `Φ j` read the flow in their boxes and whose boxes
+sit at critical points. Let `e` be a map from `[0, a] ^ k × (S × K)`, with `a` at most the size of
+the cube and `K` in the closed ball of radius `r n`, to the chains of the ends
+`D'.brokenEndChains G bs be a K`, with the properties that
+`BoxChainData.exists_homeomorph_brokenEndChains` gives its homeomorphism, and let these chains
+start in the unstable set of `xs` when `bs` is false and leave the last box in the stable set of
+`ye` when `be` is false. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise,
+`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise, and let `xs' ≠ ye'`. If no level of `lv`
+strictly between `f ye'` and `f xs'` is a critical value of `f`, then for every `q` the points of
+the chain `e q` on these levels lie in the space of broken trajectories from `xs'` to `ye'`. -/
+theorem IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
+    (hΦ : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
+    (hk : n + 1 = bs.toNat + k + be.toNat) {a : ℝ} (ha : a ≤ a₀) {K : Set (D.B n).unstable}
+    (hK : K ⊆ closedBall 0 (r n)) {xs ye : M}
+    (hends : ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs
+        be a K,
+      (bs = false → c.1 ∈ (negGradientFlow g hf).unstableSet xs) ∧
+      (be = false → (c.2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye))
+    (e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K)
+    (he : ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
+      (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
+      (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
+        (e q : Chains M (n + 1)).2.2 i ∈
+          ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).segmentPieces i
+          (Γ i (e q : Chains M (n + 1)).1
+            (fun l : Fin i ↦ Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
+            (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
+            (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
+          univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
+      ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
+        ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+          ((e q : Chains M (n + 1)).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)))
+    (hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye)
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
+    D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) ∈
+      (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (D.c 1) xs)
+        (cond be (D.c (n + 1)) ye) := by
+  obtain ⟨hP, hpar, hseg, hzero⟩ := he q
+  have hmem := (e q).property
+  obtain ⟨-, hτ, hbs, hbe, -⟩ := mem_brokenEndChains_iff _ |>.1 hmem
+  have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
+    hpar ▸ hτ i (mem_univ i)
+  have hq : (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
+      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)) :=
+    ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
+  have hpc := ht.isGluingChart.isParamChart.mem_paramChains _ hq
+  rw [← hP] at hpc
+  have hle := ht.isGluingChart.le_one
+  refine BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) hΦ hpc
+    (fun j ↦ hcrit j (by omega)) (fun i hi ↦ ?_) (fun i hi ↦ (hzero i).1 (hpar ▸ hi)) hbs hbe
+    (hends _ hmem).1 (hends _ hmem).2 hne hlv
+  have hpos : 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i :=
+    lt_of_le_of_ne (hτ' i).1 fun h0 ↦ hi (by rw [hpar]; exact h0.symm)
+  exact ⟨_, univ, _, neg_nonneg.2 (Real.log_nonpos hpos.le ((hτ' i).2.trans (ha.trans hle))),
+    hseg i hpos⟩
 end GluingTower
 
 end BoxChainData
