@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Presen
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintHomeomorph
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import TauCeti.Topology.ContinuousOn.Extension
 
@@ -49,9 +48,9 @@ data is not empty (`SymplecticGeometry.StableMap.ThickenedMap.finite_aut`).
   part, and the unique point of the obstruction space.
 * `SymplecticGeometry.StableMap.GraphDatum.toPresentedMap d`: the presented map over `{δ₀}` with
   the smooth nodal map and the parameter of `x`, the presentation `d` of its curve in `c`, and
-  the vector `0`. Its equation is the pseudoholomorphy of `x`, as for
-  `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`; here `h` comes from the stability of
-  the fibres of `c` (`IsStableDomainCurve.two_lt_two_mul_add_add`).
+  the vector `0`: the presented map `SymplecticGeometry.StableMap.PresentedMap.ofStableMap` of
+  `x` for `d`, which `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap` also extends; here
+  `h` comes from the stability of the fibres of `c` (`IsStableDomainCurve.two_lt_two_mul_add_add`).
 * `SymplecticGeometry.StableMap.PresentedMap.toThickenedMap`: the thickened map over `{δ}` with
   the smooth nodal map and the parameter of a presented map whose perturbation terms vanish,
   a given marking, point of the base and isomorphism, and the vector `0`.
@@ -150,39 +149,33 @@ variable {x : StableMap Jfam g n β} {c} (d : GraphDatum x c)
 in a chart `c`, the presented map over the one datum `Datum.ofPerturbationForms ∅ h c Fin.elim0`,
 whose chart is `c` and whose perturbation vanishes, with the smooth nodal map and the parameter of
 `x`, the marking, point of the base and isomorphism to the fibre of `d`, and the vector `0`. Here
-`h` comes from the stability of the fibre of `c` over `d.b`; its equation is the
-pseudoholomorphy of `x`. -/
+`h` comes from the stability of the fibre of `c` over `d.b`. It is `PresentedMap.ofStableMap` for
+the presentation `d` at the one datum. -/
 -- Exposed, as `ThickenedMap.ofStableMap` is, so that the curve of the presented map is that of
 -- `x` in the types of its fields.
 @[expose] def toPresentedMap :
     PresentedMap Jfam β (singleton (Datum.ofPerturbationForms (∅ : Divisor I M)
       (c.isStableDomainCurve_fibre d.b).two_lt_two_mul_add_add c Fin.elim0) :
-        Finset (Datum I M g n)) where
-  toSmoothNodalMap := x.toSmoothNodalMap
-  p := x.p
-  e _ := 0
-  presentation := uniqueElim (by exact d)
-  delbar_add_sum_eq_zero z := by
-    simp only [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, Finset.sum_const_zero,
-      add_zero, x.isPrestableMap.delbar_eq_zero z, ContinuousLinearMap.toLinearMap_zero]
+        Finset (Datum I M g n)) :=
+  PresentedMap.ofStableMap x _ (uniqueElim (by exact d))
 
 @[simp]
 theorem toPresentedMap_toSmoothNodalMap : d.toPresentedMap.toSmoothNodalMap = x.toSmoothNodalMap :=
-  (rfl)
+  PresentedMap.ofStableMap_toSmoothNodalMap ..
 
 @[simp]
 theorem toPresentedMap_p : d.toPresentedMap.p = x.p :=
-  (rfl)
+  PresentedMap.ofStableMap_p ..
 
 @[simp]
 theorem toPresentedMap_e : d.toPresentedMap.e = 0 :=
-  (rfl)
+  funext fun _ ↦ PresentedMap.ofStableMap_e ..
 
 /-- The presentation of the curve of `d.toPresentedMap` in the chart of its datum is `d`. -/
 @[simp]
 theorem toPresentedMap_presentation_mk :
     d.toPresentedMap.presentation ⟨_, Finset.mem_singleton_self _⟩ = d :=
-  (rfl)
+  PresentedMap.ofStableMap_presentation ..
 
 /-- **The graph of the presented map of a datum** is the image of the graph of the datum under
 `chartGraphHomeomorph`. -/
@@ -395,8 +388,10 @@ theorem exists_continuousAt_toThickenedMap
       (t.fibreMap ⟨(⟨⟨_, hpos _ p.property.1⟩, hOt _ p.property.1⟩, p.val.2.2 γ₀), p.property.2⟩))
   have hΨ : Continuous Ψ :=
     (continuous_fst.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-      ((Homeomorph.continuous _).comp (thickened.continuous_fibreMap_b_toPresented γ₀ t
-        (continuous_b γ₀) (continuousOn_pi.mpr hζc) hpos hOt))
+      ((Homeomorph.continuous _).comp (t.continuous_fibreMap_comp (continuous_b γ₀)
+        (continuousOn_pi.mpr hζc) hpos hOt
+        (fun q : M × ((a : A) → a.val.chart.X) ↦ q.2 γ₀)
+        ((continuous_apply γ₀).comp continuous_snd)))
   let Ψ' := Function.curry (Function.extend Subtype.val Ψ fun _ ↦
     Classical.choice (Y y₀ hy₀O).toPresentedMap.nonempty_prod_pi)
   have hΨ' : ContinuousOn (Function.uncurry Ψ') S := by
