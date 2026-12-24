@@ -20,7 +20,8 @@ element `δ` of the group with `δ • b = b'`, followed by the transport along 
 `CurveChart.exists_smul_fibreHomeomorph_eq`, since an arrow from the curve over `b` to the curve
 over `b'` is determined by where it sends the points of the total space (`CurveChart.hom_ext`).
 For the unit of the group, `CurveChart.fibreIso_one_comp_eqToHom` says that the arrow is the
-identity, and `CurveChart.perm_stabilizerToAut` says that `stabilizerToAut b γ` permutes the
+identity, `CurveChart.fibreIso_mul_comp_eqToHom` says that these arrows are multiplicative, and
+`CurveChart.perm_stabilizerToAut` says that `stabilizerToAut b γ` permutes the
 auxiliary marks as `fibreIso γ b` does. An arrow that sends each point of the fibre over `b` to
 itself in the total space is an identity, read through `eqToHom`
 (`CurveChart.exists_eq_eqToHom_of_fibreHomeomorph`).
@@ -66,6 +67,16 @@ theorem fibreIso_one_comp_eqToHom (b : c.B) :
     c.fibreIso 1 b ≫ eqToHom (congrArg c.fibre (one_smul c.Γ b)) = 𝟙 (c.fibre b) := by
   simpa [stabilizerToAut_def, AuxiliaryAut.one_def, ← AuxiliaryMarkedCurve.id_def] using
     map_one (c.stabilizerToAut b)
+
+/-- **The arrows of the group are multiplicative**: `fibreIso (γ * δ) b`, followed by the
+transport along `(γ * δ) • b = γ • δ • b`, is `fibreIso δ b` followed by `fibreIso γ (δ • b)`. -/
+theorem fibreIso_mul_comp_eqToHom (γ δ : c.Γ) (b : c.B) :
+    c.fibreIso (γ * δ) b ≫ eqToHom (congrArg c.fibre (mul_smul γ δ b)) =
+      c.fibreIso δ b ≫ c.fibreIso γ (δ • b) :=
+  c.hom_ext fun z ↦ by
+    simp only [AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
+      Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply, c.coe_fibreHomeomorph_eqToHom,
+      ← c.smul_fibreHomeomorph, mul_smul]
 
 /-- The automorphism `stabilizerToAut b γ` permutes the auxiliary marks as `fibreIso γ b`
 does. -/

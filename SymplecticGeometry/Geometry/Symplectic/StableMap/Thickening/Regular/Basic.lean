@@ -96,13 +96,13 @@ theorem isPointwiseTerm_complexAntilinearPart_pullback (e : α.E) :
 
 /-- The pointwise terms of `Datum.pullbackPerturbation`, written with the continuous operator
 `complexAntilinearPartContinuousLinearMap`, are the antilinear parts of the pullbacks. -/
-private theorem complexAntilinearPartContinuousLinearMap_pullbackₗ_apply (z : Σ i, X i) (y : M)
-    (e : α.E) :
+private theorem complexAntilinearPartContinuousLinearMap_perturbationPullbackₗ_apply
+    (z : Σ i, X i) (y : M) (e : α.E) :
     ((complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).toEndomorphism z.2)
         (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
-      α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
-        α.perturbation) e = LinearMap.toContinuousLinearMap
+      α.chart.perturbationPullbackₗ α.perturbation φ (fun _ ↦ y) z) e =
+    LinearMap.toContinuousLinearMap
       (complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
           z.2).toLinearMap
@@ -110,9 +110,10 @@ private theorem complexAntilinearPartContinuousLinearMap_pullbackₗ_apply (z : 
         (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ y) z)) := by
   refine (J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _).trans ?_
   congr 2
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-    LinearMap.coe_toContinuousLinearMap]
-  exact (LinearMap.comp_apply _ _ e).trans (α.chart.pullbackₗ_apply φ _ z _)
+  -- `exact` sees through `LinearMap.comp_apply` and `LinearMap.toContinuousLinearMap`, which
+  -- `rw` and `simp` do not rewrite here: the composite is typed with `ℂ →ₗ[ℝ] F` in place of
+  -- the tangent spaces.
+  exact α.chart.perturbationPullbackₗ_apply α.perturbation φ _ z e
 
 /-- **The perturbation term of a datum along an isomorphism** `φ` from a marked curve to a fibre
 of its chart, with parameters in the obstruction space `α.E`: its value at a map `u`, a point `z`
@@ -120,18 +121,18 @@ and a vector `e` is the antilinear part, for the complex structure of the compon
 `J` at `u z`, of the pullback of the perturbation of `e` along `φ`
 (`Datum.pullbackPerturbation_toFun_apply`). It is the perturbation term of the pointwise terms of
 `Datum.isPointwiseTerm_complexAntilinearPart_pullback`, which are linear in `e`
-(`Perturbation.ofPointwiseLinear`), as the composite of the perturbation, `CurveChart.pullbackₗ` at
-the constant map and the antilinear part (`TauCeti.complexAntilinearPartContinuousLinearMap`). -/
+(`Perturbation.ofPointwiseLinear`), as the composite of `CurveChart.perturbationPullbackₗ` for the
+perturbation at the constant map and the antilinear part
+(`TauCeti.complexAntilinearPartContinuousLinearMap`). -/
 def pullbackPerturbation : Perturbation X α.E J :=
   Perturbation.ofPointwiseLinear (T := fun z y ↦
     (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).toEndomorphism z.2)
         (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
-      α.chart.pullbackₗ φ (fun _ ↦ y) z ∘ₗ (α.chart.perturbationForms I M).subtype ∘ₗ
-        α.perturbation)
+      α.chart.perturbationPullbackₗ α.perturbation φ (fun _ ↦ y) z)
     fun e ↦ by
       convert α.isPointwiseTerm_complexAntilinearPart_pullback J φ e using 3 with z y
-      exact α.complexAntilinearPartContinuousLinearMap_pullbackₗ_apply J φ z y e
+      exact α.complexAntilinearPartContinuousLinearMap_perturbationPullbackₗ_apply J φ z y e
 
 /-- The value of the perturbation term of a datum along `φ`: the antilinear part, for the complex
 structure of the component of `z` and for `J (u z)`, of the pullback of the perturbation of `e`
@@ -146,7 +147,7 @@ theorem pullbackPerturbation_toFun_apply (u : (Σ i, X i) → M) (z : Σ i, X i)
         (α.chart.pullback (α.perturbation e).val φ u z)) := by
   rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply,
     α.chart.pullback_eq_pullback_const (α.perturbation e).val φ u z]
-  exact α.complexAntilinearPartContinuousLinearMap_pullbackₗ_apply J φ z (u z) e
+  exact α.complexAntilinearPartContinuousLinearMap_perturbationPullbackₗ_apply J φ z (u z) e
 
 end Datum
 
