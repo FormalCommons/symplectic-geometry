@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.CategoryTheory.Limits.HasLimits
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 public import SymplecticGeometry.CategoryTheory.Limits.Types.ColimitTypeFiltered
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 
 /-!
 # The filtered colimit of MF-sets is a colimit
@@ -39,6 +40,15 @@ indices into the colimit of the sequence
 (`SymplecticGeometry.MFSet.filteredColimitι_ofSequence_map_injective`). That sequence is indexed
 by `ULift ℕ`, so that it is a diagram of MF-sets in every universe.
 
+Along morphisms injective on indices, a morphism from an MF-set with finitely many indices to the
+filtered colimit factors through a term of the diagram
+(`SymplecticGeometry.MFSet.exists_comp_filteredColimitι_eq`): its finitely many image indices
+are images of indices of a single term
+(`SymplecticGeometry.MFSet.exists_forall_mem_range_filteredColimitι_map`), and a morphism whose
+indices lie in the range of a morphism injective on indices factors through it
+(`SymplecticGeometry.MFSet.exists_comp_eq_of_injective`). The same holds for the colimit of a
+sequence (`SymplecticGeometry.MFSet.exists_comp_filteredColimitι_ofSequence_eq`).
+
 Pardon uses such colimits, along injections, to build saturated MF-sets [Pardon2016, §8.7].
 
 ## Main definitions
@@ -58,6 +68,11 @@ Pardon uses such colimits, along injections, to build saturated MF-sets [Pardon2
   the morphisms into the filtered colimit are injective on indices.
 * `SymplecticGeometry.MFSet.filteredColimitι_ofSequence_map_injective`: the same for the colimit of
   a sequence of morphisms injective on indices.
+* `SymplecticGeometry.MFSet.exists_comp_filteredColimitι_eq`: along morphisms injective on
+  indices, a morphism from an MF-set with finitely many indices to the filtered colimit factors
+  through a term of the diagram.
+* `SymplecticGeometry.MFSet.exists_comp_filteredColimitι_ofSequence_eq`: the same for the colimit
+  of a sequence of morphisms injective on indices.
 
 ## References
 
@@ -246,6 +261,33 @@ theorem filteredColimitι_map_injective
     (fun _ _ f x y hxy => hF f ?_) j h
   rwa [Functor.comp_map, indexFunctor_map_apply, indexFunctor_map_apply] at hxy
 
+variable {F} in
+/-- In a filtered diagram of MF-sets, finitely many indices of the filtered colimit are images of
+indices of a single term of the diagram. -/
+theorem exists_forall_mem_range_filteredColimitι_map {α : Type*} [Finite α]
+    (x : α → (filteredColimit F).ι) :
+    ∃ j, ∀ a, x a ∈ Set.range (filteredColimitι F j).map := by
+  classical
+  have := Fintype.ofFinite α
+  obtain ⟨k, hk⟩ :=
+    IsFiltered.sup_objs_exists (Finset.univ.image fun a => (colimitRep F (x a)).1)
+  refine ⟨k, fun a => ?_⟩
+  obtain ⟨f⟩ := hk (Finset.mem_image_of_mem _ (Finset.mem_univ a))
+  refine ⟨(F.map f).map (colimitRep F (x a)).2, ?_⟩
+  rw [← comp_map, map_comp_filteredColimitι, filteredColimitι_map, ιColimitType_colimitRep]
+
+variable {F} in
+/-- In a filtered diagram of MF-sets whose morphisms are injective on indices, a morphism from an
+MF-set with finitely many indices to the filtered colimit factors through the morphism
+`SymplecticGeometry.MFSet.filteredColimitι` from some term of the diagram. -/
+theorem exists_comp_filteredColimitι_eq
+    (hF : ∀ ⦃j k : J⦄ (f : j ⟶ k), Function.Injective (F.map f).map) {X : MFSet.{u}}
+    [Finite X.ι] (φ : X ⟶ filteredColimit F) :
+    ∃ (j : J) (g : X ⟶ F.obj j), g ≫ filteredColimitι F j = φ := by
+  obtain ⟨j, hj⟩ := exists_forall_mem_range_filteredColimitι_map φ.map
+  obtain ⟨g, hg⟩ := exists_comp_eq_of_injective _ (filteredColimitι_map_injective hF j) φ hj
+  exact ⟨j, g, hg⟩
+
 end FilteredColimit
 
 section Sequence
@@ -277,6 +319,18 @@ theorem filteredColimitι_ofSequence_map_injective (hf : ∀ n, Function.Injecti
       (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩).map :=
   filteredColimitι_map_injective
     (fun _ _ g => by rw [Functor.comp_map]; exact ofSequence_map_injective f hf _) _
+
+/-- For a sequence of morphisms of MF-sets that are injective on indices, a morphism from an
+MF-set with finitely many indices to the colimit of the sequence factors through the morphism
+from some term of the sequence. -/
+theorem exists_comp_filteredColimitι_ofSequence_eq (hf : ∀ n, Function.Injective (f n).map)
+    {X : MFSet.{u}} [Finite X.ι]
+    (φ : X ⟶ filteredColimit (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f)) :
+    ∃ (n : ℕ) (g : X ⟶ Y n), g ≫ filteredColimitι
+      (ULift.orderIso.{u, 0}.equivalence.functor ⋙ Functor.ofSequence f) ⟨n⟩ = φ := by
+  obtain ⟨⟨n⟩, g, hg⟩ := exists_comp_filteredColimitι_eq
+    (fun _ _ g => by rw [Functor.comp_map]; exact ofSequence_map_injective f hf _) φ
+  exact ⟨n, g, hg⟩
 
 end Sequence
 
