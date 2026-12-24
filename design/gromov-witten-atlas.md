@@ -1749,7 +1749,7 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
    thickened equation holds since `delbar (Jfam x.p) x.u = 0` (`x` is
    pseudoholomorphic) and the perturbation of `0` is `0`
    (`map_zero`, `CurveChart.pullback_zero`). Lemma there:
-   `ofStableMap_e`. In the new file
+   `ofStableMap_toPresentedMap`. In the new file
    `StableMap/Thickening/OfStableMap.lean` (imports
    `Thickening/FootprintMap.lean`): `ofStableMap_toStableMap` (its stable
    map is `x`), `ofStableMap_mem_kuranishiZeroSet` (its class lies in the

@@ -702,7 +702,7 @@ theorem isRegularAt_regPerturbation_ofStableMap [FiniteDimensional ℝ F] [T2Spa
           TangentBundle I M) := by
     rw [hu]
     exact x'.contMDiff_frozenPerturbation_toFun_comp (x.contMDiff i) e
-  have hx : x'.e = 0 := funext (ofStableMap_e x A hT m' hm₁ hm₂ b φ)
+  have hx : x'.e = 0 := funext fun α ↦ by simp [x']
   rw [hx]
   refine LinearizationSplitting.isRegularAt_of_codisjoint (d := x.curve.data) Atl p
     x.isPrestableMap.delbar_eq_zero hreg x.apply_fstPoint hp s hs fun σ hσ ↦ ?_

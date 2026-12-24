@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.Topology.PL.Product
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import TauCeti.Topology.PL.Simplicial
@@ -28,6 +29,17 @@ identified with the product of the realizations by
 coordinates go to their two marginals. A map that, in barycentric coordinates, pushes the weights
 forward along a map of vertices is linear there, hence piecewise linear
 (`OrderedTriangulation.isPLMap_of_mapDomain`): this gives the projections.
+
+If the barycentric coordinates of `x'` and `y'` are those of `x` and `y` pushed forward along
+monotone maps `φ` and `ψ` of vertices, those of `(x', y')` for the product triangulation are those
+of `(x, y)` pushed forward along `(a, b) ↦ (φ a, ψ b)`
+(`OrderedTriangulation.prod_e_symm_val_of_mapDomain`): the pushed-forward weights have the right
+marginals, their support is a face of the staircase product
+(`PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex`), so they are a point of the
+realization (`TauCeti.mem_standardGeometricComplex_space_iff`), and a point of the
+realization of the product is determined by its two marginals. This adapts the proof of Tau
+Ceti's `AbstractSimplicialComplex.exists_realization_orderedProd`, which builds a point of the
+realization of the staircase product from weights with given marginals in the same way.
 
 For ordered triangulations `s'` of `M'` and `t'` of `N'`, a pair `fun x => (f x, g x)` of
 piecewise-linear maps is piecewise linear into the product triangulation `s'.prod t'`
@@ -68,6 +80,8 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
   product are piecewise linear.
 * `OrderedTriangulation.symm_prod_e_val_eq_marginals`: the coordinates of the two factors of a
   point of a product are its image under the continuous linear map that takes the two marginals.
+* `OrderedTriangulation.prod_e_symm_val_of_mapDomain`: barycentric coordinates of a product are
+  natural in monotone maps of the vertices of the factors.
 * `OrderedTriangulation.IsPLMap.prodMk`: a pair of piecewise-linear maps is piecewise linear
   into the product triangulation.
 * `OrderedTriangulation.IsPLMap.prodMap`: a product of piecewise-linear maps is piecewise linear
@@ -197,6 +211,79 @@ theorem isPLMap_snd : (s.prod t).IsPLMap t Prod.snd :=
   isPLMap_of_mapDomain _ (symm_prod_e_snd_val s t)
 
 end Product
+
+/-! ### Products of maps given by monotone maps of vertices -/
+
+section VertexMapProd
+
+variable {M : Type u} {N : Type v} {M' : Type w} {N' : Type u'} [TopologicalSpace M]
+  [TopologicalSpace N] [TopologicalSpace M'] [TopologicalSpace N']
+
+/-- **Barycentric coordinates of a product are natural in monotone maps of vertices.** Let
+`φ : s.ι → s'.ι` and `ψ : t.ι → t'.ι` be monotone maps of vertices. If the barycentric
+coordinates of `x'` for `s'` are those of `x` for `s` pushed forward along `φ`, and those of `y'`
+for `t'` are those of `y` for `t` pushed forward along `ψ`, then the barycentric coordinates of
+`(x', y')` for `s'.prod t'` are those of `(x, y)` for `s.prod t`, pushed forward along the map
+`(a, b) ↦ (φ a, ψ b)` of lexicographically ordered pairs. -/
+theorem prod_e_symm_val_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {s' : OrderedTriangulation M'} {t' : OrderedTriangulation N'} {φ : s.ι → s'.ι}
+    {ψ : t.ι → t'.ι} (hφ : Monotone φ) (hψ : Monotone ψ) {x : M} {y : N} {x' : M'} {y' : N'}
+    (hx : (s'.e.symm x').val = Finsupp.mapDomain φ (s.e.symm x).val)
+    (hy : (t'.e.symm y').val = Finsupp.mapDomain ψ (t.e.symm y).val) :
+    ((s'.prod t').e.symm (x', y')).val =
+      Finsupp.mapDomain (fun p => toLex (φ (ofLex p).1, ψ (ofLex p).2))
+        ((s.prod t).e.symm (x, y)).val := by
+  set Φ : s.ι ×ₗ t.ι → s'.ι ×ₗ t'.ι := fun p => toLex (φ (ofLex p).1, ψ (ofLex p).2)
+  set v := (s.prod t).e.symm (x, y)
+  set w : (s'.prod t').ι →₀ ℝ := Finsupp.mapDomain Φ v.val with hw_def
+  have hv := Realization.nonneg _ v
+  have hw : ∀ i, 0 ≤ w i := fun i => Finsupp.mapDomain_nonneg hv i
+  -- The two marginals of `w` are the coordinates of `x'` and of `y'`.
+  have hfst : Finsupp.mapDomain (fun q => (ofLex q).1) w = (s'.e.symm x').val := by
+    rw [hw_def, ← Finsupp.mapDomain_comp, hx, prod_e_symm_fst_val s t (x, y),
+      ← Finsupp.mapDomain_comp]
+    -- `(ofLex (Φ q)).1 = φ (ofLex q).1` holds by definition; `ofLex_toLex` does not fire,
+    -- since the vertex type of a product triangulation is `Lex` only after unfolding.
+    rfl
+  have hsnd : Finsupp.mapDomain (fun q => (ofLex q).2) w = (t'.e.symm y').val := by
+    rw [hw_def, ← Finsupp.mapDomain_comp, hy, prod_e_symm_snd_val s t (x, y),
+      ← Finsupp.mapDomain_comp]
+    rfl
+  -- The support of `w` is a face of the staircase product: its projections are the supports of
+  -- the coordinates of `x'` and `y'`, and `Φ` carries faces with such projections to faces.
+  have hface : w.support ∈ (s'.prod t').K := by
+    have h₁ := support_mem _ (s'.e.symm x')
+    have h₂ := support_mem _ (t'.e.symm y')
+    rw [← hfst, Finsupp.support_mapDomain_of_nonneg hw, hw_def,
+      Finsupp.support_mapDomain_of_nonneg hv, Finset.image_image] at h₁
+    rw [← hsnd, Finsupp.support_mapDomain_of_nonneg hw, hw_def,
+      Finsupp.support_mapDomain_of_nonneg hv, Finset.image_image] at h₂
+    have hvK : v.val.support ∈ s.K.toPreAbstractSimplicialComplex.orderedProdLex
+        t.K.toPreAbstractSimplicialComplex := by
+      rw [← orderedProdLex_toPreAbstractSimplicialComplex, mem_toPreAbstractSimplicialComplex]
+      exact support_mem _ v
+    rw [hw_def, Finsupp.support_mapDomain_of_nonneg hv, prod_K,
+      ← mem_toPreAbstractSimplicialComplex, orderedProdLex_toPreAbstractSimplicialComplex]
+    refine PreAbstractSimplicialComplex.image_prodMap_mem_orderedProdLex hφ hψ hvK ?_ ?_
+    -- The projections of `Φ` agree with `φ` and `ψ` by definition, as in `hfst`.
+    · exact mem_toPreAbstractSimplicialComplex.mpr h₁
+    · exact mem_toPreAbstractSimplicialComplex.mpr h₂
+  have hsum : w.sum (fun _ r => r) = 1 := by
+    rw [hw_def, Finsupp.sum_mapDomain_index (fun _ => rfl) (fun _ _ _ => rfl)]
+    exact Realization.sum_eq_one _ v
+  -- The point of the product with coordinates `w` is `(x', y')`.
+  have hmem : w ∈ (standardGeometricComplex (s'.prod t').K).space :=
+    TauCeti.mem_standardGeometricComplex_space_iff.mpr ⟨hw, hsum, hface⟩
+  have hpt : (s'.prod t').e ⟨w, hmem⟩ = (x', y') := by
+    refine Prod.ext (s'.e.symm.injective (Subtype.ext ?_)) (t'.e.symm.injective (Subtype.ext ?_))
+    · rw [symm_prod_e_fst_val]
+      exact hfst
+    · rw [symm_prod_e_snd_val]
+      exact hsnd
+  rw [← hpt, Homeomorph.symm_apply_apply]
+  exact hw_def
+
+end VertexMapProd
 
 /-! ### Products of piecewise-linear maps -/
 
