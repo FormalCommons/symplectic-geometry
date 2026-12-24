@@ -127,4 +127,34 @@ theorem alongCurve_linearMap_apply_apply
   simp only [hΦ] at h
   rw [h, alongCurve_pullback cov γ (F (c t)) (hasMFDerivAt_curveVelocity hγ) (hF _)]
 
+omit [FiniteDimensional 𝕜 E] in
+/-- **A linear family of vector fields along a curve is differentiable.** Let `F` be a linear
+map from a finite-dimensional normed space `W` to the vector fields on `M`, each field `F e`
+differentiable at `γ t` as a section of the tangent bundle, let `γ` be a curve in `M`
+differentiable at `t`, and `c : 𝕜 → W` a curve differentiable at `t`. Then the coordinate
+reading of `r ↦ F (c r) (γ r)` in the trivialization at `γ t` is differentiable at `t`. -/
+theorem differentiableAt_sectionCoord_linearMap_apply_apply {γ : 𝕜 → M}
+    (F : W →ₗ[𝕜] ∀ y : M, TangentSpace I y) {c : 𝕜 → W} {t : 𝕜}
+    (hF : ∀ e, MDifferentiableAt I I.tangent
+      (fun y ↦ (⟨y, F e y⟩ : TangentBundle I M)) (γ t))
+    (hγ : MDifferentiableAt 𝓘(𝕜) I γ t) (hc : DifferentiableAt 𝕜 c t) :
+    DifferentiableAt 𝕜 (sectionCoord 𝕜 (F := E) γ (fun r ↦ F (c r) (γ r)) (γ t)) t := by
+  classical
+  set b := Module.finBasis 𝕜 W
+  -- Expand `c r` in the basis `b`: the field is a combination of the fields `F (b k)`.
+  have hexp : (fun r ↦ F (c r) (γ r)) =
+      fun r ↦ ∑ k, b.equivFunL (c r) k • F (b k) (γ r) := by
+    funext r
+    conv_lhs => rw [← b.sum_equivFun (c r)]
+    simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, Module.Basis.equivFunL_apply,
+      Module.Basis.equivFun_apply]
+  have hf (k : Fin (Module.finrank 𝕜 W)) :
+      DifferentiableAt 𝕜 (fun r ↦ b.equivFunL (c r) k) t :=
+    differentiableAt_pi.1 (b.equivFunL.differentiableAt.comp t hc) k
+  rw [hexp, sectionCoord_fun_sum]
+  refine DifferentiableAt.fun_sum fun k _ ↦ ?_
+  simpa only [sectionCoord_fun_smul] using (hf k).smul
+    ((differentiableAt_sectionCoord_iff _ _ hγ
+      (FiberBundle.mem_baseSet_trivializationAt' (γ t))).2 ((hF (b k)).comp t hγ))
+
 end CovariantDerivative
