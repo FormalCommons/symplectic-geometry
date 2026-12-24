@@ -49,8 +49,10 @@ For the product with the standard `1`-simplex `stdSimplex (Fin 2)` the coordinat
 `min (w v) (max 0 (τ - ∑ u > v, w u))` of `τ`, filled from the largest vertices downwards, and the
 lower vertex `(v, 0)` the rest of `w v`. These weights are nonnegative, have the marginals `w` and
 the weights of `t` (their upper parts telescope to `τ` by `Finset.sum_min_max_sub_sum_filter_lt`),
-and an upper vertex `(u, 1)` and a lower vertex `(v, 0)` of their support have `v ≤ u`, so the
-support is a chain; then the point is determined by its marginals
+and an upper vertex `(u, 1)` and a lower vertex `(v, 0)` of their support have `v ≤ u`, since
+every vertex above a vertex with a nonzero upper part is filled in full
+(`Finset.min_max_sub_sum_filter_lt_eq_of_lt`). So the support is a chain, and a face because
+its first projection is the support of `w`; then the point is determined by its marginals
 (`OrderedTriangulation.prod_e_symm_val_eq_of_marginals`). The total weight at the upper
 vertices is `τ`, the time coordinate of Tau Ceti's
 `AbstractSimplicialComplex.orderedCylinderRealizationHomeomorph`; the formula says how this
@@ -566,12 +568,10 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
   have hc₁ (v : s.ι) : c (toLex (v, (1 : Fin 2))) = y v := by simp [hc_def]
   have hc₀ (v : s.ι) : c (toLex (v, (0 : Fin 2))) = w v - y v := by simp [hc_def]
   have hw₀ (v : s.ι) : 0 ≤ w v := Realization.nonneg _ _ v
-  -- The sums over the support of `w` are sums over all vertices.
-  have hy (v : s.ι) : y v = min (w v) (max 0 (τ - ∑ u with v < u, w u)) := by
-    simp only [hy_def]
-    rw [Finset.sum_subset (Finset.filter_subset_filter _ (Finset.subset_univ w.support))
-      fun u hu hu' => Finsupp.notMem_support_iff.mp fun h =>
-        hu' (Finset.mem_filter.mpr ⟨h, (Finset.mem_filter.mp hu).2⟩)]
+  -- The part `y v` vanishes off the support of `w`.
+  have hy_zero (v : s.ι) (hv : w v = 0) : y v = 0 := by
+    simp only [hy_def, hv]
+    exact min_eq_left (le_max_left _ _)
   have hy₀ (v : s.ι) : 0 ≤ y v := le_min (hw₀ v) (le_max_left _ _)
   have hyw (v : s.ι) : y v ≤ w v := min_le_left _ _
   have hc_nonneg (p : s.ι ×ₗ Fin 2) : 0 ≤ c p := by
@@ -590,9 +590,12 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
   have hτ₁ : τ ≤ 1 := by
     have h₀ : 0 ≤ t.weights 0 := t.nonneg 0
     linarith
+  -- A sum over the support of `w` of a function that vanishes off it is a sum over all vertices.
+  have hsum_supp (g : s.ι → ℝ) (hg : ∀ v, w v = 0 → g v = 0) : ∑ v ∈ w.support, g v = ∑ v, g v :=
+    Finset.sum_subset (Finset.subset_univ _) fun v _ hv => hg v (Finsupp.notMem_support_iff.mp hv)
   have hy_sum : ∑ v, y v = τ := by
-    rw [Finset.sum_congr rfl fun v _ => hy v, Finset.sum_min_max_sub_sum_filter_lt hw₀ hτ₀,
-      hw_sum, min_eq_left hτ₁]
+    rw [← hsum_supp y hy_zero, Finset.sum_min_max_sub_sum_filter_lt (fun v _ => hw₀ v) hτ₀,
+      hsum_supp w fun _ h => h, hw_sum, min_eq_left hτ₁]
   -- The two marginals of `c` are `w` and the weights of `t`.
   have hfst : Finsupp.mapDomain (fun q => (ofLex q).1) c = w := by
     rw [Finsupp.mapDomain_fintype, ← toLex.sum_comp, Fintype.sum_prod_type]
@@ -609,22 +612,14 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
     rw [← Finsupp.sum_mapDomain_index (h := fun _ r => r) (fun _ => rfl) (fun _ _ _ => rfl), hfst]
     exact Realization.sum_eq_one _ _
   -- The support of `c` is a chain for the coordinatewise order: an upper vertex `(u, 1)` and a
-  -- lower vertex `(v, 0)` of it have `v ≤ u`, since below `u` the mass `τ` fills every `w v`.
+  -- lower vertex `(v, 0)` of it have `v ≤ u`, since above `u` the mass `τ` fills every `w v`.
   have hle (u v : s.ι) (hu : y u ≠ 0) (hv : w v - y v ≠ 0) : v ≤ u := by
     by_contra! huv
-    have hsub : w v + ∑ b with v < b, w b ≤ ∑ b with u < b, w b := by
-      rw [← Finset.sum_insert (by simp : v ∉ Finset.univ.filter (v < ·))]
-      refine Finset.sum_le_sum_of_subset_of_nonneg (fun b hb => ?_) fun b _ _ => hw₀ b
-      simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
-      rcases hb with rfl | hb
-      exacts [huv, huv.trans hb]
-    have hu' : 0 < τ - ∑ b with u < b, w b := by
-      by_contra! h
-      exact hu (by rw [hy, max_eq_left h, min_eq_right (hw₀ u)])
-    have hyv : y v = w v := by
-      have := hw₀ v
-      rw [hy]
-      exact min_eq_left (by rw [max_eq_right (by linarith)]; linarith)
+    have hus : u ∈ w.support := Finsupp.mem_support_iff.mpr fun h => hu (hy_zero u h)
+    have hvs : v ∈ w.support := Finsupp.mem_support_iff.mpr fun h => hv (by rw [h, hy_zero v h,
+      sub_zero])
+    have hyv : y v = w v :=
+      Finset.min_max_sub_sum_filter_lt_eq_of_lt (fun a _ => hw₀ a) hus hvs huv hu
     exact hv (by rw [hyv, sub_self])
   have hchain : IsChain (· ≤ ·) (↑(c.support.image ofLex) : Set (s.ι × Fin 2)) := by
     intro p hp q hq _
@@ -642,12 +637,8 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
     · exact Or.inl ⟨hle v u (by simpa [hc₁] using hb) (by simpa [hc₀] using ha), by simp⟩
     · exact Or.inr ⟨hle u v (by simpa [hc₁] using ha) (by simpa [hc₀] using hb), by simp⟩
     · exact (le_total u v).imp (fun h => ⟨h, le_rfl⟩) fun h => ⟨h, le_rfl⟩
-  -- A vertex of the support of `c` lies over a vertex of the support of `w`.
-  have hsupp (v : s.ι) (i : Fin 2) (h : c (toLex (v, i)) ≠ 0) : w v ≠ 0 := by
-    intro hv
-    have : y v = 0 := le_antisymm (hv ▸ hyw v) (hy₀ v)
-    fin_cases i <;> simp_all
-  -- So the support of `c` is a face of the staircase product.
+  -- So the support of `c` is a face of the staircase product: its first projection is the
+  -- support of `w`, since `c` is nonnegative.
   have hne : c.support.Nonempty :=
     Finsupp.support_nonempty_iff.mpr fun h => by simp [h] at hc_sum
   have hface : c.support ∈ (s.prod (stdSimplex (Fin 2))).K := by
@@ -655,12 +646,10 @@ theorem prod_stdSimplex_e_symm_val (x : M') (t : Convexity.StdSimplex ℝ (Fin 2
       PreAbstractSimplicialComplex.mem_orderedProdLex_iff,
       PreAbstractSimplicialComplex.mem_orderedProd_iff]
     refine ⟨?_, ?_, hchain⟩
-    · have hw := mem_toPreAbstractSimplicialComplex.mpr (support_mem _ (s.e.symm x))
-      refine (s.K.toPreAbstractSimplicialComplex.isRelLowerSet_faces hw).2 ?_ (by simpa using hne)
-      intro v hv
-      obtain ⟨_, ⟨a, ha, rfl⟩, rfl⟩ := by simpa only [Finset.mem_image] using hv
-      rw [Finsupp.mem_support_iff, ← toLex_ofLex a] at ha
-      exact Finsupp.mem_support_iff.mpr (hsupp _ _ ha)
+    · have h := support_mem _ (s.e.symm x)
+      rw [← hw_def, ← hfst, Finsupp.support_mapDomain_of_nonneg hc_nonneg] at h
+      rw [Finset.image_image]
+      exact mem_toPreAbstractSimplicialComplex.mpr h
     · rw [mem_toPreAbstractSimplicialComplex, stdSimplex_K,
         TauCeti.AbstractSimplicialComplex.mem_top_iff]
       simpa using hne
