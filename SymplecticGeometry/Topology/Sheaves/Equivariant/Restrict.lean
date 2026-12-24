@@ -127,6 +127,94 @@ theorem pushforwardObjObjIso_hom_sheafRestrictInvariantPushforwardToPushforward_
   -- morphisms between two opens are equal by proof irrelevance
   rfl
 
+/-- The image under the unit `F ⟶ i_* i^* F` of the inclusion `i : q⁻¹ U → Y` of an invariant
+section of `F` over `q⁻¹ V`, restricted to the preimage of `V` in `q⁻¹ U`, is invariant for the
+restricted action. -/
+theorem map_pullbackPushforwardUnit_app_mem_invariantSubmodule (V : Opens U)
+    {t : F.obj.obj (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))}
+    (ht : t ∈ e.invariantSubmodule q hq (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :
+    (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+        ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t) :
+        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
+            TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) ∈
+      (e.restrict _ (mapsTo_map_obj q hq U)).invariantSubmodule
+        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (restrictPreimage_restrictAction_apply q hq U) V := by
+  refine (mem_invariantSubmodule_iff_iso_inv _
+    (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _ V _).2
+    fun g ↦ ?_
+  have hu := ConcreteCategory.congr_hom
+    (pullbackPushforwardUnit_app_comp_pullback_iso_inv_app e _
+      (ofHom_subtypeVal_restrictAction ρ _ (mapsTo_map_obj q hq U)) g
+      ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    (mem_invariantSubmodule_iff_iso_inv e q hq _ t).1 ht g, NatTrans.naturality_apply,
+    Presheaf.pushforward_obj_map] at hu
+  rw [restrict_def, NatTrans.naturality_apply, Presheaf.pushforward_obj_map]
+  rw [hu, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← Functor.map_comp,
+    ← Functor.map_comp, ← ConcreteCategory.comp_apply (((Sheaf.pullback _ _).obj F).presheaf.map _),
+    ← Functor.map_comp]
+  -- morphisms between two opens are equal by proof irrelevance
+  rfl
+
+/-- A section of `F` over `q⁻¹ V` whose image under the unit `F ⟶ i_* i^* F` of the inclusion
+`i : q⁻¹ U → Y`, restricted to the preimage of `V` in `q⁻¹ U`, is invariant for the restricted
+action is invariant. -/
+theorem mem_invariantSubmodule_of_map_pullbackPushforwardUnit_app_mem (V : Opens U)
+    {t : F.obj.obj (op ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))}
+    (ht : (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F).presheaf.map (homOfLE (map_obj_le_map_map_functor_obj q U V)).op
+        ((Sheaf.pullbackPushforwardUnit _ F).app (op ((Opens.map q).obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t) :
+        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)))).obj
+          F).obj.obj (op ((Opens.map (ofHom (q.hom.restrictPreimage U) :
+            TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V))) ∈
+      (e.restrict _ (mapsTo_map_obj q hq U)).invariantSubmodule
+        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (restrictPreimage_restrictAction_apply q hq U) V) :
+    t ∈ e.invariantSubmodule q hq (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) := by
+  refine (mem_invariantSubmodule_iff_iso_inv e q hq _ t).2 fun g ↦ ?_
+  have h := (mem_invariantSubmodule_iff_iso_inv _
+    (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U) _ V _).1
+      ht g
+  have hu := ConcreteCategory.congr_hom
+    (pullbackPushforwardUnit_app_comp_pullback_iso_inv_app e _
+      (ofHom_subtypeVal_restrictAction ρ _ (mapsTo_map_obj q hq U)) g
+      ((Opens.map q).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hu
+  rw [restrict_def, NatTrans.naturality_apply, Presheaf.pushforward_obj_map, hu] at h
+  have hsub : (((Opens.map (actionHom ρ g)).obj ((Opens.map q).obj
+      (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) : Opens Y) : Set Y) ⊆
+      ofHom (ContinuousMap.subtypeVal ((Opens.map q).obj U : Set Y)) ''
+        ((Opens.map (ofHom (q.hom.restrictPreimage U) :
+          TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)).obj V : Set _) := by
+    rintro y ⟨v, hv, hvy⟩
+    have hy : q y = v := (hq g y).symm.trans hvy.symm
+    exact ⟨⟨y, show q y ∈ U from hy ▸ v.2⟩, (congrArg (· ∈ V) (Subtype.ext hy)).mpr hv, rfl⟩
+  apply Sheaf.injective_pullbackPushforwardUnit_app_comp_map F hsub
+    (homOfLE fun w hw ↦ ⟨_, hw, (hq g w).symm⟩)
+  have h' := congrArg (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
+    ((Opens.map q).obj U : Set Y)))).obj F).presheaf.map (eqToHom (congrArg op
+      (map_actionHom_obj_map_obj
+        (ofHom (q.hom.restrictPreimage U) : TopCat.of ((Opens.map q).obj U) ⟶ TopCat.of U)
+        (restrictPreimage_restrictAction_apply q hq U) g V)))) h
+  refine Eq.trans ?_ (h'.trans ?_)
+  · simp only [← ConcreteCategory.comp_apply]
+    refine ConcreteCategory.congr_hom ?_ t
+    simp only [Category.assoc, ← Functor.map_comp]
+    -- morphisms between two opens are equal by proof irrelevance
+    rfl
+  · simp only [← ConcreteCategory.comp_apply]
+    refine ConcreteCategory.congr_hom ?_ t
+    erw [(Sheaf.pullbackPushforwardUnit _ F).naturality_assoc]
+    rw [Presheaf.pushforward_obj_map]
+    simp only [Category.assoc, ← Functor.map_comp]
+    -- morphisms between two opens are equal by proof irrelevance
+    rfl
+
 end EquivariantStructure
 
 end SymplecticGeometry
