@@ -123,8 +123,7 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
   rw [hy, Finsupp.mapDomain_single]
   refine (congrArg (Finsupp.single · (1 : ℤ))
     (Finset.map_univ_equiv (PLCell.simplexFaceVertexIso V).toEquiv)).trans ?_
-  exact (PLCell.toFinsetFinsupp_stdSimplexOrientation (ι := ULift.{u} (Fin (V.val.card - 1 + 1)))
-    ⊤).symm
+  exact (PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex ⊤).symm
 
 end FaceOrientation
 

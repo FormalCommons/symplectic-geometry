@@ -266,6 +266,16 @@ theorem toFinsetFinsupp_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
   rw [coe_stdSimplexOrientation, OrderedSimplicialChain.toFinsetFinsupp_single,
     simplexTopCell_val_val]
 
+/-- `PLCell.toFinsetFinsupp_stdSimplexOrientation` for a face `V` of the standard `n`-simplex
+`PLCell.simplex n`: as a function on finite sets of vertices, the standard generator of the
+orientation module of `V` is `1` at `V` and `0` elsewhere. -/
+theorem toFinsetFinsupp_stdSimplexOrientation_simplex {n : ℕ} (V : (simplex.{u} n).Idx) :
+    OrderedSimplicialChain.toFinsetFinsupp ℤ ((simplex.{u} n).dim V)
+        (stdSimplexOrientation V).val = Finsupp.single V.val 1 :=
+  -- `simplex n` is `stdSimplex (ULift (Fin (n + 1)))` by definition (`simplex_eq_stdSimplex`);
+  -- the general lemma is matched by unification, since a rewrite would change the type of `V`.
+  toFinsetFinsupp_stdSimplexOrientation V
+
 /-- Every element of the orientation module of the face `V` of the standard simplex is an integral
 multiple of the standard generator. -/
 theorem exists_zsmul_stdSimplexOrientation_eq {V : (stdSimplex ι).Idx}
