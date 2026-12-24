@@ -131,10 +131,10 @@ theorem realizationEquivOfMapEq_symm_apply_val
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
     (y : Realization L) :
     ((realizationEquivOfMapEq h).symm y).val = Finsupp.comapDomain e y.val e.injective.injOn := by
-  obtain ⟨x, rfl⟩ := (realizationEquivOfMapEq h).surjective y
-  ext i
-  rw [Finsupp.comapDomain_apply, Homeomorph.symm_apply_apply, realizationEquivOfMapEq_apply_val]
-  exact (Finsupp.mapDomain_apply_of_injective e.injective _ i).symm
+  rw [realizationEquivOfMapEq, Homeomorph.symm_trans_apply,
+    Homeomorph.subtypeUnivEquiv_symm_apply]
+  exact K.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_symm_val e.toEmbedding h
+    rfl le_rfl _
 
 end AbstractSimplicialComplex
 
