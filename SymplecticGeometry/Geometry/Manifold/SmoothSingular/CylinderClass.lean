@@ -192,8 +192,7 @@ theorem rectangleIntegral_eq_of_mk_eq (σ : closedForms I M 2)
     (hw' : ∀ (s : unitInterval) (t : ℝ), w' (s, t) = u' (s, t)) (h : mk w = mk w') :
     rectangleIntegral σ.val.val u (0, 0) (1, 1) = rectangleIntegral σ.val.val u' (0, 0) (1, 1) := by
   have hper := closedFormSingularHomologyPeriod_vsub σ hu hw h hu' hw' rfl
-  rw [vsub_self, ZeroMemClass.coe_zero, map_zero, eq_comm, sub_eq_zero] at hper
-  exact hper
+  rwa [vsub_self, ZeroMemClass.coe_zero, map_zero, eq_comm, sub_eq_zero] at hper
 
 section Area
 

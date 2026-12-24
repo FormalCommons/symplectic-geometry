@@ -68,8 +68,7 @@ the loop of `x`. For a closed `ω`, it is `∫₀¹ H_t(x(t)) dt` minus the area
 any smooth representative (`SymplecticGeometry.CylinderClass.area_eq`), so may the action, and the
 recapping law comes from `SymplecticGeometry.CylinderClass.area_vadd`: the torus class `h` changes
 the area of the capping by minus the period `TauCeti.closedFormSingularHomologyPeriod` of `ω` on
-`h`, so
-it raises the action by that period.
+`h`, so it raises the action by that period.
 
 The grading of `(x, x̄)` is `n - round (CZ)`, `2 n` the dimension of `M`, as for
 `SymplecticGeometry.Floer.DiscCappedOrbit.grading`. Tau Ceti's cylinders run from a loop to the
@@ -129,8 +128,8 @@ as the Chern homomorphism of the disc-capped orbits.
 On a compact boundaryless manifold with a closed `ω`, the comparison keeps the action
 (`SymplecticGeometry.Floer.LoopCappedOrbit.action_toDiscCappedOrbit`), the disc-capped orbits
 being given the action of `ω` with the area `-closedFormSingularHomologyPeriod ω` of spherical
-classes.
-Both sides move by the same amount under a change of capping, so one capping per solution `x`
+classes. Both sides move by the same amount under a change of capping, so one capping per
+solution `x`
 suffices: the cylinder of the constant loops along a path from `m` to `x 0`, which has area `0`
 (`SymplecticGeometry.CylinderClass.area_mk_toHomotopyConst`), followed by a smooth based cap of
 `x` run backwards (`TauCeti.Floer.exists_isSmoothBasedCap_orbitLoop`,
