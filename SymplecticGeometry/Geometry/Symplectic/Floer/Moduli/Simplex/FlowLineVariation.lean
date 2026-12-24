@@ -57,7 +57,10 @@ the instance `Subsingleton (Floer.SimplexFlowLine 0)`, both in `Simplex.FlowLine
   Floer data along the family near the ends, and
   `Floer.JHSimplex.eventually_hasFDerivAt_flowLineHamiltonian_atTop`,
   `Floer.JHSimplex.eventually_hasFDerivAt_flowLineHamiltonian_atBot`: the derivative of the
-  Hamiltonian in the parameter is `0` for `|s|` large.
+  Hamiltonian in the parameter is `0` for `|s|` large;
+  `Floer.JHSimplex.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop`,
+  `Floer.JHSimplex.eventually_hasFDerivAt_toEndomorphism_J_atTop` and their versions at `-∞`:
+  the same for its Hamiltonian vector field and for the almost complex structure.
 
 ## References
 
@@ -336,6 +339,74 @@ theorem eventually_hasFDerivAt_flowLineHamiltonian_atBot (σ : JHSimplex ω n)
     (hs.mono fun τ hτ ↦ ?_)
   simp only [Prod.swap_prod_mk] at hτ
   simp only [hτ t, Pi.neg_apply]
+
+/-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atTop`,
+for `s` large the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along the
+line at `τ` at `(s, t)` has derivative `0` in `τ` at `τ₀`, for every `t` and `y`. -/
+theorem eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop
+    (σ : JHSimplex ω n) (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
+    ∀ᶠ s in atTop, ∀ t y,
+      HasFDerivAt (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (ℓ τ) (s, t)) y)
+        (0 : X →L[ℝ] TangentSpace I y) τ₀ := by
+  have h := σ.eventually_flowLineHamiltonian_eq_prod_atTop hc he
+  rw [Filter.prod_comm, eventually_map] at h
+  filter_upwards [h.curry] with s hs t y
+  refine (hasFDerivAt_const (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).endVertex t) y)
+    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
+  simp only [Prod.swap_prod_mk] at hτ
+  simp only [hτ t]
+
+/-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
+for `-s` large the Hamiltonian vector field at a point `y` of `M` of the Hamiltonian along the
+line at `τ` at `(s, t)` has derivative `0` in `τ` at `τ₀`, for every `t` and `y`. -/
+theorem eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atBot
+    (σ : JHSimplex ω n) (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
+    ∀ᶠ s in atBot, ∀ t y,
+      HasFDerivAt (fun τ ↦ ω.hamiltonianVectorField (σ.flowLineHamiltonian (ℓ τ) (s, t)) y)
+        (0 : X →L[ℝ] TangentSpace I y) τ₀ := by
+  have h := σ.eventually_flowLineHamiltonian_eq_prod_atBot hc hs
+  rw [Filter.prod_comm, eventually_map] at h
+  filter_upwards [h.curry] with s hs t y
+  refine (hasFDerivAt_const (ω.hamiltonianVectorField (-σ.vertexH (ℓ τ₀).startVertex t) y)
+    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
+  simp only [Prod.swap_prod_mk] at hτ
+  simp only [hτ t]
+
+/-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atTop`,
+for `s` large the almost complex structure of `σ` at the point at time `s` of the line at `τ`,
+evaluated at a point `y` of `M`, has derivative `0` in `τ` at `τ₀`, for every `y`. -/
+theorem eventually_hasFDerivAt_toEndomorphism_J_atTop (σ : JHSimplex ω n)
+    (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVertex = (ℓ τ₀).endVertex) :
+    ∀ᶠ s in atTop, ∀ y,
+      HasFDerivAt (fun τ ↦ (σ.J ((ℓ τ).curve s)).toEndomorphism y)
+        (0 : X →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) τ₀ := by
+  have h := σ.eventually_J_eq_vertexJ_prod_atTop hc he
+  rw [Filter.prod_comm, eventually_map] at h
+  filter_upwards [h.curry] with s hs y
+  refine (hasFDerivAt_const ((σ.vertexJ (ℓ τ₀).endVertex).toEndomorphism y)
+    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
+  simp only [Prod.swap_prod_mk] at hτ
+  simp only [hτ]
+
+/-- For a family of flow lines over a normed space as in `SimplexFlowLine.tendsto_prod_atBot`,
+for `-s` large the almost complex structure of `σ` at the point at time `s` of the line at `τ`,
+evaluated at a point `y` of `M`, has derivative `0` in `τ` at `τ₀`, for every `y`. -/
+theorem eventually_hasFDerivAt_toEndomorphism_J_atBot (σ : JHSimplex ω n)
+    (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
+    (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex) :
+    ∀ᶠ s in atBot, ∀ y,
+      HasFDerivAt (fun τ ↦ (σ.J ((ℓ τ).curve s)).toEndomorphism y)
+        (0 : X →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) τ₀ := by
+  have h := σ.eventually_J_eq_vertexJ_prod_atBot hc hs
+  rw [Filter.prod_comm, eventually_map] at h
+  filter_upwards [h.curry] with s hs y
+  refine (hasFDerivAt_const ((σ.vertexJ (ℓ τ₀).startVertex).toEndomorphism y)
+    τ₀).congr_of_eventuallyEq (hs.mono fun τ hτ ↦ ?_)
+  simp only [Prod.swap_prod_mk] at hτ
+  simp only [hτ]
 
 end Deriv
 
