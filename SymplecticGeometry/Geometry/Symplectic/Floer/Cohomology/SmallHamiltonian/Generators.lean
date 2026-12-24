@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.LoopCappedOrbit
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 
 /-!
@@ -28,26 +28,35 @@ and describes the generators of the Floer complex of `H` for small `ε`:
   `exists_pos_forall_periodicSolutions_hamiltonianVectorField_smul_eq_image_criticalPoints` and
   `exists_pos_forall_contractiblePeriodicSolutions_hamiltonianVectorField_smul_eq_image`, in the
   same namespace).
-* **Capped orbits.** For every `ε ≠ 0`, a critical point `x` of `f` and a spherical class `h` give
-  the capped orbit `SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit`: the constant loop at
-  `x` (`SymplecticGeometry.Floer.SmallHamiltonian.constOrbit`), with the class of the constant disc
-  translated by `h`. This map is injective for every `ε ≠ 0`, and onto the capped orbits
-  `SymplecticGeometry.Floer.DiscCappedOrbit ω H` for small `ε > 0`: these are
-  `Crit(f) × π`, for the group `π` of spherical classes.
+* **Capped orbits.** Fix reference loops `R` and a free homotopy class `c` of loops. For every
+  `ε ≠ 0`, a critical point `x` of `f` whose constant loop lies in `c` and a torus class `h`
+  of `c` give the capped orbit `SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit` in
+  `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the constant solution at `x`
+  (`SymplecticGeometry.Floer.SmallHamiltonian.constSolution`), with a capping that goes to the
+  class of the constant disc under
+  `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit`, translated by `h`. This map is
+  injective for every `ε ≠ 0`, and onto `LoopCappedOrbit R H c` for small `ε > 0`, since every
+  solution whose loop lies in `c` is then a constant solution. So for small `ε > 0` the capped
+  solutions of `c` are empty when `c` contains no constant loop, and, when `c` contains the
+  constant loops at the points of a path component `M₀` of `M`, they are `Crit(f|_{M₀}) × Γ_c`,
+  for the group `Γ_c = torusClasses c`.
 * **Grading.** For a symplectic `ω` and small `ε > 0`, the capped orbit of `(x, h)` has grading
-  `ind_x(f) + 2 c₁(h)`, from the normalization
+  `ind_x(f) + 2 c₁(h)`, for `c₁ = chernHomologyHom`, from the normalization
   `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
-  and the recapping law `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`.
+  read through `SymplecticGeometry.Floer.LoopCappedOrbit.grading_toDiscCappedOrbit`, and the
+  recapping law `SymplecticGeometry.Floer.LoopCappedOrbit.grading_vadd`. The bound `ε₀` does not
+  depend on `R` or `c`.
 
-The bijection with `Crit(f) × π` and the grading of `(x, h)` adapt the proof of Tau Ceti's
+The bijection with `Crit(f|_{M₀}) × Γ_c` and the grading of `(x, h)` adapt the proof of Tau Ceti's
 `TauCeti.Floer.CappedOrbit.exists_pos_forall_encard_grading_eq_encard`
 (`TauCeti/Geometry/Symplectic/Floer/Cap/ConstantOrbit.lean`) from orbit caps and the period group
-to `SymplecticGeometry.Floer.DiscCappedOrbit` and spherical classes: the same map, sending `(x, h)`
-to the constant orbit at `x` with `h +ᵥ` the class of the constant disc, the same inverse
-`q -ᵥ const`, the same injectivity argument (constant orbits agreeing at time `0` are equal, and
-the translation cancels), and the same grading computation from the recapping law and the
-normalization for constant orbits. Where Tau Ceti's theorem counts the capped orbits of each
-grading on a path-connected `M`, the statements here give the bijection itself.
+to `SymplecticGeometry.Floer.LoopCappedOrbit` and torus classes: the same map, sending `(x, h)`
+to the constant solution at `x` with the capping of the constant disc translated by `h`, the
+same inverse through the orbit of a capped solution, the same injectivity argument (constant
+solutions agreeing at time `0` are equal, and the action is free), and the same grading
+computation from the recapping law and the normalization for constant orbits. Where Tau Ceti's
+theorem counts the capped orbits of each grading on a path-connected `M`, the statements here
+give the bijection itself.
 
 For `ε ≠ 0` the critical points of `H t = ε f` are those of `f`, and their Morse indices for
 `ε > 0` are the same, so the statements may be read with `H` in place of `f`. None of them needs
@@ -56,8 +65,10 @@ For `ε ≠ 0` the critical points of `H t = ε f` are those of `f`, and their M
 ## Main definitions
 
 * `SymplecticGeometry.Floer.SmallHamiltonian.constOrbit`: the constant orbit at a critical point.
+* `SymplecticGeometry.Floer.SmallHamiltonian.constSolution`: the constant solution at a critical
+  point, as a solution of a class of loops.
 * `SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit`: the capped orbit of a critical point and
-  a spherical class.
+  a torus class.
 
 ## Main results
 
@@ -67,8 +78,10 @@ In the namespace `SymplecticGeometry.Floer.SmallHamiltonian`:
   time-one map fixes exactly the critical points of `f`, nondegenerately.
 * `exists_pos_forall_periodicSolutions_eq_image_criticalPoints`: for small `ε > 0` the
   (contractible) `1`-periodic orbits are the constant loops at the critical points.
-* `cappedOrbit_injective`, `exists_pos_forall_bijective_cappedOrbit`: the capped orbits are
-  `Crit(f) × π` for small `ε > 0`.
+* `exists_pos_forall_isEmpty`: for small `ε > 0` a class of loops without constant loops has no
+  capped solutions.
+* `cappedOrbit_injective`, `exists_pos_forall_bijective_cappedOrbit`: the capped solutions of a
+  class `c` are `Crit(f|_{M₀}) × Γ_c` for small `ε > 0`.
 * `exists_pos_forall_grading_cappedOrbit`: the capped orbit of `(x, h)` has grading
   `ind_x(f) + 2 c₁(h)`.
 
@@ -77,6 +90,10 @@ In the namespace `SymplecticGeometry.Floer.SmallHamiltonian`:
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10.5 (the Hamiltonian `ε H₀` of a Morse function
   `H₀`, its one-periodic orbits and their grading)
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in Hamiltonian dynamics on
+  closed symplectic manifolds*][GinzburgGurel2016], §2.1 and §3.2 (the periodic orbits of a free
+  homotopy class capped by cylinders from a reference loop; a small autonomous Hamiltonian has
+  only contractible one-periodic orbits)
 -/
 
 public section
@@ -88,10 +105,10 @@ open scoped Manifold
 
 namespace SymplecticGeometry.Floer.SmallHamiltonian
 
+section Orbits
+
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-
-section Orbits
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M} {f : M → ℝ}
@@ -157,9 +174,12 @@ end Orbits
 
 section CappedOrbit
 
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+
 variable {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M} {f : M → ℝ}
-  {ε : ℝ} {Ham : ℝ → M → ℝ}
+  {ε : ℝ} {Ham : ℝ → M → ℝ} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
 
 /-- The **constant orbit** at a critical point `x` of `f`: for `ε ≠ 0` and `H t = ε f`, the constant
 loop at `x` is a contractible `1`-periodic orbit of `X_{H_t} = ω.hamiltonianVectorField (-H_t)`. -/
@@ -177,113 +197,225 @@ theorem constOrbit_apply (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀
     (x : criticalPoints I f) (t : ℝ) : (constOrbit hω hε hHε x).val t = x :=
   (rfl)
 
-/-- The **capped orbit of a critical point `x` and a spherical class `h`**: for `ε ≠ 0` and
-`H t = ε f`, the constant orbit at `x`, with the disc class of the constant disc at `x` translated
-by `h`. -/
-def cappedOrbit (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
-    (x : criticalPoints I f) (h : sphericalClasses M 1) : DiscCappedOrbit ω Ham :=
-  ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.const
-    (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])⟩
+/-- The **constant solution of a class of loops**: for `ε ≠ 0` and `H t = ε f`, the constant orbit
+at a critical point `x` of `f` whose constant loop lies in the class `c`, as a `1`-periodic
+solution of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` whose loop lies in `c`. -/
+def constSolution (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c}) :
+    {y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-Ham t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop y) = c} :=
+  ⟨Set.inclusion contractiblePeriodicSolutions_subset (constOrbit hω hε hHε x.val), by
+    rw [periodicSolutionLoop_eq_const fun t ↦ by rw [Set.coe_inclusion, constOrbit_apply]]
+    exact x.property⟩
 
-/-- The capped orbit of `(x, h)` is the constant orbit at `x` with the class of the constant disc
-translated by `h`. -/
-theorem cappedOrbit_def (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
-    (x : criticalPoints I f) (h : sphericalClasses M 1) :
-    cappedOrbit hω hε hHε x h =
-      ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.const
-        (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])⟩ :=
+/-- The constant solution at `x` stays at `x`. -/
+@[simp]
+theorem constSolution_apply (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c}) (t : ℝ) :
+    (constSolution hω hε hHε x).val.val t = x.val :=
   (rfl)
 
-/-- The orbit of the capped orbit of `(x, h)` is the constant orbit at `x`. -/
+variable (R : ReferenceLoops I ω)
+
+/-- The **capped orbit of a critical point `x` and a torus class `h`** of a class `c` of loops
+that contains the constant loop at `x`: for `ε ≠ 0` and `H t = ε f`, the constant solution at
+`x`, with a capping that goes to the class of the constant disc at `x` under
+`SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit` (one is chosen, by
+`SymplecticGeometry.Floer.LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const`), translated by
+`h`. -/
+def cappedOrbit (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c})
+    (h : torusClasses c) : LoopCappedOrbit R Ham c :=
+  h +ᵥ ⟨constSolution hω hε hHε x,
+    (LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const
+      (ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩)
+      (constSolution hω hε hHε x)
+      (fun t ↦ by rw [constSolution_apply, constSolution_apply])).choose⟩
+
+/-- The capped orbit of `(x, h)` is the translate by `h` of the constant solution at `x` with
+the chosen capping by the constant disc. -/
+theorem cappedOrbit_def (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c})
+    (h : torusClasses c) :
+    cappedOrbit R hω hε hHε x h =
+      h +ᵥ ⟨constSolution hω hε hHε x,
+        (LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const
+          (ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩)
+          (constSolution hω hε hHε x)
+          (fun t ↦ by rw [constSolution_apply, constSolution_apply])).choose⟩ :=
+  (rfl)
+
+/-- The solution of the capped orbit of `(x, h)` is the constant solution at `x`. -/
 @[simp]
 theorem cappedOrbit_fst (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
-    (x : criticalPoints I f) (h : sphericalClasses M 1) :
-    (cappedOrbit hω hε hHε x h).1 = constOrbit hω hε hHε x :=
-  (rfl)
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c})
+    (h : torusClasses c) :
+    (cappedOrbit R hω hε hHε x h).fst = constSolution hω hε hHε x := by
+  rw [cappedOrbit_def, LoopCappedOrbit.vadd_fst]
 
-/-- The disc class of the capped orbit of `(x, h)` is the class of the constant disc at `x`
-translated by `h`. -/
-@[simp]
-theorem cappedOrbit_snd (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
-    (x : criticalPoints I f) (h : sphericalClasses M 1) :
-    (cappedOrbit hω hε hHε x h).2 = h +ᵥ DiscClass.const
-      (fun t ↦ by rw [cappedOrbit_fst, constOrbit_apply, constOrbit_apply]) :=
-  (rfl)
-
-/-- Translating the capped orbit of `(x, h)` by a spherical class `h'` gives that of
+/-- Translating the capped orbit of `(x, h)` by a torus class `h'` gives that of
 `(x, h' + h)`. -/
 @[simp]
 theorem vadd_cappedOrbit (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
-    (x : criticalPoints I f) (h h' : sphericalClasses M 1) :
-    h' +ᵥ cappedOrbit hω hε hHε x h = cappedOrbit hω hε hHε x (h' + h) := by
-  rw [cappedOrbit_def, cappedOrbit_def, Sigma.vadd_mk, vadd_vadd]
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c})
+    (h h' : torusClasses c) :
+    h' +ᵥ cappedOrbit R hω hε hHε x h = cappedOrbit R hω hε hHε x (h' + h) := by
+  rw [cappedOrbit_def, cappedOrbit_def, vadd_vadd]
 
-/-- For `ε ≠ 0` and `H t = ε f`, distinct pairs of a critical point of `f` and a spherical class
-have distinct capped orbits. -/
+/-- The capped orbit of `(x, 0)` goes to the constant solution at `x`, capped by the class of
+the constant disc, under the comparison with the disc-capped orbits. -/
+theorem toDiscCappedOrbit_cappedOrbit_zero (hω : ω.IsNondegenerate) (hε : ε ≠ 0)
+    (hHε : ∀ t, Ham t = ε • f)
+    (x : {x : criticalPoints I f //
+      ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c}) :
+    LoopCappedOrbit.toDiscCappedOrbit
+        (ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩)
+        (cappedOrbit R hω hε hHε x 0) =
+      ⟨⟨(constSolution hω hε hHε x).val.val, mem_contractiblePeriodicSolutions_of_mk_eq
+          (ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩)
+          (constSolution hω hε hHε x).property⟩,
+        DiscClass.const (fun t ↦ by rw [constSolution_apply, constSolution_apply])⟩ := by
+  rw [cappedOrbit_def, zero_vadd]
+  exact (LoopCappedOrbit.exists_toDiscCappedOrbit_eq_const _ _ _).choose_spec
+
+/-- For `ε ≠ 0` and `H t = ε f`, distinct pairs of a critical point of `f` whose constant loop
+lies in `c` and a torus class of `c` have distinct capped orbits. -/
 theorem cappedOrbit_injective (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f) :
-    Function.Injective fun p : criticalPoints I f × sphericalClasses M 1 ↦
-      cappedOrbit hω hε hHε p.1 p.2 := by
+    Function.Injective fun p : {x : criticalPoints I f //
+        ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c} ×
+          torusClasses c ↦
+      cappedOrbit R hω hε hHε p.1 p.2 := by
   rintro ⟨x, h⟩ ⟨y, h'⟩ hxy
-  simp only [cappedOrbit_def, Sigma.mk.injEq] at hxy
-  obtain ⟨hc, hq⟩ := hxy
-  obtain rfl : x = y := Subtype.ext <| by
-    simpa only [constOrbit_apply] using congrArg (fun γ ↦ γ.val 0) hc
-  rw [heq_eq_eq, vadd_right_cancel_iff] at hq
-  rw [hq]
+  have hfst := congrArg LoopCappedOrbit.fst hxy
+  simp only [cappedOrbit_fst] at hfst
+  obtain rfl : x = y := Subtype.ext <| Subtype.ext <| by
+    simpa only [constSolution_apply] using congrArg (fun γ ↦ γ.val.val 0) hfst
+  simp only [cappedOrbit_def] at hxy
+  exact Prod.ext rfl (IsCancelVAdd.right_cancel _ _ _ hxy)
 
-/-- **The capped orbits of a small multiple of a function are `Crit(f) × π`.** Let `ω` be a
-nondegenerate two-form on a compact boundaryless manifold `M` and `f` a `C²` function. There is
-`ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, the map sending a critical point `x` of `f`
-and a spherical class `h` to the capped orbit
-`SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit` of `(x, h)` is a bijection onto the capped
-orbits of `H`. -/
-theorem exists_pos_forall_bijective_cappedOrbit [I.Boundaryless] [T2Space M] [CompactSpace M]
-    (hω : ω.IsNondegenerate) (hf : ContMDiff I 𝓘(ℝ) 2 f) :
-    ∃ ε₀ > (0 : ℝ), ∀ ε (hε : 0 < ε), ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ} (hHε : ∀ t, Ham t = ε • f),
-      Function.Bijective fun p : criticalPoints I f × sphericalClasses M 1 ↦
-        cappedOrbit hω hε.ne' hHε p.1 p.2 := by
+variable [I.Boundaryless] [T2Space M] [CompactSpace M]
+
+/-- **The solutions of a small multiple of a function in a class of loops are constant.** Let `ω`
+be a nondegenerate two-form on a compact boundaryless manifold `M` and `f` a `C²` function. There
+is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, every `1`-periodic solution of
+`X_{H_t} = ω.hamiltonianVectorField (-H_t)` whose loop lies in a class `c` is the constant
+solution at a critical point of `f` whose constant loop lies in `c`. -/
+theorem exists_pos_forall_exists_constSolution_eq (hω : ω.IsNondegenerate)
+    (hf : ContMDiff I 𝓘(ℝ) 2 f) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε (hε : 0 < ε), ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ} (hHε : ∀ t, Ham t = ε • f)
+      {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+      (y : {y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-Ham t)) 1 //
+        ZerothHomotopy.mk (periodicSolutionLoop y) = c}),
+      ∃ x, constSolution hω hε.ne' hHε x = y := by
   obtain ⟨ε₀, hε₀, hper⟩ := exists_pos_forall_periodicSolutions_eq_image_criticalPoints hω hf
-  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hHε ↦ ⟨cappedOrbit_injective hω hε.ne' hHε, ?_⟩⟩
-  rintro ⟨γ, q⟩
-  obtain ⟨z, hz, hγ⟩ : γ.val ∈ (fun x _ ↦ x) '' criticalPoints I f := by
-    rw [← (hper ε hε hεle hHε).2]
-    exact γ.property
-  obtain rfl : constOrbit hω hε.ne' hHε ⟨z, hz⟩ = γ := Subtype.ext hγ
-  exact ⟨(⟨z, hz⟩, q -ᵥ DiscClass.const
-    (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])), by
-      dsimp only
-      rw [cappedOrbit_def, vsub_vadd]⟩
+  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hHε c y ↦ ?_⟩
+  obtain ⟨z, hz, hγ⟩ : y.val.val ∈ (fun x _ ↦ x) '' criticalPoints I f := by
+    rw [← (hper ε hε hεle hHε).1]
+    exact y.val.property
+  have hloop := periodicSolutionLoop_eq_const (γ := y.val) fun t ↦ congrFun hγ.symm t
+  exact ⟨⟨⟨z, hz⟩, hloop ▸ y.property⟩, Subtype.ext <| Subtype.ext <| funext fun t ↦ by
+    rw [constSolution_apply, ← hγ]⟩
+
+/-- **A small multiple of a function has no capped solutions in a class without constant
+loops.** Let `ω` be a nondegenerate two-form on a compact boundaryless manifold `M` and `f` a `C²`
+function. There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, for any reference loops
+`R`, the capped solutions `LoopCappedOrbit R H c` of a class `c` of loops that contains no constant
+loop form an empty type. -/
+theorem exists_pos_forall_isEmpty (hω : ω.IsNondegenerate) (hf : ContMDiff I 𝓘(ℝ) 2 f) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ}, (∀ t, Ham t = ε • f) →
+      ∀ (R : ReferenceLoops I ω) {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)},
+        ¬c.ContainsConst → IsEmpty (LoopCappedOrbit R Ham c) := by
+  obtain ⟨ε₀, hε₀, hconst⟩ := exists_pos_forall_exists_constSolution_eq hω hf
+  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hHε R c hc ↦ ⟨fun p ↦ hc ?_⟩⟩
+  obtain ⟨x, -⟩ := hconst ε hε hεle hHε p.fst
+  exact ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩
+
+/-- **The capped solutions of a small multiple of a function in a class of constant loops.** Let
+`ω` be a nondegenerate two-form on a compact boundaryless manifold `M` and `f` a `C²` function.
+There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, for any reference loops `R` and any
+class `c` of loops, the map sending a critical point `x` of `f` whose constant loop lies in `c`
+and a torus class `h` of `c` to the capped orbit
+`SymplecticGeometry.Floer.SmallHamiltonian.cappedOrbit` of `(x, h)` is a bijection onto the capped
+solutions `LoopCappedOrbit R H c`. When `c` contains the constant loops at the points of a path
+component `M₀` of `M`, these critical points are those of `f` that lie in `M₀`; when `c`
+contains no constant loop, there are none. -/
+theorem exists_pos_forall_bijective_cappedOrbit (hω : ω.IsNondegenerate)
+    (hf : ContMDiff I 𝓘(ℝ) 2 f) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε (hε : 0 < ε), ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ} (hHε : ∀ t, Ham t = ε • f)
+      (R : ReferenceLoops I ω) (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)),
+      Function.Bijective fun p : {x : criticalPoints I f //
+          ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c} ×
+            torusClasses c ↦
+        cappedOrbit R hω hε.ne' hHε p.1 p.2 := by
+  obtain ⟨ε₀, hε₀, hconst⟩ := exists_pos_forall_exists_constSolution_eq hω hf
+  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hHε R c ↦ ⟨cappedOrbit_injective R hω hε.ne' hHε, ?_⟩⟩
+  intro p
+  obtain ⟨x, hx⟩ := hconst ε hε hεle hHε p.fst
+  obtain ⟨h, hh⟩ : AddAction.orbitRel (torusClasses c) (LoopCappedOrbit R Ham c) p
+      (cappedOrbit R hω hε.ne' hHε x 0) :=
+    LoopCappedOrbit.addOrbitRel_iff.2 (by rw [cappedOrbit_fst, hx])
+  refine ⟨(x, h), ?_⟩
+  rw [← hh]
+  dsimp only
+  rw [vadd_cappedOrbit, add_zero]
 
 end CappedOrbit
 
 section Grading
 
+open Module
+
+variable {E H : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+
 variable {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M} {f : M → ℝ}
   [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsSymplectic)
-  (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-    (TopCat.of M) →+ ℤ)
-  (hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a)
+  (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (finrank ℝ E = 2 * finrank ℂ G)]
 
 /-- **The grading of the generators.** Let `ω` be a symplectic form on a compact boundaryless
-manifold `M`, with first Chern number `chern` on spherical classes, and `f` a Morse function. There
-is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, the capped orbit of a critical point `x` of
-`f` and a spherical class `h` has grading `ind_x(f) + 2 c₁(h)`. -/
+manifold `M`, `G` a complex model of its tangent spaces, and `f` a Morse function. There is
+`ε₀ > 0` such that for `0 < ε ≤ ε₀` and `H t = ε f`, for any reference loops `R` and any class `c`
+of loops, the capped orbit of a critical point `x` of `f` whose constant loop lies in `c` and a
+torus class `h` of `c` has grading `ind_x(f) + 2 c₁(h)`, for the Chern homomorphism
+`c₁ = chernHomologyHom` of `ω` with the model `G`. -/
 theorem exists_pos_forall_grading_cappedOrbit (hf : IsMorse I f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε (hε : 0 < ε), ε ≤ ε₀ →
       ∀ {Ham : ℝ → M → ℝ}
         (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
           (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-Ham p.1) p.2⟩ : TangentBundle I M)))
         (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (Ham t)) (hHε : ∀ t, Ham t = ε • f)
-        (x : criticalPoints I f) (h : sphericalClasses M 1),
-          DiscCappedOrbit.grading hX hω hH chern hc
-              (cappedOrbit hω.isNondegenerate hε.ne' hHε x h) =
-            manifoldMorseIndex I f x + 2 * chern h := by
-  obtain ⟨ε₀, hε₀, hnorm⟩ :=
-    DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex hω chern hc hf
-  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hX hH hHε x h ↦ ?_⟩
-  obtain ⟨_, -, hgr⟩ := hnorm ε hε hεle hX hH hHε (constOrbit hω.isNondegenerate hε.ne' hHε x)
-  rw [cappedOrbit_def, DiscCappedOrbit.grading_vadd, hgr, constOrbit_apply, add_comm]
+        (R : ReferenceLoops I ω) {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+        (x : {x : criticalPoints I f //
+          ZerothHomotopy.mk (ContinuousMap.const (AddCircle (1 : ℝ)) (x : M)) = c})
+        (h : torusClasses c),
+          LoopCappedOrbit.grading hX hω hH
+              (cappedOrbit R hω.isNondegenerate hε.ne' hHε x h) =
+            manifoldMorseIndex I f x + 2 * hω.isNondegenerate.chernHomologyHom G
+              (h : ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+                (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
+  obtain ⟨ε₀, hε₀, hnorm⟩ := DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex
+    hω (-hω.isNondegenerate.chernHomologyHom G)
+    (fun y a ↦ by
+      rw [AddMonoidHom.neg_apply, hω.isNondegenerate.chernHomologyHom_hurewiczIntHom G, neg_neg])
+    hf
+  refine ⟨ε₀, hε₀, fun ε hε hεle Ham hX hH hHε R c x h ↦ ?_⟩
+  have hc : c.ContainsConst := ZerothHomotopy.containsConst_iff.2 ⟨(x.val : M), x.property⟩
+  obtain ⟨_, -, hgr⟩ := hnorm ε hε hεle hX hH hHε
+    ⟨(constSolution hω.isNondegenerate hε.ne' hHε x).val.val,
+      mem_contractiblePeriodicSolutions_of_mk_eq hc
+        (constSolution hω.isNondegenerate hε.ne' hHε x).property⟩
+  rw [← add_zero h, ← vadd_cappedOrbit, LoopCappedOrbit.grading_vadd hX hω hH G,
+    LoopCappedOrbit.grading_toDiscCappedOrbit hX hω hH G hc, toDiscCappedOrbit_cappedOrbit_zero,
+    hgr, add_zero]
+  simp only [constSolution_apply]
 
 end Grading
 
