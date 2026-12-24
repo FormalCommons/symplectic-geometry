@@ -45,7 +45,7 @@ every cylinder `i` and every time `s₀`; on a sphere `a` they are used with
   is the hypothesis on the moving structure in
   `StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp`, with the parameter `τ`. It
   follows from the above and
-  `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt`.
+  `TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt`.
 
 ## References
 
@@ -130,9 +130,9 @@ theorem contMDiffAt_inCoordinates_toEndomorphism_J_flowLine (i : Fin (x.domain.l
     ContMDiffAt (𝓘(ℝ).prod I) 𝓘(ℝ, E →L[ℝ] E) (⊤ : ℕ∞)
       (fun y : ℝ × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) q₀
         y.2 q₀ y.2 ((σ.J ((v.flowLine y.1 i).curve s₀)).toEndomorphism y.2)) (τ₀, y₀) := by
-  refine (TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffAt_almostComplexInChartAt hy₀
+  refine (TauCeti.Floer.contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt hy₀
     (v.contDiffAt_almostComplexInChartAt_J_flowLine i s₀ q₀ τ₀
-      ((extChartAt I q₀).map_source hy₀))).congr_of_eventuallyEq
+      ((extChartAt I q₀).map_source hy₀)).contDiffWithinAt).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun y ↦ ?_)
   simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
     LinearMap.toContinuousLinearMap_coe]
