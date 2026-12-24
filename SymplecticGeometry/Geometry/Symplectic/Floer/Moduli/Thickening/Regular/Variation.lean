@@ -279,19 +279,19 @@ theorem contMDiff_u_apply (z : x.domain.punctured) :
   · exact v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨w, hw⟩, y⟩
 
 /-- **The velocities of a variation along a curve of a cylinder are smooth in the parameter.**
-Let `v` be a variation of `x`, `i` a cylinder of its domain and `c` a smooth curve in the
+Let `v` be a variation of `x`, `i` a cylinder of its domain and `φ` a smooth curve in the
 coordinates of the cylinder. At every `s`, the velocity at `s` of the curve
-`r ↦ v.u τ (x.domain.cylinderPoint i (c r))`, as a point of the tangent bundle of `M`, is smooth
-in `τ`. For `c r = (r, t)` and `c r = (s, r)` these are the velocities `∂ₛ u_τ` and `∂ₜ u_τ` of
+`r ↦ v.u τ (x.domain.cylinderPoint i (φ r))`, as a point of the tangent bundle of `M`, is smooth
+in `τ`. For `φ r = (r, t)` and `φ r = (s, r)` these are the velocities `∂ₛ u_τ` and `∂ₜ u_τ` of
 the maps of the variation in the two coordinates of the cylinder. -/
 theorem contMDiff_curveVelocity_cylinder (i : Fin (x.domain.length + 1))
-    {c : ℝ → ℝ × ℝ} (hc : ContDiff ℝ (⊤ : ℕ∞) c) (s : ℝ) :
+    {φ : ℝ → ℝ × ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (s : ℝ) :
     ContMDiff 𝓘(ℝ) I.tangent (⊤ : ℕ∞) fun τ ↦ TotalSpace.mk' E
-      (v.u τ (x.domain.cylinderPoint i (c s)))
-      (Manifold.curveVelocity I (fun r ↦ v.u τ (x.domain.cylinderPoint i (c r))) s) := fun τ ↦
+      (v.u τ (x.domain.cylinderPoint i (φ s)))
+      (Manifold.curveVelocity I (fun r ↦ v.u τ (x.domain.cylinderPoint i (φ r))) s) := fun τ ↦
   ((v.contMDiff_cylinder i).comp (contDiff_fst.contMDiff.prodMk
-    (hc.comp contDiff_snd).contMDiff)).contMDiffAt.contMDiffAt_curveVelocity_snd_slice
-    (f := fun τ r ↦ v.u τ (x.domain.cylinderPoint i (c r))) (t := s) (by simp)
+    (hφ.comp contDiff_snd).contMDiff)).contMDiffAt.contMDiffAt_curveVelocity_snd_slice
+    (f := fun τ r ↦ v.u τ (x.domain.cylinderPoint i (φ r))) (t := s) (by simp)
 
 /-- **The simplex coordinate along a variation is smooth in the parameter at each point**: for
 every point `z` of the punctured domain, `τ ↦ simplexCoord (flowLine v τ) z` is smooth, as it is

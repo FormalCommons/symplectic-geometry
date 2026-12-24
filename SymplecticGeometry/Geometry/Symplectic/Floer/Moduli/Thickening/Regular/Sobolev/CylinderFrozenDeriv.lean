@@ -225,9 +225,9 @@ theorem differentiableAt_trivializationAt_cylinderOperatorOfTerms_cylinderPertur
   have hx : γ 0 ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' _
   set J := σ.J ((x.flowLine i).curve z.1)
   -- The velocities of `v.u τ` at `z` in the two coordinates of the cylinder.
-  have hS := v.contMDiff_curveVelocity_cylinder i (c := fun s ↦ (s, z.2))
+  have hS := v.contMDiff_curveVelocity_cylinder i (φ := fun s ↦ (s, z.2))
     (contDiff_id.prodMk contDiff_const) z.1 0
-  have hT := v.contMDiff_curveVelocity_cylinder i (c := fun t ↦ (z.1, t))
+  have hT := v.contMDiff_curveVelocity_cylinder i (φ := fun t ↦ (z.1, t))
     (contDiff_const.prodMk contDiff_id) z.2 0
   -- The Hamiltonian vector field of the flow line of `x` along `γ`.
   have hX : ContMDiffAt 𝓘(ℝ) I.tangent (⊤ : ℕ∞) (fun τ ↦ TotalSpace.mk' E (γ τ)
