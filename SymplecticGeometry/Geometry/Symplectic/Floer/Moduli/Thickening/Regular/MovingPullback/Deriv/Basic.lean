@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Following
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -37,6 +37,9 @@ Both are read as maps `ℂ →L[ℝ] E` through the trivialization of the tangen
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_markTerm`: the reading of the mark term has at
   `0` the derivative `CurveChart.pullbackIsoDeriv` at `γ 0` on the velocity of the motion of the
   marks, after the differential of `x.φ α`;
+* `Floer.ThickenedTrajectory.Variation.hasDerivAt_markTerm_e`, along `v.e τ α`: the reading of
+  the mark term vanishes at `0`, and its derivative there is the mark term of `x.e α` in the
+  direction of the velocity of the marks (`ThickenedTrajectory.markTermIn`);
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_movingPullback_sub_of_const`, for a fixed vector
   `f` of the obstruction space: the reading of the difference of the two families has derivative
   zero at `0`;
@@ -187,6 +190,55 @@ theorem hasDerivAt_markTerm (f : α.val.2.E) {γ : ℝ → M} (hγ : MDifferenti
   -- At `γ 0`, the trivialization at `γ 0` is the identity.
   ext u
   exact Manifold.continuousLinearMapAt_trivializationAt_self (γ 0) _
+
+/-- **The derivative of the mark term along the vectors of a variation.** Let `γ` be a path in
+`M` differentiable at `0`. At a point `z` of the normalization of the segment of `α`, read through
+the trivialization of the tangent bundle of `M` at `γ 0`, the mark term of `v.e τ α` along `v` at
+`z` for the target point `γ τ` vanishes at `τ = 0`, and has there the derivative given by the mark
+term of `x.e α` in a direction (`ThickenedTrajectory.markTermIn`) at `γ 0`, in the direction of
+the velocity at `0` of the motion of the extra marks of `α`
+(`Variation.hasMFDerivAt_markDirection`). The mark term is linear in the vector and vanishes at
+`τ = 0`, so the motion of `v.e τ α` does not enter. -/
+theorem hasDerivAt_markTerm_e {γ : ℝ → M} (hγ : MDifferentiableAt 𝓘(ℝ) I γ 0)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    HasDerivAt (fun τ ↦
+      ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ τ) ∘L
+          x.markTerm w α (v.e τ α) (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ) :
+        ℂ →L[ℝ] E))
+      (x.markTermIn w α (x.e α) z (γ 0) (ContinuousLinearMap.pi (fun j ↦
+        x.markDirectionL α j ∘L fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0) 1) :
+          ℂ →L[ℝ] E) 0 ∧
+    ((trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ (γ 0) ∘L
+        x.markTerm w α (v.e 0 α) (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z (γ 0) :
+      ℂ →L[ℝ] E) = 0 := by
+  set T : ∀ q : M, TangentSpace I q →L[ℝ] E :=
+    fun q ↦ (trivializationAt E (TangentSpace I) (γ 0)).continuousLinearMapAt ℝ q
+  have hm0 (f : α.val.2.E) :
+      x.markTerm w α f (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z (γ 0) = 0 := by
+    rw [v.u_zero, v.flowLine_zero, markTerm_self]
+  -- The reading of the mark term at a time `τ`, as a linear map of the vector.
+  let L : ℝ → α.val.2.E →ₗ[ℝ] ℂ →L[ℝ] E := fun τ ↦
+    { toFun := fun f ↦ T (γ τ) ∘L
+        x.markTerm w α f (v.u τ) (x.domain.simplexCoord (v.flowLine τ)) z (γ τ)
+      map_add' := fun f f' ↦ ContinuousLinearMap.ext fun u ↦ by
+        rw [markTerm_add]
+        exact map_add (T (γ τ)) _ _
+      map_smul' := fun c f ↦ ContinuousLinearMap.ext fun u ↦ by
+        rw [markTerm_smul]
+        exact map_smul (T (γ τ)) c _ }
+  have hL0 : L 0 = 0 := by
+    ext f u
+    -- the value of the composite at `u`, typed by the tangent spaces, which `rw` needs
+    change T (γ 0) (x.markTerm w α f (v.u 0) (x.domain.simplexCoord (v.flowLine 0)) z (γ 0) u) = 0
+    rw [hm0]
+    exact map_zero _
+  have hd := ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero (L := L)
+    (fun f ↦ v.hasDerivAt_markTerm w α f hγ z) hL0
+    ((continuous_apply α).comp v.contDiff_e.continuous).continuousAt
+  rw [Function.comp_apply, v.e_zero, (v.hasMFDerivAt_markDirection α).mfderiv] at hd
+  refine ⟨hd.congr_deriv (x.markTermIn_apply w α (x.e α) z (γ 0) _).symm, ?_⟩
+  rw [hm0]
+  exact ContinuousLinearMap.comp_zero _
 
 /-- **The moving term and the regular term have the same derivative, for a fixed vector.** Let
 `γ` be a path in `M` differentiable at `0`, and `f` a vector of the obstruction space of `α`. At a
