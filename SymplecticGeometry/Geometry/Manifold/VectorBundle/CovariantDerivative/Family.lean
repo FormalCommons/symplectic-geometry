@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
 
 /-!
 # Covariant derivatives of a family of sections along a continuous map
@@ -26,6 +26,8 @@ Christoffel map `Γ` of a continuous connection is continuous by Tau Ceti's
 
 ## Main results
 
+* `TauCeti.Manifold.covariantDerivative_apply_eq_symm_bundle`: the coordinate formula for the
+  covariant derivative of any section differentiable at the point.
 * `CovariantDerivative.continuousAt_family_apply`: continuity at a point of the parameter.
 * `CovariantDerivative.continuous_family_apply`: continuity in the parameter.
 -/
@@ -34,6 +36,53 @@ public section
 
 open Bundle Filter Function Set
 open scoped Manifold Topology ContDiff
+
+namespace TauCeti.Manifold
+
+section Coordinates
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)]
+  [FiberBundle F V] [VectorBundle 𝕜 F V] [ContMDiffVectorBundle 1 F V I]
+  {ι : Type*} [Fintype ι] (b : Module.Basis ι 𝕜 F)
+  {e : Trivialization F (TotalSpace.proj : TotalSpace F V → M)} [MemTrivializationAtlas e]
+  (eT : Trivialization E (TotalSpace.proj : TangentBundle I M → M)) [MemTrivializationAtlas eT]
+  {cov : (Π x : M, V x) → (Π x : M, TangentSpace I x →L[𝕜] V x)} {x : M}
+
+/-- **The coordinate formula for the covariant derivative of an arbitrary section.** Let `σ` be a
+section of `V` that is differentiable at `x ∈ e.baseSet ∩ eT.baseSet`, with coordinates
+`y ↦ (e ⟨y, σ y⟩).2` in `e`. Then the covariant derivative of `σ` at `x` along `w` is the point
+of `V x` whose coordinates in `e` are the derivative of these coordinates along `w` plus
+`Γ((e ⟨x, σ x⟩).2, (eT ⟨x, w⟩).2)`, where `Γ = bundleChristoffelMap b eT hcov`.
+
+This extends `covariantDerivative_symm_comp_apply_symm_bundle`, which takes a section already
+written as `y ↦ e.symm y (g y)` and a vector written as `eT.symm x u`. -/
+theorem covariantDerivative_apply_eq_symm_bundle
+    (hcov : IsCovariantDerivativeOn F cov e.baseSet) (hx : x ∈ e.baseSet) (hxT : x ∈ eT.baseSet)
+    {σ : Π x : M, V x} (hσ : MDiffAt (T% σ) x) (w : TangentSpace I x) :
+    cov σ x w = e.symm x (mvfderiv I (fun y ↦ (e ⟨y, σ y⟩).2) x w +
+      bundleChristoffelMap b eT hcov x (e ⟨x, σ x⟩).2 (eT ⟨x, w⟩).2) := by
+  set G : M → F := fun y ↦ (e ⟨y, σ y⟩).2
+  have hG : MDifferentiableAt I 𝓘(𝕜, F) G x := (e.mdifferentiableAt_section_iff I _ hx).1 hσ
+  have hσ' : MDiffAt (T% (fun y ↦ e.symm y (G y))) x :=
+    (e.mdifferentiableAt_section_iff I _ hx).2 (hG.congr_of_eventuallyEq
+      (eventually_of_mem (e.open_baseSet.mem_nhds hx) fun y hy ↦ by
+        simp only [e.apply_mk_symm hy]))
+  have hsymm : ∀ᶠ y in 𝓝 x, σ y = e.symm y (G y) :=
+    eventually_of_mem (e.open_baseSet.mem_nhds hx) fun y hy ↦ (e.symm_apply_apply_mk hy _).symm
+  have hw : eT.symm x (eT ⟨x, w⟩).2 = w := eT.symm_apply_apply_mk hxT w
+  rw [hcov.congr_of_eventuallyEq hσ hσ' (e.open_baseSet.mem_nhds hx) hsymm, ← hw,
+    covariantDerivative_symm_comp_apply_symm_bundle b eT hcov hx hxT hG, hw]
+
+end Coordinates
+
+end TauCeti.Manifold
 
 namespace CovariantDerivative
 
@@ -102,20 +151,8 @@ theorem continuousAt_family_apply {p₀ : P}
         bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) := by
     filter_upwards [hg.eventually (e.open_baseSet.mem_nhds he),
       hg.eventually (eT.open_baseSet.mem_nhds heT), hgraph.eventually hX1] with p hpe hpT hpX
-    have hσ : MDiffAt (T% (X p)) (g p) :=
-      (hpX.comp (g p) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero
-    have hGp : MDifferentiableAt I 𝓘(ℝ, F) (G p) (g p) :=
-      (e.mdifferentiableAt_section_iff I _ hpe).1 hσ
-    have hσ' : MDiffAt (T% (fun y ↦ e.symm y (G p y))) (g p) :=
-      (e.mdifferentiableAt_section_iff I _ hpe).2 (hGp.congr_of_eventuallyEq
-        (eventually_of_mem (e.open_baseSet.mem_nhds hpe) fun y hy ↦ by
-          simp only [e.apply_mk_symm hy]))
-    have hsymm : ∀ᶠ y in 𝓝 (g p), X p y = e.symm y (G p y) :=
-      eventually_of_mem (e.open_baseSet.mem_nhds hpe) fun y hy ↦
-        (e.symm_apply_apply_mk hy _).symm
-    have hvp : eT.symm (g p) (u p) = v p := eT.symm_apply_apply_mk hpT (v p)
-    rw [hcov.congr_of_eventuallyEq hσ hσ' (e.open_baseSet.mem_nhds hpe) hsymm, ← hvp,
-      covariantDerivative_symm_comp_apply_symm_bundle b eT hcov hpe hpT hGp (u p)]
+    rw [covariantDerivative_apply_eq_symm_bundle b eT hcov hpe hpT
+      ((hpX.comp (g p) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero)]
   refine ContinuousAt.congr ?_ (hnear.mono fun p hp ↦ hp.symm)
   exact (e.continuousOn_symm.continuousAt (prod_mem_nhds (e.open_baseSet.mem_nhds he)
     univ_mem)).comp (x := p₀) hw
