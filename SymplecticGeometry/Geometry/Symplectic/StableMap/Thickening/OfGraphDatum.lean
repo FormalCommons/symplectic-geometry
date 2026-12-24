@@ -232,10 +232,10 @@ variable {A : Finset (Datum I M g n)} (y : PresentedMap Jfam β A)
 @[simp]
 theorem toThickenedMap_toSmoothNodalMap :
     (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).toSmoothNodalMap = y.toSmoothNodalMap :=
-  ThickenedMap.ofDelbarEqZero_toSmoothNodalMap ..
+  by simp [toThickenedMap]
 
 theorem toThickenedMap_curve : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).curve = y.curve :=
-  ThickenedMap.ofDelbarEqZero_curve ..
+  by simp [toThickenedMap]
 
 @[simp]
 theorem toThickenedMap_u : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).u = y.u :=
@@ -243,12 +243,12 @@ theorem toThickenedMap_u : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).u = y
 
 @[simp]
 theorem toThickenedMap_p : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).p = y.p :=
-  ThickenedMap.ofDelbarEqZero_p ..
+  by simp [toThickenedMap]
 
 /-- The vector of the thickened map for one datum of a presented map vanishes. -/
 @[simp]
 theorem toThickenedMap_e : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).e = 0 :=
-  funext fun _ ↦ ThickenedMap.ofDelbarEqZero_e ..
+  funext fun _ ↦ by simp [toThickenedMap]
 
 -- The family of presentations of `toThickenedMap` is `uniqueElim` of the one given by `m'`, `b`
 -- and `φ`, so at the default element `⟨δ, Finset.mem_singleton_self δ⟩` of `{δ}` it is that one

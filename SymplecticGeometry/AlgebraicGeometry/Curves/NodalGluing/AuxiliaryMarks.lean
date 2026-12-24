@@ -82,7 +82,9 @@ The arrow `CategoryTheory.eqToHom` given by an equality of curves has the identi
 the arrow's real derivative unchanged
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`). Two equal pairs of a point
 of a base and an arrow to the curve over it in a family differ by such an arrow
-(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.eq_trans_eqToHom_of_sigma_mk_eq`). The inverse of an
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.eq_trans_eqToHom_of_sigma_mk_eq`), and following an
+arrow by it gives the same arrow up to the type of its target
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.trans_eqToHom_heq`). The inverse of an
 arrow in the groupoid has the inverse isomorphism of nodal curves
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_groupoid_inv`, and
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_inv` for `CategoryTheory.inv`), so that its
@@ -591,6 +593,16 @@ theorem eq_trans_eqToHom_of_sigma_mk_eq {ι Flag : Type*} {X : ι → Type*}
     (h : (⟨b, φ⟩ : Σ b, AuxiliaryIso I n m (F b).marking) = ⟨b', φ'⟩) :
     φ = φ'.trans (CategoryTheory.eqToHom (congrArg F (congrArg Sigma.fst h).symm)) := by
   cases h
+  rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.trans_refl]
+
+/-- **An arrow followed by `eqToHom` is the same arrow**: for an arrow `φ` from a marking `m` to
+a curve `C` and an equality `h : C = C'`, the arrow `φ` followed by `eqToHom h` is `φ`, as a
+heterogeneous equality between arrows to `C'` and to `C`. -/
+theorem trans_eqToHom_heq {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace H (X i)] {d : FlagPairData ι Flag X} {m : Marking d (N ⊕ R)}
+    {C C' : AuxiliaryMarkedCurve I n N R} (h : C = C') (φ : AuxiliaryIso I n m C.marking) :
+    φ.trans (CategoryTheory.eqToHom h) ≍ φ := by
+  subst h
   rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.trans_refl]
 
 /-- The isomorphism of nodal curves underlying the inverse of an arrow in the groupoid is the
