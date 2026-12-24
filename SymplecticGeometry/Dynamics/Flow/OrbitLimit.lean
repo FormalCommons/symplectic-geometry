@@ -76,10 +76,8 @@ theorem mem_orbit_or_le_of_tendsto_of_mem_unstableSet (hf : Continuous f)
   have h := mem_orbit_or_le_of_tendsto_of_mem_stableSet (φ := φ.reverse) (s := fun i ↦ -s i)
     hf.neg (fun y ↦ antitone_reverse_neg (hanti y)) hz (by rwa [stableSet_reverse])
     (hs.mono fun i hi ↦ neg_nonneg.2 hi) (by simpa only [reverse_apply, neg_neg] using hm)
-  refine h.imp (fun h ↦ ?_) fun h ↦ by simpa only [Pi.neg_apply, neg_le_neg_iff] using h
-  rw [orbit_eq_range] at h ⊢
-  obtain ⟨t, rfl⟩ := h
-  exact ⟨-t, (reverse_apply φ t z₀).symm⟩
+  rw [orbit_reverse] at h
+  exact h.imp_right fun h ↦ by simpa only [Pi.neg_apply, neg_le_neg_iff] using h
 
 /-- **Limits of points on orbit segments through a rest point.** Let `f` be continuous and
 antitone along the orbits of a flow `φ` on a Hausdorff space. Along a nontrivial filter, let the
