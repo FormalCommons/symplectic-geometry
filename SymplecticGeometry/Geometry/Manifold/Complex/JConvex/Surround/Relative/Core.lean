@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Char
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Opposite.Core
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
@@ -197,10 +198,8 @@ theorem fderiv_apply_modelDisc_self_neg {τ : EuclideanSpace ℝ (Fin k) → ℝ
   have hpos := add_fderiv_apply_self_pos_of_injective hτ.continuous hτx (hσf ▸ σ.injective)
     (by
       have h := (σ.isInvertible_mfderiv (x := x) (by simp)).injective
-      rw [mfderiv_eq_fderiv] at h
-      rw [hσf]
-      -- `NormedSpace.fromTangentSpace` is the identity of the model space, by definition.
-      exact h) (hτpos x)
+      rw [mfderiv_eq_fderiv'] at h
+      rwa [hσf]) (hτpos x)
   have hx2 : 0 < ‖x‖ ^ 2 := by positivity
   simp
   have := mul_pos (mul_pos hc (hτpos x)) (mul_pos hpos hx2)

@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
-import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
@@ -32,9 +32,10 @@ of `T_q M` depends smoothly on `c`, and that its derivatives anticommute with it
 ## Main results
 
 * `Floer.JHSimplex.contDiffOn_flowStructure`: the map is smooth on the simplex. It reads the
-  smooth extension of `σ.J` (`Floer.JHSimplex.exists_contDiffOn_J`) in the chart at `q`, along the
-  flow of the simplex at time `s₀`, which is smooth (`Floer.contDiffOn_simplexFlow_apply`); at
-  the centre of the chart, the reading is the structure itself
+  structures of `σ` along the flow of the simplex, which is smooth
+  (`Floer.SimplexFlowLine.contDiffOn_coe_curveThrough`), in the chart at `q`, where they are
+  smooth by `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`; at the centre of the
+  chart, the reading is the structure itself
   (`TauCeti.SmoothAlmostComplexStructure.inChart_extChartAt_self`).
 * `Floer.JHSimplex.hasFDerivWithinAt_flowStructure`: at a point `c₀` of the simplex, the map has
   derivative `σ.flowStructureDeriv s₀ q c₀` within the simplex. The simplex is convex with
@@ -99,24 +100,16 @@ theorem flowStructure_mul_self (σ : JHSimplex ω n) (s₀ : ℝ) (q : M) {c : F
 simplex. -/
 theorem contDiffOn_flowStructure (σ : JHSimplex ω n) (s₀ : ℝ) (q : M) :
     ContDiffOn ℝ (⊤ : ℕ∞) (σ.flowStructure s₀ q) (orderPolytope (Fin n)) := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  -- The extension `J'` along the flow, read in the chart at `q`, is smooth on the simplex times
-  -- the centre of the chart.
-  have h := Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
-    (J := fun y ↦ (J' y).almostComplexStructureAt) (hJ' q)
-    (contDiffOn_simplexFlow_apply n ⊤ s₀)
-    (S := orderPolytope (Fin n) ×ˢ {extChartAt I q q}) (fun _ hp ↦ hp.1)
-    fun p hp ↦ ⟨simplexFlow_mem_orderPolytope s₀ hp.1, by
-      rw [show p.2 = extChartAt I q q from hp.2]; exact mem_extChartAt_target q⟩
-  refine (h.comp (contDiffOn_id.prodMk contDiffOn_const) fun c hc ↦ ⟨hc, rfl⟩).congr
+  -- The structures at the points that the flow lines reach at time `s₀`, read in the chart at
+  -- `q`, are smooth on the simplex times the chart; take them at the centre of the chart.
+  refine ((σ.contDiffOn_almostComplexInChartAt_J_comp
+    (SimplexFlowLine.contDiffOn_coe_curveThrough s₀) q).comp
+    (contDiffOn_id.prodMk contDiffOn_const) fun c hc ↦ ⟨hc, mem_extChartAt_target q⟩).congr
     fun c hc ↦ ?_
   rw [flowStructure_of_mem σ s₀ q hc, Function.comp_apply,
     Floer.almostComplexInChartAt_almostComplexStructureAt,
-    SmoothAlmostComplexStructure.inChart_extChartAt_self, ← hJ'σ]
-  simp only [id_eq, SimplexFlowLine.coe_curve_apply, SimplexFlowLine.through_apply]
-  -- The two sides differ only in the type of their values, `E` against its synonym
-  -- `TangentSpace I q`.
-  rfl
+    SmoothAlmostComplexStructure.inChart_extChartAt_self, id_eq,
+    SimplexFlowLine.curveThrough_of_mem s₀ hc]
 
 /-- The **derivative of the structure along the flow lines** in the starting point: the
 derivative within the simplex, at `c₀`, of `σ.flowStructure s₀ q`. -/

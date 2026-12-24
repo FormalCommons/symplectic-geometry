@@ -13,6 +13,8 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Rectangle
 import SymplecticGeometry.Topology.Homotopy.AddCircle
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 import TauCeti.Topology.PathSpace.CollaredTrans
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 
@@ -42,8 +44,12 @@ between smooth loops well defined: the rectangle integral of any smooth represen
 changes sign under reversal (`area_symm`), adds up under gluing (`area_trans`), and a torus class
 `h` adds the period of `σ` on `h` (`area_vadd`). It does not change under transport along
 equalities of the loops (`area_cast`), and the area of a concatenation along a chain of smooth
-loops is the sum of the areas (`area_chain`). Gluing goes through Tau Ceti's
-`TauCeti.rectangleTrans` and `TauCeti.rectangleIntegral_rectangleTrans`, reversal through
+loops is the sum of the areas (`area_chain`). It is `0` on the class `ofEq h` of an equality of
+loops (`area_ofEq`), and on the cylinder of the constant loops along a path
+(`area_mk_toHomotopyConst`), computed on a smooth path homotopic to it
+(`Path.exists_homotopic_contMDiff_extend`), whose cylinder depends on one coordinate only.
+Gluing goes through Tau Ceti's `TauCeti.rectangleTrans` and
+`TauCeti.rectangleIntegral_rectangleTrans`, reversal through
 `TauCeti.rectangleIntegral_comp_prodMap_one_sub`. The area is a total function: it is `0` when
 one of the two loops is not smooth, so that it needs no proof of smoothness as an argument.
 
@@ -316,6 +322,31 @@ theorem area_cast (σ : closedForms I M 2) {x' y' : C(AddCircle (1 : ℝ), M)} (
     (hy : y = y') (β : CylinderClass x y) : area σ (β.cast hx hy) = area σ β := by
   subst hx hy
   rw [cast_rfl]
+
+/-- The class of the constant cylinder read along an equality of loops has area `0`. -/
+@[simp]
+theorem area_ofEq (σ : closedForms I M 2) (h : x = y) : area σ (ofEq h) = 0 := by
+  subst h
+  rw [ofEq_rfl, area_refl]
+
+/-- **A cylinder of constant loops has area `0`**: for a path `ℓ` from `m` to `m'`, the class of
+the cylinder `Path.toHomotopyConst` of the constant loops at the points of `ℓ` has area `0`. -/
+@[simp]
+theorem area_mk_toHomotopyConst (σ : closedForms I M 2) {m m' : M} (ℓ : Path m m') :
+    area σ (mk (ℓ.toHomotopyConst (Y := AddCircle (1 : ℝ)))) = 0 := by
+  -- Replace `ℓ` by a homotopic path `ℓ'` that is smooth on `ℝ`; the cylinder `(s, t) ↦ ℓ' s`
+  -- is then smooth and depends on `s` only.
+  obtain ⟨ℓ', ⟨P⟩, hℓ'⟩ := ℓ.exists_homotopic_contMDiff_extend (J := I) ⊤
+  have hclass : mk (ℓ.toHomotopyConst (Y := AddCircle (1 : ℝ))) = mk ℓ'.toHomotopyConst :=
+    mk_eq_mk_of_homotopic (.of_continuous (fun q ↦ P (q.2.1, q.1)) (by fun_prop)
+      (fun s _ ↦ P.source s) (fun s _ ↦ P.target s) (fun t _ ↦ P.apply_zero t)
+      (fun t _ ↦ P.apply_one t))
+  have hu : IsSmoothCylinder I (fun t : ℝ ↦ ContinuousMap.const (AddCircle (1 : ℝ)) m t)
+      (fun t : ℝ ↦ ContinuousMap.const (AddCircle (1 : ℝ)) m' t) (ℓ'.extend ∘ Prod.fst) :=
+    IsSmoothCylinder.mk (hℓ'.comp contDiff_fst.contMDiff) (fun _ ↦ ℓ'.extend_zero)
+      (fun _ _ ↦ ℓ'.extend_one) fun _ _ ↦ rfl
+  rw [hclass, area_eq σ hu (fun s _ ↦ (ℓ'.extend_extends' s).symm) rfl,
+    rectangleIntegral_comp_fst]
 
 /-- **The area of a concatenation along a chain** of loops whose periodic extensions to `ℝ` are
 smooth is the sum of the areas of the classes. -/
