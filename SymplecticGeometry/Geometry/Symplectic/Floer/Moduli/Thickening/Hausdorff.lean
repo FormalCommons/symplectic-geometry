@@ -9,10 +9,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Gro
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.MarkedLift
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.RestrictMarks
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.TwoMarkings
 import SymplecticGeometry.Topology.Maps.Open
 
 /-!
-# Thickened spaces: forgetting the marks is open, a countable base, and lifts of sequences
+# Thickened spaces: forgetting the marks is open, a countable base, lifts of sequences, Hausdorff
 
 For compact Hausdorff `M`, this file shows for a thickened space
 `SymplecticGeometry.Floer.thickenedModuli σ p q β h 𝔰 A` what
@@ -44,10 +45,20 @@ Since the labels `pos` are locally constant
 (`markedThickenedModuli.isLocallyConstant_graph_fst`), the lifts can be taken with eventually the
 labels of `c` (`thickenedModuli.exists_marks_of_tendsto_nhds`).
 
+The thickened space is Hausdorff (`thickenedModuli.t2Space`). With a countable base, two points
+whose neighbourhood filters meet are limits of one sequence (`Filter.exists_seq_tendsto`). Write
+them as `forgetMarks r' c₁` and `forgetMarks s c₂` and lift the sequence twice, to marked classes
+that tend to `c₁` and to `c₂`. For large `ν` the two lifts have the same image, so along a
+subsequence they come from one sequence of classes with `k` extra marks, by keeping the marks
+along `e : Fin r' ↪ Fin k` and along `e' : Fin s ↪ Fin k`
+(`markedThickenedModuli.exists_strictMono_restrictMarks_eq_and_eq`); then the two limits have the
+same image (`markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`).
+
 The other proofs follow those of
 `SymplecticGeometry.Floer.markedModuli.instSecondCountableTopology`,
 `SymplecticGeometry.Floer.trajectoryModuli.secondCountableTopology` and
-`SymplecticGeometry.Floer.tendsto_nhds_iff_exists_marks`, with the operations on marks of
+`SymplecticGeometry.Floer.tendsto_nhds_iff_exists_marks` and
+`SymplecticGeometry.Floer.trajectoryModuli.t2Space`, with the operations on marks of
 marked thickened trajectories in place of those of marked trajectories.
 
 ## Main results
@@ -63,12 +74,15 @@ marked thickened trajectories in place of those of marked trajectories.
   to `c`.
 * `SymplecticGeometry.Floer.thickenedModuli.exists_marks_of_tendsto_nhds`: such lifts can be
   chosen with eventually the labels `pos` of `c`.
+* `SymplecticGeometry.Floer.thickenedModuli.t2Space`: the thickened space is Hausdorff.
 
 ## References
 
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Lemma 2.26: the idea
   of its proof of putting the added marks of two markings of one domain together, which gives
-  here the openness of forgetting all the extra marks.
+  here the openness of forgetting all the extra marks; and the structure of its proof that the
+  space is Hausdorff, by marking the two limits of one sequence, putting the two markings
+  together and comparing the limits.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Definition 10.3.2, the thickened Floer trajectories and
   the extra marks of their data.
@@ -183,6 +197,35 @@ theorem exists_marks_of_tendsto_nhds {r' : ℕ} {c : markedThickenedModuli σ p 
   obtain ⟨d, hdx, hd⟩ := tendsto_nhds_iff_exists_marks.1 hx
   have hpos := hd.eventually (markedThickenedModuli.isLocallyConstant_graph_fst.eventually_eq c)
   exact ⟨d, hdx.and hpos, hd⟩
+
+/-- **The thickened space is Hausdorff**, for compact Hausdorff `M`. A sequence with two limits
+lifts to two sequences of marked classes that tend to markings of the two limits; along a
+subsequence these come from one sequence of marked classes
+(`markedThickenedModuli.exists_strictMono_restrictMarks_eq_and_eq`), and the two limits have the
+same image in the thickened space (`markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto`).
+
+Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
+the space is Hausdorff, for the thickened spaces. -/
+instance t2Space : T2Space (thickenedModuli σ p q β h 𝔰 A) := by
+  -- With a countable base, two points whose neighbourhoods all meet are limits of one sequence.
+  refine t2_iff_nhds.2 fun {a b} _ ↦ ?_
+  obtain ⟨x, hx⟩ := exists_seq_tendsto (𝓝 a ⊓ 𝓝 b)
+  -- Mark the two limits and lift the sequence twice.
+  obtain ⟨r', c₁, rfl⟩ := exists_forgetMarks_eq a
+  obtain ⟨s, c₂, rfl⟩ := exists_forgetMarks_eq b
+  obtain ⟨d₁, hd₁x, hd₁⟩ := tendsto_nhds_iff_exists_marks.1 (hx.mono_right inf_le_left)
+  obtain ⟨d₂, hd₂x, hd₂⟩ := tendsto_nhds_iff_exists_marks.1 (hx.mono_right inf_le_right)
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hd₁x.and hd₂x)
+  -- Shifted by `N`, the two lifts have the same images for every `ν`; merge them along a
+  -- subsequence and compare the two limits.
+  obtain ⟨φ, k, e, e', d, hd, hd', hφ, -, -, hdc⟩ :=
+    markedThickenedModuli.exists_strictMono_restrictMarks_eq_and_eq (fun ν ↦ d₁ (ν + N))
+      (fun ν ↦ d₂ (ν + N)) fun ν ↦ by rw [(hN _ le_add_self).1, (hN _ le_add_self).2]
+  have hshift : Tendsto (fun ν ↦ φ ν + N) atTop atTop :=
+    (tendsto_add_atTop_nat N).comp hφ.tendsto_atTop
+  exact markedThickenedModuli.forgetMarks_eq_forgetMarks_of_tendsto hd hd'
+    ((hd₁.comp hshift).congr fun ν ↦ (hdc ν).1.symm)
+    ((hd₂.comp hshift).congr fun ν ↦ (hdc ν).2.symm)
 
 end thickenedModuli
 

@@ -625,7 +625,7 @@ theorem frozenPerturbation_toFun_single_ofPerturbationForms [FiniteDimensional �
     (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : x.curve.X i ↦ x.u ⟨i, y⟩)
     (σ : κ → ∀ i,
       smoothZeroOneSections G ((Jfam x.p).pullbackComplexStructure (componentMap hu i)).Fiber)
-    (hη : ∀ k i y v, c.pullback (η k).val (x.φ ⟨_, hα⟩) x.u ⟨i, y⟩ v =
+    (hη : ∀ k i y v, c.pullback (η k).val (x.presentation ⟨_, hα⟩).φ x.u ⟨i, y⟩ v =
       ((Jfam x.p).pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ k i).val y v))
     (k : κ) (i : x.curve.ι) (y : x.curve.X i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
     x.frozenPerturbation.toFun x.u ⟨i, y⟩
@@ -635,7 +635,7 @@ theorem frozenPerturbation_toFun_single_ofPerturbationForms [FiniteDimensional �
   rw [frozenPerturbation_toFun_single, Datum.ofPerturbationForms_perturbation_single,
     LinearMap.coe_toContinuousLinearMap']
   exact c.complexAntilinearPart_pullback_eq_fiberEquiv hu (Jfam x.p) (η k).val
-    (x.φ ⟨_, hα⟩) (σ k) (hη k i y) v
+    (x.presentation ⟨_, hα⟩).φ (σ k) (hη k i y) v
 
 /-- **Regularity of the thickened map of a stable map over a datum whose forms span a
 cokernel.** On a σ-compact Hausdorff boundaryless manifold `M` modelled on a finite-dimensional
