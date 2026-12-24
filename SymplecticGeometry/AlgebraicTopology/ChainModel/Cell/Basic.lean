@@ -73,7 +73,6 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.faceFaceVertexEmb`: the inclusion of the vertices of a face of a
   face of a cell into those of the face of the cell at the same stratum, the map of vertices of
   `faceFaceIso`.
-* `SymplecticGeometry.PLCell.faceFaceVertexEquiv`: `faceFaceVertexEmb` as a bijection.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
 
 ## Main results
@@ -698,32 +697,6 @@ theorem strictMono_faceFaceVertexEmb (X : PLCell.{u}) (s : X.Idx) (t : (X.face s
   rw [← (strictMono_faceVertexEmb (s := t.val)).lt_iff_lt, ← Function.Embedding.trans_apply,
     ← Function.Embedding.trans_apply, faceFaceVertexEmb_trans_faceVertexEmb]
   exact (strictMono_faceVertexEmb.comp strictMono_faceVertexEmb) hab
-
-/-- The inclusion `faceFaceVertexEmb` of the vertices of the face at `t` of the face of `X` at
-`s` into those of the face of `X` at `t.val` is onto. -/
-theorem faceFaceVertexEmb_surjective (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
-    Function.Surjective (X.faceFaceVertexEmb s t) := by
-  rintro ⟨w, hw⟩
-  have hv : {w} ∈ X.subcomplex t.val := PreAbstractSimplicialComplex.mem_vertices.mp hw
-  obtain ⟨v, rfl⟩ : ∃ v : (X.face s).triangulation.ι, v.val = w :=
-    ⟨⟨w, PreAbstractSimplicialComplex.mem_vertices.mpr (X.subcomplex_mono t.property hv)⟩, rfl⟩
-  have hvt : v ∈ ((X.face s).subcomplex t).vertices := by
-    rw [PreAbstractSimplicialComplex.mem_vertices, mem_face_subcomplex_iff, Finset.map_singleton,
-      faceVertexEmb_apply]
-    exact hv
-  exact ⟨⟨v, hvt⟩, Subtype.ext (X.faceFaceVertexEmb_apply_coe s t _)⟩
-
-/-- The bijection of the vertices of the face at `t` of the face of `X` at `s` with those of the
-face of `X` at `t.val`: the inclusion `faceFaceVertexEmb`, which realizes `faceFaceIso`
-(`face_e_symm_faceFaceIso_val`). -/
-def faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
-    ((X.face s).face t).triangulation.ι ≃ (X.face t.val).triangulation.ι :=
-  Equiv.ofBijective _ ⟨(X.faceFaceVertexEmb s t).injective, X.faceFaceVertexEmb_surjective s t⟩
-
-@[simp]
-theorem coe_faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
-    ⇑(X.faceFaceVertexEquiv s t) = X.faceFaceVertexEmb s t :=
-  (rfl)
 
 /-- The face at `t` of the face of `X` at `s` is isomorphic to the face of `X` at `t`: the map of
 points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
