@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostLevel
 
 /-!
@@ -54,7 +55,7 @@ centres `0`, root scales `1`, `w₀ = c₀ = z`. Its hypotheses at the root are:
 * the concentration of the mass, the hypothesis `hm`, with the error `g r` the energy of the limit
   `v` over `B_r(z) \ {z}`, which tends to `0` since the energy density of
   `v` has period one in `t` and is integrable over the strip
-  (`JHSimplex.tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_flowLineHamiltonian`);
+  (`TauCeti.SmoothTwoForm.tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_of_periodic`);
 * the vanishing of the energy of the neck between the limit and the root,
   `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap`
   (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderRootNeck.lean`).
@@ -169,8 +170,8 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_of_isBubbleTree_cylinderMap
         ).continuousOn.integrableOn_compact (isCompact_closedBall 0 S)).mono_set
         ball_subset_closedBall)
     (IsConvergentRoot.zero_one z)
-    (σ.tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_flowLineHamiltonian (hZ hz).2
-      hvper hvint) ?_
+    (ω.tendsto_setIntegral_ball_sdiff_singleton_floerEnergyDensity_of_periodic
+      (fun _ _ ↦ rfl) (σ.flowLineHamiltonian_add_one _) hvper hvint (hZ hz).2) ?_
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩
   · -- The mass concentrates at `z`.
     filter_upwards [hm z hz] with ε hε
