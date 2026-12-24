@@ -20,8 +20,9 @@ perturbation `K_s ds + K_t dt`.
 * `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_of_forall_ne`: a map that is `C¹`
   on an open set `Ω` and solves the Floer equation at every point of `Ω` except possibly `y₀`
   solves it at `y₀` too, provided the structures and the Hamiltonian vector fields, read in the
-  charts of `M`, are continuous. In the chart at `u y₀` the equation compares two functions of
-  the domain point that are continuous at `y₀` and agree on a punctured neighbourhood of it.
+  charts of `M`, are continuous. In the chart at the value of the map at `y₀` the equation
+  compares two functions of the domain point that are continuous at `y₀` and agree on a
+  punctured neighbourhood of it.
 
 The proof adapts Tau Ceti's proof of the case of zero perturbation and a fixed structure,
 `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_ne`
