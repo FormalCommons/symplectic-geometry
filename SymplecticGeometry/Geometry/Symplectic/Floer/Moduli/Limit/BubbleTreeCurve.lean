@@ -80,7 +80,6 @@ finite type `ι` of levels with a level `root`, a parent map whose only level wi
 `root` and under which the relation "`i` is a child of `j`" is well founded, and the point
 `w i ∈ ℝ × ℝ` of the plane of its parent at which each level `i` is found, distinct for distinct
 children of one level. The root has no parent, and its value of `w` is `w₀`. -/
-@[ext]
 structure BubbleLevelTree (w₀ : ℝ × ℝ) where
   /-- The type of the levels. -/
   ι : Type
@@ -108,6 +107,20 @@ attribute [instance] fintype
 attribute [simp] w_root parent_eq_none_iff
 
 variable {w₀ : ℝ × ℝ} (T : BubbleLevelTree w₀)
+
+/-- Two rooted trees of bubble levels are equal when they have the same levels, root, parent map
+and bubbling points. -/
+@[ext]
+theorem ext {T T' : BubbleLevelTree w₀} (hι : T.ι = T'.ι) (hroot : T.root ≍ T'.root)
+    (hparent : T.parent ≍ T'.parent) (hw : T.w ≍ T'.w) : T = T' := by
+  cases T with | @mk ι hfin root parent _ _ w _ _ => ?_
+  cases T' with | @mk ι' hfin' root' parent' _ _ w' _ _ => ?_
+  obtain rfl : ι = ι' := hι
+  obtain rfl : root = root' := eq_of_heq hroot
+  obtain rfl : parent = parent' := eq_of_heq hparent
+  obtain rfl : w = w' := eq_of_heq hw
+  obtain rfl : hfin = hfin' := Subsingleton.elim _ _
+  rfl
 
 /-- The level `root` has no parent. -/
 @[simp]
