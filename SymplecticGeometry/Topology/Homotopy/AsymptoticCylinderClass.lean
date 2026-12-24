@@ -180,12 +180,10 @@ theorem toAddCircleHomotopy_one_apply_coe_of_periodic
     (F : HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1) {g : ℝ × ℝ → X}
     (hg : ∀ s t, g (s, t + 1) = g (s, t)) (hF : ∀ s t : I, F (s, t) = g (s, t)) (s : I)
     (t : ℝ) : F.toAddCircleHomotopy 1 (s, (t : AddCircle (1 : ℝ))) = g (s, t) := by
-  have hp : Function.Periodic (fun t ↦ g (s, t)) 1 := fun t ↦ hg _ t
-  have h := toAddCircleHomotopy_apply_mul (p := 1) F s
-    ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-  rw [mul_one, AddCircle.coe_fract] at h
-  rw [h, hF]
-  simpa using hp.sub_int_mul_eq (x := t) ⌊t⌋
+  rw [← Homotopy.coe_toContinuousMap, toAddCircleHomotopy]
+  exact liftAddCircle_one_apply_coe_of_periodic (F.toContinuousMap.comp prodSwap)
+    (fun s ↦ by simpa using F.prop s) (g := fun t (s : I) ↦ g (s, t)) (fun t s ↦ hg s t)
+    (fun t s ↦ hF s t) t s
 
 /-- The constant free homotopy of a loop gives the constant homotopy of its circle map. -/
 @[simp]
@@ -421,12 +419,9 @@ theorem cylinderSegmentHomotopy_apply_coe_of_periodic (hw : Continuous w)
     (hloop : ∀ s, w (s, 0) = w (s, 1)) (hper : ∀ s t, w (s, t + 1) = w (s, t)) (a b : ℝ) (r : I)
     (t : ℝ) :
     cylinderSegmentHomotopy hw hloop a b (r, (t : AddCircle (1 : ℝ))) = w (a + r * (b - a), t) := by
-  have hp : Function.Periodic (fun t ↦ w (a + r * (b - a), t)) 1 := fun t ↦ hper _ t
-  have h := cylinderSegmentHomotopy_apply_coe hw hloop a b r
-    ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-  rw [AddCircle.coe_fract] at h
-  rw [h]
-  simpa using hp.sub_int_mul_eq (x := t) ⌊t⌋
+  rw [← ContinuousMap.Homotopy.coe_toContinuousMap, cylinderSegmentHomotopy]
+  exact ContinuousMap.liftAddCircle_one_apply_coe_of_periodic _ _
+    (g := fun t (r : I) ↦ w (a + r * (b - a), t)) (fun t r ↦ hper _ t) (fun _ _ ↦ by simp) t r
 
 /-- For a cylinder of period one in `t`, the loop `cylinderLoopAt hw hloop b` is `w (b, t)` at the
 point `t` of the circle, for every `t : ℝ`. -/
