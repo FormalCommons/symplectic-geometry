@@ -242,7 +242,7 @@ private theorem mem_chainOrbits_of_mem_box [l.NeBot] (j : Fin (n + 1))
     · linarith [h.1, h.2.2.2.1, h.2.2.2.2.1]
     · linarith [h.1, h.2.2.2.2.1]
 
-/-- Forward through box `j`: from the exit point to the entrance point. -/
+/-- Forward through box `j`: from the entrance point on to the exit point. -/
 private theorem forward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     (hm : Tendsto m l (𝓝 m₀)) (hfm₀ : f m₀ = L) (hfm : ∀ a, f (m a) = L)
     (hcrit : D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
@@ -286,7 +286,7 @@ private theorem forward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     · exact orbit_entrance_subset j h
     · exact absurd (le_antisymm hle (hfm₀ ▸ h)) (hLcrit _ hcrit)
 
-/-- Backward through box `j`: from the exit point to the entrance point. -/
+/-- Backward through box `j`: from the exit point back to the entrance point. -/
 private theorem backward_box (j : Fin (n + 1)) (hc : Tendsto c l (𝓝 c₀))
     (hm : Tendsto m l (𝓝 m₀)) (hfm₀ : f m₀ = L) (hfm : ∀ a, f (m a) = L)
     (hcrit : D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
