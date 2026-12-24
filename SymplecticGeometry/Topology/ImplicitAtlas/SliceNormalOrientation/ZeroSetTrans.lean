@@ -159,13 +159,17 @@ private theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq_aux
             (h := TopCat.ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
             (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK)).hom.app
               (𝒜.regZeroSetOrientationSheaf k I) := by
-  intro ι g Λ₁ Λ₂ oK oJ oI oC j q eC
-  dsimp only at eC ⊢
+  dsimp only
+  intro eC
   rw [regZeroSetSliceNormalOrientationIso_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Category.assoc]
   rw [eC]
   simp only [Functor.map_comp, Category.assoc]
-  rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app_assoc]
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app_assoc,
+    ← Functor.map_comp_assoc]
+  dsimp only [Functor.comp_obj]
+  rw [NatTrans.naturality_assoc, NatTrans.naturality_assoc]
+  refine whisker_eq _ (whisker_eq _ ?_)
   trace_state
   sorry
 

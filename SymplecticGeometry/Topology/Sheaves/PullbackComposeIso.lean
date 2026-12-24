@@ -73,6 +73,18 @@ theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app {
     ← pullbackSheafComposeIso_hom, Iso.hom_inv_id_app]
   exact (Category.comp_id _).symm
 
+/-- The inverse `G ∘ f^* F ≅ f^* (G ∘ F)` of `pullbackSheafComposeIso` is natural in the sheaf
+`F`, written with the composite functors unfolded. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_naturality (G : A ⥤ B)
+    [(Opens.grothendieckTopology X).HasSheafCompose G]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] {F F' : Y.Sheaf A} (φ : F ⟶ F') :
+    (pullbackSheafComposeIso G f).inv.app F ≫ (pullback B f).map ((sheafCompose _ G).map φ) =
+      (sheafCompose _ G).map ((pullback A f).map φ) ≫ (pullbackSheafComposeIso G f).inv.app F' :=
+  ((pullbackSheafComposeIso G f).inv.naturality φ).symm
+
 end Functor
 
 section PullbackComp
@@ -93,6 +105,21 @@ variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
   [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
   [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
   [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G]
+
+/-- The identification `f^* g^* F ≅ h^* F` of Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`, for
+`f ≫ g = h`, is natural in the sheaf `F`, written with the composite functors unfolded. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_hom_naturality {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A f).map ((pullback A g).map φ) ≫ (pullbackCompIsoOfEq A e).hom.app F' =
+      (pullbackCompIsoOfEq A e).hom.app F ≫ (pullback A h).map φ :=
+  (pullbackCompIsoOfEq A e).hom.naturality φ
+
+/-- The inverse of `pullbackCompIsoOfEq_hom_naturality`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_inv_naturality {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
+      (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
+  (pullbackCompIsoOfEq A e).inv.naturality φ
 
 /-- The inverse `G ∘ h^* F ≅ h^* (G ∘ F)` of `pullbackSheafComposeIso` along a composite
 `h = f ≫ g`: `G` applied to the identification `f^* g^* F ≅ h^* F` of Tau Ceti's
