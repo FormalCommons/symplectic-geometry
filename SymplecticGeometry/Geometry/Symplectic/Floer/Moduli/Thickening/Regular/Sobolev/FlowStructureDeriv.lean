@@ -27,11 +27,11 @@ every cylinder `i` and every time `s₀`; on a sphere `a` they are used with
 
 * `Floer.ThickenedTrajectory.Variation.hasDerivAt_toEndomorphism_J_flowLine`: at a point `q` of
   `M`, the structure `(σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism q` has derivative
-  `σ.flowStructureDeriv s₀ q (x.flowLine i 0) (deriv v.c 0 i)` at `τ = 0`: the derivative of the
+  `σ.flowStructureDeriv s₀ q (x.flowLine i 0) (deriv v.χ 0 i)` at `τ = 0`: the derivative of the
   structure along the flow lines in the starting point (`Floer.JHSimplex.flowStructureDeriv`),
   in the direction in which the variation moves the starting point of the flow line of the
   cylinder. It is the chain rule, `Floer.JHSimplex.hasFDerivWithinAt_flowStructure` composed with
-  `τ ↦ v.c τ i`, which stays in the simplex. `deriv_toEndomorphism_J_flowLine` gives the
+  `τ ↦ v.χ τ i`, which stays in the simplex. `deriv_toEndomorphism_J_flowLine` gives the
   derivative itself.
 * `Floer.ThickenedTrajectory.Variation.eventually_flowStructureDeriv_eq_zero_atTop`,
   `Floer.ThickenedTrajectory.Variation.eventually_flowStructureDeriv_eq_zero_atBot`: this
@@ -86,33 +86,33 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {x : ThickenedTrajectory σ p q β h 𝔰 A} (v : x.Variation)
 
 /-- Along a variation, the structure of the flow line of a cylinder at a fixed time, at a point
-of `M`, is the structure along the flow lines of the simplex at the starting point `v.c τ i`. -/
+of `M`, is the structure along the flow lines of the simplex at the starting point `v.χ τ i`. -/
 theorem toEndomorphism_J_flowLine_eq_flowStructure (τ : ℝ) (i : Fin (x.domain.length + 1))
     (s₀ : ℝ) (y : M) :
-    (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism y = σ.flowStructure s₀ y (v.c τ i) := by
+    (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism y = σ.flowStructure s₀ y (v.χ τ i) := by
   rw [JHSimplex.flowStructure_of_mem σ s₀ y (v.mem_orderPolytope τ i), flowLine_def]
 
 /-- **The derivative of the structure of a flow line along a variation.** At a point `y` of `M`,
 the structure at `y` of the point at time `s₀` of the flow line of the cylinder `i` has
-derivative `σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.c 0 i)` at `τ = 0`. -/
+derivative `σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i)` at `τ = 0`. -/
 theorem hasDerivAt_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : ℝ) (y : M) :
     HasDerivAt (fun τ ↦ (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism y)
-      (σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.c 0 i)) 0 := by
-  have hcτ : HasDerivAt (fun τ ↦ v.c τ i) (deriv v.c 0 i) 0 :=
-    hasDerivAt_pi.1 ((v.contDiff_c.differentiable (by simp)).differentiableAt.hasDerivAt) i
+      (σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i)) 0 := by
+  have hcτ : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
+    hasDerivAt_pi.1 ((v.contDiff_χ.differentiable (by simp)).differentiableAt.hasDerivAt) i
   have hF := σ.hasFDerivWithinAt_flowStructure s₀ y (v.mem_orderPolytope 0 i)
   have h := (hF.comp_hasDerivWithinAt 0 hcτ.hasDerivWithinAt
     fun τ _ ↦ v.mem_orderPolytope τ i).hasDerivAt Filter.univ_mem
-  rw [show v.c 0 i = x.flowLine i 0 by rw [v.c_zero]] at h
+  rw [show v.χ 0 i = x.flowLine i 0 by rw [v.χ_zero]] at h
   exact h.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun τ ↦ v.toEndomorphism_J_flowLine_eq_flowStructure τ i s₀ y)
 
 /-- The derivative at `τ = 0` of the structure at `y` of the point at time `s₀` of the flow line
-of the cylinder `i` of a variation is `σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.c 0 i)`.
+of the cylinder `i` of a variation is `σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i)`.
 -/
 theorem deriv_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : ℝ) (y : M) :
     deriv (fun τ ↦ (σ.J ((v.flowLine τ i).curve s₀)).toEndomorphism y) 0 =
-      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.c 0 i) :=
+      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) :=
   (v.hasDerivAt_toEndomorphism_J_flowLine i s₀ y).deriv
 
 /-- **The derivative of the structure of a flow line along a variation vanishes near `+∞`.** For
@@ -120,7 +120,7 @@ theorem deriv_toEndomorphism_J_flowLine (i : Fin (x.domain.length + 1)) (s₀ : 
 flow line of the cylinder `i` is `0`, for every `y`. -/
 theorem eventually_flowStructureDeriv_eq_zero_atTop (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s₀ in Filter.atTop, ∀ y : M,
-      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.c 0 i) = 0 := by
+      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
   filter_upwards [σ.eventually_hasFDerivAt_toEndomorphism_J_atTop (ℓ := fun τ ↦ v.flowLine τ i)
     (τ₀ := 0) (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
     (Filter.Eventually.of_forall fun τ ↦ by rw [endVertex_flowLine, endVertex_flowLine])]
@@ -135,7 +135,7 @@ theorem eventually_flowStructureDeriv_eq_zero_atTop (i : Fin (x.domain.length + 
 flow line of the cylinder `i` is `0`, for every `y`. -/
 theorem eventually_flowStructureDeriv_eq_zero_atBot (i : Fin (x.domain.length + 1)) :
     ∀ᶠ s₀ in Filter.atBot, ∀ y : M,
-      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.c 0 i) = 0 := by
+      σ.flowStructureDeriv s₀ y (x.flowLine i 0) (deriv v.χ 0 i) = 0 := by
   filter_upwards [σ.eventually_hasFDerivAt_toEndomorphism_J_atBot (ℓ := fun τ ↦ v.flowLine τ i)
     (τ₀ := 0) (v.contDiff_flowLine_apply_zero i).continuous.continuousAt
     (Filter.Eventually.of_forall fun τ ↦ by rw [startVertex_flowLine, startVertex_flowLine])]
