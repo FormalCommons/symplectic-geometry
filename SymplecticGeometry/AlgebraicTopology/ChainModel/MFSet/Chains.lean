@@ -1394,8 +1394,11 @@ theorem chainsPushforward_f_chainsLof_apply (f : Y ⟶ Z) {n : ℕ} (g : Y.Gener
 variable (R) in
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` sends `r ⊗ z`, for `z` in
 the summand over `ℤ` of a generator `g`, to `r ⊗ z'`, where `z'` is the transport of `z` along
-`f.iso g.idx`, in the summand of the image of `g` under `f`. -/
-@[simp]
+`f.iso g.idx`, in the summand of the image of `g` under `f`.
+
+This is not a `simp` lemma, since `simp` rewrites `algebraMap ℤ R` on its left-hand side by
+`algebraMap_int_eq`; on the `simp` normal form `chainsLof R g (r ⊗ z)`,
+`SymplecticGeometry.MFSet.chainsPushforward_f_chainsLof_apply` applies instead. -/
 theorem chainsPushforward_f_tmul_intChainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((chainsPushforward X R f).f n).hom
