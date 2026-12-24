@@ -69,6 +69,10 @@ isomorphisms of nodal curves to a set of components
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment`: its cylinder `j` is the cylinder
   `a + j` of `D`, and `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment_sub`: its
   cylinder `i - a` is the cylinder `i` of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_cylinders_zero_notMem_punctured_segment`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.mk_cylinders_infty_notMem_punctured_segment`: the
+  points `0` and `∞` of a cylinder of `D` in the segment lie outside the punctured domain of the
+  segment.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_mem_punctured`: the map of
   normalizations sends the punctured domain of the segment into that of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff`: two points
@@ -515,6 +519,32 @@ theorem cylinders_segment_sub (h : a < b) {i : Fin (D.length + 1)}
   ext
   simp only
   lia
+
+/-- The point `0` of a cylinder of `D` that lies in the segment, as a point of the segment, is not
+in the punctured domain of the segment: it is the point `0` of a cylinder of the segment
+(`cylinders_segment_sub`). -/
+theorem mk_cylinders_zero_notMem_punctured_segment (h : a < b) {i : Fin (D.length + 1)}
+    (hi : D.cylinders i ∈ D.segmentSet a b) :
+    Quotient.mk _ (⟨⟨D.cylinders i, hi⟩, ((0 : ℂ) : OnePoint ℂ)⟩ :
+      Σ _ : (D.segment a b h).V, OnePoint ℂ) ∉ (D.segment a b h).punctured := by
+  have hi' := cylinders_mem_segmentSet_iff.mp hi
+  have hc : (D.segment a b h).cylinders ⟨i - a, by rw [length_segment]; lia⟩ =
+      (⟨D.cylinders i, hi⟩ : D.segmentSet a b) :=
+    Subtype.ext (cylinders_segment_sub h hi')
+  exact hc ▸ mk_cylinders_zero_notMem_punctured _ _
+
+/-- The point `∞` of a cylinder of `D` that lies in the segment, as a point of the segment, is not
+in the punctured domain of the segment: it is the point `∞` of a cylinder of the segment
+(`cylinders_segment_sub`). -/
+theorem mk_cylinders_infty_notMem_punctured_segment (h : a < b) {i : Fin (D.length + 1)}
+    (hi : D.cylinders i ∈ D.segmentSet a b) :
+    Quotient.mk _ (⟨⟨D.cylinders i, hi⟩, ∞⟩ : Σ _ : (D.segment a b h).V, OnePoint ℂ) ∉
+      (D.segment a b h).punctured := by
+  have hi' := cylinders_mem_segmentSet_iff.mp hi
+  have hc : (D.segment a b h).cylinders ⟨i - a, by rw [length_segment]; lia⟩ =
+      (⟨D.cylinders i, hi⟩ : D.segmentSet a b) :=
+    Subtype.ext (cylinders_segment_sub h hi')
+  exact hc ▸ mk_cylinders_infty_notMem_punctured _ _
 
 /-- A point of the normalization of the segment whose class lies in the punctured domain of the
 segment is sent by `segmentIncl` to a point whose class lies in the punctured domain of `D`. -/
