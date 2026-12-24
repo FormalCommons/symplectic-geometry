@@ -741,8 +741,12 @@ theorem chainsLof_def {n : ℕ} (g : Y.Generator X n) :
   (rfl)
 
 /-- The inclusion of the summand of a generator over `R` sends `r ⊗ z` to the element
-`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars. -/
-@[simp]
+`r ⊗ SymplecticGeometry.MFSet.intChainsLof g z` of the extension of scalars.
+
+This is not a `simp` lemma: the `simp` normal form of an element of the summand of a generator is
+`chainsLof R g x`. Mathlib's `simp` lemma `algebraMap_int_eq` would rewrite `algebraMap ℤ R` on
+the right-hand side, in the instances of the tensor product too, after which no lemma stated with
+`algebraMap ℤ R` applies to it. -/
 theorem chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     chainsLof R g (r ⊗ₜ z) =
@@ -768,6 +772,7 @@ theorem chains_hom_ext {M : ModuleCat.{max u v w} R} {n : ℕ} {φ ψ : (Y.chain
 to the sum, over the strata `s` of codimension one of the cell of `g`, of the images of
 `r ⊗ c z` in the summands of the faces of `g` at `s`, where `c` is the coefficient
 `SymplecticGeometry.MFSet.faceCoeff` of the face. -/
+@[simp]
 theorem chains_d_chainsLof_tmul {n : ℕ} (g : Y.Generator X (n + 1)) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((Y.chains X R).d (n + 1) n).hom (chainsLof R g (r ⊗ₜ z)) =
@@ -965,8 +970,11 @@ theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : Y.Generator X 
 
 /-- The map of chains over `R` induced by a continuous map `f` sends `r ⊗ z`, for `z` in the
 summand over `ℤ` of a generator `g`, to `r ⊗ z` with `z` in the summand of the image of `g`
-under `f`. -/
-@[simp]
+under `f`.
+
+This is not a `simp` lemma, since `simp` rewrites `algebraMap ℤ R` on its left-hand side by
+`algebraMap_int_eq`; on the `simp` normal form `chainsLof R g (r ⊗ z)`,
+`SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply` applies instead. -/
 theorem chainsMap_f_tmul_intChainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) (r : R)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((chainsMap R f).f n).hom
