@@ -182,9 +182,9 @@ the last box in the stable set of `ye` if `be` is false, and there is a homeomor
 `τ'` given by `τ` with a `0` put first if `bs` and last if `be` (`Fin.padEnds`). These are the
 box parameters of `e (τ, s, v)`. At each break where such a parameter is positive, the piece of
 `e (τ, s, v)` is a piece of the box of box time `-Real.log` of it, along the disc of `Γ'`, and
-the parameter vanishes exactly when that piece is broken at the critical point of its box. In
-particular the broken chain `P (0, ι y₀, v₀)`, with `v₀ = 0` if `be` and `v₀ = z₀` otherwise,
-is the value of `e` at `(0, ι y₀, v₀)`. -/
+the parameter vanishes exactly when that piece is broken at the critical point of its box
+(`BoxChainData.IsPadEndsChart`). In particular the broken chain `P (0, ι y₀, v₀)`, with
+`v₀ = 0` if `be` and `v₀ = z₀` otherwise, is the value of `e` at `(0, ι y₀, v₀)`. -/
 theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs be : Bool)
     {n k : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     (hc : ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0)
@@ -273,22 +273,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
           ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
             be a K,
-        ∀ q, (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∧
-          (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 ∧
-          (∀ i : Fin (n + 1), 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i →
-            (e q : Chains M (n + 1)).2.2 i ∈
-              ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).segmentPieces i
-              (Γ' i (e q : Chains M (n + 1)).1
-                (fun l : Fin i ↦
-                  Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.castLE i.isLt.le l))
-                (fun l : Fin i ↦ (e q : Chains M (n + 1)).2.2 (Fin.castLE i.isLt.le l))
-                (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
-              univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))) ∧
-          ∀ i : Fin (n + 1), Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
-            ((e q : Chains M (n + 1)).2.2 i).1 ∈
-                (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
-              ((e q : Chains M (n + 1)).2.2 i).2 ∈
-                (negGradientFlow g hf).unstableSet (D.c (i + 1)) := by
+        ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).IsPadEndsChart Γ' P hk e := by
   -- The base set: `{y₀}` at a start with a box, a slice through `y₀` at a maximum.
   obtain ⟨S₀, hS₀c, hy₀S₀, hS₀t, hS₀f, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ :
       ∃ S₀ : Set (D.B 0).stable, IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
@@ -357,7 +342,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hS₀c, hy₀S₀,
     hS₀t, hS₀f, hbr, ha', ha'a, hg.isParamChart.isCompact, hKc, hKr, hK0, hKz, fun c hc ↦ ?_,
-    e.trans (Homeomorph.setCongr himg.symm), he⟩
+    e.trans (Homeomorph.setCongr himg.symm), isPadEndsChart_iff.2 (isPadEndsChart_iff.1 he)⟩
   rw [himg] at hc
   obtain ⟨⟨τ, y, v⟩, ⟨hτ, -, -, hy, hv⟩, rfl⟩ := hc
   have hτa : τ ∈ univ.pi (fun _ : Fin (n + 1) ↦ Icc 0 a) :=
