@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+import Mathlib.Algebra.BigOperators.Ring.Nat
 import SymplecticGeometry.Combinatorics.Graph.Serre.Degree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
@@ -36,7 +37,8 @@ The count has two halves.
   (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`), has degree at least
   three, and every sphere component has degree at least one, the tree being connected
   (`TauCeti.SerreGraph.Preconnected.degree_ne_zero`). Since the darts issuing from the sphere
-  components number the sum of their degrees (`TauCeti.SerreGraph.natCard_src_mem`), there are at
+  components number the sum of their degrees (`TauCeti.SerreGraph.degree_eq_natCard` with
+  Mathlib's `Finset.card_preimage_eq_sum_card_image_eq`), there are at
   most twice as many sphere components as non-trivial ones
   (`SymplecticGeometry.Floer.Trajectory.IsStable.natCard_notMem_range_cylinders_le`).
 
@@ -116,7 +118,8 @@ theorem IsStable.natCard_notMem_range_cylinders_le (hx : x.IsStable) :
       ∑ v ∈ Finset.univ.filter (· ∉ C), Nat.card {e // Γ.src e = v} :=
     (Nat.card_congr (Equiv.subtypeEquivRight fun e ↦
       (Finset.mem_filter_univ (α := x.domain.V) (Γ.src e)).symm)).trans
-      (SerreGraph.natCard_src_mem (Γ := Γ) (Finset.univ.filter (α := x.domain.V) (· ∉ C)))
+      (Finset.card_preimage_eq_sum_card_image_eq (f := Γ.src)
+        (s := Finset.univ.filter (α := x.domain.V) (· ∉ C)) fun _ _ ↦ Set.toFinite _)
   rw [hfib] at hcount
   simp only [Nat.card_eq_fintype_card, Fintype.card_subtype] at hcount hsum ⊢
   omega
