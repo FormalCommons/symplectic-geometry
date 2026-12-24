@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 
 /-!
@@ -297,10 +298,9 @@ the points `Pi.single v 1` for the vertices `v` of `M`. -/
 theorem vertices_coordSubcomplex_of_le (hM : M ≤ K.toPreAbstractSimplicialComplex) :
     (K.coordSubcomplex M).vertices = (fun v => Pi.single v (1 : ℝ)) '' M.vertices := by
   classical
-  ext x
-  rw [Geometry.SimplicialComplex.mem_vertices, PreAbstractSimplicialComplex.mem_faces,
+  rw [← Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex,
     toPreAbstractSimplicialComplex_coordSubcomplex_of_le hM,
-    ← PreAbstractSimplicialComplex.mem_vertices, PreAbstractSimplicialComplex.vertices_map]
+    PreAbstractSimplicialComplex.vertices_map]
 
 /-- For a precomplex `M` below `K`, the bijection `v ↦ Pi.single v 1` from the vertices of `M`
 onto the vertices of the coordinate subcomplex spanned by `M`. -/

@@ -237,7 +237,8 @@ theorem isPseudomanifold_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplic
     ← PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective
       Subtype.val_injective ((Geometry.SimplicialComplex.map_val_vertexScheme _).trans
         (PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset
-          vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset).symm),
+          (vertices_toPreAbstractSimplicialComplex.trans_subset
+            (vertices_mono restrictConvexHull_le))).symm),
     h.isPseudomanifold_vertexScheme_iff
       (r.finite_faces.subset Geometry.SimplicialComplex.restrictConvexHull_le)]
   exact PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective
@@ -269,7 +270,9 @@ theorem mem_pseudomanifoldBoundary_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstr
       (Vertex.equivVertices r.complex).symm.injective,
     PreAbstractSimplicialComplex.mem_map_equiv_symm_iff,
     PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex_restrictConvexHull_subset,
+      (Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex.trans_subset
+        (Geometry.SimplicialComplex.vertices_mono
+          Geometry.SimplicialComplex.restrictConvexHull_le)),
     PreAbstractSimplicialComplex.mem_restrict_iff_map, Finset.map_map,
     Vertex.equivVertices_toEmbedding_trans_subtype]
   exact (r.isSubdivision.restrictConvexHull
