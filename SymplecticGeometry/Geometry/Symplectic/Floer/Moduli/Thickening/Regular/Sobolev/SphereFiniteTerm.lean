@@ -139,7 +139,6 @@ def sphereFiniteTerm (z : OnePoint ℂ) :
 Riemann sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`, of the sum over the data of the
 perturbation terms of `ė α` at `x.u` and of the readings on `a` of the mark terms of `x.e α` in
 the directions `markVelocity x α (vs, ċ)`. -/
-@[simp]
 theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
     (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E)) :
@@ -165,6 +164,7 @@ theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
 /-- The value in `E` of the finite term on a sphere at a tangent vector `ζ` at `z`: the
 antilinear part, for the structure of the Riemann sphere at `z` and for `J_a` at
 `x.u (spherePoint ha z)`, of `sphereFiniteSum x w ha z Q`, applied to `ζ`. -/
+@[simp]
 theorem sphereFiniteTerm_apply_apply (z : OnePoint ℂ)
     (Q : ((x.extraMarks → E) ×
       (Fin (x.domain.length + 1) → Fin n → ℝ)) × (∀ α : A, α.val.2.E))
