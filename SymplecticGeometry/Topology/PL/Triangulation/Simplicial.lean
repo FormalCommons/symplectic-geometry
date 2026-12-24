@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
+import TauCeti.Logic.Equiv.Set
 import TauCeti.Topology.PL.Simplicial
 
 /-!
@@ -82,6 +83,7 @@ theorem apply_coe_e_symm_val {E : Type*} [AddCommGroup E] [Module ℝ E] (r : s.
     G (s.e.symm x).val =
       r.toOrderedTriangulation.K.linearExtension (fun v : Vertex r.complex => G v.val)
         (r.toOrderedTriangulation.e.symm x) := by
+  classical
   have h := coe_e_symm_homeomorph_apply r (r.homeomorph.symm x)
   rw [Homeomorph.apply_symm_apply] at h
   have hG' : ∀ σ ∈ r.complex.vertexScheme, ∃ g : (s.ι → ℝ) →ᵃ[ℝ] E,
@@ -89,16 +91,13 @@ theorem apply_coe_e_symm_val {E : Type*} [AddCommGroup E] [Module ℝ E] (r : s.
     simpa only [Finset.coe_map, Function.Embedding.coe_subtype] using
       hG _ (Geometry.SimplicialComplex.mem_vertexScheme_iff.1 hσ)
   rw [h, Geometry.SimplicialComplex.realizationToAmbient_apply, ← linearExtension_apply,
-    apply_linearExtension hG', linearExtension_apply,
+    apply_linearExtension hG',
     ← realizationHomeomorph_toOrderedTriangulation_e_symm]
   -- The complex of `r.toOrderedTriangulation` is `Vertex.vertexScheme r.complex` by definition,
-  -- which `rw` does not see; the right side and the relabelling are rewritten by terms.
-  refine .trans ?_ (linearExtension_apply _ _).symm
-  exact (congrArg (Finsupp.linearCombination ℝ _)
-    (Vertex.realizationHomeomorph_apply_val r.complex _)).trans
-      ((Finsupp.linearCombination_mapDomain _ _ _).trans
-        (congrArg (fun φ => Finsupp.linearCombination ℝ φ _)
-          (funext fun v => congrArg G (Vertex.coe_equivVertices_apply r.complex v))))
+  -- which `rw` does not see, so the relabelling is applied by terms.
+  exact (congrArg _ (Vertex.realizationHomeomorph_apply r.complex _)).trans
+    ((linearExtension_realizationMap _ _ _).trans (congrArg (linearExtension _ · _) (funext fun v =>
+      congrArg G (by rw [Vertex.coe_toVertexScheme, Vertex.coe_equivVertices_apply]))))
 
 /-- A map of coordinate spaces that is injective on a retriangulation `r` and affine on its
 simplices, and carries `r` onto a retriangulation `r'`, maps the vertices of `r` bijectively onto
@@ -115,7 +114,7 @@ def vertexEquivOfMapEq (h : r.complex.map F hF haff = r'.complex) :
 theorem vertexEquivOfMapEq_apply_val (h : r.complex.map F hF haff = r'.complex)
     (v : Vertex r.complex) :
     (vertexEquivOfMapEq h v).val = F v.val := by
-  simp [vertexEquivOfMapEq, BijOn.equiv]
+  simp [vertexEquivOfMapEq]
 
 /-- The bijection of vertices `vertexEquivOfMapEq h` carries the simplices of `r` onto those of
 `r'`. -/
