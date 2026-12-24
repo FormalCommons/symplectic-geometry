@@ -274,6 +274,53 @@ theorem twoStepSliceFstIso_hom :
           (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ :=
   (rfl)
 
+/-- The morphism of `twoStepSliceFstIso`, followed by the comparison `pullbackSheafComposeIso`
+that moves the twist by `k ⊗ o_F₂` past `ψ^*`, is the twist by
+`baseChangeOrientationModuleCrossEquiv k F₁ F₂`, the currying `sheafComposeIhomTensorIso`, and,
+twisted by `k ⊗ o_F₂`, the composition of the pullbacks, the inverses of the comparisons
+`pullbackSheafComposeIso` along `ψ` and `i₂` for `k ⊗ o_F₁` and the pulled back slice isomorphism
+of the first step. -/
+theorem twoStepSliceFstIso_hom_comp_pullbackSheafComposeIso_hom :
+    letI := h.chartedSpace
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (h.twoStepSliceFstIso k).hom ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
+          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).hom.app
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj
+            (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂))) =
+      (sheafComposeMapIso _ (internalHom.mapIso
+          (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toModuleIso.op)).hom.app _ ≫
+        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
+          (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).hom.app _ ≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).map
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).map
+            ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+                h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal).inv.app
+                (orientationSheaf k T I) ≫
+              (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+                ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app
+                  (orientationSheaf k T I))) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ ≫
+            (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).map
+              ((TopCat.Sheaf.pullbackSheafComposeIso
+                  (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))
+                  (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).inv.app _ ≫
+                (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                  (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).map
+                  (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom)) := by
+  dsimp only
+  rw [twoStepSliceFstIso_hom]
+  -- `erw` and `rfl`: the objects in `twoStepSliceFstIso_hom` are written `(F ⋙ G).obj X`, which
+  -- is `G.obj (F.obj X)` only by unfolding `Functor.comp`
+  erw [Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rfl
+
 /-- **The slice isomorphism through a slice of a slice.** Let `ν : T → F₁ × F₂` be a normal
 coordinate of `C`, cut out in two steps through the first slice `C₁` and the second slice `C₂`,
 with `φ : C₂ ≃ₜ C` (`IsNormalCoordinate.sndSliceHomeomorph`). Then the pullback of

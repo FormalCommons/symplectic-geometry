@@ -1246,6 +1246,38 @@ theorem pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
   exact (eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁ I₂ rfl h
     _ hx₁ (h ▸ hx₁)).trans (by rw [eqToHom_refl, Category.comp_id])
 
+/-- **Changing the charts of the source of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.**
+Let `M` carry two charted structures, on models `I₁` and `I₂` on `E`, with the same manifold
+interior, so that they give the same orientation sheaf of `M`
+(`orientationSheaf_eq_of_finrank_eq_of_interior_eq`). For a local homeomorphism `f : M → N`, the
+isomorphism `f^* 𝔬_N ≅ 𝔬_M` built from `I₁`, followed by the identification of the orientation
+sheaf for `I₁` with that for `I₂`, is the isomorphism built from `I₂`. -/
+@[reassoc]
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_eqToHom
+    {H₁ H₂ : Type*} [TopologicalSpace H₁] [TopologicalSpace H₂] (I₁ : ModelWithCorners ℝ E H₁)
+    (I₂ : ModelWithCorners ℝ E H₂) [c₁ : ChartedSpace H₁ M] [c₂ : ChartedSpace H₂ M]
+    (h : I₁.interior M = I₂.interior M) (f : C(M, N)) (hf : IsLocalHomeomorph f) :
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ I' f hf).hom ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ rfl h) =
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I' f hf).hom := by
+  refine orientationSheaf_hom_ext k M I₂ fun x ↦ ?_
+  have hx₁ : x.val ∈ I₁.interior M := h.symm ▸ x.prop
+  -- compare both sides after `stalkPullbackIso` and the local homology isomorphism of `f` at `x`
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f)
+    (orientationSheaf k N I') x.val).hom).1 ?_
+  refine (cancel_mono ((orientationSheafStalkIsoOfMemInterior k M I₂ x).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val
+      (finrank ℝ E)).hom)).1 ?_
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom,
+    reassoc_of% (eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁ I₂ rfl h
+      x.val hx₁ x.prop), eqToHom_refl, Category.id_comp]
+  -- `exact`: the images of `x` in `I'.interior N` through the restrictions of `f` to
+  -- `I₁.interior M` and `I₂.interior M` are both `f x`, but only up to unfolding the restrictions
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
+    k I₁ I' f hf ⟨x.val, hx₁⟩
+
 /-- **With corners, the pullback along a homeomorphism agrees with the pushforward.** For
 Hausdorff spaces `M` and `N` charted with corners on the same finite-dimensional real normed
 space `E`, with models `I` and `I'`, and a homeomorphism `f : M → N`, the adjunction
