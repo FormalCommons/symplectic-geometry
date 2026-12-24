@@ -88,11 +88,8 @@ the fibre of `x`. -/
     p := x.p
     e := fun α ↦ x.e ⟨α, h α.property⟩
     isTransverse := fun α ↦ x.isTransverse ⟨α, h α.property⟩
-    marking := fun α ↦ x.marking ⟨α, h α.property⟩
-    marking_point_inl := fun α ↦ x.marking_point_inl ⟨α, h α.property⟩
+    presentation := fun α ↦ x.presentation ⟨α, h α.property⟩
     range_marking_point_inr := fun α ↦ x.range_marking_point_inr ⟨α, h α.property⟩
-    b := fun α ↦ x.b ⟨α, h α.property⟩
-    φ := fun α ↦ x.φ ⟨α, h α.property⟩
     delbar_add_sum_eq_zero := fun z ↦ by
       refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
       congr 1
@@ -122,27 +119,22 @@ theorem restrict_p : (x.restrict h hx).p = x.p :=
 theorem restrict_e (α : A) : (x.restrict h hx).e α = x.e ⟨α, h α.property⟩ :=
   (rfl)
 
+/-- The presentation of the restriction at a datum of `A` is that of `x`. -/
 @[simp]
-theorem restrict_marking (α : A) : (x.restrict h hx).marking α = x.marking ⟨α, h α.property⟩ :=
-  (rfl)
-
-@[simp]
-theorem restrict_b (α : A) : (x.restrict h hx).b α = x.b ⟨α, h α.property⟩ :=
-  (rfl)
-
-@[simp]
-theorem restrict_φ (α : A) : (x.restrict h hx).φ α = x.φ ⟨α, h α.property⟩ :=
+theorem restrict_presentation (α : A) :
+    (x.restrict h hx).presentation α = x.presentation ⟨α, h α.property⟩ :=
   (rfl)
 
 /-- The point that the restriction assigns to `z` in the chart of a datum of `A` is the point
 that `x` assigns to it. -/
-@[simp]
 theorem chartPoint_restrict (α : A) (z : Σ i, x.curve.X i) :
-    (x.restrict h hx).chartPoint α z = x.chartPoint ⟨α, h α.property⟩ z :=
-  -- The point of the base and the isomorphism of the restriction are those of `x`
-  -- (`restrict_b`, `restrict_φ`); the type of the isomorphism depends on the point, so these
-  -- lemmas cannot rewrite it, and the two sides of `chartPoint_def` are matched up to unfolding.
-  ((x.restrict h hx).chartPoint_def α z).trans (x.chartPoint_def ⟨α, h α.property⟩ z).symm
+    ((x.restrict h hx).presentation α).chartPoint z =
+      (x.presentation ⟨α, h α.property⟩).chartPoint z :=
+  -- The two presentations are equal (`restrict_presentation`), but over the curves of the
+  -- restriction and of `x`, equal only by unfolding `restrict`; so the two sides of
+  -- `chartPoint_apply` are matched up to unfolding.
+  (((x.restrict h hx).presentation α).chartPoint_apply z).trans
+    ((x.presentation ⟨α, h α.property⟩).chartPoint_apply z).symm
 
 /-- The image in the charts of the restriction of `x` to `A` is the image of that of `x` under the
 projection forgetting the charts of the data of `B \ A`. -/
@@ -197,26 +189,6 @@ variable (h : A ⊆ B) (x : ThickenedMap Jfam β A)
   (φ : ∀ γ hγ, AuxiliaryIso 𝓘(ℂ) ∞ (m γ hγ) (γ.val.chart.fibre (b γ hγ)).marking)
 
 open Classical in
-/-- The marking, the point of the base and the isomorphism to the fibre that the extension of
-`x` by the data of `B \ A` carries at a datum `γ` of `B`: those of `x` if `γ` lies in `A`, the
-given ones otherwise. -/
-def extendFibreData (γ : B) :
-    (m' : Marking x.curve.data (Fin n ⊕ Fin γ.val.r)) × (b' : γ.val.chart.B) ×
-      AuxiliaryIso 𝓘(ℂ) ∞ m' (γ.val.chart.fibre b').marking :=
-  if hγ : γ.val ∈ A then ⟨x.marking ⟨γ, hγ⟩, x.b ⟨γ, hγ⟩, x.φ ⟨γ, hγ⟩⟩
-  else ⟨m γ hγ, b γ hγ, φ γ hγ⟩
-
-/-- At a datum of `A`, the data of the extension are those of `x`. -/
-theorem extendFibreData_of_mem (γ : B) (hγ : γ.val ∈ A) :
-    extendFibreData x m b φ γ = ⟨x.marking ⟨γ, hγ⟩, x.b ⟨γ, hγ⟩, x.φ ⟨γ, hγ⟩⟩ :=
-  dite_eq_left hγ
-
-/-- At a datum of `B \ A`, the data of the extension are the given ones. -/
-theorem extendFibreData_of_notMem (γ : B) (hγ : γ.val ∉ A) :
-    extendFibreData x m b φ γ = ⟨m γ hγ, b γ hγ, φ γ hγ⟩ :=
-  dite_eq_right hγ
-
-open Classical in
 include h hT hm₁ hm₂ in
 /-- **The extension of a thickened map by data with vanishing vectors**, the converse of
 `restrict`: for `A ⊆ B`, an `A`-thickened map `x`, and at each datum `γ` of `B \ A` the
@@ -234,28 +206,19 @@ The thickened equation is that of `x`, since the terms of the data of `B \ A` va
     p := x.p
     e := fun γ ↦ if hγ : γ.val ∈ A then x.e ⟨γ, hγ⟩ else 0
     isTransverse := fun γ ↦ if hγ : γ.val ∈ A then x.isTransverse ⟨γ, hγ⟩ else hT γ hγ
-    marking := fun γ ↦ (extendFibreData x m b φ γ).1
-    marking_point_inl := fun γ i ↦ by
-      by_cases hγ : γ.val ∈ A
-      · rw [extendFibreData_of_mem x m b φ γ hγ]
-        exact x.marking_point_inl ⟨γ, hγ⟩ i
-      · rw [extendFibreData_of_notMem x m b φ γ hγ]
-        exact hm₁ γ hγ i
+    presentation := fun γ ↦
+      if hγ : γ.val ∈ A then x.presentation ⟨γ, hγ⟩ else ⟨m γ hγ, hm₁ γ hγ, b γ hγ, φ γ hγ⟩
     range_marking_point_inr := fun γ ↦ by
       by_cases hγ : γ.val ∈ A
-      · rw [extendFibreData_of_mem x m b φ γ hγ]
-        exact x.range_marking_point_inr ⟨γ, hγ⟩
-      · rw [extendFibreData_of_notMem x m b φ γ hγ]
-        exact hm₂ γ hγ
-    b := fun γ ↦ (extendFibreData x m b φ γ).2.1
-    φ := fun γ ↦ (extendFibreData x m b φ γ).2.2
+      · simpa only [hγ, ↓reduceDIte] using x.range_marking_point_inr ⟨γ, hγ⟩
+      · simpa only [hγ, ↓reduceDIte] using hm₂ γ hγ
     delbar_add_sum_eq_zero := fun z ↦ by
       refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
       congr 1
       rw [← Finset.sum_coe_sort_of_subset h fun γ hγ ↦ ?_]
       · refine Finset.sum_congr rfl fun α _ ↦ ?_
         dsimp only
-        rw [dite_eq_left α.property, extendFibreData_of_mem x m b φ _ α.property]
+        rw [dite_eq_left α.property, dite_eq_left α.property]
       · rw [dite_eq_right hγ, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero, map_zero] }
 
 @[simp]
@@ -289,93 +252,31 @@ theorem extend_e_of_mem (γ : B) (hγ : γ.val ∈ A) :
 theorem extend_e_of_notMem (γ : B) (hγ : γ.val ∉ A) : (x.extend h hT m hm₁ hm₂ b φ).e γ = 0 :=
   (extend_e h x hT m hm₁ hm₂ b φ γ).trans (dite_eq_right hγ)
 
-theorem extend_marking (γ : B) :
-    (x.extend h hT m hm₁ hm₂ b φ).marking γ = (extendFibreData x m b φ γ).1 :=
-  (rfl)
-
+/-- At a datum of `A`, the presentation of the extension is that of `x`. -/
 @[simp]
-theorem extend_marking_of_mem (γ : B) (hγ : γ.val ∈ A) :
-    (x.extend h hT m hm₁ hm₂ b φ).marking γ = x.marking ⟨γ, hγ⟩ := by
-  rw [extend_marking, extendFibreData_of_mem x m b φ γ hγ]
+theorem extend_presentation_of_mem (γ : B) (hγ : γ.val ∈ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).presentation γ = x.presentation ⟨γ, hγ⟩ :=
+  dite_eq_left hγ
 
+/-- At a datum of `B \ A`, the presentation of the extension is the one given by `m`, `b` and
+`φ`. -/
 @[simp]
-theorem extend_marking_of_notMem (γ : B) (hγ : γ.val ∉ A) :
-    (x.extend h hT m hm₁ hm₂ b φ).marking γ = m γ hγ := by
-  rw [extend_marking, extendFibreData_of_notMem x m b φ γ hγ]
-
-theorem extend_b (γ : B) :
-    (x.extend h hT m hm₁ hm₂ b φ).b γ = (extendFibreData x m b φ γ).2.1 :=
-  (rfl)
-
-@[simp]
-theorem extend_b_of_mem (γ : B) (hγ : γ.val ∈ A) :
-    (x.extend h hT m hm₁ hm₂ b φ).b γ = x.b ⟨γ, hγ⟩ := by
-  rw [extend_b, extendFibreData_of_mem x m b φ γ hγ]
-
-@[simp]
-theorem extend_b_of_notMem (γ : B) (hγ : γ.val ∉ A) :
-    (x.extend h hT m hm₁ hm₂ b φ).b γ = b γ hγ := by
-  rw [extend_b, extendFibreData_of_notMem x m b φ γ hγ]
-
-theorem extend_φ (γ : B) :
-    (x.extend h hT m hm₁ hm₂ b φ).φ γ = (extendFibreData x m b φ γ).2.2 :=
-  (rfl)
-
-/-- At a datum of `A`, the isomorphism to the fibre of the extension is that of `x`; the two have
-different types, those of the markings and of the points of the base of the extension and of
-`x` (`extend_marking_of_mem`, `extend_b_of_mem`), so they agree as heterogeneous equality. -/
-theorem extend_φ_of_mem (γ : B) (hγ : γ.val ∈ A) :
-    (x.extend h hT m hm₁ hm₂ b φ).φ γ ≍ x.φ ⟨γ, hγ⟩ :=
-  -- The left side is the last component of `extendFibreData x m b φ γ` (`extend_φ`), whose
-  -- type is that of the left side only up to `extend_marking` and `extend_b`, which cannot
-  -- rewrite inside the type of a heterogeneous equality.
-  congr_arg_heq (fun d ↦ d.2.2) (extendFibreData_of_mem x m b φ γ hγ)
-
-/-- At a datum of `B \ A`, the isomorphism to the fibre of the extension is the given one, as
-heterogeneous equality (see `extend_φ_of_mem`). -/
-theorem extend_φ_of_notMem (γ : B) (hγ : γ.val ∉ A) :
-    (x.extend h hT m hm₁ hm₂ b φ).φ γ ≍ φ γ hγ :=
-  -- As in `extend_φ_of_mem`.
-  congr_arg_heq (fun d ↦ d.2.2) (extendFibreData_of_notMem x m b φ γ hγ)
-
-/-- The point that the extension assigns to `z` in the chart of a datum `γ` is the image of `z`
-under the isomorphism of `extendFibreData x m b φ γ`, in the fibre over its point of the base. -/
-theorem chartPoint_extend (γ : B) (z : Σ i, x.curve.X i) :
-    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
-      γ.val.chart.fibreHomeomorph (extendFibreData x m b φ γ).2.1
-        (Quotient.mk _ ((extendFibreData x m b φ γ).2.2 z)) :=
-  (x.extend h hT m hm₁ hm₂ b φ).chartPoint_def γ z
-
-/-- The point that the extension assigns to `z` in the chart of a datum of `A` is the point that
-`x` assigns to it. -/
-@[simp]
-theorem chartPoint_extend_of_mem (γ : B) (hγ : γ.val ∈ A) (z : Σ i, x.curve.X i) :
-    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z = x.chartPoint ⟨γ, hγ⟩ z := by
-  rw [chartPoint_extend, extendFibreData_of_mem x m b φ γ hγ, PresentedMap.chartPoint_def]
-
-/-- The point that the extension assigns to `z` in the chart of a datum `γ` of `B \ A` is the
-image of `φ γ z` in the fibre over `b γ`. -/
-@[simp]
-theorem chartPoint_extend_of_notMem (γ : B) (hγ : γ.val ∉ A) (z : Σ i, x.curve.X i) :
-    (x.extend h hT m hm₁ hm₂ b φ).chartPoint γ z =
-      γ.val.chart.fibreHomeomorph (b γ hγ) (Quotient.mk _ (φ γ hγ z)) := by
-  rw [chartPoint_extend, extendFibreData_of_notMem x m b φ γ hγ]
+theorem extend_presentation_of_notMem (γ : B) (hγ : γ.val ∉ A) :
+    (x.extend h hT m hm₁ hm₂ b φ).presentation γ = ⟨m γ hγ, hm₁ γ hγ, b γ hγ, φ γ hγ⟩ :=
+  dite_eq_right hγ
 
 /-- **Restricting an extension gives back the thickened map.** -/
 @[simp]
 theorem restrict_extend :
     (x.extend h hT m hm₁ hm₂ b φ).restrict h (extend_e_of_notMem h x hT m hm₁ hm₂ b φ) = x := by
   refine ext ((restrict_toSmoothNodalMap ..).trans (extend_toSmoothNodalMap ..))
-    ((restrict_p ..).trans (extend_p ..)) (funext fun α ↦ ?_) (fun α ↦ ?_) (funext fun α ↦ ?_)
-    (fun α ↦ ?_)
+    ((restrict_p ..).trans (extend_p ..)) (funext fun α ↦ ?_) (fun α ↦ ?_)
   · rw [restrict_e, extend_e_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
-  · rw [restrict_marking, extend_marking_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
+  · rw [restrict_presentation,
+      extend_presentation_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
     -- The two sides have the same type only up to `restrict_curve` and `extend_curve`, which
     -- cannot rewrite inside the type of a heterogeneous equality.
     exact .rfl
-  · rw [restrict_b, extend_b_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
-  · rw [restrict_φ]
-    exact extend_φ_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property
 
 end Extend
 
@@ -462,9 +363,9 @@ theorem exists_nonempty_hom_smul_of_hom_restrict (f' : x.restrict h hx ⟶ y.res
     ∃ γ : (α : B) → α.val.Γ, Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1 ∧
       Nonempty (γ • x ⟶ y) := by
   obtain ⟨hp, he, f, hf⟩ := nonempty_hom_iff.mp ⟨f'⟩
-  have key : ∀ α : B, ∃ δ : α.val.Γ, (α.val ∈ A → δ = 1) ∧ ∀ w, y.chartPoint α
+  have key : ∀ α : B, ∃ δ : α.val.Γ, (α.val ∈ A → δ = 1) ∧ ∀ w, (y.presentation α).chartPoint
       (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) =
-        δ • x.chartPoint α w := by
+        δ • (x.presentation α).chartPoint w := by
     intro α
     by_cases hα : α.val ∈ A
     · refine ⟨1, fun _ ↦ rfl, fun w ↦ ?_⟩
@@ -486,7 +387,7 @@ theorem exists_nonempty_hom_smul_of_hom_restrict (f' : x.restrict h hx ⟶ y.res
     · rw [hγA α hα, map_one, one_apply_eq_self]
       simpa only [restrict_e] using congrFun he ⟨α, hα⟩
     · rw [hx α hα, hy α hα, map_zero]
-  · rw [chartPoint_smul]
+  · rw [smul_presentation, CurveChart.Presentation.chartPoint_smul]
     exact hγ α w
 
 /-! ### Combining two thickened maps with isomorphic stable maps -/
@@ -519,27 +420,28 @@ theorem exists_restrict_eq_of_isIsomorphic [DecidableEq (Datum I M g n)] (hAB : 
     fun γ hγ ↦ (Finset.mem_union.mp γ.property).resolve_left hγ
   -- The marking of `y` at a datum of `B`, carried to the curve of `x`.
   let m : ∀ γ : (A ∪ B : Finset _), γ.val ∉ A → Marking x.curve.data (Fin n ⊕ Fin γ.val.r) :=
-    fun γ hγ ↦ (y.marking ⟨γ, hB γ hγ⟩).map e.toIso.symm
+    fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).marking.map e.toIso.symm
   have hm : ∀ γ hγ, e.toIso '' Set.range (fun k ↦ (m γ hγ).point (.inr k)) =
-      Set.range (fun k ↦ (y.marking ⟨γ, hB γ hγ⟩).point (.inr k)) := fun γ hγ ↦ by
+      Set.range (fun k ↦ (y.presentation ⟨γ, hB γ hγ⟩).marking.point (.inr k)) := fun γ hγ ↦ by
     simp only [m, Marking.point_map, ← Set.range_comp, Function.comp_def, Iso.apply_symm_apply]
   have hm₁ : ∀ γ hγ i, (m γ hγ).point (.inl i) = x.curve.marking.point (.inl i) :=
     fun γ hγ i ↦ by
-      rw [Marking.point_map, y.marking_point_inl, ← AuxiliaryIso.toIso_symm,
-        AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl]
+      rw [Marking.point_map, (y.presentation ⟨γ, hB γ hγ⟩).marking_point_inl,
+          ← AuxiliaryIso.toIso_symm, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl]
   have hm₂ : ∀ γ hγ, Set.range (fun k ↦ (m γ hγ).point (.inr k)) =
       transversePoints x.u γ.val.divisor := fun γ hγ ↦ by
     rw [← hu, transversePoints_comp, ← y.range_marking_point_inr ⟨γ, hB γ hγ⟩, ← hm γ hγ,
       AuxiliaryIso.coe_toIso, Set.preimage_image_eq _ (EquivLike.injective e)]
   -- The isomorphism of `y` to the fibre at a datum of `B`, read on the curve of `x`.
   let φ : ∀ γ hγ, AuxiliaryIso 𝓘(ℂ) ∞ (m γ hγ)
-      (γ.val.chart.fibre (y.b ⟨γ, hB γ hγ⟩)).marking := fun γ hγ ↦
+      (γ.val.chart.fibre (y.presentation ⟨γ, hB γ hγ⟩).b).marking := fun γ hγ ↦
     (AuxiliaryIso.ofImageRangeEq e.toIso
       (fun i ↦ by rw [hm₁ γ hγ, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl,
-        y.marking_point_inl]) (hm γ hγ)).trans (y.φ ⟨γ, hB γ hγ⟩)
+        (y.presentation ⟨γ, hB γ hγ⟩).marking_point_inl]) (hm γ hγ)).trans
+            (y.presentation ⟨γ, hB γ hγ⟩).φ
   set z := x.extend Finset.subset_union_left
     (fun γ hγ ↦ hu ▸ (y.isTransverse ⟨γ, hB γ hγ⟩).comp e) m hm₁ hm₂
-    (fun γ hγ ↦ y.b ⟨γ, hB γ hγ⟩) φ with hz
+    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ with hz
   have hzA : ∀ γ : (A ∪ B : Finset _), γ.val ∉ A → z.e γ = 0 := fun γ hγ ↦ by
     rw [hz, extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ]
   have hzB : ∀ γ : (A ∪ B : Finset _), γ.val ∉ B → z.e γ = 0 := fun γ hγ ↦ by
@@ -549,14 +451,23 @@ theorem exists_restrict_eq_of_isIsomorphic [DecidableEq (Datum I M g n)] (hAB : 
   -- At a datum of `B`, the point that `z` assigns to a point of the curve of `x` in its chart is
   -- the point that `y` assigns to its image under `e`.
   have hf : ∀ (γ : B) (w : Σ i, x.curve.X i),
-      y.chartPoint γ (e w) = z.chartPoint ⟨γ, Finset.mem_union_right A γ.property⟩ w := by
+      (y.presentation γ).chartPoint (e w) =
+          (z.presentation ⟨γ, Finset.mem_union_right A γ.property⟩).chartPoint w := by
     intro γ w
-    have hφ : φ ⟨γ, Finset.mem_union_right A γ.property⟩ (hnA γ) w = y.φ γ (e w) := by
+    have hγ := Finset.mem_union_right A γ.property
+    have hφ : φ ⟨γ, hγ⟩ (hnA γ) w = (y.presentation γ).φ (e w) := by
       simp only [φ, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_ofImageRangeEq,
         AuxiliaryIso.coe_toIso]
-    refine Eq.trans ?_ (chartPoint_extend_of_notMem Finset.subset_union_left x _ m hm₁ hm₂ _ φ
-      ⟨γ, Finset.mem_union_right A γ.property⟩ (hnA γ) w).symm
-    rw [hφ, PresentedMap.chartPoint_def]
+    have hzγ : z.presentation ⟨γ, hγ⟩ =
+        ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ :=
+      extend_presentation_of_notMem Finset.subset_union_left x _ m hm₁ hm₂ _ φ ⟨γ, hγ⟩ (hnA γ)
+    rw [hzγ, CurveChart.Presentation.chartPoint_apply]
+    refine (congrArg (fun q ↦ (γ.val.chart.fibreHomeomorph _ (Quotient.mk _ q) : γ.val.chart.X))
+      hφ.symm).trans ?_
+    -- The presentation of `z` is over the curve of `z`, which is that of `x` only up to unfolding
+    -- `extend`, so `chartPoint_apply` is stated for it over the curve of `x`.
+    exact (CurveChart.Presentation.chartPoint_apply (C := x.curve)
+      ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ w).symm
   refine ⟨z, hzA, hzB, restrict_extend .., ⟨homMkOfAuxiliaryIso ?_ ?_ e hu
     fun γ w ↦ (hf γ w).trans (chartPoint_restrict Finset.subset_union_right z hzB γ w).symm⟩⟩
   · rw [restrict_p, hz, extend_p, ← restrict_p A.empty_subset x (fun α _ ↦ congrFun hx α),

@@ -176,28 +176,41 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub
           hΦ hE hP hΦk hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx
           hvz (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hclose ht
           (hback rfl)
-      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hvr]; exact hΦeq, ?_, hP''⟩
-      rwa [zero_mul]
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hvr]; exact hΦeq, hx'', hP''⟩
     · have h0I : (0 : ℝ) ∈ I := hτk' ▸ D.param_mem_of_snoc_mem_pieceChains hx (Fin.last k)
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       obtain ⟨v'', hv''v, hlt, -, hΦeq, hx'', hP''⟩ :=
         hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
           hΦ hE hP hΦk hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb
           hb₁ hcov₀ hclose ht hbtI (hseg hb)
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
       have hv'' : v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k) :=
         mem_closedBall_zero_iff.2 (hv''v.trans hv.le)
-      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hvr]; exact hΦeq, ?_, ?_⟩
-      · rwa [hupd]
-      · rwa [hupd]
+      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hvr]; exact hΦeq, hx'', ?_⟩
+      rw [hupd] at hP'' ⊢
+      exact hP''
   · rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         hdet.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
           hΦ hE hP hΦk.isBoxSemiflow hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hvz
           hcov hclose ht hta htT htI (hback rfl)
-      exact ⟨v'', hv'', hlt, hΦeq, by rwa [zero_mul], hP''⟩
-    · exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
-        hΦ hE hP hΦk.isBoxSemiflow hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hb hb₁
-        hcov hclose ht hta htT htI hbtI (hseg hb)
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      exact ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩
+    · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
+        hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonpos_of_forall_norm_sub_lt
+          hΦ hE hP hΦk.isBoxSemiflow hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hy hvr hPx hb
+          hb₁ hcov hclose ht hta htT htI hbtI (hseg hb)
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      exact ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩
 
 end HasChainExitGraphs
 
@@ -426,26 +439,39 @@ theorem exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub
           hΦ hE hP hΦk hax hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hvz
           (hcov _ ⟨hτ _ trivial, D.param_mem_of_snoc_mem_pieceChains hx _⟩) hclose ht
           (by simpa only [hh v hv] using hsegk) (hseg₁ rfl)
-      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hv]; exact hΦeq, ?_, hP''⟩
-      rwa [zero_mul]
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hv]; exact hΦeq, hx'', hP''⟩
     · have h0I : (0 : ℝ) ∈ I := hτk' ▸ D.param_mem_of_snoc_mem_pieceChains hx (Fin.last k)
       have hcov₀ := hcov 0 ⟨⟨le_rfl, hτk' ▸ (hτ _ trivial).2⟩, h0I⟩
       obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         hind.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
           hΦ hE hP hΦk hax hΓ hν hΓr hρr₁ hread' hx hτ hτk' hy hv hPx hb hcov₀ hclose ht hbt₁ hbtI
           (by simpa only [hh v hv] using hsegk) (hseg hb)
-      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hv]; exact hΦeq, ?_, ?_⟩
-      · rwa [hupd]
-      · rwa [hupd]
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      refine ⟨v'', hv'', hlt, by rw [hτh v'' hv'', hh v hv]; exact hΦeq, hx'', ?_⟩
+      rw [hupd] at hP'' ⊢
+      exact hP''
   · rcases hb.eq_or_lt with rfl | hb
     · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
         hdet.exists_snoc_zero_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
           hΦ hE hP hΦk hρr hγr ha₁ hm hΦk₁ hax₁ hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hvz
           hcov hclose ht htI hsegk (hseg₁ rfl)
-      exact ⟨v'', hv'', hlt, hΦeq, by rwa [zero_mul], hP''⟩
-    · exact hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
-        hΦ hE hP hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hb hcov hclose ht
-        hbt₁ htI hbtI hsegk (hseg hb)
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      exact ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩
+    · obtain ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩ :=
+        hdet.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_forall_norm_sub_lt
+          hΦ hE hP hΦk hρr hγr ha₁ hm hΓ hν hΓr hρr₁ hread' hx hτ hτk hτT hy hv hPx hb hcov hclose
+          ht hbt₁ htI hbtI hsegk (hseg hb)
+      rw [Chains.flowMove_single_snoc] at hx''
+      rw [Chains.flowMove_single_last] at hP''
+      dsimp only at hP''
+      exact ⟨v'', hv'', hlt, hΦeq, hx'', hP''⟩
 
 end HasChainExitGraphs
 

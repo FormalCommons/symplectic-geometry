@@ -11,16 +11,16 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularSMul.M
 
 /-!
 # Regularity for the perturbation term of the regular locus under the action of the groups
-
 A family `γ : (α : A) → α.val.Γ` of elements of the groups of the data acts on thickened maps:
 `γ • x` has the curve, map, parameter and markings of `x`, its vectors are `α.val.ρ (γ α) (x.e α)`,
-and its isomorphisms `φ α` are those of `x` followed by `α.val.chart.fibreIso (γ α) (x.b α)`. A
-family `w` of unfoldings at the points `x.b α` is carried to the family
-`fun α ↦ (w α).smul (γ α)` at the points `(γ • x).b α`. This file shows that `(x.u, x.e)` is a
-regular point of the perturbation term of the regular locus of `x` for `w` exactly when
-`(x.u, (γ • x).e)` is one of that of `γ • x` for the moved unfoldings. This is a step towards the
-invariance of the regular locus of the thickened spaces under the action of the groups of the
-data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
+and its isomorphisms `φ α` are those of `x` followed by
+`α.val.chart.fibreIso (γ α) (x.presentation α).b`. A family `w` of unfoldings at the points
+`(x.presentation α).b` is carried to the family `fun α ↦ (w α).smul (γ α)` at the points
+`((γ • x).presentation α).b`. This file shows that `(x.u, x.e)` is a regular point of the
+perturbation term of the regular locus of `x` for `w` exactly when `(x.u, (γ • x).e)` is one of that
+of `γ • x` for the moved unfoldings. This is a step towards the invariance of the regular locus of
+the thickened spaces under the action of the groups of the data ([Pardon2016], Definitions 9.2.4 and
+9.2.5).
 
 ## Main results
 
@@ -63,11 +63,12 @@ namespace ThickenedMap
 
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
-  (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) (w : ∀ α : A, α.val.chart.Unfolding (x.b α))
+  (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
+      (w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b)
 
-/-- **The perturbation term of the regular locus under the action of the groups of the data.**
-For a family `γ` of elements of the groups of the data and a family `w` of unfoldings at the
-points `x.b α`, the perturbation term of the regular locus of `γ • x` for the unfoldings
+/-- **The perturbation term of the regular locus under the action of the groups of the data.** For a
+family `γ` of elements of the groups of the data and a family `w` of unfoldings at the points
+`(x.presentation α).b`, the perturbation term of the regular locus of `γ • x` for the unfoldings
 `(w α).smul (γ α)` is that of `x` for `w` read through the inverse of the action of `γ` on the
 obstruction spaces, that is, through `α.val.ρ (γ α)⁻¹` on the factor of each datum `α`. -/
 theorem smul_regPerturbation :
@@ -77,11 +78,11 @@ theorem smul_regPerturbation :
   rw [regPerturbation_def, regPerturbation_def, smul_frozenPerturbation, smul_markPerturbation,
     Perturbation.add_comp]
 
-/-- **The perturbation term of the regular locus of `x` through that of `γ • x`.** For a family
-`γ` of elements of the groups of the data and a family `w` of unfoldings at the points `x.b α`,
-the perturbation term of the regular locus of `x` for `w` is that of `γ • x` for the unfoldings
-`(w α).smul (γ α)` read through the action of `γ` on the obstruction spaces, which sends `x.e`
-to `(γ • x).e` (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). -/
+/-- **The perturbation term of the regular locus of `x` through that of `γ • x`.** For a family `γ`
+of elements of the groups of the data and a family `w` of unfoldings at the points
+`(x.presentation α).b`, the perturbation term of the regular locus of `x` for `w` is that of `γ • x`
+for the unfoldings `(w α).smul (γ α)` read through the action of `γ` on the obstruction spaces,
+which sends `x.e` to `(γ • x).e` (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). -/
 theorem regPerturbation_eq_smul_comp :
     x.regPerturbation w = ((γ • x).regPerturbation fun α ↦ (w α).smul (γ α)).comp
       ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ : _ →L[ℝ] _) := by
@@ -90,9 +91,9 @@ theorem regPerturbation_eq_smul_comp :
 
 /-- **Regularity for the perturbation term of the regular locus under the action of the groups of
 the data.** For a family `γ` of elements of the groups of the data, a family `w` of unfoldings at
-the points `x.b α` and any flag data `d`, the map and the vectors of `γ • x` are a regular point
-(`StableMap.IsRegularAt`) of the perturbation term of the regular locus of `γ • x` for the
-unfoldings `(w α).smul (γ α)` exactly when the map and the vectors of `x` are one of that of `x`
+the points `(x.presentation α).b` and any flag data `d`, the map and the vectors of `γ • x` are a
+regular point (`StableMap.IsRegularAt`) of the perturbation term of the regular locus of `γ • x` for
+the unfoldings `(w α).smul (γ α)` exactly when the map and the vectors of `x` are one of that of `x`
 for `w`. -/
 theorem isRegularAt_smul_regPerturbation_iff {Flag : Type*} (d : FlagPairData _ Flag x.curve.X) :
     IsRegularAt d ((γ • x).regPerturbation fun α ↦ (w α).smul (γ α)) x.u (γ • x).e ↔

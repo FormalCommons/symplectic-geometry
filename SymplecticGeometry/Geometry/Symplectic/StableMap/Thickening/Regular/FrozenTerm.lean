@@ -127,7 +127,8 @@ theorem contMDiff_frozenPerturbation_toFun (i : x.curve.ι) (e : (α : A) → α
         (⟨p.2, x.frozenPerturbation.toFun (fun _ ↦ p.2) ⟨i, p.1.proj⟩ e p.1.snd⟩ :
           TangentBundle I M) := by
   refine (ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun (α : A) _ ↦
-    α.val.contMDiff_complexAntilinearPart_pullback_tangentBundle (e α) (x.φ α) (Jfam x.p)
+    α.val.contMDiff_complexAntilinearPart_pullback_tangentBundle (e α) (x.presentation α).φ
+        (Jfam x.p)
       i).congr fun p ↦ ?_
   rw [frozenPerturbation_toFun_apply, sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
