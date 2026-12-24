@@ -549,6 +549,37 @@ theorem regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace
   ext x
   simp
 
+open CategoryTheory in
+/-- `regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace` as an equality of
+morphisms of topological spaces: `j = regLocusSliceToRegLocusSplitTrace` followed by
+`g₁ = regLocusSplitTraceToFstSlice` is the inverse of `IsNormalCoordinate.sndSliceHomeomorph` of
+the split normal coordinate of `C_IK`, followed by the inclusion of the second slice. -/
+theorem ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToFstSlice :
+    letI := 𝒜.regLocusChartedSpace K
+    TopCat.ofHom (𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK) ≫
+        TopCat.ofHom (𝒜.regLocusSplitTraceToFstSlice hIJ hJK) =
+      TopCat.ofHom (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+          ).sndSliceHomeomorph.symm.toContinuousMap ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal
+          (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).sndSlice) := by
+  let := 𝒜.regLocusChartedSpace K
+  rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+    regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace]
+
+open CategoryTheory in
+/-- `regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace` as an equality of
+morphisms of topological spaces, with the inclusion of `C_IK` in `C_JK` written as
+`regLocusSlicePreimageHomeomorph` followed by the inclusion of `ψ_JK⁻¹(C_IJ)`
+(`ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal`). -/
+theorem ofHom_regLocusSliceToRegLocusSplitTrace_comp_regLocusSplitTraceToRegLocusSlice :
+    TopCat.ofHom (𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK) ≫
+        TopCat.ofHom (𝒜.regLocusSplitTraceToRegLocusSlice hIJ hJK) =
+      TopCat.ofHom (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap ≫
+        TopCat.ofHom
+          (ContinuousMap.subtypeVal (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ)) := by
+  rw [ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal, ← TopCat.ofHom_comp,
+    regLocusSplitTraceToRegLocusSlice_comp_regLocusSliceToRegLocusSplitTrace]
+
 /-- **`C_IK` onto the preimage of `ψ_JK⁻¹(C_IJ)`.** For `I ⊆ J ⊆ K`, write `g₂` for
 `regLocusSplitTraceToRegLocusSlice`. The homeomorphism from `C_IK` onto `g₂⁻¹(ψ_JK⁻¹(C_IJ))` that
 keeps each point of `X_K^reg` (`coe_regLocusSliceFootprintSplitTraceHomeomorph_apply`). -/

@@ -21,7 +21,8 @@ indexed by `X.Idx × Y.Idx` under the product order: the stratum of `(x, y)` is 
 strata of `x` and `y`, the subcomplex of `(s, t)` is the staircase product of those of `s` and `t`,
 and its dimension is `X.dim s + Y.dim t`, so that `(s, t)` has codimension one exactly when one of
 `s` and `t` has codimension one and the other is the greatest stratum
-(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). Its pseudomanifold conditions are
+(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`), so that a sum over them splits
+into two (`SymplecticGeometry.PLCell.finsum_codimOne_prod`). Its pseudomanifold conditions are
 those of staircase products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`),
 and its stratification is the product of those of the factors
 (`SymplecticGeometry.PLCell.isStratification_prod`, by `TauCeti.IsStratification.prodMap`). The
@@ -44,6 +45,8 @@ triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`).
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.prod`: the product of two cells.
+* `SymplecticGeometry.PLCell.codimOneProdEquiv`: the strata of codimension one of a product of
+  cells, as those of the first factor and those of the second.
 * `SymplecticGeometry.PLCell.prodComm`, `SymplecticGeometry.PLCell.prodAssoc`: the symmetry and
   the associator of products of cells, as isomorphisms of cells.
 * `SymplecticGeometry.PLCell.faceProdVertexEmb`: the splitting of the vertices of the face of a
@@ -57,6 +60,8 @@ triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`).
   the projections from a product of cells are piecewise linear.
 * `SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`: the strata of codimension one of a
   product of cells.
+* `SymplecticGeometry.PLCell.finsum_codimOne_prod`: a sum over the strata of codimension one of a
+  product of cells is a sum over those of the first factor plus a sum over those of the second.
 * `SymplecticGeometry.PLCell.prod_e_symm_prodComm_val`,
   `SymplecticGeometry.PLCell.prod_e_symm_prodAssoc_val`: in barycentric coordinates, the symmetry
   and the associator are the realizations of the maps that exchange and reassociate the
@@ -270,6 +275,93 @@ theorem prod_dim_top_eq_dim_add_one_iff (s : X.Idx) (t : Y.Idx) :
       have := Y.dim_strictMono (lt_top_iff_ne_top.mpr ht')
       omega
   · rintro (⟨h, rfl⟩ | ⟨rfl, h⟩) <;> omega
+
+open scoped Classical in
+variable (X Y) in
+/-- The strata of codimension one of a product of cells are those of the form `(s, ⊤)`, with `s`
+of codimension one in `X`, and those of the form `(⊤, t)`, with `t` of codimension one in `Y`:
+the equivalence sends the former to the left summand and the latter to the right one. -/
+def codimOneProdEquiv :
+    {u : (X.prod Y).Idx // (X.prod Y).dim ⊤ = (X.prod Y).dim u + 1} ≃
+      {s : X.Idx // X.dim ⊤ = X.dim s + 1} ⊕ {t : Y.Idx // Y.dim ⊤ = Y.dim t + 1} where
+  toFun u :=
+    if h : (u.val : X.Idx × Y.Idx).2 = ⊤ then
+      Sum.inl ⟨(u.val : X.Idx × Y.Idx).1, by
+        have := (prod_dim_top_eq_dim_add_one_iff _ _).mp u.property
+        grind⟩
+    else
+      Sum.inr ⟨(u.val : X.Idx × Y.Idx).2, by
+        have := (prod_dim_top_eq_dim_add_one_iff _ _).mp u.property
+        grind⟩
+  invFun := Sum.elim
+    (fun s => ⟨((s.val, ⊤) : X.Idx × Y.Idx),
+      (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inl ⟨s.property, rfl⟩)⟩)
+    (fun t => ⟨((⊤, t.val) : X.Idx × Y.Idx),
+      (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inr ⟨rfl, t.property⟩)⟩)
+  left_inv u := by
+    obtain ⟨⟨s, t⟩, hu⟩ := u
+    rcases (prod_dim_top_eq_dim_add_one_iff s t).mp hu with ⟨-, rfl⟩ | ⟨rfl, ht⟩
+    · simp
+    · have : t ≠ ⊤ := by rintro rfl; omega
+      simp [this]
+  right_inv u := by
+    rcases u with ⟨s, hs⟩ | ⟨t, ht⟩
+    · simp
+    · have : t ≠ ⊤ := by rintro rfl; omega
+      simp [this]
+
+/-- The stratum of the product of cells that `codimOneProdEquiv` sends to a stratum `s` of
+codimension one of `X` is `(s, ⊤)`. -/
+@[simp]
+theorem codimOneProdEquiv_symm_inl (s : {s : X.Idx // X.dim ⊤ = X.dim s + 1}) :
+    (codimOneProdEquiv X Y).symm (Sum.inl s) =
+      ⟨((s.val, ⊤) : X.Idx × Y.Idx),
+        (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inl ⟨s.property, rfl⟩)⟩ :=
+  (rfl)
+
+/-- The stratum of the product of cells that `codimOneProdEquiv` sends to a stratum `t` of
+codimension one of `Y` is `(⊤, t)`. -/
+@[simp]
+theorem codimOneProdEquiv_symm_inr (t : {t : Y.Idx // Y.dim ⊤ = Y.dim t + 1}) :
+    (codimOneProdEquiv X Y).symm (Sum.inr t) =
+      ⟨((⊤, t.val) : X.Idx × Y.Idx),
+        (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inr ⟨rfl, t.property⟩)⟩ :=
+  (rfl)
+
+/-- `codimOneProdEquiv` sends a stratum `(s, ⊤)` of codimension one of the product of cells to
+`s`, in the left summand. -/
+@[simp]
+theorem codimOneProdEquiv_apply_left (s : X.Idx)
+    (h : (X.prod Y).dim ⊤ = (X.prod Y).dim ((s, ⊤) : X.Idx × Y.Idx) + 1) :
+    codimOneProdEquiv X Y ⟨((s, ⊤) : X.Idx × Y.Idx), h⟩ =
+      Sum.inl ⟨s, by have := (prod_dim_top_eq_dim_add_one_iff _ _).mp h; grind⟩ := by
+  rw [← Equiv.eq_symm_apply, codimOneProdEquiv_symm_inl]
+
+/-- `codimOneProdEquiv` sends a stratum `(⊤, t)` of codimension one of the product of cells to
+`t`, in the right summand. -/
+@[simp]
+theorem codimOneProdEquiv_apply_right (t : Y.Idx)
+    (h : (X.prod Y).dim ⊤ = (X.prod Y).dim ((⊤, t) : X.Idx × Y.Idx) + 1) :
+    codimOneProdEquiv X Y ⟨((⊤, t) : X.Idx × Y.Idx), h⟩ =
+      Sum.inr ⟨t, by have := (prod_dim_top_eq_dim_add_one_iff _ _).mp h; grind⟩ := by
+  rw [← Equiv.eq_symm_apply, codimOneProdEquiv_symm_inr]
+
+/-- A sum over the strata of codimension one of a product of cells is the sum over the strata
+`(s, ⊤)`, with `s` of codimension one in `X`, plus the sum over the strata `(⊤, t)`, with `t`
+of codimension one in `Y`. -/
+theorem finsum_codimOne_prod {M : Type*} [AddCommMonoid M]
+    (f : {u : (X.prod Y).Idx // (X.prod Y).dim ⊤ = (X.prod Y).dim u + 1} → M) :
+    ∑ᶠ u, f u =
+      ∑ᶠ s : {s : X.Idx // X.dim ⊤ = X.dim s + 1}, f ⟨((s.val, ⊤) : X.Idx × Y.Idx),
+          (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inl ⟨s.property, rfl⟩)⟩ +
+        ∑ᶠ t : {t : Y.Idx // Y.dim ⊤ = Y.dim t + 1}, f ⟨((⊤, t.val) : X.Idx × Y.Idx),
+          (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inr ⟨rfl, t.property⟩)⟩ := by
+  let := X.fintypeCodimOne
+  let := Y.fintypeCodimOne
+  let := (X.prod Y).fintypeCodimOne
+  rw [finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype,
+    ← (codimOneProdEquiv X Y).symm.sum_comp, Fintype.sum_sum_type]
+  simp only [codimOneProdEquiv_symm_inl, codimOneProdEquiv_symm_inr]
 
 /-- `prod_subcomplex` for a stratum given as a pair `(s, t)`. `simp [prod_subcomplex]` does not
 prove this: it reaches two sides that print alike but that it cannot identify. -/

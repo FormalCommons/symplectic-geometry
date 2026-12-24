@@ -38,6 +38,12 @@ near both ends of the cylinder. It is the Hamiltonian counterpart of
   derivative `0` in `τ`
   (`Floer.JHSimplex.eventually_hasFDerivAt_hamiltonianVectorField_flowLineHamiltonian_atTop`, and
   its version at `-∞`); the claim follows by uniqueness of the derivative.
+* `Floer.ThickenedTrajectory.Variation.contMDiff_hamiltonianVectorField_flowLine`: the same
+  Hamiltonian vector field, as a section of the tangent bundle of `M` over `ℝ × M`, is smooth
+  jointly in `τ` and the point `y` of `M`. It is
+  `Floer.JHSimplex.contMDiffOn_flowHamiltonianVectorField` composed with `(τ, y) ↦ (v.c τ i, y)`.
+  It is the Hamiltonian counterpart of
+  `Floer.ThickenedTrajectory.Variation.contMDiffAt_inCoordinates_toEndomorphism_J_flowLine`.
 
 ## References
 
@@ -149,6 +155,21 @@ theorem eventually_flowHamiltonianVectorFieldDeriv_eq_zero_atBot
   rw [zero_apply] at h
   -- `h` is an equality in the tangent space at `y`, which is `E` by definition.
   exact h
+
+/-- **Joint smoothness of the Hamiltonian vector field of a flow line along a variation.** As a
+section of the tangent bundle of `M` over `ℝ × M`, the Hamiltonian vector field at `y` of the
+Hamiltonian along the flow line of the cylinder `i` of the variation at the parameter `τ`, at
+`(s₀, t)`, is smooth jointly in `τ` and `y`. -/
+theorem contMDiff_hamiltonianVectorField_flowLine (i : Fin (x.domain.length + 1)) (s₀ t : ℝ) :
+    ContMDiff (𝓘(ℝ).prod I) I.tangent (⊤ : ℕ∞) fun p : ℝ × M ↦
+      (⟨p.2, ω.hamiltonianVectorField (σ.flowLineHamiltonian (v.flowLine p.1 i) (s₀, t)) p.2⟩ :
+        TangentBundle I M) := by
+  have hc : ContMDiff (𝓘(ℝ).prod I) (𝓘(ℝ, Fin n → ℝ).prod I) (⊤ : ℕ∞)
+      fun p : ℝ × M ↦ (v.c p.1 i, p.2) :=
+    ((contDiff_pi.1 v.contDiff_c i).contMDiff.comp contMDiff_fst).prodMk contMDiff_snd
+  refine ((σ.contMDiffOn_flowHamiltonianVectorField s₀ t).comp_contMDiff hc
+    fun p ↦ ⟨v.mem_orderPolytope p.1 i, mem_univ _⟩).congr fun p ↦ ?_
+  rw [Function.comp_apply, v.hamiltonianVectorField_flowLine_eq_flowHamiltonianVectorField]
 
 end ThickenedTrajectory.Variation
 
