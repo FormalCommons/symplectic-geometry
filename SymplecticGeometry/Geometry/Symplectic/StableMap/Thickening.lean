@@ -241,6 +241,7 @@ of `φ α z` in the fibre over `b α`. -/
 def chartPoint (x : PresentedMap Jfam β A) (α : A) : (Σ i, x.curve.X i) → α.val.chart.X :=
   (x.presentation α).chartPoint
 
+/-- The points that a presented map assigns in the chart of `α` are those of its presentation. -/
 theorem chartPoint_eq (x : PresentedMap Jfam β A) (α : A) :
     x.chartPoint α = (x.presentation α).chartPoint :=
   (rfl)
