@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.VectorField.ModelChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import TauCeti.Geometry.Symplectic.AlmostComplex.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorField.Constant
@@ -471,9 +472,8 @@ theorem IsIntegrable.exists_partialDiffeomorph_mfderiv_apply_eq
       mfderiv I 𝓘(ℝ, E) (ψ₀.transSubRight (ψ₀ x)) y (J y v) =
         J₀ (mfderiv I 𝓘(ℝ, E) (ψ₀.transSubRight (ψ₀ x)) y v) := by
     intro y hy v
-    simp only [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
-    NormedSpace.fromTangentSpace_symm_apply, PartialDiffeomorph.mvfderiv_transSubRight]
-    simp only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+    simp only [← mvfderiv_eq_mfderiv_apply, PartialDiffeomorph.mvfderiv_transSubRight]
+    simp only [mvfderiv_eq_mfderiv_apply]
     exact hψ₀ y (by simpa using hy) v
   -- Then follow the inverse `L` of the derivative of `ψ₀` at `x`.
   obtain ⟨e, he⟩ := ψ₀.isInvertible_mfderiv hn hx
@@ -483,8 +483,7 @@ theorem IsIntegrable.exists_partialDiffeomorph_mfderiv_apply_eq
   have hd : mfderiv I 𝓘(ℝ, E) ψ x = ContinuousLinearMap.id ℝ E := by
     ext v
     have h := congrArg (· v) (ψ₀.mvfderiv_transAffine (ψ₀ x) L x)
-    simp only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply, ContinuousLinearMap.comp_apply,
+    simp only [mvfderiv_eq_mfderiv_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearEquiv.coe_coe, ← he] at h
     exact h.trans (e.symm_apply_apply v)
   -- `ψ` is `ψ₀.transSubRight (ψ₀ x)` followed by `L`, by definition of `transAffine`.
