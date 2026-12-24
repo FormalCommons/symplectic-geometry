@@ -621,6 +621,25 @@ theorem fibreHomeomorph_mk_mem_smoothLocus_iff (b : c.B) (z : Σ i, (c.fibre b).
   rw [← c.fibreHomeomorph_mk_mem_nodes_iff, NodalCurveFamily.nodes_def, Set.mem_compl_iff,
     not_not]
 
+/-- **The nodes of a fibre are the nodes of the flags.** For `b₀ : c.B` and an enumeration
+`e : Fin k ≃ (c.fibre b₀).Flag` of the flags of the curve over `b₀`, the map sending `j` to the
+image under `c.fibreHomeomorph b₀` of the node of the flag `e j` is a bijection from `Fin k` onto
+the nodes of the family in the fibre over `b₀`. -/
+theorem bijOn_fibreHomeomorph_nodeOfFlag (b₀ : c.B) {k : ℕ} (e : Fin k ≃ (c.fibre b₀).Flag) :
+    Set.BijOn (fun j ↦ (c.fibreHomeomorph b₀ (nodeOfFlag (c.fibre b₀).data (e j)) : c.X))
+      Set.univ (c.family.nodes ∩ c.family.fibre b₀) := by
+  refine ⟨fun j _ ↦ ⟨(c.fibreHomeomorph_mem_nodes_iff b₀ _).2 ?_, Subtype.property _⟩,
+    fun i _ j _ h ↦ e.injective (nodeOfFlag_injective _
+      ((c.fibreHomeomorph b₀).injective (Subtype.ext h))), ?_⟩
+  · rw [nodeSet_eq_range_nodeOfFlag]
+    exact ⟨e j, rfl⟩
+  · rintro x ⟨hxn, hxb⟩
+    obtain ⟨z, hz⟩ := (c.fibreHomeomorph b₀).surjective ⟨x, hxb⟩
+    have hzn := (c.fibreHomeomorph_mem_nodes_iff b₀ z).1 (by rwa [hz])
+    rw [nodeSet_eq_range_nodeOfFlag] at hzn
+    obtain ⟨f, rfl⟩ := hzn
+    exact ⟨e.symm f, Set.mem_univ _, by beta_reduce; rw [Equiv.apply_symm_apply, hz]⟩
+
 section PointOf
 
 variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
