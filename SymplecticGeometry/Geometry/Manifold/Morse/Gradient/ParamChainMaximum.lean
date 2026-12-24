@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 
 /-!
@@ -17,8 +17,9 @@ at the first break, and the chart at box `0`
 stable vectors of box `0` around the stable coordinate `y₀` of
 the point where the given orbit from `x` enters box `0`. The unstable set of a maximum is open
 (`SymplecticGeometry.isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`), so `S`
-can be chosen such that the chains of this chart all start on orbits from `x`. This file proves
-both steps.
+can be chosen such that the chains of this chart all start on orbits from `x`, and so do the
+chains of every chart that the induction over the boxes builds on it. This file proves these
+steps.
 
 ## Main results
 
@@ -33,6 +34,11 @@ both steps.
 * `SymplecticGeometry.BoxChainData.IsParamChart.fst_mem_unstableSet`: so do all the chains of a
   chart at box `0` whose member map is the stable coordinate of the entrance point, such as the
   chart of `BoxChainData.exists_isParamChart_zero`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.fst_mem_unstableSet`: so do all the chains of a
+  chart of the induction over the boxes (`SymplecticGeometry.BoxChainData.IsGluingTower`), such
+  as the one that `SymplecticGeometry.BoxChainData.exists_isParamChart_of_brokenChain` returns,
+  since their entrance points into box `0` are read in the base set
+  (`SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_mem`).
 
 ## References
 
@@ -42,12 +48,14 @@ both steps.
 
 public section
 
+universe u
+
 open Bundle Filter Metric Module Set TauCeti Topology
 open scoped ContDiff Manifold NNReal
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
@@ -170,6 +178,47 @@ theorem IsParamChart.fst_mem_unstableSet {x : M} {S : Set (D.B 0).stable} {ρ : 
   refine D.fst_mem_unstableSet_of_mem_paramChains hρ hρ₀ hSU hΓ (hP.mem_paramChains _ hq) ?_
   rw [hE.apply_eq τ hq.1 y hq.2.1 v hq.2.2]
   exact hq.2.1
+
+namespace IsGluingTower
+
+variable {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {k : ℕ} {a : ℝ}
+  {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (k + 1))}
+  {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)} {X : Type u}
+  [TopologicalSpace X] {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X} {μ : Chains M (k + 1) → X}
+  {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+  {T₀ : ℝ}
+
+variable {D} in
+/-- **The chains of the induction start from the maximum.** Let `P` be a chart of the induction
+through the first `k + 1` boxes over a set `S₀` of stable vectors of box `0`
+(`BoxChainData.IsGluingTower`), with the entrance disc `Γ 0 = D.baseDisc` at box `0`, such as the
+chart that `BoxChainData.exists_isParamChart_of_brokenChain` returns for `Γ 0 = D.baseDisc`. If
+every point read in box `0` from `(y, v)`, with `y ∈ S₀` and `‖v‖ ≤ ρ`, lies in the unstable set
+of `c`, where `0 ≤ ρ` and the entrance radius `D.ρ₀ 0` of box `0` is at most `ρ`, as the base
+set and the radius of `BoxChainData.exists_isCompact_forall_read_mem_unstableSet` give for a
+maximum `c`, then the first point of `P q` lies in the unstable set of `c` for every point `q` of
+the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
+theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    {c : M} {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ₀ : D.ρ₀ 0 ≤ ρ)
+    (hSU : ∀ y ∈ S₀, ∀ v : (D.B 0).unstable, ‖v‖ ≤ ρ →
+      (D.B 0).read (y, v) ∈ (negGradientFlow g hf).unstableSet c)
+    (hΓ : Γ 0 = D.baseDisc) :
+    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      (P q).1 ∈ (negGradientFlow g hf).unstableSet c := by
+  intro q hq
+  -- Box `0` of the data of the chart is that of `D`, so its entrance disc is the base disc.
+  have hΓ' : Γ 0 = ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc := by
+    rw [hΓ]
+    funext x₀ τ p t u
+    rw [baseDisc_apply, baseDisc_apply]
+    -- The transition time of box `0` of the data `{ D with … }` is `T 0` by definition.
+    exact congrArg (fun s ↦ (D.B 0).readStable (negGradientFlow g hf s x₀)) ht.T_zero.symm
+  exact
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).fst_mem_unstableSet_of_mem_paramChains
+      hρ (ht.ρ₀_zero.trans_le hρ₀) hSU hΓ' (ht.isGluingChart.isParamChart.mem_paramChains q hq)
+      (ht.readStable_mem_of_mem q hq)
+
+end IsGluingTower
 
 end BoxChainData
 

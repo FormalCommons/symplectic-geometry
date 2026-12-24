@@ -70,6 +70,9 @@ by the step.
   every chain whose entrance points into these boxes lie in them and whose entrance point into
   box `0` has its stable reading in the base set; `HasChainExitGraphs.apply_eq` gives this
   only on the values of the chart.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_mem`: every value of a chart
+  of the induction on its cube enters box `0` at a point whose stable reading lies in the base
+  set. The member maps of the steps keep that reading, which gives the induction.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_eq_of_mem_paramChains_zero`: at box `0`,
   every chain through box `0` with box parameter in `[0, a]` whose entrance point has its stable
   reading in the base set is a value of the chart, broken ones included.
@@ -686,6 +689,49 @@ theorem exists_eq_negGradientFlow (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k 
       exact ih hj
     · rwa [Function.update_self]
 
+/-- The steps of the induction change only the boxes after `0`: the entrance radius of box `0`
+is that of `D`. -/
+theorem ρ₀_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    ρ₀ 0 = D.ρ₀ 0 := by
+  induction ht with
+  | zero => rfl
+  | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
+
+/-- The steps of the induction change only the boxes after `0`: the transition time of box `0`
+is that of `D`. -/
+theorem T_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    T 0 = D.T 0 := by
+  induction ht with
+  | zero => rfl
+  | succ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih => rwa [Function.update_of_ne (by omega)]
+
+/-- The member map of a chart of the induction remembers the stable reading of the entrance point
+into box `0`, and on the cube its members give back points of the base set `S₀`. -/
+private theorem exists_readStable_eq_and_mem
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    ∃ ψ : X → (D.B 0).stable, (∀ c, ψ (μ c) = (D.B 0).readStable (c.2.2 0).1) ∧
+      ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S, ψ (m (τ, y)) ∈ S₀ := by
+  induction ht with
+  | zero => exact ⟨id, fun _ ↦ rfl, fun _ _ _ hy ↦ hy⟩
+  | succ _ _ _ _ _ _ _ _ ha'a _ _ _ _ _ _ _ _ ih =>
+    obtain ⟨ψ, hμ, hm⟩ := ih
+    refine ⟨fun p ↦ ψ p.2.1, fun c ↦ ?_, fun τ hτ y hy ↦ hm _ (fun j _ ↦ ?_) _ hy.1⟩
+    · simpa only [Fin.init, Fin.castSucc_zero] using hμ (c.1, Fin.init c.2.1, Fin.init c.2.2)
+    · exact Icc_subset_Icc_right ha'a (hτ j.castSucc trivial)
+
+/-- **The chains of a chart of the induction enter box `0` over the base set.** For a chart `P` of
+the induction through the first `k + 1` boxes over the set `S₀` of stable vectors of box `0`, the
+entrance point into box `0` of `P q` has its stable reading in `S₀` for every point `q` of the
+cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
+theorem readStable_mem_of_mem
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
+    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+      (D.B 0).readStable ((P q).2.2 0).1 ∈ S₀ := by
+  obtain ⟨ψ, hμ, hm⟩ := ht.exists_readStable_eq_and_mem
+  rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
+  rw [← hμ, ht.isGluingChart.hasChainExitGraphs.apply_eq τ hτ y hy v hv]
+  exact hm τ hτ y hy
+
 /-- **Chains near the broken chain have their members in the set of members.** For a chart of
 the induction through the first `k + 1` boxes over the set `S₀` of stable vectors of box `0`,
 whose steps start from the exit points `w j`, there are sets `N j` of points, for `1 ≤ j ≤ k` a
@@ -1050,9 +1096,10 @@ of box `j` on the orbit through `x j` is chosen.
 
 Then there are new entrance radii `ρ₀'`, radii `r'` and transition times `T'`, equal to those of
 `D` at box `0` and at the boxes after `n`, with `0 < r' j` for `j ≤ n`, `r' j ≤ r j` for all `j`
-and `ρ₀' j ∈ (0, r' j]` for `1 ≤ j ≤ n`, discs `Γ'`, a type `Y` of parameters in the universe of
-`E` with a compact set `S'`, a map `ι` from the stable vectors of box `0` to `Y`, points `w j`,
-a map `P` and exit graphs such that `P` is the chart of the induction through the first `n + 1`
+and `ρ₀' j ∈ (0, r' j]` for `1 ≤ j ≤ n`, discs `Γ'` with `Γ' 0 = Γ 0`, a type `Y` of
+parameters in the universe of `E` with a compact set `S'`, a map `ι` from the stable vectors of
+box `0` to `Y`, points `w j`, a map `P` and exit graphs such that `P` is the chart of the
+induction through the first `n + 1`
 boxes for the data `D'` of `D` with these fields, over the base set `S`
 (`BoxChainData.IsGluingTower`): it is reached from a chart of `D` at box `0` by steps through
 the boxes `1, …, n`, the step through box `j + 1` from the point `w j` of an exit vector of box
@@ -1123,7 +1170,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       (∀ j ≤ n, 0 < r' j) ∧ (∀ j, r' j ≤ D.r j) ∧
       (∀ j, 0 < j → j ≤ n → ρ₀' j ∈ Ioc 0 (r' j)) ∧
       ∃ Γ' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
-        (D.B j).stable,
+        (D.B j).stable, Γ' 0 = Γ 0 ∧
       ∃ (w : ℕ → M) (Y : Type u) (_ : TopologicalSpace Y) (S' : Set Y) (ι : (D.B 0).stable → Y)
         (a : ℝ) (G : Set (Chains M (n + 1)))
         (P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1))
@@ -1143,7 +1190,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       (hUu 0 le_rfl) hSc hS0 hSr hΓ
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩,
       fun j hj ↦ (Nat.le_zero.1 hj).symm ▸ hρ₀.trans_le hρ₀r, fun _ ↦ le_rfl,
-      fun j hj hj' ↦ absurd hj' (by omega), Γ, x, _, _, S, id, _, _, P, _, _, _, _, _, _, _, _,
+      fun j hj hj' ↦ absurd hj' (by omega), Γ, rfl, x, _, _, S, id, _, _, P, _, _, _, _, _, _, _,
+      _,
       .zero ⟨hP, hE, D.isDeterminedByLastEntrance_zero hP.mem_paramChains,
         D.isIndependentOfExitAtBrokenLast_zero hbr, Real.exp_le_one_iff.2 (neg_nonpos.2 hT),
         fun _ _ _ _ _ _ ↦ rfl, fun _ hp _ _ ↦ hSr hp, hρ₀r, hΦ₀, hread 0 le_rfl⟩ hcov,
@@ -1152,8 +1200,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
     exact ⟨rfl, rfl, fun j ↦ j.elim0, rfl⟩
   | succ k ih =>
     -- The induction through the boxes `0, …, k`, from the families restricted to `j < k`.
-    obtain ⟨ρ₀k, rk, Tk, hagree, hpos, hle, hρ₀k, Γk, wk, Y, _, S', ι, a, G, P, X, _, A, m, μ, γ,
-      h, T₀, ht, hbr⟩ :=
+    obtain ⟨ρ₀k, rk, Tk, hagree, hpos, hle, hρ₀k, Γk, hΓk, wk, Y, _, S', ι, a, G, P, X, _, A, m, μ,
+      γ, h, T₀, ht, hbr⟩ :=
       ih (fun j _ ↦ hc j (by omega)) (fun j _ ↦ hnd j (by omega)) (fun j _ ↦ hind j (by omega))
         (fun j _ ↦ hind' j (by omega)) (fun j _ ↦ hρ j (by omega)) (fun j _ ↦ hρ' j (by omega))
         (fun j _ ↦ hρq j (by omega)) (fun j _ ↦ hU j (by omega)) (fun j _ ↦ hρq' j (by omega))
@@ -1185,7 +1233,8 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
       update_fields (T := T) hagree hpos hle hρ₀k hρ₂ (hr''le.trans_eq hk1)
     refine ⟨Function.update ρ₀k (k + 1) ρ₂, Function.update rk (k + 1) r'',
       Function.update Tk (k + 1) T, hf₁, hf₂, hf₃, hf₄,
-      _, _, _, _, _, fun y ↦ (ι y, 0), _, _, P', _, _, _, _, _, _, _, _,
+      _, (Function.update_of_ne (by omega) _ _).trans hΓk, _, _, _, _, fun y ↦ (ι y, 0), _, _,
+      P', _, _, _, _, _, _, _, _,
       .succ ht hzr ⟨t₀, hzx⟩ hs hρ₂.1 hρ₂.2 (hr''le.trans_eq hk1) ha'.1 ha'.2 hε' hδ₁' hπ
         ((D.B (k + 1)).apply_readStable_eq_zero_of_forall_eq_projectionOnto hC hpr) hK hw
         hbox hread₁, fun y hy ↦ ?_⟩
