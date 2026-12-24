@@ -118,6 +118,9 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   the classes of the two halves of the cylinder below and above a height.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_clamp_eq_mk`: the class of the cylinder clamped
   to the heights `[a, b]` is the class of `cylinderSegmentHomotopy`.
+* `SymplecticGeometry.joined_apply_of_tendsto_atBot`: every value of a cylinder whose loops
+  converge to `x` as `s → -∞` is joined by a path to `x 0`, since its lower half gives a class of
+  cylinders from `x` to one of its loops (`SymplecticGeometry.CylinderClass.nonempty_iff`).
 
 ## References
 
@@ -621,3 +624,31 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b) :
     cylinderSegmentHomotopy_apply_coe, hρs]
 
 end SymplecticGeometry.CylinderClass
+
+namespace SymplecticGeometry
+
+variable {X : Type} [TopologicalSpace X] {x : C(AddCircle (1 : ℝ), X)} {w : ℝ × ℝ → X}
+
+/-- **A cylinder lies in the path component of its limit loop.** If the loops `t ↦ w (s, t)` of a
+continuous cylinder converge, jointly with `t`, to the loop of `x` as `s → -∞`, then every value
+of `w` is joined by a path to the base point `x 0`. The lower half `(s, t) ↦ w (min s b, t)` of
+`w` has a class of cylinders from `x` to the loop of `w` at the height `b`, so the two loops are
+freely homotopic, and their base points are joined. -/
+theorem joined_apply_of_tendsto_atBot (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
+    (h₀ : ∀ t : I, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))) (q : ℝ × ℝ) :
+    Joined (w q) (x 0) := by
+  have hc : Nonempty (CylinderClass x (cylinderLoopAt hw hloop q.1)) :=
+    ⟨CylinderClass.ofAsymptotic (w := fun q' : ℝ × ℝ ↦ w (min q'.1 q.1, q'.2)) (by fun_prop)
+      (fun s ↦ hloop (min s q.1)) (fun t ↦ (h₀ t).comp_min_fst_atBot q.1)
+      (tendsto_toLoop_cylinderLoopAt_min_atTop hw hloop q.1)⟩
+  have hx := (ZerothHomotopy.mk_eq_mk_iff.1 (CylinderClass.nonempty_iff.1 hc)).map
+    (continuous_eval_const (0 : AddCircle (1 : ℝ)))
+  -- The base point of the loop at the height `q.1` is `w (q.1, 0)`.
+  have h0 : cylinderLoopAt hw hloop q.1 0 = w (q.1, 0) := by
+    simpa using cylinderLoopAt_apply_coe hw hloop q.1 0
+  rw [h0] at hx
+  -- Inside the cylinder, `w q` is joined to `w (q.1, 0)`.
+  have hq : Joined q (q.1, 0) := PathConnectedSpace.joined _ _
+  exact (hq.map hw).trans hx.symm
+
+end SymplecticGeometry
