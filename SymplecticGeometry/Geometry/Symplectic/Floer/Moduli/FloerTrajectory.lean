@@ -372,8 +372,9 @@ trajectories (`CategoryTheory.ObjectProperty.IsoClasses` of `Trajectory.IsStable
 of that construction. It lives in `Type 1`, since a trajectory carries the types of components
 and nodes of its domain.
 
-Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
-stable trajectories up to isomorphism, as a set without its Gromov topology. -/
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`), the
+stable trajectories of type `(σ, x, y, β)` up to isomorphism, as a set without its Gromov
+topology. -/
 abbrev trajectoryModuli (σ : JHSimplex ω n)
     (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
     (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
