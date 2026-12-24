@@ -687,6 +687,13 @@ theorem exists_eq_negGradientFlow (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k 
       exact ih hj
     · rwa [Function.update_self]
 
+/-- The exit points `w j` of the boxes `j < k` from which the steps of the induction start lie on
+the orbits of the points `x j` of the broken trajectory. -/
+theorem mem_orbit (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ}
+    (hj : j < k) : w j ∈ (negGradientFlow g hf).orbit (x j) := by
+  obtain ⟨t, ht'⟩ := ht.exists_eq_negGradientFlow hj
+  exact (Flow.mem_orbit_iff _).2 ⟨t, ht'.symm⟩
+
 /-- The steps of the induction change only the boxes after `0`: the entrance radius of box `0`
 is that of `D`. -/
 theorem ρ₀_zero (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :

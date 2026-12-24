@@ -119,8 +119,7 @@ theorem mem_pseudomanifoldBoundary_subcomplex_iff (s : X.Idx) (σ : Finset T.tri
     (T.subcomplex_le s) (fun _ hu => T.subcomplex_mono hu.le)
     (T.isPseudomanifold_subcomplex s).isPure).1 (fun σ' => ?_) σ
   simp only [← hg, PreAbstractSimplicialComplex.pseudomanifoldBoundary_map g.injective]
-  rw [← g.symm_symm]
-  simp only [PreAbstractSimplicialComplex.mem_map_equiv_symm_iff]
+  simp only [PreAbstractSimplicialComplex.mem_map_equiv_iff]
   exact mem_pseudomanifoldBoundary_stratumSubcomplex_iff r s
 
 /-! ### The cell triangulated by a PL triangulation -/
