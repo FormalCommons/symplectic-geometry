@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
-import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.Endomorphism
 
 /-!
 # The action of the symmetric groups on thickened trajectories

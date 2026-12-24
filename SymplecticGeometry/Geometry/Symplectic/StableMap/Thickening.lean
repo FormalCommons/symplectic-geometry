@@ -11,7 +11,7 @@ public import SymplecticGeometry.CategoryTheory.IsoClasses
 public import TauCeti.RepresentationTheory.Continuous.Intertwining
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.Endomorphism
 
 /-!
 # Thickened maps of the Gromov–Witten atlas
