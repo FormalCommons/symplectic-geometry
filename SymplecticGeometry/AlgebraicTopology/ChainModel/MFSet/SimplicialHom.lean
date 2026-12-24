@@ -27,7 +27,7 @@ conversely reads the data and its compatibility off a morphism
 (`SymplecticGeometry.MFSet.faceRel_simplicialRestrict_hom`); the data determine the morphism
 (`SymplecticGeometry.MFSet.hom_ext_sigma`), and a morphism that restricts to another
 has the same data on the smaller set
-(`SymplecticGeometry.MFSet.simplicialRestrict_data_eq_of_comp`).
+(`SymplecticGeometry.MFSet.restrict_data_eq_of_comp`, for any MF-set).
 A morphism from the whole of `SymplecticGeometry.MFSet.simplicial` is built in the same way
 (`SymplecticGeometry.MFSet.simplicialHomMk`), and the data of such a morphism are read off in the
 same way (`SymplecticGeometry.MFSet.faceRel_simplicial_hom`).
@@ -162,18 +162,6 @@ theorem faceRel_simplicialRestrict_of_ne_top (d : ∀ i : S, SimplexData Y i.val
     (d i).FaceRel V rfl (d ⟨simplicial.faceIdx i.val V, hS _ i.property V⟩) := by
   have h := faceRel_simplicialRestrict_hom (simplicialRestrictHomMk d rel) i V
   rwa [simplicialRestrictHomMk_data, simplicialRestrictHomMk_data] at h
-
-/-- If a morphism `g` from the sub-MF-set of the standard simplicial MF-set on `T` restricts to
-`f` on a subset `S`, then the data of `g` at each index in `S` are those of `f`. -/
-theorem simplicialRestrict_data_eq_of_comp {T : Set simplicial.{u}.ι}
-    {hT : ∀ i ∈ T, ∀ s, simplicial.faceIdx i s ∈ T} (hST : S ⊆ T)
-    {f : simplicial.restrict S hS ⟶ Y} {g : simplicial.restrict T hT ⟶ Y}
-    (h : restrictLift (restrictι _ S hS) (fun i => hST i.property) ≫ g = f) (i : S) :
-    (⟨g.map ⟨i.val, hST i.property⟩, g.iso ⟨i.val, hST i.property⟩⟩ :
-      SimplexData Y i.val.down) = ⟨f.map i, f.iso i⟩ := by
-  subst h
-  rw [comp_iso, restrictLift_iso (restrictι _ S hS), restrictι_iso, Category.id_comp]
-  rfl
 
 end Restrict
 
