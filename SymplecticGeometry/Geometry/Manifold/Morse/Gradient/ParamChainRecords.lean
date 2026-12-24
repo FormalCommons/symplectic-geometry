@@ -767,14 +767,9 @@ theorem chainLevelPoints_mem_brokenTrajectorySpace_of_mem_pieceChains (hΦ : D.R
   have hcritₙ : D.c (n + 1) ∈ criticalPoints 𝓘(ℝ, E) f := by simpa using hcrit (Fin.last n)
   have hent : bs = true → (c.2.2 0).1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦ by
     simpa using (hzero 0 (hbs h)).1
-  have hfst : bs = true → c.1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦ by
-    have h0 := (D.mem_pieceChains_iff.1 hc 0).2.2
-    -- `chainEnd` is not exposed: give the chain through no box the type `Fin 0 → M × M`, which
-    -- `chainEnd_zero` matches.
-    change (c.2.2 0).1 = negGradientFlow g hf (D.T 0)
-      (chainEnd c.1 fun l : Fin 0 ↦ c.2.2 (Fin.castLE (by omega) l)) at h0
-    rw [chainEnd_zero] at h0
-    exact (Flow.apply_mem_stableSet_iff _ (D.T 0)).1 (h0 ▸ hent h)
+  have hfst : bs = true → c.1 ∈ (negGradientFlow g hf).stableSet (D.c 1) := fun h ↦
+    (Flow.apply_mem_stableSet_iff _ (D.T 0)).1
+      (D.entrance_zero_eq_negGradientFlow_of_mem_pieceChains hc ▸ hent h)
   have hĉT := D.entrance_replaceEnds_eq_negGradientFlow hc hcrit₁ bs be
   have hĉpiece :=
     D.exists_negGradientFlow_eq_or_mem_replaceEnds hΦ hcrit₁ hcritₙ hseg hzero hbs hbe

@@ -475,6 +475,18 @@ theorem mem_pieceChains_iff {I : Set ℝ} :
     exact Iff.rfl
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The first entrance point of a chain of `BoxChainData.pieceChains` is the image of its first
+point under the flow for the time `D.T 0`. -/
+theorem entrance_zero_eq_negGradientFlow_of_mem_pieceChains {I : Set ℝ} {k : ℕ}
+    {x : Chains M (k + 1)} (hx : x ∈ D.pieceChains P I (k + 1)) :
+    (x.2.2 0).1 = negGradientFlow g hf (D.T 0) x.1 := by
+  have h0 := (D.mem_pieceChains_iff.1 hx 0).2.2
+  -- Give the chain through no box the type `Fin 0 → M × M`, which `chainEnd_zero` matches.
+  change (x.2.2 0).1 = negGradientFlow g hf (D.T 0)
+    (chainEnd x.1 fun i : Fin 0 ↦ x.2.2 (Fin.castLE (by omega) i)) at h0
+  rwa [chainEnd_zero] at h0
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The chains are monotone in the set of parameters. -/
 theorem pieceChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
     ∀ k, D.pieceChains P I k ⊆ D.pieceChains P J k
