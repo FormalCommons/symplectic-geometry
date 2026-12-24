@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
+import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 
 /-!
 # The cylinder of a collared cell is collared
@@ -89,6 +90,7 @@ def prodSimplexOnePLHomeomorphCylinder :
 
 /-- The piecewise-linear homeomorphism from `X.prod (simplex 1)` to `X.cylinder` keeps the first
 coordinate and pushes the weights of the second forward along `Equiv.ulift`. -/
+@[simp]
 theorem prodSimplexOnePLHomeomorphCylinder_apply (p : X.prod (simplex.{u} 1)) :
     X.prodSimplexOnePLHomeomorphCylinder p =
       (p.1, Convexity.StdSimplex.map (R := ℝ) Equiv.ulift p.2) := by

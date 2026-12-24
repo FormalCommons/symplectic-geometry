@@ -269,10 +269,8 @@ point as the inverse of the homeomorphism does. -/
 theorem coe_restrictBoundary_symm_apply
     (f : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
     (hf : ∀ x, f x ∈ Y.boundary ↔ x ∈ X.boundary) (y : Y.boundary) :
-    ((restrictBoundary f hf).symm y : X) = f.symm y := by
-  have h := congrArg Subtype.val ((restrictBoundary f hf).apply_symm_apply y)
-  rw [coe_restrictBoundary_apply] at h
-  rw [← h, OrderedTriangulation.PLHomeomorph.symm_apply_apply]
+    ((restrictBoundary f hf).symm y : X) = f.symm y :=
+  OrderedTriangulation.PLHomeomorph.coe_restrict_symm_apply _ _ _ _ _ _ y
 
 namespace Iso
 
