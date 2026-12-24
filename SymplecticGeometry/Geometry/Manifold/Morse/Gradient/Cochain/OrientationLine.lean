@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartHessian
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.ChartChange
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -178,7 +179,7 @@ theorem criticalHessian_apply_self_neg_of_mem_unstableTangent {p : M}
     LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
   rw [unstableTangent_eq_unstableSubspace hp (A := A) rfl] at hv
   rw [criticalHessian_apply_eq_fderiv_fderiv]
-  -- `tangentSpaceCastModel 𝓘(ℝ, E) p` is the identity of `E`, which Tau Ceti states only by `rfl`.
+  rw [← tangentSpaceCastModel_apply (I := 𝓘(ℝ, E)) p v] at hv hv0
   exact hp.fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient g rfl hv hv0
 
 /-- **The unstable tangent space in a Morse chart.** At a nondegenerate critical point `p`, the
