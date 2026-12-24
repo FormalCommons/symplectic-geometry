@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 A stable thickened Floer trajectory is the thickened trajectory of a marked thickened trajectory
 (`SymplecticGeometry.Floer.MarkedThickenedTrajectory.exists_toThickenedTrajectory_eq`). Its marks
 are built on the domain in one step
-(`Floer.TrajectoryDomain.exists_marking_isStable_subset_range`): the
+(`StableCurve.TreeCurve.exists_marking_isStable_subset_range`): the
 extra marks of all data, carried into the domain by the inclusions of their segments, are among
 the new marks, and three new marks on every component make the domain stable. Each extra mark of
 a datum lies in the punctured domain

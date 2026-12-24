@@ -92,7 +92,7 @@ back the first one (`MarkedTrajectory.restrictMarks_extendMarks`).
 Every stable trajectory is the trajectory of a marked one
 (`MarkedTrajectory.exists_toTrajectory_eq`): three new marks on every component of its domain,
 away from the nodes and the marks `x⁻`, `x⁺`, make the domain stable
-(`Floer.TrajectoryDomain.exists_marking_isStable_subset_range`). So every class of
+(`StableCurve.TreeCurve.exists_marking_isStable_subset_range`). So every class of
 stable trajectories is in the range of `forgetMarks r` for some `r` (`exists_forgetMarks_eq`),
 without any compactness of `M`.
 
