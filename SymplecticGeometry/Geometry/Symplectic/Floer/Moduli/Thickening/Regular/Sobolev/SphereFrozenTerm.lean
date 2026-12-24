@@ -58,7 +58,7 @@ proofs follow those of `StableMap/Thickening/Regular/FrozenTerm.lean`:
 
 public noncomputable section
 
-open AlgebraicTopology HomotopyGroup Set Bundle TauCeti TauCeti.NodalGluing
+open AlgebraicTopology HomotopyGroup Set TauCeti TauCeti.NodalGluing
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
