@@ -63,8 +63,7 @@ theorem exists_isNodeChart_genusZeroFibreHomeomorph_nodeOfFlag (b₀ : GenusZero
         (genusZeroNodalCurveFamily r).incl (genusZeroNodalCurveFamily r).verticalStructure
         (genusZeroFibreHomeomorph b₀ (nodeOfFlag (genusZeroTree b₀).data f)) U V
         (fun b ↦ ((ε : ℂ) ^ 2)⁻¹ *
-          affineChart (((remodelHomeomorph (genusZeroBaseModelDiffeomorph r)
-              (Moduli (Fin 2 ⊕ Fin r))).symm b : (Fin 4 ↪ Fin 2 ⊕ Fin r) → OnePoint ℂ)
+          affineChart (((genusZeroBaseHomeomorph r).symm b : (Fin 4 ↪ Fin 2 ⊕ Fin r) → OnePoint ℂ)
             (((genusZeroTree b₀).chartLabels (isStable_genusZeroTree b₀)).coordQuad
               (.node _ f)))) φ := by
   obtain ⟨ε, hε, U, V, hφ, -⟩ :=
@@ -72,7 +71,8 @@ theorem exists_isNodeChart_genusZeroFibreHomeomorph_nodeOfFlag (b₀ : GenusZero
   have h := (nodalCurveFamily (Fin 2 ⊕ Fin r)).isNodeChart_remodel
     (genusZeroBaseModelDiffeomorph r) (genusZeroSmoothLocusModelDiffeomorph r)
     (isNodeChart_nodalCurveFamily_iff.2 hφ)
-  rw [← genusZeroNodalCurveFamily_def, ← coe_genusZeroFibreHomeomorph] at h
+  rw [← genusZeroNodalCurveFamily_def, ← coe_genusZeroFibreHomeomorph,
+    ← genusZeroBaseHomeomorph_def] at h
   exact ⟨ε, hε, U, _, _, h⟩
 
 end SymplecticGeometry

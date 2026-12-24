@@ -89,6 +89,12 @@ instance instTopologicalSpace : TopologicalSpace (PresentedMap Jfam β A) :=
 theorem isInducing_graph : IsInducing (graph (Jfam := Jfam) (β := β) (A := A)) :=
   ⟨rfl⟩
 
+/-- **Presented maps with the same graph are inseparable**, since the topology on presented maps
+is induced by `graph`. -/
+theorem inseparable_of_graph_eq {x y : PresentedMap Jfam β A} (h : x.graph = y.graph) :
+    Inseparable x y :=
+  isInducing_graph.inseparable_iff.mp (h ▸ .rfl)
+
 @[fun_prop]
 theorem continuous_graph : Continuous (graph (Jfam := Jfam) (β := β) (A := A)) :=
   isInducing_graph.continuous

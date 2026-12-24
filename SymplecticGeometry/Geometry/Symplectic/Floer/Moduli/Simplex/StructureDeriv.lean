@@ -33,8 +33,8 @@ of `T_q M` depends smoothly on `c`, and that its derivatives anticommute with it
 
 * `Floer.JHSimplex.contDiffOn_flowStructure`: the map is smooth on the simplex. It reads the
   smooth extension of `σ.J` (`Floer.JHSimplex.exists_contDiffOn_J`) in the chart at `q`, along the
-  flow of the simplex, which is smooth (`Floer.contDiffOn_simplexFlow_comp`); at the centre of
-  the chart, the reading is the structure itself
+  flow of the simplex at time `s₀`, which is smooth (`Floer.contDiffOn_simplexFlow_apply`); at
+  the centre of the chart, the reading is the structure itself
   (`TauCeti.SmoothAlmostComplexStructure.inChart_extChartAt_self`).
 * `Floer.JHSimplex.hasFDerivWithinAt_flowStructure`: at a point `c₀` of the simplex, the map has
   derivative `σ.flowStructureDeriv s₀ q c₀` within the simplex. The simplex is convex with
@@ -104,7 +104,7 @@ theorem contDiffOn_flowStructure (σ : JHSimplex ω n) (s₀ : ℝ) (q : M) :
   -- the centre of the chart.
   have h := Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
     (J := fun y ↦ (J' y).almostComplexStructureAt) (hJ' q)
-    (contDiffOn_simplexFlow_comp (τ := fun _ ↦ s₀) contDiffOn_const contDiffOn_id (mapsTo_id _))
+    (contDiffOn_simplexFlow_apply n ⊤ s₀)
     (S := orderPolytope (Fin n) ×ˢ {extChartAt I q q}) (fun _ hp ↦ hp.1)
     fun p hp ↦ ⟨simplexFlow_mem_orderPolytope s₀ hp.1, by
       rw [show p.2 = extChartAt I q q from hp.2]; exact mem_extChartAt_target q⟩
