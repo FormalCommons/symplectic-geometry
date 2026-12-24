@@ -16,11 +16,12 @@ import TauCeti.Geometry.Manifold.Flow.TimeDependent.MFDeriv
 Let `X` be a jointly `C^n` time-dependent vector field on a boundaryless manifold `M` modelled on a
 complete real space `E`, and `γ` a solution defined for all time, with linearized flow
 `Φ(t) = dφ_{0,t}(γ 0) : T_(γ 0) M ≃ T_(γ t) M` (Tau Ceti's `TauCeti.linearizedFlowAlong`). For
-`m + 1 ≤ n`, each vector `Φ(t) v` moves `C^m` in the tangent bundle
-(`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`), the smooth counterpart of Tau Ceti's
-`TauCeti.continuous_linearizedFlowAlong`. Its proof adapts the proof of that lemma: it applies Tau
-Ceti's `TauCeti.contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf` and moves the base point
-from `φ_{0,t}(γ 0)` to `γ t`.
+`m + 1 ≤ n`, the vector `Φ(t) v` is `C^m` in the tangent bundle jointly in the time `t` and the
+vector `v` (`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong_prod`), the smooth counterpart of
+Tau Ceti's `TauCeti.continuous_linearizedFlowAlong`, and so in particular in `t` for each fixed
+`v` (`TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`). The proof adapts the proof of that
+lemma: it applies Tau Ceti's `TauCeti.contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf_prod`
+and moves the base point from `φ_{0,t}(γ 0)` to `γ t`.
 
 A frame along `γ` is a family `ψ t : F → T_(γ t) M`, and it is written relative to the linearized
 flow as `ψ t = Φ(t) ∘ Ψ t` with `Ψ t = Φ(t)⁻¹ ∘ ψ t : F → T_(γ 0) M = E`. When `E` and `F` are
@@ -33,6 +34,8 @@ bundle, with the isomorphisms `Φ(t)`.
 
 ## Main results
 
+* `TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong_prod`: the linearized flow applied to a
+  vector is `C^m` into the tangent bundle, jointly in the time and the vector.
 * `TauCeti.contMDiff_totalSpaceMk_linearizedFlowAlong`: the linearized flow applied to a fixed
   vector is `C^m` into the tangent bundle.
 * `TauCeti.contDiff_linearizedFlowAlong_symm_comp`: a frame along a solution, smooth into the
@@ -59,6 +62,26 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
     (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
   {γ : ℝ → M} (hγ : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) I γ u ((1 : ℝ →L[ℝ] ℝ).smulRight (X u (γ u))))
 
+/-- **The linearized flow is `C^m` jointly in time and vector.** Let `X` be jointly `C^n`, with
+`m + 1 ≤ n`. The tangent vector `Φ(t) v` at `γ t` is a `C^m` function into the tangent bundle of
+the pair `(t, v)` of a time and a tangent vector at `γ 0`. -/
+theorem contMDiff_totalSpaceMk_linearizedFlowAlong_prod {m n : ℕ∞} (hmn : m + 1 ≤ n)
+    [IsManifold I n M]
+    (hXn : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M))) :
+    ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E)) m
+      (fun q : ℝ × E ↦
+        TotalSpace.mk' E (γ q.1) (linearizedFlowAlong hX hγ q.1 q.2)) := by
+  intro q₀
+  have h := contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf_prod hmn hXn q₀.2
+    (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 q₀.1)
+  -- The vector `p.2` is read in the tangent space at `γ 0`, which is `E` by definition, so that
+  -- `linearizedFlowAlong_apply` sees the linearized flow applied to it.
+  refine h.congr_of_eventuallyEq (Eventually.of_forall fun (p : ℝ × TangentSpace I (γ 0)) ↦ ?_)
+  dsimp only
+  -- The flow carries `γ 0` to `γ t`, so the two tangent vectors have the same base point.
+  rw [linearizedFlowAlong_apply, timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 p.1]
+
 /-- **The linearized flow is `C^m` along the solution.** Let `X` be jointly `C^n`, with
 `m + 1 ≤ n`. For each tangent vector `v` at `γ 0`, the tangent vector `Φ(t) v` at `γ t` is a `C^m`
 function of the time `t` into the tangent bundle. -/
@@ -68,14 +91,9 @@ theorem contMDiff_totalSpaceMk_linearizedFlowAlong {m n : ℕ∞} (hmn : m + 1 �
       (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
     (v : TangentSpace I (γ 0)) :
     ContMDiff 𝓘(ℝ, ℝ) (I.prod 𝓘(ℝ, E)) m
-      (fun t ↦ TotalSpace.mk' E (γ t) (linearizedFlowAlong hX hγ t v)) := by
-  intro t₀
-  have h := contMDiffAt_totalSpaceMk_mfderiv_timeDependentFlowOf hmn hXn v
-    (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 t₀)
-  refine h.congr_of_eventuallyEq (Eventually.of_forall fun t ↦ ?_)
-  dsimp only
-  -- The flow carries `γ 0` to `γ t`, so the two tangent vectors have the same base point.
-  rw [linearizedFlowAlong_apply, timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 t]
+      (fun t ↦ TotalSpace.mk' E (γ t) (linearizedFlowAlong hX hγ t v)) :=
+  (contMDiff_totalSpaceMk_linearizedFlowAlong_prod hX hγ hmn hXn).comp
+    (contMDiff_id.prodMk contMDiff_const)
 
 /-- **A frame along a solution, read through the linearized flow.** Let `X` be a jointly `C^n`
 time-dependent vector field on a boundaryless manifold modelled on a finite-dimensional space `E`,
