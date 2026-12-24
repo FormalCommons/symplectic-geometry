@@ -332,6 +332,25 @@ theorem chainsLof_simplicialGenerator_simplicialGeneratorEquiv
       chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
   chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_simplicialGeneratorEquiv g) r
 
+/-- The summand of the image of the generator of a singular simplex `σ` under a continuous map `f`
+is the summand of the generator of the image of `σ`, on the standard generators of the orientation
+modules.
+
+The coercion of the linear map is written out with the domain of the summand of `σ`: `simp`
+rewrites the index of `postcomp` there with `SymplecticGeometry.MFSet.Generator.postcomp_idx`,
+but cannot rewrite the generator itself, on whose index the argument depends. -/
+@[simp]
+theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
+    (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
+    @DFunLike.coe (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤ →ₗ[R]
+          (simplicial.chains Y R).X n)
+        (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤) _ _
+        (chainsLof R ((simplicialGenerator σ).postcomp f.hom))
+        (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
+      chainsLof R (simplicialGenerator ((TopCat.toSSet.map f).app _ σ))
+        (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
+  chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_postcomp f σ) r
+
 /-- The summands of two generators of the chains of the standard simplicial MF-set with equal
 indices, whose maps agree through the isomorphism `eqToHom` of cells, agree on multiples of the
 standard generators of the orientation modules. -/
@@ -532,11 +551,10 @@ theorem singularChains_map_comp_simplicialChainsIso_inv {Y : TopCat.{u}} (f : X 
       (simplicialChainsIso X R).inv ≫ chainsMap R f.hom := by
   ext n : 1
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
-  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    simplicialChainsIso_inv_f]
-  rw [singularChains_map_f_simplexChain, singularToSimplicialChains_simplexChain,
-    singularToSimplicialChains_simplexChain, chainsMap_f_chainsLof_apply]
-  exact chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_postcomp f σ).symm 1
+  -- `singularChainComplexFunctor_obj_map` would unfold the map of singular chains before
+  -- `singularChains_map_f_simplexChain` applies.
+  simp [-singularChainComplexFunctor_obj_map, singularChains_map_f_simplexChain,
+    singularToSimplicialChains_simplexChain]
 
 /-- **The isomorphism of the chains of the standard simplicial MF-set with the singular chains is
 natural in the space**, for the maps of chains `SymplecticGeometry.MFSet.chainsMap`. -/
