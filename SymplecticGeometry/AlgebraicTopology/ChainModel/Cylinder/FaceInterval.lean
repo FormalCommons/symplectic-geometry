@@ -162,9 +162,7 @@ noncomputable def cylinderFaceIntervalVertexEmb :
     (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι ↪
       (X.face s).cylinder.triangulation.ι :=
   OrderedTriangulation.restrictProdVertexEmb X.triangulation
-    (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤)
-    (X.cylinder.subcomplex_le (interval s : X.CylinderIdx))
-    (X.cylinder.preimage_Iic (interval s : X.CylinderIdx)) (X.faceVertexEmb s)
+    (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤) (X.faceVertexEmb s)
     (Function.Embedding.refl _) id Subtype.val (fun _ ↦ faceVertexEmb_apply _) fun _ ↦ rfl
 
 variable {X s}
@@ -175,7 +173,7 @@ vertex of `X`. -/
 theorem cylinderFaceIntervalVertexEmb_apply_fst_coe
     (v : (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι) :
     (ofLex (cylinderFaceIntervalVertexEmb X s v)).1.val = (ofLex v.val).1 :=
-  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_fst _ _ _ _
+  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_fst _ _
     (X.faceVertexEmb s) (Function.Embedding.refl _) id Subtype.val _ _ v)
 
 /-- The map of vertices of `cylinderFaceIntervalIso` keeps the second coordinate of a vertex. -/
@@ -184,7 +182,7 @@ theorem cylinderFaceIntervalVertexEmb_apply_snd
     (v : (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι) :
     (ofLex (cylinderFaceIntervalVertexEmb X s v)).2 = (ofLex v.val).2 :=
   (Function.Embedding.refl_apply _ _).symm.trans
-    (OrderedTriangulation.restrictProdVertexEmb_apply_snd _ _ _ _ (X.faceVertexEmb s)
+    (OrderedTriangulation.restrictProdVertexEmb_apply_snd _ _ (X.faceVertexEmb s)
       (Function.Embedding.refl _) id Subtype.val _ _ v)
 
 end Vertex

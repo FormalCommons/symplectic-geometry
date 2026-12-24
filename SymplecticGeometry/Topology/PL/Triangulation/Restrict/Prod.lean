@@ -76,12 +76,17 @@ variable {M : Type u} {N : Type v} [TopologicalSpace M] [TopologicalSpace N]
   (f : s'.ι ↪ s.ι) (g : t'.ι ↪ t.ι) (f' : P.vertices → s'.ι) (g' : Q.vertices → t'.ι)
   (hff' : ∀ a, f (f' a) = a) (hgg' : ∀ b, g (g' b) = b)
 
-/-- The splitting of the vertices of the restriction of `s.prod t` to the staircase product
-`P.orderedProdLex Q` into pairs of vertices of `s'` and of `t'`: a vertex `(a, b)` goes to
-`(f' a, g' b)`, where `f'` and `g'` lift the vertices of `P` and of `Q` along the embeddings of
-vertices `f : s'.ι ↪ s.ι` and `g : t'.ι ↪ t.ι`. -/
+/-- The splitting of the vertices of the staircase product `P.orderedProdLex Q`, which are the
+vertices of the restriction of `s.prod t` to it, into pairs of vertices of `s'` and of `t'`: a
+vertex `(a, b)` goes to `(f' a, g' b)`, where `f'` and `g'` lift the vertices of `P` and of `Q`
+along the embeddings of vertices `f : s'.ι ↪ s.ι` and `g : t'.ι ↪ t.ι`. -/
+-- The domain is the vertex type of the restriction, `((s.prod t).restrict _ hPQ C hC).ι`, by
+-- definition, but written without `restrict`: `simp` indexes `restrict` with metavariable
+-- arguments differently from the same term in a goal, so lemmas whose left side mentions it
+-- would never fire.
 def restrictProdVertexEmb :
-    ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).ι ↪ (s'.prod t').ι where
+    ↥(PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q)) ↪
+      (s'.prod t').ι where
   toFun v :=
     have hv := singleton_mem_orderedProdLex_iff.mp (mem_vertices.mp v.property)
     toLex (f' ⟨(ofLex v.val).1, mem_vertices.mpr hv.1⟩,
@@ -96,8 +101,8 @@ a vertex to a pair whose first coordinate maps under `f` to the first coordinate
 vertex. -/
 @[simp]
 theorem restrictProdVertexEmb_apply_fst
-    (v : ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).ι) :
-    f (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)).1 = (ofLex v.val).1 :=
+    (v : ↥(PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q))) :
+    f (ofLex (restrictProdVertexEmb s t f g f' g' hff' hgg' v)).1 = (ofLex v.val).1 :=
   hff' _
 
 /-- The splitting of the vertices of the restriction of `s.prod t` to `P.orderedProdLex Q` sends
@@ -105,15 +110,15 @@ a vertex to a pair whose second coordinate maps under `g` to the second coordina
 vertex. -/
 @[simp]
 theorem restrictProdVertexEmb_apply_snd
-    (v : ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).ι) :
-    g (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)).2 = (ofLex v.val).2 :=
+    (v : ↥(PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q))) :
+    g (ofLex (restrictProdVertexEmb s t f g f' g' hff' hgg' v)).2 = (ofLex v.val).2 :=
   hgg' _
 
 /-- Followed by `Prod.map f g`, the splitting of the vertices of the restriction of `s.prod t` to
 `P.orderedProdLex Q` is the inclusion of these vertices into `s.ι × t.ι`. -/
 theorem prodMap_restrictProdVertexEmb
-    (v : ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).ι) :
-    Prod.map f g (ofLex (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)) =
+    (v : ↥(PreAbstractSimplicialComplex.vertices (ι := (s.prod t).ι) (P.orderedProdLex Q))) :
+    Prod.map f g (ofLex (restrictProdVertexEmb s t f g f' g' hff' hgg' v)) =
       -- `α` is given so that `ofLex` lands in `s.ι × t.ι`, the type in which faces of
       -- `P.orderedProdLex Q` are read through `Prod.map f g`, and `toLex_ofLex` applies after it.
       ofLex (α := s.ι × t.ι) v.val :=
@@ -125,11 +130,11 @@ variable {f g}
 restriction of `s.prod t` to `P.orderedProdLex Q` is strictly increasing for the lexicographic
 orders. -/
 theorem strictMono_restrictProdVertexEmb (hf : StrictMono f) (hg : StrictMono g) :
-    StrictMono (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg') := by
+    StrictMono (restrictProdVertexEmb s t f g f' g' hff' hgg') := by
   -- Through `Prod.map f g`, the split vertices are the vertices themselves.
   have e : ∀ v, (f.prodMap g).congr toLex toLex
-      (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v) = v.val := fun v =>
-    congrArg toLex (prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' v)
+      (restrictProdVertexEmb s t f g f' g' hff' hgg' v) = v.val := fun v =>
+    congrArg toLex (prodMap_restrictProdVertexEmb s t f g f' g' hff' hgg' v)
   intro v w h
   exact (Function.Embedding.strictMono_congr_toLex_prodMap hf hg).lt_iff_lt.mp
     ((e v).trans_lt ((show v.val < w.val from h).trans_eq (e w).symm))
@@ -143,27 +148,30 @@ simplicial map to the complex of `s'.prod t'`, for strictly increasing embedding
 def restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
     (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
     (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) :
+    -- The domain is the complex of the restriction, `((s.prod t).restrict _ hPQ C hC).K`, by
+    -- definition, written without `restrict` for the reason given at `restrictProdVertexEmb`.
     SimplicialMap
-      ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).K.toPreAbstractSimplicialComplex
+      (PreAbstractSimplicialComplex.toComplexOnVertices (ι := (s.prod t).ι)
+        (P.orderedProdLex Q)).toPreAbstractSimplicialComplex
       (s'.prod t').K.toPreAbstractSimplicialComplex where
-  toFun := restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg'
+  toFun := restrictProdVertexEmb s t f g f' g' hff' hgg'
   map_face' σ hσ := by
     rw [prod_K, AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
     refine PreAbstractSimplicialComplex.mem_orderedProdLex_of_image_prodMap_mem hf hg
       (fun τ h => hK τ (by rwa [Finset.map_eq_image]))
       (fun τ h => hL τ (by rwa [Finset.map_eq_image])) ?_
     -- Read back through `Prod.map f g`, the split vertices of `σ` are its vertices.
-    have h := (s.prod t).mem_restrict_K_iff_image_mem hPQ hC σ |>.mp hσ
-    simpa only [Finset.image_image, Function.comp_def,
-      prodMap_restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg', toLex_ofLex] using h
+    have h := mem_toComplexOnVertices_iff.mp hσ
+    simpa only [Finset.map_eq_image, Function.Embedding.coe_subtype, Finset.image_image,
+      Function.comp_def, prodMap_restrictProdVertexEmb, toLex_ofLex] using h
 
 /-- The simplicial map `restrictProdSimplicialMap` is the splitting of vertices
 `restrictProdVertexEmb`. -/
 theorem coe_restrictProdSimplicialMap (hf : StrictMono f) (hg : StrictMono g)
     (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
     (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) :
-    ⇑(restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg' hf hg hK hL) =
-      restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg' :=
+    ⇑(restrictProdSimplicialMap s t f g f' g' hff' hgg' hf hg hK hL) =
+      restrictProdVertexEmb s t f g f' g' hff' hgg' :=
   SimplicialMap.coe_mk _ _
 
 variable {f g}
@@ -180,20 +188,18 @@ theorem restrictProdSimplicialMap_realizationMap (hf : StrictMono f) (hg : Stric
     (y : Realization ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).K) :
     F (((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).e y) =
       (s'.prod t').e
-        ((restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg' hf hg hK hL).realizationMap
+        ((restrictProdSimplicialMap s t f g f' g' hff' hgg' hf hg hK hL).realizationMap
           y) := by
   refine Prod.ext (s'.e.symm.injective (Subtype.ext (Finsupp.mapDomain_injective hf.injective
     ?_))) (t'.e.symm.injective (Subtype.ext (Finsupp.mapDomain_injective hg.injective ?_)))
   · rw [hF₁, prod_e_symm_fst_val s t, symm_restrict_e_val, symm_prod_e_fst_val,
       SimplicialMap.realizationMap_val]
-    simp only [← Finsupp.mapDomain_comp, Function.comp_def,
-      coe_restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg',
-      restrictProdVertexEmb_apply_fst s t hPQ hC f g f' g' hff' hgg']
+    simp only [← Finsupp.mapDomain_comp, Function.comp_def, coe_restrictProdSimplicialMap,
+      restrictProdVertexEmb_apply_fst]
   · rw [hF₂, prod_e_symm_snd_val s t, symm_restrict_e_val, symm_prod_e_snd_val,
       SimplicialMap.realizationMap_val]
-    simp only [← Finsupp.mapDomain_comp, Function.comp_def,
-      coe_restrictProdSimplicialMap s t hPQ hC f g f' g' hff' hgg',
-      restrictProdVertexEmb_apply_snd s t hPQ hC f g f' g' hff' hgg']
+    simp only [← Finsupp.mapDomain_comp, Function.comp_def, coe_restrictProdSimplicialMap,
+      restrictProdVertexEmb_apply_snd]
 
 include hff' hgg' in
 /-- A map `F : C → M₁ × N₁` as in `restrictProdSimplicialMap_realizationMap`, such as the map that
@@ -219,7 +225,7 @@ theorem restrictProd_e_symm_val (hf : StrictMono f) (hg : StrictMono g)
     (hF₂ : ∀ x, Finsupp.mapDomain g (t'.e.symm (F x).2).val = (t.e.symm x.val.2).val)
     (x : C) :
     ((s'.prod t').e.symm (F x)).val =
-      Finsupp.mapDomain (restrictProdVertexEmb s t hPQ hC f g f' g' hff' hgg')
+      Finsupp.mapDomain (restrictProdVertexEmb s t f g f' g' hff' hgg')
         (((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).e.symm x).val :=
   e_symm_val_of_realizationMap _
     (restrictProdSimplicialMap_realizationMap s t hPQ hC f' g' hff' hgg' hf hg hK hL hF₁ hF₂) x
