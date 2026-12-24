@@ -194,6 +194,16 @@ theorem segmentCylinderTerm_of_notMem {i : Fin (D.length + 1)}
     D.segmentCylinderTerm h f i p = 0 := by
   rw [segmentCylinderTerm_def, segmentSphereTerm_of_notMem _ hi, LinearMap.zero_comp]
 
+/-- The reading of a family on a cylinder has period one in `t`: it depends on `(s, t)` only
+through the point `Complex.cylinderExp (s, t)` and the differential of the coordinates there. -/
+theorem segmentCylinderTerm_add_one (i : Fin (D.length + 1)) (s t : ℝ) :
+    D.segmentCylinderTerm h f i (s, t + 1) = D.segmentCylinderTerm h f i (s, t) := by
+  have ht : ((t + 1 : ℝ) : AddCircle (1 : ℝ)) = t := AddCircle.coe_add_period 1 t
+  rw [segmentCylinderTerm_def, segmentCylinderTerm_def, OnePoint.cylinderExpDeriv_def,
+    OnePoint.cylinderExpDeriv_def]
+  dsimp only
+  rw [ht]
+
 /-- The reading of the zero family on a sphere vanishes. -/
 @[simp]
 theorem segmentSphereTerm_zero (v : D.V) (z : OnePoint ℂ) :
@@ -407,6 +417,16 @@ theorem cylinderPerturbation_def (e : α.E)
         (fun z ↦ α.chart.pullback (α.perturbation e).val φ (fun _ ↦ u (D.cylinderPoint i p)) z)
         i p :=
   (rfl)
+
+/-- The perturbation term of a datum on a cylinder has period one in `t`. The two sides are maps
+into the tangent spaces at `u (D.cylinderPoint i (s, t + 1))` and `u (D.cylinderPoint i (s, t))`,
+which are the same point (`TrajectoryDomain.cylinderPoint_add_one`). -/
+theorem cylinderPerturbation_add_one (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (s t : ℝ) :
+    α.cylinderPerturbation h m e φ u i (s, t + 1) = α.cylinderPerturbation h m e φ u i (s, t) := by
+  rw [cylinderPerturbation_def, cylinderPerturbation_def, D.cylinderPoint_add_one i s t,
+    TrajectoryDomain.segmentCylinderTerm_add_one]
 
 variable (m) in
 /-- **The perturbation term of a datum on a sphere.** On a component `v` of `D` that is not a

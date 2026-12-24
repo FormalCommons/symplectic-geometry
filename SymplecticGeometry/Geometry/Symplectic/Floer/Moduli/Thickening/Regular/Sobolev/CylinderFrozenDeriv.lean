@@ -206,6 +206,21 @@ theorem cylinderFrozenDeriv_def (cov : CovariantDerivative I E (fun y : M ↦ Ta
       cov (x.cylinderFrozenField i z x.e) (x.u (x.domain.cylinderPoint i z)) :=
   (rfl)
 
+/-- The frozen perturbation field on a cylinder has period one in `t`: so do the perturbation
+terms of the data (`ThickeningDatum.cylinderPerturbation_add_one`), and the structure of the flow
+line depends only on `s`. -/
+theorem cylinderFrozenField_add_one (s t : ℝ) :
+    x.cylinderFrozenField i (s, t + 1) = x.cylinderFrozenField i (s, t) := by
+  refine LinearMap.ext fun e ↦ funext fun y ↦ ?_
+  simp only [cylinderFrozenField_apply, ThickeningDatum.cylinderPerturbation_add_one]
+
+/-- The covariant derivative of the frozen perturbation field on a cylinder has period one
+in `t`. -/
+theorem cylinderFrozenDeriv_add_one (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
+    (s t : ℝ) : x.cylinderFrozenDeriv i (s, t + 1) cov = x.cylinderFrozenDeriv i (s, t) cov := by
+  rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def, cylinderFrozenField_add_one,
+    x.domain.cylinderPoint_add_one i s t]
+
 variable {x}
 
 /-- **The derivative of the frozen perturbation term on a cylinder along a variation.** Let `v`
