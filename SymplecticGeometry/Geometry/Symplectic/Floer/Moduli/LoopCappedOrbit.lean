@@ -149,6 +149,7 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_orbitC
 
 * `SymplecticGeometry.Floer.LoopCappedOrbit R H c`: the one-periodic solutions whose loops lie in
   `c`, each with a class of cylinders from `R.point c` to its loop.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.solution`: the periodic solution of a capped solution.
 * The action of `torusClasses c` on `LoopCappedOrbit R H c`, with
   `SymplecticGeometry.Floer.LoopCappedOrbit.vadd_fst` and
   `SymplecticGeometry.Floer.LoopCappedOrbit.vadd_snd`.
@@ -279,11 +280,12 @@ variable {R : ReferenceLoops I ω} {H : ℝ → M → ℝ} {c : ZerothHomotopy C
 
 /-- The one-periodic solution of a capped solution, forgetting that its loop lies in `c`.
 
-It is exposed so that, in other files, `periodicSolutionLoop p.solution` is definitionally the
-loop that the type of the capping `p.snd` names: statements such as `q.snd.trans β = p.snd`, for
-`β` a class of cylinders between the loops of `q.solution` and `p.solution`, then need no cast. -/
-@[expose]
-def solution (p : LoopCappedOrbit R H c) :
+It is a reducible definition, exposed to other files, because the type of the capping `p.snd`
+names the loop of the first component: `periodicSolutionLoop p.solution` must unify with it, also
+when `rw` and `simp` match the implicit loops of a lemma about cylinder classes against `p.snd`,
+so that statements such as `q.snd.trans β = p.snd`, for `β` a class of cylinders between the loops
+of `q.solution` and `p.solution`, need no cast. -/
+abbrev solution (p : LoopCappedOrbit R H c) :
     periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 :=
   p.fst.val
 
@@ -871,7 +873,7 @@ theorem action_vadd [SigmaCompactSpace M] (hω : ω ∈ closedForms I M 2) (h : 
   -- `h` does not move the solution.
   have hint : ∫ t in (0 : ℝ)..1, H t ((h +ᵥ p).solution.val t) =
       ∫ t in (0 : ℝ)..1, H t (p.solution.val t) := by
-    rw [vadd_fst]
+    rw [solution_vadd]
   rw [hint]
   ring
 
