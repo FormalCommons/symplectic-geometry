@@ -765,6 +765,13 @@ theorem cylinder_dim_interval (s : X.Idx) :
     X.cylinder.dim (interval s : X.CylinderIdx) = X.dim s + 1 :=
   (rfl)
 
+/-- The strata `s × Δ¹` and `t × Δ¹` of the cylinder differ in dimension by one when `s` and `t`
+do. -/
+theorem cylinder_dim_interval_eq_add_one {s t : X.Idx} (hdim : X.dim s = X.dim t + 1) :
+    X.cylinder.dim (interval s : X.CylinderIdx) =
+      X.cylinder.dim (interval t : X.CylinderIdx) + 1 := by
+  rw [cylinder_dim_interval, cylinder_dim_interval, hdim]
+
 /-- The stratum `s × {0}` of the cylinder has dimension `X.dim s`. -/
 theorem cylinder_dim_atZero (s : X.Idx) : X.cylinder.dim (atZero s : X.CylinderIdx) = X.dim s :=
   (rfl)

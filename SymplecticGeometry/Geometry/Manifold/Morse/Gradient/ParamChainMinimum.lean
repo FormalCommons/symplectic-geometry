@@ -10,6 +10,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.LastExit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The gluing through several boxes: the last exit near an end that is a minimum
@@ -120,9 +121,10 @@ with exit graphs (`BoxChainData.HasChainExitGraphs`), let the chart of box `k` r
 box of radius `r k`, let `‖z₀‖ < r k` be such that the point that box `k` reads from `(0, z₀)`
 lies in the stable set of a nondegenerate critical point `c` of `f` of Morse index `0`, and let
 `H₁` be a subspace of the unstable subspace of box `k`. Then there are `ε > 0` and `δ > 0` such
-that the set `K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε` is compact and contains `z₀`, and for
-`τ ∈ [0, a] ^ (k + 1)` with last box parameter `τ k < δ`, `y ∈ S` and `v ∈ K`, the last exit
-point of `P (τ, y, v)` lies in the stable set of `c` under the negative gradient flow. -/
+that the set `K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε` is compact, contains `z₀` and lies in the
+closed ball of radius `r k` about `0`, and for `τ ∈ [0, a] ^ (k + 1)` with last box parameter
+`τ k < δ`, `y ∈ S` and `v ∈ K`, the last exit point of `P (τ, y, v)` lies in the stable set of
+`c` under the negative gradient flow. -/
 theorem exists_isCompact_forall_snd_last_mem_stableSet
     (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀)
     (hread : MapsTo (D.B k).addL
@@ -134,15 +136,21 @@ theorem exists_isCompact_forall_snd_last_mem_stableSet
     (H₁ : Submodule ℝ (D.B k).unstable) :
     ∃ ε > 0, ∃ δ > 0, IsCompact ({v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε) ∧
       z₀ ∈ {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε ∧
+      {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε ⊆ closedBall 0 (D.r k) ∧
       ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) < δ →
         ∀ y ∈ S, ∀ v ∈ {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε,
           ((P (τ, y, v)).2.2 (Fin.last k)).2 ∈ Flow.stableSet (negGradientFlow g hf) c := by
   obtain ⟨ε, hε, δ, hδ, hP⟩ := hE.exists_forall_snd_last_mem_stableSet hread hc hind hz₀ hz₀c
-  have hH₁ : IsClosed {v : (D.B k).unstable | v - z₀ ∈ H₁} :=
-    H₁.isClosed_of_finiteDimensional.preimage (continuous_sub_right z₀)
-  refine ⟨ε, hε, δ, hδ, (isCompact_closedBall z₀ ε).inter_left hH₁,
-    ⟨by simp, mem_closedBall_self hε.le⟩,
-    fun τ hτ hτδ y hy v hv ↦ hP τ hτ hτδ y hy v (mem_closedBall_iff_norm.1 hv.2)⟩
+  -- Shrink the ball about `z₀` into the closed ball of radius `r k`.
+  have hε' : 0 < min ε (D.r k - ‖z₀‖) := lt_min hε (sub_pos.2 hz₀)
+  refine ⟨min ε (D.r k - ‖z₀‖), hε', δ, hδ,
+    (isCompact_closedBall z₀ _).inter_left (H₁.isClosed_setOf_sub_mem z₀),
+    ⟨by simp, mem_closedBall_self hε'.le⟩,
+    inter_subset_right.trans (closedBall_subset_closedBall' ?_),
+    fun τ hτ hτδ y hy v hv ↦ hP τ hτ hτδ y hy v
+      ((mem_closedBall_iff_norm.1 hv.2).trans (min_le_left _ _))⟩
+  rw [dist_zero_right]
+  linarith [min_le_right ε (D.r k - ‖z₀‖)]
 
 end HasChainExitGraphs
 
@@ -162,9 +170,10 @@ the boxes (`BoxChainData.IsGluingTower`), such as the one that
 such that the point that box `k` reads from `(0, z₀)` lies in the stable set of a nondegenerate
 critical point `c` of `f` of Morse index `0`, and let `H₁` be a subspace of the unstable subspace
 of box `k`. Then there are `ε > 0` and `δ > 0` such that the set
-`K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε` is compact and contains `z₀`, and for
-`τ ∈ [0, a] ^ (k + 1)` with last box parameter `τ k < δ`, `y ∈ S` and `v ∈ K`, the last exit
-point of `P (τ, y, v)` lies in the stable set of `c` under the negative gradient flow. -/
+`K = {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε` is compact, contains `z₀` and lies in the closed
+ball of radius `r k` about `0`, and for `τ ∈ [0, a] ^ (k + 1)` with last box parameter `τ k < δ`,
+`y ∈ S` and `v ∈ K`, the last exit point of `P (τ, y, v)` lies in the stable set of `c` under the
+negative gradient flow. -/
 theorem exists_isCompact_forall_snd_last_mem_stableSet
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
     {c : M} (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -173,6 +182,7 @@ theorem exists_isCompact_forall_snd_last_mem_stableSet
     (H₁ : Submodule ℝ (D.B k).unstable) :
     ∃ ε > 0, ∃ δ > 0, IsCompact ({v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε) ∧
       z₀ ∈ {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε ∧
+      {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε ⊆ closedBall 0 (r k) ∧
       ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), τ (Fin.last k) < δ →
         ∀ y ∈ S, ∀ v ∈ {v | v - z₀ ∈ H₁} ∩ closedBall z₀ ε,
           ((P (τ, y, v)).2.2 (Fin.last k)).2 ∈ Flow.stableSet (negGradientFlow g hf) c :=
@@ -245,8 +255,7 @@ theorem exists_forall_eq_of_apply_eq_negGradientFlow_of_mem_unstableSet
       (hp : p ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)))
       (hpT : p.1 (Fin.last k) ≤ Real.exp (-T₀)) :
       (D.B k).readUnstable ((P p).2.2 (Fin.last k)).2 = p.2.2 :=
-    hE.readUnstable_snd_last hgc.mapsTo_addL hp.1 hp.2.1
-      (hE.mapsTo_closedBall_of_le_exp hp.1 hpT hp.2.1) hp.2.2
+    hE.readUnstable_snd_last_of_le_exp hgc.mapsTo_addL hp.1 hpT hp.2.1 hp.2.2
   -- The last exit point of `P q'` is that of `P q` moved by `t (k + 1)`.
   have hlast : ((P q').2.2 (Fin.last k)).2 =
       negGradientFlow g hf (t (k + 1)) ((P q).2.2 (Fin.last k)).2 := by
@@ -420,8 +429,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
     rw [hmv]
     exact hgc.isParamChart.snd_fst_apply τ'' hτ''mem y hy v'' hv''
   -- The unstable coordinate of the new last exit point is `v''`, on the slice.
-  have hrd := hE.readUnstable_snd_last hgc.mapsTo_addL hτ''mem hy
-    (hE.mapsTo_closedBall_of_le_exp hτ''mem hτ''k hy) hv''
+  have hrd := hE.readUnstable_snd_last_of_le_exp hgc.mapsTo_addL hτ''mem hτ''k hy hv''
   rw [← hmv, Chains.flowMove_snd_snd] at hrd
   simp only [Fin.val_last, Function.update_self] at hrd
   refine ⟨Function.update t (k + 1) s, by rw [Function.update_of_ne (by omega), ht0],

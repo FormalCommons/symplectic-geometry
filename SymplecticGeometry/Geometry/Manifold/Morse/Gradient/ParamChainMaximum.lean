@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The base set and the partner at box `0` of the gluing at a start that is a maximum
@@ -121,10 +122,8 @@ theorem exists_isCompact_forall_read_mem_unstableSet {x : M}
     have h3 := (min_le_right ε _).trans (min_le_right ‖y₀‖ (D.r 0 - ‖y₀‖))
     exact ⟨min ε (min ‖y₀‖ (D.r 0 - ‖y₀‖)) / 2, by positivity, by linarith, by linarith,
       by linarith⟩
-  have hH : IsClosed {y : (D.B 0).stable | y - y₀ ∈ H₀} :=
-    H₀.isClosed_of_finiteDimensional.preimage (continuous_id.sub continuous_const)
-  refine ⟨closedBall y₀ δ ∩ {y | y - y₀ ∈ H₀}, (isCompact_closedBall y₀ δ).inter_right hH,
-    inter_subset_right,
+  refine ⟨closedBall y₀ δ ∩ {y | y - y₀ ∈ H₀},
+    (isCompact_closedBall y₀ δ).inter_right (H₀.isClosed_setOf_sub_mem y₀), inter_subset_right,
     mem_nhdsWithin_iff_exists_mem_nhds_inter.2 ⟨_, closedBall_mem_nhds y₀ hδ, subset_rfl⟩,
     fun h0 ↦ ?_, fun y hy ↦ ?_, δ, hδ, fun y hy w hw ↦ hball ?_⟩
   · have := mem_closedBall'.1 h0.1

@@ -32,7 +32,8 @@ injective by `LinearMap.injective_coprod_of_sup_range_eq_top`, the dimensions ar
 Tau Ceti's `ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq` applies.
 
 In a finite-dimensional Hausdorff space, every pair of complementary subspaces is a pair of
-topological complements.
+topological complements. In any Hausdorff space, a translate of a finite-dimensional subspace is
+closed.
 
 A closed subspace of finite codimension, together with some finitely many points of any dense set,
 spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` and
@@ -46,6 +47,8 @@ spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` 
   complements are topological complements.
 * `Submodule.exists_finset_subset_codisjoint_span_of_dense`: a closed subspace of finite
   codimension and the span of some finitely many points of a dense set are codisjoint.
+* `Submodule.isClosed_setOf_sub_mem`: a translate `{v | v - z ∈ S}` of a finite-dimensional
+  subspace is closed.
 * `ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq`: between finite free modules of the same
   rank, a one-sided inverse of a continuous linear map is a two-sided inverse.
 * `ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top`:
@@ -102,6 +105,12 @@ theorem exists_finset_subset_codisjoint_span_of_dense {S : Submodule 𝕜 E}
   obtain ⟨t, hts, ht⟩ := exists_finset_subset_sup_span_eq_top
     (sup_eq_top_of_dense hS (hs.mono subset_span))
   exact ⟨t, hts, codisjoint_iff.2 ht⟩
+
+/-- **A translate of a finite-dimensional subspace is closed.** In a Hausdorff space, the affine
+subspace `{v | v - z ∈ S}` through `z` with finite-dimensional direction `S` is closed. -/
+theorem isClosed_setOf_sub_mem [T2Space E] (S : Submodule 𝕜 E) [FiniteDimensional 𝕜 S] (z : E) :
+    IsClosed {v | v - z ∈ S} :=
+  S.isClosed_of_finiteDimensional.preimage (continuous_sub_right z)
 
 end Submodule
 
