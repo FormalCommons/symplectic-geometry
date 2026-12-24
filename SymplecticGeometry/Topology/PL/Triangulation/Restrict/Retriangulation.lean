@@ -247,7 +247,7 @@ theorem isPseudomanifold_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplic
 
 /-- For a subcomplex `A` of `t.K`, pure of dimension `k`, a face of the subcomplex of `r` over `A`
 lies in its boundary subcomplex, as a pseudomanifold of dimension `k`, exactly when its closed
-simplex lies in the union of the closed simplices of the boundary subcomplex of the coordinate
+simplex is covered by the convex hulls of the faces in the boundary subcomplex of the coordinate
 subcomplex of `A`. -/
 theorem mem_pseudomanifoldBoundary_subcomplexOver_iff (hA : A ≤ t.K.toPreAbstractSimplicialComplex)
     {k : ℕ} (hk : A.IsPure k) {σ : Finset (Vertex r.complex)} (hσ : σ ∈ r.subcomplexOver A) :
