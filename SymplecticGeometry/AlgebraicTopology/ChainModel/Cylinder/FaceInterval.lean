@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
+import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Prod
 
 /-!
 # The face of the cylinder at `s × Δ¹`
@@ -25,9 +26,11 @@ to `X`, corestricted to the closed stratum of `s`
 projection to `Δ¹`. In barycentric coordinates it is the realization of the map of vertices
 `SymplecticGeometry.PLCell.cylinderFaceIntervalVertexEmb`, which sends a vertex `(a, i)` of the
 face to the vertex `(a, i)` of `(X.face s).cylinder`
-(`SymplecticGeometry.PLCell.cylinder_e_symm_cylinderFaceIntervalIso_val`). This follows the
-proof of `SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val` for the faces of products of
-cells.
+(`SymplecticGeometry.PLCell.cylinder_e_symm_cylinderFaceIntervalIso_val`). As for the faces of
+products of cells (`SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val`), this is the case of
+`SymplecticGeometry.OrderedTriangulation.restrictProd_e_symm_val` for the restriction of the
+product triangulation `X × Δ¹` to the staircase product of the subcomplex of `s` with the full
+complex on `Fin 2`, with the triangulation of `Δ¹` taken whole as the second factor.
 
 ## Main definitions
 
@@ -150,21 +153,19 @@ section Vertex
 
 variable (X) (s : X.Idx)
 
-open PreAbstractSimplicialComplex in
 /-- The vertices of the face of `X.cylinder` at `interval s`, which are pairs `(a, i)` of a vertex
 `a` of the subcomplex of `s` and a vertex `i` of `Δ¹`, as the vertices `(a, i)` of
-`(X.face s).cylinder`; `cylinderFaceIntervalIso` is its realization. -/
-def cylinderFaceIntervalVertexEmb :
+`(X.face s).cylinder`; `cylinderFaceIntervalIso` is its realization. It is
+`OrderedTriangulation.restrictProdVertexEmb` for the restriction of the triangulation of `X` to
+the subcomplex of `s` and the whole triangulation of `Δ¹`. -/
+noncomputable def cylinderFaceIntervalVertexEmb :
     (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι ↪
-      (X.face s).cylinder.triangulation.ι where
-  toFun v :=
-    have hv := singleton_mem_orderedProdLex_iff.mp
-      ((cylinder_subcomplex_interval s ▸ mem_vertices.mp v.property :
-        ({v.val} : Finset (X.triangulation.ι ×ₗ Fin 2)) ∈ (X.subcomplex s).orderedProdLex ⊤))
-    toLex (⟨(ofLex v.val).1, mem_vertices.mpr hv.1⟩, (ofLex v.val).2)
-  -- The coordinates of a vertex, read in `X` and in `Δ¹`, determine it.
-  inj' _ _ h := Subtype.val_injective (ofLex.injective (Prod.ext
-    (congrArg (fun p => (ofLex p).1.val) h) (congrArg (fun p => (ofLex p).2) h)))
+      (X.face s).cylinder.triangulation.ι :=
+  OrderedTriangulation.restrictProdVertexEmb X.triangulation
+    (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤)
+    (X.cylinder.subcomplex_le (interval s : X.CylinderIdx))
+    (X.cylinder.preimage_Iic (interval s : X.CylinderIdx)) (X.faceVertexEmb s)
+    (Function.Embedding.refl _) id Subtype.val (fun _ ↦ faceVertexEmb_apply _) fun _ ↦ rfl
 
 variable {X s}
 
@@ -174,110 +175,18 @@ vertex of `X`. -/
 theorem cylinderFaceIntervalVertexEmb_apply_fst_coe
     (v : (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι) :
     (ofLex (cylinderFaceIntervalVertexEmb X s v)).1.val = (ofLex v.val).1 :=
-  (rfl)
+  (faceVertexEmb_apply _).symm.trans (OrderedTriangulation.restrictProdVertexEmb_apply_fst _ _ _ _
+    (X.faceVertexEmb s) (Function.Embedding.refl _) id Subtype.val _ _ v)
 
 /-- The map of vertices of `cylinderFaceIntervalIso` keeps the second coordinate of a vertex. -/
 @[simp]
 theorem cylinderFaceIntervalVertexEmb_apply_snd
     (v : (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι) :
     (ofLex (cylinderFaceIntervalVertexEmb X s v)).2 = (ofLex v.val).2 :=
-  (rfl)
+  (Function.Embedding.refl_apply _ _).symm.trans
+    (OrderedTriangulation.restrictProdVertexEmb_apply_snd _ _ _ _ (X.faceVertexEmb s)
+      (Function.Embedding.refl _) id Subtype.val _ _ v)
 
-
-/-- The vertices of a set `σ` of vertices of the face of `X.cylinder` at `interval s`, read in
-`(X.face s).cylinder` and pushed back to the vertices of `X.cylinder`, are those of `σ`. -/
-private theorem image_prodMap_cylinderFaceIntervalVertexEmb
-    (σ : Finset (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.ι) :
-    ((σ.image (cylinderFaceIntervalVertexEmb X s)).image ofLex).image
-        (Prod.map (X.faceVertexEmb s) id) =
-      (σ.map (X.cylinder.faceVertexEmb (interval s : X.CylinderIdx))).image ofLex :=
-  -- The vertex types are products only up to unfolding, which `rw` does not see through, so the
-  -- images are composed in term mode.
-  Finset.image_image.trans (Finset.image_image.trans ((Finset.image_congr fun v _ =>
-    Prod.ext ((faceVertexEmb_apply _).trans
-      (congrArg (fun w => (ofLex w).1) (faceVertexEmb_apply v).symm))
-      (congrArg (fun w => (ofLex w).2) (faceVertexEmb_apply v).symm)).trans
-    (Finset.image_image.symm.trans (congrArg _ (Finset.map_eq_image _ _).symm))))
-
-variable (X s) in
-open PreAbstractSimplicialComplex in
-/-- The map of vertices of `cylinderFaceIntervalIso`, as a simplicial map from the complex of the
-face of `X.cylinder` at `interval s` to the staircase product of the complex of `X.face s` with
-the simplex on `Fin 2`. -/
-private def cylinderFaceIntervalSimplicialMap :
-    SimplicialMap
-      (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.K.toPreAbstractSimplicialComplex
-      (X.face s).cylinder.triangulation.K.toPreAbstractSimplicialComplex where
-  toFun := cylinderFaceIntervalVertexEmb X s
-  map_face' σ hσ := by
-    have h₀ : σ.map (X.cylinder.faceVertexEmb (interval s : X.CylinderIdx)) ∈
-        (X.subcomplex s).orderedProdLex ⊤ :=
-      by
-        have h := (mem_face_subcomplex_iff (X := X.cylinder) ⊤ σ).mp (by rwa [subcomplex_top])
-        rwa [coe_top_face, cylinder_subcomplex_interval] at h
-    have hσ' := mem_orderedProd_iff.mp (mem_orderedProdLex_iff.mp h₀)
-    have himg := image_prodMap_cylinderFaceIntervalVertexEmb σ
-    have key : σ.image (cylinderFaceIntervalVertexEmb X s) ∈
-        (X.face s).triangulation.K.toPreAbstractSimplicialComplex.orderedProdLex
-          (OrderedTriangulation.stdSimplex (Fin 2)).K.toPreAbstractSimplicialComplex := by
-      refine mem_orderedProdLex_iff.mpr (mem_orderedProd_iff.mpr ⟨?_, ?_, ?_⟩)
-      · refine (mem_face_triangulation_K_iff _).mpr ?_
-        exact cast (congrArg (· ∈ X.subcomplex s) ((Finset.map_eq_image _ _).trans
-          (Finset.image_image.trans ((congrArg (Finset.image · _)
-            (Prod.map_fst' _ (id : Fin 2 → Fin 2)).symm).trans
-              (Finset.image_image.symm.trans (congrArg _ himg))))).symm) hσ'.1
-      · exact cast (congrArg (· ∈ (⊤ : PreAbstractSimplicialComplex (Fin 2)))
-          ((congrArg (Finset.image · _) (Prod.map_snd' (X.faceVertexEmb s) id).symm).trans
-            (Finset.image_image.symm.trans (congrArg _ himg))).symm) hσ'.2.1
-      · intro p hp q hq hpq
-        have hg : ∀ p ∈ (σ.image (cylinderFaceIntervalVertexEmb X s)).image ofLex,
-            Prod.map (X.faceVertexEmb s) id p ∈
-              (σ.map (X.cylinder.faceVertexEmb (interval s : X.CylinderIdx))).image ofLex :=
-          fun p hp => himg ▸ Finset.mem_image_of_mem _ hp
-        have hinj : Prod.map (X.faceVertexEmb s) id p ≠ Prod.map (X.faceVertexEmb s) id q :=
-          fun h => hpq (Prod.ext ((X.faceVertexEmb s).injective (congrArg Prod.fst h))
-            (by have h₂ := congrArg Prod.snd h; exact h₂))
-        refine (hσ'.2.2 (hg p hp) (hg q hq) hinj).imp (fun h => ?_) (fun h => ?_) <;>
-          exact Prod.le_def.mpr ⟨strictMono_faceVertexEmb.le_iff_le.mp (Prod.le_def.mp h).1,
-            (Prod.le_def.mp h).2⟩
-    rw [← AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex] at key
-    exact key
-
-/-- The map of points of `PLCell.cylinderFaceIntervalIso` is the realization of
-`cylinderFaceIntervalSimplicialMap`. -/
-private theorem cylinderFaceIntervalSimplicialMap_realizationMap
-    (y : AbstractSimplicialComplex.Realization
-      (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.K) :
-    ((⟨((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e y).val.1,
-        cylinderStratum_le_interval_iff.mp
-          ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e y).property⟩,
-      ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e y).val.2) :
-        (X.face s).cylinder) =
-      (X.face s).cylinder.triangulation.e
-        ((cylinderFaceIntervalSimplicialMap X s).realizationMap y) := by
-  refine Prod.ext (Subtype.ext (X.triangulation.e.symm.injective (Subtype.ext ?_)))
-    ((OrderedTriangulation.stdSimplex (Fin 2)).e.symm.injective (Subtype.ext ?_))
-  on_goal 1 =>
-    refine (OrderedTriangulation.prod_e_symm_fst_val X.triangulation
-      (OrderedTriangulation.stdSimplex (Fin 2))
-      ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e y).val).trans ?_
-    refine (congrArg _ (symm_face_e_val (X := X.cylinder) y)).trans
-      (Eq.trans ?_ (face_e_symm_val _))
-    refine Eq.trans ?_ (congrArg _ (OrderedTriangulation.symm_prod_e_fst_val
-      (X.face s).triangulation (OrderedTriangulation.stdSimplex (Fin 2)) _).symm)
-  on_goal 2 =>
-    refine (OrderedTriangulation.prod_e_symm_snd_val X.triangulation
-      (OrderedTriangulation.stdSimplex (Fin 2))
-      ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e y).val).trans ?_
-    refine (congrArg _ (symm_face_e_val (X := X.cylinder) y)).trans ?_
-    refine Eq.trans ?_ (OrderedTriangulation.symm_prod_e_snd_val
-      (X.face s).triangulation (OrderedTriangulation.stdSimplex (Fin 2)) _).symm
-  all_goals
-    rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
-    repeat rw [← Finsupp.mapDomain_comp]
-    simp only [faceVertexEmb_def]
-    -- Both composites of vertex maps send a vertex to its coordinate in `X` or in `Δ¹`.
-    rfl
 end Vertex
 
 /-! ### The isomorphism -/
@@ -349,10 +258,21 @@ theorem cylinder_e_symm_cylinderFaceIntervalIso_val
     ((X.face s).cylinder.triangulation.e.symm (cylinderFaceIntervalIso X s x)).val =
       Finsupp.mapDomain (cylinderFaceIntervalVertexEmb X s)
         ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e.symm x).val :=
-  -- `cylinderFaceIntervalIso` and `cylinderFaceIntervalSimplicialMap` are unfolded to their maps
-  -- by the elaborator.
-  OrderedTriangulation.e_symm_val_of_realizationMap (cylinderFaceIntervalSimplicialMap X s)
-    cylinderFaceIntervalSimplicialMap_realizationMap x
+  -- `cylinderFaceIntervalIso` is unfolded to its map of points by the elaborator.
+  OrderedTriangulation.restrictProd_e_symm_val X.triangulation
+    (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤)
+    (X.cylinder.subcomplex_le (interval s : X.CylinderIdx))
+    (X.cylinder.preimage_Iic (interval s : X.CylinderIdx)) id Subtype.val
+    (fun _ ↦ faceVertexEmb_apply _) (fun _ ↦ rfl) strictMono_faceVertexEmb
+    ((Function.Embedding.coe_refl _).symm ▸ strictMono_id)
+    (fun σ ↦ (mem_face_triangulation_K_iff σ).mpr)
+    (fun σ h ↦ by
+      rwa [Finset.map_refl, ← AbstractSimplicialComplex.top_toPreAbstractSimplicialComplex,
+        AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+        ← OrderedTriangulation.stdSimplex_K] at h)
+    (fun _ ↦ face_e_symm_val _)
+    (fun _ ↦ (congrArg (Finsupp.mapDomain · _) (Function.Embedding.coe_refl _)).trans
+      Finsupp.mapDomain_id) x
 
 /-- The inverse of the isomorphism from the face of `X.cylinder` at `interval s` to
 `(X.face s).cylinder` sends `(x, t)` to `(x, t)`, with `x` read in `X`. -/
