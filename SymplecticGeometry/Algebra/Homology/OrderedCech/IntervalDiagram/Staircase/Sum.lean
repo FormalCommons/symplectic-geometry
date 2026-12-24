@@ -55,6 +55,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 * `TauCeti.IntervalDiagram.flagFaceSum_single_of_two_le`,
   `TauCeti.IntervalDiagram.flagFaceSum_single_of_card_le_one`: the value of the face operator on
   the function `Finsupp.single s n`.
+* `TauCeti.IntervalDiagram.flagFaceSum_single_pair`: the faces of an edge `{a, b}` with `a < b`
+  are `{b} - {a}`.
 * `TauCeti.IntervalDiagram.flagFaceSum_flagFaceSum`: the face operator squares to zero. The
   faces `(s.erase v).erase w` and `(s.erase w).erase v` agree and come with opposite signs
   (`Finset.neg_one_pow_card_filter_lt_mul_erase`), so they cancel in pairs by Tau Ceti's
@@ -160,6 +162,25 @@ lemma flagFaceSum_single_of_two_le {s : Finset α} (hs : 2 ≤ #s) (n : ℤ) :
 lemma flagFaceSum_single_of_card_le_one {s : Finset α} (hs : #s ≤ 1) (n : ℤ) :
     flagFaceSum (Finsupp.single s n) = 0 := by
   rw [flagFaceSum_def, Finsupp.linearCombination_single, ite_eq_right (by omega), smul_zero]
+
+/-- The faces of an edge: for `a < b`, the face operator sends the edge `{a, b}` to
+`{b} - {a}`. -/
+lemma flagFaceSum_single_pair {a b : α} (h : a < b) :
+    flagFaceSum (Finsupp.single {a, b} 1) = Finsupp.single {b} 1 - Finsupp.single {a} 1 := by
+  have hab : a ≠ b := h.ne
+  have ha : #{j ∈ ({a, b} : Finset α) | j < a} = 0 := by
+    rw [card_eq_zero, filter_eq_empty_iff]
+    simp only [mem_insert, mem_singleton]
+    rintro j (rfl | rfl)
+    exacts [lt_irrefl j, h.not_gt]
+  have hb : #{j ∈ ({a, b} : Finset α) | j < b} = 1 := by
+    rw [card_eq_one]
+    exact ⟨a, by ext j; simp only [mem_filter, mem_insert, mem_singleton]; grind⟩
+  rw [flagFaceSum_single_of_two_le (by rw [card_pair hab]) 1, one_smul, sum_pair hab, ha, hb,
+    erase_insert (by simpa using hab), erase_insert_of_ne hab, erase_singleton,
+    insert_empty]
+  simp only [pow_zero, one_smul, pow_one, neg_smul]
+  abel
 
 /-- For `v ∈ s`, the coefficient of the face `s.erase v` in the faces of a set `s` with at least
 two elements is `(-1) ^ #{j ∈ s | j < v}`. -/
