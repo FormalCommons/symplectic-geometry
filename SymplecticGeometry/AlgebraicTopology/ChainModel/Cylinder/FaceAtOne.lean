@@ -46,12 +46,17 @@ stratified by the simplices of the triangulation of `X` in [Pardon2016, §8.7].
 
 * `SymplecticGeometry.PLCell.cylinderFaceAtOneIso`: the face of the cylinder at `σ × {1}` is the
   standard simplex on `σ`.
+* `SymplecticGeometry.PLCell.cylinderFaceAtOneVertexEquiv`: the bijection `(a, 1) ↦ a` from the
+  vertices of the face to those of `σ`, which is strictly increasing
+  (`SymplecticGeometry.PLCell.strictMono_cylinderFaceAtOneVertexEquiv`).
 
 ## Main results
 
 * `SymplecticGeometry.PLCell.weights_cylinderFaceAtOneIso_apply`,
   `SymplecticGeometry.PLCell.e_symm_fst_inv_cylinderFaceAtOneIso_apply`,
   `SymplecticGeometry.PLCell.snd_inv_cylinderFaceAtOneIso_apply`: the maps of points.
+* `SymplecticGeometry.PLCell.stdSimplex_e_symm_cylinderFaceAtOneIso_val`: in barycentric
+  coordinates, the isomorphism is the realization of `cylinderFaceAtOneVertexEquiv`.
 * `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_apply`,
   `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_symm_apply`,
   `SymplecticGeometry.PLCell.mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff`: the maps of indices.
@@ -84,7 +89,7 @@ variable (σ : Face X.triangulation.K)
 
 /-- The vertices of the face of the cylinder at `σ × {1}`, the pairs `(a, 1)` with `a ∈ σ`, are
 in bijection with the vertices of `σ`, by forgetting the second coordinate. -/
-private def cylinderFaceAtOneVertexEquiv :
+def cylinderFaceAtOneVertexEquiv :
     (X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.ι ≃ σ.val where
   toFun v := ⟨(ofLex v.val).1, (mem_vertices_cylinderSubcomplex_atOne_iff.mp v.property).1⟩
   invFun a := ⟨toLex (a.val, (1 : Fin 2)),
@@ -96,6 +101,33 @@ private def cylinderFaceAtOneVertexEquiv :
     rw [← h]
     rfl
   right_inv _ := rfl
+
+/-- The bijection `cylinderFaceAtOneVertexEquiv` sends a vertex `(a, 1)` of the face of the
+cylinder at `σ × {1}` to `a`. -/
+@[simp]
+theorem coe_cylinderFaceAtOneVertexEquiv_apply
+    (v : (X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.ι) :
+    (cylinderFaceAtOneVertexEquiv σ v).val = (ofLex v.val).1 :=
+  (rfl)
+
+/-- The inverse of the bijection `cylinderFaceAtOneVertexEquiv` sends a vertex `a` of `σ` to the
+vertex `(a, 1)` of the face of the cylinder at `σ × {1}`. -/
+@[simp]
+theorem coe_cylinderFaceAtOneVertexEquiv_symm_apply (a : σ.val) :
+    ((cylinderFaceAtOneVertexEquiv σ).symm a).val = toLex (a.val, (1 : Fin 2)) :=
+  (rfl)
+
+/-- The bijection from the vertices of the face of the cylinder at `σ × {1}` to those of `σ` is
+strictly increasing: the vertices of the face all have second coordinate `1`, so the
+lexicographic order compares their first coordinates. -/
+theorem strictMono_cylinderFaceAtOneVertexEquiv : StrictMono (cylinderFaceAtOneVertexEquiv σ) :=
+  fun v w hvw => by
+    have hv := (mem_vertices_cylinderSubcomplex_atOne_iff.mp v.property).2
+    have hw := (mem_vertices_cylinderSubcomplex_atOne_iff.mp w.property).2
+    rcases Prod.Lex.lt_iff.mp (Subtype.coe_lt_coe.mpr hvw) with h | ⟨-, h⟩
+    · exact h
+    · rw [hv, hw] at h
+      exact absurd h (lt_irrefl _)
 
 /-- Forgetting the second coordinate of the vertices of the face of the cylinder at `σ × {1}`, as
 a simplicial map to the full complex on `σ`. -/
@@ -220,6 +252,19 @@ def cylinderFaceAtOneIso : X.cylinder.face (atOne σ : X.CylinderIdx) ⟶ stdSim
 private theorem coe_cylinderFaceAtOneIso :
     ⇑(cylinderFaceAtOneIso σ) = cylinderFaceAtOneHomeomorph σ :=
   (rfl)
+
+/-- In barycentric coordinates, the isomorphism from the face of the cylinder at `σ × {1}` to the
+standard simplex on `σ` is the realization of the bijection of vertices
+`cylinderFaceAtOneVertexEquiv`: the coordinates of the image of a point are those of the point,
+pushed forward along it. -/
+theorem stdSimplex_e_symm_cylinderFaceAtOneIso_val
+    (x : X.cylinder.face (atOne σ : X.CylinderIdx)) :
+    ((stdSimplex σ.val).triangulation.e.symm (cylinderFaceAtOneIso σ x)).val =
+      Finsupp.mapDomain (cylinderFaceAtOneVertexEquiv σ)
+        ((X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.e.symm x).val := by
+  rw [coe_cylinderFaceAtOneIso]
+  exact OrderedTriangulation.e_symm_val_of_realizationMap (cylinderFaceAtOneSimplicialMap σ)
+    (cylinderFaceAtOneHomeomorph_e σ) x
 
 /-- The barycentric coordinates of `x`, for a point `(x, 1)` of the face of the cylinder at
 `σ × {1}`, are the weights of its image under `cylinderFaceAtOneIso σ`, pushed forward along the
