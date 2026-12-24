@@ -86,7 +86,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace BoxChainData
 
-variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf) {n : ℕ}
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n : ℕ}
 
 open Filter Metric Topology
 
@@ -124,7 +124,7 @@ theorem IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints {z : M
   have h := continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level g hf hisol hb.dense (f z)
     _ hb.mem_brokenTrajectorySpace
   rwa [ContinuousWithinAt,
-    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D hb hz hfz] at h
+    IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hz hfz] at h
 
 /-- **Near the broken chain, the factor `e^{-T}` of the transit time through a box tends to `0`.**
 Under the hypotheses of
@@ -145,7 +145,7 @@ theorem IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit
   have h := continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense
     ⟨ho.trans hoe.le, he⟩ hoe _ hb.mem_brokenTrajectorySpace
   rwa [ContinuousWithinAt,
-    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit_eq_top D hb j he ho,
+    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit_eq_top hb j he ho,
     EReal.coe_ennreal_top, EReal.neg_top, EReal.exp_bot] at h
 
 omit hisol in
@@ -170,11 +170,11 @@ theorem IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_to
           ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f (D.c (j + 1))) = D.c (j + 1)) :=
   eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff_of_finite g hf hfin hb.dense
     hb.mem_brokenTrajectorySpace
-    (IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq D hb
+    (IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
       (Or.inr (Or.inr (Or.inr ⟨j, by omega, rfl⟩))) ⟨ho.trans hc.1.le, hc.2.le.trans he⟩)
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho.trans (hc.1.trans hc.2).le, he⟩
     ⟨ho, (hc.1.trans hc.2).le.trans he⟩ hc fun _ hq'c hq' hfq' ↦ congrArg f
-      (IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq D hb j he ho hq'c hq'
+      (IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j he ho hq'c hq'
         hfq')
 
 omit hisol in
@@ -205,7 +205,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableS
     hb.mem_brokenTrajectorySpace
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho.trans (hoc.trans hce.le), he⟩ hce
     fun q' hq'c hq' hfq' ↦ ?_
-  have := IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq D hb j he ho hq'c hq'
+  have := IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j he ho hq'c hq'
     ⟨hoc.trans hfq'.1.le, hfq'.2⟩
   rw [this] at hfq'
   exact lt_irrefl _ hfq'.1
@@ -238,7 +238,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet
     hb.mem_brokenTrajectorySpace
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho, (hoc.le.trans hce).trans he⟩ hoc
     fun q' hq'c hq' hfq' ↦ ?_
-  have := IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq D hb j he ho hq'c hq'
+  have := IsGluingTower.eq_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq hb j he ho hq'c hq'
     ⟨hfq'.1, hfq'.2.le.trans hce⟩
   rw [this] at hfq'
   exact lt_irrefl _ hfq'.2
@@ -265,7 +265,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryTransitTime_exit_entrance_ne_to
   have h := continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense ha heo
     _ hb.mem_brokenTrajectorySpace
   rw [ContinuousWithinAt,
-    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal D hb j hτe
+    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal hb j hτe
       ha] at h
   exact h.eventually_ne ENNReal.ofReal_ne_top
 
@@ -297,7 +297,7 @@ theorem IsGluingTower.tendsto_toReal_brokenTrajectoryTransitTime_exit_entrance (
   have h := continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense ha heo
     _ hb.mem_brokenTrajectorySpace
   rw [ContinuousWithinAt,
-    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal D hb j hτe
+    IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_exit_entrance_eq_ofReal hb j hτe
       ha] at h
   have hlim := (ENNReal.tendsto_toReal ENNReal.ofReal_ne_top).comp h
   rw [ENNReal.toReal_ofReal hτ] at hlim

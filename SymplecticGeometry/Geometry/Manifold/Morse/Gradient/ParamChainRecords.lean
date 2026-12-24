@@ -59,11 +59,6 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   broken trajectory with its two half-orbits meets the level at most once;
   `SymplecticGeometry.BoxChainData.chainLevelPoints_eq_of_followsFlow` is the same for a
   chain that follows the flow, whose entrance points follow from its exit points.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_eq_of_mem_orbit`: for the chart
-  `P` of the induction along a broken trajectory (`BoxChainData.IsGluingTower`), at the chain
-  `P (0, s, v₀)` broken along the trajectory, the value of the chain at a level is the point of
-  the broken trajectory on that level. This chain is the value of the homeomorphism of
-  `BoxChainData.exists_homeomorph_brokenEndChains` at `(0, ι y₀, v₀)`.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints_mem_brokenTrajectorySpace`: for a chain
   that runs from `p` to `r ≠ p` (`BoxChainData.RunsFromTo`), if no level of `lv`
   strictly between `f r` and `f p` is a critical value of `f`, the points of the chain on these
@@ -941,56 +936,6 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [TopologicalSpace X] {A : Set X} {m : (Fin (n + 1) → ℝ) × Y → X} {μ : Chains M (n + 1) → X}
   {γ : X → (D.B n).unstable → (D.B n).stable} {h : X → ℝ → (D.B n).unstable → (D.B n).stable}
   {T₀ : ℝ}
-
-/-- **At the broken chain, the points on the levels are those of the broken trajectory.** Let `P`
-be the chart through `n + 1` boxes of the induction along the points `x j`
-(`BoxChainData.IsGluingTower`), and `P (0, s, v₀)` a chain broken along the trajectory, as
-`BoxChainData.exists_isParamChart_of_brokenChain` gives it for a stable vector `y₀` of box `0`:
-its first point on the orbit of `(D.B 0).read (y₀, 0)`, its exit point from box `j < n` the exit
-point `w j` of the induction, and its last exit point `(D.B n).read (0, v₀)`.
-Let `(D.B 0).read (y₀, 0)` tend to `D.c 1` in forward time, `x j` run from
-`D.c (j + 1)` to `D.c (j + 2) ≠ D.c (j + 1)` for `j < n`, and `(D.B n).read (0, v₀)` come from
-`D.c (n + 1)` in backward time. Then on a level `lv i` that is none of the values `f (D.c (j + 1))`,
-`j ≤ n`, the point of `P (0, s, v₀)` at `i` is the point `p` on that level of the orbit of
-`(D.B 0).read (y₀, 0)`, of one of the orbits of the points `x j`, `j < n`, or of the orbit of
-`(D.B n).read (0, v₀)`.
-
-The chain `P (0, s, v₀)` is the value at `(0, s, v₀)` of the homeomorphism of
-`BoxChainData.exists_homeomorph_brokenEndChains` (by `Fin.padEnds_zero`). -/
-theorem IsGluingTower.chainLevelPoints_eq_of_mem_orbit
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {y₀ : (D.B 0).stable} {s : Y}
-    {v₀ : (D.B n).unstable} (hs : s ∈ S) (hv₀r : v₀ ∈ closedBall 0 (r n)) {t : ℝ}
-    (hfst : (P (0, s, v₀)).1 = negGradientFlow g hf t ((D.B 0).read (y₀, 0)))
-    (hexit : ∀ j : Fin n, ((P (0, s, v₀)).2.2 j.castSucc).2 = w j)
-    (hlast : ((P (0, s, v₀)).2.2 (Fin.last n)).2 = (D.B n).read (0, v₀))
-    (hy₀ : (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
-    (hx : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1)))
-    (hx' : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1))))
-    (hcc : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1))
-    (hv₀ : (D.B n).read (0, v₀) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
-    (hlv : ∀ j ≤ n, lv i ≠ f (D.c (j + 1))) {p : M}
-    (hp : p ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) ∨
-      (∃ j < n, p ∈ (negGradientFlow g hf).orbit (x j)) ∨
-      p ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)))
-    (hfp : f p = lv i) :
-    D.chainLevelPoints (P (0, s, v₀)) lv a b i = p := by
-  have hq : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈
-      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hs, hv₀r⟩
-  have hc := ht.isGluingChart.isParamChart.mem_paramChains _ hq
-  -- The data with the fields of the tower has the critical points `D.c` of `D`, so its points of
-  -- the chain on the levels are those of `D`.
-  exact BoxChainData.chainLevelPoints_eq_of_followsFlow
-    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
-    (BoxChainData.followsFlow_of_mem_pieceChains _ hc)
-    (z₀ := (D.B 0).read (y₀, 0)) (zₙ := (D.B n).read (0, v₀)) (x := x)
-    ((Flow.mem_orbit_iff _).2 ⟨t, hfst.symm⟩)
-    (fun j ↦ by
-      obtain ⟨t, ht'⟩ := ht.exists_eq_negGradientFlow j.isLt
-      rw [hexit j, ht']
-      exact Flow.isInvariant_orbit _ _ t (Flow.mem_orbit_self _ _))
-    (hlast ▸ Flow.mem_orbit_self _ _) hy₀ (fun j hj ↦ ⟨hx j hj, Flow.mem_stableSet.2 (hx' j hj)⟩)
-    hv₀ hcc hlv hp hfp
 
 omit [TopologicalSpace Y] in
 variable {D} in
