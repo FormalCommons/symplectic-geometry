@@ -33,13 +33,12 @@ sign `+`: it is the limit of the rectangle integrals `∫_{[-T, T] × [0, 1]} u^
   energy identity above.
 
 The theorem is in Tau Ceti's namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, next to its
-counterpart at cap classes, `integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
-(`Moduli/Limit/CapClassEnergy.lean`).
+counterpart at cap classes, `integral_floerEnergyDensity_eq_action_sub_action`.
 
 **The proof** adapts that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action` (with
-its private step `tendsto_setIntegral_floerEnergyDensity_Icc_prod`), with the same steps, as
-`Moduli/Limit/CapClassEnergy.lean` does: the energy is the limit of the area over
+its private step `tendsto_setIntegral_floerEnergyDensity_Icc_prod`), with the same steps: the
+energy is the limit of the area over
 `[-T, T] × [0, 1]` plus the limits of the Hamiltonian terms of the loops at `±T` minus the
 curvature term (`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_of_tendsto`,
 `Moduli/Limit/RectangleEnergy.lean`). The limit of the area term is the area of the class of `u`
@@ -87,9 +86,10 @@ where `β` is the class `SymplecticGeometry.CylinderClass.ofAsymptotic` of `u`, 
 cylinders from `x` to `y`, and `a(β)` its area `SymplecticGeometry.CylinderClass.area` for `ω`:
 the area is added.
 
-This is `integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist` with the ends read as
-loops without caps, and the area of the class of `u` in place of the capped actions and the
-change of area of the cap class carried along `u`. -/
+This is Tau Ceti's `integral_floerEnergyDensity_eq_action_sub_action` with the ends read as
+loops without caps, converging in the charts at the points of the limit loop rather than in one
+chart, and the area of the class of `u` in place of the capped actions and of the area of `u`
+relative to the two cap classes. -/
 theorem integral_floerEnergyDensity_eq_area_ofAsymptotic (hω : ω.IsNondegenerate)
     (hωc : ω ∈ closedForms I M 2)
     (hKs : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) 𝓘(ℝ) 1 (uncurry Ks))

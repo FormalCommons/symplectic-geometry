@@ -1153,10 +1153,10 @@ trivialization of the tangent bundle at the point
 (`floerLinearization_eq_deriv_sectionCoord_of_floerOperator_eq_zero`,
 with Tau Ceti's `sectionCoord`). These two lemmas do not apply at a
 thickened trajectory as they stand: there the Floer operator is minus the
-perturbation, not zero (`floerOperator_add_cylinder`), and the structure
+perturbation, not zero (`cylinderOperatorOfTerms_eq_zero`), and the structure
 and the Hamiltonian move with `ℓ` along a family. The regular locus
 instead takes the `sectionCoord` derivative of the whole left side of
-`floerOperator_add_cylinder`, which is zero at `x`; the derivative of a
+`cylinderOperatorOfTerms_eq_zero`, which is zero at `x`; the derivative of a
 section at a zero needs no connection, so this operator is intrinsic.
 How it relates to Tau Ceti's `floerLinearization` (that operator plus
 terms of order zero, from `floerLinearization_sub_floerLinearization`,
@@ -1204,14 +1204,14 @@ in *The comparison with weighted Sobolev spaces*, below.
   - `x.cylinderLinearization w v i z`, a vector at
     `x.u (x.domain.cylinderPoint i z)`: the derivative at `τ = 0`, read
     through Tau Ceti's `sectionCoord` at that point, of the left side of
-    `floerOperator_add_cylinder` for the map `u τ`, the flow line
+    `cylinderOperatorOfTerms_eq_zero` for the map `u τ`, the flow line
     `SimplexFlowLine.through (c τ i) _` and the vectors `e τ`, with the
     terms `x.regCylinderTerm w α` of *Moving marks* below in place of
     `cylinderPerturbation`;
   - `x.sphereLinearization w v hv z`, the derivative
     (`StableMap.sectionDeriv`, for the sphere components with
     `C := fun _ ↦ OnePoint ℂ`) of the left side of
-    `cauchyRiemannSection_add_sphere`, whose structure is that of the
+    `sphereOperatorOfTerms_eq_zero`, whose structure is that of the
     flow line `SimplexFlowLine.through (c τ (attachedIndex v)) _` at the
     attachment point and so moves with `τ`, with the terms
     `x.regSphereTerm w α` in place of `spherePerturbation`.
@@ -1480,7 +1480,7 @@ solutions of the linear equation.
   - `x.cylinderZeroOrder w cov i z : E →L[ℝ] E`: the sum of
     `cov.difference` applied to the Floer operator of `x.u` on the cylinder,
     which is minus the sum of the regular terms
-    (`floerOperator_add_regCylinderTerm`), and of the covariant derivative
+    (`cylinderOperatorOfTerms_regCylinderTerm_eq_zero`), and of the covariant derivative
     in the target point of those terms, the structure applied to the
     second one included;
   - `x.cylinderFiniteTerm w i z`, a linear map from the vectors at the

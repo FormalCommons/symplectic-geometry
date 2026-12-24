@@ -523,6 +523,23 @@ theorem subtypeVal_comp_regLocusSliceSndSliceSplitTraceHomeomorph :
       𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK :=
   ContinuousMap.ext (𝒜.coe_regLocusSliceSndSliceSplitTraceHomeomorph_apply hIJ hJK)
 
+/-- The inclusion `j = regLocusSliceToRegLocusSplitTrace` of `C_IK` into the common trace,
+followed by `g₁ = regLocusSplitTraceToFstSlice`, is the inverse of
+`IsNormalCoordinate.sndSliceHomeomorph` of the split normal coordinate of `C_IK`, followed by the
+inclusion of the second slice into the first: both send a point of `C_IK` to itself. -/
+theorem regLocusSplitTraceToFstSlice_comp_regLocusSliceToRegLocusSplitTrace :
+    letI := 𝒜.regLocusChartedSpace K
+    (𝒜.regLocusSplitTraceToFstSlice hIJ hJK).comp (𝒜.regLocusSliceToRegLocusSplitTrace hIJ hJK) =
+      (ContinuousMap.subtypeVal
+          (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK).sndSlice).comp
+        (𝒜.isNormalCoordinate_piFinsetSdiffSdiff_kuranishiSdiff hIJ hJK
+          ).sndSliceHomeomorph.symm.toContinuousMap := by
+  let := 𝒜.regLocusChartedSpace K
+  rw [← 𝒜.restrictPreimage_comp_regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK,
+    ← 𝒜.subtypeVal_comp_regLocusSliceSndSliceSplitTraceHomeomorph hIJ hJK]
+  ext x
+  simp
+
 /-- **`C_IK` onto the preimage of `ψ_JK⁻¹(C_IJ)`.** For `I ⊆ J ⊆ K`, write `g₂` for
 `regLocusSplitTraceToRegLocusSlice`. The homeomorphism from `C_IK` onto `g₂⁻¹(ψ_JK⁻¹(C_IJ))` that
 keeps each point of `X_K^reg` (`coe_regLocusSliceFootprintSplitTraceHomeomorph_apply`). -/

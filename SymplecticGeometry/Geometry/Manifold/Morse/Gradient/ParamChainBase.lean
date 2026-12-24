@@ -41,7 +41,8 @@ The pieces themselves come from
 * `SymplecticGeometry.BoxChainData.baseDisc_eq_of_negGradientFlow_eq_read`: the disc is constant,
   equal to the stable coordinate of the entrance point.
 * `SymplecticGeometry.BoxChainData.exists_isParamChart_zero`: the chart at box `0`, with exit
-  graphs along it, and its broken chains at `τ = 0`.
+  graphs along it, its broken chains at `τ = 0`, and its values on the whole cube, which are all
+  the chains through box `0` with parameter in `[0, a]` and entrance point read in `S`.
 
 ## References
 
@@ -117,7 +118,11 @@ the chains `BoxChainData.baseChains Γ a S` by the cube `[0, a] × S × closedBa
 discs `y ↦ fun _ ↦ y`, the member map `(τ, y) ↦ y` on the cube and the stable coordinate of the
 entrance point on chains (`BoxChainData.HasChainExitGraphs`). At `τ = 0` the chain `P (0, y, v)`
 is broken at `c 1`: it enters box `0` at the point `e` read from `(y, 0)`, leaves it at the point
-read from `(0, v)`, and its first point is `e` moved back by the transition time `D.T 0`. -/
+read from `(0, v)`, and its first point is `e` moved back by the transition time `D.T 0`.
+Last, every chain through box `0` with box parameter in `[0, a]` whose entrance point has stable
+coordinate in `S` is `P q` for a point `q` of the cube: for a positive parameter it lies in
+`BoxChainData.baseChains Γ a S`, and for the parameter `0` it is the broken chain through that
+stable coordinate. -/
 theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     (hread : MapsTo (D.B 0).addL
       (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0))
@@ -143,9 +148,12 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       D.IsParamChart Γ 0 (Real.exp (-T)) S (D.baseChains Γ (Real.exp (-T)) S) P ∧
       D.HasChainExitGraphs 0 (Real.exp (-T)) S P S (fun q ↦ q.2)
         (fun x ↦ (D.B 0).readStable (x.2.2 0).1) (fun y _ ↦ y) h T ∧
-      ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B 0).unstable) (D.r 0),
+      (∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B 0).unstable) (D.r 0),
         P (0, y, v) = (negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)), 0,
-          fun _ ↦ ((D.B 0).read (y, 0), (D.B 0).read (0, v))) := by
+          fun _ ↦ ((D.B 0).read (y, 0), (D.B 0).read (0, v)))) ∧
+      ∀ c ∈ D.paramChains Γ (Icc 0 (Real.exp (-T))) 1, (D.B 0).readStable (c.2.2 0).1 ∈ S →
+        ∃ q ∈ (univ.pi fun _ ↦ Icc 0 (Real.exp (-T))) ×ˢ (S ×ˢ closedBall 0 (D.r 0)),
+          P q = c := by
   obtain ⟨T, hT, F, h, w, hFc, -, hF, hw0, hh0, hsurj, hh⟩ :=
     D.exists_continuousOn_mem_boxPieces_univ hread hΦb hΦc hΦs hΦ₁ hk hm hmσ hσ hρ₀ hρ₀r
       (A := S) (γ' := fun y _ ↦ y) (fun _ _ ↦ (LipschitzWith.const' _).lipschitzOnWith)
@@ -179,10 +187,57 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hrd y hy _ hw)
       (by rw [Flow.map_apply_map_neg, h1])]
     exact hpiece
-  refine ⟨T, hT, P, h, ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, ?_, ?_⟩,
+  -- On a chain through box `0`, `Γ 0` is the constant disc through the entrance point.
+  have hdisc : ∀ {x₀ : M} {τ : Fin 1 → ℝ} {p : Fin 1 → M × M},
+      (p 0).1 = negGradientFlow g hf (D.T 0) x₀ →
+      Γ 0 x₀ (Fin.init τ) (Fin.init p) (τ (Fin.last 0)) =
+        fun _ ↦ (D.B 0).readStable (p 0).1 := by
+    intro x₀ τ p hentr0
+    funext u
+    rw [hΓ, baseDisc_apply]
+    exact congrArg _ hentr0.symm
+  -- The positive part of the cube goes onto `baseChains`.
+  have himg : P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) =
+      D.baseChains Γ a S := by
+    ext x
+    constructor
+    · rintro ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩
+      have hτc : τ 0 ∈ Icc 0 a := Ioc_subset_Icc_self (hτ 0 (mem_univ _))
+      exact ⟨hmem _ τ (hτ 0 (mem_univ _)) hτc y hy v hv, (hst _ hτc y hy v hv).symm ▸ hy⟩
+    · rintro ⟨hx, hxS⟩
+      obtain ⟨x₀, τ, p⟩ := x
+      obtain ⟨-, hτI, hpiece, hentr⟩ := D.mem_pieceChains_succ.1 hx
+      have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
+        hentr.trans (by rw [chainEnd_zero])
+      rw [hdisc hentr0] at hpiece
+      obtain ⟨v, hv, hpv⟩ := hsurj _ hτI _ hxS _ hpiece
+      have hpv0 : p 0 = F (τ 0, (D.B 0).readStable (p 0).1, v) := hpv
+      have hτ : τ ∈ univ.pi fun _ : Fin 1 ↦ Ioc 0 a := fun i _ ↦ by
+        rw [Fin.eq_zero i]
+        exact hτI
+      refine ⟨(τ, (D.B 0).readStable (p 0).1, v), ⟨hτ, hxS, hv⟩, ?_⟩
+      have hp : (fun _ : Fin 1 ↦ F (τ 0, (D.B 0).readStable (p 0).1, v)) = p := by
+        funext i
+        rw [Fin.eq_zero i]
+        exact hpv0.symm
+      refine Prod.ext ?_ (Prod.ext rfl hp)
+      rw [hP]
+      dsimp only
+      rw [← hpv0, hentr0, Flow.map_neg_apply_map]
+  -- The broken chains at `τ = 0`.
+  have hbr : ∀ y ∈ S, ∀ v ∈ closedBall (0 : (D.B 0).unstable) (D.r 0),
+      P (0, y, v) = (negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)), 0,
+        fun _ ↦ ((D.B 0).read (y, 0), (D.B 0).read (0, v))) := by
+    intro y hy v hv
+    obtain ⟨-, h1, -, h2⟩ := hF 0 ⟨le_rfl, (Real.exp_pos _).le⟩ y hy v hv
+    rw [hw0 y hy v hv] at h1
+    rw [hh0, Pi.zero_apply] at h2
+    have hF0 : F (0, y, v) = ((D.B 0).read (y, 0), (D.B 0).read (0, v)) := Prod.ext h1 h2
+    simp only [hP, Pi.zero_apply, hF0]
+  refine ⟨T, hT, P, h, ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, himg, ?_⟩,
     ⟨hSc, hT, hh, continuousOn_snd, fun q hq ↦ hq.2,
       fun τ hτ y hy v hv ↦ (hF _ (hτ0 τ hτ) y hy v hv).2.2.2,
-      fun τ hτ y hy v hv ↦ hst _ (hτ0 τ hτ) y hy v hv⟩, ?_⟩
+      fun τ hτ y hy v hv ↦ hst _ (hτ0 τ hτ) y hy v hv⟩, hbr, ?_⟩
   · -- Continuity.
     have hFg : ContinuousOn (fun q : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable ↦
         F (q.1 0, q.2)) ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) :=
@@ -210,51 +265,38 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     rfl
   · rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
     exact hmem _ τ (hτ0 τ hτ) (hτ0 τ hτ) y hy v hv
-  · -- The positive part of the cube goes onto `baseChains`.
-    ext x
-    constructor
-    · rintro ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩
-      have hτc : τ 0 ∈ Icc 0 a := Ioc_subset_Icc_self (hτ 0 (mem_univ _))
-      exact ⟨hmem _ τ (hτ 0 (mem_univ _)) hτc y hy v hv, (hst _ hτc y hy v hv).symm ▸ hy⟩
-    · rintro ⟨hx, hxS⟩
-      obtain ⟨x₀, τ, p⟩ := x
-      obtain ⟨-, hτI, hpiece, hentr⟩ := D.mem_pieceChains_succ.1 hx
-      have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
-        hentr.trans (by rw [chainEnd_zero])
-      -- The chain enters on the constant disc through its entrance point.
-      have hdisc : Γ 0 x₀ (Fin.init τ) (Fin.init p) (τ (Fin.last 0)) =
-          fun _ ↦ (D.B 0).readStable (p 0).1 := by
-        funext u
-        rw [hΓ, baseDisc_apply]
-        exact congrArg _ hentr0.symm
-      rw [hdisc] at hpiece
-      obtain ⟨v, hv, hpv⟩ := hsurj _ hτI _ hxS _ hpiece
-      have hpv0 : p 0 = F (τ 0, (D.B 0).readStable (p 0).1, v) := hpv
-      have hτ : τ ∈ univ.pi fun _ : Fin 1 ↦ Ioc 0 a := fun i _ ↦ by
-        rw [Fin.eq_zero i]
-        exact hτI
-      refine ⟨(τ, (D.B 0).readStable (p 0).1, v), ⟨hτ, hxS, hv⟩, ?_⟩
-      have hp : (fun _ : Fin 1 ↦ F (τ 0, (D.B 0).readStable (p 0).1, v)) = p := by
-        funext i
-        rw [Fin.eq_zero i]
-        exact hpv0.symm
-      refine Prod.ext ?_ (Prod.ext rfl hp)
-      rw [hP]
-      dsimp only
-      rw [← hpv0, hentr0, Flow.map_neg_apply_map]
   · -- The faces.
     intro τ hτ y hy v hv j
     obtain rfl : j = 0 := Fin.eq_zero j
     exact D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces hΦ
       (hF _ (hτ0 τ hτ) y hy v hv).1 ⟨(hτ0 τ hτ).1, (hτ0 τ hτ).2.trans ha1⟩ hS hU hinj
       hρ₀.le hρ₀r (fun _ _ ↦ hSr hy) fun h0 ↦ hS0 (h0 ▸ hy)
-  · -- The broken chains at `τ = 0`.
-    intro y hy v hv
-    obtain ⟨-, h1, -, h2⟩ := hF 0 ⟨le_rfl, (Real.exp_pos _).le⟩ y hy v hv
-    rw [hw0 y hy v hv] at h1
-    rw [hh0, Pi.zero_apply] at h2
-    have hF0 : F (0, y, v) = ((D.B 0).read (y, 0), (D.B 0).read (0, v)) := Prod.ext h1 h2
-    simp only [hP, Pi.zero_apply, hF0]
+  · -- Every chain through box `0` whose entrance point has stable reading in `S` is a value
+    -- of `P`: for a positive parameter by `himg`, and for the parameter `0` it is the broken
+    -- chain of `hbr` through that reading.
+    rintro ⟨x₀, τ, p⟩ hx hxS
+    obtain ⟨-, hτI, -, hentr⟩ := D.mem_pieceChains_succ.1 hx
+    rcases hτI.1.eq_or_lt with h0 | hpos
+    · have hentr0 : (p 0).1 = negGradientFlow g hf (D.T 0) x₀ :=
+        hentr.trans (by rw [chainEnd_zero])
+      obtain ⟨v, hv, hpv0⟩ := D.exists_apply_eq_of_mem_paramChains hx (j := 0) h0.ge
+      simp only [Fin.val_zero, hΓ, baseDisc_apply, ← hentr0] at hpv0
+      refine ⟨(0, (D.B 0).readStable (p 0).1, v),
+        ⟨fun _ _ ↦ ⟨le_rfl, (Real.exp_pos _).le⟩, hxS, hv⟩, ?_⟩
+      rw [hbr _ hxS v hv]
+      have he : (D.B 0).read ((D.B 0).readStable (p 0).1, 0) = (p 0).1 :=
+        (congrArg Prod.fst hpv0).symm
+      refine Prod.ext ?_ (Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)) <;> dsimp only
+      · rw [he, hentr0, Flow.map_neg_apply_map]
+      · rw [Fin.eq_zero i, Pi.zero_apply]
+        exact h0
+      · rw [Fin.eq_zero i]
+        exact hpv0.symm
+    · have hx' : (x₀, τ, p) ∈ D.baseChains Γ a S :=
+        ⟨D.mem_pieceChains_of_forall_mem hx fun j ↦ Fin.eq_zero j ▸ ⟨hpos, hτI.2⟩, hxS⟩
+      rw [← himg] at hx'
+      obtain ⟨q, hq, hPq⟩ := hx'
+      exact ⟨q, ⟨fun i _ ↦ Ioc_subset_Icc_self (hq.1 i (mem_univ _)), hq.2⟩, hPq⟩
 
 end BoxChainData
 
