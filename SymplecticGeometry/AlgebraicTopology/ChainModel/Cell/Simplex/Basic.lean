@@ -520,6 +520,15 @@ theorem simplexEnum_simplexFaceVertexIso (V : (simplex.{u} n).Idx)
     ((ULift.orderIso.{u}.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).apply_symm_apply
       ⟨_, hw⟩)
 
+/-- The inclusion of the vertices of the face of the standard simplex at `V` into those of the
+standard simplex is `simplexFaceVertexIso V`, the position of a vertex in `V`, followed by the
+increasing enumeration of `V`. -/
+@[simp]
+theorem toEmbedding_simplexFaceVertexIso_trans_simplexEnum (V : (simplex.{u} n).Idx) :
+    (simplexFaceVertexIso V).toEquiv.toEmbedding.trans (simplexEnum V).toEmbedding =
+      (simplex.{u} n).faceVertexEmb V :=
+  Function.Embedding.ext (simplexEnum_simplexFaceVertexIso V)
+
 /-- The isomorphism `simplexFaceIso n V` is the realization of the map of vertices
 `simplexFaceVertexIso V`: the barycentric coordinates of the image of a point are those of the
 point, pushed forward along `simplexFaceVertexIso V`. -/
